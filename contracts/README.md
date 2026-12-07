@@ -1,8 +1,9 @@
 # 契约基准（工单 #22，Rust 重写 P0）
 
 Rust 版的验收基准：接口、识别与过滤结果、数据库结构都要和现有 Python 后端一致。
-这里的文件全部由 Python 仓（`samir2015dzh/MoviePilot`，分支 v3）的 `scripts/rewrite/` 生成，**不要手改**；
-Python 侧行为有意变化时重新导出并在 PR 里说明差异。
+这里的文件全部由 Python 仓（`samir2015dzh/MoviePilot`，分支 v3）导出，**不要手改**：`config/` 由本仓
+`scripts/export_config_contract.py` 在 Python 仓环境中运行生成，其余由 Python 仓的 `scripts/rewrite/` 生成。
+Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目录内的 JSON 必须来自同一提交（`scripts/check_contracts.py` 校验）。
 
 | 目录 | 内容 | 生成脚本 | 来源提交 |
 |---|---|---|---|
@@ -12,6 +13,9 @@ Python 侧行为有意变化时重新导出并在 PR 里说明差异。
 | `corpus/filter/` | 规则解析（89）、规则矩阵（204）、规则组优先级（23）、附加过滤（19 + 20） | `filter_corpus.py` | c67684a |
 | `schema/baseline.sql` | Alembic head 的规范化结构（203 个对象，`pg_dump --schema-only`，PostgreSQL 16），作为 sqlx `0001_baseline` | `schema_baseline.py compare` | 00a69a6 |
 | `schema/baseline.revision` | 基线对应的 Alembic revision（`29ece6065139`） | 同上 | 00a69a6 |
+| `config/fields.json` | `Settings` 字段全集（174 个）：名称、顺序、类型、默认值、`ge`/`le`、`SettingPolicy`、说明；派生属性与方法清单 | 本仓 `export_config_contract.py` | 4a7a361 |
+| `config/load_cases.json` | 58 个加载场景：来源优先级、类型转换与回写、secrets 目录、python-dotenv 语法、`DB_TYPE` 检查、`update_setting(s)`；记录字段值（相对默认场景的差异）、受保护字段、`app.env` 结果与权限、新建目录 | 同上 | 4a7a361 |
+| `config/units.json` | `generic_type_converter`（87）、pydantic 宽松校验（95）、`dotenv_values`（20）、`set_key`/`unset_key`（14）、`str`/`repr`/`json.dumps`（29）、派生属性（26 组） | 同上 | 4a7a361 |
 
 每个 JSON 文件自带元数据（openapi.json 在 `x-moviepilot-export`，其余在 `meta`）：生成脚本、git sha、Python 版本和关键依赖版本，不含时间戳，键稳定排序；同一提交重复导出逐字节一致。字段说明见各文件的 `fields`/`meta_fields`/`result_fields` 和 Python 仓 `docs/development-setup.md` §6.4。
 
@@ -24,9 +28,18 @@ c67684a 与 00a69a6 之间只加了结构基线脚本、一个清理迁移和 `M
 - **SSE**：实际 6 个端点（计划原写 8 个），见 `routes.json` 的 `summary`。
 - **结构**：`baseline.sql` 不含数据，回放后的库 `alembic_version` 为空；接管时如何登记版本在 P1 #25 决定。所有者可用 `schema_baseline.py dump --against baseline.sql` 在生产库副本上自查。
 
+- **配置**：随机令牌在导出时替换为 `<token_urlsafe:N>`，临时目录替换为 `<tmp>`。`TMDB_API_KEY`、`FANART_API_KEY` 的默认值是上游内置的公共接口密钥，不收录原文，记为 `<redacted-default>` 并只留 sha256。
+
 ## 重新导出
 
-在 Python 仓根目录（输出目录必须在仓库外）：
+配置契约（在本仓根目录，用 Python 仓的虚拟环境运行，只读 Python 仓）：
+
+```bash
+/path/to/MoviePilot/.venv/bin/python scripts/export_config_contract.py \
+  --python-repo /path/to/MoviePilot --output-dir contracts/config
+```
+
+其余在 Python 仓根目录（输出目录必须在仓库外）：
 
 ```bash
 python scripts/rewrite/openapi_snapshot.py --output-dir OUT/openapi

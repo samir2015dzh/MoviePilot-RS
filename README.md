@@ -15,7 +15,8 @@ cargo workspace，crate 按分层放在 `crates/`：
 
 | crate | 职责 |
 |---|---|
-| `mp-core` | 公共定义：版本、错误类型、基础配置 |
+| `mp-core` | 公共定义（目前只有版本号） |
+| `mp-config` | 部署配置：字段全集、环境变量 / `app.env` / secrets 来源、类型转换、回写 `app.env`、遗留 `DB_TYPE` 检查，与 Python 版逐项对拍 |
 | `mp-db` | 数据库层（目前只嵌入 `contracts/schema` 的结构基线，sqlx 接管见 #25） |
 | `mp-api` | axum 路由（目前只有 `/health/live`、`/health/ready`） |
 | `moviepilot` | 可执行文件 |
@@ -36,7 +37,11 @@ python3 scripts/check_contracts.py
 
 需要数据库的测试读取 `MOVIEPILOT_TEST_PG_URL`（可建库的管理连接串，只连一次性实例）。
 
-本地运行：`HOST=127.0.0.1 PORT=3001 cargo run -p moviepilot`。
+本地运行（配置目录默认是可执行文件旁的 `config/`，secrets 目录默认 `/run/secrets`，本地建议显式指定）：
+
+```bash
+CONFIG_DIR=/tmp/moviepilot-config MOVIEPILOT_SECRETS_DIR=false HOST=127.0.0.1 PORT=3001 cargo run -p moviepilot
+```
 
 ## 许可
 

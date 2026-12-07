@@ -1,6 +1,9 @@
 """
 校验 contracts/ 下的契约基准：JSON 可解析、元数据来源一致且不是脏工作区、结构基线文件齐全。
 
+来源提交按顶层目录分组校验：同一目录（如 openapi、corpus、config）内的 JSON 必须来自同一提交，
+不同目录可以来自不同提交（各自在 contracts/README.md 中登记）。
+
 只用标准库，CI 的 contracts 任务直接用系统 python3 运行。
 """
 
@@ -19,7 +22,7 @@ def _meta(document: dict) -> dict:
 
 def main() -> int:
     errors: list[str] = []
-    shas: set[str] = set()
+    shas: dict[str, set[str]] = {}
     files = sorted(ROOT.rglob("*.json"))
     if not files:
         errors.append("contracts/ 下没有 JSON 文件")
@@ -31,14 +34,26 @@ def main() -> int:
             errors.append(f"{name}: 无法解析：{exc}")
             continue
         git = _meta(document).get("git") or {}
+        group = path.relative_to(ROOT).parts[0]
         if not git.get("sha"):
             errors.append(f"{name}: 缺少来源 git sha")
         else:
-            shas.add(git["sha"])
+            shas.setdefault(group, set()).add(git["sha"])
         if git.get("dirty") is not False:
             errors.append(f"{name}: 来源工作区不干净或未记录 dirty")
-    if len(shas) > 1:
-        errors.append(f"JSON 产物来自不同提交：{sorted(shas)}")
+    for group, group_shas in sorted(shas.items()):
+        if len(group_shas) > 1:
+            errors.append(f"contracts/{group} 的 JSON 产物来自不同提交：{sorted(group_shas)}")
+
+    config_fields = ROOT / "config" / "fields.json"
+    if config_fields.is_file():
+        document = json.loads(config_fields.read_text(encoding="utf-8"))
+        fields = document.get("fields") or []
+        if document.get("meta", {}).get("count") != len(fields):
+            errors.append("config/fields.json 的 meta.count 与字段数不符")
+        names = [field.get("name") for field in fields]
+        if len(set(names)) != len(names):
+            errors.append("config/fields.json 有重复字段名")
 
     revision_file = ROOT / "schema" / "baseline.revision"
     baseline_file = ROOT / "schema" / "baseline.sql"
@@ -55,7 +70,8 @@ def main() -> int:
         print(f"::error::{error}")
     if errors:
         return 1
-    print(f"契约基准检查通过：{len(files)} 个 JSON，来源提交 {next(iter(shas))[:7]}")
+    sources = "，".join(f"{group} {next(iter(group_shas))[:7]}" for group, group_shas in sorted(shas.items()))
+    print(f"契约基准检查通过：{len(files)} 个 JSON，来源提交：{sources}")
     return 0
 
 
