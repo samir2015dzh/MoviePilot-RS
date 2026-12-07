@@ -2,9 +2,13 @@
 //!
 //! 需要环境变量 `MOVIEPILOT_TEST_PG_URL`（见 `crates/mp-db/tests/support`）。
 
+// 每个用例按真实使用顺序串起一整段流程，拆开反而要重复建库与登录。
+#![allow(clippy::too_many_lines)]
+
 #[path = "../../mp-db/tests/support/mod.rs"]
 mod support;
 
+use std::fmt::Write as _;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, RwLock};
@@ -184,11 +188,12 @@ fn multipart(path: &str, fields: &[(&str, &str)]) -> Request<Body> {
     let boundary = "----mpboundary7MA4YWxkTrZu0gW";
     let mut body = String::new();
     for (name, value) in fields {
-        body.push_str(&format!(
+        let _ = write!(
+            body,
             "--{boundary}\r\nContent-Disposition: form-data; name=\"{name}\"\r\n\r\n{value}\r\n"
-        ));
+        );
     }
-    body.push_str(&format!("--{boundary}--\r\n"));
+    let _ = write!(body, "--{boundary}--\r\n");
     Request::post(path)
         .header(
             "content-type",
@@ -578,6 +583,40 @@ async fn login_throttle_and_otp() {
     assert_eq!(reply.status, StatusCode::TOO_MANY_REQUESTS);
     assert_eq!(reply.body["message"], "登录尝试过于频繁，请稍后重试");
     assert_eq!(reply.header("retry-after"), Some("30"));
+
+    // 经本机反向代理时按 X-Forwarded-For 区分客户端（uvicorn proxy_headers 语义）。
+    let via_proxy =
+        |client: &str, password: &str| {
+            let mut request = multipart(
+                "/api/v1/login/access-token",
+                &[("username", "admin"), ("password", password)],
+            );
+            request.extensions_mut().insert(axum::extract::ConnectInfo(
+                std::net::SocketAddr::from(([127, 0, 0, 1], 40000)),
+            ));
+            request
+                .headers_mut()
+                .insert("x-forwarded-for", client.parse().unwrap());
+            request
+        };
+    assert_eq!(
+        h.send(via_proxy("9.9.9.9", PASSWORD)).await.status,
+        StatusCode::OK
+    );
+    for _ in 0..5 {
+        assert_eq!(
+            h.send(via_proxy("9.9.9.9", "bad")).await.status,
+            StatusCode::UNAUTHORIZED
+        );
+    }
+    assert_eq!(
+        h.send(via_proxy("9.9.9.9", PASSWORD)).await.status,
+        StatusCode::TOO_MANY_REQUESTS
+    );
+    assert_eq!(
+        h.send(via_proxy("8.8.8.8", PASSWORD)).await.status,
+        StatusCode::OK
+    );
 }
 
 // ---------------------------------------------------------------------------

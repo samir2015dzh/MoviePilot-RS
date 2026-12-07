@@ -8,10 +8,9 @@
 //! 由 [`response_header_layer`] 在处理结束后合并到响应；状态码不小于 400 时丢弃，等同 `FastAPI`
 //! 抛出 `HTTPException` 时不带上 `Response` 参数上的头。
 
-use std::net::SocketAddr;
 use std::sync::{Arc, Mutex};
 
-use axum::extract::{ConnectInfo, FromRef, FromRequestParts, Request};
+use axum::extract::{FromRef, FromRequestParts, Request};
 use axum::http::request::Parts;
 use axum::http::{HeaderMap, HeaderName, StatusCode};
 use axum::middleware::Next;
@@ -24,6 +23,7 @@ use mp_auth::token::TokenPayload;
 use serde_json::{Map, Value};
 
 use crate::AppState;
+use crate::proxy::{ClientInfo, client_info};
 use crate::response::{ApiError, append_headers};
 
 // ---------------------------------------------------------------------------
@@ -75,14 +75,6 @@ pub fn push_response_header(parts: &Parts, name: &'static str, value: impl Into<
 // ---------------------------------------------------------------------------
 // 请求信息
 // ---------------------------------------------------------------------------
-
-/// Starlette `request.client.host`：直连地址（未通过 `into_make_service_with_connect_info` 启动时为空）。
-#[must_use]
-pub fn client_host(extensions: &axum::http::Extensions) -> Option<String> {
-    extensions
-        .get::<ConnectInfo<SocketAddr>>()
-        .map(|ConnectInfo(addr)| addr.ip().to_string())
-}
 
 fn header_str<'a>(headers: &'a HeaderMap, name: &str) -> Option<&'a str> {
     headers.get(name).and_then(|v| v.to_str().ok())
@@ -168,12 +160,12 @@ pub fn query_param(parts: &Parts, name: &str) -> Option<String> {
         .filter(|v| !v.is_empty())
 }
 
-/// 请求是否经 HTTPS 到达（Python：`request.url.scheme == "https"` 或 `X-Forwarded-Proto` 为 https）。
-///
-/// 本服务只监听明文 HTTP，因此只看转发头。
+/// 请求是否经 HTTPS 到达（Python：`request.url.scheme == "https"` 或第一个 `X-Forwarded-Proto`
+/// 转小写为 `https`）。
 #[must_use]
-pub fn is_https(headers: &HeaderMap) -> bool {
-    header_str(headers, "x-forwarded-proto").is_some_and(|v| v.to_lowercase() == "https")
+pub fn is_https(client: &ClientInfo, headers: &HeaderMap) -> bool {
+    client.scheme == "https"
+        || header_str(headers, "x-forwarded-proto").is_some_and(|v| v.to_lowercase() == "https")
 }
 
 fn auth_service<S>(state: &S) -> Result<Arc<AuthService>, ApiError>
@@ -242,13 +234,17 @@ where
         if let Some(CachedPayload(payload)) = parts.extensions.get::<CachedPayload>() {
             return Ok(Self(payload.clone()));
         }
-        let service = auth_service(state)?;
+        let app = AppState::from_ref(state);
+        let service = app.auth()?;
         let payload = if let Some(token) = bearer_token(&parts.headers) {
             let payload = service.verify_jwt(&token).await?;
             let existing = request_cookie(&parts.headers, &service.cookie_name());
-            if let Some(cookie) =
-                service.resource_cookie(existing.as_deref(), &payload, is_https(&parts.headers))
-            {
+            let client = client_info(app.trusted_proxies(), &parts.extensions, &parts.headers);
+            if let Some(cookie) = service.resource_cookie(
+                existing.as_deref(),
+                &payload,
+                is_https(&client, &parts.headers),
+            ) {
                 push_response_header(parts, "set-cookie", cookie);
             }
             payload
@@ -554,7 +550,9 @@ where
                 slot.push(name, value);
             }
         }
-        let service = auth_service(state)?;
+        let app = AppState::from_ref(state);
+        let service = app.auth()?;
+        let client = client_info(app.trusted_proxies(), &parts.extensions, &parts.headers);
         let headers = &parts.headers;
         let netloc = header_str(headers, "host").unwrap_or("");
         let origin = RequestOrigin {
@@ -562,7 +560,7 @@ where
             forwarded_proto: header_str(headers, "x-forwarded-proto"),
             forwarded_host: header_str(headers, "x-forwarded-host"),
             host: header_str(headers, "host"),
-            url_scheme: "http",
+            url_scheme: &client.scheme,
             url_netloc: netloc,
         };
         let app_domain = service.settings().app_domain.clone();

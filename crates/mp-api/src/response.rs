@@ -208,8 +208,10 @@ impl Fields {
     /// 非对象或非 JSON 媒体类型为 `model_attributes_type`。
     #[must_use]
     pub fn parse_json_body(body: &[u8], content_type: Option<&str>) -> Self {
-        let mut fields = Self::default();
-        fields.body_error = true;
+        let mut fields = Self {
+            body_error: true,
+            ..Self::default()
+        };
         if body.is_empty() {
             fields
                 .issues

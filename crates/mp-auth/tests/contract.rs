@@ -283,6 +283,19 @@ fn web_permissions() {
 }
 
 #[test]
+fn resource_cookie_header_like_starlette() {
+    let doc = load("web.json");
+    for case in doc["cookies"].as_array().unwrap() {
+        let header = mp_auth::service::resource_cookie_header(
+            "MoviePilot",
+            "aaa.bbb.ccc",
+            case["secure"].as_bool().unwrap(),
+        );
+        assert_eq!(serde_json::json!([header]), case["set_cookie"]);
+    }
+}
+
+#[test]
 fn passkey_relying_party_and_options() {
     let doc = load("passkey.json");
     for case in doc["rp"].as_array().unwrap() {

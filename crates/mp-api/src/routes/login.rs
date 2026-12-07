@@ -13,7 +13,8 @@ use mp_auth::throttle::build_login_throttle_key;
 use serde_json::{Value, json};
 
 use crate::AppState;
-use crate::extract::{client_host, is_https, request_cookie};
+use crate::extract::{is_https, request_cookie};
+use crate::proxy::client_info;
 use crate::response::{self, ApiError, Fields, ValidationIssue};
 
 /// 路由（挂在 `{API_V1_STR}/login` 下）。
@@ -129,13 +130,17 @@ async fn access_token(
     request: Request,
 ) -> Result<Response, ApiError> {
     let service = state.auth()?;
-    let client = client_host(request.extensions());
+    let client = client_info(
+        state.trusted_proxies(),
+        request.extensions(),
+        request.headers(),
+    );
     let headers = request.headers().clone();
     let form = parse_login_form(&read_form(request).await?)?;
 
     // 连续失败后按指数退避拒绝，先于任何凭据校验。
     let throttle = service.throttle();
-    let key = build_login_throttle_key(client.as_deref(), Some(&form.username));
+    let key = build_login_throttle_key(client.host.as_deref(), Some(&form.username));
     let retry_after = throttle.retry_after(&key);
     if retry_after > 0 {
         return Err(ApiError::new(
@@ -170,7 +175,7 @@ async fn access_token(
         Err(LoginError::Db(error)) => return Err(ApiError::internal(&error)),
     };
     throttle.record_success(&key);
-    token_with_cookie(&service, &user, &headers)
+    token_with_cookie(&service, &user, &headers, is_https(&client, &headers))
 }
 
 /// 生成 `Token` 并按需写资源令牌 Cookie（登录、通行密钥登录共用）。
@@ -178,12 +183,13 @@ pub(crate) fn token_with_cookie(
     service: &AuthService,
     user: &mp_auth::store::UserRecord,
     headers: &HeaderMap,
+    secure: bool,
 ) -> Result<Response, ApiError> {
     let (body, level) = service.token_response(user)?;
     let payload = AuthService::login_payload(user, level);
     let existing = request_cookie(headers, &service.cookie_name());
     let mut response = response::raw(body);
-    if let Some(cookie) = service.resource_cookie(existing.as_deref(), &payload, is_https(headers))
+    if let Some(cookie) = service.resource_cookie(existing.as_deref(), &payload, secure)
         && let Ok(value) = cookie.parse()
     {
         response.headers_mut().append(header::SET_COOKIE, value);

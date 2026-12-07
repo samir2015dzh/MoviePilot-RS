@@ -2,7 +2,8 @@
 
 Rust 版的验收基准：接口、识别与过滤结果、数据库结构都要和现有 Python 后端一致。
 这里的文件全部由 Python 仓（`samir2015dzh/MoviePilot`，分支 v3）导出，**不要手改**：`config/` 由本仓
-`scripts/export_config_contract.py`、`log/` 与 `http/` 由本仓 `scripts/export_log_http_contract.py` 在 Python 仓环境中运行生成，
+`scripts/export_config_contract.py`、`log/` 与 `http/` 由本仓 `scripts/export_log_http_contract.py`、`auth/` 由本仓
+`scripts/export_auth_contract.py` 在 Python 仓环境中运行生成，
 其余由 Python 仓的 `scripts/rewrite/` 生成。
 Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目录内的 JSON 必须来自同一提交（`scripts/check_contracts.py` 校验）。
 
@@ -20,6 +21,9 @@ Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目
 | `log/cases.json` | 9 个日志场景（默认等级、`DEBUG`、`LOG_LEVEL`、消息形态与脱敏、插件路由、插件实例等级覆盖、订阅作用域日志、作用域 DEBUG 限额、自定义格式）：固定时钟（`Asia/Shanghai`）下文件与控制台输出的原始字节；全局/插件等级解析、等级名、作用域常量与默认格式 | 本仓 `export_log_http_contract.py` | 4a7a361 |
 | `log/rotation.json` | 7 个按大小滚动场景（小阈值的 `RotatingFileHandler` + 文件格式）：目录内每个文件的内容 | 同上 | 4a7a361 |
 | `http/units.json` | `cookie_parse`（10）、代理转换（11）、默认请求头（6）、重试方法与 HTTP/2 熔断冷却、连接池参数、关联 ID 头、XML 声明编码（8）、HTML 解码（16）、XML 解码（10） | 同上 | 4a7a361 |
+| `auth/tokens.json`、`passwords.json`、`otp.json`、`throttle.json` | JWT 签发（9，冻结时钟下逐字节）与校验（40）；bcrypt 哈希（8）与校验（56，含超长密码截断）；TOTP 验证码、校验、绑定 URI、URI 解析；登录限流序列（29）与容量 | 本仓 `export_auth_contract.py` | 4a7a361 |
+| `auth/passkey.json` | 依赖方推导（10）、注册/认证选项（4）、注册校验（34）、认证校验（21，含签名计数）、凭证 ID 标准化（11）；断言由脚本内固定私钥的模拟认证器生成 | 同上 | 4a7a361 |
+| `auth/mcpkey.json`、`web.json` | 个人 MCP 密钥格式、归属、权限收敛、限流与来源校验；资源 Cookie、登录响应权限投影、网页权限判断、`Authorization` 切分 | 同上 | 4a7a361 |
 
 每个 JSON 文件自带元数据（openapi.json 在 `x-moviepilot-export`，其余在 `meta`）：生成脚本、git sha、Python 版本和关键依赖版本，不含时间戳，键稳定排序；同一提交重复导出逐字节一致。字段说明见各文件的 `fields`/`meta_fields`/`result_fields` 和 Python 仓 `docs/development-setup.md` §6.4。
 
@@ -50,6 +54,13 @@ c67684a 与 00a69a6 之间只加了结构基线脚本、一个清理迁移和 `M
 ```bash
 /path/to/MoviePilot/.venv/bin/python scripts/export_log_http_contract.py \
   --python-repo /path/to/MoviePilot --output-dir contracts
+```
+
+认证契约（同上；密钥、密码、TOTP 共享密钥与通行密钥私钥都是为契约生成的固定测试值）：
+
+```bash
+/path/to/MoviePilot/.venv/bin/python scripts/export_auth_contract.py \
+  --python-repo /path/to/MoviePilot --output-dir contracts/auth
 ```
 
 其余在 Python 仓根目录（输出目录必须在仓库外）：

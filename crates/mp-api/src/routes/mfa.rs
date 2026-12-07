@@ -12,7 +12,8 @@ use mp_auth::webauthn::{self, ChallengePurpose, RegistrationError, StoredCredent
 use serde_json::{Value, json};
 
 use crate::AppState;
-use crate::extract::CurrentActiveUser;
+use crate::extract::{CurrentActiveUser, is_https};
+use crate::proxy::client_info;
 use crate::response::{
     self, ApiError, COLLECTION_PAGE_HEADER, COLLECTION_PAGE_SIZE_HEADER, COLLECTION_RESULT_HEADER,
     COLLECTION_TOTAL_HEADER, Fields,
@@ -369,7 +370,9 @@ async fn passkey_authenticate_finish(
         }
     };
     tracing::info!("用户 {} 通过PassKey认证成功", user.name);
-    token_with_cookie(&service, &user, &parts.headers).map_err(|error| {
+    let client = client_info(state.trusted_proxies(), &parts.extensions, &parts.headers);
+    let secure = is_https(&client, &parts.headers);
+    token_with_cookie(&service, &user, &parts.headers, secure).map_err(|error| {
         tracing::error!("PassKey认证失败: {}", error.message);
         failed()
     })
