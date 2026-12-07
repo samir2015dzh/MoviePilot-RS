@@ -18,6 +18,8 @@ env:
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: '0'
   RUSTFLAGS: -D warnings
+  # sqlx 查询宏只用提交的 .sqlx 离线数据，构建时不连数据库。
+  SQLX_OFFLINE: 'true'
 
 jobs:
   fmt:
