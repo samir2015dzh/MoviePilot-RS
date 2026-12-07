@@ -2,12 +2,12 @@
 //!
 //! `/login/github-auth/*` 属于 `github.py`，不在本模块。
 
+use axum::Json;
 use axum::body::Bytes;
 use axum::extract::{FromRequest, Multipart, Request, State};
-use axum::http::{HeaderMap, StatusCode, header};
+use axum::http::{HeaderMap, Method, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
-use axum::{Json, Router};
 use mp_auth::service::{AuthService, InitializationRequest, LoginError};
 use mp_auth::throttle::build_login_throttle_key;
 use serde_json::{Value, json};
@@ -15,16 +15,34 @@ use serde_json::{Value, json};
 use crate::AppState;
 use crate::extract::{is_https, request_cookie};
 use crate::proxy::client_info;
+use crate::registry::{Guard, Route, route};
 use crate::response::{self, ApiError, Fields, ValidationIssue};
 
-/// 路由（挂在 `{API_V1_STR}/login` 下）。
-pub fn router() -> Router<AppState> {
-    Router::new()
-        .route("/access-token", post(access_token))
-        .route(
-            "/initialization",
-            get(initialization_status).post(initialize),
-        )
+/// 登记的路由。
+pub fn routes() -> Vec<Route> {
+    vec![
+        route(
+            Method::POST,
+            "/login/access-token",
+            Guard::Public,
+            &[],
+            post(access_token),
+        ),
+        route(
+            Method::GET,
+            "/login/initialization",
+            Guard::Public,
+            &[],
+            get(initialization_status),
+        ),
+        route(
+            Method::POST,
+            "/login/initialization",
+            Guard::Public,
+            &[],
+            post(initialize),
+        ),
+    ]
 }
 
 // ---------------------------------------------------------------------------
@@ -188,7 +206,7 @@ pub(crate) fn token_with_cookie(
     let (body, level) = service.token_response(user)?;
     let payload = AuthService::login_payload(user, level);
     let existing = request_cookie(headers, &service.cookie_name());
-    let mut response = response::raw(body);
+    let mut response = response::raw(&body);
     if let Some(cookie) = service.resource_cookie(existing.as_deref(), &payload, secure)
         && let Ok(value) = cookie.parse()
     {

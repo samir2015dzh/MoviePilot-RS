@@ -1,0 +1,233 @@
+//! `/dashboard`：仪表盘（Python `app/api/endpoints/dashboard.py`）。
+//!
+//! - CPU、内存、系统摘要、本地存储空间：读本机（见 [`crate::sysinfo`]）；
+//! - 后台服务列表与进度：读 [`mp_runtime::scheduler::Scheduler`]（`AppState` 注入）；
+//! - 媒体统计、下载器：媒体服务器、下载器与整理历史尚未移植，返回 Python 版在没有任何配置、
+//!   没有整理记录时的结果（全 0）。
+//!
+//! 每个接口都有 `API_TOKEN` 认证的 `…2` 版本（`?token=`），行为相同。
+
+use axum::extract::{Path, State};
+use axum::http::Method;
+use axum::response::Response;
+use axum::routing::get;
+use serde_json::{Value, json};
+
+use crate::AppState;
+use crate::query::{PAGINATION, Param};
+use crate::registry::{Ctx, Guard, Route, route};
+use crate::response::{self, ApiError, CollectionMode};
+use crate::routes::system::system_config;
+
+/// 登记的路由。
+pub fn routes() -> Vec<Route> {
+    const NAME: &[Param] = &[Param::str("name")];
+    let admin = Guard::Superuser;
+    let token = Guard::ApiToken;
+    vec![
+        route(
+            Method::GET,
+            "/dashboard/statistic",
+            admin,
+            NAME,
+            get(statistic),
+        ),
+        route(
+            Method::GET,
+            "/dashboard/statistic2",
+            token,
+            &[],
+            get(statistic),
+        ),
+        route(Method::GET, "/dashboard/storage", admin, &[], get(storage)),
+        route(Method::GET, "/dashboard/storage2", token, &[], get(storage)),
+        route(Method::GET, "/dashboard/system", admin, &[], get(system)),
+        route(
+            Method::GET,
+            "/dashboard/downloader",
+            admin,
+            NAME,
+            get(downloader),
+        ),
+        route(
+            Method::GET,
+            "/dashboard/downloader2",
+            token,
+            &[],
+            get(downloader),
+        ),
+        route(
+            Method::GET,
+            "/dashboard/schedule",
+            admin,
+            PAGINATION,
+            get(schedule),
+        )
+        .collection(CollectionMode::Optional),
+        route(
+            Method::GET,
+            "/dashboard/schedule2",
+            token,
+            PAGINATION,
+            get(schedule),
+        )
+        .collection(CollectionMode::Optional),
+        route(
+            Method::GET,
+            "/dashboard/schedule/{job_id}/progress",
+            admin,
+            &[],
+            get(schedule_progress),
+        ),
+        route(
+            Method::GET,
+            "/dashboard/schedule2/{job_id}/progress",
+            token,
+            &[],
+            get(schedule_progress),
+        ),
+        route(Method::GET, "/dashboard/cpu", admin, &[], get(cpu)),
+        route(Method::GET, "/dashboard/cpu2", token, &[], get(cpu)),
+        route(Method::GET, "/dashboard/memory", admin, &[], get(memory)),
+        route(Method::GET, "/dashboard/memory2", token, &[], get(memory)),
+    ]
+}
+
+/// `GET /dashboard/statistic`：没有媒体服务器与整理记录时的空统计。
+async fn statistic() -> Response {
+    response::ok(json!({
+        "movie_count": 0,
+        "tv_count": 0,
+        "episode_count": 0,
+        "user_count": 0,
+        "movie_count_month": 0,
+        "tv_count_month": 0,
+        "episode_count_month": 0,
+    }))
+}
+
+fn directories(value: &Value) -> Vec<&serde_json::Map<String, Value>> {
+    value
+        .as_array()
+        .map(|items| items.iter().filter_map(Value::as_object).collect())
+        .unwrap_or_default()
+}
+
+fn str_field<'a>(item: &'a serde_json::Map<String, Value>, key: &str) -> Option<&'a str> {
+    item.get(key)
+        .and_then(Value::as_str)
+        .filter(|s| !s.is_empty())
+}
+
+/// 本地存储的容量：已配置的本地下载目录与本地媒体库目录所在文件系统（Python `LocalStorage.usage`）。
+pub fn local_usage(directories_value: &Value) -> (f64, f64) {
+    let mut paths = Vec::new();
+    let dirs = directories(directories_value);
+    // 下载目录在前、媒体库目录在后，各自按优先级稳定排序。
+    let mut download: Vec<_> = dirs
+        .iter()
+        .filter(|d| str_field(d, "download_path").is_some())
+        .collect();
+    download.sort_by_key(|d| d.get("priority").and_then(Value::as_i64).unwrap_or(0));
+    let mut library: Vec<_> = dirs
+        .iter()
+        .filter(|d| str_field(d, "library_path").is_some())
+        .collect();
+    library.sort_by_key(|d| d.get("priority").and_then(Value::as_i64).unwrap_or(0));
+    for dir in download {
+        if dir.get("storage").and_then(Value::as_str) == Some("local") {
+            paths.extend(str_field(dir, "download_path").map(str::to_owned));
+        }
+    }
+    for dir in library {
+        if dir.get("library_storage").and_then(Value::as_str) == Some("local") {
+            paths.extend(str_field(dir, "library_path").map(str::to_owned));
+        }
+    }
+    crate::sysinfo::space_usage(&paths)
+}
+
+/// `GET /dashboard/storage`：按存储汇总目录容量；远程存储尚未移植，不计入（等同读取失败）。
+async fn storage(State(state): State<AppState>) -> Result<Response, ApiError> {
+    let service = state.auth()?;
+    let dirs = system_config(&service, "Directories").await?;
+    let uses_local = directories(&dirs).iter().any(|d| {
+        (str_field(d, "download_path").is_some() && str_field(d, "storage") == Some("local"))
+            || (str_field(d, "library_path").is_some()
+                && str_field(d, "library_storage") == Some("local"))
+    });
+    let (total, available) = if uses_local {
+        local_usage(&dirs)
+    } else {
+        (0.0, 0.0)
+    };
+    Ok(response::ok(json!({
+        "total_storage": total,
+        "used_storage": total - available,
+    })))
+}
+
+/// `GET /dashboard/system`。
+async fn system() -> Response {
+    response::ok(json!({
+        "hostname": crate::sysinfo::hostname(),
+        "operating_system": crate::sysinfo::operating_system(),
+        "runtime": crate::sysinfo::runtime_seconds(),
+        "version": crate::catalog::app_version(),
+    }))
+}
+
+/// `GET /dashboard/downloader`：没有下载器时的空统计。
+async fn downloader() -> Response {
+    response::ok(json!({
+        "download_speed": 0.0,
+        "upload_speed": 0.0,
+        "download_size": 0.0,
+        "upload_size": 0.0,
+        "free_space": 0.0,
+    }))
+}
+
+/// `GET /dashboard/schedule`：后台服务列表。
+async fn schedule(State(state): State<AppState>, ctx: Ctx) -> Result<Response, ApiError> {
+    let items = match state.scheduler() {
+        Some(scheduler) => scheduler
+            .list()
+            .into_iter()
+            .map(|info| serde_json::to_value(info).map_err(|e| ApiError::internal(&e)))
+            .collect::<Result<Vec<_>, _>>()?,
+        None => Vec::new(),
+    };
+    Ok(response::collection(
+        &ctx.query,
+        CollectionMode::Optional,
+        items,
+        None,
+    ))
+}
+
+/// `GET /dashboard/schedule/{job_id}/progress`。
+async fn schedule_progress(
+    State(state): State<AppState>,
+    Path(job_id): Path<String>,
+) -> Result<Response, ApiError> {
+    let progress = state
+        .scheduler()
+        .and_then(|scheduler| scheduler.get_progress(&job_id));
+    match progress {
+        Some(progress) => Ok(response::ok(
+            serde_json::to_value(progress).map_err(|e| ApiError::internal(&e))?,
+        )),
+        None => Ok(response::fail("后台服务不存在")),
+    }
+}
+
+/// `GET /dashboard/cpu`。
+async fn cpu() -> Response {
+    response::ok(json!(crate::sysinfo::cpu_percent()))
+}
+
+/// `GET /dashboard/memory`。
+async fn memory() -> Response {
+    response::ok(crate::sysinfo::memory())
+}

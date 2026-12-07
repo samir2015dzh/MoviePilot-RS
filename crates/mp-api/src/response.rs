@@ -1,10 +1,15 @@
 //! 统一响应：Python `ResponseAPIRoute` 的 `{success, message, data}` 包装、`HTTPException` 与
-//! 请求校验错误（422）的输出格式，以及集合接口的数量响应头。
+//! 请求校验错误（422）的输出格式，以及集合接口的兼容分页与数量响应头（[`collection`]）。
+//!
+//! 正文一律按 pydantic 的 JSON 输出格式写出（见 [`mod@crate::json`]），浮点数与 Python 版逐字节一致。
 
-use axum::Json;
-use axum::http::{HeaderMap, HeaderName, HeaderValue, StatusCode};
+use axum::body::Body;
+use axum::http::{HeaderMap, HeaderName, HeaderValue, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use serde_json::{Map, Value, json};
+
+use crate::json as pyjson_out;
+use crate::query::Query;
 
 /// 集合精确总数响应头。
 pub const COLLECTION_TOTAL_HEADER: &str = "X-Total-Count";
@@ -45,28 +50,123 @@ pub fn envelope(success: bool, message: &str, data: Value) -> Value {
     Value::Object(object)
 }
 
+/// 指定状态码的 JSON 响应（pydantic 输出格式）。
+#[must_use]
+pub fn json_response(status: StatusCode, body: &Value) -> Response {
+    bytes_response(status, pyjson_out::to_pydantic(body))
+}
+
+fn bytes_response(status: StatusCode, bytes: Vec<u8>) -> Response {
+    let mut response = Response::new(Body::from(bytes));
+    *response.status_mut() = status;
+    response.headers_mut().insert(
+        header::CONTENT_TYPE,
+        HeaderValue::from_static("application/json"),
+    );
+    response
+}
+
 /// 200 + 统一包装。
 #[must_use]
 pub fn ok(data: Value) -> Response {
-    Json(envelope(true, "", data)).into_response()
+    json_response(StatusCode::OK, &envelope(true, "", data))
 }
 
 /// 200 + 指定 `success`、提示与数据。
 #[must_use]
 pub fn reply(success: bool, message: &str, data: Value) -> Response {
-    Json(envelope(success, message, data)).into_response()
+    json_response(StatusCode::OK, &envelope(success, message, data))
 }
 
 /// 200 + `success=false` 与提示（Python 端点直接返回 `Response(success=False, message=...)`）。
 #[must_use]
 pub fn fail(message: &str) -> Response {
-    Json(envelope(false, message, Value::Null)).into_response()
+    json_response(StatusCode::OK, &envelope(false, message, Value::Null))
 }
 
 /// 200 + 原样 JSON（`x-moviepilot-raw-response` 路由）。
 #[must_use]
-pub fn raw(body: Value) -> Response {
-    Json(body).into_response()
+pub fn raw(body: &Value) -> Response {
+    json_response(StatusCode::OK, body)
+}
+
+/// 集合接口的分页语义（Python `ResponseAPIRoute` 按端点签名推导）。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CollectionMode {
+    /// 兼容分页：GET 列表接口带 `page`、`count` 且默认值都为 `None`。请求里出现任一参数时按
+    /// 窗口切片并用 `json.dumps` 重写正文；`X-Total-Count` 为切片前条数。
+    Optional,
+    /// 普通列表：只写 `X-Result-Count`，`X-Page`/`X-Page-Size` 取请求值，没有时取端点默认值。
+    Plain {
+        /// `page` 参数的端点默认值。
+        page: Option<i64>,
+        /// `count` 参数的端点默认值。
+        count: Option<i64>,
+    },
+}
+
+/// 集合响应：统一包装列表数据并按 [`CollectionMode`] 写数量响应头。`total` 为端点自报的精确总数
+/// （`x-moviepilot-exact-total` 路由，写入 `X-Total-Count`）。
+#[must_use]
+pub fn collection(
+    query: &Query,
+    mode: CollectionMode,
+    items: Vec<Value>,
+    total: Option<u64>,
+) -> Response {
+    match mode {
+        CollectionMode::Optional => {
+            let total = items.len();
+            let window = query
+                .present_any(&["page", "count"])
+                .then(|| resolve_pagination(query.int("page"), query.int("count")))
+                .flatten();
+            let (mut response, shown) = if let Some((page, count)) = window {
+                let start = usize::try_from((page - 1).saturating_mul(count)).unwrap_or(usize::MAX);
+                let size = usize::try_from(count).unwrap_or(usize::MAX);
+                let items: Vec<Value> = items.into_iter().skip(start).take(size).collect();
+                let shown = items.len();
+                let body = envelope(true, "", Value::Array(items));
+                (
+                    bytes_response(StatusCode::OK, pyjson_out::to_python(&body)),
+                    shown,
+                )
+            } else {
+                let shown = items.len();
+                (ok(Value::Array(items)), shown)
+            };
+            set_header(&mut response, COLLECTION_TOTAL_HEADER, total.to_string());
+            set_header(&mut response, COLLECTION_RESULT_HEADER, shown.to_string());
+            if let Some((page, count)) = window {
+                set_header(&mut response, COLLECTION_PAGE_HEADER, page.to_string());
+                set_header(
+                    &mut response,
+                    COLLECTION_PAGE_SIZE_HEADER,
+                    count.to_string(),
+                );
+            }
+            response
+        }
+        CollectionMode::Plain { page, count } => {
+            let shown = items.len();
+            let mut response = ok(Value::Array(items));
+            if let Some(total) = total {
+                set_header(&mut response, COLLECTION_TOTAL_HEADER, total.to_string());
+            }
+            set_header(&mut response, COLLECTION_RESULT_HEADER, shown.to_string());
+            if let Some(page) = query.raw_int("page").or(page) {
+                set_header(&mut response, COLLECTION_PAGE_HEADER, page.to_string());
+            }
+            if let Some(count) = query.raw_int("count").or(count) {
+                set_header(
+                    &mut response,
+                    COLLECTION_PAGE_SIZE_HEADER,
+                    count.to_string(),
+                );
+            }
+            response
+        }
+    }
 }
 
 /// 接口错误（Python `HTTPException`）：状态码、提示与附加响应头，正文为统一包装。
@@ -113,6 +213,18 @@ impl ApiError {
         Self::new(StatusCode::INTERNAL_SERVER_ERROR, "未知错误")
     }
 
+    /// 404。
+    #[must_use]
+    pub fn not_found(message: impl Into<String>) -> Self {
+        Self::new(StatusCode::NOT_FOUND, message)
+    }
+
+    /// 400。
+    #[must_use]
+    pub fn bad_request(message: impl Into<String>) -> Self {
+        Self::new(StatusCode::BAD_REQUEST, message)
+    }
+
     /// 503 认证服务未就绪。
     #[must_use]
     pub fn not_ready() -> Self {
@@ -143,7 +255,7 @@ impl ApiError {
 impl IntoResponse for ApiError {
     fn into_response(self) -> Response {
         let body = envelope(false, &public_message(&self.message), *self.data);
-        let mut response = (self.status, Json(body)).into_response();
+        let mut response = json_response(self.status, &body);
         append_headers(response.headers_mut(), &self.headers);
         response
     }

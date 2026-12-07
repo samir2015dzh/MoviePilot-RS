@@ -1,9 +1,8 @@
 //! `/mfa`：OTP 与通行密钥（Python `app/api/endpoints/mfa.py`）。
 
-use axum::Router;
 use axum::body::Bytes;
 use axum::extract::{Request, State};
-use axum::http::{HeaderMap, StatusCode, header};
+use axum::http::{HeaderMap, Method, StatusCode, header};
 use axum::response::Response;
 use axum::routing::{get, post};
 use mp_auth::otp;
@@ -14,30 +13,77 @@ use serde_json::{Value, json};
 use crate::AppState;
 use crate::extract::{CurrentActiveUser, is_https};
 use crate::proxy::client_info;
-use crate::response::{
-    self, ApiError, COLLECTION_PAGE_HEADER, COLLECTION_PAGE_SIZE_HEADER, COLLECTION_RESULT_HEADER,
-    COLLECTION_TOTAL_HEADER, Fields,
-};
+use crate::query::PAGINATION;
+use crate::registry::{Ctx, Guard, Route, route};
+use crate::response::{self, ApiError, CollectionMode, Fields};
 use crate::routes::login::token_with_cookie;
 
-/// 路由（挂在 `{API_V1_STR}/mfa` 下）。
-pub fn router() -> Router<AppState> {
-    Router::new()
-        .route("/otp/generate", post(otp_generate))
-        .route("/otp/verify", post(otp_verify))
-        .route("/otp/disable", post(otp_disable))
-        .route("/passkey/register/start", post(passkey_register_start))
-        .route("/passkey/register/finish", post(passkey_register_finish))
-        .route(
-            "/passkey/authenticate/start",
+/// 登记的路由。
+pub fn routes() -> Vec<Route> {
+    let user = Guard::ActiveUser;
+    vec![
+        route(
+            Method::POST,
+            "/mfa/otp/generate",
+            user,
+            &[],
+            post(otp_generate),
+        ),
+        route(Method::POST, "/mfa/otp/verify", user, &[], post(otp_verify)),
+        route(
+            Method::POST,
+            "/mfa/otp/disable",
+            user,
+            &[],
+            post(otp_disable),
+        ),
+        route(
+            Method::POST,
+            "/mfa/passkey/register/start",
+            user,
+            &[],
+            post(passkey_register_start),
+        ),
+        route(
+            Method::POST,
+            "/mfa/passkey/register/finish",
+            user,
+            &[],
+            post(passkey_register_finish),
+        ),
+        route(
+            Method::POST,
+            "/mfa/passkey/authenticate/start",
+            Guard::Public,
+            &[],
             post(passkey_authenticate_start),
-        )
-        .route(
-            "/passkey/authenticate/finish",
+        ),
+        route(
+            Method::POST,
+            "/mfa/passkey/authenticate/finish",
+            Guard::Public,
+            &[],
             post(passkey_authenticate_finish),
+        ),
+        route(
+            Method::GET,
+            "/mfa/passkey/list",
+            user,
+            PAGINATION,
+            get(passkey_list),
         )
-        .route("/passkey/list", get(passkey_list))
-        .route("/passkey/delete", post(passkey_delete))
+        .collection(CollectionMode::Plain {
+            page: None,
+            count: None,
+        }),
+        route(
+            Method::POST,
+            "/mfa/passkey/delete",
+            user,
+            &[],
+            post(passkey_delete),
+        ),
+    ]
 }
 
 fn content_type(headers: &HeaderMap) -> Option<&str> {
@@ -382,21 +428,10 @@ async fn passkey_authenticate_finish(
 async fn passkey_list(
     State(state): State<AppState>,
     CurrentActiveUser(user): CurrentActiveUser,
-    request: Request,
+    ctx: Ctx,
 ) -> Result<Response, ApiError> {
-    let (parts, _) = request.into_parts();
-    let query: Vec<(String, String)> = parts
-        .uri
-        .query()
-        .map(|q| {
-            form_urlencoded::parse(q.as_bytes())
-                .map(|(k, v)| (k.into_owned(), v.into_owned()))
-                .collect()
-        })
-        .unwrap_or_default();
-    let (page, count) = response::pagination_params(&query)?;
     let service = state.auth()?;
-    let window = response::resolve_pagination(page, count);
+    let window = response::resolve_pagination(ctx.query.int("page"), ctx.query.int("count"));
     let result: Result<(Vec<Value>, i64), sqlx::Error> = async {
         let passkeys = store::passkeys_by_user(service.pool(), user.id, window).await?;
         let total = store::count_passkeys_by_user(service.pool(), user.id).await?;
@@ -423,25 +458,15 @@ async fn passkey_list(
             return Ok(response::fail(&format!("获取列表失败: {error}")));
         }
     };
-    let result_count = items.len();
-    let mut response = response::ok(Value::Array(items));
-    response::set_header(&mut response, COLLECTION_TOTAL_HEADER, total.to_string());
-    response::set_header(
-        &mut response,
-        COLLECTION_RESULT_HEADER,
-        result_count.to_string(),
-    );
-    if let Some(page) = page {
-        response::set_header(&mut response, COLLECTION_PAGE_HEADER, page.to_string());
-    }
-    if let Some(count) = count {
-        response::set_header(
-            &mut response,
-            COLLECTION_PAGE_SIZE_HEADER,
-            count.to_string(),
-        );
-    }
-    Ok(response)
+    Ok(response::collection(
+        &ctx.query,
+        CollectionMode::Plain {
+            page: None,
+            count: None,
+        },
+        items,
+        u64::try_from(total).ok(),
+    ))
 }
 
 /// `POST /mfa/passkey/delete`：确认密码后删除自己的通行密钥。

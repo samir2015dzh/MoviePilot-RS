@@ -88,6 +88,7 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     let outbox_job = outbox.clone();
     scheduler.add_catalog(Arc::new(move |_config| vec![outbox_job.catalog_entry()]));
     scheduler.init().await?;
+    state.set_scheduler(scheduler.clone());
     health.mark_ready();
 
     // 带上直连地址：登录限流按客户端地址计数。

@@ -1,0 +1,305 @@
+//! 路由登记：每个业务接口声明方法、路径（`FastAPI` 的 `{param}` 写法，相对 `API_V1_STR`）、
+//! 鉴权依赖、查询参数与集合语义（[`RouteSpec`]），由同一个中间件按 `FastAPI` 的顺序执行：
+//! 先鉴权（401/403），再校验查询参数（422），最后进入处理函数。
+//!
+//! 登记表同时用于：
+//! - 契约测试逐条比对 `contracts/openapi/routes.json`（方法、路径、查询参数、鉴权依赖）；
+//! - 未匹配路径的 Starlette 行为：`redirect_slashes`（补/删末尾斜杠后能匹配则 307）、404 与
+//!   405 的统一包装（[`fallback`]、[`method_not_allowed`]）。
+
+use std::sync::Arc;
+
+use axum::extract::{FromRequestParts, Request, State};
+use axum::http::request::Parts;
+use axum::http::{HeaderValue, Method, StatusCode, header};
+use axum::middleware::Next;
+use axum::response::{IntoResponse, Response};
+use axum::routing::MethodRouter;
+use mp_auth::store::UserRecord;
+
+use crate::AppState;
+use crate::extract::{
+    ApiTokenAuth, CurrentActiveManageUser, CurrentActiveSuperuser, CurrentActiveUser,
+    ResourceToken, TokenAuth,
+};
+use crate::proxy::client_info;
+use crate::query::{Param, Query};
+use crate::response::{ApiError, CollectionMode};
+
+/// 鉴权依赖（`FastAPI` `Depends(...)`）。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Guard {
+    /// 无依赖（端点内部自行校验，如 `?token=`）。
+    Public,
+    /// `verify_token`。
+    Token,
+    /// `verify_apitoken`。
+    ApiToken,
+    /// `verify_resource_token`。
+    ResourceToken,
+    /// `get_current_active_user`。
+    ActiveUser,
+    /// `get_current_active_superuser`。
+    Superuser,
+    /// `get_current_active_manage_user`。
+    ManageUser,
+}
+
+impl Guard {
+    /// 对应的 Python 依赖函数名（不含模块与 `_async` 后缀），按依赖链展开。
+    #[must_use]
+    pub fn python_names(self) -> &'static [&'static str] {
+        const USER: [&str; 3] = [
+            "verify_token",
+            "get_current_user",
+            "get_current_active_user",
+        ];
+        match self {
+            Self::Public => &[],
+            Self::Token => &["verify_token"],
+            Self::ApiToken => &["verify_apitoken"],
+            Self::ResourceToken => &["verify_resource_token"],
+            Self::ActiveUser => &USER,
+            Self::Superuser => &[USER[0], USER[1], USER[2], "get_current_active_superuser"],
+            Self::ManageUser => &[USER[0], USER[1], USER[2], "get_current_active_manage_user"],
+        }
+    }
+}
+
+/// 路由声明。
+#[derive(Debug, Clone)]
+pub struct RouteSpec {
+    /// 方法。
+    pub method: Method,
+    /// 路径（相对 `API_V1_STR`，`{param}` 写法）。
+    pub path: &'static str,
+    /// 鉴权依赖。
+    pub guard: Guard,
+    /// 查询参数（声明顺序即 422 问题顺序）。
+    pub query: &'static [Param],
+    /// 集合语义；非列表接口为 `None`。
+    pub collection: Option<CollectionMode>,
+}
+
+/// 一条登记的路由。
+pub struct Route {
+    /// 声明。
+    pub spec: RouteSpec,
+    /// 处理函数。
+    pub handler: MethodRouter<AppState>,
+}
+
+/// 构造路由声明的简写。
+#[must_use]
+pub fn route(
+    method: Method,
+    path: &'static str,
+    guard: Guard,
+    query: &'static [Param],
+    handler: MethodRouter<AppState>,
+) -> Route {
+    Route {
+        spec: RouteSpec {
+            method,
+            path,
+            guard,
+            query,
+            collection: None,
+        },
+        handler,
+    }
+}
+
+impl Route {
+    /// 标记为集合接口。
+    #[must_use]
+    pub fn collection(mut self, mode: CollectionMode) -> Self {
+        self.spec.collection = Some(mode);
+        self
+    }
+}
+
+/// 处理函数可用的请求上下文：校验后的查询参数与鉴权得到的用户（`verify_token` 等无用户依赖时为
+/// `None`）。
+#[derive(Debug, Clone)]
+pub struct Ctx {
+    /// 查询参数。
+    pub query: Query,
+    /// 当前用户。
+    pub user: Option<UserRecord>,
+}
+
+impl Ctx {
+    /// 当前用户（只在声明了用户依赖的路由上调用）。
+    pub fn user(&self) -> Result<&UserRecord, ApiError> {
+        self.user
+            .as_ref()
+            .ok_or_else(|| ApiError::internal(&"路由未声明用户依赖"))
+    }
+}
+
+impl<S: Send + Sync> FromRequestParts<S> for Ctx {
+    type Rejection = ApiError;
+
+    async fn from_request_parts(parts: &mut Parts, _: &S) -> Result<Self, Self::Rejection> {
+        parts
+            .extensions
+            .get::<Self>()
+            .cloned()
+            .ok_or_else(|| ApiError::internal(&"路由未经登记中间件"))
+    }
+}
+
+async fn run_guard(
+    guard: Guard,
+    parts: &mut Parts,
+    state: &AppState,
+) -> Result<Option<UserRecord>, ApiError> {
+    Ok(match guard {
+        Guard::Public => None,
+        Guard::Token => {
+            TokenAuth::from_request_parts(parts, state).await?;
+            None
+        }
+        Guard::ApiToken => {
+            ApiTokenAuth::from_request_parts(parts, state).await?;
+            None
+        }
+        Guard::ResourceToken => {
+            ResourceToken::from_request_parts(parts, state).await?;
+            None
+        }
+        Guard::ActiveUser => Some(CurrentActiveUser::from_request_parts(parts, state).await?.0),
+        Guard::Superuser => Some(
+            CurrentActiveSuperuser::from_request_parts(parts, state)
+                .await?
+                .0,
+        ),
+        Guard::ManageUser => Some(
+            CurrentActiveManageUser::from_request_parts(parts, state)
+                .await?
+                .0,
+        ),
+    })
+}
+
+/// 登记路由的中间件：方法核对（`HEAD` 不自动映射到 `GET`）、鉴权、查询参数校验。
+pub async fn guard_layer(
+    State((state, spec)): State<(AppState, Arc<RouteSpec>)>,
+    request: Request,
+    next: Next,
+) -> Response {
+    if request.method() != spec.method {
+        return method_not_allowed_response(std::slice::from_ref(&spec.method));
+    }
+    let (mut parts, body) = request.into_parts();
+    let user = match run_guard(spec.guard, &mut parts, &state).await {
+        Ok(user) => user,
+        Err(error) => return error.into_response(),
+    };
+    let query = match Query::from_query_string(parts.uri.query()).validate(spec.query) {
+        Ok(query) => query,
+        Err(error) => return error.into_response(),
+    };
+    parts.extensions.insert(Ctx { query, user });
+    next.run(Request::from_parts(parts, body)).await
+}
+
+/// 路径是否匹配声明（`{param}` 匹配一个非空段）。
+#[must_use]
+pub fn path_matches(pattern: &str, path: &str) -> bool {
+    let pattern: Vec<&str> = pattern.split('/').collect();
+    let path: Vec<&str> = path.split('/').collect();
+    pattern.len() == path.len()
+        && pattern.iter().zip(&path).all(|(p, s)| {
+            if p.starts_with('{') && p.ends_with('}') {
+                !s.is_empty()
+            } else {
+                p == s
+            }
+        })
+}
+
+fn method_not_allowed_response(methods: &[Method]) -> Response {
+    let mut response =
+        ApiError::new(StatusCode::METHOD_NOT_ALLOWED, "Method Not Allowed").into_response();
+    let allow = methods
+        .iter()
+        .map(Method::as_str)
+        .collect::<Vec<_>>()
+        .join(", ");
+    if let Ok(value) = HeaderValue::from_str(&allow) {
+        response.headers_mut().insert(header::ALLOW, value);
+    }
+    response
+}
+
+/// 应用内全部路径（含 API 前缀）与方法，按登记顺序。
+fn known_routes(state: &AppState) -> impl Iterator<Item = (String, Method)> + '_ {
+    let prefix = state.api_prefix().to_owned();
+    crate::routes::specs()
+        .iter()
+        .map(move |spec| (format!("{prefix}{}", spec.path), spec.method.clone()))
+        .chain(
+            ["/health/live", "/health/ready"]
+                .into_iter()
+                .map(|p| (p.to_owned(), Method::GET)),
+        )
+}
+
+/// 405：路径存在但方法不支持（Starlette 取第一个路径匹配的路由的方法作 `Allow`）。
+pub async fn method_not_allowed(State(state): State<AppState>, request: Request) -> Response {
+    let path = request.uri().path();
+    let methods: Vec<Method> = known_routes(&state)
+        .find(|(pattern, _)| path_matches(pattern, path))
+        .map(|(_, method)| vec![method])
+        .unwrap_or_default();
+    method_not_allowed_response(&methods)
+}
+
+/// 未匹配任何路由：末尾斜杠切换后能匹配则 307 重定向（Starlette `redirect_slashes`），否则 404。
+pub async fn fallback(State(state): State<AppState>, request: Request) -> Response {
+    let path = request.uri().path();
+    if path != "/" {
+        let toggled = path
+            .strip_suffix('/')
+            .map_or_else(|| format!("{path}/"), str::to_owned);
+        if known_routes(&state).any(|(pattern, _)| path_matches(&pattern, &toggled)) {
+            let (parts, _) = request.into_parts();
+            let client = client_info(state.trusted_proxies(), &parts.extensions, &parts.headers);
+            let host = parts
+                .headers
+                .get(header::HOST)
+                .and_then(|h| h.to_str().ok())
+                .unwrap_or("localhost");
+            let query = parts
+                .uri
+                .query()
+                .map(|q| format!("?{q}"))
+                .unwrap_or_default();
+            let location = format!("{}://{host}{toggled}{query}", client.scheme);
+            let mut response = StatusCode::TEMPORARY_REDIRECT.into_response();
+            if let Ok(value) = HeaderValue::from_str(&location) {
+                response.headers_mut().insert(header::LOCATION, value);
+            }
+            return response;
+        }
+    }
+    ApiError::not_found("Not Found").into_response()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn path_patterns() {
+        assert!(path_matches(
+            "/api/v1/user/{username}",
+            "/api/v1/user/admin"
+        ));
+        assert!(!path_matches("/api/v1/user/{username}", "/api/v1/user/"));
+        assert!(path_matches("/api/v1/user/", "/api/v1/user/"));
+        assert!(!path_matches("/api/v1/user/", "/api/v1/user"));
+    }
+}

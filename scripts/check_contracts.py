@@ -1,5 +1,6 @@
 """
-校验 contracts/ 下的契约基准：JSON 可解析、元数据来源一致且不是脏工作区、结构基线文件齐全。
+校验 contracts/ 下的契约基准：JSON 可解析、元数据来源一致且不是脏工作区、结构基线文件齐全；
+并校验 docs/api-coverage.json（已实现接口清单）与 contracts/openapi/routes.json 一致。
 
 来源提交按顶层目录分组校验：同一目录（如 openapi、corpus、config）内的 JSON 必须来自同一提交，
 不同目录可以来自不同提交（各自在 contracts/README.md 中登记）。
@@ -13,11 +14,44 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent / "contracts"
+COVERAGE = ROOT.parent / "docs" / "api-coverage.json"
 
 
 def _meta(document: dict) -> dict:
     """取出导出元数据：openapi.json 在 x-moviepilot-export，其余在 meta。"""
     return document.get("x-moviepilot-export") or document.get("meta") or {}
+
+
+def _check_coverage() -> list[str]:
+    """docs/api-coverage.json：清单内的接口都在 routes.json 里，排序去重，统计与清单一致。"""
+    errors: list[str] = []
+    routes_file = ROOT / "openapi" / "routes.json"
+    if not COVERAGE.is_file():
+        return ["缺少 docs/api-coverage.json"]
+    if not routes_file.is_file():
+        return ["缺少 contracts/openapi/routes.json"]
+    coverage = json.loads(COVERAGE.read_text(encoding="utf-8"))
+    routes = json.loads(routes_file.read_text(encoding="utf-8")).get("routes") or []
+    openapi = json.loads((ROOT / "openapi" / "openapi.json").read_text(encoding="utf-8"))
+    known = {f"{route['method']} {route['path']}" for route in routes}
+    implemented = coverage.get("implemented") or []
+    meta = coverage.get("meta") or {}
+    summary = coverage.get("summary") or {}
+    if meta.get("routes_sha") != _meta(openapi).get("git", {}).get("sha"):
+        errors.append("docs/api-coverage.json 的 routes_sha 与 contracts/openapi 来源提交不符")
+    if implemented != sorted(set(implemented)):
+        errors.append("docs/api-coverage.json 的 implemented 未排序或有重复")
+    unknown = sorted(set(implemented) - known)
+    if unknown:
+        errors.append(f"docs/api-coverage.json 中有 routes.json 没有的接口：{unknown}")
+    if summary.get("total") != len(routes) or summary.get("implemented") != len(implemented):
+        errors.append("docs/api-coverage.json 的 summary 计数与清单不符")
+    by_prefix = summary.get("by_prefix") or {}
+    if sum(pair[1] for pair in by_prefix.values()) != len(routes) or sum(
+        pair[0] for pair in by_prefix.values()
+    ) != len(implemented):
+        errors.append("docs/api-coverage.json 的 by_prefix 合计与清单不符")
+    return errors
 
 
 def main() -> int:
@@ -96,6 +130,18 @@ def main() -> int:
             if len(case.get("zoneinfo") or []) != case.get("count") or len(case.get("pytz") or []) != case.get("count"):
                 errors.append(f"scheduler/triggers.json 中 {case.get('expr')} 的触发序列长度与 count 不符")
 
+    api_static = ROOT / "api" / "static.json"
+    if api_static.is_file():
+        document = json.loads(api_static.read_text(encoding="utf-8"))
+        specs = (document.get("settings") or {}).get("specs") or []
+        keys = [spec.get("key") for spec in specs]
+        if not keys or len(set(keys)) != len(keys):
+            errors.append("api/static.json 的设置契约为空或有重复键")
+        if not (document.get("modules") or {}).get("modules"):
+            errors.append("api/static.json 缺少模块目录")
+
+    errors.extend(_check_coverage())
+
     revision_file = ROOT / "schema" / "baseline.revision"
     baseline_file = ROOT / "schema" / "baseline.sql"
     if not revision_file.is_file() or not baseline_file.is_file():
@@ -112,7 +158,9 @@ def main() -> int:
     if errors:
         return 1
     sources = "，".join(f"{group} {next(iter(group_shas))[:7]}" for group, group_shas in sorted(shas.items()))
+    coverage = json.loads(COVERAGE.read_text(encoding="utf-8"))["summary"]
     print(f"契约基准检查通过：{len(files)} 个 JSON，来源提交：{sources}")
+    print(f"接口覆盖：{coverage['implemented']}/{coverage['total']}")
     return 0
 
 

@@ -2,7 +2,11 @@
 //!
 //! - 健康探针 `/health/live`、`/health/ready`（与 Python 版一致）。
 //! - `{API_V1_STR}/login`、`/mfa`、`/auth` 认证接口（#27），见 [`routes`]。
-//! - 统一响应与错误格式见 [`response`]；可复用的鉴权提取器见 [`extract`]。
+//! - 登录后外壳、用户页面与系统设置读取侧的只读接口（#28），见下文。
+//! - 统一响应、错误格式与集合分页见 [`response`]；查询参数校验见 [`query`]；路由登记、鉴权与
+//!   404/405/307 见 [`registry`]；可复用的鉴权提取器见 [`extract`]。
+//! - 已实现接口清单在仓库 `docs/api-coverage.json`，由 `tests/readonly_http.rs` 与登记表对齐，
+//!   `scripts/check_contracts.py` 校验清单都在 `contracts/openapi/routes.json` 里。
 //!
 //! # 认证接口（#27）
 //!
@@ -23,11 +27,63 @@
 //! - 初始化密码复杂度正则里的 `\d` 只认 ASCII 数字（Python 还认其他文字的十进制数字）。
 //! - 反向代理头按 uvicorn 默认的 `proxy_headers` 语义处理（见 [`proxy`]），受信代理同样取自
 //!   `FORWARDED_ALLOW_IPS`；`ip_network` 的掩码写法（`10.0.0.0/255.0.0.0`）与 IPv6 区域 ID 按字面量处理。
+//!
+//! # 只读接口（#28）
+//!
+//! 所有业务路由都经 [`registry::route`] 登记：方法、路径、鉴权（[`registry::Guard`]，对应
+//! `FastAPI` 依赖）、查询参数声明（[`query::Param`]）与集合语义（[`response::CollectionMode`]）。
+//! 登记表就是契约测试的输入：`tests/readonly_http.rs` 逐条比对 `routes.json` 与 `openapi.json`
+//! （参数名、顺序、必填、类型与范围，鉴权依赖，集合与 SSE），再在临时库上逐个调用并按 openapi
+//! 的 200 响应 Schema 校验正文。请求处理顺序与 `FastAPI` 一致：方法 → 鉴权 → 查询参数校验 → 处理函数。
+//!
+//! 鉴权一栏：令牌 = `verify_token`，用户 = 活跃用户，管理 = 管理权限用户，超管 = 超级管理员，
+//! API 令牌 = `verify_apitoken`（`?token=` 或 `X-API-KEY`），资源令牌 = `verify_resource_token`。
+//!
+//! | 路径（`{API_V1_STR}` 下） | 鉴权 | 说明 |
+//! |---|---|---|
+//! | `GET /user/`、`/user/current`、`/user/{username}`、`/user/config/{key}` | 超管 / 用户 | 用户列表（库内分页，`X-Total-Count` 为总数）、当前用户、详情（本人或超管）、个人配置 |
+//! | `GET /system/ping`、`/system/global`（`?token=moviepilot`）、`/system/global/user`、`/system/env` | 用户 / 公开 / 用户 / 超管 | 外壳全局设置；`env` 去掉密钥字段，`GITHUB_TOKEN` 置空 |
+//! | `GET /system/setting/{key}`、`/system/setting/public/{key}` | 超管 / 用户 | 设置字段、派生属性或系统配置；公开项只投影存储的 `id`/`name`/`type` |
+//! | `GET /system/settings`、`/settings/catalog`、`/settings/describe/{setting_key}` | 超管 | 设置合同（`contracts/api/static.json` 的 210 项定义、分组与别名）、脱敏与摘要、`revision` |
+//! | `GET /system/module-catalog`、`/module-settings`、`/modulelist` | 令牌 / 超管 / 令牌 | 模块目录与开关，按配置推导是否运行 |
+//! | `GET /system/update/status`、`/system/message`（SSE） | 超管 / 资源令牌 | 无可用更新；消息流只发心跳 |
+//! | `GET /dashboard/{statistic,storage,downloader,schedule,cpu,memory}[2]`、`/dashboard/system`、`/dashboard/schedule[2]/{job_id}/progress` | 超管 / API 令牌（`*2`） | 本机 CPU、内存、本地目录用量取自 `/proc` 与 `statvfs`；定时服务取自 `mp-runtime` 调度器 |
+//! | `GET /media/source`、`/media/category`、`/media/classification/policy` | 令牌 / 令牌 / 用户 | 内置媒体来源（按模块开关过滤）、分类策略（系统配置或内置默认） |
+//! | `GET /storage/catalog`、`/storage/directories`；`POST /storage/manage` | 用户 / 管理 / 超管 | 存储目录与目录配置；`manage` 只支持本地存储的 `usage` |
+//! | `GET /rule/custom`、`/rule/groups` | 用户 | 自定义规则与规则组（含语法解析、层级与引用关系） |
+//! | `GET /github/auth/status` | 超管 | 令牌脱敏状态，不联网 |
+//! | 插件、订阅、站点、整理队列与历史 | 见 [`routes::placeholder`] | 子系统未移植，返回“未配置”时的空结果 |
+//!
+//! 唯一的写接口 `POST /storage/manage` 是存储设置页与仪表盘加载时自动发出的用量查询
+//! （`action=usage`），只实现本地存储；其余动作返回 `success=false`。
+//!
+//! 与 Python 版的差异（#28）：
+//! - 系统配置每次请求直接读库，不读启动时的内存缓存（见 [`store`]）；分类策略未写入时返回内置默认、
+//!   `revision` 为 0（Python 启动时会发布 `revision` 1）。
+//! - 兼容分页按校验后的 `page`/`count` 切片（Python 对 `page=1.0` 这类值在 `int()` 处 500）。
+//! - `HEAD` 一律 405（Starlette 对 GET 路由自动接受 HEAD）；405 的 `Allow` 按 Rust 登记顺序；
+//!   307 重定向在请求没有 `Host` 头时用 `localhost`。
+//! - 规则组语法错误的 `syntax_error` 文案与 pyparsing 不同，只保证 `syntax_valid` 一致。
+//! - 存储用量只按 `st_dev` 去重，不实现 `BTRFS_FSID_DEDUP` 的 fsid 分组；远程存储不计入仪表盘用量。
+//! - `modulelist` 与模块目录的 `active` 由配置推导（Python 取运行中实例），未移植的模块不会真的运行。
+//! - 存储配置规范化只补 `id`，不做完整 `StorageConf` 校验与重复检查。
+//! - 超出 i64/u64 的大整数按浮点处理，失去精确值。
+//! - `/system/env` 的 `RUST_ACCEL*` 描述 Rust 版本身（可用、不强制），`AUTH_VERSION`/`INDEXER_VERSION`
+//!   为空串（没有站点认证与索引器资源包）。
+//! - CPU 占用按两次 `/proc/stat` 采样的差值取一位小数；进程运行时长从 [`AppState`] 创建时算起。
+//! - `GET /system/setting/{key}` 对非字段的 Python 内部属性（`model_extra`、`__fields_set__` 等）
+//!   不返回 Python 对象内容，而是按系统配置键查询；路径类派生属性与 Python 一样 500。
 
+pub mod catalog;
 pub mod extract;
+pub mod json;
 pub mod proxy;
+pub mod query;
+pub mod registry;
 pub mod response;
 pub mod routes;
+pub mod store;
+pub mod sysinfo;
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
@@ -38,6 +94,7 @@ use axum::response::IntoResponse;
 use axum::routing::get;
 use axum::{Json, Router};
 use mp_auth::service::AuthService;
+use mp_runtime::scheduler::Scheduler;
 use serde_json::json;
 
 use crate::response::ApiError;
@@ -66,6 +123,7 @@ impl Health {
 pub struct AppState {
     health: Arc<Health>,
     auth: Arc<OnceLock<Arc<AuthService>>>,
+    scheduler: Arc<OnceLock<Scheduler>>,
     api_prefix: Arc<str>,
     proxies: Arc<proxy::TrustedHosts>,
 }
@@ -75,9 +133,11 @@ impl AppState {
     /// `FORWARDED_ALLOW_IPS`（见 [`proxy`]）。
     #[must_use]
     pub fn new(health: Arc<Health>, api_prefix: &str) -> Self {
+        sysinfo::init();
         Self {
             health,
             auth: Arc::new(OnceLock::new()),
+            scheduler: Arc::new(OnceLock::new()),
             api_prefix: Arc::from(api_prefix.trim_end_matches('/')),
             proxies: Arc::new(proxy::TrustedHosts::from_env()),
         }
@@ -106,6 +166,23 @@ impl AppState {
         self.auth.get().cloned().ok_or_else(ApiError::not_ready)
     }
 
+    /// 注入定时服务（只生效一次）；仪表盘的后台服务列表与进度从这里读取。
+    pub fn set_scheduler(&self, scheduler: Scheduler) {
+        let _ = self.scheduler.set(scheduler);
+    }
+
+    /// 定时服务（尚未注入时为 `None`）。
+    #[must_use]
+    pub fn scheduler(&self) -> Option<&Scheduler> {
+        self.scheduler.get()
+    }
+
+    /// `API_V1_STR`（去掉末尾斜杠）。
+    #[must_use]
+    pub fn api_prefix(&self) -> &str {
+        &self.api_prefix
+    }
+
     /// 就绪状态。
     #[must_use]
     pub fn health(&self) -> &Arc<Health> {
@@ -119,22 +196,23 @@ impl FromRef<AppState> for Arc<Health> {
     }
 }
 
-/// 构建应用路由。
+/// 构建应用路由：健康探针 + [`routes::all`] 登记的业务接口，未匹配路径走 [`registry::fallback`]。
 pub fn router(state: AppState) -> Router {
-    let api = Router::new()
-        .nest("/login", routes::login::router())
-        .nest("/mfa", routes::mfa::router())
-        .nest("/auth", routes::auth::router());
     let prefix = state.api_prefix.to_string();
-    let app = Router::new()
+    let mut app = Router::new()
         .route("/health/live", get(liveness))
         .route("/health/ready", get(readiness));
-    let app = if prefix.is_empty() {
-        app.merge(api)
-    } else {
-        app.nest(&prefix, api)
-    };
-    app.layer(axum::middleware::from_fn(extract::response_header_layer))
+    for registry::Route { spec, handler } in routes::all() {
+        let path = format!("{prefix}{}", spec.path);
+        let layer = axum::middleware::from_fn_with_state(
+            (state.clone(), Arc::new(spec)),
+            registry::guard_layer,
+        );
+        app = app.route(&path, handler.route_layer(layer));
+    }
+    app.fallback(registry::fallback)
+        .method_not_allowed_fallback(registry::method_not_allowed)
+        .layer(axum::middleware::from_fn(extract::response_header_layer))
         .with_state(state)
 }
 
