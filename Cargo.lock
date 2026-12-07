@@ -1293,6 +1293,9 @@ dependencies = [
 [[package]]
 name = "mp-core"
 version = "0.1.0"
+dependencies = [
+ "serde_json",
+]
 
 [[package]]
 name = "mp-db"
@@ -1341,6 +1344,24 @@ dependencies = [
  "serde_json",
  "tracing",
  "tracing-subscriber",
+]
+
+[[package]]
+name = "mp-runtime"
+version = "0.1.0"
+dependencies = [
+ "getrandom 0.4.4",
+ "indexmap",
+ "jiff",
+ "mp-config",
+ "mp-core",
+ "mp-log",
+ "regex",
+ "serde",
+ "serde_json",
+ "thiserror",
+ "tokio",
+ "tracing",
 ]
 
 [[package]]
