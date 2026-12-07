@@ -1,0 +1,900 @@
+//! 只读接口的契约测试（工单 #28）：
+//!
+//! - (a) 路由契约：每条登记的路由都在 `contracts/openapi/routes.json` 里，方法、路径、查询参数
+//!   （名称、必填、类型、范围）、鉴权依赖、集合语义与响应类型一致；再在真实路由上验证鉴权行为
+//!   （无凭据 401、普通用户访问管理接口 403）。
+//! - (b) 响应契约：临时库上按 Python 全新安装的初始数据播种，逐个调用已实现的 GET 接口，响应体按
+//!   `openapi.json` 的 200 响应 JSON Schema 校验。
+//! - (c) 覆盖清单：`docs/api-coverage.json` 必须与登记表一致（`MOVIEPILOT_UPDATE_COVERAGE=1` 时重写），
+//!   `scripts/check_contracts.py` 另行校验清单内的路由都在 `routes.json` 里。
+//!
+//! (b) 与鉴权行为需要环境变量 `MOVIEPILOT_TEST_PG_URL`（见 `crates/mp-db/tests/support`）。
+
+#![allow(clippy::too_many_lines)]
+
+#[path = "../../mp-db/tests/support/mod.rs"]
+mod support;
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, RwLock};
+
+use axum::Router;
+use axum::body::Body;
+use axum::extract::Request;
+use axum::http::{HeaderMap, Method, StatusCode};
+use http_body_util::BodyExt;
+use mp_api::query::Kind;
+use mp_api::registry::{Guard, RouteSpec};
+use mp_api::response::CollectionMode;
+use mp_api::{AppState, Health};
+use mp_auth::service::AuthService;
+use mp_config::{Environment, PyValue, Settings};
+use serde_json::{Value, json};
+use support::TestDb;
+use tower::ServiceExt;
+
+const API_KEY: &str = "test-api-key-0123456789";
+const PASSWORD: &str = "Passw0rd!";
+
+fn repo_file(path: &str) -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../..")
+        .join(path)
+}
+
+fn load_json(path: &str) -> Value {
+    serde_json::from_str(&std::fs::read_to_string(repo_file(path)).unwrap()).unwrap()
+}
+
+fn openapi() -> &'static Value {
+    static DOC: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+    DOC.get_or_init(|| load_json("contracts/openapi/openapi.json"))
+}
+
+fn routes_json() -> &'static Value {
+    static DOC: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+    DOC.get_or_init(|| load_json("contracts/openapi/routes.json"))
+}
+
+fn full_path(spec: &RouteSpec) -> String {
+    format!("/api/v1{}", spec.path)
+}
+
+fn route_entry(spec: &RouteSpec) -> Option<&'static Value> {
+    let path = full_path(spec);
+    routes_json()["routes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|r| r["method"] == spec.method.as_str() && r["path"] == path.as_str())
+}
+
+fn operation(spec: &RouteSpec) -> &'static Value {
+    &openapi()["paths"][full_path(spec)][spec.method.as_str().to_lowercase()]
+}
+
+// ---------------------------------------------------------------------------
+// (a) 路由契约
+// ---------------------------------------------------------------------------
+
+/// `anyOf` 中非 `null` 的分支。
+fn non_null_schema(schema: &Value) -> &Value {
+    schema["anyOf"]
+        .as_array()
+        .and_then(|options| options.iter().find(|o| o["type"] != "null"))
+        .unwrap_or(schema)
+}
+
+#[test]
+fn registered_routes_match_python_contract() {
+    let mut problems = Vec::new();
+    let mut seen = BTreeSet::new();
+    for spec in mp_api::routes::specs() {
+        let id = format!("{} {}", spec.method, full_path(spec));
+        if !seen.insert(id.clone()) {
+            problems.push(format!("{id}: 重复登记"));
+        }
+        let Some(entry) = route_entry(spec) else {
+            problems.push(format!("{id}: routes.json 中没有这个操作"));
+            continue;
+        };
+        // 鉴权依赖：去掉模块前缀与 `_async` 后缀后按集合比较。
+        let python: BTreeSet<String> = entry["auth"]["guards"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|g| {
+                let name = g.as_str().unwrap();
+                let name = name.rsplit(':').next().unwrap();
+                name.trim_end_matches("_async").to_owned()
+            })
+            .collect();
+        let rust: BTreeSet<String> = spec
+            .guard
+            .python_names()
+            .iter()
+            .map(|s| (*s).to_owned())
+            .collect();
+        if python != rust {
+            problems.push(format!("{id}: 鉴权依赖 Python {python:?} / Rust {rust:?}"));
+        }
+        // 集合语义。
+        let collection = &entry["collection"];
+        let (is_collection, optional) = match spec.collection {
+            None => (false, false),
+            Some(CollectionMode::Optional) => (true, true),
+            Some(CollectionMode::Plain { .. }) => (true, false),
+        };
+        if collection["is_collection"] != is_collection
+            || collection["optional_pagination"] != optional
+        {
+            problems.push(format!(
+                "{id}: 集合语义 {collection} / Rust {:?}",
+                spec.collection
+            ));
+        }
+        // 响应类型：只实现 JSON 与 SSE。
+        let kind = entry["response"]["kind"].as_str().unwrap();
+        let expect_sse = spec.path == "/system/message";
+        if (kind == "sse") != expect_sse || !(kind == "json" || kind == "sse") {
+            problems.push(format!("{id}: 响应类型 {kind}"));
+        }
+        // 查询参数：名称、顺序、必填、类型与范围。
+        let parameters: Vec<&Value> = operation(spec)["parameters"]
+            .as_array()
+            .map(|p| p.iter().filter(|p| p["in"] == "query").collect())
+            .unwrap_or_default();
+        let names: Vec<&str> = parameters
+            .iter()
+            .map(|p| p["name"].as_str().unwrap())
+            .collect();
+        let rust_names: Vec<&str> = spec.query.iter().map(|p| p.name).collect();
+        if names != rust_names {
+            problems.push(format!(
+                "{id}: 查询参数 Python {names:?} / Rust {rust_names:?}"
+            ));
+            continue;
+        }
+        for (param, python) in spec.query.iter().zip(&parameters) {
+            let required = python["required"].as_bool().unwrap_or(false);
+            if required != param.required {
+                problems.push(format!("{id}: 参数 {} 必填性不一致", param.name));
+            }
+            let schema = non_null_schema(&python["schema"]);
+            let ok = match param.kind {
+                Kind::Int { ge, le } => {
+                    schema["type"] == "integer"
+                        && schema["minimum"].as_i64() == ge
+                        && schema["maximum"].as_i64() == le
+                }
+                Kind::Bool => schema["type"] == "boolean",
+                Kind::Str => schema["type"] == "string" && schema.get("const").is_none(),
+                Kind::StrList => schema["type"] == "array" && schema["items"]["type"] == "string",
+                Kind::Literal(allowed) => {
+                    allowed.len() == 1 && schema["const"] == allowed[0]
+                        || schema["enum"] == json!(allowed)
+                }
+            };
+            if !ok {
+                problems.push(format!(
+                    "{id}: 参数 {} 类型 {:?} 与 {schema}",
+                    param.name, param.kind
+                ));
+            }
+        }
+    }
+    assert!(
+        problems.is_empty(),
+        "路由契约不一致：\n{}",
+        problems.join("\n")
+    );
+}
+
+// ---------------------------------------------------------------------------
+// (c) 覆盖清单
+// ---------------------------------------------------------------------------
+
+#[test]
+fn coverage_file_is_current() {
+    let routes = routes_json()["routes"].as_array().unwrap();
+    let total = routes.len();
+    let mut implemented: BTreeSet<String> = mp_api::routes::specs()
+        .iter()
+        .map(|spec| format!("{} {}", spec.method, full_path(spec)))
+        .collect();
+    implemented.insert("GET /health/live".to_owned());
+    implemented.insert("GET /health/ready".to_owned());
+    let mut by_prefix: BTreeMap<String, (usize, usize)> = BTreeMap::new();
+    for route in routes {
+        let path = route["path"].as_str().unwrap();
+        let prefix = path.strip_prefix("/api/v1/").map_or_else(
+            || path.to_owned(),
+            |rest| format!("/api/v1/{}", rest.split('/').next().unwrap_or_default()),
+        );
+        let entry = by_prefix.entry(prefix).or_default();
+        entry.1 += 1;
+        if implemented.contains(&format!("{} {path}", route["method"].as_str().unwrap())) {
+            entry.0 += 1;
+        }
+    }
+    let document = json!({
+        "meta": {
+            "generator": "crates/mp-api/tests/readonly_http.rs（MOVIEPILOT_UPDATE_COVERAGE=1 cargo test -p mp-api --test readonly_http coverage 重写）",
+            "routes_source": "contracts/openapi/routes.json",
+            "routes_sha": openapi()["x-moviepilot-export"]["git"]["sha"],
+        },
+        "summary": {
+            "total": total,
+            "implemented": implemented.len(),
+            "by_prefix": by_prefix
+                .iter()
+                .map(|(prefix, (done, all))| (prefix.clone(), json!([done, all])))
+                .collect::<serde_json::Map<_, _>>(),
+        },
+        "implemented": implemented,
+    });
+    let text = format!("{}\n", serde_json::to_string_pretty(&document).unwrap());
+    let path = repo_file("docs/api-coverage.json");
+    if std::env::var_os("MOVIEPILOT_UPDATE_COVERAGE").is_some() {
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(&path, &text).unwrap();
+    }
+    let current = std::fs::read_to_string(&path).unwrap_or_default();
+    assert_eq!(
+        current, text,
+        "docs/api-coverage.json 与登记表不一致，用 MOVIEPILOT_UPDATE_COVERAGE=1 重写"
+    );
+}
+
+// ---------------------------------------------------------------------------
+// JSON Schema（openapi 子集）校验
+// ---------------------------------------------------------------------------
+
+fn resolve(schema: &Value) -> &Value {
+    match schema["$ref"].as_str() {
+        Some(reference) => {
+            let name = reference.rsplit('/').next().unwrap();
+            resolve(&openapi()["components"]["schemas"][name])
+        }
+        None => schema,
+    }
+}
+
+fn validate(schema: &Value, value: &Value, path: &str, errors: &mut Vec<String>) {
+    let schema = resolve(schema);
+    if let Some(options) = schema["anyOf"].as_array().or(schema["oneOf"].as_array()) {
+        // 任一分支通过即可；都不通过时报告错误最少的分支，便于定位。
+        let best = options
+            .iter()
+            .map(|option| {
+                let mut sub = Vec::new();
+                validate(option, value, path, &mut sub);
+                sub
+            })
+            // 顶层类型就不符的分支排在后面。
+            .min_by_key(|sub| {
+                let wrong_type = sub
+                    .iter()
+                    .any(|e| e.starts_with(&format!("{path}: 类型应为")));
+                (wrong_type, sub.len())
+            })
+            .unwrap_or_default();
+        errors.extend(best);
+        return;
+    }
+    if let Some(all) = schema["allOf"].as_array() {
+        for option in all {
+            validate(option, value, path, errors);
+        }
+    }
+    if let Some(constant) = schema.get("const")
+        && constant != value
+    {
+        errors.push(format!("{path}: 应为常量 {constant}"));
+    }
+    if let Some(choices) = schema["enum"].as_array()
+        && !choices.contains(value)
+    {
+        errors.push(format!("{path}: {value} 不在枚举内"));
+    }
+    let type_ok = match schema["type"].as_str() {
+        None => true,
+        Some("null") => value.is_null(),
+        Some("boolean") => value.is_boolean(),
+        Some("integer") => value.is_i64() || value.is_u64(),
+        Some("number") => value.is_number(),
+        Some("string") => value.is_string(),
+        Some("array") => value.is_array(),
+        Some("object") => value.is_object(),
+        Some(other) => {
+            errors.push(format!("{path}: 未支持的类型 {other}"));
+            true
+        }
+    };
+    if !type_ok {
+        errors.push(format!("{path}: 类型应为 {}，实际 {value}", schema["type"]));
+        return;
+    }
+    if let (Some(items), Some(values)) = (schema.get("items"), value.as_array()) {
+        for (index, item) in values.iter().enumerate() {
+            validate(items, item, &format!("{path}[{index}]"), errors);
+        }
+    }
+    if let Some(object) = value.as_object() {
+        let properties = schema["properties"].as_object();
+        for required in schema["required"].as_array().into_iter().flatten() {
+            if !object.contains_key(required.as_str().unwrap()) {
+                errors.push(format!("{path}: 缺少必填字段 {required}"));
+            }
+        }
+        for (key, item) in object {
+            let sub_path = format!("{path}.{key}");
+            if let Some(property) = properties.and_then(|p| p.get(key)) {
+                validate(property, item, &sub_path, errors);
+            } else {
+                match schema.get("additionalProperties") {
+                    Some(Value::Bool(false)) => errors.push(format!("{sub_path}: 不允许的字段")),
+                    Some(extra @ Value::Object(_)) => validate(extra, item, &sub_path, errors),
+                    _ => {}
+                }
+            }
+        }
+    }
+}
+
+fn response_schema(spec: &RouteSpec) -> Option<&'static Value> {
+    operation(spec)["responses"]["200"]["content"]["application/json"].get("schema")
+}
+
+// ---------------------------------------------------------------------------
+// 端到端
+// ---------------------------------------------------------------------------
+
+struct Sandbox(PathBuf);
+
+impl Sandbox {
+    fn new() -> Self {
+        static COUNTER: AtomicU64 = AtomicU64::new(0);
+        let n = COUNTER.fetch_add(1, Ordering::Relaxed);
+        let root = std::env::temp_dir().join(format!("mp-api-ro-{}-{n}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(root.join("config")).unwrap();
+        std::fs::create_dir_all(root.join("secrets")).unwrap();
+        std::fs::create_dir_all(root.join("public")).unwrap();
+        std::fs::create_dir_all(root.join("media/downloads")).unwrap();
+        Self(root)
+    }
+}
+
+impl Drop for Sandbox {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+struct Harness {
+    db: TestDb,
+    sandbox: Sandbox,
+    app: Router,
+    admin: String,
+    alice: String,
+}
+
+#[derive(Debug)]
+struct Reply {
+    status: StatusCode,
+    headers: HeaderMap,
+    bytes: Vec<u8>,
+    body: Value,
+}
+
+impl Reply {
+    fn header(&self, name: &str) -> Option<&str> {
+        self.headers.get(name).and_then(|v| v.to_str().ok())
+    }
+}
+
+async fn send(app: &Router, request: Request<Body>) -> Reply {
+    let response = app.clone().oneshot(request).await.unwrap();
+    let status = response.status();
+    let headers = response.headers().clone();
+    let bytes = response
+        .into_body()
+        .collect()
+        .await
+        .unwrap()
+        .to_bytes()
+        .to_vec();
+    let body = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
+    Reply {
+        status,
+        headers,
+        bytes,
+        body,
+    }
+}
+
+impl Harness {
+    async fn new(label: &str) -> Self {
+        let db = TestDb::create(label).await;
+        let pool = db.pool().await;
+        mp_db::prepare_database(&pool).await.unwrap();
+        let sandbox = Sandbox::new();
+        let root = sandbox.0.display().to_string();
+        let env = Environment::new([
+            ("CONFIG_DIR".to_owned(), format!("{root}/config")),
+            (
+                "MOVIEPILOT_SECRETS_DIR".to_owned(),
+                format!("{root}/secrets"),
+            ),
+            ("HOME".to_owned(), root.clone()),
+        ]);
+        let settings = Settings::load_with(
+            env,
+            vec![
+                (
+                    "FRONTEND_PATH".to_owned(),
+                    PyValue::str(format!("{root}/public")),
+                ),
+                (
+                    "GITHUB_TOKEN".to_owned(),
+                    PyValue::str("test-token-abcdefghijklmnop"),
+                ),
+            ],
+        )
+        .unwrap();
+        let service = Arc::new(AuthService::new(
+            pool.clone(),
+            Arc::new(RwLock::new(settings)),
+        ));
+        let state = AppState::new(Arc::new(Health::default()), "/api/v1");
+        state.set_auth(service);
+        let app = mp_api::router(state);
+        let reply = send(
+            &app,
+            Request::post("/api/v1/login/initialization")
+                .header("content-type", "application/json")
+                .body(Body::from(
+                    json!({"username": "admin", "password": PASSWORD, "confirm_password": PASSWORD, "api_key": API_KEY})
+                        .to_string(),
+                ))
+                .unwrap(),
+        )
+        .await;
+        assert_eq!(reply.status, StatusCode::OK, "{:?}", reply.body);
+        sqlx::query(
+            "INSERT INTO \"user\" (name, account_type, email, hashed_password, is_active, is_superuser, \
+             is_otp, permissions, settings, notification_identity) \
+             SELECT 'alice', 'local', NULL, hashed_password, true, false, false, \
+             '{\"zzz\": 1, \"subscribe\": \"yes\", \"search\": 1}', NULL, 'alice-identity' \
+             FROM \"user\" WHERE name = 'admin'",
+        )
+        .execute(&pool)
+        .await
+        .unwrap();
+        let admin = login(&app, "admin").await;
+        let alice = login(&app, "alice").await;
+        Self {
+            db,
+            sandbox,
+            app,
+            admin,
+            alice,
+        }
+    }
+
+    async fn get(&self, path: &str, auth: Option<&str>) -> Reply {
+        let mut builder = Request::get(path);
+        if let Some(auth) = auth {
+            builder = builder.header("authorization", auth);
+        }
+        send(&self.app, builder.body(Body::empty()).unwrap()).await
+    }
+
+    async fn execute(&self, sql: &str) {
+        let pool = self.db.pool().await;
+        sqlx::query(sqlx::AssertSqlSafe(sql.to_owned()))
+            .execute(&pool)
+            .await
+            .unwrap();
+        pool.close().await;
+    }
+}
+
+async fn login(app: &Router, username: &str) -> String {
+    let body = format!("username={username}&password={PASSWORD}");
+    let reply = send(
+        app,
+        Request::post("/api/v1/login/access-token")
+            .header("content-type", "application/x-www-form-urlencoded")
+            .body(Body::from(body))
+            .unwrap(),
+    )
+    .await;
+    assert_eq!(reply.status, StatusCode::OK, "{:?}", reply.body);
+    format!("Bearer {}", reply.body["access_token"].as_str().unwrap())
+}
+
+/// 用示例值填充路径参数。
+fn sample_path(spec: &RouteSpec) -> String {
+    let path = full_path(spec);
+    let key = if spec.path.starts_with("/user/config") {
+        "Dashboard"
+    } else {
+        "Storages"
+    };
+    path.replace("{username}", "alice")
+        .replace("{key}", key)
+        .replace("{job_id}", "missing-job")
+        .replace("{setting_key}", "scrap-source")
+}
+
+fn has_pg() -> bool {
+    if std::env::var_os("MOVIEPILOT_TEST_PG_URL").is_none() {
+        eprintln!("未设置 MOVIEPILOT_TEST_PG_URL，跳过需要数据库的用例");
+        return false;
+    }
+    true
+}
+
+#[tokio::test]
+async fn responses_match_openapi_and_guards_hold() {
+    if !has_pg() {
+        return;
+    }
+    let h = Harness::new("ro_contract").await;
+    let mut problems = Vec::new();
+    for spec in mp_api::routes::specs() {
+        if spec.method != Method::GET || spec.path == "/system/message" {
+            continue;
+        }
+        let id = format!("GET {}", spec.path);
+        let path = sample_path(spec);
+        let with_token = if spec.query.iter().any(|p| p.name == "token" && p.required) {
+            format!("{path}?token=moviepilot")
+        } else {
+            path.clone()
+        };
+        // 无凭据。
+        let anonymous = h.get(&with_token, None).await;
+        let expected = match spec.guard {
+            Guard::Public => StatusCode::OK,
+            _ => StatusCode::UNAUTHORIZED,
+        };
+        if anonymous.status != expected {
+            problems.push(format!(
+                "{id}: 无凭据应为 {expected}，实际 {}",
+                anonymous.status
+            ));
+        }
+        // 普通用户。
+        let user = h.get(&with_token, Some(&h.alice)).await;
+        let expected = match spec.guard {
+            Guard::Superuser | Guard::ManageUser => StatusCode::FORBIDDEN,
+            Guard::ApiToken => StatusCode::UNAUTHORIZED,
+            _ => StatusCode::OK,
+        };
+        if user.status != expected {
+            problems.push(format!(
+                "{id}: 普通用户应为 {expected}，实际 {} {:?}",
+                user.status, user.body
+            ));
+        }
+        if expected == StatusCode::FORBIDDEN && user.body["message"] != "用户权限不足" {
+            problems.push(format!("{id}: 403 文案 {:?}", user.body));
+        }
+        // 管理员（`API_TOKEN` 接口用 `?token=`）。
+        let reply = if spec.guard == Guard::ApiToken {
+            h.get(&format!("{path}?token={API_KEY}"), None).await
+        } else {
+            h.get(&with_token, Some(&h.admin)).await
+        };
+        if reply.status != StatusCode::OK {
+            problems.push(format!("{id}: 管理员 {} {:?}", reply.status, reply.body));
+            continue;
+        }
+        let Some(schema) = response_schema(spec) else {
+            problems.push(format!("{id}: openapi 没有 200 JSON 响应"));
+            continue;
+        };
+        let mut errors = Vec::new();
+        validate(schema, &reply.body, "$", &mut errors);
+        problems.extend(errors.into_iter().map(|e| format!("{id}: {e}")));
+        if spec.collection.is_some() && reply.header("x-result-count").is_none() {
+            problems.push(format!("{id}: 缺少 X-Result-Count"));
+        }
+    }
+    assert!(
+        problems.is_empty(),
+        "响应契约不一致：\n{}",
+        problems.join("\n")
+    );
+}
+
+#[tokio::test]
+async fn envelope_pagination_and_errors() {
+    if !has_pg() {
+        return;
+    }
+    let h = Harness::new("ro_behaviour").await;
+    let admin = Some(h.admin.as_str());
+
+    // 用户列表：普通列表语义，`X-Total-Count` 为数据库总数，窗口在库里取。
+    let reply = h.get("/api/v1/user/?page=2&count=1", admin).await;
+    assert_eq!(reply.status, StatusCode::OK);
+    assert_eq!(reply.header("x-total-count"), Some("2"));
+    assert_eq!(reply.header("x-result-count"), Some("1"));
+    assert_eq!(reply.header("x-page"), Some("2"));
+    assert_eq!(reply.header("x-page-size"), Some("1"));
+    assert_eq!(
+        reply.body["data"][0],
+        json!({"name": "alice", "email": null, "is_active": true, "is_superuser": false, "avatar": null,
+               "is_otp": false, "permissions": {"search": true, "subscribe": true}, "settings": {}, "id": 2})
+    );
+    let reply = h.get("/api/v1/user/", admin).await;
+    assert_eq!(reply.body["data"].as_array().unwrap().len(), 2);
+    assert_eq!(reply.header("x-page"), None);
+
+    // 兼容分页：请求带 page/count 时切片，总数为切片前条数。
+    // 模块按包目录名排序（Python 前端冒烟时录得的顺序）。
+    let reply = h.get("/api/v1/system/module-catalog", admin).await;
+    let ids: Vec<&str> = reply.body["data"]["modules"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|m| m["id"].as_str().unwrap())
+        .collect();
+    assert_eq!(
+        ids,
+        [
+            "DoubanModule",
+            "EmbyModule",
+            "FanartModule",
+            "FileManagerModule",
+            "FilterModule",
+            "IndexerModule",
+            "PostgreSQLModule",
+            "QbittorrentModule",
+            "TelegramModule",
+            "TheMovieDbModule",
+            "WechatModule",
+            "WechatClawBotModule",
+        ]
+    );
+    let reply = h.get("/api/v1/media/source?count=1&page=2", admin).await;
+    assert_eq!(reply.header("x-total-count"), Some("2"));
+    assert_eq!(reply.header("x-result-count"), Some("1"));
+    assert_eq!(reply.body["data"][0]["media_source"], "douban");
+    let reply = h.get("/api/v1/media/source?page=1", admin).await;
+    assert_eq!(reply.header("x-page-size"), Some("50"));
+
+    // 鉴权先于参数校验；参数问题按声明顺序列出。
+    let reply = h.get("/api/v1/system/settings/catalog?limit=0", None).await;
+    assert_eq!(reply.status, StatusCode::UNAUTHORIZED);
+    assert_eq!(reply.header("www-authenticate"), Some("Bearer"));
+    let reply = h
+        .get("/api/v1/system/settings/catalog?limit=0&offset=x", admin)
+        .await;
+    assert_eq!(reply.status, StatusCode::UNPROCESSABLE_ENTITY);
+    assert_eq!(
+        reply.body,
+        json!({"success": false, "message": "请求参数不正确", "data": [
+            {"location": ["query", "offset"], "message": "Input should be a valid integer, unable to parse string as an integer", "error_type": "int_parsing"},
+            {"location": ["query", "limit"], "message": "Input should be greater than or equal to 1", "error_type": "greater_than_equal"},
+        ]})
+    );
+    let reply = h.get("/api/v1/system/global", None).await;
+    assert_eq!(reply.status, StatusCode::UNPROCESSABLE_ENTITY);
+    assert_eq!(reply.body["data"][0]["error_type"], "missing");
+    let reply = h.get("/api/v1/system/global?token=nope", None).await;
+    assert_eq!(reply.status, StatusCode::FORBIDDEN);
+    assert_eq!(reply.body["message"], "Forbidden");
+    let reply = h.get("/api/v1/history/transfer?origin=x", admin).await;
+    assert_eq!(
+        reply.body["data"][0]["message"],
+        "Input should be 'external'"
+    );
+
+    // 404、405、末尾斜杠重定向。
+    let reply = h.get("/api/v1/no/such/route", None).await;
+    assert_eq!(reply.status, StatusCode::NOT_FOUND);
+    assert_eq!(
+        reply.body,
+        json!({"success": false, "message": "Not Found", "data": null})
+    );
+    let reply = h.get("/api/v1/user", admin).await;
+    assert_eq!(reply.status, StatusCode::TEMPORARY_REDIRECT);
+    assert_eq!(
+        reply.header("location"),
+        Some("http://localhost/api/v1/user/")
+    );
+    let reply = send(
+        &h.app,
+        Request::post("/api/v1/system/ping")
+            .body(Body::empty())
+            .unwrap(),
+    )
+    .await;
+    assert_eq!(reply.status, StatusCode::METHOD_NOT_ALLOWED);
+    assert_eq!(reply.header("allow"), Some("GET"));
+    assert_eq!(reply.body["message"], "Method Not Allowed");
+    let reply = send(
+        &h.app,
+        Request::head("/api/v1/system/ping")
+            .body(Body::empty())
+            .unwrap(),
+    )
+    .await;
+    assert_eq!(reply.status, StatusCode::METHOD_NOT_ALLOWED);
+
+    // 用户详情：本人或管理员。
+    let alice = Some(h.alice.as_str());
+    assert_eq!(
+        h.get("/api/v1/user/admin", alice).await.status,
+        StatusCode::FORBIDDEN
+    );
+    assert_eq!(
+        h.get("/api/v1/user/alice", alice).await.status,
+        StatusCode::OK
+    );
+    let reply = h.get("/api/v1/user/nobody", admin).await;
+    assert_eq!(reply.status, StatusCode::NOT_FOUND);
+    assert_eq!(reply.body["message"], "用户不存在");
+
+    // pydantic 浮点格式。
+    h.execute(
+        "INSERT INTO userconfig (username, key, value) VALUES \
+         ('admin', 'Dashboard', '{\"a\": 0.00001, \"b\": 1e16, \"c\": 2.5e-7, \"d\": 3.0, \"中\": [1, 1e-5]}')",
+    )
+    .await;
+    let reply = h.get("/api/v1/user/config/Dashboard", admin).await;
+    assert_eq!(
+        String::from_utf8(reply.bytes).unwrap(),
+        r#"{"success":true,"message":"","data":{"value":{"a":0.00001,"b":1e+16,"c":2.5e-7,"d":3.0,"中":[1,0.00001]}}}"#
+    );
+
+    // 系统设置：存储补 ID、公开投影、设置合同查询。
+    let reply = h.get("/api/v1/system/setting/Storages", admin).await;
+    assert_eq!(
+        reply.body["data"]["value"],
+        json!([{"type": "local", "name": "本地", "config": {}, "id": "local"}])
+    );
+    let reply = h.get("/api/v1/system/setting/public/Storages", alice).await;
+    assert_eq!(
+        reply.body["data"]["value"],
+        json!([{"id": "local", "name": "本地", "type": "local"}])
+    );
+    let reply = h
+        .get("/api/v1/system/setting/public/Downloaders", alice)
+        .await;
+    assert_eq!(reply.status, StatusCode::NOT_FOUND);
+    let reply = h.get("/api/v1/system/setting/CONFIG_PATH", admin).await;
+    assert_eq!(reply.status, StatusCode::INTERNAL_SERVER_ERROR);
+    let reply = h
+        .get("/api/v1/system/settings?setting_key=SCRAP_SOURCE", admin)
+        .await;
+    let item = &reply.body["data"]["settings"][0];
+    assert_eq!(item["setting_key"], "SCRAP_SOURCE");
+    assert_eq!(item["value"], "themoviedb");
+    assert_eq!(item["definition"]["persistence"], "app.env");
+    assert!(item["revision"].as_str().unwrap().starts_with("sha256:"));
+    let reply = h.get("/api/v1/system/settings?group=nope", admin).await;
+    assert_eq!(reply.body["success"], false);
+    let reply = h.get("/api/v1/system/env", admin).await;
+    assert_eq!(reply.body["data"]["GITHUB_TOKEN"], Value::Null);
+    assert!(reply.body["data"].get("SECRET_KEY").is_none());
+    let reply = h.get("/api/v1/github/auth/status", admin).await;
+    assert_eq!(reply.body["data"]["masked_token"], "test…mnop");
+    assert_eq!(reply.body["data"]["source"], "manual");
+
+    // 目录与存储用量：本地目录存在时按文件系统统计。
+    let downloads = h.sandbox.0.join("media/downloads").display().to_string();
+    h.execute(&format!(
+        "INSERT INTO systemconfig (key, value) VALUES ('Directories', \
+         '[{{\"name\": \"下载\", \"storage\": \"local\", \"download_path\": \"{downloads}\", \"priority\": \"2\"}}]')"
+    ))
+    .await;
+    let reply = h
+        .get("/api/v1/storage/directories?directory_type=download", admin)
+        .await;
+    let dir = &reply.body["data"][0];
+    assert_eq!(dir["priority"], 2);
+    assert_eq!(dir["monitor_mode"], "fast");
+    assert_eq!(dir["notify"], true);
+    let reply = h
+        .get("/api/v1/storage/directories?storage_type=x", admin)
+        .await;
+    assert_eq!(reply.body["message"], "storage_type 无效");
+    let reply = send(
+        &h.app,
+        Request::post("/api/v1/storage/manage")
+            .header("authorization", &h.admin)
+            .header("content-type", "application/json")
+            .body(Body::from(
+                r#"{"params": {}, "target": "local", "action": "usage"}"#,
+            ))
+            .unwrap(),
+    )
+    .await;
+    assert!(reply.body["data"]["total"].as_f64().unwrap() > 0.0);
+    let reply = h.get("/api/v1/dashboard/storage", admin).await;
+    assert!(reply.body["data"]["total_storage"].as_f64().unwrap() > 0.0);
+
+    // 规则组：语法解析与订阅引用。
+    h.execute(
+        "INSERT INTO systemconfig (key, value) VALUES \
+         ('UserFilterRuleGroups', '[{\"name\": \"g1\", \"rule_string\": \"CNSUB & 4K > HDR\"}, {\"name\": \"g2\", \"rule_string\": \"A B\"}]'), \
+         ('CustomFilterRules', '[{\"id\": \"CNSUB\", \"name\": \"中字\", \"include\": \"中字\"}]'), \
+         ('SearchFilterRuleGroups', '[\"g1\"]')",
+    )
+    .await;
+    let reply = h.get("/api/v1/rule/groups", alice).await;
+    let groups = &reply.body["data"]["rule_groups"];
+    assert_eq!(groups[0]["syntax_valid"], true);
+    assert_eq!(groups[0]["levels"][1]["expression"], "HDR");
+    assert_eq!(groups[0]["usage"]["used_in_global_search"], true);
+    assert_eq!(groups[1]["syntax_valid"], false);
+    let reply = h.get("/api/v1/rule/custom", alice).await;
+    assert_eq!(
+        reply.body["data"]["rules"][0],
+        json!({"id": "CNSUB", "name": "中字", "include": "中字", "source": "custom", "referenced_by_rule_groups": ["g1"]})
+    );
+
+    // 模块开关与媒体来源联动。
+    h.execute("INSERT INTO systemconfig (key, value) VALUES ('Downloaders', '[{\"type\": \"qbittorrent\", \"enabled\": false}]')").await;
+    let reply = h.get("/api/v1/system/module-catalog", admin).await;
+    let qb = reply.body["data"]["modules"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|m| m["id"] == "QbittorrentModule")
+        .unwrap()
+        .clone();
+    assert_eq!(
+        (qb["enabled"].clone(), qb["active"].clone()),
+        (json!(false), json!(false))
+    );
+
+    // SSE 心跳。
+    let response = h
+        .app
+        .clone()
+        .oneshot(
+            Request::get("/api/v1/system/message")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::UNAUTHORIZED);
+}
+
+#[test]
+fn schema_validator_rejects_mismatches() {
+    let schema = json!({"$ref": "#/components/schemas/Response_List_User__"});
+    let mut errors = Vec::new();
+    validate(
+        &schema,
+        &json!({"success": true, "message": "", "data": [{"name": 1, "is_active": "yes"}]}),
+        "$",
+        &mut errors,
+    );
+    assert!(
+        errors.iter().any(|e| e.contains("$.data[0].name")),
+        "{errors:?}"
+    );
+    assert!(errors.iter().any(|e| e.contains("is_active")), "{errors:?}");
+    let mut errors = Vec::new();
+    validate(
+        &json!({"$ref": "#/components/schemas/Response_DashboardMemoryInfo_"}),
+        &json!({"success": true, "data": {"total": 1}}),
+        "$",
+        &mut errors,
+    );
+    assert!(
+        errors.iter().any(|e| e.contains("缺少必填字段")),
+        "{errors:?}"
+    );
+}
