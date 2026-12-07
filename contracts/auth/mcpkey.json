@@ -1,0 +1,464 @@
+{
+ "meta": {
+  "generator": "scripts/export_auth_contract.py",
+  "git": {
+   "sha": "4a7a36160caf57d18629f8bf086338598bc56e84",
+   "dirty": false
+  },
+  "python": "3.14.10",
+  "packages": {
+   "PyJWT": "2.15.1",
+   "bcrypt": "4.3.0",
+   "pyotp": "2.9.0",
+   "webauthn": "2.8.0",
+   "cryptography": "50.0.0",
+   "cbor2": "5.9.0",
+   "pydantic": "2.13.4"
+  }
+ },
+ "tokens": [
+  {
+   "token": "mpm_12345678-1234-1234-1234-123456789abc.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "is_personal": true,
+   "format_ok": true,
+   "key_id": "12345678-1234-1234-1234-123456789abc",
+   "digest": "d6a70c51d806239c6a730bfaedbf8ba76e70290c97c41987033610bbd93c66b6"
+  },
+  {
+   "token": "mpm_12345678-1234-1234-1234-123456789abc.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "is_personal": true,
+   "format_ok": false,
+   "key_id": null,
+   "digest": "f293bf8452f3d1c8251fe7ce313a08cb490fb8e8d03453bd790f9aecb3dbe4aa"
+  },
+  {
+   "token": "mpm_12345678123412341234123456789abc----.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "is_personal": true,
+   "format_ok": true,
+   "key_id": "12345678-1234-1234-1234-123456789abc",
+   "digest": "f6cd7c457cb21b0a9b1611299d9570b08ef429ca8426d17368f20c92ae7d758e"
+  },
+  {
+   "token": "mpm_1234-5678-1234-1234-1234123456789abc.a-_a-_a-_a-_a-_a-_a-_a-_a-_a-_a-_a-_a-_a-_x",
+   "is_personal": true,
+   "format_ok": true,
+   "key_id": "12345678-1234-1234-1234-123456789abc",
+   "digest": "d910c7413901723892b68ea4acdf7c5c75019a64b799aa2dd0d676a2d22f0e7b"
+  },
+  {
+   "token": "mpm_12345678-1234-1234-1234-123456789ABC.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "is_personal": true,
+   "format_ok": false,
+   "key_id": null,
+   "digest": "cbc671292091b8f75184a6e4e53b32f303918197f569c539cfb9e1529b51664b"
+  },
+  {
+   "token": "mpm_--------------------------------0000.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "is_personal": true,
+   "format_ok": true,
+   "key_id": "invalid",
+   "digest": "46908bda1cfabc1d01e4fc9b04eab2f0e697bdb08a2cae7bcd46f2c480945717"
+  },
+  {
+   "token": "mpm_x",
+   "is_personal": true,
+   "format_ok": false,
+   "key_id": null,
+   "digest": "f81db8f5a1b6395a2a2439b70134ac99c74d2b823746855e08973e483f32041c"
+  },
+  {
+   "token": "API_TOKEN_value",
+   "is_personal": false,
+   "format_ok": false,
+   "key_id": null,
+   "digest": "843ed2336a0d6346299147ac9357ebff8635c754a93ae2fbae348abe050e57b5"
+  }
+ ],
+ "owners": [
+  {
+   "owner": "0123456789abcdef0123456789abcdef",
+   "ok": true
+  },
+  {
+   "owner": "0123456789ABCDEF0123456789abcdef",
+   "ok": false
+  },
+  {
+   "owner": "abc",
+   "ok": false
+  },
+  {
+   "owner": "",
+   "ok": false
+  }
+ ],
+ "effective_permissions": [
+  {
+   "is_superuser": true,
+   "permissions": {},
+   "read_only": false,
+   "scopes": null,
+   "effective_superuser": true,
+   "effective": {
+    "search": false,
+    "subscribe": false,
+    "manage": false,
+    "features": {}
+   }
+  },
+  {
+   "is_superuser": true,
+   "permissions": {},
+   "read_only": true,
+   "scopes": null,
+   "effective_superuser": false,
+   "effective": {
+    "search": true,
+    "subscribe": true,
+    "manage": true,
+    "features": {}
+   }
+  },
+  {
+   "is_superuser": true,
+   "permissions": {
+    "features": {
+     "x": true
+    }
+   },
+   "read_only": false,
+   "scopes": [
+    "search"
+   ],
+   "effective_superuser": false,
+   "effective": {
+    "search": true,
+    "subscribe": false,
+    "manage": false,
+    "features": {}
+   }
+  },
+  {
+   "is_superuser": false,
+   "permissions": {
+    "search": true,
+    "manage": 1,
+    "subscribe": "yes",
+    "features": {
+     "a": true,
+     "b": 1,
+     "3": false
+    }
+   },
+   "read_only": false,
+   "scopes": null,
+   "effective_superuser": false,
+   "effective": {
+    "search": true,
+    "subscribe": false,
+    "manage": false,
+    "features": {
+     "a": true
+    }
+   }
+  },
+  {
+   "is_superuser": false,
+   "permissions": {
+    "search": true,
+    "manage": true,
+    "features": {
+     "a": false
+    }
+   },
+   "read_only": true,
+   "scopes": null,
+   "effective_superuser": false,
+   "effective": {
+    "search": true,
+    "subscribe": false,
+    "manage": true,
+    "features": {
+     "a": false
+    }
+   }
+  },
+  {
+   "is_superuser": false,
+   "permissions": {
+    "search": true,
+    "manage": true
+   },
+   "read_only": false,
+   "scopes": "manage, bogus ,search",
+   "effective_superuser": false,
+   "effective": {
+    "search": true,
+    "subscribe": false,
+    "manage": true,
+    "features": {}
+   }
+  },
+  {
+   "is_superuser": false,
+   "permissions": null,
+   "read_only": false,
+   "scopes": null,
+   "effective_superuser": false,
+   "effective": {
+    "search": false,
+    "subscribe": false,
+    "manage": false,
+    "features": {}
+   }
+  },
+  {
+   "is_superuser": false,
+   "permissions": {
+    "subscribe": true
+   },
+   "read_only": false,
+   "scopes": [
+    "bogus"
+   ],
+   "effective_superuser": false,
+   "effective": {
+    "search": false,
+    "subscribe": true,
+    "manage": false,
+    "features": {}
+   }
+  }
+ ],
+ "rate_limiter": {
+  "max_requests": 3,
+  "window_seconds": 60.0,
+  "sequence": [
+   {
+    "op": "check",
+    "at": 0.0,
+    "key": "k1",
+    "result": null
+   },
+   {
+    "op": "check",
+    "at": 0.1,
+    "key": "k1",
+    "result": null
+   },
+   {
+    "op": "check",
+    "at": 0.2,
+    "key": "k1",
+    "result": null
+   },
+   {
+    "op": "check",
+    "at": 0.30000000000000004,
+    "key": "k1",
+    "result": 60
+   },
+   {
+    "op": "check",
+    "at": 0.5,
+    "key": "k2",
+    "result": null
+   },
+   {
+    "op": "check",
+    "at": 30.0,
+    "key": "k1",
+    "result": 30
+   },
+   {
+    "op": "check",
+    "at": 60.0,
+    "key": "k1",
+    "result": null
+   },
+   {
+    "op": "check",
+    "at": 60.05,
+    "key": "k1",
+    "result": 1
+   },
+   {
+    "op": "check",
+    "at": 60.3,
+    "key": "k1",
+    "result": null
+   },
+   {
+    "op": "check",
+    "at": 61.0,
+    "key": "k1",
+    "result": null
+   }
+  ]
+ },
+ "constants": {
+  "touch_interval": 60.0,
+  "rate_limit_requests": 120,
+  "rate_limit_window": 60.0,
+  "cache_headers": {
+   "Cache-Control": "no-store, private",
+   "Pragma": "no-cache",
+   "Vary": "Authorization, X-API-KEY"
+  }
+ },
+ "origin": [
+  {
+   "headers": {},
+   "app_domain": null,
+   "url_netloc": "mp.local:3001",
+   "allowed": true
+  },
+  {
+   "headers": {
+    "Origin": "http://mp.local:3001",
+    "Host": "mp.local:3001"
+   },
+   "app_domain": null,
+   "url_netloc": "mp.local:3001",
+   "allowed": true
+  },
+  {
+   "headers": {
+    "Origin": "http://evil.example",
+    "Host": "mp.local:3001"
+   },
+   "app_domain": null,
+   "url_netloc": "mp.local:3001",
+   "allowed": false
+  },
+  {
+   "headers": {
+    "Origin": "http://localhost:5173",
+    "Host": "127.0.0.1:3001"
+   },
+   "app_domain": null,
+   "url_netloc": "mp.local:3001",
+   "allowed": true
+  },
+  {
+   "headers": {
+    "Origin": "http://localhost:5173",
+    "Host": "mp.local:3001"
+   },
+   "app_domain": null,
+   "url_netloc": "mp.local:3001",
+   "allowed": false
+  },
+  {
+   "headers": {
+    "Origin": "https://mp.example.com",
+    "Host": "mp.local:3001"
+   },
+   "app_domain": "https://mp.example.com",
+   "url_netloc": "mp.local:3001",
+   "allowed": true
+  },
+  {
+   "headers": {
+    "Origin": "https://mp.example.com:443",
+    "Host": "x"
+   },
+   "app_domain": "mp.example.com",
+   "url_netloc": "mp.local:3001",
+   "allowed": false
+  },
+  {
+   "headers": {
+    "Origin": "https://mp.example.com",
+    "Host": "x"
+   },
+   "app_domain": "https://mp.example.com/path",
+   "url_netloc": "mp.local:3001",
+   "allowed": false
+  },
+  {
+   "headers": {
+    "Origin": "https://mp.local",
+    "Host": "mp.local",
+    "X-Forwarded-Proto": "https"
+   },
+   "app_domain": null,
+   "url_netloc": "mp.local:3001",
+   "allowed": true
+  },
+  {
+   "headers": {
+    "Origin": "https://a.example",
+    "Host": "b",
+    "X-Forwarded-Host": "a.example, b.example",
+    "X-Forwarded-Proto": "https, http"
+   },
+   "app_domain": null,
+   "url_netloc": "mp.local:3001",
+   "allowed": true
+  },
+  {
+   "headers": {
+    "Origin": "null",
+    "Host": "mp.local:3001"
+   },
+   "app_domain": null,
+   "url_netloc": "mp.local:3001",
+   "allowed": false
+  },
+  {
+   "headers": {
+    "Origin": "http://MP.LOCAL:3001/",
+    "Host": "mp.local:3001"
+   },
+   "app_domain": null,
+   "url_netloc": "mp.local:3001",
+   "allowed": true
+  },
+  {
+   "headers": {
+    "Origin": "http://mp.local:3001/x",
+    "Host": "mp.local:3001"
+   },
+   "app_domain": null,
+   "url_netloc": "mp.local:3001",
+   "allowed": false
+  },
+  {
+   "headers": {
+    "Origin": "http://mp.local:99999",
+    "Host": "mp.local:3001"
+   },
+   "app_domain": null,
+   "url_netloc": "mp.local:3001",
+   "allowed": false
+  },
+  {
+   "headers": {
+    "Origin": "ftp://mp.local:3001",
+    "Host": "mp.local:3001"
+   },
+   "app_domain": null,
+   "url_netloc": "mp.local:3001",
+   "allowed": false
+  },
+  {
+   "headers": {
+    "Origin": "http://[::1]:3001",
+    "Host": "[::1]:3001"
+   },
+   "app_domain": null,
+   "url_netloc": "mp.local:3001",
+   "allowed": true
+  },
+  {
+   "headers": {
+    "Origin": "http://mp.local",
+    "Host": ""
+   },
+   "app_domain": null,
+   "url_netloc": "",
+   "allowed": false
+  }
+ ]
+}

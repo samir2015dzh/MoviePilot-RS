@@ -1,0 +1,451 @@
+{
+ "meta": {
+  "generator": "scripts/export_auth_contract.py",
+  "git": {
+   "sha": "4a7a36160caf57d18629f8bf086338598bc56e84",
+   "dirty": false
+  },
+  "python": "3.14.10",
+  "packages": {
+   "PyJWT": "2.15.1",
+   "bcrypt": "4.3.0",
+   "pyotp": "2.9.0",
+   "webauthn": "2.8.0",
+   "cryptography": "50.0.0",
+   "cbor2": "5.9.0",
+   "pydantic": "2.13.4"
+  }
+ },
+ "codes": [
+  {
+   "secret": "JBSWY3DPEHPK3PXP",
+   "codes": [
+    {
+     "time": 0,
+     "code": "282760"
+    },
+    {
+     "time": 59,
+     "code": "996554"
+    },
+    {
+     "time": 1111111109,
+     "code": "071271"
+    },
+    {
+     "time": 1234567890,
+     "code": "742275"
+    },
+    {
+     "time": 2000000000,
+     "code": "890699"
+    },
+    {
+     "time": 1796601600,
+     "code": "810486"
+    },
+    {
+     "time": 1796601629,
+     "code": "810486"
+    },
+    {
+     "time": 1796601630,
+     "code": "256219"
+    }
+   ]
+  },
+  {
+   "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+   "codes": [
+    {
+     "time": 0,
+     "code": "755224"
+    },
+    {
+     "time": 59,
+     "code": "287082"
+    },
+    {
+     "time": 1111111109,
+     "code": "081804"
+    },
+    {
+     "time": 1234567890,
+     "code": "005924"
+    },
+    {
+     "time": 2000000000,
+     "code": "279037"
+    },
+    {
+     "time": 1796601600,
+     "code": "846922"
+    },
+    {
+     "time": 1796601629,
+     "code": "846922"
+    },
+    {
+     "time": 1796601630,
+     "code": "745215"
+    }
+   ]
+  },
+  {
+   "secret": "gezdgnbvgy3tqojq",
+   "codes": [
+    {
+     "time": 0,
+     "code": "891490"
+    },
+    {
+     "time": 59,
+     "code": "263420"
+    },
+    {
+     "time": 1111111109,
+     "code": "343526"
+    },
+    {
+     "time": 1234567890,
+     "code": "919219"
+    },
+    {
+     "time": 2000000000,
+     "code": "068722"
+    },
+    {
+     "time": 1796601600,
+     "code": "437520"
+    },
+    {
+     "time": 1796601629,
+     "code": "437520"
+    },
+    {
+     "time": 1796601630,
+     "code": "022627"
+    }
+   ]
+  },
+  {
+   "secret": "MFRGGZDF",
+   "codes": [
+    {
+     "time": 0,
+     "code": "729896"
+    },
+    {
+     "time": 59,
+     "code": "106998"
+    },
+    {
+     "time": 1111111109,
+     "code": "329439"
+    },
+    {
+     "time": 1234567890,
+     "code": "641432"
+    },
+    {
+     "time": 2000000000,
+     "code": "851759"
+    },
+    {
+     "time": 1796601600,
+     "code": "896190"
+    },
+    {
+     "time": 1796601629,
+     "code": "896190"
+    },
+    {
+     "time": 1796601630,
+     "code": "023999"
+    }
+   ]
+  }
+ ],
+ "verify": [
+  {
+   "id": "current",
+   "secret": "JBSWY3DPEHPK3PXP",
+   "code": "810486",
+   "time": 1796601600,
+   "result": true,
+   "check_result": true
+  },
+  {
+   "id": "previous_window_rejected",
+   "secret": "JBSWY3DPEHPK3PXP",
+   "code": "260954",
+   "time": 1796601600,
+   "result": false,
+   "check_result": false
+  },
+  {
+   "id": "fullwidth_digits_nfkc",
+   "secret": "JBSWY3DPEHPK3PXP",
+   "code": "８１０４８６",
+   "time": 1796601600,
+   "result": true,
+   "check_result": true
+  },
+  {
+   "id": "with_space",
+   "secret": "JBSWY3DPEHPK3PXP",
+   "code": "810486 ",
+   "time": 1796601600,
+   "result": false,
+   "check_result": false
+  },
+  {
+   "id": "empty",
+   "secret": "JBSWY3DPEHPK3PXP",
+   "code": "",
+   "time": 1796601600,
+   "result": false,
+   "check_result": false
+  },
+  {
+   "id": "five_digits",
+   "secret": "JBSWY3DPEHPK3PXP",
+   "code": "81048",
+   "time": 1796601600,
+   "result": false,
+   "check_result": false
+  },
+  {
+   "id": "invalid_base32",
+   "secret": "1!@#",
+   "code": "123456",
+   "time": 1796601600,
+   "result": "error:Error",
+   "check_result": false
+  },
+  {
+   "id": "empty_secret",
+   "secret": "",
+   "code": "123456",
+   "time": 1796601600,
+   "result": false,
+   "check_result": false
+  }
+ ],
+ "provisioning": [
+  {
+   "username": "admin",
+   "secret": "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP",
+   "uri": "otpauth://totp/MoviePilot%28admin%29:MoviePilot?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&issuer=MoviePilot%28admin%29",
+   "get_secret": "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP"
+  },
+  {
+   "username": "ad min",
+   "secret": "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP",
+   "uri": "otpauth://totp/MoviePilot%28ad%20min%29:MoviePilot?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&issuer=MoviePilot%28ad%20min%29",
+   "get_secret": "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP"
+  },
+  {
+   "username": "用户/名",
+   "secret": "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP",
+   "uri": "otpauth://totp/MoviePilot%28%E7%94%A8%E6%88%B7/%E5%90%8D%29:MoviePilot?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&issuer=MoviePilot%28%E7%94%A8%E6%88%B7%2F%E5%90%8D%29",
+   "get_secret": "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP"
+  },
+  {
+   "username": "a&b=c?d#e",
+   "secret": "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP",
+   "uri": "otpauth://totp/MoviePilot%28a%26b%3Dc%3Fd%23e%29:MoviePilot?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&issuer=MoviePilot%28a%26b%3Dc%3Fd%23e%29",
+   "get_secret": ""
+  },
+  {
+   "username": "x:y",
+   "secret": "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP",
+   "uri": "otpauth://totp/MoviePilot%28x%3Ay%29:MoviePilot?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&issuer=MoviePilot%28x%3Ay%29",
+   "get_secret": ""
+  },
+  {
+   "username": "%41",
+   "secret": "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP",
+   "uri": "otpauth://totp/MoviePilot%28%2541%29:MoviePilot?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&issuer=MoviePilot%28%2541%29",
+   "get_secret": ""
+  }
+ ],
+ "parse_uri": [
+  {
+   "id": "generated",
+   "uri": "otpauth://totp/MoviePilot%28admin%29:MoviePilot?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&issuer=MoviePilot%28admin%29",
+   "output": {
+    "secret": "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP"
+   },
+   "get_secret": "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP"
+  },
+  {
+   "id": "plain",
+   "uri": "otpauth://totp/Label?secret=JBSWY3DPEHPK3PXP",
+   "output": {
+    "secret": "JBSWY3DPEHPK3PXP"
+   },
+   "get_secret": "JBSWY3DPEHPK3PXP"
+  },
+  {
+   "id": "issuer_mismatch",
+   "uri": "otpauth://totp/A:B?secret=JBSWY3DPEHPK3PXP&issuer=C",
+   "output": {
+    "error": "ValueError"
+   },
+   "get_secret": ""
+  },
+  {
+   "id": "issuer_match",
+   "uri": "otpauth://totp/A:B?secret=JBSWY3DPEHPK3PXP&issuer=A",
+   "output": {
+    "secret": "JBSWY3DPEHPK3PXP"
+   },
+   "get_secret": "JBSWY3DPEHPK3PXP"
+  },
+  {
+   "id": "hotp",
+   "uri": "otpauth://hotp/Label?secret=JBSWY3DPEHPK3PXP&counter=3",
+   "output": {
+    "secret": "JBSWY3DPEHPK3PXP"
+   },
+   "get_secret": "JBSWY3DPEHPK3PXP"
+  },
+  {
+   "id": "unknown_type",
+   "uri": "otpauth://xotp/Label?secret=JBSWY3DPEHPK3PXP",
+   "output": {
+    "error": "ValueError"
+   },
+   "get_secret": ""
+  },
+  {
+   "id": "wrong_scheme",
+   "uri": "http://totp/Label?secret=JBSWY3DPEHPK3PXP",
+   "output": {
+    "error": "ValueError"
+   },
+   "get_secret": ""
+  },
+  {
+   "id": "no_secret",
+   "uri": "otpauth://totp/Label?issuer=A",
+   "output": {
+    "error": "ValueError"
+   },
+   "get_secret": ""
+  },
+  {
+   "id": "empty_secret",
+   "uri": "otpauth://totp/Label?secret=",
+   "output": {
+    "error": "ValueError"
+   },
+   "get_secret": ""
+  },
+  {
+   "id": "unknown_param",
+   "uri": "otpauth://totp/Label?secret=JBSWY3DPEHPK3PXP&foo=1",
+   "output": {
+    "error": "ValueError"
+   },
+   "get_secret": ""
+  },
+  {
+   "id": "image_param_ignored",
+   "uri": "otpauth://totp/Label?secret=JBSWY3DPEHPK3PXP&image=x",
+   "output": {
+    "secret": "JBSWY3DPEHPK3PXP"
+   },
+   "get_secret": "JBSWY3DPEHPK3PXP"
+  },
+  {
+   "id": "digits_bad",
+   "uri": "otpauth://totp/Label?secret=JBSWY3DPEHPK3PXP&digits=5",
+   "output": {
+    "error": "ValueError"
+   },
+   "get_secret": ""
+  },
+  {
+   "id": "digits_ok",
+   "uri": "otpauth://totp/Label?secret=JBSWY3DPEHPK3PXP&digits=8",
+   "output": {
+    "secret": "JBSWY3DPEHPK3PXP"
+   },
+   "get_secret": "JBSWY3DPEHPK3PXP"
+  },
+  {
+   "id": "digits_not_int",
+   "uri": "otpauth://totp/Label?secret=JBSWY3DPEHPK3PXP&digits=x",
+   "output": {
+    "error": "ValueError"
+   },
+   "get_secret": ""
+  },
+  {
+   "id": "algorithm_bad",
+   "uri": "otpauth://totp/Label?secret=JBSWY3DPEHPK3PXP&algorithm=MD5",
+   "output": {
+    "error": "ValueError"
+   },
+   "get_secret": ""
+  },
+  {
+   "id": "algorithm_sha256",
+   "uri": "otpauth://totp/Label?secret=JBSWY3DPEHPK3PXP&algorithm=SHA256",
+   "output": {
+    "secret": "JBSWY3DPEHPK3PXP"
+   },
+   "get_secret": "JBSWY3DPEHPK3PXP"
+  },
+  {
+   "id": "period",
+   "uri": "otpauth://totp/Label?secret=JBSWY3DPEHPK3PXP&period=60",
+   "output": {
+    "secret": "JBSWY3DPEHPK3PXP"
+   },
+   "get_secret": "JBSWY3DPEHPK3PXP"
+  },
+  {
+   "id": "steam_encoder",
+   "uri": "otpauth://totp/Label?secret=JBSWY3DPEHPK3PXP&encoder=steam&digits=5",
+   "output": {
+    "secret": "JBSWY3DPEHPK3PXP"
+   },
+   "get_secret": "JBSWY3DPEHPK3PXP"
+  },
+  {
+   "id": "percent_encoded",
+   "uri": "otpauth%3A%2F%2Ftotp%2FLabel%3Fsecret%3DJBSWY3DPEHPK3PXP",
+   "output": {
+    "secret": "JBSWY3DPEHPK3PXP"
+   },
+   "get_secret": "JBSWY3DPEHPK3PXP"
+  },
+  {
+   "id": "plus_in_secret",
+   "uri": "otpauth://totp/Label?secret=JBSW+Y3DP",
+   "output": {
+    "secret": "JBSW Y3DP"
+   },
+   "get_secret": "JBSW Y3DP"
+  },
+  {
+   "id": "secret_repeated",
+   "uri": "otpauth://totp/Label?secret=AAAA&secret=JBSWY3DPEHPK3PXP",
+   "output": {
+    "secret": "JBSWY3DPEHPK3PXP"
+   },
+   "get_secret": "JBSWY3DPEHPK3PXP"
+  },
+  {
+   "id": "not_a_uri",
+   "uri": "garbage",
+   "output": {
+    "error": "ValueError"
+   },
+   "get_secret": ""
+  }
+ ]
+}
