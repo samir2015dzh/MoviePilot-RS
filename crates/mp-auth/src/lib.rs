@@ -8,6 +8,8 @@ pub mod mcpkey;
 pub mod otp;
 pub mod password;
 pub mod permissions;
+pub mod service;
+pub mod store;
 pub mod throttle;
 pub mod token;
 pub mod webauthn;

@@ -44,7 +44,7 @@ pub fn secret_digest(token: &str) -> String {
 }
 
 fn hex(bytes: &[u8]) -> String {
-    bytes.iter().map(|b| format!("{b:02x}")).collect()
+    crate::lax::hex(bytes)
 }
 
 /// 校验密钥格式（`mpm_([0-9a-f-]{36})\.([A-Za-z0-9_-]{43})\Z`）并返回规范化的 UUID 字符串。
@@ -173,22 +173,22 @@ pub fn effective_mcp_permissions(
     if !read_only && normalized_scopes.is_none() {
         return (user_is_superuser, normalized_user);
     }
-    let mut scoped = Map::new();
+    let mut result = Map::new();
     for category in WEB_PERMISSION_CATEGORIES {
         let user_has =
             user_is_superuser || normalized_user.get(category) == Some(&Value::Bool(true));
         let key_allows = normalized_scopes
             .as_ref()
             .is_none_or(|scopes| scopes.contains(&category));
-        scoped.insert(category.to_owned(), Value::Bool(user_has && key_allows));
+        result.insert(category.to_owned(), Value::Bool(user_has && key_allows));
     }
     let features = if user_is_superuser {
         Value::Object(Map::new())
     } else {
         normalized_user["features"].clone()
     };
-    scoped.insert("features".to_owned(), features);
-    (false, scoped)
+    result.insert("features".to_owned(), features);
+    (false, result)
 }
 
 // ---------------------------------------------------------------------------

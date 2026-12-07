@@ -1,5 +1,5 @@
 //! 通行密钥（WebAuthn）：Python `app/application/security/passkey.py`（`PassKeyHelper`、
-//! `PasskeyChallengeStore`）与其依赖的 py_webauthn 2.x 注册/认证校验的移植。
+//! `PasskeyChallengeStore`）与其依赖的 `py_webauthn` 2.x 注册/认证校验的移植。
 //!
 //! 与 Python 版的差异：
 //! - 证明格式只支持 `none`、`packed`、`fido-u2f`；`tpm`、`apple`、`android-key`、
@@ -33,7 +33,7 @@ pub const PASSKEY_CHALLENGE_MAX_ITEMS: usize = 4096;
 pub const RP_NAME: &str = "MoviePilot";
 /// 选项里的超时（毫秒）。
 pub const TIMEOUT_MS: u64 = 60_000;
-/// py_webauthn 默认支持的凭证公钥算法。
+/// `py_webauthn` 默认支持的凭证公钥算法。
 pub const DEFAULT_SUPPORTED_ALGS: [i64; 9] = [-7, -8, -36, -37, -38, -39, -257, -258, -259];
 const AUTHENTICATOR_TRANSPORTS: [&str; 7] = [
     "usb",
@@ -195,6 +195,10 @@ fn credential_descriptors(credentials: &[StoredCredential]) -> Vec<Value> {
 }
 
 /// 生成 64 字节随机挑战值。
+///
+/// # Panics
+///
+/// 系统随机数源不可用时。
 #[must_use]
 pub fn random_challenge() -> Vec<u8> {
     let mut challenge = vec![0u8; 64];
@@ -267,12 +271,11 @@ pub fn authentication_options(
 /// 解码失败时原样返回。
 #[must_use]
 pub fn standardize_credential_id(credential_id: &str) -> String {
-    match b64::py_urlsafe_b64decode(&format!("{credential_id}==")) {
-        Some(bytes) => b64::encode(&bytes),
-        None => {
-            tracing::error!("标准化凭证ID失败: Incorrect padding");
-            credential_id.to_owned()
-        }
+    if let Some(bytes) = b64::py_urlsafe_b64decode(&format!("{credential_id}==")) {
+        b64::encode(&bytes)
+    } else {
+        tracing::error!("标准化凭证ID失败: Incorrect padding");
+        credential_id.to_owned()
     }
 }
 
@@ -438,6 +441,7 @@ struct AttestedData {
     public_key: Vec<u8>,
 }
 
+#[allow(clippy::struct_excessive_bools)]
 struct AuthenticatorData {
     rp_id_hash: Vec<u8>,
     up: bool,
@@ -453,7 +457,7 @@ fn slice(data: &[u8], from: usize, to: usize) -> &[u8] {
     &data[from.min(len)..to.min(len).max(from.min(len))]
 }
 
-/// Python `parse_authenticator_data`（含 EdDSA 错误 CBOR 头修正与尾随字节检查）。
+/// Python `parse_authenticator_data`（含 `EdDSA` 错误 CBOR 头修正与尾随字节检查）。
 fn parse_authenticator_data(val: &[u8]) -> Option<AuthenticatorData> {
     if val.len() < 37 {
         return None;
@@ -510,7 +514,7 @@ fn aaguid_to_string(aaguid: &[u8]) -> Option<String> {
     if aaguid.len() != 16 {
         return None;
     }
-    let hex: String = aaguid.iter().map(|b| format!("{b:02x}")).collect();
+    let hex = crate::lax::hex(aaguid);
     Some(format!(
         "{}-{}-{}-{}-{}",
         &hex[..8],
@@ -581,6 +585,7 @@ fn truthy(value: Option<&Cbor>) -> bool {
 }
 
 /// 校验注册响应（Python `PassKeyHelper.verify_registration_response`）。
+#[allow(clippy::too_many_lines)] // 按 py_webauthn 的校验顺序逐步展开，拆分反而难以对照
 pub fn verify_registration(
     credential: &Value,
     expected_challenge: &str,
@@ -838,18 +843,17 @@ pub fn verify_authentication(
     current_sign_count: i64,
     rp: &RelyingParty,
 ) -> (bool, i64) {
-    match authenticate(
+    if let Some(count) = authenticate(
         credential,
         expected_challenge,
         credential_public_key,
         current_sign_count,
         rp,
     ) {
-        Some(count) => (true, count),
-        None => {
-            tracing::error!("验证认证响应失败");
-            (false, current_sign_count)
-        }
+        (true, count)
+    } else {
+        tracing::error!("验证认证响应失败");
+        (false, current_sign_count)
     }
 }
 

@@ -29,6 +29,14 @@ pub fn verify_password(plain_password: &str, hashed_password: &str) -> bool {
 }
 
 /// 生成 `$2b$`、cost 12 的哈希（随机盐）。
+///
+/// # Errors
+///
+/// 密码超过 72 字节时。
+///
+/// # Panics
+///
+/// 系统随机数源不可用时。
 pub fn get_password_hash(password: &str) -> Result<String, PasswordTooLongError> {
     let mut salt = [0u8; 16];
     SystemRandom::new()
@@ -38,6 +46,14 @@ pub fn get_password_hash(password: &str) -> Result<String, PasswordTooLongError>
 }
 
 /// 用指定盐与 cost 生成 `$2b$` 哈希（测试与契约对拍用）。
+///
+/// # Errors
+///
+/// 密码超过 72 字节时。
+///
+/// # Panics
+///
+/// cost 超出 bcrypt 允许范围（4–31）时。
 pub fn hash_with_salt(
     password: &str,
     cost: u32,

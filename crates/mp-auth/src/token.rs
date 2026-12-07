@@ -1,10 +1,10 @@
 //! JWT 访问令牌：Python `app/application/security/token.py` 的 `create_access_token` /
-//! `decode_access_token`，以及 PyJWT 2.x（HS256）的签发与校验细节。
+//! `decode_access_token`，以及 `PyJWT` 2.x（HS256）的签发与校验细节。
 //!
 //! - 头部固定为 `{"alg":"HS256","typ":"JWT"}`；载荷字段顺序 `exp, iat, sub, username, super_user,
 //!   level, purpose`，渠道声明随后。JSON 与 Python `json.dumps` 一样转义非 ASCII 字符，同一时刻
 //!   签发的令牌与 Python 版逐字节一致。
-//! - `exp`/`iat` 取 `floor(now + 有效期)` 与 `floor(now)`（PyJWT 把 `datetime` 转成整数秒）。
+//! - `exp`/`iat` 取 `floor(now + 有效期)` 与 `floor(now)`（`PyJWT` 把 `datetime` 转成整数秒）。
 //! - 认证令牌用 `SECRET_KEY`，资源令牌（`purpose = "resource"`）用 `RESOURCE_SECRET_KEY`，
 //!   默认有效期分别为 `ACCESS_TOKEN_EXPIRE_MINUTES` 分钟与 `RESOURCE_ACCESS_TOKEN_EXPIRE_SECONDS` 秒。
 
@@ -13,13 +13,14 @@ use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use ring::hmac;
 use serde::Serialize;
 use serde_json::{Map, Value};
+use std::fmt::Write as _;
 
 use crate::lax::{self, LaxError};
 
 /// JWT 签名算法（Python `ALGORITHM`）。
 pub const ALGORITHM: &str = "HS256";
 
-/// PyJWT 默认头部 `{"alg":"HS256","typ":"JWT"}` 的 base64url。
+/// `PyJWT` 默认头部 `{"alg":"HS256","typ":"JWT"}` 的 base64url。
 const HEADER_B64: &str = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9";
 
 /// 令牌用途。
@@ -174,7 +175,7 @@ pub fn create_access_token(
     let (exp, iat) = ((now + delta as f64).floor() as i64, now.floor() as i64);
 
     let mut payload = String::with_capacity(256);
-    payload.push_str(&format!("{{\"exp\":{exp},\"iat\":{iat},\"sub\":"));
+    let _ = write!(payload, "{{\"exp\":{exp},\"iat\":{iat},\"sub\":");
     lax::push_json_str(&mut payload, &claims.userid);
     payload.push_str(",\"username\":");
     lax::push_json_str(&mut payload, &claims.username);
@@ -298,7 +299,7 @@ pub enum TokenError {
     Payload(&'static str),
 }
 
-/// 解码令牌的头部与声明，并校验签名与 PyJWT 默认的时间、`aud`/`sub`/`jti` 声明。
+/// 解码令牌的头部与声明，并校验签名与 `PyJWT` 默认的时间、`aud`/`sub`/`jti` 声明。
 fn decode_claims(token: &str, key: &str, now: f64) -> Option<Map<String, Value>> {
     let mut parts = token.split('.');
     let (Some(header_b64), Some(payload_b64), Some(signature_b64), None) =

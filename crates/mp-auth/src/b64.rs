@@ -1,7 +1,7 @@
 //! 与 Python `base64.urlsafe_b64decode`（非严格模式的 `binascii.a2b_base64`）逐字节一致的解码。
 //!
 //! Python 版的令牌、凭证 ID、挑战值都靠这个宽松解码：忽略字母表以外的字符，数据满两位后遇到足够的
-//! `=` 即结束，末尾不完整的分组报错。Rust 的 base64 crate 没有这种模式，这里照 CPython 实现移植。
+//! `=` 即结束，末尾不完整的分组报错。Rust 的 base64 crate 没有这种模式，这里照 `CPython` 实现移植。
 
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
@@ -78,7 +78,7 @@ pub fn base64url_to_bytes(text: &str) -> Option<Vec<u8>> {
     py_urlsafe_b64decode(&format!("{text}==="))
 }
 
-/// PyJWT `base64url_decode`：按长度补齐 `=` 后宽松解码（输入为 UTF-8 编码后的字节）。
+/// `PyJWT` `base64url_decode`：按长度补齐 `=` 后宽松解码（输入为 UTF-8 编码后的字节）。
 #[must_use]
 pub fn jwt_decode(segment: &str) -> Option<Vec<u8>> {
     let mut bytes = segment.as_bytes().to_vec();

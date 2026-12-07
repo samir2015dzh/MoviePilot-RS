@@ -9,6 +9,7 @@
 
 use ring::hmac;
 use ring::rand::{SecureRandom, SystemRandom};
+use std::fmt::Write as _;
 use unicode_normalization::UnicodeNormalization;
 
 const BASE32_ALPHABET: &[u8; 32] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
@@ -16,6 +17,10 @@ const DIGITS: u32 = 6;
 const INTERVAL: i64 = 30;
 
 /// 生成 TOTP 密钥及绑定 URI（Python `OtpUtils.generate_secret_key`）。
+///
+/// # Panics
+///
+/// 系统随机数源不可用时。
 #[must_use]
 pub fn generate_secret_key(username: &str) -> (String, String) {
     let mut bytes = [0u8; 32];
@@ -92,7 +97,7 @@ fn totp_at_counter(secret: &str, counter: i64) -> Option<String> {
 /// pyotp `byte_secret`：补齐 `=` 到 8 的倍数后按 `base64.b32decode(casefold=True)` 解码。
 fn byte_secret(secret: &str) -> Option<Vec<u8>> {
     let mut text = secret.to_owned();
-    while text.len() % 8 != 0 {
+    while !text.len().is_multiple_of(8) {
         text.push('=');
     }
     b32decode(&text)
@@ -100,7 +105,7 @@ fn byte_secret(secret: &str) -> Option<Vec<u8>> {
 
 /// Python `base64.b32decode(s, casefold=True)`。
 fn b32decode(text: &str) -> Option<Vec<u8>> {
-    if !text.is_ascii() || text.len() % 8 != 0 {
+    if !text.is_ascii() || !text.len().is_multiple_of(8) {
         return None;
     }
     let upper = text.to_ascii_uppercase();
@@ -240,7 +245,7 @@ fn urlsplit(url: &str) -> SplitUrl {
     let mut netloc = String::new();
     if let Some(after) = rest.strip_prefix("//") {
         let end = after.find(['/', '?', '#']).unwrap_or(after.len());
-        netloc = after[..end].to_owned();
+        after[..end].clone_into(&mut netloc);
         rest = &after[end..];
     }
     if let Some(i) = rest.find('#') {
@@ -316,7 +321,7 @@ pub fn quote(text: &str, safe: &[u8]) -> String {
         if b.is_ascii_alphanumeric() || b"_.-~".contains(&b) || safe.contains(&b) {
             out.push(char::from(b));
         } else {
-            out.push_str(&format!("%{b:02X}"));
+            let _ = write!(out, "%{b:02X}");
         }
     }
     out

@@ -1,6 +1,6 @@
-//! 与 py_webauthn 使用的 cbor2 对齐的 CBOR 解码与重新编码。
+//! 与 `py_webauthn` 使用的 cbor2 对齐的 CBOR 解码与重新编码。
 //!
-//! py_webauthn 解析认证器数据时先 `cbor2.loads` 取出凭证公钥（忽略其后的字节），再用
+//! `py_webauthn` 解析认证器数据时先 `cbor2.loads` 取出凭证公钥（忽略其后的字节），再用
 //! `cbor2.dumps` 重新编码，以重新编码后的长度推进指针，并把重新编码的字节作为保存的公钥。
 //! 这里按 cbor2 默认规则重新编码：整数取最短形式、浮点数一律双精度（NaN/无穷为半精度）、
 //! 映射保持首次出现的位置并取最后一次的值（Python dict 语义），未知标签原样保留。
@@ -8,6 +8,7 @@
 use ciborium::value::{Integer, Value};
 
 /// 解码 `data` 开头的一个 CBOR 数据项（cbor2 `loads` 不检查尾随字节），并按 Python dict 语义去重映射键。
+#[must_use]
 pub fn parse(data: &[u8]) -> Option<Value> {
     let value: Value = ciborium::de::from_reader(data).ok()?;
     Some(dedupe(value))
@@ -47,17 +48,17 @@ fn header(out: &mut Vec<u8>, major: u8, n: u64) {
     #[allow(clippy::cast_possible_truncation)]
     match n {
         0..=23 => out.push(m | n as u8),
-        24..=0xff => out.extend([m | 24, n as u8]),
+        24..=0xff => out.extend([m | 0x18, n as u8]),
         0x100..=0xffff => {
-            out.push(m | 25);
+            out.push(m | 0x19);
             out.extend((n as u16).to_be_bytes());
         }
         0x1_0000..=0xffff_ffff => {
-            out.push(m | 26);
+            out.push(m | 0x1a);
             out.extend((n as u32).to_be_bytes());
         }
         _ => {
-            out.push(m | 27);
+            out.push(m | 0x1b);
             out.extend(n.to_be_bytes());
         }
     }

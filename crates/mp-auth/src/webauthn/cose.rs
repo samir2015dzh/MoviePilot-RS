@@ -1,4 +1,4 @@
-//! COSE 凭证公钥：py_webauthn `decode_credential_public_key`、
+//! COSE `凭证公钥：py_webauthn` `decode_credential_public_key`、
 //! `decoded_public_key_to_cryptography` 与 `verify_signature` 的移植（签名校验用 ring）。
 //!
 //! 支持范围与 Python 版的差异：

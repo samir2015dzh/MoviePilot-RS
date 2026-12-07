@@ -3,7 +3,19 @@
 //! 令牌载荷（`TokenPayload`）与登录响应里的权限（`UserPermissions`）在 Python 版都经过 pydantic
 //! 校验，这里只实现它们用到的几种字段类型。
 
+use std::fmt::Write as _;
+
 use serde_json::Value;
+
+/// 小写十六进制（Python `bytes.hex()`）。
+#[must_use]
+pub fn hex(bytes: &[u8]) -> String {
+    let mut out = String::with_capacity(bytes.len() * 2);
+    for b in bytes {
+        let _ = write!(out, "{b:02x}");
+    }
+    out
+}
 
 /// 宽松转换失败时的 pydantic 错误类型名（`int_parsing`、`bool_parsing` 等）。
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -62,8 +74,8 @@ pub fn lax_bool(value: &Value) -> Result<bool, LaxError> {
     match value {
         Value::Bool(b) => Ok(*b),
         Value::Number(n) => match n.as_f64() {
-            Some(f) if f == 0.0 => Ok(false),
-            Some(f) if f == 1.0 => Ok(true),
+            Some(0.0) => Ok(false),
+            Some(1.0) => Ok(true),
             _ => Err(LaxError("bool_parsing")),
         },
         Value::String(s) => match s.to_ascii_lowercase().as_str() {
@@ -84,7 +96,8 @@ pub fn optional_str(value: Option<&Value>) -> Result<Option<String>, LaxError> {
     }
 }
 
-/// Python `int(x)`（PyJWT 校验 `exp`/`iat`/`nbf` 时使用）：数字截断取整，字符串按十进制解析，布尔为 0/1。
+/// Python `int(x)`（`PyJWT` 校验 `exp`/`iat`/`nbf` 时使用）：数字截断取整，字符串按十进制解析，布尔为 0/1。
+#[must_use]
 pub fn py_int(value: &Value) -> Option<i64> {
     match value {
         Value::Bool(b) => Some(i64::from(*b)),
@@ -103,6 +116,7 @@ pub fn py_int(value: &Value) -> Option<i64> {
 }
 
 /// Python 真值判断（JSON 值）。
+#[must_use]
 pub fn py_truthy(value: &Value) -> bool {
     match value {
         Value::Null => false,
@@ -130,7 +144,7 @@ pub fn push_json_str(out: &mut String, text: &str) {
             _ => {
                 let mut units = [0u16; 2];
                 for unit in c.encode_utf16(&mut units) {
-                    out.push_str(&format!("\\u{unit:04x}"));
+                    let _ = write!(out, "\\u{unit:04x}");
                 }
             }
         }
