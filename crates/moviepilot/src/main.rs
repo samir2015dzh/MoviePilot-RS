@@ -1,16 +1,45 @@
 //! MoviePilot 后端可执行文件。
+//!
+//! 子命令 `moviepilot fsworker` 是文件系统操作代理的子进程端（见 `mp-fsworker`），
+//! 只用标准输入输出逐行交换 JSON，不初始化日志与异步运行时。
 
+use std::ffi::OsStr;
 use std::net::SocketAddr;
 use std::process::ExitCode;
 use std::sync::{Arc, RwLock};
+use std::time::Duration;
 
+use mp_outbox::{HandlerRegistry, OutboxDispatcher, OutboxRecovery, OutboxStore};
+use mp_runtime::clock::{Clock, SystemClock};
+use mp_runtime::event::EventBus;
+use mp_runtime::progress::ProgressStore;
+use mp_runtime::scheduler::{Scheduler, SchedulerConfig};
 use tokio::net::TcpListener;
 use tracing::{error, info};
 
-#[tokio::main]
-async fn main() -> ExitCode {
+/// 停止时等待在途 Outbox 主题结束的上限（Python `stop_outbox_recovery(timeout=10.0)`）。
+const OUTBOX_STOP_TIMEOUT: Duration = Duration::from_secs(10);
+
+fn main() -> ExitCode {
+    if std::env::args_os().nth(1).as_deref() == Some(OsStr::new("fsworker")) {
+        // 标准输出是协议通道，不能写日志；管道断开即退出。
+        return match mp_fsworker::run_stdio() {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(_) => ExitCode::FAILURE,
+        };
+    }
     let _log = mp_log::init();
-    match run().await {
+    let runtime = match tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .build()
+    {
+        Ok(runtime) => runtime,
+        Err(e) => {
+            error!("异步运行时创建失败：{e}");
+            return ExitCode::FAILURE;
+        }
+    };
+    match runtime.block_on(run()) {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
             error!("{e}");
@@ -38,10 +67,27 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     // 数据库：连接并从 Python 版接管结构版本（或全新安装），完成后才就绪；失败则退出。
     let db = mp_db::connect(&settings).await?;
     mp_db::prepare_database(&db).await?;
+    let scheduler_config = SchedulerConfig::from_settings(&settings);
     // 认证服务与配置回写共用同一份配置（首次初始化会写 SUPERUSER、API_TOKEN）。
     let auth = mp_auth::service::AuthService::new(db.clone(), Arc::new(RwLock::new(settings)));
     auth.backfill_superuser().await?;
     state.set_auth(Arc::new(auth));
+
+    // 运行时基础：事件总线、Outbox 恢复与定时服务。业务处理器与业务任务由后续工单登记；
+    // Outbox 派发器只认领有处理器的主题，此时不会动 Python 版留下的待处理消息。
+    let clock: Arc<dyn Clock> = Arc::new(SystemClock);
+    let bus = EventBus::new();
+    bus.start();
+    let outbox = OutboxRecovery::new(OutboxDispatcher::new(
+        OutboxStore::new(db.clone()),
+        HandlerRegistry::new(),
+        clock.clone(),
+    ));
+    let scheduler = Scheduler::new(scheduler_config, clock, ProgressStore::new());
+    scheduler.set_event_bus(Some(bus.clone()));
+    let outbox_job = outbox.clone();
+    scheduler.add_catalog(Arc::new(move |_config| vec![outbox_job.catalog_entry()]));
+    scheduler.init().await?;
     health.mark_ready();
 
     // 带上直连地址：登录限流按客户端地址计数。
@@ -51,6 +97,12 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     )
     .with_graceful_shutdown(shutdown_signal())
     .await?;
+    // 先停定时服务（不再产生新任务），再等在途 Outbox 主题，最后停事件总线并关闭连接池。
+    scheduler.stop().await;
+    if !outbox.stop(OUTBOX_STOP_TIMEOUT).await {
+        info!("Outbox 后台派发未在 {OUTBOX_STOP_TIMEOUT:?} 内结束，剩余消息留待下次启动恢复");
+    }
+    bus.stop().await;
     db.close().await;
     Ok(())
 }

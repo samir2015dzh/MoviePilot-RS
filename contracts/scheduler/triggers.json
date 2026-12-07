@@ -1,0 +1,875 @@
+{
+ "meta": {
+  "generator": "scripts/export_runtime_contract.py",
+  "git": {
+   "sha": "4a7a36160caf57d18629f8bf086338598bc56e84",
+   "dirty": false
+  },
+  "python": "3.14.10",
+  "packages": {
+   "APScheduler": "3.11.3",
+   "pytz": "2026.3.post1"
+  }
+ },
+ "cron": [
+  {
+   "expr": "*/5 * * * *",
+   "tz": "Asia/Shanghai",
+   "start": "2026-01-01T23:52:00+08:00",
+   "count": 4,
+   "str": "cron[month='*', day='*', day_of_week='*', hour='*', minute='*/5']",
+   "zoneinfo": [
+    "2026-01-01T23:55:00+08:00",
+    "2026-01-02T00:00:00+08:00",
+    "2026-01-02T00:05:00+08:00",
+    "2026-01-02T00:10:00+08:00"
+   ],
+   "pytz": [
+    "2026-01-01T23:55:00+08:00",
+    "2026-01-02T00:00:00+08:00",
+    "2026-01-02T00:05:00+08:00",
+    "2026-01-02T00:10:00+08:00"
+   ]
+  },
+  {
+   "expr": "30 3 * * *",
+   "tz": "Asia/Shanghai",
+   "start": "2026-02-27T12:00:00+08:00",
+   "count": 4,
+   "str": "cron[month='*', day='*', day_of_week='*', hour='3', minute='30']",
+   "zoneinfo": [
+    "2026-02-28T03:30:00+08:00",
+    "2026-03-01T03:30:00+08:00",
+    "2026-03-02T03:30:00+08:00",
+    "2026-03-03T03:30:00+08:00"
+   ],
+   "pytz": [
+    "2026-02-28T03:30:00+08:00",
+    "2026-03-01T03:30:00+08:00",
+    "2026-03-02T03:30:00+08:00",
+    "2026-03-03T03:30:00+08:00"
+   ]
+  },
+  {
+   "expr": "0 0 1 * *",
+   "tz": "Asia/Shanghai",
+   "start": "2026-01-15T00:00:00+08:00",
+   "count": 3,
+   "str": "cron[month='*', day='1', day_of_week='*', hour='0', minute='0']",
+   "zoneinfo": [
+    "2026-02-01T00:00:00+08:00",
+    "2026-03-01T00:00:00+08:00",
+    "2026-04-01T00:00:00+08:00"
+   ],
+   "pytz": [
+    "2026-02-01T00:00:00+08:00",
+    "2026-03-01T00:00:00+08:00",
+    "2026-04-01T00:00:00+08:00"
+   ]
+  },
+  {
+   "expr": "0 9 * * 0-4",
+   "tz": "Asia/Shanghai",
+   "start": "2026-03-05T10:00:00+08:00",
+   "count": 5,
+   "str": "cron[month='*', day='*', day_of_week='0-4', hour='9', minute='0']",
+   "zoneinfo": [
+    "2026-03-06T09:00:00+08:00",
+    "2026-03-09T09:00:00+08:00",
+    "2026-03-10T09:00:00+08:00",
+    "2026-03-11T09:00:00+08:00",
+    "2026-03-12T09:00:00+08:00"
+   ],
+   "pytz": [
+    "2026-03-06T09:00:00+08:00",
+    "2026-03-09T09:00:00+08:00",
+    "2026-03-10T09:00:00+08:00",
+    "2026-03-11T09:00:00+08:00",
+    "2026-03-12T09:00:00+08:00"
+   ]
+  },
+  {
+   "expr": "0 0 29 2 *",
+   "tz": "UTC",
+   "start": "2026-01-01T00:00:00+00:00",
+   "count": 2,
+   "str": "cron[month='2', day='29', day_of_week='*', hour='0', minute='0']",
+   "zoneinfo": [
+    "2028-02-29T00:00:00+00:00",
+    "2032-02-29T00:00:00+00:00"
+   ],
+   "pytz": [
+    "2028-02-29T00:00:00+00:00",
+    "2032-02-29T00:00:00+00:00"
+   ]
+  },
+  {
+   "expr": "15,45 */6 * jan-mar mon",
+   "tz": "UTC",
+   "start": "2026-01-01T00:00:00+00:00",
+   "count": 4,
+   "str": "cron[month='jan-mar', day='*', day_of_week='mon', hour='*/6', minute='15,45']",
+   "zoneinfo": [
+    "2026-01-05T00:15:00+00:00",
+    "2026-01-05T00:45:00+00:00",
+    "2026-01-05T06:15:00+00:00",
+    "2026-01-05T06:45:00+00:00"
+   ],
+   "pytz": [
+    "2026-01-05T00:15:00+00:00",
+    "2026-01-05T00:45:00+00:00",
+    "2026-01-05T06:15:00+00:00",
+    "2026-01-05T06:45:00+00:00"
+   ]
+  },
+  {
+   "expr": "0 2 * * *",
+   "tz": "America/New_York",
+   "start": "2026-03-06T12:00:00-05:00",
+   "count": 4,
+   "str": "cron[month='*', day='*', day_of_week='*', hour='2', minute='0']",
+   "zoneinfo": [
+    "2026-03-07T02:00:00-05:00",
+    "2026-03-08T02:00:00-05:00",
+    "2026-03-09T02:00:00-04:00",
+    "2026-03-10T02:00:00-04:00"
+   ],
+   "pytz": [
+    "2026-03-07T02:00:00-05:00",
+    "2026-03-08T02:00:00-05:00",
+    "2026-03-09T02:00:00-04:00",
+    "2026-03-10T02:00:00-04:00"
+   ]
+  },
+  {
+   "expr": "30 2 * * *",
+   "tz": "America/New_York",
+   "start": "2026-03-07T12:00:00-05:00",
+   "count": 3,
+   "str": "cron[month='*', day='*', day_of_week='*', hour='2', minute='30']",
+   "zoneinfo": [
+    "2026-03-08T02:30:00-05:00",
+    "2026-03-09T02:30:00-04:00",
+    "2026-03-10T02:30:00-04:00"
+   ],
+   "pytz": [
+    "2026-03-08T02:30:00-05:00",
+    "2026-03-09T02:30:00-04:00",
+    "2026-03-10T02:30:00-04:00"
+   ]
+  },
+  {
+   "expr": "30 1 * * *",
+   "tz": "America/New_York",
+   "start": "2026-10-31T12:00:00-04:00",
+   "count": 3,
+   "str": "cron[month='*', day='*', day_of_week='*', hour='1', minute='30']",
+   "zoneinfo": [
+    "2026-11-01T01:30:00-04:00",
+    "2026-11-01T01:30:00-05:00",
+    "2026-11-02T01:30:00-05:00"
+   ],
+   "pytz": [
+    "2026-11-01T01:30:00-04:00",
+    "2026-11-01T01:30:00-05:00",
+    "2026-11-02T01:30:00-05:00"
+   ]
+  },
+  {
+   "expr": "*/20 1 * * *",
+   "tz": "America/New_York",
+   "start": "2026-11-01T00:30:00-04:00",
+   "count": 6,
+   "str": "cron[month='*', day='*', day_of_week='*', hour='1', minute='*/20']",
+   "zoneinfo": [
+    "2026-11-01T01:00:00-04:00",
+    "2026-11-01T01:20:00-04:00",
+    "2026-11-01T01:40:00-04:00",
+    "2026-11-01T01:00:00-05:00",
+    "2026-11-01T01:20:00-05:00",
+    "2026-11-01T01:40:00-05:00"
+   ],
+   "pytz": [
+    "2026-11-01T01:00:00-04:00",
+    "2026-11-01T01:20:00-04:00",
+    "2026-11-01T01:40:00-04:00",
+    "2026-11-01T01:00:00-05:00",
+    "2026-11-01T01:20:00-05:00",
+    "2026-11-01T01:40:00-05:00"
+   ]
+  },
+  {
+   "expr": "0 * * * *",
+   "tz": "Europe/London",
+   "start": "2026-03-29T00:10:00+00:00",
+   "count": 3,
+   "str": "cron[month='*', day='*', day_of_week='*', hour='*', minute='0']",
+   "zoneinfo": [
+    "2026-03-29T02:00:00+01:00",
+    "2026-03-29T03:00:00+01:00",
+    "2026-03-29T04:00:00+01:00"
+   ],
+   "pytz": [
+    "2026-03-29T02:00:00+01:00",
+    "2026-03-29T03:00:00+01:00",
+    "2026-03-29T04:00:00+01:00"
+   ]
+  },
+  {
+   "expr": "0 * * * *",
+   "tz": "Europe/London",
+   "start": "2026-10-25T00:10:00+01:00",
+   "count": 3,
+   "str": "cron[month='*', day='*', day_of_week='*', hour='*', minute='0']",
+   "zoneinfo": [
+    "2026-10-25T01:00:00+01:00",
+    "2026-10-25T01:00:00+00:00",
+    "2026-10-25T02:00:00+00:00"
+   ],
+   "pytz": [
+    "2026-10-25T01:00:00+01:00",
+    "2026-10-25T01:00:00+00:00",
+    "2026-10-25T02:00:00+00:00"
+   ]
+  },
+  {
+   "expr": "59 23 31 12 *",
+   "tz": "Asia/Shanghai",
+   "start": "2026-06-01T00:00:00+08:00",
+   "count": 2,
+   "str": "cron[month='12', day='31', day_of_week='*', hour='23', minute='59']",
+   "zoneinfo": [
+    "2026-12-31T23:59:00+08:00",
+    "2027-12-31T23:59:00+08:00"
+   ],
+   "pytz": [
+    "2026-12-31T23:59:00+08:00",
+    "2027-12-31T23:59:00+08:00"
+   ]
+  }
+ ],
+ "cron_fields": [
+  {
+   "fields": {
+    "hour": "3",
+    "minute": "30"
+   },
+   "tz": "Asia/Shanghai",
+   "start": "2026-01-01T04:00:00+08:00",
+   "count": 3,
+   "str": "cron[hour='3', minute='30']",
+   "zoneinfo": [
+    "2026-01-02T03:30:00+08:00",
+    "2026-01-03T03:30:00+08:00",
+    "2026-01-04T03:30:00+08:00"
+   ]
+  },
+  {
+   "fields": {
+    "hour": "*/6",
+    "minute": "0"
+   },
+   "tz": "Asia/Shanghai",
+   "start": "2026-01-01T05:59:59.500000+08:00",
+   "count": 3,
+   "str": "cron[hour='*/6', minute='0']",
+   "zoneinfo": [
+    "2026-01-01T06:00:00+08:00",
+    "2026-01-01T12:00:00+08:00",
+    "2026-01-01T18:00:00+08:00"
+   ]
+  },
+  {
+   "fields": {
+    "day": "last",
+    "hour": "23"
+   },
+   "tz": "UTC",
+   "start": "2026-02-01T00:00:00+00:00",
+   "count": 3,
+   "str": "cron[day='last', hour='23']",
+   "zoneinfo": [
+    "2026-02-28T23:00:00+00:00",
+    "2026-03-31T23:00:00+00:00",
+    "2026-04-30T23:00:00+00:00"
+   ]
+  },
+  {
+   "fields": {
+    "day": "2nd sat",
+    "hour": "8"
+   },
+   "tz": "UTC",
+   "start": "2026-01-01T00:00:00+00:00",
+   "count": 3,
+   "str": "cron[day='2nd sat', hour='8']",
+   "zoneinfo": [
+    "2026-01-10T08:00:00+00:00",
+    "2026-02-14T08:00:00+00:00",
+    "2026-03-14T08:00:00+00:00"
+   ]
+  },
+  {
+   "fields": {
+    "day": "last fri",
+    "minute": "0",
+    "hour": "12"
+   },
+   "tz": "UTC",
+   "start": "2026-01-01T00:00:00+00:00",
+   "count": 3,
+   "str": "cron[day='last fri', hour='12', minute='0']",
+   "zoneinfo": [
+    "2026-01-30T12:00:00+00:00",
+    "2026-02-27T12:00:00+00:00",
+    "2026-03-27T12:00:00+00:00"
+   ]
+  },
+  {
+   "fields": {
+    "day_of_week": "sat,sun",
+    "hour": "10",
+    "minute": "5"
+   },
+   "tz": "America/New_York",
+   "start": "2026-03-06T00:00:00-05:00",
+   "count": 3,
+   "str": "cron[day_of_week='sat,sun', hour='10', minute='5']",
+   "zoneinfo": [
+    "2026-03-07T10:05:00-05:00",
+    "2026-03-08T10:05:00-04:00",
+    "2026-03-14T10:05:00-04:00"
+   ]
+  }
+ ],
+ "cron_invalid": [
+  {
+   "expr": "60 * * * *",
+   "error": "Error validating expression '60': the last value (60) is higher than the maximum value (59)"
+  },
+  {
+   "expr": "* 24 * * *",
+   "error": "Error validating expression '24': the last value (24) is higher than the maximum value (23)"
+  },
+  {
+   "expr": "* * 0 * *",
+   "error": "Error validating expression '0': the first value (0) is lower than the minimum value (1)"
+  },
+  {
+   "expr": "* * * 13 *",
+   "error": "Error validating expression '13': the last value (13) is higher than the maximum value (12)"
+  },
+  {
+   "expr": "* * * * 7",
+   "error": "Error validating expression '7': the last value (7) is higher than the maximum value (6)"
+  },
+  {
+   "expr": "*/0 * * * *",
+   "error": "Increment must be higher than 0"
+  },
+  {
+   "expr": "5-1 * * * *",
+   "error": "The minimum value in a range must not be higher than the maximum"
+  },
+  {
+   "expr": "abc * * * *",
+   "error": "Unrecognized expression \"abc\" for field \"minute\""
+  },
+  {
+   "expr": "* * * * mon-xyz",
+   "error": "Invalid weekday name \"xyz\""
+  },
+  {
+   "expr": "1,2,x * * * *",
+   "error": "Unrecognized expression \"x\" for field \"minute\""
+  }
+ ],
+ "interval": [
+  {
+   "seconds": 300,
+   "tz": "Asia/Shanghai",
+   "now": "2026-01-01T00:00:00.250000+08:00",
+   "queries": [
+    [
+     null,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     null,
+     7200
+    ],
+    [
+     3,
+     7200.5
+    ]
+   ],
+   "str": "interval[0:05:00]",
+   "answers": [
+    "2026-01-01T00:05:00.250000+08:00",
+    "2026-01-01T00:10:00.250000+08:00",
+    "2026-01-01T00:15:00.250000+08:00",
+    "2026-01-01T02:00:00.250000+08:00",
+    "2026-01-01T00:25:00.250000+08:00"
+   ]
+  },
+  {
+   "seconds": 86400,
+   "tz": "America/New_York",
+   "now": "2026-03-07T12:00:00-05:00",
+   "queries": [
+    [
+     null,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     null,
+     400000
+    ]
+   ],
+   "str": "interval[1 day, 0:00:00]",
+   "answers": [
+    "2026-03-08T13:00:00-04:00",
+    "2026-03-09T13:00:00-04:00",
+    "2026-03-10T13:00:00-04:00",
+    "2026-03-12T13:00:00-04:00"
+   ]
+  },
+  {
+   "seconds": 1800,
+   "tz": "UTC",
+   "now": "2026-01-01T00:00:00+00:00",
+   "queries": [
+    [
+     null,
+     0
+    ],
+    [
+     0,
+     1000000
+    ]
+   ],
+   "str": "interval[0:30:00]",
+   "answers": [
+    "2026-01-01T00:30:00+00:00",
+    "2026-01-01T01:00:00+00:00"
+   ]
+  }
+ ],
+ "date": [
+  {
+   "value": "2026-07-19 20:30:00",
+   "tz": "Asia/Shanghai",
+   "str": "date[2026-07-19 20:30:00 UTC+08:00]",
+   "first": "2026-07-19T20:30:00+08:00",
+   "second": null
+  },
+  {
+   "value": "2026-07-19T12:30:00+00:00",
+   "tz": "America/New_York",
+   "str": "date[2026-07-19 08:30:00 UTC-04:00]",
+   "first": "2026-07-19T08:30:00-04:00",
+   "second": null
+  },
+  {
+   "value": "2026-07-19T20:30:00.123456",
+   "tz": "Asia/Shanghai",
+   "zoneinfo": true,
+   "str": "date[2026-07-19 20:30:00 CST]",
+   "first": "2026-07-19T20:30:00.123456+08:00",
+   "second": null
+  }
+ ],
+ "normalize": [
+  {
+   "type": "cron",
+   "value": "  */5   *  * * *  ",
+   "tz": "Asia/Shanghai",
+   "result": [
+    "cron",
+    "*/5 * * * *"
+   ],
+   "error": null
+  },
+  {
+   "type": " CRON ",
+   "value": "0 3 * * *",
+   "tz": "Asia/Shanghai",
+   "result": [
+    "cron",
+    "0 3 * * *"
+   ],
+   "error": null
+  },
+  {
+   "type": "cron",
+   "value": "0 3 * *",
+   "tz": "Asia/Shanghai",
+   "result": null,
+   "error": "cron 必须是标准五段表达式：分 时 日 月 周"
+  },
+  {
+   "type": "cron",
+   "value": "61 3 * * *",
+   "tz": "Asia/Shanghai",
+   "result": null,
+   "error": "Error validating expression '61': the last value (61) is higher than the maximum value (59)"
+  },
+  {
+   "type": "interval",
+   "value": "5",
+   "tz": "Asia/Shanghai",
+   "result": null,
+   "error": "trigger_type 仅支持 date 或 cron"
+  },
+  {
+   "type": "date",
+   "value": "   ",
+   "tz": "Asia/Shanghai",
+   "result": null,
+   "error": "trigger 不能为空"
+  },
+  {
+   "type": "date",
+   "value": "2026-07-19 20:30:00",
+   "tz": "Asia/Shanghai",
+   "result": [
+    "date",
+    "2026-07-19T20:30:00+08:00"
+   ],
+   "error": null
+  },
+  {
+   "type": "date",
+   "value": "2026-07-19T20:30",
+   "tz": "Asia/Shanghai",
+   "result": [
+    "date",
+    "2026-07-19T20:30:00+08:00"
+   ],
+   "error": null
+  },
+  {
+   "type": "date",
+   "value": "2026-07-19T20:30:15.123456",
+   "tz": "Asia/Shanghai",
+   "result": [
+    "date",
+    "2026-07-19T20:30:15+08:00"
+   ],
+   "error": null
+  },
+  {
+   "type": "date",
+   "value": "2026-07-19T12:30:00Z",
+   "tz": "Asia/Shanghai",
+   "result": [
+    "date",
+    "2026-07-19T20:30:00+08:00"
+   ],
+   "error": null
+  },
+  {
+   "type": "date",
+   "value": "2026-07-19T12:30:00+05:30",
+   "tz": "Asia/Shanghai",
+   "result": [
+    "date",
+    "2026-07-19T15:00:00+08:00"
+   ],
+   "error": null
+  },
+  {
+   "type": "date",
+   "value": "20260719T203000",
+   "tz": "Asia/Shanghai",
+   "result": [
+    "date",
+    "2026-07-19T20:30:00+08:00"
+   ],
+   "error": null
+  },
+  {
+   "type": "date",
+   "value": "2026-07-19",
+   "tz": "Asia/Shanghai",
+   "result": [
+    "date",
+    "2026-07-19T00:00:00+08:00"
+   ],
+   "error": null
+  },
+  {
+   "type": "date",
+   "value": "2026-03-08 02:30:00",
+   "tz": "America/New_York",
+   "result": [
+    "date",
+    "2026-03-08T02:30:00-05:00"
+   ],
+   "error": null
+  },
+  {
+   "type": "date",
+   "value": "2026-11-01 01:30:00",
+   "tz": "America/New_York",
+   "result": [
+    "date",
+    "2026-11-01T01:30:00-05:00"
+   ],
+   "error": null
+  },
+  {
+   "type": "date",
+   "value": "2026-13-01 00:00:00",
+   "tz": "Asia/Shanghai",
+   "result": null,
+   "error": "date 时间必须使用 ISO 8601 格式，例如 2026-07-19 20:30:00"
+  },
+  {
+   "type": "date",
+   "value": "yesterday",
+   "tz": "Asia/Shanghai",
+   "result": null,
+   "error": "date 时间必须使用 ISO 8601 格式，例如 2026-07-19 20:30:00"
+  },
+  {
+   "type": "date",
+   "value": "2000-01-01 00:00:00",
+   "tz": "Asia/Shanghai",
+   "require_future": true,
+   "result": null,
+   "error": "单次任务的触发时间必须晚于当前时间"
+  },
+  {
+   "type": "date",
+   "value": "2999-01-01 00:00:00",
+   "tz": "Asia/Shanghai",
+   "require_future": true,
+   "result": [
+    "date",
+    "2999-01-01T00:00:00+08:00"
+   ],
+   "error": null
+  }
+ ],
+ "next_run": [
+  {
+   "type": "cron",
+   "value": "30 3 * * *",
+   "tz": "Asia/Shanghai",
+   "now": "2026-01-01T04:00:00+08:00",
+   "result": "2026-01-02T03:30:00+08:00"
+  },
+  {
+   "type": "cron",
+   "value": "0 2 * * *",
+   "tz": "America/New_York",
+   "now": "2026-03-08T00:00:00-05:00",
+   "result": "2026-03-08T02:00:00-05:00"
+  },
+  {
+   "type": "date",
+   "value": "2026-07-19 20:30:00",
+   "tz": "Asia/Shanghai",
+   "now": "2026-07-19T20:00:00+08:00",
+   "result": "2026-07-19T20:30:00+08:00"
+  },
+  {
+   "type": "date",
+   "value": "2026-07-19 20:30:00",
+   "tz": "Asia/Shanghai",
+   "now": "2026-07-19T21:00:00+08:00",
+   "result": "2026-07-19T20:30:00+08:00"
+  }
+ ],
+ "time_difference": {
+  "now": "2026-05-01T12:00:00.500000+00:00",
+  "cases": [
+   {
+    "offset_seconds": null,
+    "result": ""
+   },
+   {
+    "offset_seconds": -1,
+    "result": ""
+   },
+   {
+    "offset_seconds": -1e-06,
+    "result": ""
+   },
+   {
+    "offset_seconds": 0,
+    "result": ""
+   },
+   {
+    "offset_seconds": 0.4,
+    "result": ""
+   },
+   {
+    "offset_seconds": 1,
+    "result": "1秒"
+   },
+   {
+    "offset_seconds": 59,
+    "result": "59秒"
+   },
+   {
+    "offset_seconds": 59.9,
+    "result": "59秒"
+   },
+   {
+    "offset_seconds": 60,
+    "result": "1分钟"
+   },
+   {
+    "offset_seconds": 61,
+    "result": "1分钟"
+   },
+   {
+    "offset_seconds": 3599,
+    "result": "59分钟"
+   },
+   {
+    "offset_seconds": 3600,
+    "result": "1小时"
+   },
+   {
+    "offset_seconds": 3661,
+    "result": "1小时1分钟"
+   },
+   {
+    "offset_seconds": 86399,
+    "result": "23小时59分钟"
+   },
+   {
+    "offset_seconds": 86400,
+    "result": "1天"
+   },
+   {
+    "offset_seconds": 90061,
+    "result": "1天1小时1分钟"
+   },
+   {
+    "offset_seconds": 864000.5,
+    "result": "10天"
+   }
+  ]
+ },
+ "timedelta": [
+  {
+   "micros": 0,
+   "str": "0:00:00"
+  },
+  {
+   "micros": 1,
+   "str": "0:00:00.000001"
+  },
+  {
+   "micros": 999999,
+   "str": "0:00:00.999999"
+  },
+  {
+   "micros": 1000000,
+   "str": "0:00:01"
+  },
+  {
+   "micros": 59000000,
+   "str": "0:00:59"
+  },
+  {
+   "micros": 3600000000,
+   "str": "1:00:00"
+  },
+  {
+   "micros": 86400000000,
+   "str": "1 day, 0:00:00"
+  },
+  {
+   "micros": 90061000001,
+   "str": "1 day, 1:01:01.000001"
+  },
+  {
+   "micros": -1,
+   "str": "-1 day, 23:59:59.999999"
+  },
+  {
+   "micros": -86400000000,
+   "str": "-1 day, 0:00:00"
+  },
+  {
+   "micros": -90061500000,
+   "str": "-2 days, 22:58:58.500000"
+  },
+  {
+   "micros": 864000000000000,
+   "str": "10000 days, 0:00:00"
+  }
+ ],
+ "pytz_localize": [
+  {
+   "tz": "America/New_York",
+   "civil": "2026-03-08T02:30:00",
+   "result": "2026-03-08T02:30:00-05:00"
+  },
+  {
+   "tz": "America/New_York",
+   "civil": "2026-11-01T01:30:00",
+   "result": "2026-11-01T01:30:00-05:00"
+  },
+  {
+   "tz": "Europe/London",
+   "civil": "2026-03-29T01:30:00",
+   "result": "2026-03-29T01:30:00+00:00"
+  },
+  {
+   "tz": "Asia/Shanghai",
+   "civil": "1991-04-14T00:30:00",
+   "result": "1991-04-14T00:30:00+08:00"
+  }
+ ],
+ "dashboard": {
+  "ScheduleInfo": {
+   "id": null,
+   "name": null,
+   "provider": null,
+   "execution_group": "default",
+   "status": null,
+   "next_run": null,
+   "progress": 0.0,
+   "progress_text": null,
+   "progress_enable": false,
+   "progress_detail": null
+  },
+  "ScheduleProgress": {
+   "id": null,
+   "name": null,
+   "provider": null,
+   "execution_group": "default",
+   "enable": false,
+   "value": 0.0,
+   "text": null,
+   "status": null,
+   "success": null,
+   "started_at": null,
+   "finished_at": null,
+   "error": null,
+   "data": {}
+  }
+ }
+}
