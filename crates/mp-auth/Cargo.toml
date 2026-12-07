@@ -1,0 +1,31 @@
+[package]
+name = "mp-auth"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+base64 = "0.22.1"
+bcrypt = "0.19.3"
+chrono = { version = "0.4.45", default-features = false, features = ["clock", "std"] }
+ciborium = "0.2.2"
+mp-config = { version = "0.1.0", path = "../mp-config" }
+mp-db = { version = "0.1.0", path = "../mp-db" }
+ring = "0.17.14"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
+# 与 mp-db 相同的 sqlx 配置；chrono 用于 passkey 表的无时区时间列。
+sqlx = { version = "0.9.1", default-features = false, features = ["postgres", "runtime-tokio", "tls-rustls-ring-webpki", "chrono", "json"] }
+thiserror = "2.0.21"
+tokio = { version = "1.54.1", features = ["sync"] }
+tracing = "0.1.44"
+unicode-normalization = "0.1.26"
+
+[dev-dependencies]
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros"] }
+
+[lints]
+workspace = true

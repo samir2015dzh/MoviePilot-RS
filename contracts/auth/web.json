@@ -1,0 +1,199 @@
+{
+ "meta": {
+  "generator": "scripts/export_auth_contract.py",
+  "git": {
+   "sha": "4a7a36160caf57d18629f8bf086338598bc56e84",
+   "dirty": false
+  },
+  "python": "3.14.10",
+  "packages": {
+   "PyJWT": "2.15.1",
+   "bcrypt": "4.3.0",
+   "pyotp": "2.9.0",
+   "webauthn": "2.8.0",
+   "cryptography": "50.0.0",
+   "cbor2": "5.9.0",
+   "pydantic": "2.13.4"
+  }
+ },
+ "cookies": [
+  {
+   "secure": false,
+   "set_cookie": [
+    "MoviePilot=aaa.bbb.ccc; HttpOnly; Path=/; SameSite=lax"
+   ]
+  },
+  {
+   "secure": true,
+   "set_cookie": [
+    "MoviePilot=aaa.bbb.ccc; HttpOnly; Path=/; SameSite=lax; Secure"
+   ]
+  }
+ ],
+ "permission_projection": [
+  {
+   "input": {},
+   "output": {}
+  },
+  {
+   "input": {
+    "search": true,
+    "subscribe": false
+   },
+   "output": {
+    "search": true,
+    "subscribe": false
+   }
+  },
+  {
+   "input": {
+    "features": {
+     "a": "true",
+     "b": 0
+    },
+    "admin": 1
+   },
+   "output": {
+    "admin": true,
+    "features": {
+     "a": true,
+     "b": false
+    }
+   }
+  },
+  {
+   "input": {
+    "foo": true,
+    "manage": "yes",
+    "search": "off",
+    "subscribe": 1.0
+   },
+   "output": {
+    "search": false,
+    "subscribe": true,
+    "manage": true
+   }
+  },
+  {
+   "input": {
+    "manage": true,
+    "search": true,
+    "subscribe": true,
+    "admin": false,
+    "features": {}
+   },
+   "output": {
+    "search": true,
+    "subscribe": true,
+    "manage": true,
+    "admin": false,
+    "features": {}
+   }
+  }
+ ],
+ "has_web_permission": [
+  {
+   "permissions": {
+    "search": true
+   },
+   "category": "search",
+   "feature": "search.resource",
+   "result": true
+  },
+  {
+   "permissions": {
+    "search": true,
+    "features": {
+     "search.resource": false
+    }
+   },
+   "category": "search",
+   "feature": "search.resource",
+   "result": false
+  },
+  {
+   "permissions": {
+    "search": 1
+   },
+   "category": "search",
+   "feature": null,
+   "result": false
+  },
+  {
+   "permissions": {},
+   "category": "subscribe",
+   "feature": null,
+   "result": false
+  },
+  {
+   "permissions": {
+    "manage": true
+   },
+   "category": "admin",
+   "feature": null,
+   "result": false
+  },
+  {
+   "permissions": {
+    "manage": true,
+    "features": {
+     "manage.downloading": "no"
+    }
+   },
+   "category": "manage",
+   "feature": "manage.downloading",
+   "result": true
+  }
+ ],
+ "authorization_scheme": [
+  {
+   "header": "Bearer abc",
+   "result": [
+    "Bearer",
+    "abc"
+   ]
+  },
+  {
+   "header": "bearer  abc ",
+   "result": [
+    "bearer",
+    "abc"
+   ]
+  },
+  {
+   "header": "Basic abc",
+   "result": [
+    "Basic",
+    "abc"
+   ]
+  },
+  {
+   "header": "Bearer",
+   "result": [
+    "Bearer",
+    ""
+   ]
+  },
+  {
+   "header": "Bearer ",
+   "result": [
+    "Bearer",
+    ""
+   ]
+  },
+  {
+   "header": "",
+   "result": [
+    "",
+    ""
+   ]
+  },
+  {
+   "header": "Token x y",
+   "result": [
+    "Token",
+    "x y"
+   ]
+  }
+ ]
+}
