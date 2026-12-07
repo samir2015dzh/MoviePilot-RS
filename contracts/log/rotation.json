@@ -1,0 +1,344 @@
+{
+ "meta": {
+  "generator": "scripts/export_log_http_contract.py",
+  "git": {
+   "sha": "4a7a36160caf57d18629f8bf086338598bc56e84",
+   "dirty": false
+  },
+  "python": "3.14.10",
+  "packages": {
+   "pydantic": "2.13.4",
+   "click": "8.4.2"
+  },
+  "timezone": "Asia/Shanghai",
+  "utc_offset_seconds": 28800,
+  "times_ns": [
+   1765000000123456789,
+   1765000001000001000,
+   1765000002007000000,
+   1765000003999999999,
+   1765000004000500000,
+   1765000005289000000,
+   1765000006573000000,
+   1765000007001000000,
+   1765000008004000000,
+   1765000009999000000
+  ],
+  "count": 7
+ },
+ "cases": [
+  {
+   "id": "ascii_rollover",
+   "input": {
+    "max_bytes": 200,
+    "backup_count": 3,
+    "messages": [
+     [
+      "INFO",
+      "module.py - message 00 ",
+      0
+     ],
+     [
+      "INFO",
+      "module.py - message 01 xxxxxxx",
+      1
+     ],
+     [
+      "INFO",
+      "module.py - message 02 xxxxxxxxxxxxxx",
+      2
+     ],
+     [
+      "INFO",
+      "module.py - message 03 xxxxxxxxxxxxxxxxxxxxx",
+      3
+     ],
+     [
+      "INFO",
+      "module.py - message 04 xxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      4
+     ],
+     [
+      "INFO",
+      "module.py - message 05 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      5
+     ],
+     [
+      "INFO",
+      "module.py - message 06 xx",
+      6
+     ],
+     [
+      "INFO",
+      "module.py - message 07 xxxxxxxxx",
+      7
+     ],
+     [
+      "INFO",
+      "module.py - message 08 xxxxxxxxxxxxxxxx",
+      8
+     ],
+     [
+      "INFO",
+      "module.py - message 09 xxxxxxxxxxxxxxxxxxxxxxx",
+      9
+     ],
+     [
+      "INFO",
+      "module.py - message 10 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      0
+     ],
+     [
+      "INFO",
+      "module.py - message 11 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      1
+     ],
+     [
+      "INFO",
+      "module.py - message 12 xxxx",
+      2
+     ],
+     [
+      "INFO",
+      "module.py - message 13 xxxxxxxxxxx",
+      3
+     ]
+    ]
+   },
+   "files": {
+    "test.log": "【INFO】2025-12-06 13:46:42,006 [-] - module.py - message 12 xxxx\n【INFO】2025-12-06 13:46:43,999 [-] - module.py - message 13 xxxxxxxxxxx\n",
+    "test.log.1": "【INFO】2025-12-06 13:46:40,123 [-] - module.py - message 10 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n【INFO】2025-12-06 13:46:41,000 [-] - module.py - message 11 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n",
+    "test.log.2": "【INFO】2025-12-06 13:46:48,003 [-] - module.py - message 08 xxxxxxxxxxxxxxxx\n【INFO】2025-12-06 13:46:49,999 [-] - module.py - message 09 xxxxxxxxxxxxxxxxxxxxxxx\n",
+    "test.log.3": "【INFO】2025-12-06 13:46:46,572 [-] - module.py - message 06 xx\n【INFO】2025-12-06 13:46:47,000 [-] - module.py - message 07 xxxxxxxxx\n"
+   }
+  },
+  {
+   "id": "non_ascii_counts_characters",
+   "input": {
+    "max_bytes": 160,
+    "backup_count": 2,
+    "messages": [
+     [
+      "WARNING",
+      "中文.py - 汉字汉字汉字汉字汉字",
+      0
+     ],
+     [
+      "WARNING",
+      "中文.py - 汉字汉字汉字汉字汉字汉字",
+      1
+     ],
+     [
+      "WARNING",
+      "中文.py - 汉字汉字汉字汉字汉字汉字汉字",
+      2
+     ],
+     [
+      "WARNING",
+      "中文.py - 汉字汉字汉字汉字汉字汉字汉字汉字",
+      3
+     ],
+     [
+      "WARNING",
+      "中文.py - 汉字汉字汉字汉字汉字",
+      4
+     ],
+     [
+      "WARNING",
+      "中文.py - 汉字汉字汉字汉字汉字汉字",
+      5
+     ],
+     [
+      "WARNING",
+      "中文.py - 汉字汉字汉字汉字汉字汉字汉字",
+      6
+     ],
+     [
+      "WARNING",
+      "中文.py - 汉字汉字汉字汉字汉字汉字汉字汉字",
+      7
+     ],
+     [
+      "WARNING",
+      "中文.py - 汉字汉字汉字汉字汉字",
+      8
+     ]
+    ]
+   },
+   "files": {
+    "test.log": "【WARNING】2025-12-06 13:46:48,003 [-] - 中文.py - 汉字汉字汉字汉字汉字\n",
+    "test.log.1": "【WARNING】2025-12-06 13:46:47,000 [-] - 中文.py - 汉字汉字汉字汉字汉字汉字汉字汉字\n",
+    "test.log.2": "【WARNING】2025-12-06 13:46:46,572 [-] - 中文.py - 汉字汉字汉字汉字汉字汉字汉字\n"
+   }
+  },
+  {
+   "id": "backup_zero_never_rotates",
+   "input": {
+    "max_bytes": 120,
+    "backup_count": 0,
+    "messages": [
+     [
+      "INFO",
+      "a.py - line 0",
+      0
+     ],
+     [
+      "INFO",
+      "a.py - line 1",
+      1
+     ],
+     [
+      "INFO",
+      "a.py - line 2",
+      2
+     ],
+     [
+      "INFO",
+      "a.py - line 3",
+      3
+     ],
+     [
+      "INFO",
+      "a.py - line 4",
+      4
+     ],
+     [
+      "INFO",
+      "a.py - line 5",
+      5
+     ]
+    ]
+   },
+   "files": {
+    "test.log": "【INFO】2025-12-06 13:46:40,123 [-] - a.py - line 0\n【INFO】2025-12-06 13:46:41,000 [-] - a.py - line 1\n【INFO】2025-12-06 13:46:42,006 [-] - a.py - line 2\n【INFO】2025-12-06 13:46:43,999 [-] - a.py - line 3\n【INFO】2025-12-06 13:46:44,000 [-] - a.py - line 4\n【INFO】2025-12-06 13:46:45,289 [-] - a.py - line 5\n"
+   }
+  },
+  {
+   "id": "max_bytes_zero_disables",
+   "input": {
+    "max_bytes": 0,
+    "backup_count": 2,
+    "messages": [
+     [
+      "INFO",
+      "a.py - line 0",
+      0
+     ],
+     [
+      "INFO",
+      "a.py - line 1",
+      1
+     ],
+     [
+      "INFO",
+      "a.py - line 2",
+      2
+     ],
+     [
+      "INFO",
+      "a.py - line 3",
+      3
+     ]
+    ]
+   },
+   "files": {
+    "test.log": "【INFO】2025-12-06 13:46:40,123 [-] - a.py - line 0\n【INFO】2025-12-06 13:46:41,000 [-] - a.py - line 1\n【INFO】2025-12-06 13:46:42,006 [-] - a.py - line 2\n【INFO】2025-12-06 13:46:43,999 [-] - a.py - line 3\n"
+   }
+  },
+  {
+   "id": "existing_file_counts",
+   "input": {
+    "max_bytes": 150,
+    "backup_count": 2,
+    "existing": {
+     "test.log": "旧内容旧内容旧内容旧内容旧内容旧内容旧内容旧内容旧内容旧内容旧内容旧内容旧内容旧内容旧内容旧内容旧内容旧内容旧内容旧内容\n",
+     "test.log.1": "old one\n",
+     "test.log.3": "stale\n"
+    },
+    "messages": [
+     [
+      "ERROR",
+      "a.py - after existing",
+      0
+     ],
+     [
+      "INFO",
+      "a.py - second",
+      1
+     ]
+    ]
+   },
+   "files": {
+    "test.log": "【ERROR】2025-12-06 13:46:40,123 [-] - a.py - after existing\n【INFO】2025-12-06 13:46:41,000 [-] - a.py - second\n",
+    "test.log.1": "旧内容旧内容旧内容旧内容旧内容旧内容旧内容旧内容旧内容旧内容旧内容旧内容旧内容旧内容旧内容旧内容旧内容旧内容旧内容旧内容\n",
+    "test.log.2": "old one\n",
+    "test.log.3": "stale\n"
+   }
+  },
+  {
+   "id": "empty_file_never_rolls",
+   "input": {
+    "max_bytes": 50,
+    "backup_count": 1,
+    "existing": {
+     "test.log": ""
+    },
+    "messages": [
+     [
+      "INFO",
+      "a.py - yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      0
+     ],
+     [
+      "INFO",
+      "a.py - z",
+      1
+     ],
+     [
+      "INFO",
+      "a.py - w",
+      2
+     ]
+    ]
+   },
+   "files": {
+    "test.log": "【INFO】2025-12-06 13:46:42,006 [-] - a.py - w\n",
+    "test.log.1": "【INFO】2025-12-06 13:46:41,000 [-] - a.py - z\n"
+   }
+  },
+  {
+   "id": "exact_boundary",
+   "input": {
+    "max_bytes": 64,
+    "backup_count": 2,
+    "messages": [
+     [
+      "INFO",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaa",
+      0
+     ],
+     [
+      "INFO",
+      "b",
+      0
+     ],
+     [
+      "INFO",
+      "ccccccccccccccccccccccccc",
+      0
+     ],
+     [
+      "INFO",
+      "d",
+      0
+     ]
+    ]
+   },
+   "files": {
+    "test.log": "【INFO】2025-12-06 13:46:40,123 [-] - d\n",
+    "test.log.1": "【INFO】2025-12-06 13:46:40,123 [-] - ccccccccccccccccccccccccc\n",
+    "test.log.2": "【INFO】2025-12-06 13:46:40,123 [-] - b\n"
+   }
+  }
+ ]
+}

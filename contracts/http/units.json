@@ -1,0 +1,734 @@
+{
+ "meta": {
+  "generator": "scripts/export_log_http_contract.py",
+  "git": {
+   "sha": "4a7a36160caf57d18629f8bf086338598bc56e84",
+   "dirty": false
+  },
+  "python": "3.14.10",
+  "packages": {
+   "requests": "2.34.2",
+   "httpx2": "2.12.0",
+   "chardet": "7.6.0"
+  }
+ },
+ "cookie_parse": [
+  {
+   "input": "",
+   "dict": [],
+   "array": {}
+  },
+  {
+   "input": "a=1",
+   "dict": [
+    [
+     "a",
+     "1"
+    ]
+   ],
+   "array": [
+    {
+     "name": "a",
+     "value": "1"
+    }
+   ]
+  },
+  {
+   "input": "a=1; b=2",
+   "dict": [
+    [
+     "a",
+     "1"
+    ],
+    [
+     "b",
+     "2"
+    ]
+   ],
+   "array": [
+    {
+     "name": "a",
+     "value": "1"
+    },
+    {
+     "name": "b",
+     "value": "2"
+    }
+   ]
+  },
+  {
+   "input": " a = 1 ;b=x=y; c",
+   "dict": [
+    [
+     "a",
+     "1"
+    ],
+    [
+     "b",
+     "x=y"
+    ]
+   ],
+   "array": [
+    {
+     "name": "a",
+     "value": "1"
+    },
+    {
+     "name": "b",
+     "value": "x=y"
+    }
+   ]
+  },
+  {
+   "input": "a=1;a=2;b=3",
+   "dict": [
+    [
+     "a",
+     "2"
+    ],
+    [
+     "b",
+     "3"
+    ]
+   ],
+   "array": [
+    {
+     "name": "a",
+     "value": "2"
+    },
+    {
+     "name": "b",
+     "value": "3"
+    }
+   ]
+  },
+  {
+   "input": "k=%E4%B8%AD%2B; sig=ab==",
+   "dict": [
+    [
+     "k",
+     "%E4%B8%AD%2B"
+    ],
+    [
+     "sig",
+     "ab=="
+    ]
+   ],
+   "array": [
+    {
+     "name": "k",
+     "value": "%E4%B8%AD%2B"
+    },
+    {
+     "name": "sig",
+     "value": "ab=="
+    }
+   ]
+  },
+  {
+   "input": "=v; n=",
+   "dict": [
+    [
+     "",
+     "v"
+    ],
+    [
+     "n",
+     ""
+    ]
+   ],
+   "array": [
+    {
+     "name": "",
+     "value": "v"
+    },
+    {
+     "name": "n",
+     "value": ""
+    }
+   ]
+  },
+  {
+   "input": ";;; x=1 ;",
+   "dict": [
+    [
+     "x",
+     "1"
+    ]
+   ],
+   "array": [
+    {
+     "name": "x",
+     "value": "1"
+    }
+   ]
+  },
+  {
+   "input": "SESSDATA=abc,def; bili_jct=0f",
+   "dict": [
+    [
+     "SESSDATA",
+     "abc,def"
+    ],
+    [
+     "bili_jct",
+     "0f"
+    ]
+   ],
+   "array": [
+    {
+     "name": "SESSDATA",
+     "value": "abc,def"
+    },
+    {
+     "name": "bili_jct",
+     "value": "0f"
+    }
+   ]
+  },
+  {
+   "input": "a=1; b",
+   "dict": [
+    [
+     "a",
+     "1"
+    ]
+   ],
+   "array": [
+    {
+     "name": "a",
+     "value": "1"
+    }
+   ]
+  }
+ ],
+ "proxy_conversion": [
+  {
+   "input": null,
+   "proxy": null
+  },
+  {
+   "input": "",
+   "proxy": null
+  },
+  {
+   "input": "  ",
+   "proxy": null
+  },
+  {
+   "input": "http://127.0.0.1:7890",
+   "proxy": "http://127.0.0.1:7890"
+  },
+  {
+   "input": " socks5://u:p@h:1080 ",
+   "proxy": "socks5://u:p@h:1080"
+  },
+  {
+   "input": {
+    "http": "http://h:1",
+    "https": "http://s:2"
+   },
+   "proxy": "http://s:2"
+  },
+  {
+   "input": {
+    "http": "http://h:1"
+   },
+   "proxy": "http://h:1"
+  },
+  {
+   "input": {
+    "https": "  ",
+    "http": " http://h:1 "
+   },
+   "proxy": "http://h:1"
+  },
+  {
+   "input": {
+    "https": null,
+    "http": null
+   },
+   "proxy": null
+  },
+  {
+   "input": {},
+   "proxy": null
+  },
+  {
+   "input": {
+    "http": 1
+   },
+   "proxy": null
+  }
+ ],
+ "default_headers": [
+  {
+   "input": {},
+   "headers": [
+    [
+     "Content-Type",
+     "application/x-www-form-urlencoded; charset=UTF-8"
+    ]
+   ],
+   "timeout": 20,
+   "verify": false,
+   "follow_redirects": true,
+   "http2": true,
+   "trust_env": true
+  },
+  {
+   "input": {
+    "ua": "MoviePilot/3.0"
+   },
+   "headers": [
+    [
+     "User-Agent",
+     "MoviePilot/3.0"
+    ],
+    [
+     "Content-Type",
+     "application/x-www-form-urlencoded; charset=UTF-8"
+    ]
+   ],
+   "timeout": 20,
+   "verify": false,
+   "follow_redirects": true,
+   "http2": true,
+   "trust_env": true
+  },
+  {
+   "input": {
+    "ua": "  UA with spaces  ",
+    "accept_type": "application/json",
+    "referer": "https://r.example/"
+   },
+   "headers": [
+    [
+     "User-Agent",
+     "UA with spaces"
+    ],
+    [
+     "Content-Type",
+     "application/x-www-form-urlencoded; charset=UTF-8"
+    ],
+    [
+     "Accept",
+     "application/json"
+    ],
+    [
+     "referer",
+     "https://r.example/"
+    ]
+   ],
+   "timeout": 20,
+   "verify": false,
+   "follow_redirects": true,
+   "http2": true,
+   "trust_env": true
+  },
+  {
+   "input": {
+    "ua": "",
+    "content_type": "text/plain"
+   },
+   "headers": [
+    [
+     "Content-Type",
+     "text/plain"
+    ]
+   ],
+   "timeout": 20,
+   "verify": false,
+   "follow_redirects": true,
+   "http2": true,
+   "trust_env": true
+  },
+  {
+   "input": {
+    "headers": {
+     "X-A": "1",
+     "X-None": null
+    },
+    "ua": "ignored",
+    "referer": "ignored"
+   },
+   "headers": [
+    [
+     "X-A",
+     "1"
+    ]
+   ],
+   "timeout": 20,
+   "verify": false,
+   "follow_redirects": true,
+   "http2": true,
+   "trust_env": true
+  },
+  {
+   "input": {
+    "headers": {},
+    "ua": "empty headers dict uses ua"
+   },
+   "headers": [
+    [
+     "User-Agent",
+     "empty headers dict uses ua"
+    ],
+    [
+     "Content-Type",
+     "application/x-www-form-urlencoded; charset=UTF-8"
+    ]
+   ],
+   "timeout": 20,
+   "verify": false,
+   "follow_redirects": true,
+   "http2": true,
+   "trust_env": true
+  }
+ ],
+ "sync_defaults": {
+  "timeout": 20,
+  "verify": false,
+  "headers": [
+   [
+    "User-Agent",
+    "UA"
+   ],
+   [
+    "Content-Type",
+    "application/x-www-form-urlencoded; charset=UTF-8"
+   ],
+   [
+    "Accept",
+    null
+   ],
+   [
+    "referer",
+    null
+   ]
+  ]
+ },
+ "retry_idempotent_methods": [
+  "GET",
+  "HEAD",
+  "OPTIONS"
+ ],
+ "h2_proxy_breaker_cooldown": 1800,
+ "pool": {
+  "max_keepalive_connections": 20,
+  "max_connections": 40,
+  "keepalive_expiry": 30,
+  "max_shared_transports_per_loop": 32
+ },
+ "correlation_header": "X-Request-ID",
+ "xml_declared_encoding": [
+  {
+   "input": "",
+   "encoding": null
+  },
+  {
+   "input": "<?xml version='1.0' encoding='GBK'?><rss/>",
+   "encoding": "GBK"
+  },
+  {
+   "input": "  \n<?xml version=\"1.0\" encoding=\"utf-8\" ?>",
+   "encoding": "utf-8"
+  },
+  {
+   "input": "ï»¿<?xml version=\"1.0\" encoding=\"Big5\"?>",
+   "encoding": "Big5"
+  },
+  {
+   "input": "<rss><?xml encoding='x'?>",
+   "encoding": null
+  },
+  {
+   "input": "<?XML ENCODING = \"ISO-8859-1\"?>",
+   "encoding": "ISO-8859-1"
+  },
+  {
+   "input": "<?xml version=\"1.0\"?>",
+   "encoding": null
+  },
+  {
+   "input": "<?xml encoding=' gb2312 '?>",
+   "encoding": "gb2312"
+  }
+ ],
+ "html_decode": [
+  {
+   "id": "utf8_header",
+   "performance_mode": true,
+   "content_hex": "3c68746d6c3e3c686561643e3c6d65746120636861727365743d227574662d38223e3c7469746c653ee6a087e9a2983c2f7469746c653e3c2f686561643e3c626f64793ee4b8ade69687e58685e5aeb9efbc8ce697a5e69cace8aa9ee381aee38386e382ade382b9e383883c2f626f64793e3c2f68746d6c3e",
+   "content_type": "text/html; charset=UTF-8",
+   "detected": "utf-8",
+   "chardet": {
+    "encoding": "utf-8",
+    "confidence": 0.95
+   },
+   "decoded": "<html><head><meta charset=\"utf-8\"><title>标题</title></head><body>中文内容，日本語のテキスト</body></html>"
+  },
+  {
+   "id": "utf8_header",
+   "performance_mode": false,
+   "content_hex": "3c68746d6c3e3c686561643e3c6d65746120636861727365743d227574662d38223e3c7469746c653ee6a087e9a2983c2f7469746c653e3c2f686561643e3c626f64793ee4b8ade69687e58685e5aeb9efbc8ce697a5e69cace8aa9ee381aee38386e382ade382b9e383883c2f626f64793e3c2f68746d6c3e",
+   "content_type": "text/html; charset=UTF-8",
+   "detected": "utf-8",
+   "chardet": {
+    "encoding": "utf-8",
+    "confidence": 0.95
+   },
+   "decoded": "<html><head><meta charset=\"utf-8\"><title>标题</title></head><body>中文内容，日本語のテキスト</body></html>"
+  },
+  {
+   "id": "utf8_meta_only",
+   "performance_mode": true,
+   "content_hex": "3c68746d6c3e3c686561643e3c6d65746120636861727365743d227574662d38223e3c7469746c653ee6a087e9a2983c2f7469746c653e3c2f686561643e3c626f64793ee4b8ade69687e58685e5aeb9efbc8ce697a5e69cace8aa9ee381aee38386e382ade382b9e383883c2f626f64793e3c2f68746d6c3e",
+   "content_type": "text/html",
+   "detected": "utf-8",
+   "chardet": {
+    "encoding": "utf-8",
+    "confidence": 0.95
+   },
+   "decoded": "<html><head><meta charset=\"utf-8\"><title>标题</title></head><body>中文内容，日本語のテキスト</body></html>"
+  },
+  {
+   "id": "utf8_meta_only",
+   "performance_mode": false,
+   "content_hex": "3c68746d6c3e3c686561643e3c6d65746120636861727365743d227574662d38223e3c7469746c653ee6a087e9a2983c2f7469746c653e3c2f686561643e3c626f64793ee4b8ade69687e58685e5aeb9efbc8ce697a5e69cace8aa9ee381aee38386e382ade382b9e383883c2f626f64793e3c2f68746d6c3e",
+   "content_type": "text/html",
+   "detected": "utf-8",
+   "chardet": {
+    "encoding": "utf-8",
+    "confidence": 0.95
+   },
+   "decoded": "<html><head><meta charset=\"utf-8\"><title>标题</title></head><body>中文内容，日本語のテキスト</body></html>"
+  },
+  {
+   "id": "utf8_bom",
+   "performance_mode": true,
+   "content_hex": "efbbbf3c703ee5b8a620424f4d20e79a84e9a1b5e99da23c2f703e",
+   "content_type": "text/html",
+   "detected": "utf-8",
+   "chardet": {
+    "encoding": "UTF-8-SIG",
+    "confidence": 1.0
+   },
+   "decoded": "﻿<p>带 BOM 的页面</p>"
+  },
+  {
+   "id": "utf8_bom",
+   "performance_mode": false,
+   "content_hex": "efbbbf3c703ee5b8a620424f4d20e79a84e9a1b5e99da23c2f703e",
+   "content_type": "text/html",
+   "detected": "UTF-8-SIG",
+   "chardet": {
+    "encoding": "UTF-8-SIG",
+    "confidence": 1.0
+   },
+   "decoded": "<p>带 BOM 的页面</p>"
+  },
+  {
+   "id": "gbk_no_declaration",
+   "performance_mode": true,
+   "content_hex": "3c68746d6c3e3c686561643e3c7469746c653eb2e2cad4d5beb5e33c2f7469746c653e3c2f686561643e3c626f64793e3c703ed5e2cac7d2bbb8f6cab9d3c3b9fab1eab1e0c2ebb5c4d6d0cec4d2b3c3e6a3acb0fcbaacd6d6d7d3c1d0b1eda1a2d7f6d6d6c8cbcafda1a2cfc2d4d8c1b4bdd3d2d4bcb0d3c3bba7d0c5cfa2b5c8b3a3bcfbc4dac8dda1a33c2f703e3c2f626f64793e3c2f68746d6c3e",
+   "content_type": "text/html",
+   "detected": "GB18030",
+   "chardet": {
+    "encoding": "GB18030",
+    "confidence": 0.3497
+   },
+   "decoded": "<html><head><title>测试站点</title></head><body><p>这是一个使用国标编码的中文页面，包含种子列表、做种人数、下载链接以及用户信息等常见内容。</p></body></html>"
+  },
+  {
+   "id": "gbk_no_declaration",
+   "performance_mode": false,
+   "content_hex": "3c68746d6c3e3c686561643e3c7469746c653eb2e2cad4d5beb5e33c2f7469746c653e3c2f686561643e3c626f64793e3c703ed5e2cac7d2bbb8f6cab9d3c3b9fab1eab1e0c2ebb5c4d6d0cec4d2b3c3e6a3acb0fcbaacd6d6d7d3c1d0b1eda1a2d7f6d6d6c8cbcafda1a2cfc2d4d8c1b4bdd3d2d4bcb0d3c3bba7d0c5cfa2b5c8b3a3bcfbc4dac8dda1a33c2f703e3c2f626f64793e3c2f68746d6c3e",
+   "content_type": "text/html",
+   "detected": "GB18030",
+   "chardet": {
+    "encoding": "GB18030",
+    "confidence": 0.3497
+   },
+   "decoded": "<html><head><title>测试站点</title></head><body><p>这是一个使用国标编码的中文页面，包含种子列表、做种人数、下载链接以及用户信息等常见内容。</p></body></html>"
+  },
+  {
+   "id": "gbk_declared_gbk",
+   "performance_mode": true,
+   "content_hex": "3c68746d6c3e3c686561643e3c6d65746120636861727365743d2267626b223e3c7469746c653eb2e2cad4d5beb5e33c2f7469746c653e3c2f686561643e3c626f64793e3c703ed5e2cac7d2bbb8f6cab9d3c3b9fab1eab1e0c2ebb5c4d6d0cec4d2b3c3e6a3acb0fcbaacd6d6d7d3c1d0b1eda1a2d7f6d6d6c8cbcafda1a2cfc2d4d8c1b4bdd3d2d4bcb0d3c3bba7d0c5cfa2b5c8b3a3bcfbc4dac8dda1a33c2f703e3c2f626f64793e3c2f68746d6c3e",
+   "content_type": "text/html; charset=gbk",
+   "detected": "GB18030",
+   "chardet": {
+    "encoding": "GB18030",
+    "confidence": 0.95
+   },
+   "decoded": "<html><head><meta charset=\"gbk\"><title>测试站点</title></head><body><p>这是一个使用国标编码的中文页面，包含种子列表、做种人数、下载链接以及用户信息等常见内容。</p></body></html>"
+  },
+  {
+   "id": "gbk_declared_gbk",
+   "performance_mode": false,
+   "content_hex": "3c68746d6c3e3c686561643e3c6d65746120636861727365743d2267626b223e3c7469746c653eb2e2cad4d5beb5e33c2f7469746c653e3c2f686561643e3c626f64793e3c703ed5e2cac7d2bbb8f6cab9d3c3b9fab1eab1e0c2ebb5c4d6d0cec4d2b3c3e6a3acb0fcbaacd6d6d7d3c1d0b1eda1a2d7f6d6d6c8cbcafda1a2cfc2d4d8c1b4bdd3d2d4bcb0d3c3bba7d0c5cfa2b5c8b3a3bcfbc4dac8dda1a33c2f703e3c2f626f64793e3c2f68746d6c3e",
+   "content_type": "text/html; charset=gbk",
+   "detected": "GB18030",
+   "chardet": {
+    "encoding": "GB18030",
+    "confidence": 0.95
+   },
+   "decoded": "<html><head><meta charset=\"gbk\"><title>测试站点</title></head><body><p>这是一个使用国标编码的中文页面，包含种子列表、做种人数、下载链接以及用户信息等常见内容。</p></body></html>"
+  },
+  {
+   "id": "gbk_mislabelled_utf8_header",
+   "performance_mode": true,
+   "content_hex": "3c68746d6c3e3c686561643e3c7469746c653eb2e2cad4d5beb5e33c2f7469746c653e3c2f686561643e3c626f64793e3c703ed5e2cac7d2bbb8f6cab9d3c3b9fab1eab1e0c2ebb5c4d6d0cec4d2b3c3e6a3acb0fcbaacd6d6d7d3c1d0b1eda1a2d7f6d6d6c8cbcafda1a2cfc2d4d8c1b4bdd3d2d4bcb0d3c3bba7d0c5cfa2b5c8b3a3bcfbc4dac8dda1a33c2f703e3c2f626f64793e3c2f68746d6c3e",
+   "content_type": "text/html; charset=utf-8",
+   "detected": "utf-8",
+   "chardet": {
+    "encoding": "GB18030",
+    "confidence": 0.3497
+   },
+   "decoded": "<html><head><title>测试站点</title></head><body><p>这是一个使用国标编码的中文页面，包含种子列表、做种人数、下载链接以及用户信息等常见内容。</p></body></html>"
+  },
+  {
+   "id": "gbk_mislabelled_utf8_header",
+   "performance_mode": false,
+   "content_hex": "3c68746d6c3e3c686561643e3c7469746c653eb2e2cad4d5beb5e33c2f7469746c653e3c2f686561643e3c626f64793e3c703ed5e2cac7d2bbb8f6cab9d3c3b9fab1eab1e0c2ebb5c4d6d0cec4d2b3c3e6a3acb0fcbaacd6d6d7d3c1d0b1eda1a2d7f6d6d6c8cbcafda1a2cfc2d4d8c1b4bdd3d2d4bcb0d3c3bba7d0c5cfa2b5c8b3a3bcfbc4dac8dda1a33c2f703e3c2f626f64793e3c2f68746d6c3e",
+   "content_type": "text/html; charset=utf-8",
+   "detected": "utf-8",
+   "chardet": {
+    "encoding": "GB18030",
+    "confidence": 0.3497
+   },
+   "decoded": "<html><head><title>测试站点</title></head><body><p>这是一个使用国标编码的中文页面，包含种子列表、做种人数、下载链接以及用户信息等常见内容。</p></body></html>"
+  },
+  {
+   "id": "ascii_only",
+   "performance_mode": true,
+   "content_hex": "3c68746d6c3e3c626f64793e706c61696e2061736369692070616765203132333c2f626f64793e3c2f68746d6c3e",
+   "content_type": null,
+   "detected": "ascii",
+   "chardet": {
+    "encoding": "ascii",
+    "confidence": 1.0
+   },
+   "decoded": "<html><body>plain ascii page 123</body></html>"
+  },
+  {
+   "id": "ascii_only",
+   "performance_mode": false,
+   "content_hex": "3c68746d6c3e3c626f64793e706c61696e2061736369692070616765203132333c2f626f64793e3c2f68746d6c3e",
+   "content_type": null,
+   "detected": "ascii",
+   "chardet": {
+    "encoding": "ascii",
+    "confidence": 1.0
+   },
+   "decoded": "<html><body>plain ascii page 123</body></html>"
+  },
+  {
+   "id": "empty",
+   "performance_mode": true,
+   "content_hex": "",
+   "content_type": "text/html",
+   "detected": "utf-8",
+   "chardet": {
+    "encoding": "utf-8",
+    "confidence": 0.1
+   },
+   "decoded": ""
+  },
+  {
+   "id": "empty",
+   "performance_mode": false,
+   "content_hex": "",
+   "content_type": "text/html",
+   "detected": "utf-8",
+   "chardet": {
+    "encoding": "utf-8",
+    "confidence": 0.1
+   },
+   "decoded": ""
+  }
+ ],
+ "xml_decode": [
+  {
+   "id": "declared_gbk",
+   "performance_mode": true,
+   "content_hex": "3c3f786d6c2076657273696f6e3d22312e302220656e636f64696e673d2247424b223f3e3c7273733e3c7469746c653ed6d6d7d3b1eacce2b2e2cad4c4dac8ddd6d6d7d3b1eacce2b2e2cad4c4dac8ddd6d6d7d3b1eacce2b2e2cad4c4dac8ddd6d6d7d3b1eacce2b2e2cad4c4dac8dd3c2f7469746c653e3c2f7273733e",
+   "content_type": "application/xml",
+   "response_encoding": null,
+   "decoded": "<?xml version=\"1.0\" encoding=\"GBK\"?><rss><title>种子标题测试内容种子标题测试内容种子标题测试内容种子标题测试内容</title></rss>"
+  },
+  {
+   "id": "declared_gbk",
+   "performance_mode": false,
+   "content_hex": "3c3f786d6c2076657273696f6e3d22312e302220656e636f64696e673d2247424b223f3e3c7273733e3c7469746c653ed6d6d7d3b1eacce2b2e2cad4c4dac8ddd6d6d7d3b1eacce2b2e2cad4c4dac8ddd6d6d7d3b1eacce2b2e2cad4c4dac8ddd6d6d7d3b1eacce2b2e2cad4c4dac8dd3c2f7469746c653e3c2f7273733e",
+   "content_type": "application/xml",
+   "response_encoding": null,
+   "decoded": "<?xml version=\"1.0\" encoding=\"GBK\"?><rss><title>种子标题测试内容种子标题测试内容种子标题测试内容种子标题测试内容</title></rss>"
+  },
+  {
+   "id": "declared_utf8_bom",
+   "performance_mode": true,
+   "content_hex": "efbbbf3c3f786d6c2076657273696f6e3d22312e302220656e636f64696e673d227574662d38223f3e3c7273733e3c7469746c653ee6a087e9a2983c2f7469746c653e3c2f7273733e",
+   "content_type": "text/xml",
+   "response_encoding": "ISO-8859-1",
+   "decoded": "﻿<?xml version=\"1.0\" encoding=\"utf-8\"?><rss><title>标题</title></rss>"
+  },
+  {
+   "id": "declared_utf8_bom",
+   "performance_mode": false,
+   "content_hex": "efbbbf3c3f786d6c2076657273696f6e3d22312e302220656e636f64696e673d227574662d38223f3e3c7273733e3c7469746c653ee6a087e9a2983c2f7469746c653e3c2f7273733e",
+   "content_type": "text/xml",
+   "response_encoding": "ISO-8859-1",
+   "decoded": "﻿<?xml version=\"1.0\" encoding=\"utf-8\"?><rss><title>标题</title></rss>"
+  },
+  {
+   "id": "undeclared_utf8",
+   "performance_mode": true,
+   "content_hex": "3c7273733e3c7469746c653ee697a0e5a3b0e6988ee79a84e4b8ade69687e6a087e9a298e4b88ee58685e5aeb9e6b58be8af953c2f7469746c653e3c2f7273733e",
+   "content_type": "text/xml",
+   "response_encoding": "ISO-8859-1",
+   "decoded": "<rss><title>无声明的中文标题与内容测试</title></rss>"
+  },
+  {
+   "id": "undeclared_utf8",
+   "performance_mode": false,
+   "content_hex": "3c7273733e3c7469746c653ee697a0e5a3b0e6988ee79a84e4b8ade69687e6a087e9a298e4b88ee58685e5aeb9e6b58be8af953c2f7469746c653e3c2f7273733e",
+   "content_type": "text/xml",
+   "response_encoding": "ISO-8859-1",
+   "decoded": "<rss><title>无声明的中文标题与内容测试</title></rss>"
+  },
+  {
+   "id": "declared_unknown_falls_back",
+   "performance_mode": true,
+   "content_hex": "3c3f786d6c2076657273696f6e3d22312e302220656e636f64696e673d22782d756e6b6e6f776e223f3e3c7273733e3c7469746c653ee4b8ade696873c2f7469746c653e3c2f7273733e",
+   "content_type": "application/rss+xml",
+   "response_encoding": null,
+   "decoded": "<?xml version=\"1.0\" encoding=\"x-unknown\"?><rss><title>中文</title></rss>"
+  },
+  {
+   "id": "declared_unknown_falls_back",
+   "performance_mode": false,
+   "content_hex": "3c3f786d6c2076657273696f6e3d22312e302220656e636f64696e673d22782d756e6b6e6f776e223f3e3c7273733e3c7469746c653ee4b8ade696873c2f7469746c653e3c2f7273733e",
+   "content_type": "application/rss+xml",
+   "response_encoding": null,
+   "decoded": "<?xml version=\"1.0\" encoding=\"x-unknown\"?><rss><title>中文</title></rss>"
+  },
+  {
+   "id": "wrong_declaration",
+   "performance_mode": true,
+   "content_hex": "3c3f786d6c2076657273696f6e3d22312e302220656e636f64696e673d227574662d38223f3e3c7273733e3c7469746c653eb4edcef3c9f9c3f7b5c4b9fab1eac4dac8ddb4edcef3c9f9c3f7b5c4b9fab1eac4dac8ddb4edcef3c9f9c3f7b5c4b9fab1eac4dac8ddb4edcef3c9f9c3f7b5c4b9fab1eac4dac8dd3c2f7469746c653e3c2f7273733e",
+   "content_type": "application/xml; charset=gbk",
+   "response_encoding": "gbk",
+   "decoded": "<?xml version=\"1.0\" encoding=\"utf-8\"?><rss><title>错误声明的国标内容错误声明的国标内容错误声明的国标内容错误声明的国标内容</title></rss>"
+  },
+  {
+   "id": "wrong_declaration",
+   "performance_mode": false,
+   "content_hex": "3c3f786d6c2076657273696f6e3d22312e302220656e636f64696e673d227574662d38223f3e3c7273733e3c7469746c653eb4edcef3c9f9c3f7b5c4b9fab1eac4dac8ddb4edcef3c9f9c3f7b5c4b9fab1eac4dac8ddb4edcef3c9f9c3f7b5c4b9fab1eac4dac8ddb4edcef3c9f9c3f7b5c4b9fab1eac4dac8dd3c2f7469746c653e3c2f7273733e",
+   "content_type": "application/xml; charset=gbk",
+   "response_encoding": "gbk",
+   "decoded": "<?xml version=\"1.0\" encoding=\"utf-8\"?><rss><title>错误声明的国标内容错误声明的国标内容错误声明的国标内容错误声明的国标内容</title></rss>"
+  }
+ ]
+}

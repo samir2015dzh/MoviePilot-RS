@@ -1,0 +1,33 @@
+[package]
+name = "mp-http"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+chardetng = "1.0.0"
+cookie_store = { version = "0.22.1", default-features = false }
+encoding_rs = "0.8.44"
+indexmap = "2.14.2"
+mp-config = { version = "0.1.0", path = "../mp-config" }
+mp-log = { version = "0.1.0", path = "../mp-log" }
+regex = "1.13.2"
+reqwest = { version = "0.13.5", default-features = false, features = ["brotli", "deflate", "form", "gzip", "http2", "query", "rustls-no-provider", "socks", "system-proxy"] }
+rustls = { version = "0.23.48", default-features = false, features = ["ring", "std", "tls12"] }
+serde = "1.0.228"
+serde_json = "1.0.157"
+thiserror = "2.0.21"
+tracing = "0.1.44"
+
+[dev-dependencies]
+axum = "0.8.9"
+rcgen = { version = "0.14.11", default-features = false, features = ["crypto", "pem", "ring"] }
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "net", "io-util", "time", "sync"] }
+tokio-rustls = { version = "0.26.6", default-features = false, features = ["ring", "tls12"] }
+tracing-subscriber = { version = "0.3.23", default-features = false, features = ["registry", "std"] }
+
+[lints]
+workspace = true

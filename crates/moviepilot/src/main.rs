@@ -8,7 +8,7 @@ use tracing::{error, info};
 
 #[tokio::main]
 async fn main() -> ExitCode {
-    tracing_subscriber::fmt().init();
+    let _log = mp_log::init();
     match run().await {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
@@ -21,6 +21,7 @@ async fn main() -> ExitCode {
 async fn run() -> Result<(), Box<dyn std::error::Error>> {
     // 与 Python 版相同：环境变量、app.env、secrets 目录，并在加载时检查遗留的 DB_TYPE。
     let settings = mp_config::Settings::load()?;
+    mp_log::apply_settings(&settings);
     let port = settings.listen_port()?;
 
     let health = Arc::new(mp_api::Health::default());
