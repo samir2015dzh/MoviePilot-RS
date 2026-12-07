@@ -28,7 +28,7 @@ c67684a 与 00a69a6 之间只加了结构基线脚本、一个清理迁移和 `M
 - **SSE**：实际 6 个端点（计划原写 8 个），见 `routes.json` 的 `summary`。
 - **结构**：`baseline.sql` 不含数据，回放后的库 `alembic_version` 为空；接管时如何登记版本在 P1 #25 决定。所有者可用 `schema_baseline.py dump --against baseline.sql` 在生产库副本上自查。
 
-- **配置**：随机令牌在导出时替换为 `<token_urlsafe:N>`，临时目录替换为 `<tmp>`。`TMDB_API_KEY`、`FANART_API_KEY` 的默认值是上游内置的公共接口密钥，不收录原文，记为 `<redacted-default>` 并只留 sha256。
+- **配置**：随机令牌在导出时替换为 `<token_urlsafe:N>`，临时目录替换为 `<tmp>`。`TMDB_API_KEY`、`FANART_API_KEY` 的默认值是上游内置的公共接口密钥，按所有者决定原样收录，与 Python 版一致。
 
 ## 重新导出
 
