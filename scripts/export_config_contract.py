@@ -10,14 +10,12 @@
 每个场景在独立子进程里导入 ``app.runtime.config``（导入时就会构造 settings），环境变量、
 ``app.env`` 与 secrets 目录都放在临时目录，输出里的临时路径替换成 ``<tmp>``。
 ``secrets.token_urlsafe`` 被替换成返回 ``<token_urlsafe:N>`` 的确定值，随机默认值与
-API_TOKEN 自动生成因此可以逐字节比对。上游内置的第三方接口密钥默认值不进仓库，
-输出中替换为 ``<redacted-default>``，字段表只记录其 sha256。
+API_TOKEN 自动生成因此可以逐字节比对。
 """
 
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import os
 import shutil
@@ -29,9 +27,6 @@ from pathlib import Path
 from typing import Any
 
 GENERATOR = "scripts/export_config_contract.py"
-REDACTED = "<redacted-default>"
-# 上游内置的第三方接口密钥默认值，不写入本仓库。
-REDACTED_FIELDS = ("TMDB_API_KEY", "FANART_API_KEY")
 BASE_PATH = "/usr/bin:/bin"
 
 # ---------------------------------------------------------------------------
@@ -686,11 +681,7 @@ def child_fields(python_repo: str) -> dict[str, Any]:
         entry: dict[str, Any] = {"name": name, "type": type_names[annotation]}
         default = field.default_factory() if field.default_factory is not None else field.default
         entry["default_factory"] = field.default_factory is not None
-        if name in REDACTED_FIELDS:
-            entry["default"] = REDACTED
-            entry["default_sha256"] = hashlib.sha256(str(default).encode()).hexdigest()
-        else:
-            entry["default"] = _jsonable(default)
+        entry["default"] = _jsonable(default)
         for item in field.metadata:
             if isinstance(item, annotated_types.Ge):
                 entry["ge"] = item.ge
@@ -721,14 +712,13 @@ def child_fields(python_repo: str) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 
-def _placeholder(value: Any, tmp: str, redacted: list[str]) -> Any:
+def _placeholder(value: Any, tmp: str) -> Any:
     if isinstance(value, str):
-        out = value.replace(tmp, "<tmp>")
-        return REDACTED if out in redacted else out
+        return value.replace(tmp, "<tmp>")
     if isinstance(value, dict):
-        return {k: _placeholder(v, tmp, redacted) for k, v in value.items()}
+        return {k: _placeholder(v, tmp) for k, v in value.items()}
     if isinstance(value, list):
-        return [_placeholder(v, tmp, redacted) for v in value]
+        return [_placeholder(v, tmp) for v in value]
     return value
 
 
@@ -749,7 +739,7 @@ def _snapshot_tree(root: Path) -> list[str]:
     return sorted(str(p.relative_to(root)) + ("/" if p.is_dir() else "") for p in root.rglob("*"))
 
 
-def run_load_case(python_repo: str, case: dict[str, Any], redacted: list[str]) -> dict[str, Any]:
+def run_load_case(python_repo: str, case: dict[str, Any]) -> dict[str, Any]:
     tmp = Path(tempfile.mkdtemp(prefix="mpcfg-")).resolve()
     try:
         home = tmp / "home"
@@ -796,7 +786,7 @@ def run_load_case(python_repo: str, case: dict[str, Any], redacted: list[str]) -
         recorded_env = {"PATH": BASE_PATH, **env}
         out = {"id": case["id"], "input": {**{k: v for k, v in case.items() if k != "id"}, "full_env": recorded_env}}
         out["output"] = result
-        return _placeholder(out, str(tmp), redacted)
+        return _placeholder(out, str(tmp))
     finally:
         shutil.rmtree(tmp)
 
@@ -857,18 +847,7 @@ def main() -> int:
     finally:
         shutil.rmtree(tmp)
 
-    # 找出被隐去的默认值原文，只用于在输出中替换，不写入文件。
-    redacted_values: list[str] = []
-    probe = tempfile.mkdtemp(prefix="mpcfg-")
-    try:
-        os.mkdir(probe + "/config")
-        values = _run_child("load", python_repo, {}, {"HOME": probe, "CONFIG_DIR": probe + "/config",
-                                                       "MOVIEPILOT_SECRETS_DIR": "false"}, probe)["values"]
-        redacted_values = [values[name] for name in REDACTED_FIELDS]
-    finally:
-        shutil.rmtree(probe)
-
-    loads = [run_load_case(python_repo, case, redacted_values) for case in LOAD_CASES]
+    loads = [run_load_case(python_repo, case) for case in LOAD_CASES]
     # 除 defaults 外，字段值只记录与默认加载结果不同的项，缩小文件。
     defaults = loads[0]["output"]["values"]
     for case in loads[1:]:
@@ -876,7 +855,7 @@ def main() -> int:
             if key in case["output"]:
                 values = case["output"].pop(key)
                 case["output"][key + "_diff"] = {k: v for k, v in values.items() if defaults[k] != v}
-    units = _placeholder(units, "<no-temporary-path>", redacted_values)
+    units = _placeholder(units, "<no-temporary-path>")
 
     _write(output / "fields.json", {"meta": _meta(python_repo, {"count": len(fields["fields"])}), **fields})
     _write(output / "load_cases.json", {"meta": _meta(python_repo, {"count": len(loads)}), "cases": loads})

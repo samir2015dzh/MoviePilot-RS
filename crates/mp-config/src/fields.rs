@@ -635,16 +635,16 @@ define_settings! {
     TMDB_SCRAP_ORIGINAL_IMAGE => tmdb_scrap_original_image: bool = false;
     #[doc = "TMDB 接口访问密钥"]
     #[doc = ""]
-    #[doc = "默认值：Python 版内置了上游的公共接口密钥，本仓库不收录密钥原文，默认留空，见 crate 文档。"]
-    TMDB_API_KEY => tmdb_api_key: String = String::new();
+    #[doc = "默认值与 Python 版相同，是上游内置的公共接口密钥。"]
+    TMDB_API_KEY => tmdb_api_key: String = s("db55323b8d3e4154498498a75642b381");
     #[doc = "Fanart开关"]
     FANART_ENABLE => fanart_enable: bool = true;
     #[doc = "Fanart语言"]
     FANART_LANG => fanart_lang: String = s("zh,en");
     #[doc = "Fanart 接口访问密钥"]
     #[doc = ""]
-    #[doc = "默认值：Python 版内置了上游的公共接口密钥，本仓库不收录密钥原文，默认留空，见 crate 文档。"]
-    FANART_API_KEY => fanart_api_key: String = String::new();
+    #[doc = "默认值与 Python 版相同，是上游内置的公共接口密钥。"]
+    FANART_API_KEY => fanart_api_key: String = s("d2d31f9ecabea050fc7d68aa3146015f");
     #[doc = "后台检查站点资源包，确认后由启动器在进程拉起前应用"]
     AUTO_UPDATE_RESOURCE => auto_update_resource: bool = true;
     #[doc = "支持的视频文件后缀格式"]

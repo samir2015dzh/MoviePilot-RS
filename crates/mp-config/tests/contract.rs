@@ -14,7 +14,6 @@ use mp_config::{
 };
 use serde_json::Value;
 
-const REDACTED: &str = "<redacted-default>";
 const EXE_DIR: &str = "/opt/moviepilot";
 
 fn contract(name: &str) -> Value {
@@ -177,16 +176,11 @@ fn field_catalog_matches_python() {
         );
         assert_eq!(spec.policy.sensitive, sensitive, "{name} sensitive");
         let actual = defaults.get(name).unwrap();
-        if expected_field["default"] == REDACTED {
-            // 上游内置密钥不进仓库，Rust 默认留空。
-            assert_eq!(actual, PyValue::str(""), "{name} 默认值");
-        } else {
-            let want = expected(&expected_field["default"], "");
-            assert!(
-                same(&actual, &want),
-                "{name} 默认值：{actual:?} != {want:?}"
-            );
-        }
+        let want = expected(&expected_field["default"], "");
+        assert!(
+            same(&actual, &want),
+            "{name} 默认值：{actual:?} != {want:?}"
+        );
     }
 }
 
@@ -581,15 +575,6 @@ fn check_values(id: &str, settings: &Settings, want: &serde_json::Map<String, Va
     for spec in FIELDS {
         let actual = settings.get(spec.name).unwrap();
         let raw = &want[spec.name];
-        if raw == REDACTED {
-            assert_eq!(
-                actual,
-                settings.default_value(spec.name).unwrap(),
-                "{id} {}",
-                spec.name
-            );
-            continue;
-        }
         // Python 的 update_setting 不做类型校验，内存里可能留着字符串；按字段类型转换后比较。
         let want = SettingValues::coerce(spec.name, &expected(raw, t))
             .unwrap_or_else(|e| panic!("{id} {}：期望值无法转换：{e}", spec.name));
