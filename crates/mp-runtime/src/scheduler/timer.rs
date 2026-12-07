@@ -78,16 +78,28 @@ pub fn normalize_schedule_trigger(
         return Ok((kind, joined));
     }
     let parsed = parse_isoformat(normalized_value).ok_or_else(|| ERR_DATE_FORMAT.to_owned())?;
-    let instant = match parsed.offset {
-        Some(offset) => offset
+    let (instant, text) = if let Some(offset) = parsed.offset {
+        let instant = offset
             .to_timestamp(parsed.civil)
-            .map_err(|_| ERR_DATE_FORMAT.to_owned())?,
-        None => pytz_localize(tz, parsed.civil).ok_or_else(|| ERR_DATE_FORMAT.to_owned())?,
+            .map_err(|_| ERR_DATE_FORMAT.to_owned())?;
+        (instant, isoformat_seconds(instant, tz))
+    } else {
+        // pytz `localize` 保留输入的墙上时间（夏令时空档里也一样），只附加偏移。
+        let offset = pytz_offset(tz, parsed.civil);
+        let instant = offset
+            .to_timestamp(parsed.civil)
+            .map_err(|_| ERR_DATE_FORMAT.to_owned())?;
+        let text = format!(
+            "{}{}",
+            parsed.civil.strftime("%Y-%m-%dT%H:%M:%S"),
+            format_offset(offset)
+        );
+        (instant, text)
     };
     if require_future && instant <= now {
         return Err(ERR_DATE_PAST.to_owned());
     }
-    Ok((kind, isoformat_seconds(instant, tz)))
+    Ok((kind, text))
 }
 
 /// 构建单次或 cron 触发器（Python `build_schedule_trigger`）。
@@ -113,7 +125,7 @@ pub fn build_schedule_trigger(
             let instant = offset
                 .to_timestamp(parsed.civil)
                 .map_err(|_| ERR_DATE_FORMAT.to_owned())?;
-            Ok(Trigger::Date(instant))
+            Ok(Trigger::Date(instant, tz.clone()))
         }
     }
 }
@@ -170,13 +182,17 @@ pub fn time_difference(target: Option<Timestamp>, now: Timestamp) -> String {
 /// 夏令时偏移大于标准偏移（北半球常见规则）时，空档取变换前偏移、重叠取变换后偏移。
 #[must_use]
 pub fn pytz_localize(tz: &TimeZone, civil: DateTime) -> Option<Timestamp> {
-    let offset = match tz.to_ambiguous_timestamp(civil).offset() {
+    pytz_offset(tz, civil).to_timestamp(civil).ok()
+}
+
+/// [`pytz_localize`] 选用的偏移。
+fn pytz_offset(tz: &TimeZone, civil: DateTime) -> Offset {
+    match tz.to_ambiguous_timestamp(civil).offset() {
         AmbiguousOffset::Unambiguous { offset } => offset,
         AmbiguousOffset::Gap { before, after } | AmbiguousOffset::Fold { before, after } => {
             before.min(after)
         }
-    };
-    offset.to_timestamp(civil).ok()
+    }
 }
 
 /// Python `datetime.isoformat(timespec="seconds")`（在 `tz` 内）。

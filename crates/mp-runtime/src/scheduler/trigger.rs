@@ -5,6 +5,7 @@ use std::fmt;
 use jiff::tz::TimeZone;
 use jiff::{SignedDuration, Timestamp};
 
+use super::core::format_timedelta;
 use super::cron::CronTrigger;
 
 /// 间隔触发器（APScheduler `IntervalTrigger`，不支持 `end_date`/`jitter`）。
@@ -61,8 +62,8 @@ pub enum Trigger {
     Interval(IntervalTrigger),
     /// cron 表达式。
     Cron(CronTrigger),
-    /// 单次：到期执行一次后移除。
-    Date(Timestamp),
+    /// 单次：到期执行一次后移除；时区只用于显示。
+    Date(Timestamp, TimeZone),
 }
 
 impl Trigger {
@@ -78,36 +79,37 @@ impl Trigger {
         match self {
             Self::Interval(t) => t.next_fire_time(previous, now),
             Self::Cron(t) => t.next_fire_time(previous, now),
-            Self::Date(run_date) => previous.is_none().then_some(*run_date),
+            Self::Date(run_date, _) => previous.is_none().then_some(*run_date),
         }
     }
 
-    /// 用于日志显示的时区（单次触发器按 UTC）。
+    /// 用于日志显示的时区（间隔触发器按 UTC）。
     #[must_use]
     pub fn timezone(&self) -> TimeZone {
         match self {
             Self::Cron(t) => t.timezone().clone(),
-            _ => TimeZone::UTC,
+            Self::Date(_, tz) => tz.clone(),
+            Self::Interval(_) => TimeZone::UTC,
         }
     }
 }
 
 impl fmt::Display for Trigger {
-    /// 与 `APScheduler` `str(trigger)` 近似：`interval[0:05:00]`、`cron[...]`、`date[...]`。
+    /// 与 `APScheduler` `str(trigger)` 相同：`interval[0:05:00]`、`cron[...]`、`date[...]`。
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::Interval(t) => {
-                let secs = t.interval_micros / 1_000_000;
-                let (days, rest) = (secs / 86_400, secs % 86_400);
-                let body = format!("{}:{:02}:{:02}", rest / 3600, rest % 3600 / 60, rest % 60);
-                match days {
-                    0 => write!(f, "interval[{body}]"),
-                    1 => write!(f, "interval[1 day, {body}]"),
-                    d => write!(f, "interval[{d} days, {body}]"),
-                }
-            }
+            Self::Interval(t) => write!(
+                f,
+                "interval[{}]",
+                format_timedelta(SignedDuration::from_micros(t.interval_micros))
+            ),
             Self::Cron(t) => t.fmt(f),
-            Self::Date(ts) => write!(f, "date[{}]", ts.strftime("%Y-%m-%d %H:%M:%S UTC")),
+            Self::Date(ts, tz) => write!(
+                f,
+                "date[{}]",
+                ts.to_zoned_datetime(tz.clone())
+                    .strftime("%Y-%m-%d %H:%M:%S %Z")
+            ),
         }
     }
 }

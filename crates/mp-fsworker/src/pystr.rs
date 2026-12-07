@@ -78,25 +78,24 @@ impl PyStr {
         while index < self.0.len() {
             let cp = self.0[index];
             if (0xd800..=0xdfff).contains(&cp) {
-                // CPython 把连续的代理项作为一个错误区间交给错误处理器，区间内任何一个不在
-                // U+DC80..U+DCFF 时整个区间报错。
-                let start = index;
+                // CPython 的 UTF-8 编码器先逐个还原开头可转义的代理项（U+DC80..U+DCFF），
+                // 遇到第一个不可转义的代理项时，从它到这一串代理项末尾整体报错。
                 let mut end = index;
                 while end < self.0.len() && (0xd800..=0xdfff).contains(&self.0[end]) {
                     end += 1;
                 }
-                if self.0[start..end]
-                    .iter()
-                    .all(|c| (0xdc80..=0xdcff).contains(c))
-                {
+                let escapable = |c: &u32| (0xdc80..=0xdcff).contains(c);
+                let Some(offset) = self.0[index..end].iter().position(|c| !escapable(c)) else {
                     out.extend(
-                        self.0[start..end]
+                        self.0[index..end]
                             .iter()
                             .map(|c| u8::try_from(c - 0xdc00).unwrap_or(0)),
                     );
                     index = end;
                     continue;
-                }
+                };
+                let start = index + offset;
+                let cp = self.0[start];
                 return Err(if end - start == 1 {
                     format!(
                         "'utf-8' codec can't encode character '{BACKSLASH}u{cp:04x}' in position {start}: surrogates not allowed"
@@ -214,7 +213,19 @@ mod tests {
         let run = PyStr(vec![0xdcff, 0xd800, 0x61]);
         assert_eq!(
             run.to_fs_bytes().unwrap_err(),
-            "'utf-8' codec can't encode characters in position 0-1: surrogates not allowed"
+            format!(
+                "'utf-8' codec can't encode character '{BACKSLASH}ud800' in position 1: surrogates not allowed"
+            )
+        );
+        let run = PyStr(vec![0x61, 0xdcff, 0xdcfe, 0xd800, 0xd801, 0xdcff, 0x62]);
+        assert_eq!(
+            run.to_fs_bytes().unwrap_err(),
+            "'utf-8' codec can't encode characters in position 3-5: surrogates not allowed"
+        );
+        let run = PyStr(vec![0xd800, 0xdcff, 0xdc80]);
+        assert_eq!(
+            run.to_fs_bytes().unwrap_err(),
+            "'utf-8' codec can't encode characters in position 0-2: surrogates not allowed"
         );
     }
 

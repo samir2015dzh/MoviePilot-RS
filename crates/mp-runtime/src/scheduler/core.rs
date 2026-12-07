@@ -551,9 +551,8 @@ impl Scheduler {
                 let next = trigger.next_fire_time(None, now);
                 (trigger, next)
             }
-            JobSchedule::At(at) => (Trigger::Date(at), Some(at)),
+            JobSchedule::At(at) => (Trigger::Date(at, config.timezone.clone()), Some(at)),
         };
-        let _ = config;
         ScheduledJob {
             name: spec.name.clone(),
             target: spec.job_id.clone(),

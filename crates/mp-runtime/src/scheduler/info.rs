@@ -60,3 +60,42 @@ pub struct ScheduleInfo {
     /// 进度详情。
     pub progress_detail: Option<ScheduleProgress>,
 }
+
+impl Default for ScheduleProgress {
+    /// pydantic 默认值：执行组 `default`、未执行、进度 0、扩展数据为空对象。
+    fn default() -> Self {
+        Self {
+            id: None,
+            name: None,
+            provider: None,
+            execution_group: "default".into(),
+            enable: Some(false),
+            value: Some(0.0),
+            text: None,
+            status: None,
+            success: None,
+            started_at: None,
+            finished_at: None,
+            error: None,
+            data: Some(Map::new()),
+        }
+    }
+}
+
+impl Default for ScheduleInfo {
+    /// pydantic 默认值：执行组 `default`、进度 0、未在更新进度。
+    fn default() -> Self {
+        Self {
+            id: None,
+            name: None,
+            provider: None,
+            execution_group: "default".into(),
+            status: None,
+            next_run: None,
+            progress: Some(0.0),
+            progress_text: None,
+            progress_enable: Some(false),
+            progress_detail: None,
+        }
+    }
+}

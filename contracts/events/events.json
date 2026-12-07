@@ -1,0 +1,1782 @@
+{
+ "meta": {
+  "generator": "scripts/export_runtime_contract.py",
+  "git": {
+   "sha": "4a7a36160caf57d18629f8bf086338598bc56e84",
+   "dirty": false
+  },
+  "python": "3.14.10",
+  "packages": {
+   "pydantic": "2.13.4"
+  },
+  "count": 46
+ },
+ "event_types": [
+  {
+   "name": "PluginReload",
+   "value": "plugin.reload",
+   "title": "插件重载"
+  },
+  {
+   "name": "PluginAction",
+   "value": "plugin.action",
+   "title": "触发插件动作"
+  },
+  {
+   "name": "PluginTriggered",
+   "value": "plugin.triggered",
+   "title": "触发插件事件"
+  },
+  {
+   "name": "CommandExcute",
+   "value": "command.excute",
+   "title": "执行命令"
+  },
+  {
+   "name": "SiteDeleted",
+   "value": "site.deleted",
+   "title": "站点已删除"
+  },
+  {
+   "name": "SiteUpdated",
+   "value": "site.updated",
+   "title": "站点已更新"
+  },
+  {
+   "name": "SiteRefreshed",
+   "value": "site.refreshed",
+   "title": "站点已刷新"
+  },
+  {
+   "name": "TransferComplete",
+   "value": "transfer.complete",
+   "title": "整理完成"
+  },
+  {
+   "name": "TransferFailed",
+   "value": "transfer.failed",
+   "title": "整理失败"
+  },
+  {
+   "name": "SubtitleTransferComplete",
+   "value": "transfer.subtitle.complete",
+   "title": "字幕整理完成"
+  },
+  {
+   "name": "SubtitleTransferFailed",
+   "value": "transfer.subtitle.failed",
+   "title": "字幕整理失败"
+  },
+  {
+   "name": "AudioTransferComplete",
+   "value": "transfer.audio.complete",
+   "title": "音频整理完成"
+  },
+  {
+   "name": "AudioTransferFailed",
+   "value": "transfer.audio.failed",
+   "title": "音频整理失败"
+  },
+  {
+   "name": "DownloadAdded",
+   "value": "download.added",
+   "title": "添加下载"
+  },
+  {
+   "name": "HistoryDeleted",
+   "value": "history.deleted",
+   "title": "删除历史记录"
+  },
+  {
+   "name": "DownloadFileDeleted",
+   "value": "downloadfile.deleted",
+   "title": "删除下载源文件"
+  },
+  {
+   "name": "DownloadDeleted",
+   "value": "download.deleted",
+   "title": "删除下载任务"
+  },
+  {
+   "name": "UserMessage",
+   "value": "user.message",
+   "title": "收到用户消息"
+  },
+  {
+   "name": "WebhookMessage",
+   "value": "webhook.message",
+   "title": "收到Webhook消息"
+  },
+  {
+   "name": "NoticeMessage",
+   "value": "notice.message",
+   "title": "发送消息通知"
+  },
+  {
+   "name": "SubscribeAdded",
+   "value": "subscribe.added",
+   "title": "添加订阅"
+  },
+  {
+   "name": "SubscribeModified",
+   "value": "subscribe.modified",
+   "title": "订阅已调整"
+  },
+  {
+   "name": "SubscribeDeleted",
+   "value": "subscribe.deleted",
+   "title": "订阅已删除"
+  },
+  {
+   "name": "SubscribeComplete",
+   "value": "subscribe.complete",
+   "title": "订阅已完成"
+  },
+  {
+   "name": "SystemError",
+   "value": "system.error",
+   "title": "系统错误"
+  },
+  {
+   "name": "MetadataScrape",
+   "value": "metadata.scrape",
+   "title": "刮削元数据"
+  },
+  {
+   "name": "ModuleReload",
+   "value": "module.reload",
+   "title": "模块重载"
+  },
+  {
+   "name": "ConfigChanged",
+   "value": "config.updated",
+   "title": "配置项更新"
+  },
+  {
+   "name": "MessageAction",
+   "value": "message.action",
+   "title": "消息交互动作"
+  }
+ ],
+ "chain_event_types": [
+  {
+   "name": "PluginDataReset",
+   "value": "plugin.data.reset",
+   "title": null
+  },
+  {
+   "name": "NameRecognize",
+   "value": "name.recognize",
+   "title": null
+  },
+  {
+   "name": "MediaRecognize",
+   "value": "media.recognize",
+   "title": null
+  },
+  {
+   "name": "AuthVerification",
+   "value": "auth.verification",
+   "title": null
+  },
+  {
+   "name": "AuthIntercept",
+   "value": "auth.intercept",
+   "title": null
+  },
+  {
+   "name": "CommandRegister",
+   "value": "command.register",
+   "title": null
+  },
+  {
+   "name": "TransferRename",
+   "value": "transfer.rename",
+   "title": null
+  },
+  {
+   "name": "TransferRenameBuild",
+   "value": "transfer.rename.build",
+   "title": null
+  },
+  {
+   "name": "TransferIntercept",
+   "value": "transfer.intercept",
+   "title": null
+  },
+  {
+   "name": "TransferOverwriteCheck",
+   "value": "transfer.overwrite.check",
+   "title": null
+  },
+  {
+   "name": "ResourceSelection",
+   "value": "resource.selection",
+   "title": null
+  },
+  {
+   "name": "ResourceDownload",
+   "value": "resource.download",
+   "title": null
+  },
+  {
+   "name": "ResourceSubmit",
+   "value": "resource.submit",
+   "title": null
+  },
+  {
+   "name": "MediaRecognizeConvert",
+   "value": "media.recognize.convert",
+   "title": null
+  },
+  {
+   "name": "StorageOperSelection",
+   "value": "storage.operation",
+   "title": null
+  },
+  {
+   "name": "SubscribeEpisodesRefresh",
+   "value": "subscribe.episodes.refresh",
+   "title": null
+  },
+  {
+   "name": "SubscribeCompletionCheck",
+   "value": "subscribe.completion.check",
+   "title": null
+  }
+ ],
+ "contracts": [
+  {
+   "event_type": "plugin.reload",
+   "event_name": "EventType.PluginReload",
+   "payload_model": "PluginReloadEventData",
+   "payload_contract": "PluginReloadEventData",
+   "mode": "broadcast",
+   "visibility": "plugin_public",
+   "delivery": "ephemeral",
+   "error_behavior": "notify",
+   "ordering": "priority_queue",
+   "input_model": "PluginReloadEventData",
+   "output_model": null,
+   "schema_version": 1,
+   "payload_mode": "runtime",
+   "validation_mode": "diagnostic",
+   "sensitive_fields": [],
+   "legacy_reason": null
+  },
+  {
+   "event_type": "plugin.action",
+   "event_name": "EventType.PluginAction",
+   "payload_model": "PluginActionEventData",
+   "payload_contract": "PluginActionEventData",
+   "mode": "broadcast",
+   "visibility": "target_plugin",
+   "delivery": "ephemeral",
+   "error_behavior": "notify",
+   "ordering": "priority_queue",
+   "input_model": "PluginActionEventData",
+   "output_model": null,
+   "schema_version": 1,
+   "payload_mode": "runtime",
+   "validation_mode": "diagnostic",
+   "sensitive_fields": [],
+   "legacy_reason": null
+  },
+  {
+   "event_type": "plugin.triggered",
+   "event_name": "EventType.PluginTriggered",
+   "payload_model": "PluginTriggeredEventData",
+   "payload_contract": "PluginTriggeredEventData",
+   "mode": "broadcast",
+   "visibility": "target_plugin",
+   "delivery": "ephemeral",
+   "error_behavior": "notify",
+   "ordering": "priority_queue",
+   "input_model": "PluginTriggeredEventData",
+   "output_model": null,
+   "schema_version": 1,
+   "payload_mode": "runtime",
+   "validation_mode": "diagnostic",
+   "sensitive_fields": [],
+   "legacy_reason": null
+  },
+  {
+   "event_type": "command.excute",
+   "event_name": "EventType.CommandExcute",
+   "payload_model": "CommandExecuteEventData",
+   "payload_contract": "CommandExecuteEventData",
+   "mode": "broadcast",
+   "visibility": "plugin_public",
+   "delivery": "ephemeral",
+   "error_behavior": "notify",
+   "ordering": "priority_queue",
+   "input_model": "CommandExecuteEventData",
+   "output_model": null,
+   "schema_version": 1,
+   "payload_mode": "runtime",
+   "validation_mode": "diagnostic",
+   "sensitive_fields": [],
+   "legacy_reason": null
+  },
+  {
+   "event_type": "site.deleted",
+   "event_name": "EventType.SiteDeleted",
+   "payload_model": "SiteEventData",
+   "payload_contract": "SiteEventData",
+   "mode": "broadcast",
+   "visibility": "plugin_public",
+   "delivery": "ephemeral",
+   "error_behavior": "notify",
+   "ordering": "priority_queue",
+   "input_model": "SiteEventData",
+   "output_model": null,
+   "schema_version": 1,
+   "payload_mode": "runtime",
+   "validation_mode": "diagnostic",
+   "sensitive_fields": [],
+   "legacy_reason": null
+  },
+  {
+   "event_type": "site.updated",
+   "event_name": "EventType.SiteUpdated",
+   "payload_model": "SiteEventData",
+   "payload_contract": "SiteEventData",
+   "mode": "broadcast",
+   "visibility": "plugin_public",
+   "delivery": "ephemeral",
+   "error_behavior": "notify",
+   "ordering": "priority_queue",
+   "input_model": "SiteEventData",
+   "output_model": null,
+   "schema_version": 1,
+   "payload_mode": "runtime",
+   "validation_mode": "diagnostic",
+   "sensitive_fields": [],
+   "legacy_reason": null
+  },
+  {
+   "event_type": "site.refreshed",
+   "event_name": "EventType.SiteRefreshed",
+   "payload_model": "SiteEventData",
+   "payload_contract": "SiteEventData",
+   "mode": "broadcast",
+   "visibility": "plugin_public",
+   "delivery": "ephemeral",
+   "error_behavior": "notify",
+   "ordering": "priority_queue",
+   "input_model": "SiteEventData",
+   "output_model": null,
+   "schema_version": 1,
+   "payload_mode": "runtime",
+   "validation_mode": "diagnostic",
+   "sensitive_fields": [],
+   "legacy_reason": null
+  },
+  {
+   "event_type": "transfer.complete",
+   "event_name": "EventType.TransferComplete",
+   "payload_model": "TransferResultContractData",
+   "payload_contract": "TransferResultContractData",
+   "mode": "broadcast",
+   "visibility": "plugin_public",
+   "delivery": "durable_required",
+   "error_behavior": "notify",
+   "ordering": "priority_queue",
+   "input_model": "TransferResultContractData",
+   "output_model": null,
+   "schema_version": 1,
+   "payload_mode": "snapshot",
+   "validation_mode": "diagnostic",
+   "sensitive_fields": [],
+   "legacy_reason": null
+  },
+  {
+   "event_type": "transfer.failed",
+   "event_name": "EventType.TransferFailed",
+   "payload_model": "TransferResultContractData",
+   "payload_contract": "TransferResultContractData",
+   "mode": "broadcast",
+   "visibility": "plugin_public",
+   "delivery": "durable_required",
+   "error_behavior": "notify",
+   "ordering": "priority_queue",
+   "input_model": "TransferResultContractData",
+   "output_model": null,
+   "schema_version": 1,
+   "payload_mode": "snapshot",
+   "validation_mode": "diagnostic",
+   "sensitive_fields": [],
+   "legacy_reason": null
+  },
+  {
+   "event_type": "transfer.subtitle.complete",
+   "event_name": "EventType.SubtitleTransferComplete",
+   "payload_model": "TransferResultContractData",
+   "payload_contract": "TransferResultContractData",
+   "mode": "broadcast",
+   "visibility": "plugin_public",
+   "delivery": "durable_required",
+   "error_behavior": "notify",
+   "ordering": "priority_queue",
+   "input_model": "TransferResultContractData",
+   "output_model": null,
+   "schema_version": 1,
+   "payload_mode": "snapshot",
+   "validation_mode": "diagnostic",
+   "sensitive_fields": [],
+   "legacy_reason": null
+  },
+  {
+   "event_type": "transfer.subtitle.failed",
+   "event_name": "EventType.SubtitleTransferFailed",
+   "payload_model": "TransferResultContractData",
+   "payload_contract": "TransferResultContractData",
+   "mode": "broadcast",
+   "visibility": "plugin_public",
+   "delivery": "durable_required",
+   "error_behavior": "notify",
+   "ordering": "priority_queue",
+   "input_model": "TransferResultContractData",
+   "output_model": null,
+   "schema_version": 1,
+   "payload_mode": "snapshot",
+   "validation_mode": "diagnostic",
+   "sensitive_fields": [],
+   "legacy_reason": null
+  },
+  {
+   "event_type": "transfer.audio.complete",
+   "event_name": "EventType.AudioTransferComplete",
+   "payload_model": "TransferResultContractData",
+   "payload_contract": "TransferResultContractData",
+   "mode": "broadcast",
+   "visibility": "plugin_public",
+   "delivery": "durable_required",
+   "error_behavior": "notify",
+   "ordering": "priority_queue",
+   "input_model": "TransferResultContractData",
+   "output_model": null,
+   "schema_version": 1,
+   "payload_mode": "snapshot",
+   "validation_mode": "diagnostic",
+   "sensitive_fields": [],
+   "legacy_reason": null
+  },
+  {
+   "event_type": "transfer.audio.failed",
+   "event_name": "EventType.AudioTransferFailed",
+   "payload_model": "TransferResultContractData",
+   "payload_contract": "TransferResultContractData",
+   "mode": "broadcast",
+   "visibility": "plugin_public",
+   "delivery": "durable_required",
+   "error_behavior": "notify",
+   "ordering": "priority_queue",
+   "input_model": "TransferResultContractData",
+   "output_model": null,
+   "schema_version": 1,
+   "payload_mode": "snapshot",
+   "validation_mode": "diagnostic",
+   "sensitive_fields": [],
+   "legacy_reason": null
+  },
+  {
+   "event_type": "download.added",
+   "event_name": "EventType.DownloadAdded",
+   "payload_model": "DownloadAddedContractData",
+   "payload_contract": "DownloadAddedContractData",
+   "mode": "broadcast",
+   "visibility": "plugin_public",
+   "delivery": "durable_required",
+   "error_behavior": "notify",
+   "ordering": "priority_queue",
+   "input_model": "DownloadAddedContractData",
+   "output_model": null,
+   "schema_version": 1,
+   "payload_mode": "snapshot",
+   "validation_mode": "diagnostic",
+   "sensitive_fields": [],
+   "legacy_reason": null
+  },
+  {
+   "event_type": "history.deleted",
+   "event_name": "EventType.HistoryDeleted",
+   "payload_model": "HistoryDeletedEventData",
+   "payload_contract": "HistoryDeletedEventData",
+   "mode": "broadcast",
+   "visibility": "plugin_public",
+   "delivery": "ephemeral",
+   "error_behavior": "notify",
+   "ordering": "priority_queue",
+   "input_model": "HistoryDeletedEventData",
+   "output_model": null,
+   "schema_version": 1,
+   "payload_mode": "runtime",
+   "validation_mode": "diagnostic",
+   "sensitive_fields": [],
+   "legacy_reason": null
+  },
+  {
+   "event_type": "downloadfile.deleted",
+   "event_name": "EventType.DownloadFileDeleted",
+   "payload_model": "DownloadFileDeletedEventData",
+   "payload_contract": "DownloadFileDeletedEventData",
+   "mode": "broadcast",
+   "visibility": "plugin_public",
+   "delivery": "ephemeral",
+   "error_behavior": "notify",
+   "ordering": "priority_queue",
+   "input_model": "DownloadFileDeletedEventData",
+   "output_model": null,
+   "schema_version": 1,
+   "payload_mode": "runtime",
+   "validation_mode": "diagnostic",
+   "sensitive_fields": [],
+   "legacy_reason": null
+  },
+  {
+   "event_type": "download.deleted",
+   "event_name": "EventType.DownloadDeleted",
+   "payload_model": "DownloadDeletedEventData",
+   "payload_contract": "DownloadDeletedEventData",
+   "mode": "broadcast",
+   "visibility": "plugin_public",
+   "delivery": "ephemeral",
+   "error_behavior": "notify",
+   "ordering": "priority_queue",
+   "input_model": "DownloadDeletedEventData",
+   "output_model": null,
+   "schema_version": 1,
+   "payload_mode": "runtime",
+   "validation_mode": "diagnostic",
+   "sensitive_fields": [],
+   "legacy_reason": null
+  },
+  {
+   "event_type": "user.message",
+   "event_name": "EventType.UserMessage",
+   "payload_model": "UserMessageEventData",
+   "payload_contract": "UserMessageEventData",
+   "mode": "broadcast",
+   "visibility": "plugin_public",
+   "delivery": "ephemeral",
+   "error_behavior": "notify",
+   "ordering": "priority_queue",
+   "input_model": "UserMessageEventData",
+   "output_model": null,
+   "schema_version": 1,
+   "payload_mode": "runtime",
+   "validation_mode": "diagnostic",
+   "sensitive_fields": [],
+   "legacy_reason": null
+  },
+  {
+   "event_type": "webhook.message",
+   "event_name": "EventType.WebhookMessage",
+   "payload_model": "WebhookEventInfo",
+   "payload_contract": "WebhookEventInfo",
+   "mode": "broadcast",
+   "visibility": "plugin_public",
+   "delivery": "ephemeral",
+   "error_behavior": "notify",
+   "ordering": "priority_queue",
+   "input_model": "WebhookEventInfo",
+   "output_model": null,
+   "schema_version": 1,
+   "payload_mode": "runtime",
+   "validation_mode": "diagnostic",
+   "sensitive_fields": [],
+   "legacy_reason": null
+  },
+  {
+   "event_type": "notice.message",
+   "event_name": "EventType.NoticeMessage",
+   "payload_model": "NoticeMessageEventData",
+   "payload_contract": "NoticeMessageEventData",
+   "mode": "broadcast",
+   "visibility": "plugin_public",
+   "delivery": "ephemeral",
+   "error_behavior": "notify",
+   "ordering": "priority_queue",
+   "input_model": "NoticeMessageEventData",
+   "output_model": null,
+   "schema_version": 1,
+   "payload_mode": "runtime",
+   "validation_mode": "diagnostic",
+   "sensitive_fields": [],
+   "legacy_reason": null
+  },
+  {
+   "event_type": "subscribe.added",
+   "event_name": "EventType.SubscribeAdded",
+   "payload_model": "SubscribeAddedEventData",
+   "payload_contract": "SubscribeAddedEventData",
+   "mode": "broadcast",
+   "visibility": "plugin_public",
+   "delivery": "durable_required",
+   "error_behavior": "notify",
+   "ordering": "priority_queue",
+   "input_model": "SubscribeAddedEventData",
+   "output_model": null,
+   "schema_version": 1,
+   "payload_mode": "runtime",
+   "validation_mode": "diagnostic",
+   "sensitive_fields": [],
+   "legacy_reason": null
+  },
+  {
+   "event_type": "subscribe.modified",
+   "event_name": "EventType.SubscribeModified",
+   "payload_model": "SubscribeModifiedEventData",
+   "payload_contract": "SubscribeModifiedEventData",
+   "mode": "broadcast",
+   "visibility": "plugin_public",
+   "delivery": "durable_required",
+   "error_behavior": "notify",
+   "ordering": "priority_queue",
+   "input_model": "SubscribeModifiedEventData",
+   "output_model": null,
+   "schema_version": 1,
+   "payload_mode": "runtime",
+   "validation_mode": "diagnostic",
+   "sensitive_fields": [],
+   "legacy_reason": null
+  },
+  {
+   "event_type": "subscribe.deleted",
+   "event_name": "EventType.SubscribeDeleted",
+   "payload_model": "SubscribeDeletedEventData",
+   "payload_contract": "SubscribeDeletedEventData",
+   "mode": "broadcast",
+   "visibility": "plugin_public",
+   "delivery": "durable_required",
+   "error_behavior": "notify",
+   "ordering": "priority_queue",
+   "input_model": "SubscribeDeletedEventData",
+   "output_model": null,
+   "schema_version": 1,
+   "payload_mode": "runtime",
+   "validation_mode": "diagnostic",
+   "sensitive_fields": [],
+   "legacy_reason": null
+  },
+  {
+   "event_type": "subscribe.complete",
+   "event_name": "EventType.SubscribeComplete",
+   "payload_model": "SubscribeCompleteEventData",
+   "payload_contract": "SubscribeCompleteEventData",
+   "mode": "broadcast",
+   "visibility": "plugin_public",
+   "delivery": "durable_required",
+   "error_behavior": "notify",
+   "ordering": "priority_queue",
+   "input_model": "SubscribeCompleteEventData",
+   "output_model": null,
+   "schema_version": 1,
+   "payload_mode": "runtime",
+   "validation_mode": "diagnostic",
+   "sensitive_fields": [],
+   "legacy_reason": null
+  },
+  {
+   "event_type": "system.error",
+   "event_name": "EventType.SystemError",
+   "payload_model": "SystemErrorEventData",
+   "payload_contract": "SystemErrorEventData",
+   "mode": "broadcast",
+   "visibility": "host_only",
+   "delivery": "ephemeral",
+   "error_behavior": "notify",
+   "ordering": "priority_queue",
+   "input_model": "SystemErrorEventData",
+   "output_model": null,
+   "schema_version": 1,
+   "payload_mode": "runtime",
+   "validation_mode": "diagnostic",
+   "sensitive_fields": [],
+   "legacy_reason": null
+  },
+  {
+   "event_type": "metadata.scrape",
+   "event_name": "EventType.MetadataScrape",
+   "payload_model": "MetadataScrapeContractData",
+   "payload_contract": "MetadataScrapeContractData",
+   "mode": "broadcast",
+   "visibility": "plugin_public",
+   "delivery": "ephemeral",
+   "error_behavior": "notify",
+   "ordering": "priority_queue",
+   "input_model": "MetadataScrapeContractData",
+   "output_model": null,
+   "schema_version": 1,
+   "payload_mode": "snapshot",
+   "validation_mode": "diagnostic",
+   "sensitive_fields": [],
+   "legacy_reason": null
+  },
+  {
+   "event_type": "module.reload",
+   "event_name": "EventType.ModuleReload",
+   "payload_model": "EmptyEventData",
+   "payload_contract": "EmptyEventData",
+   "mode": "broadcast",
+   "visibility": "host_only",
+   "delivery": "ephemeral",
+   "error_behavior": "notify",
+   "ordering": "priority_queue",
+   "input_model": "EmptyEventData",
+   "output_model": null,
+   "schema_version": 1,
+   "payload_mode": "runtime",
+   "validation_mode": "diagnostic",
+   "sensitive_fields": [],
+   "legacy_reason": null
+  },
+  {
+   "event_type": "config.updated",
+   "event_name": "EventType.ConfigChanged",
+   "payload_model": "ConfigChangeEventData",
+   "payload_contract": "ConfigChangeEventData",
+   "mode": "broadcast",
+   "visibility": "host_only",
+   "delivery": "ephemeral",
+   "error_behavior": "notify",
+   "ordering": "priority_queue",
+   "input_model": "ConfigChangeEventData",
+   "output_model": null,
+   "schema_version": 1,
+   "payload_mode": "runtime",
+   "validation_mode": "diagnostic",
+   "sensitive_fields": [],
+   "legacy_reason": null
+  },
+  {
+   "event_type": "message.action",
+   "event_name": "EventType.MessageAction",
+   "payload_model": "MessageActionEventData",
+   "payload_contract": "MessageActionEventData",
+   "mode": "broadcast",
+   "visibility": "plugin_public",
+   "delivery": "ephemeral",
+   "error_behavior": "notify",
+   "ordering": "priority_queue",
+   "input_model": "MessageActionEventData",
+   "output_model": null,
+   "schema_version": 1,
+   "payload_mode": "runtime",
+   "validation_mode": "diagnostic",
+   "sensitive_fields": [],
+   "legacy_reason": null
+  },
+  {
+   "event_type": "plugin.data.reset",
+   "event_name": "ChainEventType.PluginDataReset",
+   "payload_model": "PluginDataResetEventData",
+   "payload_contract": "PluginDataResetEventData",
+   "mode": "chain",
+   "visibility": "plugin_public",
+   "delivery": "ephemeral",
+   "error_behavior": "stop_chain",
+   "ordering": "priority_serial",
+   "input_model": "PluginDataResetEventData",
+   "output_model": null,
+   "schema_version": 1,
+   "payload_mode": "runtime",
+   "validation_mode": "diagnostic",
+   "sensitive_fields": [],
+   "legacy_reason": null
+  },
+  {
+   "event_type": "name.recognize",
+   "event_name": "ChainEventType.NameRecognize",
+   "payload_model": "NameRecognizeEventData",
+   "payload_contract": "NameRecognizeEventData",
+   "mode": "chain",
+   "visibility": "plugin_public",
+   "delivery": "ephemeral",
+   "error_behavior": "stop_chain",
+   "ordering": "priority_serial",
+   "input_model": "NameRecognizeEventData",
+   "output_model": null,
+   "schema_version": 1,
+   "payload_mode": "runtime",
+   "validation_mode": "diagnostic",
+   "sensitive_fields": [],
+   "legacy_reason": null
+  },
+  {
+   "event_type": "media.recognize",
+   "event_name": "ChainEventType.MediaRecognize",
+   "payload_model": "MediaRecognizeEventData",
+   "payload_contract": "MediaRecognizeEventData",
+   "mode": "chain",
+   "visibility": "plugin_public",
+   "delivery": "ephemeral",
+   "error_behavior": "stop_chain",
+   "ordering": "priority_serial",
+   "input_model": "MediaRecognizeEventData",
+   "output_model": null,
+   "schema_version": 1,
+   "payload_mode": "runtime",
+   "validation_mode": "diagnostic",
+   "sensitive_fields": [],
+   "legacy_reason": null
+  },
+  {
+   "event_type": "auth.verification",
+   "event_name": "ChainEventType.AuthVerification",
+   "payload_model": "AuthCredentials",
+   "payload_contract": "AuthCredentials",
+   "mode": "chain",
+   "visibility": "plugin_public",
+   "delivery": "ephemeral",
+   "error_behavior": "stop_chain",
+   "ordering": "priority_serial",
+   "input_model": "AuthCredentials",
+   "output_model": null,
+   "schema_version": 1,
+   "payload_mode": "runtime",
+   "validation_mode": "diagnostic",
+   "sensitive_fields": [
+    "password",
+    "token",
+    "mfa_code"
+   ],
+   "legacy_reason": null
+  },
+  {
+   "event_type": "auth.intercept",
+   "event_name": "ChainEventType.AuthIntercept",
+   "payload_model": "AuthInterceptCredentials",
+   "payload_contract": "AuthInterceptCredentials",
+   "mode": "chain",
+   "visibility": "plugin_public",
+   "delivery": "ephemeral",
+   "error_behavior": "stop_chain",
+   "ordering": "priority_serial",
+   "input_model": "AuthInterceptCredentials",
+   "output_model": null,
+   "schema_version": 1,
+   "payload_mode": "runtime",
+   "validation_mode": "diagnostic",
+   "sensitive_fields": [
+    "token"
+   ],
+   "legacy_reason": null
+  },
+  {
+   "event_type": "command.register",
+   "event_name": "ChainEventType.CommandRegister",
+   "payload_model": "CommandRegisterEventData",
+   "payload_contract": "CommandRegisterEventData",
+   "mode": "chain",
+   "visibility": "plugin_public",
+   "delivery": "ephemeral",
+   "error_behavior": "stop_chain",
+   "ordering": "priority_serial",
+   "input_model": "CommandRegisterEventData",
+   "output_model": null,
+   "schema_version": 1,
+   "payload_mode": "runtime",
+   "validation_mode": "diagnostic",
+   "sensitive_fields": [],
+   "legacy_reason": null
+  },
+  {
+   "event_type": "transfer.rename",
+   "event_name": "ChainEventType.TransferRename",
+   "payload_model": "TransferRenameEventData",
+   "payload_contract": "TransferRenameEventData",
+   "mode": "chain",
+   "visibility": "plugin_public",
+   "delivery": "ephemeral",
+   "error_behavior": "stop_chain",
+   "ordering": "priority_serial",
+   "input_model": "TransferRenameEventData",
+   "output_model": null,
+   "schema_version": 1,
+   "payload_mode": "runtime",
+   "validation_mode": "diagnostic",
+   "sensitive_fields": [],
+   "legacy_reason": null
+  },
+  {
+   "event_type": "transfer.rename.build",
+   "event_name": "ChainEventType.TransferRenameBuild",
+   "payload_model": "TransferRenameBuildEventData",
+   "payload_contract": "TransferRenameBuildEventData",
+   "mode": "chain",
+   "visibility": "plugin_public",
+   "delivery": "ephemeral",
+   "error_behavior": "stop_chain",
+   "ordering": "priority_serial",
+   "input_model": "TransferRenameBuildEventData",
+   "output_model": null,
+   "schema_version": 1,
+   "payload_mode": "runtime",
+   "validation_mode": "diagnostic",
+   "sensitive_fields": [],
+   "legacy_reason": null
+  },
+  {
+   "event_type": "transfer.intercept",
+   "event_name": "ChainEventType.TransferIntercept",
+   "payload_model": "TransferInterceptEventData",
+   "payload_contract": "TransferInterceptEventData",
+   "mode": "chain",
+   "visibility": "plugin_public",
+   "delivery": "ephemeral",
+   "error_behavior": "stop_chain",
+   "ordering": "priority_serial",
+   "input_model": "TransferInterceptEventData",
+   "output_model": null,
+   "schema_version": 1,
+   "payload_mode": "runtime",
+   "validation_mode": "diagnostic",
+   "sensitive_fields": [],
+   "legacy_reason": null
+  },
+  {
+   "event_type": "transfer.overwrite.check",
+   "event_name": "ChainEventType.TransferOverwriteCheck",
+   "payload_model": "TransferOverwriteCheckEventData",
+   "payload_contract": "TransferOverwriteCheckEventData",
+   "mode": "chain",
+   "visibility": "plugin_public",
+   "delivery": "ephemeral",
+   "error_behavior": "stop_chain",
+   "ordering": "priority_serial",
+   "input_model": "TransferOverwriteCheckEventData",
+   "output_model": null,
+   "schema_version": 1,
+   "payload_mode": "runtime",
+   "validation_mode": "diagnostic",
+   "sensitive_fields": [],
+   "legacy_reason": null
+  },
+  {
+   "event_type": "resource.selection",
+   "event_name": "ChainEventType.ResourceSelection",
+   "payload_model": "ResourceSelectionContractData",
+   "payload_contract": "ResourceSelectionContractData",
+   "mode": "chain",
+   "visibility": "plugin_public",
+   "delivery": "ephemeral",
+   "error_behavior": "stop_chain",
+   "ordering": "priority_serial",
+   "input_model": "ResourceSelectionInputContractData",
+   "output_model": "ResourceSelectionOutputContractData",
+   "schema_version": 1,
+   "payload_mode": "snapshot",
+   "validation_mode": "diagnostic",
+   "sensitive_fields": [],
+   "legacy_reason": null
+  },
+  {
+   "event_type": "resource.download",
+   "event_name": "ChainEventType.ResourceDownload",
+   "payload_model": "ResourceDownloadContractData",
+   "payload_contract": "ResourceDownloadContractData",
+   "mode": "chain",
+   "visibility": "plugin_public",
+   "delivery": "ephemeral",
+   "error_behavior": "stop_chain",
+   "ordering": "priority_serial",
+   "input_model": "ResourceDownloadInputContractData",
+   "output_model": "ResourceDownloadOutputContractData",
+   "schema_version": 1,
+   "payload_mode": "snapshot",
+   "validation_mode": "diagnostic",
+   "sensitive_fields": [],
+   "legacy_reason": null
+  },
+  {
+   "event_type": "resource.submit",
+   "event_name": "ChainEventType.ResourceSubmit",
+   "payload_model": "ResourceSubmitContractData",
+   "payload_contract": "ResourceSubmitContractData",
+   "mode": "chain",
+   "visibility": "plugin_public",
+   "delivery": "ephemeral",
+   "error_behavior": "stop_chain",
+   "ordering": "priority_serial",
+   "input_model": "ResourceSubmitInputContractData",
+   "output_model": "ResourceSubmitOutputContractData",
+   "schema_version": 1,
+   "payload_mode": "snapshot",
+   "validation_mode": "diagnostic",
+   "sensitive_fields": [],
+   "legacy_reason": null
+  },
+  {
+   "event_type": "media.recognize.convert",
+   "event_name": "ChainEventType.MediaRecognizeConvert",
+   "payload_model": "MediaRecognizeConvertEventData",
+   "payload_contract": "MediaRecognizeConvertEventData",
+   "mode": "chain",
+   "visibility": "plugin_public",
+   "delivery": "ephemeral",
+   "error_behavior": "stop_chain",
+   "ordering": "priority_serial",
+   "input_model": "MediaRecognizeConvertEventData",
+   "output_model": null,
+   "schema_version": 1,
+   "payload_mode": "runtime",
+   "validation_mode": "diagnostic",
+   "sensitive_fields": [],
+   "legacy_reason": null
+  },
+  {
+   "event_type": "storage.operation",
+   "event_name": "ChainEventType.StorageOperSelection",
+   "payload_model": "StorageOperSelectionEventData",
+   "payload_contract": "StorageOperSelectionEventData",
+   "mode": "chain",
+   "visibility": "plugin_public",
+   "delivery": "ephemeral",
+   "error_behavior": "stop_chain",
+   "ordering": "priority_serial",
+   "input_model": "StorageOperSelectionEventData",
+   "output_model": null,
+   "schema_version": 1,
+   "payload_mode": "runtime",
+   "validation_mode": "diagnostic",
+   "sensitive_fields": [],
+   "legacy_reason": null
+  },
+  {
+   "event_type": "subscribe.episodes.refresh",
+   "event_name": "ChainEventType.SubscribeEpisodesRefresh",
+   "payload_model": "SubscribeEpisodesRefreshEventData",
+   "payload_contract": "SubscribeEpisodesRefreshEventData",
+   "mode": "chain",
+   "visibility": "plugin_public",
+   "delivery": "ephemeral",
+   "error_behavior": "stop_chain",
+   "ordering": "priority_serial",
+   "input_model": "SubscribeEpisodesRefreshEventData",
+   "output_model": null,
+   "schema_version": 1,
+   "payload_mode": "runtime",
+   "validation_mode": "diagnostic",
+   "sensitive_fields": [],
+   "legacy_reason": null
+  },
+  {
+   "event_type": "subscribe.completion.check",
+   "event_name": "ChainEventType.SubscribeCompletionCheck",
+   "payload_model": "SubscribeCompletionCheckContractData",
+   "payload_contract": "SubscribeCompletionCheckContractData",
+   "mode": "chain",
+   "visibility": "plugin_public",
+   "delivery": "ephemeral",
+   "error_behavior": "stop_chain",
+   "ordering": "priority_serial",
+   "input_model": "SubscribeCompletionCheckInputContractData",
+   "output_model": "SubscribeCompletionCheckOutputContractData",
+   "schema_version": 1,
+   "payload_mode": "snapshot",
+   "validation_mode": "diagnostic",
+   "sensitive_fields": [],
+   "legacy_reason": null
+  }
+ ],
+ "durable_event_topics": {
+  "subscribe.added": "subscribe.added",
+  "subscribe.modified": "subscribe.modified",
+  "subscribe.deleted": "subscribe.deleted",
+  "subscribe.complete": "subscribe.complete",
+  "download.added": "download.added",
+  "transfer.complete": "transfer.completed",
+  "transfer.failed": "transfer.failed",
+  "transfer.subtitle.complete": "transfer.subtitle.completed",
+  "transfer.subtitle.failed": "transfer.subtitle.failed",
+  "transfer.audio.complete": "transfer.audio.completed",
+  "transfer.audio.failed": "transfer.audio.failed"
+ },
+ "required_outbox_topics": [
+  "download.added",
+  "download.added.module",
+  "download.added.notification",
+  "subscribe.added",
+  "subscribe.complete",
+  "subscribe.deleted",
+  "subscribe.modified",
+  "transfer.audio.completed",
+  "transfer.audio.failed",
+  "transfer.completed",
+  "transfer.failed",
+  "transfer.subtitle.completed",
+  "transfer.subtitle.failed"
+ ],
+ "normalize": [
+  {
+   "input": "transfer.complete",
+   "kind": "EventType",
+   "value": "transfer.complete"
+  },
+  {
+   "input": "plugin.data.reset",
+   "kind": "ChainEventType",
+   "value": "plugin.data.reset"
+  },
+  {
+   "input": "custom.plugin.event",
+   "kind": "str",
+   "value": "custom.plugin.event"
+  },
+  {
+   "input": "",
+   "kind": "str",
+   "value": ""
+  },
+  {
+   "input": "TransferComplete",
+   "kind": "str",
+   "value": "TransferComplete"
+  }
+ ],
+ "snapshots": [
+  {
+   "event_type": "custom.plugin.event",
+   "known": false,
+   "schema_version": null,
+   "payload_mode": null,
+   "validation_mode": null
+  },
+  {
+   "event_type": "module.reload",
+   "known": true,
+   "schema_version": 1,
+   "payload_mode": "runtime",
+   "validation_mode": "diagnostic"
+  },
+  {
+   "event_type": "transfer.rename",
+   "known": true,
+   "schema_version": 1,
+   "payload_mode": "runtime",
+   "validation_mode": "diagnostic"
+  }
+ ],
+ "models": {
+  "AuthCredentials": {
+   "fields": [
+    "username",
+    "password",
+    "mfa_code",
+    "code",
+    "grant_type",
+    "token",
+    "channel",
+    "service"
+   ],
+   "required": [
+    "grant_type"
+   ],
+   "extra": null
+  },
+  "AuthInterceptCredentials": {
+   "fields": [
+    "username",
+    "channel",
+    "service",
+    "status",
+    "token",
+    "source",
+    "cancel"
+   ],
+   "required": [
+    "username",
+    "channel",
+    "service",
+    "status"
+   ],
+   "extra": null
+  },
+  "CommandExecuteEventData": {
+   "fields": [
+    "cmd",
+    "user",
+    "channel",
+    "source",
+    "processing_status"
+   ],
+   "required": [
+    "cmd"
+   ],
+   "extra": "allow"
+  },
+  "CommandRegisterEventData": {
+   "fields": [
+    "commands",
+    "origin",
+    "service",
+    "cancel",
+    "source"
+   ],
+   "required": [
+    "commands",
+    "origin",
+    "service"
+   ],
+   "extra": null
+  },
+  "ConfigChangeEventData": {
+   "fields": [
+    "key",
+    "value",
+    "change_type"
+   ],
+   "required": [
+    "key"
+   ],
+   "extra": null
+  },
+  "DownloadAddedContractData": {
+   "fields": [
+    "hash",
+    "context",
+    "username",
+    "downloader",
+    "episodes",
+    "source",
+    "task_action",
+    "idempotency_key"
+   ],
+   "required": [
+    "hash",
+    "context"
+   ],
+   "extra": null
+  },
+  "DownloadDeletedEventData": {
+   "fields": [
+    "hash",
+    "torrents"
+   ],
+   "required": [
+    "hash"
+   ],
+   "extra": "allow"
+  },
+  "DownloadFileDeletedEventData": {
+   "fields": [
+    "src",
+    "hash"
+   ],
+   "required": [],
+   "extra": "allow"
+  },
+  "EmptyEventData": {
+   "fields": [],
+   "required": [],
+   "extra": "allow"
+  },
+  "HistoryDeletedEventData": {
+   "fields": [
+    "history_id",
+    "src"
+   ],
+   "required": [],
+   "extra": "allow"
+  },
+  "MediaRecognizeConvertEventData": {
+   "fields": [
+    "media_source",
+    "media_id",
+    "target_media_source",
+    "media_dict"
+   ],
+   "required": [
+    "media_source",
+    "media_id",
+    "target_media_source"
+   ],
+   "extra": null
+  },
+  "MediaRecognizeEventData": {
+   "fields": [
+    "title",
+    "year",
+    "season",
+    "type",
+    "media_source",
+    "media_id",
+    "mediainfo"
+   ],
+   "required": [],
+   "extra": "allow"
+  },
+  "MessageActionEventData": {
+   "fields": [
+    "plugin_id",
+    "text",
+    "input_text",
+    "userid",
+    "channel",
+    "source",
+    "input_session_id",
+    "payload"
+   ],
+   "required": [],
+   "extra": "allow"
+  },
+  "MetadataScrapeContractData": {
+   "fields": [
+    "fileitem",
+    "file_list",
+    "meta",
+    "mediainfo",
+    "overwrite"
+   ],
+   "required": [
+    "fileitem"
+   ],
+   "extra": "allow"
+  },
+  "NameRecognizeEventData": {
+   "fields": [
+    "title",
+    "name",
+    "year",
+    "season",
+    "episode"
+   ],
+   "required": [
+    "title"
+   ],
+   "extra": "allow"
+  },
+  "NoticeMessageEventData": {
+   "fields": [
+    "type",
+    "title",
+    "text",
+    "userid",
+    "channel",
+    "source"
+   ],
+   "required": [],
+   "extra": "allow"
+  },
+  "PluginActionEventData": {
+   "fields": [
+    "plugin_id",
+    "action",
+    "channel",
+    "source",
+    "user"
+   ],
+   "required": [],
+   "extra": "allow"
+  },
+  "PluginDataResetEventData": {
+   "fields": [
+    "plugin_id",
+    "reset_config",
+    "reset_data"
+   ],
+   "required": [
+    "plugin_id"
+   ],
+   "extra": null
+  },
+  "PluginReloadEventData": {
+   "fields": [
+    "plugin_id"
+   ],
+   "required": [
+    "plugin_id"
+   ],
+   "extra": "allow"
+  },
+  "PluginTriggeredEventData": {
+   "fields": [
+    "plugin_id",
+    "event_name",
+    "data"
+   ],
+   "required": [
+    "plugin_id",
+    "event_name"
+   ],
+   "extra": "allow"
+  },
+  "ResourceDownloadContractData": {
+   "fields": [
+    "context",
+    "episodes",
+    "channel",
+    "origin",
+    "downloader",
+    "options",
+    "cancel",
+    "source",
+    "reason"
+   ],
+   "required": [],
+   "extra": null
+  },
+  "ResourceDownloadInputContractData": {
+   "fields": [
+    "context",
+    "episodes",
+    "channel",
+    "origin",
+    "downloader",
+    "options"
+   ],
+   "required": [],
+   "extra": null
+  },
+  "ResourceDownloadOutputContractData": {
+   "fields": [
+    "cancel",
+    "source",
+    "reason"
+   ],
+   "required": [],
+   "extra": null
+  },
+  "ResourceSelectionContractData": {
+   "fields": [
+    "contexts",
+    "downloader",
+    "origin",
+    "updated",
+    "updated_contexts",
+    "source"
+   ],
+   "required": [],
+   "extra": null
+  },
+  "ResourceSelectionInputContractData": {
+   "fields": [
+    "contexts",
+    "downloader",
+    "origin"
+   ],
+   "required": [],
+   "extra": null
+  },
+  "ResourceSelectionOutputContractData": {
+   "fields": [
+    "updated",
+    "updated_contexts",
+    "source"
+   ],
+   "required": [],
+   "extra": null
+  },
+  "ResourceSubmitContractData": {
+   "fields": [
+    "context",
+    "hashes",
+    "episodes",
+    "channel",
+    "origin",
+    "downloader",
+    "save_path",
+    "folder_name",
+    "file_list",
+    "user_specified",
+    "options",
+    "cancel",
+    "source",
+    "reason"
+   ],
+   "required": [],
+   "extra": null
+  },
+  "ResourceSubmitInputContractData": {
+   "fields": [
+    "context",
+    "hashes",
+    "episodes",
+    "channel",
+    "origin",
+    "downloader",
+    "save_path",
+    "folder_name",
+    "file_list",
+    "user_specified",
+    "options"
+   ],
+   "required": [],
+   "extra": null
+  },
+  "ResourceSubmitOutputContractData": {
+   "fields": [
+    "cancel",
+    "source",
+    "reason"
+   ],
+   "required": [],
+   "extra": null
+  },
+  "SiteEventData": {
+   "fields": [
+    "site_id",
+    "domain",
+    "name",
+    "site_url"
+   ],
+   "required": [],
+   "extra": "allow"
+  },
+  "StorageOperSelectionEventData": {
+   "fields": [
+    "storage",
+    "storage_id",
+    "storage_type",
+    "storage_oper"
+   ],
+   "required": [],
+   "extra": null
+  },
+  "SubscribeAddedEventData": {
+   "fields": [
+    "subscribe_id",
+    "username",
+    "mediainfo",
+    "idempotency_key"
+   ],
+   "required": [
+    "subscribe_id"
+   ],
+   "extra": null
+  },
+  "SubscribeCompleteEventData": {
+   "fields": [
+    "subscribe_id",
+    "subscribe_info",
+    "mediainfo"
+   ],
+   "required": [
+    "subscribe_id"
+   ],
+   "extra": "allow"
+  },
+  "SubscribeCompletionCheckContractData": {
+   "fields": [
+    "subscribe",
+    "mediainfo",
+    "meta",
+    "cancel",
+    "source",
+    "reason"
+   ],
+   "required": [],
+   "extra": null
+  },
+  "SubscribeCompletionCheckInputContractData": {
+   "fields": [
+    "subscribe",
+    "mediainfo",
+    "meta"
+   ],
+   "required": [],
+   "extra": null
+  },
+  "SubscribeCompletionCheckOutputContractData": {
+   "fields": [
+    "cancel",
+    "source",
+    "reason"
+   ],
+   "required": [],
+   "extra": null
+  },
+  "SubscribeDeletedEventData": {
+   "fields": [
+    "subscribe_id",
+    "subscribe_info",
+    "idempotency_key"
+   ],
+   "required": [
+    "subscribe_id"
+   ],
+   "extra": null
+  },
+  "SubscribeEpisodesRefreshEventData": {
+   "fields": [
+    "media_source",
+    "media_id",
+    "season",
+    "mediainfo",
+    "current_total_episode",
+    "subscribe_id",
+    "scene",
+    "updated",
+    "total_episode",
+    "source",
+    "reason"
+   ],
+   "required": [],
+   "extra": null
+  },
+  "SubscribeModifiedEventData": {
+   "fields": [
+    "subscribe_id",
+    "old_subscribe_info",
+    "subscribe_info",
+    "scene",
+    "fields",
+    "idempotency_key"
+   ],
+   "required": [
+    "subscribe_id"
+   ],
+   "extra": null
+  },
+  "SystemErrorEventData": {
+   "fields": [
+    "type",
+    "error",
+    "traceback"
+   ],
+   "required": [
+    "type",
+    "error"
+   ],
+   "extra": "allow"
+  },
+  "TransferInterceptEventData": {
+   "fields": [
+    "fileitem",
+    "meta",
+    "mediainfo",
+    "target_storage",
+    "target_path",
+    "transfer_type",
+    "options",
+    "cancel",
+    "source",
+    "reason"
+   ],
+   "required": [
+    "fileitem",
+    "mediainfo",
+    "target_storage",
+    "target_path",
+    "transfer_type"
+   ],
+   "extra": null
+  },
+  "TransferOverwriteCheckEventData": {
+   "fields": [
+    "fileitem",
+    "target_item",
+    "target_storage",
+    "target_path",
+    "overwrite_mode",
+    "transfer_type",
+    "options",
+    "source_size",
+    "target_size",
+    "overwrite",
+    "source",
+    "reason"
+   ],
+   "required": [
+    "fileitem",
+    "target_item",
+    "target_storage",
+    "target_path",
+    "overwrite_mode",
+    "transfer_type"
+   ],
+   "extra": null
+  },
+  "TransferRenameBuildEventData": {
+   "fields": [
+    "template_string",
+    "rename_dict",
+    "source_path",
+    "source_item"
+   ],
+   "required": [
+    "template_string",
+    "rename_dict"
+   ],
+   "extra": null
+  },
+  "TransferRenameEventData": {
+   "fields": [
+    "template_string",
+    "rename_dict",
+    "path",
+    "render_str",
+    "source_path",
+    "source_item",
+    "updated",
+    "updated_str",
+    "source"
+   ],
+   "required": [
+    "template_string",
+    "rename_dict",
+    "render_str"
+   ],
+   "extra": null
+  },
+  "TransferResultContractData": {
+   "fields": [
+    "fileitem",
+    "meta",
+    "mediainfo",
+    "transferinfo",
+    "downloader",
+    "download_hash",
+    "transfer_history_id",
+    "idempotency_key"
+   ],
+   "required": [],
+   "extra": null
+  },
+  "UserMessageEventData": {
+   "fields": [
+    "text",
+    "userid",
+    "channel",
+    "source",
+    "chat_id",
+    "reply_to_message_id"
+   ],
+   "required": [
+    "text"
+   ],
+   "extra": "allow"
+  },
+  "WebhookEventInfo": {
+   "fields": [
+    "event",
+    "channel",
+    "server_name",
+    "item_type",
+    "item_name",
+    "item_id",
+    "item_path",
+    "season_id",
+    "episode_id",
+    "media_source",
+    "media_id",
+    "overview",
+    "percentage",
+    "ip",
+    "device_name",
+    "client",
+    "user_name",
+    "image_url",
+    "item_favorite",
+    "save_reason",
+    "item_isvirtual",
+    "media_type",
+    "json_object"
+   ],
+   "required": [],
+   "extra": null
+  }
+ }
+}

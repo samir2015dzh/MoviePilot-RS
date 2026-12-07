@@ -30,6 +30,11 @@
 //! - 退避 `min(3600, 2 ** min(12, max(0, attempt - 1)))` 秒；第 5 次失败进入死信；`last_error`
 //!   截取前 4000 个字符。
 //!
+//! 契约基准：`contracts/outbox/store.json` 记录 Python 版 `SQLAlchemy` 适配器在一次性库上执行的操作序列、
+//! 每步结果与表行原文，`tests/store.rs` 用 Rust 实现回放并逐字节比对，同时把 Python 写入的行交给
+//! Rust 认领；`contracts/outbox/units.json` 覆盖 webhook 签名与请求、出站意图、逐处理器展开、退避与
+//! `json.dumps` 样例（`tests/units.rs`）。
+//!
 //! # 与 Python 版的差异
 //!
 //! - **只认领有处理器的主题。** Python 认领任意主题，没有处理器时按 `KeyError` 重试直至死信。
@@ -43,6 +48,8 @@
 //!   Python 保留任意精度整数。
 //! - webhook 传输错误的类型名按 mp-http 错误类别映射（`Timeout`、`ConnectionError`、`InvalidURL`、
 //!   `InvalidHeader`、`TooManyRedirects`、`RequestException`），与 requests 的异常类名不完全相同。
+//! - webhook 载荷的 `event`、`delivery_id` 若是对象或数组，Python 用 `str()`（repr）转文本，Rust 写成
+//!   JSON 文本；业务只写字符串，不受影响。
 //! - 指标（`record_metric`）未移植；可通过 [`OutboxDispatcher::with_failure_observer`] 观察重试与死信。
 
 mod dispatcher;

@@ -1,0 +1,786 @@
+{
+ "meta": {
+  "generator": "scripts/export_runtime_contract.py",
+  "git": {
+   "sha": "4a7a36160caf57d18629f8bf086338598bc56e84",
+   "dirty": false
+  },
+  "python": "3.14.10",
+  "packages": {
+   "SQLAlchemy": "2.0.52",
+   "psycopg2-binary": "2.9.12"
+  },
+  "t0": "2026-01-02T03:04:05.678901+00:00"
+ },
+ "ops": [
+  {
+   "op": "claim",
+   "now": 0
+  },
+  {
+   "op": "stage",
+   "now": 0,
+   "intent": {
+    "event_key": "subscribe.added:7",
+    "topic": "subscribe.added",
+    "payload": {
+     "subscribe_id": 7,
+     "name": "测试 Show 🎬",
+     "z": null,
+     "a": [
+      1,
+      2.5,
+      -0.0,
+      1e+16,
+      1e-07,
+      0.1,
+      123456789.125,
+      9007199254740993
+     ],
+     "nested": {
+      "中文键": "值",
+      "ctrl": "\u0001\u001f\t\n\"\\/",
+      "flag": true,
+      "empty": {},
+      "list": []
+     },
+     "big": 18446744073709551615,
+     "neg": -9223372036854775808
+    }
+   }
+  },
+  {
+   "op": "stage",
+   "now": 0,
+   "intent": {
+    "event_key": "webhook:transfer.failed:1",
+    "topic": "webhook.delivery",
+    "payload": {
+     "event": "transfer.failed",
+     "delivery_id": "transfer.failed:1",
+     "occurred_at": "2026-01-02T03:04:05.678901+00:00",
+     "data": {
+      "title": "电影"
+     }
+    },
+    "payload_version": 2
+   }
+  },
+  {
+   "op": "stage",
+   "now": 1000000,
+   "intent": {
+    "event_key": "transfer.failed:9",
+    "topic": "transfer.failed",
+    "payload": {
+     "path": "/mnt/电影/a.mkv",
+     "reason": "失败"
+    }
+   }
+  },
+  {
+   "op": "stage_duplicate",
+   "now": 2000000,
+   "intent": {
+    "event_key": "subscribe.added:7",
+    "topic": "subscribe.added",
+    "payload": {}
+   }
+  },
+  {
+   "op": "claim",
+   "now": 0,
+   "as": "m1"
+  },
+  {
+   "op": "claim",
+   "now": 0,
+   "as": "m2"
+  },
+  {
+   "op": "claim",
+   "now": 0
+  },
+  {
+   "op": "snapshot"
+  },
+  {
+   "op": "renew",
+   "ref": "m1",
+   "now": 30000000
+  },
+  {
+   "op": "complete",
+   "ref": "m1",
+   "now": 31000000
+  },
+  {
+   "op": "complete",
+   "ref": "m1",
+   "now": 32000000
+  },
+  {
+   "op": "renew",
+   "ref": "m1",
+   "now": 33000000
+  },
+  {
+   "op": "retry_claimed",
+   "ref": "m2",
+   "now": 40000000,
+   "error": "boom 失败"
+  },
+  {
+   "op": "claim",
+   "now": 40500000,
+   "exclude": [
+    "transfer.failed"
+   ]
+  },
+  {
+   "op": "claim",
+   "now": 41000000,
+   "topic": "webhook.delivery",
+   "as": "m2b"
+  },
+  {
+   "op": "complete",
+   "ref": "m2",
+   "now": 41000000
+  },
+  {
+   "op": "retry_claimed",
+   "ref": "m2b",
+   "now": 41000000,
+   "error": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  {
+   "op": "snapshot"
+  },
+  {
+   "op": "claim",
+   "now": 41500000,
+   "topic": "transfer.failed",
+   "as": "m3"
+  },
+  {
+   "op": "stage_fanout",
+   "ref": "m3",
+   "now": 42000000,
+   "event_type": "transfer.failed",
+   "handler_ids": [
+    "plugin.Foo.on_transfer_failed",
+    "插件.处理器"
+   ]
+  },
+  {
+   "op": "stage_fanout",
+   "ref": "m3",
+   "now": 43000000,
+   "event_type": "transfer.failed",
+   "handler_ids": [
+    "plugin.Bar.later"
+   ]
+  },
+  {
+   "op": "complete",
+   "ref": "m3",
+   "now": 44000000
+  },
+  {
+   "op": "stage_fanout",
+   "ref": "m3",
+   "now": 45000000,
+   "event_type": "transfer.failed",
+   "handler_ids": [
+    "plugin.Bar.later"
+   ]
+  },
+  {
+   "op": "snapshot"
+  },
+  {
+   "op": "claim",
+   "now": 200000000,
+   "topic": "webhook.delivery",
+   "as": "w3"
+  },
+  {
+   "op": "retry_claimed",
+   "ref": "w3",
+   "now": 200000000,
+   "error": "HTTP 500"
+  },
+  {
+   "op": "claim",
+   "now": 210000000,
+   "topic": "webhook.delivery",
+   "as": "w4"
+  },
+  {
+   "op": "retry_claimed",
+   "ref": "w4",
+   "now": 210000000,
+   "error": "HTTP 502"
+  },
+  {
+   "op": "claim",
+   "now": 220000000,
+   "topic": "webhook.delivery",
+   "as": "w5"
+  },
+  {
+   "op": "retry_claimed",
+   "ref": "w5",
+   "now": 220000000,
+   "error": "最终失败"
+  },
+  {
+   "op": "claim",
+   "now": 900000000,
+   "topic": "webhook.delivery"
+  },
+  {
+   "op": "stage",
+   "now": 300000000,
+   "intent": {
+    "event_key": "effect:1",
+    "topic": "download.added.notification",
+    "payload": {
+     "n": 1
+    }
+   }
+  },
+  {
+   "op": "deliver_effect",
+   "event_key": "effect:1",
+   "now": 300000000,
+   "effect": false
+  },
+  {
+   "op": "deliver_effect",
+   "event_key": "effect:1",
+   "now": 300000000,
+   "effect": "error:通知失败"
+  },
+  {
+   "op": "deliver_effect",
+   "event_key": "effect:1",
+   "now": 300000000,
+   "effect": true
+  },
+  {
+   "op": "deliver_effect",
+   "event_key": "effect:1",
+   "now": 300000000,
+   "effect": true
+  },
+  {
+   "op": "deliver_effect",
+   "event_key": "missing",
+   "now": 300000000,
+   "effect": true
+  },
+  {
+   "op": "claim_by_event_key",
+   "event_key": "event.handler:missing",
+   "now": 900000000
+  },
+  {
+   "op": "snapshot"
+  }
+ ],
+ "results": [
+  null,
+  "ok",
+  "ok",
+  "ok",
+  {
+   "error": "IntegrityError"
+  },
+  {
+   "message_id": 1,
+   "event_key": "subscribe.added:7",
+   "topic": "subscribe.added",
+   "payload": {
+    "subscribe_id": 7,
+    "name": "测试 Show 🎬",
+    "z": null,
+    "a": [
+     1,
+     2.5,
+     -0.0,
+     1e+16,
+     1e-07,
+     0.1,
+     123456789.125,
+     9007199254740993
+    ],
+    "nested": {
+     "中文键": "值",
+     "ctrl": "\u0001\u001f\t\n\"\\/",
+     "flag": true,
+     "empty": {},
+     "list": []
+    },
+    "big": 18446744073709551615,
+    "neg": -9223372036854775808,
+    "idempotency_key": "subscribe.added:7"
+   },
+   "payload_version": 1,
+   "attempt": 1
+  },
+  {
+   "message_id": 2,
+   "event_key": "webhook:transfer.failed:1",
+   "topic": "webhook.delivery",
+   "payload": {
+    "event": "transfer.failed",
+    "delivery_id": "transfer.failed:1",
+    "occurred_at": "2026-01-02T03:04:05.678901+00:00",
+    "data": {
+     "title": "电影"
+    },
+    "idempotency_key": "webhook:transfer.failed:1"
+   },
+   "payload_version": 2,
+   "attempt": 1
+  },
+  null,
+  [
+   {
+    "id": 1,
+    "event_key": "subscribe.added:7",
+    "topic": "subscribe.added",
+    "payload_version": 1,
+    "payload": "{\"subscribe_id\": 7, \"name\": \"\\u6d4b\\u8bd5 Show \\ud83c\\udfac\", \"z\": null, \"a\": [1, 2.5, -0.0, 1e+16, 1e-07, 0.1, 123456789.125, 9007199254740993], \"nested\": {\"\\u4e2d\\u6587\\u952e\": \"\\u503c\", \"ctrl\": \"\\u0001\\u001f\\t\\n\\\"\\\\/\", \"flag\": true, \"empty\": {}, \"list\": []}, \"big\": 18446744073709551615, \"neg\": -9223372036854775808, \"idempotency_key\": \"subscribe.added:7\"}",
+    "status": "processing",
+    "attempt": 1,
+    "next_retry_at": "2026-01-02T03:04:05.678901+00:00",
+    "lease_until": "2026-01-02T03:05:05.678901+00:00",
+    "last_error": null,
+    "created_at": "2026-01-02T03:04:05.678901+00:00",
+    "completed_at": null
+   },
+   {
+    "id": 2,
+    "event_key": "webhook:transfer.failed:1",
+    "topic": "webhook.delivery",
+    "payload_version": 2,
+    "payload": "{\"event\": \"transfer.failed\", \"delivery_id\": \"transfer.failed:1\", \"occurred_at\": \"2026-01-02T03:04:05.678901+00:00\", \"data\": {\"title\": \"\\u7535\\u5f71\"}, \"idempotency_key\": \"webhook:transfer.failed:1\"}",
+    "status": "processing",
+    "attempt": 1,
+    "next_retry_at": "2026-01-02T03:04:05.678901+00:00",
+    "lease_until": "2026-01-02T03:05:05.678901+00:00",
+    "last_error": null,
+    "created_at": "2026-01-02T03:04:05.678901+00:00",
+    "completed_at": null
+   },
+   {
+    "id": 3,
+    "event_key": "transfer.failed:9",
+    "topic": "transfer.failed",
+    "payload_version": 1,
+    "payload": "{\"path\": \"/mnt/\\u7535\\u5f71/a.mkv\", \"reason\": \"\\u5931\\u8d25\", \"idempotency_key\": \"transfer.failed:9\"}",
+    "status": "pending",
+    "attempt": 0,
+    "next_retry_at": "2026-01-02T03:04:06.678901+00:00",
+    "lease_until": null,
+    "last_error": null,
+    "created_at": "2026-01-02T03:04:06.678901+00:00",
+    "completed_at": null
+   }
+  ],
+  true,
+  true,
+  false,
+  false,
+  null,
+  null,
+  {
+   "message_id": 2,
+   "event_key": "webhook:transfer.failed:1",
+   "topic": "webhook.delivery",
+   "payload": {
+    "event": "transfer.failed",
+    "delivery_id": "transfer.failed:1",
+    "occurred_at": "2026-01-02T03:04:05.678901+00:00",
+    "data": {
+     "title": "电影"
+    },
+    "idempotency_key": "webhook:transfer.failed:1"
+   },
+   "payload_version": 2,
+   "attempt": 2
+  },
+  false,
+  null,
+  [
+   {
+    "id": 1,
+    "event_key": "subscribe.added:7",
+    "topic": "subscribe.added",
+    "payload_version": 1,
+    "payload": "{\"subscribe_id\": 7, \"name\": \"\\u6d4b\\u8bd5 Show \\ud83c\\udfac\", \"z\": null, \"a\": [1, 2.5, -0.0, 1e+16, 1e-07, 0.1, 123456789.125, 9007199254740993], \"nested\": {\"\\u4e2d\\u6587\\u952e\": \"\\u503c\", \"ctrl\": \"\\u0001\\u001f\\t\\n\\\"\\\\/\", \"flag\": true, \"empty\": {}, \"list\": []}, \"big\": 18446744073709551615, \"neg\": -9223372036854775808, \"idempotency_key\": \"subscribe.added:7\"}",
+    "status": "completed",
+    "attempt": 1,
+    "next_retry_at": "2026-01-02T03:04:05.678901+00:00",
+    "lease_until": null,
+    "last_error": null,
+    "created_at": "2026-01-02T03:04:05.678901+00:00",
+    "completed_at": "2026-01-02T03:04:36.678901+00:00"
+   },
+   {
+    "id": 2,
+    "event_key": "webhook:transfer.failed:1",
+    "topic": "webhook.delivery",
+    "payload_version": 2,
+    "payload": "{\"event\": \"transfer.failed\", \"delivery_id\": \"transfer.failed:1\", \"occurred_at\": \"2026-01-02T03:04:05.678901+00:00\", \"data\": {\"title\": \"\\u7535\\u5f71\"}, \"idempotency_key\": \"webhook:transfer.failed:1\"}",
+    "status": "pending",
+    "attempt": 2,
+    "next_retry_at": "2026-01-02T03:04:48.678901+00:00",
+    "lease_until": null,
+    "last_error": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "created_at": "2026-01-02T03:04:05.678901+00:00",
+    "completed_at": null
+   },
+   {
+    "id": 3,
+    "event_key": "transfer.failed:9",
+    "topic": "transfer.failed",
+    "payload_version": 1,
+    "payload": "{\"path\": \"/mnt/\\u7535\\u5f71/a.mkv\", \"reason\": \"\\u5931\\u8d25\", \"idempotency_key\": \"transfer.failed:9\"}",
+    "status": "pending",
+    "attempt": 0,
+    "next_retry_at": "2026-01-02T03:04:06.678901+00:00",
+    "lease_until": null,
+    "last_error": null,
+    "created_at": "2026-01-02T03:04:06.678901+00:00",
+    "completed_at": null
+   }
+  ],
+  {
+   "message_id": 3,
+   "event_key": "transfer.failed:9",
+   "topic": "transfer.failed",
+   "payload": {
+    "path": "/mnt/电影/a.mkv",
+    "reason": "失败",
+    "idempotency_key": "transfer.failed:9"
+   },
+   "payload_version": 1,
+   "attempt": 1
+  },
+  "ok",
+  "ok",
+  true,
+  {
+   "lease_lost": "Outbox 事件展开凭证已失效"
+  },
+  [
+   {
+    "id": 1,
+    "event_key": "subscribe.added:7",
+    "topic": "subscribe.added",
+    "payload_version": 1,
+    "payload": "{\"subscribe_id\": 7, \"name\": \"\\u6d4b\\u8bd5 Show \\ud83c\\udfac\", \"z\": null, \"a\": [1, 2.5, -0.0, 1e+16, 1e-07, 0.1, 123456789.125, 9007199254740993], \"nested\": {\"\\u4e2d\\u6587\\u952e\": \"\\u503c\", \"ctrl\": \"\\u0001\\u001f\\t\\n\\\"\\\\/\", \"flag\": true, \"empty\": {}, \"list\": []}, \"big\": 18446744073709551615, \"neg\": -9223372036854775808, \"idempotency_key\": \"subscribe.added:7\"}",
+    "status": "completed",
+    "attempt": 1,
+    "next_retry_at": "2026-01-02T03:04:05.678901+00:00",
+    "lease_until": null,
+    "last_error": null,
+    "created_at": "2026-01-02T03:04:05.678901+00:00",
+    "completed_at": "2026-01-02T03:04:36.678901+00:00"
+   },
+   {
+    "id": 2,
+    "event_key": "webhook:transfer.failed:1",
+    "topic": "webhook.delivery",
+    "payload_version": 2,
+    "payload": "{\"event\": \"transfer.failed\", \"delivery_id\": \"transfer.failed:1\", \"occurred_at\": \"2026-01-02T03:04:05.678901+00:00\", \"data\": {\"title\": \"\\u7535\\u5f71\"}, \"idempotency_key\": \"webhook:transfer.failed:1\"}",
+    "status": "pending",
+    "attempt": 2,
+    "next_retry_at": "2026-01-02T03:04:48.678901+00:00",
+    "lease_until": null,
+    "last_error": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "created_at": "2026-01-02T03:04:05.678901+00:00",
+    "completed_at": null
+   },
+   {
+    "id": 3,
+    "event_key": "transfer.failed:9",
+    "topic": "transfer.failed",
+    "payload_version": 1,
+    "payload": "{\"path\": \"/mnt/\\u7535\\u5f71/a.mkv\", \"reason\": \"\\u5931\\u8d25\", \"idempotency_key\": \"transfer.failed:9\", \"__mp_event_fanout_complete\": true}",
+    "status": "completed",
+    "attempt": 1,
+    "next_retry_at": "2026-01-02T03:04:06.678901+00:00",
+    "lease_until": null,
+    "last_error": null,
+    "created_at": "2026-01-02T03:04:06.678901+00:00",
+    "completed_at": "2026-01-02T03:04:49.678901+00:00"
+   },
+   {
+    "id": 5,
+    "event_key": "event.handler:8de1bac4194e9b7f5ab96c58c9e91b05de6a560a3583d40cac43eb850e625497",
+    "topic": "event.handler.cd134f8fbddf5656269d47d5b6b63c1bf65df11ec33a1ec4422071acfc701ea3",
+    "payload_version": 1,
+    "payload": "{\"event_type\": \"transfer.failed\", \"event_key\": \"transfer.failed:9\", \"handler_id\": \"plugin.Foo.on_transfer_failed\", \"event_payload\": {\"path\": \"/mnt/\\u7535\\u5f71/a.mkv\", \"reason\": \"\\u5931\\u8d25\", \"idempotency_key\": \"transfer.failed:9\"}, \"idempotency_key\": \"event.handler:8de1bac4194e9b7f5ab96c58c9e91b05de6a560a3583d40cac43eb850e625497\"}",
+    "status": "pending",
+    "attempt": 0,
+    "next_retry_at": "2026-01-02T03:04:47.678901+00:00",
+    "lease_until": null,
+    "last_error": null,
+    "created_at": "2026-01-02T03:04:47.678901+00:00",
+    "completed_at": null
+   },
+   {
+    "id": 6,
+    "event_key": "event.handler:cbd459c1a88b60a87cac9c1fd9cc7dd014d636f93234039aa6c317fcee497430",
+    "topic": "event.handler.bc4a6ebc89251dfc9bdb9070911c6d2d31732d59808ccdcf45579b9ee06b9bb7",
+    "payload_version": 1,
+    "payload": "{\"event_type\": \"transfer.failed\", \"event_key\": \"transfer.failed:9\", \"handler_id\": \"\\u63d2\\u4ef6.\\u5904\\u7406\\u5668\", \"event_payload\": {\"path\": \"/mnt/\\u7535\\u5f71/a.mkv\", \"reason\": \"\\u5931\\u8d25\", \"idempotency_key\": \"transfer.failed:9\"}, \"idempotency_key\": \"event.handler:cbd459c1a88b60a87cac9c1fd9cc7dd014d636f93234039aa6c317fcee497430\"}",
+    "status": "pending",
+    "attempt": 0,
+    "next_retry_at": "2026-01-02T03:04:47.678901+00:00",
+    "lease_until": null,
+    "last_error": null,
+    "created_at": "2026-01-02T03:04:47.678901+00:00",
+    "completed_at": null
+   }
+  ],
+  {
+   "message_id": 2,
+   "event_key": "webhook:transfer.failed:1",
+   "topic": "webhook.delivery",
+   "payload": {
+    "event": "transfer.failed",
+    "delivery_id": "transfer.failed:1",
+    "occurred_at": "2026-01-02T03:04:05.678901+00:00",
+    "data": {
+     "title": "电影"
+    },
+    "idempotency_key": "webhook:transfer.failed:1"
+   },
+   "payload_version": 2,
+   "attempt": 3
+  },
+  null,
+  {
+   "message_id": 2,
+   "event_key": "webhook:transfer.failed:1",
+   "topic": "webhook.delivery",
+   "payload": {
+    "event": "transfer.failed",
+    "delivery_id": "transfer.failed:1",
+    "occurred_at": "2026-01-02T03:04:05.678901+00:00",
+    "data": {
+     "title": "电影"
+    },
+    "idempotency_key": "webhook:transfer.failed:1"
+   },
+   "payload_version": 2,
+   "attempt": 4
+  },
+  null,
+  {
+   "message_id": 2,
+   "event_key": "webhook:transfer.failed:1",
+   "topic": "webhook.delivery",
+   "payload": {
+    "event": "transfer.failed",
+    "delivery_id": "transfer.failed:1",
+    "occurred_at": "2026-01-02T03:04:05.678901+00:00",
+    "data": {
+     "title": "电影"
+    },
+    "idempotency_key": "webhook:transfer.failed:1"
+   },
+   "payload_version": 2,
+   "attempt": 5
+  },
+  null,
+  null,
+  "ok",
+  false,
+  {
+   "raised": "通知失败"
+  },
+  true,
+  false,
+  false,
+  null,
+  [
+   {
+    "id": 1,
+    "event_key": "subscribe.added:7",
+    "topic": "subscribe.added",
+    "payload_version": 1,
+    "payload": "{\"subscribe_id\": 7, \"name\": \"\\u6d4b\\u8bd5 Show \\ud83c\\udfac\", \"z\": null, \"a\": [1, 2.5, -0.0, 1e+16, 1e-07, 0.1, 123456789.125, 9007199254740993], \"nested\": {\"\\u4e2d\\u6587\\u952e\": \"\\u503c\", \"ctrl\": \"\\u0001\\u001f\\t\\n\\\"\\\\/\", \"flag\": true, \"empty\": {}, \"list\": []}, \"big\": 18446744073709551615, \"neg\": -9223372036854775808, \"idempotency_key\": \"subscribe.added:7\"}",
+    "status": "completed",
+    "attempt": 1,
+    "next_retry_at": "2026-01-02T03:04:05.678901+00:00",
+    "lease_until": null,
+    "last_error": null,
+    "created_at": "2026-01-02T03:04:05.678901+00:00",
+    "completed_at": "2026-01-02T03:04:36.678901+00:00"
+   },
+   {
+    "id": 2,
+    "event_key": "webhook:transfer.failed:1",
+    "topic": "webhook.delivery",
+    "payload_version": 2,
+    "payload": "{\"event\": \"transfer.failed\", \"delivery_id\": \"transfer.failed:1\", \"occurred_at\": \"2026-01-02T03:04:05.678901+00:00\", \"data\": {\"title\": \"\\u7535\\u5f71\"}, \"idempotency_key\": \"webhook:transfer.failed:1\"}",
+    "status": "dead",
+    "attempt": 5,
+    "next_retry_at": "2026-01-02T03:08:01.678901+00:00",
+    "lease_until": null,
+    "last_error": "最终失败",
+    "created_at": "2026-01-02T03:04:05.678901+00:00",
+    "completed_at": null
+   },
+   {
+    "id": 3,
+    "event_key": "transfer.failed:9",
+    "topic": "transfer.failed",
+    "payload_version": 1,
+    "payload": "{\"path\": \"/mnt/\\u7535\\u5f71/a.mkv\", \"reason\": \"\\u5931\\u8d25\", \"idempotency_key\": \"transfer.failed:9\", \"__mp_event_fanout_complete\": true}",
+    "status": "completed",
+    "attempt": 1,
+    "next_retry_at": "2026-01-02T03:04:06.678901+00:00",
+    "lease_until": null,
+    "last_error": null,
+    "created_at": "2026-01-02T03:04:06.678901+00:00",
+    "completed_at": "2026-01-02T03:04:49.678901+00:00"
+   },
+   {
+    "id": 5,
+    "event_key": "event.handler:8de1bac4194e9b7f5ab96c58c9e91b05de6a560a3583d40cac43eb850e625497",
+    "topic": "event.handler.cd134f8fbddf5656269d47d5b6b63c1bf65df11ec33a1ec4422071acfc701ea3",
+    "payload_version": 1,
+    "payload": "{\"event_type\": \"transfer.failed\", \"event_key\": \"transfer.failed:9\", \"handler_id\": \"plugin.Foo.on_transfer_failed\", \"event_payload\": {\"path\": \"/mnt/\\u7535\\u5f71/a.mkv\", \"reason\": \"\\u5931\\u8d25\", \"idempotency_key\": \"transfer.failed:9\"}, \"idempotency_key\": \"event.handler:8de1bac4194e9b7f5ab96c58c9e91b05de6a560a3583d40cac43eb850e625497\"}",
+    "status": "pending",
+    "attempt": 0,
+    "next_retry_at": "2026-01-02T03:04:47.678901+00:00",
+    "lease_until": null,
+    "last_error": null,
+    "created_at": "2026-01-02T03:04:47.678901+00:00",
+    "completed_at": null
+   },
+   {
+    "id": 6,
+    "event_key": "event.handler:cbd459c1a88b60a87cac9c1fd9cc7dd014d636f93234039aa6c317fcee497430",
+    "topic": "event.handler.bc4a6ebc89251dfc9bdb9070911c6d2d31732d59808ccdcf45579b9ee06b9bb7",
+    "payload_version": 1,
+    "payload": "{\"event_type\": \"transfer.failed\", \"event_key\": \"transfer.failed:9\", \"handler_id\": \"\\u63d2\\u4ef6.\\u5904\\u7406\\u5668\", \"event_payload\": {\"path\": \"/mnt/\\u7535\\u5f71/a.mkv\", \"reason\": \"\\u5931\\u8d25\", \"idempotency_key\": \"transfer.failed:9\"}, \"idempotency_key\": \"event.handler:cbd459c1a88b60a87cac9c1fd9cc7dd014d636f93234039aa6c317fcee497430\"}",
+    "status": "pending",
+    "attempt": 0,
+    "next_retry_at": "2026-01-02T03:04:47.678901+00:00",
+    "lease_until": null,
+    "last_error": null,
+    "created_at": "2026-01-02T03:04:47.678901+00:00",
+    "completed_at": null
+   },
+   {
+    "id": 7,
+    "event_key": "effect:1",
+    "topic": "download.added.notification",
+    "payload_version": 1,
+    "payload": "{\"n\": 1, \"idempotency_key\": \"effect:1\"}",
+    "status": "completed",
+    "attempt": 3,
+    "next_retry_at": "2026-01-02T03:09:05.678901+00:00",
+    "lease_until": null,
+    "last_error": "通知失败",
+    "created_at": "2026-01-02T03:09:05.678901+00:00",
+    "completed_at": "2026-01-02T03:09:05.678901+00:00"
+   }
+  ]
+ ],
+ "rows": [
+  {
+   "id": 1,
+   "event_key": "subscribe.added:7",
+   "topic": "subscribe.added",
+   "payload_version": 1,
+   "payload": "{\"subscribe_id\": 7, \"name\": \"\\u6d4b\\u8bd5 Show \\ud83c\\udfac\", \"z\": null, \"a\": [1, 2.5, -0.0, 1e+16, 1e-07, 0.1, 123456789.125, 9007199254740993], \"nested\": {\"\\u4e2d\\u6587\\u952e\": \"\\u503c\", \"ctrl\": \"\\u0001\\u001f\\t\\n\\\"\\\\/\", \"flag\": true, \"empty\": {}, \"list\": []}, \"big\": 18446744073709551615, \"neg\": -9223372036854775808, \"idempotency_key\": \"subscribe.added:7\"}",
+   "status": "completed",
+   "attempt": 1,
+   "next_retry_at": "2026-01-02T03:04:05.678901+00:00",
+   "lease_until": null,
+   "last_error": null,
+   "created_at": "2026-01-02T03:04:05.678901+00:00",
+   "completed_at": "2026-01-02T03:04:36.678901+00:00"
+  },
+  {
+   "id": 2,
+   "event_key": "webhook:transfer.failed:1",
+   "topic": "webhook.delivery",
+   "payload_version": 2,
+   "payload": "{\"event\": \"transfer.failed\", \"delivery_id\": \"transfer.failed:1\", \"occurred_at\": \"2026-01-02T03:04:05.678901+00:00\", \"data\": {\"title\": \"\\u7535\\u5f71\"}, \"idempotency_key\": \"webhook:transfer.failed:1\"}",
+   "status": "dead",
+   "attempt": 5,
+   "next_retry_at": "2026-01-02T03:08:01.678901+00:00",
+   "lease_until": null,
+   "last_error": "最终失败",
+   "created_at": "2026-01-02T03:04:05.678901+00:00",
+   "completed_at": null
+  },
+  {
+   "id": 3,
+   "event_key": "transfer.failed:9",
+   "topic": "transfer.failed",
+   "payload_version": 1,
+   "payload": "{\"path\": \"/mnt/\\u7535\\u5f71/a.mkv\", \"reason\": \"\\u5931\\u8d25\", \"idempotency_key\": \"transfer.failed:9\", \"__mp_event_fanout_complete\": true}",
+   "status": "completed",
+   "attempt": 1,
+   "next_retry_at": "2026-01-02T03:04:06.678901+00:00",
+   "lease_until": null,
+   "last_error": null,
+   "created_at": "2026-01-02T03:04:06.678901+00:00",
+   "completed_at": "2026-01-02T03:04:49.678901+00:00"
+  },
+  {
+   "id": 5,
+   "event_key": "event.handler:8de1bac4194e9b7f5ab96c58c9e91b05de6a560a3583d40cac43eb850e625497",
+   "topic": "event.handler.cd134f8fbddf5656269d47d5b6b63c1bf65df11ec33a1ec4422071acfc701ea3",
+   "payload_version": 1,
+   "payload": "{\"event_type\": \"transfer.failed\", \"event_key\": \"transfer.failed:9\", \"handler_id\": \"plugin.Foo.on_transfer_failed\", \"event_payload\": {\"path\": \"/mnt/\\u7535\\u5f71/a.mkv\", \"reason\": \"\\u5931\\u8d25\", \"idempotency_key\": \"transfer.failed:9\"}, \"idempotency_key\": \"event.handler:8de1bac4194e9b7f5ab96c58c9e91b05de6a560a3583d40cac43eb850e625497\"}",
+   "status": "pending",
+   "attempt": 0,
+   "next_retry_at": "2026-01-02T03:04:47.678901+00:00",
+   "lease_until": null,
+   "last_error": null,
+   "created_at": "2026-01-02T03:04:47.678901+00:00",
+   "completed_at": null
+  },
+  {
+   "id": 6,
+   "event_key": "event.handler:cbd459c1a88b60a87cac9c1fd9cc7dd014d636f93234039aa6c317fcee497430",
+   "topic": "event.handler.bc4a6ebc89251dfc9bdb9070911c6d2d31732d59808ccdcf45579b9ee06b9bb7",
+   "payload_version": 1,
+   "payload": "{\"event_type\": \"transfer.failed\", \"event_key\": \"transfer.failed:9\", \"handler_id\": \"\\u63d2\\u4ef6.\\u5904\\u7406\\u5668\", \"event_payload\": {\"path\": \"/mnt/\\u7535\\u5f71/a.mkv\", \"reason\": \"\\u5931\\u8d25\", \"idempotency_key\": \"transfer.failed:9\"}, \"idempotency_key\": \"event.handler:cbd459c1a88b60a87cac9c1fd9cc7dd014d636f93234039aa6c317fcee497430\"}",
+   "status": "pending",
+   "attempt": 0,
+   "next_retry_at": "2026-01-02T03:04:47.678901+00:00",
+   "lease_until": null,
+   "last_error": null,
+   "created_at": "2026-01-02T03:04:47.678901+00:00",
+   "completed_at": null
+  },
+  {
+   "id": 7,
+   "event_key": "effect:1",
+   "topic": "download.added.notification",
+   "payload_version": 1,
+   "payload": "{\"n\": 1, \"idempotency_key\": \"effect:1\"}",
+   "status": "completed",
+   "attempt": 3,
+   "next_retry_at": "2026-01-02T03:09:05.678901+00:00",
+   "lease_until": null,
+   "last_error": "通知失败",
+   "created_at": "2026-01-02T03:09:05.678901+00:00",
+   "completed_at": "2026-01-02T03:09:05.678901+00:00"
+  }
+ ]
+}

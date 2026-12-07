@@ -8,6 +8,9 @@
 //! 见 [`worker`] 模块文档。请求解析按 `CPython` `json` 扫描器实现，错误文本相同；路径与文件名按
 //! Python `surrogateescape` 规则处理非 UTF-8 字节（见 [`pystr`]）。
 //!
+//! 契约基准：`contracts/fsworker/protocol.json` 是在临时目录树上运行真实 Python worker 的输入与
+//! 规范化输出，`crates/moviepilot/tests/fsworker.rs` 用 `moviepilot fsworker` 跑同一输入逐行比对。
+//!
 //! # 与 Python 版的差异
 //!
 //! - 子进程是同一个可执行文件的 `fsworker` 子命令（Python 用 `python fsworker.py`），不输出日志。

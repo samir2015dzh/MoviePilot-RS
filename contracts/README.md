@@ -3,7 +3,8 @@
 Rust 版的验收基准：接口、识别与过滤结果、数据库结构都要和现有 Python 后端一致。
 这里的文件全部由 Python 仓（`samir2015dzh/MoviePilot`，分支 v3）导出，**不要手改**：`config/` 由本仓
 `scripts/export_config_contract.py`、`log/` 与 `http/` 由本仓 `scripts/export_log_http_contract.py`、`auth/` 由本仓
-`scripts/export_auth_contract.py` 在 Python 仓环境中运行生成，
+`scripts/export_auth_contract.py`、`events/`、`scheduler/`、`outbox/` 与 `fsworker/` 由本仓
+`scripts/export_runtime_contract.py` 在 Python 仓环境中运行生成，
 其余由 Python 仓的 `scripts/rewrite/` 生成。
 Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目录内的 JSON 必须来自同一提交（`scripts/check_contracts.py` 校验）。
 
@@ -24,6 +25,11 @@ Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目
 | `auth/tokens.json`、`passwords.json`、`otp.json`、`throttle.json` | JWT 签发（9，冻结时钟下逐字节）与校验（40）；bcrypt 哈希（8）与校验（56，含超长密码截断）；TOTP 验证码、校验、绑定 URI、URI 解析；登录限流序列（29）与容量 | 本仓 `export_auth_contract.py` | 4a7a361 |
 | `auth/passkey.json` | 依赖方推导（10）、注册/认证选项（4）、注册校验（34）、认证校验（21，含签名计数）、凭证 ID 标准化（11）；断言由脚本内固定私钥的模拟认证器生成 | 同上 | 4a7a361 |
 | `auth/mcpkey.json`、`web.json` | 个人 MCP 密钥格式、归属、权限收敛、限流与来源校验；资源 Cookie、登录响应权限投影、网页权限判断、`Authorization` 切分 | 同上 | 4a7a361 |
+| `events/events.json` | `EventType`（29）与 `ChainEventType`（17）的成员、取值与中文名称；46 个事件契约（载荷模型名、分发模式、可见范围、交付保证、错误策略、顺序、快照模式、敏感字段）；持久事件主题与必需 Outbox 主题；47 个载荷模型的顶层字段与必填字段；`normalize_event_type` 与快照元数据样例 | 本仓 `export_runtime_contract.py` | 4a7a361 |
+| `scheduler/triggers.json` | `APScheduler` 3.11 cron（13 条 crontab，各按 `ZoneInfo` 与 pytz 计算，含纽约、伦敦夏令时切换；6 条关键字参数）、非法表达式错误文本（10）、interval（3）、date（3）的触发时间与 `str()`；`TimerUtils` 规范化（19）、下次执行（4）、时间差（17）；`str(timedelta)`（12）；pytz `localize`；仪表盘 `ScheduleInfo`/`ScheduleProgress` 默认值 | 同上 | 4a7a361 |
+| `outbox/store.json` | 在一次性 PostgreSQL 库上用真实 `SQLAlchemy` 适配器执行 40 步操作（暂存、重复键、认领、续租、完成、退避、死信、逐处理器展开与凭证失效、副作用投递）：每步结果、4 次中间快照与最终表行原文；时钟固定 | 同上 | 4a7a361 |
+| `outbox/units.json` | webhook 签名（3）与请求体/请求头（6）、`utc_now_text`（4）、出站意图、逐处理器展开意图（2，真实 `_stage_event_handlers`）、退避与死信（attempt 0–19）、`last_error` 截断、`json.dumps` 默认与紧凑排序格式（25）、常量 | 同上 | 4a7a361 |
+| `fsworker/protocol.json` | 在临时目录树（21 项：文件、非 UTF-8 文件名、符号链接、循环链接）上运行真实 `fsworker.py`：101 段输入（含错误 JSON、类型错误、代理项、空字符、超长整数、深层嵌套、BOM）与 102 行规范化输出、执行后的根目录 | 同上 | 4a7a361 |
 
 每个 JSON 文件自带元数据（openapi.json 在 `x-moviepilot-export`，其余在 `meta`）：生成脚本、git sha、Python 版本和关键依赖版本，不含时间戳，键稳定排序；同一提交重复导出逐字节一致。字段说明见各文件的 `fields`/`meta_fields`/`result_fields` 和 Python 仓 `docs/development-setup.md` §6.4。
 
@@ -38,6 +44,9 @@ c67684a 与 00a69a6 之间只加了结构基线脚本、一个清理迁移和 `M
 
 - **配置**：随机令牌在导出时替换为 `<token_urlsafe:N>`，临时目录替换为 `<tmp>`。`TMDB_API_KEY`、`FANART_API_KEY` 的默认值是上游内置的公共接口密钥，按所有者决定原样收录，与 Python 版一致。
 - **日志**：时间取自注入的固定时刻，调用来源按场景注入（Rust 侧取源文件名，见 `mp-log` 文档）。文件日志的毫秒沿用 Python 的浮点截断（`.007` 秒记为 `,006`），控制台按 Python 3.14 `LogRecord` 计算（`.999999999` 秒记为下一秒 `,000`）。
+- **运行时**：`outbox/store.json` 需要可建库的 PostgreSQL（`--pg-url`），脚本建删 `{前缀}_export_*` 一次性库，不碰其他库。
+  `fsworker/protocol.json` 的输出行已规范化：根目录写成 `<root>`，设备号、inode、ctime 置零，目录与符号链接的时间和大小置零
+  （Rust 测试做同样的规范化）。cron 序列在夏令时空档里 Python 返回“虚构”的墙上时间，Rust 测试按瞬时比较。
 - **HTTP 解码**：Python 用 chardet，Rust 用 chardetng；夹具只要求解码文本一致，编码名只比对 UTF-8/BOM 判定（兼容模式下 chardet 置信度低于 0.8 的样例除外，见 `mp-http::decode`）。
 
 ## 重新导出
@@ -61,6 +70,14 @@ c67684a 与 00a69a6 之间只加了结构基线脚本、一个清理迁移和 `M
 ```bash
 /path/to/MoviePilot/.venv/bin/python scripts/export_auth_contract.py \
   --python-repo /path/to/MoviePilot --output-dir contracts/auth
+```
+
+运行时契约（同上；需要一次性 PostgreSQL 实例，只建删以 `--pg-prefix` 开头的临时库）：
+
+```bash
+/path/to/MoviePilot/.venv/bin/python scripts/export_runtime_contract.py \
+  --python-repo /path/to/MoviePilot --output-dir contracts \
+  --pg-url postgresql://postgres@HOST:5432/postgres --pg-prefix pgr29
 ```
 
 其余在 Python 仓根目录（输出目录必须在仓库外）：

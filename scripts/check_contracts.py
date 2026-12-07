@@ -65,6 +65,37 @@ def main() -> int:
             if not document.get("meta", {}).get("timezone"):
                 errors.append(f"log/{name} 缺少导出时区")
 
+    events_file = ROOT / "events" / "events.json"
+    if events_file.is_file():
+        document = json.loads(events_file.read_text(encoding="utf-8"))
+        contracts = document.get("contracts") or []
+        if document.get("meta", {}).get("count") != len(contracts):
+            errors.append("events/events.json 的 meta.count 与契约数不符")
+        members = len(document.get("event_types") or []) + len(document.get("chain_event_types") or [])
+        if members != len(contracts):
+            errors.append("events/events.json 的事件成员数与契约数不符")
+
+    store_file = ROOT / "outbox" / "store.json"
+    if store_file.is_file():
+        document = json.loads(store_file.read_text(encoding="utf-8"))
+        if len(document.get("ops") or []) != len(document.get("results") or []):
+            errors.append("outbox/store.json 的操作数与结果数不符")
+        if not document.get("meta", {}).get("t0"):
+            errors.append("outbox/store.json 缺少时间原点 meta.t0")
+
+    fsworker_file = ROOT / "fsworker" / "protocol.json"
+    if fsworker_file.is_file():
+        document = json.loads(fsworker_file.read_text(encoding="utf-8"))
+        if document.get("meta", {}).get("count") != len(document.get("output") or []):
+            errors.append("fsworker/protocol.json 的 meta.count 与输出行数不符")
+
+    triggers_file = ROOT / "scheduler" / "triggers.json"
+    if triggers_file.is_file():
+        document = json.loads(triggers_file.read_text(encoding="utf-8"))
+        for case in document.get("cron") or []:
+            if len(case.get("zoneinfo") or []) != case.get("count") or len(case.get("pytz") or []) != case.get("count"):
+                errors.append(f"scheduler/triggers.json 中 {case.get('expr')} 的触发序列长度与 count 不符")
+
     revision_file = ROOT / "schema" / "baseline.revision"
     baseline_file = ROOT / "schema" / "baseline.sql"
     if not revision_file.is_file() or not baseline_file.is_file():

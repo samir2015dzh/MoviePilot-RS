@@ -2,7 +2,7 @@
 //!
 //! 协议：
 //!
-//! - 请求 `{"op": "stat", "path": "/mnt/x.mkv"}`；空行忽略；行按 `\n`、`\r\n`、`\r` 分隔。
+//! - 请求 `{"op": "stat", "path": "/mnt/x.mkv"}`；空行忽略；行只按 `\n` 分隔（与 Python `sys.stdin` 相同，`\r` 不是行尾）。
 //! - 成功 `{"ok": true, "result": ...}`；复制先输出若干进度行 `{"ok": true, "progress": {"copied": n, "total": n}}`。
 //! - 失败 `{"ok": false, "errno": 2, "error": "No such file or directory"}`；未知操作与非 `OSError`
 //!   异常的 `errno` 为 0。
@@ -674,15 +674,10 @@ fn rmtree(path: &Path) {
 }
 
 fn op_rmtree(payload: &PyValue) -> OpResult {
-    let value = require(payload, "path")?;
-    let PyValue::Str(text) = value else {
-        return Ok(PyValue::Bool(true));
-    };
-    if let Ok(bytes) = text.to_fs_bytes()
-        && !bytes.contains(&0)
-    {
-        rmtree(path_of(&bytes));
-    }
+    // `shutil.rmtree` 先 `os.lstat(path)`：参数类型、空字符与编码错误不属于 `OSError`，
+    // 不受 `ignore_errors` 影响，照常报错；其余错误全部忽略。
+    let bytes = fs_path(require(payload, "path")?, "lstat", "path", LSTAT_ALLOWED)?;
+    rmtree(path_of(&bytes));
     Ok(PyValue::Bool(true))
 }
 
@@ -776,31 +771,16 @@ pub fn handle_line(line: &[u32], emit: &mut dyn FnMut(&PyValue)) -> PyValue {
     }
 }
 
-/// 把输入按 Python 通用换行（`\n`、`\r\n`、`\r`）切成行。
-fn split_universal(buffer: &[u8]) -> (Vec<Vec<u8>>, usize) {
+/// 把输入按 `\n` 切成行（Python 在 POSIX 上的 `sys.stdin` 不做通用换行转换，`\r` 留在行内，
+/// 由随后的 `strip()` 去掉首尾的部分）。
+fn split_lines(buffer: &[u8]) -> (Vec<Vec<u8>>, usize) {
     let mut lines = Vec::new();
     let mut start = 0;
-    let mut i = 0;
-    while i < buffer.len() {
-        match buffer[i] {
-            b'\n' => {
-                lines.push(buffer[start..i].to_vec());
-                start = i + 1;
-            }
-            b'\r' => {
-                if i + 1 == buffer.len() {
-                    // 末尾的 `\r` 可能是 `\r\n` 的前半，等更多输入。
-                    break;
-                }
-                lines.push(buffer[start..i].to_vec());
-                if buffer[i + 1] == b'\n' {
-                    i += 1;
-                }
-                start = i + 1;
-            }
-            _ => {}
+    for (i, byte) in buffer.iter().enumerate() {
+        if *byte == b'\n' {
+            lines.push(buffer[start..i].to_vec());
+            start = i + 1;
         }
-        i += 1;
     }
     (lines, start)
 }
@@ -824,15 +804,13 @@ pub fn run(input: impl BufRead, mut output: impl Write) -> io::Result<()> {
             input.consume(n);
         }
         let (lines, consumed) = if eof {
-            let (mut lines, consumed) = split_universal(&pending);
+            let (mut lines, consumed) = split_lines(&pending);
             if consumed < pending.len() {
-                let tail = &pending[consumed..];
-                let tail = tail.strip_suffix(b"\r").unwrap_or(tail);
-                lines.push(tail.to_vec());
+                lines.push(pending[consumed..].to_vec());
             }
             (lines, pending.len())
         } else {
-            split_universal(&pending)
+            split_lines(&pending)
         };
         pending.drain(..consumed);
         for raw in lines {

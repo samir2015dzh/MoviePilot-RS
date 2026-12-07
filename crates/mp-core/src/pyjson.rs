@@ -13,7 +13,11 @@
 //!   `ensure_ascii=False` 时只转义 `"`、`\` 与控制字符。
 //! - 分隔符与键排序可配置；对象键保持插入顺序（工作区启用了 `serde_json/preserve_order`）。
 //!
-//! 已知差异：超出 `i64`/`u64` 范围的整数在 `serde_json` 解析时已变成浮点数，无法还原 Python 的任意精度整数。
+//! 解析侧：本 crate 为 `serde_json` 打开 `float_roundtrip`，浮点文本按正确舍入解析（与 Python `float()`
+//! 相同），读回后再写出不会改变末位。
+//!
+//! 已知差异：超出 `i64`/`u64` 范围的整数在 `serde_json` 解析时已变成浮点数，无法还原 Python 的任意精度整数；
+//! JSON 文本 `-0` 被 `serde_json` 解析为浮点 `-0.0`（Python 为整数 `0`）。
 
 use std::fmt::Write as _;
 
