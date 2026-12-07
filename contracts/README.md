@@ -1,0 +1,40 @@
+# 契约基准（工单 #22，Rust 重写 P0）
+
+Rust 版的验收基准：接口、识别与过滤结果、数据库结构都要和现有 Python 后端一致。
+这里的文件全部由 Python 仓（`samir2015dzh/MoviePilot`，分支 v3）的 `scripts/rewrite/` 生成，**不要手改**；
+Python 侧行为有意变化时重新导出并在 PR 里说明差异。
+
+| 目录 | 内容 | 生成脚本 | 来源提交 |
+|---|---|---|---|
+| `openapi/openapi.json` | 完整 OpenAPI（297 个路径；`include_in_schema=False` 的 6 个操作带 `x-moviepilot-hidden-from-schema`） | `openapi_snapshot.py` | c67684a |
+| `openapi/routes.json` | 354 个操作的路由清单：响应类型（sse/binary/stream/html/empty/text/json）、统一信封、认证方式、分页头 | `openapi_snapshot.py` | c67684a |
+| `corpus/recognition/` | 标题与路径（81）、制作组（194）、测试调用录制（478）、识别词（88）；每条含夹具期望与 Python 回退、生产两个后端的实际结果 | `recognition_corpus.py` | c67684a |
+| `corpus/filter/` | 规则解析（89）、规则矩阵（204）、规则组优先级（23）、附加过滤（19 + 20） | `filter_corpus.py` | c67684a |
+| `schema/baseline.sql` | Alembic head 的规范化结构（203 个对象，`pg_dump --schema-only`，PostgreSQL 16），作为 sqlx `0001_baseline` | `schema_baseline.py compare` | 00a69a6 |
+| `schema/baseline.revision` | 基线对应的 Alembic revision（`29ece6065139`） | 同上 | 00a69a6 |
+
+每个 JSON 文件自带元数据（openapi.json 在 `x-moviepilot-export`，其余在 `meta`）：生成脚本、git sha、Python 版本和关键依赖版本，不含时间戳，键稳定排序；同一提交重复导出逐字节一致。字段说明见各文件的 `fields`/`meta_fields`/`result_fields` 和 Python 仓 `docs/development-setup.md` §6.4。
+
+c67684a 与 00a69a6 之间只加了结构基线脚本、一个清理迁移和 `McpApiKey.operations` 的 ORM 声明顺序，不影响 OpenAPI 与识别、过滤结果。
+
+## 对拍时要注意
+
+- **识别**：以 `results.production` 为准（生产环境用 moviepilot-rust 扩展，Python 回退只作参照）。两后端在 `test_calls` 有 27 例、`custom_words` 有 1 例分歧（带括号的动画电影类型、个别英文名、EAC3 5.1 音频、AVC-8bit 视频编码、`{[...;s=0]}` 识别词的总季数等），Rust 版要按生产结果实现；`semantic_mocks` 标记的 3 例换了 anitopy 替身，不参与比对。
+- **过滤**：Python 回退（pyparsing）把整体加括号的层级（如 `(1080P)`）误判为未知规则，生产后端结果正确；`rule_parse` 中 4 例规整后的语义分歧都属于这种情况。只配 tmdb 条件的规则在没有媒体信息时会匹配所有样本，两后端一致，按现状保留。
+- **SSE**：实际 6 个端点（计划原写 8 个），见 `routes.json` 的 `summary`。
+- **结构**：`baseline.sql` 不含数据，回放后的库 `alembic_version` 为空；接管时如何登记版本在 P1 #25 决定。所有者可用 `schema_baseline.py dump --against baseline.sql` 在生产库副本上自查。
+
+## 重新导出
+
+在 Python 仓根目录（输出目录必须在仓库外）：
+
+```bash
+python scripts/rewrite/openapi_snapshot.py --output-dir OUT/openapi
+MOVIEPILOT_TEST_PG_URL=postgresql://postgres@HOST:5432/postgres \
+  python scripts/rewrite/recognition_corpus.py --output-dir OUT/corpus/recognition
+python scripts/rewrite/filter_corpus.py --output-dir OUT/corpus/filter
+python scripts/rewrite/schema_baseline.py compare --admin-url postgresql://postgres@HOST:5432/postgres \
+  --prefix TMP --output OUT/schema
+```
+
+`schema_baseline.py` 只能连一次性实例（会建删临时库）。
