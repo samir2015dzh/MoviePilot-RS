@@ -1,0 +1,2547 @@
+{
+ "meta": {
+  "generator": "scripts/export_config_contract.py",
+  "git": {
+   "sha": "4a7a36160caf57d18629f8bf086338598bc56e84",
+   "dirty": false
+  },
+  "python": "3.14.10",
+  "packages": {
+   "pydantic": "2.13.4",
+   "pydantic-settings": "2.15.0",
+   "python-dotenv": "1.2.3"
+  },
+  "count": 58
+ },
+ "cases": [
+  {
+   "id": "defaults",
+   "input": {
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "false"
+    }
+   },
+   "output": {
+    "values": {
+     "CONFIG_DIR": "<tmp>/config",
+     "DEBUG": false,
+     "LOG_LEVEL": "INFO",
+     "LOG_MAX_FILE_SIZE": 5,
+     "LOG_BACKUP_COUNT": 10,
+     "LOG_CONSOLE_FORMAT": "%(leveltext)s[%(name)s] %(asctime)s [%(correlation_id)s] %(message)s",
+     "LOG_FILE_FORMAT": "【%(levelname)s】%(asctime)s [%(correlation_id)s] - %(message)s",
+     "ASYNC_FILE_QUEUE_SIZE": 1000,
+     "ASYNC_FILE_WORKERS": 2,
+     "BATCH_WRITE_SIZE": 50,
+     "WRITE_TIMEOUT": 3.0,
+     "PROJECT_NAME": "MoviePilot",
+     "APP_DOMAIN": "",
+     "API_V1_STR": "/api/v1",
+     "FRONTEND_PATH": "/public",
+     "TZ": "Asia/Shanghai",
+     "HOST": "0.0.0.0",
+     "PORT": 3001,
+     "NGINX_PORT": 3000,
+     "MOVIEPILOT_SAFE_MODE": false,
+     "BTRFS_FSID_DEDUP": false,
+     "DEV": false,
+     "SECRET_KEY": "<token_urlsafe:32>",
+     "RESOURCE_SECRET_KEY": "<token_urlsafe:32>",
+     "ALLOWED_HOSTS": [
+      "*"
+     ],
+     "ACCESS_TOKEN_EXPIRE_MINUTES": 11520,
+     "RESOURCE_ACCESS_TOKEN_EXPIRE_SECONDS": 1800,
+     "SUPERUSER": "",
+     "SUPERUSER_PASSWORD": "",
+     "AUXILIARY_AUTH_ENABLE": false,
+     "API_TOKEN": null,
+     "AUTH_SITE": "",
+     "API_WORKERS": 1,
+     "DB_ECHO": false,
+     "DB_POOL_TYPE": "QueuePool",
+     "DB_POOL_PRE_PING": true,
+     "DB_POOL_RECYCLE": 300,
+     "DB_POOL_TIMEOUT": 30,
+     "DB_POSTGRESQL_HOST": "localhost",
+     "DB_POSTGRESQL_PORT": "5432",
+     "DB_POSTGRESQL_DATABASE": "moviepilot",
+     "DB_POSTGRESQL_USERNAME": "moviepilot",
+     "DB_POSTGRESQL_PASSWORD": "moviepilot",
+     "DB_POSTGRESQL_POOL_SIZE": 10,
+     "DB_POSTGRESQL_MAX_OVERFLOW": 50,
+     "DB_ASYNC_POOL_TYPE": "QueuePool",
+     "DB_ASYNC_POOL_SIZE": 5,
+     "DB_ASYNC_MAX_OVERFLOW": 10,
+     "DB_ASYNC_FALLBACK_LIMIT": 10,
+     "DB_CONNECT_ARGS": {},
+     "DB_BACKUP_ENABLE": false,
+     "DB_BACKUP_CRON": "0 3 * * *",
+     "DB_BACKUP_ON_UPGRADE": true,
+     "DB_BACKUP_PATH": null,
+     "DB_BACKUP_RETENTION_DAYS": 30,
+     "DB_BACKUP_MAX_COUNT": 30,
+     "DATA_CLEANUP_ENABLE": false,
+     "DATA_CLEANUP_MESSAGE_DAYS": 90,
+     "DATA_CLEANUP_DOWNLOAD_HISTORY_DAYS": 180,
+     "DATA_CLEANUP_SITE_USERDATA_DAYS": 180,
+     "DATA_CLEANUP_TRANSFER_HISTORY_DAYS": 1095,
+     "DATA_CLEANUP_DOWNLOAD_FAILURE_DAYS": 7,
+     "DATA_CLEANUP_SUBSCRIBE_HISTORY_DAYS": 1095,
+     "DATA_CLEANUP_OUTBOX_COMPLETED_DAYS": 30,
+     "DATA_CLEANUP_OUTBOX_DEAD_DAYS": 90,
+     "GLOBAL_IMAGE_CACHE": false,
+     "GLOBAL_IMAGE_CACHE_DAYS": 7,
+     "TEMP_FILE_DAYS": 3,
+     "PACKAGE_CACHE_DAYS": 90,
+     "PACKAGE_CACHE_ROOT": null,
+     "META_CACHE_EXPIRE": 0,
+     "PROXY_HOST": null,
+     "MODULE_ENABLE": {},
+     "SEARCH_SOURCE": "themoviedb",
+     "RECOGNIZE_SOURCE": "themoviedb",
+     "SCRAP_SOURCE": "themoviedb",
+     "SCRAP_SEASON_IMAGE_TO_ROOT": true,
+     "SCRAP_IMAGE_ALIAS": true,
+     "SCRAP_4K_BACKGROUND": true,
+     "ANIME_GENREIDS": [
+      16
+     ],
+     "TMDB_IMAGE_DOMAIN": "image.tmdb.org",
+     "TMDB_API_DOMAIN": "api.themoviedb.org",
+     "TMDB_LOCALE": "zh",
+     "EMPTY_RESULT_CACHE_TTL": 1800,
+     "TMDB_SCRAP_ORIGINAL_IMAGE": false,
+     "TMDB_API_KEY": "<redacted-default>",
+     "FANART_ENABLE": true,
+     "FANART_LANG": "zh,en",
+     "FANART_API_KEY": "<redacted-default>",
+     "AUTO_UPDATE_RESOURCE": true,
+     "RMT_MEDIAEXT": [
+      ".mp4",
+      ".mkv",
+      ".ts",
+      ".iso",
+      ".rmvb",
+      ".avi",
+      ".mov",
+      ".mpeg",
+      ".mpg",
+      ".wmv",
+      ".3gp",
+      ".asf",
+      ".m4v",
+      ".flv",
+      ".m2ts",
+      ".strm",
+      ".tp",
+      ".f4v"
+     ],
+     "RMT_SUBEXT": [
+      ".srt",
+      ".ass",
+      ".ssa",
+      ".sup"
+     ],
+     "RMT_AUDIOEXT": [
+      ".aac",
+      ".ac3",
+      ".amr",
+      ".caf",
+      ".cda",
+      ".dsf",
+      ".dff",
+      ".kar",
+      ".m4a",
+      ".mp1",
+      ".mp2",
+      ".mp3",
+      ".mid",
+      ".mod",
+      ".mka",
+      ".mpc",
+      ".nsf",
+      ".ogg",
+      ".pcm",
+      ".rmi",
+      ".s3m",
+      ".snd",
+      ".spx",
+      ".tak",
+      ".tta",
+      ".vqf",
+      ".wav",
+      ".wma",
+      ".aifc",
+      ".aiff",
+      ".alac",
+      ".adif",
+      ".adts",
+      ".ape",
+      ".flac",
+      ".midi",
+      ".opus",
+      ".sfalc"
+     ],
+     "MEDIASERVER_SYNC_INTERVAL": 6,
+     "SUBSCRIBE_MODE": "spider",
+     "SUBSCRIBE_RSS_INTERVAL": 30,
+     "SUBSCRIBE_SEARCH": false,
+     "SUBSCRIBE_SEARCH_INTERVAL": 24,
+     "LOCAL_EXISTS_SEARCH": true,
+     "SITEDATA_REFRESH_INTERVAL": 6,
+     "SITE_MESSAGE": true,
+     "NO_CACHE_SITE_KEY": "",
+     "OCR_HOST": "https://movie-pilot.org",
+     "BROWSER_EMULATION": "cloakbrowser",
+     "CLOAKBROWSER_HUMANIZE": true,
+     "CLOAKBROWSER_HUMAN_PRESET": "default",
+     "CLOAKBROWSER_MAX_CONCURRENCY": 3,
+     "CLOAKBROWSER_QUEUE_TIMEOUT": 60,
+     "CLOAKBROWSER_OPERATION_TIMEOUT": 120,
+     "CLOAKBROWSER_CLOSE_TIMEOUT": 5,
+     "FLARESOLVERR_URL": null,
+     "SITE_USER_AGENT": null,
+     "SEARCH_MULTIPLE_NAME": false,
+     "MAX_SEARCH_NAME_LIMIT": 3,
+     "SEARCH_RESOURCE_PAGES": 1,
+     "APP_RESOURCE_SEARCH_ENABLE": true,
+     "TORRENT_TAG": "MOVIEPILOT",
+     "AUTO_DOWNLOAD_USER": null,
+     "DOWNLOAD_TMPEXT": [
+      ".!qb",
+      ".part"
+     ],
+     "MONITOR_NETWORK_FAST_MODE": false,
+     "MONITOR_POLL_DELAY_NETWORK": 0,
+     "MONITOR_RESCAN_DELAYS": "30,120,600,1800",
+     "COOKIECLOUD_ENABLE_LOCAL": false,
+     "COOKIECLOUD_HOST": "https://movie-pilot.org/cookiecloud",
+     "COOKIECLOUD_KEY": null,
+     "COOKIECLOUD_PASSWORD": null,
+     "COOKIECLOUD_AUTH_HEADER": null,
+     "COOKIECLOUD_INTERVAL": 1440,
+     "COOKIECLOUD_BLACKLIST": null,
+     "TRANSFER_THREADS": 1,
+     "TRANSFER_COPY_TRY_REFLINK": true,
+     "FS_PROXY_ENABLED": true,
+     "FS_PROXY_TIMEOUT": 30,
+     "FS_PROXY_STALL_TIMEOUT": 120,
+     "TRANSFER_MAX_FAILED_RETRIES": 3,
+     "TRANSFER_TASK_TIMEOUT": 120,
+     "MOVIE_RENAME_FORMAT": "{{title}}{% if year %} ({{year}}){% endif %}/{{title}}{% if year %} ({{year}}){% endif %}{% if part %}-{{part}}{% endif %}{% if videoFormat %} - {{videoFormat}}{% endif %}{{fileExt}}",
+     "TV_RENAME_FORMAT": "{{title}}{% if year %} ({{year}}){% endif %}/Season {{season}}/{{title}} - {{season_episode}}{% if part %}-{{part}}{% endif %}{% if episode %} - 第 {{episode}} 集{% endif %}{{fileExt}}",
+     "RENAME_FORMAT_S0_NAMES": [
+      "Specials",
+      "SPs"
+     ],
+     "DEFAULT_SUB": "zh-cn",
+     "SCRAP_FOLLOW_TMDB": true,
+     "RECOGNIZE_PLUGIN_FIRST": false,
+     "MEDIA_RECOGNIZE_SHARE": true,
+     "MP_SERVER_HOST": "https://movie-pilot.org",
+     "MEDIA_RECOGNIZE_SHARE_API": null,
+     "PLUGIN_MARKET": "https://github.com/jxxghp/MoviePilot-Plugins",
+     "PLUGIN_AUTO_RELOAD": false,
+     "PLUGIN_INSTALL_FROM_RELEASE": true,
+     "PLUGIN_RELEASE_TIMEOUT": 30,
+     "DEPRECATION_ENABLED": null,
+     "PLUGIN_LOCAL_REPO_PATHS": null,
+     "GITHUB_TOKEN": null,
+     "GITHUB_PROXY": "",
+     "PIP_PROXY": "",
+     "REPO_GITHUB_TOKEN": null,
+     "BIG_MEMORY_MODE": false,
+     "RUST_ACCEL": true,
+     "ENCODING_DETECTION_PERFORMANCE_MODE": true,
+     "ENCODING_DETECTION_MIN_CONFIDENCE": 0.8,
+     "MEMORY_GC_INTERVAL": 30,
+     "SECURITY_IMAGE_DOMAINS": [
+      "image.tmdb.org",
+      "images.tmdb.org",
+      "static-mdb.v.geilijiasu.com",
+      "bing.com",
+      "doubanio.com",
+      "lain.bgm.tv",
+      "bgm.tv",
+      "bangumi.tv",
+      "bangumi.lol",
+      "raw.githubusercontent.com",
+      "github.com",
+      "avatars.githubusercontent.com",
+      "thetvdb.com",
+      "cctvpic.com",
+      "iqiyipic.com",
+      "hdslb.com",
+      "cmvideo.cn",
+      "ykimg.com",
+      "qpic.cn",
+      "anilist.co",
+      "coverartarchive.org",
+      "archive.org",
+      "theaudiodb.com",
+      "commons.wikimedia.org",
+      "upload.wikimedia.org"
+     ],
+     "IMAGE_PROXY_ALLOWED_PRIVATE_RANGES": [],
+     "PASSKEY_REQUIRE_UV": true,
+     "API_DOCS_ENABLE": false,
+     "AGENT_INTERACTIVE_PRIORITY": true,
+     "AGENT_BACKGROUND_DEFER_SECONDS": 30,
+     "SCHEDULER_JOB_TIMEOUT": 3600,
+     "TRANSFER_FAILURE_NOTIFICATION_AGGREGATION": true,
+     "TRANSFER_SUCCESS_NOTIFICATION_AGGREGATION": true,
+     "MCP_KNOWLEDGE_ENABLE": true,
+     "MCP_DATABASE_TOOL_ENABLE": false,
+     "TRANSFER_AI_QUEUE_ENABLE": false,
+     "TRANSFER_WEBHOOK_URL": null,
+     "TRANSFER_WEBHOOK_SECRET": null
+    },
+    "secret_fields": [],
+    "app_env_after": null,
+    "created_paths": [
+     "config/cookies/",
+     "config/logs/",
+     "config/temp/"
+    ]
+   }
+  },
+  {
+   "id": "priority_init_env_dotenv_secrets",
+   "input": {
+    "init": {
+     "PORT": "4"
+    },
+    "env": {
+     "PORT": "1",
+     "NGINX_PORT": "11"
+    },
+    "app_env": "PORT=2\nNGINX_PORT=12\nTZ=Europe/Paris\n",
+    "secrets": {
+     "PORT": "3",
+     "NGINX_PORT": "13",
+     "TZ": "Asia/Tokyo",
+     "HOST": "127.0.0.2"
+    },
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "<tmp>/secrets",
+     "PORT": "1",
+     "NGINX_PORT": "11"
+    }
+   },
+   "output": {
+    "secret_fields": [
+     "HOST",
+     "NGINX_PORT",
+     "PORT",
+     "TZ"
+    ],
+    "app_env_after": "PORT=2\nNGINX_PORT=12\nTZ=Europe/Paris\n",
+    "app_env_mode_after": 420,
+    "created_paths": [
+     "config/cookies/",
+     "config/logs/",
+     "config/temp/"
+    ],
+    "values_diff": {
+     "TZ": "Europe/Paris",
+     "HOST": "127.0.0.2",
+     "PORT": 4,
+     "NGINX_PORT": 11
+    }
+   }
+  },
+  {
+   "id": "priority_env_over_dotenv_over_secrets",
+   "input": {
+    "env": {
+     "PORT": "1"
+    },
+    "app_env": "PORT=2\nNGINX_PORT=12\n",
+    "secrets": {
+     "PORT": "3",
+     "NGINX_PORT": "13",
+     "API_V1_STR": "/api/v9"
+    },
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "<tmp>/secrets",
+     "PORT": "1"
+    }
+   },
+   "output": {
+    "secret_fields": [
+     "API_V1_STR",
+     "NGINX_PORT",
+     "PORT"
+    ],
+    "app_env_after": "PORT=2\nNGINX_PORT=12\n",
+    "app_env_mode_after": 420,
+    "created_paths": [
+     "config/cookies/",
+     "config/logs/",
+     "config/temp/"
+    ],
+    "values_diff": {
+     "API_V1_STR": "/api/v9",
+     "PORT": 1,
+     "NGINX_PORT": 12
+    }
+   }
+  },
+  {
+   "id": "bool_conversions_dotenv",
+   "input": {
+    "app_env": "DEBUG=1\nDEV=yes\nMOVIEPILOT_SAFE_MODE=maybe\nBTRFS_FSID_DEDUP=TRUE\nDB_ECHO=off\nGLOBAL_IMAGE_CACHE=\nFANART_ENABLE=No\nSITE_MESSAGE=0\nSUBSCRIBE_SEARCH=On\n",
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "false"
+    }
+   },
+   "output": {
+    "secret_fields": [],
+    "app_env_after": "DEBUG='True'\nDEV='True'\nMOVIEPILOT_SAFE_MODE='False'\nBTRFS_FSID_DEDUP=TRUE\nDB_ECHO='False'\nGLOBAL_IMAGE_CACHE='False'\nFANART_ENABLE='False'\nSITE_MESSAGE='False'\nSUBSCRIBE_SEARCH='True'\n",
+    "app_env_mode_after": 420,
+    "created_paths": [
+     "config/cookies/",
+     "config/logs/",
+     "config/temp/"
+    ],
+    "values_diff": {
+     "DEBUG": true,
+     "BTRFS_FSID_DEDUP": true,
+     "DEV": true,
+     "FANART_ENABLE": false,
+     "SUBSCRIBE_SEARCH": true,
+     "SITE_MESSAGE": false
+    }
+   }
+  },
+  {
+   "id": "int_conversions_dotenv",
+   "input": {
+    "app_env": "PORT=03001\nNGINX_PORT=abc\nLOG_MAX_FILE_SIZE=1_0\nTEMP_FILE_DAYS=' 5 '\nMEMORY_GC_INTERVAL=1.0\nDB_POOL_RECYCLE=+7\nDB_POOL_TIMEOUT=\nLOG_BACKUP_COUNT=-3\nBATCH_WRITE_SIZE=_1\nASYNC_FILE_QUEUE_SIZE=1__0\n",
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "false"
+    }
+   },
+   "output": {
+    "secret_fields": [],
+    "app_env_after": "PORT='3001'\nNGINX_PORT='3000'\nLOG_MAX_FILE_SIZE='10'\nTEMP_FILE_DAYS='5'\nMEMORY_GC_INTERVAL='30'\nDB_POOL_RECYCLE='7'\nDB_POOL_TIMEOUT='30'\nLOG_BACKUP_COUNT=-3\nBATCH_WRITE_SIZE='50'\nASYNC_FILE_QUEUE_SIZE='1000'\n",
+    "app_env_mode_after": 420,
+    "created_paths": [
+     "config/cookies/",
+     "config/logs/",
+     "config/temp/"
+    ],
+    "values_diff": {
+     "LOG_MAX_FILE_SIZE": 10,
+     "LOG_BACKUP_COUNT": -3,
+     "DB_POOL_RECYCLE": 7,
+     "TEMP_FILE_DAYS": 5
+    }
+   }
+  },
+  {
+   "id": "float_conversions_dotenv",
+   "input": {
+    "app_env": "WRITE_TIMEOUT=1\nENCODING_DETECTION_MIN_CONFIDENCE=abc\n",
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "false"
+    }
+   },
+   "output": {
+    "secret_fields": [],
+    "app_env_after": "WRITE_TIMEOUT='1.0'\nENCODING_DETECTION_MIN_CONFIDENCE='0.8'\n",
+    "app_env_mode_after": 420,
+    "created_paths": [
+     "config/cookies/",
+     "config/logs/",
+     "config/temp/"
+    ],
+    "values_diff": {
+     "WRITE_TIMEOUT": 1.0
+    }
+   }
+  },
+  {
+   "id": "float_exponent_dotenv",
+   "input": {
+    "app_env": "WRITE_TIMEOUT=1e-5\nENCODING_DETECTION_MIN_CONFIDENCE=1_0.5\n",
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "false"
+    }
+   },
+   "output": {
+    "secret_fields": [],
+    "app_env_after": "WRITE_TIMEOUT='1e-05'\nENCODING_DETECTION_MIN_CONFIDENCE='10.5'\n",
+    "app_env_mode_after": 420,
+    "created_paths": [
+     "config/cookies/",
+     "config/logs/",
+     "config/temp/"
+    ],
+    "values_diff": {
+     "WRITE_TIMEOUT": 1e-05,
+     "ENCODING_DETECTION_MIN_CONFIDENCE": 10.5
+    }
+   }
+  },
+  {
+   "id": "float_large_dotenv",
+   "input": {
+    "app_env": "WRITE_TIMEOUT=12345678901234567890\nENCODING_DETECTION_MIN_CONFIDENCE=.5\n",
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "false"
+    }
+   },
+   "output": {
+    "secret_fields": [],
+    "app_env_after": "WRITE_TIMEOUT='1.2345678901234567e+19'\nENCODING_DETECTION_MIN_CONFIDENCE='0.5'\n",
+    "app_env_mode_after": 420,
+    "created_paths": [
+     "config/cookies/",
+     "config/logs/",
+     "config/temp/"
+    ],
+    "values_diff": {
+     "WRITE_TIMEOUT": 1.2345678901234567e+19,
+     "ENCODING_DETECTION_MIN_CONFIDENCE": 0.5
+    }
+   }
+  },
+  {
+   "id": "str_conversions_dotenv",
+   "input": {
+    "app_env": "HOST='  127.0.0.1 '\nTZ=\"Asia/Shanghai \"\nPROJECT_NAME=Movie Pilot\nAPP_DOMAIN=\n",
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "false"
+    }
+   },
+   "output": {
+    "secret_fields": [],
+    "app_env_after": "HOST='127.0.0.1'\nTZ='Asia/Shanghai'\nPROJECT_NAME=Movie Pilot\nAPP_DOMAIN=\n",
+    "app_env_mode_after": 420,
+    "created_paths": [
+     "config/cookies/",
+     "config/logs/",
+     "config/temp/"
+    ],
+    "values_diff": {
+     "PROJECT_NAME": "Movie Pilot",
+     "HOST": "127.0.0.1"
+    }
+   }
+  },
+  {
+   "id": "optional_conversions_dotenv",
+   "input": {
+    "app_env": "PROXY_HOST=\nDEFAULT_SUB=\nGITHUB_PROXY=\nAUTO_DOWNLOAD_USER=' a,b '\nCOOKIECLOUD_ENABLE_LOCAL=y\nCOOKIECLOUD_INTERVAL=\nCOOKIECLOUD_KEY=fake-key\n",
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "false"
+    }
+   },
+   "output": {
+    "secret_fields": [],
+    "app_env_after": "DEFAULT_SUB='zh-cn'\nGITHUB_PROXY=\nAUTO_DOWNLOAD_USER='a,b'\nCOOKIECLOUD_ENABLE_LOCAL=y\nCOOKIECLOUD_INTERVAL='1440'\nCOOKIECLOUD_KEY=fake-key\n",
+    "app_env_mode_after": 420,
+    "created_paths": [
+     "config/cookies/",
+     "config/logs/",
+     "config/temp/"
+    ],
+    "values_diff": {
+     "AUTO_DOWNLOAD_USER": "a,b",
+     "COOKIECLOUD_ENABLE_LOCAL": true,
+     "COOKIECLOUD_KEY": "fake-key"
+    }
+   }
+  },
+  {
+   "id": "optional_int_lax_env",
+   "input": {
+    "env": {
+     "COOKIECLOUD_INTERVAL": " 1_000 ",
+     "COOKIECLOUD_ENABLE_LOCAL": "Off"
+    },
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "false",
+     "COOKIECLOUD_INTERVAL": " 1_000 ",
+     "COOKIECLOUD_ENABLE_LOCAL": "Off"
+    }
+   },
+   "output": {
+    "secret_fields": [],
+    "app_env_after": null,
+    "created_paths": [
+     "config/cookies/",
+     "config/logs/",
+     "config/temp/"
+    ],
+    "values_diff": {
+     "COOKIECLOUD_INTERVAL": 1000
+    }
+   }
+  },
+  {
+   "id": "optional_int_decimal_dotenv",
+   "input": {
+    "app_env": "COOKIECLOUD_INTERVAL=' 2.0 '\n",
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "false"
+    }
+   },
+   "output": {
+    "secret_fields": [],
+    "app_env_after": "COOKIECLOUD_INTERVAL='2.0'\n",
+    "app_env_mode_after": 420,
+    "created_paths": [
+     "config/cookies/",
+     "config/logs/",
+     "config/temp/"
+    ],
+    "values_diff": {
+     "COOKIECLOUD_INTERVAL": 2
+    }
+   }
+  },
+  {
+   "id": "optional_bool_invalid_is_error",
+   "input": {
+    "env": {
+     "COOKIECLOUD_ENABLE_LOCAL": "maybe"
+    },
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "false",
+     "COOKIECLOUD_ENABLE_LOCAL": "maybe"
+    }
+   },
+   "output": {
+    "error": {
+     "kind": "ValidationError",
+     "fields": [
+      "COOKIECLOUD_ENABLE_LOCAL"
+     ]
+    },
+    "app_env_after": null,
+    "created_paths": []
+   }
+  },
+  {
+   "id": "optional_int_invalid_is_error",
+   "input": {
+    "app_env": "COOKIECLOUD_INTERVAL=1.5\n",
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "false"
+    }
+   },
+   "output": {
+    "error": {
+     "kind": "ValidationError",
+     "fields": [
+      "COOKIECLOUD_INTERVAL"
+     ]
+    },
+    "app_env_after": "COOKIECLOUD_INTERVAL=1.5\n",
+    "app_env_mode_after": 420,
+    "created_paths": []
+   }
+  },
+  {
+   "id": "constraint_ge_is_error",
+   "input": {
+    "env": {
+     "API_WORKERS": "0"
+    },
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "false",
+     "API_WORKERS": "0"
+    }
+   },
+   "output": {
+    "error": {
+     "kind": "ValidationError",
+     "fields": [
+      "API_WORKERS"
+     ]
+    },
+    "app_env_after": null,
+    "created_paths": []
+   }
+  },
+  {
+   "id": "constraint_error_after_writeback",
+   "input": {
+    "app_env": "DEBUG=1\nPLUGIN_RELEASE_TIMEOUT=301\nCLOAKBROWSER_MAX_CONCURRENCY=0\n",
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "false"
+    }
+   },
+   "output": {
+    "error": {
+     "kind": "ValidationError",
+     "fields": [
+      "CLOAKBROWSER_MAX_CONCURRENCY",
+      "PLUGIN_RELEASE_TIMEOUT"
+     ]
+    },
+    "app_env_after": "DEBUG='True'\nPLUGIN_RELEASE_TIMEOUT=301\nCLOAKBROWSER_MAX_CONCURRENCY=0\n",
+    "app_env_mode_after": 420,
+    "created_paths": []
+   }
+  },
+  {
+   "id": "lists_json",
+   "input": {
+    "app_env": "RMT_SUBEXT=[\".srt\", \".ASS\"]\nANIME_GENREIDS=[\"16\", 7, 8.0, true]\nDOWNLOAD_TMPEXT='[]'\nSECURITY_IMAGE_DOMAINS=[\"例子.cn\"]\n",
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "false"
+    }
+   },
+   "output": {
+    "secret_fields": [],
+    "app_env_after": "RMT_SUBEXT=[\".srt\", \".ASS\"]\nANIME_GENREIDS=[\"16\", 7, 8.0, true]\nDOWNLOAD_TMPEXT='[]'\nSECURITY_IMAGE_DOMAINS=[\"例子.cn\"]\n",
+    "app_env_mode_after": 420,
+    "created_paths": [
+     "config/cookies/",
+     "config/logs/",
+     "config/temp/"
+    ],
+    "values_diff": {
+     "ANIME_GENREIDS": [
+      16,
+      7,
+      8,
+      1
+     ],
+     "RMT_SUBEXT": [
+      ".srt",
+      ".ASS"
+     ],
+     "DOWNLOAD_TMPEXT": [],
+     "SECURITY_IMAGE_DOMAINS": [
+      "例子.cn"
+     ]
+    }
+   }
+  },
+  {
+   "id": "list_comma_env_is_error",
+   "input": {
+    "env": {
+     "RMT_SUBEXT": ".a,.b"
+    },
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "false",
+     "RMT_SUBEXT": ".a,.b"
+    }
+   },
+   "output": {
+    "error": {
+     "kind": "SettingsError",
+     "field": "RMT_SUBEXT",
+     "source": "EnvSettingsSource"
+    },
+    "app_env_after": null,
+    "created_paths": []
+   }
+  },
+  {
+   "id": "list_empty_env_is_error",
+   "input": {
+    "env": {
+     "ALLOWED_HOSTS": ""
+    },
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "false",
+     "ALLOWED_HOSTS": ""
+    }
+   },
+   "output": {
+    "error": {
+     "kind": "SettingsError",
+     "field": "ALLOWED_HOSTS",
+     "source": "EnvSettingsSource"
+    },
+    "app_env_after": null,
+    "created_paths": []
+   }
+  },
+  {
+   "id": "list_comma_dotenv_is_error",
+   "input": {
+    "app_env": "DEBUG=1\nRMT_SUBEXT=.a\n",
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "false"
+    }
+   },
+   "output": {
+    "error": {
+     "kind": "SettingsError",
+     "field": "RMT_SUBEXT",
+     "source": "DotEnvSettingsSource"
+    },
+    "app_env_after": "DEBUG=1\nRMT_SUBEXT=.a\n",
+    "app_env_mode_after": 420,
+    "created_paths": []
+   }
+  },
+  {
+   "id": "list_item_type_is_error",
+   "input": {
+    "app_env": "ALLOWED_HOSTS=[1]\n",
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "false"
+    }
+   },
+   "output": {
+    "error": {
+     "kind": "ValidationError",
+     "fields": [
+      "ALLOWED_HOSTS"
+     ]
+    },
+    "app_env_after": "ALLOWED_HOSTS=[1]\n",
+    "app_env_mode_after": 420,
+    "created_paths": []
+   }
+  },
+  {
+   "id": "list_not_array_is_error",
+   "input": {
+    "env": {
+     "ALLOWED_HOSTS": "\"*\""
+    },
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "false",
+     "ALLOWED_HOSTS": "\"*\""
+    }
+   },
+   "output": {
+    "error": {
+     "kind": "ValidationError",
+     "fields": [
+      "ALLOWED_HOSTS"
+     ]
+    },
+    "app_env_after": null,
+    "created_paths": []
+   }
+  },
+  {
+   "id": "env_error_before_dotenv_error",
+   "input": {
+    "env": {
+     "RMT_AUDIOEXT": "x"
+    },
+    "app_env": "RMT_SUBEXT=x\n",
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "false",
+     "RMT_AUDIOEXT": "x"
+    }
+   },
+   "output": {
+    "error": {
+     "kind": "SettingsError",
+     "field": "RMT_AUDIOEXT",
+     "source": "EnvSettingsSource"
+    },
+    "app_env_after": "RMT_SUBEXT=x\n",
+    "app_env_mode_after": 420,
+    "created_paths": []
+   }
+  },
+  {
+   "id": "dicts_deep_merge",
+   "input": {
+    "env": {
+     "MODULE_ENABLE": "{\"a\": true, \"c\": \"yes\"}",
+     "DB_CONNECT_ARGS": "{\"x\": {\"y\": 1}, \"n\": null}"
+    },
+    "app_env": "MODULE_ENABLE={\"b\": false, \"a\": false}\nDB_CONNECT_ARGS={\"x\": {\"z\": 2}, \"w\": 3.5}\n",
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "false",
+     "MODULE_ENABLE": "{\"a\": true, \"c\": \"yes\"}",
+     "DB_CONNECT_ARGS": "{\"x\": {\"y\": 1}, \"n\": null}"
+    }
+   },
+   "output": {
+    "secret_fields": [],
+    "app_env_after": "MODULE_ENABLE={\"b\": false, \"a\": false}\nDB_CONNECT_ARGS={\"x\": {\"z\": 2}, \"w\": 3.5}\n",
+    "app_env_mode_after": 420,
+    "created_paths": [
+     "config/cookies/",
+     "config/logs/",
+     "config/temp/"
+    ],
+    "values_diff": {
+     "DB_CONNECT_ARGS": {
+      "x": {
+       "z": 2,
+       "y": 1
+      },
+      "w": 3.5,
+      "n": null
+     },
+     "MODULE_ENABLE": {
+      "b": false,
+      "a": true,
+      "c": true
+     }
+    }
+   }
+  },
+  {
+   "id": "dict_value_type_is_error",
+   "input": {
+    "app_env": "MODULE_ENABLE={\"a\": 2}\n",
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "false"
+    }
+   },
+   "output": {
+    "error": {
+     "kind": "ValidationError",
+     "fields": [
+      "MODULE_ENABLE"
+     ]
+    },
+    "app_env_after": "MODULE_ENABLE={\"a\": 2}\n",
+    "app_env_mode_after": 420,
+    "created_paths": []
+   }
+  },
+  {
+   "id": "media_sources_dotenv",
+   "input": {
+    "app_env": "SEARCH_SOURCE=bangumi, douban ,IMDB\nRECOGNIZE_SOURCE=tvdb\nSCRAP_SOURCE=themoviedb\n",
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "false"
+    }
+   },
+   "output": {
+    "secret_fields": [],
+    "app_env_after": "SEARCH_SOURCE='douban'\nRECOGNIZE_SOURCE='themoviedb'\nSCRAP_SOURCE=themoviedb\n",
+    "app_env_mode_after": 420,
+    "created_paths": [
+     "config/cookies/",
+     "config/logs/",
+     "config/temp/"
+    ],
+    "values_diff": {
+     "SEARCH_SOURCE": "douban"
+    }
+   }
+  },
+  {
+   "id": "api_token_short_dotenv",
+   "input": {
+    "app_env": "API_TOKEN=short\n",
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "false"
+    }
+   },
+   "output": {
+    "secret_fields": [],
+    "app_env_after": "API_TOKEN='<token_urlsafe:16>'\n",
+    "app_env_mode_after": 420,
+    "created_paths": [
+     "config/cookies/",
+     "config/logs/",
+     "config/temp/"
+    ],
+    "values_diff": {
+     "API_TOKEN": "<token_urlsafe:16>"
+    }
+   }
+  },
+  {
+   "id": "api_token_strip_dotenv",
+   "input": {
+    "app_env": "API_TOKEN=' fake-token-abcdefghijkl '\n",
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "false"
+    }
+   },
+   "output": {
+    "secret_fields": [],
+    "app_env_after": "API_TOKEN='fake-token-abcdefghijkl'\n",
+    "app_env_mode_after": 420,
+    "created_paths": [
+     "config/cookies/",
+     "config/logs/",
+     "config/temp/"
+    ],
+    "values_diff": {
+     "API_TOKEN": "fake-token-abcdefghijkl"
+    }
+   }
+  },
+  {
+   "id": "api_token_empty_dotenv",
+   "input": {
+    "app_env": "API_TOKEN=\n",
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "false"
+    }
+   },
+   "output": {
+    "secret_fields": [],
+    "app_env_after": "API_TOKEN=\n",
+    "app_env_mode_after": 420,
+    "created_paths": [
+     "config/cookies/",
+     "config/logs/",
+     "config/temp/"
+    ],
+    "values_diff": {
+     "API_TOKEN": ""
+    }
+   }
+  },
+  {
+   "id": "api_token_short_env",
+   "input": {
+    "env": {
+     "API_TOKEN": "short"
+    },
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "false",
+     "API_TOKEN": "short"
+    }
+   },
+   "output": {
+    "secret_fields": [],
+    "app_env_after": null,
+    "created_paths": [
+     "config/cookies/",
+     "config/logs/",
+     "config/temp/"
+    ],
+    "values_diff": {
+     "API_TOKEN": "<token_urlsafe:16>"
+    }
+   }
+  },
+  {
+   "id": "env_invalid_falls_back_without_write",
+   "input": {
+    "env": {
+     "PORT": "abc",
+     "DEBUG": "maybe",
+     "HOST": " 0.0.0.0 "
+    },
+    "app_env": "TZ=UTC\n",
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "false",
+     "PORT": "abc",
+     "DEBUG": "maybe",
+     "HOST": " 0.0.0.0 "
+    }
+   },
+   "output": {
+    "secret_fields": [],
+    "app_env_after": "TZ=UTC\n",
+    "app_env_mode_after": 420,
+    "created_paths": [
+     "config/cookies/",
+     "config/logs/",
+     "config/temp/"
+    ],
+    "values_diff": {
+     "TZ": "UTC"
+    }
+   }
+  },
+  {
+   "id": "secrets_values",
+   "input": {
+    "secrets": {
+     "PORT": "4000\n",
+     "DEBUG": "yes",
+     "TZ": "  Europe/Berlin  ",
+     "RMT_SUBEXT": "[\".x\"]",
+     "COOKIECLOUD_INTERVAL": "1_0",
+     "DB_CONNECT_ARGS": "{\"a\": 1}",
+     "SECRET_KEY": "﻿fake-secret-key-from-file\r\n",
+     "API_TOKEN": "fake-api-token-0123456789",
+     "debug": "true",
+     "UNKNOWN_FIELD": "1"
+    },
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "<tmp>/secrets"
+    }
+   },
+   "output": {
+    "secret_fields": [
+     "API_TOKEN",
+     "COOKIECLOUD_INTERVAL",
+     "DB_CONNECT_ARGS",
+     "DEBUG",
+     "PORT",
+     "RMT_SUBEXT",
+     "SECRET_KEY",
+     "TZ"
+    ],
+    "app_env_after": null,
+    "created_paths": [
+     "config/cookies/",
+     "config/logs/",
+     "config/temp/"
+    ],
+    "values_diff": {
+     "DEBUG": true,
+     "TZ": "Europe/Berlin",
+     "PORT": 4000,
+     "SECRET_KEY": "fake-secret-key-from-file",
+     "API_TOKEN": "fake-api-token-0123456789",
+     "DB_CONNECT_ARGS": {
+      "a": 1
+     },
+     "RMT_SUBEXT": [
+      ".x"
+     ],
+     "COOKIECLOUD_INTERVAL": 10
+    }
+   }
+  },
+  {
+   "id": "secrets_invalid_are_skipped",
+   "input": {
+    "secrets": {
+     "DEBUG": "maybe",
+     "PORT": "",
+     "API_TOKEN": "short",
+     "MODULE_ENABLE": "notjson",
+     "API_WORKERS": "0",
+     "ALLOWED_HOSTS": "[1]",
+     "HOST": "   ",
+     "NGINX_PORT": "1.5"
+    },
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "<tmp>/secrets"
+    }
+   },
+   "output": {
+    "secret_fields": [
+     "ALLOWED_HOSTS",
+     "API_TOKEN",
+     "API_WORKERS",
+     "DEBUG",
+     "HOST",
+     "MODULE_ENABLE",
+     "NGINX_PORT",
+     "PORT"
+    ],
+    "app_env_after": null,
+    "created_paths": [
+     "config/cookies/",
+     "config/logs/",
+     "config/temp/"
+    ],
+    "values_diff": {}
+   }
+  },
+  {
+   "id": "secrets_shadowed_and_protected",
+   "input": {
+    "app_env": "DEBUG=1\nSUPERUSER=from-env-file\nPORT=03002\n",
+    "secrets": {
+     "DEBUG": "false",
+     "SUPERUSER": "from-secret",
+     "PORT": "abc"
+    },
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "<tmp>/secrets"
+    }
+   },
+   "output": {
+    "secret_fields": [
+     "DEBUG",
+     "PORT",
+     "SUPERUSER"
+    ],
+    "app_env_after": "DEBUG=1\nSUPERUSER=from-env-file\nPORT=03002\n",
+    "app_env_mode_after": 420,
+    "created_paths": [
+     "config/cookies/",
+     "config/logs/",
+     "config/temp/"
+    ],
+    "values_diff": {
+     "DEBUG": true,
+     "PORT": 3002,
+     "SUPERUSER": "from-env-file"
+    }
+   }
+  },
+  {
+   "id": "secrets_subdirectory_entry",
+   "input": {
+    "secrets": {
+     "PORT/": null,
+     "HOST": "127.0.0.3"
+    },
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "<tmp>/secrets"
+    }
+   },
+   "output": {
+    "secret_fields": [
+     "HOST",
+     "PORT"
+    ],
+    "app_env_after": null,
+    "created_paths": [
+     "config/cookies/",
+     "config/logs/",
+     "config/temp/"
+    ],
+    "values_diff": {
+     "HOST": "127.0.0.3"
+    }
+   }
+  },
+  {
+   "id": "secrets_dir_is_file",
+   "input": {
+    "secrets_file": true,
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "<tmp>/secrets"
+    }
+   },
+   "output": {
+    "secret_fields": [],
+    "app_env_after": null,
+    "created_paths": [
+     "config/cookies/",
+     "config/logs/",
+     "config/temp/"
+    ],
+    "values_diff": {}
+   }
+  },
+  {
+   "id": "secrets_dir_missing",
+   "input": {
+    "env": {
+     "MOVIEPILOT_SECRETS_DIR": "<tmp>/missing"
+    },
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "<tmp>/missing"
+    }
+   },
+   "output": {
+    "secret_fields": [],
+    "app_env_after": null,
+    "created_paths": [
+     "config/cookies/",
+     "config/logs/",
+     "config/temp/"
+    ],
+    "values_diff": {}
+   }
+  },
+  {
+   "id": "secrets_disabled_empty",
+   "input": {
+    "env": {
+     "MOVIEPILOT_SECRETS_DIR": "",
+     "SECRETS_DIR": "<tmp>/secrets"
+    },
+    "secrets": {
+     "PORT": "4000"
+    },
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "",
+     "SECRETS_DIR": "<tmp>/secrets"
+    }
+   },
+   "output": {
+    "secret_fields": [],
+    "app_env_after": null,
+    "created_paths": [
+     "config/cookies/",
+     "config/logs/",
+     "config/temp/"
+    ],
+    "values_diff": {}
+   }
+  },
+  {
+   "id": "secrets_fallback_dir",
+   "input": {
+    "env": {
+     "MOVIEPILOT_SECRETS_DIR": null,
+     "SECRETS_DIR": " <tmp>/secrets "
+    },
+    "secrets": {
+     "PORT": "4000"
+    },
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "SECRETS_DIR": " <tmp>/secrets "
+    }
+   },
+   "output": {
+    "secret_fields": [
+     "PORT"
+    ],
+    "app_env_after": null,
+    "created_paths": [
+     "config/cookies/",
+     "config/logs/",
+     "config/temp/"
+    ],
+    "values_diff": {
+     "PORT": 4000
+    }
+   }
+  },
+  {
+   "id": "secrets_disabled_off",
+   "input": {
+    "env": {
+     "MOVIEPILOT_SECRETS_DIR": " OFF "
+    },
+    "secrets": {
+     "PORT": "4000"
+    },
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": " OFF "
+    }
+   },
+   "output": {
+    "secret_fields": [],
+    "app_env_after": null,
+    "created_paths": [
+     "config/cookies/",
+     "config/logs/",
+     "config/temp/"
+    ],
+    "values_diff": {}
+   }
+  },
+  {
+   "id": "secrets_tilde_dir",
+   "input": {
+    "env": {
+     "MOVIEPILOT_SECRETS_DIR": "~/sec"
+    },
+    "home_secrets": {
+     "PORT": "4001"
+    },
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "~/sec"
+    }
+   },
+   "output": {
+    "secret_fields": [
+     "PORT"
+    ],
+    "app_env_after": null,
+    "created_paths": [
+     "config/cookies/",
+     "config/logs/",
+     "config/temp/"
+    ],
+    "values_diff": {
+     "PORT": 4001
+    }
+   }
+  },
+  {
+   "id": "dotenv_syntax",
+   "input": {
+    "env": {
+     "FAKE_BASE": "/srv"
+    },
+    "app_env": "# comment\nexport TZ=${FAKE_BASE}/x\nPROJECT_NAME='${FAKE_BASE}'\nAPP_DOMAIN=\"a\\nb\\t\\\"c\\\"\" # trailing\nTMDB_LOCALE=en # comment\nSUPERUSER=a#b\nAUTH_SITE='it\\'s \\\\ ok'\nbadline\nLOG_LEVEL\n  'FRONTEND_PATH' = /web \nOCR_HOST=${MISSING:-http://fallback}\nMP_SERVER_HOST=${TMDB_LOCALE}/${MISSING}\nTORRENT_TAG=\"multi\nline\"\nFANART_LANG=x\nFANART_LANG=y\n",
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "false",
+     "FAKE_BASE": "/srv"
+    }
+   },
+   "output": {
+    "secret_fields": [],
+    "app_env_after": "# comment\nexport TZ=${FAKE_BASE}/x\nPROJECT_NAME='${FAKE_BASE}'\nAPP_DOMAIN=\"a\\nb\\t\\\"c\\\"\" # trailing\nTMDB_LOCALE=en # comment\nSUPERUSER=a#b\nAUTH_SITE='it\\'s \\\\ ok'\nbadline\nLOG_LEVEL\n  'FRONTEND_PATH' = /web \nOCR_HOST=${MISSING:-http://fallback}\nMP_SERVER_HOST=${TMDB_LOCALE}/${MISSING}\nTORRENT_TAG=\"multi\nline\"\nFANART_LANG=x\nFANART_LANG=y\n",
+    "app_env_mode_after": 420,
+    "created_paths": [
+     "config/cookies/",
+     "config/logs/",
+     "config/temp/"
+    ],
+    "values_diff": {
+     "PROJECT_NAME": "/srv",
+     "APP_DOMAIN": "a\nb\t\"c\"",
+     "FRONTEND_PATH": "/web",
+     "TZ": "/srv/x",
+     "SUPERUSER": "a#b",
+     "AUTH_SITE": "it's \\ ok",
+     "TMDB_LOCALE": "en",
+     "FANART_LANG": "y",
+     "OCR_HOST": "http://fallback",
+     "TORRENT_TAG": "multi\nline",
+     "MP_SERVER_HOST": "en/"
+    }
+   }
+  },
+  {
+   "id": "dotenv_bom_crlf_rewritten",
+   "input": {
+    "app_env": "﻿DEBUG=1\r\nHOST=a\rTZ=b\r\n",
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "false"
+    }
+   },
+   "output": {
+    "secret_fields": [],
+    "app_env_after": "DEBUG='True'\nHOST=a\nTZ=b\n",
+    "app_env_mode_after": 420,
+    "created_paths": [
+     "config/cookies/",
+     "config/logs/",
+     "config/temp/"
+    ],
+    "values_diff": {
+     "DEBUG": true,
+     "TZ": "b",
+     "HOST": "a"
+    }
+   }
+  },
+  {
+   "id": "dotenv_unknown_keys_ignored",
+   "input": {
+    "app_env": "FOO=1\nport=9\nDB_TYPE=postgresql\n",
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "false"
+    }
+   },
+   "output": {
+    "secret_fields": [],
+    "app_env_after": "FOO=1\nport=9\nDB_TYPE=postgresql\n",
+    "app_env_mode_after": 420,
+    "created_paths": [
+     "config/cookies/",
+     "config/logs/",
+     "config/temp/"
+    ],
+    "values_diff": {}
+   }
+  },
+  {
+   "id": "db_type_env_sqlite",
+   "input": {
+    "env": {
+     "DB_TYPE": " SQLite "
+    },
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "false",
+     "DB_TYPE": " SQLite "
+    }
+   },
+   "output": {
+    "error": {
+     "kind": "UnsupportedDatabaseTypeError",
+     "message": "MoviePilot 已不再支持 DB_TYPE=SQLite，数据库只支持 PostgreSQL。请按 docs/postgresql-setup.md 准备 PostgreSQL 并迁移数据，配置 DB_POSTGRESQL_* 连接参数后，删除 app.env 或环境变量中的 DB_TYPE（或改为 postgresql）再启动。"
+    },
+    "app_env_after": null,
+    "created_paths": []
+   }
+  },
+  {
+   "id": "db_type_env_postgresql",
+   "input": {
+    "env": {
+     "DB_TYPE": " PostgreSQL "
+    },
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "false",
+     "DB_TYPE": " PostgreSQL "
+    }
+   },
+   "output": {
+    "secret_fields": [],
+    "app_env_after": null,
+    "created_paths": [
+     "config/cookies/",
+     "config/logs/",
+     "config/temp/"
+    ],
+    "values_diff": {}
+   }
+  },
+  {
+   "id": "db_type_env_empty_overrides_file",
+   "input": {
+    "env": {
+     "DB_TYPE": ""
+    },
+    "app_env": "DB_TYPE=sqlite\n",
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "false",
+     "DB_TYPE": ""
+    }
+   },
+   "output": {
+    "secret_fields": [],
+    "app_env_after": "DB_TYPE=sqlite\n",
+    "app_env_mode_after": 420,
+    "created_paths": [
+     "config/cookies/",
+     "config/logs/",
+     "config/temp/"
+    ],
+    "values_diff": {}
+   }
+  },
+  {
+   "id": "db_type_file_sqlite",
+   "input": {
+    "app_env": "DB_TYPE=sqlite\n",
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "false"
+    }
+   },
+   "output": {
+    "error": {
+     "kind": "UnsupportedDatabaseTypeError",
+     "message": "MoviePilot 已不再支持 DB_TYPE=sqlite，数据库只支持 PostgreSQL。请按 docs/postgresql-setup.md 准备 PostgreSQL 并迁移数据，配置 DB_POSTGRESQL_* 连接参数后，删除 app.env 或环境变量中的 DB_TYPE（或改为 postgresql）再启动。"
+    },
+    "app_env_after": "DB_TYPE=sqlite\n",
+    "app_env_mode_after": 420,
+    "created_paths": []
+   }
+  },
+  {
+   "id": "db_type_file_without_value",
+   "input": {
+    "app_env": "DB_TYPE\n",
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "false"
+    }
+   },
+   "output": {
+    "secret_fields": [],
+    "app_env_after": "DB_TYPE\n",
+    "app_env_mode_after": 420,
+    "created_paths": [
+     "config/cookies/",
+     "config/logs/",
+     "config/temp/"
+    ],
+    "values_diff": {}
+   }
+  },
+  {
+   "id": "db_type_file_interpolated",
+   "input": {
+    "env": {
+     "FAKE_DB": "MySQL"
+    },
+    "app_env": "DB_TYPE=${FAKE_DB}\n",
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "false",
+     "FAKE_DB": "MySQL"
+    }
+   },
+   "output": {
+    "error": {
+     "kind": "UnsupportedDatabaseTypeError",
+     "message": "MoviePilot 已不再支持 DB_TYPE=MySQL，数据库只支持 PostgreSQL。请按 docs/postgresql-setup.md 准备 PostgreSQL 并迁移数据，配置 DB_POSTGRESQL_* 连接参数后，删除 app.env 或环境变量中的 DB_TYPE（或改为 postgresql）再启动。"
+    },
+    "app_env_after": "DB_TYPE=${FAKE_DB}\n",
+    "app_env_mode_after": 420,
+    "created_paths": []
+   }
+  },
+  {
+   "id": "config_dir_from_dotenv",
+   "input": {
+    "app_env": "CONFIG_DIR=<tmp>/other\nDEBUG=1\n",
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "false"
+    }
+   },
+   "output": {
+    "secret_fields": [],
+    "app_env_after": "CONFIG_DIR=<tmp>/other\nDEBUG='True'\n",
+    "app_env_mode_after": 420,
+    "created_paths": [
+     "config/cookies/",
+     "config/logs/",
+     "config/temp/"
+    ],
+    "values_diff": {
+     "DEBUG": true
+    }
+   }
+  },
+  {
+   "id": "update_basic",
+   "input": {
+    "app_env": "# keep me\nTZ=UTC\nPORT=3005 # inline\nexport HOST=127.0.0.1\n",
+    "updates": [
+     [
+      "PORT",
+      "8080"
+     ],
+     [
+      "PORT",
+      8080
+     ],
+     [
+      "PORT",
+      "abc"
+     ],
+     [
+      "NGINX_PORT",
+      3000
+     ],
+     [
+      "DEBUG",
+      true
+     ],
+     [
+      "DEV",
+      "yes"
+     ],
+     [
+      "DB_ECHO",
+      "maybe"
+     ],
+     [
+      "HOST",
+      " 0.0.0.0 "
+     ],
+     [
+      "TZ",
+      null
+     ],
+     [
+      "NOT_A_FIELD",
+      1
+     ],
+     [
+      "CONFIG_PATH",
+      "/x"
+     ],
+     [
+      "update_setting",
+      1
+     ],
+     [
+      "WRITE_TIMEOUT",
+      2
+     ],
+     [
+      "ENCODING_DETECTION_MIN_CONFIDENCE",
+      "1e-5"
+     ],
+     [
+      "TMDB_LOCALE",
+      "a'b\\c"
+     ],
+     [
+      "COOKIECLOUD_INTERVAL",
+      ""
+     ],
+     [
+      "COOKIECLOUD_INTERVAL",
+      "5"
+     ],
+     [
+      "DEFAULT_SUB",
+      null
+     ],
+     [
+      "PROXY_HOST",
+      "http://127.0.0.1:7890"
+     ],
+     [
+      "PROXY_HOST",
+      ""
+     ],
+     [
+      "SEARCH_SOURCE",
+      "bangumi,douban"
+     ],
+     [
+      "RECOGNIZE_SOURCE",
+      ""
+     ],
+     [
+      "RMT_SUBEXT",
+      [
+       ".a",
+       "é",
+       "中"
+      ]
+     ],
+     [
+      "MODULE_ENABLE",
+      {
+       "b": true,
+       "a": false
+      }
+     ],
+     [
+      "DB_CONNECT_ARGS",
+      {
+       "statement_cache_size": 0,
+       "x": [
+        1,
+        2.5,
+        null
+       ]
+      }
+     ],
+     [
+      "ANIME_GENREIDS",
+      null
+     ],
+     [
+      "COOKIECLOUD_ENABLE_LOCAL",
+      "true"
+     ],
+     [
+      "PORT",
+      3001.0
+     ],
+     [
+      "DEBUG",
+      1
+     ]
+    ],
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "false"
+    }
+   },
+   "output": {
+    "secret_fields": [],
+    "updates": [
+     {
+      "key": "PORT",
+      "value": "8080",
+      "success": true,
+      "message": ""
+     },
+     {
+      "key": "PORT",
+      "value": 8080,
+      "success": null,
+      "message": ""
+     },
+     {
+      "key": "PORT",
+      "value": "abc",
+      "success": true,
+      "message": "配置项 'PORT' 的值 'abc' 无效，已替换为 '3001'"
+     },
+     {
+      "key": "NGINX_PORT",
+      "value": 3000,
+      "success": null,
+      "message": ""
+     },
+     {
+      "key": "DEBUG",
+      "value": true,
+      "success": true,
+      "message": ""
+     },
+     {
+      "key": "DEV",
+      "value": "yes",
+      "success": true,
+      "message": "配置项 'DEV' 的值 'yes' 无效，已替换为 'True'"
+     },
+     {
+      "key": "DB_ECHO",
+      "value": "maybe",
+      "success": true,
+      "message": "配置项 'DB_ECHO' 的值 'maybe' 无效，已替换为 'False'"
+     },
+     {
+      "key": "HOST",
+      "value": " 0.0.0.0 ",
+      "success": true,
+      "message": "配置项 'HOST' 的值 ' 0.0.0.0 ' 无效，已替换为 '0.0.0.0'"
+     },
+     {
+      "key": "TZ",
+      "value": null,
+      "success": true,
+      "message": ""
+     },
+     {
+      "key": "NOT_A_FIELD",
+      "value": 1,
+      "success": false,
+      "message": "配置项 'NOT_A_FIELD' 不存在"
+     },
+     {
+      "key": "CONFIG_PATH",
+      "value": "/x",
+      "success": false,
+      "message": "配置项 'CONFIG_PATH' 不存在"
+     },
+     {
+      "key": "update_setting",
+      "value": 1,
+      "success": false,
+      "message": "配置项 'update_setting' 不存在"
+     },
+     {
+      "key": "WRITE_TIMEOUT",
+      "value": 2,
+      "success": true,
+      "message": "配置项 'WRITE_TIMEOUT' 的值 '2' 无效，已替换为 '2.0'"
+     },
+     {
+      "key": "ENCODING_DETECTION_MIN_CONFIDENCE",
+      "value": "1e-5",
+      "success": true,
+      "message": "配置项 'ENCODING_DETECTION_MIN_CONFIDENCE' 的值 '1e-5' 无效，已替换为 '1e-05'"
+     },
+     {
+      "key": "TMDB_LOCALE",
+      "value": "a'b\\c",
+      "success": true,
+      "message": ""
+     },
+     {
+      "key": "COOKIECLOUD_INTERVAL",
+      "value": "",
+      "success": true,
+      "message": "配置项 'COOKIECLOUD_INTERVAL' 的值 '' 无效，已替换为 '1440'"
+     },
+     {
+      "key": "COOKIECLOUD_INTERVAL",
+      "value": "5",
+      "success": true,
+      "message": ""
+     },
+     {
+      "key": "DEFAULT_SUB",
+      "value": null,
+      "success": true,
+      "message": ""
+     },
+     {
+      "key": "PROXY_HOST",
+      "value": "http://127.0.0.1:7890",
+      "success": true,
+      "message": ""
+     },
+     {
+      "key": "PROXY_HOST",
+      "value": "",
+      "success": true,
+      "message": "配置项 'PROXY_HOST' 的值 '' 无效，已替换为 'None'"
+     },
+     {
+      "key": "SEARCH_SOURCE",
+      "value": "bangumi,douban",
+      "success": true,
+      "message": "配置项 'SEARCH_SOURCE' 的值 'bangumi,douban' 无效，已替换为 'douban'"
+     },
+     {
+      "key": "RECOGNIZE_SOURCE",
+      "value": "",
+      "success": true,
+      "message": "配置项 'RECOGNIZE_SOURCE' 的值 '' 无效，已替换为 'themoviedb'"
+     },
+     {
+      "key": "RMT_SUBEXT",
+      "value": [
+       ".a",
+       "é",
+       "中"
+      ],
+      "success": true,
+      "message": ""
+     },
+     {
+      "key": "MODULE_ENABLE",
+      "value": {
+       "b": true,
+       "a": false
+      },
+      "success": true,
+      "message": ""
+     },
+     {
+      "key": "DB_CONNECT_ARGS",
+      "value": {
+       "statement_cache_size": 0,
+       "x": [
+        1,
+        2.5,
+        null
+       ]
+      },
+      "success": true,
+      "message": ""
+     },
+     {
+      "key": "ANIME_GENREIDS",
+      "value": null,
+      "success": true,
+      "message": ""
+     },
+     {
+      "key": "COOKIECLOUD_ENABLE_LOCAL",
+      "value": "true",
+      "success": true,
+      "message": ""
+     },
+     {
+      "key": "PORT",
+      "value": 3001.0,
+      "success": true,
+      "message": "配置项 'PORT' 的值 '3001.0' 无效，已替换为 '3001'"
+     },
+     {
+      "key": "DEBUG",
+      "value": 1,
+      "success": true,
+      "message": "配置项 'DEBUG' 的值 '1' 无效，已替换为 'True'"
+     }
+    ],
+    "app_env_after": "# keep me\nTZ='Asia/Shanghai'\nPORT='3001'\nHOST='0.0.0.0'\nDEBUG='True'\nDEV='True'\nDB_ECHO='False'\nWRITE_TIMEOUT='2.0'\nENCODING_DETECTION_MIN_CONFIDENCE='1e-05'\nTMDB_LOCALE='a\\'b\\\\c'\nCOOKIECLOUD_INTERVAL='5'\nDEFAULT_SUB='zh-cn'\nSEARCH_SOURCE='douban'\nRECOGNIZE_SOURCE='themoviedb'\nRMT_SUBEXT='[\".a\", \"\\\\u00e9\", \"\\\\u4e2d\"]'\nMODULE_ENABLE='{\"b\": true, \"a\": false}'\nDB_CONNECT_ARGS='{\"statement_cache_size\": 0, \"x\": [1, 2.5, null]}'\nANIME_GENREIDS='[16]'\nCOOKIECLOUD_ENABLE_LOCAL='true'\n",
+    "app_env_mode_after": 420,
+    "created_paths": [
+     "config/cookies/",
+     "config/logs/",
+     "config/temp/"
+    ],
+    "values_diff": {
+     "TZ": "UTC",
+     "HOST": "127.0.0.1",
+     "PORT": 3005
+    },
+    "values_after_update_diff": {
+     "DEBUG": true,
+     "WRITE_TIMEOUT": 2.0,
+     "DEV": true,
+     "DB_CONNECT_ARGS": {
+      "statement_cache_size": 0,
+      "x": [
+       1,
+       2.5,
+       null
+      ]
+     },
+     "MODULE_ENABLE": {
+      "b": true,
+      "a": false
+     },
+     "SEARCH_SOURCE": "douban",
+     "TMDB_LOCALE": "a'b\\c",
+     "RMT_SUBEXT": [
+      ".a",
+      "é",
+      "中"
+     ],
+     "COOKIECLOUD_ENABLE_LOCAL": "true",
+     "COOKIECLOUD_INTERVAL": "5",
+     "ENCODING_DETECTION_MIN_CONFIDENCE": 1e-05
+    }
+   }
+  },
+  {
+   "id": "update_api_token",
+   "input": {
+    "updates": [
+     [
+      "API_TOKEN",
+      "short"
+     ],
+     [
+      "API_TOKEN",
+      "fake-token-0123456789abcdef"
+     ],
+     [
+      "API_TOKEN",
+      " fake-token-0123456789abcdef "
+     ],
+     [
+      "API_TOKEN",
+      ""
+     ],
+     [
+      "API_TOKEN",
+      null
+     ],
+     [
+      "API_TOKEN",
+      12345678901234567890
+     ]
+    ],
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "false"
+    }
+   },
+   "output": {
+    "secret_fields": [],
+    "updates": [
+     {
+      "key": "API_TOKEN",
+      "value": "short",
+      "success": true,
+      "message": "配置项 'API_TOKEN' 的值无效，已替换为安全值"
+     },
+     {
+      "key": "API_TOKEN",
+      "value": "fake-token-0123456789abcdef",
+      "success": true,
+      "message": ""
+     },
+     {
+      "key": "API_TOKEN",
+      "value": " fake-token-0123456789abcdef ",
+      "success": true,
+      "message": "配置项 'API_TOKEN' 的值无效，已替换为安全值"
+     },
+     {
+      "key": "API_TOKEN",
+      "value": "",
+      "success": true,
+      "message": "配置项 'API_TOKEN' 的值无效，已替换为安全值"
+     },
+     {
+      "key": "API_TOKEN",
+      "value": null,
+      "success": null,
+      "message": ""
+     },
+     {
+      "key": "API_TOKEN",
+      "value": 12345678901234567890,
+      "success": true,
+      "message": "配置项 'API_TOKEN' 的值无效，已替换为安全值"
+     }
+    ],
+    "app_env_after": "",
+    "app_env_mode_after": 384,
+    "created_paths": [
+     "config/app.env",
+     "config/cookies/",
+     "config/logs/",
+     "config/temp/"
+    ],
+    "values_diff": {},
+    "values_after_update_diff": {}
+   }
+  },
+  {
+   "id": "update_site_user_agent",
+   "input": {
+    "updates": [
+     [
+      "SITE_USER_AGENT",
+      "Fake/1.0 (bad\u0001)"
+     ],
+     [
+      "SITE_USER_AGENT",
+      "Fake/1.0 中文"
+     ],
+     [
+      "SITE_USER_AGENT",
+      "Fake/1.0\t(ok)"
+     ],
+     [
+      "SITE_USER_AGENT",
+      ""
+     ],
+     [
+      "RUST_ACCEL",
+      false
+     ]
+    ],
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "false"
+    }
+   },
+   "output": {
+    "secret_fields": [],
+    "updates": [
+     {
+      "key": "SITE_USER_AGENT",
+      "value": "Fake/1.0 (bad\u0001)",
+      "success": false,
+      "message": "站点默认浏览器标识(UA)包含非法字符，请检查配置"
+     },
+     {
+      "key": "SITE_USER_AGENT",
+      "value": "Fake/1.0 中文",
+      "success": false,
+      "message": "站点默认浏览器标识(UA)包含非法字符，请检查配置"
+     },
+     {
+      "key": "SITE_USER_AGENT",
+      "value": "Fake/1.0\t(ok)",
+      "success": true,
+      "message": ""
+     },
+     {
+      "key": "SITE_USER_AGENT",
+      "value": "",
+      "success": true,
+      "message": "配置项 'SITE_USER_AGENT' 的值 '' 无效，已替换为 'None'"
+     },
+     {
+      "key": "RUST_ACCEL",
+      "value": false,
+      "success": true,
+      "message": ""
+     }
+    ],
+    "app_env_after": "RUST_ACCEL='False'\n",
+    "app_env_mode_after": 384,
+    "created_paths": [
+     "config/app.env",
+     "config/cookies/",
+     "config/logs/",
+     "config/temp/"
+    ],
+    "values_diff": {},
+    "values_after_update_diff": {
+     "RUST_ACCEL": false
+    }
+   }
+  },
+  {
+   "id": "update_blocked_by_env_and_secret",
+   "input": {
+    "env": {
+     "PORT": "3001",
+     "TZ": "UTC"
+    },
+    "secrets": {
+     "HOST": "127.0.0.1",
+     "NGINX_PORT": "3000"
+    },
+    "updates": [
+     [
+      "PORT",
+      9000
+     ],
+     [
+      "PORT",
+      "abc"
+     ],
+     [
+      "HOST",
+      "127.0.0.1"
+     ],
+     [
+      "HOST",
+      "0.0.0.0"
+     ],
+     [
+      "NGINX_PORT",
+      3000.0
+     ],
+     [
+      "NGINX_PORT",
+      "3000"
+     ],
+     [
+      "TZ",
+      "UTC"
+     ]
+    ],
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "<tmp>/secrets",
+     "PORT": "3001",
+     "TZ": "UTC"
+    }
+   },
+   "output": {
+    "secret_fields": [
+     "HOST",
+     "NGINX_PORT"
+    ],
+    "updates": [
+     {
+      "key": "PORT",
+      "value": 9000,
+      "success": false,
+      "message": "配置项 'PORT' 已在环境变量中设置，请手动更新以保持一致性"
+     },
+     {
+      "key": "PORT",
+      "value": "abc",
+      "success": false,
+      "message": "配置项 'PORT' 已在环境变量中设置，请手动更新以保持一致性"
+     },
+     {
+      "key": "HOST",
+      "value": "127.0.0.1",
+      "success": null,
+      "message": ""
+     },
+     {
+      "key": "HOST",
+      "value": "0.0.0.0",
+      "success": false,
+      "message": "配置项 'HOST' 由 secret 文件管理，请修改文件并重启"
+     },
+     {
+      "key": "NGINX_PORT",
+      "value": 3000.0,
+      "success": null,
+      "message": ""
+     },
+     {
+      "key": "NGINX_PORT",
+      "value": "3000",
+      "success": false,
+      "message": "配置项 'NGINX_PORT' 由 secret 文件管理，请修改文件并重启"
+     },
+     {
+      "key": "TZ",
+      "value": "UTC",
+      "success": null,
+      "message": ""
+     }
+    ],
+    "app_env_after": null,
+    "created_paths": [
+     "config/cookies/",
+     "config/logs/",
+     "config/temp/"
+    ],
+    "values_diff": {
+     "TZ": "UTC",
+     "HOST": "127.0.0.1"
+    },
+    "values_after_update_diff": {
+     "TZ": "UTC",
+     "HOST": "127.0.0.1"
+    }
+   }
+  },
+  {
+   "id": "update_creates_file",
+   "input": {
+    "app_env": null,
+    "updates": [
+     [
+      "DEBUG",
+      true
+     ],
+     [
+      "PROXY_HOST",
+      null
+     ]
+    ],
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "false"
+    }
+   },
+   "output": {
+    "secret_fields": [],
+    "updates": [
+     {
+      "key": "DEBUG",
+      "value": true,
+      "success": true,
+      "message": ""
+     },
+     {
+      "key": "PROXY_HOST",
+      "value": null,
+      "success": null,
+      "message": ""
+     }
+    ],
+    "app_env_after": "DEBUG='True'\n",
+    "app_env_mode_after": 384,
+    "created_paths": [
+     "config/app.env",
+     "config/cookies/",
+     "config/logs/",
+     "config/temp/"
+    ],
+    "values_diff": {},
+    "values_after_update_diff": {
+     "DEBUG": true
+    }
+   }
+  },
+  {
+   "id": "update_preserves_mode",
+   "input": {
+    "app_env": "TZ=UTC",
+    "app_env_mode": 420,
+    "updates": [
+     [
+      "DEBUG",
+      "on"
+     ],
+     [
+      "TZ",
+      null
+     ]
+    ],
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "false"
+    }
+   },
+   "output": {
+    "secret_fields": [],
+    "updates": [
+     {
+      "key": "DEBUG",
+      "value": "on",
+      "success": true,
+      "message": "配置项 'DEBUG' 的值 'on' 无效，已替换为 'True'"
+     },
+     {
+      "key": "TZ",
+      "value": null,
+      "success": true,
+      "message": ""
+     }
+    ],
+    "app_env_after": "TZ='Asia/Shanghai'\nDEBUG='True'\n",
+    "app_env_mode_after": 420,
+    "created_paths": [
+     "config/cookies/",
+     "config/logs/",
+     "config/temp/"
+    ],
+    "values_diff": {
+     "TZ": "UTC"
+    },
+    "values_after_update_diff": {
+     "DEBUG": true
+    }
+   }
+  },
+  {
+   "id": "update_settings_batch",
+   "input": {
+    "app_env": "DEBUG=true\n",
+    "update_many": {
+     "DEBUG": false,
+     "PORT": "x",
+     "MISSING": 1,
+     "TZ": "UTC"
+    },
+    "full_env": {
+     "PATH": "/usr/bin:/bin",
+     "HOME": "<tmp>/home",
+     "CONFIG_DIR": "<tmp>/config",
+     "MOVIEPILOT_SECRETS_DIR": "false"
+    }
+   },
+   "output": {
+    "secret_fields": [],
+    "update_many": {
+     "DEBUG": {
+      "success": true,
+      "message": ""
+     },
+     "PORT": {
+      "success": true,
+      "message": "配置项 'PORT' 的值 'x' 无效，已替换为 '3001'"
+     },
+     "MISSING": {
+      "success": false,
+      "message": "配置项 'MISSING' 不存在"
+     },
+     "TZ": {
+      "success": true,
+      "message": ""
+     }
+    },
+    "app_env_after": "DEBUG='False'\nPORT='3001'\nTZ='UTC'\n",
+    "app_env_mode_after": 420,
+    "created_paths": [
+     "config/cookies/",
+     "config/logs/",
+     "config/temp/"
+    ],
+    "values_diff": {
+     "DEBUG": true
+    },
+    "values_after_update_diff": {
+     "TZ": "UTC"
+    }
+   }
+  }
+ ]
+}

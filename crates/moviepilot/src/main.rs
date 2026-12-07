@@ -1,23 +1,38 @@
 //! MoviePilot 后端可执行文件。
 
+use std::process::ExitCode;
 use std::sync::Arc;
 
 use tokio::net::TcpListener;
-use tracing::info;
+use tracing::{error, info};
 
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> ExitCode {
     tracing_subscriber::fmt().init();
+    match run().await {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => {
+            error!("{e}");
+            ExitCode::FAILURE
+        }
+    }
+}
 
-    let host = std::env::var("HOST").ok();
-    let port = std::env::var("PORT").ok();
-    let addr = mp_core::listen_addr(host.as_deref(), port.as_deref())?;
+async fn run() -> Result<(), Box<dyn std::error::Error>> {
+    // 与 Python 版相同：环境变量、app.env、secrets 目录，并在加载时检查遗留的 DB_TYPE。
+    let settings = mp_config::Settings::load()?;
+    let port = settings.listen_port()?;
 
     let health = Arc::new(mp_api::Health::default());
     let app = mp_api::router(health.clone());
-    let listener = TcpListener::bind(addr).await?;
-    info!("MoviePilot-RS {} 监听 {}", mp_core::VERSION, addr);
-    // 启动流程（配置、数据库接管等）在后续工单接入，目前绑定端口后即视为就绪。
+    let listener = TcpListener::bind((settings.host.as_str(), port)).await?;
+    info!(
+        "MoviePilot-RS {} 监听 {}，配置目录 {}",
+        mp_core::VERSION,
+        listener.local_addr()?,
+        settings.config_path().display()
+    );
+    // 数据库接管等启动流程在后续工单接入，目前绑定端口后即视为就绪。
     health.mark_ready();
 
     axum::serve(listener, app)

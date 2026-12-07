@@ -1,0 +1,1497 @@
+{
+ "meta": {
+  "generator": "scripts/export_config_contract.py",
+  "git": {
+   "sha": "4a7a36160caf57d18629f8bf086338598bc56e84",
+   "dirty": false
+  },
+  "python": "3.14.10",
+  "packages": {
+   "pydantic": "2.13.4",
+   "pydantic-settings": "2.15.0",
+   "python-dotenv": "1.2.3"
+  },
+  "count": 174
+ },
+ "fields": [
+  {
+   "name": "CONFIG_DIR",
+   "type": "Optional[str]",
+   "default_factory": false,
+   "default": null,
+   "description": "配置文件目录"
+  },
+  {
+   "name": "DEBUG",
+   "type": "bool",
+   "default_factory": false,
+   "default": false,
+   "description": "是否调试模式"
+  },
+  {
+   "name": "LOG_LEVEL",
+   "type": "str",
+   "default_factory": false,
+   "default": "INFO",
+   "description": "全局日志等级"
+  },
+  {
+   "name": "LOG_MAX_FILE_SIZE",
+   "type": "int",
+   "default_factory": false,
+   "default": 5,
+   "description": "单个日志文件最大大小，单位 MB"
+  },
+  {
+   "name": "LOG_BACKUP_COUNT",
+   "type": "int",
+   "default_factory": false,
+   "default": 10,
+   "description": "每类日志保留的滚动备份文件数量"
+  },
+  {
+   "name": "LOG_CONSOLE_FORMAT",
+   "type": "str",
+   "default_factory": false,
+   "default": "%(leveltext)s[%(name)s] %(asctime)s [%(correlation_id)s] %(message)s",
+   "description": "控制台日志格式"
+  },
+  {
+   "name": "LOG_FILE_FORMAT",
+   "type": "str",
+   "default_factory": false,
+   "default": "【%(levelname)s】%(asctime)s [%(correlation_id)s] - %(message)s",
+   "description": "文件日志格式"
+  },
+  {
+   "name": "ASYNC_FILE_QUEUE_SIZE",
+   "type": "int",
+   "default_factory": false,
+   "default": 1000,
+   "description": "异步文件日志队列容量"
+  },
+  {
+   "name": "ASYNC_FILE_WORKERS",
+   "type": "int",
+   "default_factory": false,
+   "default": 2,
+   "description": "保留历史配置解析兼容；协程环境文件日志已统一由单一有界队列 writer 执行。"
+  },
+  {
+   "name": "BATCH_WRITE_SIZE",
+   "type": "int",
+   "default_factory": false,
+   "default": 50,
+   "description": "单批文件日志最大写入条数"
+  },
+  {
+   "name": "WRITE_TIMEOUT",
+   "type": "float",
+   "default_factory": false,
+   "default": 3.0,
+   "description": "日志写入等待超时时间，单位秒"
+  },
+  {
+   "name": "PROJECT_NAME",
+   "type": "str",
+   "default_factory": false,
+   "default": "MoviePilot",
+   "description": "项目名称"
+  },
+  {
+   "name": "APP_DOMAIN",
+   "type": "str",
+   "default_factory": false,
+   "default": "",
+   "description": "域名 格式；https://movie-pilot.org"
+  },
+  {
+   "name": "API_V1_STR",
+   "type": "str",
+   "default_factory": false,
+   "default": "/api/v1",
+   "description": "API路径"
+  },
+  {
+   "name": "FRONTEND_PATH",
+   "type": "str",
+   "default_factory": false,
+   "default": "/public",
+   "description": "前端资源路径"
+  },
+  {
+   "name": "TZ",
+   "type": "str",
+   "default_factory": false,
+   "default": "Asia/Shanghai",
+   "description": "时区"
+  },
+  {
+   "name": "HOST",
+   "type": "str",
+   "default_factory": false,
+   "default": "0.0.0.0",
+   "description": "API监听地址"
+  },
+  {
+   "name": "PORT",
+   "type": "int",
+   "default_factory": false,
+   "default": 3001,
+   "description": "API监听端口"
+  },
+  {
+   "name": "NGINX_PORT",
+   "type": "int",
+   "default_factory": false,
+   "default": 3000,
+   "description": "前端监听端口"
+  },
+  {
+   "name": "MOVIEPILOT_SAFE_MODE",
+   "type": "bool",
+   "default_factory": false,
+   "default": false,
+   "description": "安全模式，仅保留核心 API，跳过插件、调度器、监控和命令等扩展启动项"
+  },
+  {
+   "name": "BTRFS_FSID_DEDUP",
+   "type": "bool",
+   "default_factory": false,
+   "default": false,
+   "description": "是否启用 Btrfs FSID 子卷容量去重（仅 Linux amd64/arm64）"
+  },
+  {
+   "name": "DEV",
+   "type": "bool",
+   "default_factory": false,
+   "default": false,
+   "description": "是否开发模式"
+  },
+  {
+   "name": "SECRET_KEY",
+   "type": "str",
+   "default_factory": false,
+   "default": "<token_urlsafe:32>",
+   "description": "密钥"
+  },
+  {
+   "name": "RESOURCE_SECRET_KEY",
+   "type": "str",
+   "default_factory": false,
+   "default": "<token_urlsafe:32>",
+   "description": "RESOURCE密钥"
+  },
+  {
+   "name": "ALLOWED_HOSTS",
+   "type": "list[str]",
+   "default_factory": true,
+   "default": [
+    "*"
+   ],
+   "description": "允许的跨域来源；为 \"*\" 时浏览器跨域请求不携带凭据，需要跨域带 Cookie 请列出显式来源"
+  },
+  {
+   "name": "ACCESS_TOKEN_EXPIRE_MINUTES",
+   "type": "int",
+   "default_factory": false,
+   "default": 11520,
+   "description": "TOKEN过期时间"
+  },
+  {
+   "name": "RESOURCE_ACCESS_TOKEN_EXPIRE_SECONDS",
+   "type": "int",
+   "default_factory": false,
+   "default": 1800,
+   "description": "RESOURCE_TOKEN过期时间"
+  },
+  {
+   "name": "SUPERUSER",
+   "type": "str",
+   "default_factory": false,
+   "default": "",
+   "description": "超级管理员用户名；V3 首次启动时为空，由初始化页面设置"
+  },
+  {
+   "name": "SUPERUSER_PASSWORD",
+   "type": "str",
+   "default_factory": false,
+   "default": "",
+   "description": "超级管理员密码不再通过部署配置初始化，始终由数据库存储哈希"
+  },
+  {
+   "name": "AUXILIARY_AUTH_ENABLE",
+   "type": "bool",
+   "default_factory": false,
+   "default": false,
+   "description": "辅助认证，允许通过外部服务进行认证、单点登录以及自动创建用户"
+  },
+  {
+   "name": "API_TOKEN",
+   "type": "Optional[str]",
+   "default_factory": false,
+   "default": null,
+   "policy": {
+    "converter": "_normalize_api_token",
+    "validate": null,
+    "sensitive": true
+   },
+   "description": "API密钥，需要更换"
+  },
+  {
+   "name": "AUTH_SITE",
+   "type": "str",
+   "default_factory": false,
+   "default": "",
+   "description": "用户认证站点"
+  },
+  {
+   "name": "API_WORKERS",
+   "type": "int",
+   "default_factory": false,
+   "default": 1,
+   "ge": 1,
+   "description": "API 服务的 worker 进程数。连接池是进程级的，每个 worker 各持一份，数据库连接额度校验按它换算总用量。注意：当前主程序以单进程方式启动（uvicorn.Config 的 workers 仅在多进程 supervisor 路径下生效），调大此项前需先解决调度器会在每个 worker 内重复执行的问题"
+  },
+  {
+   "name": "DB_ECHO",
+   "type": "bool",
+   "default_factory": false,
+   "default": false,
+   "description": "是否在控制台输出 SQL 语句，默认关闭"
+  },
+  {
+   "name": "DB_POOL_TYPE",
+   "type": "str",
+   "default_factory": false,
+   "default": "QueuePool",
+   "description": "数据库连接池类型，QueuePool, NullPool"
+  },
+  {
+   "name": "DB_POOL_PRE_PING",
+   "type": "bool",
+   "default_factory": false,
+   "default": true,
+   "description": "是否在获取连接时进行预先 ping 操作"
+  },
+  {
+   "name": "DB_POOL_RECYCLE",
+   "type": "int",
+   "default_factory": false,
+   "default": 300,
+   "description": "数据库连接的回收时间（秒）"
+  },
+  {
+   "name": "DB_POOL_TIMEOUT",
+   "type": "int",
+   "default_factory": false,
+   "default": 30,
+   "description": "数据库连接池获取连接的超时时间（秒）"
+  },
+  {
+   "name": "DB_POSTGRESQL_HOST",
+   "type": "str",
+   "default_factory": false,
+   "default": "localhost",
+   "description": "PostgreSQL 主机地址"
+  },
+  {
+   "name": "DB_POSTGRESQL_PORT",
+   "type": "str",
+   "default_factory": false,
+   "default": "5432",
+   "description": "PostgreSQL 端口；使用 Unix Socket 时可留空"
+  },
+  {
+   "name": "DB_POSTGRESQL_DATABASE",
+   "type": "str",
+   "default_factory": false,
+   "default": "moviepilot",
+   "description": "PostgreSQL 数据库名"
+  },
+  {
+   "name": "DB_POSTGRESQL_USERNAME",
+   "type": "str",
+   "default_factory": false,
+   "default": "moviepilot",
+   "description": "PostgreSQL 用户名"
+  },
+  {
+   "name": "DB_POSTGRESQL_PASSWORD",
+   "type": "str",
+   "default_factory": false,
+   "default": "moviepilot",
+   "description": "PostgreSQL 密码"
+  },
+  {
+   "name": "DB_POSTGRESQL_POOL_SIZE",
+   "type": "int",
+   "default_factory": false,
+   "default": 10,
+   "description": "PostgreSQL 连接池大小"
+  },
+  {
+   "name": "DB_POSTGRESQL_MAX_OVERFLOW",
+   "type": "int",
+   "default_factory": false,
+   "default": 50,
+   "description": "PostgreSQL 连接池溢出数量"
+  },
+  {
+   "name": "DB_ASYNC_POOL_TYPE",
+   "type": "str",
+   "default_factory": false,
+   "default": "QueuePool",
+   "description": "异步连接池类型：QueuePool / NullPool。NullPool 下每个异步会话独占一条物理连接、零复用且无上限，突发并发会直接顶穿PostgreSQL 的 max_connections（表现为 TooManyConnectionsError）。默认 QueuePool：仅对常驻主事件循环池化，其余事件循环自动回退 NullPool，避免跨循环复用连接。遇到兼容问题可设为 NullPool回到旧行为。"
+  },
+  {
+   "name": "DB_ASYNC_POOL_SIZE",
+   "type": "int",
+   "default_factory": false,
+   "default": 5,
+   "description": "异步连接池大小（每个被池化的事件循环）"
+  },
+  {
+   "name": "DB_ASYNC_MAX_OVERFLOW",
+   "type": "int",
+   "default_factory": false,
+   "default": 10,
+   "description": "异步连接池溢出数量（每个被池化的事件循环）"
+  },
+  {
+   "name": "DB_ASYNC_FALLBACK_LIMIT",
+   "type": "int",
+   "default_factory": false,
+   "default": 10,
+   "description": "未被池化的事件循环（临时循环）共享的全局并发连接配额。池化路径由连接池自身限流，这里只为 NullPool 兜底路径补上背压，防止临时循环上的突发并发再次无界增长。走此路径的只有插件与调度器兜底分支的零星调用，因此取值不必大——它直接计入连接总额度"
+  },
+  {
+   "name": "DB_CONNECT_ARGS",
+   "type": "dict[str, Any]",
+   "default_factory": true,
+   "default": {},
+   "description": "驱动级连接参数，透传给 create_engine/create_async_engine 的 connect_args。例如经 PgBouncer 事务模式接入时 asyncpg 需要 {\"statement_cache_size\": 0}"
+  },
+  {
+   "name": "DB_BACKUP_ENABLE",
+   "type": "bool",
+   "default_factory": false,
+   "default": false,
+   "description": "是否启用主程序数据库自动备份"
+  },
+  {
+   "name": "DB_BACKUP_CRON",
+   "type": "str",
+   "default_factory": false,
+   "default": "0 3 * * *",
+   "description": "定时备份的 Cron 表达式，留空时不注册定时任务"
+  },
+  {
+   "name": "DB_BACKUP_ON_UPGRADE",
+   "type": "bool",
+   "default_factory": false,
+   "default": true,
+   "description": "检测到现有数据库需要迁移时，在结构变更前创建恢复点"
+  },
+  {
+   "name": "DB_BACKUP_PATH",
+   "type": "Optional[str]",
+   "default_factory": false,
+   "default": null,
+   "description": "备份根目录；未配置时使用 CONFIG_PATH/database_backup"
+  },
+  {
+   "name": "DB_BACKUP_RETENTION_DAYS",
+   "type": "int",
+   "default_factory": false,
+   "default": 30,
+   "description": "本地备份的保留天数，0 表示不按时间清理"
+  },
+  {
+   "name": "DB_BACKUP_MAX_COUNT",
+   "type": "int",
+   "default_factory": false,
+   "default": 30,
+   "description": "本地备份的最大保留份数，0 表示不按数量清理"
+  },
+  {
+   "name": "DATA_CLEANUP_ENABLE",
+   "type": "bool",
+   "default_factory": false,
+   "default": false,
+   "description": "是否启用数据表定时清理"
+  },
+  {
+   "name": "DATA_CLEANUP_MESSAGE_DAYS",
+   "type": "int",
+   "default_factory": false,
+   "default": 90,
+   "description": "消息表保留天数，0为不清理"
+  },
+  {
+   "name": "DATA_CLEANUP_DOWNLOAD_HISTORY_DAYS",
+   "type": "int",
+   "default_factory": false,
+   "default": 180,
+   "description": "下载历史表保留天数，0为不清理"
+  },
+  {
+   "name": "DATA_CLEANUP_SITE_USERDATA_DAYS",
+   "type": "int",
+   "default_factory": false,
+   "default": 180,
+   "description": "站点用户数据表保留天数，0为不清理"
+  },
+  {
+   "name": "DATA_CLEANUP_TRANSFER_HISTORY_DAYS",
+   "type": "int",
+   "default_factory": false,
+   "default": 1095,
+   "description": "整理历史表保留天数，0为不清理"
+  },
+  {
+   "name": "DATA_CLEANUP_DOWNLOAD_FAILURE_DAYS",
+   "type": "int",
+   "default_factory": false,
+   "default": 7,
+   "description": "下载失败冷却记录保留天数，0为不清理"
+  },
+  {
+   "name": "DATA_CLEANUP_SUBSCRIBE_HISTORY_DAYS",
+   "type": "int",
+   "default_factory": false,
+   "default": 1095,
+   "description": "订阅完成历史保留天数，0为不清理"
+  },
+  {
+   "name": "DATA_CLEANUP_OUTBOX_COMPLETED_DAYS",
+   "type": "int",
+   "default_factory": false,
+   "default": 30,
+   "description": "Outbox 已完成记录保留天数，0为不清理"
+  },
+  {
+   "name": "DATA_CLEANUP_OUTBOX_DEAD_DAYS",
+   "type": "int",
+   "default_factory": false,
+   "default": 90,
+   "description": "Outbox 死信记录保留天数，0为不清理"
+  },
+  {
+   "name": "GLOBAL_IMAGE_CACHE",
+   "type": "bool",
+   "default_factory": false,
+   "default": false,
+   "description": "全局图片缓存，将媒体图片缓存到本地"
+  },
+  {
+   "name": "GLOBAL_IMAGE_CACHE_DAYS",
+   "type": "int",
+   "default_factory": false,
+   "default": 7,
+   "description": "全局图片缓存保留天数"
+  },
+  {
+   "name": "TEMP_FILE_DAYS",
+   "type": "int",
+   "default_factory": false,
+   "default": 3,
+   "description": "临时文件保留天数"
+  },
+  {
+   "name": "PACKAGE_CACHE_DAYS",
+   "type": "int",
+   "default_factory": false,
+   "default": 90,
+   "description": "pip/uv 包下载缓存保留天数"
+  },
+  {
+   "name": "PACKAGE_CACHE_ROOT",
+   "type": "Optional[str]",
+   "default_factory": false,
+   "default": null,
+   "description": "pip/uv 包下载缓存根目录，留空时使用配置目录下的 .cache"
+  },
+  {
+   "name": "META_CACHE_EXPIRE",
+   "type": "int",
+   "default_factory": false,
+   "default": 0,
+   "description": "单条元数据识别缓存有效期（小时），0为自动"
+  },
+  {
+   "name": "PROXY_HOST",
+   "type": "Optional[str]",
+   "default_factory": false,
+   "default": null,
+   "description": "网络代理服务器地址"
+  },
+  {
+   "name": "MODULE_ENABLE",
+   "type": "dict[str, bool]",
+   "default_factory": true,
+   "default": {},
+   "description": "无独立配置项的内置模块开关；未列出的模块默认开启。"
+  },
+  {
+   "name": "SEARCH_SOURCE",
+   "type": "str",
+   "default_factory": false,
+   "default": "themoviedb",
+   "policy": {
+    "converter": "_drop_removed_media_sources",
+    "validate": null,
+    "sensitive": false
+   },
+   "description": "媒体搜索来源 themoviedb/douban，多个用,分隔"
+  },
+  {
+   "name": "RECOGNIZE_SOURCE",
+   "type": "str",
+   "default_factory": false,
+   "default": "themoviedb",
+   "policy": {
+    "converter": "_drop_removed_media_sources",
+    "validate": null,
+    "sensitive": false
+   },
+   "description": "媒体识别来源 themoviedb/douban"
+  },
+  {
+   "name": "SCRAP_SOURCE",
+   "type": "str",
+   "default_factory": false,
+   "default": "themoviedb",
+   "policy": {
+    "converter": "_drop_removed_media_sources",
+    "validate": null,
+    "sensitive": false
+   },
+   "description": "刮削来源 themoviedb/douban"
+  },
+  {
+   "name": "SCRAP_SEASON_IMAGE_TO_ROOT",
+   "type": "bool",
+   "default_factory": false,
+   "default": true,
+   "description": "季图片是否同时写入剧集根目录；关闭后仅写季目录，不清理已有图片"
+  },
+  {
+   "name": "SCRAP_IMAGE_ALIAS",
+   "type": "bool",
+   "default_factory": false,
+   "default": true,
+   "description": "是否为背景图和缩略图写入兼容别名文件；关闭后每张图片只写入来源名称"
+  },
+  {
+   "name": "SCRAP_4K_BACKGROUND",
+   "type": "bool",
+   "default_factory": false,
+   "default": true,
+   "description": "是否获取 Fanart 的 show4kbackground 和 movie4kbackground 图片"
+  },
+  {
+   "name": "ANIME_GENREIDS",
+   "type": "list[int]",
+   "default_factory": false,
+   "default": [
+    16
+   ],
+   "description": "电视剧动漫的分类genre_ids"
+  },
+  {
+   "name": "TMDB_IMAGE_DOMAIN",
+   "type": "str",
+   "default_factory": false,
+   "default": "image.tmdb.org",
+   "description": "TMDB图片地址"
+  },
+  {
+   "name": "TMDB_API_DOMAIN",
+   "type": "str",
+   "default_factory": false,
+   "default": "api.themoviedb.org",
+   "description": "TMDB API地址"
+  },
+  {
+   "name": "TMDB_LOCALE",
+   "type": "str",
+   "default_factory": false,
+   "default": "zh",
+   "description": "TMDB元数据语言"
+  },
+  {
+   "name": "EMPTY_RESULT_CACHE_TTL",
+   "type": "int",
+   "default_factory": false,
+   "default": 1800,
+   "description": "TMDB空结果缓存独立过期时间（秒），故障期间产生的空响应快速过期，故障自愈后可自然恢复"
+  },
+  {
+   "name": "TMDB_SCRAP_ORIGINAL_IMAGE",
+   "type": "bool",
+   "default_factory": false,
+   "default": false,
+   "description": "刮削使用TMDB原始语种图片"
+  },
+  {
+   "name": "TMDB_API_KEY",
+   "type": "str",
+   "default_factory": false,
+   "default": "<redacted-default>",
+   "default_sha256": "c5126bfc35048bd1642e6ca1d08f908f74c2d1bd0b6d4e46d8dd43581445dec3",
+   "description": "TMDB 接口访问密钥"
+  },
+  {
+   "name": "FANART_ENABLE",
+   "type": "bool",
+   "default_factory": false,
+   "default": true,
+   "description": "Fanart开关"
+  },
+  {
+   "name": "FANART_LANG",
+   "type": "str",
+   "default_factory": false,
+   "default": "zh,en",
+   "description": "Fanart语言"
+  },
+  {
+   "name": "FANART_API_KEY",
+   "type": "str",
+   "default_factory": false,
+   "default": "<redacted-default>",
+   "default_sha256": "500697ce855f146297dc7d0199140a6a3140c6fbd58cb286bd65de04d606b650",
+   "description": "Fanart 接口访问密钥"
+  },
+  {
+   "name": "AUTO_UPDATE_RESOURCE",
+   "type": "bool",
+   "default_factory": false,
+   "default": true,
+   "description": "后台检查站点资源包，确认后由启动器在进程拉起前应用"
+  },
+  {
+   "name": "RMT_MEDIAEXT",
+   "type": "list[str]",
+   "default_factory": true,
+   "default": [
+    ".mp4",
+    ".mkv",
+    ".ts",
+    ".iso",
+    ".rmvb",
+    ".avi",
+    ".mov",
+    ".mpeg",
+    ".mpg",
+    ".wmv",
+    ".3gp",
+    ".asf",
+    ".m4v",
+    ".flv",
+    ".m2ts",
+    ".strm",
+    ".tp",
+    ".f4v"
+   ],
+   "description": "支持的视频文件后缀格式"
+  },
+  {
+   "name": "RMT_SUBEXT",
+   "type": "list[str]",
+   "default_factory": true,
+   "default": [
+    ".srt",
+    ".ass",
+    ".ssa",
+    ".sup"
+   ],
+   "description": "支持的字幕文件后缀格式"
+  },
+  {
+   "name": "RMT_AUDIOEXT",
+   "type": "list[str]",
+   "default_factory": true,
+   "default": [
+    ".aac",
+    ".ac3",
+    ".amr",
+    ".caf",
+    ".cda",
+    ".dsf",
+    ".dff",
+    ".kar",
+    ".m4a",
+    ".mp1",
+    ".mp2",
+    ".mp3",
+    ".mid",
+    ".mod",
+    ".mka",
+    ".mpc",
+    ".nsf",
+    ".ogg",
+    ".pcm",
+    ".rmi",
+    ".s3m",
+    ".snd",
+    ".spx",
+    ".tak",
+    ".tta",
+    ".vqf",
+    ".wav",
+    ".wma",
+    ".aifc",
+    ".aiff",
+    ".alac",
+    ".adif",
+    ".adts",
+    ".ape",
+    ".flac",
+    ".midi",
+    ".opus",
+    ".sfalc"
+   ],
+   "description": "支持的音轨文件后缀格式"
+  },
+  {
+   "name": "MEDIASERVER_SYNC_INTERVAL",
+   "type": "int",
+   "default_factory": false,
+   "default": 6,
+   "description": "媒体服务器同步间隔（小时）"
+  },
+  {
+   "name": "SUBSCRIBE_MODE",
+   "type": "str",
+   "default_factory": false,
+   "default": "spider",
+   "description": "订阅模式"
+  },
+  {
+   "name": "SUBSCRIBE_RSS_INTERVAL",
+   "type": "int",
+   "default_factory": false,
+   "default": 30,
+   "description": "RSS订阅模式刷新时间间隔（分钟）"
+  },
+  {
+   "name": "SUBSCRIBE_SEARCH",
+   "type": "bool",
+   "default_factory": false,
+   "default": false,
+   "description": "订阅搜索开关"
+  },
+  {
+   "name": "SUBSCRIBE_SEARCH_INTERVAL",
+   "type": "int",
+   "default_factory": false,
+   "default": 24,
+   "description": "订阅搜索时间间隔（小时）"
+  },
+  {
+   "name": "LOCAL_EXISTS_SEARCH",
+   "type": "bool",
+   "default_factory": false,
+   "default": true,
+   "description": "检查本地媒体库是否存在资源开关"
+  },
+  {
+   "name": "SITEDATA_REFRESH_INTERVAL",
+   "type": "int",
+   "default_factory": false,
+   "default": 6,
+   "description": "站点数据刷新间隔（小时）"
+  },
+  {
+   "name": "SITE_MESSAGE",
+   "type": "bool",
+   "default_factory": false,
+   "default": true,
+   "description": "读取和发送站点消息"
+  },
+  {
+   "name": "NO_CACHE_SITE_KEY",
+   "type": "str",
+   "default_factory": false,
+   "default": "",
+   "description": "不缓存站点资源的域名关键字，多个使用,分隔；留空时所有站点使用缓存"
+  },
+  {
+   "name": "OCR_HOST",
+   "type": "str",
+   "default_factory": false,
+   "default": "https://movie-pilot.org",
+   "description": "OCR服务器地址，用于识别站点验证码"
+  },
+  {
+   "name": "BROWSER_EMULATION",
+   "type": "str",
+   "default_factory": false,
+   "default": "cloakbrowser",
+   "description": "仿真类型：cloakbrowser 或 flaresolverr，其他值按 cloakbrowser 处理"
+  },
+  {
+   "name": "CLOAKBROWSER_HUMANIZE",
+   "type": "bool",
+   "default_factory": false,
+   "default": true,
+   "description": "CloakBrowser 是否启用拟人化输入"
+  },
+  {
+   "name": "CLOAKBROWSER_HUMAN_PRESET",
+   "type": "str",
+   "default_factory": false,
+   "default": "default",
+   "description": "CloakBrowser 拟人化输入预设：default 或 careful"
+  },
+  {
+   "name": "CLOAKBROWSER_MAX_CONCURRENCY",
+   "type": "int",
+   "default_factory": false,
+   "default": 3,
+   "ge": 1,
+   "description": "同时存活的 CloakBrowser 实例上限，默认 3；提高前需确认授权并发额度"
+  },
+  {
+   "name": "CLOAKBROWSER_QUEUE_TIMEOUT",
+   "type": "int",
+   "default_factory": false,
+   "default": 60,
+   "ge": 1,
+   "description": "等待 CloakBrowser 实例名额的最长秒数，默认 60 秒"
+  },
+  {
+   "name": "CLOAKBROWSER_OPERATION_TIMEOUT",
+   "type": "int",
+   "default_factory": false,
+   "default": 120,
+   "ge": 1,
+   "description": "CloakBrowser 启动及单次原生操作的最长秒数，超时回收实例，默认 120 秒"
+  },
+  {
+   "name": "CLOAKBROWSER_CLOSE_TIMEOUT",
+   "type": "int",
+   "default_factory": false,
+   "default": 5,
+   "ge": 1,
+   "description": "CloakBrowser 关闭宽限秒数，超时强制回收本次进程树，默认 5 秒"
+  },
+  {
+   "name": "FLARESOLVERR_URL",
+   "type": "Optional[str]",
+   "default_factory": false,
+   "default": null,
+   "description": "FlareSolverr 服务地址，例如 http://127.0.0.1:8191"
+  },
+  {
+   "name": "SITE_USER_AGENT",
+   "type": "Optional[str]",
+   "default_factory": false,
+   "default": null,
+   "policy": {
+    "converter": null,
+    "validate": "_validate_site_user_agent",
+    "sensitive": false
+   },
+   "description": "站点默认User-Agent，站点未单独配置时使用；留空则使用全局默认User-Agent"
+  },
+  {
+   "name": "SEARCH_MULTIPLE_NAME",
+   "type": "bool",
+   "default_factory": false,
+   "default": false,
+   "description": "搜索多个名称"
+  },
+  {
+   "name": "MAX_SEARCH_NAME_LIMIT",
+   "type": "int",
+   "default_factory": false,
+   "default": 3,
+   "description": "最大搜索名称数量"
+  },
+  {
+   "name": "SEARCH_RESOURCE_PAGES",
+   "type": "int",
+   "default_factory": false,
+   "default": 1,
+   "description": "搜索资源获取页数"
+  },
+  {
+   "name": "APP_RESOURCE_SEARCH_ENABLE",
+   "type": "bool",
+   "default_factory": false,
+   "default": true,
+   "description": "APP 是否开启资源搜索及站点相关功能；关闭后客户端隐藏站点、资源搜索、搜索设置与更多页下载入口"
+  },
+  {
+   "name": "TORRENT_TAG",
+   "type": "str",
+   "default_factory": false,
+   "default": "MOVIEPILOT",
+   "description": "种子标签"
+  },
+  {
+   "name": "AUTO_DOWNLOAD_USER",
+   "type": "Optional[str]",
+   "default_factory": false,
+   "default": null,
+   "description": "交互搜索自动下载用户ID，使用,分割"
+  },
+  {
+   "name": "DOWNLOAD_TMPEXT",
+   "type": "list[str]",
+   "default_factory": true,
+   "default": [
+    ".!qb",
+    ".part"
+   ],
+   "description": "下载器临时文件后缀"
+  },
+  {
+   "name": "MONITOR_NETWORK_FAST_MODE",
+   "type": "bool",
+   "default_factory": false,
+   "default": false,
+   "description": "允许网络文件系统使用快速模式（inotify）。部分 FUSE 实现（如 CloudDrive2）会正常下发内核通知，快速模式可用，且比每 N 秒 stat 全部目录的轮询对挂载后端的压力小得多，由用户确认后开启"
+  },
+  {
+   "name": "MONITOR_POLL_DELAY_NETWORK",
+   "type": "int",
+   "default_factory": false,
+   "default": 0,
+   "description": "网络文件系统的轮询扫描间隔（毫秒），0 表示使用内置默认值"
+  },
+  {
+   "name": "MONITOR_RESCAN_DELAYS",
+   "type": "str",
+   "default_factory": false,
+   "default": "30,120,600,1800",
+   "description": "新增目录延迟重扫的轮次延迟秒数，多个使用,分隔，如 \"30,120,600,1800\"。FUSE 挂载（如 CloudDrive2）上超大目录树呈现完整内容可能超过分钟级，默认值在常见的 30/120 秒窗口后追加两轮成本极低的长延迟轮次兜底；解析失败（如格式非法、包含非正整数）时回退默认值并记录 warn 日志"
+  },
+  {
+   "name": "COOKIECLOUD_ENABLE_LOCAL",
+   "type": "Optional[bool]",
+   "default_factory": false,
+   "default": false,
+   "description": "CookieCloud是否启动本地服务"
+  },
+  {
+   "name": "COOKIECLOUD_HOST",
+   "type": "str",
+   "default_factory": false,
+   "default": "https://movie-pilot.org/cookiecloud",
+   "description": "CookieCloud服务器地址"
+  },
+  {
+   "name": "COOKIECLOUD_KEY",
+   "type": "Optional[str]",
+   "default_factory": false,
+   "default": null,
+   "description": "CookieCloud用户KEY"
+  },
+  {
+   "name": "COOKIECLOUD_PASSWORD",
+   "type": "Optional[str]",
+   "default_factory": false,
+   "default": null,
+   "description": "CookieCloud端对端加密密码"
+  },
+  {
+   "name": "COOKIECLOUD_AUTH_HEADER",
+   "type": "Optional[str]",
+   "default_factory": false,
+   "default": null,
+   "description": "CookieCloud本地上传接口的X-CookieCloud-Auth期望值，留空表示不校验"
+  },
+  {
+   "name": "COOKIECLOUD_INTERVAL",
+   "type": "Optional[int]",
+   "default_factory": false,
+   "default": 1440,
+   "description": "CookieCloud同步间隔（分钟）"
+  },
+  {
+   "name": "COOKIECLOUD_BLACKLIST",
+   "type": "Optional[str]",
+   "default_factory": false,
+   "default": null,
+   "description": "CookieCloud同步黑名单，多个域名,分割"
+  },
+  {
+   "name": "TRANSFER_THREADS",
+   "type": "int",
+   "default_factory": false,
+   "default": 1,
+   "description": "文件整理线程数"
+  },
+  {
+   "name": "TRANSFER_COPY_TRY_REFLINK",
+   "type": "bool",
+   "default_factory": false,
+   "default": true,
+   "description": "本地文件复制时，在同一磁盘且支持写时复制时优先尝试引用链接 (reflink / 克隆)。若明确知晓底层文件系统不支持 CoW，可关闭此选项跳过探测直接进行全量复制以提升性能。"
+  },
+  {
+   "name": "FS_PROXY_ENABLED",
+   "type": "bool",
+   "default_factory": false,
+   "default": true,
+   "description": "本地文件操作是否走可强杀的子进程代理。FUSE/网络挂载进入「请求永不返回」状态时，stat/listdir 这类调用会永久悬挂，而 Python 既不能中断已发出的系统调用、也不能强杀线程，阻塞其上的线程无法回收。走子进程后超时可以 SIGKILL 真正回收，block 型故障被转换成各层已能处理的crash 型故障（OSError）。出现兼容问题时可关闭回到直接调用。"
+  },
+  {
+   "name": "FS_PROXY_TIMEOUT",
+   "type": "int",
+   "default_factory": false,
+   "default": 30,
+   "description": "单次本地快操作（stat/listdir/删除/重命名）的超时秒数，超时即判定挂载无响应并回收代理进程"
+  },
+  {
+   "name": "FS_PROXY_STALL_TIMEOUT",
+   "type": "int",
+   "default_factory": false,
+   "default": 120,
+   "description": "复制大文件时两次进度上报之间的最长间隔秒数。代理每秒上报一次进度作为心跳，因此这个阈值判定的是「传输完全没有推进」而不是「传输很慢」，复制几小时的大文件也不会被误杀"
+  },
+  {
+   "name": "TRANSFER_MAX_FAILED_RETRIES",
+   "type": "int",
+   "default_factory": false,
+   "default": 3,
+   "description": "自动整理（目录监控、下载器轮询）遇到失败整理记录时，同一源路径允许自动重试的最大次数。一次瞬时故障（网络抖动、TMDB 瞬断、移动失败）不该让文件永久漏整理，因此必须重试；但永远识别不出的文件重试再多也不会成功，只会重复推送失败通知，批量导入时更会刷屏，因此必须有界。取值区间 1-10，越界或非法值会被钳制到边界并记录 warn：既不支持关闭重试，也不支持无限重试。整理成功或删除整理记录时计数清零。与本项无关的是同路径新版本：已成功整理的文件源大小变化时一律放行，由整理链的 overwrite_mode 决断是否覆盖"
+  },
+  {
+   "name": "TRANSFER_TASK_TIMEOUT",
+   "type": "int",
+   "default_factory": false,
+   "default": 120,
+   "description": "外部接管的运行中整理任务无状态心跳超时（分钟），0 表示禁用"
+  },
+  {
+   "name": "MOVIE_RENAME_FORMAT",
+   "type": "str",
+   "default_factory": false,
+   "default": "{{title}}{% if year %} ({{year}}){% endif %}/{{title}}{% if year %} ({{year}}){% endif %}{% if part %}-{{part}}{% endif %}{% if videoFormat %} - {{videoFormat}}{% endif %}{{fileExt}}",
+   "description": "电影重命名格式"
+  },
+  {
+   "name": "TV_RENAME_FORMAT",
+   "type": "str",
+   "default_factory": false,
+   "default": "{{title}}{% if year %} ({{year}}){% endif %}/Season {{season}}/{{title}} - {{season_episode}}{% if part %}-{{part}}{% endif %}{% if episode %} - 第 {{episode}} 集{% endif %}{{fileExt}}",
+   "description": "电视剧重命名格式"
+  },
+  {
+   "name": "RENAME_FORMAT_S0_NAMES",
+   "type": "list[str]",
+   "default_factory": false,
+   "default": [
+    "Specials",
+    "SPs"
+   ],
+   "description": "重命名时支持的S0别名"
+  },
+  {
+   "name": "DEFAULT_SUB",
+   "type": "Optional[str]",
+   "default_factory": false,
+   "default": "zh-cn",
+   "description": "为指定默认字幕添加.default后缀"
+  },
+  {
+   "name": "SCRAP_FOLLOW_TMDB",
+   "type": "bool",
+   "default_factory": false,
+   "default": true,
+   "description": "新增已入库媒体是否跟随TMDB信息变化"
+  },
+  {
+   "name": "RECOGNIZE_PLUGIN_FIRST",
+   "type": "bool",
+   "default_factory": false,
+   "default": false,
+   "description": "优先使用辅助识别"
+  },
+  {
+   "name": "MEDIA_RECOGNIZE_SHARE",
+   "type": "bool",
+   "default_factory": false,
+   "default": true,
+   "description": "共享使用媒体识别数据"
+  },
+  {
+   "name": "MP_SERVER_HOST",
+   "type": "str",
+   "default_factory": false,
+   "default": "https://movie-pilot.org",
+   "description": "服务器地址，对应 https://github.com/jxxghp/MoviePilot-Server 项目"
+  },
+  {
+   "name": "MEDIA_RECOGNIZE_SHARE_API",
+   "type": "Optional[str]",
+   "default_factory": false,
+   "default": null,
+   "description": "共享媒体识别API地址，留空时默认拼接为 MP_SERVER_HOST + /recognize/share"
+  },
+  {
+   "name": "PLUGIN_MARKET",
+   "type": "str",
+   "default_factory": false,
+   "default": "https://github.com/jxxghp/MoviePilot-Plugins",
+   "description": "插件市场仓库地址，多个地址使用,分隔，地址以/结尾"
+  },
+  {
+   "name": "PLUGIN_AUTO_RELOAD",
+   "type": "bool",
+   "default_factory": false,
+   "default": false,
+   "description": "是否开启插件热加载"
+  },
+  {
+   "name": "PLUGIN_INSTALL_FROM_RELEASE",
+   "type": "bool",
+   "default_factory": false,
+   "default": true,
+   "description": "插件默认优先安装 Release 资产；false 直接安装当前索引文件，显式选择版本不受影响"
+  },
+  {
+   "name": "PLUGIN_RELEASE_TIMEOUT",
+   "type": "int",
+   "default_factory": false,
+   "default": 30,
+   "ge": 1,
+   "le": 300,
+   "description": "插件 Release 元数据和资产各出口的请求超时秒数，默认 30，范围 1 至 300"
+  },
+  {
+   "name": "DEPRECATION_ENABLED",
+   "type": "Optional[str]",
+   "default_factory": false,
+   "default": null,
+   "description": "临时放行的废弃标识，多个用,分隔；仅对已进入停用阶段的接口有效，用于观察真实依赖方"
+  },
+  {
+   "name": "PLUGIN_LOCAL_REPO_PATHS",
+   "type": "Optional[str]",
+   "default_factory": false,
+   "default": null,
+   "description": "本地插件仓库目录，多个地址使用,分隔"
+  },
+  {
+   "name": "GITHUB_TOKEN",
+   "type": "Optional[str]",
+   "default_factory": false,
+   "default": null,
+   "policy": {
+    "converter": null,
+    "validate": null,
+    "sensitive": true
+   },
+   "description": "GitHub Token 用于访问 GitHub API；原文只保留在服务端运行配置中"
+  },
+  {
+   "name": "GITHUB_PROXY",
+   "type": "Optional[str]",
+   "default_factory": false,
+   "default": "",
+   "description": "Github代理服务器，格式：https://mirror.ghproxy.com/"
+  },
+  {
+   "name": "PIP_PROXY",
+   "type": "Optional[str]",
+   "default_factory": false,
+   "default": "",
+   "description": "pip镜像站点，格式：https://mirrors.tuna.tsinghua.edu.cn/pypi/web/simple"
+  },
+  {
+   "name": "REPO_GITHUB_TOKEN",
+   "type": "Optional[str]",
+   "default_factory": false,
+   "default": null,
+   "description": "指定的仓库Github token，多个仓库使用,分隔，格式：{user1}/{repo1}:ghp_****,{user2}/{repo2}:github_pat_****"
+  },
+  {
+   "name": "BIG_MEMORY_MODE",
+   "type": "bool",
+   "default_factory": false,
+   "default": false,
+   "description": "大内存模式"
+  },
+  {
+   "name": "RUST_ACCEL",
+   "type": "bool",
+   "default_factory": false,
+   "default": true,
+   "policy": {
+    "converter": null,
+    "validate": "_validate_rust_accel",
+    "sensitive": false
+   },
+   "description": "Rust 加速总开关，free-threaded 运行时固定启用"
+  },
+  {
+   "name": "ENCODING_DETECTION_PERFORMANCE_MODE",
+   "type": "bool",
+   "default_factory": false,
+   "default": true,
+   "description": "是否启用编码探测的性能模式"
+  },
+  {
+   "name": "ENCODING_DETECTION_MIN_CONFIDENCE",
+   "type": "float",
+   "default_factory": false,
+   "default": 0.8,
+   "description": "编码探测的最低置信度阈值"
+  },
+  {
+   "name": "MEMORY_GC_INTERVAL",
+   "type": "int",
+   "default_factory": false,
+   "default": 30,
+   "description": "主动内存回收时间间隔（分钟），0为不启用"
+  },
+  {
+   "name": "SECURITY_IMAGE_DOMAINS",
+   "type": "list[str]",
+   "default_factory": false,
+   "default": [
+    "image.tmdb.org",
+    "images.tmdb.org",
+    "static-mdb.v.geilijiasu.com",
+    "bing.com",
+    "doubanio.com",
+    "lain.bgm.tv",
+    "bgm.tv",
+    "bangumi.tv",
+    "bangumi.lol",
+    "raw.githubusercontent.com",
+    "github.com",
+    "avatars.githubusercontent.com",
+    "thetvdb.com",
+    "cctvpic.com",
+    "iqiyipic.com",
+    "hdslb.com",
+    "cmvideo.cn",
+    "ykimg.com",
+    "qpic.cn",
+    "anilist.co",
+    "coverartarchive.org",
+    "archive.org",
+    "theaudiodb.com",
+    "commons.wikimedia.org",
+    "upload.wikimedia.org"
+   ],
+   "description": "允许的图片缓存域名"
+  },
+  {
+   "name": "IMAGE_PROXY_ALLOWED_PRIVATE_RANGES",
+   "type": "list[str]",
+   "default_factory": false,
+   "default": [],
+   "description": "图片代理允许访问的非公网 IP/CIDR，默认不放行任何非公网解析结果"
+  },
+  {
+   "name": "PASSKEY_REQUIRE_UV",
+   "type": "bool",
+   "default_factory": false,
+   "default": true,
+   "description": "PassKey 是否强制用户验证（生物识别等）"
+  },
+  {
+   "name": "API_DOCS_ENABLE",
+   "type": "bool",
+   "default_factory": false,
+   "default": false,
+   "description": "是否开放 API 文档；开放 /docs、/redoc 与 /api/v1/openapi.json，文档首次生成后常驻约 20–30MB 内存，修改后立即生效"
+  },
+  {
+   "name": "AGENT_INTERACTIVE_PRIORITY",
+   "type": "bool",
+   "default_factory": false,
+   "default": true,
+   "description": "为交互式调用隔离执行容量，并让新启动的非关键后台服务有限避让"
+  },
+  {
+   "name": "AGENT_BACKGROUND_DEFER_SECONDS",
+   "type": "int",
+   "default_factory": false,
+   "default": 30,
+   "ge": 0,
+   "description": "交互活跃时非关键后台服务最多避让的秒数，0为不避让；不暂停已开始的任务"
+  },
+  {
+   "name": "SCHEDULER_JOB_TIMEOUT",
+   "type": "int",
+   "default_factory": false,
+   "default": 3600,
+   "ge": 0,
+   "description": "协程调度任务默认执行超时秒数，0为不限制；不强行终止同步线程"
+  },
+  {
+   "name": "TRANSFER_FAILURE_NOTIFICATION_AGGREGATION",
+   "type": "bool",
+   "default_factory": false,
+   "default": true,
+   "description": "是否按媒体聚合整理失败通知，关闭时保持逐条发送"
+  },
+  {
+   "name": "TRANSFER_SUCCESS_NOTIFICATION_AGGREGATION",
+   "type": "bool",
+   "default_factory": false,
+   "default": true,
+   "description": "是否按批次聚合电影和电视剧的整理成功通知"
+  },
+  {
+   "name": "MCP_KNOWLEDGE_ENABLE",
+   "type": "bool",
+   "default_factory": false,
+   "default": true,
+   "description": "是否向 MCP 客户端提供 MoviePilot Server 的中心知识工具"
+  },
+  {
+   "name": "MCP_DATABASE_TOOL_ENABLE",
+   "type": "bool",
+   "default_factory": false,
+   "default": false,
+   "description": "是否向 MCP 管理员客户端提供 database_operation 工具（默认隐藏）"
+  },
+  {
+   "name": "TRANSFER_AI_QUEUE_ENABLE",
+   "type": "bool",
+   "default_factory": false,
+   "default": false,
+   "description": "整理失败记录是否进入 AI 队列，交由外部 Agent 认领处理"
+  },
+  {
+   "name": "TRANSFER_WEBHOOK_URL",
+   "type": "Optional[str]",
+   "default_factory": false,
+   "default": null,
+   "policy": {
+    "converter": null,
+    "validate": null,
+    "sensitive": true
+   },
+   "description": "整理失败与 AI 队列事件推送的 Webhook 地址，留空不推送"
+  },
+  {
+   "name": "TRANSFER_WEBHOOK_SECRET",
+   "type": "Optional[str]",
+   "default_factory": false,
+   "default": null,
+   "policy": {
+    "converter": null,
+    "validate": null,
+    "sensitive": true
+   },
+   "description": "Webhook 签名密钥，用于 HMAC-SHA256 签名"
+  }
+ ],
+ "derived": [
+  {
+   "name": "CACHE_PATH",
+   "kind": "property"
+  },
+  {
+   "name": "CONF",
+   "kind": "property"
+  },
+  {
+   "name": "CONFIG_PATH",
+   "kind": "property"
+  },
+  {
+   "name": "COOKIE_PATH",
+   "kind": "property"
+  },
+  {
+   "name": "DATABASE_BACKUP_PATH",
+   "kind": "property"
+  },
+  {
+   "name": "DB_POSTGRESQL_SOCKET_MODE",
+   "kind": "property"
+  },
+  {
+   "name": "DB_POSTGRESQL_TARGET",
+   "kind": "property"
+  },
+  {
+   "name": "DB_POSTGRESQL_URL",
+   "kind": "method"
+  },
+  {
+   "name": "GITHUB_HEADERS",
+   "kind": "property"
+  },
+  {
+   "name": "INNER_CONFIG_PATH",
+   "kind": "property"
+  },
+  {
+   "name": "LOG_MAX_FILE_SIZE_BYTES",
+   "kind": "property"
+  },
+  {
+   "name": "LOG_PATH",
+   "kind": "property"
+  },
+  {
+   "name": "MP_DOMAIN",
+   "kind": "method"
+  },
+  {
+   "name": "NORMAL_USER_AGENT",
+   "kind": "property"
+  },
+  {
+   "name": "PACKAGE_CACHE_PATH",
+   "kind": "property"
+  },
+  {
+   "name": "PLUGIN_DATA_PATH",
+   "kind": "property"
+  },
+  {
+   "name": "PROXY",
+   "kind": "property"
+  },
+  {
+   "name": "PROXY_SERVER",
+   "kind": "property"
+  },
+  {
+   "name": "RENAME_FORMAT",
+   "kind": "method"
+  },
+  {
+   "name": "REPO_GITHUB_HEADERS",
+   "kind": "method"
+  },
+  {
+   "name": "RESOURCE_VERSION_FLAG",
+   "kind": "property"
+  },
+  {
+   "name": "ROOT_PATH",
+   "kind": "property"
+  },
+  {
+   "name": "TEMP_PATH",
+   "kind": "property"
+  },
+  {
+   "name": "TMDB_IMAGE_URL",
+   "kind": "method"
+  },
+  {
+   "name": "USER_AGENT",
+   "kind": "property"
+  },
+  {
+   "name": "VERSION_FLAG",
+   "kind": "property"
+  }
+ ]
+}
