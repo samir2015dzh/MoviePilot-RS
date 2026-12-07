@@ -1,5 +1,45 @@
-//! 业务路由（挂在 `API_V1_STR` 前缀下）。
+//! 业务路由（路径相对 `API_V1_STR`），每个模块用 [`crate::registry::route`] 登记。
 
 pub mod auth;
+pub mod dashboard;
 pub mod login;
+pub mod media;
 pub mod mfa;
+pub mod placeholder;
+pub mod rule;
+pub mod settings;
+pub mod storage;
+pub mod system;
+pub mod user;
+
+use std::sync::OnceLock;
+
+use crate::registry::{Route, RouteSpec};
+
+/// 全部登记的路由（顺序即 405 时 `Allow` 取值的查找顺序）。
+#[must_use]
+pub fn all() -> Vec<Route> {
+    [
+        auth::routes(),
+        login::routes(),
+        mfa::routes(),
+        user::routes(),
+        system::routes(),
+        settings::routes(),
+        dashboard::routes(),
+        media::routes(),
+        storage::routes(),
+        rule::routes(),
+        placeholder::routes(),
+    ]
+    .into_iter()
+    .flatten()
+    .collect()
+}
+
+/// 全部路由声明（不含处理函数）。
+#[must_use]
+pub fn specs() -> &'static [RouteSpec] {
+    static SPECS: OnceLock<Vec<RouteSpec>> = OnceLock::new();
+    SPECS.get_or_init(|| all().into_iter().map(|route| route.spec).collect())
+}
