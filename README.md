@@ -20,7 +20,8 @@ cargo workspace，crate 按分层放在 `crates/`：
 | `mp-log` | 日志：tracing 层，文件与控制台格式、按大小滚动、插件与作用域日志路由、运行期等级调整，与 Python 版逐字节对拍 |
 | `mp-http` | HTTP 客户端基础设施（reqwest）：代理（含 SOCKS）、UA、超时、重试、证书校验、Cookie、请求头、响应解码，对应 Python `RequestUtils` |
 | `mp-db` | 数据库层：sqlx 连接池（参数与 Python 版对应）、以 `contracts/schema` 的结构基线为 `0001_baseline` 的迁移、启动时从 Alembic 接管（见下） |
-| `mp-api` | axum 路由（目前只有 `/health/live`、`/health/ready`） |
+| `mp-auth` | 认证与授权：JWT（HS256，认证令牌与资源令牌）、bcrypt、TOTP、通行密钥（WebAuthn）、登录限流、个人 MCP 密钥、首次初始化，与 Python 版对拍、令牌互通 |
+| `mp-api` | axum 路由：健康探针，`/login`、`/mfa`、`/auth` 认证接口，统一响应格式与可复用的鉴权提取器 |
 | `moviepilot` | 可执行文件 |
 
 `contracts/` 是从 Python 版导出的契约基准，见其中的 README。
@@ -36,6 +37,8 @@ cargo test --workspace --all-targets --locked
 cargo deny check advisories bans licenses sources
 python3 scripts/check_contracts.py
 ```
+
+`mp-api` 的认证接口测试与 `mp-db` 一样需要数据库。
 
 需要数据库的测试读取 `MOVIEPILOT_TEST_PG_URL`（可建库的管理连接串，只连一次性实例），未设置时直接失败、不跳过。
 每个测试建一个临时库并在结束时删除，库名前缀取 `MOVIEPILOT_TEST_PG_PREFIX`（默认 `mprstest`）。
