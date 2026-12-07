@@ -9,6 +9,35 @@ MoviePilot 后端的 Rust 重写，基于个人精简版 fork（samir2015dzh/Mov
 
 计划、决策与工单记录在私有交接仓库 MoviePilot-handover（`plans/2026-12-07-rust-rewrite-plan.md`）。
 
+## 结构
+
+cargo workspace，crate 按分层放在 `crates/`：
+
+| crate | 职责 |
+|---|---|
+| `mp-core` | 公共定义：版本、错误类型、基础配置 |
+| `mp-db` | 数据库层（目前只嵌入 `contracts/schema` 的结构基线，sqlx 接管见 #25） |
+| `mp-api` | axum 路由（目前只有 `/health/live`、`/health/ready`） |
+| `moviepilot` | 可执行文件 |
+
+`contracts/` 是从 Python 版导出的契约基准，见其中的 README。
+
+## 开发
+
+工具链由 `rust-toolchain.toml` 固定，rustup 会自动安装。提交前跑与 CI 相同的检查：
+
+```bash
+cargo fmt --all --check
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo test --workspace --all-targets --locked
+cargo deny check advisories bans licenses sources
+python3 scripts/check_contracts.py
+```
+
+需要数据库的测试读取 `MOVIEPILOT_TEST_PG_URL`（可建库的管理连接串，只连一次性实例）。
+
+本地运行：`HOST=127.0.0.1 PORT=3001 cargo run -p moviepilot`。
+
 ## 许可
 
 GPL-3.0，与上游 MoviePilot 及复用的 moviepilot-rust 代码一致。
