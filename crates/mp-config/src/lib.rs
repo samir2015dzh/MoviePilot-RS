@@ -31,8 +31,6 @@
 //! - 不在 free-threaded Python 上运行，`RUST_ACCEL` 的运行时约束不适用。
 //! - 派生属性 `PROXY` 读取的是加载时的环境变量快照，Python 读取当时的 `os.environ`。
 //! - `CONFIG_DIR` 不展开 `~`（Python 读 `app.env` 时展开、建目录与写回时不展开，前后不一致）。
-//! - `TMDB_API_KEY`、`FANART_API_KEY` 的默认值在 Python 版是上游内置的公共接口密钥，本仓库不收录
-//!   密钥原文，默认留空；部署时需在 `app.env` 或环境变量中配置（是否内置待所有者决定）。
 //! - 未实现 `MP_DOMAIN`（依赖 `UrlUtils.combine_url`，随 URL 工具移植）；二进制部署不会从内置
 //!   目录复制 `app.env` 模板。
 
