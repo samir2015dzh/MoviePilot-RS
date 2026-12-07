@@ -1,0 +1,3110 @@
+{
+  "cases": [
+    {
+      "canonical": {
+        "production": {
+          "error": "ParseException"
+        },
+        "python": {
+          "error": "ParseException"
+        }
+      },
+      "expression": "",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "python",
+          "error": "ParseException"
+        },
+        "python": {
+          "engine": "python",
+          "error": "ParseException"
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "HDR",
+        "python": "HDR"
+      },
+      "expression": " HDR ",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "HDR"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "HDR"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": [
+          "not",
+          [
+            "not",
+            "A"
+          ]
+        ],
+        "python": [
+          "not",
+          [
+            "not",
+            "A"
+          ]
+        ]
+      },
+      "expression": "!!A",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            [
+              "not",
+              [
+                "not",
+                "A"
+              ]
+            ]
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            [
+              "not",
+              [
+                "not",
+                "A"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": [
+          "and",
+          [
+            "not",
+            [
+              "or",
+              "BLU",
+              "REMUX"
+            ]
+          ],
+          [
+            "or",
+            "4K",
+            "1080P"
+          ],
+          [
+            "not",
+            "720P"
+          ]
+        ],
+        "python": [
+          "and",
+          [
+            "not",
+            [
+              "or",
+              "BLU",
+              "REMUX"
+            ]
+          ],
+          [
+            "or",
+            "4K",
+            "1080P"
+          ],
+          [
+            "not",
+            "720P"
+          ]
+        ]
+      },
+      "expression": "!(BLU | REMUX) & (4K | 1080P) & !720P",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": true
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            [
+              [
+                [
+                  "not",
+                  [
+                    "BLU",
+                    "or",
+                    "REMUX"
+                  ]
+                ],
+                "and",
+                [
+                  "4K",
+                  "or",
+                  "1080P"
+                ]
+              ],
+              "and",
+              [
+                "not",
+                "720P"
+              ]
+            ]
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            [
+              [
+                "not",
+                [
+                  "BLU",
+                  "or",
+                  "REMUX"
+                ]
+              ],
+              "and",
+              [
+                "4K",
+                "or",
+                "1080P"
+              ],
+              "and",
+              [
+                "not",
+                "720P"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": [
+          "not",
+          "3D"
+        ],
+        "python": [
+          "not",
+          "3D"
+        ]
+      },
+      "expression": "!3D",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            [
+              "not",
+              "3D"
+            ]
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            [
+              "not",
+              "3D"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": [
+          "and",
+          [
+            "not",
+            "A"
+          ],
+          [
+            "or",
+            "B",
+            "C"
+          ]
+        ],
+        "python": [
+          "and",
+          [
+            "not",
+            "A"
+          ],
+          [
+            "or",
+            "B",
+            "C"
+          ]
+        ]
+      },
+      "expression": "!A & (B | C)",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            [
+              [
+                "not",
+                "A"
+              ],
+              "and",
+              [
+                "B",
+                "or",
+                "C"
+              ]
+            ]
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            [
+              [
+                "not",
+                "A"
+              ],
+              "and",
+              [
+                "B",
+                "or",
+                "C"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": [
+          "not",
+          "CNSUB"
+        ],
+        "python": [
+          "not",
+          "CNSUB"
+        ]
+      },
+      "expression": "!CNSUB",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            [
+              "not",
+              "CNSUB"
+            ]
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            [
+              "not",
+              "CNSUB"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": [
+          "not",
+          "FREE"
+        ],
+        "python": [
+          "not",
+          "FREE"
+        ]
+      },
+      "expression": "!FREE",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            [
+              "not",
+              "FREE"
+            ]
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            [
+              "not",
+              "FREE"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": [
+          "not",
+          "TINY"
+        ],
+        "python": [
+          "not",
+          "TINY"
+        ]
+      },
+      "expression": "!TINY",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            [
+              "not",
+              "TINY"
+            ]
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            [
+              "not",
+              "TINY"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": {
+          "error": "ParseException"
+        },
+        "python": {
+          "error": "ParseException"
+        }
+      },
+      "expression": "& A",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "python",
+          "error": "ParseException"
+        },
+        "python": {
+          "engine": "python",
+          "error": "ParseException"
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": {
+          "error": "ParseException"
+        },
+        "python": {
+          "error": "ParseException"
+        }
+      },
+      "expression": "(",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "python",
+          "error": "ParseException"
+        },
+        "python": {
+          "engine": "python",
+          "error": "ParseException"
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "4K",
+        "python": [
+          "raw",
+          "(",
+          "(",
+          "4K",
+          ")",
+          ")"
+        ]
+      },
+      "expression": "((4K))",
+      "flags": {
+        "backend_divergence": true,
+        "tree_divergence": true
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "4K"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "(",
+            "(",
+            "4K",
+            ")",
+            ")"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": [
+          "or",
+          "A",
+          "B"
+        ],
+        "python": [
+          "or",
+          "A",
+          "B"
+        ]
+      },
+      "expression": "((A | B))",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            [
+              "A",
+              "or",
+              "B"
+            ]
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            [
+              "A",
+              "or",
+              "B"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "A",
+        "python": [
+          "raw",
+          "(",
+          "(",
+          "A",
+          ")",
+          ")"
+        ]
+      },
+      "expression": "((A))",
+      "flags": {
+        "backend_divergence": true,
+        "tree_divergence": true
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "A"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "(",
+            "(",
+            "A",
+            ")",
+            ")"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "1080P",
+        "python": [
+          "raw",
+          "(",
+          "1080P",
+          ")"
+        ]
+      },
+      "expression": "(1080P)",
+      "flags": {
+        "backend_divergence": true,
+        "tree_divergence": true
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "1080P"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "(",
+            "1080P",
+            ")"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "A",
+        "python": [
+          "raw",
+          "(",
+          "A",
+          ")"
+        ]
+      },
+      "expression": "(A)",
+      "flags": {
+        "backend_divergence": true,
+        "tree_divergence": true
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "A"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "(",
+            "A",
+            ")"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": [
+          "and",
+          [
+            "or",
+            "CNVOI",
+            "HKVOI"
+          ],
+          [
+            "not",
+            "3D"
+          ]
+        ],
+        "python": [
+          "and",
+          [
+            "or",
+            "CNVOI",
+            "HKVOI"
+          ],
+          [
+            "not",
+            "3D"
+          ]
+        ]
+      },
+      "expression": "(CNVOI | HKVOI) & !3D",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            [
+              [
+                "CNVOI",
+                "or",
+                "HKVOI"
+              ],
+              "and",
+              [
+                "not",
+                "3D"
+              ]
+            ]
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            [
+              [
+                "CNVOI",
+                "or",
+                "HKVOI"
+              ],
+              "and",
+              [
+                "not",
+                "3D"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": [
+          "and",
+          "1080EXCL",
+          "NOCHS"
+        ],
+        "python": [
+          "and",
+          "1080EXCL",
+          "NOCHS"
+        ]
+      },
+      "expression": "1080EXCL & NOCHS",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            [
+              "1080EXCL",
+              "and",
+              "NOCHS"
+            ]
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            [
+              "1080EXCL",
+              "and",
+              "NOCHS"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "1080P",
+        "python": "1080P"
+      },
+      "expression": "1080P",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "1080P"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "1080P"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": [
+          "and",
+          "1080P",
+          [
+            "not",
+            "BLU"
+          ]
+        ],
+        "python": [
+          "and",
+          "1080P",
+          [
+            "not",
+            "BLU"
+          ]
+        ]
+      },
+      "expression": "1080P & !BLU",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            [
+              "1080P",
+              "and",
+              [
+                "not",
+                "BLU"
+              ]
+            ]
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            [
+              "1080P",
+              "and",
+              [
+                "not",
+                "BLU"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": [
+          "and",
+          "1080P",
+          [
+            "not",
+            "BLU"
+          ]
+        ],
+        "python": [
+          "and",
+          "1080P",
+          [
+            "not",
+            "BLU"
+          ]
+        ]
+      },
+      "expression": "1080P&!BLU",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            [
+              "1080P",
+              "and",
+              [
+                "not",
+                "BLU"
+              ]
+            ]
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            [
+              "1080P",
+              "and",
+              [
+                "not",
+                "BLU"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "3D",
+        "python": "3D"
+      },
+      "expression": "3D",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "3D"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "3D"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "4K",
+        "python": "4K"
+      },
+      "expression": "4K",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "4K"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "4K"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": [
+          "and",
+          "4K",
+          [
+            "not",
+            "BLU"
+          ]
+        ],
+        "python": [
+          "and",
+          "4K",
+          [
+            "not",
+            "BLU"
+          ]
+        ]
+      },
+      "expression": "4K & !BLU",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            [
+              "4K",
+              "and",
+              [
+                "not",
+                "BLU"
+              ]
+            ]
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            [
+              "4K",
+              "and",
+              [
+                "not",
+                "BLU"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "60FPS",
+        "python": "60FPS"
+      },
+      "expression": "60FPS",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "60FPS"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "60FPS"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": [
+          "or",
+          "60FPS",
+          "HDR",
+          "DOLBY",
+          "ATMOS"
+        ],
+        "python": [
+          "or",
+          "60FPS",
+          "HDR",
+          "DOLBY",
+          "ATMOS"
+        ]
+      },
+      "expression": "60FPS | HDR | DOLBY | ATMOS",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": true
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            [
+              [
+                [
+                  "60FPS",
+                  "or",
+                  "HDR"
+                ],
+                "or",
+                "DOLBY"
+              ],
+              "or",
+              "ATMOS"
+            ]
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            [
+              "60FPS",
+              "or",
+              "HDR",
+              "or",
+              "DOLBY",
+              "or",
+              "ATMOS"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": [
+          "or",
+          "60FPS",
+          "3D"
+        ],
+        "python": [
+          "or",
+          "60FPS",
+          "3D"
+        ]
+      },
+      "expression": "60FPS|3D",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            [
+              "60FPS",
+              "or",
+              "3D"
+            ]
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            [
+              "60FPS",
+              "or",
+              "3D"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "720P",
+        "python": "720P"
+      },
+      "expression": "720P",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "720P"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "720P"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": {
+          "error": "ParseException"
+        },
+        "python": {
+          "error": "ParseException"
+        }
+      },
+      "expression": "A &",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "python",
+          "error": "ParseException"
+        },
+        "python": {
+          "engine": "python",
+          "error": "ParseException"
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": [
+          "or",
+          [
+            "and",
+            "A",
+            "B"
+          ],
+          "C"
+        ],
+        "python": [
+          "or",
+          [
+            "and",
+            "A",
+            "B"
+          ],
+          "C"
+        ]
+      },
+      "expression": "A & B | C",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            [
+              [
+                "A",
+                "and",
+                "B"
+              ],
+              "or",
+              "C"
+            ]
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            [
+              [
+                "A",
+                "and",
+                "B"
+              ],
+              "or",
+              "C"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": {
+          "error": "ParseException"
+        },
+        "python": {
+          "error": "ParseException"
+        }
+      },
+      "expression": "A B",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "python",
+          "error": "ParseException"
+        },
+        "python": {
+          "engine": "python",
+          "error": "ParseException"
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": [
+          "or",
+          "A",
+          [
+            "and",
+            "B",
+            "C"
+          ]
+        ],
+        "python": [
+          "or",
+          "A",
+          [
+            "and",
+            "B",
+            "C"
+          ]
+        ]
+      },
+      "expression": "A | B & C",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            [
+              "A",
+              "or",
+              [
+                "B",
+                "and",
+                "C"
+              ]
+            ]
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            [
+              "A",
+              "or",
+              [
+                "B",
+                "and",
+                "C"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": {
+          "error": "ParseException"
+        },
+        "python": {
+          "error": "ParseException"
+        }
+      },
+      "expression": "A | | B",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "python",
+          "error": "ParseException"
+        },
+        "python": {
+          "engine": "python",
+          "error": "ParseException"
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": {
+          "error": "ParseException"
+        },
+        "python": {
+          "error": "ParseException"
+        }
+      },
+      "expression": "A-B",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "python",
+          "error": "ParseException"
+        },
+        "python": {
+          "engine": "python",
+          "error": "ParseException"
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "AAC",
+        "python": "AAC"
+      },
+      "expression": "AAC",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "AAC"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "AAC"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "AGED",
+        "python": "AGED"
+      },
+      "expression": "AGED",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "AGED"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "AGED"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "ALAC",
+        "python": "ALAC"
+      },
+      "expression": "ALAC",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "ALAC"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "ALAC"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": [
+          "and",
+          "ALPHA",
+          "OFFICIAL"
+        ],
+        "python": [
+          "and",
+          "ALPHA",
+          "OFFICIAL"
+        ]
+      },
+      "expression": "ALPHA & OFFICIAL",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            [
+              "ALPHA",
+              "and",
+              "OFFICIAL"
+            ]
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            [
+              "ALPHA",
+              "and",
+              "OFFICIAL"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "APE",
+        "python": "APE"
+      },
+      "expression": "APE",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "APE"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "APE"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "ATMOS",
+        "python": "ATMOS"
+      },
+      "expression": "ATMOS",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "ATMOS"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "ATMOS"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "BIG",
+        "python": "BIG"
+      },
+      "expression": "BIG",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "BIG"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "BIG"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "BITRATE192",
+        "python": "BITRATE192"
+      },
+      "expression": "BITRATE192",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "BITRATE192"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "BITRATE192"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "BITRATE256",
+        "python": "BITRATE256"
+      },
+      "expression": "BITRATE256",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "BITRATE256"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "BITRATE256"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "BITRATE320",
+        "python": "BITRATE320"
+      },
+      "expression": "BITRATE320",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "BITRATE320"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "BITRATE320"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "BLU",
+        "python": "BLU"
+      },
+      "expression": "BLU",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "BLU"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "BLU"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "BLURAY",
+        "python": "BLURAY"
+      },
+      "expression": "BLURAY",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "BLURAY"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "BLURAY"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": [
+          "and",
+          "BLURAY",
+          [
+            "not",
+            "BLU"
+          ]
+        ],
+        "python": [
+          "and",
+          "BLURAY",
+          [
+            "not",
+            "BLU"
+          ]
+        ]
+      },
+      "expression": "BLURAY & !BLU",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            [
+              "BLURAY",
+              "and",
+              [
+                "not",
+                "BLU"
+              ]
+            ]
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            [
+              "BLURAY",
+              "and",
+              [
+                "not",
+                "BLU"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "CNSUB",
+        "python": "CNSUB"
+      },
+      "expression": "CNSUB",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "CNSUB"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "CNSUB"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": [
+          "and",
+          "CNSUB",
+          "1080P",
+          [
+            "not",
+            "BLU"
+          ],
+          [
+            "not",
+            "REMUX"
+          ]
+        ],
+        "python": [
+          "and",
+          "CNSUB",
+          "1080P",
+          [
+            "not",
+            "BLU"
+          ],
+          [
+            "not",
+            "REMUX"
+          ]
+        ]
+      },
+      "expression": "CNSUB & 1080P & !BLU & !REMUX",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": true
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            [
+              [
+                [
+                  "CNSUB",
+                  "and",
+                  "1080P"
+                ],
+                "and",
+                [
+                  "not",
+                  "BLU"
+                ]
+              ],
+              "and",
+              [
+                "not",
+                "REMUX"
+              ]
+            ]
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            [
+              "CNSUB",
+              "and",
+              "1080P",
+              "and",
+              [
+                "not",
+                "BLU"
+              ],
+              "and",
+              [
+                "not",
+                "REMUX"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": [
+          "and",
+          "CNSUB",
+          "4K",
+          [
+            "not",
+            "BLU"
+          ],
+          [
+            "not",
+            "REMUX"
+          ]
+        ],
+        "python": [
+          "and",
+          "CNSUB",
+          "4K",
+          [
+            "not",
+            "BLU"
+          ],
+          [
+            "not",
+            "REMUX"
+          ]
+        ]
+      },
+      "expression": "CNSUB & 4K & !BLU & !REMUX",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": true
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            [
+              [
+                [
+                  "CNSUB",
+                  "and",
+                  "4K"
+                ],
+                "and",
+                [
+                  "not",
+                  "BLU"
+                ]
+              ],
+              "and",
+              [
+                "not",
+                "REMUX"
+              ]
+            ]
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            [
+              "CNSUB",
+              "and",
+              "4K",
+              "and",
+              [
+                "not",
+                "BLU"
+              ],
+              "and",
+              [
+                "not",
+                "REMUX"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "CNVOI",
+        "python": "CNVOI"
+      },
+      "expression": "CNVOI",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "CNVOI"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "CNVOI"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "DOLBY",
+        "python": "DOLBY"
+      },
+      "expression": "DOLBY",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "DOLBY"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "DOLBY"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "DSD",
+        "python": "DSD"
+      },
+      "expression": "DSD",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "DSD"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "DSD"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "DV",
+        "python": "DV"
+      },
+      "expression": "DV",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "DV"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "DV"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "FLAC",
+        "python": "FLAC"
+      },
+      "expression": "FLAC",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "FLAC"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "FLAC"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "FREE",
+        "python": "FREE"
+      },
+      "expression": "FREE",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "FREE"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "FREE"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "GZ",
+        "python": "GZ"
+      },
+      "expression": "GZ",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "GZ"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "GZ"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": [
+          "and",
+          "GZ",
+          "4K"
+        ],
+        "python": [
+          "and",
+          "GZ",
+          "4K"
+        ]
+      },
+      "expression": "GZ & 4K",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            [
+              "GZ",
+              "and",
+              "4K"
+            ]
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            [
+              "GZ",
+              "and",
+              "4K"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "H264",
+        "python": "H264"
+      },
+      "expression": "H264",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "H264"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "H264"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "H265",
+        "python": "H265"
+      },
+      "expression": "H265",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "H265"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "H265"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "HALF",
+        "python": "HALF"
+      },
+      "expression": "HALF",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "HALF"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "HALF"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "HDR",
+        "python": "HDR"
+      },
+      "expression": "HDR",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "HDR"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "HDR"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": [
+          "and",
+          "HDR",
+          [
+            "not",
+            "BLU"
+          ]
+        ],
+        "python": [
+          "and",
+          "HDR",
+          [
+            "not",
+            "BLU"
+          ]
+        ]
+      },
+      "expression": "HDR & !BLU",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            [
+              "HDR",
+              "and",
+              [
+                "not",
+                "BLU"
+              ]
+            ]
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            [
+              "HDR",
+              "and",
+              [
+                "not",
+                "BLU"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "HIRES",
+        "python": "HIRES"
+      },
+      "expression": "HIRES",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "HIRES"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "HIRES"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "HKVOI",
+        "python": "HKVOI"
+      },
+      "expression": "HKVOI",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "HKVOI"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "HKVOI"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "KEEP",
+        "python": "KEEP"
+      },
+      "expression": "KEEP",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "KEEP"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "KEEP"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "LOSSLESS",
+        "python": "LOSSLESS"
+      },
+      "expression": "LOSSLESS",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "LOSSLESS"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "LOSSLESS"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "MID",
+        "python": "MID"
+      },
+      "expression": "MID",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "MID"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "MID"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "MP3",
+        "python": "MP3"
+      },
+      "expression": "MP3",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "MP3"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "MP3"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "NOSUCHRULE",
+        "python": "NOSUCHRULE"
+      },
+      "expression": "NOSUCHRULE",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "NOSUCHRULE"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "NOSUCHRULE"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "OFFICIAL",
+        "python": "OFFICIAL"
+      },
+      "expression": "OFFICIAL",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "OFFICIAL"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "OFFICIAL"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "OPUS",
+        "python": "OPUS"
+      },
+      "expression": "OPUS",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "OPUS"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "OPUS"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": [
+          "and",
+          "RECENT",
+          "SEED5"
+        ],
+        "python": [
+          "and",
+          "RECENT",
+          "SEED5"
+        ]
+      },
+      "expression": "RECENT & SEED5",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            [
+              "RECENT",
+              "and",
+              "SEED5"
+            ]
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            [
+              "RECENT",
+              "and",
+              "SEED5"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "REMUX",
+        "python": "REMUX"
+      },
+      "expression": "REMUX",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "REMUX"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "REMUX"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "SDR",
+        "python": "SDR"
+      },
+      "expression": "SDR",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "SDR"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "SDR"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "SMALL",
+        "python": "SMALL"
+      },
+      "expression": "SMALL",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "SMALL"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "SMALL"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "SPECSUB",
+        "python": "SPECSUB"
+      },
+      "expression": "SPECSUB",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "SPECSUB"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "SPECSUB"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": [
+          "and",
+          "SPECSUB",
+          "CNSUB"
+        ],
+        "python": [
+          "and",
+          "SPECSUB",
+          "CNSUB"
+        ]
+      },
+      "expression": "SPECSUB & CNSUB",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            [
+              "SPECSUB",
+              "and",
+              "CNSUB"
+            ]
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            [
+              "SPECSUB",
+              "and",
+              "CNSUB"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "TITLEONLY",
+        "python": "TITLEONLY"
+      },
+      "expression": "TITLEONLY",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "TITLEONLY"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "TITLEONLY"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": [
+          "and",
+          "TMDB",
+          "LABEL",
+          "SIZE",
+          "SEED",
+          "PUB",
+          "SITE"
+        ],
+        "python": [
+          "and",
+          "TMDB",
+          "LABEL",
+          "SIZE",
+          "SEED",
+          "PUB",
+          "SITE"
+        ]
+      },
+      "expression": "TMDB & LABEL & SIZE & SEED & PUB & SITE",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": true
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            [
+              [
+                [
+                  [
+                    [
+                      "TMDB",
+                      "and",
+                      "LABEL"
+                    ],
+                    "and",
+                    "SIZE"
+                  ],
+                  "and",
+                  "SEED"
+                ],
+                "and",
+                "PUB"
+              ],
+              "and",
+              "SITE"
+            ]
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            [
+              "TMDB",
+              "and",
+              "LABEL",
+              "and",
+              "SIZE",
+              "and",
+              "SEED",
+              "and",
+              "PUB",
+              "and",
+              "SITE"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "UHD",
+        "python": "UHD"
+      },
+      "expression": "UHD",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "UHD"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "UHD"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "USPROD",
+        "python": "USPROD"
+      },
+      "expression": "USPROD",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "USPROD"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "USPROD"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "WAV",
+        "python": "WAV"
+      },
+      "expression": "WAV",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "WAV"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "WAV"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "WEBDL",
+        "python": "WEBDL"
+      },
+      "expression": "WEBDL",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "WEBDL"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "WEBDL"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": [
+          "and",
+          "WEBDL",
+          "H265"
+        ],
+        "python": [
+          "and",
+          "WEBDL",
+          "H265"
+        ]
+      },
+      "expression": "WEBDL & H265",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            [
+              "WEBDL",
+              "and",
+              "H265"
+            ]
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            [
+              "WEBDL",
+              "and",
+              "H265"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": "ZHLANG",
+        "python": "ZHLANG"
+      },
+      "expression": "ZHLANG",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            "ZHLANG"
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            "ZHLANG"
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": [
+          "and",
+          "ZHLANG",
+          "ANIME"
+        ],
+        "python": [
+          "and",
+          "ZHLANG",
+          "ANIME"
+        ]
+      },
+      "expression": "ZHLANG & ANIME",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            [
+              "ZHLANG",
+              "and",
+              "ANIME"
+            ]
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            [
+              "ZHLANG",
+              "and",
+              "ANIME"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": [
+          "or",
+          "ZHLANG",
+          "USPROD"
+        ],
+        "python": [
+          "or",
+          "ZHLANG",
+          "USPROD"
+        ]
+      },
+      "expression": "ZHLANG | USPROD",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "rust",
+          "tree": [
+            [
+              "ZHLANG",
+              "or",
+              "USPROD"
+            ]
+          ]
+        },
+        "python": {
+          "engine": "python",
+          "tree": [
+            [
+              "ZHLANG",
+              "or",
+              "USPROD"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "canonical": {
+        "production": {
+          "error": "ParseException"
+        },
+        "python": {
+          "error": "ParseException"
+        }
+      },
+      "expression": "中文",
+      "flags": {
+        "backend_divergence": false,
+        "tree_divergence": false
+      },
+      "results": {
+        "production": {
+          "engine": "python",
+          "error": "ParseException"
+        },
+        "python": {
+          "engine": "python",
+          "error": "ParseException"
+        }
+      }
+    }
+  ],
+  "fields": {
+    "canonical.<backend>": "规整后的前缀树（and/or 链展平、去单元素壳），用于判断求值是否等价",
+    "expression": "单个优先级层级的规则表达式（> 已在上层拆分）",
+    "flags.backend_divergence": "规整后仍不同，即求值语义可能不同",
+    "flags.tree_divergence": "两后端原始解析树结构不同（Rust 左结合二叉、pyparsing 扁平中缀属正常差异）",
+    "results.<backend>.engine": "rust=Rust 解析器给出结果；python=pyparsing",
+    "results.<backend>.error": "解析异常类型",
+    "results.<backend>.tree": "RuleParser.parse(...).as_list()：not/and/or 前缀或中缀的嵌套列表"
+  },
+  "meta": {
+    "corpus": "rule_parse",
+    "generator": "scripts/rewrite/filter_corpus.py",
+    "git": {
+      "dirty": false,
+      "sha": "c67684a685fcd06d14af66bd99a2aaf54d9c7cdf"
+    },
+    "notes": {
+      "backends": "python=关闭 Rust 扩展（等价 RUST_ACCEL=false）；production=默认配置，安装 moviepilot-rust 时走 Rust 快路径",
+      "custom_rules": "系统未配置自定义过滤规则，rule_set 为本语料给出的完整规则定义",
+      "network": "导出全程启用离线守卫",
+      "pri_order": "首个优先级层级为 100，之后每层减 1；多个规则组依次过滤，后组覆盖前组的 pri_order",
+      "rule_groups": "规则组按名称直接选取（与过滤测试相同的规则仓库替身），媒体类型/分类选择不在本语料内"
+    },
+    "packages": {
+      "anitopy": "2.1.1",
+      "fastapi": "0.141.1",
+      "moviepilot-rust": "0.3.16",
+      "pydantic": "2.13.4",
+      "pyparsing": "3.3.2",
+      "regex": "2026.5.9",
+      "starlette": "1.6.0"
+    },
+    "python": {
+      "gil_disabled": false,
+      "implementation": "CPython",
+      "version": "3.14.10"
+    },
+    "rust": {
+      "available": true,
+      "enabled": true,
+      "required": false
+    },
+    "schema_version": 1
+  },
+  "summary": {
+    "backend_divergence": 4,
+    "cases": 89,
+    "tree_divergence": 9
+  }
+}
