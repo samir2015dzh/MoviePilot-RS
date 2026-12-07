@@ -1,0 +1,30 @@
+[package]
+name = "mp-outbox"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+hex = "0.4.3"
+hmac = "0.13.0"
+jiff = "1.0.3"
+mp-config = { version = "0.1.0", path = "../mp-config" }
+mp-core = { version = "0.1.0", path = "../mp-core" }
+mp-db = { version = "0.1.0", path = "../mp-db" }
+mp-http = { version = "0.1.0", path = "../mp-http" }
+mp-runtime = { version = "0.1.0", path = "../mp-runtime" }
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
+sha2 = "0.11.3"
+sqlx = { version = "0.9.1", default-features = false, features = ["postgres", "runtime-tokio"] }
+thiserror = "2.0.21"
+tokio = { version = "1.54.1", features = ["rt", "sync", "time", "macros"] }
+tracing = "0.1.44"
+
+[dev-dependencies]
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "time"] }
+
+[lints]
+workspace = true
