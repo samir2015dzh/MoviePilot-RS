@@ -55,6 +55,16 @@ def main() -> int:
         if len(set(names)) != len(names):
             errors.append("config/fields.json 有重复字段名")
 
+    for name in ("cases.json", "rotation.json"):
+        log_file = ROOT / "log" / name
+        if log_file.is_file():
+            document = json.loads(log_file.read_text(encoding="utf-8"))
+            cases = document.get("cases") or []
+            if document.get("meta", {}).get("count") != len(cases):
+                errors.append(f"log/{name} 的 meta.count 与场景数不符")
+            if not document.get("meta", {}).get("timezone"):
+                errors.append(f"log/{name} 缺少导出时区")
+
     revision_file = ROOT / "schema" / "baseline.revision"
     baseline_file = ROOT / "schema" / "baseline.sql"
     if not revision_file.is_file() or not baseline_file.is_file():

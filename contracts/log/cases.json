@@ -1,0 +1,737 @@
+{
+ "meta": {
+  "generator": "scripts/export_log_http_contract.py",
+  "git": {
+   "sha": "4a7a36160caf57d18629f8bf086338598bc56e84",
+   "dirty": false
+  },
+  "python": "3.14.10",
+  "packages": {
+   "pydantic": "2.13.4",
+   "click": "8.4.2"
+  },
+  "timezone": "Asia/Shanghai",
+  "utc_offset_seconds": 28800,
+  "times_ns": [
+   1765000000123456789,
+   1765000001000001000,
+   1765000002007000000,
+   1765000003999999999,
+   1765000004000500000,
+   1765000005289000000,
+   1765000006573000000,
+   1765000007001000000,
+   1765000008004000000,
+   1765000009999000000
+  ],
+  "count": 9
+ },
+ "cases": [
+  {
+   "id": "default_levels",
+   "input": {
+    "settings": {},
+    "events": [
+     {
+      "method": "debug",
+      "caller": "chain.py",
+      "message": "调试信息不输出",
+      "time": 0
+     },
+     {
+      "method": "info",
+      "caller": "chain.py",
+      "message": "开始处理",
+      "time": 0,
+      "cid": "req-1"
+     },
+     {
+      "method": "warning",
+      "caller": "subscribe.py",
+      "message": "订阅 A 无结果",
+      "time": 1
+     },
+     {
+      "method": "warn",
+      "caller": "subscribe.py",
+      "message": "warn 别名",
+      "time": 2
+     },
+     {
+      "method": "error",
+      "caller": "downloader",
+      "message": "下载失败：timeout",
+      "time": 3,
+      "cid": "abc.DEF:1-2"
+     },
+     {
+      "method": "critical",
+      "caller": "main.py",
+      "message": "严重错误",
+      "time": 4
+     }
+    ]
+   },
+   "output": {
+    "files": {
+     "moviepilot.log": "【INFO】2025-12-06 13:46:40,123 [req-1] - chain.py - 开始处理\n【WARNING】2025-12-06 13:46:41,000 [-] - subscribe.py - 订阅 A 无结果\n【WARNING】2025-12-06 13:46:42,006 [-] - subscribe.py - warn 别名\n【ERROR】2025-12-06 13:46:43,999 [abc.DEF:1-2] - downloader - 下载失败：timeout\n【CRITICAL】2025-12-06 13:46:44,000 [-] - main.py - 严重错误\n"
+    },
+    "console": "\u001b[32mINFO:\u001b[0m    [moviepilot] 2025-12-06 13:46:40,123 [req-1] chain.py - 开始处理\n\u001b[33mWARNING:\u001b[0m [moviepilot] 2025-12-06 13:46:41,000 [-] subscribe.py - 订阅 A 无结果\n\u001b[33mWARNING:\u001b[0m [moviepilot] 2025-12-06 13:46:42,007 [-] subscribe.py - warn 别名\n\u001b[31mERROR:\u001b[0m   [moviepilot] 2025-12-06 13:46:44,000 [abc.DEF:1-2] downloader - 下载失败：timeout\n\u001b[91mCRITICAL:\u001b[0m[moviepilot] 2025-12-06 13:46:44,000 [-] main.py - 严重错误\n"
+   }
+  },
+  {
+   "id": "debug_flag",
+   "input": {
+    "settings": {
+     "DEBUG": true,
+     "LOG_LEVEL": "ERROR"
+    },
+    "events": [
+     {
+      "method": "debug",
+      "caller": "a.py",
+      "message": "DEBUG=true 时全部输出",
+      "time": 5
+     },
+     {
+      "method": "info",
+      "caller": "a.py",
+      "message": "info",
+      "time": 6
+     }
+    ]
+   },
+   "output": {
+    "files": {
+     "moviepilot.log": "【DEBUG】2025-12-06 13:46:45,289 [-] - a.py - DEBUG=true 时全部输出\n【INFO】2025-12-06 13:46:46,572 [-] - a.py - info\n"
+    },
+    "console": "\u001b[36mDEBUG:\u001b[0m   [moviepilot] 2025-12-06 13:46:45,289 [-] a.py - DEBUG=true 时全部输出\n\u001b[32mINFO:\u001b[0m    [moviepilot] 2025-12-06 13:46:46,573 [-] a.py - info\n"
+   }
+  },
+  {
+   "id": "log_level_warning",
+   "input": {
+    "settings": {
+     "LOG_LEVEL": "warning"
+    },
+    "events": [
+     {
+      "method": "info",
+      "caller": "a.py",
+      "message": "被过滤",
+      "time": 5
+     },
+     {
+      "method": "warning",
+      "caller": "a.py",
+      "message": "保留",
+      "time": 6
+     },
+     {
+      "method": "error",
+      "caller": "a.py",
+      "message": "保留",
+      "time": 7
+     }
+    ]
+   },
+   "output": {
+    "files": {
+     "moviepilot.log": "【WARNING】2025-12-06 13:46:46,572 [-] - a.py - 保留\n【ERROR】2025-12-06 13:46:47,000 [-] - a.py - 保留\n"
+    },
+    "console": "\u001b[33mWARNING:\u001b[0m [moviepilot] 2025-12-06 13:46:46,573 [-] a.py - 保留\n\u001b[31mERROR:\u001b[0m   [moviepilot] 2025-12-06 13:46:47,001 [-] a.py - 保留\n"
+   }
+  },
+  {
+   "id": "message_shapes",
+   "input": {
+    "settings": {},
+    "events": [
+     {
+      "method": "info",
+      "caller": "x.py",
+      "message": "多行\n第二行\n  第三行",
+      "time": 7
+     },
+     {
+      "method": "info",
+      "caller": "x.py",
+      "message": "百分号 %s %(name)s 100%",
+      "time": 8
+     },
+     {
+      "method": "info",
+      "caller": "x.py",
+      "message": "",
+      "time": 9
+     },
+     {
+      "method": "info",
+      "caller": "x.py",
+      "message": "  前后空白  ",
+      "time": 9
+     },
+     {
+      "method": "info",
+      "caller": "x.py",
+      "message": "绑定账号 abcdefghijABCDEFGHIJ0123_- 与 绑定账号  short 及 绑定账号\tABCDEFGHIJKLMNOPQRSTU",
+      "time": 9
+     }
+    ]
+   },
+   "output": {
+    "files": {
+     "moviepilot.log": "【INFO】2025-12-06 13:46:47,000 [-] - x.py - 多行\n第二行\n  第三行\n【INFO】2025-12-06 13:46:48,003 [-] - x.py - 百分号 %s %(name)s 100%\n【INFO】2025-12-06 13:46:49,999 [-] - x.py - \n【INFO】2025-12-06 13:46:49,999 [-] - x.py -   前后空白  \n【INFO】2025-12-06 13:46:49,999 [-] - x.py - 绑定账号 [已隐藏] 与 绑定账号  short 及 绑定账号\t[已隐藏]\n"
+    },
+    "console": "\u001b[32mINFO:\u001b[0m    [moviepilot] 2025-12-06 13:46:47,001 [-] x.py - 多行\n第二行\n  第三行\n\u001b[32mINFO:\u001b[0m    [moviepilot] 2025-12-06 13:46:48,004 [-] x.py - 百分号 %s %(name)s 100%\n\u001b[32mINFO:\u001b[0m    [moviepilot] 2025-12-06 13:46:49,999 [-] x.py - \n\u001b[32mINFO:\u001b[0m    [moviepilot] 2025-12-06 13:46:49,999 [-] x.py -   前后空白  \n\u001b[32mINFO:\u001b[0m    [moviepilot] 2025-12-06 13:46:49,999 [-] x.py - 绑定账号 [已隐藏] 与 绑定账号  short 及 绑定账号\t[已隐藏]\n"
+   }
+  },
+  {
+   "id": "plugin_routing",
+   "input": {
+    "settings": {},
+    "events": [
+     {
+      "method": "info",
+      "caller": "__init__.py",
+      "plugin": "DemoPlugin",
+      "message": "插件日志",
+      "time": 1
+     },
+     {
+      "method": "warning",
+      "caller": "helper.py",
+      "plugin": "DemoPlugin",
+      "message": "插件警告",
+      "time": 2,
+      "cid": "p-1"
+     },
+     {
+      "method": "info",
+      "caller": "main.py",
+      "message": "主程序日志",
+      "time": 3
+     },
+     {
+      "method": "error",
+      "caller": "x.py",
+      "plugin": "Other_Plugin",
+      "message": "另一个插件",
+      "time": 4
+     }
+    ]
+   },
+   "output": {
+    "files": {
+     "moviepilot.log": "【INFO】2025-12-06 13:46:43,999 [-] - main.py - 主程序日志\n",
+     "plugins/DemoPlugin.log": "【INFO】2025-12-06 13:46:41,000 [-] - __init__.py - 插件日志\n【WARNING】2025-12-06 13:46:42,006 [p-1] - helper.py - 插件警告\n",
+     "plugins/Other_Plugin.log": "【ERROR】2025-12-06 13:46:44,000 [-] - x.py - 另一个插件\n"
+    },
+    "console": "\u001b[32mINFO:\u001b[0m    [plugins/DemoPlugin] 2025-12-06 13:46:41,000 [-] __init__.py - 插件日志\n\u001b[33mWARNING:\u001b[0m [plugins/DemoPlugin] 2025-12-06 13:46:42,007 [p-1] helper.py - 插件警告\n\u001b[32mINFO:\u001b[0m    [moviepilot] 2025-12-06 13:46:44,000 [-] main.py - 主程序日志\n\u001b[31mERROR:\u001b[0m   [plugins/Other_Plugin] 2025-12-06 13:46:44,000 [-] x.py - 另一个插件\n"
+   }
+  },
+  {
+   "id": "plugin_instance_override",
+   "input": {
+    "settings": {
+     "LOG_LEVEL": "INFO"
+    },
+    "overrides": [
+     [
+      "Demo#1",
+      " debug ",
+      null
+     ],
+     [
+      "Demo#2",
+      "ERROR",
+      null
+     ],
+     [
+      "Demo#3",
+      "DEBUG",
+      "2000-01-01T00:00:00+00:00"
+     ]
+    ],
+    "events": [
+     {
+      "method": "debug",
+      "caller": "d.py",
+      "plugin": "Demo",
+      "instance": "Demo#1",
+      "message": "实例 1 放宽到 DEBUG",
+      "time": 0
+     },
+     {
+      "method": "warning",
+      "caller": "d.py",
+      "plugin": "Demo",
+      "instance": "Demo#2",
+      "message": "实例 2 收紧到 ERROR",
+      "time": 1
+     },
+     {
+      "method": "error",
+      "caller": "d.py",
+      "plugin": "Demo",
+      "instance": "Demo#2",
+      "message": "实例 2 ERROR 保留",
+      "time": 2
+     },
+     {
+      "method": "debug",
+      "caller": "d.py",
+      "plugin": "Demo",
+      "instance": "Demo#3",
+      "message": "实例 3 覆盖已过期",
+      "time": 3
+     },
+     {
+      "method": "debug",
+      "caller": "d.py",
+      "plugin": "Demo",
+      "message": "未绑定实例按全局",
+      "time": 4
+     },
+     {
+      "method": "debug",
+      "caller": "d.py",
+      "instance": "Demo#1",
+      "message": "宿主代码在实例上下文内也放宽",
+      "time": 5
+     }
+    ]
+   },
+   "output": {
+    "files": {
+     "moviepilot.log": "【DEBUG】2025-12-06 13:46:45,289 [-] - d.py - 宿主代码在实例上下文内也放宽\n",
+     "plugins/Demo.log": "【DEBUG】2025-12-06 13:46:40,123 [-] - d.py - 实例 1 放宽到 DEBUG\n【ERROR】2025-12-06 13:46:42,006 [-] - d.py - 实例 2 ERROR 保留\n"
+    },
+    "console": "\u001b[36mDEBUG:\u001b[0m   [plugins/Demo] 2025-12-06 13:46:40,123 [-] d.py - 实例 1 放宽到 DEBUG\n\u001b[31mERROR:\u001b[0m   [plugins/Demo] 2025-12-06 13:46:42,007 [-] d.py - 实例 2 ERROR 保留\n\u001b[36mDEBUG:\u001b[0m   [moviepilot] 2025-12-06 13:46:45,289 [-] d.py - 宿主代码在实例上下文内也放宽\n"
+   }
+  },
+  {
+   "id": "scoped_subscription",
+   "input": {
+    "settings": {},
+    "events": [
+     {
+      "method": "debug",
+      "caller": "sub.py",
+      "message": "详情 A",
+      "time": 0,
+      "scope": [
+       [
+        "subscriptions",
+        7,
+        "op-1",
+        "manual"
+       ]
+      ]
+     },
+     {
+      "method": "debug",
+      "caller": "sub.py",
+      "message": "详情 A",
+      "time": 1,
+      "scope": [
+       [
+        "subscriptions",
+        7,
+        "op-1",
+        "manual"
+       ]
+      ]
+     },
+     {
+      "method": "debug",
+      "caller": "sub.py",
+      "message": "详情 A",
+      "time": 2,
+      "scope": [
+       [
+        "subscriptions",
+        7,
+        "op-1",
+        "manual"
+       ]
+      ]
+     },
+     {
+      "method": "debug",
+      "caller": "sub.py",
+      "message": "详情 A",
+      "time": 3,
+      "scope": [
+       [
+        "subscriptions",
+        7,
+        "op-1",
+        "manual"
+       ]
+      ]
+     },
+     {
+      "method": "info",
+      "caller": "sub.py",
+      "message": "运行结果",
+      "time": 4,
+      "scope": [
+       [
+        "subscriptions",
+        7,
+        "op-1",
+        "manual"
+       ]
+      ],
+      "cid": "s-1"
+     },
+     {
+      "method": "scoped_info",
+      "caller": "sub.py",
+      "message": "仅资源摘要",
+      "time": 5,
+      "scope": [
+       [
+        "subscriptions",
+        7,
+        "op-1",
+        "manual"
+       ]
+      ]
+     },
+     {
+      "method": "info",
+      "caller": "sub.py",
+      "message": "嵌套同资源沿用外层轮次",
+      "time": 6,
+      "scope": [
+       [
+        "subscriptions",
+        7,
+        "op-1",
+        "manual"
+       ],
+       [
+        "subscriptions",
+        7,
+        "op-2",
+        "timer"
+       ]
+      ]
+     },
+     {
+      "method": "info",
+      "caller": "sub.py",
+      "message": "嵌套另一资源",
+      "time": 7,
+      "scope": [
+       [
+        "subscriptions",
+        7,
+        "op-1",
+        "manual"
+       ],
+       [
+        "subscriptions",
+        8,
+        "op-3",
+        "timer"
+       ]
+      ]
+     },
+     {
+      "method": "error",
+      "caller": "sub.py",
+      "plugin": "P",
+      "message": "插件内资源日志",
+      "time": 8,
+      "scope": [
+       [
+        "subscriptions",
+        9,
+        "op-4",
+        "api"
+       ]
+      ]
+     },
+     {
+      "method": "scoped_info",
+      "caller": "sub.py",
+      "message": "无作用域时 scoped_info 不输出",
+      "time": 9
+     }
+    ]
+   },
+   "output": {
+    "files": {
+     "moviepilot.log": "【INFO】2025-12-06 13:46:44,000 [s-1] - sub.py - 运行结果\n【INFO】2025-12-06 13:46:46,572 [-] - sub.py - 嵌套同资源沿用外层轮次\n【INFO】2025-12-06 13:46:47,000 [-] - sub.py - 嵌套另一资源\n",
+     "plugins/P.log": "【ERROR】2025-12-06 13:46:48,003 [-] - sub.py - 插件内资源日志\n",
+     "subscriptions/7.log": "【DEBUG】2025-12-06 13:46:40,123 [-] - [来源=manual 轮次=op-1] sub.py - 详情 A\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=manual 轮次=op-1] sub.py - 详情 A\n【DEBUG】2025-12-06 13:46:42,006 [-] - [来源=manual 轮次=op-1] sub.py - 详情 A\n【DEBUG】2025-12-06 13:46:43,999 [-] - [来源=manual 轮次=op-1] sub.py - 详情 A\n【INFO】2025-12-06 13:46:44,000 [s-1] - [来源=manual 轮次=op-1] sub.py - 运行结果\n【INFO】2025-12-06 13:46:45,289 [-] - [来源=manual 轮次=op-1] sub.py - 仅资源摘要\n【INFO】2025-12-06 13:46:46,572 [-] - [来源=manual 轮次=op-1] sub.py - 嵌套同资源沿用外层轮次\n",
+     "subscriptions/8.log": "【INFO】2025-12-06 13:46:47,000 [-] - [来源=timer 轮次=op-3] sub.py - 嵌套另一资源\n",
+     "subscriptions/9.log": "【ERROR】2025-12-06 13:46:48,003 [-] - [来源=api 轮次=op-4] sub.py - 插件内资源日志\n"
+    },
+    "console": "\u001b[32mINFO:\u001b[0m    [moviepilot] 2025-12-06 13:46:44,000 [s-1] sub.py - 运行结果\n\u001b[32mINFO:\u001b[0m    [moviepilot] 2025-12-06 13:46:46,573 [-] sub.py - 嵌套同资源沿用外层轮次\n\u001b[32mINFO:\u001b[0m    [moviepilot] 2025-12-06 13:46:47,001 [-] sub.py - 嵌套另一资源\n\u001b[31mERROR:\u001b[0m   [plugins/P] 2025-12-06 13:46:48,004 [-] sub.py - 插件内资源日志\n"
+   }
+  },
+  {
+   "id": "scoped_detail_limit",
+   "input": {
+    "settings": {},
+    "detail_burst": {
+     "scope": [
+      "subscriptions",
+      3,
+      "op-9",
+      "timer"
+     ],
+     "count": 305,
+     "time": 1
+    },
+    "events": [
+     {
+      "method": "debug",
+      "caller": "sub.py",
+      "message": "限额后 DEBUG 被抑制",
+      "time": 2,
+      "scope": [
+       [
+        "subscriptions",
+        3,
+        "op-9",
+        "timer"
+       ]
+      ]
+     },
+     {
+      "method": "info",
+      "caller": "sub.py",
+      "message": "限额后 INFO 仍输出",
+      "time": 2,
+      "scope": [
+       [
+        "subscriptions",
+        3,
+        "op-9",
+        "timer"
+       ]
+      ]
+     }
+    ]
+   },
+   "output": {
+    "files": {
+     "moviepilot.log": "【INFO】2025-12-06 13:46:42,006 [-] - sub.py - 限额后 INFO 仍输出\n",
+     "subscriptions/3.log": "【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 0\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 1\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 2\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 3\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 4\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 5\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 6\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 7\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 8\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 9\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 10\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 11\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 12\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 13\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 14\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 15\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 16\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 17\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 18\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 19\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 20\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 21\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 22\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 23\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 24\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 25\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 26\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 27\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 28\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 29\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 30\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 31\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 32\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 33\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 34\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 35\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 36\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 37\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 38\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 39\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 40\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 41\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 42\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 43\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 44\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 45\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 46\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 47\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 48\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 49\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 50\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 51\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 52\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 53\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 54\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 55\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 56\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 57\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 58\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 59\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 60\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 61\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 62\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 63\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 64\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 65\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 66\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 67\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 68\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 69\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 70\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 71\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 72\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 73\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 74\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 75\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 76\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 77\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 78\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 79\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 80\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 81\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 82\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 83\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 84\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 85\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 86\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 87\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 88\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 89\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 90\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 91\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 92\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 93\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 94\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 95\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 96\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 97\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 98\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 99\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 100\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 101\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 102\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 103\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 104\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 105\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 106\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 107\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 108\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 109\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 110\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 111\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 112\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 113\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 114\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 115\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 116\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 117\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 118\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 119\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 0\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 1\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 2\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 3\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 4\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 5\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 6\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 7\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 8\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 9\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 10\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 11\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 12\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 13\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 14\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 15\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 16\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 17\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 18\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 19\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 20\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 21\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 22\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 23\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 24\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 25\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 26\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 27\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 28\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 29\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 30\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 31\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 32\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 33\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 34\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 35\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 36\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 37\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 38\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 39\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 40\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 41\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 42\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 43\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 44\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 45\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 46\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 47\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 48\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 49\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 50\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 51\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 52\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 53\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 54\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 55\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 56\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 57\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 58\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 59\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 60\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 61\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 62\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 63\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 64\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 65\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 66\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 67\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 68\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 69\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 70\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 71\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 72\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 73\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 74\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 75\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 76\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 77\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 78\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 79\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 80\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 81\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 82\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 83\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 84\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 85\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 86\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 87\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 88\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 89\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 90\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 91\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 92\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 93\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 94\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 95\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 96\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 97\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 98\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 99\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 100\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 101\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 102\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 103\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 104\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 105\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 106\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 107\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 108\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 109\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 110\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 111\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 112\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 113\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 114\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 115\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 116\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 117\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 118\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 119\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 0\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 1\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 2\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 3\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 4\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 5\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 6\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 7\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 8\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 9\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 10\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 11\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 12\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 13\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 14\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 15\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 16\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 17\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 18\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 19\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 20\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 21\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 22\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 23\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 24\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 25\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 26\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 27\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 28\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 29\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 30\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 31\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 32\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 33\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 34\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 35\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 36\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 37\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 38\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 39\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 40\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 41\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 42\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 43\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 44\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 45\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 46\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 47\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 48\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 49\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 50\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 51\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 52\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 53\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 54\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 55\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 56\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 57\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 58\n【DEBUG】2025-12-06 13:46:41,000 [-] - [来源=timer 轮次=op-9] sub.py - 详情 59\n【INFO】2025-12-06 13:46:42,006 [-] - [来源=timer 轮次=op-9] sub.py - 限额后 INFO 仍输出\n"
+    },
+    "console": "\u001b[32mINFO:\u001b[0m    [moviepilot] 2025-12-06 13:46:42,007 [-] sub.py - 限额后 INFO 仍输出\n"
+   }
+  },
+  {
+   "id": "custom_formats",
+   "input": {
+    "settings": {
+     "LOG_FILE_FORMAT": "%(asctime)s|%(levelname)-8s|%(levelno)d|%(msecs)03d|%(msecs)d|%(name)s|%(correlation_id)5s|%(message).6s|100%%",
+     "LOG_CONSOLE_FORMAT": "%(name)-12s%(leveltext)s %(levelno)+d %(created)f %(msecs)s %(asctime)s %(message)-10s|"
+    },
+    "events": [
+     {
+      "method": "info",
+      "caller": "c.py",
+      "message": "自定义格式消息",
+      "time": 0,
+      "cid": "x"
+     },
+     {
+      "method": "error",
+      "caller": "c.py",
+      "plugin": "Fmt",
+      "message": "插件",
+      "time": 5
+     },
+     {
+      "method": "debug",
+      "caller": "c.py",
+      "message": "过滤",
+      "time": 6
+     }
+    ]
+   },
+   "output": {
+    "files": {
+     "moviepilot.log": "2025-12-06 13:46:40,123|INFO    |20|123|123||    x|c.py -|100%\n",
+     "plugins/Fmt.log": "2025-12-06 13:46:45,289|ERROR   |40|289|289||    -|c.py -|100%\n"
+    },
+    "console": "moviepilot  \u001b[32mINFO:\u001b[0m     +20 1765000000.123457 123.0 2025-12-06 13:46:40,123 c.py - 自定义格式消息|\nplugins/Fmt \u001b[31mERROR:\u001b[0m    +40 1765000005.289000 289.0 2025-12-06 13:46:45,289 c.py - 插件 |\n"
+   }
+  }
+ ],
+ "global_levels": [
+  {
+   "DEBUG": false,
+   "LOG_LEVEL": "INFO",
+   "level": 20,
+   "effective_name": "INFO"
+  },
+  {
+   "DEBUG": false,
+   "LOG_LEVEL": "info",
+   "level": 20,
+   "effective_name": "INFO"
+  },
+  {
+   "DEBUG": false,
+   "LOG_LEVEL": "DEBUG",
+   "level": 10,
+   "effective_name": "DEBUG"
+  },
+  {
+   "DEBUG": false,
+   "LOG_LEVEL": "Warning",
+   "level": 30,
+   "effective_name": "WARNING"
+  },
+  {
+   "DEBUG": false,
+   "LOG_LEVEL": "WARN",
+   "level": 30,
+   "effective_name": "WARN"
+  },
+  {
+   "DEBUG": false,
+   "LOG_LEVEL": "error",
+   "level": 40,
+   "effective_name": "ERROR"
+  },
+  {
+   "DEBUG": false,
+   "LOG_LEVEL": "CRITICAL",
+   "level": 50,
+   "effective_name": "CRITICAL"
+  },
+  {
+   "DEBUG": false,
+   "LOG_LEVEL": "fatal",
+   "level": 50,
+   "effective_name": "FATAL"
+  },
+  {
+   "DEBUG": false,
+   "LOG_LEVEL": "NOTSET",
+   "level": 0,
+   "effective_name": "NOTSET"
+  },
+  {
+   "DEBUG": false,
+   "LOG_LEVEL": "verbose",
+   "level": 20,
+   "effective_name": "VERBOSE"
+  },
+  {
+   "DEBUG": false,
+   "LOG_LEVEL": "",
+   "level": 20,
+   "effective_name": ""
+  },
+  {
+   "DEBUG": false,
+   "LOG_LEVEL": " info",
+   "level": 20,
+   "effective_name": " INFO"
+  },
+  {
+   "DEBUG": true,
+   "LOG_LEVEL": "ERROR",
+   "level": 10,
+   "effective_name": "DEBUG"
+  },
+  {
+   "DEBUG": true,
+   "LOG_LEVEL": "unknown",
+   "level": 10,
+   "effective_name": "DEBUG"
+  }
+ ],
+ "plugin_levels": [
+  {
+   "input": "DEBUG",
+   "ok": true,
+   "stored": "DEBUG",
+   "level": 10
+  },
+  {
+   "input": " info ",
+   "ok": true,
+   "stored": "INFO",
+   "level": 20
+  },
+  {
+   "input": "warning",
+   "ok": true,
+   "stored": "WARNING",
+   "level": 30
+  },
+  {
+   "input": "Error",
+   "ok": true,
+   "stored": "ERROR",
+   "level": 40
+  },
+  {
+   "input": "critical",
+   "ok": true,
+   "stored": "CRITICAL",
+   "level": 50
+  },
+  {
+   "input": "WARN",
+   "ok": false,
+   "error": "不支持的日志等级：WARN"
+  },
+  {
+   "input": "FATAL",
+   "ok": false,
+   "error": "不支持的日志等级：FATAL"
+  },
+  {
+   "input": "",
+   "ok": false,
+   "error": "不支持的日志等级："
+  },
+  {
+   "input": "notset",
+   "ok": false,
+   "error": "不支持的日志等级：notset"
+  },
+  {
+   "input": "trace",
+   "ok": false,
+   "error": "不支持的日志等级：trace"
+  }
+ ],
+ "level_names": {
+  "10": "DEBUG",
+  "20": "INFO",
+  "30": "WARNING",
+  "40": "ERROR",
+  "50": "CRITICAL"
+ },
+ "constants": {
+  "_SCOPED_LOG_MAX_BYTES": 1048576,
+  "_SCOPED_LOG_BACKUPS": 2,
+  "_SCOPED_LOG_MAX_HANDLERS": 32,
+  "_SCOPED_LOG_IDLE_SECONDS": 60.0,
+  "_SCOPED_LOG_TOTAL_BYTES": 67108864,
+  "_SCOPED_LOG_DETAIL_LIMIT": 300,
+  "_LOG_STOP_TIMEOUT_SECONDS": 10.0
+ },
+ "defaults": {
+  "LOG_CONSOLE_FORMAT": "%(leveltext)s[%(name)s] %(asctime)s [%(correlation_id)s] %(message)s",
+  "LOG_FILE_FORMAT": "【%(levelname)s】%(asctime)s [%(correlation_id)s] - %(message)s",
+  "LOG_MAX_FILE_SIZE_BYTES": 5242880,
+  "LOG_BACKUP_COUNT": 10,
+  "ASYNC_FILE_QUEUE_SIZE": 1000,
+  "pending_maxlen": 1000,
+  "main_log_file": "moviepilot.log"
+ }
+}

@@ -2,7 +2,8 @@
 
 Rust 版的验收基准：接口、识别与过滤结果、数据库结构都要和现有 Python 后端一致。
 这里的文件全部由 Python 仓（`samir2015dzh/MoviePilot`，分支 v3）导出，**不要手改**：`config/` 由本仓
-`scripts/export_config_contract.py` 在 Python 仓环境中运行生成，其余由 Python 仓的 `scripts/rewrite/` 生成。
+`scripts/export_config_contract.py`、`log/` 与 `http/` 由本仓 `scripts/export_log_http_contract.py` 在 Python 仓环境中运行生成，
+其余由 Python 仓的 `scripts/rewrite/` 生成。
 Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目录内的 JSON 必须来自同一提交（`scripts/check_contracts.py` 校验）。
 
 | 目录 | 内容 | 生成脚本 | 来源提交 |
@@ -16,6 +17,9 @@ Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目
 | `config/fields.json` | `Settings` 字段全集（174 个）：名称、顺序、类型、默认值、`ge`/`le`、`SettingPolicy`、说明；派生属性与方法清单 | 本仓 `export_config_contract.py` | 4a7a361 |
 | `config/load_cases.json` | 58 个加载场景：来源优先级、类型转换与回写、secrets 目录、python-dotenv 语法、`DB_TYPE` 检查、`update_setting(s)`；记录字段值（相对默认场景的差异）、受保护字段、`app.env` 结果与权限、新建目录 | 同上 | 4a7a361 |
 | `config/units.json` | `generic_type_converter`（87）、pydantic 宽松校验（95）、`dotenv_values`（20）、`set_key`/`unset_key`（14）、`str`/`repr`/`json.dumps`（29）、派生属性（26 组） | 同上 | 4a7a361 |
+| `log/cases.json` | 9 个日志场景（默认等级、`DEBUG`、`LOG_LEVEL`、消息形态与脱敏、插件路由、插件实例等级覆盖、订阅作用域日志、作用域 DEBUG 限额、自定义格式）：固定时钟（`Asia/Shanghai`）下文件与控制台输出的原始字节；全局/插件等级解析、等级名、作用域常量与默认格式 | 本仓 `export_log_http_contract.py` | 4a7a361 |
+| `log/rotation.json` | 7 个按大小滚动场景（小阈值的 `RotatingFileHandler` + 文件格式）：目录内每个文件的内容 | 同上 | 4a7a361 |
+| `http/units.json` | `cookie_parse`（10）、代理转换（11）、默认请求头（6）、重试方法与 HTTP/2 熔断冷却、连接池参数、关联 ID 头、XML 声明编码（8）、HTML 解码（16）、XML 解码（10） | 同上 | 4a7a361 |
 
 每个 JSON 文件自带元数据（openapi.json 在 `x-moviepilot-export`，其余在 `meta`）：生成脚本、git sha、Python 版本和关键依赖版本，不含时间戳，键稳定排序；同一提交重复导出逐字节一致。字段说明见各文件的 `fields`/`meta_fields`/`result_fields` 和 Python 仓 `docs/development-setup.md` §6.4。
 
@@ -29,6 +33,8 @@ c67684a 与 00a69a6 之间只加了结构基线脚本、一个清理迁移和 `M
 - **结构**：`baseline.sql` 不含数据，回放后的库 `alembic_version` 为空；接管时如何登记版本在 P1 #25 决定。所有者可用 `schema_baseline.py dump --against baseline.sql` 在生产库副本上自查。
 
 - **配置**：随机令牌在导出时替换为 `<token_urlsafe:N>`，临时目录替换为 `<tmp>`。`TMDB_API_KEY`、`FANART_API_KEY` 的默认值是上游内置的公共接口密钥，按所有者决定原样收录，与 Python 版一致。
+- **日志**：时间取自注入的固定时刻，调用来源按场景注入（Rust 侧取源文件名，见 `mp-log` 文档）。文件日志的毫秒沿用 Python 的浮点截断（`.007` 秒记为 `,006`），控制台按 Python 3.14 `LogRecord` 计算（`.999999999` 秒记为下一秒 `,000`）。
+- **HTTP 解码**：Python 用 chardet，Rust 用 chardetng；夹具只要求解码文本一致，编码名只比对 UTF-8/BOM 判定（兼容模式下 chardet 置信度低于 0.8 的样例除外，见 `mp-http::decode`）。
 
 ## 重新导出
 
@@ -37,6 +43,13 @@ c67684a 与 00a69a6 之间只加了结构基线脚本、一个清理迁移和 `M
 ```bash
 /path/to/MoviePilot/.venv/bin/python scripts/export_config_contract.py \
   --python-repo /path/to/MoviePilot --output-dir contracts/config
+```
+
+日志与 HTTP 契约（同上，`--output-dir` 指向 `contracts`，会写 `log/` 与 `http/`；`TZ` 由脚本固定）：
+
+```bash
+/path/to/MoviePilot/.venv/bin/python scripts/export_log_http_contract.py \
+  --python-repo /path/to/MoviePilot --output-dir contracts
 ```
 
 其余在 Python 仓根目录（输出目录必须在仓库外）：
