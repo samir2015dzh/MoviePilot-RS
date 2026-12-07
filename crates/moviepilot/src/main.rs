@@ -33,12 +33,15 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
         listener.local_addr()?,
         settings.config_path().display()
     );
-    // 数据库接管等启动流程在后续工单接入，目前绑定端口后即视为就绪。
+    // 数据库：连接并从 Python 版接管结构版本（或全新安装），完成后才就绪；失败则退出。
+    let db = mp_db::connect(&settings).await?;
+    mp_db::prepare_database(&db).await?;
     health.mark_ready();
 
     axum::serve(listener, app)
         .with_graceful_shutdown(shutdown_signal())
         .await?;
+    db.close().await;
     Ok(())
 }
 

@@ -30,7 +30,7 @@ c67684a 与 00a69a6 之间只加了结构基线脚本、一个清理迁移和 `M
 - **识别**：以 `results.production` 为准（生产环境用 moviepilot-rust 扩展，Python 回退只作参照）。两后端在 `test_calls` 有 27 例、`custom_words` 有 1 例分歧（带括号的动画电影类型、个别英文名、EAC3 5.1 音频、AVC-8bit 视频编码、`{[...;s=0]}` 识别词的总季数等），Rust 版要按生产结果实现；`semantic_mocks` 标记的 3 例换了 anitopy 替身，不参与比对。
 - **过滤**：Python 回退（pyparsing）把整体加括号的层级（如 `(1080P)`）误判为未知规则，生产后端结果正确；`rule_parse` 中 4 例规整后的语义分歧都属于这种情况。只配 tmdb 条件的规则在没有媒体信息时会匹配所有样本，两后端一致，按现状保留。
 - **SSE**：实际 6 个端点（计划原写 8 个），见 `routes.json` 的 `summary`。
-- **结构**：`baseline.sql` 不含数据，回放后的库 `alembic_version` 为空；接管时如何登记版本在 P1 #25 决定。所有者可用 `schema_baseline.py dump --against baseline.sql` 在生产库副本上自查。
+- **结构**：`baseline.sql` 不含数据，回放后的库 `alembic_version` 为空；Rust 版全新安装时另写 `alembic_version` 和初始数据，接管规则见根目录 README「数据库接管」（#25）。所有者可用 `schema_baseline.py dump --against baseline.sql` 在生产库副本上自查。
 
 - **配置**：随机令牌在导出时替换为 `<token_urlsafe:N>`，临时目录替换为 `<tmp>`。`TMDB_API_KEY`、`FANART_API_KEY` 的默认值是上游内置的公共接口密钥，按所有者决定原样收录，与 Python 版一致。
 - **日志**：时间取自注入的固定时刻，调用来源按场景注入（Rust 侧取源文件名，见 `mp-log` 文档）。文件日志的毫秒沿用 Python 的浮点截断（`.007` 秒记为 `,006`），控制台按 Python 3.14 `LogRecord` 计算（`.999999999` 秒记为下一秒 `,000`）。

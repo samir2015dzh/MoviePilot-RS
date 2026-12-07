@@ -19,7 +19,7 @@ cargo workspace，crate 按分层放在 `crates/`：
 | `mp-config` | 部署配置：字段全集、环境变量 / `app.env` / secrets 来源、类型转换、回写 `app.env`、遗留 `DB_TYPE` 检查，与 Python 版逐项对拍 |
 | `mp-log` | 日志：tracing 层，文件与控制台格式、按大小滚动、插件与作用域日志路由、运行期等级调整，与 Python 版逐字节对拍 |
 | `mp-http` | HTTP 客户端基础设施（reqwest）：代理（含 SOCKS）、UA、超时、重试、证书校验、Cookie、请求头、响应解码，对应 Python `RequestUtils` |
-| `mp-db` | 数据库层（目前只嵌入 `contracts/schema` 的结构基线，sqlx 接管见 #25） |
+| `mp-db` | 数据库层：sqlx 连接池（参数与 Python 版对应）、以 `contracts/schema` 的结构基线为 `0001_baseline` 的迁移、启动时从 Alembic 接管（见下） |
 | `mp-api` | axum 路由（目前只有 `/health/live`、`/health/ready`） |
 | `moviepilot` | 可执行文件 |
 
@@ -37,7 +37,25 @@ cargo deny check advisories bans licenses sources
 python3 scripts/check_contracts.py
 ```
 
-需要数据库的测试读取 `MOVIEPILOT_TEST_PG_URL`（可建库的管理连接串，只连一次性实例）。
+需要数据库的测试读取 `MOVIEPILOT_TEST_PG_URL`（可建库的管理连接串，只连一次性实例），未设置时直接失败、不跳过。
+每个测试建一个临时库并在结束时删除，库名前缀取 `MOVIEPILOT_TEST_PG_PREFIX`（默认 `mprstest`）。
+`cargo test -p mp-db -- --ignored` 另跑一个老库用例，需要 `MOVIEPILOT_TEST_PG_LEGACY_TEMPLATE` 指定停在旧 revision 的 Python 版库作模板（只读复制）。
+
+目前不用 sqlx 的查询宏；以后用到时提交 `cargo sqlx prepare --workspace` 生成的 `.sqlx/`，CI 已设 `SQLX_OFFLINE=true`。
+
+## 数据库接管
+
+启动时（`mp_db::prepare_database`）在一个事务里、持 advisory lock 判断库的状态，失败整体回滚，库不留半成品：
+
+| 库的状态 | 处理 |
+|---|---|
+| 空库 | 全新安装：执行 `0001_baseline`，写 `alembic_version` = 基线 revision，写入与 Python 版全新安装相同的初始数据（`crates/mp-db/sql/fresh_install_seed.sql`） |
+| `alembic_version` = 基线 revision（`contracts/schema/baseline.revision`），sqlx 未登记 | 只登记 `0001_baseline`，不执行 SQL |
+| sqlx 已登记 | 执行之后的迁移，并要求 `alembic_version` 仍为基线 revision |
+| 其他 revision、多条版本记录、有业务表却没有版本记录 | 拒绝启动，提示先用 Python 版升级到基线 revision |
+
+`alembic_version` 一直保留，Python 版仍可在同一个库上启动（可回退切换）。`crates/mp-db/migrations/0001_baseline.sql`
+必须与 `contracts/schema/baseline.sql` 逐字节一致（编译期校验）；基线一经发布不能再改，否则已接管的库校验和不符、拒绝启动。
 
 本地运行（配置目录默认是可执行文件旁的 `config/`，secrets 目录默认 `/run/secrets`，本地建议显式指定）：
 
