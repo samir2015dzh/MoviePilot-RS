@@ -1,0 +1,724 @@
+//! 种子过滤规则执行引擎。
+//!
+//! 移植自上游 `jxxghp/MoviePilot-Rust`（GPL-3.0-or-later）`src/filter/engine.rs`，
+//! 复用 [`mp_meta::parse_metainfo`] 计算剧集集均大小，使用 `jiff` 计算发布时长，
+//! 并严格保留「高优先级命中后不解析低优先级坏层级」的延迟层级解析语义。
+
+use std::collections::HashMap;
+use std::sync::{LazyLock, Mutex};
+
+use fancy_regex::Regex as FancyRegex;
+use jiff::ZonedDateTime;
+use jiff::civil::DateTime;
+use mp_meta::cache::BoundedCache;
+use mp_meta::{ParseOptions, parse_metainfo};
+
+use crate::expression::{FilterError, FilterResult, RuleExpr, parse_filter_rule};
+use crate::model::{FilterGroup, MediaSnapshot, RuleMatcher, RuleSpec, TorrentSnapshot};
+
+static REGEX_CACHE: LazyLock<Mutex<BoundedCache<String, FancyRegex>>> =
+    LazyLock::new(|| Mutex::new(BoundedCache::new(256)));
+
+/// 大小规则基准单位：1 MiB。
+pub(crate) const SIZE_UNIT: f64 = 1024.0 * 1024.0;
+
+/// 单条命中的种子索引及其优先级分值（首层 100，逐层减 1，越大越优先）。
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct FilterMatch {
+    /// 命中种子在输入切片中的下标。
+    pub index: usize,
+    /// 最终保留的优先级分值（多组串联时由最后一个生效规则组写入）。
+    pub pri_order: i64,
+}
+
+/// 批量过滤引擎的输出结果。
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct FilterOutput {
+    /// 按输入顺序保留的命中种子及对应 `pri_order`。
+    pub matches: Vec<FilterMatch>,
+    /// 可选规则级追踪调试日志（仅当 `collect_trace = true` 时填充）。
+    pub traces: Vec<String>,
+}
+
+struct FilterContext<'a> {
+    matcher: &'a RuleMatcher,
+    media: &'a MediaSnapshot,
+    metainfo_options: &'a ParseOptions,
+    now: DateTime,
+}
+
+#[derive(Default)]
+struct FilterTrace {
+    messages: Vec<String>,
+}
+
+enum TraceEvent {
+    RuleMissing { rule_name: String },
+    TmdbMatched { rule_name: String },
+    IncludeMissing { includes: Vec<String> },
+    ExcludeMatched { exclude: String },
+    SizeMismatch { size_range: String },
+    SeedersMismatch { seeders: i64 },
+    DownloadFactorMismatch { download_factor: f64 },
+    PublishTimeBelow { min_minutes: f64 },
+    PublishTimeRangeMismatch { min_minutes: f64, max_minutes: f64 },
+    PriorityMatched { priority: i64 },
+    GroupMismatch { group_name: String },
+}
+
+/// 以当前系统本地时间执行完整规则组过滤。
+pub fn filter_torrents(
+    groups: &[FilterGroup],
+    torrents: &[TorrentSnapshot],
+    matcher: &RuleMatcher,
+    media: &MediaSnapshot,
+    metainfo_options: &ParseOptions,
+    collect_trace: bool,
+) -> FilterResult<FilterOutput> {
+    filter_torrents_at(
+        groups,
+        torrents,
+        matcher,
+        media,
+        metainfo_options,
+        ZonedDateTime::now().datetime(),
+        collect_trace,
+    )
+}
+
+/// 以指定本地参考时间 `now` 执行完整规则组过滤（便于确定性测试）。
+///
+/// 多组按顺序串联：每组仅接收上一组通过的种子，后续组命中会覆盖 `pri_order`；
+/// 组内层级采用延迟解析缓存，高优先级命中后不会触碰低优先级层。
+pub fn filter_torrents_at(
+    groups: &[FilterGroup],
+    torrents: &[TorrentSnapshot],
+    matcher: &RuleMatcher,
+    media: &MediaSnapshot,
+    metainfo_options: &ParseOptions,
+    now: DateTime,
+    collect_trace: bool,
+) -> FilterResult<FilterOutput> {
+    if groups.is_empty() {
+        return Ok(FilterOutput::default());
+    }
+    let mut matched_items = Vec::new();
+    let mut traces = Vec::new();
+    let mut parsed_rule_cache: HashMap<String, RuleExpr> = HashMap::new();
+    let mut episode_count_cache: HashMap<String, i64> = HashMap::new();
+    let context = FilterContext {
+        matcher,
+        media,
+        metainfo_options,
+        now,
+    };
+
+    for (index, torrent) in torrents.iter().enumerate() {
+        let mut trace = collect_trace.then(FilterTrace::default);
+        if let Some(pri_order) = match_torrent(
+            torrent,
+            groups,
+            &context,
+            &mut parsed_rule_cache,
+            &mut episode_count_cache,
+            trace.as_mut(),
+        )? {
+            matched_items.push(FilterMatch { index, pri_order });
+        }
+        if let Some(trace) = trace {
+            traces.extend(trace.messages);
+        }
+    }
+    Ok(FilterOutput {
+        matches: matched_items,
+        traces,
+    })
+}
+
+impl FilterTrace {
+    fn push(&mut self, torrent: &TorrentSnapshot, event: TraceEvent) {
+        let site = torrent.site_label();
+        let title = torrent.title_label();
+        let message = match event {
+            TraceEvent::RuleMissing { rule_name } => format!("规则 {rule_name} 不存在"),
+            TraceEvent::TmdbMatched { rule_name } => {
+                format!("种子 {site} - {title} 符合 {rule_name} 的TMDB规则，匹配成功")
+            }
+            TraceEvent::IncludeMissing { includes } => {
+                format!(
+                    "种子 {site} - {title} 不包含任何项 {}",
+                    format_string_list(&includes)
+                )
+            }
+            TraceEvent::ExcludeMatched { exclude } => {
+                format!("种子 {site} - {title} 包含 {exclude}")
+            }
+            TraceEvent::SizeMismatch { size_range } => format!(
+                "种子 {site} - {title} 大小 {} 不在范围 {size_range}MB",
+                format_filesize(torrent.size)
+            ),
+            TraceEvent::SeedersMismatch { seeders } => {
+                format!(
+                    "种子 {site} - {title} 做种人数 {} 小于 {seeders}",
+                    torrent.seeders
+                )
+            }
+            TraceEvent::DownloadFactorMismatch { download_factor } => format!(
+                "种子 {site} - {title} FREE值 {} 不是 {}",
+                format_optional_f64(torrent.downloadvolumefactor),
+                format_f64(download_factor)
+            ),
+            TraceEvent::PublishTimeBelow { min_minutes } => format!(
+                "种子 {site} - {title} 发布时间 {} 小于 {}",
+                format_f64(torrent.pub_minutes.unwrap_or(0.0)),
+                format_f64(min_minutes)
+            ),
+            TraceEvent::PublishTimeRangeMismatch {
+                min_minutes,
+                max_minutes,
+            } => format!(
+                "种子 {site} - {title} 发布时间 {} 不在 {}-{} 时间区间",
+                format_f64(torrent.pub_minutes.unwrap_or(0.0)),
+                format_f64(min_minutes),
+                format_f64(max_minutes)
+            ),
+            TraceEvent::PriorityMatched { priority } => {
+                format!("种子 {site} - {title} 优先级为 {}", 100 - priority + 1)
+            }
+            TraceEvent::GroupMismatch { group_name } => format!(
+                "种子 {site} - {title} {} 不匹配 {group_name} 过滤规则",
+                torrent.description.as_deref().unwrap_or_default()
+            ),
+        };
+        self.messages.push(message);
+    }
+}
+
+/// 按规则组依次评估单条种子，返回最后一个规则组命中的优先级；任一组未命中返回 `Ok(None)`。
+fn match_torrent(
+    torrent: &TorrentSnapshot,
+    groups: &[FilterGroup],
+    context: &FilterContext<'_>,
+    parsed_rule_cache: &mut HashMap<String, RuleExpr>,
+    episode_count_cache: &mut HashMap<String, i64>,
+    mut trace: Option<&mut FilterTrace>,
+) -> FilterResult<Option<i64>> {
+    let mut last_priority = None;
+    for group in groups {
+        let mut priority = 100i64;
+        let mut matched_priority = None;
+        for level in group.levels() {
+            let expr = parse_cached_expr(level, parsed_rule_cache)?;
+            if match_group(
+                torrent,
+                expr,
+                context,
+                episode_count_cache,
+                trace.as_deref_mut(),
+            )? {
+                matched_priority = Some(priority);
+                if let Some(trace) = trace.as_deref_mut() {
+                    trace.push(torrent, TraceEvent::PriorityMatched { priority });
+                }
+                break;
+            }
+            priority -= 1;
+        }
+        if let Some(priority) = matched_priority {
+            last_priority = Some(priority);
+        } else {
+            if let Some(trace) = trace.as_deref_mut() {
+                trace.push(
+                    torrent,
+                    TraceEvent::GroupMismatch {
+                        group_name: effective_group_name(group),
+                    },
+                );
+            }
+            return Ok(None);
+        }
+    }
+    Ok(last_priority)
+}
+
+/// 延迟解析并缓存单层规则表达式，保持高优先级命中时不解析低优先级层级的语义。
+fn parse_cached_expr<'a>(
+    level: &str,
+    parsed_rule_cache: &'a mut HashMap<String, RuleExpr>,
+) -> FilterResult<&'a RuleExpr> {
+    if !parsed_rule_cache.contains_key(level) {
+        let expr = parse_filter_rule(level)?;
+        parsed_rule_cache.insert(level.to_string(), expr);
+    }
+    Ok(&parsed_rule_cache[level])
+}
+
+/// 递归求值规则布尔表达式（`&` 与 `|` 均采用短路求值）。
+fn match_group(
+    torrent: &TorrentSnapshot,
+    expr: &RuleExpr,
+    context: &FilterContext<'_>,
+    episode_count_cache: &mut HashMap<String, i64>,
+    mut trace: Option<&mut FilterTrace>,
+) -> FilterResult<bool> {
+    match expr {
+        RuleExpr::Name(name) => match_rule(torrent, name, context, episode_count_cache, trace),
+        RuleExpr::Not(inner) => Ok(!match_group(
+            torrent,
+            inner,
+            context,
+            episode_count_cache,
+            trace,
+        )?),
+        RuleExpr::And(left, right) => {
+            if !match_group(
+                torrent,
+                left,
+                context,
+                episode_count_cache,
+                trace.as_deref_mut(),
+            )? {
+                return Ok(false);
+            }
+            match_group(torrent, right, context, episode_count_cache, trace)
+        }
+        RuleExpr::Or(left, right) => {
+            if match_group(
+                torrent,
+                left,
+                context,
+                episode_count_cache,
+                trace.as_deref_mut(),
+            )? {
+                return Ok(true);
+            }
+            match_group(torrent, right, context, episode_count_cache, trace)
+        }
+    }
+}
+
+/// 执行单条规则的 TMDB、正则包含/排除、单集大小、做种数、促销倍率与发布时长校验。
+fn match_rule(
+    torrent: &TorrentSnapshot,
+    rule_name: &str,
+    context: &FilterContext<'_>,
+    episode_count_cache: &mut HashMap<String, i64>,
+    mut trace: Option<&mut FilterTrace>,
+) -> FilterResult<bool> {
+    let Some(rule) = context.matcher.get(rule_name) else {
+        if let Some(trace) = trace.as_mut() {
+            trace.push(
+                torrent,
+                TraceEvent::RuleMissing {
+                    rule_name: rule_name.to_string(),
+                },
+            );
+        }
+        return Ok(false);
+    };
+    if match_tmdb_rule(rule, context.media) {
+        if let Some(trace) = trace.as_mut() {
+            trace.push(
+                torrent,
+                TraceEvent::TmdbMatched {
+                    rule_name: rule_name.to_string(),
+                },
+            );
+        }
+        return Ok(true);
+    }
+    if !match_text_conditions(torrent, rule, trace.as_deref_mut())? {
+        return Ok(false);
+    }
+    match_numeric_conditions(torrent, rule, context, episode_count_cache, trace)
+}
+
+/// 校验规则中的文本包含与排除正则。
+fn match_text_conditions(
+    torrent: &TorrentSnapshot,
+    rule: &RuleSpec,
+    mut trace: Option<&mut FilterTrace>,
+) -> FilterResult<bool> {
+    let content = rule_match_content(rule, torrent);
+    if !rule.includes.is_empty() {
+        let mut included = false;
+        for pattern in &rule.includes {
+            if regex_search_ignorecase(pattern, &content)? {
+                included = true;
+                break;
+            }
+        }
+        if !included {
+            if let Some(trace) = trace.as_mut() {
+                trace.push(
+                    torrent,
+                    TraceEvent::IncludeMissing {
+                        includes: rule.includes.clone(),
+                    },
+                );
+            }
+            return Ok(false);
+        }
+    }
+    for pattern in &rule.excludes {
+        if regex_search_ignorecase(pattern, &content)? {
+            if let Some(trace) = trace.as_mut() {
+                trace.push(
+                    torrent,
+                    TraceEvent::ExcludeMatched {
+                        exclude: pattern.clone(),
+                    },
+                );
+            }
+            return Ok(false);
+        }
+    }
+    Ok(true)
+}
+
+/// 校验规则中的大小范围、做种人数、下载流量倍率与发布时长条件。
+fn match_numeric_conditions(
+    torrent: &TorrentSnapshot,
+    rule: &RuleSpec,
+    context: &FilterContext<'_>,
+    episode_count_cache: &mut HashMap<String, i64>,
+    mut trace: Option<&mut FilterTrace>,
+) -> FilterResult<bool> {
+    if let Some(size_range) = rule.size_range.as_deref().filter(|value| !value.is_empty())
+        && !match_size(
+            torrent,
+            size_range,
+            context.metainfo_options,
+            episode_count_cache,
+        )?
+    {
+        if let Some(trace) = trace.as_mut() {
+            trace.push(
+                torrent,
+                TraceEvent::SizeMismatch {
+                    size_range: size_range.to_string(),
+                },
+            );
+        }
+        return Ok(false);
+    }
+    if let Some(seeders) = rule.seeders
+        && torrent.seeders < seeders
+    {
+        if let Some(trace) = trace.as_mut() {
+            trace.push(torrent, TraceEvent::SeedersMismatch { seeders });
+        }
+        return Ok(false);
+    }
+    if let Some(download_factor) = rule.download_factor
+        && torrent.downloadvolumefactor != Some(download_factor)
+    {
+        if let Some(trace) = trace.as_mut() {
+            trace.push(
+                torrent,
+                TraceEvent::DownloadFactorMismatch { download_factor },
+            );
+        }
+        return Ok(false);
+    }
+    if let Some(publish_time) = rule
+        .publish_time
+        .as_deref()
+        .filter(|value| !value.is_empty())
+    {
+        let pub_minutes = torrent.pub_minutes_at(context.now);
+        if let Some(event) = match_publish_time_event(pub_minutes, publish_time)? {
+            if let Some(trace) = trace.as_mut() {
+                trace.push(torrent, event);
+            }
+            return Ok(false);
+        }
+    }
+    Ok(true)
+}
+
+/// 判断规则中的全部非空 TMDB 条件是否均匹配媒体上下文。
+fn match_tmdb_rule(rule: &RuleSpec, media: &MediaSnapshot) -> bool {
+    if rule.tmdb.is_empty() || !media.available {
+        return false;
+    }
+    rule.tmdb
+        .iter()
+        .filter(|(_, value)| !value.is_empty())
+        .all(|(key, value)| media.matches(key, value))
+}
+
+/// 组装规则实际用于正则匹配的目标内容。
+fn rule_match_content(rule: &RuleSpec, torrent: &TorrentSnapshot) -> String {
+    if rule.match_fields.is_empty() {
+        return torrent.default_content();
+    }
+    let mut content = Vec::new();
+    for field in &rule.match_fields {
+        content.extend(torrent.field_values(field));
+    }
+    if content.is_empty() {
+        torrent.default_content()
+    } else {
+        content.join(" ")
+    }
+}
+
+/// 按剧集总集数折算单集平均大小后校验 MiB 范围。
+#[allow(clippy::cast_precision_loss)]
+fn match_size(
+    torrent: &TorrentSnapshot,
+    size_range: &str,
+    metainfo_options: &ParseOptions,
+    episode_count_cache: &mut HashMap<String, i64>,
+) -> FilterResult<bool> {
+    let title = torrent.title.as_deref().unwrap_or_default();
+    let description = torrent.description.as_deref();
+    let cache_key = format!("{title}\n{}", description.unwrap_or_default());
+    let episode_count = if let Some(&cached) = episode_count_cache.get(&cache_key) {
+        cached
+    } else {
+        let count = parse_metainfo(title, description, None, metainfo_options).total_episode;
+        episode_count_cache.insert(cache_key, count);
+        count
+    }
+    .max(1) as f64;
+    let torrent_size = torrent.size / episode_count;
+    Ok(match parse_size_range(size_range)? {
+        SizeRange::Between(min, max) => min <= torrent_size && torrent_size <= max,
+        SizeRange::Gte(min) => torrent_size >= min,
+        SizeRange::Lte(max) => torrent_size <= max,
+        SizeRange::Unknown => false,
+    })
+}
+
+/// 解析后的字节大小区间（单位：字节）。
+pub(crate) enum SizeRange {
+    Between(f64, f64),
+    Gte(f64),
+    Lte(f64),
+    Unknown,
+}
+
+/// 解析 MiB 大小范围字符串（`a-b`、`>a`、`<a`）。
+pub(crate) fn parse_size_range(size_range: &str) -> FilterResult<SizeRange> {
+    let size_range = size_range.trim();
+    if let Some((left, right)) = size_range.split_once('-') {
+        return Ok(SizeRange::Between(
+            parse_f64(left.trim(), "大小范围")? * SIZE_UNIT,
+            parse_f64(right.trim(), "大小范围")? * SIZE_UNIT,
+        ));
+    }
+    if let Some(value) = size_range.strip_prefix('>') {
+        return Ok(SizeRange::Gte(
+            parse_f64(value.trim(), "大小范围")? * SIZE_UNIT,
+        ));
+    }
+    if let Some(value) = size_range.strip_prefix('<') {
+        return Ok(SizeRange::Lte(
+            parse_f64(value.trim(), "大小范围")? * SIZE_UNIT,
+        ));
+    }
+    Ok(SizeRange::Unknown)
+}
+
+fn match_publish_time_event(
+    pub_minutes: f64,
+    publish_time: &str,
+) -> FilterResult<Option<TraceEvent>> {
+    let values = publish_time
+        .split('-')
+        .map(|item| parse_f64(item, "发布时间规则"))
+        .collect::<FilterResult<Vec<_>>>()?;
+    match values.as_slice() {
+        [] => Ok(None),
+        [min_minutes] => {
+            if pub_minutes < *min_minutes {
+                Ok(Some(TraceEvent::PublishTimeBelow {
+                    min_minutes: *min_minutes,
+                }))
+            } else {
+                Ok(None)
+            }
+        }
+        [min_minutes, max_minutes, ..] => {
+            if *min_minutes <= pub_minutes && pub_minutes <= *max_minutes {
+                Ok(None)
+            } else {
+                Ok(Some(TraceEvent::PublishTimeRangeMismatch {
+                    min_minutes: *min_minutes,
+                    max_minutes: *max_minutes,
+                }))
+            }
+        }
+    }
+}
+
+/// 执行带缓存的忽略大小写正则搜索（支持前后行断言）。
+pub(crate) fn regex_search_ignorecase(pattern: &str, content: &str) -> FilterResult<bool> {
+    let cache_key = format!("(?i){pattern}");
+    let mut cache = REGEX_CACHE
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    if let Some(regex) = cache.get_cloned(&cache_key) {
+        return regex
+            .is_match(content)
+            .map_err(|error| FilterError::new(error.to_string()));
+    }
+    let regex = FancyRegex::new(&cache_key).map_err(|error| FilterError::new(error.to_string()))?;
+    let matched = regex
+        .is_match(content)
+        .map_err(|error| FilterError::new(error.to_string()))?;
+    cache.insert(cache_key, regex);
+    Ok(matched)
+}
+
+fn effective_group_name(group: &FilterGroup) -> String {
+    if group.name.is_empty() {
+        group.rule_string.clone()
+    } else {
+        group.name.clone()
+    }
+}
+
+fn format_filesize(size: f64) -> String {
+    let units = [
+        (1024.0 - 1.0, "K"),
+        (1024.0_f64.powi(2) - 1.0, "M"),
+        (1024.0_f64.powi(3) - 1.0, "G"),
+        (1024.0_f64.powi(4) - 1.0, "T"),
+    ];
+    let index = units
+        .iter()
+        .position(|(threshold, _)| size <= *threshold)
+        .map_or(units.len() - 1, |pos| pos.wrapping_sub(1));
+    if index == usize::MAX {
+        format!("{}B", format_f64(size))
+    } else {
+        let (base, unit) = units[index];
+        format!("{}{unit}", format_f64(round_to(size / (base + 1.0), 2)))
+    }
+}
+
+fn format_optional_f64(value: Option<f64>) -> String {
+    value.map_or_else(|| "None".to_string(), format_f64)
+}
+
+fn format_string_list(values: &[String]) -> String {
+    let items = values
+        .iter()
+        .map(|value| format!("'{}'", value.replace('\\', "\\\\").replace('\'', "\\'")))
+        .collect::<Vec<_>>();
+    format!("[{}]", items.join(", "))
+}
+
+#[allow(clippy::cast_possible_truncation)]
+fn format_f64(value: f64) -> String {
+    let rounded = round_to(value, 6);
+    if rounded.fract().abs() < f64::EPSILON {
+        format!("{}", rounded as i64)
+    } else {
+        let text = format!("{rounded:.6}");
+        text.trim_end_matches('0').trim_end_matches('.').to_string()
+    }
+}
+
+fn round_to(value: f64, digits: i32) -> f64 {
+    let factor = 10_f64.powi(digits);
+    (value * factor).round() / factor
+}
+
+fn parse_f64(value: &str, context: &str) -> FilterResult<f64> {
+    value
+        .trim()
+        .parse::<f64>()
+        .map_err(|error| FilterError::new(format!("{context}解析失败: {error}")))
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::HashMap;
+
+    use mp_meta::ParseOptions;
+
+    use super::{FilterMatch, filter_torrents};
+    use crate::model::{FilterGroup, MediaSnapshot, RuleMatcher, RuleSpec, TorrentSnapshot};
+
+    #[test]
+    fn filters_finished_subrange_by_actual_episode_count() {
+        let groups = vec![FilterGroup::new("review", "SIZE").unwrap()];
+        let rules = HashMap::from([(
+            "SIZE".to_string(),
+            RuleSpec {
+                size_range: Some(">800".to_string()),
+                ..RuleSpec::default()
+            },
+        )]);
+        let torrent = TorrentSnapshot {
+            site_name: Some("Review".to_string()),
+            title: Some("Review Show S01 2024 1080p WEB-DL".to_string()),
+            description: Some("[11-26Fin]".to_string()),
+            size: f64::from(16_u32) * 1024.0 * 1024.0 * 1024.0,
+            seeders: 1,
+            ..TorrentSnapshot::default()
+        };
+        let output = filter_torrents(
+            &groups,
+            &[torrent],
+            &RuleMatcher::new(rules),
+            &MediaSnapshot::none(),
+            &ParseOptions::empty(),
+            false,
+        )
+        .unwrap();
+        assert_eq!(
+            output.matches,
+            vec![FilterMatch {
+                index: 0,
+                pri_order: 100
+            }]
+        );
+    }
+
+    #[test]
+    fn preserves_lazy_level_parsing_and_reports_first_level_syntax_error() {
+        let rules = HashMap::from([(
+            "KEEP".to_string(),
+            RuleSpec {
+                includes: vec!["Movie".to_string()],
+                ..RuleSpec::default()
+            },
+        )]);
+        let matcher = RuleMatcher::new(rules);
+        let torrent = TorrentSnapshot {
+            title: Some("Movie 2026".to_string()),
+            ..TorrentSnapshot::default()
+        };
+
+        let lazy_group = vec![FilterGroup::new("lazy", "KEEP > (").unwrap()];
+        let ok = filter_torrents(
+            &lazy_group,
+            std::slice::from_ref(&torrent),
+            &matcher,
+            &MediaSnapshot::none(),
+            &ParseOptions::empty(),
+            false,
+        )
+        .expect("high priority hit should not parse bad lower level");
+        assert_eq!(ok.matches.len(), 1);
+        assert_eq!(ok.matches[0].pri_order, 100);
+
+        let bad_first = vec![FilterGroup::new("bad", "( > KEEP").unwrap()];
+        assert!(
+            filter_torrents(
+                &bad_first,
+                &[torrent],
+                &matcher,
+                &MediaSnapshot::none(),
+                &ParseOptions::empty(),
+                false,
+            )
+            .is_err()
+        );
+    }
+}
