@@ -24,6 +24,7 @@ cargo workspace，crate 按分层放在 `crates/`：
 | `mp-runtime` | 运行时基础：事件类型与契约、进程内事件总线、进度快照，`APScheduler` 语义的调度器（cron/interval/date 触发器、合并错过的触发、单实例、超时与取消、仪表盘数据模型），与 Python 版对拍 |
 | `mp-outbox` | 持久副作用 Outbox：与 Python 版同表同格式的暂存、认领租约、退避重试与死信、逐处理器展开、恢复任务，出站 webhook 签名；可插拔主题处理器 |
 | `mp-fsworker` | 文件系统操作代理：`moviepilot fsworker` 子进程（与 Python `fsworker.py` 同协议）与父进程客户端（超时强杀、重试、复制进度断流判定） |
+| `mp-meta` | 媒体识别基础组件：自定义识别词引擎、显式媒体标签解析、制作组/流媒体平台/自定义占位符/内容变体匹配与中文数字转换（对照 P0 识别语料逐条对拍） |
 | `mp-api` | axum 路由：健康探针，`/login`、`/mfa`、`/auth` 认证接口，登录后外壳、用户与系统设置的只读接口；统一响应、分页与错误格式，路由登记与鉴权，可复用的鉴权提取器；已实现接口清单见 `docs/api-coverage.json` |
 | `moviepilot` | 可执行文件：启动时依次准备数据库、认证、事件总线、Outbox 恢复与定时服务后才就绪；`moviepilot fsworker` 子命令 |
 
