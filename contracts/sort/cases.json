@@ -1,0 +1,974 @@
+{
+  "free_string_cases": [
+    {
+      "download": null,
+      "result": "未知",
+      "upload": null
+    },
+    {
+      "download": null,
+      "result": "未知",
+      "upload": 1.0
+    },
+    {
+      "download": 0.0,
+      "result": "未知",
+      "upload": null
+    },
+    {
+      "download": 1.0,
+      "result": "普通",
+      "upload": 1.0
+    },
+    {
+      "download": 0.0,
+      "result": "免费",
+      "upload": 1.0
+    },
+    {
+      "download": 1.0,
+      "result": "2X",
+      "upload": 2.0
+    },
+    {
+      "download": 1.0,
+      "result": "4X",
+      "upload": 4.0
+    },
+    {
+      "download": 0.0,
+      "result": "2X免费",
+      "upload": 2.0
+    },
+    {
+      "download": 0.0,
+      "result": "4X免费",
+      "upload": 4.0
+    },
+    {
+      "download": 0.5,
+      "result": "50%",
+      "upload": 1.0
+    },
+    {
+      "download": 0.5,
+      "result": "2X 50%",
+      "upload": 2.0
+    },
+    {
+      "download": 0.7,
+      "result": "70%",
+      "upload": 1.0
+    },
+    {
+      "download": 0.3,
+      "result": "30%",
+      "upload": 1.0
+    },
+    {
+      "download": 0.75,
+      "result": "75%",
+      "upload": 1.0
+    },
+    {
+      "download": 0.25,
+      "result": "25%",
+      "upload": 1.0
+    },
+    {
+      "download": 0.499,
+      "result": "50%",
+      "upload": 1.0
+    },
+    {
+      "download": 0.0,
+      "result": "2X免费",
+      "upload": 2.004
+    },
+    {
+      "download": 0.0,
+      "result": "未知",
+      "upload": 3.0
+    },
+    {
+      "download": 0.0,
+      "result": "未知",
+      "upload": 0.0
+    }
+  ],
+  "match_season_episodes_cases": [
+    {
+      "matched": true,
+      "meta": {
+        "type": "电影"
+      },
+      "name": "no-season-defaults-s01-whole-season-match",
+      "season_episodes": {
+        "1": [
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "matched": false,
+      "meta": {
+        "type": "电影"
+      },
+      "name": "no-season-defaults-s01-not-needed",
+      "season_episodes": {
+        "2": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "matched": true,
+      "meta": {
+        "begin_season": 2,
+        "type": "电视剧"
+      },
+      "name": "single-season-pack-matches-needed-season",
+      "season_episodes": {
+        "2": [
+          5,
+          6
+        ]
+      }
+    },
+    {
+      "matched": true,
+      "meta": {
+        "begin_episode": 5,
+        "begin_season": 2,
+        "type": "电视剧"
+      },
+      "name": "single-season-single-episode-hit",
+      "season_episodes": {
+        "2": [
+          5,
+          6
+        ]
+      }
+    },
+    {
+      "matched": false,
+      "meta": {
+        "begin_episode": 4,
+        "begin_season": 2,
+        "type": "电视剧"
+      },
+      "name": "single-season-single-episode-miss",
+      "season_episodes": {
+        "2": [
+          5,
+          6
+        ]
+      }
+    },
+    {
+      "matched": true,
+      "meta": {
+        "begin_episode": 1,
+        "begin_season": 1,
+        "end_episode": 5,
+        "type": "电视剧"
+      },
+      "name": "single-season-multi-episode-partial-overlap",
+      "season_episodes": {
+        "1": [
+          5,
+          6,
+          7
+        ]
+      }
+    },
+    {
+      "matched": false,
+      "meta": {
+        "begin_episode": 1,
+        "begin_season": 1,
+        "end_episode": 4,
+        "type": "电视剧"
+      },
+      "name": "single-season-multi-episode-disjoint",
+      "season_episodes": {
+        "1": [
+          5,
+          6,
+          7
+        ]
+      }
+    },
+    {
+      "matched": true,
+      "meta": {
+        "begin_episode": 9,
+        "begin_season": 1,
+        "type": "电视剧"
+      },
+      "name": "single-season-empty-needed-episodes-allows-any",
+      "season_episodes": {
+        "1": []
+      }
+    },
+    {
+      "matched": true,
+      "meta": {
+        "begin_episode": 99,
+        "begin_season": 1,
+        "end_season": 2,
+        "type": "电视剧"
+      },
+      "name": "multi-season-subset-passes-without-episode-filter",
+      "season_episodes": {
+        "1": [
+          1
+        ],
+        "2": [
+          1
+        ]
+      }
+    },
+    {
+      "matched": false,
+      "meta": {
+        "begin_season": 1,
+        "end_season": 3,
+        "type": "电视剧"
+      },
+      "name": "multi-season-superset-fails",
+      "season_episodes": {
+        "1": [
+          1
+        ],
+        "2": [
+          1
+        ]
+      }
+    },
+    {
+      "matched": false,
+      "meta": {
+        "begin_season": 1,
+        "explicit_episodes": [
+          1,
+          3,
+          5
+        ],
+        "type": "电视剧"
+      },
+      "name": "discrete-episodes-overlap-gap",
+      "season_episodes": {
+        "1": [
+          2,
+          4
+        ]
+      }
+    },
+    {
+      "matched": true,
+      "meta": {
+        "begin_season": 1,
+        "explicit_episodes": [
+          1,
+          3,
+          5
+        ],
+        "type": "电视剧"
+      },
+      "name": "discrete-episodes-hit",
+      "season_episodes": {
+        "1": [
+          3
+        ]
+      }
+    },
+    {
+      "matched": false,
+      "meta": {
+        "begin_season": 1,
+        "type": "电视剧"
+      },
+      "name": "empty-season-episodes-map-rejects",
+      "season_episodes": {}
+    }
+  ],
+  "meta": {
+    "corpus": "sort",
+    "counts": {
+      "free_string_cases": 19,
+      "match_season_episodes_cases": 13,
+      "pub_minutes_cases": 11,
+      "sort_cases": 7
+    },
+    "fixed_now": "2026-12-07 12:00:00",
+    "generator": "scripts/export_sort_contract.py",
+    "git": {
+      "dirty": false,
+      "sha": "4a7a36160caf57d18629f8bf086338598bc56e84"
+    },
+    "python": "3.12.16",
+    "schema_version": 1
+  },
+  "pub_minutes_cases": [
+    {
+      "now": "2026-12-07 12:00:00",
+      "pubdate": null,
+      "result": 0.0
+    },
+    {
+      "now": "2026-12-07 12:00:00",
+      "pubdate": "",
+      "result": 0.0
+    },
+    {
+      "now": "2026-12-07 12:00:00",
+      "pubdate": "invalid-date",
+      "result": 0.0
+    },
+    {
+      "now": "2026-12-07 12:00:00",
+      "pubdate": "2026-12-07 12:00:00",
+      "result": 0.0
+    },
+    {
+      "now": "2026-12-07 12:00:00",
+      "pubdate": "2026-12-07 11:59:01",
+      "result": 0.0
+    },
+    {
+      "now": "2026-12-07 12:00:00",
+      "pubdate": "2026-12-07 11:59:00",
+      "result": 1.0
+    },
+    {
+      "now": "2026-12-07 12:00:00",
+      "pubdate": "2026-12-07 11:29:15",
+      "result": 30.0
+    },
+    {
+      "now": "2026-12-07 12:00:00",
+      "pubdate": "2026-12-06 12:00:00",
+      "result": 1440.0
+    },
+    {
+      "now": "2026-12-07 12:00:00",
+      "pubdate": "2026-12-07 12:00:30",
+      "result": -1.0
+    },
+    {
+      "now": "2026-12-07 12:00:00",
+      "pubdate": "2026-12-07 12:01:00",
+      "result": -1.0
+    },
+    {
+      "now": "2026-12-07 12:00:00",
+      "pubdate": "2026-12-07 12:01:01",
+      "result": -2.0
+    }
+  ],
+  "sort_cases": [
+    {
+      "grouped_ids": [],
+      "items": [],
+      "name": "empty-list",
+      "priority_rule": null,
+      "site_uploads": {},
+      "sorted_ids": []
+    },
+    {
+      "grouped_ids": [
+        "c"
+      ],
+      "items": [
+        {
+          "id": "a",
+          "media": {
+            "title": "Dune",
+            "type": "电影",
+            "year": "2024"
+          },
+          "meta": {
+            "en_name": "Dune",
+            "type": "电影"
+          },
+          "torrent": {
+            "pri_order": 99,
+            "seeders": 200,
+            "site_name": "SiteA",
+            "site_order": 1
+          }
+        },
+        {
+          "id": "b",
+          "media": {
+            "title": "Dune",
+            "type": "电影",
+            "year": "2024"
+          },
+          "meta": {
+            "en_name": "Dune",
+            "type": "电影"
+          },
+          "torrent": {
+            "pri_order": 100,
+            "seeders": 10,
+            "site_name": "SiteB",
+            "site_order": 5
+          }
+        },
+        {
+          "id": "c",
+          "media": {
+            "title": "Dune",
+            "type": "电影",
+            "year": "2024"
+          },
+          "meta": {
+            "en_name": "Dune",
+            "type": "电影"
+          },
+          "torrent": {
+            "pri_order": 100,
+            "seeders": 50,
+            "site_name": "SiteC",
+            "site_order": 9
+          }
+        },
+        {
+          "id": "d",
+          "media": {
+            "title": "Dune",
+            "type": "电影",
+            "year": "2024"
+          },
+          "meta": {
+            "en_name": "Dune",
+            "type": "电影"
+          },
+          "torrent": {
+            "pri_order": 100,
+            "seeders": 999,
+            "site_name": "SiteA",
+            "site_order": 1
+          }
+        }
+      ],
+      "name": "default-priority-torrent-upload-seeder",
+      "priority_rule": null,
+      "site_uploads": {
+        "SiteA": 1000,
+        "SiteB": 5000,
+        "SiteC": 5000
+      },
+      "sorted_ids": [
+        "c",
+        "b",
+        "d",
+        "a"
+      ]
+    },
+    {
+      "grouped_ids": [
+        "site0"
+      ],
+      "items": [
+        {
+          "id": "site10",
+          "media": {
+            "title": "Show",
+            "type": "电视剧",
+            "year": "2025"
+          },
+          "meta": {
+            "begin_episode": 1,
+            "begin_season": 1,
+            "en_name": "Show",
+            "type": "电视剧"
+          },
+          "torrent": {
+            "pri_order": 100,
+            "seeders": 50,
+            "site_name": "HighUpload",
+            "site_order": 10
+          }
+        },
+        {
+          "id": "site1",
+          "media": {
+            "title": "Show",
+            "type": "电视剧",
+            "year": "2025"
+          },
+          "meta": {
+            "begin_episode": 1,
+            "begin_season": 1,
+            "en_name": "Show",
+            "type": "电视剧"
+          },
+          "torrent": {
+            "pri_order": 90,
+            "seeders": 1,
+            "site_name": "UnknownSite",
+            "site_order": 1
+          }
+        },
+        {
+          "id": "site0",
+          "media": {
+            "title": "Show",
+            "type": "电视剧",
+            "year": "2025"
+          },
+          "meta": {
+            "begin_episode": 1,
+            "begin_season": 1,
+            "en_name": "Show",
+            "type": "电视剧"
+          },
+          "torrent": {
+            "pri_order": 80,
+            "seeders": 1,
+            "site_name": "ZeroSite",
+            "site_order": 0
+          }
+        }
+      ],
+      "name": "site-order-priority-and-missing-upload",
+      "priority_rule": [
+        "site",
+        "torrent",
+        "seeder",
+        "upload"
+      ],
+      "site_uploads": {
+        "HighUpload": 99999999999999
+      },
+      "sorted_ids": [
+        "site0",
+        "site1",
+        "site10"
+      ]
+    },
+    {
+      "grouped_ids": [
+        "s01-s02-pack",
+        "s01-pack",
+        "s01-e01-e12",
+        "s01-explicit-3eps",
+        "s01-e01"
+      ],
+      "items": [
+        {
+          "id": "s01-e01",
+          "media": {
+            "title": "三体",
+            "type": "电视剧",
+            "year": "2023"
+          },
+          "meta": {
+            "begin_episode": 1,
+            "begin_season": 1,
+            "cn_name": "三体",
+            "type": "电视剧"
+          },
+          "torrent": {
+            "pri_order": 100,
+            "seeders": 10,
+            "site_name": "S"
+          }
+        },
+        {
+          "id": "s01-e01-e12",
+          "media": {
+            "title": "三体",
+            "type": "电视剧",
+            "year": "2023"
+          },
+          "meta": {
+            "begin_episode": 1,
+            "begin_season": 1,
+            "cn_name": "三体",
+            "end_episode": 12,
+            "type": "电视剧"
+          },
+          "torrent": {
+            "pri_order": 100,
+            "seeders": 10,
+            "site_name": "S"
+          }
+        },
+        {
+          "id": "s01-pack",
+          "media": {
+            "title": "三体",
+            "type": "电视剧",
+            "year": "2023"
+          },
+          "meta": {
+            "begin_season": 1,
+            "cn_name": "三体",
+            "type": "电视剧"
+          },
+          "torrent": {
+            "pri_order": 100,
+            "seeders": 10,
+            "site_name": "S"
+          }
+        },
+        {
+          "id": "s01-s02-pack",
+          "media": {
+            "title": "三体",
+            "type": "电视剧",
+            "year": "2023"
+          },
+          "meta": {
+            "begin_season": 1,
+            "cn_name": "三体",
+            "end_season": 2,
+            "type": "电视剧"
+          },
+          "torrent": {
+            "pri_order": 100,
+            "seeders": 10,
+            "site_name": "S"
+          }
+        },
+        {
+          "id": "s01-explicit-3eps",
+          "media": {
+            "title": "三体",
+            "type": "电视剧",
+            "year": "2023"
+          },
+          "meta": {
+            "begin_season": 1,
+            "cn_name": "三体",
+            "explicit_episodes": [
+              1,
+              3,
+              5
+            ],
+            "type": "电视剧"
+          },
+          "torrent": {
+            "pri_order": 100,
+            "seeders": 10,
+            "site_name": "S"
+          }
+        }
+      ],
+      "name": "season-episode-pack-vs-multi-vs-single",
+      "priority_rule": [
+        "torrent"
+      ],
+      "site_uploads": {},
+      "sorted_ids": [
+        "s01-s02-pack",
+        "s01-pack",
+        "s01-e01-e12",
+        "s01-explicit-3eps",
+        "s01-e01"
+      ]
+    },
+    {
+      "grouped_ids": [
+        "first"
+      ],
+      "items": [
+        {
+          "id": "first",
+          "media": {
+            "title": "Same",
+            "type": "电影",
+            "year": "2024"
+          },
+          "meta": {
+            "en_name": "Same",
+            "type": "电影"
+          },
+          "torrent": {
+            "pri_order": 100,
+            "seeders": 10,
+            "site_name": "S"
+          }
+        },
+        {
+          "id": "second",
+          "media": {
+            "title": "Same",
+            "type": "电影",
+            "year": "2024"
+          },
+          "meta": {
+            "en_name": "Same",
+            "type": "电影"
+          },
+          "torrent": {
+            "pri_order": 100,
+            "seeders": 10,
+            "site_name": "S"
+          }
+        },
+        {
+          "id": "third",
+          "media": {
+            "title": "Same",
+            "type": "电影",
+            "year": "2024"
+          },
+          "meta": {
+            "en_name": "Same",
+            "type": "电影"
+          },
+          "torrent": {
+            "pri_order": 100,
+            "seeders": 10,
+            "site_name": "S"
+          }
+        }
+      ],
+      "name": "stability-on-identical-keys",
+      "priority_rule": [
+        "torrent",
+        "seeder"
+      ],
+      "site_uploads": {},
+      "sorted_ids": [
+        "first",
+        "second",
+        "third"
+      ]
+    },
+    {
+      "grouped_ids": [
+        "cn-same-high-seed",
+        "en-title",
+        "long-over-200"
+      ],
+      "items": [
+        {
+          "id": "cn-short",
+          "media": {
+            "title": "流浪地球",
+            "type": "电影",
+            "year": "2023"
+          },
+          "meta": {
+            "cn_name": "流浪地球",
+            "type": "电影"
+          },
+          "torrent": {
+            "seeders": 10,
+            "site_name": "S"
+          }
+        },
+        {
+          "id": "cn-same-high-seed",
+          "media": {
+            "title": "流浪地球",
+            "type": "电影",
+            "year": "2023"
+          },
+          "meta": {
+            "cn_name": "流浪地球",
+            "type": "电影"
+          },
+          "torrent": {
+            "seeders": 99,
+            "site_name": "S"
+          }
+        },
+        {
+          "id": "en-title",
+          "media": {
+            "title": "Avatar",
+            "type": "电影",
+            "year": "2022"
+          },
+          "meta": {
+            "en_name": "Avatar",
+            "type": "电影"
+          },
+          "torrent": {
+            "seeders": 500,
+            "site_name": "S"
+          }
+        },
+        {
+          "id": "long-over-200",
+          "media": {
+            "title": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+            "type": "电影",
+            "year": "2024"
+          },
+          "meta": {
+            "en_name": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+            "type": "电影"
+          },
+          "torrent": {
+            "seeders": 5,
+            "site_name": "S"
+          }
+        }
+      ],
+      "name": "multibyte-and-long-title-ljust-200-chars",
+      "priority_rule": [
+        "seeder"
+      ],
+      "site_uploads": {},
+      "sorted_ids": [
+        "cn-same-high-seed",
+        "cn-short",
+        "en-title",
+        "long-over-200"
+      ]
+    },
+    {
+      "grouped_ids": [
+        "movie-no-year-2",
+        "tv-same-name-s01e01",
+        "tv-same-name-s01e02",
+        "media-none-title"
+      ],
+      "items": [
+        {
+          "id": "no-media-fallback-meta",
+          "media": null,
+          "meta": {
+            "en_name": "Beta",
+            "type": "电影"
+          },
+          "torrent": {
+            "pri_order": 100,
+            "seeders": 5,
+            "site_name": "S"
+          }
+        },
+        {
+          "id": "media-none-title",
+          "media": {
+            "title": null,
+            "type": "电影",
+            "year": "2024"
+          },
+          "meta": {
+            "en_name": "Gamma",
+            "type": "电影"
+          },
+          "torrent": {
+            "pri_order": 99,
+            "seeders": 50,
+            "site_name": "S"
+          }
+        },
+        {
+          "id": "no-meta-skip-in-group",
+          "media": {
+            "title": "Alpha",
+            "type": "电影",
+            "year": "2024"
+          },
+          "meta": null,
+          "torrent": {
+            "pri_order": 100,
+            "seeders": 100,
+            "site_name": "S"
+          }
+        },
+        {
+          "id": "movie-no-year-1",
+          "media": {
+            "title": "Solo",
+            "type": "电影",
+            "year": null
+          },
+          "meta": {
+            "en_name": "Solo",
+            "type": "电影"
+          },
+          "torrent": {
+            "pri_order": 98,
+            "seeders": 10,
+            "site_name": "S"
+          }
+        },
+        {
+          "id": "movie-no-year-2",
+          "media": {
+            "title": "Solo",
+            "type": "电影",
+            "year": null
+          },
+          "meta": {
+            "en_name": "Solo",
+            "type": "电影"
+          },
+          "torrent": {
+            "pri_order": 100,
+            "seeders": 20,
+            "site_name": "S"
+          }
+        },
+        {
+          "id": "tv-same-name-s01e01",
+          "media": {
+            "title": "Solo",
+            "type": "电视剧",
+            "year": null
+          },
+          "meta": {
+            "begin_episode": 1,
+            "begin_season": 1,
+            "en_name": "Solo",
+            "type": "电视剧"
+          },
+          "torrent": {
+            "pri_order": 95,
+            "seeders": 30,
+            "site_name": "S"
+          }
+        },
+        {
+          "id": "tv-same-name-s01e02",
+          "media": {
+            "title": "Solo",
+            "type": "电视剧",
+            "year": null
+          },
+          "meta": {
+            "begin_episode": 2,
+            "begin_season": 1,
+            "en_name": "Solo",
+            "type": "电视剧"
+          },
+          "torrent": {
+            "pri_order": 95,
+            "seeders": 10,
+            "site_name": "S"
+          }
+        }
+      ],
+      "name": "missing-media-meta-and-group-dedup",
+      "priority_rule": [
+        "unknown_rule",
+        "torrent",
+        "seeder"
+      ],
+      "site_uploads": {},
+      "sorted_ids": [
+        "movie-no-year-2",
+        "movie-no-year-1",
+        "tv-same-name-s01e01",
+        "tv-same-name-s01e02",
+        "media-none-title",
+        "no-media-fallback-meta",
+        "no-meta-skip-in-group"
+      ]
+    }
+  ]
+}
