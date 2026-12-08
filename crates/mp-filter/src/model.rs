@@ -186,6 +186,9 @@ impl RuleMatcher {
 pub struct TorrentSnapshot {
     /// 站点名称。
     pub site_name: Option<String>,
+    /// 站点排序优先级（数值越小优先级越高，默认 `0`）。
+    #[serde(default)]
+    pub site_order: i64,
     /// 种子主标题。
     pub title: Option<String>,
     /// 种子副标题 / 描述。
@@ -200,6 +203,9 @@ pub struct TorrentSnapshot {
     pub size: f64,
     /// 当前做种人数。
     pub seeders: i64,
+    /// 过滤规则组匹配得到的优先级分值（首层 100，逐层减 1，默认 `0`）。
+    #[serde(default)]
+    pub pri_order: i64,
     /// 上传流量倍率。
     pub uploadvolumefactor: Option<f64>,
     /// 下载流量倍率（`0.0` 表示免费）。
@@ -259,12 +265,14 @@ impl TorrentSnapshot {
         let Ok(pub_dt) = DateTime::strptime("%Y-%m-%d %H:%M:%S", raw) else {
             return 0.0;
         };
-        let Ok(span) = pub_dt.until(now) else {
+        // Python 的 datetime.strptime / datetime.now 为无时区墙上时间，每天恒为 86400 秒。
+        let (Ok(pub_ts), Ok(now_ts)) = (
+            jiff::tz::TimeZone::UTC.to_timestamp(pub_dt),
+            jiff::tz::TimeZone::UTC.to_timestamp(now),
+        ) else {
             return 0.0;
         };
-        let Ok(seconds) = span.total(jiff::Unit::Second) else {
-            return 0.0;
-        };
+        let seconds = now_ts.duration_since(pub_ts).as_secs_f64();
         (seconds / 60.0).floor()
     }
 

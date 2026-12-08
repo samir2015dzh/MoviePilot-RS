@@ -177,6 +177,7 @@ fn load_samples(
             downloadvolumefactor: item.get("downloadvolumefactor").and_then(Value::as_f64),
             pubdate: None,
             pub_minutes: item.get("pub_offset_minutes").and_then(Value::as_f64),
+            ..TorrentSnapshot::default()
         };
         ordered.push((id.clone(), snapshot.clone()));
         by_id.insert(id, snapshot);

@@ -4,7 +4,8 @@ Rust 版的验收基准：接口、识别与过滤结果、数据库结构都要
 这里的文件全部由 Python 仓（`samir2015dzh/MoviePilot`，分支 v3）导出，**不要手改**：`config/` 由本仓
 `scripts/export_config_contract.py`、`log/` 与 `http/` 由本仓 `scripts/export_log_http_contract.py`、`auth/` 由本仓
 `scripts/export_auth_contract.py`、`events/`、`scheduler/`、`outbox/` 与 `fsworker/` 由本仓
-`scripts/export_runtime_contract.py`、`api/` 由本仓 `scripts/export_api_contract.py` 在 Python 仓环境中运行生成，
+`scripts/export_runtime_contract.py`、`api/` 由本仓 `scripts/export_api_contract.py`、`sort/` 由本仓
+`scripts/export_sort_contract.py` 在 Python 仓环境中运行生成，
 其余由 Python 仓的 `scripts/rewrite/` 生成。
 Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目录内的 JSON 必须来自同一提交（`scripts/check_contracts.py` 校验）。
 
@@ -31,6 +32,7 @@ Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目
 | `outbox/units.json` | webhook 签名（3）与请求体/请求头（6）、`utc_now_text`（4）、出站意图、逐处理器展开意图（2，真实 `_stage_event_handlers`）、退避与死信（attempt 0–19）、`last_error` 截断、`json.dumps` 默认与紧凑排序格式（25）、常量 | 同上 | 4a7a361 |
 | `fsworker/protocol.json` | 在临时目录树（21 项：文件、非 UTF-8 文件名、符号链接、循环链接）上运行真实 `fsworker.py`：101 段输入（含错误 JSON、类型错误、代理项、空字符、超长整数、深层嵌套、BOM）与 102 行规范化输出、执行后的根目录 | 同上 | 4a7a361 |
 | `api/static.json` | 只读接口用到的 Python 静态数据：版本号；设置合同（210 项定义、`value_schema`、分组、分组与键别名）；敏感键判断与脱敏/摘要/`revision` 样例；pydantic 与 `repr` 浮点格式；模块目录（启用方式、选择器、可否开关）；内置媒体来源；存储目录与旧版存储 ID；默认分类策略；规则语法与规则组用途默认值；系统配置键与公开键 | 本仓 `export_api_contract.py` | 4a7a361 |
+| `sort/cases.json` | 资源排序与种子纯规则：`TorrentHelper.sort_torrents` 与 `sort_group_torrents`（7 组）、`TorrentInfo.get_free_string`（19 组）、`TorrentInfo.pub_minutes`（11 组，固定时钟）、`TorrentHelper.match_season_episodes`（13 组） | 本仓 `export_sort_contract.py` | 4a7a361 |
 
 每个 JSON 文件自带元数据（openapi.json 在 `x-moviepilot-export`，其余在 `meta`）：生成脚本、git sha、Python 版本和关键依赖版本，不含时间戳，键稳定排序；同一提交重复导出逐字节一致。字段说明见各文件的 `fields`/`meta_fields`/`result_fields` 和 Python 仓 `docs/development-setup.md` §6.4。
 
@@ -86,6 +88,13 @@ c67684a 与 00a69a6 之间只加了结构基线脚本、一个清理迁移和 `M
 ```bash
 /path/to/MoviePilot/.venv/bin/python scripts/export_api_contract.py \
   --python-repo /path/to/MoviePilot --output-dir contracts/api
+```
+
+资源排序与种子纯规则契约（同上；在临时 `CONFIG_DIR` 与固定本地时钟下运行，不连数据库与网络）：
+
+```bash
+/path/to/MoviePilot/.venv/bin/python scripts/export_sort_contract.py \
+  --python-repo /path/to/MoviePilot --output-dir contracts/sort
 ```
 
 `docs/api-coverage.json`（Rust 版已实现接口清单）不在本目录：它由 `crates/mp-api/tests/readonly_http.rs`

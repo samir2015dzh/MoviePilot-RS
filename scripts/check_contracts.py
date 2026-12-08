@@ -140,6 +140,21 @@ def main() -> int:
         if not (document.get("modules") or {}).get("modules"):
             errors.append("api/static.json 缺少模块目录")
 
+    sort_cases_file = ROOT / "sort" / "cases.json"
+    if sort_cases_file.is_file():
+        document = json.loads(sort_cases_file.read_text(encoding="utf-8"))
+        counts = (document.get("meta") or {}).get("counts") or {}
+        for section in (
+            "sort_cases",
+            "free_string_cases",
+            "pub_minutes_cases",
+            "match_season_episodes_cases",
+        ):
+            if counts.get(section) != len(document.get(section) or []):
+                errors.append(f"sort/cases.json 的 meta.counts.{section} 与实际条目数不符")
+        if not (document.get("meta") or {}).get("fixed_now"):
+            errors.append("sort/cases.json 缺少固定参考时间 meta.fixed_now")
+
     errors.extend(_check_coverage())
 
     revision_file = ROOT / "schema" / "baseline.revision"
