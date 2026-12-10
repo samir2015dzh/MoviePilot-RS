@@ -248,7 +248,9 @@ impl FanartClient {
             query.source,
             key_token(&config.api_key)
         );
-        if let Some(cached) = self.cache.get(&key) {
+        if !crate::cache::is_fresh()
+            && let Some(cached) = self.cache.get(&key)
+        {
             return cached;
         }
         let url = fanart_url(config, query);

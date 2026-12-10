@@ -1,7 +1,7 @@
 """
 校验 contracts/ 下的契约基准：JSON 可解析、元数据来源一致且不是脏工作区、结构基线文件齐全；
 并校验 docs/api-coverage.json（已实现接口清单）与 contracts/openapi/routes.json 一致；
-tmdb/、fanart/、douban/ 的场景录制只含假密钥且引用的素材齐全。
+tmdb/、fanart/、douban/、recognition/ 的场景录制只含假密钥且引用的素材齐全。
 
 来源提交按顶层目录分组校验：同一目录（如 openapi、corpus、config）内的 JSON 必须来自同一提交，
 不同目录可以来自不同提交（各自在 contracts/README.md 中登记）。
@@ -245,6 +245,77 @@ def _check_douban() -> list[str]:
     return errors
 
 
+RECOGNITION_HOSTS = (
+    "api.themoviedb.org",
+    "frodo.douban.com",
+    "api.douban.com",
+    "movie.douban.com",
+    "mp-server.example",
+    "share.example",
+)
+
+
+def _check_recognition() -> list[str]:
+    """recognition/（工单 #36）：场景数、调用数、请求数与 meta 一致，场景名唯一，每个调用都有结果，
+    引用的素材已收录，只连本地模拟的主机，密钥与用户标识都是固定假值，UA 已归一化。"""
+    errors: list[str] = []
+    path = ROOT / "recognition" / "scenarios.json"
+    if not path.is_file():
+        return ["缺少 contracts/recognition/scenarios.json"]
+    document = json.loads(path.read_text(encoding="utf-8"))
+    meta = document.get("meta") or {}
+    scenarios = document.get("scenarios") or []
+    materials = document.get("materials") or {}
+    fake_key = re.compile(r"(\d)\1{31}")
+    if meta.get("generator") != "scripts/export_recognition_contract.py":
+        errors.append("recognition/scenarios.json 的 meta.generator 不是 scripts/export_recognition_contract.py")
+    if not scenarios or meta.get("count") != len(scenarios):
+        errors.append("recognition/scenarios.json 的 meta.count 与场景数不符或为空")
+    if meta.get("calls") != sum(len(s.get("calls") or []) for s in scenarios):
+        errors.append("recognition/scenarios.json 的 meta.calls 与调用总数不符")
+    if meta.get("requests") != sum(len(s.get("requests") or []) for s in scenarios):
+        errors.append("recognition/scenarios.json 的 meta.requests 与请求总数不符")
+    for field in ("fake_api_key", "fake_api_key2"):
+        if not fake_key.fullmatch(meta.get(field) or ""):
+            errors.append(f"recognition/scenarios.json 的 meta.{field} 不是固定假值")
+    uid = meta.get("fake_user_uid") or ""
+    if not re.fullmatch(r"(.)\1{63}", uid):
+        errors.append("recognition/scenarios.json 的 meta.fake_user_uid 不是固定假值")
+    names = [scenario.get("name") for scenario in scenarios]
+    if len(set(names)) != len(names):
+        errors.append("recognition/scenarios.json 有重复场景名")
+    for scenario in scenarios:
+        name = scenario.get("name")
+        if len(scenario.get("calls") or []) != len(scenario.get("results") or []):
+            errors.append(f"recognition/scenarios.json 中 {name} 的调用数与结果数不符")
+        for route in scenario.get("routes") or []:
+            for response in route.get("responses") or []:
+                material = response.get("material")
+                if material and material not in materials:
+                    errors.append(f"recognition/scenarios.json 中 {name} 引用了未收录的素材 {material}")
+        for request in scenario.get("requests") or []:
+            host = (request.get("connect") or "").rsplit(":", 1)[0]
+            if host not in RECOGNITION_HOSTS:
+                errors.append(f"recognition/scenarios.json 中 {name} 连接了未模拟的主机 {host}")
+            if request.get("dropped"):
+                continue
+            if request.get("route") is None:
+                errors.append(f"recognition/scenarios.json 中 {name} 有未匹配路由的请求")
+            query = request.get("query") or ""
+            keys = re.findall(r"(?:^|&)(?:api_key|apiKey)=([^&]*)", query)
+            keys += re.findall(r"(?:^|&)apikey=([^&]*)", request.get("body") or "")
+            for key in keys:
+                if not fake_key.fullmatch(key):
+                    errors.append(f"recognition/scenarios.json 中 {name} 的请求带了非测试密钥")
+            headers = request.get("headers") or {}
+            if "x-moviepilot-user-uid" in headers and headers["x-moviepilot-user-uid"] != uid:
+                errors.append(f"recognition/scenarios.json 中 {name} 的共享请求带了非测试用户标识")
+            agent = headers.get("user-agent") or ""
+            if host in ("mp-server.example", "share.example") and agent not in ("", "<user_agent>", "<httpx-default>"):
+                errors.append(f"recognition/scenarios.json 中 {name} 的共享请求 UA 未归一化")
+    return errors
+
+
 def main() -> int:
     errors: list[str] = []
     shas: dict[str, set[str]] = {}
@@ -435,6 +506,7 @@ def main() -> int:
 
     errors.extend(_check_notify())
     errors.extend(_check_douban())
+    errors.extend(_check_recognition())
     errors.extend(_check_zhconv())
     errors.extend(_check_coverage())
 

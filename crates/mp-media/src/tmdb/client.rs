@@ -269,7 +269,10 @@ impl TmdbClient {
     /// `async_request`（带缓存）：未取得响应时等待后重试一次。
     async fn request(&self, url: &str, use_cache: bool) -> Result<Snapshot, TmdbError> {
         let cache_key = format!("GET\n{url}\n{}", local_date());
-        if use_cache && let Some(snapshot) = self.cache.get(&cache_key) {
+        if use_cache
+            && !crate::cache::is_fresh()
+            && let Some(snapshot) = self.cache.get(&cache_key)
+        {
             return Ok(snapshot);
         }
         let mut response = self.request_once(url).await;

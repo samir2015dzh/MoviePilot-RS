@@ -587,7 +587,9 @@ impl DoubanApi {
         kwargs: &[(String, QueryValue)],
     ) -> Result<Option<Shared>, DoubanError> {
         let key = format!("get_{}", cache_key(path, kwargs));
-        if let Some(hit) = self.cache.get.get(&key) {
+        if !crate::cache::is_fresh()
+            && let Some(hit) = self.cache.get.get(&key)
+        {
             return Ok(Some(hit));
         }
         let (req_url, params) = self.prepare_get(path, kwargs);
@@ -607,7 +609,9 @@ impl DoubanApi {
         kwargs: &[(String, QueryValue)],
     ) -> Result<Option<Shared>, DoubanError> {
         let key = format!("post_{}", cache_key(path, kwargs));
-        if let Some(hit) = self.cache.post.get(&key) {
+        if !crate::cache::is_fresh()
+            && let Some(hit) = self.cache.post.get(&key)
+        {
             return Ok(Some(hit));
         }
         let (req_url, params) = self.prepare_post(path, kwargs);

@@ -3,12 +3,31 @@
 //! 语义：读取命中时刷新最近使用顺序，过期条目读取时视为未命中并移除；写入前先清理全部过期条目，
 //! 容量已满时淘汰最久未使用的条目；TTL ≤ 0 的写入改为删除该键。时钟用 `tokio::time::Instant`，
 //! 测试可用 `tokio::time::pause` 推进。
+//!
+//! [`fresh_scope`] / [`is_fresh`] 对应 Python `app.runtime.cache.fresh` / `is_fresh`：强制刷新作用域内，
+//! `@cached` 对应的响应缓存（TMDB、豆瓣、Fanart）跳过读取，但照常写入新结果。作用域是任务本地的
+//! （`tokio::task_local!`，对应 Python `contextvars`），嵌套时只能打开不能关闭。
 
 use std::sync::{Mutex, PoisonError};
 use std::time::Duration;
 
 use indexmap::IndexMap;
 use tokio::time::Instant;
+
+tokio::task_local! {
+    static FRESH: bool;
+}
+
+/// 在强制刷新作用域内执行 `future`（Python `async with async_fresh(fresh)`）；外层已强制刷新时保持。
+pub async fn fresh_scope<F: Future>(fresh: bool, future: F) -> F::Output {
+    FRESH.scope(fresh || is_fresh(), future).await
+}
+
+/// 当前任务是否处于强制刷新作用域（Python `is_fresh()`）。
+#[must_use]
+pub fn is_fresh() -> bool {
+    FRESH.try_with(|fresh| *fresh).unwrap_or(false)
+}
 
 /// 每个键独立 TTL 的 LRU 缓存。
 #[derive(Debug)]
@@ -59,6 +78,26 @@ impl<V: Clone> TlruCache<V> {
         entries.insert(key.to_owned(), (now + ttl, value));
     }
 
+    /// 删除指定键，返回删除前未过期的值。
+    pub fn remove(&self, key: &str) -> Option<V> {
+        let mut entries = self.entries.lock().unwrap_or_else(PoisonError::into_inner);
+        let (expires, value) = entries.shift_remove(key)?;
+        (expires > Instant::now()).then_some(value)
+    }
+
+    /// 未过期条目的副本（按最近使用顺序，最旧的在前）及剩余存活时间。
+    #[must_use]
+    pub fn items(&self) -> Vec<(String, V, Duration)> {
+        let now = Instant::now();
+        self.entries
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .iter()
+            .filter(|(_, (expires, _))| *expires > now)
+            .map(|(key, (expires, value))| (key.clone(), value.clone(), *expires - now))
+            .collect()
+    }
+
     /// 清空缓存。
     pub fn clear(&self) {
         self.entries
@@ -92,6 +131,34 @@ pub fn seconds(value: i64) -> Duration {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn fresh_scope_nests_without_closing() {
+        assert!(!is_fresh());
+        fresh_scope(false, async { assert!(!is_fresh()) }).await;
+        fresh_scope(true, async {
+            assert!(is_fresh());
+            // 内层关闭不了外层已开启的强制刷新
+            fresh_scope(false, async { assert!(is_fresh()) }).await;
+        })
+        .await;
+        assert!(!is_fresh());
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn remove_and_items() {
+        let cache = TlruCache::new(4);
+        cache.set("a", 1, Duration::from_secs(10));
+        cache.set("b", 2, Duration::from_secs(100));
+        tokio::time::advance(Duration::from_secs(20)).await;
+        assert_eq!(
+            cache.items(),
+            vec![("b".to_owned(), 2, Duration::from_secs(80))]
+        );
+        assert_eq!(cache.remove("a"), None);
+        assert_eq!(cache.remove("b"), Some(2));
+        assert!(cache.items().is_empty());
+    }
 
     #[tokio::test(start_paused = true)]
     async fn expires_and_evicts_lru() {
