@@ -6,7 +6,7 @@ Rust 版的验收基准：接口、识别与过滤结果、数据库结构都要
 `scripts/export_auth_contract.py`、`events/`、`scheduler/`、`outbox/` 与 `fsworker/` 由本仓
 `scripts/export_runtime_contract.py`、`api/` 由本仓 `scripts/export_api_contract.py`、`sort/` 由本仓
 `scripts/export_sort_contract.py`、`tmdb/` 与 `fanart/` 由本仓 `scripts/export_media_contract.py`、`qbittorrent/` 由本仓
-`scripts/export_qbittorrent_contract.py` 在 Python 仓环境中运行生成，
+`scripts/export_qbittorrent_contract.py`、`notify/` 由本仓 `scripts/export_notify_contract.py` 在 Python 仓环境中运行生成，
 其余由 Python 仓的 `scripts/rewrite/` 生成。
 Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目录内的 JSON 必须来自同一提交（`scripts/check_contracts.py` 校验）。
 
@@ -39,6 +39,13 @@ Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目
 | `fanart/scenarios.json` | 16 个 Fanart 场景：电影/剧集（tmdb/tvdb 标识回退）、语言偏好与点赞排序、4K 背景开关、季图、缓存键随 API Key 变化、错误状态与非 JSON 缓存为空、停用、连接失败 | 同上 | 4a7a361 |
 | `qbittorrent/scenarios.json`、`module.json` | qBittorrent 下载器：真实 `qbittorrent-api` 与 MoviePilot 封装驱动本地模拟 WebUI（4.6.7/API 2.9.3、5.0.5/2.11.2、5.2.1/2.15.1 三种形态）。客户端 34 个场景（登录与会话过期重登、API 密钥、认证失败、不可达主机、5xx 重试、添加链接/文件/Cookie、查询、控制、标签清理与查找、文件），模块 4 个场景（按 `Downloaders` 初始化、任务投影与路径映射、可整理筛选、`test`）；共 335 次请求的请求/应答原文、各步结果与等待秒数；固定测试凭据 `admin`/`test-password` | 本仓 `export_qbittorrent_contract.py` | 4a7a361 |
 | `qbittorrent/units.json` | `parse_address`（12）、站点 Cookie 拆分（18）、任务状态归一（24）、查询状态归一（20）、路径映射（10 + 5）、`format_compact_size`（20）、`format_duration`（12）、添加结果解析（14） | 同上 | 4a7a361 |
+| `notify/wechat/crypto.json` | 企业微信回调加解密向量：签名（5）、PKCS#7（6）、加密（5，注入随机前缀）、解密（12）、URL 验证（4）、非法密钥（5） | 本仓 `export_notify_contract.py` | 4a7a361 |
+| `notify/wechat/client.json` | 企业微信自建应用客户端 26 个场景、84 个请求：令牌获取与缓存过期、文本/图文/原生图片/文件发送、errcode 重试、素材下载、菜单 | 同上 | 4a7a361 |
+| `notify/wechat/parse.json` | 37 个回调解析场景：应用模式加密 XML（验签、解密、事件、图片、语音、管理员命令）与智能机器人 JSON 回调 | 同上 | 4a7a361 |
+| `notify/telegram/client.json` | Telegram 客户端 35 个场景、105 个请求：MarkdownV2/HTML/纯文本、按钮、海报与降级、长消息分块、429 冷却、话题与会话映射、文件、命令、更新处理；附 `standardize` 对照表（`markdown`） | 同上 | 4a7a361 |
+| `notify/telegram/parse.json` | 25 个入站解析场景：消息、按钮回调、实体链接、附件、管理员与白名单 | 同上 | 4a7a361 |
+| `notify/wechatclawbot/client.json` | 微信 ClawBot（iLink）22 个场景、97 个请求：报文候选回退、媒体上传与 AES-128-ECB 加密、二维码登录、轮询解析、附件下载解密、目标选择 | 同上 | 4a7a361 |
+| `notify/wechatclawbot/parse.json` | 3 个入站解析场景（17 步）：去重、管理员命令、附件规整 | 同上 | 4a7a361 |
 
 每个 JSON 文件自带元数据（openapi.json 在 `x-moviepilot-export`，其余在 `meta`）：生成脚本、git sha、Python 版本和关键依赖版本，不含时间戳，键稳定排序；同一提交重复导出逐字节一致。字段说明见各文件的 `fields`/`meta_fields`/`result_fields` 和 Python 仓 `docs/development-setup.md` §6.4。
 
@@ -62,6 +69,13 @@ c67684a 与 00a69a6 之间只加了结构基线脚本、一个清理迁移和 `M
   限流场景的重置时间取相对值，导出与回放都在发送响应时按当前时间计算。
 - **qBittorrent**：模拟服务按录制顺序应答；Rust 回放只比对 `Host`、`Authorization`、`Cookie`、`Content-Type`、`Content-Length` 五个请求头（User-Agent、Accept 等由各自 HTTP 库决定，见 `mp-downloader` 文档），请求体逐字节比对（分隔符换回 `<boundary>`）。等待秒数记录而不真正等待。
 - **HTTP 解码**：Python 用 chardet，Rust 用 chardetng；夹具只要求解码文本一致，编码名只比对 UTF-8/BOM 判定（兼容模式下 chardet 置信度低于 0.8 的样例除外，见 `mp-http::decode`）。
+- **消息渠道**（`notify/`）：目录按渠道分（`notify/<渠道>/client.json` 为 HTTP 回放场景，`parse.json` 为入站解析，企业微信另有 `crypto.json`）。
+  场景字段：`responses` 是 mock 依次返回的响应（`json`/`text`/`body_b64`、`status`、`headers`、`drop` 表示断开连接），`steps` 是调用序列，
+  `outcomes` 是逐步返回值或异常，`requests` 是 Python 实际发出的请求（只记录 `content-type`、`accept`、`user-agent`、`authorization`、
+  `authorizationtype`、`x-wechat-uin` 请求头），`sleeps` 是重试与冷却等待，`logs` 是 warning 及以上日志，`unused_responses` 必须为 0。
+  占位符：`{mock}` mock 基址、`{boundary}` multipart 边界、`{tmp}` 临时目录、`{user_agent}` 系统 UA。Rust 测试（`crates/mp-notify/tests/`）
+  只规整这些本质上不确定的部分：`python-` 开头的库默认 UA 与库默认 `Accept` 不比较，`ConnectionError:` 之后的底层错误描述统一为 `<transport>`。
+  全部令牌、密钥都是固定假值，不连真实企业微信或 Telegram。
 
 ## 重新导出
 
@@ -113,11 +127,20 @@ TMDB 与 Fanart 契约（同上；脚本在子进程内启动本地 MITM 代理�
 ```bash
 /path/to/MoviePilot/.venv/bin/python scripts/export_media_contract.py \
   --python-repo /path/to/MoviePilot --output-dir contracts
+```
+
 qBittorrent 契约（同上；只连脚本内的本地模拟服务，端口写成 `<port>`、multipart 分隔符写成 `<boundary>`）：
 
 ```bash
 /path/to/MoviePilot/.venv/bin/python scripts/export_qbittorrent_contract.py \
   --python-repo /path/to/MoviePilot --output-dir contracts/qbittorrent
+```
+
+消息渠道契约（同上；只连脚本自起的本地 mock，子进程以 `-I -B -X utf8` 运行，重复导出逐字节一致）：
+
+```bash
+/path/to/MoviePilot/.venv/bin/python scripts/export_notify_contract.py \
+  --python-repo /path/to/MoviePilot --output-dir contracts/notify
 ```
 
 `docs/api-coverage.json`（Rust 版已实现接口清单）不在本目录：它由 `crates/mp-api/tests/readonly_http.rs`

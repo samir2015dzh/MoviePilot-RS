@@ -55,6 +55,59 @@ def _check_coverage() -> list[str]:
     return errors
 
 
+NOTIFY_SCENARIO_FILES = (
+    "wechat/client.json",
+    "wechat/parse.json",
+    "telegram/client.json",
+    "telegram/parse.json",
+    "wechatclawbot/client.json",
+    "wechatclawbot/parse.json",
+)
+
+
+def _check_notify() -> list[str]:
+    """消息渠道契约（工单 #39）：场景数、请求数与 mock 响应全部用完。"""
+    errors: list[str] = []
+    base = ROOT / "notify"
+    if not base.is_dir():
+        return errors
+    for rel in NOTIFY_SCENARIO_FILES:
+        path = base / rel
+        if not path.is_file():
+            errors.append(f"缺少 contracts/notify/{rel}")
+            continue
+        document = json.loads(path.read_text(encoding="utf-8"))
+        meta = document.get("meta") or {}
+        scenarios = document.get("scenarios") or []
+        if meta.get("generator") != "scripts/export_notify_contract.py":
+            errors.append(f"notify/{rel} 的 meta.generator 不是 scripts/export_notify_contract.py")
+        if meta.get("count") != len(scenarios) or not scenarios:
+            errors.append(f"notify/{rel} 的 meta.count 与场景数不符或为空")
+        names = [scenario.get("name") for scenario in scenarios]
+        if len(set(names)) != len(names):
+            errors.append(f"notify/{rel} 有重复场景名")
+        if meta.get("requests") != sum(len(scenario.get("requests") or []) for scenario in scenarios):
+            errors.append(f"notify/{rel} 的 meta.requests 与请求总数不符")
+        for scenario in scenarios:
+            if scenario.get("unused_responses") != 0:
+                errors.append(f"notify/{rel} 场景 {scenario.get('name')} 有未用的 mock 响应")
+            if len(scenario.get("outcomes") or []) != len(scenario.get("steps") or []):
+                errors.append(f"notify/{rel} 场景 {scenario.get('name')} 的结果数与步骤数不符")
+    crypto_file = base / "wechat" / "crypto.json"
+    if crypto_file.is_file():
+        document = json.loads(crypto_file.read_text(encoding="utf-8"))
+        counts = (document.get("meta") or {}).get("counts") or {}
+        for section in ("sha1", "pkcs7", "encrypt", "decrypt", "verify_url", "invalid_keys"):
+            if not counts.get(section) or counts.get(section) != len(document.get(section) or []):
+                errors.append(f"notify/wechat/crypto.json 的 meta.counts.{section} 与实际条目数不符")
+    else:
+        errors.append("缺少 contracts/notify/wechat/crypto.json")
+    telegram_client = base / "telegram" / "client.json"
+    if telegram_client.is_file() and not json.loads(telegram_client.read_text(encoding="utf-8")).get("markdown"):
+        errors.append("notify/telegram/client.json 缺少 markdown 对照表")
+    return errors
+
+
 def _check_media() -> list[str]:
     """tmdb/、fanart/：场景数与 meta.count 一致，每个调用都有结果，引用的素材都已收录，录制里只有假密钥。"""
     errors: list[str] = []
@@ -239,6 +292,7 @@ def main() -> int:
             if not document.get(section):
                 errors.append(f"qbittorrent/units.json 缺少 {section} 样例")
 
+    errors.extend(_check_notify())
     errors.extend(_check_coverage())
 
     revision_file = ROOT / "schema" / "baseline.revision"

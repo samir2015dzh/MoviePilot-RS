@@ -1,0 +1,32 @@
+[package]
+name = "mp-notify"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+description = "消息通知渠道客户端：企业微信、微信 ClawBot、Telegram（发送、回调解析与加解密）"
+
+[dependencies]
+aes = "0.9.4"
+base64 = "0.22.1"
+cbc = "0.2.1"
+getrandom = "0.4.4"
+md-5 = "0.11.0"
+mp-core = { version = "0.1.0", path = "../mp-core" }
+mp-http = { version = "0.1.0", path = "../mp-http" }
+regex = "1.13.2"
+roxmltree = "0.21.2"
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
+sha1 = "0.11.0"
+tokio = { version = "1.54.1", features = ["time"] }
+tracing = "0.1.44"
+
+[dev-dependencies]
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "net", "io-util", "time", "sync"] }
+tracing-subscriber = { version = "0.3.23", default-features = false, features = ["registry", "std"] }
+
+[lints]
+workspace = true

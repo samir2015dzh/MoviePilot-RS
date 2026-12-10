@@ -1,0 +1,350 @@
+{
+ "meta": {
+  "generator": "scripts/export_notify_contract.py",
+  "schema_version": 1,
+  "git": {
+   "sha": "4a7a36160caf57d18629f8bf086338598bc56e84",
+   "dirty": false
+  },
+  "versions": {
+   "python": "3.14.10",
+   "requests": "2.34.2",
+   "urllib3": "2.8.0",
+   "pycryptodome": "3.23.0",
+   "telegramify-markdown": "1.2.0",
+   "pydantic": "2.13.4"
+  },
+  "placeholders": {
+   "{mock}": "本地 mock 服务基址",
+   "{boundary}": "multipart 边界",
+   "{tmp}": "导出临时目录",
+   "{user_agent}": "系统 USER_AGENT 设置值（含宿主信息）"
+  },
+  "corpus": "notify/wechat/crypto",
+  "counts": {
+   "sha1": 5,
+   "pkcs7": 6,
+   "encrypt": 5,
+   "decrypt": 12,
+   "verify_url": 4,
+   "invalid_keys": 5
+  }
+ },
+ "key": {
+  "encoding_aes_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+  "token": "fake-callback-token",
+  "receive_id": "wwfakecorp0001"
+ },
+ "sha1": [
+  {
+   "args": [
+    "fake-callback-token",
+    "1700000000",
+    "nonce",
+    "payload"
+   ],
+   "code": 0,
+   "value": "f280981da74b64f5d244737ff868236727e4dfeb"
+  },
+  {
+   "args": [
+    "fake-callback-token",
+    "1700000000",
+    "nonce",
+    null
+   ],
+   "code": -40003,
+   "value": null
+  },
+  {
+   "args": [
+    "",
+    "",
+    "",
+    ""
+   ],
+   "code": 0,
+   "value": "da39a3ee5e6b4b0d3255bfef95601890afd80709"
+  },
+  {
+   "args": [
+    "中文令牌",
+    "1765000000",
+    "Nonce-Z",
+    "abc+/="
+   ],
+   "code": 0,
+   "value": "3eb3805ed77319cc66f9f1472ea81bf37ade08dc"
+  },
+  {
+   "args": [
+    null,
+    "1",
+    "2",
+    "3"
+   ],
+   "code": -40003,
+   "value": null
+  }
+ ],
+ "pkcs7": [
+  {
+   "length": 0,
+   "encoded_b64": "ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA="
+  },
+  {
+   "length": 1,
+   "encoded_b64": "YR8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8="
+  },
+  {
+   "length": 31,
+   "encoded_b64": "YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYQE="
+  },
+  {
+   "length": 32,
+   "encoded_b64": "YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWEgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA=="
+  },
+  {
+   "length": 33,
+   "encoded_b64": "YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHw=="
+  },
+  {
+   "length": 64,
+   "encoded_b64": "YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg"
+  }
+ ],
+ "encrypt": [
+  {
+   "name": "ascii",
+   "message": "<xml><ToUserName><![CDATA[wwfakecorp0001]]></ToUserName><Content><![CDATA[hello]]></Content></xml>",
+   "random_prefix": "1234567890123456",
+   "nonce": "nonce-1",
+   "timestamp": "1765000000",
+   "code": 0,
+   "value": "<xml>\n<Encrypt><![CDATA[ubT/hyl6kROaPuzc7P2P30/2oFHjPsXKvgaxms05txFtQHYfmlKCFGZk1vY+EQ3IchgtTng4+lkorU+SWMrzYVeV0SU43ORT9qppklSHF9AQXd6OouxI0YN2OVFY9HSM+MH3kZ4PaXPAMsWDKzYeIoy2QgJk0aaULdChrVP94OzwBcciUzX3hnik6+bu/nw/jWioOeRnkaWtsGvdyBjthQ==]]></Encrypt>\n<MsgSignature><![CDATA[81491ac4f93f8fe68e8cbbe717c48c2a6e42dcf9]]></MsgSignature>\n<TimeStamp>1765000000</TimeStamp>\n<Nonce><![CDATA[nonce-1]]></Nonce>\n</xml>"
+  },
+  {
+   "name": "chinese",
+   "message": "<xml><Content><![CDATA[中文消息 🎬]]></Content></xml>",
+   "random_prefix": "9876543210987654",
+   "nonce": "nonce-1",
+   "timestamp": "1765000000",
+   "code": 0,
+   "value": "<xml>\n<Encrypt><![CDATA[HjsglepQHt76ZRNQ36lqtieBMe1eLaPnh2aP4MiXkd9DF91ZkyQM/tu48q0GEXUnKe9Fr0hqjdS64TfbS7Db9s0LQYcSsJHYzp3NfyNoLRSHDbcHMUuBQBAZgPZJlMQ/]]></Encrypt>\n<MsgSignature><![CDATA[8e6fabeab00db5d6f53c74edbfcbdc4ff117063d]]></MsgSignature>\n<TimeStamp>1765000000</TimeStamp>\n<Nonce><![CDATA[nonce-1]]></Nonce>\n</xml>"
+  },
+  {
+   "name": "empty",
+   "message": "",
+   "random_prefix": "1000000000000000",
+   "nonce": "nonce-1",
+   "timestamp": "1765000000",
+   "code": 0,
+   "value": "<xml>\n<Encrypt><![CDATA[IJMeB/iCb+ZpYvXv5kKopT9P6iKpdoWAiZ/X2RlDy0J5semafJHn2062iYPP1uaygFfeF7MtniEqD48AyNz2sg==]]></Encrypt>\n<MsgSignature><![CDATA[917c27c33e17a503b294069d8789fcbf86527ceb]]></MsgSignature>\n<TimeStamp>1765000000</TimeStamp>\n<Nonce><![CDATA[nonce-1]]></Nonce>\n</xml>"
+  },
+  {
+   "name": "aligned",
+   "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "random_prefix": "5555555555555555",
+   "nonce": "nonce-1",
+   "timestamp": "1765000000",
+   "code": 0,
+   "value": "<xml>\n<Encrypt><![CDATA[sHkq/aPbw2qlszqmU0GWYG7aRLeLEnb23kczumIzKn1Ejk5/kD1UqeH8AG81jk0TuwGHE1E6ZRjb+nO+iiaNyhF6ZCyOyKvmTSxLllOl7coHoEIxJrVflxWOKaGEnwfj]]></Encrypt>\n<MsgSignature><![CDATA[c683ced30566e88af70b9b4f411f0857bbf52463]]></MsgSignature>\n<TimeStamp>1765000000</TimeStamp>\n<Nonce><![CDATA[nonce-1]]></Nonce>\n</xml>"
+  },
+  {
+   "name": "long",
+   "message": "长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长",
+   "random_prefix": "1111111111111111",
+   "nonce": "nonce-1",
+   "timestamp": "1765000000",
+   "code": 0,
+   "value": "<xml>\n<Encrypt><![CDATA[F6rlcI1FdAvMt+0Safum2NaxBTMmUsJ8V7KEbDpb3pPbdqobmPg2w9k9Cno1xkzRaVD442vFLA+dmNtYMUGmH8BFW8hR6clWcFgizrTXhsmy2M1zL1fQ+uJczjYt+kNF22RuY/iHSlwKDWdxAdOvI/21k015wLgS+rBeB/2fMKiYprWCs5g6msp4C9Sl8silFdKOXZXtT8CdFOTsYtOo2Y/KqZgAgeMKx/U4idstBRNbv2BUHiWXhwufb9sq6FkSIO7c2dr4Nks3oJNXFY0rNcsWfx3X2rpawTsdrS5A/iyfLwj6/tmuIp0nnEVdxnCLrYUxf2kK3eFrhL7Sel+6j4uo/G4cK0BCN2f7eqorYIeg+M82iGvT0tlJSv7N3QwDux2lnHEC+MzSVL68kYHIhuB3aSBIPmvW996b9e4ZiTJuG5rg5PpOYSLdARKyDnNbsjYjFyEo/3TRuT/c8EGpeXQ/4me6VF4bM1QeLoY1UGFx1r/fima1P4hbTxUiF1ND76pdW+SsI8L/Lh8sqg7aF5tCvz41QDh0nqGtXBNaaLDWjHnrBayAu0aZzu6meUjs/FtY2JTmJSErUAN+F7xC0K4EVT1JjtkKKlk5QLm+RMXDTyB8oTrVjmG8mAoMMa/eaqvEuNEISH9I/LNaj638H6NhsX26dc+jXXMXP6hNjt3yd6CaDzkfsA9LiXfIoEfvKqAVdZAwL85HHPzkrTf3hIchLIa1Hgh7Mj7mBUGodqm1fuouAL5lj7hKJruBmrElqJDYVHNBe597302Rby/8da+CIEogX9fdl2gH3z5rI/3O7uX2d2x32df3bfVRFMmmtqX7Z64tLkXGmv+FJdlyWf4YquKT3qPhJd7r5J9XsCSwy7miOpPWd1XI/RgHizxxYU+zCG74wpYx7ewVpVvd2wsubL7cO0BAbdjjM4Kxh+rNIVlEvfpJ7QU7ZkrGIteWApNTugBEg99OcXVgEULqbRmhcl7cRDKlBPAJQ/vyApFHrS17RzD8S+KS9x8XLXlnE7Zen8AEab8MI3iXyfqxpr+UFWczFkGZrkp0QqKmUeWfm3nxctHf86HStUU5ht80gX0ET0X1UmpB6oFs75zVb7ac3P642FXQvx/fDoQV1wL8nJ9w9DzS84iJyCMLla8/Ui6QyjpSDgCW0GKTtR9FT2Zh/gUg3W+l/sFfw/awDF0T8ocQc0nECpWafFsvo0Y3j2mYlgL6Ufa7t0d6/c1yrZZQ0EC5hZYwl+aPwRChMQ6OSs61TtiUuuxrGnxcdmzM]]></Encrypt>\n<MsgSignature><![CDATA[6cab05183cf18997a422a1fbc303f8030b5e5ff6]]></MsgSignature>\n<TimeStamp>1765000000</TimeStamp>\n<Nonce><![CDATA[nonce-1]]></Nonce>\n</xml>"
+  }
+ ],
+ "decrypt": [
+  {
+   "name": "ok",
+   "receive_id": "wwfakecorp0001",
+   "post_data": "<xml>\n<Encrypt><![CDATA[ubT/hyl6kROaPuzc7P2P30/2oFHjPsXKvgaxms05txFtQHYfmlKCFGZk1vY+EQ3IchgtTng4+lkorU+SWMrzYVeV0SU43ORT9qppklSHF9AQXd6OouxI0YN2OVFY9HSM+MH3kZ4PaXPAMsWDKzYeIoy2QgJk0aaULdChrVP94OzwBcciUzX3hnik6+bu/nw/jWioOeRnkaWtsGvdyBjthQ==]]></Encrypt>\n<MsgSignature><![CDATA[81491ac4f93f8fe68e8cbbe717c48c2a6e42dcf9]]></MsgSignature>\n<TimeStamp>1765000000</TimeStamp>\n<Nonce><![CDATA[nonce-1]]></Nonce>\n</xml>",
+   "msg_signature": "81491ac4f93f8fe68e8cbbe717c48c2a6e42dcf9",
+   "timestamp": "1765000000",
+   "nonce": "nonce-1",
+   "code": 0,
+   "value": "<xml><ToUserName><![CDATA[wwfakecorp0001]]></ToUserName><Content><![CDATA[hello]]></Content></xml>"
+  },
+  {
+   "name": "ok-envelope",
+   "receive_id": "wwfakecorp0001",
+   "post_data": "<xml><ToUserName><![CDATA[wwfakecorp0001]]></ToUserName><Encrypt><![CDATA[ubT/hyl6kROaPuzc7P2P30/2oFHjPsXKvgaxms05txFtQHYfmlKCFGZk1vY+EQ3IchgtTng4+lkorU+SWMrzYVeV0SU43ORT9qppklSHF9AQXd6OouxI0YN2OVFY9HSM+MH3kZ4PaXPAMsWDKzYeIoy2QgJk0aaULdChrVP94OzwBcciUzX3hnik6+bu/nw/jWioOeRnkaWtsGvdyBjthQ==]]></Encrypt><AgentID>1000002</AgentID></xml>",
+   "msg_signature": "81491ac4f93f8fe68e8cbbe717c48c2a6e42dcf9",
+   "timestamp": "1765000000",
+   "nonce": "nonce-1",
+   "code": 0,
+   "value": "<xml><ToUserName><![CDATA[wwfakecorp0001]]></ToUserName><Content><![CDATA[hello]]></Content></xml>"
+  },
+  {
+   "name": "bad-signature",
+   "receive_id": "wwfakecorp0001",
+   "post_data": "<xml>\n<Encrypt><![CDATA[ubT/hyl6kROaPuzc7P2P30/2oFHjPsXKvgaxms05txFtQHYfmlKCFGZk1vY+EQ3IchgtTng4+lkorU+SWMrzYVeV0SU43ORT9qppklSHF9AQXd6OouxI0YN2OVFY9HSM+MH3kZ4PaXPAMsWDKzYeIoy2QgJk0aaULdChrVP94OzwBcciUzX3hnik6+bu/nw/jWioOeRnkaWtsGvdyBjthQ==]]></Encrypt>\n<MsgSignature><![CDATA[81491ac4f93f8fe68e8cbbe717c48c2a6e42dcf9]]></MsgSignature>\n<TimeStamp>1765000000</TimeStamp>\n<Nonce><![CDATA[nonce-1]]></Nonce>\n</xml>",
+   "msg_signature": "bad",
+   "timestamp": "1765000000",
+   "nonce": "nonce-1",
+   "code": -40001,
+   "value": null
+  },
+  {
+   "name": "other-corp",
+   "receive_id": "other-corp",
+   "post_data": "<xml>\n<Encrypt><![CDATA[ubT/hyl6kROaPuzc7P2P30/2oFHjPsXKvgaxms05txFtQHYfmlKCFGZk1vY+EQ3IchgtTng4+lkorU+SWMrzYVeV0SU43ORT9qppklSHF9AQXd6OouxI0YN2OVFY9HSM+MH3kZ4PaXPAMsWDKzYeIoy2QgJk0aaULdChrVP94OzwBcciUzX3hnik6+bu/nw/jWioOeRnkaWtsGvdyBjthQ==]]></Encrypt>\n<MsgSignature><![CDATA[81491ac4f93f8fe68e8cbbe717c48c2a6e42dcf9]]></MsgSignature>\n<TimeStamp>1765000000</TimeStamp>\n<Nonce><![CDATA[nonce-1]]></Nonce>\n</xml>",
+   "msg_signature": "81491ac4f93f8fe68e8cbbe717c48c2a6e42dcf9",
+   "timestamp": "1765000000",
+   "nonce": "nonce-1",
+   "code": -40005,
+   "value": null
+  },
+  {
+   "name": "broken-xml",
+   "receive_id": "wwfakecorp0001",
+   "post_data": "broken",
+   "msg_signature": "sig",
+   "timestamp": "1765000000",
+   "nonce": "nonce-1",
+   "code": -40002,
+   "value": null
+  },
+  {
+   "name": "missing-encrypt",
+   "receive_id": "wwfakecorp0001",
+   "post_data": "<xml/>",
+   "msg_signature": "sig",
+   "timestamp": "1765000000",
+   "nonce": "nonce-1",
+   "code": -40002,
+   "value": null
+  },
+  {
+   "name": "empty-encrypt",
+   "receive_id": "wwfakecorp0001",
+   "post_data": "<xml><Encrypt/></xml>",
+   "msg_signature": "sig",
+   "timestamp": "1765000000",
+   "nonce": "nonce-1",
+   "code": -40003,
+   "value": null
+  },
+  {
+   "name": "nested-encrypt-ignored",
+   "receive_id": "wwfakecorp0001",
+   "post_data": "<xml><Inner><Encrypt>ubT/hyl6kROaPuzc7P2P30/2oFHjPsXKvgaxms05txFtQHYfmlKCFGZk1vY+EQ3IchgtTng4+lkorU+SWMrzYVeV0SU43ORT9qppklSHF9AQXd6OouxI0YN2OVFY9HSM+MH3kZ4PaXPAMsWDKzYeIoy2QgJk0aaULdChrVP94OzwBcciUzX3hnik6+bu/nw/jWioOeRnkaWtsGvdyBjthQ==</Encrypt></Inner></xml>",
+   "msg_signature": "81491ac4f93f8fe68e8cbbe717c48c2a6e42dcf9",
+   "timestamp": "1765000000",
+   "nonce": "nonce-1",
+   "code": -40002,
+   "value": null
+  },
+  {
+   "name": "bad-base64",
+   "receive_id": "wwfakecorp0001",
+   "post_data": "<xml><ToUserName><![CDATA[wwfakecorp0001]]></ToUserName><Encrypt><![CDATA[@@@@]]></Encrypt><AgentID>1000002</AgentID></xml>",
+   "msg_signature": "81669277e21a8c433960f99d15c74b2a01a3a876",
+   "timestamp": "1765000000",
+   "nonce": "nonce-1",
+   "code": -40008,
+   "value": null
+  },
+  {
+   "name": "short-cipher",
+   "receive_id": "wwfakecorp0001",
+   "post_data": "<xml><ToUserName><![CDATA[wwfakecorp0001]]></ToUserName><Encrypt><![CDATA[MDEyMzQ1Njc4OQ==]]></Encrypt><AgentID>1000002</AgentID></xml>",
+   "msg_signature": "76ad74093efe39be701c6dc24085c4de49d0bcac",
+   "timestamp": "1765000000",
+   "nonce": "nonce-1",
+   "code": -40007,
+   "value": null
+  },
+  {
+   "name": "invalid-utf8-receive-id",
+   "receive_id": "wwfakecorp0001",
+   "post_data": "<xml><ToUserName><![CDATA[wwfakecorp0001]]></ToUserName><Encrypt><![CDATA[ubT/hyl6kROaPuzc7P2P3zoba3AvUx0Z1DmT1xcyK0k=]]></Encrypt><AgentID>1000002</AgentID></xml>",
+   "msg_signature": "a4be8ebdb003829f263ee0a9d238f9dc7f21e906",
+   "timestamp": "1765000000",
+   "nonce": "nonce-1",
+   "raises": "UnicodeDecodeError",
+   "message": "'utf-8' codec can't decode byte 0xff in position 0: invalid start byte"
+  },
+  {
+   "name": "zero-padding",
+   "receive_id": "wwfakecorp0001",
+   "post_data": "<xml><ToUserName><![CDATA[wwfakecorp0001]]></ToUserName><Encrypt><![CDATA[ubT/hyl6kROaPuzc7P2P3/bwMg1fK8YfSeHZn84pCE4=]]></Encrypt><AgentID>1000002</AgentID></xml>",
+   "msg_signature": "67c137f265a610f215ab427ff36566746b6cc917",
+   "timestamp": "1765000000",
+   "nonce": "nonce-1",
+   "code": -40008,
+   "value": null
+  }
+ ],
+ "verify_url": [
+  {
+   "name": "ok",
+   "msg_signature": "81491ac4f93f8fe68e8cbbe717c48c2a6e42dcf9",
+   "timestamp": "1765000000",
+   "nonce": "nonce-1",
+   "echostr": "ubT/hyl6kROaPuzc7P2P30/2oFHjPsXKvgaxms05txFtQHYfmlKCFGZk1vY+EQ3IchgtTng4+lkorU+SWMrzYVeV0SU43ORT9qppklSHF9AQXd6OouxI0YN2OVFY9HSM+MH3kZ4PaXPAMsWDKzYeIoy2QgJk0aaULdChrVP94OzwBcciUzX3hnik6+bu/nw/jWioOeRnkaWtsGvdyBjthQ==",
+   "code": 0,
+   "value": "<xml><ToUserName><![CDATA[wwfakecorp0001]]></ToUserName><Content><![CDATA[hello]]></Content></xml>"
+  },
+  {
+   "name": "bad-signature",
+   "msg_signature": "bad",
+   "timestamp": "1765000000",
+   "nonce": "nonce-1",
+   "echostr": "ubT/hyl6kROaPuzc7P2P30/2oFHjPsXKvgaxms05txFtQHYfmlKCFGZk1vY+EQ3IchgtTng4+lkorU+SWMrzYVeV0SU43ORT9qppklSHF9AQXd6OouxI0YN2OVFY9HSM+MH3kZ4PaXPAMsWDKzYeIoy2QgJk0aaULdChrVP94OzwBcciUzX3hnik6+bu/nw/jWioOeRnkaWtsGvdyBjthQ==",
+   "code": -40001,
+   "value": null
+  },
+  {
+   "name": "bad-base64",
+   "msg_signature": "81669277e21a8c433960f99d15c74b2a01a3a876",
+   "timestamp": "1765000000",
+   "nonce": "nonce-1",
+   "echostr": "@@@@",
+   "code": -40008,
+   "value": null
+  },
+  {
+   "name": "invalid-utf8-receive-id",
+   "msg_signature": "a4be8ebdb003829f263ee0a9d238f9dc7f21e906",
+   "timestamp": "1765000000",
+   "nonce": "nonce-1",
+   "echostr": "ubT/hyl6kROaPuzc7P2P3zoba3AvUx0Z1DmT1xcyK0k=",
+   "raises": "UnicodeDecodeError",
+   "message": "'utf-8' codec can't decode byte 0xff in position 0: invalid start byte"
+  }
+ ],
+ "invalid_keys": [
+  {
+   "key": null,
+   "valid": false,
+   "raises": "FormatException"
+  },
+  {
+   "key": "",
+   "valid": false,
+   "raises": "FormatException"
+  },
+  {
+   "key": "invalid-key",
+   "valid": false,
+   "raises": "FormatException"
+  },
+  {
+   "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh",
+   "valid": false,
+   "raises": "FormatException"
+  },
+  {
+   "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8A",
+   "valid": false,
+   "raises": "FormatException"
+  }
+ ]
+}
