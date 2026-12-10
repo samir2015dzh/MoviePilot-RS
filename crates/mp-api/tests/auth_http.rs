@@ -207,6 +207,17 @@ fn now() -> f64 {
     token::unix_now()
 }
 
+/// 取当前窗口的 OTP 验证码。服务端只接受当前 30 秒窗口，窗口剩余不足 3 秒时先等到下一窗口，
+/// 避免验证码在发出请求前过期（CI 较慢时会跨窗口）。
+async fn fresh_otp_code(secret: &str) -> String {
+    let remaining = 30.0 - now().rem_euclid(30.0);
+    if remaining < 3.0 {
+        tokio::time::sleep(std::time::Duration::from_secs_f64(remaining + 0.1)).await;
+    }
+    #[allow(clippy::cast_possible_truncation)]
+    mp_auth::otp::code_at(secret, now() as i64).unwrap()
+}
+
 // ---------------------------------------------------------------------------
 // 首次初始化与密码登录
 // ---------------------------------------------------------------------------
@@ -528,8 +539,7 @@ async fn login_throttle_and_otp() {
         reply.body["data"][0]["location"],
         json!(["body", "otpPassword"])
     );
-    #[allow(clippy::cast_possible_truncation)]
-    let code = mp_auth::otp::code_at(&secret, now() as i64).unwrap();
+    let code = fresh_otp_code(&secret).await;
     let reply = h
         .post_json(
             "/api/v1/mfa/otp/verify",
@@ -547,6 +557,7 @@ async fn login_throttle_and_otp() {
         reply.body,
         json!({"success": false, "message": "需要二次验证", "data": {"mfa_methods": ["otp"]}})
     );
+    let code = fresh_otp_code(&secret).await;
     let reply = h.login("admin", PASSWORD, Some(&code)).await;
     assert_eq!(reply.status, StatusCode::OK);
 
