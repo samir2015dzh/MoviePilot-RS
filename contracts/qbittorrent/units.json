@@ -1,0 +1,877 @@
+{
+ "meta": {
+  "generator": "scripts/export_qbittorrent_contract.py",
+  "git": {
+   "sha": "4a7a36160caf57d18629f8bf086338598bc56e84",
+   "dirty": false
+  },
+  "python": "3.14.10",
+  "packages": {
+   "qbittorrent-api": "2026.6.0",
+   "requests": "2.34.2",
+   "urllib3": "2.8.0"
+  }
+ },
+ "parse_address": [
+  {
+   "input": "http://127.0.0.1:8080",
+   "result": [
+    "http://127.0.0.1",
+    8080
+   ]
+  },
+  {
+   "input": "https://qb.example.test",
+   "result": [
+    "https://qb.example.test",
+    443
+   ]
+  },
+  {
+   "input": "qb.example.test:9090/",
+   "result": [
+    "http://qb.example.test",
+    9090
+   ]
+  },
+  {
+   "input": "qb.example.test",
+   "result": [
+    "http://qb.example.test",
+    80
+   ]
+  },
+  {
+   "input": "http://qb.example.test:8080/",
+   "result": [
+    "http://qb.example.test",
+    8080
+   ]
+  },
+  {
+   "input": "https://qb.example.test:443/qb",
+   "raised": "ValueError"
+  },
+  {
+   "input": "HTTP://QB:1",
+   "result": [
+    null,
+    null
+   ]
+  },
+  {
+   "input": "",
+   "result": [
+    null,
+    null
+   ]
+  },
+  {
+   "input": "http://[::1]:8080",
+   "result": [
+    null,
+    null
+   ]
+  },
+  {
+   "input": "a:b:c:d",
+   "result": [
+    null,
+    null
+   ]
+  },
+  {
+   "input": "qb:+8_0",
+   "result": [
+    "http://qb",
+    80
+   ]
+  },
+  {
+   "input": "httpx://host:80",
+   "result": [
+    "httpx://host",
+    80
+   ]
+  }
+ ],
+ "site_cookies": [
+  {
+   "url": "https://pt.example.test/download.php?id=1",
+   "cookie": "uid=1; pass=abc",
+   "result": [
+    {
+     "domain": "pt.example.test",
+     "path": "/",
+     "name": "uid",
+     "value": "1"
+    },
+    {
+     "domain": "pt.example.test",
+     "path": "/",
+     "name": "pass",
+     "value": "abc"
+    }
+   ]
+  },
+  {
+   "url": "https://PT.Example.TEST:8443/x",
+   "cookie": "a=1;b=2;a=3",
+   "result": [
+    {
+     "domain": "pt.example.test",
+     "path": "/",
+     "name": "a",
+     "value": "3"
+    },
+    {
+     "domain": "pt.example.test",
+     "path": "/",
+     "name": "b",
+     "value": "2"
+    }
+   ]
+  },
+  {
+   "url": "http://user:pw@host.test/x",
+   "cookie": "  spaced = value ; other=\"q\\\"t\" ",
+   "result": [
+    {
+     "domain": "host.test",
+     "path": "/",
+     "name": "spaced",
+     "value": "value"
+    },
+    {
+     "domain": "host.test",
+     "path": "/",
+     "name": "other",
+     "value": "q\"t"
+    }
+   ]
+  },
+  {
+   "url": "https://pt.example.test/",
+   "cookie": "uid=1; flag",
+   "result": []
+  },
+  {
+   "url": "https://pt.example.test/",
+   "cookie": "uid=1; Secure; HttpOnly; path=/x; expires=Wed, 09 Jun 2021 10:18:14 GMT",
+   "result": [
+    {
+     "domain": "pt.example.test",
+     "path": "/",
+     "name": "uid",
+     "value": "1"
+    }
+   ]
+  },
+  {
+   "url": "https://pt.example.test/",
+   "cookie": "path=/; uid=1",
+   "result": []
+  },
+  {
+   "url": "https://pt.example.test/",
+   "cookie": "$Version=1; uid=1; $Path=/",
+   "result": [
+    {
+     "domain": "pt.example.test",
+     "path": "/",
+     "name": "uid",
+     "value": "1"
+    }
+   ]
+  },
+  {
+   "url": "https://pt.example.test/",
+   "cookie": "uid=1; $Foo=bar",
+   "raised": "CookieError"
+  },
+  {
+   "url": "https://pt.example.test/",
+   "cookie": "a/b=1",
+   "raised": "CookieError"
+  },
+  {
+   "url": "https://pt.example.test/",
+   "cookie": "a=\"\\012x\"",
+   "raised": "CookieError"
+  },
+  {
+   "url": "https://pt.example.test/",
+   "cookie": "c=中文; d=2",
+   "result": []
+  },
+  {
+   "url": "https://pt.example.test/",
+   "cookie": "e=[1]; f=a=b",
+   "result": [
+    {
+     "domain": "pt.example.test",
+     "path": "/",
+     "name": "e",
+     "value": "[1]"
+    },
+    {
+     "domain": "pt.example.test",
+     "path": "/",
+     "name": "f",
+     "value": "a=b"
+    }
+   ]
+  },
+  {
+   "url": "https://pt.example.test/",
+   "cookie": "",
+   "result": []
+  },
+  {
+   "url": "pt.example.test/x",
+   "cookie": "uid=1",
+   "result": []
+  },
+  {
+   "url": "https://[2001:db8::1]:8080/x",
+   "cookie": "uid=1",
+   "result": [
+    {
+     "domain": "2001:db8::1",
+     "path": "/",
+     "name": "uid",
+     "value": "1"
+    }
+   ]
+  },
+  {
+   "url": "https://pt.example.test/",
+   "cookie": "x=1 y=2",
+   "result": [
+    {
+     "domain": "pt.example.test",
+     "path": "/",
+     "name": "x",
+     "value": "1"
+    },
+    {
+     "domain": "pt.example.test",
+     "path": "/",
+     "name": "y",
+     "value": "2"
+    }
+   ]
+  },
+  {
+   "url": "https://pt.example.test/",
+   "cookie": "comment=hi; uid=2",
+   "result": []
+  },
+  {
+   "url": "https://pt.example.test/",
+   "cookie": "uid=1; max-age",
+   "result": []
+  }
+ ],
+ "normalize_torrent_state": [
+  {
+   "input": null,
+   "result": "completed"
+  },
+  {
+   "input": "",
+   "result": "completed"
+  },
+  {
+   "input": "pausedDL",
+   "result": "paused"
+  },
+  {
+   "input": "PausedUP",
+   "result": "paused"
+  },
+  {
+   "input": "stoppedDL",
+   "result": "paused"
+  },
+  {
+   "input": "stoppedUP",
+   "result": "paused"
+  },
+  {
+   "input": "paused",
+   "result": "paused"
+  },
+  {
+   "input": "downloading",
+   "result": "downloading"
+  },
+  {
+   "input": "metaDL",
+   "result": "downloading"
+  },
+  {
+   "input": "forcedDL",
+   "result": "downloading"
+  },
+  {
+   "input": "stalledDL",
+   "result": "downloading"
+  },
+  {
+   "input": "queuedDL",
+   "result": "downloading"
+  },
+  {
+   "input": "checkingDL",
+   "result": "downloading"
+  },
+  {
+   "input": "allocating",
+   "result": "downloading"
+  },
+  {
+   "input": "uploading",
+   "result": "completed"
+  },
+  {
+   "input": "stalledUP",
+   "result": "completed"
+  },
+  {
+   "input": "forcedUP",
+   "result": "completed"
+  },
+  {
+   "input": "checkingUP",
+   "result": "completed"
+  },
+  {
+   "input": "moving",
+   "result": "completed"
+  },
+  {
+   "input": "error",
+   "result": "completed"
+  },
+  {
+   "input": "missingFiles",
+   "result": "completed"
+  },
+  {
+   "input": "unknown",
+   "result": "completed"
+  },
+  {
+   "input": " downloading ",
+   "result": "downloading"
+  },
+  {
+   "input": 3,
+   "result": "completed"
+  }
+ ],
+ "normalize_query_status": [
+  {
+   "input": null,
+   "result": "all"
+  },
+  {
+   "input": "",
+   "result": "all"
+  },
+  {
+   "input": "all",
+   "result": "all"
+  },
+  {
+   "input": "全部",
+   "result": "all"
+  },
+  {
+   "input": "可转移",
+   "result": "transfer"
+  },
+  {
+   "input": "transfer",
+   "result": "transfer"
+  },
+  {
+   "input": "Transfer",
+   "result": "transfer"
+  },
+  {
+   "input": "下载中",
+   "result": "downloading"
+  },
+  {
+   "input": "downloading",
+   "result": "downloading"
+  },
+  {
+   "input": "completed",
+   "result": "completed"
+  },
+  {
+   "input": "complete",
+   "result": "completed"
+  },
+  {
+   "input": "seeding",
+   "result": "completed"
+  },
+  {
+   "input": "完成",
+   "result": "completed"
+  },
+  {
+   "input": "已完成",
+   "result": "completed"
+  },
+  {
+   "input": "paused",
+   "result": "paused"
+  },
+  {
+   "input": "pause",
+   "result": "paused"
+  },
+  {
+   "input": "暂停",
+   "result": "paused"
+  },
+  {
+   "input": "已暂停",
+   "result": "paused"
+  },
+  {
+   "input": "bogus",
+   "result": "all"
+  },
+  {
+   "input": " paused ",
+   "result": "paused"
+  }
+ ],
+ "normalize_path": [
+  {
+   "path": "/media/downloads/tv/a.mkv",
+   "path_mapping": [
+    [
+     "/media/downloads",
+     "/downloads"
+    ]
+   ],
+   "result": "/downloads/tv/a.mkv"
+  },
+  {
+   "path": "/media/downloads",
+   "path_mapping": [
+    [
+     "/media/downloads",
+     "/downloads"
+    ]
+   ],
+   "result": "/downloads"
+  },
+  {
+   "path": "/media/downloadsX/a",
+   "path_mapping": [
+    [
+     "/media/downloads",
+     "/downloads"
+    ]
+   ],
+   "result": "/media/downloadsX/a"
+  },
+  {
+   "path": "local:/media/a",
+   "path_mapping": [],
+   "result": "/media/a"
+  },
+  {
+   "path": "my-nas:/media/a",
+   "path_mapping": [
+    [
+     "my-nas:/media",
+     "/remote"
+    ]
+   ],
+   "result": "/remote/a"
+  },
+  {
+   "path": "Z:/media/a",
+   "path_mapping": [
+    [
+     "Z:/media",
+     "/z"
+    ]
+   ],
+   "result": "/z/a"
+  },
+  {
+   "path": "z:\\media\\a",
+   "path_mapping": [
+    [
+     "Z:/media",
+     "/z"
+    ]
+   ],
+   "result": "/z/a"
+  },
+  {
+   "path": "/downloads/x",
+   "path_mapping": [
+    [
+     "",
+     "/x"
+    ],
+    [
+     "/downloads",
+     " /mnt/d "
+    ]
+   ],
+   "result": "/mnt/d/x"
+  },
+  {
+   "path": "/a/b",
+   "path_mapping": [
+    [
+     "/a",
+     "C:\\data"
+    ]
+   ],
+   "result": "C:/data/b"
+  },
+  {
+   "path": "/a/b",
+   "path_mapping": [
+    [
+     "/other",
+     "/x"
+    ],
+    [
+     "/a/",
+     "/y/"
+    ]
+   ],
+   "result": "/y/b"
+  }
+ ],
+ "normalize_return_path": [
+  {
+   "path": "/downloads/tv/a.mkv",
+   "path_mapping": [
+    [
+     "/media/downloads",
+     "/downloads"
+    ]
+   ],
+   "result": "/media/downloads/tv/a.mkv"
+  },
+  {
+   "path": "/downloads",
+   "path_mapping": [
+    [
+     "local:/media/downloads",
+     "/downloads"
+    ]
+   ],
+   "result": "/media/downloads"
+  },
+  {
+   "path": "/remote/a",
+   "path_mapping": [
+    [
+     "my-nas:/media",
+     "/remote"
+    ]
+   ],
+   "result": "my-nas:/media/a"
+  },
+  {
+   "path": "D:/qb/a",
+   "path_mapping": [
+    [
+     "/media/d",
+     "D:\\qb"
+    ]
+   ],
+   "result": "/media/d/a"
+  },
+  {
+   "path": "/x/y",
+   "path_mapping": [],
+   "result": "/x/y"
+  }
+ ],
+ "format_compact_size": [
+  {
+   "input": null,
+   "result": ""
+  },
+  {
+   "input": 0,
+   "result": "0.0B"
+  },
+  {
+   "input": 1,
+   "result": "1.0B"
+  },
+  {
+   "input": 1023,
+   "result": "1023.0B"
+  },
+  {
+   "input": 1024,
+   "result": "1.0K"
+  },
+  {
+   "input": 1536,
+   "result": "1.5K"
+  },
+  {
+   "input": 1048575,
+   "result": "1024.0K"
+  },
+  {
+   "input": 1048576,
+   "result": "1.0M"
+  },
+  {
+   "input": 1572864,
+   "result": "1.5M"
+  },
+  {
+   "input": 10240,
+   "result": "10.0K"
+  },
+  {
+   "input": 2.5,
+   "result": "2.5B"
+  },
+  {
+   "input": 1099511627775,
+   "result": "1024.0G"
+  },
+  {
+   "input": 1099511627776,
+   "result": "1.0T"
+  },
+  {
+   "input": 5000000000000000.0,
+   "result": "4547.47T"
+  },
+  {
+   "input": "1024",
+   "result": "1.0K"
+  },
+  {
+   "input": "1 KiB",
+   "result": "1K"
+  },
+  {
+   "input": "12 MB",
+   "result": "12M"
+  },
+  {
+   "input": "abc",
+   "result": "abcB"
+  },
+  {
+   "input": "1.5.3",
+   "result": ""
+  },
+  {
+   "input": -5,
+   "result": "-5B"
+  }
+ ],
+ "format_duration": [
+  {
+   "input": 0,
+   "result": "0秒"
+  },
+  {
+   "input": 1,
+   "result": "1秒"
+  },
+  {
+   "input": 59,
+   "result": "59秒"
+  },
+  {
+   "input": 60,
+   "result": "1分0秒"
+  },
+  {
+   "input": 61,
+   "result": "1分1秒"
+  },
+  {
+   "input": 3599,
+   "result": "59分59秒"
+  },
+  {
+   "input": 3600,
+   "result": "1时0秒"
+  },
+  {
+   "input": 3661,
+   "result": "1时1分1秒"
+  },
+  {
+   "input": 86400,
+   "result": "24时0秒"
+  },
+  {
+   "input": 12.7,
+   "result": "12秒"
+  },
+  {
+   "input": 4521.999,
+   "result": "1时15分21秒"
+  },
+  {
+   "input": 0.4,
+   "result": "0秒"
+  }
+ ],
+ "parse_add_torrent_response": [
+  {
+   "input": null,
+   "result": [
+    false,
+    []
+   ]
+  },
+  {
+   "input": "",
+   "result": [
+    false,
+    []
+   ]
+  },
+  {
+   "input": "Ok.",
+   "result": [
+    true,
+    []
+   ]
+  },
+  {
+   "input": "Fails.",
+   "result": [
+    false,
+    []
+   ]
+  },
+  {
+   "input": "Ok",
+   "result": [
+    true,
+    []
+   ]
+  },
+  {
+   "input": {
+    "success_count": 1,
+    "pending_count": 0,
+    "added_torrent_ids": [
+     "a",
+     null,
+     5
+    ]
+   },
+   "result": [
+    true,
+    [
+     "a",
+     "5"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "success_count": 0,
+    "pending_count": 2
+   },
+   "result": [
+    true,
+    []
+   ]
+  },
+  {
+   "input": {
+    "success_count": 0,
+    "failure_count": 1
+   },
+   "result": [
+    false,
+    []
+   ]
+  },
+  {
+   "input": {
+    "failure_count": 1,
+    "note": "Ok then"
+   },
+   "result": [
+    true,
+    []
+   ]
+  },
+  {
+   "input": {
+    "added_torrent_ids": "ab"
+   },
+   "result": [
+    true,
+    [
+     "a",
+     "b"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "added_torrent_ids": {
+     "k": 1
+    }
+   },
+   "result": [
+    true,
+    [
+     "k"
+    ]
+   ]
+  },
+  {
+   "input": {
+    "added_torrent_ids": 5
+   },
+   "raised": "TypeError"
+  },
+  {
+   "input": {
+    "success_count": 0,
+    "added_torrent_ids": [
+     0,
+     false,
+     ""
+    ]
+   },
+   "result": [
+    false,
+    []
+   ]
+  },
+  {
+   "input": {},
+   "result": [
+    false,
+    []
+   ]
+  }
+ ]
+}

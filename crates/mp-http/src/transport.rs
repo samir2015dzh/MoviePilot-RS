@@ -41,6 +41,7 @@ pub(crate) struct TransportKey {
     pub trust_env: bool,
     pub tls12_only: bool,
     pub timeout: Duration,
+    pub connect_timeout: Duration,
 }
 
 struct Pools {
@@ -67,7 +68,7 @@ fn build(key: &TransportKey) -> Result<reqwest::Client, HttpError> {
     install_crypto_provider();
     let mut builder = reqwest::Client::builder()
         .redirect(reqwest::redirect::Policy::none())
-        .connect_timeout(key.timeout)
+        .connect_timeout(key.connect_timeout)
         .read_timeout(key.timeout)
         .pool_idle_timeout(KEEPALIVE_EXPIRY)
         .pool_max_idle_per_host(MAX_KEEPALIVE_CONNECTIONS);
@@ -176,6 +177,7 @@ mod tests {
             trust_env: false,
             tls12_only: false,
             timeout: Duration::from_secs(1000 + n),
+            connect_timeout: Duration::from_secs(1000 + n),
         };
         for n in 0..40 {
             client(&key(n)).unwrap();
