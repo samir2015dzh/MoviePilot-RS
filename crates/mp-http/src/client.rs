@@ -37,6 +37,8 @@ pub struct ClientOptions {
     pub proxy: Option<String>,
     /// 超时，`None` 或 0 为 20 秒
     pub timeout: Option<Duration>,
+    /// 单独的建连超时（requests `timeout=(connect, read)` 的第一项），`None` 或 0 时与 `timeout` 相同
+    pub connect_timeout: Option<Duration>,
     /// Referer
     pub referer: Option<String>,
     /// Content-Type，空为 [`DEFAULT_CONTENT_TYPE`]
@@ -63,6 +65,7 @@ impl Default for ClientOptions {
             cookies: None,
             proxy: None,
             timeout: None,
+            connect_timeout: None,
             referer: None,
             content_type: None,
             accept_type: None,
@@ -189,6 +192,7 @@ pub struct HttpClient {
     jar: Option<Mutex<CookieStore>>,
     proxy: Option<String>,
     timeout: Duration,
+    connect_timeout: Duration,
     verify: Verify,
     follow_redirects: bool,
     http2: bool,
@@ -220,6 +224,10 @@ impl HttpClient {
             .timeout
             .filter(|t| !t.is_zero())
             .unwrap_or(DEFAULT_TIMEOUT);
+        let connect_timeout = options
+            .connect_timeout
+            .filter(|t| !t.is_zero())
+            .unwrap_or(timeout);
         Self {
             headers: RwLock::new(headers),
             cookies: Mutex::new(options.cookies.unwrap_or_default()),
@@ -230,6 +238,7 @@ impl HttpClient {
                 .proxy
                 .and_then(|p| convert_proxies(ProxyInput::Url(&p))),
             timeout,
+            connect_timeout,
             verify: options.verify,
             follow_redirects: options.follow_redirects,
             http2: options.http2,
@@ -481,6 +490,7 @@ impl HttpClient {
             trust_env: self.trust_env,
             tls12_only,
             timeout: self.timeout,
+            connect_timeout: self.connect_timeout,
         })?;
         match self.attempt(&client, request, stream).await {
             // 复用了对端刚关闭的长连接时请求通常没有到达服务端，幂等方法重放一次。

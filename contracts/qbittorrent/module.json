@@ -1,0 +1,2649 @@
+{
+ "meta": {
+  "generator": "scripts/export_qbittorrent_contract.py",
+  "git": {
+   "sha": "4a7a36160caf57d18629f8bf086338598bc56e84",
+   "dirty": false
+  },
+  "python": "3.14.10",
+  "packages": {
+   "qbittorrent-api": "2026.6.0",
+   "requests": "2.34.2",
+   "urllib3": "2.8.0"
+  },
+  "count": 4,
+  "normalization": {
+   "port": "模拟服务端口写成 <port>，关闭端口写成 <closed_port>",
+   "boundary": "multipart 分隔符写成 <boundary>",
+   "request_headers": [
+    "Host",
+    "Authorization",
+    "Cookie",
+    "Content-Type",
+    "Content-Length"
+   ],
+   "credentials": {
+    "username": "admin",
+    "password": "test-password",
+    "apikey": "qbt_test-api-key-0000"
+   }
+  }
+ },
+ "scenarios": [
+  {
+   "id": "module_list_v4",
+   "configs": [
+    {
+     "name": "qb",
+     "type": "qbittorrent",
+     "enabled": true,
+     "default": true,
+     "config": {
+      "host": "http://127.0.0.1:<port>",
+      "username": "admin",
+      "password": "test-password"
+     },
+     "path_mapping": [
+      [
+       "/media/downloads",
+       "/downloads"
+      ]
+     ]
+    }
+   ],
+   "settings": {},
+   "profile": {
+    "app_version": "v4.6.7",
+    "api_version": "2.9.3",
+    "cookie_name": "SID"
+   },
+   "init": {
+    "instances": [
+     "qb"
+    ]
+   },
+   "steps": [
+    {
+     "call": "list_torrents",
+     "args": {},
+     "result": [
+      {
+       "downloader": "qb",
+       "hash": "1111111111111111111111111111111111111111",
+       "title": "The.Show.S01E01.1080p.WEB-DL.H264-GRP.mkv",
+       "site_name": null,
+       "name": "The Show",
+       "year": null,
+       "season_episode": "S01 E01",
+       "path": "/media/downloads/The.Show.S01E01.1080p.WEB-DL.H264-GRP.mkv",
+       "size": 1073741824.0,
+       "selected_size": 1073741824.0,
+       "incomplete_files": null,
+       "progress": 100.0,
+       "state": "paused",
+       "upspeed": "0.0B",
+       "dlspeed": "0.0B",
+       "tags": "MOVIEPILOT, TV",
+       "save_path": "/media/downloads",
+       "content_path": "/media/downloads/The.Show.S01E01.1080p.WEB-DL.H264-GRP.mkv",
+       "category": "",
+       "download_limit": 0.0,
+       "upload_limit": 0.0,
+       "ratio_limit": -2.0,
+       "seeding_time_limit": -2,
+       "trackers": [],
+       "media": null,
+       "userid": null,
+       "username": null,
+       "left_time": ""
+      },
+      {
+       "downloader": "qb",
+       "hash": "2222222222222222222222222222222222222222",
+       "title": "Movie.Title.2024.2160p.BluRay.x265-GRP",
+       "site_name": null,
+       "name": "Movie Title",
+       "year": "2024",
+       "season_episode": "",
+       "path": "/media/downloads/Movie.Title.2024.2160p.BluRay.x265-GRP",
+       "size": 1073741824.0,
+       "selected_size": 1073741824.0,
+       "incomplete_files": null,
+       "progress": 40.0,
+       "state": "downloading",
+       "upspeed": "10.0K",
+       "dlspeed": "1.5M",
+       "tags": "MOVIEPILOT",
+       "save_path": "/media/downloads",
+       "content_path": "/media/downloads/Movie.Title.2024.2160p.BluRay.x265-GRP",
+       "category": "movie",
+       "download_limit": 2048.0,
+       "upload_limit": 512.0,
+       "ratio_limit": 2.5,
+       "seeding_time_limit": 1440,
+       "trackers": [],
+       "media": null,
+       "userid": null,
+       "username": null,
+       "left_time": "6分49秒"
+      },
+      {
+       "downloader": "qb",
+       "hash": "3333333333333333333333333333333333333333",
+       "title": "Another.Show.S02.1080p.WEB-DL",
+       "site_name": null,
+       "name": "Another Show",
+       "year": null,
+       "season_episode": "S02",
+       "path": "/media/downloads/Another.Show.S02.1080p.WEB-DL",
+       "size": 1073741824.0,
+       "selected_size": 1073741824.0,
+       "incomplete_files": null,
+       "progress": 100.0,
+       "state": "completed",
+       "upspeed": "0.0B",
+       "dlspeed": "0.0B",
+       "tags": "MOVIEPILOT,已整理",
+       "save_path": "/media/downloads",
+       "content_path": "/media/downloads/Another.Show.S02.1080p.WEB-DL",
+       "category": "",
+       "download_limit": 0.0,
+       "upload_limit": 0.0,
+       "ratio_limit": -2.0,
+       "seeding_time_limit": -2,
+       "trackers": [],
+       "media": null,
+       "userid": null,
+       "username": null,
+       "left_time": ""
+      },
+      {
+       "downloader": "qb",
+       "hash": "5555555555555555555555555555555555555555",
+       "title": "Checking.Show.S03E05.1080p",
+       "site_name": null,
+       "name": "Checking Show",
+       "year": null,
+       "season_episode": "S03 E05",
+       "path": "/media/downloads/Checking.Show.S03E05.1080p",
+       "size": 1073741824.0,
+       "selected_size": 1073741824.0,
+       "incomplete_files": null,
+       "progress": 100.0,
+       "state": "completed",
+       "upspeed": "0.0B",
+       "dlspeed": "0.0B",
+       "tags": "MOVIEPILOT",
+       "save_path": "/media/downloads",
+       "content_path": "/media/downloads/Checking.Show.S03E05.1080p",
+       "category": "",
+       "download_limit": 0.0,
+       "upload_limit": 0.0,
+       "ratio_limit": -2.0,
+       "seeding_time_limit": -2,
+       "trackers": [],
+       "media": null,
+       "userid": null,
+       "username": null,
+       "left_time": ""
+      }
+     ]
+    },
+    {
+     "call": "list_torrents",
+     "args": {
+      "status": "downloading"
+     },
+     "result": [
+      {
+       "downloader": "qb",
+       "hash": "2222222222222222222222222222222222222222",
+       "title": "Movie.Title.2024.2160p.BluRay.x265-GRP",
+       "site_name": null,
+       "name": "Movie Title",
+       "year": "2024",
+       "season_episode": "",
+       "path": "/media/downloads/Movie.Title.2024.2160p.BluRay.x265-GRP",
+       "size": 1073741824.0,
+       "selected_size": 1073741824.0,
+       "incomplete_files": null,
+       "progress": 40.0,
+       "state": "downloading",
+       "upspeed": "10.0K",
+       "dlspeed": "1.5M",
+       "tags": "MOVIEPILOT",
+       "save_path": "/media/downloads",
+       "content_path": "/media/downloads/Movie.Title.2024.2160p.BluRay.x265-GRP",
+       "category": "movie",
+       "download_limit": 2048.0,
+       "upload_limit": 512.0,
+       "ratio_limit": 2.5,
+       "seeding_time_limit": 1440,
+       "trackers": [],
+       "media": null,
+       "userid": null,
+       "username": null,
+       "left_time": "6分49秒"
+      }
+     ]
+    },
+    {
+     "call": "list_torrents",
+     "args": {
+      "status": "下载中"
+     },
+     "result": [
+      {
+       "downloader": "qb",
+       "hash": "2222222222222222222222222222222222222222",
+       "title": "Movie.Title.2024.2160p.BluRay.x265-GRP",
+       "site_name": null,
+       "name": "Movie Title",
+       "year": "2024",
+       "season_episode": "",
+       "path": "/media/downloads/Movie.Title.2024.2160p.BluRay.x265-GRP",
+       "size": 1073741824.0,
+       "selected_size": 1073741824.0,
+       "incomplete_files": null,
+       "progress": 40.0,
+       "state": "downloading",
+       "upspeed": "10.0K",
+       "dlspeed": "1.5M",
+       "tags": "MOVIEPILOT",
+       "save_path": "/media/downloads",
+       "content_path": "/media/downloads/Movie.Title.2024.2160p.BluRay.x265-GRP",
+       "category": "movie",
+       "download_limit": 2048.0,
+       "upload_limit": 512.0,
+       "ratio_limit": 2.5,
+       "seeding_time_limit": 1440,
+       "trackers": [],
+       "media": null,
+       "userid": null,
+       "username": null,
+       "left_time": "6分49秒"
+      }
+     ]
+    },
+    {
+     "call": "list_torrents",
+     "args": {
+      "status": "completed"
+     },
+     "result": [
+      {
+       "downloader": "qb",
+       "hash": "3333333333333333333333333333333333333333",
+       "title": "Another.Show.S02.1080p.WEB-DL",
+       "site_name": null,
+       "name": "Another Show",
+       "year": null,
+       "season_episode": "S02",
+       "path": "/media/downloads/Another.Show.S02.1080p.WEB-DL",
+       "size": 1073741824.0,
+       "selected_size": 1073741824.0,
+       "incomplete_files": null,
+       "progress": 100.0,
+       "state": "completed",
+       "upspeed": "0.0B",
+       "dlspeed": "0.0B",
+       "tags": "MOVIEPILOT,已整理",
+       "save_path": "/media/downloads",
+       "content_path": "/media/downloads/Another.Show.S02.1080p.WEB-DL",
+       "category": "",
+       "download_limit": 0.0,
+       "upload_limit": 0.0,
+       "ratio_limit": -2.0,
+       "seeding_time_limit": -2,
+       "trackers": [],
+       "media": null,
+       "userid": null,
+       "username": null,
+       "left_time": ""
+      },
+      {
+       "downloader": "qb",
+       "hash": "5555555555555555555555555555555555555555",
+       "title": "Checking.Show.S03E05.1080p",
+       "site_name": null,
+       "name": "Checking Show",
+       "year": null,
+       "season_episode": "S03 E05",
+       "path": "/media/downloads/Checking.Show.S03E05.1080p",
+       "size": 1073741824.0,
+       "selected_size": 1073741824.0,
+       "incomplete_files": null,
+       "progress": 100.0,
+       "state": "completed",
+       "upspeed": "0.0B",
+       "dlspeed": "0.0B",
+       "tags": "MOVIEPILOT",
+       "save_path": "/media/downloads",
+       "content_path": "/media/downloads/Checking.Show.S03E05.1080p",
+       "category": "",
+       "download_limit": 0.0,
+       "upload_limit": 0.0,
+       "ratio_limit": -2.0,
+       "seeding_time_limit": -2,
+       "trackers": [],
+       "media": null,
+       "userid": null,
+       "username": null,
+       "left_time": ""
+      }
+     ]
+    },
+    {
+     "call": "list_torrents",
+     "args": {
+      "status": "paused"
+     },
+     "result": [
+      {
+       "downloader": "qb",
+       "hash": "1111111111111111111111111111111111111111",
+       "title": "The.Show.S01E01.1080p.WEB-DL.H264-GRP.mkv",
+       "site_name": null,
+       "name": "The Show",
+       "year": null,
+       "season_episode": "S01 E01",
+       "path": "/media/downloads/The.Show.S01E01.1080p.WEB-DL.H264-GRP.mkv",
+       "size": 1073741824.0,
+       "selected_size": 1073741824.0,
+       "incomplete_files": null,
+       "progress": 100.0,
+       "state": "paused",
+       "upspeed": "0.0B",
+       "dlspeed": "0.0B",
+       "tags": "MOVIEPILOT, TV",
+       "save_path": "/media/downloads",
+       "content_path": "/media/downloads/The.Show.S01E01.1080p.WEB-DL.H264-GRP.mkv",
+       "category": "",
+       "download_limit": 0.0,
+       "upload_limit": 0.0,
+       "ratio_limit": -2.0,
+       "seeding_time_limit": -2,
+       "trackers": [],
+       "media": null,
+       "userid": null,
+       "username": null,
+       "left_time": ""
+      }
+     ]
+    },
+    {
+     "call": "list_torrents",
+     "args": {
+      "status": "transfer"
+     },
+     "result": [
+      {
+       "downloader": "qb",
+       "hash": "1111111111111111111111111111111111111111",
+       "title": "The.Show.S01E01.1080p.WEB-DL.H264-GRP.mkv",
+       "site_name": null,
+       "name": "The Show",
+       "year": null,
+       "season_episode": "S01 E01",
+       "path": "/media/downloads/The.Show.S01E01.1080p.WEB-DL.H264-GRP.mkv",
+       "size": 1073741824.0,
+       "selected_size": 1073741824.0,
+       "incomplete_files": null,
+       "progress": 100.0,
+       "state": "paused",
+       "upspeed": "0.0B",
+       "dlspeed": "0.0B",
+       "tags": "MOVIEPILOT, TV",
+       "save_path": "/media/downloads",
+       "content_path": "/media/downloads/The.Show.S01E01.1080p.WEB-DL.H264-GRP.mkv",
+       "category": "",
+       "download_limit": 0.0,
+       "upload_limit": 0.0,
+       "ratio_limit": -2.0,
+       "seeding_time_limit": -2,
+       "trackers": [],
+       "media": null,
+       "userid": null,
+       "username": null,
+       "left_time": ""
+      }
+     ]
+    },
+    {
+     "call": "list_torrents",
+     "args": {
+      "hashs": [
+       "1111111111111111111111111111111111111111",
+       "2222222222222222222222222222222222222222"
+      ]
+     },
+     "result": [
+      {
+       "downloader": "qb",
+       "hash": "1111111111111111111111111111111111111111",
+       "title": "The.Show.S01E01.1080p.WEB-DL.H264-GRP.mkv",
+       "site_name": null,
+       "name": "The Show",
+       "year": null,
+       "season_episode": "S01 E01",
+       "path": "/media/downloads/The.Show.S01E01.1080p.WEB-DL.H264-GRP.mkv",
+       "size": 1073741824.0,
+       "selected_size": 1073741824.0,
+       "incomplete_files": null,
+       "progress": 100.0,
+       "state": "paused",
+       "upspeed": "0.0B",
+       "dlspeed": "0.0B",
+       "tags": "MOVIEPILOT, TV",
+       "save_path": "/media/downloads",
+       "content_path": "/media/downloads/The.Show.S01E01.1080p.WEB-DL.H264-GRP.mkv",
+       "category": "",
+       "download_limit": 0.0,
+       "upload_limit": 0.0,
+       "ratio_limit": -2.0,
+       "seeding_time_limit": -2,
+       "trackers": [],
+       "media": null,
+       "userid": null,
+       "username": null,
+       "left_time": ""
+      },
+      {
+       "downloader": "qb",
+       "hash": "2222222222222222222222222222222222222222",
+       "title": "Movie.Title.2024.2160p.BluRay.x265-GRP",
+       "site_name": null,
+       "name": "Movie Title",
+       "year": "2024",
+       "season_episode": "",
+       "path": "/media/downloads/Movie.Title.2024.2160p.BluRay.x265-GRP",
+       "size": 1073741824.0,
+       "selected_size": 1073741824.0,
+       "incomplete_files": null,
+       "progress": 40.0,
+       "state": "downloading",
+       "upspeed": "10.0K",
+       "dlspeed": "1.5M",
+       "tags": "MOVIEPILOT",
+       "save_path": "/media/downloads",
+       "content_path": "/media/downloads/Movie.Title.2024.2160p.BluRay.x265-GRP",
+       "category": "movie",
+       "download_limit": 2048.0,
+       "upload_limit": 512.0,
+       "ratio_limit": 2.5,
+       "seeding_time_limit": 1440,
+       "trackers": [],
+       "media": null,
+       "userid": null,
+       "username": null,
+       "left_time": "6分49秒"
+      }
+     ]
+    },
+    {
+     "call": "list_torrents",
+     "args": {
+      "include_all_tags": true
+     },
+     "result": [
+      {
+       "downloader": "qb",
+       "hash": "1111111111111111111111111111111111111111",
+       "title": "The.Show.S01E01.1080p.WEB-DL.H264-GRP.mkv",
+       "site_name": null,
+       "name": "The Show",
+       "year": null,
+       "season_episode": "S01 E01",
+       "path": "/media/downloads/The.Show.S01E01.1080p.WEB-DL.H264-GRP.mkv",
+       "size": 1073741824.0,
+       "selected_size": 1073741824.0,
+       "incomplete_files": null,
+       "progress": 100.0,
+       "state": "paused",
+       "upspeed": "0.0B",
+       "dlspeed": "0.0B",
+       "tags": "MOVIEPILOT, TV",
+       "save_path": "/media/downloads",
+       "content_path": "/media/downloads/The.Show.S01E01.1080p.WEB-DL.H264-GRP.mkv",
+       "category": "",
+       "download_limit": 0.0,
+       "upload_limit": 0.0,
+       "ratio_limit": -2.0,
+       "seeding_time_limit": -2,
+       "trackers": [],
+       "media": null,
+       "userid": null,
+       "username": null,
+       "left_time": ""
+      },
+      {
+       "downloader": "qb",
+       "hash": "2222222222222222222222222222222222222222",
+       "title": "Movie.Title.2024.2160p.BluRay.x265-GRP",
+       "site_name": null,
+       "name": "Movie Title",
+       "year": "2024",
+       "season_episode": "",
+       "path": "/media/downloads/Movie.Title.2024.2160p.BluRay.x265-GRP",
+       "size": 1073741824.0,
+       "selected_size": 1073741824.0,
+       "incomplete_files": null,
+       "progress": 40.0,
+       "state": "downloading",
+       "upspeed": "10.0K",
+       "dlspeed": "1.5M",
+       "tags": "MOVIEPILOT",
+       "save_path": "/media/downloads",
+       "content_path": "/media/downloads/Movie.Title.2024.2160p.BluRay.x265-GRP",
+       "category": "movie",
+       "download_limit": 2048.0,
+       "upload_limit": 512.0,
+       "ratio_limit": 2.5,
+       "seeding_time_limit": 1440,
+       "trackers": [],
+       "media": null,
+       "userid": null,
+       "username": null,
+       "left_time": "6分49秒"
+      },
+      {
+       "downloader": "qb",
+       "hash": "3333333333333333333333333333333333333333",
+       "title": "Another.Show.S02.1080p.WEB-DL",
+       "site_name": null,
+       "name": "Another Show",
+       "year": null,
+       "season_episode": "S02",
+       "path": "/media/downloads/Another.Show.S02.1080p.WEB-DL",
+       "size": 1073741824.0,
+       "selected_size": 1073741824.0,
+       "incomplete_files": null,
+       "progress": 100.0,
+       "state": "completed",
+       "upspeed": "0.0B",
+       "dlspeed": "0.0B",
+       "tags": "MOVIEPILOT,已整理",
+       "save_path": "/media/downloads",
+       "content_path": "/media/downloads/Another.Show.S02.1080p.WEB-DL",
+       "category": "",
+       "download_limit": 0.0,
+       "upload_limit": 0.0,
+       "ratio_limit": -2.0,
+       "seeding_time_limit": -2,
+       "trackers": [],
+       "media": null,
+       "userid": null,
+       "username": null,
+       "left_time": ""
+      },
+      {
+       "downloader": "qb",
+       "hash": "4444444444444444444444444444444444444444",
+       "title": "Untagged.Release.2023.1080p",
+       "site_name": null,
+       "name": "Untagged Release",
+       "year": "2023",
+       "season_episode": "",
+       "path": "/media/downloads/Untagged.Release.2023.1080p",
+       "size": 1073741824.0,
+       "selected_size": 1073741824.0,
+       "incomplete_files": null,
+       "progress": 100.0,
+       "state": "completed",
+       "upspeed": "0.0B",
+       "dlspeed": "0.0B",
+       "tags": "",
+       "save_path": "/media/downloads",
+       "content_path": "/media/downloads/Untagged.Release.2023.1080p",
+       "category": "",
+       "download_limit": 0.0,
+       "upload_limit": 0.0,
+       "ratio_limit": -2.0,
+       "seeding_time_limit": -2,
+       "trackers": [],
+       "media": null,
+       "userid": null,
+       "username": null,
+       "left_time": ""
+      },
+      {
+       "downloader": "qb",
+       "hash": "5555555555555555555555555555555555555555",
+       "title": "Checking.Show.S03E05.1080p",
+       "site_name": null,
+       "name": "Checking Show",
+       "year": null,
+       "season_episode": "S03 E05",
+       "path": "/media/downloads/Checking.Show.S03E05.1080p",
+       "size": 1073741824.0,
+       "selected_size": 1073741824.0,
+       "incomplete_files": null,
+       "progress": 100.0,
+       "state": "completed",
+       "upspeed": "0.0B",
+       "dlspeed": "0.0B",
+       "tags": "MOVIEPILOT",
+       "save_path": "/media/downloads",
+       "content_path": "/media/downloads/Checking.Show.S03E05.1080p",
+       "category": "",
+       "download_limit": 0.0,
+       "upload_limit": 0.0,
+       "ratio_limit": -2.0,
+       "seeding_time_limit": -2,
+       "trackers": [],
+       "media": null,
+       "userid": null,
+       "username": null,
+       "left_time": ""
+      }
+     ]
+    },
+    {
+     "call": "list_torrents",
+     "args": {
+      "downloader": "missing"
+     },
+     "result": null
+    },
+    {
+     "call": "list_torrents",
+     "args": {
+      "downloader": "qb",
+      "status": "unknown-status"
+     },
+     "result": [
+      {
+       "downloader": "qb",
+       "hash": "1111111111111111111111111111111111111111",
+       "title": "The.Show.S01E01.1080p.WEB-DL.H264-GRP.mkv",
+       "site_name": null,
+       "name": "The Show",
+       "year": null,
+       "season_episode": "S01 E01",
+       "path": "/media/downloads/The.Show.S01E01.1080p.WEB-DL.H264-GRP.mkv",
+       "size": 1073741824.0,
+       "selected_size": 1073741824.0,
+       "incomplete_files": null,
+       "progress": 100.0,
+       "state": "paused",
+       "upspeed": "0.0B",
+       "dlspeed": "0.0B",
+       "tags": "MOVIEPILOT, TV",
+       "save_path": "/media/downloads",
+       "content_path": "/media/downloads/The.Show.S01E01.1080p.WEB-DL.H264-GRP.mkv",
+       "category": "",
+       "download_limit": 0.0,
+       "upload_limit": 0.0,
+       "ratio_limit": -2.0,
+       "seeding_time_limit": -2,
+       "trackers": [],
+       "media": null,
+       "userid": null,
+       "username": null,
+       "left_time": ""
+      },
+      {
+       "downloader": "qb",
+       "hash": "2222222222222222222222222222222222222222",
+       "title": "Movie.Title.2024.2160p.BluRay.x265-GRP",
+       "site_name": null,
+       "name": "Movie Title",
+       "year": "2024",
+       "season_episode": "",
+       "path": "/media/downloads/Movie.Title.2024.2160p.BluRay.x265-GRP",
+       "size": 1073741824.0,
+       "selected_size": 1073741824.0,
+       "incomplete_files": null,
+       "progress": 40.0,
+       "state": "downloading",
+       "upspeed": "10.0K",
+       "dlspeed": "1.5M",
+       "tags": "MOVIEPILOT",
+       "save_path": "/media/downloads",
+       "content_path": "/media/downloads/Movie.Title.2024.2160p.BluRay.x265-GRP",
+       "category": "movie",
+       "download_limit": 2048.0,
+       "upload_limit": 512.0,
+       "ratio_limit": 2.5,
+       "seeding_time_limit": 1440,
+       "trackers": [],
+       "media": null,
+       "userid": null,
+       "username": null,
+       "left_time": "6分49秒"
+      },
+      {
+       "downloader": "qb",
+       "hash": "3333333333333333333333333333333333333333",
+       "title": "Another.Show.S02.1080p.WEB-DL",
+       "site_name": null,
+       "name": "Another Show",
+       "year": null,
+       "season_episode": "S02",
+       "path": "/media/downloads/Another.Show.S02.1080p.WEB-DL",
+       "size": 1073741824.0,
+       "selected_size": 1073741824.0,
+       "incomplete_files": null,
+       "progress": 100.0,
+       "state": "completed",
+       "upspeed": "0.0B",
+       "dlspeed": "0.0B",
+       "tags": "MOVIEPILOT,已整理",
+       "save_path": "/media/downloads",
+       "content_path": "/media/downloads/Another.Show.S02.1080p.WEB-DL",
+       "category": "",
+       "download_limit": 0.0,
+       "upload_limit": 0.0,
+       "ratio_limit": -2.0,
+       "seeding_time_limit": -2,
+       "trackers": [],
+       "media": null,
+       "userid": null,
+       "username": null,
+       "left_time": ""
+      },
+      {
+       "downloader": "qb",
+       "hash": "5555555555555555555555555555555555555555",
+       "title": "Checking.Show.S03E05.1080p",
+       "site_name": null,
+       "name": "Checking Show",
+       "year": null,
+       "season_episode": "S03 E05",
+       "path": "/media/downloads/Checking.Show.S03E05.1080p",
+       "size": 1073741824.0,
+       "selected_size": 1073741824.0,
+       "incomplete_files": null,
+       "progress": 100.0,
+       "state": "completed",
+       "upspeed": "0.0B",
+       "dlspeed": "0.0B",
+       "tags": "MOVIEPILOT",
+       "save_path": "/media/downloads",
+       "content_path": "/media/downloads/Checking.Show.S03E05.1080p",
+       "category": "",
+       "download_limit": 0.0,
+       "upload_limit": 0.0,
+       "ratio_limit": -2.0,
+       "seeding_time_limit": -2,
+       "trackers": [],
+       "media": null,
+       "userid": null,
+       "username": null,
+       "left_time": ""
+      }
+     ]
+    }
+   ],
+   "exchanges": [
+    {
+     "step": -1,
+     "request": {
+      "method": "POST",
+      "path": "/api/v2/auth/login",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded",
+       "Content-Length": "37"
+      },
+      "body": "username=admin&password=test-password"
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "text/plain; charset=UTF-8"
+       ],
+       [
+        "Set-Cookie",
+        "SID=sid-0001; HttpOnly; SameSite=Strict; path=/"
+       ]
+      ],
+      "body": "Ok."
+     }
+    },
+    {
+     "step": -1,
+     "request": {
+      "method": "GET",
+      "path": "/api/v2/app/preferences",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Cookie": "SID=sid-0001"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json"
+       ]
+      ],
+      "body": "{\"incomplete_files_ext\": true}"
+     }
+    },
+    {
+     "step": 0,
+     "request": {
+      "method": "POST",
+      "path": "/api/v2/torrents/info",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Cookie": "SID=sid-0001",
+       "Content-Type": "application/x-www-form-urlencoded",
+       "Content-Length": "0"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json"
+       ]
+      ],
+      "body": "[{\"added_on\": 1765000000, \"amount_left\": 0, \"category\": \"\", \"completed\": 1073741824, \"content_path\": \"/downloads/The.Show.S01E01.1080p.WEB-DL.H264-GRP.mkv\", \"dl_limit\": 0, \"dlspeed\": 0, \"hash\": \"1111111111111111111111111111111111111111\", \"infohash_v1\": \"1111111111111111111111111111111111111111\", \"infohash_v2\": \"\", \"name\": \"The.Show.S01E01.1080p.WEB-DL.H264-GRP.mkv\", \"progress\": 1.0, \"ratio_limit\": -2, \"save_path\": \"/downloads\", \"seeding_time_limit\": -2, \"size\": 1073741824, \"state\": \"pausedUP\", \"tags\": \"MOVIEPILOT, TV\", \"total_size\": 1073741824, \"up_limit\": 0, \"upspeed\": 0}, {\"added_on\": 1765000000, \"amount_left\": 644245094, \"category\": \"movie\", \"completed\": 429496730, \"content_path\": \"/downloads/Movie.Title.2024.2160p.BluRay.x265-GRP\", \"dl_limit\": 2097152, \"dlspeed\": 1572864, \"hash\": \"2222222222222222222222222222222222222222\", \"infohash_v1\": \"2222222222222222222222222222222222222222\", \"infohash_v2\": \"\", \"name\": \"Movie.Title.2024.2160p.BluRay.x265-GRP\", \"progress\": 0.4, \"ratio_limit\": 2.5, \"save_path\": \"/downloads\", \"seeding_time_limit\": 1440, \"size\": 1073741824, \"state\": \"downloading\", \"tags\": \"MOVIEPILOT\", \"total_size\": 1073741824, \"up_limit\": 524288, \"upspeed\": 10240}, {\"added_on\": 1765000000, \"amount_left\": 0, \"category\": \"\", \"completed\": 1073741824, \"content_path\": \"/downloads/Another.Show.S02.1080p.WEB-DL\", \"dl_limit\": 0, \"dlspeed\": 0, \"hash\": \"3333333333333333333333333333333333333333\", \"infohash_v1\": \"3333333333333333333333333333333333333333\", \"infohash_v2\": \"\", \"name\": \"Another.Show.S02.1080p.WEB-DL\", \"progress\": 1.0, \"ratio_limit\": -2, \"save_path\": \"/downloads\", \"seeding_time_limit\": -2, \"size\": 1073741824, \"state\": \"stalledUP\", \"tags\": \"MOVIEPILOT,\\u5df2\\u6574\\u7406\", \"total_size\": 1073741824, \"up_limit\": 0, \"upspeed\": 0}, {\"added_on\": 1765000000, \"amount_left\": 0, \"category\": \"\", \"completed\": 1073741824, \"content_path\": \"/downloads/Untagged.Release.2023.1080p\", \"dl_limit\": 0, \"dlspeed\": 0, \"hash\": \"4444444444444444444444444444444444444444\", \"infohash_v1\": \"4444444444444444444444444444444444444444\", \"infohash_v2\": \"\", \"name\": \"Untagged.Release.2023.1080p\", \"progress\": 1.0, \"ratio_limit\": -2, \"save_path\": \"/downloads\", \"seeding_time_limit\": -2, \"size\": 1073741824, \"state\": \"uploading\", \"tags\": \"\", \"total_size\": 1073741824, \"up_limit\": 0, \"upspeed\": 0}, {\"added_on\": 1765000000, \"amount_left\": 0, \"category\": \"\", \"completed\": 1073741824, \"content_path\": \"/downloads/Checking.Show.S03E05.1080p\", \"dl_limit\": 0, \"dlspeed\": 0, \"hash\": \"5555555555555555555555555555555555555555\", \"infohash_v1\": \"5555555555555555555555555555555555555555\", \"infohash_v2\": \"\", \"name\": \"Checking.Show.S03E05.1080p\", \"progress\": 1.0, \"ratio_limit\": -2, \"save_path\": \"/downloads\", \"seeding_time_limit\": -2, \"size\": 1073741824, \"state\": \"checkingUP\", \"tags\": \"MOVIEPILOT\", \"total_size\": 1073741824, \"up_limit\": 0, \"upspeed\": 0}]"
+     }
+    },
+    {
+     "step": 1,
+     "request": {
+      "method": "POST",
+      "path": "/api/v2/torrents/info",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Cookie": "SID=sid-0001",
+       "Content-Type": "application/x-www-form-urlencoded",
+       "Content-Length": "18"
+      },
+      "body": "filter=downloading"
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json"
+       ]
+      ],
+      "body": "[{\"added_on\": 1765000000, \"amount_left\": 644245094, \"category\": \"movie\", \"completed\": 429496730, \"content_path\": \"/downloads/Movie.Title.2024.2160p.BluRay.x265-GRP\", \"dl_limit\": 2097152, \"dlspeed\": 1572864, \"hash\": \"2222222222222222222222222222222222222222\", \"infohash_v1\": \"2222222222222222222222222222222222222222\", \"infohash_v2\": \"\", \"name\": \"Movie.Title.2024.2160p.BluRay.x265-GRP\", \"progress\": 0.4, \"ratio_limit\": 2.5, \"save_path\": \"/downloads\", \"seeding_time_limit\": 1440, \"size\": 1073741824, \"state\": \"downloading\", \"tags\": \"MOVIEPILOT\", \"total_size\": 1073741824, \"up_limit\": 524288, \"upspeed\": 10240}]"
+     }
+    },
+    {
+     "step": 2,
+     "request": {
+      "method": "POST",
+      "path": "/api/v2/torrents/info",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Cookie": "SID=sid-0001",
+       "Content-Type": "application/x-www-form-urlencoded",
+       "Content-Length": "18"
+      },
+      "body": "filter=downloading"
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json"
+       ]
+      ],
+      "body": "[{\"added_on\": 1765000000, \"amount_left\": 644245094, \"category\": \"movie\", \"completed\": 429496730, \"content_path\": \"/downloads/Movie.Title.2024.2160p.BluRay.x265-GRP\", \"dl_limit\": 2097152, \"dlspeed\": 1572864, \"hash\": \"2222222222222222222222222222222222222222\", \"infohash_v1\": \"2222222222222222222222222222222222222222\", \"infohash_v2\": \"\", \"name\": \"Movie.Title.2024.2160p.BluRay.x265-GRP\", \"progress\": 0.4, \"ratio_limit\": 2.5, \"save_path\": \"/downloads\", \"seeding_time_limit\": 1440, \"size\": 1073741824, \"state\": \"downloading\", \"tags\": \"MOVIEPILOT\", \"total_size\": 1073741824, \"up_limit\": 524288, \"upspeed\": 10240}]"
+     }
+    },
+    {
+     "step": 3,
+     "request": {
+      "method": "POST",
+      "path": "/api/v2/torrents/info",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Cookie": "SID=sid-0001",
+       "Content-Type": "application/x-www-form-urlencoded",
+       "Content-Length": "0"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json"
+       ]
+      ],
+      "body": "[{\"added_on\": 1765000000, \"amount_left\": 0, \"category\": \"\", \"completed\": 1073741824, \"content_path\": \"/downloads/The.Show.S01E01.1080p.WEB-DL.H264-GRP.mkv\", \"dl_limit\": 0, \"dlspeed\": 0, \"hash\": \"1111111111111111111111111111111111111111\", \"infohash_v1\": \"1111111111111111111111111111111111111111\", \"infohash_v2\": \"\", \"name\": \"The.Show.S01E01.1080p.WEB-DL.H264-GRP.mkv\", \"progress\": 1.0, \"ratio_limit\": -2, \"save_path\": \"/downloads\", \"seeding_time_limit\": -2, \"size\": 1073741824, \"state\": \"pausedUP\", \"tags\": \"MOVIEPILOT, TV\", \"total_size\": 1073741824, \"up_limit\": 0, \"upspeed\": 0}, {\"added_on\": 1765000000, \"amount_left\": 644245094, \"category\": \"movie\", \"completed\": 429496730, \"content_path\": \"/downloads/Movie.Title.2024.2160p.BluRay.x265-GRP\", \"dl_limit\": 2097152, \"dlspeed\": 1572864, \"hash\": \"2222222222222222222222222222222222222222\", \"infohash_v1\": \"2222222222222222222222222222222222222222\", \"infohash_v2\": \"\", \"name\": \"Movie.Title.2024.2160p.BluRay.x265-GRP\", \"progress\": 0.4, \"ratio_limit\": 2.5, \"save_path\": \"/downloads\", \"seeding_time_limit\": 1440, \"size\": 1073741824, \"state\": \"downloading\", \"tags\": \"MOVIEPILOT\", \"total_size\": 1073741824, \"up_limit\": 524288, \"upspeed\": 10240}, {\"added_on\": 1765000000, \"amount_left\": 0, \"category\": \"\", \"completed\": 1073741824, \"content_path\": \"/downloads/Another.Show.S02.1080p.WEB-DL\", \"dl_limit\": 0, \"dlspeed\": 0, \"hash\": \"3333333333333333333333333333333333333333\", \"infohash_v1\": \"3333333333333333333333333333333333333333\", \"infohash_v2\": \"\", \"name\": \"Another.Show.S02.1080p.WEB-DL\", \"progress\": 1.0, \"ratio_limit\": -2, \"save_path\": \"/downloads\", \"seeding_time_limit\": -2, \"size\": 1073741824, \"state\": \"stalledUP\", \"tags\": \"MOVIEPILOT,\\u5df2\\u6574\\u7406\", \"total_size\": 1073741824, \"up_limit\": 0, \"upspeed\": 0}, {\"added_on\": 1765000000, \"amount_left\": 0, \"category\": \"\", \"completed\": 1073741824, \"content_path\": \"/downloads/Untagged.Release.2023.1080p\", \"dl_limit\": 0, \"dlspeed\": 0, \"hash\": \"4444444444444444444444444444444444444444\", \"infohash_v1\": \"4444444444444444444444444444444444444444\", \"infohash_v2\": \"\", \"name\": \"Untagged.Release.2023.1080p\", \"progress\": 1.0, \"ratio_limit\": -2, \"save_path\": \"/downloads\", \"seeding_time_limit\": -2, \"size\": 1073741824, \"state\": \"uploading\", \"tags\": \"\", \"total_size\": 1073741824, \"up_limit\": 0, \"upspeed\": 0}, {\"added_on\": 1765000000, \"amount_left\": 0, \"category\": \"\", \"completed\": 1073741824, \"content_path\": \"/downloads/Checking.Show.S03E05.1080p\", \"dl_limit\": 0, \"dlspeed\": 0, \"hash\": \"5555555555555555555555555555555555555555\", \"infohash_v1\": \"5555555555555555555555555555555555555555\", \"infohash_v2\": \"\", \"name\": \"Checking.Show.S03E05.1080p\", \"progress\": 1.0, \"ratio_limit\": -2, \"save_path\": \"/downloads\", \"seeding_time_limit\": -2, \"size\": 1073741824, \"state\": \"checkingUP\", \"tags\": \"MOVIEPILOT\", \"total_size\": 1073741824, \"up_limit\": 0, \"upspeed\": 0}]"
+     }
+    },
+    {
+     "step": 4,
+     "request": {
+      "method": "POST",
+      "path": "/api/v2/torrents/info",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Cookie": "SID=sid-0001",
+       "Content-Type": "application/x-www-form-urlencoded",
+       "Content-Length": "0"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json"
+       ]
+      ],
+      "body": "[{\"added_on\": 1765000000, \"amount_left\": 0, \"category\": \"\", \"completed\": 1073741824, \"content_path\": \"/downloads/The.Show.S01E01.1080p.WEB-DL.H264-GRP.mkv\", \"dl_limit\": 0, \"dlspeed\": 0, \"hash\": \"1111111111111111111111111111111111111111\", \"infohash_v1\": \"1111111111111111111111111111111111111111\", \"infohash_v2\": \"\", \"name\": \"The.Show.S01E01.1080p.WEB-DL.H264-GRP.mkv\", \"progress\": 1.0, \"ratio_limit\": -2, \"save_path\": \"/downloads\", \"seeding_time_limit\": -2, \"size\": 1073741824, \"state\": \"pausedUP\", \"tags\": \"MOVIEPILOT, TV\", \"total_size\": 1073741824, \"up_limit\": 0, \"upspeed\": 0}, {\"added_on\": 1765000000, \"amount_left\": 644245094, \"category\": \"movie\", \"completed\": 429496730, \"content_path\": \"/downloads/Movie.Title.2024.2160p.BluRay.x265-GRP\", \"dl_limit\": 2097152, \"dlspeed\": 1572864, \"hash\": \"2222222222222222222222222222222222222222\", \"infohash_v1\": \"2222222222222222222222222222222222222222\", \"infohash_v2\": \"\", \"name\": \"Movie.Title.2024.2160p.BluRay.x265-GRP\", \"progress\": 0.4, \"ratio_limit\": 2.5, \"save_path\": \"/downloads\", \"seeding_time_limit\": 1440, \"size\": 1073741824, \"state\": \"downloading\", \"tags\": \"MOVIEPILOT\", \"total_size\": 1073741824, \"up_limit\": 524288, \"upspeed\": 10240}, {\"added_on\": 1765000000, \"amount_left\": 0, \"category\": \"\", \"completed\": 1073741824, \"content_path\": \"/downloads/Another.Show.S02.1080p.WEB-DL\", \"dl_limit\": 0, \"dlspeed\": 0, \"hash\": \"3333333333333333333333333333333333333333\", \"infohash_v1\": \"3333333333333333333333333333333333333333\", \"infohash_v2\": \"\", \"name\": \"Another.Show.S02.1080p.WEB-DL\", \"progress\": 1.0, \"ratio_limit\": -2, \"save_path\": \"/downloads\", \"seeding_time_limit\": -2, \"size\": 1073741824, \"state\": \"stalledUP\", \"tags\": \"MOVIEPILOT,\\u5df2\\u6574\\u7406\", \"total_size\": 1073741824, \"up_limit\": 0, \"upspeed\": 0}, {\"added_on\": 1765000000, \"amount_left\": 0, \"category\": \"\", \"completed\": 1073741824, \"content_path\": \"/downloads/Untagged.Release.2023.1080p\", \"dl_limit\": 0, \"dlspeed\": 0, \"hash\": \"4444444444444444444444444444444444444444\", \"infohash_v1\": \"4444444444444444444444444444444444444444\", \"infohash_v2\": \"\", \"name\": \"Untagged.Release.2023.1080p\", \"progress\": 1.0, \"ratio_limit\": -2, \"save_path\": \"/downloads\", \"seeding_time_limit\": -2, \"size\": 1073741824, \"state\": \"uploading\", \"tags\": \"\", \"total_size\": 1073741824, \"up_limit\": 0, \"upspeed\": 0}, {\"added_on\": 1765000000, \"amount_left\": 0, \"category\": \"\", \"completed\": 1073741824, \"content_path\": \"/downloads/Checking.Show.S03E05.1080p\", \"dl_limit\": 0, \"dlspeed\": 0, \"hash\": \"5555555555555555555555555555555555555555\", \"infohash_v1\": \"5555555555555555555555555555555555555555\", \"infohash_v2\": \"\", \"name\": \"Checking.Show.S03E05.1080p\", \"progress\": 1.0, \"ratio_limit\": -2, \"save_path\": \"/downloads\", \"seeding_time_limit\": -2, \"size\": 1073741824, \"state\": \"checkingUP\", \"tags\": \"MOVIEPILOT\", \"total_size\": 1073741824, \"up_limit\": 0, \"upspeed\": 0}]"
+     }
+    },
+    {
+     "step": 5,
+     "request": {
+      "method": "POST",
+      "path": "/api/v2/torrents/info",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Cookie": "SID=sid-0001",
+       "Content-Type": "application/x-www-form-urlencoded",
+       "Content-Length": "16"
+      },
+      "body": "filter=completed"
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json"
+       ]
+      ],
+      "body": "[{\"added_on\": 1765000000, \"amount_left\": 0, \"category\": \"\", \"completed\": 1073741824, \"content_path\": \"/downloads/The.Show.S01E01.1080p.WEB-DL.H264-GRP.mkv\", \"dl_limit\": 0, \"dlspeed\": 0, \"hash\": \"1111111111111111111111111111111111111111\", \"infohash_v1\": \"1111111111111111111111111111111111111111\", \"infohash_v2\": \"\", \"name\": \"The.Show.S01E01.1080p.WEB-DL.H264-GRP.mkv\", \"progress\": 1.0, \"ratio_limit\": -2, \"save_path\": \"/downloads\", \"seeding_time_limit\": -2, \"size\": 1073741824, \"state\": \"pausedUP\", \"tags\": \"MOVIEPILOT, TV\", \"total_size\": 1073741824, \"up_limit\": 0, \"upspeed\": 0}, {\"added_on\": 1765000000, \"amount_left\": 0, \"category\": \"\", \"completed\": 1073741824, \"content_path\": \"/downloads/Another.Show.S02.1080p.WEB-DL\", \"dl_limit\": 0, \"dlspeed\": 0, \"hash\": \"3333333333333333333333333333333333333333\", \"infohash_v1\": \"3333333333333333333333333333333333333333\", \"infohash_v2\": \"\", \"name\": \"Another.Show.S02.1080p.WEB-DL\", \"progress\": 1.0, \"ratio_limit\": -2, \"save_path\": \"/downloads\", \"seeding_time_limit\": -2, \"size\": 1073741824, \"state\": \"stalledUP\", \"tags\": \"MOVIEPILOT,\\u5df2\\u6574\\u7406\", \"total_size\": 1073741824, \"up_limit\": 0, \"upspeed\": 0}, {\"added_on\": 1765000000, \"amount_left\": 0, \"category\": \"\", \"completed\": 1073741824, \"content_path\": \"/downloads/Untagged.Release.2023.1080p\", \"dl_limit\": 0, \"dlspeed\": 0, \"hash\": \"4444444444444444444444444444444444444444\", \"infohash_v1\": \"4444444444444444444444444444444444444444\", \"infohash_v2\": \"\", \"name\": \"Untagged.Release.2023.1080p\", \"progress\": 1.0, \"ratio_limit\": -2, \"save_path\": \"/downloads\", \"seeding_time_limit\": -2, \"size\": 1073741824, \"state\": \"uploading\", \"tags\": \"\", \"total_size\": 1073741824, \"up_limit\": 0, \"upspeed\": 0}, {\"added_on\": 1765000000, \"amount_left\": 0, \"category\": \"\", \"completed\": 1073741824, \"content_path\": \"/downloads/Checking.Show.S03E05.1080p\", \"dl_limit\": 0, \"dlspeed\": 0, \"hash\": \"5555555555555555555555555555555555555555\", \"infohash_v1\": \"5555555555555555555555555555555555555555\", \"infohash_v2\": \"\", \"name\": \"Checking.Show.S03E05.1080p\", \"progress\": 1.0, \"ratio_limit\": -2, \"save_path\": \"/downloads\", \"seeding_time_limit\": -2, \"size\": 1073741824, \"state\": \"checkingUP\", \"tags\": \"MOVIEPILOT\", \"total_size\": 1073741824, \"up_limit\": 0, \"upspeed\": 0}]"
+     }
+    },
+    {
+     "step": 6,
+     "request": {
+      "method": "POST",
+      "path": "/api/v2/torrents/info",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Cookie": "SID=sid-0001",
+       "Content-Type": "application/x-www-form-urlencoded",
+       "Content-Length": "90"
+      },
+      "body": "hashes=1111111111111111111111111111111111111111%7C2222222222222222222222222222222222222222"
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json"
+       ]
+      ],
+      "body": "[{\"added_on\": 1765000000, \"amount_left\": 0, \"category\": \"\", \"completed\": 1073741824, \"content_path\": \"/downloads/The.Show.S01E01.1080p.WEB-DL.H264-GRP.mkv\", \"dl_limit\": 0, \"dlspeed\": 0, \"hash\": \"1111111111111111111111111111111111111111\", \"infohash_v1\": \"1111111111111111111111111111111111111111\", \"infohash_v2\": \"\", \"name\": \"The.Show.S01E01.1080p.WEB-DL.H264-GRP.mkv\", \"progress\": 1.0, \"ratio_limit\": -2, \"save_path\": \"/downloads\", \"seeding_time_limit\": -2, \"size\": 1073741824, \"state\": \"pausedUP\", \"tags\": \"MOVIEPILOT, TV\", \"total_size\": 1073741824, \"up_limit\": 0, \"upspeed\": 0}, {\"added_on\": 1765000000, \"amount_left\": 644245094, \"category\": \"movie\", \"completed\": 429496730, \"content_path\": \"/downloads/Movie.Title.2024.2160p.BluRay.x265-GRP\", \"dl_limit\": 2097152, \"dlspeed\": 1572864, \"hash\": \"2222222222222222222222222222222222222222\", \"infohash_v1\": \"2222222222222222222222222222222222222222\", \"infohash_v2\": \"\", \"name\": \"Movie.Title.2024.2160p.BluRay.x265-GRP\", \"progress\": 0.4, \"ratio_limit\": 2.5, \"save_path\": \"/downloads\", \"seeding_time_limit\": 1440, \"size\": 1073741824, \"state\": \"downloading\", \"tags\": \"MOVIEPILOT\", \"total_size\": 1073741824, \"up_limit\": 524288, \"upspeed\": 10240}]"
+     }
+    },
+    {
+     "step": 7,
+     "request": {
+      "method": "POST",
+      "path": "/api/v2/torrents/info",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Cookie": "SID=sid-0001",
+       "Content-Type": "application/x-www-form-urlencoded",
+       "Content-Length": "0"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json"
+       ]
+      ],
+      "body": "[{\"added_on\": 1765000000, \"amount_left\": 0, \"category\": \"\", \"completed\": 1073741824, \"content_path\": \"/downloads/The.Show.S01E01.1080p.WEB-DL.H264-GRP.mkv\", \"dl_limit\": 0, \"dlspeed\": 0, \"hash\": \"1111111111111111111111111111111111111111\", \"infohash_v1\": \"1111111111111111111111111111111111111111\", \"infohash_v2\": \"\", \"name\": \"The.Show.S01E01.1080p.WEB-DL.H264-GRP.mkv\", \"progress\": 1.0, \"ratio_limit\": -2, \"save_path\": \"/downloads\", \"seeding_time_limit\": -2, \"size\": 1073741824, \"state\": \"pausedUP\", \"tags\": \"MOVIEPILOT, TV\", \"total_size\": 1073741824, \"up_limit\": 0, \"upspeed\": 0}, {\"added_on\": 1765000000, \"amount_left\": 644245094, \"category\": \"movie\", \"completed\": 429496730, \"content_path\": \"/downloads/Movie.Title.2024.2160p.BluRay.x265-GRP\", \"dl_limit\": 2097152, \"dlspeed\": 1572864, \"hash\": \"2222222222222222222222222222222222222222\", \"infohash_v1\": \"2222222222222222222222222222222222222222\", \"infohash_v2\": \"\", \"name\": \"Movie.Title.2024.2160p.BluRay.x265-GRP\", \"progress\": 0.4, \"ratio_limit\": 2.5, \"save_path\": \"/downloads\", \"seeding_time_limit\": 1440, \"size\": 1073741824, \"state\": \"downloading\", \"tags\": \"MOVIEPILOT\", \"total_size\": 1073741824, \"up_limit\": 524288, \"upspeed\": 10240}, {\"added_on\": 1765000000, \"amount_left\": 0, \"category\": \"\", \"completed\": 1073741824, \"content_path\": \"/downloads/Another.Show.S02.1080p.WEB-DL\", \"dl_limit\": 0, \"dlspeed\": 0, \"hash\": \"3333333333333333333333333333333333333333\", \"infohash_v1\": \"3333333333333333333333333333333333333333\", \"infohash_v2\": \"\", \"name\": \"Another.Show.S02.1080p.WEB-DL\", \"progress\": 1.0, \"ratio_limit\": -2, \"save_path\": \"/downloads\", \"seeding_time_limit\": -2, \"size\": 1073741824, \"state\": \"stalledUP\", \"tags\": \"MOVIEPILOT,\\u5df2\\u6574\\u7406\", \"total_size\": 1073741824, \"up_limit\": 0, \"upspeed\": 0}, {\"added_on\": 1765000000, \"amount_left\": 0, \"category\": \"\", \"completed\": 1073741824, \"content_path\": \"/downloads/Untagged.Release.2023.1080p\", \"dl_limit\": 0, \"dlspeed\": 0, \"hash\": \"4444444444444444444444444444444444444444\", \"infohash_v1\": \"4444444444444444444444444444444444444444\", \"infohash_v2\": \"\", \"name\": \"Untagged.Release.2023.1080p\", \"progress\": 1.0, \"ratio_limit\": -2, \"save_path\": \"/downloads\", \"seeding_time_limit\": -2, \"size\": 1073741824, \"state\": \"uploading\", \"tags\": \"\", \"total_size\": 1073741824, \"up_limit\": 0, \"upspeed\": 0}, {\"added_on\": 1765000000, \"amount_left\": 0, \"category\": \"\", \"completed\": 1073741824, \"content_path\": \"/downloads/Checking.Show.S03E05.1080p\", \"dl_limit\": 0, \"dlspeed\": 0, \"hash\": \"5555555555555555555555555555555555555555\", \"infohash_v1\": \"5555555555555555555555555555555555555555\", \"infohash_v2\": \"\", \"name\": \"Checking.Show.S03E05.1080p\", \"progress\": 1.0, \"ratio_limit\": -2, \"save_path\": \"/downloads\", \"seeding_time_limit\": -2, \"size\": 1073741824, \"state\": \"checkingUP\", \"tags\": \"MOVIEPILOT\", \"total_size\": 1073741824, \"up_limit\": 0, \"upspeed\": 0}]"
+     }
+    },
+    {
+     "step": 9,
+     "request": {
+      "method": "POST",
+      "path": "/api/v2/torrents/info",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Cookie": "SID=sid-0001",
+       "Content-Type": "application/x-www-form-urlencoded",
+       "Content-Length": "0"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json"
+       ]
+      ],
+      "body": "[{\"added_on\": 1765000000, \"amount_left\": 0, \"category\": \"\", \"completed\": 1073741824, \"content_path\": \"/downloads/The.Show.S01E01.1080p.WEB-DL.H264-GRP.mkv\", \"dl_limit\": 0, \"dlspeed\": 0, \"hash\": \"1111111111111111111111111111111111111111\", \"infohash_v1\": \"1111111111111111111111111111111111111111\", \"infohash_v2\": \"\", \"name\": \"The.Show.S01E01.1080p.WEB-DL.H264-GRP.mkv\", \"progress\": 1.0, \"ratio_limit\": -2, \"save_path\": \"/downloads\", \"seeding_time_limit\": -2, \"size\": 1073741824, \"state\": \"pausedUP\", \"tags\": \"MOVIEPILOT, TV\", \"total_size\": 1073741824, \"up_limit\": 0, \"upspeed\": 0}, {\"added_on\": 1765000000, \"amount_left\": 644245094, \"category\": \"movie\", \"completed\": 429496730, \"content_path\": \"/downloads/Movie.Title.2024.2160p.BluRay.x265-GRP\", \"dl_limit\": 2097152, \"dlspeed\": 1572864, \"hash\": \"2222222222222222222222222222222222222222\", \"infohash_v1\": \"2222222222222222222222222222222222222222\", \"infohash_v2\": \"\", \"name\": \"Movie.Title.2024.2160p.BluRay.x265-GRP\", \"progress\": 0.4, \"ratio_limit\": 2.5, \"save_path\": \"/downloads\", \"seeding_time_limit\": 1440, \"size\": 1073741824, \"state\": \"downloading\", \"tags\": \"MOVIEPILOT\", \"total_size\": 1073741824, \"up_limit\": 524288, \"upspeed\": 10240}, {\"added_on\": 1765000000, \"amount_left\": 0, \"category\": \"\", \"completed\": 1073741824, \"content_path\": \"/downloads/Another.Show.S02.1080p.WEB-DL\", \"dl_limit\": 0, \"dlspeed\": 0, \"hash\": \"3333333333333333333333333333333333333333\", \"infohash_v1\": \"3333333333333333333333333333333333333333\", \"infohash_v2\": \"\", \"name\": \"Another.Show.S02.1080p.WEB-DL\", \"progress\": 1.0, \"ratio_limit\": -2, \"save_path\": \"/downloads\", \"seeding_time_limit\": -2, \"size\": 1073741824, \"state\": \"stalledUP\", \"tags\": \"MOVIEPILOT,\\u5df2\\u6574\\u7406\", \"total_size\": 1073741824, \"up_limit\": 0, \"upspeed\": 0}, {\"added_on\": 1765000000, \"amount_left\": 0, \"category\": \"\", \"completed\": 1073741824, \"content_path\": \"/downloads/Untagged.Release.2023.1080p\", \"dl_limit\": 0, \"dlspeed\": 0, \"hash\": \"4444444444444444444444444444444444444444\", \"infohash_v1\": \"4444444444444444444444444444444444444444\", \"infohash_v2\": \"\", \"name\": \"Untagged.Release.2023.1080p\", \"progress\": 1.0, \"ratio_limit\": -2, \"save_path\": \"/downloads\", \"seeding_time_limit\": -2, \"size\": 1073741824, \"state\": \"uploading\", \"tags\": \"\", \"total_size\": 1073741824, \"up_limit\": 0, \"upspeed\": 0}, {\"added_on\": 1765000000, \"amount_left\": 0, \"category\": \"\", \"completed\": 1073741824, \"content_path\": \"/downloads/Checking.Show.S03E05.1080p\", \"dl_limit\": 0, \"dlspeed\": 0, \"hash\": \"5555555555555555555555555555555555555555\", \"infohash_v1\": \"5555555555555555555555555555555555555555\", \"infohash_v2\": \"\", \"name\": \"Checking.Show.S03E05.1080p\", \"progress\": 1.0, \"ratio_limit\": -2, \"save_path\": \"/downloads\", \"seeding_time_limit\": -2, \"size\": 1073741824, \"state\": \"checkingUP\", \"tags\": \"MOVIEPILOT\", \"total_size\": 1073741824, \"up_limit\": 0, \"upspeed\": 0}]"
+     }
+    }
+   ],
+   "sleeps": []
+  },
+  {
+   "id": "module_list_v5_transfer_admission",
+   "configs": [
+    {
+     "name": "qb",
+     "type": "qbittorrent",
+     "enabled": true,
+     "default": true,
+     "config": {
+      "host": "http://127.0.0.1:<port>",
+      "username": "admin",
+      "password": "test-password"
+     },
+     "path_mapping": [
+      [
+       "/media/downloads",
+       "/downloads"
+      ]
+     ]
+    }
+   ],
+   "settings": {},
+   "profile": {
+    "app_version": "v5.0.5",
+    "api_version": "2.11.2",
+    "cookie_name": "SID"
+   },
+   "init": {
+    "instances": [
+     "qb"
+    ]
+   },
+   "steps": [
+    {
+     "call": "list_torrents",
+     "args": {
+      "status": "transfer"
+     },
+     "result": [
+      {
+       "downloader": "qb",
+       "hash": "1111111111111111111111111111111111111111",
+       "title": "The.Show.S01E01.1080p.WEB-DL.H264-GRP.mkv",
+       "site_name": null,
+       "name": "The Show",
+       "year": null,
+       "season_episode": "S01 E01",
+       "path": "/media/downloads/The.Show.S01E01.1080p.WEB-DL.H264-GRP.mkv",
+       "size": 1073741824.0,
+       "selected_size": 1073741824.0,
+       "incomplete_files": null,
+       "progress": 100.0,
+       "state": "paused",
+       "upspeed": "0.0B",
+       "dlspeed": "0.0B",
+       "tags": "MOVIEPILOT, TV",
+       "save_path": "/media/downloads",
+       "content_path": "/media/downloads/The.Show.S01E01.1080p.WEB-DL.H264-GRP.mkv",
+       "category": "",
+       "download_limit": 0.0,
+       "upload_limit": 0.0,
+       "ratio_limit": -2.0,
+       "seeding_time_limit": -2,
+       "trackers": [],
+       "media": null,
+       "userid": null,
+       "username": null,
+       "left_time": ""
+      },
+      {
+       "downloader": "qb",
+       "hash": "3333333333333333333333333333333333333333",
+       "title": "Another.Show.S02.1080p.WEB-DL",
+       "site_name": null,
+       "name": "Another Show",
+       "year": null,
+       "season_episode": "S02",
+       "path": "/media/downloads/Another.Show.S02.1080p.WEB-DL",
+       "size": 3221225472.0,
+       "selected_size": 2147483648.0,
+       "incomplete_files": [
+        "S02E02.mkv"
+       ],
+       "progress": 100.0,
+       "state": "completed",
+       "upspeed": "0.0B",
+       "dlspeed": "0.0B",
+       "tags": "MOVIEPILOT",
+       "save_path": "/media/downloads",
+       "content_path": "/media/downloads/Another.Show.S02.1080p.WEB-DL",
+       "category": "",
+       "download_limit": 0.0,
+       "upload_limit": 0.0,
+       "ratio_limit": -2.0,
+       "seeding_time_limit": -2,
+       "trackers": [],
+       "media": null,
+       "userid": null,
+       "username": null,
+       "left_time": ""
+      }
+     ]
+    },
+    {
+     "call": "list_torrents",
+     "args": {
+      "status": "可转移"
+     },
+     "result": [
+      {
+       "downloader": "qb",
+       "hash": "1111111111111111111111111111111111111111",
+       "title": "The.Show.S01E01.1080p.WEB-DL.H264-GRP.mkv",
+       "site_name": null,
+       "name": "The Show",
+       "year": null,
+       "season_episode": "S01 E01",
+       "path": "/media/downloads/The.Show.S01E01.1080p.WEB-DL.H264-GRP.mkv",
+       "size": 1073741824.0,
+       "selected_size": 1073741824.0,
+       "incomplete_files": null,
+       "progress": 100.0,
+       "state": "paused",
+       "upspeed": "0.0B",
+       "dlspeed": "0.0B",
+       "tags": "MOVIEPILOT, TV",
+       "save_path": "/media/downloads",
+       "content_path": "/media/downloads/The.Show.S01E01.1080p.WEB-DL.H264-GRP.mkv",
+       "category": "",
+       "download_limit": 0.0,
+       "upload_limit": 0.0,
+       "ratio_limit": -2.0,
+       "seeding_time_limit": -2,
+       "trackers": [],
+       "media": null,
+       "userid": null,
+       "username": null,
+       "left_time": ""
+      }
+     ]
+    },
+    {
+     "call": "list_torrents",
+     "args": {
+      "status": "seeding"
+     },
+     "result": [
+      {
+       "downloader": "qb",
+       "hash": "3333333333333333333333333333333333333333",
+       "title": "Another.Show.S02.1080p.WEB-DL",
+       "site_name": null,
+       "name": "Another Show",
+       "year": null,
+       "season_episode": "S02",
+       "path": "/media/downloads/Another.Show.S02.1080p.WEB-DL",
+       "size": 3221225472.0,
+       "selected_size": 2147483648.0,
+       "incomplete_files": null,
+       "progress": 100.0,
+       "state": "completed",
+       "upspeed": "0.0B",
+       "dlspeed": "0.0B",
+       "tags": "MOVIEPILOT",
+       "save_path": "/media/downloads",
+       "content_path": "/media/downloads/Another.Show.S02.1080p.WEB-DL",
+       "category": "",
+       "download_limit": 0.0,
+       "upload_limit": 0.0,
+       "ratio_limit": -2.0,
+       "seeding_time_limit": -2,
+       "trackers": [],
+       "media": null,
+       "userid": null,
+       "username": null,
+       "left_time": ""
+      }
+     ]
+    }
+   ],
+   "exchanges": [
+    {
+     "step": -1,
+     "request": {
+      "method": "POST",
+      "path": "/api/v2/auth/login",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded",
+       "Content-Length": "37"
+      },
+      "body": "username=admin&password=test-password"
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "text/plain; charset=UTF-8"
+       ],
+       [
+        "Set-Cookie",
+        "SID=sid-0001; HttpOnly; SameSite=Strict; path=/"
+       ]
+      ],
+      "body": "Ok."
+     }
+    },
+    {
+     "step": -1,
+     "request": {
+      "method": "GET",
+      "path": "/api/v2/app/preferences",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Cookie": "SID=sid-0001"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json"
+       ]
+      ],
+      "body": "{\"incomplete_files_ext\": true}"
+     }
+    },
+    {
+     "step": 0,
+     "request": {
+      "method": "POST",
+      "path": "/api/v2/torrents/info",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Cookie": "SID=sid-0001",
+       "Content-Type": "application/x-www-form-urlencoded",
+       "Content-Length": "16"
+      },
+      "body": "filter=completed"
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json"
+       ]
+      ],
+      "body": "[{\"added_on\": 1765000000, \"amount_left\": 0, \"category\": \"\", \"completed\": 1073741824, \"content_path\": \"/downloads/The.Show.S01E01.1080p.WEB-DL.H264-GRP.mkv\", \"dl_limit\": 0, \"dlspeed\": 0, \"hash\": \"1111111111111111111111111111111111111111\", \"infohash_v1\": \"1111111111111111111111111111111111111111\", \"infohash_v2\": \"\", \"name\": \"The.Show.S01E01.1080p.WEB-DL.H264-GRP.mkv\", \"progress\": 1.0, \"ratio_limit\": -2, \"save_path\": \"/downloads\", \"seeding_time_limit\": -2, \"size\": 1073741824, \"state\": \"stoppedUP\", \"tags\": \"MOVIEPILOT, TV\", \"total_size\": 1073741824, \"up_limit\": 0, \"upspeed\": 0, \"reannounce\": 1200, \"private\": false}, {\"added_on\": 1765000000, \"amount_left\": 0, \"category\": \"\", \"completed\": 2147483648, \"content_path\": \"/downloads/Another.Show.S02.1080p.WEB-DL\", \"dl_limit\": 0, \"dlspeed\": 0, \"hash\": \"3333333333333333333333333333333333333333\", \"infohash_v1\": \"3333333333333333333333333333333333333333\", \"infohash_v2\": \"abcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcd\", \"name\": \"Another.Show.S02.1080p.WEB-DL\", \"progress\": 1.0, \"ratio_limit\": -2, \"save_path\": \"/downloads\", \"seeding_time_limit\": -2, \"size\": 2147483648, \"state\": \"forcedUP\", \"tags\": \"MOVIEPILOT\", \"total_size\": 3221225472, \"up_limit\": 0, \"upspeed\": 0, \"reannounce\": 1200, \"private\": false}]"
+     }
+    },
+    {
+     "step": 0,
+     "request": {
+      "method": "POST",
+      "path": "/api/v2/torrents/files",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Cookie": "SID=sid-0001",
+       "Content-Type": "application/x-www-form-urlencoded",
+       "Content-Length": "45"
+      },
+      "body": "hash=3333333333333333333333333333333333333333"
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json"
+       ]
+      ],
+      "body": "[{\"availability\": 1, \"index\": 0, \"is_seed\": false, \"name\": \"Another.Show.S02.1080p.WEB-DL/S02E01.mkv\", \"piece_range\": [0, 63], \"priority\": 1, \"progress\": 1, \"size\": 1073741824}, {\"availability\": 1, \"index\": 1, \"is_seed\": false, \"name\": \"Another.Show.S02.1080p.WEB-DL/S02E02.mkv\", \"piece_range\": [64, 127], \"priority\": 0, \"progress\": 0.25, \"size\": 1073741824}, {\"availability\": 1, \"index\": 2, \"is_seed\": false, \"name\": \"Another.Show.S02.1080p.WEB-DL/sample.txt\", \"piece_range\": [128, 128], \"priority\": 1, \"progress\": 0, \"size\": 0}]"
+     }
+    },
+    {
+     "step": 1,
+     "request": {
+      "method": "POST",
+      "path": "/api/v2/torrents/info",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Cookie": "SID=sid-0001",
+       "Content-Type": "application/x-www-form-urlencoded",
+       "Content-Length": "16"
+      },
+      "body": "filter=completed"
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json"
+       ]
+      ],
+      "body": "[{\"added_on\": 1765000000, \"amount_left\": 0, \"category\": \"\", \"completed\": 1073741824, \"content_path\": \"/downloads/The.Show.S01E01.1080p.WEB-DL.H264-GRP.mkv\", \"dl_limit\": 0, \"dlspeed\": 0, \"hash\": \"1111111111111111111111111111111111111111\", \"infohash_v1\": \"1111111111111111111111111111111111111111\", \"infohash_v2\": \"\", \"name\": \"The.Show.S01E01.1080p.WEB-DL.H264-GRP.mkv\", \"progress\": 1.0, \"ratio_limit\": -2, \"save_path\": \"/downloads\", \"seeding_time_limit\": -2, \"size\": 1073741824, \"state\": \"stoppedUP\", \"tags\": \"MOVIEPILOT, TV\", \"total_size\": 1073741824, \"up_limit\": 0, \"upspeed\": 0, \"reannounce\": 1200, \"private\": false}, {\"added_on\": 1765000000, \"amount_left\": 0, \"category\": \"\", \"completed\": 2147483648, \"content_path\": \"/downloads/Another.Show.S02.1080p.WEB-DL\", \"dl_limit\": 0, \"dlspeed\": 0, \"hash\": \"3333333333333333333333333333333333333333\", \"infohash_v1\": \"3333333333333333333333333333333333333333\", \"infohash_v2\": \"abcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcd\", \"name\": \"Another.Show.S02.1080p.WEB-DL\", \"progress\": 1.0, \"ratio_limit\": -2, \"save_path\": \"/downloads\", \"seeding_time_limit\": -2, \"size\": 2147483648, \"state\": \"forcedUP\", \"tags\": \"MOVIEPILOT\", \"total_size\": 3221225472, \"up_limit\": 0, \"upspeed\": 0, \"reannounce\": 1200, \"private\": false}]"
+     }
+    },
+    {
+     "step": 1,
+     "request": {
+      "method": "POST",
+      "path": "/api/v2/torrents/files",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Cookie": "SID=sid-0001",
+       "Content-Type": "application/x-www-form-urlencoded",
+       "Content-Length": "45"
+      },
+      "body": "hash=3333333333333333333333333333333333333333"
+     },
+     "response": {
+      "status": 500,
+      "headers": [
+       [
+        "Content-Type",
+        "text/plain; charset=UTF-8"
+       ]
+      ],
+      "body": "x"
+     }
+    },
+    {
+     "step": 1,
+     "request": {
+      "method": "POST",
+      "path": "/api/v2/torrents/files",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded",
+       "Content-Length": "45"
+      },
+      "body": "hash=3333333333333333333333333333333333333333"
+     },
+     "response": {
+      "status": 403,
+      "headers": [
+       [
+        "Content-Type",
+        "text/plain; charset=UTF-8"
+       ]
+      ],
+      "body": "Forbidden"
+     }
+    },
+    {
+     "step": 1,
+     "request": {
+      "method": "POST",
+      "path": "/api/v2/auth/login",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded",
+       "Content-Length": "37"
+      },
+      "body": "username=admin&password=test-password"
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "text/plain; charset=UTF-8"
+       ],
+       [
+        "Set-Cookie",
+        "SID=sid-0002; HttpOnly; SameSite=Strict; path=/"
+       ]
+      ],
+      "body": "Ok."
+     }
+    },
+    {
+     "step": 1,
+     "request": {
+      "method": "POST",
+      "path": "/api/v2/torrents/files",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Cookie": "SID=sid-0002",
+       "Content-Type": "application/x-www-form-urlencoded",
+       "Content-Length": "45"
+      },
+      "body": "hash=3333333333333333333333333333333333333333"
+     },
+     "response": {
+      "status": 500,
+      "headers": [
+       [
+        "Content-Type",
+        "text/plain; charset=UTF-8"
+       ]
+      ],
+      "body": "x"
+     }
+    },
+    {
+     "step": 1,
+     "request": {
+      "method": "POST",
+      "path": "/api/v2/torrents/files",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded",
+       "Content-Length": "45"
+      },
+      "body": "hash=3333333333333333333333333333333333333333"
+     },
+     "response": {
+      "status": 403,
+      "headers": [
+       [
+        "Content-Type",
+        "text/plain; charset=UTF-8"
+       ]
+      ],
+      "body": "Forbidden"
+     }
+    },
+    {
+     "step": 2,
+     "request": {
+      "method": "POST",
+      "path": "/api/v2/torrents/info",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded",
+       "Content-Length": "0"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 403,
+      "headers": [
+       [
+        "Content-Type",
+        "text/plain; charset=UTF-8"
+       ]
+      ],
+      "body": "Forbidden"
+     }
+    },
+    {
+     "step": 2,
+     "request": {
+      "method": "POST",
+      "path": "/api/v2/auth/login",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded",
+       "Content-Length": "37"
+      },
+      "body": "username=admin&password=test-password"
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "text/plain; charset=UTF-8"
+       ],
+       [
+        "Set-Cookie",
+        "SID=sid-0003; HttpOnly; SameSite=Strict; path=/"
+       ]
+      ],
+      "body": "Ok."
+     }
+    },
+    {
+     "step": 2,
+     "request": {
+      "method": "POST",
+      "path": "/api/v2/torrents/info",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Cookie": "SID=sid-0003",
+       "Content-Type": "application/x-www-form-urlencoded",
+       "Content-Length": "0"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json"
+       ]
+      ],
+      "body": "[{\"added_on\": 1765000000, \"amount_left\": 0, \"category\": \"\", \"completed\": 1073741824, \"content_path\": \"/downloads/The.Show.S01E01.1080p.WEB-DL.H264-GRP.mkv\", \"dl_limit\": 0, \"dlspeed\": 0, \"hash\": \"1111111111111111111111111111111111111111\", \"infohash_v1\": \"1111111111111111111111111111111111111111\", \"infohash_v2\": \"\", \"name\": \"The.Show.S01E01.1080p.WEB-DL.H264-GRP.mkv\", \"progress\": 1.0, \"ratio_limit\": -2, \"save_path\": \"/downloads\", \"seeding_time_limit\": -2, \"size\": 1073741824, \"state\": \"stoppedUP\", \"tags\": \"MOVIEPILOT, TV\", \"total_size\": 1073741824, \"up_limit\": 0, \"upspeed\": 0, \"reannounce\": 1200, \"private\": false}, {\"added_on\": 1765000000, \"amount_left\": 644245094, \"category\": \"movie\", \"completed\": 429496730, \"content_path\": \"/downloads/Movie.Title.2024.2160p.BluRay.x265-GRP\", \"dl_limit\": 0, \"dlspeed\": 0, \"hash\": \"2222222222222222222222222222222222222222\", \"infohash_v1\": \"2222222222222222222222222222222222222222\", \"infohash_v2\": \"\", \"name\": \"Movie.Title.2024.2160p.BluRay.x265-GRP\", \"progress\": 0.4, \"ratio_limit\": -2, \"save_path\": \"/downloads\", \"seeding_time_limit\": -2, \"size\": 1073741824, \"state\": \"stoppedDL\", \"tags\": \"MOVIEPILOT\", \"total_size\": 1073741824, \"up_limit\": 0, \"upspeed\": 0, \"reannounce\": 1200, \"private\": false}, {\"added_on\": 1765000000, \"amount_left\": 0, \"category\": \"\", \"completed\": 2147483648, \"content_path\": \"/downloads/Another.Show.S02.1080p.WEB-DL\", \"dl_limit\": 0, \"dlspeed\": 0, \"hash\": \"3333333333333333333333333333333333333333\", \"infohash_v1\": \"3333333333333333333333333333333333333333\", \"infohash_v2\": \"abcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcd\", \"name\": \"Another.Show.S02.1080p.WEB-DL\", \"progress\": 1.0, \"ratio_limit\": -2, \"save_path\": \"/downloads\", \"seeding_time_limit\": -2, \"size\": 2147483648, \"state\": \"forcedUP\", \"tags\": \"MOVIEPILOT\", \"total_size\": 3221225472, \"up_limit\": 0, \"upspeed\": 0, \"reannounce\": 1200, \"private\": false}, {\"added_on\": 1765000000, \"amount_left\": 0, \"category\": \"\", \"completed\": 0, \"content_path\": \"\", \"dl_limit\": 0, \"dlspeed\": 0, \"hash\": \"4444444444444444444444444444444444444444\", \"infohash_v1\": \"4444444444444444444444444444444444444444\", \"infohash_v2\": \"\", \"name\": \"Metadata.Pending\", \"progress\": 0, \"ratio_limit\": -2, \"save_path\": \"/downloads\", \"seeding_time_limit\": -2, \"size\": 0, \"state\": \"metaDL\", \"tags\": \"MOVIEPILOT\", \"total_size\": 0, \"up_limit\": 0, \"upspeed\": 0, \"reannounce\": 1200, \"private\": false}]"
+     }
+    }
+   ],
+   "sleeps": []
+  },
+  {
+   "id": "module_misc",
+   "configs": [
+    {
+     "name": "qb",
+     "type": "qbittorrent",
+     "enabled": true,
+     "default": true,
+     "config": {
+      "host": "http://127.0.0.1:<port>",
+      "username": "admin",
+      "password": "test-password",
+      "force_resume": true
+     },
+     "path_mapping": [
+      [
+       "/media/downloads",
+       "/downloads"
+      ]
+     ]
+    },
+    {
+     "name": "disabled",
+     "type": "qbittorrent",
+     "enabled": false,
+     "default": false,
+     "config": {
+      "host": "http://127.0.0.1:<port>",
+      "username": "admin",
+      "password": "test-password"
+     },
+     "path_mapping": [
+      [
+       "/media/downloads",
+       "/downloads"
+      ]
+     ]
+    }
+   ],
+   "settings": {},
+   "profile": {
+    "app_version": "v5.0.5",
+    "api_version": "2.11.2",
+    "cookie_name": "SID"
+   },
+   "init": {
+    "instances": [
+     "qb"
+    ]
+   },
+   "steps": [
+    {
+     "call": "torrent_files",
+     "args": {
+      "tid": "3333333333333333333333333333333333333333"
+     },
+     "result": [
+      {
+       "id": 0,
+       "name": "Another.Show.S02.1080p.WEB-DL/S02E01.mkv",
+       "size": 1073741824,
+       "priority": 1,
+       "progress": 1.0
+      },
+      {
+       "id": 1,
+       "name": "Another.Show.S02.1080p.WEB-DL/S02E02.mkv",
+       "size": 1073741824,
+       "priority": 0,
+       "progress": 0.25
+      },
+      {
+       "id": 2,
+       "name": "Another.Show.S02.1080p.WEB-DL/sample.txt",
+       "size": 0,
+       "priority": 1,
+       "progress": 0.0
+      }
+     ]
+    },
+    {
+     "call": "torrent_files",
+     "args": {
+      "tid": "1111111111111111111111111111111111111111",
+      "downloader": "disabled"
+     },
+     "result": null
+    },
+    {
+     "call": "downloader_info",
+     "args": {},
+     "result": [
+      {
+       "download_speed": 1572864.0,
+       "upload_speed": 10240.0,
+       "download_size": 987654321012.0,
+       "upload_size": 123456789012.0,
+       "free_space": 0.0
+      }
+     ]
+    },
+    {
+     "call": "downloader_info",
+     "args": {
+      "downloader": "qb"
+     },
+     "result": [
+      {
+       "download_speed": 1572864.0,
+       "upload_speed": 10240.0,
+       "download_size": 987654321012.0,
+       "upload_size": 123456789012.0,
+       "free_space": 0.0
+      }
+     ]
+    },
+    {
+     "call": "remove_torrents",
+     "args": {
+      "hashs": "1111111111111111111111111111111111111111"
+     },
+     "result": true
+    },
+    {
+     "call": "set_torrents_tag",
+     "args": {
+      "hashs": [
+       "1111111111111111111111111111111111111111"
+      ],
+      "tags": [
+       "TV"
+      ]
+     },
+     "result": true
+    },
+    {
+     "call": "start_torrents",
+     "args": {
+      "hashs": "1111111111111111111111111111111111111111"
+     },
+     "result": true
+    },
+    {
+     "call": "stop_torrents",
+     "args": {
+      "hashs": "1111111111111111111111111111111111111111"
+     },
+     "result": true
+    },
+    {
+     "call": "update_torrent",
+     "args": {
+      "hash_string": "1111111111111111111111111111111111111111",
+      "download_limit": 100,
+      "tracker_list": [
+       "https://t.test/a"
+      ],
+      "save_path": "/media/downloads/tv",
+      "category": "",
+      "ratio_limit": 1.0
+     },
+     "result": {
+      "limits": true,
+      "trackers": true,
+      "save_path": true,
+      "category": true
+     }
+    },
+    {
+     "call": "update_torrent",
+     "args": {
+      "hash_string": "1111111111111111111111111111111111111111"
+     },
+     "result": {}
+    },
+    {
+     "call": "get_torrent_trackers",
+     "args": {
+      "hash_string": "1111111111111111111111111111111111111111"
+     },
+     "result": {
+      "qb": [
+       "** [DHT] **",
+       "https://tracker.example.test/announce?passkey=fake-passkey"
+      ]
+     }
+    },
+    {
+     "call": "get_torrent_trackers",
+     "args": {
+      "hash_string": "1111111111111111111111111111111111111111",
+      "downloader": "qb"
+     },
+     "result": {
+      "qb": [
+       "** [DHT] **",
+       "https://tracker.example.test/announce?passkey=fake-passkey"
+      ]
+     }
+    },
+    {
+     "call": "transfer_completed",
+     "args": {
+      "hashs": "3333333333333333333333333333333333333333"
+     },
+     "result": null
+    },
+    {
+     "call": "test",
+     "args": {},
+     "result": [
+      true,
+      ""
+     ]
+    }
+   ],
+   "exchanges": [
+    {
+     "step": -1,
+     "request": {
+      "method": "POST",
+      "path": "/api/v2/auth/login",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded",
+       "Content-Length": "37"
+      },
+      "body": "username=admin&password=test-password"
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "text/plain; charset=UTF-8"
+       ],
+       [
+        "Set-Cookie",
+        "SID=sid-0001; HttpOnly; SameSite=Strict; path=/"
+       ]
+      ],
+      "body": "Ok."
+     }
+    },
+    {
+     "step": -1,
+     "request": {
+      "method": "GET",
+      "path": "/api/v2/app/preferences",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Cookie": "SID=sid-0001"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json"
+       ]
+      ],
+      "body": "{\"incomplete_files_ext\": true}"
+     }
+    },
+    {
+     "step": 0,
+     "request": {
+      "method": "POST",
+      "path": "/api/v2/torrents/files",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Cookie": "SID=sid-0001",
+       "Content-Type": "application/x-www-form-urlencoded",
+       "Content-Length": "45"
+      },
+      "body": "hash=3333333333333333333333333333333333333333"
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json"
+       ]
+      ],
+      "body": "[{\"availability\": 1, \"index\": 0, \"is_seed\": false, \"name\": \"Another.Show.S02.1080p.WEB-DL/S02E01.mkv\", \"piece_range\": [0, 63], \"priority\": 1, \"progress\": 1, \"size\": 1073741824}, {\"availability\": 1, \"index\": 1, \"is_seed\": false, \"name\": \"Another.Show.S02.1080p.WEB-DL/S02E02.mkv\", \"piece_range\": [64, 127], \"priority\": 0, \"progress\": 0.25, \"size\": 1073741824}, {\"availability\": 1, \"index\": 2, \"is_seed\": false, \"name\": \"Another.Show.S02.1080p.WEB-DL/sample.txt\", \"piece_range\": [128, 128], \"priority\": 1, \"progress\": 0, \"size\": 0}]"
+     }
+    },
+    {
+     "step": 2,
+     "request": {
+      "method": "GET",
+      "path": "/api/v2/transfer/info",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Cookie": "SID=sid-0001"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json"
+       ]
+      ],
+      "body": "{\"connection_status\": \"connected\", \"dht_nodes\": 312, \"dl_info_data\": 987654321012, \"dl_info_speed\": 1572864, \"dl_rate_limit\": 0, \"up_info_data\": 123456789012, \"up_info_speed\": 10240, \"up_rate_limit\": 0}"
+     }
+    },
+    {
+     "step": 3,
+     "request": {
+      "method": "GET",
+      "path": "/api/v2/transfer/info",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Cookie": "SID=sid-0001"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json"
+       ]
+      ],
+      "body": "{\"connection_status\": \"connected\", \"dht_nodes\": 312, \"dl_info_data\": 987654321012, \"dl_info_speed\": 1572864, \"dl_rate_limit\": 0, \"up_info_data\": 123456789012, \"up_info_speed\": 10240, \"up_rate_limit\": 0}"
+     }
+    },
+    {
+     "step": 4,
+     "request": {
+      "method": "POST",
+      "path": "/api/v2/torrents/delete",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Cookie": "SID=sid-0001",
+       "Content-Type": "application/x-www-form-urlencoded",
+       "Content-Length": "64"
+      },
+      "body": "hashes=1111111111111111111111111111111111111111&deleteFiles=True"
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "text/plain; charset=UTF-8"
+       ]
+      ],
+      "body": ""
+     }
+    },
+    {
+     "step": 5,
+     "request": {
+      "method": "GET",
+      "path": "/api/v2/app/webapiVersion",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Cookie": "SID=sid-0001"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "text/plain; charset=UTF-8"
+       ]
+      ],
+      "body": "2.11.2"
+     }
+    },
+    {
+     "step": 5,
+     "request": {
+      "method": "POST",
+      "path": "/api/v2/torrents/addTags",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Cookie": "SID=sid-0001",
+       "Content-Type": "application/x-www-form-urlencoded",
+       "Content-Length": "55"
+      },
+      "body": "hashes=1111111111111111111111111111111111111111&tags=TV"
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "text/plain; charset=UTF-8"
+       ]
+      ],
+      "body": ""
+     }
+    },
+    {
+     "step": 6,
+     "request": {
+      "method": "GET",
+      "path": "/api/v2/app/webapiVersion",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Cookie": "SID=sid-0001"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "text/plain; charset=UTF-8"
+       ]
+      ],
+      "body": "2.11.2"
+     }
+    },
+    {
+     "step": 6,
+     "request": {
+      "method": "POST",
+      "path": "/api/v2/torrents/start",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Cookie": "SID=sid-0001",
+       "Content-Type": "application/x-www-form-urlencoded",
+       "Content-Length": "47"
+      },
+      "body": "hashes=1111111111111111111111111111111111111111"
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "text/plain; charset=UTF-8"
+       ]
+      ],
+      "body": ""
+     }
+    },
+    {
+     "step": 7,
+     "request": {
+      "method": "GET",
+      "path": "/api/v2/app/webapiVersion",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Cookie": "SID=sid-0001"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "text/plain; charset=UTF-8"
+       ]
+      ],
+      "body": "2.11.2"
+     }
+    },
+    {
+     "step": 7,
+     "request": {
+      "method": "POST",
+      "path": "/api/v2/torrents/stop",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Cookie": "SID=sid-0001",
+       "Content-Type": "application/x-www-form-urlencoded",
+       "Content-Length": "47"
+      },
+      "body": "hashes=1111111111111111111111111111111111111111"
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "text/plain; charset=UTF-8"
+       ]
+      ],
+      "body": ""
+     }
+    },
+    {
+     "step": 8,
+     "request": {
+      "method": "POST",
+      "path": "/api/v2/torrents/setDownloadLimit",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Cookie": "SID=sid-0001",
+       "Content-Type": "application/x-www-form-urlencoded",
+       "Content-Length": "60"
+      },
+      "body": "hashes=1111111111111111111111111111111111111111&limit=102400"
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "text/plain; charset=UTF-8"
+       ]
+      ],
+      "body": ""
+     }
+    },
+    {
+     "step": 8,
+     "request": {
+      "method": "GET",
+      "path": "/api/v2/app/webapiVersion",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Cookie": "SID=sid-0001"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "text/plain; charset=UTF-8"
+       ]
+      ],
+      "body": "2.11.2"
+     }
+    },
+    {
+     "step": 8,
+     "request": {
+      "method": "POST",
+      "path": "/api/v2/torrents/setShareLimits",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Cookie": "SID=sid-0001",
+       "Content-Type": "application/x-www-form-urlencoded",
+       "Content-Length": "110"
+      },
+      "body": "hashes=1111111111111111111111111111111111111111&ratioLimit=1.0&seedingTimeLimit=-1&inactiveSeedingTimeLimit=-1"
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "text/plain; charset=UTF-8"
+       ]
+      ],
+      "body": ""
+     }
+    },
+    {
+     "step": 8,
+     "request": {
+      "method": "POST",
+      "path": "/api/v2/torrents/addTrackers",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Cookie": "SID=sid-0001",
+       "Content-Type": "application/x-www-form-urlencoded",
+       "Content-Length": "75"
+      },
+      "body": "hash=1111111111111111111111111111111111111111&urls=https%3A%2F%2Ft.test%2Fa"
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "text/plain; charset=UTF-8"
+       ]
+      ],
+      "body": ""
+     }
+    },
+    {
+     "step": 8,
+     "request": {
+      "method": "POST",
+      "path": "/api/v2/torrents/setLocation",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Cookie": "SID=sid-0001",
+       "Content-Type": "application/x-www-form-urlencoded",
+       "Content-Length": "74"
+      },
+      "body": "hashes=1111111111111111111111111111111111111111&location=%2Fdownloads%2Ftv"
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "text/plain; charset=UTF-8"
+       ]
+      ],
+      "body": ""
+     }
+    },
+    {
+     "step": 8,
+     "request": {
+      "method": "POST",
+      "path": "/api/v2/torrents/setCategory",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Cookie": "SID=sid-0001",
+       "Content-Type": "application/x-www-form-urlencoded",
+       "Content-Length": "57"
+      },
+      "body": "hashes=1111111111111111111111111111111111111111&category="
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "text/plain; charset=UTF-8"
+       ]
+      ],
+      "body": ""
+     }
+    },
+    {
+     "step": 10,
+     "request": {
+      "method": "POST",
+      "path": "/api/v2/torrents/trackers",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Cookie": "SID=sid-0001",
+       "Content-Type": "application/x-www-form-urlencoded",
+       "Content-Length": "45"
+      },
+      "body": "hash=1111111111111111111111111111111111111111"
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json"
+       ]
+      ],
+      "body": "[{\"msg\": \"\", \"num_downloaded\": -1, \"num_leeches\": -1, \"num_peers\": 0, \"num_seeds\": -1, \"status\": 0, \"tier\": -1, \"url\": \"** [DHT] **\"}, {\"msg\": \"\", \"num_downloaded\": 12, \"num_leeches\": 1, \"num_peers\": 3, \"num_seeds\": 20, \"status\": 2, \"tier\": 0, \"url\": \"https://tracker.example.test/announce?passkey=fake-passkey\"}, {\"msg\": \"\", \"num_downloaded\": 0, \"num_leeches\": 0, \"num_peers\": 0, \"num_seeds\": 0, \"status\": 4, \"tier\": 1, \"url\": \"\"}]"
+     }
+    },
+    {
+     "step": 11,
+     "request": {
+      "method": "POST",
+      "path": "/api/v2/torrents/trackers",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Cookie": "SID=sid-0001",
+       "Content-Type": "application/x-www-form-urlencoded",
+       "Content-Length": "45"
+      },
+      "body": "hash=1111111111111111111111111111111111111111"
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json"
+       ]
+      ],
+      "body": "[{\"msg\": \"\", \"num_downloaded\": -1, \"num_leeches\": -1, \"num_peers\": 0, \"num_seeds\": -1, \"status\": 0, \"tier\": -1, \"url\": \"** [DHT] **\"}, {\"msg\": \"\", \"num_downloaded\": 12, \"num_leeches\": 1, \"num_peers\": 3, \"num_seeds\": 20, \"status\": 2, \"tier\": 0, \"url\": \"https://tracker.example.test/announce?passkey=fake-passkey\"}, {\"msg\": \"\", \"num_downloaded\": 0, \"num_leeches\": 0, \"num_peers\": 0, \"num_seeds\": 0, \"status\": 4, \"tier\": 1, \"url\": \"\"}]"
+     }
+    },
+    {
+     "step": 12,
+     "request": {
+      "method": "GET",
+      "path": "/api/v2/app/webapiVersion",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Cookie": "SID=sid-0001"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "text/plain; charset=UTF-8"
+       ]
+      ],
+      "body": "2.11.2"
+     }
+    },
+    {
+     "step": 12,
+     "request": {
+      "method": "POST",
+      "path": "/api/v2/torrents/addTags",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Cookie": "SID=sid-0001",
+       "Content-Type": "application/x-www-form-urlencoded",
+       "Content-Length": "80"
+      },
+      "body": "hashes=3333333333333333333333333333333333333333&tags=%E5%B7%B2%E6%95%B4%E7%90%86"
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "text/plain; charset=UTF-8"
+       ]
+      ],
+      "body": ""
+     }
+    },
+    {
+     "step": 12,
+     "request": {
+      "method": "POST",
+      "path": "/api/v2/torrents/files",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Cookie": "SID=sid-0001",
+       "Content-Type": "application/x-www-form-urlencoded",
+       "Content-Length": "45"
+      },
+      "body": "hash=3333333333333333333333333333333333333333"
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json"
+       ]
+      ],
+      "body": "[{\"availability\": 1, \"index\": 0, \"is_seed\": false, \"name\": \"Another.Show.S02.1080p.WEB-DL/S02E01.mkv\", \"piece_range\": [0, 63], \"priority\": 1, \"progress\": 1, \"size\": 1073741824}, {\"availability\": 1, \"index\": 1, \"is_seed\": false, \"name\": \"Another.Show.S02.1080p.WEB-DL/S02E02.mkv\", \"piece_range\": [64, 127], \"priority\": 0, \"progress\": 0.25, \"size\": 1073741824}, {\"availability\": 1, \"index\": 2, \"is_seed\": false, \"name\": \"Another.Show.S02.1080p.WEB-DL/sample.txt\", \"piece_range\": [128, 128], \"priority\": 1, \"progress\": 0, \"size\": 0}]"
+     }
+    },
+    {
+     "step": 13,
+     "request": {
+      "method": "GET",
+      "path": "/api/v2/transfer/info",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Cookie": "SID=sid-0001"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json"
+       ]
+      ],
+      "body": "{\"connection_status\": \"connected\", \"dht_nodes\": 312, \"dl_info_data\": 987654321012, \"dl_info_speed\": 1572864, \"dl_rate_limit\": 0, \"up_info_data\": 123456789012, \"up_info_speed\": 10240, \"up_rate_limit\": 0}"
+     }
+    }
+   ],
+   "sleeps": []
+  },
+  {
+   "id": "module_no_tag_setting",
+   "configs": [
+    {
+     "name": "qb",
+     "type": "qbittorrent",
+     "enabled": true,
+     "default": true,
+     "config": {
+      "host": "http://127.0.0.1:<port>",
+      "username": "admin",
+      "password": "test-password"
+     },
+     "path_mapping": [
+      [
+       "/media/downloads",
+       "/downloads"
+      ]
+     ]
+    }
+   ],
+   "settings": {
+    "TORRENT_TAG": ""
+   },
+   "profile": {
+    "app_version": "v4.6.7",
+    "api_version": "2.9.3",
+    "cookie_name": "SID"
+   },
+   "init": {
+    "instances": [
+     "qb"
+    ]
+   },
+   "steps": [
+    {
+     "call": "list_torrents",
+     "args": {},
+     "result": [
+      {
+       "downloader": "qb",
+       "hash": "1111111111111111111111111111111111111111",
+       "title": "The.Show.S01E01.1080p.WEB-DL.H264-GRP.mkv",
+       "site_name": null,
+       "name": "The Show",
+       "year": null,
+       "season_episode": "S01 E01",
+       "path": "/media/downloads/The.Show.S01E01.1080p.WEB-DL.H264-GRP.mkv",
+       "size": 1073741824.0,
+       "selected_size": 1073741824.0,
+       "incomplete_files": null,
+       "progress": 100.0,
+       "state": "paused",
+       "upspeed": "0.0B",
+       "dlspeed": "0.0B",
+       "tags": "MOVIEPILOT, TV",
+       "save_path": "/media/downloads",
+       "content_path": "/media/downloads/The.Show.S01E01.1080p.WEB-DL.H264-GRP.mkv",
+       "category": "",
+       "download_limit": 0.0,
+       "upload_limit": 0.0,
+       "ratio_limit": -2.0,
+       "seeding_time_limit": -2,
+       "trackers": [],
+       "media": null,
+       "userid": null,
+       "username": null,
+       "left_time": ""
+      },
+      {
+       "downloader": "qb",
+       "hash": "2222222222222222222222222222222222222222",
+       "title": "Movie.Title.2024.2160p.BluRay.x265-GRP",
+       "site_name": null,
+       "name": "Movie Title",
+       "year": "2024",
+       "season_episode": "",
+       "path": "/media/downloads/Movie.Title.2024.2160p.BluRay.x265-GRP",
+       "size": 1073741824.0,
+       "selected_size": 1073741824.0,
+       "incomplete_files": null,
+       "progress": 40.0,
+       "state": "downloading",
+       "upspeed": "10.0K",
+       "dlspeed": "1.5M",
+       "tags": "MOVIEPILOT",
+       "save_path": "/media/downloads",
+       "content_path": "/media/downloads/Movie.Title.2024.2160p.BluRay.x265-GRP",
+       "category": "movie",
+       "download_limit": 2048.0,
+       "upload_limit": 512.0,
+       "ratio_limit": 2.5,
+       "seeding_time_limit": 1440,
+       "trackers": [],
+       "media": null,
+       "userid": null,
+       "username": null,
+       "left_time": "6分49秒"
+      },
+      {
+       "downloader": "qb",
+       "hash": "3333333333333333333333333333333333333333",
+       "title": "Another.Show.S02.1080p.WEB-DL",
+       "site_name": null,
+       "name": "Another Show",
+       "year": null,
+       "season_episode": "S02",
+       "path": "/media/downloads/Another.Show.S02.1080p.WEB-DL",
+       "size": 1073741824.0,
+       "selected_size": 1073741824.0,
+       "incomplete_files": null,
+       "progress": 100.0,
+       "state": "completed",
+       "upspeed": "0.0B",
+       "dlspeed": "0.0B",
+       "tags": "MOVIEPILOT,已整理",
+       "save_path": "/media/downloads",
+       "content_path": "/media/downloads/Another.Show.S02.1080p.WEB-DL",
+       "category": "",
+       "download_limit": 0.0,
+       "upload_limit": 0.0,
+       "ratio_limit": -2.0,
+       "seeding_time_limit": -2,
+       "trackers": [],
+       "media": null,
+       "userid": null,
+       "username": null,
+       "left_time": ""
+      },
+      {
+       "downloader": "qb",
+       "hash": "4444444444444444444444444444444444444444",
+       "title": "Untagged.Release.2023.1080p",
+       "site_name": null,
+       "name": "Untagged Release",
+       "year": "2023",
+       "season_episode": "",
+       "path": "/media/downloads/Untagged.Release.2023.1080p",
+       "size": 1073741824.0,
+       "selected_size": 1073741824.0,
+       "incomplete_files": null,
+       "progress": 100.0,
+       "state": "completed",
+       "upspeed": "0.0B",
+       "dlspeed": "0.0B",
+       "tags": "",
+       "save_path": "/media/downloads",
+       "content_path": "/media/downloads/Untagged.Release.2023.1080p",
+       "category": "",
+       "download_limit": 0.0,
+       "upload_limit": 0.0,
+       "ratio_limit": -2.0,
+       "seeding_time_limit": -2,
+       "trackers": [],
+       "media": null,
+       "userid": null,
+       "username": null,
+       "left_time": ""
+      },
+      {
+       "downloader": "qb",
+       "hash": "5555555555555555555555555555555555555555",
+       "title": "Checking.Show.S03E05.1080p",
+       "site_name": null,
+       "name": "Checking Show",
+       "year": null,
+       "season_episode": "S03 E05",
+       "path": "/media/downloads/Checking.Show.S03E05.1080p",
+       "size": 1073741824.0,
+       "selected_size": 1073741824.0,
+       "incomplete_files": null,
+       "progress": 100.0,
+       "state": "completed",
+       "upspeed": "0.0B",
+       "dlspeed": "0.0B",
+       "tags": "MOVIEPILOT",
+       "save_path": "/media/downloads",
+       "content_path": "/media/downloads/Checking.Show.S03E05.1080p",
+       "category": "",
+       "download_limit": 0.0,
+       "upload_limit": 0.0,
+       "ratio_limit": -2.0,
+       "seeding_time_limit": -2,
+       "trackers": [],
+       "media": null,
+       "userid": null,
+       "username": null,
+       "left_time": ""
+      }
+     ]
+    }
+   ],
+   "exchanges": [
+    {
+     "step": -1,
+     "request": {
+      "method": "POST",
+      "path": "/api/v2/auth/login",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded",
+       "Content-Length": "37"
+      },
+      "body": "username=admin&password=test-password"
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "text/plain; charset=UTF-8"
+       ],
+       [
+        "Set-Cookie",
+        "SID=sid-0001; HttpOnly; SameSite=Strict; path=/"
+       ]
+      ],
+      "body": "Ok."
+     }
+    },
+    {
+     "step": -1,
+     "request": {
+      "method": "GET",
+      "path": "/api/v2/app/preferences",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Cookie": "SID=sid-0001"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json"
+       ]
+      ],
+      "body": "{\"incomplete_files_ext\": true}"
+     }
+    },
+    {
+     "step": 0,
+     "request": {
+      "method": "POST",
+      "path": "/api/v2/torrents/info",
+      "query": [],
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Cookie": "SID=sid-0001",
+       "Content-Type": "application/x-www-form-urlencoded",
+       "Content-Length": "0"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json"
+       ]
+      ],
+      "body": "[{\"added_on\": 1765000000, \"amount_left\": 0, \"category\": \"\", \"completed\": 1073741824, \"content_path\": \"/downloads/The.Show.S01E01.1080p.WEB-DL.H264-GRP.mkv\", \"dl_limit\": 0, \"dlspeed\": 0, \"hash\": \"1111111111111111111111111111111111111111\", \"infohash_v1\": \"1111111111111111111111111111111111111111\", \"infohash_v2\": \"\", \"name\": \"The.Show.S01E01.1080p.WEB-DL.H264-GRP.mkv\", \"progress\": 1.0, \"ratio_limit\": -2, \"save_path\": \"/downloads\", \"seeding_time_limit\": -2, \"size\": 1073741824, \"state\": \"pausedUP\", \"tags\": \"MOVIEPILOT, TV\", \"total_size\": 1073741824, \"up_limit\": 0, \"upspeed\": 0}, {\"added_on\": 1765000000, \"amount_left\": 644245094, \"category\": \"movie\", \"completed\": 429496730, \"content_path\": \"/downloads/Movie.Title.2024.2160p.BluRay.x265-GRP\", \"dl_limit\": 2097152, \"dlspeed\": 1572864, \"hash\": \"2222222222222222222222222222222222222222\", \"infohash_v1\": \"2222222222222222222222222222222222222222\", \"infohash_v2\": \"\", \"name\": \"Movie.Title.2024.2160p.BluRay.x265-GRP\", \"progress\": 0.4, \"ratio_limit\": 2.5, \"save_path\": \"/downloads\", \"seeding_time_limit\": 1440, \"size\": 1073741824, \"state\": \"downloading\", \"tags\": \"MOVIEPILOT\", \"total_size\": 1073741824, \"up_limit\": 524288, \"upspeed\": 10240}, {\"added_on\": 1765000000, \"amount_left\": 0, \"category\": \"\", \"completed\": 1073741824, \"content_path\": \"/downloads/Another.Show.S02.1080p.WEB-DL\", \"dl_limit\": 0, \"dlspeed\": 0, \"hash\": \"3333333333333333333333333333333333333333\", \"infohash_v1\": \"3333333333333333333333333333333333333333\", \"infohash_v2\": \"\", \"name\": \"Another.Show.S02.1080p.WEB-DL\", \"progress\": 1.0, \"ratio_limit\": -2, \"save_path\": \"/downloads\", \"seeding_time_limit\": -2, \"size\": 1073741824, \"state\": \"stalledUP\", \"tags\": \"MOVIEPILOT,\\u5df2\\u6574\\u7406\", \"total_size\": 1073741824, \"up_limit\": 0, \"upspeed\": 0}, {\"added_on\": 1765000000, \"amount_left\": 0, \"category\": \"\", \"completed\": 1073741824, \"content_path\": \"/downloads/Untagged.Release.2023.1080p\", \"dl_limit\": 0, \"dlspeed\": 0, \"hash\": \"4444444444444444444444444444444444444444\", \"infohash_v1\": \"4444444444444444444444444444444444444444\", \"infohash_v2\": \"\", \"name\": \"Untagged.Release.2023.1080p\", \"progress\": 1.0, \"ratio_limit\": -2, \"save_path\": \"/downloads\", \"seeding_time_limit\": -2, \"size\": 1073741824, \"state\": \"uploading\", \"tags\": \"\", \"total_size\": 1073741824, \"up_limit\": 0, \"upspeed\": 0}, {\"added_on\": 1765000000, \"amount_left\": 0, \"category\": \"\", \"completed\": 1073741824, \"content_path\": \"/downloads/Checking.Show.S03E05.1080p\", \"dl_limit\": 0, \"dlspeed\": 0, \"hash\": \"5555555555555555555555555555555555555555\", \"infohash_v1\": \"5555555555555555555555555555555555555555\", \"infohash_v2\": \"\", \"name\": \"Checking.Show.S03E05.1080p\", \"progress\": 1.0, \"ratio_limit\": -2, \"save_path\": \"/downloads\", \"seeding_time_limit\": -2, \"size\": 1073741824, \"state\": \"checkingUP\", \"tags\": \"MOVIEPILOT\", \"total_size\": 1073741824, \"up_limit\": 0, \"upspeed\": 0}]"
+     }
+    }
+   ],
+   "sleeps": []
+  }
+ ]
+}

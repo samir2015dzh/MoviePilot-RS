@@ -5,7 +5,8 @@ Rust 版的验收基准：接口、识别与过滤结果、数据库结构都要
 `scripts/export_config_contract.py`、`log/` 与 `http/` 由本仓 `scripts/export_log_http_contract.py`、`auth/` 由本仓
 `scripts/export_auth_contract.py`、`events/`、`scheduler/`、`outbox/` 与 `fsworker/` 由本仓
 `scripts/export_runtime_contract.py`、`api/` 由本仓 `scripts/export_api_contract.py`、`sort/` 由本仓
-`scripts/export_sort_contract.py`、`tmdb/` 与 `fanart/` 由本仓 `scripts/export_media_contract.py` 在 Python 仓环境中运行生成，
+`scripts/export_sort_contract.py`、`tmdb/` 与 `fanart/` 由本仓 `scripts/export_media_contract.py`、`qbittorrent/` 由本仓
+`scripts/export_qbittorrent_contract.py` 在 Python 仓环境中运行生成，
 其余由 Python 仓的 `scripts/rewrite/` 生成。
 Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目录内的 JSON 必须来自同一提交（`scripts/check_contracts.py` 校验）。
 
@@ -36,6 +37,8 @@ Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目
 | `tmdb/scenarios.json` | 92 个 TMDB 场景：真实 `TmdbApi` 与 `themoviedb` 模块经本地 MITM 代理回放素材，记录每个请求（CONNECT 目标、路径、查询、请求头、命中的路由/响应，含被断开的连接）与每次调用的结果或异常；覆盖各端点、缓存（键、TTL、空结果短缓存、业务失败不缓存）、限流、连接重试、错误消息与匹配计划的每个分支（年份/季年份/别名/多类型/IMDb/TVDB/软年份） | 本仓 `export_media_contract.py` | 4a7a361 |
 | `tmdb/units.json` | 搜索名称准备（9）、名称比较（12）、图片语言（6）、IMDb 标识规整（8）、年份范围（4）、匹配计划（6）、模块匹配计划（5）、非 JSON 响应消息（7）、JSON 校验消息（8）、Python 实际发生的繁简转换调用表（13）、常量 | 同上 | 4a7a361 |
 | `fanart/scenarios.json` | 16 个 Fanart 场景：电影/剧集（tmdb/tvdb 标识回退）、语言偏好与点赞排序、4K 背景开关、季图、缓存键随 API Key 变化、错误状态与非 JSON 缓存为空、停用、连接失败 | 同上 | 4a7a361 |
+| `qbittorrent/scenarios.json`、`module.json` | qBittorrent 下载器：真实 `qbittorrent-api` 与 MoviePilot 封装驱动本地模拟 WebUI（4.6.7/API 2.9.3、5.0.5/2.11.2、5.2.1/2.15.1 三种形态）。客户端 34 个场景（登录与会话过期重登、API 密钥、认证失败、不可达主机、5xx 重试、添加链接/文件/Cookie、查询、控制、标签清理与查找、文件），模块 4 个场景（按 `Downloaders` 初始化、任务投影与路径映射、可整理筛选、`test`）；共 335 次请求的请求/应答原文、各步结果与等待秒数；固定测试凭据 `admin`/`test-password` | 本仓 `export_qbittorrent_contract.py` | 4a7a361 |
+| `qbittorrent/units.json` | `parse_address`（12）、站点 Cookie 拆分（18）、任务状态归一（24）、查询状态归一（20）、路径映射（10 + 5）、`format_compact_size`（20）、`format_duration`（12）、添加结果解析（14） | 同上 | 4a7a361 |
 
 每个 JSON 文件自带元数据（openapi.json 在 `x-moviepilot-export`，其余在 `meta`）：生成脚本、git sha、Python 版本和关键依赖版本，不含时间戳，键稳定排序；同一提交重复导出逐字节一致。字段说明见各文件的 `fields`/`meta_fields`/`result_fields` 和 Python 仓 `docs/development-setup.md` §6.4。
 
@@ -57,6 +60,7 @@ c67684a 与 00a69a6 之间只加了结构基线脚本、一个清理迁移和 `M
   录制中的密钥一律是假值 `00000000000000000000000000000000`（Fanart 换 Key 场景另用 `1111…`）。Rust 回放（`crates/mp-media/tests/contract.rs`）
   只归一化 Fanart 请求的 `user-agent`（Python 是 httpx 默认 UA，mp-http 不发默认 UA）。繁简转换按 `units.json` 的 `zhconv` 表注入（见 `mp-media` 文档的许可证说明）。
   限流场景的重置时间取相对值，导出与回放都在发送响应时按当前时间计算。
+- **qBittorrent**：模拟服务按录制顺序应答；Rust 回放只比对 `Host`、`Authorization`、`Cookie`、`Content-Type`、`Content-Length` 五个请求头（User-Agent、Accept 等由各自 HTTP 库决定，见 `mp-downloader` 文档），请求体逐字节比对（分隔符换回 `<boundary>`）。等待秒数记录而不真正等待。
 - **HTTP 解码**：Python 用 chardet，Rust 用 chardetng；夹具只要求解码文本一致，编码名只比对 UTF-8/BOM 判定（兼容模式下 chardet 置信度低于 0.8 的样例除外，见 `mp-http::decode`）。
 
 ## 重新导出
@@ -109,6 +113,11 @@ TMDB 与 Fanart 契约（同上；脚本在子进程内启动本地 MITM 代理�
 ```bash
 /path/to/MoviePilot/.venv/bin/python scripts/export_media_contract.py \
   --python-repo /path/to/MoviePilot --output-dir contracts
+qBittorrent 契约（同上；只连脚本内的本地模拟服务，端口写成 `<port>`、multipart 分隔符写成 `<boundary>`）：
+
+```bash
+/path/to/MoviePilot/.venv/bin/python scripts/export_qbittorrent_contract.py \
+  --python-repo /path/to/MoviePilot --output-dir contracts/qbittorrent
 ```
 
 `docs/api-coverage.json`（Rust 版已实现接口清单）不在本目录：它由 `crates/mp-api/tests/readonly_http.rs`

@@ -27,6 +27,7 @@ cargo workspace，crate 按分层放在 `crates/`：
 | `mp-meta` | 媒体标题与路径识别引擎：普通影视/动漫双分支识别、路径多级合并、17 个派生属性与离散集号、日式番剧期数修正、自定义识别词引擎、显式媒体标签解析、制作组/流媒体平台/自定义占位符/内容变体匹配（对照全部 P0 识别语料逐条零差异对拍） |
 | `mp-filter` | 过滤规则、附加过滤与资源排序引擎：35 条内置规则集、规则布尔表达式解析/校验/错误诊断、延迟层级解析与多组串联 `pri_order`、基于 `jiff` 的发布时长与 `mp-meta` 集均大小校验、订阅附加过滤及 Web 短标签规范化、多维度资源稳定降序排序/分组去重与季集匹配（对照全部 P0 过滤语料与 `contracts/sort/` 逐条零差异对拍） |
 | `mp-media` | 外部媒体数据客户端：TMDB v3（缓存键与 TTL、限流、连接重试、错误消息同 Python）、`TmdbApi` 与 `themoviedb` 模块的名称/年份/季/IMDb 匹配计划、Fanart 图片选择；对照 `contracts/tmdb/`、`contracts/fanart/` 逐场景回放 |
+| `mp-downloader` | 下载器客户端：qBittorrent WebUI API（登录与会话过期重登、API 密钥、4.x/5.x 接口差异、添加链接/文件与站点 Cookie、查询、控制、标签、限速、文件优先级）与 MoviePilot 封装、按 `Downloaders` 系统配置初始化的模块（任务投影、路径映射、可整理筛选），对照 `contracts/qbittorrent/` 逐请求对拍 |
 | `mp-api` | axum 路由：健康探针，`/login`、`/mfa`、`/auth` 认证接口，登录后外壳、用户与系统设置的只读接口；统一响应、分页与错误格式，路由登记与鉴权，可复用的鉴权提取器；已实现接口清单见 `docs/api-coverage.json` |
 | `moviepilot` | 可执行文件：启动时依次准备数据库、认证、事件总线、Outbox 恢复与定时服务后才就绪；`moviepilot fsworker` 子命令 |
 
