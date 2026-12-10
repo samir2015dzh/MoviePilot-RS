@@ -1,0 +1,1524 @@
+{
+ "meta": {
+  "generator": "scripts/export_notify_contract.py",
+  "schema_version": 1,
+  "git": {
+   "sha": "4a7a36160caf57d18629f8bf086338598bc56e84",
+   "dirty": false
+  },
+  "versions": {
+   "python": "3.14.10",
+   "requests": "2.34.2",
+   "urllib3": "2.8.0",
+   "pycryptodome": "3.23.0",
+   "telegramify-markdown": "1.2.0",
+   "pydantic": "2.13.4"
+  },
+  "placeholders": {
+   "{mock}": "本地 mock 服务基址",
+   "{boundary}": "multipart 边界",
+   "{tmp}": "导出临时目录",
+   "{user_agent}": "系统 USER_AGENT 设置值（含宿主信息）"
+  },
+  "corpus": "notify/wechat/parse",
+  "count": 37,
+  "requests": 0
+ },
+ "scenarios": [
+  {
+   "name": "text",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "WECHAT_CORPID": "wwfakecorp0001",
+      "WECHAT_APP_SECRET": "fake-app-secret",
+      "WECHAT_APP_ID": "1000002",
+      "WECHAT_TOKEN": "fake-callback-token",
+      "WECHAT_ENCODING_AESKEY": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "WECHAT_ADMINS": "admin1, admin2"
+     },
+     "body": "<xml>\n<Encrypt><![CDATA[D24xRzRjJ4cNipMcbt8Y0L+xtTAqKMgu6zILb6Uwmv9ZBlyIjCuLX6kFZMVZO1h+NaBwxeioPAEKYF/LfKk9k6Oc6WEKY5fkOAMqekzWDCft/EzOuKVwhWirweqztKTKgmcgjO3U46zstJ+KXib1CNQ8AVvxdkzHhqwb9h/tiwht0t05vWytyEADW0Up3sueL+ClIGCiYH4JacIDK2SguRiUTWoZ+VR+kfw1JVnDMHhOg4rcn3Nv5Zg74FJgjAtYtQXCAd/tnmoPkbWtALgzk/yqTyTAvd2uO0+IAy+I3pnxWfgl9+npD17tuFw7osRYXq9tJiQsGGp7+sJWmlRztIiY/piO4lS8gusitfnE7fbIW/tGfIuZnQet0lR7LlipQj7bRvQrJJS6GD0wOG5GFD2i861bA+q7n/e85Cna9s0=]]></Encrypt>\n<MsgSignature><![CDATA[23c4f875540a1b13a582030d89873f5fea6b7e7f]]></MsgSignature>\n<TimeStamp>1765000001</TimeStamp>\n<Nonce><![CDATA[cb-nonce]]></Nonce>\n</xml>",
+     "args": {
+      "msg_signature": "23c4f875540a1b13a582030d89873f5fea6b7e7f",
+      "timestamp": "1765000001",
+      "nonce": "cb-nonce"
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "result": {
+      "userid": "zhangsan",
+      "username": "zhangsan",
+      "is_channel_admin": false,
+      "channel": "微信",
+      "source": "wechat-test",
+      "text": "你好 MoviePilot",
+      "date": null,
+      "action": 0,
+      "is_callback": false,
+      "message_id": null,
+      "chat_id": null,
+      "reply_to_message_id": null,
+      "callback_query": null,
+      "images": null,
+      "audio_refs": null,
+      "files": null,
+      "callback_data": null
+     }
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "text-admin-command",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "WECHAT_CORPID": "wwfakecorp0001",
+      "WECHAT_APP_SECRET": "fake-app-secret",
+      "WECHAT_APP_ID": "1000002",
+      "WECHAT_TOKEN": "fake-callback-token",
+      "WECHAT_ENCODING_AESKEY": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "WECHAT_ADMINS": "admin1, admin2"
+     },
+     "body": "<xml>\n<Encrypt><![CDATA[D24xRzRjJ4cNipMcbt8Y0NMG2LtHKdi5dFcsWl42FVEa8YyxYvW52Geb+qIB6XQHh6sEpyY6WACfOvv6lugb+LNF1XjERdLrKPO1IV8HpFFlONrQnOOnj92ueM9WWvU6OLvzg3BXS8Q6z3Gisbm5vXTsojK+XguR3nsdVpOEAEJM6Ga1wl6NhLmyUBTW3c+GreeClIA/ORbjuOnwbazdsqVSc7ioqmhOdY3vhtOTxrryg+6Ct7KIEF7W/kd/kCNs3m59DPrZhfn8hD2OgK611f9wkEoghShQEDPMQotPTDCkTWq5pQshj5T3sBVpkt5iRxbmLa5dvpnGcNFpKmZkndVjiZvGHVur4Y7ISuI7fokGOoLgFsas6e2sprDC4xQO]]></Encrypt>\n<MsgSignature><![CDATA[84a589ddb8e550a660fa256b664af7eb885e98c5]]></MsgSignature>\n<TimeStamp>1765000001</TimeStamp>\n<Nonce><![CDATA[cb-nonce]]></Nonce>\n</xml>",
+     "args": {
+      "msg_signature": "84a589ddb8e550a660fa256b664af7eb885e98c5",
+      "timestamp": "1765000001",
+      "nonce": "cb-nonce"
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "result": {
+      "userid": "admin1",
+      "username": "admin1",
+      "is_channel_admin": true,
+      "channel": "微信",
+      "source": "wechat-test",
+      "text": "/sites",
+      "date": null,
+      "action": 0,
+      "is_callback": false,
+      "message_id": null,
+      "chat_id": null,
+      "reply_to_message_id": null,
+      "callback_query": null,
+      "images": null,
+      "audio_refs": null,
+      "files": null,
+      "callback_data": null
+     }
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "text-non-admin-command",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "WECHAT_CORPID": "wwfakecorp0001",
+      "WECHAT_APP_SECRET": "fake-app-secret",
+      "WECHAT_APP_ID": "1000002",
+      "WECHAT_TOKEN": "fake-callback-token",
+      "WECHAT_ENCODING_AESKEY": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "WECHAT_ADMINS": "admin1, admin2"
+     },
+     "body": "<xml>\n<Encrypt><![CDATA[D24xRzRjJ4cNipMcbt8Y0PpU0v9go95X5VAsN54LXaD8ZjmNnx4AV6xcnymk0EpfQp18jkFTrZPkDWbeEqAA3/WfIqzaJfuC+x5LCPlKYn/Jn9tlYQBAt/pks9iK/gpvk4t5mISdcnQCCYEtTA1QLW57cu7XnrSa+NHyKNkcZ5BBIW/ESKU0RZTNnJBZHxtteLshvuF9vmnGaT6OgkrdvvmpdWj4OWu6hnZifk5DzlmJp3hj1dRoCS78I0O3MuEE0uuNM8PN3R2PATQrUkFNG+a9C2a4OXa694g8JjxHx+WUq5892voVb/J2emo2vVTkWtHy8JqGxqzW0w71u60+4UYvxkq/Y/FgDPI25EwDV6dW1G17o55DvNUE3NEkvVz6]]></Encrypt>\n<MsgSignature><![CDATA[89fb069a1668cfa13a2de1aef669f85823ca173a]]></MsgSignature>\n<TimeStamp>1765000001</TimeStamp>\n<Nonce><![CDATA[cb-nonce]]></Nonce>\n</xml>",
+     "args": {
+      "msg_signature": "89fb069a1668cfa13a2de1aef669f85823ca173a",
+      "timestamp": "1765000001",
+      "nonce": "cb-nonce"
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0,
+   "replies": [
+    {
+     "title": "只有管理员才有权限执行此命令",
+     "userid": "zhangsan"
+    }
+   ]
+  },
+  {
+   "name": "text-empty-content",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "WECHAT_CORPID": "wwfakecorp0001",
+      "WECHAT_APP_SECRET": "fake-app-secret",
+      "WECHAT_APP_ID": "1000002",
+      "WECHAT_TOKEN": "fake-callback-token",
+      "WECHAT_ENCODING_AESKEY": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "WECHAT_ADMINS": "admin1, admin2"
+     },
+     "body": "<xml>\n<Encrypt><![CDATA[D24xRzRjJ4cNipMcbt8Y0Jp8utyfoRiUlxlS1Z9h9Qj5XvkfPAaEcIlZggkGhrcxpdgTMO3GJh8ZjFBsUAPX4P9V9WtUJwVwLfjusl9GhGCq2P1xqFACQAwtwAzjvGJZOKbIL+GJgPRG8ScppMChxMrBXgH4NtQw4XcmnqD+ll7GdQvMeSLgIfhYAox+kHACkn+NR95JpeKnldUdvExJq7x7q8EdCoyCrhWFos0Rl3XRNomx9Jyu3H+Pjv/2wiq1jZMSA2gnlN6hm91EMPrbqXcgVO+hdt14klEEoS4ylyQRw7I2rAiVH3SgGBhXeu0NxX2MheXxH4hhb18mubP1V08GSXUhTYxOWiWwZ91MKR2CiuonC/QTLfyyrl+TvZxM]]></Encrypt>\n<MsgSignature><![CDATA[c368deea51b6f6a531154d00f04c8227c36a36d0]]></MsgSignature>\n<TimeStamp>1765000001</TimeStamp>\n<Nonce><![CDATA[cb-nonce]]></Nonce>\n</xml>",
+     "args": {
+      "msg_signature": "c368deea51b6f6a531154d00f04c8227c36a36d0",
+      "timestamp": "1765000001",
+      "nonce": "cb-nonce"
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "image-media-id",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "WECHAT_CORPID": "wwfakecorp0001",
+      "WECHAT_APP_SECRET": "fake-app-secret",
+      "WECHAT_APP_ID": "1000002",
+      "WECHAT_TOKEN": "fake-callback-token",
+      "WECHAT_ENCODING_AESKEY": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "WECHAT_ADMINS": "admin1, admin2"
+     },
+     "body": "<xml>\n<Encrypt><![CDATA[D24xRzRjJ4cNipMcbt8Y0EjTkzrra06JMXmko7CxXYescHeeEnRg3C22FQX7cO4D8P0lbaOB4I6DYAV4BLRGNfKSH0xRmObDopZM5Q70mo0FZvuSB6x6B0/ycTkx3/irgBedHOVm9a4nEIEQLuow20s/t/1pmImQUHdR4CGbOeS2YLkpDkeKChhtxiHnbqp5AuGKDzvnqjl1vybv7dyj53jD0vGFJgq0yw8dTS3wlJBtr6Kspk2i23SA3DDNoh9+BYVYz6nRi0yGHvD6SKQXDhDmxTN7DgRz50arb3aLdZHVcDArUkv9iDm2bMlNSrosi0DCpK5zP8r1NTG2BjpFtj6corMPGPB1VOY1l0hVsocXoKlJ1oF7wohDsqj+rgG2DxLWSf2VHohbDcg0YeX7Y+SWgx02UTQES+3oXEMlPMWZzNV4ixuSxN3nxsqijG+S7OHKgg2ZD8PNBfPSUTLG6A==]]></Encrypt>\n<MsgSignature><![CDATA[c79a6f98d4f7b849da0f57a62efc21cca20fcb43]]></MsgSignature>\n<TimeStamp>1765000001</TimeStamp>\n<Nonce><![CDATA[cb-nonce]]></Nonce>\n</xml>",
+     "args": {
+      "msg_signature": "c79a6f98d4f7b849da0f57a62efc21cca20fcb43",
+      "timestamp": "1765000001",
+      "nonce": "cb-nonce"
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "result": {
+      "userid": "zhangsan",
+      "username": "zhangsan",
+      "is_channel_admin": false,
+      "channel": "微信",
+      "source": "wechat-test",
+      "text": "",
+      "date": null,
+      "action": 0,
+      "is_callback": false,
+      "message_id": null,
+      "chat_id": null,
+      "reply_to_message_id": null,
+      "callback_query": null,
+      "images": [
+       {
+        "ref": "wxwork://media_id/MID_1",
+        "name": null,
+        "mime_type": null,
+        "size": null
+       }
+      ],
+      "audio_refs": null,
+      "files": null,
+      "callback_data": null
+     }
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "image-pic-url-only",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "WECHAT_CORPID": "wwfakecorp0001",
+      "WECHAT_APP_SECRET": "fake-app-secret",
+      "WECHAT_APP_ID": "1000002",
+      "WECHAT_TOKEN": "fake-callback-token",
+      "WECHAT_ENCODING_AESKEY": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "WECHAT_ADMINS": "admin1, admin2"
+     },
+     "body": "<xml>\n<Encrypt><![CDATA[D24xRzRjJ4cNipMcbt8Y0BQhVFcoiy7GyJQdm1t6JZzCXDKncqWyXbKhr7FiVWg2bN4qf9wiCxSPq6uXQLtPHkuLFoba9kzoqfAsi7OnpEhp0uiQQ7iXfhbU9DTX3qTfJBSAJCsqe59LsSGtHY9I9K5RuAc3W0zpjGFFQPXORY9VOtWu1J+16Tb4JabfGGKfVHmSAaEQ3MyjLwLkPu+N7Gh0qQQpm7hgr2OEV4EkL/KOJJng7Gr2Vb6boOYe/xVMLsU/Nrjw4XA5HYl9jM/IbjnmUUK6CFhuZYZOTrUz8+zaeU5CUwd1kEnVO55RWifQWArh3mkkTF1OX1U3YIPqacddPxIFIYi85WCPc34m7uIrXnVDw+wZpHptxqaACbmZoEyteWNx3gUVkSswRE6vL7T5pnYDvmnXJebUbgzpsRw=]]></Encrypt>\n<MsgSignature><![CDATA[54843fe7be8422172d9198c171e630652c2caa27]]></MsgSignature>\n<TimeStamp>1765000001</TimeStamp>\n<Nonce><![CDATA[cb-nonce]]></Nonce>\n</xml>",
+     "args": {
+      "msg_signature": "54843fe7be8422172d9198c171e630652c2caa27",
+      "timestamp": "1765000001",
+      "nonce": "cb-nonce"
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "result": {
+      "userid": "zhangsan",
+      "username": "zhangsan",
+      "is_channel_admin": false,
+      "channel": "微信",
+      "source": "wechat-test",
+      "text": "",
+      "date": null,
+      "action": 0,
+      "is_callback": false,
+      "message_id": null,
+      "chat_id": null,
+      "reply_to_message_id": null,
+      "callback_query": null,
+      "images": [
+       {
+        "ref": "https://wx.example/pic2",
+        "name": null,
+        "mime_type": null,
+        "size": null
+       }
+      ],
+      "audio_refs": null,
+      "files": null,
+      "callback_data": null
+     }
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "voice",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "WECHAT_CORPID": "wwfakecorp0001",
+      "WECHAT_APP_SECRET": "fake-app-secret",
+      "WECHAT_APP_ID": "1000002",
+      "WECHAT_TOKEN": "fake-callback-token",
+      "WECHAT_ENCODING_AESKEY": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "WECHAT_ADMINS": "admin1, admin2"
+     },
+     "body": "<xml>\n<Encrypt><![CDATA[D24xRzRjJ4cNipMcbt8Y0Nq2TZqegmDwcUJlzmzSEc10L28V1z0hXTEPO0VsSE31mjWgxZLtmmfBHxpvGbX6+598dJgon3IHDf1LF5x7B7YGTYT//uuE9BChuEhmDIPNWxNAWv2Js+LYmrS4o5LMIqxnXxoo5kuxJ16H6CM2CpzROKSThNVu2h6Bps/C36Yaco+jWxxYKwMiJDfSjOwlmuMn/j7FDXxUusPFemUDrCod5lgpQ+WbLlI3++d2qynf++SpAUfIkwnOXRUAaYSaY7JMkAVTQ+wh37vl0JAeYMFS5S3xfcLMOEOBxdzjIlBle84G01z8nfU3Fuj7aOLNTy5R3T1IIt41hPmFtKepSPmqsGU1VbiHIva6Ei8E8Fp7KCGmTTN0fj9k6XLJhh3Jq/sB2sAagevHNQUuo+yytB2DuYc2uwP/MUV42We7eaxU7JxE9fB87a1USdyzliRXwEtqMfjWOyl9T3KU5yBYOqbueYMKcHpL27WE4XCXrI7O]]></Encrypt>\n<MsgSignature><![CDATA[201af14145d131c63beb1e19de4a4a70e24f9815]]></MsgSignature>\n<TimeStamp>1765000001</TimeStamp>\n<Nonce><![CDATA[cb-nonce]]></Nonce>\n</xml>",
+     "args": {
+      "msg_signature": "201af14145d131c63beb1e19de4a4a70e24f9815",
+      "timestamp": "1765000001",
+      "nonce": "cb-nonce"
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "result": {
+      "userid": "zhangsan",
+      "username": "zhangsan",
+      "is_channel_admin": false,
+      "channel": "微信",
+      "source": "wechat-test",
+      "text": "订阅 流浪地球",
+      "date": null,
+      "action": 0,
+      "is_callback": false,
+      "message_id": null,
+      "chat_id": null,
+      "reply_to_message_id": null,
+      "callback_query": null,
+      "images": null,
+      "audio_refs": [
+       "wxwork://voice_media_id/VOICE_1"
+      ],
+      "files": null,
+      "callback_data": null
+     }
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "voice-no-media",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "WECHAT_CORPID": "wwfakecorp0001",
+      "WECHAT_APP_SECRET": "fake-app-secret",
+      "WECHAT_APP_ID": "1000002",
+      "WECHAT_TOKEN": "fake-callback-token",
+      "WECHAT_ENCODING_AESKEY": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "WECHAT_ADMINS": "admin1, admin2"
+     },
+     "body": "<xml>\n<Encrypt><![CDATA[D24xRzRjJ4cNipMcbt8Y0AoAhExkOEctdZ0SDRwLcBDqiIyiRrBZpWyoqG/JyL19JGV5ERVPybVelj/RJMorvhfqSjKKi5vxBY93DN/U+Vrm0tqjL3TaOw2FA9hd9EFgH80cKXnHqQPRwGRcPbhNlnDWlGcnm5pfNQsx6Rft0FIzzC7yTkUUubBYN3OAeMruy7ukqy5EBXbHXryajbMGBgBIBFVnKgmvJFAEnXjAyjclDgTOMkeHTZ8cHA3lx57DFnzOdlkK/c+imOHzTkR9Ptbh7Oa7Qzl8mhi2kYRr07cViGtb29oyigz91NUevTdTt7FfM2RyZbkGMJVnnPYJko3qF4aghOhhearuG542YFhwrpRevDIix3luSj8JZJo8]]></Encrypt>\n<MsgSignature><![CDATA[d215428b51e99ccc088fc6cdcfe152ce4e86740d]]></MsgSignature>\n<TimeStamp>1765000001</TimeStamp>\n<Nonce><![CDATA[cb-nonce]]></Nonce>\n</xml>",
+     "args": {
+      "msg_signature": "d215428b51e99ccc088fc6cdcfe152ce4e86740d",
+      "timestamp": "1765000001",
+      "nonce": "cb-nonce"
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "file",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "WECHAT_CORPID": "wwfakecorp0001",
+      "WECHAT_APP_SECRET": "fake-app-secret",
+      "WECHAT_APP_ID": "1000002",
+      "WECHAT_TOKEN": "fake-callback-token",
+      "WECHAT_ENCODING_AESKEY": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "WECHAT_ADMINS": "admin1, admin2"
+     },
+     "body": "<xml>\n<Encrypt><![CDATA[D24xRzRjJ4cNipMcbt8Y0LCm7iqOVDzNNlmK3mkBRQpYPPwK3tgnBGbPKObPIyf96VpI0QlLgzRwVbgzc8fm7JYGs8ouVaj+juOO2AI3qVnWTlOVS6R0HljsZZVC6XF3IQ8z1cOshAo5q2DPZUnplvJGD3MBLcQkvsdSRDGVrkqUYRidNK6yxVijnIEJKL99Bl+qdjpxXmhp7OF3/ykEHj2APRaZOf5vuotcVNLY9l9090iAFcokzIw2Ojjvf5c48aNededEJ8gWDprj82fKCdZ3Z0N4XVRxjkXfHZjT+dNrLCs7VHwOuW4U1+2f0gP1rn4lsX2v90WSBpjUUcHF2iQ4oHeYt6mm+o0ymUt0lYv3GA7KnbLpeOtKT4xA87sfk/4z2jcxfDBvN8vLLeDqKsK1FWV+6TbUTlpJPYALqcxxQ6OtsQkypqY7WJvB6ODqs4PS7cmk50VyJfY/WyMl0Q==]]></Encrypt>\n<MsgSignature><![CDATA[62acdc782748712c092567846e2665f7c3fac9dd]]></MsgSignature>\n<TimeStamp>1765000001</TimeStamp>\n<Nonce><![CDATA[cb-nonce]]></Nonce>\n</xml>",
+     "args": {
+      "msg_signature": "62acdc782748712c092567846e2665f7c3fac9dd",
+      "timestamp": "1765000001",
+      "nonce": "cb-nonce"
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "result": {
+      "userid": "zhangsan",
+      "username": "zhangsan",
+      "is_channel_admin": false,
+      "channel": "微信",
+      "source": "wechat-test",
+      "text": "",
+      "date": null,
+      "action": 0,
+      "is_callback": false,
+      "message_id": null,
+      "chat_id": null,
+      "reply_to_message_id": null,
+      "callback_query": null,
+      "images": null,
+      "audio_refs": null,
+      "files": [
+       {
+        "ref": "wxwork://file_media_id/FILE_1",
+        "name": "说明.pdf",
+        "mime_type": null,
+        "size": null
+       }
+      ],
+      "callback_data": null
+     }
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "event-click-admin",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "WECHAT_CORPID": "wwfakecorp0001",
+      "WECHAT_APP_SECRET": "fake-app-secret",
+      "WECHAT_APP_ID": "1000002",
+      "WECHAT_TOKEN": "fake-callback-token",
+      "WECHAT_ENCODING_AESKEY": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "WECHAT_ADMINS": "admin1, admin2"
+     },
+     "body": "<xml>\n<Encrypt><![CDATA[D24xRzRjJ4cNipMcbt8Y0HHdCx3JeI76ohi1NSMnzDq2L6Bp7cIZc3xNtiLk4bUzK7shD+/9vNIb+jbipegyVYIqFWI2S92w4Nl2pUGQrsrImYjOlT84Yc4YBBVQ+0xdHWrj/l+YfSXTCK3TPDYQvHJlHGuc6q7FZjvFJylQMweFsDrU86IGR5m6aN3HQ5VcZ/LqzKMSonOYQEFrFCY+ccRz5R+ox0R1RhuQapOOso3JZu9ulycYKDLgdAhqssgASLEdkk3EHdYGQdw9WIHpafSBfW7XCnJc3ZZSqEkunWbM05tJKlUFV6gyMJX80LjUs2hrSeCe2NIXp6xwxc+Ets4acuWBAr4/bhHDRgB1GKhDi+VP0oB1CIBxvilKp/X8QYV7zk0mbwgoPcBPOjnTyZNVGzzZVF/mVA2BiL3bWJg=]]></Encrypt>\n<MsgSignature><![CDATA[b2b4f50990bcd9ea0a66b74186b47eea4ba59b9d]]></MsgSignature>\n<TimeStamp>1765000001</TimeStamp>\n<Nonce><![CDATA[cb-nonce]]></Nonce>\n</xml>",
+     "args": {
+      "msg_signature": "b2b4f50990bcd9ea0a66b74186b47eea4ba59b9d",
+      "timestamp": "1765000001",
+      "nonce": "cb-nonce"
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "result": {
+      "userid": "admin2",
+      "username": "admin2",
+      "is_channel_admin": true,
+      "channel": "微信",
+      "source": "wechat-test",
+      "text": "/subscribes",
+      "date": null,
+      "action": 0,
+      "is_callback": false,
+      "message_id": null,
+      "chat_id": null,
+      "reply_to_message_id": null,
+      "callback_query": null,
+      "images": null,
+      "audio_refs": null,
+      "files": null,
+      "callback_data": null
+     }
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "event-click-non-admin",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "WECHAT_CORPID": "wwfakecorp0001",
+      "WECHAT_APP_SECRET": "fake-app-secret",
+      "WECHAT_APP_ID": "1000002",
+      "WECHAT_TOKEN": "fake-callback-token",
+      "WECHAT_ENCODING_AESKEY": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "WECHAT_ADMINS": "admin1, admin2"
+     },
+     "body": "<xml>\n<Encrypt><![CDATA[D24xRzRjJ4cNipMcbt8Y0A1h0WewQ5onu5oh5TWFCYeOjFzj+b0SorSwXQpbGXHO/PQAmqov7zZ6jpSzWgxSOcLmQT/1NF6NyR/ymNCNKU/CNpv3XBbCqRgxiHx9EsTYHWOKvK/oQKwyJ14/aIo8Wa2GaSH6cCJ7RKOJPcOMuE3/Rt4qVV4Vq3temXPFDD4t6LgzWw7oYdzhipvr7NW7SlhM6KaycMzBnS5z+q7QILvAgjKcYdViMcl3oTi0tFtpoTDK6GWRYMoqfF9YV6OLomTnEr0TvHjhYynA+H5lh0kVVLmIw5yC6ZQX7+NSjbd6qjsaQOD2OcaHmMR5m1loW4c3c38jBYxwfYTYSrkp2qtZSE8GVsyhA9HC0d0ETAR+t9nxh8ngra0LfrcQFZ/VgJotnhm+K5tc0fV+UvLAVJI=]]></Encrypt>\n<MsgSignature><![CDATA[b1f4b9e42ced9488dca94c7ffd6c2f42e3ed7f23]]></MsgSignature>\n<TimeStamp>1765000001</TimeStamp>\n<Nonce><![CDATA[cb-nonce]]></Nonce>\n</xml>",
+     "args": {
+      "msg_signature": "b1f4b9e42ced9488dca94c7ffd6c2f42e3ed7f23",
+      "timestamp": "1765000001",
+      "nonce": "cb-nonce"
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0,
+   "replies": [
+    {
+     "title": "只有管理员才有权限执行此命令",
+     "userid": "zhangsan"
+    }
+   ]
+  },
+  {
+   "name": "event-enter-agent",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "WECHAT_CORPID": "wwfakecorp0001",
+      "WECHAT_APP_SECRET": "fake-app-secret",
+      "WECHAT_APP_ID": "1000002",
+      "WECHAT_TOKEN": "fake-callback-token",
+      "WECHAT_ENCODING_AESKEY": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "WECHAT_ADMINS": "admin1, admin2"
+     },
+     "body": "<xml>\n<Encrypt><![CDATA[D24xRzRjJ4cNipMcbt8Y0HsGsKO6qrfo44XnJeFhzooSvCr1COVQnN12DOfq8VC+CD3ZBAmBC0r2aPQST9Wbv+bRl47pUhp5gu0UfqbQpbK+2ZEyxn0zpCriPcaa51PJSzwOsF8EYMwm2vk9NqPHCGhCxbogx8PrGCWLoRJwD0ALjLQBLHu5Xi0tOvnoM84kU6yOqRxBoHGDqe5YU6GEPWn203Dw0n/GJ20+Qfyug0zyakvmnoHWkELWMuwe7fbBnaO9+uPf/Qx94K7w9SZffQQZTmcAig39EDNggCiU0LvwrZu+Mdx2/zwG7OZryo6uSNttXWYjXeC3rOZgJzM1Q7FNOh0X0E+LleVYXrW0mrOy/qC8UlCFer4+hrI0rCtG9XhnJI7ZwmVh+j8Wv6cATqkIkV46Wc0dkc+z8oaf/tg=]]></Encrypt>\n<MsgSignature><![CDATA[0e419d78b6c13633f0e2afa732f0c1eb820d9493]]></MsgSignature>\n<TimeStamp>1765000001</TimeStamp>\n<Nonce><![CDATA[cb-nonce]]></Nonce>\n</xml>",
+     "args": {
+      "msg_signature": "0e419d78b6c13633f0e2afa732f0c1eb820d9493",
+      "timestamp": "1765000001",
+      "nonce": "cb-nonce"
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "video-unsupported",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "WECHAT_CORPID": "wwfakecorp0001",
+      "WECHAT_APP_SECRET": "fake-app-secret",
+      "WECHAT_APP_ID": "1000002",
+      "WECHAT_TOKEN": "fake-callback-token",
+      "WECHAT_ENCODING_AESKEY": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "WECHAT_ADMINS": "admin1, admin2"
+     },
+     "body": "<xml>\n<Encrypt><![CDATA[D24xRzRjJ4cNipMcbt8Y0P0Z1CDuOpVQYWWxrsNll9rJtC2o3NZtTVBgRRidL1o+J3nZS3lZJabMfKMG9/acDMQQ5eVRLhn6Igy05WkU3PD12XDWVBopnQk3iklll/t/dLo7/yC3jO4HDjtGYylCfdaJgN17e2sDmDpF7Sh78XqwHr82tjaDZTr2Yr7MwZrazlJKkgqCrekpfceghoulIJ+ruwyF6ihZJF99JcfBljCqM2IzmuW9y6Pot01lOu5et7Jp2KDIvWO87LhbOphrkSWPpIFg3heRl5BapvmXSn7cPvV6sZVhiIRy5K14WcGy3OdgKG9Xmh/3MghIYqVCZ6N4R8hcE+Vz1soLyt0OOVF6m0+Qx/6C4Qe95XHK798k]]></Encrypt>\n<MsgSignature><![CDATA[51ee54299797e06d112a3e0eb07d72d59d56f2ad]]></MsgSignature>\n<TimeStamp>1765000001</TimeStamp>\n<Nonce><![CDATA[cb-nonce]]></Nonce>\n</xml>",
+     "args": {
+      "msg_signature": "51ee54299797e06d112a3e0eb07d72d59d56f2ad",
+      "timestamp": "1765000001",
+      "nonce": "cb-nonce"
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "missing-from-user",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "WECHAT_CORPID": "wwfakecorp0001",
+      "WECHAT_APP_SECRET": "fake-app-secret",
+      "WECHAT_APP_ID": "1000002",
+      "WECHAT_TOKEN": "fake-callback-token",
+      "WECHAT_ENCODING_AESKEY": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "WECHAT_ADMINS": "admin1, admin2"
+     },
+     "body": "<xml>\n<Encrypt><![CDATA[D24xRzRjJ4cNipMcbt8Y0I5YtEl5gu296E3MzKfgcKJ6aDiQySTIkz9g4AE/FGuxfxiga6AbRseGtUGcx3UgWFRH7XTBRttGw00xue0KMY66wPRfzY3G5GxTroVaB8oJfE+fjZbOzz2PLhMbQyqgFQG8aqQ1ries1zJCLW2Gy0I=]]></Encrypt>\n<MsgSignature><![CDATA[b5061f2a46ec96c33a34efcdd074fd307fdcfaef]]></MsgSignature>\n<TimeStamp>1765000001</TimeStamp>\n<Nonce><![CDATA[cb-nonce]]></Nonce>\n</xml>",
+     "args": {
+      "msg_signature": "b5061f2a46ec96c33a34efcdd074fd307fdcfaef",
+      "timestamp": "1765000001",
+      "nonce": "cb-nonce"
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [
+    [
+     "warning",
+     "解析不到消息类型和用户ID"
+    ]
+   ],
+   "unused_responses": 0
+  },
+  {
+   "name": "element-first-child",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "WECHAT_CORPID": "wwfakecorp0001",
+      "WECHAT_APP_SECRET": "fake-app-secret",
+      "WECHAT_APP_ID": "1000002",
+      "WECHAT_TOKEN": "fake-callback-token",
+      "WECHAT_ENCODING_AESKEY": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "WECHAT_ADMINS": "admin1, admin2"
+     },
+     "body": "<xml>\n<Encrypt><![CDATA[D24xRzRjJ4cNipMcbt8Y0F4+/QrsJagraExpoXqbD+Atz/3TorASdYpyMI+YEaKuRrxUUp6cBtB3kVMzXG5MQuBzI3Y0j1ucN7MRNqVB/qJwkz0kO5ibVtsKtLd3uMQMWor0UJM33JwtJlkCOqsl+FUyrIB8Mt3lwgLuvi/VdE/rcGP86JvYKvvwyxZCDlmm7G7ix8zv0ljIIcjV76ylRQ==]]></Encrypt>\n<MsgSignature><![CDATA[814989822f3a24d3a08b9141f54c6b0497c95732]]></MsgSignature>\n<TimeStamp>1765000001</TimeStamp>\n<Nonce><![CDATA[cb-nonce]]></Nonce>\n</xml>",
+     "args": {
+      "msg_signature": "814989822f3a24d3a08b9141f54c6b0497c95732",
+      "timestamp": "1765000001",
+      "nonce": "cb-nonce"
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [
+    [
+     "error",
+     "微信消息处理发生错误：'Element' object has no attribute 'data'"
+    ]
+   ],
+   "unused_responses": 0
+  },
+  {
+   "name": "plain-text-fields",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "WECHAT_CORPID": "wwfakecorp0001",
+      "WECHAT_APP_SECRET": "fake-app-secret",
+      "WECHAT_APP_ID": "1000002",
+      "WECHAT_TOKEN": "fake-callback-token",
+      "WECHAT_ENCODING_AESKEY": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "WECHAT_ADMINS": "admin1, admin2"
+     },
+     "body": "<xml>\n<Encrypt><![CDATA[D24xRzRjJ4cNipMcbt8Y0LD8cbQvq+txUS85TbZ4g5qKLgI+jeqD5JFGUIVV/q02aMyUYrMAZlJQhO7/HeXfEFw4WZK/XJJ31JZn6KYbh8uT7d/7raeap/5uX1GkNX/GN+K5TZ1CYIQwItqe7fTzvQ17YNtOau2UMMQShleaByreuzSkZtWPZdKiM7eIiGgmsh0oJyNphUdO+AGRUe+rBg==]]></Encrypt>\n<MsgSignature><![CDATA[838fb36548d5113748e517d85c43bded0d42b175]]></MsgSignature>\n<TimeStamp>1765000001</TimeStamp>\n<Nonce><![CDATA[cb-nonce]]></Nonce>\n</xml>",
+     "args": {
+      "msg_signature": "838fb36548d5113748e517d85c43bded0d42b175",
+      "timestamp": "1765000001",
+      "nonce": "cb-nonce"
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "result": {
+      "userid": "plainuser",
+      "username": "plainuser",
+      "is_channel_admin": false,
+      "channel": "微信",
+      "source": "wechat-test",
+      "text": "纯文本 & 实体",
+      "date": null,
+      "action": 0,
+      "is_callback": false,
+      "message_id": null,
+      "chat_id": null,
+      "reply_to_message_id": null,
+      "callback_query": null,
+      "images": null,
+      "audio_refs": null,
+      "files": null,
+      "callback_data": null
+     }
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "no-admins-command-allowed",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "WECHAT_CORPID": "wwfakecorp0001",
+      "WECHAT_APP_SECRET": "fake-app-secret",
+      "WECHAT_APP_ID": "1000002",
+      "WECHAT_TOKEN": "fake-callback-token",
+      "WECHAT_ENCODING_AESKEY": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "WECHAT_ADMINS": ""
+     },
+     "body": "<xml>\n<Encrypt><![CDATA[D24xRzRjJ4cNipMcbt8Y0PpU0v9go95X5VAsN54LXaD8ZjmNnx4AV6xcnymk0EpfQp18jkFTrZPkDWbeEqAA3/WfIqzaJfuC+x5LCPlKYn/Jn9tlYQBAt/pks9iK/gpvk4t5mISdcnQCCYEtTA1QLW57cu7XnrSa+NHyKNkcZ5BBIW/ESKU0RZTNnJBZHxtteLshvuF9vmnGaT6OgkrdvvmpdWj4OWu6hnZifk5DzlmJp3hj1dRoCS78I0O3MuEE0uuNM8PN3R2PATQrUkFNG+a9C2a4OXa694g8JjxHx+WUq5892voVb/J2emo2vVTkWtHy8JqGxqzW0w71u60+4UYvxkq/Y/FgDPI25EwDV6dW1G17o55DvNUE3NEkvVz6]]></Encrypt>\n<MsgSignature><![CDATA[89fb069a1668cfa13a2de1aef669f85823ca173a]]></MsgSignature>\n<TimeStamp>1765000001</TimeStamp>\n<Nonce><![CDATA[cb-nonce]]></Nonce>\n</xml>",
+     "args": {
+      "msg_signature": "89fb069a1668cfa13a2de1aef669f85823ca173a",
+      "timestamp": "1765000001",
+      "nonce": "cb-nonce"
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "result": {
+      "userid": "zhangsan",
+      "username": "zhangsan",
+      "is_channel_admin": false,
+      "channel": "微信",
+      "source": "wechat-test",
+      "text": "/sites",
+      "date": null,
+      "action": 0,
+      "is_callback": false,
+      "message_id": null,
+      "chat_id": null,
+      "reply_to_message_id": null,
+      "callback_query": null,
+      "images": null,
+      "audio_refs": null,
+      "files": null,
+      "callback_data": null
+     }
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "bad-signature",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "WECHAT_CORPID": "wwfakecorp0001",
+      "WECHAT_APP_SECRET": "fake-app-secret",
+      "WECHAT_APP_ID": "1000002",
+      "WECHAT_TOKEN": "fake-callback-token",
+      "WECHAT_ENCODING_AESKEY": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "WECHAT_ADMINS": "admin1, admin2"
+     },
+     "body": "<xml>\n<Encrypt><![CDATA[D24xRzRjJ4cNipMcbt8Y0OLXlTyb0cO3UEUUcGM4lEYQVgjkX8kOoCj+qtAKj3CuzF2dvo+ai9lLz8EEaLvHc/oGEMW+/1Y54Bzya5pUN/WBDdYaxdAJFaGE051trp35fPH5IMqTR2aWL84uYqH9SGIfKJUChYMfJTEQL25Trzl8i60WYYxySZuXpvTxD+0q2RLm82/gbS9pCkpTEa9zkFjyat/9vPhEJ+4tcLPzpmxCmm8TVP/MUWoTdqSz1Vhu+mRDPpmb7oCdlRZQK8FAPwP3QrxDqE8DbDrm7+8+Ip8Njt5EpjIoa0Jm8pph7aJkZZOfbaue6vcTjXfm0ayMrlUTsHXPYlc8qq9Nm1tKkj6OZvO+jomHagORT4ysw26h]]></Encrypt>\n<MsgSignature><![CDATA[3f581e9b4d137c8275c310a0720a67198bfebcad]]></MsgSignature>\n<TimeStamp>1765000001</TimeStamp>\n<Nonce><![CDATA[cb-nonce]]></Nonce>\n</xml>",
+     "args": {
+      "msg_signature": "bad",
+      "timestamp": "1765000001",
+      "nonce": "cb-nonce"
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [
+    [
+     "error",
+     "解密微信消息失败 DecryptMsg ret = -40001"
+    ]
+   ],
+   "unused_responses": 0
+  },
+  {
+   "name": "missing-args",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "WECHAT_CORPID": "wwfakecorp0001",
+      "WECHAT_APP_SECRET": "fake-app-secret",
+      "WECHAT_APP_ID": "1000002",
+      "WECHAT_TOKEN": "fake-callback-token",
+      "WECHAT_ENCODING_AESKEY": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "WECHAT_ADMINS": "admin1, admin2"
+     },
+     "body": "<xml>\n<Encrypt><![CDATA[D24xRzRjJ4cNipMcbt8Y0OLXlTyb0cO3UEUUcGM4lEYQVgjkX8kOoCj+qtAKj3CuzF2dvo+ai9lLz8EEaLvHc/oGEMW+/1Y54Bzya5pUN/WBDdYaxdAJFaGE051trp35fPH5IMqTR2aWL84uYqH9SGIfKJUChYMfJTEQL25Trzl8i60WYYxySZuXpvTxD+0q2RLm82/gbS9pCkpTEa9zkFjyat/9vPhEJ+4tcLPzpmxCmm8TVP/MUWoTdqSz1Vhu+mRDPpmb7oCdlRZQK8FAPwP3QrxDqE8DbDrm7+8+Ip8Njt5EpjIoa0Jm8pph7aJkZZOfbaue6vcTjXfm0ayMrlUTsHXPYlc8qq9Nm1tKkj6OZvO+jomHagORT4ysw26h]]></Encrypt>\n<MsgSignature><![CDATA[3f581e9b4d137c8275c310a0720a67198bfebcad]]></MsgSignature>\n<TimeStamp>1765000001</TimeStamp>\n<Nonce><![CDATA[cb-nonce]]></Nonce>\n</xml>",
+     "args": {
+      "timestamp": "1765000001",
+      "nonce": "cb-nonce"
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "empty-body",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "WECHAT_CORPID": "wwfakecorp0001",
+      "WECHAT_APP_SECRET": "fake-app-secret",
+      "WECHAT_APP_ID": "1000002",
+      "WECHAT_TOKEN": "fake-callback-token",
+      "WECHAT_ENCODING_AESKEY": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "WECHAT_ADMINS": "admin1, admin2"
+     },
+     "body": "",
+     "args": {
+      "msg_signature": "s",
+      "timestamp": "1",
+      "nonce": "n"
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "invalid-aes-key",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "WECHAT_CORPID": "wwfakecorp0001",
+      "WECHAT_APP_SECRET": "fake-app-secret",
+      "WECHAT_APP_ID": "1000002",
+      "WECHAT_TOKEN": "fake-callback-token",
+      "WECHAT_ENCODING_AESKEY": "short",
+      "WECHAT_ADMINS": "admin1, admin2"
+     },
+     "body": "<xml>\n<Encrypt><![CDATA[D24xRzRjJ4cNipMcbt8Y0OLXlTyb0cO3UEUUcGM4lEYQVgjkX8kOoCj+qtAKj3CuzF2dvo+ai9lLz8EEaLvHc/oGEMW+/1Y54Bzya5pUN/WBDdYaxdAJFaGE051trp35fPH5IMqTR2aWL84uYqH9SGIfKJUChYMfJTEQL25Trzl8i60WYYxySZuXpvTxD+0q2RLm82/gbS9pCkpTEa9zkFjyat/9vPhEJ+4tcLPzpmxCmm8TVP/MUWoTdqSz1Vhu+mRDPpmb7oCdlRZQK8FAPwP3QrxDqE8DbDrm7+8+Ip8Njt5EpjIoa0Jm8pph7aJkZZOfbaue6vcTjXfm0ayMrlUTsHXPYlc8qq9Nm1tKkj6OZvO+jomHagORT4ysw26h]]></Encrypt>\n<MsgSignature><![CDATA[3f581e9b4d137c8275c310a0720a67198bfebcad]]></MsgSignature>\n<TimeStamp>1765000001</TimeStamp>\n<Nonce><![CDATA[cb-nonce]]></Nonce>\n</xml>",
+     "args": {
+      "msg_signature": "3f581e9b4d137c8275c310a0720a67198bfebcad",
+      "timestamp": "1765000001",
+      "nonce": "cb-nonce"
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [
+    [
+     "error",
+     "微信消息处理发生错误：[error]: EncodingAESKey unvalid !"
+    ]
+   ],
+   "unused_responses": 0
+  },
+  {
+   "name": "bot-text",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "WECHAT_MODE": "bot",
+      "WECHAT_BOT_ID": "fake-bot",
+      "WECHAT_BOT_SECRET": "fake-secret",
+      "WECHAT_ADMINS": "admin1",
+      "WECHAT_BOT_CHAT_ID": "user:owner"
+     },
+     "body": "{\"cmd\": \"aibot_msg_callback\", \"body\": {\"msgtype\": \"text\", \"chattype\": \"single\", \"from\": {\"userid\": \"zhangsan\"}, \"text\": {\"content\": \"@MP机器人 你好  \"}}}",
+     "args": {}
+    }
+   ],
+   "outcomes": [
+    {
+     "result": {
+      "userid": "zhangsan",
+      "username": "zhangsan",
+      "is_channel_admin": false,
+      "channel": "微信",
+      "source": "wechat-test",
+      "text": "你好",
+      "date": null,
+      "action": 0,
+      "is_callback": false,
+      "message_id": null,
+      "chat_id": null,
+      "reply_to_message_id": null,
+      "callback_query": null,
+      "images": null,
+      "audio_refs": null,
+      "files": null,
+      "callback_data": null
+     }
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "bot-group-ignored",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "WECHAT_MODE": "bot",
+      "WECHAT_BOT_ID": "fake-bot",
+      "WECHAT_BOT_SECRET": "fake-secret",
+      "WECHAT_ADMINS": "admin1",
+      "WECHAT_BOT_CHAT_ID": "user:owner"
+     },
+     "body": "{\"body\": {\"msgtype\": \"text\", \"chattype\": \"group\", \"from\": {\"userid\": \"zhangsan\"}, \"text\": {\"content\": \"hi\"}}}",
+     "args": {}
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "bot-no-sender",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "WECHAT_MODE": "bot",
+      "WECHAT_BOT_ID": "fake-bot",
+      "WECHAT_BOT_SECRET": "fake-secret",
+      "WECHAT_ADMINS": "admin1",
+      "WECHAT_BOT_CHAT_ID": "user:owner"
+     },
+     "body": "{\"body\": {\"msgtype\": \"text\", \"text\": {\"content\": \"hi\"}}}",
+     "args": {}
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "bot-image",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "WECHAT_MODE": "bot",
+      "WECHAT_BOT_ID": "fake-bot",
+      "WECHAT_BOT_SECRET": "fake-secret",
+      "WECHAT_ADMINS": "admin1",
+      "WECHAT_BOT_CHAT_ID": "user:owner"
+     },
+     "body": "{\"body\": {\"msgtype\": \"image\", \"from\": {\"userid\": \"u1\"}, \"image\": {\"url\": \"https://wx.example/img\", \"aeskey\": \"KEY\", \"mime_type\": \"image/png\"}}}",
+     "args": {}
+    }
+   ],
+   "outcomes": [
+    {
+     "result": {
+      "userid": "u1",
+      "username": "u1",
+      "is_channel_admin": false,
+      "channel": "微信",
+      "source": "wechat-test",
+      "text": "",
+      "date": null,
+      "action": 0,
+      "is_callback": false,
+      "message_id": null,
+      "chat_id": null,
+      "reply_to_message_id": null,
+      "callback_query": null,
+      "images": [
+       {
+        "ref": "wxbot://image/eyJ1cmwiOiAiaHR0cHM6Ly93eC5leGFtcGxlL2ltZyIsICJhZXNrZXkiOiAiS0VZIiwgIm1pbWVfdHlwZSI6ICJpbWFnZS9wbmcifQ",
+        "name": null,
+        "mime_type": "image/png",
+        "size": null
+       }
+      ],
+      "audio_refs": null,
+      "files": null,
+      "callback_data": null
+     }
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "bot-mixed",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "WECHAT_MODE": "bot",
+      "WECHAT_BOT_ID": "fake-bot",
+      "WECHAT_BOT_SECRET": "fake-secret",
+      "WECHAT_ADMINS": "admin1",
+      "WECHAT_BOT_CHAT_ID": "user:owner"
+     },
+     "body": "{\"body\": {\"msgtype\": \"mixed\", \"from\": {\"userid\": \"u1\"}, \"mixed\": {\"msg_item\": [{\"msgtype\": \"text\", \"text\": {\"content\": \"第一段\"}}, {\"msgtype\": \"image\", \"image\": {\"download_url\": \"https://wx.example/m1\"}}, {\"msgtype\": \"text\", \"text\": {\"content\": \" 第二段 \"}}, {\"msgtype\": \"image\", \"image\": {\"cdnurl\": \"https://wx.example/m2\", \"encrypt_key\": \"EK\", \"content_type\": \"image/jpeg\"}}]}}}",
+     "args": {}
+    }
+   ],
+   "outcomes": [
+    {
+     "result": {
+      "userid": "u1",
+      "username": "u1",
+      "is_channel_admin": false,
+      "channel": "微信",
+      "source": "wechat-test",
+      "text": "第一段\n第二段",
+      "date": null,
+      "action": 0,
+      "is_callback": false,
+      "message_id": null,
+      "chat_id": null,
+      "reply_to_message_id": null,
+      "callback_query": null,
+      "images": [
+       {
+        "ref": "wxbot://image/eyJ1cmwiOiAiaHR0cHM6Ly93eC5leGFtcGxlL20xIiwgImFlc2tleSI6IG51bGwsICJtaW1lX3R5cGUiOiBudWxsfQ",
+        "name": null,
+        "mime_type": null,
+        "size": null
+       },
+       {
+        "ref": "wxbot://image/eyJ1cmwiOiAiaHR0cHM6Ly93eC5leGFtcGxlL20yIiwgImFlc2tleSI6ICJFSyIsICJtaW1lX3R5cGUiOiAiaW1hZ2UvanBlZyJ9",
+        "name": null,
+        "mime_type": "image/jpeg",
+        "size": null
+       }
+      ],
+      "audio_refs": null,
+      "files": null,
+      "callback_data": null
+     }
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "bot-voice",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "WECHAT_MODE": "bot",
+      "WECHAT_BOT_ID": "fake-bot",
+      "WECHAT_BOT_SECRET": "fake-secret",
+      "WECHAT_ADMINS": "admin1",
+      "WECHAT_BOT_CHAT_ID": "user:owner"
+     },
+     "body": "{\"body\": {\"msgtype\": \"voice\", \"from\": {\"userid\": \"u1\"}, \"voice\": {\"content\": \"语音转写\"}}}",
+     "args": {}
+    }
+   ],
+   "outcomes": [
+    {
+     "result": {
+      "userid": "u1",
+      "username": "u1",
+      "is_channel_admin": false,
+      "channel": "微信",
+      "source": "wechat-test",
+      "text": "语音转写",
+      "date": null,
+      "action": 0,
+      "is_callback": false,
+      "message_id": null,
+      "chat_id": null,
+      "reply_to_message_id": null,
+      "callback_query": null,
+      "images": null,
+      "audio_refs": [
+       "wxbot://voice"
+      ],
+      "files": null,
+      "callback_data": null
+     }
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "bot-voice-empty",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "WECHAT_MODE": "bot",
+      "WECHAT_BOT_ID": "fake-bot",
+      "WECHAT_BOT_SECRET": "fake-secret",
+      "WECHAT_ADMINS": "admin1",
+      "WECHAT_BOT_CHAT_ID": "user:owner"
+     },
+     "body": "{\"body\": {\"msgtype\": \"voice\", \"from\": {\"userid\": \"u1\"}, \"voice\": {}}}",
+     "args": {}
+    }
+   ],
+   "outcomes": [
+    {
+     "result": {
+      "userid": "u1",
+      "username": "u1",
+      "is_channel_admin": false,
+      "channel": "微信",
+      "source": "wechat-test",
+      "text": "",
+      "date": null,
+      "action": 0,
+      "is_callback": false,
+      "message_id": null,
+      "chat_id": null,
+      "reply_to_message_id": null,
+      "callback_query": null,
+      "images": null,
+      "audio_refs": [
+       "wxbot://voice"
+      ],
+      "files": null,
+      "callback_data": null
+     }
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "bot-file",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "WECHAT_MODE": "bot",
+      "WECHAT_BOT_ID": "fake-bot",
+      "WECHAT_BOT_SECRET": "fake-secret",
+      "WECHAT_ADMINS": "admin1",
+      "WECHAT_BOT_CHAT_ID": "user:owner"
+     },
+     "body": "{\"body\": {\"msgtype\": \"file\", \"from\": {\"userid\": \"u1\"}, \"file\": {\"download_url\": \"https://wx.example/f?a=1&b=中\", \"name\": \"a.txt\", \"content_type\": \"text/plain\", \"size\": 12}}}",
+     "args": {}
+    }
+   ],
+   "outcomes": [
+    {
+     "result": {
+      "userid": "u1",
+      "username": "u1",
+      "is_channel_admin": false,
+      "channel": "微信",
+      "source": "wechat-test",
+      "text": "",
+      "date": null,
+      "action": 0,
+      "is_callback": false,
+      "message_id": null,
+      "chat_id": null,
+      "reply_to_message_id": null,
+      "callback_query": null,
+      "images": null,
+      "audio_refs": null,
+      "files": [
+       {
+        "ref": "wxbot://file/https%3A%2F%2Fwx.example%2Ff%3Fa%3D1%26b%3D%E4%B8%AD",
+        "name": "a.txt",
+        "mime_type": "text/plain",
+        "size": 12
+       }
+      ],
+      "callback_data": null
+     }
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "bot-quote-fallback",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "WECHAT_MODE": "bot",
+      "WECHAT_BOT_ID": "fake-bot",
+      "WECHAT_BOT_SECRET": "fake-secret",
+      "WECHAT_ADMINS": "admin1",
+      "WECHAT_BOT_CHAT_ID": "user:owner"
+     },
+     "body": "{\"body\": {\"msgtype\": \"event\", \"from\": {\"userid\": \"u1\"}, \"quote\": {\"msgtype\": \"text\", \"text\": {\"content\": \"引用文字\"}}}}",
+     "args": {}
+    }
+   ],
+   "outcomes": [
+    {
+     "result": {
+      "userid": "u1",
+      "username": "u1",
+      "is_channel_admin": false,
+      "channel": "微信",
+      "source": "wechat-test",
+      "text": "引用文字",
+      "date": null,
+      "action": 0,
+      "is_callback": false,
+      "message_id": null,
+      "chat_id": null,
+      "reply_to_message_id": null,
+      "callback_query": null,
+      "images": null,
+      "audio_refs": null,
+      "files": null,
+      "callback_data": null
+     }
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "bot-quote-image",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "WECHAT_MODE": "bot",
+      "WECHAT_BOT_ID": "fake-bot",
+      "WECHAT_BOT_SECRET": "fake-secret",
+      "WECHAT_ADMINS": "admin1",
+      "WECHAT_BOT_CHAT_ID": "user:owner"
+     },
+     "body": "{\"body\": {\"msgtype\": \"event\", \"from\": {\"userid\": \"u1\"}, \"quote\": {\"msgtype\": \"image\", \"image\": {\"url\": \"https://wx.example/q\"}}}}",
+     "args": {}
+    }
+   ],
+   "outcomes": [
+    {
+     "result": {
+      "userid": "u1",
+      "username": "u1",
+      "is_channel_admin": false,
+      "channel": "微信",
+      "source": "wechat-test",
+      "text": "",
+      "date": null,
+      "action": 0,
+      "is_callback": false,
+      "message_id": null,
+      "chat_id": null,
+      "reply_to_message_id": null,
+      "callback_query": null,
+      "images": [
+       {
+        "ref": "wxbot://image/eyJ1cmwiOiAiaHR0cHM6Ly93eC5leGFtcGxlL3EiLCAiYWVza2V5IjogbnVsbCwgIm1pbWVfdHlwZSI6IG51bGx9",
+        "name": null,
+        "mime_type": null,
+        "size": null
+       }
+      ],
+      "audio_refs": null,
+      "files": null,
+      "callback_data": null
+     }
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "bot-command-non-admin",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "WECHAT_MODE": "bot",
+      "WECHAT_BOT_ID": "fake-bot",
+      "WECHAT_BOT_SECRET": "fake-secret",
+      "WECHAT_ADMINS": "admin1",
+      "WECHAT_BOT_CHAT_ID": "user:owner"
+     },
+     "body": "{\"body\": {\"msgtype\": \"text\", \"from\": {\"userid\": \"u9\"}, \"text\": {\"content\": \"/sites\"}}}",
+     "args": {}
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0,
+   "replies": [
+    {
+     "title": "只有管理员才有权限执行此命令",
+     "userid": "u9"
+    }
+   ]
+  },
+  {
+   "name": "bot-command-owner",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "WECHAT_MODE": "bot",
+      "WECHAT_BOT_ID": "fake-bot",
+      "WECHAT_BOT_SECRET": "fake-secret",
+      "WECHAT_ADMINS": "admin1",
+      "WECHAT_BOT_CHAT_ID": "user:owner"
+     },
+     "body": "{\"body\": {\"msgtype\": \"text\", \"from\": {\"userid\": \"owner\"}, \"text\": {\"content\": \"/sites\"}}}",
+     "args": {}
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0,
+   "replies": [
+    {
+     "title": "只有管理员才有权限执行此命令",
+     "userid": "owner"
+    }
+   ]
+  },
+  {
+   "name": "bot-empty",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "WECHAT_MODE": "bot",
+      "WECHAT_BOT_ID": "fake-bot",
+      "WECHAT_BOT_SECRET": "fake-secret",
+      "WECHAT_ADMINS": "admin1",
+      "WECHAT_BOT_CHAT_ID": "user:owner"
+     },
+     "body": "{\"body\": {\"msgtype\": \"text\", \"from\": {\"userid\": \"u1\"}, \"text\": {\"content\": \"@机器人\"}}}",
+     "args": {}
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "bot-double-encoded",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "WECHAT_MODE": "bot",
+      "WECHAT_BOT_ID": "fake-bot",
+      "WECHAT_BOT_SECRET": "fake-secret",
+      "WECHAT_ADMINS": "admin1",
+      "WECHAT_BOT_CHAT_ID": "user:owner"
+     },
+     "body": "\"{\\\"body\\\": {\\\"msgtype\\\": \\\"text\\\", \\\"from\\\": {\\\"userid\\\": \\\"u1\\\"}, \\\"text\\\": {\\\"content\\\": \\\"\\\\u53cc\\\\u91cd\\\\u7f16\\\\u7801\\\"}}}\"",
+     "args": {}
+    }
+   ],
+   "outcomes": [
+    {
+     "result": {
+      "userid": "u1",
+      "username": "u1",
+      "is_channel_admin": false,
+      "channel": "微信",
+      "source": "wechat-test",
+      "text": "双重编码",
+      "date": null,
+      "action": 0,
+      "is_callback": false,
+      "message_id": null,
+      "chat_id": null,
+      "reply_to_message_id": null,
+      "callback_query": null,
+      "images": null,
+      "audio_refs": null,
+      "files": null,
+      "callback_data": null
+     }
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "bot-invalid-json",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "WECHAT_MODE": "bot",
+      "WECHAT_BOT_ID": "fake-bot",
+      "WECHAT_BOT_SECRET": "fake-secret",
+      "WECHAT_ADMINS": "admin1",
+      "WECHAT_BOT_CHAT_ID": "user:owner"
+     },
+     "body": "{not json",
+     "args": {}
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "bot-list-json",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "WECHAT_MODE": "bot",
+      "WECHAT_BOT_ID": "fake-bot",
+      "WECHAT_BOT_SECRET": "fake-secret",
+      "WECHAT_ADMINS": "admin1",
+      "WECHAT_BOT_CHAT_ID": "user:owner"
+     },
+     "body": "[1, 2]",
+     "args": {}
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  }
+ ]
+}

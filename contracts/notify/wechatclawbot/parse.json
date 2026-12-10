@@ -1,0 +1,448 @@
+{
+ "meta": {
+  "generator": "scripts/export_notify_contract.py",
+  "schema_version": 1,
+  "git": {
+   "sha": "4a7a36160caf57d18629f8bf086338598bc56e84",
+   "dirty": false
+  },
+  "versions": {
+   "python": "3.14.10",
+   "requests": "2.34.2",
+   "urllib3": "2.8.0",
+   "pycryptodome": "3.23.0",
+   "telegramify-markdown": "1.2.0",
+   "pydantic": "2.13.4"
+  },
+  "placeholders": {
+   "{mock}": "本地 mock 服务基址",
+   "{boundary}": "multipart 边界",
+   "{tmp}": "导出临时目录",
+   "{user_agent}": "系统 USER_AGENT 设置值（含宿主信息）"
+  },
+  "corpus": "notify/wechatclawbot/parse",
+  "count": 3,
+  "requests": 0
+ },
+ "scenarios": [
+  {
+   "name": "parse-sequence",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "WECHATCLAWBOT_ADMINS": "adm",
+      "WECHATCLAWBOT_DEFAULT_TARGET": "owner"
+     },
+     "body": "{\"__channel__\": \"wechatclawbot\", \"userid\": \"u1\", \"username\": \"小一\", \"text\": \" 你好 \", \"message_id\": \"m1\", \"chat_id\": \"c1\"}"
+    },
+    {
+     "op": "parse",
+     "config": {
+      "WECHATCLAWBOT_ADMINS": "adm",
+      "WECHATCLAWBOT_DEFAULT_TARGET": "owner"
+     },
+     "body": "{\"userid\": \"u1\", \"text\": \"重复\", \"message_id\": \"m1\"}"
+    },
+    {
+     "op": "parse",
+     "config": {
+      "WECHATCLAWBOT_ADMINS": "adm",
+      "WECHATCLAWBOT_DEFAULT_TARGET": "owner"
+     },
+     "body": "{\"userid\": \"u2\", \"text\": \"无消息 ID\"}"
+    },
+    {
+     "op": "parse",
+     "config": {
+      "WECHATCLAWBOT_ADMINS": "adm",
+      "WECHATCLAWBOT_DEFAULT_TARGET": "owner"
+     },
+     "body": "{\"userid\": \"u2\", \"text\": \"无消息 ID\"}"
+    },
+    {
+     "op": "parse",
+     "config": {
+      "WECHATCLAWBOT_ADMINS": "adm",
+      "WECHATCLAWBOT_DEFAULT_TARGET": "owner"
+     },
+     "body": "{\"__channel__\": \"telegram\", \"userid\": \"u3\", \"text\": \"别的渠道\"}"
+    },
+    {
+     "op": "parse",
+     "config": {
+      "WECHATCLAWBOT_ADMINS": "adm",
+      "WECHATCLAWBOT_DEFAULT_TARGET": "owner"
+     },
+     "body": "{\"userid\": \" \", \"text\": \"无用户\"}"
+    },
+    {
+     "op": "parse",
+     "config": {
+      "WECHATCLAWBOT_ADMINS": "adm",
+      "WECHATCLAWBOT_DEFAULT_TARGET": "owner"
+     },
+     "body": "{\"userid\": \"u4\", \"text\": \"\"}"
+    },
+    {
+     "op": "parse",
+     "config": {
+      "WECHATCLAWBOT_ADMINS": "adm",
+      "WECHATCLAWBOT_DEFAULT_TARGET": "owner"
+     },
+     "body": "{\"userid\": \"u5\", \"text\": \"/sites\", \"message_id\": 5}"
+    },
+    {
+     "op": "parse",
+     "config": {
+      "WECHATCLAWBOT_ADMINS": "adm",
+      "WECHATCLAWBOT_DEFAULT_TARGET": "owner"
+     },
+     "body": "{\"userid\": \"adm\", \"text\": \"/sites\", \"message_id\": 6}"
+    },
+    {
+     "op": "parse",
+     "config": {
+      "WECHATCLAWBOT_ADMINS": "adm",
+      "WECHATCLAWBOT_DEFAULT_TARGET": "owner"
+     },
+     "body": "{\"userid\": \"owner\", \"text\": \"CALLBACK: /subscribe\", \"message_id\": 7}"
+    },
+    {
+     "op": "parse",
+     "config": {
+      "WECHATCLAWBOT_ADMINS": "adm",
+      "WECHATCLAWBOT_DEFAULT_TARGET": "owner"
+     },
+     "body": "{\"userid\": \"u6\", \"text\": \"CALLBACK:/subscribe\", \"message_id\": 8}"
+    },
+    {
+     "op": "parse",
+     "config": {
+      "WECHATCLAWBOT_ADMINS": "adm",
+      "WECHATCLAWBOT_DEFAULT_TARGET": "owner"
+     },
+     "body": "{\"userid\": 7, \"username\": \"\", \"images\": [\"wxclaw://image/abc\", {\"url\": \"https://x/i.png\", \"filename\": \"i.png\", \"content_type\": \"image/png\", \"size\": \"12\"}, {\"name\": \"no-ref\"}], \"audio_refs\": \"wxclaw://voice/v\", \"files\": [{\"ref\": \"wxclaw://file/f\", \"name\": \"f.txt\", \"size\": \"bad\"}, \"skip\", {\"file_url\": \"https://x/f2\"}], \"message_id\": 9}"
+    },
+    {
+     "op": "parse",
+     "config": {
+      "WECHATCLAWBOT_ADMINS": "adm",
+      "WECHATCLAWBOT_DEFAULT_TARGET": "owner"
+     },
+     "body": "{\"userid\": \"u8\", \"audio_refs\": [\" \", null], \"message_id\": 10}"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": {
+      "userid": "u1",
+      "username": "小一",
+      "is_channel_admin": false,
+      "channel": "微信ClawBot",
+      "source": "clawbot-test",
+      "text": "你好",
+      "date": null,
+      "action": 0,
+      "is_callback": false,
+      "message_id": "m1",
+      "chat_id": "c1",
+      "reply_to_message_id": null,
+      "callback_query": null,
+      "images": null,
+      "audio_refs": null,
+      "files": null,
+      "callback_data": null
+     }
+    },
+    {
+     "result": null
+    },
+    {
+     "result": {
+      "userid": "u2",
+      "username": "u2",
+      "is_channel_admin": false,
+      "channel": "微信ClawBot",
+      "source": "clawbot-test",
+      "text": "无消息 ID",
+      "date": null,
+      "action": 0,
+      "is_callback": false,
+      "message_id": null,
+      "chat_id": null,
+      "reply_to_message_id": null,
+      "callback_query": null,
+      "images": null,
+      "audio_refs": null,
+      "files": null,
+      "callback_data": null
+     }
+    },
+    {
+     "result": {
+      "userid": "u2",
+      "username": "u2",
+      "is_channel_admin": false,
+      "channel": "微信ClawBot",
+      "source": "clawbot-test",
+      "text": "无消息 ID",
+      "date": null,
+      "action": 0,
+      "is_callback": false,
+      "message_id": null,
+      "chat_id": null,
+      "reply_to_message_id": null,
+      "callback_query": null,
+      "images": null,
+      "audio_refs": null,
+      "files": null,
+      "callback_data": null
+     }
+    },
+    {
+     "result": null
+    },
+    {
+     "result": null
+    },
+    {
+     "result": null
+    },
+    {
+     "result": null
+    },
+    {
+     "result": {
+      "userid": "adm",
+      "username": "adm",
+      "is_channel_admin": true,
+      "channel": "微信ClawBot",
+      "source": "clawbot-test",
+      "text": "/sites",
+      "date": null,
+      "action": 0,
+      "is_callback": false,
+      "message_id": 6,
+      "chat_id": null,
+      "reply_to_message_id": null,
+      "callback_query": null,
+      "images": null,
+      "audio_refs": null,
+      "files": null,
+      "callback_data": null
+     }
+    },
+    {
+     "result": {
+      "userid": "owner",
+      "username": "owner",
+      "is_channel_admin": true,
+      "channel": "微信ClawBot",
+      "source": "clawbot-test",
+      "text": "CALLBACK: /subscribe",
+      "date": null,
+      "action": 0,
+      "is_callback": false,
+      "message_id": 7,
+      "chat_id": null,
+      "reply_to_message_id": null,
+      "callback_query": null,
+      "images": null,
+      "audio_refs": null,
+      "files": null,
+      "callback_data": null
+     }
+    },
+    {
+     "result": null
+    },
+    {
+     "result": {
+      "userid": "7",
+      "username": "7",
+      "is_channel_admin": false,
+      "channel": "微信ClawBot",
+      "source": "clawbot-test",
+      "text": "",
+      "date": null,
+      "action": 0,
+      "is_callback": false,
+      "message_id": 9,
+      "chat_id": null,
+      "reply_to_message_id": null,
+      "callback_query": null,
+      "images": [
+       {
+        "ref": "wxclaw://image/abc",
+        "name": null,
+        "mime_type": null,
+        "size": null
+       },
+       {
+        "ref": "https://x/i.png",
+        "name": "i.png",
+        "mime_type": "image/png",
+        "size": 12
+       }
+      ],
+      "audio_refs": [
+       "wxclaw://voice/v"
+      ],
+      "files": [
+       {
+        "ref": "wxclaw://file/f",
+        "name": "f.txt",
+        "mime_type": null,
+        "size": null
+       },
+       {
+        "ref": "https://x/f2",
+        "name": null,
+        "mime_type": null,
+        "size": null
+       }
+      ],
+      "callback_data": null
+     }
+    },
+    {
+     "result": {
+      "userid": "u8",
+      "username": "u8",
+      "is_channel_admin": false,
+      "channel": "微信ClawBot",
+      "source": "clawbot-test",
+      "text": "",
+      "date": null,
+      "action": 0,
+      "is_callback": false,
+      "message_id": 10,
+      "chat_id": null,
+      "reply_to_message_id": null,
+      "callback_query": null,
+      "images": null,
+      "audio_refs": [
+       "None"
+      ],
+      "files": null,
+      "callback_data": null
+     }
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0,
+   "replies": [
+    {
+     "title": "只有管理员才有权限执行此命令",
+     "userid": "u5"
+    },
+    {
+     "title": "只有管理员才有权限执行此命令",
+     "userid": "u6"
+    }
+   ]
+  },
+  {
+   "name": "parse-invalid",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "WECHATCLAWBOT_ADMINS": "adm",
+      "WECHATCLAWBOT_DEFAULT_TARGET": "owner"
+     },
+     "body": "{bad"
+    },
+    {
+     "op": "parse",
+     "config": {
+      "WECHATCLAWBOT_ADMINS": "adm",
+      "WECHATCLAWBOT_DEFAULT_TARGET": "owner"
+     },
+     "body": "[]"
+    },
+    {
+     "op": "parse",
+     "config": {
+      "WECHATCLAWBOT_ADMINS": "adm",
+      "WECHATCLAWBOT_DEFAULT_TARGET": "owner"
+     },
+     "body": "\"{\\\"userid\\\": \\\"u1\\\", \\\"text\\\": \\\"\\\\u53cc\\\\u91cd\\\"}\""
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    },
+    {
+     "result": null
+    },
+    {
+     "result": {
+      "userid": "u1",
+      "username": "u1",
+      "is_channel_admin": false,
+      "channel": "微信ClawBot",
+      "source": "clawbot-test",
+      "text": "双重",
+      "date": null,
+      "action": 0,
+      "is_callback": false,
+      "message_id": null,
+      "chat_id": null,
+      "reply_to_message_id": null,
+      "callback_query": null,
+      "images": null,
+      "audio_refs": null,
+      "files": null,
+      "callback_data": null
+     }
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "parse-no-admins",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {},
+     "body": "{\"userid\": \"u1\", \"text\": \"/sites\"}"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": {
+      "userid": "u1",
+      "username": "u1",
+      "is_channel_admin": false,
+      "channel": "微信ClawBot",
+      "source": "clawbot-test",
+      "text": "/sites",
+      "date": null,
+      "action": 0,
+      "is_callback": false,
+      "message_id": null,
+      "chat_id": null,
+      "reply_to_message_id": null,
+      "callback_query": null,
+      "images": null,
+      "audio_refs": null,
+      "files": null,
+      "callback_data": null
+     }
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  }
+ ]
+}

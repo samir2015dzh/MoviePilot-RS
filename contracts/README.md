@@ -5,7 +5,7 @@ Rust 版的验收基准：接口、识别与过滤结果、数据库结构都要
 `scripts/export_config_contract.py`、`log/` 与 `http/` 由本仓 `scripts/export_log_http_contract.py`、`auth/` 由本仓
 `scripts/export_auth_contract.py`、`events/`、`scheduler/`、`outbox/` 与 `fsworker/` 由本仓
 `scripts/export_runtime_contract.py`、`api/` 由本仓 `scripts/export_api_contract.py`、`sort/` 由本仓
-`scripts/export_sort_contract.py` 在 Python 仓环境中运行生成，
+`scripts/export_sort_contract.py`、`notify/` 由本仓 `scripts/export_notify_contract.py` 在 Python 仓环境中运行生成，
 其余由 Python 仓的 `scripts/rewrite/` 生成。
 Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目录内的 JSON 必须来自同一提交（`scripts/check_contracts.py` 校验）。
 
@@ -33,6 +33,13 @@ Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目
 | `fsworker/protocol.json` | 在临时目录树（21 项：文件、非 UTF-8 文件名、符号链接、循环链接）上运行真实 `fsworker.py`：101 段输入（含错误 JSON、类型错误、代理项、空字符、超长整数、深层嵌套、BOM）与 102 行规范化输出、执行后的根目录 | 同上 | 4a7a361 |
 | `api/static.json` | 只读接口用到的 Python 静态数据：版本号；设置合同（210 项定义、`value_schema`、分组、分组与键别名）；敏感键判断与脱敏/摘要/`revision` 样例；pydantic 与 `repr` 浮点格式；模块目录（启用方式、选择器、可否开关）；内置媒体来源；存储目录与旧版存储 ID；默认分类策略；规则语法与规则组用途默认值；系统配置键与公开键 | 本仓 `export_api_contract.py` | 4a7a361 |
 | `sort/cases.json` | 资源排序与种子纯规则：`TorrentHelper.sort_torrents` 与 `sort_group_torrents`（7 组）、`TorrentInfo.get_free_string`（19 组）、`TorrentInfo.pub_minutes`（11 组，固定时钟）、`TorrentHelper.match_season_episodes`（13 组） | 本仓 `export_sort_contract.py` | 4a7a361 |
+| `notify/wechat/crypto.json` | 企业微信回调加解密向量：签名（5）、PKCS#7（6）、加密（5，注入随机前缀）、解密（12）、URL 验证（4）、非法密钥（5） | 本仓 `export_notify_contract.py` | 4a7a361 |
+| `notify/wechat/client.json` | 企业微信自建应用客户端 26 个场景、84 个请求：令牌获取与缓存过期、文本/图文/原生图片/文件发送、errcode 重试、素材下载、菜单 | 同上 | 4a7a361 |
+| `notify/wechat/parse.json` | 37 个回调解析场景：应用模式加密 XML（验签、解密、事件、图片、语音、管理员命令）与智能机器人 JSON 回调 | 同上 | 4a7a361 |
+| `notify/telegram/client.json` | Telegram 客户端 35 个场景、105 个请求：MarkdownV2/HTML/纯文本、按钮、海报与降级、长消息分块、429 冷却、话题与会话映射、文件、命令、更新处理；附 `standardize` 对照表（`markdown`） | 同上 | 4a7a361 |
+| `notify/telegram/parse.json` | 25 个入站解析场景：消息、按钮回调、实体链接、附件、管理员与白名单 | 同上 | 4a7a361 |
+| `notify/wechatclawbot/client.json` | 微信 ClawBot（iLink）22 个场景、97 个请求：报文候选回退、媒体上传与 AES-128-ECB 加密、二维码登录、轮询解析、附件下载解密、目标选择 | 同上 | 4a7a361 |
+| `notify/wechatclawbot/parse.json` | 3 个入站解析场景（17 步）：去重、管理员命令、附件规整 | 同上 | 4a7a361 |
 
 每个 JSON 文件自带元数据（openapi.json 在 `x-moviepilot-export`，其余在 `meta`）：生成脚本、git sha、Python 版本和关键依赖版本，不含时间戳，键稳定排序；同一提交重复导出逐字节一致。字段说明见各文件的 `fields`/`meta_fields`/`result_fields` 和 Python 仓 `docs/development-setup.md` §6.4。
 
@@ -51,6 +58,13 @@ c67684a 与 00a69a6 之间只加了结构基线脚本、一个清理迁移和 `M
   `fsworker/protocol.json` 的输出行已规范化：根目录写成 `<root>`，设备号、inode、ctime 置零，目录与符号链接的时间和大小置零
   （Rust 测试做同样的规范化）。cron 序列在夏令时空档里 Python 返回“虚构”的墙上时间，Rust 测试按瞬时比较。
 - **HTTP 解码**：Python 用 chardet，Rust 用 chardetng；夹具只要求解码文本一致，编码名只比对 UTF-8/BOM 判定（兼容模式下 chardet 置信度低于 0.8 的样例除外，见 `mp-http::decode`）。
+- **消息渠道**（`notify/`）：目录按渠道分（`notify/<渠道>/client.json` 为 HTTP 回放场景，`parse.json` 为入站解析，企业微信另有 `crypto.json`）。
+  场景字段：`responses` 是 mock 依次返回的响应（`json`/`text`/`body_b64`、`status`、`headers`、`drop` 表示断开连接），`steps` 是调用序列，
+  `outcomes` 是逐步返回值或异常，`requests` 是 Python 实际发出的请求（只记录 `content-type`、`accept`、`user-agent`、`authorization`、
+  `authorizationtype`、`x-wechat-uin` 请求头），`sleeps` 是重试与冷却等待，`logs` 是 warning 及以上日志，`unused_responses` 必须为 0。
+  占位符：`{mock}` mock 基址、`{boundary}` multipart 边界、`{tmp}` 临时目录、`{user_agent}` 系统 UA。Rust 测试（`crates/mp-notify/tests/`）
+  只规整这些本质上不确定的部分：`python-` 开头的库默认 UA 与库默认 `Accept` 不比较，`ConnectionError:` 之后的底层错误描述统一为 `<transport>`。
+  全部令牌、密钥都是固定假值，不连真实企业微信或 Telegram。
 
 ## 重新导出
 
@@ -95,6 +109,13 @@ c67684a 与 00a69a6 之间只加了结构基线脚本、一个清理迁移和 `M
 ```bash
 /path/to/MoviePilot/.venv/bin/python scripts/export_sort_contract.py \
   --python-repo /path/to/MoviePilot --output-dir contracts/sort
+```
+
+消息渠道契约（同上；只连脚本自起的本地 mock，子进程以 `-I -B -X utf8` 运行，重复导出逐字节一致）：
+
+```bash
+/path/to/MoviePilot/.venv/bin/python scripts/export_notify_contract.py \
+  --python-repo /path/to/MoviePilot --output-dir contracts/notify
 ```
 
 `docs/api-coverage.json`（Rust 版已实现接口清单）不在本目录：它由 `crates/mp-api/tests/readonly_http.rs`

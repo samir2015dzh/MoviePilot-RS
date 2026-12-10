@@ -1,0 +1,3272 @@
+{
+ "meta": {
+  "generator": "scripts/export_notify_contract.py",
+  "schema_version": 1,
+  "git": {
+   "sha": "4a7a36160caf57d18629f8bf086338598bc56e84",
+   "dirty": false
+  },
+  "versions": {
+   "python": "3.14.10",
+   "requests": "2.34.2",
+   "urllib3": "2.8.0",
+   "pycryptodome": "3.23.0",
+   "telegramify-markdown": "1.2.0",
+   "pydantic": "2.13.4"
+  },
+  "placeholders": {
+   "{mock}": "本地 mock 服务基址",
+   "{boundary}": "multipart 边界",
+   "{tmp}": "导出临时目录",
+   "{user_agent}": "系统 USER_AGENT 设置值（含宿主信息）"
+  },
+  "corpus": "notify/wechat/client",
+  "count": 26,
+  "requests": 84
+ },
+ "scenarios": [
+  {
+   "name": "init-token-and-send-text",
+   "responses": [
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok",
+      "access_token": "fake-access-token-1",
+      "expires_in": 7200
+     }
+    },
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "op": "new",
+     "config": {
+      "WECHAT_CORPID": "wwfakecorp0001",
+      "WECHAT_APP_SECRET": "fake-app-secret",
+      "WECHAT_APP_ID": "1000002",
+      "WECHAT_PROXY": "{mock}"
+     }
+    },
+    {
+     "op": "send_msg",
+     "title": "下载完成",
+     "text": "流浪地球2\n\n已入库",
+     "link": "https://mp.example/x"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    },
+    {
+     "result": true
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/cgi-bin/gettoken",
+     "query": [
+      [
+       "corpid",
+       "wwfakecorp0001"
+      ],
+      [
+       "corpsecret",
+       "fake-app-secret"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": ""
+    },
+    {
+     "method": "POST",
+     "path": "/cgi-bin/message/send",
+     "query": [
+      [
+       "access_token",
+       "fake-access-token-1"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": "{\"touser\": \"@all\", \"msgtype\": \"text\", \"agentid\": \"1000002\", \"text\": {\"content\": \"下载完成\\n流浪地球2\\n已入库\\n点击查看：https://mp.example/x\"}, \"safe\": 0, \"enable_id_trans\": 0, \"enable_duplicate_check\": 0}"
+    }
+   ],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "send-text-to-user-no-title",
+   "responses": [
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok",
+      "access_token": "fake-access-token-1",
+      "expires_in": 7200
+     }
+    },
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "op": "new",
+     "config": {
+      "WECHAT_CORPID": "wwfakecorp0001",
+      "WECHAT_APP_SECRET": "fake-app-secret",
+      "WECHAT_APP_ID": "1000002",
+      "WECHAT_PROXY": "{mock}"
+     }
+    },
+    {
+     "op": "send_msg",
+     "title": null,
+     "text": "只有正文",
+     "userid": "zhangsan"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    },
+    {
+     "result": true
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/cgi-bin/gettoken",
+     "query": [
+      [
+       "corpid",
+       "wwfakecorp0001"
+      ],
+      [
+       "corpsecret",
+       "fake-app-secret"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": ""
+    },
+    {
+     "method": "POST",
+     "path": "/cgi-bin/message/send",
+     "query": [
+      [
+       "access_token",
+       "fake-access-token-1"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": "{\"touser\": \"zhangsan\", \"msgtype\": \"text\", \"agentid\": \"1000002\", \"text\": {\"content\": \"只有正文\"}, \"safe\": 0, \"enable_id_trans\": 0, \"enable_duplicate_check\": 0}"
+    }
+   ],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "send-title-only-and-empty",
+   "responses": [
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok",
+      "access_token": "fake-access-token-1",
+      "expires_in": 7200
+     }
+    },
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "op": "new",
+     "config": {
+      "WECHAT_CORPID": "wwfakecorp0001",
+      "WECHAT_APP_SECRET": "fake-app-secret",
+      "WECHAT_APP_ID": "1000002",
+      "WECHAT_PROXY": "{mock}"
+     }
+    },
+    {
+     "op": "send_msg",
+     "title": "仅标题"
+    },
+    {
+     "op": "send_msg",
+     "title": null,
+     "text": null
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    },
+    {
+     "result": true
+    },
+    {
+     "result": false
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/cgi-bin/gettoken",
+     "query": [
+      [
+       "corpid",
+       "wwfakecorp0001"
+      ],
+      [
+       "corpsecret",
+       "fake-app-secret"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": ""
+    },
+    {
+     "method": "POST",
+     "path": "/cgi-bin/message/send",
+     "query": [
+      [
+       "access_token",
+       "fake-access-token-1"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": "{\"touser\": \"@all\", \"msgtype\": \"text\", \"agentid\": \"1000002\", \"text\": {\"content\": \"仅标题\"}, \"safe\": 0, \"enable_id_trans\": 0, \"enable_duplicate_check\": 0}"
+    }
+   ],
+   "sleeps": [],
+   "logs": [
+    [
+     "error",
+     "消息标题和内容不能都为空"
+    ]
+   ],
+   "unused_responses": 0
+  },
+  {
+   "name": "send-long-text-split",
+   "responses": [
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok",
+      "access_token": "fake-access-token-1",
+      "expires_in": 7200
+     }
+    },
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok"
+     }
+    },
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok"
+     }
+    },
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok"
+     }
+    },
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok"
+     }
+    },
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok"
+     }
+    },
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok"
+     }
+    },
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok"
+     }
+    },
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "op": "new",
+     "config": {
+      "WECHAT_CORPID": "wwfakecorp0001",
+      "WECHAT_APP_SECRET": "fake-app-secret",
+      "WECHAT_APP_ID": "1000002",
+      "WECHAT_PROXY": "{mock}"
+     }
+    },
+    {
+     "op": "send_msg",
+     "title": "长消息",
+     "text": "第1行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第2行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第3行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第4行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第5行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第6行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第7行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第8行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第9行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第10行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第11行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第12行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第13行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第14行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第15行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第16行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第17行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第18行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第19行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第20行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第21行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第22行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第23行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第24行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第25行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第26行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第27行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第28行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第29行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第30行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第31行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第32行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第33行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第34行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第35行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第36行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第37行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第38行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第39行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第40行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第41行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第42行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第43行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第44行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第45行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第46行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第47行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第48行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第49行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    },
+    {
+     "result": true
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/cgi-bin/gettoken",
+     "query": [
+      [
+       "corpid",
+       "wwfakecorp0001"
+      ],
+      [
+       "corpsecret",
+       "fake-app-secret"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": ""
+    },
+    {
+     "method": "POST",
+     "path": "/cgi-bin/message/send",
+     "query": [
+      [
+       "access_token",
+       "fake-access-token-1"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": "{\"touser\": \"@all\", \"msgtype\": \"text\", \"agentid\": \"1000002\", \"text\": {\"content\": \"长消息\\n第1行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第2行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第3行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第4行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第5行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第6行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第7行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第8行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第9行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第10行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第11行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第12行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第13行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第14行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第15行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第16行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第17行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第18行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第19行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第20行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第21行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第22行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\"}, \"safe\": 0, \"enable_id_trans\": 0, \"enable_duplicate_check\": 0}"
+    },
+    {
+     "method": "POST",
+     "path": "/cgi-bin/message/send",
+     "query": [
+      [
+       "access_token",
+       "fake-access-token-1"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": "{\"touser\": \"@all\", \"msgtype\": \"text\", \"agentid\": \"1000002\", \"text\": {\"content\": \"第23行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第24行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第25行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第26行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第27行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第28行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第29行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第30行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第31行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第32行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第33行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第34行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第35行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第36行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第37行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第38行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第39行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第40行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第41行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第42行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第43行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第44行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\"}, \"safe\": 0, \"enable_id_trans\": 0, \"enable_duplicate_check\": 0}"
+    },
+    {
+     "method": "POST",
+     "path": "/cgi-bin/message/send",
+     "query": [
+      [
+       "access_token",
+       "fake-access-token-1"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": "{\"touser\": \"@all\", \"msgtype\": \"text\", \"agentid\": \"1000002\", \"text\": {\"content\": \"第45行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第46行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第47行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第48行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第49行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\"}, \"safe\": 0, \"enable_id_trans\": 0, \"enable_duplicate_check\": 0}"
+    },
+    {
+     "method": "POST",
+     "path": "/cgi-bin/message/send",
+     "query": [
+      [
+       "access_token",
+       "fake-access-token-1"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": "{\"touser\": \"@all\", \"msgtype\": \"text\", \"agentid\": \"1000002\", \"text\": {\"content\": \"超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长\"}, \"safe\": 0, \"enable_id_trans\": 0, \"enable_duplicate_check\": 0}"
+    },
+    {
+     "method": "POST",
+     "path": "/cgi-bin/message/send",
+     "query": [
+      [
+       "access_token",
+       "fake-access-token-1"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": "{\"touser\": \"@all\", \"msgtype\": \"text\", \"agentid\": \"1000002\", \"text\": {\"content\": \"单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行\"}, \"safe\": 0, \"enable_id_trans\": 0, \"enable_duplicate_check\": 0}"
+    },
+    {
+     "method": "POST",
+     "path": "/cgi-bin/message/send",
+     "query": [
+      [
+       "access_token",
+       "fake-access-token-1"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": "{\"touser\": \"@all\", \"msgtype\": \"text\", \"agentid\": \"1000002\", \"text\": {\"content\": \"超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长\"}, \"safe\": 0, \"enable_id_trans\": 0, \"enable_duplicate_check\": 0}"
+    },
+    {
+     "method": "POST",
+     "path": "/cgi-bin/message/send",
+     "query": [
+      [
+       "access_token",
+       "fake-access-token-1"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": "{\"touser\": \"@all\", \"msgtype\": \"text\", \"agentid\": \"1000002\", \"text\": {\"content\": \"单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行\"}, \"safe\": 0, \"enable_id_trans\": 0, \"enable_duplicate_check\": 0}"
+    },
+    {
+     "method": "POST",
+     "path": "/cgi-bin/message/send",
+     "query": [
+      [
+       "access_token",
+       "fake-access-token-1"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": "{\"touser\": \"@all\", \"msgtype\": \"text\", \"agentid\": \"1000002\", \"text\": {\"content\": \"超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行超长单行\"}, \"safe\": 0, \"enable_id_trans\": 0, \"enable_duplicate_check\": 0}"
+    }
+   ],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "send-chunk-failure-stops",
+   "responses": [
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok",
+      "access_token": "fake-access-token-1",
+      "expires_in": 7200
+     }
+    },
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok"
+     }
+    },
+    {
+     "json": {
+      "errcode": 45009,
+      "errmsg": "api freq out of limit"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "op": "new",
+     "config": {
+      "WECHAT_CORPID": "wwfakecorp0001",
+      "WECHAT_APP_SECRET": "fake-app-secret",
+      "WECHAT_APP_ID": "1000002",
+      "WECHAT_PROXY": "{mock}"
+     }
+    },
+    {
+     "op": "send_msg",
+     "title": "长消息",
+     "text": "第1行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第2行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第3行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第4行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第5行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第6行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第7行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第8行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第9行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第10行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第11行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第12行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第13行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第14行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第15行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第16行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第17行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第18行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第19行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第20行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第21行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第22行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第23行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第24行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第25行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第26行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第27行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第28行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第29行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第30行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第31行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第32行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第33行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第34行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第35行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第36行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第37行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第38行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第39行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第40行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第41行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第42行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第43行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第44行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第45行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第46行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第47行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第48行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\n第49行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    },
+    {
+     "result": false
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/cgi-bin/gettoken",
+     "query": [
+      [
+       "corpid",
+       "wwfakecorp0001"
+      ],
+      [
+       "corpsecret",
+       "fake-app-secret"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": ""
+    },
+    {
+     "method": "POST",
+     "path": "/cgi-bin/message/send",
+     "query": [
+      [
+       "access_token",
+       "fake-access-token-1"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": "{\"touser\": \"@all\", \"msgtype\": \"text\", \"agentid\": \"1000002\", \"text\": {\"content\": \"长消息\\n第1行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第2行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第3行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第4行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第5行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第6行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第7行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第8行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第9行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第10行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第11行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第12行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第13行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第14行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第15行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第16行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第17行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第18行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第19行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第20行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第21行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第22行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\"}, \"safe\": 0, \"enable_id_trans\": 0, \"enable_duplicate_check\": 0}"
+    },
+    {
+     "method": "POST",
+     "path": "/cgi-bin/message/send",
+     "query": [
+      [
+       "access_token",
+       "fake-access-token-1"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": "{\"touser\": \"@all\", \"msgtype\": \"text\", \"agentid\": \"1000002\", \"text\": {\"content\": \"第23行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第24行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第25行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第26行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第27行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第28行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第29行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第30行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第31行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第32行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第33行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第34行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第35行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第36行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第37行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第38行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第39行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第40行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第41行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第42行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第43行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\\n第44行：这是一段用于测试企业微信消息按字节拆分的较长中文内容。\"}, \"safe\": 0, \"enable_id_trans\": 0, \"enable_duplicate_check\": 0}"
+    }
+   ],
+   "sleeps": [],
+   "logs": [
+    [
+     "error",
+     "发送请求失败，错误信息：api freq out of limit"
+    ]
+   ],
+   "unused_responses": 0
+  },
+  {
+   "name": "send-news-image",
+   "responses": [
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok",
+      "access_token": "fake-access-token-1",
+      "expires_in": 7200
+     }
+    },
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok"
+     }
+    },
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "op": "new",
+     "config": {
+      "WECHAT_CORPID": "wwfakecorp0001",
+      "WECHAT_APP_SECRET": "fake-app-secret",
+      "WECHAT_APP_ID": "1000002",
+      "WECHAT_PROXY": "{mock}"
+     }
+    },
+    {
+     "op": "send_msg",
+     "title": "新片上线",
+     "text": "简介\n\n第二段",
+     "image": "https://image.tmdb.org/t/p/w500/a.jpg",
+     "link": "https://mp.example/m/1",
+     "userid": "lisi"
+    },
+    {
+     "op": "send_msg",
+     "title": null,
+     "text": "\n  首行作为标题  \n其余",
+     "image": "https://img.example/b.png"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    },
+    {
+     "result": true
+    },
+    {
+     "result": true
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/cgi-bin/gettoken",
+     "query": [
+      [
+       "corpid",
+       "wwfakecorp0001"
+      ],
+      [
+       "corpsecret",
+       "fake-app-secret"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": ""
+    },
+    {
+     "method": "POST",
+     "path": "/cgi-bin/message/send",
+     "query": [
+      [
+       "access_token",
+       "fake-access-token-1"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": "{\"touser\": \"lisi\", \"msgtype\": \"news\", \"agentid\": \"1000002\", \"news\": {\"articles\": [{\"title\": \"新片上线\", \"description\": \"简介\\n第二段\", \"picurl\": \"https://image.tmdb.org/t/p/w500/a.jpg\", \"url\": \"https://mp.example/m/1\"}]}}"
+    },
+    {
+     "method": "POST",
+     "path": "/cgi-bin/message/send",
+     "query": [
+      [
+       "access_token",
+       "fake-access-token-1"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": "{\"touser\": \"@all\", \"msgtype\": \"news\", \"agentid\": \"1000002\", \"news\": {\"articles\": [{\"title\": \"首行作为标题\", \"description\": \"\\n  首行作为标题  \\n其余\", \"picurl\": \"https://img.example/b.png\", \"url\": null}]}}"
+    }
+   ],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "token-expired-errcode-refresh-retry",
+   "responses": [
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok",
+      "access_token": "fake-access-token-1",
+      "expires_in": 7200
+     }
+    },
+    {
+     "json": {
+      "errcode": 42001,
+      "errmsg": "access_token expired"
+     }
+    },
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok",
+      "access_token": "fake-access-token-2",
+      "expires_in": 7200
+     }
+    },
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "op": "new",
+     "config": {
+      "WECHAT_CORPID": "wwfakecorp0001",
+      "WECHAT_APP_SECRET": "fake-app-secret",
+      "WECHAT_APP_ID": "1000002",
+      "WECHAT_PROXY": "{mock}"
+     }
+    },
+    {
+     "op": "send_msg",
+     "title": "重试",
+     "text": "令牌过期"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    },
+    {
+     "result": true
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/cgi-bin/gettoken",
+     "query": [
+      [
+       "corpid",
+       "wwfakecorp0001"
+      ],
+      [
+       "corpsecret",
+       "fake-app-secret"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": ""
+    },
+    {
+     "method": "POST",
+     "path": "/cgi-bin/message/send",
+     "query": [
+      [
+       "access_token",
+       "fake-access-token-1"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": "{\"touser\": \"@all\", \"msgtype\": \"text\", \"agentid\": \"1000002\", \"text\": {\"content\": \"重试\\n令牌过期\"}, \"safe\": 0, \"enable_id_trans\": 0, \"enable_duplicate_check\": 0}"
+    },
+    {
+     "method": "GET",
+     "path": "/cgi-bin/gettoken",
+     "query": [
+      [
+       "corpid",
+       "wwfakecorp0001"
+      ],
+      [
+       "corpsecret",
+       "fake-app-secret"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": ""
+    },
+    {
+     "method": "POST",
+     "path": "/cgi-bin/message/send",
+     "query": [
+      [
+       "access_token",
+       "fake-access-token-2"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": "{\"touser\": \"@all\", \"msgtype\": \"text\", \"agentid\": \"1000002\", \"text\": {\"content\": \"重试\\n令牌过期\"}, \"safe\": 0, \"enable_id_trans\": 0, \"enable_duplicate_check\": 0}"
+    }
+   ],
+   "sleeps": [
+    [
+     "retry",
+     3
+    ]
+   ],
+   "logs": [
+    [
+     "warning",
+     "access_token 已失效，尝试重新获取 access_token,errcode: 42001, errmsg: access_token expired, 3 秒后重试 ..."
+    ]
+   ],
+   "unused_responses": 0
+  },
+  {
+   "name": "token-invalid-errcode-exhausts-retries",
+   "responses": [
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok",
+      "access_token": "fake-access-token-1",
+      "expires_in": 7200
+     }
+    },
+    {
+     "json": {
+      "errcode": 40014,
+      "errmsg": "invalid access_token"
+     }
+    },
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok",
+      "access_token": "fake-access-token-2",
+      "expires_in": 7200
+     }
+    },
+    {
+     "json": {
+      "errcode": 41001,
+      "errmsg": "access_token missing"
+     }
+    },
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok",
+      "access_token": "fake-access-token-2",
+      "expires_in": 7200
+     }
+    },
+    {
+     "json": {
+      "errcode": 40014,
+      "errmsg": "invalid"
+     }
+    },
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok",
+      "access_token": "fake-access-token-2",
+      "expires_in": 7200
+     }
+    }
+   ],
+   "steps": [
+    {
+     "op": "new",
+     "config": {
+      "WECHAT_CORPID": "wwfakecorp0001",
+      "WECHAT_APP_SECRET": "fake-app-secret",
+      "WECHAT_APP_ID": "1000002",
+      "WECHAT_PROXY": "{mock}"
+     }
+    },
+    {
+     "op": "send_msg",
+     "title": "重试耗尽"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    },
+    {
+     "result": false
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/cgi-bin/gettoken",
+     "query": [
+      [
+       "corpid",
+       "wwfakecorp0001"
+      ],
+      [
+       "corpsecret",
+       "fake-app-secret"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": ""
+    },
+    {
+     "method": "POST",
+     "path": "/cgi-bin/message/send",
+     "query": [
+      [
+       "access_token",
+       "fake-access-token-1"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": "{\"touser\": \"@all\", \"msgtype\": \"text\", \"agentid\": \"1000002\", \"text\": {\"content\": \"重试耗尽\"}, \"safe\": 0, \"enable_id_trans\": 0, \"enable_duplicate_check\": 0}"
+    },
+    {
+     "method": "GET",
+     "path": "/cgi-bin/gettoken",
+     "query": [
+      [
+       "corpid",
+       "wwfakecorp0001"
+      ],
+      [
+       "corpsecret",
+       "fake-app-secret"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": ""
+    },
+    {
+     "method": "POST",
+     "path": "/cgi-bin/message/send",
+     "query": [
+      [
+       "access_token",
+       "fake-access-token-2"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": "{\"touser\": \"@all\", \"msgtype\": \"text\", \"agentid\": \"1000002\", \"text\": {\"content\": \"重试耗尽\"}, \"safe\": 0, \"enable_id_trans\": 0, \"enable_duplicate_check\": 0}"
+    },
+    {
+     "method": "GET",
+     "path": "/cgi-bin/gettoken",
+     "query": [
+      [
+       "corpid",
+       "wwfakecorp0001"
+      ],
+      [
+       "corpsecret",
+       "fake-app-secret"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": ""
+    },
+    {
+     "method": "POST",
+     "path": "/cgi-bin/message/send",
+     "query": [
+      [
+       "access_token",
+       "fake-access-token-2"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": "{\"touser\": \"@all\", \"msgtype\": \"text\", \"agentid\": \"1000002\", \"text\": {\"content\": \"重试耗尽\"}, \"safe\": 0, \"enable_id_trans\": 0, \"enable_duplicate_check\": 0}"
+    },
+    {
+     "method": "GET",
+     "path": "/cgi-bin/gettoken",
+     "query": [
+      [
+       "corpid",
+       "wwfakecorp0001"
+      ],
+      [
+       "corpsecret",
+       "fake-app-secret"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": ""
+    }
+   ],
+   "sleeps": [
+    [
+     "retry",
+     3
+    ],
+    [
+     "retry",
+     6
+    ]
+   ],
+   "logs": [
+    [
+     "warning",
+     "access_token 已失效，尝试重新获取 access_token,errcode: 40014, errmsg: invalid access_token, 3 秒后重试 ..."
+    ],
+    [
+     "warning",
+     "access_token 已失效，尝试重新获取 access_token,errcode: 41001, errmsg: access_token missing, 6 秒后重试 ..."
+    ],
+    [
+     "error",
+     "发送消息块失败：access_token 已失效，尝试重新获取 access_token,errcode: 40014, errmsg: invalid"
+    ]
+   ],
+   "unused_responses": 0
+  },
+  {
+   "name": "send-other-errcode-false",
+   "responses": [
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok",
+      "access_token": "fake-access-token-1",
+      "expires_in": 7200
+     }
+    },
+    {
+     "json": {
+      "errcode": 60020,
+      "errmsg": "not allow to access from your ip"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "op": "new",
+     "config": {
+      "WECHAT_CORPID": "wwfakecorp0001",
+      "WECHAT_APP_SECRET": "fake-app-secret",
+      "WECHAT_APP_ID": "1000002",
+      "WECHAT_PROXY": "{mock}"
+     }
+    },
+    {
+     "op": "send_msg",
+     "title": "被拒"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    },
+    {
+     "result": false
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/cgi-bin/gettoken",
+     "query": [
+      [
+       "corpid",
+       "wwfakecorp0001"
+      ],
+      [
+       "corpsecret",
+       "fake-app-secret"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": ""
+    },
+    {
+     "method": "POST",
+     "path": "/cgi-bin/message/send",
+     "query": [
+      [
+       "access_token",
+       "fake-access-token-1"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": "{\"touser\": \"@all\", \"msgtype\": \"text\", \"agentid\": \"1000002\", \"text\": {\"content\": \"被拒\"}, \"safe\": 0, \"enable_id_trans\": 0, \"enable_duplicate_check\": 0}"
+    }
+   ],
+   "sleeps": [],
+   "logs": [
+    [
+     "error",
+     "发送请求失败，错误信息：not allow to access from your ip"
+    ]
+   ],
+   "unused_responses": 0
+  },
+  {
+   "name": "send-http-500-false",
+   "responses": [
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok",
+      "access_token": "fake-access-token-1",
+      "expires_in": 7200
+     }
+    },
+    {
+     "status": 500,
+     "text": "oops"
+    }
+   ],
+   "steps": [
+    {
+     "op": "new",
+     "config": {
+      "WECHAT_CORPID": "wwfakecorp0001",
+      "WECHAT_APP_SECRET": "fake-app-secret",
+      "WECHAT_APP_ID": "1000002",
+      "WECHAT_PROXY": "{mock}"
+     }
+    },
+    {
+     "op": "send_msg",
+     "title": "服务端错误"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    },
+    {
+     "result": false
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/cgi-bin/gettoken",
+     "query": [
+      [
+       "corpid",
+       "wwfakecorp0001"
+      ],
+      [
+       "corpsecret",
+       "fake-app-secret"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": ""
+    },
+    {
+     "method": "POST",
+     "path": "/cgi-bin/message/send",
+     "query": [
+      [
+       "access_token",
+       "fake-access-token-1"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": "{\"touser\": \"@all\", \"msgtype\": \"text\", \"agentid\": \"1000002\", \"text\": {\"content\": \"服务端错误\"}, \"safe\": 0, \"enable_id_trans\": 0, \"enable_duplicate_check\": 0}"
+    }
+   ],
+   "sleeps": [],
+   "logs": [
+    [
+     "error",
+     "发送消息块失败：发送请求失败，错误码：500，错误原因：Internal Server Error"
+    ]
+   ],
+   "unused_responses": 0
+  },
+  {
+   "name": "send-non-json-false",
+   "responses": [
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok",
+      "access_token": "fake-access-token-1",
+      "expires_in": 7200
+     }
+    },
+    {
+     "text": "not json"
+    }
+   ],
+   "steps": [
+    {
+     "op": "new",
+     "config": {
+      "WECHAT_CORPID": "wwfakecorp0001",
+      "WECHAT_APP_SECRET": "fake-app-secret",
+      "WECHAT_APP_ID": "1000002",
+      "WECHAT_PROXY": "{mock}"
+     }
+    },
+    {
+     "op": "send_msg",
+     "title": "非 JSON"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    },
+    {
+     "result": false
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/cgi-bin/gettoken",
+     "query": [
+      [
+       "corpid",
+       "wwfakecorp0001"
+      ],
+      [
+       "corpsecret",
+       "fake-app-secret"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": ""
+    },
+    {
+     "method": "POST",
+     "path": "/cgi-bin/message/send",
+     "query": [
+      [
+       "access_token",
+       "fake-access-token-1"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": "{\"touser\": \"@all\", \"msgtype\": \"text\", \"agentid\": \"1000002\", \"text\": {\"content\": \"非 JSON\"}, \"safe\": 0, \"enable_id_trans\": 0, \"enable_duplicate_check\": 0}"
+    }
+   ],
+   "sleeps": [],
+   "logs": [
+    [
+     "error",
+     "发送消息块失败：Expecting value: line 1 column 1 (char 0)"
+    ]
+   ],
+   "unused_responses": 0
+  },
+  {
+   "name": "send-no-response-false",
+   "responses": [
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok",
+      "access_token": "fake-access-token-1",
+      "expires_in": 7200
+     }
+    },
+    {
+     "drop": true
+    }
+   ],
+   "steps": [
+    {
+     "op": "new",
+     "config": {
+      "WECHAT_CORPID": "wwfakecorp0001",
+      "WECHAT_APP_SECRET": "fake-app-secret",
+      "WECHAT_APP_ID": "1000002",
+      "WECHAT_PROXY": "{mock}"
+     }
+    },
+    {
+     "op": "send_msg",
+     "title": "无响应"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    },
+    {
+     "result": false
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/cgi-bin/gettoken",
+     "query": [
+      [
+       "corpid",
+       "wwfakecorp0001"
+      ],
+      [
+       "corpsecret",
+       "fake-app-secret"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": ""
+    },
+    {
+     "method": "POST",
+     "path": "/cgi-bin/message/send",
+     "query": [
+      [
+       "access_token",
+       "fake-access-token-1"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": "{\"touser\": \"@all\", \"msgtype\": \"text\", \"agentid\": \"1000002\", \"text\": {\"content\": \"无响应\"}, \"safe\": 0, \"enable_id_trans\": 0, \"enable_duplicate_check\": 0}"
+    }
+   ],
+   "sleeps": [],
+   "logs": [
+    [
+     "error",
+     "发送消息块失败：发送请求失败，未获取到返回信息"
+    ]
+   ],
+   "unused_responses": 0
+  },
+  {
+   "name": "token-errcode-returns-none",
+   "responses": [
+    {
+     "json": {
+      "errcode": 40013,
+      "errmsg": "invalid corpid"
+     }
+    },
+    {
+     "json": {
+      "errcode": 40013,
+      "errmsg": "invalid corpid"
+     }
+    },
+    {
+     "json": {
+      "errcode": 40013,
+      "errmsg": "invalid corpid"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "op": "new",
+     "config": {
+      "WECHAT_CORPID": "wwfakecorp0001",
+      "WECHAT_APP_SECRET": "fake-app-secret",
+      "WECHAT_APP_ID": "1000002",
+      "WECHAT_PROXY": "{mock}"
+     }
+    },
+    {
+     "op": "send_msg",
+     "title": "无令牌"
+    },
+    {
+     "op": "get_state"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    },
+    {
+     "result": null
+    },
+    {
+     "result": false
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/cgi-bin/gettoken",
+     "query": [
+      [
+       "corpid",
+       "wwfakecorp0001"
+      ],
+      [
+       "corpsecret",
+       "fake-app-secret"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": ""
+    },
+    {
+     "method": "GET",
+     "path": "/cgi-bin/gettoken",
+     "query": [
+      [
+       "corpid",
+       "wwfakecorp0001"
+      ],
+      [
+       "corpsecret",
+       "fake-app-secret"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": ""
+    },
+    {
+     "method": "GET",
+     "path": "/cgi-bin/gettoken",
+     "query": [
+      [
+       "corpid",
+       "wwfakecorp0001"
+      ],
+      [
+       "corpsecret",
+       "fake-app-secret"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": ""
+    }
+   ],
+   "sleeps": [],
+   "logs": [
+    [
+     "error",
+     "获取微信access_token失败，请检查参数配置"
+    ]
+   ],
+   "unused_responses": 0
+  },
+  {
+   "name": "token-http-error-no-retry",
+   "responses": [
+    {
+     "status": 502,
+     "text": "bad gateway"
+    },
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok",
+      "access_token": "fake-access-token-1",
+      "expires_in": 7200
+     }
+    },
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "op": "new",
+     "config": {
+      "WECHAT_CORPID": "wwfakecorp0001",
+      "WECHAT_APP_SECRET": "fake-app-secret",
+      "WECHAT_APP_ID": "1000002",
+      "WECHAT_PROXY": "{mock}"
+     }
+    },
+    {
+     "op": "send_msg",
+     "title": "恢复后发送"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    },
+    {
+     "result": true
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/cgi-bin/gettoken",
+     "query": [
+      [
+       "corpid",
+       "wwfakecorp0001"
+      ],
+      [
+       "corpsecret",
+       "fake-app-secret"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": ""
+    },
+    {
+     "method": "GET",
+     "path": "/cgi-bin/gettoken",
+     "query": [
+      [
+       "corpid",
+       "wwfakecorp0001"
+      ],
+      [
+       "corpsecret",
+       "fake-app-secret"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": ""
+    },
+    {
+     "method": "POST",
+     "path": "/cgi-bin/message/send",
+     "query": [
+      [
+       "access_token",
+       "fake-access-token-1"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": "{\"touser\": \"@all\", \"msgtype\": \"text\", \"agentid\": \"1000002\", \"text\": {\"content\": \"恢复后发送\"}, \"safe\": 0, \"enable_id_trans\": 0, \"enable_duplicate_check\": 0}"
+    }
+   ],
+   "sleeps": [],
+   "logs": [
+    [
+     "error",
+     "获取微信access_token失败，错误码：502，错误原因：Bad Gateway"
+    ]
+   ],
+   "unused_responses": 0
+  },
+  {
+   "name": "token-no-response-retries-then-raises",
+   "responses": [
+    {
+     "drop": true
+    },
+    {
+     "drop": true
+    },
+    {
+     "drop": true
+    }
+   ],
+   "steps": [
+    {
+     "op": "new",
+     "config": {
+      "WECHAT_CORPID": "wwfakecorp0001",
+      "WECHAT_APP_SECRET": "fake-app-secret",
+      "WECHAT_APP_ID": "1000002",
+      "WECHAT_PROXY": "{mock}"
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "raises": "RetryException",
+     "message": "获取微信access_token失败，重试中..."
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/cgi-bin/gettoken",
+     "query": [
+      [
+       "corpid",
+       "wwfakecorp0001"
+      ],
+      [
+       "corpsecret",
+       "fake-app-secret"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": ""
+    },
+    {
+     "method": "GET",
+     "path": "/cgi-bin/gettoken",
+     "query": [
+      [
+       "corpid",
+       "wwfakecorp0001"
+      ],
+      [
+       "corpsecret",
+       "fake-app-secret"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": ""
+    },
+    {
+     "method": "GET",
+     "path": "/cgi-bin/gettoken",
+     "query": [
+      [
+       "corpid",
+       "wwfakecorp0001"
+      ],
+      [
+       "corpsecret",
+       "fake-app-secret"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": ""
+    }
+   ],
+   "sleeps": [
+    [
+     "retry",
+     3
+    ],
+    [
+     "retry",
+     6
+    ]
+   ],
+   "logs": [
+    [
+     "error",
+     "获取微信access_token失败，未获取到返回信息"
+    ],
+    [
+     "warning",
+     "获取微信access_token失败，重试中..., 3 秒后重试 ..."
+    ],
+    [
+     "error",
+     "获取微信access_token失败，未获取到返回信息"
+    ],
+    [
+     "warning",
+     "获取微信access_token失败，重试中..., 6 秒后重试 ..."
+    ],
+    [
+     "error",
+     "获取微信access_token失败，未获取到返回信息"
+    ]
+   ],
+   "unused_responses": 0
+  },
+  {
+   "name": "token-no-response-then-recovers",
+   "responses": [
+    {
+     "drop": true
+    },
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok",
+      "access_token": "fake-access-token-1",
+      "expires_in": 7200
+     }
+    },
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "op": "new",
+     "config": {
+      "WECHAT_CORPID": "wwfakecorp0001",
+      "WECHAT_APP_SECRET": "fake-app-secret",
+      "WECHAT_APP_ID": "1000002",
+      "WECHAT_PROXY": "{mock}"
+     }
+    },
+    {
+     "op": "send_msg",
+     "title": "恢复"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    },
+    {
+     "result": true
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/cgi-bin/gettoken",
+     "query": [
+      [
+       "corpid",
+       "wwfakecorp0001"
+      ],
+      [
+       "corpsecret",
+       "fake-app-secret"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": ""
+    },
+    {
+     "method": "GET",
+     "path": "/cgi-bin/gettoken",
+     "query": [
+      [
+       "corpid",
+       "wwfakecorp0001"
+      ],
+      [
+       "corpsecret",
+       "fake-app-secret"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": ""
+    },
+    {
+     "method": "POST",
+     "path": "/cgi-bin/message/send",
+     "query": [
+      [
+       "access_token",
+       "fake-access-token-1"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": "{\"touser\": \"@all\", \"msgtype\": \"text\", \"agentid\": \"1000002\", \"text\": {\"content\": \"恢复\"}, \"safe\": 0, \"enable_id_trans\": 0, \"enable_duplicate_check\": 0}"
+    }
+   ],
+   "sleeps": [
+    [
+     "retry",
+     3
+    ]
+   ],
+   "logs": [
+    [
+     "error",
+     "获取微信access_token失败，未获取到返回信息"
+    ],
+    [
+     "warning",
+     "获取微信access_token失败，重试中..., 3 秒后重试 ..."
+    ]
+   ],
+   "unused_responses": 0
+  },
+  {
+   "name": "token-cache-and-expiry",
+   "responses": [
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok",
+      "access_token": "fake-access-token-1",
+      "expires_in": 7200
+     }
+    },
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok"
+     }
+    },
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok"
+     }
+    },
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok",
+      "access_token": "fake-access-token-2",
+      "expires_in": 7200
+     }
+    },
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "op": "new",
+     "config": {
+      "WECHAT_CORPID": "wwfakecorp0001",
+      "WECHAT_APP_SECRET": "fake-app-secret",
+      "WECHAT_APP_ID": "1000002",
+      "WECHAT_PROXY": "{mock}"
+     }
+    },
+    {
+     "op": "send_msg",
+     "title": "一"
+    },
+    {
+     "op": "advance_clock",
+     "seconds": 7199
+    },
+    {
+     "op": "send_msg",
+     "title": "二"
+    },
+    {
+     "op": "advance_clock",
+     "seconds": 1
+    },
+    {
+     "op": "send_msg",
+     "title": "三"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    },
+    {
+     "result": true
+    },
+    {
+     "result": null
+    },
+    {
+     "result": true
+    },
+    {
+     "result": null
+    },
+    {
+     "result": true
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/cgi-bin/gettoken",
+     "query": [
+      [
+       "corpid",
+       "wwfakecorp0001"
+      ],
+      [
+       "corpsecret",
+       "fake-app-secret"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": ""
+    },
+    {
+     "method": "POST",
+     "path": "/cgi-bin/message/send",
+     "query": [
+      [
+       "access_token",
+       "fake-access-token-1"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": "{\"touser\": \"@all\", \"msgtype\": \"text\", \"agentid\": \"1000002\", \"text\": {\"content\": \"一\"}, \"safe\": 0, \"enable_id_trans\": 0, \"enable_duplicate_check\": 0}"
+    },
+    {
+     "method": "POST",
+     "path": "/cgi-bin/message/send",
+     "query": [
+      [
+       "access_token",
+       "fake-access-token-1"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": "{\"touser\": \"@all\", \"msgtype\": \"text\", \"agentid\": \"1000002\", \"text\": {\"content\": \"二\"}, \"safe\": 0, \"enable_id_trans\": 0, \"enable_duplicate_check\": 0}"
+    },
+    {
+     "method": "GET",
+     "path": "/cgi-bin/gettoken",
+     "query": [
+      [
+       "corpid",
+       "wwfakecorp0001"
+      ],
+      [
+       "corpsecret",
+       "fake-app-secret"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": ""
+    },
+    {
+     "method": "POST",
+     "path": "/cgi-bin/message/send",
+     "query": [
+      [
+       "access_token",
+       "fake-access-token-2"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": "{\"touser\": \"@all\", \"msgtype\": \"text\", \"agentid\": \"1000002\", \"text\": {\"content\": \"三\"}, \"safe\": 0, \"enable_id_trans\": 0, \"enable_duplicate_check\": 0}"
+    }
+   ],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "config-incomplete",
+   "responses": [],
+   "steps": [
+    {
+     "op": "new",
+     "config": {
+      "WECHAT_CORPID": "wwfakecorp0001",
+      "WECHAT_PROXY": "{mock}"
+     }
+    },
+    {
+     "op": "get_state"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    },
+    {
+     "result": false
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [
+    [
+     "error",
+     "企业微信配置不完整！"
+    ]
+   ],
+   "unused_responses": 0
+  },
+  {
+   "name": "send-medias",
+   "responses": [
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok",
+      "access_token": "fake-access-token-1",
+      "expires_in": 7200
+     }
+    },
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "op": "new",
+     "config": {
+      "WECHAT_CORPID": "wwfakecorp0001",
+      "WECHAT_APP_SECRET": "fake-app-secret",
+      "WECHAT_APP_ID": "1000002",
+      "WECHAT_PROXY": "{mock}"
+     }
+    },
+    {
+     "op": "send_medias_msg",
+     "medias": [
+      {
+       "title_year": "流浪地球2 (2023)",
+       "type": "电影",
+       "vote_average": 8.3,
+       "detail_link": "https://www.themoviedb.org/movie/842675",
+       "message_image": "https://image.tmdb.org/t/p/w500/backdrop.jpg",
+       "poster_image": "https://image.tmdb.org/t/p/w500/poster.jpg"
+      },
+      {
+       "title_year": "三体 (2023)",
+       "type": "电视剧",
+       "vote_average": 0,
+       "detail_link": "https://www.themoviedb.org/tv/204541",
+       "message_image": "https://image.tmdb.org/t/p/w500/b2.jpg",
+       "poster_image": "https://image.tmdb.org/t/p/w500/p2.jpg"
+      },
+      {
+       "title_year": "Unknown",
+       "type": null,
+       "vote_average": 7,
+       "detail_link": "",
+       "message_image": "",
+       "poster_image": ""
+      }
+     ],
+     "userid": null
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    },
+    {
+     "result": true
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/cgi-bin/gettoken",
+     "query": [
+      [
+       "corpid",
+       "wwfakecorp0001"
+      ],
+      [
+       "corpsecret",
+       "fake-app-secret"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": ""
+    },
+    {
+     "method": "POST",
+     "path": "/cgi-bin/message/send",
+     "query": [
+      [
+       "access_token",
+       "fake-access-token-1"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": "{\"touser\": \"@all\", \"msgtype\": \"news\", \"agentid\": \"1000002\", \"news\": {\"articles\": [{\"title\": \"1. 流浪地球2 (2023)\\n类型：电影，评分：8.3\", \"description\": \"\", \"picurl\": \"https://image.tmdb.org/t/p/w500/backdrop.jpg\", \"url\": \"https://www.themoviedb.org/movie/842675\"}, {\"title\": \"2. 三体 (2023)\\n类型：电视剧\", \"description\": \"\", \"picurl\": \"https://image.tmdb.org/t/p/w500/p2.jpg\", \"url\": \"https://www.themoviedb.org/tv/204541\"}, {\"title\": \"3. Unknown\\n类型：，评分：7\", \"description\": \"\", \"picurl\": \"\", \"url\": \"\"}]}}"
+    }
+   ],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "send-torrents",
+   "responses": [
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok",
+      "access_token": "fake-access-token-1",
+      "expires_in": 7200
+     }
+    },
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok"
+     }
+    },
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "op": "new",
+     "config": {
+      "WECHAT_CORPID": "wwfakecorp0001",
+      "WECHAT_APP_SECRET": "fake-app-secret",
+      "WECHAT_APP_ID": "1000002",
+      "WECHAT_PROXY": "{mock}"
+     }
+    },
+    {
+     "op": "send_torrents_msg",
+     "torrents": [
+      {
+       "site_name": "测试站",
+       "title": "The.Wandering.Earth.II.2023.2160p.WEB-DL.H265.DDP5.1-ADWeb",
+       "description": "流浪地球2 4K",
+       "size": 23622320128.0,
+       "seeders": 120,
+       "page_url": "https://pt.example/details.php?id=1",
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "media": {
+        "title_year": "流浪地球2 (2023)",
+        "type": "电影",
+        "vote_average": 8.3,
+        "detail_link": "https://www.themoviedb.org/movie/842675",
+        "message_image": "https://image.tmdb.org/t/p/w500/backdrop.jpg",
+        "poster_image": "https://image.tmdb.org/t/p/w500/poster.jpg"
+       },
+       "season_episode": "",
+       "resource_term": "WEB-DL 2160p",
+       "video_term": "H265",
+       "release_group": "ADWeb",
+       "volume_factor": "免费"
+      },
+      {
+       "site_name": "SiteB",
+       "title": "Three-Body.S01E01-E30.2023.1080p.WEB-DL.H264.AAC-OurTV",
+       "description": null,
+       "size": 1023,
+       "seeders": 5,
+       "page_url": "https://b.example/t/2",
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.5,
+       "media": null,
+       "season_episode": "S01 E01-E30",
+       "resource_term": "WEB-DL 1080p",
+       "video_term": "H264",
+       "release_group": "OurTV",
+       "volume_factor": "2X 50%"
+      },
+      {
+       "site_name": "SiteC",
+       "title": "Some.Show.S02.720p.HDTV.x264-GRP",
+       "description": "第二季",
+       "size": 524288.5,
+       "seeders": 0,
+       "page_url": null,
+       "uploadvolumefactor": null,
+       "downloadvolumefactor": null,
+       "media": null,
+       "season_episode": "S02",
+       "resource_term": "HDTV 720p",
+       "video_term": "x264",
+       "release_group": "",
+       "volume_factor": "未知"
+      }
+     ],
+     "userid": "wangwu",
+     "title": "搜索结果",
+     "link": "https://mp.example/s"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    },
+    {
+     "result": true
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/cgi-bin/gettoken",
+     "query": [
+      [
+       "corpid",
+       "wwfakecorp0001"
+      ],
+      [
+       "corpsecret",
+       "fake-app-secret"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": ""
+    },
+    {
+     "method": "POST",
+     "path": "/cgi-bin/message/send",
+     "query": [
+      [
+       "access_token",
+       "fake-access-token-1"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": "{\"touser\": \"wangwu\", \"msgtype\": \"text\", \"agentid\": \"1000002\", \"text\": {\"content\": \"搜索结果\\n点击查看：https://mp.example/s\"}, \"safe\": 0, \"enable_id_trans\": 0, \"enable_duplicate_check\": 0}"
+    },
+    {
+     "method": "POST",
+     "path": "/cgi-bin/message/send",
+     "query": [
+      [
+       "access_token",
+       "fake-access-token-1"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": "{\"touser\": \"wangwu\", \"msgtype\": \"news\", \"agentid\": \"1000002\", \"news\": {\"articles\": [{\"title\": \"1.【测试站】 WEB-DL 2160p H265 ADWeb 22.0G 免费 120↑\", \"description\": \"流浪地球2 4K\", \"picurl\": \"https://image.tmdb.org/t/p/w500/backdrop.jpg\", \"url\": \"https://pt.example/details.php?id=1\"}, {\"title\": \"2.【SiteB】S01 E01-E30 WEB-DL 1080p H264 OurTV 1023.0B 2X 50% 5↑\", \"description\": \"\", \"picurl\": \"\", \"url\": \"https://b.example/t/2\"}, {\"title\": \"3.【SiteC】S02 HDTV 720p x264 512.0K 未知 0↑\", \"description\": \"\", \"picurl\": \"\", \"url\": null}]}}"
+    }
+   ],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "send-native-image-data-url",
+   "responses": [
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok",
+      "access_token": "fake-access-token-1",
+      "expires_in": 7200
+     }
+    },
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok",
+      "type": "image",
+      "media_id": "MEDIA_1",
+      "created_at": "1765000000"
+     }
+    },
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok"
+     }
+    },
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "op": "new",
+     "config": {
+      "WECHAT_CORPID": "wwfakecorp0001",
+      "WECHAT_APP_SECRET": "fake-app-secret",
+      "WECHAT_APP_ID": "1000002",
+      "WECHAT_PROXY": "{mock}"
+     }
+    },
+    {
+     "op": "send_msg",
+     "title": "二维码",
+     "text": "请扫码",
+     "image": "data:image/png;base64,iVBORw0KGgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+     "native_image": true,
+     "userid": "u1",
+     "link": "ignored"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    },
+    {
+     "result": true
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/cgi-bin/gettoken",
+     "query": [
+      [
+       "corpid",
+       "wwfakecorp0001"
+      ],
+      [
+       "corpsecret",
+       "fake-app-secret"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": ""
+    },
+    {
+     "method": "POST",
+     "path": "/cgi-bin/media/upload",
+     "query": [
+      [
+       "access_token",
+       "fake-access-token-1"
+      ],
+      [
+       "type",
+       "image"
+      ]
+     ],
+     "headers": {
+      "content-type": "multipart/form-data; boundary={boundary}",
+      "accept": "application/json",
+      "user-agent": "python-requests/2.34.2"
+     },
+     "body_b64": "LS17Ym91bmRhcnl9DQpDb250ZW50LURpc3Bvc2l0aW9uOiBmb3JtLWRhdGE7IG5hbWU9Im1lZGlhIjsgZmlsZW5hbWU9ImltYWdlLnBuZyINCkNvbnRlbnQtVHlwZTogaW1hZ2UvcG5nDQoNColQTkcNChoKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADQotLXtib3VuZGFyeX0tLQ0K"
+    },
+    {
+     "method": "POST",
+     "path": "/cgi-bin/message/send",
+     "query": [
+      [
+       "access_token",
+       "fake-access-token-1"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": "{\"touser\": \"u1\", \"msgtype\": \"text\", \"agentid\": \"1000002\", \"text\": {\"content\": \"二维码\\n请扫码\"}, \"safe\": 0, \"enable_id_trans\": 0, \"enable_duplicate_check\": 0}"
+    },
+    {
+     "method": "POST",
+     "path": "/cgi-bin/message/send",
+     "query": [
+      [
+       "access_token",
+       "fake-access-token-1"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": "{\"touser\": \"u1\", \"msgtype\": \"image\", \"agentid\": \"1000002\", \"image\": {\"media_id\": \"MEDIA_1\"}}"
+    }
+   ],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "send-native-image-http",
+   "responses": [
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok",
+      "access_token": "fake-access-token-1",
+      "expires_in": 7200
+     }
+    },
+    {
+     "body_b64": "/9j/4BERERERERERERERERERERERERER",
+     "content_type": "image/jpeg"
+    },
+    {
+     "json": {
+      "errcode": 0,
+      "media_id": "MEDIA_2"
+     }
+    },
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "op": "new",
+     "config": {
+      "WECHAT_CORPID": "wwfakecorp0001",
+      "WECHAT_APP_SECRET": "fake-app-secret",
+      "WECHAT_APP_ID": "1000002",
+      "WECHAT_PROXY": "{mock}"
+     }
+    },
+    {
+     "op": "send_msg",
+     "title": null,
+     "text": null,
+     "image": "{mock}/images/qr.jpg",
+     "native_image": true
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    },
+    {
+     "result": true
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/cgi-bin/gettoken",
+     "query": [
+      [
+       "corpid",
+       "wwfakecorp0001"
+      ],
+      [
+       "corpsecret",
+       "fake-app-secret"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": ""
+    },
+    {
+     "method": "GET",
+     "path": "/images/qr.jpg",
+     "query": [],
+     "headers": {
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": ""
+    },
+    {
+     "method": "POST",
+     "path": "/cgi-bin/media/upload",
+     "query": [
+      [
+       "access_token",
+       "fake-access-token-1"
+      ],
+      [
+       "type",
+       "image"
+      ]
+     ],
+     "headers": {
+      "content-type": "multipart/form-data; boundary={boundary}",
+      "accept": "application/json",
+      "user-agent": "python-requests/2.34.2"
+     },
+     "body_b64": "LS17Ym91bmRhcnl9DQpDb250ZW50LURpc3Bvc2l0aW9uOiBmb3JtLWRhdGE7IG5hbWU9Im1lZGlhIjsgZmlsZW5hbWU9ImltYWdlLmpwZyINCkNvbnRlbnQtVHlwZTogaW1hZ2UvanBlZw0KDQr/2P/gERERERERERERERERERERERERERENCi0te2JvdW5kYXJ5fS0tDQo="
+    },
+    {
+     "method": "POST",
+     "path": "/cgi-bin/message/send",
+     "query": [
+      [
+       "access_token",
+       "fake-access-token-1"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": "{\"touser\": \"@all\", \"msgtype\": \"image\", \"agentid\": \"1000002\", \"image\": {\"media_id\": \"MEDIA_2\"}}"
+    }
+   ],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "send-native-image-invalid",
+   "responses": [
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok",
+      "access_token": "fake-access-token-1",
+      "expires_in": 7200
+     }
+    },
+    {
+     "json": {
+      "errcode": 40004,
+      "errmsg": "invalid media type"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "op": "new",
+     "config": {
+      "WECHAT_CORPID": "wwfakecorp0001",
+      "WECHAT_APP_SECRET": "fake-app-secret",
+      "WECHAT_APP_ID": "1000002",
+      "WECHAT_PROXY": "{mock}"
+     }
+    },
+    {
+     "op": "send_msg",
+     "title": "坏图",
+     "image": "data:image/png;base64,AAAA",
+     "native_image": true
+    },
+    {
+     "op": "send_msg",
+     "title": "坏图",
+     "image": "data:image/gif;base64,R0lGODlhAQABAAAAACw=",
+     "native_image": true
+    },
+    {
+     "op": "send_msg",
+     "title": "上传失败",
+     "image": "data:image/png;base64,iVBORw0KGgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+     "native_image": true
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    },
+    {
+     "result": false
+    },
+    {
+     "result": false
+    },
+    {
+     "result": false
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/cgi-bin/gettoken",
+     "query": [
+      [
+       "corpid",
+       "wwfakecorp0001"
+      ],
+      [
+       "corpsecret",
+       "fake-app-secret"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": ""
+    },
+    {
+     "method": "POST",
+     "path": "/cgi-bin/media/upload",
+     "query": [
+      [
+       "access_token",
+       "fake-access-token-1"
+      ],
+      [
+       "type",
+       "image"
+      ]
+     ],
+     "headers": {
+      "content-type": "multipart/form-data; boundary={boundary}",
+      "accept": "application/json",
+      "user-agent": "python-requests/2.34.2"
+     },
+     "body_b64": "LS17Ym91bmRhcnl9DQpDb250ZW50LURpc3Bvc2l0aW9uOiBmb3JtLWRhdGE7IG5hbWU9Im1lZGlhIjsgZmlsZW5hbWU9ImltYWdlLnBuZyINCkNvbnRlbnQtVHlwZTogaW1hZ2UvcG5nDQoNColQTkcNChoKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADQotLXtib3VuZGFyeX0tLQ0K"
+    }
+   ],
+   "sleeps": [],
+   "logs": [
+    [
+     "error",
+     "企业微信原生图片必须为大于 5 字节且不超过 10MB 的 JPG/PNG"
+    ],
+    [
+     "error",
+     "企业微信原生图片必须为大于 5 字节且不超过 10MB 的 JPG/PNG"
+    ],
+    [
+     "error",
+     "上传企业微信临时素材失败：{'errcode': 40004, 'errmsg': 'invalid media type'}"
+    ]
+   ],
+   "unused_responses": 0
+  },
+  {
+   "name": "send-file",
+   "responses": [
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok",
+      "access_token": "fake-access-token-1",
+      "expires_in": 7200
+     }
+    },
+    {
+     "json": {
+      "errcode": 0,
+      "media_id": "FILE_1"
+     }
+    },
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok"
+     }
+    },
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "op": "new",
+     "config": {
+      "WECHAT_CORPID": "wwfakecorp0001",
+      "WECHAT_APP_SECRET": "fake-app-secret",
+      "WECHAT_APP_ID": "1000002",
+      "WECHAT_PROXY": "{mock}"
+     }
+    },
+    {
+     "op": "send_file",
+     "file": {
+      "name": "report.txt",
+      "content_b64": "5oql6KGo5YaF5a65IGRhdGE="
+     },
+     "file_name": "月报 \"v1\".txt",
+     "title": "附件",
+     "text": "请查收",
+     "userid": "u2"
+    },
+    {
+     "op": "send_file",
+     "file": {
+      "name": "tiny.bin",
+      "content_b64": "MTIz"
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    },
+    {
+     "result": true
+    },
+    {
+     "result": false
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/cgi-bin/gettoken",
+     "query": [
+      [
+       "corpid",
+       "wwfakecorp0001"
+      ],
+      [
+       "corpsecret",
+       "fake-app-secret"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": ""
+    },
+    {
+     "method": "POST",
+     "path": "/cgi-bin/media/upload",
+     "query": [
+      [
+       "access_token",
+       "fake-access-token-1"
+      ],
+      [
+       "type",
+       "file"
+      ]
+     ],
+     "headers": {
+      "content-type": "multipart/form-data; boundary={boundary}",
+      "accept": "application/json",
+      "user-agent": "python-requests/2.34.2"
+     },
+     "body": "--{boundary}\r\nContent-Disposition: form-data; name=\"media\"; filename=\"月报 %22v1%22.txt\"\r\nContent-Type: application/octet-stream\r\n\r\n报表内容 data\r\n--{boundary}--\r\n"
+    },
+    {
+     "method": "POST",
+     "path": "/cgi-bin/message/send",
+     "query": [
+      [
+       "access_token",
+       "fake-access-token-1"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": "{\"touser\": \"u2\", \"msgtype\": \"text\", \"agentid\": \"1000002\", \"text\": {\"content\": \"附件\\n请查收\"}, \"safe\": 0, \"enable_id_trans\": 0, \"enable_duplicate_check\": 0}"
+    },
+    {
+     "method": "POST",
+     "path": "/cgi-bin/message/send",
+     "query": [
+      [
+       "access_token",
+       "fake-access-token-1"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": "{\"touser\": \"u2\", \"msgtype\": \"file\", \"agentid\": \"1000002\", \"file\": {\"media_id\": \"FILE_1\"}}"
+    }
+   ],
+   "sleeps": [],
+   "logs": [
+    [
+     "error",
+     "企业微信文件必须大于 5 字节且不超过 20MB"
+    ]
+   ],
+   "unused_responses": 0
+  },
+  {
+   "name": "download-media",
+   "responses": [
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok",
+      "access_token": "fake-access-token-1",
+      "expires_in": 7200
+     }
+    },
+    {
+     "body_b64": "iVBORw0KGgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+     "content_type": "image/png"
+    },
+    {
+     "json": {
+      "errcode": 40007,
+      "errmsg": "invalid media_id"
+     }
+    },
+    {
+     "body_b64": "/9j/4BERERERERERERERERERERERERER",
+     "content_type": "application/octet-stream"
+    },
+    {
+     "body_b64": "",
+     "content_type": "image/jpeg"
+    }
+   ],
+   "steps": [
+    {
+     "op": "new",
+     "config": {
+      "WECHAT_CORPID": "wwfakecorp0001",
+      "WECHAT_APP_SECRET": "fake-app-secret",
+      "WECHAT_APP_ID": "1000002",
+      "WECHAT_PROXY": "{mock}"
+     }
+    },
+    {
+     "op": "download_media_to_data_url",
+     "media_id": "MEDIA_A"
+    },
+    {
+     "op": "download_media_to_data_url",
+     "media_id": "MEDIA_B"
+    },
+    {
+     "op": "download_media_bytes",
+     "media_id": "MEDIA_C"
+    },
+    {
+     "op": "download_media_bytes",
+     "media_id": "MEDIA_D"
+    },
+    {
+     "op": "download_media_bytes",
+     "media_id": ""
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    },
+    {
+     "result": "data:image/png;base64,iVBORw0KGgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+    },
+    {
+     "result": null
+    },
+    {
+     "result": {
+      "__bytes__": "/9j/4BERERERERERERERERERERERERER"
+     }
+    },
+    {
+     "result": null
+    },
+    {
+     "result": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/cgi-bin/gettoken",
+     "query": [
+      [
+       "corpid",
+       "wwfakecorp0001"
+      ],
+      [
+       "corpsecret",
+       "fake-app-secret"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": ""
+    },
+    {
+     "method": "GET",
+     "path": "/cgi-bin/media/get",
+     "query": [
+      [
+       "access_token",
+       "fake-access-token-1"
+      ],
+      [
+       "media_id",
+       "MEDIA_A"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": ""
+    },
+    {
+     "method": "GET",
+     "path": "/cgi-bin/media/get",
+     "query": [
+      [
+       "access_token",
+       "fake-access-token-1"
+      ],
+      [
+       "media_id",
+       "MEDIA_B"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": ""
+    },
+    {
+     "method": "GET",
+     "path": "/cgi-bin/media/get",
+     "query": [
+      [
+       "access_token",
+       "fake-access-token-1"
+      ],
+      [
+       "media_id",
+       "MEDIA_C"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": ""
+    },
+    {
+     "method": "GET",
+     "path": "/cgi-bin/media/get",
+     "query": [
+      [
+       "access_token",
+       "fake-access-token-1"
+      ],
+      [
+       "media_id",
+       "MEDIA_D"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": ""
+    }
+   ],
+   "sleeps": [],
+   "logs": [
+    [
+     "error",
+     "企业微信媒体下载失败：{'errcode': 40007, 'errmsg': 'invalid media_id'}"
+    ]
+   ],
+   "unused_responses": 0
+  },
+  {
+   "name": "menus",
+   "responses": [
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok",
+      "access_token": "fake-access-token-1",
+      "expires_in": 7200
+     }
+    },
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "ok"
+     }
+    },
+    {
+     "json": {
+      "errcode": 0,
+      "errmsg": "deleted"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "op": "new",
+     "config": {
+      "WECHAT_CORPID": "wwfakecorp0001",
+      "WECHAT_APP_SECRET": "fake-app-secret",
+      "WECHAT_APP_ID": "1000002",
+      "WECHAT_PROXY": "{mock}"
+     }
+    },
+    {
+     "op": "create_menus",
+     "commands": {
+      "/cookiecloud": {
+       "description": "同步站点",
+       "category": "站点"
+      },
+      "/sites": {
+       "description": "查询站点",
+       "category": "站点"
+      },
+      "/subscribes": {
+       "description": "查询订阅",
+       "category": "订阅"
+      },
+      "/nocat": {
+       "description": "无分类"
+      },
+      "/empty": {
+       "description": "空分类",
+       "category": ""
+      },
+      "/a1": {
+       "description": "a1",
+       "category": "管理"
+      },
+      "/a2": {
+       "description": "a2",
+       "category": "管理"
+      },
+      "/a3": {
+       "description": "a3",
+       "category": "管理"
+      },
+      "/a4": {
+       "description": "a4",
+       "category": "管理"
+      },
+      "/a5": {
+       "description": "a5",
+       "category": "管理"
+      },
+      "/a6": {
+       "description": "a6",
+       "category": "管理"
+      },
+      "/x": {
+       "description": "第四类",
+       "category": "其他"
+      }
+     }
+    },
+    {
+     "op": "delete_menus"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    },
+    {
+     "result": null
+    },
+    {
+     "result": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/cgi-bin/gettoken",
+     "query": [
+      [
+       "corpid",
+       "wwfakecorp0001"
+      ],
+      [
+       "corpsecret",
+       "fake-app-secret"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": ""
+    },
+    {
+     "method": "POST",
+     "path": "/cgi-bin/menu/create",
+     "query": [
+      [
+       "access_token",
+       "fake-access-token-1"
+      ],
+      [
+       "agentid",
+       "1000002"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": "{\"button\": [{\"name\": \"站点\", \"sub_button\": [{\"type\": \"click\", \"name\": \"同步站点\", \"key\": \"/cookiecloud\"}, {\"type\": \"click\", \"name\": \"查询站点\", \"key\": \"/sites\"}]}, {\"name\": \"订阅\", \"sub_button\": [{\"type\": \"click\", \"name\": \"查询订阅\", \"key\": \"/subscribes\"}]}, {\"name\": \"管理\", \"sub_button\": [{\"type\": \"click\", \"name\": \"a1\", \"key\": \"/a1\"}, {\"type\": \"click\", \"name\": \"a2\", \"key\": \"/a2\"}, {\"type\": \"click\", \"name\": \"a3\", \"key\": \"/a3\"}, {\"type\": \"click\", \"name\": \"a4\", \"key\": \"/a4\"}, {\"type\": \"click\", \"name\": \"a5\", \"key\": \"/a5\"}]}]}"
+    },
+    {
+     "method": "GET",
+     "path": "/cgi-bin/menu/delete",
+     "query": [
+      [
+       "access_token",
+       "fake-access-token-1"
+      ],
+      [
+       "agentid",
+       "1000002"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": ""
+    }
+   ],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  }
+ ]
+}

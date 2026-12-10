@@ -1,0 +1,1042 @@
+{
+ "meta": {
+  "generator": "scripts/export_notify_contract.py",
+  "schema_version": 1,
+  "git": {
+   "sha": "4a7a36160caf57d18629f8bf086338598bc56e84",
+   "dirty": false
+  },
+  "versions": {
+   "python": "3.14.10",
+   "requests": "2.34.2",
+   "urllib3": "2.8.0",
+   "pycryptodome": "3.23.0",
+   "telegramify-markdown": "1.2.0",
+   "pydantic": "2.13.4"
+  },
+  "placeholders": {
+   "{mock}": "本地 mock 服务基址",
+   "{boundary}": "multipart 边界",
+   "{tmp}": "导出临时目录",
+   "{user_agent}": "系统 USER_AGENT 设置值（含宿主信息）"
+  },
+  "corpus": "notify/telegram/parse",
+  "count": 25,
+  "requests": 0
+ },
+ "scenarios": [
+  {
+   "name": "text-private",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "TELEGRAM_TOKEN": "123456:FAKE-test-token",
+      "TELEGRAM_CHAT_ID": "10001",
+      "API_URL": "{mock}",
+      "TELEGRAM_ADMINS": "42",
+      "TELEGRAM_USERS": "42,43"
+     },
+     "body": "{\"message_id\": 1, \"from\": {\"id\": 42, \"username\": \"u42\"}, \"chat\": {\"id\": 42, \"type\": \"private\"}, \"text\": \"搜索 流浪地球\"}",
+     "bot_username": "mp_test_bot"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": {
+      "userid": 42,
+      "username": "u42",
+      "is_channel_admin": true,
+      "channel": "Telegram",
+      "source": "telegram-test",
+      "text": "搜索 流浪地球",
+      "date": null,
+      "action": 0,
+      "is_callback": false,
+      "message_id": 1,
+      "chat_id": "42",
+      "reply_to_message_id": null,
+      "callback_query": null,
+      "images": null,
+      "audio_refs": null,
+      "files": null,
+      "callback_data": null
+     }
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "update-envelope",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "TELEGRAM_TOKEN": "123456:FAKE-test-token",
+      "TELEGRAM_CHAT_ID": "10001",
+      "API_URL": "{mock}",
+      "TELEGRAM_ADMINS": "42",
+      "TELEGRAM_USERS": "42,43"
+     },
+     "body": "{\"update_id\": 5, \"message\": {\"message_id\": 2, \"from\": {\"id\": 43}, \"chat\": {\"id\": -100}, \"text\": \"@mp_test_bot   订阅   三体  @mp_test_bot\", \"reply_to_message\": {\"message_id\": 1}}}",
+     "bot_username": "mp_test_bot"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": {
+      "userid": 43,
+      "username": null,
+      "is_channel_admin": false,
+      "channel": "Telegram",
+      "source": "telegram-test",
+      "text": "订阅 三体",
+      "date": null,
+      "action": 0,
+      "is_callback": false,
+      "message_id": 2,
+      "chat_id": "-100",
+      "reply_to_message_id": 1,
+      "callback_query": null,
+      "images": null,
+      "audio_refs": null,
+      "files": null,
+      "callback_data": null
+     }
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "double-encoded",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "TELEGRAM_TOKEN": "123456:FAKE-test-token",
+      "TELEGRAM_CHAT_ID": "10001",
+      "API_URL": "{mock}",
+      "TELEGRAM_ADMINS": "42",
+      "TELEGRAM_USERS": "42,43"
+     },
+     "body": "\"{\\\"message_id\\\": 3, \\\"from\\\": {\\\"id\\\": 43}, \\\"chat\\\": {\\\"id\\\": 43}, \\\"text\\\": \\\"\\\\u53cc\\\\u91cd\\\"}\"",
+     "bot_username": "mp_test_bot"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": {
+      "userid": 43,
+      "username": null,
+      "is_channel_admin": false,
+      "channel": "Telegram",
+      "source": "telegram-test",
+      "text": "双重",
+      "date": null,
+      "action": 0,
+      "is_callback": false,
+      "message_id": 3,
+      "chat_id": "43",
+      "reply_to_message_id": null,
+      "callback_query": null,
+      "images": null,
+      "audio_refs": null,
+      "files": null,
+      "callback_data": null
+     }
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "command-admin",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "TELEGRAM_TOKEN": "123456:FAKE-test-token",
+      "TELEGRAM_CHAT_ID": "10001",
+      "API_URL": "{mock}",
+      "TELEGRAM_ADMINS": "42",
+      "TELEGRAM_USERS": "42,43"
+     },
+     "body": "{\"message_id\": 4, \"from\": {\"id\": 42}, \"chat\": {\"id\": 42}, \"text\": \"/sites\"}",
+     "bot_username": "mp_test_bot"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": {
+      "userid": 42,
+      "username": null,
+      "is_channel_admin": true,
+      "channel": "Telegram",
+      "source": "telegram-test",
+      "text": "/sites",
+      "date": null,
+      "action": 0,
+      "is_callback": false,
+      "message_id": 4,
+      "chat_id": "42",
+      "reply_to_message_id": null,
+      "callback_query": null,
+      "images": null,
+      "audio_refs": null,
+      "files": null,
+      "callback_data": null
+     }
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "command-non-admin",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "TELEGRAM_TOKEN": "123456:FAKE-test-token",
+      "TELEGRAM_CHAT_ID": "10001",
+      "API_URL": "{mock}",
+      "TELEGRAM_ADMINS": "42",
+      "TELEGRAM_USERS": "42,43"
+     },
+     "body": "{\"message_id\": 5, \"from\": {\"id\": 43}, \"chat\": {\"id\": 43}, \"text\": \"/sites\"}",
+     "bot_username": "mp_test_bot"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0,
+   "replies": [
+    {
+     "title": "只有管理员才有权限执行此命令",
+     "userid": 43
+    }
+   ]
+  },
+  {
+   "name": "command-chat-id-admin",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "TELEGRAM_TOKEN": "123456:FAKE-test-token",
+      "TELEGRAM_CHAT_ID": "10001",
+      "API_URL": "{mock}",
+      "TELEGRAM_ADMINS": "42",
+      "TELEGRAM_USERS": "42,43"
+     },
+     "body": "{\"message_id\": 6, \"from\": {\"id\": 10001}, \"chat\": {\"id\": 10001}, \"text\": \"/sites\"}",
+     "bot_username": "mp_test_bot"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": {
+      "userid": 10001,
+      "username": null,
+      "is_channel_admin": true,
+      "channel": "Telegram",
+      "source": "telegram-test",
+      "text": "/sites",
+      "date": null,
+      "action": 0,
+      "is_callback": false,
+      "message_id": 6,
+      "chat_id": "10001",
+      "reply_to_message_id": null,
+      "callback_query": null,
+      "images": null,
+      "audio_refs": null,
+      "files": null,
+      "callback_data": null
+     }
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "user-not-whitelisted",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "TELEGRAM_TOKEN": "123456:FAKE-test-token",
+      "TELEGRAM_CHAT_ID": "10001",
+      "API_URL": "{mock}",
+      "TELEGRAM_ADMINS": "42",
+      "TELEGRAM_USERS": "42,43"
+     },
+     "body": "{\"message_id\": 7, \"from\": {\"id\": 99}, \"chat\": {\"id\": 99}, \"text\": \"hello\"}",
+     "bot_username": "mp_test_bot"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0,
+   "replies": [
+    {
+     "title": "你不在用户白名单中，无法使用此机器人",
+     "userid": 99
+    }
+   ]
+  },
+  {
+   "name": "no-whitelist",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "TELEGRAM_TOKEN": "123456:FAKE-test-token",
+      "TELEGRAM_CHAT_ID": "10001",
+      "API_URL": "{mock}"
+     },
+     "body": "{\"message_id\": 8, \"from\": {\"id\": 99}, \"chat\": {\"id\": 99}, \"text\": \"hello\"}",
+     "bot_username": "mp_test_bot"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": {
+      "userid": 99,
+      "username": null,
+      "is_channel_admin": false,
+      "channel": "Telegram",
+      "source": "telegram-test",
+      "text": "hello",
+      "date": null,
+      "action": 0,
+      "is_callback": false,
+      "message_id": 8,
+      "chat_id": "99",
+      "reply_to_message_id": null,
+      "callback_query": null,
+      "images": null,
+      "audio_refs": null,
+      "files": null,
+      "callback_data": null
+     }
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "photo",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "TELEGRAM_TOKEN": "123456:FAKE-test-token",
+      "TELEGRAM_CHAT_ID": "10001",
+      "API_URL": "{mock}",
+      "TELEGRAM_ADMINS": "42",
+      "TELEGRAM_USERS": "42,43"
+     },
+     "body": "{\"message_id\": 9, \"from\": {\"id\": 42}, \"chat\": {\"id\": 42}, \"caption\": \"看图\", \"photo\": [{\"file_id\": \"small\", \"file_size\": 10}, {\"file_id\": \"large\", \"file_size\": 999}]}",
+     "bot_username": "mp_test_bot"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": {
+      "userid": 42,
+      "username": null,
+      "is_channel_admin": true,
+      "channel": "Telegram",
+      "source": "telegram-test",
+      "text": "看图",
+      "date": null,
+      "action": 0,
+      "is_callback": false,
+      "message_id": 9,
+      "chat_id": "42",
+      "reply_to_message_id": null,
+      "callback_query": null,
+      "images": [
+       {
+        "ref": "tg://file_id/large",
+        "name": null,
+        "mime_type": "image/jpeg",
+        "size": 999
+       }
+      ],
+      "audio_refs": null,
+      "files": null,
+      "callback_data": null
+     }
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "document-image",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "TELEGRAM_TOKEN": "123456:FAKE-test-token",
+      "TELEGRAM_CHAT_ID": "10001",
+      "API_URL": "{mock}",
+      "TELEGRAM_ADMINS": "42",
+      "TELEGRAM_USERS": "42,43"
+     },
+     "body": "{\"message_id\": 10, \"from\": {\"id\": 42}, \"chat\": {\"id\": 42}, \"document\": {\"file_id\": \"D1\", \"file_name\": \"a.png\", \"mime_type\": \"image/png\", \"file_size\": 5}}",
+     "bot_username": "mp_test_bot"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": {
+      "userid": 42,
+      "username": null,
+      "is_channel_admin": true,
+      "channel": "Telegram",
+      "source": "telegram-test",
+      "text": null,
+      "date": null,
+      "action": 0,
+      "is_callback": false,
+      "message_id": 10,
+      "chat_id": "42",
+      "reply_to_message_id": null,
+      "callback_query": null,
+      "images": [
+       {
+        "ref": "tg://file_id/D1",
+        "name": "a.png",
+        "mime_type": "image/png",
+        "size": 5
+       }
+      ],
+      "audio_refs": null,
+      "files": null,
+      "callback_data": null
+     }
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "document-file",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "TELEGRAM_TOKEN": "123456:FAKE-test-token",
+      "TELEGRAM_CHAT_ID": "10001",
+      "API_URL": "{mock}",
+      "TELEGRAM_ADMINS": "42",
+      "TELEGRAM_USERS": "42,43"
+     },
+     "body": "{\"message_id\": 11, \"from\": {\"id\": 42}, \"chat\": {\"id\": 42}, \"document\": {\"file_id\": \"D2\", \"file_name\": \"a.pdf\", \"mime_type\": \"Application/PDF\"}}",
+     "bot_username": "mp_test_bot"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": {
+      "userid": 42,
+      "username": null,
+      "is_channel_admin": true,
+      "channel": "Telegram",
+      "source": "telegram-test",
+      "text": null,
+      "date": null,
+      "action": 0,
+      "is_callback": false,
+      "message_id": 11,
+      "chat_id": "42",
+      "reply_to_message_id": null,
+      "callback_query": null,
+      "images": null,
+      "audio_refs": null,
+      "files": [
+       {
+        "ref": "tg://document_file_id/D2",
+        "name": "a.pdf",
+        "mime_type": "Application/PDF",
+        "size": null
+       }
+      ],
+      "callback_data": null
+     }
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "document-no-mime",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "TELEGRAM_TOKEN": "123456:FAKE-test-token",
+      "TELEGRAM_CHAT_ID": "10001",
+      "API_URL": "{mock}",
+      "TELEGRAM_ADMINS": "42",
+      "TELEGRAM_USERS": "42,43"
+     },
+     "body": "{\"message_id\": 12, \"from\": {\"id\": 42}, \"chat\": {\"id\": 42}, \"document\": {\"file_id\": \"D3\"}}",
+     "bot_username": "mp_test_bot"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": {
+      "userid": 42,
+      "username": null,
+      "is_channel_admin": true,
+      "channel": "Telegram",
+      "source": "telegram-test",
+      "text": null,
+      "date": null,
+      "action": 0,
+      "is_callback": false,
+      "message_id": 12,
+      "chat_id": "42",
+      "reply_to_message_id": null,
+      "callback_query": null,
+      "images": null,
+      "audio_refs": null,
+      "files": [
+       {
+        "ref": "tg://document_file_id/D3",
+        "name": null,
+        "mime_type": null,
+        "size": null
+       }
+      ],
+      "callback_data": null
+     }
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "voice-and-audio",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "TELEGRAM_TOKEN": "123456:FAKE-test-token",
+      "TELEGRAM_CHAT_ID": "10001",
+      "API_URL": "{mock}",
+      "TELEGRAM_ADMINS": "42",
+      "TELEGRAM_USERS": "42,43"
+     },
+     "body": "{\"message_id\": 13, \"from\": {\"id\": 42}, \"chat\": {\"id\": 42}, \"voice\": {\"file_id\": \"V1\"}, \"audio\": {\"file_id\": \"A1\"}}",
+     "bot_username": "mp_test_bot"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": {
+      "userid": 42,
+      "username": null,
+      "is_channel_admin": true,
+      "channel": "Telegram",
+      "source": "telegram-test",
+      "text": null,
+      "date": null,
+      "action": 0,
+      "is_callback": false,
+      "message_id": 13,
+      "chat_id": "42",
+      "reply_to_message_id": null,
+      "callback_query": null,
+      "images": null,
+      "audio_refs": [
+       "tg://voice_file_id/V1",
+       "tg://audio_file_id/A1"
+      ],
+      "files": null,
+      "callback_data": null
+     }
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "text-link-entities",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "TELEGRAM_TOKEN": "123456:FAKE-test-token",
+      "TELEGRAM_CHAT_ID": "10001",
+      "API_URL": "{mock}",
+      "TELEGRAM_ADMINS": "42",
+      "TELEGRAM_USERS": "42,43"
+     },
+     "body": "{\"message_id\": 14, \"from\": {\"id\": 42}, \"chat\": {\"id\": 42}, \"text\": \"😀看 详情 和 这里\", \"entities\": [{\"type\": \"text_link\", \"offset\": 3, \"length\": 2, \"url\": \"https://a.example\"}, {\"type\": \"bold\", \"offset\": 0, \"length\": 2}, {\"type\": \"text_link\", \"offset\": 8, \"length\": 2, \"url\": \"https://b.example\"}]}",
+     "bot_username": "mp_test_bot"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": {
+      "userid": 42,
+      "username": null,
+      "is_channel_admin": true,
+      "channel": "Telegram",
+      "source": "telegram-test",
+      "text": "😀看 详(https://a.example)情 和 这(https://b.example)里",
+      "date": null,
+      "action": 0,
+      "is_callback": false,
+      "message_id": 14,
+      "chat_id": "42",
+      "reply_to_message_id": null,
+      "callback_query": null,
+      "images": null,
+      "audio_refs": null,
+      "files": null,
+      "callback_data": null
+     }
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "reply-markup-links",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "TELEGRAM_TOKEN": "123456:FAKE-test-token",
+      "TELEGRAM_CHAT_ID": "10001",
+      "API_URL": "{mock}",
+      "TELEGRAM_ADMINS": "42",
+      "TELEGRAM_USERS": "42,43"
+     },
+     "body": "{\"message_id\": 15, \"from\": {\"id\": 42}, \"chat\": {\"id\": 42}, \"text\": \"转发\", \"reply_markup\": {\"inline_keyboard\": [[{\"text\": \"打开\", \"url\": \"https://o.example\"}, {\"text\": \"回调\", \"callback_data\": \"x\"}]]}}",
+     "bot_username": "mp_test_bot"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": {
+      "userid": 42,
+      "username": null,
+      "is_channel_admin": true,
+      "channel": "Telegram",
+      "source": "telegram-test",
+      "text": "转发 打开(https://o.example)",
+      "date": null,
+      "action": 0,
+      "is_callback": false,
+      "message_id": 15,
+      "chat_id": "42",
+      "reply_to_message_id": null,
+      "callback_query": null,
+      "images": null,
+      "audio_refs": null,
+      "files": null,
+      "callback_data": null
+     }
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "reply-markup-only",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "TELEGRAM_TOKEN": "123456:FAKE-test-token",
+      "TELEGRAM_CHAT_ID": "10001",
+      "API_URL": "{mock}",
+      "TELEGRAM_ADMINS": "42",
+      "TELEGRAM_USERS": "42,43"
+     },
+     "body": "{\"message_id\": 16, \"from\": {\"id\": 42}, \"chat\": {\"id\": 42}, \"reply_markup\": {\"inline_keyboard\": [[{\"text\": \"打开\", \"url\": \"https://o.example\"}]]}}",
+     "bot_username": "mp_test_bot"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": {
+      "userid": 42,
+      "username": null,
+      "is_channel_admin": true,
+      "channel": "Telegram",
+      "source": "telegram-test",
+      "text": "打开(https://o.example)",
+      "date": null,
+      "action": 0,
+      "is_callback": false,
+      "message_id": 16,
+      "chat_id": "42",
+      "reply_to_message_id": null,
+      "callback_query": null,
+      "images": null,
+      "audio_refs": null,
+      "files": null,
+      "callback_data": null
+     }
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "empty-message",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "TELEGRAM_TOKEN": "123456:FAKE-test-token",
+      "TELEGRAM_CHAT_ID": "10001",
+      "API_URL": "{mock}",
+      "TELEGRAM_ADMINS": "42",
+      "TELEGRAM_USERS": "42,43"
+     },
+     "body": "{\"message_id\": 17, \"from\": {\"id\": 42}, \"chat\": {\"id\": 42}}",
+     "bot_username": "mp_test_bot"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "no-sender",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "TELEGRAM_TOKEN": "123456:FAKE-test-token",
+      "TELEGRAM_CHAT_ID": "10001",
+      "API_URL": "{mock}",
+      "TELEGRAM_ADMINS": "42",
+      "TELEGRAM_USERS": "42,43"
+     },
+     "body": "{\"message_id\": 18, \"chat\": {\"id\": 42}, \"text\": \"无发送者\"}",
+     "bot_username": "mp_test_bot"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "callback",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "TELEGRAM_TOKEN": "123456:FAKE-test-token",
+      "TELEGRAM_CHAT_ID": "10001",
+      "API_URL": "{mock}",
+      "TELEGRAM_ADMINS": "42",
+      "TELEGRAM_USERS": "42,43"
+     },
+     "body": "{\"callback_query\": {\"id\": \"cb1\", \"from\": {\"id\": 43, \"username\": \"u43\"}, \"message\": {\"message_id\": 20, \"chat\": {\"id\": 43}}, \"data\": \"select_2\"}}",
+     "bot_username": "mp_test_bot"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": {
+      "userid": 43,
+      "username": "u43",
+      "is_channel_admin": false,
+      "channel": "Telegram",
+      "source": "telegram-test",
+      "text": "CALLBACK:select_2",
+      "date": null,
+      "action": 0,
+      "is_callback": true,
+      "message_id": 20,
+      "chat_id": "43",
+      "reply_to_message_id": null,
+      "callback_query": {
+       "id": "cb1",
+       "from": {
+        "id": 43,
+        "username": "u43"
+       },
+       "message": {
+        "message_id": 20,
+        "chat": {
+         "id": 43
+        }
+       },
+       "data": "select_2"
+      },
+      "images": null,
+      "audio_refs": null,
+      "files": null,
+      "callback_data": "select_2"
+     }
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "callback-command-non-admin",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "TELEGRAM_TOKEN": "123456:FAKE-test-token",
+      "TELEGRAM_CHAT_ID": "10001",
+      "API_URL": "{mock}",
+      "TELEGRAM_ADMINS": "42",
+      "TELEGRAM_USERS": "42,43"
+     },
+     "body": "{\"callback_query\": {\"id\": \"cb2\", \"from\": {\"id\": 43}, \"message\": {\"message_id\": 21, \"chat\": {\"id\": 43}}, \"data\": \" /sites\"}}",
+     "bot_username": "mp_test_bot"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0,
+   "replies": [
+    {
+     "answer_callback_query": {
+      "callback_query_id": "cb2",
+      "text": "只有管理员才有权限执行此命令",
+      "show_alert": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "callback-command-admin",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "TELEGRAM_TOKEN": "123456:FAKE-test-token",
+      "TELEGRAM_CHAT_ID": "10001",
+      "API_URL": "{mock}",
+      "TELEGRAM_ADMINS": "42",
+      "TELEGRAM_USERS": "42,43"
+     },
+     "body": "{\"callback_query\": {\"id\": \"cb3\", \"from\": {\"id\": 42}, \"message\": {\"message_id\": 22, \"chat\": {\"id\": 42}}, \"data\": \"/sites\"}}",
+     "bot_username": "mp_test_bot"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": {
+      "userid": 42,
+      "username": null,
+      "is_channel_admin": true,
+      "channel": "Telegram",
+      "source": "telegram-test",
+      "text": "CALLBACK:/sites",
+      "date": null,
+      "action": 0,
+      "is_callback": true,
+      "message_id": 22,
+      "chat_id": "42",
+      "reply_to_message_id": null,
+      "callback_query": {
+       "id": "cb3",
+       "from": {
+        "id": 42
+       },
+       "message": {
+        "message_id": 22,
+        "chat": {
+         "id": 42
+        }
+       },
+       "data": "/sites"
+      },
+      "images": null,
+      "audio_refs": null,
+      "files": null,
+      "callback_data": "/sites"
+     }
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "callback-no-data",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "TELEGRAM_TOKEN": "123456:FAKE-test-token",
+      "TELEGRAM_CHAT_ID": "10001",
+      "API_URL": "{mock}",
+      "TELEGRAM_ADMINS": "42",
+      "TELEGRAM_USERS": "42,43"
+     },
+     "body": "{\"callback_query\": {\"id\": \"cb4\", \"from\": {\"id\": 42}}}",
+     "bot_username": "mp_test_bot"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "invalid-json",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "TELEGRAM_TOKEN": "123456:FAKE-test-token",
+      "TELEGRAM_CHAT_ID": "10001",
+      "API_URL": "{mock}",
+      "TELEGRAM_ADMINS": "42",
+      "TELEGRAM_USERS": "42,43"
+     },
+     "body": "{oops",
+     "bot_username": "mp_test_bot"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "not-object",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "TELEGRAM_TOKEN": "123456:FAKE-test-token",
+      "TELEGRAM_CHAT_ID": "10001",
+      "API_URL": "{mock}",
+      "TELEGRAM_ADMINS": "42",
+      "TELEGRAM_USERS": "42,43"
+     },
+     "body": "[1]",
+     "bot_username": "mp_test_bot"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "empty-object",
+   "steps": [
+    {
+     "op": "parse",
+     "config": {
+      "TELEGRAM_TOKEN": "123456:FAKE-test-token",
+      "TELEGRAM_CHAT_ID": "10001",
+      "API_URL": "{mock}",
+      "TELEGRAM_ADMINS": "42",
+      "TELEGRAM_USERS": "42,43"
+     },
+     "body": "{}",
+     "bot_username": "mp_test_bot"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  }
+ ]
+}
