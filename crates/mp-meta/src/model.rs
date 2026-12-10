@@ -87,7 +87,7 @@ pub struct MetaInfo {
     pub org_string: Option<String>,
     /// 副标题文本（去除首尾空白后非空时保留）。
     pub subtitle: Option<String>,
-    /// 识别出的媒体类型（电影/电视剧/合集/未知）。
+    /// 识别出的媒体类型（电影/电视剧/系列/未知）。
     #[serde(rename = "type")]
     pub media_type: MediaType,
     /// 识别出的中文名。
