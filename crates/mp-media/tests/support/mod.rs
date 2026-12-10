@@ -1,8 +1,8 @@
 //! 契约回放用的本地 mock：HTTP CONNECT 代理 + 自签证书终止 TLS，按场景脚本返回响应并记录请求。
 //!
 //! 与导出脚本中的 Python mock 行为一致：每个响应都带 `Connection: close`；`drop_connects` 指定的
-//! 前 N 个 CONNECT 在读到 `ClientHello` 后直接断开（TLS 握手失败）；未匹配的请求返回 TMDB 的
-//! not-found 响应并记为未匹配。
+//! 前 N 个 CONNECT 在读到 `ClientHello` 后直接断开（TLS 握手失败）；未匹配的请求返回兜底响应
+//! （默认 TMDB 的 not-found，可用 [`MockProxy::set_fallback`] 更换）并记为未匹配。
 
 #![allow(dead_code)]
 
@@ -23,6 +23,7 @@ struct State {
     drop_budget: usize,
     log: Vec<Value>,
     unmatched: Vec<String>,
+    fallback: Option<Value>,
 }
 
 /// 脚本化 mock 代理。
@@ -41,6 +42,9 @@ impl MockProxy {
             "api.themoviedb.org".to_owned(),
             "webservice.fanart.tv".to_owned(),
             "tmdb.example.org".to_owned(),
+            "frodo.douban.com".to_owned(),
+            "api.douban.com".to_owned(),
+            "movie.douban.com".to_owned(),
         ])
         .unwrap();
         let key =
@@ -91,6 +95,11 @@ impl MockProxy {
         state.drop_budget = drop_connects;
         state.log.clear();
         state.unmatched.clear();
+    }
+
+    /// 更换未匹配请求的兜底响应（响应规格同路由里的单个响应）。
+    pub fn set_fallback(&self, response: Value) {
+        self.state.lock().unwrap().fallback = Some(response);
     }
 
     /// 已记录的请求与未匹配请求。
@@ -228,7 +237,10 @@ impl MockProxy {
         }
         state.unmatched.push(format!("{target} {path}?{query}"));
         entry.insert("route".into(), Value::Null);
-        json!({"status": 404, "material": "tmdb/not_found"})
+        state
+            .fallback
+            .clone()
+            .unwrap_or_else(|| json!({"status": 404, "material": "tmdb/not_found"}))
     }
 
     fn render(&self, spec: &Value) -> Vec<u8> {
@@ -264,6 +276,7 @@ impl MockProxy {
         let reason = match status {
             200 => "OK",
             401 => "Unauthorized",
+            403 => "Forbidden",
             404 => "Not Found",
             429 => "Too Many Requests",
             500 => "Internal Server Error",
