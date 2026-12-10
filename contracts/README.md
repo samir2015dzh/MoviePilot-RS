@@ -7,7 +7,8 @@ Rust 版的验收基准：接口、识别与过滤结果、数据库结构都要
 `scripts/export_runtime_contract.py`、`api/` 由本仓 `scripts/export_api_contract.py`、`sort/` 由本仓
 `scripts/export_sort_contract.py`、`tmdb/` 与 `fanart/` 由本仓 `scripts/export_media_contract.py`、`qbittorrent/` 由本仓
 `scripts/export_qbittorrent_contract.py`、`notify/` 由本仓 `scripts/export_notify_contract.py`、`emby/` 由本仓
-`scripts/export_emby_contract.py`、`zhconv/` 由本仓 `scripts/export_zhconv_contract.py` 在 Python 仓环境中运行生成，
+`scripts/export_emby_contract.py`、`douban/` 由本仓 `scripts/export_douban_contract.py`、`zhconv/` 由本仓
+`scripts/export_zhconv_contract.py` 在 Python 仓环境中运行生成，
 其余由 Python 仓的 `scripts/rewrite/` 生成。
 Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目录内的 JSON 必须来自同一提交（`scripts/check_contracts.py` 校验）。
 
@@ -39,6 +40,8 @@ Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目
 | `tmdb/scenarios.json` | 92 个 TMDB 场景：真实 `TmdbApi` 与 `themoviedb` 模块经本地 MITM 代理回放素材，记录每个请求（CONNECT 目标、路径、查询、请求头、命中的路由/响应，含被断开的连接）与每次调用的结果或异常；覆盖各端点、缓存（键、TTL、空结果短缓存、业务失败不缓存）、限流、连接重试、错误消息与匹配计划的每个分支（年份/季年份/别名/多类型/IMDb/TVDB/软年份） | 本仓 `export_media_contract.py` | 4a7a361 |
 | `tmdb/units.json` | 搜索名称准备（9）、名称比较（12）、图片语言（6）、IMDb 标识规整（8）、年份范围（4）、匹配计划（6）、模块匹配计划（5）、非 JSON 响应消息（7）、JSON 校验消息（8）、Python 实际发生的繁简转换调用表（13）、常量 | 同上 | 4a7a361 |
 | `fanart/scenarios.json` | 16 个 Fanart 场景：电影/剧集（tmdb/tvdb 标识回退）、语言偏好与点赞排序、4K 背景开关、季图、缓存键随 API Key 变化、错误状态与非 JSON 缓存为空、停用、连接失败 | 同上 | 4a7a361 |
+| `douban/scenarios.json` | 49 个豆瓣场景（155 次调用、148 个请求，含 5 个被断开的连接）：真实 `DoubanApi` 与 `DoubanModule` 经本地 MITM 代理回放素材，固定 `_ts`（加载日 20261209、调用日 20261210）与轮换的 User-Agent；记录每个请求（CONNECT 目标、路径、查询、请求头、表单体、命中的路由/响应）、每次调用的结果或异常、重试等待秒数；覆盖签名与查询参数顺序、缓存键（含 `_ts`）与清空、响应判定（非 200/业务码/非对象）、无效 JSON 抛出、连接失败、`match_doubaninfo` 的每个分支（IMDb 优先与回退、类型/季/年份、未知类型、畸形条目、限流吞掉与抛出、解码错误重试）、`douban_info`（类型顺序、演职员合并、IP 限流、缓存内原地修改）、搜索与人物来源准入、演职员/推荐/人物投影、补图、`test`、`recognize_media`（来源门槛、名称候选、类型回写） | 本仓 `export_douban_contract.py` | 4a7a361 |
+| `douban/units.json` | 签名（7）、GET/POST 参数准备（5 + 3）、响应判定（20）、详情分类（7）、详情类型顺序（5）、搜索计划（14）、搜索名称（8）、IMDb 结果规整（12）、搜索结果匹配（21）、搜索媒体过滤（10）、人物搜索投影（4）、演职员投影（6）、推荐（8）、演职员合并（4）、剧照（8）、识别计划（13）、`json.loads` 错误消息（53，含非 UTF-8 正文）、Python 实际发生的繁简转换调用表（9）、常量（路径表、UA 池、应用标识的 SHA-256、缓存与限流参数） | 同上 | 4a7a361 |
 | `qbittorrent/scenarios.json`、`module.json` | qBittorrent 下载器：真实 `qbittorrent-api` 与 MoviePilot 封装驱动本地模拟 WebUI（4.6.7/API 2.9.3、5.0.5/2.11.2、5.2.1/2.15.1 三种形态）。客户端 34 个场景（登录与会话过期重登、API 密钥、认证失败、不可达主机、5xx 重试、添加链接/文件/Cookie、查询、控制、标签清理与查找、文件），模块 4 个场景（按 `Downloaders` 初始化、任务投影与路径映射、可整理筛选、`test`）；共 335 次请求的请求/应答原文、各步结果与等待秒数；固定测试凭据 `admin`/`test-password` | 本仓 `export_qbittorrent_contract.py` | 4a7a361 |
 | `qbittorrent/units.json` | `parse_address`（12）、站点 Cookie 拆分（18）、任务状态归一（24）、查询状态归一（20）、路径映射（10 + 5）、`format_compact_size`（20）、`format_duration`（12）、添加结果解析（14） | 同上 | 4a7a361 |
 | `notify/wechat/crypto.json` | 企业微信回调加解密向量：签名（5）、PKCS#7（6）、加密（5，注入随机前缀）、解密（12）、URL 验证（4）、非法密钥（5） | 本仓 `export_notify_contract.py` | 4a7a361 |
@@ -71,6 +74,12 @@ c67684a 与 00a69a6 之间只加了结构基线脚本、一个清理迁移和 `M
   录制中的密钥一律是假值 `00000000000000000000000000000000`（Fanart 换 Key 场景另用 `1111…`）。Rust 回放（`crates/mp-media/tests/contract.rs`）
   只归一化 Fanart 请求的 `user-agent`（Python 是 httpx 默认 UA，mp-http 不发默认 UA）。繁简转换按 `units.json` 的 `zhconv` 表注入（见 `mp-media` 文档的许可证说明）。
   限流场景的重置时间取相对值，导出与回放都在发送响应时按当前时间计算。
+- **豆瓣**（`douban/`）：素材 `scripts/fixtures/douban_material.json` 是用 Python 源码中的公开应用标识从公开只读接口抓取的少量原始响应
+  （抓取 10 次、收录 8 个并裁剪；电视剧详情与演职员、IMDb 查询、人物作品等是脚本内的合成数据）。录制中的应用标识一律是假值（`apiKey` 为 `0000…`，`apikey` 为 `1111…`），
+  公开标识本身只以 SHA-256 记在 `units.json` 的常量里；签名密钥是 Frodo 客户端公开常量，签名随假值与固定 `_ts` 一起录制。
+  导出时 `random.choice` 换成按场景从 0 开始的轮换、重试等待只记录不等待、限流等待消息里的秒数写成 `<wait>`。
+  Rust 回放（`crates/mp-media/tests/douban_contract.rs`）逐字段比对请求（`test` 场景的请求头除外：Python 走同步 `requests`），
+  `MediaInfo` 投影属于 #36，只比对其中的 `douban_info` 与季信息。
 - **qBittorrent**：模拟服务按录制顺序应答；Rust 回放只比对 `Host`、`Authorization`、`Cookie`、`Content-Type`、`Content-Length` 五个请求头（User-Agent、Accept 等由各自 HTTP 库决定，见 `mp-downloader` 文档），请求体逐字节比对（分隔符换回 `<boundary>`）。等待秒数记录而不真正等待。
 - **Emby**：模拟服务只监听 `127.0.0.1`，不连任何真实 Emby；API 密钥、访问令牌与密码都是固定测试值。Rust 回放按录制顺序应答，只比对 `Host`、`Content-Type`、`Content-Length`、`X-Emby-Authorization` 四个请求头（Python 的 `python-urllib3` User-Agent 不录制，见 `mp-mediaserver` 文档），查询串与请求体逐字节比对。
 - **HTTP 解码**：Python 用 chardet，Rust 用 chardetng；夹具只要求解码文本一致，编码名只比对 UTF-8/BOM 判定（兼容模式下 chardet 置信度低于 0.8 的样例除外，见 `mp-http::decode`）。
@@ -153,6 +162,13 @@ Emby 契约（同上；只连脚本内的本地模拟服务，端口写成 `<por
 ```bash
 /path/to/MoviePilot/.venv/bin/python scripts/export_emby_contract.py \
   --python-repo /path/to/MoviePilot --output-dir contracts/emby
+```
+
+豆瓣契约（同上；脚本在子进程内启动本地 MITM 代理并拦截一切非本机域名解析，回放 `scripts/fixtures/douban_material.json`，不连外网）：
+
+```bash
+/path/to/MoviePilot/.venv/bin/python scripts/export_douban_contract.py \
+  --python-repo /path/to/MoviePilot --output-dir contracts/douban
 ```
 
 简繁转换契约（同上；只调用本地函数，不连网络）：

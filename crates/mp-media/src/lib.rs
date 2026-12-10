@@ -1,4 +1,4 @@
-//! 外部媒体数据客户端：TMDB 与 Fanart（P3 工单 #34）。
+//! 外部媒体数据客户端：TMDB 与 Fanart（P3 工单 #34）、豆瓣（P3 工单 #35，见 [`douban`]）。
 //!
 //! 移植自 Python `app/modules/themoviedb/`（`tmdbv3api`、`tmdbapi.py`、模块级名称识别计划）与
 //! `app/modules/fanart/`，只走 Python 的异步路径（Rust 版只有异步客户端，对应 `AsyncRequestUtils`）。
@@ -50,11 +50,13 @@
 //! - **discover / trending**：Python 仓的 `tmdbv3api/objs` 中已没有这两个模块（只剩过期的字节码），未移植。
 
 pub mod cache;
+pub mod douban;
 pub mod fanart;
 pub mod text;
 pub mod tmdb;
 pub mod zh;
 
+pub use douban::{DoubanApi, DoubanConfig, DoubanError, DoubanModule};
 pub use fanart::{FanartClient, FanartConfig, FanartImages, FanartMedia};
 pub use text::Record;
 pub use tmdb::{MatchMeta, MatchRequest, TmdbApi, TmdbClient, TmdbConfig, TmdbError};

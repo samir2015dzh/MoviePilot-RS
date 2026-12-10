@@ -1,7 +1,7 @@
 """
 校验 contracts/ 下的契约基准：JSON 可解析、元数据来源一致且不是脏工作区、结构基线文件齐全；
 并校验 docs/api-coverage.json（已实现接口清单）与 contracts/openapi/routes.json 一致；
-tmdb/、fanart/ 的场景录制只含假密钥且引用的素材齐全。
+tmdb/、fanart/、douban/ 的场景录制只含假密钥且引用的素材齐全。
 
 来源提交按顶层目录分组校验：同一目录（如 openapi、corpus、config）内的 JSON 必须来自同一提交，
 不同目录可以来自不同提交（各自在 contracts/README.md 中登记）。
@@ -168,6 +168,80 @@ def _check_media() -> list[str]:
             errors.append("tmdb/units.json 的 meta.count 与样例总数不符")
         if not document.get("constants"):
             errors.append("tmdb/units.json 缺少常量表")
+    return errors
+
+
+def _check_douban() -> list[str]:
+    """douban/：场景数与 meta.count 一致、场景名唯一、每个调用都有结果、引用的素材已收录；
+    录制的查询参数 apiKey 与表单 apikey 都是假值，Python 源码里的公开应用标识不出现在契约与素材中。"""
+    errors: list[str] = []
+    base = ROOT / "douban"
+    path = base / "scenarios.json"
+    if not path.is_file():
+        return ["缺少 contracts/douban/scenarios.json"]
+    fake_key = re.compile(r"(\d)\1{31}")
+    public_keys = ("0dad551ec0f84ed02907ff5c42e8ec70", "0ab215a8b1977939201640fa14c66bab")
+    text = path.read_text(encoding="utf-8")
+    document = json.loads(text)
+    meta = document.get("meta") or {}
+    scenarios = document.get("scenarios") or []
+    materials = document.get("materials") or {}
+    if meta.get("generator") != "scripts/export_douban_contract.py":
+        errors.append("douban/scenarios.json 的 meta.generator 不是 scripts/export_douban_contract.py")
+    if not scenarios or meta.get("count") != len(scenarios):
+        errors.append("douban/scenarios.json 的 meta.count 与场景数不符或为空")
+    for field in ("fake_api_key", "fake_api_key2"):
+        if not fake_key.fullmatch(meta.get(field) or ""):
+            errors.append(f"douban/scenarios.json 的 meta.{field} 不是固定假值")
+    if not meta.get("load_ts") or not meta.get("call_ts"):
+        errors.append("douban/scenarios.json 缺少固定时间戳 meta.load_ts/call_ts")
+    names = [scenario.get("name") for scenario in scenarios]
+    if len(set(names)) != len(names):
+        errors.append("douban/scenarios.json 有重复场景名")
+    for scenario in scenarios:
+        name = scenario.get("name")
+        if len(scenario.get("calls") or []) != len(scenario.get("results") or []):
+            errors.append(f"douban/scenarios.json 中 {name} 的调用数与结果数不符")
+        for route in scenario.get("routes") or []:
+            for response in route.get("responses") or []:
+                material = response.get("material")
+                if material and material not in materials:
+                    errors.append(f"douban/scenarios.json 中 {name} 引用了未收录的素材 {material}")
+        for request in scenario.get("requests") or []:
+            if request.get("dropped"):
+                continue
+            keys = re.findall(r"(?:^|&)apiKey=([^&]*)", request.get("query") or "")
+            keys += re.findall(r"(?:^|&)apikey=([^&]*)", request.get("body") or "")
+            if request.get("method") == "GET" and not keys:
+                if request.get("connect", "").startswith("frodo."):
+                    errors.append(f"douban/scenarios.json 中 {name} 的 Frodo 请求缺少 apiKey")
+            for key in keys:
+                if not fake_key.fullmatch(key):
+                    errors.append(f"douban/scenarios.json 中 {name} 的请求带了非测试密钥")
+    units_file = base / "units.json"
+    if not units_file.is_file():
+        errors.append("缺少 contracts/douban/units.json")
+        units_text = ""
+    else:
+        units_text = units_file.read_text(encoding="utf-8")
+        units = json.loads(units_text)
+        total = sum(len(value) for value in units.values() if isinstance(value, list))
+        if units.get("meta", {}).get("count") != total:
+            errors.append("douban/units.json 的 meta.count 与样例总数不符")
+        if not units.get("constants"):
+            errors.append("douban/units.json 缺少常量表")
+        for section in ("sign", "prepare_get", "handle_response", "process_search", "json_error", "zhconv"):
+            if not units.get(section):
+                errors.append(f"douban/units.json 缺少 {section} 样例")
+    material_file = ROOT.parent / "scripts" / "fixtures" / "douban_material.json"
+    material_text = material_file.read_text(encoding="utf-8") if material_file.is_file() else ""
+    if not material_text:
+        errors.append("缺少素材 scripts/fixtures/douban_material.json")
+    for key in public_keys:
+        for label, content in (("scenarios.json", text), ("units.json", units_text),
+                               ("douban_material.json", material_text)):
+            if key in content:
+                errors.append(f"douban 的 {label} 含有真实应用标识（录制应使用假值）")
     return errors
 
 
@@ -360,6 +434,7 @@ def main() -> int:
                 errors.append(f"emby/units.json 缺少 {section} 样例或计数不符")
 
     errors.extend(_check_notify())
+    errors.extend(_check_douban())
     errors.extend(_check_zhconv())
     errors.extend(_check_coverage())
 
