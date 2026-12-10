@@ -6,8 +6,8 @@ Rust 版的验收基准：接口、识别与过滤结果、数据库结构都要
 `scripts/export_auth_contract.py`、`events/`、`scheduler/`、`outbox/` 与 `fsworker/` 由本仓
 `scripts/export_runtime_contract.py`、`api/` 由本仓 `scripts/export_api_contract.py`、`sort/` 由本仓
 `scripts/export_sort_contract.py`、`tmdb/` 与 `fanart/` 由本仓 `scripts/export_media_contract.py`、`qbittorrent/` 由本仓
-`scripts/export_qbittorrent_contract.py`、`notify/` 由本仓 `scripts/export_notify_contract.py`、`zhconv/` 由本仓
-`scripts/export_zhconv_contract.py` 在 Python 仓环境中运行生成，
+`scripts/export_qbittorrent_contract.py`、`notify/` 由本仓 `scripts/export_notify_contract.py`、`emby/` 由本仓
+`scripts/export_emby_contract.py`、`zhconv/` 由本仓 `scripts/export_zhconv_contract.py` 在 Python 仓环境中运行生成，
 其余由 Python 仓的 `scripts/rewrite/` 生成。
 Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目录内的 JSON 必须来自同一提交（`scripts/check_contracts.py` 校验）。
 
@@ -48,6 +48,8 @@ Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目
 | `notify/telegram/parse.json` | 25 个入站解析场景：消息、按钮回调、实体链接、附件、管理员与白名单 | 同上 | 4a7a361 |
 | `notify/wechatclawbot/client.json` | 微信 ClawBot（iLink）22 个场景、97 个请求：报文候选回退、媒体上传与 AES-128-ECB 加密、二维码登录、轮询解析、附件下载解密、目标选择 | 同上 | 4a7a361 |
 | `notify/wechatclawbot/parse.json` | 3 个入站解析场景（17 步）：去重、管理员命令、附件规整 | 同上 | 4a7a361 |
+| `emby/scenarios.json`、`module.json` | Emby 媒体服务器：真实 `app/modules/emby` 驱动本地模拟 Emby。客户端 30 个场景（初始化与用户解析、管理员回退、重连、服务器 ID 回退路径、配置缺失、不可达主机、API 密钥错误、用户认证、媒体库与同步库过滤、电影搜索、条目详情与投影、剧集季集的「查询失败」与「未找到」两类结果、缓存 ID 失效重搜、媒体库条目分页与递归、继续观看与最近入库、远程与外网图片、刷新、15 种 Webhook 报文与 6 种异常报文、自定义请求），模块 7 个场景（按 `MediaServers` 初始化与初始化错误、`media_exists`、统计、`mediaserver_*`、Webhook 路由、`test`、`scheduler_job`、用户认证与拦截）；共 417 次请求的请求/应答原文与 296 步结果；固定测试凭据 API 密钥 `emby-test-api-key-0000` | 本仓 `export_emby_contract.py` | 4a7a361 |
+| `emby/units.json` | `format_emby_item`（30）、`from_provider_ids`（15）、`is_compatible`（10）、`emby_episode_numbers`（14）、`emby_query_params`（7）、`emby_latest_watch_state`（10）、`standardize_base_url`（7）、`MediaServerConf` 校验（17） | 同上 | 4a7a361 |
 
 每个 JSON 文件自带元数据（openapi.json 在 `x-moviepilot-export`，其余在 `meta`）：生成脚本、git sha、Python 版本和关键依赖版本，不含时间戳，键稳定排序；同一提交重复导出逐字节一致。字段说明见各文件的 `fields`/`meta_fields`/`result_fields` 和 Python 仓 `docs/development-setup.md` §6.4。
 
@@ -70,6 +72,7 @@ c67684a 与 00a69a6 之间只加了结构基线脚本、一个清理迁移和 `M
   只归一化 Fanart 请求的 `user-agent`（Python 是 httpx 默认 UA，mp-http 不发默认 UA）。繁简转换按 `units.json` 的 `zhconv` 表注入（见 `mp-media` 文档的许可证说明）。
   限流场景的重置时间取相对值，导出与回放都在发送响应时按当前时间计算。
 - **qBittorrent**：模拟服务按录制顺序应答；Rust 回放只比对 `Host`、`Authorization`、`Cookie`、`Content-Type`、`Content-Length` 五个请求头（User-Agent、Accept 等由各自 HTTP 库决定，见 `mp-downloader` 文档），请求体逐字节比对（分隔符换回 `<boundary>`）。等待秒数记录而不真正等待。
+- **Emby**：模拟服务只监听 `127.0.0.1`，不连任何真实 Emby；API 密钥、访问令牌与密码都是固定测试值。Rust 回放按录制顺序应答，只比对 `Host`、`Content-Type`、`Content-Length`、`X-Emby-Authorization` 四个请求头（Python 的 `python-urllib3` User-Agent 不录制，见 `mp-mediaserver` 文档），查询串与请求体逐字节比对。
 - **HTTP 解码**：Python 用 chardet，Rust 用 chardetng；夹具只要求解码文本一致，编码名只比对 UTF-8/BOM 判定（兼容模式下 chardet 置信度低于 0.8 的样例除外，见 `mp-http::decode`）。
 - **消息渠道**（`notify/`）：目录按渠道分（`notify/<渠道>/client.json` 为 HTTP 回放场景，`parse.json` 为入站解析，企业微信另有 `crypto.json`）。
   场景字段：`responses` 是 mock 依次返回的响应（`json`/`text`/`body_b64`、`status`、`headers`、`drop` 表示断开连接），`steps` 是调用序列，
@@ -143,6 +146,13 @@ qBittorrent 契约（同上；只连脚本内的本地模拟服务，端口写�
 ```bash
 /path/to/MoviePilot/.venv/bin/python scripts/export_notify_contract.py \
   --python-repo /path/to/MoviePilot --output-dir contracts/notify
+```
+
+Emby 契约（同上；只连脚本内的本地模拟服务，端口写成 `<port>`，不可达场景用已关闭端口 `<closed_port>`）：
+
+```bash
+/path/to/MoviePilot/.venv/bin/python scripts/export_emby_contract.py \
+  --python-repo /path/to/MoviePilot --output-dir contracts/emby
 ```
 
 简繁转换契约（同上；只调用本地函数，不连网络）：
