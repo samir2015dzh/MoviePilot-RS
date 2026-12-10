@@ -1,0 +1,721 @@
+{
+ "meta": {
+  "generator": "scripts/export_media_contract.py",
+  "git": {
+   "sha": "4a7a36160caf57d18629f8bf086338598bc56e84",
+   "dirty": false
+  },
+  "python": "3.14.10",
+  "packages": {
+   "httpx2": "2.12.0",
+   "requests": "2.34.2",
+   "cachetools": "7.1.7",
+   "moviepilot-rust": "0.3.16"
+  },
+  "fake_api_key": "00000000000000000000000000000000",
+  "timezone": "Asia/Shanghai",
+  "material": "scripts/fixtures/tmdb_fanart_material.json",
+  "count": 78
+ },
+ "prepare_search_names": [
+  {
+   "meta": {
+    "type": "电影",
+    "cn_name": "沙丘",
+    "en_name": "Dune"
+   },
+   "names": [
+    "沙丘",
+    "Dune"
+   ]
+  },
+  {
+   "meta": {
+    "type": "电影",
+    "cn_name": "鬥陣俱樂部",
+    "en_name": "Fight Club"
+   },
+   "names": [
+    "鬥陣俱樂部",
+    "斗阵俱乐部",
+    "Fight Club"
+   ]
+  },
+  {
+   "meta": {
+    "type": "电视剧",
+    "cn_name": "进击的巨人"
+   },
+   "names": [
+    "进击的巨人"
+   ]
+  },
+  {
+   "meta": {
+    "type": "电视剧",
+    "en_name": "Breaking Bad"
+   },
+   "names": [
+    "Breaking Bad"
+   ]
+  },
+  {
+   "meta": {
+    "type": "电影",
+    "cn_name": "蝙蝠侠the",
+    "en_name": "Dark Knight"
+   },
+   "names": [
+    "蝙蝠侠the",
+    "Dark Knight",
+    "The Dark Knight",
+    "蝙蝠侠"
+   ]
+  },
+  {
+   "meta": {
+    "type": "电影",
+    "cn_name": "復仇者聯盟an",
+    "en_name": "Avengers Assemble"
+   },
+   "names": [
+    "復仇者聯盟an",
+    "复仇者联盟an",
+    "Avengers Assemble",
+    "An Avengers Assemble",
+    "復仇者聯盟",
+    "复仇者联盟"
+   ]
+  },
+  {
+   "meta": {
+    "type": "电影",
+    "cn_name": "蝙蝠侠the",
+    "en_name": "Batman"
+   },
+   "names": [
+    "蝙蝠侠the",
+    "Batman"
+   ]
+  },
+  {
+   "meta": {
+    "type": "电影",
+    "cn_name": "theory",
+    "en_name": "Big Bang Theory"
+   },
+   "names": [
+    "theory",
+    "Big Bang Theory"
+   ]
+  },
+  {
+   "meta": {
+    "type": "电影"
+   },
+   "names": []
+  }
+ ],
+ "compare_names": [
+  {
+   "file_name": "Spider-Man: No Way Home",
+   "tmdb_names": "spider man no way home",
+   "matched": true
+  },
+  {
+   "file_name": "进击的巨人",
+   "tmdb_names": [
+    "Shingeki",
+    "進撃の巨人",
+    "进击的巨人 "
+   ],
+   "matched": true
+  },
+  {
+   "file_name": "A.B.C",
+   "tmdb_names": "abc",
+   "matched": true
+  },
+  {
+   "file_name": "Tom & Jerry",
+   "tmdb_names": "Tom and Jerry",
+   "matched": false
+  },
+  {
+   "file_name": "",
+   "tmdb_names": "x",
+   "matched": false
+  },
+  {
+   "file_name": "x",
+   "tmdb_names": [],
+   "matched": false
+  },
+  {
+   "file_name": "x",
+   "tmdb_names": null,
+   "matched": false
+  },
+  {
+   "file_name": "名侦探柯南：绯色的子弹",
+   "tmdb_names": "名侦探柯南 绯色的子弹",
+   "matched": true
+  },
+  {
+   "file_name": "zero​width",
+   "tmdb_names": "zerowidth",
+   "matched": true
+  },
+  {
+   "file_name": "Ⅱ",
+   "tmdb_names": "ⅱ",
+   "matched": true
+  },
+  {
+   "file_name": "ÉCOLE",
+   "tmdb_names": "école",
+   "matched": true
+  },
+  {
+   "file_name": "a_b-c+d|e\\f/g&h#i～j~k",
+   "tmdb_names": "abcdefghijk",
+   "matched": true
+  }
+ ],
+ "include_image_language": [
+  {
+   "tmdb_locale": "zh",
+   "original_language": null,
+   "value": "zh,en,null"
+  },
+  {
+   "tmdb_locale": "zh",
+   "original_language": "zh",
+   "value": "zh,en,null"
+  },
+  {
+   "tmdb_locale": "en-US",
+   "original_language": "ja",
+   "value": "en,zh,null,ja"
+  },
+  {
+   "tmdb_locale": "",
+   "original_language": "en",
+   "value": "zh,en,null"
+  },
+  {
+   "tmdb_locale": "pt_BR",
+   "original_language": "pt",
+   "value": "pt,zh,en,null"
+  },
+  {
+   "tmdb_locale": "ZH-cn",
+   "original_language": null,
+   "value": "zh,en,null"
+  }
+ ],
+ "normalize_imdb_id": [
+  {
+   "input": "tt0137523",
+   "value": "tt0137523"
+  },
+  {
+   "input": " TT0137523 ",
+   "value": "tt0137523"
+  },
+  {
+   "input": "tt",
+   "value": null
+  },
+  {
+   "input": "nm0000093",
+   "value": null
+  },
+  {
+   "input": "tt12a",
+   "value": null
+  },
+  {
+   "input": null,
+   "value": null
+  },
+  {
+   "input": "",
+   "value": null
+  },
+  {
+   "input": "tt0137523\n",
+   "value": "tt0137523"
+  }
+ ],
+ "year_range": [
+  {
+   "year": null,
+   "value": [
+    null
+   ]
+  },
+  {
+   "year": "",
+   "value": [
+    ""
+   ]
+  },
+  {
+   "year": "2013",
+   "value": [
+    "2013",
+    "2014",
+    "2012"
+   ]
+  },
+  {
+   "year": "0001",
+   "value": [
+    "0001",
+    "2",
+    "0"
+   ]
+  }
+ ],
+ "match_plan": [
+  {
+   "input": {
+    "mtype": "电影",
+    "year": "2020"
+   },
+   "steps": [
+    {
+     "target": "movie_name",
+     "year": "2020"
+    },
+    {
+     "target": "movie_name",
+     "year": "2021"
+    },
+    {
+     "target": "movie_name",
+     "year": "2019"
+    }
+   ]
+  },
+  {
+   "input": {
+    "mtype": "电影"
+   },
+   "steps": [
+    {
+     "target": "movie_name",
+     "year": null
+    }
+   ]
+  },
+  {
+   "input": {
+    "mtype": "电视剧",
+    "year": "2013",
+    "season_year": "2014",
+    "season_number": 2
+   },
+   "steps": [
+    {
+     "target": "tv_season",
+     "year": "2014"
+    },
+    {
+     "target": "tv_name",
+     "year": "2013"
+    },
+    {
+     "target": "tv_name",
+     "year": "2014"
+    },
+    {
+     "target": "tv_name",
+     "year": "2012"
+    }
+   ]
+  },
+  {
+   "input": {
+    "mtype": "电视剧",
+    "year": "2013",
+    "season_number": 2
+   },
+   "steps": [
+    {
+     "target": "tv_name",
+     "year": "2013"
+    },
+    {
+     "target": "tv_name",
+     "year": "2014"
+    },
+    {
+     "target": "tv_name",
+     "year": "2012"
+    }
+   ]
+  },
+  {
+   "input": {
+    "mtype": "电视剧",
+    "season_year": "2014",
+    "season_number": 0
+   },
+   "steps": [
+    {
+     "target": "tv_season",
+     "year": "2014"
+    },
+    {
+     "target": "tv_name",
+     "year": null
+    }
+   ]
+  },
+  {
+   "input": {
+    "mtype": "未知",
+    "year": "2001"
+   },
+   "steps": [
+    {
+     "target": "movie_name",
+     "year": "2001"
+    },
+    {
+     "target": "movie_name",
+     "year": "2002"
+    },
+    {
+     "target": "movie_name",
+     "year": "2000"
+    }
+   ]
+  }
+ ],
+ "module_match_plan": [
+  {
+   "input": {
+    "name": "沙丘",
+    "meta": {
+     "type": "未知"
+    }
+   },
+   "steps": [
+    {
+     "name": "沙丘",
+     "multi": true
+    }
+   ]
+  },
+  {
+   "input": {
+    "name": "沙丘",
+    "meta": {
+     "type": "未知",
+     "year": "2021"
+    }
+   },
+   "steps": [
+    {
+     "name": "沙丘",
+     "year": "2021",
+     "mtype": "电影",
+     "multi": false
+    },
+    {
+     "name": "沙丘",
+     "year": "2021",
+     "mtype": "电视剧",
+     "group_seasons": [
+      {
+       "order": 1
+      }
+     ],
+     "multi": false
+    },
+    {
+     "name": "沙丘",
+     "multi": true
+    }
+   ]
+  },
+  {
+   "input": {
+    "name": "沙丘",
+    "meta": {
+     "type": "电影",
+     "year": "2021"
+    }
+   },
+   "steps": [
+    {
+     "name": "沙丘",
+     "year": "2021",
+     "mtype": "电影",
+     "multi": false
+    },
+    {
+     "name": "沙丘",
+     "year": "2021",
+     "mtype": "电视剧",
+     "group_seasons": [
+      {
+       "order": 1
+      }
+     ],
+     "multi": false
+    },
+    {
+     "name": "沙丘",
+     "multi": true
+    }
+   ]
+  },
+  {
+   "input": {
+    "name": "进击的巨人",
+    "meta": {
+     "type": "电视剧",
+     "year": "2013",
+     "begin_season": 2
+    }
+   },
+   "steps": [
+    {
+     "name": "进击的巨人",
+     "year": "2013",
+     "mtype": "电视剧",
+     "season_year": "2013",
+     "season_number": 2,
+     "group_seasons": [
+      {
+       "order": 1
+      }
+     ],
+     "multi": false
+    },
+    {
+     "name": "进击的巨人",
+     "soft_year": "2013",
+     "mtype": "电视剧",
+     "multi": false
+    }
+   ]
+  },
+  {
+   "input": {
+    "name": "进击的巨人",
+    "meta": {
+     "type": "电视剧"
+    }
+   },
+   "steps": [
+    {
+     "name": "进击的巨人",
+     "year": null,
+     "mtype": "电视剧",
+     "season_year": null,
+     "season_number": null,
+     "group_seasons": [
+      {
+       "order": 1
+      }
+     ],
+     "multi": false
+    },
+    {
+     "name": "进击的巨人",
+     "mtype": "电视剧",
+     "multi": false
+    }
+   ]
+  }
+ ],
+ "invalid_json_message": [
+  {
+   "input": {
+    "status": 502,
+    "headers": {
+     "Content-Type": "text/html"
+    },
+    "text": "  <html>bad</html>  "
+   },
+   "message": "TheMovieDb 返回数据不是有效JSON，HTTP状态码：502，Content-Type：text/html，响应内容：'<html>bad</html>'"
+  },
+  {
+   "input": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "text": ""
+   },
+   "message": "TheMovieDb 返回数据不是有效JSON，HTTP状态码：200，Content-Type：application/json，响应内容为空"
+  },
+  {
+   "input": {
+    "status": 200,
+    "headers": {
+     "Content-Type": "application/json",
+     "Content-Encoding": "br"
+    },
+    "text": "xx"
+   },
+   "message": "TheMovieDb 返回数据不是有效JSON，HTTP状态码：200，Content-Type：application/json，Content-Encoding：br，响应内容编码异常，已省略原始内容"
+  },
+  {
+   "input": {
+    "status": 200,
+    "headers": {},
+    "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "message": "TheMovieDb 返回数据不是有效JSON，HTTP状态码：200，响应内容：'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...'"
+  },
+  {
+   "input": {
+    "status": 200,
+    "headers": {
+     "Content-Type": "text/plain"
+    },
+    "text": "it's \"quoted\"\n中文",
+    "encoding_error": false
+   },
+   "message": "TheMovieDb 返回数据不是有效JSON，HTTP状态码：200，Content-Type：text/plain，响应内容：'it\\'s \"quoted\"\\n中文'"
+  },
+  {
+   "input": {
+    "status": 200,
+    "headers": {
+     "Content-Type": "text/plain"
+    },
+    "text": "abc",
+    "encoding_error": true
+   },
+   "message": "TheMovieDb 返回数据不是有效JSON，HTTP状态码：200，Content-Type：text/plain，响应内容编码异常，已省略原始内容"
+  },
+  {
+   "input": {
+    "headers": {},
+    "text": null
+   },
+   "message": "TheMovieDb 返回数据不是有效JSON，响应内容为空"
+  }
+ ],
+ "validate_json_message": [
+  {
+   "input": {
+    "a": 1
+   },
+   "message": null
+  },
+  {
+   "input": [
+    1
+   ],
+   "message": null
+  },
+  {
+   "input": "text",
+   "message": "TheMovieDb 返回数据格式异常：期望JSON对象或数组，实际为str，内容：'text'"
+  },
+  {
+   "input": 12,
+   "message": "TheMovieDb 返回数据格式异常：期望JSON对象或数组，实际为int，内容：12"
+  },
+  {
+   "input": 1.5,
+   "message": "TheMovieDb 返回数据格式异常：期望JSON对象或数组，实际为float，内容：1.5"
+  },
+  {
+   "input": true,
+   "message": "TheMovieDb 返回数据格式异常：期望JSON对象或数组，实际为bool，内容：True"
+  },
+  {
+   "input": null,
+   "message": "TheMovieDb 返回数据格式异常：期望JSON对象或数组，实际为NoneType，内容：None"
+  },
+  {
+   "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "message": "TheMovieDb 返回数据格式异常：期望JSON对象或数组，实际为str，内容：'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx..."
+  }
+ ],
+ "zhconv": [
+  {
+   "text": "",
+   "target": "zh-hans",
+   "value": ""
+  },
+  {
+   "text": "Breaking Bad",
+   "target": "zh-hans",
+   "value": "Breaking Bad"
+  },
+  {
+   "text": "theory",
+   "target": "zh-hans",
+   "value": "theory"
+  },
+  {
+   "text": "復仇者聯盟",
+   "target": "zh-hans",
+   "value": "复仇者联盟"
+  },
+  {
+   "text": "復仇者聯盟an",
+   "target": "zh-hans",
+   "value": "复仇者联盟an"
+  },
+  {
+   "text": "搏击会",
+   "target": "zh-hans",
+   "value": "搏击会"
+  },
+  {
+   "text": "沙丘",
+   "target": "zh-hans",
+   "value": "沙丘"
+  },
+  {
+   "text": "絕命毒師",
+   "target": "zh-hans",
+   "value": "绝命毒师"
+  },
+  {
+   "text": "蝙蝠侠",
+   "target": "zh-hans",
+   "value": "蝙蝠侠"
+  },
+  {
+   "text": "蝙蝠侠the",
+   "target": "zh-hans",
+   "value": "蝙蝠侠the"
+  },
+  {
+   "text": "进击的巨人",
+   "target": "zh-hans",
+   "value": "进击的巨人"
+  },
+  {
+   "text": "進擊的巨人",
+   "target": "zh-hans",
+   "value": "进击的巨人"
+  },
+  {
+   "text": "鬥陣俱樂部",
+   "target": "zh-hans",
+   "value": "斗阵俱乐部"
+  }
+ ],
+ "constants": {
+  "retry_backoff_seconds": 2,
+  "request_timeout_seconds": 15,
+  "cache_maxsize": 256,
+  "cache_ttl": 86400,
+  "empty_result_cache_ttl": 1800,
+  "fanart_cache_maxsize": 128,
+  "normal_user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36"
+ }
+}

@@ -1,6 +1,7 @@
 """
 校验 contracts/ 下的契约基准：JSON 可解析、元数据来源一致且不是脏工作区、结构基线文件齐全；
-并校验 docs/api-coverage.json（已实现接口清单）与 contracts/openapi/routes.json 一致。
+并校验 docs/api-coverage.json（已实现接口清单）与 contracts/openapi/routes.json 一致；
+tmdb/、fanart/ 的场景录制只含假密钥且引用的素材齐全。
 
 来源提交按顶层目录分组校验：同一目录（如 openapi、corpus、config）内的 JSON 必须来自同一提交，
 不同目录可以来自不同提交（各自在 contracts/README.md 中登记）。
@@ -51,6 +52,102 @@ def _check_coverage() -> list[str]:
         pair[0] for pair in by_prefix.values()
     ) != len(implemented):
         errors.append("docs/api-coverage.json 的 by_prefix 合计与清单不符")
+    return errors
+
+
+NOTIFY_SCENARIO_FILES = (
+    "wechat/client.json",
+    "wechat/parse.json",
+    "telegram/client.json",
+    "telegram/parse.json",
+    "wechatclawbot/client.json",
+    "wechatclawbot/parse.json",
+)
+
+
+def _check_notify() -> list[str]:
+    """消息渠道契约（工单 #39）：场景数、请求数与 mock 响应全部用完。"""
+    errors: list[str] = []
+    base = ROOT / "notify"
+    if not base.is_dir():
+        return errors
+    for rel in NOTIFY_SCENARIO_FILES:
+        path = base / rel
+        if not path.is_file():
+            errors.append(f"缺少 contracts/notify/{rel}")
+            continue
+        document = json.loads(path.read_text(encoding="utf-8"))
+        meta = document.get("meta") or {}
+        scenarios = document.get("scenarios") or []
+        if meta.get("generator") != "scripts/export_notify_contract.py":
+            errors.append(f"notify/{rel} 的 meta.generator 不是 scripts/export_notify_contract.py")
+        if meta.get("count") != len(scenarios) or not scenarios:
+            errors.append(f"notify/{rel} 的 meta.count 与场景数不符或为空")
+        names = [scenario.get("name") for scenario in scenarios]
+        if len(set(names)) != len(names):
+            errors.append(f"notify/{rel} 有重复场景名")
+        if meta.get("requests") != sum(len(scenario.get("requests") or []) for scenario in scenarios):
+            errors.append(f"notify/{rel} 的 meta.requests 与请求总数不符")
+        for scenario in scenarios:
+            if scenario.get("unused_responses") != 0:
+                errors.append(f"notify/{rel} 场景 {scenario.get('name')} 有未用的 mock 响应")
+            if len(scenario.get("outcomes") or []) != len(scenario.get("steps") or []):
+                errors.append(f"notify/{rel} 场景 {scenario.get('name')} 的结果数与步骤数不符")
+    crypto_file = base / "wechat" / "crypto.json"
+    if crypto_file.is_file():
+        document = json.loads(crypto_file.read_text(encoding="utf-8"))
+        counts = (document.get("meta") or {}).get("counts") or {}
+        for section in ("sha1", "pkcs7", "encrypt", "decrypt", "verify_url", "invalid_keys"):
+            if not counts.get(section) or counts.get(section) != len(document.get(section) or []):
+                errors.append(f"notify/wechat/crypto.json 的 meta.counts.{section} 与实际条目数不符")
+    else:
+        errors.append("缺少 contracts/notify/wechat/crypto.json")
+    telegram_client = base / "telegram" / "client.json"
+    if telegram_client.is_file() and not json.loads(telegram_client.read_text(encoding="utf-8")).get("markdown"):
+        errors.append("notify/telegram/client.json 缺少 markdown 对照表")
+    return errors
+
+
+def _check_media() -> list[str]:
+    """tmdb/、fanart/：场景数与 meta.count 一致，每个调用都有结果，引用的素材都已收录，录制里只有假密钥。"""
+    errors: list[str] = []
+    fake_key = re.compile(r"(\d)\1{31}")
+    for group in ("tmdb", "fanart"):
+        path = ROOT / group / "scenarios.json"
+        if not path.is_file():
+            continue
+        document = json.loads(path.read_text(encoding="utf-8"))
+        meta = document.get("meta") or {}
+        scenarios = document.get("scenarios") or []
+        materials = document.get("materials") or {}
+        if meta.get("count") != len(scenarios):
+            errors.append(f"{group}/scenarios.json 的 meta.count 与场景数不符")
+        if not fake_key.fullmatch(meta.get("fake_api_key") or ""):
+            errors.append(f"{group}/scenarios.json 的 meta.fake_api_key 不是固定假值")
+        names = [scenario.get("name") for scenario in scenarios]
+        if len(set(names)) != len(names):
+            errors.append(f"{group}/scenarios.json 有重复场景名")
+        for scenario in scenarios:
+            name = scenario.get("name")
+            if len(scenario.get("calls") or []) != len(scenario.get("results") or []):
+                errors.append(f"{group}/scenarios.json 中 {name} 的调用数与结果数不符")
+            for route in scenario.get("routes") or []:
+                for response in route.get("responses") or []:
+                    material = response.get("material")
+                    if material and material not in materials:
+                        errors.append(f"{group}/scenarios.json 中 {name} 引用了未收录的素材 {material}")
+            for request in scenario.get("requests") or []:
+                for key in re.findall(r"(?:^|&)api_key=([^&]*)", request.get("query") or ""):
+                    if key and not fake_key.fullmatch(key):
+                        errors.append(f"{group}/scenarios.json 中 {name} 的请求带了非测试密钥")
+    units_file = ROOT / "tmdb" / "units.json"
+    if units_file.is_file():
+        document = json.loads(units_file.read_text(encoding="utf-8"))
+        total = sum(len(value) for value in document.values() if isinstance(value, list))
+        if document.get("meta", {}).get("count") != total:
+            errors.append("tmdb/units.json 的 meta.count 与样例总数不符")
+        if not document.get("constants"):
+            errors.append("tmdb/units.json 缺少常量表")
     return errors
 
 
@@ -155,6 +252,7 @@ def main() -> int:
         if not (document.get("meta") or {}).get("fixed_now"):
             errors.append("sort/cases.json 缺少固定参考时间 meta.fixed_now")
 
+    errors.extend(_check_media())
     for name in ("scenarios.json", "module.json"):
         qb_file = ROOT / "qbittorrent" / name
         if qb_file.is_file():
@@ -241,6 +339,7 @@ def main() -> int:
             if not document.get(section) or counts.get(section) != len(document.get(section) or []):
                 errors.append(f"emby/units.json 缺少 {section} 样例或计数不符")
 
+    errors.extend(_check_notify())
     errors.extend(_check_coverage())
 
     revision_file = ROOT / "schema" / "baseline.revision"

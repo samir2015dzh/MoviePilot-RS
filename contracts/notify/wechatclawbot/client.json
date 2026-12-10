@@ -1,0 +1,4288 @@
+{
+ "meta": {
+  "generator": "scripts/export_notify_contract.py",
+  "schema_version": 1,
+  "git": {
+   "sha": "4a7a36160caf57d18629f8bf086338598bc56e84",
+   "dirty": false
+  },
+  "versions": {
+   "python": "3.14.10",
+   "requests": "2.34.2",
+   "urllib3": "2.8.0",
+   "pycryptodome": "3.23.0",
+   "telegramify-markdown": "1.2.0",
+   "pydantic": "2.13.4"
+  },
+  "placeholders": {
+   "{mock}": "本地 mock 服务基址",
+   "{boundary}": "multipart 边界",
+   "{tmp}": "导出临时目录",
+   "{user_agent}": "系统 USER_AGENT 设置值（含宿主信息）"
+  },
+  "corpus": "notify/wechatclawbot/client",
+  "count": 22,
+  "requests": 97
+ },
+ "scenarios": [
+  {
+   "name": "not-logged-in",
+   "responses": [],
+   "steps": [
+    {
+     "op": "new",
+     "config": {
+      "WECHATCLAWBOT_BASE_URL": "{mock}",
+      "WECHATCLAWBOT_ADMINS": "adm",
+      "WECHATCLAWBOT_POLL_TIMEOUT": 15
+     }
+    },
+    {
+     "op": "get_state"
+    },
+    {
+     "op": "send_msg",
+     "title": "x",
+     "userid": "u1"
+    },
+    {
+     "op": "test_connection"
+    },
+    {
+     "op": "poll_once"
+    },
+    {
+     "op": "send_msg",
+     "title": "无目标"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    },
+    {
+     "result": false
+    },
+    {
+     "result": false
+    },
+    {
+     "result": [
+      false,
+      "未登录，请先扫码完成绑定"
+     ]
+    },
+    {
+     "result": {
+      "messages": [],
+      "sync_buf": null,
+      "result": {
+       "success": false,
+       "message": "bot token 未配置"
+      }
+     }
+    },
+    {
+     "result": false
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [
+    [
+     "warning",
+     "发送消息失败：bot token 未配置"
+    ],
+    [
+     "warning",
+     "未找到可发送的微信 ClawBot 目标"
+    ]
+   ],
+   "unused_responses": 0
+  },
+  {
+   "name": "send-text-first-candidate",
+   "responses": [
+    {
+     "json": {
+      "ret": 0
+     }
+    }
+   ],
+   "steps": [
+    {
+     "op": "new",
+     "config": {
+      "WECHATCLAWBOT_BASE_URL": "{mock}",
+      "WECHATCLAWBOT_ADMINS": "adm",
+      "WECHATCLAWBOT_POLL_TIMEOUT": 15
+     }
+    },
+    {
+     "op": "set_state",
+     "state": {
+      "bot_token": "fake-bot-token",
+      "account_id": "bot@im.bot",
+      "sync_buf": "buf-0",
+      "qrcode": {},
+      "known_targets": {
+       "old@im.wechat": {
+        "username": "旧",
+        "last_active": 1764000000
+       },
+       "fresh@im.wechat": {
+        "username": "新",
+        "last_active": 1764990000
+       }
+      },
+      "user_context_tokens": {
+       "fresh@im.wechat": "ctx-fresh"
+      },
+      "base_url": "{mock}"
+     }
+    },
+    {
+     "op": "send_msg",
+     "title": "下载完成",
+     "text": "流浪地球2\n\n已入库",
+     "link": "https://mp.example/x",
+     "userid": "fresh@im.wechat"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    },
+    {
+     "result": null
+    },
+    {
+     "result": true
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"msg\": {\"from_user_id\": \"bot@im.bot\", \"to_user_id\": \"fresh@im.wechat\", \"client_id\": \"mp-00000000-0000-4000-8000-000000000001\", \"message_type\": 2, \"message_state\": 2, \"item_list\": [{\"type\": 1, \"text_item\": {\"text\": \"\\u4e0b\\u8f7d\\u5b8c\\u6210\\n\\n\\u6d41\\u6d6a\\u5730\\u74032\\n\\u5df2\\u5165\\u5e93\\n\\n\\u67e5\\u770b\\u8be6\\u60c5\\uff1ahttps://mp.example/x\"}}], \"context_token\": \"ctx-fresh\"}, \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    }
+   ],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "send-text-candidates-fallback",
+   "responses": [
+    {
+     "json": {
+      "ret": -14,
+      "errmsg": "session timeout"
+     }
+    },
+    {
+     "status": 500,
+     "text": "err"
+    },
+    {
+     "json": {
+      "errcode": 0
+     }
+    }
+   ],
+   "steps": [
+    {
+     "op": "new",
+     "config": {
+      "WECHATCLAWBOT_BASE_URL": "{mock}",
+      "WECHATCLAWBOT_ADMINS": "adm",
+      "WECHATCLAWBOT_POLL_TIMEOUT": 15
+     }
+    },
+    {
+     "op": "set_state",
+     "state": {
+      "bot_token": "fake-bot-token",
+      "account_id": "bot@im.bot",
+      "sync_buf": "buf-0",
+      "qrcode": {},
+      "known_targets": {
+       "old@im.wechat": {
+        "username": "旧",
+        "last_active": 1764000000
+       },
+       "fresh@im.wechat": {
+        "username": "新",
+        "last_active": 1764990000
+       }
+      },
+      "user_context_tokens": {
+       "fresh@im.wechat": "ctx-fresh"
+      },
+      "base_url": "{mock}"
+     }
+    },
+    {
+     "op": "send_msg",
+     "title": "候选",
+     "userid": "plainuser"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    },
+    {
+     "result": null
+    },
+    {
+     "result": true
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"msg\": {\"from_user_id\": \"bot@im.bot\", \"to_user_id\": \"plainuser\", \"client_id\": \"mp-00000000-0000-4000-8000-000000000001\", \"message_type\": 2, \"message_state\": 2, \"item_list\": [{\"type\": 1, \"text_item\": {\"text\": \"\\u5019\\u9009\"}}]}, \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"to_user\": \"plainuser\", \"msg_type\": \"text\", \"text\": {\"content\": \"\\u5019\\u9009\"}, \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"to_user\": \"plainuser\", \"msg_type\": \"text\", \"text\": \"\\u5019\\u9009\", \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    }
+   ],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "send-text-http-empty-success",
+   "responses": [
+    {
+     "status": 200,
+     "text": ""
+    }
+   ],
+   "steps": [
+    {
+     "op": "new",
+     "config": {
+      "WECHATCLAWBOT_BASE_URL": "{mock}",
+      "WECHATCLAWBOT_ADMINS": "adm",
+      "WECHATCLAWBOT_POLL_TIMEOUT": 15
+     }
+    },
+    {
+     "op": "set_state",
+     "state": {
+      "bot_token": "fake-bot-token",
+      "account_id": "bot@im.bot",
+      "sync_buf": "buf-0",
+      "qrcode": {},
+      "known_targets": {
+       "old@im.wechat": {
+        "username": "旧",
+        "last_active": 1764000000
+       },
+       "fresh@im.wechat": {
+        "username": "新",
+        "last_active": 1764990000
+       }
+      },
+      "user_context_tokens": {
+       "fresh@im.wechat": "ctx-fresh"
+      },
+      "base_url": "{mock}"
+     }
+    },
+    {
+     "op": "send_msg",
+     "title": "空响应",
+     "userid": "u1"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    },
+    {
+     "result": null
+    },
+    {
+     "result": true
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"msg\": {\"from_user_id\": \"bot@im.bot\", \"to_user_id\": \"u1\", \"client_id\": \"mp-00000000-0000-4000-8000-000000000001\", \"message_type\": 2, \"message_state\": 2, \"item_list\": [{\"type\": 1, \"text_item\": {\"text\": \"\\u7a7a\\u54cd\\u5e94\"}}]}, \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    }
+   ],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "send-text-all-fail",
+   "responses": [
+    {
+     "json": {
+      "ret": -14,
+      "errmsg": "session timeout"
+     }
+    },
+    {
+     "json": {
+      "ret": -14,
+      "errmsg": "session timeout"
+     }
+    },
+    {
+     "json": {
+      "ret": -14,
+      "errmsg": "session timeout"
+     }
+    },
+    {
+     "json": {
+      "ret": -14,
+      "errmsg": "session timeout"
+     }
+    },
+    {
+     "json": {
+      "ret": -14,
+      "errmsg": "session timeout"
+     }
+    },
+    {
+     "json": {
+      "ret": -14,
+      "errmsg": "session timeout"
+     }
+    },
+    {
+     "json": {
+      "ret": -14,
+      "errmsg": "session timeout"
+     }
+    },
+    {
+     "json": {
+      "ret": -14,
+      "errmsg": "session timeout"
+     }
+    },
+    {
+     "json": {
+      "ret": -14,
+      "errmsg": "session timeout"
+     }
+    },
+    {
+     "json": {
+      "ret": -14,
+      "errmsg": "session timeout"
+     }
+    },
+    {
+     "json": {
+      "ret": -14,
+      "errmsg": "session timeout"
+     }
+    },
+    {
+     "json": {
+      "ret": -14,
+      "errmsg": "session timeout"
+     }
+    },
+    {
+     "json": {
+      "ret": -14,
+      "errmsg": "session timeout"
+     }
+    },
+    {
+     "json": {
+      "ret": -14,
+      "errmsg": "session timeout"
+     }
+    },
+    {
+     "json": {
+      "ret": -14,
+      "errmsg": "session timeout"
+     }
+    },
+    {
+     "json": {
+      "ret": -14,
+      "errmsg": "session timeout"
+     }
+    },
+    {
+     "json": {
+      "ret": -14,
+      "errmsg": "session timeout"
+     }
+    },
+    {
+     "json": {
+      "ret": -14,
+      "errmsg": "session timeout"
+     }
+    },
+    {
+     "json": {
+      "ret": -14,
+      "errmsg": "session timeout"
+     }
+    },
+    {
+     "json": {
+      "ret": -14,
+      "errmsg": "session timeout"
+     }
+    },
+    {
+     "json": {
+      "ret": -14,
+      "errmsg": "session timeout"
+     }
+    },
+    {
+     "json": {
+      "ret": -14,
+      "errmsg": "session timeout"
+     }
+    },
+    {
+     "json": {
+      "ret": -14,
+      "errmsg": "session timeout"
+     }
+    },
+    {
+     "json": {
+      "ret": -14,
+      "errmsg": "session timeout"
+     }
+    },
+    {
+     "json": {
+      "ret": -14,
+      "errmsg": "session timeout"
+     }
+    },
+    {
+     "json": {
+      "ret": -14,
+      "errmsg": "session timeout"
+     }
+    },
+    {
+     "json": {
+      "ret": -14,
+      "errmsg": "session timeout"
+     }
+    },
+    {
+     "json": {
+      "ret": -14,
+      "errmsg": "session timeout"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "op": "new",
+     "config": {
+      "WECHATCLAWBOT_BASE_URL": "{mock}",
+      "WECHATCLAWBOT_ADMINS": "adm",
+      "WECHATCLAWBOT_POLL_TIMEOUT": 15
+     }
+    },
+    {
+     "op": "set_state",
+     "state": {
+      "bot_token": "fake-bot-token",
+      "account_id": "bot@im.bot",
+      "sync_buf": "buf-0",
+      "qrcode": {},
+      "known_targets": {
+       "old@im.wechat": {
+        "username": "旧",
+        "last_active": 1764000000
+       },
+       "fresh@im.wechat": {
+        "username": "新",
+        "last_active": 1764990000
+       }
+      },
+      "user_context_tokens": {
+       "fresh@im.wechat": "ctx-fresh"
+      },
+      "base_url": "{mock}"
+     }
+    },
+    {
+     "op": "send_msg",
+     "title": "全部失败",
+     "userid": "x@im.wechat"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    },
+    {
+     "result": null
+    },
+    {
+     "result": false
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"msg\": {\"from_user_id\": \"bot@im.bot\", \"to_user_id\": \"x@im.wechat\", \"client_id\": \"mp-00000000-0000-4000-8000-000000000001\", \"message_type\": 2, \"message_state\": 2, \"item_list\": [{\"type\": 1, \"text_item\": {\"text\": \"\\u5168\\u90e8\\u5931\\u8d25\"}}]}, \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"to_user\": \"x@im.wechat\", \"msg_type\": \"text\", \"text\": {\"content\": \"\\u5168\\u90e8\\u5931\\u8d25\"}, \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"to_user\": \"x@im.wechat\", \"msg_type\": \"text\", \"text\": \"\\u5168\\u90e8\\u5931\\u8d25\", \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"touser\": \"x@im.wechat\", \"msgtype\": \"text\", \"text\": {\"content\": \"\\u5168\\u90e8\\u5931\\u8d25\"}, \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"touser\": \"x@im.wechat\", \"msgtype\": \"text\", \"text\": \"\\u5168\\u90e8\\u5931\\u8d25\", \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"to\": \"x@im.wechat\", \"type\": \"text\", \"content\": \"\\u5168\\u90e8\\u5931\\u8d25\", \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"to_user_id\": \"x@im.wechat\", \"msg_type\": \"text\", \"content\": \"\\u5168\\u90e8\\u5931\\u8d25\", \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [
+      [
+       "bot_type",
+       "3"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"msg\": {\"from_user_id\": \"bot@im.bot\", \"to_user_id\": \"x@im.wechat\", \"client_id\": \"mp-00000000-0000-4000-8000-000000000001\", \"message_type\": 2, \"message_state\": 2, \"item_list\": [{\"type\": 1, \"text_item\": {\"text\": \"\\u5168\\u90e8\\u5931\\u8d25\"}}]}, \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [
+      [
+       "bot_type",
+       "3"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"to_user\": \"x@im.wechat\", \"msg_type\": \"text\", \"text\": {\"content\": \"\\u5168\\u90e8\\u5931\\u8d25\"}, \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [
+      [
+       "bot_type",
+       "3"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"to_user\": \"x@im.wechat\", \"msg_type\": \"text\", \"text\": \"\\u5168\\u90e8\\u5931\\u8d25\", \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [
+      [
+       "bot_type",
+       "3"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"touser\": \"x@im.wechat\", \"msgtype\": \"text\", \"text\": {\"content\": \"\\u5168\\u90e8\\u5931\\u8d25\"}, \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [
+      [
+       "bot_type",
+       "3"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"touser\": \"x@im.wechat\", \"msgtype\": \"text\", \"text\": \"\\u5168\\u90e8\\u5931\\u8d25\", \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [
+      [
+       "bot_type",
+       "3"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"to\": \"x@im.wechat\", \"type\": \"text\", \"content\": \"\\u5168\\u90e8\\u5931\\u8d25\", \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [
+      [
+       "bot_type",
+       "3"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"to_user_id\": \"x@im.wechat\", \"msg_type\": \"text\", \"content\": \"\\u5168\\u90e8\\u5931\\u8d25\", \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"msg\": {\"from_user_id\": \"bot@im.bot\", \"to_user_id\": \"x@im.wechat\", \"client_id\": \"mp-00000000-0000-4000-8000-000000000001\", \"message_type\": 2, \"message_state\": 2, \"item_list\": [{\"type\": 1, \"text_item\": {\"text\": \"\\u5168\\u90e8\\u5931\\u8d25\"}}]}, \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"to_user\": \"x@im.wechat\", \"msg_type\": \"text\", \"text\": {\"content\": \"\\u5168\\u90e8\\u5931\\u8d25\"}, \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"to_user\": \"x@im.wechat\", \"msg_type\": \"text\", \"text\": \"\\u5168\\u90e8\\u5931\\u8d25\", \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"touser\": \"x@im.wechat\", \"msgtype\": \"text\", \"text\": {\"content\": \"\\u5168\\u90e8\\u5931\\u8d25\"}, \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"touser\": \"x@im.wechat\", \"msgtype\": \"text\", \"text\": \"\\u5168\\u90e8\\u5931\\u8d25\", \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"to\": \"x@im.wechat\", \"type\": \"text\", \"content\": \"\\u5168\\u90e8\\u5931\\u8d25\", \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"to_user_id\": \"x@im.wechat\", \"msg_type\": \"text\", \"content\": \"\\u5168\\u90e8\\u5931\\u8d25\", \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [
+      [
+       "bot_type",
+       "3"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"msg\": {\"from_user_id\": \"bot@im.bot\", \"to_user_id\": \"x@im.wechat\", \"client_id\": \"mp-00000000-0000-4000-8000-000000000001\", \"message_type\": 2, \"message_state\": 2, \"item_list\": [{\"type\": 1, \"text_item\": {\"text\": \"\\u5168\\u90e8\\u5931\\u8d25\"}}]}, \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [
+      [
+       "bot_type",
+       "3"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"to_user\": \"x@im.wechat\", \"msg_type\": \"text\", \"text\": {\"content\": \"\\u5168\\u90e8\\u5931\\u8d25\"}, \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [
+      [
+       "bot_type",
+       "3"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"to_user\": \"x@im.wechat\", \"msg_type\": \"text\", \"text\": \"\\u5168\\u90e8\\u5931\\u8d25\", \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [
+      [
+       "bot_type",
+       "3"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"touser\": \"x@im.wechat\", \"msgtype\": \"text\", \"text\": {\"content\": \"\\u5168\\u90e8\\u5931\\u8d25\"}, \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [
+      [
+       "bot_type",
+       "3"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"touser\": \"x@im.wechat\", \"msgtype\": \"text\", \"text\": \"\\u5168\\u90e8\\u5931\\u8d25\", \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [
+      [
+       "bot_type",
+       "3"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"to\": \"x@im.wechat\", \"type\": \"text\", \"content\": \"\\u5168\\u90e8\\u5931\\u8d25\", \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [
+      [
+       "bot_type",
+       "3"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"to_user_id\": \"x@im.wechat\", \"msg_type\": \"text\", \"content\": \"\\u5168\\u90e8\\u5931\\u8d25\", \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    }
+   ],
+   "sleeps": [],
+   "logs": [
+    [
+     "warning",
+     "发送消息失败: to_user=x@im.wechat, http=200, err=session timeout"
+    ]
+   ],
+   "unused_responses": 0
+  },
+  {
+   "name": "send-success-variants",
+   "responses": [
+    {
+     "json": {
+      "data": {
+       "success": true
+      }
+     }
+    },
+    {
+     "json": {
+      "status": "sent"
+     }
+    },
+    {
+     "json": {
+      "result_code": "OK"
+     }
+    },
+    {
+     "status": 200,
+     "json": {
+      "errmsg": "denied"
+     }
+    },
+    {
+     "json": {
+      "detail": "ok"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "op": "new",
+     "config": {
+      "WECHATCLAWBOT_BASE_URL": "{mock}",
+      "WECHATCLAWBOT_ADMINS": "adm",
+      "WECHATCLAWBOT_POLL_TIMEOUT": 15
+     }
+    },
+    {
+     "op": "set_state",
+     "state": {
+      "bot_token": "fake-bot-token",
+      "account_id": "bot@im.bot",
+      "sync_buf": "buf-0",
+      "qrcode": {},
+      "known_targets": {
+       "old@im.wechat": {
+        "username": "旧",
+        "last_active": 1764000000
+       },
+       "fresh@im.wechat": {
+        "username": "新",
+        "last_active": 1764990000
+       }
+      },
+      "user_context_tokens": {
+       "fresh@im.wechat": "ctx-fresh"
+      },
+      "base_url": "{mock}"
+     }
+    },
+    {
+     "op": "send_text_direct",
+     "to_user": "a",
+     "text": "1"
+    },
+    {
+     "op": "send_text_direct",
+     "to_user": "a",
+     "text": "2"
+    },
+    {
+     "op": "send_text_direct",
+     "to_user": "a",
+     "text": "3"
+    },
+    {
+     "op": "send_text_direct",
+     "to_user": "a",
+     "text": "4"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    },
+    {
+     "result": null
+    },
+    {
+     "result": true
+    },
+    {
+     "result": true
+    },
+    {
+     "result": true
+    },
+    {
+     "result": true
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"msg\": {\"from_user_id\": \"bot@im.bot\", \"to_user_id\": \"a\", \"client_id\": \"mp-00000000-0000-4000-8000-000000000001\", \"message_type\": 2, \"message_state\": 2, \"item_list\": [{\"type\": 1, \"text_item\": {\"text\": \"1\"}}]}, \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"msg\": {\"from_user_id\": \"bot@im.bot\", \"to_user_id\": \"a\", \"client_id\": \"mp-00000000-0000-4000-8000-000000000002\", \"message_type\": 2, \"message_state\": 2, \"item_list\": [{\"type\": 1, \"text_item\": {\"text\": \"2\"}}]}, \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"msg\": {\"from_user_id\": \"bot@im.bot\", \"to_user_id\": \"a\", \"client_id\": \"mp-00000000-0000-4000-8000-000000000003\", \"message_type\": 2, \"message_state\": 2, \"item_list\": [{\"type\": 1, \"text_item\": {\"text\": \"3\"}}]}, \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"msg\": {\"from_user_id\": \"bot@im.bot\", \"to_user_id\": \"a\", \"client_id\": \"mp-00000000-0000-4000-8000-000000000004\", \"message_type\": 2, \"message_state\": 2, \"item_list\": [{\"type\": 1, \"text_item\": {\"text\": \"4\"}}]}, \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"to_user\": \"a\", \"msg_type\": \"text\", \"text\": {\"content\": \"4\"}, \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    }
+   ],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "send-long-split",
+   "responses": [
+    {
+     "json": {
+      "ret": 0
+     }
+    },
+    {
+     "json": {
+      "ret": 0
+     }
+    }
+   ],
+   "steps": [
+    {
+     "op": "new",
+     "config": {
+      "WECHATCLAWBOT_BASE_URL": "{mock}",
+      "WECHATCLAWBOT_ADMINS": "adm",
+      "WECHATCLAWBOT_POLL_TIMEOUT": 15
+     }
+    },
+    {
+     "op": "set_state",
+     "state": {
+      "bot_token": "fake-bot-token",
+      "account_id": "bot@im.bot",
+      "sync_buf": "buf-0",
+      "qrcode": {},
+      "known_targets": {
+       "old@im.wechat": {
+        "username": "旧",
+        "last_active": 1764000000
+       },
+       "fresh@im.wechat": {
+        "username": "新",
+        "last_active": 1764990000
+       }
+      },
+      "user_context_tokens": {
+       "fresh@im.wechat": "ctx-fresh"
+      },
+      "base_url": "{mock}"
+     }
+    },
+    {
+     "op": "send_msg",
+     "title": null,
+     "text": "第1行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第2行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第3行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第4行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第5行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第6行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第7行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第8行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第9行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第10行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第11行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第12行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第13行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第14行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第15行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第16行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第17行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第18行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第19行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第20行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第21行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第22行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第23行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第24行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第25行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第26行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第27行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第28行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第29行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第30行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第31行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第32行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第33行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第34行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第35行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第36行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第37行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第38行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第39行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第40行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第41行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第42行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第43行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第44行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第45行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第46行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第47行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第48行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第49行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第50行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第51行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第52行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第53行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第54行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第55行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第56行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第57行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第58行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第59行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第60行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第61行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第62行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第63行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第64行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第65行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第66行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第67行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第68行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第69行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第70行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第71行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第72行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第73行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第74行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第75行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第76行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第77行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第78行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。\n第79行 ClawBot 文本拆分测试内容，包含中文与 emoji 😀。",
+     "userid": "u1"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    },
+    {
+     "result": null
+    },
+    {
+     "result": true
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"msg\": {\"from_user_id\": \"bot@im.bot\", \"to_user_id\": \"u1\", \"client_id\": \"mp-00000000-0000-4000-8000-000000000001\", \"message_type\": 2, \"message_state\": 2, \"item_list\": [{\"type\": 1, \"text_item\": {\"text\": \"\\u7b2c1\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c2\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c3\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c4\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c5\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c6\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c7\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c8\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c9\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c10\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c11\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c12\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c13\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c14\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c15\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c16\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c17\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c18\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c19\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c20\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c21\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c22\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c23\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c24\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c25\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c26\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c27\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c28\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c29\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c30\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c31\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c32\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c33\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c34\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c35\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c36\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c37\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c38\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c39\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c40\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\"}}]}, \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"msg\": {\"from_user_id\": \"bot@im.bot\", \"to_user_id\": \"u1\", \"client_id\": \"mp-00000000-0000-4000-8000-000000000002\", \"message_type\": 2, \"message_state\": 2, \"item_list\": [{\"type\": 1, \"text_item\": {\"text\": \"\\u7b2c41\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c42\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c43\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c44\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c45\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c46\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c47\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c48\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c49\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c50\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c51\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c52\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c53\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c54\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c55\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c56\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c57\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c58\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c59\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c60\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c61\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c62\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c63\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c64\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c65\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c66\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c67\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c68\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c69\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c70\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c71\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c72\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c73\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c74\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c75\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c76\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c77\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c78\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\\n\\u7b2c79\\u884c ClawBot \\u6587\\u672c\\u62c6\\u5206\\u6d4b\\u8bd5\\u5185\\u5bb9\\uff0c\\u5305\\u542b\\u4e2d\\u6587\\u4e0e emoji \\ud83d\\ude00\\u3002\"}}]}, \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    }
+   ],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "targets-default-and-known",
+   "responses": [
+    {
+     "json": {
+      "ret": 0
+     }
+    },
+    {
+     "json": {
+      "ret": 0
+     }
+    },
+    {
+     "json": {
+      "ret": 0
+     }
+    },
+    {
+     "json": {
+      "ret": 0
+     }
+    }
+   ],
+   "steps": [
+    {
+     "op": "new",
+     "config": {
+      "WECHATCLAWBOT_BASE_URL": "{mock}",
+      "WECHATCLAWBOT_ADMINS": "adm",
+      "WECHATCLAWBOT_POLL_TIMEOUT": 15,
+      "WECHATCLAWBOT_DEFAULT_TARGET": " def@im.wechat "
+     }
+    },
+    {
+     "op": "set_state",
+     "state": {
+      "bot_token": "fake-bot-token",
+      "account_id": "bot@im.bot",
+      "sync_buf": "buf-0",
+      "qrcode": {},
+      "known_targets": {
+       "old@im.wechat": {
+        "username": "旧",
+        "last_active": 1764000000
+       },
+       "fresh@im.wechat": {
+        "username": "新",
+        "last_active": 1764990000
+       }
+      },
+      "user_context_tokens": {
+       "fresh@im.wechat": "ctx-fresh"
+      },
+      "base_url": "{mock}"
+     }
+    },
+    {
+     "op": "send_msg",
+     "title": "默认目标"
+    },
+    {
+     "op": "new",
+     "config": {
+      "WECHATCLAWBOT_BASE_URL": "{mock}",
+      "WECHATCLAWBOT_ADMINS": "adm",
+      "WECHATCLAWBOT_POLL_TIMEOUT": 15
+     }
+    },
+    {
+     "op": "set_state",
+     "state": {
+      "bot_token": "fake-bot-token",
+      "account_id": "bot@im.bot",
+      "sync_buf": "buf-0",
+      "qrcode": {},
+      "known_targets": {
+       "old@im.wechat": {
+        "username": "旧",
+        "last_active": 1764000000
+       },
+       "fresh@im.wechat": {
+        "username": "新",
+        "last_active": 1764990000
+       }
+      },
+      "user_context_tokens": {
+       "fresh@im.wechat": "ctx-fresh"
+      },
+      "base_url": "{mock}"
+     }
+    },
+    {
+     "op": "send_msg",
+     "title": "近期活跃"
+    },
+    {
+     "op": "advance_time",
+     "seconds": 86400
+    },
+    {
+     "op": "send_msg",
+     "title": "全部已知"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    },
+    {
+     "result": null
+    },
+    {
+     "result": true
+    },
+    {
+     "result": null
+    },
+    {
+     "result": null
+    },
+    {
+     "result": true
+    },
+    {
+     "result": null
+    },
+    {
+     "result": true
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"msg\": {\"from_user_id\": \"bot@im.bot\", \"to_user_id\": \"def@im.wechat\", \"client_id\": \"mp-00000000-0000-4000-8000-000000000001\", \"message_type\": 2, \"message_state\": 2, \"item_list\": [{\"type\": 1, \"text_item\": {\"text\": \"\\u9ed8\\u8ba4\\u76ee\\u6807\"}}]}, \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"msg\": {\"from_user_id\": \"bot@im.bot\", \"to_user_id\": \"fresh@im.wechat\", \"client_id\": \"mp-00000000-0000-4000-8000-000000000002\", \"message_type\": 2, \"message_state\": 2, \"item_list\": [{\"type\": 1, \"text_item\": {\"text\": \"\\u8fd1\\u671f\\u6d3b\\u8dc3\"}}], \"context_token\": \"ctx-fresh\"}, \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"msg\": {\"from_user_id\": \"bot@im.bot\", \"to_user_id\": \"fresh@im.wechat\", \"client_id\": \"mp-00000000-0000-4000-8000-000000000003\", \"message_type\": 2, \"message_state\": 2, \"item_list\": [{\"type\": 1, \"text_item\": {\"text\": \"\\u5168\\u90e8\\u5df2\\u77e5\"}}], \"context_token\": \"ctx-fresh\"}, \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"msg\": {\"from_user_id\": \"bot@im.bot\", \"to_user_id\": \"old@im.wechat\", \"client_id\": \"mp-00000000-0000-4000-8000-000000000004\", \"message_type\": 2, \"message_state\": 2, \"item_list\": [{\"type\": 1, \"text_item\": {\"text\": \"\\u5168\\u90e8\\u5df2\\u77e5\"}}]}, \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    }
+   ],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "send-image-only",
+   "responses": [
+    {
+     "body_b64": "iVBORw0KGgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+     "content_type": "image/png"
+    },
+    {
+     "json": {
+      "ret": 0,
+      "upload_param": "UP+PARAM/1"
+     }
+    },
+    {
+     "status": 200,
+     "text": "",
+     "headers": {
+      "x-encrypted-param": "DOWNLOAD_PARAM_1"
+     }
+    },
+    {
+     "json": {
+      "ret": 0
+     }
+    },
+    {
+     "json": {
+      "ret": 0
+     }
+    }
+   ],
+   "steps": [
+    {
+     "op": "new",
+     "config": {
+      "WECHATCLAWBOT_BASE_URL": "{mock}",
+      "WECHATCLAWBOT_ADMINS": "adm",
+      "WECHATCLAWBOT_POLL_TIMEOUT": 15
+     }
+    },
+    {
+     "op": "set_state",
+     "state": {
+      "bot_token": "fake-bot-token",
+      "account_id": "bot@im.bot",
+      "sync_buf": "buf-0",
+      "qrcode": {},
+      "known_targets": {
+       "old@im.wechat": {
+        "username": "旧",
+        "last_active": 1764000000
+       },
+       "fresh@im.wechat": {
+        "username": "新",
+        "last_active": 1764990000
+       }
+      },
+      "user_context_tokens": {
+       "fresh@im.wechat": "ctx-fresh"
+      },
+      "base_url": "{mock}"
+     }
+    },
+    {
+     "op": "send_msg",
+     "title": "图片",
+     "image": "{mock}/img/poster.png",
+     "userid": "fresh@im.wechat"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    },
+    {
+     "result": null
+    },
+    {
+     "result": true
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/img/poster.png",
+     "query": [],
+     "headers": {
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "user-agent": "{user_agent}"
+     },
+     "body": ""
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/getuploadurl",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"filekey\": \"101112131415161718191a1b1c1d1e1f\", \"media_type\": 1, \"to_user_id\": \"fresh@im.wechat\", \"rawsize\": 32, \"rawfilemd5\": \"2cf07435ee03ff19b0ba8d6ff42793b5\", \"filesize\": 48, \"no_need_thumb\": true, \"aeskey\": \"202122232425262728292a2b2c2d2e2f\", \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/c2c/upload",
+     "query": [
+      [
+       "encrypted_query_param",
+       "UP+PARAM/1"
+      ],
+      [
+       "filekey",
+       "101112131415161718191a1b1c1d1e1f"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/octet-stream",
+      "accept": "*/*",
+      "user-agent": "python-requests/2.34.2"
+     },
+     "body_b64": "DB99fbQG3CU6N2KvAN45uK46cThAE0eeWiWSGOTfjL/4ZvHofaJ03Zjbm/Yo8cJU"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"msg\": {\"from_user_id\": \"bot@im.bot\", \"to_user_id\": \"fresh@im.wechat\", \"client_id\": \"mp-00000000-0000-4000-8000-000000000001\", \"message_type\": 2, \"message_state\": 2, \"item_list\": [{\"type\": 1, \"text_item\": {\"text\": \"\\u56fe\\u7247\"}}], \"context_token\": \"ctx-fresh\"}, \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"msg\": {\"from_user_id\": \"bot@im.bot\", \"to_user_id\": \"fresh@im.wechat\", \"client_id\": \"mp-00000000-0000-4000-8000-000000000002\", \"message_type\": 2, \"message_state\": 2, \"item_list\": [{\"type\": 2, \"image_item\": {\"media\": {\"encrypt_query_param\": \"DOWNLOAD_PARAM_1\", \"aes_key\": \"MjAyMTIyMjMyNDI1MjYyNzI4MjkyYTJiMmMyZDJlMmY=\", \"encrypt_type\": 1}, \"mid_size\": 48}}], \"context_token\": \"ctx-fresh\"}, \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    }
+   ],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "send-image-text-native",
+   "responses": [
+    {
+     "json": {
+      "ret": 0,
+      "upload_full_url": "{mock}/cdn/full-upload?x=1"
+     }
+    },
+    {
+     "status": 200,
+     "text": "",
+     "headers": {
+      "x-encrypted-param": "DOWNLOAD_PARAM_1"
+     }
+    },
+    {
+     "json": {
+      "ret": 0
+     }
+    },
+    {
+     "json": {
+      "ret": 0
+     }
+    }
+   ],
+   "steps": [
+    {
+     "op": "new",
+     "config": {
+      "WECHATCLAWBOT_BASE_URL": "{mock}",
+      "WECHATCLAWBOT_ADMINS": "adm",
+      "WECHATCLAWBOT_POLL_TIMEOUT": 15
+     }
+    },
+    {
+     "op": "set_state",
+     "state": {
+      "bot_token": "fake-bot-token",
+      "account_id": "bot@im.bot",
+      "sync_buf": "buf-0",
+      "qrcode": {},
+      "known_targets": {
+       "old@im.wechat": {
+        "username": "旧",
+        "last_active": 1764000000
+       },
+       "fresh@im.wechat": {
+        "username": "新",
+        "last_active": 1764990000
+       }
+      },
+      "user_context_tokens": {
+       "fresh@im.wechat": "ctx-fresh"
+      },
+      "base_url": "{mock}"
+     }
+    },
+    {
+     "op": "send_msg",
+     "title": "二维码",
+     "text": "请扫码",
+     "image": "data:image/png;base64,iVBORw0KGgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+     "native_image": true,
+     "link": "ignored",
+     "userid": "u2"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    },
+    {
+     "result": null
+    },
+    {
+     "result": true
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "path": "/ilink/bot/getuploadurl",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"filekey\": \"101112131415161718191a1b1c1d1e1f\", \"media_type\": 1, \"to_user_id\": \"u2\", \"rawsize\": 32, \"rawfilemd5\": \"2cf07435ee03ff19b0ba8d6ff42793b5\", \"filesize\": 48, \"no_need_thumb\": true, \"aeskey\": \"202122232425262728292a2b2c2d2e2f\", \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/cdn/full-upload",
+     "query": [
+      [
+       "x",
+       "1"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/octet-stream",
+      "accept": "*/*",
+      "user-agent": "python-requests/2.34.2"
+     },
+     "body_b64": "DB99fbQG3CU6N2KvAN45uK46cThAE0eeWiWSGOTfjL/4ZvHofaJ03Zjbm/Yo8cJU"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"msg\": {\"from_user_id\": \"bot@im.bot\", \"to_user_id\": \"u2\", \"client_id\": \"mp-00000000-0000-4000-8000-000000000001\", \"message_type\": 2, \"message_state\": 2, \"item_list\": [{\"type\": 1, \"text_item\": {\"text\": \"\\u4e8c\\u7ef4\\u7801\\n\\n\\u8bf7\\u626b\\u7801\"}}]}, \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"msg\": {\"from_user_id\": \"bot@im.bot\", \"to_user_id\": \"u2\", \"client_id\": \"mp-00000000-0000-4000-8000-000000000002\", \"message_type\": 2, \"message_state\": 2, \"item_list\": [{\"type\": 2, \"image_item\": {\"media\": {\"encrypt_query_param\": \"DOWNLOAD_PARAM_1\", \"aes_key\": \"MjAyMTIyMjMyNDI1MjYyNzI4MjkyYTJiMmMyZDJlMmY=\", \"encrypt_type\": 1}, \"mid_size\": 48}}]}, \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    }
+   ],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "send-image-upload-fail",
+   "responses": [
+    {
+     "json": {
+      "ret": 1,
+      "errmsg": "no"
+     }
+    },
+    {
+     "json": {
+      "ret": 1
+     }
+    }
+   ],
+   "steps": [
+    {
+     "op": "new",
+     "config": {
+      "WECHATCLAWBOT_BASE_URL": "{mock}",
+      "WECHATCLAWBOT_ADMINS": "adm",
+      "WECHATCLAWBOT_POLL_TIMEOUT": 15
+     }
+    },
+    {
+     "op": "set_state",
+     "state": {
+      "bot_token": "fake-bot-token",
+      "account_id": "bot@im.bot",
+      "sync_buf": "buf-0",
+      "qrcode": {},
+      "known_targets": {
+       "old@im.wechat": {
+        "username": "旧",
+        "last_active": 1764000000
+       },
+       "fresh@im.wechat": {
+        "username": "新",
+        "last_active": 1764990000
+       }
+      },
+      "user_context_tokens": {
+       "fresh@im.wechat": "ctx-fresh"
+      },
+      "base_url": "{mock}"
+     }
+    },
+    {
+     "op": "send_msg",
+     "title": null,
+     "image": "data:image/png;base64,iVBORw0KGgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+     "userid": "u3"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    },
+    {
+     "result": null
+    },
+    {
+     "result": false
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "path": "/ilink/bot/getuploadurl",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"filekey\": \"101112131415161718191a1b1c1d1e1f\", \"media_type\": 1, \"to_user_id\": \"u3\", \"rawsize\": 32, \"rawfilemd5\": \"2cf07435ee03ff19b0ba8d6ff42793b5\", \"filesize\": 48, \"no_need_thumb\": true, \"aeskey\": \"202122232425262728292a2b2c2d2e2f\", \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/getuploadurl",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"filekey\": \"303132333435363738393a3b3c3d3e3f\", \"media_type\": 1, \"to_user_id\": \"u3@im.wechat\", \"rawsize\": 32, \"rawfilemd5\": \"2cf07435ee03ff19b0ba8d6ff42793b5\", \"filesize\": 48, \"no_need_thumb\": true, \"aeskey\": \"404142434445464748494a4b4c4d4e4f\", \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    }
+   ],
+   "sleeps": [],
+   "logs": [
+    [
+     "warning",
+     "getuploadurl 失败: resp={\"ret\": 1, \"errmsg\": \"no\"}"
+    ],
+    [
+     "warning",
+     "getuploadurl 失败: resp={\"ret\": 1}"
+    ]
+   ],
+   "unused_responses": 0
+  },
+  {
+   "name": "send-image-cdn-fail",
+   "responses": [
+    {
+     "json": {
+      "ret": 0,
+      "upload_param": "UP+PARAM/1"
+     }
+    },
+    {
+     "status": 500,
+     "text": "cdn down"
+    },
+    {
+     "json": {
+      "ret": 0,
+      "upload_param": "UP+PARAM/1"
+     }
+    },
+    {
+     "status": 200,
+     "text": ""
+    }
+   ],
+   "steps": [
+    {
+     "op": "new",
+     "config": {
+      "WECHATCLAWBOT_BASE_URL": "{mock}",
+      "WECHATCLAWBOT_ADMINS": "adm",
+      "WECHATCLAWBOT_POLL_TIMEOUT": 15
+     }
+    },
+    {
+     "op": "set_state",
+     "state": {
+      "bot_token": "fake-bot-token",
+      "account_id": "bot@im.bot",
+      "sync_buf": "buf-0",
+      "qrcode": {},
+      "known_targets": {
+       "old@im.wechat": {
+        "username": "旧",
+        "last_active": 1764000000
+       },
+       "fresh@im.wechat": {
+        "username": "新",
+        "last_active": 1764990000
+       }
+      },
+      "user_context_tokens": {
+       "fresh@im.wechat": "ctx-fresh"
+      },
+      "base_url": "{mock}"
+     }
+    },
+    {
+     "op": "send_msg",
+     "title": null,
+     "image": "data:image/png;base64,iVBORw0KGgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+     "userid": "u4"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    },
+    {
+     "result": null
+    },
+    {
+     "result": false
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "path": "/ilink/bot/getuploadurl",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"filekey\": \"101112131415161718191a1b1c1d1e1f\", \"media_type\": 1, \"to_user_id\": \"u4\", \"rawsize\": 32, \"rawfilemd5\": \"2cf07435ee03ff19b0ba8d6ff42793b5\", \"filesize\": 48, \"no_need_thumb\": true, \"aeskey\": \"202122232425262728292a2b2c2d2e2f\", \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/c2c/upload",
+     "query": [
+      [
+       "encrypted_query_param",
+       "UP+PARAM/1"
+      ],
+      [
+       "filekey",
+       "101112131415161718191a1b1c1d1e1f"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/octet-stream",
+      "accept": "*/*",
+      "user-agent": "python-requests/2.34.2"
+     },
+     "body_b64": "DB99fbQG3CU6N2KvAN45uK46cThAE0eeWiWSGOTfjL/4ZvHofaJ03Zjbm/Yo8cJU"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/getuploadurl",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"filekey\": \"303132333435363738393a3b3c3d3e3f\", \"media_type\": 1, \"to_user_id\": \"u4@im.wechat\", \"rawsize\": 32, \"rawfilemd5\": \"2cf07435ee03ff19b0ba8d6ff42793b5\", \"filesize\": 48, \"no_need_thumb\": true, \"aeskey\": \"404142434445464748494a4b4c4d4e4f\", \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/c2c/upload",
+     "query": [
+      [
+       "encrypted_query_param",
+       "UP+PARAM/1"
+      ],
+      [
+       "filekey",
+       "303132333435363738393a3b3c3d3e3f"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/octet-stream",
+      "accept": "*/*",
+      "user-agent": "python-requests/2.34.2"
+     },
+     "body_b64": "SkJzI+wqyomGbWO5jfswvBiZVkqdqN6DPSXHFznqrc69Osv8hT7V3oJSZsOxiD7E"
+    }
+   ],
+   "sleeps": [],
+   "logs": [
+    [
+     "warning",
+     "CDN 上传失败: http=500, err=cdn down"
+    ],
+    [
+     "warning",
+     "CDN 上传成功但缺少 x-encrypted-param"
+    ]
+   ],
+   "unused_responses": 0
+  },
+  {
+   "name": "send-native-image-invalid",
+   "responses": [],
+   "steps": [
+    {
+     "op": "new",
+     "config": {
+      "WECHATCLAWBOT_BASE_URL": "{mock}",
+      "WECHATCLAWBOT_ADMINS": "adm",
+      "WECHATCLAWBOT_POLL_TIMEOUT": 15
+     }
+    },
+    {
+     "op": "set_state",
+     "state": {
+      "bot_token": "fake-bot-token",
+      "account_id": "bot@im.bot",
+      "sync_buf": "buf-0",
+      "qrcode": {},
+      "known_targets": {
+       "old@im.wechat": {
+        "username": "旧",
+        "last_active": 1764000000
+       },
+       "fresh@im.wechat": {
+        "username": "新",
+        "last_active": 1764990000
+       }
+      },
+      "user_context_tokens": {
+       "fresh@im.wechat": "ctx-fresh"
+      },
+      "base_url": "{mock}"
+     }
+    },
+    {
+     "op": "send_msg",
+     "title": "坏",
+     "image": "data:image/png;base64,AAAA",
+     "native_image": true,
+     "userid": "u5"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    },
+    {
+     "result": null
+    },
+    {
+     "result": false
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "logs": [
+    [
+     "warning",
+     "微信 ClawBot 图片加载失败，已跳过图片"
+    ]
+   ],
+   "unused_responses": 0
+  },
+  {
+   "name": "send-file",
+   "responses": [
+    {
+     "json": {
+      "ret": 0
+     }
+    },
+    {
+     "json": {
+      "ret": 1
+     }
+    },
+    {
+     "json": {
+      "ret": 0,
+      "upload_param": "UP+PARAM/1"
+     }
+    },
+    {
+     "status": 200,
+     "text": "",
+     "headers": {
+      "x-encrypted-param": "DOWNLOAD_PARAM_1"
+     }
+    },
+    {
+     "json": {
+      "ret": -14,
+      "errmsg": "session timeout"
+     }
+    },
+    {
+     "json": {
+      "ret": 0
+     }
+    },
+    {
+     "json": {
+      "ret": 0
+     }
+    },
+    {
+     "json": {
+      "ret": 0,
+      "upload_param": "UP+PARAM/1"
+     }
+    },
+    {
+     "status": 200,
+     "text": "",
+     "headers": {
+      "x-encrypted-param": "DOWNLOAD_PARAM_1"
+     }
+    },
+    {
+     "json": {
+      "ret": 0
+     }
+    }
+   ],
+   "steps": [
+    {
+     "op": "new",
+     "config": {
+      "WECHATCLAWBOT_BASE_URL": "{mock}",
+      "WECHATCLAWBOT_ADMINS": "adm",
+      "WECHATCLAWBOT_POLL_TIMEOUT": 15
+     }
+    },
+    {
+     "op": "set_state",
+     "state": {
+      "bot_token": "fake-bot-token",
+      "account_id": "bot@im.bot",
+      "sync_buf": "buf-0",
+      "qrcode": {},
+      "known_targets": {
+       "old@im.wechat": {
+        "username": "旧",
+        "last_active": 1764000000
+       },
+       "fresh@im.wechat": {
+        "username": "新",
+        "last_active": 1764990000
+       }
+      },
+      "user_context_tokens": {
+       "fresh@im.wechat": "ctx-fresh"
+      },
+      "base_url": "{mock}"
+     }
+    },
+    {
+     "op": "send_file",
+     "file": {
+      "name": "说明.txt",
+      "content_b64": "6ZmE5Lu25YaF5a65"
+     },
+     "title": "附件",
+     "text": "请查收",
+     "userid": "u6"
+    },
+    {
+     "op": "send_file",
+     "file": {
+      "name": "pic.dat",
+      "content_b64": "iVBORw0KGgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+     },
+     "userid": "u7"
+    },
+    {
+     "op": "send_file_missing",
+     "path": "{tmp}/none.txt"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    },
+    {
+     "result": null
+    },
+    {
+     "result": true
+    },
+    {
+     "result": true
+    },
+    {
+     "result": false
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"msg\": {\"from_user_id\": \"bot@im.bot\", \"to_user_id\": \"u6\", \"client_id\": \"mp-00000000-0000-4000-8000-000000000001\", \"message_type\": 2, \"message_state\": 2, \"item_list\": [{\"type\": 1, \"text_item\": {\"text\": \"\\u9644\\u4ef6\\n\\n\\u8bf7\\u67e5\\u6536\"}}]}, \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/getuploadurl",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"filekey\": \"101112131415161718191a1b1c1d1e1f\", \"media_type\": 2, \"to_user_id\": \"u6\", \"rawsize\": 12, \"rawfilemd5\": \"e7b5bfa2f8535271d08388cbf51c0136\", \"filesize\": 16, \"no_need_thumb\": true, \"aeskey\": \"202122232425262728292a2b2c2d2e2f\", \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/getuploadurl",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"filekey\": \"101112131415161718191a1b1c1d1e1f\", \"media_type\": 6, \"to_user_id\": \"u6\", \"rawsize\": 12, \"rawfilemd5\": \"e7b5bfa2f8535271d08388cbf51c0136\", \"filesize\": 16, \"no_need_thumb\": true, \"aeskey\": \"202122232425262728292a2b2c2d2e2f\", \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/c2c/upload",
+     "query": [
+      [
+       "encrypted_query_param",
+       "UP+PARAM/1"
+      ],
+      [
+       "filekey",
+       "101112131415161718191a1b1c1d1e1f"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/octet-stream",
+      "accept": "*/*",
+      "user-agent": "python-requests/2.34.2"
+     },
+     "body_b64": "UMqtTuIOdPnApKG+MXO4eA=="
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"msg\": {\"from_user_id\": \"bot@im.bot\", \"to_user_id\": \"u6\", \"client_id\": \"mp-00000000-0000-4000-8000-000000000002\", \"message_type\": 2, \"message_state\": 2, \"item_list\": [{\"type\": 6, \"file_item\": {\"name\": \"\\u8bf4\\u660e.txt\", \"file_name\": \"\\u8bf4\\u660e.txt\", \"filename\": \"\\u8bf4\\u660e.txt\", \"title\": \"\\u8bf4\\u660e.txt\", \"size\": 12, \"file_size\": 12, \"raw_size\": 12, \"mid_size\": 16, \"mime_type\": \"text/plain\", \"content_type\": \"text/plain\", \"md5\": \"e7b5bfa2f8535271d08388cbf51c0136\", \"media\": {\"encrypt_query_param\": \"DOWNLOAD_PARAM_1\", \"aes_key\": \"MjAyMTIyMjMyNDI1MjYyNzI4MjkyYTJiMmMyZDJlMmY=\", \"encrypt_type\": 1}}}]}, \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"msg\": {\"from_user_id\": \"bot@im.bot\", \"to_user_id\": \"u6\", \"client_id\": \"mp-00000000-0000-4000-8000-000000000002\", \"message_type\": 2, \"message_state\": 2, \"item_list\": [{\"type\": 5, \"file_item\": {\"name\": \"\\u8bf4\\u660e.txt\", \"file_name\": \"\\u8bf4\\u660e.txt\", \"filename\": \"\\u8bf4\\u660e.txt\", \"title\": \"\\u8bf4\\u660e.txt\", \"size\": 12, \"file_size\": 12, \"raw_size\": 12, \"mid_size\": 16, \"mime_type\": \"text/plain\", \"content_type\": \"text/plain\", \"md5\": \"e7b5bfa2f8535271d08388cbf51c0136\", \"media\": {\"encrypt_query_param\": \"DOWNLOAD_PARAM_1\", \"aes_key\": \"MjAyMTIyMjMyNDI1MjYyNzI4MjkyYTJiMmMyZDJlMmY=\", \"encrypt_type\": 1}}}]}, \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/getuploadurl",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"filekey\": \"303132333435363738393a3b3c3d3e3f\", \"media_type\": 1, \"to_user_id\": \"u7\", \"rawsize\": 32, \"rawfilemd5\": \"2cf07435ee03ff19b0ba8d6ff42793b5\", \"filesize\": 48, \"no_need_thumb\": true, \"aeskey\": \"404142434445464748494a4b4c4d4e4f\", \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/getuploadurl",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"filekey\": \"505152535455565758595a5b5c5d5e5f\", \"media_type\": 1, \"to_user_id\": \"u7@im.wechat\", \"rawsize\": 32, \"rawfilemd5\": \"2cf07435ee03ff19b0ba8d6ff42793b5\", \"filesize\": 48, \"no_need_thumb\": true, \"aeskey\": \"606162636465666768696a6b6c6d6e6f\", \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/c2c/upload",
+     "query": [
+      [
+       "encrypted_query_param",
+       "UP+PARAM/1"
+      ],
+      [
+       "filekey",
+       "505152535455565758595a5b5c5d5e5f"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/octet-stream",
+      "accept": "*/*",
+      "user-agent": "python-requests/2.34.2"
+     },
+     "body_b64": "QN9Nb7vBY/NsJHc7SMs+zq8TIklVBPWSsPJHrlPceqgozX9VhiabUEOs7YB9WFqq"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"msg\": {\"from_user_id\": \"bot@im.bot\", \"to_user_id\": \"u7@im.wechat\", \"client_id\": \"mp-00000000-0000-4000-8000-000000000003\", \"message_type\": 2, \"message_state\": 2, \"item_list\": [{\"type\": 2, \"image_item\": {\"media\": {\"encrypt_query_param\": \"DOWNLOAD_PARAM_1\", \"aes_key\": \"NjA2MTYyNjM2NDY1NjY2NzY4Njk2YTZiNmM2ZDZlNmY=\", \"encrypt_type\": 1}, \"mid_size\": 48}}]}, \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    }
+   ],
+   "sleeps": [],
+   "logs": [
+    [
+     "warning",
+     "getuploadurl 失败: resp={\"ret\": 0}"
+    ],
+    [
+     "warning",
+     "待发送文件不存在：{tmp}/none.txt"
+    ]
+   ],
+   "unused_responses": 0
+  },
+  {
+   "name": "send-medias-and-torrents",
+   "responses": [
+    {
+     "json": {
+      "ret": 0
+     }
+    },
+    {
+     "json": {
+      "ret": 0
+     }
+    }
+   ],
+   "steps": [
+    {
+     "op": "new",
+     "config": {
+      "WECHATCLAWBOT_BASE_URL": "{mock}",
+      "WECHATCLAWBOT_ADMINS": "adm",
+      "WECHATCLAWBOT_POLL_TIMEOUT": 15
+     }
+    },
+    {
+     "op": "set_state",
+     "state": {
+      "bot_token": "fake-bot-token",
+      "account_id": "bot@im.bot",
+      "sync_buf": "buf-0",
+      "qrcode": {},
+      "known_targets": {
+       "old@im.wechat": {
+        "username": "旧",
+        "last_active": 1764000000
+       },
+       "fresh@im.wechat": {
+        "username": "新",
+        "last_active": 1764990000
+       }
+      },
+      "user_context_tokens": {
+       "fresh@im.wechat": "ctx-fresh"
+      },
+      "base_url": "{mock}"
+     }
+    },
+    {
+     "op": "send_medias_msg",
+     "medias": [
+      {
+       "title_year": "流浪地球2 (2023)",
+       "type": "电影",
+       "vote_average": 8.3,
+       "detail_link": "https://www.themoviedb.org/movie/842675",
+       "message_image": "https://image.tmdb.org/t/p/w500/backdrop.jpg",
+       "poster_image": "https://image.tmdb.org/t/p/w500/poster.jpg"
+      },
+      {
+       "title_year": "三体 (2023)",
+       "type": "电视剧",
+       "vote_average": 0,
+       "detail_link": "https://www.themoviedb.org/tv/204541",
+       "message_image": "https://image.tmdb.org/t/p/w500/b2.jpg",
+       "poster_image": "https://image.tmdb.org/t/p/w500/p2.jpg"
+      },
+      {
+       "title_year": "Unknown",
+       "type": null,
+       "vote_average": 7,
+       "detail_link": "",
+       "message_image": "",
+       "poster_image": ""
+      }
+     ],
+     "userid": "u8"
+    },
+    {
+     "op": "send_torrents_msg",
+     "torrents": [
+      {
+       "site_name": "测试站",
+       "title": "The.Wandering.Earth.II.2023.2160p.WEB-DL.H265.DDP5.1-ADWeb",
+       "description": "流浪地球2 4K",
+       "size": 23622320128.0,
+       "seeders": 120,
+       "page_url": "https://pt.example/details.php?id=1",
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "media": {
+        "title_year": "流浪地球2 (2023)",
+        "type": "电影",
+        "vote_average": 8.3,
+        "detail_link": "https://www.themoviedb.org/movie/842675",
+        "message_image": "https://image.tmdb.org/t/p/w500/backdrop.jpg",
+        "poster_image": "https://image.tmdb.org/t/p/w500/poster.jpg"
+       },
+       "season_episode": "",
+       "resource_term": "WEB-DL 2160p",
+       "video_term": "H265",
+       "release_group": "ADWeb",
+       "volume_factor": "免费"
+      },
+      {
+       "site_name": "SiteB",
+       "title": "Three-Body.S01E01-E30.2023.1080p.WEB-DL.H264.AAC-OurTV",
+       "description": null,
+       "size": 1023,
+       "seeders": 5,
+       "page_url": "https://b.example/t/2",
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.5,
+       "media": null,
+       "season_episode": "S01 E01-E30",
+       "resource_term": "WEB-DL 1080p",
+       "video_term": "H264",
+       "release_group": "OurTV",
+       "volume_factor": "2X 50%"
+      },
+      {
+       "site_name": "SiteC",
+       "title": "Some.Show.S02.720p.HDTV.x264-GRP",
+       "description": "第二季",
+       "size": 524288.5,
+       "seeders": 0,
+       "page_url": null,
+       "uploadvolumefactor": null,
+       "downloadvolumefactor": null,
+       "media": null,
+       "season_episode": "S02",
+       "resource_term": "HDTV 720p",
+       "video_term": "x264",
+       "release_group": "",
+       "volume_factor": "未知"
+      }
+     ],
+     "userid": "u8",
+     "link": "https://mp.example/s"
+    },
+    {
+     "op": "send_medias_msg",
+     "medias": [],
+     "userid": "u8"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    },
+    {
+     "result": null
+    },
+    {
+     "result": true
+    },
+    {
+     "result": true
+    },
+    {
+     "result": false
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"msg\": {\"from_user_id\": \"bot@im.bot\", \"to_user_id\": \"u8\", \"client_id\": \"mp-00000000-0000-4000-8000-000000000001\", \"message_type\": 2, \"message_state\": 2, \"item_list\": [{\"type\": 1, \"text_item\": {\"text\": \"\\u5a92\\u4f53\\u5217\\u8868\\n\\n1. \\u6d41\\u6d6a\\u5730\\u74032 (2023) \\u8bc4\\u5206\\uff1a8.3\\nhttps://www.themoviedb.org/movie/842675\\n2. \\u4e09\\u4f53 (2023)\\nhttps://www.themoviedb.org/tv/204541\\n3. Unknown \\u8bc4\\u5206\\uff1a7\"}}]}, \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"msg\": {\"from_user_id\": \"bot@im.bot\", \"to_user_id\": \"u8\", \"client_id\": \"mp-00000000-0000-4000-8000-000000000002\", \"message_type\": 2, \"message_state\": 2, \"item_list\": [{\"type\": 1, \"text_item\": {\"text\": \"\\u79cd\\u5b50\\u5217\\u8868\\n\\n1.\\u3010\\u6d4b\\u8bd5\\u7ad9\\u3011 WEB-DL 2160p H265 ADWeb 22.0G \\u514d\\u8d39 120\\u2191\\nhttps://pt.example/details.php?id=1\\n2.\\u3010SiteB\\u3011S01 E01-E30 WEB-DL 1080p H264 OurTV 1023.0B 2X 50% 5\\u2191\\nhttps://b.example/t/2\\n3.\\u3010SiteC\\u3011S02 HDTV 720p x264 512.0K \\u672a\\u77e5 0\\u2191\\n\\n\\u67e5\\u770b\\u8be6\\u60c5\\uff1ahttps://mp.example/s\"}}]}, \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    }
+   ],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "qrcode-login-flow",
+   "responses": [
+    {
+     "json": {
+      "ret": 0,
+      "qrcode": "QR123",
+      "qrcode_img_content": "https://liteapp.weixin.qq.com/q/abc"
+     }
+    },
+    {
+     "json": {
+      "ret": 0,
+      "status": "wait"
+     }
+    },
+    {
+     "json": {
+      "ret": 0,
+      "status": "confirmed",
+      "bot_token": "fake-new-token",
+      "ilink_bot_id": "newbot@im.bot",
+      "baseurl": "{mock}/"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "op": "new",
+     "config": {
+      "WECHATCLAWBOT_BASE_URL": "{mock}",
+      "WECHATCLAWBOT_ADMINS": "adm",
+      "WECHATCLAWBOT_POLL_TIMEOUT": 15
+     }
+    },
+    {
+     "op": "refresh_qrcode"
+    },
+    {
+     "op": "get_status"
+    },
+    {
+     "op": "advance_time",
+     "seconds": 10
+    },
+    {
+     "op": "get_status"
+    },
+    {
+     "op": "logout"
+    },
+    {
+     "op": "get_status"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    },
+    {
+     "result": {
+      "success": true,
+      "connected": false,
+      "account_id": null,
+      "qrcode": "QR123",
+      "qrcode_url": "https://liteapp.weixin.qq.com/q/abc",
+      "qrcode_status": "waiting",
+      "qrcode_updated_at": 1765000000,
+      "known_targets": [],
+      "default_target": null,
+      "base_url": "{mock}"
+     }
+    },
+    {
+     "result": {
+      "success": true,
+      "connected": false,
+      "account_id": null,
+      "qrcode": "QR123",
+      "qrcode_url": "https://liteapp.weixin.qq.com/q/abc",
+      "qrcode_status": "wait",
+      "qrcode_updated_at": 1765000000,
+      "known_targets": [],
+      "default_target": null,
+      "base_url": "{mock}"
+     }
+    },
+    {
+     "result": null
+    },
+    {
+     "result": {
+      "success": true,
+      "connected": true,
+      "account_id": "newbot@im.bot",
+      "qrcode": "QR123",
+      "qrcode_url": "https://liteapp.weixin.qq.com/q/abc",
+      "qrcode_status": "confirmed",
+      "qrcode_updated_at": 1765000010,
+      "known_targets": [],
+      "default_target": null,
+      "base_url": "{mock}"
+     }
+    },
+    {
+     "result": {
+      "success": true,
+      "message": "已退出微信 ClawBot 登录"
+     }
+    },
+    {
+     "result": {
+      "success": true,
+      "connected": false,
+      "account_id": null,
+      "qrcode": null,
+      "qrcode_url": null,
+      "qrcode_status": null,
+      "qrcode_updated_at": null,
+      "known_targets": [],
+      "default_target": null,
+      "base_url": "{mock}"
+     }
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/ilink/bot/get_bot_qrcode",
+     "query": [
+      [
+       "bot_type",
+       "3"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0"
+     },
+     "body": ""
+    },
+    {
+     "method": "GET",
+     "path": "/ilink/bot/get_qrcode_status",
+     "query": [
+      [
+       "qrcode",
+       "QR123"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0"
+     },
+     "body": ""
+    },
+    {
+     "method": "GET",
+     "path": "/ilink/bot/get_qrcode_status",
+     "query": [
+      [
+       "qrcode",
+       "QR123"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0"
+     },
+     "body": ""
+    }
+   ],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "qrcode-variants",
+   "responses": [
+    {
+     "json": {
+      "data": {
+       "qr_code": "Q2"
+      }
+     }
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "",
+     "status": 500
+    },
+    {
+     "json": {
+      "errcode": 1,
+      "errmsg": "bad"
+     }
+    },
+    {
+     "json": {
+      "result": {
+       "qrcode_url": "//img.example/qr.png",
+       "ticket": "T"
+      }
+     }
+    }
+   ],
+   "steps": [
+    {
+     "op": "get_qrcode"
+    },
+    {
+     "op": "get_qrcode_status",
+     "qrcode": "Q2"
+    },
+    {
+     "op": "get_qrcode"
+    },
+    {
+     "op": "get_qrcode"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": {
+      "success": true,
+      "qrcode": "Q2",
+      "qrcode_url": "https://liteapp.weixin.qq.com/q/7GiQu1?qrcode=Q2&bot_type=3",
+      "raw": {
+       "data": {
+        "qr_code": "Q2"
+       }
+      },
+      "message": null
+     }
+    },
+    {
+     "result": {
+      "success": false,
+      "status": "waiting",
+      "token": null,
+      "account_id": null,
+      "raw": {},
+      "message": "二维码状态接口返回空响应"
+     }
+    },
+    {
+     "result": {
+      "success": false,
+      "qrcode": null,
+      "qrcode_url": null,
+      "raw": {
+       "errcode": 1,
+       "errmsg": "bad"
+      },
+      "message": "bad"
+     }
+    },
+    {
+     "result": {
+      "success": true,
+      "qrcode": "T",
+      "qrcode_url": "https://img.example/qr.png",
+      "raw": {
+       "result": {
+        "qrcode_url": "//img.example/qr.png",
+        "ticket": "T"
+       }
+      },
+      "message": null
+     }
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/ilink/bot/get_bot_qrcode",
+     "query": [
+      [
+       "bot_type",
+       "3"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0"
+     },
+     "body": ""
+    },
+    {
+     "method": "GET",
+     "path": "/ilink/bot/get_qrcode_status",
+     "query": [
+      [
+       "qrcode",
+       "Q2"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0"
+     },
+     "body": ""
+    },
+    {
+     "method": "GET",
+     "path": "/ilink/bot/get_qrcode_status",
+     "query": [
+      [
+       "qrcode",
+       "Q2"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0"
+     },
+     "body": ""
+    },
+    {
+     "method": "GET",
+     "path": "/ilink/bot/get_bot_qrcode",
+     "query": [
+      [
+       "bot_type",
+       "3"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0"
+     },
+     "body": ""
+    },
+    {
+     "method": "GET",
+     "path": "/ilink/bot/get_bot_qrcode",
+     "query": [
+      [
+       "bot_type",
+       "3"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0"
+     },
+     "body": ""
+    }
+   ],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "qrcode-auto-generate",
+   "responses": [
+    {
+     "json": {
+      "ret": 0,
+      "qrcode": "QR9",
+      "qrcode_img_content": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+     }
+    },
+    {
+     "json": {
+      "ret": 0,
+      "state": "SCANED"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "op": "new",
+     "config": {
+      "WECHATCLAWBOT_BASE_URL": "{mock}",
+      "WECHATCLAWBOT_ADMINS": "adm",
+      "WECHATCLAWBOT_POLL_TIMEOUT": 15
+     }
+    },
+    {
+     "op": "get_status",
+     "refresh_remote": true,
+     "auto_generate_qrcode": true
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    },
+    {
+     "result": {
+      "success": true,
+      "connected": false,
+      "account_id": null,
+      "qrcode": "QR9",
+      "qrcode_url": "data:image/png;base64,AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "qrcode_status": "scaned",
+      "qrcode_updated_at": 1765000000,
+      "known_targets": [],
+      "default_target": null,
+      "base_url": "{mock}"
+     }
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/ilink/bot/get_bot_qrcode",
+     "query": [
+      [
+       "bot_type",
+       "3"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0"
+     },
+     "body": ""
+    },
+    {
+     "method": "GET",
+     "path": "/ilink/bot/get_qrcode_status",
+     "query": [
+      [
+       "qrcode",
+       "QR9"
+      ]
+     ],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0"
+     },
+     "body": ""
+    }
+   ],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "poll-updates",
+   "responses": [
+    {
+     "json": {
+      "ret": 0,
+      "msgs": [
+       {
+        "from_user_id": "u1@im.wechat",
+        "message_id": 101,
+        "context_token": "ctx1",
+        "item_list": [
+         {
+          "type": 1,
+          "text_item": {
+           "text": "你好"
+          }
+         }
+        ]
+       },
+       {
+        "message": {
+         "from": {
+          "user_id": "u2",
+          "nickname": "小二"
+         },
+         "msg_id": "m2",
+         "msgtype": "text",
+         "text": {
+          "content": "  文本  "
+         },
+         "chat_id": "c2"
+        }
+       },
+       {
+        "from_user_id": "u3",
+        "item_list": [
+         {
+          "type": 2,
+          "image_item": {
+           "media": {
+            "full_url": "https://cdn.example/i",
+            "aes_key": "QUJD",
+            "encrypt_type": 1
+           },
+           "mid_size": 10
+          }
+         },
+         {
+          "type": 3,
+          "voice_item": {
+           "content": "语音",
+           "media": {
+            "download_url": "https://cdn.example/v"
+           }
+          }
+         },
+         {
+          "type": 4,
+          "file_item": {
+           "file_name": "a.pdf",
+           "url": "https://cdn.example/f",
+           "file_size": 12
+          }
+         },
+         {
+          "type": 5,
+          "video_item": {
+           "cdn_url": "https://cdn.example/m"
+          }
+         }
+        ]
+       },
+       {
+        "payload": {
+         "sender": {
+          "id": "u4"
+         },
+         "msgtype": "mixed",
+         "mixed": {
+          "msg_item": [
+           {
+            "msgtype": "text",
+            "text": {
+             "content": "混合"
+            }
+           },
+           {
+            "msgtype": "image",
+            "image": {
+             "url": "https://cdn.example/x"
+            }
+           },
+           {
+            "msgtype": "file",
+            "file": {
+             "download_url": "https://cdn.example/y",
+             "filename": "y.zip"
+            }
+           },
+           {
+            "msgtype": "voice",
+            "voice": {
+             "content": " v ",
+             "url": "https://cdn.example/z"
+            }
+           }
+          ]
+         }
+        }
+       },
+       {
+        "data": {
+         "user": {
+          "wxid": "u5"
+         },
+         "content": {
+          "text": "嵌套内容"
+         }
+        }
+       },
+       {
+        "no_user": true,
+        "content": "丢弃"
+       },
+       {
+        "event": {
+         "from_user": {
+          "uid": "u6"
+         },
+         "msg_type": "image",
+         "image": {
+          "cdnurl": "https://cdn.example/p",
+          "aeskey": "00112233445566778899aabbccddeeff"
+         }
+        }
+       },
+       "not-a-dict",
+       {
+        "from_user_id": "u7",
+        "msgtype": "file",
+        "file": {
+         "name": "无地址"
+        },
+        "cmd": "/sites"
+       }
+      ],
+      "get_updates_buf": "buf-1"
+     }
+    },
+    {
+     "json": {
+      "ret": 0,
+      "msgs": [],
+      "sync_buf": ""
+     }
+    },
+    {
+     "json": {
+      "ret": -1,
+      "errmsg": "token expired",
+      "msgs": []
+     }
+    },
+    {
+     "json": {
+      "messages": []
+     }
+    },
+    {
+     "json": {
+      "msgs": [
+       {
+        "from_user_id": "u9",
+        "content": "无显式状态"
+       }
+      ]
+     }
+    },
+    {
+     "text": "not json"
+    },
+    {
+     "json": {
+      "success": "true",
+      "status": "ok"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "op": "new",
+     "config": {
+      "WECHATCLAWBOT_BASE_URL": "{mock}",
+      "WECHATCLAWBOT_ADMINS": "adm",
+      "WECHATCLAWBOT_POLL_TIMEOUT": 15
+     }
+    },
+    {
+     "op": "set_state",
+     "state": {
+      "bot_token": "fake-bot-token",
+      "account_id": "bot@im.bot",
+      "sync_buf": "buf-0",
+      "qrcode": {},
+      "known_targets": {
+       "old@im.wechat": {
+        "username": "旧",
+        "last_active": 1764000000
+       },
+       "fresh@im.wechat": {
+        "username": "新",
+        "last_active": 1764990000
+       }
+      },
+      "user_context_tokens": {
+       "fresh@im.wechat": "ctx-fresh"
+      },
+      "base_url": "{mock}"
+     }
+    },
+    {
+     "op": "poll_once"
+    },
+    {
+     "op": "poll_once"
+    },
+    {
+     "op": "poll_once"
+    },
+    {
+     "op": "poll_once"
+    },
+    {
+     "op": "poll_once"
+    },
+    {
+     "op": "poll_once"
+    },
+    {
+     "op": "poll_once"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    },
+    {
+     "result": null
+    },
+    {
+     "result": {
+      "messages": [
+       {
+        "__channel__": "wechatclawbot",
+        "userid": "u1@im.wechat",
+        "username": "u1@im.wechat",
+        "text": "你好",
+        "message_id": "101",
+        "context_token": "ctx1"
+       },
+       {
+        "__channel__": "wechatclawbot",
+        "userid": "u2",
+        "username": "小二",
+        "text": "文本",
+        "message_id": "m2",
+        "chat_id": "c2"
+       },
+       {
+        "__channel__": "wechatclawbot",
+        "userid": "u3",
+        "username": "u3",
+        "text": "语音",
+        "images": [
+         {
+          "ref": "wxclaw://image/eyJ1cmwiOiAiaHR0cHM6Ly9jZG4uZXhhbXBsZS9pIiwgImFlc2tleSI6ICJRVUpEIiwgImVuY3J5cHRfdHlwZSI6IDEsICJtaW1lX3R5cGUiOiBudWxsLCAibmFtZSI6IG51bGwsICJzaXplIjogbnVsbH0",
+          "name": null,
+          "mime_type": null,
+          "size": null
+         }
+        ],
+        "audio_refs": [
+         "wxclaw://voice/eyJ1cmwiOiAiaHR0cHM6Ly9jZG4uZXhhbXBsZS92IiwgImFlc2tleSI6IG51bGwsICJlbmNyeXB0X3R5cGUiOiBudWxsLCAibWltZV90eXBlIjogbnVsbCwgIm5hbWUiOiAidm9pY2UuYW1yIiwgInNpemUiOiBudWxsfQ"
+        ],
+        "files": [
+         {
+          "ref": "wxclaw://file/eyJ1cmwiOiAiaHR0cHM6Ly9jZG4uZXhhbXBsZS9mIiwgImFlc2tleSI6IG51bGwsICJlbmNyeXB0X3R5cGUiOiBudWxsLCAibWltZV90eXBlIjogbnVsbCwgIm5hbWUiOiAiYS5wZGYiLCAic2l6ZSI6IDEyfQ",
+          "name": "a.pdf",
+          "mime_type": null,
+          "size": 12
+         },
+         {
+          "ref": "wxclaw://file/eyJ1cmwiOiAiaHR0cHM6Ly9jZG4uZXhhbXBsZS9tIiwgImFlc2tleSI6IG51bGwsICJlbmNyeXB0X3R5cGUiOiBudWxsLCAibWltZV90eXBlIjogbnVsbCwgIm5hbWUiOiAidmlkZW8ubXA0IiwgInNpemUiOiBudWxsfQ",
+          "name": "video.mp4",
+          "mime_type": null,
+          "size": null
+         }
+        ]
+       },
+       {
+        "__channel__": "wechatclawbot",
+        "userid": "u4",
+        "username": "u4",
+        "text": "混合\nv",
+        "images": [
+         {
+          "ref": "wxclaw://image/eyJ1cmwiOiAiaHR0cHM6Ly9jZG4uZXhhbXBsZS94IiwgImFlc2tleSI6IG51bGwsICJlbmNyeXB0X3R5cGUiOiBudWxsLCAibWltZV90eXBlIjogbnVsbCwgIm5hbWUiOiBudWxsLCAic2l6ZSI6IG51bGx9",
+          "name": null,
+          "mime_type": null,
+          "size": null
+         }
+        ],
+        "audio_refs": [
+         "wxclaw://voice/eyJ1cmwiOiAiaHR0cHM6Ly9jZG4uZXhhbXBsZS96IiwgImFlc2tleSI6IG51bGwsICJlbmNyeXB0X3R5cGUiOiBudWxsLCAibWltZV90eXBlIjogbnVsbCwgIm5hbWUiOiAidm9pY2UuYW1yIiwgInNpemUiOiBudWxsfQ"
+        ],
+        "files": [
+         {
+          "ref": "wxclaw://file/eyJ1cmwiOiAiaHR0cHM6Ly9jZG4uZXhhbXBsZS95IiwgImFlc2tleSI6IG51bGwsICJlbmNyeXB0X3R5cGUiOiBudWxsLCAibWltZV90eXBlIjogbnVsbCwgIm5hbWUiOiAieS56aXAiLCAic2l6ZSI6IG51bGx9",
+          "name": "y.zip",
+          "mime_type": null,
+          "size": null
+         }
+        ]
+       },
+       {
+        "__channel__": "wechatclawbot",
+        "userid": "u5",
+        "username": "u5",
+        "text": "嵌套内容"
+       },
+       {
+        "__channel__": "wechatclawbot",
+        "userid": "u6",
+        "username": "u6",
+        "text": "",
+        "images": [
+         {
+          "ref": "wxclaw://image/eyJ1cmwiOiAiaHR0cHM6Ly9jZG4uZXhhbXBsZS9wIiwgImFlc2tleSI6ICIwMDExMjIzMzQ0NTU2Njc3ODg5OWFhYmJjY2RkZWVmZiIsICJlbmNyeXB0X3R5cGUiOiBudWxsLCAibWltZV90eXBlIjogbnVsbCwgIm5hbWUiOiBudWxsLCAic2l6ZSI6IG51bGx9",
+          "name": null,
+          "mime_type": null,
+          "size": null
+         }
+        ]
+       },
+       {
+        "__channel__": "wechatclawbot",
+        "userid": "u7",
+        "username": "u7",
+        "text": "/sites"
+       }
+      ],
+      "sync_buf": "buf-1",
+      "result": {
+       "success": true,
+       "raw": {
+        "ret": 0,
+        "msgs": [
+         {
+          "from_user_id": "u1@im.wechat",
+          "message_id": 101,
+          "context_token": "ctx1",
+          "item_list": [
+           {
+            "type": 1,
+            "text_item": {
+             "text": "你好"
+            }
+           }
+          ]
+         },
+         {
+          "message": {
+           "from": {
+            "user_id": "u2",
+            "nickname": "小二"
+           },
+           "msg_id": "m2",
+           "msgtype": "text",
+           "text": {
+            "content": "  文本  "
+           },
+           "chat_id": "c2"
+          }
+         },
+         {
+          "from_user_id": "u3",
+          "item_list": [
+           {
+            "type": 2,
+            "image_item": {
+             "media": {
+              "full_url": "https://cdn.example/i",
+              "aes_key": "QUJD",
+              "encrypt_type": 1
+             },
+             "mid_size": 10
+            }
+           },
+           {
+            "type": 3,
+            "voice_item": {
+             "content": "语音",
+             "media": {
+              "download_url": "https://cdn.example/v"
+             }
+            }
+           },
+           {
+            "type": 4,
+            "file_item": {
+             "file_name": "a.pdf",
+             "url": "https://cdn.example/f",
+             "file_size": 12
+            }
+           },
+           {
+            "type": 5,
+            "video_item": {
+             "cdn_url": "https://cdn.example/m"
+            }
+           }
+          ]
+         },
+         {
+          "payload": {
+           "sender": {
+            "id": "u4"
+           },
+           "msgtype": "mixed",
+           "mixed": {
+            "msg_item": [
+             {
+              "msgtype": "text",
+              "text": {
+               "content": "混合"
+              }
+             },
+             {
+              "msgtype": "image",
+              "image": {
+               "url": "https://cdn.example/x"
+              }
+             },
+             {
+              "msgtype": "file",
+              "file": {
+               "download_url": "https://cdn.example/y",
+               "filename": "y.zip"
+              }
+             },
+             {
+              "msgtype": "voice",
+              "voice": {
+               "content": " v ",
+               "url": "https://cdn.example/z"
+              }
+             }
+            ]
+           }
+          }
+         },
+         {
+          "data": {
+           "user": {
+            "wxid": "u5"
+           },
+           "content": {
+            "text": "嵌套内容"
+           }
+          }
+         },
+         {
+          "no_user": true,
+          "content": "丢弃"
+         },
+         {
+          "event": {
+           "from_user": {
+            "uid": "u6"
+           },
+           "msg_type": "image",
+           "image": {
+            "cdnurl": "https://cdn.example/p",
+            "aeskey": "00112233445566778899aabbccddeeff"
+           }
+          }
+         },
+         "not-a-dict",
+         {
+          "from_user_id": "u7",
+          "msgtype": "file",
+          "file": {
+           "name": "无地址"
+          },
+          "cmd": "/sites"
+         }
+        ],
+        "get_updates_buf": "buf-1"
+       },
+       "message": "{\"from\": {\"user_id\": \"u2\", \"nickname\": \"小二\"}, \"msg_id\": \"m2\", \"msgtype\": \"text\", \"text\": {\"content\": \"  文本  \"}, \"chat_id\": \"c2\"}",
+       "item_count": 9,
+       "parsed_count": 7
+      }
+     }
+    },
+    {
+     "result": {
+      "messages": [],
+      "sync_buf": "",
+      "result": {
+       "success": true,
+       "raw": {
+        "ret": 0,
+        "msgs": [],
+        "sync_buf": ""
+       },
+       "message": null,
+       "item_count": 0,
+       "parsed_count": 0
+      }
+     }
+    },
+    {
+     "result": {
+      "messages": [],
+      "sync_buf": "buf-0",
+      "result": {
+       "success": false,
+       "raw": {
+        "ret": -1,
+        "errmsg": "token expired",
+        "msgs": []
+       },
+       "message": "token expired",
+       "item_count": 0,
+       "parsed_count": 0
+      }
+     }
+    },
+    {
+     "result": {
+      "messages": [],
+      "sync_buf": "buf-0",
+      "result": {
+       "success": false,
+       "raw": {
+        "messages": []
+       },
+       "message": "轮询响应未明确成功",
+       "item_count": 0,
+       "parsed_count": 0
+      }
+     }
+    },
+    {
+     "result": {
+      "messages": [
+       {
+        "__channel__": "wechatclawbot",
+        "userid": "u9",
+        "username": "u9",
+        "text": "无显式状态"
+       }
+      ],
+      "sync_buf": "buf-0",
+      "result": {
+       "success": true,
+       "raw": {
+        "msgs": [
+         {
+          "from_user_id": "u9",
+          "content": "无显式状态"
+         }
+        ]
+       },
+       "message": null,
+       "item_count": 1,
+       "parsed_count": 1
+      }
+     }
+    },
+    {
+     "result": {
+      "messages": [],
+      "sync_buf": "buf-0",
+      "result": {
+       "success": false,
+       "raw": {},
+       "message": "轮询返回空响应",
+       "item_count": 0,
+       "parsed_count": 0
+      }
+     }
+    },
+    {
+     "result": {
+      "messages": [],
+      "sync_buf": "buf-0",
+      "result": {
+       "success": false,
+       "raw": {
+        "success": "true",
+        "status": "ok"
+       },
+       "message": "轮询响应结构非官方，缺少顶层 msgs 字段",
+       "item_count": 0,
+       "parsed_count": 0
+      }
+     }
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "path": "/ilink/bot/getupdates",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"get_updates_buf\": \"buf-0\", \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/getupdates",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"get_updates_buf\": \"buf-0\", \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/getupdates",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"get_updates_buf\": \"buf-0\", \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/getupdates",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"get_updates_buf\": \"buf-0\", \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/getupdates",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"get_updates_buf\": \"buf-0\", \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/getupdates",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"get_updates_buf\": \"buf-0\", \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/getupdates",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"get_updates_buf\": \"buf-0\", \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    }
+   ],
+   "sleeps": [],
+   "logs": [
+    [
+     "warning",
+     "getupdates 返回非官方结构，已拒绝消费: {\"success\": \"true\", \"status\": \"ok\"}"
+    ]
+   ],
+   "unused_responses": 0
+  },
+  {
+   "name": "test-connection",
+   "responses": [
+    {
+     "json": {
+      "ret": 0
+     }
+    },
+    {
+     "json": {
+      "ret": 1,
+      "errmsg": "ilink_user_id required"
+     }
+    },
+    {
+     "json": {
+      "ret": 1,
+      "errmsg": "denied"
+     }
+    },
+    {
+     "text": "x",
+     "status": 500
+    }
+   ],
+   "steps": [
+    {
+     "op": "new",
+     "config": {
+      "WECHATCLAWBOT_BASE_URL": "{mock}",
+      "WECHATCLAWBOT_ADMINS": "adm",
+      "WECHATCLAWBOT_POLL_TIMEOUT": 15
+     }
+    },
+    {
+     "op": "set_state",
+     "state": {
+      "bot_token": "fake-bot-token",
+      "account_id": "bot@im.bot",
+      "sync_buf": "buf-0",
+      "qrcode": {},
+      "known_targets": {
+       "old@im.wechat": {
+        "username": "旧",
+        "last_active": 1764000000
+       },
+       "fresh@im.wechat": {
+        "username": "新",
+        "last_active": 1764990000
+       }
+      },
+      "user_context_tokens": {
+       "fresh@im.wechat": "ctx-fresh"
+      },
+      "base_url": "{mock}"
+     }
+    },
+    {
+     "op": "test_connection"
+    },
+    {
+     "op": "test_connection"
+    },
+    {
+     "op": "test_connection"
+    },
+    {
+     "op": "test_connection"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    },
+    {
+     "result": null
+    },
+    {
+     "result": [
+      true,
+      "连接正常"
+     ]
+    },
+    {
+     "result": [
+      true,
+      "连接正常"
+     ]
+    },
+    {
+     "result": [
+      false,
+      "denied"
+     ]
+    },
+    {
+     "result": [
+      false,
+      "连接失败"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "path": "/ilink/bot/getconfig",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/getconfig",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/getconfig",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{}"
+    },
+    {
+     "method": "POST",
+     "path": "/ilink/bot/getconfig",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{}"
+    }
+   ],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  },
+  {
+   "name": "download-refs",
+   "responses": [
+    {
+     "body_b64": "ryLY/3ppRTqeYsQzutn1fQ==",
+     "content_type": "application/octet-stream"
+    },
+    {
+     "body_b64": "IyFBTVIKIHZvaWNl",
+     "content_type": "audio/amr; codec=x"
+    },
+    {
+     "body_b64": "Z2FyYmFnZSE="
+    },
+    {
+     "body_b64": "",
+     "content_type": "text/plain"
+    }
+   ],
+   "steps": [
+    {
+     "op": "new",
+     "config": {
+      "WECHATCLAWBOT_BASE_URL": "{mock}",
+      "WECHATCLAWBOT_ADMINS": "adm",
+      "WECHATCLAWBOT_POLL_TIMEOUT": 15
+     }
+    },
+    {
+     "op": "download_image_to_data_url",
+     "ref": {
+      "kind": "image",
+      "payload": {
+       "url": "{mock}/media/1",
+       "aeskey": "NjQ2NTY2Njc2ODY5NmE2YjZjNmQ2ZTZmNzA3MTcyNzM=",
+       "encrypt_type": 1
+      }
+     }
+    },
+    {
+     "op": "download_media_bytes",
+     "ref": {
+      "kind": "voice",
+      "payload": {
+       "url": "{mock}/media/2",
+       "name": "voice.amr"
+      }
+     }
+    },
+    {
+     "op": "download_media_bytes",
+     "ref": {
+      "kind": "file",
+      "payload": {
+       "url": "{mock}/media/3",
+       "aeskey": "6465666768696a6b6c6d6e6f70717273",
+       "encrypt_type": "1"
+      }
+     }
+    },
+    {
+     "op": "download_media_bytes",
+     "ref": {
+      "kind": "file",
+      "payload": {
+       "url": "{mock}/media/4"
+      }
+     }
+    },
+    {
+     "op": "download_media_bytes",
+     "ref": {
+      "kind": "file",
+      "payload": {
+       "url": "{mock}/never",
+       "encrypt_type": 2,
+       "aeskey": "x"
+      }
+     }
+    },
+    {
+     "op": "download_media_bytes",
+     "ref": "wxclaw://image/abc"
+    },
+    {
+     "op": "download_image_to_data_url",
+     "ref": "wxclaw://image/!!!"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    },
+    {
+     "result": "data:image/png;base64,iVBORw0KGgpQSUNUVVJF"
+    },
+    {
+     "result": {
+      "__bytes__": "IyFBTVIKIHZvaWNl"
+     }
+    },
+    {
+     "result": null
+    },
+    {
+     "result": null
+    },
+    {
+     "result": null
+    },
+    {
+     "result": null
+    },
+    {
+     "result": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/media/1",
+     "query": [],
+     "headers": {
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": ""
+    },
+    {
+     "method": "GET",
+     "path": "/media/2",
+     "query": [],
+     "headers": {
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": ""
+    },
+    {
+     "method": "GET",
+     "path": "/media/3",
+     "query": [],
+     "headers": {
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": ""
+    },
+    {
+     "method": "GET",
+     "path": "/media/4",
+     "query": [],
+     "headers": {
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "user-agent": "python-urllib3/2.8.0"
+     },
+     "body": ""
+    }
+   ],
+   "sleeps": [],
+   "logs": [
+    [
+     "warning",
+     "附件密文或密钥无效，已拒绝返回未解密内容"
+    ],
+    [
+     "warning",
+     "附件使用不支持的加密方式或缺少密钥，已拒绝下载内容"
+    ]
+   ],
+   "unused_responses": 0
+  },
+  {
+   "name": "remember-targets",
+   "responses": [
+    {
+     "json": {
+      "ret": 0
+     }
+    }
+   ],
+   "steps": [
+    {
+     "op": "new",
+     "config": {
+      "WECHATCLAWBOT_BASE_URL": "{mock}",
+      "WECHATCLAWBOT_ADMINS": "adm",
+      "WECHATCLAWBOT_POLL_TIMEOUT": 15
+     }
+    },
+    {
+     "op": "set_state",
+     "state": {
+      "bot_token": "fake-bot-token",
+      "account_id": "bot@im.bot",
+      "sync_buf": "buf-0",
+      "qrcode": {},
+      "known_targets": {
+       "old@im.wechat": {
+        "username": "旧",
+        "last_active": 1764000000
+       },
+       "fresh@im.wechat": {
+        "username": "新",
+        "last_active": 1764990000
+       }
+      },
+      "user_context_tokens": {
+       "fresh@im.wechat": "ctx-fresh"
+      },
+      "base_url": "{mock}"
+     }
+    },
+    {
+     "op": "remember",
+     "user_id": "new@im.wechat",
+     "username": null,
+     "context_token": "ctx-new"
+    },
+    {
+     "op": "send_msg",
+     "title": "上下文",
+     "userid": "new@im.wechat"
+    },
+    {
+     "op": "known_targets"
+    }
+   ],
+   "outcomes": [
+    {
+     "result": null
+    },
+    {
+     "result": null
+    },
+    {
+     "result": null
+    },
+    {
+     "result": true
+    },
+    {
+     "result": [
+      {
+       "userid": "new@im.wechat",
+       "username": "new@im.wechat",
+       "last_active": 1765000000
+      },
+      {
+       "userid": "fresh@im.wechat",
+       "username": "新",
+       "last_active": 1764990000
+      },
+      {
+       "userid": "old@im.wechat",
+       "username": "旧",
+       "last_active": 1764000000
+      }
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "path": "/ilink/bot/sendmessage",
+     "query": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "MoviePilot-WechatClawBot/1.0",
+      "authorizationtype": "ilink_bot_token",
+      "authorization": "Bearer fake-bot-token",
+      "x-wechat-uin": "MzczNTkyODU1OQ=="
+     },
+     "body": "{\"msg\": {\"from_user_id\": \"bot@im.bot\", \"to_user_id\": \"new@im.wechat\", \"client_id\": \"mp-00000000-0000-4000-8000-000000000001\", \"message_type\": 2, \"message_state\": 2, \"item_list\": [{\"type\": 1, \"text_item\": {\"text\": \"\\u4e0a\\u4e0b\\u6587\"}}], \"context_token\": \"ctx-new\"}, \"base_info\": {\"channel_version\": \"1.0.2\"}}"
+    }
+   ],
+   "sleeps": [],
+   "logs": [],
+   "unused_responses": 0
+  }
+ ]
+}

@@ -19,8 +19,8 @@ pub enum MediaType {
     /// 电视剧。
     #[serde(rename = "电视剧")]
     Tv,
-    /// 合集。
-    #[serde(rename = "合集")]
+    /// 合集（Python `MediaType.COLLECTION`，取值 `系列`）。
+    #[serde(rename = "系列")]
     Collection,
     /// 未知。
     #[default]
@@ -35,7 +35,7 @@ impl MediaType {
         match self {
             Self::Movie => "电影",
             Self::Tv => "电视剧",
-            Self::Collection => "合集",
+            Self::Collection => "系列",
             Self::Unknown => "未知",
         }
     }
@@ -46,7 +46,7 @@ impl MediaType {
         match value {
             "电影" => Some(Self::Movie),
             "电视剧" => Some(Self::Tv),
-            "合集" => Some(Self::Collection),
+            "系列" => Some(Self::Collection),
             "未知" => Some(Self::Unknown),
             _ => None,
         }
