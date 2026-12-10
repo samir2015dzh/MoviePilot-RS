@@ -155,6 +155,45 @@ def main() -> int:
         if not (document.get("meta") or {}).get("fixed_now"):
             errors.append("sort/cases.json 缺少固定参考时间 meta.fixed_now")
 
+    for name in ("scenarios.json", "module.json"):
+        qb_file = ROOT / "qbittorrent" / name
+        if qb_file.is_file():
+            document = json.loads(qb_file.read_text(encoding="utf-8"))
+            scenarios = document.get("scenarios") or []
+            meta = document.get("meta") or {}
+            if not scenarios or meta.get("count") != len(scenarios):
+                errors.append(f"qbittorrent/{name} 的 meta.count 与场景数不符")
+            ids = [scenario.get("id") for scenario in scenarios]
+            if len(set(ids)) != len(ids):
+                errors.append(f"qbittorrent/{name} 有重复场景 id")
+            credentials = (meta.get("normalization") or {}).get("credentials") or {}
+            if credentials.get("username") != "admin" or credentials.get("password") != "test-password":
+                errors.append(f"qbittorrent/{name} 未记录固定测试凭据")
+            for scenario in scenarios:
+                if not scenario.get("steps") and "raised" not in (scenario.get("init") or {}):
+                    errors.append(f"qbittorrent/{name} 的场景 {scenario.get('id')} 没有调用步骤")
+                for exchange in scenario.get("exchanges") or []:
+                    request = exchange.get("request") or {}
+                    if "status" not in (exchange.get("response") or {}) or not request.get("method"):
+                        errors.append(f"qbittorrent/{name} 的场景 {scenario.get('id')} 有不完整的请求记录")
+                        break
+    qb_units = ROOT / "qbittorrent" / "units.json"
+    if qb_units.is_file():
+        document = json.loads(qb_units.read_text(encoding="utf-8"))
+        for section in (
+            "parse_address",
+            "site_cookies",
+            "normalize_torrent_state",
+            "normalize_query_status",
+            "normalize_path",
+            "normalize_return_path",
+            "format_compact_size",
+            "format_duration",
+            "parse_add_torrent_response",
+        ):
+            if not document.get(section):
+                errors.append(f"qbittorrent/units.json 缺少 {section} 样例")
+
     errors.extend(_check_coverage())
 
     revision_file = ROOT / "schema" / "baseline.revision"

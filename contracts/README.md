@@ -5,7 +5,7 @@ Rust 版的验收基准：接口、识别与过滤结果、数据库结构都要
 `scripts/export_config_contract.py`、`log/` 与 `http/` 由本仓 `scripts/export_log_http_contract.py`、`auth/` 由本仓
 `scripts/export_auth_contract.py`、`events/`、`scheduler/`、`outbox/` 与 `fsworker/` 由本仓
 `scripts/export_runtime_contract.py`、`api/` 由本仓 `scripts/export_api_contract.py`、`sort/` 由本仓
-`scripts/export_sort_contract.py` 在 Python 仓环境中运行生成，
+`scripts/export_sort_contract.py`、`qbittorrent/` 由本仓 `scripts/export_qbittorrent_contract.py` 在 Python 仓环境中运行生成，
 其余由 Python 仓的 `scripts/rewrite/` 生成。
 Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目录内的 JSON 必须来自同一提交（`scripts/check_contracts.py` 校验）。
 
@@ -33,6 +33,8 @@ Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目
 | `fsworker/protocol.json` | 在临时目录树（21 项：文件、非 UTF-8 文件名、符号链接、循环链接）上运行真实 `fsworker.py`：101 段输入（含错误 JSON、类型错误、代理项、空字符、超长整数、深层嵌套、BOM）与 102 行规范化输出、执行后的根目录 | 同上 | 4a7a361 |
 | `api/static.json` | 只读接口用到的 Python 静态数据：版本号；设置合同（210 项定义、`value_schema`、分组、分组与键别名）；敏感键判断与脱敏/摘要/`revision` 样例；pydantic 与 `repr` 浮点格式；模块目录（启用方式、选择器、可否开关）；内置媒体来源；存储目录与旧版存储 ID；默认分类策略；规则语法与规则组用途默认值；系统配置键与公开键 | 本仓 `export_api_contract.py` | 4a7a361 |
 | `sort/cases.json` | 资源排序与种子纯规则：`TorrentHelper.sort_torrents` 与 `sort_group_torrents`（7 组）、`TorrentInfo.get_free_string`（19 组）、`TorrentInfo.pub_minutes`（11 组，固定时钟）、`TorrentHelper.match_season_episodes`（13 组） | 本仓 `export_sort_contract.py` | 4a7a361 |
+| `qbittorrent/scenarios.json`、`module.json` | qBittorrent 下载器：真实 `qbittorrent-api` 与 MoviePilot 封装驱动本地模拟 WebUI（4.6.7/API 2.9.3、5.0.5/2.11.2、5.2.1/2.15.1 三种形态）。客户端 34 个场景（登录与会话过期重登、API 密钥、认证失败、不可达主机、5xx 重试、添加链接/文件/Cookie、查询、控制、标签清理与查找、文件），模块 4 个场景（按 `Downloaders` 初始化、任务投影与路径映射、可整理筛选、`test`）；共 335 次请求的请求/应答原文、各步结果与等待秒数；固定测试凭据 `admin`/`test-password` | 本仓 `export_qbittorrent_contract.py` | 4a7a361 |
+| `qbittorrent/units.json` | `parse_address`（12）、站点 Cookie 拆分（18）、任务状态归一（24）、查询状态归一（20）、路径映射（10 + 5）、`format_compact_size`（20）、`format_duration`（12）、添加结果解析（14） | 同上 | 4a7a361 |
 
 每个 JSON 文件自带元数据（openapi.json 在 `x-moviepilot-export`，其余在 `meta`）：生成脚本、git sha、Python 版本和关键依赖版本，不含时间戳，键稳定排序；同一提交重复导出逐字节一致。字段说明见各文件的 `fields`/`meta_fields`/`result_fields` 和 Python 仓 `docs/development-setup.md` §6.4。
 
@@ -50,6 +52,7 @@ c67684a 与 00a69a6 之间只加了结构基线脚本、一个清理迁移和 `M
 - **运行时**：`outbox/store.json` 需要可建库的 PostgreSQL（`--pg-url`），脚本建删 `{前缀}_export_*` 一次性库，不碰其他库。
   `fsworker/protocol.json` 的输出行已规范化：根目录写成 `<root>`，设备号、inode、ctime 置零，目录与符号链接的时间和大小置零
   （Rust 测试做同样的规范化）。cron 序列在夏令时空档里 Python 返回“虚构”的墙上时间，Rust 测试按瞬时比较。
+- **qBittorrent**：模拟服务按录制顺序应答；Rust 回放只比对 `Host`、`Authorization`、`Cookie`、`Content-Type`、`Content-Length` 五个请求头（User-Agent、Accept 等由各自 HTTP 库决定，见 `mp-downloader` 文档），请求体逐字节比对（分隔符换回 `<boundary>`）。等待秒数记录而不真正等待。
 - **HTTP 解码**：Python 用 chardet，Rust 用 chardetng；夹具只要求解码文本一致，编码名只比对 UTF-8/BOM 判定（兼容模式下 chardet 置信度低于 0.8 的样例除外，见 `mp-http::decode`）。
 
 ## 重新导出
@@ -95,6 +98,13 @@ c67684a 与 00a69a6 之间只加了结构基线脚本、一个清理迁移和 `M
 ```bash
 /path/to/MoviePilot/.venv/bin/python scripts/export_sort_contract.py \
   --python-repo /path/to/MoviePilot --output-dir contracts/sort
+```
+
+qBittorrent 契约（同上；只连脚本内的本地模拟服务，端口写成 `<port>`、multipart 分隔符写成 `<boundary>`）：
+
+```bash
+/path/to/MoviePilot/.venv/bin/python scripts/export_qbittorrent_contract.py \
+  --python-repo /path/to/MoviePilot --output-dir contracts/qbittorrent
 ```
 
 `docs/api-coverage.json`（Rust 版已实现接口清单）不在本目录：它由 `crates/mp-api/tests/readonly_http.rs`
