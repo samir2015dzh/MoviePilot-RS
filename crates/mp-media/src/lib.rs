@@ -2,7 +2,7 @@
 //!
 //! 移植自 Python `app/modules/themoviedb/`（`tmdbv3api`、`tmdbapi.py`、模块级名称识别计划）与
 //! `app/modules/fanart/`，只走 Python 的异步路径（Rust 版只有异步客户端，对应 `AsyncRequestUtils`）。
-//! 不提供业务端点；识别缓存、`MediaInfo` 组装与 `recognize_media` 属于 #36，刮削与分类属于 P4。
+//! 不提供业务端点；识别缓存、`MediaInfo` 组装与 `recognize_media` 属于 #36（见 `mp-recognize` crate），刮削与分类属于 P4。
 //!
 //! # Python → Rust 对照
 //!
@@ -10,6 +10,7 @@
 //! | --- | --- |
 //! | `tmdbv3api.tmdb.TMDb`（`async_request`、`_async_request_obj`） | [`tmdb::TmdbClient::request_obj`] |
 //! | `TMDb.request` 上的 `@cached` | [`tmdb::ResponseCache`]（[`cache::TlruCache`]） |
+//! | `app.runtime.cache.fresh` / `async_fresh` / `is_fresh`（跳过 `@cached` 读取） | [`cache::fresh_scope`]、[`cache::is_fresh`] |
 //! | `Search` / `Find` / `Movie` / `TV` / `Season` / `Episode` / `Person` / `Collection` / `Group` 的 `async_*` | [`tmdb::TmdbClient`] 的同名方法 |
 //! | `TmdbApi.async_search_*`、`async_get_*` | [`tmdb::TmdbApi`] 的同名方法 |
 //! | `TmdbApi.async_match` / `async_match_multi` / `async_match_by_imdb_id` | [`tmdb::TmdbApi::match_media`]、`match_multi`、`match_by_imdb_id` |
