@@ -32,8 +32,8 @@
 //!
 //! - **只实现异步路径**。Python 同步路径的几处不同（同步 TMDB 重试只对自有会话的 GET 重建会话；
 //!   同步 Fanart 在非 2xx 时返回 `{}`、连接失败返回 `None`）不移植。
-//! - **简繁转换可注入**：`zhconv`（GPL-2.0-or-later）不在 `deny.toml` 允许清单内，默认用
-//!   [`zh::IdentityConverter`]（不转换），见 [`zh`]。契约回放注入 Python 实际转换结果的查表实现。
+//! - **简繁转换可注入**：运行时默认 [`zh::ZhconvConverter`]（与 Python 同版本的 `zhconv` 0.4.1，
+//!   对照 `contracts/zhconv/` 逐条一致），见 [`zh`]。TMDB 契约回放仍注入 Python 实际转换结果的查表实现。
 //! - **单个客户端承载所有 tmdbv3api 对象**：Python 每个对象类各持一个 `TMDb` 实例，但限流与分页状态
 //!   都在同一次请求内写入并读取，合并后行为不变；分页状态（`page`、`total_results`）只用于日志，未保留。
 //! - **响应解析**：JSON 按 UTF-8（允许 BOM）严格解码，非 UTF-8 走“编码异常”消息分支；Python 还能解析
@@ -60,4 +60,4 @@ pub use douban::{DoubanApi, DoubanConfig, DoubanError, DoubanModule};
 pub use fanart::{FanartClient, FanartConfig, FanartImages, FanartMedia};
 pub use text::Record;
 pub use tmdb::{MatchMeta, MatchRequest, TmdbApi, TmdbClient, TmdbConfig, TmdbError};
-pub use zh::{ChineseConverter, IdentityConverter, TableConverter};
+pub use zh::{ChineseConverter, IdentityConverter, TableConverter, ZhconvConverter};

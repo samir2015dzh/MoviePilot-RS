@@ -7,7 +7,8 @@ Rust 版的验收基准：接口、识别与过滤结果、数据库结构都要
 `scripts/export_runtime_contract.py`、`api/` 由本仓 `scripts/export_api_contract.py`、`sort/` 由本仓
 `scripts/export_sort_contract.py`、`tmdb/` 与 `fanart/` 由本仓 `scripts/export_media_contract.py`、`qbittorrent/` 由本仓
 `scripts/export_qbittorrent_contract.py`、`notify/` 由本仓 `scripts/export_notify_contract.py`、`emby/` 由本仓
-`scripts/export_emby_contract.py`、`douban/` 由本仓 `scripts/export_douban_contract.py` 在 Python 仓环境中运行生成，
+`scripts/export_emby_contract.py`、`douban/` 由本仓 `scripts/export_douban_contract.py`、`zhconv/` 由本仓
+`scripts/export_zhconv_contract.py` 在 Python 仓环境中运行生成，
 其余由 Python 仓的 `scripts/rewrite/` 生成。
 Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目录内的 JSON 必须来自同一提交（`scripts/check_contracts.py` 校验）。
 
@@ -35,6 +36,7 @@ Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目
 | `fsworker/protocol.json` | 在临时目录树（21 项：文件、非 UTF-8 文件名、符号链接、循环链接）上运行真实 `fsworker.py`：101 段输入（含错误 JSON、类型错误、代理项、空字符、超长整数、深层嵌套、BOM）与 102 行规范化输出、执行后的根目录 | 同上 | 4a7a361 |
 | `api/static.json` | 只读接口用到的 Python 静态数据：版本号；设置合同（210 项定义、`value_schema`、分组、分组与键别名）；敏感键判断与脱敏/摘要/`revision` 样例；pydantic 与 `repr` 浮点格式；模块目录（启用方式、选择器、可否开关）；内置媒体来源；存储目录与旧版存储 ID；默认分类策略；规则语法与规则组用途默认值；系统配置键与公开键 | 本仓 `export_api_contract.py` | 4a7a361 |
 | `sort/cases.json` | 资源排序与种子纯规则：`TorrentHelper.sort_torrents` 与 `sort_group_torrents`（7 组）、`TorrentInfo.get_free_string`（19 组）、`TorrentInfo.pub_minutes`（11 组，固定时钟）、`TorrentHelper.match_season_episodes`（13 组） | 本仓 `export_sort_contract.py` | 4a7a361 |
+| `zhconv/cases.json` | 简繁转换：`app.foundation.text.convert(text, "zh-hans")`（经 `moviepilot_rust.zhconv_fast` 调用 `zhconv` 0.4.1）对 132 条固定样例的结果，含繁体片名、港台用词、日文汉字、MediaWiki `-{…}-` 转换语法、标点与空串；`mp-media` 的 `ZhconvConverter` 逐条对拍 | 本仓 `export_zhconv_contract.py` | 4a7a361 |
 | `tmdb/scenarios.json` | 92 个 TMDB 场景：真实 `TmdbApi` 与 `themoviedb` 模块经本地 MITM 代理回放素材，记录每个请求（CONNECT 目标、路径、查询、请求头、命中的路由/响应，含被断开的连接）与每次调用的结果或异常；覆盖各端点、缓存（键、TTL、空结果短缓存、业务失败不缓存）、限流、连接重试、错误消息与匹配计划的每个分支（年份/季年份/别名/多类型/IMDb/TVDB/软年份） | 本仓 `export_media_contract.py` | 4a7a361 |
 | `tmdb/units.json` | 搜索名称准备（9）、名称比较（12）、图片语言（6）、IMDb 标识规整（8）、年份范围（4）、匹配计划（6）、模块匹配计划（5）、非 JSON 响应消息（7）、JSON 校验消息（8）、Python 实际发生的繁简转换调用表（13）、常量 | 同上 | 4a7a361 |
 | `fanart/scenarios.json` | 16 个 Fanart 场景：电影/剧集（tmdb/tvdb 标识回退）、语言偏好与点赞排序、4K 背景开关、季图、缓存键随 API Key 变化、错误状态与非 JSON 缓存为空、停用、连接失败 | 同上 | 4a7a361 |
@@ -167,6 +169,13 @@ Emby 契约（同上；只连脚本内的本地模拟服务，端口写成 `<por
 ```bash
 /path/to/MoviePilot/.venv/bin/python scripts/export_douban_contract.py \
   --python-repo /path/to/MoviePilot --output-dir contracts/douban
+```
+
+简繁转换契约（同上；只调用本地函数，不连网络）：
+
+```bash
+/path/to/MoviePilot/.venv/bin/python scripts/export_zhconv_contract.py \
+  --python-repo /path/to/MoviePilot --output-dir contracts/zhconv
 ```
 
 `docs/api-coverage.json`（Rust 版已实现接口清单）不在本目录：它由 `crates/mp-api/tests/readonly_http.rs`

@@ -108,6 +108,26 @@ def _check_notify() -> list[str]:
     return errors
 
 
+def _check_zhconv() -> list[str]:
+    """zhconv/：条目数与 meta.count 一致，目标为 zh-hans，每条都有原文与结果。"""
+    errors: list[str] = []
+    path = ROOT / "zhconv" / "cases.json"
+    if not path.is_file():
+        return errors
+    document = json.loads(path.read_text(encoding="utf-8"))
+    meta = document.get("meta") or {}
+    cases = document.get("cases") or []
+    if not cases or meta.get("count") != len(cases):
+        errors.append("zhconv/cases.json 的 meta.count 与条目数不符")
+    if meta.get("target") != "zh-hans":
+        errors.append("zhconv/cases.json 的转换目标不是 zh-hans")
+    for case in cases:
+        if not isinstance(case.get("text"), str) or not isinstance(case.get("result"), str):
+            errors.append("zhconv/cases.json 有缺少原文或结果的条目")
+            break
+    return errors
+
+
 def _check_media() -> list[str]:
     """tmdb/、fanart/：场景数与 meta.count 一致，每个调用都有结果，引用的素材都已收录，录制里只有假密钥。"""
     errors: list[str] = []
@@ -415,6 +435,7 @@ def main() -> int:
 
     errors.extend(_check_notify())
     errors.extend(_check_douban())
+    errors.extend(_check_zhconv())
     errors.extend(_check_coverage())
 
     revision_file = ROOT / "schema" / "baseline.revision"

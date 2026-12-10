@@ -20,7 +20,7 @@ use super::plan::{
 };
 use crate::text::{Record, py_str, truthy};
 use crate::tmdb::MatchMeta;
-use crate::zh::{ChineseConverter, IdentityConverter};
+use crate::zh::{ChineseConverter, IdentityConverter, ZhconvConverter};
 
 /// `match_doubaninfo` 的重试参数（`@retry(Exception, 5, 3, 3)`）：最多 5 次，等待 3、9、27、81 秒。
 pub const RETRY_TRIES: u32 = 5;
@@ -114,10 +114,11 @@ impl DoubanModule {
         }
     }
 
-    /// 由部署配置构造（共享响应缓存，来源设置取自配置）。
+    /// 由部署配置构造（共享响应缓存，来源设置取自配置，简繁转换为 [`ZhconvConverter`]，同 TMDB）。
     #[must_use]
     pub fn from_settings(settings: &mp_config::Settings) -> Self {
-        let module = Self::new(DoubanApi::from_settings(settings));
+        let module =
+            Self::new(DoubanApi::from_settings(settings)).with_converter(Arc::new(ZhconvConverter));
         module.set_sources(SourceSettings::from_settings(settings));
         module
     }

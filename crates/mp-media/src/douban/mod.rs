@@ -72,7 +72,8 @@
 //!   计为数字）。
 //! - **JSON 解码**：见 [`json`]（`NaN`/`Infinity` 解析为 `null`，孤立代理码元替换为 U+FFFD，
 //!   不做 UTF-16/32 探测）。
-//! - **简繁转换可注入**：默认 [`crate::zh::IdentityConverter`]（`zhconv` 的许可证待定），见 [`crate::zh`]。
+//! - **简繁转换可注入**：[`DoubanModule::from_settings`] 默认 [`crate::zh::ZhconvConverter`]（同 TMDB），
+//!   [`DoubanModule::new`] 默认不转换；契约回放注入 Python 实际转换结果的查表实现，见 [`crate::zh`]。
 //! - **请求细节**：`test` 的请求头由 mp-http 决定（Python `requests` 默认 User-Agent）；
 //!   生产装配不走代理（Python 豆瓣客户端不传代理、异步连接池不读环境代理），`test` 读取环境代理。
 //! - **限流等待消息**中的秒数取决于调用时刻，契约回放把它规范化为 `<wait>`。

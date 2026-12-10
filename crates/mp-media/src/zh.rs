@@ -1,14 +1,14 @@
 //! 简繁转换入口（Python `app.foundation.text.convert(text, "zh-hans")`）。
 //!
-//! Python 侧通过 `moviepilot_rust.zhconv_fast` 调用 Rust crate `zhconv` 0.4.1（`mediawiki` 规则集）。
-//! 该 crate 的许可证是 GPL-2.0-or-later，不在本仓 `deny.toml` 的允许清单里，而工程规则不允许放宽
-//! `deny.toml`，因此本 crate 不直接依赖它，改为通过 [`ChineseConverter`] 注入：
+//! Python 侧通过 `moviepilot_rust.zhconv_fast` 调用 Rust crate `zhconv` 0.4.1（MediaWiki 规则集，
+//! 并解析文本中的 `-{…}-` 转换语法）。本 crate 以同一版本的 `zhconv::zhconv_mw` 实现 [`ZhconvConverter`]，
+//! 作为运行时默认的转换器；对照 `contracts/zhconv/cases.json` 逐条一致。
 //!
-//! - 默认的 [`IdentityConverter`] 原样返回输入，等价于“所有文本都已是简体”；
-//! - 所有者确认引入 `zhconv`（或其他实现）后，在装配处注入真实转换器即可，无需改动匹配逻辑。
+//! `zhconv` 的许可证是 GPL-2.0-or-later，可并入本仓 GPL-3.0 作品；所有者已于 2026-12-10 同意将其加入
+//! `deny.toml` 的许可证允许清单。
 //!
-//! 未注入真实转换器时与 Python 的差异只出现在两处：繁体 CN 别名会被当作简体中文标题采用；
-//! 搜索名称准备不会追加繁体片名的简体形式。
+//! 转换器通过 [`ChineseConverter`] 注入：[`IdentityConverter`] 原样返回输入，[`TableConverter`] 按表转换
+//! （契约回放用），[`ZhconvConverter`] 为真实转换。
 
 use std::collections::HashMap;
 use std::fmt;
@@ -56,5 +56,15 @@ impl ChineseConverter for TableConverter {
             .get(text)
             .cloned()
             .unwrap_or_else(|| text.to_owned())
+    }
+}
+
+/// 基于 `zhconv` 0.4.1（MediaWiki 规则集）的真实转换器，与 Python `zhconv_fast(text, "zh-hans")` 一致。
+#[derive(Debug, Clone, Copy, Default)]
+pub struct ZhconvConverter;
+
+impl ChineseConverter for ZhconvConverter {
+    fn to_hans(&self, text: &str) -> String {
+        zhconv::zhconv_mw(text, zhconv::Variant::ZhHans)
     }
 }

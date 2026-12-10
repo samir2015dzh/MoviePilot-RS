@@ -19,7 +19,7 @@ use super::plan::{
     update_extra_title,
 };
 use crate::text::{Record, py_slice, py_strip, str_or, truthy};
-use crate::zh::{ChineseConverter, IdentityConverter};
+use crate::zh::{ChineseConverter, ZhconvConverter};
 
 /// 电影详情默认附加的子接口。
 pub const MOVIE_APPEND: &str =
@@ -102,7 +102,7 @@ impl TmdbApi {
         Self { client, converter }
     }
 
-    /// 按运行配置创建：使用全进程共享的响应缓存，简繁转换为 [`IdentityConverter`]（见 [`crate::zh`]）。
+    /// 按运行配置创建：使用全进程共享的响应缓存，简繁转换为 [`ZhconvConverter`]（见 [`crate::zh`]）。
     #[must_use]
     pub fn from_settings(settings: &mp_config::Settings, language: Option<&str>) -> Self {
         Self::new(
@@ -110,7 +110,7 @@ impl TmdbApi {
                 TmdbConfig::from_settings(settings, language),
                 ResponseCache::shared(settings),
             ),
-            Arc::new(IdentityConverter),
+            Arc::new(ZhconvConverter),
         )
     }
 
