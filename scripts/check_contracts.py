@@ -292,6 +292,53 @@ def main() -> int:
             if not document.get(section):
                 errors.append(f"qbittorrent/units.json 缺少 {section} 样例")
 
+    for name in ("scenarios.json", "module.json"):
+        emby_file = ROOT / "emby" / name
+        if emby_file.is_file():
+            document = json.loads(emby_file.read_text(encoding="utf-8"))
+            scenarios = document.get("scenarios") or []
+            meta = document.get("meta") or {}
+            if not scenarios or meta.get("count") != len(scenarios):
+                errors.append(f"emby/{name} 的 meta.count 与场景数不符")
+            ids = [scenario.get("id") for scenario in scenarios]
+            if len(set(ids)) != len(ids):
+                errors.append(f"emby/{name} 有重复场景 id")
+            credentials = (meta.get("normalization") or {}).get("credentials") or {}
+            if credentials.get("apikey") != "emby-test-api-key-0000":
+                errors.append(f"emby/{name} 未记录固定测试 API 密钥")
+            for scenario in scenarios:
+                if not scenario.get("steps"):
+                    errors.append(f"emby/{name} 的场景 {scenario.get('id')} 没有调用步骤")
+                for exchange in scenario.get("exchanges") or []:
+                    request = exchange.get("request") or {}
+                    if (
+                        "status" not in (exchange.get("response") or {})
+                        or not request.get("method")
+                        or "query" not in request
+                        or "Host" not in (request.get("headers") or {})
+                    ):
+                        errors.append(f"emby/{name} 的场景 {scenario.get('id')} 有不完整的请求记录")
+                        break
+                    if "127.0.0.1:<" not in request["headers"]["Host"]:
+                        errors.append(f"emby/{name} 的场景 {scenario.get('id')} 访问了非本地模拟服务")
+                        break
+    emby_units = ROOT / "emby" / "units.json"
+    if emby_units.is_file():
+        document = json.loads(emby_units.read_text(encoding="utf-8"))
+        counts = (document.get("meta") or {}).get("counts") or {}
+        for section in (
+            "format_emby_item",
+            "from_provider_ids",
+            "is_compatible",
+            "episode_numbers",
+            "query_params",
+            "latest_watch_state",
+            "standardize_base_url",
+            "mediaserver_conf",
+        ):
+            if not document.get(section) or counts.get(section) != len(document.get(section) or []):
+                errors.append(f"emby/units.json 缺少 {section} 样例或计数不符")
+
     errors.extend(_check_notify())
     errors.extend(_check_coverage())
 
