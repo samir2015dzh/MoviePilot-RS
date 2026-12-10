@@ -23,8 +23,7 @@
 //!
 //! 结果字典用 `serde_json::Map`（保持插入顺序），`media_type` 写成 Python `MediaType.value`
 //! （`电影`、`电视剧`；合集为 `系列`）。`Option<Record>` 的 `None` 对应 Python `None`，空对象对应 `{}`。
-//! 注意 `mp_meta::MediaType::Collection.as_str()` 目前返回 `合集`，与 Python `MediaType.COLLECTION.value`
-//! （`系列`）不一致，本 crate 一律经 [`tmdb::plan::media_type_value`] 取值。
+//! 取值与 `mp_meta::MediaType::as_str` 相同，本 crate 经 [`tmdb::plan::media_type_value`] 取值。
 //!
 //! 客户端从部署配置构造：[`tmdb::TmdbApi::from_settings`]、[`fanart::FanartClient::from_settings`]
 //! （进程内共享响应缓存，容量与 TTL 取自 `Settings::conf()` 与 `EMPTY_RESULT_CACHE_TTL`）。

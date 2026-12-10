@@ -16,24 +16,13 @@ use crate::text::{
 /// 注意合集是 `系列`（Python `MediaType.COLLECTION`）。
 #[must_use]
 pub fn media_type_value(media_type: MediaType) -> &'static str {
-    match media_type {
-        MediaType::Movie => "电影",
-        MediaType::Tv => "电视剧",
-        MediaType::Collection => "系列",
-        MediaType::Unknown => "未知",
-    }
+    media_type.as_str()
 }
 
 /// 结果字典中的媒体类型取值还原为枚举（只识别 [`media_type_value`] 产生的取值）。
 #[must_use]
 pub fn media_type_of(value: Option<&Value>) -> Option<MediaType> {
-    match value.and_then(Value::as_str)? {
-        "电影" => Some(MediaType::Movie),
-        "电视剧" => Some(MediaType::Tv),
-        "系列" => Some(MediaType::Collection),
-        "未知" => Some(MediaType::Unknown),
-        _ => None,
-    }
+    MediaType::from_zh(value.and_then(Value::as_str)?)
 }
 
 /// 设置结果的 `media_type`（已有该键时原位替换，否则追加到末尾，与 Python 字典一致）。
