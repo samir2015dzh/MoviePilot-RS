@@ -13,7 +13,8 @@
 //! - [`download_history`]：`downloadhistory`、`downloadfiles` 的查询、新增、删除与文件状态标记。
 //! - [`pending`]：`transferpending` 的准入、按租约 CAS 认领、心跳、释放、失败投影与终态删除。
 //! - [`step`]、[`receipt`]：执行步骤与结算回执（回执修订号连续递增校验）。
-//! - [`aiqueue`]：`transferaiqueue` 的入队、按租约认领、回放与按令牌结算（只含持久化部分）。
+//! - [`aiqueue`]：`transferaiqueue` 的入队、按租约认领、回放与按令牌结算（只含持久化部分）；连接版函数
+//!   可与 Outbox 暂存放进同一调用方事务，[`aiqueue::AiQueueRepository`] 保留独立短事务的用法。
 //!
 //! 应用层：
 //!
