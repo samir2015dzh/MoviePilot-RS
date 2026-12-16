@@ -1,0 +1,42 @@
+[package]
+name = "mp-scrape"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+# PNG 块校验与 WebP 转 PNG（Python 版用 Pillow）。
+crc32fast = "1.5.6"
+image-webp = "0.2.5"
+indexmap = "2.14.2"
+mp-config = { version = "0.1.0", path = "../mp-config" }
+mp-http = { version = "0.1.0", path = "../mp-http" }
+mp-media = { version = "0.1.0", path = "../mp-media" }
+mp-meta = { version = "0.1.0", path = "../mp-meta" }
+mp-recognize = { version = "0.1.0", path = "../mp-recognize" }
+mp-storage = { version = "0.1.0", path = "../mp-storage" }
+png = "0.18.1"
+regex = "1.13.2"
+# SVG 根元素检查（Python 版用 xml.etree.ElementTree）。
+roxmltree = "0.21.2"
+serde_json = { version = "1.0.157", features = ["preserve_order", "float_roundtrip"] }
+tokio = { version = "1.54.1", features = ["sync", "fs", "io-util"] }
+tracing = "0.1.44"
+
+[dev-dependencies]
+base64 = "0.22.1"
+# 刮削链契约回放复用 mp-recognize 的 mock 代理（自签证书终止 TLS）。
+jiff = "1.0.3"
+mp-fsworker = { version = "0.1.0", path = "../mp-fsworker" }
+mp-runtime = { version = "0.1.0", path = "../mp-runtime" }
+rcgen = { version = "0.14.11", default-features = false, features = ["crypto", "pem", "ring"] }
+rustls = { version = "0.23.48", default-features = false, features = ["ring", "std", "tls12"] }
+sha2 = "0.11.3"
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "net", "io-util", "time", "sync", "test-util"] }
+tokio-rustls = { version = "0.26.6", default-features = false, features = ["ring", "tls12"] }
+
+[lints]
+workspace = true

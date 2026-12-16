@@ -10,7 +10,7 @@ Rust 版的验收基准：接口、识别与过滤结果、数据库结构都要
 `scripts/export_emby_contract.py`、`douban/` 由本仓 `scripts/export_douban_contract.py`、`zhconv/` 由本仓
 `scripts/export_zhconv_contract.py`、`recognition/` 由本仓 `scripts/export_recognition_contract.py`、`storage/` 由本仓
 `scripts/export_storage_contract.py`、`naming/` 由本仓 `scripts/export_naming_contract.py`、`classification/` 由本仓
-`scripts/export_classification_contract.py` 在 Python 仓环境中运行生成，
+`scripts/export_classification_contract.py`、`scraping/` 由本仓 `scripts/export_scraping_contract.py` 在 Python 仓环境中运行生成，
 其余由 Python 仓的 `scripts/rewrite/` 生成。
 Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目录内的 JSON 必须来自同一提交（`scripts/check_contracts.py` 校验）。
 
@@ -59,6 +59,12 @@ Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目
 | `classification/execution.json` | 分类收口 22 例（TMDB/豆瓣、补充与离线、人工/订阅覆盖、降级保护、身份不完整、无效策略兼容回退）与事实补充 8 例（多 provider 顺序、响应拒绝、仅主来源模式、超时、缓存命中、TMDB 主来源跳过）；provider 是脚本替身，记录调用、结果与告警 | 同上 | 4a7a361 |
 | `classification/chain.json` | 6 个识别链场景（15 次调用）：在 `recognition/` 同一套 mock 代理与识别链上注入真实分类执行服务（TMDB 补充 provider + 进程内缓存），记录请求、识别结果中的 `classification` 快照、事实补充结果、收口结果与告警 | 同上 | 4a7a361 |
 | `classification/api.json` | `/api/v1/media/classification/*` 与 `/media/category*` 12 个场景（78 个请求）：全新安装、发布冲突/校验失败/历史/回滚、请求体错误、目录引用阻止发布、预览、影响分析（样本与近期下载/整理历史）、损坏的状态包、旧配置迁移失败与恢复；记录状态码、`x-classification-current-revision` 头、响应体、重新识别调用与执行后的策略状态 | 同上 | 4a7a361 |
+| `scraping/nfo.json` | NFO 原文：TMDB 电影/剧集/季/单集文档 22 例（转义、CDATA、评分与标识形态、`]]>` 报错）、TMDB 刮削器分派 12 例（季/集/剧集组查询与客户端语言，替身客户端记录调用）、豆瓣 7 例、`MediaScraperHelper` 8 例 | 本仓 `export_scraping_contract.py` | 4a7a361 |
+| `scraping/images.json` | 图片清单与补图：TMDB `get_metadata_img` 22 例（主图回填、季海报、单集截图、剧集组、原语言图片）、季海报命名 8、TMDB 图片择优 12、`_process_tmdb_images` 8、TMDB/豆瓣 `obtain_images` 13、豆瓣 5 与通用刮削器 5 | 同上 | 4a7a361 |
+| `scraping/layout.json` | `ScrapingChain` 纯规则：图片后缀与文件名规范化（18 + 18）、图片类型 140、季图片过滤 112、同类图片词干 12、保存目标 41（替身存储记录父目录查询）、别名 11、`ScrapingConfig` 13 与 `ScrapingOption` 12、`_should_scrape` 12、同类图片存在性 16 与常量 | 同上 | 4a7a361 |
+| `scraping/artwork.json` | `normalize_artwork` 27 例：JPEG、PNG（调色板/灰度/截断/CRC 错误）、WebP（无损/有损/透明，转 PNG 记录模式、尺寸与像素摘要）、GIF/BMP/TIFF、SVG 变体（声明、注释、命名空间、DTD/实体、畸形）、文本与空数据 | 同上 | 4a7a361 |
+| `scraping/batch.json` | `ScrapeBatchMixin` 批次聚合 7 例：登记、记录目标、完成、关闭与直接发送在各步发出的 `MetadataScrape` 事件载荷与未发出的批次 | 同上 | 4a7a361 |
+| `scraping/chain.json` | 31 个刮削链场景（35 次调用、101 个请求）：在临时目录树上运行真实 `ScrapingChain.scrape_metadata` / `scrape_metadata_event`（识别链同 `recognition/`，TMDB/豆瓣/Fanart 刮削模块经真实调度器，图片经 `_ScrapingHttpAdapter` 从本地 MITM 代理流式下载，本地存储直接访问）；记录请求、调用结果、模块异常、TMDB 识别缓存与执行后的目录树（NFO 原文、文件摘要、PNG 像素摘要）；覆盖电影文件/目录、原盘、开关矩阵、覆盖与仅缺失、路径识别与识别失败、Fanart、4K 背景与别名开关、下载失败与不支持的格式、SVG 与 WebP、同图多目标、剧集根/季/集、特别篇、豆瓣刮削源、剧集组与刮削事件 | 同上 | 4a7a361 |
 | `qbittorrent/scenarios.json`、`module.json` | qBittorrent 下载器：真实 `qbittorrent-api` 与 MoviePilot 封装驱动本地模拟 WebUI（4.6.7/API 2.9.3、5.0.5/2.11.2、5.2.1/2.15.1 三种形态）。客户端 34 个场景（登录与会话过期重登、API 密钥、认证失败、不可达主机、5xx 重试、添加链接/文件/Cookie、查询、控制、标签清理与查找、文件），模块 4 个场景（按 `Downloaders` 初始化、任务投影与路径映射、可整理筛选、`test`）；共 335 次请求的请求/应答原文、各步结果与等待秒数；固定测试凭据 `admin`/`test-password` | 本仓 `export_qbittorrent_contract.py` | 4a7a361 |
 | `qbittorrent/units.json` | `parse_address`（12）、站点 Cookie 拆分（18）、任务状态归一（24）、查询状态归一（20）、路径映射（10 + 5）、`format_compact_size`（20）、`format_duration`（12）、添加结果解析（14） | 同上 | 4a7a361 |
 | `notify/wechat/crypto.json` | 企业微信回调加解密向量：签名（5）、PKCS#7（6）、加密（5，注入随机前缀）、解密（12）、URL 验证（4）、非法密钥（5） | 本仓 `export_notify_contract.py` | 4a7a361 |
@@ -115,6 +121,11 @@ c67684a 与 00a69a6 之间只加了结构基线脚本、一个清理迁移和 `M
   （`crates/mp-classify/tests/chain.rs`）复用异步客户端，库默认的 `Accept` 不比较，告警只比较 ` error=` 之前的部分。`api.json` 用一次性 PostgreSQL
   （`--pg-url`），鉴权依赖换成按请求头选择的固定用户，识别换成按来源与 ID 查表的桩；Rust 回放（`crates/mp-api/tests/classification_http.rs`）
   在临时库上按场景写入系统配置、历史记录与旧 `category.yaml`，比对响应、修订号响应头、桩的调用记录与执行后的 `MediaClassificationPolicy`。
+- **刮削**（`scraping/`）：`chain.json` 复用 `recognition/` 的导出子进程与素材，另加图床（`image.tmdb.org`、`assets.fanart.tv`、`img*.doubanio.com`）
+  路由；图片素材是 Pillow 按固定像素生成的 JPEG/PNG/WebP/GIF 与一段 SVG（`images`，base64），请求额外记录 `Referer`。场景的初始文件是 `tree`，执行后的
+  目录树是 `final_tree`（路径相对临时根目录，消息里的根目录写成 `<root>`）。Rust 回放（`crates/mp-scrape/tests/chain.rs`）按目录枚举顺序刮削子项，
+  请求按无序多重集合比较；库默认的 `Accept: */*` 与 Fanart 请求的 `python-urllib3` UA 不比较；WebP 转出的 PNG 只比较模式、尺寸与像素摘要
+  （压缩字节随编码器不同）。其余文件按大小、SHA-256 与 NFO 原文比较。
 - **HTTP 解码**：Python 用 chardet，Rust 用 chardetng；夹具只要求解码文本一致，编码名只比对 UTF-8/BOM 判定（兼容模式下 chardet 置信度低于 0.8 的样例除外，见 `mp-http::decode`）。
 - **消息渠道**（`notify/`）：目录按渠道分（`notify/<渠道>/client.json` 为 HTTP 回放场景，`parse.json` 为入站解析，企业微信另有 `crypto.json`）。
   场景字段：`responses` 是 mock 依次返回的响应（`json`/`text`/`body_b64`、`status`、`headers`、`drop` 表示断开连接），`steps` 是调用序列，
@@ -238,6 +249,13 @@ Emby 契约（同上；只连脚本内的本地模拟服务，端口写成 `<por
 /path/to/MoviePilot/.venv/bin/python scripts/export_classification_contract.py \
   --python-repo /path/to/MoviePilot --output-dir contracts/classification \
   --pg-url postgresql://postgres@HOST:5432/postgres
+```
+
+刮削与 NFO 契约（同上；`chain.json` 只连本地 mock 代理，在临时目录中运行）：
+
+```bash
+/path/to/MoviePilot/.venv/bin/python scripts/export_scraping_contract.py \
+  --python-repo /path/to/MoviePilot --output-dir contracts/scraping
 ```
 
 `docs/api-coverage.json`（Rust 版已实现接口清单）不在本目录：它由 `crates/mp-api/tests/readonly_http.rs`

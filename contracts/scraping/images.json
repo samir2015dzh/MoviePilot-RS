@@ -1,0 +1,5571 @@
+{
+ "meta": {
+  "generator": "scripts/export_scraping_contract.py",
+  "git": {
+   "sha": "4a7a36160caf57d18629f8bf086338598bc56e84",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {},
+  "counts": {
+   "tmdb": 22,
+   "season_poster": 8,
+   "pick": 12,
+   "process": 8,
+   "obtain": 13,
+   "douban": 5,
+   "helper": 5
+  }
+ },
+ "tmdb": [
+  {
+   "name": "main_all_present",
+   "media": {
+    "type": "电影",
+    "title": "搏击俱乐部",
+    "original_title": "Fight Club",
+    "year": "1999",
+    "release_date": "1999-10-15",
+    "tmdb_id": 550,
+    "imdb_id": "tt0137523",
+    "media_source": "themoviedb",
+    "media_id": "550",
+    "overview": "一个患失眠症的白领遇到了肥皂商人泰勒……",
+    "vote_average": 8.4,
+    "runtime": 139,
+    "content_rating": "R",
+    "genres": [
+     {
+      "id": 18,
+      "name": "剧情"
+     },
+     {
+      "id": 53,
+      "name": "惊悚"
+     }
+    ],
+    "directors": [
+     {
+      "id": 7467,
+      "name": "大卫·芬奇",
+      "job": "Director"
+     }
+    ],
+    "actors": [
+     {
+      "id": 819,
+      "name": "Edward Norton",
+      "character": "The Narrator",
+      "profile_path": "/8nytsqL59SFJTVYVrN72k6qkGgJ.jpg"
+     },
+     {
+      "id": 287,
+      "name": "Brad Pitt",
+      "character": "Tyler Durden",
+      "profile_path": null
+     },
+     {
+      "id": 1283,
+      "name": "Helena Bonham Carter",
+      "role": "Marla Singer"
+     }
+    ],
+    "production_companies": [
+     {
+      "id": 508,
+      "name": "Regency Enterprises"
+     },
+     {
+      "id": 711,
+      "name": null
+     },
+     {
+      "id": 4700,
+      "name": "The Linson Company"
+     }
+    ],
+    "production_countries": [
+     {
+      "iso_3166_1": "US",
+      "name": "United States of America"
+     },
+     {
+      "iso_3166_1": "DE"
+     }
+    ],
+    "poster_path": "https://image.tmdb.org/t/p/original/poster.jpg",
+    "backdrop_path": "https://image.tmdb.org/t/p/original/backdrop.png",
+    "logo_path": "https://image.tmdb.org/t/p/original/logo.svg",
+    "original_language": "en"
+   },
+   "season": null,
+   "episode": null,
+   "images": [
+    [
+     "backdrop.png",
+     "https://image.tmdb.org/t/p/original/backdrop.png"
+    ],
+    [
+     "poster.jpg",
+     "https://image.tmdb.org/t/p/original/poster.jpg"
+    ],
+    [
+     "logo.svg",
+     "https://image.tmdb.org/t/p/original/logo.svg"
+    ]
+   ],
+   "calls": [],
+   "media_after": {
+    "poster_path": "https://image.tmdb.org/t/p/original/poster.jpg",
+    "backdrop_path": "https://image.tmdb.org/t/p/original/backdrop.png",
+    "logo_path": "https://image.tmdb.org/t/p/original/logo.svg",
+    "logo_language": null
+   }
+  },
+  {
+   "name": "main_missing_poster_fetches_images",
+   "media": {
+    "type": "电影",
+    "title": "搏击俱乐部",
+    "original_title": "Fight Club",
+    "year": "1999",
+    "release_date": "1999-10-15",
+    "tmdb_id": 550,
+    "imdb_id": "tt0137523",
+    "media_source": "themoviedb",
+    "media_id": "550",
+    "overview": "一个患失眠症的白领遇到了肥皂商人泰勒……",
+    "vote_average": 8.4,
+    "runtime": 139,
+    "content_rating": "R",
+    "genres": [
+     {
+      "id": 18,
+      "name": "剧情"
+     },
+     {
+      "id": 53,
+      "name": "惊悚"
+     }
+    ],
+    "directors": [
+     {
+      "id": 7467,
+      "name": "大卫·芬奇",
+      "job": "Director"
+     }
+    ],
+    "actors": [
+     {
+      "id": 819,
+      "name": "Edward Norton",
+      "character": "The Narrator",
+      "profile_path": "/8nytsqL59SFJTVYVrN72k6qkGgJ.jpg"
+     },
+     {
+      "id": 287,
+      "name": "Brad Pitt",
+      "character": "Tyler Durden",
+      "profile_path": null
+     },
+     {
+      "id": 1283,
+      "name": "Helena Bonham Carter",
+      "role": "Marla Singer"
+     }
+    ],
+    "production_companies": [
+     {
+      "id": 508,
+      "name": "Regency Enterprises"
+     },
+     {
+      "id": 711,
+      "name": null
+     },
+     {
+      "id": 4700,
+      "name": "The Linson Company"
+     }
+    ],
+    "production_countries": [
+     {
+      "iso_3166_1": "US",
+      "name": "United States of America"
+     },
+     {
+      "iso_3166_1": "DE"
+     }
+    ],
+    "poster_path": null,
+    "backdrop_path": "https://image.tmdb.org/t/p/original/bd.jpg",
+    "original_language": "en"
+   },
+   "season": null,
+   "episode": null,
+   "responses": {
+    "get_movie_images": {
+     "id": 550,
+     "posters": [
+      {
+       "file_path": "/p_low.jpg",
+       "vote_average": 5.1,
+       "vote_count": 3,
+       "iso_639_1": "en"
+      },
+      {
+       "file_path": "/p_high.jpg",
+       "vote_average": 5.3,
+       "vote_count": 1,
+       "iso_639_1": "zh"
+      },
+      {
+       "file_path": "/p_tie.jpg",
+       "vote_average": 5.3,
+       "vote_count": 1,
+       "iso_639_1": null
+      }
+     ],
+     "backdrops": [
+      {
+       "file_path": "/b_a.jpg",
+       "vote_average": null,
+       "vote_count": null
+      },
+      {
+       "file_path": "/b_b.png",
+       "vote_average": 0,
+       "vote_count": 2
+      }
+     ],
+     "logos": [
+      {
+       "file_path": "/l_en.png",
+       "vote_average": 9,
+       "vote_count": 9,
+       "iso_639_1": "en"
+      },
+      {
+       "file_path": "/l_zh_tw.png",
+       "vote_average": 1,
+       "vote_count": 1,
+       "iso_639_1": "zh",
+       "iso_3166_1": "TW"
+      },
+      {
+       "file_path": "/l_zh_cn.svg",
+       "vote_average": 1,
+       "vote_count": 1,
+       "iso_639_1": "zh",
+       "iso_3166_1": "CN"
+      },
+      {
+       "file_path": "/l_ja.png",
+       "vote_average": 10,
+       "vote_count": 10,
+       "iso_639_1": "ja"
+      }
+     ]
+    }
+   },
+   "images": [
+    [
+     "backdrop.jpg",
+     "https://image.tmdb.org/t/p/original/bd.jpg"
+    ],
+    [
+     "poster.jpg",
+     "https://image.tmdb.org/t/p/original/p_high.jpg"
+    ]
+   ],
+   "calls": [
+    {
+     "language": "zh",
+     "method": "get_movie_images",
+     "args": [
+      550,
+      "en"
+     ]
+    }
+   ],
+   "media_after": {
+    "poster_path": "https://image.tmdb.org/t/p/original/p_high.jpg",
+    "backdrop_path": "https://image.tmdb.org/t/p/original/bd.jpg",
+    "logo_path": null,
+    "logo_language": null
+   }
+  },
+  {
+   "name": "main_missing_both_tv_images",
+   "media": {
+    "type": "电视剧",
+    "title": "绝命毒师",
+    "original_title": "Breaking Bad",
+    "year": "2008",
+    "release_date": "2008-01-20",
+    "tmdb_id": 1396,
+    "tvdb_id": 81189,
+    "imdb_id": "tt0903747",
+    "media_source": "themoviedb",
+    "media_id": "1396",
+    "overview": "高中化学老师沃尔特·怀特……",
+    "vote_average": 8.9,
+    "runtime": null,
+    "content_rating": "TV-MA",
+    "genres": [
+     {
+      "id": 18,
+      "name": "剧情"
+     },
+     {
+      "id": 80,
+      "name": "犯罪"
+     }
+    ],
+    "directors": [],
+    "actors": [
+     {
+      "id": 17419,
+      "name": "Bryan Cranston",
+      "character": "Walter White",
+      "profile_path": "/7Jahy5LZX2Fo8fGJltMreAI49hC.jpg"
+     }
+    ],
+    "production_companies": [
+     {
+      "id": 11073,
+      "name": "Sony Pictures Television Studios"
+     }
+    ],
+    "production_countries": [
+     {
+      "name": "United States of America"
+     }
+    ],
+    "poster_path": "",
+    "backdrop_path": null,
+    "original_language": "ja"
+   },
+   "season": null,
+   "episode": null,
+   "responses": {
+    "get_tv_images": {
+     "id": 550,
+     "posters": [
+      {
+       "file_path": "/p_low.jpg",
+       "vote_average": 5.1,
+       "vote_count": 3,
+       "iso_639_1": "en"
+      },
+      {
+       "file_path": "/p_high.jpg",
+       "vote_average": 5.3,
+       "vote_count": 1,
+       "iso_639_1": "zh"
+      },
+      {
+       "file_path": "/p_tie.jpg",
+       "vote_average": 5.3,
+       "vote_count": 1,
+       "iso_639_1": null
+      }
+     ],
+     "backdrops": [
+      {
+       "file_path": "/b_a.jpg",
+       "vote_average": null,
+       "vote_count": null
+      },
+      {
+       "file_path": "/b_b.png",
+       "vote_average": 0,
+       "vote_count": 2
+      }
+     ],
+     "logos": [
+      {
+       "file_path": "/l_en.png",
+       "vote_average": 9,
+       "vote_count": 9,
+       "iso_639_1": "en"
+      },
+      {
+       "file_path": "/l_zh_tw.png",
+       "vote_average": 1,
+       "vote_count": 1,
+       "iso_639_1": "zh",
+       "iso_3166_1": "TW"
+      },
+      {
+       "file_path": "/l_zh_cn.svg",
+       "vote_average": 1,
+       "vote_count": 1,
+       "iso_639_1": "zh",
+       "iso_3166_1": "CN"
+      },
+      {
+       "file_path": "/l_ja.png",
+       "vote_average": 10,
+       "vote_count": 10,
+       "iso_639_1": "ja"
+      }
+     ]
+    }
+   },
+   "images": [
+    [
+     "backdrop.png",
+     "https://image.tmdb.org/t/p/original/b_b.png"
+    ],
+    [
+     "poster.jpg",
+     "https://image.tmdb.org/t/p/original/p_high.jpg"
+    ]
+   ],
+   "calls": [
+    {
+     "language": "zh",
+     "method": "get_tv_images",
+     "args": [
+      1396,
+      "ja"
+     ]
+    }
+   ],
+   "media_after": {
+    "poster_path": "https://image.tmdb.org/t/p/original/p_high.jpg",
+    "backdrop_path": "https://image.tmdb.org/t/p/original/b_b.png",
+    "logo_path": null,
+    "logo_language": null
+   }
+  },
+  {
+   "name": "main_images_empty",
+   "media": {
+    "type": "电影",
+    "title": "搏击俱乐部",
+    "original_title": "Fight Club",
+    "year": "1999",
+    "release_date": "1999-10-15",
+    "tmdb_id": 550,
+    "imdb_id": "tt0137523",
+    "media_source": "themoviedb",
+    "media_id": "550",
+    "overview": "一个患失眠症的白领遇到了肥皂商人泰勒……",
+    "vote_average": 8.4,
+    "runtime": 139,
+    "content_rating": "R",
+    "genres": [
+     {
+      "id": 18,
+      "name": "剧情"
+     },
+     {
+      "id": 53,
+      "name": "惊悚"
+     }
+    ],
+    "directors": [
+     {
+      "id": 7467,
+      "name": "大卫·芬奇",
+      "job": "Director"
+     }
+    ],
+    "actors": [
+     {
+      "id": 819,
+      "name": "Edward Norton",
+      "character": "The Narrator",
+      "profile_path": "/8nytsqL59SFJTVYVrN72k6qkGgJ.jpg"
+     },
+     {
+      "id": 287,
+      "name": "Brad Pitt",
+      "character": "Tyler Durden",
+      "profile_path": null
+     },
+     {
+      "id": 1283,
+      "name": "Helena Bonham Carter",
+      "role": "Marla Singer"
+     }
+    ],
+    "production_companies": [
+     {
+      "id": 508,
+      "name": "Regency Enterprises"
+     },
+     {
+      "id": 711,
+      "name": null
+     },
+     {
+      "id": 4700,
+      "name": "The Linson Company"
+     }
+    ],
+    "production_countries": [
+     {
+      "iso_3166_1": "US",
+      "name": "United States of America"
+     },
+     {
+      "iso_3166_1": "DE"
+     }
+    ],
+    "poster_path": null
+   },
+   "season": null,
+   "episode": null,
+   "responses": {
+    "get_movie_images": {}
+   },
+   "images": [],
+   "calls": [
+    {
+     "language": "zh",
+     "method": "get_movie_images",
+     "args": [
+      550,
+      null
+     ]
+    }
+   ],
+   "media_after": {
+    "poster_path": null,
+    "backdrop_path": null,
+    "logo_path": null,
+    "logo_language": null
+   }
+  },
+  {
+   "name": "main_non_http_paths_ignored",
+   "media": {
+    "type": "电影",
+    "title": "搏击俱乐部",
+    "original_title": "Fight Club",
+    "year": "1999",
+    "release_date": "1999-10-15",
+    "tmdb_id": 550,
+    "imdb_id": "tt0137523",
+    "media_source": "themoviedb",
+    "media_id": "550",
+    "overview": "一个患失眠症的白领遇到了肥皂商人泰勒……",
+    "vote_average": 8.4,
+    "runtime": 139,
+    "content_rating": "R",
+    "genres": [
+     {
+      "id": 18,
+      "name": "剧情"
+     },
+     {
+      "id": 53,
+      "name": "惊悚"
+     }
+    ],
+    "directors": [
+     {
+      "id": 7467,
+      "name": "大卫·芬奇",
+      "job": "Director"
+     }
+    ],
+    "actors": [
+     {
+      "id": 819,
+      "name": "Edward Norton",
+      "character": "The Narrator",
+      "profile_path": "/8nytsqL59SFJTVYVrN72k6qkGgJ.jpg"
+     },
+     {
+      "id": 287,
+      "name": "Brad Pitt",
+      "character": "Tyler Durden",
+      "profile_path": null
+     },
+     {
+      "id": 1283,
+      "name": "Helena Bonham Carter",
+      "role": "Marla Singer"
+     }
+    ],
+    "production_companies": [
+     {
+      "id": 508,
+      "name": "Regency Enterprises"
+     },
+     {
+      "id": 711,
+      "name": null
+     },
+     {
+      "id": 4700,
+      "name": "The Linson Company"
+     }
+    ],
+    "production_countries": [
+     {
+      "iso_3166_1": "US",
+      "name": "United States of America"
+     },
+     {
+      "iso_3166_1": "DE"
+     }
+    ],
+    "poster_path": "/local.jpg",
+    "backdrop_path": "ftp://x/y.jpg",
+    "logo_path": "http://h/l"
+   },
+   "season": null,
+   "episode": null,
+   "responses": {
+    "get_movie_images": {
+     "posters": [],
+     "backdrops": [
+      {}
+     ]
+    }
+   },
+   "images": [
+    [
+     "logo",
+     "http://h/l"
+    ]
+   ],
+   "calls": [],
+   "media_after": {
+    "poster_path": "/local.jpg",
+    "backdrop_path": "ftp://x/y.jpg",
+    "logo_path": "http://h/l",
+    "logo_language": null
+   }
+  },
+  {
+   "name": "main_original_image_switch",
+   "media": {
+    "type": "电影",
+    "title": "搏击俱乐部",
+    "original_title": "Fight Club",
+    "year": "1999",
+    "release_date": "1999-10-15",
+    "tmdb_id": 550,
+    "imdb_id": "tt0137523",
+    "media_source": "themoviedb",
+    "media_id": "550",
+    "overview": "一个患失眠症的白领遇到了肥皂商人泰勒……",
+    "vote_average": 8.4,
+    "runtime": 139,
+    "content_rating": "R",
+    "genres": [
+     {
+      "id": 18,
+      "name": "剧情"
+     },
+     {
+      "id": 53,
+      "name": "惊悚"
+     }
+    ],
+    "directors": [
+     {
+      "id": 7467,
+      "name": "大卫·芬奇",
+      "job": "Director"
+     }
+    ],
+    "actors": [
+     {
+      "id": 819,
+      "name": "Edward Norton",
+      "character": "The Narrator",
+      "profile_path": "/8nytsqL59SFJTVYVrN72k6qkGgJ.jpg"
+     },
+     {
+      "id": 287,
+      "name": "Brad Pitt",
+      "character": "Tyler Durden",
+      "profile_path": null
+     },
+     {
+      "id": 1283,
+      "name": "Helena Bonham Carter",
+      "role": "Marla Singer"
+     }
+    ],
+    "production_companies": [
+     {
+      "id": 508,
+      "name": "Regency Enterprises"
+     },
+     {
+      "id": 711,
+      "name": null
+     },
+     {
+      "id": 4700,
+      "name": "The Linson Company"
+     }
+    ],
+    "production_countries": [
+     {
+      "iso_3166_1": "US",
+      "name": "United States of America"
+     },
+     {
+      "iso_3166_1": "DE"
+     }
+    ],
+    "poster_path": "https://image.tmdb.org/t/p/original/poster.jpg",
+    "backdrop_path": "https://image.tmdb.org/t/p/original/backdrop.jpg",
+    "original_language": "en"
+   },
+   "season": null,
+   "episode": null,
+   "settings": {
+    "TMDB_SCRAP_ORIGINAL_IMAGE": true
+   },
+   "responses": {
+    "get_info": {
+     "poster_path": "/orig_poster.png",
+     "backdrop_path": null,
+     "still_path": "/s.jpg",
+     "title": "Fight Club"
+    }
+   },
+   "images": [
+    [
+     "backdrop.jpg",
+     "https://image.tmdb.org/t/p/original/backdrop.jpg"
+    ],
+    [
+     "poster.jpg",
+     "https://image.tmdb.org/t/p/original/poster.jpg"
+    ],
+    [
+     "poster.png",
+     "https://image.tmdb.org/t/p/original/orig_poster.png"
+    ],
+    [
+     "still.jpg",
+     "https://image.tmdb.org/t/p/original/s.jpg"
+    ]
+   ],
+   "calls": [
+    {
+     "language": "en",
+     "method": "get_info",
+     "args": [
+      "电影",
+      550
+     ]
+    }
+   ],
+   "media_after": {
+    "poster_path": "https://image.tmdb.org/t/p/original/poster.jpg",
+    "backdrop_path": "https://image.tmdb.org/t/p/original/backdrop.jpg",
+    "logo_path": null,
+    "logo_language": null
+   }
+  },
+  {
+   "name": "main_original_image_info_missing",
+   "media": {
+    "type": "电视剧",
+    "title": "绝命毒师",
+    "original_title": "Breaking Bad",
+    "year": "2008",
+    "release_date": "2008-01-20",
+    "tmdb_id": 1396,
+    "tvdb_id": 81189,
+    "imdb_id": "tt0903747",
+    "media_source": "themoviedb",
+    "media_id": "1396",
+    "overview": "高中化学老师沃尔特·怀特……",
+    "vote_average": 8.9,
+    "runtime": null,
+    "content_rating": "TV-MA",
+    "genres": [
+     {
+      "id": 18,
+      "name": "剧情"
+     },
+     {
+      "id": 80,
+      "name": "犯罪"
+     }
+    ],
+    "directors": [],
+    "actors": [
+     {
+      "id": 17419,
+      "name": "Bryan Cranston",
+      "character": "Walter White",
+      "profile_path": "/7Jahy5LZX2Fo8fGJltMreAI49hC.jpg"
+     }
+    ],
+    "production_companies": [
+     {
+      "id": 11073,
+      "name": "Sony Pictures Television Studios"
+     }
+    ],
+    "production_countries": [
+     {
+      "name": "United States of America"
+     }
+    ],
+    "poster_path": "https://image.tmdb.org/t/p/original/p.jpg",
+    "backdrop_path": "https://image.tmdb.org/t/p/original/b.jpg",
+    "original_language": null
+   },
+   "season": null,
+   "episode": null,
+   "settings": {
+    "TMDB_SCRAP_ORIGINAL_IMAGE": true
+   },
+   "responses": {
+    "get_info": null
+   },
+   "images": [
+    [
+     "backdrop.jpg",
+     "https://image.tmdb.org/t/p/original/b.jpg"
+    ],
+    [
+     "poster.jpg",
+     "https://image.tmdb.org/t/p/original/p.jpg"
+    ]
+   ],
+   "calls": [
+    {
+     "language": null,
+     "method": "get_info",
+     "args": [
+      "电视剧",
+      1396
+     ]
+    }
+   ],
+   "media_after": {
+    "poster_path": "https://image.tmdb.org/t/p/original/p.jpg",
+    "backdrop_path": "https://image.tmdb.org/t/p/original/b.jpg",
+    "logo_path": null,
+    "logo_language": null
+   }
+  },
+  {
+   "name": "main_without_tmdbid",
+   "media": {
+    "type": "电影",
+    "title": "搏击俱乐部",
+    "original_title": "Fight Club",
+    "year": "1999",
+    "release_date": "1999-10-15",
+    "tmdb_id": null,
+    "imdb_id": "tt0137523",
+    "media_source": "themoviedb",
+    "media_id": "550",
+    "overview": "一个患失眠症的白领遇到了肥皂商人泰勒……",
+    "vote_average": 8.4,
+    "runtime": 139,
+    "content_rating": "R",
+    "genres": [
+     {
+      "id": 18,
+      "name": "剧情"
+     },
+     {
+      "id": 53,
+      "name": "惊悚"
+     }
+    ],
+    "directors": [
+     {
+      "id": 7467,
+      "name": "大卫·芬奇",
+      "job": "Director"
+     }
+    ],
+    "actors": [
+     {
+      "id": 819,
+      "name": "Edward Norton",
+      "character": "The Narrator",
+      "profile_path": "/8nytsqL59SFJTVYVrN72k6qkGgJ.jpg"
+     },
+     {
+      "id": 287,
+      "name": "Brad Pitt",
+      "character": "Tyler Durden",
+      "profile_path": null
+     },
+     {
+      "id": 1283,
+      "name": "Helena Bonham Carter",
+      "role": "Marla Singer"
+     }
+    ],
+    "production_companies": [
+     {
+      "id": 508,
+      "name": "Regency Enterprises"
+     },
+     {
+      "id": 711,
+      "name": null
+     },
+     {
+      "id": 4700,
+      "name": "The Linson Company"
+     }
+    ],
+    "production_countries": [
+     {
+      "iso_3166_1": "US",
+      "name": "United States of America"
+     },
+     {
+      "iso_3166_1": "DE"
+     }
+    ],
+    "poster_path": null,
+    "backdrop_path": "https://image.tmdb.org/t/p/original/b.jpg"
+   },
+   "season": null,
+   "episode": null,
+   "settings": {
+    "TMDB_SCRAP_ORIGINAL_IMAGE": true
+   },
+   "images": [
+    [
+     "backdrop.jpg",
+     "https://image.tmdb.org/t/p/original/b.jpg"
+    ]
+   ],
+   "calls": [],
+   "media_after": {
+    "poster_path": null,
+    "backdrop_path": "https://image.tmdb.org/t/p/original/b.jpg",
+    "logo_path": null,
+    "logo_language": null
+   }
+  },
+  {
+   "name": "season_poster",
+   "media": {
+    "type": "电视剧",
+    "title": "绝命毒师",
+    "original_title": "Breaking Bad",
+    "year": "2008",
+    "release_date": "2008-01-20",
+    "tmdb_id": 1396,
+    "tvdb_id": 81189,
+    "imdb_id": "tt0903747",
+    "media_source": "themoviedb",
+    "media_id": "1396",
+    "overview": "高中化学老师沃尔特·怀特……",
+    "vote_average": 8.9,
+    "runtime": null,
+    "content_rating": "TV-MA",
+    "genres": [
+     {
+      "id": 18,
+      "name": "剧情"
+     },
+     {
+      "id": 80,
+      "name": "犯罪"
+     }
+    ],
+    "directors": [],
+    "actors": [
+     {
+      "id": 17419,
+      "name": "Bryan Cranston",
+      "character": "Walter White",
+      "profile_path": "/7Jahy5LZX2Fo8fGJltMreAI49hC.jpg"
+     }
+    ],
+    "production_companies": [
+     {
+      "id": 11073,
+      "name": "Sony Pictures Television Studios"
+     }
+    ],
+    "production_countries": [
+     {
+      "name": "United States of America"
+     }
+    ]
+   },
+   "season": 1,
+   "episode": null,
+   "responses": {
+    "get_tv_season_detail": {
+     "air_date": "2008-01-20",
+     "name": "第 1 季",
+     "overview": "第一季简介 & <细节>",
+     "season_number": 1,
+     "poster_path": "/1BP4xYv9ZG4ZVHkL7ocOziBbSYH.jpg",
+     "vote_average": 8.3,
+     "episodes": [
+      {
+       "episode_number": 1,
+       "id": 62085,
+       "name": "试播集",
+       "overview": "沃尔特确诊癌症。",
+       "air_date": "2008-01-20",
+       "vote_average": 8.1,
+       "still_path": "/ydlY3iPfeOAvu8gVqrxPoMvzNCn.jpg",
+       "crew": [
+        {
+         "id": 66633,
+         "name": "Vince Gilligan",
+         "known_for_department": "Writing"
+        },
+        {
+         "id": 66634,
+         "name": "Vince Director",
+         "known_for_department": "Directing"
+        },
+        {
+         "id": null,
+         "name": null,
+         "known_for_department": "Directing"
+        }
+       ],
+       "guest_stars": [
+        {
+         "id": 92495,
+         "name": "John Koyama",
+         "known_for_department": "Acting",
+         "profile_path": "/uh4g85qbQGZZ0HH6IQI9fM9VUGS.png"
+        },
+        {
+         "id": 1,
+         "name": "Crew Only",
+         "known_for_department": "Crew"
+        },
+        {
+         "id": 2,
+         "name": "No Photo",
+         "known_for_department": "Acting"
+        }
+       ]
+      },
+      {
+       "episode_number": 2,
+       "id": "62086",
+       "name": null,
+       "overview": null,
+       "air_date": null,
+       "vote_average": 0,
+       "still_path": "/tjDNvbokPLtEnpFyFPyXMOd6Zr1.webp"
+      },
+      {
+       "episode_number": 3,
+       "id": "x",
+       "name": "第三集",
+       "air_date": "2008-02-10",
+       "vote_average": 7.0
+      },
+      {
+       "episode_number": 4,
+       "id": 0,
+       "name": "第四集",
+       "air_date": "2008"
+      },
+      "not-a-dict"
+     ]
+    }
+   },
+   "images": [
+    [
+     "season01-poster.jpg",
+     "https://image.tmdb.org/t/p/original/1BP4xYv9ZG4ZVHkL7ocOziBbSYH.jpg"
+    ]
+   ],
+   "calls": [
+    {
+     "language": "zh",
+     "method": "get_tv_season_detail",
+     "args": [
+      1396,
+      1
+     ]
+    }
+   ],
+   "media_after": {
+    "poster_path": null,
+    "backdrop_path": null,
+    "logo_path": null,
+    "logo_language": null
+   }
+  },
+  {
+   "name": "season_poster_specials",
+   "media": {
+    "type": "电视剧",
+    "title": "绝命毒师",
+    "original_title": "Breaking Bad",
+    "year": "2008",
+    "release_date": "2008-01-20",
+    "tmdb_id": 1396,
+    "tvdb_id": 81189,
+    "imdb_id": "tt0903747",
+    "media_source": "themoviedb",
+    "media_id": "1396",
+    "overview": "高中化学老师沃尔特·怀特……",
+    "vote_average": 8.9,
+    "runtime": null,
+    "content_rating": "TV-MA",
+    "genres": [
+     {
+      "id": 18,
+      "name": "剧情"
+     },
+     {
+      "id": 80,
+      "name": "犯罪"
+     }
+    ],
+    "directors": [],
+    "actors": [
+     {
+      "id": 17419,
+      "name": "Bryan Cranston",
+      "character": "Walter White",
+      "profile_path": "/7Jahy5LZX2Fo8fGJltMreAI49hC.jpg"
+     }
+    ],
+    "production_companies": [
+     {
+      "id": 11073,
+      "name": "Sony Pictures Television Studios"
+     }
+    ],
+    "production_countries": [
+     {
+      "name": "United States of America"
+     }
+    ]
+   },
+   "season": 0,
+   "episode": null,
+   "responses": {
+    "get_tv_season_detail": {
+     "poster_path": "/sp.png"
+    }
+   },
+   "images": [
+    [
+     "season-specials-poster.png",
+     "https://image.tmdb.org/t/p/original/sp.png"
+    ]
+   ],
+   "calls": [
+    {
+     "language": "zh",
+     "method": "get_tv_season_detail",
+     "args": [
+      1396,
+      0
+     ]
+    }
+   ],
+   "media_after": {
+    "poster_path": null,
+    "backdrop_path": null,
+    "logo_path": null,
+    "logo_language": null
+   }
+  },
+  {
+   "name": "season_poster_three_digits",
+   "media": {
+    "type": "电视剧",
+    "title": "绝命毒师",
+    "original_title": "Breaking Bad",
+    "year": "2008",
+    "release_date": "2008-01-20",
+    "tmdb_id": 1396,
+    "tvdb_id": 81189,
+    "imdb_id": "tt0903747",
+    "media_source": "themoviedb",
+    "media_id": "1396",
+    "overview": "高中化学老师沃尔特·怀特……",
+    "vote_average": 8.9,
+    "runtime": null,
+    "content_rating": "TV-MA",
+    "genres": [
+     {
+      "id": 18,
+      "name": "剧情"
+     },
+     {
+      "id": 80,
+      "name": "犯罪"
+     }
+    ],
+    "directors": [],
+    "actors": [
+     {
+      "id": 17419,
+      "name": "Bryan Cranston",
+      "character": "Walter White",
+      "profile_path": "/7Jahy5LZX2Fo8fGJltMreAI49hC.jpg"
+     }
+    ],
+    "production_companies": [
+     {
+      "id": 11073,
+      "name": "Sony Pictures Television Studios"
+     }
+    ],
+    "production_countries": [
+     {
+      "name": "United States of America"
+     }
+    ]
+   },
+   "season": 100,
+   "episode": null,
+   "responses": {
+    "get_tv_season_detail": {
+     "poster_path": "/s100"
+    }
+   },
+   "images": [
+    [
+     "season100-poster",
+     "https://image.tmdb.org/t/p/original/s100"
+    ]
+   ],
+   "calls": [
+    {
+     "language": "zh",
+     "method": "get_tv_season_detail",
+     "args": [
+      1396,
+      100
+     ]
+    }
+   ],
+   "media_after": {
+    "poster_path": null,
+    "backdrop_path": null,
+    "logo_path": null,
+    "logo_language": null
+   }
+  },
+  {
+   "name": "season_without_poster",
+   "media": {
+    "type": "电视剧",
+    "title": "绝命毒师",
+    "original_title": "Breaking Bad",
+    "year": "2008",
+    "release_date": "2008-01-20",
+    "tmdb_id": 1396,
+    "tvdb_id": 81189,
+    "imdb_id": "tt0903747",
+    "media_source": "themoviedb",
+    "media_id": "1396",
+    "overview": "高中化学老师沃尔特·怀特……",
+    "vote_average": 8.9,
+    "runtime": null,
+    "content_rating": "TV-MA",
+    "genres": [
+     {
+      "id": 18,
+      "name": "剧情"
+     },
+     {
+      "id": 80,
+      "name": "犯罪"
+     }
+    ],
+    "directors": [],
+    "actors": [
+     {
+      "id": 17419,
+      "name": "Bryan Cranston",
+      "character": "Walter White",
+      "profile_path": "/7Jahy5LZX2Fo8fGJltMreAI49hC.jpg"
+     }
+    ],
+    "production_companies": [
+     {
+      "id": 11073,
+      "name": "Sony Pictures Television Studios"
+     }
+    ],
+    "production_countries": [
+     {
+      "name": "United States of America"
+     }
+    ]
+   },
+   "season": 2,
+   "episode": null,
+   "responses": {
+    "get_tv_season_detail": {
+     "name": "x"
+    }
+   },
+   "images": [],
+   "calls": [
+    {
+     "language": "zh",
+     "method": "get_tv_season_detail",
+     "args": [
+      1396,
+      2
+     ]
+    }
+   ],
+   "media_after": {
+    "poster_path": null,
+    "backdrop_path": null,
+    "logo_path": null,
+    "logo_language": null
+   }
+  },
+  {
+   "name": "season_detail_empty",
+   "media": {
+    "type": "电视剧",
+    "title": "绝命毒师",
+    "original_title": "Breaking Bad",
+    "year": "2008",
+    "release_date": "2008-01-20",
+    "tmdb_id": 1396,
+    "tvdb_id": 81189,
+    "imdb_id": "tt0903747",
+    "media_source": "themoviedb",
+    "media_id": "1396",
+    "overview": "高中化学老师沃尔特·怀特……",
+    "vote_average": 8.9,
+    "runtime": null,
+    "content_rating": "TV-MA",
+    "genres": [
+     {
+      "id": 18,
+      "name": "剧情"
+     },
+     {
+      "id": 80,
+      "name": "犯罪"
+     }
+    ],
+    "directors": [],
+    "actors": [
+     {
+      "id": 17419,
+      "name": "Bryan Cranston",
+      "character": "Walter White",
+      "profile_path": "/7Jahy5LZX2Fo8fGJltMreAI49hC.jpg"
+     }
+    ],
+    "production_companies": [
+     {
+      "id": 11073,
+      "name": "Sony Pictures Television Studios"
+     }
+    ],
+    "production_countries": [
+     {
+      "name": "United States of America"
+     }
+    ]
+   },
+   "season": 2,
+   "episode": null,
+   "responses": {
+    "get_tv_season_detail": {}
+   },
+   "images": [],
+   "calls": [
+    {
+     "language": "zh",
+     "method": "get_tv_season_detail",
+     "args": [
+      1396,
+      2
+     ]
+    }
+   ],
+   "media_after": {
+    "poster_path": null,
+    "backdrop_path": null,
+    "logo_path": null,
+    "logo_language": null
+   }
+  },
+  {
+   "name": "season_without_tmdbid",
+   "media": {
+    "type": "电视剧",
+    "title": "绝命毒师",
+    "original_title": "Breaking Bad",
+    "year": "2008",
+    "release_date": "2008-01-20",
+    "tmdb_id": null,
+    "tvdb_id": 81189,
+    "imdb_id": "tt0903747",
+    "media_source": "themoviedb",
+    "media_id": "1396",
+    "overview": "高中化学老师沃尔特·怀特……",
+    "vote_average": 8.9,
+    "runtime": null,
+    "content_rating": "TV-MA",
+    "genres": [
+     {
+      "id": 18,
+      "name": "剧情"
+     },
+     {
+      "id": 80,
+      "name": "犯罪"
+     }
+    ],
+    "directors": [],
+    "actors": [
+     {
+      "id": 17419,
+      "name": "Bryan Cranston",
+      "character": "Walter White",
+      "profile_path": "/7Jahy5LZX2Fo8fGJltMreAI49hC.jpg"
+     }
+    ],
+    "production_companies": [
+     {
+      "id": 11073,
+      "name": "Sony Pictures Television Studios"
+     }
+    ],
+    "production_countries": [
+     {
+      "name": "United States of America"
+     }
+    ]
+   },
+   "season": 1,
+   "episode": null,
+   "images": [],
+   "calls": [],
+   "media_after": {
+    "poster_path": null,
+    "backdrop_path": null,
+    "logo_path": null,
+    "logo_language": null
+   }
+  },
+  {
+   "name": "season_original_language",
+   "media": {
+    "type": "电视剧",
+    "title": "绝命毒师",
+    "original_title": "Breaking Bad",
+    "year": "2008",
+    "release_date": "2008-01-20",
+    "tmdb_id": 1396,
+    "tvdb_id": 81189,
+    "imdb_id": "tt0903747",
+    "media_source": "themoviedb",
+    "media_id": "1396",
+    "overview": "高中化学老师沃尔特·怀特……",
+    "vote_average": 8.9,
+    "runtime": null,
+    "content_rating": "TV-MA",
+    "genres": [
+     {
+      "id": 18,
+      "name": "剧情"
+     },
+     {
+      "id": 80,
+      "name": "犯罪"
+     }
+    ],
+    "directors": [],
+    "actors": [
+     {
+      "id": 17419,
+      "name": "Bryan Cranston",
+      "character": "Walter White",
+      "profile_path": "/7Jahy5LZX2Fo8fGJltMreAI49hC.jpg"
+     }
+    ],
+    "production_companies": [
+     {
+      "id": 11073,
+      "name": "Sony Pictures Television Studios"
+     }
+    ],
+    "production_countries": [
+     {
+      "name": "United States of America"
+     }
+    ],
+    "original_language": "en"
+   },
+   "season": 1,
+   "episode": null,
+   "settings": {
+    "TMDB_SCRAP_ORIGINAL_IMAGE": true
+   },
+   "responses": {
+    "get_tv_season_detail": {
+     "air_date": "2008-01-20",
+     "name": "第 1 季",
+     "overview": "第一季简介 & <细节>",
+     "season_number": 1,
+     "poster_path": "/1BP4xYv9ZG4ZVHkL7ocOziBbSYH.jpg",
+     "vote_average": 8.3,
+     "episodes": [
+      {
+       "episode_number": 1,
+       "id": 62085,
+       "name": "试播集",
+       "overview": "沃尔特确诊癌症。",
+       "air_date": "2008-01-20",
+       "vote_average": 8.1,
+       "still_path": "/ydlY3iPfeOAvu8gVqrxPoMvzNCn.jpg",
+       "crew": [
+        {
+         "id": 66633,
+         "name": "Vince Gilligan",
+         "known_for_department": "Writing"
+        },
+        {
+         "id": 66634,
+         "name": "Vince Director",
+         "known_for_department": "Directing"
+        },
+        {
+         "id": null,
+         "name": null,
+         "known_for_department": "Directing"
+        }
+       ],
+       "guest_stars": [
+        {
+         "id": 92495,
+         "name": "John Koyama",
+         "known_for_department": "Acting",
+         "profile_path": "/uh4g85qbQGZZ0HH6IQI9fM9VUGS.png"
+        },
+        {
+         "id": 1,
+         "name": "Crew Only",
+         "known_for_department": "Crew"
+        },
+        {
+         "id": 2,
+         "name": "No Photo",
+         "known_for_department": "Acting"
+        }
+       ]
+      },
+      {
+       "episode_number": 2,
+       "id": "62086",
+       "name": null,
+       "overview": null,
+       "air_date": null,
+       "vote_average": 0,
+       "still_path": "/tjDNvbokPLtEnpFyFPyXMOd6Zr1.webp"
+      },
+      {
+       "episode_number": 3,
+       "id": "x",
+       "name": "第三集",
+       "air_date": "2008-02-10",
+       "vote_average": 7.0
+      },
+      {
+       "episode_number": 4,
+       "id": 0,
+       "name": "第四集",
+       "air_date": "2008"
+      },
+      "not-a-dict"
+     ]
+    }
+   },
+   "images": [
+    [
+     "season01-poster.jpg",
+     "https://image.tmdb.org/t/p/original/1BP4xYv9ZG4ZVHkL7ocOziBbSYH.jpg"
+    ]
+   ],
+   "calls": [
+    {
+     "language": "en",
+     "method": "get_tv_season_detail",
+     "args": [
+      1396,
+      1
+     ]
+    }
+   ],
+   "media_after": {
+    "poster_path": null,
+    "backdrop_path": null,
+    "logo_path": null,
+    "logo_language": null
+   }
+  },
+  {
+   "name": "episode_still",
+   "media": {
+    "type": "电视剧",
+    "title": "绝命毒师",
+    "original_title": "Breaking Bad",
+    "year": "2008",
+    "release_date": "2008-01-20",
+    "tmdb_id": 1396,
+    "tvdb_id": 81189,
+    "imdb_id": "tt0903747",
+    "media_source": "themoviedb",
+    "media_id": "1396",
+    "overview": "高中化学老师沃尔特·怀特……",
+    "vote_average": 8.9,
+    "runtime": null,
+    "content_rating": "TV-MA",
+    "genres": [
+     {
+      "id": 18,
+      "name": "剧情"
+     },
+     {
+      "id": 80,
+      "name": "犯罪"
+     }
+    ],
+    "directors": [],
+    "actors": [
+     {
+      "id": 17419,
+      "name": "Bryan Cranston",
+      "character": "Walter White",
+      "profile_path": "/7Jahy5LZX2Fo8fGJltMreAI49hC.jpg"
+     }
+    ],
+    "production_companies": [
+     {
+      "id": 11073,
+      "name": "Sony Pictures Television Studios"
+     }
+    ],
+    "production_countries": [
+     {
+      "name": "United States of America"
+     }
+    ]
+   },
+   "season": 1,
+   "episode": 1,
+   "responses": {
+    "get_tv_season_detail": {
+     "air_date": "2008-01-20",
+     "name": "第 1 季",
+     "overview": "第一季简介 & <细节>",
+     "season_number": 1,
+     "poster_path": "/1BP4xYv9ZG4ZVHkL7ocOziBbSYH.jpg",
+     "vote_average": 8.3,
+     "episodes": [
+      {
+       "episode_number": 1,
+       "id": 62085,
+       "name": "试播集",
+       "overview": "沃尔特确诊癌症。",
+       "air_date": "2008-01-20",
+       "vote_average": 8.1,
+       "still_path": "/ydlY3iPfeOAvu8gVqrxPoMvzNCn.jpg",
+       "crew": [
+        {
+         "id": 66633,
+         "name": "Vince Gilligan",
+         "known_for_department": "Writing"
+        },
+        {
+         "id": 66634,
+         "name": "Vince Director",
+         "known_for_department": "Directing"
+        },
+        {
+         "id": null,
+         "name": null,
+         "known_for_department": "Directing"
+        }
+       ],
+       "guest_stars": [
+        {
+         "id": 92495,
+         "name": "John Koyama",
+         "known_for_department": "Acting",
+         "profile_path": "/uh4g85qbQGZZ0HH6IQI9fM9VUGS.png"
+        },
+        {
+         "id": 1,
+         "name": "Crew Only",
+         "known_for_department": "Crew"
+        },
+        {
+         "id": 2,
+         "name": "No Photo",
+         "known_for_department": "Acting"
+        }
+       ]
+      },
+      {
+       "episode_number": 2,
+       "id": "62086",
+       "name": null,
+       "overview": null,
+       "air_date": null,
+       "vote_average": 0,
+       "still_path": "/tjDNvbokPLtEnpFyFPyXMOd6Zr1.webp"
+      },
+      {
+       "episode_number": 3,
+       "id": "x",
+       "name": "第三集",
+       "air_date": "2008-02-10",
+       "vote_average": 7.0
+      },
+      {
+       "episode_number": 4,
+       "id": 0,
+       "name": "第四集",
+       "air_date": "2008"
+      },
+      "not-a-dict"
+     ]
+    }
+   },
+   "images": [
+    [
+     "episode-thumb.jpg",
+     "https://image.tmdb.org/t/p/original/ydlY3iPfeOAvu8gVqrxPoMvzNCn.jpg"
+    ]
+   ],
+   "calls": [
+    {
+     "language": "zh",
+     "method": "get_tv_season_detail",
+     "args": [
+      1396,
+      1
+     ]
+    }
+   ],
+   "media_after": {
+    "poster_path": null,
+    "backdrop_path": null,
+    "logo_path": null,
+    "logo_language": null
+   }
+  },
+  {
+   "name": "episode_still_webp",
+   "media": {
+    "type": "电视剧",
+    "title": "绝命毒师",
+    "original_title": "Breaking Bad",
+    "year": "2008",
+    "release_date": "2008-01-20",
+    "tmdb_id": 1396,
+    "tvdb_id": 81189,
+    "imdb_id": "tt0903747",
+    "media_source": "themoviedb",
+    "media_id": "1396",
+    "overview": "高中化学老师沃尔特·怀特……",
+    "vote_average": 8.9,
+    "runtime": null,
+    "content_rating": "TV-MA",
+    "genres": [
+     {
+      "id": 18,
+      "name": "剧情"
+     },
+     {
+      "id": 80,
+      "name": "犯罪"
+     }
+    ],
+    "directors": [],
+    "actors": [
+     {
+      "id": 17419,
+      "name": "Bryan Cranston",
+      "character": "Walter White",
+      "profile_path": "/7Jahy5LZX2Fo8fGJltMreAI49hC.jpg"
+     }
+    ],
+    "production_companies": [
+     {
+      "id": 11073,
+      "name": "Sony Pictures Television Studios"
+     }
+    ],
+    "production_countries": [
+     {
+      "name": "United States of America"
+     }
+    ]
+   },
+   "season": 1,
+   "episode": 2,
+   "responses": {
+    "get_tv_season_detail": {
+     "air_date": "2008-01-20",
+     "name": "第 1 季",
+     "overview": "第一季简介 & <细节>",
+     "season_number": 1,
+     "poster_path": "/1BP4xYv9ZG4ZVHkL7ocOziBbSYH.jpg",
+     "vote_average": 8.3,
+     "episodes": [
+      {
+       "episode_number": 1,
+       "id": 62085,
+       "name": "试播集",
+       "overview": "沃尔特确诊癌症。",
+       "air_date": "2008-01-20",
+       "vote_average": 8.1,
+       "still_path": "/ydlY3iPfeOAvu8gVqrxPoMvzNCn.jpg",
+       "crew": [
+        {
+         "id": 66633,
+         "name": "Vince Gilligan",
+         "known_for_department": "Writing"
+        },
+        {
+         "id": 66634,
+         "name": "Vince Director",
+         "known_for_department": "Directing"
+        },
+        {
+         "id": null,
+         "name": null,
+         "known_for_department": "Directing"
+        }
+       ],
+       "guest_stars": [
+        {
+         "id": 92495,
+         "name": "John Koyama",
+         "known_for_department": "Acting",
+         "profile_path": "/uh4g85qbQGZZ0HH6IQI9fM9VUGS.png"
+        },
+        {
+         "id": 1,
+         "name": "Crew Only",
+         "known_for_department": "Crew"
+        },
+        {
+         "id": 2,
+         "name": "No Photo",
+         "known_for_department": "Acting"
+        }
+       ]
+      },
+      {
+       "episode_number": 2,
+       "id": "62086",
+       "name": null,
+       "overview": null,
+       "air_date": null,
+       "vote_average": 0,
+       "still_path": "/tjDNvbokPLtEnpFyFPyXMOd6Zr1.webp"
+      },
+      {
+       "episode_number": 3,
+       "id": "x",
+       "name": "第三集",
+       "air_date": "2008-02-10",
+       "vote_average": 7.0
+      },
+      {
+       "episode_number": 4,
+       "id": 0,
+       "name": "第四集",
+       "air_date": "2008"
+      },
+      "not-a-dict"
+     ]
+    }
+   },
+   "images": [
+    [
+     "episode-thumb.webp",
+     "https://image.tmdb.org/t/p/original/tjDNvbokPLtEnpFyFPyXMOd6Zr1.webp"
+    ]
+   ],
+   "calls": [
+    {
+     "language": "zh",
+     "method": "get_tv_season_detail",
+     "args": [
+      1396,
+      1
+     ]
+    }
+   ],
+   "media_after": {
+    "poster_path": null,
+    "backdrop_path": null,
+    "logo_path": null,
+    "logo_language": null
+   }
+  },
+  {
+   "name": "episode_without_still",
+   "media": {
+    "type": "电视剧",
+    "title": "绝命毒师",
+    "original_title": "Breaking Bad",
+    "year": "2008",
+    "release_date": "2008-01-20",
+    "tmdb_id": 1396,
+    "tvdb_id": 81189,
+    "imdb_id": "tt0903747",
+    "media_source": "themoviedb",
+    "media_id": "1396",
+    "overview": "高中化学老师沃尔特·怀特……",
+    "vote_average": 8.9,
+    "runtime": null,
+    "content_rating": "TV-MA",
+    "genres": [
+     {
+      "id": 18,
+      "name": "剧情"
+     },
+     {
+      "id": 80,
+      "name": "犯罪"
+     }
+    ],
+    "directors": [],
+    "actors": [
+     {
+      "id": 17419,
+      "name": "Bryan Cranston",
+      "character": "Walter White",
+      "profile_path": "/7Jahy5LZX2Fo8fGJltMreAI49hC.jpg"
+     }
+    ],
+    "production_companies": [
+     {
+      "id": 11073,
+      "name": "Sony Pictures Television Studios"
+     }
+    ],
+    "production_countries": [
+     {
+      "name": "United States of America"
+     }
+    ]
+   },
+   "season": 1,
+   "episode": 3,
+   "responses": {
+    "get_tv_season_detail": {
+     "air_date": "2008-01-20",
+     "name": "第 1 季",
+     "overview": "第一季简介 & <细节>",
+     "season_number": 1,
+     "poster_path": "/1BP4xYv9ZG4ZVHkL7ocOziBbSYH.jpg",
+     "vote_average": 8.3,
+     "episodes": [
+      {
+       "episode_number": 1,
+       "id": 62085,
+       "name": "试播集",
+       "overview": "沃尔特确诊癌症。",
+       "air_date": "2008-01-20",
+       "vote_average": 8.1,
+       "still_path": "/ydlY3iPfeOAvu8gVqrxPoMvzNCn.jpg",
+       "crew": [
+        {
+         "id": 66633,
+         "name": "Vince Gilligan",
+         "known_for_department": "Writing"
+        },
+        {
+         "id": 66634,
+         "name": "Vince Director",
+         "known_for_department": "Directing"
+        },
+        {
+         "id": null,
+         "name": null,
+         "known_for_department": "Directing"
+        }
+       ],
+       "guest_stars": [
+        {
+         "id": 92495,
+         "name": "John Koyama",
+         "known_for_department": "Acting",
+         "profile_path": "/uh4g85qbQGZZ0HH6IQI9fM9VUGS.png"
+        },
+        {
+         "id": 1,
+         "name": "Crew Only",
+         "known_for_department": "Crew"
+        },
+        {
+         "id": 2,
+         "name": "No Photo",
+         "known_for_department": "Acting"
+        }
+       ]
+      },
+      {
+       "episode_number": 2,
+       "id": "62086",
+       "name": null,
+       "overview": null,
+       "air_date": null,
+       "vote_average": 0,
+       "still_path": "/tjDNvbokPLtEnpFyFPyXMOd6Zr1.webp"
+      },
+      {
+       "episode_number": 3,
+       "id": "x",
+       "name": "第三集",
+       "air_date": "2008-02-10",
+       "vote_average": 7.0
+      },
+      {
+       "episode_number": 4,
+       "id": 0,
+       "name": "第四集",
+       "air_date": "2008"
+      },
+      "not-a-dict"
+     ]
+    }
+   },
+   "images": [],
+   "calls": [
+    {
+     "language": "zh",
+     "method": "get_tv_season_detail",
+     "args": [
+      1396,
+      1
+     ]
+    }
+   ],
+   "media_after": {
+    "poster_path": null,
+    "backdrop_path": null,
+    "logo_path": null,
+    "logo_language": null
+   }
+  },
+  {
+   "name": "episode_not_found",
+   "media": {
+    "type": "电视剧",
+    "title": "绝命毒师",
+    "original_title": "Breaking Bad",
+    "year": "2008",
+    "release_date": "2008-01-20",
+    "tmdb_id": 1396,
+    "tvdb_id": 81189,
+    "imdb_id": "tt0903747",
+    "media_source": "themoviedb",
+    "media_id": "1396",
+    "overview": "高中化学老师沃尔特·怀特……",
+    "vote_average": 8.9,
+    "runtime": null,
+    "content_rating": "TV-MA",
+    "genres": [
+     {
+      "id": 18,
+      "name": "剧情"
+     },
+     {
+      "id": 80,
+      "name": "犯罪"
+     }
+    ],
+    "directors": [],
+    "actors": [
+     {
+      "id": 17419,
+      "name": "Bryan Cranston",
+      "character": "Walter White",
+      "profile_path": "/7Jahy5LZX2Fo8fGJltMreAI49hC.jpg"
+     }
+    ],
+    "production_companies": [
+     {
+      "id": 11073,
+      "name": "Sony Pictures Television Studios"
+     }
+    ],
+    "production_countries": [
+     {
+      "name": "United States of America"
+     }
+    ]
+   },
+   "season": 1,
+   "episode": 30,
+   "responses": {
+    "get_tv_season_detail": {
+     "air_date": "2008-01-20",
+     "name": "第 1 季",
+     "overview": "第一季简介 & <细节>",
+     "season_number": 1,
+     "poster_path": "/1BP4xYv9ZG4ZVHkL7ocOziBbSYH.jpg",
+     "vote_average": 8.3,
+     "episodes": [
+      {
+       "episode_number": 1,
+       "id": 62085,
+       "name": "试播集",
+       "overview": "沃尔特确诊癌症。",
+       "air_date": "2008-01-20",
+       "vote_average": 8.1,
+       "still_path": "/ydlY3iPfeOAvu8gVqrxPoMvzNCn.jpg",
+       "crew": [
+        {
+         "id": 66633,
+         "name": "Vince Gilligan",
+         "known_for_department": "Writing"
+        },
+        {
+         "id": 66634,
+         "name": "Vince Director",
+         "known_for_department": "Directing"
+        },
+        {
+         "id": null,
+         "name": null,
+         "known_for_department": "Directing"
+        }
+       ],
+       "guest_stars": [
+        {
+         "id": 92495,
+         "name": "John Koyama",
+         "known_for_department": "Acting",
+         "profile_path": "/uh4g85qbQGZZ0HH6IQI9fM9VUGS.png"
+        },
+        {
+         "id": 1,
+         "name": "Crew Only",
+         "known_for_department": "Crew"
+        },
+        {
+         "id": 2,
+         "name": "No Photo",
+         "known_for_department": "Acting"
+        }
+       ]
+      },
+      {
+       "episode_number": 2,
+       "id": "62086",
+       "name": null,
+       "overview": null,
+       "air_date": null,
+       "vote_average": 0,
+       "still_path": "/tjDNvbokPLtEnpFyFPyXMOd6Zr1.webp"
+      },
+      {
+       "episode_number": 3,
+       "id": "x",
+       "name": "第三集",
+       "air_date": "2008-02-10",
+       "vote_average": 7.0
+      },
+      {
+       "episode_number": 4,
+       "id": 0,
+       "name": "第四集",
+       "air_date": "2008"
+      },
+      "not-a-dict"
+     ]
+    }
+   },
+   "images": [],
+   "calls": [
+    {
+     "language": "zh",
+     "method": "get_tv_season_detail",
+     "args": [
+      1396,
+      1
+     ]
+    }
+   ],
+   "media_after": {
+    "poster_path": null,
+    "backdrop_path": null,
+    "logo_path": null,
+    "logo_language": null
+   }
+  },
+  {
+   "name": "episode_season_empty",
+   "media": {
+    "type": "电视剧",
+    "title": "绝命毒师",
+    "original_title": "Breaking Bad",
+    "year": "2008",
+    "release_date": "2008-01-20",
+    "tmdb_id": 1396,
+    "tvdb_id": 81189,
+    "imdb_id": "tt0903747",
+    "media_source": "themoviedb",
+    "media_id": "1396",
+    "overview": "高中化学老师沃尔特·怀特……",
+    "vote_average": 8.9,
+    "runtime": null,
+    "content_rating": "TV-MA",
+    "genres": [
+     {
+      "id": 18,
+      "name": "剧情"
+     },
+     {
+      "id": 80,
+      "name": "犯罪"
+     }
+    ],
+    "directors": [],
+    "actors": [
+     {
+      "id": 17419,
+      "name": "Bryan Cranston",
+      "character": "Walter White",
+      "profile_path": "/7Jahy5LZX2Fo8fGJltMreAI49hC.jpg"
+     }
+    ],
+    "production_companies": [
+     {
+      "id": 11073,
+      "name": "Sony Pictures Television Studios"
+     }
+    ],
+    "production_countries": [
+     {
+      "name": "United States of America"
+     }
+    ]
+   },
+   "season": 1,
+   "episode": 1,
+   "responses": {
+    "get_tv_season_detail": {}
+   },
+   "images": [],
+   "calls": [
+    {
+     "language": "zh",
+     "method": "get_tv_season_detail",
+     "args": [
+      1396,
+      1
+     ]
+    }
+   ],
+   "media_after": {
+    "poster_path": null,
+    "backdrop_path": null,
+    "logo_path": null,
+    "logo_language": null
+   }
+  },
+  {
+   "name": "episode_group_still",
+   "media": {
+    "type": "电视剧",
+    "title": "绝命毒师",
+    "original_title": "Breaking Bad",
+    "year": "2008",
+    "release_date": "2008-01-20",
+    "tmdb_id": 1396,
+    "tvdb_id": 81189,
+    "imdb_id": "tt0903747",
+    "media_source": "themoviedb",
+    "media_id": "1396",
+    "overview": "高中化学老师沃尔特·怀特……",
+    "vote_average": 8.9,
+    "runtime": null,
+    "content_rating": "TV-MA",
+    "genres": [
+     {
+      "id": 18,
+      "name": "剧情"
+     },
+     {
+      "id": 80,
+      "name": "犯罪"
+     }
+    ],
+    "directors": [],
+    "actors": [
+     {
+      "id": 17419,
+      "name": "Bryan Cranston",
+      "character": "Walter White",
+      "profile_path": "/7Jahy5LZX2Fo8fGJltMreAI49hC.jpg"
+     }
+    ],
+    "production_companies": [
+     {
+      "id": 11073,
+      "name": "Sony Pictures Television Studios"
+     }
+    ],
+    "production_countries": [
+     {
+      "name": "United States of America"
+     }
+    ],
+    "episode_group": "g3",
+    "original_language": "en"
+   },
+   "season": 2,
+   "episode": 1,
+   "settings": {
+    "TMDB_SCRAP_ORIGINAL_IMAGE": true
+   },
+   "responses": {
+    "get_tv_group_detail": {
+     "episodes": [
+      {
+       "episode_number": 1,
+       "still_path": "/g.jpg"
+      }
+     ]
+    }
+   },
+   "images": [
+    [
+     "episode-thumb.jpg",
+     "https://image.tmdb.org/t/p/original/g.jpg"
+    ]
+   ],
+   "calls": [
+    {
+     "language": "en",
+     "method": "get_tv_group_detail",
+     "args": [
+      "g3",
+      2
+     ]
+    }
+   ],
+   "media_after": {
+    "poster_path": null,
+    "backdrop_path": null,
+    "logo_path": null,
+    "logo_language": null
+   }
+  },
+  {
+   "name": "episode_zero_is_season",
+   "media": {
+    "type": "电视剧",
+    "title": "绝命毒师",
+    "original_title": "Breaking Bad",
+    "year": "2008",
+    "release_date": "2008-01-20",
+    "tmdb_id": 1396,
+    "tvdb_id": 81189,
+    "imdb_id": "tt0903747",
+    "media_source": "themoviedb",
+    "media_id": "1396",
+    "overview": "高中化学老师沃尔特·怀特……",
+    "vote_average": 8.9,
+    "runtime": null,
+    "content_rating": "TV-MA",
+    "genres": [
+     {
+      "id": 18,
+      "name": "剧情"
+     },
+     {
+      "id": 80,
+      "name": "犯罪"
+     }
+    ],
+    "directors": [],
+    "actors": [
+     {
+      "id": 17419,
+      "name": "Bryan Cranston",
+      "character": "Walter White",
+      "profile_path": "/7Jahy5LZX2Fo8fGJltMreAI49hC.jpg"
+     }
+    ],
+    "production_companies": [
+     {
+      "id": 11073,
+      "name": "Sony Pictures Television Studios"
+     }
+    ],
+    "production_countries": [
+     {
+      "name": "United States of America"
+     }
+    ]
+   },
+   "season": 1,
+   "episode": 0,
+   "responses": {
+    "get_tv_season_detail": {
+     "air_date": "2008-01-20",
+     "name": "第 1 季",
+     "overview": "第一季简介 & <细节>",
+     "season_number": 1,
+     "poster_path": "/1BP4xYv9ZG4ZVHkL7ocOziBbSYH.jpg",
+     "vote_average": 8.3,
+     "episodes": [
+      {
+       "episode_number": 1,
+       "id": 62085,
+       "name": "试播集",
+       "overview": "沃尔特确诊癌症。",
+       "air_date": "2008-01-20",
+       "vote_average": 8.1,
+       "still_path": "/ydlY3iPfeOAvu8gVqrxPoMvzNCn.jpg",
+       "crew": [
+        {
+         "id": 66633,
+         "name": "Vince Gilligan",
+         "known_for_department": "Writing"
+        },
+        {
+         "id": 66634,
+         "name": "Vince Director",
+         "known_for_department": "Directing"
+        },
+        {
+         "id": null,
+         "name": null,
+         "known_for_department": "Directing"
+        }
+       ],
+       "guest_stars": [
+        {
+         "id": 92495,
+         "name": "John Koyama",
+         "known_for_department": "Acting",
+         "profile_path": "/uh4g85qbQGZZ0HH6IQI9fM9VUGS.png"
+        },
+        {
+         "id": 1,
+         "name": "Crew Only",
+         "known_for_department": "Crew"
+        },
+        {
+         "id": 2,
+         "name": "No Photo",
+         "known_for_department": "Acting"
+        }
+       ]
+      },
+      {
+       "episode_number": 2,
+       "id": "62086",
+       "name": null,
+       "overview": null,
+       "air_date": null,
+       "vote_average": 0,
+       "still_path": "/tjDNvbokPLtEnpFyFPyXMOd6Zr1.webp"
+      },
+      {
+       "episode_number": 3,
+       "id": "x",
+       "name": "第三集",
+       "air_date": "2008-02-10",
+       "vote_average": 7.0
+      },
+      {
+       "episode_number": 4,
+       "id": 0,
+       "name": "第四集",
+       "air_date": "2008"
+      },
+      "not-a-dict"
+     ]
+    }
+   },
+   "images": [
+    [
+     "season01-poster.jpg",
+     "https://image.tmdb.org/t/p/original/1BP4xYv9ZG4ZVHkL7ocOziBbSYH.jpg"
+    ]
+   ],
+   "calls": [
+    {
+     "language": "zh",
+     "method": "get_tv_season_detail",
+     "args": [
+      1396,
+      1
+     ]
+    }
+   ],
+   "media_after": {
+    "poster_path": null,
+    "backdrop_path": null,
+    "logo_path": null,
+    "logo_language": null
+   }
+  }
+ ],
+ "season_poster": [
+  {
+   "season": 0,
+   "info": {
+    "poster_path": "/a.jpg"
+   },
+   "name": "season-specials-poster.jpg",
+   "url": "https://image.tmdb.org/t/p/original/a.jpg"
+  },
+  {
+   "season": 1,
+   "info": {
+    "poster_path": "/b.png"
+   },
+   "name": "season01-poster.png",
+   "url": "https://image.tmdb.org/t/p/original/b.png"
+  },
+  {
+   "season": 9,
+   "info": {
+    "poster_path": "c"
+   },
+   "name": "season09-poster",
+   "url": "https://image.tmdb.org/t/p/original/c"
+  },
+  {
+   "season": 10,
+   "info": {
+    "poster_path": "/d.jpg"
+   },
+   "name": "season10-poster.jpg",
+   "url": "https://image.tmdb.org/t/p/original/d.jpg"
+  },
+  {
+   "season": 123,
+   "info": {
+    "poster_path": "/e.jpg"
+   },
+   "name": "season123-poster.jpg",
+   "url": "https://image.tmdb.org/t/p/original/e.jpg"
+  },
+  {
+   "season": -1,
+   "info": {
+    "poster_path": "/f"
+   },
+   "name": "season-1-poster",
+   "url": "https://image.tmdb.org/t/p/original/f"
+  },
+  {
+   "season": 2,
+   "info": {},
+   "name": "",
+   "url": ""
+  },
+  {
+   "season": 3,
+   "info": {
+    "poster_path": ""
+   },
+   "name": "",
+   "url": ""
+  }
+ ],
+ "pick": [
+  {
+   "images": [
+    {
+     "file_path": "/l_en.png",
+     "vote_average": 9,
+     "vote_count": 9,
+     "iso_639_1": "en"
+    },
+    {
+     "file_path": "/l_zh_tw.png",
+     "vote_average": 1,
+     "vote_count": 1,
+     "iso_639_1": "zh",
+     "iso_3166_1": "TW"
+    },
+    {
+     "file_path": "/l_zh_cn.svg",
+     "vote_average": 1,
+     "vote_count": 1,
+     "iso_639_1": "zh",
+     "iso_3166_1": "CN"
+    },
+    {
+     "file_path": "/l_ja.png",
+     "vote_average": 10,
+     "vote_count": 10,
+     "iso_639_1": "ja"
+    }
+   ],
+   "locale": null,
+   "result": {
+    "file_path": "/l_ja.png",
+    "vote_average": 10,
+    "vote_count": 10,
+    "iso_639_1": "ja"
+   }
+  },
+  {
+   "images": [
+    {
+     "file_path": "/l_en.png",
+     "vote_average": 9,
+     "vote_count": 9,
+     "iso_639_1": "en"
+    },
+    {
+     "file_path": "/l_zh_tw.png",
+     "vote_average": 1,
+     "vote_count": 1,
+     "iso_639_1": "zh",
+     "iso_3166_1": "TW"
+    },
+    {
+     "file_path": "/l_zh_cn.svg",
+     "vote_average": 1,
+     "vote_count": 1,
+     "iso_639_1": "zh",
+     "iso_3166_1": "CN"
+    },
+    {
+     "file_path": "/l_ja.png",
+     "vote_average": 10,
+     "vote_count": 10,
+     "iso_639_1": "ja"
+    }
+   ],
+   "locale": "zh",
+   "result": {
+    "file_path": "/l_zh_tw.png",
+    "vote_average": 1,
+    "vote_count": 1,
+    "iso_639_1": "zh",
+    "iso_3166_1": "TW"
+   }
+  },
+  {
+   "images": [
+    {
+     "file_path": "/l_en.png",
+     "vote_average": 9,
+     "vote_count": 9,
+     "iso_639_1": "en"
+    },
+    {
+     "file_path": "/l_zh_tw.png",
+     "vote_average": 1,
+     "vote_count": 1,
+     "iso_639_1": "zh",
+     "iso_3166_1": "TW"
+    },
+    {
+     "file_path": "/l_zh_cn.svg",
+     "vote_average": 1,
+     "vote_count": 1,
+     "iso_639_1": "zh",
+     "iso_3166_1": "CN"
+    },
+    {
+     "file_path": "/l_ja.png",
+     "vote_average": 10,
+     "vote_count": 10,
+     "iso_639_1": "ja"
+    }
+   ],
+   "locale": "zh-CN",
+   "result": {
+    "file_path": "/l_zh_cn.svg",
+    "vote_average": 1,
+    "vote_count": 1,
+    "iso_639_1": "zh",
+    "iso_3166_1": "CN"
+   }
+  },
+  {
+   "images": [
+    {
+     "file_path": "/l_en.png",
+     "vote_average": 9,
+     "vote_count": 9,
+     "iso_639_1": "en"
+    },
+    {
+     "file_path": "/l_zh_tw.png",
+     "vote_average": 1,
+     "vote_count": 1,
+     "iso_639_1": "zh",
+     "iso_3166_1": "TW"
+    },
+    {
+     "file_path": "/l_zh_cn.svg",
+     "vote_average": 1,
+     "vote_count": 1,
+     "iso_639_1": "zh",
+     "iso_3166_1": "CN"
+    },
+    {
+     "file_path": "/l_ja.png",
+     "vote_average": 10,
+     "vote_count": 10,
+     "iso_639_1": "ja"
+    }
+   ],
+   "locale": "zh_TW",
+   "result": {
+    "file_path": "/l_zh_tw.png",
+    "vote_average": 1,
+    "vote_count": 1,
+    "iso_639_1": "zh",
+    "iso_3166_1": "TW"
+   }
+  },
+  {
+   "images": [
+    {
+     "file_path": "/l_en.png",
+     "vote_average": 9,
+     "vote_count": 9,
+     "iso_639_1": "en"
+    },
+    {
+     "file_path": "/l_zh_tw.png",
+     "vote_average": 1,
+     "vote_count": 1,
+     "iso_639_1": "zh",
+     "iso_3166_1": "TW"
+    },
+    {
+     "file_path": "/l_zh_cn.svg",
+     "vote_average": 1,
+     "vote_count": 1,
+     "iso_639_1": "zh",
+     "iso_3166_1": "CN"
+    },
+    {
+     "file_path": "/l_ja.png",
+     "vote_average": 10,
+     "vote_count": 10,
+     "iso_639_1": "ja"
+    }
+   ],
+   "locale": " ZH - tw ",
+   "result": {
+    "file_path": "/l_zh_tw.png",
+    "vote_average": 1,
+    "vote_count": 1,
+    "iso_639_1": "zh",
+    "iso_3166_1": "TW"
+   }
+  },
+  {
+   "images": [
+    {
+     "file_path": "/l_en.png",
+     "vote_average": 9,
+     "vote_count": 9,
+     "iso_639_1": "en"
+    },
+    {
+     "file_path": "/l_zh_tw.png",
+     "vote_average": 1,
+     "vote_count": 1,
+     "iso_639_1": "zh",
+     "iso_3166_1": "TW"
+    },
+    {
+     "file_path": "/l_zh_cn.svg",
+     "vote_average": 1,
+     "vote_count": 1,
+     "iso_639_1": "zh",
+     "iso_3166_1": "CN"
+    },
+    {
+     "file_path": "/l_ja.png",
+     "vote_average": 10,
+     "vote_count": 10,
+     "iso_639_1": "ja"
+    }
+   ],
+   "locale": "fr",
+   "result": {
+    "file_path": "/l_en.png",
+    "vote_average": 9,
+    "vote_count": 9,
+    "iso_639_1": "en"
+   }
+  },
+  {
+   "images": [
+    {
+     "file_path": "/l_en.png",
+     "vote_average": 9,
+     "vote_count": 9,
+     "iso_639_1": "en"
+    },
+    {
+     "file_path": "/l_zh_tw.png",
+     "vote_average": 1,
+     "vote_count": 1,
+     "iso_639_1": "zh",
+     "iso_3166_1": "TW"
+    },
+    {
+     "file_path": "/l_zh_cn.svg",
+     "vote_average": 1,
+     "vote_count": 1,
+     "iso_639_1": "zh",
+     "iso_3166_1": "CN"
+    },
+    {
+     "file_path": "/l_ja.png",
+     "vote_average": 10,
+     "vote_count": 10,
+     "iso_639_1": "ja"
+    }
+   ],
+   "locale": "",
+   "result": {
+    "file_path": "/l_ja.png",
+    "vote_average": 10,
+    "vote_count": 10,
+    "iso_639_1": "ja"
+   }
+  },
+  {
+   "images": [
+    {
+     "file_path": "/p_low.jpg",
+     "vote_average": 5.1,
+     "vote_count": 3,
+     "iso_639_1": "en"
+    },
+    {
+     "file_path": "/p_high.jpg",
+     "vote_average": 5.3,
+     "vote_count": 1,
+     "iso_639_1": "zh"
+    },
+    {
+     "file_path": "/p_tie.jpg",
+     "vote_average": 5.3,
+     "vote_count": 1,
+     "iso_639_1": null
+    }
+   ],
+   "locale": "de",
+   "result": {
+    "file_path": "/p_tie.jpg",
+    "vote_average": 5.3,
+    "vote_count": 1,
+    "iso_639_1": null
+   }
+  },
+  {
+   "images": [
+    {
+     "file_path": "/a",
+     "iso_639_1": ""
+    },
+    {
+     "file_path": "/b",
+     "iso_639_1": "fr",
+     "vote_average": 9
+    }
+   ],
+   "locale": "zh",
+   "result": {
+    "file_path": "/a",
+    "iso_639_1": ""
+   }
+  },
+  {
+   "images": [
+    {
+     "file_path": "/a",
+     "vote_average": "7.5",
+     "vote_count": "3"
+    },
+    {
+     "file_path": "/b",
+     "vote_average": 7.5,
+     "vote_count": 4
+    }
+   ],
+   "locale": null,
+   "result": {
+    "file_path": "/b",
+    "vote_average": 7.5,
+    "vote_count": 4
+   }
+  },
+  {
+   "images": [],
+   "locale": "zh",
+   "result": null
+  },
+  {
+   "images": null,
+   "locale": "zh",
+   "result": null
+  }
+ ],
+ "process": [
+  {
+   "name": "fill_all",
+   "media": {
+    "type": "电影",
+    "title": "搏击俱乐部",
+    "original_title": "Fight Club",
+    "year": "1999",
+    "release_date": "1999-10-15",
+    "tmdb_id": 550,
+    "imdb_id": "tt0137523",
+    "media_source": "themoviedb",
+    "media_id": "550",
+    "overview": "一个患失眠症的白领遇到了肥皂商人泰勒……",
+    "vote_average": 8.4,
+    "runtime": 139,
+    "content_rating": "R",
+    "genres": [
+     {
+      "id": 18,
+      "name": "剧情"
+     },
+     {
+      "id": 53,
+      "name": "惊悚"
+     }
+    ],
+    "directors": [
+     {
+      "id": 7467,
+      "name": "大卫·芬奇",
+      "job": "Director"
+     }
+    ],
+    "actors": [
+     {
+      "id": 819,
+      "name": "Edward Norton",
+      "character": "The Narrator",
+      "profile_path": "/8nytsqL59SFJTVYVrN72k6qkGgJ.jpg"
+     },
+     {
+      "id": 287,
+      "name": "Brad Pitt",
+      "character": "Tyler Durden",
+      "profile_path": null
+     },
+     {
+      "id": 1283,
+      "name": "Helena Bonham Carter",
+      "role": "Marla Singer"
+     }
+    ],
+    "production_companies": [
+     {
+      "id": 508,
+      "name": "Regency Enterprises"
+     },
+     {
+      "id": 711,
+      "name": null
+     },
+     {
+      "id": 4700,
+      "name": "The Linson Company"
+     }
+    ],
+    "production_countries": [
+     {
+      "iso_3166_1": "US",
+      "name": "United States of America"
+     },
+     {
+      "iso_3166_1": "DE"
+     }
+    ]
+   },
+   "images": {
+    "id": 550,
+    "posters": [
+     {
+      "file_path": "/p_low.jpg",
+      "vote_average": 5.1,
+      "vote_count": 3,
+      "iso_639_1": "en"
+     },
+     {
+      "file_path": "/p_high.jpg",
+      "vote_average": 5.3,
+      "vote_count": 1,
+      "iso_639_1": "zh"
+     },
+     {
+      "file_path": "/p_tie.jpg",
+      "vote_average": 5.3,
+      "vote_count": 1,
+      "iso_639_1": null
+     }
+    ],
+    "backdrops": [
+     {
+      "file_path": "/b_a.jpg",
+      "vote_average": null,
+      "vote_count": null
+     },
+     {
+      "file_path": "/b_b.png",
+      "vote_average": 0,
+      "vote_count": 2
+     }
+    ],
+    "logos": [
+     {
+      "file_path": "/l_en.png",
+      "vote_average": 9,
+      "vote_count": 9,
+      "iso_639_1": "en"
+     },
+     {
+      "file_path": "/l_zh_tw.png",
+      "vote_average": 1,
+      "vote_count": 1,
+      "iso_639_1": "zh",
+      "iso_3166_1": "TW"
+     },
+     {
+      "file_path": "/l_zh_cn.svg",
+      "vote_average": 1,
+      "vote_count": 1,
+      "iso_639_1": "zh",
+      "iso_3166_1": "CN"
+     },
+     {
+      "file_path": "/l_ja.png",
+      "vote_average": 10,
+      "vote_count": 10,
+      "iso_639_1": "ja"
+     }
+    ]
+   },
+   "locale": "zh",
+   "media_after": {
+    "poster_path": "https://image.tmdb.org/t/p/original/p_high.jpg",
+    "backdrop_path": "https://image.tmdb.org/t/p/original/b_b.png",
+    "logo_path": "https://image.tmdb.org/t/p/original/l_zh_tw.png",
+    "logo_language": "zh-TW"
+   }
+  },
+  {
+   "name": "fill_all_zh_tw",
+   "media": {
+    "type": "电影",
+    "title": "搏击俱乐部",
+    "original_title": "Fight Club",
+    "year": "1999",
+    "release_date": "1999-10-15",
+    "tmdb_id": 550,
+    "imdb_id": "tt0137523",
+    "media_source": "themoviedb",
+    "media_id": "550",
+    "overview": "一个患失眠症的白领遇到了肥皂商人泰勒……",
+    "vote_average": 8.4,
+    "runtime": 139,
+    "content_rating": "R",
+    "genres": [
+     {
+      "id": 18,
+      "name": "剧情"
+     },
+     {
+      "id": 53,
+      "name": "惊悚"
+     }
+    ],
+    "directors": [
+     {
+      "id": 7467,
+      "name": "大卫·芬奇",
+      "job": "Director"
+     }
+    ],
+    "actors": [
+     {
+      "id": 819,
+      "name": "Edward Norton",
+      "character": "The Narrator",
+      "profile_path": "/8nytsqL59SFJTVYVrN72k6qkGgJ.jpg"
+     },
+     {
+      "id": 287,
+      "name": "Brad Pitt",
+      "character": "Tyler Durden",
+      "profile_path": null
+     },
+     {
+      "id": 1283,
+      "name": "Helena Bonham Carter",
+      "role": "Marla Singer"
+     }
+    ],
+    "production_companies": [
+     {
+      "id": 508,
+      "name": "Regency Enterprises"
+     },
+     {
+      "id": 711,
+      "name": null
+     },
+     {
+      "id": 4700,
+      "name": "The Linson Company"
+     }
+    ],
+    "production_countries": [
+     {
+      "iso_3166_1": "US",
+      "name": "United States of America"
+     },
+     {
+      "iso_3166_1": "DE"
+     }
+    ]
+   },
+   "images": {
+    "id": 550,
+    "posters": [
+     {
+      "file_path": "/p_low.jpg",
+      "vote_average": 5.1,
+      "vote_count": 3,
+      "iso_639_1": "en"
+     },
+     {
+      "file_path": "/p_high.jpg",
+      "vote_average": 5.3,
+      "vote_count": 1,
+      "iso_639_1": "zh"
+     },
+     {
+      "file_path": "/p_tie.jpg",
+      "vote_average": 5.3,
+      "vote_count": 1,
+      "iso_639_1": null
+     }
+    ],
+    "backdrops": [
+     {
+      "file_path": "/b_a.jpg",
+      "vote_average": null,
+      "vote_count": null
+     },
+     {
+      "file_path": "/b_b.png",
+      "vote_average": 0,
+      "vote_count": 2
+     }
+    ],
+    "logos": [
+     {
+      "file_path": "/l_en.png",
+      "vote_average": 9,
+      "vote_count": 9,
+      "iso_639_1": "en"
+     },
+     {
+      "file_path": "/l_zh_tw.png",
+      "vote_average": 1,
+      "vote_count": 1,
+      "iso_639_1": "zh",
+      "iso_3166_1": "TW"
+     },
+     {
+      "file_path": "/l_zh_cn.svg",
+      "vote_average": 1,
+      "vote_count": 1,
+      "iso_639_1": "zh",
+      "iso_3166_1": "CN"
+     },
+     {
+      "file_path": "/l_ja.png",
+      "vote_average": 10,
+      "vote_count": 10,
+      "iso_639_1": "ja"
+     }
+    ]
+   },
+   "locale": "zh-TW",
+   "media_after": {
+    "poster_path": "https://image.tmdb.org/t/p/original/p_high.jpg",
+    "backdrop_path": "https://image.tmdb.org/t/p/original/b_b.png",
+    "logo_path": "https://image.tmdb.org/t/p/original/l_zh_tw.png",
+    "logo_language": "zh-TW"
+   }
+  },
+  {
+   "name": "fill_all_empty_locale",
+   "media": {
+    "type": "电影",
+    "title": "搏击俱乐部",
+    "original_title": "Fight Club",
+    "year": "1999",
+    "release_date": "1999-10-15",
+    "tmdb_id": 550,
+    "imdb_id": "tt0137523",
+    "media_source": "themoviedb",
+    "media_id": "550",
+    "overview": "一个患失眠症的白领遇到了肥皂商人泰勒……",
+    "vote_average": 8.4,
+    "runtime": 139,
+    "content_rating": "R",
+    "genres": [
+     {
+      "id": 18,
+      "name": "剧情"
+     },
+     {
+      "id": 53,
+      "name": "惊悚"
+     }
+    ],
+    "directors": [
+     {
+      "id": 7467,
+      "name": "大卫·芬奇",
+      "job": "Director"
+     }
+    ],
+    "actors": [
+     {
+      "id": 819,
+      "name": "Edward Norton",
+      "character": "The Narrator",
+      "profile_path": "/8nytsqL59SFJTVYVrN72k6qkGgJ.jpg"
+     },
+     {
+      "id": 287,
+      "name": "Brad Pitt",
+      "character": "Tyler Durden",
+      "profile_path": null
+     },
+     {
+      "id": 1283,
+      "name": "Helena Bonham Carter",
+      "role": "Marla Singer"
+     }
+    ],
+    "production_companies": [
+     {
+      "id": 508,
+      "name": "Regency Enterprises"
+     },
+     {
+      "id": 711,
+      "name": null
+     },
+     {
+      "id": 4700,
+      "name": "The Linson Company"
+     }
+    ],
+    "production_countries": [
+     {
+      "iso_3166_1": "US",
+      "name": "United States of America"
+     },
+     {
+      "iso_3166_1": "DE"
+     }
+    ]
+   },
+   "images": {
+    "id": 550,
+    "posters": [
+     {
+      "file_path": "/p_low.jpg",
+      "vote_average": 5.1,
+      "vote_count": 3,
+      "iso_639_1": "en"
+     },
+     {
+      "file_path": "/p_high.jpg",
+      "vote_average": 5.3,
+      "vote_count": 1,
+      "iso_639_1": "zh"
+     },
+     {
+      "file_path": "/p_tie.jpg",
+      "vote_average": 5.3,
+      "vote_count": 1,
+      "iso_639_1": null
+     }
+    ],
+    "backdrops": [
+     {
+      "file_path": "/b_a.jpg",
+      "vote_average": null,
+      "vote_count": null
+     },
+     {
+      "file_path": "/b_b.png",
+      "vote_average": 0,
+      "vote_count": 2
+     }
+    ],
+    "logos": [
+     {
+      "file_path": "/l_en.png",
+      "vote_average": 9,
+      "vote_count": 9,
+      "iso_639_1": "en"
+     },
+     {
+      "file_path": "/l_zh_tw.png",
+      "vote_average": 1,
+      "vote_count": 1,
+      "iso_639_1": "zh",
+      "iso_3166_1": "TW"
+     },
+     {
+      "file_path": "/l_zh_cn.svg",
+      "vote_average": 1,
+      "vote_count": 1,
+      "iso_639_1": "zh",
+      "iso_3166_1": "CN"
+     },
+     {
+      "file_path": "/l_ja.png",
+      "vote_average": 10,
+      "vote_count": 10,
+      "iso_639_1": "ja"
+     }
+    ]
+   },
+   "locale": " ",
+   "media_after": {
+    "poster_path": "https://image.tmdb.org/t/p/original/p_high.jpg",
+    "backdrop_path": "https://image.tmdb.org/t/p/original/b_b.png",
+    "logo_path": "https://image.tmdb.org/t/p/original/l_zh_cn.svg",
+    "logo_language": "zh-CN"
+   }
+  },
+  {
+   "name": "keep_existing",
+   "media": {
+    "type": "电影",
+    "title": "搏击俱乐部",
+    "original_title": "Fight Club",
+    "year": "1999",
+    "release_date": "1999-10-15",
+    "tmdb_id": 550,
+    "imdb_id": "tt0137523",
+    "media_source": "themoviedb",
+    "media_id": "550",
+    "overview": "一个患失眠症的白领遇到了肥皂商人泰勒……",
+    "vote_average": 8.4,
+    "runtime": 139,
+    "content_rating": "R",
+    "genres": [
+     {
+      "id": 18,
+      "name": "剧情"
+     },
+     {
+      "id": 53,
+      "name": "惊悚"
+     }
+    ],
+    "directors": [
+     {
+      "id": 7467,
+      "name": "大卫·芬奇",
+      "job": "Director"
+     }
+    ],
+    "actors": [
+     {
+      "id": 819,
+      "name": "Edward Norton",
+      "character": "The Narrator",
+      "profile_path": "/8nytsqL59SFJTVYVrN72k6qkGgJ.jpg"
+     },
+     {
+      "id": 287,
+      "name": "Brad Pitt",
+      "character": "Tyler Durden",
+      "profile_path": null
+     },
+     {
+      "id": 1283,
+      "name": "Helena Bonham Carter",
+      "role": "Marla Singer"
+     }
+    ],
+    "production_companies": [
+     {
+      "id": 508,
+      "name": "Regency Enterprises"
+     },
+     {
+      "id": 711,
+      "name": null
+     },
+     {
+      "id": 4700,
+      "name": "The Linson Company"
+     }
+    ],
+    "production_countries": [
+     {
+      "iso_3166_1": "US",
+      "name": "United States of America"
+     },
+     {
+      "iso_3166_1": "DE"
+     }
+    ],
+    "poster_path": "P",
+    "backdrop_path": "B",
+    "logo_path": "L",
+    "logo_language": "x"
+   },
+   "images": {
+    "id": 550,
+    "posters": [
+     {
+      "file_path": "/p_low.jpg",
+      "vote_average": 5.1,
+      "vote_count": 3,
+      "iso_639_1": "en"
+     },
+     {
+      "file_path": "/p_high.jpg",
+      "vote_average": 5.3,
+      "vote_count": 1,
+      "iso_639_1": "zh"
+     },
+     {
+      "file_path": "/p_tie.jpg",
+      "vote_average": 5.3,
+      "vote_count": 1,
+      "iso_639_1": null
+     }
+    ],
+    "backdrops": [
+     {
+      "file_path": "/b_a.jpg",
+      "vote_average": null,
+      "vote_count": null
+     },
+     {
+      "file_path": "/b_b.png",
+      "vote_average": 0,
+      "vote_count": 2
+     }
+    ],
+    "logos": [
+     {
+      "file_path": "/l_en.png",
+      "vote_average": 9,
+      "vote_count": 9,
+      "iso_639_1": "en"
+     },
+     {
+      "file_path": "/l_zh_tw.png",
+      "vote_average": 1,
+      "vote_count": 1,
+      "iso_639_1": "zh",
+      "iso_3166_1": "TW"
+     },
+     {
+      "file_path": "/l_zh_cn.svg",
+      "vote_average": 1,
+      "vote_count": 1,
+      "iso_639_1": "zh",
+      "iso_3166_1": "CN"
+     },
+     {
+      "file_path": "/l_ja.png",
+      "vote_average": 10,
+      "vote_count": 10,
+      "iso_639_1": "ja"
+     }
+    ]
+   },
+   "locale": "zh",
+   "media_after": {
+    "poster_path": "P",
+    "backdrop_path": "B",
+    "logo_path": "L",
+    "logo_language": "x"
+   }
+  },
+  {
+   "name": "list_payload",
+   "media": {
+    "type": "电影",
+    "title": "搏击俱乐部",
+    "original_title": "Fight Club",
+    "year": "1999",
+    "release_date": "1999-10-15",
+    "tmdb_id": 550,
+    "imdb_id": "tt0137523",
+    "media_source": "themoviedb",
+    "media_id": "550",
+    "overview": "一个患失眠症的白领遇到了肥皂商人泰勒……",
+    "vote_average": 8.4,
+    "runtime": 139,
+    "content_rating": "R",
+    "genres": [
+     {
+      "id": 18,
+      "name": "剧情"
+     },
+     {
+      "id": 53,
+      "name": "惊悚"
+     }
+    ],
+    "directors": [
+     {
+      "id": 7467,
+      "name": "大卫·芬奇",
+      "job": "Director"
+     }
+    ],
+    "actors": [
+     {
+      "id": 819,
+      "name": "Edward Norton",
+      "character": "The Narrator",
+      "profile_path": "/8nytsqL59SFJTVYVrN72k6qkGgJ.jpg"
+     },
+     {
+      "id": 287,
+      "name": "Brad Pitt",
+      "character": "Tyler Durden",
+      "profile_path": null
+     },
+     {
+      "id": 1283,
+      "name": "Helena Bonham Carter",
+      "role": "Marla Singer"
+     }
+    ],
+    "production_companies": [
+     {
+      "id": 508,
+      "name": "Regency Enterprises"
+     },
+     {
+      "id": 711,
+      "name": null
+     },
+     {
+      "id": 4700,
+      "name": "The Linson Company"
+     }
+    ],
+    "production_countries": [
+     {
+      "iso_3166_1": "US",
+      "name": "United States of America"
+     },
+     {
+      "iso_3166_1": "DE"
+     }
+    ]
+   },
+   "images": [
+    {
+     "id": 550,
+     "posters": [
+      {
+       "file_path": "/p_low.jpg",
+       "vote_average": 5.1,
+       "vote_count": 3,
+       "iso_639_1": "en"
+      },
+      {
+       "file_path": "/p_high.jpg",
+       "vote_average": 5.3,
+       "vote_count": 1,
+       "iso_639_1": "zh"
+      },
+      {
+       "file_path": "/p_tie.jpg",
+       "vote_average": 5.3,
+       "vote_count": 1,
+       "iso_639_1": null
+      }
+     ],
+     "backdrops": [
+      {
+       "file_path": "/b_a.jpg",
+       "vote_average": null,
+       "vote_count": null
+      },
+      {
+       "file_path": "/b_b.png",
+       "vote_average": 0,
+       "vote_count": 2
+      }
+     ],
+     "logos": [
+      {
+       "file_path": "/l_en.png",
+       "vote_average": 9,
+       "vote_count": 9,
+       "iso_639_1": "en"
+      },
+      {
+       "file_path": "/l_zh_tw.png",
+       "vote_average": 1,
+       "vote_count": 1,
+       "iso_639_1": "zh",
+       "iso_3166_1": "TW"
+      },
+      {
+       "file_path": "/l_zh_cn.svg",
+       "vote_average": 1,
+       "vote_count": 1,
+       "iso_639_1": "zh",
+       "iso_3166_1": "CN"
+      },
+      {
+       "file_path": "/l_ja.png",
+       "vote_average": 10,
+       "vote_count": 10,
+       "iso_639_1": "ja"
+      }
+     ]
+    },
+    {}
+   ],
+   "locale": "en",
+   "media_after": {
+    "poster_path": "https://image.tmdb.org/t/p/original/p_low.jpg",
+    "backdrop_path": "https://image.tmdb.org/t/p/original/b_b.png",
+    "logo_path": "https://image.tmdb.org/t/p/original/l_en.png",
+    "logo_language": "en"
+   }
+  },
+  {
+   "name": "logo_language_only_lang",
+   "media": {
+    "type": "电影",
+    "title": "搏击俱乐部",
+    "original_title": "Fight Club",
+    "year": "1999",
+    "release_date": "1999-10-15",
+    "tmdb_id": 550,
+    "imdb_id": "tt0137523",
+    "media_source": "themoviedb",
+    "media_id": "550",
+    "overview": "一个患失眠症的白领遇到了肥皂商人泰勒……",
+    "vote_average": 8.4,
+    "runtime": 139,
+    "content_rating": "R",
+    "genres": [
+     {
+      "id": 18,
+      "name": "剧情"
+     },
+     {
+      "id": 53,
+      "name": "惊悚"
+     }
+    ],
+    "directors": [
+     {
+      "id": 7467,
+      "name": "大卫·芬奇",
+      "job": "Director"
+     }
+    ],
+    "actors": [
+     {
+      "id": 819,
+      "name": "Edward Norton",
+      "character": "The Narrator",
+      "profile_path": "/8nytsqL59SFJTVYVrN72k6qkGgJ.jpg"
+     },
+     {
+      "id": 287,
+      "name": "Brad Pitt",
+      "character": "Tyler Durden",
+      "profile_path": null
+     },
+     {
+      "id": 1283,
+      "name": "Helena Bonham Carter",
+      "role": "Marla Singer"
+     }
+    ],
+    "production_companies": [
+     {
+      "id": 508,
+      "name": "Regency Enterprises"
+     },
+     {
+      "id": 711,
+      "name": null
+     },
+     {
+      "id": 4700,
+      "name": "The Linson Company"
+     }
+    ],
+    "production_countries": [
+     {
+      "iso_3166_1": "US",
+      "name": "United States of America"
+     },
+     {
+      "iso_3166_1": "DE"
+     }
+    ]
+   },
+   "images": {
+    "logos": [
+     {
+      "file_path": "/l.png",
+      "iso_639_1": "EN"
+     }
+    ]
+   },
+   "locale": "en",
+   "media_after": {
+    "poster_path": null,
+    "backdrop_path": null,
+    "logo_path": "https://image.tmdb.org/t/p/original/l.png",
+    "logo_language": "en"
+   }
+  },
+  {
+   "name": "logo_without_language",
+   "media": {
+    "type": "电影",
+    "title": "搏击俱乐部",
+    "original_title": "Fight Club",
+    "year": "1999",
+    "release_date": "1999-10-15",
+    "tmdb_id": 550,
+    "imdb_id": "tt0137523",
+    "media_source": "themoviedb",
+    "media_id": "550",
+    "overview": "一个患失眠症的白领遇到了肥皂商人泰勒……",
+    "vote_average": 8.4,
+    "runtime": 139,
+    "content_rating": "R",
+    "genres": [
+     {
+      "id": 18,
+      "name": "剧情"
+     },
+     {
+      "id": 53,
+      "name": "惊悚"
+     }
+    ],
+    "directors": [
+     {
+      "id": 7467,
+      "name": "大卫·芬奇",
+      "job": "Director"
+     }
+    ],
+    "actors": [
+     {
+      "id": 819,
+      "name": "Edward Norton",
+      "character": "The Narrator",
+      "profile_path": "/8nytsqL59SFJTVYVrN72k6qkGgJ.jpg"
+     },
+     {
+      "id": 287,
+      "name": "Brad Pitt",
+      "character": "Tyler Durden",
+      "profile_path": null
+     },
+     {
+      "id": 1283,
+      "name": "Helena Bonham Carter",
+      "role": "Marla Singer"
+     }
+    ],
+    "production_companies": [
+     {
+      "id": 508,
+      "name": "Regency Enterprises"
+     },
+     {
+      "id": 711,
+      "name": null
+     },
+     {
+      "id": 4700,
+      "name": "The Linson Company"
+     }
+    ],
+    "production_countries": [
+     {
+      "iso_3166_1": "US",
+      "name": "United States of America"
+     },
+     {
+      "iso_3166_1": "DE"
+     }
+    ]
+   },
+   "images": {
+    "logos": [
+     {
+      "file_path": "/l.png",
+      "iso_3166_1": "US"
+     }
+    ]
+   },
+   "locale": "en",
+   "media_after": {
+    "poster_path": null,
+    "backdrop_path": null,
+    "logo_path": "https://image.tmdb.org/t/p/original/l.png",
+    "logo_language": null
+   }
+  },
+  {
+   "name": "logo_without_path",
+   "media": {
+    "type": "电影",
+    "title": "搏击俱乐部",
+    "original_title": "Fight Club",
+    "year": "1999",
+    "release_date": "1999-10-15",
+    "tmdb_id": 550,
+    "imdb_id": "tt0137523",
+    "media_source": "themoviedb",
+    "media_id": "550",
+    "overview": "一个患失眠症的白领遇到了肥皂商人泰勒……",
+    "vote_average": 8.4,
+    "runtime": 139,
+    "content_rating": "R",
+    "genres": [
+     {
+      "id": 18,
+      "name": "剧情"
+     },
+     {
+      "id": 53,
+      "name": "惊悚"
+     }
+    ],
+    "directors": [
+     {
+      "id": 7467,
+      "name": "大卫·芬奇",
+      "job": "Director"
+     }
+    ],
+    "actors": [
+     {
+      "id": 819,
+      "name": "Edward Norton",
+      "character": "The Narrator",
+      "profile_path": "/8nytsqL59SFJTVYVrN72k6qkGgJ.jpg"
+     },
+     {
+      "id": 287,
+      "name": "Brad Pitt",
+      "character": "Tyler Durden",
+      "profile_path": null
+     },
+     {
+      "id": 1283,
+      "name": "Helena Bonham Carter",
+      "role": "Marla Singer"
+     }
+    ],
+    "production_companies": [
+     {
+      "id": 508,
+      "name": "Regency Enterprises"
+     },
+     {
+      "id": 711,
+      "name": null
+     },
+     {
+      "id": 4700,
+      "name": "The Linson Company"
+     }
+    ],
+    "production_countries": [
+     {
+      "iso_3166_1": "US",
+      "name": "United States of America"
+     },
+     {
+      "iso_3166_1": "DE"
+     }
+    ]
+   },
+   "images": {
+    "logos": [
+     {
+      "iso_639_1": "en"
+     }
+    ]
+   },
+   "locale": "en",
+   "media_after": {
+    "poster_path": null,
+    "backdrop_path": null,
+    "logo_path": null,
+    "logo_language": null
+   }
+  }
+ ],
+ "obtain": [
+  {
+   "name": "tmdb_movie",
+   "module": "tmdb",
+   "media": {
+    "type": "电影",
+    "title": "搏击俱乐部",
+    "original_title": "Fight Club",
+    "year": "1999",
+    "release_date": "1999-10-15",
+    "tmdb_id": 550,
+    "imdb_id": "tt0137523",
+    "media_source": "themoviedb",
+    "media_id": "550",
+    "overview": "一个患失眠症的白领遇到了肥皂商人泰勒……",
+    "vote_average": 8.4,
+    "runtime": 139,
+    "content_rating": "R",
+    "genres": [
+     {
+      "id": 18,
+      "name": "剧情"
+     },
+     {
+      "id": 53,
+      "name": "惊悚"
+     }
+    ],
+    "directors": [
+     {
+      "id": 7467,
+      "name": "大卫·芬奇",
+      "job": "Director"
+     }
+    ],
+    "actors": [
+     {
+      "id": 819,
+      "name": "Edward Norton",
+      "character": "The Narrator",
+      "profile_path": "/8nytsqL59SFJTVYVrN72k6qkGgJ.jpg"
+     },
+     {
+      "id": 287,
+      "name": "Brad Pitt",
+      "character": "Tyler Durden",
+      "profile_path": null
+     },
+     {
+      "id": 1283,
+      "name": "Helena Bonham Carter",
+      "role": "Marla Singer"
+     }
+    ],
+    "production_companies": [
+     {
+      "id": 508,
+      "name": "Regency Enterprises"
+     },
+     {
+      "id": 711,
+      "name": null
+     },
+     {
+      "id": 4700,
+      "name": "The Linson Company"
+     }
+    ],
+    "production_countries": [
+     {
+      "iso_3166_1": "US",
+      "name": "United States of America"
+     },
+     {
+      "iso_3166_1": "DE"
+     }
+    ]
+   },
+   "responses": {
+    "get_movie_images": {
+     "id": 550,
+     "posters": [
+      {
+       "file_path": "/p_low.jpg",
+       "vote_average": 5.1,
+       "vote_count": 3,
+       "iso_639_1": "en"
+      },
+      {
+       "file_path": "/p_high.jpg",
+       "vote_average": 5.3,
+       "vote_count": 1,
+       "iso_639_1": "zh"
+      },
+      {
+       "file_path": "/p_tie.jpg",
+       "vote_average": 5.3,
+       "vote_count": 1,
+       "iso_639_1": null
+      }
+     ],
+     "backdrops": [
+      {
+       "file_path": "/b_a.jpg",
+       "vote_average": null,
+       "vote_count": null
+      },
+      {
+       "file_path": "/b_b.png",
+       "vote_average": 0,
+       "vote_count": 2
+      }
+     ],
+     "logos": [
+      {
+       "file_path": "/l_en.png",
+       "vote_average": 9,
+       "vote_count": 9,
+       "iso_639_1": "en"
+      },
+      {
+       "file_path": "/l_zh_tw.png",
+       "vote_average": 1,
+       "vote_count": 1,
+       "iso_639_1": "zh",
+       "iso_3166_1": "TW"
+      },
+      {
+       "file_path": "/l_zh_cn.svg",
+       "vote_average": 1,
+       "vote_count": 1,
+       "iso_639_1": "zh",
+       "iso_3166_1": "CN"
+      },
+      {
+       "file_path": "/l_ja.png",
+       "vote_average": 10,
+       "vote_count": 10,
+       "iso_639_1": "ja"
+      }
+     ]
+    }
+   },
+   "returned_same": true,
+   "calls": [
+    {
+     "language": "zh",
+     "method": "get_movie_images",
+     "args": [
+      550,
+      null
+     ]
+    }
+   ],
+   "media_after": {
+    "poster_path": "https://image.tmdb.org/t/p/original/p_high.jpg",
+    "backdrop_path": "https://image.tmdb.org/t/p/original/b_b.png",
+    "logo_path": "https://image.tmdb.org/t/p/original/l_zh_tw.png",
+    "logo_language": "zh-TW"
+   }
+  },
+  {
+   "name": "tmdb_tv",
+   "module": "tmdb",
+   "media": {
+    "type": "电视剧",
+    "title": "绝命毒师",
+    "original_title": "Breaking Bad",
+    "year": "2008",
+    "release_date": "2008-01-20",
+    "tmdb_id": 1396,
+    "tvdb_id": 81189,
+    "imdb_id": "tt0903747",
+    "media_source": "themoviedb",
+    "media_id": "1396",
+    "overview": "高中化学老师沃尔特·怀特……",
+    "vote_average": 8.9,
+    "runtime": null,
+    "content_rating": "TV-MA",
+    "genres": [
+     {
+      "id": 18,
+      "name": "剧情"
+     },
+     {
+      "id": 80,
+      "name": "犯罪"
+     }
+    ],
+    "directors": [],
+    "actors": [
+     {
+      "id": 17419,
+      "name": "Bryan Cranston",
+      "character": "Walter White",
+      "profile_path": "/7Jahy5LZX2Fo8fGJltMreAI49hC.jpg"
+     }
+    ],
+    "production_companies": [
+     {
+      "id": 11073,
+      "name": "Sony Pictures Television Studios"
+     }
+    ],
+    "production_countries": [
+     {
+      "name": "United States of America"
+     }
+    ],
+    "original_language": "en"
+   },
+   "responses": {
+    "get_tv_images": {
+     "id": 550,
+     "posters": [
+      {
+       "file_path": "/p_low.jpg",
+       "vote_average": 5.1,
+       "vote_count": 3,
+       "iso_639_1": "en"
+      },
+      {
+       "file_path": "/p_high.jpg",
+       "vote_average": 5.3,
+       "vote_count": 1,
+       "iso_639_1": "zh"
+      },
+      {
+       "file_path": "/p_tie.jpg",
+       "vote_average": 5.3,
+       "vote_count": 1,
+       "iso_639_1": null
+      }
+     ],
+     "backdrops": [
+      {
+       "file_path": "/b_a.jpg",
+       "vote_average": null,
+       "vote_count": null
+      },
+      {
+       "file_path": "/b_b.png",
+       "vote_average": 0,
+       "vote_count": 2
+      }
+     ],
+     "logos": [
+      {
+       "file_path": "/l_en.png",
+       "vote_average": 9,
+       "vote_count": 9,
+       "iso_639_1": "en"
+      },
+      {
+       "file_path": "/l_zh_tw.png",
+       "vote_average": 1,
+       "vote_count": 1,
+       "iso_639_1": "zh",
+       "iso_3166_1": "TW"
+      },
+      {
+       "file_path": "/l_zh_cn.svg",
+       "vote_average": 1,
+       "vote_count": 1,
+       "iso_639_1": "zh",
+       "iso_3166_1": "CN"
+      },
+      {
+       "file_path": "/l_ja.png",
+       "vote_average": 10,
+       "vote_count": 10,
+       "iso_639_1": "ja"
+      }
+     ]
+    }
+   },
+   "returned_same": true,
+   "calls": [
+    {
+     "language": "zh",
+     "method": "get_tv_images",
+     "args": [
+      1396,
+      "en"
+     ]
+    }
+   ],
+   "media_after": {
+    "poster_path": "https://image.tmdb.org/t/p/original/p_high.jpg",
+    "backdrop_path": "https://image.tmdb.org/t/p/original/b_b.png",
+    "logo_path": "https://image.tmdb.org/t/p/original/l_zh_tw.png",
+    "logo_language": "zh-TW"
+   }
+  },
+  {
+   "name": "tmdb_all_present",
+   "module": "tmdb",
+   "media": {
+    "type": "电影",
+    "title": "搏击俱乐部",
+    "original_title": "Fight Club",
+    "year": "1999",
+    "release_date": "1999-10-15",
+    "tmdb_id": 550,
+    "imdb_id": "tt0137523",
+    "media_source": "themoviedb",
+    "media_id": "550",
+    "overview": "一个患失眠症的白领遇到了肥皂商人泰勒……",
+    "vote_average": 8.4,
+    "runtime": 139,
+    "content_rating": "R",
+    "genres": [
+     {
+      "id": 18,
+      "name": "剧情"
+     },
+     {
+      "id": 53,
+      "name": "惊悚"
+     }
+    ],
+    "directors": [
+     {
+      "id": 7467,
+      "name": "大卫·芬奇",
+      "job": "Director"
+     }
+    ],
+    "actors": [
+     {
+      "id": 819,
+      "name": "Edward Norton",
+      "character": "The Narrator",
+      "profile_path": "/8nytsqL59SFJTVYVrN72k6qkGgJ.jpg"
+     },
+     {
+      "id": 287,
+      "name": "Brad Pitt",
+      "character": "Tyler Durden",
+      "profile_path": null
+     },
+     {
+      "id": 1283,
+      "name": "Helena Bonham Carter",
+      "role": "Marla Singer"
+     }
+    ],
+    "production_companies": [
+     {
+      "id": 508,
+      "name": "Regency Enterprises"
+     },
+     {
+      "id": 711,
+      "name": null
+     },
+     {
+      "id": 4700,
+      "name": "The Linson Company"
+     }
+    ],
+    "production_countries": [
+     {
+      "iso_3166_1": "US",
+      "name": "United States of America"
+     },
+     {
+      "iso_3166_1": "DE"
+     }
+    ],
+    "poster_path": "p",
+    "backdrop_path": "b",
+    "logo_path": "l"
+   },
+   "returned_same": true,
+   "calls": [],
+   "media_after": {
+    "poster_path": "p",
+    "backdrop_path": "b",
+    "logo_path": "l",
+    "logo_language": null
+   }
+  },
+  {
+   "name": "tmdb_no_tmdbid",
+   "module": "tmdb",
+   "media": {
+    "type": "电影",
+    "title": "搏击俱乐部",
+    "original_title": "Fight Club",
+    "year": "1999",
+    "release_date": "1999-10-15",
+    "tmdb_id": null,
+    "imdb_id": "tt0137523",
+    "media_source": "themoviedb",
+    "media_id": "550",
+    "overview": "一个患失眠症的白领遇到了肥皂商人泰勒……",
+    "vote_average": 8.4,
+    "runtime": 139,
+    "content_rating": "R",
+    "genres": [
+     {
+      "id": 18,
+      "name": "剧情"
+     },
+     {
+      "id": 53,
+      "name": "惊悚"
+     }
+    ],
+    "directors": [
+     {
+      "id": 7467,
+      "name": "大卫·芬奇",
+      "job": "Director"
+     }
+    ],
+    "actors": [
+     {
+      "id": 819,
+      "name": "Edward Norton",
+      "character": "The Narrator",
+      "profile_path": "/8nytsqL59SFJTVYVrN72k6qkGgJ.jpg"
+     },
+     {
+      "id": 287,
+      "name": "Brad Pitt",
+      "character": "Tyler Durden",
+      "profile_path": null
+     },
+     {
+      "id": 1283,
+      "name": "Helena Bonham Carter",
+      "role": "Marla Singer"
+     }
+    ],
+    "production_companies": [
+     {
+      "id": 508,
+      "name": "Regency Enterprises"
+     },
+     {
+      "id": 711,
+      "name": null
+     },
+     {
+      "id": 4700,
+      "name": "The Linson Company"
+     }
+    ],
+    "production_countries": [
+     {
+      "iso_3166_1": "US",
+      "name": "United States of America"
+     },
+     {
+      "iso_3166_1": "DE"
+     }
+    ]
+   },
+   "returned_same": true,
+   "calls": [],
+   "media_after": {
+    "poster_path": null,
+    "backdrop_path": null,
+    "logo_path": null,
+    "logo_language": null
+   }
+  },
+  {
+   "name": "tmdb_other_source",
+   "module": "tmdb",
+   "media": {
+    "type": "电影",
+    "title": "沙丘",
+    "year": "2021",
+    "release_date": "2021-10-22",
+    "douban_id": "3001114",
+    "media_source": "douban",
+    "media_id": "3001114",
+    "overview": "保罗·厄崔迪……",
+    "vote_average": 7.7,
+    "directors": [
+     {
+      "name": "丹尼斯·维伦纽瓦",
+      "id": "1003499"
+     }
+    ],
+    "actors": [
+     {
+      "name": "提莫西·查拉梅",
+      "character": "Paul",
+      "avatar": {
+       "normal": "https://img1.doubanio.com/a.jpg"
+      },
+      "url": "https://movie.douban.com/celebrity/1/"
+     },
+     {
+      "name": "丽贝卡·弗格森",
+      "role": "Jessica",
+      "avatar": {},
+      "url": null
+     }
+    ],
+    "tmdb_id": 1
+   },
+   "settings": {
+    "RECOGNIZE_SOURCE": "douban"
+   },
+   "returned_same": true,
+   "calls": [],
+   "media_after": {
+    "poster_path": null,
+    "backdrop_path": null,
+    "logo_path": null,
+    "logo_language": null
+   }
+  },
+  {
+   "name": "tmdb_other_source_recognize_tmdb",
+   "module": "tmdb",
+   "media": {
+    "type": "电影",
+    "title": "沙丘",
+    "year": "2021",
+    "release_date": "2021-10-22",
+    "douban_id": "3001114",
+    "media_source": "douban",
+    "media_id": "3001114",
+    "overview": "保罗·厄崔迪……",
+    "vote_average": 7.7,
+    "directors": [
+     {
+      "name": "丹尼斯·维伦纽瓦",
+      "id": "1003499"
+     }
+    ],
+    "actors": [
+     {
+      "name": "提莫西·查拉梅",
+      "character": "Paul",
+      "avatar": {
+       "normal": "https://img1.doubanio.com/a.jpg"
+      },
+      "url": "https://movie.douban.com/celebrity/1/"
+     },
+     {
+      "name": "丽贝卡·弗格森",
+      "role": "Jessica",
+      "avatar": {},
+      "url": null
+     }
+    ],
+    "tmdb_id": 1
+   },
+   "responses": {
+    "get_movie_images": {}
+   },
+   "returned_same": true,
+   "calls": [
+    {
+     "language": "zh",
+     "method": "get_movie_images",
+     "args": [
+      1,
+      null
+     ]
+    }
+   ],
+   "media_after": {
+    "poster_path": null,
+    "backdrop_path": null,
+    "logo_path": null,
+    "logo_language": null
+   }
+  },
+  {
+   "name": "douban_movie",
+   "module": "douban",
+   "media": {
+    "type": "电影",
+    "title": "沙丘",
+    "year": "2021",
+    "release_date": "2021-10-22",
+    "douban_id": "3001114",
+    "media_source": "douban",
+    "media_id": "3001114",
+    "overview": "保罗·厄崔迪……",
+    "vote_average": 7.7,
+    "directors": [
+     {
+      "name": "丹尼斯·维伦纽瓦",
+      "id": "1003499"
+     }
+    ],
+    "actors": [
+     {
+      "name": "提莫西·查拉梅",
+      "character": "Paul",
+      "avatar": {
+       "normal": "https://img1.doubanio.com/a.jpg"
+      },
+      "url": "https://movie.douban.com/celebrity/1/"
+     },
+     {
+      "name": "丽贝卡·弗格森",
+      "role": "Jessica",
+      "avatar": {},
+      "url": null
+     }
+    ]
+   },
+   "settings": {
+    "RECOGNIZE_SOURCE": "douban"
+   },
+   "responses": {
+    "movie_photos": {
+     "photos": [
+      {
+       "image": {
+        "large": {
+         "url": "https://img9.doubanio.com/p1.jpg"
+        }
+       }
+      },
+      {
+       "image": {
+        "large": {
+         "url": "https://img9.doubanio.com/p2.jpg"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "returned_same": true,
+   "calls": [
+    {
+     "language": null,
+     "method": "movie_photos",
+     "args": [
+      "3001114"
+     ]
+    }
+   ],
+   "media_after": {
+    "poster_path": null,
+    "backdrop_path": "https://img9.doubanio.com/p1.jpg",
+    "logo_path": null,
+    "logo_language": null
+   }
+  },
+  {
+   "name": "douban_tv_media_source",
+   "module": "douban",
+   "media": {
+    "type": "电视剧",
+    "title": "沙丘",
+    "year": "2021",
+    "release_date": "2021-10-22",
+    "douban_id": "3001114",
+    "media_source": "douban",
+    "media_id": "3001114",
+    "overview": "保罗·厄崔迪……",
+    "vote_average": 7.7,
+    "directors": [
+     {
+      "name": "丹尼斯·维伦纽瓦",
+      "id": "1003499"
+     }
+    ],
+    "actors": [
+     {
+      "name": "提莫西·查拉梅",
+      "character": "Paul",
+      "avatar": {
+       "normal": "https://img1.doubanio.com/a.jpg"
+      },
+      "url": "https://movie.douban.com/celebrity/1/"
+     },
+     {
+      "name": "丽贝卡·弗格森",
+      "role": "Jessica",
+      "avatar": {},
+      "url": null
+     }
+    ]
+   },
+   "responses": {
+    "tv_photos": {
+     "photos": [
+      {
+       "image": {}
+      }
+     ]
+    }
+   },
+   "returned_same": true,
+   "calls": [
+    {
+     "language": null,
+     "method": "tv_photos",
+     "args": [
+      "3001114"
+     ]
+    }
+   ],
+   "media_after": {
+    "poster_path": null,
+    "backdrop_path": null,
+    "logo_path": null,
+    "logo_language": null
+   }
+  },
+  {
+   "name": "douban_has_backdrop",
+   "module": "douban",
+   "media": {
+    "type": "电影",
+    "title": "沙丘",
+    "year": "2021",
+    "release_date": "2021-10-22",
+    "douban_id": "3001114",
+    "media_source": "douban",
+    "media_id": "3001114",
+    "overview": "保罗·厄崔迪……",
+    "vote_average": 7.7,
+    "directors": [
+     {
+      "name": "丹尼斯·维伦纽瓦",
+      "id": "1003499"
+     }
+    ],
+    "actors": [
+     {
+      "name": "提莫西·查拉梅",
+      "character": "Paul",
+      "avatar": {
+       "normal": "https://img1.doubanio.com/a.jpg"
+      },
+      "url": "https://movie.douban.com/celebrity/1/"
+     },
+     {
+      "name": "丽贝卡·弗格森",
+      "role": "Jessica",
+      "avatar": {},
+      "url": null
+     }
+    ],
+    "backdrop_path": "x"
+   },
+   "returned_same": true,
+   "calls": [],
+   "media_after": {
+    "poster_path": null,
+    "backdrop_path": "x",
+    "logo_path": null,
+    "logo_language": null
+   }
+  },
+  {
+   "name": "douban_no_id",
+   "module": "douban",
+   "media": {
+    "type": "电影",
+    "title": "沙丘",
+    "year": "2021",
+    "release_date": "2021-10-22",
+    "douban_id": null,
+    "media_source": "douban",
+    "media_id": "3001114",
+    "overview": "保罗·厄崔迪……",
+    "vote_average": 7.7,
+    "directors": [
+     {
+      "name": "丹尼斯·维伦纽瓦",
+      "id": "1003499"
+     }
+    ],
+    "actors": [
+     {
+      "name": "提莫西·查拉梅",
+      "character": "Paul",
+      "avatar": {
+       "normal": "https://img1.doubanio.com/a.jpg"
+      },
+      "url": "https://movie.douban.com/celebrity/1/"
+     },
+     {
+      "name": "丽贝卡·弗格森",
+      "role": "Jessica",
+      "avatar": {},
+      "url": null
+     }
+    ]
+   },
+   "returned_same": true,
+   "calls": [],
+   "media_after": {
+    "poster_path": null,
+    "backdrop_path": null,
+    "logo_path": null,
+    "logo_language": null
+   }
+  },
+  {
+   "name": "douban_other_source",
+   "module": "douban",
+   "media": {
+    "type": "电影",
+    "title": "搏击俱乐部",
+    "original_title": "Fight Club",
+    "year": "1999",
+    "release_date": "1999-10-15",
+    "tmdb_id": 550,
+    "imdb_id": "tt0137523",
+    "media_source": "themoviedb",
+    "media_id": "550",
+    "overview": "一个患失眠症的白领遇到了肥皂商人泰勒……",
+    "vote_average": 8.4,
+    "runtime": 139,
+    "content_rating": "R",
+    "genres": [
+     {
+      "id": 18,
+      "name": "剧情"
+     },
+     {
+      "id": 53,
+      "name": "惊悚"
+     }
+    ],
+    "directors": [
+     {
+      "id": 7467,
+      "name": "大卫·芬奇",
+      "job": "Director"
+     }
+    ],
+    "actors": [
+     {
+      "id": 819,
+      "name": "Edward Norton",
+      "character": "The Narrator",
+      "profile_path": "/8nytsqL59SFJTVYVrN72k6qkGgJ.jpg"
+     },
+     {
+      "id": 287,
+      "name": "Brad Pitt",
+      "character": "Tyler Durden",
+      "profile_path": null
+     },
+     {
+      "id": 1283,
+      "name": "Helena Bonham Carter",
+      "role": "Marla Singer"
+     }
+    ],
+    "production_companies": [
+     {
+      "id": 508,
+      "name": "Regency Enterprises"
+     },
+     {
+      "id": 711,
+      "name": null
+     },
+     {
+      "id": 4700,
+      "name": "The Linson Company"
+     }
+    ],
+    "production_countries": [
+     {
+      "iso_3166_1": "US",
+      "name": "United States of America"
+     },
+     {
+      "iso_3166_1": "DE"
+     }
+    ],
+    "douban_id": "1"
+   },
+   "returned_same": true,
+   "calls": [],
+   "media_after": {
+    "poster_path": null,
+    "backdrop_path": null,
+    "logo_path": null,
+    "logo_language": null
+   }
+  },
+  {
+   "name": "douban_no_photos",
+   "module": "douban",
+   "media": {
+    "type": "电影",
+    "title": "沙丘",
+    "year": "2021",
+    "release_date": "2021-10-22",
+    "douban_id": "3001114",
+    "media_source": "douban",
+    "media_id": "3001114",
+    "overview": "保罗·厄崔迪……",
+    "vote_average": 7.7,
+    "directors": [
+     {
+      "name": "丹尼斯·维伦纽瓦",
+      "id": "1003499"
+     }
+    ],
+    "actors": [
+     {
+      "name": "提莫西·查拉梅",
+      "character": "Paul",
+      "avatar": {
+       "normal": "https://img1.doubanio.com/a.jpg"
+      },
+      "url": "https://movie.douban.com/celebrity/1/"
+     },
+     {
+      "name": "丽贝卡·弗格森",
+      "role": "Jessica",
+      "avatar": {},
+      "url": null
+     }
+    ]
+   },
+   "responses": {
+    "movie_photos": {
+     "photos": []
+    }
+   },
+   "returned_same": true,
+   "calls": [
+    {
+     "language": null,
+     "method": "movie_photos",
+     "args": [
+      "3001114"
+     ]
+    }
+   ],
+   "media_after": {
+    "poster_path": null,
+    "backdrop_path": null,
+    "logo_path": null,
+    "logo_language": null
+   }
+  },
+  {
+   "name": "douban_info_none",
+   "module": "douban",
+   "media": {
+    "type": "电影",
+    "title": "沙丘",
+    "year": "2021",
+    "release_date": "2021-10-22",
+    "douban_id": "3001114",
+    "media_source": "douban",
+    "media_id": "3001114",
+    "overview": "保罗·厄崔迪……",
+    "vote_average": 7.7,
+    "directors": [
+     {
+      "name": "丹尼斯·维伦纽瓦",
+      "id": "1003499"
+     }
+    ],
+    "actors": [
+     {
+      "name": "提莫西·查拉梅",
+      "character": "Paul",
+      "avatar": {
+       "normal": "https://img1.doubanio.com/a.jpg"
+      },
+      "url": "https://movie.douban.com/celebrity/1/"
+     },
+     {
+      "name": "丽贝卡·弗格森",
+      "role": "Jessica",
+      "avatar": {},
+      "url": null
+     }
+    ]
+   },
+   "responses": {
+    "movie_photos": null
+   },
+   "returned_same": true,
+   "calls": [
+    {
+     "language": null,
+     "method": "movie_photos",
+     "args": [
+      "3001114"
+     ]
+    }
+   ],
+   "media_after": {
+    "poster_path": null,
+    "backdrop_path": null,
+    "logo_path": null,
+    "logo_language": null
+   }
+  }
+ ],
+ "douban": [
+  {
+   "media": {
+    "type": "电影",
+    "title": "沙丘",
+    "year": "2021",
+    "release_date": "2021-10-22",
+    "douban_id": "3001114",
+    "media_source": "douban",
+    "media_id": "3001114",
+    "overview": "保罗·厄崔迪……",
+    "vote_average": 7.7,
+    "directors": [
+     {
+      "name": "丹尼斯·维伦纽瓦",
+      "id": "1003499"
+     }
+    ],
+    "actors": [
+     {
+      "name": "提莫西·查拉梅",
+      "character": "Paul",
+      "avatar": {
+       "normal": "https://img1.doubanio.com/a.jpg"
+      },
+      "url": "https://movie.douban.com/celebrity/1/"
+     },
+     {
+      "name": "丽贝卡·弗格森",
+      "role": "Jessica",
+      "avatar": {},
+      "url": null
+     }
+    ],
+    "poster_path": "https://img1.doubanio.com/view/p1.webp",
+    "backdrop_path": "https://img1.doubanio.com/view/b"
+   },
+   "season": null,
+   "episode": null,
+   "images": [
+    [
+     "poster.webp",
+     "https://img1.doubanio.com/view/p1.webp"
+    ],
+    [
+     "backdrop",
+     "https://img1.doubanio.com/view/b"
+    ]
+   ]
+  },
+  {
+   "media": {
+    "type": "电影",
+    "title": "沙丘",
+    "year": "2021",
+    "release_date": "2021-10-22",
+    "douban_id": "3001114",
+    "media_source": "douban",
+    "media_id": "3001114",
+    "overview": "保罗·厄崔迪……",
+    "vote_average": 7.7,
+    "directors": [
+     {
+      "name": "丹尼斯·维伦纽瓦",
+      "id": "1003499"
+     }
+    ],
+    "actors": [
+     {
+      "name": "提莫西·查拉梅",
+      "character": "Paul",
+      "avatar": {
+       "normal": "https://img1.doubanio.com/a.jpg"
+      },
+      "url": "https://movie.douban.com/celebrity/1/"
+     },
+     {
+      "name": "丽贝卡·弗格森",
+      "role": "Jessica",
+      "avatar": {},
+      "url": null
+     }
+    ],
+    "poster_path": "https://img1.doubanio.com/p.jpg"
+   },
+   "season": 1,
+   "episode": null,
+   "images": []
+  },
+  {
+   "media": {
+    "type": "电影",
+    "title": "沙丘",
+    "year": "2021",
+    "release_date": "2021-10-22",
+    "douban_id": "3001114",
+    "media_source": "douban",
+    "media_id": "3001114",
+    "overview": "保罗·厄崔迪……",
+    "vote_average": 7.7,
+    "directors": [
+     {
+      "name": "丹尼斯·维伦纽瓦",
+      "id": "1003499"
+     }
+    ],
+    "actors": [
+     {
+      "name": "提莫西·查拉梅",
+      "character": "Paul",
+      "avatar": {
+       "normal": "https://img1.doubanio.com/a.jpg"
+      },
+      "url": "https://movie.douban.com/celebrity/1/"
+     },
+     {
+      "name": "丽贝卡·弗格森",
+      "role": "Jessica",
+      "avatar": {},
+      "url": null
+     }
+    ],
+    "poster_path": "https://img1.doubanio.com/p.jpg"
+   },
+   "season": null,
+   "episode": 3,
+   "images": []
+  },
+  {
+   "media": {
+    "type": "电影",
+    "title": "沙丘",
+    "year": "2021",
+    "release_date": "2021-10-22",
+    "douban_id": "3001114",
+    "media_source": "douban",
+    "media_id": "3001114",
+    "overview": "保罗·厄崔迪……",
+    "vote_average": 7.7,
+    "directors": [
+     {
+      "name": "丹尼斯·维伦纽瓦",
+      "id": "1003499"
+     }
+    ],
+    "actors": [
+     {
+      "name": "提莫西·查拉梅",
+      "character": "Paul",
+      "avatar": {
+       "normal": "https://img1.doubanio.com/a.jpg"
+      },
+      "url": "https://movie.douban.com/celebrity/1/"
+     },
+     {
+      "name": "丽贝卡·弗格森",
+      "role": "Jessica",
+      "avatar": {},
+      "url": null
+     }
+    ],
+    "poster_path": "https://img1.doubanio.com/p.jpg"
+   },
+   "season": null,
+   "episode": 0,
+   "images": [
+    [
+     "poster.jpg",
+     "https://img1.doubanio.com/p.jpg"
+    ]
+   ]
+  },
+  {
+   "media": {
+    "type": "电影",
+    "title": "沙丘",
+    "year": "2021",
+    "release_date": "2021-10-22",
+    "douban_id": "3001114",
+    "media_source": "douban",
+    "media_id": "3001114",
+    "overview": "保罗·厄崔迪……",
+    "vote_average": 7.7,
+    "directors": [
+     {
+      "name": "丹尼斯·维伦纽瓦",
+      "id": "1003499"
+     }
+    ],
+    "actors": [
+     {
+      "name": "提莫西·查拉梅",
+      "character": "Paul",
+      "avatar": {
+       "normal": "https://img1.doubanio.com/a.jpg"
+      },
+      "url": "https://movie.douban.com/celebrity/1/"
+     },
+     {
+      "name": "丽贝卡·弗格森",
+      "role": "Jessica",
+      "avatar": {},
+      "url": null
+     }
+    ]
+   },
+   "season": null,
+   "episode": null,
+   "images": []
+  }
+ ],
+ "helper": [
+  {
+   "media": {
+    "type": "电视剧",
+    "title": "Severance",
+    "original_title": "Severance",
+    "year": "2022",
+    "release_date": "2022-02-18",
+    "media_source": "imdb",
+    "media_id": "tt11280740",
+    "imdb_id": "tt11280740",
+    "overview": "A & B",
+    "vote_average": "8.7",
+    "season_info": [
+     {
+      "season_number": 1,
+      "episodes": [
+       {
+        "episode_number": 1,
+        "id": "tt11650328"
+       },
+       {
+        "episode_number": 2
+       }
+      ]
+     }
+    ],
+    "genres": [
+     {
+      "name": "Drama"
+     },
+     "Thriller",
+     {
+      "name": ""
+     }
+    ],
+    "production_companies": [
+     "Red Hour",
+     {
+      "name": "Fifth Season"
+     }
+    ],
+    "directors": [
+     {
+      "name": "Ben Stiller"
+     },
+     "Aoife McArdle"
+    ],
+    "actors": [
+     {
+      "name": "Adam Scott",
+      "character": "Mark",
+      "avatar": {
+       "medium": "https://m/a.jpg"
+      }
+     },
+     {
+      "name": "Britt Lower",
+      "role": "Helly",
+      "images": {
+       "large": "https://m/b.png"
+      }
+     },
+     {
+      "name": "Zach",
+      "avatar": "not-a-dict"
+     },
+     "skip"
+    ],
+    "poster_path": "https://m.example/poster.PNG?x=1",
+    "backdrop_path": "https://m.example/bg.gif"
+   },
+   "season": null,
+   "episode": null,
+   "images": [
+    [
+     "poster.png",
+     "https://m.example/poster.PNG?x=1"
+    ],
+    [
+     "backdrop.jpg",
+     "https://m.example/bg.gif"
+    ]
+   ]
+  },
+  {
+   "media": {
+    "type": "电视剧",
+    "title": "Severance",
+    "original_title": "Severance",
+    "year": "2022",
+    "release_date": "2022-02-18",
+    "media_source": "imdb",
+    "media_id": "tt11280740",
+    "imdb_id": "tt11280740",
+    "overview": "A & B",
+    "vote_average": "8.7",
+    "season_info": [
+     {
+      "season_number": 1,
+      "episodes": [
+       {
+        "episode_number": 1,
+        "id": "tt11650328"
+       },
+       {
+        "episode_number": 2
+       }
+      ]
+     }
+    ],
+    "genres": [
+     {
+      "name": "Drama"
+     },
+     "Thriller",
+     {
+      "name": ""
+     }
+    ],
+    "production_companies": [
+     "Red Hour",
+     {
+      "name": "Fifth Season"
+     }
+    ],
+    "directors": [
+     {
+      "name": "Ben Stiller"
+     },
+     "Aoife McArdle"
+    ],
+    "actors": [
+     {
+      "name": "Adam Scott",
+      "character": "Mark",
+      "avatar": {
+       "medium": "https://m/a.jpg"
+      }
+     },
+     {
+      "name": "Britt Lower",
+      "role": "Helly",
+      "images": {
+       "large": "https://m/b.png"
+      }
+     },
+     {
+      "name": "Zach",
+      "avatar": "not-a-dict"
+     },
+     "skip"
+    ],
+    "poster_path": "https://m.example/poster.PNG?x=1",
+    "backdrop_path": "https://m.example/bg.gif"
+   },
+   "season": 1,
+   "episode": null,
+   "images": []
+  },
+  {
+   "media": {
+    "type": "电视剧",
+    "title": "Severance",
+    "original_title": "Severance",
+    "year": "2022",
+    "release_date": "2022-02-18",
+    "media_source": "imdb",
+    "media_id": "tt11280740",
+    "imdb_id": "tt11280740",
+    "overview": "A & B",
+    "vote_average": "8.7",
+    "season_info": [
+     {
+      "season_number": 1,
+      "episodes": [
+       {
+        "episode_number": 1,
+        "id": "tt11650328"
+       },
+       {
+        "episode_number": 2
+       }
+      ]
+     }
+    ],
+    "genres": [
+     {
+      "name": "Drama"
+     },
+     "Thriller",
+     {
+      "name": ""
+     }
+    ],
+    "production_companies": [
+     "Red Hour",
+     {
+      "name": "Fifth Season"
+     }
+    ],
+    "directors": [
+     {
+      "name": "Ben Stiller"
+     },
+     "Aoife McArdle"
+    ],
+    "actors": [
+     {
+      "name": "Adam Scott",
+      "character": "Mark",
+      "avatar": {
+       "medium": "https://m/a.jpg"
+      }
+     },
+     {
+      "name": "Britt Lower",
+      "role": "Helly",
+      "images": {
+       "large": "https://m/b.png"
+      }
+     },
+     {
+      "name": "Zach",
+      "avatar": "not-a-dict"
+     },
+     "skip"
+    ],
+    "poster_path": "https://m.example/poster.PNG?x=1",
+    "backdrop_path": "https://m.example/bg.gif"
+   },
+   "season": null,
+   "episode": 1,
+   "images": []
+  },
+  {
+   "media": {
+    "type": "电视剧",
+    "title": "Severance",
+    "original_title": "Severance",
+    "year": "2022",
+    "release_date": "2022-02-18",
+    "media_source": "imdb",
+    "media_id": "tt11280740",
+    "imdb_id": "tt11280740",
+    "overview": "A & B",
+    "vote_average": "8.7",
+    "season_info": [
+     {
+      "season_number": 1,
+      "episodes": [
+       {
+        "episode_number": 1,
+        "id": "tt11650328"
+       },
+       {
+        "episode_number": 2
+       }
+      ]
+     }
+    ],
+    "genres": [
+     {
+      "name": "Drama"
+     },
+     "Thriller",
+     {
+      "name": ""
+     }
+    ],
+    "production_companies": [
+     "Red Hour",
+     {
+      "name": "Fifth Season"
+     }
+    ],
+    "directors": [
+     {
+      "name": "Ben Stiller"
+     },
+     "Aoife McArdle"
+    ],
+    "actors": [
+     {
+      "name": "Adam Scott",
+      "character": "Mark",
+      "avatar": {
+       "medium": "https://m/a.jpg"
+      }
+     },
+     {
+      "name": "Britt Lower",
+      "role": "Helly",
+      "images": {
+       "large": "https://m/b.png"
+      }
+     },
+     {
+      "name": "Zach",
+      "avatar": "not-a-dict"
+     },
+     "skip"
+    ],
+    "poster_path": "https://h/a.JPEG",
+    "backdrop_path": "https://h/b.webp?x=.png"
+   },
+   "season": null,
+   "episode": null,
+   "images": [
+    [
+     "poster.jpeg",
+     "https://h/a.JPEG"
+    ],
+    [
+     "backdrop.webp",
+     "https://h/b.webp?x=.png"
+    ]
+   ]
+  },
+  {
+   "media": {
+    "type": "电视剧",
+    "title": "Severance",
+    "original_title": "Severance",
+    "year": "2022",
+    "release_date": "2022-02-18",
+    "media_source": "imdb",
+    "media_id": "tt11280740",
+    "imdb_id": "tt11280740",
+    "overview": "A & B",
+    "vote_average": "8.7",
+    "season_info": [
+     {
+      "season_number": 1,
+      "episodes": [
+       {
+        "episode_number": 1,
+        "id": "tt11650328"
+       },
+       {
+        "episode_number": 2
+       }
+      ]
+     }
+    ],
+    "genres": [
+     {
+      "name": "Drama"
+     },
+     "Thriller",
+     {
+      "name": ""
+     }
+    ],
+    "production_companies": [
+     "Red Hour",
+     {
+      "name": "Fifth Season"
+     }
+    ],
+    "directors": [
+     {
+      "name": "Ben Stiller"
+     },
+     "Aoife McArdle"
+    ],
+    "actors": [
+     {
+      "name": "Adam Scott",
+      "character": "Mark",
+      "avatar": {
+       "medium": "https://m/a.jpg"
+      }
+     },
+     {
+      "name": "Britt Lower",
+      "role": "Helly",
+      "images": {
+       "large": "https://m/b.png"
+      }
+     },
+     {
+      "name": "Zach",
+      "avatar": "not-a-dict"
+     },
+     "skip"
+    ],
+    "poster_path": null,
+    "backdrop_path": ""
+   },
+   "season": null,
+   "episode": null,
+   "images": []
+  }
+ ]
+}
