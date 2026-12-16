@@ -1686,7 +1686,7 @@ def main() -> int:
     parser.add_argument("--python-repo", required=True)
     parser.add_argument("--output-dir")
     parser.add_argument("--pg-url", help="可建库的 PostgreSQL 管理连接，只用来建删一次性库")
-    parser.add_argument("--pg-prefix", default="t46")
+    parser.add_argument("--pg-prefix", default="mp_transfer")
     parser.add_argument("--child", choices=sorted(CHILDREN))
     args = parser.parse_args()
     python_repo = os.path.abspath(args.python_repo)

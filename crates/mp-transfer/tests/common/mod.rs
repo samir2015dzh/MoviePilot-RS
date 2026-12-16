@@ -360,3 +360,18 @@ pub async fn query_rows(pool: &PgPool, sql: &'static str) -> Vec<Value> {
         })
         .collect()
 }
+
+/// 规划契约中的命名配置（模板默认值、扩展名与固定主机名）。
+pub fn naming_settings(doc: &Value) -> mp_naming::NamingSettings {
+    let strings = |v: &Value| -> Vec<String> { serde_json::from_value(v.clone()).unwrap() };
+    let defaults = &doc["defaults"];
+    mp_naming::NamingSettings {
+        movie_rename_format: defaults["MOVIE_RENAME_FORMAT"].as_str().unwrap().to_owned(),
+        tv_rename_format: defaults["TV_RENAME_FORMAT"].as_str().unwrap().to_owned(),
+        default_sub: defaults["DEFAULT_SUB"].as_str().map(str::to_owned),
+        media_extensions: strings(&doc["media_extensions"]),
+        subtitle_extensions: strings(&doc["subtitle_extensions"]),
+        audio_extensions: strings(&doc["audio_extensions"]),
+        instance_name: doc["meta"]["hostname"].as_str().unwrap().to_owned(),
+    }
+}

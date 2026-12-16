@@ -12,9 +12,9 @@ use std::sync::Arc;
 
 use common::{
     TempDir, assert_json_eq, build_tree, contract, denormalize, error_json, local_storage,
-    media_from_spec, meta_from_snapshot, normalize,
+    media_from_spec, meta_from_snapshot, naming_settings, normalize,
 };
-use mp_naming::{CategoryResolver, DeviceTopology, DirectoryHelper, Namer, NamingSettings};
+use mp_naming::{CategoryResolver, DeviceTopology, DirectoryHelper, Namer};
 use mp_storage::FileItem;
 use mp_transfer::classification::effective_snapshot;
 use mp_transfer::codec::{JsonMap, fingerprint};
@@ -25,20 +25,6 @@ use mp_transfer::planner::{
 };
 use mp_transfer::task::TransferTask;
 use serde_json::{Value, json};
-
-fn naming_settings(doc: &Value) -> NamingSettings {
-    let strings = |v: &Value| -> Vec<String> { serde_json::from_value(v.clone()).unwrap() };
-    let defaults = &doc["defaults"];
-    NamingSettings {
-        movie_rename_format: defaults["MOVIE_RENAME_FORMAT"].as_str().unwrap().to_owned(),
-        tv_rename_format: defaults["TV_RENAME_FORMAT"].as_str().unwrap().to_owned(),
-        default_sub: defaults["DEFAULT_SUB"].as_str().map(str::to_owned),
-        media_extensions: strings(&doc["media_extensions"]),
-        subtitle_extensions: strings(&doc["subtitle_extensions"]),
-        audio_extensions: strings(&doc["audio_extensions"]),
-        instance_name: doc["meta"]["hostname"].as_str().unwrap().to_owned(),
-    }
-}
 
 /// `FileItem(storage="local", type="file", path=..., name=..., basename=..., extension=...)`。
 fn missing_fileitem(path: &Path) -> FileItem {
