@@ -1,0 +1,2970 @@
+{
+ "meta": {
+  "generator": "scripts/export_storage_contract.py",
+  "git": {
+   "sha": "4a7a36160caf57d18629f8bf086338598bc56e84",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {
+   "pydantic": "2.13.4"
+  }
+ },
+ "transtype": {
+  "copy": "复制",
+  "move": "移动",
+  "link": "硬链接",
+  "softlink": "软链接",
+  "reflink": "引用链接"
+ },
+ "constants": {
+  "PARTIAL_SUFFIX": ".mp-partial",
+  "STAGED_LINK_SUFFIX": ".mp",
+  "DEFAULT_NAME_MAX": 255,
+  "PARTIAL_STALE_SECONDS": 86400,
+  "chunk_size": 10485760
+ },
+ "temp_names": [
+  {
+   "name": "Movie (2024).mkv",
+   "suffix": ".mp-partial",
+   "name_max": 255,
+   "scoped": ".Movie (2024).mkv.00000000000000000000000000abcdef.mp-partial",
+   "compact": ".00000000000000000000000000abcdef.mp-partial"
+  },
+  {
+   "name": "Movie (2024).mkv",
+   "suffix": ".mp",
+   "name_max": 255,
+   "scoped": ".Movie (2024).mkv.00000000000000000000000000abcdef.mp",
+   "compact": ".00000000000000000000000000abcdef.mp"
+  },
+  {
+   "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "suffix": ".mp-partial",
+   "name_max": 255,
+   "scoped": ".aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.00000000000000000000000000abcdef.mp-partial",
+   "compact": ".00000000000000000000000000abcdef.mp-partial"
+  },
+  {
+   "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "suffix": ".mp-partial",
+   "name_max": 255,
+   "scoped": ".aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.00000000000000000000000000abcdef.mp-partial",
+   "compact": ".00000000000000000000000000abcdef.mp-partial"
+  },
+  {
+   "name": "长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长.mkv",
+   "suffix": ".mp-partial",
+   "name_max": 255,
+   "scoped": ".长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长.00000000000000000000000000abcdef.mp-partial",
+   "compact": ".00000000000000000000000000abcdef.mp-partial"
+  },
+  {
+   "name": "长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长",
+   "suffix": ".mp-partial",
+   "name_max": 255,
+   "scoped": ".长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长.00000000000000000000000000abcdef.mp-partial",
+   "compact": ".00000000000000000000000000abcdef.mp-partial"
+  },
+  {
+   "name": {
+    "fs_hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+   },
+   "suffix": ".mp-partial",
+   "name_max": 255,
+   "scoped": {
+    "fs_hex": "2effffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff2e30303030303030303030303030303030303030303030303030306162636465662e6d702d7061727469616c"
+   },
+   "compact": ".00000000000000000000000000abcdef.mp-partial"
+  },
+  {
+   "name": {
+    "fs_hex": "e995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+   },
+   "suffix": ".mp-partial",
+   "name_max": 255,
+   "scoped": {
+    "fs_hex": "2ee995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff2e30303030303030303030303030303030303030303030303030306162636465662e6d702d7061727469616c"
+   },
+   "compact": ".00000000000000000000000000abcdef.mp-partial"
+  },
+  {
+   "name": "短名",
+   "suffix": ".mp-partial",
+   "name_max": 20,
+   "scoped": ".00000000.mp-partial",
+   "compact": ".00000000.mp-partial"
+  },
+  {
+   "name": "abc",
+   "suffix": ".mp-partial",
+   "name_max": 46,
+   "scoped": ".a.00000000000000000000000000abcdef.mp-partial",
+   "compact": ".00000000000000000000000000abcdef.mp-partial"
+  },
+  {
+   "name": "abc",
+   "suffix": ".mp-partial",
+   "name_max": 47,
+   "scoped": ".ab.00000000000000000000000000abcdef.mp-partial",
+   "compact": ".00000000000000000000000000abcdef.mp-partial"
+  },
+  {
+   "name": "长长",
+   "suffix": ".mp-partial",
+   "name_max": 48,
+   "scoped": ".长.00000000000000000000000000abcdef.mp-partial",
+   "compact": ".00000000000000000000000000abcdef.mp-partial"
+  },
+  {
+   "name": "长长",
+   "suffix": ".mp-partial",
+   "name_max": 49,
+   "scoped": ".长.00000000000000000000000000abcdef.mp-partial",
+   "compact": ".00000000000000000000000000abcdef.mp-partial"
+  },
+  {
+   "name": "x",
+   "suffix": ".mp-partial",
+   "name_max": 1,
+   "scoped": "..mp-partial",
+   "compact": "..mp-partial"
+  },
+  {
+   "name": "x",
+   "suffix": ".mp",
+   "name_max": 12,
+   "scoped": ".00000000.mp",
+   "compact": ".00000000.mp"
+  },
+  {
+   "name": "😀😀",
+   "suffix": ".mp",
+   "name_max": 41,
+   "scoped": ".😀.00000000000000000000000000abcdef.mp",
+   "compact": ".00000000000000000000000000abcdef.mp"
+  },
+  {
+   "name": "😀😀",
+   "suffix": ".mp",
+   "name_max": 42,
+   "scoped": ".😀.00000000000000000000000000abcdef.mp",
+   "compact": ".00000000000000000000000000abcdef.mp"
+  },
+  {
+   "name": "a.b",
+   "suffix": ".mp-partial",
+   "name_max": 4096,
+   "scoped": ".a.b.00000000000000000000000000abcdef.mp-partial",
+   "compact": ".00000000000000000000000000abcdef.mp-partial"
+  }
+ ],
+ "uris": [
+  {
+   "uri": "/media/movie",
+   "split": [
+    "local",
+    "/media/movie"
+   ],
+   "from_uri": [
+    "local",
+    "/media/movie"
+   ],
+   "uri_property": "/media/movie"
+  },
+  {
+   "uri": "my-nas:/media/movie",
+   "split": [
+    "my-nas",
+    "/media/movie"
+   ],
+   "from_uri": [
+    "my-nas",
+    "/media/movie"
+   ],
+   "uri_property": "my-nas:/media/movie"
+  },
+  {
+   "uri": "Z:/media",
+   "split": [
+    "local",
+    "Z:/media"
+   ],
+   "from_uri": [
+    "local",
+    "Z:/media"
+   ],
+   "uri_property": "Z:/media"
+  },
+  {
+   "uri": "Z:\\media",
+   "split": [
+    "local",
+    "Z:\\media"
+   ],
+   "from_uri": [
+    "local",
+    "Z:\\media"
+   ],
+   "uri_property": "Z:\\media"
+  },
+  {
+   "uri": "z:relative",
+   "split": [
+    "local",
+    "z:relative"
+   ],
+   "from_uri": [
+    "local",
+    "/z:relative"
+   ],
+   "uri_property": "/z:relative"
+  },
+  {
+   "uri": "C:",
+   "split": [
+    "local",
+    "C:"
+   ],
+   "from_uri": [
+    "local",
+    "/C:"
+   ],
+   "uri_property": "/C:"
+  },
+  {
+   "uri": "local:/x",
+   "split": [
+    "local",
+    "/x"
+   ],
+   "from_uri": [
+    "local",
+    "/x"
+   ],
+   "uri_property": "/x"
+  },
+  {
+   "uri": "local:x",
+   "split": [
+    "local",
+    "x"
+   ],
+   "from_uri": [
+    "local",
+    "/x"
+   ],
+   "uri_property": "/x"
+  },
+  {
+   "uri": "u115:",
+   "split": [
+    "u115",
+    ""
+   ],
+   "from_uri": [
+    "u115",
+    "/"
+   ],
+   "uri_property": "u115:/"
+  },
+  {
+   "uri": "u115:/",
+   "split": [
+    "u115",
+    "/"
+   ],
+   "from_uri": [
+    "u115",
+    "/"
+   ],
+   "uri_property": "u115:/"
+  },
+  {
+   "uri": "a1:/x",
+   "split": [
+    "a1",
+    "/x"
+   ],
+   "from_uri": [
+    "a1",
+    "/x"
+   ],
+   "uri_property": "a1:/x"
+  },
+  {
+   "uri": "1a:/x",
+   "split": [
+    "1a",
+    "/x"
+   ],
+   "from_uri": [
+    "1a",
+    "/x"
+   ],
+   "uri_property": "1a:/x"
+  },
+  {
+   "uri": "a_b.c-d:/x",
+   "split": [
+    "a_b.c-d",
+    "/x"
+   ],
+   "from_uri": [
+    "a_b.c-d",
+    "/x"
+   ],
+   "uri_property": "a_b.c-d:/x"
+  },
+  {
+   "uri": "-a:/x",
+   "split": [
+    "local",
+    "-a:/x"
+   ],
+   "from_uri": [
+    "local",
+    "/-a:/x"
+   ],
+   "uri_property": "/-a:/x"
+  },
+  {
+   "uri": "storage-0123:/a/../b",
+   "split": [
+    "storage-0123",
+    "/a/../b"
+   ],
+   "from_uri": [
+    "storage-0123",
+    "/a/../b"
+   ],
+   "uri_property": "storage-0123:/a/../b"
+  },
+  {
+   "uri": "/a/b:c",
+   "split": [
+    "local",
+    "/a/b:c"
+   ],
+   "from_uri": [
+    "local",
+    "/a/b:c"
+   ],
+   "uri_property": "/a/b:c"
+  },
+  {
+   "uri": "rclone:a:b",
+   "split": [
+    "rclone",
+    "a:b"
+   ],
+   "from_uri": [
+    "rclone",
+    "/a:b"
+   ],
+   "uri_property": "rclone:/a:b"
+  },
+  {
+   "uri": "",
+   "split": [
+    "local",
+    ""
+   ],
+   "from_uri": [
+    "local",
+    "/"
+   ],
+   "uri_property": "/"
+  },
+  {
+   "uri": "relative/path",
+   "split": [
+    "local",
+    "relative/path"
+   ],
+   "from_uri": [
+    "local",
+    "/relative/path"
+   ],
+   "uri_property": "/relative/path"
+  },
+  {
+   "uri": "中文:/x",
+   "split": [
+    "local",
+    "中文:/x"
+   ],
+   "from_uri": [
+    "local",
+    "/中文:/x"
+   ],
+   "uri_property": "/中文:/x"
+  },
+  {
+   "uri": "a:\n/b",
+   "split": [
+    "local",
+    "a:\n/b"
+   ],
+   "from_uri": [
+    "local",
+    "/a:\n/b"
+   ],
+   "uri_property": "/a:\n/b"
+  },
+  {
+   "uri": "a :/x",
+   "split": [
+    "local",
+    "a :/x"
+   ],
+   "from_uri": [
+    "local",
+    "/a :/x"
+   ],
+   "uri_property": "/a :/x"
+  },
+  {
+   "uri": "ab:",
+   "split": [
+    "ab",
+    ""
+   ],
+   "from_uri": [
+    "ab",
+    "/"
+   ],
+   "uri_property": "ab:/"
+  },
+  {
+   "uri": ":/x",
+   "split": [
+    "local",
+    ":/x"
+   ],
+   "from_uri": [
+    "local",
+    "/:/x"
+   ],
+   "uri_property": "/:/x"
+  }
+ ],
+ "storage_configs": [
+  {
+   "value": null,
+   "ok": null
+  },
+  {
+   "value": [],
+   "ok": []
+  },
+  {
+   "value": "oops",
+   "error": "存储配置必须是数组或 null"
+  },
+  {
+   "value": [
+    1
+   ],
+   "error": "存储配置项必须是对象"
+  },
+  {
+   "value": [
+    {
+     "type": "local",
+     "name": "本地",
+     "config": {}
+    }
+   ],
+   "ok": [
+    {
+     "type": "local",
+     "name": "本地",
+     "config": {},
+     "id": "local"
+    }
+   ]
+  },
+  {
+   "value": [
+    {
+     "type": "local"
+    },
+    {
+     "type": "smb",
+     "name": "NAS"
+    },
+    {
+     "type": "smb",
+     "name": "NAS2"
+    },
+    {
+     "type": "u115",
+     "config": {
+      "token": "t"
+     },
+     "extra": 1
+    }
+   ],
+   "ok": [
+    {
+     "type": "local",
+     "id": "local"
+    },
+    {
+     "type": "smb",
+     "name": "NAS",
+     "id": "storage-b3ff02306cd95009bbe026d3d32ba2a7"
+    },
+    {
+     "type": "smb",
+     "name": "NAS2",
+     "id": "storage-30b71be69ed157218611f65d1756dd8e"
+    },
+    {
+     "type": "u115",
+     "config": {
+      "token": "t"
+     },
+     "extra": 1,
+     "id": "storage-8e3066cec5195687be28fc5f90bb2cbe"
+    }
+   ]
+  },
+  {
+   "value": [
+    {
+     "type": "local"
+    },
+    {
+     "type": "local"
+    }
+   ],
+   "error": "存储实例 ID 不能重复"
+  },
+  {
+   "value": [
+    {
+     "id": "local",
+     "type": "smb"
+    }
+   ],
+   "error": "远程存储实例 ID 不能与存储类型相同"
+  },
+  {
+   "value": [
+    {
+     "id": "nas",
+     "type": "local"
+    }
+   ],
+   "error": "本地存储实例 ID 必须是 local"
+  },
+  {
+   "value": [
+    {
+     "id": "smb",
+     "type": "smb"
+    }
+   ],
+   "error": "远程存储实例 ID 不能与存储类型相同"
+  },
+  {
+   "value": [
+    {
+     "id": "x",
+     "type": "smb"
+    }
+   ],
+   "error": "存储实例 ID 不能是单个英文字母，避免与 Windows 盘符冲突"
+  },
+  {
+   "value": [
+    {
+     "id": "../x",
+     "type": "smb"
+    }
+   ],
+   "error": "存储实例 ID 必须是 1 至 48 位字母、数字、点、下划线或连字符"
+  },
+  {
+   "value": [
+    {
+     "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "type": "smb"
+    }
+   ],
+   "error": "存储实例 ID 必须是 1 至 48 位字母、数字、点、下划线或连字符"
+  },
+  {
+   "value": [
+    {
+     "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "type": "smb"
+    }
+   ],
+   "ok": [
+    {
+     "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "type": "smb"
+    }
+   ]
+  },
+  {
+   "value": [
+    {
+     "id": "nas",
+     "type": "smb"
+    },
+    {
+     "id": "nas",
+     "type": "u115"
+    }
+   ],
+   "error": "存储实例 ID 不能重复"
+  },
+  {
+   "value": [
+    {
+     "id": 5,
+     "type": "smb"
+    }
+   ],
+   "error": "validation"
+  },
+  {
+   "value": [
+    {
+     "id": "",
+     "type": "smb"
+    }
+   ],
+   "ok": [
+    {
+     "id": "storage-b3ff02306cd95009bbe026d3d32ba2a7",
+     "type": "smb"
+    }
+   ]
+  },
+  {
+   "value": [
+    {
+     "type": null
+    },
+    {
+     "type": null
+    }
+   ],
+   "ok": [
+    {
+     "type": null,
+     "id": "storage-fe1873e31de15f2eb67f643cb96d73c3"
+    },
+    {
+     "type": null,
+     "id": "storage-69fa049b34fd59a98b8285fd4ccf0c85"
+    }
+   ]
+  },
+  {
+   "value": [
+    {
+     "name": 1
+    }
+   ],
+   "error": "validation"
+  },
+  {
+   "value": [
+    {
+     "config": "x"
+    }
+   ],
+   "error": "validation"
+  },
+  {
+   "value": [
+    {
+     "id": "nas",
+     "type": "smb",
+     "name": "改名"
+    }
+   ],
+   "previous": [
+    {
+     "id": "nas",
+     "type": "smb",
+     "name": "旧",
+     "config": {
+      "host": "h"
+     },
+     "plugin": {
+      "k": 1
+     }
+    }
+   ],
+   "ok": [
+    {
+     "id": "nas",
+     "type": "smb",
+     "name": "改名",
+     "config": {
+      "host": "h"
+     },
+     "plugin": {
+      "k": 1
+     }
+    }
+   ]
+  },
+  {
+   "value": [
+    {
+     "type": "smb",
+     "name": "B"
+    },
+    {
+     "type": "smb",
+     "name": "A"
+    }
+   ],
+   "previous": [
+    {
+     "id": "s-a",
+     "type": "smb",
+     "name": "A",
+     "config": {
+      "a": 1
+     }
+    },
+    {
+     "id": "s-b",
+     "type": "smb",
+     "name": "B",
+     "config": {
+      "b": 1
+     }
+    }
+   ],
+   "ok": [
+    {
+     "id": "s-b",
+     "type": "smb",
+     "name": "B",
+     "config": {
+      "b": 1
+     }
+    },
+    {
+     "id": "s-a",
+     "type": "smb",
+     "name": "A",
+     "config": {
+      "a": 1
+     }
+    }
+   ]
+  },
+  {
+   "value": [
+    {
+     "type": "smb",
+     "name": "C"
+    }
+   ],
+   "previous": [
+    {
+     "id": "s-a",
+     "type": "smb",
+     "name": "A"
+    },
+    {
+     "id": "s-b",
+     "type": "smb",
+     "name": "B"
+    }
+   ],
+   "ok": [
+    {
+     "id": "s-a",
+     "type": "smb",
+     "name": "C"
+    }
+   ]
+  },
+  {
+   "value": [
+    {
+     "id": "s-a",
+     "type": "u115"
+    }
+   ],
+   "previous": [
+    {
+     "id": "s-a",
+     "type": "smb"
+    }
+   ],
+   "error": "存储实例的类型不能修改，请新增存储实例"
+  },
+  {
+   "value": [
+    {
+     "type": "local",
+     "name": "本地存储"
+    }
+   ],
+   "previous": [
+    {
+     "type": "local",
+     "config": {
+      "k": "v"
+     }
+    }
+   ],
+   "ok": [
+    {
+     "type": "local",
+     "config": {
+      "k": "v"
+     },
+     "id": "local",
+     "name": "本地存储"
+    }
+   ]
+  },
+  {
+   "value": [
+    {
+     "id": "local",
+     "type": "local",
+     "name": "L"
+    },
+    {
+     "id": "storage-x",
+     "type": "smb",
+     "name": "S"
+    }
+   ],
+   "previous": [
+    {
+     "type": "smb",
+     "config": {
+      "c": 1
+     }
+    },
+    {
+     "type": "local"
+    }
+   ],
+   "ok": [
+    {
+     "type": "local",
+     "id": "local",
+     "name": "L"
+    },
+    {
+     "id": "storage-x",
+     "type": "smb",
+     "name": "S"
+    }
+   ]
+  },
+  {
+   "value": [
+    {
+     "id": "a",
+     "type": "smb"
+    }
+   ],
+   "previous": "bad",
+   "error": "存储配置必须是数组或 null"
+  }
+ ],
+ "storage_snapshots": [
+  {
+   "storages": [],
+   "payload": {
+    "version": 1,
+    "references": {},
+    "types": {}
+   },
+   "has_remote_instances": false,
+   "legacy_snapshot_aliases": {},
+   "lookups": {
+    "None": {
+     "id": "None",
+     "type": "None",
+     "aliases": [
+      "None"
+     ]
+    },
+    "local": {
+     "id": "local",
+     "type": "local",
+     "aliases": [
+      "local"
+     ]
+    },
+    "nas-1": {
+     "id": "nas-1",
+     "type": "nas-1",
+     "aliases": [
+      "nas-1"
+     ]
+    },
+    "nas-2": {
+     "id": "nas-2",
+     "type": "nas-2",
+     "aliases": [
+      "nas-2"
+     ]
+    },
+    "smb": {
+     "id": "smb",
+     "type": "smb",
+     "aliases": [
+      "smb"
+     ]
+    },
+    "u115": {
+     "id": "u115",
+     "type": "u115",
+     "aliases": [
+      "u115"
+     ]
+    },
+    "unknown": {
+     "id": "unknown",
+     "type": "unknown",
+     "aliases": [
+      "unknown"
+     ]
+    },
+    "x": {
+     "id": "x",
+     "type": "x",
+     "aliases": [
+      "x"
+     ]
+    }
+   }
+  },
+  {
+   "storages": [
+    {
+     "type": "local"
+    }
+   ],
+   "payload": {
+    "version": 1,
+    "references": {
+     "local": "local"
+    },
+    "types": {
+     "local": "local"
+    }
+   },
+   "has_remote_instances": false,
+   "legacy_snapshot_aliases": {},
+   "lookups": {
+    "None": {
+     "id": "None",
+     "type": "None",
+     "aliases": [
+      "None"
+     ]
+    },
+    "local": {
+     "id": "local",
+     "type": "local",
+     "aliases": [
+      "local"
+     ]
+    },
+    "nas-1": {
+     "id": "nas-1",
+     "type": "nas-1",
+     "aliases": [
+      "nas-1"
+     ]
+    },
+    "nas-2": {
+     "id": "nas-2",
+     "type": "nas-2",
+     "aliases": [
+      "nas-2"
+     ]
+    },
+    "smb": {
+     "id": "smb",
+     "type": "smb",
+     "aliases": [
+      "smb"
+     ]
+    },
+    "u115": {
+     "id": "u115",
+     "type": "u115",
+     "aliases": [
+      "u115"
+     ]
+    },
+    "unknown": {
+     "id": "unknown",
+     "type": "unknown",
+     "aliases": [
+      "unknown"
+     ]
+    },
+    "x": {
+     "id": "x",
+     "type": "x",
+     "aliases": [
+      "x"
+     ]
+    }
+   }
+  },
+  {
+   "storages": [
+    {
+     "type": "local"
+    },
+    {
+     "type": "smb"
+    },
+    {
+     "type": "smb",
+     "id": "nas-2"
+    },
+    {
+     "type": "u115"
+    }
+   ],
+   "payload": {
+    "version": 1,
+    "references": {
+     "local": "local",
+     "storage-b3ff02306cd95009bbe026d3d32ba2a7": "storage-b3ff02306cd95009bbe026d3d32ba2a7",
+     "nas-2": "nas-2",
+     "storage-8e3066cec5195687be28fc5f90bb2cbe": "storage-8e3066cec5195687be28fc5f90bb2cbe",
+     "smb": "storage-b3ff02306cd95009bbe026d3d32ba2a7",
+     "u115": "storage-8e3066cec5195687be28fc5f90bb2cbe"
+    },
+    "types": {
+     "local": "local",
+     "storage-b3ff02306cd95009bbe026d3d32ba2a7": "smb",
+     "nas-2": "smb",
+     "storage-8e3066cec5195687be28fc5f90bb2cbe": "u115",
+     "smb": "smb",
+     "u115": "u115"
+    }
+   },
+   "has_remote_instances": true,
+   "legacy_snapshot_aliases": {
+    "storage-b3ff02306cd95009bbe026d3d32ba2a7": "smb",
+    "storage-8e3066cec5195687be28fc5f90bb2cbe": "u115"
+   },
+   "lookups": {
+    "None": {
+     "id": "None",
+     "type": "None",
+     "aliases": [
+      "None"
+     ]
+    },
+    "local": {
+     "id": "local",
+     "type": "local",
+     "aliases": [
+      "local"
+     ]
+    },
+    "nas-1": {
+     "id": "nas-1",
+     "type": "nas-1",
+     "aliases": [
+      "nas-1"
+     ]
+    },
+    "nas-2": {
+     "id": "nas-2",
+     "type": "smb",
+     "aliases": [
+      "nas-2"
+     ]
+    },
+    "smb": {
+     "id": "storage-b3ff02306cd95009bbe026d3d32ba2a7",
+     "type": "smb",
+     "aliases": [
+      "storage-b3ff02306cd95009bbe026d3d32ba2a7",
+      "smb"
+     ]
+    },
+    "storage-8e3066cec5195687be28fc5f90bb2cbe": {
+     "id": "storage-8e3066cec5195687be28fc5f90bb2cbe",
+     "type": "u115",
+     "aliases": [
+      "storage-8e3066cec5195687be28fc5f90bb2cbe",
+      "u115"
+     ]
+    },
+    "storage-b3ff02306cd95009bbe026d3d32ba2a7": {
+     "id": "storage-b3ff02306cd95009bbe026d3d32ba2a7",
+     "type": "smb",
+     "aliases": [
+      "storage-b3ff02306cd95009bbe026d3d32ba2a7",
+      "smb"
+     ]
+    },
+    "u115": {
+     "id": "storage-8e3066cec5195687be28fc5f90bb2cbe",
+     "type": "u115",
+     "aliases": [
+      "storage-8e3066cec5195687be28fc5f90bb2cbe",
+      "u115"
+     ]
+    },
+    "unknown": {
+     "id": "unknown",
+     "type": "unknown",
+     "aliases": [
+      "unknown"
+     ]
+    },
+    "x": {
+     "id": "x",
+     "type": "x",
+     "aliases": [
+      "x"
+     ]
+    }
+   }
+  },
+  {
+   "storages": [
+    {
+     "id": "nas-1",
+     "type": "smb"
+    },
+    {
+     "type": "smb"
+    }
+   ],
+   "payload": {
+    "version": 1,
+    "references": {
+     "nas-1": "nas-1",
+     "storage-30b71be69ed157218611f65d1756dd8e": "storage-30b71be69ed157218611f65d1756dd8e",
+     "smb": "nas-1"
+    },
+    "types": {
+     "nas-1": "smb",
+     "storage-30b71be69ed157218611f65d1756dd8e": "smb",
+     "smb": "smb"
+    }
+   },
+   "has_remote_instances": true,
+   "legacy_snapshot_aliases": {},
+   "lookups": {
+    "None": {
+     "id": "None",
+     "type": "None",
+     "aliases": [
+      "None"
+     ]
+    },
+    "local": {
+     "id": "local",
+     "type": "local",
+     "aliases": [
+      "local"
+     ]
+    },
+    "nas-1": {
+     "id": "nas-1",
+     "type": "smb",
+     "aliases": [
+      "nas-1",
+      "smb"
+     ]
+    },
+    "nas-2": {
+     "id": "nas-2",
+     "type": "nas-2",
+     "aliases": [
+      "nas-2"
+     ]
+    },
+    "smb": {
+     "id": "nas-1",
+     "type": "smb",
+     "aliases": [
+      "nas-1",
+      "smb"
+     ]
+    },
+    "storage-30b71be69ed157218611f65d1756dd8e": {
+     "id": "storage-30b71be69ed157218611f65d1756dd8e",
+     "type": "smb",
+     "aliases": [
+      "storage-30b71be69ed157218611f65d1756dd8e"
+     ]
+    },
+    "u115": {
+     "id": "u115",
+     "type": "u115",
+     "aliases": [
+      "u115"
+     ]
+    },
+    "unknown": {
+     "id": "unknown",
+     "type": "unknown",
+     "aliases": [
+      "unknown"
+     ]
+    },
+    "x": {
+     "id": "x",
+     "type": "x",
+     "aliases": [
+      "x"
+     ]
+    }
+   }
+  },
+  {
+   "storages": [
+    {
+     "id": "x",
+     "type": null
+    },
+    {
+     "type": null
+    }
+   ],
+   "payload": {
+    "version": 1,
+    "references": {
+     "x": "x"
+    },
+    "types": {
+     "x": "x"
+    }
+   },
+   "has_remote_instances": true,
+   "legacy_snapshot_aliases": {},
+   "lookups": {
+    "None": {
+     "id": "None",
+     "type": "None",
+     "aliases": [
+      "None"
+     ]
+    },
+    "local": {
+     "id": "local",
+     "type": "local",
+     "aliases": [
+      "local"
+     ]
+    },
+    "nas-1": {
+     "id": "nas-1",
+     "type": "nas-1",
+     "aliases": [
+      "nas-1"
+     ]
+    },
+    "nas-2": {
+     "id": "nas-2",
+     "type": "nas-2",
+     "aliases": [
+      "nas-2"
+     ]
+    },
+    "smb": {
+     "id": "smb",
+     "type": "smb",
+     "aliases": [
+      "smb"
+     ]
+    },
+    "u115": {
+     "id": "u115",
+     "type": "u115",
+     "aliases": [
+      "u115"
+     ]
+    },
+    "unknown": {
+     "id": "unknown",
+     "type": "unknown",
+     "aliases": [
+      "unknown"
+     ]
+    },
+    "x": {
+     "id": "x",
+     "type": "x",
+     "aliases": [
+      "x"
+     ]
+    }
+   }
+  }
+ ],
+ "snapshot_payloads": [
+  {
+   "payload": {
+    "version": 1,
+    "references": {
+     "local": "local"
+    },
+    "types": {
+     "local": "local"
+    }
+   },
+   "ok": {
+    "version": 1,
+    "references": {
+     "local": "local"
+    },
+    "types": {
+     "local": "local"
+    }
+   }
+  },
+  {
+   "payload": {
+    "version": 1,
+    "references": {
+     "nas": "nas",
+     "smb": "nas"
+    },
+    "types": {
+     "nas": "smb",
+     "smb": "smb"
+    }
+   },
+   "ok": {
+    "version": 1,
+    "references": {
+     "nas": "nas",
+     "smb": "nas"
+    },
+    "types": {
+     "nas": "smb",
+     "smb": "smb"
+    }
+   }
+  },
+  {
+   "payload": {
+    "version": 2,
+    "references": {},
+    "types": {}
+   },
+   "error": "整理存储身份快照版本无效"
+  },
+  {
+   "payload": {
+    "version": true,
+    "references": {},
+    "types": {}
+   },
+   "error": "整理存储身份快照版本无效"
+  },
+  {
+   "payload": {
+    "version": 1,
+    "references": [],
+    "types": {}
+   },
+   "error": "整理存储身份快照必须包含字符串映射"
+  },
+  {
+   "payload": {
+    "version": 1,
+    "references": {
+     "a": 1
+    },
+    "types": {
+     "a": "smb"
+    }
+   },
+   "error": "整理存储身份快照必须包含字符串映射"
+  },
+  {
+   "payload": {
+    "version": 1,
+    "references": {
+     "a": "a"
+    },
+    "types": {}
+   },
+   "error": "整理存储身份快照的身份与类型不完整"
+  },
+  {
+   "payload": {
+    "version": 1,
+    "references": {
+     "nas": "nas"
+    },
+    "types": {
+     "nas": "smb"
+    }
+   },
+   "error": "整理存储身份快照的首项或提供方关系无效"
+  },
+  {
+   "payload": {
+    "version": 1,
+    "references": {
+     "local": "x"
+    },
+    "types": {
+     "local": "local"
+    }
+   },
+   "error": "整理存储身份快照的首项或提供方关系无效"
+  },
+  {
+   "payload": {
+    "version": 1,
+    "references": {
+     "x": "x",
+     "local": "x"
+    },
+    "types": {
+     "x": "local",
+     "local": "local"
+    }
+   },
+   "error": "整理存储身份快照的首项或提供方关系无效"
+  },
+  {
+   "payload": {
+    "version": 1,
+    "references": {
+     "../x": "../x",
+     "smb": "../x"
+    },
+    "types": {
+     "../x": "smb",
+     "smb": "smb"
+    }
+   },
+   "error": "整理存储身份快照的首项或提供方关系无效"
+  },
+  {
+   "payload": {
+    "version": 1,
+    "references": {
+     "nas": "nas",
+     "smb": "nas",
+     "other": "nas"
+    },
+    "types": {
+     "nas": "smb",
+     "smb": "smb",
+     "other": "smb"
+    }
+   },
+   "error": "整理存储身份快照的首项或提供方关系无效"
+  },
+  {
+   "payload": "bad",
+   "error": "整理存储身份快照版本无效"
+  },
+  {
+   "payload": {
+    "version": 1,
+    "references": {},
+    "types": {}
+   },
+   "ok": {
+    "version": 1,
+    "references": {},
+    "types": {}
+   }
+  }
+ ],
+ "child_names": [
+  {
+   "name": "a",
+   "safe": true
+  },
+  {
+   "name": "",
+   "safe": false
+  },
+  {
+   "name": "  ",
+   "safe": false
+  },
+  {
+   "name": ".",
+   "safe": false
+  },
+  {
+   "name": "..",
+   "safe": false
+  },
+  {
+   "name": "a/b",
+   "safe": false
+  },
+  {
+   "name": "a\\b",
+   "safe": false
+  },
+  {
+   "name": "a\u0000b",
+   "safe": false
+  },
+  {
+   "name": " . ",
+   "safe": false
+  },
+  {
+   "name": "...",
+   "safe": true
+  },
+  {
+   "name": "中文",
+   "safe": true
+  },
+  {
+   "name": " x ",
+   "safe": true
+  }
+ ],
+ "natural_sort": {
+  "input": [
+   "Episode 10.mkv",
+   "episode 2.mkv",
+   "Episode 1.mkv",
+   "b",
+   "B",
+   "a10b",
+   "a2b",
+   "a02b",
+   "第１０集",
+   "第２集",
+   "Ｚ",
+   "z",
+   "",
+   "x9",
+   "x09",
+   "x009a",
+   "x9a",
+   "100",
+   "20",
+   "abc١٢",
+   "abc٣",
+   "ÉCOLE",
+   "école",
+   "Straße",
+   "STRASSE",
+   "a.mkv",
+   "a .mkv"
+  ],
+  "sorted": [
+   "",
+   "20",
+   "100",
+   "a2b",
+   "a02b",
+   "a10b",
+   "a .mkv",
+   "a.mkv",
+   "abc٣",
+   "abc١٢",
+   "b",
+   "B",
+   "Episode 1.mkv",
+   "episode 2.mkv",
+   "Episode 10.mkv",
+   "STRASSE",
+   "Straße",
+   "x9",
+   "x09",
+   "x009a",
+   "x9a",
+   "z",
+   "ÉCOLE",
+   "école",
+   "第２集",
+   "第１０集",
+   "Ｚ"
+  ]
+ },
+ "keyword_filters": [
+  {
+   "keyword": null,
+   "translate": null,
+   "matched": [
+    "Episode 10.mkv",
+    "episode 2.mkv",
+    "Episode 1.mkv",
+    "b",
+    "B",
+    "a10b",
+    "a2b",
+    "a02b",
+    "第１０集",
+    "第２集",
+    "Ｚ",
+    "z",
+    "",
+    "x9",
+    "x09",
+    "x009a",
+    "x9a",
+    "100",
+    "20",
+    "abc١٢",
+    "abc٣",
+    "ÉCOLE",
+    "école",
+    "Straße",
+    "STRASSE",
+    "a.mkv",
+    "a .mkv"
+   ]
+  },
+  {
+   "keyword": "",
+   "translate": null,
+   "matched": [
+    "Episode 10.mkv",
+    "episode 2.mkv",
+    "Episode 1.mkv",
+    "b",
+    "B",
+    "a10b",
+    "a2b",
+    "a02b",
+    "第１０集",
+    "第２集",
+    "Ｚ",
+    "z",
+    "",
+    "x9",
+    "x09",
+    "x009a",
+    "x9a",
+    "100",
+    "20",
+    "abc١٢",
+    "abc٣",
+    "ÉCOLE",
+    "école",
+    "Straße",
+    "STRASSE",
+    "a.mkv",
+    "a .mkv"
+   ]
+  },
+  {
+   "keyword": "*.mkv",
+   "translate": "(?s:.*\\.mkv)\\z",
+   "matched": [
+    "Episode 10.mkv",
+    "episode 2.mkv",
+    "Episode 1.mkv",
+    "a.mkv",
+    "a .mkv"
+   ]
+  },
+  {
+   "keyword": "*.MKV",
+   "translate": "(?s:.*\\.MKV)\\z",
+   "matched": [
+    "Episode 10.mkv",
+    "episode 2.mkv",
+    "Episode 1.mkv",
+    "a.mkv",
+    "a .mkv"
+   ]
+  },
+  {
+   "keyword": "episode ?.mkv",
+   "translate": "(?s:episode\\ .\\.mkv)\\z",
+   "matched": [
+    "episode 2.mkv",
+    "Episode 1.mkv"
+   ]
+  },
+  {
+   "keyword": "[ab]*",
+   "translate": "(?s:[ab].*)\\z",
+   "matched": [
+    "b",
+    "B",
+    "a10b",
+    "a2b",
+    "a02b",
+    "abc١٢",
+    "abc٣",
+    "a.mkv",
+    "a .mkv"
+   ]
+  },
+  {
+   "keyword": "[!a-c]*",
+   "translate": "(?s:[^a-c].*)\\z",
+   "matched": [
+    "Episode 10.mkv",
+    "episode 2.mkv",
+    "Episode 1.mkv",
+    "第１０集",
+    "第２集",
+    "Ｚ",
+    "z",
+    "x9",
+    "x09",
+    "x009a",
+    "x9a",
+    "100",
+    "20",
+    "ÉCOLE",
+    "école",
+    "Straße",
+    "STRASSE"
+   ]
+  },
+  {
+   "keyword": "[a-]*",
+   "translate": "(?s:[a\\-].*)\\z",
+   "matched": [
+    "a10b",
+    "a2b",
+    "a02b",
+    "abc١٢",
+    "abc٣",
+    "a.mkv",
+    "a .mkv"
+   ]
+  },
+  {
+   "keyword": "*[0-9]*",
+   "translate": "(?s:(?>.*?[0-9]).*)\\z",
+   "matched": [
+    "Episode 10.mkv",
+    "episode 2.mkv",
+    "Episode 1.mkv",
+    "a10b",
+    "a2b",
+    "a02b",
+    "x9",
+    "x09",
+    "x009a",
+    "x9a",
+    "100",
+    "20"
+   ]
+  },
+  {
+   "keyword": "*\\*",
+   "translate": "(?s:(?>.*?\\\\).*)\\z",
+   "matched": []
+  },
+  {
+   "keyword": "a*b",
+   "translate": "(?s:a.*b)\\z",
+   "matched": [
+    "a10b",
+    "a2b",
+    "a02b"
+   ]
+  },
+  {
+   "keyword": "[",
+   "translate": "(?s:\\[)\\z",
+   "matched": []
+  },
+  {
+   "keyword": "[]]*",
+   "translate": "(?s:[]].*)\\z",
+   "matched": []
+  },
+  {
+   "keyword": "[^a]*",
+   "translate": "(?s:[\\^a].*)\\z",
+   "matched": [
+    "a10b",
+    "a2b",
+    "a02b",
+    "abc١٢",
+    "abc٣",
+    "a.mkv",
+    "a .mkv"
+   ]
+  },
+  {
+   "keyword": "*.mkv*",
+   "translate": "(?s:(?>.*?\\.mkv).*)\\z",
+   "matched": [
+    "Episode 10.mkv",
+    "episode 2.mkv",
+    "Episode 1.mkv",
+    "a.mkv",
+    "a .mkv"
+   ]
+  },
+  {
+   "keyword": "第*",
+   "translate": "(?s:第.*)\\z",
+   "matched": [
+    "第１０集",
+    "第２集"
+   ]
+  },
+  {
+   "keyword": "x0?9*",
+   "translate": "(?s:x0.9.*)\\z",
+   "matched": [
+    "x009a"
+   ]
+  },
+  {
+   "keyword": "[z-a]*",
+   "translate": "(?s:(?!).*)\\z",
+   "matched": []
+  },
+  {
+   "keyword": "*(*",
+   "translate": "(?s:(?>.*?\\().*)\\z",
+   "matched": []
+  },
+  {
+   "keyword": "?",
+   "translate": "(?s:.)\\z",
+   "matched": [
+    "b",
+    "B",
+    "Ｚ",
+    "z"
+   ]
+  }
+ ],
+ "transfer_progress": {
+  "path": "/media/进度/a.mkv",
+  "key": "b46ed8aed6cf9e9fa7ea022c19c8b972",
+  "steps": [
+   {
+    "start": {
+     "enable": true,
+     "value": 0,
+     "text": "请稍候...",
+     "data": {}
+    }
+   },
+   {
+    "percent": 0,
+    "snapshot": {
+     "enable": true,
+     "value": 0.0,
+     "text": "/media/进度/a.mkv 进度：0%",
+     "data": {}
+    }
+   },
+   {
+    "percent": 0.0,
+    "snapshot": {
+     "enable": true,
+     "value": 0.0,
+     "text": "/media/进度/a.mkv 进度：0.0%",
+     "data": {}
+    }
+   },
+   {
+    "percent": 12.345,
+    "snapshot": {
+     "enable": true,
+     "value": 12.35,
+     "text": "/media/进度/a.mkv 进度：12.35%",
+     "data": {}
+    }
+   },
+   {
+    "percent": 33.333333,
+    "snapshot": {
+     "enable": true,
+     "value": 33.33,
+     "text": "/media/进度/a.mkv 进度：33.33%",
+     "data": {}
+    }
+   },
+   {
+    "percent": 50,
+    "snapshot": {
+     "enable": true,
+     "value": 50.0,
+     "text": "/media/进度/a.mkv 进度：50%",
+     "data": {}
+    }
+   },
+   {
+    "percent": 7,
+    "snapshot": {
+     "enable": true,
+     "value": 7.0,
+     "text": "/media/进度/a.mkv 进度：7%",
+     "data": {}
+    }
+   },
+   {
+    "percent": 0.125,
+    "snapshot": {
+     "enable": true,
+     "value": 0.12,
+     "text": "/media/进度/a.mkv 进度：0.12%",
+     "data": {}
+    }
+   },
+   {
+    "percent": 0.135,
+    "snapshot": {
+     "enable": true,
+     "value": 0.14,
+     "text": "/media/进度/a.mkv 进度：0.14%",
+     "data": {}
+    }
+   },
+   {
+    "percent": 2.675,
+    "snapshot": {
+     "enable": true,
+     "value": 2.67,
+     "text": "/media/进度/a.mkv 进度：2.67%",
+     "data": {}
+    }
+   },
+   {
+    "percent": 99.994,
+    "snapshot": {
+     "enable": true,
+     "value": 99.99,
+     "text": "/media/进度/a.mkv 进度：99.99%",
+     "data": {}
+    }
+   },
+   {
+    "percent": 99.995,
+    "snapshot": {
+     "enable": false,
+     "value": 100.0,
+     "text": "",
+     "data": {}
+    }
+   },
+   {
+    "percent": 100.0,
+    "snapshot": {
+     "enable": false,
+     "value": 100.0,
+     "text": "",
+     "data": {}
+    }
+   },
+   {
+    "percent": 120,
+    "snapshot": {
+     "enable": false,
+     "value": 100.0,
+     "text": "",
+     "data": {}
+    }
+   }
+  ]
+ },
+ "snapshot_algorithm": [
+  {
+   "name": "lenient_full",
+   "strict": false,
+   "check_modtime": true,
+   "path": "/r",
+   "kwargs": {},
+   "tree": {
+    "/r": {
+     "type": "dir",
+     "modify_time": 10
+    },
+    "/r/a.mkv": {
+     "type": "file",
+     "size": 1,
+     "modify_time": 5,
+     "fileid": "f1"
+    },
+    "/r/d": {
+     "type": "dir",
+     "modify_time": 20
+    },
+    "/r/d/b.mkv": {
+     "type": "file",
+     "size": 2,
+     "modify_time": 6
+    },
+    "/r/d/e": {
+     "type": "dir",
+     "modify_time": 1
+    },
+    "/r/d/e/c.mkv": {
+     "type": "file",
+     "size": null,
+     "modify_time": null
+    }
+   },
+   "result": {
+    "/r/a.mkv": {
+     "size": 1,
+     "modify_time": 5.0,
+     "fileid": "f1",
+     "type": "file"
+    },
+    "/r/d/b.mkv": {
+     "size": 2,
+     "modify_time": 6.0,
+     "fileid": null,
+     "type": "file"
+    },
+    "/r/d/e/c.mkv": {
+     "size": 0,
+     "modify_time": null,
+     "fileid": null,
+     "type": "file"
+    }
+   }
+  },
+  {
+   "name": "depth_limits",
+   "strict": false,
+   "check_modtime": true,
+   "path": "/r",
+   "kwargs": {
+    "max_depth": 2
+   },
+   "tree": {
+    "/r": {
+     "type": "dir"
+    },
+    "/r/d": {
+     "type": "dir"
+    },
+    "/r/d/b.mkv": {
+     "type": "file",
+     "size": 2
+    },
+    "/r/d/e": {
+     "type": "dir"
+    },
+    "/r/d/e/c.mkv": {
+     "type": "file",
+     "size": 3
+    }
+   },
+   "result": {
+    "/r/d/b.mkv": {
+     "size": 2,
+     "modify_time": null,
+     "fileid": null,
+     "type": "file"
+    }
+   }
+  },
+  {
+   "name": "root_is_file",
+   "strict": false,
+   "check_modtime": true,
+   "path": "/r/a.mkv",
+   "kwargs": {
+    "max_depth": 0
+   },
+   "tree": {
+    "/r/a.mkv": {
+     "type": "file",
+     "size": 1
+    }
+   },
+   "result": {
+    "/r/a.mkv": {
+     "size": 1,
+     "modify_time": null,
+     "fileid": null,
+     "type": "file"
+    }
+   }
+  },
+  {
+   "name": "missing_root",
+   "strict": false,
+   "check_modtime": true,
+   "path": "/nope",
+   "kwargs": {},
+   "tree": {},
+   "result": {}
+  },
+  {
+   "name": "incremental_skip_and_delete",
+   "strict": false,
+   "check_modtime": true,
+   "path": "/r",
+   "kwargs": {
+    "last_snapshot_time": 15,
+    "previous_snapshot": {
+     "/r/old.mkv": {
+      "size": 9,
+      "modify_time": 1,
+      "fileid": null,
+      "type": "file"
+     },
+     "/r/d/keep.mkv": {
+      "size": 8,
+      "modify_time": 1,
+      "fileid": null,
+      "type": "file"
+     },
+     "/r/gone/x.mkv": {
+      "size": 7,
+      "modify_time": 1,
+      "fileid": null,
+      "type": "file"
+     },
+     "/r/gone/sub/y.mkv": {
+      "size": 7,
+      "modify_time": 1,
+      "fileid": null,
+      "type": "file"
+     },
+     "/other/z.mkv": {
+      "size": 1,
+      "modify_time": 1,
+      "fileid": null,
+      "type": "file"
+     },
+     "/rx/z.mkv": {
+      "size": 1,
+      "modify_time": 1,
+      "fileid": null,
+      "type": "file"
+     }
+    }
+   },
+   "tree": {
+    "/r": {
+     "type": "dir",
+     "modify_time": 20
+    },
+    "/r/a.mkv": {
+     "type": "file",
+     "size": 1,
+     "modify_time": 5
+    },
+    "/r/d": {
+     "type": "dir",
+     "modify_time": 10
+    },
+    "/r/d/new.mkv": {
+     "type": "file",
+     "size": 2,
+     "modify_time": 6
+    },
+    "/r/e": {
+     "type": "dir",
+     "modify_time": 16
+    },
+    "/r/e/f.mkv": {
+     "type": "file",
+     "size": 3,
+     "modify_time": 16
+    }
+   },
+   "result": {
+    "/r/d/keep.mkv": {
+     "size": 8,
+     "modify_time": 1,
+     "fileid": null,
+     "type": "file"
+    },
+    "/r/a.mkv": {
+     "size": 1,
+     "modify_time": 5.0,
+     "fileid": null,
+     "type": "file"
+    },
+    "/r/e/f.mkv": {
+     "size": 3,
+     "modify_time": 16.0,
+     "fileid": null,
+     "type": "file"
+    }
+   }
+  },
+  {
+   "name": "incremental_without_modtime_check",
+   "strict": false,
+   "check_modtime": false,
+   "path": "/r",
+   "kwargs": {
+    "last_snapshot_time": 15,
+    "previous_snapshot": {
+     "/r/d/keep.mkv": {
+      "size": 8,
+      "modify_time": 1,
+      "fileid": null,
+      "type": "file"
+     }
+    }
+   },
+   "tree": {
+    "/r": {
+     "type": "dir",
+     "modify_time": 20
+    },
+    "/r/d": {
+     "type": "dir",
+     "modify_time": 10
+    },
+    "/r/d/new.mkv": {
+     "type": "file",
+     "size": 2,
+     "modify_time": 6
+    }
+   },
+   "result": {
+    "/r/d/new.mkv": {
+     "size": 2,
+     "modify_time": 6.0,
+     "fileid": null,
+     "type": "file"
+    }
+   }
+  },
+  {
+   "name": "lenient_list_error_keeps_subtree",
+   "strict": false,
+   "check_modtime": true,
+   "path": "/r",
+   "kwargs": {
+    "previous_snapshot": {
+     "/r/bad/x.mkv": {
+      "size": 1,
+      "modify_time": 1,
+      "fileid": null,
+      "type": "file"
+     }
+    }
+   },
+   "tree": {
+    "/r": {
+     "type": "dir"
+    },
+    "/r/bad": {
+     "type": "dir"
+    },
+    "/r/ok.mkv": {
+     "type": "file",
+     "size": 1
+    }
+   },
+   "errors": {
+    "/r/bad": "list"
+   },
+   "result": {
+    "/r/bad/x.mkv": {
+     "size": 1,
+     "modify_time": 1,
+     "fileid": null,
+     "type": "file"
+    },
+    "/r/ok.mkv": {
+     "size": 1,
+     "modify_time": null,
+     "fileid": null,
+     "type": "file"
+    }
+   }
+  },
+  {
+   "name": "lenient_list_none",
+   "strict": false,
+   "check_modtime": true,
+   "path": "/r",
+   "kwargs": {},
+   "tree": {
+    "/r": {
+     "type": "dir"
+    },
+    "/r/none": {
+     "type": "dir"
+    },
+    "/r/ok.mkv": {
+     "type": "file",
+     "size": 1
+    }
+   },
+   "errors": {
+    "/r/none": "none"
+   },
+   "result": {
+    "/r/ok.mkv": {
+     "size": 1,
+     "modify_time": null,
+     "fileid": null,
+     "type": "file"
+    }
+   }
+  },
+  {
+   "name": "lenient_root_error",
+   "strict": false,
+   "check_modtime": true,
+   "path": "/r",
+   "kwargs": {},
+   "tree": {
+    "/r": {
+     "type": "dir"
+    }
+   },
+   "errors": {
+    "/r": "get"
+   },
+   "raises": "OSError",
+   "message": "[Errno 5] Input/output error"
+  },
+  {
+   "name": "strict_full",
+   "strict": true,
+   "check_modtime": true,
+   "path": "/r",
+   "kwargs": {},
+   "tree": {
+    "/r": {
+     "type": "dir"
+    },
+    "/r/a.mkv": {
+     "type": "file",
+     "size": 1
+    }
+   },
+   "result": {
+    "/r/a.mkv": {
+     "size": 1,
+     "modify_time": null,
+     "fileid": null,
+     "type": "file"
+    }
+   }
+  },
+  {
+   "name": "strict_list_error",
+   "strict": true,
+   "check_modtime": true,
+   "path": "/r",
+   "kwargs": {},
+   "tree": {
+    "/r": {
+     "type": "dir"
+    },
+    "/r/bad": {
+     "type": "dir"
+    }
+   },
+   "errors": {
+    "/r/bad": "list"
+   },
+   "result": null
+  },
+  {
+   "name": "strict_query_error",
+   "strict": true,
+   "check_modtime": true,
+   "path": "/r",
+   "kwargs": {},
+   "tree": {
+    "/r": {
+     "type": "dir"
+    },
+    "/r/bad": {
+     "type": "dir"
+    }
+   },
+   "errors": {
+    "/r/bad": "query"
+   },
+   "result": null
+  },
+  {
+   "name": "strict_list_none",
+   "strict": true,
+   "check_modtime": true,
+   "path": "/r",
+   "kwargs": {},
+   "tree": {
+    "/r": {
+     "type": "dir"
+    },
+    "/r/none": {
+     "type": "dir"
+    }
+   },
+   "errors": {
+    "/r/none": "none"
+   },
+   "result": null
+  },
+  {
+   "name": "strict_root_error",
+   "strict": true,
+   "check_modtime": true,
+   "path": "/r",
+   "kwargs": {},
+   "tree": {
+    "/r": {
+     "type": "dir"
+    }
+   },
+   "errors": {
+    "/r": "get"
+   },
+   "result": null
+  },
+  {
+   "name": "strict_missing_root",
+   "strict": true,
+   "check_modtime": true,
+   "path": "/r",
+   "kwargs": {},
+   "tree": {},
+   "result": {}
+  },
+  {
+   "name": "child_without_path",
+   "strict": false,
+   "check_modtime": true,
+   "path": "/r",
+   "kwargs": {},
+   "tree": {
+    "/r": {
+     "type": "dir"
+    },
+    "/r/a": {
+     "type": "file",
+     "size": 1
+    }
+   },
+   "nopath": [
+    "/r/a"
+   ],
+   "result": {}
+  }
+ ],
+ "mimetypes": {
+  "samples": [
+   {
+    "name": "a.txt",
+    "guess": [
+     "text/plain",
+     null
+    ]
+   },
+   {
+    "name": "a.jpg",
+    "guess": [
+     "image/jpeg",
+     null
+    ]
+   },
+   {
+    "name": "a.JPG",
+    "guess": [
+     "image/jpeg",
+     null
+    ]
+   },
+   {
+    "name": "a.jpeg",
+    "guess": [
+     "image/jpeg",
+     null
+    ]
+   },
+   {
+    "name": "a.png",
+    "guess": [
+     "image/png",
+     null
+    ]
+   },
+   {
+    "name": "a.gif",
+    "guess": [
+     "image/gif",
+     null
+    ]
+   },
+   {
+    "name": "a.webp",
+    "guess": [
+     "image/webp",
+     null
+    ]
+   },
+   {
+    "name": "a.mkv",
+    "guess": [
+     "video/matroska",
+     null
+    ]
+   },
+   {
+    "name": "a.mp4",
+    "guess": [
+     "video/mp4",
+     null
+    ]
+   },
+   {
+    "name": "a.nfo",
+    "guess": [
+     null,
+     null
+    ]
+   },
+   {
+    "name": "a.srt",
+    "guess": [
+     "text/plain",
+     null
+    ]
+   },
+   {
+    "name": "a.ass",
+    "guess": [
+     "audio/aac",
+     null
+    ]
+   },
+   {
+    "name": "a.json",
+    "guess": [
+     "application/json",
+     null
+    ]
+   },
+   {
+    "name": "a.xml",
+    "guess": [
+     "text/xml",
+     null
+    ]
+   },
+   {
+    "name": "a.html",
+    "guess": [
+     "text/html",
+     null
+    ]
+   },
+   {
+    "name": "a.tar.gz",
+    "guess": [
+     "application/x-tar",
+     "gzip"
+    ]
+   },
+   {
+    "name": "a.gz",
+    "guess": [
+     null,
+     "gzip"
+    ]
+   },
+   {
+    "name": "a.svgz",
+    "guess": [
+     "image/svg+xml",
+     "gzip"
+    ]
+   },
+   {
+    "name": "a.bin",
+    "guess": [
+     "application/octet-stream",
+     null
+    ]
+   },
+   {
+    "name": "a",
+    "guess": [
+     null,
+     null
+    ]
+   },
+   {
+    "name": ".hidden",
+    "guess": [
+     null,
+     null
+    ]
+   },
+   {
+    "name": "a.unknownext",
+    "guess": [
+     null,
+     null
+    ]
+   },
+   {
+    "name": "a.ts",
+    "guess": [
+     null,
+     null
+    ]
+   },
+   {
+    "name": "a.m2ts",
+    "guess": [
+     null,
+     null
+    ]
+   },
+   {
+    "name": "a.iso",
+    "guess": [
+     null,
+     null
+    ]
+   },
+   {
+    "name": "a.avi",
+    "guess": [
+     "video/vnd.avi",
+     null
+    ]
+   },
+   {
+    "name": "a.flac",
+    "guess": [
+     "audio/flac",
+     null
+    ]
+   },
+   {
+    "name": "a.mp3",
+    "guess": [
+     "audio/mpeg",
+     null
+    ]
+   },
+   {
+    "name": "a.zip",
+    "guess": [
+     "application/zip",
+     null
+    ]
+   },
+   {
+    "name": "a.Z",
+    "guess": [
+     null,
+     "compress"
+    ]
+   },
+   {
+    "name": "a.z",
+    "guess": [
+     null,
+     null
+    ]
+   },
+   {
+    "name": "a.tgz",
+    "guess": [
+     "application/x-tar",
+     "gzip"
+    ]
+   },
+   {
+    "name": "a.md",
+    "guess": [
+     "text/markdown",
+     null
+    ]
+   },
+   {
+    "name": "a.js",
+    "guess": [
+     "text/javascript",
+     null
+    ]
+   },
+   {
+    "name": "a.csv",
+    "guess": [
+     "text/csv",
+     null
+    ]
+   }
+  ],
+  "types_map": {
+   ".3g2": "audio/3gpp2",
+   ".3gp": "audio/3gpp",
+   ".3gpp": "audio/3gpp",
+   ".3gpp2": "audio/3gpp2",
+   ".7z": "application/x-7z-compressed",
+   ".a": "application/octet-stream",
+   ".aac": "audio/aac",
+   ".adts": "audio/aac",
+   ".ai": "application/postscript",
+   ".aif": "audio/x-aiff",
+   ".aifc": "audio/x-aiff",
+   ".aiff": "audio/x-aiff",
+   ".ass": "audio/aac",
+   ".au": "audio/basic",
+   ".avi": "video/vnd.avi",
+   ".avif": "image/avif",
+   ".bat": "text/plain",
+   ".bcpio": "application/x-bcpio",
+   ".bin": "application/octet-stream",
+   ".bmp": "image/bmp",
+   ".c": "text/plain",
+   ".cdf": "application/x-netcdf",
+   ".cpio": "application/x-cpio",
+   ".csh": "application/x-csh",
+   ".css": "text/css",
+   ".csv": "text/csv",
+   ".deb": "application/x-debian-package",
+   ".dll": "application/octet-stream",
+   ".doc": "application/msword",
+   ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+   ".dot": "application/msword",
+   ".dvi": "application/x-dvi",
+   ".emf": "image/emf",
+   ".eml": "message/rfc822",
+   ".eot": "application/vnd.ms-fontobject",
+   ".eps": "application/postscript",
+   ".epub": "application/epub+zip",
+   ".etx": "text/x-setext",
+   ".exe": "application/octet-stream",
+   ".fits": "image/fits",
+   ".flac": "audio/flac",
+   ".g3": "image/g3fax",
+   ".gif": "image/gif",
+   ".glb": "model/gltf-binary",
+   ".gltf": "model/gltf+json",
+   ".gtar": "application/x-gtar",
+   ".gz": "application/gzip",
+   ".h": "text/plain",
+   ".h5": "application/x-hdf5",
+   ".hdf": "application/x-hdf",
+   ".heic": "image/heic",
+   ".heif": "image/heif",
+   ".htm": "text/html",
+   ".html": "text/html",
+   ".ico": "image/vnd.microsoft.icon",
+   ".ief": "image/ief",
+   ".jp2": "image/jp2",
+   ".jpe": "image/jpeg",
+   ".jpeg": "image/jpeg",
+   ".jpg": "image/jpeg",
+   ".jpm": "image/jpm",
+   ".jpx": "image/jpx",
+   ".js": "text/javascript",
+   ".json": "application/json",
+   ".ksh": "text/plain",
+   ".latex": "application/x-latex",
+   ".loas": "audio/aac",
+   ".m1v": "video/mpeg",
+   ".m3u": "application/vnd.apple.mpegurl",
+   ".m3u8": "application/vnd.apple.mpegurl",
+   ".m4a": "audio/mp4",
+   ".m4v": "video/x-m4v",
+   ".man": "application/x-troff-man",
+   ".markdown": "text/markdown",
+   ".md": "text/markdown",
+   ".me": "application/x-troff-me",
+   ".mht": "message/rfc822",
+   ".mhtml": "message/rfc822",
+   ".mif": "application/x-mif",
+   ".mjs": "text/javascript",
+   ".mk3d": "video/matroska-3d",
+   ".mka": "audio/matroska",
+   ".mkv": "video/matroska",
+   ".mov": "video/quicktime",
+   ".movie": "video/x-sgi-movie",
+   ".mp2": "audio/mpeg",
+   ".mp3": "audio/mpeg",
+   ".mp4": "video/mp4",
+   ".mpa": "video/mpeg",
+   ".mpe": "video/mpeg",
+   ".mpeg": "video/mpeg",
+   ".mpg": "video/mpeg",
+   ".ms": "application/x-troff-ms",
+   ".n3": "text/n3",
+   ".nc": "application/x-netcdf",
+   ".nq": "application/n-quads",
+   ".nt": "application/n-triples",
+   ".nws": "message/rfc822",
+   ".o": "application/octet-stream",
+   ".obj": "application/octet-stream",
+   ".oda": "application/oda",
+   ".odg": "application/vnd.oasis.opendocument.graphics",
+   ".odp": "application/vnd.oasis.opendocument.presentation",
+   ".ods": "application/vnd.oasis.opendocument.spreadsheet",
+   ".odt": "application/vnd.oasis.opendocument.text",
+   ".ogg": "audio/ogg",
+   ".ogv": "video/ogg",
+   ".ogx": "application/ogg",
+   ".opus": "audio/opus",
+   ".otf": "font/otf",
+   ".p12": "application/x-pkcs12",
+   ".p7c": "application/pkcs7-mime",
+   ".pbm": "image/x-portable-bitmap",
+   ".pdf": "application/pdf",
+   ".pfx": "application/x-pkcs12",
+   ".pgm": "image/x-portable-graymap",
+   ".php": "application/x-httpd-php",
+   ".pl": "text/plain",
+   ".png": "image/png",
+   ".pnm": "image/x-portable-anymap",
+   ".pot": "application/vnd.ms-powerpoint",
+   ".ppa": "application/vnd.ms-powerpoint",
+   ".ppm": "image/x-portable-pixmap",
+   ".pps": "application/vnd.ms-powerpoint",
+   ".ppt": "application/vnd.ms-powerpoint",
+   ".pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+   ".ps": "application/postscript",
+   ".pwz": "application/vnd.ms-powerpoint",
+   ".py": "text/x-python",
+   ".pyc": "application/x-python-code",
+   ".pyo": "application/x-python-code",
+   ".qt": "video/quicktime",
+   ".ra": "audio/x-pn-realaudio",
+   ".ram": "application/x-pn-realaudio",
+   ".rar": "application/vnd.rar",
+   ".ras": "image/x-cmu-raster",
+   ".rdf": "application/xml",
+   ".rgb": "image/x-rgb",
+   ".roff": "application/x-troff",
+   ".rpm": "application/x-rpm",
+   ".rst": "text/x-rst",
+   ".rtf": "text/rtf",
+   ".rtx": "text/richtext",
+   ".sgm": "text/x-sgml",
+   ".sgml": "text/x-sgml",
+   ".sh": "application/x-sh",
+   ".shar": "application/x-shar",
+   ".snd": "audio/basic",
+   ".so": "application/octet-stream",
+   ".src": "application/x-wais-source",
+   ".srt": "text/plain",
+   ".stl": "model/stl",
+   ".sv4cpio": "application/x-sv4cpio",
+   ".sv4crc": "application/x-sv4crc",
+   ".svg": "image/svg+xml",
+   ".swf": "application/x-shockwave-flash",
+   ".t": "application/x-troff",
+   ".t38": "image/t38",
+   ".tar": "application/x-tar",
+   ".tcl": "application/x-tcl",
+   ".tex": "application/x-tex",
+   ".texi": "application/x-texinfo",
+   ".texinfo": "application/x-texinfo",
+   ".tfx": "image/tiff-fx",
+   ".tif": "image/tiff",
+   ".tiff": "image/tiff",
+   ".tr": "application/x-troff",
+   ".trig": "application/trig",
+   ".tsv": "text/tab-separated-values",
+   ".ttf": "font/ttf",
+   ".txt": "text/plain",
+   ".ustar": "application/x-ustar",
+   ".vcf": "text/x-vcard",
+   ".vtt": "text/vtt",
+   ".wasm": "application/wasm",
+   ".wav": "audio/vnd.wave",
+   ".weba": "audio/webm",
+   ".webm": "video/webm",
+   ".webmanifest": "application/manifest+json",
+   ".webp": "image/webp",
+   ".wiz": "application/msword",
+   ".wmf": "image/wmf",
+   ".wmv": "video/x-ms-wmv",
+   ".woff": "font/woff",
+   ".woff2": "font/woff2",
+   ".wsdl": "application/xml",
+   ".xbm": "image/x-xbitmap",
+   ".xlb": "application/vnd.ms-excel",
+   ".xls": "application/vnd.ms-excel",
+   ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+   ".xml": "text/xml",
+   ".xpdl": "application/xml",
+   ".xpm": "image/x-xpixmap",
+   ".xsl": "application/xml",
+   ".xwd": "image/x-xwindowdump",
+   ".yaml": "application/yaml",
+   ".yml": "application/yaml",
+   ".zip": "application/zip"
+  },
+  "encodings_map": {
+   ".Z": "compress",
+   ".br": "br",
+   ".bz2": "bzip2",
+   ".gz": "gzip",
+   ".xz": "xz"
+  },
+  "suffix_map": {
+   ".svgz": ".svg.gz",
+   ".taz": ".tar.gz",
+   ".tbz2": ".tar.bz2",
+   ".tgz": ".tar.gz",
+   ".txz": ".tar.xz",
+   ".tz": ".tar.gz"
+  }
+ },
+ "file_headers": [
+  {
+   "mtime_ns": 1700000000123456789,
+   "size": 5,
+   "st_mtime": 1700000000.1234567,
+   "last_modified": "Tue, 14 Nov 2023 22:13:20 GMT",
+   "etag": "\"3a6fff042766bf338f435c6dca9ad08f\""
+  },
+  {
+   "mtime_ns": 1700000000000000000,
+   "size": 0,
+   "st_mtime": 1700000000.0,
+   "last_modified": "Tue, 14 Nov 2023 22:13:20 GMT",
+   "etag": "\"e7d53fbff452d442c477af2510b0e0b0\""
+  },
+  {
+   "mtime_ns": 1234567890999999999,
+   "size": 12,
+   "st_mtime": 1234567891.0,
+   "last_modified": "Fri, 13 Feb 2009 23:31:31 GMT",
+   "etag": "\"9a5f30fbfb13347f32b5d1e4422ddae3\""
+  },
+  {
+   "mtime_ns": 0,
+   "size": 1,
+   "st_mtime": 0.0,
+   "last_modified": "Thu, 01 Jan 1970 00:00:00 GMT",
+   "etag": "\"15da91b8116776e3fc8d996b50ccdbaf\""
+  },
+  {
+   "mtime_ns": 1700000000100000000,
+   "size": 3,
+   "st_mtime": 1700000000.1,
+   "last_modified": "Tue, 14 Nov 2023 22:13:20 GMT",
+   "etag": "\"4655642fde2c186549c6d5cf512cbccc\""
+  }
+ ]
+}

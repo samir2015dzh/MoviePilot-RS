@@ -1510,6 +1510,8 @@ dependencies = [
  "mp-log",
  "mp-outbox",
  "mp-runtime",
+ "mp-storage",
+ "rustix",
  "serde_json",
  "tokio",
  "tracing",
@@ -1528,7 +1530,9 @@ dependencies = [
  "mp-core",
  "mp-db",
  "mp-filter",
+ "mp-fsworker",
  "mp-runtime",
+ "mp-storage",
  "ring",
  "rustix",
  "serde",
@@ -1797,6 +1801,25 @@ dependencies = [
  "mp-log",
  "regex",
  "serde",
+ "serde_json",
+ "thiserror",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
+name = "mp-storage"
+version = "0.1.0"
+dependencies = [
+ "getrandom 0.4.4",
+ "indexmap",
+ "md-5",
+ "mp-config",
+ "mp-fsworker",
+ "mp-runtime",
+ "regex",
+ "ring",
+ "rustix",
  "serde_json",
  "thiserror",
  "tokio",

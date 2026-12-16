@@ -18,10 +18,12 @@ mp-fsworker = { version = "0.1.0", path = "../mp-fsworker" }
 mp-log = { version = "0.1.0", path = "../mp-log" }
 mp-outbox = { version = "0.1.0", path = "../mp-outbox" }
 mp-runtime = { version = "0.1.0", path = "../mp-runtime" }
+mp-storage = { version = "0.1.0", path = "../mp-storage" }
 tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "net", "signal", "time"] }
 tracing = "0.1.44"
 
 [dev-dependencies]
+rustix = { version = "1", default-features = false, features = ["fs", "process", "std"] }
 serde_json = { version = "1.0.157", features = ["preserve_order"] }
 
 [lints]

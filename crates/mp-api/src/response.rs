@@ -483,7 +483,7 @@ fn model_attributes_issue() -> ValidationIssue {
 }
 
 /// `FastAPI` 只在没有 `Content-Type` 或其为 `application/json`、`application/*+json` 时按 JSON 解析。
-fn is_json_content_type(content_type: Option<&str>) -> bool {
+pub(crate) fn is_json_content_type(content_type: Option<&str>) -> bool {
     let Some(content_type) = content_type else {
         return true;
     };

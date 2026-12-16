@@ -259,28 +259,7 @@ pub fn normalize_storages(value: Value) -> Value {
 /// Python `_legacy_storage_id`：`storage-` + `uuid5(NAMESPACE_URL, "moviepilot/storage/{type}/{n}").hex`。
 #[must_use]
 pub fn legacy_storage_id(kind: Option<&str>, ordinal: usize) -> String {
-    use std::fmt::Write as _;
-    const NAMESPACE_URL: [u8; 16] = [
-        0x6b, 0xa7, 0xb8, 0x11, 0x9d, 0xad, 0x11, 0xd1, 0x80, 0xb4, 0x00, 0xc0, 0x4f, 0xd4, 0x30,
-        0xc8,
-    ];
-    if kind == Some("local") {
-        return "local".to_owned();
-    }
-    let name = format!("moviepilot/storage/{}/{ordinal}", kind.unwrap_or("None"));
-    let mut context = ring::digest::Context::new(&ring::digest::SHA1_FOR_LEGACY_USE_ONLY);
-    context.update(&NAMESPACE_URL);
-    context.update(name.as_bytes());
-    let digest = context.finish();
-    let mut bytes = [0_u8; 16];
-    bytes.copy_from_slice(&digest.as_ref()[..16]);
-    bytes[6] = (bytes[6] & 0x0f) | 0x50;
-    bytes[8] = (bytes[8] & 0x3f) | 0x80;
-    let mut out = String::from("storage-");
-    for byte in bytes {
-        let _ = write!(out, "{byte:02x}");
-    }
-    out
+    mp_storage::instances::legacy_storage_id(kind, ordinal)
 }
 
 /// 读取系统配置；`Storages` 按 Python 读取视图补齐 ID。
