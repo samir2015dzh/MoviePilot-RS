@@ -11,6 +11,7 @@ pub mod settings;
 pub mod storage;
 pub mod storage_files;
 pub mod system;
+pub mod transfer;
 pub mod user;
 
 use std::sync::OnceLock;
@@ -31,6 +32,7 @@ pub fn all() -> Vec<Route> {
         media::routes(),
         storage::routes(),
         rule::routes(),
+        transfer::routes(),
         placeholder::routes(),
     ]
     .into_iter()

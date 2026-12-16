@@ -53,6 +53,7 @@
 //! | `POST /storage/instances`、`/storage/manage` | 超管 | 原子保存实例名称与顺序；本地存储的保存/重置配置、整理方式与容量 |
 //! | `POST /storage/list`、`/storage/agent/list`、`/storage/mkdir`、`/storage/delete`、`/storage/download`、`/storage/image`、`/storage/rename` | 管理 / 用户 / 管理 | 本地存储的文件管理（见 [`routes::storage_files`]），经 [`AppState::storage`] 的 `mp-storage` 本地存储访问磁盘 |
 //! | `GET /rule/custom`、`/rule/groups` | 用户 | 自定义规则与规则组（含语法解析、层级与引用关系） |
+//! | `GET /transfer/name`、`/transfer/name/preview` | 令牌 | 按重命名模板推荐整理后的名称、预览分类与目标路径（#42，见 [`routes::transfer`]），识别经 [`AppState::recognizer`] |
 //! | `GET /github/auth/status` | 超管 | 令牌脱敏状态，不联网 |
 //! | 插件、订阅、站点、整理队列与历史 | 见 [`routes::placeholder`] | 子系统未移植，返回“未配置”时的空结果 |
 //!
@@ -74,9 +75,11 @@
 //!   为空串（没有站点认证与索引器资源包）。
 //! - CPU 占用按两次 `/proc/stat` 采样的差值取一位小数；进程运行时长从 [`AppState`] 创建时算起。
 //! - `/storage`（#41）：只处理本地存储，远端存储按“不支持的存储类型”处理（浏览为空、操作失败）；
-//!   递归重命名遇到媒体文件时需要整理链推荐名称（#42），暂时报“未识别到新名称”；下载不支持
-//!   `Range`；`Content-Type` 只按 Python 内置 `mimetypes` 表推断（不读系统 `mime.types`）；
+//!   下载不支持 `Range`；`Content-Type` 只按 Python 内置 `mimetypes` 表推断（不读系统 `mime.types`）；
 //!   保存存储配置不发布配置变更事件；请求同时有查询参数与请求体错误时只报查询参数错误。
+//! - 整理命名（#42）：识别链在启动时按当时的系统配置（自定义识别词等）装配，修改识别配置后需重启；
+//!   识别结果的二级分类（`classification`）属于 #43，未移植前预览的分类只取识别结果自带的分类；
+//!   命名不经插件事件（`TransferRename`）。模板引擎差异见 `mp-naming`。
 //! - `GET /system/setting/{key}` 对非字段的 Python 内部属性（`model_extra`、`__fields_set__` 等）
 //!   不返回 Python 对象内容，而是按系统配置键查询；路径类派生属性与 Python 一样 500。
 
@@ -85,6 +88,7 @@ pub mod extract;
 pub mod json;
 pub mod proxy;
 pub mod query;
+pub mod recognize;
 pub mod registry;
 pub mod response;
 pub mod routes;
@@ -104,6 +108,7 @@ use mp_runtime::scheduler::Scheduler;
 use mp_storage::LocalStorage;
 use serde_json::json;
 
+use crate::recognize::MediaRecognizer;
 use crate::response::ApiError;
 
 /// 应用就绪状态，启动流程完成后置为就绪。
@@ -132,6 +137,7 @@ pub struct AppState {
     auth: Arc<OnceLock<Arc<AuthService>>>,
     scheduler: Arc<OnceLock<Scheduler>>,
     storage: Arc<OnceLock<Arc<LocalStorage>>>,
+    recognizer: Arc<OnceLock<Arc<dyn MediaRecognizer>>>,
     api_prefix: Arc<str>,
     proxies: Arc<proxy::TrustedHosts>,
 }
@@ -147,6 +153,7 @@ impl AppState {
             auth: Arc::new(OnceLock::new()),
             scheduler: Arc::new(OnceLock::new()),
             storage: Arc::new(OnceLock::new()),
+            recognizer: Arc::new(OnceLock::new()),
             api_prefix: Arc::from(api_prefix.trim_end_matches('/')),
             proxies: Arc::new(proxy::TrustedHosts::from_env()),
         }
@@ -222,6 +229,25 @@ impl AppState {
                     settings,
                     progress,
                     mp_storage::TransferStops::new(),
+                ))
+            })
+            .clone()
+    }
+
+    /// 注入媒体识别服务（只生效一次）；正式服务注入按启动时系统配置装配的识别链。
+    pub fn set_recognizer(&self, recognizer: Arc<dyn MediaRecognizer>) {
+        let _ = self.recognizer.set(recognizer);
+    }
+
+    /// 媒体识别服务。尚未注入时按当前部署配置装配识别链（识别选项只取部署配置里的媒体扩展名，
+    /// 不读自定义识别词等系统配置）。
+    pub fn recognizer(&self, service: &Arc<AuthService>) -> Arc<dyn MediaRecognizer> {
+        self.recognizer
+            .get_or_init(|| {
+                let settings = service.settings();
+                let options = recognize::ParseConfig::default().parse_options(&settings);
+                Arc::new(recognize::ChainRecognizer::from_settings(
+                    &settings, options,
                 ))
             })
             .clone()

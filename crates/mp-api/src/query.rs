@@ -27,6 +27,13 @@ pub enum Kind {
     StrList,
     /// `Optional[Literal[...]]`。
     Literal(&'static [&'static str]),
+    /// `Optional[Enum]`：`normalize` 把输入换成枚举值（不接受时为 `None`），错误文案列出 `members`。
+    Enum {
+        /// 枚举成员值（错误文案与 openapi 用）。
+        members: &'static [&'static str],
+        /// 输入到枚举值的转换（Python 枚举构造，含 `_missing_`）。
+        normalize: fn(&str) -> Option<String>,
+    },
 }
 
 /// 查询参数声明。
@@ -107,6 +114,20 @@ impl Param {
         Self {
             name,
             kind: Kind::Literal(allowed),
+            required: false,
+        }
+    }
+
+    /// 可选的枚举。
+    #[must_use]
+    pub const fn enumeration(
+        name: &'static str,
+        members: &'static [&'static str],
+        normalize: fn(&str) -> Option<String>,
+    ) -> Self {
+        Self {
+            name,
+            kind: Kind::Enum { members, normalize },
             required: false,
         }
     }
@@ -301,20 +322,29 @@ fn parse_value(param: &Param, raw: &str) -> Result<Parsed, ValidationIssue> {
             if allowed.contains(&raw) {
                 Ok(Parsed::Str(raw.to_owned()))
             } else {
-                let expected: Vec<String> = allowed.iter().map(|a| format!("'{a}'")).collect();
-                let expected = match expected.split_last() {
-                    Some((last, rest)) if !rest.is_empty() => {
-                        format!("{} or {last}", rest.join(", "))
-                    }
-                    _ => expected.join(""),
-                };
                 Err(ValidationIssue::new(
                     &location,
-                    format!("Input should be {expected}"),
+                    format!("Input should be {}", expected_values(allowed)),
                     "literal_error",
                 ))
             }
         }
+        Kind::Enum { members, normalize } => normalize(raw).map(Parsed::Str).ok_or_else(|| {
+            ValidationIssue::new(
+                &location,
+                format!("Input should be {}", expected_values(members)),
+                "enum",
+            )
+        }),
+    }
+}
+
+/// pydantic 的候选值列表：`'a', 'b' or 'c'`。
+fn expected_values(allowed: &[&str]) -> String {
+    let expected: Vec<String> = allowed.iter().map(|a| format!("'{a}'")).collect();
+    match expected.split_last() {
+        Some((last, rest)) if !rest.is_empty() => format!("{} or {last}", rest.join(", ")),
+        _ => expected.join(""),
     }
 }
 

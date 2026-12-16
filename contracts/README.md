@@ -9,7 +9,7 @@ Rust 版的验收基准：接口、识别与过滤结果、数据库结构都要
 `scripts/export_qbittorrent_contract.py`、`notify/` 由本仓 `scripts/export_notify_contract.py`、`emby/` 由本仓
 `scripts/export_emby_contract.py`、`douban/` 由本仓 `scripts/export_douban_contract.py`、`zhconv/` 由本仓
 `scripts/export_zhconv_contract.py`、`recognition/` 由本仓 `scripts/export_recognition_contract.py`、`storage/` 由本仓
-`scripts/export_storage_contract.py` 在 Python 仓环境中运行生成，
+`scripts/export_storage_contract.py`、`naming/` 由本仓 `scripts/export_naming_contract.py` 在 Python 仓环境中运行生成，
 其余由 Python 仓的 `scripts/rewrite/` 生成。
 Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目录内的 JSON 必须来自同一提交（`scripts/check_contracts.py` 校验）。
 
@@ -47,6 +47,11 @@ Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目
 | `storage/local.json` | 24 个本地存储场景（123 步，`fsworker` 代理与直接访问两种模式各录一遍）：真实 `LocalStorage` 在临时目录树（含非 UTF-8 文件名、符号链接、悬空链接、不同权限位的文件）上的列目录、取项、建目录、删除、改名、下载、上传、复制（临时文件、陈旧临时文件清理、取消、超长文件名与 `ENAMETOOLONG` 回退）、移动（含跨设备回退）、硬链接、软链接、写时复制与快照；每步的结果或异常与执行后的目录树；随机标识、时钟、文件名上限与写时复制实现由脚本注入 | 本仓 `export_storage_contract.py` | 4a7a361 |
 | `storage/units.json` | 整理方式与常量、临时文件命名（18）、存储 URI（24）、存储实例配置的规范化/保存/重置与校验错误（27）、存储快照与载荷（5 + 14）、子项名安全检查（12）、自然排序、关键字过滤（20）、整理进度文本、快照比对算法（16）、`mimetypes` 内置表与样例、文件下载响应头（5） | 同上 | 4a7a361 |
 | `storage/api.json` | `/api/v1/storage` 7 个场景（112 个请求）：存储选项与实例保存、统一管理入口（保存/重置配置、整理方式、容量）、文件浏览（超级用户、管理用户、Agent）、建目录/删除/改名（含递归改名）、下载与图片；记录状态码、关键响应头、响应体、执行后的 `Storages` 与目录树 | 同上 | 4a7a361 |
+| `naming/context.json` | 29 个命名上下文用例（8 个模板）：`TransHandler.get_naming_dict`/`build_rename_context` 的变量字典（原始对象写成类型标记）、按变量渲染的结果与 Python `MetaInfo` 快照；覆盖电影、剧集（含集信息缺失或为空）、动漫、特别季、多集、分段/CD、蓝光原盘、缺字段、非法字符、来源 ID、路径元数据、非法分类路径与额外参数 | 本仓 `export_naming_contract.py` | 4a7a361 |
+| `naming/render.json` | 84 个 jinja2 模板在 5 个上下文下的渲染结果或异常（类型与文案）；`get_rename_path` 17 例（含 `TransferRenameBuild`/`TransferRename` 事件的载荷与插件改写）、`ensure_path_within_root` 11 例 | 同上 | 4a7a361 |
+| `naming/directory.json` | `DirectoryHelper` 目录规则：11 个整理目录、分类解析 26 + 13 例、媒体类型 11、`get_media_root_path` 14、媒体库/下载路径 276 + 120、目录分类 143、整理目标路径 48、`get_dir` 22、按保存路径/任务路径匹配 15 + 9 与各类目录列表 | 同上 | 4a7a361 |
+| `naming/target.json` | 28 个整理目标用例（文件/目录、蓝光目录、特典、字幕/音轨、格式规范化，记录目标路径、跳过原因与解析后的季集）、字幕改名 350 例、光盘目录名 10 例 | 同上 | 4a7a361 |
+| `naming/api.json` | `GET /transfer/name`、`/transfer/name/preview` 6 个场景与递归改名 `POST /storage/rename` 4 个场景（共 34 个请求）：识别链换成按名称查表的桩，记录状态码、响应体、桩的调用顺序与参数，改名场景另记录执行后的目录树 | 同上 | 4a7a361 |
 | `qbittorrent/scenarios.json`、`module.json` | qBittorrent 下载器：真实 `qbittorrent-api` 与 MoviePilot 封装驱动本地模拟 WebUI（4.6.7/API 2.9.3、5.0.5/2.11.2、5.2.1/2.15.1 三种形态）。客户端 34 个场景（登录与会话过期重登、API 密钥、认证失败、不可达主机、5xx 重试、添加链接/文件/Cookie、查询、控制、标签清理与查找、文件），模块 4 个场景（按 `Downloaders` 初始化、任务投影与路径映射、可整理筛选、`test`）；共 335 次请求的请求/应答原文、各步结果与等待秒数；固定测试凭据 `admin`/`test-password` | 本仓 `export_qbittorrent_contract.py` | 4a7a361 |
 | `qbittorrent/units.json` | `parse_address`（12）、站点 Cookie 拆分（18）、任务状态归一（24）、查询状态归一（20）、路径映射（10 + 5）、`format_compact_size`（20）、`format_duration`（12）、添加结果解析（14） | 同上 | 4a7a361 |
 | `notify/wechat/crypto.json` | 企业微信回调加解密向量：签名（5）、PKCS#7（6）、加密（5，注入随机前缀）、解密（12）、URL 验证（4）、非法密钥（5） | 本仓 `export_notify_contract.py` | 4a7a361 |
@@ -91,7 +96,12 @@ c67684a 与 00a69a6 之间只加了结构基线脚本、一个清理迁移和 `M
 - **存储**（`storage/`）：目录树建在临时目录，路径里的根目录写成 `<root>`，不能按 UTF-8 编码的路径与内容写成 `{"fs_hex": ...}`；文件默认修改时间固定为
   `1700000000.123456789`，未指定的目录为 `1600000000`。`api.json` 的文件项里目录的 `modify_time`、`change_time_ns` 与 `fileid` 随环境变化，写成
   `<mtime>`、`<ctime>`、`<fileid>`（Rust 回放做同样的规范化）；接口导出时关闭了 `fsworker` 代理，鉴权依赖换成按请求头选择的固定用户
-  （超级用户、带 `manage` 权限的管理用户、普通用户），系统配置用内存仓库。递归改名遇到媒体文件时要用整理链推荐名称（属于 #42），契约只覆盖不含媒体文件的目录。
+  （超级用户、带 `manage` 权限的管理用户、普通用户），系统配置用内存仓库。递归改名遇到媒体文件的情形由 `naming/api.json` 覆盖（#42）。
+- **命名**（`naming/`）：导出进程按启动组合根装配识别（无自定义识别规则，媒体扩展名取运行期设置，使用 Rust 识别加速器），主机名固定为
+  `contract-host`，磁盘拓扑换成“首段路径相同即同盘”。模板结果按 jinja2 记录；Rust 用 minijinja 渲染（`crates/mp-naming`），回放
+  （`crates/mp-naming/tests/contract.rs`）要求成功结果逐字相同、Python 报错时 Rust 也报错，未知过滤器/测试与路径类错误的文案必须一致；
+  已知差异（`%` 运算、对未定义变量切片、`~` 拼接 `None`/布尔）标记在测试里并断言仍然不同。`api.json` 的识别链、TMDB 集信息与认证是替身，
+  Rust 回放（`crates/mp-api/tests/transfer_http.rs`）注入同样的桩识别服务，比对响应与桩的调用记录；路径里的临时根目录写成 `<root>`。
 - **HTTP 解码**：Python 用 chardet，Rust 用 chardetng；夹具只要求解码文本一致，编码名只比对 UTF-8/BOM 判定（兼容模式下 chardet 置信度低于 0.8 的样例除外，见 `mp-http::decode`）。
 - **消息渠道**（`notify/`）：目录按渠道分（`notify/<渠道>/client.json` 为 HTTP 回放场景，`parse.json` 为入站解析，企业微信另有 `crypto.json`）。
   场景字段：`responses` 是 mock 依次返回的响应（`json`/`text`/`body_b64`、`status`、`headers`、`drop` 表示断开连接），`steps` 是调用序列，
@@ -200,6 +210,13 @@ Emby 契约（同上；只连脚本内的本地模拟服务，端口写成 `<por
 ```bash
 /path/to/MoviePilot/.venv/bin/python scripts/export_storage_contract.py \
   --python-repo /path/to/MoviePilot --output-dir contracts/storage
+```
+
+命名模板与目录规则契约（同上；不连数据库与网络，`api.json` 用 FastAPI `TestClient`）：
+
+```bash
+/path/to/MoviePilot/.venv/bin/python scripts/export_naming_contract.py \
+  --python-repo /path/to/MoviePilot --output-dir contracts/naming
 ```
 
 `docs/api-coverage.json`（Rust 版已实现接口清单）不在本目录：它由 `crates/mp-api/tests/readonly_http.rs`

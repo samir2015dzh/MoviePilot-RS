@@ -68,6 +68,16 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     let db = mp_db::connect(&settings).await?;
     mp_db::prepare_database(&db).await?;
     let scheduler_config = SchedulerConfig::from_settings(&settings);
+    // 媒体识别（整理命名接口与递归重命名用）：识别选项取启动时的系统配置（自定义识别词、制作组、
+    // 自定义占位符、内容变体）与部署配置的媒体扩展名，修改后重启生效；共享识别命中计数写系统配置。
+    let parse_options = mp_api::recognize::load_parse_options(&db, &settings).await?;
+    let chain = mp_recognize::RecognitionChain::from_settings(
+        &settings,
+        mp_api::catalog::app_version(),
+        parse_options,
+    )
+    .with_counter(Arc::new(mp_recognize::PgShareHitCounter::new(db.clone())));
+    state.set_recognizer(Arc::new(mp_api::recognize::ChainRecognizer::new(chain)));
     // 认证服务与配置回写共用同一份配置（首次初始化会写 SUPERUSER、API_TOKEN）。
     let auth = mp_auth::service::AuthService::new(db.clone(), Arc::new(RwLock::new(settings)));
     auth.backfill_superuser().await?;

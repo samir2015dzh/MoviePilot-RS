@@ -196,6 +196,12 @@ impl RecognitionChain {
         &self.share
     }
 
+    /// 识别选项（自定义识别词、发布组等）。
+    #[must_use]
+    pub fn parse_options(&self) -> &Arc<ParseOptions> {
+        &self.parse_options
+    }
+
     /// `_build_recognition_plan`。
     fn plan(meta: Option<&MetaInfo>, request: &RecognizeRequest<'_>) -> Plan {
         let explicit = request.media_id.is_some();

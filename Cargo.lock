@@ -1470,6 +1470,24 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d5848f5a9e8117cf94f2f90faac24a87ff81600ff8628c1e3deaab572e76bfa1"
 
 [[package]]
+name = "minijinja"
+version = "3.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "509eeb2603a84eccabb4d75f6ec8ba23b46bbf441aaeb863d6b83a5887fd51e4"
+dependencies = [
+ "indexmap",
+]
+
+[[package]]
+name = "minijinja-contrib"
+version = "3.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "64b62a39daf92d02b89f7888ab57f08d15d22dab862e5c95353253f91e9344f0"
+dependencies = [
+ "minijinja",
+]
+
+[[package]]
 name = "minimal-lexical"
 version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1509,6 +1527,7 @@ dependencies = [
  "mp-fsworker",
  "mp-log",
  "mp-outbox",
+ "mp-recognize",
  "mp-runtime",
  "mp-storage",
  "rustix",
@@ -1531,6 +1550,9 @@ dependencies = [
  "mp-db",
  "mp-filter",
  "mp-fsworker",
+ "mp-meta",
+ "mp-naming",
+ "mp-recognize",
  "mp-runtime",
  "mp-storage",
  "ring",
@@ -1720,6 +1742,25 @@ version = "0.1.0"
 dependencies = [
  "anitomy-pure",
  "fancy-regex",
+ "regex",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "mp-naming"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "indexmap",
+ "minijinja",
+ "minijinja-contrib",
+ "mp-config",
+ "mp-core",
+ "mp-media",
+ "mp-meta",
+ "mp-recognize",
+ "mp-storage",
  "regex",
  "serde",
  "serde_json",

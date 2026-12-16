@@ -1,0 +1,2105 @@
+{
+ "meta": {
+  "generator": "scripts/export_naming_contract.py",
+  "git": {
+   "sha": "4a7a36160caf57d18629f8bf086338598bc56e84",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {
+   "fastapi": "0.141.1",
+   "starlette": "1.6.0",
+   "pydantic": "2.13.4",
+   "jinja2": "3.1.6"
+  },
+  "count": 10,
+  "requests": 34
+ },
+ "policy": {
+  "schema_version": 2,
+  "revision": 7,
+  "categories": [
+   {
+    "id": "movie-foreign",
+    "media_type": "电影",
+    "name": "外语电影",
+    "path": [
+     "外语电影"
+    ],
+    "enabled": true
+   },
+   {
+    "id": "movie-cn",
+    "media_type": "电影",
+    "name": "华语电影",
+    "path": [
+     "华语电影"
+    ],
+    "enabled": true
+   },
+   {
+    "id": "movie-typed",
+    "media_type": "电影",
+    "name": "合集",
+    "path": [
+     "电影",
+     "合集"
+    ],
+    "enabled": true
+   },
+   {
+    "id": "anime-jp",
+    "media_type": "电视剧",
+    "name": "日番",
+    "path": [
+     "动漫",
+     "日番"
+    ],
+    "enabled": true
+   },
+   {
+    "id": "tv-cn",
+    "media_type": "电视剧",
+    "name": "国产剧",
+    "path": [
+     "国产剧"
+    ],
+    "enabled": true
+   },
+   {
+    "id": "tv-off",
+    "media_type": "电视剧",
+    "name": "停用",
+    "path": [
+     "停用"
+    ],
+    "enabled": false
+   },
+   {
+    "id": "tv-bad",
+    "media_type": "电视剧",
+    "name": "坏路径",
+    "path": [
+     "..",
+     "x"
+    ],
+    "enabled": true
+   }
+  ],
+  "rules": [],
+  "fallbacks": {}
+ },
+ "directories": [
+  {
+   "name": "电影库",
+   "priority": 1,
+   "storage": "local",
+   "download_path": "<root>/downloads",
+   "media_type": "电影",
+   "monitor_type": "monitor",
+   "transfer_type": "copy",
+   "library_path": "<root>/library/movies",
+   "library_storage": "local",
+   "renaming": true,
+   "library_type_folder": true,
+   "library_category_folder": true
+  },
+  {
+   "name": "动漫库",
+   "priority": 2,
+   "storage": "local",
+   "download_path": "<root>/downloads",
+   "media_type": "电视剧",
+   "media_category_id": "anime-jp",
+   "monitor_type": "monitor",
+   "transfer_type": "copy",
+   "library_path": "<root>/library/anime",
+   "library_storage": "local",
+   "library_category_folder": true
+  }
+ ],
+ "storages": [
+  {
+   "id": "local",
+   "type": "local",
+   "name": "本地",
+   "config": {}
+  },
+  {
+   "id": "nas-alist",
+   "type": "alist",
+   "name": "网盘",
+   "config": {}
+  }
+ ],
+ "media": {
+  "The Legend Of 1900": {
+   "type": "电影",
+   "title": "海上钢琴师",
+   "en_title": "The Legend of 1900",
+   "original_title": "La leggenda del pianista sull'oceano",
+   "year": "1998",
+   "tmdb_id": 10376,
+   "imdb_id": "tt0120731",
+   "douban_id": "1292001",
+   "vote_average": 8.5,
+   "poster_path": "https://image.tmdb.org/t/p/original/poster.jpg",
+   "backdrop_path": "https://image.tmdb.org/t/p/original/backdrop.jpg",
+   "overview": "一个钢琴天才的故事。",
+   "original_language": "it",
+   "media_source": "themoviedb",
+   "media_id": "10376",
+   "actors": [
+    {
+     "name": "Tim Roth"
+    },
+    {
+     "name": "Pruitt Taylor Vince"
+    },
+    {
+     "name": "Mélanie Thierry"
+    },
+    {
+     "name": "Bill Nunn"
+    },
+    {
+     "name": "Peter Vaughan"
+    },
+    {
+     "name": "Niall O'Brien"
+    }
+   ],
+   "category": "外语电影"
+  },
+  "Breaking Bad": {
+   "type": "电视剧",
+   "title": "绝命毒师",
+   "en_title": "Breaking Bad",
+   "original_title": "Breaking Bad",
+   "year": "2008",
+   "tmdb_id": 1396,
+   "imdb_id": "tt0903747",
+   "season": null,
+   "season_years": {
+    "1": "2008",
+    "2": "2009"
+   },
+   "vote_average": 8.9,
+   "media_source": "themoviedb",
+   "media_id": "1396",
+   "category": "欧美剧",
+   "poster_path": null,
+   "backdrop_path": "/original/bb.jpg"
+  },
+  "葬送的芙莉莲": {
+   "type": "电视剧",
+   "title": "葬送的芙莉莲",
+   "year": "2023",
+   "tmdb_id": 209867,
+   "category": "动漫/日番",
+   "media_source": "themoviedb",
+   "media_id": "209867",
+   "episode_group": "64a3f1"
+  },
+  "Bad Category": {
+   "type": "电影",
+   "title": "坏分类",
+   "year": "2001",
+   "category": "../x"
+  },
+  "Severance": {
+   "type": "电视剧",
+   "title": "人生切割术",
+   "year": "2022",
+   "tmdb_id": 95396,
+   "season": null
+  }
+ },
+ "episodes": {
+  "1396/2/": [
+   {
+    "episode_number": 1,
+    "name": "Seven Thirty-Seven",
+    "air_date": "2009-03-08",
+    "season_number": 2,
+    "id": 62092
+   },
+   {
+    "episode_number": 2,
+    "name": "Grilled",
+    "air_date": "2009-03-15",
+    "season_number": 2,
+    "id": 62093
+   },
+   {
+    "episode_number": 3,
+    "name": "Bit by a Dead Bee",
+    "air_date": "2009-03-22",
+    "season_number": 2,
+    "id": 62094
+   }
+  ],
+  "209867/1/64a3f1": [
+   {
+    "episode_number": 5,
+    "name": "死者的幻影",
+    "air_date": "2023-10-06"
+   }
+  ]
+ },
+ "rename_tree": [
+  {
+   "path": "downloads",
+   "type": "dir"
+  },
+  {
+   "path": "downloads/Show",
+   "type": "dir"
+  },
+  {
+   "path": "downloads/Show/Breaking.Bad.S02E03.720p.WEB-DL.mkv",
+   "type": "file",
+   "content": "v"
+  },
+  {
+   "path": "downloads/Show/Breaking.Bad.S02E03.chs.srt",
+   "type": "file",
+   "content": "s"
+  },
+  {
+   "path": "downloads/Show/notes.txt",
+   "type": "file",
+   "content": "n"
+  },
+  {
+   "path": "downloads/Show/Extras",
+   "type": "dir"
+  },
+  {
+   "path": "downloads/Show/Extras/Breaking.Bad.S02E01.mka",
+   "type": "file",
+   "content": "a"
+  },
+  {
+   "path": "downloads/Mixed",
+   "type": "dir"
+  },
+  {
+   "path": "downloads/Mixed/Unknown.Thing.2001.mkv",
+   "type": "file",
+   "content": "u"
+  },
+  {
+   "path": "downloads/Clash",
+   "type": "dir"
+  },
+  {
+   "path": "downloads/Clash/The.Legend.of.1900.1998.mkv",
+   "type": "file",
+   "content": "c"
+  },
+  {
+   "path": "downloads/Clash/海上钢琴师 (1998) - 1080p.mkv",
+   "type": "dir"
+  },
+  {
+   "path": "downloads/Clash/海上钢琴师 (1998).mkv",
+   "type": "dir"
+  },
+  {
+   "path": "downloads/Clash/海上钢琴师 (1998).mkv/keep",
+   "type": "file",
+   "content": "k"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "query_name",
+   "settings": {},
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/transfer/name",
+     "query": {
+      "path": "/downloads/The.Legend.of.1900.1998.1080p.BluRay.x264.mkv",
+      "filetype": "file"
+     }
+    },
+    {
+     "method": "GET",
+     "path": "/transfer/name",
+     "query": {
+      "path": "/downloads/The.Legend.of.1900.1998.1080p.BluRay.x264.mkv",
+      "filetype": "dir"
+     }
+    },
+    {
+     "method": "GET",
+     "path": "/transfer/name",
+     "query": {
+      "path": "/downloads/Breaking.Bad.S02E03.720p.WEB-DL.mkv",
+      "filetype": "file"
+     }
+    },
+    {
+     "method": "GET",
+     "path": "/transfer/name",
+     "query": {
+      "path": "/downloads/Breaking.Bad.S02E03.720p.WEB-DL.mkv",
+      "filetype": "dir"
+     }
+    },
+    {
+     "method": "GET",
+     "path": "/transfer/name",
+     "query": {
+      "path": "/downloads/[ANi] 葬送的芙莉莲 - 05 [1080P][Baha][WEB-DL].mp4",
+      "filetype": "file"
+     }
+    },
+    {
+     "method": "GET",
+     "path": "/transfer/name",
+     "query": {
+      "path": "/downloads/Severance.S02E09.ass",
+      "filetype": "file"
+     }
+    },
+    {
+     "method": "GET",
+     "path": "/transfer/name",
+     "query": {
+      "path": "/downloads/Unknown.Thing.2001.mkv",
+      "filetype": "file"
+     }
+    },
+    {
+     "method": "GET",
+     "path": "/transfer/name",
+     "query": {
+      "path": "/downloads/Breaking.Bad.S02E03.mkv"
+     }
+    },
+    {
+     "method": "GET",
+     "path": "/transfer/name",
+     "query": {
+      "filetype": "file"
+     }
+    }
+   ],
+   "responses": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": {
+       "name": "海上钢琴师 (1998) - 1080p.mkv"
+      }
+     },
+     "calls": [
+      {
+       "op": "recognize_by_path",
+       "path": "/downloads/The.Legend.of.1900.1998.1080p.BluRay.x264.mkv"
+      },
+      {
+       "op": "recognize_by_meta",
+       "title": "The.Legend.of.1900.1998.1080p.BluRay.x264.mkv",
+       "name": "The Legend Of 1900",
+       "year": "1998",
+       "type": "未知",
+       "begin_season": null,
+       "begin_episode": null,
+       "media_source": null,
+       "mtype": null,
+       "media_id": null
+      }
+     ]
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": {
+       "name": "海上钢琴师 (1998)"
+      }
+     },
+     "calls": [
+      {
+       "op": "recognize_by_path",
+       "path": "/downloads/The.Legend.of.1900.1998.1080p.BluRay.x264.mkv"
+      },
+      {
+       "op": "recognize_by_meta",
+       "title": "The.Legend.of.1900.1998.1080p.BluRay.x264.mkv",
+       "name": "The Legend Of 1900",
+       "year": "1998",
+       "type": "未知",
+       "begin_season": null,
+       "begin_episode": null,
+       "media_source": null,
+       "mtype": null,
+       "media_id": null
+      }
+     ]
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": {
+       "name": "绝命毒师 - S02E03 - 第 3 集.mkv"
+      }
+     },
+     "calls": [
+      {
+       "op": "recognize_by_path",
+       "path": "/downloads/Breaking.Bad.S02E03.720p.WEB-DL.mkv"
+      },
+      {
+       "op": "recognize_by_meta",
+       "title": "Breaking.Bad.S02E03.720p.WEB-DL.mkv",
+       "name": "Breaking Bad",
+       "year": null,
+       "type": "电视剧",
+       "begin_season": 2,
+       "begin_episode": 3,
+       "media_source": null,
+       "mtype": null,
+       "media_id": null
+      },
+      {
+       "op": "tmdb_episodes",
+       "key": "1396/2/"
+      }
+     ]
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": {
+       "name": "绝命毒师 (2008)"
+      }
+     },
+     "calls": [
+      {
+       "op": "recognize_by_path",
+       "path": "/downloads/Breaking.Bad.S02E03.720p.WEB-DL.mkv"
+      },
+      {
+       "op": "recognize_by_meta",
+       "title": "Breaking.Bad.S02E03.720p.WEB-DL.mkv",
+       "name": "Breaking Bad",
+       "year": null,
+       "type": "电视剧",
+       "begin_season": 2,
+       "begin_episode": 3,
+       "media_source": null,
+       "mtype": null,
+       "media_id": null
+      },
+      {
+       "op": "tmdb_episodes",
+       "key": "1396/2/"
+      }
+     ]
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": {
+       "name": "葬送的芙莉莲 - S01E05 - 第 5 集.mp4"
+      }
+     },
+     "calls": [
+      {
+       "op": "recognize_by_path",
+       "path": "/downloads/[ANi] 葬送的芙莉莲 - 05 [1080P][Baha][WEB-DL].mp4"
+      },
+      {
+       "op": "recognize_by_meta",
+       "title": "[ANi] 葬送的芙莉莲 - 05 [1080P][Baha][WEB-DL].mp4",
+       "name": "葬送的芙莉莲",
+       "year": null,
+       "type": "电视剧",
+       "begin_season": null,
+       "begin_episode": 5,
+       "media_source": null,
+       "mtype": null,
+       "media_id": null
+      },
+      {
+       "op": "tmdb_episodes",
+       "key": "209867/1/64a3f1"
+      }
+     ]
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": {
+       "name": "人生切割术 - S02E09 - 第 9 集.ass"
+      }
+     },
+     "calls": [
+      {
+       "op": "recognize_by_path",
+       "path": "/downloads/Severance.S02E09.ass"
+      },
+      {
+       "op": "recognize_by_meta",
+       "title": "Severance.S02E09.ass",
+       "name": "Severance",
+       "year": null,
+       "type": "电视剧",
+       "begin_season": 2,
+       "begin_episode": 9,
+       "media_source": null,
+       "mtype": null,
+       "media_id": null
+      },
+      {
+       "op": "tmdb_episodes",
+       "key": "95396/2/"
+      }
+     ]
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "未识别到媒体信息",
+      "data": null
+     },
+     "calls": [
+      {
+       "op": "recognize_by_path",
+       "path": "/downloads/Unknown.Thing.2001.mkv"
+      },
+      {
+       "op": "recognize_by_meta",
+       "title": "Unknown.Thing.2001.mkv",
+       "name": "Unknown Thing",
+       "year": "2001",
+       "type": "未知",
+       "begin_season": null,
+       "begin_episode": null,
+       "media_source": null,
+       "mtype": null,
+       "media_id": null
+      }
+     ]
+    },
+    {
+     "status": 422,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "请求参数不正确",
+      "data": [
+       {
+        "location": [
+         "query",
+         "filetype"
+        ],
+        "message": "Field required",
+        "error_type": "missing"
+       }
+      ]
+     },
+     "calls": []
+    },
+    {
+     "status": 422,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "请求参数不正确",
+      "data": [
+       {
+        "location": [
+         "query",
+         "path"
+        ],
+        "message": "Field required",
+        "error_type": "missing"
+       }
+      ]
+     },
+     "calls": []
+    }
+   ]
+  },
+  {
+   "name": "query_name_single_level_format",
+   "settings": {
+    "MOVIE_RENAME_FORMAT": "{{title}} - {{year}}{{fileExt}}"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/transfer/name",
+     "query": {
+      "path": "/downloads/The.Legend.of.1900.1998.mkv",
+      "filetype": "dir"
+     }
+    },
+    {
+     "method": "GET",
+     "path": "/transfer/name",
+     "query": {
+      "path": "/downloads/The.Legend.of.1900.1998.mkv",
+      "filetype": "file"
+     }
+    }
+   ],
+   "responses": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": {
+       "name": ""
+      }
+     },
+     "calls": [
+      {
+       "op": "recognize_by_path",
+       "path": "/downloads/The.Legend.of.1900.1998.mkv"
+      },
+      {
+       "op": "recognize_by_meta",
+       "title": "The.Legend.of.1900.1998.mkv",
+       "name": "The Legend Of 1900",
+       "year": "1998",
+       "type": "未知",
+       "begin_season": null,
+       "begin_episode": null,
+       "media_source": null,
+       "mtype": null,
+       "media_id": null
+      }
+     ]
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": {
+       "name": "海上钢琴师 - 1998.mkv"
+      }
+     },
+     "calls": [
+      {
+       "op": "recognize_by_path",
+       "path": "/downloads/The.Legend.of.1900.1998.mkv"
+      },
+      {
+       "op": "recognize_by_meta",
+       "title": "The.Legend.of.1900.1998.mkv",
+       "name": "The Legend Of 1900",
+       "year": "1998",
+       "type": "未知",
+       "begin_season": null,
+       "begin_episode": null,
+       "media_source": null,
+       "mtype": null,
+       "media_id": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "query_name_template_error",
+   "settings": {
+    "MOVIE_RENAME_FORMAT": "{{title}}/{% if %}"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/transfer/name",
+     "query": {
+      "path": "/downloads/The.Legend.of.1900.1998.mkv",
+      "filetype": "file"
+     }
+    }
+   ],
+   "responses": [
+    {
+     "status": 500,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "未知错误",
+      "data": null
+     },
+     "calls": [
+      {
+       "op": "recognize_by_path",
+       "path": "/downloads/The.Legend.of.1900.1998.mkv"
+      },
+      {
+       "op": "recognize_by_meta",
+       "title": "The.Legend.of.1900.1998.mkv",
+       "name": "The Legend Of 1900",
+       "year": "1998",
+       "type": "未知",
+       "begin_season": null,
+       "begin_episode": null,
+       "media_source": null,
+       "mtype": null,
+       "media_id": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "preview",
+   "settings": {},
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/transfer/name/preview",
+     "query": {
+      "title": "The.Legend.of.1900.1998.1080p.BluRay.x264-CHD"
+     }
+    },
+    {
+     "method": "GET",
+     "path": "/transfer/name/preview",
+     "query": {
+      "title": "/downloads/The.Legend.of.1900.1998.1080p.mkv",
+      "media_source": "themoviedb",
+      "media_id": "10376",
+      "mtype": "电影"
+     }
+    },
+    {
+     "method": "GET",
+     "path": "/transfer/name/preview",
+     "query": {
+      "title": "C:\\downloads\\The.Legend.of.1900.1998.mkv"
+     }
+    },
+    {
+     "method": "GET",
+     "path": "/transfer/name/preview",
+     "query": {
+      "title": "Breaking.Bad.S02E03.720p.WEB-DL.mkv"
+     }
+    },
+    {
+     "method": "GET",
+     "path": "/transfer/name/preview",
+     "query": {
+      "title": "/downloads/Breaking.Bad.S02E03.nfo"
+     }
+    },
+    {
+     "method": "GET",
+     "path": "/transfer/name/preview",
+     "query": {
+      "title": "[ANi] 葬送的芙莉莲 - 05 [1080P][Baha][WEB-DL].mp4"
+     }
+    },
+    {
+     "method": "GET",
+     "path": "/transfer/name/preview",
+     "query": {
+      "title": "Some.Other.Name.2001.mkv",
+      "custom_words": "Some.Other.Name => The.Legend.of.1900"
+     }
+    },
+    {
+     "method": "GET",
+     "path": "/transfer/name/preview",
+     "query": {
+      "title": "Breaking.Bad.S02E03.mkv",
+      "subtitle": "第3集",
+      "media_source": "tmdb",
+      "media_id": "1396"
+     }
+    },
+    {
+     "method": "GET",
+     "path": "/transfer/name/preview",
+     "query": {
+      "title": "Breaking.Bad.S02E03.mkv",
+      "media_id": "1396"
+     }
+    },
+    {
+     "method": "GET",
+     "path": "/transfer/name/preview",
+     "query": {
+      "title": "Unknown.Thing.2001.mkv"
+     }
+    },
+    {
+     "method": "GET",
+     "path": "/transfer/name/preview",
+     "query": {
+      "title": "Bad.Category.2001.mkv"
+     }
+    },
+    {
+     "method": "GET",
+     "path": "/transfer/name/preview",
+     "query": {
+      "title": "x",
+      "mtype": "动画"
+     }
+    },
+    {
+     "method": "GET",
+     "path": "/transfer/name/preview",
+     "query": {
+      "title": "x",
+      "media_source": "Bad Source"
+     }
+    },
+    {
+     "method": "GET",
+     "path": "/transfer/name/preview",
+     "query": {}
+    },
+    {
+     "method": "GET",
+     "path": "/transfer/name/preview",
+     "query": {
+      "title": "http://example.com/The.Legend.of.1900.1998.mkv"
+     }
+    }
+   ],
+   "responses": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": {
+       "category": "外语电影",
+       "target_dir": "海上钢琴师 (1998)",
+       "file_name": "海上钢琴师 (1998) - 1080p",
+       "rename_path": "海上钢琴师 (1998)/海上钢琴师 (1998) - 1080p",
+       "library_path": "<root>/library/movies/电影/外语电影",
+       "full_path": "<root>/library/movies/电影/外语电影/海上钢琴师 (1998)/海上钢琴师 (1998) - 1080p"
+      }
+     },
+     "calls": [
+      {
+       "op": "recognize_by_meta",
+       "title": "The.Legend.of.1900.1998.1080p.BluRay.x264-CHD",
+       "name": "The Legend Of 1900",
+       "year": "1998",
+       "type": "未知",
+       "begin_season": null,
+       "begin_episode": null,
+       "media_source": null,
+       "mtype": null,
+       "media_id": null
+      }
+     ]
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": {
+       "category": "外语电影",
+       "target_dir": "海上钢琴师 (1998)",
+       "file_name": "海上钢琴师 (1998) - 1080p.mkv",
+       "rename_path": "海上钢琴师 (1998)/海上钢琴师 (1998) - 1080p.mkv",
+       "library_path": "<root>/library/movies/电影/外语电影",
+       "full_path": "<root>/library/movies/电影/外语电影/海上钢琴师 (1998)/海上钢琴师 (1998) - 1080p.mkv"
+      }
+     },
+     "calls": [
+      {
+       "op": "recognize_by_meta",
+       "title": "/downloads/The.Legend.of.1900.1998.1080p.mkv",
+       "name": "The Legend Of 1900",
+       "year": "1998",
+       "type": "未知",
+       "begin_season": null,
+       "begin_episode": null,
+       "media_source": "themoviedb",
+       "mtype": "电影",
+       "media_id": "10376"
+      }
+     ]
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": {
+       "category": "外语电影",
+       "target_dir": "海上钢琴师 (1998)",
+       "file_name": "海上钢琴师 (1998).mkv",
+       "rename_path": "海上钢琴师 (1998)/海上钢琴师 (1998).mkv",
+       "library_path": "<root>/library/movies/电影/外语电影",
+       "full_path": "<root>/library/movies/电影/外语电影/海上钢琴师 (1998)/海上钢琴师 (1998).mkv"
+      }
+     },
+     "calls": [
+      {
+       "op": "recognize_by_meta",
+       "title": "C:\\downloads\\The.Legend.of.1900.1998.mkv",
+       "name": "The Legend Of 1900",
+       "year": "1998",
+       "type": "未知",
+       "begin_season": null,
+       "begin_episode": null,
+       "media_source": null,
+       "mtype": null,
+       "media_id": null
+      }
+     ]
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": {
+       "category": "欧美剧",
+       "target_dir": "绝命毒师 (2008)",
+       "file_name": "绝命毒师 - S02E03 - 第 3 集.mkv",
+       "rename_path": "绝命毒师 (2008)/Season 2/绝命毒师 - S02E03 - 第 3 集.mkv",
+       "library_path": null,
+       "full_path": null
+      }
+     },
+     "calls": [
+      {
+       "op": "recognize_by_meta",
+       "title": "Breaking.Bad.S02E03.720p.WEB-DL.mkv",
+       "name": "Breaking Bad",
+       "year": null,
+       "type": "电视剧",
+       "begin_season": 2,
+       "begin_episode": 3,
+       "media_source": null,
+       "mtype": null,
+       "media_id": null
+      },
+      {
+       "op": "tmdb_episodes",
+       "key": "1396/2/"
+      }
+     ]
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "未识别到媒体信息",
+      "data": null
+     },
+     "calls": [
+      {
+       "op": "recognize_by_meta",
+       "title": "/downloads/Breaking.Bad.S02E03.nfo",
+       "name": "Downloads Breaking Bad",
+       "year": null,
+       "type": "电视剧",
+       "begin_season": 2,
+       "begin_episode": 3,
+       "media_source": null,
+       "mtype": null,
+       "media_id": null
+      }
+     ]
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": {
+       "category": "动漫/日番",
+       "target_dir": "葬送的芙莉莲 (2023)",
+       "file_name": "葬送的芙莉莲 - S01E05 - 第 5 集.mp4",
+       "rename_path": "葬送的芙莉莲 (2023)/Season 1/葬送的芙莉莲 - S01E05 - 第 5 集.mp4",
+       "library_path": "<root>/library/anime/动漫/日番",
+       "full_path": "<root>/library/anime/动漫/日番/葬送的芙莉莲 (2023)/Season 1/葬送的芙莉莲 - S01E05 - 第 5 集.mp4"
+      }
+     },
+     "calls": [
+      {
+       "op": "recognize_by_meta",
+       "title": "[ANi] 葬送的芙莉莲 - 05 [1080P][Baha][WEB-DL].mp4",
+       "name": "葬送的芙莉莲",
+       "year": null,
+       "type": "电视剧",
+       "begin_season": null,
+       "begin_episode": 5,
+       "media_source": null,
+       "mtype": null,
+       "media_id": null
+      },
+      {
+       "op": "tmdb_episodes",
+       "key": "209867/1/64a3f1"
+      }
+     ]
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": {
+       "category": "外语电影",
+       "target_dir": "海上钢琴师 (1998)",
+       "file_name": "海上钢琴师 (1998).mkv",
+       "rename_path": "海上钢琴师 (1998)/海上钢琴师 (1998).mkv",
+       "library_path": "<root>/library/movies/电影/外语电影",
+       "full_path": "<root>/library/movies/电影/外语电影/海上钢琴师 (1998)/海上钢琴师 (1998).mkv"
+      }
+     },
+     "calls": [
+      {
+       "op": "recognize_by_meta",
+       "title": "Some.Other.Name.2001.mkv",
+       "name": "The Legend Of 1900",
+       "year": "2001",
+       "type": "未知",
+       "begin_season": null,
+       "begin_episode": null,
+       "media_source": null,
+       "mtype": null,
+       "media_id": null
+      }
+     ]
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": {
+       "category": "欧美剧",
+       "target_dir": "绝命毒师 (2008)",
+       "file_name": "绝命毒师 - S02E03 - 第 3 集.mkv",
+       "rename_path": "绝命毒师 (2008)/Season 2/绝命毒师 - S02E03 - 第 3 集.mkv",
+       "library_path": null,
+       "full_path": null
+      }
+     },
+     "calls": [
+      {
+       "op": "recognize_by_meta",
+       "title": "Breaking.Bad.S02E03.mkv",
+       "name": "Breaking Bad",
+       "year": null,
+       "type": "电视剧",
+       "begin_season": 2,
+       "begin_episode": 3,
+       "media_source": "themoviedb",
+       "mtype": null,
+       "media_id": "1396"
+      },
+      {
+       "op": "tmdb_episodes",
+       "key": "1396/2/"
+      }
+     ]
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": {
+       "category": "欧美剧",
+       "target_dir": "绝命毒师 (2008)",
+       "file_name": "绝命毒师 - S02E03 - 第 3 集.mkv",
+       "rename_path": "绝命毒师 (2008)/Season 2/绝命毒师 - S02E03 - 第 3 集.mkv",
+       "library_path": null,
+       "full_path": null
+      }
+     },
+     "calls": [
+      {
+       "op": "recognize_by_meta",
+       "title": "Breaking.Bad.S02E03.mkv",
+       "name": "Breaking Bad",
+       "year": null,
+       "type": "电视剧",
+       "begin_season": 2,
+       "begin_episode": 3,
+       "media_source": null,
+       "mtype": null,
+       "media_id": null
+      },
+      {
+       "op": "tmdb_episodes",
+       "key": "1396/2/"
+      }
+     ]
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "未识别到媒体信息",
+      "data": null
+     },
+     "calls": [
+      {
+       "op": "recognize_by_meta",
+       "title": "Unknown.Thing.2001.mkv",
+       "name": "Unknown Thing",
+       "year": "2001",
+       "type": "未知",
+       "begin_season": null,
+       "begin_episode": null,
+       "media_source": null,
+       "mtype": null,
+       "media_id": null
+      }
+     ]
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "目录路径段 .. 包含目录穿越或平台非法文件名",
+      "data": null
+     },
+     "calls": [
+      {
+       "op": "recognize_by_meta",
+       "title": "Bad.Category.2001.mkv",
+       "name": "Bad Category",
+       "year": "2001",
+       "type": "未知",
+       "begin_season": null,
+       "begin_episode": null,
+       "media_source": null,
+       "mtype": null,
+       "media_id": null
+      }
+     ]
+    },
+    {
+     "status": 422,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "请求参数不正确",
+      "data": [
+       {
+        "location": [
+         "query",
+         "mtype"
+        ],
+        "message": "Input should be '电影', '电视剧', '系列' or '未知'",
+        "error_type": "enum"
+       }
+      ]
+     },
+     "calls": []
+    },
+    {
+     "status": 422,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "请求参数不正确",
+      "data": [
+       {
+        "location": [
+         "query",
+         "media_source"
+        ],
+        "message": "Input should be 'themoviedb', 'douban', 'bangumi', 'anilist', 'imdb' or 'tvdb'",
+        "error_type": "enum"
+       }
+      ]
+     },
+     "calls": []
+    },
+    {
+     "status": 422,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "请求参数不正确",
+      "data": [
+       {
+        "location": [
+         "query",
+         "title"
+        ],
+        "message": "Field required",
+        "error_type": "missing"
+       }
+      ]
+     },
+     "calls": []
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": {
+       "category": "外语电影",
+       "target_dir": "海上钢琴师 (1998)",
+       "file_name": "海上钢琴师 (1998).mkv",
+       "rename_path": "海上钢琴师 (1998)/海上钢琴师 (1998).mkv",
+       "library_path": "<root>/library/movies/电影/外语电影",
+       "full_path": "<root>/library/movies/电影/外语电影/海上钢琴师 (1998)/海上钢琴师 (1998).mkv"
+      }
+     },
+     "calls": [
+      {
+       "op": "recognize_by_meta",
+       "title": "http://example.com/The.Legend.of.1900.1998.mkv",
+       "name": "The Legend Of 1900",
+       "year": "1998",
+       "type": "未知",
+       "begin_season": null,
+       "begin_episode": null,
+       "media_source": null,
+       "mtype": null,
+       "media_id": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "preview_template_error",
+   "settings": {
+    "TV_RENAME_FORMAT": "{{title}}/{{ season | nosuchfilter }}"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/transfer/name/preview",
+     "query": {
+      "title": "Breaking.Bad.S02E03.mkv"
+     }
+    },
+    {
+     "method": "GET",
+     "path": "/transfer/name/preview",
+     "query": {
+      "title": "The.Legend.of.1900.1998.mkv"
+     }
+    }
+   ],
+   "responses": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "重命名模板渲染失败：No filter named 'nosuchfilter'.",
+      "data": null
+     },
+     "calls": [
+      {
+       "op": "recognize_by_meta",
+       "title": "Breaking.Bad.S02E03.mkv",
+       "name": "Breaking Bad",
+       "year": null,
+       "type": "电视剧",
+       "begin_season": 2,
+       "begin_episode": 3,
+       "media_source": null,
+       "mtype": null,
+       "media_id": null
+      },
+      {
+       "op": "tmdb_episodes",
+       "key": "1396/2/"
+      }
+     ]
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": {
+       "category": "外语电影",
+       "target_dir": "海上钢琴师 (1998)",
+       "file_name": "海上钢琴师 (1998).mkv",
+       "rename_path": "海上钢琴师 (1998)/海上钢琴师 (1998).mkv",
+       "library_path": "<root>/library/movies/电影/外语电影",
+       "full_path": "<root>/library/movies/电影/外语电影/海上钢琴师 (1998)/海上钢琴师 (1998).mkv"
+      }
+     },
+     "calls": [
+      {
+       "op": "recognize_by_meta",
+       "title": "The.Legend.of.1900.1998.mkv",
+       "name": "The Legend Of 1900",
+       "year": "1998",
+       "type": "未知",
+       "begin_season": null,
+       "begin_episode": null,
+       "media_source": null,
+       "mtype": null,
+       "media_id": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "preview_escaping_template",
+   "settings": {
+    "MOVIE_RENAME_FORMAT": "../{{title}}/{{title}}{{fileExt}}"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/transfer/name/preview",
+     "query": {
+      "title": "The.Legend.of.1900.1998.mkv"
+     }
+    }
+   ],
+   "responses": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": {
+       "category": "外语电影",
+       "target_dir": "../海上钢琴师",
+       "file_name": "海上钢琴师.mkv",
+       "rename_path": "../海上钢琴师/海上钢琴师.mkv",
+       "library_path": "<root>/library/movies/电影/外语电影",
+       "full_path": "<root>/library/movies/电影/外语电影/../海上钢琴师/海上钢琴师.mkv"
+      }
+     },
+     "calls": [
+      {
+       "op": "recognize_by_meta",
+       "title": "The.Legend.of.1900.1998.mkv",
+       "name": "The Legend Of 1900",
+       "year": "1998",
+       "type": "未知",
+       "begin_season": null,
+       "begin_episode": null,
+       "media_source": null,
+       "mtype": null,
+       "media_id": null
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "rename_scenarios": [
+  {
+   "name": "recursive_rename_media_files",
+   "requests": [
+    {
+     "method": "POST",
+     "path": "/storage/rename",
+     "query": {
+      "new_name": "Breaking Bad S02",
+      "recursive": "true"
+     },
+     "body": {
+      "storage": "local",
+      "path": "<root>/downloads/Show",
+      "type": "dir",
+      "name": "Show"
+     }
+    }
+   ],
+   "settings": {},
+   "responses": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": null
+     },
+     "calls": [
+      {
+       "op": "recognize_by_path",
+       "path": "<root>/downloads/Show/Extras/Breaking.Bad.S02E01.mka"
+      },
+      {
+       "op": "recognize_by_meta",
+       "title": "Breaking.Bad.S02E01.mka",
+       "name": "Breaking Bad",
+       "year": null,
+       "type": "电视剧",
+       "begin_season": 2,
+       "begin_episode": 1,
+       "media_source": null,
+       "mtype": null,
+       "media_id": null
+      },
+      {
+       "op": "tmdb_episodes",
+       "key": "1396/2/"
+      },
+      {
+       "op": "recognize_by_path",
+       "path": "<root>/downloads/Show/Breaking.Bad.S02E03.chs.srt"
+      },
+      {
+       "op": "recognize_by_meta",
+       "title": "Breaking.Bad.S02E03.chs.srt",
+       "name": "Breaking Bad",
+       "year": null,
+       "type": "电视剧",
+       "begin_season": 2,
+       "begin_episode": 3,
+       "media_source": null,
+       "mtype": null,
+       "media_id": null
+      },
+      {
+       "op": "tmdb_episodes",
+       "key": "1396/2/"
+      },
+      {
+       "op": "recognize_by_path",
+       "path": "<root>/downloads/Show/Breaking.Bad.S02E03.720p.WEB-DL.mkv"
+      },
+      {
+       "op": "recognize_by_meta",
+       "title": "Breaking.Bad.S02E03.720p.WEB-DL.mkv",
+       "name": "Breaking Bad",
+       "year": null,
+       "type": "电视剧",
+       "begin_season": 2,
+       "begin_episode": 3,
+       "media_source": null,
+       "mtype": null,
+       "media_id": null
+      },
+      {
+       "op": "tmdb_episodes",
+       "key": "1396/2/"
+      }
+     ]
+    }
+   ],
+   "after": [
+    {
+     "path": "downloads",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "downloads/Breaking Bad S02",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "downloads/Breaking Bad S02/Extras",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "downloads/Breaking Bad S02/Extras/绝命毒师 - S02E01 - 第 1 集.mka",
+     "type": "file",
+     "mode": 420,
+     "content": "a",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/Breaking Bad S02/notes.txt",
+     "type": "file",
+     "mode": 420,
+     "content": "n",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/Breaking Bad S02/绝命毒师 - S02E03 - 第 3 集.mkv",
+     "type": "file",
+     "mode": 420,
+     "content": "v",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/Breaking Bad S02/绝命毒师 - S02E03 - 第 3 集.srt",
+     "type": "file",
+     "mode": 420,
+     "content": "s",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/Clash",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "downloads/Clash/The.Legend.of.1900.1998.mkv",
+     "type": "file",
+     "mode": 420,
+     "content": "c",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/Clash/海上钢琴师 (1998) - 1080p.mkv",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "downloads/Clash/海上钢琴师 (1998).mkv",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "downloads/Clash/海上钢琴师 (1998).mkv/keep",
+     "type": "file",
+     "mode": 420,
+     "content": "k",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/Mixed",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "downloads/Mixed/Unknown.Thing.2001.mkv",
+     "type": "file",
+     "mode": 420,
+     "content": "u",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    }
+   ]
+  },
+  {
+   "name": "recursive_rename_unrecognized",
+   "requests": [
+    {
+     "method": "POST",
+     "path": "/storage/rename",
+     "query": {
+      "new_name": "Mixed2",
+      "recursive": "true"
+     },
+     "body": {
+      "storage": "local",
+      "path": "<root>/downloads/Mixed",
+      "type": "dir",
+      "name": "Mixed"
+     }
+    }
+   ],
+   "settings": {},
+   "responses": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "Unknown.Thing.2001.mkv 未识别到媒体信息",
+      "data": null
+     },
+     "calls": [
+      {
+       "op": "recognize_by_path",
+       "path": "<root>/downloads/Mixed/Unknown.Thing.2001.mkv"
+      },
+      {
+       "op": "recognize_by_meta",
+       "title": "Unknown.Thing.2001.mkv",
+       "name": "Unknown Thing",
+       "year": "2001",
+       "type": "未知",
+       "begin_season": null,
+       "begin_episode": null,
+       "media_source": null,
+       "mtype": null,
+       "media_id": null
+      }
+     ]
+    }
+   ],
+   "after": [
+    {
+     "path": "downloads",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "downloads/Clash",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "downloads/Clash/The.Legend.of.1900.1998.mkv",
+     "type": "file",
+     "mode": 420,
+     "content": "c",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/Clash/海上钢琴师 (1998) - 1080p.mkv",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "downloads/Clash/海上钢琴师 (1998).mkv",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "downloads/Clash/海上钢琴师 (1998).mkv/keep",
+     "type": "file",
+     "mode": 420,
+     "content": "k",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/Mixed",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "downloads/Mixed/Unknown.Thing.2001.mkv",
+     "type": "file",
+     "mode": 420,
+     "content": "u",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/Show",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "downloads/Show/Breaking.Bad.S02E03.720p.WEB-DL.mkv",
+     "type": "file",
+     "mode": 420,
+     "content": "v",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/Show/Breaking.Bad.S02E03.chs.srt",
+     "type": "file",
+     "mode": 420,
+     "content": "s",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/Show/Extras",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "downloads/Show/Extras/Breaking.Bad.S02E01.mka",
+     "type": "file",
+     "mode": 420,
+     "content": "a",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/Show/notes.txt",
+     "type": "file",
+     "mode": 420,
+     "content": "n",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    }
+   ]
+  },
+  {
+   "name": "recursive_rename_target_exists",
+   "requests": [
+    {
+     "method": "POST",
+     "path": "/storage/rename",
+     "query": {
+      "new_name": "Clash2",
+      "recursive": "true"
+     },
+     "body": {
+      "storage": "local",
+      "path": "<root>/downloads/Clash",
+      "type": "dir",
+      "name": "Clash"
+     }
+    }
+   ],
+   "settings": {},
+   "responses": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "The.Legend.of.1900.1998.mkv 重命名失败！",
+      "data": null
+     },
+     "calls": [
+      {
+       "op": "recognize_by_path",
+       "path": "<root>/downloads/Clash/The.Legend.of.1900.1998.mkv"
+      },
+      {
+       "op": "recognize_by_meta",
+       "title": "The.Legend.of.1900.1998.mkv",
+       "name": "The Legend Of 1900",
+       "year": "1998",
+       "type": "未知",
+       "begin_season": null,
+       "begin_episode": null,
+       "media_source": null,
+       "mtype": null,
+       "media_id": null
+      }
+     ]
+    }
+   ],
+   "after": [
+    {
+     "path": "downloads",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "downloads/Clash",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "downloads/Clash/The.Legend.of.1900.1998.mkv",
+     "type": "file",
+     "mode": 420,
+     "content": "c",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/Clash/海上钢琴师 (1998) - 1080p.mkv",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "downloads/Clash/海上钢琴师 (1998).mkv",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "downloads/Clash/海上钢琴师 (1998).mkv/keep",
+     "type": "file",
+     "mode": 420,
+     "content": "k",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/Mixed",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "downloads/Mixed/Unknown.Thing.2001.mkv",
+     "type": "file",
+     "mode": 420,
+     "content": "u",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/Show",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "downloads/Show/Breaking.Bad.S02E03.720p.WEB-DL.mkv",
+     "type": "file",
+     "mode": 420,
+     "content": "v",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/Show/Breaking.Bad.S02E03.chs.srt",
+     "type": "file",
+     "mode": 420,
+     "content": "s",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/Show/Extras",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "downloads/Show/Extras/Breaking.Bad.S02E01.mka",
+     "type": "file",
+     "mode": 420,
+     "content": "a",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/Show/notes.txt",
+     "type": "file",
+     "mode": 420,
+     "content": "n",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    }
+   ]
+  },
+  {
+   "name": "non_recursive_rename",
+   "requests": [
+    {
+     "method": "POST",
+     "path": "/storage/rename",
+     "query": {
+      "new_name": "Show2",
+      "recursive": "false"
+     },
+     "body": {
+      "storage": "local",
+      "path": "<root>/downloads/Show",
+      "type": "dir",
+      "name": "Show"
+     }
+    }
+   ],
+   "settings": {},
+   "responses": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": null
+     },
+     "calls": []
+    }
+   ],
+   "after": [
+    {
+     "path": "downloads",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "downloads/Clash",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "downloads/Clash/The.Legend.of.1900.1998.mkv",
+     "type": "file",
+     "mode": 420,
+     "content": "c",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/Clash/海上钢琴师 (1998) - 1080p.mkv",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "downloads/Clash/海上钢琴师 (1998).mkv",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "downloads/Clash/海上钢琴师 (1998).mkv/keep",
+     "type": "file",
+     "mode": 420,
+     "content": "k",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/Mixed",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "downloads/Mixed/Unknown.Thing.2001.mkv",
+     "type": "file",
+     "mode": 420,
+     "content": "u",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/Show2",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "downloads/Show2/Breaking.Bad.S02E03.720p.WEB-DL.mkv",
+     "type": "file",
+     "mode": 420,
+     "content": "v",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/Show2/Breaking.Bad.S02E03.chs.srt",
+     "type": "file",
+     "mode": 420,
+     "content": "s",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/Show2/Extras",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "downloads/Show2/Extras/Breaking.Bad.S02E01.mka",
+     "type": "file",
+     "mode": 420,
+     "content": "a",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/Show2/notes.txt",
+     "type": "file",
+     "mode": 420,
+     "content": "n",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    }
+   ]
+  }
+ ]
+}

@@ -150,6 +150,74 @@ def _check_storage() -> list[str]:
     return errors
 
 
+def _check_naming() -> list[str]:
+    """naming/：五个文件齐全，条目数与 meta 一致，接口场景每个请求都有响应与识别调用记录。"""
+    errors: list[str] = []
+    base = ROOT / "naming"
+    if not base.is_dir():
+        return errors
+    documents = {}
+    for name in ("context", "render", "directory", "target", "api"):
+        path = base / f"{name}.json"
+        if not path.is_file():
+            errors.append(f"缺少 contracts/naming/{name}.json")
+            continue
+        documents[name] = json.loads(path.read_text(encoding="utf-8"))
+    context = documents.get("context")
+    if context is not None:
+        cases = context.get("cases") or []
+        if (context.get("meta") or {}).get("count") != len(cases) or not cases:
+            errors.append("naming/context.json 的 meta.count 与用例数不符")
+        if not context.get("templates"):
+            errors.append("naming/context.json 缺少 templates")
+    render = documents.get("render")
+    if render is not None:
+        meta = render.get("meta") or {}
+        renders = render.get("renders") or []
+        contexts = render.get("contexts") or {}
+        if meta.get("templates") != len(renders) or meta.get("contexts") != len(contexts):
+            errors.append("naming/render.json 的 meta.templates/contexts 与条目数不符")
+        for item in renders:
+            if len(item.get("results") or {}) != len(contexts):
+                errors.append(f"naming/render.json 中模板 {item.get('name')} 的结果数与上下文数不符")
+        for section in ("rename_path", "within_root"):
+            if meta.get(section) != len(render.get(section) or []):
+                errors.append(f"naming/render.json 的 meta.{section} 与条目数不符")
+    directory = documents.get("directory")
+    if directory is not None:
+        for section in ("directories", "resolve", "library_path", "download_path", "directory_category",
+                        "dest_path", "get_dir", "by_save_path", "by_task_path", "media_root"):
+            if not directory.get(section):
+                errors.append(f"naming/directory.json 缺少 {section}")
+    target = documents.get("target")
+    if target is not None:
+        meta = target.get("meta") or {}
+        if meta.get("count") != len(target.get("cases") or []):
+            errors.append("naming/target.json 的 meta.count 与用例数不符")
+        if meta.get("subtitles") != len(target.get("subtitles") or []):
+            errors.append("naming/target.json 的 meta.subtitles 与条目数不符")
+        if not target.get("disc_names") or not target.get("defaults"):
+            errors.append("naming/target.json 缺少 disc_names 或 defaults")
+    api = documents.get("api")
+    if api is not None:
+        meta = api.get("meta") or {}
+        scenarios = (api.get("scenarios") or []) + (api.get("rename_scenarios") or [])
+        if meta.get("count") != len(scenarios):
+            errors.append("naming/api.json 的 meta.count 与场景数不符")
+        if meta.get("requests") != sum(len(scenario.get("requests") or []) for scenario in scenarios):
+            errors.append("naming/api.json 的 meta.requests 与请求数不符")
+        for scenario in scenarios:
+            responses = scenario.get("responses") or []
+            if len(scenario.get("requests") or []) != len(responses):
+                errors.append(f"naming/api.json 中 {scenario.get('name')} 的请求数与响应数不符")
+            if any("calls" not in response for response in responses):
+                errors.append(f"naming/api.json 中 {scenario.get('name')} 缺少识别调用记录")
+        for scenario in api.get("rename_scenarios") or []:
+            if "after" not in scenario:
+                errors.append(f"naming/api.json 中 {scenario.get('name')} 缺少执行后的目录树")
+    return errors
+
+
 def _check_zhconv() -> list[str]:
     """zhconv/：条目数与 meta.count 一致，目标为 zh-hans，每条都有原文与结果。"""
     errors: list[str] = []
@@ -551,6 +619,7 @@ def main() -> int:
     errors.extend(_check_recognition())
     errors.extend(_check_zhconv())
     errors.extend(_check_storage())
+    errors.extend(_check_naming())
     errors.extend(_check_coverage())
 
     revision_file = ROOT / "schema" / "baseline.revision"

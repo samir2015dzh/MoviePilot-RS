@@ -371,18 +371,10 @@ impl Settings {
     /// 规范化后的重命名格式（Python `RENAME_FORMAT`）：`\` 换成 `/`，合并连续 `/`，去掉两端 `/`。
     #[must_use]
     pub fn rename_format(&self, kind: RenameKind) -> String {
-        let format = match kind {
+        normalize_rename_format(match kind {
             RenameKind::Tv => &self.tv_rename_format,
             RenameKind::Movie => &self.movie_rename_format,
-        };
-        let mut out = String::with_capacity(format.len());
-        for c in format.chars().map(|c| if c == '\\' { '/' } else { c }) {
-            if c == '/' && out.ends_with('/') {
-                continue;
-            }
-            out.push(c);
-        }
-        out.trim_matches('/').to_owned()
+        })
     }
 
     /// TMDB 图片地址（Python `TMDB_IMAGE_URL`），`file_path` 为空时为 `None`。
@@ -434,4 +426,17 @@ fn cpu_arch() -> &'static str {
         "arm" => "Arm32",
         other => other,
     }
+}
+
+/// 规范重命名格式（Python `RENAME_FORMAT` 的后半段）：`\` 换成 `/`，合并连续 `/`，去掉两端 `/`。
+#[must_use]
+pub fn normalize_rename_format(format: &str) -> String {
+    let mut out = String::with_capacity(format.len());
+    for c in format.chars().map(|c| if c == '\\' { '/' } else { c }) {
+        if c == '/' && out.ends_with('/') {
+            continue;
+        }
+        out.push(c);
+    }
+    out.trim_matches('/').to_owned()
 }

@@ -26,6 +26,7 @@ use axum::extract::Request;
 use axum::http::{HeaderMap, Method, StatusCode};
 use http_body_util::BodyExt;
 use mp_api::query::Kind;
+use mp_api::recognize::{BoxFuture, MediaRecognizer, MetaQuery};
 use mp_api::registry::{Guard, RouteSpec};
 use mp_api::response::CollectionMode;
 use mp_api::{AppState, Health};
@@ -179,6 +180,16 @@ fn registered_routes_match_python_contract() {
                 Kind::Literal(allowed) => {
                     allowed.len() == 1 && schema["const"] == allowed[0]
                         || schema["enum"] == json!(allowed)
+                }
+                // 枚举引用组件：固定成员（`enum`），或可扩展来源（`examples` 列出内置成员）。
+                Kind::Enum { members, .. } => {
+                    let component = schema["$ref"]
+                        .as_str()
+                        .and_then(|r| r.strip_prefix("#/components/schemas/"))
+                        .map_or(&Value::Null, |name| {
+                            &openapi()["components"]["schemas"][name]
+                        });
+                    component["enum"] == json!(members) || component["examples"] == json!(members)
                 }
             };
             if !ok {
@@ -455,6 +466,7 @@ impl Harness {
         ));
         let state = AppState::new(Arc::new(Health::default()), "/api/v1");
         state.set_auth(service);
+        state.set_recognizer(Arc::new(NoMedia));
         let app = mp_api::router(state);
         let reply = send(
             &app,
@@ -529,10 +541,53 @@ fn sample_path(spec: &RouteSpec) -> String {
     } else {
         "Storages"
     };
+    let query = match spec.path {
+        "/transfer/name" => "?path=/downloads/Unknown.2001.mkv&filetype=file",
+        "/transfer/name/preview" => "?title=Unknown.2001.mkv",
+        _ => "",
+    };
     path.replace("{username}", "alice")
         .replace("{key}", key)
         .replace("{job_id}", "missing-job")
         .replace("{setting_key}", "scrap-source")
+        + query
+}
+
+/// 识别不到任何媒体的识别服务（整理命名接口不联网）。
+#[derive(Debug)]
+struct NoMedia;
+
+impl MediaRecognizer for NoMedia {
+    fn parse_options(&self) -> Arc<mp_meta::ParseOptions> {
+        mp_meta::ParseOptions::default_shared()
+    }
+
+    fn recognize_by_path<'a>(
+        &'a self,
+        path: &'a str,
+    ) -> BoxFuture<'a, Result<(mp_meta::MetaInfo, Option<mp_recognize::MediaInfo>), String>> {
+        Box::pin(async move {
+            let meta = mp_meta::parse_metainfo_path(path, None, &self.parse_options());
+            Ok((meta, None))
+        })
+    }
+
+    fn recognize_by_meta<'a>(
+        &'a self,
+        _meta: &'a mut mp_meta::MetaInfo,
+        _query: MetaQuery,
+    ) -> BoxFuture<'a, Result<Option<mp_recognize::MediaInfo>, String>> {
+        Box::pin(async { Ok(None) })
+    }
+
+    fn tmdb_episodes<'a>(
+        &'a self,
+        _tmdbid: Option<i64>,
+        _season: i64,
+        _episode_group: Option<&'a str>,
+    ) -> BoxFuture<'a, Vec<Value>> {
+        Box::pin(async { Vec::new() })
+    }
 }
 
 fn has_pg() -> bool {
