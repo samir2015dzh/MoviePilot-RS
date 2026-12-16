@@ -111,12 +111,6 @@ pub fn storage_catalog() -> &'static [Value] {
     array(&data()["storage"]["catalog"])
 }
 
-/// 内置默认分类策略（`build_default_classification_policy()`）。
-#[must_use]
-pub fn default_classification_policy() -> &'static Value {
-    &data()["classification"]["default_policy"]
-}
-
 /// 过滤规则串语法说明（`RULE_STRING_SYNTAX`）。
 #[must_use]
 pub fn rule_string_syntax() -> &'static Value {
@@ -157,9 +151,6 @@ mod tests {
         assert_eq!(modules().len(), 12);
         assert!(app_version().starts_with('v'));
         assert!(!storage_catalog().is_empty());
-        assert!(default_classification_policy()["categories"].is_array());
         assert!(rule_string_syntax().is_object() || rule_string_syntax().is_string());
-        // 默认策略的 revision 为 0（未发布草稿）。
-        assert_eq!(default_classification_policy()["revision"], 0);
     }
 }

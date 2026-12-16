@@ -45,7 +45,7 @@
 //!
 //! [`MediaInfo`] 用保持插入顺序的 `serde_json::Map` 存全部字段，字段顺序同 Python `vars(MediaInfo())`。
 //! [`MediaInfo::to_dict`] 对齐 Python `MediaInfo.to_dict()`：`type` 为 `MediaType.value`（`电影`、`电视剧`），
-//! `category` 取媒体库分类，`classification` 为 `null`，`tmdb_info`/`douban_info` 置空，追加 `detail_link`
+//! `category` 取媒体库分类，`classification` 为分类结果对象（未分类时为 `null`），`tmdb_info`/`douban_info` 置空，追加 `detail_link`
 //! 与 `title_year`；识别时附加的 `recognize_cache_hit` 动态属性排在它们之前。契约
 //! `contracts/recognition/scenarios.json` 中的 `media` 就是 Python `to_dict()` 的结果，回放测试逐字段比较。
 //!
@@ -54,7 +54,8 @@
 //! [`RecognitionChain::from_settings`] 从部署配置装配：TMDB 客户端与识别缓存（`cache_path()/recognize/tmdb.json`）、
 //! 豆瓣模块（来源设置取 `RECOGNIZE_SOURCE`/`SEARCH_SOURCE`）、共享识别（`MEDIA_RECOGNIZE_SHARE`、
 //! `MEDIA_RECOGNIZE_SHARE_API`、`MP_SERVER_HOST`、`PROXY_HOST`）。命中计数与插件扩展点另行注入
-//! （[`RecognitionChain::with_counter`]、[`RecognitionChain::with_hooks`]）。后续的“外部模型辅助识别”
+//! （[`RecognitionChain::with_counter`]、[`RecognitionChain::with_hooks`]）；二级分类收口由
+//! [`RecognitionChain::with_finalizer`] 注入（`mp-classify` 的分类执行服务）。后续的“外部模型辅助识别”
 //! （识别失败入队 + webhook）也通过 [`RecognitionHooks`] 接入。
 //!
 //! # 与 Python 的有意差异
@@ -62,8 +63,9 @@
 //! - **只实现异步路径**；Python 同步 ABI 不移植。
 //! - **识别缓存持久化**：Python 用 pickle 文件，Rust 写 JSON（`{"version":1,"items":{键:{value, expires_at}}}`），
 //!   两者不互通；切换实现时缓存从空开始（只影响命中率，不影响结果）。
-//! - **分类与补图**：识别结果收口时 Python 会做二级分类（`classification`）与图片补全（`obtain_images`），
-//!   都属于 P4，未移植；`to_dict()` 中 `classification` 恒为 `null`，插件返回的分类覆盖被忽略。
+//! - **补图**：识别结果收口时 Python 会做图片补全（`obtain_images`），属于后续工单，未移植。二级分类经
+//!   [`MediaFinalizer`] 在 `recognize_media` 与 `recognize_by_meta` 末尾收口（与 Python 相同，按元数据识别时
+//!   会收口两次）；未注入时识别结果不带分类。
 //! - **插件识别模块**：Python 允许插件注册 `recognize_media` 模块，Rust 只调用 TMDB 与豆瓣；插件只能经
 //!   `name.recognize` / `media.recognize` 事件参与。
 //! - **配置快照**：Python 每次读运行时配置，Rust 在构造时快照（配置变更后重建识别链）。
@@ -97,7 +99,9 @@ use mp_meta::ParseOptions;
 pub use chain::{ChainFlavor, ChainSettings, MetaRequest, RecognitionChain, RecognizeRequest};
 pub use douban::DoubanRecognizer;
 pub use error::{ModuleError, ModuleFailure, RecognizeError};
-pub use hooks::{ChainEvent, NoHooks, PgShareHitCounter, RecognitionHooks, ShareHitCounter};
+pub use hooks::{
+    ChainEvent, MediaFinalizer, NoHooks, PgShareHitCounter, RecognitionHooks, ShareHitCounter,
+};
 pub use media_info::MediaInfo;
 pub use projection::{ProjectionContext, ProjectionError};
 pub use share::{ShareClient, ShareConfig, ShareParams};

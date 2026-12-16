@@ -9,7 +9,8 @@ Rust 版的验收基准：接口、识别与过滤结果、数据库结构都要
 `scripts/export_qbittorrent_contract.py`、`notify/` 由本仓 `scripts/export_notify_contract.py`、`emby/` 由本仓
 `scripts/export_emby_contract.py`、`douban/` 由本仓 `scripts/export_douban_contract.py`、`zhconv/` 由本仓
 `scripts/export_zhconv_contract.py`、`recognition/` 由本仓 `scripts/export_recognition_contract.py`、`storage/` 由本仓
-`scripts/export_storage_contract.py`、`naming/` 由本仓 `scripts/export_naming_contract.py` 在 Python 仓环境中运行生成，
+`scripts/export_storage_contract.py`、`naming/` 由本仓 `scripts/export_naming_contract.py`、`classification/` 由本仓
+`scripts/export_classification_contract.py` 在 Python 仓环境中运行生成，
 其余由 Python 仓的 `scripts/rewrite/` 生成。
 Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目录内的 JSON 必须来自同一提交（`scripts/check_contracts.py` 校验）。
 
@@ -52,6 +53,12 @@ Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目
 | `naming/directory.json` | `DirectoryHelper` 目录规则：11 个整理目录、分类解析 26 + 13 例、媒体类型 11、`get_media_root_path` 14、媒体库/下载路径 276 + 120、目录分类 143、整理目标路径 48、`get_dir` 22、按保存路径/任务路径匹配 15 + 9 与各类目录列表 | 同上 | 4a7a361 |
 | `naming/target.json` | 28 个整理目标用例（文件/目录、蓝光目录、特典、字幕/音轨、格式规范化，记录目标路径、跳过原因与解析后的季集）、字幕改名 350 例、光盘目录名 10 例 | 同上 | 4a7a361 |
 | `naming/api.json` | `GET /transfer/name`、`/transfer/name/preview` 6 个场景与递归改名 `POST /storage/rename` 4 个场景（共 34 个请求）：识别链换成按名称查表的桩，记录状态码、响应体、桩的调用顺序与参数，改名场景另记录执行后的目录树 | 同上 | 4a7a361 |
+| `classification/vocabulary.json` | 分类词表与字段目录：TMDB 类型键（22 + 3 个组合键）与别名（70）、国家/地区代码别名（61）与选项（249）、值类型与运算符、内置来源与来源字段支持、12 个标准字段、限制值、内置默认策略 | 本仓 `export_classification_contract.py` | 4a7a361 |
+| `classification/domain.json` | 结构校验 46 例（策略、事实、状态包、发布/回滚/校验/预览/影响请求的 pydantic 规范化结果或 `errors()`）、领域校验 12 例（字段、分类、规则、兜底、别名、重叠警告）、求值 64 例（运算符、扩展字段、旧版兼容字段与内置默认策略，各带/不带追踪）、事实构造 8 例 | 同上 | 4a7a361 |
+| `classification/legacy.json` | 旧版 `category.yaml` 迁移 17 例（官方默认、空文件、语法错误、未知键、类型/国家/年份/时长、非法名称、兜底元数据、标量类型；记录迁移策略、扩展字段、诊断与只读快照）、旧算法解析 11 例、扩展事实 2 例、移除来源的兜底清理 4 例、旧格式投影 3 例 | 同上 | 4a7a361 |
+| `classification/execution.json` | 分类收口 22 例（TMDB/豆瓣、补充与离线、人工/订阅覆盖、降级保护、身份不完整、无效策略兼容回退）与事实补充 8 例（多 provider 顺序、响应拒绝、仅主来源模式、超时、缓存命中、TMDB 主来源跳过）；provider 是脚本替身，记录调用、结果与告警 | 同上 | 4a7a361 |
+| `classification/chain.json` | 6 个识别链场景（15 次调用）：在 `recognition/` 同一套 mock 代理与识别链上注入真实分类执行服务（TMDB 补充 provider + 进程内缓存），记录请求、识别结果中的 `classification` 快照、事实补充结果、收口结果与告警 | 同上 | 4a7a361 |
+| `classification/api.json` | `/api/v1/media/classification/*` 与 `/media/category*` 12 个场景（78 个请求）：全新安装、发布冲突/校验失败/历史/回滚、请求体错误、目录引用阻止发布、预览、影响分析（样本与近期下载/整理历史）、损坏的状态包、旧配置迁移失败与恢复；记录状态码、`x-classification-current-revision` 头、响应体、重新识别调用与执行后的策略状态 | 同上 | 4a7a361 |
 | `qbittorrent/scenarios.json`、`module.json` | qBittorrent 下载器：真实 `qbittorrent-api` 与 MoviePilot 封装驱动本地模拟 WebUI（4.6.7/API 2.9.3、5.0.5/2.11.2、5.2.1/2.15.1 三种形态）。客户端 34 个场景（登录与会话过期重登、API 密钥、认证失败、不可达主机、5xx 重试、添加链接/文件/Cookie、查询、控制、标签清理与查找、文件），模块 4 个场景（按 `Downloaders` 初始化、任务投影与路径映射、可整理筛选、`test`）；共 335 次请求的请求/应答原文、各步结果与等待秒数；固定测试凭据 `admin`/`test-password` | 本仓 `export_qbittorrent_contract.py` | 4a7a361 |
 | `qbittorrent/units.json` | `parse_address`（12）、站点 Cookie 拆分（18）、任务状态归一（24）、查询状态归一（20）、路径映射（10 + 5）、`format_compact_size`（20）、`format_duration`（12）、添加结果解析（14） | 同上 | 4a7a361 |
 | `notify/wechat/crypto.json` | 企业微信回调加解密向量：签名（5）、PKCS#7（6）、加密（5，注入随机前缀）、解密（12）、URL 验证（4）、非法密钥（5） | 本仓 `export_notify_contract.py` | 4a7a361 |
@@ -102,6 +109,12 @@ c67684a 与 00a69a6 之间只加了结构基线脚本、一个清理迁移和 `M
   （`crates/mp-naming/tests/contract.rs`）要求成功结果逐字相同、Python 报错时 Rust 也报错，未知过滤器/测试与路径类错误的文案必须一致；
   已知差异（`%` 运算、对未定义变量切片、`~` 拼接 `None`/布尔）标记在测试里并断言仍然不同。`api.json` 的识别链、TMDB 集信息与认证是替身，
   Rust 回放（`crates/mp-api/tests/transfer_http.rs`）注入同样的桩识别服务，比对响应与桩的调用记录；路径里的临时根目录写成 `<root>`。
+  递归改名按文件系统的枚举顺序处理文件（Python 与 Rust 相同，顺序随文件系统而变），回放把调用按文件分组、按路径排序后比较。
+- **二级分类**（`classification/`）：时钟固定（接口场景另有固定的 `now`），哈希与排序都按稳定顺序。`chain.json` 复用 `recognition/` 的导出子进程与素材，
+  把识别链的 `classification_service` 换成真实的分类执行服务；补充 provider 走 Python TMDB 同步客户端（requests，不发 `Accept`），Rust 回放
+  （`crates/mp-classify/tests/chain.rs`）复用异步客户端，库默认的 `Accept` 不比较，告警只比较 ` error=` 之前的部分。`api.json` 用一次性 PostgreSQL
+  （`--pg-url`），鉴权依赖换成按请求头选择的固定用户，识别换成按来源与 ID 查表的桩；Rust 回放（`crates/mp-api/tests/classification_http.rs`）
+  在临时库上按场景写入系统配置、历史记录与旧 `category.yaml`，比对响应、修订号响应头、桩的调用记录与执行后的 `MediaClassificationPolicy`。
 - **HTTP 解码**：Python 用 chardet，Rust 用 chardetng；夹具只要求解码文本一致，编码名只比对 UTF-8/BOM 判定（兼容模式下 chardet 置信度低于 0.8 的样例除外，见 `mp-http::decode`）。
 - **消息渠道**（`notify/`）：目录按渠道分（`notify/<渠道>/client.json` 为 HTTP 回放场景，`parse.json` 为入站解析，企业微信另有 `crypto.json`）。
   场景字段：`responses` 是 mock 依次返回的响应（`json`/`text`/`body_b64`、`status`、`headers`、`drop` 表示断开连接），`steps` 是调用序列，
@@ -217,6 +230,14 @@ Emby 契约（同上；只连脚本内的本地模拟服务，端口写成 `<por
 ```bash
 /path/to/MoviePilot/.venv/bin/python scripts/export_naming_contract.py \
   --python-repo /path/to/MoviePilot --output-dir contracts/naming
+```
+
+二级分类契约（同上；`api.json` 需要可建库的 PostgreSQL，脚本建删一次性库；`chain.json` 只连本地 mock 代理）：
+
+```bash
+/path/to/MoviePilot/.venv/bin/python scripts/export_classification_contract.py \
+  --python-repo /path/to/MoviePilot --output-dir contracts/classification \
+  --pg-url postgresql://postgres@HOST:5432/postgres
 ```
 
 `docs/api-coverage.json`（Rust 版已实现接口清单）不在本目录：它由 `crates/mp-api/tests/readonly_http.rs`

@@ -13,6 +13,7 @@ use serde_json::{Map, Value};
 use sqlx::{PgPool, Row};
 
 use crate::error::ModuleFailure;
+use crate::media_info::MediaInfo;
 
 /// 装箱的 `Send` future。
 pub type BoxFuture<'a, T> = Pin<Box<dyn Future<Output = T> + Send + 'a>>;
@@ -60,6 +61,13 @@ pub trait RecognitionHooks: Send + Sync {
             failure.error
         );
     }
+}
+
+/// 完整识别结果的分类收口（Python `classification_service.async_finalize`）：识别链在
+/// `recognize_media` 与 `recognize_by_meta` 得到结果后交给它复制并写入分类结果。
+pub trait MediaFinalizer: Send + Sync {
+    /// 返回写入分类结果后的媒体信息。
+    fn finalize(&self, media: MediaInfo) -> BoxFuture<'_, MediaInfo>;
 }
 
 /// 没有任何插件处理器。

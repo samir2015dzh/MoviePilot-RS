@@ -2,7 +2,7 @@
 //! `app/domain/classification/validation.py` 的路径校验部分）。
 //!
 //! 分类策略以 JSON 给出（系统配置 `MediaClassificationPolicy.active` 的结构）：`revision` 与
-//! `categories[{id, media_type, name, path, enabled}]`；规则求值不在本工单范围（#43）。
+//! `categories[{id, media_type, name, path, enabled}]`；规则求值见 `mp-classify`（#43）。
 
 use mp_media::text::py_strip;
 use mp_meta::MediaType;

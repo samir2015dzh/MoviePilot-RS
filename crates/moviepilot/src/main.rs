@@ -77,6 +77,32 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
         parse_options,
     )
     .with_counter(Arc::new(mp_recognize::PgShareHitCounter::new(db.clone())));
+    // 二级分类：已有策略配置时加载，否则迁移配置目录下的 category.yaml 或发布内置默认策略；识别结果经
+    // 分类执行服务收口，TMDB 模块为其他来源的媒体补充分类事实。
+    let classification = Arc::new(
+        mp_classify::runtime::ClassificationRuntime::compose(
+            db.clone(),
+            &settings.config_path(),
+            mp_classify::runtime::system_clock(),
+        )
+        .await?,
+    );
+    let enrichment = chain.tmdb().map(|tmdb| {
+        let provider = mp_classify::enrichment::TmdbEnrichmentProvider::new(
+            tmdb.api().clone(),
+            tmdb.projection().clone(),
+        );
+        mp_classify::enrichment::EnrichmentService::new(vec![Arc::new(provider)]).with_cache(
+            Arc::new(mp_classify::enrichment::TtlEnrichmentCache::default()),
+        )
+    });
+    let execution =
+        mp_classify::execution::ClassificationExecution::new(classification.clone(), enrichment);
+    let chain = chain.with_finalizer(Arc::new(execution.clone()));
+    state.set_classification(Arc::new(mp_api::classification::Classification::new(
+        classification,
+        execution,
+    )));
     state.set_recognizer(Arc::new(mp_api::recognize::ChainRecognizer::new(chain)));
     // 认证服务与配置回写共用同一份配置（首次初始化会写 SUPERUSER、API_TOKEN）。
     let auth = mp_auth::service::AuthService::new(db.clone(), Arc::new(RwLock::new(settings)));

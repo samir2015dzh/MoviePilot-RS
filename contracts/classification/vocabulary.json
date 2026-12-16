@@ -1,0 +1,4204 @@
+{
+ "meta": {
+  "generator": "scripts/export_classification_contract.py",
+  "git": {
+   "sha": "4a7a36160caf57d18629f8bf086338598bc56e84",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {
+   "pydantic": "2.13.4"
+  },
+  "standard_fields": 12
+ },
+ "tmdb_genre_keys": {
+  "12": "adventure",
+  "14": "fantasy",
+  "16": "animation",
+  "18": "drama",
+  "27": "horror",
+  "28": "action",
+  "35": "comedy",
+  "36": "history",
+  "37": "western",
+  "53": "thriller",
+  "80": "crime",
+  "99": "documentary",
+  "878": "science_fiction",
+  "9648": "mystery",
+  "10402": "music",
+  "10749": "romance",
+  "10751": "family",
+  "10752": "war",
+  "10762": "kids",
+  "10764": "reality",
+  "10767": "talk",
+  "10770": "tv_movie"
+ },
+ "tmdb_composite_genre_keys": {
+  "10759": [
+   "action",
+   "adventure"
+  ],
+  "10765": [
+   "science_fiction",
+   "fantasy"
+  ],
+  "10768": [
+   "war"
+  ]
+ },
+ "genre_key_aliases": {
+  "action": "action",
+  "动作": "action",
+  "adventure": "adventure",
+  "冒险": "adventure",
+  "animation": "animation",
+  "anime": "animation",
+  "动画": "animation",
+  "动漫": "animation",
+  "comedy": "comedy",
+  "喜剧": "comedy",
+  "crime": "crime",
+  "犯罪": "crime",
+  "documentary": "documentary",
+  "纪录": "documentary",
+  "纪录片": "documentary",
+  "drama": "drama",
+  "剧情": "drama",
+  "family": "family",
+  "家庭": "family",
+  "fantasy": "fantasy",
+  "奇幻": "fantasy",
+  "history": "history",
+  "历史": "history",
+  "horror": "horror",
+  "恐怖": "horror",
+  "kids": "kids",
+  "children": "kids",
+  "儿童": "kids",
+  "music": "music",
+  "音乐": "music",
+  "mystery": "mystery",
+  "悬疑": "mystery",
+  "reality": "reality",
+  "reality tv": "reality",
+  "game show": "reality",
+  "真人秀": "reality",
+  "综艺": "reality",
+  "romance": "romance",
+  "爱情": "romance",
+  "science fiction": "science_fiction",
+  "sci fi": "science_fiction",
+  "科幻": "science_fiction",
+  "talk": "talk",
+  "talk show": "talk",
+  "脱口秀": "talk",
+  "thriller": "thriller",
+  "惊悚": "thriller",
+  "tv movie": "tv_movie",
+  "电视电影": "tv_movie",
+  "war": "war",
+  "战争": "war",
+  "western": "western",
+  "西部": "western",
+  "classical": "classical",
+  "古典": "classical",
+  "electronic": "electronic",
+  "电子": "electronic",
+  "folk": "folk",
+  "民谣": "folk",
+  "hip hop": "hip_hop",
+  "hip hop rap": "hip_hop",
+  "说唱": "hip_hop",
+  "jazz": "jazz",
+  "爵士": "jazz",
+  "pop": "pop",
+  "流行": "pop",
+  "rock": "rock",
+  "摇滚": "rock",
+  "soundtrack": "soundtrack",
+  "原声": "soundtrack"
+ },
+ "country_code_aliases": {
+  "中国": "CN",
+  "中国大陆": "CN",
+  "内地": "CN",
+  "china": "CN",
+  "香港": "HK",
+  "中国香港": "HK",
+  "hong kong": "HK",
+  "台湾": "TW",
+  "中国台湾": "TW",
+  "taiwan": "TW",
+  "澳门": "MO",
+  "中国澳门": "MO",
+  "macao": "MO",
+  "日本": "JP",
+  "japan": "JP",
+  "韩国": "KR",
+  "南韩": "KR",
+  "south korea": "KR",
+  "republic of korea": "KR",
+  "朝鲜": "KP",
+  "north korea": "KP",
+  "美国": "US",
+  "united states": "US",
+  "united states of america": "US",
+  "英国": "GB",
+  "united kingdom": "GB",
+  "great britain": "GB",
+  "法国": "FR",
+  "france": "FR",
+  "德国": "DE",
+  "germany": "DE",
+  "意大利": "IT",
+  "italy": "IT",
+  "西班牙": "ES",
+  "spain": "ES",
+  "俄罗斯": "RU",
+  "russia": "RU",
+  "加拿大": "CA",
+  "canada": "CA",
+  "澳大利亚": "AU",
+  "australia": "AU",
+  "新西兰": "NZ",
+  "new zealand": "NZ",
+  "印度": "IN",
+  "india": "IN",
+  "泰国": "TH",
+  "thailand": "TH",
+  "新加坡": "SG",
+  "singapore": "SG",
+  "马来西亚": "MY",
+  "malaysia": "MY",
+  "越南": "VN",
+  "vietnam": "VN",
+  "印度尼西亚": "ID",
+  "indonesia": "ID",
+  "菲律宾": "PH",
+  "philippines": "PH",
+  "巴西": "BR",
+  "brazil": "BR",
+  "墨西哥": "MX",
+  "mexico": "MX"
+ },
+ "value_type_operators": {
+  "string": [
+   "equals",
+   "not_equals",
+   "in",
+   "not_in",
+   "contains",
+   "starts_with",
+   "ends_with",
+   "exists",
+   "not_exists"
+  ],
+  "enum": [
+   "equals",
+   "not_equals",
+   "in",
+   "not_in",
+   "exists",
+   "not_exists"
+  ],
+  "integer": [
+   "equals",
+   "not_equals",
+   "in",
+   "not_in",
+   "gt",
+   "gte",
+   "lt",
+   "lte",
+   "between",
+   "exists",
+   "not_exists"
+  ],
+  "number": [
+   "equals",
+   "not_equals",
+   "in",
+   "not_in",
+   "gt",
+   "gte",
+   "lt",
+   "lte",
+   "between",
+   "exists",
+   "not_exists"
+  ],
+  "year": [
+   "equals",
+   "not_equals",
+   "in",
+   "not_in",
+   "gt",
+   "gte",
+   "lt",
+   "lte",
+   "between",
+   "exists",
+   "not_exists"
+  ],
+  "string_list": [
+   "contains_any",
+   "contains_all",
+   "contains_none",
+   "exists",
+   "not_exists"
+  ],
+  "boolean": [
+   "is_true",
+   "is_false",
+   "exists",
+   "not_exists"
+  ]
+ },
+ "builtin_sources": [
+  "themoviedb",
+  "douban"
+ ],
+ "source_field_support": {
+  "themoviedb": {
+   "identity.media_source": "native",
+   "media.type": "derived",
+   "media.year": "derived",
+   "media.language": "native",
+   "media.countries": "partial",
+   "media.genre_keys": "derived",
+   "media.genre_names": "partial",
+   "media.adult": "native",
+   "media.runtime": "partial",
+   "media.content_rating": "partial",
+   "media.companies": "partial",
+   "media.networks": "partial"
+  },
+  "douban": {
+   "identity.media_source": "native",
+   "media.type": "derived",
+   "media.year": "native",
+   "media.language": "unavailable",
+   "media.countries": "partial",
+   "media.genre_keys": "partial",
+   "media.genre_names": "partial",
+   "media.adult": "unavailable",
+   "media.runtime": "partial",
+   "media.content_rating": "unavailable",
+   "media.companies": "unavailable",
+   "media.networks": "unavailable"
+  }
+ },
+ "standard_fields": [
+  {
+   "id": "identity.media_source",
+   "label": "媒体来源",
+   "group": "通用",
+   "description": null,
+   "value_type": "string",
+   "operators": [
+    "equals",
+    "not_equals",
+    "in",
+    "not_in",
+    "contains",
+    "starts_with",
+    "ends_with",
+    "exists",
+    "not_exists"
+   ],
+   "media_types": [
+    "电影",
+    "电视剧"
+   ],
+   "options": [],
+   "source_options": {},
+   "allow_custom_values": true,
+   "source_support": {
+    "themoviedb": "native",
+    "douban": "native"
+   },
+   "selectable": true,
+   "replacement_field": null
+  },
+  {
+   "id": "media.type",
+   "label": "媒体类型",
+   "group": "通用",
+   "description": null,
+   "value_type": "enum",
+   "operators": [
+    "equals",
+    "not_equals",
+    "in",
+    "not_in",
+    "exists",
+    "not_exists"
+   ],
+   "media_types": [
+    "电影",
+    "电视剧"
+   ],
+   "options": [
+    {
+     "value": "电影",
+     "label": "电影"
+    },
+    {
+     "value": "电视剧",
+     "label": "电视剧"
+    }
+   ],
+   "source_options": {},
+   "allow_custom_values": false,
+   "source_support": {
+    "themoviedb": "derived",
+    "douban": "derived"
+   },
+   "selectable": true,
+   "replacement_field": null
+  },
+  {
+   "id": "media.year",
+   "label": "发行年份",
+   "group": "通用",
+   "description": null,
+   "value_type": "year",
+   "operators": [
+    "equals",
+    "not_equals",
+    "in",
+    "not_in",
+    "gt",
+    "gte",
+    "lt",
+    "lte",
+    "between",
+    "exists",
+    "not_exists"
+   ],
+   "media_types": [
+    "电影",
+    "电视剧"
+   ],
+   "options": [],
+   "source_options": {},
+   "allow_custom_values": true,
+   "source_support": {
+    "themoviedb": "derived",
+    "douban": "native"
+   },
+   "selectable": true,
+   "replacement_field": null
+  },
+  {
+   "id": "media.language",
+   "label": "原始语言",
+   "group": "通用",
+   "description": null,
+   "value_type": "string",
+   "operators": [
+    "equals",
+    "not_equals",
+    "in",
+    "not_in",
+    "contains",
+    "starts_with",
+    "ends_with",
+    "exists",
+    "not_exists"
+   ],
+   "media_types": [
+    "电影",
+    "电视剧"
+   ],
+   "options": [
+    {
+     "value": "aa",
+     "label": "阿法尔语"
+    },
+    {
+     "value": "ab",
+     "label": "阿布哈西亚语"
+    },
+    {
+     "value": "ae",
+     "label": "阿维斯塔语"
+    },
+    {
+     "value": "af",
+     "label": "南非荷兰语"
+    },
+    {
+     "value": "ak",
+     "label": "阿肯语"
+    },
+    {
+     "value": "am",
+     "label": "阿姆哈拉语"
+    },
+    {
+     "value": "an",
+     "label": "阿拉贡语"
+    },
+    {
+     "value": "ar",
+     "label": "阿拉伯语"
+    },
+    {
+     "value": "as",
+     "label": "阿萨姆语"
+    },
+    {
+     "value": "av",
+     "label": "阿瓦尔语"
+    },
+    {
+     "value": "ay",
+     "label": "艾马拉语"
+    },
+    {
+     "value": "az",
+     "label": "阿塞拜疆语"
+    },
+    {
+     "value": "ba",
+     "label": "巴什基尔语"
+    },
+    {
+     "value": "be",
+     "label": "白俄罗斯语"
+    },
+    {
+     "value": "bg",
+     "label": "保加利亚语"
+    },
+    {
+     "value": "bh",
+     "label": "博杰普尔语"
+    },
+    {
+     "value": "bi",
+     "label": "比斯拉马语"
+    },
+    {
+     "value": "bm",
+     "label": "班巴拉语"
+    },
+    {
+     "value": "bn",
+     "label": "孟加拉语"
+    },
+    {
+     "value": "bo",
+     "label": "藏语"
+    },
+    {
+     "value": "br",
+     "label": "布列塔尼语"
+    },
+    {
+     "value": "bs",
+     "label": "波斯尼亚语"
+    },
+    {
+     "value": "ca",
+     "label": "加泰罗尼亚语"
+    },
+    {
+     "value": "ce",
+     "label": "车臣语"
+    },
+    {
+     "value": "ch",
+     "label": "查莫罗语"
+    },
+    {
+     "value": "co",
+     "label": "科西嘉语"
+    },
+    {
+     "value": "cr",
+     "label": "克里语"
+    },
+    {
+     "value": "cs",
+     "label": "捷克语"
+    },
+    {
+     "value": "cu",
+     "label": "教会斯拉夫语"
+    },
+    {
+     "value": "cv",
+     "label": "楚瓦什语"
+    },
+    {
+     "value": "cy",
+     "label": "威尔士语"
+    },
+    {
+     "value": "da",
+     "label": "丹麦语"
+    },
+    {
+     "value": "de",
+     "label": "德语"
+    },
+    {
+     "value": "dv",
+     "label": "迪维希语"
+    },
+    {
+     "value": "dz",
+     "label": "宗卡语"
+    },
+    {
+     "value": "ee",
+     "label": "埃维语"
+    },
+    {
+     "value": "el",
+     "label": "希腊语"
+    },
+    {
+     "value": "en",
+     "label": "英语"
+    },
+    {
+     "value": "eo",
+     "label": "世界语"
+    },
+    {
+     "value": "es",
+     "label": "西班牙语"
+    },
+    {
+     "value": "et",
+     "label": "爱沙尼亚语"
+    },
+    {
+     "value": "eu",
+     "label": "巴斯克语"
+    },
+    {
+     "value": "fa",
+     "label": "波斯语"
+    },
+    {
+     "value": "ff",
+     "label": "富拉语"
+    },
+    {
+     "value": "fi",
+     "label": "芬兰语"
+    },
+    {
+     "value": "fj",
+     "label": "斐济语"
+    },
+    {
+     "value": "fo",
+     "label": "法罗语"
+    },
+    {
+     "value": "fr",
+     "label": "法语"
+    },
+    {
+     "value": "fy",
+     "label": "西弗里西亚语"
+    },
+    {
+     "value": "ga",
+     "label": "爱尔兰语"
+    },
+    {
+     "value": "gd",
+     "label": "苏格兰盖尔语"
+    },
+    {
+     "value": "gl",
+     "label": "加利西亚语"
+    },
+    {
+     "value": "gn",
+     "label": "瓜拉尼语"
+    },
+    {
+     "value": "gu",
+     "label": "古吉拉特语"
+    },
+    {
+     "value": "gv",
+     "label": "马恩语"
+    },
+    {
+     "value": "ha",
+     "label": "豪萨语"
+    },
+    {
+     "value": "he",
+     "label": "希伯来语"
+    },
+    {
+     "value": "hi",
+     "label": "印地语"
+    },
+    {
+     "value": "ho",
+     "label": "希里莫图语"
+    },
+    {
+     "value": "hr",
+     "label": "克罗地亚语"
+    },
+    {
+     "value": "ht",
+     "label": "海地克里奥尔语"
+    },
+    {
+     "value": "hu",
+     "label": "匈牙利语"
+    },
+    {
+     "value": "hy",
+     "label": "亚美尼亚语"
+    },
+    {
+     "value": "hz",
+     "label": "赫雷罗语"
+    },
+    {
+     "value": "ia",
+     "label": "国际语"
+    },
+    {
+     "value": "id",
+     "label": "印度尼西亚语"
+    },
+    {
+     "value": "ie",
+     "label": "国际文字（E）"
+    },
+    {
+     "value": "ig",
+     "label": "伊博语"
+    },
+    {
+     "value": "ii",
+     "label": "凉山彝语"
+    },
+    {
+     "value": "ik",
+     "label": "伊努皮克语"
+    },
+    {
+     "value": "io",
+     "label": "伊多语"
+    },
+    {
+     "value": "is",
+     "label": "冰岛语"
+    },
+    {
+     "value": "it",
+     "label": "意大利语"
+    },
+    {
+     "value": "iu",
+     "label": "因纽特语"
+    },
+    {
+     "value": "ja",
+     "label": "日语"
+    },
+    {
+     "value": "jv",
+     "label": "爪哇语"
+    },
+    {
+     "value": "ka",
+     "label": "格鲁吉亚语"
+    },
+    {
+     "value": "kg",
+     "label": "刚果语"
+    },
+    {
+     "value": "ki",
+     "label": "吉库尤语"
+    },
+    {
+     "value": "kj",
+     "label": "宽亚玛语"
+    },
+    {
+     "value": "kk",
+     "label": "哈萨克语"
+    },
+    {
+     "value": "kl",
+     "label": "格陵兰语"
+    },
+    {
+     "value": "km",
+     "label": "高棉语"
+    },
+    {
+     "value": "kn",
+     "label": "卡纳达语"
+    },
+    {
+     "value": "ko",
+     "label": "韩语"
+    },
+    {
+     "value": "kr",
+     "label": "卡努里语"
+    },
+    {
+     "value": "ks",
+     "label": "克什米尔语"
+    },
+    {
+     "value": "ku",
+     "label": "库尔德语"
+    },
+    {
+     "value": "kv",
+     "label": "科米语"
+    },
+    {
+     "value": "kw",
+     "label": "康沃尔语"
+    },
+    {
+     "value": "ky",
+     "label": "吉尔吉斯语"
+    },
+    {
+     "value": "la",
+     "label": "拉丁语"
+    },
+    {
+     "value": "lb",
+     "label": "卢森堡语"
+    },
+    {
+     "value": "lg",
+     "label": "卢干达语"
+    },
+    {
+     "value": "li",
+     "label": "林堡语"
+    },
+    {
+     "value": "ln",
+     "label": "林加拉语"
+    },
+    {
+     "value": "lo",
+     "label": "老挝语"
+    },
+    {
+     "value": "lt",
+     "label": "立陶宛语"
+    },
+    {
+     "value": "lu",
+     "label": "鲁巴加丹加语"
+    },
+    {
+     "value": "lv",
+     "label": "拉脱维亚语"
+    },
+    {
+     "value": "mg",
+     "label": "马拉加斯语"
+    },
+    {
+     "value": "mh",
+     "label": "马绍尔语"
+    },
+    {
+     "value": "mi",
+     "label": "毛利语"
+    },
+    {
+     "value": "mk",
+     "label": "马其顿语"
+    },
+    {
+     "value": "ml",
+     "label": "马拉雅拉姆语"
+    },
+    {
+     "value": "mn",
+     "label": "蒙古语"
+    },
+    {
+     "value": "mr",
+     "label": "马拉地语"
+    },
+    {
+     "value": "ms",
+     "label": "马来语"
+    },
+    {
+     "value": "mt",
+     "label": "马耳他语"
+    },
+    {
+     "value": "my",
+     "label": "缅甸语"
+    },
+    {
+     "value": "na",
+     "label": "瑙鲁语"
+    },
+    {
+     "value": "nb",
+     "label": "书面挪威语"
+    },
+    {
+     "value": "nd",
+     "label": "北恩德贝勒语"
+    },
+    {
+     "value": "ne",
+     "label": "尼泊尔语"
+    },
+    {
+     "value": "ng",
+     "label": "恩东加语"
+    },
+    {
+     "value": "nl",
+     "label": "荷兰语"
+    },
+    {
+     "value": "nn",
+     "label": "挪威尼诺斯克语"
+    },
+    {
+     "value": "no",
+     "label": "挪威语"
+    },
+    {
+     "value": "nr",
+     "label": "南恩德贝勒语"
+    },
+    {
+     "value": "nv",
+     "label": "纳瓦霍语"
+    },
+    {
+     "value": "ny",
+     "label": "齐切瓦语"
+    },
+    {
+     "value": "oc",
+     "label": "奥克语"
+    },
+    {
+     "value": "oj",
+     "label": "奥吉布瓦语"
+    },
+    {
+     "value": "om",
+     "label": "奥罗莫语"
+    },
+    {
+     "value": "or",
+     "label": "奥里亚语"
+    },
+    {
+     "value": "os",
+     "label": "奥塞梯语"
+    },
+    {
+     "value": "pa",
+     "label": "旁遮普语"
+    },
+    {
+     "value": "pi",
+     "label": "巴利语"
+    },
+    {
+     "value": "pl",
+     "label": "波兰语"
+    },
+    {
+     "value": "ps",
+     "label": "普什图语"
+    },
+    {
+     "value": "pt",
+     "label": "葡萄牙语"
+    },
+    {
+     "value": "qu",
+     "label": "克丘亚语"
+    },
+    {
+     "value": "rm",
+     "label": "罗曼什语"
+    },
+    {
+     "value": "rn",
+     "label": "隆迪语"
+    },
+    {
+     "value": "ro",
+     "label": "罗马尼亚语"
+    },
+    {
+     "value": "ru",
+     "label": "俄语"
+    },
+    {
+     "value": "rw",
+     "label": "卢旺达语"
+    },
+    {
+     "value": "sa",
+     "label": "梵语"
+    },
+    {
+     "value": "sc",
+     "label": "萨丁语"
+    },
+    {
+     "value": "sd",
+     "label": "信德语"
+    },
+    {
+     "value": "se",
+     "label": "北方萨米语"
+    },
+    {
+     "value": "sg",
+     "label": "桑戈语"
+    },
+    {
+     "value": "si",
+     "label": "僧伽罗语"
+    },
+    {
+     "value": "sk",
+     "label": "斯洛伐克语"
+    },
+    {
+     "value": "sl",
+     "label": "斯洛文尼亚语"
+    },
+    {
+     "value": "sm",
+     "label": "萨摩亚语"
+    },
+    {
+     "value": "sn",
+     "label": "绍纳语"
+    },
+    {
+     "value": "so",
+     "label": "索马里语"
+    },
+    {
+     "value": "sq",
+     "label": "阿尔巴尼亚语"
+    },
+    {
+     "value": "sr",
+     "label": "塞尔维亚语"
+    },
+    {
+     "value": "ss",
+     "label": "斯瓦蒂语"
+    },
+    {
+     "value": "st",
+     "label": "南索托语"
+    },
+    {
+     "value": "su",
+     "label": "巽他语"
+    },
+    {
+     "value": "sv",
+     "label": "瑞典语"
+    },
+    {
+     "value": "sw",
+     "label": "斯瓦希里语"
+    },
+    {
+     "value": "ta",
+     "label": "泰米尔语"
+    },
+    {
+     "value": "te",
+     "label": "泰卢固语"
+    },
+    {
+     "value": "tg",
+     "label": "塔吉克语"
+    },
+    {
+     "value": "th",
+     "label": "泰语"
+    },
+    {
+     "value": "ti",
+     "label": "提格利尼亚语"
+    },
+    {
+     "value": "tk",
+     "label": "土库曼语"
+    },
+    {
+     "value": "tl",
+     "label": "菲律宾语"
+    },
+    {
+     "value": "tn",
+     "label": "茨瓦纳语"
+    },
+    {
+     "value": "to",
+     "label": "汤加语"
+    },
+    {
+     "value": "tr",
+     "label": "土耳其语"
+    },
+    {
+     "value": "ts",
+     "label": "聪加语"
+    },
+    {
+     "value": "tt",
+     "label": "鞑靼语"
+    },
+    {
+     "value": "tw",
+     "label": "阿肯语"
+    },
+    {
+     "value": "ty",
+     "label": "塔希提语"
+    },
+    {
+     "value": "ug",
+     "label": "维吾尔语"
+    },
+    {
+     "value": "uk",
+     "label": "乌克兰语"
+    },
+    {
+     "value": "ur",
+     "label": "乌尔都语"
+    },
+    {
+     "value": "uz",
+     "label": "乌兹别克语"
+    },
+    {
+     "value": "ve",
+     "label": "文达语"
+    },
+    {
+     "value": "vi",
+     "label": "越南语"
+    },
+    {
+     "value": "vo",
+     "label": "沃拉普克语"
+    },
+    {
+     "value": "wa",
+     "label": "瓦隆语"
+    },
+    {
+     "value": "wo",
+     "label": "沃洛夫语"
+    },
+    {
+     "value": "xh",
+     "label": "科萨语"
+    },
+    {
+     "value": "yi",
+     "label": "意第绪语"
+    },
+    {
+     "value": "yo",
+     "label": "约鲁巴语"
+    },
+    {
+     "value": "za",
+     "label": "壮语"
+    },
+    {
+     "value": "zh",
+     "label": "中文"
+    },
+    {
+     "value": "zu",
+     "label": "祖鲁语"
+    }
+   ],
+   "source_options": {},
+   "allow_custom_values": true,
+   "source_support": {
+    "themoviedb": "native",
+    "douban": "unavailable"
+   },
+   "selectable": true,
+   "replacement_field": null
+  },
+  {
+   "id": "media.countries",
+   "label": "原产国家/地区",
+   "group": "通用",
+   "description": "跨数据源统一的原产国家或地区代码",
+   "value_type": "string_list",
+   "operators": [
+    "contains_any",
+    "contains_all",
+    "contains_none",
+    "exists",
+    "not_exists"
+   ],
+   "media_types": [
+    "电影",
+    "电视剧"
+   ],
+   "options": [
+    {
+     "value": "AD",
+     "label": "安道尔"
+    },
+    {
+     "value": "AE",
+     "label": "阿拉伯联合酋长国"
+    },
+    {
+     "value": "AF",
+     "label": "阿富汗"
+    },
+    {
+     "value": "AG",
+     "label": "安提瓜和巴布达"
+    },
+    {
+     "value": "AI",
+     "label": "安圭拉"
+    },
+    {
+     "value": "AL",
+     "label": "阿尔巴尼亚"
+    },
+    {
+     "value": "AM",
+     "label": "亚美尼亚"
+    },
+    {
+     "value": "AO",
+     "label": "安哥拉"
+    },
+    {
+     "value": "AQ",
+     "label": "南极洲"
+    },
+    {
+     "value": "AR",
+     "label": "阿根廷"
+    },
+    {
+     "value": "AS",
+     "label": "美属萨摩亚"
+    },
+    {
+     "value": "AT",
+     "label": "奥地利"
+    },
+    {
+     "value": "AU",
+     "label": "澳大利亚"
+    },
+    {
+     "value": "AW",
+     "label": "阿鲁巴"
+    },
+    {
+     "value": "AX",
+     "label": "奥兰群岛"
+    },
+    {
+     "value": "AZ",
+     "label": "阿塞拜疆"
+    },
+    {
+     "value": "BA",
+     "label": "波斯尼亚和黑塞哥维那"
+    },
+    {
+     "value": "BB",
+     "label": "巴巴多斯"
+    },
+    {
+     "value": "BD",
+     "label": "孟加拉国"
+    },
+    {
+     "value": "BE",
+     "label": "比利时"
+    },
+    {
+     "value": "BF",
+     "label": "布基纳法索"
+    },
+    {
+     "value": "BG",
+     "label": "保加利亚"
+    },
+    {
+     "value": "BH",
+     "label": "巴林"
+    },
+    {
+     "value": "BI",
+     "label": "布隆迪"
+    },
+    {
+     "value": "BJ",
+     "label": "贝宁"
+    },
+    {
+     "value": "BL",
+     "label": "圣巴泰勒米"
+    },
+    {
+     "value": "BM",
+     "label": "百慕大"
+    },
+    {
+     "value": "BN",
+     "label": "文莱"
+    },
+    {
+     "value": "BO",
+     "label": "玻利维亚"
+    },
+    {
+     "value": "BQ",
+     "label": "荷属加勒比区"
+    },
+    {
+     "value": "BR",
+     "label": "巴西"
+    },
+    {
+     "value": "BS",
+     "label": "巴哈马"
+    },
+    {
+     "value": "BT",
+     "label": "不丹"
+    },
+    {
+     "value": "BV",
+     "label": "布韦岛"
+    },
+    {
+     "value": "BW",
+     "label": "博茨瓦纳"
+    },
+    {
+     "value": "BY",
+     "label": "白俄罗斯"
+    },
+    {
+     "value": "BZ",
+     "label": "伯利兹"
+    },
+    {
+     "value": "CA",
+     "label": "加拿大"
+    },
+    {
+     "value": "CC",
+     "label": "科科斯（基林）群岛"
+    },
+    {
+     "value": "CD",
+     "label": "刚果（金）"
+    },
+    {
+     "value": "CF",
+     "label": "中非共和国"
+    },
+    {
+     "value": "CG",
+     "label": "刚果（布）"
+    },
+    {
+     "value": "CH",
+     "label": "瑞士"
+    },
+    {
+     "value": "CI",
+     "label": "科特迪瓦"
+    },
+    {
+     "value": "CK",
+     "label": "库克群岛"
+    },
+    {
+     "value": "CL",
+     "label": "智利"
+    },
+    {
+     "value": "CM",
+     "label": "喀麦隆"
+    },
+    {
+     "value": "CN",
+     "label": "中国"
+    },
+    {
+     "value": "CO",
+     "label": "哥伦比亚"
+    },
+    {
+     "value": "CR",
+     "label": "哥斯达黎加"
+    },
+    {
+     "value": "CU",
+     "label": "古巴"
+    },
+    {
+     "value": "CV",
+     "label": "佛得角"
+    },
+    {
+     "value": "CW",
+     "label": "库拉索"
+    },
+    {
+     "value": "CX",
+     "label": "圣诞岛"
+    },
+    {
+     "value": "CY",
+     "label": "塞浦路斯"
+    },
+    {
+     "value": "CZ",
+     "label": "捷克"
+    },
+    {
+     "value": "DE",
+     "label": "德国"
+    },
+    {
+     "value": "DJ",
+     "label": "吉布提"
+    },
+    {
+     "value": "DK",
+     "label": "丹麦"
+    },
+    {
+     "value": "DM",
+     "label": "多米尼克"
+    },
+    {
+     "value": "DO",
+     "label": "多米尼加共和国"
+    },
+    {
+     "value": "DZ",
+     "label": "阿尔及利亚"
+    },
+    {
+     "value": "EC",
+     "label": "厄瓜多尔"
+    },
+    {
+     "value": "EE",
+     "label": "爱沙尼亚"
+    },
+    {
+     "value": "EG",
+     "label": "埃及"
+    },
+    {
+     "value": "EH",
+     "label": "西撒哈拉"
+    },
+    {
+     "value": "ER",
+     "label": "厄立特里亚"
+    },
+    {
+     "value": "ES",
+     "label": "西班牙"
+    },
+    {
+     "value": "ET",
+     "label": "埃塞俄比亚"
+    },
+    {
+     "value": "FI",
+     "label": "芬兰"
+    },
+    {
+     "value": "FJ",
+     "label": "斐济"
+    },
+    {
+     "value": "FK",
+     "label": "福克兰群岛"
+    },
+    {
+     "value": "FM",
+     "label": "密克罗尼西亚"
+    },
+    {
+     "value": "FO",
+     "label": "法罗群岛"
+    },
+    {
+     "value": "FR",
+     "label": "法国"
+    },
+    {
+     "value": "GA",
+     "label": "加蓬"
+    },
+    {
+     "value": "GB",
+     "label": "英国"
+    },
+    {
+     "value": "GD",
+     "label": "格林纳达"
+    },
+    {
+     "value": "GE",
+     "label": "格鲁吉亚"
+    },
+    {
+     "value": "GF",
+     "label": "法属圭亚那"
+    },
+    {
+     "value": "GG",
+     "label": "根西岛"
+    },
+    {
+     "value": "GH",
+     "label": "加纳"
+    },
+    {
+     "value": "GI",
+     "label": "直布罗陀"
+    },
+    {
+     "value": "GL",
+     "label": "格陵兰"
+    },
+    {
+     "value": "GM",
+     "label": "冈比亚"
+    },
+    {
+     "value": "GN",
+     "label": "几内亚"
+    },
+    {
+     "value": "GP",
+     "label": "瓜德罗普"
+    },
+    {
+     "value": "GQ",
+     "label": "赤道几内亚"
+    },
+    {
+     "value": "GR",
+     "label": "希腊"
+    },
+    {
+     "value": "GS",
+     "label": "南乔治亚和南桑威奇群岛"
+    },
+    {
+     "value": "GT",
+     "label": "危地马拉"
+    },
+    {
+     "value": "GU",
+     "label": "关岛"
+    },
+    {
+     "value": "GW",
+     "label": "几内亚比绍"
+    },
+    {
+     "value": "GY",
+     "label": "圭亚那"
+    },
+    {
+     "value": "HK",
+     "label": "中国香港特别行政区"
+    },
+    {
+     "value": "HM",
+     "label": "赫德岛和麦克唐纳群岛"
+    },
+    {
+     "value": "HN",
+     "label": "洪都拉斯"
+    },
+    {
+     "value": "HR",
+     "label": "克罗地亚"
+    },
+    {
+     "value": "HT",
+     "label": "海地"
+    },
+    {
+     "value": "HU",
+     "label": "匈牙利"
+    },
+    {
+     "value": "ID",
+     "label": "印度尼西亚"
+    },
+    {
+     "value": "IE",
+     "label": "爱尔兰"
+    },
+    {
+     "value": "IL",
+     "label": "以色列"
+    },
+    {
+     "value": "IM",
+     "label": "马恩岛"
+    },
+    {
+     "value": "IN",
+     "label": "印度"
+    },
+    {
+     "value": "IO",
+     "label": "英属印度洋领地"
+    },
+    {
+     "value": "IQ",
+     "label": "伊拉克"
+    },
+    {
+     "value": "IR",
+     "label": "伊朗"
+    },
+    {
+     "value": "IS",
+     "label": "冰岛"
+    },
+    {
+     "value": "IT",
+     "label": "意大利"
+    },
+    {
+     "value": "JE",
+     "label": "泽西岛"
+    },
+    {
+     "value": "JM",
+     "label": "牙买加"
+    },
+    {
+     "value": "JO",
+     "label": "约旦"
+    },
+    {
+     "value": "JP",
+     "label": "日本"
+    },
+    {
+     "value": "KE",
+     "label": "肯尼亚"
+    },
+    {
+     "value": "KG",
+     "label": "吉尔吉斯斯坦"
+    },
+    {
+     "value": "KH",
+     "label": "柬埔寨"
+    },
+    {
+     "value": "KI",
+     "label": "基里巴斯"
+    },
+    {
+     "value": "KM",
+     "label": "科摩罗"
+    },
+    {
+     "value": "KN",
+     "label": "圣基茨和尼维斯"
+    },
+    {
+     "value": "KP",
+     "label": "朝鲜"
+    },
+    {
+     "value": "KR",
+     "label": "韩国"
+    },
+    {
+     "value": "KW",
+     "label": "科威特"
+    },
+    {
+     "value": "KY",
+     "label": "开曼群岛"
+    },
+    {
+     "value": "KZ",
+     "label": "哈萨克斯坦"
+    },
+    {
+     "value": "LA",
+     "label": "老挝"
+    },
+    {
+     "value": "LB",
+     "label": "黎巴嫩"
+    },
+    {
+     "value": "LC",
+     "label": "圣卢西亚"
+    },
+    {
+     "value": "LI",
+     "label": "列支敦士登"
+    },
+    {
+     "value": "LK",
+     "label": "斯里兰卡"
+    },
+    {
+     "value": "LR",
+     "label": "利比里亚"
+    },
+    {
+     "value": "LS",
+     "label": "莱索托"
+    },
+    {
+     "value": "LT",
+     "label": "立陶宛"
+    },
+    {
+     "value": "LU",
+     "label": "卢森堡"
+    },
+    {
+     "value": "LV",
+     "label": "拉脱维亚"
+    },
+    {
+     "value": "LY",
+     "label": "利比亚"
+    },
+    {
+     "value": "MA",
+     "label": "摩洛哥"
+    },
+    {
+     "value": "MC",
+     "label": "摩纳哥"
+    },
+    {
+     "value": "MD",
+     "label": "摩尔多瓦"
+    },
+    {
+     "value": "ME",
+     "label": "黑山"
+    },
+    {
+     "value": "MF",
+     "label": "法属圣马丁"
+    },
+    {
+     "value": "MG",
+     "label": "马达加斯加"
+    },
+    {
+     "value": "MH",
+     "label": "马绍尔群岛"
+    },
+    {
+     "value": "MK",
+     "label": "北马其顿"
+    },
+    {
+     "value": "ML",
+     "label": "马里"
+    },
+    {
+     "value": "MM",
+     "label": "缅甸"
+    },
+    {
+     "value": "MN",
+     "label": "蒙古"
+    },
+    {
+     "value": "MO",
+     "label": "中国澳门特别行政区"
+    },
+    {
+     "value": "MP",
+     "label": "北马里亚纳群岛"
+    },
+    {
+     "value": "MQ",
+     "label": "马提尼克"
+    },
+    {
+     "value": "MR",
+     "label": "毛里塔尼亚"
+    },
+    {
+     "value": "MS",
+     "label": "蒙特塞拉特"
+    },
+    {
+     "value": "MT",
+     "label": "马耳他"
+    },
+    {
+     "value": "MU",
+     "label": "毛里求斯"
+    },
+    {
+     "value": "MV",
+     "label": "马尔代夫"
+    },
+    {
+     "value": "MW",
+     "label": "马拉维"
+    },
+    {
+     "value": "MX",
+     "label": "墨西哥"
+    },
+    {
+     "value": "MY",
+     "label": "马来西亚"
+    },
+    {
+     "value": "MZ",
+     "label": "莫桑比克"
+    },
+    {
+     "value": "NA",
+     "label": "纳米比亚"
+    },
+    {
+     "value": "NC",
+     "label": "新喀里多尼亚"
+    },
+    {
+     "value": "NE",
+     "label": "尼日尔"
+    },
+    {
+     "value": "NF",
+     "label": "诺福克岛"
+    },
+    {
+     "value": "NG",
+     "label": "尼日利亚"
+    },
+    {
+     "value": "NI",
+     "label": "尼加拉瓜"
+    },
+    {
+     "value": "NL",
+     "label": "荷兰"
+    },
+    {
+     "value": "NO",
+     "label": "挪威"
+    },
+    {
+     "value": "NP",
+     "label": "尼泊尔"
+    },
+    {
+     "value": "NR",
+     "label": "瑙鲁"
+    },
+    {
+     "value": "NU",
+     "label": "纽埃"
+    },
+    {
+     "value": "NZ",
+     "label": "新西兰"
+    },
+    {
+     "value": "OM",
+     "label": "阿曼"
+    },
+    {
+     "value": "PA",
+     "label": "巴拿马"
+    },
+    {
+     "value": "PE",
+     "label": "秘鲁"
+    },
+    {
+     "value": "PF",
+     "label": "法属波利尼西亚"
+    },
+    {
+     "value": "PG",
+     "label": "巴布亚新几内亚"
+    },
+    {
+     "value": "PH",
+     "label": "菲律宾"
+    },
+    {
+     "value": "PK",
+     "label": "巴基斯坦"
+    },
+    {
+     "value": "PL",
+     "label": "波兰"
+    },
+    {
+     "value": "PM",
+     "label": "圣皮埃尔和密克隆群岛"
+    },
+    {
+     "value": "PN",
+     "label": "皮特凯恩群岛"
+    },
+    {
+     "value": "PR",
+     "label": "波多黎各"
+    },
+    {
+     "value": "PS",
+     "label": "巴勒斯坦领土"
+    },
+    {
+     "value": "PT",
+     "label": "葡萄牙"
+    },
+    {
+     "value": "PW",
+     "label": "帕劳"
+    },
+    {
+     "value": "PY",
+     "label": "巴拉圭"
+    },
+    {
+     "value": "QA",
+     "label": "卡塔尔"
+    },
+    {
+     "value": "RE",
+     "label": "留尼汪"
+    },
+    {
+     "value": "RO",
+     "label": "罗马尼亚"
+    },
+    {
+     "value": "RS",
+     "label": "塞尔维亚"
+    },
+    {
+     "value": "RU",
+     "label": "俄罗斯"
+    },
+    {
+     "value": "RW",
+     "label": "卢旺达"
+    },
+    {
+     "value": "SA",
+     "label": "沙特阿拉伯"
+    },
+    {
+     "value": "SB",
+     "label": "所罗门群岛"
+    },
+    {
+     "value": "SC",
+     "label": "塞舌尔"
+    },
+    {
+     "value": "SD",
+     "label": "苏丹"
+    },
+    {
+     "value": "SE",
+     "label": "瑞典"
+    },
+    {
+     "value": "SG",
+     "label": "新加坡"
+    },
+    {
+     "value": "SH",
+     "label": "圣赫勒拿"
+    },
+    {
+     "value": "SI",
+     "label": "斯洛文尼亚"
+    },
+    {
+     "value": "SJ",
+     "label": "斯瓦尔巴和扬马延"
+    },
+    {
+     "value": "SK",
+     "label": "斯洛伐克"
+    },
+    {
+     "value": "SL",
+     "label": "塞拉利昂"
+    },
+    {
+     "value": "SM",
+     "label": "圣马力诺"
+    },
+    {
+     "value": "SN",
+     "label": "塞内加尔"
+    },
+    {
+     "value": "SO",
+     "label": "索马里"
+    },
+    {
+     "value": "SR",
+     "label": "苏里南"
+    },
+    {
+     "value": "SS",
+     "label": "南苏丹"
+    },
+    {
+     "value": "ST",
+     "label": "圣多美和普林西比"
+    },
+    {
+     "value": "SV",
+     "label": "萨尔瓦多"
+    },
+    {
+     "value": "SX",
+     "label": "荷属圣马丁"
+    },
+    {
+     "value": "SY",
+     "label": "叙利亚"
+    },
+    {
+     "value": "SZ",
+     "label": "斯威士兰"
+    },
+    {
+     "value": "TC",
+     "label": "特克斯和凯科斯群岛"
+    },
+    {
+     "value": "TD",
+     "label": "乍得"
+    },
+    {
+     "value": "TF",
+     "label": "法属南部领地"
+    },
+    {
+     "value": "TG",
+     "label": "多哥"
+    },
+    {
+     "value": "TH",
+     "label": "泰国"
+    },
+    {
+     "value": "TJ",
+     "label": "塔吉克斯坦"
+    },
+    {
+     "value": "TK",
+     "label": "托克劳"
+    },
+    {
+     "value": "TL",
+     "label": "东帝汶"
+    },
+    {
+     "value": "TM",
+     "label": "土库曼斯坦"
+    },
+    {
+     "value": "TN",
+     "label": "突尼斯"
+    },
+    {
+     "value": "TO",
+     "label": "汤加"
+    },
+    {
+     "value": "TR",
+     "label": "土耳其"
+    },
+    {
+     "value": "TT",
+     "label": "特立尼达和多巴哥"
+    },
+    {
+     "value": "TV",
+     "label": "图瓦卢"
+    },
+    {
+     "value": "TW",
+     "label": "台湾"
+    },
+    {
+     "value": "TZ",
+     "label": "坦桑尼亚"
+    },
+    {
+     "value": "UA",
+     "label": "乌克兰"
+    },
+    {
+     "value": "UG",
+     "label": "乌干达"
+    },
+    {
+     "value": "UM",
+     "label": "美国本土外小岛屿"
+    },
+    {
+     "value": "US",
+     "label": "美国"
+    },
+    {
+     "value": "UY",
+     "label": "乌拉圭"
+    },
+    {
+     "value": "UZ",
+     "label": "乌兹别克斯坦"
+    },
+    {
+     "value": "VA",
+     "label": "梵蒂冈"
+    },
+    {
+     "value": "VC",
+     "label": "圣文森特和格林纳丁斯"
+    },
+    {
+     "value": "VE",
+     "label": "委内瑞拉"
+    },
+    {
+     "value": "VG",
+     "label": "英属维尔京群岛"
+    },
+    {
+     "value": "VI",
+     "label": "美属维尔京群岛"
+    },
+    {
+     "value": "VN",
+     "label": "越南"
+    },
+    {
+     "value": "VU",
+     "label": "瓦努阿图"
+    },
+    {
+     "value": "WF",
+     "label": "瓦利斯和富图纳"
+    },
+    {
+     "value": "WS",
+     "label": "萨摩亚"
+    },
+    {
+     "value": "YE",
+     "label": "也门"
+    },
+    {
+     "value": "YT",
+     "label": "马约特"
+    },
+    {
+     "value": "ZA",
+     "label": "南非"
+    },
+    {
+     "value": "ZM",
+     "label": "赞比亚"
+    },
+    {
+     "value": "ZW",
+     "label": "津巴布韦"
+    }
+   ],
+   "source_options": {},
+   "allow_custom_values": true,
+   "source_support": {
+    "themoviedb": "partial",
+    "douban": "partial"
+   },
+   "selectable": true,
+   "replacement_field": null
+  },
+  {
+   "id": "media.genre_keys",
+   "label": "风格",
+   "group": "通用",
+   "description": "跨数据源统一的 MoviePilot 规范风格",
+   "value_type": "string_list",
+   "operators": [
+    "contains_any",
+    "contains_all",
+    "contains_none",
+    "exists",
+    "not_exists"
+   ],
+   "media_types": [
+    "电影",
+    "电视剧"
+   ],
+   "options": [
+    {
+     "value": "action",
+     "label": "动作"
+    },
+    {
+     "value": "adventure",
+     "label": "冒险"
+    },
+    {
+     "value": "animation",
+     "label": "动漫"
+    },
+    {
+     "value": "comedy",
+     "label": "喜剧"
+    },
+    {
+     "value": "crime",
+     "label": "犯罪"
+    },
+    {
+     "value": "documentary",
+     "label": "纪录片"
+    },
+    {
+     "value": "drama",
+     "label": "剧情"
+    },
+    {
+     "value": "family",
+     "label": "家庭"
+    },
+    {
+     "value": "fantasy",
+     "label": "奇幻"
+    },
+    {
+     "value": "history",
+     "label": "历史"
+    },
+    {
+     "value": "horror",
+     "label": "恐怖"
+    },
+    {
+     "value": "kids",
+     "label": "儿童"
+    },
+    {
+     "value": "music",
+     "label": "音乐"
+    },
+    {
+     "value": "mystery",
+     "label": "悬疑"
+    },
+    {
+     "value": "reality",
+     "label": "综艺"
+    },
+    {
+     "value": "romance",
+     "label": "爱情"
+    },
+    {
+     "value": "science_fiction",
+     "label": "科幻"
+    },
+    {
+     "value": "talk",
+     "label": "脱口秀"
+    },
+    {
+     "value": "thriller",
+     "label": "惊悚"
+    },
+    {
+     "value": "tv_movie",
+     "label": "电视电影"
+    },
+    {
+     "value": "war",
+     "label": "战争"
+    },
+    {
+     "value": "western",
+     "label": "西部"
+    },
+    {
+     "value": "classical",
+     "label": "古典"
+    },
+    {
+     "value": "electronic",
+     "label": "电子"
+    },
+    {
+     "value": "folk",
+     "label": "民谣"
+    },
+    {
+     "value": "hip_hop",
+     "label": "说唱"
+    },
+    {
+     "value": "jazz",
+     "label": "爵士"
+    },
+    {
+     "value": "pop",
+     "label": "流行"
+    },
+    {
+     "value": "rock",
+     "label": "摇滚"
+    },
+    {
+     "value": "soundtrack",
+     "label": "原声"
+    }
+   ],
+   "source_options": {},
+   "allow_custom_values": true,
+   "source_support": {
+    "themoviedb": "derived",
+    "douban": "partial"
+   },
+   "selectable": true,
+   "replacement_field": null
+  },
+  {
+   "id": "media.genre_names",
+   "label": "来源风格",
+   "group": "通用",
+   "description": "媒体数据源返回的原始风格名称",
+   "value_type": "string_list",
+   "operators": [
+    "contains_any",
+    "contains_all",
+    "contains_none",
+    "exists",
+    "not_exists"
+   ],
+   "media_types": [
+    "电影",
+    "电视剧"
+   ],
+   "options": [],
+   "source_options": {
+    "themoviedb": [
+     {
+      "value": "动作",
+      "label": "动作"
+     },
+     {
+      "value": "冒险",
+      "label": "冒险"
+     },
+     {
+      "value": "动画",
+      "label": "动画"
+     },
+     {
+      "value": "喜剧",
+      "label": "喜剧"
+     },
+     {
+      "value": "犯罪",
+      "label": "犯罪"
+     },
+     {
+      "value": "纪录",
+      "label": "纪录"
+     },
+     {
+      "value": "剧情",
+      "label": "剧情"
+     },
+     {
+      "value": "家庭",
+      "label": "家庭"
+     },
+     {
+      "value": "奇幻",
+      "label": "奇幻"
+     },
+     {
+      "value": "历史",
+      "label": "历史"
+     },
+     {
+      "value": "恐怖",
+      "label": "恐怖"
+     },
+     {
+      "value": "音乐",
+      "label": "音乐"
+     },
+     {
+      "value": "悬疑",
+      "label": "悬疑"
+     },
+     {
+      "value": "爱情",
+      "label": "爱情"
+     },
+     {
+      "value": "科幻",
+      "label": "科幻"
+     },
+     {
+      "value": "电视电影",
+      "label": "电视电影"
+     },
+     {
+      "value": "惊悚",
+      "label": "惊悚"
+     },
+     {
+      "value": "战争",
+      "label": "战争"
+     },
+     {
+      "value": "西部",
+      "label": "西部"
+     },
+     {
+      "value": "儿童",
+      "label": "儿童"
+     },
+     {
+      "value": "新闻",
+      "label": "新闻"
+     },
+     {
+      "value": "真人秀",
+      "label": "真人秀"
+     },
+     {
+      "value": "肥皂剧",
+      "label": "肥皂剧"
+     },
+     {
+      "value": "脱口秀",
+      "label": "脱口秀"
+     },
+     {
+      "value": "动作冒险",
+      "label": "动作冒险"
+     },
+     {
+      "value": "Sci-Fi & Fantasy",
+      "label": "Sci-Fi & Fantasy"
+     },
+     {
+      "value": "War & Politics",
+      "label": "War & Politics"
+     }
+    ],
+    "douban": [
+     {
+      "value": "剧情",
+      "label": "剧情"
+     },
+     {
+      "value": "喜剧",
+      "label": "喜剧"
+     },
+     {
+      "value": "爱情",
+      "label": "爱情"
+     },
+     {
+      "value": "动作",
+      "label": "动作"
+     },
+     {
+      "value": "科幻",
+      "label": "科幻"
+     },
+     {
+      "value": "动画",
+      "label": "动画"
+     },
+     {
+      "value": "悬疑",
+      "label": "悬疑"
+     },
+     {
+      "value": "犯罪",
+      "label": "犯罪"
+     },
+     {
+      "value": "惊悚",
+      "label": "惊悚"
+     },
+     {
+      "value": "冒险",
+      "label": "冒险"
+     },
+     {
+      "value": "音乐",
+      "label": "音乐"
+     },
+     {
+      "value": "历史",
+      "label": "历史"
+     },
+     {
+      "value": "奇幻",
+      "label": "奇幻"
+     },
+     {
+      "value": "恐怖",
+      "label": "恐怖"
+     },
+     {
+      "value": "战争",
+      "label": "战争"
+     },
+     {
+      "value": "传记",
+      "label": "传记"
+     },
+     {
+      "value": "歌舞",
+      "label": "歌舞"
+     },
+     {
+      "value": "武侠",
+      "label": "武侠"
+     },
+     {
+      "value": "情色",
+      "label": "情色"
+     },
+     {
+      "value": "灾难",
+      "label": "灾难"
+     },
+     {
+      "value": "西部",
+      "label": "西部"
+     },
+     {
+      "value": "纪录片",
+      "label": "纪录片"
+     },
+     {
+      "value": "短片",
+      "label": "短片"
+     }
+    ]
+   },
+   "allow_custom_values": true,
+   "source_support": {
+    "themoviedb": "partial",
+    "douban": "partial"
+   },
+   "selectable": true,
+   "replacement_field": null
+  },
+  {
+   "id": "media.adult",
+   "label": "成人内容",
+   "group": "影视",
+   "description": null,
+   "value_type": "boolean",
+   "operators": [
+    "is_true",
+    "is_false",
+    "exists",
+    "not_exists"
+   ],
+   "media_types": [
+    "电影",
+    "电视剧"
+   ],
+   "options": [],
+   "source_options": {},
+   "allow_custom_values": true,
+   "source_support": {
+    "themoviedb": "native",
+    "douban": "unavailable"
+   },
+   "selectable": true,
+   "replacement_field": null
+  },
+  {
+   "id": "media.runtime",
+   "label": "片长",
+   "group": "影视",
+   "description": null,
+   "value_type": "integer",
+   "operators": [
+    "equals",
+    "not_equals",
+    "in",
+    "not_in",
+    "gt",
+    "gte",
+    "lt",
+    "lte",
+    "between",
+    "exists",
+    "not_exists"
+   ],
+   "media_types": [
+    "电影",
+    "电视剧"
+   ],
+   "options": [],
+   "source_options": {},
+   "allow_custom_values": true,
+   "source_support": {
+    "themoviedb": "partial",
+    "douban": "partial"
+   },
+   "selectable": true,
+   "replacement_field": null
+  },
+  {
+   "id": "media.content_rating",
+   "label": "内容分级",
+   "group": "影视",
+   "description": null,
+   "value_type": "string",
+   "operators": [
+    "equals",
+    "not_equals",
+    "in",
+    "not_in",
+    "contains",
+    "starts_with",
+    "ends_with",
+    "exists",
+    "not_exists"
+   ],
+   "media_types": [
+    "电影",
+    "电视剧"
+   ],
+   "options": [],
+   "source_options": {},
+   "allow_custom_values": true,
+   "source_support": {
+    "themoviedb": "partial",
+    "douban": "unavailable"
+   },
+   "selectable": true,
+   "replacement_field": null
+  },
+  {
+   "id": "media.companies",
+   "label": "出品公司",
+   "group": "影视",
+   "description": null,
+   "value_type": "string_list",
+   "operators": [
+    "contains_any",
+    "contains_all",
+    "contains_none",
+    "exists",
+    "not_exists"
+   ],
+   "media_types": [
+    "电影",
+    "电视剧"
+   ],
+   "options": [],
+   "source_options": {},
+   "allow_custom_values": true,
+   "source_support": {
+    "themoviedb": "partial",
+    "douban": "unavailable"
+   },
+   "selectable": true,
+   "replacement_field": null
+  },
+  {
+   "id": "media.networks",
+   "label": "电视台或平台",
+   "group": "影视",
+   "description": null,
+   "value_type": "string_list",
+   "operators": [
+    "contains_any",
+    "contains_all",
+    "contains_none",
+    "exists",
+    "not_exists"
+   ],
+   "media_types": [
+    "电视剧"
+   ],
+   "options": [],
+   "source_options": {},
+   "allow_custom_values": true,
+   "source_support": {
+    "themoviedb": "partial",
+    "douban": "unavailable"
+   },
+   "selectable": true,
+   "replacement_field": null
+  }
+ ],
+ "country_options": [
+  {
+   "value": "AD",
+   "label": "安道尔"
+  },
+  {
+   "value": "AE",
+   "label": "阿拉伯联合酋长国"
+  },
+  {
+   "value": "AF",
+   "label": "阿富汗"
+  },
+  {
+   "value": "AG",
+   "label": "安提瓜和巴布达"
+  },
+  {
+   "value": "AI",
+   "label": "安圭拉"
+  },
+  {
+   "value": "AL",
+   "label": "阿尔巴尼亚"
+  },
+  {
+   "value": "AM",
+   "label": "亚美尼亚"
+  },
+  {
+   "value": "AO",
+   "label": "安哥拉"
+  },
+  {
+   "value": "AQ",
+   "label": "南极洲"
+  },
+  {
+   "value": "AR",
+   "label": "阿根廷"
+  },
+  {
+   "value": "AS",
+   "label": "美属萨摩亚"
+  },
+  {
+   "value": "AT",
+   "label": "奥地利"
+  },
+  {
+   "value": "AU",
+   "label": "澳大利亚"
+  },
+  {
+   "value": "AW",
+   "label": "阿鲁巴"
+  },
+  {
+   "value": "AX",
+   "label": "奥兰群岛"
+  },
+  {
+   "value": "AZ",
+   "label": "阿塞拜疆"
+  },
+  {
+   "value": "BA",
+   "label": "波斯尼亚和黑塞哥维那"
+  },
+  {
+   "value": "BB",
+   "label": "巴巴多斯"
+  },
+  {
+   "value": "BD",
+   "label": "孟加拉国"
+  },
+  {
+   "value": "BE",
+   "label": "比利时"
+  },
+  {
+   "value": "BF",
+   "label": "布基纳法索"
+  },
+  {
+   "value": "BG",
+   "label": "保加利亚"
+  },
+  {
+   "value": "BH",
+   "label": "巴林"
+  },
+  {
+   "value": "BI",
+   "label": "布隆迪"
+  },
+  {
+   "value": "BJ",
+   "label": "贝宁"
+  },
+  {
+   "value": "BL",
+   "label": "圣巴泰勒米"
+  },
+  {
+   "value": "BM",
+   "label": "百慕大"
+  },
+  {
+   "value": "BN",
+   "label": "文莱"
+  },
+  {
+   "value": "BO",
+   "label": "玻利维亚"
+  },
+  {
+   "value": "BQ",
+   "label": "荷属加勒比区"
+  },
+  {
+   "value": "BR",
+   "label": "巴西"
+  },
+  {
+   "value": "BS",
+   "label": "巴哈马"
+  },
+  {
+   "value": "BT",
+   "label": "不丹"
+  },
+  {
+   "value": "BV",
+   "label": "布韦岛"
+  },
+  {
+   "value": "BW",
+   "label": "博茨瓦纳"
+  },
+  {
+   "value": "BY",
+   "label": "白俄罗斯"
+  },
+  {
+   "value": "BZ",
+   "label": "伯利兹"
+  },
+  {
+   "value": "CA",
+   "label": "加拿大"
+  },
+  {
+   "value": "CC",
+   "label": "科科斯（基林）群岛"
+  },
+  {
+   "value": "CD",
+   "label": "刚果（金）"
+  },
+  {
+   "value": "CF",
+   "label": "中非共和国"
+  },
+  {
+   "value": "CG",
+   "label": "刚果（布）"
+  },
+  {
+   "value": "CH",
+   "label": "瑞士"
+  },
+  {
+   "value": "CI",
+   "label": "科特迪瓦"
+  },
+  {
+   "value": "CK",
+   "label": "库克群岛"
+  },
+  {
+   "value": "CL",
+   "label": "智利"
+  },
+  {
+   "value": "CM",
+   "label": "喀麦隆"
+  },
+  {
+   "value": "CN",
+   "label": "中国"
+  },
+  {
+   "value": "CO",
+   "label": "哥伦比亚"
+  },
+  {
+   "value": "CR",
+   "label": "哥斯达黎加"
+  },
+  {
+   "value": "CU",
+   "label": "古巴"
+  },
+  {
+   "value": "CV",
+   "label": "佛得角"
+  },
+  {
+   "value": "CW",
+   "label": "库拉索"
+  },
+  {
+   "value": "CX",
+   "label": "圣诞岛"
+  },
+  {
+   "value": "CY",
+   "label": "塞浦路斯"
+  },
+  {
+   "value": "CZ",
+   "label": "捷克"
+  },
+  {
+   "value": "DE",
+   "label": "德国"
+  },
+  {
+   "value": "DJ",
+   "label": "吉布提"
+  },
+  {
+   "value": "DK",
+   "label": "丹麦"
+  },
+  {
+   "value": "DM",
+   "label": "多米尼克"
+  },
+  {
+   "value": "DO",
+   "label": "多米尼加共和国"
+  },
+  {
+   "value": "DZ",
+   "label": "阿尔及利亚"
+  },
+  {
+   "value": "EC",
+   "label": "厄瓜多尔"
+  },
+  {
+   "value": "EE",
+   "label": "爱沙尼亚"
+  },
+  {
+   "value": "EG",
+   "label": "埃及"
+  },
+  {
+   "value": "EH",
+   "label": "西撒哈拉"
+  },
+  {
+   "value": "ER",
+   "label": "厄立特里亚"
+  },
+  {
+   "value": "ES",
+   "label": "西班牙"
+  },
+  {
+   "value": "ET",
+   "label": "埃塞俄比亚"
+  },
+  {
+   "value": "FI",
+   "label": "芬兰"
+  },
+  {
+   "value": "FJ",
+   "label": "斐济"
+  },
+  {
+   "value": "FK",
+   "label": "福克兰群岛"
+  },
+  {
+   "value": "FM",
+   "label": "密克罗尼西亚"
+  },
+  {
+   "value": "FO",
+   "label": "法罗群岛"
+  },
+  {
+   "value": "FR",
+   "label": "法国"
+  },
+  {
+   "value": "GA",
+   "label": "加蓬"
+  },
+  {
+   "value": "GB",
+   "label": "英国"
+  },
+  {
+   "value": "GD",
+   "label": "格林纳达"
+  },
+  {
+   "value": "GE",
+   "label": "格鲁吉亚"
+  },
+  {
+   "value": "GF",
+   "label": "法属圭亚那"
+  },
+  {
+   "value": "GG",
+   "label": "根西岛"
+  },
+  {
+   "value": "GH",
+   "label": "加纳"
+  },
+  {
+   "value": "GI",
+   "label": "直布罗陀"
+  },
+  {
+   "value": "GL",
+   "label": "格陵兰"
+  },
+  {
+   "value": "GM",
+   "label": "冈比亚"
+  },
+  {
+   "value": "GN",
+   "label": "几内亚"
+  },
+  {
+   "value": "GP",
+   "label": "瓜德罗普"
+  },
+  {
+   "value": "GQ",
+   "label": "赤道几内亚"
+  },
+  {
+   "value": "GR",
+   "label": "希腊"
+  },
+  {
+   "value": "GS",
+   "label": "南乔治亚和南桑威奇群岛"
+  },
+  {
+   "value": "GT",
+   "label": "危地马拉"
+  },
+  {
+   "value": "GU",
+   "label": "关岛"
+  },
+  {
+   "value": "GW",
+   "label": "几内亚比绍"
+  },
+  {
+   "value": "GY",
+   "label": "圭亚那"
+  },
+  {
+   "value": "HK",
+   "label": "中国香港特别行政区"
+  },
+  {
+   "value": "HM",
+   "label": "赫德岛和麦克唐纳群岛"
+  },
+  {
+   "value": "HN",
+   "label": "洪都拉斯"
+  },
+  {
+   "value": "HR",
+   "label": "克罗地亚"
+  },
+  {
+   "value": "HT",
+   "label": "海地"
+  },
+  {
+   "value": "HU",
+   "label": "匈牙利"
+  },
+  {
+   "value": "ID",
+   "label": "印度尼西亚"
+  },
+  {
+   "value": "IE",
+   "label": "爱尔兰"
+  },
+  {
+   "value": "IL",
+   "label": "以色列"
+  },
+  {
+   "value": "IM",
+   "label": "马恩岛"
+  },
+  {
+   "value": "IN",
+   "label": "印度"
+  },
+  {
+   "value": "IO",
+   "label": "英属印度洋领地"
+  },
+  {
+   "value": "IQ",
+   "label": "伊拉克"
+  },
+  {
+   "value": "IR",
+   "label": "伊朗"
+  },
+  {
+   "value": "IS",
+   "label": "冰岛"
+  },
+  {
+   "value": "IT",
+   "label": "意大利"
+  },
+  {
+   "value": "JE",
+   "label": "泽西岛"
+  },
+  {
+   "value": "JM",
+   "label": "牙买加"
+  },
+  {
+   "value": "JO",
+   "label": "约旦"
+  },
+  {
+   "value": "JP",
+   "label": "日本"
+  },
+  {
+   "value": "KE",
+   "label": "肯尼亚"
+  },
+  {
+   "value": "KG",
+   "label": "吉尔吉斯斯坦"
+  },
+  {
+   "value": "KH",
+   "label": "柬埔寨"
+  },
+  {
+   "value": "KI",
+   "label": "基里巴斯"
+  },
+  {
+   "value": "KM",
+   "label": "科摩罗"
+  },
+  {
+   "value": "KN",
+   "label": "圣基茨和尼维斯"
+  },
+  {
+   "value": "KP",
+   "label": "朝鲜"
+  },
+  {
+   "value": "KR",
+   "label": "韩国"
+  },
+  {
+   "value": "KW",
+   "label": "科威特"
+  },
+  {
+   "value": "KY",
+   "label": "开曼群岛"
+  },
+  {
+   "value": "KZ",
+   "label": "哈萨克斯坦"
+  },
+  {
+   "value": "LA",
+   "label": "老挝"
+  },
+  {
+   "value": "LB",
+   "label": "黎巴嫩"
+  },
+  {
+   "value": "LC",
+   "label": "圣卢西亚"
+  },
+  {
+   "value": "LI",
+   "label": "列支敦士登"
+  },
+  {
+   "value": "LK",
+   "label": "斯里兰卡"
+  },
+  {
+   "value": "LR",
+   "label": "利比里亚"
+  },
+  {
+   "value": "LS",
+   "label": "莱索托"
+  },
+  {
+   "value": "LT",
+   "label": "立陶宛"
+  },
+  {
+   "value": "LU",
+   "label": "卢森堡"
+  },
+  {
+   "value": "LV",
+   "label": "拉脱维亚"
+  },
+  {
+   "value": "LY",
+   "label": "利比亚"
+  },
+  {
+   "value": "MA",
+   "label": "摩洛哥"
+  },
+  {
+   "value": "MC",
+   "label": "摩纳哥"
+  },
+  {
+   "value": "MD",
+   "label": "摩尔多瓦"
+  },
+  {
+   "value": "ME",
+   "label": "黑山"
+  },
+  {
+   "value": "MF",
+   "label": "法属圣马丁"
+  },
+  {
+   "value": "MG",
+   "label": "马达加斯加"
+  },
+  {
+   "value": "MH",
+   "label": "马绍尔群岛"
+  },
+  {
+   "value": "MK",
+   "label": "北马其顿"
+  },
+  {
+   "value": "ML",
+   "label": "马里"
+  },
+  {
+   "value": "MM",
+   "label": "缅甸"
+  },
+  {
+   "value": "MN",
+   "label": "蒙古"
+  },
+  {
+   "value": "MO",
+   "label": "中国澳门特别行政区"
+  },
+  {
+   "value": "MP",
+   "label": "北马里亚纳群岛"
+  },
+  {
+   "value": "MQ",
+   "label": "马提尼克"
+  },
+  {
+   "value": "MR",
+   "label": "毛里塔尼亚"
+  },
+  {
+   "value": "MS",
+   "label": "蒙特塞拉特"
+  },
+  {
+   "value": "MT",
+   "label": "马耳他"
+  },
+  {
+   "value": "MU",
+   "label": "毛里求斯"
+  },
+  {
+   "value": "MV",
+   "label": "马尔代夫"
+  },
+  {
+   "value": "MW",
+   "label": "马拉维"
+  },
+  {
+   "value": "MX",
+   "label": "墨西哥"
+  },
+  {
+   "value": "MY",
+   "label": "马来西亚"
+  },
+  {
+   "value": "MZ",
+   "label": "莫桑比克"
+  },
+  {
+   "value": "NA",
+   "label": "纳米比亚"
+  },
+  {
+   "value": "NC",
+   "label": "新喀里多尼亚"
+  },
+  {
+   "value": "NE",
+   "label": "尼日尔"
+  },
+  {
+   "value": "NF",
+   "label": "诺福克岛"
+  },
+  {
+   "value": "NG",
+   "label": "尼日利亚"
+  },
+  {
+   "value": "NI",
+   "label": "尼加拉瓜"
+  },
+  {
+   "value": "NL",
+   "label": "荷兰"
+  },
+  {
+   "value": "NO",
+   "label": "挪威"
+  },
+  {
+   "value": "NP",
+   "label": "尼泊尔"
+  },
+  {
+   "value": "NR",
+   "label": "瑙鲁"
+  },
+  {
+   "value": "NU",
+   "label": "纽埃"
+  },
+  {
+   "value": "NZ",
+   "label": "新西兰"
+  },
+  {
+   "value": "OM",
+   "label": "阿曼"
+  },
+  {
+   "value": "PA",
+   "label": "巴拿马"
+  },
+  {
+   "value": "PE",
+   "label": "秘鲁"
+  },
+  {
+   "value": "PF",
+   "label": "法属波利尼西亚"
+  },
+  {
+   "value": "PG",
+   "label": "巴布亚新几内亚"
+  },
+  {
+   "value": "PH",
+   "label": "菲律宾"
+  },
+  {
+   "value": "PK",
+   "label": "巴基斯坦"
+  },
+  {
+   "value": "PL",
+   "label": "波兰"
+  },
+  {
+   "value": "PM",
+   "label": "圣皮埃尔和密克隆群岛"
+  },
+  {
+   "value": "PN",
+   "label": "皮特凯恩群岛"
+  },
+  {
+   "value": "PR",
+   "label": "波多黎各"
+  },
+  {
+   "value": "PS",
+   "label": "巴勒斯坦领土"
+  },
+  {
+   "value": "PT",
+   "label": "葡萄牙"
+  },
+  {
+   "value": "PW",
+   "label": "帕劳"
+  },
+  {
+   "value": "PY",
+   "label": "巴拉圭"
+  },
+  {
+   "value": "QA",
+   "label": "卡塔尔"
+  },
+  {
+   "value": "RE",
+   "label": "留尼汪"
+  },
+  {
+   "value": "RO",
+   "label": "罗马尼亚"
+  },
+  {
+   "value": "RS",
+   "label": "塞尔维亚"
+  },
+  {
+   "value": "RU",
+   "label": "俄罗斯"
+  },
+  {
+   "value": "RW",
+   "label": "卢旺达"
+  },
+  {
+   "value": "SA",
+   "label": "沙特阿拉伯"
+  },
+  {
+   "value": "SB",
+   "label": "所罗门群岛"
+  },
+  {
+   "value": "SC",
+   "label": "塞舌尔"
+  },
+  {
+   "value": "SD",
+   "label": "苏丹"
+  },
+  {
+   "value": "SE",
+   "label": "瑞典"
+  },
+  {
+   "value": "SG",
+   "label": "新加坡"
+  },
+  {
+   "value": "SH",
+   "label": "圣赫勒拿"
+  },
+  {
+   "value": "SI",
+   "label": "斯洛文尼亚"
+  },
+  {
+   "value": "SJ",
+   "label": "斯瓦尔巴和扬马延"
+  },
+  {
+   "value": "SK",
+   "label": "斯洛伐克"
+  },
+  {
+   "value": "SL",
+   "label": "塞拉利昂"
+  },
+  {
+   "value": "SM",
+   "label": "圣马力诺"
+  },
+  {
+   "value": "SN",
+   "label": "塞内加尔"
+  },
+  {
+   "value": "SO",
+   "label": "索马里"
+  },
+  {
+   "value": "SR",
+   "label": "苏里南"
+  },
+  {
+   "value": "SS",
+   "label": "南苏丹"
+  },
+  {
+   "value": "ST",
+   "label": "圣多美和普林西比"
+  },
+  {
+   "value": "SV",
+   "label": "萨尔瓦多"
+  },
+  {
+   "value": "SX",
+   "label": "荷属圣马丁"
+  },
+  {
+   "value": "SY",
+   "label": "叙利亚"
+  },
+  {
+   "value": "SZ",
+   "label": "斯威士兰"
+  },
+  {
+   "value": "TC",
+   "label": "特克斯和凯科斯群岛"
+  },
+  {
+   "value": "TD",
+   "label": "乍得"
+  },
+  {
+   "value": "TF",
+   "label": "法属南部领地"
+  },
+  {
+   "value": "TG",
+   "label": "多哥"
+  },
+  {
+   "value": "TH",
+   "label": "泰国"
+  },
+  {
+   "value": "TJ",
+   "label": "塔吉克斯坦"
+  },
+  {
+   "value": "TK",
+   "label": "托克劳"
+  },
+  {
+   "value": "TL",
+   "label": "东帝汶"
+  },
+  {
+   "value": "TM",
+   "label": "土库曼斯坦"
+  },
+  {
+   "value": "TN",
+   "label": "突尼斯"
+  },
+  {
+   "value": "TO",
+   "label": "汤加"
+  },
+  {
+   "value": "TR",
+   "label": "土耳其"
+  },
+  {
+   "value": "TT",
+   "label": "特立尼达和多巴哥"
+  },
+  {
+   "value": "TV",
+   "label": "图瓦卢"
+  },
+  {
+   "value": "TW",
+   "label": "台湾"
+  },
+  {
+   "value": "TZ",
+   "label": "坦桑尼亚"
+  },
+  {
+   "value": "UA",
+   "label": "乌克兰"
+  },
+  {
+   "value": "UG",
+   "label": "乌干达"
+  },
+  {
+   "value": "UM",
+   "label": "美国本土外小岛屿"
+  },
+  {
+   "value": "US",
+   "label": "美国"
+  },
+  {
+   "value": "UY",
+   "label": "乌拉圭"
+  },
+  {
+   "value": "UZ",
+   "label": "乌兹别克斯坦"
+  },
+  {
+   "value": "VA",
+   "label": "梵蒂冈"
+  },
+  {
+   "value": "VC",
+   "label": "圣文森特和格林纳丁斯"
+  },
+  {
+   "value": "VE",
+   "label": "委内瑞拉"
+  },
+  {
+   "value": "VG",
+   "label": "英属维尔京群岛"
+  },
+  {
+   "value": "VI",
+   "label": "美属维尔京群岛"
+  },
+  {
+   "value": "VN",
+   "label": "越南"
+  },
+  {
+   "value": "VU",
+   "label": "瓦努阿图"
+  },
+  {
+   "value": "WF",
+   "label": "瓦利斯和富图纳"
+  },
+  {
+   "value": "WS",
+   "label": "萨摩亚"
+  },
+  {
+   "value": "YE",
+   "label": "也门"
+  },
+  {
+   "value": "YT",
+   "label": "马约特"
+  },
+  {
+   "value": "ZA",
+   "label": "南非"
+  },
+  {
+   "value": "ZM",
+   "label": "赞比亚"
+  },
+  {
+   "value": "ZW",
+   "label": "津巴布韦"
+  }
+ ],
+ "limits": {
+  "max_category_depth": 4,
+  "max_category_segment_length": 64,
+  "max_category_path_length": 240,
+  "max_condition_depth": 3,
+  "max_conditions_per_rule": 30,
+  "max_rules": 1000,
+  "max_total_conditions": 30000
+ },
+ "default_policy": {
+  "schema_version": 2,
+  "revision": 0,
+  "mode": "first_match",
+  "enrichment_mode": "primary_only",
+  "categories": [
+   {
+    "id": "movie.animation",
+    "media_type": "电影",
+    "name": "动画电影",
+    "path": [
+     "动画电影"
+    ],
+    "enabled": true,
+    "labels": []
+   },
+   {
+    "id": "movie.chinese",
+    "media_type": "电影",
+    "name": "华语电影",
+    "path": [
+     "华语电影"
+    ],
+    "enabled": true,
+    "labels": []
+   },
+   {
+    "id": "movie.foreign",
+    "media_type": "电影",
+    "name": "外语电影",
+    "path": [
+     "外语电影"
+    ],
+    "enabled": true,
+    "labels": []
+   },
+   {
+    "id": "movie.uncategorized",
+    "media_type": "电影",
+    "name": "未分类",
+    "path": [
+     "未分类"
+    ],
+    "enabled": true,
+    "labels": []
+   },
+   {
+    "id": "tv.dongman.cn",
+    "media_type": "电视剧",
+    "name": "国漫",
+    "path": [
+     "国漫"
+    ],
+    "enabled": true,
+    "labels": []
+   },
+   {
+    "id": "tv.dongman.jp",
+    "media_type": "电视剧",
+    "name": "日番",
+    "path": [
+     "日番"
+    ],
+    "enabled": true,
+    "labels": []
+   },
+   {
+    "id": "tv.animation.other",
+    "media_type": "电视剧",
+    "name": "其他动画",
+    "path": [
+     "其他动画"
+    ],
+    "enabled": true,
+    "labels": []
+   },
+   {
+    "id": "tv.documentary",
+    "media_type": "电视剧",
+    "name": "纪录片",
+    "path": [
+     "纪录片"
+    ],
+    "enabled": true,
+    "labels": []
+   },
+   {
+    "id": "tv.kids",
+    "media_type": "电视剧",
+    "name": "儿童",
+    "path": [
+     "儿童"
+    ],
+    "enabled": true,
+    "labels": []
+   },
+   {
+    "id": "tv.variety",
+    "media_type": "电视剧",
+    "name": "综艺",
+    "path": [
+     "综艺"
+    ],
+    "enabled": true,
+    "labels": []
+   },
+   {
+    "id": "tv.chinese",
+    "media_type": "电视剧",
+    "name": "国产剧",
+    "path": [
+     "国产剧"
+    ],
+    "enabled": true,
+    "labels": []
+   },
+   {
+    "id": "tv.western",
+    "media_type": "电视剧",
+    "name": "欧美剧",
+    "path": [
+     "欧美剧"
+    ],
+    "enabled": true,
+    "labels": []
+   },
+   {
+    "id": "tv.asian",
+    "media_type": "电视剧",
+    "name": "亚洲剧",
+    "path": [
+     "亚洲剧"
+    ],
+    "enabled": true,
+    "labels": []
+   },
+   {
+    "id": "tv.uncategorized",
+    "media_type": "电视剧",
+    "name": "未分类",
+    "path": [
+     "未分类"
+    ],
+    "enabled": true,
+    "labels": []
+   }
+  ],
+  "rules": [
+   {
+    "id": "movie.animation.default",
+    "name": "动画电影",
+    "kind": "category",
+    "enabled": true,
+    "priority": 0,
+    "media_types": [
+     "电影"
+    ],
+    "sources": [],
+    "when": {
+     "field": "media.genre_keys",
+     "operator": "contains_any",
+     "value": [
+      "animation"
+     ]
+    },
+    "target": {
+     "category_id": "movie.animation",
+     "labels": []
+    }
+   },
+   {
+    "id": "movie.chinese.default",
+    "name": "华语电影",
+    "kind": "category",
+    "enabled": true,
+    "priority": 1,
+    "media_types": [
+     "电影"
+    ],
+    "sources": [],
+    "when": {
+     "field": "media.language",
+     "operator": "in",
+     "value": [
+      "zh",
+      "cn",
+      "bo",
+      "za"
+     ]
+    },
+    "target": {
+     "category_id": "movie.chinese",
+     "labels": []
+    }
+   },
+   {
+    "id": "movie.foreign.default",
+    "name": "外语电影",
+    "kind": "category",
+    "enabled": true,
+    "priority": 2,
+    "media_types": [
+     "电影"
+    ],
+    "sources": [],
+    "when": {
+     "field": "media.language",
+     "operator": "not_in",
+     "value": [
+      "zh",
+      "cn",
+      "bo",
+      "za"
+     ]
+    },
+    "target": {
+     "category_id": "movie.foreign",
+     "labels": []
+    }
+   },
+   {
+    "id": "tv.kids.default",
+    "name": "儿童",
+    "kind": "category",
+    "enabled": true,
+    "priority": 3,
+    "media_types": [
+     "电视剧"
+    ],
+    "sources": [],
+    "when": {
+     "field": "media.genre_keys",
+     "operator": "contains_any",
+     "value": [
+      "kids"
+     ]
+    },
+    "target": {
+     "category_id": "tv.kids",
+     "labels": []
+    }
+   },
+   {
+    "id": "tv.dongman.cn.default",
+    "name": "国漫",
+    "kind": "category",
+    "enabled": true,
+    "priority": 4,
+    "media_types": [
+     "电视剧"
+    ],
+    "sources": [],
+    "when": {
+     "all": [
+      {
+       "field": "media.genre_keys",
+       "operator": "contains_any",
+       "value": [
+        "animation"
+       ]
+      },
+      {
+       "field": "media.countries",
+       "operator": "contains_any",
+       "value": [
+        "CN",
+        "TW",
+        "HK"
+       ]
+      }
+     ],
+     "any": null,
+     "not": null
+    },
+    "target": {
+     "category_id": "tv.dongman.cn",
+     "labels": []
+    }
+   },
+   {
+    "id": "tv.dongman.jp.default",
+    "name": "日番",
+    "kind": "category",
+    "enabled": true,
+    "priority": 5,
+    "media_types": [
+     "电视剧"
+    ],
+    "sources": [],
+    "when": {
+     "all": [
+      {
+       "field": "media.genre_keys",
+       "operator": "contains_any",
+       "value": [
+        "animation"
+       ]
+      },
+      {
+       "field": "media.countries",
+       "operator": "contains_any",
+       "value": [
+        "JP"
+       ]
+      }
+     ],
+     "any": null,
+     "not": null
+    },
+    "target": {
+     "category_id": "tv.dongman.jp",
+     "labels": []
+    }
+   },
+   {
+    "id": "tv.animation.other.default",
+    "name": "其他动画",
+    "kind": "category",
+    "enabled": true,
+    "priority": 6,
+    "media_types": [
+     "电视剧"
+    ],
+    "sources": [],
+    "when": {
+     "field": "media.genre_keys",
+     "operator": "contains_any",
+     "value": [
+      "animation"
+     ]
+    },
+    "target": {
+     "category_id": "tv.animation.other",
+     "labels": []
+    }
+   },
+   {
+    "id": "tv.documentary.default",
+    "name": "纪录片",
+    "kind": "category",
+    "enabled": true,
+    "priority": 7,
+    "media_types": [
+     "电视剧"
+    ],
+    "sources": [],
+    "when": {
+     "field": "media.genre_keys",
+     "operator": "contains_any",
+     "value": [
+      "documentary"
+     ]
+    },
+    "target": {
+     "category_id": "tv.documentary",
+     "labels": []
+    }
+   },
+   {
+    "id": "tv.variety.default",
+    "name": "综艺",
+    "kind": "category",
+    "enabled": true,
+    "priority": 8,
+    "media_types": [
+     "电视剧"
+    ],
+    "sources": [],
+    "when": {
+     "field": "media.genre_keys",
+     "operator": "contains_any",
+     "value": [
+      "reality",
+      "talk"
+     ]
+    },
+    "target": {
+     "category_id": "tv.variety",
+     "labels": []
+    }
+   },
+   {
+    "id": "tv.chinese.default",
+    "name": "国产剧",
+    "kind": "category",
+    "enabled": true,
+    "priority": 9,
+    "media_types": [
+     "电视剧"
+    ],
+    "sources": [],
+    "when": {
+     "field": "media.countries",
+     "operator": "contains_any",
+     "value": [
+      "CN",
+      "TW",
+      "HK"
+     ]
+    },
+    "target": {
+     "category_id": "tv.chinese",
+     "labels": []
+    }
+   },
+   {
+    "id": "tv.western.default",
+    "name": "欧美剧",
+    "kind": "category",
+    "enabled": true,
+    "priority": 10,
+    "media_types": [
+     "电视剧"
+    ],
+    "sources": [],
+    "when": {
+     "field": "media.countries",
+     "operator": "contains_any",
+     "value": [
+      "US",
+      "CA",
+      "FR",
+      "GB",
+      "DE",
+      "ES",
+      "IT",
+      "NL",
+      "PT",
+      "RU",
+      "IE",
+      "BE",
+      "CH",
+      "AT",
+      "SE",
+      "NO",
+      "DK",
+      "FI",
+      "IS",
+      "PL",
+      "CZ",
+      "HU",
+      "GR",
+      "RO",
+      "UA"
+     ]
+    },
+    "target": {
+     "category_id": "tv.western",
+     "labels": []
+    }
+   },
+   {
+    "id": "tv.asian.default",
+    "name": "亚洲剧",
+    "kind": "category",
+    "enabled": true,
+    "priority": 11,
+    "media_types": [
+     "电视剧"
+    ],
+    "sources": [],
+    "when": {
+     "field": "media.countries",
+     "operator": "contains_any",
+     "value": [
+      "JP",
+      "KP",
+      "KR",
+      "TH",
+      "IN",
+      "SG"
+     ]
+    },
+    "target": {
+     "category_id": "tv.asian",
+     "labels": []
+    }
+   }
+  ],
+  "fallbacks": {
+   "电影": "movie.uncategorized",
+   "电视剧": "tv.uncategorized"
+  },
+  "field_aliases": {},
+  "updated_at": null
+ }
+}

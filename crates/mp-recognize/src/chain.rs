@@ -23,7 +23,7 @@ use serde_json::{Map, Value};
 
 use crate::douban::DoubanRecognizer;
 use crate::error::{ModuleError, ModuleFailure, RecognizeError};
-use crate::hooks::{ChainEvent, NoHooks, RecognitionHooks, ShareHitCounter};
+use crate::hooks::{ChainEvent, MediaFinalizer, NoHooks, RecognitionHooks, ShareHitCounter};
 use crate::identity::{self, TMDB};
 use crate::media_info::MediaInfo;
 use crate::share::{ShareClient, ShareParams};
@@ -123,6 +123,7 @@ pub struct RecognitionChain {
     share: Arc<ShareClient>,
     counter: Option<Arc<dyn ShareHitCounter>>,
     hooks: Arc<dyn RecognitionHooks>,
+    finalizer: Option<Arc<dyn MediaFinalizer>>,
     settings: ChainSettings,
     parse_options: Arc<ParseOptions>,
 }
@@ -159,6 +160,7 @@ impl RecognitionChain {
             share,
             counter: None,
             hooks: Arc::new(NoHooks),
+            finalizer: None,
             settings,
             parse_options,
         }
@@ -169,6 +171,21 @@ impl RecognitionChain {
     pub fn with_hooks(mut self, hooks: Arc<dyn RecognitionHooks>) -> Self {
         self.hooks = hooks;
         self
+    }
+
+    /// 注入分类收口；未注入时识别结果不做分类（Python 宿主未装配分类服务时相同）。
+    #[must_use]
+    pub fn with_finalizer(mut self, finalizer: Arc<dyn MediaFinalizer>) -> Self {
+        self.finalizer = Some(finalizer);
+        self
+    }
+
+    /// 交给分类收口（`_async_finalize_recognition_result`）。
+    async fn finalize(&self, media: Option<MediaInfo>) -> Option<MediaInfo> {
+        match (media, &self.finalizer) {
+            (Some(media), Some(finalizer)) => Some(finalizer.finalize(media).await),
+            (media, _) => media,
+        }
     }
 
     /// 注入共享命中计数。
@@ -253,6 +270,16 @@ impl RecognitionChain {
     ///
     /// 显式标识与来源不成对有效时返回 `None`；元数据可能被识别模块改写（类型、TMDB 身份）。
     pub async fn recognize_media(
+        &self,
+        meta: Option<&mut MetaInfo>,
+        request: RecognizeRequest<'_>,
+    ) -> Result<Option<MediaInfo>, RecognizeError> {
+        let media = Box::pin(self.recognize_media_steps(meta, request)).await?;
+        Ok(self.finalize(media).await)
+    }
+
+    /// 识别步骤（`_async_run_recognition_steps`），不含分类收口。
+    async fn recognize_media_steps(
         &self,
         mut meta: Option<&mut MetaInfo>,
         request: RecognizeRequest<'_>,
@@ -519,7 +546,7 @@ impl RecognitionChain {
         if media.is_none() {
             tracing::warn!("{title} 未识别到媒体信息");
         }
-        Ok(media)
+        Ok(self.finalize(media).await)
     }
 
     async fn native_by_meta(

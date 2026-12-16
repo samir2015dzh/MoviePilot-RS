@@ -1,0 +1,6295 @@
+{
+ "meta": {
+  "generator": "scripts/export_classification_contract.py",
+  "git": {
+   "sha": "4a7a36160caf57d18629f8bf086338598bc56e84",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {
+   "pydantic": "2.13.4"
+  },
+  "finalize": 22,
+  "enrich": 8
+ },
+ "providers": {
+  "tmdb_full": {
+   "provider_id": "host:TheMovieDbModule",
+   "provider_name": "TheMovieDb",
+   "media_sources": [
+    "themoviedb"
+   ],
+   "response": {
+    "media_source": "themoviedb",
+    "match": {
+     "kind": "external_id",
+     "media_source": "themoviedb",
+     "media_id": "550"
+    },
+    "facts": {
+     "media.language": "en",
+     "media.countries": [
+      "US"
+     ],
+     "media.genre_keys": [
+      "drama"
+     ],
+     "media.adult": true,
+     "media.networks": [
+      "HBO"
+     ],
+     "media.year": 1999,
+     "media.runtime": "139",
+     "identity.media_source": "x",
+     "extensions.themoviedb.x": [
+      "1"
+     ],
+     "media.unknown": 1
+    }
+   }
+  },
+  "tmdb_tv": {
+   "provider_id": "host:TheMovieDbModule",
+   "provider_name": "TheMovieDb",
+   "media_sources": [
+    "themoviedb"
+   ],
+   "response": {
+    "media_source": "themoviedb",
+    "match": {
+     "kind": "external_id",
+     "media_source": "themoviedb",
+     "media_id": "1396"
+    },
+    "facts": {
+     "media.countries": [
+      "US"
+     ],
+     "media.networks": [
+      "AMC"
+     ]
+    }
+   }
+  },
+  "imdb_language": {
+   "provider_id": "host:imdb",
+   "provider_name": "IMDb",
+   "media_sources": [
+    "imdb"
+   ],
+   "response": {
+    "media_source": "imdb",
+    "match": {
+     "kind": "external_id",
+     "media_source": "imdb",
+     "media_id": "tt9"
+    },
+    "facts": {
+     "media.language": "fr",
+     "media.countries": [
+      "FR"
+     ]
+    }
+   }
+  },
+  "explicit_mapping": {
+   "provider_id": "plugin:map",
+   "provider_name": "Map",
+   "media_sources": [],
+   "response": {
+    "media_source": "mapper",
+    "match": {
+     "kind": "explicit_mapping",
+     "media_source": "douban",
+     "media_id": "36151692"
+    },
+    "facts": {
+     "media.countries": [
+      "JP"
+     ],
+     "media.content_rating": "TV-14"
+    }
+   }
+  },
+  "bad_match": {
+   "provider_id": "host:bad",
+   "provider_name": "Bad",
+   "media_sources": [
+    "themoviedb"
+   ],
+   "response": {
+    "media_source": "themoviedb",
+    "match": {
+     "kind": "external_id",
+     "media_source": "themoviedb",
+     "media_id": "999"
+    },
+    "facts": {
+     "media.countries": [
+      "XX"
+     ]
+    }
+   }
+  },
+  "same_source": {
+   "provider_id": "host:same",
+   "provider_name": "Same",
+   "media_sources": [
+    "douban",
+    "themoviedb"
+   ],
+   "response": {
+    "media_source": "douban",
+    "match": {
+     "kind": "explicit_mapping",
+     "media_source": "douban",
+     "media_id": "36151692"
+    },
+    "facts": {
+     "media.countries": [
+      "XX"
+     ]
+    }
+   }
+  },
+  "undeclared_source": {
+   "provider_id": "host:undeclared",
+   "provider_name": "Undeclared",
+   "media_sources": [
+    "themoviedb"
+   ],
+   "response": {
+    "media_source": "imdb",
+    "match": {
+     "kind": "external_id",
+     "media_source": "imdb",
+     "media_id": "tt9"
+    },
+    "facts": {
+     "media.countries": [
+      "XX"
+     ]
+    }
+   }
+  },
+  "invalid_shape": {
+   "provider_id": "host:invalid",
+   "provider_name": "Invalid",
+   "media_sources": [
+    "themoviedb"
+   ],
+   "response": {
+    "media_source": "themoviedb",
+    "facts": {}
+   }
+  },
+  "returns_none": {
+   "provider_id": "host:none",
+   "provider_name": "None",
+   "media_sources": [
+    "themoviedb"
+   ],
+   "response": null
+  },
+  "raises": {
+   "provider_id": "host:raises",
+   "provider_name": "Raises",
+   "media_sources": [
+    "themoviedb"
+   ],
+   "raises": "boom"
+  },
+  "slow": {
+   "provider_id": "host:slow",
+   "provider_name": "Slow",
+   "media_sources": [
+    "imdb"
+   ],
+   "sleep": 1.0,
+   "response": {
+    "media_source": "imdb",
+    "match": {
+     "kind": "external_id",
+     "media_source": "imdb",
+     "media_id": "tt9"
+    },
+    "facts": {
+     "media.language": "xx"
+    }
+   }
+  },
+  "primary_only_source": {
+   "provider_id": "host:douban",
+   "provider_name": "Douban",
+   "media_sources": [
+    "douban"
+   ],
+   "response": null
+  },
+  "bad_values": {
+   "provider_id": "host:values",
+   "provider_name": "Values",
+   "media_sources": [
+    "imdb"
+   ],
+   "response": {
+    "media_source": "imdb",
+    "match": {
+     "kind": "external_id",
+     "media_source": "imdb",
+     "media_id": "tt9"
+    },
+    "facts": {
+     "media.countries": "US",
+     "media.language": 5,
+     "media.year": 1999.0,
+     "media.adult": null,
+     "media.runtime": true,
+     "media.genre_keys": [
+      "drama",
+      1
+     ]
+    }
+   }
+  }
+ },
+ "enrich_policy": {
+  "schema_version": 2,
+  "revision": 4,
+  "categories": [
+   {
+    "id": "movie.animation",
+    "media_type": "电影",
+    "name": "动画电影",
+    "path": [
+     "动画电影"
+    ]
+   },
+   {
+    "id": "movie.chinese",
+    "media_type": "电影",
+    "name": "华语电影",
+    "path": [
+     "华语电影"
+    ]
+   },
+   {
+    "id": "movie.foreign",
+    "media_type": "电影",
+    "name": "外语电影",
+    "path": [
+     "外语电影"
+    ],
+    "labels": [
+     "foreign"
+    ]
+   },
+   {
+    "id": "movie.uncategorized",
+    "media_type": "电影",
+    "name": "未分类",
+    "path": [
+     "未分类"
+    ]
+   },
+   {
+    "id": "tv.anime",
+    "media_type": "电视剧",
+    "name": "日番",
+    "path": [
+     "动漫",
+     "日番"
+    ]
+   },
+   {
+    "id": "tv.cn",
+    "media_type": "电视剧",
+    "name": "国产剧",
+    "path": [
+     "国产剧"
+    ]
+   },
+   {
+    "id": "tv.western",
+    "media_type": "电视剧",
+    "name": "欧美剧",
+    "path": [
+     "欧美剧"
+    ]
+   },
+   {
+    "id": "tv.uncategorized",
+    "media_type": "电视剧",
+    "name": "未分类",
+    "path": [
+     "未分类"
+    ]
+   },
+   {
+    "id": "tv.off",
+    "media_type": "电视剧",
+    "name": "停用",
+    "path": [
+     "停用"
+    ],
+    "enabled": false
+   }
+  ],
+  "rules": [
+   {
+    "id": "tv.us",
+    "name": "tv.us",
+    "kind": "category",
+    "media_types": [
+     "电视剧"
+    ],
+    "when": {
+     "all": [
+      {
+       "field": "media.countries",
+       "operator": "contains_any",
+       "value": [
+        "US"
+       ]
+      },
+      {
+       "field": "media.networks",
+       "operator": "contains_any",
+       "value": [
+        "AMC"
+       ]
+      },
+      {
+       "field": "identity.media_source",
+       "operator": "exists",
+       "value": null
+      },
+      {
+       "field": "extensions.douban.x",
+       "operator": "exists",
+       "value": null
+      }
+     ]
+    },
+    "target": {
+     "category_id": "tv.western",
+     "labels": []
+    }
+   },
+   {
+    "id": "tv.lang",
+    "name": "tv.lang",
+    "kind": "label",
+    "media_types": [
+     "电视剧"
+    ],
+    "when": {
+     "any": [
+      {
+       "field": "media.language",
+       "operator": "equals",
+       "value": "fr"
+      },
+      {
+       "field": "media.content_rating",
+       "operator": "exists",
+       "value": null
+      },
+      {
+       "field": "media.year",
+       "operator": "exists",
+       "value": null
+      },
+      {
+       "field": "media.genre_keys",
+       "operator": "exists",
+       "value": null
+      },
+      {
+       "field": "media.runtime",
+       "operator": "exists",
+       "value": null
+      },
+      {
+       "field": "media.adult",
+       "operator": "exists",
+       "value": null
+      }
+     ]
+    },
+    "target": {
+     "category_id": null,
+     "labels": [
+      "lang"
+     ]
+    }
+   },
+   {
+    "id": "tv.off",
+    "name": "tv.off",
+    "kind": "label",
+    "media_types": [
+     "电视剧"
+    ],
+    "when": {
+     "field": "media.companies",
+     "operator": "exists",
+     "value": null
+    },
+    "target": {
+     "category_id": null,
+     "labels": [
+      "x"
+     ]
+    },
+    "enabled": false
+   },
+   {
+    "id": "movie.only",
+    "name": "movie.only",
+    "kind": "label",
+    "media_types": [
+     "电影"
+    ],
+    "when": {
+     "field": "media.title",
+     "operator": "exists",
+     "value": null
+    },
+    "target": {
+     "category_id": null,
+     "labels": [
+      "x"
+     ]
+    }
+   },
+   {
+    "id": "tv.other-source",
+    "name": "tv.other-source",
+    "kind": "label",
+    "media_types": [
+     "电视剧"
+    ],
+    "when": {
+     "field": "media.title",
+     "operator": "exists",
+     "value": null
+    },
+    "target": {
+     "category_id": null,
+     "labels": [
+      "x"
+     ]
+    },
+    "sources": [
+     "imdb"
+    ]
+   },
+   {
+    "id": "tv.networks-movie",
+    "name": "tv.networks-movie",
+    "kind": "label",
+    "media_types": [
+     "电视剧"
+    ],
+    "when": {
+     "field": "media.networks",
+     "operator": "exists",
+     "value": null
+    },
+    "target": {
+     "category_id": null,
+     "labels": [
+      "n"
+     ]
+    }
+   }
+  ],
+  "fallbacks": {
+   "电影": "movie.uncategorized",
+   "电视剧": "tv.uncategorized"
+  },
+  "enrichment_mode": "enrich_missing"
+ },
+ "enrich_facts": {
+  "identity": {
+   "media_source": "douban",
+   "media_id": "36151692"
+  },
+  "media": {
+   "type": "电视剧",
+   "title": "繁花",
+   "year": 2023,
+   "genre_names": [
+    "剧情"
+   ]
+  }
+ },
+ "enrich_media": {
+  "tmdb_id": 1396,
+  "imdb_id": " tt9 ",
+  "douban_id": "36151692",
+  "tvdb_id": null,
+  "bangumi_id": 0,
+  "anilist_id": "",
+  "type": "电视剧",
+  "media_source": "douban",
+  "media_id": "36151692"
+ },
+ "finalize": [
+  {
+   "name": "tmdb_movie_active",
+   "policy": {
+    "schema_version": 2,
+    "revision": 5,
+    "categories": [
+     {
+      "id": "movie.animation",
+      "media_type": "电影",
+      "name": "动画电影",
+      "path": [
+       "动画电影"
+      ]
+     },
+     {
+      "id": "movie.chinese",
+      "media_type": "电影",
+      "name": "华语电影",
+      "path": [
+       "华语电影"
+      ]
+     },
+     {
+      "id": "movie.foreign",
+      "media_type": "电影",
+      "name": "外语电影",
+      "path": [
+       "外语电影"
+      ],
+      "labels": [
+       "foreign"
+      ]
+     },
+     {
+      "id": "movie.uncategorized",
+      "media_type": "电影",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ]
+     },
+     {
+      "id": "tv.anime",
+      "media_type": "电视剧",
+      "name": "日番",
+      "path": [
+       "动漫",
+       "日番"
+      ]
+     },
+     {
+      "id": "tv.cn",
+      "media_type": "电视剧",
+      "name": "国产剧",
+      "path": [
+       "国产剧"
+      ]
+     },
+     {
+      "id": "tv.western",
+      "media_type": "电视剧",
+      "name": "欧美剧",
+      "path": [
+       "欧美剧"
+      ]
+     },
+     {
+      "id": "tv.uncategorized",
+      "media_type": "电视剧",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ]
+     },
+     {
+      "id": "tv.off",
+      "media_type": "电视剧",
+      "name": "停用",
+      "path": [
+       "停用"
+      ],
+      "enabled": false
+     }
+    ],
+    "rules": [
+     {
+      "id": "movie.anim",
+      "name": "movie.anim",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "media.genre_keys",
+       "operator": "contains_any",
+       "value": [
+        "animation"
+       ]
+      },
+      "target": {
+       "category_id": "movie.animation",
+       "labels": []
+      }
+     },
+     {
+      "id": "movie.cn",
+      "name": "movie.cn",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "media.language",
+       "operator": "in",
+       "value": [
+        "zh"
+       ]
+      },
+      "target": {
+       "category_id": "movie.chinese",
+       "labels": []
+      }
+     },
+     {
+      "id": "movie.foreign",
+      "name": "movie.foreign",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "media.language",
+       "operator": "not_in",
+       "value": [
+        "zh"
+       ]
+      },
+      "target": {
+       "category_id": "movie.foreign",
+       "labels": []
+      }
+     },
+     {
+      "id": "tv.cn",
+      "name": "tv.cn",
+      "kind": "category",
+      "media_types": [
+       "电视剧"
+      ],
+      "when": {
+       "field": "media.countries",
+       "operator": "contains_any",
+       "value": [
+        "CN"
+       ]
+      },
+      "target": {
+       "category_id": "tv.cn",
+       "labels": []
+      }
+     },
+     {
+      "id": "label.adult",
+      "name": "label.adult",
+      "kind": "label",
+      "media_types": [
+       "电影",
+       "电视剧"
+      ],
+      "when": {
+       "field": "media.adult",
+       "operator": "is_true",
+       "value": null
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "adult"
+       ]
+      }
+     }
+    ],
+    "fallbacks": {
+     "电影": "movie.uncategorized",
+     "电视剧": "tv.uncategorized"
+    },
+    "enrichment_mode": "enrich_missing"
+   },
+   "media": {
+    "type": "电影",
+    "title": "霸王别姬",
+    "year": "1993",
+    "tmdb_id": 10997,
+    "imdb_id": "tt0106332",
+    "media_source": "themoviedb",
+    "media_id": "10997",
+    "original_language": "zh",
+    "genre_ids": [
+     18,
+     10749
+    ],
+    "origin_country": [
+     "CN"
+    ],
+    "adult": false,
+    "vote_average": 8.5,
+    "tmdb_info": {
+     "original_language": "zh",
+     "vote_average": 8.5,
+     "genre_ids": [
+      18,
+      10749
+     ]
+    }
+   },
+   "result": {
+    "classification": {
+     "recommended": {
+      "category_id": "movie.chinese",
+      "category_path": [
+       "华语电影"
+      ],
+      "rule_id": "movie.cn",
+      "source": "automatic"
+     },
+     "effective": {
+      "category_id": "movie.chinese",
+      "category_path": [
+       "华语电影"
+      ],
+      "rule_id": "movie.cn",
+      "source": "automatic"
+     },
+     "labels": [],
+     "policy_revision": 5,
+     "state": "complete"
+    },
+    "library_category": "华语电影",
+    "category": "华语电影",
+    "media_source": "themoviedb",
+    "media_id": "10997"
+   },
+   "isolated": true,
+   "original_unchanged": true,
+   "provider_calls": [],
+   "warnings": []
+  },
+  {
+   "name": "tmdb_movie_sync_build_facts",
+   "policy": {
+    "schema_version": 2,
+    "revision": 5,
+    "categories": [
+     {
+      "id": "movie.animation",
+      "media_type": "电影",
+      "name": "动画电影",
+      "path": [
+       "动画电影"
+      ]
+     },
+     {
+      "id": "movie.chinese",
+      "media_type": "电影",
+      "name": "华语电影",
+      "path": [
+       "华语电影"
+      ]
+     },
+     {
+      "id": "movie.foreign",
+      "media_type": "电影",
+      "name": "外语电影",
+      "path": [
+       "外语电影"
+      ],
+      "labels": [
+       "foreign"
+      ]
+     },
+     {
+      "id": "movie.uncategorized",
+      "media_type": "电影",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ]
+     },
+     {
+      "id": "tv.anime",
+      "media_type": "电视剧",
+      "name": "日番",
+      "path": [
+       "动漫",
+       "日番"
+      ]
+     },
+     {
+      "id": "tv.cn",
+      "media_type": "电视剧",
+      "name": "国产剧",
+      "path": [
+       "国产剧"
+      ]
+     },
+     {
+      "id": "tv.western",
+      "media_type": "电视剧",
+      "name": "欧美剧",
+      "path": [
+       "欧美剧"
+      ]
+     },
+     {
+      "id": "tv.uncategorized",
+      "media_type": "电视剧",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ]
+     },
+     {
+      "id": "tv.off",
+      "media_type": "电视剧",
+      "name": "停用",
+      "path": [
+       "停用"
+      ],
+      "enabled": false
+     }
+    ],
+    "rules": [
+     {
+      "id": "movie.anim",
+      "name": "movie.anim",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "media.genre_keys",
+       "operator": "contains_any",
+       "value": [
+        "animation"
+       ]
+      },
+      "target": {
+       "category_id": "movie.animation",
+       "labels": []
+      }
+     },
+     {
+      "id": "movie.cn",
+      "name": "movie.cn",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "media.language",
+       "operator": "in",
+       "value": [
+        "zh"
+       ]
+      },
+      "target": {
+       "category_id": "movie.chinese",
+       "labels": []
+      }
+     },
+     {
+      "id": "movie.foreign",
+      "name": "movie.foreign",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "media.language",
+       "operator": "not_in",
+       "value": [
+        "zh"
+       ]
+      },
+      "target": {
+       "category_id": "movie.foreign",
+       "labels": []
+      }
+     },
+     {
+      "id": "tv.cn",
+      "name": "tv.cn",
+      "kind": "category",
+      "media_types": [
+       "电视剧"
+      ],
+      "when": {
+       "field": "media.countries",
+       "operator": "contains_any",
+       "value": [
+        "CN"
+       ]
+      },
+      "target": {
+       "category_id": "tv.cn",
+       "labels": []
+      }
+     },
+     {
+      "id": "label.adult",
+      "name": "label.adult",
+      "kind": "label",
+      "media_types": [
+       "电影",
+       "电视剧"
+      ],
+      "when": {
+       "field": "media.adult",
+       "operator": "is_true",
+       "value": null
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "adult"
+       ]
+      }
+     }
+    ],
+    "fallbacks": {
+     "电影": "movie.uncategorized",
+     "电视剧": "tv.uncategorized"
+    },
+    "enrichment_mode": "enrich_missing"
+   },
+   "media": {
+    "type": "电影",
+    "title": "霸王别姬",
+    "year": "1993",
+    "tmdb_id": 10997,
+    "imdb_id": "tt0106332",
+    "media_source": "themoviedb",
+    "media_id": "10997",
+    "original_language": "zh",
+    "genre_ids": [
+     18,
+     10749
+    ],
+    "origin_country": [
+     "CN"
+    ],
+    "adult": false,
+    "vote_average": 8.5,
+    "tmdb_info": {
+     "original_language": "zh",
+     "vote_average": 8.5,
+     "genre_ids": [
+      18,
+      10749
+     ]
+    }
+   },
+   "call": "build_facts",
+   "facts": {
+    "identity": {
+     "media_source": "themoviedb",
+     "media_id": "10997"
+    },
+    "media": {
+     "type": "电影",
+     "title": "霸王别姬",
+     "year": 1993,
+     "language": "zh",
+     "countries": [
+      "CN"
+     ],
+     "genre_keys": [
+      "drama",
+      "romance"
+     ],
+     "genre_names": null,
+     "adult": false,
+     "runtime": null,
+     "content_rating": null,
+     "companies": null,
+     "networks": null
+    },
+    "extensions": {},
+    "field_sources": {}
+   },
+   "original_unchanged": true,
+   "provider_calls": [],
+   "warnings": []
+  },
+  {
+   "name": "douban_movie_enriched",
+   "policy": {
+    "schema_version": 2,
+    "revision": 5,
+    "categories": [
+     {
+      "id": "movie.animation",
+      "media_type": "电影",
+      "name": "动画电影",
+      "path": [
+       "动画电影"
+      ]
+     },
+     {
+      "id": "movie.chinese",
+      "media_type": "电影",
+      "name": "华语电影",
+      "path": [
+       "华语电影"
+      ]
+     },
+     {
+      "id": "movie.foreign",
+      "media_type": "电影",
+      "name": "外语电影",
+      "path": [
+       "外语电影"
+      ],
+      "labels": [
+       "foreign"
+      ]
+     },
+     {
+      "id": "movie.uncategorized",
+      "media_type": "电影",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ]
+     },
+     {
+      "id": "tv.anime",
+      "media_type": "电视剧",
+      "name": "日番",
+      "path": [
+       "动漫",
+       "日番"
+      ]
+     },
+     {
+      "id": "tv.cn",
+      "media_type": "电视剧",
+      "name": "国产剧",
+      "path": [
+       "国产剧"
+      ]
+     },
+     {
+      "id": "tv.western",
+      "media_type": "电视剧",
+      "name": "欧美剧",
+      "path": [
+       "欧美剧"
+      ]
+     },
+     {
+      "id": "tv.uncategorized",
+      "media_type": "电视剧",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ]
+     },
+     {
+      "id": "tv.off",
+      "media_type": "电视剧",
+      "name": "停用",
+      "path": [
+       "停用"
+      ],
+      "enabled": false
+     }
+    ],
+    "rules": [
+     {
+      "id": "movie.anim",
+      "name": "movie.anim",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "media.genre_keys",
+       "operator": "contains_any",
+       "value": [
+        "animation"
+       ]
+      },
+      "target": {
+       "category_id": "movie.animation",
+       "labels": []
+      }
+     },
+     {
+      "id": "movie.cn",
+      "name": "movie.cn",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "media.language",
+       "operator": "in",
+       "value": [
+        "zh"
+       ]
+      },
+      "target": {
+       "category_id": "movie.chinese",
+       "labels": []
+      }
+     },
+     {
+      "id": "movie.foreign",
+      "name": "movie.foreign",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "media.language",
+       "operator": "not_in",
+       "value": [
+        "zh"
+       ]
+      },
+      "target": {
+       "category_id": "movie.foreign",
+       "labels": []
+      }
+     },
+     {
+      "id": "tv.cn",
+      "name": "tv.cn",
+      "kind": "category",
+      "media_types": [
+       "电视剧"
+      ],
+      "when": {
+       "field": "media.countries",
+       "operator": "contains_any",
+       "value": [
+        "CN"
+       ]
+      },
+      "target": {
+       "category_id": "tv.cn",
+       "labels": []
+      }
+     },
+     {
+      "id": "label.adult",
+      "name": "label.adult",
+      "kind": "label",
+      "media_types": [
+       "电影",
+       "电视剧"
+      ],
+      "when": {
+       "field": "media.adult",
+       "operator": "is_true",
+       "value": null
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "adult"
+       ]
+      }
+     }
+    ],
+    "fallbacks": {
+     "电影": "movie.uncategorized",
+     "电视剧": "tv.uncategorized"
+    },
+    "enrichment_mode": "enrich_missing"
+   },
+   "media": {
+    "type": "电影",
+    "title": "无语言",
+    "year": "2020",
+    "douban_id": "1",
+    "tmdb_id": 550,
+    "tvdb_id": 7,
+    "bangumi_id": null,
+    "anilist_id": 5,
+    "media_source": "douban",
+    "media_id": "1",
+    "genres": [
+     "动画"
+    ]
+   },
+   "providers": [
+    "tmdb_full"
+   ],
+   "result": {
+    "classification": {
+     "recommended": {
+      "category_id": "movie.animation",
+      "category_path": [
+       "动画电影"
+      ],
+      "rule_id": "movie.anim",
+      "source": "automatic"
+     },
+     "effective": {
+      "category_id": "movie.animation",
+      "category_path": [
+       "动画电影"
+      ],
+      "rule_id": "movie.anim",
+      "source": "automatic"
+     },
+     "labels": [
+      "adult"
+     ],
+     "policy_revision": 5,
+     "state": "complete"
+    },
+    "library_category": "动画电影",
+    "category": "动画电影",
+    "media_source": "douban",
+    "media_id": "1"
+   },
+   "isolated": true,
+   "original_unchanged": true,
+   "provider_calls": [
+    {
+     "provider_id": "host:TheMovieDbModule",
+     "request": {
+      "identity": {
+       "media_source": "douban",
+       "media_id": "1"
+      },
+      "media_type": "电影",
+      "missing_fields": [
+       "media.language",
+       "media.adult"
+      ],
+      "external_ids": {
+       "themoviedb": "550",
+       "tvdb": "7",
+       "douban": "1",
+       "anilist": "5"
+      },
+      "policy_revision": 5,
+      "timeout_seconds": "<remaining>"
+     }
+    }
+   ],
+   "warnings": []
+  },
+  {
+   "name": "douban_movie_offline",
+   "policy": {
+    "schema_version": 2,
+    "revision": 5,
+    "categories": [
+     {
+      "id": "movie.animation",
+      "media_type": "电影",
+      "name": "动画电影",
+      "path": [
+       "动画电影"
+      ]
+     },
+     {
+      "id": "movie.chinese",
+      "media_type": "电影",
+      "name": "华语电影",
+      "path": [
+       "华语电影"
+      ]
+     },
+     {
+      "id": "movie.foreign",
+      "media_type": "电影",
+      "name": "外语电影",
+      "path": [
+       "外语电影"
+      ],
+      "labels": [
+       "foreign"
+      ]
+     },
+     {
+      "id": "movie.uncategorized",
+      "media_type": "电影",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ]
+     },
+     {
+      "id": "tv.anime",
+      "media_type": "电视剧",
+      "name": "日番",
+      "path": [
+       "动漫",
+       "日番"
+      ]
+     },
+     {
+      "id": "tv.cn",
+      "media_type": "电视剧",
+      "name": "国产剧",
+      "path": [
+       "国产剧"
+      ]
+     },
+     {
+      "id": "tv.western",
+      "media_type": "电视剧",
+      "name": "欧美剧",
+      "path": [
+       "欧美剧"
+      ]
+     },
+     {
+      "id": "tv.uncategorized",
+      "media_type": "电视剧",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ]
+     },
+     {
+      "id": "tv.off",
+      "media_type": "电视剧",
+      "name": "停用",
+      "path": [
+       "停用"
+      ],
+      "enabled": false
+     }
+    ],
+    "rules": [
+     {
+      "id": "movie.anim",
+      "name": "movie.anim",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "media.genre_keys",
+       "operator": "contains_any",
+       "value": [
+        "animation"
+       ]
+      },
+      "target": {
+       "category_id": "movie.animation",
+       "labels": []
+      }
+     },
+     {
+      "id": "movie.cn",
+      "name": "movie.cn",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "media.language",
+       "operator": "in",
+       "value": [
+        "zh"
+       ]
+      },
+      "target": {
+       "category_id": "movie.chinese",
+       "labels": []
+      }
+     },
+     {
+      "id": "movie.foreign",
+      "name": "movie.foreign",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "media.language",
+       "operator": "not_in",
+       "value": [
+        "zh"
+       ]
+      },
+      "target": {
+       "category_id": "movie.foreign",
+       "labels": []
+      }
+     },
+     {
+      "id": "tv.cn",
+      "name": "tv.cn",
+      "kind": "category",
+      "media_types": [
+       "电视剧"
+      ],
+      "when": {
+       "field": "media.countries",
+       "operator": "contains_any",
+       "value": [
+        "CN"
+       ]
+      },
+      "target": {
+       "category_id": "tv.cn",
+       "labels": []
+      }
+     },
+     {
+      "id": "label.adult",
+      "name": "label.adult",
+      "kind": "label",
+      "media_types": [
+       "电影",
+       "电视剧"
+      ],
+      "when": {
+       "field": "media.adult",
+       "operator": "is_true",
+       "value": null
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "adult"
+       ]
+      }
+     }
+    ],
+    "fallbacks": {
+     "电影": "movie.uncategorized",
+     "电视剧": "tv.uncategorized"
+    },
+    "enrichment_mode": "enrich_missing"
+   },
+   "media": {
+    "type": "电影",
+    "title": "无语言",
+    "year": "2020",
+    "douban_id": "1",
+    "tmdb_id": 550,
+    "tvdb_id": 7,
+    "bangumi_id": null,
+    "anilist_id": 5,
+    "media_source": "douban",
+    "media_id": "1",
+    "genres": [
+     "动画"
+    ]
+   },
+   "providers": [
+    "tmdb_full"
+   ],
+   "allow_enrichment": false,
+   "result": {
+    "classification": {
+     "recommended": {
+      "category_id": "movie.animation",
+      "category_path": [
+       "动画电影"
+      ],
+      "rule_id": "movie.anim",
+      "source": "automatic"
+     },
+     "effective": {
+      "category_id": "movie.animation",
+      "category_path": [
+       "动画电影"
+      ],
+      "rule_id": "movie.anim",
+      "source": "automatic"
+     },
+     "labels": [],
+     "policy_revision": 5,
+     "state": "partial"
+    },
+    "library_category": "动画电影",
+    "category": "动画电影",
+    "media_source": "douban",
+    "media_id": "1"
+   },
+   "isolated": true,
+   "original_unchanged": true,
+   "provider_calls": [],
+   "warnings": []
+  },
+  {
+   "name": "douban_movie_provider_error",
+   "policy": {
+    "schema_version": 2,
+    "revision": 5,
+    "categories": [
+     {
+      "id": "movie.animation",
+      "media_type": "电影",
+      "name": "动画电影",
+      "path": [
+       "动画电影"
+      ]
+     },
+     {
+      "id": "movie.chinese",
+      "media_type": "电影",
+      "name": "华语电影",
+      "path": [
+       "华语电影"
+      ]
+     },
+     {
+      "id": "movie.foreign",
+      "media_type": "电影",
+      "name": "外语电影",
+      "path": [
+       "外语电影"
+      ],
+      "labels": [
+       "foreign"
+      ]
+     },
+     {
+      "id": "movie.uncategorized",
+      "media_type": "电影",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ]
+     },
+     {
+      "id": "tv.anime",
+      "media_type": "电视剧",
+      "name": "日番",
+      "path": [
+       "动漫",
+       "日番"
+      ]
+     },
+     {
+      "id": "tv.cn",
+      "media_type": "电视剧",
+      "name": "国产剧",
+      "path": [
+       "国产剧"
+      ]
+     },
+     {
+      "id": "tv.western",
+      "media_type": "电视剧",
+      "name": "欧美剧",
+      "path": [
+       "欧美剧"
+      ]
+     },
+     {
+      "id": "tv.uncategorized",
+      "media_type": "电视剧",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ]
+     },
+     {
+      "id": "tv.off",
+      "media_type": "电视剧",
+      "name": "停用",
+      "path": [
+       "停用"
+      ],
+      "enabled": false
+     }
+    ],
+    "rules": [
+     {
+      "id": "movie.anim",
+      "name": "movie.anim",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "media.genre_keys",
+       "operator": "contains_any",
+       "value": [
+        "animation"
+       ]
+      },
+      "target": {
+       "category_id": "movie.animation",
+       "labels": []
+      }
+     },
+     {
+      "id": "movie.cn",
+      "name": "movie.cn",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "media.language",
+       "operator": "in",
+       "value": [
+        "zh"
+       ]
+      },
+      "target": {
+       "category_id": "movie.chinese",
+       "labels": []
+      }
+     },
+     {
+      "id": "movie.foreign",
+      "name": "movie.foreign",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "media.language",
+       "operator": "not_in",
+       "value": [
+        "zh"
+       ]
+      },
+      "target": {
+       "category_id": "movie.foreign",
+       "labels": []
+      }
+     },
+     {
+      "id": "tv.cn",
+      "name": "tv.cn",
+      "kind": "category",
+      "media_types": [
+       "电视剧"
+      ],
+      "when": {
+       "field": "media.countries",
+       "operator": "contains_any",
+       "value": [
+        "CN"
+       ]
+      },
+      "target": {
+       "category_id": "tv.cn",
+       "labels": []
+      }
+     },
+     {
+      "id": "label.adult",
+      "name": "label.adult",
+      "kind": "label",
+      "media_types": [
+       "电影",
+       "电视剧"
+      ],
+      "when": {
+       "field": "media.adult",
+       "operator": "is_true",
+       "value": null
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "adult"
+       ]
+      }
+     }
+    ],
+    "fallbacks": {
+     "电影": "movie.uncategorized",
+     "电视剧": "tv.uncategorized"
+    },
+    "enrichment_mode": "enrich_missing"
+   },
+   "media": {
+    "type": "电影",
+    "title": "无语言",
+    "year": "2020",
+    "douban_id": "1",
+    "tmdb_id": 550,
+    "tvdb_id": 7,
+    "bangumi_id": null,
+    "anilist_id": 5,
+    "media_source": "douban",
+    "media_id": "1",
+    "genres": [
+     "动画"
+    ]
+   },
+   "providers": [
+    "raises"
+   ],
+   "result": {
+    "classification": {
+     "recommended": {
+      "category_id": "movie.animation",
+      "category_path": [
+       "动画电影"
+      ],
+      "rule_id": "movie.anim",
+      "source": "automatic"
+     },
+     "effective": {
+      "category_id": "movie.animation",
+      "category_path": [
+       "动画电影"
+      ],
+      "rule_id": "movie.anim",
+      "source": "automatic"
+     },
+     "labels": [],
+     "policy_revision": 5,
+     "state": "partial"
+    },
+    "library_category": "动画电影",
+    "category": "动画电影",
+    "media_source": "douban",
+    "media_id": "1"
+   },
+   "isolated": true,
+   "original_unchanged": true,
+   "provider_calls": [
+    {
+     "provider_id": "host:raises",
+     "request": {
+      "identity": {
+       "media_source": "douban",
+       "media_id": "1"
+      },
+      "media_type": "电影",
+      "missing_fields": [
+       "media.language",
+       "media.adult"
+      ],
+      "external_ids": {
+       "themoviedb": "550",
+       "tvdb": "7",
+       "douban": "1",
+       "anilist": "5"
+      },
+      "policy_revision": 5,
+      "timeout_seconds": "<remaining>"
+     }
+    }
+   ],
+   "warnings": [
+    "classification_enrichment_error provider=host:raises"
+   ]
+  },
+  {
+   "name": "douban_tv_build_facts_candidate_policy",
+   "policy": {
+    "schema_version": 2,
+    "revision": 5,
+    "categories": [
+     {
+      "id": "movie.animation",
+      "media_type": "电影",
+      "name": "动画电影",
+      "path": [
+       "动画电影"
+      ]
+     },
+     {
+      "id": "movie.chinese",
+      "media_type": "电影",
+      "name": "华语电影",
+      "path": [
+       "华语电影"
+      ]
+     },
+     {
+      "id": "movie.foreign",
+      "media_type": "电影",
+      "name": "外语电影",
+      "path": [
+       "外语电影"
+      ],
+      "labels": [
+       "foreign"
+      ]
+     },
+     {
+      "id": "movie.uncategorized",
+      "media_type": "电影",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ]
+     },
+     {
+      "id": "tv.anime",
+      "media_type": "电视剧",
+      "name": "日番",
+      "path": [
+       "动漫",
+       "日番"
+      ]
+     },
+     {
+      "id": "tv.cn",
+      "media_type": "电视剧",
+      "name": "国产剧",
+      "path": [
+       "国产剧"
+      ]
+     },
+     {
+      "id": "tv.western",
+      "media_type": "电视剧",
+      "name": "欧美剧",
+      "path": [
+       "欧美剧"
+      ]
+     },
+     {
+      "id": "tv.uncategorized",
+      "media_type": "电视剧",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ]
+     },
+     {
+      "id": "tv.off",
+      "media_type": "电视剧",
+      "name": "停用",
+      "path": [
+       "停用"
+      ],
+      "enabled": false
+     }
+    ],
+    "rules": [
+     {
+      "id": "movie.anim",
+      "name": "movie.anim",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "media.genre_keys",
+       "operator": "contains_any",
+       "value": [
+        "animation"
+       ]
+      },
+      "target": {
+       "category_id": "movie.animation",
+       "labels": []
+      }
+     },
+     {
+      "id": "movie.cn",
+      "name": "movie.cn",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "media.language",
+       "operator": "in",
+       "value": [
+        "zh"
+       ]
+      },
+      "target": {
+       "category_id": "movie.chinese",
+       "labels": []
+      }
+     },
+     {
+      "id": "movie.foreign",
+      "name": "movie.foreign",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "media.language",
+       "operator": "not_in",
+       "value": [
+        "zh"
+       ]
+      },
+      "target": {
+       "category_id": "movie.foreign",
+       "labels": []
+      }
+     },
+     {
+      "id": "tv.cn",
+      "name": "tv.cn",
+      "kind": "category",
+      "media_types": [
+       "电视剧"
+      ],
+      "when": {
+       "field": "media.countries",
+       "operator": "contains_any",
+       "value": [
+        "CN"
+       ]
+      },
+      "target": {
+       "category_id": "tv.cn",
+       "labels": []
+      }
+     },
+     {
+      "id": "label.adult",
+      "name": "label.adult",
+      "kind": "label",
+      "media_types": [
+       "电影",
+       "电视剧"
+      ],
+      "when": {
+       "field": "media.adult",
+       "operator": "is_true",
+       "value": null
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "adult"
+       ]
+      }
+     }
+    ],
+    "fallbacks": {
+     "电影": "movie.uncategorized",
+     "电视剧": "tv.uncategorized"
+    },
+    "enrichment_mode": "enrich_missing"
+   },
+   "media": {
+    "type": "电视剧",
+    "title": "繁花",
+    "year": "2023",
+    "douban_id": "36151692",
+    "tmdb_id": 1396,
+    "imdb_id": "tt9",
+    "media_source": "douban",
+    "media_id": "36151692",
+    "genres": [
+     "剧情"
+    ]
+   },
+   "providers": [
+    "tmdb_full"
+   ],
+   "call": "build_facts",
+   "facts": {
+    "identity": {
+     "media_source": "douban",
+     "media_id": "36151692"
+    },
+    "media": {
+     "type": "电视剧",
+     "title": "繁花",
+     "year": 2023,
+     "language": null,
+     "countries": null,
+     "genre_keys": [
+      "drama"
+     ],
+     "genre_names": [
+      "剧情"
+     ],
+     "adult": null,
+     "runtime": null,
+     "content_rating": null,
+     "companies": null,
+     "networks": null
+    },
+    "extensions": {},
+    "field_sources": {}
+   },
+   "original_unchanged": true,
+   "provider_calls": [
+    {
+     "provider_id": "host:TheMovieDbModule",
+     "request": {
+      "identity": {
+       "media_source": "douban",
+       "media_id": "36151692"
+      },
+      "media_type": "电视剧",
+      "missing_fields": [
+       "media.countries",
+       "media.adult"
+      ],
+      "external_ids": {
+       "themoviedb": "1396",
+       "imdb": "tt9",
+       "douban": "36151692"
+      },
+      "policy_revision": 5,
+      "timeout_seconds": "<remaining>"
+     }
+    }
+   ],
+   "warnings": [
+    "classification_enrichment_error provider=host:TheMovieDbModule"
+   ]
+  },
+  {
+   "name": "manual_override_preserved",
+   "policy": {
+    "schema_version": 2,
+    "revision": 5,
+    "categories": [
+     {
+      "id": "movie.animation",
+      "media_type": "电影",
+      "name": "动画电影",
+      "path": [
+       "动画电影"
+      ]
+     },
+     {
+      "id": "movie.chinese",
+      "media_type": "电影",
+      "name": "华语电影",
+      "path": [
+       "华语电影"
+      ]
+     },
+     {
+      "id": "movie.foreign",
+      "media_type": "电影",
+      "name": "外语电影",
+      "path": [
+       "外语电影"
+      ],
+      "labels": [
+       "foreign"
+      ]
+     },
+     {
+      "id": "movie.uncategorized",
+      "media_type": "电影",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ]
+     },
+     {
+      "id": "tv.anime",
+      "media_type": "电视剧",
+      "name": "日番",
+      "path": [
+       "动漫",
+       "日番"
+      ]
+     },
+     {
+      "id": "tv.cn",
+      "media_type": "电视剧",
+      "name": "国产剧",
+      "path": [
+       "国产剧"
+      ]
+     },
+     {
+      "id": "tv.western",
+      "media_type": "电视剧",
+      "name": "欧美剧",
+      "path": [
+       "欧美剧"
+      ]
+     },
+     {
+      "id": "tv.uncategorized",
+      "media_type": "电视剧",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ]
+     },
+     {
+      "id": "tv.off",
+      "media_type": "电视剧",
+      "name": "停用",
+      "path": [
+       "停用"
+      ],
+      "enabled": false
+     }
+    ],
+    "rules": [
+     {
+      "id": "movie.anim",
+      "name": "movie.anim",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "media.genre_keys",
+       "operator": "contains_any",
+       "value": [
+        "animation"
+       ]
+      },
+      "target": {
+       "category_id": "movie.animation",
+       "labels": []
+      }
+     },
+     {
+      "id": "movie.cn",
+      "name": "movie.cn",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "media.language",
+       "operator": "in",
+       "value": [
+        "zh"
+       ]
+      },
+      "target": {
+       "category_id": "movie.chinese",
+       "labels": []
+      }
+     },
+     {
+      "id": "movie.foreign",
+      "name": "movie.foreign",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "media.language",
+       "operator": "not_in",
+       "value": [
+        "zh"
+       ]
+      },
+      "target": {
+       "category_id": "movie.foreign",
+       "labels": []
+      }
+     },
+     {
+      "id": "tv.cn",
+      "name": "tv.cn",
+      "kind": "category",
+      "media_types": [
+       "电视剧"
+      ],
+      "when": {
+       "field": "media.countries",
+       "operator": "contains_any",
+       "value": [
+        "CN"
+       ]
+      },
+      "target": {
+       "category_id": "tv.cn",
+       "labels": []
+      }
+     },
+     {
+      "id": "label.adult",
+      "name": "label.adult",
+      "kind": "label",
+      "media_types": [
+       "电影",
+       "电视剧"
+      ],
+      "when": {
+       "field": "media.adult",
+       "operator": "is_true",
+       "value": null
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "adult"
+       ]
+      }
+     }
+    ],
+    "fallbacks": {
+     "电影": "movie.uncategorized",
+     "电视剧": "tv.uncategorized"
+    },
+    "enrichment_mode": "enrich_missing"
+   },
+   "media": {
+    "type": "电影",
+    "title": "霸王别姬",
+    "year": "1993",
+    "tmdb_id": 10997,
+    "imdb_id": "tt0106332",
+    "media_source": "themoviedb",
+    "media_id": "10997",
+    "original_language": "zh",
+    "genre_ids": [
+     18,
+     10749
+    ],
+    "origin_country": [
+     "CN"
+    ],
+    "adult": false,
+    "vote_average": 8.5,
+    "tmdb_info": {
+     "original_language": "zh",
+     "vote_average": 8.5,
+     "genre_ids": [
+      18,
+      10749
+     ]
+    },
+    "classification": {
+     "recommended": {
+      "category_id": "movie.chinese",
+      "category_path": [
+       "华语电影"
+      ],
+      "rule_id": "movie.cn",
+      "source": "automatic"
+     },
+     "effective": {
+      "category_id": "movie.foreign",
+      "category_path": [
+       "外语电影"
+      ],
+      "rule_id": null,
+      "source": "manual"
+     },
+     "labels": [],
+     "policy_revision": 5,
+     "state": "complete"
+    }
+   },
+   "result": {
+    "classification": {
+     "recommended": {
+      "category_id": "movie.chinese",
+      "category_path": [
+       "华语电影"
+      ],
+      "rule_id": "movie.cn",
+      "source": "automatic"
+     },
+     "effective": {
+      "category_id": "movie.foreign",
+      "category_path": [
+       "外语电影"
+      ],
+      "rule_id": null,
+      "source": "manual"
+     },
+     "labels": [],
+     "policy_revision": 5,
+     "state": "complete"
+    },
+    "library_category": "外语电影",
+    "category": "外语电影",
+    "media_source": "themoviedb",
+    "media_id": "10997"
+   },
+   "isolated": true,
+   "original_unchanged": true,
+   "provider_calls": [],
+   "warnings": []
+  },
+  {
+   "name": "subscription_override_preserved",
+   "policy": {
+    "schema_version": 2,
+    "revision": 5,
+    "categories": [
+     {
+      "id": "movie.animation",
+      "media_type": "电影",
+      "name": "动画电影",
+      "path": [
+       "动画电影"
+      ]
+     },
+     {
+      "id": "movie.chinese",
+      "media_type": "电影",
+      "name": "华语电影",
+      "path": [
+       "华语电影"
+      ]
+     },
+     {
+      "id": "movie.foreign",
+      "media_type": "电影",
+      "name": "外语电影",
+      "path": [
+       "外语电影"
+      ],
+      "labels": [
+       "foreign"
+      ]
+     },
+     {
+      "id": "movie.uncategorized",
+      "media_type": "电影",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ]
+     },
+     {
+      "id": "tv.anime",
+      "media_type": "电视剧",
+      "name": "日番",
+      "path": [
+       "动漫",
+       "日番"
+      ]
+     },
+     {
+      "id": "tv.cn",
+      "media_type": "电视剧",
+      "name": "国产剧",
+      "path": [
+       "国产剧"
+      ]
+     },
+     {
+      "id": "tv.western",
+      "media_type": "电视剧",
+      "name": "欧美剧",
+      "path": [
+       "欧美剧"
+      ]
+     },
+     {
+      "id": "tv.uncategorized",
+      "media_type": "电视剧",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ]
+     },
+     {
+      "id": "tv.off",
+      "media_type": "电视剧",
+      "name": "停用",
+      "path": [
+       "停用"
+      ],
+      "enabled": false
+     }
+    ],
+    "rules": [
+     {
+      "id": "movie.anim",
+      "name": "movie.anim",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "media.genre_keys",
+       "operator": "contains_any",
+       "value": [
+        "animation"
+       ]
+      },
+      "target": {
+       "category_id": "movie.animation",
+       "labels": []
+      }
+     },
+     {
+      "id": "movie.cn",
+      "name": "movie.cn",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "media.language",
+       "operator": "in",
+       "value": [
+        "zh"
+       ]
+      },
+      "target": {
+       "category_id": "movie.chinese",
+       "labels": []
+      }
+     },
+     {
+      "id": "movie.foreign",
+      "name": "movie.foreign",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "media.language",
+       "operator": "not_in",
+       "value": [
+        "zh"
+       ]
+      },
+      "target": {
+       "category_id": "movie.foreign",
+       "labels": []
+      }
+     },
+     {
+      "id": "tv.cn",
+      "name": "tv.cn",
+      "kind": "category",
+      "media_types": [
+       "电视剧"
+      ],
+      "when": {
+       "field": "media.countries",
+       "operator": "contains_any",
+       "value": [
+        "CN"
+       ]
+      },
+      "target": {
+       "category_id": "tv.cn",
+       "labels": []
+      }
+     },
+     {
+      "id": "label.adult",
+      "name": "label.adult",
+      "kind": "label",
+      "media_types": [
+       "电影",
+       "电视剧"
+      ],
+      "when": {
+       "field": "media.adult",
+       "operator": "is_true",
+       "value": null
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "adult"
+       ]
+      }
+     }
+    ],
+    "fallbacks": {
+     "电影": "movie.uncategorized",
+     "电视剧": "tv.uncategorized"
+    },
+    "enrichment_mode": "enrich_missing"
+   },
+   "media": {
+    "type": "电影",
+    "title": "霸王别姬",
+    "year": "1993",
+    "tmdb_id": 10997,
+    "imdb_id": "tt0106332",
+    "media_source": "themoviedb",
+    "media_id": "10997",
+    "original_language": "zh",
+    "genre_ids": [
+     18,
+     10749
+    ],
+    "origin_country": [
+     "CN"
+    ],
+    "adult": false,
+    "vote_average": 8.5,
+    "tmdb_info": {
+     "original_language": "zh",
+     "vote_average": 8.5,
+     "genre_ids": [
+      18,
+      10749
+     ]
+    },
+    "classification": {
+     "recommended": {
+      "category_id": "movie.chinese",
+      "category_path": [
+       "华语电影"
+      ],
+      "rule_id": "movie.cn",
+      "source": "automatic"
+     },
+     "effective": {
+      "category_id": "movie.foreign",
+      "category_path": [
+       "外语电影"
+      ],
+      "rule_id": null,
+      "source": "subscription"
+     },
+     "labels": [],
+     "policy_revision": 5,
+     "state": "complete"
+    }
+   },
+   "result": {
+    "classification": {
+     "recommended": {
+      "category_id": "movie.chinese",
+      "category_path": [
+       "华语电影"
+      ],
+      "rule_id": "movie.cn",
+      "source": "automatic"
+     },
+     "effective": {
+      "category_id": "movie.foreign",
+      "category_path": [
+       "外语电影"
+      ],
+      "rule_id": null,
+      "source": "subscription"
+     },
+     "labels": [],
+     "policy_revision": 5,
+     "state": "complete"
+    },
+    "library_category": "外语电影",
+    "category": "外语电影",
+    "media_source": "themoviedb",
+    "media_id": "10997"
+   },
+   "isolated": true,
+   "original_unchanged": true,
+   "provider_calls": [],
+   "warnings": []
+  },
+  {
+   "name": "explicit_override_argument",
+   "policy": {
+    "schema_version": 2,
+    "revision": 5,
+    "categories": [
+     {
+      "id": "movie.animation",
+      "media_type": "电影",
+      "name": "动画电影",
+      "path": [
+       "动画电影"
+      ]
+     },
+     {
+      "id": "movie.chinese",
+      "media_type": "电影",
+      "name": "华语电影",
+      "path": [
+       "华语电影"
+      ]
+     },
+     {
+      "id": "movie.foreign",
+      "media_type": "电影",
+      "name": "外语电影",
+      "path": [
+       "外语电影"
+      ],
+      "labels": [
+       "foreign"
+      ]
+     },
+     {
+      "id": "movie.uncategorized",
+      "media_type": "电影",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ]
+     },
+     {
+      "id": "tv.anime",
+      "media_type": "电视剧",
+      "name": "日番",
+      "path": [
+       "动漫",
+       "日番"
+      ]
+     },
+     {
+      "id": "tv.cn",
+      "media_type": "电视剧",
+      "name": "国产剧",
+      "path": [
+       "国产剧"
+      ]
+     },
+     {
+      "id": "tv.western",
+      "media_type": "电视剧",
+      "name": "欧美剧",
+      "path": [
+       "欧美剧"
+      ]
+     },
+     {
+      "id": "tv.uncategorized",
+      "media_type": "电视剧",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ]
+     },
+     {
+      "id": "tv.off",
+      "media_type": "电视剧",
+      "name": "停用",
+      "path": [
+       "停用"
+      ],
+      "enabled": false
+     }
+    ],
+    "rules": [
+     {
+      "id": "movie.anim",
+      "name": "movie.anim",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "media.genre_keys",
+       "operator": "contains_any",
+       "value": [
+        "animation"
+       ]
+      },
+      "target": {
+       "category_id": "movie.animation",
+       "labels": []
+      }
+     },
+     {
+      "id": "movie.cn",
+      "name": "movie.cn",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "media.language",
+       "operator": "in",
+       "value": [
+        "zh"
+       ]
+      },
+      "target": {
+       "category_id": "movie.chinese",
+       "labels": []
+      }
+     },
+     {
+      "id": "movie.foreign",
+      "name": "movie.foreign",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "media.language",
+       "operator": "not_in",
+       "value": [
+        "zh"
+       ]
+      },
+      "target": {
+       "category_id": "movie.foreign",
+       "labels": []
+      }
+     },
+     {
+      "id": "tv.cn",
+      "name": "tv.cn",
+      "kind": "category",
+      "media_types": [
+       "电视剧"
+      ],
+      "when": {
+       "field": "media.countries",
+       "operator": "contains_any",
+       "value": [
+        "CN"
+       ]
+      },
+      "target": {
+       "category_id": "tv.cn",
+       "labels": []
+      }
+     },
+     {
+      "id": "label.adult",
+      "name": "label.adult",
+      "kind": "label",
+      "media_types": [
+       "电影",
+       "电视剧"
+      ],
+      "when": {
+       "field": "media.adult",
+       "operator": "is_true",
+       "value": null
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "adult"
+       ]
+      }
+     }
+    ],
+    "fallbacks": {
+     "电影": "movie.uncategorized",
+     "电视剧": "tv.uncategorized"
+    },
+    "enrichment_mode": "enrich_missing"
+   },
+   "media": {
+    "type": "电影",
+    "title": "霸王别姬",
+    "year": "1993",
+    "tmdb_id": 10997,
+    "imdb_id": "tt0106332",
+    "media_source": "themoviedb",
+    "media_id": "10997",
+    "original_language": "zh",
+    "genre_ids": [
+     18,
+     10749
+    ],
+    "origin_country": [
+     "CN"
+    ],
+    "adult": false,
+    "vote_average": 8.5,
+    "tmdb_info": {
+     "original_language": "zh",
+     "vote_average": 8.5,
+     "genre_ids": [
+      18,
+      10749
+     ]
+    }
+   },
+   "effective_override": {
+    "category_id": "x",
+    "category_path": [
+     "自选",
+     "子目录"
+    ],
+    "source": "manual"
+   },
+   "result": {
+    "classification": {
+     "recommended": {
+      "category_id": "movie.chinese",
+      "category_path": [
+       "华语电影"
+      ],
+      "rule_id": "movie.cn",
+      "source": "automatic"
+     },
+     "effective": {
+      "category_id": "x",
+      "category_path": [
+       "自选",
+       "子目录"
+      ],
+      "rule_id": null,
+      "source": "manual"
+     },
+     "labels": [],
+     "policy_revision": 5,
+     "state": "complete"
+    },
+    "library_category": "自选/子目录",
+    "category": "自选/子目录",
+    "media_source": "themoviedb",
+    "media_id": "10997"
+   },
+   "isolated": true,
+   "original_unchanged": true,
+   "provider_calls": [],
+   "warnings": []
+  },
+  {
+   "name": "degraded_keeps_automatic",
+   "policy": {
+    "schema_version": 2,
+    "revision": 5,
+    "categories": [
+     {
+      "id": "movie.animation",
+      "media_type": "电影",
+      "name": "动画电影",
+      "path": [
+       "动画电影"
+      ]
+     },
+     {
+      "id": "movie.chinese",
+      "media_type": "电影",
+      "name": "华语电影",
+      "path": [
+       "华语电影"
+      ]
+     },
+     {
+      "id": "movie.foreign",
+      "media_type": "电影",
+      "name": "外语电影",
+      "path": [
+       "外语电影"
+      ],
+      "labels": [
+       "foreign"
+      ]
+     },
+     {
+      "id": "movie.uncategorized",
+      "media_type": "电影",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ]
+     },
+     {
+      "id": "tv.anime",
+      "media_type": "电视剧",
+      "name": "日番",
+      "path": [
+       "动漫",
+       "日番"
+      ]
+     },
+     {
+      "id": "tv.cn",
+      "media_type": "电视剧",
+      "name": "国产剧",
+      "path": [
+       "国产剧"
+      ]
+     },
+     {
+      "id": "tv.western",
+      "media_type": "电视剧",
+      "name": "欧美剧",
+      "path": [
+       "欧美剧"
+      ]
+     },
+     {
+      "id": "tv.uncategorized",
+      "media_type": "电视剧",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ]
+     },
+     {
+      "id": "tv.off",
+      "media_type": "电视剧",
+      "name": "停用",
+      "path": [
+       "停用"
+      ],
+      "enabled": false
+     }
+    ],
+    "rules": [
+     {
+      "id": "movie.anim",
+      "name": "movie.anim",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "media.genre_keys",
+       "operator": "contains_any",
+       "value": [
+        "animation"
+       ]
+      },
+      "target": {
+       "category_id": "movie.animation",
+       "labels": []
+      }
+     },
+     {
+      "id": "movie.cn",
+      "name": "movie.cn",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "media.language",
+       "operator": "in",
+       "value": [
+        "zh"
+       ]
+      },
+      "target": {
+       "category_id": "movie.chinese",
+       "labels": []
+      }
+     },
+     {
+      "id": "movie.foreign",
+      "name": "movie.foreign",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "media.language",
+       "operator": "not_in",
+       "value": [
+        "zh"
+       ]
+      },
+      "target": {
+       "category_id": "movie.foreign",
+       "labels": []
+      }
+     },
+     {
+      "id": "tv.cn",
+      "name": "tv.cn",
+      "kind": "category",
+      "media_types": [
+       "电视剧"
+      ],
+      "when": {
+       "field": "media.countries",
+       "operator": "contains_any",
+       "value": [
+        "CN"
+       ]
+      },
+      "target": {
+       "category_id": "tv.cn",
+       "labels": []
+      }
+     },
+     {
+      "id": "label.adult",
+      "name": "label.adult",
+      "kind": "label",
+      "media_types": [
+       "电影",
+       "电视剧"
+      ],
+      "when": {
+       "field": "media.adult",
+       "operator": "is_true",
+       "value": null
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "adult"
+       ]
+      }
+     }
+    ],
+    "fallbacks": {
+     "电影": "movie.uncategorized",
+     "电视剧": "tv.uncategorized"
+    },
+    "enrichment_mode": "enrich_missing"
+   },
+   "media": {
+    "type": "电影",
+    "title": "裁剪",
+    "tmdb_id": 3,
+    "media_source": "themoviedb",
+    "media_id": "3",
+    "classification": {
+     "recommended": {
+      "category_id": "movie.chinese",
+      "category_path": [
+       "华语电影"
+      ],
+      "rule_id": "movie.cn",
+      "source": "automatic"
+     },
+     "effective": {
+      "category_id": "movie.chinese",
+      "category_path": [
+       "华语电影"
+      ],
+      "rule_id": "movie.cn",
+      "source": "automatic"
+     },
+     "labels": [],
+     "policy_revision": 5,
+     "state": "complete"
+    }
+   },
+   "result": {
+    "classification": {
+     "recommended": {
+      "category_id": "movie.uncategorized",
+      "category_path": [
+       "未分类"
+      ],
+      "rule_id": null,
+      "source": "fallback"
+     },
+     "effective": {
+      "category_id": "movie.chinese",
+      "category_path": [
+       "华语电影"
+      ],
+      "rule_id": "movie.cn",
+      "source": "automatic"
+     },
+     "labels": [],
+     "policy_revision": 5,
+     "state": "partial"
+    },
+    "library_category": "华语电影",
+    "category": "华语电影",
+    "media_source": "themoviedb",
+    "media_id": "3"
+   },
+   "isolated": true,
+   "original_unchanged": true,
+   "provider_calls": [],
+   "warnings": []
+  },
+  {
+   "name": "degraded_other_revision",
+   "policy": {
+    "schema_version": 2,
+    "revision": 6,
+    "categories": [
+     {
+      "id": "movie.animation",
+      "media_type": "电影",
+      "name": "动画电影",
+      "path": [
+       "动画电影"
+      ]
+     },
+     {
+      "id": "movie.chinese",
+      "media_type": "电影",
+      "name": "华语电影",
+      "path": [
+       "华语电影"
+      ]
+     },
+     {
+      "id": "movie.foreign",
+      "media_type": "电影",
+      "name": "外语电影",
+      "path": [
+       "外语电影"
+      ],
+      "labels": [
+       "foreign"
+      ]
+     },
+     {
+      "id": "movie.uncategorized",
+      "media_type": "电影",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ]
+     },
+     {
+      "id": "tv.anime",
+      "media_type": "电视剧",
+      "name": "日番",
+      "path": [
+       "动漫",
+       "日番"
+      ]
+     },
+     {
+      "id": "tv.cn",
+      "media_type": "电视剧",
+      "name": "国产剧",
+      "path": [
+       "国产剧"
+      ]
+     },
+     {
+      "id": "tv.western",
+      "media_type": "电视剧",
+      "name": "欧美剧",
+      "path": [
+       "欧美剧"
+      ]
+     },
+     {
+      "id": "tv.uncategorized",
+      "media_type": "电视剧",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ]
+     },
+     {
+      "id": "tv.off",
+      "media_type": "电视剧",
+      "name": "停用",
+      "path": [
+       "停用"
+      ],
+      "enabled": false
+     }
+    ],
+    "rules": [
+     {
+      "id": "movie.anim",
+      "name": "movie.anim",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "media.genre_keys",
+       "operator": "contains_any",
+       "value": [
+        "animation"
+       ]
+      },
+      "target": {
+       "category_id": "movie.animation",
+       "labels": []
+      }
+     },
+     {
+      "id": "movie.cn",
+      "name": "movie.cn",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "media.language",
+       "operator": "in",
+       "value": [
+        "zh"
+       ]
+      },
+      "target": {
+       "category_id": "movie.chinese",
+       "labels": []
+      }
+     },
+     {
+      "id": "movie.foreign",
+      "name": "movie.foreign",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "media.language",
+       "operator": "not_in",
+       "value": [
+        "zh"
+       ]
+      },
+      "target": {
+       "category_id": "movie.foreign",
+       "labels": []
+      }
+     },
+     {
+      "id": "tv.cn",
+      "name": "tv.cn",
+      "kind": "category",
+      "media_types": [
+       "电视剧"
+      ],
+      "when": {
+       "field": "media.countries",
+       "operator": "contains_any",
+       "value": [
+        "CN"
+       ]
+      },
+      "target": {
+       "category_id": "tv.cn",
+       "labels": []
+      }
+     },
+     {
+      "id": "label.adult",
+      "name": "label.adult",
+      "kind": "label",
+      "media_types": [
+       "电影",
+       "电视剧"
+      ],
+      "when": {
+       "field": "media.adult",
+       "operator": "is_true",
+       "value": null
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "adult"
+       ]
+      }
+     }
+    ],
+    "fallbacks": {
+     "电影": "movie.uncategorized",
+     "电视剧": "tv.uncategorized"
+    },
+    "enrichment_mode": "enrich_missing"
+   },
+   "media": {
+    "type": "电影",
+    "title": "裁剪",
+    "tmdb_id": 3,
+    "media_source": "themoviedb",
+    "media_id": "3",
+    "classification": {
+     "recommended": {
+      "category_id": "movie.chinese",
+      "category_path": [
+       "华语电影"
+      ],
+      "rule_id": "movie.cn",
+      "source": "automatic"
+     },
+     "effective": {
+      "category_id": "movie.chinese",
+      "category_path": [
+       "华语电影"
+      ],
+      "rule_id": "movie.cn",
+      "source": "automatic"
+     },
+     "labels": [],
+     "policy_revision": 5,
+     "state": "complete"
+    }
+   },
+   "result": {
+    "classification": {
+     "recommended": {
+      "category_id": "movie.uncategorized",
+      "category_path": [
+       "未分类"
+      ],
+      "rule_id": null,
+      "source": "fallback"
+     },
+     "effective": {
+      "category_id": "movie.uncategorized",
+      "category_path": [
+       "未分类"
+      ],
+      "rule_id": null,
+      "source": "fallback"
+     },
+     "labels": [],
+     "policy_revision": 6,
+     "state": "partial"
+    },
+    "library_category": "未分类",
+    "category": "未分类",
+    "media_source": "themoviedb",
+    "media_id": "3"
+   },
+   "isolated": true,
+   "original_unchanged": true,
+   "provider_calls": [],
+   "warnings": []
+  },
+  {
+   "name": "complete_fallback_not_carried",
+   "policy": {
+    "schema_version": 2,
+    "revision": 5,
+    "categories": [
+     {
+      "id": "movie.animation",
+      "media_type": "电影",
+      "name": "动画电影",
+      "path": [
+       "动画电影"
+      ]
+     },
+     {
+      "id": "movie.chinese",
+      "media_type": "电影",
+      "name": "华语电影",
+      "path": [
+       "华语电影"
+      ]
+     },
+     {
+      "id": "movie.foreign",
+      "media_type": "电影",
+      "name": "外语电影",
+      "path": [
+       "外语电影"
+      ],
+      "labels": [
+       "foreign"
+      ]
+     },
+     {
+      "id": "movie.uncategorized",
+      "media_type": "电影",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ]
+     },
+     {
+      "id": "tv.anime",
+      "media_type": "电视剧",
+      "name": "日番",
+      "path": [
+       "动漫",
+       "日番"
+      ]
+     },
+     {
+      "id": "tv.cn",
+      "media_type": "电视剧",
+      "name": "国产剧",
+      "path": [
+       "国产剧"
+      ]
+     },
+     {
+      "id": "tv.western",
+      "media_type": "电视剧",
+      "name": "欧美剧",
+      "path": [
+       "欧美剧"
+      ]
+     },
+     {
+      "id": "tv.uncategorized",
+      "media_type": "电视剧",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ]
+     },
+     {
+      "id": "tv.off",
+      "media_type": "电视剧",
+      "name": "停用",
+      "path": [
+       "停用"
+      ],
+      "enabled": false
+     }
+    ],
+    "rules": [
+     {
+      "id": "movie.anim",
+      "name": "movie.anim",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "media.genre_keys",
+       "operator": "contains_any",
+       "value": [
+        "animation"
+       ]
+      },
+      "target": {
+       "category_id": "movie.animation",
+       "labels": []
+      }
+     },
+     {
+      "id": "movie.cn",
+      "name": "movie.cn",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "media.language",
+       "operator": "in",
+       "value": [
+        "zh"
+       ]
+      },
+      "target": {
+       "category_id": "movie.chinese",
+       "labels": []
+      }
+     },
+     {
+      "id": "movie.foreign",
+      "name": "movie.foreign",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "media.language",
+       "operator": "not_in",
+       "value": [
+        "zh"
+       ]
+      },
+      "target": {
+       "category_id": "movie.foreign",
+       "labels": []
+      }
+     },
+     {
+      "id": "tv.cn",
+      "name": "tv.cn",
+      "kind": "category",
+      "media_types": [
+       "电视剧"
+      ],
+      "when": {
+       "field": "media.countries",
+       "operator": "contains_any",
+       "value": [
+        "CN"
+       ]
+      },
+      "target": {
+       "category_id": "tv.cn",
+       "labels": []
+      }
+     },
+     {
+      "id": "label.adult",
+      "name": "label.adult",
+      "kind": "label",
+      "media_types": [
+       "电影",
+       "电视剧"
+      ],
+      "when": {
+       "field": "media.adult",
+       "operator": "is_true",
+       "value": null
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "adult"
+       ]
+      }
+     }
+    ],
+    "fallbacks": {
+     "电影": "movie.uncategorized",
+     "电视剧": "tv.uncategorized"
+    },
+    "enrichment_mode": "enrich_missing"
+   },
+   "media": {
+    "type": "电视剧",
+    "title": "完整",
+    "tmdb_id": 4,
+    "media_source": "themoviedb",
+    "media_id": "4",
+    "origin_country": [
+     "US"
+    ],
+    "adult": false,
+    "classification": {
+     "recommended": {
+      "category_id": "movie.chinese",
+      "category_path": [
+       "华语电影"
+      ],
+      "rule_id": "movie.cn",
+      "source": "automatic"
+     },
+     "effective": {
+      "category_id": "tv.cn",
+      "category_path": [
+       "国产剧"
+      ],
+      "rule_id": "tv.cn",
+      "source": "automatic"
+     },
+     "labels": [],
+     "policy_revision": 5,
+     "state": "complete"
+    }
+   },
+   "result": {
+    "classification": {
+     "recommended": {
+      "category_id": "tv.uncategorized",
+      "category_path": [
+       "未分类"
+      ],
+      "rule_id": null,
+      "source": "fallback"
+     },
+     "effective": {
+      "category_id": "tv.uncategorized",
+      "category_path": [
+       "未分类"
+      ],
+      "rule_id": null,
+      "source": "fallback"
+     },
+     "labels": [],
+     "policy_revision": 5,
+     "state": "complete"
+    },
+    "library_category": "未分类",
+    "category": "未分类",
+    "media_source": "themoviedb",
+    "media_id": "4"
+   },
+   "isolated": true,
+   "original_unchanged": true,
+   "provider_calls": [],
+   "warnings": []
+  },
+  {
+   "name": "incomplete_identity",
+   "policy": {
+    "schema_version": 2,
+    "revision": 5,
+    "categories": [
+     {
+      "id": "movie.animation",
+      "media_type": "电影",
+      "name": "动画电影",
+      "path": [
+       "动画电影"
+      ]
+     },
+     {
+      "id": "movie.chinese",
+      "media_type": "电影",
+      "name": "华语电影",
+      "path": [
+       "华语电影"
+      ]
+     },
+     {
+      "id": "movie.foreign",
+      "media_type": "电影",
+      "name": "外语电影",
+      "path": [
+       "外语电影"
+      ],
+      "labels": [
+       "foreign"
+      ]
+     },
+     {
+      "id": "movie.uncategorized",
+      "media_type": "电影",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ]
+     },
+     {
+      "id": "tv.anime",
+      "media_type": "电视剧",
+      "name": "日番",
+      "path": [
+       "动漫",
+       "日番"
+      ]
+     },
+     {
+      "id": "tv.cn",
+      "media_type": "电视剧",
+      "name": "国产剧",
+      "path": [
+       "国产剧"
+      ]
+     },
+     {
+      "id": "tv.western",
+      "media_type": "电视剧",
+      "name": "欧美剧",
+      "path": [
+       "欧美剧"
+      ]
+     },
+     {
+      "id": "tv.uncategorized",
+      "media_type": "电视剧",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ]
+     },
+     {
+      "id": "tv.off",
+      "media_type": "电视剧",
+      "name": "停用",
+      "path": [
+       "停用"
+      ],
+      "enabled": false
+     }
+    ],
+    "rules": [
+     {
+      "id": "movie.anim",
+      "name": "movie.anim",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "media.genre_keys",
+       "operator": "contains_any",
+       "value": [
+        "animation"
+       ]
+      },
+      "target": {
+       "category_id": "movie.animation",
+       "labels": []
+      }
+     },
+     {
+      "id": "movie.cn",
+      "name": "movie.cn",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "media.language",
+       "operator": "in",
+       "value": [
+        "zh"
+       ]
+      },
+      "target": {
+       "category_id": "movie.chinese",
+       "labels": []
+      }
+     },
+     {
+      "id": "movie.foreign",
+      "name": "movie.foreign",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "media.language",
+       "operator": "not_in",
+       "value": [
+        "zh"
+       ]
+      },
+      "target": {
+       "category_id": "movie.foreign",
+       "labels": []
+      }
+     },
+     {
+      "id": "tv.cn",
+      "name": "tv.cn",
+      "kind": "category",
+      "media_types": [
+       "电视剧"
+      ],
+      "when": {
+       "field": "media.countries",
+       "operator": "contains_any",
+       "value": [
+        "CN"
+       ]
+      },
+      "target": {
+       "category_id": "tv.cn",
+       "labels": []
+      }
+     },
+     {
+      "id": "label.adult",
+      "name": "label.adult",
+      "kind": "label",
+      "media_types": [
+       "电影",
+       "电视剧"
+      ],
+      "when": {
+       "field": "media.adult",
+       "operator": "is_true",
+       "value": null
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "adult"
+       ]
+      }
+     }
+    ],
+    "fallbacks": {
+     "电影": "movie.uncategorized",
+     "电视剧": "tv.uncategorized"
+    },
+    "enrichment_mode": "enrich_missing"
+   },
+   "media": {
+    "type": "电影",
+    "title": "无身份"
+   },
+   "result": {
+    "classification": {
+     "recommended": null,
+     "effective": null,
+     "labels": [],
+     "policy_revision": 5,
+     "state": "not_evaluated"
+    },
+    "library_category": "",
+    "category": "",
+    "media_source": null,
+    "media_id": null
+   },
+   "isolated": true,
+   "original_unchanged": true,
+   "provider_calls": [],
+   "warnings": []
+  },
+  {
+   "name": "incomplete_identity_with_override",
+   "policy": {
+    "schema_version": 2,
+    "revision": 5,
+    "categories": [
+     {
+      "id": "movie.animation",
+      "media_type": "电影",
+      "name": "动画电影",
+      "path": [
+       "动画电影"
+      ]
+     },
+     {
+      "id": "movie.chinese",
+      "media_type": "电影",
+      "name": "华语电影",
+      "path": [
+       "华语电影"
+      ]
+     },
+     {
+      "id": "movie.foreign",
+      "media_type": "电影",
+      "name": "外语电影",
+      "path": [
+       "外语电影"
+      ],
+      "labels": [
+       "foreign"
+      ]
+     },
+     {
+      "id": "movie.uncategorized",
+      "media_type": "电影",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ]
+     },
+     {
+      "id": "tv.anime",
+      "media_type": "电视剧",
+      "name": "日番",
+      "path": [
+       "动漫",
+       "日番"
+      ]
+     },
+     {
+      "id": "tv.cn",
+      "media_type": "电视剧",
+      "name": "国产剧",
+      "path": [
+       "国产剧"
+      ]
+     },
+     {
+      "id": "tv.western",
+      "media_type": "电视剧",
+      "name": "欧美剧",
+      "path": [
+       "欧美剧"
+      ]
+     },
+     {
+      "id": "tv.uncategorized",
+      "media_type": "电视剧",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ]
+     },
+     {
+      "id": "tv.off",
+      "media_type": "电视剧",
+      "name": "停用",
+      "path": [
+       "停用"
+      ],
+      "enabled": false
+     }
+    ],
+    "rules": [
+     {
+      "id": "movie.anim",
+      "name": "movie.anim",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "media.genre_keys",
+       "operator": "contains_any",
+       "value": [
+        "animation"
+       ]
+      },
+      "target": {
+       "category_id": "movie.animation",
+       "labels": []
+      }
+     },
+     {
+      "id": "movie.cn",
+      "name": "movie.cn",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "media.language",
+       "operator": "in",
+       "value": [
+        "zh"
+       ]
+      },
+      "target": {
+       "category_id": "movie.chinese",
+       "labels": []
+      }
+     },
+     {
+      "id": "movie.foreign",
+      "name": "movie.foreign",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "media.language",
+       "operator": "not_in",
+       "value": [
+        "zh"
+       ]
+      },
+      "target": {
+       "category_id": "movie.foreign",
+       "labels": []
+      }
+     },
+     {
+      "id": "tv.cn",
+      "name": "tv.cn",
+      "kind": "category",
+      "media_types": [
+       "电视剧"
+      ],
+      "when": {
+       "field": "media.countries",
+       "operator": "contains_any",
+       "value": [
+        "CN"
+       ]
+      },
+      "target": {
+       "category_id": "tv.cn",
+       "labels": []
+      }
+     },
+     {
+      "id": "label.adult",
+      "name": "label.adult",
+      "kind": "label",
+      "media_types": [
+       "电影",
+       "电视剧"
+      ],
+      "when": {
+       "field": "media.adult",
+       "operator": "is_true",
+       "value": null
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "adult"
+       ]
+      }
+     }
+    ],
+    "fallbacks": {
+     "电影": "movie.uncategorized",
+     "电视剧": "tv.uncategorized"
+    },
+    "enrichment_mode": "enrich_missing"
+   },
+   "media": {
+    "type": "电影",
+    "title": "无身份",
+    "classification": {
+     "effective": {
+      "category_id": "movie.foreign",
+      "category_path": [
+       "外语电影"
+      ],
+      "rule_id": null,
+      "source": "manual"
+     }
+    }
+   },
+   "result": {
+    "classification": {
+     "recommended": null,
+     "effective": {
+      "category_id": "movie.foreign",
+      "category_path": [
+       "外语电影"
+      ],
+      "rule_id": null,
+      "source": "manual"
+     },
+     "labels": [],
+     "policy_revision": 5,
+     "state": "not_evaluated"
+    },
+    "library_category": "外语电影",
+    "category": "外语电影",
+    "media_source": null,
+    "media_id": null
+   },
+   "isolated": true,
+   "original_unchanged": true,
+   "provider_calls": [],
+   "warnings": []
+  },
+  {
+   "name": "unsupported_type",
+   "policy": {
+    "schema_version": 2,
+    "revision": 5,
+    "categories": [
+     {
+      "id": "movie.animation",
+      "media_type": "电影",
+      "name": "动画电影",
+      "path": [
+       "动画电影"
+      ]
+     },
+     {
+      "id": "movie.chinese",
+      "media_type": "电影",
+      "name": "华语电影",
+      "path": [
+       "华语电影"
+      ]
+     },
+     {
+      "id": "movie.foreign",
+      "media_type": "电影",
+      "name": "外语电影",
+      "path": [
+       "外语电影"
+      ],
+      "labels": [
+       "foreign"
+      ]
+     },
+     {
+      "id": "movie.uncategorized",
+      "media_type": "电影",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ]
+     },
+     {
+      "id": "tv.anime",
+      "media_type": "电视剧",
+      "name": "日番",
+      "path": [
+       "动漫",
+       "日番"
+      ]
+     },
+     {
+      "id": "tv.cn",
+      "media_type": "电视剧",
+      "name": "国产剧",
+      "path": [
+       "国产剧"
+      ]
+     },
+     {
+      "id": "tv.western",
+      "media_type": "电视剧",
+      "name": "欧美剧",
+      "path": [
+       "欧美剧"
+      ]
+     },
+     {
+      "id": "tv.uncategorized",
+      "media_type": "电视剧",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ]
+     },
+     {
+      "id": "tv.off",
+      "media_type": "电视剧",
+      "name": "停用",
+      "path": [
+       "停用"
+      ],
+      "enabled": false
+     }
+    ],
+    "rules": [
+     {
+      "id": "movie.anim",
+      "name": "movie.anim",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "media.genre_keys",
+       "operator": "contains_any",
+       "value": [
+        "animation"
+       ]
+      },
+      "target": {
+       "category_id": "movie.animation",
+       "labels": []
+      }
+     },
+     {
+      "id": "movie.cn",
+      "name": "movie.cn",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "media.language",
+       "operator": "in",
+       "value": [
+        "zh"
+       ]
+      },
+      "target": {
+       "category_id": "movie.chinese",
+       "labels": []
+      }
+     },
+     {
+      "id": "movie.foreign",
+      "name": "movie.foreign",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "media.language",
+       "operator": "not_in",
+       "value": [
+        "zh"
+       ]
+      },
+      "target": {
+       "category_id": "movie.foreign",
+       "labels": []
+      }
+     },
+     {
+      "id": "tv.cn",
+      "name": "tv.cn",
+      "kind": "category",
+      "media_types": [
+       "电视剧"
+      ],
+      "when": {
+       "field": "media.countries",
+       "operator": "contains_any",
+       "value": [
+        "CN"
+       ]
+      },
+      "target": {
+       "category_id": "tv.cn",
+       "labels": []
+      }
+     },
+     {
+      "id": "label.adult",
+      "name": "label.adult",
+      "kind": "label",
+      "media_types": [
+       "电影",
+       "电视剧"
+      ],
+      "when": {
+       "field": "media.adult",
+       "operator": "is_true",
+       "value": null
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "adult"
+       ]
+      }
+     }
+    ],
+    "fallbacks": {
+     "电影": "movie.uncategorized",
+     "电视剧": "tv.uncategorized"
+    },
+    "enrichment_mode": "enrich_missing"
+   },
+   "media": {
+    "type": "未知",
+    "title": "x",
+    "media_source": "themoviedb",
+    "media_id": "9",
+    "tmdb_id": 9
+   },
+   "result": {
+    "classification": {
+     "recommended": null,
+     "effective": null,
+     "labels": [],
+     "policy_revision": 5,
+     "state": "not_evaluated"
+    },
+    "library_category": "",
+    "category": "",
+    "media_source": "themoviedb",
+    "media_id": "9"
+   },
+   "isolated": true,
+   "original_unchanged": true,
+   "provider_calls": [],
+   "warnings": []
+  },
+  {
+   "name": "invalid_policy_legacy_fallback",
+   "policy": null,
+   "legacy_config": {
+    "movie": {
+     "华语电影": {
+      "original_language": "zh"
+     },
+     "外语电影": null
+    }
+   },
+   "media": {
+    "type": "电影",
+    "title": "霸王别姬",
+    "year": "1993",
+    "tmdb_id": 10997,
+    "imdb_id": "tt0106332",
+    "media_source": "themoviedb",
+    "media_id": "10997",
+    "original_language": "zh",
+    "genre_ids": [
+     18,
+     10749
+    ],
+    "origin_country": [
+     "CN"
+    ],
+    "adult": false,
+    "vote_average": 8.5,
+    "tmdb_info": {
+     "original_language": "zh",
+     "vote_average": 8.5,
+     "genre_ids": [
+      18,
+      10749
+     ]
+    }
+   },
+   "result": {
+    "classification": {
+     "recommended": {
+      "category_id": null,
+      "category_path": [
+       "华语电影"
+      ],
+      "rule_id": null,
+      "source": "legacy"
+     },
+     "effective": {
+      "category_id": null,
+      "category_path": [
+       "华语电影"
+      ],
+      "rule_id": null,
+      "source": "legacy"
+     },
+     "labels": [],
+     "policy_revision": 0,
+     "state": "invalid_policy"
+    },
+    "library_category": "华语电影",
+    "category": "华语电影",
+    "media_source": "themoviedb",
+    "media_id": "10997"
+   },
+   "isolated": true,
+   "original_unchanged": true,
+   "provider_calls": [],
+   "warnings": []
+  },
+  {
+   "name": "invalid_policy_legacy_no_match",
+   "policy": null,
+   "legacy_config": {
+    "movie": {
+     "华语电影": {
+      "original_language": "en"
+     }
+    }
+   },
+   "media": {
+    "type": "电影",
+    "title": "霸王别姬",
+    "year": "1993",
+    "tmdb_id": 10997,
+    "imdb_id": "tt0106332",
+    "media_source": "themoviedb",
+    "media_id": "10997",
+    "original_language": "zh",
+    "genre_ids": [
+     18,
+     10749
+    ],
+    "origin_country": [
+     "CN"
+    ],
+    "adult": false,
+    "vote_average": 8.5,
+    "tmdb_info": {
+     "original_language": "zh",
+     "vote_average": 8.5,
+     "genre_ids": [
+      18,
+      10749
+     ]
+    }
+   },
+   "result": {
+    "classification": {
+     "recommended": null,
+     "effective": null,
+     "labels": [],
+     "policy_revision": 0,
+     "state": "invalid_policy"
+    },
+    "library_category": "",
+    "category": "",
+    "media_source": "themoviedb",
+    "media_id": "10997"
+   },
+   "isolated": true,
+   "original_unchanged": true,
+   "provider_calls": [],
+   "warnings": []
+  },
+  {
+   "name": "invalid_policy_non_tmdb",
+   "policy": null,
+   "legacy_config": {
+    "movie": {
+     "外语电影": null
+    }
+   },
+   "media": {
+    "type": "电影",
+    "title": "无语言",
+    "year": "2020",
+    "douban_id": "1",
+    "tmdb_id": 550,
+    "tvdb_id": 7,
+    "bangumi_id": null,
+    "anilist_id": 5,
+    "media_source": "douban",
+    "media_id": "1",
+    "genres": [
+     "动画"
+    ]
+   },
+   "result": {
+    "classification": {
+     "recommended": null,
+     "effective": null,
+     "labels": [],
+     "policy_revision": 0,
+     "state": "invalid_policy"
+    },
+    "library_category": "",
+    "category": "",
+    "media_source": "douban",
+    "media_id": "1"
+   },
+   "isolated": true,
+   "original_unchanged": true,
+   "provider_calls": [],
+   "warnings": []
+  },
+  {
+   "name": "invalid_policy_manual",
+   "policy": null,
+   "legacy_config": {
+    "movie": {
+     "外语电影": null
+    }
+   },
+   "media": {
+    "type": "电影",
+    "title": "霸王别姬",
+    "year": "1993",
+    "tmdb_id": 10997,
+    "imdb_id": "tt0106332",
+    "media_source": "themoviedb",
+    "media_id": "10997",
+    "original_language": "zh",
+    "genre_ids": [
+     18,
+     10749
+    ],
+    "origin_country": [
+     "CN"
+    ],
+    "adult": false,
+    "vote_average": 8.5,
+    "tmdb_info": {
+     "original_language": "zh",
+     "vote_average": 8.5,
+     "genre_ids": [
+      18,
+      10749
+     ]
+    },
+    "classification": {
+     "recommended": {
+      "category_id": "movie.chinese",
+      "category_path": [
+       "华语电影"
+      ],
+      "rule_id": "movie.cn",
+      "source": "automatic"
+     },
+     "effective": {
+      "category_id": "movie.foreign",
+      "category_path": [
+       "外语电影"
+      ],
+      "rule_id": null,
+      "source": "manual"
+     },
+     "labels": [],
+     "policy_revision": 5,
+     "state": "complete"
+    }
+   },
+   "result": {
+    "classification": {
+     "recommended": {
+      "category_id": null,
+      "category_path": [
+       "外语电影"
+      ],
+      "rule_id": null,
+      "source": "legacy"
+     },
+     "effective": {
+      "category_id": "movie.foreign",
+      "category_path": [
+       "外语电影"
+      ],
+      "rule_id": null,
+      "source": "manual"
+     },
+     "labels": [],
+     "policy_revision": 0,
+     "state": "invalid_policy"
+    },
+    "library_category": "外语电影",
+    "category": "外语电影",
+    "media_source": "themoviedb",
+    "media_id": "10997"
+   },
+   "isolated": true,
+   "original_unchanged": true,
+   "provider_calls": [],
+   "warnings": []
+  },
+  {
+   "name": "legacy_rules_tmdb_extension",
+   "policy": {
+    "schema_version": 2,
+    "revision": 2,
+    "categories": [
+     {
+      "id": "movie.animation",
+      "media_type": "电影",
+      "name": "动画电影",
+      "path": [
+       "动画电影"
+      ]
+     },
+     {
+      "id": "movie.chinese",
+      "media_type": "电影",
+      "name": "华语电影",
+      "path": [
+       "华语电影"
+      ]
+     },
+     {
+      "id": "movie.foreign",
+      "media_type": "电影",
+      "name": "外语电影",
+      "path": [
+       "外语电影"
+      ],
+      "labels": [
+       "foreign"
+      ]
+     },
+     {
+      "id": "movie.uncategorized",
+      "media_type": "电影",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ]
+     },
+     {
+      "id": "tv.anime",
+      "media_type": "电视剧",
+      "name": "日番",
+      "path": [
+       "动漫",
+       "日番"
+      ]
+     },
+     {
+      "id": "tv.cn",
+      "media_type": "电视剧",
+      "name": "国产剧",
+      "path": [
+       "国产剧"
+      ]
+     },
+     {
+      "id": "tv.western",
+      "media_type": "电视剧",
+      "name": "欧美剧",
+      "path": [
+       "欧美剧"
+      ]
+     },
+     {
+      "id": "tv.uncategorized",
+      "media_type": "电视剧",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ]
+     },
+     {
+      "id": "tv.off",
+      "media_type": "电视剧",
+      "name": "停用",
+      "path": [
+       "停用"
+      ],
+      "enabled": false
+     }
+    ],
+    "rules": [
+     {
+      "id": "legacy.movie.aaaaaaaaaaaaaaaa.rule",
+      "name": "legacy.movie.aaaaaaaaaaaaaaaa.rule",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "extensions.themoviedb.vote_average",
+       "operator": "contains_any",
+       "value": [
+        "8.5"
+       ]
+      },
+      "target": {
+       "category_id": "movie.foreign",
+       "labels": []
+      },
+      "sources": [
+       "themoviedb"
+      ]
+     },
+     {
+      "id": "legacy.movie.bbbbbbbbbbbbbbbb.rule",
+      "name": "legacy.movie.bbbbbbbbbbbbbbbb.rule",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "extensions.themoviedb.original_language",
+       "operator": "contains_any",
+       "value": [
+        "ZH"
+       ]
+      },
+      "target": {
+       "category_id": "movie.chinese",
+       "labels": []
+      },
+      "sources": [
+       "themoviedb"
+      ]
+     }
+    ],
+    "fallbacks": {
+     "电影": "movie.uncategorized",
+     "电视剧": "tv.uncategorized"
+    }
+   },
+   "media": {
+    "type": "电影",
+    "title": "霸王别姬",
+    "year": "1993",
+    "tmdb_id": 10997,
+    "imdb_id": "tt0106332",
+    "media_source": "themoviedb",
+    "media_id": "10997",
+    "original_language": "zh",
+    "genre_ids": [
+     18,
+     10749
+    ],
+    "origin_country": [
+     "CN"
+    ],
+    "adult": false,
+    "vote_average": 8.5,
+    "tmdb_info": {
+     "original_language": "zh",
+     "vote_average": 8.5,
+     "genre_ids": [
+      18,
+      10749
+     ]
+    }
+   },
+   "result": {
+    "classification": {
+     "recommended": {
+      "category_id": "movie.foreign",
+      "category_path": [
+       "外语电影"
+      ],
+      "rule_id": "legacy.movie.aaaaaaaaaaaaaaaa.rule",
+      "source": "automatic"
+     },
+     "effective": {
+      "category_id": "movie.foreign",
+      "category_path": [
+       "外语电影"
+      ],
+      "rule_id": "legacy.movie.aaaaaaaaaaaaaaaa.rule",
+      "source": "automatic"
+     },
+     "labels": [
+      "foreign"
+     ],
+     "policy_revision": 2,
+     "state": "complete"
+    },
+    "library_category": "外语电影",
+    "category": "外语电影",
+    "media_source": "themoviedb",
+    "media_id": "10997"
+   },
+   "isolated": true,
+   "original_unchanged": true,
+   "provider_calls": [],
+   "warnings": []
+  },
+  {
+   "name": "legacy_rules_non_tmdb_compat",
+   "policy": {
+    "schema_version": 2,
+    "revision": 2,
+    "categories": [
+     {
+      "id": "movie.animation",
+      "media_type": "电影",
+      "name": "动画电影",
+      "path": [
+       "动画电影"
+      ]
+     },
+     {
+      "id": "movie.chinese",
+      "media_type": "电影",
+      "name": "华语电影",
+      "path": [
+       "华语电影"
+      ]
+     },
+     {
+      "id": "movie.foreign",
+      "media_type": "电影",
+      "name": "外语电影",
+      "path": [
+       "外语电影"
+      ],
+      "labels": [
+       "foreign"
+      ]
+     },
+     {
+      "id": "movie.uncategorized",
+      "media_type": "电影",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ]
+     },
+     {
+      "id": "tv.anime",
+      "media_type": "电视剧",
+      "name": "日番",
+      "path": [
+       "动漫",
+       "日番"
+      ]
+     },
+     {
+      "id": "tv.cn",
+      "media_type": "电视剧",
+      "name": "国产剧",
+      "path": [
+       "国产剧"
+      ]
+     },
+     {
+      "id": "tv.western",
+      "media_type": "电视剧",
+      "name": "欧美剧",
+      "path": [
+       "欧美剧"
+      ]
+     },
+     {
+      "id": "tv.uncategorized",
+      "media_type": "电视剧",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ]
+     },
+     {
+      "id": "tv.off",
+      "media_type": "电视剧",
+      "name": "停用",
+      "path": [
+       "停用"
+      ],
+      "enabled": false
+     }
+    ],
+    "rules": [
+     {
+      "id": "legacy.movie.aaaaaaaaaaaaaaaa.rule",
+      "name": "legacy.movie.aaaaaaaaaaaaaaaa.rule",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "extensions.themoviedb.vote_average",
+       "operator": "contains_any",
+       "value": [
+        "8.5"
+       ]
+      },
+      "target": {
+       "category_id": "movie.foreign",
+       "labels": []
+      },
+      "sources": [
+       "themoviedb"
+      ]
+     },
+     {
+      "id": "legacy.movie.bbbbbbbbbbbbbbbb.rule",
+      "name": "legacy.movie.bbbbbbbbbbbbbbbb.rule",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "extensions.themoviedb.original_language",
+       "operator": "contains_any",
+       "value": [
+        "ZH"
+       ]
+      },
+      "target": {
+       "category_id": "movie.chinese",
+       "labels": []
+      },
+      "sources": [
+       "themoviedb"
+      ]
+     }
+    ],
+    "fallbacks": {
+     "电影": "movie.uncategorized",
+     "电视剧": "tv.uncategorized"
+    }
+   },
+   "media": {
+    "type": "电影",
+    "title": "无语言",
+    "year": "2020",
+    "douban_id": "1",
+    "tmdb_id": 550,
+    "tvdb_id": 7,
+    "bangumi_id": null,
+    "anilist_id": 5,
+    "media_source": "douban",
+    "media_id": "1",
+    "genres": [
+     "动画"
+    ],
+    "original_language": "zh"
+   },
+   "result": {
+    "classification": {
+     "recommended": {
+      "category_id": "movie.chinese",
+      "category_path": [
+       "华语电影"
+      ],
+      "rule_id": "legacy.movie.bbbbbbbbbbbbbbbb.rule",
+      "source": "automatic"
+     },
+     "effective": {
+      "category_id": "movie.chinese",
+      "category_path": [
+       "华语电影"
+      ],
+      "rule_id": "legacy.movie.bbbbbbbbbbbbbbbb.rule",
+      "source": "automatic"
+     },
+     "labels": [],
+     "policy_revision": 2,
+     "state": "partial"
+    },
+    "library_category": "华语电影",
+    "category": "华语电影",
+    "media_source": "douban",
+    "media_id": "1"
+   },
+   "isolated": true,
+   "original_unchanged": true,
+   "provider_calls": [],
+   "warnings": []
+  },
+  {
+   "name": "supplied_extensions",
+   "policy": {
+    "schema_version": 2,
+    "revision": 3,
+    "categories": [
+     {
+      "id": "movie.animation",
+      "media_type": "电影",
+      "name": "动画电影",
+      "path": [
+       "动画电影"
+      ]
+     },
+     {
+      "id": "movie.chinese",
+      "media_type": "电影",
+      "name": "华语电影",
+      "path": [
+       "华语电影"
+      ]
+     },
+     {
+      "id": "movie.foreign",
+      "media_type": "电影",
+      "name": "外语电影",
+      "path": [
+       "外语电影"
+      ],
+      "labels": [
+       "foreign"
+      ]
+     },
+     {
+      "id": "movie.uncategorized",
+      "media_type": "电影",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ]
+     },
+     {
+      "id": "tv.anime",
+      "media_type": "电视剧",
+      "name": "日番",
+      "path": [
+       "动漫",
+       "日番"
+      ]
+     },
+     {
+      "id": "tv.cn",
+      "media_type": "电视剧",
+      "name": "国产剧",
+      "path": [
+       "国产剧"
+      ]
+     },
+     {
+      "id": "tv.western",
+      "media_type": "电视剧",
+      "name": "欧美剧",
+      "path": [
+       "欧美剧"
+      ]
+     },
+     {
+      "id": "tv.uncategorized",
+      "media_type": "电视剧",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ]
+     },
+     {
+      "id": "tv.off",
+      "media_type": "电视剧",
+      "name": "停用",
+      "path": [
+       "停用"
+      ],
+      "enabled": false
+     }
+    ],
+    "rules": [
+     {
+      "id": "ext.score",
+      "name": "ext.score",
+      "kind": "label",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "extensions.plugin.demo.score",
+       "operator": "gte",
+       "value": 7.5
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "good"
+       ]
+      },
+      "sources": [
+       "plugin.demo"
+      ]
+     },
+     {
+      "id": "ext.bool-eq",
+      "name": "ext.bool-eq",
+      "kind": "label",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "extensions.plugin.demo.flag",
+       "operator": "equals",
+       "value": 1
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "flag1"
+       ]
+      }
+     },
+     {
+      "id": "ext.tags",
+      "name": "ext.tags",
+      "kind": "label",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "extensions.plugin.demo.tags",
+       "operator": "contains_any",
+       "value": [
+        "a",
+        "b"
+       ]
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "tagged"
+       ]
+      }
+     },
+     {
+      "id": "ext.in-mixed",
+      "name": "ext.in-mixed",
+      "kind": "label",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "extensions.plugin.demo.code",
+       "operator": "in",
+       "value": [
+        1,
+        "x",
+        2.5
+       ]
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "code"
+       ]
+      }
+     },
+     {
+      "id": "ext.between",
+      "name": "ext.between",
+      "kind": "label",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "extensions.plugin.demo.score",
+       "operator": "between",
+       "value": [
+        5,
+        9.5
+       ]
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "mid"
+       ]
+      }
+     },
+     {
+      "id": "ext.list-lt",
+      "name": "ext.list-lt",
+      "kind": "label",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "extensions.plugin.demo.tags",
+       "operator": "lt",
+       "value": "z"
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "typeerror"
+       ]
+      }
+     },
+     {
+      "id": "ext.str-gt",
+      "name": "ext.str-gt",
+      "kind": "label",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "extensions.plugin.demo.name",
+       "operator": "gt",
+       "value": "M"
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "late"
+       ]
+      }
+     },
+     {
+      "id": "ext.dotted",
+      "name": "ext.dotted",
+      "kind": "label",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "extensions.plugin.demo.nested.key",
+       "operator": "equals",
+       "value": "v"
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "dotted"
+       ]
+      }
+     },
+     {
+      "id": "ext.cat",
+      "name": "ext.cat",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "extensions.plugin.demo.flag",
+       "operator": "is_true",
+       "value": null
+      },
+      "target": {
+       "category_id": "movie.foreign",
+       "labels": []
+      }
+     },
+     {
+      "id": "legacy.movie.0000000000000001.rule",
+      "name": "legacy.movie.0000000000000001.rule",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "extensions.themoviedb.original_language",
+       "operator": "contains_any",
+       "value": [
+        "ZH"
+       ]
+      },
+      "target": {
+       "category_id": "movie.chinese",
+       "labels": []
+      },
+      "sources": [
+       "themoviedb"
+      ]
+     }
+    ],
+    "fallbacks": {
+     "电影": "movie.uncategorized",
+     "电视剧": "tv.uncategorized"
+    },
+    "field_aliases": {
+     "extensions.plugin.demo.tags": {
+      "A": "a"
+     }
+    }
+   },
+   "media": {
+    "type": "电影",
+    "title": "插件",
+    "media_source": "plugin.demo",
+    "media_id": "p9"
+   },
+   "extensions": {
+    "plugin.demo": {
+     "flag": true,
+     "score": 9
+    }
+   },
+   "result": {
+    "classification": {
+     "recommended": {
+      "category_id": "movie.foreign",
+      "category_path": [
+       "外语电影"
+      ],
+      "rule_id": "ext.cat",
+      "source": "automatic"
+     },
+     "effective": {
+      "category_id": "movie.foreign",
+      "category_path": [
+       "外语电影"
+      ],
+      "rule_id": "ext.cat",
+      "source": "automatic"
+     },
+     "labels": [
+      "foreign",
+      "good",
+      "flag1",
+      "mid"
+     ],
+     "policy_revision": 3,
+     "state": "partial"
+    },
+    "library_category": "外语电影",
+    "category": "外语电影",
+    "media_source": "plugin.demo",
+    "media_id": "p9"
+   },
+   "isolated": true,
+   "original_unchanged": true,
+   "provider_calls": [],
+   "warnings": []
+  }
+ ],
+ "enrich": [
+  {
+   "name": "multi_provider_order",
+   "providers": [
+    "tmdb_tv",
+    "imdb_language",
+    "explicit_mapping"
+   ],
+   "results": [
+    {
+     "identity": {
+      "media_source": "douban",
+      "media_id": "36151692"
+     },
+     "media": {
+      "type": "电视剧",
+      "title": "繁花",
+      "year": 2023,
+      "language": "fr",
+      "countries": [
+       "US"
+      ],
+      "genre_keys": null,
+      "genre_names": [
+       "剧情"
+      ],
+      "adult": null,
+      "runtime": null,
+      "content_rating": "TV-14",
+      "companies": null,
+      "networks": [
+       "AMC"
+      ]
+     },
+     "extensions": {},
+     "field_sources": {
+      "media.countries": {
+       "media_source": "themoviedb",
+       "provider_id": "host:TheMovieDbModule",
+       "provider_name": "TheMovieDb"
+      },
+      "media.networks": {
+       "media_source": "themoviedb",
+       "provider_id": "host:TheMovieDbModule",
+       "provider_name": "TheMovieDb"
+      },
+      "media.language": {
+       "media_source": "imdb",
+       "provider_id": "host:imdb",
+       "provider_name": "IMDb"
+      },
+      "media.content_rating": {
+       "media_source": "mapper",
+       "provider_id": "plugin:map",
+       "provider_name": "Map"
+      }
+     }
+    }
+   ],
+   "provider_calls": [
+    {
+     "provider_id": "host:TheMovieDbModule",
+     "request": {
+      "identity": {
+       "media_source": "douban",
+       "media_id": "36151692"
+      },
+      "media_type": "电视剧",
+      "missing_fields": [
+       "media.countries",
+       "media.networks",
+       "media.language",
+       "media.content_rating",
+       "media.genre_keys",
+       "media.runtime",
+       "media.adult"
+      ],
+      "external_ids": {
+       "themoviedb": "1396",
+       "imdb": "tt9",
+       "douban": "36151692"
+      },
+      "policy_revision": 4,
+      "timeout_seconds": "<remaining>"
+     }
+    },
+    {
+     "provider_id": "host:imdb",
+     "request": {
+      "identity": {
+       "media_source": "douban",
+       "media_id": "36151692"
+      },
+      "media_type": "电视剧",
+      "missing_fields": [
+       "media.countries",
+       "media.networks",
+       "media.language",
+       "media.content_rating",
+       "media.genre_keys",
+       "media.runtime",
+       "media.adult"
+      ],
+      "external_ids": {
+       "themoviedb": "1396",
+       "imdb": "tt9",
+       "douban": "36151692"
+      },
+      "policy_revision": 4,
+      "timeout_seconds": "<remaining>"
+     }
+    },
+    {
+     "provider_id": "plugin:map",
+     "request": {
+      "identity": {
+       "media_source": "douban",
+       "media_id": "36151692"
+      },
+      "media_type": "电视剧",
+      "missing_fields": [
+       "media.countries",
+       "media.networks",
+       "media.language",
+       "media.content_rating",
+       "media.genre_keys",
+       "media.runtime",
+       "media.adult"
+      ],
+      "external_ids": {
+       "themoviedb": "1396",
+       "imdb": "tt9",
+       "douban": "36151692"
+      },
+      "policy_revision": 4,
+      "timeout_seconds": "<remaining>"
+     }
+    }
+   ],
+   "cache_keys": [
+    "ed2901eba53b6d6c5de48437c89cec4e8369f763bb5585e76c346085d4b1ea32",
+    "a21ca079ab6eebc84228354dca6426c0872bd219cdc84adeb92b461f6443d8a8",
+    "4eb9ba873831b088d7c5a5848e4b807ff475e3fac2fda4230865a83a4fdb625f"
+   ],
+   "warnings": []
+  },
+  {
+   "name": "rejected_responses",
+   "providers": [
+    "bad_match",
+    "same_source",
+    "undeclared_source",
+    "invalid_shape",
+    "returns_none",
+    "raises",
+    "bad_values"
+   ],
+   "results": [
+    {
+     "identity": {
+      "media_source": "douban",
+      "media_id": "36151692"
+     },
+     "media": {
+      "type": "电视剧",
+      "title": "繁花",
+      "year": 2023,
+      "language": null,
+      "countries": null,
+      "genre_keys": null,
+      "genre_names": [
+       "剧情"
+      ],
+      "adult": null,
+      "runtime": null,
+      "content_rating": null,
+      "companies": null,
+      "networks": null
+     },
+     "extensions": {},
+     "field_sources": {}
+    }
+   ],
+   "provider_calls": [
+    {
+     "provider_id": "host:bad",
+     "request": {
+      "identity": {
+       "media_source": "douban",
+       "media_id": "36151692"
+      },
+      "media_type": "电视剧",
+      "missing_fields": [
+       "media.countries",
+       "media.networks",
+       "media.language",
+       "media.content_rating",
+       "media.genre_keys",
+       "media.runtime",
+       "media.adult"
+      ],
+      "external_ids": {
+       "themoviedb": "1396",
+       "imdb": "tt9",
+       "douban": "36151692"
+      },
+      "policy_revision": 4,
+      "timeout_seconds": "<remaining>"
+     }
+    },
+    {
+     "provider_id": "host:invalid",
+     "request": {
+      "identity": {
+       "media_source": "douban",
+       "media_id": "36151692"
+      },
+      "media_type": "电视剧",
+      "missing_fields": [
+       "media.countries",
+       "media.networks",
+       "media.language",
+       "media.content_rating",
+       "media.genre_keys",
+       "media.runtime",
+       "media.adult"
+      ],
+      "external_ids": {
+       "themoviedb": "1396",
+       "imdb": "tt9",
+       "douban": "36151692"
+      },
+      "policy_revision": 4,
+      "timeout_seconds": "<remaining>"
+     }
+    },
+    {
+     "provider_id": "host:none",
+     "request": {
+      "identity": {
+       "media_source": "douban",
+       "media_id": "36151692"
+      },
+      "media_type": "电视剧",
+      "missing_fields": [
+       "media.countries",
+       "media.networks",
+       "media.language",
+       "media.content_rating",
+       "media.genre_keys",
+       "media.runtime",
+       "media.adult"
+      ],
+      "external_ids": {
+       "themoviedb": "1396",
+       "imdb": "tt9",
+       "douban": "36151692"
+      },
+      "policy_revision": 4,
+      "timeout_seconds": "<remaining>"
+     }
+    },
+    {
+     "provider_id": "host:raises",
+     "request": {
+      "identity": {
+       "media_source": "douban",
+       "media_id": "36151692"
+      },
+      "media_type": "电视剧",
+      "missing_fields": [
+       "media.countries",
+       "media.networks",
+       "media.language",
+       "media.content_rating",
+       "media.genre_keys",
+       "media.runtime",
+       "media.adult"
+      ],
+      "external_ids": {
+       "themoviedb": "1396",
+       "imdb": "tt9",
+       "douban": "36151692"
+      },
+      "policy_revision": 4,
+      "timeout_seconds": "<remaining>"
+     }
+    },
+    {
+     "provider_id": "host:same",
+     "request": {
+      "identity": {
+       "media_source": "douban",
+       "media_id": "36151692"
+      },
+      "media_type": "电视剧",
+      "missing_fields": [
+       "media.countries",
+       "media.networks",
+       "media.language",
+       "media.content_rating",
+       "media.genre_keys",
+       "media.runtime",
+       "media.adult"
+      ],
+      "external_ids": {
+       "themoviedb": "1396",
+       "imdb": "tt9",
+       "douban": "36151692"
+      },
+      "policy_revision": 4,
+      "timeout_seconds": "<remaining>"
+     }
+    },
+    {
+     "provider_id": "host:undeclared",
+     "request": {
+      "identity": {
+       "media_source": "douban",
+       "media_id": "36151692"
+      },
+      "media_type": "电视剧",
+      "missing_fields": [
+       "media.countries",
+       "media.networks",
+       "media.language",
+       "media.content_rating",
+       "media.genre_keys",
+       "media.runtime",
+       "media.adult"
+      ],
+      "external_ids": {
+       "themoviedb": "1396",
+       "imdb": "tt9",
+       "douban": "36151692"
+      },
+      "policy_revision": 4,
+      "timeout_seconds": "<remaining>"
+     }
+    },
+    {
+     "provider_id": "host:values",
+     "request": {
+      "identity": {
+       "media_source": "douban",
+       "media_id": "36151692"
+      },
+      "media_type": "电视剧",
+      "missing_fields": [
+       "media.countries",
+       "media.networks",
+       "media.language",
+       "media.content_rating",
+       "media.genre_keys",
+       "media.runtime",
+       "media.adult"
+      ],
+      "external_ids": {
+       "themoviedb": "1396",
+       "imdb": "tt9",
+       "douban": "36151692"
+      },
+      "policy_revision": 4,
+      "timeout_seconds": "<remaining>"
+     }
+    }
+   ],
+   "cache_keys": [
+    "cf330028e78d7f5a3faf65e2bc2a8728a17e00165f6bf00ed316871fcbfca532",
+    "31ac27040fd84c20a2ebe41190849e656ff74d0656bac3a6a06810ac3aed8687",
+    "ffe878b4680770722b2ef25daf10bb13f96b28f5cd2ed99740f15e77275e9fb9",
+    "75128af13131129d29b398e3fd69eb3853c380e620428eb2832d9d5fe972f406",
+    "33f0f1aa11a3d4e09baa49b0a1d45636bbc2779b3be8a0a571e14339a290a78d",
+    "ca5153b634a1679720e5690ef407d2b7f59ef5ee5409fa099b2f450d67932a29",
+    "89eb9498a1a5e81b65bcb09ac82286bc7ee8778602c4c895740c5b5bc5325cee"
+   ],
+   "warnings": [
+    "classification_enrichment_error provider=host:bad",
+    "classification_enrichment_error provider=host:invalid",
+    "classification_enrichment_error provider=host:raises",
+    "classification_enrichment_error provider=host:same",
+    "classification_enrichment_error provider=host:undeclared"
+   ]
+  },
+  {
+   "name": "primary_only_mode",
+   "providers": [
+    "tmdb_tv"
+   ],
+   "policy": {
+    "schema_version": 2,
+    "revision": 4,
+    "categories": [
+     {
+      "id": "movie.animation",
+      "media_type": "电影",
+      "name": "动画电影",
+      "path": [
+       "动画电影"
+      ]
+     },
+     {
+      "id": "movie.chinese",
+      "media_type": "电影",
+      "name": "华语电影",
+      "path": [
+       "华语电影"
+      ]
+     },
+     {
+      "id": "movie.foreign",
+      "media_type": "电影",
+      "name": "外语电影",
+      "path": [
+       "外语电影"
+      ],
+      "labels": [
+       "foreign"
+      ]
+     },
+     {
+      "id": "movie.uncategorized",
+      "media_type": "电影",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ]
+     },
+     {
+      "id": "tv.anime",
+      "media_type": "电视剧",
+      "name": "日番",
+      "path": [
+       "动漫",
+       "日番"
+      ]
+     },
+     {
+      "id": "tv.cn",
+      "media_type": "电视剧",
+      "name": "国产剧",
+      "path": [
+       "国产剧"
+      ]
+     },
+     {
+      "id": "tv.western",
+      "media_type": "电视剧",
+      "name": "欧美剧",
+      "path": [
+       "欧美剧"
+      ]
+     },
+     {
+      "id": "tv.uncategorized",
+      "media_type": "电视剧",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ]
+     },
+     {
+      "id": "tv.off",
+      "media_type": "电视剧",
+      "name": "停用",
+      "path": [
+       "停用"
+      ],
+      "enabled": false
+     }
+    ],
+    "rules": [
+     {
+      "id": "tv.us",
+      "name": "tv.us",
+      "kind": "category",
+      "media_types": [
+       "电视剧"
+      ],
+      "when": {
+       "all": [
+        {
+         "field": "media.countries",
+         "operator": "contains_any",
+         "value": [
+          "US"
+         ]
+        },
+        {
+         "field": "media.networks",
+         "operator": "contains_any",
+         "value": [
+          "AMC"
+         ]
+        },
+        {
+         "field": "identity.media_source",
+         "operator": "exists",
+         "value": null
+        },
+        {
+         "field": "extensions.douban.x",
+         "operator": "exists",
+         "value": null
+        }
+       ]
+      },
+      "target": {
+       "category_id": "tv.western",
+       "labels": []
+      }
+     },
+     {
+      "id": "tv.lang",
+      "name": "tv.lang",
+      "kind": "label",
+      "media_types": [
+       "电视剧"
+      ],
+      "when": {
+       "any": [
+        {
+         "field": "media.language",
+         "operator": "equals",
+         "value": "fr"
+        },
+        {
+         "field": "media.content_rating",
+         "operator": "exists",
+         "value": null
+        },
+        {
+         "field": "media.year",
+         "operator": "exists",
+         "value": null
+        },
+        {
+         "field": "media.genre_keys",
+         "operator": "exists",
+         "value": null
+        },
+        {
+         "field": "media.runtime",
+         "operator": "exists",
+         "value": null
+        },
+        {
+         "field": "media.adult",
+         "operator": "exists",
+         "value": null
+        }
+       ]
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "lang"
+       ]
+      }
+     },
+     {
+      "id": "tv.off",
+      "name": "tv.off",
+      "kind": "label",
+      "media_types": [
+       "电视剧"
+      ],
+      "when": {
+       "field": "media.companies",
+       "operator": "exists",
+       "value": null
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "x"
+       ]
+      },
+      "enabled": false
+     },
+     {
+      "id": "movie.only",
+      "name": "movie.only",
+      "kind": "label",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "media.title",
+       "operator": "exists",
+       "value": null
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "x"
+       ]
+      }
+     },
+     {
+      "id": "tv.other-source",
+      "name": "tv.other-source",
+      "kind": "label",
+      "media_types": [
+       "电视剧"
+      ],
+      "when": {
+       "field": "media.title",
+       "operator": "exists",
+       "value": null
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "x"
+       ]
+      },
+      "sources": [
+       "imdb"
+      ]
+     },
+     {
+      "id": "tv.networks-movie",
+      "name": "tv.networks-movie",
+      "kind": "label",
+      "media_types": [
+       "电视剧"
+      ],
+      "when": {
+       "field": "media.networks",
+       "operator": "exists",
+       "value": null
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "n"
+       ]
+      }
+     }
+    ],
+    "fallbacks": {
+     "电影": "movie.uncategorized",
+     "电视剧": "tv.uncategorized"
+    },
+    "enrichment_mode": "primary_only"
+   },
+   "results": [
+    {
+     "identity": {
+      "media_source": "douban",
+      "media_id": "36151692"
+     },
+     "media": {
+      "type": "电视剧",
+      "title": "繁花",
+      "year": 2023,
+      "language": null,
+      "countries": null,
+      "genre_keys": null,
+      "genre_names": [
+       "剧情"
+      ],
+      "adult": null,
+      "runtime": null,
+      "content_rating": null,
+      "companies": null,
+      "networks": null
+     },
+     "extensions": {},
+     "field_sources": {}
+    }
+   ],
+   "provider_calls": [],
+   "cache_keys": [],
+   "warnings": []
+  },
+  {
+   "name": "provider_owns_primary_only",
+   "providers": [
+    "primary_only_source",
+    "tmdb_tv"
+   ],
+   "results": [
+    {
+     "identity": {
+      "media_source": "douban",
+      "media_id": "36151692"
+     },
+     "media": {
+      "type": "电视剧",
+      "title": "繁花",
+      "year": 2023,
+      "language": null,
+      "countries": [
+       "US"
+      ],
+      "genre_keys": null,
+      "genre_names": [
+       "剧情"
+      ],
+      "adult": null,
+      "runtime": null,
+      "content_rating": null,
+      "companies": null,
+      "networks": [
+       "AMC"
+      ]
+     },
+     "extensions": {},
+     "field_sources": {
+      "media.countries": {
+       "media_source": "themoviedb",
+       "provider_id": "host:TheMovieDbModule",
+       "provider_name": "TheMovieDb"
+      },
+      "media.networks": {
+       "media_source": "themoviedb",
+       "provider_id": "host:TheMovieDbModule",
+       "provider_name": "TheMovieDb"
+      }
+     }
+    }
+   ],
+   "provider_calls": [
+    {
+     "provider_id": "host:TheMovieDbModule",
+     "request": {
+      "identity": {
+       "media_source": "douban",
+       "media_id": "36151692"
+      },
+      "media_type": "电视剧",
+      "missing_fields": [
+       "media.countries",
+       "media.networks",
+       "media.language",
+       "media.content_rating",
+       "media.genre_keys",
+       "media.runtime",
+       "media.adult"
+      ],
+      "external_ids": {
+       "themoviedb": "1396",
+       "imdb": "tt9",
+       "douban": "36151692"
+      },
+      "policy_revision": 4,
+      "timeout_seconds": "<remaining>"
+     }
+    }
+   ],
+   "cache_keys": [
+    "ed2901eba53b6d6c5de48437c89cec4e8369f763bb5585e76c346085d4b1ea32"
+   ],
+   "warnings": []
+  },
+  {
+   "name": "no_missing_fields",
+   "providers": [
+    "tmdb_tv"
+   ],
+   "facts": {
+    "identity": {
+     "media_source": "douban",
+     "media_id": "36151692"
+    },
+    "media": {
+     "type": "电视剧",
+     "countries": [
+      "CN"
+     ],
+     "networks": [
+      "CCTV"
+     ],
+     "language": "zh",
+     "content_rating": "G",
+     "year": 2023,
+     "genre_keys": [
+      "drama"
+     ],
+     "runtime": 45,
+     "adult": false
+    }
+   },
+   "results": [
+    {
+     "identity": {
+      "media_source": "douban",
+      "media_id": "36151692"
+     },
+     "media": {
+      "type": "电视剧",
+      "title": null,
+      "year": 2023,
+      "language": "zh",
+      "countries": [
+       "CN"
+      ],
+      "genre_keys": [
+       "drama"
+      ],
+      "genre_names": null,
+      "adult": false,
+      "runtime": 45,
+      "content_rating": "G",
+      "companies": null,
+      "networks": [
+       "CCTV"
+      ]
+     },
+     "extensions": {},
+     "field_sources": {}
+    }
+   ],
+   "provider_calls": [],
+   "cache_keys": [],
+   "warnings": []
+  },
+  {
+   "name": "timeout",
+   "providers": [
+    "slow",
+    "tmdb_tv"
+   ],
+   "timeout": 0.3,
+   "max_concurrency": 1,
+   "results": [
+    {
+     "identity": {
+      "media_source": "douban",
+      "media_id": "36151692"
+     },
+     "media": {
+      "type": "电视剧",
+      "title": "繁花",
+      "year": 2023,
+      "language": null,
+      "countries": null,
+      "genre_keys": null,
+      "genre_names": [
+       "剧情"
+      ],
+      "adult": null,
+      "runtime": null,
+      "content_rating": null,
+      "companies": null,
+      "networks": null
+     },
+     "extensions": {},
+     "field_sources": {}
+    }
+   ],
+   "provider_calls": [
+    {
+     "provider_id": "host:slow",
+     "request": {
+      "identity": {
+       "media_source": "douban",
+       "media_id": "36151692"
+      },
+      "media_type": "电视剧",
+      "missing_fields": [
+       "media.countries",
+       "media.networks",
+       "media.language",
+       "media.content_rating",
+       "media.genre_keys",
+       "media.runtime",
+       "media.adult"
+      ],
+      "external_ids": {
+       "themoviedb": "1396",
+       "imdb": "tt9",
+       "douban": "36151692"
+      },
+      "policy_revision": 4,
+      "timeout_seconds": "<remaining>"
+     }
+    }
+   ],
+   "cache_keys": [
+    "22beb8ee65c28132375ddaa0381201341555208b58fdd27b2c271c970b216ebf",
+    "ed2901eba53b6d6c5de48437c89cec4e8369f763bb5585e76c346085d4b1ea32"
+   ],
+   "warnings": [
+    "classification_enrichment_timeout providers=1"
+   ]
+  },
+  {
+   "name": "cache_hit_second_call",
+   "providers": [
+    "tmdb_tv"
+   ],
+   "repeat": 2,
+   "cache": true,
+   "results": [
+    {
+     "identity": {
+      "media_source": "douban",
+      "media_id": "36151692"
+     },
+     "media": {
+      "type": "电视剧",
+      "title": "繁花",
+      "year": 2023,
+      "language": null,
+      "countries": [
+       "US"
+      ],
+      "genre_keys": null,
+      "genre_names": [
+       "剧情"
+      ],
+      "adult": null,
+      "runtime": null,
+      "content_rating": null,
+      "companies": null,
+      "networks": [
+       "AMC"
+      ]
+     },
+     "extensions": {},
+     "field_sources": {
+      "media.countries": {
+       "media_source": "themoviedb",
+       "provider_id": "host:TheMovieDbModule",
+       "provider_name": "TheMovieDb"
+      },
+      "media.networks": {
+       "media_source": "themoviedb",
+       "provider_id": "host:TheMovieDbModule",
+       "provider_name": "TheMovieDb"
+      }
+     }
+    },
+    {
+     "identity": {
+      "media_source": "douban",
+      "media_id": "36151692"
+     },
+     "media": {
+      "type": "电视剧",
+      "title": "繁花",
+      "year": 2023,
+      "language": null,
+      "countries": [
+       "US"
+      ],
+      "genre_keys": null,
+      "genre_names": [
+       "剧情"
+      ],
+      "adult": null,
+      "runtime": null,
+      "content_rating": null,
+      "companies": null,
+      "networks": [
+       "AMC"
+      ]
+     },
+     "extensions": {},
+     "field_sources": {
+      "media.countries": {
+       "media_source": "themoviedb",
+       "provider_id": "host:TheMovieDbModule",
+       "provider_name": "TheMovieDb"
+      },
+      "media.networks": {
+       "media_source": "themoviedb",
+       "provider_id": "host:TheMovieDbModule",
+       "provider_name": "TheMovieDb"
+      }
+     }
+    }
+   ],
+   "provider_calls": [
+    {
+     "provider_id": "host:TheMovieDbModule",
+     "request": {
+      "identity": {
+       "media_source": "douban",
+       "media_id": "36151692"
+      },
+      "media_type": "电视剧",
+      "missing_fields": [
+       "media.countries",
+       "media.networks",
+       "media.language",
+       "media.content_rating",
+       "media.genre_keys",
+       "media.runtime",
+       "media.adult"
+      ],
+      "external_ids": {
+       "themoviedb": "1396",
+       "imdb": "tt9",
+       "douban": "36151692"
+      },
+      "policy_revision": 4,
+      "timeout_seconds": "<remaining>"
+     }
+    }
+   ],
+   "cache_keys": [
+    "ed2901eba53b6d6c5de48437c89cec4e8369f763bb5585e76c346085d4b1ea32"
+   ],
+   "warnings": []
+  },
+  {
+   "name": "tmdb_primary_skips_tmdb_provider",
+   "providers": [
+    "tmdb_tv"
+   ],
+   "facts": {
+    "identity": {
+     "media_source": "themoviedb",
+     "media_id": "1396"
+    },
+    "media": {
+     "type": "电视剧",
+     "title": "x"
+    }
+   },
+   "media": {
+    "tmdb_id": 1396,
+    "imdb_id": " tt9 ",
+    "douban_id": "36151692",
+    "tvdb_id": null,
+    "bangumi_id": 0,
+    "anilist_id": "",
+    "type": "电视剧",
+    "media_source": "themoviedb",
+    "media_id": "1396"
+   },
+   "results": [
+    {
+     "identity": {
+      "media_source": "themoviedb",
+      "media_id": "1396"
+     },
+     "media": {
+      "type": "电视剧",
+      "title": "x",
+      "year": null,
+      "language": null,
+      "countries": null,
+      "genre_keys": null,
+      "genre_names": null,
+      "adult": null,
+      "runtime": null,
+      "content_rating": null,
+      "companies": null,
+      "networks": null
+     },
+     "extensions": {},
+     "field_sources": {}
+    }
+   ],
+   "provider_calls": [],
+   "cache_keys": [],
+   "warnings": []
+  }
+ ]
+}

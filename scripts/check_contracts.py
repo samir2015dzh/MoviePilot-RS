@@ -218,6 +218,67 @@ def _check_naming() -> list[str]:
     return errors
 
 
+def _check_classification() -> list[str]:
+    """classification/：六个文件齐全，各节条目数与 meta 一致，识别链与接口场景的记录完整。"""
+    errors: list[str] = []
+    base = ROOT / "classification"
+    if not base.is_dir():
+        return errors
+    documents = {}
+    for name in ("vocabulary", "domain", "legacy", "execution", "chain", "api"):
+        path = base / f"{name}.json"
+        if not path.is_file():
+            errors.append(f"缺少 contracts/classification/{name}.json")
+            continue
+        documents[name] = json.loads(path.read_text(encoding="utf-8"))
+    sections = {
+        "vocabulary": ("standard_fields",),
+        "domain": ("schema", "validation", "evaluation", "facts"),
+        "legacy": ("migrations", "resolve", "extension_facts", "discard_removed_source_fallbacks", "projections"),
+        "execution": ("finalize", "enrich"),
+    }
+    for name, keys in sections.items():
+        document = documents.get(name)
+        if document is None:
+            continue
+        meta = document.get("meta") or {}
+        for key in keys:
+            if not document.get(key) or meta.get(key) != len(document.get(key) or []):
+                errors.append(f"classification/{name}.json 的 meta.{key} 与条目数不符")
+    vocabulary = documents.get("vocabulary")
+    if vocabulary is not None:
+        for key in ("value_type_operators", "limits", "default_policy", "country_options"):
+            if not vocabulary.get(key):
+                errors.append(f"classification/vocabulary.json 缺少 {key}")
+    chain = documents.get("chain")
+    if chain is not None:
+        meta = chain.get("meta") or {}
+        scenarios = chain.get("scenarios") or []
+        if not scenarios or meta.get("scenarios") != len(scenarios):
+            errors.append("classification/chain.json 的 meta.scenarios 与场景数不符")
+        if meta.get("calls") != sum(len(scenario.get("calls") or []) for scenario in scenarios):
+            errors.append("classification/chain.json 的 meta.calls 与调用数不符")
+        for scenario in scenarios:
+            if len(scenario.get("calls") or []) != len(scenario.get("results") or []):
+                errors.append(f"classification/chain.json 中 {scenario.get('name')} 的调用数与结果数不符")
+            if "warnings" not in scenario or "requests" not in scenario:
+                errors.append(f"classification/chain.json 中 {scenario.get('name')} 缺少请求或告警记录")
+    api = documents.get("api")
+    if api is not None:
+        meta = api.get("meta") or {}
+        scenarios = api.get("scenarios") or []
+        if not scenarios or meta.get("scenarios") != len(scenarios):
+            errors.append("classification/api.json 的 meta.scenarios 与场景数不符")
+        if meta.get("requests") != sum(len(scenario.get("exchanges") or []) for scenario in scenarios):
+            errors.append("classification/api.json 的 meta.requests 与请求数不符")
+        for scenario in scenarios:
+            if any("request" not in item or "response" not in item for item in scenario.get("exchanges") or []):
+                errors.append(f"classification/api.json 中 {scenario.get('name')} 有缺少请求或响应的交换")
+            if "state_after" not in scenario or "recognized" not in scenario:
+                errors.append(f"classification/api.json 中 {scenario.get('name')} 缺少执行后的策略状态或识别调用记录")
+    return errors
+
+
 def _check_zhconv() -> list[str]:
     """zhconv/：条目数与 meta.count 一致，目标为 zh-hans，每条都有原文与结果。"""
     errors: list[str] = []
@@ -620,6 +681,7 @@ def main() -> int:
     errors.extend(_check_zhconv())
     errors.extend(_check_storage())
     errors.extend(_check_naming())
+    errors.extend(_check_classification())
     errors.extend(_check_coverage())
 
     revision_file = ROOT / "schema" / "baseline.revision"

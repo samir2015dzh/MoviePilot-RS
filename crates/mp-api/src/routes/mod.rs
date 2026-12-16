@@ -1,6 +1,7 @@
 //! 业务路由（路径相对 `API_V1_STR`），每个模块用 [`crate::registry::route`] 登记。
 
 pub mod auth;
+pub mod classification;
 pub mod dashboard;
 pub mod login;
 pub mod media;
@@ -30,6 +31,7 @@ pub fn all() -> Vec<Route> {
         settings::routes(),
         dashboard::routes(),
         media::routes(),
+        classification::routes(),
         storage::routes(),
         rule::routes(),
         transfer::routes(),

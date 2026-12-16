@@ -88,6 +88,12 @@ impl TmdbRecognizer {
         &self.cache
     }
 
+    /// 媒体信息投影配置。
+    #[must_use]
+    pub fn projection(&self) -> &ProjectionContext {
+        &self.projection
+    }
+
     /// `async_recognize_media`：来源不是 TMDB、标识不是数字、缺少元数据名称等不适用时返回 `None`；
     /// 识别准备阶段会把限定类型与 TMDB 身份写回 `meta`。
     ///

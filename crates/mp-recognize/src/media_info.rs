@@ -167,7 +167,7 @@ impl MediaInfo {
     }
 
     /// `MediaInfo().from_dict(data)`（插件返回的媒体信息）：跳过只读属性与分类字段，其余原样写入，
-    /// 再规范化身份；字符串 `type` 必须是有效的媒体类型（Python `MediaType(value)` 抛 `ValueError`），
+    /// 分类结果（对象或 `null`）原样保留（结构校验由 `mp-classify` 在使用时完成），再规范化身份；字符串 `type` 必须是有效的媒体类型（Python `MediaType(value)` 抛 `ValueError`），
     /// 其他非空类型值视为格式错误。
     pub fn from_dict(data: &Map<String, Value>) -> Result<Self, ProjectionError> {
         let mut media = Self::new();
@@ -191,6 +191,17 @@ impl MediaInfo {
             media
                 .fields
                 .insert("metadata_category".into(), Value::String(text));
+        }
+        match data.get("classification") {
+            None => {}
+            Some(value @ (Value::Null | Value::Object(_))) => {
+                media.fields.insert("classification".into(), value.clone());
+            }
+            Some(_) => {
+                return Err(ProjectionError(
+                    "分类结果必须是 ClassificationResult、字典或空值".into(),
+                ));
+            }
         }
         if let Some(category) = data
             .get("library_category")
@@ -325,6 +336,21 @@ impl MediaInfo {
         self.fields.get("season").filter(|v| !v.is_null())
     }
 
+    /// 分类结果（`ClassificationResult` 的 JSON 形式；未执行分类时为 `None`）。
+    #[must_use]
+    pub fn classification(&self) -> Option<&Value> {
+        self.fields.get("classification").filter(|v| v.is_object())
+    }
+
+    /// 写入分类结果与媒体库分类（`library_category`/`category` 同步）。
+    pub fn set_classification(&mut self, classification: Option<Value>, library_category: &str) {
+        self.fields.insert(
+            "classification".into(),
+            classification.unwrap_or(Value::Null),
+        );
+        self.set_library_category(&Value::String(library_category.to_owned()));
+    }
+
     /// 来源 TMDB 详情（识别缓存回填用）。
     #[must_use]
     pub fn tmdb_info(&self) -> Option<&Map<String, Value>> {
@@ -390,7 +416,12 @@ impl MediaInfo {
             .unwrap_or_else(|| Value::String(String::new()));
         dict.insert("category".into(), library.clone());
         dict.insert("library_category".into(), library);
-        dict.insert("classification".into(), Value::Null);
+        let classification = dict
+            .get("classification")
+            .filter(|v| v.is_object())
+            .cloned()
+            .unwrap_or(Value::Null);
+        dict.insert("classification".into(), classification);
         let media_type = self
             .media_type()
             .map_or(Value::Null, |t| Value::String(t.as_str().to_owned()));
