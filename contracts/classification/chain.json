@@ -1,0 +1,5114 @@
+{
+ "meta": {
+  "generator": "scripts/export_classification_contract.py",
+  "git": {
+   "sha": "4a7a36160caf57d18629f8bf086338598bc56e84",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {
+   "pydantic": "2.13.4",
+   "httpx": "0.28.1"
+  },
+  "scenarios": 6,
+  "calls": 15
+ },
+ "constants": {
+  "user_agent": "<user_agent>",
+  "normal_user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36",
+  "tmdb_cache_ttl": 86400,
+  "tmdb_cache_maxsize": 256,
+  "empty_result_cache_ttl": 1800,
+  "tmdb_locale": "zh",
+  "tmdb_image_domain": "image.tmdb.org",
+  "report_cache_maxsize": 4096,
+  "report_cache_ttl": 86400.0,
+  "report_backoff": [
+   60.0,
+   300.0,
+   600.0
+  ],
+  "report_backoff_statuses": [
+   429,
+   503
+  ],
+  "share_path": "/recognize/share",
+  "user_uid_header": "X-MoviePilot-User-Uid",
+  "defaults": {
+   "RECOGNIZE_SOURCE": "themoviedb",
+   "SEARCH_SOURCE": "themoviedb",
+   "MEDIA_RECOGNIZE_SHARE": true,
+   "MEDIA_RECOGNIZE_SHARE_API": null,
+   "MP_SERVER_HOST": "https://movie-pilot.org",
+   "RECOGNIZE_PLUGIN_FIRST": false,
+   "TMDB_LOCALE": "zh"
+  }
+ },
+ "baseline_settings": {
+  "RECOGNIZE_SOURCE": "themoviedb",
+  "SEARCH_SOURCE": "themoviedb,douban",
+  "MEDIA_RECOGNIZE_SHARE": false,
+  "MEDIA_RECOGNIZE_SHARE_API": "",
+  "MP_SERVER_HOST": "https://mp-server.example",
+  "RECOGNIZE_PLUGIN_FIRST": false,
+  "TMDB_LOCALE": "zh"
+ },
+ "fake_api_key": "00000000000000000000000000000000",
+ "fake_api_key2": "11111111111111111111111111111111",
+ "fake_user_uid": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+ "load_ts": "20261209",
+ "call_ts": "20261210",
+ "policy": {
+  "schema_version": 2,
+  "revision": 8,
+  "categories": [
+   {
+    "id": "movie.animation",
+    "media_type": "电影",
+    "name": "动画电影",
+    "path": [
+     "动画电影"
+    ]
+   },
+   {
+    "id": "movie.chinese",
+    "media_type": "电影",
+    "name": "华语电影",
+    "path": [
+     "华语电影"
+    ]
+   },
+   {
+    "id": "movie.foreign",
+    "media_type": "电影",
+    "name": "外语电影",
+    "path": [
+     "外语电影"
+    ],
+    "labels": [
+     "foreign"
+    ]
+   },
+   {
+    "id": "movie.uncategorized",
+    "media_type": "电影",
+    "name": "未分类",
+    "path": [
+     "未分类"
+    ]
+   },
+   {
+    "id": "tv.anime",
+    "media_type": "电视剧",
+    "name": "日番",
+    "path": [
+     "动漫",
+     "日番"
+    ]
+   },
+   {
+    "id": "tv.cn",
+    "media_type": "电视剧",
+    "name": "国产剧",
+    "path": [
+     "国产剧"
+    ]
+   },
+   {
+    "id": "tv.western",
+    "media_type": "电视剧",
+    "name": "欧美剧",
+    "path": [
+     "欧美剧"
+    ]
+   },
+   {
+    "id": "tv.uncategorized",
+    "media_type": "电视剧",
+    "name": "未分类",
+    "path": [
+     "未分类"
+    ]
+   },
+   {
+    "id": "tv.off",
+    "media_type": "电视剧",
+    "name": "停用",
+    "path": [
+     "停用"
+    ],
+    "enabled": false
+   }
+  ],
+  "rules": [
+   {
+    "id": "movie.anim",
+    "name": "movie.anim",
+    "kind": "category",
+    "media_types": [
+     "电影"
+    ],
+    "when": {
+     "field": "media.genre_keys",
+     "operator": "contains_any",
+     "value": [
+      "animation"
+     ]
+    },
+    "target": {
+     "category_id": "movie.animation",
+     "labels": []
+    }
+   },
+   {
+    "id": "movie.drama.us",
+    "name": "movie.drama.us",
+    "kind": "category",
+    "media_types": [
+     "电影"
+    ],
+    "when": {
+     "all": [
+      {
+       "field": "media.genre_keys",
+       "operator": "contains_any",
+       "value": [
+        "drama"
+       ]
+      },
+      {
+       "field": "media.countries",
+       "operator": "contains_any",
+       "value": [
+        "US"
+       ]
+      }
+     ]
+    },
+    "target": {
+     "category_id": "movie.foreign",
+     "labels": [
+      "drama"
+     ]
+    }
+   },
+   {
+    "id": "tv.us",
+    "name": "tv.us",
+    "kind": "category",
+    "media_types": [
+     "电视剧"
+    ],
+    "when": {
+     "field": "media.countries",
+     "operator": "contains_any",
+     "value": [
+      "US"
+     ]
+    },
+    "target": {
+     "category_id": "tv.western",
+     "labels": []
+    }
+   },
+   {
+    "id": "label.network",
+    "name": "label.network",
+    "kind": "label",
+    "media_types": [
+     "电视剧"
+    ],
+    "when": {
+     "field": "media.networks",
+     "operator": "contains_any",
+     "value": [
+      "AMC"
+     ]
+    },
+    "target": {
+     "category_id": null,
+     "labels": [
+      "amc"
+     ]
+    }
+   }
+  ],
+  "fallbacks": {
+   "电影": "movie.uncategorized",
+   "电视剧": "tv.uncategorized"
+  },
+  "enrichment_mode": "enrich_missing"
+ },
+ "materials": {
+  "tmdb/movie_550": {
+   "adult": false,
+   "backdrop_path": "/c6OLXfKAk5BKeR6broC8pYiCquX.jpg",
+   "belongs_to_collection": null,
+   "budget": 63000000,
+   "genres": [
+    {
+     "id": 18,
+     "name": "剧情"
+    },
+    {
+     "id": 53,
+     "name": "惊悚"
+    }
+   ],
+   "homepage": "",
+   "id": 550,
+   "imdb_id": "tt0137523",
+   "origin_country": [
+    "US"
+   ],
+   "original_language": "en",
+   "original_title": "Fight Club",
+   "overview": "杰克( 爱德华·诺顿 Edward Norton 饰)是一个充满中年危机意识的人，他非常憎恨自己的生活及一切，再加上他患有严重的失眠症，所以他常常参加各种团体咨",
+   "popularity": 41.8583,
+   "poster_path": "/qkrH7rjYKU4KOwwIl6wF6H3ISvm.jpg",
+   "production_companies": [
+    {
+     "id": 711,
+     "logo_path": "/tEiIH5QesdheJmDAqQwvtN60727.png",
+     "name": "Fox 2000 Pictures",
+     "origin_country": "US"
+    },
+    {
+     "id": 508,
+     "logo_path": "/4sGWXoboEkWPphI6es6rTmqkCBh.png",
+     "name": "Regency Enterprises",
+     "origin_country": "US"
+    }
+   ],
+   "production_countries": [
+    {
+     "iso_3166_1": "DE",
+     "name": "Germany"
+    },
+    {
+     "iso_3166_1": "US",
+     "name": "United States"
+    }
+   ],
+   "release_date": "1999-10-15",
+   "revenue": 100853753,
+   "runtime": 139,
+   "softcore": false,
+   "spoken_languages": [
+    {
+     "english_name": "English",
+     "iso_639_1": "en",
+     "name": "English"
+    }
+   ],
+   "status": "Released",
+   "tagline": "搏击俱乐部的第一条规则是你不要谈论搏击俱乐部",
+   "title": "搏击俱乐部",
+   "video": false,
+   "vote_average": 8.438,
+   "vote_count": 33551,
+   "images": {
+    "backdrops": [],
+    "logos": [
+     {
+      "aspect_ratio": 1.246,
+      "height": 536,
+      "iso_3166_1": "SG",
+      "iso_639_1": "zh",
+      "file_path": "/km7Yl5UOL6TCJhoy64aorGC2c31.png",
+      "vote_average": 4.722,
+      "vote_count": 9,
+      "width": 668
+     },
+     {
+      "aspect_ratio": 1.501,
+      "height": 853,
+      "iso_3166_1": "HK",
+      "iso_639_1": "zh",
+      "file_path": "/g6MqhNmyjhJtfszsNg9wNEQPtcb.png",
+      "vote_average": 3.334,
+      "vote_count": 1,
+      "width": 1280
+     },
+     {
+      "aspect_ratio": 2.0,
+      "height": 795,
+      "iso_3166_1": "HK",
+      "iso_639_1": "zh",
+      "file_path": "/b6CDq0zr8FGRb5qWq5ieFGd6yN.png",
+      "vote_average": 3.334,
+      "vote_count": 1,
+      "width": 1590
+     }
+    ],
+    "posters": [
+     {
+      "aspect_ratio": 0.667,
+      "height": 3000,
+      "iso_3166_1": "TW",
+      "iso_639_1": "zh",
+      "file_path": "/8v4jKpiXHIP83XcVkAED3r8oHrf.jpg",
+      "vote_average": 5.25,
+      "vote_count": 10,
+      "width": 2000
+     },
+     {
+      "aspect_ratio": 0.671,
+      "height": 1007,
+      "iso_3166_1": "HK",
+      "iso_639_1": "zh",
+      "file_path": "/dPL78H5EuOf6beBeov4ymzjRtxv.jpg",
+      "vote_average": 3.334,
+      "vote_count": 1,
+      "width": 676
+     },
+     {
+      "aspect_ratio": 0.667,
+      "height": 3000,
+      "iso_3166_1": "CN",
+      "iso_639_1": "zh",
+      "file_path": "/qkrH7rjYKU4KOwwIl6wF6H3ISvm.jpg",
+      "vote_average": 3.334,
+      "vote_count": 1,
+      "width": 2000
+     }
+    ]
+   },
+   "credits": {
+    "cast": [
+     {
+      "adult": false,
+      "gender": 2,
+      "id": 819,
+      "known_for_department": "Acting",
+      "name": "爱德华·诺顿",
+      "original_name": "Edward Norton",
+      "popularity": 7.3824,
+      "profile_path": "/8nytsqL59SFJTVYVrN72k6qkGgJ.jpg",
+      "cast_id": 4,
+      "character": "Narrator",
+      "credit_id": "52fe4250c3a36847f80149f3",
+      "order": 0
+     },
+     {
+      "adult": false,
+      "gender": 2,
+      "id": 287,
+      "known_for_department": "Acting",
+      "name": "布拉德·皮特",
+      "original_name": "Brad Pitt",
+      "popularity": 10.333,
+      "profile_path": "/ajNaPmXVVMJFg9GWmu6MJzTaXdV.jpg",
+      "cast_id": 5,
+      "character": "Tyler Durden",
+      "credit_id": "52fe4250c3a36847f80149f7",
+      "order": 1
+     },
+     {
+      "adult": false,
+      "gender": 1,
+      "id": 1283,
+      "known_for_department": "Acting",
+      "name": "海伦娜·伯翰·卡特",
+      "original_name": "Helena Bonham Carter",
+      "popularity": 4.061,
+      "profile_path": "/hJMbNSPJ2PCahsP3rNEU39C8GWU.jpg",
+      "cast_id": 285,
+      "character": "Marla Singer",
+      "credit_id": "631f0de8bd32090082733691",
+      "order": 2
+     }
+    ],
+    "crew": [
+     {
+      "adult": false,
+      "gender": 1,
+      "id": 7481,
+      "known_for_department": "Production",
+      "name": "Laray Mayfield",
+      "original_name": "Laray Mayfield",
+      "popularity": 0.3596,
+      "profile_path": "/yBshxhOfzKrcvoVaFdI6VpH1BJ.jpg",
+      "credit_id": "52fe4250c3a36847f8014a2f",
+      "department": "Production",
+      "job": "Casting"
+     },
+     {
+      "adult": false,
+      "gender": 2,
+      "id": 7477,
+      "known_for_department": "Sound",
+      "name": "John King",
+      "original_name": "John King",
+      "popularity": 0.1834,
+      "profile_path": null,
+      "credit_id": "52fe4250c3a36847f8014a17",
+      "department": "Sound",
+      "job": "Original Music Composer"
+     }
+    ]
+   },
+   "alternative_titles": {
+    "titles": [
+     {
+      "iso_3166_1": "CN",
+      "title": "搏击会",
+      "type": ""
+     },
+     {
+      "iso_3166_1": "TW",
+      "title": "鬥陣俱樂部",
+      "type": ""
+     }
+    ]
+   },
+   "translations": {
+    "translations": [
+     {
+      "iso_3166_1": "US",
+      "iso_639_1": "en",
+      "name": "English",
+      "english_name": "English",
+      "data": {
+       "homepage": "https://www.20thcenturystudios.com/movies/fight-club",
+       "overview": "A ticking-time-bomb insomniac and a slippery soap salesman channel primal male aggression into a shocking new form of therapy. Their concept catches on, with underground \"fight clubs\" forming in every town, until an eccentric gets in the way and ignites an out-of-control spiral toward oblivion.",
+       "runtime": 139,
+       "tagline": "Mischief. Mayhem. Soap.",
+       "title": ""
+      }
+     },
+     {
+      "iso_3166_1": "FR",
+      "iso_639_1": "fr",
+      "name": "français",
+      "english_name": "French",
+      "data": {
+       "homepage": "",
+       "overview": "Le narrateur, sans identité précise, vit seul, travaille seul, dort seul, mange seul ses plateaux‐repas pour une personne comme beaucoup d’autres personnes seules qui connaissent la misère humaine, morale et sexuelle. C’est pourquoi il va devenir membre du Fight club, un lieu clandestin où il va pouvoir retrouver sa virilité, l’échange et la communication. Ce club est dirigé par Tyler Durden, une sorte d’anarchiste entre gourou et philosophe qui prêche l’amour de son prochain.",
+       "runtime": 139,
+       "tagline": "La première règle du Fight Club est : on ne parle pas du Fight Club.",
+       "title": ""
+      }
+     },
+     {
+      "iso_3166_1": "CN",
+      "iso_639_1": "zh",
+      "name": "汉语",
+      "english_name": "Chinese",
+      "data": {
+       "homepage": "",
+       "overview": "杰克( 爱德华·诺顿 Edward Norton 饰)是一个充满中年危机意识的人，他非常憎恨自己的生活及一切，再加上他患有严重的失眠症，所以他常常参加各种团体咨询会，只为了能接触人群。在某一个团体咨询会上，杰克遇上了一个跟他同样理由来参加的女烟枪，玛拉(海伦娜·邦汉·卡特 Helena Bonham Carter  饰)，在莫名激素的影响下，杰克和玛拉一起逃离了咨询会，两人的情愫因而滋生…  一个偶然的机会，杰克遇到了卖肥皂的商人泰勒(布拉德·皮特 Brad Pitt 饰)，一个浑身充满叛逆、残酷和暴烈的痞子英雄，并因为自己公寓失火而住进了泰勒破旧不堪的家中。两人因缘际会地成为了好朋友，并创立了“搏击俱乐部”：一个让人们不戴护具而徒手搏击，宗旨在于发泄情绪的地下组织。",
+       "runtime": 139,
+       "tagline": "搏击俱乐部的第一条规则是你不要谈论搏击俱乐部",
+       "title": "搏击俱乐部"
+      }
+     },
+     {
+      "iso_3166_1": "JP",
+      "iso_639_1": "ja",
+      "name": "日本語",
+      "english_name": "Japanese",
+      "data": {
+       "homepage": "",
+       "overview": "心の中に問題を抱えるエグゼクティブ青年ジャックはタイラーと名乗る男と知り合う。ふとしたことからタイラーとジャックが殴り合いを始めると、そこには多くの見物人が。その後、タイラーは酒場の地下でファイト・クラブなる拳闘の秘密集会を仕切ることに。たくさんの男たちがスリルを求めて集まるようになるが、やがてそのクラブは恐るべきテロ集団へと変貌していく……。「セブン」のコンビ、ブラピとフィンチャー監督が再び組んだ衝撃作。",
+       "runtime": 139,
+       "tagline": "危害、破壊、石鹸。",
+       "title": "ファイト・クラブ"
+      }
+     },
+     {
+      "iso_3166_1": "KR",
+      "iso_639_1": "ko",
+      "name": "한국어",
+      "english_name": "Korean",
+      "data": {
+       "homepage": "",
+       "overview": "반복되는 출장과 소비로 하루를 채우는 회사원은 심한 불면증에 시달리다가 환자들의 모임에서 감정을 쏟아내며 겨우 위안을 얻는다. 그러나 자신처럼 환자 행세를 하는 말라가 나타나자 그마저 불편해지고, 다시 공허한 생활 속에서 잠을 이루지 못한다. 비행기에서 만난 비누 판매원 타일러 더든은 세상의 규칙을 가볍게 비웃는 태도로 그에게 낯선 자극을 준다. 집이 폭발해 모든 것을 잃은 날 타일러를 찾아간 그는 함께 살게 되는 대신 자신을 때려보라는 이상한 부탁을 받는다. 두 남자의 맨주먹 싸움은 구경하던 이들을 끌어들이고, 술집 지하에는 일상의 분노를 쏟아내는 비밀 모임이 생긴다. 몸의 통증에서 살아 있다는 감각을 찾기 시작한 그는 이 모임이 어디까지 커질지 미처 가늠하지 못한다.",
+       "runtime": 0,
+       "tagline": "내 안의 두려움과 마주하라",
+       "title": "파이트 클럽"
+      }
+     },
+     {
+      "iso_3166_1": "TW",
+      "iso_639_1": "tw",
+      "name": "",
+      "english_name": "Twi",
+      "data": {
+       "homepage": "",
+       "overview": "",
+       "runtime": 0,
+       "tagline": "",
+       "title": ""
+      }
+     },
+     {
+      "iso_3166_1": "TW",
+      "iso_639_1": "zh",
+      "name": "汉语",
+      "english_name": "Chinese",
+      "data": {
+       "homepage": "",
+       "overview": "傑克是一個充滿中年危機意識的人，憎恨自己的生活及一切，患有嚴重的失眠症，為了接觸人群，常常參加各種團體諮詢會。在某一個諮詢會上，傑克遇上了神秘又迷人的瑪拉；在一次旅行中，傑克在飛機上遇到賣肥皂的商人－泰勒，兩人因緣際會地成了好友，並開始創建了「鬥陣俱樂部」：一個不戴護具而互毆陌生人的聚會，宗旨在發洩。  泰勒跟瑪拉逐漸曖昧關係讓傑克忌妒。同時「鬥陣俱樂部」成了全國性的地下大組織，所有成員都將泰勒視為教父。傑克對於泰勒的瘋狂越來越無法忍受，此時成員發起暴動......一切的局勢都是始料未及，他該如何解決這混亂的現狀？將會瘋狂成什麼樣子？",
+       "runtime": 0,
+       "tagline": "",
+       "title": "鬥陣俱樂部"
+      }
+     },
+     {
+      "iso_3166_1": "HK",
+      "iso_639_1": "zh",
+      "name": "汉语",
+      "english_name": "Chinese",
+      "data": {
+       "homepage": "",
+       "overview": "愛德華諾頓飾演一位失眠病患者，讀完大學，找到一份工作，然後買屋，過著沉悶痛苦的刻板生活。直到遇上肥皂推銷員畢彼特，扭轉了他的命運。畢彼特深信自我進步是弱者的行為，只有自我毀滅才活得有價值。他們組成「搏擊會」，會員互相毆打致頭破血流，尋求「真正的生活意義」，並集結，自行重整社會秩序。直至畢彼特癒見走火入魔，終引發出愛德華一段聲嘶力竭的掙紮。",
+       "runtime": 0,
+       "tagline": "",
+       "title": "搏擊會"
+      }
+     }
+    ]
+   },
+   "release_dates": {
+    "results": [
+     {
+      "iso_3166_1": "FR",
+      "release_dates": [
+       {
+        "certification": "",
+        "descriptors": [],
+        "iso_639_1": "",
+        "note": "Re-release",
+        "release_date": "2019-05-15T00:00:00.000Z",
+        "type": 2
+       },
+       {
+        "certification": "16",
+        "descriptors": [],
+        "iso_639_1": "",
+        "note": "",
+        "release_date": "1999-11-10T00:00:00.000Z",
+        "type": 3
+       },
+       {
+        "certification": "16",
+        "descriptors": [],
+        "iso_639_1": "",
+        "note": "",
+        "release_date": "2011-09-08T00:00:00.000Z",
+        "type": 4
+       },
+       {
+        "certification": "18",
+        "descriptors": [],
+        "iso_639_1": "",
+        "note": "Prime Video",
+        "release_date": "2019-07-18T00:00:00.000Z",
+        "type": 4
+       },
+       {
+        "certification": "16",
+        "descriptors": [],
+        "iso_639_1": "",
+        "note": "Netflix",
+        "release_date": "2021-10-01T00:00:00.000Z",
+        "type": 4
+       },
+       {
+        "certification": "",
+        "descriptors": [],
+        "iso_639_1": "",
+        "note": "Disney+",
+        "release_date": "2021-12-31T00:00:00.000Z",
+        "type": 4
+       },
+       {
+        "certification": "16",
+        "descriptors": [],
+        "iso_639_1": "",
+        "note": "DVD",
+        "release_date": "2000-11-15T00:00:00.000Z",
+        "type": 5
+       },
+       {
+        "certification": "16",
+        "descriptors": [],
+        "iso_639_1": "",
+        "note": "Blu-ray",
+        "release_date": "2009-11-25T00:00:00.000Z",
+        "type": 5
+       },
+       {
+        "certification": "16",
+        "descriptors": [],
+        "iso_639_1": "fr",
+        "note": "Canal+ Grand Écran",
+        "release_date": "2026-06-03T00:00:00.000Z",
+        "type": 6
+       }
+      ]
+     },
+     {
+      "iso_3166_1": "GB",
+      "release_dates": [
+       {
+        "certification": "15",
+        "descriptors": [],
+        "iso_639_1": "",
+        "note": "25th Anniversary re-release",
+        "release_date": "2024-03-15T00:00:00.000Z",
+        "type": 2
+       },
+       {
+        "certification": "18",
+        "descriptors": [],
+        "iso_639_1": "",
+        "note": "",
+        "release_date": "1999-11-12T00:00:00.000Z",
+        "type": 3
+       },
+       {
+        "certification": "18",
+        "descriptors": [],
+        "iso_639_1": "",
+        "note": "Blu-ray",
+        "release_date": "2009-11-25T00:00:00.000Z",
+        "type": 5
+       },
+       {
+        "certification": "18",
+        "descriptors": [],
+        "iso_639_1": "",
+        "note": "DVD",
+        "release_date": "2004-04-18T00:00:00.000Z",
+        "type": 5
+       },
+       {
+        "certification": "18",
+        "descriptors": [],
+        "iso_639_1": "",
+        "note": "4k Ultra HD",
+        "release_date": "2026-05-18T00:00:00.000Z",
+        "type": 5
+       }
+      ]
+     },
+     {
+      "iso_3166_1": "HK",
+      "release_dates": [
+       {
+        "certification": "IIB",
+        "descriptors": [],
+        "iso_639_1": "",
+        "note": "",
+        "release_date": "1999-11-11T00:00:00.000Z",
+        "type": 3
+       }
+      ]
+     },
+     {
+      "iso_3166_1": "JP",
+      "release_dates": [
+       {
+        "certification": "PG12 ",
+        "descriptors": [],
+        "iso_639_1": "",
+        "note": "",
+        "release_date": "1999-12-11T00:00:00.000Z",
+        "type": 3
+       }
+      ]
+     },
+     {
+      "iso_3166_1": "KR",
+      "release_dates": [
+       {
+        "certification": "19",
+        "descriptors": [],
+        "iso_639_1": "",
+        "note": "",
+        "release_date": "1999-11-13T00:00:00.000Z",
+        "type": 3
+       }
+      ]
+     }
+    ]
+   },
+   "external_ids": {
+    "imdb_id": "tt0137523",
+    "wikidata_id": "Q190050",
+    "facebook_id": "FightClub",
+    "instagram_id": null,
+    "twitter_id": null
+   }
+  },
+  "tmdb/not_found": {
+   "status_code": 34,
+   "status_message": "The resource you requested could not be found.",
+   "success": false
+  },
+  "tmdb/search_movie_fight_club": {
+   "page": 1,
+   "results": [
+    {
+     "adult": false,
+     "backdrop_path": "/c6OLXfKAk5BKeR6broC8pYiCquX.jpg",
+     "genre_ids": [
+      18,
+      53
+     ],
+     "id": 550,
+     "title": "搏击俱乐部",
+     "original_language": "en",
+     "original_title": "Fight Club",
+     "overview": "杰克( 爱德华·诺顿 Edward Norton 饰)是一个充满中年危机意识的人",
+     "popularity": 41.8583,
+     "poster_path": "/qkrH7rjYKU4KOwwIl6wF6H3ISvm.jpg",
+     "release_date": "1999-10-15",
+     "softcore": false,
+     "video": false,
+     "vote_average": 8.438,
+     "vote_count": 33551
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/nlDmuxSjJS1Fi2FgVToPm9ytm5S.jpg",
+     "genre_ids": [
+      28,
+      18,
+      53
+     ],
+     "id": 1213076,
+     "title": "Fight Club",
+     "original_language": "ta",
+     "original_title": "Fight Club",
+     "overview": "",
+     "popularity": 1.1686,
+     "poster_path": "/1h6t9nCYVWOLRskB35K51payMok.jpg",
+     "release_date": "2023-12-15",
+     "softcore": false,
+     "video": false,
+     "vote_average": 6.5,
+     "vote_count": 18
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/cHnWx0QoVvtSNkDUpYcM9CXJhV8.jpg",
+     "genre_ids": [
+      28
+     ],
+     "id": 347807,
+     "title": "Fight Club: Members Only",
+     "original_language": "hi",
+     "original_title": "Fight Club: Members Only",
+     "overview": "",
+     "popularity": 1.1,
+     "poster_path": "/aXFmWfWYCCxQTkCn7K86RvDiMHZ.jpg",
+     "release_date": "2006-02-17",
+     "softcore": false,
+     "video": false,
+     "vote_average": 6.1,
+     "vote_count": 29
+    },
+    {
+     "adult": false,
+     "backdrop_path": null,
+     "genre_ids": [],
+     "id": 883656,
+     "title": "GCW Fight Club",
+     "original_language": "en",
+     "original_title": "GCW Fight Club",
+     "overview": "",
+     "popularity": 0.6918,
+     "poster_path": "/a9RWdhRLyx3BqCjlwmZJHXyeMkR.jpg",
+     "release_date": "2021-10-09",
+     "softcore": false,
+     "video": true,
+     "vote_average": 7.6,
+     "vote_count": 22
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/bWCmBgmrlQdjwbbIAX54hLmBiJ5.jpg",
+     "genre_ids": [
+      28,
+      18
+     ],
+     "id": 1656143,
+     "title": "MDK Fight Club 2026",
+     "original_language": "en",
+     "original_title": "MDK Fight Club 2026",
+     "overview": "",
+     "popularity": 0.4571,
+     "poster_path": "/57GFzMWz4MxDl6OlNa7A9Xa8oeZ.jpg",
+     "release_date": "2026-04-17",
+     "softcore": false,
+     "video": false,
+     "vote_average": 7.0,
+     "vote_count": 1
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/2Orc4w8jM6IKnKmiFA5wirfsib5.jpg",
+     "genre_ids": [
+      28
+     ],
+     "id": 1783244,
+     "title": "RISE FIGHT CLUB",
+     "original_language": "ja",
+     "original_title": "RISE FIGHT CLUB",
+     "overview": "",
+     "popularity": 0.2886,
+     "poster_path": null,
+     "release_date": "2023-11-19",
+     "softcore": false,
+     "video": true,
+     "vote_average": 0.0,
+     "vote_count": 0
+    }
+   ],
+   "total_pages": 4,
+   "total_results": 66
+  },
+  "tmdb/tv_1396": {
+   "adult": false,
+   "backdrop_path": "/tsRy63Mu5cu8etL1X7ZLyf7UP1M.jpg",
+   "created_by": [
+    {
+     "id": 66633,
+     "credit_id": "52542286760ee31328001a7b",
+     "name": "文斯·吉利根",
+     "original_name": "Vince Gilligan",
+     "gender": 2,
+     "profile_path": "/wJIxATESjzsjSgvRhVavOmdamXc.jpg"
+    }
+   ],
+   "episode_run_time": [],
+   "first_air_date": "2008-01-20",
+   "genres": [
+    {
+     "id": 18,
+     "name": "剧情"
+    },
+    {
+     "id": 80,
+     "name": "犯罪"
+    }
+   ],
+   "homepage": "https://www.sonypictures.com/tv/breakingbad",
+   "id": 1396,
+   "in_production": false,
+   "languages": [
+    "en",
+    "de",
+    "es"
+   ],
+   "last_air_date": "2013-09-29",
+   "last_episode_to_air": {
+    "id": 62161,
+    "name": "安魂曲",
+    "air_date": "2013-09-29",
+    "episode_number": 16,
+    "season_number": 5
+   },
+   "name": "绝命毒师",
+   "next_episode_to_air": null,
+   "networks": [
+    {
+     "id": 174,
+     "logo_path": "/pmvRmATOCaDykE6JrVoeYxlFHw3.png",
+     "name": "AMC",
+     "origin_country": "US"
+    }
+   ],
+   "number_of_episodes": 62,
+   "number_of_seasons": 5,
+   "origin_country": [
+    "US"
+   ],
+   "original_language": "en",
+   "original_name": "Breaking Bad",
+   "overview": "高中化学教师沃尔特·怀特被诊断患有晚期癌症，为保障家人经济生活，他与学生杰西制毒贩毒，并逐渐坠落至万劫不复的深渊。",
+   "popularity": 460.2808,
+   "poster_path": "/rqliuvX7NdknSHu5qaSDfESplQi.jpg",
+   "production_companies": [
+    {
+     "id": 11073,
+     "logo_path": "/wHs44fktdoj6c378ZbSWfzKsM2Z.png",
+     "name": "Sony Pictures Television",
+     "origin_country": "US"
+    },
+    {
+     "id": 33742,
+     "logo_path": "/2jdh2sEa0R6y6uT0F7g0IgA2WO8.png",
+     "name": "High Bridge Productions",
+     "origin_country": "US"
+    }
+   ],
+   "production_countries": [
+    {
+     "iso_3166_1": "US",
+     "name": "United States"
+    }
+   ],
+   "seasons": [
+    {
+     "air_date": "2009-02-17",
+     "episode_count": 9,
+     "id": 3577,
+     "name": "特别篇",
+     "overview": "",
+     "poster_path": "/ikBSCmgG5Z4jequUUAjKpf1QG3T.jpg",
+     "season_number": 0,
+     "vote_average": 0.0
+    },
+    {
+     "air_date": "2008-01-20",
+     "episode_count": 7,
+     "id": 3572,
+     "name": "第 1 季",
+     "overview": "高中化学老师沃尔特·怀特被诊断出癌症晚期，为了保证家人未来的生计，他决定制作并贩卖冰毒。",
+     "poster_path": "/91EIXdWxmp2mHNRsSuDW3WyDJLj.jpg",
+     "season_number": 1,
+     "vote_average": 8.4
+    },
+    {
+     "air_date": "2009-03-08",
+     "episode_count": 13,
+     "id": 3573,
+     "name": "第 2 季",
+     "overview": "贩卖冰毒的沃尔特老师在毒品交易中越陷越深，这引起了竞争对手的注意并使他在缉毒局的小舅子陷入危险中。",
+     "poster_path": "/zMO024gJxKhTJfWqM0XTYd3SgKj.jpg",
+     "season_number": 2,
+     "vote_average": 8.5
+    },
+    {
+     "air_date": "2010-03-21",
+     "episode_count": 13,
+     "id": 3575,
+     "name": "第 3 季",
+     "overview": "沃尔特·怀特的身体状态不佳，但为了家庭，他选择继续小心谨慎地制造冰毒。",
+     "poster_path": "/sI8Y8JyFchO81Mopd6jWUOmE6so.jpg",
+     "season_number": 3,
+     "vote_average": 8.4
+    },
+    {
+     "air_date": "2011-07-17",
+     "episode_count": 13,
+     "id": 3576,
+     "name": "第 4 季",
+     "overview": "沃尔特·怀特现在正想尽一切办法蒙骗毒品大佬古斯·福林。",
+     "poster_path": "/qOHqEcBtFBDSVdCPwurBfMeQ1CX.jpg",
+     "season_number": 4,
+     "vote_average": 8.6
+    },
+    {
+     "air_date": "2012-07-15",
+     "episode_count": 16,
+     "id": 3578,
+     "name": "第 5 季",
+     "overview": "“作恶”已不单单是一种行为，随着沃尔特在毒品王国里越做越大，越陷越深，已危害到一切，包括他周围的每一个人。",
+     "poster_path": "/jgGEGFH1Ttkj8xJj9XaBjaOqhfu.jpg",
+     "season_number": 5,
+     "vote_average": 8.9
+    }
+   ],
+   "softcore": false,
+   "spoken_languages": [
+    {
+     "english_name": "English",
+     "iso_639_1": "en",
+     "name": "English"
+    },
+    {
+     "english_name": "German",
+     "iso_639_1": "de",
+     "name": "Deutsch"
+    },
+    {
+     "english_name": "Spanish",
+     "iso_639_1": "es",
+     "name": "Español"
+    }
+   ],
+   "status": "Ended",
+   "tagline": "改变这个方程。",
+   "type": "Scripted",
+   "vote_average": 9.0,
+   "vote_count": 19293,
+   "images": {
+    "backdrops": [
+     {
+      "aspect_ratio": 1.778,
+      "height": 2160,
+      "iso_3166_1": "CN",
+      "iso_639_1": "zh",
+      "file_path": "/2TAZVsYn5mEMz4A48JnKwXnOOPs.jpg",
+      "vote_average": 0.0,
+      "vote_count": 0,
+      "width": 3840
+     }
+    ],
+    "logos": [
+     {
+      "aspect_ratio": 1.431,
+      "height": 1377,
+      "iso_3166_1": "CN",
+      "iso_639_1": "zh",
+      "file_path": "/8O0ehztG7GaNRFmx9amxsgDto5e.png",
+      "vote_average": 3.334,
+      "vote_count": 1,
+      "width": 1970
+     },
+     {
+      "aspect_ratio": 1.394,
+      "height": 525,
+      "iso_3166_1": "TW",
+      "iso_639_1": "zh",
+      "file_path": "/7IwMlKJHo7fAtxiGw8LaA5tvpYD.png",
+      "vote_average": 2.278,
+      "vote_count": 3,
+      "width": 732
+     },
+     {
+      "aspect_ratio": 1.45,
+      "height": 2240,
+      "iso_3166_1": "CN",
+      "iso_639_1": "zh",
+      "file_path": "/5kbgeR3j8cATmYceVZ2NoOUX3Yh.png",
+      "vote_average": 2.278,
+      "vote_count": 3,
+      "width": 3248
+     }
+    ],
+    "posters": [
+     {
+      "aspect_ratio": 0.667,
+      "height": 3000,
+      "iso_3166_1": "TW",
+      "iso_639_1": "zh",
+      "file_path": "/bSldznJEjkeojc5dzjLvlukqVEU.jpg",
+      "vote_average": 5.25,
+      "vote_count": 18,
+      "width": 2000
+     },
+     {
+      "aspect_ratio": 0.667,
+      "height": 3000,
+      "iso_3166_1": "SG",
+      "iso_639_1": "zh",
+      "file_path": "/9tfFl11jL5fBA2qtxRxro7yW8Fh.jpg",
+      "vote_average": 4.818,
+      "vote_count": 22,
+      "width": 2000
+     },
+     {
+      "aspect_ratio": 0.667,
+      "height": 3000,
+      "iso_3166_1": "SG",
+      "iso_639_1": "zh",
+      "file_path": "/wTAGMiCJC7HCKfbKrKJZfdD15w.jpg",
+      "vote_average": 3.334,
+      "vote_count": 1,
+      "width": 2000
+     }
+    ]
+   },
+   "credits": {
+    "cast": [
+     {
+      "adult": false,
+      "gender": 2,
+      "id": 17419,
+      "known_for_department": "Acting",
+      "name": "布莱恩·克兰斯顿",
+      "original_name": "Bryan Cranston",
+      "popularity": 4.1922,
+      "profile_path": "/kNyTXGkiSP8W4Gs60hF7UoxZnWN.jpg",
+      "character": "Walter White",
+      "credit_id": "52542282760ee313280017f9",
+      "order": 0
+     },
+     {
+      "adult": false,
+      "gender": 2,
+      "id": 84497,
+      "known_for_department": "Acting",
+      "name": "亚伦·保尔",
+      "original_name": "Aaron Paul",
+      "popularity": 3.4729,
+      "profile_path": "/8Ac9uuoYwZoYVAIJfRLzzLsGGJn.jpg",
+      "character": "Jesse Pinkman",
+      "credit_id": "52542282760ee31328001845",
+      "order": 1
+     },
+     {
+      "adult": false,
+      "gender": 1,
+      "id": 134531,
+      "known_for_department": "Acting",
+      "name": "安娜·冈",
+      "original_name": "Anna Gunn",
+      "popularity": 4.0693,
+      "profile_path": "/adppyeu1a4REN3khtgmXusrapFi.jpg",
+      "character": "Skyler White",
+      "credit_id": "52542282760ee3132800181b",
+      "order": 2
+     }
+    ],
+    "crew": [
+     {
+      "adult": false,
+      "gender": 2,
+      "id": 24951,
+      "known_for_department": "Production",
+      "name": "皮特·古尔德",
+      "original_name": "Peter Gould",
+      "popularity": 1.406,
+      "profile_path": "/a2dJSpUiXQ2NAxqSzztr6WsnhOJ.jpg",
+      "credit_id": "67ac7225f85f19913a9b8a2d",
+      "department": "Production",
+      "job": "Co-Executive Producer"
+     },
+     {
+      "adult": false,
+      "gender": 2,
+      "id": 103009,
+      "known_for_department": "Writing",
+      "name": "托马斯·施纳泽",
+      "original_name": "Thomas Schnauz",
+      "popularity": 1.1365,
+      "profile_path": "/uMz5wsgv6QQAgFI809SgCCbwYn9.jpg",
+      "credit_id": "67ac7024f71a3783e1bb4ea5",
+      "department": "Production",
+      "job": "Co-Executive Producer"
+     }
+    ]
+   },
+   "alternative_titles": {
+    "results": [
+     {
+      "iso_3166_1": "US",
+      "title": "BB",
+      "type": "abbreviation"
+     },
+     {
+      "iso_3166_1": "US",
+      "title": "BrBa",
+      "type": "abbreviation"
+     }
+    ]
+   },
+   "translations": {
+    "translations": [
+     {
+      "iso_3166_1": "US",
+      "iso_639_1": "en",
+      "name": "English",
+      "english_name": "English",
+      "data": {
+       "name": "",
+       "overview": "Walter White, a New Mexico chemistry teacher, is diagnosed with Stage III cancer and given a prognosis of only two years left to live. He becomes filled with a sense of fearlessness and an unrelenting desire to secure his family's financial future at any cost as he enters the dangerous world of drugs and crime.",
+       "homepage": "",
+       "tagline": "Change the equation."
+      }
+     },
+     {
+      "iso_3166_1": "FR",
+      "iso_639_1": "fr",
+      "name": "français",
+      "english_name": "French",
+      "data": {
+       "name": "",
+       "overview": "Un professeur de chimie atteint d'un cancer s'associe à un ancien élève pour fabriquer et vendre de la méthamphétamine afin d'assurer l'avenir financier de sa famille.",
+       "homepage": "",
+       "tagline": "Souviens-toi de mon nom."
+      }
+     },
+     {
+      "iso_3166_1": "CN",
+      "iso_639_1": "zh",
+      "name": "汉语",
+      "english_name": "Chinese",
+      "data": {
+       "name": "绝命毒师",
+       "overview": "高中化学教师沃尔特·怀特被诊断患有晚期癌症，为保障家人经济生活，他与学生杰西制毒贩毒，并逐渐坠落至万劫不复的深渊。",
+       "homepage": "",
+       "tagline": "改变这个方程。"
+      }
+     },
+     {
+      "iso_3166_1": "KR",
+      "iso_639_1": "ko",
+      "name": "한국어",
+      "english_name": "Korean",
+      "data": {
+       "name": "브레이킹 배드",
+       "overview": "2008년 1월 AMC에서 방영을 시작한 범죄 스릴러. Breaking Bad는 막가기를 뜻하는 미국 남부 지방의 속어이다. 한때 노벨화학상까지 바라 볼 정도로 뛰어난 과학자였던 고등학교 화학 교사 월터 화이트는 자신의 50세 생일 날에 폐암 3기 진단을 받는다. 어느 날 동서와 함께 마약 단속 현장을 참관한 그는 현장에서 달아나는 옛 제자 제시를 발견한다. 뇌성마비에 걸린 고등학생 아들과 임신한 아내를 위해 제시에게 동업을 제의한 월터는 자신의 화학지식을 이용해 전례없는 고순도 고품질의 메스암페타민을 제조한다.",
+       "homepage": "",
+       "tagline": ""
+      }
+     },
+     {
+      "iso_3166_1": "JP",
+      "iso_639_1": "ja",
+      "name": "日本語",
+      "english_name": "Japanese",
+      "data": {
+       "name": "ブレイキング・バッド",
+       "overview": "家族に金を残したい―。ガンで余命宣告された冴えない高校の化学教師が、元教え子と組みドラッグ精製と売買に手を染める。",
+       "homepage": "",
+       "tagline": "私の名は…"
+      }
+     },
+     {
+      "iso_3166_1": "TW",
+      "iso_639_1": "zh",
+      "name": "汉语",
+      "english_name": "Chinese",
+      "data": {
+       "name": "絕命毒師",
+       "overview": "一名即將死於癌症的高中化學老師與他過去的學生一起合作，透過製造及販賣冰毒保障他家人的未來。",
+       "homepage": "",
+       "tagline": "改變方程式。"
+      }
+     },
+     {
+      "iso_3166_1": "HK",
+      "iso_639_1": "zh",
+      "name": "汉语",
+      "english_name": "Chinese",
+      "data": {
+       "name": "絕命毒師",
+       "overview": "一位化學老師為了養家餬口，冒險深入毒品的世界。這部影集氣氛緊張，由布萊恩·克雷斯頓、亞倫·保羅、安娜·古恩主演。",
+       "homepage": "",
+       "tagline": ""
+      }
+     },
+     {
+      "iso_3166_1": "SG",
+      "iso_639_1": "zh",
+      "name": "汉语",
+      "english_name": "Chinese",
+      "data": {
+       "name": "绝命毒师",
+       "overview": "一位患有晚期肺癌的高中化学老师为了保证家人未来的生计，决定和以前的学生联手制作并贩卖冰毒。",
+       "homepage": "",
+       "tagline": ""
+      }
+     }
+    ]
+   },
+   "content_ratings": {
+    "results": [
+     {
+      "descriptors": [],
+      "iso_3166_1": "GB",
+      "rating": "18"
+     },
+     {
+      "descriptors": [],
+      "iso_3166_1": "US",
+      "rating": "TV-MA"
+     },
+     {
+      "descriptors": [],
+      "iso_3166_1": "FR",
+      "rating": "16"
+     },
+     {
+      "descriptors": [],
+      "iso_3166_1": "KR",
+      "rating": "19"
+     },
+     {
+      "descriptors": [],
+      "iso_3166_1": "SG",
+      "rating": "M18"
+     }
+    ]
+   },
+   "external_ids": {
+    "imdb_id": "tt0903747",
+    "freebase_mid": "/m/03d34x8",
+    "freebase_id": "/en/breaking_bad",
+    "tvdb_id": 81189,
+    "tvrage_id": 18164,
+    "wikidata_id": "Q1079",
+    "facebook_id": "BreakingBad",
+    "instagram_id": "breakingbad",
+    "twitter_id": "BreakingBad"
+   },
+   "episode_groups": {
+    "results": [
+     {
+      "description": "Seasons grouped as they appear on DVD, as well as paid video-on-demand services, such as Prime Video and YouTube.",
+      "episode_count": 62,
+      "group_count": 6,
+      "id": "69f50757054263b7bc87e32a",
+      "name": "DVD / PVOD",
+      "network": null,
+      "type": 3
+     }
+    ]
+   }
+  }
+ },
+ "scenarios": [
+  {
+   "name": "recognize_movie_classified",
+   "routes": [
+    {
+     "host": "api.themoviedb.org",
+     "path": "/3/search/movie",
+     "responses": [
+      {
+       "status": 200,
+       "material": "tmdb/search_movie_fight_club"
+      }
+     ],
+     "params": {
+      "query": "Fight Club",
+      "year": "1999"
+     }
+    },
+    {
+     "host": "api.themoviedb.org",
+     "path": "/3/movie/550",
+     "responses": [
+      {
+       "status": 200,
+       "material": "tmdb/movie_550"
+      }
+     ]
+    }
+   ],
+   "calls": [
+    {
+     "target": "classification_policy",
+     "policy": {
+      "schema_version": 2,
+      "revision": 8,
+      "categories": [
+       {
+        "id": "movie.animation",
+        "media_type": "电影",
+        "name": "动画电影",
+        "path": [
+         "动画电影"
+        ]
+       },
+       {
+        "id": "movie.chinese",
+        "media_type": "电影",
+        "name": "华语电影",
+        "path": [
+         "华语电影"
+        ]
+       },
+       {
+        "id": "movie.foreign",
+        "media_type": "电影",
+        "name": "外语电影",
+        "path": [
+         "外语电影"
+        ],
+        "labels": [
+         "foreign"
+        ]
+       },
+       {
+        "id": "movie.uncategorized",
+        "media_type": "电影",
+        "name": "未分类",
+        "path": [
+         "未分类"
+        ]
+       },
+       {
+        "id": "tv.anime",
+        "media_type": "电视剧",
+        "name": "日番",
+        "path": [
+         "动漫",
+         "日番"
+        ]
+       },
+       {
+        "id": "tv.cn",
+        "media_type": "电视剧",
+        "name": "国产剧",
+        "path": [
+         "国产剧"
+        ]
+       },
+       {
+        "id": "tv.western",
+        "media_type": "电视剧",
+        "name": "欧美剧",
+        "path": [
+         "欧美剧"
+        ]
+       },
+       {
+        "id": "tv.uncategorized",
+        "media_type": "电视剧",
+        "name": "未分类",
+        "path": [
+         "未分类"
+        ]
+       },
+       {
+        "id": "tv.off",
+        "media_type": "电视剧",
+        "name": "停用",
+        "path": [
+         "停用"
+        ],
+        "enabled": false
+       }
+      ],
+      "rules": [
+       {
+        "id": "movie.anim",
+        "name": "movie.anim",
+        "kind": "category",
+        "media_types": [
+         "电影"
+        ],
+        "when": {
+         "field": "media.genre_keys",
+         "operator": "contains_any",
+         "value": [
+          "animation"
+         ]
+        },
+        "target": {
+         "category_id": "movie.animation",
+         "labels": []
+        }
+       },
+       {
+        "id": "movie.drama.us",
+        "name": "movie.drama.us",
+        "kind": "category",
+        "media_types": [
+         "电影"
+        ],
+        "when": {
+         "all": [
+          {
+           "field": "media.genre_keys",
+           "operator": "contains_any",
+           "value": [
+            "drama"
+           ]
+          },
+          {
+           "field": "media.countries",
+           "operator": "contains_any",
+           "value": [
+            "US"
+           ]
+          }
+         ]
+        },
+        "target": {
+         "category_id": "movie.foreign",
+         "labels": [
+          "drama"
+         ]
+        }
+       },
+       {
+        "id": "tv.us",
+        "name": "tv.us",
+        "kind": "category",
+        "media_types": [
+         "电视剧"
+        ],
+        "when": {
+         "field": "media.countries",
+         "operator": "contains_any",
+         "value": [
+          "US"
+         ]
+        },
+        "target": {
+         "category_id": "tv.western",
+         "labels": []
+        }
+       },
+       {
+        "id": "label.network",
+        "name": "label.network",
+        "kind": "label",
+        "media_types": [
+         "电视剧"
+        ],
+        "when": {
+         "field": "media.networks",
+         "operator": "contains_any",
+         "value": [
+          "AMC"
+         ]
+        },
+        "target": {
+         "category_id": null,
+         "labels": [
+          "amc"
+         ]
+        }
+       }
+      ],
+      "fallbacks": {
+       "电影": "movie.uncategorized",
+       "电视剧": "tv.uncategorized"
+      },
+      "enrichment_mode": "enrich_missing"
+     }
+    },
+    {
+     "target": "recognize_by_meta",
+     "meta": {
+      "title": "Fight.Club.1999.1080p.BluRay.x264-WiKi"
+     }
+    },
+    {
+     "target": "recognize_media",
+     "meta": null,
+     "media_source": "themoviedb",
+     "media_id": "550",
+     "mtype": "电影"
+    }
+   ],
+   "requests": [
+    {
+     "connect": "api.themoviedb.org:443",
+     "method": "GET",
+     "path": "/3/search/movie",
+     "query": "api_key=00000000000000000000000000000000&query=Fight%20Club&page=1&year=1999&language=zh",
+     "headers": {
+      "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36",
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "accept": "*/*"
+     },
+     "route": 0,
+     "response": 0
+    },
+    {
+     "connect": "api.themoviedb.org:443",
+     "method": "GET",
+     "path": "/3/movie/550",
+     "query": "api_key=00000000000000000000000000000000&append_to_response=images,credits,alternative_titles,translations,release_dates,external_ids&language=zh",
+     "headers": {
+      "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36",
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "accept": "*/*"
+     },
+     "route": 1,
+     "response": 0
+    }
+   ],
+   "results": [
+    {
+     "value": null
+    },
+    {
+     "value": {
+      "media": {
+       "media_source": "themoviedb",
+       "media_id": "550",
+       "scrape_source": null,
+       "type": "电影",
+       "title": "搏击俱乐部",
+       "en_title": "Fight Club",
+       "hk_title": "搏擊會",
+       "tw_title": "",
+       "sg_title": "Fight Club",
+       "year": "1999",
+       "season": null,
+       "tmdb_id": 550,
+       "imdb_id": "tt0137523",
+       "tvdb_id": null,
+       "douban_id": null,
+       "bangumi_id": null,
+       "anilist_id": null,
+       "anidb_id": null,
+       "collection_id": null,
+       "original_language": "en",
+       "original_title": "Fight Club",
+       "release_date": "1999-10-15",
+       "backdrop_path": "https://image.tmdb.org/t/p/original/c6OLXfKAk5BKeR6broC8pYiCquX.jpg",
+       "poster_path": "https://image.tmdb.org/t/p/original/qkrH7rjYKU4KOwwIl6wF6H3ISvm.jpg",
+       "logo_path": null,
+       "logo_language": null,
+       "vote_average": 8.4,
+       "overview": "杰克( 爱德华·诺顿 Edward Norton 饰)是一个充满中年危机意识的人，他非常憎恨自己的生活及一切，再加上他患有严重的失眠症，所以他常常参加各种团体咨",
+       "genre_ids": [
+        18,
+        53
+       ],
+       "names": [
+        "搏击会",
+        "鬥陣俱樂部",
+        "搏击俱乐部",
+        "ファイト・クラブ",
+        "파이트 클럽",
+        "搏擊會"
+       ],
+       "seasons": {},
+       "season_info": [],
+       "season_years": {},
+       "category": "外语电影",
+       "library_category": "外语电影",
+       "metadata_category": "",
+       "classification": {
+        "recommended": {
+         "category_id": "movie.foreign",
+         "category_path": [
+          "外语电影"
+         ],
+         "rule_id": "movie.drama.us",
+         "source": "automatic"
+        },
+        "effective": {
+         "category_id": "movie.foreign",
+         "category_path": [
+          "外语电影"
+         ],
+         "rule_id": "movie.drama.us",
+         "source": "automatic"
+        },
+        "labels": [
+         "foreign",
+         "drama"
+        ],
+        "policy_revision": 8,
+        "state": "complete"
+       },
+       "classification_facts": {},
+       "tmdb_info": null,
+       "douban_info": null,
+       "directors": [],
+       "actors": [
+        {
+         "adult": false,
+         "gender": 2,
+         "id": 819,
+         "known_for_department": "Acting",
+         "name": "爱德华·诺顿",
+         "original_name": "Edward Norton",
+         "popularity": 7.3824,
+         "profile_path": "/8nytsqL59SFJTVYVrN72k6qkGgJ.jpg",
+         "cast_id": 4,
+         "character": "Narrator",
+         "credit_id": "52fe4250c3a36847f80149f3",
+         "order": 0
+        },
+        {
+         "adult": false,
+         "gender": 2,
+         "id": 287,
+         "known_for_department": "Acting",
+         "name": "布拉德·皮特",
+         "original_name": "Brad Pitt",
+         "popularity": 10.333,
+         "profile_path": "/ajNaPmXVVMJFg9GWmu6MJzTaXdV.jpg",
+         "cast_id": 5,
+         "character": "Tyler Durden",
+         "credit_id": "52fe4250c3a36847f80149f7",
+         "order": 1
+        },
+        {
+         "adult": false,
+         "gender": 1,
+         "id": 1283,
+         "known_for_department": "Acting",
+         "name": "海伦娜·伯翰·卡特",
+         "original_name": "Helena Bonham Carter",
+         "popularity": 4.061,
+         "profile_path": "/hJMbNSPJ2PCahsP3rNEU39C8GWU.jpg",
+         "cast_id": 285,
+         "character": "Marla Singer",
+         "credit_id": "631f0de8bd32090082733691",
+         "order": 2
+        }
+       ],
+       "adult": false,
+       "created_by": [],
+       "episode_run_time": [],
+       "genres": [
+        {
+         "id": 18,
+         "name": "剧情"
+        },
+        {
+         "id": 53,
+         "name": "惊悚"
+        }
+       ],
+       "first_air_date": null,
+       "homepage": null,
+       "languages": [],
+       "last_air_date": null,
+       "networks": [],
+       "number_of_episodes": null,
+       "number_of_seasons": null,
+       "origin_country": [
+        "US"
+       ],
+       "original_name": null,
+       "production_companies": [
+        {
+         "id": 711,
+         "logo_path": "/tEiIH5QesdheJmDAqQwvtN60727.png",
+         "name": "Fox 2000 Pictures",
+         "origin_country": "US"
+        },
+        {
+         "id": 508,
+         "logo_path": "/4sGWXoboEkWPphI6es6rTmqkCBh.png",
+         "name": "Regency Enterprises",
+         "origin_country": "US"
+        }
+       ],
+       "production_countries": [
+        {
+         "iso_3166_1": "DE",
+         "name": "Germany"
+        },
+        {
+         "iso_3166_1": "US",
+         "name": "United States"
+        }
+       ],
+       "spoken_languages": [
+        {
+         "english_name": "English",
+         "iso_639_1": "en",
+         "name": "English"
+        }
+       ],
+       "release_dates": [
+        {
+         "date": "2019-05-15T00:00:00.000Z",
+         "iso_code": "FR",
+         "note": "Re-release",
+         "type": 2
+        },
+        {
+         "date": "1999-11-10T00:00:00.000Z",
+         "iso_code": "FR",
+         "note": "",
+         "type": 3
+        },
+        {
+         "date": "2011-09-08T00:00:00.000Z",
+         "iso_code": "FR",
+         "note": "",
+         "type": 4
+        },
+        {
+         "date": "2019-07-18T00:00:00.000Z",
+         "iso_code": "FR",
+         "note": "Prime Video",
+         "type": 4
+        },
+        {
+         "date": "2021-10-01T00:00:00.000Z",
+         "iso_code": "FR",
+         "note": "Netflix",
+         "type": 4
+        },
+        {
+         "date": "2021-12-31T00:00:00.000Z",
+         "iso_code": "FR",
+         "note": "Disney+",
+         "type": 4
+        },
+        {
+         "date": "2000-11-15T00:00:00.000Z",
+         "iso_code": "FR",
+         "note": "DVD",
+         "type": 5
+        },
+        {
+         "date": "2009-11-25T00:00:00.000Z",
+         "iso_code": "FR",
+         "note": "Blu-ray",
+         "type": 5
+        },
+        {
+         "date": "2026-06-03T00:00:00.000Z",
+         "iso_code": "FR",
+         "note": "Canal+ Grand Écran",
+         "type": 6
+        },
+        {
+         "date": "2024-03-15T00:00:00.000Z",
+         "iso_code": "GB",
+         "note": "25th Anniversary re-release",
+         "type": 2
+        },
+        {
+         "date": "1999-11-12T00:00:00.000Z",
+         "iso_code": "GB",
+         "note": "",
+         "type": 3
+        },
+        {
+         "date": "2009-11-25T00:00:00.000Z",
+         "iso_code": "GB",
+         "note": "Blu-ray",
+         "type": 5
+        },
+        {
+         "date": "2004-04-18T00:00:00.000Z",
+         "iso_code": "GB",
+         "note": "DVD",
+         "type": 5
+        },
+        {
+         "date": "2026-05-18T00:00:00.000Z",
+         "iso_code": "GB",
+         "note": "4k Ultra HD",
+         "type": 5
+        },
+        {
+         "date": "1999-11-11T00:00:00.000Z",
+         "iso_code": "HK",
+         "note": "",
+         "type": 3
+        },
+        {
+         "date": "1999-12-11T00:00:00.000Z",
+         "iso_code": "JP",
+         "note": "",
+         "type": 3
+        },
+        {
+         "date": "1999-11-13T00:00:00.000Z",
+         "iso_code": "KR",
+         "note": "",
+         "type": 3
+        }
+       ],
+       "status": "Released",
+       "tagline": "搏击俱乐部的第一条规则是你不要谈论搏击俱乐部",
+       "vote_count": 33551,
+       "popularity": 41.8583,
+       "runtime": 139,
+       "next_episode_to_air": {},
+       "content_rating": null,
+       "episode_groups": [],
+       "episode_group": null,
+       "recognize_cache_hit": false,
+       "detail_link": "https://www.themoviedb.org/movie/550",
+       "title_year": "搏击俱乐部 (1999)"
+      },
+      "meta": {
+       "title": "Fight.Club.1999.1080p.BluRay.x264-WiKi",
+       "org_string": "Fight.Club.1999.1080p.BluRay.x264-WiKi",
+       "subtitle": null,
+       "type": "未知",
+       "cn_name": null,
+       "en_name": "Fight Club",
+       "original_name": "Fight Club",
+       "year": "1999",
+       "total_season": 0,
+       "begin_season": null,
+       "end_season": null,
+       "total_episode": 0,
+       "begin_episode": null,
+       "end_episode": null,
+       "media_source": null,
+       "media_id": null,
+       "episode_group": null,
+       "apply_words": [],
+       "name": "Fight Club"
+      }
+     }
+    },
+    {
+     "value": {
+      "media": {
+       "media_source": "themoviedb",
+       "media_id": "550",
+       "scrape_source": null,
+       "type": "电影",
+       "title": "搏击俱乐部",
+       "en_title": "Fight Club",
+       "hk_title": "搏擊會",
+       "tw_title": "",
+       "sg_title": "Fight Club",
+       "year": "1999",
+       "season": null,
+       "tmdb_id": 550,
+       "imdb_id": "tt0137523",
+       "tvdb_id": null,
+       "douban_id": null,
+       "bangumi_id": null,
+       "anilist_id": null,
+       "anidb_id": null,
+       "collection_id": null,
+       "original_language": "en",
+       "original_title": "Fight Club",
+       "release_date": "1999-10-15",
+       "backdrop_path": "https://image.tmdb.org/t/p/original/c6OLXfKAk5BKeR6broC8pYiCquX.jpg",
+       "poster_path": "https://image.tmdb.org/t/p/original/qkrH7rjYKU4KOwwIl6wF6H3ISvm.jpg",
+       "logo_path": null,
+       "logo_language": null,
+       "vote_average": 8.4,
+       "overview": "杰克( 爱德华·诺顿 Edward Norton 饰)是一个充满中年危机意识的人，他非常憎恨自己的生活及一切，再加上他患有严重的失眠症，所以他常常参加各种团体咨",
+       "genre_ids": [
+        18,
+        53
+       ],
+       "names": [
+        "搏击会",
+        "鬥陣俱樂部",
+        "搏击俱乐部",
+        "ファイト・クラブ",
+        "파이트 클럽",
+        "搏擊會"
+       ],
+       "seasons": {},
+       "season_info": [],
+       "season_years": {},
+       "category": "外语电影",
+       "library_category": "外语电影",
+       "metadata_category": "",
+       "classification": {
+        "recommended": {
+         "category_id": "movie.foreign",
+         "category_path": [
+          "外语电影"
+         ],
+         "rule_id": "movie.drama.us",
+         "source": "automatic"
+        },
+        "effective": {
+         "category_id": "movie.foreign",
+         "category_path": [
+          "外语电影"
+         ],
+         "rule_id": "movie.drama.us",
+         "source": "automatic"
+        },
+        "labels": [
+         "foreign",
+         "drama"
+        ],
+        "policy_revision": 8,
+        "state": "complete"
+       },
+       "classification_facts": {},
+       "tmdb_info": null,
+       "douban_info": null,
+       "directors": [],
+       "actors": [
+        {
+         "adult": false,
+         "gender": 2,
+         "id": 819,
+         "known_for_department": "Acting",
+         "name": "爱德华·诺顿",
+         "original_name": "Edward Norton",
+         "popularity": 7.3824,
+         "profile_path": "/8nytsqL59SFJTVYVrN72k6qkGgJ.jpg",
+         "cast_id": 4,
+         "character": "Narrator",
+         "credit_id": "52fe4250c3a36847f80149f3",
+         "order": 0
+        },
+        {
+         "adult": false,
+         "gender": 2,
+         "id": 287,
+         "known_for_department": "Acting",
+         "name": "布拉德·皮特",
+         "original_name": "Brad Pitt",
+         "popularity": 10.333,
+         "profile_path": "/ajNaPmXVVMJFg9GWmu6MJzTaXdV.jpg",
+         "cast_id": 5,
+         "character": "Tyler Durden",
+         "credit_id": "52fe4250c3a36847f80149f7",
+         "order": 1
+        },
+        {
+         "adult": false,
+         "gender": 1,
+         "id": 1283,
+         "known_for_department": "Acting",
+         "name": "海伦娜·伯翰·卡特",
+         "original_name": "Helena Bonham Carter",
+         "popularity": 4.061,
+         "profile_path": "/hJMbNSPJ2PCahsP3rNEU39C8GWU.jpg",
+         "cast_id": 285,
+         "character": "Marla Singer",
+         "credit_id": "631f0de8bd32090082733691",
+         "order": 2
+        }
+       ],
+       "adult": false,
+       "created_by": [],
+       "episode_run_time": [],
+       "genres": [
+        {
+         "id": 18,
+         "name": "剧情"
+        },
+        {
+         "id": 53,
+         "name": "惊悚"
+        }
+       ],
+       "first_air_date": null,
+       "homepage": null,
+       "languages": [],
+       "last_air_date": null,
+       "networks": [],
+       "number_of_episodes": null,
+       "number_of_seasons": null,
+       "origin_country": [
+        "US"
+       ],
+       "original_name": null,
+       "production_companies": [
+        {
+         "id": 711,
+         "logo_path": "/tEiIH5QesdheJmDAqQwvtN60727.png",
+         "name": "Fox 2000 Pictures",
+         "origin_country": "US"
+        },
+        {
+         "id": 508,
+         "logo_path": "/4sGWXoboEkWPphI6es6rTmqkCBh.png",
+         "name": "Regency Enterprises",
+         "origin_country": "US"
+        }
+       ],
+       "production_countries": [
+        {
+         "iso_3166_1": "DE",
+         "name": "Germany"
+        },
+        {
+         "iso_3166_1": "US",
+         "name": "United States"
+        }
+       ],
+       "spoken_languages": [
+        {
+         "english_name": "English",
+         "iso_639_1": "en",
+         "name": "English"
+        }
+       ],
+       "release_dates": [
+        {
+         "date": "2019-05-15T00:00:00.000Z",
+         "iso_code": "FR",
+         "note": "Re-release",
+         "type": 2
+        },
+        {
+         "date": "1999-11-10T00:00:00.000Z",
+         "iso_code": "FR",
+         "note": "",
+         "type": 3
+        },
+        {
+         "date": "2011-09-08T00:00:00.000Z",
+         "iso_code": "FR",
+         "note": "",
+         "type": 4
+        },
+        {
+         "date": "2019-07-18T00:00:00.000Z",
+         "iso_code": "FR",
+         "note": "Prime Video",
+         "type": 4
+        },
+        {
+         "date": "2021-10-01T00:00:00.000Z",
+         "iso_code": "FR",
+         "note": "Netflix",
+         "type": 4
+        },
+        {
+         "date": "2021-12-31T00:00:00.000Z",
+         "iso_code": "FR",
+         "note": "Disney+",
+         "type": 4
+        },
+        {
+         "date": "2000-11-15T00:00:00.000Z",
+         "iso_code": "FR",
+         "note": "DVD",
+         "type": 5
+        },
+        {
+         "date": "2009-11-25T00:00:00.000Z",
+         "iso_code": "FR",
+         "note": "Blu-ray",
+         "type": 5
+        },
+        {
+         "date": "2026-06-03T00:00:00.000Z",
+         "iso_code": "FR",
+         "note": "Canal+ Grand Écran",
+         "type": 6
+        },
+        {
+         "date": "2024-03-15T00:00:00.000Z",
+         "iso_code": "GB",
+         "note": "25th Anniversary re-release",
+         "type": 2
+        },
+        {
+         "date": "1999-11-12T00:00:00.000Z",
+         "iso_code": "GB",
+         "note": "",
+         "type": 3
+        },
+        {
+         "date": "2009-11-25T00:00:00.000Z",
+         "iso_code": "GB",
+         "note": "Blu-ray",
+         "type": 5
+        },
+        {
+         "date": "2004-04-18T00:00:00.000Z",
+         "iso_code": "GB",
+         "note": "DVD",
+         "type": 5
+        },
+        {
+         "date": "2026-05-18T00:00:00.000Z",
+         "iso_code": "GB",
+         "note": "4k Ultra HD",
+         "type": 5
+        },
+        {
+         "date": "1999-11-11T00:00:00.000Z",
+         "iso_code": "HK",
+         "note": "",
+         "type": 3
+        },
+        {
+         "date": "1999-12-11T00:00:00.000Z",
+         "iso_code": "JP",
+         "note": "",
+         "type": 3
+        },
+        {
+         "date": "1999-11-13T00:00:00.000Z",
+         "iso_code": "KR",
+         "note": "",
+         "type": 3
+        }
+       ],
+       "status": "Released",
+       "tagline": "搏击俱乐部的第一条规则是你不要谈论搏击俱乐部",
+       "vote_count": 33551,
+       "popularity": 41.8583,
+       "runtime": 139,
+       "next_episode_to_air": {},
+       "content_rating": null,
+       "episode_groups": [],
+       "episode_group": null,
+       "recognize_cache_hit": false,
+       "detail_link": "https://www.themoviedb.org/movie/550",
+       "title_year": "搏击俱乐部 (1999)"
+      },
+      "meta": null
+     }
+    }
+   ],
+   "module_errors": [],
+   "events": [],
+   "share_hits": [],
+   "cache": [
+    {
+     "key": "[未知][zh]Fight Club-1999-None",
+     "value": {
+      "id": 550,
+      "type": "电影",
+      "year": "1999",
+      "title": "搏击俱乐部",
+      "poster_path": "/qkrH7rjYKU4KOwwIl6wF6H3ISvm.jpg",
+      "backdrop_path": "/c6OLXfKAk5BKeR6broC8pYiCquX.jpg"
+     }
+    }
+   ],
+   "sleeps": [],
+   "warnings": []
+  },
+  {
+   "name": "recognize_without_policy_uses_legacy",
+   "routes": [
+    {
+     "host": "api.themoviedb.org",
+     "path": "/3/movie/550",
+     "responses": [
+      {
+       "status": 200,
+       "material": "tmdb/movie_550"
+      }
+     ]
+    }
+   ],
+   "calls": [
+    {
+     "target": "classification_policy",
+     "policy": null
+    },
+    {
+     "target": "recognize_media",
+     "meta": null,
+     "media_source": "themoviedb",
+     "media_id": "550",
+     "mtype": "电影"
+    }
+   ],
+   "requests": [
+    {
+     "connect": "api.themoviedb.org:443",
+     "method": "GET",
+     "path": "/3/movie/550",
+     "query": "api_key=00000000000000000000000000000000&append_to_response=images,credits,alternative_titles,translations,release_dates,external_ids&language=zh",
+     "headers": {
+      "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36",
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "accept": "*/*"
+     },
+     "route": 0,
+     "response": 0
+    }
+   ],
+   "results": [
+    {
+     "value": null
+    },
+    {
+     "value": {
+      "media": {
+       "media_source": "themoviedb",
+       "media_id": "550",
+       "scrape_source": null,
+       "type": "电影",
+       "title": "搏击俱乐部",
+       "en_title": "Fight Club",
+       "hk_title": "搏擊會",
+       "tw_title": "",
+       "sg_title": "Fight Club",
+       "year": "1999",
+       "season": null,
+       "tmdb_id": 550,
+       "imdb_id": "tt0137523",
+       "tvdb_id": null,
+       "douban_id": null,
+       "bangumi_id": null,
+       "anilist_id": null,
+       "anidb_id": null,
+       "collection_id": null,
+       "original_language": "en",
+       "original_title": "Fight Club",
+       "release_date": "1999-10-15",
+       "backdrop_path": "https://image.tmdb.org/t/p/original/c6OLXfKAk5BKeR6broC8pYiCquX.jpg",
+       "poster_path": "https://image.tmdb.org/t/p/original/qkrH7rjYKU4KOwwIl6wF6H3ISvm.jpg",
+       "logo_path": null,
+       "logo_language": null,
+       "vote_average": 8.4,
+       "overview": "杰克( 爱德华·诺顿 Edward Norton 饰)是一个充满中年危机意识的人，他非常憎恨自己的生活及一切，再加上他患有严重的失眠症，所以他常常参加各种团体咨",
+       "genre_ids": [
+        18,
+        53
+       ],
+       "names": [
+        "搏击会",
+        "鬥陣俱樂部",
+        "搏击俱乐部",
+        "ファイト・クラブ",
+        "파이트 클럽",
+        "搏擊會"
+       ],
+       "seasons": {},
+       "season_info": [],
+       "season_years": {},
+       "category": "",
+       "library_category": "",
+       "metadata_category": "",
+       "classification": {
+        "recommended": null,
+        "effective": null,
+        "labels": [],
+        "policy_revision": 0,
+        "state": "invalid_policy"
+       },
+       "classification_facts": {},
+       "tmdb_info": null,
+       "douban_info": null,
+       "directors": [],
+       "actors": [
+        {
+         "adult": false,
+         "gender": 2,
+         "id": 819,
+         "known_for_department": "Acting",
+         "name": "爱德华·诺顿",
+         "original_name": "Edward Norton",
+         "popularity": 7.3824,
+         "profile_path": "/8nytsqL59SFJTVYVrN72k6qkGgJ.jpg",
+         "cast_id": 4,
+         "character": "Narrator",
+         "credit_id": "52fe4250c3a36847f80149f3",
+         "order": 0
+        },
+        {
+         "adult": false,
+         "gender": 2,
+         "id": 287,
+         "known_for_department": "Acting",
+         "name": "布拉德·皮特",
+         "original_name": "Brad Pitt",
+         "popularity": 10.333,
+         "profile_path": "/ajNaPmXVVMJFg9GWmu6MJzTaXdV.jpg",
+         "cast_id": 5,
+         "character": "Tyler Durden",
+         "credit_id": "52fe4250c3a36847f80149f7",
+         "order": 1
+        },
+        {
+         "adult": false,
+         "gender": 1,
+         "id": 1283,
+         "known_for_department": "Acting",
+         "name": "海伦娜·伯翰·卡特",
+         "original_name": "Helena Bonham Carter",
+         "popularity": 4.061,
+         "profile_path": "/hJMbNSPJ2PCahsP3rNEU39C8GWU.jpg",
+         "cast_id": 285,
+         "character": "Marla Singer",
+         "credit_id": "631f0de8bd32090082733691",
+         "order": 2
+        }
+       ],
+       "adult": false,
+       "created_by": [],
+       "episode_run_time": [],
+       "genres": [
+        {
+         "id": 18,
+         "name": "剧情"
+        },
+        {
+         "id": 53,
+         "name": "惊悚"
+        }
+       ],
+       "first_air_date": null,
+       "homepage": null,
+       "languages": [],
+       "last_air_date": null,
+       "networks": [],
+       "number_of_episodes": null,
+       "number_of_seasons": null,
+       "origin_country": [
+        "US"
+       ],
+       "original_name": null,
+       "production_companies": [
+        {
+         "id": 711,
+         "logo_path": "/tEiIH5QesdheJmDAqQwvtN60727.png",
+         "name": "Fox 2000 Pictures",
+         "origin_country": "US"
+        },
+        {
+         "id": 508,
+         "logo_path": "/4sGWXoboEkWPphI6es6rTmqkCBh.png",
+         "name": "Regency Enterprises",
+         "origin_country": "US"
+        }
+       ],
+       "production_countries": [
+        {
+         "iso_3166_1": "DE",
+         "name": "Germany"
+        },
+        {
+         "iso_3166_1": "US",
+         "name": "United States"
+        }
+       ],
+       "spoken_languages": [
+        {
+         "english_name": "English",
+         "iso_639_1": "en",
+         "name": "English"
+        }
+       ],
+       "release_dates": [
+        {
+         "date": "2019-05-15T00:00:00.000Z",
+         "iso_code": "FR",
+         "note": "Re-release",
+         "type": 2
+        },
+        {
+         "date": "1999-11-10T00:00:00.000Z",
+         "iso_code": "FR",
+         "note": "",
+         "type": 3
+        },
+        {
+         "date": "2011-09-08T00:00:00.000Z",
+         "iso_code": "FR",
+         "note": "",
+         "type": 4
+        },
+        {
+         "date": "2019-07-18T00:00:00.000Z",
+         "iso_code": "FR",
+         "note": "Prime Video",
+         "type": 4
+        },
+        {
+         "date": "2021-10-01T00:00:00.000Z",
+         "iso_code": "FR",
+         "note": "Netflix",
+         "type": 4
+        },
+        {
+         "date": "2021-12-31T00:00:00.000Z",
+         "iso_code": "FR",
+         "note": "Disney+",
+         "type": 4
+        },
+        {
+         "date": "2000-11-15T00:00:00.000Z",
+         "iso_code": "FR",
+         "note": "DVD",
+         "type": 5
+        },
+        {
+         "date": "2009-11-25T00:00:00.000Z",
+         "iso_code": "FR",
+         "note": "Blu-ray",
+         "type": 5
+        },
+        {
+         "date": "2026-06-03T00:00:00.000Z",
+         "iso_code": "FR",
+         "note": "Canal+ Grand Écran",
+         "type": 6
+        },
+        {
+         "date": "2024-03-15T00:00:00.000Z",
+         "iso_code": "GB",
+         "note": "25th Anniversary re-release",
+         "type": 2
+        },
+        {
+         "date": "1999-11-12T00:00:00.000Z",
+         "iso_code": "GB",
+         "note": "",
+         "type": 3
+        },
+        {
+         "date": "2009-11-25T00:00:00.000Z",
+         "iso_code": "GB",
+         "note": "Blu-ray",
+         "type": 5
+        },
+        {
+         "date": "2004-04-18T00:00:00.000Z",
+         "iso_code": "GB",
+         "note": "DVD",
+         "type": 5
+        },
+        {
+         "date": "2026-05-18T00:00:00.000Z",
+         "iso_code": "GB",
+         "note": "4k Ultra HD",
+         "type": 5
+        },
+        {
+         "date": "1999-11-11T00:00:00.000Z",
+         "iso_code": "HK",
+         "note": "",
+         "type": 3
+        },
+        {
+         "date": "1999-12-11T00:00:00.000Z",
+         "iso_code": "JP",
+         "note": "",
+         "type": 3
+        },
+        {
+         "date": "1999-11-13T00:00:00.000Z",
+         "iso_code": "KR",
+         "note": "",
+         "type": 3
+        }
+       ],
+       "status": "Released",
+       "tagline": "搏击俱乐部的第一条规则是你不要谈论搏击俱乐部",
+       "vote_count": 33551,
+       "popularity": 41.8583,
+       "runtime": 139,
+       "next_episode_to_air": {},
+       "content_rating": null,
+       "episode_groups": [],
+       "episode_group": null,
+       "recognize_cache_hit": false,
+       "detail_link": "https://www.themoviedb.org/movie/550",
+       "title_year": "搏击俱乐部 (1999)"
+      },
+      "meta": null
+     }
+    }
+   ],
+   "module_errors": [],
+   "events": [],
+   "share_hits": [],
+   "cache": [],
+   "sleeps": [],
+   "warnings": []
+  },
+  {
+   "name": "recognize_tv_classified",
+   "routes": [
+    {
+     "host": "api.themoviedb.org",
+     "path": "/3/search/tv",
+     "responses": [
+      {
+       "status": 200,
+       "json": {
+        "page": 1,
+        "results": [
+         {
+          "adult": false,
+          "backdrop_path": "/tsRy63Mu5cu8etL1X7ZLyf7UP1M.jpg",
+          "first_air_date": "2008-01-20",
+          "genre_ids": [
+           18,
+           80
+          ],
+          "id": 1396,
+          "name": "绝命毒师",
+          "origin_country": [
+           "US"
+          ],
+          "original_language": "en",
+          "original_name": "Breaking Bad",
+          "overview": "",
+          "popularity": 93.4,
+          "poster_path": "/ztkUQFLlC19CCMYHW9o1zWhJRNq.jpg",
+          "vote_average": 8.9,
+          "vote_count": 16000
+         }
+        ],
+        "total_pages": 1,
+        "total_results": 1
+       }
+      }
+     ],
+     "params": {
+      "query": "Breaking Bad"
+     }
+    },
+    {
+     "host": "api.themoviedb.org",
+     "path": "/3/tv/1396",
+     "responses": [
+      {
+       "status": 200,
+       "material": "tmdb/tv_1396"
+      }
+     ]
+    }
+   ],
+   "calls": [
+    {
+     "target": "classification_policy",
+     "policy": {
+      "schema_version": 2,
+      "revision": 8,
+      "categories": [
+       {
+        "id": "movie.animation",
+        "media_type": "电影",
+        "name": "动画电影",
+        "path": [
+         "动画电影"
+        ]
+       },
+       {
+        "id": "movie.chinese",
+        "media_type": "电影",
+        "name": "华语电影",
+        "path": [
+         "华语电影"
+        ]
+       },
+       {
+        "id": "movie.foreign",
+        "media_type": "电影",
+        "name": "外语电影",
+        "path": [
+         "外语电影"
+        ],
+        "labels": [
+         "foreign"
+        ]
+       },
+       {
+        "id": "movie.uncategorized",
+        "media_type": "电影",
+        "name": "未分类",
+        "path": [
+         "未分类"
+        ]
+       },
+       {
+        "id": "tv.anime",
+        "media_type": "电视剧",
+        "name": "日番",
+        "path": [
+         "动漫",
+         "日番"
+        ]
+       },
+       {
+        "id": "tv.cn",
+        "media_type": "电视剧",
+        "name": "国产剧",
+        "path": [
+         "国产剧"
+        ]
+       },
+       {
+        "id": "tv.western",
+        "media_type": "电视剧",
+        "name": "欧美剧",
+        "path": [
+         "欧美剧"
+        ]
+       },
+       {
+        "id": "tv.uncategorized",
+        "media_type": "电视剧",
+        "name": "未分类",
+        "path": [
+         "未分类"
+        ]
+       },
+       {
+        "id": "tv.off",
+        "media_type": "电视剧",
+        "name": "停用",
+        "path": [
+         "停用"
+        ],
+        "enabled": false
+       }
+      ],
+      "rules": [
+       {
+        "id": "movie.anim",
+        "name": "movie.anim",
+        "kind": "category",
+        "media_types": [
+         "电影"
+        ],
+        "when": {
+         "field": "media.genre_keys",
+         "operator": "contains_any",
+         "value": [
+          "animation"
+         ]
+        },
+        "target": {
+         "category_id": "movie.animation",
+         "labels": []
+        }
+       },
+       {
+        "id": "movie.drama.us",
+        "name": "movie.drama.us",
+        "kind": "category",
+        "media_types": [
+         "电影"
+        ],
+        "when": {
+         "all": [
+          {
+           "field": "media.genre_keys",
+           "operator": "contains_any",
+           "value": [
+            "drama"
+           ]
+          },
+          {
+           "field": "media.countries",
+           "operator": "contains_any",
+           "value": [
+            "US"
+           ]
+          }
+         ]
+        },
+        "target": {
+         "category_id": "movie.foreign",
+         "labels": [
+          "drama"
+         ]
+        }
+       },
+       {
+        "id": "tv.us",
+        "name": "tv.us",
+        "kind": "category",
+        "media_types": [
+         "电视剧"
+        ],
+        "when": {
+         "field": "media.countries",
+         "operator": "contains_any",
+         "value": [
+          "US"
+         ]
+        },
+        "target": {
+         "category_id": "tv.western",
+         "labels": []
+        }
+       },
+       {
+        "id": "label.network",
+        "name": "label.network",
+        "kind": "label",
+        "media_types": [
+         "电视剧"
+        ],
+        "when": {
+         "field": "media.networks",
+         "operator": "contains_any",
+         "value": [
+          "AMC"
+         ]
+        },
+        "target": {
+         "category_id": null,
+         "labels": [
+          "amc"
+         ]
+        }
+       }
+      ],
+      "fallbacks": {
+       "电影": "movie.uncategorized",
+       "电视剧": "tv.uncategorized"
+      },
+      "enrichment_mode": "enrich_missing"
+     }
+    },
+    {
+     "target": "recognize_media",
+     "meta": {
+      "title": "Breaking.Bad.S01E02.720p.BluRay.x264-DEMAND"
+     }
+    },
+    {
+     "target": "recognize_by_path",
+     "path": "/downloads/Breaking.Bad.S01E02.720p.BluRay.x264-DEMAND.mkv"
+    }
+   ],
+   "requests": [
+    {
+     "connect": "api.themoviedb.org:443",
+     "method": "GET",
+     "path": "/3/search/tv",
+     "query": "api_key=00000000000000000000000000000000&query=Breaking%20Bad&page=1&language=zh",
+     "headers": {
+      "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36",
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "accept": "*/*"
+     },
+     "route": 0,
+     "response": 0
+    },
+    {
+     "connect": "api.themoviedb.org:443",
+     "method": "GET",
+     "path": "/3/tv/1396",
+     "query": "api_key=00000000000000000000000000000000&append_to_response=images,credits,alternative_titles,translations,content_ratings,external_ids,episode_groups&language=zh",
+     "headers": {
+      "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36",
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "accept": "*/*"
+     },
+     "route": 1,
+     "response": 0
+    }
+   ],
+   "results": [
+    {
+     "value": null
+    },
+    {
+     "value": {
+      "media": {
+       "media_source": "themoviedb",
+       "media_id": "1396",
+       "scrape_source": null,
+       "type": "电视剧",
+       "title": "绝命毒师",
+       "en_title": "Breaking Bad",
+       "hk_title": "絕命毒師",
+       "tw_title": "絕命毒師",
+       "sg_title": "绝命毒师",
+       "year": "2008",
+       "season": null,
+       "tmdb_id": 1396,
+       "imdb_id": "tt0903747",
+       "tvdb_id": 81189,
+       "douban_id": null,
+       "bangumi_id": null,
+       "anilist_id": null,
+       "anidb_id": null,
+       "collection_id": null,
+       "original_language": "en",
+       "original_title": "Breaking Bad",
+       "release_date": "2008-01-20",
+       "backdrop_path": "https://image.tmdb.org/t/p/original/tsRy63Mu5cu8etL1X7ZLyf7UP1M.jpg",
+       "poster_path": "https://image.tmdb.org/t/p/original/rqliuvX7NdknSHu5qaSDfESplQi.jpg",
+       "logo_path": null,
+       "logo_language": null,
+       "vote_average": 9.0,
+       "overview": "高中化学教师沃尔特·怀特被诊断患有晚期癌症，为保障家人经济生活，他与学生杰西制毒贩毒，并逐渐坠落至万劫不复的深渊。",
+       "genre_ids": [
+        18,
+        80
+       ],
+       "names": [
+        "BB",
+        "BrBa",
+        "绝命毒师",
+        "브레이킹 배드",
+        "ブレイキング・バッド",
+        "絕命毒師"
+       ],
+       "seasons": {
+        "0": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9
+        ],
+        "1": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "2": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9,
+         10,
+         11,
+         12,
+         13
+        ],
+        "3": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9,
+         10,
+         11,
+         12,
+         13
+        ],
+        "4": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9,
+         10,
+         11,
+         12,
+         13
+        ],
+        "5": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9,
+         10,
+         11,
+         12,
+         13,
+         14,
+         15,
+         16
+        ]
+       },
+       "season_info": [
+        {
+         "air_date": "2009-02-17",
+         "episode_count": 9,
+         "id": 3577,
+         "name": "特别篇",
+         "overview": "",
+         "poster_path": "/ikBSCmgG5Z4jequUUAjKpf1QG3T.jpg",
+         "season_number": 0,
+         "vote_average": 0.0
+        },
+        {
+         "air_date": "2008-01-20",
+         "episode_count": 7,
+         "id": 3572,
+         "name": "第 1 季",
+         "overview": "高中化学老师沃尔特·怀特被诊断出癌症晚期，为了保证家人未来的生计，他决定制作并贩卖冰毒。",
+         "poster_path": "/91EIXdWxmp2mHNRsSuDW3WyDJLj.jpg",
+         "season_number": 1,
+         "vote_average": 8.4
+        },
+        {
+         "air_date": "2009-03-08",
+         "episode_count": 13,
+         "id": 3573,
+         "name": "第 2 季",
+         "overview": "贩卖冰毒的沃尔特老师在毒品交易中越陷越深，这引起了竞争对手的注意并使他在缉毒局的小舅子陷入危险中。",
+         "poster_path": "/zMO024gJxKhTJfWqM0XTYd3SgKj.jpg",
+         "season_number": 2,
+         "vote_average": 8.5
+        },
+        {
+         "air_date": "2010-03-21",
+         "episode_count": 13,
+         "id": 3575,
+         "name": "第 3 季",
+         "overview": "沃尔特·怀特的身体状态不佳，但为了家庭，他选择继续小心谨慎地制造冰毒。",
+         "poster_path": "/sI8Y8JyFchO81Mopd6jWUOmE6so.jpg",
+         "season_number": 3,
+         "vote_average": 8.4
+        },
+        {
+         "air_date": "2011-07-17",
+         "episode_count": 13,
+         "id": 3576,
+         "name": "第 4 季",
+         "overview": "沃尔特·怀特现在正想尽一切办法蒙骗毒品大佬古斯·福林。",
+         "poster_path": "/qOHqEcBtFBDSVdCPwurBfMeQ1CX.jpg",
+         "season_number": 4,
+         "vote_average": 8.6
+        },
+        {
+         "air_date": "2012-07-15",
+         "episode_count": 16,
+         "id": 3578,
+         "name": "第 5 季",
+         "overview": "“作恶”已不单单是一种行为，随着沃尔特在毒品王国里越做越大，越陷越深，已危害到一切，包括他周围的每一个人。",
+         "poster_path": "/jgGEGFH1Ttkj8xJj9XaBjaOqhfu.jpg",
+         "season_number": 5,
+         "vote_average": 8.9
+        }
+       ],
+       "season_years": {
+        "0": "2009",
+        "1": "2008",
+        "2": "2009",
+        "3": "2010",
+        "4": "2011",
+        "5": "2012"
+       },
+       "category": "欧美剧",
+       "library_category": "欧美剧",
+       "metadata_category": "",
+       "classification": {
+        "recommended": {
+         "category_id": "tv.western",
+         "category_path": [
+          "欧美剧"
+         ],
+         "rule_id": "tv.us",
+         "source": "automatic"
+        },
+        "effective": {
+         "category_id": "tv.western",
+         "category_path": [
+          "欧美剧"
+         ],
+         "rule_id": "tv.us",
+         "source": "automatic"
+        },
+        "labels": [
+         "amc"
+        ],
+        "policy_revision": 8,
+        "state": "complete"
+       },
+       "classification_facts": {},
+       "tmdb_info": null,
+       "douban_info": null,
+       "directors": [],
+       "actors": [
+        {
+         "adult": false,
+         "gender": 2,
+         "id": 17419,
+         "known_for_department": "Acting",
+         "name": "布莱恩·克兰斯顿",
+         "original_name": "Bryan Cranston",
+         "popularity": 4.1922,
+         "profile_path": "/kNyTXGkiSP8W4Gs60hF7UoxZnWN.jpg",
+         "character": "Walter White",
+         "credit_id": "52542282760ee313280017f9",
+         "order": 0
+        },
+        {
+         "adult": false,
+         "gender": 2,
+         "id": 84497,
+         "known_for_department": "Acting",
+         "name": "亚伦·保尔",
+         "original_name": "Aaron Paul",
+         "popularity": 3.4729,
+         "profile_path": "/8Ac9uuoYwZoYVAIJfRLzzLsGGJn.jpg",
+         "character": "Jesse Pinkman",
+         "credit_id": "52542282760ee31328001845",
+         "order": 1
+        },
+        {
+         "adult": false,
+         "gender": 1,
+         "id": 134531,
+         "known_for_department": "Acting",
+         "name": "安娜·冈",
+         "original_name": "Anna Gunn",
+         "popularity": 4.0693,
+         "profile_path": "/adppyeu1a4REN3khtgmXusrapFi.jpg",
+         "character": "Skyler White",
+         "credit_id": "52542282760ee3132800181b",
+         "order": 2
+        }
+       ],
+       "adult": false,
+       "created_by": [
+        {
+         "id": 66633,
+         "credit_id": "52542286760ee31328001a7b",
+         "name": "文斯·吉利根",
+         "original_name": "Vince Gilligan",
+         "gender": 2,
+         "profile_path": "/wJIxATESjzsjSgvRhVavOmdamXc.jpg"
+        }
+       ],
+       "episode_run_time": [],
+       "genres": [
+        {
+         "id": 18,
+         "name": "剧情"
+        },
+        {
+         "id": 80,
+         "name": "犯罪"
+        }
+       ],
+       "first_air_date": "2008-01-20",
+       "homepage": "https://www.sonypictures.com/tv/breakingbad",
+       "languages": [
+        "en",
+        "de",
+        "es"
+       ],
+       "last_air_date": "2013-09-29",
+       "networks": [
+        {
+         "id": 174,
+         "logo_path": "/pmvRmATOCaDykE6JrVoeYxlFHw3.png",
+         "name": "AMC",
+         "origin_country": "US"
+        }
+       ],
+       "number_of_episodes": 62,
+       "number_of_seasons": 5,
+       "origin_country": [
+        "US"
+       ],
+       "original_name": "Breaking Bad",
+       "production_companies": [
+        {
+         "id": 11073,
+         "logo_path": "/wHs44fktdoj6c378ZbSWfzKsM2Z.png",
+         "name": "Sony Pictures Television",
+         "origin_country": "US"
+        },
+        {
+         "id": 33742,
+         "logo_path": "/2jdh2sEa0R6y6uT0F7g0IgA2WO8.png",
+         "name": "High Bridge Productions",
+         "origin_country": "US"
+        }
+       ],
+       "production_countries": [
+        {
+         "iso_3166_1": "US",
+         "name": "United States"
+        }
+       ],
+       "spoken_languages": [
+        {
+         "english_name": "English",
+         "iso_639_1": "en",
+         "name": "English"
+        },
+        {
+         "english_name": "German",
+         "iso_639_1": "de",
+         "name": "Deutsch"
+        },
+        {
+         "english_name": "Spanish",
+         "iso_639_1": "es",
+         "name": "Español"
+        }
+       ],
+       "release_dates": [],
+       "status": "Ended",
+       "tagline": "改变这个方程。",
+       "vote_count": 19293,
+       "popularity": 460.2808,
+       "runtime": null,
+       "next_episode_to_air": {},
+       "content_rating": "TV-MA",
+       "episode_groups": [
+        {
+         "description": "Seasons grouped as they appear on DVD, as well as paid video-on-demand services, such as Prime Video and YouTube.",
+         "episode_count": 62,
+         "group_count": 6,
+         "id": "69f50757054263b7bc87e32a",
+         "name": "DVD / PVOD",
+         "network": null,
+         "type": 3
+        }
+       ],
+       "episode_group": null,
+       "recognize_cache_hit": false,
+       "detail_link": "https://www.themoviedb.org/tv/1396",
+       "title_year": "绝命毒师 (2008)"
+      },
+      "meta": {
+       "title": "Breaking.Bad.S01E02.720p.BluRay.x264-DEMAND",
+       "org_string": "Breaking.Bad.S01E02.720p.BluRay.x264-DEMAND",
+       "subtitle": null,
+       "type": "电视剧",
+       "cn_name": null,
+       "en_name": "Breaking Bad",
+       "original_name": "Breaking Bad",
+       "year": null,
+       "total_season": 1,
+       "begin_season": 1,
+       "end_season": null,
+       "total_episode": 1,
+       "begin_episode": 2,
+       "end_episode": null,
+       "media_source": null,
+       "media_id": null,
+       "episode_group": null,
+       "apply_words": [],
+       "name": "Breaking Bad"
+      }
+     }
+    },
+    {
+     "value": {
+      "media": {
+       "media_source": "themoviedb",
+       "media_id": "1396",
+       "scrape_source": null,
+       "type": "电视剧",
+       "title": "绝命毒师",
+       "en_title": "Breaking Bad",
+       "hk_title": "絕命毒師",
+       "tw_title": "絕命毒師",
+       "sg_title": "绝命毒师",
+       "year": "2008",
+       "season": null,
+       "tmdb_id": 1396,
+       "imdb_id": "tt0903747",
+       "tvdb_id": 81189,
+       "douban_id": null,
+       "bangumi_id": null,
+       "anilist_id": null,
+       "anidb_id": null,
+       "collection_id": null,
+       "original_language": "en",
+       "original_title": "Breaking Bad",
+       "release_date": "2008-01-20",
+       "backdrop_path": "https://image.tmdb.org/t/p/original/tsRy63Mu5cu8etL1X7ZLyf7UP1M.jpg",
+       "poster_path": "https://image.tmdb.org/t/p/original/rqliuvX7NdknSHu5qaSDfESplQi.jpg",
+       "logo_path": null,
+       "logo_language": null,
+       "vote_average": 9.0,
+       "overview": "高中化学教师沃尔特·怀特被诊断患有晚期癌症，为保障家人经济生活，他与学生杰西制毒贩毒，并逐渐坠落至万劫不复的深渊。",
+       "genre_ids": [
+        18,
+        80
+       ],
+       "names": [
+        "BB",
+        "BrBa",
+        "绝命毒师",
+        "브레이킹 배드",
+        "ブレイキング・バッド",
+        "絕命毒師"
+       ],
+       "seasons": {
+        "0": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9
+        ],
+        "1": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "2": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9,
+         10,
+         11,
+         12,
+         13
+        ],
+        "3": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9,
+         10,
+         11,
+         12,
+         13
+        ],
+        "4": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9,
+         10,
+         11,
+         12,
+         13
+        ],
+        "5": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9,
+         10,
+         11,
+         12,
+         13,
+         14,
+         15,
+         16
+        ]
+       },
+       "season_info": [
+        {
+         "air_date": "2009-02-17",
+         "episode_count": 9,
+         "id": 3577,
+         "name": "特别篇",
+         "overview": "",
+         "poster_path": "/ikBSCmgG5Z4jequUUAjKpf1QG3T.jpg",
+         "season_number": 0,
+         "vote_average": 0.0
+        },
+        {
+         "air_date": "2008-01-20",
+         "episode_count": 7,
+         "id": 3572,
+         "name": "第 1 季",
+         "overview": "高中化学老师沃尔特·怀特被诊断出癌症晚期，为了保证家人未来的生计，他决定制作并贩卖冰毒。",
+         "poster_path": "/91EIXdWxmp2mHNRsSuDW3WyDJLj.jpg",
+         "season_number": 1,
+         "vote_average": 8.4
+        },
+        {
+         "air_date": "2009-03-08",
+         "episode_count": 13,
+         "id": 3573,
+         "name": "第 2 季",
+         "overview": "贩卖冰毒的沃尔特老师在毒品交易中越陷越深，这引起了竞争对手的注意并使他在缉毒局的小舅子陷入危险中。",
+         "poster_path": "/zMO024gJxKhTJfWqM0XTYd3SgKj.jpg",
+         "season_number": 2,
+         "vote_average": 8.5
+        },
+        {
+         "air_date": "2010-03-21",
+         "episode_count": 13,
+         "id": 3575,
+         "name": "第 3 季",
+         "overview": "沃尔特·怀特的身体状态不佳，但为了家庭，他选择继续小心谨慎地制造冰毒。",
+         "poster_path": "/sI8Y8JyFchO81Mopd6jWUOmE6so.jpg",
+         "season_number": 3,
+         "vote_average": 8.4
+        },
+        {
+         "air_date": "2011-07-17",
+         "episode_count": 13,
+         "id": 3576,
+         "name": "第 4 季",
+         "overview": "沃尔特·怀特现在正想尽一切办法蒙骗毒品大佬古斯·福林。",
+         "poster_path": "/qOHqEcBtFBDSVdCPwurBfMeQ1CX.jpg",
+         "season_number": 4,
+         "vote_average": 8.6
+        },
+        {
+         "air_date": "2012-07-15",
+         "episode_count": 16,
+         "id": 3578,
+         "name": "第 5 季",
+         "overview": "“作恶”已不单单是一种行为，随着沃尔特在毒品王国里越做越大，越陷越深，已危害到一切，包括他周围的每一个人。",
+         "poster_path": "/jgGEGFH1Ttkj8xJj9XaBjaOqhfu.jpg",
+         "season_number": 5,
+         "vote_average": 8.9
+        }
+       ],
+       "season_years": {
+        "0": "2009",
+        "1": "2008",
+        "2": "2009",
+        "3": "2010",
+        "4": "2011",
+        "5": "2012"
+       },
+       "category": "欧美剧",
+       "library_category": "欧美剧",
+       "metadata_category": "",
+       "classification": {
+        "recommended": {
+         "category_id": "tv.western",
+         "category_path": [
+          "欧美剧"
+         ],
+         "rule_id": "tv.us",
+         "source": "automatic"
+        },
+        "effective": {
+         "category_id": "tv.western",
+         "category_path": [
+          "欧美剧"
+         ],
+         "rule_id": "tv.us",
+         "source": "automatic"
+        },
+        "labels": [
+         "amc"
+        ],
+        "policy_revision": 8,
+        "state": "complete"
+       },
+       "classification_facts": {},
+       "tmdb_info": null,
+       "douban_info": null,
+       "directors": [],
+       "actors": [
+        {
+         "adult": false,
+         "gender": 2,
+         "id": 17419,
+         "known_for_department": "Acting",
+         "name": "布莱恩·克兰斯顿",
+         "original_name": "Bryan Cranston",
+         "popularity": 4.1922,
+         "profile_path": "/kNyTXGkiSP8W4Gs60hF7UoxZnWN.jpg",
+         "character": "Walter White",
+         "credit_id": "52542282760ee313280017f9",
+         "order": 0
+        },
+        {
+         "adult": false,
+         "gender": 2,
+         "id": 84497,
+         "known_for_department": "Acting",
+         "name": "亚伦·保尔",
+         "original_name": "Aaron Paul",
+         "popularity": 3.4729,
+         "profile_path": "/8Ac9uuoYwZoYVAIJfRLzzLsGGJn.jpg",
+         "character": "Jesse Pinkman",
+         "credit_id": "52542282760ee31328001845",
+         "order": 1
+        },
+        {
+         "adult": false,
+         "gender": 1,
+         "id": 134531,
+         "known_for_department": "Acting",
+         "name": "安娜·冈",
+         "original_name": "Anna Gunn",
+         "popularity": 4.0693,
+         "profile_path": "/adppyeu1a4REN3khtgmXusrapFi.jpg",
+         "character": "Skyler White",
+         "credit_id": "52542282760ee3132800181b",
+         "order": 2
+        }
+       ],
+       "adult": false,
+       "created_by": [
+        {
+         "id": 66633,
+         "credit_id": "52542286760ee31328001a7b",
+         "name": "文斯·吉利根",
+         "original_name": "Vince Gilligan",
+         "gender": 2,
+         "profile_path": "/wJIxATESjzsjSgvRhVavOmdamXc.jpg"
+        }
+       ],
+       "episode_run_time": [],
+       "genres": [
+        {
+         "id": 18,
+         "name": "剧情"
+        },
+        {
+         "id": 80,
+         "name": "犯罪"
+        }
+       ],
+       "first_air_date": "2008-01-20",
+       "homepage": "https://www.sonypictures.com/tv/breakingbad",
+       "languages": [
+        "en",
+        "de",
+        "es"
+       ],
+       "last_air_date": "2013-09-29",
+       "networks": [
+        {
+         "id": 174,
+         "logo_path": "/pmvRmATOCaDykE6JrVoeYxlFHw3.png",
+         "name": "AMC",
+         "origin_country": "US"
+        }
+       ],
+       "number_of_episodes": 62,
+       "number_of_seasons": 5,
+       "origin_country": [
+        "US"
+       ],
+       "original_name": "Breaking Bad",
+       "production_companies": [
+        {
+         "id": 11073,
+         "logo_path": "/wHs44fktdoj6c378ZbSWfzKsM2Z.png",
+         "name": "Sony Pictures Television",
+         "origin_country": "US"
+        },
+        {
+         "id": 33742,
+         "logo_path": "/2jdh2sEa0R6y6uT0F7g0IgA2WO8.png",
+         "name": "High Bridge Productions",
+         "origin_country": "US"
+        }
+       ],
+       "production_countries": [
+        {
+         "iso_3166_1": "US",
+         "name": "United States"
+        }
+       ],
+       "spoken_languages": [
+        {
+         "english_name": "English",
+         "iso_639_1": "en",
+         "name": "English"
+        },
+        {
+         "english_name": "German",
+         "iso_639_1": "de",
+         "name": "Deutsch"
+        },
+        {
+         "english_name": "Spanish",
+         "iso_639_1": "es",
+         "name": "Español"
+        }
+       ],
+       "release_dates": [],
+       "status": "Ended",
+       "tagline": "改变这个方程。",
+       "vote_count": 19293,
+       "popularity": 460.2808,
+       "runtime": null,
+       "next_episode_to_air": {},
+       "content_rating": "TV-MA",
+       "episode_groups": [
+        {
+         "description": "Seasons grouped as they appear on DVD, as well as paid video-on-demand services, such as Prime Video and YouTube.",
+         "episode_count": 62,
+         "group_count": 6,
+         "id": "69f50757054263b7bc87e32a",
+         "name": "DVD / PVOD",
+         "network": null,
+         "type": 3
+        }
+       ],
+       "episode_group": null,
+       "recognize_cache_hit": true,
+       "detail_link": "https://www.themoviedb.org/tv/1396",
+       "title_year": "绝命毒师 (2008)"
+      },
+      "meta": {
+       "title": "Breaking.Bad.S01E02.720p.BluRay.x264-DEMAND.mkv",
+       "org_string": "Breaking.Bad.S01E02.720p.BluRay.x264-DEMAND",
+       "subtitle": null,
+       "type": "电视剧",
+       "cn_name": null,
+       "en_name": "Breaking Bad",
+       "original_name": "Breaking Bad",
+       "year": null,
+       "total_season": 1,
+       "begin_season": 1,
+       "end_season": null,
+       "total_episode": 1,
+       "begin_episode": 2,
+       "end_episode": null,
+       "media_source": null,
+       "media_id": null,
+       "episode_group": null,
+       "apply_words": [],
+       "name": "Breaking Bad"
+      }
+     }
+    }
+   ],
+   "module_errors": [],
+   "events": [],
+   "share_hits": [],
+   "cache": [
+    {
+     "key": "[电视剧][zh]Breaking Bad-None-1",
+     "value": {
+      "id": 1396,
+      "type": "电视剧",
+      "year": "2008",
+      "title": "绝命毒师",
+      "poster_path": "/rqliuvX7NdknSHu5qaSDfESplQi.jpg",
+      "backdrop_path": "/tsRy63Mu5cu8etL1X7ZLyf7UP1M.jpg"
+     }
+    }
+   ],
+   "sleeps": [],
+   "warnings": []
+  },
+  {
+   "name": "enrich_douban_tv_from_tmdb",
+   "routes": [
+    {
+     "host": "api.themoviedb.org",
+     "path": "/3/tv/1396",
+     "responses": [
+      {
+       "status": 200,
+       "material": "tmdb/tv_1396"
+      }
+     ]
+    }
+   ],
+   "calls": [
+    {
+     "target": "classification_policy",
+     "policy": {
+      "schema_version": 2,
+      "revision": 8,
+      "categories": [
+       {
+        "id": "movie.animation",
+        "media_type": "电影",
+        "name": "动画电影",
+        "path": [
+         "动画电影"
+        ]
+       },
+       {
+        "id": "movie.chinese",
+        "media_type": "电影",
+        "name": "华语电影",
+        "path": [
+         "华语电影"
+        ]
+       },
+       {
+        "id": "movie.foreign",
+        "media_type": "电影",
+        "name": "外语电影",
+        "path": [
+         "外语电影"
+        ],
+        "labels": [
+         "foreign"
+        ]
+       },
+       {
+        "id": "movie.uncategorized",
+        "media_type": "电影",
+        "name": "未分类",
+        "path": [
+         "未分类"
+        ]
+       },
+       {
+        "id": "tv.anime",
+        "media_type": "电视剧",
+        "name": "日番",
+        "path": [
+         "动漫",
+         "日番"
+        ]
+       },
+       {
+        "id": "tv.cn",
+        "media_type": "电视剧",
+        "name": "国产剧",
+        "path": [
+         "国产剧"
+        ]
+       },
+       {
+        "id": "tv.western",
+        "media_type": "电视剧",
+        "name": "欧美剧",
+        "path": [
+         "欧美剧"
+        ]
+       },
+       {
+        "id": "tv.uncategorized",
+        "media_type": "电视剧",
+        "name": "未分类",
+        "path": [
+         "未分类"
+        ]
+       },
+       {
+        "id": "tv.off",
+        "media_type": "电视剧",
+        "name": "停用",
+        "path": [
+         "停用"
+        ],
+        "enabled": false
+       }
+      ],
+      "rules": [
+       {
+        "id": "movie.anim",
+        "name": "movie.anim",
+        "kind": "category",
+        "media_types": [
+         "电影"
+        ],
+        "when": {
+         "field": "media.genre_keys",
+         "operator": "contains_any",
+         "value": [
+          "animation"
+         ]
+        },
+        "target": {
+         "category_id": "movie.animation",
+         "labels": []
+        }
+       },
+       {
+        "id": "movie.drama.us",
+        "name": "movie.drama.us",
+        "kind": "category",
+        "media_types": [
+         "电影"
+        ],
+        "when": {
+         "all": [
+          {
+           "field": "media.genre_keys",
+           "operator": "contains_any",
+           "value": [
+            "drama"
+           ]
+          },
+          {
+           "field": "media.countries",
+           "operator": "contains_any",
+           "value": [
+            "US"
+           ]
+          }
+         ]
+        },
+        "target": {
+         "category_id": "movie.foreign",
+         "labels": [
+          "drama"
+         ]
+        }
+       },
+       {
+        "id": "tv.us",
+        "name": "tv.us",
+        "kind": "category",
+        "media_types": [
+         "电视剧"
+        ],
+        "when": {
+         "field": "media.countries",
+         "operator": "contains_any",
+         "value": [
+          "US"
+         ]
+        },
+        "target": {
+         "category_id": "tv.western",
+         "labels": []
+        }
+       },
+       {
+        "id": "label.network",
+        "name": "label.network",
+        "kind": "label",
+        "media_types": [
+         "电视剧"
+        ],
+        "when": {
+         "field": "media.networks",
+         "operator": "contains_any",
+         "value": [
+          "AMC"
+         ]
+        },
+        "target": {
+         "category_id": null,
+         "labels": [
+          "amc"
+         ]
+        }
+       }
+      ],
+      "fallbacks": {
+       "电影": "movie.uncategorized",
+       "电视剧": "tv.uncategorized"
+      },
+      "enrichment_mode": "enrich_missing"
+     }
+    },
+    {
+     "target": "enrich",
+     "policy": {
+      "schema_version": 2,
+      "revision": 8,
+      "categories": [
+       {
+        "id": "movie.animation",
+        "media_type": "电影",
+        "name": "动画电影",
+        "path": [
+         "动画电影"
+        ]
+       },
+       {
+        "id": "movie.chinese",
+        "media_type": "电影",
+        "name": "华语电影",
+        "path": [
+         "华语电影"
+        ]
+       },
+       {
+        "id": "movie.foreign",
+        "media_type": "电影",
+        "name": "外语电影",
+        "path": [
+         "外语电影"
+        ],
+        "labels": [
+         "foreign"
+        ]
+       },
+       {
+        "id": "movie.uncategorized",
+        "media_type": "电影",
+        "name": "未分类",
+        "path": [
+         "未分类"
+        ]
+       },
+       {
+        "id": "tv.anime",
+        "media_type": "电视剧",
+        "name": "日番",
+        "path": [
+         "动漫",
+         "日番"
+        ]
+       },
+       {
+        "id": "tv.cn",
+        "media_type": "电视剧",
+        "name": "国产剧",
+        "path": [
+         "国产剧"
+        ]
+       },
+       {
+        "id": "tv.western",
+        "media_type": "电视剧",
+        "name": "欧美剧",
+        "path": [
+         "欧美剧"
+        ]
+       },
+       {
+        "id": "tv.uncategorized",
+        "media_type": "电视剧",
+        "name": "未分类",
+        "path": [
+         "未分类"
+        ]
+       },
+       {
+        "id": "tv.off",
+        "media_type": "电视剧",
+        "name": "停用",
+        "path": [
+         "停用"
+        ],
+        "enabled": false
+       }
+      ],
+      "rules": [
+       {
+        "id": "movie.anim",
+        "name": "movie.anim",
+        "kind": "category",
+        "media_types": [
+         "电影"
+        ],
+        "when": {
+         "field": "media.genre_keys",
+         "operator": "contains_any",
+         "value": [
+          "animation"
+         ]
+        },
+        "target": {
+         "category_id": "movie.animation",
+         "labels": []
+        }
+       },
+       {
+        "id": "movie.drama.us",
+        "name": "movie.drama.us",
+        "kind": "category",
+        "media_types": [
+         "电影"
+        ],
+        "when": {
+         "all": [
+          {
+           "field": "media.genre_keys",
+           "operator": "contains_any",
+           "value": [
+            "drama"
+           ]
+          },
+          {
+           "field": "media.countries",
+           "operator": "contains_any",
+           "value": [
+            "US"
+           ]
+          }
+         ]
+        },
+        "target": {
+         "category_id": "movie.foreign",
+         "labels": [
+          "drama"
+         ]
+        }
+       },
+       {
+        "id": "tv.us",
+        "name": "tv.us",
+        "kind": "category",
+        "media_types": [
+         "电视剧"
+        ],
+        "when": {
+         "field": "media.countries",
+         "operator": "contains_any",
+         "value": [
+          "US"
+         ]
+        },
+        "target": {
+         "category_id": "tv.western",
+         "labels": []
+        }
+       },
+       {
+        "id": "label.network",
+        "name": "label.network",
+        "kind": "label",
+        "media_types": [
+         "电视剧"
+        ],
+        "when": {
+         "field": "media.networks",
+         "operator": "contains_any",
+         "value": [
+          "AMC"
+         ]
+        },
+        "target": {
+         "category_id": null,
+         "labels": [
+          "amc"
+         ]
+        }
+       }
+      ],
+      "fallbacks": {
+       "电影": "movie.uncategorized",
+       "电视剧": "tv.uncategorized"
+      },
+      "enrichment_mode": "enrich_missing"
+     },
+     "media": {
+      "type": "电视剧",
+      "title": "绝命毒师",
+      "year": "2008",
+      "douban_id": "3016187",
+      "tmdb_id": 1396,
+      "imdb_id": "tt0903747",
+      "media_source": "douban",
+      "media_id": "3016187"
+     },
+     "facts": {
+      "identity": {
+       "media_source": "douban",
+       "media_id": "3016187"
+      },
+      "media": {
+       "type": "电视剧",
+       "title": "绝命毒师",
+       "year": 2008
+      }
+     }
+    },
+    {
+     "target": "enrich",
+     "policy": {
+      "schema_version": 2,
+      "revision": 8,
+      "categories": [
+       {
+        "id": "movie.animation",
+        "media_type": "电影",
+        "name": "动画电影",
+        "path": [
+         "动画电影"
+        ]
+       },
+       {
+        "id": "movie.chinese",
+        "media_type": "电影",
+        "name": "华语电影",
+        "path": [
+         "华语电影"
+        ]
+       },
+       {
+        "id": "movie.foreign",
+        "media_type": "电影",
+        "name": "外语电影",
+        "path": [
+         "外语电影"
+        ],
+        "labels": [
+         "foreign"
+        ]
+       },
+       {
+        "id": "movie.uncategorized",
+        "media_type": "电影",
+        "name": "未分类",
+        "path": [
+         "未分类"
+        ]
+       },
+       {
+        "id": "tv.anime",
+        "media_type": "电视剧",
+        "name": "日番",
+        "path": [
+         "动漫",
+         "日番"
+        ]
+       },
+       {
+        "id": "tv.cn",
+        "media_type": "电视剧",
+        "name": "国产剧",
+        "path": [
+         "国产剧"
+        ]
+       },
+       {
+        "id": "tv.western",
+        "media_type": "电视剧",
+        "name": "欧美剧",
+        "path": [
+         "欧美剧"
+        ]
+       },
+       {
+        "id": "tv.uncategorized",
+        "media_type": "电视剧",
+        "name": "未分类",
+        "path": [
+         "未分类"
+        ]
+       },
+       {
+        "id": "tv.off",
+        "media_type": "电视剧",
+        "name": "停用",
+        "path": [
+         "停用"
+        ],
+        "enabled": false
+       }
+      ],
+      "rules": [
+       {
+        "id": "movie.anim",
+        "name": "movie.anim",
+        "kind": "category",
+        "media_types": [
+         "电影"
+        ],
+        "when": {
+         "field": "media.genre_keys",
+         "operator": "contains_any",
+         "value": [
+          "animation"
+         ]
+        },
+        "target": {
+         "category_id": "movie.animation",
+         "labels": []
+        }
+       },
+       {
+        "id": "movie.drama.us",
+        "name": "movie.drama.us",
+        "kind": "category",
+        "media_types": [
+         "电影"
+        ],
+        "when": {
+         "all": [
+          {
+           "field": "media.genre_keys",
+           "operator": "contains_any",
+           "value": [
+            "drama"
+           ]
+          },
+          {
+           "field": "media.countries",
+           "operator": "contains_any",
+           "value": [
+            "US"
+           ]
+          }
+         ]
+        },
+        "target": {
+         "category_id": "movie.foreign",
+         "labels": [
+          "drama"
+         ]
+        }
+       },
+       {
+        "id": "tv.us",
+        "name": "tv.us",
+        "kind": "category",
+        "media_types": [
+         "电视剧"
+        ],
+        "when": {
+         "field": "media.countries",
+         "operator": "contains_any",
+         "value": [
+          "US"
+         ]
+        },
+        "target": {
+         "category_id": "tv.western",
+         "labels": []
+        }
+       },
+       {
+        "id": "label.network",
+        "name": "label.network",
+        "kind": "label",
+        "media_types": [
+         "电视剧"
+        ],
+        "when": {
+         "field": "media.networks",
+         "operator": "contains_any",
+         "value": [
+          "AMC"
+         ]
+        },
+        "target": {
+         "category_id": null,
+         "labels": [
+          "amc"
+         ]
+        }
+       }
+      ],
+      "fallbacks": {
+       "电影": "movie.uncategorized",
+       "电视剧": "tv.uncategorized"
+      },
+      "enrichment_mode": "enrich_missing"
+     },
+     "media": {
+      "type": "电视剧",
+      "title": "绝命毒师",
+      "year": "2008",
+      "douban_id": "3016187",
+      "tmdb_id": 1396,
+      "imdb_id": "tt0903747",
+      "media_source": "douban",
+      "media_id": "3016187"
+     },
+     "facts": {
+      "identity": {
+       "media_source": "douban",
+       "media_id": "3016187"
+      },
+      "media": {
+       "type": "电视剧",
+       "title": "绝命毒师",
+       "year": 2008
+      }
+     }
+    },
+    {
+     "target": "finalize",
+     "media": {
+      "type": "电视剧",
+      "title": "绝命毒师",
+      "year": "2008",
+      "douban_id": "3016187",
+      "tmdb_id": 1396,
+      "imdb_id": "tt0903747",
+      "media_source": "douban",
+      "media_id": "3016187"
+     }
+    }
+   ],
+   "requests": [
+    {
+     "connect": "api.themoviedb.org:443",
+     "method": "GET",
+     "path": "/3/tv/1396",
+     "query": "api_key=00000000000000000000000000000000&append_to_response=images,credits,alternative_titles,translations,content_ratings,external_ids,episode_groups&language=zh",
+     "headers": {
+      "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36",
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8"
+     },
+     "route": 0,
+     "response": 0
+    }
+   ],
+   "results": [
+    {
+     "value": null
+    },
+    {
+     "value": {
+      "facts": {
+       "identity": {
+        "media_source": "douban",
+        "media_id": "3016187"
+       },
+       "media": {
+        "type": "电视剧",
+        "title": "绝命毒师",
+        "year": 2008,
+        "language": null,
+        "countries": [
+         "US"
+        ],
+        "genre_keys": null,
+        "genre_names": null,
+        "adult": null,
+        "runtime": null,
+        "content_rating": null,
+        "companies": null,
+        "networks": [
+         "AMC"
+        ]
+       },
+       "extensions": {},
+       "field_sources": {
+        "media.countries": {
+         "media_source": "themoviedb",
+         "provider_id": "host:TheMovieDbModule",
+         "provider_name": "TheMovieDb"
+        },
+        "media.networks": {
+         "media_source": "themoviedb",
+         "provider_id": "host:TheMovieDbModule",
+         "provider_name": "TheMovieDb"
+        }
+       }
+      }
+     }
+    },
+    {
+     "value": {
+      "facts": {
+       "identity": {
+        "media_source": "douban",
+        "media_id": "3016187"
+       },
+       "media": {
+        "type": "电视剧",
+        "title": "绝命毒师",
+        "year": 2008,
+        "language": null,
+        "countries": [
+         "US"
+        ],
+        "genre_keys": null,
+        "genre_names": null,
+        "adult": null,
+        "runtime": null,
+        "content_rating": null,
+        "companies": null,
+        "networks": [
+         "AMC"
+        ]
+       },
+       "extensions": {},
+       "field_sources": {
+        "media.countries": {
+         "media_source": "themoviedb",
+         "provider_id": "host:TheMovieDbModule",
+         "provider_name": "TheMovieDb"
+        },
+        "media.networks": {
+         "media_source": "themoviedb",
+         "provider_id": "host:TheMovieDbModule",
+         "provider_name": "TheMovieDb"
+        }
+       }
+      }
+     }
+    },
+    {
+     "value": {
+      "media": {
+       "media_source": "douban",
+       "media_id": "3016187",
+       "scrape_source": null,
+       "type": "电视剧",
+       "title": "绝命毒师",
+       "en_title": null,
+       "hk_title": null,
+       "tw_title": null,
+       "sg_title": null,
+       "year": "2008",
+       "season": null,
+       "tmdb_id": 1396,
+       "imdb_id": "tt0903747",
+       "tvdb_id": null,
+       "douban_id": "3016187",
+       "bangumi_id": null,
+       "anilist_id": null,
+       "anidb_id": null,
+       "collection_id": null,
+       "original_language": null,
+       "original_title": null,
+       "release_date": null,
+       "backdrop_path": null,
+       "poster_path": null,
+       "logo_path": null,
+       "logo_language": null,
+       "vote_average": null,
+       "overview": null,
+       "genre_ids": [],
+       "names": [],
+       "seasons": {},
+       "season_info": [],
+       "season_years": {},
+       "category": "欧美剧",
+       "library_category": "欧美剧",
+       "metadata_category": "",
+       "classification": {
+        "recommended": {
+         "category_id": "tv.western",
+         "category_path": [
+          "欧美剧"
+         ],
+         "rule_id": "tv.us",
+         "source": "automatic"
+        },
+        "effective": {
+         "category_id": "tv.western",
+         "category_path": [
+          "欧美剧"
+         ],
+         "rule_id": "tv.us",
+         "source": "automatic"
+        },
+        "labels": [
+         "amc"
+        ],
+        "policy_revision": 8,
+        "state": "complete"
+       },
+       "classification_facts": {},
+       "tmdb_info": null,
+       "douban_info": null,
+       "directors": [],
+       "actors": [],
+       "adult": null,
+       "created_by": [],
+       "episode_run_time": [],
+       "genres": [],
+       "first_air_date": null,
+       "homepage": null,
+       "languages": [],
+       "last_air_date": null,
+       "networks": [],
+       "number_of_episodes": null,
+       "number_of_seasons": null,
+       "origin_country": [],
+       "original_name": null,
+       "production_companies": [],
+       "production_countries": [],
+       "spoken_languages": [],
+       "release_dates": [],
+       "status": null,
+       "tagline": null,
+       "vote_count": null,
+       "popularity": null,
+       "runtime": null,
+       "next_episode_to_air": {},
+       "content_rating": null,
+       "episode_groups": [],
+       "episode_group": null,
+       "detail_link": "https://movie.douban.com/subject/3016187",
+       "title_year": "绝命毒师 (2008)"
+      }
+     }
+    }
+   ],
+   "module_errors": [],
+   "events": [],
+   "share_hits": [],
+   "cache": [],
+   "sleeps": [],
+   "warnings": []
+  },
+  {
+   "name": "enrich_tmdb_not_found",
+   "routes": [
+    {
+     "host": "api.themoviedb.org",
+     "path": "/3/tv/1396",
+     "responses": [
+      {
+       "status": 404,
+       "material": "tmdb/not_found"
+      }
+     ]
+    }
+   ],
+   "calls": [
+    {
+     "target": "enrich",
+     "policy": {
+      "schema_version": 2,
+      "revision": 8,
+      "categories": [
+       {
+        "id": "movie.animation",
+        "media_type": "电影",
+        "name": "动画电影",
+        "path": [
+         "动画电影"
+        ]
+       },
+       {
+        "id": "movie.chinese",
+        "media_type": "电影",
+        "name": "华语电影",
+        "path": [
+         "华语电影"
+        ]
+       },
+       {
+        "id": "movie.foreign",
+        "media_type": "电影",
+        "name": "外语电影",
+        "path": [
+         "外语电影"
+        ],
+        "labels": [
+         "foreign"
+        ]
+       },
+       {
+        "id": "movie.uncategorized",
+        "media_type": "电影",
+        "name": "未分类",
+        "path": [
+         "未分类"
+        ]
+       },
+       {
+        "id": "tv.anime",
+        "media_type": "电视剧",
+        "name": "日番",
+        "path": [
+         "动漫",
+         "日番"
+        ]
+       },
+       {
+        "id": "tv.cn",
+        "media_type": "电视剧",
+        "name": "国产剧",
+        "path": [
+         "国产剧"
+        ]
+       },
+       {
+        "id": "tv.western",
+        "media_type": "电视剧",
+        "name": "欧美剧",
+        "path": [
+         "欧美剧"
+        ]
+       },
+       {
+        "id": "tv.uncategorized",
+        "media_type": "电视剧",
+        "name": "未分类",
+        "path": [
+         "未分类"
+        ]
+       },
+       {
+        "id": "tv.off",
+        "media_type": "电视剧",
+        "name": "停用",
+        "path": [
+         "停用"
+        ],
+        "enabled": false
+       }
+      ],
+      "rules": [
+       {
+        "id": "movie.anim",
+        "name": "movie.anim",
+        "kind": "category",
+        "media_types": [
+         "电影"
+        ],
+        "when": {
+         "field": "media.genre_keys",
+         "operator": "contains_any",
+         "value": [
+          "animation"
+         ]
+        },
+        "target": {
+         "category_id": "movie.animation",
+         "labels": []
+        }
+       },
+       {
+        "id": "movie.drama.us",
+        "name": "movie.drama.us",
+        "kind": "category",
+        "media_types": [
+         "电影"
+        ],
+        "when": {
+         "all": [
+          {
+           "field": "media.genre_keys",
+           "operator": "contains_any",
+           "value": [
+            "drama"
+           ]
+          },
+          {
+           "field": "media.countries",
+           "operator": "contains_any",
+           "value": [
+            "US"
+           ]
+          }
+         ]
+        },
+        "target": {
+         "category_id": "movie.foreign",
+         "labels": [
+          "drama"
+         ]
+        }
+       },
+       {
+        "id": "tv.us",
+        "name": "tv.us",
+        "kind": "category",
+        "media_types": [
+         "电视剧"
+        ],
+        "when": {
+         "field": "media.countries",
+         "operator": "contains_any",
+         "value": [
+          "US"
+         ]
+        },
+        "target": {
+         "category_id": "tv.western",
+         "labels": []
+        }
+       },
+       {
+        "id": "label.network",
+        "name": "label.network",
+        "kind": "label",
+        "media_types": [
+         "电视剧"
+        ],
+        "when": {
+         "field": "media.networks",
+         "operator": "contains_any",
+         "value": [
+          "AMC"
+         ]
+        },
+        "target": {
+         "category_id": null,
+         "labels": [
+          "amc"
+         ]
+        }
+       }
+      ],
+      "fallbacks": {
+       "电影": "movie.uncategorized",
+       "电视剧": "tv.uncategorized"
+      },
+      "enrichment_mode": "enrich_missing"
+     },
+     "media": {
+      "type": "电视剧",
+      "title": "绝命毒师",
+      "year": "2008",
+      "douban_id": "3016187",
+      "tmdb_id": 1396,
+      "imdb_id": "tt0903747",
+      "media_source": "douban",
+      "media_id": "3016187"
+     },
+     "facts": {
+      "identity": {
+       "media_source": "douban",
+       "media_id": "3016187"
+      },
+      "media": {
+       "type": "电视剧",
+       "title": "绝命毒师"
+      }
+     }
+    }
+   ],
+   "requests": [
+    {
+     "connect": "api.themoviedb.org:443",
+     "method": "GET",
+     "path": "/3/tv/1396",
+     "query": "api_key=00000000000000000000000000000000&append_to_response=images,credits,alternative_titles,translations,content_ratings,external_ids,episode_groups&language=zh",
+     "headers": {
+      "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36",
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8"
+     },
+     "route": 0,
+     "response": 0
+    }
+   ],
+   "results": [
+    {
+     "value": {
+      "facts": {
+       "identity": {
+        "media_source": "douban",
+        "media_id": "3016187"
+       },
+       "media": {
+        "type": "电视剧",
+        "title": "绝命毒师",
+        "year": null,
+        "language": null,
+        "countries": null,
+        "genre_keys": null,
+        "genre_names": null,
+        "adult": null,
+        "runtime": null,
+        "content_rating": null,
+        "companies": null,
+        "networks": null
+       },
+       "extensions": {},
+       "field_sources": {}
+      }
+     }
+    }
+   ],
+   "module_errors": [],
+   "events": [],
+   "share_hits": [],
+   "cache": [],
+   "sleeps": [],
+   "warnings": []
+  },
+  {
+   "name": "enrich_movie_from_tmdb",
+   "routes": [
+    {
+     "host": "api.themoviedb.org",
+     "path": "/3/movie/550",
+     "responses": [
+      {
+       "status": 200,
+       "material": "tmdb/movie_550"
+      }
+     ]
+    }
+   ],
+   "calls": [
+    {
+     "target": "classification_policy",
+     "policy": {
+      "schema_version": 2,
+      "revision": 8,
+      "categories": [
+       {
+        "id": "movie.animation",
+        "media_type": "电影",
+        "name": "动画电影",
+        "path": [
+         "动画电影"
+        ]
+       },
+       {
+        "id": "movie.chinese",
+        "media_type": "电影",
+        "name": "华语电影",
+        "path": [
+         "华语电影"
+        ]
+       },
+       {
+        "id": "movie.foreign",
+        "media_type": "电影",
+        "name": "外语电影",
+        "path": [
+         "外语电影"
+        ],
+        "labels": [
+         "foreign"
+        ]
+       },
+       {
+        "id": "movie.uncategorized",
+        "media_type": "电影",
+        "name": "未分类",
+        "path": [
+         "未分类"
+        ]
+       },
+       {
+        "id": "tv.anime",
+        "media_type": "电视剧",
+        "name": "日番",
+        "path": [
+         "动漫",
+         "日番"
+        ]
+       },
+       {
+        "id": "tv.cn",
+        "media_type": "电视剧",
+        "name": "国产剧",
+        "path": [
+         "国产剧"
+        ]
+       },
+       {
+        "id": "tv.western",
+        "media_type": "电视剧",
+        "name": "欧美剧",
+        "path": [
+         "欧美剧"
+        ]
+       },
+       {
+        "id": "tv.uncategorized",
+        "media_type": "电视剧",
+        "name": "未分类",
+        "path": [
+         "未分类"
+        ]
+       },
+       {
+        "id": "tv.off",
+        "media_type": "电视剧",
+        "name": "停用",
+        "path": [
+         "停用"
+        ],
+        "enabled": false
+       }
+      ],
+      "rules": [
+       {
+        "id": "movie.anim",
+        "name": "movie.anim",
+        "kind": "category",
+        "media_types": [
+         "电影"
+        ],
+        "when": {
+         "field": "media.genre_keys",
+         "operator": "contains_any",
+         "value": [
+          "animation"
+         ]
+        },
+        "target": {
+         "category_id": "movie.animation",
+         "labels": []
+        }
+       },
+       {
+        "id": "movie.drama.us",
+        "name": "movie.drama.us",
+        "kind": "category",
+        "media_types": [
+         "电影"
+        ],
+        "when": {
+         "all": [
+          {
+           "field": "media.genre_keys",
+           "operator": "contains_any",
+           "value": [
+            "drama"
+           ]
+          },
+          {
+           "field": "media.countries",
+           "operator": "contains_any",
+           "value": [
+            "US"
+           ]
+          }
+         ]
+        },
+        "target": {
+         "category_id": "movie.foreign",
+         "labels": [
+          "drama"
+         ]
+        }
+       },
+       {
+        "id": "tv.us",
+        "name": "tv.us",
+        "kind": "category",
+        "media_types": [
+         "电视剧"
+        ],
+        "when": {
+         "field": "media.countries",
+         "operator": "contains_any",
+         "value": [
+          "US"
+         ]
+        },
+        "target": {
+         "category_id": "tv.western",
+         "labels": []
+        }
+       },
+       {
+        "id": "label.network",
+        "name": "label.network",
+        "kind": "label",
+        "media_types": [
+         "电视剧"
+        ],
+        "when": {
+         "field": "media.networks",
+         "operator": "contains_any",
+         "value": [
+          "AMC"
+         ]
+        },
+        "target": {
+         "category_id": null,
+         "labels": [
+          "amc"
+         ]
+        }
+       }
+      ],
+      "fallbacks": {
+       "电影": "movie.uncategorized",
+       "电视剧": "tv.uncategorized"
+      },
+      "enrichment_mode": "enrich_missing"
+     }
+    },
+    {
+     "target": "finalize",
+     "media": {
+      "type": "电影",
+      "title": "搏击俱乐部",
+      "douban_id": "1292000",
+      "tmdb_id": 550,
+      "media_source": "douban",
+      "media_id": "1292000"
+     }
+    }
+   ],
+   "requests": [
+    {
+     "connect": "api.themoviedb.org:443",
+     "method": "GET",
+     "path": "/3/movie/550",
+     "query": "api_key=00000000000000000000000000000000&append_to_response=images,credits,alternative_titles,translations,release_dates,external_ids&language=zh",
+     "headers": {
+      "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36",
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8"
+     },
+     "route": 0,
+     "response": 0
+    }
+   ],
+   "results": [
+    {
+     "value": null
+    },
+    {
+     "value": {
+      "media": {
+       "media_source": "douban",
+       "media_id": "1292000",
+       "scrape_source": null,
+       "type": "电影",
+       "title": "搏击俱乐部",
+       "en_title": null,
+       "hk_title": null,
+       "tw_title": null,
+       "sg_title": null,
+       "year": null,
+       "season": null,
+       "tmdb_id": 550,
+       "imdb_id": null,
+       "tvdb_id": null,
+       "douban_id": "1292000",
+       "bangumi_id": null,
+       "anilist_id": null,
+       "anidb_id": null,
+       "collection_id": null,
+       "original_language": null,
+       "original_title": null,
+       "release_date": null,
+       "backdrop_path": null,
+       "poster_path": null,
+       "logo_path": null,
+       "logo_language": null,
+       "vote_average": null,
+       "overview": null,
+       "genre_ids": [],
+       "names": [],
+       "seasons": {},
+       "season_info": [],
+       "season_years": {},
+       "category": "外语电影",
+       "library_category": "外语电影",
+       "metadata_category": "",
+       "classification": {
+        "recommended": {
+         "category_id": "movie.foreign",
+         "category_path": [
+          "外语电影"
+         ],
+         "rule_id": "movie.drama.us",
+         "source": "automatic"
+        },
+        "effective": {
+         "category_id": "movie.foreign",
+         "category_path": [
+          "外语电影"
+         ],
+         "rule_id": "movie.drama.us",
+         "source": "automatic"
+        },
+        "labels": [
+         "foreign",
+         "drama"
+        ],
+        "policy_revision": 8,
+        "state": "complete"
+       },
+       "classification_facts": {},
+       "tmdb_info": null,
+       "douban_info": null,
+       "directors": [],
+       "actors": [],
+       "adult": null,
+       "created_by": [],
+       "episode_run_time": [],
+       "genres": [],
+       "first_air_date": null,
+       "homepage": null,
+       "languages": [],
+       "last_air_date": null,
+       "networks": [],
+       "number_of_episodes": null,
+       "number_of_seasons": null,
+       "origin_country": [],
+       "original_name": null,
+       "production_companies": [],
+       "production_countries": [],
+       "spoken_languages": [],
+       "release_dates": [],
+       "status": null,
+       "tagline": null,
+       "vote_count": null,
+       "popularity": null,
+       "runtime": null,
+       "next_episode_to_air": {},
+       "content_rating": null,
+       "episode_groups": [],
+       "episode_group": null,
+       "detail_link": "https://movie.douban.com/subject/1292000",
+       "title_year": "搏击俱乐部"
+      }
+     }
+    }
+   ],
+   "module_errors": [],
+   "events": [],
+   "share_hits": [],
+   "cache": [],
+   "sleeps": [],
+   "warnings": []
+  }
+ ]
+}

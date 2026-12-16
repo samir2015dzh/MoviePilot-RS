@@ -6,7 +6,7 @@
   },
   "summary": {
     "total": 354,
-    "implemented": 79,
+    "implemented": 87,
     "by_prefix": {
       "/api/v1/auth": [
         2,
@@ -45,7 +45,7 @@
         11
       ],
       "/api/v1/media": [
-        3,
+        11,
         24
       ],
       "/api/v1/mediaserver": [
@@ -171,6 +171,9 @@
     "GET /api/v1/history/transfer",
     "GET /api/v1/login/initialization",
     "GET /api/v1/media/category",
+    "GET /api/v1/media/category/config",
+    "GET /api/v1/media/classification/fields",
+    "GET /api/v1/media/classification/history",
     "GET /api/v1/media/classification/policy",
     "GET /api/v1/media/source",
     "GET /api/v1/mfa/passkey/list",
@@ -213,6 +216,10 @@
     "POST /api/v1/auth/exchange",
     "POST /api/v1/login/access-token",
     "POST /api/v1/login/initialization",
+    "POST /api/v1/media/classification/impact",
+    "POST /api/v1/media/classification/preview",
+    "POST /api/v1/media/classification/rollback/{revision}",
+    "POST /api/v1/media/classification/validate",
     "POST /api/v1/mfa/otp/disable",
     "POST /api/v1/mfa/otp/generate",
     "POST /api/v1/mfa/otp/verify",
@@ -229,6 +236,7 @@
     "POST /api/v1/storage/list",
     "POST /api/v1/storage/manage",
     "POST /api/v1/storage/mkdir",
-    "POST /api/v1/storage/rename"
+    "POST /api/v1/storage/rename",
+    "PUT /api/v1/media/classification/policy"
   ]
 }

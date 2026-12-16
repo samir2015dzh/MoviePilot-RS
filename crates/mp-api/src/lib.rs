@@ -48,7 +48,8 @@
 //! | `GET /system/module-catalog`、`/module-settings`、`/modulelist` | 令牌 / 超管 / 令牌 | 模块目录与开关，按配置推导是否运行 |
 //! | `GET /system/update/status`、`/system/message`（SSE） | 超管 / 资源令牌 | 无可用更新；消息流只发心跳 |
 //! | `GET /dashboard/{statistic,storage,downloader,schedule,cpu,memory}[2]`、`/dashboard/system`、`/dashboard/schedule[2]/{job_id}/progress` | 超管 / API 令牌（`*2`） | 本机 CPU、内存、本地目录用量取自 `/proc` 与 `statvfs`；定时服务取自 `mp-runtime` 调度器 |
-//! | `GET /media/source`、`/media/category`、`/media/classification/policy` | 令牌 / 令牌 / 用户 | 内置媒体来源（按模块开关过滤）、分类策略（系统配置或内置默认） |
+//! | `GET /media/source` | 令牌 | 内置媒体来源（按模块开关过滤） |
+//! | `GET /media/category`、`/media/category/config`、`/media/classification/*` | 见下文 | 二级分类（#43） |
 //! | `GET /storage/catalog`、`/storage/options`、`/storage/directories` | 用户 / 用户 / 管理 | 存储类型目录、实例选项与目录配置 |
 //! | `POST /storage/instances`、`/storage/manage` | 超管 | 原子保存实例名称与顺序；本地存储的保存/重置配置、整理方式与容量 |
 //! | `POST /storage/list`、`/storage/agent/list`、`/storage/mkdir`、`/storage/delete`、`/storage/download`、`/storage/image`、`/storage/rename` | 管理 / 用户 / 管理 | 本地存储的文件管理（见 [`routes::storage_files`]），经 [`AppState::storage`] 的 `mp-storage` 本地存储访问磁盘 |
@@ -57,12 +58,12 @@
 //! | `GET /github/auth/status` | 超管 | 令牌脱敏状态，不联网 |
 //! | 插件、订阅、站点、整理队列与历史 | 见 [`routes::placeholder`] | 子系统未移植，返回“未配置”时的空结果 |
 //!
-//! 写接口只有 `/storage` 下的存储实例、存储管理与文件管理（#41）；系统配置 `Storages` 的修改在
-//! 事务内加行锁读改写（见 [`store::update_system_config`]）。
+//! 写接口有 `/storage` 下的存储实例、存储管理与文件管理（#41）和分类策略的发布与回滚（#43）；系统配置
+//! `Storages` 的修改在事务内加行锁读改写（见 [`store::update_system_config`]），分类策略见下文。
 //!
 //! 与 Python 版的差异（#28）：
-//! - 系统配置每次请求直接读库，不读启动时的内存缓存（见 [`store`]）；分类策略未写入时返回内置默认、
-//!   `revision` 为 0（Python 启动时会发布 `revision` 1）。
+//! - 系统配置每次请求直接读库，不读启动时的内存缓存（见 [`store`]）；分类策略例外，与 Python 一样读
+//!   运行时的进程内快照（见下文）。
 //! - 兼容分页按校验后的 `page`/`count` 切片（Python 对 `page=1.0` 这类值在 `int()` 处 500）。
 //! - `HEAD` 一律 405（Starlette 对 GET 路由自动接受 HEAD）；405 的 `Allow` 按 Rust 登记顺序；
 //!   307 重定向在请求没有 `Host` 头时用 `localhost`。
@@ -78,12 +79,32 @@
 //!   下载不支持 `Range`；`Content-Type` 只按 Python 内置 `mimetypes` 表推断（不读系统 `mime.types`）；
 //!   保存存储配置不发布配置变更事件；请求同时有查询参数与请求体错误时只报查询参数错误。
 //! - 整理命名（#42）：识别链在启动时按当时的系统配置（自定义识别词等）装配，修改识别配置后需重启；
-//!   识别结果的二级分类（`classification`）属于 #43，未移植前预览的分类只取识别结果自带的分类；
 //!   命名不经插件事件（`TransferRename`）。模板引擎差异见 `mp-naming`。
 //! - `GET /system/setting/{key}` 对非字段的 Python 内部属性（`model_extra`、`__fields_set__` 等）
 //!   不返回 Python 对象内容，而是按系统配置键查询；路径类派生属性与 Python 一样 500。
+//!
+//! # 二级分类接口（#43）
+//!
+//! 见 [`routes::classification`]。策略状态由 [`AppState::classification`] 持有的
+//! `mp_classify::runtime::ClassificationRuntime` 读写（进程内快照 + 系统配置 `MediaClassificationPolicy`），
+//! 发布与回滚在事务内按顺序锁定 `MediaClassificationPolicy` 与 `Directories` 两行（`FOR UPDATE`），
+//! 核对 `expected_revision` 并用锁定的目录配置复验稳定分类引用；`/transfer/name*` 的预览与识别链的
+//! 完整识别结果都经同一个运行时收口分类。
+//!
+//! | 路径（`{API_V1_STR}` 下） | 鉴权 | 说明 |
+//! |---|---|---|
+//! | `GET /media/category/config`、`/media/category` | 用户 / 令牌 | 活动策略的旧版只读投影、按类型列出的启用分类名 |
+//! | `GET /media/classification/policy`（`?template=`）、`/media/classification/fields` | 用户 | 活动策略（或内置模板）、字段目录（含退役字段与限制） |
+//! | `PUT /media/classification/policy`、`POST /media/classification/validate` | 超管 | 按 revision 发布（冲突 409，校验失败 422）、只校验不发布 |
+//! | `POST /media/classification/preview` | 用户 | 对给定媒体或事实按活动策略或草稿求值（含追踪） |
+//! | `POST /media/classification/impact` | 超管 | 基于近期下载/整理历史估算草稿的影响（按需重新识别，并发 3） |
+//! | `GET /media/classification/history`、`POST /media/classification/rollback/{revision}` | 超管 | 有界历史（10 个版本）与回滚为新 revision |
+//!
+//! 与 Python 版的差异（#43）：`mp-api` 自身组合的运行时（未经 [`AppState::set_classification`] 注入，
+//! 只在测试中出现）不带事实补充 provider；分类引擎本身的差异见 `mp-classify`。
 
 pub mod catalog;
+pub mod classification;
 pub mod extract;
 pub mod json;
 pub mod proxy;
@@ -138,6 +159,7 @@ pub struct AppState {
     scheduler: Arc<OnceLock<Scheduler>>,
     storage: Arc<OnceLock<Arc<LocalStorage>>>,
     recognizer: Arc<OnceLock<Arc<dyn MediaRecognizer>>>,
+    classification: Arc<tokio::sync::OnceCell<Arc<classification::Classification>>>,
     api_prefix: Arc<str>,
     proxies: Arc<proxy::TrustedHosts>,
 }
@@ -154,6 +176,7 @@ impl AppState {
             scheduler: Arc::new(OnceLock::new()),
             storage: Arc::new(OnceLock::new()),
             recognizer: Arc::new(OnceLock::new()),
+            classification: Arc::new(tokio::sync::OnceCell::new()),
             api_prefix: Arc::from(api_prefix.trim_end_matches('/')),
             proxies: Arc::new(proxy::TrustedHosts::from_env()),
         }
@@ -251,6 +274,29 @@ impl AppState {
                 ))
             })
             .clone()
+    }
+
+    /// 注入分类运行时（只生效一次）；正式服务注入启动时组合、带跨来源补充的实例。
+    pub fn set_classification(&self, classification: Arc<classification::Classification>) {
+        let _ = self.classification.set(classification);
+    }
+
+    /// 分类运行时。尚未注入时按配置目录组合（缺少策略配置时迁移 `category.yaml` 或发布内置默认策略），
+    /// 组合失败为 500。
+    pub async fn classification(
+        &self,
+        service: &Arc<AuthService>,
+    ) -> Result<Arc<classification::Classification>, ApiError> {
+        self.classification
+            .get_or_try_init(|| async {
+                let config_dir = service.settings().config_path();
+                classification::Classification::compose(service.pool().clone(), &config_dir)
+                    .await
+                    .map(Arc::new)
+                    .map_err(|error| ApiError::internal(&error))
+            })
+            .await
+            .cloned()
     }
 
     /// `API_V1_STR`（去掉末尾斜杠）。

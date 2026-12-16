@@ -2,7 +2,7 @@
 //! 以及 `TransHandler.get_dest_path`/`get_dest_dir`）。
 //!
 //! 目录配置取系统配置 `Directories`（`TransferDirectoryConf` 列表），存储身份取 `Storages`；
-//! 分类只按已有的分类引用（稳定 ID 或兼容路径）匹配，规则求值不在本工单范围（#43）。
+//! 分类只按已有的分类引用（稳定 ID 或兼容路径）匹配，规则求值见 `mp-classify`（#43）。
 
 use std::path::Path;
 use std::sync::{Arc, LazyLock};

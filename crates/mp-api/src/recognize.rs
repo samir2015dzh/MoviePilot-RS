@@ -10,7 +10,7 @@ use std::pin::Pin;
 use std::sync::Arc;
 
 use mp_meta::{MediaType, MetaInfo, ParseOptions, ParseOptionsInput};
-use mp_recognize::{MediaInfo, MetaRequest, RecognitionChain};
+use mp_recognize::{ChainFlavor, MediaInfo, MetaRequest, RecognitionChain, RecognizeRequest};
 use serde_json::Value;
 use sqlx::PgPool;
 
@@ -53,6 +53,18 @@ pub trait MediaRecognizer: Send + Sync + std::fmt::Debug {
         season: i64,
         episode_group: Option<&'a str>,
     ) -> BoxFuture<'a, Vec<Value>>;
+
+    /// `MediaChain().async_recognize_media(media_source, media_id, mtype)`：按来源与编号读取完整媒体
+    /// 详情（分类影响分析重新读取历史媒体用）；默认没有结果。
+    fn recognize_by_id<'a>(
+        &'a self,
+        media_source: &'a str,
+        media_id: &'a str,
+        mtype: MediaType,
+    ) -> BoxFuture<'a, Result<Option<MediaInfo>, String>> {
+        let _ = (media_source, media_id, mtype);
+        Box::pin(async { Ok(None) })
+    }
 }
 
 /// 基于 `mp-recognize` 识别链的实现。
@@ -116,6 +128,29 @@ impl MediaRecognizer for ChainRecognizer {
             };
             self.chain
                 .recognize_by_meta(meta, request)
+                .await
+                .map_err(|e| e.to_string())
+        })
+    }
+
+    fn recognize_by_id<'a>(
+        &'a self,
+        media_source: &'a str,
+        media_id: &'a str,
+        mtype: MediaType,
+    ) -> BoxFuture<'a, Result<Option<MediaInfo>, String>> {
+        Box::pin(async move {
+            self.chain
+                .recognize_media(
+                    None,
+                    RecognizeRequest {
+                        mtype: Some(mtype),
+                        media_source: Some(media_source),
+                        media_id: Some(media_id),
+                        flavor: ChainFlavor::Media,
+                        ..RecognizeRequest::default()
+                    },
+                )
                 .await
                 .map_err(|e| e.to_string())
         })

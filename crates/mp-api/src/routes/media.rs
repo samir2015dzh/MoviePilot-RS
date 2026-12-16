@@ -1,25 +1,21 @@
-//! 媒体数据源与分类（Python `app/api/endpoints/media.py`、`classification.py`）。
-//!
-//! 分类策略取系统配置 `MediaClassificationPolicy` 的 `active`。Python 版启动时会在缺少该配置时发布
-//! 默认策略（revision 1）；Rust 版只读不写，缺少时直接返回内置默认策略（revision 0）。
+//! 媒体数据源（Python `app/api/endpoints/media.py`）。分类相关的 `/media/category`、
+//! `/media/category/config` 与 `/media/classification/*` 见 [`super::classification`]。
 
 use axum::extract::State;
 use axum::http::Method;
 use axum::response::Response;
 use axum::routing::get;
-use mp_auth::service::AuthService;
-use serde_json::{Value, json};
+use serde_json::Value;
 
 use crate::AppState;
 use crate::catalog;
-use crate::query::{PAGINATION, Param};
+use crate::query::PAGINATION;
 use crate::registry::{Ctx, Guard, Route, route};
 use crate::response::{self, ApiError, CollectionMode};
 use crate::routes::system::module_states;
 
 /// 登记的路由。
 pub fn routes() -> Vec<Route> {
-    const TEMPLATE: &[Param] = &[Param::str("template")];
     vec![
         route(
             Method::GET,
@@ -29,20 +25,6 @@ pub fn routes() -> Vec<Route> {
             get(source),
         )
         .collection(CollectionMode::Optional),
-        route(
-            Method::GET,
-            "/media/category",
-            Guard::Token,
-            &[],
-            get(category),
-        ),
-        route(
-            Method::GET,
-            "/media/classification/policy",
-            Guard::ActiveUser,
-            TEMPLATE,
-            get(policy),
-        ),
     ]
 }
 
@@ -73,52 +55,4 @@ async fn source(State(state): State<AppState>, ctx: Ctx) -> Result<Response, Api
         items,
         None,
     ))
-}
-
-/// 当前活动分类策略。
-pub async fn active_policy(service: &AuthService) -> Result<Value, ApiError> {
-    let stored = crate::store::system_config(service.pool(), "MediaClassificationPolicy").await?;
-    Ok(match stored.get("active") {
-        Some(active @ Value::Object(_)) => active.clone(),
-        _ => catalog::default_classification_policy().clone(),
-    })
-}
-
-/// `GET /media/category`：按策略顺序列出启用的电影、电视剧分类名称。
-async fn category(State(state): State<AppState>) -> Result<Response, ApiError> {
-    let service = state.auth()?;
-    let policy = active_policy(&service).await?;
-    let mut movies: Vec<Value> = Vec::new();
-    let mut tv: Vec<Value> = Vec::new();
-    for item in policy["categories"]
-        .as_array()
-        .map_or(&[][..], Vec::as_slice)
-    {
-        if item["enabled"] != true {
-            continue;
-        }
-        let target = match item["media_type"].as_str() {
-            Some("电影") => &mut movies,
-            Some("电视剧") => &mut tv,
-            _ => continue,
-        };
-        if !target.contains(&item["name"]) {
-            target.push(item["name"].clone());
-        }
-    }
-    Ok(response::ok(json!({ "电影": movies, "电视剧": tv })))
-}
-
-/// `GET /media/classification/policy`：活动策略，或 `?template=default` 的内置默认策略。
-async fn policy(State(state): State<AppState>, ctx: Ctx) -> Result<Response, ApiError> {
-    match ctx.query.str("template") {
-        Some("default") => Ok(response::ok(
-            catalog::default_classification_policy().clone(),
-        )),
-        Some(_) => Err(ApiError::bad_request("不支持的分类策略模板")),
-        None => {
-            let service = state.auth()?;
-            Ok(response::ok(active_policy(&service).await?))
-        }
-    }
 }

@@ -27,8 +27,8 @@
 //!   组成的字典，不是 Python 对象：不能调用对象方法，枚举字段（如 `__mediainfo__.type`）是取值
 //!   （`电影`）而不是 `MediaType.MOVIE`。
 //! - 上下文的种子（`torrentinfo`）与整理结果（`transferinfo`）字段留给通知相关工单。
-//! - 分类只按已有引用解析；媒体的 `classification` 由分类规则求值（#43）产生，目前总为空，
-//!   走 `library_category`/`category` 兼容路径。
+//! - 分类只按已有引用解析：媒体的 `classification` 由 `mp-classify` 的规则求值（#43）在识别时写入，
+//!   没有时走 `library_category`/`category` 兼容路径。
 //! - 集数定位规则（`FormatParser`/`EpisodeFormatRuleHelper`）不在本工单范围（`/transfer/name*` 不使用），
 //!   随手动整理（#47）移植。
 

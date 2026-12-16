@@ -1,0 +1,8645 @@
+{
+ "meta": {
+  "generator": "scripts/export_classification_contract.py",
+  "git": {
+   "sha": "4a7a36160caf57d18629f8bf086338598bc56e84",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {
+   "pydantic": "2.13.4",
+   "ruamel.yaml": "0.19.1"
+  },
+  "migrations": 17,
+  "resolve": 11,
+  "extension_facts": 2,
+  "discard_removed_source_fallbacks": 4,
+  "projections": 3
+ },
+ "migrations": [
+  {
+   "name": "official_default",
+   "yaml": "# 电影和电视剧分类配置说明\n# 1. 按下列策略名称对电影和电视剧分类；配置须遵守 YAML 语法。\n# 2. 一级分类 movie、tv 为固定名称。二级分类按声明顺序匹配，\n#    首个匹配项的名称同时作为分类目录名。\n# 3. 支持的分类条件：\n#   `original_language` 语种，具体含义参考下方字典\n#   `production_countries` 国家或地区（电影）、`origin_country` 国家或地区（电视剧），具体含义参考下方字典\n#   `genre_ids` 内容类型，具体含义参考下方字典\n#   release_year 为发行年份，格式为 YYYY，也支持 YYYY-YYYY 范围；\n#   电影对应 release_date，电视剧对应 first_air_date。\n#   TMDB 详情 API 返回的其他一级字段\n# 4. 多项条件须同时满足；同一条件的多个可选值用逗号分隔。\n# 5. !条件值表示排除该值\n\n# 配置电影的分类策略\nmovie:\n  # 分类名同时也是目录名\n  动画电影:\n    # 匹配 genre_ids 内容类型，16是动漫\n    genre_ids: '16'\n  华语电影:\n    # 匹配语种\n    original_language: 'zh,cn,bo,za'\n  # 未匹配以上条件时，分类为外语电影\n  外语电影:\n\n# 配置电视剧的分类策略\ntv:\n  # 分类名同时也是目录名\n  国漫:\n    # 匹配 genre_ids 内容类型，16是动漫\n    genre_ids: '16'\n    # 匹配 origin_country 国家，CN是中国大陆，TW是中国台湾，HK是中国香港\n    origin_country: 'CN,TW,HK'\n  日番:\n    # 匹配 genre_ids 内容类型，16是动漫\n    genre_ids: '16'\n    # 匹配 origin_country 国家，JP是日本\n    origin_country: 'JP'\n  纪录片:\n     # 匹配 genre_ids 内容类型，99是纪录片\n    genre_ids: '99'\n  儿童:\n    # 匹配 genre_ids 内容类型，10762是儿童\n    genre_ids: '10762'\n  综艺:\n    # 匹配 genre_ids 内容类型，10764 10767都是综艺\n    genre_ids: '10764,10767'\n  国产剧:\n    # 匹配 origin_country 国家，CN是中国大陆，TW是中国台湾，HK是中国香港\n    origin_country: 'CN,TW,HK'\n  欧美剧:\n    # 匹配 origin_country 国家，主要欧美国家列表\n    origin_country: 'US,FR,GB,DE,ES,IT,NL,PT,RU,UK'\n  日韩剧:\n    # 匹配 origin_country 国家，主要亚洲国家列表\n    origin_country: 'JP,KP,KR,TH,IN,SG'\n  # 未匹配以上分类，则命名为未分类\n  未分类:\n\n# genre_ids 内容类型字典，以数值标识为准\n# 28  动作\n# 12  冒险\n# 16  动画\n# 35  喜剧\n# 80  犯罪\n# 99  纪录\n# 18  剧情\n# 10751  家庭\n# 14  奇幻\n# 36  历史\n# 27  恐怖\n# 10402  音乐\n# 9648  悬疑\n# 10749  爱情\n# 878  科幻\n# 10770  电视电影\n# 53  惊悚\n# 10752  战争\n# 37  西部\n\n# original_language 语种字典\n# af  南非语\n# ar  阿拉伯语\n# az  阿塞拜疆语\n# be  比利时语\n# bg  保加利亚语\n# ca  加泰隆语\n# cs  捷克语\n# cy  威尔士语\n# da  丹麦语\n# de  德语\n# dv  第维埃语\n# el  希腊语\n# en  英语\n# eo  世界语\n# es  西班牙语\n# et  爱沙尼亚语\n# eu  巴士克语\n# fa  法斯语\n# fi  芬兰语\n# fo  法罗语\n# fr  法语\n# gl  加里西亚语\n# gu  古吉拉特语\n# he  希伯来语\n# hi  印地语\n# hr  克罗地亚语\n# hu  匈牙利语\n# hy  亚美尼亚语\n# id  印度尼西亚语\n# is  冰岛语\n# it  意大利语\n# ja  日语\n# ka  格鲁吉亚语\n# kk  哈萨克语\n# kn  卡纳拉语\n# ko  朝鲜语\n# kok  孔卡尼语\n# ky  吉尔吉斯语\n# lt  立陶宛语\n# lv  拉脱维亚语\n# mi  毛利语\n# mk  马其顿语\n# mn  蒙古语\n# mr  马拉地语\n# ms  马来语\n# mt  马耳他语\n# nb  挪威语(伯克梅尔)\n# nl  荷兰语\n# ns  北梭托语\n# pa  旁遮普语\n# pl  波兰语\n# pt  葡萄牙语\n# qu  克丘亚语\n# ro  罗马尼亚语\n# ru  俄语\n# sa  梵文\n# se  北萨摩斯语\n# sk  斯洛伐克语\n# sl  斯洛文尼亚语\n# sq  阿尔巴尼亚语\n# sv  瑞典语\n# sw  斯瓦希里语\n# syr  叙利亚语\n# ta  泰米尔语\n# te  泰卢固语\n# th  泰语\n# tl  塔加路语\n# tn  茨瓦纳语\n# tr  土耳其语\n# ts  宗加语\n# tt  鞑靼语\n# uk  乌克兰语\n# ur  乌都语\n# uz  乌兹别克语\n# vi  越南语\n# xh  班图语\n# zh  中文\n# cn  中文\n# zu  祖鲁语\n\n# origin_country/production_countries 国家地区字典\n# AR  阿根廷\n# AU  澳大利亚\n# BE  比利时\n# BR  巴西\n# CA  加拿大\n# CH  瑞士\n# CL  智利\n# CO  哥伦比亚\n# CZ  捷克\n# DE  德国\n# DK  丹麦\n# EG  埃及\n# ES  西班牙\n# FR  法国\n# GR  希腊\n# HK  香港\n# IL  以色列\n# IN  印度\n# IQ  伊拉克\n# IR  伊朗\n# IT  意大利\n# JP  日本\n# MM  缅甸\n# MO  澳门\n# MX  墨西哥\n# MY  马来西亚\n# NL  荷兰\n# NO  挪威\n# PH  菲律宾\n# PK  巴基斯坦\n# PL  波兰\n# RU  俄罗斯\n# SE  瑞典\n# SG  新加坡\n# TH  泰国\n# TR  土耳其\n# US  美国\n# VN  越南\n# CN  中国 内地\n# GB  英国\n# TW  中国台湾\n# NZ  新西兰\n# SA  沙特阿拉伯\n# LA  老挝\n# KP  朝鲜 北朝鲜\n# KR  韩国 南朝鲜\n# PT  葡萄牙\n# MN  蒙古国 蒙古\n",
+   "policy": {
+    "schema_version": 2,
+    "revision": 1,
+    "mode": "first_match",
+    "enrichment_mode": "primary_only",
+    "categories": [
+     {
+      "id": "legacy.movie.df5dbe6f44fa2844",
+      "media_type": "电影",
+      "name": "动画电影",
+      "path": [
+       "动画电影"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "legacy.movie.81a1f234310397d4",
+      "media_type": "电影",
+      "name": "华语电影",
+      "path": [
+       "华语电影"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "legacy.movie.8bd35dd03505ba22",
+      "media_type": "电影",
+      "name": "外语电影",
+      "path": [
+       "外语电影"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "legacy.tv.08fb9c240490d5ef",
+      "media_type": "电视剧",
+      "name": "国漫",
+      "path": [
+       "国漫"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "legacy.tv.a57774efc42fd7a0",
+      "media_type": "电视剧",
+      "name": "日番",
+      "path": [
+       "日番"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "legacy.tv.9c082a472a04c861",
+      "media_type": "电视剧",
+      "name": "纪录片",
+      "path": [
+       "纪录片"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "legacy.tv.05be0561e2b822e2",
+      "media_type": "电视剧",
+      "name": "儿童",
+      "path": [
+       "儿童"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "legacy.tv.d518cdd8faf09ff0",
+      "media_type": "电视剧",
+      "name": "综艺",
+      "path": [
+       "综艺"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "legacy.tv.5567aa77f8c26e7f",
+      "media_type": "电视剧",
+      "name": "国产剧",
+      "path": [
+       "国产剧"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "legacy.tv.6369e63afc72ff90",
+      "media_type": "电视剧",
+      "name": "欧美剧",
+      "path": [
+       "欧美剧"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "legacy.tv.a55f6c759e779e50",
+      "media_type": "电视剧",
+      "name": "日韩剧",
+      "path": [
+       "日韩剧"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "legacy.tv.25fda608163c379b",
+      "media_type": "电视剧",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ],
+      "enabled": true,
+      "labels": []
+     }
+    ],
+    "rules": [
+     {
+      "id": "legacy.movie.df5dbe6f44fa2844.rule",
+      "name": "动画电影",
+      "kind": "category",
+      "enabled": true,
+      "priority": 0,
+      "media_types": [
+       "电影"
+      ],
+      "sources": [],
+      "when": {
+       "field": "media.genre_keys",
+       "operator": "contains_any",
+       "value": [
+        "animation"
+       ]
+      },
+      "target": {
+       "category_id": "legacy.movie.df5dbe6f44fa2844",
+       "labels": []
+      }
+     },
+     {
+      "id": "legacy.movie.81a1f234310397d4.rule",
+      "name": "华语电影",
+      "kind": "category",
+      "enabled": true,
+      "priority": 1,
+      "media_types": [
+       "电影"
+      ],
+      "sources": [],
+      "when": {
+       "field": "media.language",
+       "operator": "in",
+       "value": [
+        "zh",
+        "cn",
+        "bo",
+        "za"
+       ]
+      },
+      "target": {
+       "category_id": "legacy.movie.81a1f234310397d4",
+       "labels": []
+      }
+     },
+     {
+      "id": "legacy.tv.08fb9c240490d5ef.rule",
+      "name": "国漫",
+      "kind": "category",
+      "enabled": true,
+      "priority": 0,
+      "media_types": [
+       "电视剧"
+      ],
+      "sources": [],
+      "when": {
+       "all": [
+        {
+         "field": "media.genre_keys",
+         "operator": "contains_any",
+         "value": [
+          "animation"
+         ]
+        },
+        {
+         "field": "media.countries",
+         "operator": "contains_any",
+         "value": [
+          "CN",
+          "TW",
+          "HK"
+         ]
+        }
+       ],
+       "any": null,
+       "not": null
+      },
+      "target": {
+       "category_id": "legacy.tv.08fb9c240490d5ef",
+       "labels": []
+      }
+     },
+     {
+      "id": "legacy.tv.a57774efc42fd7a0.rule",
+      "name": "日番",
+      "kind": "category",
+      "enabled": true,
+      "priority": 1,
+      "media_types": [
+       "电视剧"
+      ],
+      "sources": [],
+      "when": {
+       "all": [
+        {
+         "field": "media.genre_keys",
+         "operator": "contains_any",
+         "value": [
+          "animation"
+         ]
+        },
+        {
+         "field": "media.countries",
+         "operator": "contains_any",
+         "value": [
+          "JP"
+         ]
+        }
+       ],
+       "any": null,
+       "not": null
+      },
+      "target": {
+       "category_id": "legacy.tv.a57774efc42fd7a0",
+       "labels": []
+      }
+     },
+     {
+      "id": "legacy.tv.9c082a472a04c861.rule",
+      "name": "纪录片",
+      "kind": "category",
+      "enabled": true,
+      "priority": 2,
+      "media_types": [
+       "电视剧"
+      ],
+      "sources": [],
+      "when": {
+       "field": "media.genre_keys",
+       "operator": "contains_any",
+       "value": [
+        "documentary"
+       ]
+      },
+      "target": {
+       "category_id": "legacy.tv.9c082a472a04c861",
+       "labels": []
+      }
+     },
+     {
+      "id": "legacy.tv.05be0561e2b822e2.rule",
+      "name": "儿童",
+      "kind": "category",
+      "enabled": true,
+      "priority": 3,
+      "media_types": [
+       "电视剧"
+      ],
+      "sources": [],
+      "when": {
+       "field": "media.genre_keys",
+       "operator": "contains_any",
+       "value": [
+        "kids"
+       ]
+      },
+      "target": {
+       "category_id": "legacy.tv.05be0561e2b822e2",
+       "labels": []
+      }
+     },
+     {
+      "id": "legacy.tv.d518cdd8faf09ff0.rule",
+      "name": "综艺",
+      "kind": "category",
+      "enabled": true,
+      "priority": 4,
+      "media_types": [
+       "电视剧"
+      ],
+      "sources": [],
+      "when": {
+       "field": "media.genre_keys",
+       "operator": "contains_any",
+       "value": [
+        "reality",
+        "talk"
+       ]
+      },
+      "target": {
+       "category_id": "legacy.tv.d518cdd8faf09ff0",
+       "labels": []
+      }
+     },
+     {
+      "id": "legacy.tv.5567aa77f8c26e7f.rule",
+      "name": "国产剧",
+      "kind": "category",
+      "enabled": true,
+      "priority": 5,
+      "media_types": [
+       "电视剧"
+      ],
+      "sources": [],
+      "when": {
+       "field": "media.countries",
+       "operator": "contains_any",
+       "value": [
+        "CN",
+        "TW",
+        "HK"
+       ]
+      },
+      "target": {
+       "category_id": "legacy.tv.5567aa77f8c26e7f",
+       "labels": []
+      }
+     },
+     {
+      "id": "legacy.tv.6369e63afc72ff90.rule",
+      "name": "欧美剧",
+      "kind": "category",
+      "enabled": true,
+      "priority": 6,
+      "media_types": [
+       "电视剧"
+      ],
+      "sources": [],
+      "when": {
+       "field": "media.countries",
+       "operator": "contains_any",
+       "value": [
+        "US",
+        "FR",
+        "GB",
+        "DE",
+        "ES",
+        "IT",
+        "NL",
+        "PT",
+        "RU",
+        "UK"
+       ]
+      },
+      "target": {
+       "category_id": "legacy.tv.6369e63afc72ff90",
+       "labels": []
+      }
+     },
+     {
+      "id": "legacy.tv.a55f6c759e779e50.rule",
+      "name": "日韩剧",
+      "kind": "category",
+      "enabled": true,
+      "priority": 7,
+      "media_types": [
+       "电视剧"
+      ],
+      "sources": [],
+      "when": {
+       "field": "media.countries",
+       "operator": "contains_any",
+       "value": [
+        "JP",
+        "KP",
+        "KR",
+        "TH",
+        "IN",
+        "SG"
+       ]
+      },
+      "target": {
+       "category_id": "legacy.tv.a55f6c759e779e50",
+       "labels": []
+      }
+     }
+    ],
+    "fallbacks": {
+     "电影": "legacy.movie.8bd35dd03505ba22",
+     "电视剧": "legacy.tv.25fda608163c379b"
+    },
+    "field_aliases": {
+     "media.language": {
+      "ZH": "zh",
+      "Zh": "zh",
+      "CN": "cn",
+      "Cn": "cn",
+      "BO": "bo",
+      "Bo": "bo",
+      "ZA": "za",
+      "Za": "za"
+     },
+     "media.countries": {
+      "Cn": "CN",
+      "Tw": "TW",
+      "Hk": "HK",
+      "Jp": "JP",
+      "Us": "US",
+      "Fr": "FR",
+      "Gb": "GB",
+      "De": "DE",
+      "Es": "ES",
+      "It": "IT",
+      "Nl": "NL",
+      "Pt": "PT",
+      "Ru": "RU",
+      "Uk": "UK",
+      "Kp": "KP",
+      "Kr": "KR",
+      "Th": "TH",
+      "In": "IN",
+      "Sg": "SG"
+     }
+    },
+    "updated_at": null
+   },
+   "extra_fields": [],
+   "issues": [],
+   "valid": true,
+   "publish_validation": {
+    "valid": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "code": "partial_field_support",
+      "message": "字段 media.genre_keys 在以下来源仅部分可用：douban",
+      "path": [
+       "rules",
+       0,
+       "when",
+       "field"
+      ]
+     },
+     {
+      "severity": "warning",
+      "code": "partial_field_support",
+      "message": "字段 media.genre_keys 在以下来源仅部分可用：douban",
+      "path": [
+       "rules",
+       2,
+       "when",
+       "all",
+       0,
+       "field"
+      ]
+     },
+     {
+      "severity": "warning",
+      "code": "partial_field_support",
+      "message": "字段 media.countries 在以下来源仅部分可用：themoviedb, douban",
+      "path": [
+       "rules",
+       2,
+       "when",
+       "all",
+       1,
+       "field"
+      ]
+     },
+     {
+      "severity": "warning",
+      "code": "partial_field_support",
+      "message": "字段 media.genre_keys 在以下来源仅部分可用：douban",
+      "path": [
+       "rules",
+       3,
+       "when",
+       "all",
+       0,
+       "field"
+      ]
+     },
+     {
+      "severity": "warning",
+      "code": "partial_field_support",
+      "message": "字段 media.countries 在以下来源仅部分可用：themoviedb, douban",
+      "path": [
+       "rules",
+       3,
+       "when",
+       "all",
+       1,
+       "field"
+      ]
+     },
+     {
+      "severity": "warning",
+      "code": "partial_field_support",
+      "message": "字段 media.genre_keys 在以下来源仅部分可用：douban",
+      "path": [
+       "rules",
+       4,
+       "when",
+       "field"
+      ]
+     },
+     {
+      "severity": "warning",
+      "code": "partial_field_support",
+      "message": "字段 media.genre_keys 在以下来源仅部分可用：douban",
+      "path": [
+       "rules",
+       5,
+       "when",
+       "field"
+      ]
+     },
+     {
+      "severity": "warning",
+      "code": "partial_field_support",
+      "message": "字段 media.genre_keys 在以下来源仅部分可用：douban",
+      "path": [
+       "rules",
+       6,
+       "when",
+       "field"
+      ]
+     },
+     {
+      "severity": "warning",
+      "code": "partial_field_support",
+      "message": "字段 media.countries 在以下来源仅部分可用：themoviedb, douban",
+      "path": [
+       "rules",
+       7,
+       "when",
+       "field"
+      ]
+     },
+     {
+      "severity": "warning",
+      "code": "partial_field_support",
+      "message": "字段 media.countries 在以下来源仅部分可用：themoviedb, douban",
+      "path": [
+       "rules",
+       8,
+       "when",
+       "field"
+      ]
+     },
+     {
+      "severity": "warning",
+      "code": "partial_field_support",
+      "message": "字段 media.countries 在以下来源仅部分可用：themoviedb, douban",
+      "path": [
+       "rules",
+       9,
+       "when",
+       "field"
+      ]
+     }
+    ]
+   },
+   "snapshot": {
+    "movie": {
+     "动画电影": {
+      "genre_ids": "16",
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "华语电影": {
+      "genre_ids": null,
+      "original_language": "zh,cn,bo,za",
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "外语电影": null
+    },
+    "tv": {
+     "国漫": {
+      "genre_ids": "16",
+      "original_language": null,
+      "origin_country": "CN,TW,HK",
+      "production_countries": null,
+      "release_year": null
+     },
+     "日番": {
+      "genre_ids": "16",
+      "original_language": null,
+      "origin_country": "JP",
+      "production_countries": null,
+      "release_year": null
+     },
+     "纪录片": {
+      "genre_ids": "99",
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "儿童": {
+      "genre_ids": "10762",
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "综艺": {
+      "genre_ids": "10764,10767",
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "国产剧": {
+      "genre_ids": null,
+      "original_language": null,
+      "origin_country": "CN,TW,HK",
+      "production_countries": null,
+      "release_year": null
+     },
+     "欧美剧": {
+      "genre_ids": null,
+      "original_language": null,
+      "origin_country": "US,FR,GB,DE,ES,IT,NL,PT,RU,UK",
+      "production_countries": null,
+      "release_year": null
+     },
+     "日韩剧": {
+      "genre_ids": null,
+      "original_language": null,
+      "origin_country": "JP,KP,KR,TH,IN,SG",
+      "production_countries": null,
+      "release_year": null
+     },
+     "未分类": null
+    }
+   },
+   "projection": {
+    "config": {
+     "movie": {
+      "动画电影": {
+       "genre_ids": "16",
+       "original_language": null,
+       "origin_country": null,
+       "production_countries": null,
+       "release_year": null
+      },
+      "华语电影": {
+       "genre_ids": null,
+       "original_language": "zh,cn,bo,za",
+       "origin_country": null,
+       "production_countries": null,
+       "release_year": null
+      },
+      "外语电影": null
+     },
+     "tv": {
+      "国漫": {
+       "genre_ids": "16",
+       "original_language": null,
+       "origin_country": "CN,TW,HK",
+       "production_countries": null,
+       "release_year": null
+      },
+      "日番": {
+       "genre_ids": "16",
+       "original_language": null,
+       "origin_country": "JP",
+       "production_countries": null,
+       "release_year": null
+      },
+      "纪录片": {
+       "genre_ids": "99",
+       "original_language": null,
+       "origin_country": null,
+       "production_countries": null,
+       "release_year": null
+      },
+      "儿童": {
+       "genre_ids": "10762",
+       "original_language": null,
+       "origin_country": null,
+       "production_countries": null,
+       "release_year": null
+      },
+      "综艺": {
+       "genre_ids": "10764,10767",
+       "original_language": null,
+       "origin_country": null,
+       "production_countries": null,
+       "release_year": null
+      },
+      "国产剧": {
+       "genre_ids": null,
+       "original_language": null,
+       "origin_country": "CN,TW,HK",
+       "production_countries": null,
+       "release_year": null
+      },
+      "欧美剧": {
+       "genre_ids": null,
+       "original_language": null,
+       "origin_country": "US,FR,GB,DE,ES,IT,NL,PT,RU,UK",
+       "production_countries": null,
+       "release_year": null
+      },
+      "日韩剧": {
+       "genre_ids": null,
+       "original_language": null,
+       "origin_country": "JP,KP,KR,TH,IN,SG",
+       "production_countries": null,
+       "release_year": null
+      },
+      "未分类": null
+     }
+    },
+    "diagnostics": []
+   },
+   "extension_fields_from_policy": []
+  },
+  {
+   "name": "empty_file",
+   "yaml": "",
+   "policy": {
+    "schema_version": 2,
+    "revision": 1,
+    "mode": "first_match",
+    "enrichment_mode": "primary_only",
+    "categories": [
+     {
+      "id": "movie.uncategorized",
+      "media_type": "电影",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "tv.uncategorized",
+      "media_type": "电视剧",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ],
+      "enabled": true,
+      "labels": []
+     }
+    ],
+    "rules": [],
+    "fallbacks": {
+     "电影": "movie.uncategorized",
+     "电视剧": "tv.uncategorized"
+    },
+    "field_aliases": {},
+    "updated_at": null
+   },
+   "extra_fields": [],
+   "issues": [],
+   "valid": true,
+   "publish_validation": {
+    "valid": true,
+    "issues": []
+   },
+   "snapshot": {
+    "movie": {},
+    "tv": {}
+   },
+   "projection": {
+    "config": {
+     "movie": {},
+     "tv": {}
+    },
+    "diagnostics": []
+   },
+   "extension_fields_from_policy": []
+  },
+  {
+   "name": "only_comments",
+   "yaml": "# nothing\n",
+   "policy": {
+    "schema_version": 2,
+    "revision": 1,
+    "mode": "first_match",
+    "enrichment_mode": "primary_only",
+    "categories": [
+     {
+      "id": "movie.uncategorized",
+      "media_type": "电影",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "tv.uncategorized",
+      "media_type": "电视剧",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ],
+      "enabled": true,
+      "labels": []
+     }
+    ],
+    "rules": [],
+    "fallbacks": {
+     "电影": "movie.uncategorized",
+     "电视剧": "tv.uncategorized"
+    },
+    "field_aliases": {},
+    "updated_at": null
+   },
+   "extra_fields": [],
+   "issues": [],
+   "valid": true,
+   "publish_validation": {
+    "valid": true,
+    "issues": []
+   },
+   "snapshot": {
+    "movie": {},
+    "tv": {}
+   },
+   "projection": {
+    "config": {
+     "movie": {},
+     "tv": {}
+    },
+    "diagnostics": []
+   },
+   "extension_fields_from_policy": []
+  },
+  {
+   "name": "top_level_list",
+   "yaml": "- a\n- b\n",
+   "load_error": "category.yaml 顶层必须是映射"
+  },
+  {
+   "name": "syntax_error",
+   "yaml": "movie: [\n",
+   "load_error": null,
+   "load_error_type": "ParserError"
+  },
+  {
+   "name": "unknown_top_level",
+   "yaml": "movie:\n  外语电影:\nanime:\n  x:\n",
+   "policy": {
+    "schema_version": 2,
+    "revision": 1,
+    "mode": "first_match",
+    "enrichment_mode": "primary_only",
+    "categories": [
+     {
+      "id": "legacy.movie.8bd35dd03505ba22",
+      "media_type": "电影",
+      "name": "外语电影",
+      "path": [
+       "外语电影"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "tv.uncategorized",
+      "media_type": "电视剧",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ],
+      "enabled": true,
+      "labels": []
+     }
+    ],
+    "rules": [],
+    "fallbacks": {
+     "电影": "legacy.movie.8bd35dd03505ba22",
+     "电视剧": "tv.uncategorized"
+    },
+    "field_aliases": {},
+    "updated_at": null
+   },
+   "extra_fields": [],
+   "issues": [
+    {
+     "severity": "error",
+     "code": "unsupported_legacy_media_type",
+     "message": "旧分类配置一级键 anime 不受支持",
+     "path": [
+      "anime"
+     ]
+    }
+   ],
+   "valid": false,
+   "publish_validation": {
+    "valid": true,
+    "issues": []
+   },
+   "snapshot": {
+    "movie": {
+     "外语电影": null
+    },
+    "tv": {}
+   },
+   "projection": {
+    "config": {
+     "movie": {
+      "外语电影": null
+     },
+     "tv": {}
+    },
+    "diagnostics": []
+   },
+   "extension_fields_from_policy": []
+  },
+  {
+   "name": "movie_not_mapping",
+   "yaml": "movie: abc\ntv:\n",
+   "policy": {
+    "schema_version": 2,
+    "revision": 1,
+    "mode": "first_match",
+    "enrichment_mode": "primary_only",
+    "categories": [
+     {
+      "id": "movie.uncategorized",
+      "media_type": "电影",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "tv.uncategorized",
+      "media_type": "电视剧",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ],
+      "enabled": true,
+      "labels": []
+     }
+    ],
+    "rules": [],
+    "fallbacks": {
+     "电影": "movie.uncategorized",
+     "电视剧": "tv.uncategorized"
+    },
+    "field_aliases": {},
+    "updated_at": null
+   },
+   "extra_fields": [],
+   "issues": [
+    {
+     "severity": "error",
+     "code": "invalid_legacy_category_map",
+     "message": "旧分类配置 movie 必须是分类名称映射",
+     "path": [
+      "movie"
+     ]
+    }
+   ],
+   "valid": false,
+   "publish_validation": {
+    "valid": true,
+    "issues": []
+   },
+   "snapshot": {
+    "movie": {},
+    "tv": {}
+   },
+   "projection": {
+    "config": {
+     "movie": {},
+     "tv": {}
+    },
+    "diagnostics": []
+   },
+   "extension_fields_from_policy": []
+  },
+  {
+   "name": "first_empty_is_fallback",
+   "yaml": "movie:\n  动画电影:\n    genre_ids: '16'\n  兜底:\n  其后:\n    original_language: 'zh'\n  再兜底:\ntv:\n  全部字段为空:\n    genre_ids: ''\n    origin_country:\n  其后剧集:\n    origin_country: 'CN'\n",
+   "policy": {
+    "schema_version": 2,
+    "revision": 1,
+    "mode": "first_match",
+    "enrichment_mode": "primary_only",
+    "categories": [
+     {
+      "id": "legacy.movie.df5dbe6f44fa2844",
+      "media_type": "电影",
+      "name": "动画电影",
+      "path": [
+       "动画电影"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "legacy.movie.5b031c96e9e21d1a",
+      "media_type": "电影",
+      "name": "兜底",
+      "path": [
+       "兜底"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "legacy.movie.eabcee3e9c622340",
+      "media_type": "电影",
+      "name": "其后",
+      "path": [
+       "其后"
+      ],
+      "enabled": false,
+      "labels": []
+     },
+     {
+      "id": "legacy.movie.7febb8a236f3c4af",
+      "media_type": "电影",
+      "name": "再兜底",
+      "path": [
+       "再兜底"
+      ],
+      "enabled": false,
+      "labels": []
+     },
+     {
+      "id": "legacy.tv.60422f7216375aca",
+      "media_type": "电视剧",
+      "name": "全部字段为空",
+      "path": [
+       "全部字段为空"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "legacy.tv.f265d0b846fca7e7",
+      "media_type": "电视剧",
+      "name": "其后剧集",
+      "path": [
+       "其后剧集"
+      ],
+      "enabled": false,
+      "labels": []
+     }
+    ],
+    "rules": [
+     {
+      "id": "legacy.movie.df5dbe6f44fa2844.rule",
+      "name": "动画电影",
+      "kind": "category",
+      "enabled": true,
+      "priority": 0,
+      "media_types": [
+       "电影"
+      ],
+      "sources": [],
+      "when": {
+       "field": "media.genre_keys",
+       "operator": "contains_any",
+       "value": [
+        "animation"
+       ]
+      },
+      "target": {
+       "category_id": "legacy.movie.df5dbe6f44fa2844",
+       "labels": []
+      }
+     },
+     {
+      "id": "legacy.movie.eabcee3e9c622340.rule",
+      "name": "其后",
+      "kind": "label",
+      "enabled": false,
+      "priority": 2,
+      "media_types": [
+       "电影"
+      ],
+      "sources": [],
+      "when": {
+       "field": "media.language",
+       "operator": "in",
+       "value": [
+        "zh"
+       ]
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "legacy-category:legacy.movie.eabcee3e9c622340"
+       ]
+      }
+     },
+     {
+      "id": "legacy.movie.7febb8a236f3c4af.rule",
+      "name": "再兜底",
+      "kind": "label",
+      "enabled": false,
+      "priority": 2,
+      "media_types": [
+       "电影"
+      ],
+      "sources": [
+       "themoviedb"
+      ],
+      "when": {
+       "field": "identity.media_source",
+       "operator": "equals",
+       "value": "themoviedb"
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "legacy-category:legacy.movie.7febb8a236f3c4af"
+       ]
+      }
+     },
+     {
+      "id": "legacy.tv.60422f7216375aca.fallback",
+      "name": "全部字段为空",
+      "kind": "category",
+      "enabled": false,
+      "priority": 3,
+      "media_types": [
+       "电视剧"
+      ],
+      "sources": [
+       "themoviedb"
+      ],
+      "when": {
+       "all": [
+        {
+         "field": "extensions.themoviedb.genre_ids",
+         "operator": "not_exists",
+         "value": null
+        },
+        {
+         "field": "extensions.themoviedb.origin_country",
+         "operator": "not_exists",
+         "value": null
+        }
+       ],
+       "any": null,
+       "not": null
+      },
+      "target": {
+       "category_id": "legacy.tv.60422f7216375aca",
+       "labels": []
+      }
+     },
+     {
+      "id": "legacy.tv.f265d0b846fca7e7.rule",
+      "name": "其后剧集",
+      "kind": "label",
+      "enabled": false,
+      "priority": 1,
+      "media_types": [
+       "电视剧"
+      ],
+      "sources": [],
+      "when": {
+       "field": "media.countries",
+       "operator": "contains_any",
+       "value": [
+        "CN"
+       ]
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "legacy-category:legacy.tv.f265d0b846fca7e7"
+       ]
+      }
+     }
+    ],
+    "fallbacks": {
+     "电影": "legacy.movie.5b031c96e9e21d1a",
+     "电视剧": "legacy.tv.60422f7216375aca"
+    },
+    "field_aliases": {
+     "media.language": {
+      "ZH": "zh",
+      "Zh": "zh"
+     },
+     "media.countries": {
+      "Cn": "CN"
+     }
+    },
+    "updated_at": null
+   },
+   "extra_fields": [
+    {
+     "id": "extensions.themoviedb.genre_ids",
+     "label": "风格（旧规则）",
+     "group": "旧规则",
+     "description": "从旧分类配置迁移，保留原有匹配方式；新增条件请使用风格",
+     "value_type": "string_list",
+     "operators": [
+      "contains_any",
+      "contains_none",
+      "exists",
+      "not_exists"
+     ],
+     "media_types": [
+      "电视剧"
+     ],
+     "options": [],
+     "source_options": {},
+     "allow_custom_values": true,
+     "source_support": {
+      "themoviedb": "extension"
+     },
+     "selectable": false,
+     "replacement_field": "media.genre_keys"
+    },
+    {
+     "id": "extensions.themoviedb.origin_country",
+     "label": "原产国家/地区（旧规则）",
+     "group": "旧规则",
+     "description": "从旧分类配置迁移，保留原有匹配方式；新增条件请使用原产国家/地区",
+     "value_type": "string_list",
+     "operators": [
+      "contains_any",
+      "contains_none",
+      "exists",
+      "not_exists"
+     ],
+     "media_types": [
+      "电视剧"
+     ],
+     "options": [
+      {
+       "value": "AD",
+       "label": "安道尔"
+      },
+      {
+       "value": "AE",
+       "label": "阿拉伯联合酋长国"
+      },
+      {
+       "value": "AF",
+       "label": "阿富汗"
+      },
+      {
+       "value": "AG",
+       "label": "安提瓜和巴布达"
+      },
+      {
+       "value": "AI",
+       "label": "安圭拉"
+      },
+      {
+       "value": "AL",
+       "label": "阿尔巴尼亚"
+      },
+      {
+       "value": "AM",
+       "label": "亚美尼亚"
+      },
+      {
+       "value": "AO",
+       "label": "安哥拉"
+      },
+      {
+       "value": "AQ",
+       "label": "南极洲"
+      },
+      {
+       "value": "AR",
+       "label": "阿根廷"
+      },
+      {
+       "value": "AS",
+       "label": "美属萨摩亚"
+      },
+      {
+       "value": "AT",
+       "label": "奥地利"
+      },
+      {
+       "value": "AU",
+       "label": "澳大利亚"
+      },
+      {
+       "value": "AW",
+       "label": "阿鲁巴"
+      },
+      {
+       "value": "AX",
+       "label": "奥兰群岛"
+      },
+      {
+       "value": "AZ",
+       "label": "阿塞拜疆"
+      },
+      {
+       "value": "BA",
+       "label": "波斯尼亚和黑塞哥维那"
+      },
+      {
+       "value": "BB",
+       "label": "巴巴多斯"
+      },
+      {
+       "value": "BD",
+       "label": "孟加拉国"
+      },
+      {
+       "value": "BE",
+       "label": "比利时"
+      },
+      {
+       "value": "BF",
+       "label": "布基纳法索"
+      },
+      {
+       "value": "BG",
+       "label": "保加利亚"
+      },
+      {
+       "value": "BH",
+       "label": "巴林"
+      },
+      {
+       "value": "BI",
+       "label": "布隆迪"
+      },
+      {
+       "value": "BJ",
+       "label": "贝宁"
+      },
+      {
+       "value": "BL",
+       "label": "圣巴泰勒米"
+      },
+      {
+       "value": "BM",
+       "label": "百慕大"
+      },
+      {
+       "value": "BN",
+       "label": "文莱"
+      },
+      {
+       "value": "BO",
+       "label": "玻利维亚"
+      },
+      {
+       "value": "BQ",
+       "label": "荷属加勒比区"
+      },
+      {
+       "value": "BR",
+       "label": "巴西"
+      },
+      {
+       "value": "BS",
+       "label": "巴哈马"
+      },
+      {
+       "value": "BT",
+       "label": "不丹"
+      },
+      {
+       "value": "BV",
+       "label": "布韦岛"
+      },
+      {
+       "value": "BW",
+       "label": "博茨瓦纳"
+      },
+      {
+       "value": "BY",
+       "label": "白俄罗斯"
+      },
+      {
+       "value": "BZ",
+       "label": "伯利兹"
+      },
+      {
+       "value": "CA",
+       "label": "加拿大"
+      },
+      {
+       "value": "CC",
+       "label": "科科斯（基林）群岛"
+      },
+      {
+       "value": "CD",
+       "label": "刚果（金）"
+      },
+      {
+       "value": "CF",
+       "label": "中非共和国"
+      },
+      {
+       "value": "CG",
+       "label": "刚果（布）"
+      },
+      {
+       "value": "CH",
+       "label": "瑞士"
+      },
+      {
+       "value": "CI",
+       "label": "科特迪瓦"
+      },
+      {
+       "value": "CK",
+       "label": "库克群岛"
+      },
+      {
+       "value": "CL",
+       "label": "智利"
+      },
+      {
+       "value": "CM",
+       "label": "喀麦隆"
+      },
+      {
+       "value": "CN",
+       "label": "中国"
+      },
+      {
+       "value": "CO",
+       "label": "哥伦比亚"
+      },
+      {
+       "value": "CR",
+       "label": "哥斯达黎加"
+      },
+      {
+       "value": "CU",
+       "label": "古巴"
+      },
+      {
+       "value": "CV",
+       "label": "佛得角"
+      },
+      {
+       "value": "CW",
+       "label": "库拉索"
+      },
+      {
+       "value": "CX",
+       "label": "圣诞岛"
+      },
+      {
+       "value": "CY",
+       "label": "塞浦路斯"
+      },
+      {
+       "value": "CZ",
+       "label": "捷克"
+      },
+      {
+       "value": "DE",
+       "label": "德国"
+      },
+      {
+       "value": "DJ",
+       "label": "吉布提"
+      },
+      {
+       "value": "DK",
+       "label": "丹麦"
+      },
+      {
+       "value": "DM",
+       "label": "多米尼克"
+      },
+      {
+       "value": "DO",
+       "label": "多米尼加共和国"
+      },
+      {
+       "value": "DZ",
+       "label": "阿尔及利亚"
+      },
+      {
+       "value": "EC",
+       "label": "厄瓜多尔"
+      },
+      {
+       "value": "EE",
+       "label": "爱沙尼亚"
+      },
+      {
+       "value": "EG",
+       "label": "埃及"
+      },
+      {
+       "value": "EH",
+       "label": "西撒哈拉"
+      },
+      {
+       "value": "ER",
+       "label": "厄立特里亚"
+      },
+      {
+       "value": "ES",
+       "label": "西班牙"
+      },
+      {
+       "value": "ET",
+       "label": "埃塞俄比亚"
+      },
+      {
+       "value": "FI",
+       "label": "芬兰"
+      },
+      {
+       "value": "FJ",
+       "label": "斐济"
+      },
+      {
+       "value": "FK",
+       "label": "福克兰群岛"
+      },
+      {
+       "value": "FM",
+       "label": "密克罗尼西亚"
+      },
+      {
+       "value": "FO",
+       "label": "法罗群岛"
+      },
+      {
+       "value": "FR",
+       "label": "法国"
+      },
+      {
+       "value": "GA",
+       "label": "加蓬"
+      },
+      {
+       "value": "GB",
+       "label": "英国"
+      },
+      {
+       "value": "GD",
+       "label": "格林纳达"
+      },
+      {
+       "value": "GE",
+       "label": "格鲁吉亚"
+      },
+      {
+       "value": "GF",
+       "label": "法属圭亚那"
+      },
+      {
+       "value": "GG",
+       "label": "根西岛"
+      },
+      {
+       "value": "GH",
+       "label": "加纳"
+      },
+      {
+       "value": "GI",
+       "label": "直布罗陀"
+      },
+      {
+       "value": "GL",
+       "label": "格陵兰"
+      },
+      {
+       "value": "GM",
+       "label": "冈比亚"
+      },
+      {
+       "value": "GN",
+       "label": "几内亚"
+      },
+      {
+       "value": "GP",
+       "label": "瓜德罗普"
+      },
+      {
+       "value": "GQ",
+       "label": "赤道几内亚"
+      },
+      {
+       "value": "GR",
+       "label": "希腊"
+      },
+      {
+       "value": "GS",
+       "label": "南乔治亚和南桑威奇群岛"
+      },
+      {
+       "value": "GT",
+       "label": "危地马拉"
+      },
+      {
+       "value": "GU",
+       "label": "关岛"
+      },
+      {
+       "value": "GW",
+       "label": "几内亚比绍"
+      },
+      {
+       "value": "GY",
+       "label": "圭亚那"
+      },
+      {
+       "value": "HK",
+       "label": "中国香港特别行政区"
+      },
+      {
+       "value": "HM",
+       "label": "赫德岛和麦克唐纳群岛"
+      },
+      {
+       "value": "HN",
+       "label": "洪都拉斯"
+      },
+      {
+       "value": "HR",
+       "label": "克罗地亚"
+      },
+      {
+       "value": "HT",
+       "label": "海地"
+      },
+      {
+       "value": "HU",
+       "label": "匈牙利"
+      },
+      {
+       "value": "ID",
+       "label": "印度尼西亚"
+      },
+      {
+       "value": "IE",
+       "label": "爱尔兰"
+      },
+      {
+       "value": "IL",
+       "label": "以色列"
+      },
+      {
+       "value": "IM",
+       "label": "马恩岛"
+      },
+      {
+       "value": "IN",
+       "label": "印度"
+      },
+      {
+       "value": "IO",
+       "label": "英属印度洋领地"
+      },
+      {
+       "value": "IQ",
+       "label": "伊拉克"
+      },
+      {
+       "value": "IR",
+       "label": "伊朗"
+      },
+      {
+       "value": "IS",
+       "label": "冰岛"
+      },
+      {
+       "value": "IT",
+       "label": "意大利"
+      },
+      {
+       "value": "JE",
+       "label": "泽西岛"
+      },
+      {
+       "value": "JM",
+       "label": "牙买加"
+      },
+      {
+       "value": "JO",
+       "label": "约旦"
+      },
+      {
+       "value": "JP",
+       "label": "日本"
+      },
+      {
+       "value": "KE",
+       "label": "肯尼亚"
+      },
+      {
+       "value": "KG",
+       "label": "吉尔吉斯斯坦"
+      },
+      {
+       "value": "KH",
+       "label": "柬埔寨"
+      },
+      {
+       "value": "KI",
+       "label": "基里巴斯"
+      },
+      {
+       "value": "KM",
+       "label": "科摩罗"
+      },
+      {
+       "value": "KN",
+       "label": "圣基茨和尼维斯"
+      },
+      {
+       "value": "KP",
+       "label": "朝鲜"
+      },
+      {
+       "value": "KR",
+       "label": "韩国"
+      },
+      {
+       "value": "KW",
+       "label": "科威特"
+      },
+      {
+       "value": "KY",
+       "label": "开曼群岛"
+      },
+      {
+       "value": "KZ",
+       "label": "哈萨克斯坦"
+      },
+      {
+       "value": "LA",
+       "label": "老挝"
+      },
+      {
+       "value": "LB",
+       "label": "黎巴嫩"
+      },
+      {
+       "value": "LC",
+       "label": "圣卢西亚"
+      },
+      {
+       "value": "LI",
+       "label": "列支敦士登"
+      },
+      {
+       "value": "LK",
+       "label": "斯里兰卡"
+      },
+      {
+       "value": "LR",
+       "label": "利比里亚"
+      },
+      {
+       "value": "LS",
+       "label": "莱索托"
+      },
+      {
+       "value": "LT",
+       "label": "立陶宛"
+      },
+      {
+       "value": "LU",
+       "label": "卢森堡"
+      },
+      {
+       "value": "LV",
+       "label": "拉脱维亚"
+      },
+      {
+       "value": "LY",
+       "label": "利比亚"
+      },
+      {
+       "value": "MA",
+       "label": "摩洛哥"
+      },
+      {
+       "value": "MC",
+       "label": "摩纳哥"
+      },
+      {
+       "value": "MD",
+       "label": "摩尔多瓦"
+      },
+      {
+       "value": "ME",
+       "label": "黑山"
+      },
+      {
+       "value": "MF",
+       "label": "法属圣马丁"
+      },
+      {
+       "value": "MG",
+       "label": "马达加斯加"
+      },
+      {
+       "value": "MH",
+       "label": "马绍尔群岛"
+      },
+      {
+       "value": "MK",
+       "label": "北马其顿"
+      },
+      {
+       "value": "ML",
+       "label": "马里"
+      },
+      {
+       "value": "MM",
+       "label": "缅甸"
+      },
+      {
+       "value": "MN",
+       "label": "蒙古"
+      },
+      {
+       "value": "MO",
+       "label": "中国澳门特别行政区"
+      },
+      {
+       "value": "MP",
+       "label": "北马里亚纳群岛"
+      },
+      {
+       "value": "MQ",
+       "label": "马提尼克"
+      },
+      {
+       "value": "MR",
+       "label": "毛里塔尼亚"
+      },
+      {
+       "value": "MS",
+       "label": "蒙特塞拉特"
+      },
+      {
+       "value": "MT",
+       "label": "马耳他"
+      },
+      {
+       "value": "MU",
+       "label": "毛里求斯"
+      },
+      {
+       "value": "MV",
+       "label": "马尔代夫"
+      },
+      {
+       "value": "MW",
+       "label": "马拉维"
+      },
+      {
+       "value": "MX",
+       "label": "墨西哥"
+      },
+      {
+       "value": "MY",
+       "label": "马来西亚"
+      },
+      {
+       "value": "MZ",
+       "label": "莫桑比克"
+      },
+      {
+       "value": "NA",
+       "label": "纳米比亚"
+      },
+      {
+       "value": "NC",
+       "label": "新喀里多尼亚"
+      },
+      {
+       "value": "NE",
+       "label": "尼日尔"
+      },
+      {
+       "value": "NF",
+       "label": "诺福克岛"
+      },
+      {
+       "value": "NG",
+       "label": "尼日利亚"
+      },
+      {
+       "value": "NI",
+       "label": "尼加拉瓜"
+      },
+      {
+       "value": "NL",
+       "label": "荷兰"
+      },
+      {
+       "value": "NO",
+       "label": "挪威"
+      },
+      {
+       "value": "NP",
+       "label": "尼泊尔"
+      },
+      {
+       "value": "NR",
+       "label": "瑙鲁"
+      },
+      {
+       "value": "NU",
+       "label": "纽埃"
+      },
+      {
+       "value": "NZ",
+       "label": "新西兰"
+      },
+      {
+       "value": "OM",
+       "label": "阿曼"
+      },
+      {
+       "value": "PA",
+       "label": "巴拿马"
+      },
+      {
+       "value": "PE",
+       "label": "秘鲁"
+      },
+      {
+       "value": "PF",
+       "label": "法属波利尼西亚"
+      },
+      {
+       "value": "PG",
+       "label": "巴布亚新几内亚"
+      },
+      {
+       "value": "PH",
+       "label": "菲律宾"
+      },
+      {
+       "value": "PK",
+       "label": "巴基斯坦"
+      },
+      {
+       "value": "PL",
+       "label": "波兰"
+      },
+      {
+       "value": "PM",
+       "label": "圣皮埃尔和密克隆群岛"
+      },
+      {
+       "value": "PN",
+       "label": "皮特凯恩群岛"
+      },
+      {
+       "value": "PR",
+       "label": "波多黎各"
+      },
+      {
+       "value": "PS",
+       "label": "巴勒斯坦领土"
+      },
+      {
+       "value": "PT",
+       "label": "葡萄牙"
+      },
+      {
+       "value": "PW",
+       "label": "帕劳"
+      },
+      {
+       "value": "PY",
+       "label": "巴拉圭"
+      },
+      {
+       "value": "QA",
+       "label": "卡塔尔"
+      },
+      {
+       "value": "RE",
+       "label": "留尼汪"
+      },
+      {
+       "value": "RO",
+       "label": "罗马尼亚"
+      },
+      {
+       "value": "RS",
+       "label": "塞尔维亚"
+      },
+      {
+       "value": "RU",
+       "label": "俄罗斯"
+      },
+      {
+       "value": "RW",
+       "label": "卢旺达"
+      },
+      {
+       "value": "SA",
+       "label": "沙特阿拉伯"
+      },
+      {
+       "value": "SB",
+       "label": "所罗门群岛"
+      },
+      {
+       "value": "SC",
+       "label": "塞舌尔"
+      },
+      {
+       "value": "SD",
+       "label": "苏丹"
+      },
+      {
+       "value": "SE",
+       "label": "瑞典"
+      },
+      {
+       "value": "SG",
+       "label": "新加坡"
+      },
+      {
+       "value": "SH",
+       "label": "圣赫勒拿"
+      },
+      {
+       "value": "SI",
+       "label": "斯洛文尼亚"
+      },
+      {
+       "value": "SJ",
+       "label": "斯瓦尔巴和扬马延"
+      },
+      {
+       "value": "SK",
+       "label": "斯洛伐克"
+      },
+      {
+       "value": "SL",
+       "label": "塞拉利昂"
+      },
+      {
+       "value": "SM",
+       "label": "圣马力诺"
+      },
+      {
+       "value": "SN",
+       "label": "塞内加尔"
+      },
+      {
+       "value": "SO",
+       "label": "索马里"
+      },
+      {
+       "value": "SR",
+       "label": "苏里南"
+      },
+      {
+       "value": "SS",
+       "label": "南苏丹"
+      },
+      {
+       "value": "ST",
+       "label": "圣多美和普林西比"
+      },
+      {
+       "value": "SV",
+       "label": "萨尔瓦多"
+      },
+      {
+       "value": "SX",
+       "label": "荷属圣马丁"
+      },
+      {
+       "value": "SY",
+       "label": "叙利亚"
+      },
+      {
+       "value": "SZ",
+       "label": "斯威士兰"
+      },
+      {
+       "value": "TC",
+       "label": "特克斯和凯科斯群岛"
+      },
+      {
+       "value": "TD",
+       "label": "乍得"
+      },
+      {
+       "value": "TF",
+       "label": "法属南部领地"
+      },
+      {
+       "value": "TG",
+       "label": "多哥"
+      },
+      {
+       "value": "TH",
+       "label": "泰国"
+      },
+      {
+       "value": "TJ",
+       "label": "塔吉克斯坦"
+      },
+      {
+       "value": "TK",
+       "label": "托克劳"
+      },
+      {
+       "value": "TL",
+       "label": "东帝汶"
+      },
+      {
+       "value": "TM",
+       "label": "土库曼斯坦"
+      },
+      {
+       "value": "TN",
+       "label": "突尼斯"
+      },
+      {
+       "value": "TO",
+       "label": "汤加"
+      },
+      {
+       "value": "TR",
+       "label": "土耳其"
+      },
+      {
+       "value": "TT",
+       "label": "特立尼达和多巴哥"
+      },
+      {
+       "value": "TV",
+       "label": "图瓦卢"
+      },
+      {
+       "value": "TW",
+       "label": "台湾"
+      },
+      {
+       "value": "TZ",
+       "label": "坦桑尼亚"
+      },
+      {
+       "value": "UA",
+       "label": "乌克兰"
+      },
+      {
+       "value": "UG",
+       "label": "乌干达"
+      },
+      {
+       "value": "UM",
+       "label": "美国本土外小岛屿"
+      },
+      {
+       "value": "US",
+       "label": "美国"
+      },
+      {
+       "value": "UY",
+       "label": "乌拉圭"
+      },
+      {
+       "value": "UZ",
+       "label": "乌兹别克斯坦"
+      },
+      {
+       "value": "VA",
+       "label": "梵蒂冈"
+      },
+      {
+       "value": "VC",
+       "label": "圣文森特和格林纳丁斯"
+      },
+      {
+       "value": "VE",
+       "label": "委内瑞拉"
+      },
+      {
+       "value": "VG",
+       "label": "英属维尔京群岛"
+      },
+      {
+       "value": "VI",
+       "label": "美属维尔京群岛"
+      },
+      {
+       "value": "VN",
+       "label": "越南"
+      },
+      {
+       "value": "VU",
+       "label": "瓦努阿图"
+      },
+      {
+       "value": "WF",
+       "label": "瓦利斯和富图纳"
+      },
+      {
+       "value": "WS",
+       "label": "萨摩亚"
+      },
+      {
+       "value": "YE",
+       "label": "也门"
+      },
+      {
+       "value": "YT",
+       "label": "马约特"
+      },
+      {
+       "value": "ZA",
+       "label": "南非"
+      },
+      {
+       "value": "ZM",
+       "label": "赞比亚"
+      },
+      {
+       "value": "ZW",
+       "label": "津巴布韦"
+      }
+     ],
+     "source_options": {},
+     "allow_custom_values": true,
+     "source_support": {
+      "themoviedb": "extension"
+     },
+     "selectable": false,
+     "replacement_field": "media.countries"
+    }
+   ],
+   "issues": [
+    {
+     "severity": "warning",
+     "code": "unreachable_legacy_category",
+     "message": "分类 其后 位于首个空兜底之后，按旧顺序永远不可达，已保留并禁用",
+     "path": [
+      "movie",
+      "其后"
+     ]
+    },
+    {
+     "severity": "warning",
+     "code": "unreachable_legacy_category",
+     "message": "分类 再兜底 位于首个空兜底之后，按旧顺序永远不可达，已保留并禁用",
+     "path": [
+      "movie",
+      "再兜底"
+     ]
+    },
+    {
+     "severity": "warning",
+     "code": "unreachable_legacy_category",
+     "message": "分类 其后剧集 位于首个空兜底之后，按旧顺序永远不可达，已保留并禁用",
+     "path": [
+      "tv",
+      "其后剧集"
+     ]
+    }
+   ],
+   "valid": true,
+   "publish_validation": {
+    "valid": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "code": "partial_field_support",
+      "message": "字段 media.genre_keys 在以下来源仅部分可用：douban",
+      "path": [
+       "rules",
+       0,
+       "when",
+       "field"
+      ]
+     },
+     {
+      "severity": "warning",
+      "code": "partial_field_support",
+      "message": "字段 media.countries 在以下来源仅部分可用：themoviedb, douban",
+      "path": [
+       "rules",
+       4,
+       "when",
+       "field"
+      ]
+     }
+    ]
+   },
+   "snapshot": {
+    "movie": {
+     "动画电影": {
+      "genre_ids": "16",
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "兜底": null,
+     "其后": {
+      "genre_ids": null,
+      "original_language": "zh",
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "再兜底": null
+    },
+    "tv": {
+     "全部字段为空": {
+      "genre_ids": "",
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "其后剧集": {
+      "genre_ids": null,
+      "original_language": null,
+      "origin_country": "CN",
+      "production_countries": null,
+      "release_year": null
+     }
+    }
+   },
+   "projection": {
+    "config": {
+     "movie": {
+      "动画电影": {
+       "genre_ids": "16",
+       "original_language": null,
+       "origin_country": null,
+       "production_countries": null,
+       "release_year": null
+      },
+      "兜底": null,
+      "其后": {
+       "genre_ids": null,
+       "original_language": "zh",
+       "origin_country": null,
+       "production_countries": null,
+       "release_year": null
+      },
+      "再兜底": null
+     },
+     "tv": {
+      "全部字段为空": {
+       "genre_ids": null,
+       "original_language": null,
+       "origin_country": null,
+       "production_countries": null,
+       "release_year": null
+      },
+      "其后剧集": {
+       "genre_ids": null,
+       "original_language": null,
+       "origin_country": "CN",
+       "production_countries": null,
+       "release_year": null
+      }
+     }
+    },
+    "diagnostics": []
+   },
+   "extension_fields_from_policy": [
+    {
+     "id": "extensions.themoviedb.genre_ids",
+     "label": "风格（旧规则）",
+     "group": "旧规则",
+     "description": "从旧分类配置迁移，保留原有匹配方式；新增条件请使用风格",
+     "value_type": "string_list",
+     "operators": [
+      "contains_any",
+      "contains_none",
+      "exists",
+      "not_exists"
+     ],
+     "media_types": [
+      "电视剧"
+     ],
+     "options": [],
+     "source_options": {},
+     "allow_custom_values": true,
+     "source_support": {
+      "themoviedb": "extension"
+     },
+     "selectable": false,
+     "replacement_field": "media.genre_keys"
+    },
+    {
+     "id": "extensions.themoviedb.origin_country",
+     "label": "原产国家/地区（旧规则）",
+     "group": "旧规则",
+     "description": "从旧分类配置迁移，保留原有匹配方式；新增条件请使用原产国家/地区",
+     "value_type": "string_list",
+     "operators": [
+      "contains_any",
+      "contains_none",
+      "exists",
+      "not_exists"
+     ],
+     "media_types": [
+      "电视剧"
+     ],
+     "options": [
+      {
+       "value": "AD",
+       "label": "安道尔"
+      },
+      {
+       "value": "AE",
+       "label": "阿拉伯联合酋长国"
+      },
+      {
+       "value": "AF",
+       "label": "阿富汗"
+      },
+      {
+       "value": "AG",
+       "label": "安提瓜和巴布达"
+      },
+      {
+       "value": "AI",
+       "label": "安圭拉"
+      },
+      {
+       "value": "AL",
+       "label": "阿尔巴尼亚"
+      },
+      {
+       "value": "AM",
+       "label": "亚美尼亚"
+      },
+      {
+       "value": "AO",
+       "label": "安哥拉"
+      },
+      {
+       "value": "AQ",
+       "label": "南极洲"
+      },
+      {
+       "value": "AR",
+       "label": "阿根廷"
+      },
+      {
+       "value": "AS",
+       "label": "美属萨摩亚"
+      },
+      {
+       "value": "AT",
+       "label": "奥地利"
+      },
+      {
+       "value": "AU",
+       "label": "澳大利亚"
+      },
+      {
+       "value": "AW",
+       "label": "阿鲁巴"
+      },
+      {
+       "value": "AX",
+       "label": "奥兰群岛"
+      },
+      {
+       "value": "AZ",
+       "label": "阿塞拜疆"
+      },
+      {
+       "value": "BA",
+       "label": "波斯尼亚和黑塞哥维那"
+      },
+      {
+       "value": "BB",
+       "label": "巴巴多斯"
+      },
+      {
+       "value": "BD",
+       "label": "孟加拉国"
+      },
+      {
+       "value": "BE",
+       "label": "比利时"
+      },
+      {
+       "value": "BF",
+       "label": "布基纳法索"
+      },
+      {
+       "value": "BG",
+       "label": "保加利亚"
+      },
+      {
+       "value": "BH",
+       "label": "巴林"
+      },
+      {
+       "value": "BI",
+       "label": "布隆迪"
+      },
+      {
+       "value": "BJ",
+       "label": "贝宁"
+      },
+      {
+       "value": "BL",
+       "label": "圣巴泰勒米"
+      },
+      {
+       "value": "BM",
+       "label": "百慕大"
+      },
+      {
+       "value": "BN",
+       "label": "文莱"
+      },
+      {
+       "value": "BO",
+       "label": "玻利维亚"
+      },
+      {
+       "value": "BQ",
+       "label": "荷属加勒比区"
+      },
+      {
+       "value": "BR",
+       "label": "巴西"
+      },
+      {
+       "value": "BS",
+       "label": "巴哈马"
+      },
+      {
+       "value": "BT",
+       "label": "不丹"
+      },
+      {
+       "value": "BV",
+       "label": "布韦岛"
+      },
+      {
+       "value": "BW",
+       "label": "博茨瓦纳"
+      },
+      {
+       "value": "BY",
+       "label": "白俄罗斯"
+      },
+      {
+       "value": "BZ",
+       "label": "伯利兹"
+      },
+      {
+       "value": "CA",
+       "label": "加拿大"
+      },
+      {
+       "value": "CC",
+       "label": "科科斯（基林）群岛"
+      },
+      {
+       "value": "CD",
+       "label": "刚果（金）"
+      },
+      {
+       "value": "CF",
+       "label": "中非共和国"
+      },
+      {
+       "value": "CG",
+       "label": "刚果（布）"
+      },
+      {
+       "value": "CH",
+       "label": "瑞士"
+      },
+      {
+       "value": "CI",
+       "label": "科特迪瓦"
+      },
+      {
+       "value": "CK",
+       "label": "库克群岛"
+      },
+      {
+       "value": "CL",
+       "label": "智利"
+      },
+      {
+       "value": "CM",
+       "label": "喀麦隆"
+      },
+      {
+       "value": "CN",
+       "label": "中国"
+      },
+      {
+       "value": "CO",
+       "label": "哥伦比亚"
+      },
+      {
+       "value": "CR",
+       "label": "哥斯达黎加"
+      },
+      {
+       "value": "CU",
+       "label": "古巴"
+      },
+      {
+       "value": "CV",
+       "label": "佛得角"
+      },
+      {
+       "value": "CW",
+       "label": "库拉索"
+      },
+      {
+       "value": "CX",
+       "label": "圣诞岛"
+      },
+      {
+       "value": "CY",
+       "label": "塞浦路斯"
+      },
+      {
+       "value": "CZ",
+       "label": "捷克"
+      },
+      {
+       "value": "DE",
+       "label": "德国"
+      },
+      {
+       "value": "DJ",
+       "label": "吉布提"
+      },
+      {
+       "value": "DK",
+       "label": "丹麦"
+      },
+      {
+       "value": "DM",
+       "label": "多米尼克"
+      },
+      {
+       "value": "DO",
+       "label": "多米尼加共和国"
+      },
+      {
+       "value": "DZ",
+       "label": "阿尔及利亚"
+      },
+      {
+       "value": "EC",
+       "label": "厄瓜多尔"
+      },
+      {
+       "value": "EE",
+       "label": "爱沙尼亚"
+      },
+      {
+       "value": "EG",
+       "label": "埃及"
+      },
+      {
+       "value": "EH",
+       "label": "西撒哈拉"
+      },
+      {
+       "value": "ER",
+       "label": "厄立特里亚"
+      },
+      {
+       "value": "ES",
+       "label": "西班牙"
+      },
+      {
+       "value": "ET",
+       "label": "埃塞俄比亚"
+      },
+      {
+       "value": "FI",
+       "label": "芬兰"
+      },
+      {
+       "value": "FJ",
+       "label": "斐济"
+      },
+      {
+       "value": "FK",
+       "label": "福克兰群岛"
+      },
+      {
+       "value": "FM",
+       "label": "密克罗尼西亚"
+      },
+      {
+       "value": "FO",
+       "label": "法罗群岛"
+      },
+      {
+       "value": "FR",
+       "label": "法国"
+      },
+      {
+       "value": "GA",
+       "label": "加蓬"
+      },
+      {
+       "value": "GB",
+       "label": "英国"
+      },
+      {
+       "value": "GD",
+       "label": "格林纳达"
+      },
+      {
+       "value": "GE",
+       "label": "格鲁吉亚"
+      },
+      {
+       "value": "GF",
+       "label": "法属圭亚那"
+      },
+      {
+       "value": "GG",
+       "label": "根西岛"
+      },
+      {
+       "value": "GH",
+       "label": "加纳"
+      },
+      {
+       "value": "GI",
+       "label": "直布罗陀"
+      },
+      {
+       "value": "GL",
+       "label": "格陵兰"
+      },
+      {
+       "value": "GM",
+       "label": "冈比亚"
+      },
+      {
+       "value": "GN",
+       "label": "几内亚"
+      },
+      {
+       "value": "GP",
+       "label": "瓜德罗普"
+      },
+      {
+       "value": "GQ",
+       "label": "赤道几内亚"
+      },
+      {
+       "value": "GR",
+       "label": "希腊"
+      },
+      {
+       "value": "GS",
+       "label": "南乔治亚和南桑威奇群岛"
+      },
+      {
+       "value": "GT",
+       "label": "危地马拉"
+      },
+      {
+       "value": "GU",
+       "label": "关岛"
+      },
+      {
+       "value": "GW",
+       "label": "几内亚比绍"
+      },
+      {
+       "value": "GY",
+       "label": "圭亚那"
+      },
+      {
+       "value": "HK",
+       "label": "中国香港特别行政区"
+      },
+      {
+       "value": "HM",
+       "label": "赫德岛和麦克唐纳群岛"
+      },
+      {
+       "value": "HN",
+       "label": "洪都拉斯"
+      },
+      {
+       "value": "HR",
+       "label": "克罗地亚"
+      },
+      {
+       "value": "HT",
+       "label": "海地"
+      },
+      {
+       "value": "HU",
+       "label": "匈牙利"
+      },
+      {
+       "value": "ID",
+       "label": "印度尼西亚"
+      },
+      {
+       "value": "IE",
+       "label": "爱尔兰"
+      },
+      {
+       "value": "IL",
+       "label": "以色列"
+      },
+      {
+       "value": "IM",
+       "label": "马恩岛"
+      },
+      {
+       "value": "IN",
+       "label": "印度"
+      },
+      {
+       "value": "IO",
+       "label": "英属印度洋领地"
+      },
+      {
+       "value": "IQ",
+       "label": "伊拉克"
+      },
+      {
+       "value": "IR",
+       "label": "伊朗"
+      },
+      {
+       "value": "IS",
+       "label": "冰岛"
+      },
+      {
+       "value": "IT",
+       "label": "意大利"
+      },
+      {
+       "value": "JE",
+       "label": "泽西岛"
+      },
+      {
+       "value": "JM",
+       "label": "牙买加"
+      },
+      {
+       "value": "JO",
+       "label": "约旦"
+      },
+      {
+       "value": "JP",
+       "label": "日本"
+      },
+      {
+       "value": "KE",
+       "label": "肯尼亚"
+      },
+      {
+       "value": "KG",
+       "label": "吉尔吉斯斯坦"
+      },
+      {
+       "value": "KH",
+       "label": "柬埔寨"
+      },
+      {
+       "value": "KI",
+       "label": "基里巴斯"
+      },
+      {
+       "value": "KM",
+       "label": "科摩罗"
+      },
+      {
+       "value": "KN",
+       "label": "圣基茨和尼维斯"
+      },
+      {
+       "value": "KP",
+       "label": "朝鲜"
+      },
+      {
+       "value": "KR",
+       "label": "韩国"
+      },
+      {
+       "value": "KW",
+       "label": "科威特"
+      },
+      {
+       "value": "KY",
+       "label": "开曼群岛"
+      },
+      {
+       "value": "KZ",
+       "label": "哈萨克斯坦"
+      },
+      {
+       "value": "LA",
+       "label": "老挝"
+      },
+      {
+       "value": "LB",
+       "label": "黎巴嫩"
+      },
+      {
+       "value": "LC",
+       "label": "圣卢西亚"
+      },
+      {
+       "value": "LI",
+       "label": "列支敦士登"
+      },
+      {
+       "value": "LK",
+       "label": "斯里兰卡"
+      },
+      {
+       "value": "LR",
+       "label": "利比里亚"
+      },
+      {
+       "value": "LS",
+       "label": "莱索托"
+      },
+      {
+       "value": "LT",
+       "label": "立陶宛"
+      },
+      {
+       "value": "LU",
+       "label": "卢森堡"
+      },
+      {
+       "value": "LV",
+       "label": "拉脱维亚"
+      },
+      {
+       "value": "LY",
+       "label": "利比亚"
+      },
+      {
+       "value": "MA",
+       "label": "摩洛哥"
+      },
+      {
+       "value": "MC",
+       "label": "摩纳哥"
+      },
+      {
+       "value": "MD",
+       "label": "摩尔多瓦"
+      },
+      {
+       "value": "ME",
+       "label": "黑山"
+      },
+      {
+       "value": "MF",
+       "label": "法属圣马丁"
+      },
+      {
+       "value": "MG",
+       "label": "马达加斯加"
+      },
+      {
+       "value": "MH",
+       "label": "马绍尔群岛"
+      },
+      {
+       "value": "MK",
+       "label": "北马其顿"
+      },
+      {
+       "value": "ML",
+       "label": "马里"
+      },
+      {
+       "value": "MM",
+       "label": "缅甸"
+      },
+      {
+       "value": "MN",
+       "label": "蒙古"
+      },
+      {
+       "value": "MO",
+       "label": "中国澳门特别行政区"
+      },
+      {
+       "value": "MP",
+       "label": "北马里亚纳群岛"
+      },
+      {
+       "value": "MQ",
+       "label": "马提尼克"
+      },
+      {
+       "value": "MR",
+       "label": "毛里塔尼亚"
+      },
+      {
+       "value": "MS",
+       "label": "蒙特塞拉特"
+      },
+      {
+       "value": "MT",
+       "label": "马耳他"
+      },
+      {
+       "value": "MU",
+       "label": "毛里求斯"
+      },
+      {
+       "value": "MV",
+       "label": "马尔代夫"
+      },
+      {
+       "value": "MW",
+       "label": "马拉维"
+      },
+      {
+       "value": "MX",
+       "label": "墨西哥"
+      },
+      {
+       "value": "MY",
+       "label": "马来西亚"
+      },
+      {
+       "value": "MZ",
+       "label": "莫桑比克"
+      },
+      {
+       "value": "NA",
+       "label": "纳米比亚"
+      },
+      {
+       "value": "NC",
+       "label": "新喀里多尼亚"
+      },
+      {
+       "value": "NE",
+       "label": "尼日尔"
+      },
+      {
+       "value": "NF",
+       "label": "诺福克岛"
+      },
+      {
+       "value": "NG",
+       "label": "尼日利亚"
+      },
+      {
+       "value": "NI",
+       "label": "尼加拉瓜"
+      },
+      {
+       "value": "NL",
+       "label": "荷兰"
+      },
+      {
+       "value": "NO",
+       "label": "挪威"
+      },
+      {
+       "value": "NP",
+       "label": "尼泊尔"
+      },
+      {
+       "value": "NR",
+       "label": "瑙鲁"
+      },
+      {
+       "value": "NU",
+       "label": "纽埃"
+      },
+      {
+       "value": "NZ",
+       "label": "新西兰"
+      },
+      {
+       "value": "OM",
+       "label": "阿曼"
+      },
+      {
+       "value": "PA",
+       "label": "巴拿马"
+      },
+      {
+       "value": "PE",
+       "label": "秘鲁"
+      },
+      {
+       "value": "PF",
+       "label": "法属波利尼西亚"
+      },
+      {
+       "value": "PG",
+       "label": "巴布亚新几内亚"
+      },
+      {
+       "value": "PH",
+       "label": "菲律宾"
+      },
+      {
+       "value": "PK",
+       "label": "巴基斯坦"
+      },
+      {
+       "value": "PL",
+       "label": "波兰"
+      },
+      {
+       "value": "PM",
+       "label": "圣皮埃尔和密克隆群岛"
+      },
+      {
+       "value": "PN",
+       "label": "皮特凯恩群岛"
+      },
+      {
+       "value": "PR",
+       "label": "波多黎各"
+      },
+      {
+       "value": "PS",
+       "label": "巴勒斯坦领土"
+      },
+      {
+       "value": "PT",
+       "label": "葡萄牙"
+      },
+      {
+       "value": "PW",
+       "label": "帕劳"
+      },
+      {
+       "value": "PY",
+       "label": "巴拉圭"
+      },
+      {
+       "value": "QA",
+       "label": "卡塔尔"
+      },
+      {
+       "value": "RE",
+       "label": "留尼汪"
+      },
+      {
+       "value": "RO",
+       "label": "罗马尼亚"
+      },
+      {
+       "value": "RS",
+       "label": "塞尔维亚"
+      },
+      {
+       "value": "RU",
+       "label": "俄罗斯"
+      },
+      {
+       "value": "RW",
+       "label": "卢旺达"
+      },
+      {
+       "value": "SA",
+       "label": "沙特阿拉伯"
+      },
+      {
+       "value": "SB",
+       "label": "所罗门群岛"
+      },
+      {
+       "value": "SC",
+       "label": "塞舌尔"
+      },
+      {
+       "value": "SD",
+       "label": "苏丹"
+      },
+      {
+       "value": "SE",
+       "label": "瑞典"
+      },
+      {
+       "value": "SG",
+       "label": "新加坡"
+      },
+      {
+       "value": "SH",
+       "label": "圣赫勒拿"
+      },
+      {
+       "value": "SI",
+       "label": "斯洛文尼亚"
+      },
+      {
+       "value": "SJ",
+       "label": "斯瓦尔巴和扬马延"
+      },
+      {
+       "value": "SK",
+       "label": "斯洛伐克"
+      },
+      {
+       "value": "SL",
+       "label": "塞拉利昂"
+      },
+      {
+       "value": "SM",
+       "label": "圣马力诺"
+      },
+      {
+       "value": "SN",
+       "label": "塞内加尔"
+      },
+      {
+       "value": "SO",
+       "label": "索马里"
+      },
+      {
+       "value": "SR",
+       "label": "苏里南"
+      },
+      {
+       "value": "SS",
+       "label": "南苏丹"
+      },
+      {
+       "value": "ST",
+       "label": "圣多美和普林西比"
+      },
+      {
+       "value": "SV",
+       "label": "萨尔瓦多"
+      },
+      {
+       "value": "SX",
+       "label": "荷属圣马丁"
+      },
+      {
+       "value": "SY",
+       "label": "叙利亚"
+      },
+      {
+       "value": "SZ",
+       "label": "斯威士兰"
+      },
+      {
+       "value": "TC",
+       "label": "特克斯和凯科斯群岛"
+      },
+      {
+       "value": "TD",
+       "label": "乍得"
+      },
+      {
+       "value": "TF",
+       "label": "法属南部领地"
+      },
+      {
+       "value": "TG",
+       "label": "多哥"
+      },
+      {
+       "value": "TH",
+       "label": "泰国"
+      },
+      {
+       "value": "TJ",
+       "label": "塔吉克斯坦"
+      },
+      {
+       "value": "TK",
+       "label": "托克劳"
+      },
+      {
+       "value": "TL",
+       "label": "东帝汶"
+      },
+      {
+       "value": "TM",
+       "label": "土库曼斯坦"
+      },
+      {
+       "value": "TN",
+       "label": "突尼斯"
+      },
+      {
+       "value": "TO",
+       "label": "汤加"
+      },
+      {
+       "value": "TR",
+       "label": "土耳其"
+      },
+      {
+       "value": "TT",
+       "label": "特立尼达和多巴哥"
+      },
+      {
+       "value": "TV",
+       "label": "图瓦卢"
+      },
+      {
+       "value": "TW",
+       "label": "台湾"
+      },
+      {
+       "value": "TZ",
+       "label": "坦桑尼亚"
+      },
+      {
+       "value": "UA",
+       "label": "乌克兰"
+      },
+      {
+       "value": "UG",
+       "label": "乌干达"
+      },
+      {
+       "value": "UM",
+       "label": "美国本土外小岛屿"
+      },
+      {
+       "value": "US",
+       "label": "美国"
+      },
+      {
+       "value": "UY",
+       "label": "乌拉圭"
+      },
+      {
+       "value": "UZ",
+       "label": "乌兹别克斯坦"
+      },
+      {
+       "value": "VA",
+       "label": "梵蒂冈"
+      },
+      {
+       "value": "VC",
+       "label": "圣文森特和格林纳丁斯"
+      },
+      {
+       "value": "VE",
+       "label": "委内瑞拉"
+      },
+      {
+       "value": "VG",
+       "label": "英属维尔京群岛"
+      },
+      {
+       "value": "VI",
+       "label": "美属维尔京群岛"
+      },
+      {
+       "value": "VN",
+       "label": "越南"
+      },
+      {
+       "value": "VU",
+       "label": "瓦努阿图"
+      },
+      {
+       "value": "WF",
+       "label": "瓦利斯和富图纳"
+      },
+      {
+       "value": "WS",
+       "label": "萨摩亚"
+      },
+      {
+       "value": "YE",
+       "label": "也门"
+      },
+      {
+       "value": "YT",
+       "label": "马约特"
+      },
+      {
+       "value": "ZA",
+       "label": "南非"
+      },
+      {
+       "value": "ZM",
+       "label": "赞比亚"
+      },
+      {
+       "value": "ZW",
+       "label": "津巴布韦"
+      }
+     ],
+     "source_options": {},
+     "allow_custom_values": true,
+     "source_support": {
+      "themoviedb": "extension"
+     },
+     "selectable": false,
+     "replacement_field": "media.countries"
+    }
+   ]
+  },
+  {
+   "name": "no_empty_entry_uses_common_fallback",
+   "yaml": "movie:\n  华语电影:\n    original_language: 'zh,CN,Yue'\n  未分类:\n    genre_ids: '99'\ntv:\n  国产剧:\n    origin_country: 'CN,tw,中国香港,Atlantis'\n",
+   "policy": {
+    "schema_version": 2,
+    "revision": 1,
+    "mode": "first_match",
+    "enrichment_mode": "primary_only",
+    "categories": [
+     {
+      "id": "legacy.movie.81a1f234310397d4",
+      "media_type": "电影",
+      "name": "华语电影",
+      "path": [
+       "华语电影"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "legacy.movie.28346cd90ed65763",
+      "media_type": "电影",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "legacy.tv.5567aa77f8c26e7f",
+      "media_type": "电视剧",
+      "name": "国产剧",
+      "path": [
+       "国产剧"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "movie.uncategorized",
+      "media_type": "电影",
+      "name": "未分类",
+      "path": [
+       "未分类",
+       "通用"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "tv.uncategorized",
+      "media_type": "电视剧",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ],
+      "enabled": true,
+      "labels": []
+     }
+    ],
+    "rules": [
+     {
+      "id": "legacy.movie.81a1f234310397d4.rule",
+      "name": "华语电影",
+      "kind": "category",
+      "enabled": true,
+      "priority": 0,
+      "media_types": [
+       "电影"
+      ],
+      "sources": [],
+      "when": {
+       "field": "media.language",
+       "operator": "in",
+       "value": [
+        "zh",
+        "cn",
+        "yue"
+       ]
+      },
+      "target": {
+       "category_id": "legacy.movie.81a1f234310397d4",
+       "labels": []
+      }
+     },
+     {
+      "id": "legacy.movie.28346cd90ed65763.rule",
+      "name": "未分类",
+      "kind": "category",
+      "enabled": true,
+      "priority": 1,
+      "media_types": [
+       "电影"
+      ],
+      "sources": [],
+      "when": {
+       "field": "media.genre_keys",
+       "operator": "contains_any",
+       "value": [
+        "documentary"
+       ]
+      },
+      "target": {
+       "category_id": "legacy.movie.28346cd90ed65763",
+       "labels": []
+      }
+     },
+     {
+      "id": "legacy.tv.5567aa77f8c26e7f.rule",
+      "name": "国产剧",
+      "kind": "category",
+      "enabled": true,
+      "priority": 0,
+      "media_types": [
+       "电视剧"
+      ],
+      "sources": [],
+      "when": {
+       "field": "media.countries",
+       "operator": "contains_any",
+       "value": [
+        "CN",
+        "TW",
+        "HK",
+        "ATLANTIS"
+       ]
+      },
+      "target": {
+       "category_id": "legacy.tv.5567aa77f8c26e7f",
+       "labels": []
+      }
+     }
+    ],
+    "fallbacks": {
+     "电影": "movie.uncategorized",
+     "电视剧": "tv.uncategorized"
+    },
+    "field_aliases": {
+     "media.language": {
+      "ZH": "zh",
+      "Zh": "zh",
+      "CN": "cn",
+      "Cn": "cn",
+      "Yue": "yue",
+      "YUE": "yue"
+     },
+     "media.countries": {
+      "Cn": "CN",
+      "tw": "TW",
+      "Tw": "TW",
+      "中国香港": "HK",
+      "Atlantis": "ATLANTIS"
+     }
+    },
+    "updated_at": null
+   },
+   "extra_fields": [],
+   "issues": [],
+   "valid": true,
+   "publish_validation": {
+    "valid": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "code": "partial_field_support",
+      "message": "字段 media.genre_keys 在以下来源仅部分可用：douban",
+      "path": [
+       "rules",
+       1,
+       "when",
+       "field"
+      ]
+     },
+     {
+      "severity": "warning",
+      "code": "partial_field_support",
+      "message": "字段 media.countries 在以下来源仅部分可用：themoviedb, douban",
+      "path": [
+       "rules",
+       2,
+       "when",
+       "field"
+      ]
+     }
+    ]
+   },
+   "snapshot": {
+    "movie": {
+     "华语电影": {
+      "genre_ids": null,
+      "original_language": "zh,CN,Yue",
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "未分类": {
+      "genre_ids": "99",
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     }
+    },
+    "tv": {
+     "国产剧": {
+      "genre_ids": null,
+      "original_language": null,
+      "origin_country": "CN,tw,中国香港,Atlantis",
+      "production_countries": null,
+      "release_year": null
+     }
+    }
+   },
+   "projection": {
+    "config": {
+     "movie": {
+      "华语电影": {
+       "genre_ids": null,
+       "original_language": "zh,cn,yue",
+       "origin_country": null,
+       "production_countries": null,
+       "release_year": null
+      },
+      "未分类": {
+       "genre_ids": "99",
+       "original_language": null,
+       "origin_country": null,
+       "production_countries": null,
+       "release_year": null
+      }
+     },
+     "tv": {
+      "国产剧": {
+       "genre_ids": null,
+       "original_language": null,
+       "origin_country": "CN,tw,中国香港,ATLANTIS",
+       "production_countries": null,
+       "release_year": null
+      }
+     }
+    },
+    "diagnostics": []
+   },
+   "extension_fields_from_policy": []
+  },
+  {
+   "name": "genre_mixed",
+   "yaml": "movie:\n  混合:\n    genre_ids: '16,!99,28-30,!10751'\n  已知排除:\n    genre_ids: '!16,!99'\n  未知:\n    genre_ids: '16,abc'\n  空列表:\n    genre_ids: ','\n",
+   "policy": {
+    "schema_version": 2,
+    "revision": 1,
+    "mode": "first_match",
+    "enrichment_mode": "primary_only",
+    "categories": [
+     {
+      "id": "legacy.movie.6b35acf668789d6b",
+      "media_type": "电影",
+      "name": "混合",
+      "path": [
+       "混合"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "legacy.movie.ca6f154bdaa5ec45",
+      "media_type": "电影",
+      "name": "已知排除",
+      "path": [
+       "已知排除"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "legacy.movie.91f632f5fae52809",
+      "media_type": "电影",
+      "name": "未知",
+      "path": [
+       "未知"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "legacy.movie.15ce6cc083e471c8",
+      "media_type": "电影",
+      "name": "空列表",
+      "path": [
+       "空列表"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "movie.uncategorized",
+      "media_type": "电影",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "tv.uncategorized",
+      "media_type": "电视剧",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ],
+      "enabled": true,
+      "labels": []
+     }
+    ],
+    "rules": [
+     {
+      "id": "legacy.movie.6b35acf668789d6b.rule",
+      "name": "混合",
+      "kind": "category",
+      "enabled": true,
+      "priority": 0,
+      "media_types": [
+       "电影"
+      ],
+      "sources": [
+       "themoviedb"
+      ],
+      "when": {
+       "all": [
+        {
+         "field": "extensions.themoviedb.genre_ids",
+         "operator": "contains_any",
+         "value": [
+          "16",
+          "28",
+          "29",
+          "30"
+         ]
+        },
+        {
+         "field": "extensions.themoviedb.genre_ids",
+         "operator": "contains_none",
+         "value": [
+          "99",
+          "10751"
+         ]
+        }
+       ],
+       "any": null,
+       "not": null
+      },
+      "target": {
+       "category_id": "legacy.movie.6b35acf668789d6b",
+       "labels": []
+      }
+     },
+     {
+      "id": "legacy.movie.ca6f154bdaa5ec45.rule",
+      "name": "已知排除",
+      "kind": "category",
+      "enabled": true,
+      "priority": 1,
+      "media_types": [
+       "电影"
+      ],
+      "sources": [],
+      "when": {
+       "field": "media.genre_keys",
+       "operator": "contains_none",
+       "value": [
+        "animation",
+        "documentary"
+       ]
+      },
+      "target": {
+       "category_id": "legacy.movie.ca6f154bdaa5ec45",
+       "labels": []
+      }
+     },
+     {
+      "id": "legacy.movie.91f632f5fae52809.rule",
+      "name": "未知",
+      "kind": "category",
+      "enabled": true,
+      "priority": 2,
+      "media_types": [
+       "电影"
+      ],
+      "sources": [
+       "themoviedb"
+      ],
+      "when": {
+       "field": "extensions.themoviedb.genre_ids",
+       "operator": "contains_any",
+       "value": [
+        "16",
+        "abc"
+       ]
+      },
+      "target": {
+       "category_id": "legacy.movie.91f632f5fae52809",
+       "labels": []
+      }
+     },
+     {
+      "id": "legacy.movie.15ce6cc083e471c8.rule",
+      "name": "空列表",
+      "kind": "category",
+      "enabled": true,
+      "priority": 3,
+      "media_types": [
+       "电影"
+      ],
+      "sources": [],
+      "when": {
+       "field": "media.genre_keys",
+       "operator": "exists",
+       "value": null
+      },
+      "target": {
+       "category_id": "legacy.movie.15ce6cc083e471c8",
+       "labels": []
+      }
+     }
+    ],
+    "fallbacks": {
+     "电影": "movie.uncategorized",
+     "电视剧": "tv.uncategorized"
+    },
+    "field_aliases": {
+     "extensions.themoviedb.genre_ids": {
+      "abc": "ABC"
+     }
+    },
+    "updated_at": null
+   },
+   "extra_fields": [
+    {
+     "id": "extensions.themoviedb.genre_ids",
+     "label": "风格（旧规则）",
+     "group": "旧规则",
+     "description": "从旧分类配置迁移，保留原有匹配方式；新增条件请使用风格",
+     "value_type": "string_list",
+     "operators": [
+      "contains_any",
+      "contains_none",
+      "exists",
+      "not_exists"
+     ],
+     "media_types": [
+      "电影"
+     ],
+     "options": [],
+     "source_options": {},
+     "allow_custom_values": true,
+     "source_support": {
+      "themoviedb": "extension"
+     },
+     "selectable": false,
+     "replacement_field": "media.genre_keys"
+    }
+   ],
+   "issues": [],
+   "valid": true,
+   "publish_validation": {
+    "valid": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "code": "partial_field_support",
+      "message": "字段 media.genre_keys 在以下来源仅部分可用：douban",
+      "path": [
+       "rules",
+       1,
+       "when",
+       "field"
+      ]
+     },
+     {
+      "severity": "warning",
+      "code": "partial_field_support",
+      "message": "字段 media.genre_keys 在以下来源仅部分可用：douban",
+      "path": [
+       "rules",
+       3,
+       "when",
+       "field"
+      ]
+     }
+    ]
+   },
+   "snapshot": {
+    "movie": {
+     "混合": {
+      "genre_ids": "16,!99,28-30,!10751",
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "已知排除": {
+      "genre_ids": "!16,!99",
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "未知": {
+      "genre_ids": "16,abc",
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "空列表": {
+      "genre_ids": ",",
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     }
+    },
+    "tv": {}
+   },
+   "projection": {
+    "config": {
+     "movie": {
+      "混合": {
+       "genre_ids": "16,28,29,30,!99,!10751",
+       "original_language": null,
+       "origin_country": null,
+       "production_countries": null,
+       "release_year": null
+      },
+      "已知排除": {
+       "genre_ids": "!16,!99",
+       "original_language": null,
+       "origin_country": null,
+       "production_countries": null,
+       "release_year": null
+      },
+      "未知": {
+       "genre_ids": "16,abc",
+       "original_language": null,
+       "origin_country": null,
+       "production_countries": null,
+       "release_year": null
+      },
+      "空列表": {
+       "genre_ids": ",",
+       "original_language": null,
+       "origin_country": null,
+       "production_countries": null,
+       "release_year": null
+      }
+     },
+     "tv": {}
+    },
+    "diagnostics": []
+   },
+   "extension_fields_from_policy": [
+    {
+     "id": "extensions.themoviedb.genre_ids",
+     "label": "风格（旧规则）",
+     "group": "旧规则",
+     "description": "从旧分类配置迁移，保留原有匹配方式；新增条件请使用风格",
+     "value_type": "string_list",
+     "operators": [
+      "contains_any",
+      "contains_none",
+      "exists",
+      "not_exists"
+     ],
+     "media_types": [
+      "电影"
+     ],
+     "options": [],
+     "source_options": {},
+     "allow_custom_values": true,
+     "source_support": {
+      "themoviedb": "extension"
+     },
+     "selectable": false,
+     "replacement_field": "media.genre_keys"
+    }
+   ]
+  },
+  {
+   "name": "years_and_runtime",
+   "yaml": "movie:\n  年代:\n    release_year: '1990-1992,!1991,abc-def,2000'\n  时长:\n    runtime: '90,!120,long'\n  成人:\n    adult: 'true,!no,maybe'\n  否成人:\n    adult: 'FALSE'\n",
+   "policy": {
+    "schema_version": 2,
+    "revision": 1,
+    "mode": "first_match",
+    "enrichment_mode": "primary_only",
+    "categories": [
+     {
+      "id": "legacy.movie.673a0d6beb6d9d37",
+      "media_type": "电影",
+      "name": "年代",
+      "path": [
+       "年代"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "legacy.movie.209e274f7745348a",
+      "media_type": "电影",
+      "name": "时长",
+      "path": [
+       "时长"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "legacy.movie.f962c7196dd622d4",
+      "media_type": "电影",
+      "name": "成人",
+      "path": [
+       "成人"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "legacy.movie.eb383fab663fe9a8",
+      "media_type": "电影",
+      "name": "否成人",
+      "path": [
+       "否成人"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "movie.uncategorized",
+      "media_type": "电影",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "tv.uncategorized",
+      "media_type": "电视剧",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ],
+      "enabled": true,
+      "labels": []
+     }
+    ],
+    "rules": [
+     {
+      "id": "legacy.movie.673a0d6beb6d9d37.rule",
+      "name": "年代",
+      "kind": "category",
+      "enabled": true,
+      "priority": 0,
+      "media_types": [
+       "电影"
+      ],
+      "sources": [
+       "themoviedb"
+      ],
+      "when": {
+       "all": [
+        {
+         "all": null,
+         "any": [
+          {
+           "field": "media.year",
+           "operator": "in",
+           "value": [
+            1990,
+            1991,
+            1992,
+            2000
+           ]
+          },
+          {
+           "field": "extensions.themoviedb.release_year",
+           "operator": "contains_any",
+           "value": [
+            "abc",
+            "def"
+           ]
+          }
+         ],
+         "not": null
+        },
+        {
+         "field": "media.year",
+         "operator": "not_in",
+         "value": [
+          1991
+         ]
+        }
+       ],
+       "any": null,
+       "not": null
+      },
+      "target": {
+       "category_id": "legacy.movie.673a0d6beb6d9d37",
+       "labels": []
+      }
+     },
+     {
+      "id": "legacy.movie.209e274f7745348a.rule",
+      "name": "时长",
+      "kind": "category",
+      "enabled": true,
+      "priority": 1,
+      "media_types": [
+       "电影"
+      ],
+      "sources": [
+       "themoviedb"
+      ],
+      "when": {
+       "all": [
+        {
+         "all": null,
+         "any": [
+          {
+           "field": "media.runtime",
+           "operator": "in",
+           "value": [
+            90
+           ]
+          },
+          {
+           "field": "extensions.themoviedb.runtime",
+           "operator": "contains_any",
+           "value": [
+            "long"
+           ]
+          }
+         ],
+         "not": null
+        },
+        {
+         "field": "media.runtime",
+         "operator": "not_in",
+         "value": [
+          120
+         ]
+        }
+       ],
+       "any": null,
+       "not": null
+      },
+      "target": {
+       "category_id": "legacy.movie.209e274f7745348a",
+       "labels": []
+      }
+     },
+     {
+      "id": "legacy.movie.f962c7196dd622d4.rule",
+      "name": "成人",
+      "kind": "category",
+      "enabled": true,
+      "priority": 2,
+      "media_types": [
+       "电影"
+      ],
+      "sources": [
+       "themoviedb"
+      ],
+      "when": {
+       "all": [
+        {
+         "all": null,
+         "any": [
+          {
+           "field": "media.adult",
+           "operator": "is_true",
+           "value": null
+          },
+          {
+           "field": "extensions.themoviedb.adult",
+           "operator": "contains_any",
+           "value": [
+            "maybe"
+           ]
+          }
+         ],
+         "not": null
+        },
+        {
+         "field": "media.adult",
+         "operator": "is_true",
+         "value": null
+        }
+       ],
+       "any": null,
+       "not": null
+      },
+      "target": {
+       "category_id": "legacy.movie.f962c7196dd622d4",
+       "labels": []
+      }
+     },
+     {
+      "id": "legacy.movie.eb383fab663fe9a8.rule",
+      "name": "否成人",
+      "kind": "category",
+      "enabled": true,
+      "priority": 3,
+      "media_types": [
+       "电影"
+      ],
+      "sources": [],
+      "when": {
+       "field": "media.adult",
+       "operator": "is_false",
+       "value": null
+      },
+      "target": {
+       "category_id": "legacy.movie.eb383fab663fe9a8",
+       "labels": []
+      }
+     }
+    ],
+    "fallbacks": {
+     "电影": "movie.uncategorized",
+     "电视剧": "tv.uncategorized"
+    },
+    "field_aliases": {
+     "extensions.themoviedb.release_year": {
+      "abc": "ABC",
+      "def": "DEF"
+     },
+     "extensions.themoviedb.runtime": {
+      "long": "LONG"
+     },
+     "extensions.themoviedb.adult": {
+      "maybe": "MAYBE"
+     }
+    },
+    "updated_at": null
+   },
+   "extra_fields": [
+    {
+     "id": "extensions.themoviedb.release_year",
+     "label": "TMDB release_year",
+     "group": "旧规则",
+     "description": "从旧分类配置迁移，保留原有匹配方式",
+     "value_type": "string_list",
+     "operators": [
+      "contains_any",
+      "contains_none",
+      "exists",
+      "not_exists"
+     ],
+     "media_types": [
+      "电影"
+     ],
+     "options": [],
+     "source_options": {},
+     "allow_custom_values": true,
+     "source_support": {
+      "themoviedb": "extension"
+     },
+     "selectable": false,
+     "replacement_field": null
+    },
+    {
+     "id": "extensions.themoviedb.runtime",
+     "label": "TMDB runtime",
+     "group": "旧规则",
+     "description": "从旧分类配置迁移，保留原有匹配方式",
+     "value_type": "string_list",
+     "operators": [
+      "contains_any",
+      "contains_none",
+      "exists",
+      "not_exists"
+     ],
+     "media_types": [
+      "电影"
+     ],
+     "options": [],
+     "source_options": {},
+     "allow_custom_values": true,
+     "source_support": {
+      "themoviedb": "extension"
+     },
+     "selectable": false,
+     "replacement_field": null
+    },
+    {
+     "id": "extensions.themoviedb.adult",
+     "label": "TMDB adult",
+     "group": "旧规则",
+     "description": "从旧分类配置迁移，保留原有匹配方式",
+     "value_type": "string_list",
+     "operators": [
+      "contains_any",
+      "contains_none",
+      "exists",
+      "not_exists"
+     ],
+     "media_types": [
+      "电影"
+     ],
+     "options": [],
+     "source_options": {},
+     "allow_custom_values": true,
+     "source_support": {
+      "themoviedb": "extension"
+     },
+     "selectable": false,
+     "replacement_field": null
+    }
+   ],
+   "issues": [],
+   "valid": true,
+   "publish_validation": {
+    "valid": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "code": "partial_field_support",
+      "message": "字段 media.runtime 在以下来源仅部分可用：themoviedb",
+      "path": [
+       "rules",
+       1,
+       "when",
+       "all",
+       0,
+       "any",
+       0,
+       "field"
+      ]
+     },
+     {
+      "severity": "warning",
+      "code": "partial_field_support",
+      "message": "字段 media.runtime 在以下来源仅部分可用：themoviedb",
+      "path": [
+       "rules",
+       1,
+       "when",
+       "all",
+       1,
+       "field"
+      ]
+     }
+    ]
+   },
+   "snapshot": {
+    "movie": {
+     "年代": {
+      "genre_ids": null,
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": "1990-1992,!1991,abc-def,2000"
+     },
+     "时长": {
+      "genre_ids": null,
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null,
+      "runtime": "90,!120,long"
+     },
+     "成人": {
+      "genre_ids": null,
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null,
+      "adult": "true,!no,maybe"
+     },
+     "否成人": {
+      "genre_ids": null,
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null,
+      "adult": "FALSE"
+     }
+    },
+    "tv": {}
+   },
+   "projection": {
+    "config": {
+     "movie": {
+      "年代": {
+       "genre_ids": null,
+       "original_language": null,
+       "origin_country": null,
+       "production_countries": null,
+       "release_year": "1990,1991,1992,2000,abc,def,!1991"
+      },
+      "时长": {
+       "genre_ids": null,
+       "original_language": null,
+       "origin_country": null,
+       "production_countries": null,
+       "release_year": null,
+       "runtime": "90,long,!120"
+      },
+      "成人": {
+       "genre_ids": null,
+       "original_language": null,
+       "origin_country": null,
+       "production_countries": null,
+       "release_year": null,
+       "adult": "TRUE,maybe"
+      },
+      "否成人": {
+       "genre_ids": null,
+       "original_language": null,
+       "origin_country": null,
+       "production_countries": null,
+       "release_year": null,
+       "adult": "FALSE"
+      }
+     },
+     "tv": {}
+    },
+    "diagnostics": []
+   },
+   "extension_fields_from_policy": [
+    {
+     "id": "extensions.themoviedb.release_year",
+     "label": "TMDB release_year",
+     "group": "旧规则",
+     "description": "从旧分类配置迁移，保留原有匹配方式",
+     "value_type": "string_list",
+     "operators": [
+      "contains_any",
+      "contains_none",
+      "exists",
+      "not_exists"
+     ],
+     "media_types": [
+      "电影"
+     ],
+     "options": [],
+     "source_options": {},
+     "allow_custom_values": true,
+     "source_support": {
+      "themoviedb": "extension"
+     },
+     "selectable": false,
+     "replacement_field": null
+    },
+    {
+     "id": "extensions.themoviedb.runtime",
+     "label": "TMDB runtime",
+     "group": "旧规则",
+     "description": "从旧分类配置迁移，保留原有匹配方式",
+     "value_type": "string_list",
+     "operators": [
+      "contains_any",
+      "contains_none",
+      "exists",
+      "not_exists"
+     ],
+     "media_types": [
+      "电影"
+     ],
+     "options": [],
+     "source_options": {},
+     "allow_custom_values": true,
+     "source_support": {
+      "themoviedb": "extension"
+     },
+     "selectable": false,
+     "replacement_field": null
+    },
+    {
+     "id": "extensions.themoviedb.adult",
+     "label": "TMDB adult",
+     "group": "旧规则",
+     "description": "从旧分类配置迁移，保留原有匹配方式",
+     "value_type": "string_list",
+     "operators": [
+      "contains_any",
+      "contains_none",
+      "exists",
+      "not_exists"
+     ],
+     "media_types": [
+      "电影"
+     ],
+     "options": [],
+     "source_options": {},
+     "allow_custom_values": true,
+     "source_support": {
+      "themoviedb": "extension"
+     },
+     "selectable": false,
+     "replacement_field": null
+    }
+   ]
+  },
+  {
+   "name": "unknown_fields",
+   "yaml": "movie:\n  评分:\n    vote_average: '8,9'\n    status: '!Rumored'\n  非法字段:\n    Bad-Field: 'x'\n  非字符串值:\n    original_language: 5\n  列表值:\n    original_language: [zh]\n",
+   "policy": {
+    "schema_version": 2,
+    "revision": 1,
+    "mode": "first_match",
+    "enrichment_mode": "primary_only",
+    "categories": [
+     {
+      "id": "legacy.movie.85ad59cded49407a",
+      "media_type": "电影",
+      "name": "评分",
+      "path": [
+       "评分"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "legacy.movie.d0b889bdd100a3ef",
+      "media_type": "电影",
+      "name": "非法字段",
+      "path": [
+       "非法字段"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "legacy.movie.f95cb8d60afa5b40",
+      "media_type": "电影",
+      "name": "非字符串值",
+      "path": [
+       "非字符串值"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "legacy.movie.747737de0638b6a1",
+      "media_type": "电影",
+      "name": "列表值",
+      "path": [
+       "列表值"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "movie.uncategorized",
+      "media_type": "电影",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "tv.uncategorized",
+      "media_type": "电视剧",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ],
+      "enabled": true,
+      "labels": []
+     }
+    ],
+    "rules": [
+     {
+      "id": "legacy.movie.85ad59cded49407a.rule",
+      "name": "评分",
+      "kind": "category",
+      "enabled": true,
+      "priority": 0,
+      "media_types": [
+       "电影"
+      ],
+      "sources": [
+       "themoviedb"
+      ],
+      "when": {
+       "all": [
+        {
+         "field": "extensions.themoviedb.vote_average",
+         "operator": "contains_any",
+         "value": [
+          "8",
+          "9"
+         ]
+        },
+        {
+         "field": "extensions.themoviedb.status",
+         "operator": "contains_none",
+         "value": [
+          "Rumored"
+         ]
+        }
+       ],
+       "any": null,
+       "not": null
+      },
+      "target": {
+       "category_id": "legacy.movie.85ad59cded49407a",
+       "labels": []
+      }
+     },
+     {
+      "id": "legacy.movie.d0b889bdd100a3ef.rule",
+      "name": "非法字段",
+      "kind": "category",
+      "enabled": false,
+      "priority": 1,
+      "media_types": [
+       "电影"
+      ],
+      "sources": [],
+      "when": {
+       "field": "identity.media_source",
+       "operator": "equals",
+       "value": "themoviedb"
+      },
+      "target": {
+       "category_id": "legacy.movie.d0b889bdd100a3ef",
+       "labels": []
+      }
+     },
+     {
+      "id": "legacy.movie.f95cb8d60afa5b40.rule",
+      "name": "非字符串值",
+      "kind": "category",
+      "enabled": false,
+      "priority": 2,
+      "media_types": [
+       "电影"
+      ],
+      "sources": [],
+      "when": {
+       "field": "identity.media_source",
+       "operator": "equals",
+       "value": "themoviedb"
+      },
+      "target": {
+       "category_id": "legacy.movie.f95cb8d60afa5b40",
+       "labels": []
+      }
+     },
+     {
+      "id": "legacy.movie.747737de0638b6a1.rule",
+      "name": "列表值",
+      "kind": "category",
+      "enabled": false,
+      "priority": 3,
+      "media_types": [
+       "电影"
+      ],
+      "sources": [],
+      "when": {
+       "field": "identity.media_source",
+       "operator": "equals",
+       "value": "themoviedb"
+      },
+      "target": {
+       "category_id": "legacy.movie.747737de0638b6a1",
+       "labels": []
+      }
+     }
+    ],
+    "fallbacks": {
+     "电影": "movie.uncategorized",
+     "电视剧": "tv.uncategorized"
+    },
+    "field_aliases": {
+     "extensions.themoviedb.status": {
+      "Rumored": "RUMORED"
+     }
+    },
+    "updated_at": null
+   },
+   "extra_fields": [
+    {
+     "id": "extensions.themoviedb.vote_average",
+     "label": "TMDB vote_average",
+     "group": "旧规则",
+     "description": "从旧分类配置迁移，保留原有匹配方式",
+     "value_type": "string_list",
+     "operators": [
+      "contains_any",
+      "contains_none",
+      "exists",
+      "not_exists"
+     ],
+     "media_types": [
+      "电影"
+     ],
+     "options": [],
+     "source_options": {},
+     "allow_custom_values": true,
+     "source_support": {
+      "themoviedb": "extension"
+     },
+     "selectable": false,
+     "replacement_field": null
+    },
+    {
+     "id": "extensions.themoviedb.status",
+     "label": "TMDB status",
+     "group": "旧规则",
+     "description": "从旧分类配置迁移，保留原有匹配方式",
+     "value_type": "string_list",
+     "operators": [
+      "contains_any",
+      "contains_none",
+      "exists",
+      "not_exists"
+     ],
+     "media_types": [
+      "电影"
+     ],
+     "options": [],
+     "source_options": {},
+     "allow_custom_values": true,
+     "source_support": {
+      "themoviedb": "extension"
+     },
+     "selectable": false,
+     "replacement_field": null
+    }
+   ],
+   "issues": [
+    {
+     "severity": "error",
+     "code": "invalid_legacy_field",
+     "message": "旧字段 Bad-Field 不是安全的小写 TMDB 一级字段段",
+     "path": [
+      "movie",
+      "非法字段",
+      "Bad-Field"
+     ]
+    },
+    {
+     "severity": "error",
+     "code": "unsupported_legacy_value",
+     "message": "旧字段 original_language 的值必须是逗号分隔字符串",
+     "path": [
+      "movie",
+      "非字符串值",
+      "original_language"
+     ]
+    },
+    {
+     "severity": "error",
+     "code": "unsupported_legacy_value",
+     "message": "旧字段 original_language 的值必须是逗号分隔字符串",
+     "path": [
+      "movie",
+      "列表值",
+      "original_language"
+     ]
+    }
+   ],
+   "valid": false,
+   "publish_validation": {
+    "valid": true,
+    "issues": []
+   },
+   "snapshot": {
+    "movie": {},
+    "tv": {}
+   },
+   "projection": {
+    "config": {
+     "movie": {
+      "评分": {
+       "genre_ids": null,
+       "original_language": null,
+       "origin_country": null,
+       "production_countries": null,
+       "release_year": null,
+       "vote_average": "8,9",
+       "status": "!Rumored"
+      },
+      "非法字段": null,
+      "非字符串值": null,
+      "列表值": null
+     },
+     "tv": {}
+    },
+    "diagnostics": []
+   },
+   "extension_fields_from_policy": [
+    {
+     "id": "extensions.themoviedb.vote_average",
+     "label": "TMDB vote_average",
+     "group": "旧规则",
+     "description": "从旧分类配置迁移，保留原有匹配方式",
+     "value_type": "string_list",
+     "operators": [
+      "contains_any",
+      "contains_none",
+      "exists",
+      "not_exists"
+     ],
+     "media_types": [
+      "电影"
+     ],
+     "options": [],
+     "source_options": {},
+     "allow_custom_values": true,
+     "source_support": {
+      "themoviedb": "extension"
+     },
+     "selectable": false,
+     "replacement_field": null
+    },
+    {
+     "id": "extensions.themoviedb.status",
+     "label": "TMDB status",
+     "group": "旧规则",
+     "description": "从旧分类配置迁移，保留原有匹配方式",
+     "value_type": "string_list",
+     "operators": [
+      "contains_any",
+      "contains_none",
+      "exists",
+      "not_exists"
+     ],
+     "media_types": [
+      "电影"
+     ],
+     "options": [],
+     "source_options": {},
+     "allow_custom_values": true,
+     "source_support": {
+      "themoviedb": "extension"
+     },
+     "selectable": false,
+     "replacement_field": null
+    }
+   ]
+  },
+  {
+   "name": "invalid_names",
+   "yaml": "movie:\n  'a/b':\n    original_language: 'en'\n  ' 前空格':\n    original_language: 'fr'\n  'x:y':\n    original_language: 'de'\n  123:\n    original_language: 'it'\n  'ok/..':\n    original_language: 'es'\n  'bad rule': abc\n  '列表规则': [1]\n",
+   "policy": {
+    "schema_version": 2,
+    "revision": 1,
+    "mode": "first_match",
+    "enrichment_mode": "primary_only",
+    "categories": [
+     {
+      "id": "legacy.movie.3735ad89442e8fde",
+      "media_type": "电影",
+      "name": "a/b",
+      "path": [
+       "a",
+       "b"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "legacy.movie.e8f14350d3d9f068",
+      "media_type": "电影",
+      "name": " 前空格",
+      "path": [
+       " 前空格"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "legacy.movie.2a0d95edc290a6a8",
+      "media_type": "电影",
+      "name": "x:y",
+      "path": [
+       "x:y"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "legacy.movie.833c5f110fed315b",
+      "media_type": "电影",
+      "name": "123",
+      "path": [
+       "123"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "legacy.movie.4c4c846e86a48291",
+      "media_type": "电影",
+      "name": "ok/..",
+      "path": [
+       "ok",
+       ".."
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "legacy.movie.34d7fc2100c4eaa1",
+      "media_type": "电影",
+      "name": "bad rule",
+      "path": [
+       "bad rule"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "legacy.movie.62a138c525322cd9",
+      "media_type": "电影",
+      "name": "列表规则",
+      "path": [
+       "列表规则"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "movie.uncategorized",
+      "media_type": "电影",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "tv.uncategorized",
+      "media_type": "电视剧",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ],
+      "enabled": true,
+      "labels": []
+     }
+    ],
+    "rules": [
+     {
+      "id": "legacy.movie.3735ad89442e8fde.rule",
+      "name": "a/b",
+      "kind": "category",
+      "enabled": true,
+      "priority": 0,
+      "media_types": [
+       "电影"
+      ],
+      "sources": [],
+      "when": {
+       "field": "media.language",
+       "operator": "in",
+       "value": [
+        "en"
+       ]
+      },
+      "target": {
+       "category_id": "legacy.movie.3735ad89442e8fde",
+       "labels": []
+      }
+     },
+     {
+      "id": "legacy.movie.e8f14350d3d9f068.rule",
+      "name": " 前空格",
+      "kind": "category",
+      "enabled": true,
+      "priority": 1,
+      "media_types": [
+       "电影"
+      ],
+      "sources": [],
+      "when": {
+       "field": "media.language",
+       "operator": "in",
+       "value": [
+        "fr"
+       ]
+      },
+      "target": {
+       "category_id": "legacy.movie.e8f14350d3d9f068",
+       "labels": []
+      }
+     },
+     {
+      "id": "legacy.movie.2a0d95edc290a6a8.rule",
+      "name": "x:y",
+      "kind": "category",
+      "enabled": true,
+      "priority": 2,
+      "media_types": [
+       "电影"
+      ],
+      "sources": [],
+      "when": {
+       "field": "media.language",
+       "operator": "in",
+       "value": [
+        "de"
+       ]
+      },
+      "target": {
+       "category_id": "legacy.movie.2a0d95edc290a6a8",
+       "labels": []
+      }
+     },
+     {
+      "id": "legacy.movie.833c5f110fed315b.rule",
+      "name": "123",
+      "kind": "category",
+      "enabled": true,
+      "priority": 3,
+      "media_types": [
+       "电影"
+      ],
+      "sources": [],
+      "when": {
+       "field": "media.language",
+       "operator": "in",
+       "value": [
+        "it"
+       ]
+      },
+      "target": {
+       "category_id": "legacy.movie.833c5f110fed315b",
+       "labels": []
+      }
+     },
+     {
+      "id": "legacy.movie.4c4c846e86a48291.rule",
+      "name": "ok/..",
+      "kind": "category",
+      "enabled": true,
+      "priority": 4,
+      "media_types": [
+       "电影"
+      ],
+      "sources": [],
+      "when": {
+       "field": "media.language",
+       "operator": "in",
+       "value": [
+        "es"
+       ]
+      },
+      "target": {
+       "category_id": "legacy.movie.4c4c846e86a48291",
+       "labels": []
+      }
+     },
+     {
+      "id": "legacy.movie.34d7fc2100c4eaa1.rule",
+      "name": "bad rule",
+      "kind": "category",
+      "enabled": false,
+      "priority": 5,
+      "media_types": [
+       "电影"
+      ],
+      "sources": [
+       "themoviedb"
+      ],
+      "when": {
+       "field": "identity.media_source",
+       "operator": "equals",
+       "value": "themoviedb"
+      },
+      "target": {
+       "category_id": "legacy.movie.34d7fc2100c4eaa1",
+       "labels": []
+      }
+     },
+     {
+      "id": "legacy.movie.62a138c525322cd9.rule",
+      "name": "列表规则",
+      "kind": "category",
+      "enabled": false,
+      "priority": 6,
+      "media_types": [
+       "电影"
+      ],
+      "sources": [
+       "themoviedb"
+      ],
+      "when": {
+       "field": "identity.media_source",
+       "operator": "equals",
+       "value": "themoviedb"
+      },
+      "target": {
+       "category_id": "legacy.movie.62a138c525322cd9",
+       "labels": []
+      }
+     }
+    ],
+    "fallbacks": {
+     "电影": "movie.uncategorized",
+     "电视剧": "tv.uncategorized"
+    },
+    "field_aliases": {
+     "media.language": {
+      "EN": "en",
+      "En": "en",
+      "FR": "fr",
+      "Fr": "fr",
+      "DE": "de",
+      "De": "de",
+      "IT": "it",
+      "It": "it",
+      "ES": "es",
+      "Es": "es"
+     }
+    },
+    "updated_at": null
+   },
+   "extra_fields": [],
+   "issues": [
+    {
+     "severity": "error",
+     "code": "invalid_legacy_category_name",
+     "message": "分类名称 ' 前空格' 不能安全投影为目录路径",
+     "path": [
+      "movie",
+      " 前空格"
+     ]
+    },
+    {
+     "severity": "error",
+     "code": "invalid_legacy_category_name",
+     "message": "分类名称 'x:y' 不能安全投影为目录路径",
+     "path": [
+      "movie",
+      "x:y"
+     ]
+    },
+    {
+     "severity": "error",
+     "code": "invalid_legacy_category_name",
+     "message": "分类名称 '123' 不能安全投影为目录路径",
+     "path": [
+      "movie",
+      "123"
+     ]
+    },
+    {
+     "severity": "error",
+     "code": "invalid_legacy_category_name",
+     "message": "分类名称 'ok/..' 不能安全投影为目录路径",
+     "path": [
+      "movie",
+      "ok/.."
+     ]
+    },
+    {
+     "severity": "error",
+     "code": "invalid_legacy_category_rule",
+     "message": "分类 bad rule 的规则必须是字段映射或空值",
+     "path": [
+      "movie",
+      "bad rule"
+     ]
+    },
+    {
+     "severity": "error",
+     "code": "invalid_legacy_category_rule",
+     "message": "分类 列表规则 的规则必须是字段映射或空值",
+     "path": [
+      "movie",
+      "列表规则"
+     ]
+    }
+   ],
+   "valid": false,
+   "publish_validation": {
+    "valid": false,
+    "issues": [
+     {
+      "severity": "error",
+      "code": "invalid_category_path",
+      "message": "目录路径段  前空格 包含目录穿越或平台非法文件名",
+      "path": [
+       "categories",
+       1,
+       "path",
+       0
+      ]
+     },
+     {
+      "severity": "error",
+      "code": "invalid_category_path",
+      "message": "目录路径段 x:y 包含目录穿越或平台非法文件名",
+      "path": [
+       "categories",
+       2,
+       "path",
+       0
+      ]
+     },
+     {
+      "severity": "error",
+      "code": "invalid_category_path",
+      "message": "目录路径段 .. 包含目录穿越或平台非法文件名",
+      "path": [
+       "categories",
+       4,
+       "path",
+       1
+      ]
+     }
+    ]
+   },
+   "snapshot": {
+    "movie": {},
+    "tv": {}
+   },
+   "projection": {
+    "config": {
+     "movie": {
+      "a/b": {
+       "genre_ids": null,
+       "original_language": "en",
+       "origin_country": null,
+       "production_countries": null,
+       "release_year": null
+      },
+      " 前空格": {
+       "genre_ids": null,
+       "original_language": "fr",
+       "origin_country": null,
+       "production_countries": null,
+       "release_year": null
+      },
+      "x:y": {
+       "genre_ids": null,
+       "original_language": "de",
+       "origin_country": null,
+       "production_countries": null,
+       "release_year": null
+      },
+      "123": {
+       "genre_ids": null,
+       "original_language": "it",
+       "origin_country": null,
+       "production_countries": null,
+       "release_year": null
+      },
+      "ok/..": {
+       "genre_ids": null,
+       "original_language": "es",
+       "origin_country": null,
+       "production_countries": null,
+       "release_year": null
+      },
+      "bad rule": null,
+      "列表规则": null
+     },
+     "tv": {}
+    },
+    "diagnostics": []
+   },
+   "extension_fields_from_policy": []
+  },
+  {
+   "name": "countries_movie_tv",
+   "yaml": "movie:\n  欧美:\n    production_countries: 'us,GB,United Kingdom,!cn'\ntv:\n  欧美剧:\n    origin_country: 'US,FR,GB,DE,ES,IT,NL,PT,RU,UK'\n  未分类:\n",
+   "policy": {
+    "schema_version": 2,
+    "revision": 1,
+    "mode": "first_match",
+    "enrichment_mode": "primary_only",
+    "categories": [
+     {
+      "id": "legacy.movie.a57288d250398689",
+      "media_type": "电影",
+      "name": "欧美",
+      "path": [
+       "欧美"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "legacy.tv.6369e63afc72ff90",
+      "media_type": "电视剧",
+      "name": "欧美剧",
+      "path": [
+       "欧美剧"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "legacy.tv.25fda608163c379b",
+      "media_type": "电视剧",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "movie.uncategorized",
+      "media_type": "电影",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ],
+      "enabled": true,
+      "labels": []
+     }
+    ],
+    "rules": [
+     {
+      "id": "legacy.movie.a57288d250398689.rule",
+      "name": "欧美",
+      "kind": "category",
+      "enabled": true,
+      "priority": 0,
+      "media_types": [
+       "电影"
+      ],
+      "sources": [],
+      "when": {
+       "all": [
+        {
+         "field": "media.countries",
+         "operator": "contains_any",
+         "value": [
+          "US",
+          "GB",
+          "GB"
+         ]
+        },
+        {
+         "field": "media.countries",
+         "operator": "contains_none",
+         "value": [
+          "CN"
+         ]
+        }
+       ],
+       "any": null,
+       "not": null
+      },
+      "target": {
+       "category_id": "legacy.movie.a57288d250398689",
+       "labels": []
+      }
+     },
+     {
+      "id": "legacy.tv.6369e63afc72ff90.rule",
+      "name": "欧美剧",
+      "kind": "category",
+      "enabled": true,
+      "priority": 0,
+      "media_types": [
+       "电视剧"
+      ],
+      "sources": [],
+      "when": {
+       "field": "media.countries",
+       "operator": "contains_any",
+       "value": [
+        "US",
+        "FR",
+        "GB",
+        "DE",
+        "ES",
+        "IT",
+        "NL",
+        "PT",
+        "RU",
+        "UK"
+       ]
+      },
+      "target": {
+       "category_id": "legacy.tv.6369e63afc72ff90",
+       "labels": []
+      }
+     }
+    ],
+    "fallbacks": {
+     "电影": "movie.uncategorized",
+     "电视剧": "legacy.tv.25fda608163c379b"
+    },
+    "field_aliases": {
+     "media.countries": {
+      "us": "US",
+      "Us": "US",
+      "Gb": "GB",
+      "United Kingdom": "GB",
+      "UNITED KINGDOM": "GB",
+      "United kingdom": "GB",
+      "cn": "CN",
+      "Cn": "CN",
+      "Fr": "FR",
+      "De": "DE",
+      "Es": "ES",
+      "It": "IT",
+      "Nl": "NL",
+      "Pt": "PT",
+      "Ru": "RU",
+      "Uk": "UK"
+     }
+    },
+    "updated_at": null
+   },
+   "extra_fields": [],
+   "issues": [],
+   "valid": true,
+   "publish_validation": {
+    "valid": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "code": "partial_field_support",
+      "message": "字段 media.countries 在以下来源仅部分可用：themoviedb, douban",
+      "path": [
+       "rules",
+       0,
+       "when",
+       "all",
+       0,
+       "field"
+      ]
+     },
+     {
+      "severity": "warning",
+      "code": "partial_field_support",
+      "message": "字段 media.countries 在以下来源仅部分可用：themoviedb, douban",
+      "path": [
+       "rules",
+       0,
+       "when",
+       "all",
+       1,
+       "field"
+      ]
+     },
+     {
+      "severity": "warning",
+      "code": "partial_field_support",
+      "message": "字段 media.countries 在以下来源仅部分可用：themoviedb, douban",
+      "path": [
+       "rules",
+       1,
+       "when",
+       "field"
+      ]
+     }
+    ]
+   },
+   "snapshot": {
+    "movie": {
+     "欧美": {
+      "genre_ids": null,
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": "us,GB,United Kingdom,!cn",
+      "release_year": null
+     }
+    },
+    "tv": {
+     "欧美剧": {
+      "genre_ids": null,
+      "original_language": null,
+      "origin_country": "US,FR,GB,DE,ES,IT,NL,PT,RU,UK",
+      "production_countries": null,
+      "release_year": null
+     },
+     "未分类": null
+    }
+   },
+   "projection": {
+    "config": {
+     "movie": {
+      "欧美": {
+       "genre_ids": null,
+       "original_language": null,
+       "origin_country": null,
+       "production_countries": "us,GB,!cn",
+       "release_year": null
+      }
+     },
+     "tv": {
+      "欧美剧": {
+       "genre_ids": null,
+       "original_language": null,
+       "origin_country": "us,FR,GB,DE,ES,IT,NL,PT,RU,UK",
+       "production_countries": null,
+       "release_year": null
+      },
+      "未分类": null
+     }
+    },
+    "diagnostics": []
+   },
+   "extension_fields_from_policy": []
+  },
+  {
+   "name": "fallback_metadata_fields",
+   "yaml": "movie:\n  空字段:\n    genre_ids:\n    vote_count: ''\n    Bad: ''\n  之后:\n    genre_ids: '16'\n",
+   "policy": {
+    "schema_version": 2,
+    "revision": 1,
+    "mode": "first_match",
+    "enrichment_mode": "primary_only",
+    "categories": [
+     {
+      "id": "legacy.movie.73c223d592658cac",
+      "media_type": "电影",
+      "name": "空字段",
+      "path": [
+       "空字段"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "legacy.movie.73f957ad037e79a6",
+      "media_type": "电影",
+      "name": "之后",
+      "path": [
+       "之后"
+      ],
+      "enabled": false,
+      "labels": []
+     },
+     {
+      "id": "tv.uncategorized",
+      "media_type": "电视剧",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ],
+      "enabled": true,
+      "labels": []
+     }
+    ],
+    "rules": [
+     {
+      "id": "legacy.movie.73c223d592658cac.fallback",
+      "name": "空字段",
+      "kind": "category",
+      "enabled": false,
+      "priority": 0,
+      "media_types": [
+       "电影"
+      ],
+      "sources": [
+       "themoviedb"
+      ],
+      "when": {
+       "all": [
+        {
+         "field": "extensions.themoviedb.genre_ids",
+         "operator": "not_exists",
+         "value": null
+        },
+        {
+         "field": "extensions.themoviedb.vote_count",
+         "operator": "not_exists",
+         "value": null
+        }
+       ],
+       "any": null,
+       "not": null
+      },
+      "target": {
+       "category_id": "legacy.movie.73c223d592658cac",
+       "labels": []
+      }
+     },
+     {
+      "id": "legacy.movie.73f957ad037e79a6.rule",
+      "name": "之后",
+      "kind": "label",
+      "enabled": false,
+      "priority": 1,
+      "media_types": [
+       "电影"
+      ],
+      "sources": [],
+      "when": {
+       "field": "media.genre_keys",
+       "operator": "contains_any",
+       "value": [
+        "animation"
+       ]
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "legacy-category:legacy.movie.73f957ad037e79a6"
+       ]
+      }
+     }
+    ],
+    "fallbacks": {
+     "电影": "legacy.movie.73c223d592658cac",
+     "电视剧": "tv.uncategorized"
+    },
+    "field_aliases": {},
+    "updated_at": null
+   },
+   "extra_fields": [
+    {
+     "id": "extensions.themoviedb.genre_ids",
+     "label": "风格（旧规则）",
+     "group": "旧规则",
+     "description": "从旧分类配置迁移，保留原有匹配方式；新增条件请使用风格",
+     "value_type": "string_list",
+     "operators": [
+      "contains_any",
+      "contains_none",
+      "exists",
+      "not_exists"
+     ],
+     "media_types": [
+      "电影"
+     ],
+     "options": [],
+     "source_options": {},
+     "allow_custom_values": true,
+     "source_support": {
+      "themoviedb": "extension"
+     },
+     "selectable": false,
+     "replacement_field": "media.genre_keys"
+    },
+    {
+     "id": "extensions.themoviedb.vote_count",
+     "label": "TMDB vote_count",
+     "group": "旧规则",
+     "description": "从旧分类配置迁移，保留原有匹配方式",
+     "value_type": "string_list",
+     "operators": [
+      "contains_any",
+      "contains_none",
+      "exists",
+      "not_exists"
+     ],
+     "media_types": [
+      "电影"
+     ],
+     "options": [],
+     "source_options": {},
+     "allow_custom_values": true,
+     "source_support": {
+      "themoviedb": "extension"
+     },
+     "selectable": false,
+     "replacement_field": null
+    }
+   ],
+   "issues": [
+    {
+     "severity": "error",
+     "code": "invalid_legacy_field",
+     "message": "旧字段 Bad 不是安全的小写 TMDB 一级字段段",
+     "path": [
+      "movie",
+      "空字段",
+      "Bad"
+     ]
+    },
+    {
+     "severity": "warning",
+     "code": "unreachable_legacy_category",
+     "message": "分类 之后 位于首个空兜底之后，按旧顺序永远不可达，已保留并禁用",
+     "path": [
+      "movie",
+      "之后"
+     ]
+    }
+   ],
+   "valid": false,
+   "publish_validation": {
+    "valid": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "code": "partial_field_support",
+      "message": "字段 media.genre_keys 在以下来源仅部分可用：douban",
+      "path": [
+       "rules",
+       1,
+       "when",
+       "field"
+      ]
+     }
+    ]
+   },
+   "snapshot": {
+    "movie": {
+     "空字段": {
+      "genre_ids": null,
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null,
+      "vote_count": "",
+      "Bad": ""
+     },
+     "之后": {
+      "genre_ids": "16",
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     }
+    },
+    "tv": {}
+   },
+   "projection": {
+    "config": {
+     "movie": {
+      "空字段": {
+       "genre_ids": null,
+       "original_language": null,
+       "origin_country": null,
+       "production_countries": null,
+       "release_year": null,
+       "vote_count": null
+      },
+      "之后": {
+       "genre_ids": "16",
+       "original_language": null,
+       "origin_country": null,
+       "production_countries": null,
+       "release_year": null
+      }
+     },
+     "tv": {}
+    },
+    "diagnostics": []
+   },
+   "extension_fields_from_policy": [
+    {
+     "id": "extensions.themoviedb.genre_ids",
+     "label": "风格（旧规则）",
+     "group": "旧规则",
+     "description": "从旧分类配置迁移，保留原有匹配方式；新增条件请使用风格",
+     "value_type": "string_list",
+     "operators": [
+      "contains_any",
+      "contains_none",
+      "exists",
+      "not_exists"
+     ],
+     "media_types": [
+      "电影"
+     ],
+     "options": [],
+     "source_options": {},
+     "allow_custom_values": true,
+     "source_support": {
+      "themoviedb": "extension"
+     },
+     "selectable": false,
+     "replacement_field": "media.genre_keys"
+    },
+    {
+     "id": "extensions.themoviedb.vote_count",
+     "label": "TMDB vote_count",
+     "group": "旧规则",
+     "description": "从旧分类配置迁移，保留原有匹配方式",
+     "value_type": "string_list",
+     "operators": [
+      "contains_any",
+      "contains_none",
+      "exists",
+      "not_exists"
+     ],
+     "media_types": [
+      "电影"
+     ],
+     "options": [],
+     "source_options": {},
+     "allow_custom_values": true,
+     "source_support": {
+      "themoviedb": "extension"
+     },
+     "selectable": false,
+     "replacement_field": null
+    }
+   ]
+  },
+  {
+   "name": "duplicate_common_path",
+   "yaml": "movie:\n  未分类:\n    genre_ids: '99'\ntv:\n  未分类:\n    genre_ids: '99'\n",
+   "policy": {
+    "schema_version": 2,
+    "revision": 1,
+    "mode": "first_match",
+    "enrichment_mode": "primary_only",
+    "categories": [
+     {
+      "id": "legacy.movie.28346cd90ed65763",
+      "media_type": "电影",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "legacy.tv.25fda608163c379b",
+      "media_type": "电视剧",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "movie.uncategorized",
+      "media_type": "电影",
+      "name": "未分类",
+      "path": [
+       "未分类",
+       "通用"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "tv.uncategorized",
+      "media_type": "电视剧",
+      "name": "未分类",
+      "path": [
+       "未分类",
+       "通用"
+      ],
+      "enabled": true,
+      "labels": []
+     }
+    ],
+    "rules": [
+     {
+      "id": "legacy.movie.28346cd90ed65763.rule",
+      "name": "未分类",
+      "kind": "category",
+      "enabled": true,
+      "priority": 0,
+      "media_types": [
+       "电影"
+      ],
+      "sources": [],
+      "when": {
+       "field": "media.genre_keys",
+       "operator": "contains_any",
+       "value": [
+        "documentary"
+       ]
+      },
+      "target": {
+       "category_id": "legacy.movie.28346cd90ed65763",
+       "labels": []
+      }
+     },
+     {
+      "id": "legacy.tv.25fda608163c379b.rule",
+      "name": "未分类",
+      "kind": "category",
+      "enabled": true,
+      "priority": 0,
+      "media_types": [
+       "电视剧"
+      ],
+      "sources": [],
+      "when": {
+       "field": "media.genre_keys",
+       "operator": "contains_any",
+       "value": [
+        "documentary"
+       ]
+      },
+      "target": {
+       "category_id": "legacy.tv.25fda608163c379b",
+       "labels": []
+      }
+     }
+    ],
+    "fallbacks": {
+     "电影": "movie.uncategorized",
+     "电视剧": "tv.uncategorized"
+    },
+    "field_aliases": {},
+    "updated_at": null
+   },
+   "extra_fields": [],
+   "issues": [],
+   "valid": true,
+   "publish_validation": {
+    "valid": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "code": "partial_field_support",
+      "message": "字段 media.genre_keys 在以下来源仅部分可用：douban",
+      "path": [
+       "rules",
+       0,
+       "when",
+       "field"
+      ]
+     },
+     {
+      "severity": "warning",
+      "code": "partial_field_support",
+      "message": "字段 media.genre_keys 在以下来源仅部分可用：douban",
+      "path": [
+       "rules",
+       1,
+       "when",
+       "field"
+      ]
+     }
+    ]
+   },
+   "snapshot": {
+    "movie": {
+     "未分类": {
+      "genre_ids": "99",
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     }
+    },
+    "tv": {
+     "未分类": {
+      "genre_ids": "99",
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     }
+    }
+   },
+   "projection": {
+    "config": {
+     "movie": {
+      "未分类": {
+       "genre_ids": "99",
+       "original_language": null,
+       "origin_country": null,
+       "production_countries": null,
+       "release_year": null
+      }
+     },
+     "tv": {
+      "未分类": {
+       "genre_ids": "99",
+       "original_language": null,
+       "origin_country": null,
+       "production_countries": null,
+       "release_year": null
+      }
+     }
+    },
+    "diagnostics": []
+   },
+   "extension_fields_from_policy": []
+  },
+  {
+   "name": "scalar_types",
+   "yaml": "movie:\n  True:\n    original_language: 'en'\n  1.5:\n  null:\n",
+   "policy": {
+    "schema_version": 2,
+    "revision": 1,
+    "mode": "first_match",
+    "enrichment_mode": "primary_only",
+    "categories": [
+     {
+      "id": "legacy.movie.0487d2f3fa07f67e",
+      "media_type": "电影",
+      "name": "True",
+      "path": [
+       "True"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "legacy.movie.a7632b6997a2ffc3",
+      "media_type": "电影",
+      "name": "1.5",
+      "path": [
+       "1.5"
+      ],
+      "enabled": true,
+      "labels": []
+     },
+     {
+      "id": "legacy.movie.b727b483330dbaad",
+      "media_type": "电影",
+      "name": "None",
+      "path": [
+       "None"
+      ],
+      "enabled": false,
+      "labels": []
+     },
+     {
+      "id": "tv.uncategorized",
+      "media_type": "电视剧",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ],
+      "enabled": true,
+      "labels": []
+     }
+    ],
+    "rules": [
+     {
+      "id": "legacy.movie.0487d2f3fa07f67e.rule",
+      "name": "True",
+      "kind": "category",
+      "enabled": true,
+      "priority": 0,
+      "media_types": [
+       "电影"
+      ],
+      "sources": [],
+      "when": {
+       "field": "media.language",
+       "operator": "in",
+       "value": [
+        "en"
+       ]
+      },
+      "target": {
+       "category_id": "legacy.movie.0487d2f3fa07f67e",
+       "labels": []
+      }
+     },
+     {
+      "id": "legacy.movie.b727b483330dbaad.rule",
+      "name": "None",
+      "kind": "label",
+      "enabled": false,
+      "priority": 1,
+      "media_types": [
+       "电影"
+      ],
+      "sources": [
+       "themoviedb"
+      ],
+      "when": {
+       "field": "identity.media_source",
+       "operator": "equals",
+       "value": "themoviedb"
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "legacy-category:legacy.movie.b727b483330dbaad"
+       ]
+      }
+     }
+    ],
+    "fallbacks": {
+     "电影": "legacy.movie.a7632b6997a2ffc3",
+     "电视剧": "tv.uncategorized"
+    },
+    "field_aliases": {
+     "media.language": {
+      "EN": "en",
+      "En": "en"
+     }
+    },
+    "updated_at": null
+   },
+   "extra_fields": [],
+   "issues": [
+    {
+     "severity": "error",
+     "code": "invalid_legacy_category_name",
+     "message": "分类名称 'True' 不能安全投影为目录路径",
+     "path": [
+      "movie",
+      "True"
+     ]
+    },
+    {
+     "severity": "error",
+     "code": "invalid_legacy_category_name",
+     "message": "分类名称 '1.5' 不能安全投影为目录路径",
+     "path": [
+      "movie",
+      "1.5"
+     ]
+    },
+    {
+     "severity": "error",
+     "code": "invalid_legacy_category_name",
+     "message": "分类名称 'None' 不能安全投影为目录路径",
+     "path": [
+      "movie",
+      "None"
+     ]
+    },
+    {
+     "severity": "warning",
+     "code": "unreachable_legacy_category",
+     "message": "分类 None 位于首个空兜底之后，按旧顺序永远不可达，已保留并禁用",
+     "path": [
+      "movie",
+      "None"
+     ]
+    }
+   ],
+   "valid": false,
+   "publish_validation": {
+    "valid": true,
+    "issues": []
+   },
+   "snapshot": {
+    "movie": {},
+    "tv": {}
+   },
+   "projection": {
+    "config": {
+     "movie": {
+      "True": {
+       "genre_ids": null,
+       "original_language": "en",
+       "origin_country": null,
+       "production_countries": null,
+       "release_year": null
+      },
+      "1.5": null,
+      "None": null
+     },
+     "tv": {}
+    },
+    "diagnostics": []
+   },
+   "extension_fields_from_policy": []
+  }
+ ],
+ "resolve": [
+  {
+   "name": "default_movie_anim",
+   "media_type": "电影",
+   "media_source": "themoviedb",
+   "tmdb_info": {
+    "genre_ids": [
+     16,
+     18
+    ],
+    "original_language": "ja"
+   },
+   "config": {
+    "movie": {
+     "动画电影": {
+      "genre_ids": "16",
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "华语电影": {
+      "genre_ids": null,
+      "original_language": "zh,cn,bo,za",
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "外语电影": null
+    },
+    "tv": {
+     "国漫": {
+      "genre_ids": "16",
+      "original_language": null,
+      "origin_country": "CN,TW,HK",
+      "production_countries": null,
+      "release_year": null
+     },
+     "日番": {
+      "genre_ids": "16",
+      "original_language": null,
+      "origin_country": "JP",
+      "production_countries": null,
+      "release_year": null
+     },
+     "纪录片": {
+      "genre_ids": "99",
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "儿童": {
+      "genre_ids": "10762",
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "综艺": {
+      "genre_ids": "10764,10767",
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "国产剧": {
+      "genre_ids": null,
+      "original_language": null,
+      "origin_country": "CN,TW,HK",
+      "production_countries": null,
+      "release_year": null
+     },
+     "欧美剧": {
+      "genre_ids": null,
+      "original_language": null,
+      "origin_country": "US,FR,GB,DE,ES,IT,NL,PT,RU,UK",
+      "production_countries": null,
+      "release_year": null
+     },
+     "日韩剧": {
+      "genre_ids": null,
+      "original_language": null,
+      "origin_country": "JP,KP,KR,TH,IN,SG",
+      "production_countries": null,
+      "release_year": null
+     },
+     "未分类": null
+    }
+   },
+   "result": "动画电影"
+  },
+  {
+   "name": "default_movie_cn",
+   "media_type": "电影",
+   "media_source": "themoviedb",
+   "tmdb_info": {
+    "genre_ids": [
+     18
+    ],
+    "original_language": "zh"
+   },
+   "config": {
+    "movie": {
+     "动画电影": {
+      "genre_ids": "16",
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "华语电影": {
+      "genre_ids": null,
+      "original_language": "zh,cn,bo,za",
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "外语电影": null
+    },
+    "tv": {
+     "国漫": {
+      "genre_ids": "16",
+      "original_language": null,
+      "origin_country": "CN,TW,HK",
+      "production_countries": null,
+      "release_year": null
+     },
+     "日番": {
+      "genre_ids": "16",
+      "original_language": null,
+      "origin_country": "JP",
+      "production_countries": null,
+      "release_year": null
+     },
+     "纪录片": {
+      "genre_ids": "99",
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "儿童": {
+      "genre_ids": "10762",
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "综艺": {
+      "genre_ids": "10764,10767",
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "国产剧": {
+      "genre_ids": null,
+      "original_language": null,
+      "origin_country": "CN,TW,HK",
+      "production_countries": null,
+      "release_year": null
+     },
+     "欧美剧": {
+      "genre_ids": null,
+      "original_language": null,
+      "origin_country": "US,FR,GB,DE,ES,IT,NL,PT,RU,UK",
+      "production_countries": null,
+      "release_year": null
+     },
+     "日韩剧": {
+      "genre_ids": null,
+      "original_language": null,
+      "origin_country": "JP,KP,KR,TH,IN,SG",
+      "production_countries": null,
+      "release_year": null
+     },
+     "未分类": null
+    }
+   },
+   "result": "华语电影"
+  },
+  {
+   "name": "default_movie_foreign",
+   "media_type": "电影",
+   "media_source": "themoviedb",
+   "tmdb_info": {
+    "genre_ids": [],
+    "original_language": "en"
+   },
+   "config": {
+    "movie": {
+     "动画电影": {
+      "genre_ids": "16",
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "华语电影": {
+      "genre_ids": null,
+      "original_language": "zh,cn,bo,za",
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "外语电影": null
+    },
+    "tv": {
+     "国漫": {
+      "genre_ids": "16",
+      "original_language": null,
+      "origin_country": "CN,TW,HK",
+      "production_countries": null,
+      "release_year": null
+     },
+     "日番": {
+      "genre_ids": "16",
+      "original_language": null,
+      "origin_country": "JP",
+      "production_countries": null,
+      "release_year": null
+     },
+     "纪录片": {
+      "genre_ids": "99",
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "儿童": {
+      "genre_ids": "10762",
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "综艺": {
+      "genre_ids": "10764,10767",
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "国产剧": {
+      "genre_ids": null,
+      "original_language": null,
+      "origin_country": "CN,TW,HK",
+      "production_countries": null,
+      "release_year": null
+     },
+     "欧美剧": {
+      "genre_ids": null,
+      "original_language": null,
+      "origin_country": "US,FR,GB,DE,ES,IT,NL,PT,RU,UK",
+      "production_countries": null,
+      "release_year": null
+     },
+     "日韩剧": {
+      "genre_ids": null,
+      "original_language": null,
+      "origin_country": "JP,KP,KR,TH,IN,SG",
+      "production_countries": null,
+      "release_year": null
+     },
+     "未分类": null
+    }
+   },
+   "result": "外语电影"
+  },
+  {
+   "name": "default_tv_jp",
+   "media_type": "电视剧",
+   "media_source": "themoviedb",
+   "tmdb_info": {
+    "genre_ids": [
+     16
+    ],
+    "origin_country": [
+     "jp"
+    ]
+   },
+   "config": {
+    "movie": {
+     "动画电影": {
+      "genre_ids": "16",
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "华语电影": {
+      "genre_ids": null,
+      "original_language": "zh,cn,bo,za",
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "外语电影": null
+    },
+    "tv": {
+     "国漫": {
+      "genre_ids": "16",
+      "original_language": null,
+      "origin_country": "CN,TW,HK",
+      "production_countries": null,
+      "release_year": null
+     },
+     "日番": {
+      "genre_ids": "16",
+      "original_language": null,
+      "origin_country": "JP",
+      "production_countries": null,
+      "release_year": null
+     },
+     "纪录片": {
+      "genre_ids": "99",
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "儿童": {
+      "genre_ids": "10762",
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "综艺": {
+      "genre_ids": "10764,10767",
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "国产剧": {
+      "genre_ids": null,
+      "original_language": null,
+      "origin_country": "CN,TW,HK",
+      "production_countries": null,
+      "release_year": null
+     },
+     "欧美剧": {
+      "genre_ids": null,
+      "original_language": null,
+      "origin_country": "US,FR,GB,DE,ES,IT,NL,PT,RU,UK",
+      "production_countries": null,
+      "release_year": null
+     },
+     "日韩剧": {
+      "genre_ids": null,
+      "original_language": null,
+      "origin_country": "JP,KP,KR,TH,IN,SG",
+      "production_countries": null,
+      "release_year": null
+     },
+     "未分类": null
+    }
+   },
+   "result": "日番"
+  },
+  {
+   "name": "default_tv_west",
+   "media_type": "电视剧",
+   "media_source": "themoviedb",
+   "tmdb_info": {
+    "genre_ids": [
+     18
+    ],
+    "origin_country": [
+     "UK"
+    ]
+   },
+   "config": {
+    "movie": {
+     "动画电影": {
+      "genre_ids": "16",
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "华语电影": {
+      "genre_ids": null,
+      "original_language": "zh,cn,bo,za",
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "外语电影": null
+    },
+    "tv": {
+     "国漫": {
+      "genre_ids": "16",
+      "original_language": null,
+      "origin_country": "CN,TW,HK",
+      "production_countries": null,
+      "release_year": null
+     },
+     "日番": {
+      "genre_ids": "16",
+      "original_language": null,
+      "origin_country": "JP",
+      "production_countries": null,
+      "release_year": null
+     },
+     "纪录片": {
+      "genre_ids": "99",
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "儿童": {
+      "genre_ids": "10762",
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "综艺": {
+      "genre_ids": "10764,10767",
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "国产剧": {
+      "genre_ids": null,
+      "original_language": null,
+      "origin_country": "CN,TW,HK",
+      "production_countries": null,
+      "release_year": null
+     },
+     "欧美剧": {
+      "genre_ids": null,
+      "original_language": null,
+      "origin_country": "US,FR,GB,DE,ES,IT,NL,PT,RU,UK",
+      "production_countries": null,
+      "release_year": null
+     },
+     "日韩剧": {
+      "genre_ids": null,
+      "original_language": null,
+      "origin_country": "JP,KP,KR,TH,IN,SG",
+      "production_countries": null,
+      "release_year": null
+     },
+     "未分类": null
+    }
+   },
+   "result": "欧美剧"
+  },
+  {
+   "name": "default_tv_none",
+   "media_type": "电视剧",
+   "media_source": "themoviedb",
+   "tmdb_info": {
+    "genre_ids": [
+     18
+    ]
+   },
+   "config": {
+    "movie": {
+     "动画电影": {
+      "genre_ids": "16",
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "华语电影": {
+      "genre_ids": null,
+      "original_language": "zh,cn,bo,za",
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "外语电影": null
+    },
+    "tv": {
+     "国漫": {
+      "genre_ids": "16",
+      "original_language": null,
+      "origin_country": "CN,TW,HK",
+      "production_countries": null,
+      "release_year": null
+     },
+     "日番": {
+      "genre_ids": "16",
+      "original_language": null,
+      "origin_country": "JP",
+      "production_countries": null,
+      "release_year": null
+     },
+     "纪录片": {
+      "genre_ids": "99",
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "儿童": {
+      "genre_ids": "10762",
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "综艺": {
+      "genre_ids": "10764,10767",
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "国产剧": {
+      "genre_ids": null,
+      "original_language": null,
+      "origin_country": "CN,TW,HK",
+      "production_countries": null,
+      "release_year": null
+     },
+     "欧美剧": {
+      "genre_ids": null,
+      "original_language": null,
+      "origin_country": "US,FR,GB,DE,ES,IT,NL,PT,RU,UK",
+      "production_countries": null,
+      "release_year": null
+     },
+     "日韩剧": {
+      "genre_ids": null,
+      "original_language": null,
+      "origin_country": "JP,KP,KR,TH,IN,SG",
+      "production_countries": null,
+      "release_year": null
+     },
+     "未分类": null
+    }
+   },
+   "result": "未分类"
+  },
+  {
+   "name": "non_tmdb",
+   "media_type": "电视剧",
+   "media_source": "douban",
+   "tmdb_info": {
+    "genre_ids": [
+     16
+    ]
+   },
+   "config": {
+    "movie": {
+     "动画电影": {
+      "genre_ids": "16",
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "华语电影": {
+      "genre_ids": null,
+      "original_language": "zh,cn,bo,za",
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "外语电影": null
+    },
+    "tv": {
+     "国漫": {
+      "genre_ids": "16",
+      "original_language": null,
+      "origin_country": "CN,TW,HK",
+      "production_countries": null,
+      "release_year": null
+     },
+     "日番": {
+      "genre_ids": "16",
+      "original_language": null,
+      "origin_country": "JP",
+      "production_countries": null,
+      "release_year": null
+     },
+     "纪录片": {
+      "genre_ids": "99",
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "儿童": {
+      "genre_ids": "10762",
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "综艺": {
+      "genre_ids": "10764,10767",
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "国产剧": {
+      "genre_ids": null,
+      "original_language": null,
+      "origin_country": "CN,TW,HK",
+      "production_countries": null,
+      "release_year": null
+     },
+     "欧美剧": {
+      "genre_ids": null,
+      "original_language": null,
+      "origin_country": "US,FR,GB,DE,ES,IT,NL,PT,RU,UK",
+      "production_countries": null,
+      "release_year": null
+     },
+     "日韩剧": {
+      "genre_ids": null,
+      "original_language": null,
+      "origin_country": "JP,KP,KR,TH,IN,SG",
+      "production_countries": null,
+      "release_year": null
+     },
+     "未分类": null
+    }
+   },
+   "result": ""
+  },
+  {
+   "name": "empty_info",
+   "media_type": "电影",
+   "media_source": "themoviedb",
+   "tmdb_info": {},
+   "config": {
+    "movie": {
+     "动画电影": {
+      "genre_ids": "16",
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "华语电影": {
+      "genre_ids": null,
+      "original_language": "zh,cn,bo,za",
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "外语电影": null
+    },
+    "tv": {
+     "国漫": {
+      "genre_ids": "16",
+      "original_language": null,
+      "origin_country": "CN,TW,HK",
+      "production_countries": null,
+      "release_year": null
+     },
+     "日番": {
+      "genre_ids": "16",
+      "original_language": null,
+      "origin_country": "JP",
+      "production_countries": null,
+      "release_year": null
+     },
+     "纪录片": {
+      "genre_ids": "99",
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "儿童": {
+      "genre_ids": "10762",
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "综艺": {
+      "genre_ids": "10764,10767",
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "国产剧": {
+      "genre_ids": null,
+      "original_language": null,
+      "origin_country": "CN,TW,HK",
+      "production_countries": null,
+      "release_year": null
+     },
+     "欧美剧": {
+      "genre_ids": null,
+      "original_language": null,
+      "origin_country": "US,FR,GB,DE,ES,IT,NL,PT,RU,UK",
+      "production_countries": null,
+      "release_year": null
+     },
+     "日韩剧": {
+      "genre_ids": null,
+      "original_language": null,
+      "origin_country": "JP,KP,KR,TH,IN,SG",
+      "production_countries": null,
+      "release_year": null
+     },
+     "未分类": null
+    }
+   },
+   "result": ""
+  },
+  {
+   "name": "unknown_type",
+   "media_type": "未知",
+   "media_source": "themoviedb",
+   "tmdb_info": {
+    "genre_ids": [
+     16
+    ]
+   },
+   "config": {
+    "movie": {
+     "动画电影": {
+      "genre_ids": "16",
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "华语电影": {
+      "genre_ids": null,
+      "original_language": "zh,cn,bo,za",
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "外语电影": null
+    },
+    "tv": {
+     "国漫": {
+      "genre_ids": "16",
+      "original_language": null,
+      "origin_country": "CN,TW,HK",
+      "production_countries": null,
+      "release_year": null
+     },
+     "日番": {
+      "genre_ids": "16",
+      "original_language": null,
+      "origin_country": "JP",
+      "production_countries": null,
+      "release_year": null
+     },
+     "纪录片": {
+      "genre_ids": "99",
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "儿童": {
+      "genre_ids": "10762",
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "综艺": {
+      "genre_ids": "10764,10767",
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "国产剧": {
+      "genre_ids": null,
+      "original_language": null,
+      "origin_country": "CN,TW,HK",
+      "production_countries": null,
+      "release_year": null
+     },
+     "欧美剧": {
+      "genre_ids": null,
+      "original_language": null,
+      "origin_country": "US,FR,GB,DE,ES,IT,NL,PT,RU,UK",
+      "production_countries": null,
+      "release_year": null
+     },
+     "日韩剧": {
+      "genre_ids": null,
+      "original_language": null,
+      "origin_country": "JP,KP,KR,TH,IN,SG",
+      "production_countries": null,
+      "release_year": null
+     },
+     "未分类": null
+    }
+   },
+   "result": ""
+  },
+  {
+   "name": "custom_years",
+   "media_type": "电影",
+   "media_source": "themoviedb",
+   "tmdb_info": {
+    "release_date": "1991-03-01",
+    "production_countries": [
+     {
+      "iso_3166_1": "us"
+     },
+     "x"
+    ]
+   },
+   "config": {
+    "movie": {
+     "九十年代非美": {
+      "genre_ids": null,
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": "!US",
+      "release_year": "1990-1999"
+     },
+     "九十年代": {
+      "genre_ids": null,
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": "1990-1999,abc-def"
+     },
+     "其他": null
+    },
+    "tv": {}
+   },
+   "result": "九十年代"
+  },
+  {
+   "name": "custom_first_air",
+   "media_type": "电视剧",
+   "media_source": "themoviedb",
+   "tmdb_info": {
+    "first_air_date": "2001-01-01",
+    "vote_average": 8.5,
+    "adult": false
+   },
+   "config": {
+    "movie": {},
+    "tv": {
+     "成人": {
+      "genre_ids": null,
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null,
+      "adult": "TRUE"
+     },
+     "高分": {
+      "genre_ids": null,
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null,
+      "vote_average": "8.5,9"
+     },
+     "其他": null
+    }
+   },
+   "result": "高分"
+  }
+ ],
+ "extension_facts": [
+  {
+   "name": "all_kinds",
+   "fields": [
+    "genre_ids",
+    "origin_country",
+    "production_countries",
+    "release_year",
+    "vote_average",
+    "adult",
+    "spoken_languages",
+    "missing",
+    "Bad"
+   ],
+   "tmdb_info": {
+    "genre_ids": [
+     16,
+     18
+    ],
+    "origin_country": "jp",
+    "production_countries": [
+     {
+      "iso_3166_1": "us"
+     },
+     {
+      "name": "x"
+     },
+     "y"
+    ],
+    "first_air_date": "2001-02-03",
+    "vote_average": 7.5,
+    "adult": false,
+    "spoken_languages": [
+     {
+      "iso_639_1": "en"
+     }
+    ]
+   },
+   "from_fields": {
+    "themoviedb": {
+     "genre_ids": [
+      "16",
+      "18"
+     ],
+     "origin_country": [
+      "JP"
+     ],
+     "production_countries": [
+      "US",
+      "NONE"
+     ],
+     "release_year": [
+      "2001"
+     ],
+     "vote_average": [
+      "7.5"
+     ],
+     "spoken_languages": [
+      "{'ISO_639_1': 'EN'}"
+     ]
+    }
+   },
+   "from_policy": {
+    "themoviedb": {
+     "genre_ids": [
+      "16",
+      "18"
+     ],
+     "origin_country": [
+      "JP"
+     ],
+     "production_countries": [
+      "US",
+      "NONE"
+     ],
+     "release_year": [
+      "2001"
+     ],
+     "vote_average": [
+      "7.5"
+     ],
+     "spoken_languages": [
+      "{'ISO_639_1': 'EN'}"
+     ]
+    }
+   }
+  },
+  {
+   "name": "falsy",
+   "fields": [
+    "genre_ids",
+    "release_year",
+    "production_countries"
+   ],
+   "tmdb_info": {
+    "genre_ids": [],
+    "release_date": "",
+    "production_countries": "US"
+   },
+   "from_fields": {},
+   "from_policy": {}
+  }
+ ],
+ "discard_removed_source_fallbacks": [
+  {
+   "name": "not_mapping",
+   "input": [
+    1,
+    2
+   ],
+   "output": [
+    1,
+    2
+   ]
+  },
+  {
+   "name": "no_source_fallbacks",
+   "input": {
+    "active": {
+     "revision": 1
+    },
+    "history": []
+   },
+   "output": {
+    "active": {
+     "revision": 1
+    },
+    "history": []
+   }
+  },
+  {
+   "name": "promote",
+   "input": {
+    "active": {
+     "revision": 2,
+     "fallbacks": {
+      "电影": "movie.uncategorized",
+      "电视剧": "tv.custom"
+     },
+     "rules": [
+      {
+       "id": "a",
+       "priority": 5
+      },
+      {
+       "id": "b",
+       "priority": true
+      },
+      "junk"
+     ],
+     "source_fallbacks": {
+      "themoviedb": {
+       "电影": "movie.tmdb",
+       "电视剧": "tv.tmdb"
+      },
+      " Douban ": {
+       "电影": "movie.douban",
+       "电视剧": "",
+       "动画": "x"
+      },
+      "plugin.x": {
+       "电视剧": "tv.plugin"
+      },
+      "": {
+       "电影": "y"
+      },
+      "bad": "x"
+     }
+    },
+    "history": [
+     {
+      "revision": 1,
+      "source_fallbacks": {
+       "douban": {
+        "电视剧": "tv.d"
+       }
+      },
+      "rules": [
+       {
+        "id": "compat.source-fallback.douban.tv"
+       }
+      ]
+     },
+     "junk"
+    ]
+   },
+   "output": {
+    "active": {
+     "revision": 2,
+     "fallbacks": {
+      "电影": "movie.tmdb",
+      "电视剧": "tv.custom"
+     },
+     "rules": [
+      {
+       "id": "a",
+       "priority": 5
+      },
+      {
+       "id": "b",
+       "priority": true
+      },
+      "junk",
+      {
+       "id": "compat.source-fallback.douban.movie",
+       "name": "兼容来源兜底 · douban · 电影",
+       "kind": "category",
+       "enabled": true,
+       "priority": 6,
+       "media_types": [
+        "电影"
+       ],
+       "sources": [
+        "douban"
+       ],
+       "when": {
+        "field": "identity.media_source",
+        "operator": "equals",
+        "value": "douban"
+       },
+       "target": {
+        "category_id": "movie.douban"
+       }
+      },
+      {
+       "id": "compat.source-fallback.plugin.x.tv",
+       "name": "兼容来源兜底 · plugin.x · 电视剧",
+       "kind": "category",
+       "enabled": true,
+       "priority": 7,
+       "media_types": [
+        "电视剧"
+       ],
+       "sources": [
+        "plugin.x"
+       ],
+       "when": {
+        "field": "identity.media_source",
+        "operator": "equals",
+        "value": "plugin.x"
+       },
+       "target": {
+        "category_id": "tv.plugin"
+       }
+      }
+     ]
+    },
+    "history": [
+     {
+      "revision": 1,
+      "rules": [
+       {
+        "id": "compat.source-fallback.douban.tv"
+       }
+      ]
+     },
+     "junk"
+    ]
+   }
+  },
+  {
+   "name": "rules_not_list",
+   "input": {
+    "active": {
+     "revision": 1,
+     "rules": null,
+     "source_fallbacks": {
+      "douban": {
+       "电影": "m"
+      }
+     }
+    }
+   },
+   "output": {
+    "active": {
+     "revision": 1,
+     "rules": [
+      {
+       "id": "compat.source-fallback.douban.movie",
+       "name": "兼容来源兜底 · douban · 电影",
+       "kind": "category",
+       "enabled": true,
+       "priority": 0,
+       "media_types": [
+        "电影"
+       ],
+       "sources": [
+        "douban"
+       ],
+       "when": {
+        "field": "identity.media_source",
+        "operator": "equals",
+        "value": "douban"
+       },
+       "target": {
+        "category_id": "m"
+       }
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "projections": [
+  {
+   "name": "operator_policy",
+   "policy": {
+    "schema_version": 2,
+    "revision": 3,
+    "categories": [
+     {
+      "id": "movie.animation",
+      "media_type": "电影",
+      "name": "动画电影",
+      "path": [
+       "动画电影"
+      ]
+     },
+     {
+      "id": "movie.chinese",
+      "media_type": "电影",
+      "name": "华语电影",
+      "path": [
+       "华语电影"
+      ]
+     },
+     {
+      "id": "movie.foreign",
+      "media_type": "电影",
+      "name": "外语电影",
+      "path": [
+       "外语电影"
+      ],
+      "labels": [
+       "foreign"
+      ]
+     },
+     {
+      "id": "movie.uncategorized",
+      "media_type": "电影",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ]
+     },
+     {
+      "id": "tv.anime",
+      "media_type": "电视剧",
+      "name": "日番",
+      "path": [
+       "动漫",
+       "日番"
+      ]
+     },
+     {
+      "id": "tv.cn",
+      "media_type": "电视剧",
+      "name": "国产剧",
+      "path": [
+       "国产剧"
+      ]
+     },
+     {
+      "id": "tv.western",
+      "media_type": "电视剧",
+      "name": "欧美剧",
+      "path": [
+       "欧美剧"
+      ]
+     },
+     {
+      "id": "tv.uncategorized",
+      "media_type": "电视剧",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ]
+     },
+     {
+      "id": "tv.off",
+      "media_type": "电视剧",
+      "name": "停用",
+      "path": [
+       "停用"
+      ],
+      "enabled": false
+     }
+    ],
+    "rules": [
+     {
+      "id": "label.adult",
+      "name": "label.adult",
+      "kind": "label",
+      "media_types": [
+       "电影",
+       "电视剧"
+      ],
+      "when": {
+       "field": "media.adult",
+       "operator": "is_true",
+       "value": null
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "adult",
+        "nsfw"
+       ]
+      }
+     },
+     {
+      "id": "label.short",
+      "name": "label.short",
+      "kind": "label",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "media.runtime",
+       "operator": "lt",
+       "value": 40
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "short"
+       ]
+      }
+     },
+     {
+      "id": "label.no-rating",
+      "name": "label.no-rating",
+      "kind": "label",
+      "media_types": [
+       "电影",
+       "电视剧"
+      ],
+      "when": {
+       "field": "media.content_rating",
+       "operator": "not_exists",
+       "value": null
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "unrated"
+       ]
+      }
+     },
+     {
+      "id": "movie.anim",
+      "name": "movie.anim",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "media.genre_keys",
+       "operator": "contains_any",
+       "value": [
+        "animation"
+       ]
+      },
+      "target": {
+       "category_id": "movie.animation",
+       "labels": []
+      }
+     },
+     {
+      "id": "movie.cn",
+      "name": "movie.cn",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "any": [
+        {
+         "field": "media.language",
+         "operator": "in",
+         "value": [
+          "zh",
+          "cn",
+          "yue"
+         ]
+        },
+        {
+         "field": "media.countries",
+         "operator": "contains_any",
+         "value": [
+          "CN",
+          "HK",
+          "TW"
+         ]
+        }
+       ]
+      },
+      "target": {
+       "category_id": "movie.chinese",
+       "labels": []
+      }
+     },
+     {
+      "id": "movie.old-foreign",
+      "name": "movie.old-foreign",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "all": [
+        {
+         "field": "media.year",
+         "operator": "between",
+         "value": [
+          1900,
+          1999
+         ]
+        },
+        {
+         "not": {
+          "field": "media.language",
+          "operator": "equals",
+          "value": "zh"
+         }
+        }
+       ]
+      },
+      "target": {
+       "category_id": "movie.foreign",
+       "labels": [
+        "classic"
+       ]
+      }
+     },
+     {
+      "id": "movie.foreign",
+      "name": "movie.foreign",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "media.language",
+       "operator": "not_in",
+       "value": [
+        "zh",
+        "cn"
+       ]
+      },
+      "target": {
+       "category_id": "movie.foreign",
+       "labels": []
+      }
+     },
+     {
+      "id": "tv.anime",
+      "name": "tv.anime",
+      "kind": "category",
+      "media_types": [
+       "电视剧"
+      ],
+      "when": {
+       "all": [
+        {
+         "field": "media.genre_keys",
+         "operator": "contains_all",
+         "value": [
+          "animation"
+         ]
+        },
+        {
+         "field": "media.countries",
+         "operator": "contains_any",
+         "value": [
+          "JP"
+         ]
+        }
+       ]
+      },
+      "target": {
+       "category_id": "tv.anime",
+       "labels": []
+      }
+     },
+     {
+      "id": "tv.cn.douban",
+      "name": "tv.cn.douban",
+      "kind": "category",
+      "media_types": [
+       "电视剧"
+      ],
+      "when": {
+       "field": "identity.media_source",
+       "operator": "equals",
+       "value": "douban"
+      },
+      "target": {
+       "category_id": "tv.cn",
+       "labels": []
+      },
+      "sources": [
+       "douban"
+      ]
+     },
+     {
+      "id": "tv.cn",
+      "name": "tv.cn",
+      "kind": "category",
+      "media_types": [
+       "电视剧"
+      ],
+      "when": {
+       "field": "media.countries",
+       "operator": "contains_any",
+       "value": [
+        "CN"
+       ]
+      },
+      "target": {
+       "category_id": "tv.cn",
+       "labels": []
+      }
+     },
+     {
+      "id": "tv.western",
+      "name": "tv.western",
+      "kind": "category",
+      "media_types": [
+       "电视剧"
+      ],
+      "when": {
+       "any": [
+        {
+         "field": "media.networks",
+         "operator": "contains_any",
+         "value": [
+          "HBO",
+          "Netflix"
+         ]
+        },
+        {
+         "field": "media.countries",
+         "operator": "contains_none",
+         "value": [
+          "CN",
+          "JP",
+          "KR"
+         ]
+        }
+       ]
+      },
+      "target": {
+       "category_id": "tv.western",
+       "labels": []
+      }
+     },
+     {
+      "id": "tv.title",
+      "name": "tv.title",
+      "kind": "label",
+      "media_types": [
+       "电视剧"
+      ],
+      "when": {
+       "all": [
+        {
+         "field": "media.title",
+         "operator": "starts_with",
+         "value": "The"
+        },
+        {
+         "field": "media.title",
+         "operator": "ends_with",
+         "value": "s"
+        },
+        {
+         "field": "media.title",
+         "operator": "contains",
+         "value": "rone"
+        }
+       ]
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "throne"
+       ]
+      }
+     },
+     {
+      "id": "tv.long",
+      "name": "tv.long",
+      "kind": "label",
+      "media_types": [
+       "电视剧"
+      ],
+      "when": {
+       "field": "media.runtime",
+       "operator": "gte",
+       "value": 50
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "long"
+       ]
+      }
+     },
+     {
+      "id": "tv.rated",
+      "name": "tv.rated",
+      "kind": "label",
+      "media_types": [
+       "电视剧"
+      ],
+      "when": {
+       "field": "media.content_rating",
+       "operator": "not_equals",
+       "value": "TV-MA"
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "family"
+       ]
+      }
+     },
+     {
+      "id": "tv.recent",
+      "name": "tv.recent",
+      "kind": "label",
+      "media_types": [
+       "电视剧"
+      ],
+      "when": {
+       "field": "media.year",
+       "operator": "gt",
+       "value": 2020
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "recent"
+       ]
+      }
+     },
+     {
+      "id": "tv.lte",
+      "name": "tv.lte",
+      "kind": "label",
+      "media_types": [
+       "电视剧"
+      ],
+      "when": {
+       "field": "media.year",
+       "operator": "lte",
+       "value": 1990
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "vintage"
+       ]
+      }
+     },
+     {
+      "id": "tv.off",
+      "name": "tv.off",
+      "kind": "label",
+      "media_types": [
+       "电视剧"
+      ],
+      "when": {
+       "field": "media.year",
+       "operator": "exists",
+       "value": null
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "never"
+       ]
+      },
+      "enabled": false
+     }
+    ],
+    "fallbacks": {
+     "电影": "movie.uncategorized",
+     "电视剧": "tv.uncategorized"
+    },
+    "field_aliases": {
+     "media.language": {
+      "cmn": "zh",
+      "mandarin": "cmn"
+     }
+    }
+   },
+   "config": {
+    "movie": {},
+    "tv": {}
+   },
+   "diagnostics": [],
+   "extension_fields_from_policy": []
+  },
+  {
+   "name": "extension_policy",
+   "policy": {
+    "schema_version": 2,
+    "revision": 3,
+    "categories": [
+     {
+      "id": "movie.animation",
+      "media_type": "电影",
+      "name": "动画电影",
+      "path": [
+       "动画电影"
+      ]
+     },
+     {
+      "id": "movie.chinese",
+      "media_type": "电影",
+      "name": "华语电影",
+      "path": [
+       "华语电影"
+      ]
+     },
+     {
+      "id": "movie.foreign",
+      "media_type": "电影",
+      "name": "外语电影",
+      "path": [
+       "外语电影"
+      ],
+      "labels": [
+       "foreign"
+      ]
+     },
+     {
+      "id": "movie.uncategorized",
+      "media_type": "电影",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ]
+     },
+     {
+      "id": "tv.anime",
+      "media_type": "电视剧",
+      "name": "日番",
+      "path": [
+       "动漫",
+       "日番"
+      ]
+     },
+     {
+      "id": "tv.cn",
+      "media_type": "电视剧",
+      "name": "国产剧",
+      "path": [
+       "国产剧"
+      ]
+     },
+     {
+      "id": "tv.western",
+      "media_type": "电视剧",
+      "name": "欧美剧",
+      "path": [
+       "欧美剧"
+      ]
+     },
+     {
+      "id": "tv.uncategorized",
+      "media_type": "电视剧",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ]
+     },
+     {
+      "id": "tv.off",
+      "media_type": "电视剧",
+      "name": "停用",
+      "path": [
+       "停用"
+      ],
+      "enabled": false
+     }
+    ],
+    "rules": [
+     {
+      "id": "ext.score",
+      "name": "ext.score",
+      "kind": "label",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "extensions.plugin.demo.score",
+       "operator": "gte",
+       "value": 7.5
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "good"
+       ]
+      },
+      "sources": [
+       "plugin.demo"
+      ]
+     },
+     {
+      "id": "ext.bool-eq",
+      "name": "ext.bool-eq",
+      "kind": "label",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "extensions.plugin.demo.flag",
+       "operator": "equals",
+       "value": 1
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "flag1"
+       ]
+      }
+     },
+     {
+      "id": "ext.tags",
+      "name": "ext.tags",
+      "kind": "label",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "extensions.plugin.demo.tags",
+       "operator": "contains_any",
+       "value": [
+        "a",
+        "b"
+       ]
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "tagged"
+       ]
+      }
+     },
+     {
+      "id": "ext.in-mixed",
+      "name": "ext.in-mixed",
+      "kind": "label",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "extensions.plugin.demo.code",
+       "operator": "in",
+       "value": [
+        1,
+        "x",
+        2.5
+       ]
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "code"
+       ]
+      }
+     },
+     {
+      "id": "ext.between",
+      "name": "ext.between",
+      "kind": "label",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "extensions.plugin.demo.score",
+       "operator": "between",
+       "value": [
+        5,
+        9.5
+       ]
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "mid"
+       ]
+      }
+     },
+     {
+      "id": "ext.list-lt",
+      "name": "ext.list-lt",
+      "kind": "label",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "extensions.plugin.demo.tags",
+       "operator": "lt",
+       "value": "z"
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "typeerror"
+       ]
+      }
+     },
+     {
+      "id": "ext.str-gt",
+      "name": "ext.str-gt",
+      "kind": "label",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "extensions.plugin.demo.name",
+       "operator": "gt",
+       "value": "M"
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "late"
+       ]
+      }
+     },
+     {
+      "id": "ext.dotted",
+      "name": "ext.dotted",
+      "kind": "label",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "extensions.plugin.demo.nested.key",
+       "operator": "equals",
+       "value": "v"
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "dotted"
+       ]
+      }
+     },
+     {
+      "id": "ext.cat",
+      "name": "ext.cat",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "extensions.plugin.demo.flag",
+       "operator": "is_true",
+       "value": null
+      },
+      "target": {
+       "category_id": "movie.foreign",
+       "labels": []
+      }
+     },
+     {
+      "id": "legacy.movie.0000000000000001.rule",
+      "name": "legacy.movie.0000000000000001.rule",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "field": "extensions.themoviedb.original_language",
+       "operator": "contains_any",
+       "value": [
+        "ZH"
+       ]
+      },
+      "target": {
+       "category_id": "movie.chinese",
+       "labels": []
+      },
+      "sources": [
+       "themoviedb"
+      ]
+     }
+    ],
+    "fallbacks": {
+     "电影": "movie.uncategorized",
+     "电视剧": "tv.uncategorized"
+    },
+    "field_aliases": {
+     "extensions.plugin.demo.tags": {
+      "A": "a"
+     }
+    }
+   },
+   "config": {
+    "movie": {},
+    "tv": {}
+   },
+   "diagnostics": [],
+   "extension_fields_from_policy": [
+    {
+     "id": "extensions.themoviedb.original_language",
+     "label": "TMDB original_language",
+     "group": "旧规则",
+     "description": "从旧分类配置迁移，保留原有匹配方式",
+     "value_type": "string_list",
+     "operators": [
+      "contains_any",
+      "contains_none",
+      "exists",
+      "not_exists"
+     ],
+     "media_types": [
+      "电影"
+     ],
+     "options": [],
+     "source_options": {},
+     "allow_custom_values": true,
+     "source_support": {
+      "themoviedb": "extension"
+     },
+     "selectable": false,
+     "replacement_field": null
+    }
+   ]
+  },
+  {
+   "name": "hand_written_legacy",
+   "policy": {
+    "schema_version": 2,
+    "revision": 3,
+    "categories": [
+     {
+      "id": "legacy.movie.1111111111111111",
+      "media_type": "电影",
+      "name": "混合",
+      "path": [
+       "混合"
+      ]
+     },
+     {
+      "id": "legacy.movie.3333333333333333",
+      "media_type": "电影",
+      "name": "无规则",
+      "path": [
+       "无规则"
+      ]
+     },
+     {
+      "id": "legacy.tv.2222222222222222",
+      "media_type": "电视剧",
+      "name": "国产",
+      "path": [
+       "国产"
+      ]
+     },
+     {
+      "id": "legacy.tv.4444444444444444",
+      "media_type": "电视剧",
+      "name": "占位",
+      "path": [
+       "占位"
+      ]
+     },
+     {
+      "id": "legacy.tv.5555555555555555",
+      "media_type": "电视剧",
+      "name": "归档",
+      "path": [
+       "归档"
+      ],
+      "enabled": false
+     },
+     {
+      "id": "legacy.tv.6666666666666666",
+      "media_type": "电视剧",
+      "name": "兜底",
+      "path": [
+       "兜底"
+      ]
+     },
+     {
+      "id": "legacy.anime.1",
+      "media_type": "电视剧",
+      "name": "非迁移前缀",
+      "path": [
+       "非迁移前缀"
+      ]
+     },
+     {
+      "id": "movie.uncategorized",
+      "media_type": "电影",
+      "name": "未分类",
+      "path": [
+       "未分类"
+      ]
+     }
+    ],
+    "rules": [
+     {
+      "id": "legacy.movie.1111111111111111.rule",
+      "name": "legacy.movie.1111111111111111.rule",
+      "kind": "category",
+      "media_types": [
+       "电影"
+      ],
+      "when": {
+       "all": [
+        {
+         "field": "media.genre_keys",
+         "operator": "contains_any",
+         "value": [
+          "animation",
+          "nope"
+         ]
+        },
+        {
+         "field": "media.genre_keys",
+         "operator": "contains_none",
+         "value": [
+          "documentary"
+         ]
+        },
+        {
+         "field": "media.language",
+         "operator": "not_in",
+         "value": [
+          "en"
+         ]
+        },
+        {
+         "field": "media.language",
+         "operator": "equals",
+         "value": "x"
+        },
+        {
+         "field": "media.countries",
+         "operator": "contains_none",
+         "value": [
+          "us"
+         ]
+        },
+        {
+         "field": "media.countries",
+         "operator": "exists",
+         "value": null
+        },
+        {
+         "field": "media.year",
+         "operator": "in",
+         "value": [
+          1999,
+          2000
+         ]
+        },
+        {
+         "field": "media.year",
+         "operator": "gt",
+         "value": 1
+        },
+        {
+         "field": "media.runtime",
+         "operator": "not_in",
+         "value": [
+          90
+         ]
+        },
+        {
+         "field": "media.runtime",
+         "operator": "lt",
+         "value": 1
+        },
+        {
+         "field": "media.adult",
+         "operator": "is_false",
+         "value": null
+        },
+        {
+         "field": "media.adult",
+         "operator": "exists",
+         "value": null
+        },
+        {
+         "field": "media.title",
+         "operator": "exists",
+         "value": null
+        },
+        {
+         "field": "extensions.themoviedb.vote_average",
+         "operator": "contains_none",
+         "value": [
+          "8"
+         ]
+        },
+        {
+         "field": "media.genre_keys",
+         "operator": "exists",
+         "value": null
+        }
+       ]
+      },
+      "target": {
+       "category_id": "legacy.movie.1111111111111111",
+       "labels": []
+      }
+     },
+     {
+      "id": "legacy.tv.2222222222222222.rule",
+      "name": "legacy.tv.2222222222222222.rule",
+      "kind": "category",
+      "media_types": [
+       "电视剧"
+      ],
+      "when": {
+       "field": "media.countries",
+       "operator": "contains_any",
+       "value": [
+        "CN"
+       ]
+      },
+      "target": {
+       "category_id": "legacy.tv.2222222222222222",
+       "labels": []
+      }
+     },
+     {
+      "id": "legacy.tv.4444444444444444.rule",
+      "name": "legacy.tv.4444444444444444.rule",
+      "kind": "category",
+      "media_types": [
+       "电视剧"
+      ],
+      "when": {
+       "field": "identity.media_source",
+       "operator": "equals",
+       "value": "themoviedb"
+      },
+      "target": {
+       "category_id": "legacy.tv.4444444444444444",
+       "labels": []
+      },
+      "enabled": false
+     },
+     {
+      "id": "archived",
+      "name": "archived",
+      "kind": "label",
+      "media_types": [
+       "电视剧"
+      ],
+      "when": {
+       "field": "media.year",
+       "operator": "exists",
+       "value": null
+      },
+      "target": {
+       "category_id": null,
+       "labels": [
+        "legacy-category:legacy.tv.5555555555555555"
+       ]
+      },
+      "enabled": false
+     }
+    ],
+    "fallbacks": {
+     "电影": "movie.uncategorized",
+     "电视剧": "legacy.tv.6666666666666666"
+    },
+    "field_aliases": {
+     "media.language": {
+      "EN": "en",
+      "En": "en",
+      "en_us": "en"
+     },
+     "media.countries": {
+      "us": "US",
+      "Us": "US"
+     },
+     "extensions.themoviedb.vote_average": {
+      "8": "8"
+     }
+    }
+   },
+   "config": {
+    "movie": {
+     "混合": {
+      "genre_ids": "16,!99,,",
+      "original_language": "!en_us",
+      "origin_country": null,
+      "production_countries": "!us",
+      "release_year": "1999,2000",
+      "runtime": "!90",
+      "adult": "FALSE",
+      "vote_average": "!8"
+     },
+     "无规则": null
+    },
+    "tv": {
+     "国产": {
+      "genre_ids": null,
+      "original_language": null,
+      "origin_country": "CN",
+      "production_countries": null,
+      "release_year": null
+     },
+     "占位": null,
+     "归档": {
+      "genre_ids": null,
+      "original_language": null,
+      "origin_country": null,
+      "production_countries": null,
+      "release_year": null
+     },
+     "兜底": null
+    }
+   },
+   "diagnostics": [
+    {
+     "severity": "warning",
+     "code": "unknown_standard_genre_key",
+     "message": "规范类型键 nope 没有可用的 TMDB 旧 genre ID",
+     "path": [
+      "rules",
+      "legacy.movie.1111111111111111.rule",
+      "when"
+     ]
+    },
+    {
+     "severity": "warning",
+     "code": "unsupported_policy_condition",
+     "message": "规则 legacy.movie.1111111111111111.rule 的操作符 equals 无法精确投影到旧配置",
+     "path": [
+      "rules",
+      "legacy.movie.1111111111111111.rule",
+      "when"
+     ]
+    },
+    {
+     "severity": "warning",
+     "code": "unsupported_policy_condition",
+     "message": "规则 legacy.movie.1111111111111111.rule 的国家操作符 exists 无法投影到旧配置",
+     "path": [
+      "rules",
+      "legacy.movie.1111111111111111.rule",
+      "when"
+     ]
+    },
+    {
+     "severity": "warning",
+     "code": "unsupported_policy_condition",
+     "message": "规则 legacy.movie.1111111111111111.rule 的操作符 gt 无法精确投影到旧配置",
+     "path": [
+      "rules",
+      "legacy.movie.1111111111111111.rule",
+      "when"
+     ]
+    },
+    {
+     "severity": "warning",
+     "code": "unsupported_policy_condition",
+     "message": "规则 legacy.movie.1111111111111111.rule 的操作符 lt 无法精确投影到旧配置",
+     "path": [
+      "rules",
+      "legacy.movie.1111111111111111.rule",
+      "when"
+     ]
+    },
+    {
+     "severity": "warning",
+     "code": "unsupported_policy_condition",
+     "message": "规则 legacy.movie.1111111111111111.rule 的成人标记操作符 exists 无法投影到旧配置",
+     "path": [
+      "rules",
+      "legacy.movie.1111111111111111.rule",
+      "when"
+     ]
+    },
+    {
+     "severity": "warning",
+     "code": "unsupported_policy_field",
+     "message": "规则 legacy.movie.1111111111111111.rule 的字段 media.title 无法投影到旧 TMDB 配置",
+     "path": [
+      "rules",
+      "legacy.movie.1111111111111111.rule",
+      "when"
+     ]
+    },
+    {
+     "severity": "warning",
+     "code": "missing_legacy_category_rule",
+     "message": "分类 无规则 没有可投影的 TMDB 分类规则",
+     "path": [
+      "categories",
+      1
+     ]
+    },
+    {
+     "severity": "warning",
+     "code": "unsupported_policy_condition",
+     "message": "规则 archived 的年份操作符 exists 无法投影到旧配置",
+     "path": [
+      "rules",
+      "archived",
+      "when"
+     ]
+    }
+   ],
+   "extension_fields_from_policy": [
+    {
+     "id": "extensions.themoviedb.vote_average",
+     "label": "TMDB vote_average",
+     "group": "旧规则",
+     "description": "从旧分类配置迁移，保留原有匹配方式",
+     "value_type": "string_list",
+     "operators": [
+      "contains_any",
+      "contains_none",
+      "exists",
+      "not_exists"
+     ],
+     "media_types": [
+      "电影"
+     ],
+     "options": [],
+     "source_options": {},
+     "allow_custom_values": true,
+     "source_support": {
+      "themoviedb": "extension"
+     },
+     "selectable": false,
+     "replacement_field": null
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,39 @@
+[package]
+name = "mp-classify"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+futures-util = { version = "0.3.34", default-features = false, features = ["std"] }
+indexmap = { version = "2.14.2", features = ["serde"] }
+jiff = "1.0.3"
+mp-config = { version = "0.1.0", path = "../mp-config" }
+mp-media = { version = "0.1.0", path = "../mp-media" }
+mp-meta = { version = "0.1.0", path = "../mp-meta" }
+mp-recognize = { version = "0.1.0", path = "../mp-recognize" }
+regex = "1.13.2"
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = { version = "1.0.157", features = ["preserve_order", "float_roundtrip"] }
+sha2 = "0.11.3"
+# 只用 PostgreSQL（策略状态与目录配置都在 systemconfig 表）；TLS 与 mp-db 相同（rustls + ring）。
+sqlx = { version = "0.9.1", default-features = false, features = ["postgres", "runtime-tokio", "tls-rustls-ring-webpki"] }
+thiserror = "2.0.21"
+tokio = { version = "1.54.1", features = ["sync", "time", "rt"] }
+tracing = "0.1.44"
+unicode-normalization = "0.1.26"
+# 读取旧版 category.yaml；不需要非 UTF-8 输入的编码探测。
+yaml-rust2 = { version = "0.13.2", default-features = false }
+
+[dev-dependencies]
+# 识别链契约回放复用 mp-recognize 的 mock 代理（自签证书终止 TLS）。
+rcgen = { version = "0.14.11", default-features = false, features = ["crypto", "pem", "ring"] }
+rustls = { version = "0.23.48", default-features = false, features = ["ring", "std", "tls12"] }
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "net", "io-util", "time", "sync", "test-util"] }
+tokio-rustls = { version = "0.26.6", default-features = false, features = ["ring", "tls12"] }
+
+[lints]
+workspace = true

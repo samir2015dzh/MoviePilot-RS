@@ -1,8 +1,9 @@
 //! `/transfer/name`、`/transfer/name/preview`：按重命名模板推荐整理后的名称（Python
 //! `app/api/endpoints/transfer.py` 的 `query_name`、`preview_name` 与 `TransferChain.recommend_name`）。
 //!
-//! 识别经 [`AppState::recognizer`]，命名与目录规则经 `mp-naming`；分类策略取系统配置
-//! `MediaClassificationPolicy` 的 `active`（缺省为内置默认策略），整理目录与存储取 `Directories`、
+//! 识别经 [`AppState::recognizer`]（正式服务的识别链会写入二级分类结果），命名与目录规则经
+//! `mp-naming`；分类引用按 [`AppState::classification`] 的活动策略解析（策略不可用时按兼容路径快照
+//! 降级），整理目录与存储取 `Directories`、
 //! `Storages`，命名设置取当前部署配置。插件命名事件（`TransferRename`）尚未移植，渲染不经插件。
 
 use std::sync::Arc;
@@ -26,7 +27,6 @@ use crate::query::Param;
 use crate::recognize::{MediaRecognizer, MetaQuery};
 use crate::registry::{Ctx, Guard, Route, route};
 use crate::response::{self, ApiError};
-use crate::routes::media::active_policy;
 use crate::routes::system::system_config;
 
 /// 内置媒体来源（`MediaSource` 枚举成员）。
@@ -86,12 +86,14 @@ pub(crate) struct Naming {
 impl Naming {
     /// 读取当前配置与分类策略。
     pub async fn load(state: &AppState, service: &Arc<AuthService>) -> Result<Self, ApiError> {
-        let policy = active_policy(service).await?;
+        let classification = state.classification(service).await?;
+        let policy = mp_classify::execution::PolicySource::active_policy(&*classification.runtime)
+            .map(|policy| policy.to_value());
         let settings =
             NamingSettings::from_settings(&service.settings(), &crate::sysinfo::hostname());
         Ok(Self {
             settings,
-            resolver: CategoryResolver::new(Some(policy)),
+            resolver: CategoryResolver::new(policy),
             recognizer: state.recognizer(service),
         })
     }
