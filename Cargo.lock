@@ -1740,6 +1740,7 @@ dependencies = [
  "mp-recognize",
  "mp-runtime",
  "mp-storage",
+ "mp-transfer",
  "regex",
  "ring",
  "rustix",
@@ -2129,6 +2130,33 @@ dependencies = [
  "ring",
  "rustix",
  "serde_json",
+ "thiserror",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
+name = "mp-transfer"
+version = "0.1.0"
+dependencies = [
+ "getrandom 0.4.4",
+ "jiff",
+ "mp-classify",
+ "mp-config",
+ "mp-core",
+ "mp-db",
+ "mp-fsworker",
+ "mp-history",
+ "mp-media",
+ "mp-meta",
+ "mp-naming",
+ "mp-recognize",
+ "mp-runtime",
+ "mp-storage",
+ "regex",
+ "serde_json",
+ "sha2 0.11.3",
+ "sqlx",
  "thiserror",
  "tokio",
  "tracing",

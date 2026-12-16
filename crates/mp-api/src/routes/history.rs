@@ -1,11 +1,10 @@
 //! `/history`：下载与整理历史（Python `app/api/endpoints/history.py`，工单 #45）。
 //!
-//! 查询、删除、清空、清理确认、放弃损坏任务与外部登记经 `mp-history`；数据库会话为 UTC，时间列按 Python
-//! 的字符串格式读写，时钟与失败计数缓存取 [`AppState::history`]。
+//! 查询、删除、清空、清理确认、放弃损坏任务与外部登记经 `mp-history`，识别修正后的重新规划经
+//! `mp-transfer`（#46）；数据库会话为 UTC，时间列按 Python 的字符串格式读写，时钟与失败计数缓存取
+//! [`AppState::history`]。
 //!
 //! 与 Python 版的差异（随后续工单补齐）：
-//! - `POST /history/transfer/{history_id}/replan` 只执行持久层前置校验，通过后返回
-//!   [`mp_history::recovery::REPLAN_UNAVAILABLE`]（冻结计划解析与规划输入改写随 #46 移植）；
 //! - 删除源文件后不投递 `DownloadFileDeleted` 事件（事件总线尚未移植）；
 //! - 只接入本地存储（其他存储的文件查询为空、删除不执行，外部登记按“无法确认存储文件状态”拒绝）。
 
@@ -28,6 +27,8 @@ use mp_history::{
 };
 use mp_naming::CategoryResolver;
 use mp_storage::instances::StorageRecord;
+use mp_transfer::error::TransferError;
+use mp_transfer::replan::TransferReplan;
 use serde_json::{Map, Value, json};
 use sqlx::PgPool;
 
@@ -1123,7 +1124,7 @@ async fn discard_corrupt_transfer_history(
     ))
 }
 
-/// `POST /history/transfer/{history_id}/replan`：识别修正后的重新规划（持久层前置校验）。
+/// `POST /history/transfer/{history_id}/replan`：识别修正后的重新规划（`mp-transfer`）。
 async fn replan_transfer_history(
     State(state): State<AppState>,
     Path(raw_id): Path<String>,
@@ -1142,11 +1143,19 @@ async fn replan_transfer_history(
     let mut request = replan_request(&object, path_issue)?;
     request.history_id = i32::try_from(id.unwrap_or_default()).unwrap_or(i32::MAX);
     let env = Env::load(&state)?;
-    match env.recovery().request_replan(&request).await {
+    let command = TransferReplan::new(env.pool.clone(), env.history.clock.clone());
+    match command
+        .request_replan(&request, env.max_failed_retries)
+        .await
+    {
         Ok(accepted) => Ok(response::reply(true, &accepted.message, Value::Null)),
-        Err(HistoryError::Conflict(message) | HistoryError::Invalid(message)) => {
-            Ok(response::reply(false, &message, Value::Null))
-        }
-        Err(error) => Err(error.into()),
+        // `TransferExecutionConflictError` 与 `ValueError`（含其子类）按业务拒绝返回。
+        Err(
+            TransferError::ExecutionConflict(message)
+            | TransferError::Invalid(message)
+            | TransferError::Conflict(message)
+            | TransferError::Rejected(message),
+        ) => Ok(response::reply(false, &message, Value::Null)),
+        Err(error) => Err(ApiError::internal(&error)),
     }
 }

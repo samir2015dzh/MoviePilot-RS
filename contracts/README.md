@@ -67,7 +67,7 @@ Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目
 | `scraping/batch.json` | `ScrapeBatchMixin` 批次聚合 7 例：登记、记录目标、完成、关闭与直接发送在各步发出的 `MetadataScrape` 事件载荷与未发出的批次 | 同上 | 4a7a361 |
 | `scraping/chain.json` | 31 个刮削链场景（35 次调用、101 个请求）：在临时目录树上运行真实 `ScrapingChain.scrape_metadata` / `scrape_metadata_event`（识别链同 `recognition/`，TMDB/豆瓣/Fanart 刮削模块经真实调度器，图片经 `_ScrapingHttpAdapter` 从本地 MITM 代理流式下载，本地存储直接访问）；记录请求、调用结果、模块异常、TMDB 识别缓存与执行后的目录树（NFO 原文、文件摘要、PNG 像素摘要）；覆盖电影文件/目录、原盘、开关矩阵、覆盖与仅缺失、路径识别与识别失败、Fanart、4K 背景与别名开关、下载失败与不支持的格式、SVG 与 WebP、同图多目标、剧集根/季/集、特别篇、豆瓣刮削源、剧集组与刮削事件 | 同上 | 4a7a361 |
 | `history/repository.json` | 整理/下载历史仓储 7 个场景、154 步：真实 ORM 类方法、oper、`TransactionalTransferExecutionRepository` 与 `TransactionalTransferAiQueueRepository` 在一次性库上逐步执行；整理历史查询（源/目标/哈希/媒体标识/任务号/日期/统计/月度统计）与写入（按任务号 upsert、按源替换、结算绑定、清理状态、非持久删除与截断），下载历史与下载文件，待整理任务准入、租约认领/心跳/释放/过期接管与投影失败，结算回执、执行步骤与终态删除，失败与损坏记录丢弃，AI 复核队列入队/认领/重放/结算；每步记录返回值或错误类别，每个场景记录执行后的表快照；另有反馈分类 26 例、清理 5 例 | 本仓 `export_history_contract.py` | 4a7a361 |
-| `history/api.json` | `/api/v1/history/*` 与 `/dashboard/statistic`、`/dashboard/transfer` 5 个场景（93 个请求）：下载历史分页与删除，整理历史列表（标题分词与通配、状态、分页、权限），删除（含删源/删目标文件）与清空、清理确认，丢弃损坏记录与重新规划的拒绝分支，手动登记整理历史；记录响应、`x-total-count`、执行后的表快照与临时根目录下的文件树 | 同上 | 4a7a361 |
+| `history/api.json` | `/api/v1/history/*` 与 `/dashboard/statistic`、`/dashboard/transfer` 6 个场景（115 个请求）：下载历史分页与删除，整理历史列表（标题分词与通配、状态、分页、权限），删除（含删源/删目标文件）与清空、清理确认，丢弃损坏记录，识别修正后的重新规划（接纳与各拒绝分支，#46），手动登记整理历史；记录响应、`x-total-count`、执行后的表快照与临时根目录下的文件树 | 同上 | 4a7a361 |
 | `qbittorrent/scenarios.json`、`module.json` | qBittorrent 下载器：真实 `qbittorrent-api` 与 MoviePilot 封装驱动本地模拟 WebUI（4.6.7/API 2.9.3、5.0.5/2.11.2、5.2.1/2.15.1 三种形态）。客户端 34 个场景（登录与会话过期重登、API 密钥、认证失败、不可达主机、5xx 重试、添加链接/文件/Cookie、查询、控制、标签清理与查找、文件），模块 4 个场景（按 `Downloaders` 初始化、任务投影与路径映射、可整理筛选、`test`）；共 335 次请求的请求/应答原文、各步结果与等待秒数；固定测试凭据 `admin`/`test-password` | 本仓 `export_qbittorrent_contract.py` | 4a7a361 |
 | `qbittorrent/units.json` | `parse_address`（12）、站点 Cookie 拆分（18）、任务状态归一（24）、查询状态归一（20）、路径映射（10 + 5）、`format_compact_size`（20）、`format_duration`（12）、添加结果解析（14） | 同上 | 4a7a361 |
 | `notify/wechat/crypto.json` | 企业微信回调加解密向量：签名（5）、PKCS#7（6）、加密（5，注入随机前缀）、解密（12）、URL 验证（4）、非法密钥（5） | 本仓 `export_notify_contract.py` | 4a7a361 |
@@ -135,7 +135,10 @@ c67684a 与 00a69a6 之间只加了结构基线脚本、一个清理迁移和 `M
   （超级用户、`manage`、`search`、`discovery`），存储只用本地存储，路径里的临时根目录写成 `<ROOT>`，`modify_time` 与 `fileid` 写成
   `<masked>`（响应与表快照都做）。Python 按 `date DESC` 排序，同一时刻的行顺序由数据库决定，场景已避开同刻并列；Python ORM 对缺省键
   填 `{}`/`[]` 默认值，Rust 写入接口要求完整载荷，回放（`crates/mp-history/tests/repository_contract.rs`）按 ORM 默认值补齐。
-  重新规划在 Rust 版通过前置检查后返回 `REPLAN_UNAVAILABLE`（执行编排属于 #46/#47），契约只覆盖拒绝分支。接口回放在
+  `transfer_replan` 场景（#46）的失败任务由 API 子进程用真实 `TransferPlanningInput`/`TransferPlanCheckpoint`/
+  `TransferExecutionCheckpoint` 与 `build_transfer_operation_id` 展开（种子里的 `$replan` 规格，展开结果写回契约种子），覆盖接纳、
+  人工身份授权、预算耗尽、失败阶段、检查点损坏/版本/指纹、步骤与执行检查点异常各分支；Python 清除原值非空的 JSON 列时写入 JSON
+  `null`（`none_as_null=False`），表快照里为文本 `null`。接口回放在
   `crates/mp-api/tests/history_http.rs`，仓储回放另有认领租约与队列认领的并发测试。
 - **HTTP 解码**：Python 用 chardet，Rust 用 chardetng；夹具只要求解码文本一致，编码名只比对 UTF-8/BOM 判定（兼容模式下 chardet 置信度低于 0.8 的样例除外，见 `mp-http::decode`）。
 - **消息渠道**（`notify/`）：目录按渠道分（`notify/<渠道>/client.json` 为 HTTP 回放场景，`parse.json` 为入站解析，企业微信另有 `crypto.json`）。
