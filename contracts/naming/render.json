@@ -1,0 +1,1993 @@
+{
+ "meta": {
+  "generator": "scripts/export_naming_contract.py",
+  "git": {
+   "sha": "4a7a36160caf57d18629f8bf086338598bc56e84",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {
+   "jinja2": "3.1.6"
+  },
+  "templates": 84,
+  "contexts": 5,
+  "rename_path": 17,
+  "within_root": 11
+ },
+ "contexts": {
+  "movie": {
+   "title": "海上钢琴师",
+   "en_title": "The Legend of 1900",
+   "year": "1998",
+   "videoFormat": "1080p",
+   "fileExt": ".mkv",
+   "tmdbid": 10376,
+   "vote_average": 8.5,
+   "edition": "BluRay",
+   "resource_term": "BluRay 1080p",
+   "releaseGroup": "CHD",
+   "type": "电影",
+   "category": "外语电影",
+   "actors": "Tim Roth、 Bill Nunn",
+   "videoCodec": "x264",
+   "original_name": "The.Legend.of.1900.mkv"
+  },
+  "tv": {
+   "title": "绝命毒师",
+   "en_title": "Breaking Bad",
+   "year": "2008",
+   "season": "2",
+   "season_fmt": "S02",
+   "episode": "3",
+   "season_episode": "S02E03",
+   "episode_title": "Bit by a Dead Bee",
+   "fileExt": ".mkv",
+   "season_year": "2009",
+   "total_episodes": 13,
+   "tmdbid": 1396,
+   "part": "Part1",
+   "videoFormat": "720p"
+  },
+  "tv_int_season": {
+   "title": "某剧",
+   "year": "2001",
+   "season": 3,
+   "season_episode": "S03",
+   "episode": "",
+   "fileExt": ".mp4"
+  },
+  "empty": {},
+  "odd": {
+   "title": "Name: with/slash",
+   "none_value": null,
+   "vote": 8.0,
+   "flag": true,
+   "off": false,
+   "items": [
+    "a",
+    "b"
+   ],
+   "mapping": {
+    "k": "v"
+   },
+   "zero": 0,
+   "empty": "",
+   "big": 12345678901234,
+   "small": 0.1,
+   "neg": -3,
+   "text_num": "007",
+   "spaces": "  padded  "
+  }
+ },
+ "renders": [
+  {
+   "name": "movie_default",
+   "template": "{{title}}{% if year %} ({{year}}){% endif %}/{{title}}{% if year %} ({{year}}){% endif %}{% if part %}-{{part}}{% endif %}{% if videoFormat %} - {{videoFormat}}{% endif %}{{fileExt}}",
+   "results": {
+    "movie": "海上钢琴师 (1998)/海上钢琴师 (1998) - 1080p.mkv",
+    "tv": "绝命毒师 (2008)/绝命毒师 (2008)-Part1 - 720p.mkv",
+    "tv_int_season": "某剧 (2001)/某剧 (2001).mp4",
+    "empty": "/",
+    "odd": "Name: with/slash/Name: with/slash"
+   }
+  },
+  {
+   "name": "tv_default",
+   "template": "{{title}}{% if year %} ({{year}}){% endif %}/Season {{season}}/{{title}} - {{season_episode}}{% if part %}-{{part}}{% endif %}{% if episode %} - 第 {{episode}} 集{% endif %}{{fileExt}}",
+   "results": {
+    "movie": "海上钢琴师 (1998)/Season /海上钢琴师 - .mkv",
+    "tv": "绝命毒师 (2008)/Season 2/绝命毒师 - S02E03-Part1 - 第 3 集.mkv",
+    "tv_int_season": "某剧 (2001)/Season 3/某剧 - S03.mp4",
+    "empty": "/Season / - ",
+    "odd": "Name: with/slash/Season /Name: with/slash - "
+   }
+  },
+  {
+   "name": "if_year",
+   "template": "{{title}}{% if year %} ({{year}}){% endif %}",
+   "results": {
+    "movie": "海上钢琴师 (1998)",
+    "tv": "绝命毒师 (2008)",
+    "tv_int_season": "某剧 (2001)",
+    "empty": "",
+    "odd": "Name: with/slash"
+   }
+  },
+  {
+   "name": "if_elif_else",
+   "template": "{% if year and tmdbid %}{{title}} ({{year}}) [{{tmdbid}}]{% elif year %}{{title}} ({{year}}){% else %}{{title}}{% endif %}",
+   "results": {
+    "movie": "海上钢琴师 (1998) [10376]",
+    "tv": "绝命毒师 (2008) [1396]",
+    "tv_int_season": "某剧 (2001)",
+    "empty": "",
+    "odd": "Name: with/slash"
+   }
+  },
+  {
+   "name": "inline_if",
+   "template": "{{ title if year else 'no-year' }}",
+   "results": {
+    "movie": "海上钢琴师",
+    "tv": "绝命毒师",
+    "tv_int_season": "某剧",
+    "empty": "no-year",
+    "odd": "no-year"
+   }
+  },
+  {
+   "name": "not_and_or",
+   "template": "{% if not part and (year or tmdbid) %}ok{% else %}no{% endif %}",
+   "results": {
+    "movie": "ok",
+    "tv": "no",
+    "tv_int_season": "ok",
+    "empty": "no",
+    "odd": "no"
+   }
+  },
+  {
+   "name": "in_operator",
+   "template": "{% if 'BluRay' in edition %}BD{% else %}other{% endif %}",
+   "results": {
+    "movie": "BD",
+    "tv": "other",
+    "tv_int_season": "other",
+    "empty": "other",
+    "odd": "other"
+   }
+  },
+  {
+   "name": "default_missing",
+   "template": "{{ missing | default('未知') }}",
+   "results": {
+    "movie": "未知",
+    "tv": "未知",
+    "tv_int_season": "未知",
+    "empty": "未知",
+    "odd": "未知"
+   }
+  },
+  {
+   "name": "default_present",
+   "template": "{{ title | default('未知') }}",
+   "results": {
+    "movie": "海上钢琴师",
+    "tv": "绝命毒师",
+    "tv_int_season": "某剧",
+    "empty": "未知",
+    "odd": "Name: with/slash"
+   }
+  },
+  {
+   "name": "default_empty",
+   "template": "{{ empty | default('x') }}",
+   "results": {
+    "movie": "x",
+    "tv": "x",
+    "tv_int_season": "x",
+    "empty": "x",
+    "odd": ""
+   }
+  },
+  {
+   "name": "default_empty_boolean",
+   "template": "{{ empty | default('x', true) }}",
+   "results": {
+    "movie": "x",
+    "tv": "x",
+    "tv_int_season": "x",
+    "empty": "x",
+    "odd": "x"
+   }
+  },
+  {
+   "name": "default_none",
+   "template": "{{ none_value | default('n') }}",
+   "results": {
+    "movie": "n",
+    "tv": "n",
+    "tv_int_season": "n",
+    "empty": "n",
+    "odd": "None"
+   }
+  },
+  {
+   "name": "default_alias_d",
+   "template": "{{ missing | d('y') }}",
+   "results": {
+    "movie": "y",
+    "tv": "y",
+    "tv_int_season": "y",
+    "empty": "y",
+    "odd": "y"
+   }
+  },
+  {
+   "name": "replace",
+   "template": "{{ en_title | replace(' ', '.') }}",
+   "results": {
+    "movie": "The.Legend.of.1900",
+    "tv": "Breaking.Bad",
+    "tv_int_season": "",
+    "empty": "",
+    "odd": ""
+   }
+  },
+  {
+   "name": "replace_chain_lower",
+   "template": "{{ en_title | replace(' ', '.') | lower }}",
+   "results": {
+    "movie": "the.legend.of.1900",
+    "tv": "breaking.bad",
+    "tv_int_season": "",
+    "empty": "",
+    "odd": ""
+   }
+  },
+  {
+   "name": "replace_count",
+   "template": "{{ en_title | replace('e', 'E', 1) }}",
+   "results": {
+    "movie": "ThE Legend of 1900",
+    "tv": "BrEaking Bad",
+    "tv_int_season": "",
+    "empty": "",
+    "odd": ""
+   }
+  },
+  {
+   "name": "upper",
+   "template": "{{ en_title | upper }}",
+   "results": {
+    "movie": "THE LEGEND OF 1900",
+    "tv": "BREAKING BAD",
+    "tv_int_season": "",
+    "empty": "",
+    "odd": ""
+   }
+  },
+  {
+   "name": "title_filter",
+   "template": "{{ 'the legend of 1900' | title }}",
+   "results": {
+    "movie": "The Legend Of 1900",
+    "tv": "The Legend Of 1900",
+    "tv_int_season": "The Legend Of 1900",
+    "empty": "The Legend Of 1900",
+    "odd": "The Legend Of 1900"
+   }
+  },
+  {
+   "name": "capitalize",
+   "template": "{{ 'hELLO world' | capitalize }}",
+   "results": {
+    "movie": "Hello world",
+    "tv": "Hello world",
+    "tv_int_season": "Hello world",
+    "empty": "Hello world",
+    "odd": "Hello world"
+   }
+  },
+  {
+   "name": "trim",
+   "template": "[{{ spaces | trim }}]",
+   "results": {
+    "movie": "[]",
+    "tv": "[]",
+    "tv_int_season": "[]",
+    "empty": "[]",
+    "odd": "[padded]"
+   }
+  },
+  {
+   "name": "length",
+   "template": "{{ title | length }}",
+   "results": {
+    "movie": "5",
+    "tv": "4",
+    "tv_int_season": "2",
+    "empty": "0",
+    "odd": "16"
+   }
+  },
+  {
+   "name": "slice_head",
+   "template": "{{ title[:2] }}",
+   "results": {
+    "movie": "海上",
+    "tv": "绝命",
+    "tv_int_season": "某剧",
+    "empty": {
+     "error": "UndefinedError",
+     "message": "'title' is undefined"
+    },
+    "odd": "Na"
+   }
+  },
+  {
+   "name": "slice_range",
+   "template": "{{ en_title[0:3] }}",
+   "results": {
+    "movie": "The",
+    "tv": "Bre",
+    "tv_int_season": {
+     "error": "UndefinedError",
+     "message": "'en_title' is undefined"
+    },
+    "empty": {
+     "error": "UndefinedError",
+     "message": "'en_title' is undefined"
+    },
+    "odd": {
+     "error": "UndefinedError",
+     "message": "'en_title' is undefined"
+    }
+   }
+  },
+  {
+   "name": "slice_tail",
+   "template": "{{ en_title[-4:] }}",
+   "results": {
+    "movie": "1900",
+    "tv": " Bad",
+    "tv_int_season": {
+     "error": "UndefinedError",
+     "message": "'en_title' is undefined"
+    },
+    "empty": {
+     "error": "UndefinedError",
+     "message": "'en_title' is undefined"
+    },
+    "odd": {
+     "error": "UndefinedError",
+     "message": "'en_title' is undefined"
+    }
+   }
+  },
+  {
+   "name": "slice_step",
+   "template": "{{ en_title[::2] }}",
+   "results": {
+    "movie": "TeLgn f10",
+    "tv": "Bekn a",
+    "tv_int_season": {
+     "error": "UndefinedError",
+     "message": "'en_title' is undefined"
+    },
+    "empty": {
+     "error": "UndefinedError",
+     "message": "'en_title' is undefined"
+    },
+    "odd": {
+     "error": "UndefinedError",
+     "message": "'en_title' is undefined"
+    }
+   }
+  },
+  {
+   "name": "index_char",
+   "template": "{{ title[1] }}",
+   "results": {
+    "movie": "上",
+    "tv": "命",
+    "tv_int_season": "剧",
+    "empty": {
+     "error": "UndefinedError",
+     "message": "'title' is undefined"
+    },
+    "odd": "a"
+   }
+  },
+  {
+   "name": "string_filter_int",
+   "template": "{{ tmdbid | string }}",
+   "results": {
+    "movie": "10376",
+    "tv": "1396",
+    "tv_int_season": "",
+    "empty": "",
+    "odd": ""
+   }
+  },
+  {
+   "name": "string_filter_season",
+   "template": "S{{ season | string }}",
+   "results": {
+    "movie": "S",
+    "tv": "S2",
+    "tv_int_season": "S3",
+    "empty": "S",
+    "odd": "S"
+   }
+  },
+  {
+   "name": "string_concat",
+   "template": "{{ (season | string) ~ 'x' }}",
+   "results": {
+    "movie": "x",
+    "tv": "2x",
+    "tv_int_season": "3x",
+    "empty": "x",
+    "odd": "x"
+   }
+  },
+  {
+   "name": "int_filter",
+   "template": "{{ season | int }}",
+   "results": {
+    "movie": {
+     "error": "UndefinedError",
+     "message": "'season' is undefined"
+    },
+    "tv": "2",
+    "tv_int_season": "3",
+    "empty": {
+     "error": "UndefinedError",
+     "message": "'season' is undefined"
+    },
+    "odd": {
+     "error": "UndefinedError",
+     "message": "'season' is undefined"
+    }
+   }
+  },
+  {
+   "name": "int_arith",
+   "template": "{{ (season | int) + 1 }}",
+   "results": {
+    "movie": {
+     "error": "UndefinedError",
+     "message": "'season' is undefined"
+    },
+    "tv": "3",
+    "tv_int_season": "4",
+    "empty": {
+     "error": "UndefinedError",
+     "message": "'season' is undefined"
+    },
+    "odd": {
+     "error": "UndefinedError",
+     "message": "'season' is undefined"
+    }
+   }
+  },
+  {
+   "name": "int_bad",
+   "template": "{{ title | int }}",
+   "results": {
+    "movie": "0",
+    "tv": "0",
+    "tv_int_season": "0",
+    "empty": {
+     "error": "UndefinedError",
+     "message": "'title' is undefined"
+    },
+    "odd": "0"
+   }
+  },
+  {
+   "name": "format_pad",
+   "template": "S{{ '%02d' | format(season | int) }}E{{ '%02d' | format(episode | int) }}",
+   "results": {
+    "movie": {
+     "error": "UndefinedError",
+     "message": "'season' is undefined"
+    },
+    "tv": "S02E03",
+    "tv_int_season": "S03E00",
+    "empty": {
+     "error": "UndefinedError",
+     "message": "'season' is undefined"
+    },
+    "odd": {
+     "error": "UndefinedError",
+     "message": "'season' is undefined"
+    }
+   }
+  },
+  {
+   "name": "format_pad3",
+   "template": "{{ '%03d' | format(episode | int) }}",
+   "results": {
+    "movie": {
+     "error": "UndefinedError",
+     "message": "'episode' is undefined"
+    },
+    "tv": "003",
+    "tv_int_season": "000",
+    "empty": {
+     "error": "UndefinedError",
+     "message": "'episode' is undefined"
+    },
+    "odd": {
+     "error": "UndefinedError",
+     "message": "'episode' is undefined"
+    }
+   }
+  },
+  {
+   "name": "format_str",
+   "template": "{{ '%s - %s' | format(title, year) }}",
+   "results": {
+    "movie": "海上钢琴师 - 1998",
+    "tv": "绝命毒师 - 2008",
+    "tv_int_season": "某剧 - 2001",
+    "empty": " - ",
+    "odd": "Name: with/slash - "
+   }
+  },
+  {
+   "name": "format_float",
+   "template": "{{ '%.1f' | format(vote_average) }}",
+   "results": {
+    "movie": "8.5",
+    "tv": {
+     "error": "UndefinedError",
+     "message": "'vote_average' is undefined"
+    },
+    "tv_int_season": {
+     "error": "UndefinedError",
+     "message": "'vote_average' is undefined"
+    },
+    "empty": {
+     "error": "UndefinedError",
+     "message": "'vote_average' is undefined"
+    },
+    "odd": {
+     "error": "UndefinedError",
+     "message": "'vote_average' is undefined"
+    }
+   }
+  },
+  {
+   "name": "pad_condition",
+   "template": "Season {% if season | int < 10 %}0{% endif %}{{ season }}",
+   "results": {
+    "movie": {
+     "error": "UndefinedError",
+     "message": "'season' is undefined"
+    },
+    "tv": "Season 02",
+    "tv_int_season": "Season 03",
+    "empty": {
+     "error": "UndefinedError",
+     "message": "'season' is undefined"
+    },
+    "odd": {
+     "error": "UndefinedError",
+     "message": "'season' is undefined"
+    }
+   }
+  },
+  {
+   "name": "zfill_method",
+   "template": "S{{ season.zfill(2) }}",
+   "results": {
+    "movie": {
+     "error": "UndefinedError",
+     "message": "'season' is undefined"
+    },
+    "tv": "S02",
+    "tv_int_season": {
+     "error": "UndefinedError",
+     "message": "'int object' has no attribute 'zfill'"
+    },
+    "empty": {
+     "error": "UndefinedError",
+     "message": "'season' is undefined"
+    },
+    "odd": {
+     "error": "UndefinedError",
+     "message": "'season' is undefined"
+    }
+   }
+  },
+  {
+   "name": "str_format_method",
+   "template": "S{{ '{:02d}'.format(season | int) }}",
+   "results": {
+    "movie": {
+     "error": "UndefinedError",
+     "message": "'season' is undefined"
+    },
+    "tv": "S02",
+    "tv_int_season": "S03",
+    "empty": {
+     "error": "UndefinedError",
+     "message": "'season' is undefined"
+    },
+    "odd": {
+     "error": "UndefinedError",
+     "message": "'season' is undefined"
+    }
+   }
+  },
+  {
+   "name": "percent_operator",
+   "template": "S{{ '%02d' % (season | int) }}",
+   "results": {
+    "movie": {
+     "error": "UndefinedError",
+     "message": "'season' is undefined"
+    },
+    "tv": "S02",
+    "tv_int_season": "S03",
+    "empty": {
+     "error": "UndefinedError",
+     "message": "'season' is undefined"
+    },
+    "odd": {
+     "error": "UndefinedError",
+     "message": "'season' is undefined"
+    }
+   }
+  },
+  {
+   "name": "tilde_concat",
+   "template": "{{ title ~ ' (' ~ year ~ ')' }}",
+   "results": {
+    "movie": "海上钢琴师 (1998)",
+    "tv": "绝命毒师 (2008)",
+    "tv_int_season": "某剧 (2001)",
+    "empty": " ()",
+    "odd": "Name: with/slash ()"
+   }
+  },
+  {
+   "name": "join_list",
+   "template": "{{ [title, year] | join(' - ') }}",
+   "results": {
+    "movie": "海上钢琴师 - 1998",
+    "tv": "绝命毒师 - 2008",
+    "tv_int_season": "某剧 - 2001",
+    "empty": " - ",
+    "odd": "Name: with/slash - "
+   }
+  },
+  {
+   "name": "first_last",
+   "template": "{{ title | first }}{{ title | last }}",
+   "results": {
+    "movie": "海师",
+    "tv": "绝师",
+    "tv_int_season": "某剧",
+    "empty": "",
+    "odd": "Nh"
+   }
+  },
+  {
+   "name": "split_method",
+   "template": "{{ actors.split('、 ')[0] }}",
+   "results": {
+    "movie": "Tim Roth",
+    "tv": {
+     "error": "UndefinedError",
+     "message": "'actors' is undefined"
+    },
+    "tv_int_season": {
+     "error": "UndefinedError",
+     "message": "'actors' is undefined"
+    },
+    "empty": {
+     "error": "UndefinedError",
+     "message": "'actors' is undefined"
+    },
+    "odd": {
+     "error": "UndefinedError",
+     "message": "'actors' is undefined"
+    }
+   }
+  },
+  {
+   "name": "startswith_method",
+   "template": "{{ title.startswith('海') }}",
+   "results": {
+    "movie": "True",
+    "tv": "False",
+    "tv_int_season": "False",
+    "empty": {
+     "error": "UndefinedError",
+     "message": "'title' is undefined"
+    },
+    "odd": "False"
+   }
+  },
+  {
+   "name": "upper_method",
+   "template": "{{ en_title.upper() }}",
+   "results": {
+    "movie": "THE LEGEND OF 1900",
+    "tv": "BREAKING BAD",
+    "tv_int_season": {
+     "error": "UndefinedError",
+     "message": "'en_title' is undefined"
+    },
+    "empty": {
+     "error": "UndefinedError",
+     "message": "'en_title' is undefined"
+    },
+    "odd": {
+     "error": "UndefinedError",
+     "message": "'en_title' is undefined"
+    }
+   }
+  },
+  {
+   "name": "replace_method",
+   "template": "{{ en_title.replace(' ', '_') }}",
+   "results": {
+    "movie": "The_Legend_of_1900",
+    "tv": "Breaking_Bad",
+    "tv_int_season": {
+     "error": "UndefinedError",
+     "message": "'en_title' is undefined"
+    },
+    "empty": {
+     "error": "UndefinedError",
+     "message": "'en_title' is undefined"
+    },
+    "odd": {
+     "error": "UndefinedError",
+     "message": "'en_title' is undefined"
+    }
+   }
+  },
+  {
+   "name": "strip_method",
+   "template": "[{{ spaces.strip() }}]",
+   "results": {
+    "movie": {
+     "error": "UndefinedError",
+     "message": "'spaces' is undefined"
+    },
+    "tv": {
+     "error": "UndefinedError",
+     "message": "'spaces' is undefined"
+    },
+    "tv_int_season": {
+     "error": "UndefinedError",
+     "message": "'spaces' is undefined"
+    },
+    "empty": {
+     "error": "UndefinedError",
+     "message": "'spaces' is undefined"
+    },
+    "odd": "[padded]"
+   }
+  },
+  {
+   "name": "set_block",
+   "template": "{% set full = title ~ '!' %}{{ full }}",
+   "results": {
+    "movie": "海上钢琴师!",
+    "tv": "绝命毒师!",
+    "tv_int_season": "某剧!",
+    "empty": "!",
+    "odd": "Name: with/slash!"
+   }
+  },
+  {
+   "name": "comment",
+   "template": "{{ title }}{# 注释 #}",
+   "results": {
+    "movie": "海上钢琴师",
+    "tv": "绝命毒师",
+    "tv_int_season": "某剧",
+    "empty": "",
+    "odd": "Name: with/slash"
+   }
+  },
+  {
+   "name": "whitespace_control",
+   "template": "{{ title }}  {%- if year -%}  ({{ year }})  {%- endif %}",
+   "results": {
+    "movie": "海上钢琴师(1998)",
+    "tv": "绝命毒师(2008)",
+    "tv_int_season": "某剧(2001)",
+    "empty": "",
+    "odd": "Name: with/slash"
+   }
+  },
+  {
+   "name": "trailing_newline",
+   "template": "{{ title }}\n",
+   "results": {
+    "movie": "海上钢琴师",
+    "tv": "绝命毒师",
+    "tv_int_season": "某剧",
+    "empty": "",
+    "odd": "Name: with/slash"
+   }
+  },
+  {
+   "name": "two_trailing_newlines",
+   "template": "{{ title }}\n\n",
+   "results": {
+    "movie": "海上钢琴师\n",
+    "tv": "绝命毒师\n",
+    "tv_int_season": "某剧\n",
+    "empty": "\n",
+    "odd": "Name: with/slash\n"
+   }
+  },
+  {
+   "name": "leading_newline_block",
+   "template": "{% if year %}\n{{ year }}{% endif %}",
+   "results": {
+    "movie": "\n1998",
+    "tv": "\n2008",
+    "tv_int_season": "\n2001",
+    "empty": "",
+    "odd": ""
+   }
+  },
+  {
+   "name": "raw_block",
+   "template": "{% raw %}{{ title }}{% endraw %}",
+   "results": {
+    "movie": "{{ title }}",
+    "tv": "{{ title }}",
+    "tv_int_season": "{{ title }}",
+    "empty": "{{ title }}",
+    "odd": "{{ title }}"
+   }
+  },
+  {
+   "name": "html_not_escaped",
+   "template": "{{ '<a&b>' }}",
+   "results": {
+    "movie": "<a&b>",
+    "tv": "<a&b>",
+    "tv_int_season": "<a&b>",
+    "empty": "<a&b>",
+    "odd": "<a&b>"
+   }
+  },
+  {
+   "name": "missing_variable",
+   "template": "[{{ missing }}]",
+   "results": {
+    "movie": "[]",
+    "tv": "[]",
+    "tv_int_season": "[]",
+    "empty": "[]",
+    "odd": "[]"
+   }
+  },
+  {
+   "name": "missing_attribute",
+   "template": "{{ missing.attr }}",
+   "results": {
+    "movie": {
+     "error": "UndefinedError",
+     "message": "'missing' is undefined"
+    },
+    "tv": {
+     "error": "UndefinedError",
+     "message": "'missing' is undefined"
+    },
+    "tv_int_season": {
+     "error": "UndefinedError",
+     "message": "'missing' is undefined"
+    },
+    "empty": {
+     "error": "UndefinedError",
+     "message": "'missing' is undefined"
+    },
+    "odd": {
+     "error": "UndefinedError",
+     "message": "'missing' is undefined"
+    }
+   }
+  },
+  {
+   "name": "missing_iteration",
+   "template": "{% for x in missing %}{{ x }}{% endfor %}done",
+   "results": {
+    "movie": "done",
+    "tv": "done",
+    "tv_int_season": "done",
+    "empty": "done",
+    "odd": "done"
+   }
+  },
+  {
+   "name": "defined_test",
+   "template": "{% if tmdbid is defined %}d{% endif %}{% if missing is undefined %}u{% endif %}",
+   "results": {
+    "movie": "du",
+    "tv": "du",
+    "tv_int_season": "u",
+    "empty": "u",
+    "odd": "u"
+   }
+  },
+  {
+   "name": "for_loop",
+   "template": "{% for x in items %}{{ loop.index }}={{ x }};{% endfor %}",
+   "results": {
+    "movie": "",
+    "tv": "",
+    "tv_int_season": "",
+    "empty": "",
+    "odd": "1=a;2=b;"
+   }
+  },
+  {
+   "name": "value_none",
+   "template": "{{ none_value }}",
+   "results": {
+    "movie": "",
+    "tv": "",
+    "tv_int_season": "",
+    "empty": "",
+    "odd": "None"
+   }
+  },
+  {
+   "name": "value_bool",
+   "template": "{{ flag }}/{{ off }}",
+   "results": {
+    "movie": "/",
+    "tv": "/",
+    "tv_int_season": "/",
+    "empty": "/",
+    "odd": "True/False"
+   }
+  },
+  {
+   "name": "value_float_int",
+   "template": "{{ vote }}",
+   "results": {
+    "movie": "",
+    "tv": "",
+    "tv_int_season": "",
+    "empty": "",
+    "odd": "8.0"
+   }
+  },
+  {
+   "name": "value_float_small",
+   "template": "{{ small }}",
+   "results": {
+    "movie": "",
+    "tv": "",
+    "tv_int_season": "",
+    "empty": "",
+    "odd": "0.1"
+   }
+  },
+  {
+   "name": "value_float_expr",
+   "template": "{{ 1 / 3 }}",
+   "results": {
+    "movie": "0.3333333333333333",
+    "tv": "0.3333333333333333",
+    "tv_int_season": "0.3333333333333333",
+    "empty": "0.3333333333333333",
+    "odd": "0.3333333333333333"
+   }
+  },
+  {
+   "name": "value_int_big",
+   "template": "{{ big }}",
+   "results": {
+    "movie": "",
+    "tv": "",
+    "tv_int_season": "",
+    "empty": "",
+    "odd": "12345678901234"
+   }
+  },
+  {
+   "name": "value_list",
+   "template": "{{ items }}",
+   "results": {
+    "movie": "",
+    "tv": "",
+    "tv_int_season": "",
+    "empty": "",
+    "odd": "['a', 'b']"
+   }
+  },
+  {
+   "name": "value_dict",
+   "template": "{{ mapping }}",
+   "results": {
+    "movie": "",
+    "tv": "",
+    "tv_int_season": "",
+    "empty": "",
+    "odd": "{'k': 'v'}"
+   }
+  },
+  {
+   "name": "value_zero",
+   "template": "{{ zero }}",
+   "results": {
+    "movie": "",
+    "tv": "",
+    "tv_int_season": "",
+    "empty": "",
+    "odd": "0"
+   }
+  },
+  {
+   "name": "arith_float",
+   "template": "{{ vote_average * 10 }}",
+   "results": {
+    "movie": "85.0",
+    "tv": {
+     "error": "UndefinedError",
+     "message": "'vote_average' is undefined"
+    },
+    "tv_int_season": {
+     "error": "UndefinedError",
+     "message": "'vote_average' is undefined"
+    },
+    "empty": {
+     "error": "UndefinedError",
+     "message": "'vote_average' is undefined"
+    },
+    "odd": {
+     "error": "UndefinedError",
+     "message": "'vote_average' is undefined"
+    }
+   }
+  },
+  {
+   "name": "floordiv",
+   "template": "{{ tmdbid // 1000 }}",
+   "results": {
+    "movie": "10",
+    "tv": "1",
+    "tv_int_season": {
+     "error": "UndefinedError",
+     "message": "'tmdbid' is undefined"
+    },
+    "empty": {
+     "error": "UndefinedError",
+     "message": "'tmdbid' is undefined"
+    },
+    "odd": {
+     "error": "UndefinedError",
+     "message": "'tmdbid' is undefined"
+    }
+   }
+  },
+  {
+   "name": "compare_bool",
+   "template": "{{ (year | int) > 2000 }}",
+   "results": {
+    "movie": "False",
+    "tv": "True",
+    "tv_int_season": "True",
+    "empty": {
+     "error": "UndefinedError",
+     "message": "'year' is undefined"
+    },
+    "odd": {
+     "error": "UndefinedError",
+     "message": "'year' is undefined"
+    }
+   }
+  },
+  {
+   "name": "text_number",
+   "template": "{{ text_num | int }}",
+   "results": {
+    "movie": {
+     "error": "UndefinedError",
+     "message": "'text_num' is undefined"
+    },
+    "tv": {
+     "error": "UndefinedError",
+     "message": "'text_num' is undefined"
+    },
+    "tv_int_season": {
+     "error": "UndefinedError",
+     "message": "'text_num' is undefined"
+    },
+    "empty": {
+     "error": "UndefinedError",
+     "message": "'text_num' is undefined"
+    },
+    "odd": "7"
+   }
+  },
+  {
+   "name": "syntax_error_unclosed",
+   "template": "{{ title ",
+   "results": {
+    "movie": {
+     "error": "TemplateSyntaxError",
+     "message": "unexpected end of template, expected 'end of print statement'."
+    },
+    "tv": {
+     "error": "TemplateSyntaxError",
+     "message": "unexpected end of template, expected 'end of print statement'."
+    },
+    "tv_int_season": {
+     "error": "TemplateSyntaxError",
+     "message": "unexpected end of template, expected 'end of print statement'."
+    },
+    "empty": {
+     "error": "TemplateSyntaxError",
+     "message": "unexpected end of template, expected 'end of print statement'."
+    },
+    "odd": {
+     "error": "TemplateSyntaxError",
+     "message": "unexpected end of template, expected 'end of print statement'."
+    }
+   }
+  },
+  {
+   "name": "syntax_error_if",
+   "template": "{% if %}x{% endif %}",
+   "results": {
+    "movie": {
+     "error": "TemplateSyntaxError",
+     "message": "Expected an expression, got 'end of statement block'"
+    },
+    "tv": {
+     "error": "TemplateSyntaxError",
+     "message": "Expected an expression, got 'end of statement block'"
+    },
+    "tv_int_season": {
+     "error": "TemplateSyntaxError",
+     "message": "Expected an expression, got 'end of statement block'"
+    },
+    "empty": {
+     "error": "TemplateSyntaxError",
+     "message": "Expected an expression, got 'end of statement block'"
+    },
+    "odd": {
+     "error": "TemplateSyntaxError",
+     "message": "Expected an expression, got 'end of statement block'"
+    }
+   }
+  },
+  {
+   "name": "unknown_filter",
+   "template": "{{ title | nosuchfilter }}",
+   "results": {
+    "movie": {
+     "error": "TemplateAssertionError",
+     "message": "No filter named 'nosuchfilter'."
+    },
+    "tv": {
+     "error": "TemplateAssertionError",
+     "message": "No filter named 'nosuchfilter'."
+    },
+    "tv_int_season": {
+     "error": "TemplateAssertionError",
+     "message": "No filter named 'nosuchfilter'."
+    },
+    "empty": {
+     "error": "TemplateAssertionError",
+     "message": "No filter named 'nosuchfilter'."
+    },
+    "odd": {
+     "error": "TemplateAssertionError",
+     "message": "No filter named 'nosuchfilter'."
+    }
+   }
+  },
+  {
+   "name": "unknown_method_call",
+   "template": "{{ title.nosuchmethod() }}",
+   "results": {
+    "movie": {
+     "error": "UndefinedError",
+     "message": "'str object' has no attribute 'nosuchmethod'"
+    },
+    "tv": {
+     "error": "UndefinedError",
+     "message": "'str object' has no attribute 'nosuchmethod'"
+    },
+    "tv_int_season": {
+     "error": "UndefinedError",
+     "message": "'str object' has no attribute 'nosuchmethod'"
+    },
+    "empty": {
+     "error": "UndefinedError",
+     "message": "'title' is undefined"
+    },
+    "odd": {
+     "error": "UndefinedError",
+     "message": "'str object' has no attribute 'nosuchmethod'"
+    }
+   }
+  },
+  {
+   "name": "path_with_slashes",
+   "template": "{{ category }}/{{ title }}/{{ title }}{{ fileExt }}",
+   "results": {
+    "movie": "外语电影/海上钢琴师/海上钢琴师.mkv",
+    "tv": "/绝命毒师/绝命毒师.mkv",
+    "tv_int_season": "/某剧/某剧.mp4",
+    "empty": "//",
+    "odd": "/Name: with/slash/Name: with/slash"
+   }
+  },
+  {
+   "name": "non_ascii_slice",
+   "template": "{{ title[1:] }}",
+   "results": {
+    "movie": "上钢琴师",
+    "tv": "命毒师",
+    "tv_int_season": "剧",
+    "empty": {
+     "error": "UndefinedError",
+     "message": "'title' is undefined"
+    },
+    "odd": "ame: with/slash"
+   }
+  },
+  {
+   "name": "truncate_filter",
+   "template": "{{ en_title | truncate(9) }}",
+   "results": {
+    "movie": "The...",
+    "tv": "Breaking Bad",
+    "tv_int_season": "",
+    "empty": "",
+    "odd": ""
+   }
+  },
+  {
+   "name": "round_filter",
+   "template": "{{ vote_average | round }}",
+   "results": {
+    "movie": "8.0",
+    "tv": {
+     "error": "TypeError",
+     "message": "type Undefined doesn't define __round__ method"
+    },
+    "tv_int_season": {
+     "error": "TypeError",
+     "message": "type Undefined doesn't define __round__ method"
+    },
+    "empty": {
+     "error": "TypeError",
+     "message": "type Undefined doesn't define __round__ method"
+    },
+    "odd": {
+     "error": "TypeError",
+     "message": "type Undefined doesn't define __round__ method"
+    }
+   }
+  },
+  {
+   "name": "abs_filter",
+   "template": "{{ neg | abs }}",
+   "results": {
+    "movie": {
+     "error": "TypeError",
+     "message": "bad operand type for abs(): 'Undefined'"
+    },
+    "tv": {
+     "error": "TypeError",
+     "message": "bad operand type for abs(): 'Undefined'"
+    },
+    "tv_int_season": {
+     "error": "TypeError",
+     "message": "bad operand type for abs(): 'Undefined'"
+    },
+    "empty": {
+     "error": "TypeError",
+     "message": "bad operand type for abs(): 'Undefined'"
+    },
+    "odd": "3"
+   }
+  },
+  {
+   "name": "lower_none",
+   "template": "{{ none_value | lower }}",
+   "results": {
+    "movie": "",
+    "tv": "",
+    "tv_int_season": "",
+    "empty": "",
+    "odd": "none"
+   }
+  }
+ ],
+ "rename_path": [
+  {
+   "name": "no_listener",
+   "plugin": "none",
+   "template": "{{title}}{% if effect %} {{effect}}{% endif %}",
+   "rename_dict": {
+    "title": "Foo"
+   },
+   "source_path": "/downloads/foo.mkv",
+   "result": {
+    "path": "Foo"
+   },
+   "events": [
+    {
+     "event": "transfer.rename.build",
+     "template_string": "{{title}}{% if effect %} {{effect}}{% endif %}",
+     "rename_dict": {
+      "title": "Foo"
+     },
+     "source_path": "/downloads/foo.mkv",
+     "source_item": null
+    },
+    {
+     "event": "transfer.rename",
+     "template_string": "{{title}}{% if effect %} {{effect}}{% endif %}",
+     "rename_dict": {
+      "title": "Foo"
+     },
+     "render_str": "Foo",
+     "path": null,
+     "source_path": "/downloads/foo.mkv",
+     "source_item": null
+    }
+   ]
+  },
+  {
+   "name": "build_adds_field",
+   "plugin": "build_add",
+   "template": "{{title}}{% if effect %} {{effect}}{% endif %}",
+   "rename_dict": {
+    "title": "Foo"
+   },
+   "source_path": "/downloads/foo.mkv",
+   "source_item": {
+    "storage": "local",
+    "path": "/downloads/foo.mkv",
+    "type": "file",
+    "name": "foo.mkv",
+    "extension": "mkv"
+   },
+   "result": {
+    "path": "Foo SDR"
+   },
+   "events": [
+    {
+     "event": "transfer.rename.build",
+     "template_string": "{{title}}{% if effect %} {{effect}}{% endif %}",
+     "rename_dict": {
+      "title": "Foo"
+     },
+     "source_path": "/downloads/foo.mkv",
+     "source_item": "/downloads/foo.mkv"
+    },
+    {
+     "event": "transfer.rename",
+     "template_string": "{{title}}{% if effect %} {{effect}}{% endif %}",
+     "rename_dict": {
+      "title": "Foo",
+      "effect": "SDR"
+     },
+     "render_str": "Foo SDR",
+     "path": null,
+     "source_path": "/downloads/foo.mkv",
+     "source_item": "/downloads/foo.mkv"
+    }
+   ]
+  },
+  {
+   "name": "build_replaces_dict",
+   "plugin": "build_replace",
+   "template": "{{title}}{% if codec %} {{codec}}{% endif %}",
+   "rename_dict": {
+    "title": "Foo"
+   },
+   "source_path": "/downloads/foo.mkv",
+   "result": {
+    "path": "Foo H265"
+   },
+   "events": [
+    {
+     "event": "transfer.rename.build",
+     "template_string": "{{title}}{% if codec %} {{codec}}{% endif %}",
+     "rename_dict": {
+      "title": "Foo"
+     },
+     "source_path": "/downloads/foo.mkv",
+     "source_item": null
+    },
+    {
+     "event": "transfer.rename",
+     "template_string": "{{title}}{% if codec %} {{codec}}{% endif %}",
+     "rename_dict": {
+      "title": "Foo",
+      "codec": "H265"
+     },
+     "render_str": "Foo H265",
+     "path": null,
+     "source_path": "/downloads/foo.mkv",
+     "source_item": null
+    }
+   ]
+  },
+  {
+   "name": "build_without_source",
+   "plugin": "build_add",
+   "template": "{{title}}{% if effect %} {{effect}}{% endif %}",
+   "rename_dict": {
+    "title": "Foo"
+   },
+   "result": {
+    "path": "Foo SDR"
+   },
+   "events": [
+    {
+     "event": "transfer.rename.build",
+     "template_string": "{{title}}{% if effect %} {{effect}}{% endif %}",
+     "rename_dict": {
+      "title": "Foo"
+     },
+     "source_path": null,
+     "source_item": null
+    },
+    {
+     "event": "transfer.rename",
+     "template_string": "{{title}}{% if effect %} {{effect}}{% endif %}",
+     "rename_dict": {
+      "title": "Foo",
+      "effect": "SDR"
+     },
+     "render_str": "Foo SDR",
+     "path": null,
+     "source_path": null,
+     "source_item": null
+    }
+   ]
+  },
+  {
+   "name": "rename_updates",
+   "plugin": "rename_upper",
+   "template": "{{title}}/{{title}}{{fileExt}}",
+   "rename_dict": {
+    "title": "Foo",
+    "fileExt": ".mkv"
+   },
+   "path": "/library/电影",
+   "result": {
+    "path": "/library/电影/FOO/FOO.MKV"
+   },
+   "events": [
+    {
+     "event": "transfer.rename.build",
+     "template_string": "{{title}}/{{title}}{{fileExt}}",
+     "rename_dict": {
+      "title": "Foo",
+      "fileExt": ".mkv"
+     },
+     "source_path": null,
+     "source_item": null
+    },
+    {
+     "event": "transfer.rename",
+     "template_string": "{{title}}/{{title}}{{fileExt}}",
+     "rename_dict": {
+      "title": "Foo",
+      "fileExt": ".mkv"
+     },
+     "render_str": "Foo/Foo.mkv",
+     "path": "/library/电影",
+     "source_path": null,
+     "source_item": null
+    }
+   ]
+  },
+  {
+   "name": "rename_not_flagged",
+   "plugin": "rename_unflagged",
+   "template": "{{title}}{{fileExt}}",
+   "rename_dict": {
+    "title": "Foo",
+    "fileExt": ".mkv"
+   },
+   "path": "/library",
+   "result": {
+    "path": "/library/Foo.mkv"
+   },
+   "events": [
+    {
+     "event": "transfer.rename.build",
+     "template_string": "{{title}}{{fileExt}}",
+     "rename_dict": {
+      "title": "Foo",
+      "fileExt": ".mkv"
+     },
+     "source_path": null,
+     "source_item": null
+    },
+    {
+     "event": "transfer.rename",
+     "template_string": "{{title}}{{fileExt}}",
+     "rename_dict": {
+      "title": "Foo",
+      "fileExt": ".mkv"
+     },
+     "render_str": "Foo.mkv",
+     "path": "/library",
+     "source_path": null,
+     "source_item": null
+    }
+   ]
+  },
+  {
+   "name": "rename_empty_string",
+   "plugin": "rename_empty",
+   "template": "{{title}}{{fileExt}}",
+   "rename_dict": {
+    "title": "Foo",
+    "fileExt": ".mkv"
+   },
+   "path": "/library",
+   "result": {
+    "path": "/library/Foo.mkv"
+   },
+   "events": [
+    {
+     "event": "transfer.rename.build",
+     "template_string": "{{title}}{{fileExt}}",
+     "rename_dict": {
+      "title": "Foo",
+      "fileExt": ".mkv"
+     },
+     "source_path": null,
+     "source_item": null
+    },
+    {
+     "event": "transfer.rename",
+     "template_string": "{{title}}{{fileExt}}",
+     "rename_dict": {
+      "title": "Foo",
+      "fileExt": ".mkv"
+     },
+     "render_str": "Foo.mkv",
+     "path": "/library",
+     "source_path": null,
+     "source_item": null
+    }
+   ]
+  },
+  {
+   "name": "rename_escapes_root",
+   "plugin": "rename_escape",
+   "template": "{{title}}{{fileExt}}",
+   "rename_dict": {
+    "title": "Foo",
+    "fileExt": ".mkv"
+   },
+   "path": "/library",
+   "result": {
+    "error": "ValueError",
+    "message": "目标路径包含上级目录，不能越过目标根目录：/library/../escape.mkv"
+   },
+   "events": [
+    {
+     "event": "transfer.rename.build",
+     "template_string": "{{title}}{{fileExt}}",
+     "rename_dict": {
+      "title": "Foo",
+      "fileExt": ".mkv"
+     },
+     "source_path": null,
+     "source_item": null
+    },
+    {
+     "event": "transfer.rename",
+     "template_string": "{{title}}{{fileExt}}",
+     "rename_dict": {
+      "title": "Foo",
+      "fileExt": ".mkv"
+     },
+     "render_str": "Foo.mkv",
+     "path": "/library",
+     "source_path": null,
+     "source_item": null
+    }
+   ]
+  },
+  {
+   "name": "rename_absolute",
+   "plugin": "rename_absolute",
+   "template": "{{title}}{{fileExt}}",
+   "rename_dict": {
+    "title": "Foo",
+    "fileExt": ".mkv"
+   },
+   "path": "/library",
+   "result": {
+    "error": "ValueError",
+    "message": "目标路径不在已选定目录内：/etc/passwd"
+   },
+   "events": [
+    {
+     "event": "transfer.rename.build",
+     "template_string": "{{title}}{{fileExt}}",
+     "rename_dict": {
+      "title": "Foo",
+      "fileExt": ".mkv"
+     },
+     "source_path": null,
+     "source_item": null
+    },
+    {
+     "event": "transfer.rename",
+     "template_string": "{{title}}{{fileExt}}",
+     "rename_dict": {
+      "title": "Foo",
+      "fileExt": ".mkv"
+     },
+     "render_str": "Foo.mkv",
+     "path": "/library",
+     "source_path": null,
+     "source_item": null
+    }
+   ]
+  },
+  {
+   "name": "build_and_rename",
+   "plugin": "both",
+   "template": "{{title}}{% if effect %}.{{effect}}{% endif %}{{fileExt}}",
+   "rename_dict": {
+    "title": "Foo",
+    "fileExt": ".mkv"
+   },
+   "path": "/library",
+   "source_path": "/d/foo.mkv",
+   "result": {
+    "path": "/library/FOO.SDR.MKV"
+   },
+   "events": [
+    {
+     "event": "transfer.rename.build",
+     "template_string": "{{title}}{% if effect %}.{{effect}}{% endif %}{{fileExt}}",
+     "rename_dict": {
+      "title": "Foo",
+      "fileExt": ".mkv"
+     },
+     "source_path": "/d/foo.mkv",
+     "source_item": null
+    },
+    {
+     "event": "transfer.rename",
+     "template_string": "{{title}}{% if effect %}.{{effect}}{% endif %}{{fileExt}}",
+     "rename_dict": {
+      "title": "Foo",
+      "fileExt": ".mkv",
+      "effect": "SDR"
+     },
+     "render_str": "Foo.SDR.mkv",
+     "path": "/library",
+     "source_path": "/d/foo.mkv",
+     "source_item": null
+    }
+   ]
+  },
+  {
+   "name": "template_parent_escape",
+   "plugin": "none",
+   "template": "../{{title}}",
+   "rename_dict": {
+    "title": "Foo"
+   },
+   "path": "/library",
+   "result": {
+    "error": "ValueError",
+    "message": "目标路径包含上级目录，不能越过目标根目录：/library/../Foo"
+   },
+   "events": [
+    {
+     "event": "transfer.rename.build",
+     "template_string": "../{{title}}",
+     "rename_dict": {
+      "title": "Foo"
+     },
+     "source_path": null,
+     "source_item": null
+    },
+    {
+     "event": "transfer.rename",
+     "template_string": "../{{title}}",
+     "rename_dict": {
+      "title": "Foo"
+     },
+     "render_str": "../Foo",
+     "path": "/library",
+     "source_path": null,
+     "source_item": null
+    }
+   ]
+  },
+  {
+   "name": "template_absolute",
+   "plugin": "none",
+   "template": "/etc/{{title}}",
+   "rename_dict": {
+    "title": "Foo"
+   },
+   "path": "/library",
+   "result": {
+    "error": "ValueError",
+    "message": "目标路径不在已选定目录内：/etc/Foo"
+   },
+   "events": [
+    {
+     "event": "transfer.rename.build",
+     "template_string": "/etc/{{title}}",
+     "rename_dict": {
+      "title": "Foo"
+     },
+     "source_path": null,
+     "source_item": null
+    },
+    {
+     "event": "transfer.rename",
+     "template_string": "/etc/{{title}}",
+     "rename_dict": {
+      "title": "Foo"
+     },
+     "render_str": "/etc/Foo",
+     "path": "/library",
+     "source_path": null,
+     "source_item": null
+    }
+   ]
+  },
+  {
+   "name": "template_dot_segments",
+   "plugin": "none",
+   "template": "./{{title}}//x/./{{title}}.mkv",
+   "rename_dict": {
+    "title": "Foo"
+   },
+   "path": "/library/",
+   "result": {
+    "path": "/library/Foo/x/Foo.mkv"
+   },
+   "events": [
+    {
+     "event": "transfer.rename.build",
+     "template_string": "./{{title}}//x/./{{title}}.mkv",
+     "rename_dict": {
+      "title": "Foo"
+     },
+     "source_path": null,
+     "source_item": null
+    },
+    {
+     "event": "transfer.rename",
+     "template_string": "./{{title}}//x/./{{title}}.mkv",
+     "rename_dict": {
+      "title": "Foo"
+     },
+     "render_str": "./Foo//x/./Foo.mkv",
+     "path": "/library",
+     "source_path": null,
+     "source_item": null
+    }
+   ]
+  },
+  {
+   "name": "template_without_root",
+   "plugin": "none",
+   "template": "../{{title}}/",
+   "rename_dict": {
+    "title": "Foo"
+   },
+   "result": {
+    "path": "../Foo"
+   },
+   "events": [
+    {
+     "event": "transfer.rename.build",
+     "template_string": "../{{title}}/",
+     "rename_dict": {
+      "title": "Foo"
+     },
+     "source_path": null,
+     "source_item": null
+    },
+    {
+     "event": "transfer.rename",
+     "template_string": "../{{title}}/",
+     "rename_dict": {
+      "title": "Foo"
+     },
+     "render_str": "../Foo/",
+     "path": null,
+     "source_path": null,
+     "source_item": null
+    }
+   ]
+  },
+  {
+   "name": "template_empty_render",
+   "plugin": "none",
+   "template": "{{ missing }}",
+   "rename_dict": {},
+   "path": "/library",
+   "result": {
+    "path": "/library"
+   },
+   "events": [
+    {
+     "event": "transfer.rename.build",
+     "template_string": "{{ missing }}",
+     "rename_dict": {},
+     "source_path": null,
+     "source_item": null
+    },
+    {
+     "event": "transfer.rename",
+     "template_string": "{{ missing }}",
+     "rename_dict": {},
+     "render_str": "",
+     "path": "/library",
+     "source_path": null,
+     "source_item": null
+    }
+   ]
+  },
+  {
+   "name": "template_syntax_error",
+   "plugin": "none",
+   "template": "{% if %}",
+   "rename_dict": {},
+   "path": "/library",
+   "result": {
+    "error": "TemplateSyntaxError",
+    "message": "Expected an expression, got 'end of statement block'"
+   },
+   "events": [
+    {
+     "event": "transfer.rename.build",
+     "template_string": "{% if %}",
+     "rename_dict": {},
+     "source_path": null,
+     "source_item": null
+    }
+   ]
+  },
+  {
+   "name": "windows_root",
+   "plugin": "none",
+   "template": "{{title}}.mkv",
+   "rename_dict": {
+    "title": "Foo"
+   },
+   "path": "D:/Media",
+   "result": {
+    "path": "D:/Media/Foo.mkv"
+   },
+   "events": [
+    {
+     "event": "transfer.rename.build",
+     "template_string": "{{title}}.mkv",
+     "rename_dict": {
+      "title": "Foo"
+     },
+     "source_path": null,
+     "source_item": null
+    },
+    {
+     "event": "transfer.rename",
+     "template_string": "{{title}}.mkv",
+     "rename_dict": {
+      "title": "Foo"
+     },
+     "render_str": "Foo.mkv",
+     "path": "D:/Media",
+     "source_path": null,
+     "source_item": null
+    }
+   ]
+  }
+ ],
+ "within_root": [
+  {
+   "root": "/library",
+   "target": "/library/a/b.mkv",
+   "result": {
+    "path": "/library/a/b.mkv"
+   }
+  },
+  {
+   "root": "/library",
+   "target": "/library",
+   "result": {
+    "path": "/library"
+   }
+  },
+  {
+   "root": "/library",
+   "target": "/library/../etc",
+   "result": {
+    "error": "ValueError",
+    "message": "目标路径包含上级目录，不能越过目标根目录：/library/../etc"
+   }
+  },
+  {
+   "root": "/library",
+   "target": "/other/x",
+   "result": {
+    "error": "ValueError",
+    "message": "目标路径不在已选定目录内：/other/x"
+   }
+  },
+  {
+   "root": "/library",
+   "target": "/library2/x",
+   "result": {
+    "error": "ValueError",
+    "message": "目标路径不在已选定目录内：/library2/x"
+   }
+  },
+  {
+   "root": "/library/",
+   "target": "/library/x",
+   "result": {
+    "path": "/library/x"
+   }
+  },
+  {
+   "root": "D:/Media",
+   "target": "D:/Media/x.mkv",
+   "result": {
+    "path": "D:/Media/x.mkv"
+   }
+  },
+  {
+   "root": "D:/Media",
+   "target": "d:/media/x.mkv",
+   "result": {
+    "path": "d:/media/x.mkv"
+   }
+  },
+  {
+   "root": "D:/Media",
+   "target": "E:/x.mkv",
+   "result": {
+    "error": "ValueError",
+    "message": "目标路径不在已选定目录内：E:/x.mkv"
+   }
+  },
+  {
+   "root": "/",
+   "target": "/x",
+   "result": {
+    "path": "/x"
+   }
+  },
+  {
+   "root": "/library",
+   "target": "library/x",
+   "result": {
+    "error": "ValueError",
+    "message": "目标路径不在已选定目录内：library/x"
+   }
+  }
+ ]
+}

@@ -1,0 +1,5771 @@
+{
+ "meta": {
+  "generator": "scripts/export_naming_contract.py",
+  "git": {
+   "sha": "4a7a36160caf57d18629f8bf086338598bc56e84",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {
+   "pydantic": "2.13.4"
+  }
+ },
+ "policy": {
+  "schema_version": 2,
+  "revision": 7,
+  "categories": [
+   {
+    "id": "movie-foreign",
+    "media_type": "电影",
+    "name": "外语电影",
+    "path": [
+     "外语电影"
+    ],
+    "enabled": true
+   },
+   {
+    "id": "movie-cn",
+    "media_type": "电影",
+    "name": "华语电影",
+    "path": [
+     "华语电影"
+    ],
+    "enabled": true
+   },
+   {
+    "id": "movie-typed",
+    "media_type": "电影",
+    "name": "合集",
+    "path": [
+     "电影",
+     "合集"
+    ],
+    "enabled": true
+   },
+   {
+    "id": "anime-jp",
+    "media_type": "电视剧",
+    "name": "日番",
+    "path": [
+     "动漫",
+     "日番"
+    ],
+    "enabled": true
+   },
+   {
+    "id": "tv-cn",
+    "media_type": "电视剧",
+    "name": "国产剧",
+    "path": [
+     "国产剧"
+    ],
+    "enabled": true
+   },
+   {
+    "id": "tv-off",
+    "media_type": "电视剧",
+    "name": "停用",
+    "path": [
+     "停用"
+    ],
+    "enabled": false
+   },
+   {
+    "id": "tv-bad",
+    "media_type": "电视剧",
+    "name": "坏路径",
+    "path": [
+     "..",
+     "x"
+    ],
+    "enabled": true
+   }
+  ],
+  "rules": [],
+  "fallbacks": {}
+ },
+ "directories": [
+  {
+   "name": "电影-外语",
+   "priority": 2,
+   "storage": "local",
+   "download_path": "/downloads/movies",
+   "media_type": "电影",
+   "media_category_id": "movie-foreign",
+   "media_category": "外语电影",
+   "monitor_type": "monitor",
+   "transfer_type": "link",
+   "library_path": "/library/movies",
+   "library_storage": "local",
+   "renaming": true,
+   "library_type_folder": true,
+   "library_category_folder": true
+  },
+  {
+   "name": "电影",
+   "priority": 3,
+   "storage": "local",
+   "download_path": "/downloads/movies",
+   "media_type": "电影",
+   "monitor_type": "downloader",
+   "transfer_type": "copy",
+   "library_path": "/media2/movies",
+   "library_storage": "local",
+   "library_category_folder": true
+  },
+  {
+   "name": "剧集",
+   "priority": 1,
+   "storage": "local",
+   "download_path": "/downloads/tv",
+   "media_type": "电视剧",
+   "monitor_type": "monitor",
+   "library_path": "/library/tv",
+   "library_storage": "local",
+   "library_type_folder": true,
+   "library_category_folder": true,
+   "download_type_folder": true,
+   "download_category_folder": true
+  },
+  {
+   "name": "通用",
+   "priority": null,
+   "download_path": "/downloads",
+   "library_path": "/library/all",
+   "library_storage": "local",
+   "download_type_folder": true,
+   "download_category_folder": true,
+   "library_type_folder": true
+  },
+  {
+   "name": "网盘",
+   "priority": 5,
+   "storage": "alist",
+   "download_path": "/cloud/dl",
+   "monitor_type": "monitor",
+   "library_path": "/cloud/lib",
+   "library_storage": "alist",
+   "library_category_folder": true
+  },
+  {
+   "name": "动漫固定",
+   "priority": 4,
+   "storage": "local",
+   "download_path": "/downloads/anime",
+   "media_type": "电视剧",
+   "media_category_id": "anime-jp",
+   "monitor_type": "monitor",
+   "library_path": "/library/anime",
+   "library_category_folder": true,
+   "download_category_folder": true
+  },
+  {
+   "name": "旧路径分类",
+   "priority": 6,
+   "download_path": "/downloads/legacy",
+   "media_type": "电影",
+   "media_category": "华语电影",
+   "monitor_type": "monitor",
+   "library_path": "/library/legacy",
+   "library_category_folder": true,
+   "library_type_folder": true
+  },
+  {
+   "name": "失效ID",
+   "priority": 7,
+   "download_path": "/downloads/stale",
+   "media_type": "电视剧",
+   "media_category_id": "tv-off",
+   "media_category": "停用旧",
+   "monitor_type": "monitor",
+   "library_path": "/library/stale",
+   "library_category_folder": true
+  },
+  {
+   "name": "Windows",
+   "priority": 8,
+   "storage": "local",
+   "download_path": "D:/Downloads",
+   "library_path": "E:/Media",
+   "monitor_type": "monitor"
+  },
+  {
+   "name": "仅下载",
+   "priority": 9,
+   "download_path": "/downloads/only",
+   "media_type": "movie"
+  },
+  {
+   "name": "仅媒体库",
+   "priority": -1,
+   "library_path": "/library/only",
+   "monitor_type": "monitor",
+   "media_type": "电视剧",
+   "library_type_folder": true
+  }
+ ],
+ "storages": [
+  {
+   "id": "local",
+   "type": "local",
+   "name": "本地",
+   "config": {}
+  },
+  {
+   "id": "nas-alist",
+   "type": "alist",
+   "name": "网盘",
+   "config": {}
+  }
+ ],
+ "media": {
+  "movie_foreign": {
+   "type": "电影",
+   "title": "海上钢琴师",
+   "year": "1998",
+   "category": "外语电影"
+  },
+  "movie_cn": {
+   "type": "电影",
+   "title": "霸王别姬",
+   "year": "1993",
+   "category": "华语电影"
+  },
+  "movie_nocat": {
+   "type": "电影",
+   "title": "无分类"
+  },
+  "movie_typed_cat": {
+   "type": "电影",
+   "title": "合集片",
+   "category": "电影/合集"
+  },
+  "movie_type_only_cat": {
+   "type": "电影",
+   "title": "只有类型",
+   "category": "电影"
+  },
+  "tv_anime": {
+   "type": "电视剧",
+   "title": "葬送的芙莉莲",
+   "category": "动漫/日番"
+  },
+  "tv_cn": {
+   "type": "电视剧",
+   "title": "繁花",
+   "category": "国产剧"
+  },
+  "tv_plain": {
+   "type": "电视剧",
+   "title": "某剧"
+  },
+  "tv_stale": {
+   "type": "电视剧",
+   "title": "旧分类",
+   "category": "停用旧"
+  },
+  "tv_bad_cat": {
+   "type": "电视剧",
+   "title": "坏分类",
+   "category": "../x"
+  },
+  "collection": {
+   "type": "系列",
+   "title": "合集"
+  },
+  "unknown_type": {
+   "title": "无类型"
+  },
+  "none": null
+ },
+ "media_type": [
+  {
+   "value": "电影",
+   "result": "电影"
+  },
+  {
+   "value": "电视剧",
+   "result": "电视剧"
+  },
+  {
+   "value": "movie",
+   "result": "电影"
+  },
+  {
+   "value": " TV ",
+   "result": "电视剧"
+  },
+  {
+   "value": "tv",
+   "result": "电视剧"
+  },
+  {
+   "value": "系列",
+   "result": null
+  },
+  {
+   "value": "未知",
+   "result": null
+  },
+  {
+   "value": "",
+   "result": null
+  },
+  {
+   "value": null,
+   "result": null
+  },
+  {
+   "value": "动漫",
+   "result": null
+  },
+  {
+   "value": "Movie",
+   "result": "电影"
+  }
+ ],
+ "resolve": [
+  {
+   "path_snapshot": null,
+   "result": {
+    "category_id": null,
+    "path": [],
+    "state": "missing",
+    "policy_revision": 0,
+    "message": null,
+    "requested": false,
+    "usable": false,
+    "stable": false,
+    "downgraded": false
+   }
+  },
+  {
+   "path_snapshot": "",
+   "result": {
+    "category_id": null,
+    "path": [],
+    "state": "missing",
+    "policy_revision": 0,
+    "message": null,
+    "requested": false,
+    "usable": false,
+    "stable": false,
+    "downgraded": false
+   }
+  },
+  {
+   "path_snapshot": "外语电影",
+   "result": {
+    "category_id": null,
+    "path": [
+     "外语电影"
+    ],
+    "state": "legacy",
+    "policy_revision": 0,
+    "message": null,
+    "requested": true,
+    "usable": true,
+    "stable": false,
+    "downgraded": false
+   }
+  },
+  {
+   "path_snapshot": " 动漫 / 日番 ",
+   "result": {
+    "category_id": null,
+    "path": [
+     "动漫",
+     "日番"
+    ],
+    "state": "legacy",
+    "policy_revision": 0,
+    "message": null,
+    "requested": true,
+    "usable": true,
+    "stable": false,
+    "downgraded": false
+   }
+  },
+  {
+   "path_snapshot": [
+    "动漫",
+    " 日番"
+   ],
+   "result": {
+    "category_id": null,
+    "path": [
+     "动漫",
+     "日番"
+    ],
+    "state": "legacy",
+    "policy_revision": 0,
+    "message": null,
+    "requested": true,
+    "usable": true,
+    "stable": false,
+    "downgraded": false
+   }
+  },
+  {
+   "path_snapshot": "a//b",
+   "result": {
+    "category_id": null,
+    "path": [
+     "a",
+     "b"
+    ],
+    "state": "legacy",
+    "policy_revision": 0,
+    "message": null,
+    "requested": true,
+    "usable": true,
+    "stable": false,
+    "downgraded": false
+   }
+  },
+  {
+   "path_snapshot": "../x",
+   "result": {
+    "category_id": null,
+    "path": [],
+    "state": "invalid_path",
+    "policy_revision": 0,
+    "message": "目录路径段 .. 包含目录穿越或平台非法文件名",
+    "requested": true,
+    "usable": false,
+    "stable": false,
+    "downgraded": true
+   }
+  },
+  {
+   "path_snapshot": "a/CON.txt",
+   "result": {
+    "category_id": null,
+    "path": [],
+    "state": "invalid_path",
+    "policy_revision": 0,
+    "message": "目录路径段 CON.txt 包含目录穿越或平台非法文件名",
+    "requested": true,
+    "usable": false,
+    "stable": false,
+    "downgraded": true
+   }
+  },
+  {
+   "path_snapshot": "a/b./c",
+   "result": {
+    "category_id": null,
+    "path": [],
+    "state": "invalid_path",
+    "policy_revision": 0,
+    "message": "目录路径段 b. 包含目录穿越或平台非法文件名",
+    "requested": true,
+    "usable": false,
+    "stable": false,
+    "downgraded": true
+   }
+  },
+  {
+   "path_snapshot": "a:b",
+   "result": {
+    "category_id": null,
+    "path": [],
+    "state": "invalid_path",
+    "policy_revision": 0,
+    "message": "目录路径段 a:b 包含目录穿越或平台非法文件名",
+    "requested": true,
+    "usable": false,
+    "stable": false,
+    "downgraded": true
+   }
+  },
+  {
+   "path_snapshot": "a/b/c/d/e",
+   "result": {
+    "category_id": null,
+    "path": [],
+    "state": "invalid_path",
+    "policy_revision": 0,
+    "message": "分类目录最多允许 4 级",
+    "requested": true,
+    "usable": false,
+    "stable": false,
+    "downgraded": true
+   }
+  },
+  {
+   "path_snapshot": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "result": {
+    "category_id": null,
+    "path": [],
+    "state": "invalid_path",
+    "policy_revision": 0,
+    "message": "目录路径段最多允许 64 个字符",
+    "requested": true,
+    "usable": false,
+    "stable": false,
+    "downgraded": true
+   }
+  },
+  {
+   "path_snapshot": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy/yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy/yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy/yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy/z",
+   "result": {
+    "category_id": null,
+    "path": [],
+    "state": "invalid_path",
+    "policy_revision": 0,
+    "message": "分类目录最多允许 4 级",
+    "requested": true,
+    "usable": false,
+    "stable": false,
+    "downgraded": true
+   }
+  },
+  {
+   "path_snapshot": [
+    "ok",
+    3
+   ],
+   "result": {
+    "category_id": null,
+    "path": [],
+    "state": "invalid_path",
+    "policy_revision": 0,
+    "message": "目录路径段必须是字符串",
+    "requested": true,
+    "usable": false,
+    "stable": false,
+    "downgraded": true
+   }
+  },
+  {
+   "category_id": "movie-foreign",
+   "result": {
+    "category_id": "movie-foreign",
+    "path": [
+     "外语电影"
+    ],
+    "state": "resolved",
+    "policy_revision": 7,
+    "message": null,
+    "requested": true,
+    "usable": true,
+    "stable": true,
+    "downgraded": false
+   }
+  },
+  {
+   "category_id": " movie-foreign ",
+   "media_type": "电影",
+   "result": {
+    "category_id": "movie-foreign",
+    "path": [
+     "外语电影"
+    ],
+    "state": "resolved",
+    "policy_revision": 7,
+    "message": null,
+    "requested": true,
+    "usable": true,
+    "stable": true,
+    "downgraded": false
+   }
+  },
+  {
+   "category_id": "movie-foreign",
+   "media_type": "tv",
+   "result": {
+    "category_id": "movie-foreign",
+    "path": [],
+    "state": "media_type_mismatch",
+    "policy_revision": 7,
+    "message": "分类 movie-foreign 属于 电影，与 电视剧 不一致，已降级为兼容路径快照",
+    "requested": true,
+    "usable": false,
+    "stable": false,
+    "downgraded": true
+   }
+  },
+  {
+   "category_id": "movie-foreign",
+   "media_type": "电视剧",
+   "path_snapshot": "旧路径",
+   "result": {
+    "category_id": "movie-foreign",
+    "path": [
+     "旧路径"
+    ],
+    "state": "media_type_mismatch",
+    "policy_revision": 7,
+    "message": "分类 movie-foreign 属于 电影，与 电视剧 不一致，已降级为兼容路径快照",
+    "requested": true,
+    "usable": true,
+    "stable": false,
+    "downgraded": true
+   }
+  },
+  {
+   "category_id": "missing-id",
+   "path_snapshot": "兼容",
+   "result": {
+    "category_id": "missing-id",
+    "path": [
+     "兼容"
+    ],
+    "state": "category_missing",
+    "policy_revision": 7,
+    "message": "分类 missing-id 已删除或不存在，已降级为兼容路径快照",
+    "requested": true,
+    "usable": true,
+    "stable": false,
+    "downgraded": true
+   }
+  },
+  {
+   "category_id": "missing-id",
+   "result": {
+    "category_id": "missing-id",
+    "path": [],
+    "state": "category_missing",
+    "policy_revision": 7,
+    "message": "分类 missing-id 已删除或不存在，已降级为兼容路径快照",
+    "requested": true,
+    "usable": false,
+    "stable": false,
+    "downgraded": true
+   }
+  },
+  {
+   "category_id": "tv-off",
+   "path_snapshot": "停用旧",
+   "result": {
+    "category_id": "tv-off",
+    "path": [
+     "停用旧"
+    ],
+    "state": "category_disabled",
+    "policy_revision": 7,
+    "message": "分类 tv-off 已禁用，已降级为兼容路径快照",
+    "requested": true,
+    "usable": true,
+    "stable": false,
+    "downgraded": true
+   }
+  },
+  {
+   "category_id": "tv-bad",
+   "result": {
+    "category_id": "tv-bad",
+    "path": [],
+    "state": "invalid_path",
+    "policy_revision": 7,
+    "message": "分类 tv-bad 的当前路径无效：目录路径段 .. 包含目录穿越或平台非法文件名",
+    "requested": true,
+    "usable": false,
+    "stable": false,
+    "downgraded": true
+   }
+  },
+  {
+   "category_id": "tv-bad",
+   "path_snapshot": "../bad",
+   "result": {
+    "category_id": "tv-bad",
+    "path": [],
+    "state": "invalid_path",
+    "policy_revision": 7,
+    "message": "分类 tv-bad 的当前路径无效：目录路径段 .. 包含目录穿越或平台非法文件名；路径快照无效：目录路径段 .. 包含目录穿越或平台非法文件名",
+    "requested": true,
+    "usable": false,
+    "stable": false,
+    "downgraded": true
+   }
+  },
+  {
+   "category_id": "anime-jp",
+   "media_type": "未知",
+   "result": {
+    "category_id": "anime-jp",
+    "path": [
+     "动漫",
+     "日番"
+    ],
+    "state": "resolved",
+    "policy_revision": 7,
+    "message": null,
+    "requested": true,
+    "usable": true,
+    "stable": true,
+    "downgraded": false
+   }
+  },
+  {
+   "category_id": "anime-jp",
+   "no_policy": true,
+   "result": {
+    "category_id": "anime-jp",
+    "path": [],
+    "state": "policy_unavailable",
+    "policy_revision": 0,
+    "message": "分类策略不可用，已降级为兼容路径快照",
+    "requested": true,
+    "usable": false,
+    "stable": false,
+    "downgraded": true
+   }
+  },
+  {
+   "category_id": "anime-jp",
+   "path_snapshot": "旧",
+   "no_policy": true,
+   "result": {
+    "category_id": "anime-jp",
+    "path": [
+     "旧"
+    ],
+    "state": "policy_unavailable",
+    "policy_revision": 0,
+    "message": "分类策略不可用，已降级为兼容路径快照",
+    "requested": true,
+    "usable": true,
+    "stable": false,
+    "downgraded": true
+   }
+  }
+ ],
+ "resolve_media": {
+  "movie_foreign": {
+   "category_id": null,
+   "path": [
+    "外语电影"
+   ],
+   "state": "legacy",
+   "policy_revision": 0,
+   "message": null,
+   "requested": true,
+   "usable": true,
+   "stable": false,
+   "downgraded": false
+  },
+  "movie_cn": {
+   "category_id": null,
+   "path": [
+    "华语电影"
+   ],
+   "state": "legacy",
+   "policy_revision": 0,
+   "message": null,
+   "requested": true,
+   "usable": true,
+   "stable": false,
+   "downgraded": false
+  },
+  "movie_nocat": {
+   "category_id": null,
+   "path": [],
+   "state": "missing",
+   "policy_revision": 0,
+   "message": null,
+   "requested": false,
+   "usable": false,
+   "stable": false,
+   "downgraded": false
+  },
+  "movie_typed_cat": {
+   "category_id": null,
+   "path": [
+    "电影",
+    "合集"
+   ],
+   "state": "legacy",
+   "policy_revision": 0,
+   "message": null,
+   "requested": true,
+   "usable": true,
+   "stable": false,
+   "downgraded": false
+  },
+  "movie_type_only_cat": {
+   "category_id": null,
+   "path": [
+    "电影"
+   ],
+   "state": "legacy",
+   "policy_revision": 0,
+   "message": null,
+   "requested": true,
+   "usable": true,
+   "stable": false,
+   "downgraded": false
+  },
+  "tv_anime": {
+   "category_id": null,
+   "path": [
+    "动漫",
+    "日番"
+   ],
+   "state": "legacy",
+   "policy_revision": 0,
+   "message": null,
+   "requested": true,
+   "usable": true,
+   "stable": false,
+   "downgraded": false
+  },
+  "tv_cn": {
+   "category_id": null,
+   "path": [
+    "国产剧"
+   ],
+   "state": "legacy",
+   "policy_revision": 0,
+   "message": null,
+   "requested": true,
+   "usable": true,
+   "stable": false,
+   "downgraded": false
+  },
+  "tv_plain": {
+   "category_id": null,
+   "path": [],
+   "state": "missing",
+   "policy_revision": 0,
+   "message": null,
+   "requested": false,
+   "usable": false,
+   "stable": false,
+   "downgraded": false
+  },
+  "tv_stale": {
+   "category_id": null,
+   "path": [
+    "停用旧"
+   ],
+   "state": "legacy",
+   "policy_revision": 0,
+   "message": null,
+   "requested": true,
+   "usable": true,
+   "stable": false,
+   "downgraded": false
+  },
+  "tv_bad_cat": {
+   "category_id": null,
+   "path": [],
+   "state": "invalid_path",
+   "policy_revision": 0,
+   "message": "目录路径段 .. 包含目录穿越或平台非法文件名",
+   "requested": true,
+   "usable": false,
+   "stable": false,
+   "downgraded": true
+  },
+  "collection": {
+   "category_id": null,
+   "path": [],
+   "state": "missing",
+   "policy_revision": 0,
+   "message": null,
+   "requested": false,
+   "usable": false,
+   "stable": false,
+   "downgraded": false
+  },
+  "unknown_type": {
+   "category_id": null,
+   "path": [],
+   "state": "missing",
+   "policy_revision": 0,
+   "message": null,
+   "requested": false,
+   "usable": false,
+   "stable": false,
+   "downgraded": false
+  },
+  "none": {
+   "category_id": null,
+   "path": [],
+   "state": "missing",
+   "policy_revision": 0,
+   "message": null,
+   "requested": false,
+   "usable": false,
+   "stable": false,
+   "downgraded": false
+  }
+ },
+ "below_media_type": [
+  {
+   "segments": [
+    "电影",
+    "合集"
+   ],
+   "media_type": "电影",
+   "type_folder_enabled": true,
+   "result": [
+    "合集"
+   ]
+  },
+  {
+   "segments": [
+    "电影",
+    "合集"
+   ],
+   "media_type": "电影",
+   "type_folder_enabled": false,
+   "result": [
+    "电影",
+    "合集"
+   ]
+  },
+  {
+   "segments": [
+    "电影"
+   ],
+   "media_type": "movie",
+   "type_folder_enabled": true,
+   "result": []
+  },
+  {
+   "segments": [
+    "电视剧",
+    "国产"
+   ],
+   "media_type": "电影",
+   "type_folder_enabled": true,
+   "result": [
+    "电视剧",
+    "国产"
+   ]
+  },
+  {
+   "segments": [
+    "外语电影"
+   ],
+   "media_type": null,
+   "type_folder_enabled": true,
+   "result": [
+    "外语电影"
+   ]
+  },
+  {
+   "segments": [],
+   "media_type": "电影",
+   "type_folder_enabled": true,
+   "result": {
+    "error": "ValueError",
+    "message": "分类目录路径不能为空"
+   }
+  },
+  {
+   "segments": [
+    ".."
+   ],
+   "media_type": "电影",
+   "type_folder_enabled": true,
+   "result": {
+    "error": "ValueError",
+    "message": "目录路径段 .. 包含目录穿越或平台非法文件名"
+   }
+  }
+ ],
+ "media_root": [
+  {
+   "format": "{{title}}{% if year %} ({{year}}){% endif %}/{{title}}{% if year %} ({{year}}){% endif %}{% if part %}-{{part}}{% endif %}{% if videoFormat %} - {{videoFormat}}{% endif %}{{fileExt}}",
+   "path": "海上钢琴师 (1998)/海上钢琴师 (1998) - 1080p.mkv",
+   "result": "海上钢琴师 (1998)"
+  },
+  {
+   "format": "{{title}}{% if year %} ({{year}}){% endif %}/Season {{season}}/{{title}} - {{season_episode}}{% if part %}-{{part}}{% endif %}{% if episode %} - 第 {{episode}} 集{% endif %}{{fileExt}}",
+   "path": "绝命毒师 (2008)/Season 2/绝命毒师 - S02E03 - 第 3 集.mkv",
+   "result": "绝命毒师 (2008)"
+  },
+  {
+   "format": "{{title}}/{{title}}{{fileExt}}",
+   "path": "a/b.mkv",
+   "result": "a"
+  },
+  {
+   "format": "{{year}}/{{title}} ({{year}})/{{title}}{{fileExt}}",
+   "path": "1998/海上钢琴师 (1998)/海上钢琴师.mkv",
+   "result": "1998/海上钢琴师 (1998)"
+  },
+  {
+   "format": "{{category}}/{{title}}/Season {{season}}/{{title}} {{season_episode}}{{fileExt}}",
+   "path": "动漫/日番/芙莉莲/Season 1/芙莉莲 S01E05.mp4",
+   "result": "动漫/日番/芙莉莲"
+  },
+  {
+   "format": "{{title}} {{season_fmt}}/{{title}} {{season_episode}}{{fileExt}}",
+   "path": "X S01/X S01E01.mkv",
+   "result": "X S01"
+  },
+  {
+   "format": "{{title}}{{fileExt}}",
+   "path": "x.mkv",
+   "result": "."
+  },
+  {
+   "format": "Movies/{{title}}{{fileExt}}",
+   "path": "Movies/x.mkv",
+   "result": "Movies"
+  },
+  {
+   "format": "{{videoFormat}}/{{title}}/{{title}}{{fileExt}}",
+   "path": "1080p/x/x.mkv",
+   "result": "1080p/x"
+  },
+  {
+   "format": "{{title}}/{{title}}/{{title}}{{fileExt}}",
+   "path": "a/b.mkv",
+   "result": "a"
+  },
+  {
+   "format": "{{title}}/{{title}}{{fileExt}}",
+   "path": "x.mkv",
+   "result": "."
+  },
+  {
+   "format": "",
+   "path": "x.mkv",
+   "result": null
+  },
+  {
+   "format": "{{ title }}/{{ season }}/{{ title }}{{fileExt}}",
+   "path": "t/1/t.mkv",
+   "result": "t"
+  },
+  {
+   "format": "{{title}}{% if year %} ({{year}}){% endif %}/{{title_year}}/{{title}}{{fileExt}}",
+   "path": "a (1)/b/c.mkv",
+   "result": "a (1)/b"
+  }
+ ],
+ "library_path": [
+  {
+   "directory": 0,
+   "media": "movie_foreign",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/movies/电影/外语电影",
+   "dest_dir": "/library/movies/电影/外语电影"
+  },
+  {
+   "directory": 0,
+   "media": "movie_foreign",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/library/movies/电影/外语电影",
+   "dest_dir": "/library/movies/电影/外语电影"
+  },
+  {
+   "directory": 0,
+   "media": "movie_foreign",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/library/movies/外语电影",
+   "dest_dir": "/library/movies/外语电影"
+  },
+  {
+   "directory": 0,
+   "media": "movie_foreign",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/library/movies/电影",
+   "dest_dir": "/library/movies/电影"
+  },
+  {
+   "directory": 0,
+   "media": "movie_cn",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/movies/电影/外语电影",
+   "dest_dir": "/library/movies/电影/外语电影"
+  },
+  {
+   "directory": 0,
+   "media": "movie_cn",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/library/movies/电影/外语电影",
+   "dest_dir": "/library/movies/电影/外语电影"
+  },
+  {
+   "directory": 0,
+   "media": "movie_cn",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/library/movies/外语电影",
+   "dest_dir": "/library/movies/外语电影"
+  },
+  {
+   "directory": 0,
+   "media": "movie_cn",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/library/movies/电影",
+   "dest_dir": "/library/movies/电影"
+  },
+  {
+   "directory": 0,
+   "media": "movie_nocat",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/movies/电影/外语电影",
+   "dest_dir": "/library/movies/电影/外语电影"
+  },
+  {
+   "directory": 0,
+   "media": "movie_nocat",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/library/movies/电影/外语电影",
+   "dest_dir": "/library/movies/电影/外语电影"
+  },
+  {
+   "directory": 0,
+   "media": "movie_nocat",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/library/movies/外语电影",
+   "dest_dir": "/library/movies/外语电影"
+  },
+  {
+   "directory": 0,
+   "media": "movie_nocat",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/library/movies/电影",
+   "dest_dir": "/library/movies/电影"
+  },
+  {
+   "directory": 0,
+   "media": "movie_typed_cat",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/movies/电影/外语电影",
+   "dest_dir": "/library/movies/电影/外语电影"
+  },
+  {
+   "directory": 0,
+   "media": "movie_typed_cat",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/library/movies/电影/外语电影",
+   "dest_dir": "/library/movies/电影/外语电影"
+  },
+  {
+   "directory": 0,
+   "media": "movie_typed_cat",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/library/movies/外语电影",
+   "dest_dir": "/library/movies/外语电影"
+  },
+  {
+   "directory": 0,
+   "media": "movie_typed_cat",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/library/movies/电影",
+   "dest_dir": "/library/movies/电影"
+  },
+  {
+   "directory": 0,
+   "media": "movie_type_only_cat",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/movies/电影/外语电影",
+   "dest_dir": "/library/movies/电影/外语电影"
+  },
+  {
+   "directory": 0,
+   "media": "movie_type_only_cat",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/library/movies/电影/外语电影",
+   "dest_dir": "/library/movies/电影/外语电影"
+  },
+  {
+   "directory": 0,
+   "media": "movie_type_only_cat",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/library/movies/外语电影",
+   "dest_dir": "/library/movies/外语电影"
+  },
+  {
+   "directory": 0,
+   "media": "movie_type_only_cat",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/library/movies/电影",
+   "dest_dir": "/library/movies/电影"
+  },
+  {
+   "directory": 0,
+   "media": "tv_anime",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/movies/电影/外语电影",
+   "dest_dir": "/library/movies/电影/外语电影"
+  },
+  {
+   "directory": 0,
+   "media": "tv_anime",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/library/movies/电影/外语电影",
+   "dest_dir": "/library/movies/电影/外语电影"
+  },
+  {
+   "directory": 0,
+   "media": "tv_anime",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/library/movies/外语电影",
+   "dest_dir": "/library/movies/外语电影"
+  },
+  {
+   "directory": 0,
+   "media": "tv_anime",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/library/movies/电影",
+   "dest_dir": "/library/movies/电影"
+  },
+  {
+   "directory": 0,
+   "media": "tv_cn",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/movies/电影/外语电影",
+   "dest_dir": "/library/movies/电影/外语电影"
+  },
+  {
+   "directory": 0,
+   "media": "tv_cn",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/library/movies/电影/外语电影",
+   "dest_dir": "/library/movies/电影/外语电影"
+  },
+  {
+   "directory": 0,
+   "media": "tv_cn",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/library/movies/外语电影",
+   "dest_dir": "/library/movies/外语电影"
+  },
+  {
+   "directory": 0,
+   "media": "tv_cn",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/library/movies/电影",
+   "dest_dir": "/library/movies/电影"
+  },
+  {
+   "directory": 0,
+   "media": "tv_plain",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/movies/电影/外语电影",
+   "dest_dir": "/library/movies/电影/外语电影"
+  },
+  {
+   "directory": 0,
+   "media": "tv_plain",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/library/movies/电影/外语电影",
+   "dest_dir": "/library/movies/电影/外语电影"
+  },
+  {
+   "directory": 0,
+   "media": "tv_plain",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/library/movies/外语电影",
+   "dest_dir": "/library/movies/外语电影"
+  },
+  {
+   "directory": 0,
+   "media": "tv_plain",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/library/movies/电影",
+   "dest_dir": "/library/movies/电影"
+  },
+  {
+   "directory": 0,
+   "media": "tv_stale",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/movies/电影/外语电影",
+   "dest_dir": "/library/movies/电影/外语电影"
+  },
+  {
+   "directory": 0,
+   "media": "tv_stale",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/library/movies/电影/外语电影",
+   "dest_dir": "/library/movies/电影/外语电影"
+  },
+  {
+   "directory": 0,
+   "media": "tv_stale",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/library/movies/外语电影",
+   "dest_dir": "/library/movies/外语电影"
+  },
+  {
+   "directory": 0,
+   "media": "tv_stale",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/library/movies/电影",
+   "dest_dir": "/library/movies/电影"
+  },
+  {
+   "directory": 0,
+   "media": "tv_bad_cat",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/movies/电影/外语电影",
+   "dest_dir": "/library/movies/电影/外语电影"
+  },
+  {
+   "directory": 0,
+   "media": "tv_bad_cat",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/library/movies/电影/外语电影",
+   "dest_dir": "/library/movies/电影/外语电影"
+  },
+  {
+   "directory": 0,
+   "media": "tv_bad_cat",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/library/movies/外语电影",
+   "dest_dir": "/library/movies/外语电影"
+  },
+  {
+   "directory": 0,
+   "media": "tv_bad_cat",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/library/movies/电影",
+   "dest_dir": "/library/movies/电影"
+  },
+  {
+   "directory": 0,
+   "media": "collection",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/movies/电影/外语电影",
+   "dest_dir": "/library/movies/电影/外语电影"
+  },
+  {
+   "directory": 0,
+   "media": "collection",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/library/movies/电影/外语电影",
+   "dest_dir": "/library/movies/电影/外语电影"
+  },
+  {
+   "directory": 0,
+   "media": "collection",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/library/movies/外语电影",
+   "dest_dir": "/library/movies/外语电影"
+  },
+  {
+   "directory": 0,
+   "media": "collection",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/library/movies/电影",
+   "dest_dir": "/library/movies/电影"
+  },
+  {
+   "directory": 0,
+   "media": "unknown_type",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/movies/电影/外语电影",
+   "dest_dir": "/library/movies/电影/外语电影"
+  },
+  {
+   "directory": 0,
+   "media": "unknown_type",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/library/movies/电影/外语电影",
+   "dest_dir": "/library/movies/电影/外语电影"
+  },
+  {
+   "directory": 0,
+   "media": "unknown_type",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/library/movies/外语电影",
+   "dest_dir": "/library/movies/外语电影"
+  },
+  {
+   "directory": 0,
+   "media": "unknown_type",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/library/movies/电影",
+   "dest_dir": "/library/movies/电影"
+  },
+  {
+   "directory": 1,
+   "media": "movie_foreign",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/media2/movies/外语电影",
+   "dest_dir": "/media2/movies/外语电影"
+  },
+  {
+   "directory": 1,
+   "media": "movie_cn",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/media2/movies/华语电影",
+   "dest_dir": "/media2/movies/华语电影"
+  },
+  {
+   "directory": 1,
+   "media": "movie_nocat",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/media2/movies",
+   "dest_dir": "/media2/movies"
+  },
+  {
+   "directory": 1,
+   "media": "movie_typed_cat",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/media2/movies/电影/合集",
+   "dest_dir": "/media2/movies/电影/合集"
+  },
+  {
+   "directory": 1,
+   "media": "movie_type_only_cat",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/media2/movies/电影",
+   "dest_dir": "/media2/movies/电影"
+  },
+  {
+   "directory": 1,
+   "media": "tv_anime",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/media2/movies/动漫/日番",
+   "dest_dir": "/media2/movies/动漫/日番"
+  },
+  {
+   "directory": 1,
+   "media": "tv_cn",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/media2/movies/国产剧",
+   "dest_dir": "/media2/movies/国产剧"
+  },
+  {
+   "directory": 1,
+   "media": "tv_plain",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/media2/movies",
+   "dest_dir": "/media2/movies"
+  },
+  {
+   "directory": 1,
+   "media": "tv_stale",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/media2/movies/停用旧",
+   "dest_dir": "/media2/movies/停用旧"
+  },
+  {
+   "directory": 1,
+   "media": "tv_bad_cat",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/media2/movies",
+   "dest_dir": "/media2/movies"
+  },
+  {
+   "directory": 1,
+   "media": "collection",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/media2/movies",
+   "dest_dir": "/media2/movies"
+  },
+  {
+   "directory": 1,
+   "media": "unknown_type",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/media2/movies",
+   "dest_dir": "/media2/movies"
+  },
+  {
+   "directory": 2,
+   "media": "movie_foreign",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/tv/电视剧/外语电影",
+   "dest_dir": "/library/tv/电视剧/外语电影"
+  },
+  {
+   "directory": 2,
+   "media": "movie_foreign",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/library/tv/电视剧/外语电影",
+   "dest_dir": "/library/tv/电视剧/外语电影"
+  },
+  {
+   "directory": 2,
+   "media": "movie_foreign",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/library/tv/外语电影",
+   "dest_dir": "/library/tv/外语电影"
+  },
+  {
+   "directory": 2,
+   "media": "movie_foreign",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/library/tv/电视剧",
+   "dest_dir": "/library/tv/电视剧"
+  },
+  {
+   "directory": 2,
+   "media": "movie_cn",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/tv/电视剧/华语电影",
+   "dest_dir": "/library/tv/电视剧/华语电影"
+  },
+  {
+   "directory": 2,
+   "media": "movie_cn",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/library/tv/电视剧/华语电影",
+   "dest_dir": "/library/tv/电视剧/华语电影"
+  },
+  {
+   "directory": 2,
+   "media": "movie_cn",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/library/tv/华语电影",
+   "dest_dir": "/library/tv/华语电影"
+  },
+  {
+   "directory": 2,
+   "media": "movie_cn",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/library/tv/电视剧",
+   "dest_dir": "/library/tv/电视剧"
+  },
+  {
+   "directory": 2,
+   "media": "movie_nocat",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/tv/电视剧",
+   "dest_dir": "/library/tv/电视剧"
+  },
+  {
+   "directory": 2,
+   "media": "movie_nocat",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/library/tv/电视剧",
+   "dest_dir": "/library/tv/电视剧"
+  },
+  {
+   "directory": 2,
+   "media": "movie_nocat",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/library/tv",
+   "dest_dir": "/library/tv"
+  },
+  {
+   "directory": 2,
+   "media": "movie_nocat",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/library/tv/电视剧",
+   "dest_dir": "/library/tv/电视剧"
+  },
+  {
+   "directory": 2,
+   "media": "movie_typed_cat",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/tv/电视剧/电影/合集",
+   "dest_dir": "/library/tv/电视剧/电影/合集"
+  },
+  {
+   "directory": 2,
+   "media": "movie_typed_cat",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/library/tv/电视剧/电影/合集",
+   "dest_dir": "/library/tv/电视剧/电影/合集"
+  },
+  {
+   "directory": 2,
+   "media": "movie_typed_cat",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/library/tv/电影/合集",
+   "dest_dir": "/library/tv/电影/合集"
+  },
+  {
+   "directory": 2,
+   "media": "movie_typed_cat",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/library/tv/电视剧",
+   "dest_dir": "/library/tv/电视剧"
+  },
+  {
+   "directory": 2,
+   "media": "movie_type_only_cat",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/tv/电视剧/电影",
+   "dest_dir": "/library/tv/电视剧/电影"
+  },
+  {
+   "directory": 2,
+   "media": "movie_type_only_cat",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/library/tv/电视剧/电影",
+   "dest_dir": "/library/tv/电视剧/电影"
+  },
+  {
+   "directory": 2,
+   "media": "movie_type_only_cat",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/library/tv/电影",
+   "dest_dir": "/library/tv/电影"
+  },
+  {
+   "directory": 2,
+   "media": "movie_type_only_cat",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/library/tv/电视剧",
+   "dest_dir": "/library/tv/电视剧"
+  },
+  {
+   "directory": 2,
+   "media": "tv_anime",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/tv/电视剧/动漫/日番",
+   "dest_dir": "/library/tv/电视剧/动漫/日番"
+  },
+  {
+   "directory": 2,
+   "media": "tv_anime",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/library/tv/电视剧/动漫/日番",
+   "dest_dir": "/library/tv/电视剧/动漫/日番"
+  },
+  {
+   "directory": 2,
+   "media": "tv_anime",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/library/tv/动漫/日番",
+   "dest_dir": "/library/tv/动漫/日番"
+  },
+  {
+   "directory": 2,
+   "media": "tv_anime",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/library/tv/电视剧",
+   "dest_dir": "/library/tv/电视剧"
+  },
+  {
+   "directory": 2,
+   "media": "tv_cn",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/tv/电视剧/国产剧",
+   "dest_dir": "/library/tv/电视剧/国产剧"
+  },
+  {
+   "directory": 2,
+   "media": "tv_cn",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/library/tv/电视剧/国产剧",
+   "dest_dir": "/library/tv/电视剧/国产剧"
+  },
+  {
+   "directory": 2,
+   "media": "tv_cn",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/library/tv/国产剧",
+   "dest_dir": "/library/tv/国产剧"
+  },
+  {
+   "directory": 2,
+   "media": "tv_cn",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/library/tv/电视剧",
+   "dest_dir": "/library/tv/电视剧"
+  },
+  {
+   "directory": 2,
+   "media": "tv_plain",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/tv/电视剧",
+   "dest_dir": "/library/tv/电视剧"
+  },
+  {
+   "directory": 2,
+   "media": "tv_plain",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/library/tv/电视剧",
+   "dest_dir": "/library/tv/电视剧"
+  },
+  {
+   "directory": 2,
+   "media": "tv_plain",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/library/tv",
+   "dest_dir": "/library/tv"
+  },
+  {
+   "directory": 2,
+   "media": "tv_plain",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/library/tv/电视剧",
+   "dest_dir": "/library/tv/电视剧"
+  },
+  {
+   "directory": 2,
+   "media": "tv_stale",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/tv/电视剧/停用旧",
+   "dest_dir": "/library/tv/电视剧/停用旧"
+  },
+  {
+   "directory": 2,
+   "media": "tv_stale",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/library/tv/电视剧/停用旧",
+   "dest_dir": "/library/tv/电视剧/停用旧"
+  },
+  {
+   "directory": 2,
+   "media": "tv_stale",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/library/tv/停用旧",
+   "dest_dir": "/library/tv/停用旧"
+  },
+  {
+   "directory": 2,
+   "media": "tv_stale",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/library/tv/电视剧",
+   "dest_dir": "/library/tv/电视剧"
+  },
+  {
+   "directory": 2,
+   "media": "tv_bad_cat",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/tv/电视剧",
+   "dest_dir": "/library/tv/电视剧"
+  },
+  {
+   "directory": 2,
+   "media": "tv_bad_cat",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/library/tv/电视剧",
+   "dest_dir": "/library/tv/电视剧"
+  },
+  {
+   "directory": 2,
+   "media": "tv_bad_cat",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/library/tv",
+   "dest_dir": "/library/tv"
+  },
+  {
+   "directory": 2,
+   "media": "tv_bad_cat",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/library/tv/电视剧",
+   "dest_dir": "/library/tv/电视剧"
+  },
+  {
+   "directory": 2,
+   "media": "collection",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/tv/电视剧",
+   "dest_dir": "/library/tv/电视剧"
+  },
+  {
+   "directory": 2,
+   "media": "collection",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/library/tv/电视剧",
+   "dest_dir": "/library/tv/电视剧"
+  },
+  {
+   "directory": 2,
+   "media": "collection",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/library/tv",
+   "dest_dir": "/library/tv"
+  },
+  {
+   "directory": 2,
+   "media": "collection",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/library/tv/电视剧",
+   "dest_dir": "/library/tv/电视剧"
+  },
+  {
+   "directory": 2,
+   "media": "unknown_type",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/tv/电视剧",
+   "dest_dir": "/library/tv/电视剧"
+  },
+  {
+   "directory": 2,
+   "media": "unknown_type",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/library/tv/电视剧",
+   "dest_dir": "/library/tv/电视剧"
+  },
+  {
+   "directory": 2,
+   "media": "unknown_type",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/library/tv",
+   "dest_dir": "/library/tv"
+  },
+  {
+   "directory": 2,
+   "media": "unknown_type",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/library/tv/电视剧",
+   "dest_dir": "/library/tv/电视剧"
+  },
+  {
+   "directory": 3,
+   "media": "movie_foreign",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/all/电影",
+   "dest_dir": "/library/all/电影"
+  },
+  {
+   "directory": 3,
+   "media": "movie_foreign",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/library/all/电影/外语电影",
+   "dest_dir": "/library/all/电影/外语电影"
+  },
+  {
+   "directory": 3,
+   "media": "movie_foreign",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/library/all/外语电影",
+   "dest_dir": "/library/all/外语电影"
+  },
+  {
+   "directory": 3,
+   "media": "movie_foreign",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/library/all/电影",
+   "dest_dir": "/library/all/电影"
+  },
+  {
+   "directory": 3,
+   "media": "movie_cn",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/all/电影",
+   "dest_dir": "/library/all/电影"
+  },
+  {
+   "directory": 3,
+   "media": "movie_cn",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/library/all/电影/华语电影",
+   "dest_dir": "/library/all/电影/华语电影"
+  },
+  {
+   "directory": 3,
+   "media": "movie_cn",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/library/all/华语电影",
+   "dest_dir": "/library/all/华语电影"
+  },
+  {
+   "directory": 3,
+   "media": "movie_cn",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/library/all/电影",
+   "dest_dir": "/library/all/电影"
+  },
+  {
+   "directory": 3,
+   "media": "movie_nocat",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/all/电影",
+   "dest_dir": "/library/all/电影"
+  },
+  {
+   "directory": 3,
+   "media": "movie_nocat",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/library/all/电影",
+   "dest_dir": "/library/all/电影"
+  },
+  {
+   "directory": 3,
+   "media": "movie_nocat",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/library/all",
+   "dest_dir": "/library/all"
+  },
+  {
+   "directory": 3,
+   "media": "movie_nocat",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/library/all/电影",
+   "dest_dir": "/library/all/电影"
+  },
+  {
+   "directory": 3,
+   "media": "movie_typed_cat",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/all/电影",
+   "dest_dir": "/library/all/电影"
+  },
+  {
+   "directory": 3,
+   "media": "movie_typed_cat",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/library/all/电影/合集",
+   "dest_dir": "/library/all/电影/合集"
+  },
+  {
+   "directory": 3,
+   "media": "movie_typed_cat",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/library/all/电影/合集",
+   "dest_dir": "/library/all/电影/合集"
+  },
+  {
+   "directory": 3,
+   "media": "movie_typed_cat",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/library/all/电影",
+   "dest_dir": "/library/all/电影"
+  },
+  {
+   "directory": 3,
+   "media": "movie_type_only_cat",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/all/电影",
+   "dest_dir": "/library/all/电影"
+  },
+  {
+   "directory": 3,
+   "media": "movie_type_only_cat",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/library/all/电影",
+   "dest_dir": "/library/all/电影"
+  },
+  {
+   "directory": 3,
+   "media": "movie_type_only_cat",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/library/all/电影",
+   "dest_dir": "/library/all/电影"
+  },
+  {
+   "directory": 3,
+   "media": "movie_type_only_cat",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/library/all/电影",
+   "dest_dir": "/library/all/电影"
+  },
+  {
+   "directory": 3,
+   "media": "tv_anime",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/all/电视剧",
+   "dest_dir": "/library/all/电视剧"
+  },
+  {
+   "directory": 3,
+   "media": "tv_anime",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/library/all/电视剧/动漫/日番",
+   "dest_dir": "/library/all/电视剧/动漫/日番"
+  },
+  {
+   "directory": 3,
+   "media": "tv_anime",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/library/all/动漫/日番",
+   "dest_dir": "/library/all/动漫/日番"
+  },
+  {
+   "directory": 3,
+   "media": "tv_anime",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/library/all/电视剧",
+   "dest_dir": "/library/all/电视剧"
+  },
+  {
+   "directory": 3,
+   "media": "tv_cn",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/all/电视剧",
+   "dest_dir": "/library/all/电视剧"
+  },
+  {
+   "directory": 3,
+   "media": "tv_cn",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/library/all/电视剧/国产剧",
+   "dest_dir": "/library/all/电视剧/国产剧"
+  },
+  {
+   "directory": 3,
+   "media": "tv_cn",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/library/all/国产剧",
+   "dest_dir": "/library/all/国产剧"
+  },
+  {
+   "directory": 3,
+   "media": "tv_cn",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/library/all/电视剧",
+   "dest_dir": "/library/all/电视剧"
+  },
+  {
+   "directory": 3,
+   "media": "tv_plain",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/all/电视剧",
+   "dest_dir": "/library/all/电视剧"
+  },
+  {
+   "directory": 3,
+   "media": "tv_plain",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/library/all/电视剧",
+   "dest_dir": "/library/all/电视剧"
+  },
+  {
+   "directory": 3,
+   "media": "tv_plain",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/library/all",
+   "dest_dir": "/library/all"
+  },
+  {
+   "directory": 3,
+   "media": "tv_plain",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/library/all/电视剧",
+   "dest_dir": "/library/all/电视剧"
+  },
+  {
+   "directory": 3,
+   "media": "tv_stale",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/all/电视剧",
+   "dest_dir": "/library/all/电视剧"
+  },
+  {
+   "directory": 3,
+   "media": "tv_stale",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/library/all/电视剧/停用旧",
+   "dest_dir": "/library/all/电视剧/停用旧"
+  },
+  {
+   "directory": 3,
+   "media": "tv_stale",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/library/all/停用旧",
+   "dest_dir": "/library/all/停用旧"
+  },
+  {
+   "directory": 3,
+   "media": "tv_stale",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/library/all/电视剧",
+   "dest_dir": "/library/all/电视剧"
+  },
+  {
+   "directory": 3,
+   "media": "tv_bad_cat",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/all/电视剧",
+   "dest_dir": "/library/all/电视剧"
+  },
+  {
+   "directory": 3,
+   "media": "tv_bad_cat",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/library/all/电视剧",
+   "dest_dir": "/library/all/电视剧"
+  },
+  {
+   "directory": 3,
+   "media": "tv_bad_cat",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/library/all",
+   "dest_dir": "/library/all"
+  },
+  {
+   "directory": 3,
+   "media": "tv_bad_cat",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/library/all/电视剧",
+   "dest_dir": "/library/all/电视剧"
+  },
+  {
+   "directory": 3,
+   "media": "collection",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/all/系列",
+   "dest_dir": "/library/all/系列"
+  },
+  {
+   "directory": 3,
+   "media": "collection",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/library/all/系列",
+   "dest_dir": "/library/all/系列"
+  },
+  {
+   "directory": 3,
+   "media": "collection",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/library/all",
+   "dest_dir": "/library/all"
+  },
+  {
+   "directory": 3,
+   "media": "collection",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/library/all/系列",
+   "dest_dir": "/library/all/系列"
+  },
+  {
+   "directory": 3,
+   "media": "unknown_type",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/all",
+   "dest_dir": "/library/all"
+  },
+  {
+   "directory": 3,
+   "media": "unknown_type",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/library/all",
+   "dest_dir": "/library/all"
+  },
+  {
+   "directory": 3,
+   "media": "unknown_type",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/library/all",
+   "dest_dir": "/library/all"
+  },
+  {
+   "directory": 3,
+   "media": "unknown_type",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/library/all",
+   "dest_dir": "/library/all"
+  },
+  {
+   "directory": 4,
+   "media": "movie_foreign",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/cloud/lib/外语电影",
+   "dest_dir": "/cloud/lib/外语电影"
+  },
+  {
+   "directory": 4,
+   "media": "movie_cn",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/cloud/lib/华语电影",
+   "dest_dir": "/cloud/lib/华语电影"
+  },
+  {
+   "directory": 4,
+   "media": "movie_nocat",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/cloud/lib",
+   "dest_dir": "/cloud/lib"
+  },
+  {
+   "directory": 4,
+   "media": "movie_typed_cat",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/cloud/lib/电影/合集",
+   "dest_dir": "/cloud/lib/电影/合集"
+  },
+  {
+   "directory": 4,
+   "media": "movie_type_only_cat",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/cloud/lib/电影",
+   "dest_dir": "/cloud/lib/电影"
+  },
+  {
+   "directory": 4,
+   "media": "tv_anime",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/cloud/lib/动漫/日番",
+   "dest_dir": "/cloud/lib/动漫/日番"
+  },
+  {
+   "directory": 4,
+   "media": "tv_cn",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/cloud/lib/国产剧",
+   "dest_dir": "/cloud/lib/国产剧"
+  },
+  {
+   "directory": 4,
+   "media": "tv_plain",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/cloud/lib",
+   "dest_dir": "/cloud/lib"
+  },
+  {
+   "directory": 4,
+   "media": "tv_stale",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/cloud/lib/停用旧",
+   "dest_dir": "/cloud/lib/停用旧"
+  },
+  {
+   "directory": 4,
+   "media": "tv_bad_cat",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/cloud/lib",
+   "dest_dir": "/cloud/lib"
+  },
+  {
+   "directory": 4,
+   "media": "collection",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/cloud/lib",
+   "dest_dir": "/cloud/lib"
+  },
+  {
+   "directory": 4,
+   "media": "unknown_type",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/cloud/lib",
+   "dest_dir": "/cloud/lib"
+  },
+  {
+   "directory": 5,
+   "media": "movie_foreign",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/anime/动漫/日番",
+   "dest_dir": "/library/anime/动漫/日番"
+  },
+  {
+   "directory": 5,
+   "media": "movie_cn",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/anime/动漫/日番",
+   "dest_dir": "/library/anime/动漫/日番"
+  },
+  {
+   "directory": 5,
+   "media": "movie_nocat",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/anime/动漫/日番",
+   "dest_dir": "/library/anime/动漫/日番"
+  },
+  {
+   "directory": 5,
+   "media": "movie_typed_cat",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/anime/动漫/日番",
+   "dest_dir": "/library/anime/动漫/日番"
+  },
+  {
+   "directory": 5,
+   "media": "movie_type_only_cat",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/anime/动漫/日番",
+   "dest_dir": "/library/anime/动漫/日番"
+  },
+  {
+   "directory": 5,
+   "media": "tv_anime",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/anime/动漫/日番",
+   "dest_dir": "/library/anime/动漫/日番"
+  },
+  {
+   "directory": 5,
+   "media": "tv_cn",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/anime/动漫/日番",
+   "dest_dir": "/library/anime/动漫/日番"
+  },
+  {
+   "directory": 5,
+   "media": "tv_plain",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/anime/动漫/日番",
+   "dest_dir": "/library/anime/动漫/日番"
+  },
+  {
+   "directory": 5,
+   "media": "tv_stale",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/anime/动漫/日番",
+   "dest_dir": "/library/anime/动漫/日番"
+  },
+  {
+   "directory": 5,
+   "media": "tv_bad_cat",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/anime/动漫/日番",
+   "dest_dir": "/library/anime/动漫/日番"
+  },
+  {
+   "directory": 5,
+   "media": "collection",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/anime/动漫/日番",
+   "dest_dir": "/library/anime/动漫/日番"
+  },
+  {
+   "directory": 5,
+   "media": "unknown_type",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/anime/动漫/日番",
+   "dest_dir": "/library/anime/动漫/日番"
+  },
+  {
+   "directory": 6,
+   "media": "movie_foreign",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/legacy/电影/华语电影",
+   "dest_dir": "/library/legacy/电影/华语电影"
+  },
+  {
+   "directory": 6,
+   "media": "movie_foreign",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/library/legacy/电影/华语电影",
+   "dest_dir": "/library/legacy/电影/华语电影"
+  },
+  {
+   "directory": 6,
+   "media": "movie_foreign",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/library/legacy/华语电影",
+   "dest_dir": "/library/legacy/华语电影"
+  },
+  {
+   "directory": 6,
+   "media": "movie_foreign",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/library/legacy/电影",
+   "dest_dir": "/library/legacy/电影"
+  },
+  {
+   "directory": 6,
+   "media": "movie_cn",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/legacy/电影/华语电影",
+   "dest_dir": "/library/legacy/电影/华语电影"
+  },
+  {
+   "directory": 6,
+   "media": "movie_cn",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/library/legacy/电影/华语电影",
+   "dest_dir": "/library/legacy/电影/华语电影"
+  },
+  {
+   "directory": 6,
+   "media": "movie_cn",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/library/legacy/华语电影",
+   "dest_dir": "/library/legacy/华语电影"
+  },
+  {
+   "directory": 6,
+   "media": "movie_cn",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/library/legacy/电影",
+   "dest_dir": "/library/legacy/电影"
+  },
+  {
+   "directory": 6,
+   "media": "movie_nocat",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/legacy/电影/华语电影",
+   "dest_dir": "/library/legacy/电影/华语电影"
+  },
+  {
+   "directory": 6,
+   "media": "movie_nocat",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/library/legacy/电影/华语电影",
+   "dest_dir": "/library/legacy/电影/华语电影"
+  },
+  {
+   "directory": 6,
+   "media": "movie_nocat",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/library/legacy/华语电影",
+   "dest_dir": "/library/legacy/华语电影"
+  },
+  {
+   "directory": 6,
+   "media": "movie_nocat",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/library/legacy/电影",
+   "dest_dir": "/library/legacy/电影"
+  },
+  {
+   "directory": 6,
+   "media": "movie_typed_cat",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/legacy/电影/华语电影",
+   "dest_dir": "/library/legacy/电影/华语电影"
+  },
+  {
+   "directory": 6,
+   "media": "movie_typed_cat",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/library/legacy/电影/华语电影",
+   "dest_dir": "/library/legacy/电影/华语电影"
+  },
+  {
+   "directory": 6,
+   "media": "movie_typed_cat",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/library/legacy/华语电影",
+   "dest_dir": "/library/legacy/华语电影"
+  },
+  {
+   "directory": 6,
+   "media": "movie_typed_cat",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/library/legacy/电影",
+   "dest_dir": "/library/legacy/电影"
+  },
+  {
+   "directory": 6,
+   "media": "movie_type_only_cat",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/legacy/电影/华语电影",
+   "dest_dir": "/library/legacy/电影/华语电影"
+  },
+  {
+   "directory": 6,
+   "media": "movie_type_only_cat",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/library/legacy/电影/华语电影",
+   "dest_dir": "/library/legacy/电影/华语电影"
+  },
+  {
+   "directory": 6,
+   "media": "movie_type_only_cat",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/library/legacy/华语电影",
+   "dest_dir": "/library/legacy/华语电影"
+  },
+  {
+   "directory": 6,
+   "media": "movie_type_only_cat",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/library/legacy/电影",
+   "dest_dir": "/library/legacy/电影"
+  },
+  {
+   "directory": 6,
+   "media": "tv_anime",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/legacy/电影/华语电影",
+   "dest_dir": "/library/legacy/电影/华语电影"
+  },
+  {
+   "directory": 6,
+   "media": "tv_anime",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/library/legacy/电影/华语电影",
+   "dest_dir": "/library/legacy/电影/华语电影"
+  },
+  {
+   "directory": 6,
+   "media": "tv_anime",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/library/legacy/华语电影",
+   "dest_dir": "/library/legacy/华语电影"
+  },
+  {
+   "directory": 6,
+   "media": "tv_anime",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/library/legacy/电影",
+   "dest_dir": "/library/legacy/电影"
+  },
+  {
+   "directory": 6,
+   "media": "tv_cn",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/legacy/电影/华语电影",
+   "dest_dir": "/library/legacy/电影/华语电影"
+  },
+  {
+   "directory": 6,
+   "media": "tv_cn",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/library/legacy/电影/华语电影",
+   "dest_dir": "/library/legacy/电影/华语电影"
+  },
+  {
+   "directory": 6,
+   "media": "tv_cn",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/library/legacy/华语电影",
+   "dest_dir": "/library/legacy/华语电影"
+  },
+  {
+   "directory": 6,
+   "media": "tv_cn",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/library/legacy/电影",
+   "dest_dir": "/library/legacy/电影"
+  },
+  {
+   "directory": 6,
+   "media": "tv_plain",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/legacy/电影/华语电影",
+   "dest_dir": "/library/legacy/电影/华语电影"
+  },
+  {
+   "directory": 6,
+   "media": "tv_plain",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/library/legacy/电影/华语电影",
+   "dest_dir": "/library/legacy/电影/华语电影"
+  },
+  {
+   "directory": 6,
+   "media": "tv_plain",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/library/legacy/华语电影",
+   "dest_dir": "/library/legacy/华语电影"
+  },
+  {
+   "directory": 6,
+   "media": "tv_plain",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/library/legacy/电影",
+   "dest_dir": "/library/legacy/电影"
+  },
+  {
+   "directory": 6,
+   "media": "tv_stale",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/legacy/电影/华语电影",
+   "dest_dir": "/library/legacy/电影/华语电影"
+  },
+  {
+   "directory": 6,
+   "media": "tv_stale",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/library/legacy/电影/华语电影",
+   "dest_dir": "/library/legacy/电影/华语电影"
+  },
+  {
+   "directory": 6,
+   "media": "tv_stale",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/library/legacy/华语电影",
+   "dest_dir": "/library/legacy/华语电影"
+  },
+  {
+   "directory": 6,
+   "media": "tv_stale",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/library/legacy/电影",
+   "dest_dir": "/library/legacy/电影"
+  },
+  {
+   "directory": 6,
+   "media": "tv_bad_cat",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/legacy/电影/华语电影",
+   "dest_dir": "/library/legacy/电影/华语电影"
+  },
+  {
+   "directory": 6,
+   "media": "tv_bad_cat",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/library/legacy/电影/华语电影",
+   "dest_dir": "/library/legacy/电影/华语电影"
+  },
+  {
+   "directory": 6,
+   "media": "tv_bad_cat",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/library/legacy/华语电影",
+   "dest_dir": "/library/legacy/华语电影"
+  },
+  {
+   "directory": 6,
+   "media": "tv_bad_cat",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/library/legacy/电影",
+   "dest_dir": "/library/legacy/电影"
+  },
+  {
+   "directory": 6,
+   "media": "collection",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/legacy/电影/华语电影",
+   "dest_dir": "/library/legacy/电影/华语电影"
+  },
+  {
+   "directory": 6,
+   "media": "collection",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/library/legacy/电影/华语电影",
+   "dest_dir": "/library/legacy/电影/华语电影"
+  },
+  {
+   "directory": 6,
+   "media": "collection",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/library/legacy/华语电影",
+   "dest_dir": "/library/legacy/华语电影"
+  },
+  {
+   "directory": 6,
+   "media": "collection",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/library/legacy/电影",
+   "dest_dir": "/library/legacy/电影"
+  },
+  {
+   "directory": 6,
+   "media": "unknown_type",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/legacy/电影/华语电影",
+   "dest_dir": "/library/legacy/电影/华语电影"
+  },
+  {
+   "directory": 6,
+   "media": "unknown_type",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/library/legacy/电影/华语电影",
+   "dest_dir": "/library/legacy/电影/华语电影"
+  },
+  {
+   "directory": 6,
+   "media": "unknown_type",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/library/legacy/华语电影",
+   "dest_dir": "/library/legacy/华语电影"
+  },
+  {
+   "directory": 6,
+   "media": "unknown_type",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/library/legacy/电影",
+   "dest_dir": "/library/legacy/电影"
+  },
+  {
+   "directory": 7,
+   "media": "movie_foreign",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/stale/停用旧",
+   "dest_dir": "/library/stale/停用旧"
+  },
+  {
+   "directory": 7,
+   "media": "movie_cn",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/stale/停用旧",
+   "dest_dir": "/library/stale/停用旧"
+  },
+  {
+   "directory": 7,
+   "media": "movie_nocat",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/stale/停用旧",
+   "dest_dir": "/library/stale/停用旧"
+  },
+  {
+   "directory": 7,
+   "media": "movie_typed_cat",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/stale/停用旧",
+   "dest_dir": "/library/stale/停用旧"
+  },
+  {
+   "directory": 7,
+   "media": "movie_type_only_cat",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/stale/停用旧",
+   "dest_dir": "/library/stale/停用旧"
+  },
+  {
+   "directory": 7,
+   "media": "tv_anime",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/stale/停用旧",
+   "dest_dir": "/library/stale/停用旧"
+  },
+  {
+   "directory": 7,
+   "media": "tv_cn",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/stale/停用旧",
+   "dest_dir": "/library/stale/停用旧"
+  },
+  {
+   "directory": 7,
+   "media": "tv_plain",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/stale/停用旧",
+   "dest_dir": "/library/stale/停用旧"
+  },
+  {
+   "directory": 7,
+   "media": "tv_stale",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/stale/停用旧",
+   "dest_dir": "/library/stale/停用旧"
+  },
+  {
+   "directory": 7,
+   "media": "tv_bad_cat",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/stale/停用旧",
+   "dest_dir": "/library/stale/停用旧"
+  },
+  {
+   "directory": 7,
+   "media": "collection",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/stale/停用旧",
+   "dest_dir": "/library/stale/停用旧"
+  },
+  {
+   "directory": 7,
+   "media": "unknown_type",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/stale/停用旧",
+   "dest_dir": "/library/stale/停用旧"
+  },
+  {
+   "directory": 8,
+   "media": "movie_foreign",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "E:/Media",
+   "dest_dir": "E:/Media"
+  },
+  {
+   "directory": 8,
+   "media": "movie_cn",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "E:/Media",
+   "dest_dir": "E:/Media"
+  },
+  {
+   "directory": 8,
+   "media": "movie_nocat",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "E:/Media",
+   "dest_dir": "E:/Media"
+  },
+  {
+   "directory": 8,
+   "media": "movie_typed_cat",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "E:/Media",
+   "dest_dir": "E:/Media"
+  },
+  {
+   "directory": 8,
+   "media": "movie_type_only_cat",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "E:/Media",
+   "dest_dir": "E:/Media"
+  },
+  {
+   "directory": 8,
+   "media": "tv_anime",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "E:/Media",
+   "dest_dir": "E:/Media"
+  },
+  {
+   "directory": 8,
+   "media": "tv_cn",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "E:/Media",
+   "dest_dir": "E:/Media"
+  },
+  {
+   "directory": 8,
+   "media": "tv_plain",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "E:/Media",
+   "dest_dir": "E:/Media"
+  },
+  {
+   "directory": 8,
+   "media": "tv_stale",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "E:/Media",
+   "dest_dir": "E:/Media"
+  },
+  {
+   "directory": 8,
+   "media": "tv_bad_cat",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "E:/Media",
+   "dest_dir": "E:/Media"
+  },
+  {
+   "directory": 8,
+   "media": "collection",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "E:/Media",
+   "dest_dir": "E:/Media"
+  },
+  {
+   "directory": 8,
+   "media": "unknown_type",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "E:/Media",
+   "dest_dir": "E:/Media"
+  },
+  {
+   "directory": 9,
+   "media": "movie_foreign",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": {
+    "error": "ValueError",
+    "message": "媒体库目录路径为空"
+   },
+   "dest_dir": {
+    "error": "ValueError",
+    "message": "媒体库目录路径为空"
+   }
+  },
+  {
+   "directory": 9,
+   "media": "movie_cn",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": {
+    "error": "ValueError",
+    "message": "媒体库目录路径为空"
+   },
+   "dest_dir": {
+    "error": "ValueError",
+    "message": "媒体库目录路径为空"
+   }
+  },
+  {
+   "directory": 9,
+   "media": "movie_nocat",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": {
+    "error": "ValueError",
+    "message": "媒体库目录路径为空"
+   },
+   "dest_dir": {
+    "error": "ValueError",
+    "message": "媒体库目录路径为空"
+   }
+  },
+  {
+   "directory": 9,
+   "media": "movie_typed_cat",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": {
+    "error": "ValueError",
+    "message": "媒体库目录路径为空"
+   },
+   "dest_dir": {
+    "error": "ValueError",
+    "message": "媒体库目录路径为空"
+   }
+  },
+  {
+   "directory": 9,
+   "media": "movie_type_only_cat",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": {
+    "error": "ValueError",
+    "message": "媒体库目录路径为空"
+   },
+   "dest_dir": {
+    "error": "ValueError",
+    "message": "媒体库目录路径为空"
+   }
+  },
+  {
+   "directory": 9,
+   "media": "tv_anime",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": {
+    "error": "ValueError",
+    "message": "媒体库目录路径为空"
+   },
+   "dest_dir": {
+    "error": "ValueError",
+    "message": "媒体库目录路径为空"
+   }
+  },
+  {
+   "directory": 9,
+   "media": "tv_cn",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": {
+    "error": "ValueError",
+    "message": "媒体库目录路径为空"
+   },
+   "dest_dir": {
+    "error": "ValueError",
+    "message": "媒体库目录路径为空"
+   }
+  },
+  {
+   "directory": 9,
+   "media": "tv_plain",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": {
+    "error": "ValueError",
+    "message": "媒体库目录路径为空"
+   },
+   "dest_dir": {
+    "error": "ValueError",
+    "message": "媒体库目录路径为空"
+   }
+  },
+  {
+   "directory": 9,
+   "media": "tv_stale",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": {
+    "error": "ValueError",
+    "message": "媒体库目录路径为空"
+   },
+   "dest_dir": {
+    "error": "ValueError",
+    "message": "媒体库目录路径为空"
+   }
+  },
+  {
+   "directory": 9,
+   "media": "tv_bad_cat",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": {
+    "error": "ValueError",
+    "message": "媒体库目录路径为空"
+   },
+   "dest_dir": {
+    "error": "ValueError",
+    "message": "媒体库目录路径为空"
+   }
+  },
+  {
+   "directory": 9,
+   "media": "collection",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": {
+    "error": "ValueError",
+    "message": "媒体库目录路径为空"
+   },
+   "dest_dir": {
+    "error": "ValueError",
+    "message": "媒体库目录路径为空"
+   }
+  },
+  {
+   "directory": 9,
+   "media": "unknown_type",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": {
+    "error": "ValueError",
+    "message": "媒体库目录路径为空"
+   },
+   "dest_dir": {
+    "error": "ValueError",
+    "message": "媒体库目录路径为空"
+   }
+  },
+  {
+   "directory": 10,
+   "media": "movie_foreign",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/only/电视剧",
+   "dest_dir": "/library/only/电视剧"
+  },
+  {
+   "directory": 10,
+   "media": "movie_cn",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/only/电视剧",
+   "dest_dir": "/library/only/电视剧"
+  },
+  {
+   "directory": 10,
+   "media": "movie_nocat",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/only/电视剧",
+   "dest_dir": "/library/only/电视剧"
+  },
+  {
+   "directory": 10,
+   "media": "movie_typed_cat",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/only/电视剧",
+   "dest_dir": "/library/only/电视剧"
+  },
+  {
+   "directory": 10,
+   "media": "movie_type_only_cat",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/only/电视剧",
+   "dest_dir": "/library/only/电视剧"
+  },
+  {
+   "directory": 10,
+   "media": "tv_anime",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/only/电视剧",
+   "dest_dir": "/library/only/电视剧"
+  },
+  {
+   "directory": 10,
+   "media": "tv_cn",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/only/电视剧",
+   "dest_dir": "/library/only/电视剧"
+  },
+  {
+   "directory": 10,
+   "media": "tv_plain",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/only/电视剧",
+   "dest_dir": "/library/only/电视剧"
+  },
+  {
+   "directory": 10,
+   "media": "tv_stale",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/only/电视剧",
+   "dest_dir": "/library/only/电视剧"
+  },
+  {
+   "directory": 10,
+   "media": "tv_bad_cat",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/only/电视剧",
+   "dest_dir": "/library/only/电视剧"
+  },
+  {
+   "directory": 10,
+   "media": "collection",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/only/电视剧",
+   "dest_dir": "/library/only/电视剧"
+  },
+  {
+   "directory": 10,
+   "media": "unknown_type",
+   "need_type_folder": null,
+   "need_category_folder": null,
+   "result": "/library/only/电视剧",
+   "dest_dir": "/library/only/电视剧"
+  }
+ ],
+ "download_path": [
+  {
+   "directory": 0,
+   "media": "movie_foreign",
+   "result": "/downloads/movies"
+  },
+  {
+   "directory": 0,
+   "media": "movie_cn",
+   "result": "/downloads/movies"
+  },
+  {
+   "directory": 0,
+   "media": "movie_nocat",
+   "result": "/downloads/movies"
+  },
+  {
+   "directory": 0,
+   "media": "movie_typed_cat",
+   "result": "/downloads/movies"
+  },
+  {
+   "directory": 0,
+   "media": "movie_type_only_cat",
+   "result": "/downloads/movies"
+  },
+  {
+   "directory": 0,
+   "media": "tv_anime",
+   "result": "/downloads/movies"
+  },
+  {
+   "directory": 0,
+   "media": "tv_cn",
+   "result": "/downloads/movies"
+  },
+  {
+   "directory": 0,
+   "media": "tv_plain",
+   "result": "/downloads/movies"
+  },
+  {
+   "directory": 0,
+   "media": "tv_stale",
+   "result": "/downloads/movies"
+  },
+  {
+   "directory": 0,
+   "media": "tv_bad_cat",
+   "result": "/downloads/movies"
+  },
+  {
+   "directory": 0,
+   "media": "collection",
+   "result": "/downloads/movies"
+  },
+  {
+   "directory": 0,
+   "media": "unknown_type",
+   "result": "/downloads/movies"
+  },
+  {
+   "directory": 1,
+   "media": "movie_foreign",
+   "result": "/downloads/movies"
+  },
+  {
+   "directory": 1,
+   "media": "movie_cn",
+   "result": "/downloads/movies"
+  },
+  {
+   "directory": 1,
+   "media": "movie_nocat",
+   "result": "/downloads/movies"
+  },
+  {
+   "directory": 1,
+   "media": "movie_typed_cat",
+   "result": "/downloads/movies"
+  },
+  {
+   "directory": 1,
+   "media": "movie_type_only_cat",
+   "result": "/downloads/movies"
+  },
+  {
+   "directory": 1,
+   "media": "tv_anime",
+   "result": "/downloads/movies"
+  },
+  {
+   "directory": 1,
+   "media": "tv_cn",
+   "result": "/downloads/movies"
+  },
+  {
+   "directory": 1,
+   "media": "tv_plain",
+   "result": "/downloads/movies"
+  },
+  {
+   "directory": 1,
+   "media": "tv_stale",
+   "result": "/downloads/movies"
+  },
+  {
+   "directory": 1,
+   "media": "tv_bad_cat",
+   "result": "/downloads/movies"
+  },
+  {
+   "directory": 1,
+   "media": "collection",
+   "result": "/downloads/movies"
+  },
+  {
+   "directory": 1,
+   "media": "unknown_type",
+   "result": "/downloads/movies"
+  },
+  {
+   "directory": 2,
+   "media": "movie_foreign",
+   "result": "/downloads/tv/外语电影"
+  },
+  {
+   "directory": 2,
+   "media": "movie_cn",
+   "result": "/downloads/tv/华语电影"
+  },
+  {
+   "directory": 2,
+   "media": "movie_nocat",
+   "result": "/downloads/tv"
+  },
+  {
+   "directory": 2,
+   "media": "movie_typed_cat",
+   "result": "/downloads/tv/电影/合集"
+  },
+  {
+   "directory": 2,
+   "media": "movie_type_only_cat",
+   "result": "/downloads/tv/电影"
+  },
+  {
+   "directory": 2,
+   "media": "tv_anime",
+   "result": "/downloads/tv/动漫/日番"
+  },
+  {
+   "directory": 2,
+   "media": "tv_cn",
+   "result": "/downloads/tv/国产剧"
+  },
+  {
+   "directory": 2,
+   "media": "tv_plain",
+   "result": "/downloads/tv"
+  },
+  {
+   "directory": 2,
+   "media": "tv_stale",
+   "result": "/downloads/tv/停用旧"
+  },
+  {
+   "directory": 2,
+   "media": "tv_bad_cat",
+   "result": "/downloads/tv"
+  },
+  {
+   "directory": 2,
+   "media": "collection",
+   "result": "/downloads/tv"
+  },
+  {
+   "directory": 2,
+   "media": "unknown_type",
+   "result": "/downloads/tv"
+  },
+  {
+   "directory": 3,
+   "media": "movie_foreign",
+   "result": "/downloads/电影/外语电影"
+  },
+  {
+   "directory": 3,
+   "media": "movie_cn",
+   "result": "/downloads/电影/华语电影"
+  },
+  {
+   "directory": 3,
+   "media": "movie_nocat",
+   "result": "/downloads/电影"
+  },
+  {
+   "directory": 3,
+   "media": "movie_typed_cat",
+   "result": "/downloads/电影/合集"
+  },
+  {
+   "directory": 3,
+   "media": "movie_type_only_cat",
+   "result": "/downloads/电影"
+  },
+  {
+   "directory": 3,
+   "media": "tv_anime",
+   "result": "/downloads/电视剧/动漫/日番"
+  },
+  {
+   "directory": 3,
+   "media": "tv_cn",
+   "result": "/downloads/电视剧/国产剧"
+  },
+  {
+   "directory": 3,
+   "media": "tv_plain",
+   "result": "/downloads/电视剧"
+  },
+  {
+   "directory": 3,
+   "media": "tv_stale",
+   "result": "/downloads/电视剧/停用旧"
+  },
+  {
+   "directory": 3,
+   "media": "tv_bad_cat",
+   "result": "/downloads/电视剧"
+  },
+  {
+   "directory": 3,
+   "media": "collection",
+   "result": "/downloads/系列"
+  },
+  {
+   "directory": 3,
+   "media": "unknown_type",
+   "result": "/downloads/未知"
+  },
+  {
+   "directory": 4,
+   "media": "movie_foreign",
+   "result": "/cloud/dl"
+  },
+  {
+   "directory": 4,
+   "media": "movie_cn",
+   "result": "/cloud/dl"
+  },
+  {
+   "directory": 4,
+   "media": "movie_nocat",
+   "result": "/cloud/dl"
+  },
+  {
+   "directory": 4,
+   "media": "movie_typed_cat",
+   "result": "/cloud/dl"
+  },
+  {
+   "directory": 4,
+   "media": "movie_type_only_cat",
+   "result": "/cloud/dl"
+  },
+  {
+   "directory": 4,
+   "media": "tv_anime",
+   "result": "/cloud/dl"
+  },
+  {
+   "directory": 4,
+   "media": "tv_cn",
+   "result": "/cloud/dl"
+  },
+  {
+   "directory": 4,
+   "media": "tv_plain",
+   "result": "/cloud/dl"
+  },
+  {
+   "directory": 4,
+   "media": "tv_stale",
+   "result": "/cloud/dl"
+  },
+  {
+   "directory": 4,
+   "media": "tv_bad_cat",
+   "result": "/cloud/dl"
+  },
+  {
+   "directory": 4,
+   "media": "collection",
+   "result": "/cloud/dl"
+  },
+  {
+   "directory": 4,
+   "media": "unknown_type",
+   "result": "/cloud/dl"
+  },
+  {
+   "directory": 5,
+   "media": "movie_foreign",
+   "result": "/downloads/anime"
+  },
+  {
+   "directory": 5,
+   "media": "movie_cn",
+   "result": "/downloads/anime"
+  },
+  {
+   "directory": 5,
+   "media": "movie_nocat",
+   "result": "/downloads/anime"
+  },
+  {
+   "directory": 5,
+   "media": "movie_typed_cat",
+   "result": "/downloads/anime"
+  },
+  {
+   "directory": 5,
+   "media": "movie_type_only_cat",
+   "result": "/downloads/anime"
+  },
+  {
+   "directory": 5,
+   "media": "tv_anime",
+   "result": "/downloads/anime"
+  },
+  {
+   "directory": 5,
+   "media": "tv_cn",
+   "result": "/downloads/anime"
+  },
+  {
+   "directory": 5,
+   "media": "tv_plain",
+   "result": "/downloads/anime"
+  },
+  {
+   "directory": 5,
+   "media": "tv_stale",
+   "result": "/downloads/anime"
+  },
+  {
+   "directory": 5,
+   "media": "tv_bad_cat",
+   "result": "/downloads/anime"
+  },
+  {
+   "directory": 5,
+   "media": "collection",
+   "result": "/downloads/anime"
+  },
+  {
+   "directory": 5,
+   "media": "unknown_type",
+   "result": "/downloads/anime"
+  },
+  {
+   "directory": 6,
+   "media": "movie_foreign",
+   "result": "/downloads/legacy"
+  },
+  {
+   "directory": 6,
+   "media": "movie_cn",
+   "result": "/downloads/legacy"
+  },
+  {
+   "directory": 6,
+   "media": "movie_nocat",
+   "result": "/downloads/legacy"
+  },
+  {
+   "directory": 6,
+   "media": "movie_typed_cat",
+   "result": "/downloads/legacy"
+  },
+  {
+   "directory": 6,
+   "media": "movie_type_only_cat",
+   "result": "/downloads/legacy"
+  },
+  {
+   "directory": 6,
+   "media": "tv_anime",
+   "result": "/downloads/legacy"
+  },
+  {
+   "directory": 6,
+   "media": "tv_cn",
+   "result": "/downloads/legacy"
+  },
+  {
+   "directory": 6,
+   "media": "tv_plain",
+   "result": "/downloads/legacy"
+  },
+  {
+   "directory": 6,
+   "media": "tv_stale",
+   "result": "/downloads/legacy"
+  },
+  {
+   "directory": 6,
+   "media": "tv_bad_cat",
+   "result": "/downloads/legacy"
+  },
+  {
+   "directory": 6,
+   "media": "collection",
+   "result": "/downloads/legacy"
+  },
+  {
+   "directory": 6,
+   "media": "unknown_type",
+   "result": "/downloads/legacy"
+  },
+  {
+   "directory": 7,
+   "media": "movie_foreign",
+   "result": "/downloads/stale"
+  },
+  {
+   "directory": 7,
+   "media": "movie_cn",
+   "result": "/downloads/stale"
+  },
+  {
+   "directory": 7,
+   "media": "movie_nocat",
+   "result": "/downloads/stale"
+  },
+  {
+   "directory": 7,
+   "media": "movie_typed_cat",
+   "result": "/downloads/stale"
+  },
+  {
+   "directory": 7,
+   "media": "movie_type_only_cat",
+   "result": "/downloads/stale"
+  },
+  {
+   "directory": 7,
+   "media": "tv_anime",
+   "result": "/downloads/stale"
+  },
+  {
+   "directory": 7,
+   "media": "tv_cn",
+   "result": "/downloads/stale"
+  },
+  {
+   "directory": 7,
+   "media": "tv_plain",
+   "result": "/downloads/stale"
+  },
+  {
+   "directory": 7,
+   "media": "tv_stale",
+   "result": "/downloads/stale"
+  },
+  {
+   "directory": 7,
+   "media": "tv_bad_cat",
+   "result": "/downloads/stale"
+  },
+  {
+   "directory": 7,
+   "media": "collection",
+   "result": "/downloads/stale"
+  },
+  {
+   "directory": 7,
+   "media": "unknown_type",
+   "result": "/downloads/stale"
+  },
+  {
+   "directory": 8,
+   "media": "movie_foreign",
+   "result": "D:/Downloads"
+  },
+  {
+   "directory": 8,
+   "media": "movie_cn",
+   "result": "D:/Downloads"
+  },
+  {
+   "directory": 8,
+   "media": "movie_nocat",
+   "result": "D:/Downloads"
+  },
+  {
+   "directory": 8,
+   "media": "movie_typed_cat",
+   "result": "D:/Downloads"
+  },
+  {
+   "directory": 8,
+   "media": "movie_type_only_cat",
+   "result": "D:/Downloads"
+  },
+  {
+   "directory": 8,
+   "media": "tv_anime",
+   "result": "D:/Downloads"
+  },
+  {
+   "directory": 8,
+   "media": "tv_cn",
+   "result": "D:/Downloads"
+  },
+  {
+   "directory": 8,
+   "media": "tv_plain",
+   "result": "D:/Downloads"
+  },
+  {
+   "directory": 8,
+   "media": "tv_stale",
+   "result": "D:/Downloads"
+  },
+  {
+   "directory": 8,
+   "media": "tv_bad_cat",
+   "result": "D:/Downloads"
+  },
+  {
+   "directory": 8,
+   "media": "collection",
+   "result": "D:/Downloads"
+  },
+  {
+   "directory": 8,
+   "media": "unknown_type",
+   "result": "D:/Downloads"
+  },
+  {
+   "directory": 9,
+   "media": "movie_foreign",
+   "result": "/downloads/only"
+  },
+  {
+   "directory": 9,
+   "media": "movie_cn",
+   "result": "/downloads/only"
+  },
+  {
+   "directory": 9,
+   "media": "movie_nocat",
+   "result": "/downloads/only"
+  },
+  {
+   "directory": 9,
+   "media": "movie_typed_cat",
+   "result": "/downloads/only"
+  },
+  {
+   "directory": 9,
+   "media": "movie_type_only_cat",
+   "result": "/downloads/only"
+  },
+  {
+   "directory": 9,
+   "media": "tv_anime",
+   "result": "/downloads/only"
+  },
+  {
+   "directory": 9,
+   "media": "tv_cn",
+   "result": "/downloads/only"
+  },
+  {
+   "directory": 9,
+   "media": "tv_plain",
+   "result": "/downloads/only"
+  },
+  {
+   "directory": 9,
+   "media": "tv_stale",
+   "result": "/downloads/only"
+  },
+  {
+   "directory": 9,
+   "media": "tv_bad_cat",
+   "result": "/downloads/only"
+  },
+  {
+   "directory": 9,
+   "media": "collection",
+   "result": "/downloads/only"
+  },
+  {
+   "directory": 9,
+   "media": "unknown_type",
+   "result": "/downloads/only"
+  }
+ ],
+ "directory_category": [
+  {
+   "directory": 0,
+   "media": "movie_foreign",
+   "result": [
+    "外语电影"
+   ],
+   "rank": 1,
+   "rank_stale_allowed": 1
+  },
+  {
+   "directory": 0,
+   "media": "movie_cn",
+   "result": [
+    "外语电影"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 0,
+   "media": "movie_nocat",
+   "result": [
+    "外语电影"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 0,
+   "media": "movie_typed_cat",
+   "result": [
+    "外语电影"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 0,
+   "media": "movie_type_only_cat",
+   "result": [
+    "外语电影"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 0,
+   "media": "tv_anime",
+   "result": [
+    "外语电影"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 0,
+   "media": "tv_cn",
+   "result": [
+    "外语电影"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 0,
+   "media": "tv_plain",
+   "result": [
+    "外语电影"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 0,
+   "media": "tv_stale",
+   "result": [
+    "外语电影"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 0,
+   "media": "tv_bad_cat",
+   "result": [
+    "外语电影"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 0,
+   "media": "collection",
+   "result": [
+    "外语电影"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 0,
+   "media": "unknown_type",
+   "result": [
+    "外语电影"
+   ],
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 0,
+   "media": "none",
+   "result": null,
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 1,
+   "media": "movie_foreign",
+   "result": [
+    "外语电影"
+   ],
+   "rank": 2,
+   "rank_stale_allowed": 2
+  },
+  {
+   "directory": 1,
+   "media": "movie_cn",
+   "result": [
+    "华语电影"
+   ],
+   "rank": 2,
+   "rank_stale_allowed": 2
+  },
+  {
+   "directory": 1,
+   "media": "movie_nocat",
+   "result": [],
+   "rank": 2,
+   "rank_stale_allowed": 2
+  },
+  {
+   "directory": 1,
+   "media": "movie_typed_cat",
+   "result": [
+    "电影",
+    "合集"
+   ],
+   "rank": 2,
+   "rank_stale_allowed": 2
+  },
+  {
+   "directory": 1,
+   "media": "movie_type_only_cat",
+   "result": [
+    "电影"
+   ],
+   "rank": 2,
+   "rank_stale_allowed": 2
+  },
+  {
+   "directory": 1,
+   "media": "tv_anime",
+   "result": [
+    "动漫",
+    "日番"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 1,
+   "media": "tv_cn",
+   "result": [
+    "国产剧"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 1,
+   "media": "tv_plain",
+   "result": [],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 1,
+   "media": "tv_stale",
+   "result": [
+    "停用旧"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 1,
+   "media": "tv_bad_cat",
+   "result": [],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 1,
+   "media": "collection",
+   "result": [],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 1,
+   "media": "unknown_type",
+   "result": [],
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 1,
+   "media": "none",
+   "result": null,
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 2,
+   "media": "movie_foreign",
+   "result": [
+    "外语电影"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 2,
+   "media": "movie_cn",
+   "result": [
+    "华语电影"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 2,
+   "media": "movie_nocat",
+   "result": [],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 2,
+   "media": "movie_typed_cat",
+   "result": [
+    "电影",
+    "合集"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 2,
+   "media": "movie_type_only_cat",
+   "result": [
+    "电影"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 2,
+   "media": "tv_anime",
+   "result": [
+    "动漫",
+    "日番"
+   ],
+   "rank": 2,
+   "rank_stale_allowed": 2
+  },
+  {
+   "directory": 2,
+   "media": "tv_cn",
+   "result": [
+    "国产剧"
+   ],
+   "rank": 2,
+   "rank_stale_allowed": 2
+  },
+  {
+   "directory": 2,
+   "media": "tv_plain",
+   "result": [],
+   "rank": 2,
+   "rank_stale_allowed": 2
+  },
+  {
+   "directory": 2,
+   "media": "tv_stale",
+   "result": [
+    "停用旧"
+   ],
+   "rank": 2,
+   "rank_stale_allowed": 2
+  },
+  {
+   "directory": 2,
+   "media": "tv_bad_cat",
+   "result": [],
+   "rank": 2,
+   "rank_stale_allowed": 2
+  },
+  {
+   "directory": 2,
+   "media": "collection",
+   "result": [],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 2,
+   "media": "unknown_type",
+   "result": [],
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 2,
+   "media": "none",
+   "result": null,
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 3,
+   "media": "movie_foreign",
+   "result": [
+    "外语电影"
+   ],
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 3,
+   "media": "movie_cn",
+   "result": [
+    "华语电影"
+   ],
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 3,
+   "media": "movie_nocat",
+   "result": [],
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 3,
+   "media": "movie_typed_cat",
+   "result": [
+    "电影",
+    "合集"
+   ],
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 3,
+   "media": "movie_type_only_cat",
+   "result": [
+    "电影"
+   ],
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 3,
+   "media": "tv_anime",
+   "result": [
+    "动漫",
+    "日番"
+   ],
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 3,
+   "media": "tv_cn",
+   "result": [
+    "国产剧"
+   ],
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 3,
+   "media": "tv_plain",
+   "result": [],
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 3,
+   "media": "tv_stale",
+   "result": [
+    "停用旧"
+   ],
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 3,
+   "media": "tv_bad_cat",
+   "result": [],
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 3,
+   "media": "collection",
+   "result": [],
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 3,
+   "media": "unknown_type",
+   "result": [],
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 3,
+   "media": "none",
+   "result": null,
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 4,
+   "media": "movie_foreign",
+   "result": [
+    "外语电影"
+   ],
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 4,
+   "media": "movie_cn",
+   "result": [
+    "华语电影"
+   ],
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 4,
+   "media": "movie_nocat",
+   "result": [],
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 4,
+   "media": "movie_typed_cat",
+   "result": [
+    "电影",
+    "合集"
+   ],
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 4,
+   "media": "movie_type_only_cat",
+   "result": [
+    "电影"
+   ],
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 4,
+   "media": "tv_anime",
+   "result": [
+    "动漫",
+    "日番"
+   ],
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 4,
+   "media": "tv_cn",
+   "result": [
+    "国产剧"
+   ],
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 4,
+   "media": "tv_plain",
+   "result": [],
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 4,
+   "media": "tv_stale",
+   "result": [
+    "停用旧"
+   ],
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 4,
+   "media": "tv_bad_cat",
+   "result": [],
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 4,
+   "media": "collection",
+   "result": [],
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 4,
+   "media": "unknown_type",
+   "result": [],
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 4,
+   "media": "none",
+   "result": null,
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 5,
+   "media": "movie_foreign",
+   "result": [
+    "动漫",
+    "日番"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 5,
+   "media": "movie_cn",
+   "result": [
+    "动漫",
+    "日番"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 5,
+   "media": "movie_nocat",
+   "result": [
+    "动漫",
+    "日番"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 5,
+   "media": "movie_typed_cat",
+   "result": [
+    "动漫",
+    "日番"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 5,
+   "media": "movie_type_only_cat",
+   "result": [
+    "动漫",
+    "日番"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 5,
+   "media": "tv_anime",
+   "result": [
+    "动漫",
+    "日番"
+   ],
+   "rank": 1,
+   "rank_stale_allowed": 1
+  },
+  {
+   "directory": 5,
+   "media": "tv_cn",
+   "result": [
+    "动漫",
+    "日番"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 5,
+   "media": "tv_plain",
+   "result": [
+    "动漫",
+    "日番"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 5,
+   "media": "tv_stale",
+   "result": [
+    "动漫",
+    "日番"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 5,
+   "media": "tv_bad_cat",
+   "result": [
+    "动漫",
+    "日番"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 5,
+   "media": "collection",
+   "result": [
+    "动漫",
+    "日番"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 5,
+   "media": "unknown_type",
+   "result": [
+    "动漫",
+    "日番"
+   ],
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 5,
+   "media": "none",
+   "result": null,
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 6,
+   "media": "movie_foreign",
+   "result": [
+    "华语电影"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 6,
+   "media": "movie_cn",
+   "result": [
+    "华语电影"
+   ],
+   "rank": 1,
+   "rank_stale_allowed": 1
+  },
+  {
+   "directory": 6,
+   "media": "movie_nocat",
+   "result": [
+    "华语电影"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 6,
+   "media": "movie_typed_cat",
+   "result": [
+    "华语电影"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 6,
+   "media": "movie_type_only_cat",
+   "result": [
+    "华语电影"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 6,
+   "media": "tv_anime",
+   "result": [
+    "华语电影"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 6,
+   "media": "tv_cn",
+   "result": [
+    "华语电影"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 6,
+   "media": "tv_plain",
+   "result": [
+    "华语电影"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 6,
+   "media": "tv_stale",
+   "result": [
+    "华语电影"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 6,
+   "media": "tv_bad_cat",
+   "result": [
+    "华语电影"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 6,
+   "media": "collection",
+   "result": [
+    "华语电影"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 6,
+   "media": "unknown_type",
+   "result": [
+    "华语电影"
+   ],
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 6,
+   "media": "none",
+   "result": null,
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 7,
+   "media": "movie_foreign",
+   "result": [
+    "停用旧"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 7,
+   "media": "movie_cn",
+   "result": [
+    "停用旧"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 7,
+   "media": "movie_nocat",
+   "result": [
+    "停用旧"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 7,
+   "media": "movie_typed_cat",
+   "result": [
+    "停用旧"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 7,
+   "media": "movie_type_only_cat",
+   "result": [
+    "停用旧"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 7,
+   "media": "tv_anime",
+   "result": [
+    "停用旧"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 7,
+   "media": "tv_cn",
+   "result": [
+    "停用旧"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 7,
+   "media": "tv_plain",
+   "result": [
+    "停用旧"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 7,
+   "media": "tv_stale",
+   "result": [
+    "停用旧"
+   ],
+   "rank": null,
+   "rank_stale_allowed": 1
+  },
+  {
+   "directory": 7,
+   "media": "tv_bad_cat",
+   "result": [
+    "停用旧"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 7,
+   "media": "collection",
+   "result": [
+    "停用旧"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 7,
+   "media": "unknown_type",
+   "result": [
+    "停用旧"
+   ],
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 7,
+   "media": "none",
+   "result": null,
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 8,
+   "media": "movie_foreign",
+   "result": [
+    "外语电影"
+   ],
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 8,
+   "media": "movie_cn",
+   "result": [
+    "华语电影"
+   ],
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 8,
+   "media": "movie_nocat",
+   "result": [],
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 8,
+   "media": "movie_typed_cat",
+   "result": [
+    "电影",
+    "合集"
+   ],
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 8,
+   "media": "movie_type_only_cat",
+   "result": [
+    "电影"
+   ],
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 8,
+   "media": "tv_anime",
+   "result": [
+    "动漫",
+    "日番"
+   ],
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 8,
+   "media": "tv_cn",
+   "result": [
+    "国产剧"
+   ],
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 8,
+   "media": "tv_plain",
+   "result": [],
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 8,
+   "media": "tv_stale",
+   "result": [
+    "停用旧"
+   ],
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 8,
+   "media": "tv_bad_cat",
+   "result": [],
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 8,
+   "media": "collection",
+   "result": [],
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 8,
+   "media": "unknown_type",
+   "result": [],
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 8,
+   "media": "none",
+   "result": null,
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 9,
+   "media": "movie_foreign",
+   "result": [
+    "外语电影"
+   ],
+   "rank": 2,
+   "rank_stale_allowed": 2
+  },
+  {
+   "directory": 9,
+   "media": "movie_cn",
+   "result": [
+    "华语电影"
+   ],
+   "rank": 2,
+   "rank_stale_allowed": 2
+  },
+  {
+   "directory": 9,
+   "media": "movie_nocat",
+   "result": [],
+   "rank": 2,
+   "rank_stale_allowed": 2
+  },
+  {
+   "directory": 9,
+   "media": "movie_typed_cat",
+   "result": [
+    "电影",
+    "合集"
+   ],
+   "rank": 2,
+   "rank_stale_allowed": 2
+  },
+  {
+   "directory": 9,
+   "media": "movie_type_only_cat",
+   "result": [
+    "电影"
+   ],
+   "rank": 2,
+   "rank_stale_allowed": 2
+  },
+  {
+   "directory": 9,
+   "media": "tv_anime",
+   "result": [
+    "动漫",
+    "日番"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 9,
+   "media": "tv_cn",
+   "result": [
+    "国产剧"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 9,
+   "media": "tv_plain",
+   "result": [],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 9,
+   "media": "tv_stale",
+   "result": [
+    "停用旧"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 9,
+   "media": "tv_bad_cat",
+   "result": [],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 9,
+   "media": "collection",
+   "result": [],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 9,
+   "media": "unknown_type",
+   "result": [],
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 9,
+   "media": "none",
+   "result": null,
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 10,
+   "media": "movie_foreign",
+   "result": [
+    "外语电影"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 10,
+   "media": "movie_cn",
+   "result": [
+    "华语电影"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 10,
+   "media": "movie_nocat",
+   "result": [],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 10,
+   "media": "movie_typed_cat",
+   "result": [
+    "电影",
+    "合集"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 10,
+   "media": "movie_type_only_cat",
+   "result": [
+    "电影"
+   ],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 10,
+   "media": "tv_anime",
+   "result": [
+    "动漫",
+    "日番"
+   ],
+   "rank": 2,
+   "rank_stale_allowed": 2
+  },
+  {
+   "directory": 10,
+   "media": "tv_cn",
+   "result": [
+    "国产剧"
+   ],
+   "rank": 2,
+   "rank_stale_allowed": 2
+  },
+  {
+   "directory": 10,
+   "media": "tv_plain",
+   "result": [],
+   "rank": 2,
+   "rank_stale_allowed": 2
+  },
+  {
+   "directory": 10,
+   "media": "tv_stale",
+   "result": [
+    "停用旧"
+   ],
+   "rank": 2,
+   "rank_stale_allowed": 2
+  },
+  {
+   "directory": 10,
+   "media": "tv_bad_cat",
+   "result": [],
+   "rank": 2,
+   "rank_stale_allowed": 2
+  },
+  {
+   "directory": 10,
+   "media": "collection",
+   "result": [],
+   "rank": null,
+   "rank_stale_allowed": null
+  },
+  {
+   "directory": 10,
+   "media": "unknown_type",
+   "result": [],
+   "rank": 3,
+   "rank_stale_allowed": 3
+  },
+  {
+   "directory": 10,
+   "media": "none",
+   "result": null,
+   "rank": 3,
+   "rank_stale_allowed": 3
+  }
+ ],
+ "dest_path": [
+  {
+   "media": "movie_foreign",
+   "target_path": "/target",
+   "need_type_folder": false,
+   "need_category_folder": false,
+   "result": "/target"
+  },
+  {
+   "media": "movie_foreign",
+   "target_path": "/target",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/target/外语电影"
+  },
+  {
+   "media": "movie_foreign",
+   "target_path": "/target",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/target/电影"
+  },
+  {
+   "media": "movie_foreign",
+   "target_path": "/target",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/target/电影/外语电影"
+  },
+  {
+   "media": "movie_cn",
+   "target_path": "/target",
+   "need_type_folder": false,
+   "need_category_folder": false,
+   "result": "/target"
+  },
+  {
+   "media": "movie_cn",
+   "target_path": "/target",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/target/华语电影"
+  },
+  {
+   "media": "movie_cn",
+   "target_path": "/target",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/target/电影"
+  },
+  {
+   "media": "movie_cn",
+   "target_path": "/target",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/target/电影/华语电影"
+  },
+  {
+   "media": "movie_nocat",
+   "target_path": "/target",
+   "need_type_folder": false,
+   "need_category_folder": false,
+   "result": "/target"
+  },
+  {
+   "media": "movie_nocat",
+   "target_path": "/target",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/target"
+  },
+  {
+   "media": "movie_nocat",
+   "target_path": "/target",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/target/电影"
+  },
+  {
+   "media": "movie_nocat",
+   "target_path": "/target",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/target/电影"
+  },
+  {
+   "media": "movie_typed_cat",
+   "target_path": "/target",
+   "need_type_folder": false,
+   "need_category_folder": false,
+   "result": "/target"
+  },
+  {
+   "media": "movie_typed_cat",
+   "target_path": "/target",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/target/电影/合集"
+  },
+  {
+   "media": "movie_typed_cat",
+   "target_path": "/target",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/target/电影"
+  },
+  {
+   "media": "movie_typed_cat",
+   "target_path": "/target",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/target/电影/合集"
+  },
+  {
+   "media": "movie_type_only_cat",
+   "target_path": "/target",
+   "need_type_folder": false,
+   "need_category_folder": false,
+   "result": "/target"
+  },
+  {
+   "media": "movie_type_only_cat",
+   "target_path": "/target",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/target/电影"
+  },
+  {
+   "media": "movie_type_only_cat",
+   "target_path": "/target",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/target/电影"
+  },
+  {
+   "media": "movie_type_only_cat",
+   "target_path": "/target",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/target/电影"
+  },
+  {
+   "media": "tv_anime",
+   "target_path": "/target",
+   "need_type_folder": false,
+   "need_category_folder": false,
+   "result": "/target"
+  },
+  {
+   "media": "tv_anime",
+   "target_path": "/target",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/target/动漫/日番"
+  },
+  {
+   "media": "tv_anime",
+   "target_path": "/target",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/target/电视剧"
+  },
+  {
+   "media": "tv_anime",
+   "target_path": "/target",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/target/电视剧/动漫/日番"
+  },
+  {
+   "media": "tv_cn",
+   "target_path": "/target",
+   "need_type_folder": false,
+   "need_category_folder": false,
+   "result": "/target"
+  },
+  {
+   "media": "tv_cn",
+   "target_path": "/target",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/target/国产剧"
+  },
+  {
+   "media": "tv_cn",
+   "target_path": "/target",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/target/电视剧"
+  },
+  {
+   "media": "tv_cn",
+   "target_path": "/target",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/target/电视剧/国产剧"
+  },
+  {
+   "media": "tv_plain",
+   "target_path": "/target",
+   "need_type_folder": false,
+   "need_category_folder": false,
+   "result": "/target"
+  },
+  {
+   "media": "tv_plain",
+   "target_path": "/target",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/target"
+  },
+  {
+   "media": "tv_plain",
+   "target_path": "/target",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/target/电视剧"
+  },
+  {
+   "media": "tv_plain",
+   "target_path": "/target",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/target/电视剧"
+  },
+  {
+   "media": "tv_stale",
+   "target_path": "/target",
+   "need_type_folder": false,
+   "need_category_folder": false,
+   "result": "/target"
+  },
+  {
+   "media": "tv_stale",
+   "target_path": "/target",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/target/停用旧"
+  },
+  {
+   "media": "tv_stale",
+   "target_path": "/target",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/target/电视剧"
+  },
+  {
+   "media": "tv_stale",
+   "target_path": "/target",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/target/电视剧/停用旧"
+  },
+  {
+   "media": "tv_bad_cat",
+   "target_path": "/target",
+   "need_type_folder": false,
+   "need_category_folder": false,
+   "result": "/target"
+  },
+  {
+   "media": "tv_bad_cat",
+   "target_path": "/target",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/target"
+  },
+  {
+   "media": "tv_bad_cat",
+   "target_path": "/target",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/target/电视剧"
+  },
+  {
+   "media": "tv_bad_cat",
+   "target_path": "/target",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/target/电视剧"
+  },
+  {
+   "media": "collection",
+   "target_path": "/target",
+   "need_type_folder": false,
+   "need_category_folder": false,
+   "result": "/target"
+  },
+  {
+   "media": "collection",
+   "target_path": "/target",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/target"
+  },
+  {
+   "media": "collection",
+   "target_path": "/target",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/target/系列"
+  },
+  {
+   "media": "collection",
+   "target_path": "/target",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/target/系列"
+  },
+  {
+   "media": "unknown_type",
+   "target_path": "/target",
+   "need_type_folder": false,
+   "need_category_folder": false,
+   "result": "/target"
+  },
+  {
+   "media": "unknown_type",
+   "target_path": "/target",
+   "need_type_folder": false,
+   "need_category_folder": true,
+   "result": "/target"
+  },
+  {
+   "media": "unknown_type",
+   "target_path": "/target",
+   "need_type_folder": true,
+   "need_category_folder": false,
+   "result": "/target"
+  },
+  {
+   "media": "unknown_type",
+   "target_path": "/target",
+   "need_type_folder": true,
+   "need_category_folder": true,
+   "result": "/target"
+  }
+ ],
+ "get_dir": [
+  {
+   "media": "movie_foreign",
+   "result": 0
+  },
+  {
+   "media": "movie_foreign",
+   "include_unsorted": true,
+   "result": 0
+  },
+  {
+   "media": "movie_cn",
+   "result": 6
+  },
+  {
+   "media": "movie_nocat",
+   "result": 1
+  },
+  {
+   "media": "movie_nocat",
+   "src_path": "/downloads/movies/x.mkv",
+   "result": 1
+  },
+  {
+   "media": "movie_nocat",
+   "src_path": "/downloads/movies/x.mkv",
+   "storage": "local",
+   "result": 1
+  },
+  {
+   "media": "movie_nocat",
+   "src_path": "/elsewhere/x.mkv",
+   "result": 1
+  },
+  {
+   "media": "tv_anime",
+   "result": 5
+  },
+  {
+   "media": "tv_anime",
+   "src_path": "/downloads/tv/x.mkv",
+   "result": 2
+  },
+  {
+   "media": "tv_plain",
+   "result": 10
+  },
+  {
+   "media": "tv_plain",
+   "target_storage": "alist",
+   "result": 4
+  },
+  {
+   "media": "tv_plain",
+   "storage": "alist",
+   "result": 4
+  },
+  {
+   "media": "tv_stale",
+   "result": 10
+  },
+  {
+   "media": "tv_bad_cat",
+   "result": 10
+  },
+  {
+   "media": "unknown_type",
+   "result": 10
+  },
+  {
+   "media": "none",
+   "result": 10
+  },
+  {
+   "media": "none",
+   "include_unsorted": true,
+   "result": 10
+  },
+  {
+   "media": "collection",
+   "result": 4
+  },
+  {
+   "media": "movie_nocat",
+   "dest_path": "/media2/movies",
+   "result": 1
+  },
+  {
+   "media": "movie_foreign",
+   "dest_path": "/nowhere",
+   "result": null
+  },
+  {
+   "media": "tv_cn",
+   "storage": "local",
+   "target_storage": "local",
+   "src_path": "/downloads/tv/a/b.mkv",
+   "result": 2
+  },
+  {
+   "media": "movie_nocat",
+   "src_path": "D:/Downloads/x.mkv",
+   "storage": "local",
+   "result": 8
+  }
+ ],
+ "download_dirs": [
+  3,
+  2,
+  0,
+  1,
+  5,
+  4,
+  6,
+  7,
+  8,
+  9
+ ],
+ "library_dirs": [
+  10,
+  3,
+  2,
+  0,
+  1,
+  5,
+  4,
+  6,
+  7,
+  8
+ ],
+ "local_download_dirs": [
+  2,
+  0,
+  1,
+  5,
+  8
+ ],
+ "local_library_dirs": [
+  3,
+  2,
+  0,
+  1
+ ],
+ "download_dir": {
+  "movie_foreign": 3,
+  "movie_cn": 3,
+  "movie_nocat": 3,
+  "movie_typed_cat": 3,
+  "movie_type_only_cat": 3,
+  "tv_anime": 3,
+  "tv_cn": 3,
+  "tv_plain": 3,
+  "tv_stale": 3,
+  "tv_bad_cat": 3,
+  "collection": 3,
+  "unknown_type": 3,
+  "none": 3
+ },
+ "by_save_path": [
+  {
+   "media": "movie_foreign",
+   "save_path": "/downloads/movies",
+   "result": 0
+  },
+  {
+   "media": "movie_nocat",
+   "save_path": "/downloads/movies",
+   "result": 1
+  },
+  {
+   "media": "movie_nocat",
+   "save_path": "/downloads/movies/",
+   "result": 1
+  },
+  {
+   "media": "movie_nocat",
+   "save_path": "/downloads/movies/sub",
+   "result": null
+  },
+  {
+   "media": "tv_plain",
+   "save_path": "/downloads/tv",
+   "result": 2
+  },
+  {
+   "media": "tv_anime",
+   "save_path": "/downloads/anime",
+   "result": 5
+  },
+  {
+   "media": "tv_plain",
+   "save_path": "alist:/cloud/dl",
+   "result": 4
+  },
+  {
+   "media": "tv_plain",
+   "save_path": "/cloud/dl",
+   "result": null
+  },
+  {
+   "media": "movie_nocat",
+   "save_path": "D:/Downloads",
+   "result": 8
+  },
+  {
+   "media": "movie_nocat",
+   "save_path": "D:\\Downloads",
+   "result": 8
+  },
+  {
+   "media": "movie_nocat",
+   "save_path": "/downloads/../downloads/movies",
+   "result": null
+  },
+  {
+   "media": "movie_nocat",
+   "save_path": "relative/path",
+   "result": null
+  },
+  {
+   "media": "movie_nocat",
+   "save_path": "",
+   "result": null
+  },
+  {
+   "media": "none",
+   "save_path": "/downloads",
+   "result": 3
+  },
+  {
+   "media": "tv_stale",
+   "save_path": "/downloads/stale",
+   "result": 7
+  }
+ ],
+ "by_task_path": [
+  {
+   "media": "movie_nocat",
+   "task_path": "/downloads/movies/Movie.2020",
+   "result": 1
+  },
+  {
+   "media": "movie_foreign",
+   "task_path": "/downloads/movies/Movie.2020",
+   "result": 0
+  },
+  {
+   "media": "tv_plain",
+   "task_path": "/downloads/tv/Show/Season 1",
+   "result": 2
+  },
+  {
+   "media": "tv_plain",
+   "task_path": "/downloads/other",
+   "result": 3
+  },
+  {
+   "media": "tv_anime",
+   "task_path": "/downloads/anime/x",
+   "result": 5
+  },
+  {
+   "media": "tv_plain",
+   "task_path": "alist:/cloud/dl/x",
+   "result": 4
+  },
+  {
+   "media": "movie_nocat",
+   "task_path": "D:/Downloads/x",
+   "result": 8
+  },
+  {
+   "media": "movie_nocat",
+   "task_path": "/nowhere",
+   "result": null
+  },
+  {
+   "media": "none",
+   "task_path": "/downloads/only/x",
+   "result": 9
+  }
+ ]
+}

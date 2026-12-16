@@ -29,10 +29,11 @@ cargo workspace，crate 按分层放在 `crates/`：
 | `mp-filter` | 过滤规则、附加过滤与资源排序引擎：35 条内置规则集、规则布尔表达式解析/校验/错误诊断、延迟层级解析与多组串联 `pri_order`、基于 `jiff` 的发布时长与 `mp-meta` 集均大小校验、订阅附加过滤及 Web 短标签规范化、多维度资源稳定降序排序/分组去重与季集匹配（对照全部 P0 过滤语料与 `contracts/sort/` 逐条零差异对拍） |
 | `mp-media` | 外部媒体数据客户端：TMDB v3（缓存键与 TTL、限流、连接重试、错误消息同 Python）、`TmdbApi` 与 `themoviedb` 模块的名称/年份/季/IMDb 匹配计划、Fanart 图片选择；豆瓣 Frodo 客户端（签名、UA 池、缓存与限流）与 `douban` 模块的匹配、详情、搜索、人物与补图；对照 `contracts/tmdb/`、`contracts/fanart/`、`contracts/douban/` 逐场景回放 |
 | `mp-recognize` | 媒体识别链：元数据经 TMDB/豆瓣匹配组装 `MediaInfo`（与 Python `to_dict()` 一致的投影）、识别缓存（键、TTL、负缓存、JSON 持久化）、插件补充与名称辅助识别扩展点、共享识别查询/上报（去重、退避）与命中计数（写 `systemconfig`）；对照 `contracts/recognition/` 逐场景回放 |
+| `mp-naming` | 命名模板与目录规则：jinja2 兼容的重命名模板渲染（minijinja，补齐 Python 字符串格式化与常用过滤器）、命名变量字典与可复用的上下文构建、`get_rename_path`（插件命名事件与媒体库根目录约束）、`RENAME_FORMAT` 规范化、分类引用解析与分类路径校验、`DirectoryHelper` 目录匹配与媒体库/下载路径、同盘判断、整理目标路径（电视剧蓝光目录、特典、字幕改名）；对照 `contracts/naming/` 逐例对拍 |
 | `mp-downloader` | 下载器客户端：qBittorrent WebUI API（登录与会话过期重登、API 密钥、4.x/5.x 接口差异、添加链接/文件与站点 Cookie、查询、控制、标签、限速、文件优先级）与 MoviePilot 封装、按 `Downloaders` 系统配置初始化的模块（任务投影、路径映射、可整理筛选），对照 `contracts/qbittorrent/` 逐请求对拍 |
 | `mp-notify` | 消息渠道客户端：企业微信自建应用（令牌缓存、发送、素材、菜单、WXBizMsgCrypt 回调加解密）、Telegram Bot API（格式化、按钮、分块、429 冷却、更新与回调处理）、微信 ClawBot iLink（报文候选、AES-128-ECB 媒体上传、二维码登录、轮询解析），三渠道入站解析与 SystemConfig `Notifications` 接线；对照 `contracts/notify/` 回放对拍 |
-| `mp-api` | axum 路由：健康探针，`/login`、`/mfa`、`/auth` 认证接口，登录后外壳、用户与系统设置的只读接口，存储实例与文件管理接口（`/storage`）；统一响应、分页与错误格式，路由登记与鉴权，可复用的鉴权提取器；已实现接口清单见 `docs/api-coverage.json` |
-| `moviepilot` | 可执行文件：启动时依次准备数据库、认证、事件总线、Outbox 恢复与定时服务后才就绪；`moviepilot fsworker` 子命令 |
+| `mp-api` | axum 路由：健康探针，`/login`、`/mfa`、`/auth` 认证接口，登录后外壳、用户与系统设置的只读接口，存储实例与文件管理接口（`/storage`），整理命名推荐与预览（`/transfer/name`）；统一响应、分页与错误格式，路由登记与鉴权，可复用的鉴权提取器；已实现接口清单见 `docs/api-coverage.json` |
+| `moviepilot` | 可执行文件：启动时依次准备数据库、媒体识别链、认证、事件总线、Outbox 恢复与定时服务后才就绪；`moviepilot fsworker` 子命令 |
 
 `contracts/` 是从 Python 版导出的契约基准，见其中的 README。
 
@@ -48,7 +49,7 @@ cargo deny check advisories bans licenses sources
 python3 scripts/check_contracts.py
 ```
 
-`mp-api` 的认证、只读与存储接口测试、`mp-outbox` 的存储测试与 `mp-db` 一样需要数据库。
+`mp-api` 的认证、只读、存储与整理命名接口测试、`mp-outbox` 的存储测试与 `mp-db` 一样需要数据库。
 
 需要数据库的测试读取 `MOVIEPILOT_TEST_PG_URL`（可建库的管理连接串，只连一次性实例），未设置时直接失败、不跳过。
 每个测试建一个临时库并在结束时删除，库名前缀取 `MOVIEPILOT_TEST_PG_PREFIX`（默认 `mprstest`）。

@@ -18,6 +18,7 @@ use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
 use axum::response::Response;
 use mp_auth::service::AuthService;
 use mp_auth::store::UserRecord;
+use mp_naming::pypath;
 use mp_storage::browse::{Glob, NaturalKey, is_safe_child_name};
 use mp_storage::fileitem::{FileItem, LOCAL, split_uri};
 use mp_storage::instances::{
@@ -31,6 +32,7 @@ use crate::registry::Ctx;
 use crate::response::{self, ApiError, CollectionMode, Fields, ValidationIssue, int_message};
 use crate::routes::storage::directory_conf;
 use crate::routes::system::{system_config, truthy};
+use crate::routes::transfer::Naming;
 
 /// 批量重命名的进度键（Python `ProgressKey.BatchRename`）。
 const BATCH_RENAME_PROGRESS: &str = "batchrename";
@@ -776,10 +778,120 @@ pub(crate) async fn image(
     Ok(response)
 }
 
+/// 递归时对子文件以 `recursive=false` 调用同一接口：校验新名称与管理权限后改名，返回是否成功
+/// （无权限时与接口一样报 403）。
+async fn rename_child(
+    storage: &LocalStorage,
+    view: &StorageView,
+    item: &FileItem,
+    new_name: &str,
+    user: &UserRecord,
+) -> Result<bool, ApiError> {
+    if new_name.is_empty() || !is_safe_child_name(Some(new_name)) {
+        return Ok(false);
+    }
+    let item = ensure_manage_item(storage, view, item, user).await?;
+    ensure_manage_path(view, &sibling_item(&item, new_name), user)?;
+    Ok(view.supports(item.storage.as_deref()) && storage.rename(&item, OsStr::new(new_name)).await)
+}
+
+/// 递归重命名的一个媒体文件：按路径识别，按命名模板推荐名称后改名；失败时返回提示。
+async fn rename_media_file(
+    naming: &Naming,
+    storage: &LocalStorage,
+    view: &StorageView,
+    sub_file: &FileItem,
+    user: &UserRecord,
+) -> Result<Option<String>, ApiError> {
+    let sub_path = sub_file
+        .path
+        .as_deref()
+        .unwrap_or_default()
+        .to_string_lossy()
+        .into_owned();
+    let file_name = pypath::name(&sub_path);
+    let (meta, media) = naming
+        .recognizer
+        .recognize_by_path(&sub_path)
+        .await
+        .map_err(|e| ApiError::internal(&e))?;
+    let Some(media) = media else {
+        return Ok(Some(format!("{file_name} 未识别到媒体信息")));
+    };
+    let new_path = naming
+        .recommend_name(&meta, &media)
+        .await
+        .map_err(|e| ApiError::internal(&e))?;
+    if new_path.is_empty() {
+        return Ok(Some(format!("{file_name} 未识别到新名称")));
+    }
+    let renamed = rename_child(storage, view, sub_file, &pypath::name(&new_path), user).await?;
+    Ok((!renamed).then(|| format!("{file_name} 重命名失败！")))
+}
+
+/// 递归重命名目录内的媒体、字幕与音频文件（其他文件跳过），任一失败即停止并返回提示。
+async fn rename_children(
+    state: &AppState,
+    service: &Arc<AuthService>,
+    storage: &LocalStorage,
+    view: &StorageView,
+    sub_files: &[FileItem],
+    user: &UserRecord,
+) -> Result<Option<String>, ApiError> {
+    let naming = Naming::load(state, service).await?;
+    let media_exts: Vec<String> = naming
+        .settings
+        .media_extensions
+        .iter()
+        .chain(&naming.settings.subtitle_extensions)
+        .chain(&naming.settings.audio_extensions)
+        .cloned()
+        .collect();
+    let progress = state
+        .scheduler()
+        .map(|s| s.progress_store().helper(BATCH_RENAME_PROGRESS));
+    if let Some(progress) = &progress {
+        progress.start();
+    }
+    let total = sub_files.len();
+    let mut outcome = Ok(None);
+    for (index, sub_file) in sub_files.iter().enumerate() {
+        let name = sub_file
+            .name
+            .as_deref()
+            .unwrap_or_default()
+            .to_string_lossy();
+        if let Some(progress) = &progress {
+            #[allow(clippy::cast_precision_loss)]
+            let value = (index + 1) as f64 / total as f64 * 100.0;
+            progress.update(Some(value), Some(&format!("正在处理 {name} ...")), None);
+        }
+        if sub_file.is_dir() {
+            continue;
+        }
+        let extension = sub_file
+            .extension
+            .as_deref()
+            .unwrap_or_default()
+            .to_string_lossy();
+        if extension.is_empty() || !media_exts.contains(&format!(".{}", extension.to_lowercase())) {
+            continue;
+        }
+        outcome = rename_media_file(&naming, storage, view, sub_file, user).await;
+        if !matches!(outcome, Ok(None)) {
+            break;
+        }
+    }
+    if let Some(progress) = &progress {
+        progress.end("", None, Some(100.0));
+    }
+    outcome
+}
+
 /// `POST /storage/rename`。
 ///
-/// `recursive=true` 时目录内的媒体、字幕与音频文件需要识别后按命名模板改名；命名模板尚未移植，
-/// 遇到这类文件时返回 `{文件名} 未识别到新名称`（其他文件与 Python 相同地跳过）。
+/// `recursive=true` 时先把目录内的媒体、字幕与音频文件逐个识别，按命名模板推荐的文件名改名（与
+/// Python 相同地经同一接口的非递归路径校验），任一文件识别或改名失败即停止并报告该文件，最后改目录本身。
 pub(crate) async fn rename(
     State(state): State<AppState>,
     ctx: Ctx,
@@ -808,60 +920,11 @@ pub(crate) async fn rename(
         } else {
             Vec::new()
         };
-        if !sub_files.is_empty() {
-            let media_exts: Vec<String> = {
-                let settings = service.settings();
-                settings
-                    .rmt_mediaext
-                    .iter()
-                    .chain(&settings.rmt_subext)
-                    .chain(&settings.rmt_audioext)
-                    .cloned()
-                    .collect()
-            };
-            let progress = state
-                .scheduler()
-                .map(|s| s.progress_store().helper(BATCH_RENAME_PROGRESS));
-            if let Some(progress) = &progress {
-                progress.start();
-            }
-            let total = sub_files.len();
-            for (index, sub_file) in sub_files.iter().enumerate() {
-                let name = sub_file
-                    .name
-                    .as_deref()
-                    .unwrap_or_default()
-                    .to_string_lossy();
-                if let Some(progress) = &progress {
-                    #[allow(clippy::cast_precision_loss)]
-                    let value = (index + 1) as f64 / total as f64 * 100.0;
-                    progress.update(Some(value), Some(&format!("正在处理 {name} ...")), None);
-                }
-                if sub_file.is_dir() {
-                    continue;
-                }
-                let extension = sub_file
-                    .extension
-                    .as_deref()
-                    .unwrap_or_default()
-                    .to_string_lossy();
-                if extension.is_empty()
-                    || !media_exts.contains(&format!(".{}", extension.to_lowercase()))
-                {
-                    continue;
-                }
-                if let Some(progress) = &progress {
-                    progress.end("", None, Some(100.0));
-                }
-                let file_name = pathutil::name(sub_file.path.as_deref().unwrap_or_default());
-                return Ok(response::fail(&format!(
-                    "{} 未识别到新名称",
-                    file_name.to_string_lossy()
-                )));
-            }
-            if let Some(progress) = &progress {
-                progress.end("", None, Some(100.0));
-            }
+        if !sub_files.is_empty()
+            && let Some(message) =
+                rename_children(&state, &service, &storage, &view, &sub_files, user).await?
+        {
+            return Ok(response::fail(&message));
         }
     }
     let renamed =

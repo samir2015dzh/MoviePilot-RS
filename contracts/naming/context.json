@@ -1,0 +1,3572 @@
+{
+ "meta": {
+  "generator": "scripts/export_naming_contract.py",
+  "git": {
+   "sha": "4a7a36160caf57d18629f8bf086338598bc56e84",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {
+   "jinja2": "3.1.6",
+   "pydantic": "2.13.4"
+  },
+  "count": 29,
+  "hostname": "contract-host"
+ },
+ "templates": {
+  "movie_default": "{{title}}{% if year %} ({{year}}){% endif %}/{{title}}{% if year %} ({{year}}){% endif %}{% if part %}-{{part}}{% endif %}{% if videoFormat %} - {{videoFormat}}{% endif %}{{fileExt}}",
+  "tv_default": "{{title}}{% if year %} ({{year}}){% endif %}/Season {{season}}/{{title}} - {{season_episode}}{% if part %}-{{part}}{% endif %}{% if episode %} - 第 {{episode}} 集{% endif %}{{fileExt}}",
+  "category_and_ids": "{{category}}/{{title}}{% if tmdbid %} [tmdbid={{tmdbid}}]{% endif %}{% if imdbid %} [imdbid={{imdbid}}]{% endif %}{{fileExt}}",
+  "tv_episode_title": "{{title}} ({{year}})/Season {{season}}/{{title}} - {{season_episode}}{% if episode_title %} - {{episode_title}}{% endif %}{% if episode_date %} [{{episode_date}}]{% endif %}{{fileExt}}",
+  "raw_objects": "{{__meta__.resource_pix}}|{{__meta__.part}}|{{__meta__.season_episode}}|{{__meta__.isfile}}|{{__mediainfo__.original_language}}|{{__mediainfo__.title_year}}|{{__mediainfo__.tmdb_id}}|{{__mediainfo__.nonexistent}}",
+  "episodes_raw": "{% if __episodes_info__ %}{{__episodes_info__|length}}:{{__episodes_info__[0].name}}{% else %}none{% endif %}",
+  "tech": "{{videoFormat}}|{{videoCodec}}|{{videoBit}}|{{audioCodec}}|{{releaseGroup}}|{{resourceType}}|{{effect}}|{{edition}}|{{resource_term}}|{{webSource}}|{{fps}}|{{customization}}|{{variant}}",
+  "media_fields": "{{type}}|{{season_year}}|{{actors}}|{{vote_average}}|{{poster}}|{{backdrop}}|{{doubanid}}|{{bangumiid}}|{{anilistid}}|{{total_episodes}}|{{original_name}}|{{name}}|{{en_name}}|{{en_title}}|{{original_title}}"
+ },
+ "cases": [
+  {
+   "name": "movie_full",
+   "meta": {
+    "title": "The.Legend.of.1900.1998.1080p.BluRay.x264-CHD.mkv"
+   },
+   "media": {
+    "type": "电影",
+    "title": "海上钢琴师",
+    "en_title": "The Legend of 1900",
+    "original_title": "La leggenda del pianista sull'oceano",
+    "year": "1998",
+    "tmdb_id": 10376,
+    "imdb_id": "tt0120731",
+    "douban_id": "1292001",
+    "vote_average": 8.5,
+    "poster_path": "https://image.tmdb.org/t/p/original/poster.jpg",
+    "backdrop_path": "https://image.tmdb.org/t/p/original/backdrop.jpg",
+    "overview": "一个钢琴天才的故事。",
+    "original_language": "it",
+    "media_source": "themoviedb",
+    "media_id": "10376",
+    "actors": [
+     {
+      "name": "Tim Roth"
+     },
+     {
+      "name": "Pruitt Taylor Vince"
+     },
+     {
+      "name": "Mélanie Thierry"
+     },
+     {
+      "name": "Bill Nunn"
+     },
+     {
+      "name": "Peter Vaughan"
+     },
+     {
+      "name": "Niall O'Brien"
+     }
+    ],
+    "category": "外语电影"
+   },
+   "file_ext": ".mkv",
+   "meta_snapshot": {
+    "kind": "video",
+    "isfile": true,
+    "title": "The.Legend.of.1900.1998.1080p.BluRay.x264-CHD.mkv",
+    "org_string": "The.Legend.of.1900.1998.1080p.BluRay.x264-CHD",
+    "subtitle": null,
+    "cn_name": null,
+    "en_name": "The Legend Of 1900",
+    "original_name": "The Legend Of 1900",
+    "year": "1998",
+    "total_season": 0,
+    "begin_season": null,
+    "end_season": null,
+    "total_episode": 0,
+    "begin_episode": null,
+    "end_episode": null,
+    "part": null,
+    "resource_type": "BluRay",
+    "resource_effect": null,
+    "resource_pix": "1080p",
+    "resource_team": "CHD",
+    "customization": null,
+    "content_variant": null,
+    "web_source": null,
+    "video_encode": "x264",
+    "video_bit": null,
+    "audio_encode": null,
+    "apply_words": [],
+    "media_id": null,
+    "episode_group": null,
+    "fps": null,
+    "type": "未知",
+    "media_source": null,
+    "episode_list": []
+   },
+   "build": {
+    "original_name": "The.Legend.of.1900.1998.1080p.BluRay.x264-CHD.mkv",
+    "name": "The Legend Of 1900",
+    "en_name": "The Legend Of 1900",
+    "year": "1998",
+    "title_year": "海上钢琴师 (1998)",
+    "episode": "",
+    "total_episodes": 0,
+    "season_episode": "",
+    "resourceType": "BluRay",
+    "edition": "BluRay",
+    "videoFormat": "1080p",
+    "resource_term": "BluRay 1080p",
+    "releaseGroup": "CHD",
+    "videoCodec": "x264",
+    "title": "海上钢琴师",
+    "en_title": "The Legend of 1900",
+    "original_title": "La leggenda del pianista sull'oceano",
+    "type": "电影",
+    "category": "外语电影",
+    "vote_average": 8.5,
+    "poster": "https://image.tmdb.org/t/p/w500/poster.jpg",
+    "backdrop": "https://image.tmdb.org/t/p/w500/backdrop.jpg",
+    "actors": "Tim Roth、 Pruitt Taylor Vince、 Mélanie Thierry、 Bill Nunn、 Peter Vaughan",
+    "overview": "一个钢琴天才的故事。",
+    "tmdbid": 10376,
+    "imdbid": "tt0120731",
+    "doubanid": "1292001",
+    "media_source": "themoviedb",
+    "media_id": "10376",
+    "fileExt": ".mkv",
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    }
+   },
+   "naming": {
+    "original_name": "The.Legend.of.1900.1998.1080p.BluRay.x264-CHD.mkv",
+    "name": "The Legend Of 1900",
+    "en_name": "The Legend Of 1900",
+    "year": "1998",
+    "title_year": "海上钢琴师 (1998)",
+    "episode": "",
+    "total_episodes": 0,
+    "season_episode": "",
+    "resourceType": "BluRay",
+    "edition": "BluRay",
+    "videoFormat": "1080p",
+    "resource_term": "BluRay 1080p",
+    "releaseGroup": "CHD",
+    "videoCodec": "x264",
+    "title": "海上钢琴师",
+    "en_title": "The Legend of 1900",
+    "original_title": "La leggenda del pianista sull'oceano",
+    "type": "电影",
+    "category": "外语电影",
+    "vote_average": 8.5,
+    "poster": "https://image.tmdb.org/t/p/w500/poster.jpg",
+    "backdrop": "https://image.tmdb.org/t/p/w500/backdrop.jpg",
+    "actors": "Tim Roth、 Pruitt Taylor Vince、 Mélanie Thierry、 Bill Nunn、 Peter Vaughan",
+    "overview": "一个钢琴天才的故事。",
+    "tmdbid": 10376,
+    "imdbid": "tt0120731",
+    "doubanid": "1292001",
+    "fileExt": ".mkv",
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    }
+   },
+   "renders": {
+    "movie_default": "海上钢琴师 (1998)/海上钢琴师 (1998) - 1080p.mkv",
+    "tv_default": "海上钢琴师 (1998)/Season /海上钢琴师 - .mkv",
+    "category_and_ids": "外语电影/海上钢琴师 [tmdbid=10376] [imdbid=tt0120731].mkv",
+    "tv_episode_title": "海上钢琴师 (1998)/Season /海上钢琴师 - .mkv",
+    "raw_objects": "1080p|None||True|it|海上钢琴师 (1998)|10376|",
+    "episodes_raw": "none",
+    "tech": "1080p|x264|||CHD|BluRay||BluRay|BluRay 1080p||||",
+    "media_fields": "电影||Tim Roth、 Pruitt Taylor Vince、 Mélanie Thierry、 Bill Nunn、 Peter Vaughan|8.5|https://image.tmdb.org/t/p/w500/poster.jpg|https://image.tmdb.org/t/p/w500/backdrop.jpg|1292001|||0|The.Legend.of.1900.1998.1080p.BluRay.x264-CHD.mkv|The Legend Of 1900|The Legend Of 1900|The Legend of 1900|La leggenda del pianista sull'oceano"
+   }
+  },
+  {
+   "name": "movie_torrent_no_ext",
+   "meta": {
+    "title": "The.Legend.of.1900.1998.2160p.WEB-DL.H265.HDR.DDP5.1-GROUP"
+   },
+   "media": {
+    "type": "电影",
+    "title": "海上钢琴师",
+    "en_title": "The Legend of 1900",
+    "original_title": "La leggenda del pianista sull'oceano",
+    "year": "1998",
+    "tmdb_id": 10376,
+    "imdb_id": "tt0120731",
+    "douban_id": "1292001",
+    "vote_average": 8.5,
+    "poster_path": "https://image.tmdb.org/t/p/original/poster.jpg",
+    "backdrop_path": "https://image.tmdb.org/t/p/original/backdrop.jpg",
+    "overview": "一个钢琴天才的故事。",
+    "original_language": "it",
+    "media_source": "themoviedb",
+    "media_id": "10376",
+    "actors": [
+     {
+      "name": "Tim Roth"
+     },
+     {
+      "name": "Pruitt Taylor Vince"
+     },
+     {
+      "name": "Mélanie Thierry"
+     },
+     {
+      "name": "Bill Nunn"
+     },
+     {
+      "name": "Peter Vaughan"
+     },
+     {
+      "name": "Niall O'Brien"
+     }
+    ],
+    "category": "外语电影"
+   },
+   "meta_snapshot": {
+    "kind": "video",
+    "isfile": false,
+    "title": "The.Legend.of.1900.1998.2160p.WEB-DL.H265.HDR.DDP5.1-GROUP",
+    "org_string": "The.Legend.of.1900.1998.2160p.WEB-DL.H265.HDR.DDP5.1-GROUP",
+    "subtitle": null,
+    "cn_name": null,
+    "en_name": "The Legend Of 1900",
+    "original_name": "The Legend Of 1900",
+    "year": "1998",
+    "total_season": 0,
+    "begin_season": null,
+    "end_season": null,
+    "total_episode": 0,
+    "begin_episode": null,
+    "end_episode": null,
+    "part": null,
+    "resource_type": "WEB-DL",
+    "resource_effect": "HDR",
+    "resource_pix": "2160p",
+    "resource_team": null,
+    "customization": null,
+    "content_variant": null,
+    "web_source": null,
+    "video_encode": "H265",
+    "video_bit": null,
+    "audio_encode": "DDP 5.1",
+    "apply_words": [],
+    "media_id": null,
+    "episode_group": null,
+    "fps": null,
+    "type": "未知",
+    "media_source": null,
+    "episode_list": []
+   },
+   "build": {
+    "original_name": "The.Legend.of.1900.1998.2160p.WEB-DL.H265.HDR.DDP5.1-GROUP",
+    "name": "The Legend Of 1900",
+    "en_name": "The Legend Of 1900",
+    "year": "1998",
+    "title_year": "海上钢琴师 (1998)",
+    "episode": "",
+    "total_episodes": 0,
+    "season_episode": "",
+    "resourceType": "WEB-DL",
+    "effect": "HDR",
+    "edition": "WEB-DL HDR",
+    "videoFormat": "2160p",
+    "resource_term": "WEB-DL HDR 2160p",
+    "videoCodec": "H265",
+    "audioCodec": "DDP 5.1",
+    "title": "海上钢琴师",
+    "en_title": "The Legend of 1900",
+    "original_title": "La leggenda del pianista sull'oceano",
+    "type": "电影",
+    "category": "外语电影",
+    "vote_average": 8.5,
+    "poster": "https://image.tmdb.org/t/p/w500/poster.jpg",
+    "backdrop": "https://image.tmdb.org/t/p/w500/backdrop.jpg",
+    "actors": "Tim Roth、 Pruitt Taylor Vince、 Mélanie Thierry、 Bill Nunn、 Peter Vaughan",
+    "overview": "一个钢琴天才的故事。",
+    "tmdbid": 10376,
+    "imdbid": "tt0120731",
+    "doubanid": "1292001",
+    "media_source": "themoviedb",
+    "media_id": "10376",
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    }
+   },
+   "naming": {
+    "original_name": "The.Legend.of.1900.1998.2160p.WEB-DL.H265.HDR.DDP5.1-GROUP",
+    "name": "The Legend Of 1900",
+    "en_name": "The Legend Of 1900",
+    "year": "1998",
+    "title_year": "海上钢琴师 (1998)",
+    "episode": "",
+    "total_episodes": 0,
+    "season_episode": "",
+    "resourceType": "WEB-DL",
+    "effect": "HDR",
+    "edition": "WEB-DL HDR",
+    "videoFormat": "2160p",
+    "resource_term": "WEB-DL HDR 2160p",
+    "videoCodec": "H265",
+    "audioCodec": "DDP 5.1",
+    "title": "海上钢琴师",
+    "en_title": "The Legend of 1900",
+    "original_title": "La leggenda del pianista sull'oceano",
+    "type": "电影",
+    "category": "外语电影",
+    "vote_average": 8.5,
+    "poster": "https://image.tmdb.org/t/p/w500/poster.jpg",
+    "backdrop": "https://image.tmdb.org/t/p/w500/backdrop.jpg",
+    "actors": "Tim Roth、 Pruitt Taylor Vince、 Mélanie Thierry、 Bill Nunn、 Peter Vaughan",
+    "overview": "一个钢琴天才的故事。",
+    "tmdbid": 10376,
+    "imdbid": "tt0120731",
+    "doubanid": "1292001",
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    }
+   },
+   "renders": {
+    "movie_default": "海上钢琴师 (1998)/海上钢琴师 (1998) - 2160p",
+    "tv_default": "海上钢琴师 (1998)/Season /海上钢琴师 - ",
+    "category_and_ids": "外语电影/海上钢琴师 [tmdbid=10376] [imdbid=tt0120731]",
+    "tv_episode_title": "海上钢琴师 (1998)/Season /海上钢琴师 - ",
+    "raw_objects": "2160p|None||False|it|海上钢琴师 (1998)|10376|",
+    "episodes_raw": "none",
+    "tech": "2160p|H265||DDP 5.1||WEB-DL|HDR|WEB-DL HDR|WEB-DL HDR 2160p||||",
+    "media_fields": "电影||Tim Roth、 Pruitt Taylor Vince、 Mélanie Thierry、 Bill Nunn、 Peter Vaughan|8.5|https://image.tmdb.org/t/p/w500/poster.jpg|https://image.tmdb.org/t/p/w500/backdrop.jpg|1292001|||0|The.Legend.of.1900.1998.2160p.WEB-DL.H265.HDR.DDP5.1-GROUP|The Legend Of 1900|The Legend Of 1900|The Legend of 1900|La leggenda del pianista sull'oceano"
+   }
+  },
+  {
+   "name": "tv_episode_with_tmdb_episodes",
+   "meta": {
+    "title": "Breaking.Bad.S02E03.720p.WEB-DL.DDP5.1.H.264-NTb.mkv"
+   },
+   "media": {
+    "type": "电视剧",
+    "title": "绝命毒师",
+    "en_title": "Breaking Bad",
+    "original_title": "Breaking Bad",
+    "year": "2008",
+    "tmdb_id": 1396,
+    "imdb_id": "tt0903747",
+    "season": 2,
+    "season_years": {
+     "1": "2008",
+     "2": "2009"
+    },
+    "vote_average": 8.9,
+    "media_source": "themoviedb",
+    "media_id": "1396",
+    "category": "国产剧",
+    "poster_path": null,
+    "backdrop_path": "/original/bb.jpg"
+   },
+   "episodes": [
+    {
+     "episode_number": 1,
+     "name": "Seven Thirty-Seven",
+     "air_date": "2009-03-08",
+     "season_number": 2,
+     "id": 62092
+    },
+    {
+     "episode_number": 2,
+     "name": "Grilled",
+     "air_date": "2009-03-15",
+     "season_number": 2,
+     "id": 62093
+    },
+    {
+     "episode_number": 3,
+     "name": "Bit by a Dead Bee",
+     "air_date": "2009-03-22",
+     "season_number": 2,
+     "id": 62094
+    }
+   ],
+   "file_ext": ".mkv",
+   "meta_snapshot": {
+    "kind": "video",
+    "isfile": true,
+    "title": "Breaking.Bad.S02E03.720p.WEB-DL.DDP5.1.H.264-NTb.mkv",
+    "org_string": "Breaking.Bad.S02E03.720p.WEB-DL.DDP5.1.H.264-NTb",
+    "subtitle": null,
+    "cn_name": null,
+    "en_name": "Breaking Bad",
+    "original_name": "Breaking Bad",
+    "year": null,
+    "total_season": 1,
+    "begin_season": 2,
+    "end_season": null,
+    "total_episode": 1,
+    "begin_episode": 3,
+    "end_episode": null,
+    "part": null,
+    "resource_type": "WEB-DL",
+    "resource_effect": null,
+    "resource_pix": "720p",
+    "resource_team": "NTb",
+    "customization": null,
+    "content_variant": null,
+    "web_source": null,
+    "video_encode": "H264",
+    "video_bit": null,
+    "audio_encode": "DDP 5.1",
+    "apply_words": [],
+    "media_id": null,
+    "episode_group": null,
+    "fps": null,
+    "type": "电视剧",
+    "media_source": null,
+    "episode_list": [
+     3
+    ]
+   },
+   "build": {
+    "original_name": "Breaking.Bad.S02E03.720p.WEB-DL.DDP5.1.H.264-NTb.mkv",
+    "name": "Breaking Bad",
+    "en_name": "Breaking Bad",
+    "year": "2008",
+    "title_year": "绝命毒师 (2008)",
+    "season": "2",
+    "season_fmt": "S02",
+    "episode": "3",
+    "total_episodes": 3,
+    "season_episode": "S02E03",
+    "resourceType": "WEB-DL",
+    "edition": "WEB-DL",
+    "videoFormat": "720p",
+    "resource_term": "WEB-DL 720p",
+    "releaseGroup": "NTb",
+    "videoCodec": "H264",
+    "audioCodec": "DDP 5.1",
+    "episode_title": "Bit by a Dead Bee",
+    "episode_date": "2009-03-22",
+    "title": "绝命毒师",
+    "en_title": "Breaking Bad",
+    "original_title": "Breaking Bad",
+    "type": "电视剧",
+    "category": "国产剧",
+    "vote_average": 8.9,
+    "poster": "",
+    "backdrop": "/w500/bb.jpg",
+    "season_year": "2009",
+    "actors": "",
+    "tmdbid": 1396,
+    "imdbid": "tt0903747",
+    "media_source": "themoviedb",
+    "media_id": "1396",
+    "fileExt": ".mkv",
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    },
+    "__episodes_info__": {
+     "__object__": "list",
+     "len": 3
+    }
+   },
+   "naming": {
+    "original_name": "Breaking.Bad.S02E03.720p.WEB-DL.DDP5.1.H.264-NTb.mkv",
+    "name": "Breaking Bad",
+    "en_name": "Breaking Bad",
+    "year": "2008",
+    "title_year": "绝命毒师 (2008)",
+    "season": "2",
+    "season_fmt": "S02",
+    "episode": "3",
+    "total_episodes": 3,
+    "season_episode": "S02E03",
+    "resourceType": "WEB-DL",
+    "edition": "WEB-DL",
+    "videoFormat": "720p",
+    "resource_term": "WEB-DL 720p",
+    "releaseGroup": "NTb",
+    "videoCodec": "H264",
+    "audioCodec": "DDP 5.1",
+    "episode_title": "Bit by a Dead Bee",
+    "episode_date": "2009-03-22",
+    "title": "绝命毒师",
+    "en_title": "Breaking Bad",
+    "original_title": "Breaking Bad",
+    "type": "电视剧",
+    "category": "国产剧",
+    "vote_average": 8.9,
+    "poster": "",
+    "backdrop": "/w500/bb.jpg",
+    "season_year": "2009",
+    "actors": "",
+    "tmdbid": 1396,
+    "imdbid": "tt0903747",
+    "fileExt": ".mkv",
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    },
+    "__episodes_info__": {
+     "__object__": "list",
+     "len": 3
+    }
+   },
+   "renders": {
+    "movie_default": "绝命毒师 (2008)/绝命毒师 (2008) - 720p.mkv",
+    "tv_default": "绝命毒师 (2008)/Season 2/绝命毒师 - S02E03 - 第 3 集.mkv",
+    "category_and_ids": "国产剧/绝命毒师 [tmdbid=1396] [imdbid=tt0903747].mkv",
+    "tv_episode_title": "绝命毒师 (2008)/Season 2/绝命毒师 - S02E03 - Bit by a Dead Bee [2009-03-22].mkv",
+    "raw_objects": "720p|None|S02 E03|True|None|绝命毒师 (2008)|1396|",
+    "episodes_raw": "3:Seven Thirty-Seven",
+    "tech": "720p|H264||DDP 5.1|NTb|WEB-DL||WEB-DL|WEB-DL 720p||||",
+    "media_fields": "电视剧|2009||8.9||/w500/bb.jpg||||3|Breaking.Bad.S02E03.720p.WEB-DL.DDP5.1.H.264-NTb.mkv|Breaking Bad|Breaking Bad|Breaking Bad|Breaking Bad"
+   }
+  },
+  {
+   "name": "tv_episode_not_in_list",
+   "meta": {
+    "title": "Breaking.Bad.S02E09.1080p.BluRay.x265.10bit.mkv"
+   },
+   "media": {
+    "type": "电视剧",
+    "title": "绝命毒师",
+    "en_title": "Breaking Bad",
+    "original_title": "Breaking Bad",
+    "year": "2008",
+    "tmdb_id": 1396,
+    "imdb_id": "tt0903747",
+    "season": 2,
+    "season_years": {
+     "1": "2008",
+     "2": "2009"
+    },
+    "vote_average": 8.9,
+    "media_source": "themoviedb",
+    "media_id": "1396",
+    "category": "国产剧",
+    "poster_path": null,
+    "backdrop_path": "/original/bb.jpg"
+   },
+   "episodes": [
+    {
+     "episode_number": 1,
+     "name": "Seven Thirty-Seven",
+     "air_date": "2009-03-08",
+     "season_number": 2,
+     "id": 62092
+    },
+    {
+     "episode_number": 2,
+     "name": "Grilled",
+     "air_date": "2009-03-15",
+     "season_number": 2,
+     "id": 62093
+    },
+    {
+     "episode_number": 3,
+     "name": "Bit by a Dead Bee",
+     "air_date": "2009-03-22",
+     "season_number": 2,
+     "id": 62094
+    }
+   ],
+   "file_ext": ".mkv",
+   "meta_snapshot": {
+    "kind": "video",
+    "isfile": true,
+    "title": "Breaking.Bad.S02E09.1080p.BluRay.x265.10bit.mkv",
+    "org_string": "Breaking.Bad.S02E09.1080p.BluRay.x265.10bit",
+    "subtitle": null,
+    "cn_name": null,
+    "en_name": "Breaking Bad",
+    "original_name": "Breaking Bad",
+    "year": null,
+    "total_season": 1,
+    "begin_season": 2,
+    "end_season": null,
+    "total_episode": 1,
+    "begin_episode": 9,
+    "end_episode": null,
+    "part": null,
+    "resource_type": "BluRay",
+    "resource_effect": null,
+    "resource_pix": "1080p",
+    "resource_team": null,
+    "customization": null,
+    "content_variant": null,
+    "web_source": null,
+    "video_encode": "x265 10bit",
+    "video_bit": "10bit",
+    "audio_encode": null,
+    "apply_words": [],
+    "media_id": null,
+    "episode_group": null,
+    "fps": null,
+    "type": "电视剧",
+    "media_source": null,
+    "episode_list": [
+     9
+    ]
+   },
+   "build": {
+    "original_name": "Breaking.Bad.S02E09.1080p.BluRay.x265.10bit.mkv",
+    "name": "Breaking Bad",
+    "en_name": "Breaking Bad",
+    "year": "2008",
+    "title_year": "绝命毒师 (2008)",
+    "season": "2",
+    "season_fmt": "S02",
+    "episode": "9",
+    "total_episodes": 3,
+    "season_episode": "S02E09",
+    "resourceType": "BluRay",
+    "edition": "BluRay",
+    "videoFormat": "1080p",
+    "resource_term": "BluRay 1080p",
+    "videoCodec": "x265 10bit",
+    "videoBit": "10bit",
+    "title": "绝命毒师",
+    "en_title": "Breaking Bad",
+    "original_title": "Breaking Bad",
+    "type": "电视剧",
+    "category": "国产剧",
+    "vote_average": 8.9,
+    "poster": "",
+    "backdrop": "/w500/bb.jpg",
+    "season_year": "2009",
+    "actors": "",
+    "tmdbid": 1396,
+    "imdbid": "tt0903747",
+    "media_source": "themoviedb",
+    "media_id": "1396",
+    "fileExt": ".mkv",
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    },
+    "__episodes_info__": {
+     "__object__": "list",
+     "len": 3
+    }
+   },
+   "naming": {
+    "original_name": "Breaking.Bad.S02E09.1080p.BluRay.x265.10bit.mkv",
+    "name": "Breaking Bad",
+    "en_name": "Breaking Bad",
+    "year": "2008",
+    "title_year": "绝命毒师 (2008)",
+    "season": "2",
+    "season_fmt": "S02",
+    "episode": "9",
+    "total_episodes": 3,
+    "season_episode": "S02E09",
+    "resourceType": "BluRay",
+    "edition": "BluRay",
+    "videoFormat": "1080p",
+    "resource_term": "BluRay 1080p",
+    "videoCodec": "x265 10bit",
+    "videoBit": "10bit",
+    "title": "绝命毒师",
+    "en_title": "Breaking Bad",
+    "original_title": "Breaking Bad",
+    "type": "电视剧",
+    "category": "国产剧",
+    "vote_average": 8.9,
+    "poster": "",
+    "backdrop": "/w500/bb.jpg",
+    "season_year": "2009",
+    "actors": "",
+    "tmdbid": 1396,
+    "imdbid": "tt0903747",
+    "fileExt": ".mkv",
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    },
+    "__episodes_info__": {
+     "__object__": "list",
+     "len": 3
+    }
+   },
+   "renders": {
+    "movie_default": "绝命毒师 (2008)/绝命毒师 (2008) - 1080p.mkv",
+    "tv_default": "绝命毒师 (2008)/Season 2/绝命毒师 - S02E09 - 第 9 集.mkv",
+    "category_and_ids": "国产剧/绝命毒师 [tmdbid=1396] [imdbid=tt0903747].mkv",
+    "tv_episode_title": "绝命毒师 (2008)/Season 2/绝命毒师 - S02E09.mkv",
+    "raw_objects": "1080p|None|S02 E09|True|None|绝命毒师 (2008)|1396|",
+    "episodes_raw": "3:Seven Thirty-Seven",
+    "tech": "1080p|x265 10bit|10bit|||BluRay||BluRay|BluRay 1080p||||",
+    "media_fields": "电视剧|2009||8.9||/w500/bb.jpg||||3|Breaking.Bad.S02E09.1080p.BluRay.x265.10bit.mkv|Breaking Bad|Breaking Bad|Breaking Bad|Breaking Bad"
+   }
+  },
+  {
+   "name": "tv_empty_episodes_list",
+   "meta": {
+    "title": "Breaking.Bad.S01E01.mkv"
+   },
+   "media": {
+    "type": "电视剧",
+    "title": "绝命毒师",
+    "en_title": "Breaking Bad",
+    "original_title": "Breaking Bad",
+    "year": "2008",
+    "tmdb_id": 1396,
+    "imdb_id": "tt0903747",
+    "season": 2,
+    "season_years": {
+     "1": "2008",
+     "2": "2009"
+    },
+    "vote_average": 8.9,
+    "media_source": "themoviedb",
+    "media_id": "1396",
+    "category": "国产剧",
+    "poster_path": null,
+    "backdrop_path": "/original/bb.jpg"
+   },
+   "episodes": [],
+   "file_ext": ".mkv",
+   "meta_snapshot": {
+    "kind": "video",
+    "isfile": true,
+    "title": "Breaking.Bad.S01E01.mkv",
+    "org_string": "Breaking.Bad.S01E01",
+    "subtitle": null,
+    "cn_name": null,
+    "en_name": "Breaking Bad",
+    "original_name": "Breaking Bad",
+    "year": null,
+    "total_season": 1,
+    "begin_season": 1,
+    "end_season": null,
+    "total_episode": 1,
+    "begin_episode": 1,
+    "end_episode": null,
+    "part": null,
+    "resource_type": null,
+    "resource_effect": null,
+    "resource_pix": null,
+    "resource_team": null,
+    "customization": null,
+    "content_variant": null,
+    "web_source": null,
+    "video_encode": null,
+    "video_bit": null,
+    "audio_encode": null,
+    "apply_words": [],
+    "media_id": null,
+    "episode_group": null,
+    "fps": null,
+    "type": "电视剧",
+    "media_source": null,
+    "episode_list": [
+     1
+    ]
+   },
+   "build": {
+    "original_name": "Breaking.Bad.S01E01.mkv",
+    "name": "Breaking Bad",
+    "en_name": "Breaking Bad",
+    "year": "2008",
+    "title_year": "绝命毒师 (2008)",
+    "season": "1",
+    "season_fmt": "S01",
+    "episode": "1",
+    "total_episodes": 0,
+    "season_episode": "S01E01",
+    "edition": "",
+    "resource_term": "",
+    "title": "绝命毒师",
+    "en_title": "Breaking Bad",
+    "original_title": "Breaking Bad",
+    "type": "电视剧",
+    "category": "国产剧",
+    "vote_average": 8.9,
+    "poster": "",
+    "backdrop": "/w500/bb.jpg",
+    "season_year": "2008",
+    "actors": "",
+    "tmdbid": 1396,
+    "imdbid": "tt0903747",
+    "media_source": "themoviedb",
+    "media_id": "1396",
+    "fileExt": ".mkv",
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    },
+    "__episodes_info__": {
+     "__object__": "list",
+     "len": 0
+    }
+   },
+   "naming": {
+    "original_name": "Breaking.Bad.S01E01.mkv",
+    "name": "Breaking Bad",
+    "en_name": "Breaking Bad",
+    "year": "2008",
+    "title_year": "绝命毒师 (2008)",
+    "season": "1",
+    "season_fmt": "S01",
+    "episode": "1",
+    "total_episodes": 0,
+    "season_episode": "S01E01",
+    "edition": "",
+    "resource_term": "",
+    "title": "绝命毒师",
+    "en_title": "Breaking Bad",
+    "original_title": "Breaking Bad",
+    "type": "电视剧",
+    "category": "国产剧",
+    "vote_average": 8.9,
+    "poster": "",
+    "backdrop": "/w500/bb.jpg",
+    "season_year": "2008",
+    "actors": "",
+    "tmdbid": 1396,
+    "imdbid": "tt0903747",
+    "fileExt": ".mkv",
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    },
+    "__episodes_info__": {
+     "__object__": "list",
+     "len": 0
+    }
+   },
+   "renders": {
+    "movie_default": "绝命毒师 (2008)/绝命毒师 (2008).mkv",
+    "tv_default": "绝命毒师 (2008)/Season 1/绝命毒师 - S01E01 - 第 1 集.mkv",
+    "category_and_ids": "国产剧/绝命毒师 [tmdbid=1396] [imdbid=tt0903747].mkv",
+    "tv_episode_title": "绝命毒师 (2008)/Season 1/绝命毒师 - S01E01.mkv",
+    "raw_objects": "None|None|S01 E01|True|None|绝命毒师 (2008)|1396|",
+    "episodes_raw": "none",
+    "tech": "||||||||||||",
+    "media_fields": "电视剧|2008||8.9||/w500/bb.jpg||||0|Breaking.Bad.S01E01.mkv|Breaking Bad|Breaking Bad|Breaking Bad|Breaking Bad"
+   }
+  },
+  {
+   "name": "tv_episode_name_none",
+   "meta": {
+    "title": "Demo S01E01"
+   },
+   "media": {
+    "type": "电视剧",
+    "title": "Demo",
+    "year": "2025",
+    "tmdb_id": 5
+   },
+   "episodes": [
+    {
+     "episode_number": 1,
+     "name": null,
+     "air_date": "2025-01-02"
+    }
+   ],
+   "meta_snapshot": {
+    "kind": "video",
+    "isfile": false,
+    "title": "Demo S01E01",
+    "org_string": "Demo S01E01",
+    "subtitle": null,
+    "cn_name": null,
+    "en_name": "Demo",
+    "original_name": "Demo",
+    "year": null,
+    "total_season": 1,
+    "begin_season": 1,
+    "end_season": null,
+    "total_episode": 1,
+    "begin_episode": 1,
+    "end_episode": null,
+    "part": null,
+    "resource_type": null,
+    "resource_effect": null,
+    "resource_pix": null,
+    "resource_team": null,
+    "customization": null,
+    "content_variant": null,
+    "web_source": null,
+    "video_encode": null,
+    "video_bit": null,
+    "audio_encode": null,
+    "apply_words": [],
+    "media_id": null,
+    "episode_group": null,
+    "fps": null,
+    "type": "电视剧",
+    "media_source": null,
+    "episode_list": [
+     1
+    ]
+   },
+   "build": {
+    "original_name": "Demo S01E01",
+    "name": "Demo",
+    "en_name": "Demo",
+    "year": "2025",
+    "title_year": "Demo (2025)",
+    "season": "1",
+    "season_fmt": "S01",
+    "episode": "1",
+    "total_episodes": 1,
+    "season_episode": "S01E01",
+    "edition": "",
+    "resource_term": "",
+    "episode_title": "",
+    "episode_date": "2025-01-02",
+    "title": "Demo",
+    "type": "电视剧",
+    "category": "",
+    "poster": "",
+    "backdrop": "",
+    "actors": "",
+    "tmdbid": 5,
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    },
+    "__episodes_info__": {
+     "__object__": "list",
+     "len": 1
+    }
+   },
+   "naming": {
+    "original_name": "Demo S01E01",
+    "name": "Demo",
+    "en_name": "Demo",
+    "year": "2025",
+    "title_year": "Demo (2025)",
+    "season": "1",
+    "season_fmt": "S01",
+    "episode": "1",
+    "total_episodes": 1,
+    "season_episode": "S01E01",
+    "edition": "",
+    "resource_term": "",
+    "episode_title": "",
+    "episode_date": "2025-01-02",
+    "title": "Demo",
+    "type": "电视剧",
+    "category": "",
+    "poster": "",
+    "backdrop": "",
+    "actors": "",
+    "tmdbid": 5,
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    },
+    "__episodes_info__": {
+     "__object__": "list",
+     "len": 1
+    }
+   },
+   "renders": {
+    "movie_default": "Demo (2025)/Demo (2025)",
+    "tv_default": "Demo (2025)/Season 1/Demo - S01E01 - 第 1 集",
+    "category_and_ids": "/Demo [tmdbid=5]",
+    "tv_episode_title": "Demo (2025)/Season 1/Demo - S01E01 [2025-01-02]",
+    "raw_objects": "None|None|S01 E01|False|None|Demo (2025)|5|",
+    "episodes_raw": "1:None",
+    "tech": "||||||||||||",
+    "media_fields": "电视剧|||||||||1|Demo S01E01|Demo|Demo||"
+   }
+  },
+  {
+   "name": "anime_bracket",
+   "meta": {
+    "title": "[ANi] 葬送的芙莉莲 - 05 [1080P][Baha][WEB-DL][AAC AVC][CHT].mp4"
+   },
+   "media": {
+    "type": "电视剧",
+    "title": "葬送的芙莉莲",
+    "en_title": "Frieren: Beyond Journey's End",
+    "year": "2023",
+    "tmdb_id": 209867,
+    "season": 1,
+    "season_years": {
+     "1": "2023"
+    },
+    "category": "动漫/日番",
+    "bangumi_id": 400602,
+    "media_source": "themoviedb",
+    "media_id": "209867"
+   },
+   "file_ext": ".mp4",
+   "meta_snapshot": {
+    "kind": "anime",
+    "isfile": true,
+    "title": "[ANi] 葬送的芙莉莲 - 05 [1080P][Baha][WEB-DL][AAC AVC][CHT].mp4",
+    "org_string": "[ANi] 葬送的芙莉莲 - 05 [1080P][Baha][WEB-DL][AAC AVC][CHT]",
+    "subtitle": null,
+    "cn_name": "葬送的芙莉莲",
+    "en_name": null,
+    "original_name": "葬送的芙莉莲",
+    "year": null,
+    "total_season": 0,
+    "begin_season": null,
+    "end_season": null,
+    "total_episode": 1,
+    "begin_episode": 5,
+    "end_episode": null,
+    "part": null,
+    "resource_type": null,
+    "resource_effect": null,
+    "resource_pix": "1080p",
+    "resource_team": "ANi",
+    "customization": null,
+    "content_variant": null,
+    "web_source": null,
+    "video_encode": "AVC",
+    "video_bit": null,
+    "audio_encode": "AAC",
+    "apply_words": [],
+    "media_id": null,
+    "episode_group": null,
+    "fps": null,
+    "type": "电视剧",
+    "media_source": null,
+    "episode_list": [
+     5
+    ]
+   },
+   "build": {
+    "original_name": "[ANi] 葬送的芙莉莲 - 05 [1080P][Baha][WEB-DL][AAC AVC][CHT].mp4",
+    "name": "葬送的芙莉莲",
+    "year": "2023",
+    "title_year": "葬送的芙莉莲 (2023)",
+    "season": "1",
+    "season_fmt": "S01",
+    "episode": "5",
+    "total_episodes": 0,
+    "season_episode": "S01E05",
+    "edition": "",
+    "videoFormat": "1080p",
+    "resource_term": "1080p",
+    "releaseGroup": "ANi",
+    "videoCodec": "AVC",
+    "audioCodec": "AAC",
+    "title": "葬送的芙莉莲",
+    "en_title": "Frieren： Beyond Journey's End",
+    "type": "电视剧",
+    "category": "动漫/日番",
+    "poster": "",
+    "backdrop": "",
+    "season_year": "2023",
+    "actors": "",
+    "tmdbid": 209867,
+    "bangumiid": 400602,
+    "media_source": "themoviedb",
+    "media_id": "209867",
+    "fileExt": ".mp4",
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaAnime"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    }
+   },
+   "naming": {
+    "original_name": "[ANi] 葬送的芙莉莲 - 05 [1080P][Baha][WEB-DL][AAC AVC][CHT].mp4",
+    "name": "葬送的芙莉莲",
+    "year": "2023",
+    "title_year": "葬送的芙莉莲 (2023)",
+    "season": "1",
+    "season_fmt": "S01",
+    "episode": "5",
+    "total_episodes": 0,
+    "season_episode": "S01E05",
+    "edition": "",
+    "videoFormat": "1080p",
+    "resource_term": "1080p",
+    "releaseGroup": "ANi",
+    "videoCodec": "AVC",
+    "audioCodec": "AAC",
+    "title": "葬送的芙莉莲",
+    "en_title": "Frieren： Beyond Journey's End",
+    "type": "电视剧",
+    "category": "动漫/日番",
+    "poster": "",
+    "backdrop": "",
+    "season_year": "2023",
+    "actors": "",
+    "tmdbid": 209867,
+    "bangumiid": 400602,
+    "fileExt": ".mp4",
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaAnime"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    }
+   },
+   "renders": {
+    "movie_default": "葬送的芙莉莲 (2023)/葬送的芙莉莲 (2023) - 1080p.mp4",
+    "tv_default": "葬送的芙莉莲 (2023)/Season 1/葬送的芙莉莲 - S01E05 - 第 5 集.mp4",
+    "category_and_ids": "动漫/日番/葬送的芙莉莲 [tmdbid=209867].mp4",
+    "tv_episode_title": "葬送的芙莉莲 (2023)/Season 1/葬送的芙莉莲 - S01E05.mp4",
+    "raw_objects": "1080p|None|S01 E05|True|None|葬送的芙莉莲 (2023)|209867|",
+    "episodes_raw": "none",
+    "tech": "1080p|AVC||AAC|ANi||||1080p||||",
+    "media_fields": "电视剧|2023||||||400602||0|[ANi] 葬送的芙莉莲 - 05 [1080P][Baha][WEB-DL][AAC AVC][CHT].mp4|葬送的芙莉莲||Frieren： Beyond Journey's End|"
+   }
+  },
+  {
+   "name": "special_season_zero",
+   "meta": {
+    "title": "Test Show S00E01"
+   },
+   "media": {
+    "type": "电视剧",
+    "title": "Test Show",
+    "season": 1,
+    "season_years": {
+     "0": "2024",
+     "1": "2025"
+    }
+   },
+   "meta_snapshot": {
+    "kind": "video",
+    "isfile": false,
+    "title": "Test Show S00E01",
+    "org_string": "Test Show S00E01",
+    "subtitle": null,
+    "cn_name": null,
+    "en_name": "Test Show",
+    "original_name": "Test Show",
+    "year": null,
+    "total_season": 1,
+    "begin_season": 0,
+    "end_season": null,
+    "total_episode": 1,
+    "begin_episode": 1,
+    "end_episode": null,
+    "part": null,
+    "resource_type": null,
+    "resource_effect": null,
+    "resource_pix": null,
+    "resource_team": null,
+    "customization": null,
+    "content_variant": null,
+    "web_source": null,
+    "video_encode": null,
+    "video_bit": null,
+    "audio_encode": null,
+    "apply_words": [],
+    "media_id": null,
+    "episode_group": null,
+    "fps": null,
+    "type": "电视剧",
+    "media_source": null,
+    "episode_list": [
+     1
+    ]
+   },
+   "build": {
+    "original_name": "Test Show S00E01",
+    "name": "Test Show",
+    "en_name": "Test Show",
+    "title_year": "Test Show",
+    "season": "0",
+    "season_fmt": "S00",
+    "episode": "1",
+    "total_episodes": 0,
+    "season_episode": "S00E01",
+    "edition": "",
+    "resource_term": "",
+    "title": "Test Show",
+    "type": "电视剧",
+    "category": "",
+    "poster": "",
+    "backdrop": "",
+    "season_year": "2024",
+    "actors": "",
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    }
+   },
+   "naming": {
+    "original_name": "Test Show S00E01",
+    "name": "Test Show",
+    "en_name": "Test Show",
+    "title_year": "Test Show",
+    "season": "0",
+    "season_fmt": "S00",
+    "episode": "1",
+    "total_episodes": 0,
+    "season_episode": "S00E01",
+    "edition": "",
+    "resource_term": "",
+    "title": "Test Show",
+    "type": "电视剧",
+    "category": "",
+    "poster": "",
+    "backdrop": "",
+    "season_year": "2024",
+    "actors": "",
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    }
+   },
+   "renders": {
+    "movie_default": "Test Show/Test Show",
+    "tv_default": "Test Show/Season 0/Test Show - S00E01 - 第 1 集",
+    "category_and_ids": "/Test Show",
+    "tv_episode_title": "Test Show ()/Season 0/Test Show - S00E01",
+    "raw_objects": "None|None|S00 E01|False|None|Test Show|None|",
+    "episodes_raw": "none",
+    "tech": "||||||||||||",
+    "media_fields": "电视剧|2024||||||||0|Test Show S00E01|Test Show|Test Show||"
+   }
+  },
+  {
+   "name": "season_from_media_when_meta_has_none",
+   "meta": {
+    "title": "The.Legend.of.1900.1998.mkv"
+   },
+   "media": {
+    "type": "电视剧",
+    "title": "Odd",
+    "season": 3,
+    "season_years": {
+     "3": "2001"
+    }
+   },
+   "meta_snapshot": {
+    "kind": "video",
+    "isfile": true,
+    "title": "The.Legend.of.1900.1998.mkv",
+    "org_string": "The.Legend.of.1900.1998",
+    "subtitle": null,
+    "cn_name": null,
+    "en_name": "The Legend Of 1900",
+    "original_name": "The Legend Of 1900",
+    "year": "1998",
+    "total_season": 0,
+    "begin_season": null,
+    "end_season": null,
+    "total_episode": 0,
+    "begin_episode": null,
+    "end_episode": null,
+    "part": null,
+    "resource_type": null,
+    "resource_effect": null,
+    "resource_pix": null,
+    "resource_team": null,
+    "customization": null,
+    "content_variant": null,
+    "web_source": null,
+    "video_encode": null,
+    "video_bit": null,
+    "audio_encode": null,
+    "apply_words": [],
+    "media_id": null,
+    "episode_group": null,
+    "fps": null,
+    "type": "未知",
+    "media_source": null,
+    "episode_list": []
+   },
+   "build": {
+    "original_name": "The.Legend.of.1900.1998.mkv",
+    "name": "The Legend Of 1900",
+    "en_name": "The Legend Of 1900",
+    "year": "1998",
+    "title_year": "Odd",
+    "season": 3,
+    "season_fmt": "S03",
+    "episode": "",
+    "total_episodes": 0,
+    "season_episode": "",
+    "edition": "",
+    "resource_term": "",
+    "title": "Odd",
+    "type": "电视剧",
+    "category": "",
+    "poster": "",
+    "backdrop": "",
+    "actors": "",
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    }
+   },
+   "naming": {
+    "original_name": "The.Legend.of.1900.1998.mkv",
+    "name": "The Legend Of 1900",
+    "en_name": "The Legend Of 1900",
+    "year": "1998",
+    "title_year": "Odd",
+    "season": 3,
+    "season_fmt": "S03",
+    "episode": "",
+    "total_episodes": 0,
+    "season_episode": "",
+    "edition": "",
+    "resource_term": "",
+    "title": "Odd",
+    "type": "电视剧",
+    "category": "",
+    "poster": "",
+    "backdrop": "",
+    "actors": "",
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    }
+   },
+   "renders": {
+    "movie_default": "Odd (1998)/Odd (1998)",
+    "tv_default": "Odd (1998)/Season 3/Odd - ",
+    "category_and_ids": "/Odd",
+    "tv_episode_title": "Odd (1998)/Season 3/Odd - ",
+    "raw_objects": "None|None||True|None|Odd|None|",
+    "episodes_raw": "none",
+    "tech": "||||||||||||",
+    "media_fields": "电视剧|||||||||0|The.Legend.of.1900.1998.mkv|The Legend Of 1900|The Legend Of 1900||"
+   }
+  },
+  {
+   "name": "multi_episode_range",
+   "meta": {
+    "title": "Friends.S01E01-E03.1080p.BluRay.x264.mkv"
+   },
+   "media": {
+    "type": "电视剧",
+    "title": "老友记",
+    "year": "1994",
+    "tmdb_id": 1668
+   },
+   "file_ext": ".mkv",
+   "meta_snapshot": {
+    "kind": "video",
+    "isfile": true,
+    "title": "Friends.S01E01-E03.1080p.BluRay.x264.mkv",
+    "org_string": "Friends.S01E01-E03.1080p.BluRay.x264",
+    "subtitle": null,
+    "cn_name": null,
+    "en_name": "Friends",
+    "original_name": "Friends",
+    "year": null,
+    "total_season": 1,
+    "begin_season": 1,
+    "end_season": null,
+    "total_episode": 1,
+    "begin_episode": 1,
+    "end_episode": null,
+    "part": null,
+    "resource_type": "BluRay",
+    "resource_effect": null,
+    "resource_pix": "1080p",
+    "resource_team": null,
+    "customization": null,
+    "content_variant": null,
+    "web_source": null,
+    "video_encode": "x264",
+    "video_bit": null,
+    "audio_encode": null,
+    "apply_words": [],
+    "media_id": null,
+    "episode_group": null,
+    "fps": null,
+    "type": "电视剧",
+    "media_source": null,
+    "episode_list": [
+     1
+    ]
+   },
+   "build": {
+    "original_name": "Friends.S01E01-E03.1080p.BluRay.x264.mkv",
+    "name": "Friends",
+    "en_name": "Friends",
+    "year": "1994",
+    "title_year": "老友记 (1994)",
+    "season": "1",
+    "season_fmt": "S01",
+    "episode": "1",
+    "total_episodes": 0,
+    "season_episode": "S01E01",
+    "resourceType": "BluRay",
+    "edition": "BluRay",
+    "videoFormat": "1080p",
+    "resource_term": "BluRay 1080p",
+    "videoCodec": "x264",
+    "title": "老友记",
+    "type": "电视剧",
+    "category": "",
+    "poster": "",
+    "backdrop": "",
+    "actors": "",
+    "tmdbid": 1668,
+    "fileExt": ".mkv",
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    }
+   },
+   "naming": {
+    "original_name": "Friends.S01E01-E03.1080p.BluRay.x264.mkv",
+    "name": "Friends",
+    "en_name": "Friends",
+    "year": "1994",
+    "title_year": "老友记 (1994)",
+    "season": "1",
+    "season_fmt": "S01",
+    "episode": "1",
+    "total_episodes": 0,
+    "season_episode": "S01E01",
+    "resourceType": "BluRay",
+    "edition": "BluRay",
+    "videoFormat": "1080p",
+    "resource_term": "BluRay 1080p",
+    "videoCodec": "x264",
+    "title": "老友记",
+    "type": "电视剧",
+    "category": "",
+    "poster": "",
+    "backdrop": "",
+    "actors": "",
+    "tmdbid": 1668,
+    "fileExt": ".mkv",
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    }
+   },
+   "renders": {
+    "movie_default": "老友记 (1994)/老友记 (1994) - 1080p.mkv",
+    "tv_default": "老友记 (1994)/Season 1/老友记 - S01E01 - 第 1 集.mkv",
+    "category_and_ids": "/老友记 [tmdbid=1668].mkv",
+    "tv_episode_title": "老友记 (1994)/Season 1/老友记 - S01E01.mkv",
+    "raw_objects": "1080p|None|S01 E01|True|None|老友记 (1994)|1668|",
+    "episodes_raw": "none",
+    "tech": "1080p|x264||||BluRay||BluRay|BluRay 1080p||||",
+    "media_fields": "电视剧|||||||||0|Friends.S01E01-E03.1080p.BluRay.x264.mkv|Friends|Friends||"
+   }
+  },
+  {
+   "name": "multi_episode_concat",
+   "meta": {
+    "title": "Friends.S03E05E06.720p.HDTV.mkv"
+   },
+   "media": {
+    "type": "电视剧",
+    "title": "老友记",
+    "year": "1994"
+   },
+   "file_ext": ".mkv",
+   "meta_snapshot": {
+    "kind": "video",
+    "isfile": true,
+    "title": "Friends.S03E05E06.720p.HDTV.mkv",
+    "org_string": "Friends.S03E05E06.720p.HDTV",
+    "subtitle": null,
+    "cn_name": null,
+    "en_name": "Friends",
+    "original_name": "Friends",
+    "year": null,
+    "total_season": 1,
+    "begin_season": 3,
+    "end_season": null,
+    "total_episode": 2,
+    "begin_episode": 5,
+    "end_episode": 6,
+    "part": null,
+    "resource_type": "HDTV",
+    "resource_effect": null,
+    "resource_pix": "720p",
+    "resource_team": null,
+    "customization": null,
+    "content_variant": null,
+    "web_source": null,
+    "video_encode": null,
+    "video_bit": null,
+    "audio_encode": null,
+    "apply_words": [],
+    "media_id": null,
+    "episode_group": null,
+    "fps": null,
+    "type": "电视剧",
+    "media_source": null,
+    "episode_list": [
+     5,
+     6
+    ]
+   },
+   "build": {
+    "original_name": "Friends.S03E05E06.720p.HDTV.mkv",
+    "name": "Friends",
+    "en_name": "Friends",
+    "year": "1994",
+    "title_year": "老友记 (1994)",
+    "season": "3",
+    "season_fmt": "S03",
+    "episode": "5-6",
+    "total_episodes": 0,
+    "season_episode": "S03E05-E06",
+    "resourceType": "HDTV",
+    "edition": "HDTV",
+    "videoFormat": "720p",
+    "resource_term": "HDTV 720p",
+    "title": "老友记",
+    "type": "电视剧",
+    "category": "",
+    "poster": "",
+    "backdrop": "",
+    "actors": "",
+    "fileExt": ".mkv",
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    }
+   },
+   "naming": {
+    "original_name": "Friends.S03E05E06.720p.HDTV.mkv",
+    "name": "Friends",
+    "en_name": "Friends",
+    "year": "1994",
+    "title_year": "老友记 (1994)",
+    "season": "3",
+    "season_fmt": "S03",
+    "episode": "5-6",
+    "total_episodes": 0,
+    "season_episode": "S03E05-E06",
+    "resourceType": "HDTV",
+    "edition": "HDTV",
+    "videoFormat": "720p",
+    "resource_term": "HDTV 720p",
+    "title": "老友记",
+    "type": "电视剧",
+    "category": "",
+    "poster": "",
+    "backdrop": "",
+    "actors": "",
+    "fileExt": ".mkv",
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    }
+   },
+   "renders": {
+    "movie_default": "老友记 (1994)/老友记 (1994) - 720p.mkv",
+    "tv_default": "老友记 (1994)/Season 3/老友记 - S03E05-E06 - 第 5-6 集.mkv",
+    "category_and_ids": "/老友记.mkv",
+    "tv_episode_title": "老友记 (1994)/Season 3/老友记 - S03E05-E06.mkv",
+    "raw_objects": "720p|None|S03 E05-E06|True|None|老友记 (1994)|None|",
+    "episodes_raw": "none",
+    "tech": "720p|||||HDTV||HDTV|HDTV 720p||||",
+    "media_fields": "电视剧|||||||||0|Friends.S03E05E06.720p.HDTV.mkv|Friends|Friends||"
+   }
+  },
+  {
+   "name": "movie_part",
+   "meta": {
+    "title": "Kill.Bill.2003.Part1.1080p.BluRay.mkv"
+   },
+   "media": {
+    "type": "电影",
+    "title": "杀死比尔",
+    "year": "2003",
+    "tmdb_id": 24
+   },
+   "file_ext": ".mkv",
+   "meta_snapshot": {
+    "kind": "video",
+    "isfile": true,
+    "title": "Kill.Bill.2003.Part1.1080p.BluRay.mkv",
+    "org_string": "Kill.Bill.2003.Part1.1080p.BluRay",
+    "subtitle": null,
+    "cn_name": null,
+    "en_name": "Kill Bill",
+    "original_name": "Kill Bill",
+    "year": "2003",
+    "total_season": 0,
+    "begin_season": null,
+    "end_season": null,
+    "total_episode": 0,
+    "begin_episode": null,
+    "end_episode": null,
+    "part": "Part1",
+    "resource_type": "BluRay",
+    "resource_effect": null,
+    "resource_pix": "1080p",
+    "resource_team": null,
+    "customization": null,
+    "content_variant": null,
+    "web_source": null,
+    "video_encode": null,
+    "video_bit": null,
+    "audio_encode": null,
+    "apply_words": [],
+    "media_id": null,
+    "episode_group": null,
+    "fps": null,
+    "type": "未知",
+    "media_source": null,
+    "episode_list": []
+   },
+   "build": {
+    "original_name": "Kill.Bill.2003.Part1.1080p.BluRay.mkv",
+    "name": "Kill Bill",
+    "en_name": "Kill Bill",
+    "year": "2003",
+    "title_year": "杀死比尔 (2003)",
+    "episode": "",
+    "total_episodes": 0,
+    "season_episode": "",
+    "part": "Part1",
+    "resourceType": "BluRay",
+    "edition": "BluRay",
+    "videoFormat": "1080p",
+    "resource_term": "BluRay 1080p",
+    "title": "杀死比尔",
+    "type": "电影",
+    "category": "",
+    "poster": "",
+    "backdrop": "",
+    "actors": "",
+    "tmdbid": 24,
+    "fileExt": ".mkv",
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    }
+   },
+   "naming": {
+    "original_name": "Kill.Bill.2003.Part1.1080p.BluRay.mkv",
+    "name": "Kill Bill",
+    "en_name": "Kill Bill",
+    "year": "2003",
+    "title_year": "杀死比尔 (2003)",
+    "episode": "",
+    "total_episodes": 0,
+    "season_episode": "",
+    "part": "Part1",
+    "resourceType": "BluRay",
+    "edition": "BluRay",
+    "videoFormat": "1080p",
+    "resource_term": "BluRay 1080p",
+    "title": "杀死比尔",
+    "type": "电影",
+    "category": "",
+    "poster": "",
+    "backdrop": "",
+    "actors": "",
+    "tmdbid": 24,
+    "fileExt": ".mkv",
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    }
+   },
+   "renders": {
+    "movie_default": "杀死比尔 (2003)/杀死比尔 (2003)-Part1 - 1080p.mkv",
+    "tv_default": "杀死比尔 (2003)/Season /杀死比尔 - -Part1.mkv",
+    "category_and_ids": "/杀死比尔 [tmdbid=24].mkv",
+    "tv_episode_title": "杀死比尔 (2003)/Season /杀死比尔 - .mkv",
+    "raw_objects": "1080p|Part1||True|None|杀死比尔 (2003)|24|",
+    "episodes_raw": "none",
+    "tech": "1080p|||||BluRay||BluRay|BluRay 1080p||||",
+    "media_fields": "电影|||||||||0|Kill.Bill.2003.Part1.1080p.BluRay.mkv|Kill Bill|Kill Bill||"
+   }
+  },
+  {
+   "name": "movie_cd",
+   "meta": {
+    "title": "Old.Movie.1990.CD2.DVDRip.avi"
+   },
+   "media": {
+    "type": "电影",
+    "title": "老电影",
+    "year": "1990"
+   },
+   "file_ext": ".avi",
+   "meta_snapshot": {
+    "kind": "video",
+    "isfile": true,
+    "title": "Old.Movie.1990.CD2.DVDRip.avi",
+    "org_string": "Old.Movie.1990.CD2.DVDRip",
+    "subtitle": null,
+    "cn_name": null,
+    "en_name": "Old Movie",
+    "original_name": "Old Movie",
+    "year": "1990",
+    "total_season": 0,
+    "begin_season": null,
+    "end_season": null,
+    "total_episode": 0,
+    "begin_episode": null,
+    "end_episode": null,
+    "part": "CD2",
+    "resource_type": "DVDRip",
+    "resource_effect": null,
+    "resource_pix": null,
+    "resource_team": null,
+    "customization": null,
+    "content_variant": null,
+    "web_source": null,
+    "video_encode": null,
+    "video_bit": null,
+    "audio_encode": null,
+    "apply_words": [],
+    "media_id": null,
+    "episode_group": null,
+    "fps": null,
+    "type": "未知",
+    "media_source": null,
+    "episode_list": []
+   },
+   "build": {
+    "original_name": "Old.Movie.1990.CD2.DVDRip.avi",
+    "name": "Old Movie",
+    "en_name": "Old Movie",
+    "year": "1990",
+    "title_year": "老电影 (1990)",
+    "episode": "",
+    "total_episodes": 0,
+    "season_episode": "",
+    "part": "CD2",
+    "resourceType": "DVDRip",
+    "edition": "DVDRip",
+    "resource_term": "DVDRip",
+    "title": "老电影",
+    "type": "电影",
+    "category": "",
+    "poster": "",
+    "backdrop": "",
+    "actors": "",
+    "fileExt": ".avi",
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    }
+   },
+   "naming": {
+    "original_name": "Old.Movie.1990.CD2.DVDRip.avi",
+    "name": "Old Movie",
+    "en_name": "Old Movie",
+    "year": "1990",
+    "title_year": "老电影 (1990)",
+    "episode": "",
+    "total_episodes": 0,
+    "season_episode": "",
+    "part": "CD2",
+    "resourceType": "DVDRip",
+    "edition": "DVDRip",
+    "resource_term": "DVDRip",
+    "title": "老电影",
+    "type": "电影",
+    "category": "",
+    "poster": "",
+    "backdrop": "",
+    "actors": "",
+    "fileExt": ".avi",
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    }
+   },
+   "renders": {
+    "movie_default": "老电影 (1990)/老电影 (1990)-CD2.avi",
+    "tv_default": "老电影 (1990)/Season /老电影 - -CD2.avi",
+    "category_and_ids": "/老电影.avi",
+    "tv_episode_title": "老电影 (1990)/Season /老电影 - .avi",
+    "raw_objects": "None|CD2||True|None|老电影 (1990)|None|",
+    "episodes_raw": "none",
+    "tech": "|||||DVDRip||DVDRip|DVDRip||||",
+    "media_fields": "电影|||||||||0|Old.Movie.1990.CD2.DVDRip.avi|Old Movie|Old Movie||"
+   }
+  },
+  {
+   "name": "bluray_remux",
+   "meta": {
+    "title": "Dune.2021.1080p.BluRay.REMUX.AVC.DTS-HD.MA.5.1-FGT"
+   },
+   "media": {
+    "type": "电影",
+    "title": "沙丘",
+    "year": "2021",
+    "tmdb_id": 438631,
+    "vote_average": 7.8
+   },
+   "meta_snapshot": {
+    "kind": "video",
+    "isfile": false,
+    "title": "Dune.2021.1080p.BluRay.REMUX.AVC.DTS-HD.MA.5.1-FGT",
+    "org_string": "Dune.2021.1080p.BluRay.REMUX.AVC.DTS-HD.MA.5.1-FGT",
+    "subtitle": null,
+    "cn_name": null,
+    "en_name": "Dune",
+    "original_name": "Dune",
+    "year": "2021",
+    "total_season": 0,
+    "begin_season": null,
+    "end_season": null,
+    "total_episode": 0,
+    "begin_episode": null,
+    "end_episode": null,
+    "part": null,
+    "resource_type": "BluRay REMUX",
+    "resource_effect": null,
+    "resource_pix": "1080p",
+    "resource_team": null,
+    "customization": null,
+    "content_variant": null,
+    "web_source": null,
+    "video_encode": "AVC",
+    "video_bit": null,
+    "audio_encode": "DTS-HD MA 5.1",
+    "apply_words": [],
+    "media_id": null,
+    "episode_group": null,
+    "fps": null,
+    "type": "未知",
+    "media_source": null,
+    "episode_list": []
+   },
+   "build": {
+    "original_name": "Dune.2021.1080p.BluRay.REMUX.AVC.DTS-HD.MA.5.1-FGT",
+    "name": "Dune",
+    "en_name": "Dune",
+    "year": "2021",
+    "title_year": "沙丘 (2021)",
+    "episode": "",
+    "total_episodes": 0,
+    "season_episode": "",
+    "resourceType": "BluRay REMUX",
+    "edition": "BluRay REMUX",
+    "videoFormat": "1080p",
+    "resource_term": "BluRay REMUX 1080p",
+    "videoCodec": "AVC",
+    "audioCodec": "DTS-HD MA 5.1",
+    "title": "沙丘",
+    "type": "电影",
+    "category": "",
+    "vote_average": 7.8,
+    "poster": "",
+    "backdrop": "",
+    "actors": "",
+    "tmdbid": 438631,
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    }
+   },
+   "naming": {
+    "original_name": "Dune.2021.1080p.BluRay.REMUX.AVC.DTS-HD.MA.5.1-FGT",
+    "name": "Dune",
+    "en_name": "Dune",
+    "year": "2021",
+    "title_year": "沙丘 (2021)",
+    "episode": "",
+    "total_episodes": 0,
+    "season_episode": "",
+    "resourceType": "BluRay REMUX",
+    "edition": "BluRay REMUX",
+    "videoFormat": "1080p",
+    "resource_term": "BluRay REMUX 1080p",
+    "videoCodec": "AVC",
+    "audioCodec": "DTS-HD MA 5.1",
+    "title": "沙丘",
+    "type": "电影",
+    "category": "",
+    "vote_average": 7.8,
+    "poster": "",
+    "backdrop": "",
+    "actors": "",
+    "tmdbid": 438631,
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    }
+   },
+   "renders": {
+    "movie_default": "沙丘 (2021)/沙丘 (2021) - 1080p",
+    "tv_default": "沙丘 (2021)/Season /沙丘 - ",
+    "category_and_ids": "/沙丘 [tmdbid=438631]",
+    "tv_episode_title": "沙丘 (2021)/Season /沙丘 - ",
+    "raw_objects": "1080p|None||False|None|沙丘 (2021)|438631|",
+    "episodes_raw": "none",
+    "tech": "1080p|AVC||DTS-HD MA 5.1||BluRay REMUX||BluRay REMUX|BluRay REMUX 1080p||||",
+    "media_fields": "电影|||7.8||||||0|Dune.2021.1080p.BluRay.REMUX.AVC.DTS-HD.MA.5.1-FGT|Dune|Dune||"
+   }
+  },
+  {
+   "name": "missing_fields",
+   "meta": {
+    "title": "Something"
+   },
+   "media": {
+    "type": "电影",
+    "title": "某片"
+   },
+   "meta_snapshot": {
+    "kind": "video",
+    "isfile": false,
+    "title": "Something",
+    "org_string": "Something",
+    "subtitle": null,
+    "cn_name": null,
+    "en_name": "Something",
+    "original_name": "Something",
+    "year": null,
+    "total_season": 0,
+    "begin_season": null,
+    "end_season": null,
+    "total_episode": 0,
+    "begin_episode": null,
+    "end_episode": null,
+    "part": null,
+    "resource_type": null,
+    "resource_effect": null,
+    "resource_pix": null,
+    "resource_team": null,
+    "customization": null,
+    "content_variant": null,
+    "web_source": null,
+    "video_encode": null,
+    "video_bit": null,
+    "audio_encode": null,
+    "apply_words": [],
+    "media_id": null,
+    "episode_group": null,
+    "fps": null,
+    "type": "未知",
+    "media_source": null,
+    "episode_list": []
+   },
+   "build": {
+    "original_name": "Something",
+    "name": "Something",
+    "en_name": "Something",
+    "title_year": "某片",
+    "episode": "",
+    "total_episodes": 0,
+    "season_episode": "",
+    "edition": "",
+    "resource_term": "",
+    "title": "某片",
+    "type": "电影",
+    "category": "",
+    "poster": "",
+    "backdrop": "",
+    "actors": "",
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    }
+   },
+   "naming": {
+    "original_name": "Something",
+    "name": "Something",
+    "en_name": "Something",
+    "title_year": "某片",
+    "episode": "",
+    "total_episodes": 0,
+    "season_episode": "",
+    "edition": "",
+    "resource_term": "",
+    "title": "某片",
+    "type": "电影",
+    "category": "",
+    "poster": "",
+    "backdrop": "",
+    "actors": "",
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    }
+   },
+   "renders": {
+    "movie_default": "某片/某片",
+    "tv_default": "某片/Season /某片 - ",
+    "category_and_ids": "/某片",
+    "tv_episode_title": "某片 ()/Season /某片 - ",
+    "raw_objects": "None|None||False|None|某片|None|",
+    "episodes_raw": "none",
+    "tech": "||||||||||||",
+    "media_fields": "电影|||||||||0|Something|Something|Something||"
+   }
+  },
+  {
+   "name": "media_without_title",
+   "meta": {
+    "title": "Nameless.2001.mkv"
+   },
+   "media": {
+    "type": "电影"
+   },
+   "file_ext": ".mkv",
+   "meta_snapshot": {
+    "kind": "video",
+    "isfile": true,
+    "title": "Nameless.2001.mkv",
+    "org_string": "Nameless.2001",
+    "subtitle": null,
+    "cn_name": null,
+    "en_name": "Nameless",
+    "original_name": "Nameless",
+    "year": "2001",
+    "total_season": 0,
+    "begin_season": null,
+    "end_season": null,
+    "total_episode": 0,
+    "begin_episode": null,
+    "end_episode": null,
+    "part": null,
+    "resource_type": null,
+    "resource_effect": null,
+    "resource_pix": null,
+    "resource_team": null,
+    "customization": null,
+    "content_variant": null,
+    "web_source": null,
+    "video_encode": null,
+    "video_bit": null,
+    "audio_encode": null,
+    "apply_words": [],
+    "media_id": null,
+    "episode_group": null,
+    "fps": null,
+    "type": "未知",
+    "media_source": null,
+    "episode_list": []
+   },
+   "build": {
+    "original_name": "Nameless.2001.mkv",
+    "name": "Nameless",
+    "en_name": "Nameless",
+    "year": "2001",
+    "title_year": "Nameless (2001)",
+    "episode": "",
+    "total_episodes": 0,
+    "season_episode": "",
+    "edition": "",
+    "resource_term": "",
+    "type": "电影",
+    "category": "",
+    "poster": "",
+    "backdrop": "",
+    "actors": "",
+    "fileExt": ".mkv",
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    }
+   },
+   "naming": {
+    "original_name": "Nameless.2001.mkv",
+    "name": "Nameless",
+    "en_name": "Nameless",
+    "year": "2001",
+    "title_year": "Nameless (2001)",
+    "episode": "",
+    "total_episodes": 0,
+    "season_episode": "",
+    "edition": "",
+    "resource_term": "",
+    "type": "电影",
+    "category": "",
+    "poster": "",
+    "backdrop": "",
+    "actors": "",
+    "fileExt": ".mkv",
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    }
+   },
+   "renders": {
+    "movie_default": " (2001)/ (2001).mkv",
+    "tv_default": " (2001)/Season / - .mkv",
+    "category_and_ids": "/.mkv",
+    "tv_episode_title": " (2001)/Season / - .mkv",
+    "raw_objects": "None|None||True|None||None|",
+    "episodes_raw": "none",
+    "tech": "||||||||||||",
+    "media_fields": "电影|||||||||0|Nameless.2001.mkv|Nameless|Nameless||"
+   }
+  },
+  {
+   "name": "illegal_characters",
+   "meta": {
+    "title": "Who.Am.I.2014.S01E02.mkv"
+   },
+   "media": {
+    "type": "电视剧",
+    "title": "A/B: C*D?\"E<F>G|H\\I",
+    "en_title": "Who/Am:I?",
+    "original_title": "Orig|<inal>",
+    "year": "2014"
+   },
+   "episodes": [
+    {
+     "episode_number": 2,
+     "name": "Part 1/2: \"Begin\"?",
+     "air_date": null
+    }
+   ],
+   "file_ext": ".mkv",
+   "meta_snapshot": {
+    "kind": "video",
+    "isfile": true,
+    "title": "Who.Am.I.2014.S01E02.mkv",
+    "org_string": "Who.Am.I.2014.S01E02",
+    "subtitle": null,
+    "cn_name": null,
+    "en_name": "Who Am I",
+    "original_name": "Who Am I",
+    "year": "2014",
+    "total_season": 1,
+    "begin_season": 1,
+    "end_season": null,
+    "total_episode": 1,
+    "begin_episode": 2,
+    "end_episode": null,
+    "part": null,
+    "resource_type": null,
+    "resource_effect": null,
+    "resource_pix": null,
+    "resource_team": null,
+    "customization": null,
+    "content_variant": null,
+    "web_source": null,
+    "video_encode": null,
+    "video_bit": null,
+    "audio_encode": null,
+    "apply_words": [],
+    "media_id": null,
+    "episode_group": null,
+    "fps": null,
+    "type": "电视剧",
+    "media_source": null,
+    "episode_list": [
+     2
+    ]
+   },
+   "build": {
+    "original_name": "Who.Am.I.2014.S01E02.mkv",
+    "name": "Who Am I",
+    "en_name": "Who Am I",
+    "year": "2014",
+    "title_year": "A/B: C*D?\"E<F>G|H\\I (2014)",
+    "season": "1",
+    "season_fmt": "S01",
+    "episode": "2",
+    "total_episodes": 1,
+    "season_episode": "S01E02",
+    "edition": "",
+    "resource_term": "",
+    "episode_title": "Part 1／2： ＂Begin＂？",
+    "title": "A／B： C＊D？＂E＜F＞G｜H＼I",
+    "en_title": "Who／Am：I？",
+    "original_title": "Orig｜＜inal＞",
+    "type": "电视剧",
+    "category": "",
+    "poster": "",
+    "backdrop": "",
+    "actors": "",
+    "fileExt": ".mkv",
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    },
+    "__episodes_info__": {
+     "__object__": "list",
+     "len": 1
+    }
+   },
+   "naming": {
+    "original_name": "Who.Am.I.2014.S01E02.mkv",
+    "name": "Who Am I",
+    "en_name": "Who Am I",
+    "year": "2014",
+    "title_year": "A/B: C*D?\"E<F>G|H\\I (2014)",
+    "season": "1",
+    "season_fmt": "S01",
+    "episode": "2",
+    "total_episodes": 1,
+    "season_episode": "S01E02",
+    "edition": "",
+    "resource_term": "",
+    "episode_title": "Part 1／2： ＂Begin＂？",
+    "title": "A／B： C＊D？＂E＜F＞G｜H＼I",
+    "en_title": "Who／Am：I？",
+    "original_title": "Orig｜＜inal＞",
+    "type": "电视剧",
+    "category": "",
+    "poster": "",
+    "backdrop": "",
+    "actors": "",
+    "fileExt": ".mkv",
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    },
+    "__episodes_info__": {
+     "__object__": "list",
+     "len": 1
+    }
+   },
+   "renders": {
+    "movie_default": "A／B： C＊D？＂E＜F＞G｜H＼I (2014)/A／B： C＊D？＂E＜F＞G｜H＼I (2014).mkv",
+    "tv_default": "A／B： C＊D？＂E＜F＞G｜H＼I (2014)/Season 1/A／B： C＊D？＂E＜F＞G｜H＼I - S01E02 - 第 2 集.mkv",
+    "category_and_ids": "/A／B： C＊D？＂E＜F＞G｜H＼I.mkv",
+    "tv_episode_title": "A／B： C＊D？＂E＜F＞G｜H＼I (2014)/Season 1/A／B： C＊D？＂E＜F＞G｜H＼I - S01E02 - Part 1／2： ＂Begin＂？.mkv",
+    "raw_objects": "None|None|S01 E02|True|None|A/B: C*D?\"E<F>G|H\\I (2014)|None|",
+    "episodes_raw": "1:Part 1/2: \"Begin\"?",
+    "tech": "||||||||||||",
+    "media_fields": "电视剧|||||||||1|Who.Am.I.2014.S01E02.mkv|Who Am I|Who Am I|Who／Am：I？|Orig｜＜inal＞"
+   }
+  },
+  {
+   "name": "source_specific_ids",
+   "meta": {
+    "title": "Test.Show.S01E01"
+   },
+   "media": {
+    "media_source": "anilist",
+    "media_id": "170942",
+    "type": "电视剧",
+    "title": "测试动画",
+    "tmdb_id": 24680,
+    "imdb_id": "tt1234567",
+    "douban_id": "35000000",
+    "bangumi_id": 499390,
+    "anilist_id": 170942
+   },
+   "meta_snapshot": {
+    "kind": "video",
+    "isfile": false,
+    "title": "Test.Show.S01E01",
+    "org_string": "Test.Show.S01E01",
+    "subtitle": null,
+    "cn_name": null,
+    "en_name": "Test Show",
+    "original_name": "Test Show",
+    "year": null,
+    "total_season": 1,
+    "begin_season": 1,
+    "end_season": null,
+    "total_episode": 1,
+    "begin_episode": 1,
+    "end_episode": null,
+    "part": null,
+    "resource_type": null,
+    "resource_effect": null,
+    "resource_pix": null,
+    "resource_team": null,
+    "customization": null,
+    "content_variant": null,
+    "web_source": null,
+    "video_encode": null,
+    "video_bit": null,
+    "audio_encode": null,
+    "apply_words": [],
+    "media_id": null,
+    "episode_group": null,
+    "fps": null,
+    "type": "电视剧",
+    "media_source": null,
+    "episode_list": [
+     1
+    ]
+   },
+   "build": {
+    "original_name": "Test.Show.S01E01",
+    "name": "Test Show",
+    "en_name": "Test Show",
+    "title_year": "测试动画",
+    "season": "1",
+    "season_fmt": "S01",
+    "episode": "1",
+    "total_episodes": 0,
+    "season_episode": "S01E01",
+    "edition": "",
+    "resource_term": "",
+    "title": "测试动画",
+    "type": "电视剧",
+    "category": "",
+    "poster": "",
+    "backdrop": "",
+    "actors": "",
+    "tmdbid": 24680,
+    "imdbid": "tt1234567",
+    "doubanid": "35000000",
+    "bangumiid": 499390,
+    "anilistid": 170942,
+    "media_source": "anilist",
+    "media_id": "170942",
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    }
+   },
+   "naming": {
+    "original_name": "Test.Show.S01E01",
+    "name": "Test Show",
+    "en_name": "Test Show",
+    "title_year": "测试动画",
+    "season": "1",
+    "season_fmt": "S01",
+    "episode": "1",
+    "total_episodes": 0,
+    "season_episode": "S01E01",
+    "edition": "",
+    "resource_term": "",
+    "title": "测试动画",
+    "type": "电视剧",
+    "category": "",
+    "poster": "",
+    "backdrop": "",
+    "actors": "",
+    "tmdbid": 24680,
+    "imdbid": "tt1234567",
+    "doubanid": "35000000",
+    "bangumiid": 499390,
+    "anilistid": 170942,
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    }
+   },
+   "renders": {
+    "movie_default": "测试动画/测试动画",
+    "tv_default": "测试动画/Season 1/测试动画 - S01E01 - 第 1 集",
+    "category_and_ids": "/测试动画 [tmdbid=24680] [imdbid=tt1234567]",
+    "tv_episode_title": "测试动画 ()/Season 1/测试动画 - S01E01",
+    "raw_objects": "None|None|S01 E01|False|None|测试动画|24680|",
+    "episodes_raw": "none",
+    "tech": "||||||||||||",
+    "media_fields": "电视剧||||||35000000|499390|170942|0|Test.Show.S01E01|Test Show|Test Show||"
+   }
+  },
+  {
+   "name": "tmdb_id_without_identity",
+   "meta": {
+    "title": "Movie.2020.mkv"
+   },
+   "media": {
+    "type": "电影",
+    "title": "电影",
+    "year": "2020",
+    "tmdb_id": 99
+   },
+   "meta_snapshot": {
+    "kind": "video",
+    "isfile": true,
+    "title": "Movie.2020.mkv",
+    "org_string": "Movie.2020",
+    "subtitle": null,
+    "cn_name": null,
+    "en_name": "Movie",
+    "original_name": "Movie",
+    "year": "2020",
+    "total_season": 0,
+    "begin_season": null,
+    "end_season": null,
+    "total_episode": 0,
+    "begin_episode": null,
+    "end_episode": null,
+    "part": null,
+    "resource_type": null,
+    "resource_effect": null,
+    "resource_pix": null,
+    "resource_team": null,
+    "customization": null,
+    "content_variant": null,
+    "web_source": null,
+    "video_encode": null,
+    "video_bit": null,
+    "audio_encode": null,
+    "apply_words": [],
+    "media_id": null,
+    "episode_group": null,
+    "fps": null,
+    "type": "未知",
+    "media_source": null,
+    "episode_list": []
+   },
+   "build": {
+    "original_name": "Movie.2020.mkv",
+    "name": "Movie",
+    "en_name": "Movie",
+    "year": "2020",
+    "title_year": "电影 (2020)",
+    "episode": "",
+    "total_episodes": 0,
+    "season_episode": "",
+    "edition": "",
+    "resource_term": "",
+    "title": "电影",
+    "type": "电影",
+    "category": "",
+    "poster": "",
+    "backdrop": "",
+    "actors": "",
+    "tmdbid": 99,
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    }
+   },
+   "naming": {
+    "original_name": "Movie.2020.mkv",
+    "name": "Movie",
+    "en_name": "Movie",
+    "year": "2020",
+    "title_year": "电影 (2020)",
+    "episode": "",
+    "total_episodes": 0,
+    "season_episode": "",
+    "edition": "",
+    "resource_term": "",
+    "title": "电影",
+    "type": "电影",
+    "category": "",
+    "poster": "",
+    "backdrop": "",
+    "actors": "",
+    "tmdbid": 99,
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    }
+   },
+   "renders": {
+    "movie_default": "电影 (2020)/电影 (2020)",
+    "tv_default": "电影 (2020)/Season /电影 - ",
+    "category_and_ids": "/电影 [tmdbid=99]",
+    "tv_episode_title": "电影 (2020)/Season /电影 - ",
+    "raw_objects": "None|None||True|None|电影 (2020)|99|",
+    "episodes_raw": "none",
+    "tech": "||||||||||||",
+    "media_fields": "电影|||||||||0|Movie.2020.mkv|Movie|Movie||"
+   }
+  },
+  {
+   "name": "meta_overrides",
+   "meta": {
+    "title": "Show.Name.2019.S01E04.1080p.NF.WEB-DL.mkv",
+    "set": {
+     "customization": "国配",
+     "fps": 60,
+     "content_variant": "Plus",
+     "web_source": "Netflix",
+     "resource_effect": "HDR DV",
+     "video_bit": "10bit"
+    }
+   },
+   "media": {
+    "type": "电视剧",
+    "title": "某剧",
+    "year": "2019"
+   },
+   "file_ext": ".mkv",
+   "meta_snapshot": {
+    "kind": "video",
+    "isfile": true,
+    "title": "Show.Name.2019.S01E04.1080p.NF.WEB-DL.mkv",
+    "org_string": "Show.Name.2019.S01E04.1080p.NF.WEB-DL",
+    "subtitle": null,
+    "cn_name": null,
+    "en_name": "Show Name",
+    "original_name": "Show Name",
+    "year": "2019",
+    "total_season": 1,
+    "begin_season": 1,
+    "end_season": null,
+    "total_episode": 1,
+    "begin_episode": 4,
+    "end_episode": null,
+    "part": null,
+    "resource_type": "WEB-DL",
+    "resource_effect": "HDR DV",
+    "resource_pix": "1080p",
+    "resource_team": null,
+    "customization": "国配",
+    "content_variant": "Plus",
+    "web_source": "Netflix",
+    "video_encode": null,
+    "video_bit": "10bit",
+    "audio_encode": null,
+    "apply_words": [],
+    "media_id": null,
+    "episode_group": null,
+    "fps": 60,
+    "type": "电视剧",
+    "media_source": null,
+    "episode_list": [
+     4
+    ]
+   },
+   "build": {
+    "original_name": "Show.Name.2019.S01E04.1080p.NF.WEB-DL.mkv",
+    "name": "Show Name",
+    "en_name": "Show Name",
+    "year": "2019",
+    "title_year": "某剧 (2019)",
+    "season": "1",
+    "season_fmt": "S01",
+    "episode": "4",
+    "total_episodes": 0,
+    "season_episode": "S01E04",
+    "customization": "国配",
+    "variant": "Plus",
+    "fps": 60,
+    "resourceType": "WEB-DL",
+    "effect": "HDR DV",
+    "edition": "WEB-DL HDR DV",
+    "videoFormat": "1080p",
+    "resource_term": "WEB-DL HDR DV 1080p",
+    "videoBit": "10bit",
+    "webSource": "Netflix",
+    "title": "某剧",
+    "type": "电视剧",
+    "category": "",
+    "poster": "",
+    "backdrop": "",
+    "actors": "",
+    "fileExt": ".mkv",
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    }
+   },
+   "naming": {
+    "original_name": "Show.Name.2019.S01E04.1080p.NF.WEB-DL.mkv",
+    "name": "Show Name",
+    "en_name": "Show Name",
+    "year": "2019",
+    "title_year": "某剧 (2019)",
+    "season": "1",
+    "season_fmt": "S01",
+    "episode": "4",
+    "total_episodes": 0,
+    "season_episode": "S01E04",
+    "customization": "国配",
+    "variant": "Plus",
+    "fps": 60,
+    "resourceType": "WEB-DL",
+    "effect": "HDR DV",
+    "edition": "WEB-DL HDR DV",
+    "videoFormat": "1080p",
+    "resource_term": "WEB-DL HDR DV 1080p",
+    "videoBit": "10bit",
+    "webSource": "Netflix",
+    "title": "某剧",
+    "type": "电视剧",
+    "category": "",
+    "poster": "",
+    "backdrop": "",
+    "actors": "",
+    "fileExt": ".mkv",
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    }
+   },
+   "renders": {
+    "movie_default": "某剧 (2019)/某剧 (2019) - 1080p.mkv",
+    "tv_default": "某剧 (2019)/Season 1/某剧 - S01E04 - 第 4 集.mkv",
+    "category_and_ids": "/某剧.mkv",
+    "tv_episode_title": "某剧 (2019)/Season 1/某剧 - S01E04.mkv",
+    "raw_objects": "1080p|None|S01 E04|True|None|某剧 (2019)|None|",
+    "episodes_raw": "none",
+    "tech": "1080p||10bit|||WEB-DL|HDR DV|WEB-DL HDR DV|WEB-DL HDR DV 1080p|Netflix|60|国配|Plus",
+    "media_fields": "电视剧|||||||||0|Show.Name.2019.S01E04.1080p.NF.WEB-DL.mkv|Show Name|Show Name||"
+   }
+  },
+  {
+   "name": "tv_meta_without_season",
+   "meta": {
+    "title": "Show.E05.1080p.mkv",
+    "set": {
+     "type": "电视剧"
+    }
+   },
+   "media": {
+    "type": "电视剧",
+    "title": "某剧",
+    "year": "2020",
+    "season": 1
+   },
+   "file_ext": ".mkv",
+   "meta_snapshot": {
+    "kind": "video",
+    "isfile": true,
+    "title": "Show.E05.1080p.mkv",
+    "org_string": "Show.E05.1080p",
+    "subtitle": null,
+    "cn_name": null,
+    "en_name": "Show",
+    "original_name": "Show",
+    "year": null,
+    "total_season": 0,
+    "begin_season": null,
+    "end_season": null,
+    "total_episode": 1,
+    "begin_episode": 5,
+    "end_episode": null,
+    "part": null,
+    "resource_type": null,
+    "resource_effect": null,
+    "resource_pix": "1080p",
+    "resource_team": null,
+    "customization": null,
+    "content_variant": null,
+    "web_source": null,
+    "video_encode": null,
+    "video_bit": null,
+    "audio_encode": null,
+    "apply_words": [],
+    "media_id": null,
+    "episode_group": null,
+    "fps": null,
+    "type": "电视剧",
+    "media_source": null,
+    "episode_list": [
+     5
+    ]
+   },
+   "build": {
+    "original_name": "Show.E05.1080p.mkv",
+    "name": "Show",
+    "en_name": "Show",
+    "year": "2020",
+    "title_year": "某剧 (2020)",
+    "season": "1",
+    "season_fmt": "S01",
+    "episode": "5",
+    "total_episodes": 0,
+    "season_episode": "S01E05",
+    "edition": "",
+    "videoFormat": "1080p",
+    "resource_term": "1080p",
+    "title": "某剧",
+    "type": "电视剧",
+    "category": "",
+    "poster": "",
+    "backdrop": "",
+    "actors": "",
+    "fileExt": ".mkv",
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    }
+   },
+   "naming": {
+    "original_name": "Show.E05.1080p.mkv",
+    "name": "Show",
+    "en_name": "Show",
+    "year": "2020",
+    "title_year": "某剧 (2020)",
+    "season": "1",
+    "season_fmt": "S01",
+    "episode": "5",
+    "total_episodes": 0,
+    "season_episode": "S01E05",
+    "edition": "",
+    "videoFormat": "1080p",
+    "resource_term": "1080p",
+    "title": "某剧",
+    "type": "电视剧",
+    "category": "",
+    "poster": "",
+    "backdrop": "",
+    "actors": "",
+    "fileExt": ".mkv",
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    }
+   },
+   "renders": {
+    "movie_default": "某剧 (2020)/某剧 (2020) - 1080p.mkv",
+    "tv_default": "某剧 (2020)/Season 1/某剧 - S01E05 - 第 5 集.mkv",
+    "category_and_ids": "/某剧.mkv",
+    "tv_episode_title": "某剧 (2020)/Season 1/某剧 - S01E05.mkv",
+    "raw_objects": "1080p|None|S01 E05|True|None|某剧 (2020)|None|",
+    "episodes_raw": "none",
+    "tech": "1080p||||||||1080p||||",
+    "media_fields": "电视剧|||||||||0|Show.E05.1080p.mkv|Show|Show||"
+   }
+  },
+  {
+   "name": "path_meta",
+   "meta": {
+    "path": "/downloads/Severance (2022)/Season 2/Severance.S02E05.2160p.ATVP.WEB-DL.mkv"
+   },
+   "media": {
+    "type": "电视剧",
+    "title": "人生切割术",
+    "year": "2022",
+    "season": 2,
+    "season_years": {
+     "2": "2025"
+    },
+    "category": "欧美剧"
+   },
+   "file_ext": ".mkv",
+   "meta_snapshot": {
+    "kind": "video",
+    "isfile": true,
+    "title": "Severance.S02E05.2160p.ATVP.WEB-DL.mkv",
+    "org_string": "Severance.S02E05.2160p.ATVP.WEB-DL",
+    "subtitle": null,
+    "cn_name": null,
+    "en_name": "Severance",
+    "original_name": "Severance",
+    "year": "2022",
+    "total_season": 1,
+    "begin_season": 2,
+    "end_season": null,
+    "total_episode": 1,
+    "begin_episode": 5,
+    "end_episode": null,
+    "part": null,
+    "resource_type": "WEB-DL",
+    "resource_effect": null,
+    "resource_pix": "2160p",
+    "resource_team": null,
+    "customization": null,
+    "content_variant": null,
+    "web_source": "Apple TV+",
+    "video_encode": null,
+    "video_bit": null,
+    "audio_encode": null,
+    "apply_words": [],
+    "media_id": null,
+    "episode_group": null,
+    "fps": null,
+    "type": "电视剧",
+    "media_source": null,
+    "episode_list": [
+     5
+    ]
+   },
+   "build": {
+    "original_name": "Severance.S02E05.2160p.ATVP.WEB-DL.mkv",
+    "name": "Severance",
+    "en_name": "Severance",
+    "year": "2022",
+    "title_year": "人生切割术 (2022)",
+    "season": "2",
+    "season_fmt": "S02",
+    "episode": "5",
+    "total_episodes": 0,
+    "season_episode": "S02E05",
+    "resourceType": "WEB-DL",
+    "edition": "WEB-DL",
+    "videoFormat": "2160p",
+    "resource_term": "WEB-DL 2160p",
+    "webSource": "Apple TV+",
+    "title": "人生切割术",
+    "type": "电视剧",
+    "category": "欧美剧",
+    "poster": "",
+    "backdrop": "",
+    "season_year": "2025",
+    "actors": "",
+    "fileExt": ".mkv",
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    }
+   },
+   "naming": {
+    "original_name": "Severance.S02E05.2160p.ATVP.WEB-DL.mkv",
+    "name": "Severance",
+    "en_name": "Severance",
+    "year": "2022",
+    "title_year": "人生切割术 (2022)",
+    "season": "2",
+    "season_fmt": "S02",
+    "episode": "5",
+    "total_episodes": 0,
+    "season_episode": "S02E05",
+    "resourceType": "WEB-DL",
+    "edition": "WEB-DL",
+    "videoFormat": "2160p",
+    "resource_term": "WEB-DL 2160p",
+    "webSource": "Apple TV+",
+    "title": "人生切割术",
+    "type": "电视剧",
+    "category": "欧美剧",
+    "poster": "",
+    "backdrop": "",
+    "season_year": "2025",
+    "actors": "",
+    "fileExt": ".mkv",
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    }
+   },
+   "renders": {
+    "movie_default": "人生切割术 (2022)/人生切割术 (2022) - 2160p.mkv",
+    "tv_default": "人生切割术 (2022)/Season 2/人生切割术 - S02E05 - 第 5 集.mkv",
+    "category_and_ids": "欧美剧/人生切割术.mkv",
+    "tv_episode_title": "人生切割术 (2022)/Season 2/人生切割术 - S02E05.mkv",
+    "raw_objects": "2160p|None|S02 E05|True|None|人生切割术 (2022)|None|",
+    "episodes_raw": "none",
+    "tech": "2160p|||||WEB-DL||WEB-DL|WEB-DL 2160p|Apple TV+|||",
+    "media_fields": "电视剧|2025||||||||0|Severance.S02E05.2160p.ATVP.WEB-DL.mkv|Severance|Severance||"
+   }
+  },
+  {
+   "name": "invalid_category_path",
+   "meta": {
+    "title": "Movie.2020.mkv"
+   },
+   "media": {
+    "type": "电影",
+    "title": "电影",
+    "category": "../escape"
+   },
+   "meta_snapshot": {
+    "kind": "video",
+    "isfile": true,
+    "title": "Movie.2020.mkv",
+    "org_string": "Movie.2020",
+    "subtitle": null,
+    "cn_name": null,
+    "en_name": "Movie",
+    "original_name": "Movie",
+    "year": "2020",
+    "total_season": 0,
+    "begin_season": null,
+    "end_season": null,
+    "total_episode": 0,
+    "begin_episode": null,
+    "end_episode": null,
+    "part": null,
+    "resource_type": null,
+    "resource_effect": null,
+    "resource_pix": null,
+    "resource_team": null,
+    "customization": null,
+    "content_variant": null,
+    "web_source": null,
+    "video_encode": null,
+    "video_bit": null,
+    "audio_encode": null,
+    "apply_words": [],
+    "media_id": null,
+    "episode_group": null,
+    "fps": null,
+    "type": "未知",
+    "media_source": null,
+    "episode_list": []
+   },
+   "build": {
+    "original_name": "Movie.2020.mkv",
+    "name": "Movie",
+    "en_name": "Movie",
+    "year": "2020",
+    "title_year": "电影",
+    "episode": "",
+    "total_episodes": 0,
+    "season_episode": "",
+    "edition": "",
+    "resource_term": "",
+    "title": "电影",
+    "type": "电影",
+    "category": "../escape",
+    "poster": "",
+    "backdrop": "",
+    "actors": "",
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    }
+   },
+   "naming": {
+    "error": "ValueError",
+    "message": "目录路径段 .. 包含目录穿越或平台非法文件名"
+   }
+  },
+  {
+   "name": "reserved_category_segment",
+   "meta": {
+    "title": "Movie.2020.mkv"
+   },
+   "media": {
+    "type": "电影",
+    "title": "电影",
+    "category": "外语/CON"
+   },
+   "meta_snapshot": {
+    "kind": "video",
+    "isfile": true,
+    "title": "Movie.2020.mkv",
+    "org_string": "Movie.2020",
+    "subtitle": null,
+    "cn_name": null,
+    "en_name": "Movie",
+    "original_name": "Movie",
+    "year": "2020",
+    "total_season": 0,
+    "begin_season": null,
+    "end_season": null,
+    "total_episode": 0,
+    "begin_episode": null,
+    "end_episode": null,
+    "part": null,
+    "resource_type": null,
+    "resource_effect": null,
+    "resource_pix": null,
+    "resource_team": null,
+    "customization": null,
+    "content_variant": null,
+    "web_source": null,
+    "video_encode": null,
+    "video_bit": null,
+    "audio_encode": null,
+    "apply_words": [],
+    "media_id": null,
+    "episode_group": null,
+    "fps": null,
+    "type": "未知",
+    "media_source": null,
+    "episode_list": []
+   },
+   "build": {
+    "original_name": "Movie.2020.mkv",
+    "name": "Movie",
+    "en_name": "Movie",
+    "year": "2020",
+    "title_year": "电影",
+    "episode": "",
+    "total_episodes": 0,
+    "season_episode": "",
+    "edition": "",
+    "resource_term": "",
+    "title": "电影",
+    "type": "电影",
+    "category": "外语/CON",
+    "poster": "",
+    "backdrop": "",
+    "actors": "",
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    }
+   },
+   "naming": {
+    "error": "ValueError",
+    "message": "目录路径段 CON 包含目录穿越或平台非法文件名"
+   }
+  },
+  {
+   "name": "only_meta",
+   "meta": {
+    "title": "Only.Meta.2011.S02E01.720p.mkv"
+   },
+   "media": null,
+   "file_ext": ".mkv",
+   "meta_snapshot": {
+    "kind": "video",
+    "isfile": true,
+    "title": "Only.Meta.2011.S02E01.720p.mkv",
+    "org_string": "Only.Meta.2011.S02E01.720p",
+    "subtitle": null,
+    "cn_name": null,
+    "en_name": "Only Meta",
+    "original_name": "Only Meta",
+    "year": "2011",
+    "total_season": 1,
+    "begin_season": 2,
+    "end_season": null,
+    "total_episode": 1,
+    "begin_episode": 1,
+    "end_episode": null,
+    "part": null,
+    "resource_type": null,
+    "resource_effect": null,
+    "resource_pix": "720p",
+    "resource_team": null,
+    "customization": null,
+    "content_variant": null,
+    "web_source": null,
+    "video_encode": null,
+    "video_bit": null,
+    "audio_encode": null,
+    "apply_words": [],
+    "media_id": null,
+    "episode_group": null,
+    "fps": null,
+    "type": "电视剧",
+    "media_source": null,
+    "episode_list": [
+     1
+    ]
+   },
+   "build": {
+    "original_name": "Only.Meta.2011.S02E01.720p.mkv",
+    "name": "Only Meta",
+    "en_name": "Only Meta",
+    "year": "2011",
+    "title_year": "Only Meta (2011)",
+    "season": "2",
+    "season_fmt": "S02",
+    "episode": "1",
+    "total_episodes": 0,
+    "season_episode": "S02E01",
+    "edition": "",
+    "videoFormat": "720p",
+    "resource_term": "720p",
+    "fileExt": ".mkv",
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    }
+   }
+  },
+  {
+   "name": "only_media",
+   "meta": null,
+   "media": {
+    "type": "电影",
+    "title": "海上钢琴师",
+    "en_title": "The Legend of 1900",
+    "original_title": "La leggenda del pianista sull'oceano",
+    "year": "1998",
+    "tmdb_id": 10376,
+    "imdb_id": "tt0120731",
+    "douban_id": "1292001",
+    "vote_average": 8.5,
+    "poster_path": "https://image.tmdb.org/t/p/original/poster.jpg",
+    "backdrop_path": "https://image.tmdb.org/t/p/original/backdrop.jpg",
+    "overview": "一个钢琴天才的故事。",
+    "original_language": "it",
+    "media_source": "themoviedb",
+    "media_id": "10376",
+    "actors": [
+     {
+      "name": "Tim Roth"
+     },
+     {
+      "name": "Pruitt Taylor Vince"
+     },
+     {
+      "name": "Mélanie Thierry"
+     },
+     {
+      "name": "Bill Nunn"
+     },
+     {
+      "name": "Peter Vaughan"
+     },
+     {
+      "name": "Niall O'Brien"
+     }
+    ],
+    "category": "外语电影"
+   },
+   "meta_snapshot": null,
+   "build": {
+    "title": "海上钢琴师",
+    "en_title": "The Legend of 1900",
+    "original_title": "La leggenda del pianista sull'oceano",
+    "year": "1998",
+    "title_year": "海上钢琴师 (1998)",
+    "type": "电影",
+    "category": "外语电影",
+    "vote_average": 8.5,
+    "poster": "https://image.tmdb.org/t/p/w500/poster.jpg",
+    "backdrop": "https://image.tmdb.org/t/p/w500/backdrop.jpg",
+    "actors": "Tim Roth、 Pruitt Taylor Vince、 Mélanie Thierry、 Bill Nunn、 Peter Vaughan",
+    "overview": "一个钢琴天才的故事。",
+    "tmdbid": 10376,
+    "imdbid": "tt0120731",
+    "doubanid": "1292001",
+    "media_source": "themoviedb",
+    "media_id": "10376",
+    "instance_name": "contract-host",
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    }
+   }
+  },
+  {
+   "name": "kwargs_override",
+   "meta": {
+    "title": "Movie.2020.mkv"
+   },
+   "media": {
+    "type": "电影",
+    "title": "电影"
+   },
+   "file_ext": ".mkv",
+   "kwargs": {
+    "title": "改写",
+    "marker": 7,
+    "instance_name": "other",
+    "fileExt": ".x"
+   },
+   "meta_snapshot": {
+    "kind": "video",
+    "isfile": true,
+    "title": "Movie.2020.mkv",
+    "org_string": "Movie.2020",
+    "subtitle": null,
+    "cn_name": null,
+    "en_name": "Movie",
+    "original_name": "Movie",
+    "year": "2020",
+    "total_season": 0,
+    "begin_season": null,
+    "end_season": null,
+    "total_episode": 0,
+    "begin_episode": null,
+    "end_episode": null,
+    "part": null,
+    "resource_type": null,
+    "resource_effect": null,
+    "resource_pix": null,
+    "resource_team": null,
+    "customization": null,
+    "content_variant": null,
+    "web_source": null,
+    "video_encode": null,
+    "video_bit": null,
+    "audio_encode": null,
+    "apply_words": [],
+    "media_id": null,
+    "episode_group": null,
+    "fps": null,
+    "type": "未知",
+    "media_source": null,
+    "episode_list": []
+   },
+   "build": {
+    "original_name": "Movie.2020.mkv",
+    "name": "Movie",
+    "en_name": "Movie",
+    "year": "2020",
+    "title_year": "电影",
+    "episode": "",
+    "total_episodes": 0,
+    "season_episode": "",
+    "edition": "",
+    "resource_term": "",
+    "title": "改写",
+    "type": "电影",
+    "category": "",
+    "poster": "",
+    "backdrop": "",
+    "actors": "",
+    "fileExt": ".x",
+    "marker": 7,
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    }
+   },
+   "naming": {
+    "original_name": "Movie.2020.mkv",
+    "name": "Movie",
+    "en_name": "Movie",
+    "year": "2020",
+    "title_year": "电影",
+    "episode": "",
+    "total_episodes": 0,
+    "season_episode": "",
+    "edition": "",
+    "resource_term": "",
+    "title": "电影",
+    "type": "电影",
+    "category": "",
+    "poster": "",
+    "backdrop": "",
+    "actors": "",
+    "fileExt": ".mkv",
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    }
+   },
+   "renders": {
+    "movie_default": "电影 (2020)/电影 (2020).mkv",
+    "tv_default": "电影 (2020)/Season /电影 - .mkv",
+    "category_and_ids": "/电影.mkv",
+    "tv_episode_title": "电影 (2020)/Season /电影 - .mkv",
+    "raw_objects": "None|None||True|None|电影|None|",
+    "episodes_raw": "none",
+    "tech": "||||||||||||",
+    "media_fields": "电影|||||||||0|Movie.2020.mkv|Movie|Movie||"
+   }
+  },
+  {
+   "name": "year_from_meta",
+   "meta": {
+    "title": "Unknown.Film.1977.mkv"
+   },
+   "media": {
+    "type": "电影",
+    "title": "旧片"
+   },
+   "meta_snapshot": {
+    "kind": "video",
+    "isfile": true,
+    "title": "Unknown.Film.1977.mkv",
+    "org_string": "Unknown.Film.1977",
+    "subtitle": null,
+    "cn_name": null,
+    "en_name": "Unknown Film",
+    "original_name": "Unknown Film",
+    "year": "1977",
+    "total_season": 0,
+    "begin_season": null,
+    "end_season": null,
+    "total_episode": 0,
+    "begin_episode": null,
+    "end_episode": null,
+    "part": null,
+    "resource_type": null,
+    "resource_effect": null,
+    "resource_pix": null,
+    "resource_team": null,
+    "customization": null,
+    "content_variant": null,
+    "web_source": null,
+    "video_encode": null,
+    "video_bit": null,
+    "audio_encode": null,
+    "apply_words": [],
+    "media_id": null,
+    "episode_group": null,
+    "fps": null,
+    "type": "未知",
+    "media_source": null,
+    "episode_list": []
+   },
+   "build": {
+    "original_name": "Unknown.Film.1977.mkv",
+    "name": "Unknown Film",
+    "en_name": "Unknown Film",
+    "year": "1977",
+    "title_year": "旧片",
+    "episode": "",
+    "total_episodes": 0,
+    "season_episode": "",
+    "edition": "",
+    "resource_term": "",
+    "title": "旧片",
+    "type": "电影",
+    "category": "",
+    "poster": "",
+    "backdrop": "",
+    "actors": "",
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    }
+   },
+   "naming": {
+    "original_name": "Unknown.Film.1977.mkv",
+    "name": "Unknown Film",
+    "en_name": "Unknown Film",
+    "year": "1977",
+    "title_year": "旧片",
+    "episode": "",
+    "total_episodes": 0,
+    "season_episode": "",
+    "edition": "",
+    "resource_term": "",
+    "title": "旧片",
+    "type": "电影",
+    "category": "",
+    "poster": "",
+    "backdrop": "",
+    "actors": "",
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    }
+   },
+   "renders": {
+    "movie_default": "旧片 (1977)/旧片 (1977)",
+    "tv_default": "旧片 (1977)/Season /旧片 - ",
+    "category_and_ids": "/旧片",
+    "tv_episode_title": "旧片 (1977)/Season /旧片 - ",
+    "raw_objects": "None|None||True|None|旧片|None|",
+    "episodes_raw": "none",
+    "tech": "||||||||||||",
+    "media_fields": "电影|||||||||0|Unknown.Film.1977.mkv|Unknown Film|Unknown Film||"
+   }
+  },
+  {
+   "name": "tv_season_range",
+   "meta": {
+    "title": "Show.S01-S03.Complete.1080p"
+   },
+   "media": {
+    "type": "电视剧",
+    "title": "某剧",
+    "year": "2010",
+    "season_years": {
+     "1": "2010"
+    }
+   },
+   "meta_snapshot": {
+    "kind": "video",
+    "isfile": false,
+    "title": "Show.S01-S03.Complete.1080p",
+    "org_string": "Show.S01-S03.Complete.1080p",
+    "subtitle": null,
+    "cn_name": null,
+    "en_name": "Show",
+    "original_name": "Show",
+    "year": null,
+    "total_season": 3,
+    "begin_season": 1,
+    "end_season": 3,
+    "total_episode": 0,
+    "begin_episode": null,
+    "end_episode": null,
+    "part": null,
+    "resource_type": null,
+    "resource_effect": null,
+    "resource_pix": "1080p",
+    "resource_team": null,
+    "customization": null,
+    "content_variant": null,
+    "web_source": null,
+    "video_encode": null,
+    "video_bit": null,
+    "audio_encode": null,
+    "apply_words": [],
+    "media_id": null,
+    "episode_group": null,
+    "fps": null,
+    "type": "电视剧",
+    "media_source": null,
+    "episode_list": []
+   },
+   "build": {
+    "original_name": "Show.S01-S03.Complete.1080p",
+    "name": "Show",
+    "en_name": "Show",
+    "year": "2010",
+    "title_year": "某剧 (2010)",
+    "season": "1",
+    "season_fmt": "S01-S03",
+    "episode": "",
+    "total_episodes": 0,
+    "season_episode": "S01-S03",
+    "edition": "",
+    "videoFormat": "1080p",
+    "resource_term": "1080p",
+    "title": "某剧",
+    "type": "电视剧",
+    "category": "",
+    "poster": "",
+    "backdrop": "",
+    "season_year": "2010",
+    "actors": "",
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    }
+   },
+   "naming": {
+    "original_name": "Show.S01-S03.Complete.1080p",
+    "name": "Show",
+    "en_name": "Show",
+    "year": "2010",
+    "title_year": "某剧 (2010)",
+    "season": "1",
+    "season_fmt": "S01-S03",
+    "episode": "",
+    "total_episodes": 0,
+    "season_episode": "S01-S03",
+    "edition": "",
+    "videoFormat": "1080p",
+    "resource_term": "1080p",
+    "title": "某剧",
+    "type": "电视剧",
+    "category": "",
+    "poster": "",
+    "backdrop": "",
+    "season_year": "2010",
+    "actors": "",
+    "instance_name": "contract-host",
+    "__meta__": {
+     "__object__": "MetaVideo"
+    },
+    "__mediainfo__": {
+     "__object__": "MediaInfo"
+    }
+   },
+   "renders": {
+    "movie_default": "某剧 (2010)/某剧 (2010) - 1080p",
+    "tv_default": "某剧 (2010)/Season 1/某剧 - S01-S03",
+    "category_and_ids": "/某剧",
+    "tv_episode_title": "某剧 (2010)/Season 1/某剧 - S01-S03",
+    "raw_objects": "1080p|None|S01-S03|False|None|某剧 (2010)|None|",
+    "episodes_raw": "none",
+    "tech": "1080p||||||||1080p||||",
+    "media_fields": "电视剧|2010||||||||0|Show.S01-S03.Complete.1080p|Show|Show||"
+   }
+  }
+ ]
+}

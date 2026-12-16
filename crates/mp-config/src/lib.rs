@@ -46,7 +46,9 @@ mod url;
 mod value;
 
 pub use convert::{generic_convert, validate};
-pub use derived::{NORMAL_USER_AGENT, Proxy, ProxyServer, RenameKind, SystemConf};
+pub use derived::{
+    NORMAL_USER_AGENT, Proxy, ProxyServer, RenameKind, SystemConf, normalize_rename_format,
+};
 pub use env::{Environment, token_urlsafe};
 pub use error::{ConfigError, FieldError, SourceKind};
 pub use fields::{
