@@ -1,0 +1,31 @@
+[package]
+name = "mp-monitor"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+indexmap = "2.14.2"
+mp-config = { version = "0.1.0", path = "../mp-config" }
+mp-core = { version = "0.1.0", path = "../mp-core" }
+mp-fsworker = { version = "0.1.0", path = "../mp-fsworker" }
+mp-history = { version = "0.1.0", path = "../mp-history" }
+mp-meta = { version = "0.1.0", path = "../mp-meta" }
+mp-naming = { version = "0.1.0", path = "../mp-naming" }
+mp-storage = { version = "0.1.0", path = "../mp-storage" }
+# 本地目录监控（Python 用 watchfiles，其底层同为 notify）。
+notify = { version = "9.0.0", default-features = false }
+regex = "1.13.2"
+serde_json = { version = "1.0.157", features = ["preserve_order", "float_roundtrip"] }
+sqlx = { version = "0.9.1", default-features = false, features = ["postgres", "runtime-tokio"] }
+tokio = { version = "1.54.1", features = ["rt", "sync", "time", "macros"] }
+tracing = "0.1.44"
+
+[dev-dependencies]
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "time", "test-util"] }
+
+[lints]
+workspace = true

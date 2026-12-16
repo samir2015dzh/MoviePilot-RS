@@ -497,6 +497,52 @@ def _check_scraping() -> list[str]:
     return errors
 
 
+def _check_monitor() -> list[str]:
+    """monitor/：五个文件齐全，单元各节条目数与 meta.counts 一致，场景数、步骤数与 meta 一致且每步都有结果。"""
+    errors: list[str] = []
+    base = ROOT / "monitor"
+    if not base.is_dir():
+        return errors
+    documents = {}
+    for name in ("units", "dispatcher", "poller", "watcher", "monitor"):
+        path = base / f"{name}.json"
+        if not path.is_file():
+            errors.append(f"缺少 contracts/monitor/{name}.json")
+            continue
+        documents[name] = json.loads(path.read_text(encoding="utf-8"))
+    units = documents.get("units")
+    if units is not None:
+        counts = (units.get("meta") or {}).get("counts") or {}
+        if not counts:
+            errors.append("monitor/units.json 缺少 meta.counts")
+        for key, count in counts.items():
+            if not units.get(key) or count != len(units.get(key) or []):
+                errors.append(f"monitor/units.json 的 meta.counts.{key} 与条目数不符")
+    for name in ("dispatcher", "poller", "watcher", "monitor"):
+        document = documents.get(name)
+        if document is None:
+            continue
+        meta = document.get("meta") or {}
+        scenarios = document.get("scenarios") or []
+        if not scenarios or meta.get("scenarios") != len(scenarios):
+            errors.append(f"monitor/{name}.json 的 meta.scenarios 与场景数不符")
+        if meta.get("steps") != sum(len(scenario.get("steps") or []) for scenario in scenarios):
+            errors.append(f"monitor/{name}.json 的 meta.steps 与步骤数不符")
+        # 门面场景的第一条结果是启动（init），其余与步骤一一对应
+        extra = 1 if name == "monitor" else 0
+        for scenario in scenarios:
+            if len(scenario.get("results") or []) != len(scenario.get("steps") or []) + extra:
+                errors.append(f"monitor/{name}.json 中 {scenario.get('name')} 的步骤数与结果数不符")
+            if name == "watcher" and "tree" not in scenario:
+                errors.append(f"monitor/watcher.json 中 {scenario.get('name')} 缺少最终目录树")
+    watcher = documents.get("watcher")
+    if watcher is not None:
+        runs = watcher.get("runs") or []
+        if not runs or (watcher.get("meta") or {}).get("runs") != len(runs):
+            errors.append("monitor/watcher.json 的 meta.runs 与退避场景数不符")
+    return errors
+
+
 def _check_zhconv() -> list[str]:
     """zhconv/：条目数与 meta.count 一致，目标为 zh-hans，每条都有原文与结果。"""
     errors: list[str] = []
@@ -904,6 +950,7 @@ def main() -> int:
     errors.extend(_check_history())
     errors.extend(_check_transfer())
     errors.extend(_check_transfer_execution())
+    errors.extend(_check_monitor())
     errors.extend(_check_coverage())
 
     revision_file = ROOT / "schema" / "baseline.revision"

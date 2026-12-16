@@ -1,0 +1,1187 @@
+{
+ "meta": {
+  "generator": "scripts/export_monitor_contract.py",
+  "git": {
+   "dirty": false,
+   "sha": "4a7a36160caf57d18629f8bf086338598bc56e84"
+  },
+  "packages": {},
+  "python": "3.14.11",
+  "scenarios": 5,
+  "steps": 29
+ },
+ "scenarios": [
+  {
+   "name": "baseline_then_changes",
+   "now": 1700000999.5,
+   "results": [
+    {
+     "alerts": [],
+     "answers_text": "[{\"/r/a/1.mkv\": {\"size\": 1, \"modify_time\": 100, \"fileid\": null, \"type\": \"file\"}, \"/r/a/x.txt\": {\"size\": 1, \"modify_time\": 100, \"fileid\": null, \"type\": \"file\"}}, {\"/r/b/2.mkv\": {\"size\": 2, \"modify_time\": 200, \"fileid\": null, \"type\": \"file\"}}]",
+     "failures": 0,
+     "result": 3,
+     "snapshots": [
+      [
+       "u115",
+       "/r/a",
+       0,
+       []
+      ],
+      [
+       "u115",
+       "/r/b",
+       0,
+       []
+      ]
+     ],
+     "stored": "{\n  \"version\": 2,\n  \"timestamp\": 200,\n  \"file_count\": 3,\n  \"snapshot\": {\n    \"/r/a/1.mkv\": {\n      \"size\": 1,\n      \"modify_time\": 100,\n      \"fileid\": null,\n      \"type\": \"file\"\n    },\n    \"/r/a/x.txt\": {\n      \"size\": 1,\n      \"modify_time\": 100,\n      \"fileid\": null,\n      \"type\": \"file\"\n    },\n    \"/r/b/2.mkv\": {\n      \"size\": 2,\n      \"modify_time\": 200,\n      \"fileid\": null,\n      \"type\": \"file\"\n    }\n  }\n}",
+     "transfers": []
+    },
+    {
+     "alerts": [],
+     "answers_text": "[{\"/r/a/1.mkv\": {\"size\": 1, \"modify_time\": 100, \"fileid\": null, \"type\": \"file\"}, \"/r/a/x.txt\": {\"size\": 2, \"modify_time\": 100, \"fileid\": null, \"type\": \"file\"}, \"/r/a/3.mkv\": {\"size\": 3, \"modify_time\": 300, \"fileid\": null, \"type\": \"file\"}}, {\"/r/b/2.mkv\": {\"size\": 5, \"modify_time\": 250, \"fileid\": null, \"type\": \"file\"}, \"/r/b/4.srt\": {\"size\": 4, \"modify_time\": 150, \"fileid\": null, \"type\": \"file\"}}]",
+     "failures": 0,
+     "result": 5,
+     "snapshots": [
+      [
+       "u115",
+       "/r/a",
+       200,
+       [
+        "/r/a/1.mkv",
+        "/r/a/x.txt",
+        "/r/b/2.mkv"
+       ]
+      ],
+      [
+       "u115",
+       "/r/b",
+       200,
+       [
+        "/r/a/1.mkv",
+        "/r/a/x.txt",
+        "/r/b/2.mkv"
+       ]
+      ]
+     ],
+     "stored": "{\n  \"version\": 2,\n  \"timestamp\": 300,\n  \"file_count\": 5,\n  \"snapshot\": {\n    \"/r/a/1.mkv\": {\n      \"size\": 1,\n      \"modify_time\": 100,\n      \"fileid\": null,\n      \"type\": \"file\"\n    },\n    \"/r/a/x.txt\": {\n      \"size\": 2,\n      \"modify_time\": 100,\n      \"fileid\": null,\n      \"type\": \"file\"\n    },\n    \"/r/a/3.mkv\": {\n      \"size\": 3,\n      \"modify_time\": 300,\n      \"fileid\": null,\n      \"type\": \"file\"\n    },\n    \"/r/b/2.mkv\": {\n      \"size\": 5,\n      \"modify_time\": 250,\n      \"fileid\": null,\n      \"type\": \"file\"\n    },\n    \"/r/b/4.srt\": {\n      \"size\": 4,\n      \"modify_time\": 150,\n      \"fileid\": null,\n      \"type\": \"file\"\n    }\n  }\n}",
+     "transfers": [
+      {
+       "fileitem": {
+        "basename": "3",
+        "extension": "mkv",
+        "fileid": null,
+        "modify_time": 300.0,
+        "name": "3.mkv",
+        "path": "/r/a/3.mkv",
+        "size": 3,
+        "storage": "u115",
+        "type": "file"
+       },
+       "mtype": null
+      },
+      {
+       "fileitem": {
+        "basename": "2",
+        "extension": "mkv",
+        "fileid": null,
+        "modify_time": 250.0,
+        "name": "2.mkv",
+        "path": "/r/b/2.mkv",
+        "size": 5,
+        "storage": "u115",
+        "type": "file"
+       },
+       "mtype": null
+      },
+      {
+       "fileitem": {
+        "basename": "4",
+        "extension": "srt",
+        "fileid": null,
+        "modify_time": 150.0,
+        "name": "4.srt",
+        "path": "/r/b/4.srt",
+        "size": 4,
+        "storage": "u115",
+        "type": "file"
+       },
+       "mtype": null
+      }
+     ]
+    },
+    {
+     "alerts": [],
+     "answers_text": "[{\"/r/a/1.mkv\": {\"size\": 1, \"modify_time\": 100, \"fileid\": null, \"type\": \"file\"}, \"/r/a/3.mkv\": {\"size\": 3, \"modify_time\": 300, \"fileid\": null, \"type\": \"file\"}}, {\"/r/b/2.mkv\": {\"size\": 5, \"modify_time\": 250, \"fileid\": null, \"type\": \"file\"}}]",
+     "failures": 0,
+     "result": 3,
+     "snapshots": [
+      [
+       "u115",
+       "/r/a",
+       300,
+       [
+        "/r/a/1.mkv",
+        "/r/a/3.mkv",
+        "/r/a/x.txt",
+        "/r/b/2.mkv",
+        "/r/b/4.srt"
+       ]
+      ],
+      [
+       "u115",
+       "/r/b",
+       300,
+       [
+        "/r/a/1.mkv",
+        "/r/a/3.mkv",
+        "/r/a/x.txt",
+        "/r/b/2.mkv",
+        "/r/b/4.srt"
+       ]
+      ]
+     ],
+     "stored": "{\n  \"version\": 2,\n  \"timestamp\": 300,\n  \"file_count\": 3,\n  \"snapshot\": {\n    \"/r/a/1.mkv\": {\n      \"size\": 1,\n      \"modify_time\": 100,\n      \"fileid\": null,\n      \"type\": \"file\"\n    },\n    \"/r/a/3.mkv\": {\n      \"size\": 3,\n      \"modify_time\": 300,\n      \"fileid\": null,\n      \"type\": \"file\"\n    },\n    \"/r/b/2.mkv\": {\n      \"size\": 5,\n      \"modify_time\": 250,\n      \"fileid\": null,\n      \"type\": \"file\"\n    }\n  }\n}",
+     "transfers": []
+    }
+   ],
+   "steps": [
+    {
+     "answers": [
+      {
+       "/r/a/1.mkv": {
+        "fileid": null,
+        "modify_time": 100,
+        "size": 1,
+        "type": "file"
+       },
+       "/r/a/x.txt": {
+        "fileid": null,
+        "modify_time": 100,
+        "size": 1,
+        "type": "file"
+       }
+      },
+      {
+       "/r/b/2.mkv": {
+        "fileid": null,
+        "modify_time": 200,
+        "size": 2,
+        "type": "file"
+       }
+      }
+     ],
+     "op": "poll",
+     "paths": [
+      "/r/a",
+      "/r/b"
+     ]
+    },
+    {
+     "answers": [
+      {
+       "/r/a/1.mkv": {
+        "fileid": null,
+        "modify_time": 100,
+        "size": 1,
+        "type": "file"
+       },
+       "/r/a/3.mkv": {
+        "fileid": null,
+        "modify_time": 300,
+        "size": 3,
+        "type": "file"
+       },
+       "/r/a/x.txt": {
+        "fileid": null,
+        "modify_time": 100,
+        "size": 2,
+        "type": "file"
+       }
+      },
+      {
+       "/r/b/2.mkv": {
+        "fileid": null,
+        "modify_time": 250,
+        "size": 5,
+        "type": "file"
+       },
+       "/r/b/4.srt": {
+        "fileid": null,
+        "modify_time": 150,
+        "size": 4,
+        "type": "file"
+       }
+      }
+     ],
+     "op": "poll",
+     "paths": [
+      "/r/a",
+      "/r/b"
+     ]
+    },
+    {
+     "answers": [
+      {
+       "/r/a/1.mkv": {
+        "fileid": null,
+        "modify_time": 100,
+        "size": 1,
+        "type": "file"
+       },
+       "/r/a/3.mkv": {
+        "fileid": null,
+        "modify_time": 300,
+        "size": 3,
+        "type": "file"
+       }
+      },
+      {
+       "/r/b/2.mkv": {
+        "fileid": null,
+        "modify_time": 250,
+        "size": 5,
+        "type": "file"
+       }
+      }
+     ],
+     "op": "poll",
+     "paths": [
+      "/r/a",
+      "/r/b"
+     ]
+    }
+   ],
+   "storage": "u115"
+  },
+  {
+   "name": "first_snapshot_partial_failure",
+   "now": 1700000999.5,
+   "results": [
+    {
+     "alerts": [],
+     "answers_text": "[{\"/r/a/1.mkv\": {\"size\": 1, \"modify_time\": 100, \"fileid\": null, \"type\": \"file\"}}, null]",
+     "failures": 1,
+     "result": null,
+     "snapshots": [
+      [
+       "u115",
+       "/r/a",
+       0,
+       []
+      ],
+      [
+       "u115",
+       "/r/b",
+       0,
+       []
+      ]
+     ],
+     "stored": null,
+     "transfers": []
+    },
+    {
+     "alerts": [],
+     "answers_text": "[\"raise:网络超时\", null]",
+     "failures": 2,
+     "result": null,
+     "snapshots": [
+      [
+       "u115",
+       "/r/a",
+       0,
+       []
+      ]
+     ],
+     "stored": null,
+     "transfers": []
+    },
+    {
+     "alerts": [
+      [
+       "u115",
+       "远程目录监控连续 3 次异常: u115\n原因: 快照失败:/r/a,/r/b\n将继续按周期重试"
+      ]
+     ],
+     "answers_text": "[null, null]",
+     "failures": 3,
+     "result": null,
+     "snapshots": [
+      [
+       "u115",
+       "/r/a",
+       0,
+       []
+      ],
+      [
+       "u115",
+       "/r/b",
+       0,
+       []
+      ]
+     ],
+     "stored": null,
+     "transfers": []
+    },
+    {
+     "alerts": [
+      [
+       "u115",
+       "远程目录监控已恢复: u115"
+      ]
+     ],
+     "answers_text": "[{\"/r/a/1.mkv\": {\"size\": 1, \"modify_time\": 100, \"fileid\": null, \"type\": \"file\"}}, {\"/r/b/2.mkv\": {\"size\": 2, \"modify_time\": 50, \"fileid\": null, \"type\": \"file\"}}]",
+     "failures": 0,
+     "result": 2,
+     "snapshots": [
+      [
+       "u115",
+       "/r/a",
+       0,
+       []
+      ],
+      [
+       "u115",
+       "/r/b",
+       0,
+       []
+      ]
+     ],
+     "stored": "{\n  \"version\": 2,\n  \"timestamp\": 100,\n  \"file_count\": 2,\n  \"snapshot\": {\n    \"/r/a/1.mkv\": {\n      \"size\": 1,\n      \"modify_time\": 100,\n      \"fileid\": null,\n      \"type\": \"file\"\n    },\n    \"/r/b/2.mkv\": {\n      \"size\": 2,\n      \"modify_time\": 50,\n      \"fileid\": null,\n      \"type\": \"file\"\n    }\n  }\n}",
+     "transfers": []
+    },
+    {
+     "alerts": [],
+     "answers_text": "[{\"/r/a/1.mkv\": {\"size\": 1, \"modify_time\": 100, \"fileid\": null, \"type\": \"file\"}, \"/r/a/5.mkv\": {\"size\": 5, \"modify_time\": 500, \"fileid\": null, \"type\": \"file\"}}, null]",
+     "failures": 1,
+     "result": 3,
+     "snapshots": [
+      [
+       "u115",
+       "/r/a",
+       100,
+       [
+        "/r/a/1.mkv",
+        "/r/b/2.mkv"
+       ]
+      ],
+      [
+       "u115",
+       "/r/b",
+       100,
+       [
+        "/r/a/1.mkv",
+        "/r/b/2.mkv"
+       ]
+      ]
+     ],
+     "stored": "{\n  \"version\": 2,\n  \"timestamp\": 100,\n  \"file_count\": 3,\n  \"snapshot\": {\n    \"/r/b/2.mkv\": {\n      \"size\": 2,\n      \"modify_time\": 50,\n      \"fileid\": null,\n      \"type\": \"file\"\n    },\n    \"/r/a/1.mkv\": {\n      \"size\": 1,\n      \"modify_time\": 100,\n      \"fileid\": null,\n      \"type\": \"file\"\n    },\n    \"/r/a/5.mkv\": {\n      \"size\": 5,\n      \"modify_time\": 500,\n      \"fileid\": null,\n      \"type\": \"file\"\n    }\n  }\n}",
+     "transfers": [
+      {
+       "fileitem": {
+        "basename": "5",
+        "extension": "mkv",
+        "fileid": null,
+        "modify_time": 500.0,
+        "name": "5.mkv",
+        "path": "/r/a/5.mkv",
+        "size": 5,
+        "storage": "u115",
+        "type": "file"
+       },
+       "mtype": null
+      }
+     ]
+    },
+    {
+     "alerts": [],
+     "answers_text": "[{\"/r/a/1.mkv\": {\"size\": 1, \"modify_time\": 100, \"fileid\": null, \"type\": \"file\"}, \"/r/a/5.mkv\": {\"size\": 5, \"modify_time\": 500, \"fileid\": null, \"type\": \"file\"}}, {\"/r/b/2.mkv\": {\"size\": 2, \"modify_time\": 50, \"fileid\": null, \"type\": \"file\"}, \"/r/b/6.mkv\": {\"size\": 6, \"modify_time\": 120, \"fileid\": null, \"type\": \"file\"}}]",
+     "failures": 0,
+     "result": 4,
+     "snapshots": [
+      [
+       "u115",
+       "/r/a",
+       100,
+       [
+        "/r/a/1.mkv",
+        "/r/a/5.mkv",
+        "/r/b/2.mkv"
+       ]
+      ],
+      [
+       "u115",
+       "/r/b",
+       100,
+       [
+        "/r/a/1.mkv",
+        "/r/a/5.mkv",
+        "/r/b/2.mkv"
+       ]
+      ]
+     ],
+     "stored": "{\n  \"version\": 2,\n  \"timestamp\": 500,\n  \"file_count\": 4,\n  \"snapshot\": {\n    \"/r/a/1.mkv\": {\n      \"size\": 1,\n      \"modify_time\": 100,\n      \"fileid\": null,\n      \"type\": \"file\"\n    },\n    \"/r/a/5.mkv\": {\n      \"size\": 5,\n      \"modify_time\": 500,\n      \"fileid\": null,\n      \"type\": \"file\"\n    },\n    \"/r/b/2.mkv\": {\n      \"size\": 2,\n      \"modify_time\": 50,\n      \"fileid\": null,\n      \"type\": \"file\"\n    },\n    \"/r/b/6.mkv\": {\n      \"size\": 6,\n      \"modify_time\": 120,\n      \"fileid\": null,\n      \"type\": \"file\"\n    }\n  }\n}",
+     "transfers": [
+      {
+       "fileitem": {
+        "basename": "6",
+        "extension": "mkv",
+        "fileid": null,
+        "modify_time": 120.0,
+        "name": "6.mkv",
+        "path": "/r/b/6.mkv",
+        "size": 6,
+        "storage": "u115",
+        "type": "file"
+       },
+       "mtype": null
+      }
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "answers": [
+      {
+       "/r/a/1.mkv": {
+        "fileid": null,
+        "modify_time": 100,
+        "size": 1,
+        "type": "file"
+       }
+      },
+      null
+     ],
+     "op": "poll",
+     "paths": [
+      "/r/a",
+      "/r/b"
+     ]
+    },
+    {
+     "answers": [
+      "raise:网络超时",
+      null
+     ],
+     "op": "poll",
+     "paths": [
+      "/r/a",
+      "/r/b"
+     ]
+    },
+    {
+     "answers": [
+      null,
+      null
+     ],
+     "op": "poll",
+     "paths": [
+      "/r/a",
+      "/r/b"
+     ]
+    },
+    {
+     "answers": [
+      {
+       "/r/a/1.mkv": {
+        "fileid": null,
+        "modify_time": 100,
+        "size": 1,
+        "type": "file"
+       }
+      },
+      {
+       "/r/b/2.mkv": {
+        "fileid": null,
+        "modify_time": 50,
+        "size": 2,
+        "type": "file"
+       }
+      }
+     ],
+     "op": "poll",
+     "paths": [
+      "/r/a",
+      "/r/b"
+     ]
+    },
+    {
+     "answers": [
+      {
+       "/r/a/1.mkv": {
+        "fileid": null,
+        "modify_time": 100,
+        "size": 1,
+        "type": "file"
+       },
+       "/r/a/5.mkv": {
+        "fileid": null,
+        "modify_time": 500,
+        "size": 5,
+        "type": "file"
+       }
+      },
+      null
+     ],
+     "op": "poll",
+     "paths": [
+      "/r/a",
+      "/r/b"
+     ]
+    },
+    {
+     "answers": [
+      {
+       "/r/a/1.mkv": {
+        "fileid": null,
+        "modify_time": 100,
+        "size": 1,
+        "type": "file"
+       },
+       "/r/a/5.mkv": {
+        "fileid": null,
+        "modify_time": 500,
+        "size": 5,
+        "type": "file"
+       }
+      },
+      {
+       "/r/b/2.mkv": {
+        "fileid": null,
+        "modify_time": 50,
+        "size": 2,
+        "type": "file"
+       },
+       "/r/b/6.mkv": {
+        "fileid": null,
+        "modify_time": 120,
+        "size": 6,
+        "type": "file"
+       }
+      }
+     ],
+     "op": "poll",
+     "paths": [
+      "/r/a",
+      "/r/b"
+     ]
+    }
+   ],
+   "storage": "u115"
+  },
+  {
+   "name": "load_failure_and_alerts",
+   "now": 1700000999.5,
+   "results": [
+    {
+     "alerts": [],
+     "answers_text": "[]",
+     "failures": 0,
+     "result": null,
+     "snapshots": [],
+     "stored": "{broken",
+     "transfers": []
+    },
+    {
+     "alerts": [],
+     "answers_text": "[]",
+     "failures": 1,
+     "result": null,
+     "snapshots": [],
+     "stored": "{broken",
+     "transfers": []
+    },
+    {
+     "alerts": [],
+     "answers_text": "[]",
+     "failures": 2,
+     "result": null,
+     "snapshots": [],
+     "stored": "{broken",
+     "transfers": []
+    },
+    {
+     "alerts": [
+      [
+       "alist",
+       "远程目录监控连续 3 次异常: alist\n原因: 读取快照基线失败，跳过本轮\n将继续按周期重试"
+      ]
+     ],
+     "answers_text": "[]",
+     "failures": 3,
+     "result": null,
+     "snapshots": [],
+     "stored": "{broken",
+     "transfers": []
+    },
+    {
+     "alerts": [],
+     "answers_text": "[]",
+     "failures": 4,
+     "result": null,
+     "snapshots": [],
+     "stored": "{broken",
+     "transfers": []
+    },
+    {
+     "alerts": [],
+     "answers_text": "[]",
+     "failures": 4,
+     "result": null,
+     "snapshots": [],
+     "stored": "{\"version\": 1, \"timestamp\": 77, \"file_count\": 1, \"snapshot\": {\"/m/old.mkv\": {\"size\": 1, \"modify_time\": 1}}}",
+     "transfers": []
+    },
+    {
+     "alerts": [
+      [
+       "alist",
+       "远程目录监控已恢复: alist"
+      ]
+     ],
+     "answers_text": "[{\"/m/old.mkv\": {\"size\": 1, \"modify_time\": 1, \"fileid\": null, \"type\": \"file\"}, \"/m/new.mkv\": {\"size\": 9, \"modify_time\": 80, \"fileid\": null, \"type\": \"file\"}}]",
+     "failures": 0,
+     "result": 2,
+     "snapshots": [
+      [
+       "alist",
+       "/m",
+       77,
+       [
+        "/m/old.mkv"
+       ]
+      ]
+     ],
+     "stored": "{\n  \"version\": 2,\n  \"timestamp\": 80,\n  \"file_count\": 2,\n  \"snapshot\": {\n    \"/m/old.mkv\": {\n      \"size\": 1,\n      \"modify_time\": 1,\n      \"fileid\": null,\n      \"type\": \"file\"\n    },\n    \"/m/new.mkv\": {\n      \"size\": 9,\n      \"modify_time\": 80,\n      \"fileid\": null,\n      \"type\": \"file\"\n    }\n  }\n}",
+     "transfers": [
+      {
+       "fileitem": {
+        "basename": "new",
+        "extension": "mkv",
+        "fileid": null,
+        "modify_time": 80.0,
+        "name": "new.mkv",
+        "path": "/m/new.mkv",
+        "size": 9,
+        "storage": "alist",
+        "type": "file"
+       },
+       "mtype": null
+      }
+     ]
+    },
+    {
+     "alerts": [],
+     "answers_text": "[{\"/m/old.mkv\": {\"size\": 1, \"modify_time\": 1, \"fileid\": null, \"type\": \"file\"}, \"/m/new.mkv\": {\"size\": 9, \"modify_time\": 80, \"fileid\": null, \"type\": \"file\"}}]",
+     "failures": 0,
+     "result": 2,
+     "snapshots": [
+      [
+       "alist",
+       "/m",
+       80,
+       [
+        "/m/new.mkv",
+        "/m/old.mkv"
+       ]
+      ]
+     ],
+     "stored": "{\n  \"version\": 2,\n  \"timestamp\": 80,\n  \"file_count\": 2,\n  \"snapshot\": {\n    \"/m/old.mkv\": {\n      \"size\": 1,\n      \"modify_time\": 1,\n      \"fileid\": null,\n      \"type\": \"file\"\n    },\n    \"/m/new.mkv\": {\n      \"size\": 9,\n      \"modify_time\": 80,\n      \"fileid\": null,\n      \"type\": \"file\"\n    }\n  }\n}",
+     "transfers": []
+    },
+    {
+     "alerts": [],
+     "answers_text": "[]",
+     "failures": 0,
+     "result": 0,
+     "snapshots": [],
+     "stored": "{\n  \"version\": 2,\n  \"timestamp\": 80,\n  \"file_count\": 0,\n  \"snapshot\": {}\n}",
+     "transfers": []
+    }
+   ],
+   "steps": [
+    {
+     "op": "seed",
+     "raw": "{broken"
+    },
+    {
+     "answers": [],
+     "op": "poll",
+     "paths": [
+      "/m"
+     ]
+    },
+    {
+     "answers": [],
+     "op": "poll",
+     "paths": [
+      "/m"
+     ]
+    },
+    {
+     "answers": [],
+     "op": "poll",
+     "paths": [
+      "/m"
+     ]
+    },
+    {
+     "answers": [],
+     "op": "poll",
+     "paths": [
+      "/m"
+     ]
+    },
+    {
+     "op": "seed",
+     "raw": "{\"version\": 1, \"timestamp\": 77, \"file_count\": 1, \"snapshot\": {\"/m/old.mkv\": {\"size\": 1, \"modify_time\": 1}}}"
+    },
+    {
+     "answers": [
+      {
+       "/m/new.mkv": {
+        "fileid": null,
+        "modify_time": 80,
+        "size": 9,
+        "type": "file"
+       },
+       "/m/old.mkv": {
+        "fileid": null,
+        "modify_time": 1,
+        "size": 1,
+        "type": "file"
+       }
+      }
+     ],
+     "op": "poll",
+     "paths": [
+      "/m"
+     ]
+    },
+    {
+     "answers": [
+      {
+       "/m/new.mkv": {
+        "fileid": null,
+        "modify_time": 80,
+        "size": 9,
+        "type": "file"
+       },
+       "/m/old.mkv": {
+        "fileid": null,
+        "modify_time": 1,
+        "size": 1,
+        "type": "file"
+       }
+      }
+     ],
+     "op": "poll",
+     "paths": [
+      "/m"
+     ]
+    },
+    {
+     "answers": [],
+     "op": "poll",
+     "paths": []
+    }
+   ],
+   "storage": "alist"
+  },
+  {
+   "name": "force_full_scan",
+   "now": 1700000999.5,
+   "results": [
+    {
+     "alerts": [],
+     "answers_text": "[{\"/r/a/1.mkv\": {\"size\": 1, \"modify_time\": 100, \"fileid\": null, \"type\": \"file\"}}, {\"/r/b/2.mkv\": {\"size\": 2, \"modify_time\": 200, \"fileid\": null, \"type\": \"file\"}}]",
+     "failures": 0,
+     "result": 2,
+     "snapshots": [
+      [
+       "u115",
+       "/r/a",
+       0,
+       []
+      ],
+      [
+       "u115",
+       "/r/b",
+       0,
+       []
+      ]
+     ],
+     "stored": "{\n  \"version\": 2,\n  \"timestamp\": 200,\n  \"file_count\": 2,\n  \"snapshot\": {\n    \"/r/a/1.mkv\": {\n      \"size\": 1,\n      \"modify_time\": 100,\n      \"fileid\": null,\n      \"type\": \"file\"\n    },\n    \"/r/b/2.mkv\": {\n      \"size\": 2,\n      \"modify_time\": 200,\n      \"fileid\": null,\n      \"type\": \"file\"\n    }\n  }\n}",
+     "transfers": []
+    },
+    {
+     "alerts": [],
+     "answers_text": "[{\"/r/a/1.mkv\": {\"size\": 1, \"modify_time\": 100, \"fileid\": null, \"type\": \"file\"}, \"/r/a/7.mkv\": {\"size\": 7, \"modify_time\": 999, \"fileid\": null, \"type\": \"file\"}, \"/r/a/n.nfo\": {\"size\": 1, \"modify_time\": 1, \"fileid\": null, \"type\": \"file\"}}]",
+     "failures": 0,
+     "result": true,
+     "snapshots": [
+      [
+       "u115",
+       "/r/a",
+       0,
+       null
+      ]
+     ],
+     "stored": "{\n  \"version\": 2,\n  \"timestamp\": 200,\n  \"file_count\": 4,\n  \"snapshot\": {\n    \"/r/b/2.mkv\": {\n      \"size\": 2,\n      \"modify_time\": 200,\n      \"fileid\": null,\n      \"type\": \"file\"\n    },\n    \"/r/a/1.mkv\": {\n      \"size\": 1,\n      \"modify_time\": 100,\n      \"fileid\": null,\n      \"type\": \"file\"\n    },\n    \"/r/a/7.mkv\": {\n      \"size\": 7,\n      \"modify_time\": 999,\n      \"fileid\": null,\n      \"type\": \"file\"\n    },\n    \"/r/a/n.nfo\": {\n      \"size\": 1,\n      \"modify_time\": 1,\n      \"fileid\": null,\n      \"type\": \"file\"\n    }\n  }\n}",
+     "transfers": [
+      {
+       "fileitem": {
+        "basename": "1",
+        "extension": "mkv",
+        "fileid": null,
+        "modify_time": 100.0,
+        "name": "1.mkv",
+        "path": "/r/a/1.mkv",
+        "size": 1,
+        "storage": "u115",
+        "type": "file"
+       },
+       "mtype": null
+      },
+      {
+       "fileitem": {
+        "basename": "7",
+        "extension": "mkv",
+        "fileid": null,
+        "modify_time": 999.0,
+        "name": "7.mkv",
+        "path": "/r/a/7.mkv",
+        "size": 7,
+        "storage": "u115",
+        "type": "file"
+       },
+       "mtype": null
+      }
+     ]
+    },
+    {
+     "alerts": [],
+     "answers_text": "[null]",
+     "failures": 0,
+     "result": false,
+     "snapshots": [
+      [
+       "u115",
+       "/r/b",
+       0,
+       null
+      ]
+     ],
+     "stored": "{\n  \"version\": 2,\n  \"timestamp\": 200,\n  \"file_count\": 4,\n  \"snapshot\": {\n    \"/r/b/2.mkv\": {\n      \"size\": 2,\n      \"modify_time\": 200,\n      \"fileid\": null,\n      \"type\": \"file\"\n    },\n    \"/r/a/1.mkv\": {\n      \"size\": 1,\n      \"modify_time\": 100,\n      \"fileid\": null,\n      \"type\": \"file\"\n    },\n    \"/r/a/7.mkv\": {\n      \"size\": 7,\n      \"modify_time\": 999,\n      \"fileid\": null,\n      \"type\": \"file\"\n    },\n    \"/r/a/n.nfo\": {\n      \"size\": 1,\n      \"modify_time\": 1,\n      \"fileid\": null,\n      \"type\": \"file\"\n    }\n  }\n}",
+     "transfers": []
+    },
+    {
+     "alerts": [],
+     "answers_text": "[\"raise:boom\"]",
+     "failures": 0,
+     "result": false,
+     "snapshots": [
+      [
+       "u115",
+       "/r/b",
+       0,
+       null
+      ]
+     ],
+     "stored": "{\n  \"version\": 2,\n  \"timestamp\": 200,\n  \"file_count\": 4,\n  \"snapshot\": {\n    \"/r/b/2.mkv\": {\n      \"size\": 2,\n      \"modify_time\": 200,\n      \"fileid\": null,\n      \"type\": \"file\"\n    },\n    \"/r/a/1.mkv\": {\n      \"size\": 1,\n      \"modify_time\": 100,\n      \"fileid\": null,\n      \"type\": \"file\"\n    },\n    \"/r/a/7.mkv\": {\n      \"size\": 7,\n      \"modify_time\": 999,\n      \"fileid\": null,\n      \"type\": \"file\"\n    },\n    \"/r/a/n.nfo\": {\n      \"size\": 1,\n      \"modify_time\": 1,\n      \"fileid\": null,\n      \"type\": \"file\"\n    }\n  }\n}",
+     "transfers": []
+    },
+    {
+     "alerts": [],
+     "answers_text": "[{}]",
+     "failures": 0,
+     "result": true,
+     "snapshots": [
+      [
+       "u115",
+       "/r/c",
+       0,
+       null
+      ]
+     ],
+     "stored": "{\n  \"version\": 2,\n  \"timestamp\": 200,\n  \"file_count\": 4,\n  \"snapshot\": {\n    \"/r/b/2.mkv\": {\n      \"size\": 2,\n      \"modify_time\": 200,\n      \"fileid\": null,\n      \"type\": \"file\"\n    },\n    \"/r/a/1.mkv\": {\n      \"size\": 1,\n      \"modify_time\": 100,\n      \"fileid\": null,\n      \"type\": \"file\"\n    },\n    \"/r/a/7.mkv\": {\n      \"size\": 7,\n      \"modify_time\": 999,\n      \"fileid\": null,\n      \"type\": \"file\"\n    },\n    \"/r/a/n.nfo\": {\n      \"size\": 1,\n      \"modify_time\": 1,\n      \"fileid\": null,\n      \"type\": \"file\"\n    }\n  }\n}",
+     "transfers": []
+    },
+    {
+     "alerts": [],
+     "answers_text": "[]",
+     "failures": 0,
+     "result": null,
+     "snapshots": [],
+     "stored": "[]",
+     "transfers": []
+    },
+    {
+     "alerts": [],
+     "answers_text": "[{\"/r/a/1.mkv\": {\"size\": 1, \"modify_time\": 100, \"fileid\": null, \"type\": \"file\"}}]",
+     "failures": 0,
+     "result": false,
+     "snapshots": [
+      [
+       "u115",
+       "/r/a",
+       0,
+       null
+      ]
+     ],
+     "stored": "[]",
+     "transfers": [
+      {
+       "fileitem": {
+        "basename": "1",
+        "extension": "mkv",
+        "fileid": null,
+        "modify_time": 100.0,
+        "name": "1.mkv",
+        "path": "/r/a/1.mkv",
+        "size": 1,
+        "storage": "u115",
+        "type": "file"
+       },
+       "mtype": null
+      }
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "answers": [
+      {
+       "/r/a/1.mkv": {
+        "fileid": null,
+        "modify_time": 100,
+        "size": 1,
+        "type": "file"
+       }
+      },
+      {
+       "/r/b/2.mkv": {
+        "fileid": null,
+        "modify_time": 200,
+        "size": 2,
+        "type": "file"
+       }
+      }
+     ],
+     "op": "poll",
+     "paths": [
+      "/r/a",
+      "/r/b"
+     ]
+    },
+    {
+     "answers": [
+      {
+       "/r/a/1.mkv": {
+        "fileid": null,
+        "modify_time": 100,
+        "size": 1,
+        "type": "file"
+       },
+       "/r/a/7.mkv": {
+        "fileid": null,
+        "modify_time": 999,
+        "size": 7,
+        "type": "file"
+       },
+       "/r/a/n.nfo": {
+        "fileid": null,
+        "modify_time": 1,
+        "size": 1,
+        "type": "file"
+       }
+      }
+     ],
+     "op": "force",
+     "path": "/r/a"
+    },
+    {
+     "answers": [
+      null
+     ],
+     "op": "force",
+     "path": "/r/b"
+    },
+    {
+     "answers": [
+      "raise:boom"
+     ],
+     "op": "force",
+     "path": "/r/b"
+    },
+    {
+     "answers": [
+      {}
+     ],
+     "op": "force",
+     "path": "/r/c"
+    },
+    {
+     "op": "seed",
+     "raw": "[]"
+    },
+    {
+     "answers": [
+      {
+       "/r/a/1.mkv": {
+        "fileid": null,
+        "modify_time": 100,
+        "size": 1,
+        "type": "file"
+       }
+      }
+     ],
+     "op": "force",
+     "path": "/r/a"
+    }
+   ],
+   "storage": "u115"
+  },
+  {
+   "name": "save_failure",
+   "now": 1700000999.5,
+   "results": [
+    {
+     "alerts": [],
+     "answers_text": "[{\"/r/a.mkv\": {\"size\": 1, \"modify_time\": null}}]",
+     "failures": 1,
+     "result": null,
+     "snapshots": [
+      [
+       "u115",
+       "/r",
+       0,
+       []
+      ]
+     ],
+     "stored": null,
+     "transfers": []
+    },
+    {
+     "alerts": [],
+     "answers_text": "[{\"/r/a.mkv\": {\"size\": 1, \"modify_time\": null}}]",
+     "failures": 2,
+     "result": null,
+     "snapshots": [
+      [
+       "u115",
+       "/r",
+       0,
+       []
+      ]
+     ],
+     "stored": null,
+     "transfers": []
+    },
+    {
+     "alerts": [
+      [
+       "u115",
+       "远程目录监控连续 3 次异常: u115\n原因: 保存快照基线失败\n将继续按周期重试"
+      ]
+     ],
+     "answers_text": "[{\"/r/a.mkv\": {\"size\": 1, \"modify_time\": null}}]",
+     "failures": 3,
+     "result": null,
+     "snapshots": [
+      [
+       "u115",
+       "/r",
+       0,
+       []
+      ]
+     ],
+     "stored": null,
+     "transfers": []
+    },
+    {
+     "alerts": [
+      [
+       "u115",
+       "远程目录监控已恢复: u115"
+      ]
+     ],
+     "answers_text": "[{\"/r/a.mkv\": {\"size\": 1, \"modify_time\": 3, \"fileid\": null, \"type\": \"file\"}}]",
+     "failures": 0,
+     "result": 1,
+     "snapshots": [
+      [
+       "u115",
+       "/r",
+       0,
+       []
+      ]
+     ],
+     "stored": "{\n  \"version\": 2,\n  \"timestamp\": 3,\n  \"file_count\": 1,\n  \"snapshot\": {\n    \"/r/a.mkv\": {\n      \"size\": 1,\n      \"modify_time\": 3,\n      \"fileid\": null,\n      \"type\": \"file\"\n    }\n  }\n}",
+     "transfers": []
+    }
+   ],
+   "steps": [
+    {
+     "answers": [
+      {
+       "/r/a.mkv": {
+        "modify_time": null,
+        "size": 1
+       }
+      }
+     ],
+     "op": "poll",
+     "paths": [
+      "/r"
+     ]
+    },
+    {
+     "answers": [
+      {
+       "/r/a.mkv": {
+        "modify_time": null,
+        "size": 1
+       }
+      }
+     ],
+     "op": "poll",
+     "paths": [
+      "/r"
+     ]
+    },
+    {
+     "answers": [
+      {
+       "/r/a.mkv": {
+        "modify_time": null,
+        "size": 1
+       }
+      }
+     ],
+     "op": "poll",
+     "paths": [
+      "/r"
+     ]
+    },
+    {
+     "answers": [
+      {
+       "/r/a.mkv": {
+        "fileid": null,
+        "modify_time": 3,
+        "size": 1,
+        "type": "file"
+       }
+      }
+     ],
+     "op": "poll",
+     "paths": [
+      "/r"
+     ]
+    }
+   ],
+   "storage": "u115"
+  }
+ ]
+}
