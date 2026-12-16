@@ -30,7 +30,8 @@ use crate::response::{self, ApiError};
 use crate::routes::system::system_config;
 
 /// 内置媒体来源（`MediaSource` 枚举成员）。
-const MEDIA_SOURCES: &[&str] = &["themoviedb", "douban", "bangumi", "anilist", "imdb", "tvdb"];
+pub(crate) const MEDIA_SOURCES: &[&str] =
+    &["themoviedb", "douban", "bangumi", "anilist", "imdb", "tvdb"];
 /// 媒体类型（`MediaType` 枚举成员）。
 const MEDIA_TYPES: &[&str] = &["电影", "电视剧", "系列", "未知"];
 
@@ -226,7 +227,7 @@ fn preview_target_dir(naming: &Naming, new_path: &str, media_type: Option<MediaT
 }
 
 /// 读取整理目录与存储配置，构造目录规则助手。
-async fn directory_helper(
+pub(crate) async fn directory_helper(
     service: &AuthService,
     resolver: CategoryResolver,
 ) -> Result<DirectoryHelper, ApiError> {

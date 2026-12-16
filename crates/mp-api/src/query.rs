@@ -340,7 +340,7 @@ fn parse_value(param: &Param, raw: &str) -> Result<Parsed, ValidationIssue> {
 }
 
 /// pydantic 的候选值列表：`'a', 'b' or 'c'`。
-fn expected_values(allowed: &[&str]) -> String {
+pub(crate) fn expected_values(allowed: &[&str]) -> String {
     let expected: Vec<String> = allowed.iter().map(|a| format!("'{a}'")).collect();
     match expected.split_last() {
         Some((last, rest)) if !rest.is_empty() => format!("{} or {last}", rest.join(", ")),

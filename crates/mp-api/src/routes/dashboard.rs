@@ -2,8 +2,10 @@
 //!
 //! - CPU、内存、系统摘要、本地存储空间：读本机（见 [`crate::sysinfo`]）；
 //! - 后台服务列表与进度：读 [`mp_runtime::scheduler::Scheduler`]（`AppState` 注入）；
-//! - 媒体统计、下载器：媒体服务器、下载器与整理历史尚未移植，返回 Python 版在没有任何配置、
-//!   没有整理记录时的结果（全 0）。
+//! - 媒体统计：本月新增（`*_month`）取自整理历史（`mp-history`，#45）；媒体服务器尚未移植，总量与
+//!   Python 版没有媒体服务器时一样为 0；
+//! - 整理趋势（`/dashboard/transfer`）：近 N 天每天成功整理的数量，取自整理历史（#45）；
+//! - 下载器：下载器统计尚未接入，返回 Python 版没有任何下载器时的结果（全 0）。
 //!
 //! 每个接口都有 `API_TOKEN` 认证的 `…2` 版本（`?token=`），行为相同。
 
@@ -22,6 +24,7 @@ use crate::routes::system::system_config;
 /// 登记的路由。
 pub fn routes() -> Vec<Route> {
     const NAME: &[Param] = &[Param::str("name")];
+    const TRANSFER: &[Param] = &[Param::int("days"), Param::PAGE, Param::COUNT];
     let admin = Guard::Superuser;
     let token = Guard::ApiToken;
     vec![
@@ -86,6 +89,14 @@ pub fn routes() -> Vec<Route> {
             &[],
             get(schedule_progress),
         ),
+        route(
+            Method::GET,
+            "/dashboard/transfer",
+            admin,
+            TRANSFER,
+            get(transfer),
+        )
+        .collection(CollectionMode::Optional),
         route(Method::GET, "/dashboard/cpu", admin, &[], get(cpu)),
         route(Method::GET, "/dashboard/cpu2", token, &[], get(cpu)),
         route(Method::GET, "/dashboard/memory", admin, &[], get(memory)),
@@ -93,17 +104,42 @@ pub fn routes() -> Vec<Route> {
     ]
 }
 
-/// `GET /dashboard/statistic`：没有媒体服务器与整理记录时的空统计。
-async fn statistic() -> Response {
-    response::ok(json!({
+/// `GET /dashboard/statistic`：媒体服务器尚未移植，总量为空统计；本月新增取整理历史
+/// （`monthly_media_statistics`）。
+async fn statistic(State(state): State<AppState>) -> Result<Response, ApiError> {
+    let service = state.auth()?;
+    let clock = state.history().clock;
+    let mut conn = service.pool().acquire().await?;
+    let monthly = mp_history::query::monthly_media_statistics(&mut conn, &clock)
+        .await
+        .map_err(|e| ApiError::internal(&e))?;
+    Ok(response::ok(json!({
         "movie_count": 0,
         "tv_count": 0,
         "episode_count": 0,
         "user_count": 0,
-        "movie_count_month": 0,
-        "tv_count_month": 0,
-        "episode_count_month": 0,
-    }))
+        "movie_count_month": monthly.movies,
+        "tv_count_month": monthly.tv_shows,
+        "episode_count_month": monthly.episodes,
+    })))
+}
+
+/// `GET /dashboard/transfer`：最近 `days`（缺省或 0 时为 7）天每日整理数量。
+async fn transfer(State(state): State<AppState>, ctx: Ctx) -> Result<Response, ApiError> {
+    let service = state.auth()?;
+    let clock = state.history().clock;
+    let days = ctx.query.int("days").filter(|d| *d != 0).unwrap_or(7);
+    let mut conn = service.pool().acquire().await?;
+    let rows = mp_history::query::statistic(&mut conn, &clock, days)
+        .await
+        .map_err(|e| ApiError::internal(&e))?;
+    let items = rows.into_iter().map(|(_, count)| json!(count)).collect();
+    Ok(response::collection(
+        &ctx.query,
+        CollectionMode::Optional,
+        items,
+        None,
+    ))
 }
 
 fn directories(value: &Value) -> Vec<&serde_json::Map<String, Value>> {

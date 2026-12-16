@@ -1,0 +1,4660 @@
+{
+ "meta": {
+  "generator": "scripts/export_history_contract.py",
+  "git": {
+   "sha": "4a7a36160caf57d18629f8bf086338598bc56e84",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {
+   "sqlalchemy": "2.0.52",
+   "psycopg": "3.3.4"
+  },
+  "scenarios": 7,
+  "steps": 154,
+  "classify": 26
+ },
+ "now": "2026-12-10T08:00:00+00:00",
+ "timezone": "Asia/Shanghai",
+ "scenarios": [
+  {
+   "name": "transfer_history_lookup",
+   "seed": {
+    "transferhistory": [
+     {
+      "id": 1,
+      "src": "/dl/a/movie.mkv",
+      "src_storage": "local",
+      "status": true,
+      "date": "2026-12-01 10:00:00",
+      "files": [],
+      "dest": "/media/movie/a.mkv",
+      "dest_storage": "local",
+      "mode": "move",
+      "type": "电影",
+      "title": "甲",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "download_hash": "h1"
+     },
+     {
+      "id": 2,
+      "src": "/dl/a/movie.mkv",
+      "src_storage": "alist",
+      "status": false,
+      "date": "2026-12-02 10:00:00",
+      "files": [],
+      "download_hash": "h1",
+      "type": "电影"
+     },
+     {
+      "id": 3,
+      "src": "/dl/b/ep1.mkv",
+      "src_storage": "local",
+      "status": true,
+      "date": "2026-12-09 23:00:00",
+      "files": [],
+      "dest": "/media/tv/b/S01E01.mkv",
+      "dest_storage": "local",
+      "mode": "copy",
+      "type": "电视剧",
+      "title": "乙",
+      "media_source": "themoviedb",
+      "media_id": "200",
+      "episodes": "E01",
+      "download_hash": "h2"
+     },
+     {
+      "id": 4,
+      "src": "/dl/b/ep2.mkv",
+      "src_storage": "local",
+      "status": true,
+      "date": "2026-12-10 09:00:00",
+      "files": [],
+      "dest": "/media/tv/b/S01E02.mkv",
+      "dest_storage": "local",
+      "mode": "move",
+      "type": "电视剧",
+      "title": "乙",
+      "media_source": "themoviedb",
+      "media_id": "200",
+      "episodes": "E02-E03",
+      "download_hash": "h2",
+      "transfer_task_id": "task-4",
+      "transfer_settlement_revision": 1
+     },
+     {
+      "id": 5,
+      "src": "/dl/b_sub/x.mkv",
+      "src_storage": "local",
+      "status": true,
+      "date": "2026-12-08 08:00:00",
+      "files": [
+       "/media/tv/b_other/x.mkv",
+       "/media/tv/b_other/y.mkv"
+      ],
+      "dest": "/media/tv/b_other/x.mkv",
+      "mode": "move",
+      "type": "电视剧"
+     },
+     {
+      "id": 6,
+      "src": "/dl/c%_\\x.mkv",
+      "src_storage": "local",
+      "status": true,
+      "date": "2026-11-30 23:59:59",
+      "files": [],
+      "dest": "/media/c%_/x.mkv",
+      "mode": "move",
+      "type": "电影"
+     },
+     {
+      "id": 7,
+      "src": "/dl/d.mkv",
+      "src_storage": "local",
+      "status": false,
+      "date": "2026-12-10 15:59:59",
+      "files": [],
+      "dest": "/media/movie/d.mkv",
+      "mode": "link",
+      "type": "电影"
+     },
+     {
+      "id": 8,
+      "src": "/dl/b/sub/ep3.mkv",
+      "src_storage": "local",
+      "status": true,
+      "date": "2026-12-10 12:00:00",
+      "files": [],
+      "dest": "/media/tv/b/sub/S01E03.mkv",
+      "mode": "move",
+      "type": "电视剧",
+      "title": "乙"
+     }
+    ]
+   },
+   "steps": [
+    {
+     "op": "transfer_history.get_by_src",
+     "args": {
+      "src": "/dl/a/movie.mkv",
+      "storage": null
+     },
+     "result": {
+      "ok": 2
+     }
+    },
+    {
+     "op": "transfer_history.get_by_src",
+     "args": {
+      "src": "/dl/a/movie.mkv",
+      "storage": "local"
+     },
+     "result": {
+      "ok": 1
+     }
+    },
+    {
+     "op": "transfer_history.get_by_src",
+     "args": {
+      "src": "/dl/a/movie.mkv",
+      "storage": ""
+     },
+     "result": {
+      "ok": 2
+     }
+    },
+    {
+     "op": "transfer_history.get_by_src",
+     "args": {
+      "src": "/dl/none.mkv",
+      "storage": null
+     },
+     "result": {
+      "ok": null
+     }
+    },
+    {
+     "op": "transfer_history.get_success_by_src",
+     "args": {
+      "src": "/dl/a/movie.mkv",
+      "storage": null
+     },
+     "result": {
+      "ok": 1
+     }
+    },
+    {
+     "op": "transfer_history.get_success_by_src",
+     "args": {
+      "src": "/dl/a/movie.mkv",
+      "storage": "alist"
+     },
+     "result": {
+      "ok": null
+     }
+    },
+    {
+     "op": "transfer_history.get_by_dest",
+     "args": {
+      "dest": "/media/movie/a.mkv",
+      "storage": null
+     },
+     "result": {
+      "ok": 1
+     }
+    },
+    {
+     "op": "transfer_history.get_by_dest",
+     "args": {
+      "dest": "/media/movie/a.mkv",
+      "storage": "alist"
+     },
+     "result": {
+      "ok": null
+     }
+    },
+    {
+     "op": "transfer_history.get_by_transfer_task_id",
+     "args": {
+      "task_id": "task-4"
+     },
+     "result": {
+      "ok": 4
+     }
+    },
+    {
+     "op": "transfer_history.get_by_transfer_task_id",
+     "args": {
+      "task_id": ""
+     },
+     "result": {
+      "ok": null
+     }
+    },
+    {
+     "op": "transfer_history.get_by_media_identity",
+     "args": {
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "media_type": "电影"
+     },
+     "result": {
+      "ok": 1
+     }
+    },
+    {
+     "op": "transfer_history.get_by_media_identity",
+     "args": {
+      "media_source": "themoviedb",
+      "media_id": "200",
+      "media_type": null
+     },
+     "result": {
+      "ok": null
+     }
+    },
+    {
+     "op": "transfer_history.get_by_media_identity",
+     "args": {
+      "media_source": "themoviedb",
+      "media_id": "200",
+      "media_type": "电视剧"
+     },
+     "result": {
+      "ok": 3
+     }
+    },
+    {
+     "op": "transfer_history.list_success_by_src",
+     "args": {
+      "src": "/dl/b",
+      "storage": null,
+      "recursive": true
+     },
+     "result": {
+      "ok": [
+       3,
+       4,
+       8
+      ]
+     }
+    },
+    {
+     "op": "transfer_history.list_success_by_src",
+     "args": {
+      "src": "/dl/b/",
+      "storage": "local",
+      "recursive": true
+     },
+     "result": {
+      "ok": [
+       3,
+       4,
+       8
+      ]
+     }
+    },
+    {
+     "op": "transfer_history.list_success_by_src",
+     "args": {
+      "src": "/dl/b",
+      "storage": null,
+      "recursive": false
+     },
+     "result": {
+      "ok": []
+     }
+    },
+    {
+     "op": "transfer_history.list_success_by_src",
+     "args": {
+      "src": "/dl/b/ep1.mkv",
+      "storage": null,
+      "recursive": false
+     },
+     "result": {
+      "ok": [
+       3
+      ]
+     }
+    },
+    {
+     "op": "transfer_history.list_success_by_src",
+     "args": {
+      "src": "/dl/c%_\\x.mkv",
+      "storage": null,
+      "recursive": true
+     },
+     "result": {
+      "ok": []
+     }
+    },
+    {
+     "op": "transfer_history.list_success_by_src",
+     "args": {
+      "src": "/",
+      "storage": null,
+      "recursive": true
+     },
+     "result": {
+      "ok": [
+       1,
+       3,
+       4,
+       5,
+       6,
+       8
+      ]
+     }
+    },
+    {
+     "op": "transfer_history.list_success_move_by_dest",
+     "args": {
+      "dest": "/media/tv/b",
+      "storage": null,
+      "recursive": true
+     },
+     "result": {
+      "ok": [
+       4,
+       8
+      ]
+     }
+    },
+    {
+     "op": "transfer_history.list_success_move_by_dest",
+     "args": {
+      "dest": "/media/c%_",
+      "storage": null,
+      "recursive": true
+     },
+     "result": {
+      "ok": [
+       6
+      ]
+     }
+    },
+    {
+     "op": "transfer_history.list_success_move_by_dest",
+     "args": {
+      "dest": "/media/movie/a.mkv",
+      "storage": "local",
+      "recursive": false
+     },
+     "result": {
+      "ok": [
+       1
+      ]
+     }
+    },
+    {
+     "op": "transfer_history.list_by_hash",
+     "args": {
+      "download_hash": "h1"
+     },
+     "result": {
+      "ok": [
+       1,
+       2
+      ]
+     }
+    },
+    {
+     "op": "transfer_history.list_by_hash",
+     "args": {
+      "download_hash": "h2"
+     },
+     "result": {
+      "ok": [
+       3,
+       4
+      ]
+     }
+    },
+    {
+     "op": "transfer_history.list_by_date",
+     "args": {
+      "date": "2026-12-09 00:00:00"
+     },
+     "result": {
+      "ok": [
+       8,
+       7,
+       4,
+       3
+      ]
+     }
+    },
+    {
+     "op": "query.statistic",
+     "args": {
+      "days": 7
+     },
+     "result": {
+      "ok": [
+       [
+        "2026-12-08",
+        1
+       ],
+       [
+        "2026-12-10",
+        3
+       ],
+       [
+        "2026-12-09",
+        1
+       ]
+      ]
+     }
+    },
+    {
+     "op": "query.statistic",
+     "args": {
+      "days": 1
+     },
+     "result": {
+      "ok": [
+       [
+        "2026-12-10",
+        3
+       ],
+       [
+        "2026-12-09",
+        1
+       ]
+      ]
+     }
+    },
+    {
+     "op": "query.monthly_media_statistics",
+     "args": {},
+     "result": {
+      "ok": [
+       1,
+       3,
+       6
+      ]
+     }
+    },
+    {
+     "op": "transfer_history.delete_before",
+     "args": {
+      "before": "2026-12-02 00:00:00",
+      "limit": 500
+     },
+     "result": {
+      "ok": 2
+     }
+    },
+    {
+     "op": "transfer_history.delete_before",
+     "args": {
+      "before": "2026-12-10 10:00:00",
+      "limit": 1
+     },
+     "result": {
+      "ok": 1
+     }
+    }
+   ],
+   "tables": {
+    "transferhistory": [
+     {
+      "auto_paused": "false",
+      "category": null,
+      "classification_policy_revision": null,
+      "classification_rule_id": null,
+      "classification_source": null,
+      "cleanup_error": null,
+      "cleanup_status": null,
+      "date": "2026-12-09 23:00:00",
+      "dest": "/media/tv/b/S01E01.mkv",
+      "dest_fileitem": null,
+      "dest_storage": "local",
+      "download_hash": "h2",
+      "downloader": null,
+      "episode_group": null,
+      "episodes": "E01",
+      "errmsg": null,
+      "failure_stage": null,
+      "files": "[]",
+      "id": "3",
+      "image": null,
+      "media_category_id": null,
+      "media_id": "200",
+      "media_source": "themoviedb",
+      "mode": "copy",
+      "origin": null,
+      "recovery_action": null,
+      "registration": null,
+      "retry_count": null,
+      "seasons": null,
+      "src": "/dl/b/ep1.mkv",
+      "src_fileitem": null,
+      "src_storage": "local",
+      "status": "true",
+      "title": "乙",
+      "transfer_settlement_revision": null,
+      "transfer_task_id": null,
+      "type": "电视剧",
+      "year": null
+     },
+     {
+      "auto_paused": "false",
+      "category": null,
+      "classification_policy_revision": null,
+      "classification_rule_id": null,
+      "classification_source": null,
+      "cleanup_error": null,
+      "cleanup_status": null,
+      "date": "2026-12-10 09:00:00",
+      "dest": "/media/tv/b/S01E02.mkv",
+      "dest_fileitem": null,
+      "dest_storage": "local",
+      "download_hash": "h2",
+      "downloader": null,
+      "episode_group": null,
+      "episodes": "E02-E03",
+      "errmsg": null,
+      "failure_stage": null,
+      "files": "[]",
+      "id": "4",
+      "image": null,
+      "media_category_id": null,
+      "media_id": "200",
+      "media_source": "themoviedb",
+      "mode": "move",
+      "origin": null,
+      "recovery_action": null,
+      "registration": null,
+      "retry_count": null,
+      "seasons": null,
+      "src": "/dl/b/ep2.mkv",
+      "src_fileitem": null,
+      "src_storage": "local",
+      "status": "true",
+      "title": "乙",
+      "transfer_settlement_revision": "1",
+      "transfer_task_id": "task-4",
+      "type": "电视剧",
+      "year": null
+     },
+     {
+      "auto_paused": "false",
+      "category": null,
+      "classification_policy_revision": null,
+      "classification_rule_id": null,
+      "classification_source": null,
+      "cleanup_error": null,
+      "cleanup_status": null,
+      "date": "2026-12-08 08:00:00",
+      "dest": "/media/tv/b_other/x.mkv",
+      "dest_fileitem": null,
+      "dest_storage": null,
+      "download_hash": null,
+      "downloader": null,
+      "episode_group": null,
+      "episodes": null,
+      "errmsg": null,
+      "failure_stage": null,
+      "files": "[\"/media/tv/b_other/x.mkv\", \"/media/tv/b_other/y.mkv\"]",
+      "id": "5",
+      "image": null,
+      "media_category_id": null,
+      "media_id": null,
+      "media_source": null,
+      "mode": "move",
+      "origin": null,
+      "recovery_action": null,
+      "registration": null,
+      "retry_count": null,
+      "seasons": null,
+      "src": "/dl/b_sub/x.mkv",
+      "src_fileitem": null,
+      "src_storage": "local",
+      "status": "true",
+      "title": null,
+      "transfer_settlement_revision": null,
+      "transfer_task_id": null,
+      "type": "电视剧",
+      "year": null
+     },
+     {
+      "auto_paused": "false",
+      "category": null,
+      "classification_policy_revision": null,
+      "classification_rule_id": null,
+      "classification_source": null,
+      "cleanup_error": null,
+      "cleanup_status": null,
+      "date": "2026-12-10 15:59:59",
+      "dest": "/media/movie/d.mkv",
+      "dest_fileitem": null,
+      "dest_storage": null,
+      "download_hash": null,
+      "downloader": null,
+      "episode_group": null,
+      "episodes": null,
+      "errmsg": null,
+      "failure_stage": null,
+      "files": "[]",
+      "id": "7",
+      "image": null,
+      "media_category_id": null,
+      "media_id": null,
+      "media_source": null,
+      "mode": "link",
+      "origin": null,
+      "recovery_action": null,
+      "registration": null,
+      "retry_count": null,
+      "seasons": null,
+      "src": "/dl/d.mkv",
+      "src_fileitem": null,
+      "src_storage": "local",
+      "status": "false",
+      "title": null,
+      "transfer_settlement_revision": null,
+      "transfer_task_id": null,
+      "type": "电影",
+      "year": null
+     },
+     {
+      "auto_paused": "false",
+      "category": null,
+      "classification_policy_revision": null,
+      "classification_rule_id": null,
+      "classification_source": null,
+      "cleanup_error": null,
+      "cleanup_status": null,
+      "date": "2026-12-10 12:00:00",
+      "dest": "/media/tv/b/sub/S01E03.mkv",
+      "dest_fileitem": null,
+      "dest_storage": null,
+      "download_hash": null,
+      "downloader": null,
+      "episode_group": null,
+      "episodes": null,
+      "errmsg": null,
+      "failure_stage": null,
+      "files": "[]",
+      "id": "8",
+      "image": null,
+      "media_category_id": null,
+      "media_id": null,
+      "media_source": null,
+      "mode": "move",
+      "origin": null,
+      "recovery_action": null,
+      "registration": null,
+      "retry_count": null,
+      "seasons": null,
+      "src": "/dl/b/sub/ep3.mkv",
+      "src_fileitem": null,
+      "src_storage": "local",
+      "status": "true",
+      "title": "乙",
+      "transfer_settlement_revision": null,
+      "transfer_task_id": null,
+      "type": "电视剧",
+      "year": null
+     }
+    ],
+    "downloadhistory": [],
+    "downloadfiles": [],
+    "transferpending": [],
+    "transferexecutionstep": [],
+    "transfersettlementreceipt": [],
+    "transferaiqueue": []
+   }
+  },
+  {
+   "name": "transfer_history_writes",
+   "seed": {
+    "transferhistory": [
+     {
+      "id": 1,
+      "src": "/dl/x.mkv",
+      "src_storage": "local",
+      "status": true,
+      "date": "2026-12-01 10:00:00",
+      "files": [],
+      "dest": "/media/x.mkv",
+      "mode": "copy",
+      "type": "电影",
+      "title": "旧"
+     },
+     {
+      "id": 2,
+      "src": "/dl/y.mkv",
+      "src_storage": "local",
+      "status": false,
+      "date": "2026-12-01 10:00:00",
+      "files": [],
+      "type": "电影",
+      "title": "失败",
+      "transfer_task_id": "task-y",
+      "transfer_settlement_revision": 1,
+      "errmsg": "未识别到媒体信息",
+      "failure_stage": "recognition"
+     }
+    ]
+   },
+   "steps": [
+    {
+     "op": "transfer_history.replace_by_src",
+     "args": {
+      "values": {
+       "src": "/dl/x.mkv",
+       "dest": "/media/x2.mkv",
+       "dest_storage": "local",
+       "mode": "copy",
+       "type": "电影",
+       "title": "新",
+       "year": "2020",
+       "media_source": "themoviedb",
+       "media_id": "9",
+       "status": true,
+       "src_fileitem": {
+        "storage": "local",
+        "path": "/dl/x.mkv",
+        "type": "file",
+        "size": 3
+       },
+       "files": [
+        "/media/x2.mkv"
+       ],
+       "image": "https://img/x.jpg",
+       "category": "外语电影"
+      }
+     },
+     "result": {
+      "ok": 3
+     }
+    },
+    {
+     "op": "transfer_history.replace_by_src",
+     "args": {
+      "values": {
+       "src": "/dl/y.mkv",
+       "status": true,
+       "title": "覆盖"
+      }
+     },
+     "result": {
+      "error": "invalid",
+      "message": "持久整理回执不能由旧历史写入口覆盖"
+     }
+    },
+    {
+     "op": "transfer_history.replace_by_src",
+     "args": {
+      "values": {
+       "src": "/dl/w.mkv",
+       "src_storage": "",
+       "status": false,
+       "errmsg": "源文件不存在",
+       "retry_count": 2,
+       "auto_paused": false
+      }
+     },
+     "result": {
+      "ok": 4
+     }
+    },
+    {
+     "op": "transfer_history.upsert_by_transfer_task_id",
+     "args": {
+      "task_id": "task-y",
+      "settlement_revision": 2,
+      "retain_task_mapping": true,
+      "values": {
+       "src": "/dl/y.mkv",
+       "status": false,
+       "title": "失败2",
+       "errmsg": "整理计划失败",
+       "failure_stage": "planning",
+       "recovery_action": "重新规划",
+       "retry_count": 1
+      }
+     },
+     "result": {
+      "ok": 2
+     }
+    },
+    {
+     "op": "transfer_history.upsert_by_transfer_task_id",
+     "args": {
+      "task_id": "task-y",
+      "settlement_revision": 2,
+      "retain_task_mapping": true,
+      "values": {
+       "src": "/dl/y.mkv",
+       "status": false
+      }
+     },
+     "result": {
+      "error": "invalid",
+      "message": "整理历史结算版本必须单调递增"
+     }
+    },
+    {
+     "op": "transfer_history.upsert_by_transfer_task_id",
+     "args": {
+      "task_id": "task-z",
+      "settlement_revision": 1,
+      "retain_task_mapping": false,
+      "values": {
+       "src": "/dl/w.mkv",
+       "dest": "/media/w.mkv",
+       "status": true,
+       "mode": "move",
+       "type": "电视剧",
+       "title": "成功",
+       "seasons": "S01",
+       "episodes": "E01"
+      }
+     },
+     "result": {
+      "ok": 4
+     }
+    },
+    {
+     "op": "transfer_history.upsert_by_transfer_task_id",
+     "args": {
+      "task_id": "task-q",
+      "settlement_revision": 1,
+      "retain_task_mapping": true,
+      "values": {
+       "src": "/dl/q.mkv",
+       "status": false,
+       "errmsg": "目标目录不可写"
+      }
+     },
+     "result": {
+      "ok": 5
+     }
+    },
+    {
+     "op": "transfer_history.bind_settlement",
+     "args": {
+      "src": "/dl/x.mkv",
+      "storage": "local"
+     },
+     "result": {
+      "ok": 3
+     }
+    },
+    {
+     "op": "transfer_history.bind_settlement",
+     "args": {
+      "src": "/dl/q.mkv",
+      "storage": null
+     },
+     "result": {
+      "ok": null
+     }
+    },
+    {
+     "op": "transfer_history.update_download_hash",
+     "args": {
+      "id": 3,
+      "download_hash": "hh"
+     },
+     "result": {
+      "ok": null
+     }
+    },
+    {
+     "op": "transfer_history.update_cleanup_status",
+     "args": {
+      "id": 3,
+      "cleanup_status": "failed",
+      "cleanup_error": "删除种子失败"
+     },
+     "result": {
+      "ok": null
+     }
+    },
+    {
+     "op": "transfer_history.get",
+     "args": {
+      "id": 3
+     },
+     "result": {
+      "ok": 3
+     }
+    },
+    {
+     "op": "transfer_history.update_cleanup_status",
+     "args": {
+      "id": 3,
+      "cleanup_status": "resolved",
+      "cleanup_error": "x"
+     },
+     "result": {
+      "ok": null
+     }
+    },
+    {
+     "op": "transfer_history.update_cleanup_status",
+     "args": {
+      "id": 3,
+      "cleanup_status": "succeeded",
+      "cleanup_error": null
+     },
+     "result": {
+      "ok": null
+     }
+    },
+    {
+     "op": "transfer_history.detach_failed_transfer_task",
+     "args": {
+      "history_id": 2,
+      "task_id": "task-y",
+      "settlement_revision": 1
+     },
+     "result": {
+      "ok": 0
+     }
+    },
+    {
+     "op": "transfer_history.detach_failed_transfer_task",
+     "args": {
+      "history_id": 2,
+      "task_id": "task-y",
+      "settlement_revision": 2
+     },
+     "result": {
+      "ok": 1
+     }
+    },
+    {
+     "op": "transfer_history.delete_non_durable",
+     "args": {
+      "id": 3
+     },
+     "result": {
+      "ok": null
+     }
+    },
+    {
+     "op": "transfer_history.delete_non_durable",
+     "args": {
+      "id": 6
+     },
+     "result": {
+      "ok": null
+     }
+    },
+    {
+     "op": "transfer_history.truncate_non_durable",
+     "args": {},
+     "result": {
+      "ok": null
+     }
+    }
+   ],
+   "tables": {
+    "transferhistory": [
+     {
+      "auto_paused": "false",
+      "category": null,
+      "classification_policy_revision": null,
+      "classification_rule_id": null,
+      "classification_source": null,
+      "cleanup_error": null,
+      "cleanup_status": null,
+      "date": "2026-12-10 16:00:00",
+      "dest": null,
+      "dest_fileitem": "{}",
+      "dest_storage": null,
+      "download_hash": null,
+      "downloader": null,
+      "episode_group": null,
+      "episodes": null,
+      "errmsg": "目标目录不可写",
+      "failure_stage": null,
+      "files": "[]",
+      "id": "5",
+      "image": null,
+      "media_category_id": null,
+      "media_id": null,
+      "media_source": null,
+      "mode": null,
+      "origin": null,
+      "recovery_action": null,
+      "registration": null,
+      "retry_count": null,
+      "seasons": null,
+      "src": "/dl/q.mkv",
+      "src_fileitem": "{}",
+      "src_storage": "local",
+      "status": "false",
+      "title": null,
+      "transfer_settlement_revision": "1",
+      "transfer_task_id": "task-q",
+      "type": null,
+      "year": null
+     }
+    ],
+    "downloadhistory": [],
+    "downloadfiles": [],
+    "transferpending": [],
+    "transferexecutionstep": [],
+    "transfersettlementreceipt": [],
+    "transferaiqueue": []
+   }
+  },
+  {
+   "name": "download_history",
+   "seed": {
+    "downloadhistory": [
+     {
+      "id": 1,
+      "path": "/dl/a",
+      "type": "电影",
+      "title": "下载1",
+      "date": "2026-12-01 10:00:00",
+      "download_hash": "h1",
+      "downloader": "qb",
+      "media_source": "themoviedb",
+      "media_id": "1",
+      "username": "alice",
+      "note": {
+       "source": "订阅"
+      }
+     },
+     {
+      "id": 2,
+      "path": "/dl/b",
+      "type": "电视剧",
+      "title": "下载2",
+      "date": "2026-12-02 10:00:00",
+      "download_hash": "h2",
+      "downloader": "tr",
+      "username": "bob"
+     },
+     {
+      "id": 3,
+      "path": "/dl/a",
+      "type": "电影",
+      "title": "下载3",
+      "date": "2026-12-01 10:00:00",
+      "download_hash": "h1",
+      "downloader": "tr",
+      "media_source": "themoviedb",
+      "media_id": "1"
+     },
+     {
+      "id": 4,
+      "path": "/dl/c",
+      "type": "电影",
+      "title": "下载4",
+      "date": "2026-12-03 10:00:00",
+      "download_hash": "h3"
+     }
+    ],
+    "downloadfiles": [
+     {
+      "id": 1,
+      "fullpath": "/dl/a/a.mkv",
+      "state": 1,
+      "download_hash": "h1",
+      "savepath": "/dl/a",
+      "filepath": "a.mkv",
+      "downloader": "qb"
+     },
+     {
+      "id": 2,
+      "fullpath": "/dl/a/a.nfo",
+      "state": 0,
+      "download_hash": "h1",
+      "savepath": "/dl/a",
+      "filepath": "a.nfo"
+     },
+     {
+      "id": 3,
+      "fullpath": "/dl/a/a.mkv",
+      "state": 1,
+      "download_hash": "h9",
+      "savepath": "/dl/a",
+      "filepath": "a.mkv"
+     },
+     {
+      "id": 4,
+      "fullpath": "/dl/b/b.mkv",
+      "state": 1,
+      "download_hash": "h2",
+      "savepath": "/dl/b",
+      "filepath": "b.mkv"
+     }
+    ]
+   },
+   "steps": [
+    {
+     "op": "download_history.get_by_hash",
+     "args": {
+      "download_hash": "h1"
+     },
+     "result": {
+      "ok": 3
+     }
+    },
+    {
+     "op": "download_history.get_by_hash",
+     "args": {
+      "download_hash": "none"
+     },
+     "result": {
+      "ok": null
+     }
+    },
+    {
+     "op": "download_history.get_by_hashes",
+     "args": {
+      "download_hashes": [
+       "h2",
+       "h1",
+       "",
+       "h1",
+       "hx"
+      ],
+      "downloader": null
+     },
+     "result": {
+      "ok": [
+       [
+        "h2",
+        2
+       ],
+       [
+        "h1",
+        3
+       ]
+      ]
+     }
+    },
+    {
+     "op": "download_history.get_by_hashes",
+     "args": {
+      "download_hashes": [
+       "h1",
+       "h2"
+      ],
+      "downloader": "qb"
+     },
+     "result": {
+      "ok": [
+       [
+        "h1",
+        1
+       ]
+      ]
+     }
+    },
+    {
+     "op": "download_history.get_by_path",
+     "args": {
+      "path": "/dl/a"
+     },
+     "result": {
+      "ok": 3
+     }
+    },
+    {
+     "op": "download_history.get_by_media_identity",
+     "args": {
+      "media_source": "themoviedb",
+      "media_id": "1"
+     },
+     "result": {
+      "ok": [
+       1,
+       3
+      ]
+     }
+    },
+    {
+     "op": "download_history.get_by_media_identity",
+     "args": {
+      "media_source": "themoviedb",
+      "media_id": " "
+     },
+     "result": {
+      "ok": []
+     }
+    },
+    {
+     "op": "download_history.count",
+     "args": {
+      "username": null
+     },
+     "result": {
+      "ok": 4
+     }
+    },
+    {
+     "op": "download_history.count",
+     "args": {
+      "username": "alice"
+     },
+     "result": {
+      "ok": 1
+     }
+    },
+    {
+     "op": "download_history.list_by_page",
+     "args": {
+      "page": 1,
+      "count": 2,
+      "username": null
+     },
+     "result": {
+      "ok": [
+       4,
+       2
+      ]
+     }
+    },
+    {
+     "op": "download_history.list_by_page",
+     "args": {
+      "page": 2,
+      "count": 2,
+      "username": null
+     },
+     "result": {
+      "ok": [
+       3,
+       1
+      ]
+     }
+    },
+    {
+     "op": "download_history.list_by_page",
+     "args": {
+      "page": 1,
+      "count": 30,
+      "username": "bob"
+     },
+     "result": {
+      "ok": [
+       2
+      ]
+     }
+    },
+    {
+     "op": "download_history.get_files_by_hash",
+     "args": {
+      "download_hash": "h1",
+      "state": null
+     },
+     "result": {
+      "ok": [
+       1,
+       2
+      ]
+     }
+    },
+    {
+     "op": "download_history.get_files_by_hash",
+     "args": {
+      "download_hash": "h1",
+      "state": 1
+     },
+     "result": {
+      "ok": [
+       1
+      ]
+     }
+    },
+    {
+     "op": "download_history.get_file_by_fullpath",
+     "args": {
+      "fullpath": "/dl/a/a.mkv"
+     },
+     "result": {
+      "ok": 3
+     }
+    },
+    {
+     "op": "download_history.get_files_by_fullpath",
+     "args": {
+      "fullpath": "/dl/a/a.mkv"
+     },
+     "result": {
+      "ok": [
+       3,
+       1
+      ]
+     }
+    },
+    {
+     "op": "download_history.get_files_by_savepath",
+     "args": {
+      "savepath": "/dl/a"
+     },
+     "result": {
+      "ok": [
+       1,
+       2,
+       3
+      ]
+     }
+    },
+    {
+     "op": "download_history.mark_file_deleted",
+     "args": {
+      "fullpath": "/dl/a/a.mkv"
+     },
+     "result": {
+      "ok": null
+     }
+    },
+    {
+     "op": "download_history.mark_file_deleted",
+     "args": {
+      "fullpath": "/dl/a/a.nfo"
+     },
+     "result": {
+      "ok": null
+     }
+    },
+    {
+     "op": "download_history.delete_history",
+     "args": {
+      "id": 2
+     },
+     "result": {
+      "ok": null
+     }
+    },
+    {
+     "op": "download_history.delete_history",
+     "args": {
+      "id": 99
+     },
+     "result": {
+      "ok": null
+     }
+    }
+   ],
+   "tables": {
+    "transferhistory": [],
+    "downloadhistory": [
+     {
+      "channel": null,
+      "classification_policy_revision": null,
+      "classification_rule_id": null,
+      "classification_source": null,
+      "custom_words": null,
+      "date": "2026-12-01 10:00:00",
+      "download_hash": "h1",
+      "downloader": "qb",
+      "episode_group": null,
+      "episodes": null,
+      "id": "1",
+      "image": null,
+      "media_category": null,
+      "media_category_id": null,
+      "media_id": "1",
+      "media_source": "themoviedb",
+      "note": "{\"source\": \"\\u8ba2\\u9605\"}",
+      "path": "/dl/a",
+      "poster": null,
+      "seasons": null,
+      "title": "下载1",
+      "torrent_description": null,
+      "torrent_name": null,
+      "torrent_site": null,
+      "type": "电影",
+      "userid": null,
+      "username": "alice",
+      "year": null
+     },
+     {
+      "channel": null,
+      "classification_policy_revision": null,
+      "classification_rule_id": null,
+      "classification_source": null,
+      "custom_words": null,
+      "date": "2026-12-01 10:00:00",
+      "download_hash": "h1",
+      "downloader": "tr",
+      "episode_group": null,
+      "episodes": null,
+      "id": "3",
+      "image": null,
+      "media_category": null,
+      "media_category_id": null,
+      "media_id": "1",
+      "media_source": "themoviedb",
+      "note": null,
+      "path": "/dl/a",
+      "poster": null,
+      "seasons": null,
+      "title": "下载3",
+      "torrent_description": null,
+      "torrent_name": null,
+      "torrent_site": null,
+      "type": "电影",
+      "userid": null,
+      "username": null,
+      "year": null
+     },
+     {
+      "channel": null,
+      "classification_policy_revision": null,
+      "classification_rule_id": null,
+      "classification_source": null,
+      "custom_words": null,
+      "date": "2026-12-03 10:00:00",
+      "download_hash": "h3",
+      "downloader": null,
+      "episode_group": null,
+      "episodes": null,
+      "id": "4",
+      "image": null,
+      "media_category": null,
+      "media_category_id": null,
+      "media_id": null,
+      "media_source": null,
+      "note": null,
+      "path": "/dl/c",
+      "poster": null,
+      "seasons": null,
+      "title": "下载4",
+      "torrent_description": null,
+      "torrent_name": null,
+      "torrent_site": null,
+      "type": "电影",
+      "userid": null,
+      "username": null,
+      "year": null
+     }
+    ],
+    "downloadfiles": [
+     {
+      "download_hash": "h1",
+      "downloader": "qb",
+      "filepath": "a.mkv",
+      "fullpath": "/dl/a/a.mkv",
+      "id": "1",
+      "savepath": "/dl/a",
+      "state": "0",
+      "torrentname": null
+     },
+     {
+      "download_hash": "h1",
+      "downloader": null,
+      "filepath": "a.nfo",
+      "fullpath": "/dl/a/a.nfo",
+      "id": "2",
+      "savepath": "/dl/a",
+      "state": "0",
+      "torrentname": null
+     },
+     {
+      "download_hash": "h9",
+      "downloader": null,
+      "filepath": "a.mkv",
+      "fullpath": "/dl/a/a.mkv",
+      "id": "3",
+      "savepath": "/dl/a",
+      "state": "0",
+      "torrentname": null
+     },
+     {
+      "download_hash": "h2",
+      "downloader": null,
+      "filepath": "b.mkv",
+      "fullpath": "/dl/b/b.mkv",
+      "id": "4",
+      "savepath": "/dl/b",
+      "state": "1",
+      "torrentname": null
+     }
+    ],
+    "transferpending": [],
+    "transferexecutionstep": [],
+    "transfersettlementreceipt": [],
+    "transferaiqueue": []
+   }
+  },
+  {
+   "name": "pending_lease",
+   "seed": {
+    "transferpending": [
+     {
+      "id": 1,
+      "task_id": "t1",
+      "storage": "local",
+      "src_path": "/dl/1.mkv",
+      "state": "accepted",
+      "created_at": "2026-12-10 07:00:00.000000",
+      "updated_at": "2026-12-10 15:00:00",
+      "input_version": 1,
+      "planning_input": {
+       "schema_version": 1,
+       "storage": "local",
+       "meta": {
+        "title": "x"
+       }
+      },
+      "input_fingerprint": "fp-t1",
+      "attempt_count": 0,
+      "execution_state": "not_started",
+      "retry_generation": 0,
+      "retry_count": 0,
+      "settlement_revision": 0,
+      "manual_review_revision": 0
+     },
+     {
+      "id": 2,
+      "task_id": "t2",
+      "storage": "local",
+      "src_path": "/dl/2.mkv",
+      "state": "accepted",
+      "created_at": "2026-12-10 07:00:00.000000",
+      "updated_at": "2026-12-10 15:00:00",
+      "input_version": 1,
+      "planning_input": {
+       "schema_version": 1,
+       "storage": "local",
+       "meta": {
+        "title": "x"
+       }
+      },
+      "input_fingerprint": "fp-t2",
+      "attempt_count": 0,
+      "execution_state": "running",
+      "retry_generation": 0,
+      "retry_count": 0,
+      "settlement_revision": 0,
+      "manual_review_revision": 0,
+      "lease_owner": "old",
+      "lease_token": "tok-old",
+      "lease_expires_at": "2026-12-10 07:59:00.000000",
+      "heartbeat_at": "2026-12-10 07:59:00.000000"
+     },
+     {
+      "id": 3,
+      "task_id": "t3",
+      "storage": "local",
+      "src_path": "/dl/3.mkv",
+      "state": "accepted",
+      "created_at": null,
+      "updated_at": "2026-12-10 15:00:00",
+      "input_version": 1,
+      "planning_input": {
+       "schema_version": 1,
+       "storage": "local",
+       "meta": {
+        "title": "x"
+       }
+      },
+      "input_fingerprint": "fp-t3",
+      "attempt_count": 0,
+      "execution_state": "retry_wait",
+      "retry_generation": 0,
+      "retry_count": 0,
+      "settlement_revision": 0,
+      "manual_review_revision": 0
+     },
+     {
+      "id": 9,
+      "task_id": "t9",
+      "storage": "local",
+      "src_path": "/dl/9.mkv",
+      "state": "accepted",
+      "created_at": "2026-12-10 05:00:00.000000",
+      "updated_at": "2026-12-10 15:00:00",
+      "input_version": 1,
+      "planning_input": {
+       "schema_version": 1,
+       "storage": "local",
+       "meta": {
+        "title": "x"
+       }
+      },
+      "input_fingerprint": "fp-t9",
+      "attempt_count": 0,
+      "execution_state": "retry_wait",
+      "retry_generation": 0,
+      "retry_count": 0,
+      "settlement_revision": 0,
+      "manual_review_revision": 0,
+      "retry_due_at": "2026-12-10 07:30:00.000000"
+     },
+     {
+      "id": 4,
+      "task_id": "t4",
+      "storage": "local",
+      "src_path": "/dl/4.mkv",
+      "state": "accepted",
+      "created_at": "2026-12-10 06:00:00.000000",
+      "updated_at": "2026-12-10 15:00:00",
+      "input_version": 1,
+      "planning_input": {
+       "schema_version": 1,
+       "storage": "local",
+       "meta": {
+        "title": "x"
+       }
+      },
+      "input_fingerprint": "fp-t4",
+      "attempt_count": 0,
+      "execution_state": "failed",
+      "retry_generation": 0,
+      "retry_count": 0,
+      "settlement_revision": 0,
+      "manual_review_revision": 0
+     },
+     {
+      "id": 5,
+      "task_id": "t5",
+      "storage": "local",
+      "src_path": "/dl/5.mkv",
+      "state": "planned",
+      "created_at": "2026-12-10 06:30:00.000000",
+      "updated_at": "2026-12-10 15:00:00",
+      "input_version": 1,
+      "planning_input": {
+       "schema_version": 1,
+       "storage": "local",
+       "meta": {
+        "title": "x"
+       }
+      },
+      "input_fingerprint": "fp-t5",
+      "attempt_count": 0,
+      "execution_state": "settling",
+      "retry_generation": 0,
+      "retry_count": 0,
+      "settlement_revision": 0,
+      "manual_review_revision": 0,
+      "lease_owner": "busy",
+      "lease_token": "tok-busy",
+      "lease_expires_at": "2026-12-10 08:10:00.000000"
+     }
+    ]
+   },
+   "steps": [
+    {
+     "op": "pending.stage_admit",
+     "args": {
+      "task_id": "t6",
+      "storage": "local",
+      "src_path": "/dl/6.mkv",
+      "state": "accepted",
+      "now_time": "2026-12-10 08:00:00.000000",
+      "input_version": 1,
+      "planning_input": {
+       "schema_version": 1,
+       "a": [
+        1
+       ]
+      },
+      "input_fingerprint": "fp6"
+     },
+     "result": {
+      "ok": 10
+     }
+    },
+    {
+     "op": "pending.stage_admit",
+     "args": {
+      "task_id": "t7",
+      "storage": "local",
+      "src_path": "/dl/6.mkv",
+      "state": "accepted",
+      "now_time": "2026-12-10 08:00:00.000000",
+      "input_version": 1,
+      "planning_input": {
+       "x": 1
+      },
+      "input_fingerprint": "fp7"
+     },
+     "result": {
+      "ok": 10
+     }
+    },
+    {
+     "op": "pending.stage_admit",
+     "args": {
+      "task_id": "t8",
+      "storage": "local",
+      "src_path": "/dl/8.mkv",
+      "state": "accepted",
+      "now_time": "2026-12-10 08:00:00.000000",
+      "input_version": 1,
+      "planning_input": {},
+      "input_fingerprint": "fp8"
+     },
+     "result": {
+      "ok": null
+     }
+    },
+    {
+     "op": "pending.get_by_task_id",
+     "args": {
+      "task_id": "t6"
+     },
+     "result": {
+      "ok": 10
+     }
+    },
+    {
+     "op": "pending.get_by_identity",
+     "args": {
+      "storage": "local",
+      "src_path": "/dl/2.mkv"
+     },
+     "result": {
+      "ok": 2
+     }
+    },
+    {
+     "op": "pending.get_task_id_by_identity",
+     "args": {
+      "storage": "local",
+      "src_path": "/dl/3.mkv"
+     },
+     "result": {
+      "ok": "t3"
+     }
+    },
+    {
+     "op": "pending.get_task_id_by_identity",
+     "args": {
+      "storage": "alist",
+      "src_path": "/dl/3.mkv"
+     },
+     "result": {
+      "ok": null
+     }
+    },
+    {
+     "op": "pending.list_claimable_candidates",
+     "args": {
+      "states": [
+       "accepted",
+       "planned"
+      ],
+      "now_time": "2026-12-10 08:00:00.000000",
+      "limit": 10,
+      "after": null
+     },
+     "result": {
+      "ok": [
+       [
+        "t9",
+        "2026-12-10 05:00:00.000000",
+        9
+       ],
+       [
+        "t1",
+        "2026-12-10 07:00:00.000000",
+        1
+       ],
+       [
+        "t2",
+        "2026-12-10 07:00:00.000000",
+        2
+       ],
+       [
+        "t6",
+        "2026-12-10 08:00:00.000000",
+        10
+       ]
+      ]
+     }
+    },
+    {
+     "op": "pending.list_claimable_candidates",
+     "args": {
+      "states": [
+       "accepted",
+       "planned"
+      ],
+      "now_time": "2026-12-10 08:00:00.000000",
+      "limit": 2,
+      "after": null
+     },
+     "result": {
+      "ok": [
+       [
+        "t9",
+        "2026-12-10 05:00:00.000000",
+        9
+       ],
+       [
+        "t1",
+        "2026-12-10 07:00:00.000000",
+        1
+       ]
+      ]
+     }
+    },
+    {
+     "op": "pending.list_claimable_candidates",
+     "args": {
+      "states": [
+       "accepted",
+       "planned"
+      ],
+      "now_time": "2026-12-10 08:00:00.000000",
+      "limit": 2,
+      "after": [
+       "2026-12-10 07:00:00.000000",
+       1
+      ]
+     },
+     "result": {
+      "ok": [
+       [
+        "t2",
+        "2026-12-10 07:00:00.000000",
+        2
+       ],
+       [
+        "t6",
+        "2026-12-10 08:00:00.000000",
+        10
+       ]
+      ]
+     }
+    },
+    {
+     "op": "pending.list_claimable_candidates",
+     "args": {
+      "states": [],
+      "now_time": "2026-12-10 08:00:00.000000",
+      "limit": 2,
+      "after": null
+     },
+     "result": {
+      "ok": []
+     }
+    },
+    {
+     "op": "pending.claim_task",
+     "args": {
+      "task_id": "t1",
+      "states": [
+       "accepted",
+       "planned"
+      ],
+      "owner_id": "worker-a",
+      "lease_token": "tok-a",
+      "now_time": "2026-12-10 08:00:00.000000",
+      "lease_expires_at": "2026-12-10 08:10:00.000000",
+      "updated_at": "2026-12-10 16:00:00"
+     },
+     "result": {
+      "ok": 1
+     }
+    },
+    {
+     "op": "pending.claim_task",
+     "args": {
+      "task_id": "t1",
+      "states": [
+       "accepted",
+       "planned"
+      ],
+      "owner_id": "worker-b",
+      "lease_token": "tok-b",
+      "now_time": "2026-12-10 08:00:00.000000",
+      "lease_expires_at": "2026-12-10 08:10:00.000000",
+      "updated_at": "2026-12-10 16:00:00"
+     },
+     "result": {
+      "ok": 0
+     }
+    },
+    {
+     "op": "pending.claim_task",
+     "args": {
+      "task_id": "t2",
+      "states": [
+       "accepted",
+       "planned"
+      ],
+      "owner_id": "worker-b",
+      "lease_token": "tok-b2",
+      "now_time": "2026-12-10 08:00:00.000000",
+      "lease_expires_at": "2026-12-10 08:10:00.000000",
+      "updated_at": "2026-12-10 16:00:00"
+     },
+     "result": {
+      "ok": 1
+     }
+    },
+    {
+     "op": "pending.claim_task",
+     "args": {
+      "task_id": "t4",
+      "states": [
+       "accepted",
+       "planned"
+      ],
+      "owner_id": "worker-b",
+      "lease_token": "tok-b4",
+      "now_time": "2026-12-10 08:00:00.000000",
+      "lease_expires_at": "2026-12-10 08:10:00.000000",
+      "updated_at": "2026-12-10 16:00:00"
+     },
+     "result": {
+      "ok": 0
+     }
+    },
+    {
+     "op": "pending.heartbeat",
+     "args": {
+      "task_id": "t1",
+      "lease_token": "tok-b",
+      "now_time": "2026-12-10 08:00:00.000000",
+      "lease_expires_at": "2026-12-10 08:20:00.000000"
+     },
+     "result": {
+      "ok": 0
+     }
+    },
+    {
+     "op": "pending.heartbeat",
+     "args": {
+      "task_id": "t1",
+      "lease_token": "tok-a",
+      "now_time": "2026-12-10 08:00:00.000000",
+      "lease_expires_at": "2026-12-10 08:20:00.000000"
+     },
+     "result": {
+      "ok": 1
+     }
+    },
+    {
+     "op": "pending.release_claim",
+     "args": {
+      "task_id": "t1",
+      "lease_token": "tok-a",
+      "error": "源文件不存在",
+      "now_time": "2026-12-10 08:00:00.000000",
+      "updated_at": "2026-12-10 16:00:00"
+     },
+     "result": {
+      "ok": 1
+     }
+    },
+    {
+     "op": "pending.release_claim",
+     "args": {
+      "task_id": "t2",
+      "lease_token": "tok-old",
+      "error": null,
+      "now_time": "2026-12-10 08:00:00.000000",
+      "updated_at": "2026-12-10 16:00:00"
+     },
+     "result": {
+      "ok": 0
+     }
+    },
+    {
+     "op": "pending.release_claim",
+     "args": {
+      "task_id": "t2",
+      "lease_token": "tok-b2",
+      "error": null,
+      "now_time": "2026-12-10 08:00:00.000000",
+      "updated_at": "2026-12-10 16:00:00"
+     },
+     "result": {
+      "ok": 1
+     }
+    },
+    {
+     "op": "pending.record_projection_failure",
+     "args": {
+      "task_id": "t3",
+      "states": [
+       "accepted"
+      ],
+      "error": "规划输入损坏",
+      "now_time": "2026-12-10 08:00:00.000000",
+      "updated_at": "2026-12-10 16:00:00"
+     },
+     "result": {
+      "ok": 1
+     }
+    },
+    {
+     "op": "pending.record_projection_failure",
+     "args": {
+      "task_id": "t3",
+      "states": [
+       "accepted"
+      ],
+      "error": "规划输入损坏",
+      "now_time": "2026-12-10 08:00:00.000000",
+      "updated_at": "2026-12-10 16:00:00"
+     },
+     "result": {
+      "ok": 0
+     }
+    },
+    {
+     "op": "pending.record_projection_failure",
+     "args": {
+      "task_id": "t5",
+      "states": [
+       "planned"
+      ],
+      "error": "x",
+      "now_time": "2026-12-10 08:00:00.000000",
+      "updated_at": "2026-12-10 16:00:00"
+     },
+     "result": {
+      "ok": 0
+     }
+    },
+    {
+     "op": "pending.clear_inactive_claim",
+     "args": {
+      "task_id": "t5",
+      "execution_state": "settling",
+      "now_utc": "2026-12-10 08:00:00.000000"
+     },
+     "result": {
+      "ok": false
+     }
+    },
+    {
+     "op": "pending.clear_inactive_claim",
+     "args": {
+      "task_id": "t2",
+      "execution_state": "running",
+      "now_utc": "2026-12-10 08:00:00.000000"
+     },
+     "result": {
+      "ok": true
+     }
+    },
+    {
+     "op": "pending.clear_inactive_claim",
+     "args": {
+      "task_id": "t2",
+      "execution_state": "failed",
+      "now_utc": "2026-12-10 08:00:00.000000"
+     },
+     "result": {
+      "ok": false
+     }
+    },
+    {
+     "op": "pending.delete_inactive_for_replacement",
+     "args": {
+      "task_id": "t5",
+      "storage": "local",
+      "src_path": "/dl/5.mkv",
+      "now_time": "2026-12-10 08:00:00.000000"
+     },
+     "result": {
+      "ok": 0
+     }
+    },
+    {
+     "op": "pending.delete_inactive_for_replacement",
+     "args": {
+      "task_id": "t3",
+      "storage": "local",
+      "src_path": "/dl/3.mkv",
+      "now_time": "2026-12-10 08:00:00.000000"
+     },
+     "result": {
+      "ok": 1
+     }
+    }
+   ],
+   "tables": {
+    "transferhistory": [],
+    "downloadhistory": [],
+    "downloadfiles": [],
+    "transferpending": [
+     {
+      "attempt_count": "1",
+      "checkpoint_payload": null,
+      "checkpoint_version": null,
+      "created_at": "2026-12-10 07:00:00.000000",
+      "execution_fingerprint": null,
+      "execution_payload": null,
+      "execution_state": "not_started",
+      "execution_version": null,
+      "heartbeat_at": null,
+      "id": "1",
+      "input_fingerprint": "fp-t1",
+      "input_version": "1",
+      "last_error": "源文件不存在",
+      "lease_expires_at": null,
+      "lease_owner": null,
+      "lease_token": null,
+      "manual_identity_authorization": null,
+      "manual_review_revision": "0",
+      "planned_at": null,
+      "planning_input": "{\"schema_version\": 1, \"storage\": \"local\", \"meta\": {\"title\": \"x\"}}",
+      "retry_count": "0",
+      "retry_due_at": null,
+      "retry_generation": "0",
+      "retry_reason": null,
+      "retry_requested_by": null,
+      "review_decision": null,
+      "review_reason": null,
+      "reviewed_at": null,
+      "reviewed_by": null,
+      "settlement_revision": "0",
+      "src_path": "/dl/1.mkv",
+      "state": "accepted",
+      "storage": "local",
+      "task_id": "t1",
+      "terminal_history_id": null,
+      "updated_at": "2026-12-10 16:00:00"
+     },
+     {
+      "attempt_count": "0",
+      "checkpoint_payload": null,
+      "checkpoint_version": null,
+      "created_at": "2026-12-10 08:00:00.000000",
+      "execution_fingerprint": null,
+      "execution_payload": null,
+      "execution_state": "not_started",
+      "execution_version": null,
+      "heartbeat_at": null,
+      "id": "10",
+      "input_fingerprint": "fp6",
+      "input_version": "1",
+      "last_error": null,
+      "lease_expires_at": null,
+      "lease_owner": null,
+      "lease_token": null,
+      "manual_identity_authorization": null,
+      "manual_review_revision": "0",
+      "planned_at": null,
+      "planning_input": "{\"schema_version\": 1, \"a\": [1]}",
+      "retry_count": "0",
+      "retry_due_at": null,
+      "retry_generation": "0",
+      "retry_reason": null,
+      "retry_requested_by": null,
+      "review_decision": null,
+      "review_reason": null,
+      "reviewed_at": null,
+      "reviewed_by": null,
+      "settlement_revision": "0",
+      "src_path": "/dl/6.mkv",
+      "state": "accepted",
+      "storage": "local",
+      "task_id": "t6",
+      "terminal_history_id": null,
+      "updated_at": "2026-12-10 08:00:00.000000"
+     },
+     {
+      "attempt_count": "1",
+      "checkpoint_payload": null,
+      "checkpoint_version": null,
+      "created_at": "2026-12-10 07:00:00.000000",
+      "execution_fingerprint": null,
+      "execution_payload": null,
+      "execution_state": "running",
+      "execution_version": null,
+      "heartbeat_at": null,
+      "id": "2",
+      "input_fingerprint": "fp-t2",
+      "input_version": "1",
+      "last_error": null,
+      "lease_expires_at": null,
+      "lease_owner": null,
+      "lease_token": null,
+      "manual_identity_authorization": null,
+      "manual_review_revision": "0",
+      "planned_at": null,
+      "planning_input": "{\"schema_version\": 1, \"storage\": \"local\", \"meta\": {\"title\": \"x\"}}",
+      "retry_count": "0",
+      "retry_due_at": null,
+      "retry_generation": "0",
+      "retry_reason": null,
+      "retry_requested_by": null,
+      "review_decision": null,
+      "review_reason": null,
+      "reviewed_at": null,
+      "reviewed_by": null,
+      "settlement_revision": "0",
+      "src_path": "/dl/2.mkv",
+      "state": "accepted",
+      "storage": "local",
+      "task_id": "t2",
+      "terminal_history_id": null,
+      "updated_at": "2026-12-10 16:00:00"
+     },
+     {
+      "attempt_count": "0",
+      "checkpoint_payload": null,
+      "checkpoint_version": null,
+      "created_at": "2026-12-10 06:00:00.000000",
+      "execution_fingerprint": null,
+      "execution_payload": null,
+      "execution_state": "failed",
+      "execution_version": null,
+      "heartbeat_at": null,
+      "id": "4",
+      "input_fingerprint": "fp-t4",
+      "input_version": "1",
+      "last_error": null,
+      "lease_expires_at": null,
+      "lease_owner": null,
+      "lease_token": null,
+      "manual_identity_authorization": null,
+      "manual_review_revision": "0",
+      "planned_at": null,
+      "planning_input": "{\"schema_version\": 1, \"storage\": \"local\", \"meta\": {\"title\": \"x\"}}",
+      "retry_count": "0",
+      "retry_due_at": null,
+      "retry_generation": "0",
+      "retry_reason": null,
+      "retry_requested_by": null,
+      "review_decision": null,
+      "review_reason": null,
+      "reviewed_at": null,
+      "reviewed_by": null,
+      "settlement_revision": "0",
+      "src_path": "/dl/4.mkv",
+      "state": "accepted",
+      "storage": "local",
+      "task_id": "t4",
+      "terminal_history_id": null,
+      "updated_at": "2026-12-10 15:00:00"
+     },
+     {
+      "attempt_count": "0",
+      "checkpoint_payload": null,
+      "checkpoint_version": null,
+      "created_at": "2026-12-10 06:30:00.000000",
+      "execution_fingerprint": null,
+      "execution_payload": null,
+      "execution_state": "settling",
+      "execution_version": null,
+      "heartbeat_at": null,
+      "id": "5",
+      "input_fingerprint": "fp-t5",
+      "input_version": "1",
+      "last_error": null,
+      "lease_expires_at": "2026-12-10 08:10:00.000000",
+      "lease_owner": "busy",
+      "lease_token": "tok-busy",
+      "manual_identity_authorization": null,
+      "manual_review_revision": "0",
+      "planned_at": null,
+      "planning_input": "{\"schema_version\": 1, \"storage\": \"local\", \"meta\": {\"title\": \"x\"}}",
+      "retry_count": "0",
+      "retry_due_at": null,
+      "retry_generation": "0",
+      "retry_reason": null,
+      "retry_requested_by": null,
+      "review_decision": null,
+      "review_reason": null,
+      "reviewed_at": null,
+      "reviewed_by": null,
+      "settlement_revision": "0",
+      "src_path": "/dl/5.mkv",
+      "state": "planned",
+      "storage": "local",
+      "task_id": "t5",
+      "terminal_history_id": null,
+      "updated_at": "2026-12-10 15:00:00"
+     },
+     {
+      "attempt_count": "0",
+      "checkpoint_payload": null,
+      "checkpoint_version": null,
+      "created_at": "2026-12-10 05:00:00.000000",
+      "execution_fingerprint": null,
+      "execution_payload": null,
+      "execution_state": "retry_wait",
+      "execution_version": null,
+      "heartbeat_at": null,
+      "id": "9",
+      "input_fingerprint": "fp-t9",
+      "input_version": "1",
+      "last_error": null,
+      "lease_expires_at": null,
+      "lease_owner": null,
+      "lease_token": null,
+      "manual_identity_authorization": null,
+      "manual_review_revision": "0",
+      "planned_at": null,
+      "planning_input": "{\"schema_version\": 1, \"storage\": \"local\", \"meta\": {\"title\": \"x\"}}",
+      "retry_count": "0",
+      "retry_due_at": "2026-12-10 07:30:00.000000",
+      "retry_generation": "0",
+      "retry_reason": null,
+      "retry_requested_by": null,
+      "review_decision": null,
+      "review_reason": null,
+      "reviewed_at": null,
+      "reviewed_by": null,
+      "settlement_revision": "0",
+      "src_path": "/dl/9.mkv",
+      "state": "accepted",
+      "storage": "local",
+      "task_id": "t9",
+      "terminal_history_id": null,
+      "updated_at": "2026-12-10 15:00:00"
+     }
+    ],
+    "transferexecutionstep": [],
+    "transfersettlementreceipt": [],
+    "transferaiqueue": []
+   }
+  },
+  {
+   "name": "pending_settlement",
+   "seed": {
+    "transferhistory": [
+     {
+      "id": 10,
+      "src": "/dl/f.mkv",
+      "src_storage": "local",
+      "status": false,
+      "date": "2026-12-01 10:00:00",
+      "files": [],
+      "transfer_task_id": "tf",
+      "transfer_settlement_revision": 2
+     }
+    ],
+    "transferpending": [
+     {
+      "id": 1,
+      "task_id": "tf",
+      "storage": "local",
+      "src_path": "/dl/f.mkv",
+      "state": "planned",
+      "created_at": "2026-12-10 07:00:00.000000",
+      "updated_at": "2026-12-10 15:00:00",
+      "input_version": 1,
+      "planning_input": {
+       "schema_version": 1,
+       "storage": "local",
+       "meta": {
+        "title": "x"
+       }
+      },
+      "input_fingerprint": "fp-tf",
+      "attempt_count": 0,
+      "execution_state": "failed",
+      "retry_generation": 0,
+      "retry_count": 0,
+      "settlement_revision": 2,
+      "manual_review_revision": 0,
+      "terminal_history_id": 10
+     },
+     {
+      "id": 2,
+      "task_id": "ts",
+      "storage": "local",
+      "src_path": "/dl/s.mkv",
+      "state": "planned",
+      "created_at": "2026-12-10 07:00:00.000000",
+      "updated_at": "2026-12-10 15:00:00",
+      "input_version": 1,
+      "planning_input": {
+       "schema_version": 1,
+       "storage": "local",
+       "meta": {
+        "title": "x"
+       }
+      },
+      "input_fingerprint": "fp-ts",
+      "attempt_count": 0,
+      "execution_state": "settling",
+      "retry_generation": 0,
+      "retry_count": 0,
+      "settlement_revision": 1,
+      "manual_review_revision": 0,
+      "lease_owner": "w",
+      "lease_token": "tok-s",
+      "lease_expires_at": "2026-12-10 08:10:00.000000",
+      "execution_fingerprint": "ef-s"
+     },
+     {
+      "id": 3,
+      "task_id": "tl",
+      "storage": "local",
+      "src_path": "/dl/l.mkv",
+      "state": "planned",
+      "created_at": "2026-12-10 07:00:00.000000",
+      "updated_at": "2026-12-10 15:00:00",
+      "input_version": 1,
+      "planning_input": {
+       "schema_version": 1,
+       "storage": "local",
+       "meta": {
+        "title": "x"
+       }
+      },
+      "input_fingerprint": "fp-tl",
+      "attempt_count": 0,
+      "execution_state": "failed",
+      "retry_generation": 0,
+      "retry_count": 0,
+      "settlement_revision": 1,
+      "manual_review_revision": 0,
+      "terminal_history_id": 11,
+      "lease_token": "tok-l",
+      "lease_expires_at": "2026-12-10 08:10:00.000000"
+     }
+    ],
+    "transferexecutionstep": [
+     {
+      "id": 1,
+      "task_id": "tf",
+      "operation_id": "op-tf-0",
+      "checkpoint_fingerprint": "cp-tf",
+      "ordinal": 0,
+      "phase": "planning",
+      "kind": "reject",
+      "state": "succeeded",
+      "attempt_count": 1,
+      "intent_version": 1,
+      "intent_payload": {
+       "kind": "reject"
+      },
+      "prepared_at": "2026-12-10 07:00:00.000000",
+      "updated_at": "2026-12-10 15:00:00"
+     },
+     {
+      "id": 2,
+      "task_id": "tf",
+      "operation_id": "op-tf-1",
+      "checkpoint_fingerprint": "cp-tf",
+      "ordinal": 1,
+      "phase": "execution",
+      "kind": "transfer",
+      "state": "succeeded",
+      "attempt_count": 1,
+      "intent_version": 1,
+      "intent_payload": {
+       "kind": "reject"
+      },
+      "prepared_at": "2026-12-10 07:00:00.000000",
+      "updated_at": "2026-12-10 15:00:00"
+     }
+    ]
+   },
+   "steps": [
+    {
+     "op": "pending.delete_terminal_failure",
+     "args": {
+      "task_id": "tf",
+      "history_id": 10,
+      "settlement_revision": 1
+     },
+     "result": {
+      "ok": 0
+     }
+    },
+    {
+     "op": "pending.delete_terminal_failure",
+     "args": {
+      "task_id": "tl",
+      "history_id": 11,
+      "settlement_revision": 1
+     },
+     "result": {
+      "ok": 0
+     }
+    },
+    {
+     "op": "step.get_by_operation_id",
+     "args": {
+      "operation_id": "op-tf-1"
+     },
+     "result": {
+      "ok": 2
+     }
+    },
+    {
+     "op": "step.get_by_operation_id",
+     "args": {
+      "operation_id": "op-none"
+     },
+     "result": {
+      "ok": null
+     }
+    },
+    {
+     "op": "step.list_by_task_id",
+     "args": {
+      "task_id": "tf"
+     },
+     "result": {
+      "ok": [
+       1,
+       2
+      ]
+     }
+    },
+    {
+     "op": "pending.delete_terminal_failure",
+     "args": {
+      "task_id": "tf",
+      "history_id": 10,
+      "settlement_revision": 2
+     },
+     "result": {
+      "ok": 1
+     }
+    },
+    {
+     "op": "step.list_by_task_id",
+     "args": {
+      "task_id": "tf"
+     },
+     "result": {
+      "ok": []
+     }
+    },
+    {
+     "op": "pending.delete_terminal_success",
+     "args": {
+      "task_id": "ts",
+      "lease_token": "tok-s",
+      "execution_fingerprint": "other",
+      "expected_revision": 1,
+      "now_utc": "2026-12-10 08:00:00.000000"
+     },
+     "result": {
+      "ok": 0
+     }
+    },
+    {
+     "op": "pending.delete_terminal_success",
+     "args": {
+      "task_id": "ts",
+      "lease_token": "tok-s",
+      "execution_fingerprint": "ef-s",
+      "expected_revision": 0,
+      "now_utc": "2026-12-10 08:00:00.000000"
+     },
+     "result": {
+      "ok": 0
+     }
+    },
+    {
+     "op": "pending.delete_terminal_success",
+     "args": {
+      "task_id": "ts",
+      "lease_token": "tok-s",
+      "execution_fingerprint": "ef-s",
+      "expected_revision": 1,
+      "now_utc": "2026-12-10 08:00:00.000000"
+     },
+     "result": {
+      "ok": 1
+     }
+    },
+    {
+     "op": "receipt.stage_append",
+     "args": {
+      "task_id": "ts",
+      "history_id": 10,
+      "settlement_revision": 1,
+      "outcome": "succeeded",
+      "execution_fingerprint": "ef-s",
+      "lease_token": "tok-s",
+      "history_status": true,
+      "src": "/dl/s.mkv",
+      "src_storage": "local",
+      "pending_deleted": true,
+      "error": null,
+      "settled_at": "2026-12-10 16:00:00"
+     },
+     "result": {
+      "ok": 1
+     }
+    },
+    {
+     "op": "receipt.stage_append",
+     "args": {
+      "task_id": "ts",
+      "history_id": 10,
+      "settlement_revision": 2,
+      "outcome": "failed",
+      "execution_fingerprint": "ef-s2",
+      "lease_token": "tok-s2",
+      "history_status": false,
+      "src": "/dl/s.mkv",
+      "src_storage": "local",
+      "pending_deleted": false,
+      "error": "目标目录不可写",
+      "settled_at": "2026-12-10 16:00:00"
+     },
+     "result": {
+      "ok": 2
+     }
+    },
+    {
+     "op": "receipt.stage_append",
+     "args": {
+      "task_id": "ts",
+      "history_id": 10,
+      "settlement_revision": 4,
+      "outcome": "failed",
+      "execution_fingerprint": "ef-s4",
+      "lease_token": "tok-s4",
+      "history_status": false,
+      "src": null,
+      "src_storage": null,
+      "pending_deleted": false,
+      "error": null,
+      "settled_at": "2026-12-10 16:00:00"
+     },
+     "result": {
+      "error": "invalid",
+      "message": "整理结算回执修订必须连续递增"
+     }
+    },
+    {
+     "op": "receipt.stage_append",
+     "args": {
+      "task_id": "ts",
+      "history_id": 10,
+      "settlement_revision": 3,
+      "outcome": "failed",
+      "execution_fingerprint": "ef-s2",
+      "lease_token": "tok-s2",
+      "history_status": false,
+      "src": null,
+      "src_storage": null,
+      "pending_deleted": false,
+      "error": null,
+      "settled_at": "2026-12-10 16:00:00"
+     },
+     "result": {
+      "error": "invalid",
+      "message": "同一整理执行身份不能追加多个结算修订"
+     }
+    },
+    {
+     "op": "receipt.stage_append",
+     "args": {
+      "task_id": "",
+      "history_id": 10,
+      "settlement_revision": 1,
+      "outcome": "failed",
+      "execution_fingerprint": "e",
+      "lease_token": "t",
+      "history_status": false,
+      "src": null,
+      "src_storage": null,
+      "pending_deleted": false,
+      "error": null,
+      "settled_at": "2026-12-10 16:00:00"
+     },
+     "result": {
+      "error": "invalid",
+      "message": "整理结算回执缺少稳定身份或结果证据"
+     }
+    },
+    {
+     "op": "receipt.get_latest_by_task_id",
+     "args": {
+      "task_id": "ts"
+     },
+     "result": {
+      "ok": 2
+     }
+    },
+    {
+     "op": "receipt.get_latest_by_task_id",
+     "args": {
+      "task_id": "none"
+     },
+     "result": {
+      "ok": null
+     }
+    },
+    {
+     "op": "receipt.get_by_identity",
+     "args": {
+      "task_id": "ts",
+      "execution_fingerprint": "ef-s",
+      "lease_token": "tok-s",
+      "outcome": "succeeded"
+     },
+     "result": {
+      "ok": 1
+     }
+    },
+    {
+     "op": "receipt.get_by_identity",
+     "args": {
+      "task_id": "ts",
+      "execution_fingerprint": "ef-s",
+      "lease_token": "tok-s",
+      "outcome": "failed"
+     },
+     "result": {
+      "ok": null
+     }
+    },
+    {
+     "op": "step.delete_by_task_id",
+     "args": {
+      "task_id": "none"
+     },
+     "result": {
+      "ok": 0
+     }
+    }
+   ],
+   "tables": {
+    "transferhistory": [
+     {
+      "auto_paused": "false",
+      "category": null,
+      "classification_policy_revision": null,
+      "classification_rule_id": null,
+      "classification_source": null,
+      "cleanup_error": null,
+      "cleanup_status": null,
+      "date": "2026-12-01 10:00:00",
+      "dest": null,
+      "dest_fileitem": null,
+      "dest_storage": null,
+      "download_hash": null,
+      "downloader": null,
+      "episode_group": null,
+      "episodes": null,
+      "errmsg": null,
+      "failure_stage": null,
+      "files": "[]",
+      "id": "10",
+      "image": null,
+      "media_category_id": null,
+      "media_id": null,
+      "media_source": null,
+      "mode": null,
+      "origin": null,
+      "recovery_action": null,
+      "registration": null,
+      "retry_count": null,
+      "seasons": null,
+      "src": "/dl/f.mkv",
+      "src_fileitem": null,
+      "src_storage": "local",
+      "status": "false",
+      "title": null,
+      "transfer_settlement_revision": "2",
+      "transfer_task_id": "tf",
+      "type": null,
+      "year": null
+     }
+    ],
+    "downloadhistory": [],
+    "downloadfiles": [],
+    "transferpending": [
+     {
+      "attempt_count": "0",
+      "checkpoint_payload": null,
+      "checkpoint_version": null,
+      "created_at": "2026-12-10 07:00:00.000000",
+      "execution_fingerprint": null,
+      "execution_payload": null,
+      "execution_state": "failed",
+      "execution_version": null,
+      "heartbeat_at": null,
+      "id": "3",
+      "input_fingerprint": "fp-tl",
+      "input_version": "1",
+      "last_error": null,
+      "lease_expires_at": "2026-12-10 08:10:00.000000",
+      "lease_owner": null,
+      "lease_token": "tok-l",
+      "manual_identity_authorization": null,
+      "manual_review_revision": "0",
+      "planned_at": null,
+      "planning_input": "{\"schema_version\": 1, \"storage\": \"local\", \"meta\": {\"title\": \"x\"}}",
+      "retry_count": "0",
+      "retry_due_at": null,
+      "retry_generation": "0",
+      "retry_reason": null,
+      "retry_requested_by": null,
+      "review_decision": null,
+      "review_reason": null,
+      "reviewed_at": null,
+      "reviewed_by": null,
+      "settlement_revision": "1",
+      "src_path": "/dl/l.mkv",
+      "state": "planned",
+      "storage": "local",
+      "task_id": "tl",
+      "terminal_history_id": "11",
+      "updated_at": "2026-12-10 15:00:00"
+     }
+    ],
+    "transferexecutionstep": [],
+    "transfersettlementreceipt": [
+     {
+      "created_at": "2026-12-10 16:00:00",
+      "error": null,
+      "execution_fingerprint": "ef-s",
+      "history_id": "10",
+      "history_status": "true",
+      "id": "1",
+      "lease_token": "tok-s",
+      "outcome": "succeeded",
+      "pending_deleted": "true",
+      "settlement_revision": "1",
+      "src": "/dl/s.mkv",
+      "src_storage": "local",
+      "task_id": "ts",
+      "updated_at": "2026-12-10 16:00:00"
+     },
+     {
+      "created_at": "2026-12-10 16:00:00",
+      "error": "目标目录不可写",
+      "execution_fingerprint": "ef-s2",
+      "history_id": "10",
+      "history_status": "false",
+      "id": "2",
+      "lease_token": "tok-s2",
+      "outcome": "failed",
+      "pending_deleted": "false",
+      "settlement_revision": "2",
+      "src": "/dl/s.mkv",
+      "src_storage": "local",
+      "task_id": "ts",
+      "updated_at": "2026-12-10 16:00:00"
+     }
+    ],
+    "transferaiqueue": []
+   }
+  },
+  {
+   "name": "recovery_discard",
+   "seed": {
+    "transferhistory": [
+     {
+      "id": 1,
+      "src": "/dl/1.mkv",
+      "src_storage": "local",
+      "status": false,
+      "date": "2026-12-01 10:00:00",
+      "files": [],
+      "transfer_task_id": "d1",
+      "transfer_settlement_revision": 1
+     },
+     {
+      "id": 2,
+      "src": "/dl/2.mkv",
+      "src_storage": "local",
+      "status": false,
+      "date": "2026-12-01 10:00:00",
+      "files": [],
+      "transfer_task_id": "d2",
+      "transfer_settlement_revision": 1
+     },
+     {
+      "id": 3,
+      "src": "/dl/3.mkv",
+      "src_storage": "local",
+      "status": false,
+      "date": "2026-12-01 10:00:00",
+      "files": [],
+      "transfer_task_id": "d3",
+      "transfer_settlement_revision": 1
+     },
+     {
+      "id": 4,
+      "src": "/dl/4.mkv",
+      "src_storage": "local",
+      "status": false,
+      "date": "2026-12-01 10:00:00",
+      "files": [],
+      "transfer_task_id": "d4",
+      "transfer_settlement_revision": 1
+     },
+     {
+      "id": 5,
+      "src": "/dl/5.mkv",
+      "src_storage": "local",
+      "status": false,
+      "date": "2026-12-01 10:00:00",
+      "files": [],
+      "transfer_task_id": "c5",
+      "transfer_settlement_revision": 1
+     },
+     {
+      "id": 6,
+      "src": "/dl/6.mkv",
+      "src_storage": "local",
+      "status": false,
+      "date": "2026-12-01 10:00:00",
+      "files": [],
+      "transfer_task_id": "c6",
+      "transfer_settlement_revision": 1
+     },
+     {
+      "id": 7,
+      "src": "/dl/7.mkv",
+      "src_storage": "local",
+      "status": false,
+      "date": "2026-12-01 10:00:00",
+      "files": []
+     }
+    ],
+    "transferpending": [
+     {
+      "id": 1,
+      "task_id": "d1",
+      "storage": "local",
+      "src_path": "/dl/1.mkv",
+      "state": "accepted",
+      "created_at": "2026-12-10 07:00:00.000000",
+      "updated_at": "2026-12-10 15:00:00",
+      "input_version": 1,
+      "planning_input": {
+       "schema_version": 1,
+       "storage": "local",
+       "meta": {
+        "title": "x"
+       }
+      },
+      "input_fingerprint": "fp-d1",
+      "attempt_count": 0,
+      "execution_state": "failed",
+      "retry_generation": 0,
+      "retry_count": 0,
+      "settlement_revision": 1,
+      "manual_review_revision": 0,
+      "terminal_history_id": 1
+     },
+     {
+      "id": 2,
+      "task_id": "d2",
+      "storage": "local",
+      "src_path": "/dl/2.mkv",
+      "state": "accepted",
+      "created_at": "2026-12-10 07:00:00.000000",
+      "updated_at": "2026-12-10 15:00:00",
+      "input_version": 1,
+      "planning_input": {
+       "schema_version": 1,
+       "storage": "local",
+       "meta": {
+        "title": "x"
+       }
+      },
+      "input_fingerprint": "fp-d2",
+      "attempt_count": 0,
+      "execution_state": "manual_review",
+      "retry_generation": 0,
+      "retry_count": 0,
+      "settlement_revision": 1,
+      "manual_review_revision": 0,
+      "terminal_history_id": 2
+     },
+     {
+      "id": 3,
+      "task_id": "d3",
+      "storage": "local",
+      "src_path": "/dl/3.mkv",
+      "state": "accepted",
+      "created_at": "2026-12-10 07:00:00.000000",
+      "updated_at": "2026-12-10 15:00:00",
+      "input_version": 1,
+      "planning_input": {
+       "schema_version": 1,
+       "storage": "local",
+       "meta": {
+        "title": "x"
+       }
+      },
+      "input_fingerprint": "fp-d3",
+      "attempt_count": 0,
+      "execution_state": "failed",
+      "retry_generation": 0,
+      "retry_count": 0,
+      "settlement_revision": 1,
+      "manual_review_revision": 0,
+      "terminal_history_id": 3,
+      "lease_owner": "w",
+      "lease_token": "tok",
+      "lease_expires_at": "2026-12-10 08:10:00.000000"
+     },
+     {
+      "id": 4,
+      "task_id": "d4",
+      "storage": "local",
+      "src_path": "/dl/4.mkv",
+      "state": "accepted",
+      "created_at": "2026-12-10 07:00:00.000000",
+      "updated_at": "2026-12-10 15:00:00",
+      "input_version": 1,
+      "planning_input": {
+       "schema_version": 1,
+       "storage": "local",
+       "meta": {
+        "title": "x"
+       }
+      },
+      "input_fingerprint": "fp-d4",
+      "attempt_count": 0,
+      "execution_state": "retry_wait",
+      "retry_generation": 0,
+      "retry_count": 0,
+      "settlement_revision": 1,
+      "manual_review_revision": 0,
+      "terminal_history_id": 4
+     },
+     {
+      "id": 5,
+      "task_id": "c5",
+      "storage": "local",
+      "src_path": "/dl/5.mkv",
+      "state": "accepted",
+      "created_at": "2026-12-10 07:00:00.000000",
+      "updated_at": "2026-12-10 15:00:00",
+      "input_version": 1,
+      "planning_input": {
+       "schema_version": 1,
+       "storage": "local",
+       "meta": {
+        "title": "x"
+       }
+      },
+      "input_fingerprint": "fp-c5",
+      "attempt_count": 0,
+      "execution_state": "not-a-state",
+      "retry_generation": 0,
+      "retry_count": 0,
+      "settlement_revision": 1,
+      "manual_review_revision": 0,
+      "lease_token": "old",
+      "lease_expires_at": "2026-12-10 07:59:00.000000"
+     },
+     {
+      "id": 6,
+      "task_id": "c6",
+      "storage": "local",
+      "src_path": "/dl/6.mkv",
+      "state": "accepted",
+      "created_at": "2026-12-10 07:00:00.000000",
+      "updated_at": "2026-12-10 15:00:00",
+      "input_version": 1,
+      "planning_input": {
+       "schema_version": 1,
+       "storage": "local",
+       "meta": {
+        "title": "x"
+       }
+      },
+      "input_fingerprint": "fp-c6",
+      "attempt_count": 0,
+      "execution_state": "running",
+      "retry_generation": 0,
+      "retry_count": 0,
+      "settlement_revision": 1,
+      "manual_review_revision": 0,
+      "lease_token": "busy",
+      "lease_expires_at": "2026-12-10 08:10:00.000000"
+     }
+    ],
+    "transferexecutionstep": [
+     {
+      "id": 1,
+      "task_id": "d1",
+      "operation_id": "op-d1-0",
+      "checkpoint_fingerprint": "cp-d1",
+      "ordinal": 0,
+      "phase": "planning",
+      "kind": "reject",
+      "state": "succeeded",
+      "attempt_count": 1,
+      "intent_version": 1,
+      "intent_payload": {
+       "kind": "reject"
+      },
+      "prepared_at": "2026-12-10 07:00:00.000000",
+      "updated_at": "2026-12-10 15:00:00"
+     },
+     {
+      "id": 2,
+      "task_id": "c5",
+      "operation_id": "op-c5-0",
+      "checkpoint_fingerprint": "cp-c5",
+      "ordinal": 0,
+      "phase": "planning",
+      "kind": "reject",
+      "state": "succeeded",
+      "attempt_count": 1,
+      "intent_version": 1,
+      "intent_payload": {
+       "kind": "reject"
+      },
+      "prepared_at": "2026-12-10 07:00:00.000000",
+      "updated_at": "2026-12-10 15:00:00"
+     }
+    ]
+   },
+   "steps": [
+    {
+     "op": "recovery.discard_failed",
+     "args": {
+      "task_id": "d1",
+      "history_id": 1,
+      "settlement_revision": 2
+     },
+     "result": {
+      "ok": {
+       "discarded": false,
+       "state": "failed",
+       "message": "整理任务状态已变化，请刷新后重试"
+      }
+     }
+    },
+    {
+     "op": "recovery.discard_failed",
+     "args": {
+      "task_id": "d1",
+      "history_id": 1,
+      "settlement_revision": 1
+     },
+     "result": {
+      "ok": {
+       "discarded": true,
+       "state": "failed",
+       "message": "已放弃这条失败的整理任务"
+      }
+     }
+    },
+    {
+     "op": "recovery.discard_failed",
+     "args": {
+      "task_id": "d1",
+      "history_id": 1,
+      "settlement_revision": 1
+     },
+     "result": {
+      "ok": {
+       "discarded": true,
+       "state": null,
+       "message": "整理任务已被其他操作放弃"
+      }
+     }
+    },
+    {
+     "op": "recovery.discard_failed",
+     "args": {
+      "task_id": "d2",
+      "history_id": 2,
+      "settlement_revision": 1
+     },
+     "result": {
+      "ok": {
+       "discarded": false,
+       "state": "manual_review",
+       "message": "这条整理任务需要先完成人工确认，再重试"
+      }
+     }
+    },
+    {
+     "op": "recovery.discard_failed",
+     "args": {
+      "task_id": "d3",
+      "history_id": 3,
+      "settlement_revision": 1
+     },
+     "result": {
+      "ok": {
+       "discarded": false,
+       "state": "failed",
+       "message": "整理任务正在处理中或状态已变化，暂时无法放弃，请稍后重试"
+      }
+     }
+    },
+    {
+     "op": "recovery.discard_failed",
+     "args": {
+      "task_id": "d4",
+      "history_id": 4,
+      "settlement_revision": 1
+     },
+     "result": {
+      "ok": {
+       "discarded": false,
+       "state": "retry_wait",
+       "message": "这条整理任务当前无法放弃，请刷新后重试"
+      }
+     }
+    },
+    {
+     "op": "recovery.discard_failed",
+     "args": {
+      "task_id": "none",
+      "history_id": 7,
+      "settlement_revision": 1
+     },
+     "result": {
+      "ok": {
+       "discarded": true,
+       "state": null,
+       "message": "整理任务已被其他操作放弃"
+      }
+     }
+    },
+    {
+     "op": "recovery.discard_failed",
+     "args": {
+      "task_id": "none",
+      "history_id": 4,
+      "settlement_revision": 1
+     },
+     "result": {
+      "ok": {
+       "discarded": false,
+       "state": null,
+       "message": "没有找到对应的整理任务，请刷新后重试"
+      }
+     }
+    },
+    {
+     "op": "recovery.discard_corrupt_by_history",
+     "args": {
+      "task_id": "c6",
+      "history_id": 6
+     },
+     "result": {
+      "ok": {
+       "discarded": false,
+       "state": "running",
+       "message": "整理任务正在处理中或状态已变化，暂时无法放弃"
+      }
+     }
+    },
+    {
+     "op": "recovery.discard_corrupt_by_history",
+     "args": {
+      "task_id": "c5",
+      "history_id": 4
+     },
+     "result": {
+      "ok": {
+       "discarded": false,
+       "state": null,
+       "message": "整理历史与任务绑定已变化，请刷新后重试"
+      }
+     }
+    },
+    {
+     "op": "recovery.discard_corrupt_by_history",
+     "args": {
+      "task_id": "c5",
+      "history_id": 5
+     },
+     "result": {
+      "ok": {
+       "discarded": true,
+       "state": null,
+       "message": "已放弃损坏整理任务"
+      }
+     }
+    },
+    {
+     "op": "recovery.discard_corrupt_by_history",
+     "args": {
+      "task_id": "c5",
+      "history_id": 5
+     },
+     "result": {
+      "ok": {
+       "discarded": true,
+       "state": null,
+       "message": "整理任务已被清理"
+      }
+     }
+    }
+   ],
+   "tables": {
+    "transferhistory": [
+     {
+      "auto_paused": "false",
+      "category": null,
+      "classification_policy_revision": null,
+      "classification_rule_id": null,
+      "classification_source": null,
+      "cleanup_error": null,
+      "cleanup_status": null,
+      "date": "2026-12-01 10:00:00",
+      "dest": null,
+      "dest_fileitem": null,
+      "dest_storage": null,
+      "download_hash": null,
+      "downloader": null,
+      "episode_group": null,
+      "episodes": null,
+      "errmsg": null,
+      "failure_stage": null,
+      "files": "[]",
+      "id": "1",
+      "image": null,
+      "media_category_id": null,
+      "media_id": null,
+      "media_source": null,
+      "mode": null,
+      "origin": null,
+      "recovery_action": null,
+      "registration": null,
+      "retry_count": null,
+      "seasons": null,
+      "src": "/dl/1.mkv",
+      "src_fileitem": null,
+      "src_storage": "local",
+      "status": "false",
+      "title": null,
+      "transfer_settlement_revision": null,
+      "transfer_task_id": null,
+      "type": null,
+      "year": null
+     },
+     {
+      "auto_paused": "false",
+      "category": null,
+      "classification_policy_revision": null,
+      "classification_rule_id": null,
+      "classification_source": null,
+      "cleanup_error": null,
+      "cleanup_status": null,
+      "date": "2026-12-01 10:00:00",
+      "dest": null,
+      "dest_fileitem": null,
+      "dest_storage": null,
+      "download_hash": null,
+      "downloader": null,
+      "episode_group": null,
+      "episodes": null,
+      "errmsg": null,
+      "failure_stage": null,
+      "files": "[]",
+      "id": "2",
+      "image": null,
+      "media_category_id": null,
+      "media_id": null,
+      "media_source": null,
+      "mode": null,
+      "origin": null,
+      "recovery_action": null,
+      "registration": null,
+      "retry_count": null,
+      "seasons": null,
+      "src": "/dl/2.mkv",
+      "src_fileitem": null,
+      "src_storage": "local",
+      "status": "false",
+      "title": null,
+      "transfer_settlement_revision": "1",
+      "transfer_task_id": "d2",
+      "type": null,
+      "year": null
+     },
+     {
+      "auto_paused": "false",
+      "category": null,
+      "classification_policy_revision": null,
+      "classification_rule_id": null,
+      "classification_source": null,
+      "cleanup_error": null,
+      "cleanup_status": null,
+      "date": "2026-12-01 10:00:00",
+      "dest": null,
+      "dest_fileitem": null,
+      "dest_storage": null,
+      "download_hash": null,
+      "downloader": null,
+      "episode_group": null,
+      "episodes": null,
+      "errmsg": null,
+      "failure_stage": null,
+      "files": "[]",
+      "id": "3",
+      "image": null,
+      "media_category_id": null,
+      "media_id": null,
+      "media_source": null,
+      "mode": null,
+      "origin": null,
+      "recovery_action": null,
+      "registration": null,
+      "retry_count": null,
+      "seasons": null,
+      "src": "/dl/3.mkv",
+      "src_fileitem": null,
+      "src_storage": "local",
+      "status": "false",
+      "title": null,
+      "transfer_settlement_revision": "1",
+      "transfer_task_id": "d3",
+      "type": null,
+      "year": null
+     },
+     {
+      "auto_paused": "false",
+      "category": null,
+      "classification_policy_revision": null,
+      "classification_rule_id": null,
+      "classification_source": null,
+      "cleanup_error": null,
+      "cleanup_status": null,
+      "date": "2026-12-01 10:00:00",
+      "dest": null,
+      "dest_fileitem": null,
+      "dest_storage": null,
+      "download_hash": null,
+      "downloader": null,
+      "episode_group": null,
+      "episodes": null,
+      "errmsg": null,
+      "failure_stage": null,
+      "files": "[]",
+      "id": "4",
+      "image": null,
+      "media_category_id": null,
+      "media_id": null,
+      "media_source": null,
+      "mode": null,
+      "origin": null,
+      "recovery_action": null,
+      "registration": null,
+      "retry_count": null,
+      "seasons": null,
+      "src": "/dl/4.mkv",
+      "src_fileitem": null,
+      "src_storage": "local",
+      "status": "false",
+      "title": null,
+      "transfer_settlement_revision": "1",
+      "transfer_task_id": "d4",
+      "type": null,
+      "year": null
+     },
+     {
+      "auto_paused": "false",
+      "category": null,
+      "classification_policy_revision": null,
+      "classification_rule_id": null,
+      "classification_source": null,
+      "cleanup_error": null,
+      "cleanup_status": null,
+      "date": "2026-12-01 10:00:00",
+      "dest": null,
+      "dest_fileitem": null,
+      "dest_storage": null,
+      "download_hash": null,
+      "downloader": null,
+      "episode_group": null,
+      "episodes": null,
+      "errmsg": null,
+      "failure_stage": null,
+      "files": "[]",
+      "id": "5",
+      "image": null,
+      "media_category_id": null,
+      "media_id": null,
+      "media_source": null,
+      "mode": null,
+      "origin": null,
+      "recovery_action": null,
+      "registration": null,
+      "retry_count": null,
+      "seasons": null,
+      "src": "/dl/5.mkv",
+      "src_fileitem": null,
+      "src_storage": "local",
+      "status": "false",
+      "title": null,
+      "transfer_settlement_revision": null,
+      "transfer_task_id": null,
+      "type": null,
+      "year": null
+     },
+     {
+      "auto_paused": "false",
+      "category": null,
+      "classification_policy_revision": null,
+      "classification_rule_id": null,
+      "classification_source": null,
+      "cleanup_error": null,
+      "cleanup_status": null,
+      "date": "2026-12-01 10:00:00",
+      "dest": null,
+      "dest_fileitem": null,
+      "dest_storage": null,
+      "download_hash": null,
+      "downloader": null,
+      "episode_group": null,
+      "episodes": null,
+      "errmsg": null,
+      "failure_stage": null,
+      "files": "[]",
+      "id": "6",
+      "image": null,
+      "media_category_id": null,
+      "media_id": null,
+      "media_source": null,
+      "mode": null,
+      "origin": null,
+      "recovery_action": null,
+      "registration": null,
+      "retry_count": null,
+      "seasons": null,
+      "src": "/dl/6.mkv",
+      "src_fileitem": null,
+      "src_storage": "local",
+      "status": "false",
+      "title": null,
+      "transfer_settlement_revision": "1",
+      "transfer_task_id": "c6",
+      "type": null,
+      "year": null
+     },
+     {
+      "auto_paused": "false",
+      "category": null,
+      "classification_policy_revision": null,
+      "classification_rule_id": null,
+      "classification_source": null,
+      "cleanup_error": null,
+      "cleanup_status": null,
+      "date": "2026-12-01 10:00:00",
+      "dest": null,
+      "dest_fileitem": null,
+      "dest_storage": null,
+      "download_hash": null,
+      "downloader": null,
+      "episode_group": null,
+      "episodes": null,
+      "errmsg": null,
+      "failure_stage": null,
+      "files": "[]",
+      "id": "7",
+      "image": null,
+      "media_category_id": null,
+      "media_id": null,
+      "media_source": null,
+      "mode": null,
+      "origin": null,
+      "recovery_action": null,
+      "registration": null,
+      "retry_count": null,
+      "seasons": null,
+      "src": "/dl/7.mkv",
+      "src_fileitem": null,
+      "src_storage": "local",
+      "status": "false",
+      "title": null,
+      "transfer_settlement_revision": null,
+      "transfer_task_id": null,
+      "type": null,
+      "year": null
+     }
+    ],
+    "downloadhistory": [],
+    "downloadfiles": [],
+    "transferpending": [
+     {
+      "attempt_count": "0",
+      "checkpoint_payload": null,
+      "checkpoint_version": null,
+      "created_at": "2026-12-10 07:00:00.000000",
+      "execution_fingerprint": null,
+      "execution_payload": null,
+      "execution_state": "manual_review",
+      "execution_version": null,
+      "heartbeat_at": null,
+      "id": "2",
+      "input_fingerprint": "fp-d2",
+      "input_version": "1",
+      "last_error": null,
+      "lease_expires_at": null,
+      "lease_owner": null,
+      "lease_token": null,
+      "manual_identity_authorization": null,
+      "manual_review_revision": "0",
+      "planned_at": null,
+      "planning_input": "{\"schema_version\": 1, \"storage\": \"local\", \"meta\": {\"title\": \"x\"}}",
+      "retry_count": "0",
+      "retry_due_at": null,
+      "retry_generation": "0",
+      "retry_reason": null,
+      "retry_requested_by": null,
+      "review_decision": null,
+      "review_reason": null,
+      "reviewed_at": null,
+      "reviewed_by": null,
+      "settlement_revision": "1",
+      "src_path": "/dl/2.mkv",
+      "state": "accepted",
+      "storage": "local",
+      "task_id": "d2",
+      "terminal_history_id": "2",
+      "updated_at": "2026-12-10 15:00:00"
+     },
+     {
+      "attempt_count": "0",
+      "checkpoint_payload": null,
+      "checkpoint_version": null,
+      "created_at": "2026-12-10 07:00:00.000000",
+      "execution_fingerprint": null,
+      "execution_payload": null,
+      "execution_state": "failed",
+      "execution_version": null,
+      "heartbeat_at": null,
+      "id": "3",
+      "input_fingerprint": "fp-d3",
+      "input_version": "1",
+      "last_error": null,
+      "lease_expires_at": "2026-12-10 08:10:00.000000",
+      "lease_owner": "w",
+      "lease_token": "tok",
+      "manual_identity_authorization": null,
+      "manual_review_revision": "0",
+      "planned_at": null,
+      "planning_input": "{\"schema_version\": 1, \"storage\": \"local\", \"meta\": {\"title\": \"x\"}}",
+      "retry_count": "0",
+      "retry_due_at": null,
+      "retry_generation": "0",
+      "retry_reason": null,
+      "retry_requested_by": null,
+      "review_decision": null,
+      "review_reason": null,
+      "reviewed_at": null,
+      "reviewed_by": null,
+      "settlement_revision": "1",
+      "src_path": "/dl/3.mkv",
+      "state": "accepted",
+      "storage": "local",
+      "task_id": "d3",
+      "terminal_history_id": "3",
+      "updated_at": "2026-12-10 15:00:00"
+     },
+     {
+      "attempt_count": "0",
+      "checkpoint_payload": null,
+      "checkpoint_version": null,
+      "created_at": "2026-12-10 07:00:00.000000",
+      "execution_fingerprint": null,
+      "execution_payload": null,
+      "execution_state": "retry_wait",
+      "execution_version": null,
+      "heartbeat_at": null,
+      "id": "4",
+      "input_fingerprint": "fp-d4",
+      "input_version": "1",
+      "last_error": null,
+      "lease_expires_at": null,
+      "lease_owner": null,
+      "lease_token": null,
+      "manual_identity_authorization": null,
+      "manual_review_revision": "0",
+      "planned_at": null,
+      "planning_input": "{\"schema_version\": 1, \"storage\": \"local\", \"meta\": {\"title\": \"x\"}}",
+      "retry_count": "0",
+      "retry_due_at": null,
+      "retry_generation": "0",
+      "retry_reason": null,
+      "retry_requested_by": null,
+      "review_decision": null,
+      "review_reason": null,
+      "reviewed_at": null,
+      "reviewed_by": null,
+      "settlement_revision": "1",
+      "src_path": "/dl/4.mkv",
+      "state": "accepted",
+      "storage": "local",
+      "task_id": "d4",
+      "terminal_history_id": "4",
+      "updated_at": "2026-12-10 15:00:00"
+     },
+     {
+      "attempt_count": "0",
+      "checkpoint_payload": null,
+      "checkpoint_version": null,
+      "created_at": "2026-12-10 07:00:00.000000",
+      "execution_fingerprint": null,
+      "execution_payload": null,
+      "execution_state": "running",
+      "execution_version": null,
+      "heartbeat_at": null,
+      "id": "6",
+      "input_fingerprint": "fp-c6",
+      "input_version": "1",
+      "last_error": null,
+      "lease_expires_at": "2026-12-10 08:10:00.000000",
+      "lease_owner": null,
+      "lease_token": "busy",
+      "manual_identity_authorization": null,
+      "manual_review_revision": "0",
+      "planned_at": null,
+      "planning_input": "{\"schema_version\": 1, \"storage\": \"local\", \"meta\": {\"title\": \"x\"}}",
+      "retry_count": "0",
+      "retry_due_at": null,
+      "retry_generation": "0",
+      "retry_reason": null,
+      "retry_requested_by": null,
+      "review_decision": null,
+      "review_reason": null,
+      "reviewed_at": null,
+      "reviewed_by": null,
+      "settlement_revision": "1",
+      "src_path": "/dl/6.mkv",
+      "state": "accepted",
+      "storage": "local",
+      "task_id": "c6",
+      "terminal_history_id": null,
+      "updated_at": "2026-12-10 15:00:00"
+     }
+    ],
+    "transferexecutionstep": [],
+    "transfersettlementreceipt": [],
+    "transferaiqueue": []
+   }
+  },
+  {
+   "name": "ai_queue",
+   "seed": {},
+   "steps": [
+    {
+     "op": "aiqueue.enqueue",
+     "args": {
+      "history_id": 1,
+      "task_id": "t1",
+      "settlement_revision": 1,
+      "origin": "auto",
+      "now": "2026-12-10T08:00:00.000000+00:00"
+     },
+     "result": {
+      "ok": {
+       "item": {
+        "id": 1,
+        "history_id": 1,
+        "task_id": "t1",
+        "settlement_revision": 1,
+        "status": "pending",
+        "origin": "auto",
+        "attempts": 0,
+        "claim_owner": null,
+        "claim_expires_at": null,
+        "last_action": null,
+        "last_message": null,
+        "created_at": "2026-12-10T08:00:00.000000+00:00",
+        "updated_at": "2026-12-10T08:00:00.000000+00:00"
+       },
+       "activated": true
+      }
+     }
+    },
+    {
+     "op": "aiqueue.enqueue",
+     "args": {
+      "history_id": 2,
+      "task_id": null,
+      "settlement_revision": null,
+      "origin": "manual",
+      "now": "2026-12-10T08:00:01.000000+00:00"
+     },
+     "result": {
+      "ok": {
+       "item": {
+        "id": 2,
+        "history_id": 2,
+        "task_id": null,
+        "settlement_revision": null,
+        "status": "pending",
+        "origin": "manual",
+        "attempts": 0,
+        "claim_owner": null,
+        "claim_expires_at": null,
+        "last_action": null,
+        "last_message": null,
+        "created_at": "2026-12-10T08:00:01.000000+00:00",
+        "updated_at": "2026-12-10T08:00:01.000000+00:00"
+       },
+       "activated": true
+      }
+     }
+    },
+    {
+     "op": "aiqueue.enqueue",
+     "args": {
+      "history_id": 1,
+      "task_id": "t1",
+      "settlement_revision": 2,
+      "origin": "auto",
+      "now": "2026-12-10T08:00:02.000000+00:00"
+     },
+     "result": {
+      "ok": {
+       "item": {
+        "id": 1,
+        "history_id": 1,
+        "task_id": "t1",
+        "settlement_revision": 1,
+        "status": "pending",
+        "origin": "auto",
+        "attempts": 0,
+        "claim_owner": null,
+        "claim_expires_at": null,
+        "last_action": null,
+        "last_message": null,
+        "created_at": "2026-12-10T08:00:00.000000+00:00",
+        "updated_at": "2026-12-10T08:00:00.000000+00:00"
+       },
+       "activated": false
+      }
+     }
+    },
+    {
+     "op": "aiqueue.claim",
+     "args": {
+      "item_id": null,
+      "limit": 1,
+      "owner": "agent-a",
+      "lease_seconds": 600,
+      "max_attempts": 3,
+      "now": "2026-12-10T08:01:00+00:00"
+     },
+     "result": {
+      "ok": {
+       "claimed": [
+        [
+         {
+          "id": 1,
+          "history_id": 1,
+          "task_id": "t1",
+          "settlement_revision": 1,
+          "status": "claimed",
+          "origin": "auto",
+          "attempts": 0,
+          "claim_owner": "agent-a",
+          "claim_expires_at": "2026-12-10T08:11:00.000000+00:00",
+          "last_action": null,
+          "last_message": null,
+          "created_at": "2026-12-10T08:00:00.000000+00:00",
+          "updated_at": "2026-12-10T08:01:00.000000+00:00"
+         },
+         "tok-1"
+        ]
+       ],
+       "escalated": []
+      }
+     }
+    },
+    {
+     "op": "aiqueue.claim",
+     "args": {
+      "item_id": 1,
+      "limit": 1,
+      "owner": "agent-b",
+      "lease_seconds": 600,
+      "max_attempts": 3,
+      "now": "2026-12-10T08:02:00+00:00"
+     },
+     "result": {
+      "error": "conflict",
+      "message": "AI 队列条目 #1 已被认领"
+     }
+    },
+    {
+     "op": "aiqueue.claim",
+     "args": {
+      "item_id": 99,
+      "limit": 1,
+      "owner": "agent-b",
+      "lease_seconds": 600,
+      "max_attempts": 3,
+      "now": "2026-12-10T08:02:00+00:00"
+     },
+     "result": {
+      "error": "not_found",
+      "message": "AI 队列条目 #99 不存在"
+     }
+    },
+    {
+     "op": "aiqueue.settle",
+     "args": {
+      "item_id": 1,
+      "claim_token": "wrong",
+      "idempotency_key": "k1",
+      "status": "resolved",
+      "action": "replan",
+      "message": "已修正",
+      "attempts_increment": 1,
+      "now": "2026-12-10T08:03:00.000000+00:00"
+     },
+     "result": {
+      "error": "conflict",
+      "message": "租约令牌无效或租约已被他人接管，请重新认领"
+     }
+    },
+    {
+     "op": "aiqueue.settle",
+     "args": {
+      "item_id": 1,
+      "claim_token": "tok-1",
+      "idempotency_key": "k1",
+      "status": "resolved",
+      "action": "replan",
+      "message": "已修正",
+      "attempts_increment": 1,
+      "now": "2026-12-10T08:03:00.000000+00:00"
+     },
+     "result": {
+      "ok": {
+       "item_id": 1,
+       "status": "resolved",
+       "attempts": 1,
+       "message": "完成"
+      }
+     }
+    },
+    {
+     "op": "aiqueue.settle",
+     "args": {
+      "item_id": 1,
+      "claim_token": "tok-1",
+      "idempotency_key": "k1",
+      "status": "resolved",
+      "action": "replan",
+      "message": "已修正",
+      "attempts_increment": 1,
+      "now": "2026-12-10T08:03:00.000000+00:00"
+     },
+     "result": {
+      "error": "conflict",
+      "message": "租约令牌无效或租约已被他人接管，请重新认领"
+     }
+    },
+    {
+     "op": "aiqueue.replay",
+     "args": {
+      "item_id": 1,
+      "idempotency_key": "k1"
+     },
+     "result": {
+      "ok": {
+       "attempts": 1,
+       "item_id": 1,
+       "message": "完成",
+       "status": "resolved"
+      }
+     }
+    },
+    {
+     "op": "aiqueue.replay",
+     "args": {
+      "item_id": 1,
+      "idempotency_key": "k2"
+     },
+     "result": {
+      "ok": null
+     }
+    },
+    {
+     "op": "aiqueue.replay",
+     "args": {
+      "item_id": 2,
+      "idempotency_key": "k1"
+     },
+     "result": {
+      "ok": null
+     }
+    },
+    {
+     "op": "aiqueue.enqueue",
+     "args": {
+      "history_id": 1,
+      "task_id": "t1",
+      "settlement_revision": 1,
+      "origin": "auto",
+      "now": "2026-12-10T08:04:00.000000+00:00"
+     },
+     "result": {
+      "ok": {
+       "item": {
+        "id": 1,
+        "history_id": 1,
+        "task_id": "t1",
+        "settlement_revision": 1,
+        "status": "resolved",
+        "origin": "auto",
+        "attempts": 1,
+        "claim_owner": null,
+        "claim_expires_at": null,
+        "last_action": "replan",
+        "last_message": "已修正",
+        "created_at": "2026-12-10T08:00:00.000000+00:00",
+        "updated_at": "2026-12-10T08:03:00.000000+00:00"
+       },
+       "activated": false
+      }
+     }
+    },
+    {
+     "op": "aiqueue.enqueue",
+     "args": {
+      "history_id": 1,
+      "task_id": "t1",
+      "settlement_revision": 3,
+      "origin": "auto",
+      "now": "2026-12-10T08:05:00.000000+00:00"
+     },
+     "result": {
+      "ok": {
+       "item": {
+        "id": 1,
+        "history_id": 1,
+        "task_id": "t1",
+        "settlement_revision": 3,
+        "status": "pending",
+        "origin": "auto",
+        "attempts": 1,
+        "claim_owner": null,
+        "claim_expires_at": null,
+        "last_action": "replan",
+        "last_message": "已修正",
+        "created_at": "2026-12-10T08:00:00.000000+00:00",
+        "updated_at": "2026-12-10T08:05:00.000000+00:00"
+       },
+       "activated": true
+      }
+     }
+    },
+    {
+     "op": "aiqueue.claim",
+     "args": {
+      "item_id": null,
+      "limit": 5,
+      "owner": "",
+      "lease_seconds": 60,
+      "max_attempts": 3,
+      "now": "2026-12-10T08:06:00+00:00"
+     },
+     "result": {
+      "ok": {
+       "claimed": [
+        [
+         {
+          "id": 1,
+          "history_id": 1,
+          "task_id": "t1",
+          "settlement_revision": 3,
+          "status": "claimed",
+          "origin": "auto",
+          "attempts": 1,
+          "claim_owner": null,
+          "claim_expires_at": "2026-12-10T08:07:00.000000+00:00",
+          "last_action": "replan",
+          "last_message": "已修正",
+          "created_at": "2026-12-10T08:00:00.000000+00:00",
+          "updated_at": "2026-12-10T08:06:00.000000+00:00"
+         },
+         "tok-2"
+        ],
+        [
+         {
+          "id": 2,
+          "history_id": 2,
+          "task_id": null,
+          "settlement_revision": null,
+          "status": "claimed",
+          "origin": "manual",
+          "attempts": 0,
+          "claim_owner": null,
+          "claim_expires_at": "2026-12-10T08:07:00.000000+00:00",
+          "last_action": null,
+          "last_message": null,
+          "created_at": "2026-12-10T08:00:01.000000+00:00",
+          "updated_at": "2026-12-10T08:06:00.000000+00:00"
+         },
+         "tok-3"
+        ]
+       ],
+       "escalated": []
+      }
+     }
+    },
+    {
+     "op": "aiqueue.claim",
+     "args": {
+      "item_id": null,
+      "limit": 5,
+      "owner": "agent-cagent-cagent-cagent-cagent-cagent-cagent-cagent-cagent-cagent-cagent-cagent-cagent-cagent-cagent-cagent-cagent-cagent-cagent-cagent-c",
+      "lease_seconds": 60,
+      "max_attempts": 2,
+      "now": "2026-12-10T08:08:00+00:00"
+     },
+     "result": {
+      "ok": {
+       "claimed": [
+        [
+         {
+          "id": 2,
+          "history_id": 2,
+          "task_id": null,
+          "settlement_revision": null,
+          "status": "claimed",
+          "origin": "manual",
+          "attempts": 1,
+          "claim_owner": "agent-cagent-cagent-cagent-cagent-cagent-cagent-cagent-cagent-ca",
+          "claim_expires_at": "2026-12-10T08:09:00.000000+00:00",
+          "last_action": "expired",
+          "last_message": "租约到期未回写结果",
+          "created_at": "2026-12-10T08:00:01.000000+00:00",
+          "updated_at": "2026-12-10T08:08:00.000000+00:00"
+         },
+         "tok-4"
+        ]
+       ],
+       "escalated": [
+        {
+         "id": 1,
+         "history_id": 1,
+         "task_id": "t1",
+         "settlement_revision": 3,
+         "status": "manual_review",
+         "origin": "auto",
+         "attempts": 2,
+         "claim_owner": null,
+         "claim_expires_at": null,
+         "last_action": "expired",
+         "last_message": "处理次数已达上限，转人工复核",
+         "created_at": "2026-12-10T08:00:00.000000+00:00",
+         "updated_at": "2026-12-10T08:08:00.000000+00:00"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "op": "aiqueue.claim",
+     "args": {
+      "item_id": null,
+      "limit": 5,
+      "owner": "agent-d",
+      "lease_seconds": 60,
+      "max_attempts": 2,
+      "now": "2026-12-10T08:10:00+00:00"
+     },
+     "result": {
+      "ok": {
+       "claimed": [],
+       "escalated": [
+        {
+         "id": 2,
+         "history_id": 2,
+         "task_id": null,
+         "settlement_revision": null,
+         "status": "manual_review",
+         "origin": "manual",
+         "attempts": 2,
+         "claim_owner": null,
+         "claim_expires_at": null,
+         "last_action": "expired",
+         "last_message": "处理次数已达上限，转人工复核",
+         "created_at": "2026-12-10T08:00:01.000000+00:00",
+         "updated_at": "2026-12-10T08:10:00.000000+00:00"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "op": "aiqueue.list_items",
+     "args": {
+      "statuses": [
+       "pending",
+       "claimed"
+      ],
+      "since": null,
+      "limit": 10
+     },
+     "result": {
+      "ok": []
+     }
+    },
+    {
+     "op": "aiqueue.list_items",
+     "args": {
+      "statuses": [],
+      "since": 1,
+      "limit": 10
+     },
+     "result": {
+      "ok": [
+       {
+        "id": 2,
+        "history_id": 2,
+        "task_id": null,
+        "settlement_revision": null,
+        "status": "manual_review",
+        "origin": "manual",
+        "attempts": 2,
+        "claim_owner": null,
+        "claim_expires_at": null,
+        "last_action": "expired",
+        "last_message": "处理次数已达上限，转人工复核",
+        "created_at": "2026-12-10T08:00:01.000000+00:00",
+        "updated_at": "2026-12-10T08:10:00.000000+00:00"
+       }
+      ]
+     }
+    },
+    {
+     "op": "aiqueue.get",
+     "args": {
+      "item_id": 2
+     },
+     "result": {
+      "ok": {
+       "id": 2,
+       "history_id": 2,
+       "task_id": null,
+       "settlement_revision": null,
+       "status": "manual_review",
+       "origin": "manual",
+       "attempts": 2,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": "expired",
+       "last_message": "处理次数已达上限，转人工复核",
+       "created_at": "2026-12-10T08:00:01.000000+00:00",
+       "updated_at": "2026-12-10T08:10:00.000000+00:00"
+      }
+     }
+    },
+    {
+     "op": "aiqueue.get_by_history",
+     "args": {
+      "history_id": 1
+     },
+     "result": {
+      "ok": {
+       "id": 1,
+       "history_id": 1,
+       "task_id": "t1",
+       "settlement_revision": 3,
+       "status": "manual_review",
+       "origin": "auto",
+       "attempts": 2,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": "expired",
+       "last_message": "处理次数已达上限，转人工复核",
+       "created_at": "2026-12-10T08:00:00.000000+00:00",
+       "updated_at": "2026-12-10T08:08:00.000000+00:00"
+      }
+     }
+    },
+    {
+     "op": "aiqueue.get_by_history",
+     "args": {
+      "history_id": 9
+     },
+     "result": {
+      "ok": null
+     }
+    },
+    {
+     "op": "aiqueue.enqueue",
+     "args": {
+      "history_id": 1,
+      "task_id": "t1",
+      "settlement_revision": 4,
+      "origin": "auto",
+      "now": "2026-12-10T08:11:00.000000+00:00"
+     },
+     "result": {
+      "ok": {
+       "item": {
+        "id": 1,
+        "history_id": 1,
+        "task_id": "t1",
+        "settlement_revision": 3,
+        "status": "manual_review",
+        "origin": "auto",
+        "attempts": 2,
+        "claim_owner": null,
+        "claim_expires_at": null,
+        "last_action": "expired",
+        "last_message": "处理次数已达上限，转人工复核",
+        "created_at": "2026-12-10T08:00:00.000000+00:00",
+        "updated_at": "2026-12-10T08:08:00.000000+00:00"
+       },
+       "activated": false
+      }
+     }
+    },
+    {
+     "op": "aiqueue.enqueue",
+     "args": {
+      "history_id": 1,
+      "task_id": "t1",
+      "settlement_revision": 4,
+      "origin": "manual",
+      "now": "2026-12-10T08:12:00.000000+00:00"
+     },
+     "result": {
+      "ok": {
+       "item": {
+        "id": 1,
+        "history_id": 1,
+        "task_id": "t1",
+        "settlement_revision": 4,
+        "status": "pending",
+        "origin": "manual",
+        "attempts": 0,
+        "claim_owner": null,
+        "claim_expires_at": null,
+        "last_action": "expired",
+        "last_message": "处理次数已达上限，转人工复核",
+        "created_at": "2026-12-10T08:00:00.000000+00:00",
+        "updated_at": "2026-12-10T08:12:00.000000+00:00"
+       },
+       "activated": true
+      }
+     }
+    }
+   ],
+   "tables": {
+    "transferhistory": [],
+    "downloadhistory": [],
+    "downloadfiles": [],
+    "transferpending": [],
+    "transferexecutionstep": [],
+    "transfersettlementreceipt": [],
+    "transferaiqueue": [
+     {
+      "attempts": "0",
+      "claim_expires_at": null,
+      "claim_owner": null,
+      "claim_token": null,
+      "created_at": "2026-12-10T08:00:00.000000+00:00",
+      "history_id": "1",
+      "id": "1",
+      "idempotency_key": null,
+      "last_action": "expired",
+      "last_message": "处理次数已达上限，转人工复核",
+      "origin": "manual",
+      "resolution": null,
+      "settlement_revision": "4",
+      "status": "pending",
+      "task_id": "t1",
+      "updated_at": "2026-12-10T08:12:00.000000+00:00"
+     },
+     {
+      "attempts": "2",
+      "claim_expires_at": null,
+      "claim_owner": null,
+      "claim_token": null,
+      "created_at": "2026-12-10T08:00:01.000000+00:00",
+      "history_id": "2",
+      "id": "2",
+      "idempotency_key": null,
+      "last_action": "expired",
+      "last_message": "处理次数已达上限，转人工复核",
+      "origin": "manual",
+      "resolution": null,
+      "settlement_revision": null,
+      "status": "manual_review",
+      "task_id": null,
+      "updated_at": "2026-12-10T08:10:00.000000+00:00"
+     }
+    ]
+   }
+  }
+ ],
+ "feedback": {
+  "classify": [
+   {
+    "error": null,
+    "overwrite_skipped": false,
+    "stage": "transfer",
+    "action": "检查源文件和目标存储，修复后重新整理",
+    "retryable": true
+   },
+   {
+    "error": null,
+    "overwrite_skipped": true,
+    "stage": "overwrite",
+    "action": "调整覆盖策略，或移除目标位置的旧文件后重新整理",
+    "retryable": false
+   },
+   {
+    "error": "",
+    "overwrite_skipped": false,
+    "stage": "transfer",
+    "action": "检查源文件和目标存储，修复后重新整理",
+    "retryable": true
+   },
+   {
+    "error": "",
+    "overwrite_skipped": true,
+    "stage": "overwrite",
+    "action": "调整覆盖策略，或移除目标位置的旧文件后重新整理",
+    "retryable": false
+   },
+   {
+    "error": "源文件不存在",
+    "overwrite_skipped": false,
+    "stage": "source_access",
+    "action": "检查源文件是否存在，以及 MoviePilot 的读取权限和路径映射",
+    "retryable": true
+   },
+   {
+    "error": "源文件不存在",
+    "overwrite_skipped": true,
+    "stage": "overwrite",
+    "action": "调整覆盖策略，或移除目标位置的旧文件后重新整理",
+    "retryable": false
+   },
+   {
+    "error": "  未识别到媒体信息  ",
+    "overwrite_skipped": false,
+    "stage": "recognition",
+    "action": "修改文件名，或指定正确的媒体来源和媒体 ID 后重新整理",
+    "retryable": true
+   },
+   {
+    "error": "  未识别到媒体信息  ",
+    "overwrite_skipped": true,
+    "stage": "overwrite",
+    "action": "调整覆盖策略，或移除目标位置的旧文件后重新整理",
+    "retryable": false
+   },
+   {
+    "error": "整理计划失败",
+    "overwrite_skipped": false,
+    "stage": "planning",
+    "action": "检查媒体身份、目标目录和整理参数后点击“重新生成计划”",
+    "retryable": true
+   },
+   {
+    "error": "整理计划失败",
+    "overwrite_skipped": true,
+    "stage": "overwrite",
+    "action": "调整覆盖策略，或移除目标位置的旧文件后重新整理",
+    "retryable": false
+   },
+   {
+    "error": "目标已存在，跳过覆盖",
+    "overwrite_skipped": false,
+    "stage": "overwrite",
+    "action": "调整覆盖策略，或移除目标位置的旧文件后重新整理",
+    "retryable": false
+   },
+   {
+    "error": "目标已存在，跳过覆盖",
+    "overwrite_skipped": true,
+    "stage": "overwrite",
+    "action": "调整覆盖策略，或移除目标位置的旧文件后重新整理",
+    "retryable": false
+   },
+   {
+    "error": "删除种子失败",
+    "overwrite_skipped": false,
+    "stage": "downloader_cleanup",
+    "action": "媒体已入库；请检查下载器任务并手动清理未完成的下载器操作",
+    "retryable": false
+   },
+   {
+    "error": "删除种子失败",
+    "overwrite_skipped": true,
+    "stage": "overwrite",
+    "action": "调整覆盖策略，或移除目标位置的旧文件后重新整理",
+    "retryable": false
+   },
+   {
+    "error": "租约已过期",
+    "overwrite_skipped": false,
+    "stage": "execution",
+    "action": "刷新整理历史，等待任务结束；仍无法继续时提交人工复核",
+    "retryable": true
+   },
+   {
+    "error": "租约已过期",
+    "overwrite_skipped": true,
+    "stage": "overwrite",
+    "action": "调整覆盖策略，或移除目标位置的旧文件后重新整理",
+    "retryable": false
+   },
+   {
+    "error": "目标目录不可写",
+    "overwrite_skipped": false,
+    "stage": "destination_access",
+    "action": "检查目标存储连接、目录权限和剩余空间，修复后重试",
+    "retryable": true
+   },
+   {
+    "error": "目标目录不可写",
+    "overwrite_skipped": true,
+    "stage": "overwrite",
+    "action": "调整覆盖策略，或移除目标位置的旧文件后重新整理",
+    "retryable": false
+   },
+   {
+    "error": "剩余空间不足",
+    "overwrite_skipped": false,
+    "stage": "destination_access",
+    "action": "检查目标存储连接、目录权限和剩余空间，修复后重试",
+    "retryable": true
+   },
+   {
+    "error": "剩余空间不足",
+    "overwrite_skipped": true,
+    "stage": "overwrite",
+    "action": "调整覆盖策略，或移除目标位置的旧文件后重新整理",
+    "retryable": false
+   },
+   {
+    "error": "未知错误",
+    "overwrite_skipped": false,
+    "stage": "transfer",
+    "action": "检查源文件和目标存储，修复后重新整理",
+    "retryable": true
+   },
+   {
+    "error": "未知错误",
+    "overwrite_skipped": true,
+    "stage": "overwrite",
+    "action": "调整覆盖策略，或移除目标位置的旧文件后重新整理",
+    "retryable": false
+   },
+   {
+    "error": "读取源文件  失败",
+    "overwrite_skipped": false,
+    "stage": "source_access",
+    "action": "检查源文件是否存在，以及 MoviePilot 的读取权限和路径映射",
+    "retryable": true
+   },
+   {
+    "error": "读取源文件  失败",
+    "overwrite_skipped": true,
+    "stage": "overwrite",
+    "action": "调整覆盖策略，或移除目标位置的旧文件后重新整理",
+    "retryable": false
+   },
+   {
+    "error": "识别媒体失败：目标目录不存在",
+    "overwrite_skipped": false,
+    "stage": "recognition",
+    "action": "修改文件名，或指定正确的媒体来源和媒体 ID 后重新整理",
+    "retryable": true
+   },
+   {
+    "error": "识别媒体失败：目标目录不存在",
+    "overwrite_skipped": true,
+    "stage": "overwrite",
+    "action": "调整覆盖策略，或移除目标位置的旧文件后重新整理",
+    "retryable": false
+   }
+  ],
+  "cleanup": [
+   {
+    "cleanup_status": "failed",
+    "cleanup_error": "删除种子失败",
+    "fields": {
+     "cleanup_status": "failed",
+     "cleanup_error": "删除种子失败",
+     "failure_stage": "downloader_cleanup",
+     "recovery_action": "媒体已入库；请检查下载器任务并手动清理未完成的下载器操作"
+    }
+   },
+   {
+    "cleanup_status": "failed",
+    "cleanup_error": null,
+    "fields": {
+     "cleanup_status": "failed",
+     "cleanup_error": null,
+     "failure_stage": "downloader_cleanup",
+     "recovery_action": "媒体已入库；请检查下载器任务并手动清理未完成的下载器操作"
+    }
+   },
+   {
+    "cleanup_status": "resolved",
+    "cleanup_error": "x",
+    "fields": {
+     "cleanup_status": "resolved",
+     "cleanup_error": null,
+     "failure_stage": null,
+     "recovery_action": null
+    }
+   },
+   {
+    "cleanup_status": "succeeded",
+    "cleanup_error": null,
+    "fields": {
+     "cleanup_status": "succeeded",
+     "cleanup_error": null
+    }
+   },
+   {
+    "cleanup_status": "pending",
+    "cleanup_error": "y",
+    "fields": {
+     "cleanup_status": "pending",
+     "cleanup_error": "y"
+    }
+   }
+  ]
+ }
+}
