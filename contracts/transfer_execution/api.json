@@ -1,0 +1,3286 @@
+{
+ "meta": {
+  "clock": {
+   "local": "2026-08-27 09:30:00",
+   "timezone": "Asia/Shanghai",
+   "utc": "2026-08-27T01:30:00+00:00"
+  },
+  "exchanges": 59,
+  "generator": "scripts/export_transfer_execution_contract.py",
+  "git": {
+   "dirty": false,
+   "sha": "4a7a36160caf57d18629f8bf086338598bc56e84"
+  },
+  "max_failed_retries": 3,
+  "packages": {
+   "pydantic": "2.13.4",
+   "sqlalchemy": "2.0.52"
+  },
+  "python": "3.14.11",
+  "scenarios": 5
+ },
+ "principals": {
+  "admin": {
+   "id": 1,
+   "is_superuser": true,
+   "name": "admin",
+   "permissions": {}
+  },
+  "manager": {
+   "id": 2,
+   "is_superuser": false,
+   "name": "manager",
+   "permissions": {
+    "manage": true
+   }
+  },
+  "viewer": {
+   "id": 3,
+   "is_superuser": false,
+   "name": "viewer",
+   "permissions": {
+    "discovery": true
+   }
+  }
+ },
+ "scenarios": [
+  {
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "path": "/transfer/tasks/manual-reviews",
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": {
+        "items": [
+         {
+          "review_revision": 0,
+          "source": {
+           "path": "/downloads/review.mkv",
+           "storage": "local"
+          },
+          "state": "manual_review",
+          "step": {
+           "error": "外部结果 未知",
+           "evidence": {
+            "observe_error": "超时"
+           },
+           "intent": {
+            "error": "未识别到媒体信息"
+           },
+           "kind": "reject",
+           "operation_id": "cf2ad8881b1c6ac0e76e683a91558122f3f525061a1c6fdb286c2d98388aa5c3"
+          },
+          "task_id": "task-47"
+         }
+        ],
+        "page": 1,
+        "page_size": 30,
+        "total": 1
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/transfer/tasks/manual-reviews",
+      "query": {
+       "page": "1",
+       "page_size": "100",
+       "state": "retry_wait"
+      },
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": {
+        "items": [],
+        "page": 1,
+        "page_size": 100,
+        "total": 0
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/transfer/tasks/manual-reviews",
+      "query": {
+       "page": "0",
+       "page_size": "101",
+       "state": "failed"
+      },
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": [
+        {
+         "error_type": "literal_error",
+         "location": [
+          "query",
+          "state"
+         ],
+         "message": "Input should be 'manual_review' or 'retry_wait'"
+        },
+        {
+         "error_type": "greater_than_equal",
+         "location": [
+          "query",
+          "page"
+         ],
+         "message": "Input should be greater than or equal to 1"
+        },
+        {
+         "error_type": "less_than_equal",
+         "location": [
+          "query",
+          "page_size"
+         ],
+         "message": "Input should be less than or equal to 100"
+        }
+       ],
+       "message": "请求参数不正确",
+       "success": false
+      },
+      "status": 422
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/transfer/tasks/manual-reviews",
+      "user": "viewer"
+     },
+     "response": {
+      "json": {
+       "data": null,
+       "message": "用户权限不足",
+       "success": false
+      },
+      "status": 403
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/transfer/tasks/task-47/manual-review",
+      "user": "admin"
+     },
+     "response": {
+      "json": {
+       "data": {
+        "review_revision": 0,
+        "source": {
+         "path": "/downloads/review.mkv",
+         "storage": "local"
+        },
+        "state": "manual_review",
+        "step": {
+         "error": "外部结果 未知",
+         "evidence": {
+          "observe_error": "超时"
+         },
+         "intent": {
+          "error": "未识别到媒体信息"
+         },
+         "kind": "reject",
+         "operation_id": "cf2ad8881b1c6ac0e76e683a91558122f3f525061a1c6fdb286c2d98388aa5c3"
+        },
+        "task_id": "task-47"
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/transfer/tasks/missing/manual-review",
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": null,
+       "message": "人工复核任务不存在",
+       "success": false
+      },
+      "status": 404
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/transfer/tasks/task-47/manual-review",
+      "raw": "",
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": [
+        {
+         "error_type": "missing",
+         "location": [
+          "body"
+         ],
+         "message": "Field required"
+        }
+       ],
+       "message": "请求参数不正确",
+       "success": false
+      },
+      "status": 422
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/transfer/tasks/task-47/manual-review",
+      "raw": "[1]",
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": [
+        {
+         "error_type": "model_attributes_type",
+         "location": [
+          "body"
+         ],
+         "message": "Input should be a valid dictionary or object to extract fields from"
+        }
+       ],
+       "message": "请求参数不正确",
+       "success": false
+      },
+      "status": 422
+     }
+    },
+    {
+     "request": {
+      "body": {},
+      "method": "POST",
+      "path": "/transfer/tasks/task-47/manual-review",
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": [
+        {
+         "error_type": "missing",
+         "location": [
+          "body",
+          "operation_id"
+         ],
+         "message": "Field required"
+        },
+        {
+         "error_type": "missing",
+         "location": [
+          "body",
+          "decision"
+         ],
+         "message": "Field required"
+        }
+       ],
+       "message": "请求参数不正确",
+       "success": false
+      },
+      "status": 422
+     }
+    },
+    {
+     "request": {
+      "body": {
+       "decision": "maybe",
+       "extra": 1,
+       "operation_id": "  ",
+       "reason": 1,
+       "result_payload": [
+        1
+       ]
+      },
+      "method": "POST",
+      "path": "/transfer/tasks/task-47/manual-review",
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": [
+        {
+         "error_type": "string_too_short",
+         "location": [
+          "body",
+          "operation_id"
+         ],
+         "message": "String should have at least 1 character"
+        },
+        {
+         "error_type": "literal_error",
+         "location": [
+          "body",
+          "decision"
+         ],
+         "message": "Input should be 'not_applied' or 'applied'"
+        },
+        {
+         "error_type": "string_type",
+         "location": [
+          "body",
+          "reason"
+         ],
+         "message": "Input should be a valid string"
+        },
+        {
+         "error_type": "dict_type",
+         "location": [
+          "body",
+          "result_payload"
+         ],
+         "message": "Input should be a valid dictionary"
+        },
+        {
+         "error_type": "extra_forbidden",
+         "location": [
+          "body",
+          "extra"
+         ],
+         "message": "Extra inputs are not permitted"
+        }
+       ],
+       "message": "请求参数不正确",
+       "success": false
+      },
+      "status": 422
+     }
+    },
+    {
+     "request": {
+      "body": {
+       "decision": "applied",
+       "operation_id": "cf2ad8881b1c6ac0e76e683a91558122f3f525061a1c6fdb286c2d98388aa5c3"
+      },
+      "method": "POST",
+      "path": "/transfer/tasks/task-47/manual-review",
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": [
+        {
+         "error_type": "value_error",
+         "location": [
+          "body"
+         ],
+         "message": "Value error, 判定为 applied 时必须提供 result_payload"
+        }
+       ],
+       "message": "请求参数不正确",
+       "success": false
+      },
+      "status": 422
+     }
+    },
+    {
+     "request": {
+      "body": {
+       "decision": "applied",
+       "operation_id": "cf2ad8881b1c6ac0e76e683a91558122f3f525061a1c6fdb286c2d98388aa5c3",
+       "result_payload": null
+      },
+      "method": "POST",
+      "path": "/transfer/tasks/task-47/manual-review",
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": [
+        {
+         "error_type": "value_error",
+         "location": [
+          "body"
+         ],
+         "message": "Value error, 判定为 applied 时必须提供 result_payload"
+        }
+       ],
+       "message": "请求参数不正确",
+       "success": false
+      },
+      "status": 422
+     }
+    },
+    {
+     "request": {
+      "body": {
+       "decision": "not_applied",
+       "operation_id": "cf2ad8881b1c6ac0e76e683a91558122f3f525061a1c6fdb286c2d98388aa5c3",
+       "reason": "因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因"
+      },
+      "method": "POST",
+      "path": "/transfer/tasks/task-47/manual-review",
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": [
+        {
+         "error_type": "string_too_long",
+         "location": [
+          "body",
+          "reason"
+         ],
+         "message": "String should have at most 2000 characters"
+        }
+       ],
+       "message": "请求参数不正确",
+       "success": false
+      },
+      "status": 422
+     }
+    },
+    {
+     "request": {
+      "body": {
+       "decision": "not_applied",
+       "operation_id": "nope"
+      },
+      "method": "POST",
+      "path": "/transfer/tasks/task-47/manual-review",
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": null,
+       "message": "整理任务状态已变化，请刷新后重试",
+       "success": false
+      },
+      "status": 409
+     }
+    },
+    {
+     "request": {
+      "body": {
+       "decision": "failed",
+       "operation_id": "cf2ad8881b1c6ac0e76e683a91558122f3f525061a1c6fdb286c2d98388aa5c3"
+      },
+      "method": "POST",
+      "path": "/transfer/tasks/task-47/manual-review",
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": [
+        {
+         "error_type": "literal_error",
+         "location": [
+          "body",
+          "decision"
+         ],
+         "message": "Input should be 'not_applied' or 'applied'"
+        }
+       ],
+       "message": "请求参数不正确",
+       "success": false
+      },
+      "status": 422
+     }
+    },
+    {
+     "request": {
+      "body": {
+       "decision": "applied",
+       "operation_id": "cf2ad8881b1c6ac0e76e683a91558122f3f525061a1c6fdb286c2d98388aa5c3"
+      },
+      "method": "POST",
+      "path": "/transfer/tasks/task-47/manual-review",
+      "user": "viewer"
+     },
+     "response": {
+      "json": {
+       "data": null,
+       "message": "用户权限不足",
+       "success": false
+      },
+      "status": 403
+     }
+    },
+    {
+     "request": {
+      "body": {
+       "decision": "applied",
+       "operation_id": " cf2ad8881b1c6ac0e76e683a91558122f3f525061a1c6fdb286c2d98388aa5c3 ",
+       "reason": " 已人工确认 ",
+       "result_payload": {
+        "error": "x",
+        "nested": {
+         "n": [
+          1,
+          2.5,
+          null,
+          true
+         ]
+        }
+       }
+      },
+      "method": "POST",
+      "path": "/transfer/tasks/task-47/manual-review",
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": {
+        "decision": "applied",
+        "operation_id": "cf2ad8881b1c6ac0e76e683a91558122f3f525061a1c6fdb286c2d98388aa5c3",
+        "review_revision": 1,
+        "state": "retry_wait",
+        "task_id": "task-47"
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/transfer/tasks/task-47/manual-review",
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": {
+        "review_revision": 1,
+        "source": {
+         "path": "/downloads/review.mkv",
+         "storage": "local"
+        },
+        "state": "retry_wait",
+        "step": {
+         "error": null,
+         "evidence": {
+          "error": "x",
+          "nested": {
+           "n": [
+            1,
+            2.5,
+            null,
+            true
+           ]
+          }
+         },
+         "intent": {
+          "error": "未识别到媒体信息"
+         },
+         "kind": "reject",
+         "operation_id": "cf2ad8881b1c6ac0e76e683a91558122f3f525061a1c6fdb286c2d98388aa5c3"
+        },
+        "task_id": "task-47"
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/transfer/tasks/manual-reviews",
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": {
+        "items": [],
+        "page": 1,
+        "page_size": 30,
+        "total": 0
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/transfer/tasks/manual-reviews",
+      "query": {
+       "state": "retry_wait"
+      },
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": {
+        "items": [
+         {
+          "review_revision": 1,
+          "source": {
+           "path": "/downloads/review.mkv",
+           "storage": "local"
+          },
+          "state": "retry_wait",
+          "step": {
+           "error": null,
+           "evidence": {
+            "error": "x",
+            "nested": {
+             "n": [
+              1,
+              2.5,
+              null,
+              true
+             ]
+            }
+           },
+           "intent": {
+            "error": "未识别到媒体信息"
+           },
+           "kind": "reject",
+           "operation_id": "cf2ad8881b1c6ac0e76e683a91558122f3f525061a1c6fdb286c2d98388aa5c3"
+          },
+          "task_id": "task-47"
+         }
+        ],
+        "page": 1,
+        "page_size": 30,
+        "total": 1
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "body": {
+       "operation_id": "cf2ad8881b1c6ac0e76e683a91558122f3f525061a1c6fdb286c2d98388aa5c3"
+      },
+      "method": "POST",
+      "path": "/transfer/tasks/task-47/manual-review/discard",
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": {
+        "discarded": false,
+        "message": "整理任务状态已变化，请刷新后重试",
+        "operation_id": "cf2ad8881b1c6ac0e76e683a91558122f3f525061a1c6fdb286c2d98388aa5c3",
+        "task_id": "task-47"
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "body": {
+       "decision": "not_applied",
+       "operation_id": "cf2ad8881b1c6ac0e76e683a91558122f3f525061a1c6fdb286c2d98388aa5c3"
+      },
+      "method": "POST",
+      "path": "/transfer/tasks/task-47/manual-review",
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": null,
+       "message": "整理任务状态已变化，请刷新后重试",
+       "success": false
+      },
+      "status": 409
+     }
+    }
+   ],
+   "name": "review_flow",
+   "seed": {
+    "transferexecutionstep": [
+     {
+      "attempt_count": 1,
+      "attempt_token": null,
+      "checkpoint_fingerprint": "ae295cebc1ddec21e4976ff78cf496b61499285c03050d4690129ea0ff92c499",
+      "completed_at": "2026-08-27 09:30:00",
+      "id": 1,
+      "intent_payload": {
+       "error": "未识别到媒体信息"
+      },
+      "intent_version": 1,
+      "kind": "reject",
+      "last_error": " 外部结果\n\t未知 ",
+      "operation_id": "cf2ad8881b1c6ac0e76e683a91558122f3f525061a1c6fdb286c2d98388aa5c3",
+      "ordinal": 0,
+      "phase": "planning",
+      "prepared_at": "2026-08-27 09:30:00",
+      "result_payload": {
+       "observe_error": "超时"
+      },
+      "result_version": 1,
+      "started_at": "2026-08-27 09:30:00",
+      "state": "manual_review",
+      "task_id": "task-47",
+      "updated_at": "2026-08-27 09:30:00"
+     }
+    ],
+    "transferhistory": [],
+    "transferpending": [
+     {
+      "attempt_count": 1,
+      "checkpoint_payload": {
+       "classification_snapshot": {
+        "category_id": null,
+        "classification_policy_revision": null,
+        "classification_rule_id": null,
+        "classification_source": null,
+        "library_category": null
+       },
+       "final_target_path": "/downloads/review.mkv",
+       "items": [],
+       "legacy_transfer_providers": [],
+       "need_notify": true,
+       "need_rename": false,
+       "need_scrape": false,
+       "overwrite_mode": null,
+       "planning_input": {
+        "episodes_info": [],
+        "media_id": null,
+        "media_source": null,
+        "media_type": null,
+        "mediainfo": null,
+        "meta": null,
+        "need_notify": true,
+        "need_rename": true,
+        "need_scrape": false,
+        "options": {},
+        "overwrite_mode": null,
+        "preview": false,
+        "requested_transfer_type": "copy",
+        "schema_version": 1,
+        "source_fileitem": {
+         "basename": "review",
+         "extension": "mkv",
+         "modify_time": 1767225600.0,
+         "name": "review.mkv",
+         "path": "/downloads/review.mkv",
+         "size": 1024,
+         "storage": "local",
+         "type": "file"
+        },
+        "target_directory": null,
+        "target_path": null,
+        "target_storage": null
+       },
+       "pre_execution_cleanup_completed": false,
+       "preview": false,
+       "provider_invocation": null,
+       "rejection_error": "未识别到媒体信息",
+       "resolved_episodes_info": [],
+       "resolved_mediainfo": null,
+       "resolved_mediainfo_kind": null,
+       "resolved_meta": null,
+       "resolved_meta_kind": null,
+       "resolved_transfer_type": "copy",
+       "root_target_path": "/downloads/review.mkv",
+       "schema_version": 3,
+       "skip_reason": null,
+       "target_storage": "local"
+      },
+      "checkpoint_version": 3,
+      "created_at": "2026-08-27 09:00:00",
+      "execution_fingerprint": null,
+      "execution_payload": null,
+      "execution_state": "manual_review",
+      "execution_version": null,
+      "heartbeat_at": null,
+      "id": 1,
+      "input_fingerprint": "5ed7d4fbafa997456b7a2731809a608dead1e444b85f0353741462831a2e401d",
+      "input_version": 1,
+      "last_error": " 外部结果\n\t未知 ",
+      "lease_expires_at": null,
+      "lease_owner": null,
+      "lease_token": null,
+      "manual_identity_authorization": null,
+      "manual_review_revision": 0,
+      "planned_at": "2026-08-27 09:00:00",
+      "planning_input": {
+       "episodes_info": [],
+       "media_id": null,
+       "media_source": null,
+       "media_type": null,
+       "mediainfo": null,
+       "meta": null,
+       "need_notify": true,
+       "need_rename": true,
+       "need_scrape": false,
+       "options": {},
+       "overwrite_mode": null,
+       "preview": false,
+       "requested_transfer_type": "copy",
+       "schema_version": 1,
+       "source_fileitem": {
+        "basename": "review",
+        "extension": "mkv",
+        "modify_time": 1767225600.0,
+        "name": "review.mkv",
+        "path": "/downloads/review.mkv",
+        "size": 1024,
+        "storage": "local",
+        "type": "file"
+       },
+       "target_directory": null,
+       "target_path": null,
+       "target_storage": null
+      },
+      "retry_count": 0,
+      "retry_due_at": null,
+      "retry_generation": 0,
+      "retry_reason": null,
+      "retry_requested_by": null,
+      "review_decision": null,
+      "review_reason": null,
+      "reviewed_at": null,
+      "reviewed_by": null,
+      "settlement_revision": 0,
+      "src_path": "/downloads/review.mkv",
+      "state": "planned",
+      "storage": "local",
+      "task_id": "task-47",
+      "terminal_history_id": null,
+      "updated_at": "2026-08-27 09:30:00"
+     }
+    ],
+    "transfersettlementreceipt": []
+   },
+   "tables": {
+    "transferexecutionstep": [
+     {
+      "attempt_count": 1,
+      "attempt_token": null,
+      "checkpoint_fingerprint": "ae295cebc1ddec21e4976ff78cf496b61499285c03050d4690129ea0ff92c499",
+      "completed_at": "2026-08-27 09:30:00",
+      "id": 1,
+      "intent_payload": {
+       "error": "未识别到媒体信息"
+      },
+      "intent_version": 1,
+      "kind": "reject",
+      "last_error": null,
+      "operation_id": "cf2ad8881b1c6ac0e76e683a91558122f3f525061a1c6fdb286c2d98388aa5c3",
+      "ordinal": 0,
+      "phase": "planning",
+      "prepared_at": "2026-08-27 09:30:00",
+      "result_payload": {
+       "error": "x",
+       "nested": {
+        "n": [
+         1,
+         2.5,
+         null,
+         true
+        ]
+       }
+      },
+      "result_version": 1,
+      "started_at": "2026-08-27 09:30:00",
+      "state": "succeeded",
+      "task_id": "task-47",
+      "updated_at": "2026-08-27 09:30:00"
+     }
+    ],
+    "transferhistory": [],
+    "transferpending": [
+     {
+      "attempt_count": 1,
+      "checkpoint_payload": {
+       "classification_snapshot": {
+        "category_id": null,
+        "classification_policy_revision": null,
+        "classification_rule_id": null,
+        "classification_source": null,
+        "library_category": null
+       },
+       "final_target_path": "/downloads/review.mkv",
+       "items": [],
+       "legacy_transfer_providers": [],
+       "need_notify": true,
+       "need_rename": false,
+       "need_scrape": false,
+       "overwrite_mode": null,
+       "planning_input": {
+        "episodes_info": [],
+        "media_id": null,
+        "media_source": null,
+        "media_type": null,
+        "mediainfo": null,
+        "meta": null,
+        "need_notify": true,
+        "need_rename": true,
+        "need_scrape": false,
+        "options": {},
+        "overwrite_mode": null,
+        "preview": false,
+        "requested_transfer_type": "copy",
+        "schema_version": 1,
+        "source_fileitem": {
+         "basename": "review",
+         "extension": "mkv",
+         "modify_time": 1767225600.0,
+         "name": "review.mkv",
+         "path": "/downloads/review.mkv",
+         "size": 1024,
+         "storage": "local",
+         "type": "file"
+        },
+        "target_directory": null,
+        "target_path": null,
+        "target_storage": null
+       },
+       "pre_execution_cleanup_completed": false,
+       "preview": false,
+       "provider_invocation": null,
+       "rejection_error": "未识别到媒体信息",
+       "resolved_episodes_info": [],
+       "resolved_mediainfo": null,
+       "resolved_mediainfo_kind": null,
+       "resolved_meta": null,
+       "resolved_meta_kind": null,
+       "resolved_transfer_type": "copy",
+       "root_target_path": "/downloads/review.mkv",
+       "schema_version": 3,
+       "skip_reason": null,
+       "target_storage": "local"
+      },
+      "checkpoint_version": 3,
+      "created_at": "2026-08-27 09:00:00",
+      "execution_fingerprint": null,
+      "execution_payload": null,
+      "execution_state": "retry_wait",
+      "execution_version": null,
+      "heartbeat_at": null,
+      "id": 1,
+      "input_fingerprint": "5ed7d4fbafa997456b7a2731809a608dead1e444b85f0353741462831a2e401d",
+      "input_version": 1,
+      "last_error": null,
+      "lease_expires_at": null,
+      "lease_owner": null,
+      "lease_token": null,
+      "manual_identity_authorization": null,
+      "manual_review_revision": 1,
+      "planned_at": "2026-08-27 09:00:00",
+      "planning_input": {
+       "episodes_info": [],
+       "media_id": null,
+       "media_source": null,
+       "media_type": null,
+       "mediainfo": null,
+       "meta": null,
+       "need_notify": true,
+       "need_rename": true,
+       "need_scrape": false,
+       "options": {},
+       "overwrite_mode": null,
+       "preview": false,
+       "requested_transfer_type": "copy",
+       "schema_version": 1,
+       "source_fileitem": {
+        "basename": "review",
+        "extension": "mkv",
+        "modify_time": 1767225600.0,
+        "name": "review.mkv",
+        "path": "/downloads/review.mkv",
+        "size": 1024,
+        "storage": "local",
+        "type": "file"
+       },
+       "target_directory": null,
+       "target_path": null,
+       "target_storage": null
+      },
+      "retry_count": 0,
+      "retry_due_at": "2026-08-27 01:30:00.000000",
+      "retry_generation": 1,
+      "retry_reason": null,
+      "retry_requested_by": null,
+      "review_decision": "applied",
+      "review_reason": "已人工确认",
+      "reviewed_at": "2026-08-27 09:30:00",
+      "reviewed_by": "manager",
+      "settlement_revision": 0,
+      "src_path": "/downloads/review.mkv",
+      "state": "planned",
+      "storage": "local",
+      "task_id": "task-47",
+      "terminal_history_id": null,
+      "updated_at": "2026-08-27 09:30:00"
+     }
+    ],
+    "transfersettlementreceipt": []
+   }
+  },
+  {
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "path": "/transfer/tasks/task-47/manual-review",
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": {
+        "review_revision": 0,
+        "source": {
+         "path": "/downloads/review.mkv",
+         "storage": "local"
+        },
+        "state": "manual_review",
+        "step": {
+         "error": null,
+         "evidence": null,
+         "intent": {
+          "error": "未识别到媒体信息"
+         },
+         "kind": "reject",
+         "operation_id": "cf2ad8881b1c6ac0e76e683a91558122f3f525061a1c6fdb286c2d98388aa5c3"
+        },
+        "task_id": "task-47"
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "body": {
+       "decision": "not_applied",
+       "operation_id": "cf2ad8881b1c6ac0e76e683a91558122f3f525061a1c6fdb286c2d98388aa5c3",
+       "result_payload": {
+        "a": 1
+       }
+      },
+      "method": "POST",
+      "path": "/transfer/tasks/task-47/manual-review",
+      "user": "admin"
+     },
+     "response": {
+      "json": {
+       "data": {
+        "decision": "not_applied",
+        "operation_id": "cf2ad8881b1c6ac0e76e683a91558122f3f525061a1c6fdb286c2d98388aa5c3",
+        "review_revision": 1,
+        "state": "retry_wait",
+        "task_id": "task-47"
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/transfer/tasks/task-47/manual-review",
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": {
+        "review_revision": 1,
+        "source": {
+         "path": "/downloads/review.mkv",
+         "storage": "local"
+        },
+        "state": "retry_wait",
+        "step": {
+         "error": null,
+         "evidence": {
+          "a": 1
+         },
+         "intent": {
+          "error": "未识别到媒体信息"
+         },
+         "kind": "reject",
+         "operation_id": "cf2ad8881b1c6ac0e76e683a91558122f3f525061a1c6fdb286c2d98388aa5c3"
+        },
+        "task_id": "task-47"
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/transfer/tasks/manual-reviews",
+      "query": {
+       "page": "2",
+       "page_size": "1",
+       "state": "retry_wait"
+      },
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": {
+        "items": [],
+        "page": 2,
+        "page_size": 1,
+        "total": 1
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    }
+   ],
+   "name": "review_not_applied",
+   "seed": {
+    "transferexecutionstep": [
+     {
+      "attempt_count": 1,
+      "attempt_token": null,
+      "checkpoint_fingerprint": "ae295cebc1ddec21e4976ff78cf496b61499285c03050d4690129ea0ff92c499",
+      "completed_at": "2026-08-27 09:30:00",
+      "id": 1,
+      "intent_payload": {
+       "error": "未识别到媒体信息"
+      },
+      "intent_version": 1,
+      "kind": "reject",
+      "last_error": "   ",
+      "operation_id": "cf2ad8881b1c6ac0e76e683a91558122f3f525061a1c6fdb286c2d98388aa5c3",
+      "ordinal": 0,
+      "phase": "planning",
+      "prepared_at": "2026-08-27 09:30:00",
+      "result_payload": null,
+      "result_version": null,
+      "started_at": "2026-08-27 09:30:00",
+      "state": "manual_review",
+      "task_id": "task-47",
+      "updated_at": "2026-08-27 09:30:00"
+     }
+    ],
+    "transferhistory": [],
+    "transferpending": [
+     {
+      "attempt_count": 1,
+      "checkpoint_payload": {
+       "classification_snapshot": {
+        "category_id": null,
+        "classification_policy_revision": null,
+        "classification_rule_id": null,
+        "classification_source": null,
+        "library_category": null
+       },
+       "final_target_path": "/downloads/review.mkv",
+       "items": [],
+       "legacy_transfer_providers": [],
+       "need_notify": true,
+       "need_rename": false,
+       "need_scrape": false,
+       "overwrite_mode": null,
+       "planning_input": {
+        "episodes_info": [],
+        "media_id": null,
+        "media_source": null,
+        "media_type": null,
+        "mediainfo": null,
+        "meta": null,
+        "need_notify": true,
+        "need_rename": true,
+        "need_scrape": false,
+        "options": {},
+        "overwrite_mode": null,
+        "preview": false,
+        "requested_transfer_type": "copy",
+        "schema_version": 1,
+        "source_fileitem": {
+         "basename": "review",
+         "extension": "mkv",
+         "modify_time": 1767225600.0,
+         "name": "review.mkv",
+         "path": "/downloads/review.mkv",
+         "size": 1024,
+         "storage": "local",
+         "type": "file"
+        },
+        "target_directory": null,
+        "target_path": null,
+        "target_storage": null
+       },
+       "pre_execution_cleanup_completed": false,
+       "preview": false,
+       "provider_invocation": null,
+       "rejection_error": "未识别到媒体信息",
+       "resolved_episodes_info": [],
+       "resolved_mediainfo": null,
+       "resolved_mediainfo_kind": null,
+       "resolved_meta": null,
+       "resolved_meta_kind": null,
+       "resolved_transfer_type": "copy",
+       "root_target_path": "/downloads/review.mkv",
+       "schema_version": 3,
+       "skip_reason": null,
+       "target_storage": "local"
+      },
+      "checkpoint_version": 3,
+      "created_at": "2026-08-27 09:00:00",
+      "execution_fingerprint": null,
+      "execution_payload": null,
+      "execution_state": "manual_review",
+      "execution_version": null,
+      "heartbeat_at": null,
+      "id": 1,
+      "input_fingerprint": "5ed7d4fbafa997456b7a2731809a608dead1e444b85f0353741462831a2e401d",
+      "input_version": 1,
+      "last_error": "   ",
+      "lease_expires_at": null,
+      "lease_owner": null,
+      "lease_token": null,
+      "manual_identity_authorization": null,
+      "manual_review_revision": 0,
+      "planned_at": "2026-08-27 09:00:00",
+      "planning_input": {
+       "episodes_info": [],
+       "media_id": null,
+       "media_source": null,
+       "media_type": null,
+       "mediainfo": null,
+       "meta": null,
+       "need_notify": true,
+       "need_rename": true,
+       "need_scrape": false,
+       "options": {},
+       "overwrite_mode": null,
+       "preview": false,
+       "requested_transfer_type": "copy",
+       "schema_version": 1,
+       "source_fileitem": {
+        "basename": "review",
+        "extension": "mkv",
+        "modify_time": 1767225600.0,
+        "name": "review.mkv",
+        "path": "/downloads/review.mkv",
+        "size": 1024,
+        "storage": "local",
+        "type": "file"
+       },
+       "target_directory": null,
+       "target_path": null,
+       "target_storage": null
+      },
+      "retry_count": 0,
+      "retry_due_at": null,
+      "retry_generation": 0,
+      "retry_reason": null,
+      "retry_requested_by": null,
+      "review_decision": null,
+      "review_reason": null,
+      "reviewed_at": null,
+      "reviewed_by": null,
+      "settlement_revision": 0,
+      "src_path": "/downloads/review.mkv",
+      "state": "planned",
+      "storage": "local",
+      "task_id": "task-47",
+      "terminal_history_id": null,
+      "updated_at": "2026-08-27 09:30:00"
+     }
+    ],
+    "transfersettlementreceipt": []
+   },
+   "tables": {
+    "transferexecutionstep": [
+     {
+      "attempt_count": 1,
+      "attempt_token": null,
+      "checkpoint_fingerprint": "ae295cebc1ddec21e4976ff78cf496b61499285c03050d4690129ea0ff92c499",
+      "completed_at": "2026-08-27 09:30:00",
+      "id": 1,
+      "intent_payload": {
+       "error": "未识别到媒体信息"
+      },
+      "intent_version": 1,
+      "kind": "reject",
+      "last_error": "",
+      "operation_id": "cf2ad8881b1c6ac0e76e683a91558122f3f525061a1c6fdb286c2d98388aa5c3",
+      "ordinal": 0,
+      "phase": "planning",
+      "prepared_at": "2026-08-27 09:30:00",
+      "result_payload": {
+       "a": 1
+      },
+      "result_version": 1,
+      "started_at": "2026-08-27 09:30:00",
+      "state": "failed",
+      "task_id": "task-47",
+      "updated_at": "2026-08-27 09:30:00"
+     }
+    ],
+    "transferhistory": [],
+    "transferpending": [
+     {
+      "attempt_count": 1,
+      "checkpoint_payload": {
+       "classification_snapshot": {
+        "category_id": null,
+        "classification_policy_revision": null,
+        "classification_rule_id": null,
+        "classification_source": null,
+        "library_category": null
+       },
+       "final_target_path": "/downloads/review.mkv",
+       "items": [],
+       "legacy_transfer_providers": [],
+       "need_notify": true,
+       "need_rename": false,
+       "need_scrape": false,
+       "overwrite_mode": null,
+       "planning_input": {
+        "episodes_info": [],
+        "media_id": null,
+        "media_source": null,
+        "media_type": null,
+        "mediainfo": null,
+        "meta": null,
+        "need_notify": true,
+        "need_rename": true,
+        "need_scrape": false,
+        "options": {},
+        "overwrite_mode": null,
+        "preview": false,
+        "requested_transfer_type": "copy",
+        "schema_version": 1,
+        "source_fileitem": {
+         "basename": "review",
+         "extension": "mkv",
+         "modify_time": 1767225600.0,
+         "name": "review.mkv",
+         "path": "/downloads/review.mkv",
+         "size": 1024,
+         "storage": "local",
+         "type": "file"
+        },
+        "target_directory": null,
+        "target_path": null,
+        "target_storage": null
+       },
+       "pre_execution_cleanup_completed": false,
+       "preview": false,
+       "provider_invocation": null,
+       "rejection_error": "未识别到媒体信息",
+       "resolved_episodes_info": [],
+       "resolved_mediainfo": null,
+       "resolved_mediainfo_kind": null,
+       "resolved_meta": null,
+       "resolved_meta_kind": null,
+       "resolved_transfer_type": "copy",
+       "root_target_path": "/downloads/review.mkv",
+       "schema_version": 3,
+       "skip_reason": null,
+       "target_storage": "local"
+      },
+      "checkpoint_version": 3,
+      "created_at": "2026-08-27 09:00:00",
+      "execution_fingerprint": null,
+      "execution_payload": null,
+      "execution_state": "retry_wait",
+      "execution_version": null,
+      "heartbeat_at": null,
+      "id": 1,
+      "input_fingerprint": "5ed7d4fbafa997456b7a2731809a608dead1e444b85f0353741462831a2e401d",
+      "input_version": 1,
+      "last_error": "",
+      "lease_expires_at": null,
+      "lease_owner": null,
+      "lease_token": null,
+      "manual_identity_authorization": null,
+      "manual_review_revision": 1,
+      "planned_at": "2026-08-27 09:00:00",
+      "planning_input": {
+       "episodes_info": [],
+       "media_id": null,
+       "media_source": null,
+       "media_type": null,
+       "mediainfo": null,
+       "meta": null,
+       "need_notify": true,
+       "need_rename": true,
+       "need_scrape": false,
+       "options": {},
+       "overwrite_mode": null,
+       "preview": false,
+       "requested_transfer_type": "copy",
+       "schema_version": 1,
+       "source_fileitem": {
+        "basename": "review",
+        "extension": "mkv",
+        "modify_time": 1767225600.0,
+        "name": "review.mkv",
+        "path": "/downloads/review.mkv",
+        "size": 1024,
+        "storage": "local",
+        "type": "file"
+       },
+       "target_directory": null,
+       "target_path": null,
+       "target_storage": null
+      },
+      "retry_count": 0,
+      "retry_due_at": "2026-08-27 01:30:00.000000",
+      "retry_generation": 1,
+      "retry_reason": null,
+      "retry_requested_by": null,
+      "review_decision": "not_applied",
+      "review_reason": "",
+      "reviewed_at": "2026-08-27 09:30:00",
+      "reviewed_by": "admin",
+      "settlement_revision": 0,
+      "src_path": "/downloads/review.mkv",
+      "state": "planned",
+      "storage": "local",
+      "task_id": "task-47",
+      "terminal_history_id": null,
+      "updated_at": "2026-08-27 09:30:00"
+     }
+    ],
+    "transfersettlementreceipt": []
+   }
+  },
+  {
+   "exchanges": [
+    {
+     "request": {
+      "body": {},
+      "method": "POST",
+      "path": "/transfer/tasks/task-47/manual-review/discard",
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": [
+        {
+         "error_type": "missing",
+         "location": [
+          "body",
+          "operation_id"
+         ],
+         "message": "Field required"
+        }
+       ],
+       "message": "请求参数不正确",
+       "success": false
+      },
+      "status": 422
+     }
+    },
+    {
+     "request": {
+      "body": {
+       "operation_id": "cf2ad8881b1c6ac0e76e683a91558122f3f525061a1c6fdb286c2d98388aa5c3",
+       "reason": "因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因因",
+       "x": 1
+      },
+      "method": "POST",
+      "path": "/transfer/tasks/task-47/manual-review/discard",
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": [
+        {
+         "error_type": "string_too_long",
+         "location": [
+          "body",
+          "reason"
+         ],
+         "message": "String should have at most 2000 characters"
+        },
+        {
+         "error_type": "extra_forbidden",
+         "location": [
+          "body",
+          "x"
+         ],
+         "message": "Extra inputs are not permitted"
+        }
+       ],
+       "message": "请求参数不正确",
+       "success": false
+      },
+      "status": 422
+     }
+    },
+    {
+     "request": {
+      "body": {
+       "operation_id": "cf2ad8881b1c6ac0e76e683a91558122f3f525061a1c6fdb286c2d98388aa5c3",
+       "reason": null
+      },
+      "method": "POST",
+      "path": "/transfer/tasks/task-47/manual-review/discard",
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": [
+        {
+         "error_type": "string_type",
+         "location": [
+          "body",
+          "reason"
+         ],
+         "message": "Input should be a valid string"
+        }
+       ],
+       "message": "请求参数不正确",
+       "success": false
+      },
+      "status": 422
+     }
+    },
+    {
+     "request": {
+      "body": {
+       "operation_id": "e43b24dec2de440163636dd9f28c853152901a2c14504c8eec54753403c1ec95"
+      },
+      "method": "POST",
+      "path": "/transfer/tasks/task-47/manual-review/discard",
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": {
+        "discarded": false,
+        "message": "复核步骤已变化，请刷新后重试",
+        "operation_id": "e43b24dec2de440163636dd9f28c853152901a2c14504c8eec54753403c1ec95",
+        "task_id": "task-47"
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "body": {
+       "operation_id": "cf2ad8881b1c6ac0e76e683a91558122f3f525061a1c6fdb286c2d98388aa5c3"
+      },
+      "method": "POST",
+      "path": "/transfer/tasks/task-47/manual-review/discard",
+      "user": "viewer"
+     },
+     "response": {
+      "json": {
+       "data": null,
+       "message": "用户权限不足",
+       "success": false
+      },
+      "status": 403
+     }
+    },
+    {
+     "request": {
+      "body": {
+       "operation_id": " cf2ad8881b1c6ac0e76e683a91558122f3f525061a1c6fdb286c2d98388aa5c3 ",
+       "reason": " 放弃 "
+      },
+      "method": "POST",
+      "path": "/transfer/tasks/task-47/manual-review/discard",
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": {
+        "discarded": true,
+        "message": "已放弃整理任务；未修改任何文件",
+        "operation_id": "cf2ad8881b1c6ac0e76e683a91558122f3f525061a1c6fdb286c2d98388aa5c3",
+        "task_id": "task-47"
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/transfer/tasks/task-47/manual-review",
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": null,
+       "message": "人工复核任务不存在",
+       "success": false
+      },
+      "status": 404
+     }
+    },
+    {
+     "request": {
+      "body": {
+       "operation_id": "cf2ad8881b1c6ac0e76e683a91558122f3f525061a1c6fdb286c2d98388aa5c3"
+      },
+      "method": "POST",
+      "path": "/transfer/tasks/task-47/manual-review/discard",
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": {
+        "discarded": true,
+        "message": "整理任务已被清理",
+        "operation_id": "cf2ad8881b1c6ac0e76e683a91558122f3f525061a1c6fdb286c2d98388aa5c3",
+        "task_id": "task-47"
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/transfer/tasks/manual-reviews",
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": {
+        "items": [],
+        "page": 1,
+        "page_size": 30,
+        "total": 0
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    }
+   ],
+   "name": "review_discard",
+   "seed": {
+    "transferexecutionstep": [
+     {
+      "attempt_count": 1,
+      "attempt_token": null,
+      "checkpoint_fingerprint": "ae295cebc1ddec21e4976ff78cf496b61499285c03050d4690129ea0ff92c499",
+      "completed_at": "2026-08-27 09:30:00",
+      "id": 1,
+      "intent_payload": {
+       "error": "未识别到媒体信息"
+      },
+      "intent_version": 1,
+      "kind": "reject",
+      "last_error": "外部结果未知",
+      "operation_id": "cf2ad8881b1c6ac0e76e683a91558122f3f525061a1c6fdb286c2d98388aa5c3",
+      "ordinal": 0,
+      "phase": "planning",
+      "prepared_at": "2026-08-27 09:30:00",
+      "result_payload": null,
+      "result_version": null,
+      "started_at": "2026-08-27 09:30:00",
+      "state": "manual_review",
+      "task_id": "task-47",
+      "updated_at": "2026-08-27 09:30:00"
+     }
+    ],
+    "transferhistory": [],
+    "transferpending": [
+     {
+      "attempt_count": 1,
+      "checkpoint_payload": {
+       "classification_snapshot": {
+        "category_id": null,
+        "classification_policy_revision": null,
+        "classification_rule_id": null,
+        "classification_source": null,
+        "library_category": null
+       },
+       "final_target_path": "/downloads/review.mkv",
+       "items": [],
+       "legacy_transfer_providers": [],
+       "need_notify": true,
+       "need_rename": false,
+       "need_scrape": false,
+       "overwrite_mode": null,
+       "planning_input": {
+        "episodes_info": [],
+        "media_id": null,
+        "media_source": null,
+        "media_type": null,
+        "mediainfo": null,
+        "meta": null,
+        "need_notify": true,
+        "need_rename": true,
+        "need_scrape": false,
+        "options": {},
+        "overwrite_mode": null,
+        "preview": false,
+        "requested_transfer_type": "copy",
+        "schema_version": 1,
+        "source_fileitem": {
+         "basename": "review",
+         "extension": "mkv",
+         "modify_time": 1767225600.0,
+         "name": "review.mkv",
+         "path": "/downloads/review.mkv",
+         "size": 1024,
+         "storage": "local",
+         "type": "file"
+        },
+        "target_directory": null,
+        "target_path": null,
+        "target_storage": null
+       },
+       "pre_execution_cleanup_completed": false,
+       "preview": false,
+       "provider_invocation": null,
+       "rejection_error": "未识别到媒体信息",
+       "resolved_episodes_info": [],
+       "resolved_mediainfo": null,
+       "resolved_mediainfo_kind": null,
+       "resolved_meta": null,
+       "resolved_meta_kind": null,
+       "resolved_transfer_type": "copy",
+       "root_target_path": "/downloads/review.mkv",
+       "schema_version": 3,
+       "skip_reason": null,
+       "target_storage": "local"
+      },
+      "checkpoint_version": 3,
+      "created_at": "2026-08-27 09:00:00",
+      "execution_fingerprint": null,
+      "execution_payload": null,
+      "execution_state": "manual_review",
+      "execution_version": null,
+      "heartbeat_at": null,
+      "id": 1,
+      "input_fingerprint": "5ed7d4fbafa997456b7a2731809a608dead1e444b85f0353741462831a2e401d",
+      "input_version": 1,
+      "last_error": "外部结果未知",
+      "lease_expires_at": null,
+      "lease_owner": null,
+      "lease_token": null,
+      "manual_identity_authorization": null,
+      "manual_review_revision": 0,
+      "planned_at": "2026-08-27 09:00:00",
+      "planning_input": {
+       "episodes_info": [],
+       "media_id": null,
+       "media_source": null,
+       "media_type": null,
+       "mediainfo": null,
+       "meta": null,
+       "need_notify": true,
+       "need_rename": true,
+       "need_scrape": false,
+       "options": {},
+       "overwrite_mode": null,
+       "preview": false,
+       "requested_transfer_type": "copy",
+       "schema_version": 1,
+       "source_fileitem": {
+        "basename": "review",
+        "extension": "mkv",
+        "modify_time": 1767225600.0,
+        "name": "review.mkv",
+        "path": "/downloads/review.mkv",
+        "size": 1024,
+        "storage": "local",
+        "type": "file"
+       },
+       "target_directory": null,
+       "target_path": null,
+       "target_storage": null
+      },
+      "retry_count": 0,
+      "retry_due_at": null,
+      "retry_generation": 0,
+      "retry_reason": null,
+      "retry_requested_by": null,
+      "review_decision": null,
+      "review_reason": null,
+      "reviewed_at": null,
+      "reviewed_by": null,
+      "settlement_revision": 0,
+      "src_path": "/downloads/review.mkv",
+      "state": "planned",
+      "storage": "local",
+      "task_id": "task-47",
+      "terminal_history_id": null,
+      "updated_at": "2026-08-27 09:30:00"
+     }
+    ],
+    "transfersettlementreceipt": []
+   },
+   "tables": {
+    "transferexecutionstep": [],
+    "transferhistory": [],
+    "transferpending": [],
+    "transfersettlementreceipt": []
+   }
+  },
+  {
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "path": "/transfer/tasks/manual-reviews",
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": {
+        "items": [
+         {
+          "review_revision": 0,
+          "source": {
+           "path": "/downloads/review.mkv",
+           "storage": "local"
+          },
+          "state": "manual_review",
+          "step": {
+           "error": "意外异常：boom",
+           "evidence": null,
+           "intent": {
+            "source": {
+             "path": "/downloads/review.mkv",
+             "storage": "local"
+            }
+           },
+           "kind": "unhandled_execution_review",
+           "operation_id": "921340b0db44938602b26d3aa26ecb422dd4cf697b87444a059ffc5d7e3ec538"
+          },
+          "task_id": "task-47"
+         }
+        ],
+        "page": 1,
+        "page_size": 30,
+        "total": 1
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "body": {
+       "decision": "applied",
+       "operation_id": "921340b0db44938602b26d3aa26ecb422dd4cf697b87444a059ffc5d7e3ec538",
+       "result_payload": {}
+      },
+      "method": "POST",
+      "path": "/transfer/tasks/task-47/manual-review",
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": null,
+       "message": "整理任务状态已变化，请刷新后重试",
+       "success": false
+      },
+      "status": 409
+     }
+    },
+    {
+     "request": {
+      "body": {
+       "decision": "not_applied",
+       "operation_id": "921340b0db44938602b26d3aa26ecb422dd4cf697b87444a059ffc5d7e3ec538",
+       "reason": "未执行"
+      },
+      "method": "POST",
+      "path": "/transfer/tasks/task-47/manual-review",
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": {
+        "decision": "not_applied",
+        "operation_id": "921340b0db44938602b26d3aa26ecb422dd4cf697b87444a059ffc5d7e3ec538",
+        "review_revision": 1,
+        "state": "retry_wait",
+        "task_id": "task-47"
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/transfer/tasks/manual-reviews",
+      "query": {
+       "state": "retry_wait"
+      },
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": {
+        "items": [
+         {
+          "review_revision": 1,
+          "source": {
+           "path": "/downloads/review.mkv",
+           "storage": "local"
+          },
+          "state": "retry_wait",
+          "step": {
+           "error": "未执行",
+           "evidence": null,
+           "intent": {
+            "source": {
+             "path": "/downloads/review.mkv",
+             "storage": "local"
+            }
+           },
+           "kind": "unhandled_execution_review",
+           "operation_id": "921340b0db44938602b26d3aa26ecb422dd4cf697b87444a059ffc5d7e3ec538"
+          },
+          "task_id": "task-47"
+         }
+        ],
+        "page": 1,
+        "page_size": 30,
+        "total": 1
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    }
+   ],
+   "name": "review_isolated",
+   "seed": {
+    "transferexecutionstep": [
+     {
+      "attempt_count": 0,
+      "attempt_token": null,
+      "checkpoint_fingerprint": "5ed7d4fbafa997456b7a2731809a608dead1e444b85f0353741462831a2e401d",
+      "completed_at": null,
+      "id": 1,
+      "intent_payload": {
+       "source": {
+        "path": "/downloads/review.mkv",
+        "storage": "local"
+       }
+      },
+      "intent_version": 1,
+      "kind": "unhandled_execution_review",
+      "last_error": "意外异常：boom",
+      "operation_id": "921340b0db44938602b26d3aa26ecb422dd4cf697b87444a059ffc5d7e3ec538",
+      "ordinal": 2147483646,
+      "phase": "review",
+      "prepared_at": "2026-08-27 09:30:00",
+      "result_payload": null,
+      "result_version": null,
+      "started_at": null,
+      "state": "manual_review",
+      "task_id": "task-47",
+      "updated_at": "2026-08-27 09:30:00"
+     }
+    ],
+    "transferhistory": [],
+    "transferpending": [
+     {
+      "attempt_count": 1,
+      "checkpoint_payload": {
+       "classification_snapshot": {
+        "category_id": null,
+        "classification_policy_revision": null,
+        "classification_rule_id": null,
+        "classification_source": null,
+        "library_category": null
+       },
+       "final_target_path": "/downloads/review.mkv",
+       "items": [],
+       "legacy_transfer_providers": [],
+       "need_notify": true,
+       "need_rename": false,
+       "need_scrape": false,
+       "overwrite_mode": null,
+       "planning_input": {
+        "episodes_info": [],
+        "media_id": null,
+        "media_source": null,
+        "media_type": null,
+        "mediainfo": null,
+        "meta": null,
+        "need_notify": true,
+        "need_rename": true,
+        "need_scrape": false,
+        "options": {},
+        "overwrite_mode": null,
+        "preview": false,
+        "requested_transfer_type": "copy",
+        "schema_version": 1,
+        "source_fileitem": {
+         "basename": "review",
+         "extension": "mkv",
+         "modify_time": 1767225600.0,
+         "name": "review.mkv",
+         "path": "/downloads/review.mkv",
+         "size": 1024,
+         "storage": "local",
+         "type": "file"
+        },
+        "target_directory": null,
+        "target_path": null,
+        "target_storage": null
+       },
+       "pre_execution_cleanup_completed": false,
+       "preview": false,
+       "provider_invocation": null,
+       "rejection_error": "未识别到媒体信息",
+       "resolved_episodes_info": [],
+       "resolved_mediainfo": null,
+       "resolved_mediainfo_kind": null,
+       "resolved_meta": null,
+       "resolved_meta_kind": null,
+       "resolved_transfer_type": "copy",
+       "root_target_path": "/downloads/review.mkv",
+       "schema_version": 3,
+       "skip_reason": null,
+       "target_storage": "local"
+      },
+      "checkpoint_version": 3,
+      "created_at": "2026-08-27 09:00:00",
+      "execution_fingerprint": null,
+      "execution_payload": null,
+      "execution_state": "manual_review",
+      "execution_version": null,
+      "heartbeat_at": null,
+      "id": 1,
+      "input_fingerprint": "5ed7d4fbafa997456b7a2731809a608dead1e444b85f0353741462831a2e401d",
+      "input_version": 1,
+      "last_error": "意外异常：boom",
+      "lease_expires_at": null,
+      "lease_owner": null,
+      "lease_token": null,
+      "manual_identity_authorization": null,
+      "manual_review_revision": 0,
+      "planned_at": "2026-08-27 09:00:00",
+      "planning_input": {
+       "episodes_info": [],
+       "media_id": null,
+       "media_source": null,
+       "media_type": null,
+       "mediainfo": null,
+       "meta": null,
+       "need_notify": true,
+       "need_rename": true,
+       "need_scrape": false,
+       "options": {},
+       "overwrite_mode": null,
+       "preview": false,
+       "requested_transfer_type": "copy",
+       "schema_version": 1,
+       "source_fileitem": {
+        "basename": "review",
+        "extension": "mkv",
+        "modify_time": 1767225600.0,
+        "name": "review.mkv",
+        "path": "/downloads/review.mkv",
+        "size": 1024,
+        "storage": "local",
+        "type": "file"
+       },
+       "target_directory": null,
+       "target_path": null,
+       "target_storage": null
+      },
+      "retry_count": 1,
+      "retry_due_at": null,
+      "retry_generation": 0,
+      "retry_reason": null,
+      "retry_requested_by": null,
+      "review_decision": null,
+      "review_reason": null,
+      "reviewed_at": null,
+      "reviewed_by": null,
+      "settlement_revision": 0,
+      "src_path": "/downloads/review.mkv",
+      "state": "planned",
+      "storage": "local",
+      "task_id": "task-47",
+      "terminal_history_id": null,
+      "updated_at": "2026-08-27 09:30:00"
+     }
+    ],
+    "transfersettlementreceipt": []
+   },
+   "tables": {
+    "transferexecutionstep": [
+     {
+      "attempt_count": 0,
+      "attempt_token": null,
+      "checkpoint_fingerprint": "5ed7d4fbafa997456b7a2731809a608dead1e444b85f0353741462831a2e401d",
+      "completed_at": "2026-08-27 09:30:00",
+      "id": 1,
+      "intent_payload": {
+       "source": {
+        "path": "/downloads/review.mkv",
+        "storage": "local"
+       }
+      },
+      "intent_version": 1,
+      "kind": "unhandled_execution_review",
+      "last_error": "未执行",
+      "operation_id": "921340b0db44938602b26d3aa26ecb422dd4cf697b87444a059ffc5d7e3ec538",
+      "ordinal": 2147483646,
+      "phase": "review",
+      "prepared_at": "2026-08-27 09:30:00",
+      "result_payload": null,
+      "result_version": null,
+      "started_at": null,
+      "state": "failed",
+      "task_id": "task-47",
+      "updated_at": "2026-08-27 09:30:00"
+     }
+    ],
+    "transferhistory": [],
+    "transferpending": [
+     {
+      "attempt_count": 1,
+      "checkpoint_payload": {
+       "classification_snapshot": {
+        "category_id": null,
+        "classification_policy_revision": null,
+        "classification_rule_id": null,
+        "classification_source": null,
+        "library_category": null
+       },
+       "final_target_path": "/downloads/review.mkv",
+       "items": [],
+       "legacy_transfer_providers": [],
+       "need_notify": true,
+       "need_rename": false,
+       "need_scrape": false,
+       "overwrite_mode": null,
+       "planning_input": {
+        "episodes_info": [],
+        "media_id": null,
+        "media_source": null,
+        "media_type": null,
+        "mediainfo": null,
+        "meta": null,
+        "need_notify": true,
+        "need_rename": true,
+        "need_scrape": false,
+        "options": {},
+        "overwrite_mode": null,
+        "preview": false,
+        "requested_transfer_type": "copy",
+        "schema_version": 1,
+        "source_fileitem": {
+         "basename": "review",
+         "extension": "mkv",
+         "modify_time": 1767225600.0,
+         "name": "review.mkv",
+         "path": "/downloads/review.mkv",
+         "size": 1024,
+         "storage": "local",
+         "type": "file"
+        },
+        "target_directory": null,
+        "target_path": null,
+        "target_storage": null
+       },
+       "pre_execution_cleanup_completed": false,
+       "preview": false,
+       "provider_invocation": null,
+       "rejection_error": "未识别到媒体信息",
+       "resolved_episodes_info": [],
+       "resolved_mediainfo": null,
+       "resolved_mediainfo_kind": null,
+       "resolved_meta": null,
+       "resolved_meta_kind": null,
+       "resolved_transfer_type": "copy",
+       "root_target_path": "/downloads/review.mkv",
+       "schema_version": 3,
+       "skip_reason": null,
+       "target_storage": "local"
+      },
+      "checkpoint_version": 3,
+      "created_at": "2026-08-27 09:00:00",
+      "execution_fingerprint": null,
+      "execution_payload": null,
+      "execution_state": "retry_wait",
+      "execution_version": null,
+      "heartbeat_at": null,
+      "id": 1,
+      "input_fingerprint": "5ed7d4fbafa997456b7a2731809a608dead1e444b85f0353741462831a2e401d",
+      "input_version": 1,
+      "last_error": "未执行",
+      "lease_expires_at": null,
+      "lease_owner": null,
+      "lease_token": null,
+      "manual_identity_authorization": null,
+      "manual_review_revision": 1,
+      "planned_at": "2026-08-27 09:00:00",
+      "planning_input": {
+       "episodes_info": [],
+       "media_id": null,
+       "media_source": null,
+       "media_type": null,
+       "mediainfo": null,
+       "meta": null,
+       "need_notify": true,
+       "need_rename": true,
+       "need_scrape": false,
+       "options": {},
+       "overwrite_mode": null,
+       "preview": false,
+       "requested_transfer_type": "copy",
+       "schema_version": 1,
+       "source_fileitem": {
+        "basename": "review",
+        "extension": "mkv",
+        "modify_time": 1767225600.0,
+        "name": "review.mkv",
+        "path": "/downloads/review.mkv",
+        "size": 1024,
+        "storage": "local",
+        "type": "file"
+       },
+       "target_directory": null,
+       "target_path": null,
+       "target_storage": null
+      },
+      "retry_count": 1,
+      "retry_due_at": "2026-08-27 01:30:00.000000",
+      "retry_generation": 1,
+      "retry_reason": null,
+      "retry_requested_by": null,
+      "review_decision": "not_applied",
+      "review_reason": "未执行",
+      "reviewed_at": "2026-08-27 09:30:00",
+      "reviewed_by": "manager",
+      "settlement_revision": 0,
+      "src_path": "/downloads/review.mkv",
+      "state": "planned",
+      "storage": "local",
+      "task_id": "task-47",
+      "terminal_history_id": null,
+      "updated_at": "2026-08-27 09:30:00"
+     }
+    ],
+    "transfersettlementreceipt": []
+   }
+  },
+  {
+   "exchanges": [
+    {
+     "request": {
+      "body": {},
+      "method": "POST",
+      "path": "/transfer/manual/history",
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": {
+        "history_count": 0,
+        "reorganize": false
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "body": {
+       "logid": 1
+      },
+      "method": "POST",
+      "path": "/transfer/manual/history",
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": {
+        "history_count": 1,
+        "reorganize": true
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "body": {
+       "logid": "2"
+      },
+      "method": "POST",
+      "path": "/transfer/manual/history",
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": {
+        "history_count": 1,
+        "reorganize": true
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "body": {
+       "logids": [
+        1,
+        2
+       ]
+      },
+      "method": "POST",
+      "path": "/transfer/manual/history",
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": {
+        "history_count": 2,
+        "reorganize": true
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "body": {
+       "logids": [
+        2,
+        99
+       ]
+      },
+      "method": "POST",
+      "path": "/transfer/manual/history",
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": null,
+       "message": "整理记录不存在，ID：99",
+       "success": false
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "body": {
+       "logid": 4
+      },
+      "method": "POST",
+      "path": "/transfer/manual/history",
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": null,
+       "message": "整理记录缺少文件项，ID：4",
+       "success": false
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "body": {
+       "logid": 3
+      },
+      "method": "POST",
+      "path": "/transfer/manual/history",
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": {
+        "history_count": 0,
+        "reorganize": false
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "body": {
+       "fileitem": {
+        "name": "downloads",
+        "path": "/downloads",
+        "storage": "local",
+        "type": "dir"
+       },
+       "logid": 0
+      },
+      "method": "POST",
+      "path": "/transfer/manual/history",
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": {
+        "history_count": 3,
+        "reorganize": true
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "body": {
+       "fileitem": {
+        "name": "A.mkv",
+        "path": "/downloads/a/A.mkv",
+        "storage": "local",
+        "type": "file"
+       },
+       "fileitems": [
+        {
+         "path": "/downloads/b/B.mkv",
+         "type": "file"
+        },
+        {
+         "name": "B.mkv",
+         "path": "/downloads/b/B.mkv",
+         "storage": "local",
+         "type": "file"
+        },
+        {
+         "path": ""
+        }
+       ]
+      },
+      "method": "POST",
+      "path": "/transfer/manual/history",
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": {
+        "history_count": 1,
+        "reorganize": true
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "body": {
+       "fileitem": {
+        "name": "media",
+        "path": "/media",
+        "storage": "local",
+        "type": "dir"
+       },
+       "fileitems": []
+      },
+      "method": "POST",
+      "path": "/transfer/manual/history",
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": {
+        "history_count": 1,
+        "reorganize": true
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "body": {
+       "fileitem": {
+        "name": "A.mkv",
+        "path": "/media/A/A.mkv",
+        "storage": "local",
+        "type": "file"
+       }
+      },
+      "method": "POST",
+      "path": "/transfer/manual/history",
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": {
+        "history_count": 1,
+        "reorganize": true
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "body": {
+       "fileitem": {
+        "name": "B.mkv",
+        "path": "/media/B/B.mkv",
+        "storage": "local",
+        "type": "file"
+       }
+      },
+      "method": "POST",
+      "path": "/transfer/manual/history",
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": {
+        "history_count": 0,
+        "reorganize": false
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "body": {
+       "logid": 2,
+       "logids": []
+      },
+      "method": "POST",
+      "path": "/transfer/manual/history",
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": {
+        "history_count": 1,
+        "reorganize": true
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "body": {
+       "fileitem": 1,
+       "fileitems": [
+        null,
+        2,
+        {
+         "size": "z"
+        }
+       ],
+       "logid": "y",
+       "logids": "x",
+       "media_source": "nowhere",
+       "scrape": "maybe",
+       "season": "s",
+       "skip_success": null,
+       "target_path": 5,
+       "unknown": 1
+      },
+      "method": "POST",
+      "path": "/transfer/manual/history",
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": [
+        {
+         "error_type": "model_attributes_type",
+         "location": [
+          "body",
+          "fileitem"
+         ],
+         "message": "Input should be a valid dictionary or object to extract fields from"
+        },
+        {
+         "error_type": "model_attributes_type",
+         "location": [
+          "body",
+          "fileitems",
+          0
+         ],
+         "message": "Input should be a valid dictionary or object to extract fields from"
+        },
+        {
+         "error_type": "model_attributes_type",
+         "location": [
+          "body",
+          "fileitems",
+          1
+         ],
+         "message": "Input should be a valid dictionary or object to extract fields from"
+        },
+        {
+         "error_type": "int_parsing",
+         "location": [
+          "body",
+          "fileitems",
+          2,
+          "size"
+         ],
+         "message": "Input should be a valid integer, unable to parse string as an integer"
+        },
+        {
+         "error_type": "int_parsing",
+         "location": [
+          "body",
+          "logid"
+         ],
+         "message": "Input should be a valid integer, unable to parse string as an integer"
+        },
+        {
+         "error_type": "list_type",
+         "location": [
+          "body",
+          "logids"
+         ],
+         "message": "Input should be a valid list"
+        },
+        {
+         "error_type": "string_type",
+         "location": [
+          "body",
+          "target_path"
+         ],
+         "message": "Input should be a valid string"
+        },
+        {
+         "error_type": "int_parsing",
+         "location": [
+          "body",
+          "season"
+         ],
+         "message": "Input should be a valid integer, unable to parse string as an integer"
+        },
+        {
+         "error_type": "bool_parsing",
+         "location": [
+          "body",
+          "scrape"
+         ],
+         "message": "Input should be a valid boolean, unable to interpret input"
+        },
+        {
+         "error_type": "bool_type",
+         "location": [
+          "body",
+          "skip_success"
+         ],
+         "message": "Input should be a valid boolean"
+        }
+       ],
+       "message": "请求参数不正确",
+       "success": false
+      },
+      "status": 422
+     }
+    },
+    {
+     "request": {
+      "body": {
+       "media_source": "themoviedb"
+      },
+      "method": "POST",
+      "path": "/transfer/manual/history",
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": [
+        {
+         "error_type": "value_error",
+         "location": [
+          "body"
+         ],
+         "message": "Value error, media_source 和 media_id 必须同时提供"
+        }
+       ],
+       "message": "请求参数不正确",
+       "success": false
+      },
+      "status": 422
+     }
+    },
+    {
+     "request": {
+      "body": {
+       "media_id": "0",
+       "media_source": "themoviedb"
+      },
+      "method": "POST",
+      "path": "/transfer/manual/history",
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": [
+        {
+         "error_type": "value_error",
+         "location": [
+          "body"
+         ],
+         "message": "Value error, media_id 不能为 0"
+        }
+       ],
+       "message": "请求参数不正确",
+       "success": false
+      },
+      "status": 422
+     }
+    },
+    {
+     "request": {
+      "body": {
+       "logid": 2,
+       "media_id": "100",
+       "source": "themoviedb"
+      },
+      "method": "POST",
+      "path": "/transfer/manual/history",
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": {
+        "history_count": 1,
+        "reorganize": true
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "body": {
+       "logid": 2,
+       "media_id": "100",
+       "source": "nowhere"
+      },
+      "method": "POST",
+      "path": "/transfer/manual/history",
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": {
+        "history_count": 1,
+        "reorganize": true
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "body": {
+       "logid": 1
+      },
+      "method": "POST",
+      "path": "/transfer/manual/history",
+      "user": "viewer"
+     },
+     "response": {
+      "json": {
+       "data": null,
+       "message": "用户权限不足",
+       "success": false
+      },
+      "status": 403
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/transfer/manual/history",
+      "raw": "[1]",
+      "user": "manager"
+     },
+     "response": {
+      "json": {
+       "data": [
+        {
+         "error_type": "model_attributes_type",
+         "location": [
+          "body"
+         ],
+         "message": "Input should be a valid dictionary or object to extract fields from"
+        }
+       ],
+       "message": "请求参数不正确",
+       "success": false
+      },
+      "status": 422
+     }
+    }
+   ],
+   "name": "manual_history",
+   "seed": {
+    "transferexecutionstep": [],
+    "transferhistory": [
+     {
+      "auto_paused": false,
+      "category": null,
+      "classification_policy_revision": null,
+      "classification_rule_id": null,
+      "classification_source": null,
+      "cleanup_error": null,
+      "cleanup_status": null,
+      "date": "2026-08-27 09:30:00",
+      "dest": "/media/A/A.mkv",
+      "dest_fileitem": {
+       "name": "A.mkv",
+       "path": "/media/A/A.mkv",
+       "storage": "local",
+       "type": "file"
+      },
+      "dest_storage": "local",
+      "download_hash": null,
+      "downloader": null,
+      "episode_group": null,
+      "episodes": null,
+      "errmsg": null,
+      "failure_stage": null,
+      "files": [],
+      "id": 1,
+      "image": null,
+      "media_category_id": null,
+      "media_id": null,
+      "media_source": null,
+      "mode": "move",
+      "origin": null,
+      "recovery_action": null,
+      "registration": null,
+      "retry_count": null,
+      "seasons": null,
+      "src": "/downloads/a/A.mkv",
+      "src_fileitem": {
+       "name": "A.mkv",
+       "path": "/downloads/a/A.mkv",
+       "storage": "local",
+       "type": "file"
+      },
+      "src_storage": "local",
+      "status": true,
+      "title": "A.mkv",
+      "transfer_settlement_revision": null,
+      "transfer_task_id": null,
+      "type": null,
+      "year": null
+     },
+     {
+      "auto_paused": false,
+      "category": null,
+      "classification_policy_revision": null,
+      "classification_rule_id": null,
+      "classification_source": null,
+      "cleanup_error": null,
+      "cleanup_status": null,
+      "date": "2026-08-27 09:30:00",
+      "dest": "/media/B/B.mkv",
+      "dest_fileitem": {
+       "name": "B.mkv",
+       "path": "/media/B/B.mkv",
+       "storage": "local",
+       "type": "file"
+      },
+      "dest_storage": "local",
+      "download_hash": null,
+      "downloader": null,
+      "episode_group": null,
+      "episodes": null,
+      "errmsg": null,
+      "failure_stage": null,
+      "files": [],
+      "id": 2,
+      "image": null,
+      "media_category_id": null,
+      "media_id": null,
+      "media_source": null,
+      "mode": "copy",
+      "origin": null,
+      "recovery_action": null,
+      "registration": null,
+      "retry_count": null,
+      "seasons": null,
+      "src": "/downloads/b/B.mkv",
+      "src_fileitem": {
+       "name": "B.mkv",
+       "path": "/downloads/b/B.mkv",
+       "storage": "local",
+       "type": "file"
+      },
+      "src_storage": "local",
+      "status": true,
+      "title": "B.mkv",
+      "transfer_settlement_revision": null,
+      "transfer_task_id": null,
+      "type": null,
+      "year": null
+     },
+     {
+      "auto_paused": false,
+      "category": null,
+      "classification_policy_revision": null,
+      "classification_rule_id": null,
+      "classification_source": null,
+      "cleanup_error": null,
+      "cleanup_status": null,
+      "date": "2026-08-27 09:30:00",
+      "dest": null,
+      "dest_fileitem": null,
+      "dest_storage": null,
+      "download_hash": null,
+      "downloader": null,
+      "episode_group": null,
+      "episodes": null,
+      "errmsg": null,
+      "failure_stage": null,
+      "files": [],
+      "id": 3,
+      "image": null,
+      "media_category_id": null,
+      "media_id": null,
+      "media_source": null,
+      "mode": "copy",
+      "origin": null,
+      "recovery_action": null,
+      "registration": null,
+      "retry_count": null,
+      "seasons": null,
+      "src": "/downloads/c/C.mkv",
+      "src_fileitem": {
+       "name": "C.mkv",
+       "path": "/downloads/c/C.mkv",
+       "storage": "local",
+       "type": "file"
+      },
+      "src_storage": "local",
+      "status": false,
+      "title": "C.mkv",
+      "transfer_settlement_revision": null,
+      "transfer_task_id": null,
+      "type": null,
+      "year": null
+     },
+     {
+      "auto_paused": false,
+      "category": null,
+      "classification_policy_revision": null,
+      "classification_rule_id": null,
+      "classification_source": null,
+      "cleanup_error": null,
+      "cleanup_status": null,
+      "date": "2026-08-27 09:30:00",
+      "dest": "/media/D/D.mkv",
+      "dest_fileitem": {
+       "name": "D.mkv",
+       "path": "/media/D/D.mkv",
+       "storage": "local",
+       "type": "file"
+      },
+      "dest_storage": "local",
+      "download_hash": null,
+      "downloader": null,
+      "episode_group": null,
+      "episodes": null,
+      "errmsg": null,
+      "failure_stage": null,
+      "files": [],
+      "id": 4,
+      "image": null,
+      "media_category_id": null,
+      "media_id": null,
+      "media_source": null,
+      "mode": "copy",
+      "origin": null,
+      "recovery_action": null,
+      "registration": null,
+      "retry_count": null,
+      "seasons": null,
+      "src": "/downloads/d/D.mkv",
+      "src_fileitem": null,
+      "src_storage": "local",
+      "status": true,
+      "title": "D.mkv",
+      "transfer_settlement_revision": null,
+      "transfer_task_id": null,
+      "type": null,
+      "year": null
+     }
+    ],
+    "transferpending": [],
+    "transfersettlementreceipt": []
+   },
+   "tables": {
+    "transferexecutionstep": [],
+    "transferhistory": [
+     {
+      "auto_paused": false,
+      "category": null,
+      "classification_policy_revision": null,
+      "classification_rule_id": null,
+      "classification_source": null,
+      "cleanup_error": null,
+      "cleanup_status": null,
+      "date": "2026-08-27 09:30:00",
+      "dest": "/media/A/A.mkv",
+      "dest_fileitem": {
+       "name": "A.mkv",
+       "path": "/media/A/A.mkv",
+       "storage": "local",
+       "type": "file"
+      },
+      "dest_storage": "local",
+      "download_hash": null,
+      "downloader": null,
+      "episode_group": null,
+      "episodes": null,
+      "errmsg": null,
+      "failure_stage": null,
+      "files": [],
+      "id": 1,
+      "image": null,
+      "media_category_id": null,
+      "media_id": null,
+      "media_source": null,
+      "mode": "move",
+      "origin": null,
+      "recovery_action": null,
+      "registration": null,
+      "retry_count": null,
+      "seasons": null,
+      "src": "/downloads/a/A.mkv",
+      "src_fileitem": {
+       "name": "A.mkv",
+       "path": "/downloads/a/A.mkv",
+       "storage": "local",
+       "type": "file"
+      },
+      "src_storage": "local",
+      "status": true,
+      "title": "A.mkv",
+      "transfer_settlement_revision": null,
+      "transfer_task_id": null,
+      "type": null,
+      "year": null
+     },
+     {
+      "auto_paused": false,
+      "category": null,
+      "classification_policy_revision": null,
+      "classification_rule_id": null,
+      "classification_source": null,
+      "cleanup_error": null,
+      "cleanup_status": null,
+      "date": "2026-08-27 09:30:00",
+      "dest": "/media/B/B.mkv",
+      "dest_fileitem": {
+       "name": "B.mkv",
+       "path": "/media/B/B.mkv",
+       "storage": "local",
+       "type": "file"
+      },
+      "dest_storage": "local",
+      "download_hash": null,
+      "downloader": null,
+      "episode_group": null,
+      "episodes": null,
+      "errmsg": null,
+      "failure_stage": null,
+      "files": [],
+      "id": 2,
+      "image": null,
+      "media_category_id": null,
+      "media_id": null,
+      "media_source": null,
+      "mode": "copy",
+      "origin": null,
+      "recovery_action": null,
+      "registration": null,
+      "retry_count": null,
+      "seasons": null,
+      "src": "/downloads/b/B.mkv",
+      "src_fileitem": {
+       "name": "B.mkv",
+       "path": "/downloads/b/B.mkv",
+       "storage": "local",
+       "type": "file"
+      },
+      "src_storage": "local",
+      "status": true,
+      "title": "B.mkv",
+      "transfer_settlement_revision": null,
+      "transfer_task_id": null,
+      "type": null,
+      "year": null
+     },
+     {
+      "auto_paused": false,
+      "category": null,
+      "classification_policy_revision": null,
+      "classification_rule_id": null,
+      "classification_source": null,
+      "cleanup_error": null,
+      "cleanup_status": null,
+      "date": "2026-08-27 09:30:00",
+      "dest": null,
+      "dest_fileitem": null,
+      "dest_storage": null,
+      "download_hash": null,
+      "downloader": null,
+      "episode_group": null,
+      "episodes": null,
+      "errmsg": null,
+      "failure_stage": null,
+      "files": [],
+      "id": 3,
+      "image": null,
+      "media_category_id": null,
+      "media_id": null,
+      "media_source": null,
+      "mode": "copy",
+      "origin": null,
+      "recovery_action": null,
+      "registration": null,
+      "retry_count": null,
+      "seasons": null,
+      "src": "/downloads/c/C.mkv",
+      "src_fileitem": {
+       "name": "C.mkv",
+       "path": "/downloads/c/C.mkv",
+       "storage": "local",
+       "type": "file"
+      },
+      "src_storage": "local",
+      "status": false,
+      "title": "C.mkv",
+      "transfer_settlement_revision": null,
+      "transfer_task_id": null,
+      "type": null,
+      "year": null
+     },
+     {
+      "auto_paused": false,
+      "category": null,
+      "classification_policy_revision": null,
+      "classification_rule_id": null,
+      "classification_source": null,
+      "cleanup_error": null,
+      "cleanup_status": null,
+      "date": "2026-08-27 09:30:00",
+      "dest": "/media/D/D.mkv",
+      "dest_fileitem": {
+       "name": "D.mkv",
+       "path": "/media/D/D.mkv",
+       "storage": "local",
+       "type": "file"
+      },
+      "dest_storage": "local",
+      "download_hash": null,
+      "downloader": null,
+      "episode_group": null,
+      "episodes": null,
+      "errmsg": null,
+      "failure_stage": null,
+      "files": [],
+      "id": 4,
+      "image": null,
+      "media_category_id": null,
+      "media_id": null,
+      "media_source": null,
+      "mode": "copy",
+      "origin": null,
+      "recovery_action": null,
+      "registration": null,
+      "retry_count": null,
+      "seasons": null,
+      "src": "/downloads/d/D.mkv",
+      "src_fileitem": null,
+      "src_storage": "local",
+      "status": true,
+      "title": "D.mkv",
+      "transfer_settlement_revision": null,
+      "transfer_task_id": null,
+      "type": null,
+      "year": null
+     }
+    ],
+    "transferpending": [],
+    "transfersettlementreceipt": []
+   }
+  }
+ ],
+ "storages": [
+  {
+   "name": "本地",
+   "type": "local"
+  }
+ ]
+}

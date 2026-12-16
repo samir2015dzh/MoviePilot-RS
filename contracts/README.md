@@ -11,7 +11,7 @@ Rust 版的验收基准：接口、识别与过滤结果、数据库结构都要
 `scripts/export_zhconv_contract.py`、`recognition/` 由本仓 `scripts/export_recognition_contract.py`、`storage/` 由本仓
 `scripts/export_storage_contract.py`、`naming/` 由本仓 `scripts/export_naming_contract.py`、`classification/` 由本仓
 `scripts/export_classification_contract.py`、`scraping/` 由本仓 `scripts/export_scraping_contract.py`、`history/` 由本仓
-`scripts/export_history_contract.py`、`transfer/` 由本仓 `scripts/export_transfer_planning_contract.py` 在 Python 仓环境中运行生成，
+`scripts/export_history_contract.py`、`transfer/` 由本仓 `scripts/export_transfer_planning_contract.py`、`transfer_execution/` 由本仓 `scripts/export_transfer_execution_contract.py` 在 Python 仓环境中运行生成，
 其余由 Python 仓的 `scripts/rewrite/` 生成。
 Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目录内的 JSON 必须来自同一提交（`scripts/check_contracts.py` 校验）。
 
@@ -73,6 +73,10 @@ Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目
 | `transfer/recovery.json` | 失败任务恢复 63 步：真实 `TransactionalTransferExecutionRepository` 的执行快照投影、`ai_takeover_rejection`、人工身份授权（`TransferExecutionCommand.grant_manual_identity_authorization`）的登记与拒绝、未记账异常隔离与复核凭据；表快照含步骤表 | 同上 | 4a7a361 |
 | `transfer/planning.json` | 宿主规划 25 例：在临时目录树上运行真实 `TransferChain` 规划输入冻结、`FileManagerModule.plan_transfer` 与 `TransHandler.plan_transfer`（目录解析、显式目标路径、未设置整理方式、目标是文件、源不存在、业务拒绝、特典跳过、目录叶子枚举、空目录、预览、有效分类）；记录文件项、规划输入、检查点投影与指纹 | 同上 | 4a7a361 |
 | `transfer/replay.json` | 启动回放 12 条登记：真实 `TransferChain.__replay_pending`（批量认领、执行快照、源文件探测与注销、planned/accepted/旧入口三种回放、队列拒绝与旧入口未入队的释放、投影损坏、他人租约）；记录送入队列的任务、旧入口参数、本进程持有的租约、最终表行与令牌抽取次数 | 同上 | 4a7a361 |
+| `transfer_execution/units.json` | 整理执行单元：步骤意图规范 JSON 与操作标识 3 例、执行检查点指纹 3 例、覆盖暂存/备份路径 24 例、结算命令构造 9 例（冻结整理结果比对、覆盖裁决、失败原因）、6 个标题 × 4 种媒体经 `restore_planned_task` 恢复后的整理历史写入事实 24 例 | 本仓 `export_transfer_execution_contract.py` | 4a7a361 |
+| `transfer_execution/repository.json` | `TransactionalTransferExecutionRepository` 7 组 61 步：步骤准备/开始/完成/失败续跑/延期/耗尽、执行检查点、用户重试、人工复核标记/判定/放弃、异常隔离与租约 fencing；每步记录返回值或异常类名与消息，每组记录执行前后的表行 | 同上 | 4a7a361 |
+| `transfer_execution/scenarios.json` | 21 个整理场景（29 轮）：真实 `TransHandler.execute_transfer_plan` 与持久步骤 runner 在临时目录树上执行冻结计划（复制/移动/硬链接/软链接，覆盖 never/always/size/latest，剧集附加文件，规划拒绝与跳过，失败重试与预算耗尽，结算中断重放，缺元数据隔离，租约丢失），经 `TransactionalChainDurableEventWriter` 原子结算；记录每轮结果、执行前后的表行与文件树 | 同上 | 4a7a361 |
+| `transfer_execution/api.json` | 人工复核接口与 `POST /transfer/manual/history` 5 组（59 个请求）：分页/单个查询、判定（applied/not_applied、证据、冲突、复核凭据步骤）、放弃、请求体校验与权限、手动整理历史检测（日志 ID、文件项、目录递归、移动目标、去重、媒体身份校验）；记录状态码、响应体与请求前后的表行 | 同上 | 4a7a361 |
 | `qbittorrent/scenarios.json`、`module.json` | qBittorrent 下载器：真实 `qbittorrent-api` 与 MoviePilot 封装驱动本地模拟 WebUI（4.6.7/API 2.9.3、5.0.5/2.11.2、5.2.1/2.15.1 三种形态）。客户端 34 个场景（登录与会话过期重登、API 密钥、认证失败、不可达主机、5xx 重试、添加链接/文件/Cookie、查询、控制、标签清理与查找、文件），模块 4 个场景（按 `Downloaders` 初始化、任务投影与路径映射、可整理筛选、`test`）；共 335 次请求的请求/应答原文、各步结果与等待秒数；固定测试凭据 `admin`/`test-password` | 本仓 `export_qbittorrent_contract.py` | 4a7a361 |
 | `qbittorrent/units.json` | `parse_address`（12）、站点 Cookie 拆分（18）、任务状态归一（24）、查询状态归一（20）、路径映射（10 + 5）、`format_compact_size`（20）、`format_duration`（12）、添加结果解析（14） | 同上 | 4a7a361 |
 | `notify/wechat/crypto.json` | 企业微信回调加解密向量：签名（5）、PKCS#7（6）、加密（5，注入随机前缀）、解密（12）、URL 验证（4）、非法密钥（5） | 本仓 `export_notify_contract.py` | 4a7a361 |
@@ -154,6 +158,13 @@ c67684a 与 00a69a6 之间只加了结构基线脚本、一个清理迁移和 `M
   `admission_contract.rs`、`recovery_contract.rs`、`planning_contract.rs`、`replay_contract.rs`；回放事件比较时忽略任务元数据中值为
   `null` 的 `_explicit_episodes`（Python `to_dict` 在属性赋值过时才带该键，见 `mp-transfer` 的有意差异）。另有租约 CAS 并发与
   “规划中途被杀 → 重启”的回放测试（`lease_recovery.rs`）。
+- **整理执行与结算**（`transfer_execution/`）：仓储、场景与接口在一次性 PostgreSQL（`--pg-url`）上生成，时钟固定为
+  `2026-08-27T01:30:00+00:00`（`Asia/Shanghai`），失败重试预算 3 次，无插件（拦截与覆盖检查事件没有处理器），文件系统代理关闭。
+  场景的临时根目录写成 `<ROOT>`，与根目录相关的 64 位十六进制按首次出现顺序写成 `<sha:N>`，覆盖暂存名里的哈希写成 `<hash>`，文件易变
+  身份写成 `<masked>`，`attempt_token` 写成 `<attempt>`；`seed` 是执行前的表行，Rust 回放（`crates/mp-transfer-exec/tests/`）按它建同样的
+  初始状态（重算与根目录相关的规划输入指纹），以同一规则规范化后整体比对。接口组的请求体里的操作标识在导出时展开为真实值；回放在
+  `crates/mp-api/tests/transfer_review_http.rs`。另有不依赖契约的崩溃恢复验收（`crates/mp-transfer-exec/tests/crash_recovery.rs`）：
+  在每个步骤边界与结算前杀死子进程，恢复后结果与一次跑完一致且不重复外部操作。
 - **HTTP 解码**：Python 用 chardet，Rust 用 chardetng；夹具只要求解码文本一致，编码名只比对 UTF-8/BOM 判定（兼容模式下 chardet 置信度低于 0.8 的样例除外，见 `mp-http::decode`）。
 - **消息渠道**（`notify/`）：目录按渠道分（`notify/<渠道>/client.json` 为 HTTP 回放场景，`parse.json` 为入站解析，企业微信另有 `crypto.json`）。
   场景字段：`responses` 是 mock 依次返回的响应（`json`/`text`/`body_b64`、`status`、`headers`、`drop` 表示断开连接），`steps` 是调用序列，
@@ -300,6 +311,14 @@ Emby 契约（同上；只连脚本内的本地模拟服务，端口写成 `<por
 /path/to/MoviePilot/.venv/bin/python scripts/export_transfer_planning_contract.py \
   --python-repo /path/to/MoviePilot --output-dir contracts/transfer \
   --pg-url postgresql://postgres@HOST:5432/postgres
+```
+
+整理执行与结算契约（同上，需要可建库的 PostgreSQL；`--pg-prefix` 为一次性库名前缀）：
+
+```bash
+/path/to/MoviePilot/.venv/bin/python scripts/export_transfer_execution_contract.py \
+  --python-repo /path/to/MoviePilot --output-dir contracts/transfer_execution \
+  --pg-url postgresql://postgres@HOST:5432/postgres --pg-prefix t47
 ```
 
 `docs/api-coverage.json`（Rust 版已实现接口清单）不在本目录：它由 `crates/mp-api/tests/readonly_http.rs`

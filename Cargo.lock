@@ -1741,6 +1741,7 @@ dependencies = [
  "mp-runtime",
  "mp-storage",
  "mp-transfer",
+ "mp-transfer-exec",
  "regex",
  "ring",
  "rustix",
@@ -2154,6 +2155,27 @@ dependencies = [
  "mp-runtime",
  "mp-storage",
  "regex",
+ "serde_json",
+ "sha2 0.11.3",
+ "sqlx",
+ "thiserror",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
+name = "mp-transfer-exec"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "jiff",
+ "mp-core",
+ "mp-db",
+ "mp-fsworker",
+ "mp-history",
+ "mp-meta",
+ "mp-runtime",
+ "mp-storage",
  "serde_json",
  "sha2 0.11.3",
  "sqlx",

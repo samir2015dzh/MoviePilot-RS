@@ -279,6 +279,67 @@ def _check_classification() -> list[str]:
     return errors
 
 
+def _check_transfer_execution() -> list[str]:
+    """transfer_execution/：四份文件齐全，各类用例数与 meta 一致，场景与接口组都有执行前后的表行。"""
+    errors: list[str] = []
+    base = ROOT / "transfer_execution"
+    if not base.is_dir():
+        return errors
+    documents = {}
+    for name in ("units", "repository", "scenarios", "api"):
+        path = base / f"{name}.json"
+        if not path.is_file():
+            errors.append(f"缺少 contracts/transfer_execution/{name}.json")
+            continue
+        documents[name] = json.loads(path.read_text(encoding="utf-8"))
+    units = documents.get("units")
+    if units is not None:
+        meta = units.get("meta") or {}
+        for section in ("intents", "checkpoints", "overwrite_paths", "settlements", "history_facts"):
+            if not units.get(section) or meta.get(section) != len(units.get(section) or []):
+                errors.append(f"transfer_execution/units.json 缺少 {section} 样例或计数不符")
+    repository = documents.get("repository")
+    if repository is not None:
+        meta = repository.get("meta") or {}
+        sequences = repository.get("sequences") or []
+        if not sequences or meta.get("sequences") != len(sequences):
+            errors.append("transfer_execution/repository.json 的 meta.sequences 与序列数不符")
+        if meta.get("operations") != sum(len(sequence.get("results") or []) for sequence in sequences):
+            errors.append("transfer_execution/repository.json 的 meta.operations 与操作数不符")
+        for sequence in sequences:
+            if "seed" not in sequence or "tables" not in sequence:
+                errors.append(f"transfer_execution/repository.json 中 {sequence.get('name')} 缺少执行前后的表行")
+            if any("ok" not in item and "error" not in item for item in sequence.get("results") or []):
+                errors.append(f"transfer_execution/repository.json 中 {sequence.get('name')} 有缺少结果的操作")
+    scenarios = documents.get("scenarios")
+    if scenarios is not None:
+        meta = scenarios.get("meta") or {}
+        items = scenarios.get("scenarios") or []
+        if not items or meta.get("scenarios") != len(items):
+            errors.append("transfer_execution/scenarios.json 的 meta.scenarios 与场景数不符")
+        if meta.get("rounds") != sum(len(item.get("rounds") or []) for item in items):
+            errors.append("transfer_execution/scenarios.json 的 meta.rounds 与轮次数不符")
+        for item in items:
+            if not all(key in item for key in ("seed", "tables", "files")):
+                errors.append(f"transfer_execution/scenarios.json 中 {item.get('name')} 缺少表行或文件树")
+    api = documents.get("api")
+    if api is not None:
+        meta = api.get("meta") or {}
+        items = api.get("scenarios") or []
+        if not items or meta.get("scenarios") != len(items):
+            errors.append("transfer_execution/api.json 的 meta.scenarios 与场景数不符")
+        if meta.get("exchanges") != sum(len(item.get("exchanges") or []) for item in items):
+            errors.append("transfer_execution/api.json 的 meta.exchanges 与请求数不符")
+        if not api.get("principals"):
+            errors.append("transfer_execution/api.json 缺少鉴权用户")
+        for item in items:
+            if any("request" not in ex or "response" not in ex for ex in item.get("exchanges") or []):
+                errors.append(f"transfer_execution/api.json 中 {item.get('name')} 有缺少请求或响应的交换")
+            if "seed" not in item or "tables" not in item:
+                errors.append(f"transfer_execution/api.json 中 {item.get('name')} 缺少请求前后的表行")
+    return errors
+
+
 def _check_history() -> list[str]:
     """history/：仓储与接口两份文件齐全，场景、步骤、请求与反馈用例数和 meta 一致，每个场景都有执行后的表快照。"""
     errors: list[str] = []
@@ -842,6 +903,7 @@ def main() -> int:
     errors.extend(_check_scraping())
     errors.extend(_check_history())
     errors.extend(_check_transfer())
+    errors.extend(_check_transfer_execution())
     errors.extend(_check_coverage())
 
     revision_file = ROOT / "schema" / "baseline.revision"

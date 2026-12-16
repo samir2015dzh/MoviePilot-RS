@@ -14,6 +14,7 @@ pub mod storage;
 pub mod storage_files;
 pub mod system;
 pub mod transfer;
+pub mod transfer_review;
 pub mod user;
 
 use std::sync::OnceLock;
@@ -36,6 +37,7 @@ pub fn all() -> Vec<Route> {
         storage::routes(),
         rule::routes(),
         transfer::routes(),
+        transfer_review::routes(),
         history::routes(),
         placeholder::routes(),
     ]
