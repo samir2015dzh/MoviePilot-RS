@@ -297,6 +297,22 @@ fn without_root(value: &Value, root: &str) -> Value {
     serde_json::from_str(&value.to_string().replace(root, ROOT)).unwrap()
 }
 
+/// 递归改名的识别调用按文件分组（每组以 `recognize_by_path` 开头）并按路径排序。
+///
+/// Python（`os.scandir`）与 Rust（`read_dir`）都按文件系统的枚举顺序处理目录内的文件，这个顺序随文件
+/// 系统而变（ext4 的目录哈希种子、tmpfs 的创建顺序），不属于契约；每组调用的内容与执行后的目录树仍逐项比对。
+fn calls_by_file(calls: &Value) -> Value {
+    let mut groups: Vec<Vec<Value>> = Vec::new();
+    for call in calls.as_array().into_iter().flatten() {
+        if call["op"] == "recognize_by_path" || groups.is_empty() {
+            groups.push(Vec::new());
+        }
+        groups.last_mut().unwrap().push(call.clone());
+    }
+    groups.sort_by(|a, b| a[0]["path"].as_str().cmp(&b[0]["path"].as_str()));
+    Value::Array(groups.into_iter().flatten().collect())
+}
+
 fn query_string(query: &Map<String, Value>) -> String {
     let mut out = form_urlencoded::Serializer::new(String::new());
     for (key, value) in query {
@@ -403,13 +419,18 @@ async fn naming_api_matches_python_contract() {
                 .headers
                 .get("content-type")
                 .map(|v| v.to_str().unwrap().to_owned());
-            let actual = json!({
+            let mut actual = json!({
                 "status": reply.status.as_u16(),
                 "headers": {"content-type": content_type},
                 "json": without_root(&body, &root_text),
                 "calls": without_root(&Value::Array(harness.stub.take_calls()), &root_text),
             });
-            if &actual != expected {
+            let mut expected = expected.clone();
+            if is_rename {
+                actual["calls"] = calls_by_file(&actual["calls"]);
+                expected["calls"] = calls_by_file(&expected["calls"]);
+            }
+            if actual != expected {
                 problems.push(format!(
                     "{name} #{index} {uri}\n  期望 {expected}\n  实际 {actual}"
                 ));

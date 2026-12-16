@@ -109,6 +109,7 @@ c67684a 与 00a69a6 之间只加了结构基线脚本、一个清理迁移和 `M
   （`crates/mp-naming/tests/contract.rs`）要求成功结果逐字相同、Python 报错时 Rust 也报错，未知过滤器/测试与路径类错误的文案必须一致；
   已知差异（`%` 运算、对未定义变量切片、`~` 拼接 `None`/布尔）标记在测试里并断言仍然不同。`api.json` 的识别链、TMDB 集信息与认证是替身，
   Rust 回放（`crates/mp-api/tests/transfer_http.rs`）注入同样的桩识别服务，比对响应与桩的调用记录；路径里的临时根目录写成 `<root>`。
+  递归改名按文件系统的枚举顺序处理文件（Python 与 Rust 相同，顺序随文件系统而变），回放把调用按文件分组、按路径排序后比较。
 - **二级分类**（`classification/`）：时钟固定（接口场景另有固定的 `now`），哈希与排序都按稳定顺序。`chain.json` 复用 `recognition/` 的导出子进程与素材，
   把识别链的 `classification_service` 换成真实的分类执行服务；补充 provider 走 Python TMDB 同步客户端（requests，不发 `Accept`），Rust 回放
   （`crates/mp-classify/tests/chain.rs`）复用异步客户端，库默认的 `Accept` 不比较，告警只比较 ` error=` 之前的部分。`api.json` 用一次性 PostgreSQL
