@@ -108,6 +108,48 @@ def _check_notify() -> list[str]:
     return errors
 
 
+def _check_storage() -> list[str]:
+    """storage/：本地存储场景数与步数、接口场景的请求数与 meta 一致，每步有结果、每个请求有响应。"""
+    errors: list[str] = []
+    local_file = ROOT / "storage" / "local.json"
+    if local_file.is_file():
+        document = json.loads(local_file.read_text(encoding="utf-8"))
+        meta = document.get("meta") or {}
+        scenarios = document.get("scenarios") or []
+        if meta.get("count") != len(scenarios):
+            errors.append("storage/local.json 的 meta.count 与场景数不符")
+        if meta.get("steps") != sum(len(scenario.get("steps") or []) for scenario in scenarios):
+            errors.append("storage/local.json 的 meta.steps 与步数不符")
+        names = [scenario.get("name") for scenario in scenarios]
+        if len(set(names)) != len(names):
+            errors.append("storage/local.json 有重复场景名")
+        modes = meta.get("modes") or []
+        for scenario in scenarios:
+            results = scenario.get("results") or {}
+            for mode in modes:
+                if len(results.get(mode) or []) != len(scenario.get("steps") or []):
+                    errors.append(f"storage/local.json 中 {scenario.get('name')} 的 {mode} 结果数与步数不符")
+    api_file = ROOT / "storage" / "api.json"
+    if api_file.is_file():
+        document = json.loads(api_file.read_text(encoding="utf-8"))
+        meta = document.get("meta") or {}
+        scenarios = document.get("scenarios") or []
+        if meta.get("count") != len(scenarios):
+            errors.append("storage/api.json 的 meta.count 与场景数不符")
+        if meta.get("requests") != sum(len(scenario.get("requests") or []) for scenario in scenarios):
+            errors.append("storage/api.json 的 meta.requests 与请求数不符")
+        for scenario in scenarios:
+            if len(scenario.get("requests") or []) != len(scenario.get("responses") or []):
+                errors.append(f"storage/api.json 中 {scenario.get('name')} 的请求数与响应数不符")
+    units_file = ROOT / "storage" / "units.json"
+    if units_file.is_file():
+        document = json.loads(units_file.read_text(encoding="utf-8"))
+        for section in ("transtype", "constants", "temp_names", "uris", "storage_configs", "mimetypes"):
+            if not document.get(section):
+                errors.append(f"storage/units.json 缺少 {section}")
+    return errors
+
+
 def _check_zhconv() -> list[str]:
     """zhconv/：条目数与 meta.count 一致，目标为 zh-hans，每条都有原文与结果。"""
     errors: list[str] = []
@@ -508,6 +550,7 @@ def main() -> int:
     errors.extend(_check_douban())
     errors.extend(_check_recognition())
     errors.extend(_check_zhconv())
+    errors.extend(_check_storage())
     errors.extend(_check_coverage())
 
     revision_file = ROOT / "schema" / "baseline.revision"

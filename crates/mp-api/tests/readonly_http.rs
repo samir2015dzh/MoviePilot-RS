@@ -135,10 +135,14 @@ fn registered_routes_match_python_contract() {
                 spec.collection
             ));
         }
-        // 响应类型：只实现 JSON 与 SSE。
+        // 响应类型：JSON、SSE（消息流）与二进制（存储文件下载、图片）。
         let kind = entry["response"]["kind"].as_str().unwrap();
-        let expect_sse = spec.path == "/system/message";
-        if (kind == "sse") != expect_sse || !(kind == "json" || kind == "sse") {
+        let expected = match spec.path {
+            "/system/message" => "sse",
+            "/storage/download" | "/storage/image" => "binary",
+            _ => "json",
+        };
+        if kind != expected {
             problems.push(format!("{id}: 响应类型 {kind}"));
         }
         // 查询参数：名称、顺序、必填、类型与范围。

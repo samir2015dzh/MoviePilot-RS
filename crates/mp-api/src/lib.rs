@@ -49,13 +49,15 @@
 //! | `GET /system/update/status`、`/system/message`（SSE） | 超管 / 资源令牌 | 无可用更新；消息流只发心跳 |
 //! | `GET /dashboard/{statistic,storage,downloader,schedule,cpu,memory}[2]`、`/dashboard/system`、`/dashboard/schedule[2]/{job_id}/progress` | 超管 / API 令牌（`*2`） | 本机 CPU、内存、本地目录用量取自 `/proc` 与 `statvfs`；定时服务取自 `mp-runtime` 调度器 |
 //! | `GET /media/source`、`/media/category`、`/media/classification/policy` | 令牌 / 令牌 / 用户 | 内置媒体来源（按模块开关过滤）、分类策略（系统配置或内置默认） |
-//! | `GET /storage/catalog`、`/storage/directories`；`POST /storage/manage` | 用户 / 管理 / 超管 | 存储目录与目录配置；`manage` 只支持本地存储的 `usage` |
+//! | `GET /storage/catalog`、`/storage/options`、`/storage/directories` | 用户 / 用户 / 管理 | 存储类型目录、实例选项与目录配置 |
+//! | `POST /storage/instances`、`/storage/manage` | 超管 | 原子保存实例名称与顺序；本地存储的保存/重置配置、整理方式与容量 |
+//! | `POST /storage/list`、`/storage/agent/list`、`/storage/mkdir`、`/storage/delete`、`/storage/download`、`/storage/image`、`/storage/rename` | 管理 / 用户 / 管理 | 本地存储的文件管理（见 [`routes::storage_files`]），经 [`AppState::storage`] 的 `mp-storage` 本地存储访问磁盘 |
 //! | `GET /rule/custom`、`/rule/groups` | 用户 | 自定义规则与规则组（含语法解析、层级与引用关系） |
 //! | `GET /github/auth/status` | 超管 | 令牌脱敏状态，不联网 |
 //! | 插件、订阅、站点、整理队列与历史 | 见 [`routes::placeholder`] | 子系统未移植，返回“未配置”时的空结果 |
 //!
-//! 唯一的写接口 `POST /storage/manage` 是存储设置页与仪表盘加载时自动发出的用量查询
-//! （`action=usage`），只实现本地存储；其余动作返回 `success=false`。
+//! 写接口只有 `/storage` 下的存储实例、存储管理与文件管理（#41）；系统配置 `Storages` 的修改在
+//! 事务内加行锁读改写（见 [`store::update_system_config`]）。
 //!
 //! 与 Python 版的差异（#28）：
 //! - 系统配置每次请求直接读库，不读启动时的内存缓存（见 [`store`]）；分类策略未写入时返回内置默认、
@@ -71,6 +73,10 @@
 //! - `/system/env` 的 `RUST_ACCEL*` 描述 Rust 版本身（可用、不强制），`AUTH_VERSION`/`INDEXER_VERSION`
 //!   为空串（没有站点认证与索引器资源包）。
 //! - CPU 占用按两次 `/proc/stat` 采样的差值取一位小数；进程运行时长从 [`AppState`] 创建时算起。
+//! - `/storage`（#41）：只处理本地存储，远端存储按“不支持的存储类型”处理（浏览为空、操作失败）；
+//!   递归重命名遇到媒体文件时需要整理链推荐名称（#42），暂时报“未识别到新名称”；下载不支持
+//!   `Range`；`Content-Type` 只按 Python 内置 `mimetypes` 表推断（不读系统 `mime.types`）；
+//!   保存存储配置不发布配置变更事件；请求同时有查询参数与请求体错误时只报查询参数错误。
 //! - `GET /system/setting/{key}` 对非字段的 Python 内部属性（`model_extra`、`__fields_set__` 等）
 //!   不返回 Python 对象内容，而是按系统配置键查询；路径类派生属性与 Python 一样 500。
 
@@ -95,6 +101,7 @@ use axum::routing::get;
 use axum::{Json, Router};
 use mp_auth::service::AuthService;
 use mp_runtime::scheduler::Scheduler;
+use mp_storage::LocalStorage;
 use serde_json::json;
 
 use crate::response::ApiError;
@@ -124,6 +131,7 @@ pub struct AppState {
     health: Arc<Health>,
     auth: Arc<OnceLock<Arc<AuthService>>>,
     scheduler: Arc<OnceLock<Scheduler>>,
+    storage: Arc<OnceLock<Arc<LocalStorage>>>,
     api_prefix: Arc<str>,
     proxies: Arc<proxy::TrustedHosts>,
 }
@@ -138,6 +146,7 @@ impl AppState {
             health,
             auth: Arc::new(OnceLock::new()),
             scheduler: Arc::new(OnceLock::new()),
+            storage: Arc::new(OnceLock::new()),
             api_prefix: Arc::from(api_prefix.trim_end_matches('/')),
             proxies: Arc::new(proxy::TrustedHosts::from_env()),
         }
@@ -175,6 +184,47 @@ impl AppState {
     #[must_use]
     pub fn scheduler(&self) -> Option<&Scheduler> {
         self.scheduler.get()
+    }
+
+    /// 注入本地存储（只生效一次）；正式服务注入经文件系统隔离进程访问磁盘的实例。
+    pub fn set_storage(&self, storage: Arc<LocalStorage>) {
+        let _ = self.storage.set(storage);
+    }
+
+    /// 本地存储。尚未注入时按当前配置建立一个直接访问磁盘（不经隔离进程）的实例，
+    /// 进度写入定时服务的进度存储（没有定时服务时用独立存储）。
+    pub fn storage(&self, service: &Arc<AuthService>) -> Arc<LocalStorage> {
+        self.storage
+            .get_or_init(|| {
+                let fs = mp_fsworker::FsProxy::new(
+                    std::path::PathBuf::new(),
+                    Vec::new(),
+                    Arc::new(|| mp_fsworker::FsProxySettings {
+                        enabled: false,
+                        ..mp_fsworker::FsProxySettings::default()
+                    }),
+                );
+                let handle = Arc::clone(service.settings_handle());
+                let settings = Arc::new(move || {
+                    mp_storage::LocalSettings::from_settings(
+                        &handle
+                            .read()
+                            .unwrap_or_else(std::sync::PoisonError::into_inner),
+                    )
+                });
+                let progress = self
+                    .scheduler()
+                    .map_or_else(mp_runtime::progress::ProgressStore::new, |s| {
+                        s.progress_store().clone()
+                    });
+                Arc::new(LocalStorage::new(
+                    Arc::new(fs),
+                    settings,
+                    progress,
+                    mp_storage::TransferStops::new(),
+                ))
+            })
+            .clone()
     }
 
     /// `API_V1_STR`（去掉末尾斜杠）。

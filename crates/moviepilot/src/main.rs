@@ -71,6 +71,7 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     // 认证服务与配置回写共用同一份配置（首次初始化会写 SUPERUSER、API_TOKEN）。
     let auth = mp_auth::service::AuthService::new(db.clone(), Arc::new(RwLock::new(settings)));
     auth.backfill_superuser().await?;
+    let settings_handle = Arc::clone(auth.settings_handle());
     state.set_auth(Arc::new(auth));
 
     // 运行时基础：事件总线、Outbox 恢复与定时服务。业务处理器与业务任务由后续工单登记；
@@ -89,6 +90,10 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     scheduler.add_catalog(Arc::new(move |_config| vec![outbox_job.catalog_entry()]));
     scheduler.init().await?;
     state.set_scheduler(scheduler.clone());
+    // 本地存储：磁盘操作经 `moviepilot fsworker` 子进程执行（`FS_PROXY_ENABLED` 关闭时直接访问），
+    // 配置随设置热更新读取；整理进度写入定时服务的进度存储。
+    let storage = Arc::new(local_storage(&settings_handle, scheduler.progress_store())?);
+    state.set_storage(storage.clone());
     health.mark_ready();
 
     // 带上直连地址：登录限流按客户端地址计数。
@@ -104,8 +109,37 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
         info!("Outbox 后台派发未在 {OUTBOX_STOP_TIMEOUT:?} 内结束，剩余消息留待下次启动恢复");
     }
     bus.stop().await;
+    storage.fs().close().await;
     db.close().await;
     Ok(())
+}
+
+/// 建立经文件系统隔离进程访问磁盘的本地存储。
+fn local_storage(
+    settings: &Arc<RwLock<mp_config::Settings>>,
+    progress: &ProgressStore,
+) -> std::io::Result<mp_storage::LocalStorage> {
+    let handle = Arc::clone(settings);
+    let fs = mp_fsworker::FsProxy::current_exe(Arc::new(move || {
+        mp_fsworker::FsProxySettings::from_settings(
+            &handle
+                .read()
+                .unwrap_or_else(std::sync::PoisonError::into_inner),
+        )
+    }))?;
+    let handle = Arc::clone(settings);
+    Ok(mp_storage::LocalStorage::new(
+        Arc::new(fs),
+        Arc::new(move || {
+            mp_storage::LocalSettings::from_settings(
+                &handle
+                    .read()
+                    .unwrap_or_else(std::sync::PoisonError::into_inner),
+            )
+        }),
+        progress.clone(),
+        mp_storage::TransferStops::new(),
+    ))
 }
 
 async fn shutdown_signal() {

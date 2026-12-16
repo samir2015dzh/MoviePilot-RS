@@ -110,3 +110,53 @@ pub async fn subscription_groups(pool: &PgPool) -> Result<Vec<SubscriptionGroups
         })
         .collect()
 }
+
+/// 原子改写一项系统配置（Python `SystemConfigOper.update_atomically`）：事务内锁定配置行，
+/// `mutate` 由当前值（不存在为 `null`）算出新值后写回；没有该行时插入。`mutate` 失败时不写入。
+pub async fn update_system_config<E>(
+    pool: &PgPool,
+    key: &str,
+    mutate: impl FnOnce(&Value) -> Result<Value, E>,
+) -> Result<Result<Value, E>, sqlx::Error> {
+    let mut tx = pool.begin().await?;
+    let row = sqlx::query(
+        "SELECT id, value::text AS value FROM systemconfig WHERE key = $1 ORDER BY id LIMIT 1 FOR UPDATE",
+    )
+    .bind(key)
+    .fetch_optional(&mut *tx)
+    .await?;
+    let (id, current) = match &row {
+        Some(row) => {
+            let id: i32 = row.try_get("id")?;
+            let text: Option<String> = row.try_get("value")?;
+            (Some(id), parse_column(text.as_deref()))
+        }
+        None => (None, Value::Null),
+    };
+    let value = match mutate(&current) {
+        Ok(value) => value,
+        Err(error) => {
+            tx.rollback().await?;
+            return Ok(Err(error));
+        }
+    };
+    let text = value.to_string();
+    match id {
+        Some(id) => {
+            sqlx::query("UPDATE systemconfig SET value = CAST($2 AS json) WHERE id = $1")
+                .bind(id)
+                .bind(&text)
+                .execute(&mut *tx)
+                .await?;
+        }
+        None => {
+            sqlx::query("INSERT INTO systemconfig (key, value) VALUES ($1, CAST($2 AS json))")
+                .bind(key)
+                .bind(&text)
+                .execute(&mut *tx)
+                .await?;
+        }
+    }
+    tx.commit().await?;
+    Ok(Ok(value))
+}

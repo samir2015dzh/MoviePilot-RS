@@ -1,0 +1,30 @@
+[package]
+name = "mp-storage"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+getrandom = "0.4.4"
+indexmap = "2.14.2"
+md-5 = "0.11.0"
+mp-config = { version = "0.1.0", path = "../mp-config" }
+mp-fsworker = { version = "0.1.0", path = "../mp-fsworker" }
+mp-runtime = { version = "0.1.0", path = "../mp-runtime" }
+regex = "1.13.2"
+ring = "0.17.14"
+rustix = { version = "1", default-features = false, features = ["fs", "process", "std"] }
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
+thiserror = "2.0.21"
+tokio = { version = "1.54.1", features = ["rt", "sync", "fs"] }
+tracing = "0.1.44"
+
+[dev-dependencies]
+rustix = { version = "1", default-features = false, features = ["fs", "process", "std"] }
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros"] }
+
+[lints]
+workspace = true

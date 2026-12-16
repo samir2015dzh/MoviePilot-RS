@@ -1,0 +1,5128 @@
+{
+ "meta": {
+  "generator": "scripts/export_storage_contract.py",
+  "git": {
+   "sha": "4a7a36160caf57d18629f8bf086338598bc56e84",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {
+   "fastapi": "0.141.1",
+   "starlette": "1.6.0",
+   "pydantic": "2.13.4"
+  },
+  "count": 7,
+  "requests": 112
+ },
+ "tree": [
+  {
+   "path": "downloads",
+   "type": "dir"
+  },
+  {
+   "path": "downloads/Movie.2024.1080p.mkv",
+   "type": "file",
+   "content": "movie",
+   "mtime_ns": 1700000000123456789
+  },
+  {
+   "path": "downloads/episode 2.mkv",
+   "type": "file",
+   "content": "e2",
+   "mtime_ns": 1700000001123456789
+  },
+  {
+   "path": "downloads/Episode 10.mkv",
+   "type": "file",
+   "content": "e10",
+   "mtime_ns": 1700000002123456789
+  },
+  {
+   "path": "downloads/notes.txt",
+   "type": "file",
+   "content": "notes",
+   "mtime_ns": 1699999999123456789
+  },
+  {
+   "path": "downloads/poster.jpg",
+   "type": "file",
+   "content": "\u0000jpegdata",
+   "mtime_ns": 1700000003123456789
+  },
+  {
+   "path": "downloads/Season 1",
+   "type": "dir",
+   "mtime_ns": 1600000000000000000
+  },
+  {
+   "path": "downloads/Season 1/S01E01.mkv",
+   "type": "file",
+   "content": "s1e1"
+  },
+  {
+   "path": "downloads/.hidden",
+   "type": "dir",
+   "mtime_ns": 1600000000000000000
+  },
+  {
+   "path": "downloads/escape",
+   "type": "symlink",
+   "target": "<root>/secret"
+  },
+  {
+   "path": "downloads",
+   "type": "dir",
+   "mtime_ns": 1600000000000000000
+  },
+  {
+   "path": "library",
+   "type": "dir",
+   "mtime_ns": 1600000000000000000
+  },
+  {
+   "path": "library/Movie",
+   "type": "dir",
+   "mtime_ns": 1600000001000000000
+  },
+  {
+   "path": "library/Movie/readme.nfo",
+   "type": "file",
+   "content": "nfo"
+  },
+  {
+   "path": "library/Movie/extras",
+   "type": "dir"
+  },
+  {
+   "path": "library/Movie/extras/README",
+   "type": "file",
+   "content": "plain"
+  },
+  {
+   "path": "secret",
+   "type": "dir"
+  },
+  {
+   "path": "secret/secret.txt",
+   "type": "file",
+   "content": "top secret"
+  },
+  {
+   "path": "secret",
+   "type": "dir",
+   "mtime_ns": 1600000005000000000
+  },
+  {
+   "path": "odd",
+   "type": "dir"
+  },
+  {
+   "path": {
+    "fs_hex": "6f64642fff6261642e6d6b76"
+   },
+   "type": "file",
+   "content": "odd"
+  }
+ ],
+ "directories": [
+  {
+   "name": "下载",
+   "storage": "local",
+   "download_path": "<root>/downloads",
+   "priority": 1,
+   "library_path": "<root>/library",
+   "library_storage": "local"
+  },
+  {
+   "name": "远程",
+   "storage": "smb",
+   "download_path": "/remote",
+   "priority": 0
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "options_and_instances",
+   "config": {
+    "storages": [
+     {
+      "type": "local",
+      "name": "本地",
+      "config": {
+       "k": "v"
+      }
+     },
+     {
+      "id": "storage-nas",
+      "type": "smb",
+      "name": "",
+      "config": {
+       "host": "h"
+      }
+     },
+     {
+      "type": "u115",
+      "config": {}
+     },
+     {
+      "type": null,
+      "name": "无类型"
+     }
+    ]
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "path": "/storage/options",
+     "user": "user"
+    },
+    {
+     "method": "GET",
+     "path": "/storage/options",
+     "user": "admin",
+     "query": {
+      "page": 1,
+      "count": 1
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/instances",
+     "user": "admin",
+     "body": [
+      {
+       "id": "local",
+       "type": "local",
+       "name": "本地存储"
+      },
+      {
+       "id": "storage-nas",
+       "type": "smb",
+       "name": "NAS"
+      }
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/storage/options",
+     "user": "admin"
+    },
+    {
+     "method": "POST",
+     "path": "/storage/instances",
+     "user": "admin",
+     "body": [
+      {
+       "id": "storage-nas",
+       "type": "u115",
+       "name": "NAS"
+      }
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/storage/instances",
+     "user": "admin",
+     "body": [
+      {
+       "id": "local",
+       "type": "local",
+       "name": "L",
+       "x": 1
+      }
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/storage/instances",
+     "user": "admin",
+     "body": [
+      {
+       "id": "",
+       "type": "local",
+       "name": "L"
+      }
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/storage/instances",
+     "user": "admin",
+     "body": [
+      {
+       "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "type": "smb",
+       "name": "L"
+      }
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/storage/instances",
+     "user": "admin",
+     "body": [
+      {
+       "id": "../x",
+       "type": "smb",
+       "name": "L"
+      }
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/storage/instances",
+     "user": "admin",
+     "body": {
+      "id": "local"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/instances",
+     "user": "admin",
+     "body": [
+      {
+       "id": "local",
+       "type": "local",
+       "name": 1
+      }
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/storage/instances",
+     "user": "admin",
+     "body": []
+    },
+    {
+     "method": "GET",
+     "path": "/storage/options",
+     "user": "admin"
+    }
+   ],
+   "responses": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json",
+      "x-total-count": "3",
+      "x-result-count": "3"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": [
+       {
+        "id": "local",
+        "name": "本地",
+        "type": "local"
+       },
+       {
+        "id": "storage-nas",
+        "name": "smb",
+        "type": "smb"
+       },
+       {
+        "id": "storage-8e3066cec5195687be28fc5f90bb2cbe",
+        "name": "u115",
+        "type": "u115"
+       }
+      ]
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json",
+      "x-total-count": "3",
+      "x-result-count": "1",
+      "x-page": "1",
+      "x-page-size": "1"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": [
+       {
+        "id": "local",
+        "name": "本地",
+        "type": "local"
+       }
+      ]
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json",
+      "x-result-count": "2"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": [
+       {
+        "id": "local",
+        "name": "本地存储",
+        "type": "local"
+       },
+       {
+        "id": "storage-nas",
+        "name": "NAS",
+        "type": "smb"
+       }
+      ]
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json",
+      "x-total-count": "2",
+      "x-result-count": "2"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": [
+       {
+        "id": "local",
+        "name": "本地存储",
+        "type": "local"
+       },
+       {
+        "id": "storage-nas",
+        "name": "NAS",
+        "type": "smb"
+       }
+      ]
+     }
+    },
+    {
+     "status": 422,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "存储实例的类型不能修改，请新增存储实例",
+      "data": null
+     }
+    },
+    {
+     "status": 422,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "请求参数不正确",
+      "data": [
+       {
+        "location": [
+         "body",
+         0,
+         "x"
+        ],
+        "message": "Extra inputs are not permitted",
+        "error_type": "extra_forbidden"
+       }
+      ]
+     }
+    },
+    {
+     "status": 422,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "请求参数不正确",
+      "data": [
+       {
+        "location": [
+         "body",
+         0,
+         "id"
+        ],
+        "message": "String should have at least 1 character",
+        "error_type": "string_too_short"
+       }
+      ]
+     }
+    },
+    {
+     "status": 422,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "请求参数不正确",
+      "data": [
+       {
+        "location": [
+         "body",
+         0,
+         "id"
+        ],
+        "message": "String should have at most 48 characters",
+        "error_type": "string_too_long"
+       }
+      ]
+     }
+    },
+    {
+     "status": 422,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "存储实例 ID 必须是 1 至 48 位字母、数字、点、下划线或连字符",
+      "data": null
+     }
+    },
+    {
+     "status": 422,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "请求参数不正确",
+      "data": [
+       {
+        "location": [
+         "body"
+        ],
+        "message": "Input should be a valid list",
+        "error_type": "list_type"
+       }
+      ]
+     }
+    },
+    {
+     "status": 422,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "请求参数不正确",
+      "data": [
+       {
+        "location": [
+         "body",
+         0,
+         "name"
+        ],
+        "message": "Input should be a valid string",
+        "error_type": "string_type"
+       }
+      ]
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json",
+      "x-result-count": "0"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": []
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json",
+      "x-total-count": "0",
+      "x-result-count": "0"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": []
+     }
+    }
+   ],
+   "storages_after": [],
+   "after": [
+    {
+     "path": "downloads",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "downloads/.hidden",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "downloads/Episode 10.mkv",
+     "type": "file",
+     "mode": 420,
+     "content": "e10",
+     "mtime_ns": 1700000002123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/Movie.2024.1080p.mkv",
+     "type": "file",
+     "mode": 420,
+     "content": "movie",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/Season 1",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "downloads/Season 1/S01E01.mkv",
+     "type": "file",
+     "mode": 420,
+     "content": "s1e1",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/episode 2.mkv",
+     "type": "file",
+     "mode": 420,
+     "content": "e2",
+     "mtime_ns": 1700000001123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/escape",
+     "type": "symlink",
+     "target": "<root>/secret"
+    },
+    {
+     "path": "downloads/notes.txt",
+     "type": "file",
+     "mode": 420,
+     "content": "notes",
+     "mtime_ns": 1699999999123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/poster.jpg",
+     "type": "file",
+     "mode": 420,
+     "content": "\u0000jpegdata",
+     "mtime_ns": 1700000003123456789,
+     "nlink": 1
+    },
+    {
+     "path": "library",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "library/Movie",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "library/Movie/extras",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "library/Movie/extras/README",
+     "type": "file",
+     "mode": 420,
+     "content": "plain",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "library/Movie/readme.nfo",
+     "type": "file",
+     "mode": 420,
+     "content": "nfo",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "odd",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": {
+      "fs_hex": "6f64642fff6261642e6d6b76"
+     },
+     "type": "file",
+     "mode": 420,
+     "content": "odd",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "secret",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "secret/secret.txt",
+     "type": "file",
+     "mode": 420,
+     "content": "top secret",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    }
+   ]
+  },
+  {
+   "name": "manage_actions",
+   "config": {
+    "storages": [
+     {
+      "id": "storage-nas",
+      "type": "smb",
+      "name": "NAS"
+     }
+    ]
+   },
+   "requests": [
+    {
+     "method": "POST",
+     "path": "/storage/manage",
+     "user": "admin",
+     "body": {
+      "target": "local",
+      "action": "support_transtype"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/manage",
+     "user": "admin",
+     "body": {
+      "target": "local",
+      "action": "save_config",
+      "params": {
+       "conf": {
+        "a": 1
+       }
+      }
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/manage",
+     "user": "admin",
+     "body": {
+      "target": "local",
+      "action": "reset_config"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/manage",
+     "user": "admin",
+     "body": {
+      "target": "local",
+      "action": "save_config",
+      "params": {}
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/manage",
+     "user": "admin",
+     "body": {
+      "target": "local",
+      "action": "bogus"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/manage",
+     "user": "admin",
+     "body": {
+      "target": "smb",
+      "action": "usage"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/manage",
+     "user": "admin",
+     "body": {
+      "target": "storage-nas",
+      "action": "usage"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/manage",
+     "user": "admin",
+     "body": {
+      "target": "local",
+      "action": "usage",
+      "params": {
+       "extra": 1
+      }
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/manage",
+     "user": "admin",
+     "body": {
+      "target": "local",
+      "action": "usage",
+      "params": {
+       "storage": "x"
+      }
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/manage",
+     "user": "admin",
+     "body": {
+      "target": "local",
+      "action": "usage",
+      "params": {
+       "action": "x"
+      }
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/manage",
+     "user": "admin",
+     "body": {
+      "target": "local"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/manage",
+     "user": "admin",
+     "body": {
+      "target": "local",
+      "action": "usage",
+      "params": []
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/manage",
+     "user": "admin",
+     "body": {
+      "target": "local",
+      "action": "save_config",
+      "params": {
+       "conf": "x"
+      }
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/manage",
+     "user": "admin",
+     "body": {
+      "target": "local",
+      "action": "save_config",
+      "params": {
+       "conf": [
+        1
+       ]
+      }
+     }
+    },
+    {
+     "method": "GET",
+     "path": "/storage/options",
+     "user": "admin"
+    }
+   ],
+   "responses": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": {
+       "transtype": {
+        "copy": "复制",
+        "move": "移动",
+        "link": "硬链接",
+        "softlink": "软链接",
+        "reflink": "引用链接"
+       }
+      }
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": null
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": null
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": null
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "不支持的存储管理动作：bogus",
+      "data": null
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "不支持的存储类型：storage-nas",
+      "data": null
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "不支持的存储类型：storage-nas",
+      "data": null
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": {
+       "total": 0.0,
+       "available": 0.0
+      }
+     }
+    },
+    {
+     "status": 500,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "未知错误",
+      "data": null
+     }
+    },
+    {
+     "status": 500,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "未知错误",
+      "data": null
+     }
+    },
+    {
+     "status": 422,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "请求参数不正确",
+      "data": [
+       {
+        "location": [
+         "body",
+         "action"
+        ],
+        "message": "Field required",
+        "error_type": "missing"
+       }
+      ]
+     }
+    },
+    {
+     "status": 422,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "请求参数不正确",
+      "data": [
+       {
+        "location": [
+         "body",
+         "params"
+        ],
+        "message": "Input should be a valid dictionary",
+        "error_type": "dict_type"
+       }
+      ]
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "该存储类型未启用或不支持此管理动作",
+      "data": null
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "该存储类型未启用或不支持此管理动作",
+      "data": null
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json",
+      "x-total-count": "2",
+      "x-result-count": "2"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": [
+       {
+        "id": "storage-nas",
+        "name": "NAS",
+        "type": "smb"
+       },
+       {
+        "id": "local",
+        "name": "local",
+        "type": "local"
+       }
+      ]
+     }
+    }
+   ],
+   "storages_after": [
+    {
+     "id": "storage-nas",
+     "type": "smb",
+     "name": "NAS"
+    },
+    {
+     "type": "local",
+     "config": {},
+     "id": "local"
+    }
+   ],
+   "after": [
+    {
+     "path": "downloads",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "downloads/.hidden",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "downloads/Episode 10.mkv",
+     "type": "file",
+     "mode": 420,
+     "content": "e10",
+     "mtime_ns": 1700000002123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/Movie.2024.1080p.mkv",
+     "type": "file",
+     "mode": 420,
+     "content": "movie",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/Season 1",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "downloads/Season 1/S01E01.mkv",
+     "type": "file",
+     "mode": 420,
+     "content": "s1e1",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/episode 2.mkv",
+     "type": "file",
+     "mode": 420,
+     "content": "e2",
+     "mtime_ns": 1700000001123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/escape",
+     "type": "symlink",
+     "target": "<root>/secret"
+    },
+    {
+     "path": "downloads/notes.txt",
+     "type": "file",
+     "mode": 420,
+     "content": "notes",
+     "mtime_ns": 1699999999123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/poster.jpg",
+     "type": "file",
+     "mode": 420,
+     "content": "\u0000jpegdata",
+     "mtime_ns": 1700000003123456789,
+     "nlink": 1
+    },
+    {
+     "path": "library",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "library/Movie",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "library/Movie/extras",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "library/Movie/extras/README",
+     "type": "file",
+     "mode": 420,
+     "content": "plain",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "library/Movie/readme.nfo",
+     "type": "file",
+     "mode": 420,
+     "content": "nfo",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "odd",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": {
+      "fs_hex": "6f64642fff6261642e6d6b76"
+     },
+     "type": "file",
+     "mode": 420,
+     "content": "odd",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "secret",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "secret/secret.txt",
+     "type": "file",
+     "mode": 420,
+     "content": "top secret",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    }
+   ]
+  },
+  {
+   "name": "manage_reset_without_record",
+   "config": {},
+   "requests": [
+    {
+     "method": "POST",
+     "path": "/storage/manage",
+     "user": "admin",
+     "body": {
+      "target": "local",
+      "action": "reset_config"
+     }
+    },
+    {
+     "method": "GET",
+     "path": "/storage/options",
+     "user": "admin"
+    },
+    {
+     "method": "POST",
+     "path": "/storage/manage",
+     "user": "admin",
+     "body": {
+      "target": "local",
+      "action": "save_config",
+      "params": {
+       "conf": null
+      }
+     }
+    },
+    {
+     "method": "GET",
+     "path": "/storage/options",
+     "user": "admin"
+    }
+   ],
+   "responses": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": null
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json",
+      "x-total-count": "0",
+      "x-result-count": "0"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": []
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": null
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json",
+      "x-total-count": "1",
+      "x-result-count": "1"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": [
+       {
+        "id": "local",
+        "name": "local",
+        "type": "local"
+       }
+      ]
+     }
+    }
+   ],
+   "storages_after": [
+    {
+     "type": "local",
+     "config": {},
+     "id": "local"
+    }
+   ],
+   "after": [
+    {
+     "path": "downloads",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "downloads/.hidden",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "downloads/Episode 10.mkv",
+     "type": "file",
+     "mode": 420,
+     "content": "e10",
+     "mtime_ns": 1700000002123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/Movie.2024.1080p.mkv",
+     "type": "file",
+     "mode": 420,
+     "content": "movie",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/Season 1",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "downloads/Season 1/S01E01.mkv",
+     "type": "file",
+     "mode": 420,
+     "content": "s1e1",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/episode 2.mkv",
+     "type": "file",
+     "mode": 420,
+     "content": "e2",
+     "mtime_ns": 1700000001123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/escape",
+     "type": "symlink",
+     "target": "<root>/secret"
+    },
+    {
+     "path": "downloads/notes.txt",
+     "type": "file",
+     "mode": 420,
+     "content": "notes",
+     "mtime_ns": 1699999999123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/poster.jpg",
+     "type": "file",
+     "mode": 420,
+     "content": "\u0000jpegdata",
+     "mtime_ns": 1700000003123456789,
+     "nlink": 1
+    },
+    {
+     "path": "library",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "library/Movie",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "library/Movie/extras",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "library/Movie/extras/README",
+     "type": "file",
+     "mode": 420,
+     "content": "plain",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "library/Movie/readme.nfo",
+     "type": "file",
+     "mode": 420,
+     "content": "nfo",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "odd",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": {
+      "fs_hex": "6f64642fff6261642e6d6b76"
+     },
+     "type": "file",
+     "mode": 420,
+     "content": "odd",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "secret",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "secret/secret.txt",
+     "type": "file",
+     "mode": 420,
+     "content": "top secret",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    }
+   ]
+  },
+  {
+   "name": "list_superuser",
+   "config": {},
+   "requests": [
+    {
+     "method": "POST",
+     "path": "/storage/list",
+     "user": "admin",
+     "body": {
+      "storage": "local",
+      "path": "<root>/downloads"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/list",
+     "user": "admin",
+     "query": {
+      "sort": "name"
+     },
+     "body": {
+      "path": "<root>/downloads/"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/list",
+     "user": "admin",
+     "query": {
+      "sort": "name",
+      "keyword": "*.mkv"
+     },
+     "body": {
+      "path": "<root>/downloads"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/list",
+     "user": "admin",
+     "query": {
+      "sort": "name",
+      "keyword": "EPISODE*"
+     },
+     "body": {
+      "path": "<root>/downloads"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/list",
+     "user": "admin",
+     "query": {
+      "sort": "time",
+      "keyword": "[!e]*"
+     },
+     "body": {
+      "path": "<root>/downloads"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/list",
+     "user": "admin",
+     "query": {
+      "page": 2,
+      "count": 2
+     },
+     "body": {
+      "path": "<root>/downloads"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/list",
+     "user": "admin",
+     "query": {
+      "count": 3
+     },
+     "body": {
+      "path": "<root>/downloads"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/list",
+     "user": "admin",
+     "query": {
+      "page": 1
+     },
+     "body": {
+      "path": "<root>/downloads"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/list",
+     "user": "admin",
+     "body": {
+      "path": "local:<root>/downloads/Season 1"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/list",
+     "user": "admin",
+     "body": {
+      "path": "<root>/downloads/notes.txt"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/list",
+     "user": "admin",
+     "body": {
+      "path": "<root>/downloads/missing"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/list",
+     "user": "admin",
+     "body": {
+      "storage": "smb",
+      "path": "/remote"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/list",
+     "user": "admin",
+     "body": {
+      "storage": null,
+      "path": "<root>/secret"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/list",
+     "user": "admin",
+     "body": {
+      "path": "<root>/downloads/escape"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/list",
+     "user": "admin",
+     "query": {
+      "sort": "name",
+      "keyword": "["
+     },
+     "body": {
+      "path": "<root>/downloads"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/list",
+     "user": "admin",
+     "body": {
+      "path": "<root>/odd"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/list",
+     "user": "admin",
+     "query": {
+      "keyword": "*.txt"
+     },
+     "body": {
+      "path": "<root>/odd"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/list",
+     "user": "admin",
+     "body": {
+      "path": "<root>/downloads",
+      "size": "abc"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/list",
+     "user": "admin",
+     "body": {
+      "path": "<root>/downloads",
+      "children": [
+       {
+        "size": 1.5
+       }
+      ]
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/list",
+     "user": "admin",
+     "body": {
+      "path": 5
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/list",
+     "user": "admin",
+     "body": [
+      1
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/storage/list",
+     "user": "admin",
+     "raw": "{bad json"
+    },
+    {
+     "method": "POST",
+     "path": "/storage/list",
+     "user": "admin"
+    },
+    {
+     "method": "POST",
+     "path": "/storage/list",
+     "user": "admin",
+     "query": {
+      "page": 0
+     },
+     "body": {
+      "path": "<root>/downloads"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/list",
+     "user": "admin",
+     "body": {
+      "path": "<root>/downloads",
+      "modify_time": "1.5",
+      "modify_time_ns": "12",
+      "size": "7",
+      "fileid": "x"
+     }
+    }
+   ],
+   "responses": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json",
+      "x-total-count": "7",
+      "x-result-count": "7"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": [
+       {
+        "path": "<root>/downloads/poster.jpg",
+        "storage": "local",
+        "type": "file",
+        "name": "poster.jpg",
+        "basename": "poster",
+        "extension": "jpg",
+        "size": 9,
+        "modify_time": 1700000003.1234567,
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": "<fileid>",
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       },
+       {
+        "path": "<root>/downloads/Episode 10.mkv",
+        "storage": "local",
+        "type": "file",
+        "name": "Episode 10.mkv",
+        "basename": "Episode 10",
+        "extension": "mkv",
+        "size": 3,
+        "modify_time": 1700000002.1234567,
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": "<fileid>",
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       },
+       {
+        "path": "<root>/downloads/episode 2.mkv",
+        "storage": "local",
+        "type": "file",
+        "name": "episode 2.mkv",
+        "basename": "episode 2",
+        "extension": "mkv",
+        "size": 2,
+        "modify_time": 1700000001.1234567,
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": "<fileid>",
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       },
+       {
+        "path": "<root>/downloads/Movie.2024.1080p.mkv",
+        "storage": "local",
+        "type": "file",
+        "name": "Movie.2024.1080p.mkv",
+        "basename": "Movie.2024.1080p",
+        "extension": "mkv",
+        "size": 5,
+        "modify_time": 1700000000.1234567,
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": "<fileid>",
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       },
+       {
+        "path": "<root>/downloads/notes.txt",
+        "storage": "local",
+        "type": "file",
+        "name": "notes.txt",
+        "basename": "notes",
+        "extension": "txt",
+        "size": 5,
+        "modify_time": 1699999999.1234567,
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": "<fileid>",
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       },
+       {
+        "path": "<root>/downloads/escape/",
+        "storage": "local",
+        "type": "dir",
+        "name": "escape",
+        "basename": "escape",
+        "extension": null,
+        "size": null,
+        "modify_time": "<mtime>",
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": null,
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       },
+       {
+        "path": "<root>/downloads/Season 1/",
+        "storage": "local",
+        "type": "dir",
+        "name": "Season 1",
+        "basename": "Season 1",
+        "extension": null,
+        "size": null,
+        "modify_time": "<mtime>",
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": null,
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       }
+      ]
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json",
+      "x-total-count": "7",
+      "x-result-count": "7"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": [
+       {
+        "path": "<root>/downloads/episode 2.mkv",
+        "storage": "local",
+        "type": "file",
+        "name": "episode 2.mkv",
+        "basename": "episode 2",
+        "extension": "mkv",
+        "size": 2,
+        "modify_time": 1700000001.1234567,
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": "<fileid>",
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       },
+       {
+        "path": "<root>/downloads/Episode 10.mkv",
+        "storage": "local",
+        "type": "file",
+        "name": "Episode 10.mkv",
+        "basename": "Episode 10",
+        "extension": "mkv",
+        "size": 3,
+        "modify_time": 1700000002.1234567,
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": "<fileid>",
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       },
+       {
+        "path": "<root>/downloads/escape/",
+        "storage": "local",
+        "type": "dir",
+        "name": "escape",
+        "basename": "escape",
+        "extension": null,
+        "size": null,
+        "modify_time": "<mtime>",
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": null,
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       },
+       {
+        "path": "<root>/downloads/Movie.2024.1080p.mkv",
+        "storage": "local",
+        "type": "file",
+        "name": "Movie.2024.1080p.mkv",
+        "basename": "Movie.2024.1080p",
+        "extension": "mkv",
+        "size": 5,
+        "modify_time": 1700000000.1234567,
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": "<fileid>",
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       },
+       {
+        "path": "<root>/downloads/notes.txt",
+        "storage": "local",
+        "type": "file",
+        "name": "notes.txt",
+        "basename": "notes",
+        "extension": "txt",
+        "size": 5,
+        "modify_time": 1699999999.1234567,
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": "<fileid>",
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       },
+       {
+        "path": "<root>/downloads/poster.jpg",
+        "storage": "local",
+        "type": "file",
+        "name": "poster.jpg",
+        "basename": "poster",
+        "extension": "jpg",
+        "size": 9,
+        "modify_time": 1700000003.1234567,
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": "<fileid>",
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       },
+       {
+        "path": "<root>/downloads/Season 1/",
+        "storage": "local",
+        "type": "dir",
+        "name": "Season 1",
+        "basename": "Season 1",
+        "extension": null,
+        "size": null,
+        "modify_time": "<mtime>",
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": null,
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       }
+      ]
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json",
+      "x-total-count": "3",
+      "x-result-count": "3"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": [
+       {
+        "path": "<root>/downloads/episode 2.mkv",
+        "storage": "local",
+        "type": "file",
+        "name": "episode 2.mkv",
+        "basename": "episode 2",
+        "extension": "mkv",
+        "size": 2,
+        "modify_time": 1700000001.1234567,
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": "<fileid>",
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       },
+       {
+        "path": "<root>/downloads/Episode 10.mkv",
+        "storage": "local",
+        "type": "file",
+        "name": "Episode 10.mkv",
+        "basename": "Episode 10",
+        "extension": "mkv",
+        "size": 3,
+        "modify_time": 1700000002.1234567,
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": "<fileid>",
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       },
+       {
+        "path": "<root>/downloads/Movie.2024.1080p.mkv",
+        "storage": "local",
+        "type": "file",
+        "name": "Movie.2024.1080p.mkv",
+        "basename": "Movie.2024.1080p",
+        "extension": "mkv",
+        "size": 5,
+        "modify_time": 1700000000.1234567,
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": "<fileid>",
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       }
+      ]
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json",
+      "x-total-count": "2",
+      "x-result-count": "2"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": [
+       {
+        "path": "<root>/downloads/episode 2.mkv",
+        "storage": "local",
+        "type": "file",
+        "name": "episode 2.mkv",
+        "basename": "episode 2",
+        "extension": "mkv",
+        "size": 2,
+        "modify_time": 1700000001.1234567,
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": "<fileid>",
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       },
+       {
+        "path": "<root>/downloads/Episode 10.mkv",
+        "storage": "local",
+        "type": "file",
+        "name": "Episode 10.mkv",
+        "basename": "Episode 10",
+        "extension": "mkv",
+        "size": 3,
+        "modify_time": 1700000002.1234567,
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": "<fileid>",
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       }
+      ]
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json",
+      "x-total-count": "4",
+      "x-result-count": "4"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": [
+       {
+        "path": "<root>/downloads/poster.jpg",
+        "storage": "local",
+        "type": "file",
+        "name": "poster.jpg",
+        "basename": "poster",
+        "extension": "jpg",
+        "size": 9,
+        "modify_time": 1700000003.1234567,
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": "<fileid>",
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       },
+       {
+        "path": "<root>/downloads/Movie.2024.1080p.mkv",
+        "storage": "local",
+        "type": "file",
+        "name": "Movie.2024.1080p.mkv",
+        "basename": "Movie.2024.1080p",
+        "extension": "mkv",
+        "size": 5,
+        "modify_time": 1700000000.1234567,
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": "<fileid>",
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       },
+       {
+        "path": "<root>/downloads/notes.txt",
+        "storage": "local",
+        "type": "file",
+        "name": "notes.txt",
+        "basename": "notes",
+        "extension": "txt",
+        "size": 5,
+        "modify_time": 1699999999.1234567,
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": "<fileid>",
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       },
+       {
+        "path": "<root>/downloads/Season 1/",
+        "storage": "local",
+        "type": "dir",
+        "name": "Season 1",
+        "basename": "Season 1",
+        "extension": null,
+        "size": null,
+        "modify_time": "<mtime>",
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": null,
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       }
+      ]
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json",
+      "x-total-count": "7",
+      "x-result-count": "2",
+      "x-page": "2",
+      "x-page-size": "2"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": [
+       {
+        "path": "<root>/downloads/episode 2.mkv",
+        "storage": "local",
+        "type": "file",
+        "name": "episode 2.mkv",
+        "basename": "episode 2",
+        "extension": "mkv",
+        "size": 2,
+        "modify_time": 1700000001.1234567,
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": "<fileid>",
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       },
+       {
+        "path": "<root>/downloads/Movie.2024.1080p.mkv",
+        "storage": "local",
+        "type": "file",
+        "name": "Movie.2024.1080p.mkv",
+        "basename": "Movie.2024.1080p",
+        "extension": "mkv",
+        "size": 5,
+        "modify_time": 1700000000.1234567,
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": "<fileid>",
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       }
+      ]
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json",
+      "x-total-count": "7",
+      "x-result-count": "3",
+      "x-page": "1",
+      "x-page-size": "3"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": [
+       {
+        "path": "<root>/downloads/poster.jpg",
+        "storage": "local",
+        "type": "file",
+        "name": "poster.jpg",
+        "basename": "poster",
+        "extension": "jpg",
+        "size": 9,
+        "modify_time": 1700000003.1234567,
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": "<fileid>",
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       },
+       {
+        "path": "<root>/downloads/Episode 10.mkv",
+        "storage": "local",
+        "type": "file",
+        "name": "Episode 10.mkv",
+        "basename": "Episode 10",
+        "extension": "mkv",
+        "size": 3,
+        "modify_time": 1700000002.1234567,
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": "<fileid>",
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       },
+       {
+        "path": "<root>/downloads/episode 2.mkv",
+        "storage": "local",
+        "type": "file",
+        "name": "episode 2.mkv",
+        "basename": "episode 2",
+        "extension": "mkv",
+        "size": 2,
+        "modify_time": 1700000001.1234567,
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": "<fileid>",
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       }
+      ]
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json",
+      "x-total-count": "7",
+      "x-result-count": "7",
+      "x-page": "1",
+      "x-page-size": "50"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": [
+       {
+        "path": "<root>/downloads/poster.jpg",
+        "storage": "local",
+        "type": "file",
+        "name": "poster.jpg",
+        "basename": "poster",
+        "extension": "jpg",
+        "size": 9,
+        "modify_time": 1700000003.1234567,
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": "<fileid>",
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       },
+       {
+        "path": "<root>/downloads/Episode 10.mkv",
+        "storage": "local",
+        "type": "file",
+        "name": "Episode 10.mkv",
+        "basename": "Episode 10",
+        "extension": "mkv",
+        "size": 3,
+        "modify_time": 1700000002.1234567,
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": "<fileid>",
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       },
+       {
+        "path": "<root>/downloads/episode 2.mkv",
+        "storage": "local",
+        "type": "file",
+        "name": "episode 2.mkv",
+        "basename": "episode 2",
+        "extension": "mkv",
+        "size": 2,
+        "modify_time": 1700000001.1234567,
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": "<fileid>",
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       },
+       {
+        "path": "<root>/downloads/Movie.2024.1080p.mkv",
+        "storage": "local",
+        "type": "file",
+        "name": "Movie.2024.1080p.mkv",
+        "basename": "Movie.2024.1080p",
+        "extension": "mkv",
+        "size": 5,
+        "modify_time": 1700000000.1234567,
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": "<fileid>",
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       },
+       {
+        "path": "<root>/downloads/notes.txt",
+        "storage": "local",
+        "type": "file",
+        "name": "notes.txt",
+        "basename": "notes",
+        "extension": "txt",
+        "size": 5,
+        "modify_time": 1699999999.1234567,
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": "<fileid>",
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       },
+       {
+        "path": "<root>/downloads/escape/",
+        "storage": "local",
+        "type": "dir",
+        "name": "escape",
+        "basename": "escape",
+        "extension": null,
+        "size": null,
+        "modify_time": "<mtime>",
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": null,
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       },
+       {
+        "path": "<root>/downloads/Season 1/",
+        "storage": "local",
+        "type": "dir",
+        "name": "Season 1",
+        "basename": "Season 1",
+        "extension": null,
+        "size": null,
+        "modify_time": "<mtime>",
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": null,
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       }
+      ]
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json",
+      "x-total-count": "1",
+      "x-result-count": "1"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": [
+       {
+        "path": "<root>/downloads/Season 1/S01E01.mkv",
+        "storage": "local",
+        "type": "file",
+        "name": "S01E01.mkv",
+        "basename": "S01E01",
+        "extension": "mkv",
+        "size": 4,
+        "modify_time": 1700000000.1234567,
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": "<fileid>",
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       }
+      ]
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json",
+      "x-total-count": "1",
+      "x-result-count": "1"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": [
+       {
+        "path": "<root>/downloads/notes.txt",
+        "storage": "local",
+        "type": "file",
+        "name": "notes.txt",
+        "basename": "notes",
+        "extension": "txt",
+        "size": 5,
+        "modify_time": 1699999999.1234567,
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": "<fileid>",
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       }
+      ]
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json",
+      "x-total-count": "0",
+      "x-result-count": "0"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": []
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json",
+      "x-total-count": "0",
+      "x-result-count": "0"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": []
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json",
+      "x-total-count": "1",
+      "x-result-count": "1"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": [
+       {
+        "path": "<root>/secret/secret.txt",
+        "storage": "local",
+        "type": "file",
+        "name": "secret.txt",
+        "basename": "secret",
+        "extension": "txt",
+        "size": 10,
+        "modify_time": 1700000000.1234567,
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": "<fileid>",
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       }
+      ]
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json",
+      "x-total-count": "1",
+      "x-result-count": "1"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": [
+       {
+        "path": "<root>/downloads/escape/secret.txt",
+        "storage": "local",
+        "type": "file",
+        "name": "secret.txt",
+        "basename": "secret",
+        "extension": "txt",
+        "size": 10,
+        "modify_time": 1700000000.1234567,
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": "<fileid>",
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       }
+      ]
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json",
+      "x-total-count": "0",
+      "x-result-count": "0"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": []
+     }
+    },
+    {
+     "status": 500,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "未知错误",
+      "data": null
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json",
+      "x-total-count": "0",
+      "x-result-count": "0"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": []
+     }
+    },
+    {
+     "status": 422,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "请求参数不正确",
+      "data": [
+       {
+        "location": [
+         "body",
+         "size"
+        ],
+        "message": "Input should be a valid integer, unable to parse string as an integer",
+        "error_type": "int_parsing"
+       }
+      ]
+     }
+    },
+    {
+     "status": 422,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "请求参数不正确",
+      "data": [
+       {
+        "location": [
+         "body",
+         "children",
+         0,
+         "size"
+        ],
+        "message": "Input should be a valid integer, got a number with a fractional part",
+        "error_type": "int_from_float"
+       }
+      ]
+     }
+    },
+    {
+     "status": 422,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "请求参数不正确",
+      "data": [
+       {
+        "location": [
+         "body",
+         "path"
+        ],
+        "message": "Input should be a valid string",
+        "error_type": "string_type"
+       }
+      ]
+     }
+    },
+    {
+     "status": 422,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "请求参数不正确",
+      "data": [
+       {
+        "location": [
+         "body"
+        ],
+        "message": "Input should be a valid dictionary or object to extract fields from",
+        "error_type": "model_attributes_type"
+       }
+      ]
+     }
+    },
+    {
+     "status": 422,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "请求参数不正确",
+      "data": [
+       {
+        "location": [
+         "body",
+         1
+        ],
+        "message": "JSON decode error",
+        "error_type": "json_invalid"
+       }
+      ]
+     }
+    },
+    {
+     "status": 422,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "请求参数不正确",
+      "data": [
+       {
+        "location": [
+         "body"
+        ],
+        "message": "Field required",
+        "error_type": "missing"
+       }
+      ]
+     }
+    },
+    {
+     "status": 422,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "请求参数不正确",
+      "data": [
+       {
+        "location": [
+         "query",
+         "page"
+        ],
+        "message": "Input should be greater than or equal to 1",
+        "error_type": "greater_than_equal"
+       }
+      ]
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json",
+      "x-total-count": "7",
+      "x-result-count": "7"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": [
+       {
+        "path": "<root>/downloads/poster.jpg",
+        "storage": "local",
+        "type": "file",
+        "name": "poster.jpg",
+        "basename": "poster",
+        "extension": "jpg",
+        "size": 9,
+        "modify_time": 1700000003.1234567,
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": "<fileid>",
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       },
+       {
+        "path": "<root>/downloads/Episode 10.mkv",
+        "storage": "local",
+        "type": "file",
+        "name": "Episode 10.mkv",
+        "basename": "Episode 10",
+        "extension": "mkv",
+        "size": 3,
+        "modify_time": 1700000002.1234567,
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": "<fileid>",
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       },
+       {
+        "path": "<root>/downloads/episode 2.mkv",
+        "storage": "local",
+        "type": "file",
+        "name": "episode 2.mkv",
+        "basename": "episode 2",
+        "extension": "mkv",
+        "size": 2,
+        "modify_time": 1700000001.1234567,
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": "<fileid>",
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       },
+       {
+        "path": "<root>/downloads/Movie.2024.1080p.mkv",
+        "storage": "local",
+        "type": "file",
+        "name": "Movie.2024.1080p.mkv",
+        "basename": "Movie.2024.1080p",
+        "extension": "mkv",
+        "size": 5,
+        "modify_time": 1700000000.1234567,
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": "<fileid>",
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       },
+       {
+        "path": "<root>/downloads/notes.txt",
+        "storage": "local",
+        "type": "file",
+        "name": "notes.txt",
+        "basename": "notes",
+        "extension": "txt",
+        "size": 5,
+        "modify_time": 1699999999.1234567,
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": "<fileid>",
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       },
+       {
+        "path": "<root>/downloads/escape/",
+        "storage": "local",
+        "type": "dir",
+        "name": "escape",
+        "basename": "escape",
+        "extension": null,
+        "size": null,
+        "modify_time": "<mtime>",
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": null,
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       },
+       {
+        "path": "<root>/downloads/Season 1/",
+        "storage": "local",
+        "type": "dir",
+        "name": "Season 1",
+        "basename": "Season 1",
+        "extension": null,
+        "size": null,
+        "modify_time": "<mtime>",
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": null,
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       }
+      ]
+     }
+    }
+   ],
+   "storages_after": null,
+   "after": [
+    {
+     "path": "downloads",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "downloads/.hidden",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "downloads/Episode 10.mkv",
+     "type": "file",
+     "mode": 420,
+     "content": "e10",
+     "mtime_ns": 1700000002123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/Movie.2024.1080p.mkv",
+     "type": "file",
+     "mode": 420,
+     "content": "movie",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/Season 1",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "downloads/Season 1/S01E01.mkv",
+     "type": "file",
+     "mode": 420,
+     "content": "s1e1",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/episode 2.mkv",
+     "type": "file",
+     "mode": 420,
+     "content": "e2",
+     "mtime_ns": 1700000001123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/escape",
+     "type": "symlink",
+     "target": "<root>/secret"
+    },
+    {
+     "path": "downloads/notes.txt",
+     "type": "file",
+     "mode": 420,
+     "content": "notes",
+     "mtime_ns": 1699999999123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/poster.jpg",
+     "type": "file",
+     "mode": 420,
+     "content": "\u0000jpegdata",
+     "mtime_ns": 1700000003123456789,
+     "nlink": 1
+    },
+    {
+     "path": "library",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "library/Movie",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "library/Movie/extras",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "library/Movie/extras/README",
+     "type": "file",
+     "mode": 420,
+     "content": "plain",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "library/Movie/readme.nfo",
+     "type": "file",
+     "mode": 420,
+     "content": "nfo",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "odd",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": {
+      "fs_hex": "6f64642fff6261642e6d6b76"
+     },
+     "type": "file",
+     "mode": 420,
+     "content": "odd",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "secret",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "secret/secret.txt",
+     "type": "file",
+     "mode": 420,
+     "content": "top secret",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    }
+   ]
+  },
+  {
+   "name": "list_manage_user",
+   "config": {
+    "directories": [
+     {
+      "name": "下载",
+      "storage": "local",
+      "download_path": "<root>/downloads",
+      "priority": 1,
+      "library_path": "<root>/library",
+      "library_storage": "local"
+     },
+     {
+      "name": "远程",
+      "storage": "smb",
+      "download_path": "/remote",
+      "priority": 0
+     }
+    ]
+   },
+   "requests": [
+    {
+     "method": "POST",
+     "path": "/storage/list",
+     "user": "manager",
+     "body": {
+      "path": "<root>/downloads"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/list",
+     "user": "manager",
+     "body": {
+      "path": "<root>/downloads/Season 1/"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/list",
+     "user": "manager",
+     "body": {
+      "path": "<root>/secret"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/list",
+     "user": "manager",
+     "body": {
+      "path": "<root>/downloads/escape"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/list",
+     "user": "manager",
+     "body": {
+      "path": "<root>/downloads/../secret"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/list",
+     "user": "manager",
+     "body": {
+      "path": "<root>/downloads/missing"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/list",
+     "user": "manager",
+     "body": {
+      "path": "<root>/downloads",
+      "fileid": "wrong"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/list",
+     "user": "manager",
+     "body": {
+      "path": "<root>/downloads",
+      "drive_id": "d"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/list",
+     "user": "manager",
+     "body": {
+      "path": "downloads"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/list",
+     "user": "manager",
+     "body": {
+      "storage": "smb",
+      "path": "/remote"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/agent/list",
+     "user": "user",
+     "body": {
+      "path": "<root>/library"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/agent/list",
+     "user": "user",
+     "query": {
+      "sort": "name"
+     },
+     "body": {
+      "path": "<root>/library/Movie"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/agent/list",
+     "user": "user",
+     "body": {
+      "path": "/"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/agent/list",
+     "user": "user",
+     "body": {
+      "path": "<root>/secret"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/agent/list",
+     "user": "user",
+     "body": {
+      "path": ""
+     }
+    }
+   ],
+   "responses": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json",
+      "x-total-count": "7",
+      "x-result-count": "7"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": [
+       {
+        "path": "<root>/downloads/poster.jpg",
+        "storage": "local",
+        "type": "file",
+        "name": "poster.jpg",
+        "basename": "poster",
+        "extension": "jpg",
+        "size": 9,
+        "modify_time": 1700000003.1234567,
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": "<fileid>",
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       },
+       {
+        "path": "<root>/downloads/Episode 10.mkv",
+        "storage": "local",
+        "type": "file",
+        "name": "Episode 10.mkv",
+        "basename": "Episode 10",
+        "extension": "mkv",
+        "size": 3,
+        "modify_time": 1700000002.1234567,
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": "<fileid>",
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       },
+       {
+        "path": "<root>/downloads/episode 2.mkv",
+        "storage": "local",
+        "type": "file",
+        "name": "episode 2.mkv",
+        "basename": "episode 2",
+        "extension": "mkv",
+        "size": 2,
+        "modify_time": 1700000001.1234567,
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": "<fileid>",
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       },
+       {
+        "path": "<root>/downloads/Movie.2024.1080p.mkv",
+        "storage": "local",
+        "type": "file",
+        "name": "Movie.2024.1080p.mkv",
+        "basename": "Movie.2024.1080p",
+        "extension": "mkv",
+        "size": 5,
+        "modify_time": 1700000000.1234567,
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": "<fileid>",
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       },
+       {
+        "path": "<root>/downloads/notes.txt",
+        "storage": "local",
+        "type": "file",
+        "name": "notes.txt",
+        "basename": "notes",
+        "extension": "txt",
+        "size": 5,
+        "modify_time": 1699999999.1234567,
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": "<fileid>",
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       },
+       {
+        "path": "<root>/downloads/escape/",
+        "storage": "local",
+        "type": "dir",
+        "name": "escape",
+        "basename": "escape",
+        "extension": null,
+        "size": null,
+        "modify_time": "<mtime>",
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": null,
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       },
+       {
+        "path": "<root>/downloads/Season 1/",
+        "storage": "local",
+        "type": "dir",
+        "name": "Season 1",
+        "basename": "Season 1",
+        "extension": null,
+        "size": null,
+        "modify_time": "<mtime>",
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": null,
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       }
+      ]
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json",
+      "x-total-count": "1",
+      "x-result-count": "1"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": [
+       {
+        "path": "<root>/downloads/Season 1/S01E01.mkv",
+        "storage": "local",
+        "type": "file",
+        "name": "S01E01.mkv",
+        "basename": "S01E01",
+        "extension": "mkv",
+        "size": 4,
+        "modify_time": 1700000000.1234567,
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": "<fileid>",
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       }
+      ]
+     }
+    },
+    {
+     "status": 403,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "无法验证存储对象或对象不在允许范围内",
+      "data": null
+     }
+    },
+    {
+     "status": 403,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "无法验证存储对象或对象不在允许范围内",
+      "data": null
+     }
+    },
+    {
+     "status": 403,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "无法验证存储对象或对象不在允许范围内",
+      "data": null
+     }
+    },
+    {
+     "status": 403,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "无法验证存储对象或对象不在允许范围内",
+      "data": null
+     }
+    },
+    {
+     "status": 403,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "无法验证存储对象或对象不在允许范围内",
+      "data": null
+     }
+    },
+    {
+     "status": 403,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "无法验证存储对象或对象不在允许范围内",
+      "data": null
+     }
+    },
+    {
+     "status": 403,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "无法验证存储对象或对象不在允许范围内",
+      "data": null
+     }
+    },
+    {
+     "status": 403,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "无法验证存储对象或对象不在允许范围内",
+      "data": null
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json",
+      "x-total-count": "1",
+      "x-result-count": "1"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": [
+       {
+        "path": "<root>/library/Movie/",
+        "storage": "local",
+        "type": "dir",
+        "name": "Movie",
+        "basename": "Movie",
+        "extension": null,
+        "size": null,
+        "modify_time": "<mtime>",
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": null,
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       }
+      ]
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json",
+      "x-total-count": "2",
+      "x-result-count": "2"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": [
+       {
+        "path": "<root>/library/Movie/extras/",
+        "storage": "local",
+        "type": "dir",
+        "name": "extras",
+        "basename": "extras",
+        "extension": null,
+        "size": null,
+        "modify_time": "<mtime>",
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": null,
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       },
+       {
+        "path": "<root>/library/Movie/readme.nfo",
+        "storage": "local",
+        "type": "file",
+        "name": "readme.nfo",
+        "basename": "readme",
+        "extension": "nfo",
+        "size": 3,
+        "modify_time": 1700000000.1234567,
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": "<fileid>",
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       }
+      ]
+     }
+    },
+    {
+     "status": 403,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "Agent 只能浏览已验证的存储目录",
+      "data": null
+     }
+    },
+    {
+     "status": 403,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "Agent 只能浏览已验证的存储目录",
+      "data": null
+     }
+    },
+    {
+     "status": 403,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "Agent 只能浏览已验证的存储目录",
+      "data": null
+     }
+    }
+   ],
+   "storages_after": null,
+   "after": [
+    {
+     "path": "downloads",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "downloads/.hidden",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "downloads/Episode 10.mkv",
+     "type": "file",
+     "mode": 420,
+     "content": "e10",
+     "mtime_ns": 1700000002123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/Movie.2024.1080p.mkv",
+     "type": "file",
+     "mode": 420,
+     "content": "movie",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/Season 1",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "downloads/Season 1/S01E01.mkv",
+     "type": "file",
+     "mode": 420,
+     "content": "s1e1",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/episode 2.mkv",
+     "type": "file",
+     "mode": 420,
+     "content": "e2",
+     "mtime_ns": 1700000001123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/escape",
+     "type": "symlink",
+     "target": "<root>/secret"
+    },
+    {
+     "path": "downloads/notes.txt",
+     "type": "file",
+     "mode": 420,
+     "content": "notes",
+     "mtime_ns": 1699999999123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/poster.jpg",
+     "type": "file",
+     "mode": 420,
+     "content": "\u0000jpegdata",
+     "mtime_ns": 1700000003123456789,
+     "nlink": 1
+    },
+    {
+     "path": "library",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "library/Movie",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "library/Movie/extras",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "library/Movie/extras/README",
+     "type": "file",
+     "mode": 420,
+     "content": "plain",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "library/Movie/readme.nfo",
+     "type": "file",
+     "mode": 420,
+     "content": "nfo",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "odd",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": {
+      "fs_hex": "6f64642fff6261642e6d6b76"
+     },
+     "type": "file",
+     "mode": 420,
+     "content": "odd",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "secret",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "secret/secret.txt",
+     "type": "file",
+     "mode": 420,
+     "content": "top secret",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    }
+   ]
+  },
+  {
+   "name": "mkdir_delete_rename",
+   "config": {
+    "directories": [
+     {
+      "name": "下载",
+      "storage": "local",
+      "download_path": "<root>/downloads",
+      "priority": 1,
+      "library_path": "<root>/library",
+      "library_storage": "local"
+     },
+     {
+      "name": "远程",
+      "storage": "smb",
+      "download_path": "/remote",
+      "priority": 0
+     }
+    ]
+   },
+   "requests": [
+    {
+     "method": "POST",
+     "path": "/storage/mkdir",
+     "user": "admin",
+     "query": {
+      "name": "New Folder"
+     },
+     "body": {
+      "path": "<root>/library"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/mkdir",
+     "user": "admin",
+     "query": {
+      "name": ""
+     },
+     "body": {
+      "path": "<root>/library"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/mkdir",
+     "user": "admin",
+     "query": {
+      "name": "a/b"
+     },
+     "body": {
+      "path": "<root>/library"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/mkdir",
+     "user": "admin",
+     "query": {
+      "name": ".."
+     },
+     "body": {
+      "path": "<root>/library"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/mkdir",
+     "user": "admin",
+     "query": {
+      "name": " x "
+     },
+     "body": {
+      "path": "<root>/library"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/mkdir",
+     "user": "admin",
+     "body": {
+      "path": "<root>/library"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/mkdir",
+     "user": "admin",
+     "query": {
+      "name": "c"
+     },
+     "body": {
+      "path": "<root>/downloads/notes.txt"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/mkdir",
+     "user": "manager",
+     "query": {
+      "name": "m"
+     },
+     "body": {
+      "path": "<root>/library"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/mkdir",
+     "user": "manager",
+     "query": {
+      "name": "m"
+     },
+     "body": {
+      "path": "<root>/secret"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/mkdir",
+     "user": "admin",
+     "query": {
+      "name": "z"
+     },
+     "body": {
+      "storage": "smb",
+      "path": "/remote"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/list",
+     "user": "admin",
+     "query": {
+      "sort": "name"
+     },
+     "body": {
+      "path": "<root>/library"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/rename",
+     "user": "admin",
+     "query": {
+      "new_name": "notes-renamed.txt"
+     },
+     "body": {
+      "path": "<root>/downloads/notes.txt"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/rename",
+     "user": "admin",
+     "query": {
+      "new_name": ""
+     },
+     "body": {
+      "path": "<root>/downloads/notes.txt"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/rename",
+     "user": "admin",
+     "query": {
+      "new_name": "x/y"
+     },
+     "body": {
+      "path": "<root>/downloads/notes.txt"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/rename",
+     "user": "admin",
+     "query": {
+      "new_name": "z"
+     },
+     "body": {
+      "path": "<root>/downloads/missing"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/rename",
+     "user": "manager",
+     "query": {
+      "new_name": "Moved"
+     },
+     "body": {
+      "path": "<root>/library/New Folder"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/rename",
+     "user": "manager",
+     "query": {
+      "new_name": "x"
+     },
+     "body": {
+      "path": "<root>/library"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/rename",
+     "user": "admin",
+     "query": {
+      "new_name": "S1",
+      "recursive": "true"
+     },
+     "body": {
+      "path": "<root>/library/Movie"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/rename",
+     "user": "admin",
+     "query": {
+      "new_name": "S1",
+      "recursive": "maybe"
+     },
+     "body": {
+      "path": "<root>/library/S1"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/rename",
+     "user": "admin",
+     "body": {
+      "path": "<root>/library/S1"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/delete",
+     "user": "admin",
+     "body": {
+      "path": "<root>/downloads/notes-renamed.txt"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/delete",
+     "user": "admin",
+     "body": {
+      "path": "<root>/downloads/missing"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/delete",
+     "user": "manager",
+     "body": {
+      "path": "<root>/secret/secret.txt"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/delete",
+     "user": "manager",
+     "body": {
+      "path": "<root>/library/Moved"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/delete",
+     "user": "admin",
+     "body": {
+      "path": "<root>/downloads/Season 1"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/delete",
+     "user": "admin",
+     "body": {
+      "storage": "smb",
+      "path": "/remote/x"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/list",
+     "user": "admin",
+     "query": {
+      "sort": "name"
+     },
+     "body": {
+      "path": "<root>/downloads"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/list",
+     "user": "admin",
+     "query": {
+      "sort": "name"
+     },
+     "body": {
+      "path": "<root>/library"
+     }
+    }
+   ],
+   "responses": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": null
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "",
+      "data": null
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "目录名不能包含路径分隔符",
+      "data": null
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "目录名不能包含路径分隔符",
+      "data": null
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": null
+     }
+    },
+    {
+     "status": 422,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "请求参数不正确",
+      "data": [
+       {
+        "location": [
+         "query",
+         "name"
+        ],
+        "message": "Field required",
+        "error_type": "missing"
+       }
+      ]
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "",
+      "data": null
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": null
+     }
+    },
+    {
+     "status": 403,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "无法验证存储对象或对象不在允许范围内",
+      "data": null
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "",
+      "data": null
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json",
+      "x-total-count": "4",
+      "x-result-count": "4"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": [
+       {
+        "path": "<root>/library/ x /",
+        "storage": "local",
+        "type": "dir",
+        "name": " x ",
+        "basename": " x ",
+        "extension": null,
+        "size": null,
+        "modify_time": "<mtime>",
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": null,
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       },
+       {
+        "path": "<root>/library/m/",
+        "storage": "local",
+        "type": "dir",
+        "name": "m",
+        "basename": "m",
+        "extension": null,
+        "size": null,
+        "modify_time": "<mtime>",
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": null,
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       },
+       {
+        "path": "<root>/library/Movie/",
+        "storage": "local",
+        "type": "dir",
+        "name": "Movie",
+        "basename": "Movie",
+        "extension": null,
+        "size": null,
+        "modify_time": "<mtime>",
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": null,
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       },
+       {
+        "path": "<root>/library/New Folder/",
+        "storage": "local",
+        "type": "dir",
+        "name": "New Folder",
+        "basename": "New Folder",
+        "extension": null,
+        "size": null,
+        "modify_time": "<mtime>",
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": null,
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       }
+      ]
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": null
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "新名称为空",
+      "data": null
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "名称不能包含路径分隔符",
+      "data": null
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "",
+      "data": null
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": null
+     }
+    },
+    {
+     "status": 403,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "管理用户只能操作已配置的存储目录",
+      "data": null
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": null
+     }
+    },
+    {
+     "status": 422,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "请求参数不正确",
+      "data": [
+       {
+        "location": [
+         "query",
+         "recursive"
+        ],
+        "message": "Input should be a valid boolean, unable to interpret input",
+        "error_type": "bool_parsing"
+       }
+      ]
+     }
+    },
+    {
+     "status": 422,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "请求参数不正确",
+      "data": [
+       {
+        "location": [
+         "query",
+         "new_name"
+        ],
+        "message": "Field required",
+        "error_type": "missing"
+       }
+      ]
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": null
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": null
+     }
+    },
+    {
+     "status": 403,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "无法验证存储对象或对象不在允许范围内",
+      "data": null
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": null
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": null
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "",
+      "data": null
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json",
+      "x-total-count": "5",
+      "x-result-count": "5"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": [
+       {
+        "path": "<root>/downloads/episode 2.mkv",
+        "storage": "local",
+        "type": "file",
+        "name": "episode 2.mkv",
+        "basename": "episode 2",
+        "extension": "mkv",
+        "size": 2,
+        "modify_time": 1700000001.1234567,
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": "<fileid>",
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       },
+       {
+        "path": "<root>/downloads/Episode 10.mkv",
+        "storage": "local",
+        "type": "file",
+        "name": "Episode 10.mkv",
+        "basename": "Episode 10",
+        "extension": "mkv",
+        "size": 3,
+        "modify_time": 1700000002.1234567,
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": "<fileid>",
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       },
+       {
+        "path": "<root>/downloads/escape/",
+        "storage": "local",
+        "type": "dir",
+        "name": "escape",
+        "basename": "escape",
+        "extension": null,
+        "size": null,
+        "modify_time": "<mtime>",
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": null,
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       },
+       {
+        "path": "<root>/downloads/Movie.2024.1080p.mkv",
+        "storage": "local",
+        "type": "file",
+        "name": "Movie.2024.1080p.mkv",
+        "basename": "Movie.2024.1080p",
+        "extension": "mkv",
+        "size": 5,
+        "modify_time": 1700000000.1234567,
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": "<fileid>",
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       },
+       {
+        "path": "<root>/downloads/poster.jpg",
+        "storage": "local",
+        "type": "file",
+        "name": "poster.jpg",
+        "basename": "poster",
+        "extension": "jpg",
+        "size": 9,
+        "modify_time": 1700000003.1234567,
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": "<fileid>",
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       }
+      ]
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json",
+      "x-total-count": "3",
+      "x-result-count": "3"
+     },
+     "json": {
+      "success": true,
+      "message": "",
+      "data": [
+       {
+        "path": "<root>/library/ x /",
+        "storage": "local",
+        "type": "dir",
+        "name": " x ",
+        "basename": " x ",
+        "extension": null,
+        "size": null,
+        "modify_time": "<mtime>",
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": null,
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       },
+       {
+        "path": "<root>/library/m/",
+        "storage": "local",
+        "type": "dir",
+        "name": "m",
+        "basename": "m",
+        "extension": null,
+        "size": null,
+        "modify_time": "<mtime>",
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": null,
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       },
+       {
+        "path": "<root>/library/S1/",
+        "storage": "local",
+        "type": "dir",
+        "name": "S1",
+        "basename": "S1",
+        "extension": null,
+        "size": null,
+        "modify_time": "<mtime>",
+        "modify_time_ns": null,
+        "change_time_ns": null,
+        "children": [],
+        "fileid": null,
+        "parent_fileid": null,
+        "thumbnail": null,
+        "pickcode": null,
+        "drive_id": null,
+        "url": null
+       }
+      ]
+     }
+    }
+   ],
+   "storages_after": null,
+   "after": [
+    {
+     "path": "downloads",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "downloads/.hidden",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "downloads/Episode 10.mkv",
+     "type": "file",
+     "mode": 420,
+     "content": "e10",
+     "mtime_ns": 1700000002123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/Movie.2024.1080p.mkv",
+     "type": "file",
+     "mode": 420,
+     "content": "movie",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/episode 2.mkv",
+     "type": "file",
+     "mode": 420,
+     "content": "e2",
+     "mtime_ns": 1700000001123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/escape",
+     "type": "symlink",
+     "target": "<root>/secret"
+    },
+    {
+     "path": "downloads/poster.jpg",
+     "type": "file",
+     "mode": 420,
+     "content": "\u0000jpegdata",
+     "mtime_ns": 1700000003123456789,
+     "nlink": 1
+    },
+    {
+     "path": "library",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "library/ x ",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "library/S1",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "library/S1/extras",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "library/S1/extras/README",
+     "type": "file",
+     "mode": 420,
+     "content": "plain",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "library/S1/readme.nfo",
+     "type": "file",
+     "mode": 420,
+     "content": "nfo",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "library/m",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "odd",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": {
+      "fs_hex": "6f64642fff6261642e6d6b76"
+     },
+     "type": "file",
+     "mode": 420,
+     "content": "odd",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "secret",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "secret/secret.txt",
+     "type": "file",
+     "mode": 420,
+     "content": "top secret",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    }
+   ]
+  },
+  {
+   "name": "download_and_image",
+   "config": {
+    "directories": [
+     {
+      "name": "下载",
+      "storage": "local",
+      "download_path": "<root>/downloads",
+      "priority": 1,
+      "library_path": "<root>/library",
+      "library_storage": "local"
+     },
+     {
+      "name": "远程",
+      "storage": "smb",
+      "download_path": "/remote",
+      "priority": 0
+     }
+    ]
+   },
+   "requests": [
+    {
+     "method": "POST",
+     "path": "/storage/download",
+     "user": "admin",
+     "body": {
+      "storage": "local",
+      "path": "<root>/downloads/Movie.2024.1080p.mkv"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/download",
+     "user": "admin",
+     "body": {
+      "path": "<root>/downloads/notes.txt"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/download",
+     "user": "admin",
+     "body": {
+      "path": "<root>/downloads/poster.jpg"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/download",
+     "user": "manager",
+     "body": {
+      "path": "<root>/downloads/notes.txt"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/download",
+     "user": "manager",
+     "body": {
+      "path": "<root>/secret/secret.txt"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/download",
+     "user": "admin",
+     "body": {
+      "path": "<root>/downloads/missing.mkv"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/download",
+     "user": "admin",
+     "body": {
+      "storage": "smb",
+      "path": "/remote/x.mkv"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/image",
+     "user": "admin",
+     "body": {
+      "path": "<root>/downloads/poster.jpg"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/image",
+     "user": "admin",
+     "body": {
+      "path": "<root>/downloads/notes.txt"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/image",
+     "user": "admin",
+     "body": {
+      "path": "<root>/downloads/missing.jpg"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/image",
+     "user": "admin",
+     "body": {
+      "storage": "smb",
+      "path": "/remote/x.jpg"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/storage/image",
+     "user": "manager",
+     "body": {
+      "path": "<root>/secret/secret.txt"
+     }
+    }
+   ],
+   "responses": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "video/matroska",
+      "accept-ranges": "bytes",
+      "etag": "\"3a6fff042766bf338f435c6dca9ad08f\"",
+      "last-modified": "Tue, 14 Nov 2023 22:13:20 GMT",
+      "content-length": "5"
+     },
+     "text": "movie"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/plain; charset=utf-8",
+      "accept-ranges": "bytes",
+      "etag": "\"5924f4a1a440cf2027fd135eb295537c\"",
+      "last-modified": "Tue, 14 Nov 2023 22:13:19 GMT",
+      "content-length": "5"
+     },
+     "text": "notes"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "image/jpeg",
+      "accept-ranges": "bytes",
+      "etag": "\"7b52f6352c3107992f88134334c4722c\"",
+      "last-modified": "Tue, 14 Nov 2023 22:13:23 GMT",
+      "content-length": "9"
+     },
+     "text": "\u0000jpegdata"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/plain; charset=utf-8",
+      "accept-ranges": "bytes",
+      "etag": "\"5924f4a1a440cf2027fd135eb295537c\"",
+      "last-modified": "Tue, 14 Nov 2023 22:13:19 GMT",
+      "content-length": "5"
+     },
+     "text": "notes"
+    },
+    {
+     "status": 403,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "无法验证存储对象或对象不在允许范围内",
+      "data": null
+     }
+    },
+    {
+     "status": 500,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "未知错误",
+      "data": null
+     }
+    },
+    {
+     "status": 500,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "未知错误",
+      "data": null
+     }
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "image/jpeg",
+      "content-length": "9"
+     },
+     "text": "\u0000jpegdata"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "image/jpeg",
+      "content-length": "5"
+     },
+     "text": "notes"
+    },
+    {
+     "status": 500,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "未知错误",
+      "data": null
+     }
+    },
+    {
+     "status": 500,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "图片读取出错",
+      "data": null
+     }
+    },
+    {
+     "status": 403,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "success": false,
+      "message": "无法验证存储对象或对象不在允许范围内",
+      "data": null
+     }
+    }
+   ],
+   "storages_after": null,
+   "after": [
+    {
+     "path": "downloads",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "downloads/.hidden",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "downloads/Episode 10.mkv",
+     "type": "file",
+     "mode": 420,
+     "content": "e10",
+     "mtime_ns": 1700000002123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/Movie.2024.1080p.mkv",
+     "type": "file",
+     "mode": 420,
+     "content": "movie",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/Season 1",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "downloads/Season 1/S01E01.mkv",
+     "type": "file",
+     "mode": 420,
+     "content": "s1e1",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/episode 2.mkv",
+     "type": "file",
+     "mode": 420,
+     "content": "e2",
+     "mtime_ns": 1700000001123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/escape",
+     "type": "symlink",
+     "target": "<root>/secret"
+    },
+    {
+     "path": "downloads/notes.txt",
+     "type": "file",
+     "mode": 420,
+     "content": "notes",
+     "mtime_ns": 1699999999123456789,
+     "nlink": 1
+    },
+    {
+     "path": "downloads/poster.jpg",
+     "type": "file",
+     "mode": 420,
+     "content": "\u0000jpegdata",
+     "mtime_ns": 1700000003123456789,
+     "nlink": 1
+    },
+    {
+     "path": "library",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "library/Movie",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "library/Movie/extras",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "library/Movie/extras/README",
+     "type": "file",
+     "mode": 420,
+     "content": "plain",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "library/Movie/readme.nfo",
+     "type": "file",
+     "mode": 420,
+     "content": "nfo",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "odd",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": {
+      "fs_hex": "6f64642fff6261642e6d6b76"
+     },
+     "type": "file",
+     "mode": 420,
+     "content": "odd",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    },
+    {
+     "path": "secret",
+     "type": "dir",
+     "mode": 493
+    },
+    {
+     "path": "secret/secret.txt",
+     "type": "file",
+     "mode": 420,
+     "content": "top secret",
+     "mtime_ns": 1700000000123456789,
+     "nlink": 1
+    }
+   ]
+  }
+ ]
+}

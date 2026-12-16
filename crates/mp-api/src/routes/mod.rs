@@ -9,6 +9,7 @@ pub mod placeholder;
 pub mod rule;
 pub mod settings;
 pub mod storage;
+pub mod storage_files;
 pub mod system;
 pub mod user;
 

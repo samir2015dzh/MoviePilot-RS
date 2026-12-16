@@ -15,13 +15,15 @@ mp-auth = { version = "0.1.0", path = "../mp-auth" }
 mp-config = { version = "0.1.0", path = "../mp-config" }
 mp-core = { version = "0.1.0", path = "../mp-core" }
 mp-filter = { version = "0.1.0", path = "../mp-filter" }
+mp-fsworker = { version = "0.1.0", path = "../mp-fsworker" }
 mp-runtime = { version = "0.1.0", path = "../mp-runtime" }
+mp-storage = { version = "0.1.0", path = "../mp-storage" }
 ring = "0.17.14"
 rustix = { version = "1", default-features = false, features = ["fs", "std"] }
 serde = "1.0.229"
 serde_json = { version = "1.0.157", features = ["preserve_order"] }
 sqlx = { version = "0.9.1", default-features = false, features = ["postgres"] }
-tokio = { version = "1.54.1", features = ["time"] }
+tokio = { version = "1.54.1", features = ["fs", "io-util", "time"] }
 tracing = "0.1.44"
 
 [lints]
