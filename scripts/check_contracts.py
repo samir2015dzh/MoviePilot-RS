@@ -279,6 +279,61 @@ def _check_classification() -> list[str]:
     return errors
 
 
+def _check_scraping() -> list[str]:
+    """scraping/：六个文件齐全，各节条目数与 meta 一致，链场景的调用、结果、请求与目录树记录完整。"""
+    errors: list[str] = []
+    base = ROOT / "scraping"
+    if not base.is_dir():
+        return errors
+    documents = {}
+    for name in ("nfo", "images", "layout", "artwork", "batch", "chain"):
+        path = base / f"{name}.json"
+        if not path.is_file():
+            errors.append(f"缺少 contracts/scraping/{name}.json")
+            continue
+        documents[name] = json.loads(path.read_text(encoding="utf-8"))
+    for name in ("nfo", "images", "layout"):
+        document = documents.get(name)
+        if document is None:
+            continue
+        counts = (document.get("meta") or {}).get("counts") or {}
+        if not counts:
+            errors.append(f"scraping/{name}.json 缺少 meta.counts")
+        for key, count in counts.items():
+            if not document.get(key) or count != len(document.get(key) or []):
+                errors.append(f"scraping/{name}.json 的 meta.counts.{key} 与条目数不符")
+    for name in ("artwork", "batch"):
+        document = documents.get(name)
+        if document is None:
+            continue
+        cases = document.get("cases") or []
+        if not cases or (document.get("meta") or {}).get("count") != len(cases):
+            errors.append(f"scraping/{name}.json 的 meta.count 与用例数不符")
+    batch = documents.get("batch")
+    if batch is not None:
+        for case in batch.get("cases") or []:
+            if len(case.get("steps") or []) != len(case.get("events") or []):
+                errors.append(f"scraping/batch.json 中 {case.get('name')} 的步骤数与事件记录数不符")
+    chain = documents.get("chain")
+    if chain is not None:
+        meta = chain.get("meta") or {}
+        scenarios = chain.get("scenarios") or []
+        if not scenarios or meta.get("scenarios") != len(scenarios):
+            errors.append("scraping/chain.json 的 meta.scenarios 与场景数不符")
+        if meta.get("calls") != sum(len(scenario.get("calls") or []) for scenario in scenarios):
+            errors.append("scraping/chain.json 的 meta.calls 与调用数不符")
+        if meta.get("requests") != sum(len(scenario.get("requests") or []) for scenario in scenarios):
+            errors.append("scraping/chain.json 的 meta.requests 与请求数不符")
+        if not chain.get("images"):
+            errors.append("scraping/chain.json 缺少图片素材")
+        for scenario in scenarios:
+            if len(scenario.get("calls") or []) != len(scenario.get("results") or []):
+                errors.append(f"scraping/chain.json 中 {scenario.get('name')} 的调用数与结果数不符")
+            if not isinstance(scenario.get("tree"), dict) or not scenario.get("final_tree"):
+                errors.append(f"scraping/chain.json 中 {scenario.get('name')} 缺少初始文件或执行后的目录树")
+    return errors
+
+
 def _check_zhconv() -> list[str]:
     """zhconv/：条目数与 meta.count 一致，目标为 zh-hans，每条都有原文与结果。"""
     errors: list[str] = []
@@ -682,6 +737,7 @@ def main() -> int:
     errors.extend(_check_storage())
     errors.extend(_check_naming())
     errors.extend(_check_classification())
+    errors.extend(_check_scraping())
     errors.extend(_check_coverage())
 
     revision_file = ROOT / "schema" / "baseline.revision"

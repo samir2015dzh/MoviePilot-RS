@@ -1,0 +1,578 @@
+{
+ "meta": {
+  "generator": "scripts/export_scraping_contract.py",
+  "git": {
+   "sha": "4a7a36160caf57d18629f8bf086338598bc56e84",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {},
+  "count": 7
+ },
+ "cases": [
+  {
+   "name": "single_batch",
+   "steps": [
+    {
+     "op": "register",
+     "task": "a"
+    },
+    {
+     "op": "register",
+     "task": "b"
+    },
+    {
+     "op": "record",
+     "task": "a",
+     "info": {
+      "target": "/lib/Movie (2020)",
+      "files": [
+       "/lib/Movie (2020)/m.mkv"
+      ]
+     }
+    },
+    {
+     "op": "finish",
+     "task": "a"
+    },
+    {
+     "op": "record",
+     "task": "b",
+     "info": {
+      "target": "/lib/Movie (2020)",
+      "files": [
+       "/lib/Movie (2020)/m.zh.srt",
+       "/lib/Movie (2020)/m.mkv"
+      ]
+     }
+    },
+    {
+     "op": "close",
+     "batch": "B1"
+    },
+    {
+     "op": "finish",
+     "task": "b"
+    }
+   ],
+   "events": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+     {
+      "event": "metadata.scrape",
+      "data": {
+       "meta": "A.2020.mkv",
+       "mediainfo": "Movie A",
+       "fileitem": {
+        "storage": "local",
+        "path": "/lib/Movie (2020)",
+        "type": "dir"
+       },
+       "file_list": [
+        "/lib/Movie (2020)/m.mkv",
+        "/lib/Movie (2020)/m.zh.srt"
+       ],
+       "overwrite": false
+      }
+     }
+    ]
+   ],
+   "remaining": []
+  },
+  {
+   "name": "close_before_register_flushes_empty",
+   "steps": [
+    {
+     "op": "close",
+     "batch": "B1"
+    },
+    {
+     "op": "register",
+     "task": "a"
+    },
+    {
+     "op": "finish",
+     "task": "a"
+    }
+   ],
+   "events": [
+    [],
+    [],
+    []
+   ],
+   "remaining": [
+    "B1"
+   ]
+  },
+  {
+   "name": "multiple_targets_and_skips",
+   "steps": [
+    {
+     "op": "register",
+     "task": "a"
+    },
+    {
+     "op": "register",
+     "task": "c"
+    },
+    {
+     "op": "register",
+     "task": "d"
+    },
+    {
+     "op": "record",
+     "task": "a",
+     "info": {
+      "target": "/tv/Show",
+      "files": [
+       "/tv/Show/S1/e1.mkv",
+       "",
+       null
+      ]
+     }
+    },
+    {
+     "op": "record",
+     "task": "c",
+     "info": {
+      "target": "/tv/Other",
+      "files": [
+       "/tv/Other/e1.mkv"
+      ],
+      "need_scrape": false
+     }
+    },
+    {
+     "op": "record",
+     "task": "d",
+     "info": {
+      "target": null,
+      "files": [
+       "x"
+      ]
+     }
+    },
+    {
+     "op": "record",
+     "task": "e",
+     "info": {
+      "target": "/tv/Show",
+      "files": [
+       "/tv/Show/S1/e2.mkv"
+      ]
+     }
+    },
+    {
+     "op": "finish",
+     "task": "a"
+    },
+    {
+     "op": "finish",
+     "task": "c"
+    },
+    {
+     "op": "close",
+     "batch": "B1"
+    },
+    {
+     "op": "finish",
+     "task": "d"
+    }
+   ],
+   "events": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+     {
+      "event": "metadata.scrape",
+      "data": {
+       "meta": "A.2020.mkv",
+       "mediainfo": "Movie A",
+       "fileitem": {
+        "storage": "local",
+        "path": "/tv/Show",
+        "type": "dir"
+       },
+       "file_list": [
+        "/tv/Show/S1/e1.mkv",
+        "/tv/Show/S1/e2.mkv"
+       ],
+       "overwrite": false
+      }
+     }
+    ]
+   ],
+   "remaining": []
+  },
+  {
+   "name": "meta_filled_from_later_task",
+   "steps": [
+    {
+     "op": "register",
+     "task": "nometa"
+    },
+    {
+     "op": "register",
+     "task": "a"
+    },
+    {
+     "op": "record",
+     "task": "nometa",
+     "info": {
+      "target": "/lib/M",
+      "files": [
+       "/lib/M/a.mkv"
+      ]
+     }
+    },
+    {
+     "op": "record",
+     "task": "a",
+     "info": {
+      "target": "/lib/M",
+      "files": [
+       "/lib/M/a.mkv",
+       "/lib/M/b.mkv"
+      ]
+     }
+    },
+    {
+     "op": "close",
+     "batch": "B1"
+    },
+    {
+     "op": "finish",
+     "task": "a"
+    },
+    {
+     "op": "finish",
+     "task": "nometa"
+    }
+   ],
+   "events": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+     {
+      "event": "metadata.scrape",
+      "data": {
+       "meta": "A.2020.mkv",
+       "mediainfo": "Movie A",
+       "fileitem": {
+        "storage": "local",
+        "path": "/lib/M",
+        "type": "dir"
+       },
+       "file_list": [
+        "/lib/M/a.mkv",
+        "/lib/M/b.mkv"
+       ],
+       "overwrite": false
+      }
+     }
+    ]
+   ],
+   "remaining": []
+  },
+  {
+   "name": "non_media_and_no_batch",
+   "steps": [
+    {
+     "op": "register",
+     "task": "sub"
+    },
+    {
+     "op": "register",
+     "task": "nobatch"
+    },
+    {
+     "op": "record",
+     "task": "sub",
+     "info": {
+      "target": "/lib/M",
+      "files": [
+       "/lib/M/a.srt"
+      ]
+     }
+    },
+    {
+     "op": "record",
+     "task": "nobatch",
+     "info": {
+      "target": "/lib/M",
+      "files": [
+       "/lib/M/a.mkv"
+      ]
+     }
+    },
+    {
+     "op": "finish",
+     "task": "sub"
+    },
+    {
+     "op": "finish",
+     "task": "unknown"
+    },
+    {
+     "op": "close",
+     "batch": null
+    },
+    {
+     "op": "close",
+     "batch": "B1"
+    }
+   ],
+   "events": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "remaining": []
+  },
+  {
+   "name": "direct_event",
+   "steps": [
+    {
+     "op": "send",
+     "task": "a",
+     "info": {
+      "target": "/lib/M",
+      "files": [
+       "/lib/M/a.mkv",
+       "/lib/M/a.mkv"
+      ]
+     }
+    },
+    {
+     "op": "send",
+     "task": "sub",
+     "info": {
+      "target": "/lib/M",
+      "files": [
+       "/lib/M/a.srt"
+      ]
+     }
+    },
+    {
+     "op": "send",
+     "task": "a",
+     "info": {
+      "target": null,
+      "files": []
+     }
+    },
+    {
+     "op": "send",
+     "task": "a",
+     "info": {
+      "target": "/lib/N",
+      "files": null,
+      "need_scrape": false
+     }
+    }
+   ],
+   "events": [
+    [
+     {
+      "event": "metadata.scrape",
+      "data": {
+       "meta": "A.2020.mkv",
+       "mediainfo": "Movie A",
+       "fileitem": {
+        "storage": "local",
+        "path": "/lib/M",
+        "type": "dir"
+       },
+       "file_list": [
+        "/lib/M/a.mkv"
+       ],
+       "overwrite": false
+      }
+     }
+    ],
+    [],
+    [],
+    []
+   ],
+   "remaining": []
+  },
+  {
+   "name": "two_batches",
+   "steps": [
+    {
+     "op": "register",
+     "task": "a"
+    },
+    {
+     "op": "register",
+     "task": "b2"
+    },
+    {
+     "op": "record",
+     "task": "a",
+     "info": {
+      "target": "/lib/A",
+      "files": [
+       "/lib/A/a.mkv"
+      ]
+     }
+    },
+    {
+     "op": "record",
+     "task": "b2",
+     "info": {
+      "target": "/lib/B",
+      "files": [
+       "/lib/B/b.mkv"
+      ]
+     }
+    },
+    {
+     "op": "close",
+     "batch": "B2"
+    },
+    {
+     "op": "finish",
+     "task": "b2"
+    },
+    {
+     "op": "finish",
+     "task": "a"
+    },
+    {
+     "op": "close",
+     "batch": "B1"
+    },
+    {
+     "op": "close",
+     "batch": "B1"
+    }
+   ],
+   "events": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+     {
+      "event": "metadata.scrape",
+      "data": {
+       "meta": "B2",
+       "mediainfo": "B2",
+       "fileitem": {
+        "storage": "local",
+        "path": "/lib/B",
+        "type": "dir"
+       },
+       "file_list": [
+        "/lib/B/b.mkv"
+       ],
+       "overwrite": false
+      }
+     }
+    ],
+    [],
+    [
+     {
+      "event": "metadata.scrape",
+      "data": {
+       "meta": "A.2020.mkv",
+       "mediainfo": "Movie A",
+       "fileitem": {
+        "storage": "local",
+        "path": "/lib/A",
+        "type": "dir"
+       },
+       "file_list": [
+        "/lib/A/a.mkv"
+       ],
+       "overwrite": false
+      }
+     }
+    ],
+    []
+   ],
+   "remaining": []
+  }
+ ],
+ "tasks": {
+  "a": {
+   "path": "/dl/a.mkv",
+   "batch": "B1",
+   "meta": "A.2020.mkv",
+   "media": "Movie A"
+  },
+  "b": {
+   "path": "/dl/b.mkv",
+   "batch": "B1",
+   "meta": "B.2020.mkv",
+   "media": "Movie B"
+  },
+  "c": {
+   "path": "/dl/c.mkv",
+   "batch": "B1",
+   "meta": "C",
+   "media": "C"
+  },
+  "d": {
+   "path": "/dl/d.mkv",
+   "batch": "B1",
+   "meta": "D",
+   "media": "D"
+  },
+  "e": {
+   "path": "/dl/e.mkv",
+   "batch": "B1",
+   "meta": "E",
+   "media": "E"
+  },
+  "nometa": {
+   "path": "/dl/n.mkv",
+   "batch": "B1",
+   "meta": null,
+   "media": null
+  },
+  "sub": {
+   "path": "/dl/a.srt",
+   "batch": "B1",
+   "meta": "S",
+   "media": "S",
+   "media_file": false
+  },
+  "nobatch": {
+   "path": "/dl/x.mkv",
+   "batch": null,
+   "meta": "X",
+   "media": "X"
+  },
+  "b2": {
+   "path": "/dl/b2.mkv",
+   "batch": "B2",
+   "meta": "B2",
+   "media": "B2"
+  }
+ }
+}

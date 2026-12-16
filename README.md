@@ -33,6 +33,7 @@ cargo workspace，crate 按分层放在 `crates/`：
 | `mp-classify` | 二级分类策略引擎：pydantic 等价的策略结构校验、领域校验与重叠规则警告、媒体事实构造与规则求值（推荐/生效分类、标签、追踪）、跨来源事实补充（TMDB provider、超时、并发与 TTL 缓存）、识别结果收口（经 `mp-recognize` 的收口扩展点写入 `classification` 快照，无策略时兼容旧算法）、旧版 `category.yaml` 迁移与只读投影、目录配置的稳定 ID 引用校验、`MediaClassificationPolicy` 的事务化发布（`FOR UPDATE` + revision 比较）、有界历史与回滚、预览与近期历史影响分析；对照 `contracts/classification/` 逐例与逐场景回放 |
 | `mp-downloader` | 下载器客户端：qBittorrent WebUI API（登录与会话过期重登、API 密钥、4.x/5.x 接口差异、添加链接/文件与站点 Cookie、查询、控制、标签、限速、文件优先级）与 MoviePilot 封装、按 `Downloaders` 系统配置初始化的模块（任务投影、路径映射、可整理筛选），对照 `contracts/qbittorrent/` 逐请求对拍 |
 | `mp-notify` | 消息渠道客户端：企业微信自建应用（令牌缓存、发送、素材、菜单、WXBizMsgCrypt 回调加解密）、Telegram Bot API（格式化、按钮、分块、429 冷却、更新与回调处理）、微信 ClawBot iLink（报文候选、AES-128-ECB 媒体上传、二维码登录、轮询解析），三渠道入站解析与 SystemConfig `Notifications` 接线；对照 `contracts/notify/` 回放对拍 |
+| `mp-scrape` | 刮削与 NFO：`minidom.toprettyxml` 逐字节一致的 NFO 生成（TMDB 电影/剧集/季/单集、豆瓣、通用刮削器）、TMDB/豆瓣/Fanart 图片清单与补图、模块分派与图片合并、刮削开关（`ScrapingSwitchs`）、图片命名/落盘位置/别名与“同类图片已存在”判断、下载图片的校验与格式规范（JPEG/PNG 原样、WebP 转 PNG、安全的 SVG）、刮削链（文件/目录/原盘/剧集/季/集、元数据刮削事件）与整理批次的刮削事件聚合；对照 `contracts/scraping/` 逐例与逐场景回放 |
 | `mp-api` | axum 路由：健康探针，`/login`、`/mfa`、`/auth` 认证接口，登录后外壳、用户与系统设置的只读接口，存储实例与文件管理接口（`/storage`），整理命名推荐与预览（`/transfer/name`），二级分类策略的读取、校验、预览、影响分析、发布、历史与回滚（`/media/classification`）；统一响应、分页与错误格式，路由登记与鉴权，可复用的鉴权提取器；已实现接口清单见 `docs/api-coverage.json` |
 | `moviepilot` | 可执行文件：启动时依次准备数据库、媒体识别链与二级分类、认证、事件总线、Outbox 恢复与定时服务后才就绪；`moviepilot fsworker` 子命令 |
 

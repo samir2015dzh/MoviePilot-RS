@@ -3,7 +3,8 @@
 //! 与 `scripts/export_recognition_contract.py` 中的 Python mock 行为一致（复制自 mp-media 的测试 mock，
 //! 断连改为按主机计数）：每个响应都带 `Connection: close`；`drop_hosts` 指定主机的前 N 个 CONNECT
 //! 在读到 `ClientHello` 后直接断开（TLS 握手失败）；未匹配的请求返回 `{"code":404,"msg":"not_found"}`
-//! 并记为未匹配。
+//! 并记为未匹配。刮削契约另用到图片响应（`image` 为 [`MockProxy::set_images`] 登记的素材名）与额外记录的请求头
+//! （[`MockProxy::record_extra_headers`]，默认不记录，其他契约不受影响）。
 
 #![allow(dead_code)]
 
@@ -30,6 +31,8 @@ struct State {
     drop_hosts: HashMap<String, u64>,
     log: Vec<Value>,
     unmatched: Vec<String>,
+    extra_headers: Vec<String>,
+    images: HashMap<String, Vec<u8>>,
 }
 
 /// 脚本化 mock 代理。
@@ -53,6 +56,10 @@ impl MockProxy {
             "movie.douban.com".to_owned(),
             "mp-server.example".to_owned(),
             "share.example".to_owned(),
+            "image.tmdb.org".to_owned(),
+            "assets.fanart.tv".to_owned(),
+            "img1.doubanio.com".to_owned(),
+            "img9.doubanio.com".to_owned(),
         ])
         .unwrap();
         let key =
@@ -111,6 +118,16 @@ impl MockProxy {
             .unwrap_or_default();
         state.log.clear();
         state.unmatched.clear();
+    }
+
+    /// 登记图片素材（名称 → 字节），供响应中的 `image` 引用。
+    pub fn set_images(&self, images: HashMap<String, Vec<u8>>) {
+        self.state.lock().unwrap().images = images;
+    }
+
+    /// 除默认请求头外还要记录的请求头（小写）。
+    pub fn record_extra_headers(&self, names: &[&str]) {
+        self.state.lock().unwrap().extra_headers = names.iter().map(|n| (*n).to_owned()).collect();
     }
 
     /// 已记录的请求与未匹配请求。
@@ -187,7 +204,12 @@ impl MockProxy {
             None => (raw_target.clone(), Value::Null),
         };
         let mut recorded = Map::new();
-        for name in RECORDED_HEADERS {
+        let extra = self.state.lock().unwrap().extra_headers.clone();
+        for name in RECORDED_HEADERS
+            .iter()
+            .copied()
+            .chain(extra.iter().map(String::as_str))
+        {
             if let Some((_, value)) = headers.iter().find(|(key, _)| key == name) {
                 recorded.insert(name.to_owned(), Value::String(value.clone()));
             }
@@ -266,6 +288,22 @@ impl MockProxy {
             (
                 serde_json::to_vec(material).unwrap(),
                 "application/json;charset=utf-8".to_owned(),
+            )
+        } else if let Some(name) = spec.get("image").and_then(Value::as_str) {
+            let image = self
+                .state
+                .lock()
+                .unwrap()
+                .images
+                .get(name)
+                .unwrap_or_else(|| panic!("缺少图片素材 {name}"))
+                .clone();
+            (
+                image,
+                spec.get("content_type")
+                    .and_then(Value::as_str)
+                    .unwrap_or("image/jpeg")
+                    .to_owned(),
             )
         } else if let Some(json) = spec.get("json") {
             (

@@ -1,0 +1,206 @@
+{
+ "meta": {
+  "generator": "scripts/export_scraping_contract.py",
+  "git": {
+   "sha": "4a7a36160caf57d18629f8bf086338598bc56e84",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {
+   "pillow": "13.0.0"
+  },
+  "count": 27
+ },
+ "cases": [
+  {
+   "name": "jpeg",
+   "input": "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/2wBDAQMEBAUEBQkFBQkUDQsNFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBT/wAARCAAGAAgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwBPg7+xf4dMdluW3kkm+7uU4GMcnj3HFFFFfldLGV62lSV7KHRdYRbu7Xer6mfAnFWdrJadsVI//9k=",
+   "suffix": ".jpg",
+   "same": true
+  },
+  {
+   "name": "jpeg_truncated_scan",
+   "input": "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/2wBDAQMEBAUEBQkFBQkUDQsNFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBT/wAARCAAGAAgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpA==",
+   "raises": "ValueError",
+   "message": "下载内容不是有效的媒体图片"
+  },
+  {
+   "name": "jpeg_header_only",
+   "input": "/9j/4A==",
+   "raises": "ValueError",
+   "message": "下载内容不是有效的媒体图片"
+  },
+  {
+   "name": "png_rgba",
+   "input": "iVBORw0KGgoAAAANSUhEUgAAAAUAAAAECAYAAABGM/VAAAAAHUlEQVR4nGNkYIhiMGJgkEPGLAw2DHIMDKiYeEEAyc4EHt93mvUAAAAASUVORK5CYII=",
+   "suffix": ".png",
+   "same": true
+  },
+  {
+   "name": "png_palette",
+   "input": "iVBORw0KGgoAAAANSUhEUgAAAAgAAAAGCAMAAADJ2y/JAAACplBMVEUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAzAABmAACZAADMAAD/AAAAMwAzMwBmMwCZMwDMMwD/MwAAZgAzZgBmZgCZZgDMZgD/ZgAAmQAzmQBmmQCZmQDMmQD/mQAAzAAzzABmzACZzADMzAD/zAAA/wAz/wBm/wCZ/wDM/wD//wAAADMzADNmADOZADPMADP/ADMAMzMzMzNmMzOZMzPMMzP/MzMAZjMzZjNmZjOZZjPMZjP/ZjMAmTMzmTNmmTOZmTPMmTP/mTMAzDMzzDNmzDOZzDPMzDP/zDMA/zMz/zNm/zOZ/zPM/zP//zMAAGYzAGZmAGaZAGbMAGb/AGYAM2YzM2ZmM2aZM2bMM2b/M2YAZmYzZmZmZmaZZmbMZmb/ZmYAmWYzmWZmmWaZmWbMmWb/mWYAzGYzzGZmzGaZzGbMzGb/zGYA/2Yz/2Zm/2aZ/2bM/2b//2YAAJkzAJlmAJmZAJnMAJn/AJkAM5kzM5lmM5mZM5nMM5n/M5kAZpkzZplmZpmZZpnMZpn/ZpkAmZkzmZlmmZmZmZnMmZn/mZkAzJkzzJlmzJmZzJnMzJn/zJkA/5kz/5lm/5mZ/5nM/5n//5kAAMwzAMxmAMyZAMzMAMz/AMwAM8wzM8xmM8yZM8zMM8z/M8wAZswzZsxmZsyZZszMZsz/ZswAmcwzmcxmmcyZmczMmcz/mcwAzMwzzMxmzMyZzMzMzMz/zMwA/8wz/8xm/8yZ/8zM/8z//8wAAP8zAP9mAP+ZAP/MAP//AP8AM/8zM/9mM/+ZM//MM///M/8AZv8zZv9mZv+ZZv/MZv//Zv8Amf8zmf9mmf+Zmf/Mmf//mf8AzP8zzP9mzP+ZzP/MzP//zP8A//8z//9m//+Z///M//////91g91EAAAAP0lEQVR4nGNg4Obm4eHl42MQEDA1MzePiWEQE7e2SWhta2OQsU5N6Fq5wYVByS17wlZV5zwGJd/+LVqeM/YAAB1ZDkhdwpTMAAAAAElFTkSuQmCC",
+   "suffix": ".png",
+   "same": true
+  },
+  {
+   "name": "png_grayscale",
+   "input": "iVBORw0KGgoAAAANSUhEUgAAAAgAAAAGCAAAAADbboAnAAAAPElEQVR4nAXBQQrAMAgEwAaEsLpqPMdbof//WpsPdGZcUACK0WpmaiabTtIp7RHh8cpemfnNR7pWnbvqB2HYBYijhkOWAAAAAElFTkSuQmCC",
+   "suffix": ".png",
+   "same": true
+  },
+  {
+   "name": "png_truncated",
+   "input": "iVBORw0KGgoAAAANSUhEUgAAAAUAAAAECAYAAABGM/VAAAAAHUlEQVR4nGNkYIhiMGJgkEPGLAw2DHIMDKiYeEEA",
+   "raises": "ValueError",
+   "message": "下载内容不是有效的媒体图片"
+  },
+  {
+   "name": "png_bad_crc",
+   "input": "iVBORw0KGgoAAAANSUhEUgAAAAUAAAAECAYAAAC5M/VAAAAAHUlEQVR4nGNkYIhiMGJgkEPGLAw2DHIMDKiYeEEAyc4EHt93mvUAAAAASUVORK5CYII=",
+   "raises": "ValueError",
+   "message": "下载内容不是有效的媒体图片"
+  },
+  {
+   "name": "webp_lossless_rgb",
+   "input": "UklGRj4AAABXRUJQVlA4TDIAAAAvB0ABALkyRPQ/dhHR/4BBtpFqdP5+d/8K86GobRs4GAI9Nk5js5gAkB6g/mIHXziEAA==",
+   "suffix": ".png",
+   "same": false,
+   "png": {
+    "format": "PNG",
+    "mode": "RGB",
+    "size": [
+     8,
+     6
+    ],
+    "pixels_sha256": "418ea28c02ca7cb59ee00f26269eae209c20eb0bd7a2808a7d4729d59ca2be41"
+   }
+  },
+  {
+   "name": "webp_lossless_rgba",
+   "input": "UklGRi4AAABXRUJQVlA4TCEAAAAvBMAAELmM6H/sIqL/YSDIthnY/c0O0ZEZrfWI0CszjA8A",
+   "suffix": ".png",
+   "same": false,
+   "png": {
+    "format": "PNG",
+    "mode": "RGBA",
+    "size": [
+     5,
+     4
+    ],
+    "pixels_sha256": "82aea06b23add7048219134039006f4b54e88848030151c8ab2a19f0a61a8780"
+   }
+  },
+  {
+   "name": "webp_lossy",
+   "input": "UklGRmwAAABXRUJQVlA4IGAAAAAwAgCdASoIAAYAAUAmJbACdLoAAzpOOELtAAD++6C/fpZsyM2mVgizwx7/ZsCTbXnjcUf+JT9/83iey2vi7XYsxU/k3/WTF7/F/9dOH/1H9I/wb+4q/YX8G/4n/6DyAAA=",
+   "lossy": true,
+   "suffix": ".png",
+   "same": false,
+   "png": {
+    "format": "PNG",
+    "mode": "RGB",
+    "size": [
+     8,
+     6
+    ],
+    "pixels_sha256": "82fe42e0a91381964563d589fb9625724d6f1c5ea3e031080ff559dd0469d809"
+   }
+  },
+  {
+   "name": "gif",
+   "input": "R0lGODdhCAAGAIUAANnrx7rrhpvrRdm8bLq8OJu8BF3rw3zrBHy80F28nLqN6puNw9mNEXyNnF2NdT7rgh/rQQDrAD68aB+8NAC8AD6NTh+NJwCNANletrpenJtegnxeaF1eTj5eNB9eGgBeANkvW7ovTpsvQdkAALoAAJsAAHwvNF0vJ3wAAF0AAD4vGh8vDQAvAD4AAB8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACwAAAAACAAGAAAIOQBfuGiRAkUJEiNYrFBxwoSIECA+eOjAYYOGDBguWKjgoMECBQwoTJCQAEEBAgMiQHhg4ICAAAACAgA7",
+   "raises": "ValueError",
+   "message": "不支持的媒体图片格式：GIF"
+  },
+  {
+   "name": "bmp",
+   "input": "Qk3GAAAAAAAAADYAAAAoAAAACAAAAAYAAAABABgAAAAAAJAAAADEDgAAxA4AAAAAAAAAAAAAAOsAQesfgus+w+tdBOt8Reubhuu6x+vZALwANLwfaLw+nLxd0Lx8BLybOLy6bLzZAI0AJ40fTo0+dY1dnI18w42b6o26EY3ZAF4AGl4fNF4+Tl5daF58gl6bnF66tl7ZAC8ADS8fGi8+Jy9dNC98QS+bTi+6Wy/ZAAAAAAAfAAA+AABdAAB8AACbAAC6AADZ",
+   "raises": "ValueError",
+   "message": "不支持的媒体图片格式：BMP"
+  },
+  {
+   "name": "tiff",
+   "input": "SUkqAAgAAAAKAAABBAABAAAACAAAAAEBBAABAAAABgAAAAIBAwADAAAAhgAAAAMBAwABAAAAAQAAAAYBAwABAAAAAgAAABEBBAABAAAAjAAAABUBAwABAAAAAwAAABYBBAABAAAABgAAABcBBAABAAAAkAAAABwBAwABAAAAAQAAAAAAAAAIAAgACAAAAAAfAAA+AABdAAB8AACbAAC6AADZAAAALwAfLw0+LxpdLyd8LzSbL0G6L07ZL1sAXgAfXho+XjRdXk58XmibXoK6XpzZXrYAjQAfjSc+jU5djXV8jZybjcO6jerZjREAvAAfvDQ+vGhdvJx8vNCbvAS6vDjZvGwA6wAf60E+64Jd68N86wSb60W664bZ68c=",
+   "raises": "ValueError",
+   "message": "不支持的媒体图片格式：TIFF"
+  },
+  {
+   "name": "svg",
+   "input": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCI+PHJlY3Qgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIi8+PC9zdmc+",
+   "suffix": ".svg",
+   "same": true
+  },
+  {
+   "name": "svg_xml_decl_bom",
+   "input": "77u/IAo8P3htbCB2ZXJzaW9uPSIxLjAiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCI+PHJlY3Qgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIi8+PC9zdmc+",
+   "raises": "ValueError",
+   "message": "下载内容不是有效的媒体图片"
+  },
+  {
+   "name": "svg_comment_first",
+   "input": "PCEtLSBjIC0tPjxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB3aWR0aD0iMTAiIGhlaWdodD0iMTAiPjxyZWN0IHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCIvPjwvc3ZnPg==",
+   "suffix": ".svg",
+   "same": true
+  },
+  {
+   "name": "svg_no_namespace",
+   "input": "PHN2ZyB3aWR0aD0iMSIvPg==",
+   "suffix": ".svg",
+   "same": true
+  },
+  {
+   "name": "svg_wrong_namespace",
+   "input": "PHN2ZyB4bWxucz0iaHR0cDovL2V4YW1wbGUuY29tL3N2ZyIvPg==",
+   "raises": "ValueError",
+   "message": "下载内容不是有效的媒体图片"
+  },
+  {
+   "name": "svg_prefixed",
+   "input": "PHM6c3ZnIHhtbG5zOnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIi8+",
+   "raises": "ValueError",
+   "message": "下载内容不是有效的媒体图片"
+  },
+  {
+   "name": "svg_doctype",
+   "input": "PD94bWwgdmVyc2lvbj0iMS4wIj8+PCFET0NUWVBFIHN2Zz48c3ZnIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIvPg==",
+   "raises": "ValueError",
+   "message": "不支持包含文档类型或实体声明的 SVG 图片"
+  },
+  {
+   "name": "svg_entity_lowercase",
+   "input": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjwhIGVudGl0eSB4ICJ5Ij48L3N2Zz4=",
+   "raises": "ValueError",
+   "message": "不支持包含文档类型或实体声明的 SVG 图片"
+  },
+  {
+   "name": "svg_not_svg_root",
+   "input": "PD94bWwgdmVyc2lvbj0iMS4wIj8+PGh0bWwvPg==",
+   "raises": "ValueError",
+   "message": "下载内容不是有效的媒体图片"
+  },
+  {
+   "name": "svg_malformed",
+   "input": "PHN2Zz48Zz48L3N2Zz4=",
+   "raises": "ValueError",
+   "message": "下载内容不是有效的媒体图片"
+  },
+  {
+   "name": "text",
+   "input": "aGVsbG8sIG5vdCBhbiBpbWFnZQ==",
+   "raises": "ValueError",
+   "message": "下载内容不是有效的媒体图片"
+  },
+  {
+   "name": "empty",
+   "input": "",
+   "raises": "ValueError",
+   "message": "下载内容不是有效的媒体图片"
+  },
+  {
+   "name": "whitespace",
+   "input": "IA0KCQ==",
+   "raises": "ValueError",
+   "message": "下载内容不是有效的媒体图片"
+  }
+ ]
+}
