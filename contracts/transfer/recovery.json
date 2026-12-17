@@ -1,0 +1,1341 @@
+{
+ "meta": {
+  "generator": "scripts/export_transfer_planning_contract.py",
+  "git": {
+   "sha": "4a7a36160caf57d18629f8bf086338598bc56e84",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {
+   "SQLAlchemy": "2.0.52",
+   "psycopg": "3.3.4"
+  },
+  "t0": "2026-08-27T10:00:00+00:00",
+  "timezone": "Asia/Shanghai",
+  "count": 63
+ },
+ "ops": [
+  {
+   "op": "admit",
+   "at": 0,
+   "as": "X",
+   "storage": "local",
+   "src_path": "/downloads/X.mkv",
+   "input": {
+    "schema_version": 1,
+    "source_fileitem": {
+     "storage": "local",
+     "path": "/downloads/X.mkv",
+     "type": "file",
+     "name": "X.mkv",
+     "basename": "X",
+     "extension": "mkv"
+    },
+    "meta": {
+     "name": "Movie"
+    },
+    "mediainfo": {
+     "title": "Movie"
+    },
+    "options": {
+     "manual": false
+    }
+   }
+  },
+  {
+   "op": "admit",
+   "at": 1,
+   "as": "Y",
+   "storage": "local",
+   "src_path": "/downloads/Y.mkv",
+   "input": {
+    "schema_version": 1,
+    "source_fileitem": {
+     "storage": "local",
+     "path": "/downloads/Y.mkv",
+     "type": "file",
+     "name": "Y.mkv",
+     "basename": "Y",
+     "extension": "mkv"
+    },
+    "meta": {
+     "name": "Movie"
+    },
+    "mediainfo": {
+     "title": "Movie"
+    },
+    "options": {
+     "manual": false
+    }
+   }
+  },
+  {
+   "op": "admit",
+   "at": 2,
+   "as": "Z",
+   "storage": "local",
+   "src_path": "/downloads/Z.mkv",
+   "input": {
+    "schema_version": 1,
+    "source_fileitem": {
+     "storage": "local",
+     "path": "/downloads/Z.mkv",
+     "type": "file",
+     "name": "Z.mkv",
+     "basename": "Z",
+     "extension": "mkv"
+    },
+    "meta": {
+     "name": "Movie"
+    },
+    "mediainfo": {
+     "title": "Movie"
+    },
+    "options": {
+     "manual": false
+    }
+   }
+  },
+  {
+   "op": "get_snapshot",
+   "task": "X"
+  },
+  {
+   "op": "get_snapshot",
+   "task_id": "missing"
+  },
+  {
+   "op": "sql",
+   "sql": "INSERT INTO transferhistory (id, src_storage, src, status, transfer_task_id, transfer_settlement_revision, date) VALUES (41, 'local', '/downloads/X.mkv', false, '{task:X}', 2, '2026-08-27 18:00:05')"
+  },
+  {
+   "op": "sql",
+   "sql": "UPDATE transferpending SET execution_state = 'failed', terminal_history_id = 41, settlement_revision = 2, last_error = '识别失败' WHERE task_id = '{task:X}'"
+  },
+  {
+   "op": "get_snapshot",
+   "task": "X"
+  },
+  {
+   "op": "ai_takeover",
+   "history_id": 41,
+   "task": "X"
+  },
+  {
+   "op": "ai_takeover",
+   "history_id": 42,
+   "task": "X"
+  },
+  {
+   "op": "ai_takeover",
+   "history_id": 41,
+   "task_id": null
+  },
+  {
+   "op": "ai_takeover",
+   "history_id": 41,
+   "task_id": ""
+  },
+  {
+   "op": "ai_takeover",
+   "history_id": 41,
+   "task_id": "missing"
+  },
+  {
+   "op": "grant",
+   "at": 10,
+   "history_id": 0,
+   "task": "X",
+   "settlement_revision": 2
+  },
+  {
+   "op": "grant",
+   "at": 10,
+   "history_id": 41,
+   "task_id": "  ",
+   "settlement_revision": 2
+  },
+  {
+   "op": "grant",
+   "at": 10,
+   "history_id": 41,
+   "task": "X",
+   "settlement_revision": 0
+  },
+  {
+   "op": "grant",
+   "at": 10,
+   "history_id": 41,
+   "task": "X",
+   "settlement_revision": 1
+  },
+  {
+   "op": "grant",
+   "at": 10,
+   "history_id": 99,
+   "task": "X",
+   "settlement_revision": 2
+  },
+  {
+   "op": "grant",
+   "at": 10,
+   "history_id": 41,
+   "task_id": "missing",
+   "settlement_revision": 2
+  },
+  {
+   "op": "grant",
+   "at": 11.25,
+   "history_id": 41,
+   "task": "X",
+   "settlement_revision": 2,
+   "pad": true
+  },
+  {
+   "op": "snapshot"
+  },
+  {
+   "op": "grant",
+   "at": 12.5,
+   "history_id": 41,
+   "task": "X",
+   "settlement_revision": 2
+  },
+  {
+   "op": "sql",
+   "sql": "UPDATE transferpending SET execution_state = 'failed', lease_owner = 'worker-x', lease_token = 'tok-x', lease_expires_at = '2026-08-27 10:01:00.000000', heartbeat_at = '2026-08-27 10:00:00.000000' WHERE task_id = '{task:X}'"
+  },
+  {
+   "op": "grant",
+   "at": 20,
+   "history_id": 41,
+   "task": "X",
+   "settlement_revision": 2
+  },
+  {
+   "op": "snapshot"
+  },
+  {
+   "op": "grant",
+   "at": 60,
+   "history_id": 41,
+   "task": "X",
+   "settlement_revision": 2
+  },
+  {
+   "op": "sql",
+   "sql": "UPDATE transferhistory SET transfer_settlement_revision = 3 WHERE id = 41"
+  },
+  {
+   "op": "grant",
+   "at": 61,
+   "history_id": 41,
+   "task": "X",
+   "settlement_revision": 2
+  },
+  {
+   "op": "sql",
+   "sql": "UPDATE transferhistory SET transfer_settlement_revision = 2 WHERE id = 41"
+  },
+  {
+   "op": "sql",
+   "sql": "UPDATE transferpending SET execution_state = 'manual_review' WHERE task_id = '{task:X}'"
+  },
+  {
+   "op": "grant",
+   "at": 62,
+   "history_id": 41,
+   "task": "X",
+   "settlement_revision": 2
+  },
+  {
+   "op": "ai_takeover",
+   "history_id": 41,
+   "task": "X"
+  },
+  {
+   "op": "sql",
+   "sql": "UPDATE transferpending SET execution_state = 'failed' WHERE task_id = '{task:X}'"
+  },
+  {
+   "op": "claim_task",
+   "at": 70,
+   "task": "Y",
+   "owner": "worker-1",
+   "lease_seconds": 60,
+   "as": "Y1"
+  },
+  {
+   "op": "isolate",
+   "at": 71,
+   "task": "Y",
+   "token": "stale",
+   "error": "x"
+  },
+  {
+   "op": "isolate",
+   "at": 71,
+   "ref": "Y1",
+   "error": "未记账异常：boom"
+  },
+  {
+   "op": "isolate",
+   "at": 72,
+   "ref": "Y1",
+   "error": "租约已释放"
+  },
+  {
+   "op": "get_snapshot",
+   "task": "Y"
+  },
+  {
+   "op": "snapshot"
+  },
+  {
+   "op": "sql",
+   "sql": "UPDATE transferpending SET execution_state = 'running', lease_owner = 'worker-x', lease_token = 'tok-y', lease_expires_at = '2026-08-27 10:03:00.000000', heartbeat_at = '2026-08-27 10:00:00.000000' WHERE task_id = '{task:Y}'"
+  },
+  {
+   "op": "sql",
+   "sql": "UPDATE transferpending SET state = 'planned' WHERE task_id = '{task:Y}'"
+  },
+  {
+   "op": "isolate",
+   "at": 80,
+   "task": "Y",
+   "token": "tok-y",
+   "error": "第二次异常"
+  },
+  {
+   "op": "sql",
+   "sql": "UPDATE transferpending SET execution_state = 'retry_wait', lease_owner = 'worker-x', lease_token = 'tok-y2', lease_expires_at = '2026-08-27 10:01:30.000000', heartbeat_at = '2026-08-27 10:00:00.000000' WHERE task_id = '{task:Y}'"
+  },
+  {
+   "op": "isolate",
+   "at": 90,
+   "task": "Y",
+   "token": "tok-y2",
+   "error": "租约到期"
+  },
+  {
+   "op": "sql",
+   "sql": "UPDATE transferpending SET state = 'unknown', lease_expires_at = '2026-08-27 10:05:00.000000' WHERE task_id = '{task:Y}'"
+  },
+  {
+   "op": "isolate",
+   "at": 91,
+   "task": "Y",
+   "token": "tok-y2",
+   "error": "规划状态无效"
+  },
+  {
+   "op": "sql",
+   "sql": "UPDATE transferpending SET state = 'accepted', execution_state = 'failed' WHERE task_id = '{task:Y}'"
+  },
+  {
+   "op": "isolate",
+   "at": 92,
+   "task": "Y",
+   "token": "tok-y2",
+   "error": "已终态"
+  },
+  {
+   "op": "sql",
+   "sql": "INSERT INTO transferhistory (id, src_storage, src, status, transfer_task_id, transfer_settlement_revision, date) VALUES (43, 'local', '/downloads/Y.mkv', false, '{task:Y}', 1, '2026-08-27 18:00:05')"
+  },
+  {
+   "op": "sql",
+   "sql": "UPDATE transferpending SET execution_state = 'manual_review', terminal_history_id = 43, lease_owner = NULL, lease_token = NULL, lease_expires_at = NULL, heartbeat_at = NULL WHERE task_id = '{task:Y}'"
+  },
+  {
+   "op": "ai_takeover",
+   "history_id": 43,
+   "task": "Y"
+  },
+  {
+   "op": "get_snapshot",
+   "task": "Y"
+  },
+  {
+   "op": "sql",
+   "sql": "UPDATE transferpending SET execution_state = 'running', lease_owner = 'worker-x', lease_token = 'tok-z', lease_expires_at = '2026-08-27 10:05:00.000000', heartbeat_at = '2026-08-27 10:00:00.000000' WHERE task_id = '{task:Z}'"
+  },
+  {
+   "op": "sql",
+   "sql": "UPDATE transferpending SET terminal_history_id = 44 WHERE task_id = '{task:Z}'"
+  },
+  {
+   "op": "ai_takeover",
+   "history_id": 44,
+   "task": "Z"
+  },
+  {
+   "op": "sql",
+   "sql": "UPDATE transferpending SET execution_version = 1, execution_payload = '{\"schema_version\": 1}', execution_fingerprint = 'bad' WHERE task_id = '{task:Z}'"
+  },
+  {
+   "op": "isolate",
+   "at": 100,
+   "task": "Z",
+   "token": "tok-z",
+   "error": "执行检查点已存在"
+  },
+  {
+   "op": "get_snapshot",
+   "task": "Z"
+  },
+  {
+   "op": "ai_takeover",
+   "history_id": 44,
+   "task": "Z"
+  },
+  {
+   "op": "sql",
+   "sql": "INSERT INTO transferexecutionstep (task_id, operation_id, checkpoint_fingerprint, ordinal, phase, kind, state, attempt_count, intent_version, intent_payload, prepared_at, updated_at) VALUES ('{task:X}', 'op-x', 'fp', 0, 'planning', 'reject', 'bogus', 0, 1, '{{}}', '2026-08-27 18:01:40', '2026-08-27 18:01:40')"
+  },
+  {
+   "op": "get_snapshot",
+   "task": "X"
+  },
+  {
+   "op": "ai_takeover",
+   "history_id": 41,
+   "task": "X"
+  },
+  {
+   "op": "snapshot"
+  }
+ ],
+ "results": [
+  {
+   "task_id": "00000000000000000000000000000001",
+   "storage": "local",
+   "src_path": "/downloads/X.mkv",
+   "state": "accepted",
+   "created_at": "2026-08-27 18:00:00",
+   "updated_at": "2026-08-27 18:00:00",
+   "last_error": null,
+   "input_fingerprint": "06d3b024775d1e9c876be480a379e6df177f4e0e7de55e020ddcfc53a26979e8",
+   "planning_input": {
+    "schema_version": 1,
+    "source_fileitem": {
+     "storage": "local",
+     "path": "/downloads/X.mkv",
+     "type": "file",
+     "name": "X.mkv",
+     "basename": "X",
+     "extension": "mkv"
+    },
+    "meta": {
+     "name": "Movie"
+    },
+    "mediainfo": {
+     "title": "Movie"
+    },
+    "target_directory": null,
+    "target_storage": null,
+    "target_path": null,
+    "requested_transfer_type": null,
+    "media_source": null,
+    "media_id": null,
+    "media_type": null,
+    "need_scrape": false,
+    "need_rename": true,
+    "need_notify": true,
+    "overwrite_mode": null,
+    "episodes_info": [],
+    "preview": false,
+    "options": {
+     "manual": false
+    }
+   },
+   "checkpoint": null,
+   "lease_owner": null,
+   "lease_token": null,
+   "lease_expires_at": null,
+   "heartbeat_at": null,
+   "attempt_count": 0
+  },
+  {
+   "task_id": "00000000000000000000000000000002",
+   "storage": "local",
+   "src_path": "/downloads/Y.mkv",
+   "state": "accepted",
+   "created_at": "2026-08-27 18:00:01",
+   "updated_at": "2026-08-27 18:00:01",
+   "last_error": null,
+   "input_fingerprint": "89609b6b08b109acdf0f7a6160c63ed9fee1f1370e7f399e94bb0752a6bdec59",
+   "planning_input": {
+    "schema_version": 1,
+    "source_fileitem": {
+     "storage": "local",
+     "path": "/downloads/Y.mkv",
+     "type": "file",
+     "name": "Y.mkv",
+     "basename": "Y",
+     "extension": "mkv"
+    },
+    "meta": {
+     "name": "Movie"
+    },
+    "mediainfo": {
+     "title": "Movie"
+    },
+    "target_directory": null,
+    "target_storage": null,
+    "target_path": null,
+    "requested_transfer_type": null,
+    "media_source": null,
+    "media_id": null,
+    "media_type": null,
+    "need_scrape": false,
+    "need_rename": true,
+    "need_notify": true,
+    "overwrite_mode": null,
+    "episodes_info": [],
+    "preview": false,
+    "options": {
+     "manual": false
+    }
+   },
+   "checkpoint": null,
+   "lease_owner": null,
+   "lease_token": null,
+   "lease_expires_at": null,
+   "heartbeat_at": null,
+   "attempt_count": 0
+  },
+  {
+   "task_id": "00000000000000000000000000000003",
+   "storage": "local",
+   "src_path": "/downloads/Z.mkv",
+   "state": "accepted",
+   "created_at": "2026-08-27 18:00:02",
+   "updated_at": "2026-08-27 18:00:02",
+   "last_error": null,
+   "input_fingerprint": "4defe6dfed824f3d1c6d5505e2b7bb3505e5551ba287bbdfcfd0939f3a3c2c49",
+   "planning_input": {
+    "schema_version": 1,
+    "source_fileitem": {
+     "storage": "local",
+     "path": "/downloads/Z.mkv",
+     "type": "file",
+     "name": "Z.mkv",
+     "basename": "Z",
+     "extension": "mkv"
+    },
+    "meta": {
+     "name": "Movie"
+    },
+    "mediainfo": {
+     "title": "Movie"
+    },
+    "target_directory": null,
+    "target_storage": null,
+    "target_path": null,
+    "requested_transfer_type": null,
+    "media_source": null,
+    "media_id": null,
+    "media_type": null,
+    "need_scrape": false,
+    "need_rename": true,
+    "need_notify": true,
+    "overwrite_mode": null,
+    "episodes_info": [],
+    "preview": false,
+    "options": {
+     "manual": false
+    }
+   },
+   "checkpoint": null,
+   "lease_owner": null,
+   "lease_token": null,
+   "lease_expires_at": null,
+   "heartbeat_at": null,
+   "attempt_count": 0
+  },
+  {
+   "task_id": "00000000000000000000000000000001",
+   "state": "not_started",
+   "checkpoint": null,
+   "retry_generation": 0,
+   "retry_count": 0,
+   "retry_due_at": null,
+   "settlement_revision": 0,
+   "terminal_history_id": null,
+   "last_error": null,
+   "steps": []
+  },
+  null,
+  1,
+  1,
+  {
+   "task_id": "00000000000000000000000000000001",
+   "state": "failed",
+   "checkpoint": null,
+   "retry_generation": 0,
+   "retry_count": 0,
+   "retry_due_at": null,
+   "settlement_revision": 2,
+   "terminal_history_id": 41,
+   "last_error": "识别失败",
+   "steps": []
+  },
+  null,
+  "整理任务与历史状态已变化，请刷新后重试",
+  null,
+  null,
+  "整理任务与历史状态已变化，请刷新后重试",
+  {
+   "error": "ValueError",
+   "message": "人工授权缺少历史、结算版本或任务"
+  },
+  {
+   "error": "ValueError",
+   "message": "人工授权缺少历史、结算版本或任务"
+  },
+  {
+   "error": "ValueError",
+   "message": "人工授权缺少历史、结算版本或任务"
+  },
+  false,
+  false,
+  false,
+  true,
+  {
+   "pending": [
+    {
+     "id": 1,
+     "task_id": "00000000000000000000000000000001",
+     "storage": "local",
+     "src_path": "/downloads/X.mkv",
+     "created_at": "2026-08-27 18:00:00",
+     "state": "accepted",
+     "updated_at": "2026-08-27 18:00:00",
+     "last_error": "识别失败",
+     "input_version": 1,
+     "planning_input": "{\"schema_version\": 1, \"source_fileitem\": {\"storage\": \"local\", \"path\": \"/downloads/X.mkv\", \"type\": \"file\", \"name\": \"X.mkv\", \"basename\": \"X\", \"extension\": \"mkv\"}, \"meta\": {\"name\": \"Movie\"}, \"mediainfo\": {\"title\": \"Movie\"}, \"target_directory\": null, \"target_storage\": null, \"target_path\": null, \"requested_transfer_type\": null, \"media_source\": null, \"media_id\": null, \"media_type\": null, \"need_scrape\": false, \"need_rename\": true, \"need_notify\": true, \"overwrite_mode\": null, \"episodes_info\": [], \"preview\": false, \"options\": {\"manual\": false}}",
+     "input_fingerprint": "06d3b024775d1e9c876be480a379e6df177f4e0e7de55e020ddcfc53a26979e8",
+     "checkpoint_version": null,
+     "checkpoint_payload": null,
+     "planned_at": null,
+     "lease_owner": null,
+     "lease_token": null,
+     "lease_expires_at": null,
+     "heartbeat_at": null,
+     "attempt_count": 0,
+     "execution_state": "failed",
+     "retry_generation": 0,
+     "retry_count": 0,
+     "retry_due_at": null,
+     "execution_version": null,
+     "execution_payload": null,
+     "execution_fingerprint": null,
+     "manual_identity_authorization": "{\"history_id\": 41, \"settlement_revision\": 2, \"expires_at\": \"2026-08-27 10:30:11.250000\"}",
+     "settlement_revision": 2,
+     "terminal_history_id": 41,
+     "manual_review_revision": 0
+    },
+    {
+     "id": 2,
+     "task_id": "00000000000000000000000000000002",
+     "storage": "local",
+     "src_path": "/downloads/Y.mkv",
+     "created_at": "2026-08-27 18:00:01",
+     "state": "accepted",
+     "updated_at": "2026-08-27 18:00:01",
+     "last_error": null,
+     "input_version": 1,
+     "planning_input": "{\"schema_version\": 1, \"source_fileitem\": {\"storage\": \"local\", \"path\": \"/downloads/Y.mkv\", \"type\": \"file\", \"name\": \"Y.mkv\", \"basename\": \"Y\", \"extension\": \"mkv\"}, \"meta\": {\"name\": \"Movie\"}, \"mediainfo\": {\"title\": \"Movie\"}, \"target_directory\": null, \"target_storage\": null, \"target_path\": null, \"requested_transfer_type\": null, \"media_source\": null, \"media_id\": null, \"media_type\": null, \"need_scrape\": false, \"need_rename\": true, \"need_notify\": true, \"overwrite_mode\": null, \"episodes_info\": [], \"preview\": false, \"options\": {\"manual\": false}}",
+     "input_fingerprint": "89609b6b08b109acdf0f7a6160c63ed9fee1f1370e7f399e94bb0752a6bdec59",
+     "checkpoint_version": null,
+     "checkpoint_payload": null,
+     "planned_at": null,
+     "lease_owner": null,
+     "lease_token": null,
+     "lease_expires_at": null,
+     "heartbeat_at": null,
+     "attempt_count": 0,
+     "execution_state": "not_started",
+     "retry_generation": 0,
+     "retry_count": 0,
+     "retry_due_at": null,
+     "execution_version": null,
+     "execution_payload": null,
+     "execution_fingerprint": null,
+     "manual_identity_authorization": null,
+     "settlement_revision": 0,
+     "terminal_history_id": null,
+     "manual_review_revision": 0
+    },
+    {
+     "id": 3,
+     "task_id": "00000000000000000000000000000003",
+     "storage": "local",
+     "src_path": "/downloads/Z.mkv",
+     "created_at": "2026-08-27 18:00:02",
+     "state": "accepted",
+     "updated_at": "2026-08-27 18:00:02",
+     "last_error": null,
+     "input_version": 1,
+     "planning_input": "{\"schema_version\": 1, \"source_fileitem\": {\"storage\": \"local\", \"path\": \"/downloads/Z.mkv\", \"type\": \"file\", \"name\": \"Z.mkv\", \"basename\": \"Z\", \"extension\": \"mkv\"}, \"meta\": {\"name\": \"Movie\"}, \"mediainfo\": {\"title\": \"Movie\"}, \"target_directory\": null, \"target_storage\": null, \"target_path\": null, \"requested_transfer_type\": null, \"media_source\": null, \"media_id\": null, \"media_type\": null, \"need_scrape\": false, \"need_rename\": true, \"need_notify\": true, \"overwrite_mode\": null, \"episodes_info\": [], \"preview\": false, \"options\": {\"manual\": false}}",
+     "input_fingerprint": "4defe6dfed824f3d1c6d5505e2b7bb3505e5551ba287bbdfcfd0939f3a3c2c49",
+     "checkpoint_version": null,
+     "checkpoint_payload": null,
+     "planned_at": null,
+     "lease_owner": null,
+     "lease_token": null,
+     "lease_expires_at": null,
+     "heartbeat_at": null,
+     "attempt_count": 0,
+     "execution_state": "not_started",
+     "retry_generation": 0,
+     "retry_count": 0,
+     "retry_due_at": null,
+     "execution_version": null,
+     "execution_payload": null,
+     "execution_fingerprint": null,
+     "manual_identity_authorization": null,
+     "settlement_revision": 0,
+     "terminal_history_id": null,
+     "manual_review_revision": 0
+    }
+   ],
+   "steps": []
+  },
+  true,
+  1,
+  false,
+  {
+   "pending": [
+    {
+     "id": 1,
+     "task_id": "00000000000000000000000000000001",
+     "storage": "local",
+     "src_path": "/downloads/X.mkv",
+     "created_at": "2026-08-27 18:00:00",
+     "state": "accepted",
+     "updated_at": "2026-08-27 18:00:00",
+     "last_error": "识别失败",
+     "input_version": 1,
+     "planning_input": "{\"schema_version\": 1, \"source_fileitem\": {\"storage\": \"local\", \"path\": \"/downloads/X.mkv\", \"type\": \"file\", \"name\": \"X.mkv\", \"basename\": \"X\", \"extension\": \"mkv\"}, \"meta\": {\"name\": \"Movie\"}, \"mediainfo\": {\"title\": \"Movie\"}, \"target_directory\": null, \"target_storage\": null, \"target_path\": null, \"requested_transfer_type\": null, \"media_source\": null, \"media_id\": null, \"media_type\": null, \"need_scrape\": false, \"need_rename\": true, \"need_notify\": true, \"overwrite_mode\": null, \"episodes_info\": [], \"preview\": false, \"options\": {\"manual\": false}}",
+     "input_fingerprint": "06d3b024775d1e9c876be480a379e6df177f4e0e7de55e020ddcfc53a26979e8",
+     "checkpoint_version": null,
+     "checkpoint_payload": null,
+     "planned_at": null,
+     "lease_owner": "worker-x",
+     "lease_token": "tok-x",
+     "lease_expires_at": "2026-08-27 10:01:00.000000",
+     "heartbeat_at": "2026-08-27 10:00:00.000000",
+     "attempt_count": 0,
+     "execution_state": "failed",
+     "retry_generation": 0,
+     "retry_count": 0,
+     "retry_due_at": null,
+     "execution_version": null,
+     "execution_payload": null,
+     "execution_fingerprint": null,
+     "manual_identity_authorization": "{\"history_id\": 41, \"settlement_revision\": 2, \"expires_at\": \"2026-08-27 10:30:12.500000\"}",
+     "settlement_revision": 2,
+     "terminal_history_id": 41,
+     "manual_review_revision": 0
+    },
+    {
+     "id": 2,
+     "task_id": "00000000000000000000000000000002",
+     "storage": "local",
+     "src_path": "/downloads/Y.mkv",
+     "created_at": "2026-08-27 18:00:01",
+     "state": "accepted",
+     "updated_at": "2026-08-27 18:00:01",
+     "last_error": null,
+     "input_version": 1,
+     "planning_input": "{\"schema_version\": 1, \"source_fileitem\": {\"storage\": \"local\", \"path\": \"/downloads/Y.mkv\", \"type\": \"file\", \"name\": \"Y.mkv\", \"basename\": \"Y\", \"extension\": \"mkv\"}, \"meta\": {\"name\": \"Movie\"}, \"mediainfo\": {\"title\": \"Movie\"}, \"target_directory\": null, \"target_storage\": null, \"target_path\": null, \"requested_transfer_type\": null, \"media_source\": null, \"media_id\": null, \"media_type\": null, \"need_scrape\": false, \"need_rename\": true, \"need_notify\": true, \"overwrite_mode\": null, \"episodes_info\": [], \"preview\": false, \"options\": {\"manual\": false}}",
+     "input_fingerprint": "89609b6b08b109acdf0f7a6160c63ed9fee1f1370e7f399e94bb0752a6bdec59",
+     "checkpoint_version": null,
+     "checkpoint_payload": null,
+     "planned_at": null,
+     "lease_owner": null,
+     "lease_token": null,
+     "lease_expires_at": null,
+     "heartbeat_at": null,
+     "attempt_count": 0,
+     "execution_state": "not_started",
+     "retry_generation": 0,
+     "retry_count": 0,
+     "retry_due_at": null,
+     "execution_version": null,
+     "execution_payload": null,
+     "execution_fingerprint": null,
+     "manual_identity_authorization": null,
+     "settlement_revision": 0,
+     "terminal_history_id": null,
+     "manual_review_revision": 0
+    },
+    {
+     "id": 3,
+     "task_id": "00000000000000000000000000000003",
+     "storage": "local",
+     "src_path": "/downloads/Z.mkv",
+     "created_at": "2026-08-27 18:00:02",
+     "state": "accepted",
+     "updated_at": "2026-08-27 18:00:02",
+     "last_error": null,
+     "input_version": 1,
+     "planning_input": "{\"schema_version\": 1, \"source_fileitem\": {\"storage\": \"local\", \"path\": \"/downloads/Z.mkv\", \"type\": \"file\", \"name\": \"Z.mkv\", \"basename\": \"Z\", \"extension\": \"mkv\"}, \"meta\": {\"name\": \"Movie\"}, \"mediainfo\": {\"title\": \"Movie\"}, \"target_directory\": null, \"target_storage\": null, \"target_path\": null, \"requested_transfer_type\": null, \"media_source\": null, \"media_id\": null, \"media_type\": null, \"need_scrape\": false, \"need_rename\": true, \"need_notify\": true, \"overwrite_mode\": null, \"episodes_info\": [], \"preview\": false, \"options\": {\"manual\": false}}",
+     "input_fingerprint": "4defe6dfed824f3d1c6d5505e2b7bb3505e5551ba287bbdfcfd0939f3a3c2c49",
+     "checkpoint_version": null,
+     "checkpoint_payload": null,
+     "planned_at": null,
+     "lease_owner": null,
+     "lease_token": null,
+     "lease_expires_at": null,
+     "heartbeat_at": null,
+     "attempt_count": 0,
+     "execution_state": "not_started",
+     "retry_generation": 0,
+     "retry_count": 0,
+     "retry_due_at": null,
+     "execution_version": null,
+     "execution_payload": null,
+     "execution_fingerprint": null,
+     "manual_identity_authorization": null,
+     "settlement_revision": 0,
+     "terminal_history_id": null,
+     "manual_review_revision": 0
+    }
+   ],
+   "steps": []
+  },
+  true,
+  1,
+  false,
+  1,
+  1,
+  false,
+  "这条整理任务需要先完成人工确认，再交给智能助手",
+  1,
+  {
+   "task_id": "00000000000000000000000000000002",
+   "storage": "local",
+   "src_path": "/downloads/Y.mkv",
+   "state": "accepted",
+   "created_at": "2026-08-27 18:00:01",
+   "updated_at": "2026-08-27 18:01:10",
+   "last_error": null,
+   "input_fingerprint": "89609b6b08b109acdf0f7a6160c63ed9fee1f1370e7f399e94bb0752a6bdec59",
+   "planning_input": {
+    "schema_version": 1,
+    "source_fileitem": {
+     "storage": "local",
+     "path": "/downloads/Y.mkv",
+     "type": "file",
+     "name": "Y.mkv",
+     "basename": "Y",
+     "extension": "mkv"
+    },
+    "meta": {
+     "name": "Movie"
+    },
+    "mediainfo": {
+     "title": "Movie"
+    },
+    "target_directory": null,
+    "target_storage": null,
+    "target_path": null,
+    "requested_transfer_type": null,
+    "media_source": null,
+    "media_id": null,
+    "media_type": null,
+    "need_scrape": false,
+    "need_rename": true,
+    "need_notify": true,
+    "overwrite_mode": null,
+    "episodes_info": [],
+    "preview": false,
+    "options": {
+     "manual": false
+    }
+   },
+   "checkpoint": null,
+   "lease_owner": "worker-1",
+   "lease_token": "00000000000000000000000000000004",
+   "lease_expires_at": "2026-08-27 10:02:10.000000",
+   "heartbeat_at": "2026-08-27 10:01:10.000000",
+   "attempt_count": 1
+  },
+  false,
+  true,
+  false,
+  {
+   "task_id": "00000000000000000000000000000002",
+   "state": "manual_review",
+   "checkpoint": null,
+   "retry_generation": 0,
+   "retry_count": 1,
+   "retry_due_at": null,
+   "settlement_revision": 0,
+   "terminal_history_id": null,
+   "last_error": "未记账异常：boom",
+   "steps": []
+  },
+  {
+   "pending": [
+    {
+     "id": 1,
+     "task_id": "00000000000000000000000000000001",
+     "storage": "local",
+     "src_path": "/downloads/X.mkv",
+     "created_at": "2026-08-27 18:00:00",
+     "state": "accepted",
+     "updated_at": "2026-08-27 18:00:00",
+     "last_error": "识别失败",
+     "input_version": 1,
+     "planning_input": "{\"schema_version\": 1, \"source_fileitem\": {\"storage\": \"local\", \"path\": \"/downloads/X.mkv\", \"type\": \"file\", \"name\": \"X.mkv\", \"basename\": \"X\", \"extension\": \"mkv\"}, \"meta\": {\"name\": \"Movie\"}, \"mediainfo\": {\"title\": \"Movie\"}, \"target_directory\": null, \"target_storage\": null, \"target_path\": null, \"requested_transfer_type\": null, \"media_source\": null, \"media_id\": null, \"media_type\": null, \"need_scrape\": false, \"need_rename\": true, \"need_notify\": true, \"overwrite_mode\": null, \"episodes_info\": [], \"preview\": false, \"options\": {\"manual\": false}}",
+     "input_fingerprint": "06d3b024775d1e9c876be480a379e6df177f4e0e7de55e020ddcfc53a26979e8",
+     "checkpoint_version": null,
+     "checkpoint_payload": null,
+     "planned_at": null,
+     "lease_owner": null,
+     "lease_token": null,
+     "lease_expires_at": null,
+     "heartbeat_at": null,
+     "attempt_count": 0,
+     "execution_state": "failed",
+     "retry_generation": 0,
+     "retry_count": 0,
+     "retry_due_at": null,
+     "execution_version": null,
+     "execution_payload": null,
+     "execution_fingerprint": null,
+     "manual_identity_authorization": "{\"history_id\": 41, \"settlement_revision\": 2, \"expires_at\": \"2026-08-27 10:31:00.000000\"}",
+     "settlement_revision": 2,
+     "terminal_history_id": 41,
+     "manual_review_revision": 0
+    },
+    {
+     "id": 2,
+     "task_id": "00000000000000000000000000000002",
+     "storage": "local",
+     "src_path": "/downloads/Y.mkv",
+     "created_at": "2026-08-27 18:00:01",
+     "state": "accepted",
+     "updated_at": "2026-08-27 18:01:11",
+     "last_error": "未记账异常：boom",
+     "input_version": 1,
+     "planning_input": "{\"schema_version\": 1, \"source_fileitem\": {\"storage\": \"local\", \"path\": \"/downloads/Y.mkv\", \"type\": \"file\", \"name\": \"Y.mkv\", \"basename\": \"Y\", \"extension\": \"mkv\"}, \"meta\": {\"name\": \"Movie\"}, \"mediainfo\": {\"title\": \"Movie\"}, \"target_directory\": null, \"target_storage\": null, \"target_path\": null, \"requested_transfer_type\": null, \"media_source\": null, \"media_id\": null, \"media_type\": null, \"need_scrape\": false, \"need_rename\": true, \"need_notify\": true, \"overwrite_mode\": null, \"episodes_info\": [], \"preview\": false, \"options\": {\"manual\": false}}",
+     "input_fingerprint": "89609b6b08b109acdf0f7a6160c63ed9fee1f1370e7f399e94bb0752a6bdec59",
+     "checkpoint_version": null,
+     "checkpoint_payload": null,
+     "planned_at": null,
+     "lease_owner": null,
+     "lease_token": null,
+     "lease_expires_at": null,
+     "heartbeat_at": null,
+     "attempt_count": 1,
+     "execution_state": "manual_review",
+     "retry_generation": 0,
+     "retry_count": 1,
+     "retry_due_at": null,
+     "execution_version": null,
+     "execution_payload": null,
+     "execution_fingerprint": null,
+     "manual_identity_authorization": null,
+     "settlement_revision": 0,
+     "terminal_history_id": null,
+     "manual_review_revision": 0
+    },
+    {
+     "id": 3,
+     "task_id": "00000000000000000000000000000003",
+     "storage": "local",
+     "src_path": "/downloads/Z.mkv",
+     "created_at": "2026-08-27 18:00:02",
+     "state": "accepted",
+     "updated_at": "2026-08-27 18:00:02",
+     "last_error": null,
+     "input_version": 1,
+     "planning_input": "{\"schema_version\": 1, \"source_fileitem\": {\"storage\": \"local\", \"path\": \"/downloads/Z.mkv\", \"type\": \"file\", \"name\": \"Z.mkv\", \"basename\": \"Z\", \"extension\": \"mkv\"}, \"meta\": {\"name\": \"Movie\"}, \"mediainfo\": {\"title\": \"Movie\"}, \"target_directory\": null, \"target_storage\": null, \"target_path\": null, \"requested_transfer_type\": null, \"media_source\": null, \"media_id\": null, \"media_type\": null, \"need_scrape\": false, \"need_rename\": true, \"need_notify\": true, \"overwrite_mode\": null, \"episodes_info\": [], \"preview\": false, \"options\": {\"manual\": false}}",
+     "input_fingerprint": "4defe6dfed824f3d1c6d5505e2b7bb3505e5551ba287bbdfcfd0939f3a3c2c49",
+     "checkpoint_version": null,
+     "checkpoint_payload": null,
+     "planned_at": null,
+     "lease_owner": null,
+     "lease_token": null,
+     "lease_expires_at": null,
+     "heartbeat_at": null,
+     "attempt_count": 0,
+     "execution_state": "not_started",
+     "retry_generation": 0,
+     "retry_count": 0,
+     "retry_due_at": null,
+     "execution_version": null,
+     "execution_payload": null,
+     "execution_fingerprint": null,
+     "manual_identity_authorization": null,
+     "settlement_revision": 0,
+     "terminal_history_id": null,
+     "manual_review_revision": 0
+    }
+   ],
+   "steps": [
+    {
+     "id": 1,
+     "task_id": "00000000000000000000000000000002",
+     "operation_id": "2ebc51a4ffedb9550b5b9c9ebfad2d442938f76c56c13b9c52f0f7ab6bd3e7a0",
+     "checkpoint_fingerprint": "89609b6b08b109acdf0f7a6160c63ed9fee1f1370e7f399e94bb0752a6bdec59",
+     "ordinal": 2147483646,
+     "phase": "review",
+     "kind": "unhandled_execution_review",
+     "state": "manual_review",
+     "attempt_token": null,
+     "attempt_count": 0,
+     "intent_version": 1,
+     "intent_payload": "{\"source\": {\"storage\": \"local\", \"path\": \"/downloads/Y.mkv\"}}",
+     "result_version": null,
+     "result_payload": null,
+     "last_error": "未记账异常：boom",
+     "prepared_at": "2026-08-27 18:01:11",
+     "started_at": null,
+     "completed_at": null,
+     "updated_at": "2026-08-27 18:01:11"
+    }
+   ]
+  },
+  1,
+  1,
+  true,
+  1,
+  false,
+  1,
+  false,
+  1,
+  false,
+  1,
+  1,
+  "这条整理任务需要先完成人工确认，再交给智能助手",
+  {
+   "task_id": "00000000000000000000000000000002",
+   "state": "manual_review",
+   "checkpoint": null,
+   "retry_generation": 0,
+   "retry_count": 2,
+   "retry_due_at": null,
+   "settlement_revision": 0,
+   "terminal_history_id": 43,
+   "last_error": "第二次异常",
+   "steps": []
+  },
+  1,
+  1,
+  "整理任务正在处理或等待重试，请等待当前任务结束",
+  1,
+  false,
+  {
+   "error": "TransferExecutionConflictError",
+   "message": "整理执行检查点 JSON 与指纹不一致"
+  },
+  {
+   "error": "TransferExecutionConflictError",
+   "message": "整理执行检查点 JSON 与指纹不一致"
+  },
+  1,
+  {
+   "error": "ValueError",
+   "message": "'bogus' is not a valid TransferStepState"
+  },
+  {
+   "error": "ValueError",
+   "message": "'bogus' is not a valid TransferStepState"
+  },
+  {
+   "pending": [
+    {
+     "id": 1,
+     "task_id": "00000000000000000000000000000001",
+     "storage": "local",
+     "src_path": "/downloads/X.mkv",
+     "created_at": "2026-08-27 18:00:00",
+     "state": "accepted",
+     "updated_at": "2026-08-27 18:00:00",
+     "last_error": "识别失败",
+     "input_version": 1,
+     "planning_input": "{\"schema_version\": 1, \"source_fileitem\": {\"storage\": \"local\", \"path\": \"/downloads/X.mkv\", \"type\": \"file\", \"name\": \"X.mkv\", \"basename\": \"X\", \"extension\": \"mkv\"}, \"meta\": {\"name\": \"Movie\"}, \"mediainfo\": {\"title\": \"Movie\"}, \"target_directory\": null, \"target_storage\": null, \"target_path\": null, \"requested_transfer_type\": null, \"media_source\": null, \"media_id\": null, \"media_type\": null, \"need_scrape\": false, \"need_rename\": true, \"need_notify\": true, \"overwrite_mode\": null, \"episodes_info\": [], \"preview\": false, \"options\": {\"manual\": false}}",
+     "input_fingerprint": "06d3b024775d1e9c876be480a379e6df177f4e0e7de55e020ddcfc53a26979e8",
+     "checkpoint_version": null,
+     "checkpoint_payload": null,
+     "planned_at": null,
+     "lease_owner": null,
+     "lease_token": null,
+     "lease_expires_at": null,
+     "heartbeat_at": null,
+     "attempt_count": 0,
+     "execution_state": "failed",
+     "retry_generation": 0,
+     "retry_count": 0,
+     "retry_due_at": null,
+     "execution_version": null,
+     "execution_payload": null,
+     "execution_fingerprint": null,
+     "manual_identity_authorization": "{\"history_id\": 41, \"settlement_revision\": 2, \"expires_at\": \"2026-08-27 10:31:00.000000\"}",
+     "settlement_revision": 2,
+     "terminal_history_id": 41,
+     "manual_review_revision": 0
+    },
+    {
+     "id": 2,
+     "task_id": "00000000000000000000000000000002",
+     "storage": "local",
+     "src_path": "/downloads/Y.mkv",
+     "created_at": "2026-08-27 18:00:01",
+     "state": "accepted",
+     "updated_at": "2026-08-27 18:01:20",
+     "last_error": "第二次异常",
+     "input_version": 1,
+     "planning_input": "{\"schema_version\": 1, \"source_fileitem\": {\"storage\": \"local\", \"path\": \"/downloads/Y.mkv\", \"type\": \"file\", \"name\": \"Y.mkv\", \"basename\": \"Y\", \"extension\": \"mkv\"}, \"meta\": {\"name\": \"Movie\"}, \"mediainfo\": {\"title\": \"Movie\"}, \"target_directory\": null, \"target_storage\": null, \"target_path\": null, \"requested_transfer_type\": null, \"media_source\": null, \"media_id\": null, \"media_type\": null, \"need_scrape\": false, \"need_rename\": true, \"need_notify\": true, \"overwrite_mode\": null, \"episodes_info\": [], \"preview\": false, \"options\": {\"manual\": false}}",
+     "input_fingerprint": "89609b6b08b109acdf0f7a6160c63ed9fee1f1370e7f399e94bb0752a6bdec59",
+     "checkpoint_version": null,
+     "checkpoint_payload": null,
+     "planned_at": null,
+     "lease_owner": null,
+     "lease_token": null,
+     "lease_expires_at": null,
+     "heartbeat_at": null,
+     "attempt_count": 1,
+     "execution_state": "manual_review",
+     "retry_generation": 0,
+     "retry_count": 2,
+     "retry_due_at": null,
+     "execution_version": null,
+     "execution_payload": null,
+     "execution_fingerprint": null,
+     "manual_identity_authorization": null,
+     "settlement_revision": 0,
+     "terminal_history_id": 43,
+     "manual_review_revision": 0
+    },
+    {
+     "id": 3,
+     "task_id": "00000000000000000000000000000003",
+     "storage": "local",
+     "src_path": "/downloads/Z.mkv",
+     "created_at": "2026-08-27 18:00:02",
+     "state": "accepted",
+     "updated_at": "2026-08-27 18:00:02",
+     "last_error": null,
+     "input_version": 1,
+     "planning_input": "{\"schema_version\": 1, \"source_fileitem\": {\"storage\": \"local\", \"path\": \"/downloads/Z.mkv\", \"type\": \"file\", \"name\": \"Z.mkv\", \"basename\": \"Z\", \"extension\": \"mkv\"}, \"meta\": {\"name\": \"Movie\"}, \"mediainfo\": {\"title\": \"Movie\"}, \"target_directory\": null, \"target_storage\": null, \"target_path\": null, \"requested_transfer_type\": null, \"media_source\": null, \"media_id\": null, \"media_type\": null, \"need_scrape\": false, \"need_rename\": true, \"need_notify\": true, \"overwrite_mode\": null, \"episodes_info\": [], \"preview\": false, \"options\": {\"manual\": false}}",
+     "input_fingerprint": "4defe6dfed824f3d1c6d5505e2b7bb3505e5551ba287bbdfcfd0939f3a3c2c49",
+     "checkpoint_version": null,
+     "checkpoint_payload": null,
+     "planned_at": null,
+     "lease_owner": "worker-x",
+     "lease_token": "tok-z",
+     "lease_expires_at": "2026-08-27 10:05:00.000000",
+     "heartbeat_at": "2026-08-27 10:00:00.000000",
+     "attempt_count": 0,
+     "execution_state": "running",
+     "retry_generation": 0,
+     "retry_count": 0,
+     "retry_due_at": null,
+     "execution_version": 1,
+     "execution_payload": "{\"schema_version\": 1}",
+     "execution_fingerprint": "bad",
+     "manual_identity_authorization": null,
+     "settlement_revision": 0,
+     "terminal_history_id": 44,
+     "manual_review_revision": 0
+    }
+   ],
+   "steps": [
+    {
+     "id": 1,
+     "task_id": "00000000000000000000000000000002",
+     "operation_id": "2ebc51a4ffedb9550b5b9c9ebfad2d442938f76c56c13b9c52f0f7ab6bd3e7a0",
+     "checkpoint_fingerprint": "89609b6b08b109acdf0f7a6160c63ed9fee1f1370e7f399e94bb0752a6bdec59",
+     "ordinal": 2147483646,
+     "phase": "review",
+     "kind": "unhandled_execution_review",
+     "state": "manual_review",
+     "attempt_token": null,
+     "attempt_count": 0,
+     "intent_version": 1,
+     "intent_payload": "{\"source\": {\"storage\": \"local\", \"path\": \"/downloads/Y.mkv\"}}",
+     "result_version": null,
+     "result_payload": null,
+     "last_error": "第二次异常",
+     "prepared_at": "2026-08-27 18:01:11",
+     "started_at": null,
+     "completed_at": null,
+     "updated_at": "2026-08-27 18:01:20"
+    },
+    {
+     "id": 2,
+     "task_id": "00000000000000000000000000000001",
+     "operation_id": "op-x",
+     "checkpoint_fingerprint": "fp",
+     "ordinal": 0,
+     "phase": "planning",
+     "kind": "reject",
+     "state": "bogus",
+     "attempt_token": null,
+     "attempt_count": 0,
+     "intent_version": 1,
+     "intent_payload": "{}",
+     "result_version": null,
+     "result_payload": null,
+     "last_error": null,
+     "prepared_at": "2026-08-27 18:01:40",
+     "started_at": null,
+     "completed_at": null,
+     "updated_at": "2026-08-27 18:01:40"
+    }
+   ]
+  }
+ ],
+ "rows": {
+  "pending": [
+   {
+    "id": 1,
+    "task_id": "00000000000000000000000000000001",
+    "storage": "local",
+    "src_path": "/downloads/X.mkv",
+    "created_at": "2026-08-27 18:00:00",
+    "state": "accepted",
+    "updated_at": "2026-08-27 18:00:00",
+    "last_error": "识别失败",
+    "input_version": 1,
+    "planning_input": "{\"schema_version\": 1, \"source_fileitem\": {\"storage\": \"local\", \"path\": \"/downloads/X.mkv\", \"type\": \"file\", \"name\": \"X.mkv\", \"basename\": \"X\", \"extension\": \"mkv\"}, \"meta\": {\"name\": \"Movie\"}, \"mediainfo\": {\"title\": \"Movie\"}, \"target_directory\": null, \"target_storage\": null, \"target_path\": null, \"requested_transfer_type\": null, \"media_source\": null, \"media_id\": null, \"media_type\": null, \"need_scrape\": false, \"need_rename\": true, \"need_notify\": true, \"overwrite_mode\": null, \"episodes_info\": [], \"preview\": false, \"options\": {\"manual\": false}}",
+    "input_fingerprint": "06d3b024775d1e9c876be480a379e6df177f4e0e7de55e020ddcfc53a26979e8",
+    "checkpoint_version": null,
+    "checkpoint_payload": null,
+    "planned_at": null,
+    "lease_owner": null,
+    "lease_token": null,
+    "lease_expires_at": null,
+    "heartbeat_at": null,
+    "attempt_count": 0,
+    "execution_state": "failed",
+    "retry_generation": 0,
+    "retry_count": 0,
+    "retry_due_at": null,
+    "execution_version": null,
+    "execution_payload": null,
+    "execution_fingerprint": null,
+    "manual_identity_authorization": "{\"history_id\": 41, \"settlement_revision\": 2, \"expires_at\": \"2026-08-27 10:31:00.000000\"}",
+    "settlement_revision": 2,
+    "terminal_history_id": 41,
+    "manual_review_revision": 0
+   },
+   {
+    "id": 2,
+    "task_id": "00000000000000000000000000000002",
+    "storage": "local",
+    "src_path": "/downloads/Y.mkv",
+    "created_at": "2026-08-27 18:00:01",
+    "state": "accepted",
+    "updated_at": "2026-08-27 18:01:20",
+    "last_error": "第二次异常",
+    "input_version": 1,
+    "planning_input": "{\"schema_version\": 1, \"source_fileitem\": {\"storage\": \"local\", \"path\": \"/downloads/Y.mkv\", \"type\": \"file\", \"name\": \"Y.mkv\", \"basename\": \"Y\", \"extension\": \"mkv\"}, \"meta\": {\"name\": \"Movie\"}, \"mediainfo\": {\"title\": \"Movie\"}, \"target_directory\": null, \"target_storage\": null, \"target_path\": null, \"requested_transfer_type\": null, \"media_source\": null, \"media_id\": null, \"media_type\": null, \"need_scrape\": false, \"need_rename\": true, \"need_notify\": true, \"overwrite_mode\": null, \"episodes_info\": [], \"preview\": false, \"options\": {\"manual\": false}}",
+    "input_fingerprint": "89609b6b08b109acdf0f7a6160c63ed9fee1f1370e7f399e94bb0752a6bdec59",
+    "checkpoint_version": null,
+    "checkpoint_payload": null,
+    "planned_at": null,
+    "lease_owner": null,
+    "lease_token": null,
+    "lease_expires_at": null,
+    "heartbeat_at": null,
+    "attempt_count": 1,
+    "execution_state": "manual_review",
+    "retry_generation": 0,
+    "retry_count": 2,
+    "retry_due_at": null,
+    "execution_version": null,
+    "execution_payload": null,
+    "execution_fingerprint": null,
+    "manual_identity_authorization": null,
+    "settlement_revision": 0,
+    "terminal_history_id": 43,
+    "manual_review_revision": 0
+   },
+   {
+    "id": 3,
+    "task_id": "00000000000000000000000000000003",
+    "storage": "local",
+    "src_path": "/downloads/Z.mkv",
+    "created_at": "2026-08-27 18:00:02",
+    "state": "accepted",
+    "updated_at": "2026-08-27 18:00:02",
+    "last_error": null,
+    "input_version": 1,
+    "planning_input": "{\"schema_version\": 1, \"source_fileitem\": {\"storage\": \"local\", \"path\": \"/downloads/Z.mkv\", \"type\": \"file\", \"name\": \"Z.mkv\", \"basename\": \"Z\", \"extension\": \"mkv\"}, \"meta\": {\"name\": \"Movie\"}, \"mediainfo\": {\"title\": \"Movie\"}, \"target_directory\": null, \"target_storage\": null, \"target_path\": null, \"requested_transfer_type\": null, \"media_source\": null, \"media_id\": null, \"media_type\": null, \"need_scrape\": false, \"need_rename\": true, \"need_notify\": true, \"overwrite_mode\": null, \"episodes_info\": [], \"preview\": false, \"options\": {\"manual\": false}}",
+    "input_fingerprint": "4defe6dfed824f3d1c6d5505e2b7bb3505e5551ba287bbdfcfd0939f3a3c2c49",
+    "checkpoint_version": null,
+    "checkpoint_payload": null,
+    "planned_at": null,
+    "lease_owner": "worker-x",
+    "lease_token": "tok-z",
+    "lease_expires_at": "2026-08-27 10:05:00.000000",
+    "heartbeat_at": "2026-08-27 10:00:00.000000",
+    "attempt_count": 0,
+    "execution_state": "running",
+    "retry_generation": 0,
+    "retry_count": 0,
+    "retry_due_at": null,
+    "execution_version": 1,
+    "execution_payload": "{\"schema_version\": 1}",
+    "execution_fingerprint": "bad",
+    "manual_identity_authorization": null,
+    "settlement_revision": 0,
+    "terminal_history_id": 44,
+    "manual_review_revision": 0
+   }
+  ],
+  "steps": [
+   {
+    "id": 1,
+    "task_id": "00000000000000000000000000000002",
+    "operation_id": "2ebc51a4ffedb9550b5b9c9ebfad2d442938f76c56c13b9c52f0f7ab6bd3e7a0",
+    "checkpoint_fingerprint": "89609b6b08b109acdf0f7a6160c63ed9fee1f1370e7f399e94bb0752a6bdec59",
+    "ordinal": 2147483646,
+    "phase": "review",
+    "kind": "unhandled_execution_review",
+    "state": "manual_review",
+    "attempt_token": null,
+    "attempt_count": 0,
+    "intent_version": 1,
+    "intent_payload": "{\"source\": {\"storage\": \"local\", \"path\": \"/downloads/Y.mkv\"}}",
+    "result_version": null,
+    "result_payload": null,
+    "last_error": "第二次异常",
+    "prepared_at": "2026-08-27 18:01:11",
+    "started_at": null,
+    "completed_at": null,
+    "updated_at": "2026-08-27 18:01:20"
+   },
+   {
+    "id": 2,
+    "task_id": "00000000000000000000000000000001",
+    "operation_id": "op-x",
+    "checkpoint_fingerprint": "fp",
+    "ordinal": 0,
+    "phase": "planning",
+    "kind": "reject",
+    "state": "bogus",
+    "attempt_token": null,
+    "attempt_count": 0,
+    "intent_version": 1,
+    "intent_payload": "{}",
+    "result_version": null,
+    "result_payload": null,
+    "last_error": null,
+    "prepared_at": "2026-08-27 18:01:40",
+    "started_at": null,
+    "completed_at": null,
+    "updated_at": "2026-08-27 18:01:40"
+   }
+  ]
+ },
+ "tokens_used": 4
+}

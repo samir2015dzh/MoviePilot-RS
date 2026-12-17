@@ -1,4 +1,4 @@
-//! `/api/v1/history/*` 与 `/dashboard/transfer`、`/dashboard/statistic` 的契约回放（工单 #45）。
+//! `/api/v1/history/*` 与 `/dashboard/transfer`、`/dashboard/statistic` 的契约回放（工单 #45，重新规划 #46）。
 //!
 //! `contracts/history/api.json` 由 `scripts/export_history_contract.py` 在 Python 版上导出：每个场景在临时目录
 //! 下建文件树、在一次性库里写入种子行（系统配置 `Storages`/`Directories` 指向该目录），再按 `x-contract-user`
@@ -6,8 +6,8 @@
 //! `now`（Asia/Shanghai）。这里在临时库上建同名用户（权限相同）、做相同准备，逐项比较状态码、
 //! `x-total-count`、响应体，场景结束后比较七张表的行原文与文件树。
 //!
-//! 已知差异：`POST /history/transfer/{id}/replan` 通过前置校验后，Python 改写规划输入并排队；Rust 版
-//! 冻结计划解析随 #46 移植，返回 `REPLAN_UNAVAILABLE`。契约场景只含被拒绝的请求，不含这条差异。
+//! `transfer_replan` 场景（#46）覆盖识别修正后的重新规划：接纳（含人工身份授权）与各类拒绝，以及改写后的
+//! 规划输入、归档证据和清除的计划/执行检查点。
 //!
 //! 需要环境变量 `MOVIEPILOT_TEST_PG_URL`（见 `crates/mp-db/tests/support`）。
 

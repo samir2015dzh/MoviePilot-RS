@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-从 Python 版导出整理仓储层与整理历史契约（工单 #45）。
+从 Python 版导出整理仓储层与整理历史契约（工单 #45；重新规划场景 #46）。
 
 必须用 Python 仓的虚拟环境运行，只读 Python 仓：
 
@@ -20,7 +20,8 @@
   处理器与生产相同）。依赖装配与启动组合根相同（真实同步/异步会话、``TransactionalTransferHistoryRepository``、
   ``TransactionalTransferExecutionRepository``、登记短事务与本地文件探针），文件操作走真实
   ``FileManagerModule`` 本地存储；认证依赖换成按 ``x-contract-user`` 取主体。每个场景在临时目录下建文件树，
-  地址在输出中替换为 ``<ROOT>``，文件时间与标识替换为 ``<masked>``。
+  地址在输出中替换为 ``<ROOT>``，文件时间与标识替换为 ``<masked>``。重新规划场景（#46）的种子任务带 ``$replan`` 规格，
+  在子进程里用真实规划/检查点模型与操作身份函数展开为冻结拒绝计划、步骤与执行检查点，展开后的种子写入输出。
 
 时钟固定为 ``FIXED_NOW``（时区 Asia/Shanghai）：历史 ``date``、统计窗口、租约时间、AI 队列时间与登记审计
 时间均取该值；AI 队列认领令牌按调用顺序编号。每个子任务在独立子进程中运行（``-I`` 隔离，环境变量只保留必需
@@ -96,6 +97,55 @@ def ts(row_id: int, task_id: str, ordinal: int, **cols: Any) -> dict[str, Any]:
             "checkpoint_fingerprint": "cp-" + task_id, "ordinal": ordinal, "phase": "planning", "kind": "reject",
             "state": "succeeded", "attempt_count": 1, "intent_version": 1, "intent_payload": {"kind": "reject"},
             "prepared_at": "2026-12-10 07:00:00.000000", "updated_at": "2026-12-10 15:00:00", **cols}
+
+
+def rp(row_id: int, **spec: Any) -> dict[str, Any]:
+    """重新规划用的失败任务：``$replan`` 规格在 API 子进程里用真实模型展开为冻结的零步骤拒绝计划、
+    唯一的 ``planning/reject`` 步骤与（可选的）执行检查点，展开结果写回场景种子。"""
+    task_id = f"p{row_id}"
+    cols = spec.pop("cols", {})
+    return {**tp(row_id, task_id, f"/dl/p{row_id}.mkv", state="planned", execution_state="failed",
+                 settlement_revision=1, terminal_history_id=row_id, retry_count=1, last_error="未识别到媒体信息"),
+            **cols, "$replan": spec}
+
+
+AUTH_VALID = {"history_id": 2, "settlement_revision": 1, "expires_at": "2026-12-10 08:30:00.000000"}
+REPLAN_META = {"name": "修正", "title": "Fix.2024.S02E05.mkv", "type": "电视剧", "begin_season": 2,
+               "end_season": None, "total_season": 1, "begin_episode": 5, "end_episode": None, "total_episode": 1,
+               "year": "2024"}
+# 历史行的差异（键为历史/任务序号）。
+REPLAN_HISTORY: dict[int, dict[str, Any]] = {
+    2: {"failure_stage": None, "retry_count": 3},
+    3: {"retry_count": 3},
+    4: {"auto_paused": True},
+    5: {"failure_stage": "transfer"},
+    6: {"failure_stage": None},
+}
+# 任务规格：``error`` 拒绝原因、``meta`` 规划输入元数据、``execution`` 执行检查点形态、``step`` 步骤改动、
+# ``cols`` 直接覆盖的列、``checkpoint`` 检查点列改动。
+REPLAN_TASKS: dict[int, dict[str, Any]] = {
+    1: {"execution": "valid"},
+    2: {"cols": {"manual_identity_authorization": AUTH_VALID, "retry_count": 2}},
+    3: {"cols": {"retry_count": 0}},
+    4: {"cols": {"manual_identity_authorization": {**AUTH_VALID, "history_id": 4,
+                                                    "expires_at": "2026-12-10 07:00:00.000000"}}},
+    5: {},
+    6: {"error": "目标目录不可写"},
+    7: {"cols": {"execution_state": "manual_review"}},
+    8: {"cols": {"terminal_history_id": 1}},
+    9: {"checkpoint": "corrupt"},
+    10: {"checkpoint": "version"},
+    11: {"cols": {"state": "accepted"}},
+    12: {"step": "operation_id"},
+    13: {"step": "extra"},
+    14: {"step": "failed"},
+    15: {"step": "result_version"},
+    16: {"meta": {}},
+    17: {"execution": "no_fingerprint"},
+    18: {"checkpoint": "input_fingerprint"},
+    19: {"step": "intent_version"},
+    20: {"execution": "bad_fingerprint"},
+}
 
 
 def op(name: str, **args: Any) -> dict[str, Any]:
@@ -618,6 +668,28 @@ API_SCENARIOS: list[dict[str, Any]] = [
         req("POST", H + "/transfer/1/replan", "manager", {}),
         req("POST", H + "/transfer/1/replan", "searcher", {}),
     ]},
+    {"name": "transfer_replan", "seed": {
+        "transferhistory": [
+            th(i, f"/dl/p{i}.mkv", **{"status": False, "title": f"修正{i}", "transfer_task_id": f"p{i}",
+                                      "transfer_settlement_revision": 1, "errmsg": "未识别到媒体信息",
+                                      "failure_stage": "recognition", "retry_count": 1, **REPLAN_HISTORY.get(i, {})})
+            for i in range(1, 21)
+        ],
+        "transferpending": [rp(i, **spec) for i, spec in REPLAN_TASKS.items()]}, "requests": [
+        *[req("POST", H + f"/transfer/{i}/replan", "manager",
+              {"task_id": f"p{i}", "settlement_revision": 1, "media_source": TMDB, "media_id": f" {100 + i} ",
+               "media_type": "movie"}) for i in range(1, 21) if i not in (2, 3)],
+        req("POST", H + "/transfer/2/replan", "manager", {"task_id": "p2", "settlement_revision": 1,
+                                                         "media_source": "douban", "media_id": "2002",
+                                                         "media_type": "tv", "season": 3, "episode": 7}),
+        req("POST", H + "/transfer/3/replan", "manager", {"task_id": "p3", "settlement_revision": 1,
+                                                         "media_source": TMDB, "media_id": "3003",
+                                                         "media_type": "tv", "season": 0}),
+        req("POST", H + "/transfer/1/replan", "manager", {"task_id": "p1", "settlement_revision": 1,
+                                                         "media_source": TMDB, "media_id": "101",
+                                                         "media_type": "movie"}),
+        req("GET", H + "/transfer", "manager", query={"page": "1", "count": "3"}),
+    ]},
     {"name": "transfer_register", "seed": {"transferhistory": [
         th(1, ROOT + "/dl/dup.mkv", dest=ROOT + "/media/dup.mkv", mode="copy", type=MOVIE, title="已有"),
     ]}, "files": ["dl/a.mkv", "media/a.mkv", "dl/dup.mkv", "media/dup.mkv", "media/moved.mkv", "dl/big.mkv",
@@ -759,6 +831,83 @@ def _seed_text(value: Any) -> str | None:
     if isinstance(value, (dict, list)):
         return json.dumps(value)
     return str(value)
+
+
+def _materialize_replan(seed: dict[str, list[dict[str, Any]]]) -> None:
+    """把 ``$replan`` 规格展开为真实的冻结拒绝计划、步骤与执行检查点（原地改写种子）。"""
+    from app.application.transfer.execution import (  # noqa: PLC0415
+        TransferExecutionCheckpoint,
+        build_transfer_operation_id,
+    )
+    from app.application.transfer.models import TransferPlanCheckpoint, TransferPlanningInput  # noqa: PLC0415
+
+    steps = seed.setdefault("transferexecutionstep", [])
+    for row in seed.get("transferpending", []):
+        spec = row.pop("$replan", None)
+        if spec is None:
+            continue
+        error = spec.get("error", "未识别到媒体信息")
+        source = {"storage": "local", "type": "file", "path": row["src_path"], "name": row["src_path"][4:],
+                  "basename": row["src_path"][4:-4], "extension": "mkv", "size": 4}
+        planning = TransferPlanningInput(
+            source_fileitem=source, meta=spec.get("meta", REPLAN_META), media_source=TMDB, media_id="1",
+            media_type="电视剧", need_rename=True, need_notify=True, overwrite_mode="never",
+            requested_transfer_type="copy", target_storage="local", target_path="/media",
+            episodes_info=({"episode_number": 5, "name": "第五集"},),
+            options={"scrape": False, "manual": False, "_meta_kind": "MetaVideo", "_mediainfo_kind": "MediaInfo"},
+        )
+        checkpoint = TransferPlanCheckpoint(
+            planning_input=planning, target_storage="local", root_target_path=row["src_path"],
+            final_target_path=row["src_path"], resolved_transfer_type="copy", items=(), resolved_meta=planning.meta,
+            resolved_meta_kind="MetaVideo", resolved_episodes_info=planning.episodes_info, need_notify=True,
+            overwrite_mode="never", rejection_error=error,
+        )
+        row.update(input_version=planning.schema_version, planning_input=planning.to_payload(),
+                   input_fingerprint=planning.fingerprint, checkpoint_version=checkpoint.schema_version,
+                   checkpoint_payload=checkpoint.to_payload(), planned_at="2026-12-10 15:00:00")
+        mode = spec.get("checkpoint")
+        if mode == "corrupt":
+            row["checkpoint_payload"] = {**checkpoint.to_payload(), "items": "bogus"}
+        elif mode == "version":
+            row["checkpoint_version"] = 1
+        elif mode == "input_fingerprint":
+            row["input_fingerprint"] = "0" * 64
+        fingerprint = checkpoint.fingerprint
+        intent = {"error": error}
+        operation_id = build_transfer_operation_id(task_id=row["task_id"], checkpoint_fingerprint=fingerprint,
+                                                   ordinal=0, phase="planning", kind="reject", intent_payload=intent)
+        step = {"task_id": row["task_id"], "operation_id": operation_id, "checkpoint_fingerprint": fingerprint,
+                "ordinal": 0, "phase": "planning", "kind": "reject", "state": "succeeded", "attempt_count": 1,
+                "intent_version": 1, "intent_payload": intent, "result_version": 1,
+                "result_payload": {"rejected": True, "error": error}, "prepared_at": "2026-12-10 15:00:00",
+                "started_at": "2026-12-10 15:00:00", "completed_at": "2026-12-10 15:00:00",
+                "updated_at": "2026-12-10 15:00:00", "attempt_token": "att-" + row["task_id"]}
+        mode = spec.get("step")
+        if mode == "operation_id":
+            step["operation_id"] = "f" * 64
+        elif mode == "failed":
+            step["state"] = "failed"
+        elif mode == "result_version":
+            step["result_payload"] = None
+        elif mode == "intent_version":
+            step["intent_version"] = 2
+        steps.append(step)
+        if mode == "extra":
+            steps.append({**step, "operation_id": "e" * 64, "ordinal": 1, "phase": "transfer", "kind": "copy",
+                          "intent_payload": {"source": row["src_path"], "target": "/media/x.mkv"}})
+        mode = spec.get("execution")
+        if mode is not None:
+            execution = TransferExecutionCheckpoint.create(
+                payload={"outcome": "failed", "transferinfo": {"success": False, "message": error}},
+                operation_ids=(operation_id,))
+            row.update(execution_version=1, execution_payload=execution.to_payload(),
+                       execution_fingerprint=execution.fingerprint)
+            if mode == "no_fingerprint":
+                row["execution_fingerprint"] = None
+            elif mode == "bad_fingerprint":
+                row["execution_fingerprint"] = "0" * 64
+    for index, step in enumerate(steps, start=1):
+        step.setdefault("id", index)
 
 
 def _reset(factory: Any, seed: dict[str, list[dict[str, Any]]], root: str | None = None) -> None:
@@ -1249,6 +1398,7 @@ def child_api(payload: dict[str, Any]) -> Any:  # noqa: C901, PLR0915
                       "Directories": json.loads(json.dumps(DIRECTORIES).replace(ROOT, str(root)))}
             configuration.configure_system_config(StorageAwareSystemConfigService(
                 repository=MemoryRepository(values), async_executor=SyncExecutor()))
+            _materialize_replan(scenario["seed"])
             _reset(factory, scenario["seed"], str(root))
             exchanges = []
             for request in scenario["requests"]:

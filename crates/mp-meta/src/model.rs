@@ -485,6 +485,18 @@ impl MetaInfo {
         }
     }
 
+    /// 离散集号缓存（Python `MetaBase._explicit_episodes`）；`None` 表示按起止集号推导。
+    #[must_use]
+    pub fn explicit_episodes(&self) -> Option<&[i64]> {
+        self.explicit_episodes.as_deref()
+    }
+
+    /// 原样写入离散集号缓存（Python 从持久快照 `setattr(meta, "_explicit_episodes", value)`），
+    /// 不改动起止集号与总集数。
+    pub fn set_explicit_episodes(&mut self, episodes: Option<Vec<i64>>) {
+        self.explicit_episodes = episodes;
+    }
+
     /// 设置单个集号并清除离散集号缓存。
     pub fn set_episode(&mut self, episode: i64) {
         self.explicit_episodes = None;

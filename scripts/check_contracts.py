@@ -328,6 +328,59 @@ def _check_history() -> list[str]:
     return errors
 
 
+def _check_transfer() -> list[str]:
+    """transfer/：五份文件齐全，用例、操作与登记数和 meta 一致，每步都有结果，回放记录完整。"""
+    errors: list[str] = []
+    base = ROOT / "transfer"
+    if not base.is_dir():
+        return errors
+    documents = {}
+    for name in ("models", "admission", "recovery", "planning", "replay"):
+        path = base / f"{name}.json"
+        if not path.is_file():
+            errors.append(f"缺少 contracts/transfer/{name}.json")
+            continue
+        documents[name] = json.loads(path.read_text(encoding="utf-8"))
+    models = documents.get("models")
+    if models is not None:
+        meta = models.get("meta") or {}
+        if not models.get("cases") or meta.get("count") != len(models.get("cases") or []):
+            errors.append("transfer/models.json 的 meta.count 与用例数不符")
+        if not models.get("effective") or meta.get("effective") != len(models.get("effective") or []):
+            errors.append("transfer/models.json 的 meta.effective 与有效分类用例数不符")
+    for name in ("admission", "recovery"):
+        document = documents.get(name)
+        if document is None:
+            continue
+        ops = document.get("ops") or []
+        if not ops or (document.get("meta") or {}).get("count") != len(ops):
+            errors.append(f"transfer/{name}.json 的 meta.count 与操作数不符")
+        if len(document.get("results") or []) != len(ops):
+            errors.append(f"transfer/{name}.json 的结果数与操作数不符")
+        if "rows" not in document or "tokens_used" not in document:
+            errors.append(f"transfer/{name}.json 缺少最终表行或令牌计数")
+    planning = documents.get("planning")
+    if planning is not None:
+        cases = planning.get("cases") or []
+        if not cases or (planning.get("meta") or {}).get("count") != len(cases):
+            errors.append("transfer/planning.json 的 meta.count 与用例数不符")
+        for case in cases:
+            if any(key not in case for key in ("fileitem", "planning_input", "planning_input_fingerprint", "result")):
+                errors.append(f"transfer/planning.json 中 {case.get('name')} 缺少文件项、规划输入或结果")
+        if not planning.get("tree") or not planning.get("defaults"):
+            errors.append("transfer/planning.json 缺少目录树或命名默认值")
+    replay = documents.get("replay")
+    if replay is not None:
+        specs = replay.get("rows_spec") or []
+        if not specs or (replay.get("meta") or {}).get("count") != len(specs):
+            errors.append("transfer/replay.json 的 meta.count 与登记数不符")
+        if len(replay.get("setup") or []) != len(specs):
+            errors.append("transfer/replay.json 的准入记录数与登记数不符")
+        if any(key not in replay for key in ("events", "owned_leases", "rows", "tree", "tokens_used")):
+            errors.append("transfer/replay.json 缺少回放事件、租约、表行、目录树或令牌计数")
+    return errors
+
+
 def _check_scraping() -> list[str]:
     """scraping/：六个文件齐全，各节条目数与 meta 一致，链场景的调用、结果、请求与目录树记录完整。"""
     errors: list[str] = []
@@ -788,6 +841,7 @@ def main() -> int:
     errors.extend(_check_classification())
     errors.extend(_check_scraping())
     errors.extend(_check_history())
+    errors.extend(_check_transfer())
     errors.extend(_check_coverage())
 
     revision_file = ROOT / "schema" / "baseline.revision"
