@@ -574,6 +574,51 @@ def _check_scraping() -> list[str]:
     return errors
 
 
+def _check_transfer_workflow() -> list[str]:
+    """transfer_workflow/：三份文件齐全，单元、作业视图步骤与工作流场景数与 meta 一致，每个场景都有结果与入队记录。"""
+    errors: list[str] = []
+    base = ROOT / "transfer_workflow"
+    if not base.is_dir():
+        return errors
+    documents = {}
+    for name in ("units", "jobs", "workflow"):
+        path = base / f"{name}.json"
+        if not path.is_file():
+            errors.append(f"缺少 contracts/transfer_workflow/{name}.json")
+            continue
+        documents[name] = json.loads(path.read_text(encoding="utf-8"))
+    units = documents.get("units")
+    if units is not None:
+        meta = units.get("meta") or {}
+        for section, key in (("formats", "formats"), ("paths", "paths"), ("stems", "stems")):
+            if not units.get(section) or meta.get(key) != len(units.get(section) or []):
+                errors.append(f"transfer_workflow/units.json 缺少 {section} 样例或计数不符")
+        files = sum(len(case.get("results") or []) for case in units.get("formats") or [])
+        if meta.get("format_files") != files:
+            errors.append("transfer_workflow/units.json 的 meta.format_files 与文件数不符")
+    jobs = documents.get("jobs")
+    if jobs is not None:
+        steps = jobs.get("steps") or []
+        if not steps or (jobs.get("meta") or {}).get("steps") != len(steps):
+            errors.append("transfer_workflow/jobs.json 的 meta.steps 与步骤数不符")
+        if any("result" not in step or "view" not in step for step in steps):
+            errors.append("transfer_workflow/jobs.json 有缺少结果或队列窗口的步骤")
+    workflow = documents.get("workflow")
+    if workflow is not None:
+        meta = workflow.get("meta") or {}
+        scenarios = workflow.get("scenarios") or []
+        if not scenarios or meta.get("scenarios") != len(scenarios):
+            errors.append("transfer_workflow/workflow.json 的 meta.scenarios 与场景数不符")
+        if meta.get("queued") != sum(len(scenario.get("queued") or []) for scenario in scenarios):
+            errors.append("transfer_workflow/workflow.json 的 meta.queued 与入队任务数不符")
+        for scenario in scenarios:
+            if "result" not in scenario or "fileitem" not in scenario:
+                errors.append(f"transfer_workflow/workflow.json 中 {scenario.get('name')} 缺少结果或文件项")
+        if not workflow.get("rows_after"):
+            errors.append("transfer_workflow/workflow.json 缺少执行后的表行")
+    return errors
+
+
 def _check_monitor() -> list[str]:
     """monitor/：五个文件齐全，单元各节条目数与 meta.counts 一致，场景数、步骤数与 meta 一致且每步都有结果。"""
     errors: list[str] = []
@@ -1029,6 +1074,7 @@ def main() -> int:
     errors.extend(_check_transfer_execution())
     errors.extend(_check_monitor())
     errors.extend(_check_transfer_followup())
+    errors.extend(_check_transfer_workflow())
     errors.extend(_check_coverage())
 
     revision_file = ROOT / "schema" / "baseline.revision"

@@ -11,7 +11,7 @@ Rust 版的验收基准：接口、识别与过滤结果、数据库结构都要
 `scripts/export_zhconv_contract.py`、`recognition/` 由本仓 `scripts/export_recognition_contract.py`、`storage/` 由本仓
 `scripts/export_storage_contract.py`、`naming/` 由本仓 `scripts/export_naming_contract.py`、`classification/` 由本仓
 `scripts/export_classification_contract.py`、`scraping/` 由本仓 `scripts/export_scraping_contract.py`、`history/` 由本仓
-`scripts/export_history_contract.py`、`transfer/` 由本仓 `scripts/export_transfer_planning_contract.py`、`transfer_execution/` 由本仓 `scripts/export_transfer_execution_contract.py`、`monitor/` 由本仓 `scripts/export_monitor_contract.py`、`transfer_followup/` 由本仓 `scripts/export_transfer_followup_contract.py` 在 Python 仓环境中运行生成，
+`scripts/export_history_contract.py`、`transfer/` 由本仓 `scripts/export_transfer_planning_contract.py`、`transfer_execution/` 由本仓 `scripts/export_transfer_execution_contract.py`、`monitor/` 由本仓 `scripts/export_monitor_contract.py`、`transfer_followup/` 由本仓 `scripts/export_transfer_followup_contract.py`、`transfer_workflow/` 由本仓 `scripts/export_transfer_workflow_contract.py` 在 Python 仓环境中运行生成，
 其余由 Python 仓的 `scripts/rewrite/` 生成。
 Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目录内的 JSON 必须来自同一提交（`scripts/check_contracts.py` 校验）。
 
@@ -77,6 +77,9 @@ Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目
 | `transfer_execution/repository.json` | `TransactionalTransferExecutionRepository` 7 组 61 步：步骤准备/开始/完成/失败续跑/延期/耗尽、执行检查点、用户重试、人工复核标记/判定/放弃、异常隔离与租约 fencing；每步记录返回值或异常类名与消息，每组记录执行前后的表行 | 同上 | 4a7a361 |
 | `transfer_execution/scenarios.json` | 21 个整理场景（29 轮）：真实 `TransHandler.execute_transfer_plan` 与持久步骤 runner 在临时目录树上执行冻结计划（复制/移动/硬链接/软链接，覆盖 never/always/size/latest，剧集附加文件，规划拒绝与跳过，失败重试与预算耗尽，结算中断重放，缺元数据隔离，租约丢失），经 `TransactionalChainDurableEventWriter` 原子结算；记录每轮结果、执行前后的表行与文件树 | 同上 | 4a7a361 |
 | `transfer_execution/api.json` | 人工复核接口与 `POST /transfer/manual/history` 5 组（59 个请求）：分页/单个查询、判定（applied/not_applied、证据、冲突、复核凭据步骤）、放弃、请求体校验与权限、手动整理历史检测（日志 ID、文件项、目录递归、移动目标、去重、媒体身份校验）；记录状态码、响应体与请求前后的表行 | 同上 | 4a7a361 |
+| `transfer_workflow/units.json` | 整理工作流单元：集数定位模板 `FormatParser` 7 组（15 个文件的 `match` 与 `split_episode`，含集数范围、分段、偏移与无效模板）、回收站/隐藏路径与整理屏蔽词 10 条、文件名主干与字幕主干 10 个 | 本仓 `export_transfer_workflow_contract.py` | 4a7a361 |
+| `transfer_workflow/jobs.json` | 整理作业视图 `JobManager` 36 步：登记与跨作业去重、识别后迁入媒体作业、运行/完成/失败、执行标记、失活清理（固定单调时钟）、关联作业整体移除、按源文件移除（含只移除终态）、种子完成判定；每步记录返回值、`/transfer/queue/page` 投影窗口、任务总数与未完成数 | 同上 | 4a7a361 |
+| `transfer_workflow/workflow.json` | `TransferChain.do_transfer`（后台模式）19 个场景、入队 27 个任务：在临时目录树与一次性库上覆盖存储身份绑定、媒体身份校验与显式身份识别、候选收集（蓝光原盘、字幕/音轨、隐藏与回收站目录、屏蔽词、最小文件大小、集数定位模板）、手动整理跳过成功记录、自动发现跳过已有持久任务、逐文件元数据（附加文件继承）、下载历史关联与提交回执；`put_to_queue` 为记录器，记录入队任务的规划输入投影与请求参数，另有执行后的表行 | 同上 | 4a7a361 |
 | `monitor/units.json` | 目录监控纯规则 180 项：常量 33、默认配置 8、快照对比 19 与轮询间隔 12、快照保存 14（游标、固定游标、保存文本）/读取 15（别名回退、损坏内容）/重置 4、重扫轮次解析 16、默认过滤 26、候选路径 4 组、蓝光路径 11、目录媒体类型 4、下载目录与存储身份 3、优化建议 4、监控模式决策 7 | 本仓 `export_monitor_contract.py` | 4a7a361 |
 | `monitor/dispatcher.json` | `TransferDispatcher` 9 个场景、72 步：去重（TTL 与 LRU 淘汰）、临时文件与扩展名过滤、蓝光原盘折叠与临时文件检查、历史查重闸、整理异常与读取失败登记重试、重试上限放弃与队列上限、配置热更新；替身记录历史查询、整理提交与 `fsproxy` 调用 | 同上 | 4a7a361 |
 | `monitor/poller.json` | `RemotePoller` 5 个场景、29 步：首轮基线、增量新增/修改、首轮部分失败、部分失败固定游标、基线读取失败、连续失败告警与恢复、强制全量扫描与基线合并；记录快照调用参数与保存文本 | 同上 | 4a7a361 |
@@ -175,6 +178,13 @@ c67684a 与 00a69a6 之间只加了结构基线脚本、一个清理迁移和 `M
   初始状态（重算与根目录相关的规划输入指纹），以同一规则规范化后整体比对。接口组的请求体里的操作标识在导出时展开为真实值；回放在
   `crates/mp-api/tests/transfer_review_http.rs`。另有不依赖契约的崩溃恢复验收（`crates/mp-transfer-exec/tests/crash_recovery.rs`）：
   在每个步骤边界与结算前杀死子进程，恢复后结果与一次跑完一致且不重复外部操作。
+- **整理工作流**（`transfer_workflow/`）：`workflow.json` 在一次性 PostgreSQL（`--pg-url`）与临时目录树（文件修改时间固定为 `1767225600`）上
+  生成，文件系统代理关闭，主机名固定为 `contract-host`；识别替身只按规范媒体标识返回固定结果，存储链直接调用 `FileManagerModule`，
+  非递归列举结果固定为目录在前、同类按路径字节序（Python 本地存储按 `os.scandir` 枚举顺序返回，跨文件系统不确定；Rust 侧
+  有意排序，见 `mp-transfer-flow` 文档），整理批次标识固定为 `batch-0`。路径中的临时根目录写成 `<root>`，文件项的 `change_time_ns`、`fileid` 与目录的 `size` 同 `transfer/`
+  写成占位符。`jobs.json` 把作业视图的单调时钟换成可推进的固定值。Rust 回放在 `crates/mp-transfer-flow/tests/`：`units_contract.rs`、
+  `jobs_contract.rs`、`workflow_contract.rs`；另有同步/后台队列/重启恢复/目录监控准入的端到端测试（`flow_e2e.rs`）与接口组合测试
+  （`crates/mp-api/tests/transfer_queue_http.rs`，含 #48 结算钩子：`transfer.*` 结果事件、失败自动入 AI 队列与通知）。
 - **目录监控**（`monitor/`）：时钟全部固定（单调时钟、墙钟与去重缓存时钟分开），临时根目录写成 `<root>`。Python 的变化集合与重扫队列
   依赖 `set` 迭代顺序，契约只比较按路径排序后的重扫队列；门面场景让重试驱动先等同一轮的其他恢复动作结束（最多 0.3 秒），固定并发
   恢复动作的执行顺序（Rust 回放用 `MonitorTiming::pending_settle` 做同样的事，恢复超时放宽到 2 秒）。快照保存文本保留条目键顺序，
@@ -356,6 +366,14 @@ Emby 契约（同上；只连脚本内的本地模拟服务，端口写成 `<por
 /path/to/MoviePilot/.venv/bin/python scripts/export_transfer_followup_contract.py \
   --python-repo /path/to/MoviePilot --output-dir contracts/transfer_followup \
   --pg-url postgresql://postgres@HOST:5432/postgres
+```
+
+整理工作流契约（同上，需要可建库的 PostgreSQL；`--pg-prefix` 为一次性库名前缀）：
+
+```bash
+/path/to/MoviePilot/.venv/bin/python scripts/export_transfer_workflow_contract.py \
+  --python-repo /path/to/MoviePilot --output-dir contracts/transfer_workflow \
+  --pg-url postgresql://postgres@HOST:5432/postgres --pg-prefix t50
 ```
 
 `docs/api-coverage.json`（Rust 版已实现接口清单）不在本目录：它由 `crates/mp-api/tests/readonly_http.rs`

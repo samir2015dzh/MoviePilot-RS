@@ -65,6 +65,19 @@ pub trait MediaRecognizer: Send + Sync + std::fmt::Debug {
         let _ = (media_source, media_id, mtype);
         Box::pin(async { Ok(None) })
     }
+
+    /// `MediaChain().recognize_media(mtype=…, media_source=…, media_id=…, episode_group=…)`：整理工作流按
+    /// 显式身份或下载记录身份识别；默认没有结果。
+    fn recognize_media<'a>(
+        &'a self,
+        mtype: Option<MediaType>,
+        media_source: &'a str,
+        media_id: &'a str,
+        episode_group: Option<&'a str>,
+    ) -> BoxFuture<'a, Result<Option<MediaInfo>, String>> {
+        let _ = (mtype, media_source, media_id, episode_group);
+        Box::pin(async { Ok(None) })
+    }
 }
 
 /// 基于 `mp-recognize` 识别链的实现。
@@ -147,6 +160,31 @@ impl MediaRecognizer for ChainRecognizer {
                         mtype: Some(mtype),
                         media_source: Some(media_source),
                         media_id: Some(media_id),
+                        flavor: ChainFlavor::Media,
+                        ..RecognizeRequest::default()
+                    },
+                )
+                .await
+                .map_err(|e| e.to_string())
+        })
+    }
+
+    fn recognize_media<'a>(
+        &'a self,
+        mtype: Option<MediaType>,
+        media_source: &'a str,
+        media_id: &'a str,
+        episode_group: Option<&'a str>,
+    ) -> BoxFuture<'a, Result<Option<MediaInfo>, String>> {
+        Box::pin(async move {
+            self.chain
+                .recognize_media(
+                    None,
+                    RecognizeRequest {
+                        mtype,
+                        media_source: Some(media_source),
+                        media_id: Some(media_id),
+                        episode_group,
                         flavor: ChainFlavor::Media,
                         ..RecognizeRequest::default()
                     },

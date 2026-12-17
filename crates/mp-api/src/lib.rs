@@ -105,6 +105,12 @@
 //!
 //! 与 Python 版的差异（#43）：`mp-api` 自身组合的运行时（未经 [`AppState::set_classification`] 注入，
 //! 只在测试中出现）不带事实补充 provider；分类引擎本身的差异见 `mp-classify`。
+//!
+//! # 整理队列（#50）
+//!
+//! 见 [`routes::transfer_queue`] 与 [`transfer_flow`]：`GET /transfer/queue/page`（令牌）返回作业视图的受限窗口，
+//! `DELETE /transfer/queue`（管理用户）移除任务并登记一次性停止请求。整理工作流由启动流程以
+//! [`transfer_flow::compose`] 组合后经 [`AppState::set_transfer_flow`] 注入；未注入时队列视为空。
 
 pub mod catalog;
 pub mod classification;
@@ -118,6 +124,7 @@ pub mod response;
 pub mod routes;
 pub mod store;
 pub mod sysinfo;
+pub mod transfer_flow;
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
@@ -165,6 +172,7 @@ pub struct AppState {
     classification: Arc<tokio::sync::OnceCell<Arc<classification::Classification>>>,
     history: Arc<OnceLock<HistoryRuntime>>,
     transfer_ai_queue: Arc<OnceLock<Arc<mp_transfer_followup::TransferAiQueueService>>>,
+    transfer_flow: Arc<OnceLock<Arc<mp_transfer_flow::TransferFlow>>>,
     api_prefix: Arc<str>,
     proxies: Arc<proxy::TrustedHosts>,
 }
@@ -184,6 +192,7 @@ impl AppState {
             classification: Arc::new(tokio::sync::OnceCell::new()),
             history: Arc::new(OnceLock::new()),
             transfer_ai_queue: Arc::new(OnceLock::new()),
+            transfer_flow: Arc::new(OnceLock::new()),
             api_prefix: Arc::from(api_prefix.trim_end_matches('/')),
             proxies: Arc::new(proxy::TrustedHosts::from_env()),
         }
@@ -329,6 +338,17 @@ impl AppState {
     #[must_use]
     pub fn transfer_ai_queue(&self) -> Option<Arc<mp_transfer_followup::TransferAiQueueService>> {
         self.transfer_ai_queue.get().cloned()
+    }
+
+    /// 注入整理工作流（只生效一次）；正式服务在启动时以 [`transfer_flow::compose`] 组合并启动队列。
+    pub fn set_transfer_flow(&self, flow: Arc<mp_transfer_flow::TransferFlow>) {
+        let _ = self.transfer_flow.set(flow);
+    }
+
+    /// 整理工作流（尚未注入时为 `None`：整理队列视为空）。
+    #[must_use]
+    pub fn transfer_flow(&self) -> Option<&Arc<mp_transfer_flow::TransferFlow>> {
+        self.transfer_flow.get()
     }
 
     /// `API_V1_STR`（去掉末尾斜杠）。
