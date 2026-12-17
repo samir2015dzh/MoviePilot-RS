@@ -1753,6 +1753,7 @@ dependencies = [
  "mp-recognize",
  "mp-runtime",
  "mp-storage",
+ "mp-transfer-followup",
  "rustix",
  "serde_json",
  "tokio",
@@ -1783,6 +1784,7 @@ dependencies = [
  "mp-storage",
  "mp-transfer",
  "mp-transfer-exec",
+ "mp-transfer-followup",
  "regex",
  "ring",
  "rustix",
@@ -2239,6 +2241,29 @@ dependencies = [
  "mp-storage",
  "serde_json",
  "sha2 0.11.3",
+ "sqlx",
+ "thiserror",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
+name = "mp-transfer-followup"
+version = "0.1.0"
+dependencies = [
+ "jiff",
+ "mp-config",
+ "mp-core",
+ "mp-db",
+ "mp-history",
+ "mp-meta",
+ "mp-outbox",
+ "mp-recognize",
+ "mp-runtime",
+ "mp-storage",
+ "mp-transfer",
+ "mp-transfer-exec",
+ "serde_json",
  "sqlx",
  "thiserror",
  "tokio",

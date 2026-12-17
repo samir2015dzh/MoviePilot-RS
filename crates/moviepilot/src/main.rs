@@ -110,14 +110,22 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     let settings_handle = Arc::clone(auth.settings_handle());
     state.set_auth(Arc::new(auth));
 
-    // 运行时基础：事件总线、Outbox 恢复与定时服务。业务处理器与业务任务由后续工单登记；
-    // Outbox 派发器只认领有处理器的主题，此时不会动 Python 版留下的待处理消息。
+    // 运行时基础：事件总线、Outbox 恢复与定时服务。Outbox 派发器只认领有处理器的主题：目前登记
+    // 整理结果父主题（`transfer.*`，展开事件处理器子投递与失败 webhook）和 `webhook.delivery`（#48），
+    // 其余主题留给后续工单，不会动 Python 版留下的其他待处理消息。
     let clock: Arc<dyn Clock> = Arc::new(SystemClock);
     let bus = EventBus::new();
     bus.start();
+    let transfer_outbox = mp_transfer_followup::TransferOutboxHandlers::new(
+        Arc::new(OutboxStore::new(db.clone())),
+        Arc::new(bus.clone()),
+        mp_transfer_followup::outbox::webhook_config_from(Arc::clone(&settings_handle)),
+        Arc::new(mp_outbox::HttpWebhookTransport),
+        clock.clone(),
+    );
     let outbox = OutboxRecovery::new(OutboxDispatcher::new(
         OutboxStore::new(db.clone()),
-        HandlerRegistry::new(),
+        transfer_outbox.register(HandlerRegistry::new()),
         clock.clone(),
     ));
     let scheduler = Scheduler::new(scheduler_config, clock, ProgressStore::new());

@@ -1,0 +1,2497 @@
+{
+ "meta": {
+  "generator": "scripts/export_transfer_followup_contract.py",
+  "git": {
+   "sha": "4a7a36160caf57d18629f8bf086338598bc56e84",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {
+   "requests": "2.34.2"
+  },
+  "counts": {
+   "fanout": 18,
+   "webhook_data": 6,
+   "delivery": 16
+  }
+ },
+ "t0": "2026-12-01T08:00:00.123456+00:00",
+ "delivery_now": 1764576000,
+ "handled_topics": [
+  "transfer.audio.completed",
+  "transfer.audio.failed",
+  "transfer.completed",
+  "transfer.failed",
+  "transfer.subtitle.completed",
+  "transfer.subtitle.failed",
+  "webhook.delivery"
+ ],
+ "fanout": [
+  {
+   "event_type": "transfer.complete",
+   "event_key": "transfer.completed:k1",
+   "handler_ids": [
+    "plugin.A.handler",
+    "module.notify"
+   ],
+   "webhook": true,
+   "payload": {
+    "fileitem": {
+     "storage": "local",
+     "type": "file",
+     "path": "/d/Show.S01E01.mkv",
+     "name": "Show.S01E01.mkv",
+     "basename": "Show.S01E01",
+     "extension": "mkv",
+     "size": 1024,
+     "modify_time": 1.5
+    },
+    "meta": {
+     "name": "Show",
+     "year": "2026",
+     "season_episode": "S01 E01",
+     "begin_season": 1
+    },
+    "mediainfo": {
+     "title": "节目",
+     "year": "2026",
+     "type": "电视剧",
+     "tmdb_id": 9,
+     "douban_id": "3",
+     "overview": "很长的简介"
+    },
+    "transferinfo": {
+     "success": false,
+     "message": "未识别到媒体信息",
+     "failure_stage": "recognition",
+     "file_list": [
+      "/d/Show.S01E01.mkv"
+     ]
+    },
+    "downloader": "qbittorrent",
+    "download_hash": "abc",
+    "transfer_history_id": 5
+   },
+   "staged": [
+    {
+     "message_id": 7,
+     "attempt": 2,
+     "now": "2026-12-01T08:00:00.123456+00:00",
+     "intents": [
+      {
+       "event_key": "event.handler:d3e95df38e787e863b1c01f527529ef1f8ad4d6d41bad085091c359834b5753f",
+       "topic": "event.handler.b08e3491452477b8a419c6fe6e1428349da462e6bee82abee6a939700acbebcc",
+       "payload": {
+        "event_type": "transfer.complete",
+        "event_key": "transfer.completed:k1",
+        "handler_id": "plugin.A.handler",
+        "event_payload": {
+         "fileitem": {
+          "storage": "local",
+          "type": "file",
+          "path": "/d/Show.S01E01.mkv",
+          "name": "Show.S01E01.mkv",
+          "basename": "Show.S01E01",
+          "extension": "mkv",
+          "size": 1024,
+          "modify_time": 1.5
+         },
+         "meta": {
+          "name": "Show",
+          "year": "2026",
+          "season_episode": "S01 E01",
+          "begin_season": 1
+         },
+         "mediainfo": {
+          "title": "节目",
+          "year": "2026",
+          "type": "电视剧",
+          "tmdb_id": 9,
+          "douban_id": "3",
+          "overview": "很长的简介"
+         },
+         "transferinfo": {
+          "success": false,
+          "message": "未识别到媒体信息",
+          "failure_stage": "recognition",
+          "file_list": [
+           "/d/Show.S01E01.mkv"
+          ]
+         },
+         "downloader": "qbittorrent",
+         "download_hash": "abc",
+         "transfer_history_id": 5
+        }
+       },
+       "payload_version": 1
+      },
+      {
+       "event_key": "event.handler:5b113d93e212ee82209af8573fcd763a929726c67468346b82bd48f20b460a35",
+       "topic": "event.handler.a31c421c56a6ccc1d3ca507d68a1e2d830a127d32a91372c66d07454e374f3c8",
+       "payload": {
+        "event_type": "transfer.complete",
+        "event_key": "transfer.completed:k1",
+        "handler_id": "module.notify",
+        "event_payload": {
+         "fileitem": {
+          "storage": "local",
+          "type": "file",
+          "path": "/d/Show.S01E01.mkv",
+          "name": "Show.S01E01.mkv",
+          "basename": "Show.S01E01",
+          "extension": "mkv",
+          "size": 1024,
+          "modify_time": 1.5
+         },
+         "meta": {
+          "name": "Show",
+          "year": "2026",
+          "season_episode": "S01 E01",
+          "begin_season": 1
+         },
+         "mediainfo": {
+          "title": "节目",
+          "year": "2026",
+          "type": "电视剧",
+          "tmdb_id": 9,
+          "douban_id": "3",
+          "overview": "很长的简介"
+         },
+         "transferinfo": {
+          "success": false,
+          "message": "未识别到媒体信息",
+          "failure_stage": "recognition",
+          "file_list": [
+           "/d/Show.S01E01.mkv"
+          ]
+         },
+         "downloader": "qbittorrent",
+         "download_hash": "abc",
+         "transfer_history_id": 5
+        }
+       },
+       "payload_version": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "event_type": "transfer.complete",
+   "event_key": "transfer.completed:k1",
+   "handler_ids": [],
+   "webhook": false,
+   "payload": {
+    "fileitem": {
+     "storage": "local",
+     "type": "file",
+     "path": "/d/Show.S01E01.mkv",
+     "name": "Show.S01E01.mkv",
+     "basename": "Show.S01E01",
+     "extension": "mkv",
+     "size": 1024,
+     "modify_time": 1.5
+    },
+    "meta": {
+     "name": "Show",
+     "year": "2026",
+     "season_episode": "S01 E01",
+     "begin_season": 1
+    },
+    "mediainfo": {
+     "title": "节目",
+     "year": "2026",
+     "type": "电视剧",
+     "tmdb_id": 9,
+     "douban_id": "3",
+     "overview": "很长的简介"
+    },
+    "transferinfo": {
+     "success": false,
+     "message": "未识别到媒体信息",
+     "failure_stage": "recognition",
+     "file_list": [
+      "/d/Show.S01E01.mkv"
+     ]
+    },
+    "downloader": "qbittorrent",
+    "download_hash": "abc",
+    "transfer_history_id": 5
+   },
+   "staged": [
+    {
+     "message_id": 7,
+     "attempt": 2,
+     "now": "2026-12-01T08:00:00.123456+00:00",
+     "intents": []
+    }
+   ]
+  },
+  {
+   "event_type": "transfer.complete",
+   "event_key": "transfer.completed:k1",
+   "handler_ids": [],
+   "webhook": true,
+   "payload": {
+    "fileitem": {
+     "storage": "local",
+     "type": "file",
+     "path": "/d/Show.S01E01.mkv",
+     "name": "Show.S01E01.mkv",
+     "basename": "Show.S01E01",
+     "extension": "mkv",
+     "size": 1024,
+     "modify_time": 1.5
+    },
+    "meta": {
+     "name": "Show",
+     "year": "2026",
+     "season_episode": "S01 E01",
+     "begin_season": 1
+    },
+    "mediainfo": {
+     "title": "节目",
+     "year": "2026",
+     "type": "电视剧",
+     "tmdb_id": 9,
+     "douban_id": "3",
+     "overview": "很长的简介"
+    },
+    "transferinfo": {
+     "success": false,
+     "message": "未识别到媒体信息",
+     "failure_stage": "recognition",
+     "file_list": [
+      "/d/Show.S01E01.mkv"
+     ]
+    },
+    "downloader": "qbittorrent",
+    "download_hash": "abc",
+    "transfer_history_id": 5
+   },
+   "staged": [
+    {
+     "message_id": 7,
+     "attempt": 2,
+     "now": "2026-12-01T08:00:00.123456+00:00",
+     "intents": []
+    }
+   ]
+  },
+  {
+   "event_type": "transfer.failed",
+   "event_key": "transfer.failed:k1",
+   "handler_ids": [
+    "plugin.A.handler",
+    "module.notify"
+   ],
+   "webhook": true,
+   "payload": {
+    "fileitem": {
+     "storage": "local",
+     "type": "file",
+     "path": "/d/Show.S01E01.mkv",
+     "name": "Show.S01E01.mkv",
+     "basename": "Show.S01E01",
+     "extension": "mkv",
+     "size": 1024,
+     "modify_time": 1.5
+    },
+    "meta": {
+     "name": "Show",
+     "year": "2026",
+     "season_episode": "S01 E01",
+     "begin_season": 1
+    },
+    "mediainfo": {
+     "title": "节目",
+     "year": "2026",
+     "type": "电视剧",
+     "tmdb_id": 9,
+     "douban_id": "3",
+     "overview": "很长的简介"
+    },
+    "transferinfo": {
+     "success": false,
+     "message": "未识别到媒体信息",
+     "failure_stage": "recognition",
+     "file_list": [
+      "/d/Show.S01E01.mkv"
+     ]
+    },
+    "downloader": "qbittorrent",
+    "download_hash": "abc",
+    "transfer_history_id": 5
+   },
+   "staged": [
+    {
+     "message_id": 7,
+     "attempt": 2,
+     "now": "2026-12-01T08:00:00.123456+00:00",
+     "intents": [
+      {
+       "event_key": "event.handler:cf31fd100986cdb5d7723cc78a3725496c273516ea7476e7f72611f1bbdf74c3",
+       "topic": "event.handler.b08e3491452477b8a419c6fe6e1428349da462e6bee82abee6a939700acbebcc",
+       "payload": {
+        "event_type": "transfer.failed",
+        "event_key": "transfer.failed:k1",
+        "handler_id": "plugin.A.handler",
+        "event_payload": {
+         "fileitem": {
+          "storage": "local",
+          "type": "file",
+          "path": "/d/Show.S01E01.mkv",
+          "name": "Show.S01E01.mkv",
+          "basename": "Show.S01E01",
+          "extension": "mkv",
+          "size": 1024,
+          "modify_time": 1.5
+         },
+         "meta": {
+          "name": "Show",
+          "year": "2026",
+          "season_episode": "S01 E01",
+          "begin_season": 1
+         },
+         "mediainfo": {
+          "title": "节目",
+          "year": "2026",
+          "type": "电视剧",
+          "tmdb_id": 9,
+          "douban_id": "3",
+          "overview": "很长的简介"
+         },
+         "transferinfo": {
+          "success": false,
+          "message": "未识别到媒体信息",
+          "failure_stage": "recognition",
+          "file_list": [
+           "/d/Show.S01E01.mkv"
+          ]
+         },
+         "downloader": "qbittorrent",
+         "download_hash": "abc",
+         "transfer_history_id": 5
+        }
+       },
+       "payload_version": 1
+      },
+      {
+       "event_key": "event.handler:4dd4a2f3eef2b9145e08bae1efc4b04b145f130b277fff89575d9a95d088d272",
+       "topic": "event.handler.a31c421c56a6ccc1d3ca507d68a1e2d830a127d32a91372c66d07454e374f3c8",
+       "payload": {
+        "event_type": "transfer.failed",
+        "event_key": "transfer.failed:k1",
+        "handler_id": "module.notify",
+        "event_payload": {
+         "fileitem": {
+          "storage": "local",
+          "type": "file",
+          "path": "/d/Show.S01E01.mkv",
+          "name": "Show.S01E01.mkv",
+          "basename": "Show.S01E01",
+          "extension": "mkv",
+          "size": 1024,
+          "modify_time": 1.5
+         },
+         "meta": {
+          "name": "Show",
+          "year": "2026",
+          "season_episode": "S01 E01",
+          "begin_season": 1
+         },
+         "mediainfo": {
+          "title": "节目",
+          "year": "2026",
+          "type": "电视剧",
+          "tmdb_id": 9,
+          "douban_id": "3",
+          "overview": "很长的简介"
+         },
+         "transferinfo": {
+          "success": false,
+          "message": "未识别到媒体信息",
+          "failure_stage": "recognition",
+          "file_list": [
+           "/d/Show.S01E01.mkv"
+          ]
+         },
+         "downloader": "qbittorrent",
+         "download_hash": "abc",
+         "transfer_history_id": 5
+        }
+       },
+       "payload_version": 1
+      },
+      {
+       "event_key": "webhook:transfer.failed:k1",
+       "topic": "webhook.delivery",
+       "payload": {
+        "event": "transfer.failed",
+        "delivery_id": "transfer.failed:k1",
+        "occurred_at": "2026-12-01T08:00:00.123456+00:00",
+        "data": {
+         "history_id": 5,
+         "download_hash": "abc",
+         "downloader": "qbittorrent",
+         "file": {
+          "storage": "local",
+          "path": "/d/Show.S01E01.mkv",
+          "name": "Show.S01E01.mkv",
+          "size": 1024
+         },
+         "media": {
+          "title": "节目",
+          "year": "2026",
+          "type": "电视剧",
+          "tmdb_id": 9,
+          "douban_id": "3",
+          "season_episode": "S01 E01"
+         },
+         "error": "未识别到媒体信息",
+         "failure_stage": "recognition"
+        }
+       },
+       "payload_version": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "event_type": "transfer.failed",
+   "event_key": "transfer.failed:k1",
+   "handler_ids": [],
+   "webhook": false,
+   "payload": {
+    "fileitem": {
+     "storage": "local",
+     "type": "file",
+     "path": "/d/Show.S01E01.mkv",
+     "name": "Show.S01E01.mkv",
+     "basename": "Show.S01E01",
+     "extension": "mkv",
+     "size": 1024,
+     "modify_time": 1.5
+    },
+    "meta": {
+     "name": "Show",
+     "year": "2026",
+     "season_episode": "S01 E01",
+     "begin_season": 1
+    },
+    "mediainfo": {
+     "title": "节目",
+     "year": "2026",
+     "type": "电视剧",
+     "tmdb_id": 9,
+     "douban_id": "3",
+     "overview": "很长的简介"
+    },
+    "transferinfo": {
+     "success": false,
+     "message": "未识别到媒体信息",
+     "failure_stage": "recognition",
+     "file_list": [
+      "/d/Show.S01E01.mkv"
+     ]
+    },
+    "downloader": "qbittorrent",
+    "download_hash": "abc",
+    "transfer_history_id": 5
+   },
+   "staged": [
+    {
+     "message_id": 7,
+     "attempt": 2,
+     "now": "2026-12-01T08:00:00.123456+00:00",
+     "intents": []
+    }
+   ]
+  },
+  {
+   "event_type": "transfer.failed",
+   "event_key": "transfer.failed:k1",
+   "handler_ids": [],
+   "webhook": true,
+   "payload": {
+    "fileitem": {
+     "storage": "local",
+     "type": "file",
+     "path": "/d/Show.S01E01.mkv",
+     "name": "Show.S01E01.mkv",
+     "basename": "Show.S01E01",
+     "extension": "mkv",
+     "size": 1024,
+     "modify_time": 1.5
+    },
+    "meta": {
+     "name": "Show",
+     "year": "2026",
+     "season_episode": "S01 E01",
+     "begin_season": 1
+    },
+    "mediainfo": {
+     "title": "节目",
+     "year": "2026",
+     "type": "电视剧",
+     "tmdb_id": 9,
+     "douban_id": "3",
+     "overview": "很长的简介"
+    },
+    "transferinfo": {
+     "success": false,
+     "message": "未识别到媒体信息",
+     "failure_stage": "recognition",
+     "file_list": [
+      "/d/Show.S01E01.mkv"
+     ]
+    },
+    "downloader": "qbittorrent",
+    "download_hash": "abc",
+    "transfer_history_id": 5
+   },
+   "staged": [
+    {
+     "message_id": 7,
+     "attempt": 2,
+     "now": "2026-12-01T08:00:00.123456+00:00",
+     "intents": [
+      {
+       "event_key": "webhook:transfer.failed:k1",
+       "topic": "webhook.delivery",
+       "payload": {
+        "event": "transfer.failed",
+        "delivery_id": "transfer.failed:k1",
+        "occurred_at": "2026-12-01T08:00:00.123456+00:00",
+        "data": {
+         "history_id": 5,
+         "download_hash": "abc",
+         "downloader": "qbittorrent",
+         "file": {
+          "storage": "local",
+          "path": "/d/Show.S01E01.mkv",
+          "name": "Show.S01E01.mkv",
+          "size": 1024
+         },
+         "media": {
+          "title": "节目",
+          "year": "2026",
+          "type": "电视剧",
+          "tmdb_id": 9,
+          "douban_id": "3",
+          "season_episode": "S01 E01"
+         },
+         "error": "未识别到媒体信息",
+         "failure_stage": "recognition"
+        }
+       },
+       "payload_version": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "event_type": "transfer.subtitle.complete",
+   "event_key": "transfer.subtitle.completed:k1",
+   "handler_ids": [
+    "plugin.A.handler",
+    "module.notify"
+   ],
+   "webhook": true,
+   "payload": {
+    "fileitem": {
+     "storage": "local",
+     "type": "file",
+     "path": "/d/Show.S01E01.mkv",
+     "name": "Show.S01E01.mkv",
+     "basename": "Show.S01E01",
+     "extension": "mkv",
+     "size": 1024,
+     "modify_time": 1.5
+    },
+    "meta": {
+     "name": "Show",
+     "year": "2026",
+     "season_episode": "S01 E01",
+     "begin_season": 1
+    },
+    "mediainfo": {
+     "title": "节目",
+     "year": "2026",
+     "type": "电视剧",
+     "tmdb_id": 9,
+     "douban_id": "3",
+     "overview": "很长的简介"
+    },
+    "transferinfo": {
+     "success": false,
+     "message": "未识别到媒体信息",
+     "failure_stage": "recognition",
+     "file_list": [
+      "/d/Show.S01E01.mkv"
+     ]
+    },
+    "downloader": "qbittorrent",
+    "download_hash": "abc",
+    "transfer_history_id": 5
+   },
+   "staged": [
+    {
+     "message_id": 7,
+     "attempt": 2,
+     "now": "2026-12-01T08:00:00.123456+00:00",
+     "intents": [
+      {
+       "event_key": "event.handler:9dd08cdba4b9aaaadebfca751d57aa7edba7e5d56eb98358c5c6296da3452139",
+       "topic": "event.handler.b08e3491452477b8a419c6fe6e1428349da462e6bee82abee6a939700acbebcc",
+       "payload": {
+        "event_type": "transfer.subtitle.complete",
+        "event_key": "transfer.subtitle.completed:k1",
+        "handler_id": "plugin.A.handler",
+        "event_payload": {
+         "fileitem": {
+          "storage": "local",
+          "type": "file",
+          "path": "/d/Show.S01E01.mkv",
+          "name": "Show.S01E01.mkv",
+          "basename": "Show.S01E01",
+          "extension": "mkv",
+          "size": 1024,
+          "modify_time": 1.5
+         },
+         "meta": {
+          "name": "Show",
+          "year": "2026",
+          "season_episode": "S01 E01",
+          "begin_season": 1
+         },
+         "mediainfo": {
+          "title": "节目",
+          "year": "2026",
+          "type": "电视剧",
+          "tmdb_id": 9,
+          "douban_id": "3",
+          "overview": "很长的简介"
+         },
+         "transferinfo": {
+          "success": false,
+          "message": "未识别到媒体信息",
+          "failure_stage": "recognition",
+          "file_list": [
+           "/d/Show.S01E01.mkv"
+          ]
+         },
+         "downloader": "qbittorrent",
+         "download_hash": "abc",
+         "transfer_history_id": 5
+        }
+       },
+       "payload_version": 1
+      },
+      {
+       "event_key": "event.handler:12d85bfcf03c61abb27dd5bf752d2a3eb444f3e1e9e4ae5544dcd3ef0ba5ce6f",
+       "topic": "event.handler.a31c421c56a6ccc1d3ca507d68a1e2d830a127d32a91372c66d07454e374f3c8",
+       "payload": {
+        "event_type": "transfer.subtitle.complete",
+        "event_key": "transfer.subtitle.completed:k1",
+        "handler_id": "module.notify",
+        "event_payload": {
+         "fileitem": {
+          "storage": "local",
+          "type": "file",
+          "path": "/d/Show.S01E01.mkv",
+          "name": "Show.S01E01.mkv",
+          "basename": "Show.S01E01",
+          "extension": "mkv",
+          "size": 1024,
+          "modify_time": 1.5
+         },
+         "meta": {
+          "name": "Show",
+          "year": "2026",
+          "season_episode": "S01 E01",
+          "begin_season": 1
+         },
+         "mediainfo": {
+          "title": "节目",
+          "year": "2026",
+          "type": "电视剧",
+          "tmdb_id": 9,
+          "douban_id": "3",
+          "overview": "很长的简介"
+         },
+         "transferinfo": {
+          "success": false,
+          "message": "未识别到媒体信息",
+          "failure_stage": "recognition",
+          "file_list": [
+           "/d/Show.S01E01.mkv"
+          ]
+         },
+         "downloader": "qbittorrent",
+         "download_hash": "abc",
+         "transfer_history_id": 5
+        }
+       },
+       "payload_version": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "event_type": "transfer.subtitle.complete",
+   "event_key": "transfer.subtitle.completed:k1",
+   "handler_ids": [],
+   "webhook": false,
+   "payload": {
+    "fileitem": {
+     "storage": "local",
+     "type": "file",
+     "path": "/d/Show.S01E01.mkv",
+     "name": "Show.S01E01.mkv",
+     "basename": "Show.S01E01",
+     "extension": "mkv",
+     "size": 1024,
+     "modify_time": 1.5
+    },
+    "meta": {
+     "name": "Show",
+     "year": "2026",
+     "season_episode": "S01 E01",
+     "begin_season": 1
+    },
+    "mediainfo": {
+     "title": "节目",
+     "year": "2026",
+     "type": "电视剧",
+     "tmdb_id": 9,
+     "douban_id": "3",
+     "overview": "很长的简介"
+    },
+    "transferinfo": {
+     "success": false,
+     "message": "未识别到媒体信息",
+     "failure_stage": "recognition",
+     "file_list": [
+      "/d/Show.S01E01.mkv"
+     ]
+    },
+    "downloader": "qbittorrent",
+    "download_hash": "abc",
+    "transfer_history_id": 5
+   },
+   "staged": [
+    {
+     "message_id": 7,
+     "attempt": 2,
+     "now": "2026-12-01T08:00:00.123456+00:00",
+     "intents": []
+    }
+   ]
+  },
+  {
+   "event_type": "transfer.subtitle.complete",
+   "event_key": "transfer.subtitle.completed:k1",
+   "handler_ids": [],
+   "webhook": true,
+   "payload": {
+    "fileitem": {
+     "storage": "local",
+     "type": "file",
+     "path": "/d/Show.S01E01.mkv",
+     "name": "Show.S01E01.mkv",
+     "basename": "Show.S01E01",
+     "extension": "mkv",
+     "size": 1024,
+     "modify_time": 1.5
+    },
+    "meta": {
+     "name": "Show",
+     "year": "2026",
+     "season_episode": "S01 E01",
+     "begin_season": 1
+    },
+    "mediainfo": {
+     "title": "节目",
+     "year": "2026",
+     "type": "电视剧",
+     "tmdb_id": 9,
+     "douban_id": "3",
+     "overview": "很长的简介"
+    },
+    "transferinfo": {
+     "success": false,
+     "message": "未识别到媒体信息",
+     "failure_stage": "recognition",
+     "file_list": [
+      "/d/Show.S01E01.mkv"
+     ]
+    },
+    "downloader": "qbittorrent",
+    "download_hash": "abc",
+    "transfer_history_id": 5
+   },
+   "staged": [
+    {
+     "message_id": 7,
+     "attempt": 2,
+     "now": "2026-12-01T08:00:00.123456+00:00",
+     "intents": []
+    }
+   ]
+  },
+  {
+   "event_type": "transfer.subtitle.failed",
+   "event_key": "transfer.subtitle.failed:k1",
+   "handler_ids": [
+    "plugin.A.handler",
+    "module.notify"
+   ],
+   "webhook": true,
+   "payload": {
+    "fileitem": {
+     "storage": "local",
+     "type": "file",
+     "path": "/d/Show.S01E01.mkv",
+     "name": "Show.S01E01.mkv",
+     "basename": "Show.S01E01",
+     "extension": "mkv",
+     "size": 1024,
+     "modify_time": 1.5
+    },
+    "meta": {
+     "name": "Show",
+     "year": "2026",
+     "season_episode": "S01 E01",
+     "begin_season": 1
+    },
+    "mediainfo": {
+     "title": "节目",
+     "year": "2026",
+     "type": "电视剧",
+     "tmdb_id": 9,
+     "douban_id": "3",
+     "overview": "很长的简介"
+    },
+    "transferinfo": {
+     "success": false,
+     "message": "未识别到媒体信息",
+     "failure_stage": "recognition",
+     "file_list": [
+      "/d/Show.S01E01.mkv"
+     ]
+    },
+    "downloader": "qbittorrent",
+    "download_hash": "abc",
+    "transfer_history_id": 5
+   },
+   "staged": [
+    {
+     "message_id": 7,
+     "attempt": 2,
+     "now": "2026-12-01T08:00:00.123456+00:00",
+     "intents": [
+      {
+       "event_key": "event.handler:f9670959a2f57ac5e26c885ac7e26f76afe51a289cf9f88fc9676d2082498ae1",
+       "topic": "event.handler.b08e3491452477b8a419c6fe6e1428349da462e6bee82abee6a939700acbebcc",
+       "payload": {
+        "event_type": "transfer.subtitle.failed",
+        "event_key": "transfer.subtitle.failed:k1",
+        "handler_id": "plugin.A.handler",
+        "event_payload": {
+         "fileitem": {
+          "storage": "local",
+          "type": "file",
+          "path": "/d/Show.S01E01.mkv",
+          "name": "Show.S01E01.mkv",
+          "basename": "Show.S01E01",
+          "extension": "mkv",
+          "size": 1024,
+          "modify_time": 1.5
+         },
+         "meta": {
+          "name": "Show",
+          "year": "2026",
+          "season_episode": "S01 E01",
+          "begin_season": 1
+         },
+         "mediainfo": {
+          "title": "节目",
+          "year": "2026",
+          "type": "电视剧",
+          "tmdb_id": 9,
+          "douban_id": "3",
+          "overview": "很长的简介"
+         },
+         "transferinfo": {
+          "success": false,
+          "message": "未识别到媒体信息",
+          "failure_stage": "recognition",
+          "file_list": [
+           "/d/Show.S01E01.mkv"
+          ]
+         },
+         "downloader": "qbittorrent",
+         "download_hash": "abc",
+         "transfer_history_id": 5
+        }
+       },
+       "payload_version": 1
+      },
+      {
+       "event_key": "event.handler:b7936c34c1efba11087b745f64de5a8c377a69e6c0c38974c844e608e0acf3b8",
+       "topic": "event.handler.a31c421c56a6ccc1d3ca507d68a1e2d830a127d32a91372c66d07454e374f3c8",
+       "payload": {
+        "event_type": "transfer.subtitle.failed",
+        "event_key": "transfer.subtitle.failed:k1",
+        "handler_id": "module.notify",
+        "event_payload": {
+         "fileitem": {
+          "storage": "local",
+          "type": "file",
+          "path": "/d/Show.S01E01.mkv",
+          "name": "Show.S01E01.mkv",
+          "basename": "Show.S01E01",
+          "extension": "mkv",
+          "size": 1024,
+          "modify_time": 1.5
+         },
+         "meta": {
+          "name": "Show",
+          "year": "2026",
+          "season_episode": "S01 E01",
+          "begin_season": 1
+         },
+         "mediainfo": {
+          "title": "节目",
+          "year": "2026",
+          "type": "电视剧",
+          "tmdb_id": 9,
+          "douban_id": "3",
+          "overview": "很长的简介"
+         },
+         "transferinfo": {
+          "success": false,
+          "message": "未识别到媒体信息",
+          "failure_stage": "recognition",
+          "file_list": [
+           "/d/Show.S01E01.mkv"
+          ]
+         },
+         "downloader": "qbittorrent",
+         "download_hash": "abc",
+         "transfer_history_id": 5
+        }
+       },
+       "payload_version": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "event_type": "transfer.subtitle.failed",
+   "event_key": "transfer.subtitle.failed:k1",
+   "handler_ids": [],
+   "webhook": false,
+   "payload": {
+    "fileitem": {
+     "storage": "local",
+     "type": "file",
+     "path": "/d/Show.S01E01.mkv",
+     "name": "Show.S01E01.mkv",
+     "basename": "Show.S01E01",
+     "extension": "mkv",
+     "size": 1024,
+     "modify_time": 1.5
+    },
+    "meta": {
+     "name": "Show",
+     "year": "2026",
+     "season_episode": "S01 E01",
+     "begin_season": 1
+    },
+    "mediainfo": {
+     "title": "节目",
+     "year": "2026",
+     "type": "电视剧",
+     "tmdb_id": 9,
+     "douban_id": "3",
+     "overview": "很长的简介"
+    },
+    "transferinfo": {
+     "success": false,
+     "message": "未识别到媒体信息",
+     "failure_stage": "recognition",
+     "file_list": [
+      "/d/Show.S01E01.mkv"
+     ]
+    },
+    "downloader": "qbittorrent",
+    "download_hash": "abc",
+    "transfer_history_id": 5
+   },
+   "staged": [
+    {
+     "message_id": 7,
+     "attempt": 2,
+     "now": "2026-12-01T08:00:00.123456+00:00",
+     "intents": []
+    }
+   ]
+  },
+  {
+   "event_type": "transfer.subtitle.failed",
+   "event_key": "transfer.subtitle.failed:k1",
+   "handler_ids": [],
+   "webhook": true,
+   "payload": {
+    "fileitem": {
+     "storage": "local",
+     "type": "file",
+     "path": "/d/Show.S01E01.mkv",
+     "name": "Show.S01E01.mkv",
+     "basename": "Show.S01E01",
+     "extension": "mkv",
+     "size": 1024,
+     "modify_time": 1.5
+    },
+    "meta": {
+     "name": "Show",
+     "year": "2026",
+     "season_episode": "S01 E01",
+     "begin_season": 1
+    },
+    "mediainfo": {
+     "title": "节目",
+     "year": "2026",
+     "type": "电视剧",
+     "tmdb_id": 9,
+     "douban_id": "3",
+     "overview": "很长的简介"
+    },
+    "transferinfo": {
+     "success": false,
+     "message": "未识别到媒体信息",
+     "failure_stage": "recognition",
+     "file_list": [
+      "/d/Show.S01E01.mkv"
+     ]
+    },
+    "downloader": "qbittorrent",
+    "download_hash": "abc",
+    "transfer_history_id": 5
+   },
+   "staged": [
+    {
+     "message_id": 7,
+     "attempt": 2,
+     "now": "2026-12-01T08:00:00.123456+00:00",
+     "intents": []
+    }
+   ]
+  },
+  {
+   "event_type": "transfer.audio.complete",
+   "event_key": "transfer.audio.completed:k1",
+   "handler_ids": [
+    "plugin.A.handler",
+    "module.notify"
+   ],
+   "webhook": true,
+   "payload": {
+    "fileitem": {
+     "storage": "local",
+     "type": "file",
+     "path": "/d/Show.S01E01.mkv",
+     "name": "Show.S01E01.mkv",
+     "basename": "Show.S01E01",
+     "extension": "mkv",
+     "size": 1024,
+     "modify_time": 1.5
+    },
+    "meta": {
+     "name": "Show",
+     "year": "2026",
+     "season_episode": "S01 E01",
+     "begin_season": 1
+    },
+    "mediainfo": {
+     "title": "节目",
+     "year": "2026",
+     "type": "电视剧",
+     "tmdb_id": 9,
+     "douban_id": "3",
+     "overview": "很长的简介"
+    },
+    "transferinfo": {
+     "success": false,
+     "message": "未识别到媒体信息",
+     "failure_stage": "recognition",
+     "file_list": [
+      "/d/Show.S01E01.mkv"
+     ]
+    },
+    "downloader": "qbittorrent",
+    "download_hash": "abc",
+    "transfer_history_id": 5
+   },
+   "staged": [
+    {
+     "message_id": 7,
+     "attempt": 2,
+     "now": "2026-12-01T08:00:00.123456+00:00",
+     "intents": [
+      {
+       "event_key": "event.handler:84b94dcb10001cb86598ad1d380f509fe6885a0f71d5e0c2bd4600a770e41b88",
+       "topic": "event.handler.b08e3491452477b8a419c6fe6e1428349da462e6bee82abee6a939700acbebcc",
+       "payload": {
+        "event_type": "transfer.audio.complete",
+        "event_key": "transfer.audio.completed:k1",
+        "handler_id": "plugin.A.handler",
+        "event_payload": {
+         "fileitem": {
+          "storage": "local",
+          "type": "file",
+          "path": "/d/Show.S01E01.mkv",
+          "name": "Show.S01E01.mkv",
+          "basename": "Show.S01E01",
+          "extension": "mkv",
+          "size": 1024,
+          "modify_time": 1.5
+         },
+         "meta": {
+          "name": "Show",
+          "year": "2026",
+          "season_episode": "S01 E01",
+          "begin_season": 1
+         },
+         "mediainfo": {
+          "title": "节目",
+          "year": "2026",
+          "type": "电视剧",
+          "tmdb_id": 9,
+          "douban_id": "3",
+          "overview": "很长的简介"
+         },
+         "transferinfo": {
+          "success": false,
+          "message": "未识别到媒体信息",
+          "failure_stage": "recognition",
+          "file_list": [
+           "/d/Show.S01E01.mkv"
+          ]
+         },
+         "downloader": "qbittorrent",
+         "download_hash": "abc",
+         "transfer_history_id": 5
+        }
+       },
+       "payload_version": 1
+      },
+      {
+       "event_key": "event.handler:9cedeb42757c2e577ba60aef7debdcea7a785f9cdaf412fb7847325aa5ab63e2",
+       "topic": "event.handler.a31c421c56a6ccc1d3ca507d68a1e2d830a127d32a91372c66d07454e374f3c8",
+       "payload": {
+        "event_type": "transfer.audio.complete",
+        "event_key": "transfer.audio.completed:k1",
+        "handler_id": "module.notify",
+        "event_payload": {
+         "fileitem": {
+          "storage": "local",
+          "type": "file",
+          "path": "/d/Show.S01E01.mkv",
+          "name": "Show.S01E01.mkv",
+          "basename": "Show.S01E01",
+          "extension": "mkv",
+          "size": 1024,
+          "modify_time": 1.5
+         },
+         "meta": {
+          "name": "Show",
+          "year": "2026",
+          "season_episode": "S01 E01",
+          "begin_season": 1
+         },
+         "mediainfo": {
+          "title": "节目",
+          "year": "2026",
+          "type": "电视剧",
+          "tmdb_id": 9,
+          "douban_id": "3",
+          "overview": "很长的简介"
+         },
+         "transferinfo": {
+          "success": false,
+          "message": "未识别到媒体信息",
+          "failure_stage": "recognition",
+          "file_list": [
+           "/d/Show.S01E01.mkv"
+          ]
+         },
+         "downloader": "qbittorrent",
+         "download_hash": "abc",
+         "transfer_history_id": 5
+        }
+       },
+       "payload_version": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "event_type": "transfer.audio.complete",
+   "event_key": "transfer.audio.completed:k1",
+   "handler_ids": [],
+   "webhook": false,
+   "payload": {
+    "fileitem": {
+     "storage": "local",
+     "type": "file",
+     "path": "/d/Show.S01E01.mkv",
+     "name": "Show.S01E01.mkv",
+     "basename": "Show.S01E01",
+     "extension": "mkv",
+     "size": 1024,
+     "modify_time": 1.5
+    },
+    "meta": {
+     "name": "Show",
+     "year": "2026",
+     "season_episode": "S01 E01",
+     "begin_season": 1
+    },
+    "mediainfo": {
+     "title": "节目",
+     "year": "2026",
+     "type": "电视剧",
+     "tmdb_id": 9,
+     "douban_id": "3",
+     "overview": "很长的简介"
+    },
+    "transferinfo": {
+     "success": false,
+     "message": "未识别到媒体信息",
+     "failure_stage": "recognition",
+     "file_list": [
+      "/d/Show.S01E01.mkv"
+     ]
+    },
+    "downloader": "qbittorrent",
+    "download_hash": "abc",
+    "transfer_history_id": 5
+   },
+   "staged": [
+    {
+     "message_id": 7,
+     "attempt": 2,
+     "now": "2026-12-01T08:00:00.123456+00:00",
+     "intents": []
+    }
+   ]
+  },
+  {
+   "event_type": "transfer.audio.complete",
+   "event_key": "transfer.audio.completed:k1",
+   "handler_ids": [],
+   "webhook": true,
+   "payload": {
+    "fileitem": {
+     "storage": "local",
+     "type": "file",
+     "path": "/d/Show.S01E01.mkv",
+     "name": "Show.S01E01.mkv",
+     "basename": "Show.S01E01",
+     "extension": "mkv",
+     "size": 1024,
+     "modify_time": 1.5
+    },
+    "meta": {
+     "name": "Show",
+     "year": "2026",
+     "season_episode": "S01 E01",
+     "begin_season": 1
+    },
+    "mediainfo": {
+     "title": "节目",
+     "year": "2026",
+     "type": "电视剧",
+     "tmdb_id": 9,
+     "douban_id": "3",
+     "overview": "很长的简介"
+    },
+    "transferinfo": {
+     "success": false,
+     "message": "未识别到媒体信息",
+     "failure_stage": "recognition",
+     "file_list": [
+      "/d/Show.S01E01.mkv"
+     ]
+    },
+    "downloader": "qbittorrent",
+    "download_hash": "abc",
+    "transfer_history_id": 5
+   },
+   "staged": [
+    {
+     "message_id": 7,
+     "attempt": 2,
+     "now": "2026-12-01T08:00:00.123456+00:00",
+     "intents": []
+    }
+   ]
+  },
+  {
+   "event_type": "transfer.audio.failed",
+   "event_key": "transfer.audio.failed:k1",
+   "handler_ids": [
+    "plugin.A.handler",
+    "module.notify"
+   ],
+   "webhook": true,
+   "payload": {
+    "fileitem": {
+     "storage": "local",
+     "type": "file",
+     "path": "/d/Show.S01E01.mkv",
+     "name": "Show.S01E01.mkv",
+     "basename": "Show.S01E01",
+     "extension": "mkv",
+     "size": 1024,
+     "modify_time": 1.5
+    },
+    "meta": {
+     "name": "Show",
+     "year": "2026",
+     "season_episode": "S01 E01",
+     "begin_season": 1
+    },
+    "mediainfo": {
+     "title": "节目",
+     "year": "2026",
+     "type": "电视剧",
+     "tmdb_id": 9,
+     "douban_id": "3",
+     "overview": "很长的简介"
+    },
+    "transferinfo": {
+     "success": false,
+     "message": "未识别到媒体信息",
+     "failure_stage": "recognition",
+     "file_list": [
+      "/d/Show.S01E01.mkv"
+     ]
+    },
+    "downloader": "qbittorrent",
+    "download_hash": "abc",
+    "transfer_history_id": 5
+   },
+   "staged": [
+    {
+     "message_id": 7,
+     "attempt": 2,
+     "now": "2026-12-01T08:00:00.123456+00:00",
+     "intents": [
+      {
+       "event_key": "event.handler:42778247f0e5b2b882b2a8f7cea0cd00182cc4d9019c7fc5b9e6438cf823a063",
+       "topic": "event.handler.b08e3491452477b8a419c6fe6e1428349da462e6bee82abee6a939700acbebcc",
+       "payload": {
+        "event_type": "transfer.audio.failed",
+        "event_key": "transfer.audio.failed:k1",
+        "handler_id": "plugin.A.handler",
+        "event_payload": {
+         "fileitem": {
+          "storage": "local",
+          "type": "file",
+          "path": "/d/Show.S01E01.mkv",
+          "name": "Show.S01E01.mkv",
+          "basename": "Show.S01E01",
+          "extension": "mkv",
+          "size": 1024,
+          "modify_time": 1.5
+         },
+         "meta": {
+          "name": "Show",
+          "year": "2026",
+          "season_episode": "S01 E01",
+          "begin_season": 1
+         },
+         "mediainfo": {
+          "title": "节目",
+          "year": "2026",
+          "type": "电视剧",
+          "tmdb_id": 9,
+          "douban_id": "3",
+          "overview": "很长的简介"
+         },
+         "transferinfo": {
+          "success": false,
+          "message": "未识别到媒体信息",
+          "failure_stage": "recognition",
+          "file_list": [
+           "/d/Show.S01E01.mkv"
+          ]
+         },
+         "downloader": "qbittorrent",
+         "download_hash": "abc",
+         "transfer_history_id": 5
+        }
+       },
+       "payload_version": 1
+      },
+      {
+       "event_key": "event.handler:e5aed7abfc2f4e549475c77476220018dcf8ebdf5c28b8ed5b2400751e95c55b",
+       "topic": "event.handler.a31c421c56a6ccc1d3ca507d68a1e2d830a127d32a91372c66d07454e374f3c8",
+       "payload": {
+        "event_type": "transfer.audio.failed",
+        "event_key": "transfer.audio.failed:k1",
+        "handler_id": "module.notify",
+        "event_payload": {
+         "fileitem": {
+          "storage": "local",
+          "type": "file",
+          "path": "/d/Show.S01E01.mkv",
+          "name": "Show.S01E01.mkv",
+          "basename": "Show.S01E01",
+          "extension": "mkv",
+          "size": 1024,
+          "modify_time": 1.5
+         },
+         "meta": {
+          "name": "Show",
+          "year": "2026",
+          "season_episode": "S01 E01",
+          "begin_season": 1
+         },
+         "mediainfo": {
+          "title": "节目",
+          "year": "2026",
+          "type": "电视剧",
+          "tmdb_id": 9,
+          "douban_id": "3",
+          "overview": "很长的简介"
+         },
+         "transferinfo": {
+          "success": false,
+          "message": "未识别到媒体信息",
+          "failure_stage": "recognition",
+          "file_list": [
+           "/d/Show.S01E01.mkv"
+          ]
+         },
+         "downloader": "qbittorrent",
+         "download_hash": "abc",
+         "transfer_history_id": 5
+        }
+       },
+       "payload_version": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "event_type": "transfer.audio.failed",
+   "event_key": "transfer.audio.failed:k1",
+   "handler_ids": [],
+   "webhook": false,
+   "payload": {
+    "fileitem": {
+     "storage": "local",
+     "type": "file",
+     "path": "/d/Show.S01E01.mkv",
+     "name": "Show.S01E01.mkv",
+     "basename": "Show.S01E01",
+     "extension": "mkv",
+     "size": 1024,
+     "modify_time": 1.5
+    },
+    "meta": {
+     "name": "Show",
+     "year": "2026",
+     "season_episode": "S01 E01",
+     "begin_season": 1
+    },
+    "mediainfo": {
+     "title": "节目",
+     "year": "2026",
+     "type": "电视剧",
+     "tmdb_id": 9,
+     "douban_id": "3",
+     "overview": "很长的简介"
+    },
+    "transferinfo": {
+     "success": false,
+     "message": "未识别到媒体信息",
+     "failure_stage": "recognition",
+     "file_list": [
+      "/d/Show.S01E01.mkv"
+     ]
+    },
+    "downloader": "qbittorrent",
+    "download_hash": "abc",
+    "transfer_history_id": 5
+   },
+   "staged": [
+    {
+     "message_id": 7,
+     "attempt": 2,
+     "now": "2026-12-01T08:00:00.123456+00:00",
+     "intents": []
+    }
+   ]
+  },
+  {
+   "event_type": "transfer.audio.failed",
+   "event_key": "transfer.audio.failed:k1",
+   "handler_ids": [],
+   "webhook": true,
+   "payload": {
+    "fileitem": {
+     "storage": "local",
+     "type": "file",
+     "path": "/d/Show.S01E01.mkv",
+     "name": "Show.S01E01.mkv",
+     "basename": "Show.S01E01",
+     "extension": "mkv",
+     "size": 1024,
+     "modify_time": 1.5
+    },
+    "meta": {
+     "name": "Show",
+     "year": "2026",
+     "season_episode": "S01 E01",
+     "begin_season": 1
+    },
+    "mediainfo": {
+     "title": "节目",
+     "year": "2026",
+     "type": "电视剧",
+     "tmdb_id": 9,
+     "douban_id": "3",
+     "overview": "很长的简介"
+    },
+    "transferinfo": {
+     "success": false,
+     "message": "未识别到媒体信息",
+     "failure_stage": "recognition",
+     "file_list": [
+      "/d/Show.S01E01.mkv"
+     ]
+    },
+    "downloader": "qbittorrent",
+    "download_hash": "abc",
+    "transfer_history_id": 5
+   },
+   "staged": [
+    {
+     "message_id": 7,
+     "attempt": 2,
+     "now": "2026-12-01T08:00:00.123456+00:00",
+     "intents": []
+    }
+   ]
+  }
+ ],
+ "webhook_data": [
+  {
+   "payload": {
+    "fileitem": {
+     "storage": "local",
+     "type": "file",
+     "path": "/d/Show.S01E01.mkv",
+     "name": "Show.S01E01.mkv",
+     "basename": "Show.S01E01",
+     "extension": "mkv",
+     "size": 1024,
+     "modify_time": 1.5
+    },
+    "meta": {
+     "name": "Show",
+     "year": "2026",
+     "season_episode": "S01 E01",
+     "begin_season": 1
+    },
+    "mediainfo": {
+     "title": "节目",
+     "year": "2026",
+     "type": "电视剧",
+     "tmdb_id": 9,
+     "douban_id": "3",
+     "overview": "很长的简介"
+    },
+    "transferinfo": {
+     "success": false,
+     "message": "未识别到媒体信息",
+     "failure_stage": "recognition",
+     "file_list": [
+      "/d/Show.S01E01.mkv"
+     ]
+    },
+    "downloader": "qbittorrent",
+    "download_hash": "abc",
+    "transfer_history_id": 5
+   },
+   "data": {
+    "history_id": 5,
+    "download_hash": "abc",
+    "downloader": "qbittorrent",
+    "file": {
+     "storage": "local",
+     "path": "/d/Show.S01E01.mkv",
+     "name": "Show.S01E01.mkv",
+     "size": 1024
+    },
+    "media": {
+     "title": "节目",
+     "year": "2026",
+     "type": "电视剧",
+     "tmdb_id": 9,
+     "douban_id": "3",
+     "season_episode": "S01 E01"
+    },
+    "error": "未识别到媒体信息",
+    "failure_stage": "recognition"
+   }
+  },
+  {
+   "payload": {},
+   "data": {
+    "history_id": null,
+    "download_hash": null,
+    "downloader": null,
+    "file": {
+     "storage": null,
+     "path": null,
+     "name": null,
+     "size": null
+    },
+    "media": {
+     "title": null,
+     "year": null,
+     "type": null,
+     "tmdb_id": null,
+     "douban_id": null,
+     "season_episode": null
+    },
+    "error": null,
+    "failure_stage": null
+   }
+  },
+  {
+   "payload": {
+    "fileitem": "x",
+    "meta": null,
+    "mediainfo": [
+     1
+    ],
+    "transferinfo": 5,
+    "cookie": "secret"
+   },
+   "data": {
+    "history_id": null,
+    "download_hash": null,
+    "downloader": null,
+    "file": {
+     "storage": null,
+     "path": null,
+     "name": null,
+     "size": null
+    },
+    "media": {
+     "title": null,
+     "year": null,
+     "type": null,
+     "tmdb_id": null,
+     "douban_id": null,
+     "season_episode": null
+    },
+    "error": null,
+    "failure_stage": null
+   }
+  },
+  {
+   "payload": {
+    "meta": {
+     "name": "名字",
+     "year": 2020
+    },
+    "mediainfo": {
+     "title": "",
+     "year": null,
+     "type": 1
+    }
+   },
+   "data": {
+    "history_id": null,
+    "download_hash": null,
+    "downloader": null,
+    "file": {
+     "storage": null,
+     "path": null,
+     "name": null,
+     "size": null
+    },
+    "media": {
+     "title": "名字",
+     "year": 2020,
+     "type": null,
+     "tmdb_id": null,
+     "douban_id": null,
+     "season_episode": null
+    },
+    "error": null,
+    "failure_stage": null
+   }
+  },
+  {
+   "payload": {
+    "mediainfo": {
+     "title": null,
+     "type": null,
+     "tmdb_id": 0
+    },
+    "meta": {
+     "name": null
+    },
+    "transfer_history_id": null,
+    "transferinfo": {
+     "message": null
+    }
+   },
+   "data": {
+    "history_id": null,
+    "download_hash": null,
+    "downloader": null,
+    "file": {
+     "storage": null,
+     "path": null,
+     "name": null,
+     "size": null
+    },
+    "media": {
+     "title": null,
+     "year": null,
+     "type": null,
+     "tmdb_id": 0,
+     "douban_id": null,
+     "season_episode": null
+    },
+    "error": null,
+    "failure_stage": null
+   }
+  },
+  {
+   "payload": {
+    "mediainfo": {
+     "type": "电影",
+     "year": "",
+     "douban_id": "1"
+    },
+    "meta": {
+     "year": "1999",
+     "season_episode": ""
+    }
+   },
+   "data": {
+    "history_id": null,
+    "download_hash": null,
+    "downloader": null,
+    "file": {
+     "storage": null,
+     "path": null,
+     "name": null,
+     "size": null
+    },
+    "media": {
+     "title": null,
+     "year": "1999",
+     "type": "电影",
+     "tmdb_id": null,
+     "douban_id": "1",
+     "season_episode": ""
+    },
+    "error": null,
+    "failure_stage": null
+   }
+  }
+ ],
+ "delivery": [
+  {
+   "settings": {},
+   "status": 200,
+   "payload": {
+    "event": "transfer.failed",
+    "delivery_id": "transfer.failed:k1",
+    "occurred_at": "2026-12-01T08:00:00.000000+00:00",
+    "data": {
+     "history_id": 5,
+     "media": {
+      "title": "节目"
+     }
+    },
+    "idempotency_key": "webhook:transfer.failed:k1"
+   },
+   "requests": [],
+   "outcome": {
+    "ok": true
+   }
+  },
+  {
+   "settings": {},
+   "status": 200,
+   "payload": {
+    "event": "transfer.ai_queue.enqueued",
+    "delivery_id": "d",
+    "occurred_at": null,
+    "data": {}
+   },
+   "requests": [],
+   "outcome": {
+    "ok": true
+   }
+  },
+  {
+   "settings": {
+    "TRANSFER_WEBHOOK_URL": "   "
+   },
+   "status": 200,
+   "payload": {
+    "event": "transfer.failed",
+    "delivery_id": "transfer.failed:k1",
+    "occurred_at": "2026-12-01T08:00:00.000000+00:00",
+    "data": {
+     "history_id": 5,
+     "media": {
+      "title": "节目"
+     }
+    },
+    "idempotency_key": "webhook:transfer.failed:k1"
+   },
+   "requests": [],
+   "outcome": {
+    "ok": true
+   }
+  },
+  {
+   "settings": {
+    "TRANSFER_WEBHOOK_URL": "   "
+   },
+   "status": 200,
+   "payload": {
+    "event": "transfer.ai_queue.enqueued",
+    "delivery_id": "d",
+    "occurred_at": null,
+    "data": {}
+   },
+   "requests": [],
+   "outcome": {
+    "ok": true
+   }
+  },
+  {
+   "settings": {
+    "TRANSFER_WEBHOOK_URL": " https://hook.example/in ",
+    "TRANSFER_WEBHOOK_SECRET": " s3cret "
+   },
+   "status": 204,
+   "payload": {
+    "event": "transfer.failed",
+    "delivery_id": "transfer.failed:k1",
+    "occurred_at": "2026-12-01T08:00:00.000000+00:00",
+    "data": {
+     "history_id": 5,
+     "media": {
+      "title": "节目"
+     }
+    },
+    "idempotency_key": "webhook:transfer.failed:k1"
+   },
+   "requests": [
+    {
+     "url": "https://hook.example/in",
+     "body": "{\"data\":{\"history_id\":5,\"media\":{\"title\":\"节目\"}},\"delivery_id\":\"transfer.failed:k1\",\"event\":\"transfer.failed\",\"occurred_at\":\"2026-12-01T08:00:00.000000+00:00\"}",
+     "headers": [
+      [
+       "Content-Type",
+       "application/json; charset=utf-8"
+      ],
+      [
+       "User-Agent",
+       "MoviePilot-Webhook/1"
+      ],
+      [
+       "X-MoviePilot-Event",
+       "transfer.failed"
+      ],
+      [
+       "X-MoviePilot-Delivery",
+       "transfer.failed:k1"
+      ],
+      [
+       "X-MoviePilot-Timestamp",
+       "1764576000"
+      ],
+      [
+       "X-MoviePilot-Signature",
+       "sha256=65b46460e35ae7078bc37a6b5caadbe50cd38da73a9026a6e44b3a776566f4d8"
+      ]
+     ],
+     "timeout": 10.0
+    }
+   ],
+   "outcome": {
+    "ok": true
+   }
+  },
+  {
+   "settings": {
+    "TRANSFER_WEBHOOK_URL": " https://hook.example/in ",
+    "TRANSFER_WEBHOOK_SECRET": " s3cret "
+   },
+   "status": 204,
+   "payload": {
+    "event": "transfer.ai_queue.enqueued",
+    "delivery_id": "d",
+    "occurred_at": null,
+    "data": {}
+   },
+   "requests": [
+    {
+     "url": "https://hook.example/in",
+     "body": "{\"data\":{},\"delivery_id\":\"d\",\"event\":\"transfer.ai_queue.enqueued\",\"occurred_at\":null}",
+     "headers": [
+      [
+       "Content-Type",
+       "application/json; charset=utf-8"
+      ],
+      [
+       "User-Agent",
+       "MoviePilot-Webhook/1"
+      ],
+      [
+       "X-MoviePilot-Event",
+       "transfer.ai_queue.enqueued"
+      ],
+      [
+       "X-MoviePilot-Delivery",
+       "d"
+      ],
+      [
+       "X-MoviePilot-Timestamp",
+       "1764576000"
+      ],
+      [
+       "X-MoviePilot-Signature",
+       "sha256=5e5bc0a3dfaee7d7656bdfd74a33a6ae70f514de8ceef569962275ace830f82b"
+      ]
+     ],
+     "timeout": 10.0
+    }
+   ],
+   "outcome": {
+    "ok": true
+   }
+  },
+  {
+   "settings": {
+    "TRANSFER_WEBHOOK_URL": "https://hook.example/in",
+    "TRANSFER_WEBHOOK_SECRET": "  "
+   },
+   "status": 200,
+   "payload": {
+    "event": "transfer.failed",
+    "delivery_id": "transfer.failed:k1",
+    "occurred_at": "2026-12-01T08:00:00.000000+00:00",
+    "data": {
+     "history_id": 5,
+     "media": {
+      "title": "节目"
+     }
+    },
+    "idempotency_key": "webhook:transfer.failed:k1"
+   },
+   "requests": [
+    {
+     "url": "https://hook.example/in",
+     "body": "{\"data\":{\"history_id\":5,\"media\":{\"title\":\"节目\"}},\"delivery_id\":\"transfer.failed:k1\",\"event\":\"transfer.failed\",\"occurred_at\":\"2026-12-01T08:00:00.000000+00:00\"}",
+     "headers": [
+      [
+       "Content-Type",
+       "application/json; charset=utf-8"
+      ],
+      [
+       "User-Agent",
+       "MoviePilot-Webhook/1"
+      ],
+      [
+       "X-MoviePilot-Event",
+       "transfer.failed"
+      ],
+      [
+       "X-MoviePilot-Delivery",
+       "transfer.failed:k1"
+      ],
+      [
+       "X-MoviePilot-Timestamp",
+       "1764576000"
+      ]
+     ],
+     "timeout": 10.0
+    }
+   ],
+   "outcome": {
+    "ok": true
+   }
+  },
+  {
+   "settings": {
+    "TRANSFER_WEBHOOK_URL": "https://hook.example/in",
+    "TRANSFER_WEBHOOK_SECRET": "  "
+   },
+   "status": 200,
+   "payload": {
+    "event": "transfer.ai_queue.enqueued",
+    "delivery_id": "d",
+    "occurred_at": null,
+    "data": {}
+   },
+   "requests": [
+    {
+     "url": "https://hook.example/in",
+     "body": "{\"data\":{},\"delivery_id\":\"d\",\"event\":\"transfer.ai_queue.enqueued\",\"occurred_at\":null}",
+     "headers": [
+      [
+       "Content-Type",
+       "application/json; charset=utf-8"
+      ],
+      [
+       "User-Agent",
+       "MoviePilot-Webhook/1"
+      ],
+      [
+       "X-MoviePilot-Event",
+       "transfer.ai_queue.enqueued"
+      ],
+      [
+       "X-MoviePilot-Delivery",
+       "d"
+      ],
+      [
+       "X-MoviePilot-Timestamp",
+       "1764576000"
+      ]
+     ],
+     "timeout": 10.0
+    }
+   ],
+   "outcome": {
+    "ok": true
+   }
+  },
+  {
+   "settings": {
+    "TRANSFER_WEBHOOK_URL": "https://hook.example/in"
+   },
+   "status": 500,
+   "payload": {
+    "event": "transfer.failed",
+    "delivery_id": "transfer.failed:k1",
+    "occurred_at": "2026-12-01T08:00:00.000000+00:00",
+    "data": {
+     "history_id": 5,
+     "media": {
+      "title": "节目"
+     }
+    },
+    "idempotency_key": "webhook:transfer.failed:k1"
+   },
+   "requests": [
+    {
+     "url": "https://hook.example/in",
+     "body": "{\"data\":{\"history_id\":5,\"media\":{\"title\":\"节目\"}},\"delivery_id\":\"transfer.failed:k1\",\"event\":\"transfer.failed\",\"occurred_at\":\"2026-12-01T08:00:00.000000+00:00\"}",
+     "headers": [
+      [
+       "Content-Type",
+       "application/json; charset=utf-8"
+      ],
+      [
+       "User-Agent",
+       "MoviePilot-Webhook/1"
+      ],
+      [
+       "X-MoviePilot-Event",
+       "transfer.failed"
+      ],
+      [
+       "X-MoviePilot-Delivery",
+       "transfer.failed:k1"
+      ],
+      [
+       "X-MoviePilot-Timestamp",
+       "1764576000"
+      ]
+     ],
+     "timeout": 10.0
+    }
+   ],
+   "outcome": {
+    "error": {
+     "type": "WebhookDeliveryError",
+     "message": "webhook 接收方返回 HTTP 500"
+    }
+   }
+  },
+  {
+   "settings": {
+    "TRANSFER_WEBHOOK_URL": "https://hook.example/in"
+   },
+   "status": 500,
+   "payload": {
+    "event": "transfer.ai_queue.enqueued",
+    "delivery_id": "d",
+    "occurred_at": null,
+    "data": {}
+   },
+   "requests": [
+    {
+     "url": "https://hook.example/in",
+     "body": "{\"data\":{},\"delivery_id\":\"d\",\"event\":\"transfer.ai_queue.enqueued\",\"occurred_at\":null}",
+     "headers": [
+      [
+       "Content-Type",
+       "application/json; charset=utf-8"
+      ],
+      [
+       "User-Agent",
+       "MoviePilot-Webhook/1"
+      ],
+      [
+       "X-MoviePilot-Event",
+       "transfer.ai_queue.enqueued"
+      ],
+      [
+       "X-MoviePilot-Delivery",
+       "d"
+      ],
+      [
+       "X-MoviePilot-Timestamp",
+       "1764576000"
+      ]
+     ],
+     "timeout": 10.0
+    }
+   ],
+   "outcome": {
+    "error": {
+     "type": "WebhookDeliveryError",
+     "message": "webhook 接收方返回 HTTP 500"
+    }
+   }
+  },
+  {
+   "settings": {
+    "TRANSFER_WEBHOOK_URL": "https://hook.example/in"
+   },
+   "status": 302,
+   "payload": {
+    "event": "transfer.failed",
+    "delivery_id": "transfer.failed:k1",
+    "occurred_at": "2026-12-01T08:00:00.000000+00:00",
+    "data": {
+     "history_id": 5,
+     "media": {
+      "title": "节目"
+     }
+    },
+    "idempotency_key": "webhook:transfer.failed:k1"
+   },
+   "requests": [
+    {
+     "url": "https://hook.example/in",
+     "body": "{\"data\":{\"history_id\":5,\"media\":{\"title\":\"节目\"}},\"delivery_id\":\"transfer.failed:k1\",\"event\":\"transfer.failed\",\"occurred_at\":\"2026-12-01T08:00:00.000000+00:00\"}",
+     "headers": [
+      [
+       "Content-Type",
+       "application/json; charset=utf-8"
+      ],
+      [
+       "User-Agent",
+       "MoviePilot-Webhook/1"
+      ],
+      [
+       "X-MoviePilot-Event",
+       "transfer.failed"
+      ],
+      [
+       "X-MoviePilot-Delivery",
+       "transfer.failed:k1"
+      ],
+      [
+       "X-MoviePilot-Timestamp",
+       "1764576000"
+      ]
+     ],
+     "timeout": 10.0
+    }
+   ],
+   "outcome": {
+    "error": {
+     "type": "WebhookDeliveryError",
+     "message": "webhook 接收方返回 HTTP 302"
+    }
+   }
+  },
+  {
+   "settings": {
+    "TRANSFER_WEBHOOK_URL": "https://hook.example/in"
+   },
+   "status": 302,
+   "payload": {
+    "event": "transfer.ai_queue.enqueued",
+    "delivery_id": "d",
+    "occurred_at": null,
+    "data": {}
+   },
+   "requests": [
+    {
+     "url": "https://hook.example/in",
+     "body": "{\"data\":{},\"delivery_id\":\"d\",\"event\":\"transfer.ai_queue.enqueued\",\"occurred_at\":null}",
+     "headers": [
+      [
+       "Content-Type",
+       "application/json; charset=utf-8"
+      ],
+      [
+       "User-Agent",
+       "MoviePilot-Webhook/1"
+      ],
+      [
+       "X-MoviePilot-Event",
+       "transfer.ai_queue.enqueued"
+      ],
+      [
+       "X-MoviePilot-Delivery",
+       "d"
+      ],
+      [
+       "X-MoviePilot-Timestamp",
+       "1764576000"
+      ]
+     ],
+     "timeout": 10.0
+    }
+   ],
+   "outcome": {
+    "error": {
+     "type": "WebhookDeliveryError",
+     "message": "webhook 接收方返回 HTTP 302"
+    }
+   }
+  },
+  {
+   "settings": {
+    "TRANSFER_WEBHOOK_URL": "https://hook.example/in"
+   },
+   "raise": "Timeout",
+   "payload": {
+    "event": "transfer.failed",
+    "delivery_id": "transfer.failed:k1",
+    "occurred_at": "2026-12-01T08:00:00.000000+00:00",
+    "data": {
+     "history_id": 5,
+     "media": {
+      "title": "节目"
+     }
+    },
+    "idempotency_key": "webhook:transfer.failed:k1"
+   },
+   "requests": [
+    {
+     "url": "https://hook.example/in",
+     "body": "{\"data\":{\"history_id\":5,\"media\":{\"title\":\"节目\"}},\"delivery_id\":\"transfer.failed:k1\",\"event\":\"transfer.failed\",\"occurred_at\":\"2026-12-01T08:00:00.000000+00:00\"}",
+     "headers": [
+      [
+       "Content-Type",
+       "application/json; charset=utf-8"
+      ],
+      [
+       "User-Agent",
+       "MoviePilot-Webhook/1"
+      ],
+      [
+       "X-MoviePilot-Event",
+       "transfer.failed"
+      ],
+      [
+       "X-MoviePilot-Delivery",
+       "transfer.failed:k1"
+      ],
+      [
+       "X-MoviePilot-Timestamp",
+       "1764576000"
+      ]
+     ],
+     "timeout": 10.0
+    }
+   ],
+   "outcome": {
+    "error": {
+     "type": "WebhookDeliveryError",
+     "message": "webhook 投递失败：Timeout"
+    }
+   }
+  },
+  {
+   "settings": {
+    "TRANSFER_WEBHOOK_URL": "https://hook.example/in"
+   },
+   "raise": "Timeout",
+   "payload": {
+    "event": "transfer.ai_queue.enqueued",
+    "delivery_id": "d",
+    "occurred_at": null,
+    "data": {}
+   },
+   "requests": [
+    {
+     "url": "https://hook.example/in",
+     "body": "{\"data\":{},\"delivery_id\":\"d\",\"event\":\"transfer.ai_queue.enqueued\",\"occurred_at\":null}",
+     "headers": [
+      [
+       "Content-Type",
+       "application/json; charset=utf-8"
+      ],
+      [
+       "User-Agent",
+       "MoviePilot-Webhook/1"
+      ],
+      [
+       "X-MoviePilot-Event",
+       "transfer.ai_queue.enqueued"
+      ],
+      [
+       "X-MoviePilot-Delivery",
+       "d"
+      ],
+      [
+       "X-MoviePilot-Timestamp",
+       "1764576000"
+      ]
+     ],
+     "timeout": 10.0
+    }
+   ],
+   "outcome": {
+    "error": {
+     "type": "WebhookDeliveryError",
+     "message": "webhook 投递失败：Timeout"
+    }
+   }
+  },
+  {
+   "settings": {
+    "TRANSFER_WEBHOOK_URL": "https://hook.example/in"
+   },
+   "raise": "ConnectionError",
+   "payload": {
+    "event": "transfer.failed",
+    "delivery_id": "transfer.failed:k1",
+    "occurred_at": "2026-12-01T08:00:00.000000+00:00",
+    "data": {
+     "history_id": 5,
+     "media": {
+      "title": "节目"
+     }
+    },
+    "idempotency_key": "webhook:transfer.failed:k1"
+   },
+   "requests": [
+    {
+     "url": "https://hook.example/in",
+     "body": "{\"data\":{\"history_id\":5,\"media\":{\"title\":\"节目\"}},\"delivery_id\":\"transfer.failed:k1\",\"event\":\"transfer.failed\",\"occurred_at\":\"2026-12-01T08:00:00.000000+00:00\"}",
+     "headers": [
+      [
+       "Content-Type",
+       "application/json; charset=utf-8"
+      ],
+      [
+       "User-Agent",
+       "MoviePilot-Webhook/1"
+      ],
+      [
+       "X-MoviePilot-Event",
+       "transfer.failed"
+      ],
+      [
+       "X-MoviePilot-Delivery",
+       "transfer.failed:k1"
+      ],
+      [
+       "X-MoviePilot-Timestamp",
+       "1764576000"
+      ]
+     ],
+     "timeout": 10.0
+    }
+   ],
+   "outcome": {
+    "error": {
+     "type": "WebhookDeliveryError",
+     "message": "webhook 投递失败：ConnectionError"
+    }
+   }
+  },
+  {
+   "settings": {
+    "TRANSFER_WEBHOOK_URL": "https://hook.example/in"
+   },
+   "raise": "ConnectionError",
+   "payload": {
+    "event": "transfer.ai_queue.enqueued",
+    "delivery_id": "d",
+    "occurred_at": null,
+    "data": {}
+   },
+   "requests": [
+    {
+     "url": "https://hook.example/in",
+     "body": "{\"data\":{},\"delivery_id\":\"d\",\"event\":\"transfer.ai_queue.enqueued\",\"occurred_at\":null}",
+     "headers": [
+      [
+       "Content-Type",
+       "application/json; charset=utf-8"
+      ],
+      [
+       "User-Agent",
+       "MoviePilot-Webhook/1"
+      ],
+      [
+       "X-MoviePilot-Event",
+       "transfer.ai_queue.enqueued"
+      ],
+      [
+       "X-MoviePilot-Delivery",
+       "d"
+      ],
+      [
+       "X-MoviePilot-Timestamp",
+       "1764576000"
+      ]
+     ],
+     "timeout": 10.0
+    }
+   ],
+   "outcome": {
+    "error": {
+     "type": "WebhookDeliveryError",
+     "message": "webhook 投递失败：ConnectionError"
+    }
+   }
+  }
+ ]
+}

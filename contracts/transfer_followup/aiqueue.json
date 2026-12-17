@@ -1,0 +1,4824 @@
+{
+ "meta": {
+  "generator": "scripts/export_transfer_followup_contract.py",
+  "git": {
+   "sha": "4a7a36160caf57d18629f8bf086338598bc56e84",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {
+   "SQLAlchemy": "2.0.52"
+  },
+  "scenarios": 8,
+  "steps": 103
+ },
+ "t0": "2026-12-01T08:00:00.123456+00:00",
+ "scenarios": [
+  {
+   "name": "enqueue_rejections_and_idempotency",
+   "settings": {
+    "max_failed_retries": 3,
+    "webhook": false
+   },
+   "histories": [
+    {
+     "id": 1,
+     "transfer_task_id": null,
+     "transfer_settlement_revision": null,
+     "src": "/downloads/Show.S01E01.mkv",
+     "src_storage": "local",
+     "dest": null,
+     "dest_storage": null,
+     "mode": "link",
+     "type": "电视剧",
+     "category": null,
+     "title": "Queue Show",
+     "year": "2026",
+     "media_source": null,
+     "media_id": null,
+     "seasons": "S01",
+     "episodes": "E01",
+     "downloader": "qbittorrent",
+     "download_hash": "abcdef0123456789",
+     "status": true,
+     "errmsg": null,
+     "failure_stage": null,
+     "recovery_action": null,
+     "retry_count": 0,
+     "auto_paused": false,
+     "date": "2026-12-01 16:00:00"
+    },
+    {
+     "id": 2,
+     "transfer_task_id": null,
+     "transfer_settlement_revision": null,
+     "src": "/downloads/Show.S01E02.mkv",
+     "src_storage": "local",
+     "dest": null,
+     "dest_storage": null,
+     "mode": "link",
+     "type": "电视剧",
+     "category": null,
+     "title": "Queue Show",
+     "year": "2026",
+     "media_source": null,
+     "media_id": null,
+     "seasons": "S01",
+     "episodes": "E02",
+     "downloader": "qbittorrent",
+     "download_hash": "abcdef0123456789",
+     "status": false,
+     "errmsg": "未识别到媒体信息",
+     "failure_stage": "recognition",
+     "recovery_action": null,
+     "retry_count": 0,
+     "auto_paused": false,
+     "date": "2026-12-01 16:00:00"
+    },
+    {
+     "id": 3,
+     "transfer_task_id": null,
+     "transfer_settlement_revision": null,
+     "src": "/downloads/Show.S01E03.mkv",
+     "src_storage": "local",
+     "dest": null,
+     "dest_storage": null,
+     "mode": "link",
+     "type": "电视剧",
+     "category": null,
+     "title": null,
+     "year": "2026",
+     "media_source": null,
+     "media_id": null,
+     "seasons": "S01",
+     "episodes": "E03",
+     "downloader": "qbittorrent",
+     "download_hash": "abcdef0123456789",
+     "status": false,
+     "errmsg": "未识别到媒体信息",
+     "failure_stage": "recognition",
+     "recovery_action": null,
+     "retry_count": 0,
+     "auto_paused": false,
+     "date": "2026-12-01 16:00:00"
+    }
+   ],
+   "ops": [
+    {
+     "op": "enqueue",
+     "history_id": 99
+    },
+    {
+     "op": "enqueue",
+     "history_id": 1
+    },
+    {
+     "op": "enqueue",
+     "history_id": 2
+    },
+    {
+     "op": "advance",
+     "seconds": 1.5
+    },
+    {
+     "op": "enqueue",
+     "history_id": 2
+    },
+    {
+     "op": "enqueue",
+     "history_id": 2,
+     "origin": "manual"
+    },
+    {
+     "op": "enqueue",
+     "history_id": 3,
+     "origin": "manual"
+    },
+    {
+     "op": "list"
+    }
+   ],
+   "steps": [
+    {
+     "result": {
+      "item": null,
+      "queued": false,
+      "created": false,
+      "message": "整理记录 #99 不存在"
+     }
+    },
+    {
+     "result": {
+      "item": null,
+      "queued": false,
+      "created": false,
+      "message": "整理记录 #1 已成功，无需处理"
+     }
+    },
+    {
+     "result": {
+      "item": {
+       "id": 1,
+       "history_id": 2,
+       "task_id": null,
+       "settlement_revision": null,
+       "status": "pending",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": null,
+       "last_message": null,
+       "created_at": "2026-12-01T08:00:00.123456+00:00",
+       "updated_at": "2026-12-01T08:00:00.123456+00:00"
+      },
+      "queued": true,
+      "created": true,
+      "message": "整理记录 #2 已进入 AI 队列"
+     }
+    },
+    {
+     "result": null
+    },
+    {
+     "result": {
+      "item": {
+       "id": 1,
+       "history_id": 2,
+       "task_id": null,
+       "settlement_revision": null,
+       "status": "pending",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": null,
+       "last_message": null,
+       "created_at": "2026-12-01T08:00:00.123456+00:00",
+       "updated_at": "2026-12-01T08:00:00.123456+00:00"
+      },
+      "queued": true,
+      "created": false,
+      "message": "整理记录 #2 已进入 AI 队列"
+     }
+    },
+    {
+     "result": {
+      "item": {
+       "id": 1,
+       "history_id": 2,
+       "task_id": null,
+       "settlement_revision": null,
+       "status": "pending",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": null,
+       "last_message": null,
+       "created_at": "2026-12-01T08:00:00.123456+00:00",
+       "updated_at": "2026-12-01T08:00:00.123456+00:00"
+      },
+      "queued": true,
+      "created": false,
+      "message": "整理记录 #2 已进入 AI 队列"
+     }
+    },
+    {
+     "result": {
+      "item": {
+       "id": 2,
+       "history_id": 3,
+       "task_id": null,
+       "settlement_revision": null,
+       "status": "pending",
+       "origin": "manual",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": null,
+       "last_message": null,
+       "created_at": "2026-12-01T08:00:01.623456+00:00",
+       "updated_at": "2026-12-01T08:00:01.623456+00:00"
+      },
+      "queued": true,
+      "created": true,
+      "message": "整理记录 #3 已进入 AI 队列"
+     }
+    },
+    {
+     "result": [
+      {
+       "id": 1,
+       "history_id": 2,
+       "task_id": null,
+       "settlement_revision": null,
+       "status": "pending",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": null,
+       "last_message": null,
+       "created_at": "2026-12-01T08:00:00.123456+00:00",
+       "updated_at": "2026-12-01T08:00:00.123456+00:00",
+       "max_attempts": 3,
+       "history": {
+        "id": 2,
+        "transfer_task_id": null,
+        "transfer_settlement_revision": null,
+        "title": "Queue Show",
+        "year": "2026",
+        "type": "电视剧",
+        "category": null,
+        "seasons": "S01",
+        "episodes": "E02",
+        "media_source": null,
+        "media_id": null,
+        "src": "/downloads/Show.S01E02.mkv",
+        "src_storage": "local",
+        "dest": null,
+        "dest_storage": null,
+        "mode": "link",
+        "downloader": "qbittorrent",
+        "download_hash": "abcdef0123456789",
+        "errmsg": "未识别到媒体信息",
+        "failure_stage": "recognition",
+        "retry_count": 0,
+        "auto_paused": false,
+        "date": "2026-12-01 16:00:00"
+       },
+       "remaining_retry_budget": 3
+      },
+      {
+       "id": 2,
+       "history_id": 3,
+       "task_id": null,
+       "settlement_revision": null,
+       "status": "pending",
+       "origin": "manual",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": null,
+       "last_message": null,
+       "created_at": "2026-12-01T08:00:01.623456+00:00",
+       "updated_at": "2026-12-01T08:00:01.623456+00:00",
+       "max_attempts": 3,
+       "history": {
+        "id": 3,
+        "transfer_task_id": null,
+        "transfer_settlement_revision": null,
+        "title": null,
+        "year": "2026",
+        "type": "电视剧",
+        "category": null,
+        "seasons": "S01",
+        "episodes": "E03",
+        "media_source": null,
+        "media_id": null,
+        "src": "/downloads/Show.S01E03.mkv",
+        "src_storage": "local",
+        "dest": null,
+        "dest_storage": null,
+        "mode": "link",
+        "downloader": "qbittorrent",
+        "download_hash": "abcdef0123456789",
+        "errmsg": "未识别到媒体信息",
+        "failure_stage": "recognition",
+        "retry_count": 0,
+        "auto_paused": false,
+        "date": "2026-12-01 16:00:00"
+       },
+       "remaining_retry_budget": 3
+      }
+     ]
+    }
+   ],
+   "tokens": [],
+   "transferaiqueue": [
+    {
+     "id": 1,
+     "history_id": 2,
+     "task_id": null,
+     "settlement_revision": null,
+     "status": "pending",
+     "origin": "auto",
+     "attempts": 0,
+     "claim_owner": null,
+     "claim_token": null,
+     "claim_expires_at": null,
+     "last_action": null,
+     "last_message": null,
+     "idempotency_key": null,
+     "resolution": null,
+     "created_at": "2026-12-01T08:00:00.123456+00:00",
+     "updated_at": "2026-12-01T08:00:00.123456+00:00"
+    },
+    {
+     "id": 2,
+     "history_id": 3,
+     "task_id": null,
+     "settlement_revision": null,
+     "status": "pending",
+     "origin": "manual",
+     "attempts": 0,
+     "claim_owner": null,
+     "claim_token": null,
+     "claim_expires_at": null,
+     "last_action": null,
+     "last_message": null,
+     "idempotency_key": null,
+     "resolution": null,
+     "created_at": "2026-12-01T08:00:01.623456+00:00",
+     "updated_at": "2026-12-01T08:00:01.623456+00:00"
+    }
+   ],
+   "outboxmessage": []
+  },
+  {
+   "name": "enqueue_takeover_rejections_with_webhook",
+   "settings": {
+    "max_failed_retries": 3,
+    "webhook": true
+   },
+   "histories": [
+    {
+     "id": 11,
+     "transfer_task_id": "task-a",
+     "transfer_settlement_revision": 4,
+     "src": "/downloads/Show.S01E11.mkv",
+     "src_storage": "local",
+     "dest": null,
+     "dest_storage": null,
+     "mode": "link",
+     "type": "电视剧",
+     "category": null,
+     "title": "Queue Show",
+     "year": "2026",
+     "media_source": null,
+     "media_id": null,
+     "seasons": "S01",
+     "episodes": "E11",
+     "downloader": "qbittorrent",
+     "download_hash": "abcdef0123456789",
+     "status": false,
+     "errmsg": "未识别到媒体信息",
+     "failure_stage": "recognition",
+     "recovery_action": null,
+     "retry_count": 0,
+     "auto_paused": false,
+     "date": "2026-12-01 16:00:00"
+    },
+    {
+     "id": 12,
+     "transfer_task_id": "task-missing",
+     "transfer_settlement_revision": 2,
+     "src": "/downloads/Show.S01E12.mkv",
+     "src_storage": "local",
+     "dest": null,
+     "dest_storage": null,
+     "mode": "link",
+     "type": "电视剧",
+     "category": null,
+     "title": "Queue Show",
+     "year": "2026",
+     "media_source": null,
+     "media_id": null,
+     "seasons": "S01",
+     "episodes": "E12",
+     "downloader": "qbittorrent",
+     "download_hash": "abcdef0123456789",
+     "status": false,
+     "errmsg": "未识别到媒体信息",
+     "failure_stage": "recognition",
+     "recovery_action": null,
+     "retry_count": 0,
+     "auto_paused": false,
+     "date": "2026-12-01 16:00:00"
+    },
+    {
+     "id": 13,
+     "transfer_task_id": "task-other",
+     "transfer_settlement_revision": 2,
+     "src": "/downloads/Show.S01E13.mkv",
+     "src_storage": "local",
+     "dest": null,
+     "dest_storage": null,
+     "mode": "link",
+     "type": "电视剧",
+     "category": null,
+     "title": "Queue Show",
+     "year": "2026",
+     "media_source": null,
+     "media_id": null,
+     "seasons": "S01",
+     "episodes": "E13",
+     "downloader": "qbittorrent",
+     "download_hash": "abcdef0123456789",
+     "status": false,
+     "errmsg": "未识别到媒体信息",
+     "failure_stage": "recognition",
+     "recovery_action": null,
+     "retry_count": 0,
+     "auto_paused": false,
+     "date": "2026-12-01 16:00:00"
+    },
+    {
+     "id": 14,
+     "transfer_task_id": "task-review",
+     "transfer_settlement_revision": 2,
+     "src": "/downloads/Show.S01E14.mkv",
+     "src_storage": "local",
+     "dest": null,
+     "dest_storage": null,
+     "mode": "link",
+     "type": "电视剧",
+     "category": null,
+     "title": "Queue Show",
+     "year": "2026",
+     "media_source": null,
+     "media_id": null,
+     "seasons": "S01",
+     "episodes": "E14",
+     "downloader": "qbittorrent",
+     "download_hash": "abcdef0123456789",
+     "status": false,
+     "errmsg": "未识别到媒体信息",
+     "failure_stage": "recognition",
+     "recovery_action": null,
+     "retry_count": 0,
+     "auto_paused": false,
+     "date": "2026-12-01 16:00:00"
+    },
+    {
+     "id": 15,
+     "transfer_task_id": "task-running",
+     "transfer_settlement_revision": 2,
+     "src": "/downloads/Show.S01E15.mkv",
+     "src_storage": "local",
+     "dest": null,
+     "dest_storage": null,
+     "mode": "link",
+     "type": "电视剧",
+     "category": null,
+     "title": "Queue Show",
+     "year": "2026",
+     "media_source": null,
+     "media_id": null,
+     "seasons": "S01",
+     "episodes": "E15",
+     "downloader": "qbittorrent",
+     "download_hash": "abcdef0123456789",
+     "status": false,
+     "errmsg": "未识别到媒体信息",
+     "failure_stage": "recognition",
+     "recovery_action": null,
+     "retry_count": 0,
+     "auto_paused": false,
+     "date": "2026-12-01 16:00:00"
+    },
+    {
+     "id": 16,
+     "transfer_task_id": "task-retry",
+     "transfer_settlement_revision": 2,
+     "src": "/downloads/Show.S01E16.mkv",
+     "src_storage": "local",
+     "dest": null,
+     "dest_storage": null,
+     "mode": "link",
+     "type": "电视剧",
+     "category": null,
+     "title": "Queue Show",
+     "year": "2026",
+     "media_source": null,
+     "media_id": null,
+     "seasons": "S01",
+     "episodes": "E16",
+     "downloader": "qbittorrent",
+     "download_hash": "abcdef0123456789",
+     "status": false,
+     "errmsg": "未识别到媒体信息",
+     "failure_stage": "recognition",
+     "recovery_action": null,
+     "retry_count": 0,
+     "auto_paused": false,
+     "date": "2026-12-01 16:00:00"
+    }
+   ],
+   "snapshots": {
+    "task-a": {
+     "terminal_history_id": 11,
+     "state": "failed"
+    },
+    "task-other": {
+     "terminal_history_id": 99,
+     "state": "failed"
+    },
+    "task-review": {
+     "terminal_history_id": 14,
+     "state": "manual_review"
+    },
+    "task-running": {
+     "terminal_history_id": 15,
+     "state": "running"
+    },
+    "task-retry": {
+     "terminal_history_id": 16,
+     "state": "retry_wait"
+    }
+   },
+   "ops": [
+    {
+     "op": "enqueue",
+     "history_id": 12
+    },
+    {
+     "op": "enqueue",
+     "history_id": 13
+    },
+    {
+     "op": "enqueue",
+     "history_id": 14
+    },
+    {
+     "op": "enqueue",
+     "history_id": 15
+    },
+    {
+     "op": "enqueue",
+     "history_id": 16
+    },
+    {
+     "op": "enqueue",
+     "history_id": 11
+    },
+    {
+     "op": "advance",
+     "seconds": 2
+    },
+    {
+     "op": "enqueue",
+     "history_id": 11
+    },
+    {
+     "op": "list",
+     "statuses": [
+      "pending",
+      "claimed"
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "result": {
+      "item": null,
+      "queued": false,
+      "created": false,
+      "message": "整理任务与历史状态已变化，请刷新后重试"
+     },
+     "calls": [
+      {
+       "get_snapshot": {
+        "task_id": "task-missing"
+       }
+      }
+     ]
+    },
+    {
+     "result": {
+      "item": null,
+      "queued": false,
+      "created": false,
+      "message": "整理任务与历史状态已变化，请刷新后重试"
+     },
+     "calls": [
+      {
+       "get_snapshot": {
+        "task_id": "task-other"
+       }
+      }
+     ]
+    },
+    {
+     "result": {
+      "item": null,
+      "queued": false,
+      "created": false,
+      "message": "这条整理任务需要先完成人工确认，再交给智能助手"
+     },
+     "calls": [
+      {
+       "get_snapshot": {
+        "task_id": "task-review"
+       }
+      }
+     ]
+    },
+    {
+     "result": {
+      "item": null,
+      "queued": false,
+      "created": false,
+      "message": "整理任务正在处理或等待重试，请等待当前任务结束"
+     },
+     "calls": [
+      {
+       "get_snapshot": {
+        "task_id": "task-running"
+       }
+      }
+     ]
+    },
+    {
+     "result": {
+      "item": null,
+      "queued": false,
+      "created": false,
+      "message": "整理任务正在处理或等待重试，请等待当前任务结束"
+     },
+     "calls": [
+      {
+       "get_snapshot": {
+        "task_id": "task-retry"
+       }
+      }
+     ]
+    },
+    {
+     "result": {
+      "item": {
+       "id": 1,
+       "history_id": 11,
+       "task_id": "task-a",
+       "settlement_revision": 4,
+       "status": "pending",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": null,
+       "last_message": null,
+       "created_at": "2026-12-01T08:00:00.123456+00:00",
+       "updated_at": "2026-12-01T08:00:00.123456+00:00"
+      },
+      "queued": true,
+      "created": true,
+      "message": "整理记录 #11 已进入 AI 队列"
+     },
+     "calls": [
+      {
+       "get_snapshot": {
+        "task_id": "task-a"
+       }
+      }
+     ]
+    },
+    {
+     "result": null
+    },
+    {
+     "result": {
+      "item": {
+       "id": 1,
+       "history_id": 11,
+       "task_id": "task-a",
+       "settlement_revision": 4,
+       "status": "pending",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": null,
+       "last_message": null,
+       "created_at": "2026-12-01T08:00:00.123456+00:00",
+       "updated_at": "2026-12-01T08:00:00.123456+00:00"
+      },
+      "queued": true,
+      "created": false,
+      "message": "整理记录 #11 已进入 AI 队列"
+     },
+     "calls": [
+      {
+       "get_snapshot": {
+        "task_id": "task-a"
+       }
+      }
+     ]
+    },
+    {
+     "result": [
+      {
+       "id": 1,
+       "history_id": 11,
+       "task_id": "task-a",
+       "settlement_revision": 4,
+       "status": "pending",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": null,
+       "last_message": null,
+       "created_at": "2026-12-01T08:00:00.123456+00:00",
+       "updated_at": "2026-12-01T08:00:00.123456+00:00",
+       "max_attempts": 3,
+       "history": {
+        "id": 11,
+        "transfer_task_id": "task-a",
+        "transfer_settlement_revision": 4,
+        "title": "Queue Show",
+        "year": "2026",
+        "type": "电视剧",
+        "category": null,
+        "seasons": "S01",
+        "episodes": "E11",
+        "media_source": null,
+        "media_id": null,
+        "src": "/downloads/Show.S01E11.mkv",
+        "src_storage": "local",
+        "dest": null,
+        "dest_storage": null,
+        "mode": "link",
+        "downloader": "qbittorrent",
+        "download_hash": "abcdef0123456789",
+        "errmsg": "未识别到媒体信息",
+        "failure_stage": "recognition",
+        "retry_count": 0,
+        "auto_paused": false,
+        "date": "2026-12-01 16:00:00"
+       },
+       "remaining_retry_budget": 3
+      }
+     ]
+    }
+   ],
+   "tokens": [],
+   "transferaiqueue": [
+    {
+     "id": 1,
+     "history_id": 11,
+     "task_id": "task-a",
+     "settlement_revision": 4,
+     "status": "pending",
+     "origin": "auto",
+     "attempts": 0,
+     "claim_owner": null,
+     "claim_token": null,
+     "claim_expires_at": null,
+     "last_action": null,
+     "last_message": null,
+     "idempotency_key": null,
+     "resolution": null,
+     "created_at": "2026-12-01T08:00:00.123456+00:00",
+     "updated_at": "2026-12-01T08:00:00.123456+00:00"
+    }
+   ],
+   "outboxmessage": [
+    {
+     "id": 1,
+     "event_key": "webhook:transfer.ai_queue.enqueued:1:4:2026-12-01T08:00:00.123456+00:00",
+     "topic": "webhook.delivery",
+     "payload_version": 1,
+     "payload": "{\"event\": \"transfer.ai_queue.enqueued\", \"delivery_id\": \"transfer.ai_queue.enqueued:1:4:2026-12-01T08:00:00.123456+00:00\", \"occurred_at\": \"2026-12-01T08:00:00.123456+00:00\", \"data\": {\"id\": 1, \"history_id\": 11, \"task_id\": \"task-a\", \"settlement_revision\": 4, \"status\": \"pending\", \"origin\": \"auto\", \"attempts\": 0, \"claim_owner\": null, \"claim_expires_at\": null, \"last_action\": null, \"last_message\": null, \"created_at\": \"2026-12-01T08:00:00.123456+00:00\", \"updated_at\": \"2026-12-01T08:00:00.123456+00:00\", \"max_attempts\": 3, \"history\": {\"id\": 11, \"transfer_task_id\": \"task-a\", \"transfer_settlement_revision\": 4, \"title\": \"Queue Show\", \"year\": \"2026\", \"type\": \"\\u7535\\u89c6\\u5267\", \"category\": null, \"seasons\": \"S01\", \"episodes\": \"E11\", \"media_source\": null, \"media_id\": null, \"src\": \"/downloads/Show.S01E11.mkv\", \"src_storage\": \"local\", \"dest\": null, \"dest_storage\": null, \"mode\": \"link\", \"downloader\": \"qbittorrent\", \"download_hash\": \"abcdef0123456789\", \"errmsg\": \"\\u672a\\u8bc6\\u522b\\u5230\\u5a92\\u4f53\\u4fe1\\u606f\", \"failure_stage\": \"recognition\", \"retry_count\": 0, \"auto_paused\": false, \"date\": \"2026-12-01 16:00:00\"}, \"remaining_retry_budget\": 3}, \"idempotency_key\": \"webhook:transfer.ai_queue.enqueued:1:4:2026-12-01T08:00:00.123456+00:00\"}",
+     "status": "pending",
+     "attempt": 0,
+     "next_retry_at": "2026-12-01T08:00:00.123456+00:00",
+     "lease_until": null,
+     "last_error": null,
+     "created_at": "2026-12-01T08:00:00.123456+00:00",
+     "completed_at": null
+    }
+   ]
+  },
+  {
+   "name": "list_filters_cursor_and_context",
+   "settings": {
+    "max_failed_retries": 2,
+    "webhook": false
+   },
+   "histories": [
+    {
+     "id": 21,
+     "transfer_task_id": null,
+     "transfer_settlement_revision": null,
+     "src": "/downloads/Show.S01E21.mkv",
+     "src_storage": "local",
+     "dest": "/media/tv/Show",
+     "dest_storage": "local",
+     "mode": "link",
+     "type": "电视剧",
+     "category": "国产剧",
+     "title": "Queue Show",
+     "year": "2026",
+     "media_source": "themoviedb",
+     "media_id": "100",
+     "seasons": "S01",
+     "episodes": "E21",
+     "downloader": "qbittorrent",
+     "download_hash": "abcdef0123456789",
+     "status": false,
+     "errmsg": "未识别到媒体信息",
+     "failure_stage": "recognition",
+     "recovery_action": null,
+     "retry_count": 1,
+     "auto_paused": false,
+     "date": "2026-12-01 16:00:00"
+    },
+    {
+     "id": 22,
+     "transfer_task_id": null,
+     "transfer_settlement_revision": null,
+     "src": "/downloads/Show.S01E22.mkv",
+     "src_storage": "local",
+     "dest": null,
+     "dest_storage": null,
+     "mode": "link",
+     "type": "电视剧",
+     "category": null,
+     "title": "Queue Show",
+     "year": "2026",
+     "media_source": null,
+     "media_id": null,
+     "seasons": "S01",
+     "episodes": "E22",
+     "downloader": "qbittorrent",
+     "download_hash": "abcdef0123456789",
+     "status": false,
+     "errmsg": "目标目录不可写",
+     "failure_stage": null,
+     "recovery_action": null,
+     "retry_count": null,
+     "auto_paused": false,
+     "date": "2026-12-01 16:00:00"
+    },
+    {
+     "id": 23,
+     "transfer_task_id": null,
+     "transfer_settlement_revision": null,
+     "src": "/downloads/Show.S01E23.mkv",
+     "src_storage": "local",
+     "dest": null,
+     "dest_storage": null,
+     "mode": "link",
+     "type": "电影",
+     "category": null,
+     "title": "Queue Show",
+     "year": "2026",
+     "media_source": null,
+     "media_id": null,
+     "seasons": null,
+     "episodes": null,
+     "downloader": "qbittorrent",
+     "download_hash": "abcdef0123456789",
+     "status": false,
+     "errmsg": "未识别到媒体信息",
+     "failure_stage": "recognition",
+     "recovery_action": null,
+     "retry_count": 5,
+     "auto_paused": true,
+     "date": "2026-12-01 16:00:00"
+    },
+    {
+     "id": 24,
+     "transfer_task_id": null,
+     "transfer_settlement_revision": null,
+     "src": "/downloads/Show.S01E24.mkv",
+     "src_storage": "local",
+     "dest": null,
+     "dest_storage": null,
+     "mode": "link",
+     "type": "电视剧",
+     "category": null,
+     "title": "Queue Show",
+     "year": "2026",
+     "media_source": "douban",
+     "media_id": "35000001",
+     "seasons": "S01",
+     "episodes": "E24",
+     "downloader": "qbittorrent",
+     "download_hash": "abcdef0123456789",
+     "status": false,
+     "errmsg": "未识别到媒体信息",
+     "failure_stage": "recognition",
+     "recovery_action": null,
+     "retry_count": 0,
+     "auto_paused": false,
+     "date": "2026-12-01 16:00:00"
+    }
+   ],
+   "ops": [
+    {
+     "op": "enqueue",
+     "history_id": 21
+    },
+    {
+     "op": "enqueue",
+     "history_id": 22
+    },
+    {
+     "op": "enqueue",
+     "history_id": 23
+    },
+    {
+     "op": "enqueue",
+     "history_id": 24
+    },
+    {
+     "op": "sql",
+     "sql": "DELETE FROM transferhistory WHERE id = 24"
+    },
+    {
+     "op": "list"
+    },
+    {
+     "op": "list",
+     "limit": 2
+    },
+    {
+     "op": "list",
+     "since": 2,
+     "limit": 20
+    },
+    {
+     "op": "list",
+     "statuses": [],
+     "limit": 100
+    },
+    {
+     "op": "list",
+     "statuses": [
+      "resolved",
+      "declined"
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "result": {
+      "item": {
+       "id": 1,
+       "history_id": 21,
+       "task_id": null,
+       "settlement_revision": null,
+       "status": "pending",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": null,
+       "last_message": null,
+       "created_at": "2026-12-01T08:00:00.123456+00:00",
+       "updated_at": "2026-12-01T08:00:00.123456+00:00"
+      },
+      "queued": true,
+      "created": true,
+      "message": "整理记录 #21 已进入 AI 队列"
+     }
+    },
+    {
+     "result": {
+      "item": {
+       "id": 2,
+       "history_id": 22,
+       "task_id": null,
+       "settlement_revision": null,
+       "status": "pending",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": null,
+       "last_message": null,
+       "created_at": "2026-12-01T08:00:00.123456+00:00",
+       "updated_at": "2026-12-01T08:00:00.123456+00:00"
+      },
+      "queued": true,
+      "created": true,
+      "message": "整理记录 #22 已进入 AI 队列"
+     }
+    },
+    {
+     "result": {
+      "item": {
+       "id": 3,
+       "history_id": 23,
+       "task_id": null,
+       "settlement_revision": null,
+       "status": "pending",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": null,
+       "last_message": null,
+       "created_at": "2026-12-01T08:00:00.123456+00:00",
+       "updated_at": "2026-12-01T08:00:00.123456+00:00"
+      },
+      "queued": true,
+      "created": true,
+      "message": "整理记录 #23 已进入 AI 队列"
+     }
+    },
+    {
+     "result": {
+      "item": {
+       "id": 4,
+       "history_id": 24,
+       "task_id": null,
+       "settlement_revision": null,
+       "status": "pending",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": null,
+       "last_message": null,
+       "created_at": "2026-12-01T08:00:00.123456+00:00",
+       "updated_at": "2026-12-01T08:00:00.123456+00:00"
+      },
+      "queued": true,
+      "created": true,
+      "message": "整理记录 #24 已进入 AI 队列"
+     }
+    },
+    {
+     "result": null
+    },
+    {
+     "result": [
+      {
+       "id": 1,
+       "history_id": 21,
+       "task_id": null,
+       "settlement_revision": null,
+       "status": "pending",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": null,
+       "last_message": null,
+       "created_at": "2026-12-01T08:00:00.123456+00:00",
+       "updated_at": "2026-12-01T08:00:00.123456+00:00",
+       "max_attempts": 2,
+       "history": {
+        "id": 21,
+        "transfer_task_id": null,
+        "transfer_settlement_revision": null,
+        "title": "Queue Show",
+        "year": "2026",
+        "type": "电视剧",
+        "category": "国产剧",
+        "seasons": "S01",
+        "episodes": "E21",
+        "media_source": "themoviedb",
+        "media_id": "100",
+        "src": "/downloads/Show.S01E21.mkv",
+        "src_storage": "local",
+        "dest": "/media/tv/Show",
+        "dest_storage": "local",
+        "mode": "link",
+        "downloader": "qbittorrent",
+        "download_hash": "abcdef0123456789",
+        "errmsg": "未识别到媒体信息",
+        "failure_stage": "recognition",
+        "retry_count": 1,
+        "auto_paused": false,
+        "date": "2026-12-01 16:00:00"
+       },
+       "remaining_retry_budget": 1
+      },
+      {
+       "id": 2,
+       "history_id": 22,
+       "task_id": null,
+       "settlement_revision": null,
+       "status": "pending",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": null,
+       "last_message": null,
+       "created_at": "2026-12-01T08:00:00.123456+00:00",
+       "updated_at": "2026-12-01T08:00:00.123456+00:00",
+       "max_attempts": 2,
+       "history": {
+        "id": 22,
+        "transfer_task_id": null,
+        "transfer_settlement_revision": null,
+        "title": "Queue Show",
+        "year": "2026",
+        "type": "电视剧",
+        "category": null,
+        "seasons": "S01",
+        "episodes": "E22",
+        "media_source": null,
+        "media_id": null,
+        "src": "/downloads/Show.S01E22.mkv",
+        "src_storage": "local",
+        "dest": null,
+        "dest_storage": null,
+        "mode": "link",
+        "downloader": "qbittorrent",
+        "download_hash": "abcdef0123456789",
+        "errmsg": "目标目录不可写",
+        "failure_stage": "destination_access",
+        "retry_count": 0,
+        "auto_paused": false,
+        "date": "2026-12-01 16:00:00"
+       },
+       "remaining_retry_budget": 2
+      },
+      {
+       "id": 3,
+       "history_id": 23,
+       "task_id": null,
+       "settlement_revision": null,
+       "status": "pending",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": null,
+       "last_message": null,
+       "created_at": "2026-12-01T08:00:00.123456+00:00",
+       "updated_at": "2026-12-01T08:00:00.123456+00:00",
+       "max_attempts": 2,
+       "history": {
+        "id": 23,
+        "transfer_task_id": null,
+        "transfer_settlement_revision": null,
+        "title": "Queue Show",
+        "year": "2026",
+        "type": "电影",
+        "category": null,
+        "seasons": null,
+        "episodes": null,
+        "media_source": null,
+        "media_id": null,
+        "src": "/downloads/Show.S01E23.mkv",
+        "src_storage": "local",
+        "dest": null,
+        "dest_storage": null,
+        "mode": "link",
+        "downloader": "qbittorrent",
+        "download_hash": "abcdef0123456789",
+        "errmsg": "未识别到媒体信息",
+        "failure_stage": "recognition",
+        "retry_count": 5,
+        "auto_paused": true,
+        "date": "2026-12-01 16:00:00"
+       },
+       "remaining_retry_budget": 0
+      },
+      {
+       "id": 4,
+       "history_id": 24,
+       "task_id": null,
+       "settlement_revision": null,
+       "status": "pending",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": null,
+       "last_message": null,
+       "created_at": "2026-12-01T08:00:00.123456+00:00",
+       "updated_at": "2026-12-01T08:00:00.123456+00:00",
+       "max_attempts": 2,
+       "history": null
+      }
+     ]
+    },
+    {
+     "result": [
+      {
+       "id": 1,
+       "history_id": 21,
+       "task_id": null,
+       "settlement_revision": null,
+       "status": "pending",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": null,
+       "last_message": null,
+       "created_at": "2026-12-01T08:00:00.123456+00:00",
+       "updated_at": "2026-12-01T08:00:00.123456+00:00",
+       "max_attempts": 2,
+       "history": {
+        "id": 21,
+        "transfer_task_id": null,
+        "transfer_settlement_revision": null,
+        "title": "Queue Show",
+        "year": "2026",
+        "type": "电视剧",
+        "category": "国产剧",
+        "seasons": "S01",
+        "episodes": "E21",
+        "media_source": "themoviedb",
+        "media_id": "100",
+        "src": "/downloads/Show.S01E21.mkv",
+        "src_storage": "local",
+        "dest": "/media/tv/Show",
+        "dest_storage": "local",
+        "mode": "link",
+        "downloader": "qbittorrent",
+        "download_hash": "abcdef0123456789",
+        "errmsg": "未识别到媒体信息",
+        "failure_stage": "recognition",
+        "retry_count": 1,
+        "auto_paused": false,
+        "date": "2026-12-01 16:00:00"
+       },
+       "remaining_retry_budget": 1
+      },
+      {
+       "id": 2,
+       "history_id": 22,
+       "task_id": null,
+       "settlement_revision": null,
+       "status": "pending",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": null,
+       "last_message": null,
+       "created_at": "2026-12-01T08:00:00.123456+00:00",
+       "updated_at": "2026-12-01T08:00:00.123456+00:00",
+       "max_attempts": 2,
+       "history": {
+        "id": 22,
+        "transfer_task_id": null,
+        "transfer_settlement_revision": null,
+        "title": "Queue Show",
+        "year": "2026",
+        "type": "电视剧",
+        "category": null,
+        "seasons": "S01",
+        "episodes": "E22",
+        "media_source": null,
+        "media_id": null,
+        "src": "/downloads/Show.S01E22.mkv",
+        "src_storage": "local",
+        "dest": null,
+        "dest_storage": null,
+        "mode": "link",
+        "downloader": "qbittorrent",
+        "download_hash": "abcdef0123456789",
+        "errmsg": "目标目录不可写",
+        "failure_stage": "destination_access",
+        "retry_count": 0,
+        "auto_paused": false,
+        "date": "2026-12-01 16:00:00"
+       },
+       "remaining_retry_budget": 2
+      }
+     ]
+    },
+    {
+     "result": [
+      {
+       "id": 3,
+       "history_id": 23,
+       "task_id": null,
+       "settlement_revision": null,
+       "status": "pending",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": null,
+       "last_message": null,
+       "created_at": "2026-12-01T08:00:00.123456+00:00",
+       "updated_at": "2026-12-01T08:00:00.123456+00:00",
+       "max_attempts": 2,
+       "history": {
+        "id": 23,
+        "transfer_task_id": null,
+        "transfer_settlement_revision": null,
+        "title": "Queue Show",
+        "year": "2026",
+        "type": "电影",
+        "category": null,
+        "seasons": null,
+        "episodes": null,
+        "media_source": null,
+        "media_id": null,
+        "src": "/downloads/Show.S01E23.mkv",
+        "src_storage": "local",
+        "dest": null,
+        "dest_storage": null,
+        "mode": "link",
+        "downloader": "qbittorrent",
+        "download_hash": "abcdef0123456789",
+        "errmsg": "未识别到媒体信息",
+        "failure_stage": "recognition",
+        "retry_count": 5,
+        "auto_paused": true,
+        "date": "2026-12-01 16:00:00"
+       },
+       "remaining_retry_budget": 0
+      },
+      {
+       "id": 4,
+       "history_id": 24,
+       "task_id": null,
+       "settlement_revision": null,
+       "status": "pending",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": null,
+       "last_message": null,
+       "created_at": "2026-12-01T08:00:00.123456+00:00",
+       "updated_at": "2026-12-01T08:00:00.123456+00:00",
+       "max_attempts": 2,
+       "history": null
+      }
+     ]
+    },
+    {
+     "result": [
+      {
+       "id": 1,
+       "history_id": 21,
+       "task_id": null,
+       "settlement_revision": null,
+       "status": "pending",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": null,
+       "last_message": null,
+       "created_at": "2026-12-01T08:00:00.123456+00:00",
+       "updated_at": "2026-12-01T08:00:00.123456+00:00",
+       "max_attempts": 2,
+       "history": {
+        "id": 21,
+        "transfer_task_id": null,
+        "transfer_settlement_revision": null,
+        "title": "Queue Show",
+        "year": "2026",
+        "type": "电视剧",
+        "category": "国产剧",
+        "seasons": "S01",
+        "episodes": "E21",
+        "media_source": "themoviedb",
+        "media_id": "100",
+        "src": "/downloads/Show.S01E21.mkv",
+        "src_storage": "local",
+        "dest": "/media/tv/Show",
+        "dest_storage": "local",
+        "mode": "link",
+        "downloader": "qbittorrent",
+        "download_hash": "abcdef0123456789",
+        "errmsg": "未识别到媒体信息",
+        "failure_stage": "recognition",
+        "retry_count": 1,
+        "auto_paused": false,
+        "date": "2026-12-01 16:00:00"
+       },
+       "remaining_retry_budget": 1
+      },
+      {
+       "id": 2,
+       "history_id": 22,
+       "task_id": null,
+       "settlement_revision": null,
+       "status": "pending",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": null,
+       "last_message": null,
+       "created_at": "2026-12-01T08:00:00.123456+00:00",
+       "updated_at": "2026-12-01T08:00:00.123456+00:00",
+       "max_attempts": 2,
+       "history": {
+        "id": 22,
+        "transfer_task_id": null,
+        "transfer_settlement_revision": null,
+        "title": "Queue Show",
+        "year": "2026",
+        "type": "电视剧",
+        "category": null,
+        "seasons": "S01",
+        "episodes": "E22",
+        "media_source": null,
+        "media_id": null,
+        "src": "/downloads/Show.S01E22.mkv",
+        "src_storage": "local",
+        "dest": null,
+        "dest_storage": null,
+        "mode": "link",
+        "downloader": "qbittorrent",
+        "download_hash": "abcdef0123456789",
+        "errmsg": "目标目录不可写",
+        "failure_stage": "destination_access",
+        "retry_count": 0,
+        "auto_paused": false,
+        "date": "2026-12-01 16:00:00"
+       },
+       "remaining_retry_budget": 2
+      },
+      {
+       "id": 3,
+       "history_id": 23,
+       "task_id": null,
+       "settlement_revision": null,
+       "status": "pending",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": null,
+       "last_message": null,
+       "created_at": "2026-12-01T08:00:00.123456+00:00",
+       "updated_at": "2026-12-01T08:00:00.123456+00:00",
+       "max_attempts": 2,
+       "history": {
+        "id": 23,
+        "transfer_task_id": null,
+        "transfer_settlement_revision": null,
+        "title": "Queue Show",
+        "year": "2026",
+        "type": "电影",
+        "category": null,
+        "seasons": null,
+        "episodes": null,
+        "media_source": null,
+        "media_id": null,
+        "src": "/downloads/Show.S01E23.mkv",
+        "src_storage": "local",
+        "dest": null,
+        "dest_storage": null,
+        "mode": "link",
+        "downloader": "qbittorrent",
+        "download_hash": "abcdef0123456789",
+        "errmsg": "未识别到媒体信息",
+        "failure_stage": "recognition",
+        "retry_count": 5,
+        "auto_paused": true,
+        "date": "2026-12-01 16:00:00"
+       },
+       "remaining_retry_budget": 0
+      },
+      {
+       "id": 4,
+       "history_id": 24,
+       "task_id": null,
+       "settlement_revision": null,
+       "status": "pending",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": null,
+       "last_message": null,
+       "created_at": "2026-12-01T08:00:00.123456+00:00",
+       "updated_at": "2026-12-01T08:00:00.123456+00:00",
+       "max_attempts": 2,
+       "history": null
+      }
+     ]
+    },
+    {
+     "result": []
+    }
+   ],
+   "tokens": [],
+   "transferaiqueue": [
+    {
+     "id": 1,
+     "history_id": 21,
+     "task_id": null,
+     "settlement_revision": null,
+     "status": "pending",
+     "origin": "auto",
+     "attempts": 0,
+     "claim_owner": null,
+     "claim_token": null,
+     "claim_expires_at": null,
+     "last_action": null,
+     "last_message": null,
+     "idempotency_key": null,
+     "resolution": null,
+     "created_at": "2026-12-01T08:00:00.123456+00:00",
+     "updated_at": "2026-12-01T08:00:00.123456+00:00"
+    },
+    {
+     "id": 2,
+     "history_id": 22,
+     "task_id": null,
+     "settlement_revision": null,
+     "status": "pending",
+     "origin": "auto",
+     "attempts": 0,
+     "claim_owner": null,
+     "claim_token": null,
+     "claim_expires_at": null,
+     "last_action": null,
+     "last_message": null,
+     "idempotency_key": null,
+     "resolution": null,
+     "created_at": "2026-12-01T08:00:00.123456+00:00",
+     "updated_at": "2026-12-01T08:00:00.123456+00:00"
+    },
+    {
+     "id": 3,
+     "history_id": 23,
+     "task_id": null,
+     "settlement_revision": null,
+     "status": "pending",
+     "origin": "auto",
+     "attempts": 0,
+     "claim_owner": null,
+     "claim_token": null,
+     "claim_expires_at": null,
+     "last_action": null,
+     "last_message": null,
+     "idempotency_key": null,
+     "resolution": null,
+     "created_at": "2026-12-01T08:00:00.123456+00:00",
+     "updated_at": "2026-12-01T08:00:00.123456+00:00"
+    },
+    {
+     "id": 4,
+     "history_id": 24,
+     "task_id": null,
+     "settlement_revision": null,
+     "status": "pending",
+     "origin": "auto",
+     "attempts": 0,
+     "claim_owner": null,
+     "claim_token": null,
+     "claim_expires_at": null,
+     "last_action": null,
+     "last_message": null,
+     "idempotency_key": null,
+     "resolution": null,
+     "created_at": "2026-12-01T08:00:00.123456+00:00",
+     "updated_at": "2026-12-01T08:00:00.123456+00:00"
+    }
+   ],
+   "outboxmessage": []
+  },
+  {
+   "name": "claim_lease_conflicts_and_expiry",
+   "settings": {
+    "max_failed_retries": 3,
+    "webhook": true
+   },
+   "histories": [
+    {
+     "id": 31,
+     "transfer_task_id": null,
+     "transfer_settlement_revision": null,
+     "src": "/downloads/Show.S01E31.mkv",
+     "src_storage": "local",
+     "dest": null,
+     "dest_storage": null,
+     "mode": "link",
+     "type": "电视剧",
+     "category": null,
+     "title": "Queue Show",
+     "year": "2026",
+     "media_source": null,
+     "media_id": null,
+     "seasons": "S01",
+     "episodes": "E31",
+     "downloader": "qbittorrent",
+     "download_hash": "abcdef0123456789",
+     "status": false,
+     "errmsg": "未识别到媒体信息",
+     "failure_stage": "recognition",
+     "recovery_action": null,
+     "retry_count": 0,
+     "auto_paused": false,
+     "date": "2026-12-01 16:00:00"
+    },
+    {
+     "id": 32,
+     "transfer_task_id": null,
+     "transfer_settlement_revision": null,
+     "src": "/downloads/Show.S01E32.mkv",
+     "src_storage": "local",
+     "dest": null,
+     "dest_storage": null,
+     "mode": "link",
+     "type": "电视剧",
+     "category": null,
+     "title": "Queue Show",
+     "year": "2026",
+     "media_source": null,
+     "media_id": null,
+     "seasons": "S01",
+     "episodes": "E32",
+     "downloader": "qbittorrent",
+     "download_hash": "abcdef0123456789",
+     "status": false,
+     "errmsg": "未识别到媒体信息",
+     "failure_stage": "recognition",
+     "recovery_action": null,
+     "retry_count": 0,
+     "auto_paused": false,
+     "date": "2026-12-01 16:00:00"
+    },
+    {
+     "id": 33,
+     "transfer_task_id": null,
+     "transfer_settlement_revision": null,
+     "src": "/downloads/Show.S01E33.mkv",
+     "src_storage": "local",
+     "dest": null,
+     "dest_storage": null,
+     "mode": "link",
+     "type": "电视剧",
+     "category": null,
+     "title": "Queue Show",
+     "year": "2026",
+     "media_source": null,
+     "media_id": null,
+     "seasons": "S01",
+     "episodes": "E33",
+     "downloader": "qbittorrent",
+     "download_hash": "abcdef0123456789",
+     "status": true,
+     "errmsg": null,
+     "failure_stage": "recognition",
+     "recovery_action": null,
+     "retry_count": 0,
+     "auto_paused": false,
+     "date": "2026-12-01 16:00:00"
+    }
+   ],
+   "ops": [
+    {
+     "op": "claim",
+     "history_id": 31
+    },
+    {
+     "op": "enqueue",
+     "history_id": 31
+    },
+    {
+     "op": "enqueue",
+     "history_id": 32
+    },
+    {
+     "op": "claim",
+     "history_id": 31,
+     "owner": "agent-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+     "lease_seconds": 5
+    },
+    {
+     "op": "claim",
+     "history_id": 31,
+     "owner": "agent-b"
+    },
+    {
+     "op": "claim",
+     "history_id": 32,
+     "owner": "",
+     "lease_seconds": 99999
+    },
+    {
+     "op": "list",
+     "statuses": [
+      "claimed"
+     ]
+    },
+    {
+     "op": "advance",
+     "seconds": 59
+    },
+    {
+     "op": "claim",
+     "history_id": 31,
+     "owner": "agent-c"
+    },
+    {
+     "op": "advance",
+     "seconds": 2
+    },
+    {
+     "op": "claim",
+     "history_id": 31,
+     "owner": "agent-c",
+     "lease_seconds": 120
+    },
+    {
+     "op": "advance",
+     "seconds": 121
+    },
+    {
+     "op": "claim",
+     "history_id": 31
+    },
+    {
+     "op": "advance",
+     "seconds": 61
+    },
+    {
+     "op": "claim",
+     "history_id": 31
+    },
+    {
+     "op": "advance",
+     "seconds": 840
+    },
+    {
+     "op": "claim",
+     "history_id": 31
+    },
+    {
+     "op": "claim",
+     "history_id": 31
+    },
+    {
+     "op": "list",
+     "statuses": [
+      "manual_review"
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "error": {
+      "type": "TransferAiQueueNotFoundError",
+      "message": "整理记录 #31 不在 AI 队列中"
+     }
+    },
+    {
+     "result": {
+      "item": {
+       "id": 1,
+       "history_id": 31,
+       "task_id": null,
+       "settlement_revision": null,
+       "status": "pending",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": null,
+       "last_message": null,
+       "created_at": "2026-12-01T08:00:00.123456+00:00",
+       "updated_at": "2026-12-01T08:00:00.123456+00:00"
+      },
+      "queued": true,
+      "created": true,
+      "message": "整理记录 #31 已进入 AI 队列"
+     }
+    },
+    {
+     "result": {
+      "item": {
+       "id": 2,
+       "history_id": 32,
+       "task_id": null,
+       "settlement_revision": null,
+       "status": "pending",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": null,
+       "last_message": null,
+       "created_at": "2026-12-01T08:00:00.123456+00:00",
+       "updated_at": "2026-12-01T08:00:00.123456+00:00"
+      },
+      "queued": true,
+      "created": true,
+      "message": "整理记录 #32 已进入 AI 队列"
+     }
+    },
+    {
+     "result": {
+      "id": 1,
+      "history_id": 31,
+      "task_id": null,
+      "settlement_revision": null,
+      "status": "claimed",
+      "origin": "auto",
+      "attempts": 0,
+      "claim_owner": "agent-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "claim_expires_at": "2026-12-01T08:01:00.123456+00:00",
+      "last_action": null,
+      "last_message": null,
+      "created_at": "2026-12-01T08:00:00.123456+00:00",
+      "updated_at": "2026-12-01T08:00:00.123456+00:00",
+      "max_attempts": 3,
+      "history": {
+       "id": 31,
+       "transfer_task_id": null,
+       "transfer_settlement_revision": null,
+       "title": "Queue Show",
+       "year": "2026",
+       "type": "电视剧",
+       "category": null,
+       "seasons": "S01",
+       "episodes": "E31",
+       "media_source": null,
+       "media_id": null,
+       "src": "/downloads/Show.S01E31.mkv",
+       "src_storage": "local",
+       "dest": null,
+       "dest_storage": null,
+       "mode": "link",
+       "downloader": "qbittorrent",
+       "download_hash": "abcdef0123456789",
+       "errmsg": "未识别到媒体信息",
+       "failure_stage": "recognition",
+       "retry_count": 0,
+       "auto_paused": false,
+       "date": "2026-12-01 16:00:00"
+      },
+      "remaining_retry_budget": 3,
+      "claim_token": "claim-token-00000000000000000001"
+     }
+    },
+    {
+     "error": {
+      "type": "TransferAiQueueConflictError",
+      "message": "AI 队列条目 #1 已被认领"
+     }
+    },
+    {
+     "result": {
+      "id": 2,
+      "history_id": 32,
+      "task_id": null,
+      "settlement_revision": null,
+      "status": "claimed",
+      "origin": "auto",
+      "attempts": 0,
+      "claim_owner": null,
+      "claim_expires_at": "2026-12-01T09:00:00.123456+00:00",
+      "last_action": null,
+      "last_message": null,
+      "created_at": "2026-12-01T08:00:00.123456+00:00",
+      "updated_at": "2026-12-01T08:00:00.123456+00:00",
+      "max_attempts": 3,
+      "history": {
+       "id": 32,
+       "transfer_task_id": null,
+       "transfer_settlement_revision": null,
+       "title": "Queue Show",
+       "year": "2026",
+       "type": "电视剧",
+       "category": null,
+       "seasons": "S01",
+       "episodes": "E32",
+       "media_source": null,
+       "media_id": null,
+       "src": "/downloads/Show.S01E32.mkv",
+       "src_storage": "local",
+       "dest": null,
+       "dest_storage": null,
+       "mode": "link",
+       "downloader": "qbittorrent",
+       "download_hash": "abcdef0123456789",
+       "errmsg": "未识别到媒体信息",
+       "failure_stage": "recognition",
+       "retry_count": 0,
+       "auto_paused": false,
+       "date": "2026-12-01 16:00:00"
+      },
+      "remaining_retry_budget": 3,
+      "claim_token": "claim-token-00000000000000000002"
+     }
+    },
+    {
+     "result": [
+      {
+       "id": 1,
+       "history_id": 31,
+       "task_id": null,
+       "settlement_revision": null,
+       "status": "claimed",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": "agent-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+       "claim_expires_at": "2026-12-01T08:01:00.123456+00:00",
+       "last_action": null,
+       "last_message": null,
+       "created_at": "2026-12-01T08:00:00.123456+00:00",
+       "updated_at": "2026-12-01T08:00:00.123456+00:00",
+       "max_attempts": 3,
+       "history": {
+        "id": 31,
+        "transfer_task_id": null,
+        "transfer_settlement_revision": null,
+        "title": "Queue Show",
+        "year": "2026",
+        "type": "电视剧",
+        "category": null,
+        "seasons": "S01",
+        "episodes": "E31",
+        "media_source": null,
+        "media_id": null,
+        "src": "/downloads/Show.S01E31.mkv",
+        "src_storage": "local",
+        "dest": null,
+        "dest_storage": null,
+        "mode": "link",
+        "downloader": "qbittorrent",
+        "download_hash": "abcdef0123456789",
+        "errmsg": "未识别到媒体信息",
+        "failure_stage": "recognition",
+        "retry_count": 0,
+        "auto_paused": false,
+        "date": "2026-12-01 16:00:00"
+       },
+       "remaining_retry_budget": 3
+      },
+      {
+       "id": 2,
+       "history_id": 32,
+       "task_id": null,
+       "settlement_revision": null,
+       "status": "claimed",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": "2026-12-01T09:00:00.123456+00:00",
+       "last_action": null,
+       "last_message": null,
+       "created_at": "2026-12-01T08:00:00.123456+00:00",
+       "updated_at": "2026-12-01T08:00:00.123456+00:00",
+       "max_attempts": 3,
+       "history": {
+        "id": 32,
+        "transfer_task_id": null,
+        "transfer_settlement_revision": null,
+        "title": "Queue Show",
+        "year": "2026",
+        "type": "电视剧",
+        "category": null,
+        "seasons": "S01",
+        "episodes": "E32",
+        "media_source": null,
+        "media_id": null,
+        "src": "/downloads/Show.S01E32.mkv",
+        "src_storage": "local",
+        "dest": null,
+        "dest_storage": null,
+        "mode": "link",
+        "downloader": "qbittorrent",
+        "download_hash": "abcdef0123456789",
+        "errmsg": "未识别到媒体信息",
+        "failure_stage": "recognition",
+        "retry_count": 0,
+        "auto_paused": false,
+        "date": "2026-12-01 16:00:00"
+       },
+       "remaining_retry_budget": 3
+      }
+     ]
+    },
+    {
+     "result": null
+    },
+    {
+     "error": {
+      "type": "TransferAiQueueConflictError",
+      "message": "AI 队列条目 #1 已被认领"
+     }
+    },
+    {
+     "result": null
+    },
+    {
+     "result": {
+      "id": 1,
+      "history_id": 31,
+      "task_id": null,
+      "settlement_revision": null,
+      "status": "claimed",
+      "origin": "auto",
+      "attempts": 1,
+      "claim_owner": "agent-c",
+      "claim_expires_at": "2026-12-01T08:03:01.123456+00:00",
+      "last_action": "expired",
+      "last_message": "租约到期未回写结果",
+      "created_at": "2026-12-01T08:00:00.123456+00:00",
+      "updated_at": "2026-12-01T08:01:01.123456+00:00",
+      "max_attempts": 3,
+      "history": {
+       "id": 31,
+       "transfer_task_id": null,
+       "transfer_settlement_revision": null,
+       "title": "Queue Show",
+       "year": "2026",
+       "type": "电视剧",
+       "category": null,
+       "seasons": "S01",
+       "episodes": "E31",
+       "media_source": null,
+       "media_id": null,
+       "src": "/downloads/Show.S01E31.mkv",
+       "src_storage": "local",
+       "dest": null,
+       "dest_storage": null,
+       "mode": "link",
+       "downloader": "qbittorrent",
+       "download_hash": "abcdef0123456789",
+       "errmsg": "未识别到媒体信息",
+       "failure_stage": "recognition",
+       "retry_count": 0,
+       "auto_paused": false,
+       "date": "2026-12-01 16:00:00"
+      },
+      "remaining_retry_budget": 3,
+      "claim_token": "claim-token-00000000000000000003"
+     }
+    },
+    {
+     "result": null
+    },
+    {
+     "result": {
+      "id": 1,
+      "history_id": 31,
+      "task_id": null,
+      "settlement_revision": null,
+      "status": "claimed",
+      "origin": "auto",
+      "attempts": 2,
+      "claim_owner": null,
+      "claim_expires_at": "2026-12-01T08:18:02.123456+00:00",
+      "last_action": "expired",
+      "last_message": "租约到期未回写结果",
+      "created_at": "2026-12-01T08:00:00.123456+00:00",
+      "updated_at": "2026-12-01T08:03:02.123456+00:00",
+      "max_attempts": 3,
+      "history": {
+       "id": 31,
+       "transfer_task_id": null,
+       "transfer_settlement_revision": null,
+       "title": "Queue Show",
+       "year": "2026",
+       "type": "电视剧",
+       "category": null,
+       "seasons": "S01",
+       "episodes": "E31",
+       "media_source": null,
+       "media_id": null,
+       "src": "/downloads/Show.S01E31.mkv",
+       "src_storage": "local",
+       "dest": null,
+       "dest_storage": null,
+       "mode": "link",
+       "downloader": "qbittorrent",
+       "download_hash": "abcdef0123456789",
+       "errmsg": "未识别到媒体信息",
+       "failure_stage": "recognition",
+       "retry_count": 0,
+       "auto_paused": false,
+       "date": "2026-12-01 16:00:00"
+      },
+      "remaining_retry_budget": 3,
+      "claim_token": "claim-token-00000000000000000004"
+     }
+    },
+    {
+     "result": null
+    },
+    {
+     "error": {
+      "type": "TransferAiQueueConflictError",
+      "message": "AI 队列条目 #1 已被认领"
+     }
+    },
+    {
+     "result": null
+    },
+    {
+     "error": {
+      "type": "TransferAiQueueConflictError",
+      "message": "整理记录 #31 处理次数已达上限，已转人工复核"
+     }
+    },
+    {
+     "error": {
+      "type": "TransferAiQueueConflictError",
+      "message": "AI 队列条目 #1 当前状态为 manual_review，不可认领"
+     }
+    },
+    {
+     "result": [
+      {
+       "id": 1,
+       "history_id": 31,
+       "task_id": null,
+       "settlement_revision": null,
+       "status": "manual_review",
+       "origin": "auto",
+       "attempts": 3,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": "expired",
+       "last_message": "处理次数已达上限，转人工复核",
+       "created_at": "2026-12-01T08:00:00.123456+00:00",
+       "updated_at": "2026-12-01T08:18:03.123456+00:00",
+       "max_attempts": 3,
+       "history": {
+        "id": 31,
+        "transfer_task_id": null,
+        "transfer_settlement_revision": null,
+        "title": "Queue Show",
+        "year": "2026",
+        "type": "电视剧",
+        "category": null,
+        "seasons": "S01",
+        "episodes": "E31",
+        "media_source": null,
+        "media_id": null,
+        "src": "/downloads/Show.S01E31.mkv",
+        "src_storage": "local",
+        "dest": null,
+        "dest_storage": null,
+        "mode": "link",
+        "downloader": "qbittorrent",
+        "download_hash": "abcdef0123456789",
+        "errmsg": "未识别到媒体信息",
+        "failure_stage": "recognition",
+        "retry_count": 0,
+        "auto_paused": false,
+        "date": "2026-12-01 16:00:00"
+       },
+       "remaining_retry_budget": 3
+      }
+     ]
+    }
+   ],
+   "tokens": [
+    "claim-token-00000000000000000001",
+    "claim-token-00000000000000000002",
+    "claim-token-00000000000000000003",
+    "claim-token-00000000000000000004"
+   ],
+   "transferaiqueue": [
+    {
+     "id": 1,
+     "history_id": 31,
+     "task_id": null,
+     "settlement_revision": null,
+     "status": "manual_review",
+     "origin": "auto",
+     "attempts": 3,
+     "claim_owner": null,
+     "claim_token": null,
+     "claim_expires_at": null,
+     "last_action": "expired",
+     "last_message": "处理次数已达上限，转人工复核",
+     "idempotency_key": null,
+     "resolution": null,
+     "created_at": "2026-12-01T08:00:00.123456+00:00",
+     "updated_at": "2026-12-01T08:18:03.123456+00:00"
+    },
+    {
+     "id": 2,
+     "history_id": 32,
+     "task_id": null,
+     "settlement_revision": null,
+     "status": "claimed",
+     "origin": "auto",
+     "attempts": 0,
+     "claim_owner": null,
+     "claim_token": "claim-token-00000000000000000002",
+     "claim_expires_at": "2026-12-01T09:00:00.123456+00:00",
+     "last_action": null,
+     "last_message": null,
+     "idempotency_key": null,
+     "resolution": null,
+     "created_at": "2026-12-01T08:00:00.123456+00:00",
+     "updated_at": "2026-12-01T08:00:00.123456+00:00"
+    }
+   ],
+   "outboxmessage": [
+    {
+     "id": 1,
+     "event_key": "webhook:transfer.ai_queue.enqueued:1:None:2026-12-01T08:00:00.123456+00:00",
+     "topic": "webhook.delivery",
+     "payload_version": 1,
+     "payload": "{\"event\": \"transfer.ai_queue.enqueued\", \"delivery_id\": \"transfer.ai_queue.enqueued:1:None:2026-12-01T08:00:00.123456+00:00\", \"occurred_at\": \"2026-12-01T08:00:00.123456+00:00\", \"data\": {\"id\": 1, \"history_id\": 31, \"task_id\": null, \"settlement_revision\": null, \"status\": \"pending\", \"origin\": \"auto\", \"attempts\": 0, \"claim_owner\": null, \"claim_expires_at\": null, \"last_action\": null, \"last_message\": null, \"created_at\": \"2026-12-01T08:00:00.123456+00:00\", \"updated_at\": \"2026-12-01T08:00:00.123456+00:00\", \"max_attempts\": 3, \"history\": {\"id\": 31, \"transfer_task_id\": null, \"transfer_settlement_revision\": null, \"title\": \"Queue Show\", \"year\": \"2026\", \"type\": \"\\u7535\\u89c6\\u5267\", \"category\": null, \"seasons\": \"S01\", \"episodes\": \"E31\", \"media_source\": null, \"media_id\": null, \"src\": \"/downloads/Show.S01E31.mkv\", \"src_storage\": \"local\", \"dest\": null, \"dest_storage\": null, \"mode\": \"link\", \"downloader\": \"qbittorrent\", \"download_hash\": \"abcdef0123456789\", \"errmsg\": \"\\u672a\\u8bc6\\u522b\\u5230\\u5a92\\u4f53\\u4fe1\\u606f\", \"failure_stage\": \"recognition\", \"retry_count\": 0, \"auto_paused\": false, \"date\": \"2026-12-01 16:00:00\"}, \"remaining_retry_budget\": 3}, \"idempotency_key\": \"webhook:transfer.ai_queue.enqueued:1:None:2026-12-01T08:00:00.123456+00:00\"}",
+     "status": "pending",
+     "attempt": 0,
+     "next_retry_at": "2026-12-01T08:00:00.123456+00:00",
+     "lease_until": null,
+     "last_error": null,
+     "created_at": "2026-12-01T08:00:00.123456+00:00",
+     "completed_at": null
+    },
+    {
+     "id": 2,
+     "event_key": "webhook:transfer.ai_queue.enqueued:2:None:2026-12-01T08:00:00.123456+00:00",
+     "topic": "webhook.delivery",
+     "payload_version": 1,
+     "payload": "{\"event\": \"transfer.ai_queue.enqueued\", \"delivery_id\": \"transfer.ai_queue.enqueued:2:None:2026-12-01T08:00:00.123456+00:00\", \"occurred_at\": \"2026-12-01T08:00:00.123456+00:00\", \"data\": {\"id\": 2, \"history_id\": 32, \"task_id\": null, \"settlement_revision\": null, \"status\": \"pending\", \"origin\": \"auto\", \"attempts\": 0, \"claim_owner\": null, \"claim_expires_at\": null, \"last_action\": null, \"last_message\": null, \"created_at\": \"2026-12-01T08:00:00.123456+00:00\", \"updated_at\": \"2026-12-01T08:00:00.123456+00:00\", \"max_attempts\": 3, \"history\": {\"id\": 32, \"transfer_task_id\": null, \"transfer_settlement_revision\": null, \"title\": \"Queue Show\", \"year\": \"2026\", \"type\": \"\\u7535\\u89c6\\u5267\", \"category\": null, \"seasons\": \"S01\", \"episodes\": \"E32\", \"media_source\": null, \"media_id\": null, \"src\": \"/downloads/Show.S01E32.mkv\", \"src_storage\": \"local\", \"dest\": null, \"dest_storage\": null, \"mode\": \"link\", \"downloader\": \"qbittorrent\", \"download_hash\": \"abcdef0123456789\", \"errmsg\": \"\\u672a\\u8bc6\\u522b\\u5230\\u5a92\\u4f53\\u4fe1\\u606f\", \"failure_stage\": \"recognition\", \"retry_count\": 0, \"auto_paused\": false, \"date\": \"2026-12-01 16:00:00\"}, \"remaining_retry_budget\": 3}, \"idempotency_key\": \"webhook:transfer.ai_queue.enqueued:2:None:2026-12-01T08:00:00.123456+00:00\"}",
+     "status": "pending",
+     "attempt": 0,
+     "next_retry_at": "2026-12-01T08:00:00.123456+00:00",
+     "lease_until": null,
+     "last_error": null,
+     "created_at": "2026-12-01T08:00:00.123456+00:00",
+     "completed_at": null
+    },
+    {
+     "id": 3,
+     "event_key": "webhook:transfer.ai_queue.manual_review:1:None:2026-12-01T08:18:03.123456+00:00",
+     "topic": "webhook.delivery",
+     "payload_version": 1,
+     "payload": "{\"event\": \"transfer.ai_queue.manual_review\", \"delivery_id\": \"transfer.ai_queue.manual_review:1:None:2026-12-01T08:18:03.123456+00:00\", \"occurred_at\": \"2026-12-01T08:18:03.123456+00:00\", \"data\": {\"id\": 1, \"history_id\": 31, \"task_id\": null, \"settlement_revision\": null, \"status\": \"manual_review\", \"origin\": \"auto\", \"attempts\": 3, \"claim_owner\": null, \"claim_expires_at\": null, \"last_action\": \"expired\", \"last_message\": \"\\u5904\\u7406\\u6b21\\u6570\\u5df2\\u8fbe\\u4e0a\\u9650\\uff0c\\u8f6c\\u4eba\\u5de5\\u590d\\u6838\", \"created_at\": \"2026-12-01T08:00:00.123456+00:00\", \"updated_at\": \"2026-12-01T08:18:03.123456+00:00\", \"max_attempts\": 3, \"history\": {\"id\": 31, \"transfer_task_id\": null, \"transfer_settlement_revision\": null, \"title\": \"Queue Show\", \"year\": \"2026\", \"type\": \"\\u7535\\u89c6\\u5267\", \"category\": null, \"seasons\": \"S01\", \"episodes\": \"E31\", \"media_source\": null, \"media_id\": null, \"src\": \"/downloads/Show.S01E31.mkv\", \"src_storage\": \"local\", \"dest\": null, \"dest_storage\": null, \"mode\": \"link\", \"downloader\": \"qbittorrent\", \"download_hash\": \"abcdef0123456789\", \"errmsg\": \"\\u672a\\u8bc6\\u522b\\u5230\\u5a92\\u4f53\\u4fe1\\u606f\", \"failure_stage\": \"recognition\", \"retry_count\": 0, \"auto_paused\": false, \"date\": \"2026-12-01 16:00:00\"}, \"remaining_retry_budget\": 3}, \"idempotency_key\": \"webhook:transfer.ai_queue.manual_review:1:None:2026-12-01T08:18:03.123456+00:00\"}",
+     "status": "pending",
+     "attempt": 0,
+     "next_retry_at": "2026-12-01T08:18:03.123456+00:00",
+     "lease_until": null,
+     "last_error": null,
+     "created_at": "2026-12-01T08:18:03.123456+00:00",
+     "completed_at": null
+    }
+   ]
+  },
+  {
+   "name": "claim_superseded_and_authorization",
+   "settings": {
+    "max_failed_retries": 3,
+    "webhook": false
+   },
+   "histories": [
+    {
+     "id": 11,
+     "transfer_task_id": "task-a",
+     "transfer_settlement_revision": 4,
+     "src": "/downloads/Show.S01E11.mkv",
+     "src_storage": "local",
+     "dest": null,
+     "dest_storage": null,
+     "mode": "link",
+     "type": "电视剧",
+     "category": null,
+     "title": "Queue Show",
+     "year": "2026",
+     "media_source": null,
+     "media_id": null,
+     "seasons": "S01",
+     "episodes": "E11",
+     "downloader": "qbittorrent",
+     "download_hash": "abcdef0123456789",
+     "status": false,
+     "errmsg": "未识别到媒体信息",
+     "failure_stage": "recognition",
+     "recovery_action": null,
+     "retry_count": 0,
+     "auto_paused": false,
+     "date": "2026-12-01 16:00:00"
+    },
+    {
+     "id": 42,
+     "transfer_task_id": "task-b",
+     "transfer_settlement_revision": 7,
+     "src": "/downloads/Show.S01E42.mkv",
+     "src_storage": "local",
+     "dest": null,
+     "dest_storage": null,
+     "mode": "link",
+     "type": "电视剧",
+     "category": null,
+     "title": "Queue Show",
+     "year": "2026",
+     "media_source": null,
+     "media_id": null,
+     "seasons": "S01",
+     "episodes": "E42",
+     "downloader": "qbittorrent",
+     "download_hash": "abcdef0123456789",
+     "status": false,
+     "errmsg": "未识别到媒体信息",
+     "failure_stage": "recognition",
+     "recovery_action": null,
+     "retry_count": 0,
+     "auto_paused": false,
+     "date": "2026-12-01 16:00:00"
+    },
+    {
+     "id": 43,
+     "transfer_task_id": "task-c",
+     "transfer_settlement_revision": null,
+     "src": "/downloads/Show.S01E43.mkv",
+     "src_storage": "local",
+     "dest": null,
+     "dest_storage": null,
+     "mode": "link",
+     "type": "电视剧",
+     "category": null,
+     "title": "Queue Show",
+     "year": "2026",
+     "media_source": null,
+     "media_id": null,
+     "seasons": "S01",
+     "episodes": "E43",
+     "downloader": "qbittorrent",
+     "download_hash": "abcdef0123456789",
+     "status": false,
+     "errmsg": "未识别到媒体信息",
+     "failure_stage": "recognition",
+     "recovery_action": null,
+     "retry_count": 0,
+     "auto_paused": false,
+     "date": "2026-12-01 16:00:00"
+    }
+   ],
+   "snapshots": {
+    "task-a": {
+     "terminal_history_id": 11,
+     "state": "failed"
+    },
+    "task-b": {
+     "terminal_history_id": 42,
+     "state": "failed"
+    },
+    "task-c": {
+     "terminal_history_id": 43,
+     "state": "failed"
+    }
+   },
+   "grant": [
+    true,
+    false
+   ],
+   "ops": [
+    {
+     "op": "enqueue",
+     "history_id": 11
+    },
+    {
+     "op": "enqueue",
+     "history_id": 42
+    },
+    {
+     "op": "enqueue",
+     "history_id": 43
+    },
+    {
+     "op": "set_snapshot",
+     "task_id": "task-b",
+     "snapshot": {
+      "terminal_history_id": 42,
+      "state": "running"
+     }
+    },
+    {
+     "op": "claim",
+     "history_id": 42,
+     "owner": "agent"
+    },
+    {
+     "op": "claim",
+     "history_id": 42
+    },
+    {
+     "op": "claim",
+     "history_id": 11,
+     "owner": "agent"
+    },
+    {
+     "op": "claim",
+     "history_id": 43,
+     "owner": "agent"
+    },
+    {
+     "op": "list",
+     "statuses": [
+      "all"
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "result": {
+      "item": {
+       "id": 1,
+       "history_id": 11,
+       "task_id": "task-a",
+       "settlement_revision": 4,
+       "status": "pending",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": null,
+       "last_message": null,
+       "created_at": "2026-12-01T08:00:00.123456+00:00",
+       "updated_at": "2026-12-01T08:00:00.123456+00:00"
+      },
+      "queued": true,
+      "created": true,
+      "message": "整理记录 #11 已进入 AI 队列"
+     },
+     "calls": [
+      {
+       "get_snapshot": {
+        "task_id": "task-a"
+       }
+      }
+     ]
+    },
+    {
+     "result": {
+      "item": {
+       "id": 2,
+       "history_id": 42,
+       "task_id": "task-b",
+       "settlement_revision": 7,
+       "status": "pending",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": null,
+       "last_message": null,
+       "created_at": "2026-12-01T08:00:00.123456+00:00",
+       "updated_at": "2026-12-01T08:00:00.123456+00:00"
+      },
+      "queued": true,
+      "created": true,
+      "message": "整理记录 #42 已进入 AI 队列"
+     },
+     "calls": [
+      {
+       "get_snapshot": {
+        "task_id": "task-b"
+       }
+      }
+     ]
+    },
+    {
+     "result": {
+      "item": {
+       "id": 3,
+       "history_id": 43,
+       "task_id": "task-c",
+       "settlement_revision": null,
+       "status": "pending",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": null,
+       "last_message": null,
+       "created_at": "2026-12-01T08:00:00.123456+00:00",
+       "updated_at": "2026-12-01T08:00:00.123456+00:00"
+      },
+      "queued": true,
+      "created": true,
+      "message": "整理记录 #43 已进入 AI 队列"
+     },
+     "calls": [
+      {
+       "get_snapshot": {
+        "task_id": "task-c"
+       }
+      }
+     ]
+    },
+    {
+     "result": null
+    },
+    {
+     "error": {
+      "type": "TransferAiQueueConflictError",
+      "message": "整理任务已不可由 AI 队列处理：整理任务正在处理或等待重试，请等待当前任务结束"
+     },
+     "calls": [
+      {
+       "get_snapshot": {
+        "task_id": "task-b"
+       }
+      }
+     ]
+    },
+    {
+     "error": {
+      "type": "TransferAiQueueConflictError",
+      "message": "AI 队列条目 #2 当前状态为 resolved，不可认领"
+     }
+    },
+    {
+     "result": {
+      "id": 1,
+      "history_id": 11,
+      "task_id": "task-a",
+      "settlement_revision": 4,
+      "status": "claimed",
+      "origin": "auto",
+      "attempts": 0,
+      "claim_owner": "agent",
+      "claim_expires_at": "2026-12-01T08:15:00.123456+00:00",
+      "last_action": null,
+      "last_message": null,
+      "created_at": "2026-12-01T08:00:00.123456+00:00",
+      "updated_at": "2026-12-01T08:00:00.123456+00:00",
+      "max_attempts": 3,
+      "history": {
+       "id": 11,
+       "transfer_task_id": "task-a",
+       "transfer_settlement_revision": 4,
+       "title": "Queue Show",
+       "year": "2026",
+       "type": "电视剧",
+       "category": null,
+       "seasons": "S01",
+       "episodes": "E11",
+       "media_source": null,
+       "media_id": null,
+       "src": "/downloads/Show.S01E11.mkv",
+       "src_storage": "local",
+       "dest": null,
+       "dest_storage": null,
+       "mode": "link",
+       "downloader": "qbittorrent",
+       "download_hash": "abcdef0123456789",
+       "errmsg": "未识别到媒体信息",
+       "failure_stage": "recognition",
+       "retry_count": 0,
+       "auto_paused": false,
+       "date": "2026-12-01 16:00:00"
+      },
+      "remaining_retry_budget": 3,
+      "claim_token": "claim-token-00000000000000000002"
+     },
+     "calls": [
+      {
+       "get_snapshot": {
+        "task_id": "task-a"
+       }
+      },
+      {
+       "grant": {
+        "history_id": 11,
+        "task_id": "task-a",
+        "settlement_revision": 4
+       }
+      }
+     ]
+    },
+    {
+     "result": {
+      "id": 3,
+      "history_id": 43,
+      "task_id": "task-c",
+      "settlement_revision": null,
+      "status": "claimed",
+      "origin": "auto",
+      "attempts": 0,
+      "claim_owner": "agent",
+      "claim_expires_at": "2026-12-01T08:15:00.123456+00:00",
+      "last_action": null,
+      "last_message": null,
+      "created_at": "2026-12-01T08:00:00.123456+00:00",
+      "updated_at": "2026-12-01T08:00:00.123456+00:00",
+      "max_attempts": 3,
+      "history": {
+       "id": 43,
+       "transfer_task_id": "task-c",
+       "transfer_settlement_revision": null,
+       "title": "Queue Show",
+       "year": "2026",
+       "type": "电视剧",
+       "category": null,
+       "seasons": "S01",
+       "episodes": "E43",
+       "media_source": null,
+       "media_id": null,
+       "src": "/downloads/Show.S01E43.mkv",
+       "src_storage": "local",
+       "dest": null,
+       "dest_storage": null,
+       "mode": "link",
+       "downloader": "qbittorrent",
+       "download_hash": "abcdef0123456789",
+       "errmsg": "未识别到媒体信息",
+       "failure_stage": "recognition",
+       "retry_count": 0,
+       "auto_paused": false,
+       "date": "2026-12-01 16:00:00"
+      },
+      "remaining_retry_budget": 3,
+      "claim_token": "claim-token-00000000000000000003"
+     },
+     "calls": [
+      {
+       "get_snapshot": {
+        "task_id": "task-c"
+       }
+      }
+     ]
+    },
+    {
+     "result": [
+      {
+       "id": 1,
+       "history_id": 11,
+       "task_id": "task-a",
+       "settlement_revision": 4,
+       "status": "claimed",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": "agent",
+       "claim_expires_at": "2026-12-01T08:15:00.123456+00:00",
+       "last_action": null,
+       "last_message": null,
+       "created_at": "2026-12-01T08:00:00.123456+00:00",
+       "updated_at": "2026-12-01T08:00:00.123456+00:00",
+       "max_attempts": 3,
+       "history": {
+        "id": 11,
+        "transfer_task_id": "task-a",
+        "transfer_settlement_revision": 4,
+        "title": "Queue Show",
+        "year": "2026",
+        "type": "电视剧",
+        "category": null,
+        "seasons": "S01",
+        "episodes": "E11",
+        "media_source": null,
+        "media_id": null,
+        "src": "/downloads/Show.S01E11.mkv",
+        "src_storage": "local",
+        "dest": null,
+        "dest_storage": null,
+        "mode": "link",
+        "downloader": "qbittorrent",
+        "download_hash": "abcdef0123456789",
+        "errmsg": "未识别到媒体信息",
+        "failure_stage": "recognition",
+        "retry_count": 0,
+        "auto_paused": false,
+        "date": "2026-12-01 16:00:00"
+       },
+       "remaining_retry_budget": 3
+      },
+      {
+       "id": 2,
+       "history_id": 42,
+       "task_id": "task-b",
+       "settlement_revision": 7,
+       "status": "resolved",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": "superseded",
+       "last_message": "整理任务正在处理或等待重试，请等待当前任务结束",
+       "created_at": "2026-12-01T08:00:00.123456+00:00",
+       "updated_at": "2026-12-01T08:00:00.123456+00:00",
+       "max_attempts": 3,
+       "history": {
+        "id": 42,
+        "transfer_task_id": "task-b",
+        "transfer_settlement_revision": 7,
+        "title": "Queue Show",
+        "year": "2026",
+        "type": "电视剧",
+        "category": null,
+        "seasons": "S01",
+        "episodes": "E42",
+        "media_source": null,
+        "media_id": null,
+        "src": "/downloads/Show.S01E42.mkv",
+        "src_storage": "local",
+        "dest": null,
+        "dest_storage": null,
+        "mode": "link",
+        "downloader": "qbittorrent",
+        "download_hash": "abcdef0123456789",
+        "errmsg": "未识别到媒体信息",
+        "failure_stage": "recognition",
+        "retry_count": 0,
+        "auto_paused": false,
+        "date": "2026-12-01 16:00:00"
+       },
+       "remaining_retry_budget": 3
+      },
+      {
+       "id": 3,
+       "history_id": 43,
+       "task_id": "task-c",
+       "settlement_revision": null,
+       "status": "claimed",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": "agent",
+       "claim_expires_at": "2026-12-01T08:15:00.123456+00:00",
+       "last_action": null,
+       "last_message": null,
+       "created_at": "2026-12-01T08:00:00.123456+00:00",
+       "updated_at": "2026-12-01T08:00:00.123456+00:00",
+       "max_attempts": 3,
+       "history": {
+        "id": 43,
+        "transfer_task_id": "task-c",
+        "transfer_settlement_revision": null,
+        "title": "Queue Show",
+        "year": "2026",
+        "type": "电视剧",
+        "category": null,
+        "seasons": "S01",
+        "episodes": "E43",
+        "media_source": null,
+        "media_id": null,
+        "src": "/downloads/Show.S01E43.mkv",
+        "src_storage": "local",
+        "dest": null,
+        "dest_storage": null,
+        "mode": "link",
+        "downloader": "qbittorrent",
+        "download_hash": "abcdef0123456789",
+        "errmsg": "未识别到媒体信息",
+        "failure_stage": "recognition",
+        "retry_count": 0,
+        "auto_paused": false,
+        "date": "2026-12-01 16:00:00"
+       },
+       "remaining_retry_budget": 3
+      }
+     ]
+    }
+   ],
+   "tokens": [
+    "claim-token-00000000000000000001",
+    "claim-token-00000000000000000002",
+    "claim-token-00000000000000000003"
+   ],
+   "transferaiqueue": [
+    {
+     "id": 1,
+     "history_id": 11,
+     "task_id": "task-a",
+     "settlement_revision": 4,
+     "status": "claimed",
+     "origin": "auto",
+     "attempts": 0,
+     "claim_owner": "agent",
+     "claim_token": "claim-token-00000000000000000002",
+     "claim_expires_at": "2026-12-01T08:15:00.123456+00:00",
+     "last_action": null,
+     "last_message": null,
+     "idempotency_key": null,
+     "resolution": null,
+     "created_at": "2026-12-01T08:00:00.123456+00:00",
+     "updated_at": "2026-12-01T08:00:00.123456+00:00"
+    },
+    {
+     "id": 2,
+     "history_id": 42,
+     "task_id": "task-b",
+     "settlement_revision": 7,
+     "status": "resolved",
+     "origin": "auto",
+     "attempts": 0,
+     "claim_owner": null,
+     "claim_token": null,
+     "claim_expires_at": null,
+     "last_action": "superseded",
+     "last_message": "整理任务正在处理或等待重试，请等待当前任务结束",
+     "idempotency_key": "superseded:claim-token-00000000000000000001",
+     "resolution": "{\"accepted\": false, \"item\": {\"attempts\": 0, \"claim_expires_at\": null, \"claim_owner\": null, \"created_at\": \"2026-12-01T08:00:00.123456+00:00\", \"history_id\": 42, \"id\": 2, \"last_action\": \"superseded\", \"last_message\": \"整理任务正在处理或等待重试，请等待当前任务结束\", \"origin\": \"auto\", \"settlement_revision\": 7, \"status\": \"resolved\", \"task_id\": \"task-b\", \"updated_at\": \"2026-12-01T08:00:00.123456+00:00\"}, \"message\": \"整理任务正在处理或等待重试，请等待当前任务结束\"}",
+     "created_at": "2026-12-01T08:00:00.123456+00:00",
+     "updated_at": "2026-12-01T08:00:00.123456+00:00"
+    },
+    {
+     "id": 3,
+     "history_id": 43,
+     "task_id": "task-c",
+     "settlement_revision": null,
+     "status": "claimed",
+     "origin": "auto",
+     "attempts": 0,
+     "claim_owner": "agent",
+     "claim_token": "claim-token-00000000000000000003",
+     "claim_expires_at": "2026-12-01T08:15:00.123456+00:00",
+     "last_action": null,
+     "last_message": null,
+     "idempotency_key": null,
+     "resolution": null,
+     "created_at": "2026-12-01T08:00:00.123456+00:00",
+     "updated_at": "2026-12-01T08:00:00.123456+00:00"
+    }
+   ],
+   "outboxmessage": []
+  },
+  {
+   "name": "resolve_validation_replay_and_tokens",
+   "settings": {
+    "max_failed_retries": 3,
+    "webhook": true
+   },
+   "histories": [
+    {
+     "id": 51,
+     "transfer_task_id": null,
+     "transfer_settlement_revision": null,
+     "src": "/downloads/Show.S01E51.mkv",
+     "src_storage": "local",
+     "dest": null,
+     "dest_storage": null,
+     "mode": "link",
+     "type": "电视剧",
+     "category": null,
+     "title": "Queue Show",
+     "year": "2026",
+     "media_source": null,
+     "media_id": null,
+     "seasons": "S01",
+     "episodes": "E51",
+     "downloader": "qbittorrent",
+     "download_hash": "abcdef0123456789",
+     "status": false,
+     "errmsg": "未识别到媒体信息",
+     "failure_stage": "recognition",
+     "recovery_action": null,
+     "retry_count": 0,
+     "auto_paused": false,
+     "date": "2026-12-01 16:00:00"
+    },
+    {
+     "id": 52,
+     "transfer_task_id": null,
+     "transfer_settlement_revision": null,
+     "src": "/downloads/Show.S01E52.mkv",
+     "src_storage": "local",
+     "dest": null,
+     "dest_storage": null,
+     "mode": "link",
+     "type": "电视剧",
+     "category": null,
+     "title": "Queue Show",
+     "year": "2026",
+     "media_source": null,
+     "media_id": null,
+     "seasons": "S01",
+     "episodes": "E52",
+     "downloader": "qbittorrent",
+     "download_hash": "abcdef0123456789",
+     "status": false,
+     "errmsg": "未识别到媒体信息",
+     "failure_stage": "recognition",
+     "recovery_action": null,
+     "retry_count": 0,
+     "auto_paused": false,
+     "date": "2026-12-01 16:00:00"
+    }
+   ],
+   "ops": [
+    {
+     "op": "resolve",
+     "history_id": 51,
+     "claim_token": "x",
+     "idempotency_key": "k-unknown",
+     "action": "delete"
+    },
+    {
+     "op": "resolve",
+     "history_id": 51,
+     "claim_token": "x",
+     "idempotency_key": "k-missing",
+     "action": "skip"
+    },
+    {
+     "op": "enqueue",
+     "history_id": 51
+    },
+    {
+     "op": "resolve",
+     "history_id": 51,
+     "claim_token": "x",
+     "idempotency_key": "k-pending",
+     "action": "skip"
+    },
+    {
+     "op": "claim",
+     "history_id": 51,
+     "owner": "agent"
+    },
+    {
+     "op": "resolve",
+     "history_id": 51,
+     "claim_token": "wrong",
+     "idempotency_key": "k1",
+     "action": "skip"
+    },
+    {
+     "op": "resolve",
+     "history_id": 51,
+     "claim_token": {
+      "token": 1
+     },
+     "idempotency_key": "k1",
+     "action": "replan"
+    },
+    {
+     "op": "resolve",
+     "history_id": 51,
+     "claim_token": {
+      "token": 1
+     },
+     "idempotency_key": "k1",
+     "action": "replan",
+     "replan": {
+      "settlement_revision": 4,
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "media_type": "tv",
+      "season": 1,
+      "episode": 2
+     }
+    },
+    {
+     "op": "advance",
+     "seconds": 3
+    },
+    {
+     "op": "resolve",
+     "history_id": 51,
+     "claim_token": {
+      "token": 1
+     },
+     "idempotency_key": "k1",
+     "action": "skip",
+     "note": "不是影视文件 \"引号\""
+    },
+    {
+     "op": "advance",
+     "seconds": 3
+    },
+    {
+     "op": "resolve",
+     "history_id": 51,
+     "claim_token": "anything",
+     "idempotency_key": "k1",
+     "action": "manual"
+    },
+    {
+     "op": "resolve",
+     "history_id": 51,
+     "claim_token": {
+      "token": 1
+     },
+     "idempotency_key": "k2",
+     "action": "skip"
+    },
+    {
+     "op": "enqueue",
+     "history_id": 52
+    },
+    {
+     "op": "claim",
+     "history_id": 52,
+     "owner": "agent"
+    },
+    {
+     "op": "resolve",
+     "history_id": 52,
+     "claim_token": {
+      "token": 2
+     },
+     "idempotency_key": "m1",
+     "action": "manual"
+    },
+    {
+     "op": "resolve",
+     "history_id": 52,
+     "claim_token": {
+      "token": 2
+     },
+     "idempotency_key": "m1",
+     "action": "skip",
+     "note": "ignored"
+    },
+    {
+     "op": "enqueue",
+     "history_id": 52
+    },
+    {
+     "op": "enqueue",
+     "history_id": 51
+    },
+    {
+     "op": "advance",
+     "seconds": 1
+    },
+    {
+     "op": "enqueue",
+     "history_id": 52,
+     "origin": "manual"
+    }
+   ],
+   "steps": [
+    {
+     "error": {
+      "type": "TransferAiQueueConflictError",
+      "message": "不支持的处理动作：delete"
+     }
+    },
+    {
+     "error": {
+      "type": "TransferAiQueueNotFoundError",
+      "message": "整理记录 #51 不在 AI 队列中"
+     }
+    },
+    {
+     "result": {
+      "item": {
+       "id": 1,
+       "history_id": 51,
+       "task_id": null,
+       "settlement_revision": null,
+       "status": "pending",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": null,
+       "last_message": null,
+       "created_at": "2026-12-01T08:00:00.123456+00:00",
+       "updated_at": "2026-12-01T08:00:00.123456+00:00"
+      },
+      "queued": true,
+      "created": true,
+      "message": "整理记录 #51 已进入 AI 队列"
+     }
+    },
+    {
+     "error": {
+      "type": "TransferAiQueueConflictError",
+      "message": "条目未处于认领状态，请重新认领"
+     }
+    },
+    {
+     "result": {
+      "id": 1,
+      "history_id": 51,
+      "task_id": null,
+      "settlement_revision": null,
+      "status": "claimed",
+      "origin": "auto",
+      "attempts": 0,
+      "claim_owner": "agent",
+      "claim_expires_at": "2026-12-01T08:15:00.123456+00:00",
+      "last_action": null,
+      "last_message": null,
+      "created_at": "2026-12-01T08:00:00.123456+00:00",
+      "updated_at": "2026-12-01T08:00:00.123456+00:00",
+      "max_attempts": 3,
+      "history": {
+       "id": 51,
+       "transfer_task_id": null,
+       "transfer_settlement_revision": null,
+       "title": "Queue Show",
+       "year": "2026",
+       "type": "电视剧",
+       "category": null,
+       "seasons": "S01",
+       "episodes": "E51",
+       "media_source": null,
+       "media_id": null,
+       "src": "/downloads/Show.S01E51.mkv",
+       "src_storage": "local",
+       "dest": null,
+       "dest_storage": null,
+       "mode": "link",
+       "downloader": "qbittorrent",
+       "download_hash": "abcdef0123456789",
+       "errmsg": "未识别到媒体信息",
+       "failure_stage": "recognition",
+       "retry_count": 0,
+       "auto_paused": false,
+       "date": "2026-12-01 16:00:00"
+      },
+      "remaining_retry_budget": 3,
+      "claim_token": "claim-token-00000000000000000001"
+     }
+    },
+    {
+     "error": {
+      "type": "TransferAiQueueConflictError",
+      "message": "租约令牌无效或租约已被他人接管，请重新认领"
+     }
+    },
+    {
+     "error": {
+      "type": "TransferAiQueueConflictError",
+      "message": "replan 动作需要提供 settlement_revision、media_source、media_id 与 media_type"
+     }
+    },
+    {
+     "error": {
+      "type": "TransferAiQueueConflictError",
+      "message": "旧整理历史没有持久任务，不能自动重新规划，请改用 manual"
+     }
+    },
+    {
+     "result": null
+    },
+    {
+     "result": {
+      "item": {
+       "id": 1,
+       "history_id": 51,
+       "task_id": null,
+       "settlement_revision": null,
+       "status": "declined",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": "skip",
+       "last_message": "不是影视文件 \"引号\"",
+       "created_at": "2026-12-01T08:00:00.123456+00:00",
+       "updated_at": "2026-12-01T08:00:03.123456+00:00"
+      },
+      "action": "skip",
+      "accepted": true,
+      "message": "不是影视文件 \"引号\""
+     }
+    },
+    {
+     "result": null
+    },
+    {
+     "result": {
+      "accepted": true,
+      "action": "skip",
+      "item": {
+       "attempts": 0,
+       "claim_expires_at": null,
+       "claim_owner": null,
+       "created_at": "2026-12-01T08:00:00.123456+00:00",
+       "history_id": 51,
+       "id": 1,
+       "last_action": "skip",
+       "last_message": "不是影视文件 \"引号\"",
+       "origin": "auto",
+       "settlement_revision": null,
+       "status": "declined",
+       "task_id": null,
+       "updated_at": "2026-12-01T08:00:03.123456+00:00"
+      },
+      "message": "不是影视文件 \"引号\"",
+      "replayed": true
+     }
+    },
+    {
+     "error": {
+      "type": "TransferAiQueueConflictError",
+      "message": "条目未处于认领状态，请重新认领"
+     }
+    },
+    {
+     "result": {
+      "item": {
+       "id": 2,
+       "history_id": 52,
+       "task_id": null,
+       "settlement_revision": null,
+       "status": "pending",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": null,
+       "last_message": null,
+       "created_at": "2026-12-01T08:00:06.123456+00:00",
+       "updated_at": "2026-12-01T08:00:06.123456+00:00"
+      },
+      "queued": true,
+      "created": true,
+      "message": "整理记录 #52 已进入 AI 队列"
+     }
+    },
+    {
+     "result": {
+      "id": 2,
+      "history_id": 52,
+      "task_id": null,
+      "settlement_revision": null,
+      "status": "claimed",
+      "origin": "auto",
+      "attempts": 0,
+      "claim_owner": "agent",
+      "claim_expires_at": "2026-12-01T08:15:06.123456+00:00",
+      "last_action": null,
+      "last_message": null,
+      "created_at": "2026-12-01T08:00:06.123456+00:00",
+      "updated_at": "2026-12-01T08:00:06.123456+00:00",
+      "max_attempts": 3,
+      "history": {
+       "id": 52,
+       "transfer_task_id": null,
+       "transfer_settlement_revision": null,
+       "title": "Queue Show",
+       "year": "2026",
+       "type": "电视剧",
+       "category": null,
+       "seasons": "S01",
+       "episodes": "E52",
+       "media_source": null,
+       "media_id": null,
+       "src": "/downloads/Show.S01E52.mkv",
+       "src_storage": "local",
+       "dest": null,
+       "dest_storage": null,
+       "mode": "link",
+       "downloader": "qbittorrent",
+       "download_hash": "abcdef0123456789",
+       "errmsg": "未识别到媒体信息",
+       "failure_stage": "recognition",
+       "retry_count": 0,
+       "auto_paused": false,
+       "date": "2026-12-01 16:00:00"
+      },
+      "remaining_retry_budget": 3,
+      "claim_token": "claim-token-00000000000000000002"
+     }
+    },
+    {
+     "result": {
+      "item": {
+       "id": 2,
+       "history_id": 52,
+       "task_id": null,
+       "settlement_revision": null,
+       "status": "manual_review",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": "manual",
+       "last_message": "外部 Agent 请求人工复核",
+       "created_at": "2026-12-01T08:00:06.123456+00:00",
+       "updated_at": "2026-12-01T08:00:06.123456+00:00"
+      },
+      "action": "manual",
+      "accepted": true,
+      "message": "外部 Agent 请求人工复核"
+     }
+    },
+    {
+     "result": {
+      "accepted": true,
+      "action": "manual",
+      "item": {
+       "attempts": 0,
+       "claim_expires_at": null,
+       "claim_owner": null,
+       "created_at": "2026-12-01T08:00:06.123456+00:00",
+       "history_id": 52,
+       "id": 2,
+       "last_action": "manual",
+       "last_message": "外部 Agent 请求人工复核",
+       "origin": "auto",
+       "settlement_revision": null,
+       "status": "manual_review",
+       "task_id": null,
+       "updated_at": "2026-12-01T08:00:06.123456+00:00"
+      },
+      "message": "外部 Agent 请求人工复核",
+      "replayed": true
+     }
+    },
+    {
+     "result": {
+      "item": {
+       "id": 2,
+       "history_id": 52,
+       "task_id": null,
+       "settlement_revision": null,
+       "status": "manual_review",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": "manual",
+       "last_message": "外部 Agent 请求人工复核",
+       "created_at": "2026-12-01T08:00:06.123456+00:00",
+       "updated_at": "2026-12-01T08:00:06.123456+00:00"
+      },
+      "queued": false,
+      "created": false,
+      "message": "整理记录 #52 已转人工复核"
+     }
+    },
+    {
+     "result": {
+      "item": {
+       "id": 1,
+       "history_id": 51,
+       "task_id": null,
+       "settlement_revision": null,
+       "status": "declined",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": "skip",
+       "last_message": "不是影视文件 \"引号\"",
+       "created_at": "2026-12-01T08:00:00.123456+00:00",
+       "updated_at": "2026-12-01T08:00:03.123456+00:00"
+      },
+      "queued": false,
+      "created": false,
+      "message": "整理记录 #51 已由 AI 队列处理（declined）"
+     }
+    },
+    {
+     "result": null
+    },
+    {
+     "result": {
+      "item": {
+       "id": 2,
+       "history_id": 52,
+       "task_id": null,
+       "settlement_revision": null,
+       "status": "pending",
+       "origin": "manual",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": "manual",
+       "last_message": "外部 Agent 请求人工复核",
+       "created_at": "2026-12-01T08:00:06.123456+00:00",
+       "updated_at": "2026-12-01T08:00:07.123456+00:00"
+      },
+      "queued": true,
+      "created": true,
+      "message": "整理记录 #52 已进入 AI 队列"
+     }
+    }
+   ],
+   "tokens": [
+    "claim-token-00000000000000000001",
+    "claim-token-00000000000000000002"
+   ],
+   "transferaiqueue": [
+    {
+     "id": 1,
+     "history_id": 51,
+     "task_id": null,
+     "settlement_revision": null,
+     "status": "declined",
+     "origin": "auto",
+     "attempts": 0,
+     "claim_owner": null,
+     "claim_token": null,
+     "claim_expires_at": null,
+     "last_action": "skip",
+     "last_message": "不是影视文件 \"引号\"",
+     "idempotency_key": "k1",
+     "resolution": "{\"accepted\": true, \"action\": \"skip\", \"item\": {\"attempts\": 0, \"claim_expires_at\": null, \"claim_owner\": null, \"created_at\": \"2026-12-01T08:00:00.123456+00:00\", \"history_id\": 51, \"id\": 1, \"last_action\": \"skip\", \"last_message\": \"不是影视文件 \\\"引号\\\"\", \"origin\": \"auto\", \"settlement_revision\": null, \"status\": \"declined\", \"task_id\": null, \"updated_at\": \"2026-12-01T08:00:03.123456+00:00\"}, \"message\": \"不是影视文件 \\\"引号\\\"\"}",
+     "created_at": "2026-12-01T08:00:00.123456+00:00",
+     "updated_at": "2026-12-01T08:00:03.123456+00:00"
+    },
+    {
+     "id": 2,
+     "history_id": 52,
+     "task_id": null,
+     "settlement_revision": null,
+     "status": "pending",
+     "origin": "manual",
+     "attempts": 0,
+     "claim_owner": null,
+     "claim_token": null,
+     "claim_expires_at": null,
+     "last_action": "manual",
+     "last_message": "外部 Agent 请求人工复核",
+     "idempotency_key": null,
+     "resolution": null,
+     "created_at": "2026-12-01T08:00:06.123456+00:00",
+     "updated_at": "2026-12-01T08:00:07.123456+00:00"
+    }
+   ],
+   "outboxmessage": [
+    {
+     "id": 1,
+     "event_key": "webhook:transfer.ai_queue.enqueued:1:None:2026-12-01T08:00:00.123456+00:00",
+     "topic": "webhook.delivery",
+     "payload_version": 1,
+     "payload": "{\"event\": \"transfer.ai_queue.enqueued\", \"delivery_id\": \"transfer.ai_queue.enqueued:1:None:2026-12-01T08:00:00.123456+00:00\", \"occurred_at\": \"2026-12-01T08:00:00.123456+00:00\", \"data\": {\"id\": 1, \"history_id\": 51, \"task_id\": null, \"settlement_revision\": null, \"status\": \"pending\", \"origin\": \"auto\", \"attempts\": 0, \"claim_owner\": null, \"claim_expires_at\": null, \"last_action\": null, \"last_message\": null, \"created_at\": \"2026-12-01T08:00:00.123456+00:00\", \"updated_at\": \"2026-12-01T08:00:00.123456+00:00\", \"max_attempts\": 3, \"history\": {\"id\": 51, \"transfer_task_id\": null, \"transfer_settlement_revision\": null, \"title\": \"Queue Show\", \"year\": \"2026\", \"type\": \"\\u7535\\u89c6\\u5267\", \"category\": null, \"seasons\": \"S01\", \"episodes\": \"E51\", \"media_source\": null, \"media_id\": null, \"src\": \"/downloads/Show.S01E51.mkv\", \"src_storage\": \"local\", \"dest\": null, \"dest_storage\": null, \"mode\": \"link\", \"downloader\": \"qbittorrent\", \"download_hash\": \"abcdef0123456789\", \"errmsg\": \"\\u672a\\u8bc6\\u522b\\u5230\\u5a92\\u4f53\\u4fe1\\u606f\", \"failure_stage\": \"recognition\", \"retry_count\": 0, \"auto_paused\": false, \"date\": \"2026-12-01 16:00:00\"}, \"remaining_retry_budget\": 3}, \"idempotency_key\": \"webhook:transfer.ai_queue.enqueued:1:None:2026-12-01T08:00:00.123456+00:00\"}",
+     "status": "pending",
+     "attempt": 0,
+     "next_retry_at": "2026-12-01T08:00:00.123456+00:00",
+     "lease_until": null,
+     "last_error": null,
+     "created_at": "2026-12-01T08:00:00.123456+00:00",
+     "completed_at": null
+    },
+    {
+     "id": 2,
+     "event_key": "webhook:transfer.ai_queue.enqueued:2:None:2026-12-01T08:00:06.123456+00:00",
+     "topic": "webhook.delivery",
+     "payload_version": 1,
+     "payload": "{\"event\": \"transfer.ai_queue.enqueued\", \"delivery_id\": \"transfer.ai_queue.enqueued:2:None:2026-12-01T08:00:06.123456+00:00\", \"occurred_at\": \"2026-12-01T08:00:06.123456+00:00\", \"data\": {\"id\": 2, \"history_id\": 52, \"task_id\": null, \"settlement_revision\": null, \"status\": \"pending\", \"origin\": \"auto\", \"attempts\": 0, \"claim_owner\": null, \"claim_expires_at\": null, \"last_action\": null, \"last_message\": null, \"created_at\": \"2026-12-01T08:00:06.123456+00:00\", \"updated_at\": \"2026-12-01T08:00:06.123456+00:00\", \"max_attempts\": 3, \"history\": {\"id\": 52, \"transfer_task_id\": null, \"transfer_settlement_revision\": null, \"title\": \"Queue Show\", \"year\": \"2026\", \"type\": \"\\u7535\\u89c6\\u5267\", \"category\": null, \"seasons\": \"S01\", \"episodes\": \"E52\", \"media_source\": null, \"media_id\": null, \"src\": \"/downloads/Show.S01E52.mkv\", \"src_storage\": \"local\", \"dest\": null, \"dest_storage\": null, \"mode\": \"link\", \"downloader\": \"qbittorrent\", \"download_hash\": \"abcdef0123456789\", \"errmsg\": \"\\u672a\\u8bc6\\u522b\\u5230\\u5a92\\u4f53\\u4fe1\\u606f\", \"failure_stage\": \"recognition\", \"retry_count\": 0, \"auto_paused\": false, \"date\": \"2026-12-01 16:00:00\"}, \"remaining_retry_budget\": 3}, \"idempotency_key\": \"webhook:transfer.ai_queue.enqueued:2:None:2026-12-01T08:00:06.123456+00:00\"}",
+     "status": "pending",
+     "attempt": 0,
+     "next_retry_at": "2026-12-01T08:00:06.123456+00:00",
+     "lease_until": null,
+     "last_error": null,
+     "created_at": "2026-12-01T08:00:06.123456+00:00",
+     "completed_at": null
+    },
+    {
+     "id": 3,
+     "event_key": "webhook:transfer.ai_queue.manual_review:2:None:2026-12-01T08:00:06.123456+00:00",
+     "topic": "webhook.delivery",
+     "payload_version": 1,
+     "payload": "{\"event\": \"transfer.ai_queue.manual_review\", \"delivery_id\": \"transfer.ai_queue.manual_review:2:None:2026-12-01T08:00:06.123456+00:00\", \"occurred_at\": \"2026-12-01T08:00:06.123456+00:00\", \"data\": {\"id\": 2, \"history_id\": 52, \"task_id\": null, \"settlement_revision\": null, \"status\": \"manual_review\", \"origin\": \"auto\", \"attempts\": 0, \"claim_owner\": null, \"claim_expires_at\": null, \"last_action\": \"manual\", \"last_message\": \"\\u5916\\u90e8 Agent \\u8bf7\\u6c42\\u4eba\\u5de5\\u590d\\u6838\", \"created_at\": \"2026-12-01T08:00:06.123456+00:00\", \"updated_at\": \"2026-12-01T08:00:06.123456+00:00\", \"max_attempts\": 3, \"history\": {\"id\": 52, \"transfer_task_id\": null, \"transfer_settlement_revision\": null, \"title\": \"Queue Show\", \"year\": \"2026\", \"type\": \"\\u7535\\u89c6\\u5267\", \"category\": null, \"seasons\": \"S01\", \"episodes\": \"E52\", \"media_source\": null, \"media_id\": null, \"src\": \"/downloads/Show.S01E52.mkv\", \"src_storage\": \"local\", \"dest\": null, \"dest_storage\": null, \"mode\": \"link\", \"downloader\": \"qbittorrent\", \"download_hash\": \"abcdef0123456789\", \"errmsg\": \"\\u672a\\u8bc6\\u522b\\u5230\\u5a92\\u4f53\\u4fe1\\u606f\", \"failure_stage\": \"recognition\", \"retry_count\": 0, \"auto_paused\": false, \"date\": \"2026-12-01 16:00:00\"}, \"remaining_retry_budget\": 3}, \"idempotency_key\": \"webhook:transfer.ai_queue.manual_review:2:None:2026-12-01T08:00:06.123456+00:00\"}",
+     "status": "pending",
+     "attempt": 0,
+     "next_retry_at": "2026-12-01T08:00:06.123456+00:00",
+     "lease_until": null,
+     "last_error": null,
+     "created_at": "2026-12-01T08:00:06.123456+00:00",
+     "completed_at": null
+    },
+    {
+     "id": 4,
+     "event_key": "webhook:transfer.ai_queue.enqueued:2:None:2026-12-01T08:00:07.123456+00:00",
+     "topic": "webhook.delivery",
+     "payload_version": 1,
+     "payload": "{\"event\": \"transfer.ai_queue.enqueued\", \"delivery_id\": \"transfer.ai_queue.enqueued:2:None:2026-12-01T08:00:07.123456+00:00\", \"occurred_at\": \"2026-12-01T08:00:07.123456+00:00\", \"data\": {\"id\": 2, \"history_id\": 52, \"task_id\": null, \"settlement_revision\": null, \"status\": \"pending\", \"origin\": \"manual\", \"attempts\": 0, \"claim_owner\": null, \"claim_expires_at\": null, \"last_action\": \"manual\", \"last_message\": \"\\u5916\\u90e8 Agent \\u8bf7\\u6c42\\u4eba\\u5de5\\u590d\\u6838\", \"created_at\": \"2026-12-01T08:00:06.123456+00:00\", \"updated_at\": \"2026-12-01T08:00:07.123456+00:00\", \"max_attempts\": 3, \"history\": {\"id\": 52, \"transfer_task_id\": null, \"transfer_settlement_revision\": null, \"title\": \"Queue Show\", \"year\": \"2026\", \"type\": \"\\u7535\\u89c6\\u5267\", \"category\": null, \"seasons\": \"S01\", \"episodes\": \"E52\", \"media_source\": null, \"media_id\": null, \"src\": \"/downloads/Show.S01E52.mkv\", \"src_storage\": \"local\", \"dest\": null, \"dest_storage\": null, \"mode\": \"link\", \"downloader\": \"qbittorrent\", \"download_hash\": \"abcdef0123456789\", \"errmsg\": \"\\u672a\\u8bc6\\u522b\\u5230\\u5a92\\u4f53\\u4fe1\\u606f\", \"failure_stage\": \"recognition\", \"retry_count\": 0, \"auto_paused\": false, \"date\": \"2026-12-01 16:00:00\"}, \"remaining_retry_budget\": 3}, \"idempotency_key\": \"webhook:transfer.ai_queue.enqueued:2:None:2026-12-01T08:00:07.123456+00:00\"}",
+     "status": "pending",
+     "attempt": 0,
+     "next_retry_at": "2026-12-01T08:00:07.123456+00:00",
+     "lease_until": null,
+     "last_error": null,
+     "created_at": "2026-12-01T08:00:07.123456+00:00",
+     "completed_at": null
+    }
+   ]
+  },
+  {
+   "name": "resolve_replan_outcomes",
+   "settings": {
+    "max_failed_retries": 2,
+    "webhook": true
+   },
+   "histories": [
+    {
+     "id": 11,
+     "transfer_task_id": "task-a",
+     "transfer_settlement_revision": 4,
+     "src": "/downloads/Show.S01E11.mkv",
+     "src_storage": "local",
+     "dest": null,
+     "dest_storage": null,
+     "mode": "link",
+     "type": "电视剧",
+     "category": null,
+     "title": "Queue Show",
+     "year": "2026",
+     "media_source": null,
+     "media_id": null,
+     "seasons": "S01",
+     "episodes": "E11",
+     "downloader": "qbittorrent",
+     "download_hash": "abcdef0123456789",
+     "status": false,
+     "errmsg": "未识别到媒体信息",
+     "failure_stage": "recognition",
+     "recovery_action": null,
+     "retry_count": 0,
+     "auto_paused": false,
+     "date": "2026-12-01 16:00:00"
+    }
+   ],
+   "snapshots": {
+    "task-a": {
+     "terminal_history_id": 11,
+     "state": "failed"
+    }
+   },
+   "grant": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "replan": [
+    {
+     "accepted": true,
+     "message": "已提交重新规划"
+    },
+    {
+     "accepted": false,
+     "message": "整理任务状态已变化，请刷新后重试"
+    },
+    {
+     "raise": "ValueError",
+     "message": "电影识别修正不能指定季集"
+    },
+    {
+     "accepted": true,
+     "message": ""
+    }
+   ],
+   "ops": [
+    {
+     "op": "enqueue",
+     "history_id": 11
+    },
+    {
+     "op": "claim",
+     "history_id": 11,
+     "owner": "agent"
+    },
+    {
+     "op": "resolve",
+     "history_id": 11,
+     "claim_token": {
+      "token": 1
+     },
+     "idempotency_key": "stale",
+     "action": "replan",
+     "replan": {
+      "settlement_revision": 3,
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "media_type": "tv",
+      "season": 1,
+      "episode": 2
+     }
+    },
+    {
+     "op": "resolve",
+     "history_id": 11,
+     "claim_token": {
+      "token": 1
+     },
+     "idempotency_key": "r1",
+     "action": "replan",
+     "replan": {
+      "settlement_revision": 4,
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "media_type": "tv",
+      "season": 1,
+      "episode": 2
+     }
+    },
+    {
+     "op": "sql",
+     "sql": "UPDATE transferhistory SET transfer_settlement_revision = 5 WHERE id = 11"
+    },
+    {
+     "op": "advance",
+     "seconds": 5
+    },
+    {
+     "op": "enqueue",
+     "history_id": 11
+    },
+    {
+     "op": "claim",
+     "history_id": 11,
+     "owner": "agent"
+    },
+    {
+     "op": "resolve",
+     "history_id": 11,
+     "claim_token": {
+      "token": 2
+     },
+     "idempotency_key": "r2",
+     "action": "replan",
+     "note": "核实为第二季",
+     "replan": {
+      "settlement_revision": 5,
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "media_type": "tv",
+      "season": 1,
+      "episode": 2
+     }
+    },
+    {
+     "op": "claim",
+     "history_id": 11,
+     "owner": "agent"
+    },
+    {
+     "op": "resolve",
+     "history_id": 11,
+     "claim_token": {
+      "token": 3
+     },
+     "idempotency_key": "r3",
+     "action": "replan",
+     "replan": {
+      "settlement_revision": 5,
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "media_type": "movie",
+      "season": 1,
+      "episode": 2
+     }
+    },
+    {
+     "op": "list",
+     "statuses": [
+      "all"
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "result": {
+      "item": {
+       "id": 1,
+       "history_id": 11,
+       "task_id": "task-a",
+       "settlement_revision": 4,
+       "status": "pending",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": null,
+       "last_message": null,
+       "created_at": "2026-12-01T08:00:00.123456+00:00",
+       "updated_at": "2026-12-01T08:00:00.123456+00:00"
+      },
+      "queued": true,
+      "created": true,
+      "message": "整理记录 #11 已进入 AI 队列"
+     },
+     "calls": [
+      {
+       "get_snapshot": {
+        "task_id": "task-a"
+       }
+      }
+     ]
+    },
+    {
+     "result": {
+      "id": 1,
+      "history_id": 11,
+      "task_id": "task-a",
+      "settlement_revision": 4,
+      "status": "claimed",
+      "origin": "auto",
+      "attempts": 0,
+      "claim_owner": "agent",
+      "claim_expires_at": "2026-12-01T08:15:00.123456+00:00",
+      "last_action": null,
+      "last_message": null,
+      "created_at": "2026-12-01T08:00:00.123456+00:00",
+      "updated_at": "2026-12-01T08:00:00.123456+00:00",
+      "max_attempts": 2,
+      "history": {
+       "id": 11,
+       "transfer_task_id": "task-a",
+       "transfer_settlement_revision": 4,
+       "title": "Queue Show",
+       "year": "2026",
+       "type": "电视剧",
+       "category": null,
+       "seasons": "S01",
+       "episodes": "E11",
+       "media_source": null,
+       "media_id": null,
+       "src": "/downloads/Show.S01E11.mkv",
+       "src_storage": "local",
+       "dest": null,
+       "dest_storage": null,
+       "mode": "link",
+       "downloader": "qbittorrent",
+       "download_hash": "abcdef0123456789",
+       "errmsg": "未识别到媒体信息",
+       "failure_stage": "recognition",
+       "retry_count": 0,
+       "auto_paused": false,
+       "date": "2026-12-01 16:00:00"
+      },
+      "remaining_retry_budget": 2,
+      "claim_token": "claim-token-00000000000000000001"
+     },
+     "calls": [
+      {
+       "get_snapshot": {
+        "task_id": "task-a"
+       }
+      },
+      {
+       "grant": {
+        "history_id": 11,
+        "task_id": "task-a",
+        "settlement_revision": 4
+       }
+      }
+     ]
+    },
+    {
+     "error": {
+      "type": "TransferAiQueueConflictError",
+      "message": "整理历史结算版本已变化，请重新认领"
+     }
+    },
+    {
+     "result": {
+      "item": {
+       "id": 1,
+       "history_id": 11,
+       "task_id": "task-a",
+       "settlement_revision": 4,
+       "status": "resolved",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": "replan",
+       "last_message": "已提交重新规划",
+       "created_at": "2026-12-01T08:00:00.123456+00:00",
+       "updated_at": "2026-12-01T08:00:00.123456+00:00"
+      },
+      "action": "replan",
+      "accepted": true,
+      "message": "已提交重新规划"
+     },
+     "calls": [
+      {
+       "replan": {
+        "history_id": 11,
+        "task_id": "task-a",
+        "settlement_revision": 4,
+        "media_source": "themoviedb",
+        "media_id": "100",
+        "media_type": "tv",
+        "season": 1,
+        "episode": 2,
+        "requested_by": "transfer_ai_queue"
+       }
+      }
+     ]
+    },
+    {
+     "result": null
+    },
+    {
+     "result": null
+    },
+    {
+     "result": {
+      "item": {
+       "id": 1,
+       "history_id": 11,
+       "task_id": "task-a",
+       "settlement_revision": 5,
+       "status": "pending",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": "replan",
+       "last_message": "已提交重新规划",
+       "created_at": "2026-12-01T08:00:00.123456+00:00",
+       "updated_at": "2026-12-01T08:00:05.123456+00:00"
+      },
+      "queued": true,
+      "created": true,
+      "message": "整理记录 #11 已进入 AI 队列"
+     },
+     "calls": [
+      {
+       "get_snapshot": {
+        "task_id": "task-a"
+       }
+      }
+     ]
+    },
+    {
+     "result": {
+      "id": 1,
+      "history_id": 11,
+      "task_id": "task-a",
+      "settlement_revision": 5,
+      "status": "claimed",
+      "origin": "auto",
+      "attempts": 0,
+      "claim_owner": "agent",
+      "claim_expires_at": "2026-12-01T08:15:05.123456+00:00",
+      "last_action": "replan",
+      "last_message": "已提交重新规划",
+      "created_at": "2026-12-01T08:00:00.123456+00:00",
+      "updated_at": "2026-12-01T08:00:05.123456+00:00",
+      "max_attempts": 2,
+      "history": {
+       "id": 11,
+       "transfer_task_id": "task-a",
+       "transfer_settlement_revision": 5,
+       "title": "Queue Show",
+       "year": "2026",
+       "type": "电视剧",
+       "category": null,
+       "seasons": "S01",
+       "episodes": "E11",
+       "media_source": null,
+       "media_id": null,
+       "src": "/downloads/Show.S01E11.mkv",
+       "src_storage": "local",
+       "dest": null,
+       "dest_storage": null,
+       "mode": "link",
+       "downloader": "qbittorrent",
+       "download_hash": "abcdef0123456789",
+       "errmsg": "未识别到媒体信息",
+       "failure_stage": "recognition",
+       "retry_count": 0,
+       "auto_paused": false,
+       "date": "2026-12-01 16:00:00"
+      },
+      "remaining_retry_budget": 2,
+      "claim_token": "claim-token-00000000000000000002"
+     },
+     "calls": [
+      {
+       "get_snapshot": {
+        "task_id": "task-a"
+       }
+      },
+      {
+       "grant": {
+        "history_id": 11,
+        "task_id": "task-a",
+        "settlement_revision": 5
+       }
+      }
+     ]
+    },
+    {
+     "result": {
+      "item": {
+       "id": 1,
+       "history_id": 11,
+       "task_id": "task-a",
+       "settlement_revision": 5,
+       "status": "pending",
+       "origin": "auto",
+       "attempts": 1,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": "replan",
+       "last_message": "重新规划被拒绝：整理任务状态已变化，请刷新后重试",
+       "created_at": "2026-12-01T08:00:00.123456+00:00",
+       "updated_at": "2026-12-01T08:00:05.123456+00:00"
+      },
+      "action": "replan",
+      "accepted": false,
+      "message": "重新规划被拒绝：整理任务状态已变化，请刷新后重试"
+     },
+     "calls": [
+      {
+       "replan": {
+        "history_id": 11,
+        "task_id": "task-a",
+        "settlement_revision": 5,
+        "media_source": "themoviedb",
+        "media_id": "100",
+        "media_type": "tv",
+        "season": 1,
+        "episode": 2,
+        "requested_by": "transfer_ai_queue"
+       }
+      }
+     ]
+    },
+    {
+     "result": {
+      "id": 1,
+      "history_id": 11,
+      "task_id": "task-a",
+      "settlement_revision": 5,
+      "status": "claimed",
+      "origin": "auto",
+      "attempts": 1,
+      "claim_owner": "agent",
+      "claim_expires_at": "2026-12-01T08:15:05.123456+00:00",
+      "last_action": "replan",
+      "last_message": "重新规划被拒绝：整理任务状态已变化，请刷新后重试",
+      "created_at": "2026-12-01T08:00:00.123456+00:00",
+      "updated_at": "2026-12-01T08:00:05.123456+00:00",
+      "max_attempts": 2,
+      "history": {
+       "id": 11,
+       "transfer_task_id": "task-a",
+       "transfer_settlement_revision": 5,
+       "title": "Queue Show",
+       "year": "2026",
+       "type": "电视剧",
+       "category": null,
+       "seasons": "S01",
+       "episodes": "E11",
+       "media_source": null,
+       "media_id": null,
+       "src": "/downloads/Show.S01E11.mkv",
+       "src_storage": "local",
+       "dest": null,
+       "dest_storage": null,
+       "mode": "link",
+       "downloader": "qbittorrent",
+       "download_hash": "abcdef0123456789",
+       "errmsg": "未识别到媒体信息",
+       "failure_stage": "recognition",
+       "retry_count": 0,
+       "auto_paused": false,
+       "date": "2026-12-01 16:00:00"
+      },
+      "remaining_retry_budget": 2,
+      "claim_token": "claim-token-00000000000000000003"
+     },
+     "calls": [
+      {
+       "get_snapshot": {
+        "task_id": "task-a"
+       }
+      },
+      {
+       "grant": {
+        "history_id": 11,
+        "task_id": "task-a",
+        "settlement_revision": 5
+       }
+      }
+     ]
+    },
+    {
+     "result": {
+      "item": {
+       "id": 1,
+       "history_id": 11,
+       "task_id": "task-a",
+       "settlement_revision": 5,
+       "status": "manual_review",
+       "origin": "auto",
+       "attempts": 2,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": "replan",
+       "last_message": "重新规划被拒绝且处理次数已达上限：电影识别修正不能指定季集",
+       "created_at": "2026-12-01T08:00:00.123456+00:00",
+       "updated_at": "2026-12-01T08:00:05.123456+00:00"
+      },
+      "action": "replan",
+      "accepted": false,
+      "message": "重新规划被拒绝且处理次数已达上限：电影识别修正不能指定季集"
+     },
+     "calls": [
+      {
+       "replan": {
+        "history_id": 11,
+        "task_id": "task-a",
+        "settlement_revision": 5,
+        "media_source": "themoviedb",
+        "media_id": "100",
+        "media_type": "movie",
+        "season": 1,
+        "episode": 2,
+        "requested_by": "transfer_ai_queue"
+       }
+      }
+     ]
+    },
+    {
+     "result": [
+      {
+       "id": 1,
+       "history_id": 11,
+       "task_id": "task-a",
+       "settlement_revision": 5,
+       "status": "manual_review",
+       "origin": "auto",
+       "attempts": 2,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": "replan",
+       "last_message": "重新规划被拒绝且处理次数已达上限：电影识别修正不能指定季集",
+       "created_at": "2026-12-01T08:00:00.123456+00:00",
+       "updated_at": "2026-12-01T08:00:05.123456+00:00",
+       "max_attempts": 2,
+       "history": {
+        "id": 11,
+        "transfer_task_id": "task-a",
+        "transfer_settlement_revision": 5,
+        "title": "Queue Show",
+        "year": "2026",
+        "type": "电视剧",
+        "category": null,
+        "seasons": "S01",
+        "episodes": "E11",
+        "media_source": null,
+        "media_id": null,
+        "src": "/downloads/Show.S01E11.mkv",
+        "src_storage": "local",
+        "dest": null,
+        "dest_storage": null,
+        "mode": "link",
+        "downloader": "qbittorrent",
+        "download_hash": "abcdef0123456789",
+        "errmsg": "未识别到媒体信息",
+        "failure_stage": "recognition",
+        "retry_count": 0,
+        "auto_paused": false,
+        "date": "2026-12-01 16:00:00"
+       },
+       "remaining_retry_budget": 2
+      }
+     ]
+    }
+   ],
+   "tokens": [
+    "claim-token-00000000000000000001",
+    "claim-token-00000000000000000002",
+    "claim-token-00000000000000000003"
+   ],
+   "transferaiqueue": [
+    {
+     "id": 1,
+     "history_id": 11,
+     "task_id": "task-a",
+     "settlement_revision": 5,
+     "status": "manual_review",
+     "origin": "auto",
+     "attempts": 2,
+     "claim_owner": null,
+     "claim_token": null,
+     "claim_expires_at": null,
+     "last_action": "replan",
+     "last_message": "重新规划被拒绝且处理次数已达上限：电影识别修正不能指定季集",
+     "idempotency_key": "r3",
+     "resolution": "{\"accepted\": false, \"action\": \"replan\", \"item\": {\"attempts\": 2, \"claim_expires_at\": null, \"claim_owner\": null, \"created_at\": \"2026-12-01T08:00:00.123456+00:00\", \"history_id\": 11, \"id\": 1, \"last_action\": \"replan\", \"last_message\": \"重新规划被拒绝且处理次数已达上限：电影识别修正不能指定季集\", \"origin\": \"auto\", \"settlement_revision\": 5, \"status\": \"manual_review\", \"task_id\": \"task-a\", \"updated_at\": \"2026-12-01T08:00:05.123456+00:00\"}, \"message\": \"重新规划被拒绝且处理次数已达上限：电影识别修正不能指定季集\"}",
+     "created_at": "2026-12-01T08:00:00.123456+00:00",
+     "updated_at": "2026-12-01T08:00:05.123456+00:00"
+    }
+   ],
+   "outboxmessage": [
+    {
+     "id": 1,
+     "event_key": "webhook:transfer.ai_queue.enqueued:1:4:2026-12-01T08:00:00.123456+00:00",
+     "topic": "webhook.delivery",
+     "payload_version": 1,
+     "payload": "{\"event\": \"transfer.ai_queue.enqueued\", \"delivery_id\": \"transfer.ai_queue.enqueued:1:4:2026-12-01T08:00:00.123456+00:00\", \"occurred_at\": \"2026-12-01T08:00:00.123456+00:00\", \"data\": {\"id\": 1, \"history_id\": 11, \"task_id\": \"task-a\", \"settlement_revision\": 4, \"status\": \"pending\", \"origin\": \"auto\", \"attempts\": 0, \"claim_owner\": null, \"claim_expires_at\": null, \"last_action\": null, \"last_message\": null, \"created_at\": \"2026-12-01T08:00:00.123456+00:00\", \"updated_at\": \"2026-12-01T08:00:00.123456+00:00\", \"max_attempts\": 2, \"history\": {\"id\": 11, \"transfer_task_id\": \"task-a\", \"transfer_settlement_revision\": 4, \"title\": \"Queue Show\", \"year\": \"2026\", \"type\": \"\\u7535\\u89c6\\u5267\", \"category\": null, \"seasons\": \"S01\", \"episodes\": \"E11\", \"media_source\": null, \"media_id\": null, \"src\": \"/downloads/Show.S01E11.mkv\", \"src_storage\": \"local\", \"dest\": null, \"dest_storage\": null, \"mode\": \"link\", \"downloader\": \"qbittorrent\", \"download_hash\": \"abcdef0123456789\", \"errmsg\": \"\\u672a\\u8bc6\\u522b\\u5230\\u5a92\\u4f53\\u4fe1\\u606f\", \"failure_stage\": \"recognition\", \"retry_count\": 0, \"auto_paused\": false, \"date\": \"2026-12-01 16:00:00\"}, \"remaining_retry_budget\": 2}, \"idempotency_key\": \"webhook:transfer.ai_queue.enqueued:1:4:2026-12-01T08:00:00.123456+00:00\"}",
+     "status": "pending",
+     "attempt": 0,
+     "next_retry_at": "2026-12-01T08:00:00.123456+00:00",
+     "lease_until": null,
+     "last_error": null,
+     "created_at": "2026-12-01T08:00:00.123456+00:00",
+     "completed_at": null
+    },
+    {
+     "id": 2,
+     "event_key": "webhook:transfer.ai_queue.enqueued:1:5:2026-12-01T08:00:05.123456+00:00",
+     "topic": "webhook.delivery",
+     "payload_version": 1,
+     "payload": "{\"event\": \"transfer.ai_queue.enqueued\", \"delivery_id\": \"transfer.ai_queue.enqueued:1:5:2026-12-01T08:00:05.123456+00:00\", \"occurred_at\": \"2026-12-01T08:00:05.123456+00:00\", \"data\": {\"id\": 1, \"history_id\": 11, \"task_id\": \"task-a\", \"settlement_revision\": 5, \"status\": \"pending\", \"origin\": \"auto\", \"attempts\": 0, \"claim_owner\": null, \"claim_expires_at\": null, \"last_action\": \"replan\", \"last_message\": \"\\u5df2\\u63d0\\u4ea4\\u91cd\\u65b0\\u89c4\\u5212\", \"created_at\": \"2026-12-01T08:00:00.123456+00:00\", \"updated_at\": \"2026-12-01T08:00:05.123456+00:00\", \"max_attempts\": 2, \"history\": {\"id\": 11, \"transfer_task_id\": \"task-a\", \"transfer_settlement_revision\": 5, \"title\": \"Queue Show\", \"year\": \"2026\", \"type\": \"\\u7535\\u89c6\\u5267\", \"category\": null, \"seasons\": \"S01\", \"episodes\": \"E11\", \"media_source\": null, \"media_id\": null, \"src\": \"/downloads/Show.S01E11.mkv\", \"src_storage\": \"local\", \"dest\": null, \"dest_storage\": null, \"mode\": \"link\", \"downloader\": \"qbittorrent\", \"download_hash\": \"abcdef0123456789\", \"errmsg\": \"\\u672a\\u8bc6\\u522b\\u5230\\u5a92\\u4f53\\u4fe1\\u606f\", \"failure_stage\": \"recognition\", \"retry_count\": 0, \"auto_paused\": false, \"date\": \"2026-12-01 16:00:00\"}, \"remaining_retry_budget\": 2}, \"idempotency_key\": \"webhook:transfer.ai_queue.enqueued:1:5:2026-12-01T08:00:05.123456+00:00\"}",
+     "status": "pending",
+     "attempt": 0,
+     "next_retry_at": "2026-12-01T08:00:05.123456+00:00",
+     "lease_until": null,
+     "last_error": null,
+     "created_at": "2026-12-01T08:00:05.123456+00:00",
+     "completed_at": null
+    },
+    {
+     "id": 3,
+     "event_key": "webhook:transfer.ai_queue.manual_review:1:5:2026-12-01T08:00:05.123456+00:00",
+     "topic": "webhook.delivery",
+     "payload_version": 1,
+     "payload": "{\"event\": \"transfer.ai_queue.manual_review\", \"delivery_id\": \"transfer.ai_queue.manual_review:1:5:2026-12-01T08:00:05.123456+00:00\", \"occurred_at\": \"2026-12-01T08:00:05.123456+00:00\", \"data\": {\"id\": 1, \"history_id\": 11, \"task_id\": \"task-a\", \"settlement_revision\": 5, \"status\": \"manual_review\", \"origin\": \"auto\", \"attempts\": 2, \"claim_owner\": null, \"claim_expires_at\": null, \"last_action\": \"replan\", \"last_message\": \"\\u91cd\\u65b0\\u89c4\\u5212\\u88ab\\u62d2\\u7edd\\u4e14\\u5904\\u7406\\u6b21\\u6570\\u5df2\\u8fbe\\u4e0a\\u9650\\uff1a\\u7535\\u5f71\\u8bc6\\u522b\\u4fee\\u6b63\\u4e0d\\u80fd\\u6307\\u5b9a\\u5b63\\u96c6\", \"created_at\": \"2026-12-01T08:00:00.123456+00:00\", \"updated_at\": \"2026-12-01T08:00:05.123456+00:00\", \"max_attempts\": 2, \"history\": {\"id\": 11, \"transfer_task_id\": \"task-a\", \"transfer_settlement_revision\": 5, \"title\": \"Queue Show\", \"year\": \"2026\", \"type\": \"\\u7535\\u89c6\\u5267\", \"category\": null, \"seasons\": \"S01\", \"episodes\": \"E11\", \"media_source\": null, \"media_id\": null, \"src\": \"/downloads/Show.S01E11.mkv\", \"src_storage\": \"local\", \"dest\": null, \"dest_storage\": null, \"mode\": \"link\", \"downloader\": \"qbittorrent\", \"download_hash\": \"abcdef0123456789\", \"errmsg\": \"\\u672a\\u8bc6\\u522b\\u5230\\u5a92\\u4f53\\u4fe1\\u606f\", \"failure_stage\": \"recognition\", \"retry_count\": 0, \"auto_paused\": false, \"date\": \"2026-12-01 16:00:00\"}, \"remaining_retry_budget\": 2}, \"idempotency_key\": \"webhook:transfer.ai_queue.manual_review:1:5:2026-12-01T08:00:05.123456+00:00\"}",
+     "status": "pending",
+     "attempt": 0,
+     "next_retry_at": "2026-12-01T08:00:05.123456+00:00",
+     "lease_until": null,
+     "last_error": null,
+     "created_at": "2026-12-01T08:00:05.123456+00:00",
+     "completed_at": null
+    }
+   ]
+  },
+  {
+   "name": "resolve_replan_accepted_with_note_and_reactivation",
+   "settings": {
+    "max_failed_retries": 3,
+    "webhook": true
+   },
+   "histories": [
+    {
+     "id": 11,
+     "transfer_task_id": "task-a",
+     "transfer_settlement_revision": 4,
+     "src": "/downloads/Show.S01E11.mkv",
+     "src_storage": "local",
+     "dest": null,
+     "dest_storage": null,
+     "mode": "link",
+     "type": "电视剧",
+     "category": null,
+     "title": "Queue Show",
+     "year": "2026",
+     "media_source": null,
+     "media_id": null,
+     "seasons": "S01",
+     "episodes": "E11",
+     "downloader": "qbittorrent",
+     "download_hash": "abcdef0123456789",
+     "status": false,
+     "errmsg": "未识别到媒体信息",
+     "failure_stage": "recognition",
+     "recovery_action": null,
+     "retry_count": 0,
+     "auto_paused": false,
+     "date": "2026-12-01 16:00:00"
+    },
+    {
+     "id": 62,
+     "transfer_task_id": null,
+     "transfer_settlement_revision": null,
+     "src": "/downloads/Show.S01E62.mkv",
+     "src_storage": "local",
+     "dest": null,
+     "dest_storage": null,
+     "mode": "link",
+     "type": "电视剧",
+     "category": null,
+     "title": "Queue Show",
+     "year": "2026",
+     "media_source": null,
+     "media_id": null,
+     "seasons": "S01",
+     "episodes": "E62",
+     "downloader": "qbittorrent",
+     "download_hash": "abcdef0123456789",
+     "status": false,
+     "errmsg": "未识别到媒体信息",
+     "failure_stage": "recognition",
+     "recovery_action": null,
+     "retry_count": 0,
+     "auto_paused": false,
+     "date": "2026-12-01 16:00:00"
+    }
+   ],
+   "snapshots": {
+    "task-a": {
+     "terminal_history_id": 11,
+     "state": "failed"
+    }
+   },
+   "grant": [
+    true
+   ],
+   "replan": [
+    {
+     "accepted": true,
+     "message": ""
+    }
+   ],
+   "ops": [
+    {
+     "op": "enqueue",
+     "history_id": 11
+    },
+    {
+     "op": "claim",
+     "history_id": 11
+    },
+    {
+     "op": "resolve",
+     "history_id": 11,
+     "claim_token": {
+      "token": 1
+     },
+     "idempotency_key": "ok-1",
+     "action": "replan",
+     "note": null,
+     "replan": {
+      "settlement_revision": 4,
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "media_type": "tv",
+      "season": null,
+      "episode": null
+     }
+    },
+    {
+     "op": "enqueue",
+     "history_id": 11
+    },
+    {
+     "op": "sql",
+     "sql": "UPDATE transferhistory SET transfer_settlement_revision = 6 WHERE id = 11"
+    },
+    {
+     "op": "advance",
+     "seconds": 1
+    },
+    {
+     "op": "enqueue",
+     "history_id": 11
+    },
+    {
+     "op": "enqueue",
+     "history_id": 62
+    },
+    {
+     "op": "claim",
+     "history_id": 62
+    },
+    {
+     "op": "resolve",
+     "history_id": 62,
+     "claim_token": {
+      "token": 2
+     },
+     "idempotency_key": "legacy-1",
+     "action": "replan",
+     "replan": {
+      "settlement_revision": 4,
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "media_type": "tv",
+      "season": 1,
+      "episode": 2
+     }
+    },
+    {
+     "op": "resolve",
+     "history_id": 62,
+     "claim_token": {
+      "token": 2
+     },
+     "idempotency_key": "legacy-2",
+     "action": "skip"
+    },
+    {
+     "op": "sql",
+     "sql": "UPDATE transferhistory SET errmsg = '再次失败' WHERE id = 62"
+    },
+    {
+     "op": "advance",
+     "seconds": 1
+    },
+    {
+     "op": "enqueue",
+     "history_id": 62
+    },
+    {
+     "op": "list",
+     "statuses": [
+      "all"
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "result": {
+      "item": {
+       "id": 1,
+       "history_id": 11,
+       "task_id": "task-a",
+       "settlement_revision": 4,
+       "status": "pending",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": null,
+       "last_message": null,
+       "created_at": "2026-12-01T08:00:00.123456+00:00",
+       "updated_at": "2026-12-01T08:00:00.123456+00:00"
+      },
+      "queued": true,
+      "created": true,
+      "message": "整理记录 #11 已进入 AI 队列"
+     },
+     "calls": [
+      {
+       "get_snapshot": {
+        "task_id": "task-a"
+       }
+      }
+     ]
+    },
+    {
+     "result": {
+      "id": 1,
+      "history_id": 11,
+      "task_id": "task-a",
+      "settlement_revision": 4,
+      "status": "claimed",
+      "origin": "auto",
+      "attempts": 0,
+      "claim_owner": null,
+      "claim_expires_at": "2026-12-01T08:15:00.123456+00:00",
+      "last_action": null,
+      "last_message": null,
+      "created_at": "2026-12-01T08:00:00.123456+00:00",
+      "updated_at": "2026-12-01T08:00:00.123456+00:00",
+      "max_attempts": 3,
+      "history": {
+       "id": 11,
+       "transfer_task_id": "task-a",
+       "transfer_settlement_revision": 4,
+       "title": "Queue Show",
+       "year": "2026",
+       "type": "电视剧",
+       "category": null,
+       "seasons": "S01",
+       "episodes": "E11",
+       "media_source": null,
+       "media_id": null,
+       "src": "/downloads/Show.S01E11.mkv",
+       "src_storage": "local",
+       "dest": null,
+       "dest_storage": null,
+       "mode": "link",
+       "downloader": "qbittorrent",
+       "download_hash": "abcdef0123456789",
+       "errmsg": "未识别到媒体信息",
+       "failure_stage": "recognition",
+       "retry_count": 0,
+       "auto_paused": false,
+       "date": "2026-12-01 16:00:00"
+      },
+      "remaining_retry_budget": 3,
+      "claim_token": "claim-token-00000000000000000001"
+     },
+     "calls": [
+      {
+       "get_snapshot": {
+        "task_id": "task-a"
+       }
+      },
+      {
+       "grant": {
+        "history_id": 11,
+        "task_id": "task-a",
+        "settlement_revision": 4
+       }
+      }
+     ]
+    },
+    {
+     "result": {
+      "item": {
+       "id": 1,
+       "history_id": 11,
+       "task_id": "task-a",
+       "settlement_revision": 4,
+       "status": "resolved",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": "replan",
+       "last_message": "已提交重新规划",
+       "created_at": "2026-12-01T08:00:00.123456+00:00",
+       "updated_at": "2026-12-01T08:00:00.123456+00:00"
+      },
+      "action": "replan",
+      "accepted": true,
+      "message": "已提交重新规划"
+     },
+     "calls": [
+      {
+       "replan": {
+        "history_id": 11,
+        "task_id": "task-a",
+        "settlement_revision": 4,
+        "media_source": "themoviedb",
+        "media_id": "100",
+        "media_type": "tv",
+        "season": null,
+        "episode": null,
+        "requested_by": "transfer_ai_queue"
+       }
+      }
+     ]
+    },
+    {
+     "result": {
+      "item": {
+       "id": 1,
+       "history_id": 11,
+       "task_id": "task-a",
+       "settlement_revision": 4,
+       "status": "resolved",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": "replan",
+       "last_message": "已提交重新规划",
+       "created_at": "2026-12-01T08:00:00.123456+00:00",
+       "updated_at": "2026-12-01T08:00:00.123456+00:00"
+      },
+      "queued": false,
+      "created": false,
+      "message": "整理记录 #11 已由 AI 队列处理（resolved）"
+     },
+     "calls": [
+      {
+       "get_snapshot": {
+        "task_id": "task-a"
+       }
+      }
+     ]
+    },
+    {
+     "result": null
+    },
+    {
+     "result": null
+    },
+    {
+     "result": {
+      "item": {
+       "id": 1,
+       "history_id": 11,
+       "task_id": "task-a",
+       "settlement_revision": 6,
+       "status": "pending",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": "replan",
+       "last_message": "已提交重新规划",
+       "created_at": "2026-12-01T08:00:00.123456+00:00",
+       "updated_at": "2026-12-01T08:00:01.123456+00:00"
+      },
+      "queued": true,
+      "created": true,
+      "message": "整理记录 #11 已进入 AI 队列"
+     },
+     "calls": [
+      {
+       "get_snapshot": {
+        "task_id": "task-a"
+       }
+      }
+     ]
+    },
+    {
+     "result": {
+      "item": {
+       "id": 2,
+       "history_id": 62,
+       "task_id": null,
+       "settlement_revision": null,
+       "status": "pending",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": null,
+       "last_message": null,
+       "created_at": "2026-12-01T08:00:01.123456+00:00",
+       "updated_at": "2026-12-01T08:00:01.123456+00:00"
+      },
+      "queued": true,
+      "created": true,
+      "message": "整理记录 #62 已进入 AI 队列"
+     }
+    },
+    {
+     "result": {
+      "id": 2,
+      "history_id": 62,
+      "task_id": null,
+      "settlement_revision": null,
+      "status": "claimed",
+      "origin": "auto",
+      "attempts": 0,
+      "claim_owner": null,
+      "claim_expires_at": "2026-12-01T08:15:01.123456+00:00",
+      "last_action": null,
+      "last_message": null,
+      "created_at": "2026-12-01T08:00:01.123456+00:00",
+      "updated_at": "2026-12-01T08:00:01.123456+00:00",
+      "max_attempts": 3,
+      "history": {
+       "id": 62,
+       "transfer_task_id": null,
+       "transfer_settlement_revision": null,
+       "title": "Queue Show",
+       "year": "2026",
+       "type": "电视剧",
+       "category": null,
+       "seasons": "S01",
+       "episodes": "E62",
+       "media_source": null,
+       "media_id": null,
+       "src": "/downloads/Show.S01E62.mkv",
+       "src_storage": "local",
+       "dest": null,
+       "dest_storage": null,
+       "mode": "link",
+       "downloader": "qbittorrent",
+       "download_hash": "abcdef0123456789",
+       "errmsg": "未识别到媒体信息",
+       "failure_stage": "recognition",
+       "retry_count": 0,
+       "auto_paused": false,
+       "date": "2026-12-01 16:00:00"
+      },
+      "remaining_retry_budget": 3,
+      "claim_token": "claim-token-00000000000000000002"
+     }
+    },
+    {
+     "error": {
+      "type": "TransferAiQueueConflictError",
+      "message": "旧整理历史没有持久任务，不能自动重新规划，请改用 manual"
+     }
+    },
+    {
+     "result": {
+      "item": {
+       "id": 2,
+       "history_id": 62,
+       "task_id": null,
+       "settlement_revision": null,
+       "status": "declined",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": "skip",
+       "last_message": "外部 Agent 放弃处理",
+       "created_at": "2026-12-01T08:00:01.123456+00:00",
+       "updated_at": "2026-12-01T08:00:01.123456+00:00"
+      },
+      "action": "skip",
+      "accepted": true,
+      "message": "外部 Agent 放弃处理"
+     }
+    },
+    {
+     "result": null
+    },
+    {
+     "result": null
+    },
+    {
+     "result": {
+      "item": {
+       "id": 2,
+       "history_id": 62,
+       "task_id": null,
+       "settlement_revision": null,
+       "status": "declined",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": "skip",
+       "last_message": "外部 Agent 放弃处理",
+       "created_at": "2026-12-01T08:00:01.123456+00:00",
+       "updated_at": "2026-12-01T08:00:01.123456+00:00"
+      },
+      "queued": false,
+      "created": false,
+      "message": "整理记录 #62 已由 AI 队列处理（declined）"
+     }
+    },
+    {
+     "result": [
+      {
+       "id": 1,
+       "history_id": 11,
+       "task_id": "task-a",
+       "settlement_revision": 6,
+       "status": "pending",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": "replan",
+       "last_message": "已提交重新规划",
+       "created_at": "2026-12-01T08:00:00.123456+00:00",
+       "updated_at": "2026-12-01T08:00:01.123456+00:00",
+       "max_attempts": 3,
+       "history": {
+        "id": 11,
+        "transfer_task_id": "task-a",
+        "transfer_settlement_revision": 6,
+        "title": "Queue Show",
+        "year": "2026",
+        "type": "电视剧",
+        "category": null,
+        "seasons": "S01",
+        "episodes": "E11",
+        "media_source": null,
+        "media_id": null,
+        "src": "/downloads/Show.S01E11.mkv",
+        "src_storage": "local",
+        "dest": null,
+        "dest_storage": null,
+        "mode": "link",
+        "downloader": "qbittorrent",
+        "download_hash": "abcdef0123456789",
+        "errmsg": "未识别到媒体信息",
+        "failure_stage": "recognition",
+        "retry_count": 0,
+        "auto_paused": false,
+        "date": "2026-12-01 16:00:00"
+       },
+       "remaining_retry_budget": 3
+      },
+      {
+       "id": 2,
+       "history_id": 62,
+       "task_id": null,
+       "settlement_revision": null,
+       "status": "declined",
+       "origin": "auto",
+       "attempts": 0,
+       "claim_owner": null,
+       "claim_expires_at": null,
+       "last_action": "skip",
+       "last_message": "外部 Agent 放弃处理",
+       "created_at": "2026-12-01T08:00:01.123456+00:00",
+       "updated_at": "2026-12-01T08:00:01.123456+00:00",
+       "max_attempts": 3,
+       "history": {
+        "id": 62,
+        "transfer_task_id": null,
+        "transfer_settlement_revision": null,
+        "title": "Queue Show",
+        "year": "2026",
+        "type": "电视剧",
+        "category": null,
+        "seasons": "S01",
+        "episodes": "E62",
+        "media_source": null,
+        "media_id": null,
+        "src": "/downloads/Show.S01E62.mkv",
+        "src_storage": "local",
+        "dest": null,
+        "dest_storage": null,
+        "mode": "link",
+        "downloader": "qbittorrent",
+        "download_hash": "abcdef0123456789",
+        "errmsg": "再次失败",
+        "failure_stage": "recognition",
+        "retry_count": 0,
+        "auto_paused": false,
+        "date": "2026-12-01 16:00:00"
+       },
+       "remaining_retry_budget": 3
+      }
+     ]
+    }
+   ],
+   "tokens": [
+    "claim-token-00000000000000000001",
+    "claim-token-00000000000000000002"
+   ],
+   "transferaiqueue": [
+    {
+     "id": 1,
+     "history_id": 11,
+     "task_id": "task-a",
+     "settlement_revision": 6,
+     "status": "pending",
+     "origin": "auto",
+     "attempts": 0,
+     "claim_owner": null,
+     "claim_token": null,
+     "claim_expires_at": null,
+     "last_action": "replan",
+     "last_message": "已提交重新规划",
+     "idempotency_key": null,
+     "resolution": null,
+     "created_at": "2026-12-01T08:00:00.123456+00:00",
+     "updated_at": "2026-12-01T08:00:01.123456+00:00"
+    },
+    {
+     "id": 2,
+     "history_id": 62,
+     "task_id": null,
+     "settlement_revision": null,
+     "status": "declined",
+     "origin": "auto",
+     "attempts": 0,
+     "claim_owner": null,
+     "claim_token": null,
+     "claim_expires_at": null,
+     "last_action": "skip",
+     "last_message": "外部 Agent 放弃处理",
+     "idempotency_key": "legacy-2",
+     "resolution": "{\"accepted\": true, \"action\": \"skip\", \"item\": {\"attempts\": 0, \"claim_expires_at\": null, \"claim_owner\": null, \"created_at\": \"2026-12-01T08:00:01.123456+00:00\", \"history_id\": 62, \"id\": 2, \"last_action\": \"skip\", \"last_message\": \"外部 Agent 放弃处理\", \"origin\": \"auto\", \"settlement_revision\": null, \"status\": \"declined\", \"task_id\": null, \"updated_at\": \"2026-12-01T08:00:01.123456+00:00\"}, \"message\": \"外部 Agent 放弃处理\"}",
+     "created_at": "2026-12-01T08:00:01.123456+00:00",
+     "updated_at": "2026-12-01T08:00:01.123456+00:00"
+    }
+   ],
+   "outboxmessage": [
+    {
+     "id": 1,
+     "event_key": "webhook:transfer.ai_queue.enqueued:1:4:2026-12-01T08:00:00.123456+00:00",
+     "topic": "webhook.delivery",
+     "payload_version": 1,
+     "payload": "{\"event\": \"transfer.ai_queue.enqueued\", \"delivery_id\": \"transfer.ai_queue.enqueued:1:4:2026-12-01T08:00:00.123456+00:00\", \"occurred_at\": \"2026-12-01T08:00:00.123456+00:00\", \"data\": {\"id\": 1, \"history_id\": 11, \"task_id\": \"task-a\", \"settlement_revision\": 4, \"status\": \"pending\", \"origin\": \"auto\", \"attempts\": 0, \"claim_owner\": null, \"claim_expires_at\": null, \"last_action\": null, \"last_message\": null, \"created_at\": \"2026-12-01T08:00:00.123456+00:00\", \"updated_at\": \"2026-12-01T08:00:00.123456+00:00\", \"max_attempts\": 3, \"history\": {\"id\": 11, \"transfer_task_id\": \"task-a\", \"transfer_settlement_revision\": 4, \"title\": \"Queue Show\", \"year\": \"2026\", \"type\": \"\\u7535\\u89c6\\u5267\", \"category\": null, \"seasons\": \"S01\", \"episodes\": \"E11\", \"media_source\": null, \"media_id\": null, \"src\": \"/downloads/Show.S01E11.mkv\", \"src_storage\": \"local\", \"dest\": null, \"dest_storage\": null, \"mode\": \"link\", \"downloader\": \"qbittorrent\", \"download_hash\": \"abcdef0123456789\", \"errmsg\": \"\\u672a\\u8bc6\\u522b\\u5230\\u5a92\\u4f53\\u4fe1\\u606f\", \"failure_stage\": \"recognition\", \"retry_count\": 0, \"auto_paused\": false, \"date\": \"2026-12-01 16:00:00\"}, \"remaining_retry_budget\": 3}, \"idempotency_key\": \"webhook:transfer.ai_queue.enqueued:1:4:2026-12-01T08:00:00.123456+00:00\"}",
+     "status": "pending",
+     "attempt": 0,
+     "next_retry_at": "2026-12-01T08:00:00.123456+00:00",
+     "lease_until": null,
+     "last_error": null,
+     "created_at": "2026-12-01T08:00:00.123456+00:00",
+     "completed_at": null
+    },
+    {
+     "id": 2,
+     "event_key": "webhook:transfer.ai_queue.enqueued:1:6:2026-12-01T08:00:01.123456+00:00",
+     "topic": "webhook.delivery",
+     "payload_version": 1,
+     "payload": "{\"event\": \"transfer.ai_queue.enqueued\", \"delivery_id\": \"transfer.ai_queue.enqueued:1:6:2026-12-01T08:00:01.123456+00:00\", \"occurred_at\": \"2026-12-01T08:00:01.123456+00:00\", \"data\": {\"id\": 1, \"history_id\": 11, \"task_id\": \"task-a\", \"settlement_revision\": 6, \"status\": \"pending\", \"origin\": \"auto\", \"attempts\": 0, \"claim_owner\": null, \"claim_expires_at\": null, \"last_action\": \"replan\", \"last_message\": \"\\u5df2\\u63d0\\u4ea4\\u91cd\\u65b0\\u89c4\\u5212\", \"created_at\": \"2026-12-01T08:00:00.123456+00:00\", \"updated_at\": \"2026-12-01T08:00:01.123456+00:00\", \"max_attempts\": 3, \"history\": {\"id\": 11, \"transfer_task_id\": \"task-a\", \"transfer_settlement_revision\": 6, \"title\": \"Queue Show\", \"year\": \"2026\", \"type\": \"\\u7535\\u89c6\\u5267\", \"category\": null, \"seasons\": \"S01\", \"episodes\": \"E11\", \"media_source\": null, \"media_id\": null, \"src\": \"/downloads/Show.S01E11.mkv\", \"src_storage\": \"local\", \"dest\": null, \"dest_storage\": null, \"mode\": \"link\", \"downloader\": \"qbittorrent\", \"download_hash\": \"abcdef0123456789\", \"errmsg\": \"\\u672a\\u8bc6\\u522b\\u5230\\u5a92\\u4f53\\u4fe1\\u606f\", \"failure_stage\": \"recognition\", \"retry_count\": 0, \"auto_paused\": false, \"date\": \"2026-12-01 16:00:00\"}, \"remaining_retry_budget\": 3}, \"idempotency_key\": \"webhook:transfer.ai_queue.enqueued:1:6:2026-12-01T08:00:01.123456+00:00\"}",
+     "status": "pending",
+     "attempt": 0,
+     "next_retry_at": "2026-12-01T08:00:01.123456+00:00",
+     "lease_until": null,
+     "last_error": null,
+     "created_at": "2026-12-01T08:00:01.123456+00:00",
+     "completed_at": null
+    },
+    {
+     "id": 3,
+     "event_key": "webhook:transfer.ai_queue.enqueued:2:None:2026-12-01T08:00:01.123456+00:00",
+     "topic": "webhook.delivery",
+     "payload_version": 1,
+     "payload": "{\"event\": \"transfer.ai_queue.enqueued\", \"delivery_id\": \"transfer.ai_queue.enqueued:2:None:2026-12-01T08:00:01.123456+00:00\", \"occurred_at\": \"2026-12-01T08:00:01.123456+00:00\", \"data\": {\"id\": 2, \"history_id\": 62, \"task_id\": null, \"settlement_revision\": null, \"status\": \"pending\", \"origin\": \"auto\", \"attempts\": 0, \"claim_owner\": null, \"claim_expires_at\": null, \"last_action\": null, \"last_message\": null, \"created_at\": \"2026-12-01T08:00:01.123456+00:00\", \"updated_at\": \"2026-12-01T08:00:01.123456+00:00\", \"max_attempts\": 3, \"history\": {\"id\": 62, \"transfer_task_id\": null, \"transfer_settlement_revision\": null, \"title\": \"Queue Show\", \"year\": \"2026\", \"type\": \"\\u7535\\u89c6\\u5267\", \"category\": null, \"seasons\": \"S01\", \"episodes\": \"E62\", \"media_source\": null, \"media_id\": null, \"src\": \"/downloads/Show.S01E62.mkv\", \"src_storage\": \"local\", \"dest\": null, \"dest_storage\": null, \"mode\": \"link\", \"downloader\": \"qbittorrent\", \"download_hash\": \"abcdef0123456789\", \"errmsg\": \"\\u672a\\u8bc6\\u522b\\u5230\\u5a92\\u4f53\\u4fe1\\u606f\", \"failure_stage\": \"recognition\", \"retry_count\": 0, \"auto_paused\": false, \"date\": \"2026-12-01 16:00:00\"}, \"remaining_retry_budget\": 3}, \"idempotency_key\": \"webhook:transfer.ai_queue.enqueued:2:None:2026-12-01T08:00:01.123456+00:00\"}",
+     "status": "pending",
+     "attempt": 0,
+     "next_retry_at": "2026-12-01T08:00:01.123456+00:00",
+     "lease_until": null,
+     "last_error": null,
+     "created_at": "2026-12-01T08:00:01.123456+00:00",
+     "completed_at": null
+    }
+   ]
+  }
+ ]
+}
