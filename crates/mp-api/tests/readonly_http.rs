@@ -175,7 +175,15 @@ fn registered_routes_match_python_contract() {
                         && schema["maximum"].as_i64() == le
                 }
                 Kind::Bool => schema["type"] == "boolean",
-                Kind::Str => schema["type"] == "string" && schema.get("const").is_none(),
+                Kind::Str => {
+                    schema["type"] == "string"
+                        && schema.get("const").is_none()
+                        && schema.get("maxLength").is_none()
+                }
+                Kind::BoundedStr { max_length } => {
+                    schema["type"] == "string"
+                        && schema["maxLength"].as_u64() == u64::try_from(max_length).ok()
+                }
                 Kind::StrList => schema["type"] == "array" && schema["items"]["type"] == "string",
                 Kind::Literal(allowed) => {
                     allowed.len() == 1 && schema["const"] == allowed[0]

@@ -1,0 +1,2488 @@
+{
+ "meta": {
+  "generator": "scripts/export_transfer_followup_contract.py",
+  "git": {
+   "sha": "4a7a36160caf57d18629f8bf086338598bc56e84",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {
+   "pydantic": "2.13.4"
+  },
+  "counts": {
+   "labels": 12,
+   "format_message": 8,
+   "render": 9,
+   "buttons": 10,
+   "failure_messages": 9,
+   "callbacks": 12,
+   "takeover": 19,
+   "failure_notifications": 4,
+   "group_keys": 7,
+   "success": 7,
+   "aggregator": 7
+  }
+ },
+ "debounce_seconds": 30,
+ "labels": [
+  {
+   "stage": "source_access",
+   "label": "源文件访问"
+  },
+  {
+   "stage": "recognition",
+   "label": "媒体识别"
+  },
+  {
+   "stage": "planning",
+   "label": "整理计划"
+  },
+  {
+   "stage": "destination_access",
+   "label": "目标存储访问"
+  },
+  {
+   "stage": "transfer",
+   "label": "文件转移"
+  },
+  {
+   "stage": "overwrite",
+   "label": "覆盖策略"
+  },
+  {
+   "stage": "downloader_cleanup",
+   "label": "下载器清理"
+  },
+  {
+   "stage": "execution",
+   "label": "任务执行"
+  },
+  {
+   "stage": "unknown",
+   "label": "未知阶段"
+  },
+  {
+   "stage": null,
+   "label": "未知阶段"
+  },
+  {
+   "stage": "",
+   "label": "未知阶段"
+  },
+  {
+   "stage": "bogus-stage",
+   "label": "bogus-stage"
+  }
+ ],
+ "format_message": [
+  {
+   "error": "未识别到媒体信息",
+   "text": "失败阶段：媒体识别\n原因：未识别到媒体信息\n下一步：修改文件名，或指定正确的媒体来源和媒体 ID 后重新整理"
+  },
+  {
+   "error": null,
+   "text": "失败阶段：文件转移\n原因：整理失败\n下一步：检查源文件和目标存储，修复后重新整理"
+  },
+  {
+   "error": "  多余   空白\n换行  ",
+   "text": "失败阶段：文件转移\n原因：多余 空白 换行\n下一步：检查源文件和目标存储，修复后重新整理"
+  },
+  {
+   "error": "目标目录不可写",
+   "source_path": "/d/a.mkv",
+   "target_path": "/m/a.mkv",
+   "retry_count": 1,
+   "max_retries": 3,
+   "text": "源文件：/d/a.mkv\n目标路径：/m/a.mkv\n失败阶段：目标存储访问\n原因：目标目录不可写\n下一步：检查目标存储连接、目录权限和剩余空间，修复后重试\n重试状态：已尝试 1/3 次"
+  },
+  {
+   "error": "x",
+   "target_path": "/m/a.mkv",
+   "retry_count": 2,
+   "text": "目标路径：/m/a.mkv\n失败阶段：文件转移\n原因：x\n下一步：检查源文件和目标存储，修复后重新整理"
+  },
+  {
+   "error": "整理计划失败",
+   "stage": "bogus",
+   "action": "自定义动作",
+   "auto_paused": true,
+   "retry_count": 3,
+   "max_retries": 3,
+   "text": "失败阶段：bogus\n原因：整理计划失败\n下一步：自定义动作\n重试状态：已尝试 3/3 次\n当前状态：自动整理已暂停，请修复原因后点击“重新整理”，或删除失败记录后重新扫描"
+  },
+  {
+   "error": "",
+   "stage": "overwrite",
+   "source_path": "/d/b.mkv",
+   "text": "源文件：/d/b.mkv\n失败阶段：覆盖策略\n原因：整理失败\n下一步：检查源文件和目标存储，修复后重新整理"
+  },
+  {
+   "error": 404,
+   "text": "失败阶段：文件转移\n原因：404\n下一步：检查源文件和目标存储，修复后重新整理"
+  }
+ ],
+ "render": [
+  {
+   "notifications": [
+    {
+     "media_title": "绝命毒师 (2008)",
+     "season_episode": "S01 E01",
+     "reason": "未识别到媒体信息",
+     "history_id": 7,
+     "image": "https://img/p.jpg",
+     "username": "tester"
+    }
+   ],
+   "title": "绝命毒师 (2008) S01 E01 入库失败！",
+   "text": "失败阶段：未知阶段\n原因：未识别到媒体信息\n如果按钮不可用，可回复：\n```\n/redo 7\n```"
+  },
+  {
+   "notifications": [
+    {
+     "media_title": "绝命毒师 (2008)",
+     "season_episode": "S01 E01",
+     "reason": "未识别到媒体信息",
+     "history_id": 7,
+     "image": "https://img/p.jpg",
+     "username": "tester",
+     "manual_identity": true
+    }
+   ],
+   "title": "绝命毒师 (2008) 未识别到媒体信息，无法入库！",
+   "text": "失败阶段：未知阶段\n原因：未识别到媒体信息\n如果按钮不可用，可回复：\n```\n/redo 7\n/redo 7 [media_source]|[media_id]|[类型]\n```\n自动重试或手动识别整理。"
+  },
+  {
+   "notifications": [
+    {
+     "media_title": "绝命毒师 (2008)",
+     "season_episode": "S01 E01",
+     "reason": "未识别到媒体信息",
+     "history_id": null,
+     "image": "https://img/p.jpg",
+     "username": "tester"
+    }
+   ],
+   "title": "绝命毒师 (2008) S01 E01 入库失败！",
+   "text": "失败阶段：未知阶段\n原因：未识别到媒体信息"
+  },
+  {
+   "notifications": [
+    {
+     "media_title": "绝命毒师 (2008)",
+     "season_episode": "S01 E01",
+     "reason": "未识别到媒体信息",
+     "history_id": null,
+     "image": "https://img/p.jpg",
+     "username": "tester",
+     "manual_identity": true
+    }
+   ],
+   "title": "绝命毒师 (2008) 未识别到媒体信息，无法入库！",
+   "text": "失败阶段：未知阶段\n原因：未识别到媒体信息"
+  },
+  {
+   "notifications": [
+    {
+     "media_title": "绝命毒师 (2008)",
+     "season_episode": "S01 E01",
+     "reason": "未识别到媒体信息",
+     "history_id": 7,
+     "image": "https://img/p.jpg",
+     "username": "tester",
+     "failure_stage": "destination_access",
+     "source_path": "/d/a.mkv",
+     "target_path": "/m/a.mkv",
+     "recovery_action": "检查目标存储",
+     "retry_count": 1,
+     "max_retries": 3,
+     "auto_paused": true
+    }
+   ],
+   "title": "绝命毒师 (2008) S01 E01 入库失败！",
+   "text": "失败阶段：目标存储访问\n源文件：/d/a.mkv\n目标路径：/m/a.mkv\n原因：未识别到媒体信息\n下一步：检查目标存储\n重试状态：已尝试 1/3 次\n当前状态：自动整理已暂停，请修复原因后点击“重新整理”，或删除失败记录后重新扫描\n如果按钮不可用，可回复：\n```\n/redo 7\n```"
+  },
+  {
+   "notifications": [
+    {
+     "media_title": "绝命毒师 (2008)",
+     "season_episode": "S01 E01",
+     "reason": "未识别到媒体信息",
+     "history_id": 7,
+     "image": "https://img/p.jpg",
+     "username": "tester",
+     "failure_stage": "bogus",
+     "retry_count": 2,
+     "max_retries": null,
+     "recovery_action": ""
+    }
+   ],
+   "title": "绝命毒师 (2008) S01 E01 入库失败！",
+   "text": "失败阶段：bogus\n原因：未识别到媒体信息\n如果按钮不可用，可回复：\n```\n/redo 7\n```"
+  },
+  {
+   "notifications": [
+    {
+     "media_title": "绝命毒师 (2008)",
+     "season_episode": "S01 E01",
+     "reason": "A",
+     "history_id": 7,
+     "image": "https://img/p.jpg",
+     "username": "tester",
+     "source_path": "/d/1.mkv"
+    },
+    {
+     "media_title": "绝命毒师 (2008)",
+     "season_episode": "S01 E01",
+     "reason": "B",
+     "history_id": 8,
+     "image": "https://img/p.jpg",
+     "username": "tester",
+     "source_path": "/d/2.mkv"
+    },
+    {
+     "media_title": "绝命毒师 (2008)",
+     "season_episode": "S01 E01",
+     "reason": "A",
+     "history_id": 9,
+     "image": "https://img/p.jpg",
+     "username": "tester",
+     "source_path": "/d/3.mkv"
+    },
+    {
+     "media_title": "绝命毒师 (2008)",
+     "season_episode": "S01 E01",
+     "reason": "B",
+     "history_id": null,
+     "image": "https://img/p.jpg",
+     "username": "tester"
+    },
+    {
+     "media_title": "绝命毒师 (2008)",
+     "season_episode": "S01 E01",
+     "reason": "C",
+     "history_id": 10,
+     "image": "https://img/p.jpg",
+     "username": "tester",
+     "source_path": "/d/4.mkv",
+     "auto_paused": true
+    }
+   ],
+   "title": "绝命毒师 (2008) 入库失败（5 个文件）",
+   "text": "失败文件：5 个\n原因统计：\n- A × 2\n- B × 2\n- C × 1\n源文件：/d/1.mkv、/d/2.mkv、/d/3.mkv\n部分文件已达到自动重试上限，自动整理已暂停，请在整理历史中处理。\n整理记录：#7、#8、#9、#10\n可在整理历史中批量处理。"
+  },
+  {
+   "notifications": [
+    {
+     "media_title": "绝命毒师 (2008)",
+     "season_episode": "S01 E01",
+     "reason": "未识别到媒体信息",
+     "history_id": null,
+     "image": "https://img/p.jpg",
+     "username": "tester"
+    },
+    {
+     "media_title": "绝命毒师 (2008)",
+     "season_episode": "S01 E01",
+     "reason": "x",
+     "history_id": 0,
+     "image": "https://img/p.jpg",
+     "username": "tester"
+    }
+   ],
+   "title": "绝命毒师 (2008) 入库失败（2 个文件）",
+   "text": "失败文件：2 个\n原因统计：\n- 未识别到媒体信息 × 1\n- x × 1"
+  },
+  {
+   "notifications": [
+    {
+     "media_title": "绝命毒师 (2008)",
+     "season_episode": "S01 E01",
+     "reason": "同一原因",
+     "history_id": 7,
+     "image": "https://img/p.jpg",
+     "username": "tester"
+    },
+    {
+     "media_title": "绝命毒师 (2008)",
+     "season_episode": "S01 E01",
+     "reason": "同一原因",
+     "history_id": 8,
+     "image": "https://img/p.jpg",
+     "username": "tester"
+    }
+   ],
+   "title": "绝命毒师 (2008) 入库失败（2 个文件）",
+   "text": "失败文件：2 个\n原因统计：\n- 同一原因 × 2\n整理记录：#7、#8\n可在整理历史中批量处理。"
+  }
+ ],
+ "buttons": [
+  {
+   "history_id": 12,
+   "enabled": true,
+   "status": null,
+   "buttons": [
+    [
+     {
+      "text": "重试",
+      "callback_data": "transfer_retry_12"
+     },
+     {
+      "text": "重新生成计划",
+      "callback_data": "transfer_regenerate_12"
+     },
+     {
+      "text": "加入 AI 队列",
+      "callback_data": "transfer_ai_queue_12"
+     }
+    ]
+   ]
+  },
+  {
+   "history_id": 12,
+   "enabled": false,
+   "status": null,
+   "buttons": [
+    [
+     {
+      "text": "重试",
+      "callback_data": "transfer_retry_12"
+     },
+     {
+      "text": "重新生成计划",
+      "callback_data": "transfer_regenerate_12"
+     }
+    ]
+   ]
+  },
+  {
+   "history_id": 12,
+   "enabled": false,
+   "status": "pending",
+   "buttons": [
+    [
+     {
+      "text": "重试",
+      "callback_data": "transfer_retry_12"
+     },
+     {
+      "text": "重新生成计划",
+      "callback_data": "transfer_regenerate_12"
+     },
+     {
+      "text": "已进入 AI 队列",
+      "callback_data": "transfer_ai_queue_12"
+     }
+    ]
+   ]
+  },
+  {
+   "history_id": 12,
+   "enabled": true,
+   "status": "claimed",
+   "buttons": [
+    [
+     {
+      "text": "重试",
+      "callback_data": "transfer_retry_12"
+     },
+     {
+      "text": "重新生成计划",
+      "callback_data": "transfer_regenerate_12"
+     },
+     {
+      "text": "已进入 AI 队列",
+      "callback_data": "transfer_ai_queue_12"
+     }
+    ]
+   ]
+  },
+  {
+   "history_id": 12,
+   "enabled": true,
+   "status": "resolved",
+   "buttons": [
+    [
+     {
+      "text": "重试",
+      "callback_data": "transfer_retry_12"
+     },
+     {
+      "text": "重新生成计划",
+      "callback_data": "transfer_regenerate_12"
+     },
+     {
+      "text": "加入 AI 队列",
+      "callback_data": "transfer_ai_queue_12"
+     }
+    ]
+   ]
+  },
+  {
+   "history_id": 12,
+   "enabled": false,
+   "status": "manual_review",
+   "buttons": [
+    [
+     {
+      "text": "重试",
+      "callback_data": "transfer_retry_12"
+     },
+     {
+      "text": "重新生成计划",
+      "callback_data": "transfer_regenerate_12"
+     }
+    ]
+   ]
+  },
+  {
+   "history_id": 12,
+   "enabled": true,
+   "status": "error",
+   "buttons": [
+    [
+     {
+      "text": "重试",
+      "callback_data": "transfer_retry_12"
+     },
+     {
+      "text": "重新生成计划",
+      "callback_data": "transfer_regenerate_12"
+     },
+     {
+      "text": "加入 AI 队列",
+      "callback_data": "transfer_ai_queue_12"
+     }
+    ]
+   ]
+  },
+  {
+   "history_id": 12,
+   "enabled": true,
+   "repository": false,
+   "buttons": [
+    [
+     {
+      "text": "重试",
+      "callback_data": "transfer_retry_12"
+     },
+     {
+      "text": "重新生成计划",
+      "callback_data": "transfer_regenerate_12"
+     },
+     {
+      "text": "加入 AI 队列",
+      "callback_data": "transfer_ai_queue_12"
+     }
+    ]
+   ]
+  },
+  {
+   "history_id": null,
+   "enabled": true,
+   "status": null,
+   "buttons": null
+  },
+  {
+   "history_id": 0,
+   "enabled": true,
+   "status": null,
+   "buttons": null
+  }
+ ],
+ "failure_messages": [
+  {
+   "notifications": [
+    {
+     "media_title": "绝命毒师 (2008)",
+     "season_episode": "S01 E01",
+     "reason": "未识别到媒体信息",
+     "history_id": 7,
+     "image": "https://img/p.jpg",
+     "username": "tester"
+    }
+   ],
+   "queue": {
+    "enabled": true,
+    "status": null
+   },
+   "message": {
+    "mtype": "手动处理",
+    "title": "绝命毒师 (2008) S01 E01 入库失败！",
+    "text": "失败阶段：未知阶段\n原因：未识别到媒体信息\n如果按钮不可用，可回复：\n```\n/redo 7\n```",
+    "image": "https://img/p.jpg",
+    "username": "tester",
+    "link": "https://mp/history",
+    "buttons": [
+     [
+      {
+       "text": "重试",
+       "callback_data": "transfer_retry_7"
+      },
+      {
+       "text": "重新生成计划",
+       "callback_data": "transfer_regenerate_7"
+      },
+      {
+       "text": "加入 AI 队列",
+       "callback_data": "transfer_ai_queue_7"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "notifications": [
+    {
+     "media_title": "绝命毒师 (2008)",
+     "season_episode": "S01 E01",
+     "reason": "未识别到媒体信息",
+     "history_id": 7,
+     "image": "https://img/p.jpg",
+     "username": "tester",
+     "manual_identity": true
+    }
+   ],
+   "queue": {
+    "enabled": false,
+    "status": null
+   },
+   "message": {
+    "mtype": "手动处理",
+    "title": "绝命毒师 (2008) 未识别到媒体信息，无法入库！",
+    "text": "失败阶段：未知阶段\n原因：未识别到媒体信息\n如果按钮不可用，可回复：\n```\n/redo 7\n/redo 7 [media_source]|[media_id]|[类型]\n```\n自动重试或手动识别整理。",
+    "image": "https://img/p.jpg",
+    "username": "tester",
+    "link": "https://mp/history",
+    "buttons": [
+     [
+      {
+       "text": "重试",
+       "callback_data": "transfer_retry_7"
+      },
+      {
+       "text": "重新生成计划",
+       "callback_data": "transfer_regenerate_7"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "notifications": [
+    {
+     "media_title": "绝命毒师 (2008)",
+     "season_episode": "S01 E01",
+     "reason": "未识别到媒体信息",
+     "history_id": null,
+     "image": "https://img/p.jpg",
+     "username": "tester"
+    }
+   ],
+   "queue": {
+    "enabled": false,
+    "status": "pending"
+   },
+   "message": {
+    "mtype": "手动处理",
+    "title": "绝命毒师 (2008) S01 E01 入库失败！",
+    "text": "失败阶段：未知阶段\n原因：未识别到媒体信息",
+    "image": "https://img/p.jpg",
+    "username": "tester",
+    "link": "https://mp/history",
+    "buttons": null
+   }
+  },
+  {
+   "notifications": [
+    {
+     "media_title": "绝命毒师 (2008)",
+     "season_episode": "S01 E01",
+     "reason": "未识别到媒体信息",
+     "history_id": null,
+     "image": "https://img/p.jpg",
+     "username": "tester",
+     "manual_identity": true
+    }
+   ],
+   "queue": {
+    "enabled": true,
+    "status": "claimed"
+   },
+   "message": {
+    "mtype": "手动处理",
+    "title": "绝命毒师 (2008) 未识别到媒体信息，无法入库！",
+    "text": "失败阶段：未知阶段\n原因：未识别到媒体信息",
+    "image": "https://img/p.jpg",
+    "username": "tester",
+    "link": "https://mp/history",
+    "buttons": null
+   }
+  },
+  {
+   "notifications": [
+    {
+     "media_title": "绝命毒师 (2008)",
+     "season_episode": "S01 E01",
+     "reason": "未识别到媒体信息",
+     "history_id": 7,
+     "image": "https://img/p.jpg",
+     "username": "tester",
+     "failure_stage": "destination_access",
+     "source_path": "/d/a.mkv",
+     "target_path": "/m/a.mkv",
+     "recovery_action": "检查目标存储",
+     "retry_count": 1,
+     "max_retries": 3,
+     "auto_paused": true
+    }
+   ],
+   "queue": {
+    "enabled": true,
+    "status": "resolved"
+   },
+   "message": {
+    "mtype": "手动处理",
+    "title": "绝命毒师 (2008) S01 E01 入库失败！",
+    "text": "失败阶段：目标存储访问\n源文件：/d/a.mkv\n目标路径：/m/a.mkv\n原因：未识别到媒体信息\n下一步：检查目标存储\n重试状态：已尝试 1/3 次\n当前状态：自动整理已暂停，请修复原因后点击“重新整理”，或删除失败记录后重新扫描\n如果按钮不可用，可回复：\n```\n/redo 7\n```",
+    "image": "https://img/p.jpg",
+    "username": "tester",
+    "link": "https://mp/history",
+    "buttons": [
+     [
+      {
+       "text": "重试",
+       "callback_data": "transfer_retry_7"
+      },
+      {
+       "text": "重新生成计划",
+       "callback_data": "transfer_regenerate_7"
+      },
+      {
+       "text": "加入 AI 队列",
+       "callback_data": "transfer_ai_queue_7"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "notifications": [
+    {
+     "media_title": "绝命毒师 (2008)",
+     "season_episode": "S01 E01",
+     "reason": "未识别到媒体信息",
+     "history_id": 7,
+     "image": "https://img/p.jpg",
+     "username": "tester",
+     "failure_stage": "bogus",
+     "retry_count": 2,
+     "max_retries": null,
+     "recovery_action": ""
+    }
+   ],
+   "queue": {
+    "enabled": false,
+    "status": "manual_review"
+   },
+   "message": {
+    "mtype": "手动处理",
+    "title": "绝命毒师 (2008) S01 E01 入库失败！",
+    "text": "失败阶段：bogus\n原因：未识别到媒体信息\n如果按钮不可用，可回复：\n```\n/redo 7\n```",
+    "image": "https://img/p.jpg",
+    "username": "tester",
+    "link": "https://mp/history",
+    "buttons": [
+     [
+      {
+       "text": "重试",
+       "callback_data": "transfer_retry_7"
+      },
+      {
+       "text": "重新生成计划",
+       "callback_data": "transfer_regenerate_7"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "notifications": [
+    {
+     "media_title": "绝命毒师 (2008)",
+     "season_episode": "S01 E01",
+     "reason": "A",
+     "history_id": 7,
+     "image": "https://img/p.jpg",
+     "username": "tester",
+     "source_path": "/d/1.mkv"
+    },
+    {
+     "media_title": "绝命毒师 (2008)",
+     "season_episode": "S01 E01",
+     "reason": "B",
+     "history_id": 8,
+     "image": "https://img/p.jpg",
+     "username": "tester",
+     "source_path": "/d/2.mkv"
+    },
+    {
+     "media_title": "绝命毒师 (2008)",
+     "season_episode": "S01 E01",
+     "reason": "A",
+     "history_id": 9,
+     "image": "https://img/p.jpg",
+     "username": "tester",
+     "source_path": "/d/3.mkv"
+    },
+    {
+     "media_title": "绝命毒师 (2008)",
+     "season_episode": "S01 E01",
+     "reason": "B",
+     "history_id": null,
+     "image": "https://img/p.jpg",
+     "username": "tester"
+    },
+    {
+     "media_title": "绝命毒师 (2008)",
+     "season_episode": "S01 E01",
+     "reason": "C",
+     "history_id": 10,
+     "image": "https://img/p.jpg",
+     "username": "tester",
+     "source_path": "/d/4.mkv",
+     "auto_paused": true
+    }
+   ],
+   "queue": {
+    "enabled": true,
+    "status": "error"
+   },
+   "message": {
+    "mtype": "手动处理",
+    "title": "绝命毒师 (2008) 入库失败（5 个文件）",
+    "text": "失败文件：5 个\n原因统计：\n- A × 2\n- B × 2\n- C × 1\n源文件：/d/1.mkv、/d/2.mkv、/d/3.mkv\n部分文件已达到自动重试上限，自动整理已暂停，请在整理历史中处理。\n整理记录：#7、#8、#9、#10\n可在整理历史中批量处理。",
+    "image": "https://img/p.jpg",
+    "username": "tester",
+    "link": "https://mp/history",
+    "buttons": [
+     [
+      {
+       "text": "批量处理",
+       "url": "https://mp/history"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "notifications": [
+    {
+     "media_title": "绝命毒师 (2008)",
+     "season_episode": "S01 E01",
+     "reason": "未识别到媒体信息",
+     "history_id": null,
+     "image": "https://img/p.jpg",
+     "username": "tester"
+    },
+    {
+     "media_title": "绝命毒师 (2008)",
+     "season_episode": "S01 E01",
+     "reason": "x",
+     "history_id": 0,
+     "image": "https://img/p.jpg",
+     "username": "tester"
+    }
+   ],
+   "queue": {
+    "enabled": true,
+    "repository": false
+   },
+   "message": {
+    "mtype": "手动处理",
+    "title": "绝命毒师 (2008) 入库失败（2 个文件）",
+    "text": "失败文件：2 个\n原因统计：\n- 未识别到媒体信息 × 1\n- x × 1",
+    "image": "https://img/p.jpg",
+    "username": "tester",
+    "link": "https://mp/history",
+    "buttons": [
+     [
+      {
+       "text": "批量处理",
+       "url": "https://mp/history"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "notifications": [
+    {
+     "media_title": "绝命毒师 (2008)",
+     "season_episode": "S01 E01",
+     "reason": "同一原因",
+     "history_id": 7,
+     "image": "https://img/p.jpg",
+     "username": "tester"
+    },
+    {
+     "media_title": "绝命毒师 (2008)",
+     "season_episode": "S01 E01",
+     "reason": "同一原因",
+     "history_id": 8,
+     "image": "https://img/p.jpg",
+     "username": "tester"
+    }
+   ],
+   "queue": {
+    "enabled": true,
+    "status": null
+   },
+   "message": {
+    "mtype": "手动处理",
+    "title": "绝命毒师 (2008) 入库失败（2 个文件）",
+    "text": "失败文件：2 个\n原因统计：\n- 同一原因 × 2\n整理记录：#7、#8\n可在整理历史中批量处理。",
+    "image": "https://img/p.jpg",
+    "username": "tester",
+    "link": "https://mp/history",
+    "buttons": [
+     [
+      {
+       "text": "批量处理",
+       "url": "https://mp/history"
+      }
+     ]
+    ]
+   }
+  }
+ ],
+ "callbacks": [
+  {
+   "data": "transfer_retry_12",
+   "parsed": [
+    "retry",
+    12
+   ]
+  },
+  {
+   "data": "transfer_regenerate_7",
+   "parsed": [
+    "regenerate",
+    7
+   ]
+  },
+  {
+   "data": "transfer_ai_queue_3",
+   "parsed": [
+    "ai_queue",
+    3
+   ]
+  },
+  {
+   "data": "transfer_ai_retry_44",
+   "parsed": [
+    "ai_queue",
+    44
+   ]
+  },
+  {
+   "data": "transfer_retry_",
+   "parsed": null
+  },
+  {
+   "data": "transfer_retry_1a",
+   "parsed": null
+  },
+  {
+   "data": "transfer_retry_-1",
+   "parsed": null
+  },
+  {
+   "data": "transfer_retry_+3",
+   "parsed": null
+  },
+  {
+   "data": "transfer_ai_queue_transfer_retry_5",
+   "parsed": null
+  },
+  {
+   "data": "other_12",
+   "parsed": null
+  },
+  {
+   "data": "transfer_retry_007",
+   "parsed": [
+    "retry",
+    7
+   ]
+  },
+  {
+   "data": "",
+   "parsed": null
+  }
+ ],
+ "takeover": [
+  {
+   "enabled": true,
+   "max": 3,
+   "retry_count": 0,
+   "task_id": "t",
+   "error": "未识别到媒体信息",
+   "snapshot": {
+    "state": "failed",
+    "terminal_history_id": 5,
+    "steps": [
+     {
+      "phase": "planning",
+      "kind": "reject",
+      "state": "succeeded"
+     }
+    ],
+    "retry_count": 0
+   },
+   "snapshot_reads": [
+    "t"
+   ],
+   "enqueued": [
+    {
+     "history_id": 5,
+     "origin": "auto"
+    }
+   ]
+  },
+  {
+   "enabled": false,
+   "max": 3,
+   "retry_count": 0,
+   "task_id": "t",
+   "error": "未识别到媒体信息",
+   "snapshot": {
+    "state": "failed",
+    "terminal_history_id": 5,
+    "steps": [
+     {
+      "phase": "planning",
+      "kind": "reject",
+      "state": "succeeded"
+     }
+    ],
+    "retry_count": 0
+   },
+   "snapshot_reads": [],
+   "enqueued": []
+  },
+  {
+   "enabled": true,
+   "max": 3,
+   "retry_count": 3,
+   "task_id": "t",
+   "error": "未识别到媒体信息",
+   "snapshot": {
+    "state": "failed",
+    "terminal_history_id": 5,
+    "steps": [
+     {
+      "phase": "planning",
+      "kind": "reject",
+      "state": "succeeded"
+     }
+    ],
+    "retry_count": 0
+   },
+   "snapshot_reads": [],
+   "enqueued": []
+  },
+  {
+   "enabled": true,
+   "max": 3,
+   "retry_count": 0,
+   "task_id": null,
+   "error": "未识别到媒体信息",
+   "snapshot_reads": [],
+   "enqueued": []
+  },
+  {
+   "enabled": true,
+   "max": 3,
+   "retry_count": 0,
+   "task_id": "t",
+   "error": "目标目录不可写",
+   "snapshot": {
+    "state": "failed",
+    "terminal_history_id": 5,
+    "steps": [
+     {
+      "phase": "planning",
+      "kind": "reject",
+      "state": "succeeded"
+     }
+    ],
+    "retry_count": 0
+   },
+   "snapshot_reads": [],
+   "enqueued": []
+  },
+  {
+   "enabled": true,
+   "max": 3,
+   "retry_count": 0,
+   "task_id": "t",
+   "error": "目标目录不可写",
+   "failure_stage": "planning",
+   "snapshot": {
+    "state": "failed",
+    "terminal_history_id": 5,
+    "steps": [
+     {
+      "phase": "planning",
+      "kind": "reject",
+      "state": "succeeded"
+     }
+    ],
+    "retry_count": 0
+   },
+   "snapshot_reads": [
+    "t"
+   ],
+   "enqueued": [
+    {
+     "history_id": 5,
+     "origin": "auto"
+    }
+   ]
+  },
+  {
+   "enabled": true,
+   "max": 3,
+   "retry_count": 0,
+   "task_id": "t",
+   "error": "规划失败",
+   "snapshot": {
+    "state": "failed",
+    "terminal_history_id": 5,
+    "steps": [
+     {
+      "phase": "planning",
+      "kind": "reject",
+      "state": "succeeded"
+     }
+    ],
+    "retry_count": 0
+   },
+   "snapshot_reads": [
+    "t"
+   ],
+   "enqueued": [
+    {
+     "history_id": 5,
+     "origin": "auto"
+    }
+   ]
+  },
+  {
+   "enabled": true,
+   "max": 3,
+   "retry_count": 0,
+   "task_id": "t",
+   "error": "未识别到媒体信息",
+   "snapshot_reads": [
+    "t"
+   ],
+   "enqueued": []
+  },
+  {
+   "enabled": true,
+   "max": 3,
+   "retry_count": 0,
+   "task_id": "t",
+   "error": "未识别到媒体信息",
+   "snapshot": {
+    "state": "manual_review",
+    "terminal_history_id": 5,
+    "steps": [
+     {
+      "phase": "planning",
+      "kind": "reject",
+      "state": "succeeded"
+     }
+    ],
+    "retry_count": 0
+   },
+   "snapshot_reads": [
+    "t"
+   ],
+   "enqueued": []
+  },
+  {
+   "enabled": true,
+   "max": 3,
+   "retry_count": 0,
+   "task_id": "t",
+   "error": "未识别到媒体信息",
+   "snapshot": {
+    "state": "failed",
+    "terminal_history_id": 6,
+    "steps": [
+     {
+      "phase": "planning",
+      "kind": "reject",
+      "state": "succeeded"
+     }
+    ],
+    "retry_count": 0
+   },
+   "snapshot_reads": [
+    "t"
+   ],
+   "enqueued": []
+  },
+  {
+   "enabled": true,
+   "max": 3,
+   "retry_count": 0,
+   "task_id": "t",
+   "error": "未识别到媒体信息",
+   "snapshot": {
+    "state": "failed",
+    "terminal_history_id": 5,
+    "steps": [
+     {
+      "phase": "planning",
+      "kind": "reject",
+      "state": "succeeded"
+     },
+     {
+      "phase": "planning",
+      "kind": "reject",
+      "state": "succeeded"
+     }
+    ],
+    "retry_count": 0
+   },
+   "snapshot_reads": [
+    "t"
+   ],
+   "enqueued": []
+  },
+  {
+   "enabled": true,
+   "max": 3,
+   "retry_count": 0,
+   "task_id": "t",
+   "error": "未识别到媒体信息",
+   "snapshot": {
+    "state": "failed",
+    "terminal_history_id": 5,
+    "steps": [],
+    "retry_count": 0
+   },
+   "snapshot_reads": [
+    "t"
+   ],
+   "enqueued": []
+  },
+  {
+   "enabled": true,
+   "max": 3,
+   "retry_count": 0,
+   "task_id": "t",
+   "error": "未识别到媒体信息",
+   "snapshot": {
+    "state": "failed",
+    "terminal_history_id": 5,
+    "steps": [
+     {
+      "phase": "planning",
+      "kind": "reject",
+      "state": "succeeded"
+     }
+    ],
+    "retry_count": 3
+   },
+   "snapshot_reads": [
+    "t"
+   ],
+   "enqueued": []
+  },
+  {
+   "enabled": true,
+   "max": 5,
+   "retry_count": 4,
+   "task_id": "t",
+   "error": "未识别到媒体信息",
+   "snapshot": {
+    "state": "failed",
+    "terminal_history_id": 5,
+    "steps": [
+     {
+      "phase": "planning",
+      "kind": "reject",
+      "state": "succeeded"
+     }
+    ],
+    "retry_count": 4
+   },
+   "snapshot_reads": [
+    "t"
+   ],
+   "enqueued": [
+    {
+     "history_id": 5,
+     "origin": "auto"
+    }
+   ]
+  },
+  {
+   "enabled": true,
+   "max": 3,
+   "retry_count": 0,
+   "task_id": "t",
+   "error": "未识别到媒体信息",
+   "snapshot": {
+    "state": "failed",
+    "terminal_history_id": 5,
+    "steps": [
+     {
+      "phase": "execution",
+      "kind": "reject",
+      "state": "succeeded"
+     }
+    ],
+    "retry_count": 0
+   },
+   "snapshot_reads": [
+    "t"
+   ],
+   "enqueued": []
+  },
+  {
+   "enabled": true,
+   "max": 3,
+   "retry_count": 0,
+   "task_id": "t",
+   "error": "未识别到媒体信息",
+   "snapshot": {
+    "state": "failed",
+    "terminal_history_id": 5,
+    "steps": [
+     {
+      "phase": "planning",
+      "kind": "transfer",
+      "state": "succeeded"
+     }
+    ],
+    "retry_count": 0
+   },
+   "snapshot_reads": [
+    "t"
+   ],
+   "enqueued": []
+  },
+  {
+   "enabled": true,
+   "max": 3,
+   "retry_count": 0,
+   "task_id": "t",
+   "error": "未识别到媒体信息",
+   "snapshot": {
+    "state": "failed",
+    "terminal_history_id": 5,
+    "steps": [
+     {
+      "phase": "planning",
+      "kind": "reject",
+      "state": "failed"
+     }
+    ],
+    "retry_count": 0
+   },
+   "snapshot_reads": [
+    "t"
+   ],
+   "enqueued": []
+  },
+  {
+   "enabled": true,
+   "max": 3,
+   "retry_count": 0,
+   "task_id": "t",
+   "error": "未识别到媒体信息",
+   "service": false,
+   "snapshot": {
+    "state": "failed",
+    "terminal_history_id": 5,
+    "steps": [
+     {
+      "phase": "planning",
+      "kind": "reject",
+      "state": "succeeded"
+     }
+    ],
+    "retry_count": 0
+   },
+   "snapshot_reads": [
+    "t"
+   ],
+   "enqueued": []
+  },
+  {
+   "enabled": true,
+   "max": 3,
+   "retry_count": 0,
+   "task_id": "",
+   "error": "未识别到媒体信息",
+   "snapshot_reads": [],
+   "enqueued": []
+  }
+ ],
+ "failure_notifications": [
+  {
+   "task": {
+    "title_year": "绝命毒师 (2008)",
+    "image": "https://img/p.jpg",
+    "file_name": "a.mkv",
+    "path": "/d/a.mkv",
+    "season_episode": "S01 E01",
+    "username": "tester",
+    "task_id": "task-1"
+   },
+   "transferinfo": {
+    "message": "未识别到媒体信息"
+   },
+   "history_id": 7,
+   "retry_count": 1,
+   "max": 3,
+   "notification": {
+    "media_title": "绝命毒师 (2008)",
+    "season_episode": "S01 E01",
+    "reason": "未识别到媒体信息",
+    "history_id": 7,
+    "image": "https://img/p.jpg",
+    "username": "tester",
+    "manual_identity": false,
+    "task_id": "task-1",
+    "source_path": "/d/a.mkv",
+    "target_path": null,
+    "failure_stage": "recognition",
+    "recovery_action": "修改文件名，或指定正确的媒体来源和媒体 ID 后重新整理",
+    "retry_count": 1,
+    "max_retries": 3,
+    "auto_paused": false,
+    "cleanup_status": null,
+    "cleanup_error": null
+   }
+  },
+  {
+   "task": {
+    "title_year": null,
+    "image": null,
+    "file_name": "b.mkv",
+    "path": "/d/b.mkv",
+    "season_episode": null,
+    "username": null,
+    "task_id": null,
+    "has_media": false
+   },
+   "transferinfo": {
+    "message": "  目标目录   不可写 ",
+    "target_path": "/m/b.mkv",
+    "failure_stage": "transfer",
+    "recovery_action": "重试",
+    "cleanup_status": "failed",
+    "cleanup_error": "下载器离线"
+   },
+   "history_id": null,
+   "manual_identity": true,
+   "auto_paused": true,
+   "max": 5,
+   "notification": {
+    "media_title": "b.mkv",
+    "season_episode": "",
+    "reason": "目标目录 不可写",
+    "history_id": null,
+    "image": null,
+    "username": null,
+    "manual_identity": true,
+    "task_id": null,
+    "source_path": "/d/b.mkv",
+    "target_path": "/m/b.mkv",
+    "failure_stage": "transfer",
+    "recovery_action": "重试",
+    "retry_count": null,
+    "max_retries": 5,
+    "auto_paused": true,
+    "cleanup_status": "failed",
+    "cleanup_error": "下载器离线"
+   }
+  },
+  {
+   "task": {
+    "title_year": "",
+    "image": null,
+    "file_name": null,
+    "path": null,
+    "season_episode": "",
+    "username": "u",
+    "task_id": "t",
+    "has_fileitem": false
+   },
+   "transferinfo": {
+    "message": null
+   },
+   "history_id": 3,
+   "max": 3,
+   "notification": {
+    "media_title": "未知媒体",
+    "season_episode": "",
+    "reason": "整理失败，请刷新后重试",
+    "history_id": 3,
+    "image": null,
+    "username": "u",
+    "manual_identity": false,
+    "task_id": "t",
+    "source_path": null,
+    "target_path": null,
+    "failure_stage": "transfer",
+    "recovery_action": "检查源文件和目标存储，修复后重新整理",
+    "retry_count": null,
+    "max_retries": 3,
+    "auto_paused": false,
+    "cleanup_status": null,
+    "cleanup_error": null
+   }
+  },
+  {
+   "task": {
+    "title_year": "电影 (2020)",
+    "image": null,
+    "file_name": "c.mkv",
+    "path": "/d/c.mkv",
+    "season_episode": "",
+    "username": "u",
+    "task_id": "t",
+    "has_image_method": false
+   },
+   "transferinfo": {
+    "message": ""
+   },
+   "history_id": 4,
+   "max": 3,
+   "notification": {
+    "media_title": "电影 (2020)",
+    "season_episode": "",
+    "reason": "整理失败，请刷新后重试",
+    "history_id": 4,
+    "image": null,
+    "username": "u",
+    "manual_identity": false,
+    "task_id": "t",
+    "source_path": "/d/c.mkv",
+    "target_path": null,
+    "failure_stage": "transfer",
+    "recovery_action": "检查源文件和目标存储，修复后重新整理",
+    "retry_count": null,
+    "max_retries": 3,
+    "auto_paused": false,
+    "cleanup_status": null,
+    "cleanup_error": null
+   }
+  }
+ ],
+ "group_keys": [
+  {
+   "media": {
+    "media_source": "themoviedb",
+    "media_id": 1396
+   },
+   "begin_season": 1,
+   "username": "tester",
+   "download_hash": "hash",
+   "downloader": "qb",
+   "path": "/d/Show/E01.mkv",
+   "storage": "local",
+   "target_storage": "local",
+   "target_path": "/media/tv",
+   "result_dir": {
+    "storage": "local",
+    "path": "/media/tv/Show"
+   },
+   "failure": "media:themoviedb:1396:season:1:user:tester",
+   "success": "(('qb', 'hash'), ('local', '/media/tv/Show'), 1, 'tester')"
+  },
+  {
+   "media": {
+    "media_source": "douban",
+    "media_id": " 35 "
+   },
+   "begin_season": null,
+   "username": null,
+   "download_hash": null,
+   "downloader": null,
+   "path": "/d/Movie/m.mkv",
+   "storage": "local",
+   "target_storage": "local",
+   "target_path": "/media/movie",
+   "result_dir": null,
+   "failure": "media:douban:35:season:None:user:",
+   "success": "(('local', '/d/Movie'), ('local', '/media/movie'), None, None)"
+  },
+  {
+   "media": {
+    "media_source": "bogus!",
+    "media_id": "1"
+   },
+   "task_media": {
+    "media_source": "tmdb",
+    "media_id": "9"
+   },
+   "begin_season": 2,
+   "username": "u",
+   "download_hash": null,
+   "downloader": "tr",
+   "path": "/d/x/y.mkv",
+   "storage": "local",
+   "target_storage": null,
+   "target_path": null,
+   "result_dir": null,
+   "failure": "media:themoviedb:9:season:2:user:u",
+   "success": "(('local', '/d/x'), (None, 'None'), 2, 'u')"
+  },
+  {
+   "media": null,
+   "begin_season": null,
+   "username": "",
+   "download_hash": "h2",
+   "downloader": "qb",
+   "path": "/d/z.mkv",
+   "storage": "local",
+   "target_storage": "local",
+   "target_path": "/m",
+   "result_dir": {
+    "storage": "local",
+    "path": "/m/Z"
+   },
+   "failure": "download:h2:user:",
+   "success": "(('qb', 'h2'), ('local', '/m/Z'), None, '')"
+  },
+  {
+   "media": {
+    "media_source": "themoviedb",
+    "media_id": "0"
+   },
+   "begin_season": null,
+   "username": "u",
+   "download_hash": null,
+   "downloader": null,
+   "path": "/z.mkv",
+   "storage": "local",
+   "target_storage": "local",
+   "target_path": "/m",
+   "result_dir": null,
+   "failure": "path:/:user:u",
+   "success": "(('local', '/'), ('local', '/m'), None, 'u')"
+  },
+  {
+   "media": null,
+   "begin_season": null,
+   "username": "u",
+   "download_hash": "",
+   "downloader": null,
+   "path": null,
+   "storage": "local",
+   "target_storage": "local",
+   "target_path": "/m",
+   "result_dir": null,
+   "has_fileitem": false,
+   "failure": "path::user:u",
+   "success": {
+    "error": {
+     "type": "AttributeError",
+     "message": "'NoneType' object has no attribute 'storage'"
+    }
+   }
+  },
+  {
+   "media": null,
+   "begin_season": 0,
+   "username": "u'q\"",
+   "download_hash": null,
+   "downloader": null,
+   "path": "/dir/it's.mkv",
+   "storage": "smb",
+   "target_storage": "local",
+   "target_path": "/m",
+   "result_dir": {
+    "storage": null,
+    "path": null
+   },
+   "failure": "path:/dir:user:u'q\"",
+   "success": "(('smb', '/dir'), (None, None), 0, 'u\\'q\"')"
+  }
+ ],
+ "success": [
+  {
+   "history_url": "https://mp/history",
+   "notes": [
+    {
+     "episodes": [
+      1
+     ],
+     "files": [
+      "/m/S01E01.mkv"
+     ],
+     "total_size": 100,
+     "target": null,
+     "username": "tester",
+     "media_type": "电视剧",
+     "season": "S01",
+     "episodes_info": null
+    }
+   ],
+   "sent": {
+    "file_list_new": [
+     "/m/S01E01.mkv"
+    ],
+    "file_count": 1,
+    "total_size": 100,
+    "season_episode": "S01 E01",
+    "episodes_info": null,
+    "username": "tester",
+    "buttons": null,
+    "first_meta": true,
+    "first_media": true
+   }
+  },
+  {
+   "history_url": "https://mp/history",
+   "notes": [
+    {
+     "episodes": [
+      1
+     ],
+     "files": [
+      "/m/S01E01.mkv"
+     ],
+     "total_size": 100,
+     "target": null,
+     "username": "tester",
+     "media_type": "电视剧",
+     "season": "S01",
+     "episodes_info": [
+      {
+       "episode_number": 1
+      }
+     ]
+    },
+    {
+     "episodes": [
+      3
+     ],
+     "files": [
+      "/m/S01E03.mkv",
+      "/m/S01E03.zh.ass"
+     ],
+     "total_size": 101,
+     "target": null,
+     "username": "tester",
+     "media_type": "电视剧",
+     "season": "S01",
+     "episodes_info": null
+    },
+    {
+     "episodes": [
+      2,
+      3
+     ],
+     "files": [
+      "/m/S01E02.mkv"
+     ],
+     "total_size": 7,
+     "target": null,
+     "username": "tester",
+     "media_type": "电视剧",
+     "season": "S01",
+     "episodes_info": null
+    },
+    {
+     "episodes": [
+      5
+     ],
+     "files": [],
+     "total_size": 9,
+     "target": "/m/S01E05.mkv",
+     "username": "tester",
+     "media_type": "电视剧",
+     "season": "S01",
+     "episodes_info": null
+    }
+   ],
+   "sent": {
+    "file_list_new": [
+     "/m/S01E01.mkv",
+     "/m/S01E03.mkv",
+     "/m/S01E03.zh.ass",
+     "/m/S01E02.mkv",
+     "/m/S01E05.mkv"
+    ],
+    "file_count": 5,
+    "total_size": 217,
+    "season_episode": "S01 E01-E03、E05",
+    "episodes_info": [
+     {
+      "episode_number": 1
+     }
+    ],
+    "username": "tester",
+    "buttons": [
+     [
+      {
+       "text": "查看整理记录",
+       "url": "https://mp/history"
+      }
+     ]
+    ],
+    "first_meta": true,
+    "first_media": true
+   }
+  },
+  {
+   "history_url": null,
+   "notes": [
+    {
+     "episodes": [
+      1
+     ],
+     "files": [
+      "/m/a.mkv"
+     ],
+     "total_size": 10,
+     "target": null,
+     "username": "tester",
+     "media_type": "电视剧",
+     "season": "S01",
+     "episodes_info": null
+    },
+    {
+     "episodes": [
+      2
+     ],
+     "files": [
+      "/m/b.mkv"
+     ],
+     "total_size": 20,
+     "target": null,
+     "username": "tester",
+     "media_type": "电视剧",
+     "season": "S01",
+     "episodes_info": null
+    }
+   ],
+   "sent": {
+    "file_list_new": [
+     "/m/a.mkv",
+     "/m/b.mkv"
+    ],
+    "file_count": 2,
+    "total_size": 30,
+    "season_episode": "S01 E01-E02",
+    "episodes_info": null,
+    "username": "tester",
+    "buttons": null,
+    "first_meta": true,
+    "first_media": true
+   }
+  },
+  {
+   "history_url": "",
+   "notes": [
+    {
+     "episodes": [
+      1
+     ],
+     "files": [
+      "/m/a.mkv"
+     ],
+     "total_size": 10,
+     "target": null,
+     "username": "tester",
+     "media_type": "电视剧",
+     "season": "S01",
+     "episodes_info": null
+    },
+    {
+     "episodes": [
+      2
+     ],
+     "files": [
+      "/m/a.mkv"
+     ],
+     "total_size": 30,
+     "target": null,
+     "username": "tester",
+     "media_type": "电视剧",
+     "season": "S01",
+     "episodes_info": null
+    }
+   ],
+   "sent": {
+    "file_list_new": [
+     "/m/a.mkv"
+    ],
+    "file_count": 1,
+    "total_size": 30,
+    "season_episode": "S01 E01-E02",
+    "episodes_info": null,
+    "username": "tester",
+    "buttons": null,
+    "first_meta": true,
+    "first_media": true
+   }
+  },
+  {
+   "history_url": "https://mp/history",
+   "notes": [
+    {
+     "episodes": [],
+     "files": [
+      "/m/Movie.mkv"
+     ],
+     "total_size": 5,
+     "target": null,
+     "username": "tester",
+     "media_type": "电影",
+     "season": "",
+     "episodes_info": null
+    },
+    {
+     "episodes": [],
+     "files": [],
+     "total_size": null,
+     "target": null,
+     "username": "tester",
+     "media_type": "电影",
+     "season": "",
+     "episodes_info": null
+    }
+   ],
+   "sent": {
+    "file_list_new": [
+     "/m/Movie.mkv"
+    ],
+    "file_count": 1,
+    "total_size": 5,
+    "season_episode": null,
+    "episodes_info": null,
+    "username": "tester",
+    "buttons": null,
+    "first_meta": true,
+    "first_media": true
+   }
+  },
+  {
+   "history_url": "https://mp/history",
+   "notes": [
+    {
+     "episodes": [],
+     "files": [],
+     "total_size": 0,
+     "target": null,
+     "username": "tester",
+     "media_type": "电视剧",
+     "season": "S02",
+     "episodes_info": null
+    }
+   ],
+   "sent": {
+    "file_list_new": [],
+    "file_count": 0,
+    "total_size": 0,
+    "season_episode": "S02",
+    "episodes_info": null,
+    "username": "tester",
+    "buttons": null,
+    "first_meta": true,
+    "first_media": true
+   }
+  },
+  {
+   "history_url": "https://mp/history",
+   "notes": [
+    {
+     "episodes": [
+      4,
+      1,
+      2
+     ],
+     "files": [
+      "/m/x.mkv",
+      "/m/y.mkv",
+      "/m/z.mkv"
+     ],
+     "total_size": 10,
+     "target": null,
+     "username": "tester",
+     "media_type": "电视剧",
+     "season": "S01",
+     "episodes_info": null
+    }
+   ],
+   "sent": {
+    "file_list_new": [
+     "/m/x.mkv",
+     "/m/y.mkv",
+     "/m/z.mkv"
+    ],
+    "file_count": 3,
+    "total_size": 10,
+    "season_episode": "S01 E01-E02、E04",
+    "episodes_info": null,
+    "username": "tester",
+    "buttons": [
+     [
+      {
+       "text": "查看整理记录",
+       "url": "https://mp/history"
+      }
+     ]
+    ],
+    "first_meta": true,
+    "first_media": true
+   }
+  }
+ ],
+ "aggregator": [
+  {
+   "name": "immediate_without_loop",
+   "ops": [
+    {
+     "op": "schedule",
+     "group": "g",
+     "notification": "a"
+    },
+    {
+     "op": "schedule",
+     "group": "g",
+     "notification": "b"
+    }
+   ],
+   "steps": [
+    {
+     "pending_timers": 0
+    },
+    {
+     "pending_timers": 0
+    }
+   ],
+   "deliveries": [
+    {
+     "op": 0,
+     "notifications": [
+      "a"
+     ]
+    },
+    {
+     "op": 1,
+     "notifications": [
+      "b"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "debounce_resets_window",
+   "ops": [
+    {
+     "op": "schedule",
+     "group": "g",
+     "notification": "a",
+     "loop": "main"
+    },
+    {
+     "op": "advance",
+     "seconds": 20
+    },
+    {
+     "op": "schedule",
+     "group": "g",
+     "notification": "b",
+     "loop": "main"
+    },
+    {
+     "op": "schedule",
+     "group": "h",
+     "notification": "x",
+     "loop": "main"
+    },
+    {
+     "op": "advance",
+     "seconds": 20
+    },
+    {
+     "op": "advance",
+     "seconds": 10
+    },
+    {
+     "op": "advance",
+     "seconds": 30
+    }
+   ],
+   "steps": [
+    {
+     "pending_timers": 1
+    },
+    {
+     "pending_timers": 1
+    },
+    {
+     "pending_timers": 1
+    },
+    {
+     "pending_timers": 2
+    },
+    {
+     "pending_timers": 2
+    },
+    {
+     "pending_timers": 0
+    },
+    {
+     "pending_timers": 0
+    }
+   ],
+   "deliveries": [
+    {
+     "op": 2,
+     "notifications": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "op": 3,
+     "notifications": [
+      "x"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "stale_timer_generation_guard",
+   "ops": [
+    {
+     "op": "schedule",
+     "group": "g",
+     "notification": "a",
+     "loop": "main"
+    },
+    {
+     "op": "schedule",
+     "group": "g",
+     "notification": "b",
+     "loop": "main"
+    },
+    {
+     "op": "fire_all"
+    },
+    {
+     "op": "schedule",
+     "group": "g",
+     "notification": "c",
+     "loop": "main"
+    },
+    {
+     "op": "fire_all"
+    }
+   ],
+   "steps": [
+    {
+     "pending_timers": 1
+    },
+    {
+     "pending_timers": 1
+    },
+    {
+     "pending_timers": 0
+    },
+    {
+     "pending_timers": 1
+    },
+    {
+     "pending_timers": 0
+    }
+   ],
+   "deliveries": [
+    {
+     "op": 1,
+     "notifications": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "op": 3,
+     "notifications": [
+      "c"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "batch_waits_for_release",
+   "ops": [
+    {
+     "op": "schedule",
+     "group": "g",
+     "notification": "a",
+     "defer": "b1"
+    },
+    {
+     "op": "schedule",
+     "group": "g",
+     "notification": "b",
+     "defer": "b2"
+    },
+    {
+     "op": "schedule",
+     "group": "g",
+     "notification": "c",
+     "loop": "main"
+    },
+    {
+     "op": "advance",
+     "seconds": 60
+    },
+    {
+     "op": "release",
+     "batch": "b1"
+    },
+    {
+     "op": "release",
+     "batch": "zz"
+    },
+    {
+     "op": "release",
+     "batch": "b2"
+    },
+    {
+     "op": "schedule",
+     "group": "g",
+     "notification": "d",
+     "defer": "b3"
+    },
+    {
+     "op": "release",
+     "batch": "b3",
+     "loop": "main"
+    },
+    {
+     "op": "schedule",
+     "group": "g",
+     "notification": "e",
+     "loop": "main"
+    },
+    {
+     "op": "advance",
+     "seconds": 30
+    }
+   ],
+   "steps": [
+    {
+     "pending_timers": 0
+    },
+    {
+     "pending_timers": 0
+    },
+    {
+     "pending_timers": 0
+    },
+    {
+     "pending_timers": 0
+    },
+    {
+     "pending_timers": 0
+    },
+    {
+     "pending_timers": 0
+    },
+    {
+     "pending_timers": 1
+    },
+    {
+     "pending_timers": 1
+    },
+    {
+     "pending_timers": 1
+    },
+    {
+     "pending_timers": 1
+    },
+    {
+     "pending_timers": 0
+    }
+   ],
+   "deliveries": [
+    {
+     "op": 9,
+     "notifications": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "release_with_loop_then_close",
+   "ops": [
+    {
+     "op": "schedule",
+     "group": "g",
+     "notification": "a",
+     "defer": "b1",
+     "loop": "main"
+    },
+    {
+     "op": "schedule",
+     "group": "h",
+     "notification": "b",
+     "defer": "b1"
+    },
+    {
+     "op": "release",
+     "batch": "b1"
+    },
+    {
+     "op": "schedule",
+     "group": "k",
+     "notification": "c",
+     "loop": "main"
+    },
+    {
+     "op": "schedule",
+     "group": "w",
+     "notification": "d",
+     "defer": "b9"
+    },
+    {
+     "op": "close"
+    },
+    {
+     "op": "schedule",
+     "group": "g",
+     "notification": "late"
+    },
+    {
+     "op": "advance",
+     "seconds": 60
+    },
+    {
+     "op": "close"
+    }
+   ],
+   "steps": [
+    {
+     "pending_timers": 0
+    },
+    {
+     "pending_timers": 0
+    },
+    {
+     "pending_timers": 1
+    },
+    {
+     "pending_timers": 2
+    },
+    {
+     "pending_timers": 2
+    },
+    {
+     "pending_timers": 0
+    },
+    {
+     "error": {
+      "type": "RuntimeError",
+      "message": "整理通知聚合器正在关闭，不能再接收通知"
+     },
+     "pending_timers": 0
+    },
+    {
+     "pending_timers": 0
+    },
+    {
+     "pending_timers": 0
+    }
+   ],
+   "deliveries": [
+    {
+     "op": 1,
+     "notifications": [
+      "b"
+     ]
+    },
+    {
+     "op": 0,
+     "notifications": [
+      "a"
+     ]
+    },
+    {
+     "op": 3,
+     "notifications": [
+      "c"
+     ]
+    },
+    {
+     "op": 4,
+     "notifications": [
+      "d"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "broken_loops_flush_immediately",
+   "ops": [
+    {
+     "op": "schedule",
+     "group": "g",
+     "notification": "a",
+     "loop": "broken_soon"
+    },
+    {
+     "op": "schedule",
+     "group": "h",
+     "notification": "b",
+     "loop": "broken_later"
+    },
+    {
+     "op": "schedule",
+     "group": "k",
+     "notification": "boom"
+    },
+    {
+     "op": "schedule",
+     "group": "k",
+     "notification": "after-boom"
+    }
+   ],
+   "steps": [
+    {
+     "pending_timers": 0
+    },
+    {
+     "pending_timers": 0
+    },
+    {
+     "pending_timers": 0
+    },
+    {
+     "pending_timers": 0
+    }
+   ],
+   "deliveries": [
+    {
+     "op": 0,
+     "notifications": [
+      "a"
+     ]
+    },
+    {
+     "op": 1,
+     "notifications": [
+      "b"
+     ]
+    },
+    {
+     "op": 2,
+     "notifications": [
+      "boom"
+     ]
+    },
+    {
+     "op": 3,
+     "notifications": [
+      "after-boom"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "manual_flush_generation",
+   "ops": [
+    {
+     "op": "schedule",
+     "group": "g",
+     "notification": "a",
+     "loop": "main"
+    },
+    {
+     "op": "flush",
+     "group": "g",
+     "generation": 0
+    },
+    {
+     "op": "flush",
+     "group": "g",
+     "generation": 1
+    },
+    {
+     "op": "flush",
+     "group": "g",
+     "generation": 1
+    },
+    {
+     "op": "schedule",
+     "group": "g",
+     "notification": "b",
+     "defer": "b1"
+    },
+    {
+     "op": "flush",
+     "group": "g",
+     "generation": 2
+    },
+    {
+     "op": "close"
+    }
+   ],
+   "steps": [
+    {
+     "pending_timers": 1
+    },
+    {
+     "pending_timers": 1
+    },
+    {
+     "pending_timers": 0
+    },
+    {
+     "pending_timers": 0
+    },
+    {
+     "pending_timers": 0
+    },
+    {
+     "pending_timers": 0
+    },
+    {
+     "pending_timers": 0
+    }
+   ],
+   "deliveries": [
+    {
+     "op": 2,
+     "notifications": [
+      "a"
+     ]
+    },
+    {
+     "op": 4,
+     "notifications": [
+      "b"
+     ]
+    }
+   ]
+  }
+ ]
+}

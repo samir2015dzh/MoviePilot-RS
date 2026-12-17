@@ -57,10 +57,11 @@
 //! | `GET /transfer/name`、`/transfer/name/preview` | 令牌 | 按重命名模板推荐整理后的名称、预览分类与目标路径（#42，见 [`routes::transfer`]），识别经 [`AppState::recognizer`] |
 //! | `GET /github/auth/status` | 超管 | 令牌脱敏状态，不联网 |
 //! | `/history/download`、`/history/transfer`、`/history/empty/transfer` 等 10 个接口 | 见 [`routes::history`] | 下载与整理历史（#45），经 `mp-history` |
+//! | `GET /transfer/ai-queue`、`POST /transfer/ai-queue/{history_id}/{claim,resolve}` | 管理 | 整理失败 AI 队列（#48，见 [`routes::transfer_ai_queue`]），经 `mp-transfer-followup` |
 //! | 插件、订阅、站点与整理队列 | 见 [`routes::placeholder`] | 子系统未移植，返回“未配置”时的空结果 |
 //!
 //! 写接口有 `/storage` 下的存储实例、存储管理与文件管理（#41）、分类策略的发布与回滚（#43）和 `/history` 的删除、
-//! 清空、清理确认、恢复与登记（#45）；系统配置
+//! 清空、清理确认、恢复与登记（#45）、AI 队列的认领与回写（#48）；系统配置
 //! `Storages` 的修改在事务内加行锁读改写（见 [`store::update_system_config`]），分类策略见下文。
 //!
 //! 与 Python 版的差异（#28）：
@@ -163,6 +164,7 @@ pub struct AppState {
     recognizer: Arc<OnceLock<Arc<dyn MediaRecognizer>>>,
     classification: Arc<tokio::sync::OnceCell<Arc<classification::Classification>>>,
     history: Arc<OnceLock<HistoryRuntime>>,
+    transfer_ai_queue: Arc<OnceLock<Arc<mp_transfer_followup::TransferAiQueueService>>>,
     api_prefix: Arc<str>,
     proxies: Arc<proxy::TrustedHosts>,
 }
@@ -181,6 +183,7 @@ impl AppState {
             recognizer: Arc::new(OnceLock::new()),
             classification: Arc::new(tokio::sync::OnceCell::new()),
             history: Arc::new(OnceLock::new()),
+            transfer_ai_queue: Arc::new(OnceLock::new()),
             api_prefix: Arc::from(api_prefix.trim_end_matches('/')),
             proxies: Arc::new(proxy::TrustedHosts::from_env()),
         }
@@ -312,6 +315,20 @@ impl AppState {
     #[must_use]
     pub fn history(&self) -> HistoryRuntime {
         self.history.get_or_init(HistoryRuntime::default).clone()
+    }
+
+    /// 注入整理失败 AI 队列服务（只生效一次）；契约回放注入固定时钟、确定性令牌与桩执行端口。
+    pub fn set_transfer_ai_queue(
+        &self,
+        service: Arc<mp_transfer_followup::TransferAiQueueService>,
+    ) {
+        let _ = self.transfer_ai_queue.set(service);
+    }
+
+    /// 已注入的 AI 队列服务；未注入时由路由按认证服务的连接池与配置现场装配。
+    #[must_use]
+    pub fn transfer_ai_queue(&self) -> Option<Arc<mp_transfer_followup::TransferAiQueueService>> {
+        self.transfer_ai_queue.get().cloned()
     }
 
     /// `API_V1_STR`（去掉末尾斜杠）。

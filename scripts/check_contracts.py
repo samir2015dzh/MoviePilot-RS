@@ -442,6 +442,83 @@ def _check_transfer() -> list[str]:
     return errors
 
 
+def _check_transfer_followup() -> list[str]:
+    """
+    transfer_followup/：五个文件齐全，场景、步骤、请求与各节用例数和 meta 一致，场景都有令牌序列与执行后的两张表；
+    结果事件用例数、登记事件数与 meta 一致，登记事件的事件键与载荷幂等键相同。
+    """
+    errors: list[str] = []
+    base = ROOT / "transfer_followup"
+    if not base.is_dir():
+        return errors
+    documents = {}
+    for name in ("aiqueue", "api", "notifications", "outbox", "results"):
+        path = base / f"{name}.json"
+        if not path.is_file():
+            errors.append(f"缺少 contracts/transfer_followup/{name}.json")
+            continue
+        documents[name] = json.loads(path.read_text(encoding="utf-8"))
+    for name, unit, key in (("aiqueue", "steps", "steps"), ("api", "requests", "exchanges")):
+        document = documents.get(name)
+        if document is None:
+            continue
+        meta = document.get("meta") or {}
+        scenarios = document.get("scenarios") or []
+        if not scenarios or meta.get("scenarios") != len(scenarios):
+            errors.append(f"transfer_followup/{name}.json 的 meta.scenarios 与场景数不符")
+        if meta.get(unit) != sum(len(scenario.get(key) or []) for scenario in scenarios):
+            errors.append(f"transfer_followup/{name}.json 的 meta.{unit} 与{unit}数不符")
+        if not document.get("t0"):
+            errors.append(f"transfer_followup/{name}.json 缺少固定时钟 t0")
+        for scenario in scenarios:
+            label = f"transfer_followup/{name}.json 中 {scenario.get('name')}"
+            if not scenario.get(key):
+                errors.append(f"{label} 没有{unit}")
+            if any(field not in scenario for field in ("tokens", "transferaiqueue", "outboxmessage")):
+                errors.append(f"{label} 缺少令牌序列或执行后的表")
+            if name == "aiqueue":
+                if len(scenario.get("ops") or []) != len(scenario.get("steps") or []):
+                    errors.append(f"{label} 的操作与步骤数不符")
+                if any("result" not in step and "error" not in step for step in scenario.get("steps") or []):
+                    errors.append(f"{label} 有缺少结果或错误的步骤")
+            elif any("request" not in item or "response" not in item for item in scenario.get("exchanges") or []):
+                errors.append(f"{label} 有缺少请求或响应的交换")
+    for name in ("notifications", "outbox"):
+        document = documents.get(name)
+        if document is None:
+            continue
+        counts = (document.get("meta") or {}).get("counts") or {}
+        if not counts:
+            errors.append(f"transfer_followup/{name}.json 缺少 meta.counts")
+        for section, count in counts.items():
+            cases = document.get(section)
+            if not cases or count != len(cases):
+                errors.append(f"transfer_followup/{name}.json 的 {section} 用例数与 meta 不符")
+    outbox = documents.get("outbox")
+    if outbox is not None and not outbox.get("handled_topics"):
+        errors.append("transfer_followup/outbox.json 缺少已登记主题清单")
+    results = documents.get("results")
+    if results is not None:
+        meta = results.get("meta") or {}
+        cases = results.get("cases") or []
+        events = [case.get("expected") or {} for case in cases]
+        if not cases or meta.get("cases") != len(cases):
+            errors.append("transfer_followup/results.json 的 meta.cases 与用例数不符")
+        if meta.get("events") != sum(1 for expected in events if expected.get("topic")):
+            errors.append("transfer_followup/results.json 的 meta.events 与登记事件数不符")
+        if not all(results.get("extensions", {}).get(kind) for kind in ("media", "subtitle", "audio")):
+            errors.append("transfer_followup/results.json 缺少扩展名配置")
+        for case, expected in zip(cases, events):
+            label = f"transfer_followup/results.json 中 {case.get('name')}"
+            if expected.get("topic") and (expected.get("payload") or {}).get("idempotency_key") != expected.get(
+                    "event_key"):
+                errors.append(f"{label} 的事件键与载荷幂等键不一致")
+            if expected.get("topic") and (expected.get("payload") or {}).get("transfer_history_id") != case.get(
+                    "history_id"):
+                errors.append(f"{label} 的载荷历史主键与结算不一致")
+    return errors
+
+
 def _check_scraping() -> list[str]:
     """scraping/：六个文件齐全，各节条目数与 meta 一致，链场景的调用、结果、请求与目录树记录完整。"""
     errors: list[str] = []
@@ -951,6 +1028,7 @@ def main() -> int:
     errors.extend(_check_transfer())
     errors.extend(_check_transfer_execution())
     errors.extend(_check_monitor())
+    errors.extend(_check_transfer_followup())
     errors.extend(_check_coverage())
 
     revision_file = ROOT / "schema" / "baseline.revision"

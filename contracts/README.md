@@ -11,7 +11,7 @@ Rust 版的验收基准：接口、识别与过滤结果、数据库结构都要
 `scripts/export_zhconv_contract.py`、`recognition/` 由本仓 `scripts/export_recognition_contract.py`、`storage/` 由本仓
 `scripts/export_storage_contract.py`、`naming/` 由本仓 `scripts/export_naming_contract.py`、`classification/` 由本仓
 `scripts/export_classification_contract.py`、`scraping/` 由本仓 `scripts/export_scraping_contract.py`、`history/` 由本仓
-`scripts/export_history_contract.py`、`transfer/` 由本仓 `scripts/export_transfer_planning_contract.py`、`transfer_execution/` 由本仓 `scripts/export_transfer_execution_contract.py`、`monitor/` 由本仓 `scripts/export_monitor_contract.py` 在 Python 仓环境中运行生成，
+`scripts/export_history_contract.py`、`transfer/` 由本仓 `scripts/export_transfer_planning_contract.py`、`transfer_execution/` 由本仓 `scripts/export_transfer_execution_contract.py`、`monitor/` 由本仓 `scripts/export_monitor_contract.py`、`transfer_followup/` 由本仓 `scripts/export_transfer_followup_contract.py` 在 Python 仓环境中运行生成，
 其余由 Python 仓的 `scripts/rewrite/` 生成。
 Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目录内的 JSON 必须来自同一提交（`scripts/check_contracts.py` 校验）。
 
@@ -82,6 +82,11 @@ Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目
 | `monitor/poller.json` | `RemotePoller` 5 个场景、29 步：首轮基线、增量新增/修改、首轮部分失败、部分失败固定游标、基线读取失败、连续失败告警与恢复、强制全量扫描与基线合并；记录快照调用参数与保存文本 | 同上 | 4a7a361 |
 | `monitor/watcher.json` | `LocalDirectoryWatcher` 在临时目录上 5 个场景、82 步（变化派发、整体移入目录的展开与延迟重扫、重扫去重与队列上限、文件稳定性队列与长时间不稳定告警）及 4 个退避重启场景（快速模式回退、退避序列、停止） | 同上 | 4a7a361 |
 | `monitor/monitor.json` | `Monitor` 门面 5 个场景、58 步：启动计划（去重、媒体库子目录、网络文件系统轮询、远程轮询任务与间隔）、健康检查（退避重启告警与补偿扫描、静默失效与线程退出重建、启动失败退避重试）、挂载隔离与探测恢复、事件处理与单文件放弃告警、停机；监控线程、挂载探测与存储快照为替身 | 同上 | 4a7a361 |
+| `transfer_followup/aiqueue.json` | 整理失败 AI 队列 8 个场景、103 步：真实 `TransferAiQueueService`、`TransactionalTransferAiQueueRepository` 与整理历史仓储在一次性库上执行入队（拒绝、幂等、接管校验、手动重新加入、结算版本变化后重新激活）、列表（状态、游标、上下文与剩余重试预算）、认领（租约冲突、过期计次、转人工、任务不可接管时结为 `superseded`、身份修正授权）与回写（令牌校验、幂等重放、skip/manual、replan 接受与拒绝及计次上限）；持久任务端口为替身；记录每步结果或错误、替身调用、令牌序列与 `transferaiqueue`、`outboxmessage` 全部行（含 webhook 载荷原文） | 本仓 `export_transfer_followup_contract.py` | 4a7a361 |
+| `transfer_followup/api.json` | `/api/v1/transfer/ai-queue` 列表、认领、回写 3 个场景（46 个请求）：状态筛选与未知状态、游标与条数、查询/路径/请求体校验（长度、格式、字面量、枚举、多余字段、模型校验器、空体与非法 JSON）、权限、404/409 映射、重放与 replan 拒绝；记录状态码、响应体、替身调用、令牌序列与执行后的两张表 | 同上 | 4a7a361 |
+| `transfer_followup/notifications.json` | 整理通知 104 例：失败阶段标签（12）、失败文案（8）、失败通知渲染（9）、失败通知按钮（10）、失败消息（9）、按钮回调解析（12）、失败自动入队资格（19）、失败通知快照（4）、成功与失败分组键（7）、成功通知合并（7）、聚合器操作序列与发送记录（7，虚拟事件循环，含损坏的循环） | 同上 | 4a7a361 |
+| `transfer_followup/outbox.json` | 整理 Outbox 主题 40 例：`transfer.*` 父主题展开（18：6 个父主题 × 3 种处理器与 webhook 组合，逐处理器子意图与整理失败 webhook 意图的载荷原文）、`transfer_failed_webhook_data`（6）、`webhook.delivery` 投递（16：8 种配置与应答——未配置或空白地址、地址与密钥去空白、空白密钥、2xx/3xx/5xx、超时与连接错误——乘 2 个载荷，记录签名请求头、正文与结果）；另记已登记主题清单 | 同上 | 4a7a361 |
+| `transfer_followup/results.json` | 整理终态 `transfer.*` 结果事件 31 例（23 例登记事件）：输入取自 `transfer_execution/scenarios.json` 每次已结算的执行回合（冻结计划、源文件、整理结果、覆盖裁定与结算回执，`<ROOT>` 换成 `/srv/mp48`、`<masked>` 换成固定值），另有 11 个变体（字幕、音轨、非媒体、无扩展名、无目标文件、目录源不是蓝光目录）；真实 `restore_planned_task`、`_durable_transfer_event`、`_transfer_result_payload`、`transfer_result_event_key` 与 `snapshot_transfer_result` 给出主题、事件键与载荷原文 | 同上 | 4a7a361 |
 | `qbittorrent/scenarios.json`、`module.json` | qBittorrent 下载器：真实 `qbittorrent-api` 与 MoviePilot 封装驱动本地模拟 WebUI（4.6.7/API 2.9.3、5.0.5/2.11.2、5.2.1/2.15.1 三种形态）。客户端 34 个场景（登录与会话过期重登、API 密钥、认证失败、不可达主机、5xx 重试、添加链接/文件/Cookie、查询、控制、标签清理与查找、文件），模块 4 个场景（按 `Downloaders` 初始化、任务投影与路径映射、可整理筛选、`test`）；共 335 次请求的请求/应答原文、各步结果与等待秒数；固定测试凭据 `admin`/`test-password` | 本仓 `export_qbittorrent_contract.py` | 4a7a361 |
 | `qbittorrent/units.json` | `parse_address`（12）、站点 Cookie 拆分（18）、任务状态归一（24）、查询状态归一（20）、路径映射（10 + 5）、`format_compact_size`（20）、`format_duration`（12）、添加结果解析（14） | 同上 | 4a7a361 |
 | `notify/wechat/crypto.json` | 企业微信回调加解密向量：签名（5）、PKCS#7（6）、加密（5，注入随机前缀）、解密（12）、URL 验证（4）、非法密钥（5） | 本仓 `export_notify_contract.py` | 4a7a361 |
@@ -174,6 +179,16 @@ c67684a 与 00a69a6 之间只加了结构基线脚本、一个清理迁移和 `M
   依赖 `set` 迭代顺序，契约只比较按路径排序后的重扫队列；门面场景让重试驱动先等同一轮的其他恢复动作结束（最多 0.3 秒），固定并发
   恢复动作的执行顺序（Rust 回放用 `MonitorTiming::pending_settle` 做同样的事，恢复超时放宽到 2 秒）。快照保存文本保留条目键顺序，
   契约整体按键排序输出，所以另附输入的原始文本（`snapshot_text`、`answers_text`）。Rust 回放在 `crates/mp-monitor/tests/`。
+- **整理后续处理**（`transfer_followup/`）：`aiqueue.json` 与 `api.json` 在一次性 PostgreSQL（`--pg-url`，库名带 `--pg-prefix`）上生成，
+  时钟固定为 `2026-12-01T08:00:00.123456+00:00`（`aiqueue.json` 的 `advance` 步按秒推进），认领令牌按调用顺序写成
+  `claim-token-<20 位序号>`，请求体里的 `{"token": n}` 表示第 n 个令牌。持久任务端口（执行快照、身份修正授权、重新规划）是按场景配置的
+  替身，调用按 Python 关键字参数记录。Rust 版与 Python 一样在队列记录的同一事务内暂存 webhook 意图，契约比较最终的行与载荷原文。接口场景的鉴权依赖换成按 `x-contract-user` 选择的 `admin`（超管）、`manager`（`manage` 权限）与
+  `plain`（无权限）；回放在 `crates/mp-transfer-followup/tests/aiqueue_contract.rs` 与 `crates/mp-api/tests/transfer_ai_queue_http.rs`。
+  `notifications.json` 的聚合器用虚拟事件循环（`call_soon`/`call_later` 记录、按序触发、可模拟已关闭或抛错的循环），发送记录按操作序号；
+  `outbox.json` 的投递时刻固定为 `delivery_now`，HTTP 传输为记录请求的替身。回调历史标识只覆盖 ASCII 数字（Rust 版不接受其他
+  Unicode 数字，见 `mp-transfer-followup` 的 crate 文档）。`results.json` 不需要数据库：蓝光目录判定（`StorageChain.is_bluray_folder`）
+  换成取用例 `bluray` 字段的替身，结算身份取执行契约的回执；回放在 `crates/mp-transfer-followup/tests/results_contract.rs`（载荷按
+  JSON 文本逐字节比较，另在一次性库上经 `TransferResultEffects` 暂存并核对重复事件键的唯一约束冲突）。
 - **HTTP 解码**：Python 用 chardet，Rust 用 chardetng；夹具只要求解码文本一致，编码名只比对 UTF-8/BOM 判定（兼容模式下 chardet 置信度低于 0.8 的样例除外，见 `mp-http::decode`）。
 - **消息渠道**（`notify/`）：目录按渠道分（`notify/<渠道>/client.json` 为 HTTP 回放场景，`parse.json` 为入站解析，企业微信另有 `crypto.json`）。
   场景字段：`responses` 是 mock 依次返回的响应（`json`/`text`/`body_b64`、`status`、`headers`、`drop` 表示断开连接），`steps` 是调用序列，
@@ -333,6 +348,14 @@ Emby 契约（同上；只连脚本内的本地模拟服务，端口写成 `<por
 /path/to/MoviePilot/.venv/bin/python scripts/export_transfer_execution_contract.py \
   --python-repo /path/to/MoviePilot --output-dir contracts/transfer_execution \
   --pg-url postgresql://postgres@HOST:5432/postgres --pg-prefix t47
+```
+
+整理后续处理契约（同上；需要可建库的 PostgreSQL，脚本建删带 `--pg-prefix` 前缀的一次性库）：
+
+```bash
+/path/to/MoviePilot/.venv/bin/python scripts/export_transfer_followup_contract.py \
+  --python-repo /path/to/MoviePilot --output-dir contracts/transfer_followup \
+  --pg-url postgresql://postgres@HOST:5432/postgres
 ```
 
 `docs/api-coverage.json`（Rust 版已实现接口清单）不在本目录：它由 `crates/mp-api/tests/readonly_http.rs`

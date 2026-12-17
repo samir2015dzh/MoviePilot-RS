@@ -23,6 +23,11 @@ pub enum Kind {
     Bool,
     /// `Optional[str]`。
     Str,
+    /// `Optional[str]`，带 `max_length`（按字符计）。
+    BoundedStr {
+        /// 最大字符数。
+        max_length: usize,
+    },
     /// `list[str]`（同名参数全部收集）。
     StrList,
     /// `Optional[Literal[...]]`。
@@ -95,6 +100,16 @@ impl Param {
             name,
             kind: Kind::Str,
             required: true,
+        }
+    }
+
+    /// 带最大长度的可选字符串。
+    #[must_use]
+    pub const fn bounded_str(name: &'static str, max_length: usize) -> Self {
+        Self {
+            name,
+            kind: Kind::BoundedStr { max_length },
+            required: false,
         }
     }
 
@@ -318,6 +333,20 @@ fn parse_value(param: &Param, raw: &str) -> Result<Parsed, ValidationIssue> {
                 )
             }),
         Kind::Str | Kind::StrList => Ok(Parsed::Str(raw.to_owned())),
+        Kind::BoundedStr { max_length } => {
+            if raw.chars().count() > max_length {
+                Err(ValidationIssue::new(
+                    &location,
+                    format!(
+                        "String should have at most {max_length} character{}",
+                        if max_length == 1 { "" } else { "s" }
+                    ),
+                    "string_too_long",
+                ))
+            } else {
+                Ok(Parsed::Str(raw.to_owned()))
+            }
+        }
         Kind::Literal(allowed) => {
             if allowed.contains(&raw) {
                 Ok(Parsed::Str(raw.to_owned()))

@@ -1,0 +1,2528 @@
+{
+ "meta": {
+  "generator": "scripts/export_transfer_followup_contract.py",
+  "git": {
+   "sha": "4a7a36160caf57d18629f8bf086338598bc56e84",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {
+   "fastapi": "0.141.1",
+   "starlette": "1.6.0",
+   "pydantic": "2.13.4",
+   "SQLAlchemy": "2.0.52"
+  },
+  "scenarios": 3,
+  "requests": 46
+ },
+ "t0": "2026-12-01T08:00:00.123456+00:00",
+ "scenarios": [
+  {
+   "name": "list_and_validation",
+   "settings": {
+    "max_failed_retries": 3,
+    "webhook": false
+   },
+   "histories": [
+    {
+     "id": 71,
+     "transfer_task_id": null,
+     "transfer_settlement_revision": null,
+     "src": "/downloads/Show.S01E71.mkv",
+     "src_storage": "local",
+     "dest": null,
+     "dest_storage": null,
+     "mode": "link",
+     "type": "电视剧",
+     "category": null,
+     "title": "Queue Show",
+     "year": "2026",
+     "media_source": null,
+     "media_id": null,
+     "seasons": "S01",
+     "episodes": "E71",
+     "downloader": "qbittorrent",
+     "download_hash": "abcdef0123456789",
+     "status": false,
+     "errmsg": "未识别到媒体信息",
+     "failure_stage": "recognition",
+     "recovery_action": null,
+     "retry_count": 0,
+     "auto_paused": false,
+     "date": "2026-12-01 16:00:00"
+    },
+    {
+     "id": 72,
+     "transfer_task_id": "task-x",
+     "transfer_settlement_revision": 2,
+     "src": "/downloads/Show.S01E72.mkv",
+     "src_storage": "local",
+     "dest": null,
+     "dest_storage": null,
+     "mode": "link",
+     "type": "电视剧",
+     "category": null,
+     "title": "Queue Show",
+     "year": "2026",
+     "media_source": null,
+     "media_id": null,
+     "seasons": "S01",
+     "episodes": "E72",
+     "downloader": "qbittorrent",
+     "download_hash": "abcdef0123456789",
+     "status": false,
+     "errmsg": "未识别到媒体信息",
+     "failure_stage": "recognition",
+     "recovery_action": null,
+     "retry_count": 0,
+     "auto_paused": false,
+     "date": "2026-12-01 16:00:00"
+    }
+   ],
+   "snapshots": {
+    "task-x": {
+     "terminal_history_id": 72,
+     "state": "failed"
+    }
+   },
+   "seed": [
+    {
+     "history_id": 71,
+     "origin": "manual"
+    },
+    {
+     "history_id": 72,
+     "origin": "auto"
+    }
+   ],
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "path": "/transfer/ai-queue",
+      "user": "admin"
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": [
+        {
+         "id": 1,
+         "history_id": 71,
+         "task_id": null,
+         "settlement_revision": null,
+         "status": "pending",
+         "origin": "manual",
+         "attempts": 0,
+         "max_attempts": 3,
+         "remaining_retry_budget": 3,
+         "claim_owner": null,
+         "claim_expires_at": null,
+         "claim_token": null,
+         "last_action": null,
+         "last_message": null,
+         "created_at": "2026-12-01T08:00:00.123456+00:00",
+         "updated_at": "2026-12-01T08:00:00.123456+00:00",
+         "history": {
+          "id": 71,
+          "transfer_task_id": null,
+          "transfer_settlement_revision": null,
+          "title": "Queue Show",
+          "year": "2026",
+          "type": "电视剧",
+          "category": null,
+          "seasons": "S01",
+          "episodes": "E71",
+          "media_source": null,
+          "media_id": null,
+          "src": "/downloads/Show.S01E71.mkv",
+          "src_storage": "local",
+          "dest": null,
+          "dest_storage": null,
+          "mode": "link",
+          "downloader": "qbittorrent",
+          "download_hash": "abcdef0123456789",
+          "errmsg": "未识别到媒体信息",
+          "failure_stage": "recognition",
+          "retry_count": 0,
+          "auto_paused": false,
+          "date": "2026-12-01 16:00:00"
+         }
+        },
+        {
+         "id": 2,
+         "history_id": 72,
+         "task_id": "task-x",
+         "settlement_revision": 2,
+         "status": "pending",
+         "origin": "auto",
+         "attempts": 0,
+         "max_attempts": 3,
+         "remaining_retry_budget": 3,
+         "claim_owner": null,
+         "claim_expires_at": null,
+         "claim_token": null,
+         "last_action": null,
+         "last_message": null,
+         "created_at": "2026-12-01T08:00:00.123456+00:00",
+         "updated_at": "2026-12-01T08:00:00.123456+00:00",
+         "history": {
+          "id": 72,
+          "transfer_task_id": "task-x",
+          "transfer_settlement_revision": 2,
+          "title": "Queue Show",
+          "year": "2026",
+          "type": "电视剧",
+          "category": null,
+          "seasons": "S01",
+          "episodes": "E72",
+          "media_source": null,
+          "media_id": null,
+          "src": "/downloads/Show.S01E72.mkv",
+          "src_storage": "local",
+          "dest": null,
+          "dest_storage": null,
+          "mode": "link",
+          "downloader": "qbittorrent",
+          "download_hash": "abcdef0123456789",
+          "errmsg": "未识别到媒体信息",
+          "failure_stage": "recognition",
+          "retry_count": 0,
+          "auto_paused": false,
+          "date": "2026-12-01 16:00:00"
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/transfer/ai-queue",
+      "user": "admin",
+      "query": [
+       [
+        "status",
+        "pending,bogus,zzz, "
+       ]
+      ]
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": false,
+       "message": "未知状态：bogus, zzz",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/transfer/ai-queue",
+      "user": "admin",
+      "query": [
+       [
+        "status",
+        " all ,pending"
+       ],
+       [
+        "limit",
+        "1"
+       ]
+      ]
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": [
+        {
+         "id": 1,
+         "history_id": 71,
+         "task_id": null,
+         "settlement_revision": null,
+         "status": "pending",
+         "origin": "manual",
+         "attempts": 0,
+         "max_attempts": 3,
+         "remaining_retry_budget": 3,
+         "claim_owner": null,
+         "claim_expires_at": null,
+         "claim_token": null,
+         "last_action": null,
+         "last_message": null,
+         "created_at": "2026-12-01T08:00:00.123456+00:00",
+         "updated_at": "2026-12-01T08:00:00.123456+00:00",
+         "history": {
+          "id": 71,
+          "transfer_task_id": null,
+          "transfer_settlement_revision": null,
+          "title": "Queue Show",
+          "year": "2026",
+          "type": "电视剧",
+          "category": null,
+          "seasons": "S01",
+          "episodes": "E71",
+          "media_source": null,
+          "media_id": null,
+          "src": "/downloads/Show.S01E71.mkv",
+          "src_storage": "local",
+          "dest": null,
+          "dest_storage": null,
+          "mode": "link",
+          "downloader": "qbittorrent",
+          "download_hash": "abcdef0123456789",
+          "errmsg": "未识别到媒体信息",
+          "failure_stage": "recognition",
+          "retry_count": 0,
+          "auto_paused": false,
+          "date": "2026-12-01 16:00:00"
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/transfer/ai-queue",
+      "user": "admin",
+      "query": [
+       [
+        "status",
+        "resolved"
+       ]
+      ]
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": []
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/transfer/ai-queue",
+      "user": "admin",
+      "query": [
+       [
+        "status",
+        ""
+       ]
+      ]
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": [
+        {
+         "id": 1,
+         "history_id": 71,
+         "task_id": null,
+         "settlement_revision": null,
+         "status": "pending",
+         "origin": "manual",
+         "attempts": 0,
+         "max_attempts": 3,
+         "remaining_retry_budget": 3,
+         "claim_owner": null,
+         "claim_expires_at": null,
+         "claim_token": null,
+         "last_action": null,
+         "last_message": null,
+         "created_at": "2026-12-01T08:00:00.123456+00:00",
+         "updated_at": "2026-12-01T08:00:00.123456+00:00",
+         "history": {
+          "id": 71,
+          "transfer_task_id": null,
+          "transfer_settlement_revision": null,
+          "title": "Queue Show",
+          "year": "2026",
+          "type": "电视剧",
+          "category": null,
+          "seasons": "S01",
+          "episodes": "E71",
+          "media_source": null,
+          "media_id": null,
+          "src": "/downloads/Show.S01E71.mkv",
+          "src_storage": "local",
+          "dest": null,
+          "dest_storage": null,
+          "mode": "link",
+          "downloader": "qbittorrent",
+          "download_hash": "abcdef0123456789",
+          "errmsg": "未识别到媒体信息",
+          "failure_stage": "recognition",
+          "retry_count": 0,
+          "auto_paused": false,
+          "date": "2026-12-01 16:00:00"
+         }
+        },
+        {
+         "id": 2,
+         "history_id": 72,
+         "task_id": "task-x",
+         "settlement_revision": 2,
+         "status": "pending",
+         "origin": "auto",
+         "attempts": 0,
+         "max_attempts": 3,
+         "remaining_retry_budget": 3,
+         "claim_owner": null,
+         "claim_expires_at": null,
+         "claim_token": null,
+         "last_action": null,
+         "last_message": null,
+         "created_at": "2026-12-01T08:00:00.123456+00:00",
+         "updated_at": "2026-12-01T08:00:00.123456+00:00",
+         "history": {
+          "id": 72,
+          "transfer_task_id": "task-x",
+          "transfer_settlement_revision": 2,
+          "title": "Queue Show",
+          "year": "2026",
+          "type": "电视剧",
+          "category": null,
+          "seasons": "S01",
+          "episodes": "E72",
+          "media_source": null,
+          "media_id": null,
+          "src": "/downloads/Show.S01E72.mkv",
+          "src_storage": "local",
+          "dest": null,
+          "dest_storage": null,
+          "mode": "link",
+          "downloader": "qbittorrent",
+          "download_hash": "abcdef0123456789",
+          "errmsg": "未识别到媒体信息",
+          "failure_stage": "recognition",
+          "retry_count": 0,
+          "auto_paused": false,
+          "date": "2026-12-01 16:00:00"
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/transfer/ai-queue",
+      "user": "admin",
+      "query": [
+       [
+        "status",
+        " , "
+       ]
+      ]
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": [
+        {
+         "id": 1,
+         "history_id": 71,
+         "task_id": null,
+         "settlement_revision": null,
+         "status": "pending",
+         "origin": "manual",
+         "attempts": 0,
+         "max_attempts": 3,
+         "remaining_retry_budget": 3,
+         "claim_owner": null,
+         "claim_expires_at": null,
+         "claim_token": null,
+         "last_action": null,
+         "last_message": null,
+         "created_at": "2026-12-01T08:00:00.123456+00:00",
+         "updated_at": "2026-12-01T08:00:00.123456+00:00",
+         "history": {
+          "id": 71,
+          "transfer_task_id": null,
+          "transfer_settlement_revision": null,
+          "title": "Queue Show",
+          "year": "2026",
+          "type": "电视剧",
+          "category": null,
+          "seasons": "S01",
+          "episodes": "E71",
+          "media_source": null,
+          "media_id": null,
+          "src": "/downloads/Show.S01E71.mkv",
+          "src_storage": "local",
+          "dest": null,
+          "dest_storage": null,
+          "mode": "link",
+          "downloader": "qbittorrent",
+          "download_hash": "abcdef0123456789",
+          "errmsg": "未识别到媒体信息",
+          "failure_stage": "recognition",
+          "retry_count": 0,
+          "auto_paused": false,
+          "date": "2026-12-01 16:00:00"
+         }
+        },
+        {
+         "id": 2,
+         "history_id": 72,
+         "task_id": "task-x",
+         "settlement_revision": 2,
+         "status": "pending",
+         "origin": "auto",
+         "attempts": 0,
+         "max_attempts": 3,
+         "remaining_retry_budget": 3,
+         "claim_owner": null,
+         "claim_expires_at": null,
+         "claim_token": null,
+         "last_action": null,
+         "last_message": null,
+         "created_at": "2026-12-01T08:00:00.123456+00:00",
+         "updated_at": "2026-12-01T08:00:00.123456+00:00",
+         "history": {
+          "id": 72,
+          "transfer_task_id": "task-x",
+          "transfer_settlement_revision": 2,
+          "title": "Queue Show",
+          "year": "2026",
+          "type": "电视剧",
+          "category": null,
+          "seasons": "S01",
+          "episodes": "E72",
+          "media_source": null,
+          "media_id": null,
+          "src": "/downloads/Show.S01E72.mkv",
+          "src_storage": "local",
+          "dest": null,
+          "dest_storage": null,
+          "mode": "link",
+          "downloader": "qbittorrent",
+          "download_hash": "abcdef0123456789",
+          "errmsg": "未识别到媒体信息",
+          "failure_stage": "recognition",
+          "retry_count": 0,
+          "auto_paused": false,
+          "date": "2026-12-01 16:00:00"
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/transfer/ai-queue",
+      "user": "admin",
+      "query": [
+       [
+        "since",
+        "1"
+       ],
+       [
+        "limit",
+        "100"
+       ]
+      ]
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": [
+        {
+         "id": 2,
+         "history_id": 72,
+         "task_id": "task-x",
+         "settlement_revision": 2,
+         "status": "pending",
+         "origin": "auto",
+         "attempts": 0,
+         "max_attempts": 3,
+         "remaining_retry_budget": 3,
+         "claim_owner": null,
+         "claim_expires_at": null,
+         "claim_token": null,
+         "last_action": null,
+         "last_message": null,
+         "created_at": "2026-12-01T08:00:00.123456+00:00",
+         "updated_at": "2026-12-01T08:00:00.123456+00:00",
+         "history": {
+          "id": 72,
+          "transfer_task_id": "task-x",
+          "transfer_settlement_revision": 2,
+          "title": "Queue Show",
+          "year": "2026",
+          "type": "电视剧",
+          "category": null,
+          "seasons": "S01",
+          "episodes": "E72",
+          "media_source": null,
+          "media_id": null,
+          "src": "/downloads/Show.S01E72.mkv",
+          "src_storage": "local",
+          "dest": null,
+          "dest_storage": null,
+          "mode": "link",
+          "downloader": "qbittorrent",
+          "download_hash": "abcdef0123456789",
+          "errmsg": "未识别到媒体信息",
+          "failure_stage": "recognition",
+          "retry_count": 0,
+          "auto_paused": false,
+          "date": "2026-12-01 16:00:00"
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/transfer/ai-queue",
+      "user": "admin",
+      "query": [
+       [
+        "limit",
+        "101"
+       ]
+      ]
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "query",
+          "limit"
+         ],
+         "message": "Input should be less than or equal to 100",
+         "error_type": "less_than_equal"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/transfer/ai-queue",
+      "user": "admin",
+      "query": [
+       [
+        "limit",
+        "0"
+       ],
+       [
+        "since",
+        "-1"
+       ]
+      ]
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "query",
+          "since"
+         ],
+         "message": "Input should be greater than or equal to 0",
+         "error_type": "greater_than_equal"
+        },
+        {
+         "location": [
+          "query",
+          "limit"
+         ],
+         "message": "Input should be greater than or equal to 1",
+         "error_type": "greater_than_equal"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/transfer/ai-queue",
+      "user": "admin",
+      "query": [
+       [
+        "since",
+        "abc"
+       ],
+       [
+        "limit",
+        "1.5"
+       ]
+      ]
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "query",
+          "since"
+         ],
+         "message": "Input should be a valid integer, unable to parse string as an integer",
+         "error_type": "int_parsing"
+        },
+        {
+         "location": [
+          "query",
+          "limit"
+         ],
+         "message": "Input should be a valid integer, unable to parse string as an integer",
+         "error_type": "int_parsing"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/transfer/ai-queue",
+      "user": "admin",
+      "query": [
+       [
+        "status",
+        "ppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp"
+       ]
+      ]
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "query",
+          "status"
+         ],
+         "message": "String should have at most 128 characters",
+         "error_type": "string_too_long"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/transfer/ai-queue",
+      "user": "plain"
+     },
+     "response": {
+      "status": 403,
+      "json": {
+       "success": false,
+       "message": "用户权限不足",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/transfer/ai-queue",
+      "user": "manager"
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": [
+        {
+         "id": 1,
+         "history_id": 71,
+         "task_id": null,
+         "settlement_revision": null,
+         "status": "pending",
+         "origin": "manual",
+         "attempts": 0,
+         "max_attempts": 3,
+         "remaining_retry_budget": 3,
+         "claim_owner": null,
+         "claim_expires_at": null,
+         "claim_token": null,
+         "last_action": null,
+         "last_message": null,
+         "created_at": "2026-12-01T08:00:00.123456+00:00",
+         "updated_at": "2026-12-01T08:00:00.123456+00:00",
+         "history": {
+          "id": 71,
+          "transfer_task_id": null,
+          "transfer_settlement_revision": null,
+          "title": "Queue Show",
+          "year": "2026",
+          "type": "电视剧",
+          "category": null,
+          "seasons": "S01",
+          "episodes": "E71",
+          "media_source": null,
+          "media_id": null,
+          "src": "/downloads/Show.S01E71.mkv",
+          "src_storage": "local",
+          "dest": null,
+          "dest_storage": null,
+          "mode": "link",
+          "downloader": "qbittorrent",
+          "download_hash": "abcdef0123456789",
+          "errmsg": "未识别到媒体信息",
+          "failure_stage": "recognition",
+          "retry_count": 0,
+          "auto_paused": false,
+          "date": "2026-12-01 16:00:00"
+         }
+        },
+        {
+         "id": 2,
+         "history_id": 72,
+         "task_id": "task-x",
+         "settlement_revision": 2,
+         "status": "pending",
+         "origin": "auto",
+         "attempts": 0,
+         "max_attempts": 3,
+         "remaining_retry_budget": 3,
+         "claim_owner": null,
+         "claim_expires_at": null,
+         "claim_token": null,
+         "last_action": null,
+         "last_message": null,
+         "created_at": "2026-12-01T08:00:00.123456+00:00",
+         "updated_at": "2026-12-01T08:00:00.123456+00:00",
+         "history": {
+          "id": 72,
+          "transfer_task_id": "task-x",
+          "transfer_settlement_revision": 2,
+          "title": "Queue Show",
+          "year": "2026",
+          "type": "电视剧",
+          "category": null,
+          "seasons": "S01",
+          "episodes": "E72",
+          "media_source": null,
+          "media_id": null,
+          "src": "/downloads/Show.S01E72.mkv",
+          "src_storage": "local",
+          "dest": null,
+          "dest_storage": null,
+          "mode": "link",
+          "downloader": "qbittorrent",
+          "download_hash": "abcdef0123456789",
+          "errmsg": "未识别到媒体信息",
+          "failure_stage": "recognition",
+          "retry_count": 0,
+          "auto_paused": false,
+          "date": "2026-12-01 16:00:00"
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "tokens": [],
+   "transferaiqueue": [
+    {
+     "id": 1,
+     "history_id": 71,
+     "task_id": null,
+     "settlement_revision": null,
+     "status": "pending",
+     "origin": "manual",
+     "attempts": 0,
+     "claim_owner": null,
+     "claim_token": null,
+     "claim_expires_at": null,
+     "last_action": null,
+     "last_message": null,
+     "idempotency_key": null,
+     "resolution": null,
+     "created_at": "2026-12-01T08:00:00.123456+00:00",
+     "updated_at": "2026-12-01T08:00:00.123456+00:00"
+    },
+    {
+     "id": 2,
+     "history_id": 72,
+     "task_id": "task-x",
+     "settlement_revision": 2,
+     "status": "pending",
+     "origin": "auto",
+     "attempts": 0,
+     "claim_owner": null,
+     "claim_token": null,
+     "claim_expires_at": null,
+     "last_action": null,
+     "last_message": null,
+     "idempotency_key": null,
+     "resolution": null,
+     "created_at": "2026-12-01T08:00:00.123456+00:00",
+     "updated_at": "2026-12-01T08:00:00.123456+00:00"
+    }
+   ],
+   "outboxmessage": []
+  },
+  {
+   "name": "claim_and_resolve",
+   "settings": {
+    "max_failed_retries": 3,
+    "webhook": true
+   },
+   "histories": [
+    {
+     "id": 81,
+     "transfer_task_id": null,
+     "transfer_settlement_revision": null,
+     "src": "/downloads/Show.S01E81.mkv",
+     "src_storage": "local",
+     "dest": null,
+     "dest_storage": null,
+     "mode": "link",
+     "type": "电视剧",
+     "category": null,
+     "title": "Queue Show",
+     "year": "2026",
+     "media_source": null,
+     "media_id": null,
+     "seasons": "S01",
+     "episodes": "E81",
+     "downloader": "qbittorrent",
+     "download_hash": "abcdef0123456789",
+     "status": false,
+     "errmsg": "未识别到媒体信息",
+     "failure_stage": "recognition",
+     "recovery_action": null,
+     "retry_count": 0,
+     "auto_paused": false,
+     "date": "2026-12-01 16:00:00"
+    },
+    {
+     "id": 82,
+     "transfer_task_id": null,
+     "transfer_settlement_revision": null,
+     "src": "/downloads/Show.S01E82.mkv",
+     "src_storage": "local",
+     "dest": null,
+     "dest_storage": null,
+     "mode": "link",
+     "type": "电视剧",
+     "category": null,
+     "title": "Queue Show",
+     "year": "2026",
+     "media_source": null,
+     "media_id": null,
+     "seasons": "S01",
+     "episodes": "E82",
+     "downloader": "qbittorrent",
+     "download_hash": "abcdef0123456789",
+     "status": false,
+     "errmsg": "未识别到媒体信息",
+     "failure_stage": "recognition",
+     "recovery_action": null,
+     "retry_count": 0,
+     "auto_paused": false,
+     "date": "2026-12-01 16:00:00"
+    },
+    {
+     "id": 11,
+     "transfer_task_id": "task-a",
+     "transfer_settlement_revision": 4,
+     "src": "/downloads/Show.S01E11.mkv",
+     "src_storage": "local",
+     "dest": null,
+     "dest_storage": null,
+     "mode": "link",
+     "type": "电视剧",
+     "category": null,
+     "title": "Queue Show",
+     "year": "2026",
+     "media_source": null,
+     "media_id": null,
+     "seasons": "S01",
+     "episodes": "E11",
+     "downloader": "qbittorrent",
+     "download_hash": "abcdef0123456789",
+     "status": false,
+     "errmsg": "未识别到媒体信息",
+     "failure_stage": "recognition",
+     "recovery_action": null,
+     "retry_count": 0,
+     "auto_paused": false,
+     "date": "2026-12-01 16:00:00"
+    }
+   ],
+   "snapshots": {
+    "task-a": {
+     "terminal_history_id": 11,
+     "state": "failed"
+    }
+   },
+   "grant": [
+    true
+   ],
+   "replan": [
+    {
+     "accepted": false,
+     "message": "整理任务状态已变化，请刷新后重试"
+    }
+   ],
+   "seed": [
+    {
+     "history_id": 81,
+     "origin": "manual"
+    },
+    {
+     "history_id": 82,
+     "origin": "auto"
+    },
+    {
+     "history_id": 11,
+     "origin": "auto"
+    }
+   ],
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "path": "/transfer/ai-queue/81/claim",
+      "user": "admin",
+      "json": {
+       "owner": "agent-a",
+       "lease_seconds": 120
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": {
+        "id": 1,
+        "history_id": 81,
+        "task_id": null,
+        "settlement_revision": null,
+        "status": "claimed",
+        "origin": "manual",
+        "attempts": 0,
+        "max_attempts": 3,
+        "remaining_retry_budget": 3,
+        "claim_owner": "agent-a",
+        "claim_expires_at": "2026-12-01T08:02:00.123456+00:00",
+        "claim_token": "claim-token-00000000000000000001",
+        "last_action": null,
+        "last_message": null,
+        "created_at": "2026-12-01T08:00:00.123456+00:00",
+        "updated_at": "2026-12-01T08:00:00.123456+00:00",
+        "history": {
+         "id": 81,
+         "transfer_task_id": null,
+         "transfer_settlement_revision": null,
+         "title": "Queue Show",
+         "year": "2026",
+         "type": "电视剧",
+         "category": null,
+         "seasons": "S01",
+         "episodes": "E81",
+         "media_source": null,
+         "media_id": null,
+         "src": "/downloads/Show.S01E81.mkv",
+         "src_storage": "local",
+         "dest": null,
+         "dest_storage": null,
+         "mode": "link",
+         "downloader": "qbittorrent",
+         "download_hash": "abcdef0123456789",
+         "errmsg": "未识别到媒体信息",
+         "failure_stage": "recognition",
+         "retry_count": 0,
+         "auto_paused": false,
+         "date": "2026-12-01 16:00:00"
+        }
+       }
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/transfer/ai-queue/81/claim",
+      "user": "admin"
+     },
+     "response": {
+      "status": 409,
+      "json": {
+       "success": false,
+       "message": "AI 队列条目 #1 已被认领",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/transfer/ai-queue/999/claim",
+      "user": "admin"
+     },
+     "response": {
+      "status": 404,
+      "json": {
+       "success": false,
+       "message": "整理记录 #999 不在 AI 队列中",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/transfer/ai-queue/abc/claim",
+      "user": "admin"
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "path",
+          "history_id"
+         ],
+         "message": "Input should be a valid integer, unable to parse string as an integer",
+         "error_type": "int_parsing"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/transfer/ai-queue/82/claim",
+      "user": "admin",
+      "json": {
+       "lease_seconds": 30
+      }
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "body",
+          "lease_seconds"
+         ],
+         "message": "Input should be greater than or equal to 60",
+         "error_type": "greater_than_equal"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/transfer/ai-queue/82/claim",
+      "user": "admin",
+      "json": {
+       "lease_seconds": 3601,
+       "owner": "ooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo"
+      }
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "body",
+          "owner"
+         ],
+         "message": "String should have at most 64 characters",
+         "error_type": "string_too_long"
+        },
+        {
+         "location": [
+          "body",
+          "lease_seconds"
+         ],
+         "message": "Input should be less than or equal to 3600",
+         "error_type": "less_than_equal"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/transfer/ai-queue/82/claim",
+      "user": "admin",
+      "json": {
+       "lease_seconds": "abc",
+       "extra": 1
+      }
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "body",
+          "lease_seconds"
+         ],
+         "message": "Input should be a valid integer, unable to parse string as an integer",
+         "error_type": "int_parsing"
+        },
+        {
+         "location": [
+          "body",
+          "extra"
+         ],
+         "message": "Extra inputs are not permitted",
+         "error_type": "extra_forbidden"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/transfer/ai-queue/82/claim",
+      "user": "admin",
+      "json": {
+       "lease_seconds": null
+      }
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "body",
+          "lease_seconds"
+         ],
+         "message": "Input should be a valid integer",
+         "error_type": "int_type"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/transfer/ai-queue/82/claim",
+      "user": "admin",
+      "json": [
+       1
+      ]
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "body"
+         ],
+         "message": "Input should be a valid dictionary or object to extract fields from",
+         "error_type": "model_attributes_type"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/transfer/ai-queue/82/claim",
+      "user": "admin",
+      "raw": "{bad json"
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "body",
+          1
+         ],
+         "message": "JSON decode error",
+         "error_type": "json_invalid"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/transfer/ai-queue/82/claim",
+      "user": "admin",
+      "json": {
+       "owner": null,
+       "lease_seconds": "90"
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": {
+        "id": 2,
+        "history_id": 82,
+        "task_id": null,
+        "settlement_revision": null,
+        "status": "claimed",
+        "origin": "auto",
+        "attempts": 0,
+        "max_attempts": 3,
+        "remaining_retry_budget": 3,
+        "claim_owner": null,
+        "claim_expires_at": "2026-12-01T08:01:30.123456+00:00",
+        "claim_token": "claim-token-00000000000000000002",
+        "last_action": null,
+        "last_message": null,
+        "created_at": "2026-12-01T08:00:00.123456+00:00",
+        "updated_at": "2026-12-01T08:00:00.123456+00:00",
+        "history": {
+         "id": 82,
+         "transfer_task_id": null,
+         "transfer_settlement_revision": null,
+         "title": "Queue Show",
+         "year": "2026",
+         "type": "电视剧",
+         "category": null,
+         "seasons": "S01",
+         "episodes": "E82",
+         "media_source": null,
+         "media_id": null,
+         "src": "/downloads/Show.S01E82.mkv",
+         "src_storage": "local",
+         "dest": null,
+         "dest_storage": null,
+         "mode": "link",
+         "downloader": "qbittorrent",
+         "download_hash": "abcdef0123456789",
+         "errmsg": "未识别到媒体信息",
+         "failure_stage": "recognition",
+         "retry_count": 0,
+         "auto_paused": false,
+         "date": "2026-12-01 16:00:00"
+        }
+       }
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/transfer/ai-queue/81/resolve",
+      "user": "admin",
+      "json": {
+       "claim_token": "wrong-token",
+       "idempotency_key": "endpoint-skip-1",
+       "action": "skip",
+       "note": "不是媒体"
+      }
+     },
+     "response": {
+      "status": 409,
+      "json": {
+       "success": false,
+       "message": "租约令牌无效或租约已被他人接管，请重新认领",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/transfer/ai-queue/81/resolve",
+      "user": "admin",
+      "json": {
+       "claim_token": {
+        "token": 1
+       },
+       "idempotency_key": "endpoint-skip-1",
+       "action": "skip",
+       "note": "不是媒体"
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "不是媒体",
+       "data": {
+        "item": {
+         "id": 1,
+         "history_id": 81,
+         "task_id": null,
+         "settlement_revision": null,
+         "status": "declined",
+         "origin": "manual",
+         "attempts": 0,
+         "claim_owner": null,
+         "claim_expires_at": null,
+         "last_action": "skip",
+         "last_message": "不是媒体",
+         "created_at": "2026-12-01T08:00:00.123456+00:00",
+         "updated_at": "2026-12-01T08:00:00.123456+00:00"
+        },
+        "action": "skip",
+        "accepted": true,
+        "message": "不是媒体",
+        "replayed": false
+       }
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/transfer/ai-queue/81/resolve",
+      "user": "admin",
+      "json": {
+       "claim_token": {
+        "token": 1
+       },
+       "idempotency_key": "endpoint-skip-1",
+       "action": "skip",
+       "note": "不是媒体"
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "不是媒体",
+       "data": {
+        "item": {
+         "attempts": 0,
+         "claim_expires_at": null,
+         "claim_owner": null,
+         "created_at": "2026-12-01T08:00:00.123456+00:00",
+         "history_id": 81,
+         "id": 1,
+         "last_action": "skip",
+         "last_message": "不是媒体",
+         "origin": "manual",
+         "settlement_revision": null,
+         "status": "declined",
+         "task_id": null,
+         "updated_at": "2026-12-01T08:00:00.123456+00:00"
+        },
+        "action": "skip",
+        "accepted": true,
+        "message": "不是媒体",
+        "replayed": true
+       }
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/transfer/ai-queue/81/resolve",
+      "user": "admin",
+      "json": {
+       "claim_token": {
+        "token": 1
+       },
+       "idempotency_key": "endpoint-skip-2",
+       "action": "skip"
+      }
+     },
+     "response": {
+      "status": 409,
+      "json": {
+       "success": false,
+       "message": "条目未处于认领状态，请重新认领",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/transfer/ai-queue/999/resolve",
+      "user": "admin",
+      "json": {
+       "claim_token": "t",
+       "idempotency_key": "endpoint-404",
+       "action": "manual"
+      }
+     },
+     "response": {
+      "status": 404,
+      "json": {
+       "success": false,
+       "message": "整理记录 #999 不在 AI 队列中",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/transfer/ai-queue/82/resolve",
+      "user": "admin",
+      "json": {
+       "claim_token": {
+        "token": 2
+       },
+       "idempotency_key": "endpoint-manual",
+       "action": "manual",
+       "note": "需要人工"
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "需要人工",
+       "data": {
+        "item": {
+         "id": 2,
+         "history_id": 82,
+         "task_id": null,
+         "settlement_revision": null,
+         "status": "manual_review",
+         "origin": "auto",
+         "attempts": 0,
+         "claim_owner": null,
+         "claim_expires_at": null,
+         "last_action": "manual",
+         "last_message": "需要人工",
+         "created_at": "2026-12-01T08:00:00.123456+00:00",
+         "updated_at": "2026-12-01T08:00:00.123456+00:00"
+        },
+        "action": "manual",
+        "accepted": true,
+        "message": "需要人工",
+        "replayed": false
+       }
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/transfer/ai-queue/11/claim",
+      "user": "admin",
+      "json": {
+       "owner": "agent-r"
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": {
+        "id": 3,
+        "history_id": 11,
+        "task_id": "task-a",
+        "settlement_revision": 4,
+        "status": "claimed",
+        "origin": "auto",
+        "attempts": 0,
+        "max_attempts": 3,
+        "remaining_retry_budget": 3,
+        "claim_owner": "agent-r",
+        "claim_expires_at": "2026-12-01T08:15:00.123456+00:00",
+        "claim_token": "claim-token-00000000000000000003",
+        "last_action": null,
+        "last_message": null,
+        "created_at": "2026-12-01T08:00:00.123456+00:00",
+        "updated_at": "2026-12-01T08:00:00.123456+00:00",
+        "history": {
+         "id": 11,
+         "transfer_task_id": "task-a",
+         "transfer_settlement_revision": 4,
+         "title": "Queue Show",
+         "year": "2026",
+         "type": "电视剧",
+         "category": null,
+         "seasons": "S01",
+         "episodes": "E11",
+         "media_source": null,
+         "media_id": null,
+         "src": "/downloads/Show.S01E11.mkv",
+         "src_storage": "local",
+         "dest": null,
+         "dest_storage": null,
+         "mode": "link",
+         "downloader": "qbittorrent",
+         "download_hash": "abcdef0123456789",
+         "errmsg": "未识别到媒体信息",
+         "failure_stage": "recognition",
+         "retry_count": 0,
+         "auto_paused": false,
+         "date": "2026-12-01 16:00:00"
+        }
+       }
+      }
+     },
+     "calls": [
+      {
+       "get_snapshot": {
+        "task_id": "task-a"
+       }
+      },
+      {
+       "grant": {
+        "history_id": 11,
+        "task_id": "task-a",
+        "settlement_revision": 4
+       }
+      }
+     ]
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/transfer/ai-queue/11/resolve",
+      "user": "admin",
+      "json": {
+       "claim_token": {
+        "token": 3
+       },
+       "idempotency_key": "endpoint-replan",
+       "action": "replan",
+       "settlement_revision": 4,
+       "media_source": "tmdb",
+       "media_id": "100",
+       "media_type": "tv",
+       "season": 0,
+       "episode": 3
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": false,
+       "message": "重新规划被拒绝：整理任务状态已变化，请刷新后重试",
+       "data": {
+        "item": {
+         "id": 3,
+         "history_id": 11,
+         "task_id": "task-a",
+         "settlement_revision": 4,
+         "status": "pending",
+         "origin": "auto",
+         "attempts": 1,
+         "claim_owner": null,
+         "claim_expires_at": null,
+         "last_action": "replan",
+         "last_message": "重新规划被拒绝：整理任务状态已变化，请刷新后重试",
+         "created_at": "2026-12-01T08:00:00.123456+00:00",
+         "updated_at": "2026-12-01T08:00:00.123456+00:00"
+        },
+        "action": "replan",
+        "accepted": false,
+        "message": "重新规划被拒绝：整理任务状态已变化，请刷新后重试",
+        "replayed": false
+       }
+      }
+     },
+     "calls": [
+      {
+       "replan": {
+        "history_id": 11,
+        "task_id": "task-a",
+        "settlement_revision": 4,
+        "media_source": "themoviedb",
+        "media_id": "100",
+        "media_type": "tv",
+        "season": 0,
+        "episode": 3,
+        "requested_by": "transfer_ai_queue"
+       }
+      }
+     ]
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/transfer/ai-queue/11/resolve",
+      "user": "admin",
+      "json": {
+       "claim_token": {
+        "token": 3
+       },
+       "idempotency_key": "endpoint-replan",
+       "action": "replan",
+       "settlement_revision": 4,
+       "media_source": "tmdb",
+       "media_id": "100",
+       "media_type": "tv",
+       "season": 0,
+       "episode": 3
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": false,
+       "message": "重新规划被拒绝：整理任务状态已变化，请刷新后重试",
+       "data": {
+        "item": {
+         "attempts": 1,
+         "claim_expires_at": null,
+         "claim_owner": null,
+         "created_at": "2026-12-01T08:00:00.123456+00:00",
+         "history_id": 11,
+         "id": 3,
+         "last_action": "replan",
+         "last_message": "重新规划被拒绝：整理任务状态已变化，请刷新后重试",
+         "origin": "auto",
+         "settlement_revision": 4,
+         "status": "pending",
+         "task_id": "task-a",
+         "updated_at": "2026-12-01T08:00:00.123456+00:00"
+        },
+        "action": "replan",
+        "accepted": false,
+        "message": "重新规划被拒绝：整理任务状态已变化，请刷新后重试",
+        "replayed": true
+       }
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/transfer/ai-queue",
+      "user": "admin",
+      "query": [
+       [
+        "status",
+        "all"
+       ]
+      ]
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": [
+        {
+         "id": 1,
+         "history_id": 81,
+         "task_id": null,
+         "settlement_revision": null,
+         "status": "declined",
+         "origin": "manual",
+         "attempts": 0,
+         "max_attempts": 3,
+         "remaining_retry_budget": 3,
+         "claim_owner": null,
+         "claim_expires_at": null,
+         "claim_token": null,
+         "last_action": "skip",
+         "last_message": "不是媒体",
+         "created_at": "2026-12-01T08:00:00.123456+00:00",
+         "updated_at": "2026-12-01T08:00:00.123456+00:00",
+         "history": {
+          "id": 81,
+          "transfer_task_id": null,
+          "transfer_settlement_revision": null,
+          "title": "Queue Show",
+          "year": "2026",
+          "type": "电视剧",
+          "category": null,
+          "seasons": "S01",
+          "episodes": "E81",
+          "media_source": null,
+          "media_id": null,
+          "src": "/downloads/Show.S01E81.mkv",
+          "src_storage": "local",
+          "dest": null,
+          "dest_storage": null,
+          "mode": "link",
+          "downloader": "qbittorrent",
+          "download_hash": "abcdef0123456789",
+          "errmsg": "未识别到媒体信息",
+          "failure_stage": "recognition",
+          "retry_count": 0,
+          "auto_paused": false,
+          "date": "2026-12-01 16:00:00"
+         }
+        },
+        {
+         "id": 2,
+         "history_id": 82,
+         "task_id": null,
+         "settlement_revision": null,
+         "status": "manual_review",
+         "origin": "auto",
+         "attempts": 0,
+         "max_attempts": 3,
+         "remaining_retry_budget": 3,
+         "claim_owner": null,
+         "claim_expires_at": null,
+         "claim_token": null,
+         "last_action": "manual",
+         "last_message": "需要人工",
+         "created_at": "2026-12-01T08:00:00.123456+00:00",
+         "updated_at": "2026-12-01T08:00:00.123456+00:00",
+         "history": {
+          "id": 82,
+          "transfer_task_id": null,
+          "transfer_settlement_revision": null,
+          "title": "Queue Show",
+          "year": "2026",
+          "type": "电视剧",
+          "category": null,
+          "seasons": "S01",
+          "episodes": "E82",
+          "media_source": null,
+          "media_id": null,
+          "src": "/downloads/Show.S01E82.mkv",
+          "src_storage": "local",
+          "dest": null,
+          "dest_storage": null,
+          "mode": "link",
+          "downloader": "qbittorrent",
+          "download_hash": "abcdef0123456789",
+          "errmsg": "未识别到媒体信息",
+          "failure_stage": "recognition",
+          "retry_count": 0,
+          "auto_paused": false,
+          "date": "2026-12-01 16:00:00"
+         }
+        },
+        {
+         "id": 3,
+         "history_id": 11,
+         "task_id": "task-a",
+         "settlement_revision": 4,
+         "status": "pending",
+         "origin": "auto",
+         "attempts": 1,
+         "max_attempts": 3,
+         "remaining_retry_budget": 3,
+         "claim_owner": null,
+         "claim_expires_at": null,
+         "claim_token": null,
+         "last_action": "replan",
+         "last_message": "重新规划被拒绝：整理任务状态已变化，请刷新后重试",
+         "created_at": "2026-12-01T08:00:00.123456+00:00",
+         "updated_at": "2026-12-01T08:00:00.123456+00:00",
+         "history": {
+          "id": 11,
+          "transfer_task_id": "task-a",
+          "transfer_settlement_revision": 4,
+          "title": "Queue Show",
+          "year": "2026",
+          "type": "电视剧",
+          "category": null,
+          "seasons": "S01",
+          "episodes": "E11",
+          "media_source": null,
+          "media_id": null,
+          "src": "/downloads/Show.S01E11.mkv",
+          "src_storage": "local",
+          "dest": null,
+          "dest_storage": null,
+          "mode": "link",
+          "downloader": "qbittorrent",
+          "download_hash": "abcdef0123456789",
+          "errmsg": "未识别到媒体信息",
+          "failure_stage": "recognition",
+          "retry_count": 0,
+          "auto_paused": false,
+          "date": "2026-12-01 16:00:00"
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "tokens": [
+    "claim-token-00000000000000000001",
+    "claim-token-00000000000000000002",
+    "claim-token-00000000000000000003"
+   ],
+   "transferaiqueue": [
+    {
+     "id": 1,
+     "history_id": 81,
+     "task_id": null,
+     "settlement_revision": null,
+     "status": "declined",
+     "origin": "manual",
+     "attempts": 0,
+     "claim_owner": null,
+     "claim_token": null,
+     "claim_expires_at": null,
+     "last_action": "skip",
+     "last_message": "不是媒体",
+     "idempotency_key": "endpoint-skip-1",
+     "resolution": "{\"accepted\": true, \"action\": \"skip\", \"item\": {\"attempts\": 0, \"claim_expires_at\": null, \"claim_owner\": null, \"created_at\": \"2026-12-01T08:00:00.123456+00:00\", \"history_id\": 81, \"id\": 1, \"last_action\": \"skip\", \"last_message\": \"不是媒体\", \"origin\": \"manual\", \"settlement_revision\": null, \"status\": \"declined\", \"task_id\": null, \"updated_at\": \"2026-12-01T08:00:00.123456+00:00\"}, \"message\": \"不是媒体\"}",
+     "created_at": "2026-12-01T08:00:00.123456+00:00",
+     "updated_at": "2026-12-01T08:00:00.123456+00:00"
+    },
+    {
+     "id": 2,
+     "history_id": 82,
+     "task_id": null,
+     "settlement_revision": null,
+     "status": "manual_review",
+     "origin": "auto",
+     "attempts": 0,
+     "claim_owner": null,
+     "claim_token": null,
+     "claim_expires_at": null,
+     "last_action": "manual",
+     "last_message": "需要人工",
+     "idempotency_key": "endpoint-manual",
+     "resolution": "{\"accepted\": true, \"action\": \"manual\", \"item\": {\"attempts\": 0, \"claim_expires_at\": null, \"claim_owner\": null, \"created_at\": \"2026-12-01T08:00:00.123456+00:00\", \"history_id\": 82, \"id\": 2, \"last_action\": \"manual\", \"last_message\": \"需要人工\", \"origin\": \"auto\", \"settlement_revision\": null, \"status\": \"manual_review\", \"task_id\": null, \"updated_at\": \"2026-12-01T08:00:00.123456+00:00\"}, \"message\": \"需要人工\"}",
+     "created_at": "2026-12-01T08:00:00.123456+00:00",
+     "updated_at": "2026-12-01T08:00:00.123456+00:00"
+    },
+    {
+     "id": 3,
+     "history_id": 11,
+     "task_id": "task-a",
+     "settlement_revision": 4,
+     "status": "pending",
+     "origin": "auto",
+     "attempts": 1,
+     "claim_owner": null,
+     "claim_token": null,
+     "claim_expires_at": null,
+     "last_action": "replan",
+     "last_message": "重新规划被拒绝：整理任务状态已变化，请刷新后重试",
+     "idempotency_key": "endpoint-replan",
+     "resolution": "{\"accepted\": false, \"action\": \"replan\", \"item\": {\"attempts\": 1, \"claim_expires_at\": null, \"claim_owner\": null, \"created_at\": \"2026-12-01T08:00:00.123456+00:00\", \"history_id\": 11, \"id\": 3, \"last_action\": \"replan\", \"last_message\": \"重新规划被拒绝：整理任务状态已变化，请刷新后重试\", \"origin\": \"auto\", \"settlement_revision\": 4, \"status\": \"pending\", \"task_id\": \"task-a\", \"updated_at\": \"2026-12-01T08:00:00.123456+00:00\"}, \"message\": \"重新规划被拒绝：整理任务状态已变化，请刷新后重试\"}",
+     "created_at": "2026-12-01T08:00:00.123456+00:00",
+     "updated_at": "2026-12-01T08:00:00.123456+00:00"
+    }
+   ],
+   "outboxmessage": [
+    {
+     "id": 1,
+     "event_key": "webhook:transfer.ai_queue.enqueued:1:None:2026-12-01T08:00:00.123456+00:00",
+     "topic": "webhook.delivery",
+     "payload_version": 1,
+     "payload": "{\"event\": \"transfer.ai_queue.enqueued\", \"delivery_id\": \"transfer.ai_queue.enqueued:1:None:2026-12-01T08:00:00.123456+00:00\", \"occurred_at\": \"2026-12-01T08:00:00.123456+00:00\", \"data\": {\"id\": 1, \"history_id\": 81, \"task_id\": null, \"settlement_revision\": null, \"status\": \"pending\", \"origin\": \"manual\", \"attempts\": 0, \"claim_owner\": null, \"claim_expires_at\": null, \"last_action\": null, \"last_message\": null, \"created_at\": \"2026-12-01T08:00:00.123456+00:00\", \"updated_at\": \"2026-12-01T08:00:00.123456+00:00\", \"max_attempts\": 3, \"history\": {\"id\": 81, \"transfer_task_id\": null, \"transfer_settlement_revision\": null, \"title\": \"Queue Show\", \"year\": \"2026\", \"type\": \"\\u7535\\u89c6\\u5267\", \"category\": null, \"seasons\": \"S01\", \"episodes\": \"E81\", \"media_source\": null, \"media_id\": null, \"src\": \"/downloads/Show.S01E81.mkv\", \"src_storage\": \"local\", \"dest\": null, \"dest_storage\": null, \"mode\": \"link\", \"downloader\": \"qbittorrent\", \"download_hash\": \"abcdef0123456789\", \"errmsg\": \"\\u672a\\u8bc6\\u522b\\u5230\\u5a92\\u4f53\\u4fe1\\u606f\", \"failure_stage\": \"recognition\", \"retry_count\": 0, \"auto_paused\": false, \"date\": \"2026-12-01 16:00:00\"}, \"remaining_retry_budget\": 3}, \"idempotency_key\": \"webhook:transfer.ai_queue.enqueued:1:None:2026-12-01T08:00:00.123456+00:00\"}",
+     "status": "pending",
+     "attempt": 0,
+     "next_retry_at": "2026-12-01T08:00:00.123456+00:00",
+     "lease_until": null,
+     "last_error": null,
+     "created_at": "2026-12-01T08:00:00.123456+00:00",
+     "completed_at": null
+    },
+    {
+     "id": 2,
+     "event_key": "webhook:transfer.ai_queue.enqueued:2:None:2026-12-01T08:00:00.123456+00:00",
+     "topic": "webhook.delivery",
+     "payload_version": 1,
+     "payload": "{\"event\": \"transfer.ai_queue.enqueued\", \"delivery_id\": \"transfer.ai_queue.enqueued:2:None:2026-12-01T08:00:00.123456+00:00\", \"occurred_at\": \"2026-12-01T08:00:00.123456+00:00\", \"data\": {\"id\": 2, \"history_id\": 82, \"task_id\": null, \"settlement_revision\": null, \"status\": \"pending\", \"origin\": \"auto\", \"attempts\": 0, \"claim_owner\": null, \"claim_expires_at\": null, \"last_action\": null, \"last_message\": null, \"created_at\": \"2026-12-01T08:00:00.123456+00:00\", \"updated_at\": \"2026-12-01T08:00:00.123456+00:00\", \"max_attempts\": 3, \"history\": {\"id\": 82, \"transfer_task_id\": null, \"transfer_settlement_revision\": null, \"title\": \"Queue Show\", \"year\": \"2026\", \"type\": \"\\u7535\\u89c6\\u5267\", \"category\": null, \"seasons\": \"S01\", \"episodes\": \"E82\", \"media_source\": null, \"media_id\": null, \"src\": \"/downloads/Show.S01E82.mkv\", \"src_storage\": \"local\", \"dest\": null, \"dest_storage\": null, \"mode\": \"link\", \"downloader\": \"qbittorrent\", \"download_hash\": \"abcdef0123456789\", \"errmsg\": \"\\u672a\\u8bc6\\u522b\\u5230\\u5a92\\u4f53\\u4fe1\\u606f\", \"failure_stage\": \"recognition\", \"retry_count\": 0, \"auto_paused\": false, \"date\": \"2026-12-01 16:00:00\"}, \"remaining_retry_budget\": 3}, \"idempotency_key\": \"webhook:transfer.ai_queue.enqueued:2:None:2026-12-01T08:00:00.123456+00:00\"}",
+     "status": "pending",
+     "attempt": 0,
+     "next_retry_at": "2026-12-01T08:00:00.123456+00:00",
+     "lease_until": null,
+     "last_error": null,
+     "created_at": "2026-12-01T08:00:00.123456+00:00",
+     "completed_at": null
+    },
+    {
+     "id": 3,
+     "event_key": "webhook:transfer.ai_queue.enqueued:3:4:2026-12-01T08:00:00.123456+00:00",
+     "topic": "webhook.delivery",
+     "payload_version": 1,
+     "payload": "{\"event\": \"transfer.ai_queue.enqueued\", \"delivery_id\": \"transfer.ai_queue.enqueued:3:4:2026-12-01T08:00:00.123456+00:00\", \"occurred_at\": \"2026-12-01T08:00:00.123456+00:00\", \"data\": {\"id\": 3, \"history_id\": 11, \"task_id\": \"task-a\", \"settlement_revision\": 4, \"status\": \"pending\", \"origin\": \"auto\", \"attempts\": 0, \"claim_owner\": null, \"claim_expires_at\": null, \"last_action\": null, \"last_message\": null, \"created_at\": \"2026-12-01T08:00:00.123456+00:00\", \"updated_at\": \"2026-12-01T08:00:00.123456+00:00\", \"max_attempts\": 3, \"history\": {\"id\": 11, \"transfer_task_id\": \"task-a\", \"transfer_settlement_revision\": 4, \"title\": \"Queue Show\", \"year\": \"2026\", \"type\": \"\\u7535\\u89c6\\u5267\", \"category\": null, \"seasons\": \"S01\", \"episodes\": \"E11\", \"media_source\": null, \"media_id\": null, \"src\": \"/downloads/Show.S01E11.mkv\", \"src_storage\": \"local\", \"dest\": null, \"dest_storage\": null, \"mode\": \"link\", \"downloader\": \"qbittorrent\", \"download_hash\": \"abcdef0123456789\", \"errmsg\": \"\\u672a\\u8bc6\\u522b\\u5230\\u5a92\\u4f53\\u4fe1\\u606f\", \"failure_stage\": \"recognition\", \"retry_count\": 0, \"auto_paused\": false, \"date\": \"2026-12-01 16:00:00\"}, \"remaining_retry_budget\": 3}, \"idempotency_key\": \"webhook:transfer.ai_queue.enqueued:3:4:2026-12-01T08:00:00.123456+00:00\"}",
+     "status": "pending",
+     "attempt": 0,
+     "next_retry_at": "2026-12-01T08:00:00.123456+00:00",
+     "lease_until": null,
+     "last_error": null,
+     "created_at": "2026-12-01T08:00:00.123456+00:00",
+     "completed_at": null
+    },
+    {
+     "id": 4,
+     "event_key": "webhook:transfer.ai_queue.manual_review:2:None:2026-12-01T08:00:00.123456+00:00",
+     "topic": "webhook.delivery",
+     "payload_version": 1,
+     "payload": "{\"event\": \"transfer.ai_queue.manual_review\", \"delivery_id\": \"transfer.ai_queue.manual_review:2:None:2026-12-01T08:00:00.123456+00:00\", \"occurred_at\": \"2026-12-01T08:00:00.123456+00:00\", \"data\": {\"id\": 2, \"history_id\": 82, \"task_id\": null, \"settlement_revision\": null, \"status\": \"manual_review\", \"origin\": \"auto\", \"attempts\": 0, \"claim_owner\": null, \"claim_expires_at\": null, \"last_action\": \"manual\", \"last_message\": \"\\u9700\\u8981\\u4eba\\u5de5\", \"created_at\": \"2026-12-01T08:00:00.123456+00:00\", \"updated_at\": \"2026-12-01T08:00:00.123456+00:00\", \"max_attempts\": 3, \"history\": {\"id\": 82, \"transfer_task_id\": null, \"transfer_settlement_revision\": null, \"title\": \"Queue Show\", \"year\": \"2026\", \"type\": \"\\u7535\\u89c6\\u5267\", \"category\": null, \"seasons\": \"S01\", \"episodes\": \"E82\", \"media_source\": null, \"media_id\": null, \"src\": \"/downloads/Show.S01E82.mkv\", \"src_storage\": \"local\", \"dest\": null, \"dest_storage\": null, \"mode\": \"link\", \"downloader\": \"qbittorrent\", \"download_hash\": \"abcdef0123456789\", \"errmsg\": \"\\u672a\\u8bc6\\u522b\\u5230\\u5a92\\u4f53\\u4fe1\\u606f\", \"failure_stage\": \"recognition\", \"retry_count\": 0, \"auto_paused\": false, \"date\": \"2026-12-01 16:00:00\"}, \"remaining_retry_budget\": 3}, \"idempotency_key\": \"webhook:transfer.ai_queue.manual_review:2:None:2026-12-01T08:00:00.123456+00:00\"}",
+     "status": "pending",
+     "attempt": 0,
+     "next_retry_at": "2026-12-01T08:00:00.123456+00:00",
+     "lease_until": null,
+     "last_error": null,
+     "created_at": "2026-12-01T08:00:00.123456+00:00",
+     "completed_at": null
+    }
+   ]
+  },
+  {
+   "name": "resolve_request_validation",
+   "settings": {
+    "max_failed_retries": 3,
+    "webhook": false
+   },
+   "histories": [
+    {
+     "id": 91,
+     "transfer_task_id": null,
+     "transfer_settlement_revision": null,
+     "src": "/downloads/Show.S01E91.mkv",
+     "src_storage": "local",
+     "dest": null,
+     "dest_storage": null,
+     "mode": "link",
+     "type": "电视剧",
+     "category": null,
+     "title": "Queue Show",
+     "year": "2026",
+     "media_source": null,
+     "media_id": null,
+     "seasons": "S01",
+     "episodes": "E91",
+     "downloader": "qbittorrent",
+     "download_hash": "abcdef0123456789",
+     "status": false,
+     "errmsg": "未识别到媒体信息",
+     "failure_stage": "recognition",
+     "recovery_action": null,
+     "retry_count": 0,
+     "auto_paused": false,
+     "date": "2026-12-01 16:00:00"
+    }
+   ],
+   "seed": [
+    {
+     "history_id": 91,
+     "origin": "auto"
+    }
+   ],
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "path": "/transfer/ai-queue/91/resolve",
+      "user": "admin"
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "body"
+         ],
+         "message": "Field required",
+         "error_type": "missing"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/transfer/ai-queue/91/resolve",
+      "user": "admin",
+      "json": {}
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "body",
+          "claim_token"
+         ],
+         "message": "Field required",
+         "error_type": "missing"
+        },
+        {
+         "location": [
+          "body",
+          "idempotency_key"
+         ],
+         "message": "Field required",
+         "error_type": "missing"
+        },
+        {
+         "location": [
+          "body",
+          "action"
+         ],
+         "message": "Field required",
+         "error_type": "missing"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/transfer/ai-queue/91/resolve",
+      "user": "admin",
+      "json": {
+       "claim_token": "",
+       "idempotency_key": "short",
+       "action": "delete"
+      }
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "body",
+          "claim_token"
+         ],
+         "message": "String should have at least 1 character",
+         "error_type": "string_too_short"
+        },
+        {
+         "location": [
+          "body",
+          "idempotency_key"
+         ],
+         "message": "String should have at least 8 characters",
+         "error_type": "string_too_short"
+        },
+        {
+         "location": [
+          "body",
+          "action"
+         ],
+         "message": "Input should be 'replan', 'skip' or 'manual'",
+         "error_type": "literal_error"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/transfer/ai-queue/91/resolve",
+      "user": "admin",
+      "json": {
+       "claim_token": "ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",
+       "idempotency_key": "has space!",
+       "action": "skip",
+       "note": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"
+      }
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "body",
+          "claim_token"
+         ],
+         "message": "String should have at most 64 characters",
+         "error_type": "string_too_long"
+        },
+        {
+         "location": [
+          "body",
+          "idempotency_key"
+         ],
+         "message": "String should match pattern '^[A-Za-z0-9._:-]+$'",
+         "error_type": "string_pattern_mismatch"
+        },
+        {
+         "location": [
+          "body",
+          "note"
+         ],
+         "message": "String should have at most 1000 characters",
+         "error_type": "string_too_long"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/transfer/ai-queue/91/resolve",
+      "user": "admin",
+      "json": {
+       "claim_token": 1,
+       "idempotency_key": "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+       "action": null
+      }
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "body",
+          "claim_token"
+         ],
+         "message": "Input should be a valid string",
+         "error_type": "string_type"
+        },
+        {
+         "location": [
+          "body",
+          "idempotency_key"
+         ],
+         "message": "String should have at most 128 characters",
+         "error_type": "string_too_long"
+        },
+        {
+         "location": [
+          "body",
+          "action"
+         ],
+         "message": "Input should be 'replan', 'skip' or 'manual'",
+         "error_type": "literal_error"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/transfer/ai-queue/91/resolve",
+      "user": "admin",
+      "json": {
+       "claim_token": "t",
+       "idempotency_key": "endpoint-replan-1",
+       "action": "replan",
+       "media_source": "themoviedb",
+       "media_id": "1",
+       "media_type": "tv"
+      }
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "body"
+         ],
+         "message": "Value error, replan 需要 settlement_revision、media_source、media_id 与 media_type",
+         "error_type": "value_error"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/transfer/ai-queue/91/resolve",
+      "user": "admin",
+      "json": {
+       "claim_token": "t",
+       "idempotency_key": "endpoint-replan-2",
+       "action": "replan",
+       "settlement_revision": 0,
+       "media_source": "bogus-source!",
+       "media_id": "",
+       "media_type": "anime",
+       "season": -1,
+       "episode": 0
+      }
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "body",
+          "settlement_revision"
+         ],
+         "message": "Input should be greater than or equal to 1",
+         "error_type": "greater_than_equal"
+        },
+        {
+         "location": [
+          "body",
+          "media_source"
+         ],
+         "message": "Input should be 'themoviedb', 'douban', 'bangumi', 'anilist', 'imdb' or 'tvdb'",
+         "error_type": "enum"
+        },
+        {
+         "location": [
+          "body",
+          "media_id"
+         ],
+         "message": "String should have at least 1 character",
+         "error_type": "string_too_short"
+        },
+        {
+         "location": [
+          "body",
+          "media_type"
+         ],
+         "message": "Input should be 'movie' or 'tv'",
+         "error_type": "literal_error"
+        },
+        {
+         "location": [
+          "body",
+          "season"
+         ],
+         "message": "Input should be greater than or equal to 0",
+         "error_type": "greater_than_equal"
+        },
+        {
+         "location": [
+          "body",
+          "episode"
+         ],
+         "message": "Input should be greater than or equal to 1",
+         "error_type": "greater_than_equal"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/transfer/ai-queue/91/resolve",
+      "user": "admin",
+      "json": {
+       "claim_token": "t",
+       "idempotency_key": "endpoint-skip-3",
+       "action": "skip",
+       "unexpected": 1
+      }
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "body",
+          "unexpected"
+         ],
+         "message": "Extra inputs are not permitted",
+         "error_type": "extra_forbidden"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/transfer/ai-queue/91/resolve",
+      "user": "admin",
+      "json": {
+       "claim_token": "t",
+       "idempotency_key": "endpoint-skip-4",
+       "action": "skip",
+       "settlement_revision": "2",
+       "season": true,
+       "note": null
+      }
+     },
+     "response": {
+      "status": 409,
+      "json": {
+       "success": false,
+       "message": "条目未处于认领状态，请重新认领",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/transfer/ai-queue/91/resolve",
+      "user": "admin",
+      "json": {
+       "claim_token": "t",
+       "idempotency_key": "endpoint-replan-3",
+       "action": "replan",
+       "settlement_revision": 1,
+       "media_source": "douban",
+       "media_id": "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+       "media_type": "movie"
+      }
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "body",
+          "media_id"
+         ],
+         "message": "String should have at most 128 characters",
+         "error_type": "string_too_long"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/transfer/ai-queue/91/resolve",
+      "user": "admin",
+      "json": {
+       "claim_token": "t",
+       "idempotency_key": "endpoint-replan-4",
+       "action": "replan",
+       "settlement_revision": 1,
+       "media_source": "douban",
+       "media_id": "1",
+       "media_type": "movie"
+      }
+     },
+     "response": {
+      "status": 409,
+      "json": {
+       "success": false,
+       "message": "条目未处于认领状态，请重新认领",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/transfer/ai-queue/91/resolve",
+      "user": "admin",
+      "raw": "[]"
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "body"
+         ],
+         "message": "Input should be a valid dictionary or object to extract fields from",
+         "error_type": "model_attributes_type"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "tokens": [],
+   "transferaiqueue": [
+    {
+     "id": 1,
+     "history_id": 91,
+     "task_id": null,
+     "settlement_revision": null,
+     "status": "pending",
+     "origin": "auto",
+     "attempts": 0,
+     "claim_owner": null,
+     "claim_token": null,
+     "claim_expires_at": null,
+     "last_action": null,
+     "last_message": null,
+     "idempotency_key": null,
+     "resolution": null,
+     "created_at": "2026-12-01T08:00:00.123456+00:00",
+     "updated_at": "2026-12-01T08:00:00.123456+00:00"
+    }
+   ],
+   "outboxmessage": []
+  }
+ ]
+}
