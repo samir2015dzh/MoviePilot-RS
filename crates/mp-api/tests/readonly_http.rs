@@ -550,6 +550,7 @@ fn sample_path(spec: &RouteSpec) -> String {
         .replace("{key}", key)
         .replace("{job_id}", "missing-job")
         .replace("{setting_key}", "scrap-source")
+        .replace("{task_id}", "missing-task")
         + query
 }
 
@@ -652,6 +653,13 @@ async fn responses_match_openapi_and_guards_hold() {
         } else {
             h.get(&with_token, Some(&h.admin)).await
         };
+        // 空库里没有人工复核任务，单个查询按 Python 回 404；响应体由 `transfer_review_http.rs` 的契约回放覆盖。
+        if spec.path == "/transfer/tasks/{task_id}/manual-review"
+            && reply.status == StatusCode::NOT_FOUND
+            && reply.body["message"] == "人工复核任务不存在"
+        {
+            continue;
+        }
         if reply.status != StatusCode::OK {
             problems.push(format!("{id}: 管理员 {} {:?}", reply.status, reply.body));
             continue;

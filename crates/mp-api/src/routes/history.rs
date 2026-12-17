@@ -196,7 +196,7 @@ fn path_id(raw: &str) -> Result<i64, ValidationIssue> {
     }
 }
 
-fn content_type(headers: &HeaderMap) -> Option<&str> {
+pub(crate) fn content_type(headers: &HeaderMap) -> Option<&str> {
     headers
         .get(header::CONTENT_TYPE)
         .and_then(|v| v.to_str().ok())
@@ -207,34 +207,35 @@ fn content_type(headers: &HeaderMap) -> Option<&str> {
 // ---------------------------------------------------------------------------
 
 /// 逐字段校验 JSON 对象，累积问题。
-struct Body<'a> {
+pub(crate) struct Body<'a> {
     object: &'a Map<String, Value>,
-    issues: Vec<ValidationIssue>,
+    /// 已发现的问题。
+    pub(crate) issues: Vec<ValidationIssue>,
 }
 
 impl<'a> Body<'a> {
-    fn new(object: &'a Map<String, Value>) -> Self {
+    pub(crate) fn new(object: &'a Map<String, Value>) -> Self {
         Self {
             object,
             issues: Vec::new(),
         }
     }
 
-    fn issue(&mut self, field: &str, message: impl Into<String>, kind: &'static str) {
+    pub(crate) fn issue(&mut self, field: &str, message: impl Into<String>, kind: &'static str) {
         self.issues
             .push(ValidationIssue::new(&["body", field], message, kind));
     }
 
-    fn missing(&mut self, field: &str) {
+    pub(crate) fn missing(&mut self, field: &str) {
         self.issue(field, "Field required", "missing");
     }
 
     /// 字段值：缺失为 `None`，`null` 为 `Some(Null)`。
-    fn get(&self, field: &str) -> Option<&'a Value> {
+    pub(crate) fn get(&self, field: &str) -> Option<&'a Value> {
         self.object.get(field)
     }
 
-    fn int(&mut self, field: &str, required: bool, ge: Option<i64>) -> Option<i64> {
+    pub(crate) fn int(&mut self, field: &str, required: bool, ge: Option<i64>) -> Option<i64> {
         let value = match self.get(field) {
             None => {
                 if required {
@@ -268,7 +269,7 @@ impl<'a> Body<'a> {
         }
     }
 
-    fn optional_str(&mut self, field: &str) -> Option<String> {
+    pub(crate) fn optional_str(&mut self, field: &str) -> Option<String> {
         match self.get(field) {
             None | Some(Value::Null) => None,
             Some(Value::String(s)) => Some(s.clone()),
@@ -279,7 +280,7 @@ impl<'a> Body<'a> {
         }
     }
 
-    fn optional_bool(&mut self, field: &str, nullable: bool) -> Option<bool> {
+    pub(crate) fn optional_bool(&mut self, field: &str, nullable: bool) -> Option<bool> {
         match self.get(field) {
             None => None,
             Some(Value::Null) if nullable => None,
@@ -301,7 +302,7 @@ impl<'a> Body<'a> {
         }
     }
 
-    fn media_source(&mut self, field: &str, required: bool) -> Option<String> {
+    pub(crate) fn media_source(&mut self, field: &str, required: bool) -> Option<String> {
         match self.get(field) {
             None => {
                 if required {
@@ -326,7 +327,7 @@ impl<'a> Body<'a> {
         }
     }
 
-    fn literal(&mut self, field: &str, allowed: &[&str]) -> Option<String> {
+    pub(crate) fn literal(&mut self, field: &str, allowed: &[&str]) -> Option<String> {
         match self.get(field) {
             None => {
                 self.missing(field);
@@ -344,7 +345,7 @@ impl<'a> Body<'a> {
         }
     }
 
-    fn extra(&mut self, allowed: &[&str]) {
+    pub(crate) fn extra(&mut self, allowed: &[&str]) {
         let extras: Vec<String> = self
             .object
             .keys()
@@ -356,7 +357,7 @@ impl<'a> Body<'a> {
         }
     }
 
-    fn finish(self) -> Result<(), ApiError> {
+    pub(crate) fn finish(self) -> Result<(), ApiError> {
         if self.issues.is_empty() {
             Ok(())
         } else {
@@ -365,7 +366,7 @@ impl<'a> Body<'a> {
     }
 }
 
-fn value_error(message: &str) -> ApiError {
+pub(crate) fn value_error(message: &str) -> ApiError {
     ApiError::validation(vec![ValidationIssue::new(
         &["body"],
         format!("Value error, {message}"),
@@ -374,7 +375,10 @@ fn value_error(message: &str) -> ApiError {
 }
 
 /// 解析 JSON 对象请求体；空体、非法 JSON 与非对象按 `FastAPI` 规则报 422。
-fn json_object(headers: &HeaderMap, body: &Bytes) -> Result<Map<String, Value>, ApiError> {
+pub(crate) fn json_object(
+    headers: &HeaderMap,
+    body: &Bytes,
+) -> Result<Map<String, Value>, ApiError> {
     let fields = Fields::parse_json_body(body, content_type(headers));
     if !fields.body_ok() {
         fields.finish()?;
@@ -387,7 +391,7 @@ fn json_object(headers: &HeaderMap, body: &Bytes) -> Result<Map<String, Value>, 
 }
 
 /// `OptionalMediaIdentityMixin`：显式提供的来源与编号必须成对、非空且不为 0。
-fn optional_identity(body: &Body<'_>, source: Option<&str>) -> Result<(), ApiError> {
+pub(crate) fn optional_identity(body: &Body<'_>, source: Option<&str>) -> Result<(), ApiError> {
     let source_provided = body.get("media_source").is_some();
     let id_provided = body.get("media_id").is_some();
     if source_provided != id_provided {

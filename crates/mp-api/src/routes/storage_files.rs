@@ -73,7 +73,7 @@ fn lax_float(value: &Value) -> Result<Option<f64>, (&'static str, &'static str)>
 }
 
 /// 按 pydantic `FileItem` 校验一个对象（宽松模式，多余字段忽略），问题位置以 `location` 为前缀。
-fn item_from_object(
+pub(crate) fn item_from_object(
     object: &Map<String, Value>,
     location: &[Value],
     issues: &mut Vec<ValidationIssue>,

@@ -6,7 +6,7 @@
   },
   "summary": {
     "total": 354,
-    "implemented": 97,
+    "implemented": 102,
     "by_prefix": {
       "/api/v1/auth": [
         2,
@@ -105,7 +105,7 @@
         5
       ],
       "/api/v1/transfer": [
-        3,
+        8,
         17
       ],
       "/api/v1/user": [
@@ -213,6 +213,8 @@
     "GET /api/v1/transfer/name",
     "GET /api/v1/transfer/name/preview",
     "GET /api/v1/transfer/queue/page",
+    "GET /api/v1/transfer/tasks/manual-reviews",
+    "GET /api/v1/transfer/tasks/{task_id}/manual-review",
     "GET /api/v1/user/",
     "GET /api/v1/user/config/{key}",
     "GET /api/v1/user/current",
@@ -247,6 +249,9 @@
     "POST /api/v1/storage/manage",
     "POST /api/v1/storage/mkdir",
     "POST /api/v1/storage/rename",
+    "POST /api/v1/transfer/manual/history",
+    "POST /api/v1/transfer/tasks/{task_id}/manual-review",
+    "POST /api/v1/transfer/tasks/{task_id}/manual-review/discard",
     "PUT /api/v1/media/classification/policy"
   ]
 }
