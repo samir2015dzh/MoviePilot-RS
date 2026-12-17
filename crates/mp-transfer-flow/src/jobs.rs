@@ -55,11 +55,39 @@ pub struct JobTask {
     pub download_hash: Option<String>,
 }
 
+/// 作业创建时的媒体来源（`__get_media` 的输入；完整 `GET /transfer/queue` 据此投影 `TransferJob.media`）。
+#[derive(Debug, Clone)]
+pub enum JobOrigin {
+    /// 已识别的媒体信息。
+    Media(Box<MediaInfo>),
+    /// 未识别时的元数据。
+    Meta(Box<MetaInfo>),
+    /// 没有元数据时的源文件名称。
+    File(Option<String>),
+}
+
+impl JobOrigin {
+    fn of(task: &JobTaskRef<'_>) -> Self {
+        match (task.media, task.meta) {
+            (Some(media), _) => Self::Media(Box::new(media.clone())),
+            (None, Some(meta)) => Self::Meta(Box::new(meta.clone())),
+            (None, None) => Self::File(
+                task.fileitem
+                    .name
+                    .as_ref()
+                    .map(|_| name_text(task.fileitem)),
+            ),
+        }
+    }
+}
+
 /// 作业（`TransferJob`）。
 #[derive(Debug, Clone)]
 pub struct Job {
     /// 队列页面展示的媒体摘要（`TransferQueueMediaData`）。
     pub media: Map<String, Value>,
+    /// 作业创建时的媒体来源。
+    pub origin: JobOrigin,
     /// 季号。
     pub season: Option<i64>,
     /// 任务列表。
@@ -373,6 +401,7 @@ impl JobView {
                 id.clone(),
                 Job {
                     media: media_snapshot(task),
+                    origin: JobOrigin::of(task),
                     season: task.meta.and_then(|m| m.begin_season),
                     tasks: vec![entry],
                 },

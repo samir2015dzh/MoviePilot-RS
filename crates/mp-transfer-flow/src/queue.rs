@@ -243,6 +243,13 @@ impl TransferFlow {
         self.jobs.list_jobs_page(page, count)
     }
 
+    /// `TransferQueueService.list`：先处理失活任务，再返回完整作业视图（完整 `GET /transfer/queue`，#51）。
+    #[must_use]
+    pub fn queue_list(&self, timeout_minutes: i64) -> Vec<crate::jobs::Job> {
+        self.expire_stale_tasks(timeout_minutes);
+        self.jobs.list_jobs()
+    }
+
     /// 唤醒恢复调度（`__ensure_recovery_scheduler(immediate=False)`）。
     pub fn wake_recovery(&self) {
         if let Some(runtime) = Self::lock(&self.queue.recovery).as_ref() {

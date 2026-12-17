@@ -26,7 +26,7 @@ use mp_transfer_exec::settlement::SettlementEffects;
 use mp_transfer_flow::files::FileRules;
 use mp_transfer_flow::recognizer::{BoxFuture, FlowRecognizer, IdQuery, MetaQuery};
 use mp_transfer_flow::workflow::{
-    FlowConfig, FlowDeps, FlowEnv, FlowEnvSource, TransferFlow, new_owner_id,
+    FlowConfig, FlowDeps, FlowEnv, FlowEnvSource, QueueProbe, TransferFlow, new_owner_id,
 };
 use mp_transfer_followup::followup::FollowupSettingsSource;
 use mp_transfer_followup::{
@@ -264,6 +264,20 @@ pub async fn compose(
     service: &Arc<AuthService>,
     hooks: SettlementHooks,
 ) -> Result<Arc<TransferFlow>, ApiError> {
+    compose_with_probe(state, service, hooks, None).await
+}
+
+/// 同 [`compose`]，并设置入队探针（[`FlowDeps::queue_probe`]，契约测试用；生产装配为 `None`）。
+///
+/// # Errors
+///
+/// 分类运行时组合失败。
+pub async fn compose_with_probe(
+    state: &AppState,
+    service: &Arc<AuthService>,
+    hooks: SettlementHooks,
+    queue_probe: Option<QueueProbe>,
+) -> Result<Arc<TransferFlow>, ApiError> {
     let recognizer = state.recognizer(service);
     let classification = state.classification(service).await?;
     let history = state.history();
@@ -283,6 +297,6 @@ pub async fn compose(
         retry_cache: history.retry_cache,
         effects: hooks.effects,
         followup: hooks.followup,
-        queue_probe: None,
+        queue_probe,
     })))
 }

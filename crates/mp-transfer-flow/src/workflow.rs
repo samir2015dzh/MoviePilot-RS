@@ -580,6 +580,12 @@ impl TransferFlow {
         &self.deps.storage
     }
 
+    /// 识别端口（手动整理按来源与编号预先识别时使用，#51）。
+    #[must_use]
+    pub fn recognizer(&self) -> &Arc<dyn FlowRecognizer> {
+        &self.deps.recognizer
+    }
+
     /// 读取当前配置。
     ///
     /// # Errors

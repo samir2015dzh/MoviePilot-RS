@@ -30,10 +30,10 @@ use serde_json::{Map, Value, json};
 use crate::AppState;
 use crate::query::Param;
 use crate::registry::{Ctx, Guard, Route, route};
-use crate::response::{self, ApiError, ValidationIssue, int_message};
-use crate::routes::history::{Body, json_object, optional_identity, value_error};
-use crate::routes::storage_files::item_from_object;
+use crate::response::{self, ApiError};
+use crate::routes::history::{Body, json_object, value_error};
 use crate::routes::system::system_config;
+use crate::routes::transfer_manual::{manual_transfer_item, source_fileitems};
 
 /// 人工复核状态冲突的公开文案。
 const REVIEW_CONFLICT: &str = "整理任务状态已变化，请刷新后重试";
@@ -329,257 +329,6 @@ async fn discard_manual_review(
 // 手动整理历史检测
 // ---------------------------------------------------------------------------
 
-const MANUAL_STR_FIELDS: [&str; 10] = [
-    "target_storage",
-    "target_path",
-    "media_id",
-    "type_name",
-    "transfer_type",
-    "episode_format",
-    "episode_detail",
-    "episode_part",
-    "episode_offset",
-    "episode_group",
-];
-
-/// `ManualTransferItem` 中本接口用到的来源。
-#[derive(Default)]
-struct ManualSources {
-    fileitem: Option<FileItem>,
-    fileitems: Option<Vec<FileItem>>,
-    logid: Option<i64>,
-    logids: Option<Vec<i64>>,
-}
-
-fn model_attributes_issue(location: &[Value]) -> ValidationIssue {
-    ValidationIssue {
-        location: location.to_vec(),
-        message: "Input should be a valid dictionary or object to extract fields from".to_owned(),
-        error_type: "model_attributes_type",
-    }
-}
-
-/// `Optional[FileItem]` 字段。
-fn optional_fileitem(
-    value: Option<&Value>,
-    location: &[Value],
-    issues: &mut Vec<ValidationIssue>,
-) -> Option<FileItem> {
-    match value {
-        None | Some(Value::Null) => None,
-        Some(Value::Object(object)) => Some(item_from_object(object, location, issues)),
-        Some(_) => {
-            issues.push(model_attributes_issue(location));
-            None
-        }
-    }
-}
-
-/// `Optional[List[T]]` 字段：逐项以 `item` 校验，位置带下标。
-fn optional_list<T>(
-    value: Option<&Value>,
-    field: &str,
-    issues: &mut Vec<ValidationIssue>,
-    mut item: impl FnMut(&Value, &[Value], &mut Vec<ValidationIssue>) -> Option<T>,
-) -> Option<Vec<T>> {
-    match value {
-        None | Some(Value::Null) => None,
-        Some(Value::Array(values)) => {
-            let mut out = Vec::with_capacity(values.len());
-            for (index, value) in values.iter().enumerate() {
-                let location = [json!("body"), json!(field), json!(index)];
-                if let Some(parsed) = item(value, &location, issues) {
-                    out.push(parsed);
-                }
-            }
-            Some(out)
-        }
-        Some(_) => {
-            issues.push(ValidationIssue::new(
-                &["body", field],
-                "Input should be a valid list",
-                "list_type",
-            ));
-            None
-        }
-    }
-}
-
-/// `OptionalMediaIdentityMixin._normalize_legacy_media_source`：旧 `source` 键迁移为 `media_source`。
-fn normalize_legacy_source(object: &Map<String, Value>) -> Map<String, Value> {
-    let legacy = object
-        .get("source")
-        .and_then(Value::as_str)
-        .filter(|source| !source.is_empty())
-        .filter(|source| mp_recognize::identity::normalize_source(source).is_some());
-    match legacy {
-        Some(source) if !object.contains_key("media_source") && object.contains_key("media_id") => {
-            let mut normalized = object.clone();
-            normalized.insert("media_source".to_owned(), Value::String(source.to_owned()));
-            normalized
-        }
-        _ => object.clone(),
-    }
-}
-
-/// 按 `ManualTransferItem` 校验请求体，返回本接口用到的来源字段。
-fn manual_transfer_item(object: &Map<String, Value>) -> Result<ManualSources, ApiError> {
-    let object = normalize_legacy_source(object);
-    let mut body = Body::new(&object);
-    let mut sources = ManualSources::default();
-    let mut source = None;
-    for field in [
-        "fileitem",
-        "fileitems",
-        "logid",
-        "logids",
-        "target_storage",
-        "target_path",
-        "media_source",
-        "media_id",
-        "type_name",
-        "season",
-        "transfer_type",
-        "episode_format",
-        "episode_detail",
-        "episode_part",
-        "episode_offset",
-        "min_filesize",
-        "scrape",
-        "library_type_folder",
-        "library_category_folder",
-        "from_history",
-        "episode_group",
-        "preview",
-        "reorganize",
-        "skip_success",
-    ] {
-        match field {
-            "fileitem" => {
-                let location = [json!("body"), json!(field)];
-                sources.fileitem = optional_fileitem(body.get(field), &location, &mut body.issues);
-            }
-            "fileitems" => {
-                let value = body.get(field);
-                sources.fileitems =
-                    optional_list(value, field, &mut body.issues, |value, location, issues| {
-                        if value.is_null() {
-                            issues.push(model_attributes_issue(location));
-                            return None;
-                        }
-                        optional_fileitem(Some(value), location, issues)
-                    });
-            }
-            "logid" => sources.logid = body.int(field, false, None),
-            "logids" => {
-                let value = body.get(field);
-                sources.logids =
-                    optional_list(value, field, &mut body.issues, |value, location, issues| {
-                        let (kind, parsed) = match mp_auth::lax::optional_int(Some(value)) {
-                            Ok(Some(n)) if !value.is_null() => return Some(n),
-                            Ok(_) => ("int_type", None::<i64>),
-                            Err(e) => (e.0, None),
-                        };
-                        issues.push(ValidationIssue {
-                            location: location.to_vec(),
-                            message: int_message(kind).to_owned(),
-                            error_type: kind,
-                        });
-                        parsed
-                    });
-            }
-            "media_source" => source = body.media_source(field, false),
-            "season" | "min_filesize" => {
-                body.int(field, false, None);
-            }
-            "skip_success" => {
-                body.optional_bool(field, false);
-            }
-            "scrape"
-            | "library_type_folder"
-            | "library_category_folder"
-            | "from_history"
-            | "preview"
-            | "reorganize" => {
-                body.optional_bool(field, true);
-            }
-            _ => {
-                debug_assert!(MANUAL_STR_FIELDS.contains(&field));
-                body.optional_str(field);
-            }
-        }
-    }
-    if body.issues.is_empty() {
-        optional_identity(&body, source.as_deref())?;
-    }
-    body.finish()?;
-    Ok(sources)
-}
-
-/// `_restore_history_fileitem`：历史中的文件项快照（非对象为 `None`，不合法时 500）。
-fn restore_history_fileitem(payload: Option<&Value>) -> Result<Option<FileItem>, ApiError> {
-    let Some(Value::Object(object)) = payload else {
-        return Ok(None);
-    };
-    let mut issues = Vec::new();
-    let item = item_from_object(object, &[], &mut issues);
-    if issues.is_empty() {
-        Ok(Some(item))
-    } else {
-        Err(ApiError::internal(&"整理记录文件项无效"))
-    }
-}
-
-/// 按主键取历史并选出手动整理的源文件项；失败时返回公开文案。
-async fn history_fileitem(
-    conn: &mut sqlx::PgConnection,
-    logid: i64,
-) -> Result<Result<FileItem, String>, ApiError> {
-    let history = match i32::try_from(logid) {
-        Ok(id) => transfer_history::get(conn, id).await?,
-        Err(_) => None,
-    };
-    let Some(history) = history else {
-        return Ok(Err(format!("整理记录不存在，ID：{logid}")));
-    };
-    let moved = history.status.unwrap_or(false)
-        && history.mode.as_deref().unwrap_or_default().contains("move");
-    let payload = if moved {
-        history.dest_fileitem.as_ref()
-    } else {
-        history.src_fileitem.as_ref()
-    };
-    Ok(
-        restore_history_fileitem(payload)?
-            .ok_or_else(|| format!("整理记录缺少文件项，ID：{logid}")),
-    )
-}
-
-/// `_resolve_manual_transfer_source_fileitems`：从手动整理请求中解析源文件项。
-async fn source_fileitems(
-    conn: &mut sqlx::PgConnection,
-    sources: ManualSources,
-) -> Result<Result<Vec<FileItem>, String>, ApiError> {
-    let logids = match (sources.logids, sources.logid) {
-        (Some(ids), _) if !ids.is_empty() => ids,
-        (_, Some(id)) if id != 0 => vec![id],
-        _ => {
-            return Ok(Ok(match sources.fileitems {
-                Some(items) if !items.is_empty() => items,
-                _ => sources.fileitem.into_iter().collect(),
-            }));
-        }
-    };
-    let mut items = Vec::with_capacity(logids.len());
-    for logid in logids {
-        match history_fileitem(conn, logid).await? {
-            Ok(item) => items.push(item),
-            Err(message) => return Ok(Err(message)),
-        }
-    }
-    Ok(Ok(items))
-}
-
 fn item_path(item: &FileItem) -> Option<&str> {
     item.path
         .as_deref()
@@ -601,10 +350,10 @@ async fn manual_transfer_history(
     body: Bytes,
 ) -> Result<Response, ApiError> {
     let object = json_object(&headers, &body)?;
-    let sources = manual_transfer_item(&object)?;
+    let item = manual_transfer_item(&object)?;
     let service = state.auth()?;
     let mut conn = service.pool().acquire().await?;
-    let items = match source_fileitems(&mut conn, sources).await? {
+    let items = match source_fileitems(&mut conn, &item).await? {
         Ok(items) => items,
         Err(message) => return Ok(response::fail(&message)),
     };

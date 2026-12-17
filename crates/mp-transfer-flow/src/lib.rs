@@ -28,7 +28,7 @@
 //! - [`files`]/[`candidates`]：文件规则、候选收集与下载历史关联；
 //! - [`meta`]：逐文件元数据构造与附加文件继承；
 //! - [`recognizer`]：识别端口（由 `mp-api` 以识别链实现）；
-//! - [`jobs`]：整理作业视图（`/transfer/queue/page` 的数据来源，含外部接管任务的失活清理）；
+//! - [`jobs`]：整理作业视图（`/transfer/queue`、`/transfer/queue/page` 的数据来源，含外部接管任务的失活清理）；
 //! - [`submission`]：提交回执与返回结果；
 //! - [`workflow`]：请求工作流与单任务执行（识别、规划、执行、收口）；
 //! - [`queue`]：后台整理队列、worker 与恢复回放下游（[`queue::QueueSink`] 实现 `ReplaySink`）；
@@ -56,8 +56,8 @@
 //!   提交回执报“未能加入整理队列”，任务仍由恢复调度执行）；这里视为已接收，见 [`queue`]；
 //! - 识别（TMDB/豆瓣/Bangumi 查询、图片补全）经 [`recognizer::FlowRecognizer`] 端口，契约测试以固定识别结果驱动；
 //! - 契约测试以 [`workflow::FlowDeps::queue_probe`] 替换入队（Python 契约替换 `put_to_queue`），生产装配不设置；
-//! - 完整的 `GET /transfer/queue`（`TransferJob`，含完整 `MediaInfo`/`MetaInfo` 序列化）未提供：作业视图只保留
-//!   队列页面需要的媒体摘要（`TransferQueueMediaData`）。
+//! - 作业视图保留队列页面需要的媒体摘要（`TransferQueueMediaData`）与作业创建时的媒体来源
+//!   （[`jobs::JobOrigin`]）；完整的 `GET /transfer/queue`（`TransferJob`）由 `mp-transfer-manual`（#51）据此投影。
 
 pub mod candidates;
 pub mod detach;

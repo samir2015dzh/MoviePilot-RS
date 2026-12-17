@@ -115,7 +115,13 @@ fn int_or_error(text: &str) -> Result<i64, FormatError> {
 }
 
 /// 编译后的模板缓存（`lru_cache(maxsize=256)` 的近似：只缓存成功结果）。
-fn compile_cached(template: &str, key: Option<&str>) -> Result<Regex, FormatError> {
+///
+/// `key` 为集数关键字（其分组为非贪婪 `.+?`，其余为 `.*?`）；`None` 对应 Python `_match_template` 的默认调用。
+///
+/// # Errors
+///
+/// 模板占位符无效或正则无法编译时返回 [`FormatError`]。
+pub fn compile_cached(template: &str, key: Option<&str>) -> Result<Regex, FormatError> {
     static CACHE: OnceLock<Mutex<TemplateCache>> = OnceLock::new();
     let cache = CACHE.get_or_init(|| Mutex::new(HashMap::new()));
     let cache_key = (template.to_owned(), key.map(str::to_owned));

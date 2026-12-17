@@ -111,6 +111,13 @@
 //! 见 [`routes::transfer_queue`] 与 [`transfer_flow`]：`GET /transfer/queue/page`（令牌）返回作业视图的受限窗口，
 //! `DELETE /transfer/queue`（管理用户）移除任务并登记一次性停止请求。整理工作流由启动流程以
 //! [`transfer_flow::compose`] 组合后经 [`AppState::set_transfer_flow`] 注入；未注入时队列视为空。
+//!
+//! # 手动整理、目的路径、集数定位推荐与完整整理队列（#51）
+//!
+//! 见 [`routes::transfer_manual`] 与 [`routes::transfer_queue`]：`POST /transfer/manual`（后台提交、前台执行与
+//! 预览）、`POST /transfer/manual/target-path`、`POST /transfer/episode-format/recommend`（管理用户）与完整的
+//! `GET /transfer/queue`（令牌）。手动整理经已注入的整理工作流执行，未注入时返回 500「整理工作流未启用」；
+//! 纯逻辑（集数定位推荐、`anitopy` 移植、回执与模型投影）在 `mp-transfer-manual`。
 
 pub mod catalog;
 pub mod classification;
