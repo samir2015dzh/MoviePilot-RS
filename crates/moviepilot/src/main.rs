@@ -3,6 +3,8 @@
 //! 子命令 `moviepilot fsworker` 是文件系统操作代理的子进程端（见 `mp-fsworker`），
 //! 只用标准输入输出逐行交换 JSON，不初始化日志与异步运行时。
 
+mod transfer_runtime;
+
 use std::ffi::OsStr;
 use std::net::SocketAddr;
 use std::process::ExitCode;
@@ -108,7 +110,8 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     let auth = mp_auth::service::AuthService::new(db.clone(), Arc::new(RwLock::new(settings)));
     auth.backfill_superuser().await?;
     let settings_handle = Arc::clone(auth.settings_handle());
-    state.set_auth(Arc::new(auth));
+    let auth = Arc::new(auth);
+    state.set_auth(auth.clone());
 
     // 运行时基础：事件总线、Outbox 恢复与定时服务。Outbox 派发器只认领有处理器的主题：目前登记
     // 整理结果父主题（`transfer.*`，展开事件处理器子投递与失败 webhook）和 `webhook.delivery`（#48），
@@ -138,6 +141,8 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     // 配置随设置热更新读取；整理进度写入定时服务的进度存储。
     let storage = Arc::new(local_storage(&settings_handle, scheduler.progress_store())?);
     state.set_storage(storage.clone());
+    // 整理队列、待处理整理恢复与目录监控（含配置热重载）。
+    let transfer = transfer_runtime::TransferRuntime::start(&state, &auth, &storage, &bus).await?;
     health.mark_ready();
 
     // 带上直连地址：登录限流按客户端地址计数。
@@ -147,8 +152,10 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     )
     .with_graceful_shutdown(shutdown_signal())
     .await?;
-    // 先停定时服务（不再产生新任务），再等在途 Outbox 主题，最后停事件总线并关闭连接池。
+    // 先停定时服务（不再产生新任务）与目录监控，再停整理队列，然后等在途 Outbox 主题，最后停事件总线
+    // 并关闭连接池。
     scheduler.stop().await;
+    transfer.stop().await;
     if !outbox.stop(OUTBOX_STOP_TIMEOUT).await {
         info!("Outbox 后台派发未在 {OUTBOX_STOP_TIMEOUT:?} 内结束，剩余消息留待下次启动恢复");
     }

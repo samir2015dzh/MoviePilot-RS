@@ -1078,6 +1078,9 @@ impl<'a, 'r> PlanExecutor<'a, 'r> {
         plan: &PlanView,
         source_variant: Option<&str>,
     ) -> RunResult<TransferInfo> {
+        if let Some(frozen) = frozen_result(plan)? {
+            return Ok(frozen);
+        }
         let frozen_source = plan.source_fileitem().clone();
         let mut fileitem = fileitem_from_json(&Value::Object(frozen_source.clone()))
             .ok_or_else(|| RunError::Runtime("整理计划源文件快照无效".into()))?;
@@ -1085,19 +1088,6 @@ impl<'a, 'r> PlanExecutor<'a, 'r> {
         let target_path = posix(&plan.final_target_path);
         let transfer_type = plan.resolved_transfer_type.as_str();
         let need_notify = plan.need_notify;
-        if let Some(reason) = plan.skip_reason.as_deref().filter(|r| !r.is_empty()) {
-            return Ok(TransferInfo {
-                need_notify: Some(false),
-                failure_stage: Some("planning".into()),
-                recovery_action: Some(
-                    "检查源目录；特典请核对季集编号并补充文件名中的 SxxExx 标记后重新整理".into(),
-                ),
-                ..TransferInfo::failure(reason, &fileitem, transfer_type, false)
-            });
-        }
-        if plan.preview {
-            return Ok(preview_result(plan, &fileitem, &target_path));
-        }
         let source_storage = fileitem.storage.clone().unwrap_or_else(|| LOCAL.into());
         for storage in [source_storage.as_str(), target_storage] {
             if storage != LOCAL {
@@ -1815,6 +1805,42 @@ fn cleanup_overlaps(plan: &PlanView, item: &FileItem) -> bool {
     targets.into_iter().map(resolve).any(|target| {
         cleanup == target || target.starts_with(&cleanup) || cleanup.starts_with(&target)
     })
+}
+
+/// `execute_transfer_plan` 不触碰存储即可返回的结果：冻结的跳过原因，或预览计划的目标投影；其余为 `None`。
+///
+/// 整理工作流（#50）的预览也由此得到结果。
+///
+/// # Errors
+///
+/// 计划源文件快照无效时返回 [`RunError::Runtime`]。
+pub fn frozen_result(plan: &PlanView) -> RunResult<Option<TransferInfo>> {
+    let skip = plan.skip_reason.as_deref().filter(|r| !r.is_empty());
+    if skip.is_none() && !plan.preview {
+        return Ok(None);
+    }
+    let fileitem = fileitem_from_json(&Value::Object(plan.source_fileitem().clone()))
+        .ok_or_else(|| RunError::Runtime("整理计划源文件快照无效".into()))?;
+    if let Some(reason) = skip {
+        return Ok(Some(TransferInfo {
+            need_notify: Some(false),
+            failure_stage: Some("planning".into()),
+            recovery_action: Some(
+                "检查源目录；特典请核对季集编号并补充文件名中的 SxxExx 标记后重新整理".into(),
+            ),
+            ..TransferInfo::failure(
+                reason,
+                &fileitem,
+                plan.resolved_transfer_type.as_str(),
+                false,
+            )
+        }));
+    }
+    Ok(Some(preview_result(
+        plan,
+        &fileitem,
+        &posix(&plan.final_target_path),
+    )))
 }
 
 fn preview_result(plan: &PlanView, fileitem: &FileItem, target_path: &Path) -> TransferInfo {

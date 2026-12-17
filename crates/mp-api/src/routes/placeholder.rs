@@ -7,7 +7,6 @@
 //! | `GET /plugin/`、`/plugin/sidebar_nav`、`/plugin/dashboard/meta`、`/plugin/remotes` | 插件 | 空列表 |
 //! | `GET /subscribe/`、`/subscribe/user/{username}` | 订阅 | 空列表 |
 //! | `GET /site/` | 站点 | 空列表 |
-//! | `GET /transfer/queue/page` | 整理队列（内存态） | 空窗口，回显 `page`/`count` |
 //!
 //! 另有 `GET /github/auth/status`：只读部署设置与系统配置，不访问 GitHub（`valid` 恒为 `null`，
 //! 等同 Python 版网络不可达时），也不刷新临近过期的 OAuth 令牌。
@@ -39,11 +38,6 @@ const PLUGINS: &[Param] = &[
 ];
 /// `GET /plugin/remotes` 的查询参数。
 const REMOTES: &[Param] = &[Param::required_str("token"), Param::PAGE, Param::COUNT];
-/// `GET /transfer/queue/page` 的查询参数。
-const QUEUE: &[Param] = &[
-    Param::int_range("page", Some(1), None),
-    Param::int_range("count", Some(1), Some(200)),
-];
 
 /// 登记的路由。
 pub fn routes() -> Vec<Route> {
@@ -113,13 +107,6 @@ pub fn routes() -> Vec<Route> {
         .collection(PLAIN),
         route(
             Method::GET,
-            "/transfer/queue/page",
-            Guard::Token,
-            QUEUE,
-            get(transfer_queue),
-        ),
-        route(
-            Method::GET,
             "/github/auth/status",
             Guard::Superuser,
             &[],
@@ -162,16 +149,6 @@ async fn plugin_remotes(ctx: Ctx) -> Result<Response, ApiError> {
         Vec::new(),
         None,
     ))
-}
-
-/// `GET /transfer/queue/page`：空整理队列窗口。
-async fn transfer_queue(ctx: Ctx) -> Response {
-    response::ok(json!({
-        "items": [],
-        "total": 0,
-        "page": ctx.query.int("page").unwrap_or(1),
-        "count": ctx.query.int("count").unwrap_or(100),
-    }))
 }
 
 /// GitHub 设备授权需要的权限范围。

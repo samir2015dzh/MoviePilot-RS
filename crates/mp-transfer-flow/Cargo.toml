@@ -1,0 +1,39 @@
+[package]
+name = "mp-transfer-flow"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+fancy-regex = "0.18"
+getrandom = "0.4.4"
+indexmap = "2.14.2"
+mp-config = { version = "0.1.0", path = "../mp-config" }
+mp-history = { version = "0.1.0", path = "../mp-history" }
+mp-media = { version = "0.1.0", path = "../mp-media" }
+mp-meta = { version = "0.1.0", path = "../mp-meta" }
+mp-monitor = { version = "0.1.0", path = "../mp-monitor" }
+mp-naming = { version = "0.1.0", path = "../mp-naming" }
+mp-recognize = { version = "0.1.0", path = "../mp-recognize" }
+mp-storage = { version = "0.1.0", path = "../mp-storage" }
+mp-transfer = { version = "0.1.0", path = "../mp-transfer" }
+mp-transfer-exec = { version = "0.1.0", path = "../mp-transfer-exec" }
+regex = "1.13.2"
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
+sqlx = { version = "0.9.1", default-features = false, features = ["postgres", "runtime-tokio"] }
+thiserror = "2.0.21"
+tokio = { version = "1.54.1", features = ["rt", "sync", "time", "fs", "macros"] }
+tracing = "0.1.44"
+
+[dev-dependencies]
+jiff = "1.0.3"
+mp-db = { version = "0.1.0", path = "../mp-db" }
+mp-fsworker = { version = "0.1.0", path = "../mp-fsworker" }
+mp-runtime = { version = "0.1.0", path = "../mp-runtime" }
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "time", "sync", "fs"] }
+
+[lints]
+workspace = true

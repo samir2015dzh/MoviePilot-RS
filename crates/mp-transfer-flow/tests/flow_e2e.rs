@@ -1,0 +1,368 @@
+//! 端到端：`do_transfer` 在临时媒体库上完成识别、准入、规划、执行与结算（同步与后台队列两条路径），
+//! 以及进程重启后由恢复调度把遗留的持久任务送回整理队列执行、目录监控经整理准入端口提交的文件进入队列。
+
+#[path = "../../mp-db/tests/support/mod.rs"]
+mod support;
+
+mod common;
+
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+use std::time::Duration;
+
+use common::{TempDir, build_sized_tree, clock, fresh_db, local_storage, media_from_spec};
+use mp_history::retry::FailedRetryCache;
+use mp_meta::{MetaInfo, ParseOptions, ParseOptionsInput, parse_metainfo_path};
+use mp_monitor::{TransferIntake, TransferSubmission};
+use mp_naming::{CategoryResolver, NamingSettings};
+use mp_recognize::MediaInfo;
+use mp_transfer::planner::build_planning_input;
+use mp_transfer::task::TransferTask;
+use mp_transfer_flow::files::FileRules;
+use mp_transfer_flow::intake::FlowIntake;
+use mp_transfer_flow::recognizer::{BoxFuture, FlowRecognizer, IdQuery, MetaQuery};
+use mp_transfer_flow::workflow::{
+    FlowConfig, FlowDeps, FlowEnv, FlowEnvSource, TransferFlow, TransferRequest,
+};
+use serde_json::{Value, json};
+use sqlx::PgPool;
+
+const MB: u64 = 1024 * 1024;
+
+/// 按识别名返回固定电影。
+struct MovieRecognizer;
+
+impl FlowRecognizer for MovieRecognizer {
+    fn recognize_by_meta<'a>(
+        &'a self,
+        meta: &'a mut MetaInfo,
+        _query: MetaQuery,
+    ) -> BoxFuture<'a, Option<MediaInfo>> {
+        let name = meta.name();
+        let media = match name.as_str() {
+            "Movie" => media_from_spec(&json!({
+                "type": "电影", "title": "Movie", "year": "2026", "tmdb_id": 550,
+                "media_source": "themoviedb", "media_id": "550", "category": "外语电影"})),
+            "Other" => media_from_spec(&json!({
+                "type": "电影", "title": "Other", "year": "2025", "tmdb_id": 551,
+                "media_source": "themoviedb", "media_id": "551", "category": "外语电影"})),
+            "Replay" => media_from_spec(&json!({
+                "type": "电影", "title": "Replay", "year": "2024", "tmdb_id": 552,
+                "media_source": "themoviedb", "media_id": "552", "category": "外语电影"})),
+            "Intake" => media_from_spec(&json!({
+                "type": "电影", "title": "Intake", "year": "2023", "tmdb_id": 553,
+                "media_source": "themoviedb", "media_id": "553", "category": "外语电影"})),
+            _ => None,
+        };
+        Box::pin(async move { media })
+    }
+
+    fn recognize_media(&self, _query: IdQuery) -> BoxFuture<'_, Option<MediaInfo>> {
+        Box::pin(async { None })
+    }
+
+    fn tmdb_episodes<'a>(
+        &'a self,
+        _tmdbid: i64,
+        _season: i64,
+        _episode_group: Option<&'a str>,
+    ) -> BoxFuture<'a, Vec<Value>> {
+        Box::pin(async { Vec::new() })
+    }
+}
+
+struct Env {
+    root: String,
+    settings: mp_config::Settings,
+}
+
+impl Env {
+    fn rules(&self) -> FileRules {
+        FileRules::from_settings(&self.settings)
+    }
+}
+
+impl FlowEnvSource for Env {
+    fn load(&self) -> BoxFuture<'_, Result<FlowEnv, String>> {
+        let root = &self.root;
+        let rules = self.rules();
+        let all: Vec<String> = [rules.media_exts, rules.subtitle_exts, rules.audio_exts].concat();
+        let env = FlowEnv::from_config(FlowConfig {
+            directories: json!([{
+                "name": "默认", "storage": "local", "download_path": format!("{root}/downloads"),
+                "priority": 0, "monitor_type": "downloader", "media_type": "", "media_category": "",
+                "download_type_folder": false, "download_category_folder": false,
+                "transfer_type": "copy", "overwrite_mode": "never",
+                "library_path": format!("{root}/library"), "library_storage": "local",
+                "renaming": true, "scraping": false, "notify": false,
+                "library_type_folder": true, "library_category_folder": false}]),
+            storages: vec![
+                json!({"type": "local", "name": "本地存储"})
+                    .as_object()
+                    .unwrap()
+                    .clone(),
+            ],
+            resolver: CategoryResolver::new(None),
+            naming: NamingSettings::from_settings(&self.settings, "test-host"),
+            exclude_words: Value::Null,
+            parse_options: ParseOptions::from_input(ParseOptionsInput {
+                media_exts: Some(all),
+                ..ParseOptionsInput::default()
+            }),
+            scrape_follow_tmdb: true,
+            max_failed_retries: 3,
+        });
+        Box::pin(async move { Ok(env) })
+    }
+}
+
+fn settings(config_dir: &Path) -> mp_config::Settings {
+    mp_config::Settings::load_with(
+        mp_config::Environment::new([("CONFIG_DIR", config_dir.to_string_lossy().into_owned())]),
+        Vec::new(),
+    )
+    .unwrap()
+}
+
+fn flow(pool: &PgPool, root: &str, config_dir: &Path, owner: &str) -> Arc<TransferFlow> {
+    let env = Arc::new(Env {
+        root: root.to_owned(),
+        settings: settings(config_dir),
+    });
+    let (_manual, history_clock) = clock();
+    Arc::new(TransferFlow::new(FlowDeps {
+        pool: pool.clone(),
+        clock: history_clock,
+        owner_id: owner.into(),
+        storage: local_storage(),
+        rules: env.rules(),
+        recognizer: Arc::new(MovieRecognizer),
+        env,
+        retry_cache: Box::leak(Box::new(FailedRetryCache::new())),
+        effects: None,
+        followup: None,
+        queue_probe: None,
+    }))
+}
+
+fn library_files(root: &str) -> Vec<String> {
+    fn walk(dir: &Path, out: &mut Vec<String>) {
+        let Ok(entries) = std::fs::read_dir(dir) else {
+            return;
+        };
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if path.is_dir() {
+                walk(&path, out);
+            } else {
+                out.push(path.to_string_lossy().into_owned());
+            }
+        }
+    }
+    let mut out = Vec::new();
+    walk(&PathBuf::from(root).join("library"), &mut out);
+    out.sort();
+    out.into_iter()
+        .map(|p| p.replacen(root, "<root>", 1))
+        .collect()
+}
+
+async fn count(pool: &PgPool, sql: &'static str) -> i64 {
+    sqlx::query_scalar(sql).fetch_one(pool).await.unwrap()
+}
+
+/// 等待整理历史达到期望条数且没有遗留登记（最多 60 秒）。
+///
+/// 超时返回错误而不是直接恐慌：调用方先关闭队列 worker 再断言，否则阻塞线程上的 worker 不退出，
+/// 测试运行时无法结束，失败信息也不会输出。
+async fn wait_until_settled(pool: &PgPool, histories: i64) -> Result<(), String> {
+    let mut last = (0, 0);
+    for _ in 0..600 {
+        let done = count(pool, "SELECT count(*) FROM transferhistory").await;
+        let pending = count(pool, "SELECT count(*) FROM transferpending").await;
+        if done >= histories && pending == 0 {
+            return Ok(());
+        }
+        last = (done, pending);
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+    let rows: Vec<(String, String, Option<String>)> =
+        sqlx::query_as("SELECT task_id, state, lease_owner FROM transferpending ORDER BY task_id")
+            .fetch_all(pool)
+            .await
+            .unwrap_or_default();
+    Err(format!(
+        "整理队列未在期限内完成：历史 {} 条、遗留登记 {} 条 {rows:?}",
+        last.0, last.1
+    ))
+}
+
+fn tree() -> Vec<Value> {
+    vec![
+        json!({"path": "downloads/Movie.2026.1080p.mkv", "size": 2 * MB}),
+        json!({"path": "downloads/Other.2025.1080p.mkv", "size": 2 * MB}),
+        json!({"path": "downloads/Replay.2024.1080p.mkv", "size": 2 * MB}),
+        json!({"path": "downloads/Intake.2023.1080p.mkv", "size": 2 * MB}),
+    ]
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn do_transfer_sync_and_queue_settle() {
+    let temp = TempDir::new("mp-transfer-flow-e2e-");
+    let root = temp.root();
+    build_sized_tree(&temp.0, &tree(), 1_767_225_600.0);
+    std::fs::create_dir_all(temp.0.join("config")).unwrap();
+    let (_db, pool) = fresh_db("t50_e2e").await;
+    let flow = flow(&pool, &root, &temp.0.join("config"), "owner-a");
+    let storage = local_storage();
+
+    // 同步：识别、准入、规划、执行与结算在本次调用内完成。
+    let item = storage
+        .get_item(&temp.0.join("downloads/Movie.2026.1080p.mkv"))
+        .await
+        .unwrap()
+        .unwrap();
+    let mut request = TransferRequest::new(item);
+    request.background = false;
+    request.report_results = true;
+    let result = flow.do_transfer(request, None).await.unwrap();
+    assert!(result.success, "{}", result.payload);
+    assert_eq!(
+        result.payload["items"][0]["state"], "completed",
+        "{}",
+        result.payload
+    );
+    assert_eq!(
+        library_files(&root),
+        vec!["<root>/library/电影/Movie (2026)/Movie (2026) - 1080p.mkv"]
+    );
+    assert_eq!(
+        count(&pool, "SELECT count(*) FROM transferhistory WHERE status").await,
+        1
+    );
+    assert_eq!(
+        count(&pool, "SELECT count(*) FROM transferpending").await,
+        0
+    );
+    // 源文件保留（复制）。
+    assert!(temp.0.join("downloads/Movie.2026.1080p.mkv").exists());
+
+    // 后台：准入入队后由 worker 执行。
+    flow.start(1);
+    let item = storage
+        .get_item(&temp.0.join("downloads/Other.2025.1080p.mkv"))
+        .await
+        .unwrap()
+        .unwrap();
+    let mut request = TransferRequest::new(item);
+    request.report_results = true;
+    let result = flow.do_transfer(request, None).await;
+    let settled = wait_until_settled(&pool, 2).await;
+    flow.close().await;
+    let result = result.unwrap();
+    assert!(result.success, "{}", result.payload);
+    assert_eq!(result.payload["items"][0]["state"], "accepted");
+    settled.unwrap();
+    assert!(
+        library_files(&root)
+            .contains(&"<root>/library/电影/Other (2025)/Other (2025) - 1080p.mkv".to_owned())
+    );
+    assert_eq!(
+        count(&pool, "SELECT count(*) FROM transferhistory WHERE status").await,
+        2
+    );
+    assert_eq!(flow.jobs().pending_total(), 0);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn restart_replays_pending_into_queue() {
+    let temp = TempDir::new("mp-transfer-flow-replay-");
+    let root = temp.root();
+    build_sized_tree(&temp.0, &tree(), 1_767_225_600.0);
+    std::fs::create_dir_all(temp.0.join("config")).unwrap();
+    let (_db, pool) = fresh_db("t50_replay").await;
+
+    // 上一进程：任务已持久准入，但在入队执行前退出（租约释放，登记保留）。
+    let previous = flow(&pool, &root, &temp.0.join("config"), "owner-old");
+    let item = local_storage()
+        .get_item(&temp.0.join("downloads/Replay.2024.1080p.mkv"))
+        .await
+        .unwrap()
+        .unwrap();
+    let env = Env {
+        root: root.clone(),
+        settings: settings(&temp.0.join("config")),
+    };
+    let options = env.load().await.unwrap().parse_options;
+    let mut task = TransferTask::new(item.clone());
+    task.meta = Some(parse_metainfo_path(
+        &format!("{root}/downloads/Replay.2024.1080p.mkv"),
+        None,
+        &options,
+    ));
+    // 与 `do_transfer` 构造的任务相同：未指定的子目录开关保持 `None`，由目录配置决定。
+    task.library_type_folder = None;
+    task.library_category_folder = None;
+    task.background = Some(true);
+    task.manual = Some(false);
+    previous
+        .leases()
+        .admit_transfer(&mut task, None, |t| build_planning_input(t, None))
+        .await
+        .unwrap();
+    previous.leases().release_task(&task, None).await;
+    assert_eq!(
+        count(&pool, "SELECT count(*) FROM transferpending").await,
+        1
+    );
+    drop(previous);
+
+    // 新进程启动：恢复调度认领遗留任务并送入整理队列执行。
+    let current = flow(&pool, &root, &temp.0.join("config"), "owner-new");
+    current.start(1);
+    let settled = wait_until_settled(&pool, 1).await;
+    current.close().await;
+    settled.unwrap();
+    assert_eq!(
+        library_files(&root),
+        vec!["<root>/library/电影/Replay (2024)/Replay (2024) - 1080p.mkv"]
+    );
+    assert_eq!(
+        count(&pool, "SELECT count(*) FROM transferhistory WHERE status").await,
+        1
+    );
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn monitor_intake_queues_and_settles() {
+    let temp = TempDir::new("mp-transfer-flow-intake-");
+    let root = temp.root();
+    build_sized_tree(&temp.0, &tree(), 1_767_225_600.0);
+    std::fs::create_dir_all(temp.0.join("config")).unwrap();
+    let (_db, pool) = fresh_db("t50_intake").await;
+    let flow = flow(&pool, &root, &temp.0.join("config"), "owner-intake");
+    flow.start(1);
+    let item = local_storage()
+        .get_item(&temp.0.join("downloads/Intake.2023.1080p.mkv"))
+        .await
+        .unwrap()
+        .unwrap();
+    // 目录监控的提交：`do_transfer(fileitem=…, mtype=…)` 的缺省参数（后台入队）。
+    let submitted = FlowIntake::new(flow.clone())
+        .submit(TransferSubmission {
+            fileitem: item,
+            mtype: Some(mp_meta::MediaType::Movie),
+        })
+        .await;
+    let settled = wait_until_settled(&pool, 1).await;
+    flow.close().await;
+    submitted.unwrap();
+    settled.unwrap();
+    assert_eq!(
+        library_files(&root),
+        vec!["<root>/library/电影/Intake (2023)/Intake (2023) - 1080p.mkv"]
+    );
+    let (items, total) = flow.queue_page(1, 100, 120).unwrap();
+    assert_eq!((items.len(), total), (0, 0), "{items:?}");
+    assert_eq!(flow.jobs().pending_total(), 0);
+}

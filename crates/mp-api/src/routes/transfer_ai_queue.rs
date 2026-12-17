@@ -114,8 +114,13 @@ pub fn routes() -> Vec<Route> {
 // 服务与错误
 // ---------------------------------------------------------------------------
 
-/// 注入的服务，或按当前运行环境装配的生产服务。
-fn service(state: &AppState) -> Result<Arc<TransferAiQueueService>, ApiError> {
+/// AI 队列服务：已注入的实例，或按认证服务的连接池、配置与整理历史运行环境现场装配（执行端口为
+/// [`PgExecutionPort`]）；整理结算后续处理的失败自动入队与本组接口共用。
+///
+/// # Errors
+///
+/// 认证服务尚未注入。
+pub fn ai_queue_service(state: &AppState) -> Result<Arc<TransferAiQueueService>, ApiError> {
     if let Some(service) = state.transfer_ai_queue() {
         return Ok(service);
     }
@@ -564,7 +569,7 @@ async fn list_queue(State(state): State<AppState>, ctx: Ctx) -> Result<Response,
         }
         requested
     };
-    let items = service(&state)?
+    let items = ai_queue_service(&state)?
         .list_items(
             &statuses,
             ctx.query.int("since"),
@@ -602,7 +607,7 @@ async fn claim_item(
     let Ok(id) = id else {
         return Err(ApiError::internal(&"路径参数校验结果不完整"));
     };
-    let data = service(&state)?
+    let data = ai_queue_service(&state)?
         .claim(id, request.owner.as_deref(), request.lease_seconds)
         .await?;
     Ok(response::ok(item_data(data)))
@@ -632,7 +637,7 @@ async fn resolve_item(
     let Ok(id) = id else {
         return Err(ApiError::internal(&"路径参数校验结果不完整"));
     };
-    let data = service(&state)?
+    let data = ai_queue_service(&state)?
         .resolve(
             id,
             &request.claim_token,

@@ -15,6 +15,7 @@ pub mod storage_files;
 pub mod system;
 pub mod transfer;
 pub mod transfer_ai_queue;
+pub mod transfer_queue;
 pub mod transfer_review;
 pub mod user;
 
@@ -38,6 +39,7 @@ pub fn all() -> Vec<Route> {
         storage::routes(),
         rule::routes(),
         transfer::routes(),
+        transfer_queue::routes(),
         transfer_review::routes(),
         transfer_ai_queue::routes(),
         history::routes(),
