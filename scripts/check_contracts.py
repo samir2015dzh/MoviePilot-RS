@@ -279,6 +279,55 @@ def _check_classification() -> list[str]:
     return errors
 
 
+def _check_history() -> list[str]:
+    """history/：仓储与接口两份文件齐全，场景、步骤、请求与反馈用例数和 meta 一致，每个场景都有执行后的表快照。"""
+    errors: list[str] = []
+    base = ROOT / "history"
+    if not base.is_dir():
+        return errors
+    documents = {}
+    for name in ("repository", "api"):
+        path = base / f"{name}.json"
+        if not path.is_file():
+            errors.append(f"缺少 contracts/history/{name}.json")
+            continue
+        documents[name] = json.loads(path.read_text(encoding="utf-8"))
+    repository = documents.get("repository")
+    if repository is not None:
+        meta = repository.get("meta") or {}
+        scenarios = repository.get("scenarios") or []
+        if not scenarios or meta.get("scenarios") != len(scenarios):
+            errors.append("history/repository.json 的 meta.scenarios 与场景数不符")
+        if meta.get("steps") != sum(len(scenario.get("steps") or []) for scenario in scenarios):
+            errors.append("history/repository.json 的 meta.steps 与步骤数不符")
+        feedback = repository.get("feedback") or {}
+        if not feedback.get("classify") or meta.get("classify") != len(feedback.get("classify") or []):
+            errors.append("history/repository.json 的 meta.classify 与反馈分类用例数不符")
+        if not feedback.get("cleanup"):
+            errors.append("history/repository.json 缺少反馈清理用例")
+        for scenario in scenarios:
+            if not scenario.get("steps") or "tables" not in scenario:
+                errors.append(f"history/repository.json 中 {scenario.get('name')} 缺少步骤或执行后的表快照")
+            if any("result" not in step for step in scenario.get("steps") or []):
+                errors.append(f"history/repository.json 中 {scenario.get('name')} 有缺少结果的步骤")
+    api = documents.get("api")
+    if api is not None:
+        meta = api.get("meta") or {}
+        scenarios = api.get("scenarios") or []
+        if not scenarios or meta.get("scenarios") != len(scenarios):
+            errors.append("history/api.json 的 meta.scenarios 与场景数不符")
+        if meta.get("requests") != sum(len(scenario.get("exchanges") or []) for scenario in scenarios):
+            errors.append("history/api.json 的 meta.requests 与请求数不符")
+        if not api.get("principals"):
+            errors.append("history/api.json 缺少鉴权用户")
+        for scenario in scenarios:
+            if any("request" not in item or "response" not in item for item in scenario.get("exchanges") or []):
+                errors.append(f"history/api.json 中 {scenario.get('name')} 有缺少请求或响应的交换")
+            if "tables" not in scenario or "tree" not in scenario:
+                errors.append(f"history/api.json 中 {scenario.get('name')} 缺少执行后的表快照或目录树")
+    return errors
+
+
 def _check_scraping() -> list[str]:
     """scraping/：六个文件齐全，各节条目数与 meta 一致，链场景的调用、结果、请求与目录树记录完整。"""
     errors: list[str] = []
@@ -738,6 +787,7 @@ def main() -> int:
     errors.extend(_check_naming())
     errors.extend(_check_classification())
     errors.extend(_check_scraping())
+    errors.extend(_check_history())
     errors.extend(_check_coverage())
 
     revision_file = ROOT / "schema" / "baseline.revision"

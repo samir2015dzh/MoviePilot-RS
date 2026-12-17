@@ -1,0 +1,5475 @@
+{
+ "meta": {
+  "generator": "scripts/export_history_contract.py",
+  "git": {
+   "sha": "4a7a36160caf57d18629f8bf086338598bc56e84",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {
+   "fastapi": "0.141.1",
+   "starlette": "1.6.0",
+   "pydantic": "2.13.4",
+   "sqlalchemy": "2.0.52"
+  },
+  "scenarios": 5,
+  "requests": 93
+ },
+ "now": "2026-12-10T08:00:00+00:00",
+ "timezone": "Asia/Shanghai",
+ "principals": {
+  "admin": {
+   "id": 1,
+   "name": "admin",
+   "is_superuser": true,
+   "permissions": {}
+  },
+  "manager": {
+   "id": 2,
+   "name": "manager",
+   "is_superuser": false,
+   "permissions": {
+    "manage": true
+   }
+  },
+  "searcher": {
+   "id": 3,
+   "name": "searcher",
+   "is_superuser": false,
+   "permissions": {
+    "search": true
+   }
+  },
+  "viewer": {
+   "id": 4,
+   "name": "viewer",
+   "is_superuser": false,
+   "permissions": {
+    "discovery": true
+   }
+  }
+ },
+ "storages": [
+  {
+   "type": "local",
+   "name": "本地"
+  }
+ ],
+ "directories": [
+  {
+   "name": "媒体",
+   "storage": "local",
+   "download_path": "<ROOT>/dl",
+   "priority": 1,
+   "library_path": "<ROOT>/media",
+   "library_storage": "local",
+   "monitor_type": null,
+   "transfer_type": "copy",
+   "media_type": "",
+   "media_category": "",
+   "library_type_folder": true,
+   "library_category_folder": false,
+   "renaming": true,
+   "scraping": false,
+   "notify": true
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "download_history",
+   "seed": {
+    "downloadhistory": [
+     {
+      "id": 1,
+      "path": "/dl/a",
+      "type": "电影",
+      "title": "下载1",
+      "date": "2026-12-01 10:00:00",
+      "download_hash": "h1",
+      "username": "searcher",
+      "media_source": "themoviedb",
+      "media_id": "1",
+      "torrent_name": "A",
+      "note": {
+       "k": "v"
+      },
+      "episode_group": "eg"
+     },
+     {
+      "id": 2,
+      "path": "/dl/b",
+      "type": "电视剧",
+      "title": "下载2",
+      "date": "2026-12-02 10:00:00",
+      "download_hash": "h2",
+      "username": "other"
+     },
+     {
+      "id": 3,
+      "path": "/dl/c",
+      "type": "电影",
+      "title": "下载3",
+      "date": "2026-12-03 10:00:00",
+      "download_hash": "h3",
+      "username": "searcher"
+     }
+    ]
+   },
+   "files": [],
+   "sizes": {},
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "path": "/history/download",
+      "user": "admin"
+     },
+     "response": {
+      "status": 200,
+      "x-total-count": "3",
+      "json": {
+       "success": true,
+       "message": "",
+       "data": [
+        {
+         "id": 3,
+         "path": "/dl/c",
+         "type": "电影",
+         "title": "下载3",
+         "year": null,
+         "media_source": null,
+         "media_id": null,
+         "seasons": null,
+         "episodes": null,
+         "image": null,
+         "poster": null,
+         "download_hash": "h3",
+         "torrent_name": null,
+         "torrent_description": null,
+         "torrent_site": null,
+         "userid": null,
+         "username": "searcher",
+         "channel": null,
+         "date": "2026-12-03 10:00:00",
+         "note": null,
+         "media_category_id": null,
+         "media_category": null,
+         "classification_rule_id": null,
+         "classification_policy_revision": null,
+         "classification_source": null,
+         "episode_group": null
+        },
+        {
+         "id": 2,
+         "path": "/dl/b",
+         "type": "电视剧",
+         "title": "下载2",
+         "year": null,
+         "media_source": null,
+         "media_id": null,
+         "seasons": null,
+         "episodes": null,
+         "image": null,
+         "poster": null,
+         "download_hash": "h2",
+         "torrent_name": null,
+         "torrent_description": null,
+         "torrent_site": null,
+         "userid": null,
+         "username": "other",
+         "channel": null,
+         "date": "2026-12-02 10:00:00",
+         "note": null,
+         "media_category_id": null,
+         "media_category": null,
+         "classification_rule_id": null,
+         "classification_policy_revision": null,
+         "classification_source": null,
+         "episode_group": null
+        },
+        {
+         "id": 1,
+         "path": "/dl/a",
+         "type": "电影",
+         "title": "下载1",
+         "year": null,
+         "media_source": "themoviedb",
+         "media_id": "1",
+         "seasons": null,
+         "episodes": null,
+         "image": null,
+         "poster": null,
+         "download_hash": "h1",
+         "torrent_name": "A",
+         "torrent_description": null,
+         "torrent_site": null,
+         "userid": null,
+         "username": "searcher",
+         "channel": null,
+         "date": "2026-12-01 10:00:00",
+         "note": {
+          "k": "v"
+         },
+         "media_category_id": null,
+         "media_category": null,
+         "classification_rule_id": null,
+         "classification_policy_revision": null,
+         "classification_source": null,
+         "episode_group": "eg"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/history/download",
+      "user": "admin",
+      "query": {
+       "page": "2",
+       "count": "2"
+      }
+     },
+     "response": {
+      "status": 200,
+      "x-total-count": "3",
+      "json": {
+       "success": true,
+       "message": "",
+       "data": [
+        {
+         "id": 1,
+         "path": "/dl/a",
+         "type": "电影",
+         "title": "下载1",
+         "year": null,
+         "media_source": "themoviedb",
+         "media_id": "1",
+         "seasons": null,
+         "episodes": null,
+         "image": null,
+         "poster": null,
+         "download_hash": "h1",
+         "torrent_name": "A",
+         "torrent_description": null,
+         "torrent_site": null,
+         "userid": null,
+         "username": "searcher",
+         "channel": null,
+         "date": "2026-12-01 10:00:00",
+         "note": {
+          "k": "v"
+         },
+         "media_category_id": null,
+         "media_category": null,
+         "classification_rule_id": null,
+         "classification_policy_revision": null,
+         "classification_source": null,
+         "episode_group": "eg"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/history/download",
+      "user": "admin",
+      "query": {
+       "page": "0"
+      }
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "query",
+          "page"
+         ],
+         "message": "Input should be greater than or equal to 1",
+         "error_type": "greater_than_equal"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/history/download",
+      "user": "admin",
+      "query": {
+       "count": "x"
+      }
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "query",
+          "count"
+         ],
+         "message": "Input should be a valid integer, unable to parse string as an integer",
+         "error_type": "int_parsing"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/history/download",
+      "user": "searcher"
+     },
+     "response": {
+      "status": 200,
+      "x-total-count": "2",
+      "json": {
+       "success": true,
+       "message": "",
+       "data": [
+        {
+         "id": 3,
+         "path": "/dl/c",
+         "type": "电影",
+         "title": "下载3",
+         "year": null,
+         "media_source": null,
+         "media_id": null,
+         "seasons": null,
+         "episodes": null,
+         "image": null,
+         "poster": null,
+         "download_hash": "h3",
+         "torrent_name": null,
+         "torrent_description": null,
+         "torrent_site": null,
+         "userid": null,
+         "username": "searcher",
+         "channel": null,
+         "date": "2026-12-03 10:00:00",
+         "note": null,
+         "media_category_id": null,
+         "media_category": null,
+         "classification_rule_id": null,
+         "classification_policy_revision": null,
+         "classification_source": null,
+         "episode_group": null
+        },
+        {
+         "id": 1,
+         "path": "/dl/a",
+         "type": "电影",
+         "title": "下载1",
+         "year": null,
+         "media_source": "themoviedb",
+         "media_id": "1",
+         "seasons": null,
+         "episodes": null,
+         "image": null,
+         "poster": null,
+         "download_hash": "h1",
+         "torrent_name": "A",
+         "torrent_description": null,
+         "torrent_site": null,
+         "userid": null,
+         "username": "searcher",
+         "channel": null,
+         "date": "2026-12-01 10:00:00",
+         "note": {
+          "k": "v"
+         },
+         "media_category_id": null,
+         "media_category": null,
+         "classification_rule_id": null,
+         "classification_policy_revision": null,
+         "classification_source": null,
+         "episode_group": "eg"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/history/download",
+      "user": "manager"
+     },
+     "response": {
+      "status": 200,
+      "x-total-count": "3",
+      "json": {
+       "success": true,
+       "message": "",
+       "data": [
+        {
+         "id": 3,
+         "path": "/dl/c",
+         "type": "电影",
+         "title": "下载3",
+         "year": null,
+         "media_source": null,
+         "media_id": null,
+         "seasons": null,
+         "episodes": null,
+         "image": null,
+         "poster": null,
+         "download_hash": "h3",
+         "torrent_name": null,
+         "torrent_description": null,
+         "torrent_site": null,
+         "userid": null,
+         "username": "searcher",
+         "channel": null,
+         "date": "2026-12-03 10:00:00",
+         "note": null,
+         "media_category_id": null,
+         "media_category": null,
+         "classification_rule_id": null,
+         "classification_policy_revision": null,
+         "classification_source": null,
+         "episode_group": null
+        },
+        {
+         "id": 2,
+         "path": "/dl/b",
+         "type": "电视剧",
+         "title": "下载2",
+         "year": null,
+         "media_source": null,
+         "media_id": null,
+         "seasons": null,
+         "episodes": null,
+         "image": null,
+         "poster": null,
+         "download_hash": "h2",
+         "torrent_name": null,
+         "torrent_description": null,
+         "torrent_site": null,
+         "userid": null,
+         "username": "other",
+         "channel": null,
+         "date": "2026-12-02 10:00:00",
+         "note": null,
+         "media_category_id": null,
+         "media_category": null,
+         "classification_rule_id": null,
+         "classification_policy_revision": null,
+         "classification_source": null,
+         "episode_group": null
+        },
+        {
+         "id": 1,
+         "path": "/dl/a",
+         "type": "电影",
+         "title": "下载1",
+         "year": null,
+         "media_source": "themoviedb",
+         "media_id": "1",
+         "seasons": null,
+         "episodes": null,
+         "image": null,
+         "poster": null,
+         "download_hash": "h1",
+         "torrent_name": "A",
+         "torrent_description": null,
+         "torrent_site": null,
+         "userid": null,
+         "username": "searcher",
+         "channel": null,
+         "date": "2026-12-01 10:00:00",
+         "note": {
+          "k": "v"
+         },
+         "media_category_id": null,
+         "media_category": null,
+         "classification_rule_id": null,
+         "classification_policy_revision": null,
+         "classification_source": null,
+         "episode_group": "eg"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/history/download",
+      "user": "viewer"
+     },
+     "response": {
+      "status": 403,
+      "json": {
+       "success": false,
+       "message": "用户权限不足",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "DELETE",
+      "path": "/history/download",
+      "user": "searcher",
+      "body": {
+       "id": 1,
+       "path": "/dl/a",
+       "type": "电影",
+       "title": "x"
+      }
+     },
+     "response": {
+      "status": 403,
+      "json": {
+       "success": false,
+       "message": "用户权限不足",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "DELETE",
+      "path": "/history/download",
+      "user": "manager",
+      "body": {
+       "path": "/dl/a"
+      }
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "body",
+          "id"
+         ],
+         "message": "Field required",
+         "error_type": "missing"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "DELETE",
+      "path": "/history/download",
+      "user": "manager",
+      "body": {
+       "id": "abc"
+      }
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "body",
+          "id"
+         ],
+         "message": "Input should be a valid integer, unable to parse string as an integer",
+         "error_type": "int_parsing"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "DELETE",
+      "path": "/history/download",
+      "user": "manager",
+      "body": {
+       "id": 2,
+       "media_source": "themoviedb"
+      }
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "body"
+         ],
+         "message": "Value error, media_source 和 media_id 必须同时提供",
+         "error_type": "value_error"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "DELETE",
+      "path": "/history/download",
+      "user": "manager",
+      "body": {
+       "id": 2,
+       "type": "电视剧",
+       "title": "x",
+       "path": "/dl/b"
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "DELETE",
+      "path": "/history/download",
+      "user": "manager",
+      "body": {
+       "id": 99
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "DELETE",
+      "path": "/history/download",
+      "user": "manager",
+      "raw": "[]"
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "body"
+         ],
+         "message": "Input should be a valid dictionary or object to extract fields from",
+         "error_type": "model_attributes_type"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/history/download",
+      "user": "admin",
+      "query": {
+       "count": "1"
+      }
+     },
+     "response": {
+      "status": 200,
+      "x-total-count": "2",
+      "json": {
+       "success": true,
+       "message": "",
+       "data": [
+        {
+         "id": 3,
+         "path": "/dl/c",
+         "type": "电影",
+         "title": "下载3",
+         "year": null,
+         "media_source": null,
+         "media_id": null,
+         "seasons": null,
+         "episodes": null,
+         "image": null,
+         "poster": null,
+         "download_hash": "h3",
+         "torrent_name": null,
+         "torrent_description": null,
+         "torrent_site": null,
+         "userid": null,
+         "username": "searcher",
+         "channel": null,
+         "date": "2026-12-03 10:00:00",
+         "note": null,
+         "media_category_id": null,
+         "media_category": null,
+         "classification_rule_id": null,
+         "classification_policy_revision": null,
+         "classification_source": null,
+         "episode_group": null
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "tables": {
+    "transferhistory": [],
+    "downloadhistory": [
+     {
+      "channel": null,
+      "classification_policy_revision": null,
+      "classification_rule_id": null,
+      "classification_source": null,
+      "custom_words": null,
+      "date": "2026-12-01 10:00:00",
+      "download_hash": "h1",
+      "downloader": null,
+      "episode_group": "eg",
+      "episodes": null,
+      "id": "1",
+      "image": null,
+      "media_category": null,
+      "media_category_id": null,
+      "media_id": "1",
+      "media_source": "themoviedb",
+      "note": "{\"k\": \"v\"}",
+      "path": "/dl/a",
+      "poster": null,
+      "seasons": null,
+      "title": "下载1",
+      "torrent_description": null,
+      "torrent_name": "A",
+      "torrent_site": null,
+      "type": "电影",
+      "userid": null,
+      "username": "searcher",
+      "year": null
+     },
+     {
+      "channel": null,
+      "classification_policy_revision": null,
+      "classification_rule_id": null,
+      "classification_source": null,
+      "custom_words": null,
+      "date": "2026-12-03 10:00:00",
+      "download_hash": "h3",
+      "downloader": null,
+      "episode_group": null,
+      "episodes": null,
+      "id": "3",
+      "image": null,
+      "media_category": null,
+      "media_category_id": null,
+      "media_id": null,
+      "media_source": null,
+      "note": null,
+      "path": "/dl/c",
+      "poster": null,
+      "seasons": null,
+      "title": "下载3",
+      "torrent_description": null,
+      "torrent_name": null,
+      "torrent_site": null,
+      "type": "电影",
+      "userid": null,
+      "username": "searcher",
+      "year": null
+     }
+    ],
+    "downloadfiles": [],
+    "transferpending": [],
+    "transferexecutionstep": [],
+    "transfersettlementreceipt": [],
+    "transferaiqueue": []
+   },
+   "tree": []
+  },
+  {
+   "name": "transfer_list",
+   "seed": {
+    "transferhistory": [
+     {
+      "id": 1,
+      "src": "<ROOT>/dl/流浪地球.2019.mkv",
+      "src_storage": "local",
+      "status": true,
+      "date": "2026-12-01 10:00:00",
+      "files": [
+       "<ROOT>/media/电影/流浪地球 (2019)/流浪地球.mkv"
+      ],
+      "dest": "<ROOT>/media/电影/流浪地球 (2019)/流浪地球.mkv",
+      "dest_storage": "local",
+      "mode": "copy",
+      "type": "电影",
+      "title": "流浪地球",
+      "year": "2019",
+      "media_source": "themoviedb",
+      "media_id": "535167",
+      "category": "华语电影",
+      "src_fileitem": {
+       "storage": "local",
+       "type": "file",
+       "path": "<ROOT>/dl/流浪地球.2019.mkv",
+       "name": "流浪地球.2019.mkv",
+       "basename": "流浪地球.2019",
+       "extension": "mkv",
+       "size": 4
+      },
+      "dest_fileitem": {
+       "storage": "local",
+       "type": "file",
+       "path": "<ROOT>/media/电影/流浪地球 (2019)/流浪地球.mkv",
+       "name": "流浪地球.mkv",
+       "basename": "流浪地球",
+       "extension": "mkv",
+       "size": 4
+      },
+      "downloader": "qbittorrent",
+      "download_hash": "h1"
+     },
+     {
+      "id": 2,
+      "src": "<ROOT>/dl/Show.S01E01.mkv",
+      "src_storage": "local",
+      "status": true,
+      "date": "2026-12-09 21:00:00",
+      "files": [],
+      "dest": "<ROOT>/media/电视剧/Show/Season 1/S01E01.mkv",
+      "mode": "move",
+      "type": "电视剧",
+      "title": "Show",
+      "year": "2024",
+      "seasons": "S01",
+      "episodes": "E01",
+      "media_source": "themoviedb",
+      "media_id": "77",
+      "episode_group": "eg1"
+     },
+     {
+      "id": 3,
+      "src": "<ROOT>/dl/Show.S01E02.mkv",
+      "src_storage": "local",
+      "status": false,
+      "date": "2026-12-10 08:00:00",
+      "files": [],
+      "type": "电视剧",
+      "title": "Show",
+      "seasons": "S01",
+      "episodes": "E02",
+      "errmsg": "未识别到媒体信息",
+      "retry_count": 1
+     },
+     {
+      "id": 4,
+      "src": "<ROOT>/dl/Bad.mkv",
+      "src_storage": "local",
+      "status": false,
+      "date": "2026-12-10 09:00:00",
+      "files": [],
+      "type": "电影",
+      "title": "坏文件",
+      "errmsg": "目标目录不可写",
+      "transfer_task_id": "task-4",
+      "transfer_settlement_revision": 2,
+      "failure_stage": "transfer",
+      "recovery_action": "检查",
+      "retry_count": 3,
+      "auto_paused": true
+     },
+     {
+      "id": 5,
+      "src": "<ROOT>/dl/外部.mkv",
+      "src_storage": "local",
+      "status": true,
+      "date": "2026-12-10 10:00:00",
+      "files": [],
+      "dest": "<ROOT>/media/外部.mkv",
+      "mode": "link",
+      "type": "电影",
+      "title": "外部登记",
+      "registration": {
+       "actor_id": 1,
+       "actor_name": "admin",
+       "registered_at": "2026-12-10T01:00:00+00:00",
+       "verification": "native_hardlink",
+       "source_state": "present"
+      },
+      "cleanup_status": "failed",
+      "cleanup_error": "删除种子失败",
+      "failure_stage": "downloader_cleanup"
+     },
+     {
+      "id": 6,
+      "src": "<ROOT>/dl/sub/a_b%.mkv",
+      "src_storage": "local",
+      "status": true,
+      "date": "2026-12-10 11:00:00",
+      "files": [],
+      "dest": "<ROOT>/media/a_b%.mkv",
+      "mode": "copy",
+      "type": "电影",
+      "title": "百分号",
+      "src_fileitem": {
+       "storage": "local",
+       "type": "file",
+       "path": "<ROOT>/dl/sub/a_b%.mkv",
+       "name": "a_b%.mkv",
+       "basename": "a_b%",
+       "extension": "mkv",
+       "size": 4
+      },
+      "dest_fileitem": {
+       "storage": "local",
+       "type": "file",
+       "path": "<ROOT>/media/a_b%.mkv",
+       "name": "a_b%.mkv",
+       "basename": "a_b%",
+       "extension": "mkv",
+       "size": 4
+      }
+     },
+     {
+      "id": 7,
+      "src": "<ROOT>/dl/gone.mkv",
+      "src_storage": "local",
+      "status": true,
+      "date": "2026-11-01 11:00:00",
+      "files": [],
+      "dest": "<ROOT>/media/gone.mkv",
+      "mode": "move",
+      "type": "电影",
+      "title": "缺失",
+      "src_fileitem": {
+       "storage": "local",
+       "type": "file",
+       "path": "<ROOT>/dl/gone.mkv",
+       "name": "gone.mkv",
+       "basename": "gone",
+       "extension": "mkv",
+       "size": 4
+      },
+      "dest_fileitem": {
+       "storage": "local",
+       "type": "file",
+       "path": "<ROOT>/media/gone.mkv",
+       "size": "bad"
+      }
+     },
+     {
+      "id": 8,
+      "src": "<ROOT>/dl/gone2.mkv",
+      "src_storage": "local",
+      "status": true,
+      "date": "2026-11-01 12:00:00",
+      "files": [],
+      "type": "电影",
+      "title": "缺失2",
+      "src_fileitem": [
+       "not",
+       "an",
+       "object"
+      ]
+     }
+    ]
+   },
+   "files": [],
+   "sizes": {},
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "path": "/history/transfer",
+      "user": "viewer"
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": {
+        "list": [
+         {
+          "id": 6,
+          "origin": null,
+          "registration": null,
+          "src_storage": "local",
+          "dest_storage": null,
+          "src_fileitem": {
+           "storage": "local",
+           "type": "file",
+           "path": "<ROOT>/dl/sub/a_b%.mkv",
+           "name": "a_b%.mkv",
+           "basename": "a_b%",
+           "extension": "mkv",
+           "size": 4
+          },
+          "dest_fileitem": {
+           "storage": "local",
+           "type": "file",
+           "path": "<ROOT>/media/a_b%.mkv",
+           "name": "a_b%.mkv",
+           "basename": "a_b%",
+           "extension": "mkv",
+           "size": 4
+          },
+          "src": "<ROOT>/dl/sub/a_b%.mkv",
+          "dest": "<ROOT>/media/a_b%.mkv",
+          "mode": "copy",
+          "type": "电影",
+          "media_category_id": null,
+          "category": null,
+          "classification_rule_id": null,
+          "classification_policy_revision": null,
+          "classification_source": null,
+          "title": "百分号",
+          "year": null,
+          "media_source": null,
+          "media_id": null,
+          "seasons": null,
+          "episodes": null,
+          "image": null,
+          "download_hash": null,
+          "episode_group": null,
+          "status": true,
+          "errmsg": null,
+          "failure_stage": null,
+          "recovery_action": null,
+          "retry_count": 0,
+          "retry_exhausted": false,
+          "auto_paused": false,
+          "cleanup_status": null,
+          "cleanup_error": null,
+          "date": "2026-12-10 11:00:00",
+          "files": []
+         },
+         {
+          "id": 5,
+          "origin": null,
+          "registration": {
+           "actor_id": 1,
+           "actor_name": "admin",
+           "registered_at": "2026-12-10T01:00:00+00:00",
+           "verification": "native_hardlink",
+           "source_state": "present"
+          },
+          "src_storage": "local",
+          "dest_storage": null,
+          "src_fileitem": null,
+          "dest_fileitem": null,
+          "src": "<ROOT>/dl/外部.mkv",
+          "dest": "<ROOT>/media/外部.mkv",
+          "mode": "link",
+          "type": "电影",
+          "media_category_id": null,
+          "category": null,
+          "classification_rule_id": null,
+          "classification_policy_revision": null,
+          "classification_source": null,
+          "title": "外部登记",
+          "year": null,
+          "media_source": null,
+          "media_id": null,
+          "seasons": null,
+          "episodes": null,
+          "image": null,
+          "download_hash": null,
+          "episode_group": null,
+          "status": true,
+          "errmsg": null,
+          "failure_stage": "downloader_cleanup",
+          "recovery_action": "媒体已入库；请检查下载器任务并手动清理未完成的下载器操作",
+          "retry_count": 0,
+          "retry_exhausted": false,
+          "auto_paused": false,
+          "cleanup_status": "failed",
+          "cleanup_error": "删除种子失败",
+          "date": "2026-12-10 10:00:00",
+          "files": []
+         },
+         {
+          "id": 4,
+          "origin": null,
+          "registration": null,
+          "src_storage": "local",
+          "dest_storage": null,
+          "src_fileitem": null,
+          "dest_fileitem": null,
+          "src": "<ROOT>/dl/Bad.mkv",
+          "dest": null,
+          "mode": null,
+          "type": "电影",
+          "media_category_id": null,
+          "category": null,
+          "classification_rule_id": null,
+          "classification_policy_revision": null,
+          "classification_source": null,
+          "title": "坏文件",
+          "year": null,
+          "media_source": null,
+          "media_id": null,
+          "seasons": null,
+          "episodes": null,
+          "image": null,
+          "download_hash": null,
+          "episode_group": null,
+          "status": false,
+          "errmsg": "目标目录不可写",
+          "failure_stage": "transfer",
+          "recovery_action": "检查",
+          "retry_count": 3,
+          "retry_exhausted": true,
+          "auto_paused": true,
+          "cleanup_status": null,
+          "cleanup_error": null,
+          "date": "2026-12-10 09:00:00",
+          "files": []
+         },
+         {
+          "id": 3,
+          "origin": null,
+          "registration": null,
+          "src_storage": "local",
+          "dest_storage": null,
+          "src_fileitem": null,
+          "dest_fileitem": null,
+          "src": "<ROOT>/dl/Show.S01E02.mkv",
+          "dest": null,
+          "mode": null,
+          "type": "电视剧",
+          "media_category_id": null,
+          "category": null,
+          "classification_rule_id": null,
+          "classification_policy_revision": null,
+          "classification_source": null,
+          "title": "Show",
+          "year": null,
+          "media_source": null,
+          "media_id": null,
+          "seasons": "S01",
+          "episodes": "E02",
+          "image": null,
+          "download_hash": null,
+          "episode_group": null,
+          "status": false,
+          "errmsg": "未识别到媒体信息",
+          "failure_stage": "recognition",
+          "recovery_action": "修改文件名，或指定正确的媒体来源和媒体 ID 后重新整理",
+          "retry_count": 1,
+          "retry_exhausted": false,
+          "auto_paused": false,
+          "cleanup_status": null,
+          "cleanup_error": null,
+          "date": "2026-12-10 08:00:00",
+          "files": []
+         },
+         {
+          "id": 2,
+          "origin": null,
+          "registration": null,
+          "src_storage": "local",
+          "dest_storage": null,
+          "src_fileitem": null,
+          "dest_fileitem": null,
+          "src": "<ROOT>/dl/Show.S01E01.mkv",
+          "dest": "<ROOT>/media/电视剧/Show/Season 1/S01E01.mkv",
+          "mode": "move",
+          "type": "电视剧",
+          "media_category_id": null,
+          "category": null,
+          "classification_rule_id": null,
+          "classification_policy_revision": null,
+          "classification_source": null,
+          "title": "Show",
+          "year": "2024",
+          "media_source": "themoviedb",
+          "media_id": "77",
+          "seasons": "S01",
+          "episodes": "E01",
+          "image": null,
+          "download_hash": null,
+          "episode_group": "eg1",
+          "status": true,
+          "errmsg": null,
+          "failure_stage": null,
+          "recovery_action": null,
+          "retry_count": 0,
+          "retry_exhausted": false,
+          "auto_paused": false,
+          "cleanup_status": null,
+          "cleanup_error": null,
+          "date": "2026-12-09 21:00:00",
+          "files": []
+         },
+         {
+          "id": 1,
+          "origin": null,
+          "registration": null,
+          "src_storage": "local",
+          "dest_storage": "local",
+          "src_fileitem": {
+           "storage": "local",
+           "type": "file",
+           "path": "<ROOT>/dl/流浪地球.2019.mkv",
+           "name": "流浪地球.2019.mkv",
+           "basename": "流浪地球.2019",
+           "extension": "mkv",
+           "size": 4
+          },
+          "dest_fileitem": {
+           "storage": "local",
+           "type": "file",
+           "path": "<ROOT>/media/电影/流浪地球 (2019)/流浪地球.mkv",
+           "name": "流浪地球.mkv",
+           "basename": "流浪地球",
+           "extension": "mkv",
+           "size": 4
+          },
+          "src": "<ROOT>/dl/流浪地球.2019.mkv",
+          "dest": "<ROOT>/media/电影/流浪地球 (2019)/流浪地球.mkv",
+          "mode": "copy",
+          "type": "电影",
+          "media_category_id": null,
+          "category": "华语电影",
+          "classification_rule_id": null,
+          "classification_policy_revision": null,
+          "classification_source": null,
+          "title": "流浪地球",
+          "year": "2019",
+          "media_source": "themoviedb",
+          "media_id": "535167",
+          "seasons": null,
+          "episodes": null,
+          "image": null,
+          "download_hash": "h1",
+          "episode_group": null,
+          "status": true,
+          "errmsg": null,
+          "failure_stage": null,
+          "recovery_action": null,
+          "retry_count": 0,
+          "retry_exhausted": false,
+          "auto_paused": false,
+          "cleanup_status": null,
+          "cleanup_error": null,
+          "date": "2026-12-01 10:00:00",
+          "files": [
+           "<ROOT>/media/电影/流浪地球 (2019)/流浪地球.mkv"
+          ]
+         },
+         {
+          "id": 8,
+          "origin": null,
+          "registration": null,
+          "src_storage": "local",
+          "dest_storage": null,
+          "src_fileitem": [
+           "not",
+           "an",
+           "object"
+          ],
+          "dest_fileitem": null,
+          "src": "<ROOT>/dl/gone2.mkv",
+          "dest": null,
+          "mode": null,
+          "type": "电影",
+          "media_category_id": null,
+          "category": null,
+          "classification_rule_id": null,
+          "classification_policy_revision": null,
+          "classification_source": null,
+          "title": "缺失2",
+          "year": null,
+          "media_source": null,
+          "media_id": null,
+          "seasons": null,
+          "episodes": null,
+          "image": null,
+          "download_hash": null,
+          "episode_group": null,
+          "status": true,
+          "errmsg": null,
+          "failure_stage": null,
+          "recovery_action": null,
+          "retry_count": 0,
+          "retry_exhausted": false,
+          "auto_paused": false,
+          "cleanup_status": null,
+          "cleanup_error": null,
+          "date": "2026-11-01 12:00:00",
+          "files": []
+         },
+         {
+          "id": 7,
+          "origin": null,
+          "registration": null,
+          "src_storage": "local",
+          "dest_storage": null,
+          "src_fileitem": {
+           "storage": "local",
+           "type": "file",
+           "path": "<ROOT>/dl/gone.mkv",
+           "name": "gone.mkv",
+           "basename": "gone",
+           "extension": "mkv",
+           "size": 4
+          },
+          "dest_fileitem": {
+           "storage": "local",
+           "type": "file",
+           "path": "<ROOT>/media/gone.mkv",
+           "size": "bad"
+          },
+          "src": "<ROOT>/dl/gone.mkv",
+          "dest": "<ROOT>/media/gone.mkv",
+          "mode": "move",
+          "type": "电影",
+          "media_category_id": null,
+          "category": null,
+          "classification_rule_id": null,
+          "classification_policy_revision": null,
+          "classification_source": null,
+          "title": "缺失",
+          "year": null,
+          "media_source": null,
+          "media_id": null,
+          "seasons": null,
+          "episodes": null,
+          "image": null,
+          "download_hash": null,
+          "episode_group": null,
+          "status": true,
+          "errmsg": null,
+          "failure_stage": null,
+          "recovery_action": null,
+          "retry_count": 0,
+          "retry_exhausted": false,
+          "auto_paused": false,
+          "cleanup_status": null,
+          "cleanup_error": null,
+          "date": "2026-11-01 11:00:00",
+          "files": []
+         }
+        ],
+        "total": 8
+       }
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/history/transfer",
+      "user": "admin",
+      "query": {
+       "page": "2",
+       "count": "2"
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": {
+        "list": [
+         {
+          "id": 4,
+          "origin": null,
+          "registration": null,
+          "src_storage": "local",
+          "dest_storage": null,
+          "src_fileitem": null,
+          "dest_fileitem": null,
+          "src": "<ROOT>/dl/Bad.mkv",
+          "dest": null,
+          "mode": null,
+          "type": "电影",
+          "media_category_id": null,
+          "category": null,
+          "classification_rule_id": null,
+          "classification_policy_revision": null,
+          "classification_source": null,
+          "title": "坏文件",
+          "year": null,
+          "media_source": null,
+          "media_id": null,
+          "seasons": null,
+          "episodes": null,
+          "image": null,
+          "download_hash": null,
+          "episode_group": null,
+          "status": false,
+          "errmsg": "目标目录不可写",
+          "failure_stage": "transfer",
+          "recovery_action": "检查",
+          "retry_count": 3,
+          "retry_exhausted": true,
+          "auto_paused": true,
+          "cleanup_status": null,
+          "cleanup_error": null,
+          "date": "2026-12-10 09:00:00",
+          "files": []
+         },
+         {
+          "id": 3,
+          "origin": null,
+          "registration": null,
+          "src_storage": "local",
+          "dest_storage": null,
+          "src_fileitem": null,
+          "dest_fileitem": null,
+          "src": "<ROOT>/dl/Show.S01E02.mkv",
+          "dest": null,
+          "mode": null,
+          "type": "电视剧",
+          "media_category_id": null,
+          "category": null,
+          "classification_rule_id": null,
+          "classification_policy_revision": null,
+          "classification_source": null,
+          "title": "Show",
+          "year": null,
+          "media_source": null,
+          "media_id": null,
+          "seasons": "S01",
+          "episodes": "E02",
+          "image": null,
+          "download_hash": null,
+          "episode_group": null,
+          "status": false,
+          "errmsg": "未识别到媒体信息",
+          "failure_stage": "recognition",
+          "recovery_action": "修改文件名，或指定正确的媒体来源和媒体 ID 后重新整理",
+          "retry_count": 1,
+          "retry_exhausted": false,
+          "auto_paused": false,
+          "cleanup_status": null,
+          "cleanup_error": null,
+          "date": "2026-12-10 08:00:00",
+          "files": []
+         }
+        ],
+        "total": 8
+       }
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/history/transfer",
+      "user": "admin",
+      "query": {
+       "status": "false"
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": {
+        "list": [
+         {
+          "id": 4,
+          "origin": null,
+          "registration": null,
+          "src_storage": "local",
+          "dest_storage": null,
+          "src_fileitem": null,
+          "dest_fileitem": null,
+          "src": "<ROOT>/dl/Bad.mkv",
+          "dest": null,
+          "mode": null,
+          "type": "电影",
+          "media_category_id": null,
+          "category": null,
+          "classification_rule_id": null,
+          "classification_policy_revision": null,
+          "classification_source": null,
+          "title": "坏文件",
+          "year": null,
+          "media_source": null,
+          "media_id": null,
+          "seasons": null,
+          "episodes": null,
+          "image": null,
+          "download_hash": null,
+          "episode_group": null,
+          "status": false,
+          "errmsg": "目标目录不可写",
+          "failure_stage": "transfer",
+          "recovery_action": "检查",
+          "retry_count": 3,
+          "retry_exhausted": true,
+          "auto_paused": true,
+          "cleanup_status": null,
+          "cleanup_error": null,
+          "date": "2026-12-10 09:00:00",
+          "files": []
+         },
+         {
+          "id": 3,
+          "origin": null,
+          "registration": null,
+          "src_storage": "local",
+          "dest_storage": null,
+          "src_fileitem": null,
+          "dest_fileitem": null,
+          "src": "<ROOT>/dl/Show.S01E02.mkv",
+          "dest": null,
+          "mode": null,
+          "type": "电视剧",
+          "media_category_id": null,
+          "category": null,
+          "classification_rule_id": null,
+          "classification_policy_revision": null,
+          "classification_source": null,
+          "title": "Show",
+          "year": null,
+          "media_source": null,
+          "media_id": null,
+          "seasons": "S01",
+          "episodes": "E02",
+          "image": null,
+          "download_hash": null,
+          "episode_group": null,
+          "status": false,
+          "errmsg": "未识别到媒体信息",
+          "failure_stage": "recognition",
+          "recovery_action": "修改文件名，或指定正确的媒体来源和媒体 ID 后重新整理",
+          "retry_count": 1,
+          "retry_exhausted": false,
+          "auto_paused": false,
+          "cleanup_status": null,
+          "cleanup_error": null,
+          "date": "2026-12-10 08:00:00",
+          "files": []
+         }
+        ],
+        "total": 2
+       }
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/history/transfer",
+      "user": "admin",
+      "query": {
+       "status": "true",
+       "count": "2"
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": {
+        "list": [
+         {
+          "id": 6,
+          "origin": null,
+          "registration": null,
+          "src_storage": "local",
+          "dest_storage": null,
+          "src_fileitem": {
+           "storage": "local",
+           "type": "file",
+           "path": "<ROOT>/dl/sub/a_b%.mkv",
+           "name": "a_b%.mkv",
+           "basename": "a_b%",
+           "extension": "mkv",
+           "size": 4
+          },
+          "dest_fileitem": {
+           "storage": "local",
+           "type": "file",
+           "path": "<ROOT>/media/a_b%.mkv",
+           "name": "a_b%.mkv",
+           "basename": "a_b%",
+           "extension": "mkv",
+           "size": 4
+          },
+          "src": "<ROOT>/dl/sub/a_b%.mkv",
+          "dest": "<ROOT>/media/a_b%.mkv",
+          "mode": "copy",
+          "type": "电影",
+          "media_category_id": null,
+          "category": null,
+          "classification_rule_id": null,
+          "classification_policy_revision": null,
+          "classification_source": null,
+          "title": "百分号",
+          "year": null,
+          "media_source": null,
+          "media_id": null,
+          "seasons": null,
+          "episodes": null,
+          "image": null,
+          "download_hash": null,
+          "episode_group": null,
+          "status": true,
+          "errmsg": null,
+          "failure_stage": null,
+          "recovery_action": null,
+          "retry_count": 0,
+          "retry_exhausted": false,
+          "auto_paused": false,
+          "cleanup_status": null,
+          "cleanup_error": null,
+          "date": "2026-12-10 11:00:00",
+          "files": []
+         },
+         {
+          "id": 5,
+          "origin": null,
+          "registration": {
+           "actor_id": 1,
+           "actor_name": "admin",
+           "registered_at": "2026-12-10T01:00:00+00:00",
+           "verification": "native_hardlink",
+           "source_state": "present"
+          },
+          "src_storage": "local",
+          "dest_storage": null,
+          "src_fileitem": null,
+          "dest_fileitem": null,
+          "src": "<ROOT>/dl/外部.mkv",
+          "dest": "<ROOT>/media/外部.mkv",
+          "mode": "link",
+          "type": "电影",
+          "media_category_id": null,
+          "category": null,
+          "classification_rule_id": null,
+          "classification_policy_revision": null,
+          "classification_source": null,
+          "title": "外部登记",
+          "year": null,
+          "media_source": null,
+          "media_id": null,
+          "seasons": null,
+          "episodes": null,
+          "image": null,
+          "download_hash": null,
+          "episode_group": null,
+          "status": true,
+          "errmsg": null,
+          "failure_stage": "downloader_cleanup",
+          "recovery_action": "媒体已入库；请检查下载器任务并手动清理未完成的下载器操作",
+          "retry_count": 0,
+          "retry_exhausted": false,
+          "auto_paused": false,
+          "cleanup_status": "failed",
+          "cleanup_error": "删除种子失败",
+          "date": "2026-12-10 10:00:00",
+          "files": []
+         }
+        ],
+        "total": 6
+       }
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/history/transfer",
+      "user": "admin",
+      "query": {
+       "origin": "external"
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": {
+        "list": [],
+        "total": 0
+       }
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/history/transfer",
+      "user": "admin",
+      "query": {
+       "origin": "manual"
+      }
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "query",
+          "origin"
+         ],
+         "message": "Input should be 'external'",
+         "error_type": "literal_error"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/history/transfer",
+      "user": "admin",
+      "query": {
+       "title": "流浪地球"
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": {
+        "list": [
+         {
+          "id": 1,
+          "origin": null,
+          "registration": null,
+          "src_storage": "local",
+          "dest_storage": "local",
+          "src_fileitem": {
+           "storage": "local",
+           "type": "file",
+           "path": "<ROOT>/dl/流浪地球.2019.mkv",
+           "name": "流浪地球.2019.mkv",
+           "basename": "流浪地球.2019",
+           "extension": "mkv",
+           "size": 4
+          },
+          "dest_fileitem": {
+           "storage": "local",
+           "type": "file",
+           "path": "<ROOT>/media/电影/流浪地球 (2019)/流浪地球.mkv",
+           "name": "流浪地球.mkv",
+           "basename": "流浪地球",
+           "extension": "mkv",
+           "size": 4
+          },
+          "src": "<ROOT>/dl/流浪地球.2019.mkv",
+          "dest": "<ROOT>/media/电影/流浪地球 (2019)/流浪地球.mkv",
+          "mode": "copy",
+          "type": "电影",
+          "media_category_id": null,
+          "category": "华语电影",
+          "classification_rule_id": null,
+          "classification_policy_revision": null,
+          "classification_source": null,
+          "title": "流浪地球",
+          "year": "2019",
+          "media_source": "themoviedb",
+          "media_id": "535167",
+          "seasons": null,
+          "episodes": null,
+          "image": null,
+          "download_hash": "h1",
+          "episode_group": null,
+          "status": true,
+          "errmsg": null,
+          "failure_stage": null,
+          "recovery_action": null,
+          "retry_count": 0,
+          "retry_exhausted": false,
+          "auto_paused": false,
+          "cleanup_status": null,
+          "cleanup_error": null,
+          "date": "2026-12-01 10:00:00",
+          "files": [
+           "<ROOT>/media/电影/流浪地球 (2019)/流浪地球.mkv"
+          ]
+         }
+        ],
+        "total": 1
+       }
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/history/transfer",
+      "user": "admin",
+      "query": {
+       "title": "流浪"
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": {
+        "list": [
+         {
+          "id": 1,
+          "origin": null,
+          "registration": null,
+          "src_storage": "local",
+          "dest_storage": "local",
+          "src_fileitem": {
+           "storage": "local",
+           "type": "file",
+           "path": "<ROOT>/dl/流浪地球.2019.mkv",
+           "name": "流浪地球.2019.mkv",
+           "basename": "流浪地球.2019",
+           "extension": "mkv",
+           "size": 4
+          },
+          "dest_fileitem": {
+           "storage": "local",
+           "type": "file",
+           "path": "<ROOT>/media/电影/流浪地球 (2019)/流浪地球.mkv",
+           "name": "流浪地球.mkv",
+           "basename": "流浪地球",
+           "extension": "mkv",
+           "size": 4
+          },
+          "src": "<ROOT>/dl/流浪地球.2019.mkv",
+          "dest": "<ROOT>/media/电影/流浪地球 (2019)/流浪地球.mkv",
+          "mode": "copy",
+          "type": "电影",
+          "media_category_id": null,
+          "category": "华语电影",
+          "classification_rule_id": null,
+          "classification_policy_revision": null,
+          "classification_source": null,
+          "title": "流浪地球",
+          "year": "2019",
+          "media_source": "themoviedb",
+          "media_id": "535167",
+          "seasons": null,
+          "episodes": null,
+          "image": null,
+          "download_hash": "h1",
+          "episode_group": null,
+          "status": true,
+          "errmsg": null,
+          "failure_stage": null,
+          "recovery_action": null,
+          "retry_count": 0,
+          "retry_exhausted": false,
+          "auto_paused": false,
+          "cleanup_status": null,
+          "cleanup_error": null,
+          "date": "2026-12-01 10:00:00",
+          "files": [
+           "<ROOT>/media/电影/流浪地球 (2019)/流浪地球.mkv"
+          ]
+         }
+        ],
+        "total": 1
+       }
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/history/transfer",
+      "user": "admin",
+      "query": {
+       "title": "*.mkv",
+       "count": "2"
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": {
+        "list": [
+         {
+          "id": 6,
+          "origin": null,
+          "registration": null,
+          "src_storage": "local",
+          "dest_storage": null,
+          "src_fileitem": {
+           "storage": "local",
+           "type": "file",
+           "path": "<ROOT>/dl/sub/a_b%.mkv",
+           "name": "a_b%.mkv",
+           "basename": "a_b%",
+           "extension": "mkv",
+           "size": 4
+          },
+          "dest_fileitem": {
+           "storage": "local",
+           "type": "file",
+           "path": "<ROOT>/media/a_b%.mkv",
+           "name": "a_b%.mkv",
+           "basename": "a_b%",
+           "extension": "mkv",
+           "size": 4
+          },
+          "src": "<ROOT>/dl/sub/a_b%.mkv",
+          "dest": "<ROOT>/media/a_b%.mkv",
+          "mode": "copy",
+          "type": "电影",
+          "media_category_id": null,
+          "category": null,
+          "classification_rule_id": null,
+          "classification_policy_revision": null,
+          "classification_source": null,
+          "title": "百分号",
+          "year": null,
+          "media_source": null,
+          "media_id": null,
+          "seasons": null,
+          "episodes": null,
+          "image": null,
+          "download_hash": null,
+          "episode_group": null,
+          "status": true,
+          "errmsg": null,
+          "failure_stage": null,
+          "recovery_action": null,
+          "retry_count": 0,
+          "retry_exhausted": false,
+          "auto_paused": false,
+          "cleanup_status": null,
+          "cleanup_error": null,
+          "date": "2026-12-10 11:00:00",
+          "files": []
+         },
+         {
+          "id": 5,
+          "origin": null,
+          "registration": {
+           "actor_id": 1,
+           "actor_name": "admin",
+           "registered_at": "2026-12-10T01:00:00+00:00",
+           "verification": "native_hardlink",
+           "source_state": "present"
+          },
+          "src_storage": "local",
+          "dest_storage": null,
+          "src_fileitem": null,
+          "dest_fileitem": null,
+          "src": "<ROOT>/dl/外部.mkv",
+          "dest": "<ROOT>/media/外部.mkv",
+          "mode": "link",
+          "type": "电影",
+          "media_category_id": null,
+          "category": null,
+          "classification_rule_id": null,
+          "classification_policy_revision": null,
+          "classification_source": null,
+          "title": "外部登记",
+          "year": null,
+          "media_source": null,
+          "media_id": null,
+          "seasons": null,
+          "episodes": null,
+          "image": null,
+          "download_hash": null,
+          "episode_group": null,
+          "status": true,
+          "errmsg": null,
+          "failure_stage": "downloader_cleanup",
+          "recovery_action": "媒体已入库；请检查下载器任务并手动清理未完成的下载器操作",
+          "retry_count": 0,
+          "retry_exhausted": false,
+          "auto_paused": false,
+          "cleanup_status": "failed",
+          "cleanup_error": "删除种子失败",
+          "date": "2026-12-10 10:00:00",
+          "files": []
+         }
+        ],
+        "total": 8
+       }
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/history/transfer",
+      "user": "admin",
+      "query": {
+       "title": "Show.S01E0?.mkv"
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": {
+        "list": [],
+        "total": 0
+       }
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/history/transfer",
+      "user": "admin",
+      "query": {
+       "title": "百_号"
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": {
+        "list": [
+         {
+          "id": 6,
+          "origin": null,
+          "registration": null,
+          "src_storage": "local",
+          "dest_storage": null,
+          "src_fileitem": {
+           "storage": "local",
+           "type": "file",
+           "path": "<ROOT>/dl/sub/a_b%.mkv",
+           "name": "a_b%.mkv",
+           "basename": "a_b%",
+           "extension": "mkv",
+           "size": 4
+          },
+          "dest_fileitem": {
+           "storage": "local",
+           "type": "file",
+           "path": "<ROOT>/media/a_b%.mkv",
+           "name": "a_b%.mkv",
+           "basename": "a_b%",
+           "extension": "mkv",
+           "size": 4
+          },
+          "src": "<ROOT>/dl/sub/a_b%.mkv",
+          "dest": "<ROOT>/media/a_b%.mkv",
+          "mode": "copy",
+          "type": "电影",
+          "media_category_id": null,
+          "category": null,
+          "classification_rule_id": null,
+          "classification_policy_revision": null,
+          "classification_source": null,
+          "title": "百分号",
+          "year": null,
+          "media_source": null,
+          "media_id": null,
+          "seasons": null,
+          "episodes": null,
+          "image": null,
+          "download_hash": null,
+          "episode_group": null,
+          "status": true,
+          "errmsg": null,
+          "failure_stage": null,
+          "recovery_action": null,
+          "retry_count": 0,
+          "retry_exhausted": false,
+          "auto_paused": false,
+          "cleanup_status": null,
+          "cleanup_error": null,
+          "date": "2026-12-10 11:00:00",
+          "files": []
+         }
+        ],
+        "total": 1
+       }
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/history/transfer",
+      "user": "admin",
+      "query": {
+       "title": "*a_b%*"
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": {
+        "list": [
+         {
+          "id": 6,
+          "origin": null,
+          "registration": null,
+          "src_storage": "local",
+          "dest_storage": null,
+          "src_fileitem": {
+           "storage": "local",
+           "type": "file",
+           "path": "<ROOT>/dl/sub/a_b%.mkv",
+           "name": "a_b%.mkv",
+           "basename": "a_b%",
+           "extension": "mkv",
+           "size": 4
+          },
+          "dest_fileitem": {
+           "storage": "local",
+           "type": "file",
+           "path": "<ROOT>/media/a_b%.mkv",
+           "name": "a_b%.mkv",
+           "basename": "a_b%",
+           "extension": "mkv",
+           "size": 4
+          },
+          "src": "<ROOT>/dl/sub/a_b%.mkv",
+          "dest": "<ROOT>/media/a_b%.mkv",
+          "mode": "copy",
+          "type": "电影",
+          "media_category_id": null,
+          "category": null,
+          "classification_rule_id": null,
+          "classification_policy_revision": null,
+          "classification_source": null,
+          "title": "百分号",
+          "year": null,
+          "media_source": null,
+          "media_id": null,
+          "seasons": null,
+          "episodes": null,
+          "image": null,
+          "download_hash": null,
+          "episode_group": null,
+          "status": true,
+          "errmsg": null,
+          "failure_stage": null,
+          "recovery_action": null,
+          "retry_count": 0,
+          "retry_exhausted": false,
+          "auto_paused": false,
+          "cleanup_status": null,
+          "cleanup_error": null,
+          "date": "2026-12-10 11:00:00",
+          "files": []
+         }
+        ],
+        "total": 1
+       }
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/history/transfer",
+      "user": "admin",
+      "query": {
+       "title": "show",
+       "status": "false"
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": {
+        "list": [
+         {
+          "id": 3,
+          "origin": null,
+          "registration": null,
+          "src_storage": "local",
+          "dest_storage": null,
+          "src_fileitem": null,
+          "dest_fileitem": null,
+          "src": "<ROOT>/dl/Show.S01E02.mkv",
+          "dest": null,
+          "mode": null,
+          "type": "电视剧",
+          "media_category_id": null,
+          "category": null,
+          "classification_rule_id": null,
+          "classification_policy_revision": null,
+          "classification_source": null,
+          "title": "Show",
+          "year": null,
+          "media_source": null,
+          "media_id": null,
+          "seasons": "S01",
+          "episodes": "E02",
+          "image": null,
+          "download_hash": null,
+          "episode_group": null,
+          "status": false,
+          "errmsg": "未识别到媒体信息",
+          "failure_stage": "recognition",
+          "recovery_action": "修改文件名，或指定正确的媒体来源和媒体 ID 后重新整理",
+          "retry_count": 1,
+          "retry_exhausted": false,
+          "auto_paused": false,
+          "cleanup_status": null,
+          "cleanup_error": null,
+          "date": "2026-12-10 08:00:00",
+          "files": []
+         }
+        ],
+        "total": 1
+       }
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/history/transfer",
+      "user": "admin",
+      "query": {
+       "title": "<ROOT>/dl/sub"
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": {
+        "list": [
+         {
+          "id": 6,
+          "origin": null,
+          "registration": null,
+          "src_storage": "local",
+          "dest_storage": null,
+          "src_fileitem": {
+           "storage": "local",
+           "type": "file",
+           "path": "<ROOT>/dl/sub/a_b%.mkv",
+           "name": "a_b%.mkv",
+           "basename": "a_b%",
+           "extension": "mkv",
+           "size": 4
+          },
+          "dest_fileitem": {
+           "storage": "local",
+           "type": "file",
+           "path": "<ROOT>/media/a_b%.mkv",
+           "name": "a_b%.mkv",
+           "basename": "a_b%",
+           "extension": "mkv",
+           "size": 4
+          },
+          "src": "<ROOT>/dl/sub/a_b%.mkv",
+          "dest": "<ROOT>/media/a_b%.mkv",
+          "mode": "copy",
+          "type": "电影",
+          "media_category_id": null,
+          "category": null,
+          "classification_rule_id": null,
+          "classification_policy_revision": null,
+          "classification_source": null,
+          "title": "百分号",
+          "year": null,
+          "media_source": null,
+          "media_id": null,
+          "seasons": null,
+          "episodes": null,
+          "image": null,
+          "download_hash": null,
+          "episode_group": null,
+          "status": true,
+          "errmsg": null,
+          "failure_stage": null,
+          "recovery_action": null,
+          "retry_count": 0,
+          "retry_exhausted": false,
+          "auto_paused": false,
+          "cleanup_status": null,
+          "cleanup_error": null,
+          "date": "2026-12-10 11:00:00",
+          "files": []
+         }
+        ],
+        "total": 1
+       }
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/history/transfer",
+      "user": "admin",
+      "query": {
+       "title": "不存在"
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": {
+        "list": [],
+        "total": 0
+       }
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/history/transfer",
+      "user": "admin",
+      "query": {
+       "title": "  "
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": {
+        "list": [],
+        "total": 0
+       }
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/history/transfer",
+      "user": "admin",
+      "query": {
+       "page": "-1"
+      }
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "query",
+          "page"
+         ],
+         "message": "Input should be greater than or equal to 1",
+         "error_type": "greater_than_equal"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/dashboard/transfer",
+      "user": "admin"
+     },
+     "response": {
+      "status": 200,
+      "x-total-count": "2",
+      "json": {
+       "success": true,
+       "message": "",
+       "data": [
+        4,
+        1
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/dashboard/transfer",
+      "user": "admin",
+      "query": {
+       "days": "2"
+      }
+     },
+     "response": {
+      "status": 200,
+      "x-total-count": "2",
+      "json": {
+       "success": true,
+       "message": "",
+       "data": [
+        4,
+        1
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/dashboard/transfer",
+      "user": "admin",
+      "query": {
+       "days": "0"
+      }
+     },
+     "response": {
+      "status": 200,
+      "x-total-count": "2",
+      "json": {
+       "success": true,
+       "message": "",
+       "data": [
+        4,
+        1
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/dashboard/transfer",
+      "user": "manager"
+     },
+     "response": {
+      "status": 403,
+      "json": {
+       "success": false,
+       "message": "用户权限不足",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/dashboard/statistic",
+      "user": "admin"
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": {
+        "movie_count": 0,
+        "tv_count": 0,
+        "episode_count": 0,
+        "user_count": 0,
+        "movie_count_month": 3,
+        "tv_count_month": 1,
+        "episode_count_month": 1
+       }
+      }
+     }
+    }
+   ],
+   "tables": {
+    "transferhistory": [
+     {
+      "auto_paused": "false",
+      "category": "华语电影",
+      "classification_policy_revision": null,
+      "classification_rule_id": null,
+      "classification_source": null,
+      "cleanup_error": null,
+      "cleanup_status": null,
+      "date": "2026-12-01 10:00:00",
+      "dest": "<ROOT>/media/电影/流浪地球 (2019)/流浪地球.mkv",
+      "dest_fileitem": "{\"storage\": \"local\", \"type\": \"file\", \"path\": \"<ROOT>/media/\\u7535\\u5f71/\\u6d41\\u6d6a\\u5730\\u7403 (2019)/\\u6d41\\u6d6a\\u5730\\u7403.mkv\", \"name\": \"\\u6d41\\u6d6a\\u5730\\u7403.mkv\", \"basename\": \"\\u6d41\\u6d6a\\u5730\\u7403\", \"extension\": \"mkv\", \"size\": 4}",
+      "dest_storage": "local",
+      "download_hash": "h1",
+      "downloader": "qbittorrent",
+      "episode_group": null,
+      "episodes": null,
+      "errmsg": null,
+      "failure_stage": null,
+      "files": "[\"<ROOT>/media/\\u7535\\u5f71/\\u6d41\\u6d6a\\u5730\\u7403 (2019)/\\u6d41\\u6d6a\\u5730\\u7403.mkv\"]",
+      "id": "1",
+      "image": null,
+      "media_category_id": null,
+      "media_id": "535167",
+      "media_source": "themoviedb",
+      "mode": "copy",
+      "origin": null,
+      "recovery_action": null,
+      "registration": null,
+      "retry_count": null,
+      "seasons": null,
+      "src": "<ROOT>/dl/流浪地球.2019.mkv",
+      "src_fileitem": "{\"storage\": \"local\", \"type\": \"file\", \"path\": \"<ROOT>/dl/\\u6d41\\u6d6a\\u5730\\u7403.2019.mkv\", \"name\": \"\\u6d41\\u6d6a\\u5730\\u7403.2019.mkv\", \"basename\": \"\\u6d41\\u6d6a\\u5730\\u7403.2019\", \"extension\": \"mkv\", \"size\": 4}",
+      "src_storage": "local",
+      "status": "true",
+      "title": "流浪地球",
+      "transfer_settlement_revision": null,
+      "transfer_task_id": null,
+      "type": "电影",
+      "year": "2019"
+     },
+     {
+      "auto_paused": "false",
+      "category": null,
+      "classification_policy_revision": null,
+      "classification_rule_id": null,
+      "classification_source": null,
+      "cleanup_error": null,
+      "cleanup_status": null,
+      "date": "2026-12-09 21:00:00",
+      "dest": "<ROOT>/media/电视剧/Show/Season 1/S01E01.mkv",
+      "dest_fileitem": null,
+      "dest_storage": null,
+      "download_hash": null,
+      "downloader": null,
+      "episode_group": "eg1",
+      "episodes": "E01",
+      "errmsg": null,
+      "failure_stage": null,
+      "files": "[]",
+      "id": "2",
+      "image": null,
+      "media_category_id": null,
+      "media_id": "77",
+      "media_source": "themoviedb",
+      "mode": "move",
+      "origin": null,
+      "recovery_action": null,
+      "registration": null,
+      "retry_count": null,
+      "seasons": "S01",
+      "src": "<ROOT>/dl/Show.S01E01.mkv",
+      "src_fileitem": null,
+      "src_storage": "local",
+      "status": "true",
+      "title": "Show",
+      "transfer_settlement_revision": null,
+      "transfer_task_id": null,
+      "type": "电视剧",
+      "year": "2024"
+     },
+     {
+      "auto_paused": "false",
+      "category": null,
+      "classification_policy_revision": null,
+      "classification_rule_id": null,
+      "classification_source": null,
+      "cleanup_error": null,
+      "cleanup_status": null,
+      "date": "2026-12-10 08:00:00",
+      "dest": null,
+      "dest_fileitem": null,
+      "dest_storage": null,
+      "download_hash": null,
+      "downloader": null,
+      "episode_group": null,
+      "episodes": "E02",
+      "errmsg": "未识别到媒体信息",
+      "failure_stage": null,
+      "files": "[]",
+      "id": "3",
+      "image": null,
+      "media_category_id": null,
+      "media_id": null,
+      "media_source": null,
+      "mode": null,
+      "origin": null,
+      "recovery_action": null,
+      "registration": null,
+      "retry_count": "1",
+      "seasons": "S01",
+      "src": "<ROOT>/dl/Show.S01E02.mkv",
+      "src_fileitem": null,
+      "src_storage": "local",
+      "status": "false",
+      "title": "Show",
+      "transfer_settlement_revision": null,
+      "transfer_task_id": null,
+      "type": "电视剧",
+      "year": null
+     },
+     {
+      "auto_paused": "true",
+      "category": null,
+      "classification_policy_revision": null,
+      "classification_rule_id": null,
+      "classification_source": null,
+      "cleanup_error": null,
+      "cleanup_status": null,
+      "date": "2026-12-10 09:00:00",
+      "dest": null,
+      "dest_fileitem": null,
+      "dest_storage": null,
+      "download_hash": null,
+      "downloader": null,
+      "episode_group": null,
+      "episodes": null,
+      "errmsg": "目标目录不可写",
+      "failure_stage": "transfer",
+      "files": "[]",
+      "id": "4",
+      "image": null,
+      "media_category_id": null,
+      "media_id": null,
+      "media_source": null,
+      "mode": null,
+      "origin": null,
+      "recovery_action": "检查",
+      "registration": null,
+      "retry_count": "3",
+      "seasons": null,
+      "src": "<ROOT>/dl/Bad.mkv",
+      "src_fileitem": null,
+      "src_storage": "local",
+      "status": "false",
+      "title": "坏文件",
+      "transfer_settlement_revision": "2",
+      "transfer_task_id": "task-4",
+      "type": "电影",
+      "year": null
+     },
+     {
+      "auto_paused": "false",
+      "category": null,
+      "classification_policy_revision": null,
+      "classification_rule_id": null,
+      "classification_source": null,
+      "cleanup_error": "删除种子失败",
+      "cleanup_status": "failed",
+      "date": "2026-12-10 10:00:00",
+      "dest": "<ROOT>/media/外部.mkv",
+      "dest_fileitem": null,
+      "dest_storage": null,
+      "download_hash": null,
+      "downloader": null,
+      "episode_group": null,
+      "episodes": null,
+      "errmsg": null,
+      "failure_stage": "downloader_cleanup",
+      "files": "[]",
+      "id": "5",
+      "image": null,
+      "media_category_id": null,
+      "media_id": null,
+      "media_source": null,
+      "mode": "link",
+      "origin": null,
+      "recovery_action": null,
+      "registration": "{\"actor_id\": 1, \"actor_name\": \"admin\", \"registered_at\": \"2026-12-10T01:00:00+00:00\", \"verification\": \"native_hardlink\", \"source_state\": \"present\"}",
+      "retry_count": null,
+      "seasons": null,
+      "src": "<ROOT>/dl/外部.mkv",
+      "src_fileitem": null,
+      "src_storage": "local",
+      "status": "true",
+      "title": "外部登记",
+      "transfer_settlement_revision": null,
+      "transfer_task_id": null,
+      "type": "电影",
+      "year": null
+     },
+     {
+      "auto_paused": "false",
+      "category": null,
+      "classification_policy_revision": null,
+      "classification_rule_id": null,
+      "classification_source": null,
+      "cleanup_error": null,
+      "cleanup_status": null,
+      "date": "2026-12-10 11:00:00",
+      "dest": "<ROOT>/media/a_b%.mkv",
+      "dest_fileitem": "{\"storage\": \"local\", \"type\": \"file\", \"path\": \"<ROOT>/media/a_b%.mkv\", \"name\": \"a_b%.mkv\", \"basename\": \"a_b%\", \"extension\": \"mkv\", \"size\": 4}",
+      "dest_storage": null,
+      "download_hash": null,
+      "downloader": null,
+      "episode_group": null,
+      "episodes": null,
+      "errmsg": null,
+      "failure_stage": null,
+      "files": "[]",
+      "id": "6",
+      "image": null,
+      "media_category_id": null,
+      "media_id": null,
+      "media_source": null,
+      "mode": "copy",
+      "origin": null,
+      "recovery_action": null,
+      "registration": null,
+      "retry_count": null,
+      "seasons": null,
+      "src": "<ROOT>/dl/sub/a_b%.mkv",
+      "src_fileitem": "{\"storage\": \"local\", \"type\": \"file\", \"path\": \"<ROOT>/dl/sub/a_b%.mkv\", \"name\": \"a_b%.mkv\", \"basename\": \"a_b%\", \"extension\": \"mkv\", \"size\": 4}",
+      "src_storage": "local",
+      "status": "true",
+      "title": "百分号",
+      "transfer_settlement_revision": null,
+      "transfer_task_id": null,
+      "type": "电影",
+      "year": null
+     },
+     {
+      "auto_paused": "false",
+      "category": null,
+      "classification_policy_revision": null,
+      "classification_rule_id": null,
+      "classification_source": null,
+      "cleanup_error": null,
+      "cleanup_status": null,
+      "date": "2026-11-01 11:00:00",
+      "dest": "<ROOT>/media/gone.mkv",
+      "dest_fileitem": "{\"storage\": \"local\", \"type\": \"file\", \"path\": \"<ROOT>/media/gone.mkv\", \"size\": \"bad\"}",
+      "dest_storage": null,
+      "download_hash": null,
+      "downloader": null,
+      "episode_group": null,
+      "episodes": null,
+      "errmsg": null,
+      "failure_stage": null,
+      "files": "[]",
+      "id": "7",
+      "image": null,
+      "media_category_id": null,
+      "media_id": null,
+      "media_source": null,
+      "mode": "move",
+      "origin": null,
+      "recovery_action": null,
+      "registration": null,
+      "retry_count": null,
+      "seasons": null,
+      "src": "<ROOT>/dl/gone.mkv",
+      "src_fileitem": "{\"storage\": \"local\", \"type\": \"file\", \"path\": \"<ROOT>/dl/gone.mkv\", \"name\": \"gone.mkv\", \"basename\": \"gone\", \"extension\": \"mkv\", \"size\": 4}",
+      "src_storage": "local",
+      "status": "true",
+      "title": "缺失",
+      "transfer_settlement_revision": null,
+      "transfer_task_id": null,
+      "type": "电影",
+      "year": null
+     },
+     {
+      "auto_paused": "false",
+      "category": null,
+      "classification_policy_revision": null,
+      "classification_rule_id": null,
+      "classification_source": null,
+      "cleanup_error": null,
+      "cleanup_status": null,
+      "date": "2026-11-01 12:00:00",
+      "dest": null,
+      "dest_fileitem": null,
+      "dest_storage": null,
+      "download_hash": null,
+      "downloader": null,
+      "episode_group": null,
+      "episodes": null,
+      "errmsg": null,
+      "failure_stage": null,
+      "files": "[]",
+      "id": "8",
+      "image": null,
+      "media_category_id": null,
+      "media_id": null,
+      "media_source": null,
+      "mode": null,
+      "origin": null,
+      "recovery_action": null,
+      "registration": null,
+      "retry_count": null,
+      "seasons": null,
+      "src": "<ROOT>/dl/gone2.mkv",
+      "src_fileitem": "[\"not\", \"an\", \"object\"]",
+      "src_storage": "local",
+      "status": "true",
+      "title": "缺失2",
+      "transfer_settlement_revision": null,
+      "transfer_task_id": null,
+      "type": "电影",
+      "year": null
+     }
+    ],
+    "downloadhistory": [],
+    "downloadfiles": [],
+    "transferpending": [],
+    "transferexecutionstep": [],
+    "transfersettlementreceipt": [],
+    "transferaiqueue": []
+   },
+   "tree": []
+  },
+  {
+   "name": "transfer_mutation",
+   "seed": {
+    "transferhistory": [
+     {
+      "id": 1,
+      "src": "<ROOT>/dl/流浪地球.2019.mkv",
+      "src_storage": "local",
+      "status": true,
+      "date": "2026-12-01 10:00:00",
+      "files": [
+       "<ROOT>/media/电影/流浪地球 (2019)/流浪地球.mkv"
+      ],
+      "dest": "<ROOT>/media/电影/流浪地球 (2019)/流浪地球.mkv",
+      "dest_storage": "local",
+      "mode": "copy",
+      "type": "电影",
+      "title": "流浪地球",
+      "year": "2019",
+      "media_source": "themoviedb",
+      "media_id": "535167",
+      "category": "华语电影",
+      "src_fileitem": {
+       "storage": "local",
+       "type": "file",
+       "path": "<ROOT>/dl/流浪地球.2019.mkv",
+       "name": "流浪地球.2019.mkv",
+       "basename": "流浪地球.2019",
+       "extension": "mkv",
+       "size": 4
+      },
+      "dest_fileitem": {
+       "storage": "local",
+       "type": "file",
+       "path": "<ROOT>/media/电影/流浪地球 (2019)/流浪地球.mkv",
+       "name": "流浪地球.mkv",
+       "basename": "流浪地球",
+       "extension": "mkv",
+       "size": 4
+      },
+      "downloader": "qbittorrent",
+      "download_hash": "h1"
+     },
+     {
+      "id": 2,
+      "src": "<ROOT>/dl/Show.S01E01.mkv",
+      "src_storage": "local",
+      "status": true,
+      "date": "2026-12-09 21:00:00",
+      "files": [],
+      "dest": "<ROOT>/media/电视剧/Show/Season 1/S01E01.mkv",
+      "mode": "move",
+      "type": "电视剧",
+      "title": "Show",
+      "year": "2024",
+      "seasons": "S01",
+      "episodes": "E01",
+      "media_source": "themoviedb",
+      "media_id": "77",
+      "episode_group": "eg1"
+     },
+     {
+      "id": 3,
+      "src": "<ROOT>/dl/Show.S01E02.mkv",
+      "src_storage": "local",
+      "status": false,
+      "date": "2026-12-10 08:00:00",
+      "files": [],
+      "type": "电视剧",
+      "title": "Show",
+      "seasons": "S01",
+      "episodes": "E02",
+      "errmsg": "未识别到媒体信息",
+      "retry_count": 1
+     },
+     {
+      "id": 4,
+      "src": "<ROOT>/dl/Bad.mkv",
+      "src_storage": "local",
+      "status": false,
+      "date": "2026-12-10 09:00:00",
+      "files": [],
+      "type": "电影",
+      "title": "坏文件",
+      "errmsg": "目标目录不可写",
+      "transfer_task_id": "task-4",
+      "transfer_settlement_revision": 2,
+      "failure_stage": "transfer",
+      "recovery_action": "检查",
+      "retry_count": 3,
+      "auto_paused": true
+     },
+     {
+      "id": 5,
+      "src": "<ROOT>/dl/外部.mkv",
+      "src_storage": "local",
+      "status": true,
+      "date": "2026-12-10 10:00:00",
+      "files": [],
+      "dest": "<ROOT>/media/外部.mkv",
+      "mode": "link",
+      "type": "电影",
+      "title": "外部登记",
+      "registration": {
+       "actor_id": 1,
+       "actor_name": "admin",
+       "registered_at": "2026-12-10T01:00:00+00:00",
+       "verification": "native_hardlink",
+       "source_state": "present"
+      },
+      "cleanup_status": "failed",
+      "cleanup_error": "删除种子失败",
+      "failure_stage": "downloader_cleanup"
+     },
+     {
+      "id": 6,
+      "src": "<ROOT>/dl/sub/a_b%.mkv",
+      "src_storage": "local",
+      "status": true,
+      "date": "2026-12-10 11:00:00",
+      "files": [],
+      "dest": "<ROOT>/media/a_b%.mkv",
+      "mode": "copy",
+      "type": "电影",
+      "title": "百分号",
+      "src_fileitem": {
+       "storage": "local",
+       "type": "file",
+       "path": "<ROOT>/dl/sub/a_b%.mkv",
+       "name": "a_b%.mkv",
+       "basename": "a_b%",
+       "extension": "mkv",
+       "size": 4
+      },
+      "dest_fileitem": {
+       "storage": "local",
+       "type": "file",
+       "path": "<ROOT>/media/a_b%.mkv",
+       "name": "a_b%.mkv",
+       "basename": "a_b%",
+       "extension": "mkv",
+       "size": 4
+      }
+     },
+     {
+      "id": 7,
+      "src": "<ROOT>/dl/gone.mkv",
+      "src_storage": "local",
+      "status": true,
+      "date": "2026-11-01 11:00:00",
+      "files": [],
+      "dest": "<ROOT>/media/gone.mkv",
+      "mode": "move",
+      "type": "电影",
+      "title": "缺失",
+      "src_fileitem": {
+       "storage": "local",
+       "type": "file",
+       "path": "<ROOT>/dl/gone.mkv",
+       "name": "gone.mkv",
+       "basename": "gone",
+       "extension": "mkv",
+       "size": 4
+      },
+      "dest_fileitem": {
+       "storage": "local",
+       "type": "file",
+       "path": "<ROOT>/media/gone.mkv",
+       "size": "bad"
+      }
+     },
+     {
+      "id": 8,
+      "src": "<ROOT>/dl/gone2.mkv",
+      "src_storage": "local",
+      "status": true,
+      "date": "2026-11-01 12:00:00",
+      "files": [],
+      "type": "电影",
+      "title": "缺失2",
+      "src_fileitem": [
+       "not",
+       "an",
+       "object"
+      ]
+     }
+    ],
+    "downloadfiles": [
+     {
+      "id": 1,
+      "fullpath": "<ROOT>/dl/sub/a_b%.mkv",
+      "state": 1,
+      "download_hash": "h1"
+     },
+     {
+      "id": 2,
+      "fullpath": "local:<ROOT>/dl/sub/a_b%.mkv",
+      "state": 1
+     },
+     {
+      "id": 3,
+      "fullpath": "<ROOT>/dl/流浪地球.2019.mkv",
+      "state": 1,
+      "download_hash": "h1"
+     },
+     {
+      "id": 4,
+      "fullpath": "<ROOT>/dl/gone.mkv",
+      "state": 1
+     }
+    ]
+   },
+   "files": [
+    "dl/流浪地球.2019.mkv",
+    "media/电影/流浪地球 (2019)/流浪地球.mkv",
+    "media/电影/流浪地球 (2019)/流浪地球.nfo",
+    "dl/sub/a_b%.mkv",
+    "media/a_b%.mkv"
+   ],
+   "sizes": {},
+   "exchanges": [
+    {
+     "request": {
+      "method": "DELETE",
+      "path": "/history/transfer",
+      "user": "searcher",
+      "body": {
+       "id": 1
+      }
+     },
+     "response": {
+      "status": 403,
+      "json": {
+       "success": false,
+       "message": "用户权限不足",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "DELETE",
+      "path": "/history/transfer",
+      "user": "manager",
+      "body": {
+       "id": 4
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": false,
+       "message": "没有找到对应的整理任务，请刷新后重试",
+       "data": {
+        "source": {
+         "status": "not_requested",
+         "message": ""
+        },
+        "destination": {
+         "status": "not_requested",
+         "message": ""
+        },
+        "history": "retained",
+        "message": "没有找到对应的整理任务，请刷新后重试"
+       }
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "DELETE",
+      "path": "/history/transfer",
+      "user": "manager",
+      "body": {
+       "id": 99
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": false,
+       "message": "记录不存在",
+       "data": {
+        "source": {
+         "status": "not_requested",
+         "message": ""
+        },
+        "destination": {
+         "status": "not_requested",
+         "message": ""
+        },
+        "history": "not_found",
+        "message": "记录不存在"
+       }
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "DELETE",
+      "path": "/history/transfer",
+      "user": "manager",
+      "body": {
+       "id": 1,
+       "src_storage": "local"
+      },
+      "query": {
+       "deletesrc": "true",
+       "deletedest": "true"
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "已删除整理记录",
+       "data": {
+        "source": {
+         "status": "deleted",
+         "message": ""
+        },
+        "destination": {
+         "status": "deleted",
+         "message": ""
+        },
+        "history": "deleted",
+        "message": "已删除整理记录"
+       }
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "DELETE",
+      "path": "/history/transfer",
+      "user": "manager",
+      "body": {
+       "id": 6
+      },
+      "query": {
+       "deletesrc": "1",
+       "deletedest": "on"
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "已删除整理记录",
+       "data": {
+        "source": {
+         "status": "deleted",
+         "message": ""
+        },
+        "destination": {
+         "status": "deleted",
+         "message": ""
+        },
+        "history": "deleted",
+        "message": "已删除整理记录"
+       }
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "DELETE",
+      "path": "/history/transfer",
+      "user": "manager",
+      "body": {
+       "id": 7
+      },
+      "query": {
+       "deletesrc": "true",
+       "deletedest": "true"
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": false,
+       "message": "目标文件删除失败",
+       "data": {
+        "source": {
+         "status": "already_missing",
+         "message": ""
+        },
+        "destination": {
+         "status": "failed",
+         "message": "目标文件删除失败"
+        },
+        "history": "retained",
+        "message": "目标文件删除失败"
+       }
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "DELETE",
+      "path": "/history/transfer",
+      "user": "manager",
+      "body": {
+       "id": 7
+      },
+      "query": {
+       "deletesrc": "true"
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "已删除整理记录",
+       "data": {
+        "source": {
+         "status": "already_missing",
+         "message": ""
+        },
+        "destination": {
+         "status": "not_requested",
+         "message": ""
+        },
+        "history": "deleted",
+        "message": "已删除整理记录"
+       }
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "DELETE",
+      "path": "/history/transfer",
+      "user": "manager",
+      "body": {
+       "id": 8
+      },
+      "query": {
+       "deletesrc": "true"
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": false,
+       "message": "源文件历史数据无效",
+       "data": {
+        "source": {
+         "status": "failed",
+         "message": "源文件历史数据无效"
+        },
+        "destination": {
+         "status": "not_requested",
+         "message": ""
+        },
+        "history": "retained",
+        "message": "源文件历史数据无效"
+       }
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "DELETE",
+      "path": "/history/transfer",
+      "user": "manager",
+      "body": {
+       "id": 8
+      },
+      "query": {
+       "deletesrc": "false"
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "已删除整理记录",
+       "data": {
+        "source": {
+         "status": "not_requested",
+         "message": ""
+        },
+        "destination": {
+         "status": "not_requested",
+         "message": ""
+        },
+        "history": "deleted",
+        "message": "已删除整理记录"
+       }
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "DELETE",
+      "path": "/history/transfer",
+      "user": "manager",
+      "body": {
+       "id": 2
+      },
+      "query": {
+       "deletesrc": "yes"
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": false,
+       "message": "源文件历史数据无效",
+       "data": {
+        "source": {
+         "status": "failed",
+         "message": "源文件历史数据无效"
+        },
+        "destination": {
+         "status": "not_requested",
+         "message": ""
+        },
+        "history": "retained",
+        "message": "源文件历史数据无效"
+       }
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "DELETE",
+      "path": "/history/transfer",
+      "user": "manager",
+      "body": {
+       "id": 2
+      },
+      "query": {
+       "deletesrc": "maybe"
+      }
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "query",
+          "deletesrc"
+         ],
+         "message": "Input should be a valid boolean, unable to interpret input",
+         "error_type": "bool_parsing"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "DELETE",
+      "path": "/history/transfer",
+      "user": "manager",
+      "body": {
+       "src": "x"
+      }
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "body",
+          "id"
+         ],
+         "message": "Field required",
+         "error_type": "missing"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/history/transfer/5/cleanup-resolved",
+      "user": "manager"
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "已标记下载器任务为人工清理完成",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/history/transfer/5/cleanup-resolved",
+      "user": "manager"
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "下载器清理状态已确认",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/history/transfer/99/cleanup-resolved",
+      "user": "manager"
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": false,
+       "message": "整理记录不存在",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/history/transfer/abc/cleanup-resolved",
+      "user": "manager"
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "path",
+          "history_id"
+         ],
+         "message": "Input should be a valid integer, unable to parse string as an integer",
+         "error_type": "int_parsing"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/history/transfer/3/cleanup-resolved",
+      "user": "searcher"
+     },
+     "response": {
+      "status": 403,
+      "json": {
+       "success": false,
+       "message": "用户权限不足",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/history/empty/transfer",
+      "user": "manager"
+     },
+     "response": {
+      "status": 403,
+      "json": {
+       "success": false,
+       "message": "用户权限不足",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "DELETE",
+      "path": "/history/transfer/all",
+      "user": "manager"
+     },
+     "response": {
+      "status": 403,
+      "json": {
+       "success": false,
+       "message": "用户权限不足",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "DELETE",
+      "path": "/history/transfer/all",
+      "user": "admin"
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "已清空旧整理记录，失败任务记录已保留",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/history/transfer",
+      "user": "admin"
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": {
+        "list": [
+         {
+          "id": 4,
+          "origin": null,
+          "registration": null,
+          "src_storage": "local",
+          "dest_storage": null,
+          "src_fileitem": null,
+          "dest_fileitem": null,
+          "src": "<ROOT>/dl/Bad.mkv",
+          "dest": null,
+          "mode": null,
+          "type": "电影",
+          "media_category_id": null,
+          "category": null,
+          "classification_rule_id": null,
+          "classification_policy_revision": null,
+          "classification_source": null,
+          "title": "坏文件",
+          "year": null,
+          "media_source": null,
+          "media_id": null,
+          "seasons": null,
+          "episodes": null,
+          "image": null,
+          "download_hash": null,
+          "episode_group": null,
+          "status": false,
+          "errmsg": "目标目录不可写",
+          "failure_stage": "transfer",
+          "recovery_action": "检查",
+          "retry_count": 3,
+          "retry_exhausted": true,
+          "auto_paused": true,
+          "cleanup_status": null,
+          "cleanup_error": null,
+          "date": "2026-12-10 09:00:00",
+          "files": []
+         }
+        ],
+        "total": 1
+       }
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/history/empty/transfer",
+      "user": "admin"
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "已清空旧整理记录，失败任务记录已保留",
+       "data": null
+      }
+     }
+    }
+   ],
+   "tables": {
+    "transferhistory": [
+     {
+      "auto_paused": "true",
+      "category": null,
+      "classification_policy_revision": null,
+      "classification_rule_id": null,
+      "classification_source": null,
+      "cleanup_error": null,
+      "cleanup_status": null,
+      "date": "2026-12-10 09:00:00",
+      "dest": null,
+      "dest_fileitem": null,
+      "dest_storage": null,
+      "download_hash": null,
+      "downloader": null,
+      "episode_group": null,
+      "episodes": null,
+      "errmsg": "目标目录不可写",
+      "failure_stage": "transfer",
+      "files": "[]",
+      "id": "4",
+      "image": null,
+      "media_category_id": null,
+      "media_id": null,
+      "media_source": null,
+      "mode": null,
+      "origin": null,
+      "recovery_action": "检查",
+      "registration": null,
+      "retry_count": "3",
+      "seasons": null,
+      "src": "<ROOT>/dl/Bad.mkv",
+      "src_fileitem": null,
+      "src_storage": "local",
+      "status": "false",
+      "title": "坏文件",
+      "transfer_settlement_revision": "2",
+      "transfer_task_id": "task-4",
+      "type": "电影",
+      "year": null
+     }
+    ],
+    "downloadhistory": [],
+    "downloadfiles": [
+     {
+      "download_hash": "h1",
+      "downloader": null,
+      "filepath": null,
+      "fullpath": "<ROOT>/dl/sub/a_b%.mkv",
+      "id": "1",
+      "savepath": null,
+      "state": "0",
+      "torrentname": null
+     },
+     {
+      "download_hash": null,
+      "downloader": null,
+      "filepath": null,
+      "fullpath": "local:<ROOT>/dl/sub/a_b%.mkv",
+      "id": "2",
+      "savepath": null,
+      "state": "1",
+      "torrentname": null
+     },
+     {
+      "download_hash": "h1",
+      "downloader": null,
+      "filepath": null,
+      "fullpath": "<ROOT>/dl/流浪地球.2019.mkv",
+      "id": "3",
+      "savepath": null,
+      "state": "0",
+      "torrentname": null
+     },
+     {
+      "download_hash": null,
+      "downloader": null,
+      "filepath": null,
+      "fullpath": "<ROOT>/dl/gone.mkv",
+      "id": "4",
+      "savepath": null,
+      "state": "0",
+      "torrentname": null
+     }
+    ],
+    "transferpending": [],
+    "transferexecutionstep": [],
+    "transfersettlementreceipt": [],
+    "transferaiqueue": []
+   },
+   "tree": []
+  },
+  {
+   "name": "transfer_recovery",
+   "seed": {
+    "transferhistory": [
+     {
+      "id": 1,
+      "src": "/dl/1.mkv",
+      "src_storage": "local",
+      "status": false,
+      "date": "2026-12-01 10:00:00",
+      "files": [],
+      "title": "甲",
+      "transfer_task_id": "r1",
+      "transfer_settlement_revision": 1,
+      "errmsg": "未识别到媒体信息",
+      "failure_stage": "recognition"
+     },
+     {
+      "id": 2,
+      "src": "/dl/2.mkv",
+      "src_storage": "local",
+      "status": false,
+      "date": "2026-12-01 10:00:00",
+      "files": [],
+      "title": "乙",
+      "transfer_task_id": "r2",
+      "transfer_settlement_revision": 1
+     },
+     {
+      "id": 3,
+      "src": "/dl/3.mkv",
+      "src_storage": "local",
+      "status": false,
+      "date": "2026-12-01 10:00:00",
+      "files": [],
+      "title": "丙"
+     },
+     {
+      "id": 4,
+      "src": "/dl/4.mkv",
+      "src_storage": "local",
+      "status": false,
+      "date": "2026-12-01 10:00:00",
+      "files": [],
+      "title": "丁",
+      "transfer_task_id": "r4",
+      "transfer_settlement_revision": 3
+     }
+    ],
+    "transferpending": [
+     {
+      "id": 1,
+      "task_id": "r1",
+      "storage": "local",
+      "src_path": "/dl/1.mkv",
+      "state": "planned",
+      "created_at": "2026-12-10 07:00:00.000000",
+      "updated_at": "2026-12-10 15:00:00",
+      "input_version": 1,
+      "planning_input": {
+       "schema_version": 1,
+       "storage": "local",
+       "meta": {
+        "title": "x"
+       }
+      },
+      "input_fingerprint": "fp-r1",
+      "attempt_count": 0,
+      "execution_state": "failed",
+      "retry_generation": 0,
+      "retry_count": 0,
+      "settlement_revision": 1,
+      "manual_review_revision": 0,
+      "terminal_history_id": 1,
+      "lease_token": "busy",
+      "lease_expires_at": "2026-12-10 08:10:00.000000"
+     },
+     {
+      "id": 2,
+      "task_id": "r2",
+      "storage": "local",
+      "src_path": "/dl/2.mkv",
+      "state": "accepted",
+      "created_at": "2026-12-10 07:00:00.000000",
+      "updated_at": "2026-12-10 15:00:00",
+      "input_version": 1,
+      "planning_input": {
+       "schema_version": 1,
+       "storage": "local",
+       "meta": {
+        "title": "x"
+       }
+      },
+      "input_fingerprint": "fp-r2",
+      "attempt_count": 0,
+      "execution_state": "bogus",
+      "retry_generation": 0,
+      "retry_count": 0,
+      "settlement_revision": 1,
+      "manual_review_revision": 0
+     }
+    ],
+    "transferexecutionstep": [
+     {
+      "id": 1,
+      "task_id": "r2",
+      "operation_id": "op-r2-0",
+      "checkpoint_fingerprint": "cp-r2",
+      "ordinal": 0,
+      "phase": "planning",
+      "kind": "reject",
+      "state": "succeeded",
+      "attempt_count": 1,
+      "intent_version": 1,
+      "intent_payload": {
+       "kind": "reject"
+      },
+      "prepared_at": "2026-12-10 07:00:00.000000",
+      "updated_at": "2026-12-10 15:00:00"
+     }
+    ]
+   },
+   "files": [],
+   "sizes": {},
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "path": "/history/transfer/1/discard-corrupt",
+      "user": "searcher"
+     },
+     "response": {
+      "status": 403,
+      "json": {
+       "success": false,
+       "message": "用户权限不足",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/history/transfer/99/discard-corrupt",
+      "user": "manager"
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": false,
+       "message": "整理记录不存在",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/history/transfer/3/discard-corrupt",
+      "user": "manager"
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "整理任务已清理",
+       "data": {
+        "history_id": 3
+       }
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/history/transfer/1/discard-corrupt",
+      "user": "manager"
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": false,
+       "message": "整理任务正在处理中或状态已变化，暂时无法放弃",
+       "data": {
+        "history_id": 1
+       }
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/history/transfer/2/discard-corrupt",
+      "user": "manager"
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "已放弃损坏整理任务",
+       "data": {
+        "history_id": 2
+       }
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/history/transfer/2/discard-corrupt",
+      "user": "manager"
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "整理任务已清理",
+       "data": {
+        "history_id": 2
+       }
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/history/transfer/4/discard-corrupt",
+      "user": "manager"
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "整理任务已被清理",
+       "data": {
+        "history_id": 4
+       }
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/history/transfer/1/replan",
+      "user": "manager",
+      "body": {
+       "task_id": "r1",
+       "settlement_revision": 1,
+       "media_source": "themoviedb",
+       "media_id": "1",
+       "media_type": "movie"
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": false,
+       "message": "整理任务正在处理中，暂时无法重新规划",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/history/transfer/1/replan",
+      "user": "manager",
+      "body": {
+       "task_id": "r1",
+       "settlement_revision": 2,
+       "media_source": "themoviedb",
+       "media_id": "1",
+       "media_type": "movie"
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": false,
+       "message": "分析期间整理历史或结算版本已变化，请重新分析",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/history/transfer/4/replan",
+      "user": "manager",
+      "body": {
+       "task_id": "r4",
+       "settlement_revision": 3,
+       "media_source": "themoviedb",
+       "media_id": "1",
+       "media_type": "tv",
+       "season": 1,
+       "episode": 2
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": false,
+       "message": "没有找到对应的失败整理任务，请刷新后重试",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/history/transfer/1/replan",
+      "user": "manager",
+      "body": {
+       "task_id": "r1",
+       "settlement_revision": 1,
+       "media_source": "themoviedb",
+       "media_id": "1",
+       "media_type": "movie",
+       "season": 1
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": false,
+       "message": "电影识别修正不能指定季集",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/history/transfer/1/replan",
+      "user": "manager",
+      "body": {
+       "task_id": "r1",
+       "settlement_revision": 1,
+       "media_source": "themoviedb",
+       "media_id": "1",
+       "media_type": "anime"
+      }
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "body",
+          "media_type"
+         ],
+         "message": "Input should be 'movie' or 'tv'",
+         "error_type": "literal_error"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/history/transfer/1/replan",
+      "user": "manager",
+      "body": {
+       "task_id": "r1",
+       "settlement_revision": 1,
+       "media_source": "imdb",
+       "media_id": "1",
+       "media_type": "movie"
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": false,
+       "message": "整理任务正在处理中，暂时无法重新规划",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/history/transfer/1/replan",
+      "user": "manager",
+      "body": {
+       "task_id": "",
+       "settlement_revision": 0,
+       "media_source": "themoviedb",
+       "media_id": "0",
+       "media_type": "movie",
+       "extra": 1
+      }
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "body",
+          "task_id"
+         ],
+         "message": "String should have at least 1 character",
+         "error_type": "string_too_short"
+        },
+        {
+         "location": [
+          "body",
+          "settlement_revision"
+         ],
+         "message": "Input should be greater than or equal to 1",
+         "error_type": "greater_than_equal"
+        },
+        {
+         "location": [
+          "body",
+          "extra"
+         ],
+         "message": "Extra inputs are not permitted",
+         "error_type": "extra_forbidden"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/history/transfer/1/replan",
+      "user": "manager",
+      "body": {}
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "body",
+          "task_id"
+         ],
+         "message": "Field required",
+         "error_type": "missing"
+        },
+        {
+         "location": [
+          "body",
+          "settlement_revision"
+         ],
+         "message": "Field required",
+         "error_type": "missing"
+        },
+        {
+         "location": [
+          "body",
+          "media_source"
+         ],
+         "message": "Field required",
+         "error_type": "missing"
+        },
+        {
+         "location": [
+          "body",
+          "media_id"
+         ],
+         "message": "Field required",
+         "error_type": "missing"
+        },
+        {
+         "location": [
+          "body",
+          "media_type"
+         ],
+         "message": "Field required",
+         "error_type": "missing"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/history/transfer/1/replan",
+      "user": "searcher",
+      "body": {}
+     },
+     "response": {
+      "status": 403,
+      "json": {
+       "success": false,
+       "message": "用户权限不足",
+       "data": null
+      }
+     }
+    }
+   ],
+   "tables": {
+    "transferhistory": [
+     {
+      "auto_paused": "false",
+      "category": null,
+      "classification_policy_revision": null,
+      "classification_rule_id": null,
+      "classification_source": null,
+      "cleanup_error": null,
+      "cleanup_status": null,
+      "date": "2026-12-01 10:00:00",
+      "dest": null,
+      "dest_fileitem": null,
+      "dest_storage": null,
+      "download_hash": null,
+      "downloader": null,
+      "episode_group": null,
+      "episodes": null,
+      "errmsg": "未识别到媒体信息",
+      "failure_stage": "recognition",
+      "files": "[]",
+      "id": "1",
+      "image": null,
+      "media_category_id": null,
+      "media_id": null,
+      "media_source": null,
+      "mode": null,
+      "origin": null,
+      "recovery_action": null,
+      "registration": null,
+      "retry_count": null,
+      "seasons": null,
+      "src": "/dl/1.mkv",
+      "src_fileitem": null,
+      "src_storage": "local",
+      "status": "false",
+      "title": "甲",
+      "transfer_settlement_revision": "1",
+      "transfer_task_id": "r1",
+      "type": null,
+      "year": null
+     },
+     {
+      "auto_paused": "false",
+      "category": null,
+      "classification_policy_revision": null,
+      "classification_rule_id": null,
+      "classification_source": null,
+      "cleanup_error": null,
+      "cleanup_status": null,
+      "date": "2026-12-01 10:00:00",
+      "dest": null,
+      "dest_fileitem": null,
+      "dest_storage": null,
+      "download_hash": null,
+      "downloader": null,
+      "episode_group": null,
+      "episodes": null,
+      "errmsg": null,
+      "failure_stage": null,
+      "files": "[]",
+      "id": "2",
+      "image": null,
+      "media_category_id": null,
+      "media_id": null,
+      "media_source": null,
+      "mode": null,
+      "origin": null,
+      "recovery_action": null,
+      "registration": null,
+      "retry_count": null,
+      "seasons": null,
+      "src": "/dl/2.mkv",
+      "src_fileitem": null,
+      "src_storage": "local",
+      "status": "false",
+      "title": "乙",
+      "transfer_settlement_revision": null,
+      "transfer_task_id": null,
+      "type": null,
+      "year": null
+     },
+     {
+      "auto_paused": "false",
+      "category": null,
+      "classification_policy_revision": null,
+      "classification_rule_id": null,
+      "classification_source": null,
+      "cleanup_error": null,
+      "cleanup_status": null,
+      "date": "2026-12-01 10:00:00",
+      "dest": null,
+      "dest_fileitem": null,
+      "dest_storage": null,
+      "download_hash": null,
+      "downloader": null,
+      "episode_group": null,
+      "episodes": null,
+      "errmsg": null,
+      "failure_stage": null,
+      "files": "[]",
+      "id": "3",
+      "image": null,
+      "media_category_id": null,
+      "media_id": null,
+      "media_source": null,
+      "mode": null,
+      "origin": null,
+      "recovery_action": null,
+      "registration": null,
+      "retry_count": null,
+      "seasons": null,
+      "src": "/dl/3.mkv",
+      "src_fileitem": null,
+      "src_storage": "local",
+      "status": "false",
+      "title": "丙",
+      "transfer_settlement_revision": null,
+      "transfer_task_id": null,
+      "type": null,
+      "year": null
+     },
+     {
+      "auto_paused": "false",
+      "category": null,
+      "classification_policy_revision": null,
+      "classification_rule_id": null,
+      "classification_source": null,
+      "cleanup_error": null,
+      "cleanup_status": null,
+      "date": "2026-12-01 10:00:00",
+      "dest": null,
+      "dest_fileitem": null,
+      "dest_storage": null,
+      "download_hash": null,
+      "downloader": null,
+      "episode_group": null,
+      "episodes": null,
+      "errmsg": null,
+      "failure_stage": null,
+      "files": "[]",
+      "id": "4",
+      "image": null,
+      "media_category_id": null,
+      "media_id": null,
+      "media_source": null,
+      "mode": null,
+      "origin": null,
+      "recovery_action": null,
+      "registration": null,
+      "retry_count": null,
+      "seasons": null,
+      "src": "/dl/4.mkv",
+      "src_fileitem": null,
+      "src_storage": "local",
+      "status": "false",
+      "title": "丁",
+      "transfer_settlement_revision": "3",
+      "transfer_task_id": "r4",
+      "type": null,
+      "year": null
+     }
+    ],
+    "downloadhistory": [],
+    "downloadfiles": [],
+    "transferpending": [
+     {
+      "attempt_count": "0",
+      "checkpoint_payload": null,
+      "checkpoint_version": null,
+      "created_at": "2026-12-10 07:00:00.000000",
+      "execution_fingerprint": null,
+      "execution_payload": null,
+      "execution_state": "failed",
+      "execution_version": null,
+      "heartbeat_at": null,
+      "id": "1",
+      "input_fingerprint": "fp-r1",
+      "input_version": "1",
+      "last_error": null,
+      "lease_expires_at": "2026-12-10 08:10:00.000000",
+      "lease_owner": null,
+      "lease_token": "busy",
+      "manual_identity_authorization": null,
+      "manual_review_revision": "0",
+      "planned_at": null,
+      "planning_input": "{\"schema_version\": 1, \"storage\": \"local\", \"meta\": {\"title\": \"x\"}}",
+      "retry_count": "0",
+      "retry_due_at": null,
+      "retry_generation": "0",
+      "retry_reason": null,
+      "retry_requested_by": null,
+      "review_decision": null,
+      "review_reason": null,
+      "reviewed_at": null,
+      "reviewed_by": null,
+      "settlement_revision": "1",
+      "src_path": "/dl/1.mkv",
+      "state": "planned",
+      "storage": "local",
+      "task_id": "r1",
+      "terminal_history_id": "1",
+      "updated_at": "2026-12-10 15:00:00"
+     }
+    ],
+    "transferexecutionstep": [],
+    "transfersettlementreceipt": [],
+    "transferaiqueue": []
+   },
+   "tree": []
+  },
+  {
+   "name": "transfer_register",
+   "seed": {
+    "transferhistory": [
+     {
+      "id": 1,
+      "src": "<ROOT>/dl/dup.mkv",
+      "src_storage": "local",
+      "status": true,
+      "date": "2026-12-01 10:00:00",
+      "files": [],
+      "dest": "<ROOT>/media/dup.mkv",
+      "mode": "copy",
+      "type": "电影",
+      "title": "已有"
+     }
+    ]
+   },
+   "files": [
+    "dl/a.mkv",
+    "media/a.mkv",
+    "dl/dup.mkv",
+    "media/dup.mkv",
+    "media/moved.mkv",
+    "dl/big.mkv",
+    "media/small.mkv"
+   ],
+   "sizes": {
+    "dl/big.mkv": 9
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "path": "/history/transfer",
+      "user": "manager",
+      "body": {}
+     },
+     "response": {
+      "status": 403,
+      "json": {
+       "success": false,
+       "message": "用户权限不足",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/history/transfer",
+      "user": "admin",
+      "body": {
+       "src_storage": "local",
+       "dest_storage": "local",
+       "src": "<ROOT>/dl/a.mkv",
+       "dest": "<ROOT>/media/a.mkv",
+       "mode": "copy",
+       "type": "电影",
+       "title": " 新片 ",
+       "year": "2024",
+       "media_source": "themoviedb",
+       "media_id": "42",
+       "download_hash": "abc"
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": {
+        "history": {
+         "id": 2,
+         "origin": "external",
+         "registration": {
+          "actor_id": 1,
+          "actor_name": "admin",
+          "registered_at": "2026-12-10T08:00:00+00:00",
+          "verification": "matching_sizes",
+          "source_state": "present"
+         },
+         "src_storage": "local",
+         "dest_storage": "local",
+         "src_fileitem": {
+          "path": "<ROOT>/dl/a.mkv",
+          "storage": "local",
+          "type": "file",
+          "size": 4,
+          "fileid": "<masked>",
+          "modify_time": "<masked>"
+         },
+         "dest_fileitem": {
+          "path": "<ROOT>/media/a.mkv",
+          "storage": "local",
+          "type": "file",
+          "size": 4,
+          "fileid": "<masked>",
+          "modify_time": "<masked>"
+         },
+         "src": "<ROOT>/dl/a.mkv",
+         "dest": "<ROOT>/media/a.mkv",
+         "mode": "copy",
+         "type": "电影",
+         "media_category_id": null,
+         "category": null,
+         "classification_rule_id": null,
+         "classification_policy_revision": null,
+         "classification_source": null,
+         "title": "新片",
+         "year": "2024",
+         "media_source": "themoviedb",
+         "media_id": "42",
+         "seasons": null,
+         "episodes": null,
+         "image": null,
+         "download_hash": "abc",
+         "episode_group": null,
+         "status": true,
+         "errmsg": null,
+         "failure_stage": null,
+         "recovery_action": null,
+         "retry_count": 0,
+         "retry_exhausted": false,
+         "auto_paused": false,
+         "cleanup_status": null,
+         "cleanup_error": null,
+         "date": "2026-12-10 16:00:00",
+         "files": []
+        },
+        "created": true
+       }
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/history/transfer",
+      "user": "admin",
+      "body": {
+       "src_storage": "local",
+       "dest_storage": "local",
+       "src": "<ROOT>/dl/a.mkv",
+       "dest": "<ROOT>/media/a.mkv",
+       "mode": "copy",
+       "type": "电影",
+       "title": "新片",
+       "year": "2024",
+       "media_source": "themoviedb",
+       "media_id": "42",
+       "download_hash": "abc"
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": {
+        "history": {
+         "id": 2,
+         "origin": "external",
+         "registration": {
+          "actor_id": 1,
+          "actor_name": "admin",
+          "registered_at": "2026-12-10T08:00:00+00:00",
+          "verification": "matching_sizes",
+          "source_state": "present"
+         },
+         "src_storage": "local",
+         "dest_storage": "local",
+         "src_fileitem": {
+          "path": "<ROOT>/dl/a.mkv",
+          "storage": "local",
+          "type": "file",
+          "size": 4,
+          "fileid": "<masked>",
+          "modify_time": "<masked>"
+         },
+         "dest_fileitem": {
+          "path": "<ROOT>/media/a.mkv",
+          "storage": "local",
+          "type": "file",
+          "size": 4,
+          "fileid": "<masked>",
+          "modify_time": "<masked>"
+         },
+         "src": "<ROOT>/dl/a.mkv",
+         "dest": "<ROOT>/media/a.mkv",
+         "mode": "copy",
+         "type": "电影",
+         "media_category_id": null,
+         "category": null,
+         "classification_rule_id": null,
+         "classification_policy_revision": null,
+         "classification_source": null,
+         "title": "新片",
+         "year": "2024",
+         "media_source": "themoviedb",
+         "media_id": "42",
+         "seasons": null,
+         "episodes": null,
+         "image": null,
+         "download_hash": "abc",
+         "episode_group": null,
+         "status": true,
+         "errmsg": null,
+         "failure_stage": null,
+         "recovery_action": null,
+         "retry_count": 0,
+         "retry_exhausted": false,
+         "auto_paused": false,
+         "cleanup_status": null,
+         "cleanup_error": null,
+         "date": "2026-12-10 16:00:00",
+         "files": []
+        },
+        "created": false
+       }
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/history/transfer",
+      "user": "admin",
+      "body": {
+       "src_storage": "local",
+       "dest_storage": "local",
+       "src": "<ROOT>/dl/dup.mkv",
+       "dest": "<ROOT>/media/dup.mkv",
+       "mode": "copy",
+       "type": "电影",
+       "title": "已有",
+       "media_source": "themoviedb",
+       "media_id": "1"
+      }
+     },
+     "response": {
+      "status": 409,
+      "json": {
+       "success": false,
+       "message": "该源地址已有内部整理或失败历史，不能覆盖",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/history/transfer",
+      "user": "admin",
+      "body": {
+       "src_storage": "local",
+       "dest_storage": "local",
+       "src": "<ROOT>/dl/gone.mkv",
+       "dest": "<ROOT>/media/moved.mkv",
+       "mode": "move",
+       "type": "电视剧",
+       "title": "剧",
+       "seasons": "S01",
+       "episodes": "E01-E02",
+       "media_source": "themoviedb",
+       "media_id": "7"
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": {
+        "history": {
+         "id": 3,
+         "origin": "external",
+         "registration": {
+          "actor_id": 1,
+          "actor_name": "admin",
+          "registered_at": "2026-12-10T08:00:00+00:00",
+          "verification": "destination_only",
+          "source_state": "absent"
+         },
+         "src_storage": "local",
+         "dest_storage": "local",
+         "src_fileitem": {
+          "path": "<ROOT>/dl/gone.mkv",
+          "storage": "local"
+         },
+         "dest_fileitem": {
+          "path": "<ROOT>/media/moved.mkv",
+          "storage": "local",
+          "type": "file",
+          "size": 4,
+          "fileid": "<masked>",
+          "modify_time": "<masked>"
+         },
+         "src": "<ROOT>/dl/gone.mkv",
+         "dest": "<ROOT>/media/moved.mkv",
+         "mode": "move",
+         "type": "电视剧",
+         "media_category_id": null,
+         "category": null,
+         "classification_rule_id": null,
+         "classification_policy_revision": null,
+         "classification_source": null,
+         "title": "剧",
+         "year": null,
+         "media_source": "themoviedb",
+         "media_id": "7",
+         "seasons": "S01",
+         "episodes": "E01-E02",
+         "image": null,
+         "download_hash": null,
+         "episode_group": null,
+         "status": true,
+         "errmsg": null,
+         "failure_stage": null,
+         "recovery_action": null,
+         "retry_count": 0,
+         "retry_exhausted": false,
+         "auto_paused": false,
+         "cleanup_status": null,
+         "cleanup_error": null,
+         "date": "2026-12-10 16:00:00",
+         "files": []
+        },
+        "created": true
+       }
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/history/transfer",
+      "user": "admin",
+      "body": {
+       "src_storage": "local",
+       "dest_storage": "local",
+       "src": "<ROOT>/dl/big.mkv",
+       "dest": "<ROOT>/media/small.mkv",
+       "mode": "copy",
+       "type": "电影",
+       "title": "大小",
+       "media_source": "themoviedb",
+       "media_id": "8"
+      }
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "源文件与目标文件大小不一致",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/history/transfer",
+      "user": "admin",
+      "body": {
+       "src_storage": "local",
+       "dest_storage": "local",
+       "src": "<ROOT>/dl/a.mkv",
+       "dest": "<ROOT>/media/missing.mkv",
+       "mode": "copy",
+       "type": "电影",
+       "title": "缺失",
+       "media_source": "themoviedb",
+       "media_id": "9"
+      }
+     },
+     "response": {
+      "status": 409,
+      "json": {
+       "success": false,
+       "message": "该源地址已有不同目标或媒体声明的历史，不能覆盖",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/history/transfer",
+      "user": "admin",
+      "body": {
+       "src_storage": "local",
+       "dest_storage": "local",
+       "src": "<ROOT>/dl/x.mkv",
+       "dest": "<ROOT>/media/a.mkv",
+       "mode": "link",
+       "type": "电影",
+       "title": "链接",
+       "media_source": "themoviedb",
+       "media_id": "10"
+      }
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "源文件不存在，不能核验复制或硬链接",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/history/transfer",
+      "user": "admin",
+      "body": {
+       "src_storage": "local",
+       "dest_storage": "local",
+       "src": "relative/a.mkv",
+       "dest": "<ROOT>/media/a.mkv",
+       "mode": "copy",
+       "type": "电影",
+       "title": "相对",
+       "media_source": "themoviedb",
+       "media_id": "11"
+      }
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "body"
+         ],
+         "message": "Value error, 登记路径必须为不含父目录跳转的绝对路径",
+         "error_type": "value_error"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/history/transfer",
+      "user": "admin",
+      "body": {
+       "src_storage": "local",
+       "dest_storage": "local",
+       "src": "<ROOT>/dl/a.mkv",
+       "dest": "<ROOT>/dl/a.mkv",
+       "mode": "copy",
+       "type": "电影",
+       "title": "同址",
+       "media_source": "themoviedb",
+       "media_id": "12"
+      }
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "body"
+         ],
+         "message": "Value error, 源文件与目标文件不能是同一地址",
+         "error_type": "value_error"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/history/transfer",
+      "user": "admin",
+      "body": {
+       "src_storage": "local",
+       "dest_storage": "local",
+       "src": "<ROOT>/dl/a.mkv",
+       "dest": "<ROOT>/media/a.mkv",
+       "mode": "copy",
+       "type": "电影",
+       "title": "电影季",
+       "seasons": "S01",
+       "media_source": "themoviedb",
+       "media_id": "13"
+      }
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "body"
+         ],
+         "message": "Value error, 电影登记不能包含季集信息",
+         "error_type": "value_error"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/history/transfer",
+      "user": "admin",
+      "body": {
+       "src_storage": "",
+       "dest_storage": "local",
+       "src": "<ROOT>/dl/a.mkv",
+       "dest": "<ROOT>/media/a.mkv",
+       "mode": "rename",
+       "type": "动漫",
+       "title": "",
+       "year": "24",
+       "media_source": "unknown",
+       "media_id": "",
+       "seasons": "1",
+       "episodes": "E00",
+       "extra": true
+      }
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "body",
+          "src_storage"
+         ],
+         "message": "String should have at least 1 character",
+         "error_type": "string_too_short"
+        },
+        {
+         "location": [
+          "body",
+          "mode"
+         ],
+         "message": "Input should be 'copy', 'link' or 'move'",
+         "error_type": "literal_error"
+        },
+        {
+         "location": [
+          "body",
+          "type"
+         ],
+         "message": "Input should be '电影' or '电视剧'",
+         "error_type": "literal_error"
+        },
+        {
+         "location": [
+          "body",
+          "title"
+         ],
+         "message": "String should have at least 1 character",
+         "error_type": "string_too_short"
+        },
+        {
+         "location": [
+          "body",
+          "year"
+         ],
+         "message": "String should match pattern '^\\d{4}$'",
+         "error_type": "string_pattern_mismatch"
+        },
+        {
+         "location": [
+          "body",
+          "media_id"
+         ],
+         "message": "String should have at least 1 character",
+         "error_type": "string_too_short"
+        },
+        {
+         "location": [
+          "body",
+          "seasons"
+         ],
+         "message": "String should match pattern '^S\\d{2,4}(?:-S\\d{2,4})?$'",
+         "error_type": "string_pattern_mismatch"
+        },
+        {
+         "location": [
+          "body",
+          "episodes"
+         ],
+         "message": "String should match pattern '^E(?:0[1-9]|[1-9]\\d{1,3})(?:-E(?:0[1-9]|[1-9]\\d{1,3}))?$'",
+         "error_type": "string_pattern_mismatch"
+        },
+        {
+         "location": [
+          "body",
+          "extra"
+         ],
+         "message": "Extra inputs are not permitted",
+         "error_type": "extra_forbidden"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/history/transfer",
+      "user": "admin",
+      "body": {
+       "src_storage": "local",
+       "dest_storage": "local",
+       "src": "<ROOT>/dl/a\u0007.mkv",
+       "dest": "<ROOT>/media/a.mkv",
+       "mode": "copy",
+       "type": "电影",
+       "title": "控制",
+       "media_source": "themoviedb",
+       "media_id": "14"
+      }
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "body",
+          "src"
+         ],
+         "message": "Value error, 登记字段不能包含控制字符",
+         "error_type": "value_error"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/history/transfer",
+      "user": "admin",
+      "body": {
+       "src_storage": "local",
+       "dest_storage": "local",
+       "src": "<ROOT>/dl/../a.mkv",
+       "dest": "<ROOT>/media/a.mkv",
+       "mode": "copy",
+       "type": "电影",
+       "title": "跳转",
+       "media_source": "themoviedb",
+       "media_id": "15"
+      }
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "body"
+         ],
+         "message": "Value error, 登记路径必须为不含父目录跳转的绝对路径",
+         "error_type": "value_error"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/history/transfer",
+      "user": "admin",
+      "body": {
+       "src_storage": "local",
+       "dest_storage": "local",
+       "src": "<ROOT>/dl/a.mkv",
+       "dest": "<ROOT>/media/a.mkv",
+       "mode": "copy",
+       "type": "电影",
+       "title": "零",
+       "media_source": "themoviedb",
+       "media_id": "0"
+      }
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "body"
+         ],
+         "message": "Value error, media_id 必须是非零的来源原生 ID",
+         "error_type": "value_error"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/history/transfer",
+      "user": "admin",
+      "raw": "{\"src_storage\": }"
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "body",
+          16
+         ],
+         "message": "JSON decode error",
+         "error_type": "json_invalid"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/history/transfer",
+      "user": "admin",
+      "query": {
+       "origin": "external",
+       "title": "新片"
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": {
+        "list": [
+         {
+          "id": 2,
+          "origin": "external",
+          "registration": {
+           "actor_id": 1,
+           "actor_name": "admin",
+           "registered_at": "2026-12-10T08:00:00+00:00",
+           "verification": "matching_sizes",
+           "source_state": "present"
+          },
+          "src_storage": "local",
+          "dest_storage": "local",
+          "src_fileitem": {
+           "path": "<ROOT>/dl/a.mkv",
+           "storage": "local",
+           "type": "file",
+           "size": 4,
+           "fileid": "<masked>",
+           "modify_time": "<masked>"
+          },
+          "dest_fileitem": {
+           "path": "<ROOT>/media/a.mkv",
+           "storage": "local",
+           "type": "file",
+           "size": 4,
+           "fileid": "<masked>",
+           "modify_time": "<masked>"
+          },
+          "src": "<ROOT>/dl/a.mkv",
+          "dest": "<ROOT>/media/a.mkv",
+          "mode": "copy",
+          "type": "电影",
+          "media_category_id": null,
+          "category": null,
+          "classification_rule_id": null,
+          "classification_policy_revision": null,
+          "classification_source": null,
+          "title": "新片",
+          "year": "2024",
+          "media_source": "themoviedb",
+          "media_id": "42",
+          "seasons": null,
+          "episodes": null,
+          "image": null,
+          "download_hash": "abc",
+          "episode_group": null,
+          "status": true,
+          "errmsg": null,
+          "failure_stage": null,
+          "recovery_action": null,
+          "retry_count": 0,
+          "retry_exhausted": false,
+          "auto_paused": false,
+          "cleanup_status": null,
+          "cleanup_error": null,
+          "date": "2026-12-10 16:00:00",
+          "files": []
+         }
+        ],
+        "total": 1
+       }
+      }
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/history/transfer",
+      "user": "admin",
+      "query": {
+       "origin": "external",
+       "title": "剧",
+       "status": "true"
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": {
+        "list": [
+         {
+          "id": 3,
+          "origin": "external",
+          "registration": {
+           "actor_id": 1,
+           "actor_name": "admin",
+           "registered_at": "2026-12-10T08:00:00+00:00",
+           "verification": "destination_only",
+           "source_state": "absent"
+          },
+          "src_storage": "local",
+          "dest_storage": "local",
+          "src_fileitem": {
+           "path": "<ROOT>/dl/gone.mkv",
+           "storage": "local"
+          },
+          "dest_fileitem": {
+           "path": "<ROOT>/media/moved.mkv",
+           "storage": "local",
+           "type": "file",
+           "size": 4,
+           "fileid": "<masked>",
+           "modify_time": "<masked>"
+          },
+          "src": "<ROOT>/dl/gone.mkv",
+          "dest": "<ROOT>/media/moved.mkv",
+          "mode": "move",
+          "type": "电视剧",
+          "media_category_id": null,
+          "category": null,
+          "classification_rule_id": null,
+          "classification_policy_revision": null,
+          "classification_source": null,
+          "title": "剧",
+          "year": null,
+          "media_source": "themoviedb",
+          "media_id": "7",
+          "seasons": "S01",
+          "episodes": "E01-E02",
+          "image": null,
+          "download_hash": null,
+          "episode_group": null,
+          "status": true,
+          "errmsg": null,
+          "failure_stage": null,
+          "recovery_action": null,
+          "retry_count": 0,
+          "retry_exhausted": false,
+          "auto_paused": false,
+          "cleanup_status": null,
+          "cleanup_error": null,
+          "date": "2026-12-10 16:00:00",
+          "files": []
+         }
+        ],
+        "total": 1
+       }
+      }
+     }
+    }
+   ],
+   "tables": {
+    "transferhistory": [
+     {
+      "auto_paused": "false",
+      "category": null,
+      "classification_policy_revision": null,
+      "classification_rule_id": null,
+      "classification_source": null,
+      "cleanup_error": null,
+      "cleanup_status": null,
+      "date": "2026-12-01 10:00:00",
+      "dest": "<ROOT>/media/dup.mkv",
+      "dest_fileitem": null,
+      "dest_storage": null,
+      "download_hash": null,
+      "downloader": null,
+      "episode_group": null,
+      "episodes": null,
+      "errmsg": null,
+      "failure_stage": null,
+      "files": "[]",
+      "id": "1",
+      "image": null,
+      "media_category_id": null,
+      "media_id": null,
+      "media_source": null,
+      "mode": "copy",
+      "origin": null,
+      "recovery_action": null,
+      "registration": null,
+      "retry_count": null,
+      "seasons": null,
+      "src": "<ROOT>/dl/dup.mkv",
+      "src_fileitem": null,
+      "src_storage": "local",
+      "status": "true",
+      "title": "已有",
+      "transfer_settlement_revision": null,
+      "transfer_task_id": null,
+      "type": "电影",
+      "year": null
+     },
+     {
+      "auto_paused": "false",
+      "category": null,
+      "classification_policy_revision": null,
+      "classification_rule_id": null,
+      "classification_source": null,
+      "cleanup_error": null,
+      "cleanup_status": null,
+      "date": "2026-12-10 16:00:00",
+      "dest": "<ROOT>/media/a.mkv",
+      "dest_fileitem": "{\"path\": \"<ROOT>/media/a.mkv\", \"storage\": \"local\", \"type\": \"file\", \"size\": 4, \"fileid\": \"<masked>\", \"modify_time\": \"<masked>\"}",
+      "dest_storage": "local",
+      "download_hash": "abc",
+      "downloader": null,
+      "episode_group": null,
+      "episodes": null,
+      "errmsg": null,
+      "failure_stage": null,
+      "files": "[]",
+      "id": "2",
+      "image": null,
+      "media_category_id": null,
+      "media_id": "42",
+      "media_source": "themoviedb",
+      "mode": "copy",
+      "origin": "external",
+      "recovery_action": null,
+      "registration": "{\"actor_id\": 1, \"actor_name\": \"admin\", \"registered_at\": \"2026-12-10T08:00:00+00:00\", \"verification\": \"matching_sizes\", \"source_state\": \"present\"}",
+      "retry_count": null,
+      "seasons": null,
+      "src": "<ROOT>/dl/a.mkv",
+      "src_fileitem": "{\"path\": \"<ROOT>/dl/a.mkv\", \"storage\": \"local\", \"type\": \"file\", \"size\": 4, \"fileid\": \"<masked>\", \"modify_time\": \"<masked>\"}",
+      "src_storage": "local",
+      "status": "true",
+      "title": "新片",
+      "transfer_settlement_revision": null,
+      "transfer_task_id": null,
+      "type": "电影",
+      "year": "2024"
+     },
+     {
+      "auto_paused": "false",
+      "category": null,
+      "classification_policy_revision": null,
+      "classification_rule_id": null,
+      "classification_source": null,
+      "cleanup_error": null,
+      "cleanup_status": null,
+      "date": "2026-12-10 16:00:00",
+      "dest": "<ROOT>/media/moved.mkv",
+      "dest_fileitem": "{\"path\": \"<ROOT>/media/moved.mkv\", \"storage\": \"local\", \"type\": \"file\", \"size\": 4, \"fileid\": \"<masked>\", \"modify_time\": \"<masked>\"}",
+      "dest_storage": "local",
+      "download_hash": null,
+      "downloader": null,
+      "episode_group": null,
+      "episodes": "E01-E02",
+      "errmsg": null,
+      "failure_stage": null,
+      "files": "[]",
+      "id": "3",
+      "image": null,
+      "media_category_id": null,
+      "media_id": "7",
+      "media_source": "themoviedb",
+      "mode": "move",
+      "origin": "external",
+      "recovery_action": null,
+      "registration": "{\"actor_id\": 1, \"actor_name\": \"admin\", \"registered_at\": \"2026-12-10T08:00:00+00:00\", \"verification\": \"destination_only\", \"source_state\": \"absent\"}",
+      "retry_count": null,
+      "seasons": "S01",
+      "src": "<ROOT>/dl/gone.mkv",
+      "src_fileitem": "{\"path\": \"<ROOT>/dl/gone.mkv\", \"storage\": \"local\"}",
+      "src_storage": "local",
+      "status": "true",
+      "title": "剧",
+      "transfer_settlement_revision": null,
+      "transfer_task_id": null,
+      "type": "电视剧",
+      "year": null
+     }
+    ],
+    "downloadhistory": [],
+    "downloadfiles": [],
+    "transferpending": [],
+    "transferexecutionstep": [],
+    "transfersettlementreceipt": [],
+    "transferaiqueue": []
+   },
+   "tree": [
+    "dl/a.mkv",
+    "dl/big.mkv",
+    "dl/dup.mkv",
+    "media/a.mkv",
+    "media/dup.mkv",
+    "media/moved.mkv",
+    "media/small.mkv"
+   ]
+  }
+ ]
+}

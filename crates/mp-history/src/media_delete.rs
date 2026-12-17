@@ -1,0 +1,338 @@
+//! 删除媒体文件及不含媒体文件的上级目录（Python `StorageChain.delete_media_file` 与
+//! `DirectoryHelper.get_media_cleanup_root`）。
+//!
+//! Rust 版只有本地存储模块：其它存储的查询、删除与 Python 在没有对应存储模块时的结果相同
+//! （查询为空、删除不执行）。
+
+use std::path::{Path, PathBuf};
+
+use mp_naming::category::category_path_below_media_type;
+use mp_naming::directory::{DirectoryConf, DirectoryHelper};
+use mp_storage::instances::{StorageRecord, StorageSnapshot, resolve_storage};
+use mp_storage::{FileItem, LocalStorage};
+
+/// 存储操作失败（Python 中向上抛出的异常）。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StorageFailure(pub String);
+
+/// 媒体类型目录名（`MediaType` 的值）。
+const MEDIA_TYPE_FOLDERS: [&str; 4] = ["电影", "电视剧", "系列", "未知"];
+
+/// 一次删除使用的存储与目录配置。
+pub struct MediaFileDeleter<'a> {
+    storage: &'a LocalStorage,
+    records: &'a [StorageRecord],
+    directories: &'a DirectoryHelper,
+    media_exts: &'a [String],
+}
+
+impl std::fmt::Debug for MediaFileDeleter<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("MediaFileDeleter").finish_non_exhaustive()
+    }
+}
+
+fn path_of(item: &FileItem) -> PathBuf {
+    item.path.as_ref().map(PathBuf::from).unwrap_or_default()
+}
+
+fn parts(path: &Path) -> usize {
+    path.components().count()
+}
+
+impl<'a> MediaFileDeleter<'a> {
+    /// 由本地存储、存储实例配置、目录配置与媒体文件后缀（`RMT_MEDIAEXT`）构造。
+    #[must_use]
+    pub fn new(
+        storage: &'a LocalStorage,
+        records: &'a [StorageRecord],
+        directories: &'a DirectoryHelper,
+        media_exts: &'a [String],
+    ) -> Self {
+        Self {
+            storage,
+            records,
+            directories,
+            media_exts,
+        }
+    }
+
+    fn supports(&self, storage: Option<&str>) -> bool {
+        storage
+            .filter(|s| !s.is_empty())
+            .is_some_and(|s| resolve_storage(self.records, s).is_local())
+    }
+
+    /// `StorageChain.get_file_item`：确认不存在为 `None`，存储错误向上抛出。
+    async fn get_file_item(
+        &self,
+        storage: &str,
+        path: &Path,
+    ) -> Result<Option<FileItem>, StorageFailure> {
+        if !self.supports(Some(storage)) {
+            return Ok(None);
+        }
+        self.storage
+            .get_item(path)
+            .await
+            .map_err(|e| StorageFailure(e.to_string()))
+    }
+
+    /// `StorageChain.exists`：存储或路径为空时为假。
+    pub async fn exists(&self, item: &FileItem) -> Result<bool, StorageFailure> {
+        let Some(storage) = item.storage.as_deref().filter(|s| !s.is_empty()) else {
+            return Ok(false);
+        };
+        if item.path.as_ref().is_none_or(|p| p.is_empty()) {
+            return Ok(false);
+        }
+        Ok(self.get_file_item(storage, &path_of(item)).await?.is_some())
+    }
+
+    async fn get_parent_item(&self, item: &FileItem) -> Option<FileItem> {
+        if !self.supports(item.storage.as_deref()) {
+            return None;
+        }
+        let parent = path_of(item).parent().map(Path::to_path_buf)?;
+        self.storage.get_item(&parent).await.ok().flatten()
+    }
+
+    async fn delete_file(&self, item: &FileItem) -> bool {
+        self.supports(item.storage.as_deref()) && self.storage.delete(item).await
+    }
+
+    async fn list(&self, item: &FileItem) -> Vec<FileItem> {
+        if !self.supports(item.storage.as_deref()) {
+            return Vec::new();
+        }
+        self.storage.list(item).await.unwrap_or_default()
+    }
+
+    /// `any_files(dir, extensions)`：不支持的存储为 `None`。
+    async fn any_files(&self, item: &FileItem) -> Option<bool> {
+        if !self.supports(item.storage.as_deref()) {
+            return None;
+        }
+        Some(Box::pin(self.any_file(item)).await)
+    }
+
+    async fn any_file(&self, item: &FileItem) -> bool {
+        let children = self.list(item).await;
+        if children.is_empty() {
+            return false;
+        }
+        if self.media_exts.is_empty() {
+            return true;
+        }
+        for child in children {
+            if child.kind.as_deref() == Some("file") {
+                if let Some(ext) = child
+                    .extension
+                    .as_ref()
+                    .map(|e| e.to_string_lossy().to_string())
+                    .filter(|e| !e.is_empty())
+                    && self
+                        .media_exts
+                        .contains(&format!(".{}", ext.to_lowercase()))
+                {
+                    return true;
+                }
+            } else if child.kind.as_deref() == Some("dir") && Box::pin(self.any_file(&child)).await
+            {
+                return true;
+            }
+        }
+        false
+    }
+
+    async fn is_bluray_folder(&self, item: &FileItem) -> Result<bool, StorageFailure> {
+        let Some(storage) = item.storage.as_deref().filter(|s| !s.is_empty()) else {
+            return Ok(false);
+        };
+        if item.kind.as_deref() != Some("dir") || item.path.as_ref().is_none_or(|p| p.is_empty()) {
+            return Ok(false);
+        }
+        let root = path_of(item);
+        for name in ["BDMV", "CERTIFICATE"] {
+            if self
+                .get_file_item(storage, &root.join(name))
+                .await?
+                .is_some()
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    /// `delete_media_file(fileitem, delete_self=True)`：删除媒体文件（或蓝光原盘目录），再向上清理
+    /// 不含媒体文件的目录，止于同一存储中配置根目录、类型或分类目录边界。
+    pub async fn delete_media_file(&self, item: &FileItem) -> Result<bool, StorageFailure> {
+        let item_path = path_of(item);
+        if parts(&item_path) <= 2 {
+            tracing::warn!(
+                "【{}】{} 根目录或一级目录不允许删除",
+                item.storage.as_deref().unwrap_or_default(),
+                item_path.display()
+            );
+            return Ok(false);
+        }
+        if item.kind.as_deref() == Some("dir") {
+            if self.is_bluray_folder(item).await? && !self.delete_file(item).await {
+                return Ok(false);
+            }
+        } else if !self.delete_file(item).await {
+            tracing::warn!("{} 删除失败", item_path.display());
+            return Ok(false);
+        }
+        let mut dir_item = if item.kind.as_deref() == Some("dir") {
+            Some(item.clone())
+        } else {
+            self.get_parent_item(item).await
+        };
+        if dir_item.is_none() {
+            return Ok(true);
+        }
+        let associated = self.media_cleanup_root(item)?;
+        while let Some(dir) = dir_item.take() {
+            let dir_path = path_of(&dir);
+            if dir.path.as_ref().is_none_or(|p| p.is_empty()) || parts(&dir_path) <= 2 {
+                break;
+            }
+            if let Some(root) = &associated {
+                if root.starts_with(&dir_path) {
+                    break;
+                }
+            } else if !self.list(&dir).await.is_empty() {
+                break;
+            }
+            if self.any_files(&dir).await != Some(false) {
+                break;
+            }
+            if !self.delete_file(&dir).await {
+                return Ok(false);
+            }
+            dir_item = self.get_parent_item(&dir).await;
+        }
+        Ok(true)
+    }
+
+    /// `get_media_cleanup_root`：同一存储中最深的配置或分类边界。
+    pub fn media_cleanup_root(&self, item: &FileItem) -> Result<Option<PathBuf>, StorageFailure> {
+        let file_path = path_of(item);
+        let references = StorageSnapshot::new(self.records).references();
+        let resolve = |storage: Option<&str>| {
+            let key = storage.filter(|s| !s.is_empty()).unwrap_or("local");
+            references
+                .get(key)
+                .cloned()
+                .unwrap_or_else(|| key.to_owned())
+        };
+        let storage_id = resolve(item.storage.as_deref());
+        let mut best: Option<PathBuf> = None;
+        for directory in self.directories.dirs() {
+            for (library, storage, path) in [
+                (
+                    false,
+                    directory.storage.as_deref(),
+                    directory.download_path.as_deref(),
+                ),
+                (
+                    true,
+                    directory.library_storage.as_deref(),
+                    directory.library_path.as_deref(),
+                ),
+            ] {
+                let Some(path) = path.filter(|p| !p.is_empty()) else {
+                    continue;
+                };
+                if resolve(storage) != storage_id {
+                    continue;
+                }
+                let root = PathBuf::from(path);
+                if file_path.starts_with(&root) {
+                    let candidate = self.cleanup_root_for(&file_path, root, directory, library)?;
+                    if best
+                        .as_ref()
+                        .is_none_or(|current| parts(&candidate) > parts(current))
+                    {
+                        best = Some(candidate);
+                    }
+                }
+            }
+        }
+        Ok(best)
+    }
+
+    fn cleanup_root_for(
+        &self,
+        file_path: &Path,
+        mut root: PathBuf,
+        directory: &DirectoryConf,
+        library: bool,
+    ) -> Result<PathBuf, StorageFailure> {
+        let mut media_type = directory.media_type.clone().filter(|t| !t.is_empty());
+        let type_folder = if library {
+            directory.library_type_folder
+        } else {
+            media_type.is_none() && directory.download_type_folder
+        };
+        let relative_first = |root: &Path| -> Option<String> {
+            file_path
+                .strip_prefix(root)
+                .ok()
+                .and_then(|rest| rest.components().next())
+                .map(|c| c.as_os_str().to_string_lossy().to_string())
+        };
+        if type_folder
+            && let Some(first) = relative_first(&root)
+            && MEDIA_TYPE_FOLDERS.contains(&first.as_str())
+        {
+            root = root.join(&first);
+            media_type = Some(first);
+        }
+        let category_folder = if library {
+            directory.library_category_folder
+        } else {
+            directory.download_category_folder
+        };
+        let fixed = directory.has_fixed_category();
+        if !category_folder || (fixed && !library) {
+            return Ok(root);
+        }
+        let category_paths = if fixed {
+            vec![
+                self.directories
+                    .resolve_directory_category(directory, None)
+                    .path,
+            ]
+        } else {
+            self.directories
+                .resolver()
+                .category_paths(media_type.as_deref())
+        };
+        let mut best = root.clone();
+        let mut found = false;
+        for path in category_paths {
+            if path.is_empty() {
+                continue;
+            }
+            let below = category_path_below_media_type(&path, media_type.as_deref(), type_folder)
+                .map_err(StorageFailure)?;
+            let category_root = below.iter().fold(root.clone(), |acc, seg| acc.join(seg));
+            if file_path.starts_with(&category_root) {
+                if !found || parts(&category_root) > parts(&best) {
+                    best = category_root;
+                }
+                found = true;
+            }
+        }
+        if found {
+            return Ok(best);
+        }
+        Ok(match relative_first(&root) {
+            Some(first) => root.join(first),
+            None => root,
+        })
+    }
+}

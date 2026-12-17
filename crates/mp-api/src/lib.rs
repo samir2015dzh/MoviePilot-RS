@@ -47,7 +47,7 @@
 //! | `GET /system/settings`、`/settings/catalog`、`/settings/describe/{setting_key}` | 超管 | 设置合同（`contracts/api/static.json` 的 210 项定义、分组与别名）、脱敏与摘要、`revision` |
 //! | `GET /system/module-catalog`、`/module-settings`、`/modulelist` | 令牌 / 超管 / 令牌 | 模块目录与开关，按配置推导是否运行 |
 //! | `GET /system/update/status`、`/system/message`（SSE） | 超管 / 资源令牌 | 无可用更新；消息流只发心跳 |
-//! | `GET /dashboard/{statistic,storage,downloader,schedule,cpu,memory}[2]`、`/dashboard/system`、`/dashboard/schedule[2]/{job_id}/progress` | 超管 / API 令牌（`*2`） | 本机 CPU、内存、本地目录用量取自 `/proc` 与 `statvfs`；定时服务取自 `mp-runtime` 调度器 |
+//! | `GET /dashboard/{statistic,storage,downloader,schedule,cpu,memory}[2]`、`/dashboard/system`、`/dashboard/transfer`、`/dashboard/schedule[2]/{job_id}/progress` | 超管 / API 令牌（`*2`） | 本机 CPU、内存、本地目录用量取自 `/proc` 与 `statvfs`；定时服务取自 `mp-runtime` 调度器；本月新增与整理趋势取自整理历史（#45） |
 //! | `GET /media/source` | 令牌 | 内置媒体来源（按模块开关过滤） |
 //! | `GET /media/category`、`/media/category/config`、`/media/classification/*` | 见下文 | 二级分类（#43） |
 //! | `GET /storage/catalog`、`/storage/options`、`/storage/directories` | 用户 / 用户 / 管理 | 存储类型目录、实例选项与目录配置 |
@@ -56,9 +56,11 @@
 //! | `GET /rule/custom`、`/rule/groups` | 用户 | 自定义规则与规则组（含语法解析、层级与引用关系） |
 //! | `GET /transfer/name`、`/transfer/name/preview` | 令牌 | 按重命名模板推荐整理后的名称、预览分类与目标路径（#42，见 [`routes::transfer`]），识别经 [`AppState::recognizer`] |
 //! | `GET /github/auth/status` | 超管 | 令牌脱敏状态，不联网 |
-//! | 插件、订阅、站点、整理队列与历史 | 见 [`routes::placeholder`] | 子系统未移植，返回“未配置”时的空结果 |
+//! | `/history/download`、`/history/transfer`、`/history/empty/transfer` 等 10 个接口 | 见 [`routes::history`] | 下载与整理历史（#45），经 `mp-history` |
+//! | 插件、订阅、站点与整理队列 | 见 [`routes::placeholder`] | 子系统未移植，返回“未配置”时的空结果 |
 //!
-//! 写接口有 `/storage` 下的存储实例、存储管理与文件管理（#41）和分类策略的发布与回滚（#43）；系统配置
+//! 写接口有 `/storage` 下的存储实例、存储管理与文件管理（#41）、分类策略的发布与回滚（#43）和 `/history` 的删除、
+//! 清空、清理确认、恢复与登记（#45）；系统配置
 //! `Storages` 的修改在事务内加行锁读改写（见 [`store::update_system_config`]），分类策略见下文。
 //!
 //! 与 Python 版的差异（#28）：
@@ -160,6 +162,7 @@ pub struct AppState {
     storage: Arc<OnceLock<Arc<LocalStorage>>>,
     recognizer: Arc<OnceLock<Arc<dyn MediaRecognizer>>>,
     classification: Arc<tokio::sync::OnceCell<Arc<classification::Classification>>>,
+    history: Arc<OnceLock<HistoryRuntime>>,
     api_prefix: Arc<str>,
     proxies: Arc<proxy::TrustedHosts>,
 }
@@ -177,6 +180,7 @@ impl AppState {
             storage: Arc::new(OnceLock::new()),
             recognizer: Arc::new(OnceLock::new()),
             classification: Arc::new(tokio::sync::OnceCell::new()),
+            history: Arc::new(OnceLock::new()),
             api_prefix: Arc::from(api_prefix.trim_end_matches('/')),
             proxies: Arc::new(proxy::TrustedHosts::from_env()),
         }
@@ -299,6 +303,17 @@ impl AppState {
             .cloned()
     }
 
+    /// 注入整理历史运行环境（只生效一次）；测试与契约回放注入固定时钟和独立的失败计数缓存。
+    pub fn set_history(&self, history: HistoryRuntime) {
+        let _ = self.history.set(history);
+    }
+
+    /// 整理历史运行环境：尚未注入时为系统时钟、系统时区与进程共享的失败计数缓存。
+    #[must_use]
+    pub fn history(&self) -> HistoryRuntime {
+        self.history.get_or_init(HistoryRuntime::default).clone()
+    }
+
     /// `API_V1_STR`（去掉末尾斜杠）。
     #[must_use]
     pub fn api_prefix(&self) -> &str {
@@ -309,6 +324,24 @@ impl AppState {
     #[must_use]
     pub fn health(&self) -> &Arc<Health> {
         &self.health
+    }
+}
+
+/// 整理历史的时钟与失败重试计数缓存。
+#[derive(Debug, Clone)]
+pub struct HistoryRuntime {
+    /// 时刻来源与宿主本地时区。
+    pub clock: mp_history::HistoryClock,
+    /// 失败重试计数缓存（默认为进程共享缓存，整理链与历史接口共用）。
+    pub retry_cache: &'static mp_history::FailedRetryCache,
+}
+
+impl Default for HistoryRuntime {
+    fn default() -> Self {
+        Self {
+            clock: mp_history::HistoryClock::system(),
+            retry_cache: mp_history::FailedRetryCache::global(),
+        }
     }
 }
 

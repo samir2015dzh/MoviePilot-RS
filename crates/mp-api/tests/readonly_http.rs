@@ -633,6 +633,8 @@ async fn responses_match_openapi_and_guards_hold() {
         let expected = match spec.guard {
             Guard::Superuser | Guard::ManageUser => StatusCode::FORBIDDEN,
             Guard::ApiToken => StatusCode::UNAUTHORIZED,
+            // 下载历史按用户权限限定范围：alice 的权限值不是布尔真值，没有搜索或订阅权限。
+            _ if spec.path == "/history/download" => StatusCode::FORBIDDEN,
             _ => StatusCode::OK,
         };
         if user.status != expected {
@@ -652,6 +654,10 @@ async fn responses_match_openapi_and_guards_hold() {
         };
         if reply.status != StatusCode::OK {
             problems.push(format!("{id}: 管理员 {} {:?}", reply.status, reply.body));
+            continue;
+        }
+        // 不在 openapi 中的兼容入口（`include_in_schema=False`）没有响应模型可校验。
+        if route_entry(spec).is_some_and(|entry| entry["in_openapi"] == false) {
             continue;
         }
         let Some(schema) = response_schema(spec) else {

@@ -8,7 +8,6 @@
 //! | `GET /subscribe/`、`/subscribe/user/{username}` | 订阅 | 空列表 |
 //! | `GET /site/` | 站点 | 空列表 |
 //! | `GET /transfer/queue/page` | 整理队列（内存态） | 空窗口，回显 `page`/`count` |
-//! | `GET /history/transfer` | 整理历史 | `{"list": [], "total": 0}` |
 //!
 //! 另有 `GET /github/auth/status`：只读部署设置与系统配置，不访问 GitHub（`valid` 恒为 `null`，
 //! 等同 Python 版网络不可达时），也不刷新临近过期的 OAuth 令牌。
@@ -44,14 +43,6 @@ const REMOTES: &[Param] = &[Param::required_str("token"), Param::PAGE, Param::CO
 const QUEUE: &[Param] = &[
     Param::int_range("page", Some(1), None),
     Param::int_range("count", Some(1), Some(200)),
-];
-/// `GET /history/transfer` 的查询参数。
-const HISTORY: &[Param] = &[
-    Param::str("title"),
-    Param::int_range("page", Some(1), None),
-    Param::int_range("count", Some(1), None),
-    Param::bool("status"),
-    Param::literal("origin", &["external"]),
 ];
 
 /// 登记的路由。
@@ -129,13 +120,6 @@ pub fn routes() -> Vec<Route> {
         ),
         route(
             Method::GET,
-            "/history/transfer",
-            Guard::Token,
-            HISTORY,
-            get(transfer_history),
-        ),
-        route(
-            Method::GET,
             "/github/auth/status",
             Guard::Superuser,
             &[],
@@ -188,11 +172,6 @@ async fn transfer_queue(ctx: Ctx) -> Response {
         "page": ctx.query.int("page").unwrap_or(1),
         "count": ctx.query.int("count").unwrap_or(100),
     }))
-}
-
-/// `GET /history/transfer`：空整理历史。
-async fn transfer_history() -> Response {
-    response::ok(json!({ "list": [], "total": 0 }))
 }
 
 /// GitHub 设备授权需要的权限范围。
