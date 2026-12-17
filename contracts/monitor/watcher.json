@@ -1,0 +1,2325 @@
+{
+ "meta": {
+  "generator": "scripts/export_monitor_contract.py",
+  "git": {
+   "dirty": false,
+   "sha": "4a7a36160caf57d18629f8bf086338598bc56e84"
+  },
+  "packages": {
+   "watchfiles": "1.2.0"
+  },
+  "python": "3.14.11",
+  "runs": 4,
+  "scenarios": 5,
+  "steps": 82
+ },
+ "runs": [
+  {
+   "calls": [
+    [
+     null,
+     1000.0
+    ],
+    [
+     true,
+     1000.0
+    ],
+    [
+     true,
+     1015.0
+    ],
+    [
+     true,
+     1040.0
+    ],
+    [
+     true,
+     1115.0
+    ],
+    [
+     true,
+     1131.0
+    ],
+    [
+     true,
+     1162.0
+    ],
+    [
+     true,
+     1223.0
+    ],
+    [
+     true,
+     1344.0
+    ],
+    [
+     true,
+     1645.0
+    ],
+    [
+     true,
+     1946.0
+    ]
+   ],
+   "force_polling": null,
+   "last_activity": 1946.0,
+   "name": "fast_falls_back_then_backoff",
+   "restart_count": 9,
+   "runs": [
+    [
+     0,
+     "inotify 失败"
+    ],
+    [
+     10,
+     "轮询失败"
+    ],
+    [
+     10,
+     "轮询失败"
+    ],
+    [
+     70,
+     "又失败"
+    ],
+    [
+     1,
+     "失败"
+    ],
+    [
+     1,
+     "失败"
+    ],
+    [
+     1,
+     "失败"
+    ],
+    [
+     1,
+     "失败"
+    ],
+    [
+     1,
+     "失败"
+    ],
+    [
+     1,
+     "失败"
+    ],
+    [
+     5,
+     null
+    ]
+   ],
+   "waits": [
+    5,
+    15,
+    5,
+    15,
+    30,
+    60,
+    120,
+    300,
+    300
+   ]
+  },
+  {
+   "calls": [
+    [
+     true,
+     1000.0
+    ],
+    [
+     true,
+     1005.0
+    ]
+   ],
+   "force_polling": true,
+   "last_activity": 1005.0,
+   "name": "polling_stop_during_wait",
+   "restart_count": 2,
+   "runs": [
+    [
+     0,
+     "a"
+    ],
+    [
+     0,
+     "b"
+    ],
+    [
+     0,
+     "c"
+    ]
+   ],
+   "stop_on_wait": 2,
+   "waits": [
+    5,
+    15
+   ]
+  },
+  {
+   "calls": [
+    [
+     false,
+     1000.0
+    ],
+    [
+     true,
+     1000.0
+    ]
+   ],
+   "force_polling": false,
+   "last_activity": 1000.0,
+   "name": "force_false_falls_back",
+   "restart_count": 0,
+   "runs": [
+    [
+     0,
+     "x"
+    ],
+    [
+     0,
+     null
+    ]
+   ],
+   "waits": []
+  },
+  {
+   "calls": [
+    [
+     true,
+     1000.0
+    ]
+   ],
+   "force_polling": true,
+   "last_activity": 1000.0,
+   "name": "stop_while_running",
+   "restart_count": 0,
+   "runs": [
+    [
+     0,
+     "a"
+    ],
+    [
+     3,
+     "b"
+    ]
+   ],
+   "stop_in_run": 1,
+   "waits": []
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "direct_dispatch",
+   "results": [
+    {
+     "events": [],
+     "rescans": [],
+     "stability": []
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": []
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": []
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": []
+    },
+    {
+     "events": [
+      [
+       "handler",
+       1,
+       "<root>/a.mkv",
+       false,
+       "新增",
+       "<root>/a.mkv",
+       10
+      ],
+      [
+       "unreadable",
+       "<root>/missing.mkv"
+      ],
+      [
+       "handler",
+       2,
+       "<root>/z.txt",
+       false,
+       "修改",
+       "<root>/z.txt",
+       4
+      ]
+     ],
+     "rescans": [
+      [
+       "<root>/sub",
+       0,
+       1030.0,
+       0,
+       0
+      ]
+     ],
+     "stability": []
+    }
+   ],
+   "steps": [
+    {
+     "op": "write",
+     "path": "a.mkv",
+     "size": 10
+    },
+    {
+     "op": "mkdir",
+     "path": "sub"
+    },
+    {
+     "op": "write",
+     "path": "b.part",
+     "size": 3
+    },
+    {
+     "op": "write",
+     "path": "z.txt",
+     "size": 4
+    },
+    {
+     "changes": [
+      [
+       1,
+       "a.mkv"
+      ],
+      [
+       2,
+       "z.txt"
+      ],
+      [
+       3,
+       "gone.mkv"
+      ],
+      [
+       1,
+       "sub"
+      ],
+      [
+       1,
+       "b.part"
+      ],
+      [
+       1,
+       "missing.mkv"
+      ]
+     ],
+     "op": "changes"
+    }
+   ],
+   "threaded": false,
+   "tree": [
+    [
+     "a.mkv",
+     10
+    ],
+    [
+     "b.part",
+     3
+    ],
+    [
+     "sub",
+     "dir"
+    ],
+    [
+     "z.txt",
+     4
+    ]
+   ]
+  },
+  {
+   "name": "expand_directories",
+   "results": [
+    {
+     "events": [],
+     "rescans": [],
+     "stability": []
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": []
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": []
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": []
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": []
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": []
+    },
+    {
+     "events": [
+      [
+       "handler",
+       1,
+       "<root>/Other/o.mkv",
+       false,
+       "新增",
+       "<root>/Other/o.mkv",
+       1
+      ],
+      [
+       "handler",
+       1,
+       "<root>/Show/S01/E01.mkv",
+       false,
+       "新增",
+       "<root>/Show/S01/E01.mkv",
+       5
+      ],
+      [
+       "handler",
+       1,
+       "<root>/Show/S01/E02.mkv",
+       false,
+       "新增",
+       "<root>/Show/S01/E02.mkv",
+       6
+      ],
+      [
+       "handler",
+       1,
+       "<root>/Show/S01/sub/E03.srt",
+       false,
+       "新增",
+       "<root>/Show/S01/sub/E03.srt",
+       7
+      ]
+     ],
+     "rescans": [
+      [
+       "<root>/Other",
+       0,
+       1030.0,
+       0,
+       1
+      ],
+      [
+       "<root>/Show",
+       0,
+       1030.0,
+       0,
+       3
+      ]
+     ],
+     "stability": []
+    },
+    {
+     "events": [],
+     "rescans": [
+      [
+       "<root>/Other",
+       0,
+       1030.0,
+       0,
+       1
+      ],
+      [
+       "<root>/Show",
+       0,
+       1030.0,
+       0,
+       3
+      ]
+     ],
+     "stability": []
+    },
+    {
+     "events": [],
+     "rescans": [
+      [
+       "<root>/Other",
+       0,
+       1030.0,
+       0,
+       1
+      ],
+      [
+       "<root>/Show",
+       0,
+       1030.0,
+       0,
+       3
+      ]
+     ],
+     "stability": []
+    },
+    {
+     "events": [],
+     "rescans": [
+      [
+       "<root>/Other",
+       0,
+       1030.0,
+       0,
+       1
+      ],
+      [
+       "<root>/Show",
+       0,
+       1030.0,
+       0,
+       3
+      ]
+     ],
+     "stability": []
+    },
+    {
+     "events": [],
+     "rescans": [
+      [
+       "<root>/Other",
+       0,
+       1030.0,
+       0,
+       1
+      ],
+      [
+       "<root>/Show",
+       0,
+       1030.0,
+       0,
+       3
+      ]
+     ],
+     "stability": []
+    },
+    {
+     "events": [
+      [
+       "handler",
+       1,
+       "<root>/Show/S01/late.mkv",
+       false,
+       "新增",
+       "<root>/Show/S01/late.mkv",
+       8
+      ]
+     ],
+     "rescans": [
+      [
+       "<root>/Other",
+       1,
+       1150.0,
+       0,
+       1
+      ],
+      [
+       "<root>/Show",
+       1,
+       1150.0,
+       0,
+       4
+      ]
+     ],
+     "stability": []
+    },
+    {
+     "events": [],
+     "rescans": [
+      [
+       "<root>/Other",
+       1,
+       1150.0,
+       0,
+       1
+      ],
+      [
+       "<root>/Show",
+       1,
+       1150.0,
+       0,
+       4
+      ]
+     ],
+     "stability": []
+    },
+    {
+     "events": [],
+     "rescans": [
+      [
+       "<root>/Other",
+       1,
+       1150.0,
+       0,
+       1
+      ],
+      [
+       "<root>/Show",
+       1,
+       1150.0,
+       0,
+       4
+      ]
+     ],
+     "stability": []
+    },
+    {
+     "events": [],
+     "rescans": [
+      [
+       "<root>/Other",
+       1,
+       1150.0,
+       0,
+       1
+      ],
+      [
+       "<root>/Show",
+       1,
+       1150.0,
+       0,
+       4
+      ]
+     ],
+     "stability": []
+    },
+    {
+     "events": [
+      [
+       "handler",
+       1,
+       "<root>/Show/S02/new.mkv",
+       false,
+       "新增",
+       "<root>/Show/S02/new.mkv",
+       2
+      ]
+     ],
+     "rescans": [
+      [
+       "<root>/Show",
+       2,
+       1750.0,
+       0,
+       5
+      ]
+     ],
+     "stability": []
+    },
+    {
+     "events": [],
+     "rescans": [
+      [
+       "<root>/Show",
+       2,
+       1750.0,
+       0,
+       5
+      ]
+     ],
+     "stability": []
+    },
+    {
+     "events": [],
+     "rescans": [
+      [
+       "<root>/Show",
+       2,
+       1750.0,
+       0,
+       5
+      ]
+     ],
+     "stability": []
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": []
+    }
+   ],
+   "steps": [
+    {
+     "op": "write",
+     "path": "Show/S01/E01.mkv",
+     "size": 5
+    },
+    {
+     "op": "write",
+     "path": "Show/S01/E02.mkv",
+     "size": 6
+    },
+    {
+     "op": "write",
+     "path": "Show/.git/obj",
+     "size": 1
+    },
+    {
+     "op": "write",
+     "path": "Show/x.mkv~",
+     "size": 1
+    },
+    {
+     "op": "write",
+     "path": "Show/S01/sub/E03.srt",
+     "size": 7
+    },
+    {
+     "op": "write",
+     "path": "Other/o.mkv",
+     "size": 1
+    },
+    {
+     "changes": [
+      [
+       1,
+       "Show"
+      ],
+      [
+       1,
+       "Show/S01"
+      ],
+      [
+       1,
+       "Other"
+      ],
+      [
+       2,
+       "Show"
+      ]
+     ],
+     "op": "changes"
+    },
+    {
+     "op": "write",
+     "path": "Show/S01/late.mkv",
+     "size": 8
+    },
+    {
+     "op": "advance",
+     "seconds": 29
+    },
+    {
+     "op": "rescan"
+    },
+    {
+     "op": "advance",
+     "seconds": 1
+    },
+    {
+     "op": "rescan"
+    },
+    {
+     "op": "remove",
+     "path": "Other"
+    },
+    {
+     "op": "write",
+     "path": "Show/S02/new.mkv",
+     "size": 2
+    },
+    {
+     "op": "advance",
+     "seconds": 120
+    },
+    {
+     "op": "rescan"
+    },
+    {
+     "MONITOR_RESCAN_DELAYS": "5",
+     "op": "settings"
+    },
+    {
+     "op": "advance",
+     "seconds": 600
+    },
+    {
+     "op": "rescan"
+    }
+   ],
+   "threaded": false,
+   "tree": [
+    [
+     "Show",
+     "dir"
+    ],
+    [
+     "Show/.git",
+     "dir"
+    ],
+    [
+     "Show/.git/obj",
+     1
+    ],
+    [
+     "Show/S01",
+     "dir"
+    ],
+    [
+     "Show/S01/E01.mkv",
+     5
+    ],
+    [
+     "Show/S01/E02.mkv",
+     6
+    ],
+    [
+     "Show/S01/late.mkv",
+     8
+    ],
+    [
+     "Show/S01/sub",
+     "dir"
+    ],
+    [
+     "Show/S01/sub/E03.srt",
+     7
+    ],
+    [
+     "Show/S02",
+     "dir"
+    ],
+    [
+     "Show/S02/new.mkv",
+     2
+    ],
+    [
+     "Show/x.mkv~",
+     1
+    ]
+   ]
+  },
+  {
+   "name": "rescan_dedupe_and_limits",
+   "results": [
+    {
+     "events": [],
+     "rescans": [],
+     "stability": []
+    },
+    {
+     "events": [],
+     "rescans": [
+      [
+       "<root>/A/B",
+       0,
+       1010.0,
+       0,
+       0
+      ]
+     ],
+     "stability": []
+    },
+    {
+     "events": [],
+     "rescans": [
+      [
+       "<root>/A/B",
+       0,
+       1010.0,
+       0,
+       0
+      ]
+     ],
+     "stability": []
+    },
+    {
+     "events": [],
+     "rescans": [
+      [
+       "<root>/A",
+       0,
+       1010.0,
+       0,
+       0
+      ],
+      [
+       "<root>/A/B",
+       0,
+       1010.0,
+       0,
+       0
+      ]
+     ],
+     "stability": []
+    },
+    {
+     "events": [],
+     "rescans": [
+      [
+       "<root>/A",
+       0,
+       1010.0,
+       0,
+       0
+      ],
+      [
+       "<root>/A/B",
+       0,
+       1010.0,
+       0,
+       0
+      ]
+     ],
+     "stability": []
+    },
+    {
+     "events": [],
+     "rescans": 100,
+     "stability": []
+    },
+    {
+     "events": [],
+     "rescans": 100,
+     "stability": []
+    },
+    {
+     "events": [],
+     "rescans": 100,
+     "stability": []
+    }
+   ],
+   "settings": {
+    "MONITOR_RESCAN_DELAYS": "10,20"
+   },
+   "steps": [
+    {
+     "op": "mkdir",
+     "path": "A/B"
+    },
+    {
+     "changes": [
+      [
+       1,
+       "A/B"
+      ]
+     ],
+     "op": "changes"
+    },
+    {
+     "changes": [
+      [
+       1,
+       "A/B"
+      ]
+     ],
+     "op": "changes"
+    },
+    {
+     "changes": [
+      [
+       1,
+       "A"
+      ]
+     ],
+     "op": "changes"
+    },
+    {
+     "count": 101,
+     "op": "mkdir_many",
+     "prefix": "M"
+    },
+    {
+     "count": 101,
+     "op": "changes_many",
+     "prefix": "M"
+    },
+    {
+     "op": "advance",
+     "seconds": 10
+    },
+    {
+     "op": "rescan"
+    }
+   ],
+   "threaded": false,
+   "tree": [
+    [
+     "A",
+     "dir"
+    ],
+    [
+     "A/B",
+     "dir"
+    ],
+    [
+     "M000",
+     "dir"
+    ],
+    [
+     "M001",
+     "dir"
+    ],
+    [
+     "M002",
+     "dir"
+    ],
+    [
+     "M003",
+     "dir"
+    ],
+    [
+     "M004",
+     "dir"
+    ],
+    [
+     "M005",
+     "dir"
+    ],
+    [
+     "M006",
+     "dir"
+    ],
+    [
+     "M007",
+     "dir"
+    ],
+    [
+     "M008",
+     "dir"
+    ],
+    [
+     "M009",
+     "dir"
+    ],
+    [
+     "M010",
+     "dir"
+    ],
+    [
+     "M011",
+     "dir"
+    ],
+    [
+     "M012",
+     "dir"
+    ],
+    [
+     "M013",
+     "dir"
+    ],
+    [
+     "M014",
+     "dir"
+    ],
+    [
+     "M015",
+     "dir"
+    ],
+    [
+     "M016",
+     "dir"
+    ],
+    [
+     "M017",
+     "dir"
+    ],
+    [
+     "M018",
+     "dir"
+    ],
+    [
+     "M019",
+     "dir"
+    ],
+    [
+     "M020",
+     "dir"
+    ],
+    [
+     "M021",
+     "dir"
+    ],
+    [
+     "M022",
+     "dir"
+    ],
+    [
+     "M023",
+     "dir"
+    ],
+    [
+     "M024",
+     "dir"
+    ],
+    [
+     "M025",
+     "dir"
+    ],
+    [
+     "M026",
+     "dir"
+    ],
+    [
+     "M027",
+     "dir"
+    ],
+    [
+     "M028",
+     "dir"
+    ],
+    [
+     "M029",
+     "dir"
+    ],
+    [
+     "M030",
+     "dir"
+    ],
+    [
+     "M031",
+     "dir"
+    ],
+    [
+     "M032",
+     "dir"
+    ],
+    [
+     "M033",
+     "dir"
+    ],
+    [
+     "M034",
+     "dir"
+    ],
+    [
+     "M035",
+     "dir"
+    ],
+    [
+     "M036",
+     "dir"
+    ],
+    [
+     "M037",
+     "dir"
+    ],
+    [
+     "M038",
+     "dir"
+    ],
+    [
+     "M039",
+     "dir"
+    ],
+    [
+     "M040",
+     "dir"
+    ],
+    [
+     "M041",
+     "dir"
+    ],
+    [
+     "M042",
+     "dir"
+    ],
+    [
+     "M043",
+     "dir"
+    ],
+    [
+     "M044",
+     "dir"
+    ],
+    [
+     "M045",
+     "dir"
+    ],
+    [
+     "M046",
+     "dir"
+    ],
+    [
+     "M047",
+     "dir"
+    ],
+    [
+     "M048",
+     "dir"
+    ],
+    [
+     "M049",
+     "dir"
+    ],
+    [
+     "M050",
+     "dir"
+    ],
+    [
+     "M051",
+     "dir"
+    ],
+    [
+     "M052",
+     "dir"
+    ],
+    [
+     "M053",
+     "dir"
+    ],
+    [
+     "M054",
+     "dir"
+    ],
+    [
+     "M055",
+     "dir"
+    ],
+    [
+     "M056",
+     "dir"
+    ],
+    [
+     "M057",
+     "dir"
+    ],
+    [
+     "M058",
+     "dir"
+    ],
+    [
+     "M059",
+     "dir"
+    ],
+    [
+     "M060",
+     "dir"
+    ],
+    [
+     "M061",
+     "dir"
+    ],
+    [
+     "M062",
+     "dir"
+    ],
+    [
+     "M063",
+     "dir"
+    ],
+    [
+     "M064",
+     "dir"
+    ],
+    [
+     "M065",
+     "dir"
+    ],
+    [
+     "M066",
+     "dir"
+    ],
+    [
+     "M067",
+     "dir"
+    ],
+    [
+     "M068",
+     "dir"
+    ],
+    [
+     "M069",
+     "dir"
+    ],
+    [
+     "M070",
+     "dir"
+    ],
+    [
+     "M071",
+     "dir"
+    ],
+    [
+     "M072",
+     "dir"
+    ],
+    [
+     "M073",
+     "dir"
+    ],
+    [
+     "M074",
+     "dir"
+    ],
+    [
+     "M075",
+     "dir"
+    ],
+    [
+     "M076",
+     "dir"
+    ],
+    [
+     "M077",
+     "dir"
+    ],
+    [
+     "M078",
+     "dir"
+    ],
+    [
+     "M079",
+     "dir"
+    ],
+    [
+     "M080",
+     "dir"
+    ],
+    [
+     "M081",
+     "dir"
+    ],
+    [
+     "M082",
+     "dir"
+    ],
+    [
+     "M083",
+     "dir"
+    ],
+    [
+     "M084",
+     "dir"
+    ],
+    [
+     "M085",
+     "dir"
+    ],
+    [
+     "M086",
+     "dir"
+    ],
+    [
+     "M087",
+     "dir"
+    ],
+    [
+     "M088",
+     "dir"
+    ],
+    [
+     "M089",
+     "dir"
+    ],
+    [
+     "M090",
+     "dir"
+    ],
+    [
+     "M091",
+     "dir"
+    ],
+    [
+     "M092",
+     "dir"
+    ],
+    [
+     "M093",
+     "dir"
+    ],
+    [
+     "M094",
+     "dir"
+    ],
+    [
+     "M095",
+     "dir"
+    ],
+    [
+     "M096",
+     "dir"
+    ],
+    [
+     "M097",
+     "dir"
+    ],
+    [
+     "M098",
+     "dir"
+    ],
+    [
+     "M099",
+     "dir"
+    ],
+    [
+     "M100",
+     "dir"
+    ]
+   ]
+  },
+  {
+   "name": "stability",
+   "results": [
+    {
+     "events": [],
+     "rescans": [],
+     "stability": []
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": []
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": [
+      [
+       "<root>/dl/a.mkv",
+       1,
+       0,
+       1001.0,
+       false
+      ],
+      [
+       "<root>/dl/b.mkv",
+       1,
+       0,
+       1001.0,
+       false
+      ]
+     ]
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": [
+      [
+       "<root>/dl/a.mkv",
+       1,
+       0,
+       1001.0,
+       false
+      ],
+      [
+       "<root>/dl/b.mkv",
+       1,
+       0,
+       1001.0,
+       false
+      ]
+     ]
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": [
+      [
+       "<root>/dl/a.mkv",
+       1,
+       0,
+       1001.0,
+       false
+      ],
+      [
+       "<root>/dl/b.mkv",
+       1,
+       0,
+       1001.0,
+       false
+      ]
+     ]
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": [
+      [
+       "<root>/dl/a.mkv",
+       1,
+       0,
+       1001.0,
+       false
+      ],
+      [
+       "<root>/dl/b.mkv",
+       1,
+       0,
+       1001.0,
+       false
+      ]
+     ]
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": [
+      [
+       "<root>/dl/a.mkv",
+       1,
+       0,
+       1001.0,
+       false
+      ],
+      [
+       "<root>/dl/b.mkv",
+       1,
+       0,
+       1001.0,
+       false
+      ]
+     ]
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": [
+      [
+       "<root>/dl/a.mkv",
+       1,
+       1,
+       1002.0,
+       false
+      ],
+      [
+       "<root>/dl/b.mkv",
+       1,
+       1,
+       1002.0,
+       false
+      ]
+     ]
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": [
+      [
+       "<root>/dl/a.mkv",
+       1,
+       1,
+       1002.0,
+       false
+      ],
+      [
+       "<root>/dl/b.mkv",
+       1,
+       1,
+       1002.0,
+       false
+      ]
+     ]
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": [
+      [
+       "<root>/dl/a.mkv",
+       1,
+       1,
+       1002.0,
+       false
+      ],
+      [
+       "<root>/dl/b.mkv",
+       1,
+       1,
+       1002.0,
+       false
+      ]
+     ]
+    },
+    {
+     "events": [
+      [
+       "handler",
+       1,
+       "<root>/dl/a.mkv",
+       false,
+       "新增",
+       "<root>/dl/a.mkv",
+       10
+      ]
+     ],
+     "rescans": [],
+     "stability": [
+      [
+       "<root>/dl/b.mkv",
+       1,
+       0,
+       1003.0,
+       false
+      ]
+     ]
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": [
+      [
+       "<root>/dl/b.mkv",
+       1,
+       0,
+       1003.0,
+       false
+      ]
+     ]
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": [
+      [
+       "<root>/dl/b.mkv",
+       1,
+       1,
+       1004.0,
+       false
+      ]
+     ]
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": [
+      [
+       "<root>/dl/b.mkv",
+       1,
+       1,
+       1004.0,
+       false
+      ]
+     ]
+    },
+    {
+     "events": [
+      [
+       "handler",
+       1,
+       "<root>/dl/b.mkv",
+       false,
+       "新增",
+       "<root>/dl/b.mkv",
+       11
+      ]
+     ],
+     "rescans": [],
+     "stability": []
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": []
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": [
+      [
+       "<root>/dl/c.mkv",
+       2,
+       0,
+       1005.0,
+       false
+      ]
+     ]
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": [
+      [
+       "<root>/dl/c.mkv",
+       1,
+       0,
+       1005.0,
+       false
+      ]
+     ]
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": [
+      [
+       "<root>/dl/c.mkv",
+       1,
+       0,
+       1005.0,
+       false
+      ]
+     ]
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": [
+      [
+       "<root>/dl/c.mkv",
+       1,
+       0,
+       1005.0,
+       false
+      ]
+     ]
+    },
+    {
+     "events": [
+      [
+       "unreadable",
+       "<root>/dl/c.mkv"
+      ]
+     ],
+     "rescans": [],
+     "stability": []
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": []
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": [
+      [
+       "<root>/dl/d.mkv",
+       1,
+       0,
+       1006.0,
+       false
+      ]
+     ]
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": [
+      [
+       "<root>/dl/d.mkv",
+       1,
+       0,
+       1006.0,
+       false
+      ]
+     ]
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": [
+      [
+       "<root>/dl/d.mkv",
+       1,
+       0,
+       1006.0,
+       false
+      ]
+     ]
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": [
+      [
+       "<root>/dl/d.mkv",
+       1,
+       0,
+       1006.0,
+       false
+      ]
+     ]
+    },
+    {
+     "events": [
+      [
+       "unreadable",
+       "<root>/dl/d.mkv"
+      ]
+     ],
+     "rescans": [],
+     "stability": []
+    }
+   ],
+   "steps": [
+    {
+     "mtime_ns": 1000000000000000000,
+     "op": "write",
+     "path": "dl/a.mkv",
+     "size": 10
+    },
+    {
+     "mtime_ns": 1000000000000000000,
+     "op": "write",
+     "path": "dl/b.mkv",
+     "size": 10
+    },
+    {
+     "changes": [
+      [
+       1,
+       "dl/a.mkv"
+      ],
+      [
+       1,
+       "dl/b.mkv"
+      ]
+     ],
+     "op": "changes"
+    },
+    {
+     "changes": [
+      [
+       2,
+       "dl/a.mkv"
+      ]
+     ],
+     "op": "changes"
+    },
+    {
+     "op": "advance",
+     "seconds": 0.5
+    },
+    {
+     "op": "stability"
+    },
+    {
+     "op": "advance",
+     "seconds": 0.5
+    },
+    {
+     "op": "stability"
+    },
+    {
+     "mtime_ns": 1000000000000000000,
+     "op": "write",
+     "path": "dl/b.mkv",
+     "size": 11
+    },
+    {
+     "op": "advance",
+     "seconds": 1
+    },
+    {
+     "op": "stability"
+    },
+    {
+     "op": "advance",
+     "seconds": 1
+    },
+    {
+     "op": "stability"
+    },
+    {
+     "op": "advance",
+     "seconds": 1
+    },
+    {
+     "op": "stability"
+    },
+    {
+     "mtime_ns": 1000000000000000000,
+     "op": "write",
+     "path": "dl/c.mkv",
+     "size": 1
+    },
+    {
+     "changes": [
+      [
+       2,
+       "dl/c.mkv"
+      ]
+     ],
+     "op": "changes"
+    },
+    {
+     "changes": [
+      [
+       1,
+       "dl/c.mkv"
+      ]
+     ],
+     "op": "changes"
+    },
+    {
+     "op": "remove",
+     "path": "dl/c.mkv"
+    },
+    {
+     "op": "advance",
+     "seconds": 1
+    },
+    {
+     "op": "stability"
+    },
+    {
+     "mtime_ns": 1000000000000000000,
+     "op": "write",
+     "path": "dl/d.mkv",
+     "size": 1
+    },
+    {
+     "changes": [
+      [
+       1,
+       "dl/d.mkv"
+      ]
+     ],
+     "op": "changes"
+    },
+    {
+     "op": "remove",
+     "path": "dl/d.mkv"
+    },
+    {
+     "op": "mkdir",
+     "path": "dl/d.mkv"
+    },
+    {
+     "op": "advance",
+     "seconds": 1
+    },
+    {
+     "op": "stability"
+    }
+   ],
+   "threaded": true,
+   "tree": [
+    [
+     "dl",
+     "dir"
+    ],
+    [
+     "dl/a.mkv",
+     10
+    ],
+    [
+     "dl/b.mkv",
+     11
+    ],
+    [
+     "dl/d.mkv",
+     "dir"
+    ]
+   ]
+  },
+  {
+   "name": "unstable_warning",
+   "results": [
+    {
+     "events": [],
+     "rescans": [],
+     "stability": []
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": [
+      [
+       "<root>/grow.mkv",
+       1,
+       0,
+       1001.0,
+       false
+      ]
+     ]
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": [
+      [
+       "<root>/grow.mkv",
+       1,
+       0,
+       1001.0,
+       false
+      ]
+     ]
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": [
+      [
+       "<root>/grow.mkv",
+       1,
+       1,
+       1002.0,
+       false
+      ]
+     ]
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": [
+      [
+       "<root>/grow.mkv",
+       1,
+       1,
+       1002.0,
+       false
+      ]
+     ]
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": [
+      [
+       "<root>/grow.mkv",
+       1,
+       1,
+       1002.0,
+       false
+      ]
+     ]
+    },
+    {
+     "events": [
+      [
+       "unstable",
+       "<root>/grow.mkv"
+      ]
+     ],
+     "rescans": [],
+     "stability": [
+      [
+       "<root>/grow.mkv",
+       1,
+       0,
+       2801.0,
+       true
+      ]
+     ]
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": [
+      [
+       "<root>/grow.mkv",
+       1,
+       0,
+       2801.0,
+       true
+      ]
+     ]
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": [
+      [
+       "<root>/grow.mkv",
+       1,
+       0,
+       2801.0,
+       true
+      ]
+     ]
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": [
+      [
+       "<root>/grow.mkv",
+       1,
+       0,
+       2802.0,
+       true
+      ]
+     ]
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": [
+      [
+       "<root>/grow.mkv",
+       1,
+       0,
+       2802.0,
+       true
+      ]
+     ]
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": [
+      [
+       "<root>/grow.mkv",
+       1,
+       0,
+       2802.0,
+       true
+      ]
+     ]
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": [
+      [
+       "<root>/grow.mkv",
+       1,
+       0,
+       2803.0,
+       true
+      ]
+     ]
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": [
+      [
+       "<root>/grow.mkv",
+       1,
+       0,
+       2803.0,
+       true
+      ]
+     ]
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": [
+      [
+       "<root>/grow.mkv",
+       1,
+       1,
+       2804.0,
+       true
+      ]
+     ]
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": [
+      [
+       "<root>/grow.mkv",
+       1,
+       1,
+       2804.0,
+       true
+      ]
+     ]
+    },
+    {
+     "events": [
+      [
+       "stable",
+       "<root>/grow.mkv"
+      ],
+      [
+       "handler",
+       1,
+       "<root>/grow.mkv",
+       false,
+       "新增",
+       "<root>/grow.mkv",
+       4
+      ]
+     ],
+     "rescans": [],
+     "stability": []
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": []
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": [
+      [
+       "<root>/tmp.mkv",
+       1,
+       0,
+       2805.0,
+       false
+      ]
+     ]
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": [
+      [
+       "<root>/tmp.mkv",
+       1,
+       0,
+       2805.0,
+       false
+      ]
+     ]
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": [
+      [
+       "<root>/tmp.mkv",
+       1,
+       0,
+       2805.0,
+       false
+      ]
+     ]
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": []
+    },
+    {
+     "events": [],
+     "rescans": [],
+     "stability": []
+    }
+   ],
+   "steps": [
+    {
+     "mtime_ns": 1000000000000000000,
+     "op": "write",
+     "path": "grow.mkv",
+     "size": 1
+    },
+    {
+     "changes": [
+      [
+       1,
+       "grow.mkv"
+      ]
+     ],
+     "op": "changes"
+    },
+    {
+     "op": "advance",
+     "seconds": 1
+    },
+    {
+     "op": "stability"
+    },
+    {
+     "mtime_ns": 1000000000000000000,
+     "op": "write",
+     "path": "grow.mkv",
+     "size": 2
+    },
+    {
+     "op": "advance",
+     "seconds": 1799
+    },
+    {
+     "op": "stability"
+    },
+    {
+     "mtime_ns": 1000000000000000000,
+     "op": "write",
+     "path": "grow.mkv",
+     "size": 3
+    },
+    {
+     "op": "advance",
+     "seconds": 1
+    },
+    {
+     "op": "stability"
+    },
+    {
+     "mtime_ns": 1000000001000000000,
+     "op": "write",
+     "path": "grow.mkv",
+     "size": 4
+    },
+    {
+     "op": "advance",
+     "seconds": 1
+    },
+    {
+     "op": "stability"
+    },
+    {
+     "op": "advance",
+     "seconds": 1
+    },
+    {
+     "op": "stability"
+    },
+    {
+     "op": "advance",
+     "seconds": 1
+    },
+    {
+     "op": "stability"
+    },
+    {
+     "mtime_ns": 1000000000000000000,
+     "op": "write",
+     "path": "tmp.mkv",
+     "size": 1
+    },
+    {
+     "changes": [
+      [
+       1,
+       "tmp.mkv"
+      ]
+     ],
+     "op": "changes"
+    },
+    {
+     "DOWNLOAD_TMPEXT": [
+      ".MKV"
+     ],
+     "op": "settings"
+    },
+    {
+     "op": "advance",
+     "seconds": 1
+    },
+    {
+     "op": "stability"
+    },
+    {
+     "changes": [
+      [
+       1,
+       "tmp.mkv"
+      ]
+     ],
+     "op": "changes"
+    }
+   ],
+   "threaded": true,
+   "tree": [
+    [
+     "grow.mkv",
+     4
+    ],
+    [
+     "tmp.mkv",
+     1
+    ]
+   ]
+  }
+ ]
+}

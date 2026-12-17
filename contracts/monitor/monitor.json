@@ -1,0 +1,2670 @@
+{
+ "meta": {
+  "generator": "scripts/export_monitor_contract.py",
+  "git": {
+   "dirty": false,
+   "sha": "4a7a36160caf57d18629f8bf086338598bc56e84"
+  },
+  "packages": {
+   "apscheduler": "3.11.3"
+  },
+  "python": "3.14.11",
+  "scenarios": 5,
+  "steps": 58
+ },
+ "recovery_timeout": 0.5,
+ "scenarios": [
+  {
+   "directories": [
+    {
+     "download_path": "<root>/dl/movies",
+     "library_path": "/lib/movies",
+     "media_type": "电影",
+     "monitor_type": "monitor",
+     "name": "movies",
+     "priority": 2
+    },
+    {
+     "download_path": "<root>/dl/movies",
+     "library_path": "/lib/other",
+     "monitor_type": "monitor",
+     "name": "dup"
+    },
+    {
+     "download_path": "<root>/dl/compat",
+     "library_path": "/lib/c",
+     "monitor_mode": "compatibility",
+     "monitor_type": "monitor",
+     "name": "compat",
+     "priority": 1
+    },
+    {
+     "download_path": "<root>/dl/nested",
+     "library_path": "<root>/dl/nested/lib",
+     "monitor_type": "monitor",
+     "name": "nested"
+    },
+    {
+     "download_path": "<root>/dl/n2",
+     "library_path": "<root>/dl/n2/lib",
+     "library_storage": "u115",
+     "monitor_type": "monitor",
+     "name": "nested_other_storage"
+    },
+    {
+     "download_path": "<root>/dl/nolib",
+     "monitor_type": "monitor",
+     "name": "no_library"
+    },
+    {
+     "download_path": "<root>/dl/x",
+     "library_path": "/lib/x",
+     "monitor_type": "downloader",
+     "name": "downloader"
+    },
+    {
+     "download_path": "/115/a",
+     "library_path": "/lib/a",
+     "monitor_type": "monitor",
+     "name": "remote1",
+     "storage": "u115"
+    },
+    {
+     "download_path": "/115/b",
+     "library_path": "/lib/b",
+     "monitor_type": "monitor",
+     "name": "remote2",
+     "storage": "u115"
+    },
+    {
+     "download_path": "/al",
+     "library_path": "/al/lib",
+     "library_storage": "alist",
+     "monitor_type": "monitor",
+     "name": "remote3",
+     "storage": "alist-main"
+    },
+    {
+     "download_path": "<root>/net",
+     "library_path": "/lib/n",
+     "monitor_type": "monitor",
+     "name": "network"
+    },
+    {
+     "download_path": "<root>/dl/fail",
+     "library_path": "/lib/f",
+     "monitor_type": "monitor",
+     "name": "failing"
+    }
+   ],
+   "name": "startup_plan",
+   "network": [
+    "<root>/net"
+   ],
+   "now": 1700000500.0,
+   "results": [
+    {
+     "alerted": [
+      [
+       "<root>/dl/fail",
+       "fault"
+      ]
+     ],
+     "isolated": [],
+     "jobs": [
+      [
+       "monitor_storage-8e3066cec5195687be28fc5f90bb2cbe",
+       900
+      ],
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [
+      [
+       "目录监控",
+       "<root>/dl/nested/lib 是监控目录 <root>/dl/nested 的子目录，无法监控"
+      ],
+      [
+       "目录监控",
+       "/al/lib 是监控目录 /al 的子目录，无法监控"
+      ],
+      [
+       "目录监控",
+       "启动本地目录监控失败: <root>/dl/fail\n错误: inotify watch limit reached\n将自动退避重试"
+      ]
+     ],
+     "op": "init",
+     "pending": [],
+     "pending_locals": [
+      [
+       "<root>/dl/fail",
+       "fast",
+       0,
+       0
+      ]
+     ],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": true,
+     "retired": 0,
+     "snapshots": [],
+     "starts": [
+      [
+       "<root>/dl/movies",
+       null,
+       300
+      ],
+      [
+       "<root>/dl/n2",
+       null,
+       300
+      ],
+      [
+       "<root>/net",
+       true,
+       5000
+      ],
+      [
+       "<root>/dl/fail",
+       null,
+       300
+      ],
+      [
+       "<root>/dl/compat",
+       true,
+       300
+      ]
+     ],
+     "stops": [],
+     "transfers": [],
+     "watchers": [
+      "<root>/dl/movies",
+      "<root>/dl/n2",
+      "<root>/net",
+      "<root>/dl/compat"
+     ]
+    },
+    {
+     "alerted": [
+      [
+       "<root>/dl/fail",
+       "fault"
+      ]
+     ],
+     "isolated": [],
+     "jobs": [
+      [
+       "monitor_storage-8e3066cec5195687be28fc5f90bb2cbe",
+       300
+      ],
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [],
+     "op": "poll",
+     "pending": [],
+     "pending_locals": [
+      [
+       "<root>/dl/fail",
+       "fast",
+       0,
+       0
+      ]
+     ],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": null,
+     "retired": 0,
+     "snapshots": [
+      [
+       "storage-8e3066cec5195687be28fc5f90bb2cbe",
+       "/115/a",
+       1
+      ],
+      [
+       "storage-8e3066cec5195687be28fc5f90bb2cbe",
+       "/115/b",
+       1
+      ]
+     ],
+     "starts": [],
+     "stops": [],
+     "transfers": [
+      {
+       "fileitem": {
+        "basename": "1",
+        "extension": "mkv",
+        "fileid": null,
+        "modify_time": 5.0,
+        "name": "1.mkv",
+        "path": "/115/a/1.mkv",
+        "size": 1,
+        "storage": "storage-8e3066cec5195687be28fc5f90bb2cbe",
+        "type": "file"
+       },
+       "mtype": null
+      }
+     ],
+     "watchers": [
+      "<root>/dl/movies",
+      "<root>/dl/n2",
+      "<root>/net",
+      "<root>/dl/compat"
+     ]
+    },
+    {
+     "alerted": [
+      [
+       "<root>/dl/fail",
+       "fault"
+      ]
+     ],
+     "isolated": [],
+     "jobs": [
+      [
+       "monitor_storage-8e3066cec5195687be28fc5f90bb2cbe",
+       300
+      ],
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [],
+     "op": "poll",
+     "pending": [],
+     "pending_locals": [
+      [
+       "<root>/dl/fail",
+       "fast",
+       0,
+       0
+      ]
+     ],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": null,
+     "retired": 0,
+     "snapshots": [
+      [
+       "storage-8e3066cec5195687be28fc5f90bb2cbe",
+       "/115/a",
+       5
+      ],
+      [
+       "storage-8e3066cec5195687be28fc5f90bb2cbe",
+       "/115/b",
+       5
+      ]
+     ],
+     "starts": [],
+     "stops": [],
+     "transfers": [
+      {
+       "fileitem": {
+        "basename": "2",
+        "extension": "mkv",
+        "fileid": null,
+        "modify_time": 6.0,
+        "name": "2.mkv",
+        "path": "/115/a/2.mkv",
+        "size": 2,
+        "storage": "storage-8e3066cec5195687be28fc5f90bb2cbe",
+        "type": "file"
+       },
+       "mtype": null
+      }
+     ],
+     "watchers": [
+      "<root>/dl/movies",
+      "<root>/dl/n2",
+      "<root>/net",
+      "<root>/dl/compat"
+     ]
+    },
+    {
+     "alerted": [],
+     "isolated": [],
+     "jobs": [],
+     "messages": [],
+     "op": "stop",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": true,
+     "retired": 0,
+     "snapshots": [],
+     "starts": [],
+     "stops": [
+      "<root>/dl/movies",
+      "<root>/dl/n2",
+      "<root>/net",
+      "<root>/dl/compat",
+      "<root>/dl/movies",
+      "<root>/dl/n2",
+      "<root>/net",
+      "<root>/dl/compat"
+     ],
+     "transfers": [],
+     "watchers": []
+    }
+   ],
+   "settings": {
+    "MONITOR_POLL_DELAY_NETWORK": 0
+   },
+   "snapshots": {
+    "alist-main_snapshot": "{\"version\": 1, \"file_count\": 5000, \"snapshot\": {}}",
+    "u115_snapshot": "{\"version\": 2, \"timestamp\": 1, \"file_count\": 600, \"snapshot\": {}}"
+   },
+   "start": {
+    "<root>/dl/fail": [
+     "oserror:inotify watch limit reached"
+    ]
+   },
+   "steps": [
+    {
+     "answers": [
+      {
+       "/115/a/1.mkv": {
+        "modify_time": 5,
+        "size": 1
+       }
+      },
+      {}
+     ],
+     "op": "poll",
+     "paths": [
+      "/115/a",
+      "/115/b"
+     ],
+     "storage": "u115"
+    },
+    {
+     "answers": [
+      {
+       "/115/a/1.mkv": {
+        "modify_time": 5,
+        "size": 1
+       },
+       "/115/a/2.mkv": {
+        "modify_time": 6,
+        "size": 2
+       }
+      },
+      {}
+     ],
+     "op": "poll",
+     "paths": [
+      "/115/a",
+      "/115/b"
+     ],
+     "storage": "u115"
+    },
+    {
+     "op": "stop"
+    }
+   ],
+   "storages": [
+    {
+     "config": {},
+     "name": "115 网盘",
+     "type": "u115"
+    },
+    {
+     "config": {},
+     "id": "alist-main",
+     "name": "OpenList",
+     "type": "alist"
+    }
+   ]
+  },
+  {
+   "directories": [],
+   "name": "empty_config",
+   "now": 1700000500.0,
+   "results": [
+    {
+     "alerted": [],
+     "isolated": [],
+     "jobs": [],
+     "messages": [],
+     "op": "init",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": true,
+     "retired": 0,
+     "snapshots": [],
+     "starts": [],
+     "stops": [],
+     "transfers": [],
+     "watchers": []
+    },
+    {
+     "alerted": [],
+     "isolated": [],
+     "jobs": [],
+     "messages": [],
+     "op": "watchdog",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": null,
+     "retired": 0,
+     "snapshots": [],
+     "starts": [],
+     "stops": [],
+     "transfers": [],
+     "watchers": []
+    },
+    {
+     "alerted": [],
+     "isolated": [],
+     "jobs": [],
+     "messages": [],
+     "op": "stop",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": true,
+     "retired": 0,
+     "snapshots": [],
+     "starts": [],
+     "stops": [],
+     "transfers": [],
+     "watchers": []
+    }
+   ],
+   "steps": [
+    {
+     "op": "watchdog"
+    },
+    {
+     "op": "stop"
+    }
+   ]
+  },
+  {
+   "directories": [
+    {
+     "download_path": "<root>/a",
+     "library_path": "/lib",
+     "monitor_type": "monitor",
+     "name": "a"
+    },
+    {
+     "download_path": "<root>/b",
+     "library_path": "/lib",
+     "monitor_mode": "compatibility",
+     "monitor_type": "monitor",
+     "name": "b"
+    }
+   ],
+   "files": [
+    [
+     "a/old.mkv",
+     1,
+     1600000000
+    ],
+    [
+     "a/new.mkv",
+     2,
+     1700000000
+    ],
+    [
+     "a/sub/mid.srt",
+     3,
+     1650000000
+    ],
+    [
+     "a/skip.txt",
+     4,
+     1700000000
+    ],
+    [
+     "a/dl.part",
+     5,
+     1700000000
+    ],
+    [
+     "b/x.mkv",
+     6,
+     1690000000
+    ]
+   ],
+   "name": "watchdog_lifecycle",
+   "now": 1700000500.0,
+   "results": [
+    {
+     "alerted": [],
+     "isolated": [],
+     "jobs": [
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [],
+     "op": "init",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": true,
+     "retired": 0,
+     "snapshots": [],
+     "starts": [
+      [
+       "<root>/a",
+       null,
+       300
+      ],
+      [
+       "<root>/b",
+       true,
+       300
+      ]
+     ],
+     "stops": [],
+     "transfers": [],
+     "watchers": [
+      "<root>/a",
+      "<root>/b"
+     ]
+    },
+    {
+     "alerted": [],
+     "isolated": [],
+     "jobs": [
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [],
+     "op": "watchdog",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": null,
+     "retired": 0,
+     "snapshots": [],
+     "starts": [],
+     "stops": [],
+     "transfers": [],
+     "watchers": [
+      "<root>/a",
+      "<root>/b"
+     ]
+    },
+    {
+     "alerted": [],
+     "isolated": [],
+     "jobs": [
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [],
+     "op": "watcher",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": null,
+     "retired": 0,
+     "snapshots": [],
+     "starts": [],
+     "stops": [],
+     "transfers": [],
+     "watchers": [
+      "<root>/a",
+      "<root>/b"
+     ]
+    },
+    {
+     "alerted": [
+      [
+       "<root>/a",
+       "fault"
+      ]
+     ],
+     "isolated": [],
+     "jobs": [
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [
+      [
+       "目录监控",
+       "目录监控发生错误并已自动重启（累计 2 次）: <root>/a"
+      ]
+     ],
+     "op": "watchdog",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": null,
+     "retired": 0,
+     "snapshots": [],
+     "starts": [],
+     "stops": [],
+     "transfers": [
+      {
+       "fileitem": {
+        "basename": "new",
+        "extension": "mkv",
+        "fileid": null,
+        "modify_time": 1700000000.0,
+        "name": "new.mkv",
+        "path": "<root>/a/new.mkv",
+        "size": 2,
+        "storage": "local",
+        "type": "file"
+       },
+       "mtype": null
+      },
+      {
+       "fileitem": {
+        "basename": "mid",
+        "extension": "srt",
+        "fileid": null,
+        "modify_time": 1650000000.0,
+        "name": "mid.srt",
+        "path": "<root>/a/sub/mid.srt",
+        "size": 3,
+        "storage": "local",
+        "type": "file"
+       },
+       "mtype": null
+      },
+      {
+       "fileitem": {
+        "basename": "old",
+        "extension": "mkv",
+        "fileid": null,
+        "modify_time": 1600000000.0,
+        "name": "old.mkv",
+        "path": "<root>/a/old.mkv",
+        "size": 1,
+        "storage": "local",
+        "type": "file"
+       },
+       "mtype": null
+      }
+     ],
+     "watchers": [
+      "<root>/a",
+      "<root>/b"
+     ]
+    },
+    {
+     "alerted": [
+      [
+       "<root>/a",
+       "fault"
+      ]
+     ],
+     "isolated": [],
+     "jobs": [
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [],
+     "op": "watchdog",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": null,
+     "retired": 0,
+     "snapshots": [],
+     "starts": [],
+     "stops": [],
+     "transfers": [],
+     "watchers": [
+      "<root>/a",
+      "<root>/b"
+     ]
+    },
+    {
+     "alerted": [
+      [
+       "<root>/a",
+       "fault"
+      ]
+     ],
+     "isolated": [],
+     "jobs": [
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [],
+     "op": "watchdog",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": null,
+     "retired": 0,
+     "snapshots": [],
+     "starts": [],
+     "stops": [],
+     "transfers": [],
+     "watchers": [
+      "<root>/a",
+      "<root>/b"
+     ]
+    },
+    {
+     "alerted": [
+      [
+       "<root>/a",
+       "fault"
+      ]
+     ],
+     "isolated": [],
+     "jobs": [
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [],
+     "op": "watchdog",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": null,
+     "retired": 0,
+     "snapshots": [],
+     "starts": [],
+     "stops": [],
+     "transfers": [],
+     "watchers": [
+      "<root>/a",
+      "<root>/b"
+     ]
+    },
+    {
+     "alerted": [
+      [
+       "<root>/a",
+       "fault"
+      ]
+     ],
+     "isolated": [],
+     "jobs": [
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [],
+     "op": "watchdog",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": null,
+     "retired": 0,
+     "snapshots": [],
+     "starts": [],
+     "stops": [],
+     "transfers": [],
+     "watchers": [
+      "<root>/a",
+      "<root>/b"
+     ]
+    },
+    {
+     "alerted": [],
+     "isolated": [],
+     "jobs": [
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [
+      [
+       "目录监控",
+       "目录监控已恢复正常: <root>/a"
+      ]
+     ],
+     "op": "watchdog",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": null,
+     "retired": 0,
+     "snapshots": [],
+     "starts": [],
+     "stops": [],
+     "transfers": [],
+     "watchers": [
+      "<root>/a",
+      "<root>/b"
+     ]
+    },
+    {
+     "alerted": [],
+     "isolated": [],
+     "jobs": [
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [],
+     "op": "watchdog",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": null,
+     "retired": 0,
+     "snapshots": [],
+     "starts": [],
+     "stops": [],
+     "transfers": [],
+     "watchers": [
+      "<root>/a",
+      "<root>/b"
+     ]
+    },
+    {
+     "alerted": [],
+     "isolated": [],
+     "jobs": [
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [],
+     "op": "watcher",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": null,
+     "retired": 0,
+     "snapshots": [],
+     "starts": [],
+     "stops": [],
+     "transfers": [],
+     "watchers": [
+      "<root>/a",
+      "<root>/b"
+     ]
+    },
+    {
+     "alerted": [],
+     "isolated": [],
+     "jobs": [
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [
+      [
+       "目录监控",
+       "目录监控异常: <root>/b\n原因: 监控循环超过 600 秒无任何活动，判定为静默失效\n正在自动重建监控"
+      ],
+      [
+       "目录监控",
+       "目录监控已自动恢复: <root>/b"
+      ]
+     ],
+     "op": "watchdog",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": null,
+     "retired": 1,
+     "snapshots": [],
+     "starts": [
+      [
+       "<root>/b",
+       true,
+       300
+      ]
+     ],
+     "stops": [
+      "<root>/b"
+     ],
+     "transfers": [
+      {
+       "fileitem": {
+        "basename": "x",
+        "extension": "mkv",
+        "fileid": null,
+        "modify_time": 1690000000.0,
+        "name": "x.mkv",
+        "path": "<root>/b/x.mkv",
+        "size": 6,
+        "storage": "local",
+        "type": "file"
+       },
+       "mtype": null
+      }
+     ],
+     "watchers": [
+      "<root>/a",
+      "<root>/b"
+     ]
+    },
+    {
+     "alerted": [],
+     "isolated": [],
+     "jobs": [
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [],
+     "op": "watcher",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": null,
+     "retired": 1,
+     "snapshots": [],
+     "starts": [],
+     "stops": [],
+     "transfers": [],
+     "watchers": [
+      "<root>/a",
+      "<root>/b"
+     ]
+    },
+    {
+     "alerted": [],
+     "isolated": [],
+     "jobs": [
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [
+      [
+       "目录监控",
+       "目录监控异常: <root>/b\n原因: 监控线程已退出\n正在自动重建监控"
+      ],
+      [
+       "目录监控",
+       "目录监控已自动恢复: <root>/b"
+      ]
+     ],
+     "op": "watchdog",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": null,
+     "retired": 1,
+     "snapshots": [],
+     "starts": [
+      [
+       "<root>/b",
+       true,
+       300
+      ]
+     ],
+     "stops": [
+      "<root>/b"
+     ],
+     "transfers": [],
+     "watchers": [
+      "<root>/a",
+      "<root>/b"
+     ]
+    },
+    {
+     "alerted": [],
+     "isolated": [],
+     "jobs": [
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [],
+     "op": "watcher",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": null,
+     "retired": 1,
+     "snapshots": [],
+     "starts": [],
+     "stops": [],
+     "transfers": [],
+     "watchers": [
+      "<root>/a",
+      "<root>/b"
+     ]
+    },
+    {
+     "alerted": [],
+     "isolated": [],
+     "jobs": [
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [],
+     "op": "start_script",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": null,
+     "retired": 1,
+     "snapshots": [],
+     "starts": [],
+     "stops": [],
+     "transfers": [],
+     "watchers": [
+      "<root>/a",
+      "<root>/b"
+     ]
+    },
+    {
+     "alerted": [
+      [
+       "<root>/a",
+       "fault"
+      ]
+     ],
+     "isolated": [],
+     "jobs": [
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [
+      [
+       "目录监控",
+       "目录监控异常: <root>/a\n原因: 监控线程已退出\n正在自动重建监控"
+      ]
+     ],
+     "op": "watchdog",
+     "pending": [],
+     "pending_locals": [
+      [
+       "<root>/a",
+       "fast",
+       1,
+       1
+      ]
+     ],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": null,
+     "retired": 1,
+     "snapshots": [],
+     "starts": [
+      [
+       "<root>/a",
+       null,
+       300
+      ],
+      [
+       "<root>/a",
+       null,
+       300
+      ]
+     ],
+     "stops": [
+      "<root>/a"
+     ],
+     "transfers": [],
+     "watchers": [
+      "<root>/b"
+     ]
+    },
+    {
+     "alerted": [
+      [
+       "<root>/a",
+       "fault"
+      ]
+     ],
+     "isolated": [],
+     "jobs": [
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [],
+     "op": "start_script",
+     "pending": [],
+     "pending_locals": [
+      [
+       "<root>/a",
+       "fast",
+       1,
+       1
+      ]
+     ],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": null,
+     "retired": 1,
+     "snapshots": [],
+     "starts": [],
+     "stops": [],
+     "transfers": [],
+     "watchers": [
+      "<root>/b"
+     ]
+    },
+    {
+     "alerted": [
+      [
+       "<root>/a",
+       "fault"
+      ]
+     ],
+     "isolated": [],
+     "jobs": [
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [],
+     "op": "watchdog",
+     "pending": [],
+     "pending_locals": [
+      [
+       "<root>/a",
+       "fast",
+       1,
+       0
+      ]
+     ],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": null,
+     "retired": 1,
+     "snapshots": [],
+     "starts": [],
+     "stops": [],
+     "transfers": [],
+     "watchers": [
+      "<root>/b"
+     ]
+    },
+    {
+     "alerted": [
+      [
+       "<root>/a",
+       "fault"
+      ]
+     ],
+     "isolated": [],
+     "jobs": [
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [],
+     "op": "watchdog",
+     "pending": [],
+     "pending_locals": [
+      [
+       "<root>/a",
+       "fast",
+       2,
+       2
+      ]
+     ],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": null,
+     "retired": 1,
+     "snapshots": [],
+     "starts": [
+      [
+       "<root>/a",
+       null,
+       300
+      ]
+     ],
+     "stops": [],
+     "transfers": [],
+     "watchers": [
+      "<root>/b"
+     ]
+    },
+    {
+     "alerted": [
+      [
+       "<root>/a",
+       "fault"
+      ]
+     ],
+     "isolated": [],
+     "jobs": [
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [],
+     "op": "watchdog",
+     "pending": [],
+     "pending_locals": [
+      [
+       "<root>/a",
+       "fast",
+       2,
+       1
+      ]
+     ],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": null,
+     "retired": 1,
+     "snapshots": [],
+     "starts": [],
+     "stops": [],
+     "transfers": [],
+     "watchers": [
+      "<root>/b"
+     ]
+    },
+    {
+     "alerted": [
+      [
+       "<root>/a",
+       "fault"
+      ]
+     ],
+     "isolated": [],
+     "jobs": [
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [],
+     "op": "watchdog",
+     "pending": [],
+     "pending_locals": [
+      [
+       "<root>/a",
+       "fast",
+       2,
+       0
+      ]
+     ],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": null,
+     "retired": 1,
+     "snapshots": [],
+     "starts": [],
+     "stops": [],
+     "transfers": [],
+     "watchers": [
+      "<root>/b"
+     ]
+    },
+    {
+     "alerted": [],
+     "isolated": [],
+     "jobs": [
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [
+      [
+       "目录监控",
+       "本地目录监控已恢复: <root>/a [快速模式]"
+      ]
+     ],
+     "op": "watchdog",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": null,
+     "retired": 1,
+     "snapshots": [],
+     "starts": [
+      [
+       "<root>/a",
+       null,
+       300
+      ]
+     ],
+     "stops": [],
+     "transfers": [],
+     "watchers": [
+      "<root>/b",
+      "<root>/a"
+     ]
+    },
+    {
+     "alerted": [],
+     "isolated": [],
+     "jobs": [
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [],
+     "op": "watchdog",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": null,
+     "retired": 1,
+     "snapshots": [],
+     "starts": [],
+     "stops": [],
+     "transfers": [],
+     "watchers": [
+      "<root>/b",
+      "<root>/a"
+     ]
+    },
+    {
+     "alerted": [
+      [
+       "<root>/a/x.mkv",
+       "file_unstable"
+      ]
+     ],
+     "isolated": [],
+     "jobs": [
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [
+      [
+       "目录监控",
+       "目录监控文件长时间未稳定: <root>/a/x.mkv\n文件可能仍在下载或被其他程序写入，自动整理会继续等待；若文件实际已完成，请检查下载器状态、文件锁和挂载连接。"
+      ]
+     ],
+     "op": "event_unstable",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": null,
+     "retired": 1,
+     "snapshots": [],
+     "starts": [],
+     "stops": [],
+     "transfers": [],
+     "watchers": [
+      "<root>/b",
+      "<root>/a"
+     ]
+    },
+    {
+     "alerted": [
+      [
+       "<root>/a/x.mkv",
+       "file_unstable"
+      ]
+     ],
+     "isolated": [],
+     "jobs": [
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [],
+     "op": "event_unstable",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": null,
+     "retired": 1,
+     "snapshots": [],
+     "starts": [],
+     "stops": [],
+     "transfers": [],
+     "watchers": [
+      "<root>/b",
+      "<root>/a"
+     ]
+    },
+    {
+     "alerted": [],
+     "isolated": [],
+     "jobs": [
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [
+      [
+       "目录监控",
+       "目录监控文件已稳定，正在恢复自动整理: <root>/a/x.mkv"
+      ]
+     ],
+     "op": "event_stable",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": null,
+     "retired": 1,
+     "snapshots": [],
+     "starts": [],
+     "stops": [],
+     "transfers": [],
+     "watchers": [
+      "<root>/b",
+      "<root>/a"
+     ]
+    },
+    {
+     "alerted": [],
+     "isolated": [],
+     "jobs": [
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [],
+     "op": "event_stable",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": null,
+     "retired": 1,
+     "snapshots": [],
+     "starts": [],
+     "stops": [],
+     "transfers": [],
+     "watchers": [
+      "<root>/b",
+      "<root>/a"
+     ]
+    },
+    {
+     "alerted": [],
+     "isolated": [],
+     "jobs": [],
+     "messages": [],
+     "op": "stop",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": false,
+     "retired": 1,
+     "snapshots": [],
+     "starts": [],
+     "stops": [
+      "<root>/b",
+      "<root>/a",
+      "<root>/b",
+      "<root>/b",
+      "<root>/a",
+      "<root>/b"
+     ],
+     "transfers": [],
+     "watchers": [
+      "<root>/b",
+      "<root>/a"
+     ]
+    },
+    {
+     "alerted": [],
+     "isolated": [],
+     "jobs": [],
+     "messages": [],
+     "op": "watchdog",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": null,
+     "retired": 1,
+     "snapshots": [],
+     "starts": [],
+     "stops": [],
+     "transfers": [],
+     "watchers": [
+      "<root>/b",
+      "<root>/a"
+     ]
+    },
+    {
+     "alerted": [],
+     "isolated": [],
+     "jobs": [],
+     "messages": [],
+     "op": "unstick",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": null,
+     "retired": 1,
+     "snapshots": [],
+     "starts": [],
+     "stops": [],
+     "transfers": [],
+     "watchers": [
+      "<root>/b",
+      "<root>/a"
+     ]
+    },
+    {
+     "alerted": [],
+     "isolated": [],
+     "jobs": [],
+     "messages": [],
+     "op": "stop",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": true,
+     "retired": 0,
+     "snapshots": [],
+     "starts": [],
+     "stops": [
+      "<root>/b",
+      "<root>/a",
+      "<root>/b",
+      "<root>/b",
+      "<root>/a",
+      "<root>/b"
+     ],
+     "transfers": [],
+     "watchers": []
+    }
+   ],
+   "steps": [
+    {
+     "op": "watchdog"
+    },
+    {
+     "last_activity_time": 1699999000.0,
+     "op": "watcher",
+     "path": "<root>/a",
+     "restart_count": 2
+    },
+    {
+     "op": "watchdog"
+    },
+    {
+     "op": "watchdog"
+    },
+    {
+     "op": "watchdog"
+    },
+    {
+     "op": "watchdog"
+    },
+    {
+     "op": "watchdog"
+    },
+    {
+     "op": "watchdog"
+    },
+    {
+     "op": "watchdog"
+    },
+    {
+     "last_activity_time": 1699990000.0,
+     "op": "watcher",
+     "path": "<root>/b",
+     "stalled": true,
+     "sticky": true
+    },
+    {
+     "op": "watchdog"
+    },
+    {
+     "alive": false,
+     "op": "watcher",
+     "path": "<root>/b"
+    },
+    {
+     "op": "watchdog"
+    },
+    {
+     "alive": false,
+     "op": "watcher",
+     "path": "<root>/a"
+    },
+    {
+     "op": "start_script",
+     "outcomes": [
+      "notfound:监控目录不存在",
+      "notfound:监控目录不存在"
+     ],
+     "path": "<root>/a"
+    },
+    {
+     "op": "watchdog"
+    },
+    {
+     "op": "start_script",
+     "outcomes": [
+      "oserror:permission denied",
+      "ok"
+     ],
+     "path": "<root>/a"
+    },
+    {
+     "op": "watchdog"
+    },
+    {
+     "op": "watchdog"
+    },
+    {
+     "op": "watchdog"
+    },
+    {
+     "op": "watchdog"
+    },
+    {
+     "op": "watchdog"
+    },
+    {
+     "op": "watchdog"
+    },
+    {
+     "op": "event_unstable",
+     "path": "<root>/a/x.mkv"
+    },
+    {
+     "op": "event_unstable",
+     "path": "<root>/a/x.mkv"
+    },
+    {
+     "op": "event_stable",
+     "path": "<root>/a/x.mkv"
+    },
+    {
+     "op": "event_stable",
+     "path": "<root>/a/x.mkv"
+    },
+    {
+     "op": "stop"
+    },
+    {
+     "op": "watchdog"
+    },
+    {
+     "op": "unstick"
+    },
+    {
+     "op": "stop"
+    }
+   ]
+  },
+  {
+   "directories": [
+    {
+     "download_path": "<root>/mnt",
+     "library_path": "/lib",
+     "monitor_type": "monitor",
+     "name": "a"
+    }
+   ],
+   "files": [
+    [
+     "mnt/late.mkv",
+     9,
+     1700000000
+    ]
+   ],
+   "name": "isolation",
+   "now": 1700000500.0,
+   "results": [
+    {
+     "alerted": [],
+     "isolated": [],
+     "jobs": [
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [],
+     "op": "init",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": true,
+     "retired": 0,
+     "snapshots": [],
+     "starts": [
+      [
+       "<root>/mnt",
+       null,
+       300
+      ]
+     ],
+     "stops": [],
+     "transfers": [],
+     "watchers": [
+      "<root>/mnt"
+     ]
+    },
+    {
+     "alerted": [],
+     "isolated": [],
+     "jobs": [
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [],
+     "op": "watcher",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": null,
+     "retired": 0,
+     "snapshots": [],
+     "starts": [],
+     "stops": [],
+     "transfers": [],
+     "watchers": [
+      "<root>/mnt"
+     ]
+    },
+    {
+     "alerted": [],
+     "isolated": [],
+     "jobs": [
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [],
+     "op": "start_script",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": null,
+     "retired": 0,
+     "snapshots": [],
+     "starts": [],
+     "stops": [],
+     "transfers": [],
+     "watchers": [
+      "<root>/mnt"
+     ]
+    },
+    {
+     "alerted": [
+      [
+       "<root>/mnt",
+       "isolated"
+      ]
+     ],
+     "isolated": [
+      [
+       "<root>/mnt",
+       0
+      ]
+     ],
+     "jobs": [
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [
+      [
+       "目录监控",
+       "目录监控异常: <root>/mnt\n原因: 监控线程已退出\n正在自动重建监控"
+      ],
+      [
+       "目录监控",
+       "目录监控挂载无响应: <root>/mnt\n已暂停对该目录的所有访问，正在周期探测挂载，恢复后将自动重建监控并补扫"
+      ]
+     ],
+     "op": "watchdog",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": null,
+     "retired": 0,
+     "snapshots": [],
+     "starts": [
+      [
+       "<root>/mnt",
+       null,
+       300
+      ]
+     ],
+     "stops": [
+      "<root>/mnt"
+     ],
+     "transfers": [],
+     "watchers": [
+      "<root>/mnt"
+     ]
+    },
+    {
+     "alerted": [
+      [
+       "<root>/mnt",
+       "isolated"
+      ]
+     ],
+     "isolated": [
+      [
+       "<root>/mnt",
+       1
+      ]
+     ],
+     "jobs": [
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [],
+     "op": "watchdog",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [],
+     "probes": [
+      "<root>/mnt"
+     ],
+     "result": null,
+     "retired": 0,
+     "snapshots": [],
+     "starts": [],
+     "stops": [],
+     "transfers": [],
+     "watchers": [
+      "<root>/mnt"
+     ]
+    },
+    {
+     "alerted": [
+      [
+       "<root>/mnt",
+       "isolated"
+      ]
+     ],
+     "isolated": [
+      [
+       "<root>/mnt",
+       1
+      ]
+     ],
+     "jobs": [
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [],
+     "op": "probe_script",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": null,
+     "retired": 0,
+     "snapshots": [],
+     "starts": [],
+     "stops": [],
+     "transfers": [],
+     "watchers": [
+      "<root>/mnt"
+     ]
+    },
+    {
+     "alerted": [
+      [
+       "<root>/mnt",
+       "isolated"
+      ]
+     ],
+     "isolated": [
+      [
+       "<root>/mnt",
+       2
+      ]
+     ],
+     "jobs": [
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [],
+     "op": "watchdog",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [],
+     "probes": [
+      "<root>/mnt"
+     ],
+     "result": null,
+     "retired": 0,
+     "snapshots": [],
+     "starts": [],
+     "stops": [],
+     "transfers": [],
+     "watchers": [
+      "<root>/mnt"
+     ]
+    },
+    {
+     "alerted": [
+      [
+       "<root>/mnt",
+       "isolated"
+      ]
+     ],
+     "isolated": [
+      [
+       "<root>/mnt",
+       3
+      ]
+     ],
+     "jobs": [
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [],
+     "op": "watchdog",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [],
+     "probes": [
+      "<root>/mnt"
+     ],
+     "result": null,
+     "retired": 0,
+     "snapshots": [],
+     "starts": [],
+     "stops": [],
+     "transfers": [],
+     "watchers": [
+      "<root>/mnt"
+     ]
+    },
+    {
+     "alerted": [
+      [
+       "<root>/mnt",
+       "isolated"
+      ]
+     ],
+     "isolated": [
+      [
+       "<root>/mnt",
+       3
+      ]
+     ],
+     "jobs": [
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [],
+     "op": "release",
+     "pending": [],
+     "pending_locals": [
+      [
+       "<root>/mnt",
+       "fast",
+       0,
+       0
+      ]
+     ],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": null,
+     "retired": 0,
+     "snapshots": [],
+     "starts": [],
+     "stops": [],
+     "transfers": [],
+     "watchers": []
+    },
+    {
+     "alerted": [
+      [
+       "<root>/mnt",
+       "isolated"
+      ]
+     ],
+     "isolated": [
+      [
+       "<root>/mnt",
+       3
+      ]
+     ],
+     "jobs": [
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [],
+     "op": "probe_script",
+     "pending": [],
+     "pending_locals": [
+      [
+       "<root>/mnt",
+       "fast",
+       0,
+       0
+      ]
+     ],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": null,
+     "retired": 0,
+     "snapshots": [],
+     "starts": [],
+     "stops": [],
+     "transfers": [],
+     "watchers": []
+    },
+    {
+     "alerted": [
+      [
+       "<root>/mnt",
+       "isolated"
+      ]
+     ],
+     "isolated": [
+      [
+       "<root>/mnt",
+       3
+      ]
+     ],
+     "jobs": [
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [],
+     "op": "start_script",
+     "pending": [],
+     "pending_locals": [
+      [
+       "<root>/mnt",
+       "fast",
+       0,
+       0
+      ]
+     ],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": null,
+     "retired": 0,
+     "snapshots": [],
+     "starts": [],
+     "stops": [],
+     "transfers": [],
+     "watchers": []
+    },
+    {
+     "alerted": [],
+     "isolated": [],
+     "jobs": [
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [
+      [
+       "目录监控",
+       "目录监控挂载已恢复响应，正在重建监控: <root>/mnt"
+      ]
+     ],
+     "op": "watchdog",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [
+      "<root>/mnt"
+     ],
+     "probes": [
+      "<root>/mnt"
+     ],
+     "result": null,
+     "retired": 0,
+     "snapshots": [],
+     "starts": [
+      [
+       "<root>/mnt",
+       null,
+       300
+      ]
+     ],
+     "stops": [],
+     "transfers": [],
+     "watchers": [
+      "<root>/mnt"
+     ]
+    },
+    {
+     "alerted": [],
+     "isolated": [],
+     "jobs": [
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [],
+     "op": "watchdog",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": null,
+     "retired": 0,
+     "snapshots": [],
+     "starts": [
+      [
+       "<root>/mnt",
+       null,
+       300
+      ]
+     ],
+     "stops": [
+      "<root>/mnt",
+      "<root>/mnt"
+     ],
+     "transfers": [],
+     "watchers": [
+      "<root>/mnt"
+     ]
+    },
+    {
+     "alerted": [],
+     "isolated": [],
+     "jobs": [
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [],
+     "op": "watchdog",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": null,
+     "retired": 0,
+     "snapshots": [],
+     "starts": [],
+     "stops": [],
+     "transfers": [],
+     "watchers": [
+      "<root>/mnt"
+     ]
+    },
+    {
+     "alerted": [],
+     "isolated": [],
+     "jobs": [],
+     "messages": [],
+     "op": "stop",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": true,
+     "retired": 0,
+     "snapshots": [],
+     "starts": [],
+     "stops": [
+      "<root>/mnt",
+      "<root>/mnt"
+     ],
+     "transfers": [],
+     "watchers": []
+    }
+   ],
+   "steps": [
+    {
+     "alive": false,
+     "last_activity_time": 1699999900.0,
+     "op": "watcher",
+     "path": "<root>/mnt"
+    },
+    {
+     "op": "start_script",
+     "outcomes": [
+      "hang"
+     ],
+     "path": "<root>/mnt"
+    },
+    {
+     "op": "watchdog"
+    },
+    {
+     "op": "watchdog"
+    },
+    {
+     "op": "probe_script",
+     "outcomes": [
+      false,
+      false
+     ]
+    },
+    {
+     "op": "watchdog"
+    },
+    {
+     "op": "watchdog"
+    },
+    {
+     "op": "release"
+    },
+    {
+     "op": "probe_script",
+     "outcomes": [
+      true
+     ]
+    },
+    {
+     "op": "start_script",
+     "outcomes": [
+      "ok"
+     ],
+     "path": "<root>/mnt"
+    },
+    {
+     "op": "watchdog"
+    },
+    {
+     "op": "watchdog"
+    },
+    {
+     "op": "watchdog"
+    },
+    {
+     "op": "stop"
+    }
+   ]
+  },
+  {
+   "directories": [
+    {
+     "download_path": "<root>/w",
+     "library_path": "/lib",
+     "media_type": "电视剧",
+     "monitor_type": "monitor",
+     "name": "a"
+    }
+   ],
+   "files": [
+    [
+     "w/e1.mkv",
+     3,
+     1700000000
+    ]
+   ],
+   "name": "events_and_abandon",
+   "now": 1700000500.0,
+   "results": [
+    {
+     "alerted": [],
+     "isolated": [],
+     "jobs": [
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [],
+     "op": "init",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": true,
+     "retired": 0,
+     "snapshots": [],
+     "starts": [
+      [
+       "<root>/w",
+       null,
+       300
+      ]
+     ],
+     "stops": [],
+     "transfers": [],
+     "watchers": [
+      "<root>/w"
+     ]
+    },
+    {
+     "alerted": [],
+     "isolated": [],
+     "jobs": [
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [],
+     "op": "event",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": null,
+     "retired": 0,
+     "snapshots": [],
+     "starts": [],
+     "stops": [],
+     "transfers": [
+      {
+       "fileitem": {
+        "basename": "e1",
+        "extension": "mkv",
+        "fileid": null,
+        "modify_time": 1700000000.0,
+        "name": "e1.mkv",
+        "path": "<root>/w/e1.mkv",
+        "size": 3,
+        "storage": "local",
+        "type": "file"
+       },
+       "mtype": "电视剧"
+      }
+     ],
+     "watchers": [
+      "<root>/w"
+     ]
+    },
+    {
+     "alerted": [],
+     "isolated": [],
+     "jobs": [
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [],
+     "op": "event",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": null,
+     "retired": 0,
+     "snapshots": [],
+     "starts": [],
+     "stops": [],
+     "transfers": [],
+     "watchers": [
+      "<root>/w"
+     ]
+    },
+    {
+     "alerted": [],
+     "isolated": [],
+     "jobs": [
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [],
+     "op": "event",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": null,
+     "retired": 0,
+     "snapshots": [],
+     "starts": [],
+     "stops": [],
+     "transfers": [
+      {
+       "fileitem": {
+        "basename": "gone",
+        "extension": "mkv",
+        "fileid": null,
+        "modify_time": null,
+        "name": "gone.mkv",
+        "path": "<root>/w/gone.mkv",
+        "size": 3,
+        "storage": "local",
+        "type": "file"
+       },
+       "mtype": "电视剧"
+      }
+     ],
+     "watchers": [
+      "<root>/w"
+     ]
+    },
+    {
+     "alerted": [],
+     "isolated": [],
+     "jobs": [
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [],
+     "op": "event",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": null,
+     "retired": 0,
+     "snapshots": [],
+     "starts": [],
+     "stops": [],
+     "transfers": [],
+     "watchers": [
+      "<root>/w"
+     ]
+    },
+    {
+     "alerted": [],
+     "isolated": [],
+     "jobs": [
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [
+      [
+       "目录监控已暂停单个文件",
+       "文件：<root>/w/bad.mkv\n存储：local\n原因：读取监控事件文件失败连续失败 60 次\n当前状态：已停止自动重试。请修复挂载、数据库或文件访问问题后，从文件管理中手动整理该文件，或重新保存目录监控配置触发补偿扫描。"
+      ]
+     ],
+     "op": "unreadable_many",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": null,
+     "retired": 0,
+     "snapshots": [],
+     "starts": [],
+     "stops": [],
+     "transfers": [],
+     "watchers": [
+      "<root>/w"
+     ]
+    },
+    {
+     "alerted": [],
+     "isolated": [],
+     "jobs": [
+      [
+       "monitor_watchdog",
+       60
+      ]
+     ],
+     "messages": [],
+     "op": "unreadable",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": null,
+     "retired": 0,
+     "snapshots": [],
+     "starts": [],
+     "stops": [],
+     "transfers": [],
+     "watchers": [
+      "<root>/w"
+     ]
+    },
+    {
+     "alerted": [],
+     "isolated": [],
+     "jobs": [],
+     "messages": [],
+     "op": "stop",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": true,
+     "retired": 0,
+     "snapshots": [],
+     "starts": [],
+     "stops": [
+      "<root>/w",
+      "<root>/w"
+     ],
+     "transfers": [],
+     "watchers": []
+    },
+    {
+     "alerted": [],
+     "isolated": [],
+     "jobs": [],
+     "messages": [],
+     "op": "event",
+     "pending": [],
+     "pending_locals": [],
+     "pending_rebuild": [],
+     "probes": [],
+     "result": null,
+     "retired": 0,
+     "snapshots": [],
+     "starts": [],
+     "stops": [],
+     "transfers": [],
+     "watchers": []
+    }
+   ],
+   "steps": [
+    {
+     "op": "event",
+     "path": "<root>/w/e1.mkv",
+     "size": 3
+    },
+    {
+     "directory": true,
+     "op": "event",
+     "path": "<root>/w/e1.mkv",
+     "size": 3
+    },
+    {
+     "op": "event",
+     "path": "<root>/w/gone.mkv",
+     "size": 3
+    },
+    {
+     "op": "event",
+     "path": "<root>/w/x.txt",
+     "size": 3
+    },
+    {
+     "count": 60,
+     "op": "unreadable_many",
+     "path": "<root>/w/bad.mkv"
+    },
+    {
+     "op": "unreadable",
+     "path": "<root>/w/bad.txt"
+    },
+    {
+     "op": "stop"
+    },
+    {
+     "op": "event",
+     "path": "<root>/w/e1.mkv",
+     "size": 3
+    }
+   ]
+  }
+ ]
+}
