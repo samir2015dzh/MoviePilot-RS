@@ -16,7 +16,8 @@
 //! - [`plan`]/[`handler`]：冻结计划视图与本地存储上的执行（复制/移动/链接、覆盖、附加文件、版本清理）；
 //! - [`facts`]/[`settlement`]/[`transferinfo`]：整理历史写入事实、结算命令与 `TransferInfo`；
 //! - [`feedback`]：对外错误文案（`public_error_message`/`_public_transfer_message`，#48 复用）；
-//! - [`executor`]：执行、结算与收口编排，[`executor::SettlementEffects`]（结算事务内附加写入，#48 outbox）与
+//! - [`executor`]：执行、结算与收口编排，[`settlement::SettlementEffects`]（结算事务内附加写入，#48 outbox，
+//!   经 [`settlement::SettlementEventContext`] 取得计划、源文件、整理结果与覆盖裁定以选择主题并生成载荷）与
 //!   [`executor::TransferFollowup`]（结算提交后的通知、AI 接管、刮削与下载器联动，由 #46/#48 与下载器接入）。
 //!
 //! 与 Python 版的有意差异：

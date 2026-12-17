@@ -6,7 +6,8 @@
 //! 幂等返回；事务失败后若回执已由并发调用提交，同样返回该回执。
 //!
 //! 结果事件（outbox `transfer.*`）属于 #48，这里通过 [`SettlementEffects`] 在同一事务内交给调用方
-//! 暂存；未提供时不写事件。
+//! 暂存；未提供时不写事件。选择主题与生成载荷所需的计划、源文件与整理结果由调用方经
+//! [`SettlementEventContext`] 随结算透传（对应 Python `transfer_result` 收到的 `event_payload` 来源）。
 
 use std::future::Future;
 use std::pin::Pin;
@@ -14,11 +15,13 @@ use std::pin::Pin;
 use mp_history::pending::{self, PendingRow};
 use mp_history::receipt::{self, ReceiptAppend, ReceiptRow};
 use mp_history::transfer_history::{self, TransferHistoryRow, TransferHistoryWrite};
+use mp_storage::FileItem;
 use serde_json::Value;
 use sqlx::PgConnection;
 
 use crate::error::{ExecError, ExecResult};
 use crate::model::{ExecutionCheckpoint, ExecutionState, SettlementResult, TerminalState};
+use crate::plan::PlanView;
 use crate::repository::{ExecutionRepository, execution_payload};
 use crate::store::{self, PendingFence};
 use crate::transferinfo::TransferInfo;
@@ -61,6 +64,22 @@ pub struct StagedSettlement {
     pub command: SettlementCommand,
     /// 本次结算结果。
     pub result: SettlementResult,
+    /// 结果事件上下文（调用方未提供时为空）。
+    pub event: Option<SettlementEventContext>,
+}
+
+/// 结果事件上下文：Python `__default_callback` 选择 `transfer.*` 主题与生成
+/// `_transfer_result_payload` 所需的事实（冻结计划提供 meta/mediainfo 与下载器信息）。
+#[derive(Debug, Clone, PartialEq)]
+pub struct SettlementEventContext {
+    /// 冻结计划。
+    pub plan: PlanView,
+    /// 源文件。
+    pub fileitem: FileItem,
+    /// 整理结果。
+    pub transferinfo: TransferInfo,
+    /// 是否为“同源已有成功记录 + 覆盖裁定不覆盖”（Python 不登记结果事件）。
+    pub overwrite_declined: bool,
 }
 
 /// 结算事务内的附加效果（#48 的 outbox 事件）。
@@ -254,18 +273,21 @@ fn settlement_revision(
 
 impl ExecutionRepository {
     /// `transfer_result(settlement=...)`：原子写历史、pending 终态与结算回执。
+    ///
+    /// `event` 原样放入交给 `effects` 的 [`StagedSettlement`]，不参与结算本身。
     pub async fn settle(
         &self,
         command: &SettlementCommand,
         history: &HistoryStage,
         effects: Option<&dyn SettlementEffects>,
+        event: Option<&SettlementEventContext>,
     ) -> ExecResult<SettlementResult> {
         let mut conn = self.pool().acquire().await?;
         if let Some(result) = read_settlement_result(&mut conn, command).await? {
             return Ok(result);
         }
         drop(conn);
-        match self.settle_once(command, history, effects).await {
+        match self.settle_once(command, history, effects, event).await {
             Ok(result) => Ok(result),
             Err(error)
                 if error.is_unique_violation()
@@ -289,6 +311,7 @@ impl ExecutionRepository {
         command: &SettlementCommand,
         history: &HistoryStage,
         effects: Option<&dyn SettlementEffects>,
+        event: Option<&SettlementEventContext>,
     ) -> ExecResult<SettlementResult> {
         let mut tx = self.pool().begin().await?;
         let times = self.times();
@@ -353,6 +376,7 @@ impl ExecutionRepository {
                 history: staged,
                 command: command.clone(),
                 result,
+                event: event.cloned(),
             };
             effects.stage(&mut tx, &staged).await?;
         }

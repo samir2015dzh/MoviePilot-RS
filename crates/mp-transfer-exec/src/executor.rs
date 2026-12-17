@@ -26,7 +26,9 @@ use crate::model::{
 use crate::plan::PlanView;
 use crate::repository::{ExecutionRepository, pending_plan};
 use crate::runner::{FaultHook, RunError, RunResult, StepRunner, inject};
-use crate::settlement::{HistoryStage, SettlementEffects, build_settlement};
+use crate::settlement::{
+    HistoryStage, SettlementEffects, SettlementEventContext, build_settlement,
+};
 use crate::transferinfo::{TransferInfo, fileitem_from_json};
 
 /// 重试预算耗尽时的统一失败原因。
@@ -510,10 +512,22 @@ impl TaskExecutor<'_> {
         };
         drop(conn);
         inject(self.fault.as_ref(), "settle", 0)?;
+        let event = SettlementEventContext {
+            plan,
+            fileitem,
+            transferinfo,
+            overwrite_declined,
+        };
         let settlement = self
             .repository
-            .settle(&command, &stage, self.effects)
+            .settle(&command, &stage, self.effects, Some(&event))
             .await?;
+        let SettlementEventContext {
+            plan,
+            fileitem,
+            transferinfo,
+            ..
+        } = event;
         if transferinfo.success {
             // 失败预算只能在持久成功终态提交后重置。
             self.retry
