@@ -619,6 +619,60 @@ def _check_transfer_workflow() -> list[str]:
     return errors
 
 
+def _check_transfer_api() -> list[str]:
+    """transfer_api/：三份文件齐全，样例数、场景数、请求数与入队任务数与 meta 一致，每个请求都有响应、入队与识别记录。"""
+    errors: list[str] = []
+    base = ROOT / "transfer_api"
+    if not base.is_dir():
+        return errors
+    documents = {}
+    for name in ("anitopy", "recommend", "api"):
+        path = base / f"{name}.json"
+        if not path.is_file():
+            errors.append(f"缺少 contracts/transfer_api/{name}.json")
+            continue
+        documents[name] = json.loads(path.read_text(encoding="utf-8"))
+    anitopy = documents.get("anitopy")
+    if anitopy is not None:
+        cases = anitopy.get("cases") or []
+        meta = anitopy.get("meta") or {}
+        if not cases or meta.get("cases") != len(cases):
+            errors.append("transfer_api/anitopy.json 的 meta.cases 与样例数不符")
+        if meta.get("errors_or_hangs") != sum(1 for case in cases if isinstance(case.get("result"), str)):
+            errors.append("transfer_api/anitopy.json 的 meta.errors_or_hangs 与异常样例数不符")
+        if any("name" not in case or "result" not in case for case in cases):
+            errors.append("transfer_api/anitopy.json 有缺少文件名或结果的样例")
+    recommend = documents.get("recommend")
+    if recommend is not None:
+        cases = recommend.get("cases") or []
+        meta = recommend.get("meta") or {}
+        if not cases or meta.get("cases") != len(cases):
+            errors.append("transfer_api/recommend.json 的 meta.cases 与样例数不符")
+        if meta.get("recommended") != sum(1 for case in cases if (case.get("result") or {}).get("state")):
+            errors.append("transfer_api/recommend.json 的 meta.recommended 与成功样例数不符")
+        if not recommend.get("media_extensions"):
+            errors.append("transfer_api/recommend.json 缺少扩展名配置")
+    api = documents.get("api")
+    if api is not None:
+        meta = api.get("meta") or {}
+        scenarios = api.get("scenarios") or []
+        exchanges = [exchange for scenario in scenarios for exchange in scenario.get("exchanges") or []]
+        if not scenarios or meta.get("scenarios") != len(scenarios):
+            errors.append("transfer_api/api.json 的 meta.scenarios 与场景数不符")
+        if meta.get("exchanges") != len(exchanges):
+            errors.append("transfer_api/api.json 的 meta.exchanges 与请求数不符")
+        if meta.get("queued") != sum(len(exchange.get("queued") or []) for exchange in exchanges):
+            errors.append("transfer_api/api.json 的 meta.queued 与入队任务数不符")
+        for exchange in exchanges:
+            if not {"request", "response", "queued", "recognize_calls"} <= exchange.keys():
+                errors.append(f"transfer_api/api.json 有缺少响应或记录的请求：{exchange.get('request')}")
+                break
+        for scenario in scenarios:
+            if not {"seed", "tables", "tree"} <= scenario.keys():
+                errors.append(f"transfer_api/api.json 中 {scenario.get('name')} 缺少种子、表行或目录树")
+    return errors
+
+
 def _check_monitor() -> list[str]:
     """monitor/：五个文件齐全，单元各节条目数与 meta.counts 一致，场景数、步骤数与 meta 一致且每步都有结果。"""
     errors: list[str] = []
@@ -1075,6 +1129,7 @@ def main() -> int:
     errors.extend(_check_monitor())
     errors.extend(_check_transfer_followup())
     errors.extend(_check_transfer_workflow())
+    errors.extend(_check_transfer_api())
     errors.extend(_check_coverage())
 
     revision_file = ROOT / "schema" / "baseline.revision"

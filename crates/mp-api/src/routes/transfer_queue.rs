@@ -1,13 +1,13 @@
-//! 整理队列接口（工单 #50；Python `app/api/endpoints/transfer.py` 的 `/queue`、`/queue/page`）。
+//! 整理队列接口（工单 #50、#51；Python `app/api/endpoints/transfer.py` 的 `/queue`、`/queue/page`）。
 //!
 //! | 接口 | 依赖 | 说明 |
 //! | --- | --- | --- |
+//! | `GET /transfer/queue` | 令牌 | 先清理失活任务，再返回完整作业视图（`TransferJob` 列表，含完整 `MediaInfo`/`MetaInfo`/`FileItem` 转储；兼容分页） |
 //! | `GET /transfer/queue/page` | 令牌 | 先清理外部接管后失去心跳的运行中任务（`TRANSFER_TASK_TIMEOUT`），再返回作业视图的受限窗口 |
 //! | `DELETE /transfer/queue` | 管理用户 | 从作业视图移除源文件，并登记一次性整理停止请求（路径为空时失败） |
 //!
-//! 整理工作流尚未注入（[`AppState::set_transfer_flow`]）时队列视为空。完整的 `GET /transfer/queue`
-//! （`TransferJob` 列表，含完整 `MediaInfo`/`MetaInfo` 序列化）未实现：作业视图只保留队列页面需要的
-//! 媒体摘要。
+//! 整理工作流尚未注入（[`AppState::set_transfer_flow`]）时队列视为空。完整列表的模型投影见
+//! [`mp_transfer_manual::schema::job`]。
 
 use axum::body::Bytes;
 use axum::extract::State;
@@ -19,7 +19,7 @@ use serde_json::json;
 use crate::AppState;
 use crate::query::Param;
 use crate::registry::{Ctx, Guard, Route, route};
-use crate::response::{self, ApiError};
+use crate::response::{self, ApiError, CollectionMode};
 use crate::routes::storage_files::parse_fileitem;
 
 /// `GET /transfer/queue/page` 的查询参数（`COLLECTION_MAX_PAGE_SIZE` 为 200）。
@@ -31,6 +31,14 @@ const QUEUE_PAGE: &[Param] = &[
 /// 登记的路由。
 pub fn routes() -> Vec<Route> {
     vec![
+        route(
+            Method::GET,
+            "/transfer/queue",
+            Guard::Token,
+            &[Param::PAGE, Param::COUNT],
+            get(queue_list),
+        )
+        .collection(CollectionMode::Optional),
         route(
             Method::GET,
             "/transfer/queue/page",
@@ -46,6 +54,24 @@ pub fn routes() -> Vec<Route> {
             delete(remove_queue),
         ),
     ]
+}
+
+/// `GET /transfer/queue`：完整整理作业列表。
+async fn queue_list(State(state): State<AppState>, ctx: Ctx) -> Result<Response, ApiError> {
+    let jobs = match state.transfer_flow() {
+        Some(flow) => {
+            let timeout = state.auth()?.settings().transfer_task_timeout;
+            flow.queue_list(timeout)
+        }
+        None => Vec::new(),
+    };
+    let items = jobs.iter().map(mp_transfer_manual::schema::job).collect();
+    Ok(response::collection(
+        &ctx.query,
+        CollectionMode::Optional,
+        items,
+        None,
+    ))
 }
 
 /// `GET /transfer/queue/page`：受限整理队列快照。
