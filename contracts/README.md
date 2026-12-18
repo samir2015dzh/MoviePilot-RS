@@ -11,7 +11,7 @@ Rust 版的验收基准：接口、识别与过滤结果、数据库结构都要
 `scripts/export_zhconv_contract.py`、`recognition/` 由本仓 `scripts/export_recognition_contract.py`、`storage/` 由本仓
 `scripts/export_storage_contract.py`、`naming/` 由本仓 `scripts/export_naming_contract.py`、`classification/` 由本仓
 `scripts/export_classification_contract.py`、`scraping/` 由本仓 `scripts/export_scraping_contract.py`、`history/` 由本仓
-`scripts/export_history_contract.py`、`transfer/` 由本仓 `scripts/export_transfer_planning_contract.py`、`transfer_execution/` 由本仓 `scripts/export_transfer_execution_contract.py`、`monitor/` 由本仓 `scripts/export_monitor_contract.py`、`transfer_followup/` 由本仓 `scripts/export_transfer_followup_contract.py`、`transfer_workflow/` 由本仓 `scripts/export_transfer_workflow_contract.py`、`transfer_api/` 由本仓 `scripts/export_transfer_api_contract.py`、`download_tasks/` 由本仓 `scripts/export_download_tasks_contract.py` 在 Python 仓环境中运行生成，
+`scripts/export_history_contract.py`、`transfer/` 由本仓 `scripts/export_transfer_planning_contract.py`、`transfer_execution/` 由本仓 `scripts/export_transfer_execution_contract.py`、`monitor/` 由本仓 `scripts/export_monitor_contract.py`、`transfer_followup/` 由本仓 `scripts/export_transfer_followup_contract.py`、`transfer_workflow/` 由本仓 `scripts/export_transfer_workflow_contract.py`、`transfer_api/` 由本仓 `scripts/export_transfer_api_contract.py`、`torrent/` 由本仓 `scripts/export_torrent_contract.py`、`download_tasks/` 由本仓 `scripts/export_download_tasks_contract.py` 在 Python 仓环境中运行生成，
 其余由 Python 仓的 `scripts/rewrite/` 生成。
 Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目录内的 JSON 必须来自同一提交（`scripts/check_contracts.py` 校验）。
 
@@ -105,6 +105,8 @@ Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目
 | `notify/wechatclawbot/parse.json` | 3 个入站解析场景（17 步）：去重、管理员命令、附件规整 | 同上 | 4a7a361 |
 | `emby/scenarios.json`、`module.json` | Emby 媒体服务器：真实 `app/modules/emby` 驱动本地模拟 Emby。客户端 30 个场景（初始化与用户解析、管理员回退、重连、服务器 ID 回退路径、配置缺失、不可达主机、API 密钥错误、用户认证、媒体库与同步库过滤、电影搜索、条目详情与投影、剧集季集的「查询失败」与「未找到」两类结果、缓存 ID 失效重搜、媒体库条目分页与递归、继续观看与最近入库、远程与外网图片、刷新、15 种 Webhook 报文与 6 种异常报文、自定义请求），模块 7 个场景（按 `MediaServers` 初始化与初始化错误、`media_exists`、统计、`mediaserver_*`、Webhook 路由、`test`、`scheduler_job`、用户认证与拦截）；共 417 次请求的请求/应答原文与 296 步结果；固定测试凭据 API 密钥 `emby-test-api-key-0000` | 本仓 `export_emby_contract.py` | 4a7a361 |
 | `emby/units.json` | `format_emby_item`（30）、`from_provider_ids`（15）、`is_compatible`（10）、`emby_episode_numbers`（14）、`emby_query_params`（7）、`emby_latest_watch_state`（10）、`standardize_base_url`（7）、`MediaServerConf` 校验（17） | 同上 | 4a7a361 |
+| `torrent/rules.json` | 种子获取与解析纯规则（工单 #53）：17 个种子样本的 `get_fileinfo_from_torrent_content`、`download_hashes`（v1/v2/混合、截断、尾随垃圾、HTML、磁力）与 `is_magnet_link`，磁力文本哈希 8、`resource_identity` 12、`is_expiring_download_url` 8、`rate_limit_cooldown` 14、`torrent_rate_limit_error` 11、首次下载确认页识别与表单解析 14、`resolve_site_user_agent` 8、`_credential_origin` 14、换票缓存键 `_indirect_torrent_cache_key` 5；`app/domain/torrent.py` 的 `episode_selection_for_context` 8、`select_torrent_files` 12、`select_episode_files` 5、`ConfirmedSelection` 读取 16 与记录 5、`decide_existing_task` 14、`confirmed_target_files` 6 | 本仓 `export_torrent_contract.py` | 4a7a361 |
+| `torrent/download.json` | 真实 `TorrentHelper.download_torrent` 驱动脚本化的模拟站点（`pt.example`、`cdn.example`）38 个场景：磁力地址、缓存命中与损坏、代理、同来源/跨来源重定向（凭据与 Referer 移除）、重定向到磁力、缺目标/环路/非法目标/内嵌账号/超过上限、正文磁力、JSON 与 429 限流、空内容、404 记忆无效地址、瞬时失败与传输错误重试（退避 1、2 秒）、签名地址不重试、HTML 重试后记为无效、首次下载确认页（提交、303 跳转、跨来源 307 拒绝、无表单与提交后的各种失败）、站点冷却；记录每个请求（方法、地址、Cookie、UA、Referer、是否代理、表单）、站点额度、限流记录、退避、无效地址、缓存写入与结果 | 同上 | 4a7a361 |
 
 每个 JSON 文件自带元数据（openapi.json 在 `x-moviepilot-export`，其余在 `meta`）：生成脚本、git sha、Python 版本和关键依赖版本，不含时间戳，键稳定排序；同一提交重复导出逐字节一致。字段说明见各文件的 `fields`/`meta_fields`/`result_fields` 和 Python 仓 `docs/development-setup.md` §6.4。
 
@@ -224,6 +226,12 @@ c67684a 与 00a69a6 之间只加了结构基线脚本、一个清理迁移和 `M
   占位符：`{mock}` mock 基址、`{boundary}` multipart 边界、`{tmp}` 临时目录、`{user_agent}` 系统 UA。Rust 测试（`crates/mp-notify/tests/`）
   只规整这些本质上不确定的部分：`python-` 开头的库默认 UA 与库默认 `Accept` 不比较，`ConnectionError:` 之后的底层错误描述统一为 `<transport>`。
   全部令牌、密钥都是固定假值，不连真实企业微信或 Telegram。
+- **种子获取与解析**（`torrent/`）：导出子进程在临时 `CONFIG_DIR` 中直接加载 `app/application/torrent/download.py` 与
+  `app/modules/indexer/download.py`（`app.modules.indexer` 包在该提交缺少 `app.application.site.sites`，不能整体导入），换票缓存键与凭据来源
+  两个私有函数从 `app/chain/download/submission.py` 按源码提取后执行。HTTP 端口、`torrents` 缓存区、系统代理、站点协议、站点额度、
+  `time.sleep` 与无效地址记忆都换成记录器，从不联网；站点、Cookie 都是假值。Rust 回放（`crates/mp-torrent/tests/contract_rules.rs`、
+  `contract_download.rs`）用脚本化传输与临时目录缓存逐项比对请求、额度、限流记录、退避、无效地址、缓存与结果。确认页 Python 用 lxml、
+  Rust 用 html5ever，契约样例都是规范页面；严重畸形页面的容错结果可能不同（见 `mp-torrent` 文档）。
 
 ## 重新导出
 
@@ -261,6 +269,13 @@ c67684a 与 00a69a6 之间只加了结构基线脚本、一个清理迁移和 `M
 ```bash
 /path/to/MoviePilot/.venv/bin/python scripts/export_api_contract.py \
   --python-repo /path/to/MoviePilot --output-dir contracts/api
+```
+
+种子获取与解析契约（同上；不连数据库与网络）：
+
+```bash
+/path/to/MoviePilot/.venv/bin/python scripts/export_torrent_contract.py \
+  --python-repo /path/to/MoviePilot --output-dir contracts/torrent
 ```
 
 资源排序与种子纯规则契约（同上；在临时 `CONFIG_DIR` 与固定本地时钟下运行，不连数据库与网络）：

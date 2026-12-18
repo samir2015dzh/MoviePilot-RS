@@ -1,0 +1,2815 @@
+{
+  "meta": {
+    "corpus": "torrent/download",
+    "counts": {
+      "scenarios": 38
+    },
+    "generator": "scripts/export_torrent_contract.py",
+    "git": {
+      "dirty": false,
+      "sha": "4a7a36160caf57d18629f8bf086338598bc56e84"
+    },
+    "python": "3.14.11",
+    "schema_version": 1
+  },
+  "scenarios": [
+    {
+      "cache": null,
+      "cache_sets": [],
+      "defers": [],
+      "invalid": [],
+      "name": "magnet-url",
+      "request": {
+        "cache_invalid": true,
+        "cookie": "uid=1; pass=test",
+        "proxy": false,
+        "referer": "https://pt.example/details.php?id=1",
+        "site_id": 3,
+        "ua": "TestUA/1.0",
+        "url": "magnet:?xt=urn:btih:00"
+      },
+      "requests": [],
+      "result": {
+        "cache_path": null,
+        "content": null,
+        "error": "磁力链接",
+        "files": [],
+        "folder": "",
+        "magnet": "magnet:?xt=urn:btih:00"
+      },
+      "script": [],
+      "sleeps": [],
+      "throttle_error": null,
+      "waits": []
+    },
+    {
+      "cache": null,
+      "cache_sets": [
+        "2974396b3d479ebd65fad392c5663a2c.torrent"
+      ],
+      "defers": [],
+      "invalid": [],
+      "name": "direct-ok",
+      "request": {
+        "cache_invalid": true,
+        "cookie": "uid=1; pass=test",
+        "proxy": false,
+        "referer": "https://pt.example/details.php?id=1",
+        "site_id": 3,
+        "ua": "TestUA/1.0",
+        "url": "https://pt.example/download.php?id=1"
+      },
+      "requests": [
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        }
+      ],
+      "result": {
+        "cache_path": "2974396b3d479ebd65fad392c5663a2c.torrent",
+        "content": "ZDg6YW5ub3VuY2UzMjpodHRwczovL3RyYWNrZXIuZXhhbXBsZS9hbm5vdW5jZTQ6aW5mb2Q2Omxlbmd0aGkxMDI0ZTQ6bmFtZTE0Ok1vdmllLjIwMjQubWt2MTI6cGllY2UgbGVuZ3RoaTE2Mzg0ZTY6cGllY2VzMjA6AAECAwQFBgcICQoLDA0ODxAREhNlZQ==",
+        "error": "",
+        "files": [
+          "Movie.2024.mkv"
+        ],
+        "folder": "",
+        "magnet": null
+      },
+      "script": [
+        {
+          "content": "ZDg6YW5ub3VuY2UzMjpodHRwczovL3RyYWNrZXIuZXhhbXBsZS9hbm5vdW5jZTQ6aW5mb2Q2Omxlbmd0aGkxMDI0ZTQ6bmFtZTE0Ok1vdmllLjIwMjQubWt2MTI6cGllY2UgbGVuZ3RoaTE2Mzg0ZTY6cGllY2VzMjA6AAECAwQFBgcICQoLDA0ODxAREhNlZQ==",
+          "headers": {},
+          "status": 200,
+          "text": "d8:announce32:https://tracker.example/announce4:infod6:lengthi1024e4:name14:Movie.2024.mkv12:piece lengthi16384e6:pieces20:\u0000\u0001\u0002\u0003\u0004\u0005\u0006\u0007\b\t\n\u000b\f\r\u000e\u000f\u0010\u0011\u0012\u0013ee"
+        }
+      ],
+      "sleeps": [],
+      "throttle_error": null,
+      "waits": [
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ]
+      ]
+    },
+    {
+      "cache": {
+        "content": "ZDg6YW5ub3VuY2UzMjpodHRwczovL3RyYWNrZXIuZXhhbXBsZS9hbm5vdW5jZTQ6aW5mb2Q1OmZpbGVzbGQ2Omxlbmd0aGkxMGU0OnBhdGhsMjE6U2hvdy5TMDFFMDEuMTA4MHAubWt2ZWVkNjpsZW5ndGhpMTFlNDpwYXRobDIxOlNob3cuUzAxRTAyLjEwODBwLm1rdmVlZDY6bGVuZ3RoaTJlNDpwYXRobDQ6U3ViczE5OlNob3cuUzAxRTAxLmNocy5hc3NlZWU0Om5hbWUxNDpTaG93LlMwMS4xMDgwcDEyOnBpZWNlIGxlbmd0aGkxNjM4NGU2OnBpZWNlczIwOgABAgMEBQYHCAkKCwwNDg8QERITZWU=",
+        "key": "same"
+      },
+      "cache_sets": [],
+      "defers": [],
+      "invalid": [],
+      "name": "cache-hit",
+      "request": {
+        "cache_invalid": true,
+        "cookie": "uid=1; pass=test",
+        "proxy": false,
+        "referer": "https://pt.example/details.php?id=1",
+        "site_id": 3,
+        "ua": "TestUA/1.0",
+        "url": "https://pt.example/download.php?id=1"
+      },
+      "requests": [],
+      "result": {
+        "cache_path": "2974396b3d479ebd65fad392c5663a2c.torrent",
+        "content": "ZDg6YW5ub3VuY2UzMjpodHRwczovL3RyYWNrZXIuZXhhbXBsZS9hbm5vdW5jZTQ6aW5mb2Q1OmZpbGVzbGQ2Omxlbmd0aGkxMGU0OnBhdGhsMjE6U2hvdy5TMDFFMDEuMTA4MHAubWt2ZWVkNjpsZW5ndGhpMTFlNDpwYXRobDIxOlNob3cuUzAxRTAyLjEwODBwLm1rdmVlZDY6bGVuZ3RoaTJlNDpwYXRobDQ6U3ViczE5OlNob3cuUzAxRTAxLmNocy5hc3NlZWU0Om5hbWUxNDpTaG93LlMwMS4xMDgwcDEyOnBpZWNlIGxlbmd0aGkxNjM4NGU2OnBpZWNlczIwOgABAgMEBQYHCAkKCwwNDg8QERITZWU=",
+        "error": "",
+        "files": [
+          "Show.S01E01.1080p.mkv",
+          "Show.S01E02.1080p.mkv",
+          "Subs/Show.S01E01.chs.ass"
+        ],
+        "folder": "Show.S01.1080p",
+        "magnet": null
+      },
+      "script": [],
+      "sleeps": [],
+      "throttle_error": null,
+      "waits": []
+    },
+    {
+      "cache": {
+        "content": "PGh0bWw+",
+        "key": "same"
+      },
+      "cache_sets": [
+        "2974396b3d479ebd65fad392c5663a2c.torrent"
+      ],
+      "defers": [],
+      "invalid": [],
+      "name": "cache-corrupt",
+      "request": {
+        "cache_invalid": true,
+        "cookie": "uid=1; pass=test",
+        "proxy": false,
+        "referer": "https://pt.example/details.php?id=1",
+        "site_id": 3,
+        "ua": "TestUA/1.0",
+        "url": "https://pt.example/download.php?id=1"
+      },
+      "requests": [
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        }
+      ],
+      "result": {
+        "cache_path": "2974396b3d479ebd65fad392c5663a2c.torrent",
+        "content": "ZDg6YW5ub3VuY2UzMjpodHRwczovL3RyYWNrZXIuZXhhbXBsZS9hbm5vdW5jZTQ6aW5mb2Q2Omxlbmd0aGkxMDI0ZTQ6bmFtZTE0Ok1vdmllLjIwMjQubWt2MTI6cGllY2UgbGVuZ3RoaTE2Mzg0ZTY6cGllY2VzMjA6AAECAwQFBgcICQoLDA0ODxAREhNlZQ==",
+        "error": "",
+        "files": [
+          "Movie.2024.mkv"
+        ],
+        "folder": "",
+        "magnet": null
+      },
+      "script": [
+        {
+          "content": "ZDg6YW5ub3VuY2UzMjpodHRwczovL3RyYWNrZXIuZXhhbXBsZS9hbm5vdW5jZTQ6aW5mb2Q2Omxlbmd0aGkxMDI0ZTQ6bmFtZTE0Ok1vdmllLjIwMjQubWt2MTI6cGllY2UgbGVuZ3RoaTE2Mzg0ZTY6cGllY2VzMjA6AAECAwQFBgcICQoLDA0ODxAREhNlZQ==",
+          "headers": {},
+          "status": 200,
+          "text": "d8:announce32:https://tracker.example/announce4:infod6:lengthi1024e4:name14:Movie.2024.mkv12:piece lengthi16384e6:pieces20:\u0000\u0001\u0002\u0003\u0004\u0005\u0006\u0007\b\t\n\u000b\f\r\u000e\u000f\u0010\u0011\u0012\u0013ee"
+        }
+      ],
+      "sleeps": [],
+      "throttle_error": null,
+      "waits": [
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ]
+      ]
+    },
+    {
+      "cache": null,
+      "cache_sets": [
+        "2974396b3d479ebd65fad392c5663a2c.torrent"
+      ],
+      "defers": [],
+      "invalid": [],
+      "name": "proxy-and-no-site",
+      "request": {
+        "cache_invalid": true,
+        "cookie": null,
+        "proxy": true,
+        "referer": null,
+        "site_id": null,
+        "ua": null,
+        "url": "https://pt.example/download.php?id=1"
+      },
+      "requests": [
+        {
+          "cookie": null,
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": true,
+          "referer": null,
+          "ua": null,
+          "url": "https://pt.example/download.php?id=1"
+        }
+      ],
+      "result": {
+        "cache_path": "2974396b3d479ebd65fad392c5663a2c.torrent",
+        "content": "ZDg6YW5ub3VuY2UzMjpodHRwczovL3RyYWNrZXIuZXhhbXBsZS9hbm5vdW5jZTQ6aW5mb2Q2Omxlbmd0aGkxMDI0ZTQ6bmFtZTE0Ok1vdmllLjIwMjQubWt2MTI6cGllY2UgbGVuZ3RoaTE2Mzg0ZTY6cGllY2VzMjA6AAECAwQFBgcICQoLDA0ODxAREhNlZQ==",
+        "error": "",
+        "files": [
+          "Movie.2024.mkv"
+        ],
+        "folder": "",
+        "magnet": null
+      },
+      "script": [
+        {
+          "content": "ZDg6YW5ub3VuY2UzMjpodHRwczovL3RyYWNrZXIuZXhhbXBsZS9hbm5vdW5jZTQ6aW5mb2Q2Omxlbmd0aGkxMDI0ZTQ6bmFtZTE0Ok1vdmllLjIwMjQubWt2MTI6cGllY2UgbGVuZ3RoaTE2Mzg0ZTY6cGllY2VzMjA6AAECAwQFBgcICQoLDA0ODxAREhNlZQ==",
+          "headers": {},
+          "status": 200,
+          "text": "d8:announce32:https://tracker.example/announce4:infod6:lengthi1024e4:name14:Movie.2024.mkv12:piece lengthi16384e6:pieces20:\u0000\u0001\u0002\u0003\u0004\u0005\u0006\u0007\b\t\n\u000b\f\r\u000e\u000f\u0010\u0011\u0012\u0013ee"
+        }
+      ],
+      "sleeps": [],
+      "throttle_error": null,
+      "waits": [
+        [
+          "https://pt.example/download.php?id=1",
+          null
+        ]
+      ]
+    },
+    {
+      "cache": null,
+      "cache_sets": [
+        "2974396b3d479ebd65fad392c5663a2c.torrent"
+      ],
+      "defers": [],
+      "invalid": [],
+      "name": "same-origin-redirect",
+      "request": {
+        "cache_invalid": true,
+        "cookie": "uid=1; pass=test",
+        "proxy": false,
+        "referer": "https://pt.example/details.php?id=1",
+        "site_id": 3,
+        "ua": "TestUA/1.0",
+        "url": "https://pt.example/download.php?id=1"
+      },
+      "requests": [
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        },
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/dl/real.torrent?x=1"
+        }
+      ],
+      "result": {
+        "cache_path": "2974396b3d479ebd65fad392c5663a2c.torrent",
+        "content": "ZDg6YW5ub3VuY2UzMjpodHRwczovL3RyYWNrZXIuZXhhbXBsZS9hbm5vdW5jZTQ6aW5mb2Q2Omxlbmd0aGkxMDI0ZTQ6bmFtZTE0Ok1vdmllLjIwMjQubWt2MTI6cGllY2UgbGVuZ3RoaTE2Mzg0ZTY6cGllY2VzMjA6AAECAwQFBgcICQoLDA0ODxAREhNlZQ==",
+        "error": "",
+        "files": [
+          "Movie.2024.mkv"
+        ],
+        "folder": "",
+        "magnet": null
+      },
+      "script": [
+        {
+          "content": "",
+          "headers": {
+            "Location": "/dl/real.torrent?x=1"
+          },
+          "status": 302,
+          "text": ""
+        },
+        {
+          "content": "ZDg6YW5ub3VuY2UzMjpodHRwczovL3RyYWNrZXIuZXhhbXBsZS9hbm5vdW5jZTQ6aW5mb2Q2Omxlbmd0aGkxMDI0ZTQ6bmFtZTE0Ok1vdmllLjIwMjQubWt2MTI6cGllY2UgbGVuZ3RoaTE2Mzg0ZTY6cGllY2VzMjA6AAECAwQFBgcICQoLDA0ODxAREhNlZQ==",
+          "headers": {},
+          "status": 200,
+          "text": "d8:announce32:https://tracker.example/announce4:infod6:lengthi1024e4:name14:Movie.2024.mkv12:piece lengthi16384e6:pieces20:\u0000\u0001\u0002\u0003\u0004\u0005\u0006\u0007\b\t\n\u000b\f\r\u000e\u000f\u0010\u0011\u0012\u0013ee"
+        }
+      ],
+      "sleeps": [],
+      "throttle_error": null,
+      "waits": [
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ],
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ]
+      ]
+    },
+    {
+      "cache": null,
+      "cache_sets": [
+        "2974396b3d479ebd65fad392c5663a2c.torrent"
+      ],
+      "defers": [],
+      "invalid": [],
+      "name": "cross-origin-redirect",
+      "request": {
+        "cache_invalid": true,
+        "cookie": "uid=1; pass=test",
+        "proxy": false,
+        "referer": "https://pt.example/details.php?id=1",
+        "site_id": 3,
+        "ua": "TestUA/1.0",
+        "url": "https://pt.example/download.php?id=1"
+      },
+      "requests": [
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        },
+        {
+          "cookie": null,
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": null,
+          "ua": "TestUA/1.0",
+          "url": "https://cdn.example/t/1.torrent"
+        },
+        {
+          "cookie": null,
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": null,
+          "ua": "TestUA/1.0",
+          "url": "https://cdn2.example/t/1.torrent"
+        }
+      ],
+      "result": {
+        "cache_path": "2974396b3d479ebd65fad392c5663a2c.torrent",
+        "content": "ZDg6YW5ub3VuY2UzMjpodHRwczovL3RyYWNrZXIuZXhhbXBsZS9hbm5vdW5jZTQ6aW5mb2Q2Omxlbmd0aGkxMDI0ZTQ6bmFtZTE0Ok1vdmllLjIwMjQubWt2MTI6cGllY2UgbGVuZ3RoaTE2Mzg0ZTY6cGllY2VzMjA6AAECAwQFBgcICQoLDA0ODxAREhNlZQ==",
+        "error": "",
+        "files": [
+          "Movie.2024.mkv"
+        ],
+        "folder": "",
+        "magnet": null
+      },
+      "script": [
+        {
+          "content": "",
+          "headers": {
+            "location": "https://cdn.example/t/1.torrent"
+          },
+          "status": 301,
+          "text": ""
+        },
+        {
+          "content": "",
+          "headers": {
+            "Location": "//cdn2.example/t/1.torrent"
+          },
+          "status": 307,
+          "text": ""
+        },
+        {
+          "content": "ZDg6YW5ub3VuY2UzMjpodHRwczovL3RyYWNrZXIuZXhhbXBsZS9hbm5vdW5jZTQ6aW5mb2Q2Omxlbmd0aGkxMDI0ZTQ6bmFtZTE0Ok1vdmllLjIwMjQubWt2MTI6cGllY2UgbGVuZ3RoaTE2Mzg0ZTY6cGllY2VzMjA6AAECAwQFBgcICQoLDA0ODxAREhNlZQ==",
+          "headers": {},
+          "status": 200,
+          "text": "d8:announce32:https://tracker.example/announce4:infod6:lengthi1024e4:name14:Movie.2024.mkv12:piece lengthi16384e6:pieces20:\u0000\u0001\u0002\u0003\u0004\u0005\u0006\u0007\b\t\n\u000b\f\r\u000e\u000f\u0010\u0011\u0012\u0013ee"
+        }
+      ],
+      "sleeps": [],
+      "throttle_error": null,
+      "waits": [
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ],
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ],
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ]
+      ]
+    },
+    {
+      "cache": null,
+      "cache_sets": [],
+      "defers": [],
+      "invalid": [],
+      "name": "redirect-to-magnet",
+      "request": {
+        "cache_invalid": true,
+        "cookie": "uid=1; pass=test",
+        "proxy": false,
+        "referer": "https://pt.example/details.php?id=1",
+        "site_id": 3,
+        "ua": "TestUA/1.0",
+        "url": "https://pt.example/download.php?id=1"
+      },
+      "requests": [
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        }
+      ],
+      "result": {
+        "cache_path": null,
+        "content": null,
+        "error": "获取到磁力链接",
+        "files": [],
+        "folder": "",
+        "magnet": "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567"
+      },
+      "script": [
+        {
+          "content": "",
+          "headers": {
+            "Location": "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567"
+          },
+          "status": 302,
+          "text": ""
+        }
+      ],
+      "sleeps": [],
+      "throttle_error": null,
+      "waits": [
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ]
+      ]
+    },
+    {
+      "cache": null,
+      "cache_sets": [],
+      "defers": [],
+      "invalid": [],
+      "name": "redirect-missing-location",
+      "request": {
+        "cache_invalid": true,
+        "cookie": "uid=1; pass=test",
+        "proxy": false,
+        "referer": "https://pt.example/details.php?id=1",
+        "site_id": 3,
+        "ua": "TestUA/1.0",
+        "url": "https://pt.example/download.php?id=1"
+      },
+      "requests": [
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        }
+      ],
+      "result": {
+        "cache_path": "2974396b3d479ebd65fad392c5663a2c.torrent",
+        "content": null,
+        "error": "种子下载重定向缺少目标地址",
+        "files": [],
+        "folder": "",
+        "magnet": null
+      },
+      "script": [
+        {
+          "content": "",
+          "headers": {},
+          "status": 302,
+          "text": ""
+        }
+      ],
+      "sleeps": [],
+      "throttle_error": null,
+      "waits": [
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ]
+      ]
+    },
+    {
+      "cache": null,
+      "cache_sets": [],
+      "defers": [],
+      "invalid": [],
+      "name": "redirect-loop",
+      "request": {
+        "cache_invalid": true,
+        "cookie": "uid=1; pass=test",
+        "proxy": false,
+        "referer": "https://pt.example/details.php?id=1",
+        "site_id": 3,
+        "ua": "TestUA/1.0",
+        "url": "https://pt.example/download.php?id=1"
+      },
+      "requests": [
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        },
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/a"
+        }
+      ],
+      "result": {
+        "cache_path": "2974396b3d479ebd65fad392c5663a2c.torrent",
+        "content": null,
+        "error": "种子下载重定向出现环路",
+        "files": [],
+        "folder": "",
+        "magnet": null
+      },
+      "script": [
+        {
+          "content": "",
+          "headers": {
+            "Location": "/a"
+          },
+          "status": 302,
+          "text": ""
+        },
+        {
+          "content": "",
+          "headers": {
+            "Location": "/download.php?id=1"
+          },
+          "status": 302,
+          "text": ""
+        }
+      ],
+      "sleeps": [],
+      "throttle_error": null,
+      "waits": [
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ],
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ]
+      ]
+    },
+    {
+      "cache": null,
+      "cache_sets": [],
+      "defers": [],
+      "invalid": [],
+      "name": "redirect-invalid-target",
+      "request": {
+        "cache_invalid": true,
+        "cookie": "uid=1; pass=test",
+        "proxy": false,
+        "referer": "https://pt.example/details.php?id=1",
+        "site_id": 3,
+        "ua": "TestUA/1.0",
+        "url": "https://pt.example/download.php?id=1"
+      },
+      "requests": [
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        }
+      ],
+      "result": {
+        "cache_path": "2974396b3d479ebd65fad392c5663a2c.torrent",
+        "content": null,
+        "error": "种子下载重定向目标无效",
+        "files": [],
+        "folder": "",
+        "magnet": null
+      },
+      "script": [
+        {
+          "content": "",
+          "headers": {
+            "Location": "ftp://pt.example/x"
+          },
+          "status": 302,
+          "text": ""
+        }
+      ],
+      "sleeps": [],
+      "throttle_error": null,
+      "waits": [
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ]
+      ]
+    },
+    {
+      "cache": null,
+      "cache_sets": [],
+      "defers": [],
+      "invalid": [],
+      "name": "redirect-userinfo-target",
+      "request": {
+        "cache_invalid": true,
+        "cookie": "uid=1; pass=test",
+        "proxy": false,
+        "referer": "https://pt.example/details.php?id=1",
+        "site_id": 3,
+        "ua": "TestUA/1.0",
+        "url": "https://pt.example/download.php?id=1"
+      },
+      "requests": [
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        }
+      ],
+      "result": {
+        "cache_path": "2974396b3d479ebd65fad392c5663a2c.torrent",
+        "content": null,
+        "error": "种子下载重定向目标无效",
+        "files": [],
+        "folder": "",
+        "magnet": null
+      },
+      "script": [
+        {
+          "content": "",
+          "headers": {
+            "Location": "https://u:p@pt.example/x"
+          },
+          "status": 302,
+          "text": ""
+        }
+      ],
+      "sleeps": [],
+      "throttle_error": null,
+      "waits": [
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ]
+      ]
+    },
+    {
+      "cache": null,
+      "cache_sets": [],
+      "defers": [],
+      "invalid": [],
+      "name": "redirect-limit",
+      "request": {
+        "cache_invalid": true,
+        "cookie": "uid=1; pass=test",
+        "proxy": false,
+        "referer": "https://pt.example/details.php?id=1",
+        "site_id": 3,
+        "ua": "TestUA/1.0",
+        "url": "https://pt.example/download.php?id=1"
+      },
+      "requests": [
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        },
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/hop0"
+        },
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/hop1"
+        },
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/hop2"
+        },
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/hop3"
+        },
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/hop4"
+        },
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/hop5"
+        },
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/hop6"
+        },
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/hop7"
+        }
+      ],
+      "result": {
+        "cache_path": "2974396b3d479ebd65fad392c5663a2c.torrent",
+        "content": null,
+        "error": "种子下载重定向次数超过上限",
+        "files": [],
+        "folder": "",
+        "magnet": null
+      },
+      "script": [
+        {
+          "content": "",
+          "headers": {
+            "Location": "/hop0"
+          },
+          "status": 302,
+          "text": ""
+        },
+        {
+          "content": "",
+          "headers": {
+            "Location": "/hop1"
+          },
+          "status": 302,
+          "text": ""
+        },
+        {
+          "content": "",
+          "headers": {
+            "Location": "/hop2"
+          },
+          "status": 302,
+          "text": ""
+        },
+        {
+          "content": "",
+          "headers": {
+            "Location": "/hop3"
+          },
+          "status": 302,
+          "text": ""
+        },
+        {
+          "content": "",
+          "headers": {
+            "Location": "/hop4"
+          },
+          "status": 302,
+          "text": ""
+        },
+        {
+          "content": "",
+          "headers": {
+            "Location": "/hop5"
+          },
+          "status": 302,
+          "text": ""
+        },
+        {
+          "content": "",
+          "headers": {
+            "Location": "/hop6"
+          },
+          "status": 302,
+          "text": ""
+        },
+        {
+          "content": "",
+          "headers": {
+            "Location": "/hop7"
+          },
+          "status": 302,
+          "text": ""
+        },
+        {
+          "content": "",
+          "headers": {
+            "Location": "/hop8"
+          },
+          "status": 302,
+          "text": ""
+        }
+      ],
+      "sleeps": [],
+      "throttle_error": null,
+      "waits": [
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ],
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ],
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ],
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ],
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ],
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ],
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ],
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ],
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ]
+      ]
+    },
+    {
+      "cache": null,
+      "cache_sets": [],
+      "defers": [],
+      "invalid": [],
+      "name": "magnet-body",
+      "request": {
+        "cache_invalid": true,
+        "cookie": "uid=1; pass=test",
+        "proxy": false,
+        "referer": "https://pt.example/details.php?id=1",
+        "site_id": 3,
+        "ua": "TestUA/1.0",
+        "url": "https://pt.example/download.php?id=1"
+      },
+      "requests": [
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        }
+      ],
+      "result": {
+        "cache_path": "2974396b3d479ebd65fad392c5663a2c.torrent",
+        "content": null,
+        "error": "获取到磁力链接",
+        "files": [],
+        "folder": "",
+        "magnet": "magnet:?xt=urn:btih:abc"
+      },
+      "script": [
+        {
+          "content": "bWFnbmV0Oj94dD11cm46YnRpaDphYmM=",
+          "headers": {},
+          "status": 200,
+          "text": "magnet:?xt=urn:btih:abc"
+        }
+      ],
+      "sleeps": [],
+      "throttle_error": null,
+      "waits": [
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ]
+      ]
+    },
+    {
+      "cache": null,
+      "cache_sets": [],
+      "defers": [
+        [
+          "https://pt.example/download.php?id=1",
+          3,
+          "站点限流：Request frequency limit, please try in 30 seconds"
+        ]
+      ],
+      "invalid": [],
+      "name": "json-rate-limit",
+      "request": {
+        "cache_invalid": true,
+        "cookie": "uid=1; pass=test",
+        "proxy": false,
+        "referer": "https://pt.example/details.php?id=1",
+        "site_id": 3,
+        "ua": "TestUA/1.0",
+        "url": "https://pt.example/download.php?id=1"
+      },
+      "requests": [
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        }
+      ],
+      "result": {
+        "cache_path": "2974396b3d479ebd65fad392c5663a2c.torrent",
+        "content": null,
+        "error": "站点限流：Request frequency limit, please try in 30 seconds",
+        "files": [],
+        "folder": "",
+        "magnet": null
+      },
+      "script": [
+        {
+          "content": "eyJtZXNzYWdlIjogIlJlcXVlc3QgZnJlcXVlbmN5IGxpbWl0LCBwbGVhc2UgdHJ5IGluIDMwIHNlY29uZHMifQ==",
+          "headers": {},
+          "status": 200,
+          "text": "{\"message\": \"Request frequency limit, please try in 30 seconds\"}"
+        }
+      ],
+      "sleeps": [],
+      "throttle_error": null,
+      "waits": [
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ]
+      ]
+    },
+    {
+      "cache": null,
+      "cache_sets": [],
+      "defers": [
+        [
+          "https://pt.example/download.php?id=1",
+          3,
+          "触发站点流控，请稍后重试"
+        ]
+      ],
+      "invalid": [],
+      "name": "status-429",
+      "request": {
+        "cache_invalid": true,
+        "cookie": "uid=1; pass=test",
+        "proxy": false,
+        "referer": "https://pt.example/details.php?id=1",
+        "site_id": 3,
+        "ua": "TestUA/1.0",
+        "url": "https://pt.example/download.php?id=1"
+      },
+      "requests": [
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        }
+      ],
+      "result": {
+        "cache_path": "2974396b3d479ebd65fad392c5663a2c.torrent",
+        "content": null,
+        "error": "触发站点流控，请稍后重试",
+        "files": [],
+        "folder": "",
+        "magnet": null
+      },
+      "script": [
+        {
+          "content": "",
+          "headers": {},
+          "status": 429,
+          "text": ""
+        }
+      ],
+      "sleeps": [],
+      "throttle_error": null,
+      "waits": [
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ]
+      ]
+    },
+    {
+      "cache": null,
+      "cache_sets": [],
+      "defers": [],
+      "invalid": [],
+      "name": "empty-body",
+      "request": {
+        "cache_invalid": true,
+        "cookie": "uid=1; pass=test",
+        "proxy": false,
+        "referer": "https://pt.example/details.php?id=1",
+        "site_id": 3,
+        "ua": "TestUA/1.0",
+        "url": "https://pt.example/download.php?id=1"
+      },
+      "requests": [
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        },
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        },
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        }
+      ],
+      "result": {
+        "cache_path": "2974396b3d479ebd65fad392c5663a2c.torrent",
+        "content": null,
+        "error": "未下载到种子数据",
+        "files": [],
+        "folder": "",
+        "magnet": null
+      },
+      "script": [
+        {
+          "content": "",
+          "headers": {},
+          "status": 200,
+          "text": ""
+        },
+        {
+          "content": "",
+          "headers": {},
+          "status": 200,
+          "text": ""
+        },
+        {
+          "content": "",
+          "headers": {},
+          "status": 200,
+          "text": ""
+        }
+      ],
+      "sleeps": [
+        1,
+        2
+      ],
+      "throttle_error": null,
+      "waits": [
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ],
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ],
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ]
+      ]
+    },
+    {
+      "cache": null,
+      "cache_sets": [],
+      "defers": [],
+      "invalid": [
+        "https://pt.example/download.php?id=1"
+      ],
+      "name": "not-found-invalid",
+      "request": {
+        "cache_invalid": true,
+        "cookie": "uid=1; pass=test",
+        "proxy": false,
+        "referer": "https://pt.example/details.php?id=1",
+        "site_id": 3,
+        "ua": "TestUA/1.0",
+        "url": "https://pt.example/download.php?id=1"
+      },
+      "requests": [
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        }
+      ],
+      "result": {
+        "cache_path": "2974396b3d479ebd65fad392c5663a2c.torrent",
+        "content": null,
+        "error": "下载种子出错，状态码：404",
+        "files": [],
+        "folder": "",
+        "magnet": null
+      },
+      "script": [
+        {
+          "content": "bm9wZQ==",
+          "headers": {},
+          "status": 404,
+          "text": "nope"
+        }
+      ],
+      "sleeps": [],
+      "throttle_error": null,
+      "waits": [
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ]
+      ]
+    },
+    {
+      "cache": null,
+      "cache_sets": [],
+      "defers": [],
+      "invalid": [],
+      "name": "not-found-no-cache-invalid",
+      "request": {
+        "cache_invalid": false,
+        "cookie": "uid=1; pass=test",
+        "proxy": false,
+        "referer": "https://pt.example/details.php?id=1",
+        "site_id": 3,
+        "ua": "TestUA/1.0",
+        "url": "https://pt.example/download.php?id=1"
+      },
+      "requests": [
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        }
+      ],
+      "result": {
+        "cache_path": "2974396b3d479ebd65fad392c5663a2c.torrent",
+        "content": null,
+        "error": "下载种子出错，状态码：404",
+        "files": [],
+        "folder": "",
+        "magnet": null
+      },
+      "script": [
+        {
+          "content": "bm9wZQ==",
+          "headers": {},
+          "status": 404,
+          "text": "nope"
+        }
+      ],
+      "sleeps": [],
+      "throttle_error": null,
+      "waits": [
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ]
+      ]
+    },
+    {
+      "cache": null,
+      "cache_sets": [
+        "2974396b3d479ebd65fad392c5663a2c.torrent"
+      ],
+      "defers": [],
+      "invalid": [],
+      "name": "transient-retry-then-ok",
+      "request": {
+        "cache_invalid": true,
+        "cookie": "uid=1; pass=test",
+        "proxy": false,
+        "referer": "https://pt.example/details.php?id=1",
+        "site_id": 3,
+        "ua": "TestUA/1.0",
+        "url": "https://pt.example/download.php?id=1"
+      },
+      "requests": [
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        },
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        },
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        }
+      ],
+      "result": {
+        "cache_path": "2974396b3d479ebd65fad392c5663a2c.torrent",
+        "content": "ZDg6YW5ub3VuY2UzMjpodHRwczovL3RyYWNrZXIuZXhhbXBsZS9hbm5vdW5jZTQ6aW5mb2Q2Omxlbmd0aGkxMDI0ZTQ6bmFtZTE0Ok1vdmllLjIwMjQubWt2MTI6cGllY2UgbGVuZ3RoaTE2Mzg0ZTY6cGllY2VzMjA6AAECAwQFBgcICQoLDA0ODxAREhNlZQ==",
+        "error": "",
+        "files": [
+          "Movie.2024.mkv"
+        ],
+        "folder": "",
+        "magnet": null
+      },
+      "script": [
+        {
+          "content": "YnVzeQ==",
+          "headers": {},
+          "status": 503,
+          "text": "busy"
+        },
+        {
+          "error": "无法打开链接：请求超时"
+        },
+        {
+          "content": "ZDg6YW5ub3VuY2UzMjpodHRwczovL3RyYWNrZXIuZXhhbXBsZS9hbm5vdW5jZTQ6aW5mb2Q2Omxlbmd0aGkxMDI0ZTQ6bmFtZTE0Ok1vdmllLjIwMjQubWt2MTI6cGllY2UgbGVuZ3RoaTE2Mzg0ZTY6cGllY2VzMjA6AAECAwQFBgcICQoLDA0ODxAREhNlZQ==",
+          "headers": {},
+          "status": 200,
+          "text": "d8:announce32:https://tracker.example/announce4:infod6:lengthi1024e4:name14:Movie.2024.mkv12:piece lengthi16384e6:pieces20:\u0000\u0001\u0002\u0003\u0004\u0005\u0006\u0007\b\t\n\u000b\f\r\u000e\u000f\u0010\u0011\u0012\u0013ee"
+        }
+      ],
+      "sleeps": [
+        1,
+        2
+      ],
+      "throttle_error": null,
+      "waits": [
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ],
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ],
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ]
+      ]
+    },
+    {
+      "cache": null,
+      "cache_sets": [],
+      "defers": [],
+      "invalid": [],
+      "name": "transient-exhausted",
+      "request": {
+        "cache_invalid": true,
+        "cookie": "uid=1; pass=test",
+        "proxy": false,
+        "referer": "https://pt.example/details.php?id=1",
+        "site_id": 3,
+        "ua": "TestUA/1.0",
+        "url": "https://pt.example/download.php?id=1"
+      },
+      "requests": [
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        },
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        },
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        }
+      ],
+      "result": {
+        "cache_path": "2974396b3d479ebd65fad392c5663a2c.torrent",
+        "content": null,
+        "error": "下载种子出错，状态码：500",
+        "files": [],
+        "folder": "",
+        "magnet": null
+      },
+      "script": [
+        {
+          "content": "",
+          "headers": {},
+          "status": 502,
+          "text": ""
+        },
+        {
+          "content": "",
+          "headers": {},
+          "status": 403,
+          "text": ""
+        },
+        {
+          "content": "eA==",
+          "headers": {},
+          "status": 500,
+          "text": "x"
+        }
+      ],
+      "sleeps": [
+        1,
+        2
+      ],
+      "throttle_error": null,
+      "waits": [
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ],
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ],
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ]
+      ]
+    },
+    {
+      "cache": null,
+      "cache_sets": [],
+      "defers": [],
+      "invalid": [],
+      "name": "transport-error-exhausted",
+      "request": {
+        "cache_invalid": true,
+        "cookie": "uid=1; pass=test",
+        "proxy": false,
+        "referer": "https://pt.example/details.php?id=1",
+        "site_id": 3,
+        "ua": "TestUA/1.0",
+        "url": "https://pt.example/download.php?id=1"
+      },
+      "requests": [
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        },
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        },
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        }
+      ],
+      "result": {
+        "cache_path": "2974396b3d479ebd65fad392c5663a2c.torrent",
+        "content": null,
+        "error": "无法打开链接：网络连接失败",
+        "files": [],
+        "folder": "",
+        "magnet": null
+      },
+      "script": [
+        {
+          "error": "无法打开链接：网络连接失败"
+        },
+        {
+          "error": "无法打开链接：网络连接失败"
+        },
+        {
+          "error": "无法打开链接：网络连接失败"
+        }
+      ],
+      "sleeps": [
+        1,
+        2
+      ],
+      "throttle_error": null,
+      "waits": [
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ],
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ],
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ]
+      ]
+    },
+    {
+      "cache": null,
+      "cache_sets": [],
+      "defers": [],
+      "invalid": [],
+      "name": "no-response-retry",
+      "request": {
+        "cache_invalid": true,
+        "cookie": "uid=1; pass=test",
+        "proxy": false,
+        "referer": "https://pt.example/details.php?id=1",
+        "site_id": 3,
+        "ua": "TestUA/1.0",
+        "url": "https://pt.example/download.php?id=1"
+      },
+      "requests": [
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        },
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        },
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        }
+      ],
+      "result": {
+        "cache_path": "2974396b3d479ebd65fad392c5663a2c.torrent",
+        "content": null,
+        "error": "无法打开链接",
+        "files": [],
+        "folder": "",
+        "magnet": null
+      },
+      "script": [
+        {
+          "none": true
+        },
+        {
+          "none": true
+        },
+        {
+          "none": true
+        }
+      ],
+      "sleeps": [
+        1,
+        2
+      ],
+      "throttle_error": null,
+      "waits": [
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ],
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ],
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ]
+      ]
+    },
+    {
+      "cache": null,
+      "cache_sets": [],
+      "defers": [],
+      "invalid": [],
+      "name": "no-retry-when-not-cache-invalid",
+      "request": {
+        "cache_invalid": false,
+        "cookie": "uid=1; pass=test",
+        "proxy": false,
+        "referer": "https://pt.example/details.php?id=1",
+        "site_id": 3,
+        "ua": "TestUA/1.0",
+        "url": "https://pt.example/download.php?id=1"
+      },
+      "requests": [
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        }
+      ],
+      "result": {
+        "cache_path": "2974396b3d479ebd65fad392c5663a2c.torrent",
+        "content": null,
+        "error": "无法打开链接：请求超时",
+        "files": [],
+        "folder": "",
+        "magnet": null
+      },
+      "script": [
+        {
+          "error": "无法打开链接：请求超时"
+        }
+      ],
+      "sleeps": [],
+      "throttle_error": null,
+      "waits": [
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ]
+      ]
+    },
+    {
+      "cache": null,
+      "cache_sets": [],
+      "defers": [],
+      "invalid": [],
+      "name": "expiring-no-retry",
+      "request": {
+        "cache_invalid": true,
+        "cookie": "uid=1; pass=test",
+        "proxy": false,
+        "referer": "https://pt.example/details.php?id=1",
+        "site_id": 3,
+        "ua": "TestUA/1.0",
+        "url": "https://pt.example/download.php?id=1&t=1&sign=2"
+      },
+      "requests": [
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1&t=1&sign=2"
+        }
+      ],
+      "result": {
+        "cache_path": "5e68f75c82bc3779f679b3008ed811e5.torrent",
+        "content": null,
+        "error": "下载种子出错，状态码：503",
+        "files": [],
+        "folder": "",
+        "magnet": null
+      },
+      "script": [
+        {
+          "content": "",
+          "headers": {},
+          "status": 503,
+          "text": ""
+        }
+      ],
+      "sleeps": [],
+      "throttle_error": null,
+      "waits": [
+        [
+          "https://pt.example/download.php?id=1&t=1&sign=2",
+          3
+        ]
+      ]
+    },
+    {
+      "cache": null,
+      "cache_sets": [],
+      "defers": [],
+      "invalid": [
+        "https://pt.example/download.php?id=1"
+      ],
+      "name": "html-retry-then-invalid",
+      "request": {
+        "cache_invalid": true,
+        "cookie": "uid=1; pass=test",
+        "proxy": false,
+        "referer": "https://pt.example/details.php?id=1",
+        "site_id": 3,
+        "ua": "TestUA/1.0",
+        "url": "https://pt.example/download.php?id=1"
+      },
+      "requests": [
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        },
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        },
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        }
+      ],
+      "result": {
+        "cache_path": "2974396b3d479ebd65fad392c5663a2c.torrent",
+        "content": null,
+        "error": "种子数据有误，请确认链接是否正确",
+        "files": [],
+        "folder": "",
+        "magnet": null
+      },
+      "script": [
+        {
+          "content": "PGh0bWw+bG9naW48L2h0bWw+",
+          "headers": {},
+          "status": 200,
+          "text": "<html>login</html>"
+        },
+        {
+          "content": "PGh0bWw+bG9naW48L2h0bWw+",
+          "headers": {},
+          "status": 200,
+          "text": "<html>login</html>"
+        },
+        {
+          "content": "PGh0bWw+bG9naW48L2h0bWw+",
+          "headers": {},
+          "status": 200,
+          "text": "<html>login</html>"
+        }
+      ],
+      "sleeps": [
+        1,
+        2
+      ],
+      "throttle_error": null,
+      "waits": [
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ],
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ],
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ]
+      ]
+    },
+    {
+      "cache": null,
+      "cache_sets": [
+        "2974396b3d479ebd65fad392c5663a2c.torrent"
+      ],
+      "defers": [],
+      "invalid": [],
+      "name": "confirmation-ok",
+      "request": {
+        "cache_invalid": true,
+        "cookie": "uid=1; pass=test",
+        "proxy": false,
+        "referer": "https://pt.example/details.php?id=1",
+        "site_id": 3,
+        "ua": "TestUA/1.0",
+        "url": "https://pt.example/download.php?id=1"
+      },
+      "requests": [
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        },
+        {
+          "cookie": "uid=1; pass=test",
+          "data": [
+            [
+              "id",
+              "1"
+            ],
+            [
+              "letdown",
+              "确认下载"
+            ]
+          ],
+          "follow_redirects": false,
+          "method": "POST",
+          "proxy": false,
+          "referer": "https://pt.example/download.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        }
+      ],
+      "result": {
+        "cache_path": "2974396b3d479ebd65fad392c5663a2c.torrent",
+        "content": "ZDg6YW5ub3VuY2UzMjpodHRwczovL3RyYWNrZXIuZXhhbXBsZS9hbm5vdW5jZTQ6aW5mb2Q2Omxlbmd0aGkxMDI0ZTQ6bmFtZTE0Ok1vdmllLjIwMjQubWt2MTI6cGllY2UgbGVuZ3RoaTE2Mzg0ZTY6cGllY2VzMjA6AAECAwQFBgcICQoLDA0ODxAREhNlZQ==",
+        "error": "",
+        "files": [
+          "Movie.2024.mkv"
+        ],
+        "folder": "",
+        "magnet": null
+      },
+      "script": [
+        {
+          "content": "PGh0bWw+PGJvZHk+PHA+5LiL6L2956eN5a2Q5paH5Lu2PC9wPjxmb3JtIG1ldGhvZD0icG9zdCIgYWN0aW9uPSJkb3dubG9hZC5waHA/aWQ9MSI+PGlucHV0IHR5cGU9ImhpZGRlbiIgbmFtZT0iaWQiIHZhbHVlPSIxIj48aW5wdXQgdHlwZT0ic3VibWl0IiBuYW1lPSJsZXRkb3duIiB2YWx1ZT0i56Gu6K6k5LiL6L29Ij48L2Zvcm0+PC9ib2R5PjwvaHRtbD4=",
+          "headers": {},
+          "status": 200,
+          "text": "<html><body><p>下载种子文件</p><form method=\"post\" action=\"download.php?id=1\"><input type=\"hidden\" name=\"id\" value=\"1\"><input type=\"submit\" name=\"letdown\" value=\"确认下载\"></form></body></html>"
+        },
+        {
+          "content": "ZDg6YW5ub3VuY2UzMjpodHRwczovL3RyYWNrZXIuZXhhbXBsZS9hbm5vdW5jZTQ6aW5mb2Q2Omxlbmd0aGkxMDI0ZTQ6bmFtZTE0Ok1vdmllLjIwMjQubWt2MTI6cGllY2UgbGVuZ3RoaTE2Mzg0ZTY6cGllY2VzMjA6AAECAwQFBgcICQoLDA0ODxAREhNlZQ==",
+          "headers": {},
+          "status": 200,
+          "text": "d8:announce32:https://tracker.example/announce4:infod6:lengthi1024e4:name14:Movie.2024.mkv12:piece lengthi16384e6:pieces20:\u0000\u0001\u0002\u0003\u0004\u0005\u0006\u0007\b\t\n\u000b\f\r\u000e\u000f\u0010\u0011\u0012\u0013ee"
+        }
+      ],
+      "sleeps": [],
+      "throttle_error": null,
+      "waits": [
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ],
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ]
+      ]
+    },
+    {
+      "cache": null,
+      "cache_sets": [
+        "2974396b3d479ebd65fad392c5663a2c.torrent"
+      ],
+      "defers": [],
+      "invalid": [],
+      "name": "confirmation-redirect",
+      "request": {
+        "cache_invalid": true,
+        "cookie": "uid=1; pass=test",
+        "proxy": false,
+        "referer": "https://pt.example/details.php?id=1",
+        "site_id": 3,
+        "ua": "TestUA/1.0",
+        "url": "https://pt.example/download.php?id=1"
+      },
+      "requests": [
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        },
+        {
+          "cookie": "uid=1; pass=test",
+          "data": [
+            [
+              "id",
+              "1"
+            ],
+            [
+              "letdown",
+              "确认下载"
+            ]
+          ],
+          "follow_redirects": false,
+          "method": "POST",
+          "proxy": false,
+          "referer": "https://pt.example/download.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        },
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/download.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/dl/1.torrent"
+        }
+      ],
+      "result": {
+        "cache_path": "2974396b3d479ebd65fad392c5663a2c.torrent",
+        "content": "ZDg6YW5ub3VuY2UzMjpodHRwczovL3RyYWNrZXIuZXhhbXBsZS9hbm5vdW5jZTQ6aW5mb2Q1OmZpbGVzbGQ2Omxlbmd0aGkxMGU0OnBhdGhsMjE6U2hvdy5TMDFFMDEuMTA4MHAubWt2ZWVkNjpsZW5ndGhpMTFlNDpwYXRobDIxOlNob3cuUzAxRTAyLjEwODBwLm1rdmVlZDY6bGVuZ3RoaTJlNDpwYXRobDQ6U3ViczE5OlNob3cuUzAxRTAxLmNocy5hc3NlZWU0Om5hbWUxNDpTaG93LlMwMS4xMDgwcDEyOnBpZWNlIGxlbmd0aGkxNjM4NGU2OnBpZWNlczIwOgABAgMEBQYHCAkKCwwNDg8QERITZWU=",
+        "error": "",
+        "files": [
+          "Show.S01E01.1080p.mkv",
+          "Show.S01E02.1080p.mkv",
+          "Subs/Show.S01E01.chs.ass"
+        ],
+        "folder": "Show.S01.1080p",
+        "magnet": null
+      },
+      "script": [
+        {
+          "content": "PGh0bWw+PGJvZHk+PHA+5LiL6L2956eN5a2Q5paH5Lu2PC9wPjxmb3JtIG1ldGhvZD0icG9zdCIgYWN0aW9uPSJkb3dubG9hZC5waHA/aWQ9MSI+PGlucHV0IHR5cGU9ImhpZGRlbiIgbmFtZT0iaWQiIHZhbHVlPSIxIj48aW5wdXQgdHlwZT0ic3VibWl0IiBuYW1lPSJsZXRkb3duIiB2YWx1ZT0i56Gu6K6k5LiL6L29Ij48L2Zvcm0+PC9ib2R5PjwvaHRtbD4=",
+          "headers": {},
+          "status": 200,
+          "text": "<html><body><p>下载种子文件</p><form method=\"post\" action=\"download.php?id=1\"><input type=\"hidden\" name=\"id\" value=\"1\"><input type=\"submit\" name=\"letdown\" value=\"确认下载\"></form></body></html>"
+        },
+        {
+          "content": "",
+          "headers": {
+            "Location": "/dl/1.torrent"
+          },
+          "status": 303,
+          "text": ""
+        },
+        {
+          "content": "ZDg6YW5ub3VuY2UzMjpodHRwczovL3RyYWNrZXIuZXhhbXBsZS9hbm5vdW5jZTQ6aW5mb2Q1OmZpbGVzbGQ2Omxlbmd0aGkxMGU0OnBhdGhsMjE6U2hvdy5TMDFFMDEuMTA4MHAubWt2ZWVkNjpsZW5ndGhpMTFlNDpwYXRobDIxOlNob3cuUzAxRTAyLjEwODBwLm1rdmVlZDY6bGVuZ3RoaTJlNDpwYXRobDQ6U3ViczE5OlNob3cuUzAxRTAxLmNocy5hc3NlZWU0Om5hbWUxNDpTaG93LlMwMS4xMDgwcDEyOnBpZWNlIGxlbmd0aGkxNjM4NGU2OnBpZWNlczIwOgABAgMEBQYHCAkKCwwNDg8QERITZWU=",
+          "headers": {},
+          "status": 200,
+          "text": "d8:announce32:https://tracker.example/announce4:infod5:filesld6:lengthi10e4:pathl21:Show.S01E01.1080p.mkveed6:lengthi11e4:pathl21:Show.S01E02.1080p.mkveed6:lengthi2e4:pathl4:Subs19:Show.S01E01.chs.asseee4:name14:Show.S01.1080p12:piece lengthi16384e6:pieces20:\u0000\u0001\u0002\u0003\u0004\u0005\u0006\u0007\b\t\n\u000b\f\r\u000e\u000f\u0010\u0011\u0012\u0013ee"
+        }
+      ],
+      "sleeps": [],
+      "throttle_error": null,
+      "waits": [
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ],
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ],
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ]
+      ]
+    },
+    {
+      "cache": null,
+      "cache_sets": [],
+      "defers": [],
+      "invalid": [],
+      "name": "confirmation-307-cross-origin",
+      "request": {
+        "cache_invalid": true,
+        "cookie": "uid=1; pass=test",
+        "proxy": false,
+        "referer": "https://pt.example/details.php?id=1",
+        "site_id": 3,
+        "ua": "TestUA/1.0",
+        "url": "https://pt.example/download.php?id=1"
+      },
+      "requests": [
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        },
+        {
+          "cookie": "uid=1; pass=test",
+          "data": [
+            [
+              "id",
+              "1"
+            ],
+            [
+              "letdown",
+              "确认下载"
+            ]
+          ],
+          "follow_redirects": false,
+          "method": "POST",
+          "proxy": false,
+          "referer": "https://pt.example/download.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        }
+      ],
+      "result": {
+        "cache_path": "2974396b3d479ebd65fad392c5663a2c.torrent",
+        "content": null,
+        "error": "首次下载确认重定向不能向其他来源提交表单",
+        "files": [],
+        "folder": "",
+        "magnet": null
+      },
+      "script": [
+        {
+          "content": "PGh0bWw+PGJvZHk+PHA+5LiL6L2956eN5a2Q5paH5Lu2PC9wPjxmb3JtIG1ldGhvZD0icG9zdCIgYWN0aW9uPSJkb3dubG9hZC5waHA/aWQ9MSI+PGlucHV0IHR5cGU9ImhpZGRlbiIgbmFtZT0iaWQiIHZhbHVlPSIxIj48aW5wdXQgdHlwZT0ic3VibWl0IiBuYW1lPSJsZXRkb3duIiB2YWx1ZT0i56Gu6K6k5LiL6L29Ij48L2Zvcm0+PC9ib2R5PjwvaHRtbD4=",
+          "headers": {},
+          "status": 200,
+          "text": "<html><body><p>下载种子文件</p><form method=\"post\" action=\"download.php?id=1\"><input type=\"hidden\" name=\"id\" value=\"1\"><input type=\"submit\" name=\"letdown\" value=\"确认下载\"></form></body></html>"
+        },
+        {
+          "content": "",
+          "headers": {
+            "Location": "https://cdn.example/dl"
+          },
+          "status": 307,
+          "text": ""
+        }
+      ],
+      "sleeps": [],
+      "throttle_error": null,
+      "waits": [
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ],
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ]
+      ]
+    },
+    {
+      "cache": null,
+      "cache_sets": [],
+      "defers": [],
+      "invalid": [
+        "https://pt.example/download.php?id=1"
+      ],
+      "name": "confirmation-no-form",
+      "request": {
+        "cache_invalid": true,
+        "cookie": "uid=1; pass=test",
+        "proxy": false,
+        "referer": "https://pt.example/details.php?id=1",
+        "site_id": 3,
+        "ua": "TestUA/1.0",
+        "url": "https://pt.example/download.php?id=1"
+      },
+      "requests": [
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        }
+      ],
+      "result": {
+        "cache_path": "2974396b3d479ebd65fad392c5663a2c.torrent",
+        "content": null,
+        "error": "种子数据有误，请确认链接是否正确，如为PT站点则需手工在站点下载一次种子",
+        "files": [],
+        "folder": "",
+        "magnet": null
+      },
+      "script": [
+        {
+          "content": "PHA+5LiL6L2956eN5a2Q5paH5Lu2PC9wPg==",
+          "headers": {},
+          "status": 200,
+          "text": "<p>下载种子文件</p>"
+        }
+      ],
+      "sleeps": [],
+      "throttle_error": null,
+      "waits": [
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ]
+      ]
+    },
+    {
+      "cache": null,
+      "cache_sets": [],
+      "defers": [],
+      "invalid": [],
+      "name": "confirmation-post-error",
+      "request": {
+        "cache_invalid": true,
+        "cookie": "uid=1; pass=test",
+        "proxy": false,
+        "referer": "https://pt.example/details.php?id=1",
+        "site_id": 3,
+        "ua": "TestUA/1.0",
+        "url": "https://pt.example/download.php?id=1"
+      },
+      "requests": [
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        },
+        {
+          "cookie": "uid=1; pass=test",
+          "data": [
+            [
+              "id",
+              "1"
+            ],
+            [
+              "letdown",
+              "确认下载"
+            ]
+          ],
+          "follow_redirects": false,
+          "method": "POST",
+          "proxy": false,
+          "referer": "https://pt.example/download.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        }
+      ],
+      "result": {
+        "cache_path": "2974396b3d479ebd65fad392c5663a2c.torrent",
+        "content": null,
+        "error": "无法打开链接：请求超时",
+        "files": [],
+        "folder": "",
+        "magnet": null
+      },
+      "script": [
+        {
+          "content": "PGh0bWw+PGJvZHk+PHA+5LiL6L2956eN5a2Q5paH5Lu2PC9wPjxmb3JtIG1ldGhvZD0icG9zdCIgYWN0aW9uPSJkb3dubG9hZC5waHA/aWQ9MSI+PGlucHV0IHR5cGU9ImhpZGRlbiIgbmFtZT0iaWQiIHZhbHVlPSIxIj48aW5wdXQgdHlwZT0ic3VibWl0IiBuYW1lPSJsZXRkb3duIiB2YWx1ZT0i56Gu6K6k5LiL6L29Ij48L2Zvcm0+PC9ib2R5PjwvaHRtbD4=",
+          "headers": {},
+          "status": 200,
+          "text": "<html><body><p>下载种子文件</p><form method=\"post\" action=\"download.php?id=1\"><input type=\"hidden\" name=\"id\" value=\"1\"><input type=\"submit\" name=\"letdown\" value=\"确认下载\"></form></body></html>"
+        },
+        {
+          "error": "无法打开链接：请求超时"
+        }
+      ],
+      "sleeps": [],
+      "throttle_error": null,
+      "waits": [
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ],
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ]
+      ]
+    },
+    {
+      "cache": null,
+      "cache_sets": [],
+      "defers": [],
+      "invalid": [],
+      "name": "confirmation-post-status",
+      "request": {
+        "cache_invalid": true,
+        "cookie": "uid=1; pass=test",
+        "proxy": false,
+        "referer": "https://pt.example/details.php?id=1",
+        "site_id": 3,
+        "ua": "TestUA/1.0",
+        "url": "https://pt.example/download.php?id=1"
+      },
+      "requests": [
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        },
+        {
+          "cookie": "uid=1; pass=test",
+          "data": [
+            [
+              "id",
+              "1"
+            ],
+            [
+              "letdown",
+              "确认下载"
+            ]
+          ],
+          "follow_redirects": false,
+          "method": "POST",
+          "proxy": false,
+          "referer": "https://pt.example/download.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        }
+      ],
+      "result": {
+        "cache_path": "2974396b3d479ebd65fad392c5663a2c.torrent",
+        "content": null,
+        "error": "下载种子出错，状态码：500",
+        "files": [],
+        "folder": "",
+        "magnet": null
+      },
+      "script": [
+        {
+          "content": "PGh0bWw+PGJvZHk+PHA+5LiL6L2956eN5a2Q5paH5Lu2PC9wPjxmb3JtIG1ldGhvZD0icG9zdCIgYWN0aW9uPSJkb3dubG9hZC5waHA/aWQ9MSI+PGlucHV0IHR5cGU9ImhpZGRlbiIgbmFtZT0iaWQiIHZhbHVlPSIxIj48aW5wdXQgdHlwZT0ic3VibWl0IiBuYW1lPSJsZXRkb3duIiB2YWx1ZT0i56Gu6K6k5LiL6L29Ij48L2Zvcm0+PC9ib2R5PjwvaHRtbD4=",
+          "headers": {},
+          "status": 200,
+          "text": "<html><body><p>下载种子文件</p><form method=\"post\" action=\"download.php?id=1\"><input type=\"hidden\" name=\"id\" value=\"1\"><input type=\"submit\" name=\"letdown\" value=\"确认下载\"></form></body></html>"
+        },
+        {
+          "content": "eA==",
+          "headers": {},
+          "status": 500,
+          "text": "x"
+        }
+      ],
+      "sleeps": [],
+      "throttle_error": null,
+      "waits": [
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ],
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ]
+      ]
+    },
+    {
+      "cache": null,
+      "cache_sets": [],
+      "defers": [],
+      "invalid": [],
+      "name": "confirmation-post-none",
+      "request": {
+        "cache_invalid": true,
+        "cookie": "uid=1; pass=test",
+        "proxy": false,
+        "referer": "https://pt.example/details.php?id=1",
+        "site_id": 3,
+        "ua": "TestUA/1.0",
+        "url": "https://pt.example/download.php?id=1"
+      },
+      "requests": [
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        },
+        {
+          "cookie": "uid=1; pass=test",
+          "data": [
+            [
+              "id",
+              "1"
+            ],
+            [
+              "letdown",
+              "确认下载"
+            ]
+          ],
+          "follow_redirects": false,
+          "method": "POST",
+          "proxy": false,
+          "referer": "https://pt.example/download.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        }
+      ],
+      "result": {
+        "cache_path": "2974396b3d479ebd65fad392c5663a2c.torrent",
+        "content": null,
+        "error": "无法打开链接",
+        "files": [],
+        "folder": "",
+        "magnet": null
+      },
+      "script": [
+        {
+          "content": "PGh0bWw+PGJvZHk+PHA+5LiL6L2956eN5a2Q5paH5Lu2PC9wPjxmb3JtIG1ldGhvZD0icG9zdCIgYWN0aW9uPSJkb3dubG9hZC5waHA/aWQ9MSI+PGlucHV0IHR5cGU9ImhpZGRlbiIgbmFtZT0iaWQiIHZhbHVlPSIxIj48aW5wdXQgdHlwZT0ic3VibWl0IiBuYW1lPSJsZXRkb3duIiB2YWx1ZT0i56Gu6K6k5LiL6L29Ij48L2Zvcm0+PC9ib2R5PjwvaHRtbD4=",
+          "headers": {},
+          "status": 200,
+          "text": "<html><body><p>下载种子文件</p><form method=\"post\" action=\"download.php?id=1\"><input type=\"hidden\" name=\"id\" value=\"1\"><input type=\"submit\" name=\"letdown\" value=\"确认下载\"></form></body></html>"
+        },
+        {
+          "none": true
+        }
+      ],
+      "sleeps": [],
+      "throttle_error": null,
+      "waits": [
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ],
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ]
+      ]
+    },
+    {
+      "cache": null,
+      "cache_sets": [],
+      "defers": [],
+      "invalid": [],
+      "name": "confirmation-post-empty",
+      "request": {
+        "cache_invalid": true,
+        "cookie": "uid=1; pass=test",
+        "proxy": false,
+        "referer": "https://pt.example/details.php?id=1",
+        "site_id": 3,
+        "ua": "TestUA/1.0",
+        "url": "https://pt.example/download.php?id=1"
+      },
+      "requests": [
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        },
+        {
+          "cookie": "uid=1; pass=test",
+          "data": [
+            [
+              "id",
+              "1"
+            ],
+            [
+              "letdown",
+              "确认下载"
+            ]
+          ],
+          "follow_redirects": false,
+          "method": "POST",
+          "proxy": false,
+          "referer": "https://pt.example/download.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        }
+      ],
+      "result": {
+        "cache_path": "2974396b3d479ebd65fad392c5663a2c.torrent",
+        "content": null,
+        "error": "未下载到种子数据",
+        "files": [],
+        "folder": "",
+        "magnet": null
+      },
+      "script": [
+        {
+          "content": "PGh0bWw+PGJvZHk+PHA+5LiL6L2956eN5a2Q5paH5Lu2PC9wPjxmb3JtIG1ldGhvZD0icG9zdCIgYWN0aW9uPSJkb3dubG9hZC5waHA/aWQ9MSI+PGlucHV0IHR5cGU9ImhpZGRlbiIgbmFtZT0iaWQiIHZhbHVlPSIxIj48aW5wdXQgdHlwZT0ic3VibWl0IiBuYW1lPSJsZXRkb3duIiB2YWx1ZT0i56Gu6K6k5LiL6L29Ij48L2Zvcm0+PC9ib2R5PjwvaHRtbD4=",
+          "headers": {},
+          "status": 200,
+          "text": "<html><body><p>下载种子文件</p><form method=\"post\" action=\"download.php?id=1\"><input type=\"hidden\" name=\"id\" value=\"1\"><input type=\"submit\" name=\"letdown\" value=\"确认下载\"></form></body></html>"
+        },
+        {
+          "content": "",
+          "headers": {},
+          "status": 200,
+          "text": ""
+        }
+      ],
+      "sleeps": [],
+      "throttle_error": null,
+      "waits": [
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ],
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ]
+      ]
+    },
+    {
+      "cache": null,
+      "cache_sets": [],
+      "defers": [],
+      "invalid": [
+        "https://pt.example/download.php?id=1"
+      ],
+      "name": "confirmation-post-html",
+      "request": {
+        "cache_invalid": true,
+        "cookie": "uid=1; pass=test",
+        "proxy": false,
+        "referer": "https://pt.example/details.php?id=1",
+        "site_id": 3,
+        "ua": "TestUA/1.0",
+        "url": "https://pt.example/download.php?id=1"
+      },
+      "requests": [
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        },
+        {
+          "cookie": "uid=1; pass=test",
+          "data": [
+            [
+              "id",
+              "1"
+            ],
+            [
+              "letdown",
+              "确认下载"
+            ]
+          ],
+          "follow_redirects": false,
+          "method": "POST",
+          "proxy": false,
+          "referer": "https://pt.example/download.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        }
+      ],
+      "result": {
+        "cache_path": "2974396b3d479ebd65fad392c5663a2c.torrent",
+        "content": null,
+        "error": "种子数据有误，请确认链接是否正确",
+        "files": [],
+        "folder": "",
+        "magnet": null
+      },
+      "script": [
+        {
+          "content": "PGh0bWw+PGJvZHk+PHA+5LiL6L2956eN5a2Q5paH5Lu2PC9wPjxmb3JtIG1ldGhvZD0icG9zdCIgYWN0aW9uPSJkb3dubG9hZC5waHA/aWQ9MSI+PGlucHV0IHR5cGU9ImhpZGRlbiIgbmFtZT0iaWQiIHZhbHVlPSIxIj48aW5wdXQgdHlwZT0ic3VibWl0IiBuYW1lPSJsZXRkb3duIiB2YWx1ZT0i56Gu6K6k5LiL6L29Ij48L2Zvcm0+PC9ib2R5PjwvaHRtbD4=",
+          "headers": {},
+          "status": 200,
+          "text": "<html><body><p>下载种子文件</p><form method=\"post\" action=\"download.php?id=1\"><input type=\"hidden\" name=\"id\" value=\"1\"><input type=\"submit\" name=\"letdown\" value=\"确认下载\"></form></body></html>"
+        },
+        {
+          "content": "PGh0bWw+c3RpbGw8L2h0bWw+",
+          "headers": {},
+          "status": 200,
+          "text": "<html>still</html>"
+        }
+      ],
+      "sleeps": [],
+      "throttle_error": null,
+      "waits": [
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ],
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ]
+      ]
+    },
+    {
+      "cache": null,
+      "cache_sets": [],
+      "defers": [],
+      "invalid": [],
+      "name": "confirmation-post-magnet",
+      "request": {
+        "cache_invalid": true,
+        "cookie": "uid=1; pass=test",
+        "proxy": false,
+        "referer": "https://pt.example/details.php?id=1",
+        "site_id": 3,
+        "ua": "TestUA/1.0",
+        "url": "https://pt.example/download.php?id=1"
+      },
+      "requests": [
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        },
+        {
+          "cookie": "uid=1; pass=test",
+          "data": [
+            [
+              "id",
+              "1"
+            ],
+            [
+              "letdown",
+              "确认下载"
+            ]
+          ],
+          "follow_redirects": false,
+          "method": "POST",
+          "proxy": false,
+          "referer": "https://pt.example/download.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        }
+      ],
+      "result": {
+        "cache_path": "2974396b3d479ebd65fad392c5663a2c.torrent",
+        "content": null,
+        "error": "获取到磁力链接",
+        "files": [],
+        "folder": "",
+        "magnet": "magnet:?xt=urn:btih:def"
+      },
+      "script": [
+        {
+          "content": "PGh0bWw+PGJvZHk+PHA+5LiL6L2956eN5a2Q5paH5Lu2PC9wPjxmb3JtIG1ldGhvZD0icG9zdCIgYWN0aW9uPSJkb3dubG9hZC5waHA/aWQ9MSI+PGlucHV0IHR5cGU9ImhpZGRlbiIgbmFtZT0iaWQiIHZhbHVlPSIxIj48aW5wdXQgdHlwZT0ic3VibWl0IiBuYW1lPSJsZXRkb3duIiB2YWx1ZT0i56Gu6K6k5LiL6L29Ij48L2Zvcm0+PC9ib2R5PjwvaHRtbD4=",
+          "headers": {},
+          "status": 200,
+          "text": "<html><body><p>下载种子文件</p><form method=\"post\" action=\"download.php?id=1\"><input type=\"hidden\" name=\"id\" value=\"1\"><input type=\"submit\" name=\"letdown\" value=\"确认下载\"></form></body></html>"
+        },
+        {
+          "content": "bWFnbmV0Oj94dD11cm46YnRpaDpkZWY=",
+          "headers": {},
+          "status": 200,
+          "text": "magnet:?xt=urn:btih:def"
+        }
+      ],
+      "sleeps": [],
+      "throttle_error": null,
+      "waits": [
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ],
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ]
+      ]
+    },
+    {
+      "cache": null,
+      "cache_sets": [],
+      "defers": [
+        [
+          "https://pt.example/download.php?id=1",
+          3,
+          "触发站点流控，请稍后重试"
+        ]
+      ],
+      "invalid": [],
+      "name": "confirmation-post-rate-limit",
+      "request": {
+        "cache_invalid": true,
+        "cookie": "uid=1; pass=test",
+        "proxy": false,
+        "referer": "https://pt.example/details.php?id=1",
+        "site_id": 3,
+        "ua": "TestUA/1.0",
+        "url": "https://pt.example/download.php?id=1"
+      },
+      "requests": [
+        {
+          "cookie": "uid=1; pass=test",
+          "data": null,
+          "follow_redirects": false,
+          "method": "GET",
+          "proxy": false,
+          "referer": "https://pt.example/details.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        },
+        {
+          "cookie": "uid=1; pass=test",
+          "data": [
+            [
+              "id",
+              "1"
+            ],
+            [
+              "letdown",
+              "确认下载"
+            ]
+          ],
+          "follow_redirects": false,
+          "method": "POST",
+          "proxy": false,
+          "referer": "https://pt.example/download.php?id=1",
+          "ua": "TestUA/1.0",
+          "url": "https://pt.example/download.php?id=1"
+        }
+      ],
+      "result": {
+        "cache_path": "2974396b3d479ebd65fad392c5663a2c.torrent",
+        "content": null,
+        "error": "触发站点流控，请稍后重试",
+        "files": [],
+        "folder": "",
+        "magnet": null
+      },
+      "script": [
+        {
+          "content": "PGh0bWw+PGJvZHk+PHA+5LiL6L2956eN5a2Q5paH5Lu2PC9wPjxmb3JtIG1ldGhvZD0icG9zdCIgYWN0aW9uPSJkb3dubG9hZC5waHA/aWQ9MSI+PGlucHV0IHR5cGU9ImhpZGRlbiIgbmFtZT0iaWQiIHZhbHVlPSIxIj48aW5wdXQgdHlwZT0ic3VibWl0IiBuYW1lPSJsZXRkb3duIiB2YWx1ZT0i56Gu6K6k5LiL6L29Ij48L2Zvcm0+PC9ib2R5PjwvaHRtbD4=",
+          "headers": {},
+          "status": 200,
+          "text": "<html><body><p>下载种子文件</p><form method=\"post\" action=\"download.php?id=1\"><input type=\"hidden\" name=\"id\" value=\"1\"><input type=\"submit\" name=\"letdown\" value=\"确认下载\"></form></body></html>"
+        },
+        {
+          "content": "",
+          "headers": {},
+          "status": 429,
+          "text": ""
+        }
+      ],
+      "sleeps": [],
+      "throttle_error": null,
+      "waits": [
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ],
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ]
+      ]
+    },
+    {
+      "cache": null,
+      "cache_sets": [],
+      "defers": [],
+      "invalid": [],
+      "name": "throttle-cooldown",
+      "request": {
+        "cache_invalid": true,
+        "cookie": "uid=1; pass=test",
+        "proxy": false,
+        "referer": "https://pt.example/details.php?id=1",
+        "site_id": 3,
+        "ua": "TestUA/1.0",
+        "url": "https://pt.example/download.php?id=1"
+      },
+      "requests": [],
+      "result": {
+        "cache_path": "2974396b3d479ebd65fad392c5663a2c.torrent",
+        "content": null,
+        "error": "站点限流：请 30 秒后再试",
+        "files": [],
+        "folder": "",
+        "magnet": null
+      },
+      "script": [],
+      "sleeps": [],
+      "throttle_error": "站点限流：请 30 秒后再试",
+      "waits": [
+        [
+          "https://pt.example/download.php?id=1",
+          3
+        ]
+      ]
+    }
+  ]
+}
