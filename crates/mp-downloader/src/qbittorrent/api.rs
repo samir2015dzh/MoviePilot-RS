@@ -960,6 +960,33 @@ impl QbApi {
         .await
     }
 
+    /// `torrents_rename_folder`：qBittorrent ≥ v4.3.3 才发 `torrents/renameFolder`
+    /// （Web API 2.7 引入；v4.3.2 同为 2.7 但没有该端点，按库默认静默跳过）。
+    pub async fn torrents_rename_folder(
+        &self,
+        torrent_hash: &str,
+        old_path: &str,
+        new_path: &str,
+    ) -> Result<(), ApiError> {
+        let app = self.app_version().await?;
+        if !version::at_least(&app, "v4.3.3")? {
+            return Ok(());
+        }
+        self.none(
+            Call::post(
+                "torrents",
+                "renameFolder",
+                vec![
+                    encode::text("hash", torrent_hash),
+                    encode::text("oldPath", old_path),
+                    encode::text("newPath", new_path),
+                ],
+            )
+            .since("2.7"),
+        )
+        .await
+    }
+
     /// `torrents_set_category`。
     pub async fn torrents_set_category(
         &self,

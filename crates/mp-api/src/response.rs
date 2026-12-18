@@ -343,7 +343,12 @@ impl Fields {
             Err(error) => fields.issues.push(ValidationIssue {
                 location: vec![
                     json!("body"),
-                    json!(char_offset(body, error.line(), error.column())),
+                    // 输入提前结束时 Python `json` 报在输入末尾，serde 报在最后一个字符上。
+                    json!(if error.is_eof() {
+                        String::from_utf8_lossy(body).chars().count()
+                    } else {
+                        char_offset(body, error.line(), error.column())
+                    }),
                 ],
                 message: "JSON decode error".to_owned(),
                 error_type: "json_invalid",

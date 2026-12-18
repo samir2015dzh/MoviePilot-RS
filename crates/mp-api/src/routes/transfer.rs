@@ -266,6 +266,7 @@ async fn preview_name(State(state): State<AppState>, ctx: Ctx) -> Result<Respons
         mtype: ctx.query.str("mtype").and_then(MediaType::from_zh),
         media_source: source,
         media_id,
+        episode_group: None,
     };
     let media = naming
         .recognizer

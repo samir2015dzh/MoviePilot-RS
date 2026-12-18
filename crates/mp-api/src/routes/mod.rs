@@ -3,6 +3,7 @@
 pub mod auth;
 pub mod classification;
 pub mod dashboard;
+pub mod download;
 pub mod history;
 pub mod login;
 pub mod media;
@@ -45,6 +46,7 @@ pub fn all() -> Vec<Route> {
         transfer_review::routes(),
         transfer_ai_queue::routes(),
         history::routes(),
+        download::routes(),
         placeholder::routes(),
     ]
     .into_iter()

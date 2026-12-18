@@ -1,0 +1,220 @@
+//! 下载器运行时：`ChainBase` 上下载器相关入口（Python `app/chain/base.py`），改动任务的入口在
+//! [`DOWNLOADER_TASK_LOCKS`] 内执行（`_hold_task_locks`）。
+//!
+//! 目前只有 qBittorrent 一个下载器模块（`QbittorrentModule`），模块返回 `None`（实例不可用）原样传出。
+
+use std::sync::Arc;
+
+use mp_downloader::qbittorrent::module::{ConfigReader, ModuleDeps, TagReader};
+use mp_downloader::qbittorrent::{
+    ClientDeps, QbittorrentModule, TextOrList, UpdateTorrent, UpdateTorrentResult,
+};
+use mp_downloader::{DownloaderInfo, DownloaderTorrent};
+use mp_meta::ParseOptions;
+use serde_json::Value;
+
+use crate::locks::DOWNLOADER_TASK_LOCKS;
+
+/// 已装配的下载器模块与 `Downloaders` 配置读取器。
+#[derive(Clone)]
+pub struct DownloaderRuntime {
+    qbittorrent: Arc<QbittorrentModule>,
+    config_reader: ConfigReader,
+}
+
+impl std::fmt::Debug for DownloaderRuntime {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DownloaderRuntime").finish_non_exhaustive()
+    }
+}
+
+/// `str | list[str]` 的哈希参数转为下载器调用参数。
+fn ids(hashs: &[String]) -> TextOrList {
+    TextOrList::List(hashs.to_vec())
+}
+
+impl DownloaderRuntime {
+    /// 包装已初始化的 qBittorrent 模块；`config_reader` 读取系统配置 `Downloaders`（与模块用同一来源）。
+    #[must_use]
+    pub fn new(qbittorrent: Arc<QbittorrentModule>, config_reader: ConfigReader) -> Self {
+        Self {
+            qbittorrent,
+            config_reader,
+        }
+    }
+
+    /// 按启动时读到的系统配置 `Downloaders` 装配并初始化下载器模块（`ModuleManager.load_modules`）。
+    ///
+    /// 配置取启动时的快照，修改下载器配置后需要重启生效。实例登录失败只记录日志，不影响启动
+    /// （Python 同样只记录初始化错误）。
+    pub async fn assemble(
+        downloaders: Value,
+        torrent_tag: TagReader,
+        meta_options: Arc<ParseOptions>,
+        client: ClientDeps,
+    ) -> Self {
+        let snapshot = Arc::new(downloaders);
+        let config_reader: ConfigReader = Arc::new(move || (*snapshot).clone());
+        let module = Arc::new(QbittorrentModule::new(ModuleDeps {
+            config_reader: Arc::clone(&config_reader),
+            torrent_tag,
+            meta_options,
+            client,
+        }));
+        if let Err(error) = module.init_module().await {
+            tracing::warn!("下载器模块初始化失败：{error}");
+        }
+        Self::new(module, config_reader)
+    }
+
+    /// qBittorrent 模块。
+    #[must_use]
+    pub fn qbittorrent(&self) -> &Arc<QbittorrentModule> {
+        &self.qbittorrent
+    }
+
+    /// 当前系统配置 `Downloaders` 原值。
+    #[must_use]
+    pub fn downloaders_config(&self) -> Value {
+        (self.config_reader)()
+    }
+
+    /// 已配置下载器的类型（按名称取首个配置，`str(type or "").casefold()`）；没有该名称时为 `None`。
+    #[must_use]
+    pub fn downloader_kind(&self, name: &str) -> Option<String> {
+        let config = self.downloaders_config();
+        let item = config
+            .as_array()?
+            .iter()
+            .find(|item| item.get("name").and_then(Value::as_str) == Some(name))?;
+        Some(
+            item.get("type")
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_lowercase(),
+        )
+    }
+
+    /// `list_torrents`。
+    pub async fn list_torrents(
+        &self,
+        status: Option<&str>,
+        hashs: Option<&[String]>,
+        downloader: Option<&str>,
+        include_all_tags: bool,
+    ) -> Option<Vec<DownloaderTorrent>> {
+        let hashs = hashs.map(ids);
+        self.qbittorrent
+            .list_torrents(status, hashs.as_ref(), downloader, include_all_tags)
+            .await
+    }
+
+    /// `start_torrents`（持任务锁）。
+    pub async fn start_torrents(&self, hashs: &[String], downloader: Option<&str>) -> Option<bool> {
+        DOWNLOADER_TASK_LOCKS
+            .hold(
+                hashs,
+                self.qbittorrent.start_torrents(&ids(hashs), downloader),
+            )
+            .await
+    }
+
+    /// `stop_torrents`（持任务锁）。
+    pub async fn stop_torrents(&self, hashs: &[String], downloader: Option<&str>) -> Option<bool> {
+        DOWNLOADER_TASK_LOCKS
+            .hold(
+                hashs,
+                self.qbittorrent.stop_torrents(&ids(hashs), downloader),
+            )
+            .await
+    }
+
+    /// `set_torrents_tag`（持任务锁）。
+    pub async fn set_torrents_tag(
+        &self,
+        hashs: &[String],
+        tags: &[String],
+        downloader: Option<&str>,
+    ) -> Option<bool> {
+        DOWNLOADER_TASK_LOCKS
+            .hold(
+                hashs,
+                self.qbittorrent
+                    .set_torrents_tag(&ids(hashs), tags, downloader),
+            )
+            .await
+    }
+
+    /// `update_torrent`（持任务锁）。
+    pub async fn update_torrent(
+        &self,
+        hash_string: &str,
+        downloader: Option<&str>,
+        update: &UpdateTorrent,
+    ) -> Option<UpdateTorrentResult> {
+        DOWNLOADER_TASK_LOCKS
+            .hold(
+                [hash_string],
+                self.qbittorrent
+                    .update_torrent(hash_string, downloader, update),
+            )
+            .await
+    }
+
+    /// `remove_torrents`（持任务锁）。
+    pub async fn remove_torrents(
+        &self,
+        hashs: &[String],
+        delete_file: bool,
+        downloader: Option<&str>,
+    ) -> Option<bool> {
+        DOWNLOADER_TASK_LOCKS
+            .hold(
+                hashs,
+                self.qbittorrent
+                    .remove_torrents(&ids(hashs), delete_file, downloader),
+            )
+            .await
+    }
+
+    /// `transfer_completed`（持任务锁）。
+    pub async fn transfer_completed(&self, hashs: &str, downloader: Option<&str>) {
+        DOWNLOADER_TASK_LOCKS
+            .hold(
+                [hashs],
+                self.qbittorrent.transfer_completed(hashs, downloader),
+            )
+            .await;
+    }
+
+    /// `downloader_info`。
+    pub async fn downloader_info(&self, downloader: Option<&str>) -> Option<Vec<DownloaderInfo>> {
+        self.qbittorrent.downloader_info(downloader).await
+    }
+
+    /// `_rename_qb_root`：通过 qBittorrent 的 `renameFolder` 改任务根目录名；实例或客户端不可用、调用出错时为
+    /// `false`（不持任务锁，与 Python 一致）。
+    pub async fn rename_qb_root(
+        &self,
+        downloader: &str,
+        hash: &str,
+        old_name: &str,
+        new_name: &str,
+    ) -> bool {
+        let Some(api) = self
+            .qbittorrent
+            .get_instance(Some(downloader))
+            .and_then(|server| server.api())
+        else {
+            return false;
+        };
+        api.torrents_rename_folder(hash, old_name, new_name)
+            .await
+            .is_ok()
+    }
+
+    /// 定时任务 `scheduler_job`：巡检下载器连接（Python 同时巡检 TMDB 缓存与 Emby，尚未接入）。
+    pub async fn scheduler_job(&self) {
+        self.qbittorrent.scheduler_job().await;
+    }
+}

@@ -6,7 +6,7 @@
   },
   "summary": {
     "total": 354,
-    "implemented": 110,
+    "implemented": 118,
     "by_prefix": {
       "/api/v1/auth": [
         2,
@@ -25,7 +25,7 @@
         5
       ],
       "/api/v1/download": [
-        0,
+        8,
         10
       ],
       "/api/v1/github": [
@@ -151,6 +151,7 @@
     }
   },
   "implemented": [
+    "DELETE /api/v1/download/{hashString}",
     "DELETE /api/v1/history/download",
     "DELETE /api/v1/history/transfer",
     "DELETE /api/v1/history/transfer/all",
@@ -172,6 +173,11 @@
     "GET /api/v1/dashboard/storage2",
     "GET /api/v1/dashboard/system",
     "GET /api/v1/dashboard/transfer",
+    "GET /api/v1/download/",
+    "GET /api/v1/download/clients",
+    "GET /api/v1/download/paths",
+    "GET /api/v1/download/start/{hashString}",
+    "GET /api/v1/download/stop/{hashString}",
     "GET /api/v1/github/auth/status",
     "GET /api/v1/history/download",
     "GET /api/v1/history/empty/transfer",
@@ -224,7 +230,9 @@
     "GET /api/v1/user/{username}",
     "GET /health/live",
     "GET /health/ready",
+    "PATCH /api/v1/download/{hashString}",
     "POST /api/v1/auth/exchange",
+    "POST /api/v1/download/{hashString}/classify-source",
     "POST /api/v1/history/transfer",
     "POST /api/v1/history/transfer/{history_id}/cleanup-resolved",
     "POST /api/v1/history/transfer/{history_id}/discard-corrupt",

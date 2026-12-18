@@ -26,6 +26,8 @@ pub struct MetaQuery {
     pub media_source: Option<String>,
     /// 已识别的来源原生标识（与来源成对传入）。
     pub media_id: Option<String>,
+    /// 剧集组。
+    pub episode_group: Option<String>,
 }
 
 /// 媒体识别服务。
@@ -137,7 +139,7 @@ impl MediaRecognizer for ChainRecognizer {
                 mtype: query.mtype,
                 media_source: query.media_source.as_deref(),
                 media_id: query.media_id.as_deref(),
-                episode_group: None,
+                episode_group: query.episode_group.as_deref(),
             };
             self.chain
                 .recognize_by_meta(meta, request)

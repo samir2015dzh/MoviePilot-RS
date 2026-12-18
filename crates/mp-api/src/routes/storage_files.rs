@@ -57,7 +57,7 @@ fn issue(
 }
 
 /// pydantic 宽松 `Optional[float]`。
-fn lax_float(value: &Value) -> Result<Option<f64>, (&'static str, &'static str)> {
+pub(crate) fn lax_float(value: &Value) -> Result<Option<f64>, (&'static str, &'static str)> {
     match value {
         Value::Null => Ok(None),
         Value::Bool(b) => Ok(Some(if *b { 1.0 } else { 0.0 })),

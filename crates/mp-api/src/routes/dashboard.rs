@@ -5,7 +5,8 @@
 //! - 媒体统计：本月新增（`*_month`）取自整理历史（`mp-history`，#45）；媒体服务器尚未移植，总量与
 //!   Python 版没有媒体服务器时一样为 0；
 //! - 整理趋势（`/dashboard/transfer`）：近 N 天每天成功整理的数量，取自整理历史（#45）；
-//! - 下载器：下载器统计尚未接入，返回 Python 版没有任何下载器时的结果（全 0）。
+//! - 下载器（#52）：各下载器的实时速率与累计量之和，加本地下载目录的剩余空间（按文件系统去重，
+//!   `BTRFS_FSID_DEDUP` 开启时合并同一 Btrfs 文件系统的子卷）；没有下载器数据时全为 0。
 //!
 //! 每个接口都有 `API_TOKEN` 认证的 `…2` 版本（`?token=`），行为相同。
 
@@ -213,15 +214,43 @@ async fn system() -> Response {
     }))
 }
 
-/// `GET /dashboard/downloader`：没有下载器时的空统计。
-async fn downloader() -> Response {
-    response::ok(json!({
-        "download_speed": 0.0,
-        "upload_speed": 0.0,
-        "download_size": 0.0,
-        "upload_size": 0.0,
-        "free_space": 0.0,
-    }))
+/// `GET /dashboard/downloader`（`sample_downloader`）：下载器速率、累计量与本地下载目录剩余空间。
+async fn downloader(State(state): State<AppState>, ctx: Ctx) -> Result<Response, ApiError> {
+    let service = state.auth()?;
+    let btrfs = service.settings().btrfs_fsid_dedup;
+    let helper =
+        crate::routes::transfer::directory_helper(&service, mp_naming::CategoryResolver::new(None))
+            .await?;
+    let paths: Vec<String> = helper
+        .local_download_dirs()
+        .into_iter()
+        .filter_map(|dir| dir.download_path.clone())
+        .collect();
+    let free_space = crate::sysinfo::space_usage_with(&paths, btrfs).1;
+    let runtime = state.downloader(&service).await?;
+    let infos = runtime
+        .downloader_info(ctx.query.str("name"))
+        .await
+        .unwrap_or_default();
+    if infos.is_empty() {
+        return Ok(response::ok(json!({
+            "download_speed": 0.0,
+            "upload_speed": 0.0,
+            "download_size": 0.0,
+            "upload_size": 0.0,
+            "free_space": 0.0,
+        })));
+    }
+    let sum = |pick: fn(&mp_downloader::DownloaderInfo) -> Option<f64>| -> f64 {
+        infos.iter().map(|info| pick(info).unwrap_or(0.0)).sum()
+    };
+    Ok(response::ok(json!({
+        "download_speed": sum(|i| i.download_speed),
+        "upload_speed": sum(|i| i.upload_speed),
+        "download_size": sum(|i| i.download_size),
+        "upload_size": sum(|i| i.upload_size),
+        "free_space": free_space,
+    })))
 }
 
 /// `GET /dashboard/schedule`：后台服务列表。

@@ -15,6 +15,8 @@ mp-auth = { version = "0.1.0", path = "../mp-auth" }
 mp-classify = { version = "0.1.0", path = "../mp-classify" }
 mp-config = { version = "0.1.0", path = "../mp-config" }
 mp-core = { version = "0.1.0", path = "../mp-core" }
+mp-download = { version = "0.1.0", path = "../mp-download" }
+mp-downloader = { version = "0.1.0", path = "../mp-downloader" }
 mp-filter = { version = "0.1.0", path = "../mp-filter" }
 mp-fsworker = { version = "0.1.0", path = "../mp-fsworker" }
 mp-history = { version = "0.1.0", path = "../mp-history" }
@@ -41,9 +43,10 @@ tracing = "0.1.44"
 workspace = true
 
 [dev-dependencies]
+base64 = "0.22.1"
 http-body-util = "0.1.5"
 jiff = "1.0.3"
 mp-db = { version = "0.1.0", path = "../mp-db" }
 sqlx = { version = "0.9.1", default-features = false, features = ["postgres", "runtime-tokio"] }
-tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros"] }
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "net"] }
 tower = { version = "0.5.3", features = ["util"] }

@@ -673,6 +673,38 @@ def _check_transfer_api() -> list[str]:
     return errors
 
 
+def _check_download_tasks() -> list[str]:
+    """download_tasks/：api.json 存在，画像数、请求数与模拟服务请求数与 meta 一致，每个请求都有响应与识别记录。"""
+    errors: list[str] = []
+    base = ROOT / "download_tasks"
+    if not base.is_dir():
+        return errors
+    path = base / "api.json"
+    if not path.is_file():
+        return ["缺少 contracts/download_tasks/api.json"]
+    api = json.loads(path.read_text(encoding="utf-8"))
+    meta = api.get("meta") or {}
+    profiles = api.get("profiles") or []
+    if not profiles or meta.get("profiles") != len(profiles):
+        errors.append("download_tasks/api.json 的 meta.profiles 与画像数不符")
+    scenarios = [scenario for profile in profiles for scenario in profile.get("scenarios") or []]
+    exchanges = [exchange for scenario in scenarios for exchange in scenario.get("exchanges") or []]
+    if meta.get("exchanges") != len(exchanges):
+        errors.append("download_tasks/api.json 的 meta.exchanges 与请求数不符")
+    if meta.get("qbittorrent_requests") != sum(len(scenario.get("qbittorrent") or []) for scenario in scenarios):
+        errors.append("download_tasks/api.json 的 meta.qbittorrent_requests 与模拟服务请求数不符")
+    for exchange in exchanges:
+        if not {"request", "response", "recognize_calls"} <= exchange.keys():
+            errors.append(f"download_tasks/api.json 有缺少响应或记录的请求：{exchange.get('request')}")
+            break
+    for scenario in scenarios:
+        if not {"history", "qbittorrent", "sleeps"} <= scenario.keys():
+            errors.append(f"download_tasks/api.json 中 {scenario.get('name')} 缺少下载记录、模拟服务请求或等待记录")
+    if (meta.get("normalization") or {}).get("credentials") != {"username": "admin", "password": "test-password"}:
+        errors.append("download_tasks/api.json 未记录固定测试凭据")
+    return errors
+
+
 def _check_monitor() -> list[str]:
     """monitor/：五个文件齐全，单元各节条目数与 meta.counts 一致，场景数、步骤数与 meta 一致且每步都有结果。"""
     errors: list[str] = []
@@ -1130,6 +1162,7 @@ def main() -> int:
     errors.extend(_check_transfer_followup())
     errors.extend(_check_transfer_workflow())
     errors.extend(_check_transfer_api())
+    errors.extend(_check_download_tasks())
     errors.extend(_check_coverage())
 
     revision_file = ROOT / "schema" / "baseline.revision"

@@ -1741,12 +1741,15 @@ name = "moviepilot"
 version = "0.1.0"
 dependencies = [
  "axum",
+ "jiff",
  "mp-api",
  "mp-auth",
  "mp-classify",
  "mp-config",
  "mp-core",
  "mp-db",
+ "mp-download",
+ "mp-downloader",
  "mp-fsworker",
  "mp-log",
  "mp-monitor",
@@ -1767,6 +1770,7 @@ name = "mp-api"
 version = "0.1.0"
 dependencies = [
  "axum",
+ "base64 0.22.1",
  "form_urlencoded",
  "futures-util",
  "http-body-util",
@@ -1776,6 +1780,8 @@ dependencies = [
  "mp-config",
  "mp-core",
  "mp-db",
+ "mp-download",
+ "mp-downloader",
  "mp-filter",
  "mp-fsworker",
  "mp-history",
@@ -1873,6 +1879,23 @@ dependencies = [
  "serde_json",
  "sqlx",
  "thiserror",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
+name = "mp-download"
+version = "0.1.0"
+dependencies = [
+ "crc32fast",
+ "mp-downloader",
+ "mp-history",
+ "mp-meta",
+ "mp-naming",
+ "mp-recognize",
+ "regex",
+ "serde_json",
+ "sqlx",
  "tokio",
  "tracing",
 ]

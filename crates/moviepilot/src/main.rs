@@ -15,12 +15,60 @@ use mp_outbox::{HandlerRegistry, OutboxDispatcher, OutboxRecovery, OutboxStore};
 use mp_runtime::clock::{Clock, SystemClock};
 use mp_runtime::event::EventBus;
 use mp_runtime::progress::ProgressStore;
-use mp_runtime::scheduler::{Scheduler, SchedulerConfig};
+use mp_runtime::scheduler::{
+    CatalogEntry, JobFn, JobSchedule, JobSpec, Scheduler, SchedulerConfig,
+};
 use tokio::net::TcpListener;
 use tracing::{error, info};
 
 /// 停止时等待在途 Outbox 主题结束的上限（Python `stop_outbox_recovery(timeout=10.0)`）。
 const OUTBOX_STOP_TIMEOUT: Duration = Duration::from_secs(10);
+/// 公共定时服务（`scheduler_job`）的执行间隔：10 分钟（Python `minutes=10`）。
+const SCHEDULER_JOB_INTERVAL_SECONDS: i64 = 600;
+
+/// 下载器：按启动时的系统配置 `Downloaders` 装配并登录各实例（修改下载器配置后重启生效），注入接口状态。
+async fn assemble_downloader(
+    db: &mp_db::PgPool,
+    settings: &Arc<RwLock<mp_config::Settings>>,
+    state: &mp_api::AppState,
+    auth: &Arc<mp_auth::service::AuthService>,
+) -> Result<mp_download::DownloaderRuntime, Box<dyn std::error::Error>> {
+    let downloaders = mp_api::store::system_config(db, "Downloaders").await?;
+    let settings = Arc::clone(settings);
+    let downloader = mp_download::DownloaderRuntime::assemble(
+        downloaders,
+        Arc::new(move || {
+            settings
+                .read()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .torrent_tag
+                .clone()
+        }),
+        state.recognizer(auth).parse_options(),
+        mp_downloader::qbittorrent::ClientDeps::default(),
+    )
+    .await;
+    state.set_downloader(downloader.clone());
+    Ok(downloader)
+}
+
+/// 公共定时服务 `scheduler_job`：巡检各模块（目前只有下载器模块，TMDB 缓存与媒体服务器尚未移植）。
+fn scheduler_job_entry(downloader: mp_download::DownloaderRuntime) -> CatalogEntry {
+    let func = JobFn::asynchronous(move |_ctx| {
+        let downloader = downloader.clone();
+        async move {
+            downloader.scheduler_job().await;
+            Ok(())
+        }
+    });
+    CatalogEntry::scheduled(
+        JobSpec::new("scheduler_job", "公共定时服务", func, "module"),
+        JobSchedule::Interval {
+            every: jiff::SignedDuration::from_secs(SCHEDULER_JOB_INTERVAL_SECONDS),
+            run_now: false,
+        },
+    )
+}
 
 fn main() -> ExitCode {
     if std::env::args_os().nth(1).as_deref() == Some(OsStr::new("fsworker")) {
@@ -112,6 +160,7 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     let settings_handle = Arc::clone(auth.settings_handle());
     let auth = Arc::new(auth);
     state.set_auth(auth.clone());
+    let downloader = assemble_downloader(&db, &settings_handle, &state, &auth).await?;
 
     // 运行时基础：事件总线、Outbox 恢复与定时服务。Outbox 派发器只认领有处理器的主题：目前登记
     // 整理结果父主题（`transfer.*`，展开事件处理器子投递与失败 webhook）和 `webhook.delivery`（#48），
@@ -133,8 +182,8 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     ));
     let scheduler = Scheduler::new(scheduler_config, clock, ProgressStore::new());
     scheduler.set_event_bus(Some(bus.clone()));
-    let outbox_job = outbox.clone();
-    scheduler.add_catalog(Arc::new(move |_config| vec![outbox_job.catalog_entry()]));
+    let jobs = [outbox.catalog_entry(), scheduler_job_entry(downloader)];
+    scheduler.add_catalog(Arc::new(move |_config| jobs.to_vec()));
     scheduler.init().await?;
     state.set_scheduler(scheduler.clone());
     // 本地存储：磁盘操作经 `moviepilot fsworker` 子进程执行（`FS_PROXY_ENABLED` 关闭时直接访问），
