@@ -1,0 +1,3030 @@
+{
+  "confirmation_cases": [
+    {
+      "detected": true,
+      "name": "basic",
+      "result": {
+        "action": "https://pt.example/download.php?id=1",
+        "data": [
+          [
+            "id",
+            "1"
+          ],
+          [
+            "agree",
+            "on"
+          ],
+          [
+            "r",
+            "b"
+          ],
+          [
+            "t",
+            " x "
+          ],
+          [
+            "s",
+            "b"
+          ],
+          [
+            "go",
+            "确认"
+          ]
+        ]
+      },
+      "text": "<html><body><p>下载种子文件</p><form method=\"post\" action=\"download.php?id=1\"><input type=\"hidden\" name=\"id\" value=\"1\"><input type=\"checkbox\" name=\"agree\" checked><input type=\"checkbox\" name=\"skip\"><input type=\"radio\" name=\"r\" value=\"a\"><input type=\"radio\" name=\"r\" value=\"b\" checked><textarea name=\"t\"> x </textarea><select name=\"s\"><option>a</option><option selected value=\"b\">B</option></select><input type=\"SUBMIT\" name=\"go\" value=\"确认\"></form></body></html>",
+      "url": "https://pt.example/download.php?id=1"
+    },
+    {
+      "detected": false,
+      "name": "empty-action",
+      "result": {
+        "action": "https://pt.example/download.php?id=2",
+        "data": [
+          [
+            "id",
+            "2"
+          ],
+          [
+            "ok",
+            ""
+          ]
+        ]
+      },
+      "text": "<form method=\"POST\"><input name=\"id\" value=\"2\"><button name=\"ok\">下载</button></form>",
+      "url": "https://pt.example/download.php?id=2"
+    },
+    {
+      "detected": false,
+      "name": "question-action",
+      "result": {
+        "action": "https://pt.example/download.php?id=3",
+        "data": [
+          [
+            "a",
+            "2"
+          ]
+        ]
+      },
+      "text": "<form action=\" ? \"><input name=\"a\" value=\"1\"><input name=\"a\" value=\"2\"></form>",
+      "url": "https://pt.example/download.php?id=3"
+    },
+    {
+      "detected": false,
+      "name": "other-path",
+      "result": null,
+      "text": "<form method=\"post\" action=\"/takelogin.php\"><input name=\"u\" value=\"x\"></form>",
+      "url": "https://pt.example/download.php?id=4"
+    },
+    {
+      "detected": false,
+      "name": "other-host",
+      "result": null,
+      "text": "<form method=\"post\" action=\"https://evil.example/download.php\"><input name=\"u\" value=\"x\"></form>",
+      "url": "https://pt.example/download.php?id=5"
+    },
+    {
+      "detected": false,
+      "name": "get-method",
+      "result": null,
+      "text": "<form method=\"get\"><input name=\"u\" value=\"x\"></form>",
+      "url": "https://pt.example/download.php?id=6"
+    },
+    {
+      "detected": false,
+      "name": "second-form",
+      "result": {
+        "action": "https://pt.example/download.php?id=7&letdown=1",
+        "data": [
+          [
+            "b",
+            "2"
+          ]
+        ]
+      },
+      "text": "<form method=\"post\" action=\"/other\"><input name=\"a\" value=\"1\"></form><form method=\"post\" action=\"download.php?id=7&amp;letdown=1\"><input name=\"b\" value=\"2\"></form>",
+      "url": "https://pt.example/download.php?id=7"
+    },
+    {
+      "detected": false,
+      "name": "disabled-and-buttons",
+      "result": {
+        "action": "https://pt.example/download.php?id=8",
+        "data": [
+          [
+            "b1",
+            "go"
+          ]
+        ]
+      },
+      "text": "<form method=\"post\"><input name=\"d\" value=\"1\" disabled><input type=\"submit\" name=\"s1\" value=\"v1\" disabled><button type=\"button\" name=\"b0\">x</button><button name=\"b1\" value=\"go\">x</button><input type=\"submit\" name=\"s2\" value=\"v2\"><input type=\"image\" name=\"img\"><input type=\"file\" name=\"f\"><input type=\"reset\" name=\"rs\" value=\"r\"><input name=\"plain\"></form>",
+      "url": "https://pt.example/download.php?id=8"
+    },
+    {
+      "detected": false,
+      "name": "select-multiple",
+      "result": {
+        "action": "https://pt.example/download.php?id=9",
+        "data": [
+          [
+            "m",
+            "2"
+          ],
+          [
+            "d",
+            "y  z"
+          ]
+        ]
+      },
+      "text": "<form method=\"post\"><select name=\"m\" multiple><option value=\"1\" selected>1</option><option value=\"2\" selected>2</option></select><select name=\"e\"></select><select name=\"d\"><option disabled>x</option><option>  y  z </option></select></form>",
+      "url": "https://pt.example/download.php?id=9"
+    },
+    {
+      "detected": false,
+      "name": "empty-form",
+      "result": null,
+      "text": "<form method=\"post\"></form>",
+      "url": "https://pt.example/download.php?id=10"
+    },
+    {
+      "detected": true,
+      "name": "no-form",
+      "result": null,
+      "text": "<p>下载种子文件</p>",
+      "url": "https://pt.example/download.php?id=11"
+    },
+    {
+      "detected": true,
+      "name": "traditional",
+      "result": {
+        "action": "https://pt.example/download.php?id=12",
+        "data": [
+          [
+            "letdown",
+            "1"
+          ]
+        ]
+      },
+      "text": "<p>下載種子檔案</p><form method=\"post\"><input type=\"hidden\" name=\"letdown\" value=\"1\"></form>",
+      "url": "https://pt.example/download.php?id=12"
+    },
+    {
+      "detected": false,
+      "name": "fragment-differs",
+      "result": {
+        "action": "https://pt.example/download.php?id=13&x=1#f",
+        "data": [
+          [
+            "a",
+            "1"
+          ]
+        ]
+      },
+      "text": "<form method=\"post\" action=\"download.php?id=13&amp;x=1#f\"><input name=\"a\" value=\"1\"></form>",
+      "url": "https://pt.example/download.php?id=13#top"
+    },
+    {
+      "detected": false,
+      "name": "empty-text",
+      "result": null,
+      "text": "",
+      "url": "https://pt.example/download.php?id=14"
+    }
+  ],
+  "cooldown_cases": [
+    {
+      "message": null,
+      "seconds": null
+    },
+    {
+      "message": "",
+      "seconds": null
+    },
+    {
+      "message": "站点限流：请求过于频繁，请 30 秒后再试",
+      "seconds": 3600
+    },
+    {
+      "message": "Too Many Requests",
+      "seconds": 3600
+    },
+    {
+      "message": "rate limit, retry in 2 minutes",
+      "seconds": 3600
+    },
+    {
+      "message": "今日下载次数已达上限",
+      "seconds": 86400
+    },
+    {
+      "message": "Daily download quota exceeded",
+      "seconds": 86400
+    },
+    {
+      "message": "Request frequency limit, please try in 0 seconds",
+      "seconds": 1
+    },
+    {
+      "message": "Request frequency limit please try in 15 seconds.",
+      "seconds": 15
+    },
+    {
+      "message": "限流，请 2 小时后再试",
+      "seconds": 7200
+    },
+    {
+      "message": "流控 5 分钟",
+      "seconds": 3600
+    },
+    {
+      "message": "普通错误",
+      "seconds": null
+    },
+    {
+      "message": "请求太多 ٣ 秒",
+      "seconds": 3600
+    },
+    {
+      "message": "rate limit 10 hours",
+      "seconds": 36000
+    }
+  ],
+  "decision_cases": [
+    {
+      "action": null,
+      "confirmed": null,
+      "detail": "读取文件列表失败（磁力任务可能尚未获取元数据），未改动该任务，稍后重试",
+      "enable": [],
+      "episode_selection": null,
+      "episodes": [
+        1
+      ],
+      "files": [],
+      "media_extensions": [
+        ".mkv",
+        ".mp4",
+        ".MP4",
+        ".ts"
+      ],
+      "name": "files-unavailable",
+      "rejection": "已有任务的文件列表暂时无法读取",
+      "required": [],
+      "resume": false,
+      "state": "running",
+      "user_specified": false
+    },
+    {
+      "action": null,
+      "confirmed": null,
+      "detail": "下载器报告该任务出错（例如数据文件缺失），未改动该任务，本次改用其他资源；请先在下载器中处理",
+      "enable": [],
+      "episode_selection": null,
+      "episodes": [
+        1
+      ],
+      "files": [
+        [
+          0,
+          "S/Show.S01E01.mkv",
+          true,
+          true
+        ],
+        [
+          1,
+          "S/Show.S01E02.mkv",
+          false,
+          false
+        ],
+        [
+          2,
+          "S/Show.S01E01.ass",
+          false,
+          false
+        ],
+        [
+          3,
+          "S/Show.S01E02.ass",
+          true,
+          false
+        ],
+        [
+          4,
+          "S/cover.jpg",
+          false,
+          false
+        ]
+      ],
+      "media_extensions": [
+        ".mkv",
+        ".mp4",
+        ".MP4",
+        ".ts"
+      ],
+      "name": "task-error",
+      "rejection": "已有任务处于错误状态",
+      "required": [],
+      "resume": false,
+      "state": "error",
+      "user_specified": false
+    },
+    {
+      "action": null,
+      "confirmed": null,
+      "detail": "未找到能覆盖目标集数 [5] 的视频，未改动该任务，请检查季集映射",
+      "enable": [],
+      "episode_selection": null,
+      "episodes": [
+        5
+      ],
+      "files": [
+        [
+          0,
+          "S/Show.S01E01.mkv",
+          true,
+          true
+        ],
+        [
+          1,
+          "S/Show.S01E02.mkv",
+          false,
+          false
+        ],
+        [
+          2,
+          "S/Show.S01E01.ass",
+          false,
+          false
+        ],
+        [
+          3,
+          "S/Show.S01E02.ass",
+          true,
+          false
+        ],
+        [
+          4,
+          "S/cover.jpg",
+          false,
+          false
+        ]
+      ],
+      "media_extensions": [
+        ".mkv",
+        ".mp4",
+        ".MP4",
+        ".ts"
+      ],
+      "name": "episodes-missing",
+      "rejection": "已有任务中未找到目标集数",
+      "required": [],
+      "resume": false,
+      "state": "running",
+      "user_specified": false
+    },
+    {
+      "action": "appended",
+      "confirmed": [
+        0
+      ],
+      "detail": "",
+      "enable": [
+        1,
+        4
+      ],
+      "episode_selection": null,
+      "episodes": [
+        2
+      ],
+      "files": [
+        [
+          0,
+          "S/Show.S01E01.mkv",
+          true,
+          true
+        ],
+        [
+          1,
+          "S/Show.S01E02.mkv",
+          false,
+          false
+        ],
+        [
+          2,
+          "S/Show.S01E01.ass",
+          false,
+          false
+        ],
+        [
+          3,
+          "S/Show.S01E02.ass",
+          true,
+          false
+        ],
+        [
+          4,
+          "S/cover.jpg",
+          false,
+          false
+        ]
+      ],
+      "media_extensions": [
+        ".mkv",
+        ".mp4",
+        ".MP4",
+        ".ts"
+      ],
+      "name": "append-running",
+      "rejection": null,
+      "required": [
+        1,
+        3,
+        4
+      ],
+      "resume": false,
+      "state": "running",
+      "user_specified": false
+    },
+    {
+      "action": null,
+      "confirmed": [
+        0,
+        1
+      ],
+      "detail": "目标文件 S/Show.S01E01.mkv 曾由 MoviePilot 选中，现已在下载器中被取消选择，MP 不会重新选中，本次改用其他资源；如确实需要，请手动指定该种子下载",
+      "enable": [],
+      "episode_selection": null,
+      "episodes": [
+        1
+      ],
+      "files": [
+        [
+          0,
+          "S/Show.S01E01.mkv",
+          false,
+          false
+        ],
+        [
+          1,
+          "S/Show.S01E02.mkv",
+          true,
+          false
+        ]
+      ],
+      "media_extensions": [
+        ".mkv",
+        ".mp4",
+        ".MP4",
+        ".ts"
+      ],
+      "name": "cancelled-primary",
+      "rejection": "已有任务的目标文件已被取消选择",
+      "required": [],
+      "resume": false,
+      "state": "running",
+      "user_specified": false
+    },
+    {
+      "action": "appended",
+      "confirmed": [
+        0,
+        1
+      ],
+      "detail": "",
+      "enable": [
+        0
+      ],
+      "episode_selection": null,
+      "episodes": [
+        1
+      ],
+      "files": [
+        [
+          0,
+          "S/Show.S01E01.mkv",
+          false,
+          false
+        ],
+        [
+          1,
+          "S/Show.S01E02.mkv",
+          true,
+          false
+        ]
+      ],
+      "media_extensions": [
+        ".mkv",
+        ".mp4",
+        ".MP4",
+        ".ts"
+      ],
+      "name": "cancelled-primary-user",
+      "rejection": null,
+      "required": [
+        0
+      ],
+      "resume": true,
+      "state": "paused",
+      "user_specified": true
+    },
+    {
+      "action": "appended",
+      "confirmed": [
+        2
+      ],
+      "detail": "",
+      "enable": [
+        4
+      ],
+      "episode_selection": null,
+      "episodes": [
+        1
+      ],
+      "files": [
+        [
+          0,
+          "S/Show.S01E01.mkv",
+          true,
+          true
+        ],
+        [
+          1,
+          "S/Show.S01E02.mkv",
+          false,
+          false
+        ],
+        [
+          2,
+          "S/Show.S01E01.ass",
+          false,
+          false
+        ],
+        [
+          3,
+          "S/Show.S01E02.ass",
+          true,
+          false
+        ],
+        [
+          4,
+          "S/cover.jpg",
+          false,
+          false
+        ]
+      ],
+      "media_extensions": [
+        ".mkv",
+        ".mp4",
+        ".MP4",
+        ".ts"
+      ],
+      "name": "cancelled-subtitle-skipped",
+      "rejection": null,
+      "required": [
+        0,
+        4
+      ],
+      "resume": false,
+      "state": "running",
+      "user_specified": false
+    },
+    {
+      "action": "reused",
+      "confirmed": null,
+      "detail": "",
+      "enable": [],
+      "episode_selection": null,
+      "episodes": null,
+      "files": [
+        [
+          0,
+          "Movie.mkv",
+          true,
+          true
+        ],
+        [
+          1,
+          "Movie.nfo",
+          true,
+          true
+        ]
+      ],
+      "media_extensions": [
+        ".mkv",
+        ".mp4",
+        ".MP4",
+        ".ts"
+      ],
+      "name": "completed-paused",
+      "rejection": null,
+      "required": [
+        0
+      ],
+      "resume": false,
+      "state": "paused",
+      "user_specified": false
+    },
+    {
+      "action": null,
+      "confirmed": null,
+      "detail": "任务已暂停，目标文件尚未下载完成；MP 不恢复也不改动暂停的任务，本次改用其他资源。如需继续使用该任务，请先在下载器或 MoviePilot 下载管理中恢复，或手动指定该种子下载",
+      "enable": [],
+      "episode_selection": null,
+      "episodes": [
+        2
+      ],
+      "files": [
+        [
+          0,
+          "S/Show.S01E01.mkv",
+          true,
+          true
+        ],
+        [
+          1,
+          "S/Show.S01E02.mkv",
+          false,
+          false
+        ],
+        [
+          2,
+          "S/Show.S01E01.ass",
+          false,
+          false
+        ],
+        [
+          3,
+          "S/Show.S01E02.ass",
+          true,
+          false
+        ],
+        [
+          4,
+          "S/cover.jpg",
+          false,
+          false
+        ]
+      ],
+      "media_extensions": [
+        ".mkv",
+        ".mp4",
+        ".MP4",
+        ".ts"
+      ],
+      "name": "paused-auto",
+      "rejection": "已有任务已暂停",
+      "required": [],
+      "resume": false,
+      "state": "paused",
+      "user_specified": false
+    },
+    {
+      "action": "resumed",
+      "confirmed": null,
+      "detail": "",
+      "enable": [],
+      "episode_selection": null,
+      "episodes": null,
+      "files": [
+        [
+          0,
+          "Movie.mkv",
+          true,
+          false
+        ]
+      ],
+      "media_extensions": [
+        ".mkv",
+        ".mp4",
+        ".MP4",
+        ".ts"
+      ],
+      "name": "paused-user-reuse",
+      "rejection": null,
+      "required": [
+        0
+      ],
+      "resume": true,
+      "state": "paused",
+      "user_specified": true
+    },
+    {
+      "action": null,
+      "confirmed": null,
+      "detail": "读取任务运行状态失败，未改动该任务，稍后重试",
+      "enable": [],
+      "episode_selection": null,
+      "episodes": [
+        2
+      ],
+      "files": [
+        [
+          0,
+          "S/Show.S01E01.mkv",
+          true,
+          true
+        ],
+        [
+          1,
+          "S/Show.S01E02.mkv",
+          false,
+          false
+        ],
+        [
+          2,
+          "S/Show.S01E01.ass",
+          false,
+          false
+        ],
+        [
+          3,
+          "S/Show.S01E02.ass",
+          true,
+          false
+        ],
+        [
+          4,
+          "S/cover.jpg",
+          false,
+          false
+        ]
+      ],
+      "media_extensions": [
+        ".mkv",
+        ".mp4",
+        ".MP4",
+        ".ts"
+      ],
+      "name": "unknown-state",
+      "rejection": "已有任务的状态暂时无法读取",
+      "required": [],
+      "resume": false,
+      "state": "unknown",
+      "user_specified": false
+    },
+    {
+      "action": null,
+      "confirmed": [
+        0
+      ],
+      "detail": "目标文件 a.flac 曾由 MoviePilot 选中，现已在下载器中被取消选择，MP 不会重新选中，本次改用其他资源；如确实需要，请手动指定该种子下载",
+      "enable": [],
+      "episode_selection": null,
+      "episodes": null,
+      "files": [
+        [
+          0,
+          "a.flac",
+          false,
+          false
+        ],
+        [
+          1,
+          "b.flac",
+          true,
+          false
+        ]
+      ],
+      "media_extensions": [
+        ".mkv",
+        ".mp4",
+        ".MP4",
+        ".ts"
+      ],
+      "name": "whole-no-video",
+      "rejection": "已有任务的目标文件已被取消选择",
+      "required": [],
+      "resume": false,
+      "state": "running",
+      "user_specified": false
+    },
+    {
+      "action": "appended",
+      "confirmed": null,
+      "detail": "",
+      "enable": [
+        1
+      ],
+      "episode_selection": null,
+      "episodes": [],
+      "files": [
+        [
+          0,
+          "S/Show.S01E01.mkv",
+          true,
+          true
+        ],
+        [
+          1,
+          "S/Show.S01E02.mkv",
+          false,
+          false
+        ],
+        [
+          2,
+          "S/Show.S01E01.ass",
+          false,
+          false
+        ],
+        [
+          3,
+          "S/Show.S01E02.ass",
+          true,
+          false
+        ],
+        [
+          4,
+          "S/cover.jpg",
+          false,
+          false
+        ]
+      ],
+      "media_extensions": [
+        ".mkv",
+        ".mp4",
+        ".MP4",
+        ".ts"
+      ],
+      "name": "whole-videos",
+      "rejection": null,
+      "required": [
+        0,
+        1
+      ],
+      "resume": false,
+      "state": "running",
+      "user_specified": false
+    },
+    {
+      "action": "appended",
+      "confirmed": null,
+      "detail": "",
+      "enable": [
+        1
+      ],
+      "episode_selection": {
+        "episode_map": [
+          [
+            5,
+            1
+          ],
+          [
+            6,
+            2
+          ]
+        ],
+        "season": 2,
+        "source_season": 1
+      },
+      "episodes": [
+        2
+      ],
+      "files": [
+        [
+          0,
+          "Show.S01E05.mkv",
+          false,
+          false
+        ],
+        [
+          1,
+          "Show.S01E06.mkv",
+          false,
+          false
+        ]
+      ],
+      "media_extensions": [
+        ".mkv",
+        ".mp4",
+        ".MP4",
+        ".ts"
+      ],
+      "name": "mapped",
+      "rejection": null,
+      "required": [
+        1
+      ],
+      "resume": false,
+      "state": "running",
+      "user_specified": false
+    }
+  ],
+  "episode_file_cases": [
+    {
+      "allow_single_fallback": true,
+      "episodes": [
+        1
+      ],
+      "excluded": null,
+      "files": [
+        [
+          0,
+          [
+            1
+          ],
+          true
+        ],
+        [
+          1,
+          [
+            2
+          ],
+          true
+        ],
+        [
+          2,
+          [],
+          false
+        ],
+        [
+          3,
+          [
+            1
+          ],
+          false
+        ]
+      ],
+      "matched": [
+        1
+      ],
+      "name": "basic",
+      "unwanted": [
+        1
+      ],
+      "wanted": [
+        0,
+        2,
+        3
+      ]
+    },
+    {
+      "allow_single_fallback": true,
+      "episodes": [
+        3
+      ],
+      "excluded": [
+        0
+      ],
+      "files": [
+        [
+          0,
+          [],
+          true
+        ]
+      ],
+      "matched": [],
+      "name": "excluded-single",
+      "unwanted": [
+        0
+      ],
+      "wanted": []
+    },
+    {
+      "allow_single_fallback": true,
+      "episodes": [
+        3
+      ],
+      "excluded": null,
+      "files": [
+        [
+          0,
+          [
+            1,
+            2
+          ],
+          true
+        ]
+      ],
+      "matched": [],
+      "name": "multi-no-overlap",
+      "unwanted": [
+        0
+      ],
+      "wanted": []
+    },
+    {
+      "allow_single_fallback": true,
+      "episodes": [
+        1
+      ],
+      "excluded": null,
+      "files": [
+        [
+          0,
+          [],
+          true
+        ],
+        [
+          1,
+          [],
+          true
+        ]
+      ],
+      "matched": [],
+      "name": "two-videos",
+      "unwanted": [
+        0,
+        1
+      ],
+      "wanted": []
+    },
+    {
+      "allow_single_fallback": true,
+      "episodes": [
+        1,
+        2
+      ],
+      "excluded": null,
+      "files": [
+        [
+          0,
+          [
+            1,
+            2
+          ],
+          true
+        ],
+        [
+          1,
+          [],
+          false
+        ]
+      ],
+      "matched": [
+        1,
+        2
+      ],
+      "name": "all-matched",
+      "unwanted": [],
+      "wanted": [
+        0,
+        1
+      ]
+    }
+  ],
+  "episode_selection_cases": [
+    {
+      "meta_subtitle": null,
+      "meta_title": "Show S02E01-E02",
+      "result": {
+        "episode_map": [
+          [
+            5,
+            1
+          ],
+          [
+            6,
+            2
+          ]
+        ],
+        "season": 2,
+        "source_season": 1
+      },
+      "torrent_description": null,
+      "torrent_title": "Show.S01E05-E06.1080p"
+    },
+    {
+      "meta_subtitle": null,
+      "meta_title": "Show S01E01",
+      "result": {
+        "episode_map": [],
+        "season": 1,
+        "source_season": 1
+      },
+      "torrent_description": null,
+      "torrent_title": "Show.S01E01.1080p"
+    },
+    {
+      "meta_subtitle": null,
+      "meta_title": "Show S02",
+      "result": {
+        "episode_map": [],
+        "season": 2,
+        "source_season": 1
+      },
+      "torrent_description": null,
+      "torrent_title": "Show.S01.Complete"
+    },
+    {
+      "meta_subtitle": null,
+      "meta_title": "Movie 2024",
+      "result": null,
+      "torrent_description": null,
+      "torrent_title": "Movie.2024.1080p"
+    },
+    {
+      "meta_subtitle": null,
+      "meta_title": "Show S01E03",
+      "result": {
+        "episode_map": [],
+        "season": 1,
+        "source_season": null
+      },
+      "torrent_description": null,
+      "torrent_title": null
+    },
+    {
+      "meta_subtitle": null,
+      "meta_title": "Show S01E01-E03",
+      "result": {
+        "episode_map": [],
+        "season": 1,
+        "source_season": 1
+      },
+      "torrent_description": null,
+      "torrent_title": "Show.E01-E02"
+    },
+    {
+      "meta_subtitle": null,
+      "meta_title": "Show S01-S02",
+      "result": null,
+      "torrent_description": null,
+      "torrent_title": "Show.S01-S02"
+    },
+    {
+      "meta_subtitle": null,
+      "meta_title": "Show S01E01",
+      "result": {
+        "episode_map": [],
+        "season": 1,
+        "source_season": 1
+      },
+      "torrent_description": "副标题 第2集",
+      "torrent_title": "Show S01E01"
+    }
+  ],
+  "expiring_cases": [
+    {
+      "expiring": true,
+      "url": "https://pt.example/download.php?id=1&t=1700000000&sign=abc"
+    },
+    {
+      "expiring": false,
+      "url": "https://pt.example/download.php?id=1&t=1700000000"
+    },
+    {
+      "expiring": false,
+      "url": "https://pt.example/download.php?id=1&t=&sign=abc"
+    },
+    {
+      "expiring": true,
+      "url": "http://pt.example/dl?sign=x&t=1"
+    },
+    {
+      "expiring": false,
+      "url": "magnet:?xt=urn:btih:00"
+    },
+    {
+      "expiring": false,
+      "url": "[e30=]https://pt.example/?t=1&sign=2"
+    },
+    {
+      "expiring": false,
+      "url": null
+    },
+    {
+      "expiring": false,
+      "url": ""
+    }
+  ],
+  "hash_text_cases": [
+    {
+      "hashes": [
+        "0123456789abcdef0123456789abcdef01234567"
+      ],
+      "magnet": true,
+      "text": "magnet:?xt=urn:btih:0123456789ABCDEF0123456789ABCDEF01234567&dn=Movie"
+    },
+    {
+      "hashes": [
+        "00443214c74254b635cf84653a56d7c675be77df"
+      ],
+      "magnet": true,
+      "text": "magnet:?xt=urn:btih:ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
+    },
+    {
+      "hashes": [
+        "abababababababababababababababababababab",
+        "abababababababababababababababababababababababababababababababab"
+      ],
+      "magnet": true,
+      "text": "magnet:?xt=urn:btmh:1220abababababababababababababababababababababababababababababababab"
+    },
+    {
+      "hashes": [
+        "0123456789abcdef0123456789abcdef01234567",
+        "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+        "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"
+      ],
+      "magnet": true,
+      "text": "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567&xt=urn:btmh:1220CDCDCDCDCDCDCDCDCDCDCDCDCDCDCDCDCDCDCDCDCDCDCDCDCDCDCDCDCDCDCDCD"
+    },
+    {
+      "hashes": [],
+      "magnet": true,
+      "text": "magnet:?xt=urn:btih:short"
+    },
+    {
+      "hashes": [],
+      "magnet": true,
+      "text": "magnet:?dn=only-name"
+    },
+    {
+      "hashes": [],
+      "magnet": false,
+      "text": "https://pt.example/download.php?id=1"
+    },
+    {
+      "hashes": [],
+      "magnet": false,
+      "text": ""
+    }
+  ],
+  "identity_cases": [
+    {
+      "identity": [
+        "3",
+        "id=42"
+      ],
+      "torrent": {
+        "enclosure": null,
+        "page_url": "https://pt.example/details.php?id=42",
+        "site": 3,
+        "site_name": "PT"
+      }
+    },
+    {
+      "identity": [
+        "PT",
+        "id=7"
+      ],
+      "torrent": {
+        "enclosure": "https://pt.example/download.php?id=7&passkey=k",
+        "page_url": null,
+        "site": null,
+        "site_name": "PT"
+      }
+    },
+    {
+      "identity": [
+        "pt.example:8443",
+        "id=9"
+      ],
+      "torrent": {
+        "enclosure": "https://pt.example:8443/dl?torrentid=9&id=1",
+        "page_url": null,
+        "site": null,
+        "site_name": null
+      }
+    },
+    {
+      "identity": [
+        "5",
+        "id=55"
+      ],
+      "torrent": {
+        "enclosure": null,
+        "page_url": "https://g.example/torrents.php?id=1&torrentid=55",
+        "site": 5,
+        "site_name": null
+      }
+    },
+    {
+      "identity": [
+        "5",
+        "hash=abc"
+      ],
+      "torrent": {
+        "enclosure": "https://pt.example/x?hash=abc",
+        "page_url": "https://pt.example/d?id=1&id=2",
+        "site": 5,
+        "site_name": null
+      }
+    },
+    {
+      "identity": null,
+      "torrent": {
+        "enclosure": "[eyJ9]https://api.example/x",
+        "page_url": null,
+        "site": 5,
+        "site_name": null
+      }
+    },
+    {
+      "identity": null,
+      "torrent": {
+        "enclosure": null,
+        "page_url": "ftp://pt.example/?id=1",
+        "site": 0,
+        "site_name": ""
+      }
+    },
+    {
+      "identity": [
+        "7",
+        "id=99"
+      ],
+      "torrent": {
+        "enclosure": null,
+        "page_url": null,
+        "site": 7,
+        "site_name": null,
+        "torrent_id": 99
+      }
+    },
+    {
+      "identity": [
+        "7",
+        "hash=ABC"
+      ],
+      "torrent": {
+        "enclosure": null,
+        "info_hash": "ABC",
+        "page_url": null,
+        "site": 7,
+        "site_name": null,
+        "torrent_id": ""
+      }
+    },
+    {
+      "identity": null,
+      "torrent": {
+        "enclosure": null,
+        "page_url": null,
+        "site": null,
+        "site_name": null,
+        "torrent_id": 99
+      }
+    },
+    {
+      "identity": [
+        "7",
+        "id=3"
+      ],
+      "torrent": {
+        "enclosure": null,
+        "page_url": "https://pt.example/d?tid=&id=3",
+        "site": 7,
+        "site_name": null
+      }
+    },
+    {
+      "identity": [
+        "7",
+        "id=8"
+      ],
+      "torrent": {
+        "enclosure": "https://pt.example/?id=8",
+        "page_url": "https://[::1/x?id=1",
+        "site": 7,
+        "site_name": null
+      }
+    }
+  ],
+  "indirect_key_cases": [
+    {
+      "key": "resource-7e1a52156eb37d563f83d2fb8f684d55c258584037fdd72d46f2e5ec0ce047ec.torrent",
+      "torrent": {
+        "enclosure": "[eyJtZXRob2QiOiAiZ2V0In0=]https://api.example/x",
+        "page_url": "https://pt.example/details.php?id=42",
+        "site": 3,
+        "site_cookie": "uid=1; pass=abc",
+        "site_name": null
+      }
+    },
+    {
+      "key": "resource-e6410f22b6c9e9e7bcefd37f48062b1e3505ab69c70e98af01dbee14a63e907c.torrent",
+      "torrent": {
+        "enclosure": "[eyJ9]https://api.example/x",
+        "page_url": "https://pt.example/details.php?id=42",
+        "site": 3,
+        "site_cookie": null,
+        "site_name": null
+      }
+    },
+    {
+      "key": "resource-c6e4b428d3af3459891c4755885e8c2b6b0f7e6864061ddb619e3739a32ee33a.torrent",
+      "torrent": {
+        "enclosure": "[x]\n\t",
+        "page_url": "https://pt.example/details.php?id=😀",
+        "site": null,
+        "site_cookie": "c=é",
+        "site_name": "站点中\"\\"
+      }
+    },
+    {
+      "key": null,
+      "torrent": {
+        "enclosure": "https://pt.example/download.php?id=42",
+        "page_url": "https://pt.example/details.php?id=42",
+        "site": 3,
+        "site_cookie": null,
+        "site_name": null
+      }
+    },
+    {
+      "key": null,
+      "torrent": {
+        "enclosure": "[abc]https://api.example/x",
+        "page_url": null,
+        "site": 3,
+        "site_cookie": null,
+        "site_name": null
+      }
+    }
+  ],
+  "meta": {
+    "corpus": "torrent/rules",
+    "counts": {
+      "confirmation_cases": 14,
+      "cooldown_cases": 14,
+      "decision_cases": 14,
+      "episode_file_cases": 5,
+      "episode_selection_cases": 8,
+      "expiring_cases": 8,
+      "hash_text_cases": 8,
+      "identity_cases": 12,
+      "indirect_key_cases": 5,
+      "note_cases": 16,
+      "origin_cases": 14,
+      "parse_cases": 17,
+      "rate_limit_cases": 11,
+      "record_ops": 5,
+      "select_cases": 12,
+      "target_cases": 6,
+      "user_agent_cases": 8
+    },
+    "generator": "scripts/export_torrent_contract.py",
+    "git": {
+      "dirty": false,
+      "sha": "4a7a36160caf57d18629f8bf086338598bc56e84"
+    },
+    "python": "3.14.11",
+    "schema_version": 1
+  },
+  "note_cases": [
+    {
+      "downloaders": [
+        [
+          "qb",
+          [
+            0,
+            1,
+            2,
+            3,
+            7
+          ]
+        ],
+        [
+          "tr",
+          [
+            2,
+            3,
+            4
+          ]
+        ]
+      ],
+      "note": {
+        "confirmed_selection": {
+          "downloaders": {
+            "qb": [
+              [
+                0,
+                3
+              ],
+              [
+                7,
+                7
+              ]
+            ],
+            "tr": [
+              [
+                2,
+                4
+              ]
+            ]
+          },
+          "version": 3
+        }
+      },
+      "to_note": {
+        "downloaders": {
+          "qb": [
+            [
+              0,
+              3
+            ],
+            [
+              7,
+              7
+            ]
+          ],
+          "tr": [
+            [
+              2,
+              4
+            ]
+          ]
+        },
+        "version": 3
+      }
+    },
+    {
+      "downloaders": [
+        [
+          "qb",
+          [
+            0,
+            1
+          ]
+        ]
+      ],
+      "note": {
+        "confirmed_selection": {
+          "downloaders": {
+            "qb": [
+              [
+                0,
+                1
+              ]
+            ]
+          },
+          "version": 3.0
+        }
+      },
+      "to_note": {
+        "downloaders": {
+          "qb": [
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        "version": 3
+      }
+    },
+    {
+      "downloaders": [],
+      "note": {
+        "confirmed_selection": {
+          "downloaders": {
+            "qb": [
+              [
+                0,
+                1
+              ]
+            ]
+          },
+          "version": 2
+        }
+      },
+      "to_note": {
+        "downloaders": {},
+        "version": 3
+      }
+    },
+    {
+      "downloaders": [],
+      "note": {
+        "confirmed_selection": {
+          "downloaders": {
+            "qb": [
+              [
+                0,
+                1
+              ]
+            ]
+          },
+          "version": true
+        }
+      },
+      "to_note": {
+        "downloaders": {},
+        "version": 3
+      }
+    },
+    {
+      "downloaders": [
+        [
+          "",
+          [
+            0
+          ]
+        ],
+        [
+          "b",
+          []
+        ],
+        [
+          "bad",
+          []
+        ],
+        [
+          "big",
+          []
+        ],
+        [
+          "f",
+          []
+        ],
+        [
+          "neg",
+          []
+        ],
+        [
+          "qb",
+          []
+        ],
+        [
+          "s",
+          []
+        ]
+      ],
+      "note": {
+        "confirmed_selection": {
+          "downloaders": {
+            "": [
+              [
+                0,
+                0
+              ]
+            ],
+            "b": [
+              [
+                true,
+                1
+              ]
+            ],
+            "bad": "x",
+            "big": [
+              [
+                0,
+                2000000
+              ]
+            ],
+            "f": [
+              [
+                0.5,
+                1
+              ]
+            ],
+            "neg": [
+              [
+                -1,
+                2
+              ]
+            ],
+            "qb": [
+              [
+                3,
+                1
+              ]
+            ],
+            "s": [
+              [
+                0
+              ]
+            ]
+          },
+          "version": 3
+        }
+      },
+      "to_note": {
+        "downloaders": {
+          "": [
+            [
+              0,
+              0
+            ]
+          ],
+          "b": [],
+          "bad": [],
+          "big": [],
+          "f": [],
+          "neg": [],
+          "qb": [],
+          "s": []
+        },
+        "version": 3
+      }
+    },
+    {
+      "downloaders": [],
+      "note": {
+        "confirmed_selection": {
+          "downloaders": [],
+          "version": 3
+        }
+      },
+      "to_note": {
+        "downloaders": {},
+        "version": 3
+      }
+    },
+    {
+      "downloaders": [
+        [
+          "qb",
+          []
+        ]
+      ],
+      "note": {
+        "confirmed_selection": {
+          "downloaders": {
+            "qb": []
+          },
+          "version": 3
+        }
+      },
+      "to_note": {
+        "downloaders": {
+          "qb": []
+        },
+        "version": 3
+      }
+    },
+    {
+      "downloaders": [],
+      "note": {
+        "confirmed_selection": null
+      },
+      "to_note": {
+        "downloaders": {},
+        "version": 3
+      }
+    },
+    {
+      "downloaders": [],
+      "note": {
+        "confirmed_selection": "x"
+      },
+      "to_note": {
+        "downloaders": {},
+        "version": 3
+      }
+    },
+    {
+      "downloaders": [],
+      "note": {
+        "confirmed_selection": []
+      },
+      "to_note": {
+        "downloaders": {},
+        "version": 3
+      }
+    },
+    {
+      "downloaders": [],
+      "note": {
+        "confirmed_selection": {}
+      },
+      "to_note": {
+        "downloaders": {},
+        "version": 3
+      }
+    },
+    {
+      "downloaders": [],
+      "note": null,
+      "to_note": {
+        "downloaders": {},
+        "version": 3
+      }
+    },
+    {
+      "downloaders": [],
+      "note": "x",
+      "to_note": {
+        "downloaders": {},
+        "version": 3
+      }
+    },
+    {
+      "downloaders": [],
+      "note": [],
+      "to_note": {
+        "downloaders": {},
+        "version": 3
+      }
+    },
+    {
+      "downloaders": [],
+      "note": {},
+      "to_note": {
+        "downloaders": {},
+        "version": 3
+      }
+    },
+    {
+      "downloaders": [],
+      "note": {
+        "other": 1
+      },
+      "to_note": {
+        "downloaders": {},
+        "version": 3
+      }
+    }
+  ],
+  "origin_cases": [
+    {
+      "origin": [
+        "https",
+        "pt.example.com",
+        443
+      ],
+      "url": "https://Pt.Example.com/dl?id=1"
+    },
+    {
+      "origin": [
+        "http",
+        "a.b",
+        8080
+      ],
+      "url": "http://a.b:8080/"
+    },
+    {
+      "origin": null,
+      "url": "http://u@a.b/"
+    },
+    {
+      "origin": null,
+      "url": "http://@a.b/"
+    },
+    {
+      "origin": null,
+      "url": "http://:p@a.b/"
+    },
+    {
+      "origin": null,
+      "url": "ftp://a.b/"
+    },
+    {
+      "origin": null,
+      "url": "http://a.b:99999/"
+    },
+    {
+      "origin": null,
+      "url": "http://a.b:x/"
+    },
+    {
+      "origin": [
+        "https",
+        "::1",
+        8443
+      ],
+      "url": "https://[::1]:8443/x"
+    },
+    {
+      "origin": null,
+      "url": "https:///x"
+    },
+    {
+      "origin": null,
+      "url": ""
+    },
+    {
+      "origin": null,
+      "url": null
+    },
+    {
+      "origin": [
+        "http",
+        "a.b",
+        80
+      ],
+      "url": "HTTP://A.B/"
+    },
+    {
+      "origin": [
+        "http",
+        "a.b",
+        80
+      ],
+      "url": "http://a.b:/"
+    }
+  ],
+  "parse_cases": [
+    {
+      "content": "ZDg6YW5ub3VuY2UzMjpodHRwczovL3RyYWNrZXIuZXhhbXBsZS9hbm5vdW5jZTQ6aW5mb2Q2Omxlbmd0aGkxMDI0ZTQ6bmFtZTIwOk1vdmllLjIwMjQuMTA4MHAubWt2MTI6cGllY2UgbGVuZ3RoaTE2Mzg0ZTY6cGllY2VzMjA6AAECAwQFBgcICQoLDA0ODxAREhNlZQ==",
+      "files": [
+        "Movie.2024.1080p.mkv"
+      ],
+      "folder": "",
+      "hashes": [
+        "08d1f2bedc8746c8bb10d8832d09cd5651df09f9"
+      ],
+      "magnet": false,
+      "name": "single-file"
+    },
+    {
+      "content": "ZDg6YW5ub3VuY2UzMjpodHRwczovL3RyYWNrZXIuZXhhbXBsZS9hbm5vdW5jZTQ6aW5mb2Q1OmZpbGVzbGQ2Omxlbmd0aGkxMGU0OnBhdGhsMjE6U2hvdy5TMDFFMDEuMTA4MHAubWt2ZWVkNjpsZW5ndGhpMTFlNDpwYXRobDIxOlNob3cuUzAxRTAyLjEwODBwLm1rdmVlZDY6bGVuZ3RoaTJlNDpwYXRobDQ6U3ViczE5OlNob3cuUzAxRTAxLmNocy5hc3NlZWU0Om5hbWUxNDpTaG93LlMwMS4xMDgwcDEyOnBpZWNlIGxlbmd0aGkxNjM4NGU2OnBpZWNlczIwOgABAgMEBQYHCAkKCwwNDg8QERITZWU=",
+      "files": [
+        "Show.S01E01.1080p.mkv",
+        "Show.S01E02.1080p.mkv",
+        "Subs/Show.S01E01.chs.ass"
+      ],
+      "folder": "Show.S01.1080p",
+      "hashes": [
+        "c9fcbfb023433a7a249f68fd3b245825605c0fea"
+      ],
+      "magnet": false,
+      "name": "multi-file"
+    },
+    {
+      "content": "ZDg6YW5ub3VuY2UzMjpodHRwczovL3RyYWNrZXIuZXhhbXBsZS9hbm5vdW5jZTQ6aW5mb2Q1OmZpbGVzbGQ2Omxlbmd0aGkxMGU0OnBhdGhsOTpNb3ZpZS5ta3ZlZWU0Om5hbWU0OlBhY2sxMjpwaWVjZSBsZW5ndGhpMTYzODRlNjpwaWVjZXMyMDoAAQIDBAUGBwgJCgsMDQ4PEBESE2Vl",
+      "files": [
+        "Movie.mkv"
+      ],
+      "folder": "Pack",
+      "hashes": [
+        "a068c5e7c51fa966bd14c5f3f647fb3845fdc1db"
+      ],
+      "magnet": false,
+      "name": "multi-file-single-entry"
+    },
+    {
+      "content": "ZDg6YW5ub3VuY2UzMjpodHRwczovL3RyYWNrZXIuZXhhbXBsZS9hbm5vdW5jZTQ6aW5mb2Q1OmZpbGVzbGQ2Omxlbmd0aGkxMGU0OnBhdGhsNDpQYWNrNTphLm1rdmVlZDY6bGVuZ3RoaTEwZTQ6cGF0aGw1OmIubWt2ZWVlNDpuYW1lNDpQYWNrMTI6cGllY2UgbGVuZ3RoaTE2Mzg0ZTY6cGllY2VzMjA6AAECAwQFBgcICQoLDA0ODxAREhNlZQ==",
+      "files": [
+        "Pack/a.mkv",
+        "b.mkv"
+      ],
+      "folder": "Pack",
+      "hashes": [
+        "960d2356153bc9751bc42dc8259f2e66a0d11632"
+      ],
+      "magnet": false,
+      "name": "multi-file-root-repeated"
+    },
+    {
+      "content": "ZDg6YW5ub3VuY2UzMjpodHRwczovL3RyYWNrZXIuZXhhbXBsZS9hbm5vdW5jZTQ6aW5mb2Q1OmZpbGVzbGQ2Omxlbmd0aGkxMGU0OnBhdGhsNTphLm1rdmVlZDQ6YXR0cjE6cDY6bGVuZ3RoaTVlNDpwYXRobDQ6LnBhZDE6NWVlZDY6bGVuZ3RoaTEwZTQ6cGF0aGw1OmIubWt2ZWVlNDpuYW1lMzpQYWQxMjpwaWVjZSBsZW5ndGhpMTYzODRlNjpwaWVjZXMyMDoAAQIDBAUGBwgJCgsMDQ4PEBESE2Vl",
+      "files": [
+        "a.mkv",
+        ".pad/5",
+        "b.mkv"
+      ],
+      "folder": "Pad",
+      "hashes": [
+        "48d279e80cbabed5efc94e4e57397219e956959f"
+      ],
+      "magnet": false,
+      "name": "padding-files"
+    },
+    {
+      "content": "ZDg6YW5ub3VuY2UzMjpodHRwczovL3RyYWNrZXIuZXhhbXBsZS9hbm5vdW5jZTQ6aW5mb2Q1OmZpbGVzbGQ2Omxlbmd0aGkxMGU0OnBhdGhsMTI656ysMDHpm4YubWt2ZWVkNjpsZW5ndGhpMTBlNDpwYXRobDY65a2X5bmVMTk656ysMDHpm4Yu566A5L2TLmFzc2VlZTQ6bmFtZTE2OuWJp+mbhiDnrKzkuIDlraMxMjpwaWVjZSBsZW5ndGhpMTYzODRlNjpwaWVjZXMyMDoAAQIDBAUGBwgJCgsMDQ4PEBESE2Vl",
+      "files": [
+        "第01集.mkv",
+        "字幕/第01集.简体.ass"
+      ],
+      "folder": "剧集 第一季",
+      "hashes": [
+        "0b1f3f9d7e5277e77656197f2f472b5e6cf03521"
+      ],
+      "magnet": false,
+      "name": "unicode-names"
+    },
+    {
+      "content": "ZDg6YW5ub3VuY2UzMjpodHRwczovL3RyYWNrZXIuZXhhbXBsZS9hbm5vdW5jZTQ6aW5mb2Q5OmZpbGUgdHJlZWQxMDpIeWJyaWQubWt2ZDA6ZDY6bGVuZ3RoaTEwMjRlMTE6cGllY2VzIHJvb3QzMjoAAQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eH2VlZTY6bGVuZ3RoaTEwMjRlMTI6bWV0YSB2ZXJzaW9uaTJlNDpuYW1lMTA6SHlicmlkLm1rdjEyOnBpZWNlIGxlbmd0aGkxNjM4NGU2OnBpZWNlczIwOgABAgMEBQYHCAkKCwwNDg8QERITZTEyOnBpZWNlIGxheWVyc2RlZQ==",
+      "files": [
+        "Hybrid.mkv"
+      ],
+      "folder": "",
+      "hashes": [
+        "a40fa8ae4ed74111968f2ff81d09ed7c0e9ea150",
+        "a40fa8ae4ed74111968f2ff81d09ed7c0e9ea150c14f8eb8ddaf29f0d62fd488",
+        "fa3cfb6ec0f7dbd7eee54e46a14c1bf92ec9808c"
+      ],
+      "magnet": false,
+      "name": "hybrid-v1-v2"
+    },
+    {
+      "content": "ZDg6YW5ub3VuY2UzMjpodHRwczovL3RyYWNrZXIuZXhhbXBsZS9hbm5vdW5jZTQ6aW5mb2Q5OmZpbGUgdHJlZWQ1OmEubWt2ZDA6ZDY6bGVuZ3RoaTEwMjRlMTE6cGllY2VzIHJvb3QzMjoAAQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eH2VlZTEyOm1ldGEgdmVyc2lvbmkyZTQ6bmFtZTY6VjJPbmx5MTI6cGllY2UgbGVuZ3RoaTE2Mzg0ZWUxMjpwaWVjZSBsYXllcnNkZWU=",
+      "files": [],
+      "folder": "",
+      "hashes": [
+        "d58f426ec2104e0d6e2faaafc30c6896069cfea8",
+        "d58f426ec2104e0d6e2faaafc30c6896069cfea8be132c8f85e0c2d10a627086"
+      ],
+      "magnet": false,
+      "name": "v2-only"
+    },
+    {
+      "content": "ZDg6YW5ub3VuY2UzMjpodHRwczovL3RyYWNrZXIuZXhhbXBsZS9hbm5vdW5jZTQ6aW5mb2Q2Omxlbmd0aGkxZTQ6bmFtZTk6TW92aWUubWt2MTI6cGllY2UgbGVuZ3RoaTE2Mzg0ZTY6cGllY2VzMjA6AAECAwQFBgcICQoLDA0ODxAREhNlZXh5eg==",
+      "files": [],
+      "folder": "",
+      "hashes": [],
+      "magnet": false,
+      "name": "trailing-garbage"
+    },
+    {
+      "content": "ZDg6YW5ub3VuY2UzMjpodHRwczovL3RyYWNrZXIuZXhhbXBsZS9hbm5vdW5jZTQ6aW5mb2Q2Omxlbmd0aGkxZTQ6bmFtZTk6TW92aWUubWt2MTI6cGllY2UgbGVuZ3RoaTE2Mzg0ZTY6cGllY2VzMjA6AAECAwQFBgcICQoLDA0O",
+      "files": [],
+      "folder": "",
+      "hashes": [],
+      "magnet": false,
+      "name": "truncated"
+    },
+    {
+      "content": "ZDg6YW5ub3VuY2UzMjpodHRwczovL3RyYWNrZXIuZXhhbXBsZS9hbm5vdW5jZWU=",
+      "files": [],
+      "folder": "",
+      "hashes": [],
+      "magnet": false,
+      "name": "no-info"
+    },
+    {
+      "content": "ZGU=",
+      "files": [],
+      "folder": "",
+      "hashes": [],
+      "magnet": false,
+      "name": "empty-dict"
+    },
+    {
+      "content": "PGh0bWw+PGJvZHk+6K+35YWI5LiL6L2956eN5a2Q5paH5Lu2PC9ib2R5PjwvaHRtbD4=",
+      "files": [],
+      "folder": "",
+      "hashes": [],
+      "magnet": false,
+      "name": "html-page"
+    },
+    {
+      "content": "",
+      "files": [],
+      "folder": "",
+      "hashes": [],
+      "magnet": false,
+      "name": "empty"
+    },
+    {
+      "content": "bWFnbmV0Oj94dD11cm46YnRpaDowMTIzNDU2Nzg5QUJDREVGMDEyMzQ1Njc4OUFCQ0RFRjAxMjM0NTY3JmRuPXg=",
+      "files": [],
+      "folder": "",
+      "hashes": [
+        "0123456789abcdef0123456789abcdef01234567"
+      ],
+      "magnet": true,
+      "name": "magnet-bytes"
+    },
+    {
+      "content": "ZDQ6aW5mb2Q2Omxlbmd0aGkwMWU0Om5hbWUxOmExMjpwaWVjZSBsZW5ndGhpMWU2OnBpZWNlczIwOgABAgMEBQYHCAkKCwwNDg8QERITZWU=",
+      "files": [
+        "a"
+      ],
+      "folder": "",
+      "hashes": [],
+      "magnet": false,
+      "name": "leading-zero-int"
+    },
+    {
+      "content": "ZDQ6aW5mb2xpMWVpMmVlZQ==",
+      "files": [],
+      "folder": "",
+      "hashes": [],
+      "magnet": false,
+      "name": "list-info"
+    }
+  ],
+  "rate_limit_cases": [
+    {
+      "content": "eyJtZXNzYWdlIjogIlJlcXVlc3QgZnJlcXVlbmN5IGxpbWl0LCBwbGVhc2UgdHJ5IGluIDIwIHNlY29uZHMifQ==",
+      "error": "站点限流：Request frequency limit, please try in 20 seconds",
+      "status": 200,
+      "text": "{\"message\": \"Request frequency limit, please try in 20 seconds\"}"
+    },
+    {
+      "content": "ICB7Im1zZyI6ICJcdTRlY2FcdTY1ZTVcdTRlMGJcdThmN2RcdTZiMjFcdTY1NzBcdTVkZjJcdThmYmVcdTRlMGFcdTk2NTAifQ==",
+      "error": "站点限流：今日下载次数已达上限",
+      "status": 200,
+      "text": "  {\"msg\": \"\\u4eca\\u65e5\\u4e0b\\u8f7d\\u6b21\\u6570\\u5df2\\u8fbe\\u4e0a\\u9650\"}"
+    },
+    {
+      "content": "eyJtZXNzYWdlIjogIm9rIn0=",
+      "error": null,
+      "status": 200,
+      "text": "{\"message\": \"ok\"}"
+    },
+    {
+      "content": "eyJtZXNzYWdlIjogNX0=",
+      "error": null,
+      "status": 200,
+      "text": "{\"message\": 5}"
+    },
+    {
+      "content": "WzEsIDJd",
+      "error": null,
+      "status": 200,
+      "text": "[1, 2]"
+    },
+    {
+      "content": "e2Jyb2tlbg==",
+      "error": null,
+      "status": 200,
+      "text": "{broken"
+    },
+    {
+      "content": "",
+      "error": "触发站点流控，请稍后重试",
+      "status": 429,
+      "text": ""
+    },
+    {
+      "content": "PGh0bWw+PGI+UmVxdWVzdCBmcmVxdWVuY3kgbGltaXQsPC9iPiBwbGVhc2UgICB0cnkgaW4gNjAgc2Vjb25kcy48L2h0bWw+",
+      "error": "站点限流：Request frequency limit, please try in 60 seconds.",
+      "status": 403,
+      "text": "<html><b>Request frequency limit,</b> please   try in 60 seconds.</html>"
+    },
+    {
+      "content": "PHA+cmVxdWVzdCBmcmVxdWVuY3kgbGltaXQgcGxlYXNlIHRyeSBpbiA3IHNlY29uZDwvcD4=",
+      "error": "站点限流：request frequency limit please try in 7 second",
+      "status": 200,
+      "text": "<p>request frequency limit please try in 7 second</p>"
+    },
+    {
+      "content": "ZDQ6aW5mb2Rl",
+      "error": null,
+      "status": 200,
+      "text": "d4:infode"
+    },
+    {
+      "content": "PGh0bWw+ZXJyb3I8L2h0bWw+",
+      "error": null,
+      "status": 500,
+      "text": "<html>error</html>"
+    }
+  ],
+  "record_ops": [
+    {
+      "downloader": "qb",
+      "files": [
+        5,
+        1,
+        2,
+        3
+      ],
+      "qb": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "replace": false,
+      "to_note": {
+        "downloaders": {
+          "qb": [
+            [
+              1,
+              3
+            ],
+            [
+              5,
+              5
+            ]
+          ]
+        },
+        "version": 3
+      },
+      "tr": []
+    },
+    {
+      "downloader": "qb",
+      "files": [
+        9
+      ],
+      "qb": [
+        1,
+        2,
+        3,
+        5,
+        9
+      ],
+      "replace": false,
+      "to_note": {
+        "downloaders": {
+          "qb": [
+            [
+              1,
+              3
+            ],
+            [
+              5,
+              5
+            ],
+            [
+              9,
+              9
+            ]
+          ]
+        },
+        "version": 3
+      },
+      "tr": []
+    },
+    {
+      "downloader": "tr",
+      "files": [
+        0
+      ],
+      "qb": [
+        1,
+        2,
+        3,
+        5,
+        9
+      ],
+      "replace": false,
+      "to_note": {
+        "downloaders": {
+          "qb": [
+            [
+              1,
+              3
+            ],
+            [
+              5,
+              5
+            ],
+            [
+              9,
+              9
+            ]
+          ],
+          "tr": [
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        "version": 3
+      },
+      "tr": [
+        0
+      ]
+    },
+    {
+      "downloader": "qb",
+      "files": [
+        4
+      ],
+      "qb": [
+        4
+      ],
+      "replace": true,
+      "to_note": {
+        "downloaders": {
+          "qb": [
+            [
+              4,
+              4
+            ]
+          ],
+          "tr": [
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        "version": 3
+      },
+      "tr": [
+        0
+      ]
+    },
+    {
+      "downloader": "tr",
+      "files": [],
+      "qb": [
+        4
+      ],
+      "replace": true,
+      "to_note": {
+        "downloaders": {
+          "qb": [
+            [
+              4,
+              4
+            ]
+          ],
+          "tr": []
+        },
+        "version": 3
+      },
+      "tr": []
+    }
+  ],
+  "select_cases": [
+    {
+      "allow_single_fallback": true,
+      "custom_words": null,
+      "episode_selection": null,
+      "episodes": [
+        2
+      ],
+      "files": [
+        [
+          0,
+          "Show.S01/Show.S01E01.1080p.mkv"
+        ],
+        [
+          1,
+          "Show.S01/Show.S01E02.1080p.mkv"
+        ],
+        [
+          2,
+          "Show.S01/Show.S01E03.1080p.mkv"
+        ],
+        [
+          3,
+          "Show.S01/Subs/Show.S01E01.chs.ass"
+        ],
+        [
+          4,
+          "Show.S01/Subs/Show.S01E02.chs.ass"
+        ],
+        [
+          5,
+          "Show.S01/poster.jpg"
+        ],
+        [
+          6,
+          "Show.S01/Show.S01.nfo"
+        ]
+      ],
+      "matched": [
+        2
+      ],
+      "media_extensions": [
+        ".mkv",
+        ".mp4",
+        ".MP4",
+        ".ts"
+      ],
+      "name": "pack-e02",
+      "unwanted": [
+        0,
+        2,
+        3
+      ],
+      "wanted": [
+        1,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "allow_single_fallback": true,
+      "custom_words": null,
+      "episode_selection": null,
+      "episodes": [
+        1,
+        3
+      ],
+      "files": [
+        [
+          0,
+          "Show.S01/Show.S01E01.1080p.mkv"
+        ],
+        [
+          1,
+          "Show.S01/Show.S01E02.1080p.mkv"
+        ],
+        [
+          2,
+          "Show.S01/Show.S01E03.1080p.mkv"
+        ],
+        [
+          3,
+          "Show.S01/Subs/Show.S01E01.chs.ass"
+        ],
+        [
+          4,
+          "Show.S01/Subs/Show.S01E02.chs.ass"
+        ],
+        [
+          5,
+          "Show.S01/poster.jpg"
+        ],
+        [
+          6,
+          "Show.S01/Show.S01.nfo"
+        ]
+      ],
+      "matched": [
+        1,
+        3
+      ],
+      "media_extensions": [
+        ".mkv",
+        ".mp4",
+        ".MP4",
+        ".ts"
+      ],
+      "name": "pack-e01-e03",
+      "unwanted": [
+        1,
+        4
+      ],
+      "wanted": [
+        0,
+        2,
+        3,
+        5,
+        6
+      ]
+    },
+    {
+      "allow_single_fallback": true,
+      "custom_words": null,
+      "episode_selection": null,
+      "episodes": [
+        9
+      ],
+      "files": [
+        [
+          0,
+          "Show.S01/Show.S01E01.1080p.mkv"
+        ],
+        [
+          1,
+          "Show.S01/Show.S01E02.1080p.mkv"
+        ],
+        [
+          2,
+          "Show.S01/Show.S01E03.1080p.mkv"
+        ],
+        [
+          3,
+          "Show.S01/Subs/Show.S01E01.chs.ass"
+        ],
+        [
+          4,
+          "Show.S01/Subs/Show.S01E02.chs.ass"
+        ],
+        [
+          5,
+          "Show.S01/poster.jpg"
+        ],
+        [
+          6,
+          "Show.S01/Show.S01.nfo"
+        ]
+      ],
+      "matched": [],
+      "media_extensions": [
+        ".mkv",
+        ".mp4",
+        ".MP4",
+        ".ts"
+      ],
+      "name": "pack-missing",
+      "unwanted": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "wanted": [
+        5,
+        6
+      ]
+    },
+    {
+      "allow_single_fallback": true,
+      "custom_words": null,
+      "episode_selection": null,
+      "episodes": [
+        5
+      ],
+      "files": [
+        [
+          0,
+          "Movie.Name.1080p.mkv"
+        ],
+        [
+          1,
+          "sample.txt"
+        ]
+      ],
+      "matched": [
+        5
+      ],
+      "media_extensions": [
+        ".mkv",
+        ".mp4",
+        ".MP4",
+        ".ts"
+      ],
+      "name": "single-fallback",
+      "unwanted": [],
+      "wanted": [
+        1,
+        0
+      ]
+    },
+    {
+      "allow_single_fallback": false,
+      "custom_words": null,
+      "episode_selection": null,
+      "episodes": [
+        5
+      ],
+      "files": [
+        [
+          0,
+          "Movie.Name.1080p.mkv"
+        ]
+      ],
+      "matched": [],
+      "media_extensions": [
+        ".mkv",
+        ".mp4",
+        ".MP4",
+        ".ts"
+      ],
+      "name": "single-fallback-disabled",
+      "unwanted": [
+        0
+      ],
+      "wanted": []
+    },
+    {
+      "allow_single_fallback": true,
+      "custom_words": null,
+      "episode_selection": null,
+      "episodes": [
+        2
+      ],
+      "files": [
+        [
+          0,
+          "Show.S01E01-E02.mkv"
+        ],
+        [
+          1,
+          "Show.S01E03.mkv"
+        ]
+      ],
+      "matched": [
+        1,
+        2
+      ],
+      "media_extensions": [
+        ".mkv",
+        ".mp4",
+        ".MP4",
+        ".ts"
+      ],
+      "name": "multi-episode-file",
+      "unwanted": [
+        1
+      ],
+      "wanted": [
+        0
+      ]
+    },
+    {
+      "allow_single_fallback": true,
+      "custom_words": null,
+      "episode_selection": {
+        "episode_map": [
+          [
+            5,
+            1
+          ],
+          [
+            6,
+            2
+          ]
+        ],
+        "season": 2,
+        "source_season": 1
+      },
+      "episodes": [
+        1,
+        2
+      ],
+      "files": [
+        [
+          0,
+          "Show.S01E05.mkv"
+        ],
+        [
+          1,
+          "Show.S01E06.mkv"
+        ],
+        [
+          2,
+          "Show.S01E07.mkv"
+        ]
+      ],
+      "matched": [
+        1,
+        2
+      ],
+      "media_extensions": [
+        ".mkv",
+        ".mp4",
+        ".MP4",
+        ".ts"
+      ],
+      "name": "mapped",
+      "unwanted": [
+        2
+      ],
+      "wanted": [
+        0,
+        1
+      ]
+    },
+    {
+      "allow_single_fallback": true,
+      "custom_words": null,
+      "episode_selection": {
+        "episode_map": [],
+        "season": 1,
+        "source_season": 1
+      },
+      "episodes": [
+        1
+      ],
+      "files": [
+        [
+          0,
+          "Show.S02E01.mkv"
+        ],
+        [
+          1,
+          "Show.S01E01.mkv"
+        ],
+        [
+          2,
+          "readme.txt"
+        ]
+      ],
+      "matched": [
+        1
+      ],
+      "media_extensions": [
+        ".mkv",
+        ".mp4",
+        ".MP4",
+        ".ts"
+      ],
+      "name": "season-conflict",
+      "unwanted": [
+        0
+      ],
+      "wanted": [
+        1,
+        2
+      ]
+    },
+    {
+      "allow_single_fallback": true,
+      "custom_words": "Show - 02 => Show - 12\nShow - 01 => Show - 11",
+      "episode_selection": null,
+      "episodes": [
+        2
+      ],
+      "files": [
+        [
+          0,
+          "[Group] Show - 01 [1080p].mkv"
+        ],
+        [
+          1,
+          "[Group] Show - 02 [1080p].mkv"
+        ]
+      ],
+      "matched": [],
+      "media_extensions": [
+        ".mkv",
+        ".mp4",
+        ".MP4",
+        ".ts"
+      ],
+      "name": "custom-words",
+      "unwanted": [
+        0,
+        1
+      ],
+      "wanted": []
+    },
+    {
+      "allow_single_fallback": true,
+      "custom_words": null,
+      "episode_selection": null,
+      "episodes": [
+        2
+      ],
+      "files": [
+        [
+          0,
+          "A.S01E01.MP4"
+        ],
+        [
+          1,
+          "A.S01E02.Mp4"
+        ]
+      ],
+      "matched": [
+        2
+      ],
+      "media_extensions": [
+        ".mkv",
+        ".mp4",
+        ".MP4",
+        ".ts"
+      ],
+      "name": "upper-ext",
+      "unwanted": [
+        0
+      ],
+      "wanted": [
+        1
+      ]
+    },
+    {
+      "allow_single_fallback": true,
+      "custom_words": null,
+      "episode_selection": null,
+      "episodes": [
+        1
+      ],
+      "files": [
+        [
+          0,
+          "Show.S01E01"
+        ],
+        [
+          1,
+          "Show.S01E02.mkv"
+        ]
+      ],
+      "matched": [
+        1
+      ],
+      "media_extensions": [
+        ".mkv",
+        ".mp4",
+        ".MP4",
+        ".ts"
+      ],
+      "name": "no-extension",
+      "unwanted": [],
+      "wanted": [
+        0,
+        1
+      ]
+    },
+    {
+      "allow_single_fallback": true,
+      "custom_words": null,
+      "episode_selection": null,
+      "episodes": [
+        1
+      ],
+      "files": [
+        [
+          0,
+          "Show.S01E01."
+        ],
+        [
+          1,
+          ".mkv"
+        ]
+      ],
+      "matched": [],
+      "media_extensions": [
+        ".mkv",
+        ".mp4",
+        ".MP4",
+        ".ts"
+      ],
+      "name": "dot-suffix",
+      "unwanted": [],
+      "wanted": [
+        0,
+        1
+      ]
+    }
+  ],
+  "target_cases": [
+    {
+      "episodes": null,
+      "files": [
+        [
+          0,
+          "S/a.mkv"
+        ],
+        [
+          1,
+          "S/a.ass"
+        ],
+        [
+          2,
+          "S/c.jpg"
+        ]
+      ],
+      "media_extensions": [
+        ".mkv",
+        ".mp4",
+        ".MP4",
+        ".ts"
+      ],
+      "name": "new-whole",
+      "new_task": true,
+      "result": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "episodes": [
+        2
+      ],
+      "files": [
+        [
+          0,
+          "Show.S01E01.mkv"
+        ],
+        [
+          1,
+          "Show.S01E02.mkv"
+        ],
+        [
+          2,
+          "Show.S01E02.ass"
+        ],
+        [
+          3,
+          "c.jpg"
+        ]
+      ],
+      "media_extensions": [
+        ".mkv",
+        ".mp4",
+        ".MP4",
+        ".ts"
+      ],
+      "name": "new-episode",
+      "new_task": true,
+      "result": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "episodes": null,
+      "files": [
+        [
+          0,
+          "S/a.mkv"
+        ],
+        [
+          1,
+          "S/a.ass"
+        ],
+        [
+          2,
+          "S/c.jpg"
+        ]
+      ],
+      "media_extensions": [
+        ".mkv",
+        ".mp4",
+        ".MP4",
+        ".ts"
+      ],
+      "name": "existing-whole",
+      "new_task": false,
+      "result": [
+        0
+      ]
+    },
+    {
+      "episodes": [
+        4
+      ],
+      "files": [
+        [
+          0,
+          "Show.S01E01.mkv"
+        ]
+      ],
+      "media_extensions": [
+        ".mkv",
+        ".mp4",
+        ".MP4",
+        ".ts"
+      ],
+      "name": "existing-missing",
+      "new_task": false,
+      "result": [
+        0
+      ]
+    },
+    {
+      "episodes": [],
+      "files": [
+        [
+          0,
+          "a.flac"
+        ],
+        [
+          1,
+          "b.flac"
+        ]
+      ],
+      "media_extensions": [
+        ".mkv",
+        ".mp4",
+        ".MP4",
+        ".ts"
+      ],
+      "name": "existing-no-video",
+      "new_task": false,
+      "result": [
+        0,
+        1
+      ]
+    },
+    {
+      "episodes": null,
+      "files": [],
+      "media_extensions": [
+        ".mkv",
+        ".mp4",
+        ".MP4",
+        ".ts"
+      ],
+      "name": "empty",
+      "new_task": true,
+      "result": []
+    }
+  ],
+  "user_agent_cases": [
+    {
+      "configured_ua": "conf",
+      "default_ua": "def",
+      "host_default_ua": null,
+      "result": "site",
+      "site_ua": " site "
+    },
+    {
+      "configured_ua": "conf",
+      "default_ua": "def",
+      "host_default_ua": null,
+      "result": "conf",
+      "site_ua": "def"
+    },
+    {
+      "configured_ua": null,
+      "default_ua": "def",
+      "host_default_ua": null,
+      "result": "def",
+      "site_ua": "def"
+    },
+    {
+      "configured_ua": " ",
+      "default_ua": " def ",
+      "host_default_ua": null,
+      "result": "def",
+      "site_ua": null
+    },
+    {
+      "configured_ua": null,
+      "default_ua": "def",
+      "host_default_ua": "host",
+      "result": "def",
+      "site_ua": "host"
+    },
+    {
+      "configured_ua": "",
+      "default_ua": "def",
+      "host_default_ua": null,
+      "result": "def",
+      "site_ua": ""
+    },
+    {
+      "configured_ua": "",
+      "default_ua": "def",
+      "host_default_ua": "other",
+      "result": "site",
+      "site_ua": "site"
+    },
+    {
+      "configured_ua": null,
+      "default_ua": "def",
+      "host_default_ua": null,
+      "result": "x",
+      "site_ua": "　x　"
+    }
+  ]
+}
