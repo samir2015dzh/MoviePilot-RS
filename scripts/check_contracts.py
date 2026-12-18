@@ -739,6 +739,62 @@ def _check_zhconv() -> list[str]:
     return errors
 
 
+TORRENT_RULE_SECTIONS = (
+    "parse_cases",
+    "hash_text_cases",
+    "identity_cases",
+    "expiring_cases",
+    "cooldown_cases",
+    "rate_limit_cases",
+    "confirmation_cases",
+    "user_agent_cases",
+    "origin_cases",
+    "indirect_key_cases",
+    "episode_selection_cases",
+    "select_cases",
+    "episode_file_cases",
+    "note_cases",
+    "record_ops",
+    "decision_cases",
+    "target_cases",
+)
+
+
+def _check_torrent() -> list[str]:
+    """torrent/（工单 #53）：规则各节条目数与 meta.counts 一致；下载场景名唯一、每个请求都有记录且只访问假站点。"""
+    errors: list[str] = []
+    base = ROOT / "torrent"
+    if not base.is_dir():
+        return errors
+    rules_file = base / "rules.json"
+    download_file = base / "download.json"
+    if not rules_file.is_file() or not download_file.is_file():
+        return ["contracts/torrent 缺少 rules.json 或 download.json"]
+    rules = json.loads(rules_file.read_text(encoding="utf-8"))
+    counts = (rules.get("meta") or {}).get("counts") or {}
+    for section in TORRENT_RULE_SECTIONS:
+        if not rules.get(section) or counts.get(section) != len(rules.get(section) or []):
+            errors.append(f"torrent/rules.json 缺少 {section} 样例或计数不符")
+    download = json.loads(download_file.read_text(encoding="utf-8"))
+    scenarios = download.get("scenarios") or []
+    if not scenarios or ((download.get("meta") or {}).get("counts") or {}).get("scenarios") != len(scenarios):
+        errors.append("torrent/download.json 的 meta.counts.scenarios 与场景数不符")
+    names = [scenario.get("name") for scenario in scenarios]
+    if len(set(names)) != len(names):
+        errors.append("torrent/download.json 有重复场景名")
+    for scenario in scenarios:
+        requests = scenario.get("requests") or []
+        script = scenario.get("script") or []
+        if len(requests) != len(script) or "result" not in scenario:
+            errors.append(f"torrent/download.json 的场景 {scenario.get('name')} 请求数与脚本响应数不符或缺少结果")
+            break
+        hosts = {re.sub(r"^https?://([^/?#]+).*$", r"\1", request.get("url", "")) for request in requests}
+        if hosts - {"pt.example", "cdn.example", "cdn2.example"}:
+            errors.append(f"torrent/download.json 的场景 {scenario.get('name')} 访问了非模拟站点：{sorted(hosts)}")
+            break
+    return errors
+
+
 def _check_media() -> list[str]:
     """tmdb/、fanart/：场景数与 meta.count 一致，每个调用都有结果，引用的素材都已收录，录制里只有假密钥。"""
     errors: list[str] = []
@@ -1170,6 +1226,7 @@ def main() -> int:
     errors.extend(_check_douban())
     errors.extend(_check_recognition())
     errors.extend(_check_zhconv())
+    errors.extend(_check_torrent())
     errors.extend(_check_storage())
     errors.extend(_check_naming())
     errors.extend(_check_classification())

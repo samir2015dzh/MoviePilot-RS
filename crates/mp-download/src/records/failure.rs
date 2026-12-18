@@ -137,80 +137,14 @@ pub struct FailureContext<'a> {
     pub torrent: Option<&'a RecordTorrent>,
 }
 
-static DAILY_WORD: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"[当當]天|每天|每日|今日|daily").unwrap());
-static DAILY_DOWNLOAD: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"下载|下載|download").unwrap());
-static DAILY_LIMIT: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"最多|上限|限[额額]|次[数數]|limit|quota").unwrap());
-static FREQUENCY_LIMIT: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"request frequency limit,?\s*please try in\s+(\d+)\s+seconds?").unwrap()
-});
-static WAIT: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(\d+)\s*(秒|分[钟鐘]?|小[时時]|seconds?|minutes?|hours?)").unwrap()
-});
 static BRACKET_PREFIX: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\[(.*?)](.*)").unwrap());
 
-const RATE_LIMIT_KEYWORDS: &[&str] = &[
-    "限流",
-    "流控",
-    "请求太多",
-    "请求过多",
-    "请求频繁",
-    "请求过于频繁",
-    "請求太多",
-    "請求過多",
-    "請求頻繁",
-    "請求過於頻繁",
-    "too many requests",
-    "rate limit",
-];
-
-/// Python `int()` 对正则 `\d+` 捕获的十进制数字（含全角数字）；溢出时饱和。
-fn digits_value(text: &str) -> i64 {
-    text.chars().fold(0_i64, |acc, c| {
-        let digit = c.to_digit(10).or_else(|| {
-            let code = u32::from(c);
-            (0xFF10..=0xFF19).contains(&code).then(|| code - 0xFF10)
-        });
-        acc.saturating_mul(10)
-            .saturating_add(i64::from(digit.unwrap_or(0)))
-    })
-}
-
 /// 识别种子下载限流并返回冷却秒数，未知错误为 `None`（Python `app/domain/torrent.py` 的
-/// `rate_limit_cooldown`；#53 合并后改为调用 `mp-torrent` 的实现）。
+/// `rate_limit_cooldown`，直接调用 `mp-torrent` 的实现，换成失败记录用的 `i64` 秒数）。
 #[must_use]
 pub fn rate_limit_cooldown(message: Option<&str>) -> Option<i64> {
-    let text = message.unwrap_or_default().to_lowercase();
-    if DAILY_WORD.is_match(&text) && DAILY_DOWNLOAD.is_match(&text) && DAILY_LIMIT.is_match(&text) {
-        return Some(86400);
-    }
-    if let Some(captures) = FREQUENCY_LIMIT.captures(&text) {
-        return Some(digits_value(&captures[1]).max(1));
-    }
-    if !RATE_LIMIT_KEYWORDS
-        .iter()
-        .any(|keyword| text.contains(keyword))
-    {
-        return None;
-    }
-    let Some(captures) = WAIT.captures(&text) else {
-        return Some(3600);
-    };
-    let unit = &captures[2];
-    let multiplier = if unit.starts_with('小') || unit.starts_with("hour") {
-        3600
-    } else if unit.starts_with('分') || unit.starts_with("minute") {
-        60
-    } else {
-        1
-    };
-    Some(
-        digits_value(&captures[1])
-            .saturating_mul(multiplier)
-            .max(3600),
-    )
+    mp_torrent::ratelimit::rate_limit_cooldown(message)
+        .map(|seconds| i64::try_from(seconds).unwrap_or(i64::MAX))
 }
 
 /// 不保存敏感下载链接的种子资源键（Python `_torrent_resource_key`）：详情页或下载地址的

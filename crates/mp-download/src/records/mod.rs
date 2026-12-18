@@ -20,8 +20,6 @@
 //!   `None`），Rust 不提供这两个输入，资源键直接从详情页、下载地址或标题大小构造。
 //! - Python `urlparse` 遇到方括号不配对的主机名抛 `ValueError` 中断整次记录；Rust 跳过该地址继续下一个
 //!   来源。非 ASCII 主机名的 NFKC 校验同样不做。
-//! - 限流冷却 [`failure::rate_limit_cooldown`] 是 `app/domain/torrent.py` 同名函数的本地副本；#53 的
-//!   `mp-torrent` 合并后改为调用那边的实现。
 
 pub mod failure;
 pub mod pending;
