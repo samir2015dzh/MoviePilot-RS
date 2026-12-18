@@ -1,0 +1,7853 @@
+{
+ "meta": {
+  "generator": "scripts/export_download_records_contract.py",
+  "git": {
+   "sha": "4a7a36160caf57d18629f8bf086338598bc56e84",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {},
+  "counts": {
+   "parse_subscription_id": 14,
+   "pending_target_key": 10,
+   "pending_key": 4,
+   "selection": 8,
+   "pending_scope": 7,
+   "pending_blocks": 5,
+   "pending_scan": 6,
+   "rate_limit_cooldown": 18,
+   "resource_key": 12,
+   "rejection": 11,
+   "failure_ttl": 12,
+   "failure_fingerprint": 19,
+   "existing_fingerprint": 20,
+   "record_failure": 9,
+   "duplicate_backoff": 4,
+   "unconfirmed": 7,
+   "restore": 4
+  }
+ },
+ "now": "2026-12-10T08:00:00+00:00",
+ "timezone": "Asia/Shanghai",
+ "cases": [
+  {
+   "fn": "parse_subscription_id",
+   "input": {
+    "source": null
+   },
+   "output": null
+  },
+  {
+   "fn": "parse_subscription_id",
+   "input": {
+    "source": ""
+   },
+   "output": null
+  },
+  {
+   "fn": "parse_subscription_id",
+   "input": {
+    "source": "Subscribe|"
+   },
+   "output": null
+  },
+  {
+   "fn": "parse_subscription_id",
+   "input": {
+    "source": "Subscribe|{\"id\": 7, \"name\": \"示例剧\"}"
+   },
+   "output": 7
+  },
+  {
+   "fn": "parse_subscription_id",
+   "input": {
+    "source": "Subscribe|{\"id\": \"8\"}"
+   },
+   "output": 8
+  },
+  {
+   "fn": "parse_subscription_id",
+   "input": {
+    "source": "Subscribe|{\"id\": true}"
+   },
+   "output": null
+  },
+  {
+   "fn": "parse_subscription_id",
+   "input": {
+    "source": "Subscribe|{\"id\": 8.9}"
+   },
+   "output": 8
+  },
+  {
+   "fn": "parse_subscription_id",
+   "input": {
+    "source": "Subscribe|{\"id\": \"x\"}"
+   },
+   "output": null
+  },
+  {
+   "fn": "parse_subscription_id",
+   "input": {
+    "source": "Subscribe|[1]"
+   },
+   "output": null
+  },
+  {
+   "fn": "parse_subscription_id",
+   "input": {
+    "source": "Subscribe|{\"id\": null}"
+   },
+   "output": null
+  },
+  {
+   "fn": "parse_subscription_id",
+   "input": {
+    "source": "Subscribe|{bad"
+   },
+   "output": null
+  },
+  {
+   "fn": "parse_subscription_id",
+   "input": {
+    "source": "RSS|1"
+   },
+   "output": null
+  },
+  {
+   "fn": "parse_subscription_id",
+   "input": {
+    "source": "Subscribe|{\"id\": \" 12 \"}"
+   },
+   "output": 12
+  },
+  {
+   "fn": "parse_subscription_id",
+   "input": {
+    "source": "Subscribe|{\"id\": 1e3}"
+   },
+   "output": 1000
+  },
+  {
+   "fn": "pending_target_key",
+   "input": {
+    "media": null
+   },
+   "output": ""
+  },
+  {
+   "fn": "pending_target_key",
+   "input": {
+    "media": {
+     "type": "电视剧",
+     "title": "示例剧",
+     "year": "2024",
+     "media_source": "themoviedb",
+     "media_id": "100",
+     "season": null,
+     "category": null,
+     "episode_group": null,
+     "backdrop_path": null,
+     "poster_path": null
+    }
+   },
+   "output": "电视剧:tmdb:100"
+  },
+  {
+   "fn": "pending_target_key",
+   "input": {
+    "media": {
+     "type": "电影",
+     "title": "示例剧",
+     "year": "2024",
+     "media_source": "tmdb",
+     "media_id": " 200 ",
+     "season": null,
+     "category": null,
+     "episode_group": null,
+     "backdrop_path": null,
+     "poster_path": null
+    }
+   },
+   "output": "电影:tmdb:200"
+  },
+  {
+   "fn": "pending_target_key",
+   "input": {
+    "media": {
+     "type": "电视剧",
+     "title": "示例剧",
+     "year": "2024",
+     "media_source": null,
+     "media_id": "100",
+     "season": null,
+     "category": null,
+     "episode_group": null,
+     "backdrop_path": null,
+     "poster_path": null
+    }
+   },
+   "output": "电视剧:示例剧:2024"
+  },
+  {
+   "fn": "pending_target_key",
+   "input": {
+    "media": {
+     "type": "电视剧",
+     "title": "示例剧",
+     "year": "2024",
+     "media_source": "douban",
+     "media_id": "0",
+     "season": null,
+     "category": null,
+     "episode_group": null,
+     "backdrop_path": null,
+     "poster_path": null
+    }
+   },
+   "output": "电视剧:示例剧:2024"
+  },
+  {
+   "fn": "pending_target_key",
+   "input": {
+    "media": {
+     "type": "电视剧",
+     "title": "  标题  ",
+     "year": null,
+     "media_source": null,
+     "media_id": "100",
+     "season": null,
+     "category": null,
+     "episode_group": null,
+     "backdrop_path": null,
+     "poster_path": null
+    }
+   },
+   "output": "电视剧:标题:"
+  },
+  {
+   "fn": "pending_target_key",
+   "input": {
+    "media": {
+     "type": "电视剧",
+     "title": "",
+     "year": "2024",
+     "media_source": null,
+     "media_id": "100",
+     "season": null,
+     "category": null,
+     "episode_group": null,
+     "backdrop_path": null,
+     "poster_path": null
+    }
+   },
+   "output": ""
+  },
+  {
+   "fn": "pending_target_key",
+   "input": {
+    "media": {
+     "type": null,
+     "title": "示例剧",
+     "year": "2024",
+     "media_source": "themoviedb",
+     "media_id": "100",
+     "season": null,
+     "category": null,
+     "episode_group": null,
+     "backdrop_path": null,
+     "poster_path": null
+    }
+   },
+   "output": ""
+  },
+  {
+   "fn": "pending_target_key",
+   "input": {
+    "media": {
+     "type": "电视剧",
+     "title": "示例剧",
+     "year": "2024",
+     "media_source": "Bad Source",
+     "media_id": "5",
+     "season": null,
+     "category": null,
+     "episode_group": null,
+     "backdrop_path": null,
+     "poster_path": null
+    }
+   },
+   "output": "电视剧:示例剧:2024"
+  },
+  {
+   "fn": "pending_target_key",
+   "input": {
+    "media": {
+     "type": "电视剧",
+     "title": "示例剧",
+     "year": "1999",
+     "media_source": "bangumi",
+     "media_id": "77",
+     "season": null,
+     "category": null,
+     "episode_group": null,
+     "backdrop_path": null,
+     "poster_path": null
+    }
+   },
+   "output": "电视剧:bangumi:77"
+  },
+  {
+   "fn": "pending_key",
+   "input": {
+    "target_key": "电视剧:tmdb:100",
+    "season": 1,
+    "episodes": [
+     3,
+     1,
+     2
+    ],
+    "hashes": [
+     "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ],
+    "resource": "pt.example.org:id=42"
+   },
+   "output": "461be95a1c8bf8853f6351170102e760015a231763e8add8bcb63b68d0f8cf95"
+  },
+  {
+   "fn": "pending_key",
+   "input": {
+    "target_key": "电视剧:tmdb:100",
+    "season": null,
+    "episodes": null,
+    "hashes": [],
+    "resource": "title=示例|size=1"
+   },
+   "output": "5595513a26ffa6854706abe16b3303307671ffe50cedc5337f6de14a224cc36d"
+  },
+  {
+   "fn": "pending_key",
+   "input": {
+    "target_key": "电影:tmdb:200",
+    "season": null,
+    "episodes": [],
+    "hashes": [
+     "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    ],
+    "resource": ""
+   },
+   "output": "b0ce5b82ab99cd9ef197f6441593e9a2e2cbe75c99e10e2610499d82cee41e69"
+  },
+  {
+   "fn": "pending_key",
+   "input": {
+    "target_key": "电视剧:示例:2024",
+    "season": 0,
+    "episodes": [
+     5
+    ],
+    "hashes": [],
+    "resource": "中文资源"
+   },
+   "output": "fb6613e2a94d17f3e5bfbb0baef43ae918c220db8cac0884446b973841d209ec"
+  },
+  {
+   "fn": "selection",
+   "input": {
+    "raw": null
+   },
+   "output": null
+  },
+  {
+   "fn": "selection",
+   "input": {
+    "raw": []
+   },
+   "output": null
+  },
+  {
+   "fn": "selection",
+   "input": {
+    "raw": {
+     "season": 1
+    }
+   },
+   "output": {
+    "season": 1,
+    "source_season": null,
+    "episode_map": []
+   }
+  },
+  {
+   "fn": "selection",
+   "input": {
+    "raw": {
+     "season": true
+    }
+   },
+   "output": null
+  },
+  {
+   "fn": "selection",
+   "input": {
+    "raw": {
+     "season": "1"
+    }
+   },
+   "output": null
+  },
+  {
+   "fn": "selection",
+   "input": {
+    "raw": {
+     "season": 2,
+     "source_season": 1,
+     "episode_map": [
+      [
+       1,
+       13
+      ],
+      [
+       2,
+       14
+      ]
+     ]
+    }
+   },
+   "output": {
+    "season": 2,
+    "source_season": 1,
+    "episode_map": [
+     [
+      1,
+      13
+     ],
+     [
+      2,
+      14
+     ]
+    ]
+   }
+  },
+  {
+   "fn": "selection",
+   "input": {
+    "raw": {
+     "season": 0,
+     "source_season": "x",
+     "episode_map": [
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       true,
+       1
+      ],
+      [
+       4,
+       5
+      ],
+      "bad"
+     ]
+    }
+   },
+   "output": {
+    "season": 0,
+    "source_season": null,
+    "episode_map": [
+     [
+      4,
+      5
+     ]
+    ]
+   }
+  },
+  {
+   "fn": "selection",
+   "input": {
+    "raw": {
+     "season": 3,
+     "source_season": false,
+     "episode_map": "bad"
+    }
+   },
+   "output": {
+    "season": 3,
+    "source_season": null,
+    "episode_map": []
+   }
+  },
+  {
+   "fn": "pending_scope",
+   "input": {
+    "records": [
+     {
+      "pending_key": "p1",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 1,
+      "episodes": [
+       1,
+       2
+      ],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p2",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 2,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p3",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": {
+       "seasons": [
+        3,
+        4,
+        true
+       ]
+      },
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p4",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": [
+       9
+      ],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": {
+       "seasons": "bad"
+      },
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p5",
+      "target_key": "电影:tmdb:200",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电影",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p6",
+      "target_key": "电视剧:tmdb:300",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 1,
+      "episodes": [],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     }
+    ],
+    "target_key": "电视剧:tmdb:100",
+    "season": 1
+   },
+   "output": {
+    "whole": true,
+    "episodes": []
+   }
+  },
+  {
+   "fn": "pending_scope",
+   "input": {
+    "records": [
+     {
+      "pending_key": "p1",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 1,
+      "episodes": [
+       1,
+       2
+      ],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p2",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 2,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p3",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": {
+       "seasons": [
+        3,
+        4,
+        true
+       ]
+      },
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p4",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": [
+       9
+      ],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": {
+       "seasons": "bad"
+      },
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p5",
+      "target_key": "电影:tmdb:200",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电影",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p6",
+      "target_key": "电视剧:tmdb:300",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 1,
+      "episodes": [],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     }
+    ],
+    "target_key": "电视剧:tmdb:100",
+    "season": 2
+   },
+   "output": {
+    "whole": true,
+    "episodes": []
+   }
+  },
+  {
+   "fn": "pending_scope",
+   "input": {
+    "records": [
+     {
+      "pending_key": "p1",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 1,
+      "episodes": [
+       1,
+       2
+      ],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p2",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 2,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p3",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": {
+       "seasons": [
+        3,
+        4,
+        true
+       ]
+      },
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p4",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": [
+       9
+      ],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": {
+       "seasons": "bad"
+      },
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p5",
+      "target_key": "电影:tmdb:200",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电影",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p6",
+      "target_key": "电视剧:tmdb:300",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 1,
+      "episodes": [],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     }
+    ],
+    "target_key": "电视剧:tmdb:100",
+    "season": 3
+   },
+   "output": {
+    "whole": true,
+    "episodes": []
+   }
+  },
+  {
+   "fn": "pending_scope",
+   "input": {
+    "records": [
+     {
+      "pending_key": "p1",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 1,
+      "episodes": [
+       1,
+       2
+      ],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p2",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 2,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p3",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": {
+       "seasons": [
+        3,
+        4,
+        true
+       ]
+      },
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p4",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": [
+       9
+      ],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": {
+       "seasons": "bad"
+      },
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p5",
+      "target_key": "电影:tmdb:200",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电影",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p6",
+      "target_key": "电视剧:tmdb:300",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 1,
+      "episodes": [],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     }
+    ],
+    "target_key": "电视剧:tmdb:100",
+    "season": 5
+   },
+   "output": {
+    "whole": false,
+    "episodes": [
+     9
+    ]
+   }
+  },
+  {
+   "fn": "pending_scope",
+   "input": {
+    "records": [
+     {
+      "pending_key": "p1",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 1,
+      "episodes": [
+       1,
+       2
+      ],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p2",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 2,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p3",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": {
+       "seasons": [
+        3,
+        4,
+        true
+       ]
+      },
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p4",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": [
+       9
+      ],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": {
+       "seasons": "bad"
+      },
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p5",
+      "target_key": "电影:tmdb:200",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电影",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p6",
+      "target_key": "电视剧:tmdb:300",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 1,
+      "episodes": [],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     }
+    ],
+    "target_key": "",
+    "season": 1
+   },
+   "output": {
+    "whole": false,
+    "episodes": []
+   }
+  },
+  {
+   "fn": "pending_scope",
+   "input": {
+    "records": [
+     {
+      "pending_key": "p1",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 1,
+      "episodes": [
+       1,
+       2
+      ],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p2",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 2,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p3",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": {
+       "seasons": [
+        3,
+        4,
+        true
+       ]
+      },
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p4",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": [
+       9
+      ],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": {
+       "seasons": "bad"
+      },
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p5",
+      "target_key": "电影:tmdb:200",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电影",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p6",
+      "target_key": "电视剧:tmdb:300",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 1,
+      "episodes": [],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     }
+    ],
+    "target_key": "电视剧:tmdb:300",
+    "season": 1
+   },
+   "output": {
+    "whole": true,
+    "episodes": []
+   }
+  },
+  {
+   "fn": "pending_scope",
+   "input": {
+    "records": [
+     {
+      "pending_key": "p1",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 1,
+      "episodes": [
+       1,
+       2
+      ],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p2",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 2,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p3",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": {
+       "seasons": [
+        3,
+        4,
+        true
+       ]
+      },
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p4",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": [
+       9
+      ],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": {
+       "seasons": "bad"
+      },
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p5",
+      "target_key": "电影:tmdb:200",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电影",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p6",
+      "target_key": "电视剧:tmdb:300",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 1,
+      "episodes": [],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     }
+    ],
+    "target_key": "other",
+    "season": 1
+   },
+   "output": {
+    "whole": false,
+    "episodes": []
+   }
+  },
+  {
+   "fn": "pending_blocks",
+   "input": {
+    "records": [
+     {
+      "pending_key": "p1",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 1,
+      "episodes": [
+       1,
+       2
+      ],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p2",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 2,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p3",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": {
+       "seasons": [
+        3,
+        4,
+        true
+       ]
+      },
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p4",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": [
+       9
+      ],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": {
+       "seasons": "bad"
+      },
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p5",
+      "target_key": "电影:tmdb:200",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电影",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p6",
+      "target_key": "电视剧:tmdb:300",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 1,
+      "episodes": [],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     }
+    ],
+    "target_key": "电影:tmdb:200",
+    "seasons": []
+   },
+   "output": {
+    "movie": "p5",
+    "tv": false
+   }
+  },
+  {
+   "fn": "pending_blocks",
+   "input": {
+    "records": [
+     {
+      "pending_key": "p1",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 1,
+      "episodes": [
+       1,
+       2
+      ],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p2",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 2,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p3",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": {
+       "seasons": [
+        3,
+        4,
+        true
+       ]
+      },
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p4",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": [
+       9
+      ],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": {
+       "seasons": "bad"
+      },
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p5",
+      "target_key": "电影:tmdb:200",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电影",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p6",
+      "target_key": "电视剧:tmdb:300",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 1,
+      "episodes": [],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     }
+    ],
+    "target_key": "电视剧:tmdb:100",
+    "seasons": [
+     5,
+     6
+    ]
+   },
+   "output": {
+    "movie": "p1",
+    "tv": true
+   }
+  },
+  {
+   "fn": "pending_blocks",
+   "input": {
+    "records": [
+     {
+      "pending_key": "p1",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 1,
+      "episodes": [
+       1,
+       2
+      ],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p2",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 2,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p3",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": {
+       "seasons": [
+        3,
+        4,
+        true
+       ]
+      },
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p4",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": [
+       9
+      ],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": {
+       "seasons": "bad"
+      },
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p5",
+      "target_key": "电影:tmdb:200",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电影",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p6",
+      "target_key": "电视剧:tmdb:300",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 1,
+      "episodes": [],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     }
+    ],
+    "target_key": "电视剧:tmdb:100",
+    "seasons": [
+     2
+    ]
+   },
+   "output": {
+    "movie": "p1",
+    "tv": true
+   }
+  },
+  {
+   "fn": "pending_blocks",
+   "input": {
+    "records": [
+     {
+      "pending_key": "p1",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 1,
+      "episodes": [
+       1,
+       2
+      ],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p2",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 2,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p3",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": {
+       "seasons": [
+        3,
+        4,
+        true
+       ]
+      },
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p4",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": [
+       9
+      ],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": {
+       "seasons": "bad"
+      },
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p5",
+      "target_key": "电影:tmdb:200",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电影",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p6",
+      "target_key": "电视剧:tmdb:300",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 1,
+      "episodes": [],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     }
+    ],
+    "target_key": "",
+    "seasons": [
+     1
+    ]
+   },
+   "output": {
+    "movie": null,
+    "tv": false
+   }
+  },
+  {
+   "fn": "pending_blocks",
+   "input": {
+    "records": [
+     {
+      "pending_key": "p1",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 1,
+      "episodes": [
+       1,
+       2
+      ],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p2",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 2,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p3",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": {
+       "seasons": [
+        3,
+        4,
+        true
+       ]
+      },
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p4",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": [
+       9
+      ],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": {
+       "seasons": "bad"
+      },
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p5",
+      "target_key": "电影:tmdb:200",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电影",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p6",
+      "target_key": "电视剧:tmdb:300",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 1,
+      "episodes": [],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     }
+    ],
+    "target_key": "other",
+    "seasons": [
+     1
+    ]
+   },
+   "output": {
+    "movie": null,
+    "tv": false
+   }
+  },
+  {
+   "fn": "pending_scan",
+   "input": {
+    "records": [
+     {
+      "pending_key": "p1",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 1,
+      "episodes": [
+       1,
+       2
+      ],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p2",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 2,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p3",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": {
+       "seasons": [
+        3,
+        4,
+        true
+       ]
+      },
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p4",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": [
+       9
+      ],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": {
+       "seasons": "bad"
+      },
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p5",
+      "target_key": "电影:tmdb:200",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电影",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p6",
+      "target_key": "电视剧:tmdb:300",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 1,
+      "episodes": [],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p7",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 6,
+      "episodes": [
+       2
+      ],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     }
+    ],
+    "target_key": "电影:tmdb:200",
+    "media_type": "电影",
+    "missing": []
+   },
+   "output": [
+    "movie"
+   ]
+  },
+  {
+   "fn": "pending_scan",
+   "input": {
+    "records": [
+     {
+      "pending_key": "p1",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 1,
+      "episodes": [
+       1,
+       2
+      ],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p2",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 2,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p3",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": {
+       "seasons": [
+        3,
+        4,
+        true
+       ]
+      },
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p4",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": [
+       9
+      ],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": {
+       "seasons": "bad"
+      },
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p5",
+      "target_key": "电影:tmdb:200",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电影",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p6",
+      "target_key": "电视剧:tmdb:300",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 1,
+      "episodes": [],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p7",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 6,
+      "episodes": [
+       2
+      ],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     }
+    ],
+    "target_key": "other",
+    "media_type": "电影",
+    "missing": []
+   },
+   "output": []
+  },
+  {
+   "fn": "pending_scan",
+   "input": {
+    "records": [
+     {
+      "pending_key": "p1",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 1,
+      "episodes": [
+       1,
+       2
+      ],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p2",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 2,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p3",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": {
+       "seasons": [
+        3,
+        4,
+        true
+       ]
+      },
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p4",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": [
+       9
+      ],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": {
+       "seasons": "bad"
+      },
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p5",
+      "target_key": "电影:tmdb:200",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电影",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p6",
+      "target_key": "电视剧:tmdb:300",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 1,
+      "episodes": [],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p7",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 6,
+      "episodes": [
+       2
+      ],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     }
+    ],
+    "target_key": "电视剧:tmdb:100",
+    "media_type": "电视剧",
+    "missing": [
+     [
+      1,
+      {
+       "episodes": [],
+       "total_episode": 4,
+       "start_episode": null
+      }
+     ],
+     [
+      2,
+      {
+       "episodes": [
+        7,
+        8
+       ],
+       "total_episode": 10,
+       "start_episode": 7
+      }
+     ],
+     [
+      3,
+      {
+       "episodes": [],
+       "total_episode": 0,
+       "start_episode": null
+      }
+     ],
+     [
+      5,
+      {
+       "episodes": [],
+       "total_episode": 3,
+       "start_episode": 2
+      }
+     ],
+     [
+      6,
+      {
+       "episodes": [],
+       "total_episode": 2,
+       "start_episode": null
+      }
+     ]
+    ]
+   },
+   "output": [
+    "1:1",
+    "1:2",
+    "1:3",
+    "1:4",
+    "1:season",
+    "2:7",
+    "2:8",
+    "2:season",
+    "3:season",
+    "5:9",
+    "5:season",
+    "6:2",
+    "6:9",
+    "6:season"
+   ]
+  },
+  {
+   "fn": "pending_scan",
+   "input": {
+    "records": [
+     {
+      "pending_key": "p1",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 1,
+      "episodes": [
+       1,
+       2
+      ],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p2",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 2,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p3",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": {
+       "seasons": [
+        3,
+        4,
+        true
+       ]
+      },
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p4",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": [
+       9
+      ],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": {
+       "seasons": "bad"
+      },
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p5",
+      "target_key": "电影:tmdb:200",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电影",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p6",
+      "target_key": "电视剧:tmdb:300",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 1,
+      "episodes": [],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p7",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 6,
+      "episodes": [
+       2
+      ],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     }
+    ],
+    "target_key": "电视剧:tmdb:100",
+    "media_type": "电视剧",
+    "missing": []
+   },
+   "output": []
+  },
+  {
+   "fn": "pending_scan",
+   "input": {
+    "records": [
+     {
+      "pending_key": "p1",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 1,
+      "episodes": [
+       1,
+       2
+      ],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p2",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 2,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p3",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": {
+       "seasons": [
+        3,
+        4,
+        true
+       ]
+      },
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p4",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": [
+       9
+      ],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": {
+       "seasons": "bad"
+      },
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p5",
+      "target_key": "电影:tmdb:200",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电影",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p6",
+      "target_key": "电视剧:tmdb:300",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 1,
+      "episodes": [],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p7",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 6,
+      "episodes": [
+       2
+      ],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     }
+    ],
+    "target_key": "电视剧:tmdb:100",
+    "media_type": null,
+    "missing": [
+     [
+      1,
+      {
+       "episodes": [],
+       "total_episode": 4,
+       "start_episode": null
+      }
+     ],
+     [
+      2,
+      {
+       "episodes": [
+        7,
+        8
+       ],
+       "total_episode": 10,
+       "start_episode": 7
+      }
+     ],
+     [
+      3,
+      {
+       "episodes": [],
+       "total_episode": 0,
+       "start_episode": null
+      }
+     ],
+     [
+      5,
+      {
+       "episodes": [],
+       "total_episode": 3,
+       "start_episode": 2
+      }
+     ],
+     [
+      6,
+      {
+       "episodes": [],
+       "total_episode": 2,
+       "start_episode": null
+      }
+     ]
+    ]
+   },
+   "output": []
+  },
+  {
+   "fn": "pending_scan",
+   "input": {
+    "records": [
+     {
+      "pending_key": "p1",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 1,
+      "episodes": [
+       1,
+       2
+      ],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p2",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 2,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p3",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": {
+       "seasons": [
+        3,
+        4,
+        true
+       ]
+      },
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p4",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": [
+       9
+      ],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": {
+       "seasons": "bad"
+      },
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p5",
+      "target_key": "电影:tmdb:200",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电影",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "episodes": null,
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p6",
+      "target_key": "电视剧:tmdb:300",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 1,
+      "episodes": [],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     },
+     {
+      "pending_key": "p7",
+      "target_key": "电视剧:tmdb:100",
+      "submitted_at": "2026-12-10 15:00:00",
+      "expires_at": "2026-12-10 17:00:00",
+      "media_type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 6,
+      "episodes": [
+       2
+      ],
+      "downloader": "qb",
+      "hashes": [],
+      "torrent_name": "Show",
+      "source": null,
+      "subscription_id": null,
+      "payload": null,
+      "last_checked_at": null
+     }
+    ],
+    "target_key": "",
+    "media_type": "电视剧",
+    "missing": [
+     [
+      1,
+      {
+       "episodes": [],
+       "total_episode": 4,
+       "start_episode": null
+      }
+     ],
+     [
+      2,
+      {
+       "episodes": [
+        7,
+        8
+       ],
+       "total_episode": 10,
+       "start_episode": 7
+      }
+     ],
+     [
+      3,
+      {
+       "episodes": [],
+       "total_episode": 0,
+       "start_episode": null
+      }
+     ],
+     [
+      5,
+      {
+       "episodes": [],
+       "total_episode": 3,
+       "start_episode": 2
+      }
+     ],
+     [
+      6,
+      {
+       "episodes": [],
+       "total_episode": 2,
+       "start_episode": null
+      }
+     ]
+    ]
+   },
+   "output": []
+  },
+  {
+   "fn": "rate_limit_cooldown",
+   "input": {
+    "message": null
+   },
+   "output": null
+  },
+  {
+   "fn": "rate_limit_cooldown",
+   "input": {
+    "message": ""
+   },
+   "output": null
+  },
+  {
+   "fn": "rate_limit_cooldown",
+   "input": {
+    "message": "站点当天下载已达上限"
+   },
+   "output": 86400
+  },
+  {
+   "fn": "rate_limit_cooldown",
+   "input": {
+    "message": "每日下载次数限制"
+   },
+   "output": 86400
+  },
+  {
+   "fn": "rate_limit_cooldown",
+   "input": {
+    "message": "Daily download limit reached"
+   },
+   "output": 86400
+  },
+  {
+   "fn": "rate_limit_cooldown",
+   "input": {
+    "message": "请在 30 秒后重试"
+   },
+   "output": null
+  },
+  {
+   "fn": "rate_limit_cooldown",
+   "input": {
+    "message": "请在３０秒后再试"
+   },
+   "output": null
+  },
+  {
+   "fn": "rate_limit_cooldown",
+   "input": {
+    "message": "下载太频繁，请 2 分钟后再试"
+   },
+   "output": null
+  },
+  {
+   "fn": "rate_limit_cooldown",
+   "input": {
+    "message": "rate limit, retry after 120s"
+   },
+   "output": 3600
+  },
+  {
+   "fn": "rate_limit_cooldown",
+   "input": {
+    "message": "1 小时后重试"
+   },
+   "output": null
+  },
+  {
+   "fn": "rate_limit_cooldown",
+   "input": {
+    "message": "too many requests"
+   },
+   "output": 3600
+  },
+  {
+   "fn": "rate_limit_cooldown",
+   "input": {
+    "message": "429 Too Many Requests"
+   },
+   "output": 3600
+  },
+  {
+   "fn": "rate_limit_cooldown",
+   "input": {
+    "message": "限流"
+   },
+   "output": 3600
+  },
+  {
+   "fn": "rate_limit_cooldown",
+   "input": {
+    "message": "种子下载失败 404"
+   },
+   "output": null
+  },
+  {
+   "fn": "rate_limit_cooldown",
+   "input": {
+    "message": "请求过于频繁，请稍后再试"
+   },
+   "output": 3600
+  },
+  {
+   "fn": "rate_limit_cooldown",
+   "input": {
+    "message": "Retry-After: 45"
+   },
+   "output": null
+  },
+  {
+   "fn": "rate_limit_cooldown",
+   "input": {
+    "message": "今天下载次数已满"
+   },
+   "output": null
+  },
+  {
+   "fn": "rate_limit_cooldown",
+   "input": {
+    "message": "wait 0 seconds"
+   },
+   "output": null
+  },
+  {
+   "fn": "resource_key",
+   "input": {
+    "torrent": null
+   },
+   "output": {
+    "key": ""
+   }
+  },
+  {
+   "fn": "resource_key",
+   "input": {
+    "torrent": {
+     "site": 3,
+     "site_name": "站点甲",
+     "site_downloader": null,
+     "title": "Show.S01E01.1080p",
+     "description": "第一集",
+     "size": 1073741824.0,
+     "pri_order": 2,
+     "page_url": "https://pt.example.org/details.php?id=42&hit=1",
+     "enclosure": null
+    }
+   },
+   "output": {
+    "key": "pt.example.org:id=42"
+   }
+  },
+  {
+   "fn": "resource_key",
+   "input": {
+    "torrent": {
+     "site": 3,
+     "site_name": "站点甲",
+     "site_downloader": null,
+     "title": "Show.S01E01.1080p",
+     "description": "第一集",
+     "size": 1073741824.0,
+     "pri_order": 2,
+     "page_url": null,
+     "enclosure": "[Cookie]https://x.org/dl.php?torrentid=9&k=1"
+    }
+   },
+   "output": {
+    "key": "x.org:torrentid=9"
+   }
+  },
+  {
+   "fn": "resource_key",
+   "input": {
+    "torrent": {
+     "site": 3,
+     "site_name": "站点甲",
+     "site_downloader": null,
+     "title": "Show.S01E01.1080p",
+     "description": "第一集",
+     "size": 1073741824.0,
+     "pri_order": 2,
+     "page_url": "https://x.org/t/55?hash=&tid=",
+     "enclosure": null
+    }
+   },
+   "output": {
+    "key": "x.org/t/55"
+   }
+  },
+  {
+   "fn": "resource_key",
+   "input": {
+    "torrent": {
+     "site": 3,
+     "site_name": "站点甲",
+     "site_downloader": null,
+     "title": "Show.S01E01.1080p",
+     "description": "第一集",
+     "size": 1073741824.0,
+     "pri_order": 2,
+     "page_url": "https://x.org/t/55/",
+     "enclosure": null
+    }
+   },
+   "output": {
+    "key": "x.org/t/55/"
+   }
+  },
+  {
+   "fn": "resource_key",
+   "input": {
+    "torrent": {
+     "site": 3,
+     "site_name": "站点甲",
+     "site_downloader": null,
+     "title": "Show.S01E01.1080p",
+     "description": "第一集",
+     "size": 1073741824.0,
+     "pri_order": 2,
+     "page_url": "https://[::1/x?id=1",
+     "enclosure": "https://y.org/d?id=2"
+    }
+   },
+   "output": {
+    "error": "Invalid IPv6 URL"
+   }
+  },
+  {
+   "fn": "resource_key",
+   "input": {
+    "torrent": {
+     "site": 3,
+     "site_name": "站点甲",
+     "site_downloader": null,
+     "title": "Show.S01E01.1080p",
+     "description": "第一集",
+     "size": 1073741824.0,
+     "pri_order": 2,
+     "page_url": "magnet:?xt=urn:btih:abc",
+     "enclosure": null
+    }
+   },
+   "output": {
+    "key": "title=Show.S01E01.1080p|size=1073741824.0"
+   }
+  },
+  {
+   "fn": "resource_key",
+   "input": {
+    "torrent": {
+     "site": 3,
+     "site_name": "站点甲",
+     "site_downloader": null,
+     "title": "标题",
+     "description": "第一集",
+     "size": 0,
+     "pri_order": 2,
+     "page_url": null,
+     "enclosure": null
+    }
+   },
+   "output": {
+    "key": "title=标题|size="
+   }
+  },
+  {
+   "fn": "resource_key",
+   "input": {
+    "torrent": {
+     "site": 3,
+     "site_name": "站点甲",
+     "site_downloader": null,
+     "title": null,
+     "description": "第一集",
+     "size": 12.5,
+     "pri_order": 2,
+     "page_url": null,
+     "enclosure": null
+    }
+   },
+   "output": {
+    "key": "title=|size=12.5"
+   }
+  },
+  {
+   "fn": "resource_key",
+   "input": {
+    "torrent": {
+     "site": 3,
+     "site_name": "站点甲",
+     "site_downloader": null,
+     "title": "Show.S01E01.1080p",
+     "description": "第一集",
+     "size": 1073741824.0,
+     "pri_order": 2,
+     "page_url": "//cdn.example/x;p?q=1",
+     "enclosure": null
+    }
+   },
+   "output": {
+    "key": "cdn.example/x"
+   }
+  },
+  {
+   "fn": "resource_key",
+   "input": {
+    "torrent": {
+     "site": 3,
+     "site_name": "站点甲",
+     "site_downloader": null,
+     "title": "Show.S01E01.1080p",
+     "description": "第一集",
+     "size": 1073741824.0,
+     "pri_order": 2,
+     "page_url": "https://x.org/a?id=%E4%B8%AD+%20",
+     "enclosure": null
+    }
+   },
+   "output": {
+    "key": "x.org:id=中  "
+   }
+  },
+  {
+   "fn": "resource_key",
+   "input": {
+    "torrent": {
+     "site": 3,
+     "site_name": "站点甲",
+     "site_downloader": null,
+     "title": "Show.S01E01.1080p",
+     "description": "第一集",
+     "size": 1073741824.0,
+     "pri_order": 2,
+     "page_url": "https://x.org/a?ID=1&torrent_id=3&id=",
+     "enclosure": null
+    }
+   },
+   "output": {
+    "key": "x.org:torrent_id=3"
+   }
+  },
+  {
+   "fn": "rejection",
+   "input": {
+    "message": null
+   },
+   "output": null
+  },
+  {
+   "fn": "rejection",
+   "input": {
+    "message": "已有任务已暂停"
+   },
+   "output": {
+    "value": "已有任务已暂停",
+    "resource_level": false,
+    "target_specific": false
+   }
+  },
+  {
+   "fn": "rejection",
+   "input": {
+    "message": "已有任务已暂停：qb"
+   },
+   "output": {
+    "value": "已有任务已暂停",
+    "resource_level": false,
+    "target_specific": false
+   }
+  },
+  {
+   "fn": "rejection",
+   "input": {
+    "message": "已有任务处于错误状态：x"
+   },
+   "output": {
+    "value": "已有任务处于错误状态",
+    "resource_level": true,
+    "target_specific": false
+   }
+  },
+  {
+   "fn": "rejection",
+   "input": {
+    "message": "已有任务中未找到目标集数"
+   },
+   "output": {
+    "value": "已有任务中未找到目标集数",
+    "resource_level": true,
+    "target_specific": true
+   }
+  },
+  {
+   "fn": "rejection",
+   "input": {
+    "message": "已有任务的文件列表暂时无法读取"
+   },
+   "output": {
+    "value": "已有任务的文件列表暂时无法读取",
+    "resource_level": false,
+    "target_specific": false
+   }
+  },
+  {
+   "fn": "rejection",
+   "input": {
+    "message": "已有任务的目标文件已被取消选择"
+   },
+   "output": {
+    "value": "已有任务的目标文件已被取消选择",
+    "resource_level": true,
+    "target_specific": true
+   }
+  },
+  {
+   "fn": "rejection",
+   "input": {
+    "message": "已有任务的状态暂时无法读取"
+   },
+   "output": {
+    "value": "已有任务的状态暂时无法读取",
+    "resource_level": false,
+    "target_specific": false
+   }
+  },
+  {
+   "fn": "rejection",
+   "input": {
+    "message": "已有任务的修改未能确认"
+   },
+   "output": {
+    "value": "已有任务的修改未能确认",
+    "resource_level": false,
+    "target_specific": false
+   }
+  },
+  {
+   "fn": "rejection",
+   "input": {
+    "message": "  已有任务已暂停"
+   },
+   "output": null
+  },
+  {
+   "fn": "rejection",
+   "input": {
+    "message": "无法读取种子文件"
+   },
+   "output": null
+  },
+  {
+   "fn": "failure_ttl",
+   "input": {
+    "message": null,
+    "episode_probe": false
+   },
+   "output": 3600
+  },
+  {
+   "fn": "failure_ttl",
+   "input": {
+    "message": "无法读取种子文件",
+    "episode_probe": false
+   },
+   "output": 86400
+  },
+  {
+   "fn": "failure_ttl",
+   "input": {
+    "message": "换票失败：404",
+    "episode_probe": false
+   },
+   "output": 3600
+  },
+  {
+   "fn": "failure_ttl",
+   "input": {
+    "message": "临时下载地址失效：not found",
+    "episode_probe": false
+   },
+   "output": 3600
+  },
+  {
+   "fn": "failure_ttl",
+   "input": {
+    "message": "种子数据有误",
+    "episode_probe": true
+   },
+   "output": 3600
+  },
+  {
+   "fn": "failure_ttl",
+   "input": {
+    "message": "种子数据有误",
+    "episode_probe": false
+   },
+   "output": 86400
+  },
+  {
+   "fn": "failure_ttl",
+   "input": {
+    "message": "已有任务已暂停",
+    "episode_probe": false
+   },
+   "output": 3600
+  },
+  {
+   "fn": "failure_ttl",
+   "input": {
+    "message": "已有任务的文件列表暂时无法读取",
+    "episode_probe": false
+   },
+   "output": 3600
+  },
+  {
+   "fn": "failure_ttl",
+   "input": {
+    "message": "NOT FOUND",
+    "episode_probe": false
+   },
+   "output": 86400
+  },
+  {
+   "fn": "failure_ttl",
+   "input": {
+    "message": "站点当天下载已达上限",
+    "episode_probe": false
+   },
+   "output": 86400
+  },
+  {
+   "fn": "failure_ttl",
+   "input": {
+    "message": "网络超时",
+    "episode_probe": false
+   },
+   "output": 3600
+  },
+  {
+   "fn": "failure_ttl",
+   "input": {
+    "message": "专辑资源",
+    "episode_probe": false
+   },
+   "output": 86400
+  },
+  {
+   "fn": "failure_fingerprint",
+   "input": {
+    "name": "tv",
+    "context": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Show.S01E01.1080p",
+      "season": "S01",
+      "episode": "E01",
+      "season_list": [
+       1
+      ],
+      "episode_list": [
+       1
+      ]
+     },
+     "torrent": {
+      "site": 3,
+      "site_name": "站点甲",
+      "site_downloader": null,
+      "title": "Show.S01E01.1080p",
+      "description": "第一集",
+      "size": 1073741824.0,
+      "pri_order": 2,
+      "page_url": "https://pt.example.org/details.php?id=42&hit=1",
+      "enclosure": null
+     }
+    },
+    "resource_backoff": false,
+    "source": "Subscribe|{\"id\": 7, \"name\": \"示例剧\"}",
+    "downloader_scope": "qb"
+   },
+   "output": "a972e7d891d18b0481362d9a787d155d49130afd9392a0a28fb9d71a8fc9751d"
+  },
+  {
+   "fn": "failure_fingerprint",
+   "input": {
+    "name": "tv",
+    "context": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Show.S01E01.1080p",
+      "season": "S01",
+      "episode": "E01",
+      "season_list": [
+       1
+      ],
+      "episode_list": [
+       1
+      ]
+     },
+     "torrent": {
+      "site": 3,
+      "site_name": "站点甲",
+      "site_downloader": null,
+      "title": "Show.S01E01.1080p",
+      "description": "第一集",
+      "size": 1073741824.0,
+      "pri_order": 2,
+      "page_url": "https://pt.example.org/details.php?id=42&hit=1",
+      "enclosure": null
+     }
+    },
+    "resource_backoff": true,
+    "source": "Subscribe|{\"id\": 7, \"name\": \"示例剧\"}",
+    "downloader_scope": "qb"
+   },
+   "output": "a1dc024940d09515cd748d4a69e650f20e45a0378481dfb14c60da899b3f841d"
+  },
+  {
+   "fn": "failure_fingerprint",
+   "input": {
+    "name": "movie",
+    "context": {
+     "media": {
+      "type": "电影",
+      "title": "电影甲",
+      "year": "2020",
+      "media_source": "themoviedb",
+      "media_id": "200",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Movie.2020",
+      "season": "",
+      "episode": "",
+      "season_list": [],
+      "episode_list": []
+     },
+     "torrent": {
+      "site": null,
+      "site_name": "站点乙",
+      "site_downloader": null,
+      "title": "Show.S01E01.1080p",
+      "description": "第一集",
+      "size": 1073741824.0,
+      "pri_order": 2,
+      "page_url": "https://pt.example.org/details.php?id=42&hit=1",
+      "enclosure": null
+     }
+    },
+    "resource_backoff": false,
+    "source": "Subscribe|{\"id\": 7, \"name\": \"示例剧\"}",
+    "downloader_scope": "qb"
+   },
+   "output": "c0300e1234a4babd25534c224cb890d63eef85b01597c69be3f2f73f6c2af5fc"
+  },
+  {
+   "fn": "failure_fingerprint",
+   "input": {
+    "name": "movie",
+    "context": {
+     "media": {
+      "type": "电影",
+      "title": "电影甲",
+      "year": "2020",
+      "media_source": "themoviedb",
+      "media_id": "200",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Movie.2020",
+      "season": "",
+      "episode": "",
+      "season_list": [],
+      "episode_list": []
+     },
+     "torrent": {
+      "site": null,
+      "site_name": "站点乙",
+      "site_downloader": null,
+      "title": "Show.S01E01.1080p",
+      "description": "第一集",
+      "size": 1073741824.0,
+      "pri_order": 2,
+      "page_url": "https://pt.example.org/details.php?id=42&hit=1",
+      "enclosure": null
+     }
+    },
+    "resource_backoff": true,
+    "source": "Subscribe|{\"id\": 7, \"name\": \"示例剧\"}",
+    "downloader_scope": "qb"
+   },
+   "output": "cfe7a322c1cc4d0c9e3d250d9af0d93204832a0b52d264ec6f7a0792673f3a69"
+  },
+  {
+   "fn": "failure_fingerprint",
+   "input": {
+    "name": "no_identity",
+    "context": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": null,
+      "media_id": null,
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Show.S01E01.1080p",
+      "season": "S01",
+      "episode": "E01",
+      "season_list": [
+       1
+      ],
+      "episode_list": [
+       1
+      ]
+     },
+     "torrent": {
+      "site": 3,
+      "site_name": "站点甲",
+      "site_downloader": null,
+      "title": "Show.S01E01.1080p",
+      "description": "第一集",
+      "size": 1073741824.0,
+      "pri_order": 2,
+      "page_url": "https://pt.example.org/details.php?id=42&hit=1",
+      "enclosure": null
+     }
+    },
+    "resource_backoff": false,
+    "source": "Subscribe|{\"id\": 7, \"name\": \"示例剧\"}",
+    "downloader_scope": "qb"
+   },
+   "output": "5e882c2f0c955805d2025f06617b592631003c09067380df8e6845f0fef92f74"
+  },
+  {
+   "fn": "failure_fingerprint",
+   "input": {
+    "name": "no_identity",
+    "context": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": null,
+      "media_id": null,
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Show.S01E01.1080p",
+      "season": "S01",
+      "episode": "E01",
+      "season_list": [
+       1
+      ],
+      "episode_list": [
+       1
+      ]
+     },
+     "torrent": {
+      "site": 3,
+      "site_name": "站点甲",
+      "site_downloader": null,
+      "title": "Show.S01E01.1080p",
+      "description": "第一集",
+      "size": 1073741824.0,
+      "pri_order": 2,
+      "page_url": "https://pt.example.org/details.php?id=42&hit=1",
+      "enclosure": null
+     }
+    },
+    "resource_backoff": true,
+    "source": "Subscribe|{\"id\": 7, \"name\": \"示例剧\"}",
+    "downloader_scope": "qb"
+   },
+   "output": "018d156cbca2a0ea5bf9100c571ac71da884cc743c7c0f0b4f58e2ac271a533a"
+  },
+  {
+   "fn": "failure_fingerprint",
+   "input": {
+    "name": "no_meta",
+    "context": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": null,
+     "torrent": {
+      "site": 3,
+      "site_name": "站点甲",
+      "site_downloader": null,
+      "title": "Show.S01E01.1080p",
+      "description": "第一集",
+      "size": 1073741824.0,
+      "pri_order": 2,
+      "page_url": "https://pt.example.org/details.php?id=42&hit=1",
+      "enclosure": null
+     }
+    },
+    "resource_backoff": false,
+    "source": "Subscribe|{\"id\": 7, \"name\": \"示例剧\"}",
+    "downloader_scope": "qb"
+   },
+   "output": "af392fe4546704564dcf4e116238aa96a8ae80d10e0596cccb7bdf6506c69660"
+  },
+  {
+   "fn": "failure_fingerprint",
+   "input": {
+    "name": "no_meta",
+    "context": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": null,
+     "torrent": {
+      "site": 3,
+      "site_name": "站点甲",
+      "site_downloader": null,
+      "title": "Show.S01E01.1080p",
+      "description": "第一集",
+      "size": 1073741824.0,
+      "pri_order": 2,
+      "page_url": "https://pt.example.org/details.php?id=42&hit=1",
+      "enclosure": null
+     }
+    },
+    "resource_backoff": true,
+    "source": "Subscribe|{\"id\": 7, \"name\": \"示例剧\"}",
+    "downloader_scope": "qb"
+   },
+   "output": "b29054bbb83c35b6ebd1c630ce4b922ea54bd3c67f9f91103914e7a21c93c4ed"
+  },
+  {
+   "fn": "failure_fingerprint",
+   "input": {
+    "name": "no_torrent",
+    "context": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Show.S01E01.1080p",
+      "season": "S01",
+      "episode": "E01",
+      "season_list": [
+       1
+      ],
+      "episode_list": [
+       1
+      ]
+     },
+     "torrent": null
+    },
+    "resource_backoff": false,
+    "source": "Subscribe|{\"id\": 7, \"name\": \"示例剧\"}",
+    "downloader_scope": "qb"
+   },
+   "output": null
+  },
+  {
+   "fn": "failure_fingerprint",
+   "input": {
+    "name": "no_torrent",
+    "context": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Show.S01E01.1080p",
+      "season": "S01",
+      "episode": "E01",
+      "season_list": [
+       1
+      ],
+      "episode_list": [
+       1
+      ]
+     },
+     "torrent": null
+    },
+    "resource_backoff": true,
+    "source": "Subscribe|{\"id\": 7, \"name\": \"示例剧\"}",
+    "downloader_scope": "qb"
+   },
+   "output": null
+  },
+  {
+   "fn": "failure_fingerprint",
+   "input": {
+    "name": "no_type",
+    "context": {
+     "media": {
+      "type": null,
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Show.S01E01.1080p",
+      "season": "S01",
+      "episode": "E01",
+      "season_list": [
+       1
+      ],
+      "episode_list": [
+       1
+      ]
+     },
+     "torrent": {
+      "site": 3,
+      "site_name": "站点甲",
+      "site_downloader": null,
+      "title": "Show.S01E01.1080p",
+      "description": "第一集",
+      "size": 1073741824.0,
+      "pri_order": 2,
+      "page_url": "https://pt.example.org/details.php?id=42&hit=1",
+      "enclosure": null
+     }
+    },
+    "resource_backoff": false,
+    "source": "Subscribe|{\"id\": 7, \"name\": \"示例剧\"}",
+    "downloader_scope": "qb"
+   },
+   "output": null
+  },
+  {
+   "fn": "failure_fingerprint",
+   "input": {
+    "name": "no_type",
+    "context": {
+     "media": {
+      "type": null,
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Show.S01E01.1080p",
+      "season": "S01",
+      "episode": "E01",
+      "season_list": [
+       1
+      ],
+      "episode_list": [
+       1
+      ]
+     },
+     "torrent": {
+      "site": 3,
+      "site_name": "站点甲",
+      "site_downloader": null,
+      "title": "Show.S01E01.1080p",
+      "description": "第一集",
+      "size": 1073741824.0,
+      "pri_order": 2,
+      "page_url": "https://pt.example.org/details.php?id=42&hit=1",
+      "enclosure": null
+     }
+    },
+    "resource_backoff": true,
+    "source": "Subscribe|{\"id\": 7, \"name\": \"示例剧\"}",
+    "downloader_scope": "qb"
+   },
+   "output": null
+  },
+  {
+   "fn": "failure_fingerprint",
+   "input": {
+    "name": "episode_list",
+    "context": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Show.S01E01.1080p",
+      "season": "S01",
+      "episode": "",
+      "season_list": [
+       1
+      ],
+      "episode_list": [
+       3,
+       1,
+       2
+      ]
+     },
+     "torrent": {
+      "site": 3,
+      "site_name": "站点甲",
+      "site_downloader": null,
+      "title": "Show.S01E01.1080p",
+      "description": "第一集",
+      "size": 1073741824.0,
+      "pri_order": 2,
+      "page_url": "https://pt.example.org/details.php?id=42&hit=1",
+      "enclosure": null
+     }
+    },
+    "resource_backoff": false,
+    "source": "Subscribe|{\"id\": 7, \"name\": \"示例剧\"}",
+    "downloader_scope": "qb"
+   },
+   "output": "479898bc78bbd8348b469f646122f4617bb7af5fd0d29d8a159e81813974f5db"
+  },
+  {
+   "fn": "failure_fingerprint",
+   "input": {
+    "name": "episode_list",
+    "context": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Show.S01E01.1080p",
+      "season": "S01",
+      "episode": "",
+      "season_list": [
+       1
+      ],
+      "episode_list": [
+       3,
+       1,
+       2
+      ]
+     },
+     "torrent": {
+      "site": 3,
+      "site_name": "站点甲",
+      "site_downloader": null,
+      "title": "Show.S01E01.1080p",
+      "description": "第一集",
+      "size": 1073741824.0,
+      "pri_order": 2,
+      "page_url": "https://pt.example.org/details.php?id=42&hit=1",
+      "enclosure": null
+     }
+    },
+    "resource_backoff": true,
+    "source": "Subscribe|{\"id\": 7, \"name\": \"示例剧\"}",
+    "downloader_scope": "qb"
+   },
+   "output": "a1dc024940d09515cd748d4a69e650f20e45a0378481dfb14c60da899b3f841d"
+  },
+  {
+   "fn": "failure_fingerprint",
+   "input": {
+    "name": "media_season",
+    "context": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 2,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Show.S01E01.1080p",
+      "season": "",
+      "episode": "",
+      "season_list": [
+       1
+      ],
+      "episode_list": [
+       1
+      ]
+     },
+     "torrent": {
+      "site": 3,
+      "site_name": "站点甲",
+      "site_downloader": null,
+      "title": "Show.S01E01.1080p",
+      "description": "第一集",
+      "size": 1073741824.0,
+      "pri_order": 2,
+      "page_url": "https://pt.example.org/details.php?id=42&hit=1",
+      "enclosure": null
+     }
+    },
+    "resource_backoff": false,
+    "source": "Subscribe|{\"id\": 7, \"name\": \"示例剧\"}",
+    "downloader_scope": "qb"
+   },
+   "output": "38cd31b2a62c3e851de7393d64bd813b8c29ffc188632dd7a28996384d7e904b"
+  },
+  {
+   "fn": "failure_fingerprint",
+   "input": {
+    "name": "media_season",
+    "context": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 2,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Show.S01E01.1080p",
+      "season": "",
+      "episode": "",
+      "season_list": [
+       1
+      ],
+      "episode_list": [
+       1
+      ]
+     },
+     "torrent": {
+      "site": 3,
+      "site_name": "站点甲",
+      "site_downloader": null,
+      "title": "Show.S01E01.1080p",
+      "description": "第一集",
+      "size": 1073741824.0,
+      "pri_order": 2,
+      "page_url": "https://pt.example.org/details.php?id=42&hit=1",
+      "enclosure": null
+     }
+    },
+    "resource_backoff": true,
+    "source": "Subscribe|{\"id\": 7, \"name\": \"示例剧\"}",
+    "downloader_scope": "qb"
+   },
+   "output": "b29054bbb83c35b6ebd1c630ce4b922ea54bd3c67f9f91103914e7a21c93c4ed"
+  },
+  {
+   "fn": "failure_fingerprint",
+   "input": {
+    "name": "zero_site",
+    "context": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Show.S01E01.1080p",
+      "season": "S01",
+      "episode": "E01",
+      "season_list": [
+       1
+      ],
+      "episode_list": [
+       1
+      ]
+     },
+     "torrent": {
+      "site": 0,
+      "site_name": null,
+      "site_downloader": null,
+      "title": "T",
+      "description": "第一集",
+      "size": 0,
+      "pri_order": 2,
+      "page_url": null,
+      "enclosure": null
+     }
+    },
+    "resource_backoff": false,
+    "source": "Subscribe|{\"id\": 7, \"name\": \"示例剧\"}",
+    "downloader_scope": "qb"
+   },
+   "output": "ac0f0b393c1489262a61262097238148be5e2a99567f5cb327a36bb307edf101"
+  },
+  {
+   "fn": "failure_fingerprint",
+   "input": {
+    "name": "zero_site",
+    "context": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Show.S01E01.1080p",
+      "season": "S01",
+      "episode": "E01",
+      "season_list": [
+       1
+      ],
+      "episode_list": [
+       1
+      ]
+     },
+     "torrent": {
+      "site": 0,
+      "site_name": null,
+      "site_downloader": null,
+      "title": "T",
+      "description": "第一集",
+      "size": 0,
+      "pri_order": 2,
+      "page_url": null,
+      "enclosure": null
+     }
+    },
+    "resource_backoff": true,
+    "source": "Subscribe|{\"id\": 7, \"name\": \"示例剧\"}",
+    "downloader_scope": "qb"
+   },
+   "output": "2f9ce463ed21bad569399f6fcf0980c423a37489c4a8564681ff24081dd62687"
+  },
+  {
+   "fn": "failure_fingerprint",
+   "input": {
+    "name": "rss",
+    "context": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Show.S01E01.1080p",
+      "season": "S01",
+      "episode": "E01",
+      "season_list": [
+       1
+      ],
+      "episode_list": [
+       1
+      ]
+     },
+     "torrent": {
+      "site": 3,
+      "site_name": "站点甲",
+      "site_downloader": null,
+      "title": "Show.S01E01.1080p",
+      "description": "第一集",
+      "size": 1073741824.0,
+      "pri_order": 2,
+      "page_url": "https://pt.example.org/details.php?id=42&hit=1",
+      "enclosure": null
+     }
+    },
+    "resource_backoff": true,
+    "source": "RSS",
+    "downloader_scope": ""
+   },
+   "output": "3d24a361bb51a973ad0349f8630401248efb12b5ed938bb788106437c36cc7c9"
+  },
+  {
+   "fn": "existing_fingerprint",
+   "input": {
+    "name": "tv",
+    "context": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Show.S01E01.1080p",
+      "season": "S01",
+      "episode": "E01",
+      "season_list": [
+       1
+      ],
+      "episode_list": [
+       1
+      ]
+     },
+     "torrent": {
+      "site": 3,
+      "site_name": "站点甲",
+      "site_downloader": null,
+      "title": "Show.S01E01.1080p",
+      "description": "第一集",
+      "size": 1073741824.0,
+      "pri_order": 2,
+      "page_url": "https://pt.example.org/details.php?id=42&hit=1",
+      "enclosure": null
+     }
+    },
+    "downloader_scope": "qb",
+    "episodes": null,
+    "target_specific": false,
+    "selection": null
+   },
+   "output": "81b5801ca3743cf9e77479379e7957c048273edee507f249057f7bcd3c9e97b6"
+  },
+  {
+   "fn": "existing_fingerprint",
+   "input": {
+    "name": "tv",
+    "context": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Show.S01E01.1080p",
+      "season": "S01",
+      "episode": "E01",
+      "season_list": [
+       1
+      ],
+      "episode_list": [
+       1
+      ]
+     },
+     "torrent": {
+      "site": 3,
+      "site_name": "站点甲",
+      "site_downloader": null,
+      "title": "Show.S01E01.1080p",
+      "description": "第一集",
+      "size": 1073741824.0,
+      "pri_order": 2,
+      "page_url": "https://pt.example.org/details.php?id=42&hit=1",
+      "enclosure": null
+     }
+    },
+    "downloader_scope": "qb",
+    "episodes": null,
+    "target_specific": true,
+    "selection": null
+   },
+   "output": "3274f6438cdbacb15614fb711967a3204a7b6b959ada38bfd3c2915163ecc0d7"
+  },
+  {
+   "fn": "existing_fingerprint",
+   "input": {
+    "name": "tv",
+    "context": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Show.S01E01.1080p",
+      "season": "S01",
+      "episode": "E01",
+      "season_list": [
+       1
+      ],
+      "episode_list": [
+       1
+      ]
+     },
+     "torrent": {
+      "site": 3,
+      "site_name": "站点甲",
+      "site_downloader": null,
+      "title": "Show.S01E01.1080p",
+      "description": "第一集",
+      "size": 1073741824.0,
+      "pri_order": 2,
+      "page_url": "https://pt.example.org/details.php?id=42&hit=1",
+      "enclosure": null
+     }
+    },
+    "downloader_scope": "qb",
+    "episodes": [
+     3,
+     1
+    ],
+    "target_specific": true,
+    "selection": null
+   },
+   "output": "0a7a499de64ec687c28acebcdc0928bae12add904cf92facb67c216393af938a"
+  },
+  {
+   "fn": "existing_fingerprint",
+   "input": {
+    "name": "tv",
+    "context": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Show.S01E01.1080p",
+      "season": "S01",
+      "episode": "E01",
+      "season_list": [
+       1
+      ],
+      "episode_list": [
+       1
+      ]
+     },
+     "torrent": {
+      "site": 3,
+      "site_name": "站点甲",
+      "site_downloader": null,
+      "title": "Show.S01E01.1080p",
+      "description": "第一集",
+      "size": 1073741824.0,
+      "pri_order": 2,
+      "page_url": "https://pt.example.org/details.php?id=42&hit=1",
+      "enclosure": null
+     }
+    },
+    "downloader_scope": "qb",
+    "episodes": [
+     3,
+     1
+    ],
+    "target_specific": true,
+    "selection": {
+     "season": 2,
+     "source_season": 1,
+     "episode_map": [
+      [
+       1,
+       13
+      ]
+     ]
+    }
+   },
+   "output": "854fbdf19f5dcf71368312f905a3c33e4944e8079468a69c5c93899f4cb9c499"
+  },
+  {
+   "fn": "existing_fingerprint",
+   "input": {
+    "name": "movie",
+    "context": {
+     "media": {
+      "type": "电影",
+      "title": "电影甲",
+      "year": "2020",
+      "media_source": "themoviedb",
+      "media_id": "200",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Movie.2020",
+      "season": "",
+      "episode": "",
+      "season_list": [],
+      "episode_list": []
+     },
+     "torrent": {
+      "site": null,
+      "site_name": "站点乙",
+      "site_downloader": null,
+      "title": "Show.S01E01.1080p",
+      "description": "第一集",
+      "size": 1073741824.0,
+      "pri_order": 2,
+      "page_url": "https://pt.example.org/details.php?id=42&hit=1",
+      "enclosure": null
+     }
+    },
+    "downloader_scope": "qb",
+    "episodes": null,
+    "target_specific": false,
+    "selection": null
+   },
+   "output": "0789690f846c80016092f61aaf528b5cc143fa231bc6e5b493d8c6f55cb29c49"
+  },
+  {
+   "fn": "existing_fingerprint",
+   "input": {
+    "name": "movie",
+    "context": {
+     "media": {
+      "type": "电影",
+      "title": "电影甲",
+      "year": "2020",
+      "media_source": "themoviedb",
+      "media_id": "200",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Movie.2020",
+      "season": "",
+      "episode": "",
+      "season_list": [],
+      "episode_list": []
+     },
+     "torrent": {
+      "site": null,
+      "site_name": "站点乙",
+      "site_downloader": null,
+      "title": "Show.S01E01.1080p",
+      "description": "第一集",
+      "size": 1073741824.0,
+      "pri_order": 2,
+      "page_url": "https://pt.example.org/details.php?id=42&hit=1",
+      "enclosure": null
+     }
+    },
+    "downloader_scope": "qb",
+    "episodes": null,
+    "target_specific": true,
+    "selection": null
+   },
+   "output": "6bca65aff33f660c7aa98a13405070a6eff05f2ca40b2a5b15086f7f2ba6271f"
+  },
+  {
+   "fn": "existing_fingerprint",
+   "input": {
+    "name": "movie",
+    "context": {
+     "media": {
+      "type": "电影",
+      "title": "电影甲",
+      "year": "2020",
+      "media_source": "themoviedb",
+      "media_id": "200",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Movie.2020",
+      "season": "",
+      "episode": "",
+      "season_list": [],
+      "episode_list": []
+     },
+     "torrent": {
+      "site": null,
+      "site_name": "站点乙",
+      "site_downloader": null,
+      "title": "Show.S01E01.1080p",
+      "description": "第一集",
+      "size": 1073741824.0,
+      "pri_order": 2,
+      "page_url": "https://pt.example.org/details.php?id=42&hit=1",
+      "enclosure": null
+     }
+    },
+    "downloader_scope": "qb",
+    "episodes": [
+     3,
+     1
+    ],
+    "target_specific": true,
+    "selection": null
+   },
+   "output": "34aa18694ed0ed6d6ff70ba3f0702dd588cb5d7d5c3025753f4324e00995eb57"
+  },
+  {
+   "fn": "existing_fingerprint",
+   "input": {
+    "name": "movie",
+    "context": {
+     "media": {
+      "type": "电影",
+      "title": "电影甲",
+      "year": "2020",
+      "media_source": "themoviedb",
+      "media_id": "200",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Movie.2020",
+      "season": "",
+      "episode": "",
+      "season_list": [],
+      "episode_list": []
+     },
+     "torrent": {
+      "site": null,
+      "site_name": "站点乙",
+      "site_downloader": null,
+      "title": "Show.S01E01.1080p",
+      "description": "第一集",
+      "size": 1073741824.0,
+      "pri_order": 2,
+      "page_url": "https://pt.example.org/details.php?id=42&hit=1",
+      "enclosure": null
+     }
+    },
+    "downloader_scope": "qb",
+    "episodes": [
+     3,
+     1
+    ],
+    "target_specific": true,
+    "selection": {
+     "season": 2,
+     "source_season": 1,
+     "episode_map": [
+      [
+       1,
+       13
+      ]
+     ]
+    }
+   },
+   "output": "ca02b69794c0e424a85cbd033e16f01ad72a4a2b1c14d7d6ca827a1cedc6ae85"
+  },
+  {
+   "fn": "existing_fingerprint",
+   "input": {
+    "name": "no_meta",
+    "context": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": null,
+     "torrent": {
+      "site": 3,
+      "site_name": "站点甲",
+      "site_downloader": null,
+      "title": "Show.S01E01.1080p",
+      "description": "第一集",
+      "size": 1073741824.0,
+      "pri_order": 2,
+      "page_url": "https://pt.example.org/details.php?id=42&hit=1",
+      "enclosure": null
+     }
+    },
+    "downloader_scope": "qb",
+    "episodes": null,
+    "target_specific": false,
+    "selection": null
+   },
+   "output": "81b5801ca3743cf9e77479379e7957c048273edee507f249057f7bcd3c9e97b6"
+  },
+  {
+   "fn": "existing_fingerprint",
+   "input": {
+    "name": "no_meta",
+    "context": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": null,
+     "torrent": {
+      "site": 3,
+      "site_name": "站点甲",
+      "site_downloader": null,
+      "title": "Show.S01E01.1080p",
+      "description": "第一集",
+      "size": 1073741824.0,
+      "pri_order": 2,
+      "page_url": "https://pt.example.org/details.php?id=42&hit=1",
+      "enclosure": null
+     }
+    },
+    "downloader_scope": "qb",
+    "episodes": null,
+    "target_specific": true,
+    "selection": null
+   },
+   "output": "71c17c6abb5fe5a5da00306fade353b3c63ce651c5cf4095f7170d7eb4985710"
+  },
+  {
+   "fn": "existing_fingerprint",
+   "input": {
+    "name": "no_meta",
+    "context": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": null,
+     "torrent": {
+      "site": 3,
+      "site_name": "站点甲",
+      "site_downloader": null,
+      "title": "Show.S01E01.1080p",
+      "description": "第一集",
+      "size": 1073741824.0,
+      "pri_order": 2,
+      "page_url": "https://pt.example.org/details.php?id=42&hit=1",
+      "enclosure": null
+     }
+    },
+    "downloader_scope": "qb",
+    "episodes": [
+     3,
+     1
+    ],
+    "target_specific": true,
+    "selection": null
+   },
+   "output": "34642f939bd3f66c88390814e3789fc8841ad5847a9934852b97300da367aba2"
+  },
+  {
+   "fn": "existing_fingerprint",
+   "input": {
+    "name": "no_meta",
+    "context": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": null,
+     "torrent": {
+      "site": 3,
+      "site_name": "站点甲",
+      "site_downloader": null,
+      "title": "Show.S01E01.1080p",
+      "description": "第一集",
+      "size": 1073741824.0,
+      "pri_order": 2,
+      "page_url": "https://pt.example.org/details.php?id=42&hit=1",
+      "enclosure": null
+     }
+    },
+    "downloader_scope": "qb",
+    "episodes": [
+     3,
+     1
+    ],
+    "target_specific": true,
+    "selection": {
+     "season": 2,
+     "source_season": 1,
+     "episode_map": [
+      [
+       1,
+       13
+      ]
+     ]
+    }
+   },
+   "output": "34642f939bd3f66c88390814e3789fc8841ad5847a9934852b97300da367aba2"
+  },
+  {
+   "fn": "existing_fingerprint",
+   "input": {
+    "name": "no_torrent",
+    "context": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Show.S01E01.1080p",
+      "season": "S01",
+      "episode": "E01",
+      "season_list": [
+       1
+      ],
+      "episode_list": [
+       1
+      ]
+     },
+     "torrent": null
+    },
+    "downloader_scope": "qb",
+    "episodes": null,
+    "target_specific": false,
+    "selection": null
+   },
+   "output": null
+  },
+  {
+   "fn": "existing_fingerprint",
+   "input": {
+    "name": "no_torrent",
+    "context": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Show.S01E01.1080p",
+      "season": "S01",
+      "episode": "E01",
+      "season_list": [
+       1
+      ],
+      "episode_list": [
+       1
+      ]
+     },
+     "torrent": null
+    },
+    "downloader_scope": "qb",
+    "episodes": null,
+    "target_specific": true,
+    "selection": null
+   },
+   "output": null
+  },
+  {
+   "fn": "existing_fingerprint",
+   "input": {
+    "name": "no_torrent",
+    "context": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Show.S01E01.1080p",
+      "season": "S01",
+      "episode": "E01",
+      "season_list": [
+       1
+      ],
+      "episode_list": [
+       1
+      ]
+     },
+     "torrent": null
+    },
+    "downloader_scope": "qb",
+    "episodes": [
+     3,
+     1
+    ],
+    "target_specific": true,
+    "selection": null
+   },
+   "output": null
+  },
+  {
+   "fn": "existing_fingerprint",
+   "input": {
+    "name": "no_torrent",
+    "context": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Show.S01E01.1080p",
+      "season": "S01",
+      "episode": "E01",
+      "season_list": [
+       1
+      ],
+      "episode_list": [
+       1
+      ]
+     },
+     "torrent": null
+    },
+    "downloader_scope": "qb",
+    "episodes": [
+     3,
+     1
+    ],
+    "target_specific": true,
+    "selection": {
+     "season": 2,
+     "source_season": 1,
+     "episode_map": [
+      [
+       1,
+       13
+      ]
+     ]
+    }
+   },
+   "output": null
+  },
+  {
+   "fn": "existing_fingerprint",
+   "input": {
+    "name": "zero_site",
+    "context": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Show.S01E01.1080p",
+      "season": "S01",
+      "episode": "E01",
+      "season_list": [
+       1
+      ],
+      "episode_list": [
+       1
+      ]
+     },
+     "torrent": {
+      "site": 0,
+      "site_name": null,
+      "site_downloader": null,
+      "title": "T",
+      "description": "第一集",
+      "size": 0,
+      "pri_order": 2,
+      "page_url": null,
+      "enclosure": null
+     }
+    },
+    "downloader_scope": "qb",
+    "episodes": null,
+    "target_specific": false,
+    "selection": null
+   },
+   "output": "d7a96f255e115b1f4223612713481ff4d7c401ea4e35ab87b0a0fa50b37ec632"
+  },
+  {
+   "fn": "existing_fingerprint",
+   "input": {
+    "name": "zero_site",
+    "context": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Show.S01E01.1080p",
+      "season": "S01",
+      "episode": "E01",
+      "season_list": [
+       1
+      ],
+      "episode_list": [
+       1
+      ]
+     },
+     "torrent": {
+      "site": 0,
+      "site_name": null,
+      "site_downloader": null,
+      "title": "T",
+      "description": "第一集",
+      "size": 0,
+      "pri_order": 2,
+      "page_url": null,
+      "enclosure": null
+     }
+    },
+    "downloader_scope": "qb",
+    "episodes": null,
+    "target_specific": true,
+    "selection": null
+   },
+   "output": "8e157393cbce3d74e2c5cb36b0a78e0ff1716d4dd070c2c9956428173043b9fa"
+  },
+  {
+   "fn": "existing_fingerprint",
+   "input": {
+    "name": "zero_site",
+    "context": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Show.S01E01.1080p",
+      "season": "S01",
+      "episode": "E01",
+      "season_list": [
+       1
+      ],
+      "episode_list": [
+       1
+      ]
+     },
+     "torrent": {
+      "site": 0,
+      "site_name": null,
+      "site_downloader": null,
+      "title": "T",
+      "description": "第一集",
+      "size": 0,
+      "pri_order": 2,
+      "page_url": null,
+      "enclosure": null
+     }
+    },
+    "downloader_scope": "qb",
+    "episodes": [
+     3,
+     1
+    ],
+    "target_specific": true,
+    "selection": null
+   },
+   "output": "079b7eb180fce5029cfae9302a057e29ecd288d55ba85d3ce24cf799521e3d43"
+  },
+  {
+   "fn": "existing_fingerprint",
+   "input": {
+    "name": "zero_site",
+    "context": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Show.S01E01.1080p",
+      "season": "S01",
+      "episode": "E01",
+      "season_list": [
+       1
+      ],
+      "episode_list": [
+       1
+      ]
+     },
+     "torrent": {
+      "site": 0,
+      "site_name": null,
+      "site_downloader": null,
+      "title": "T",
+      "description": "第一集",
+      "size": 0,
+      "pri_order": 2,
+      "page_url": null,
+      "enclosure": null
+     }
+    },
+    "downloader_scope": "qb",
+    "episodes": [
+     3,
+     1
+    ],
+    "target_specific": true,
+    "selection": {
+     "season": 2,
+     "source_season": 1,
+     "episode_map": [
+      [
+       1,
+       13
+      ]
+     ]
+    }
+   },
+   "output": "6886b231f9c4131a21b314975710882fd6f0a30758f15651284c9ec49f5faf04"
+  },
+  {
+   "fn": "record_failure",
+   "input": {
+    "name": "tv",
+    "context": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Show.S01E01.1080p",
+      "season": "S01",
+      "episode": "E01",
+      "season_list": [
+       1
+      ],
+      "episode_list": [
+       1
+      ]
+     },
+     "torrent": {
+      "site": 3,
+      "site_name": "站点甲",
+      "site_downloader": null,
+      "title": "Show.S01E01.1080p",
+      "description": "第一集",
+      "size": 1073741824.0,
+      "pri_order": 2,
+      "page_url": "https://pt.example.org/details.php?id=42&hit=1",
+      "enclosure": null
+     }
+    },
+    "error_msg": "种子下载失败",
+    "downloader": null,
+    "source": null,
+    "episodes": null,
+    "ttl_seconds": null,
+    "resource_backoff": false,
+    "downloader_scope": null,
+    "selection": null
+   },
+   "output": {
+    "fingerprint": "a972e7d891d18b0481362d9a787d155d49130afd9392a0a28fb9d71a8fc9751d",
+    "write": {
+     "fingerprint": "a972e7d891d18b0481362d9a787d155d49130afd9392a0a28fb9d71a8fc9751d",
+     "failed_at": "2026-12-10 16:00:00",
+     "next_retry_at": "2026-12-11 16:00:00",
+     "media_type": "电视剧",
+     "title": "示例剧",
+     "year": "2024",
+     "media_source": "themoviedb",
+     "media_id": "100",
+     "seasons": "S01",
+     "episodes": "E01",
+     "site": 3,
+     "site_name": "站点甲",
+     "torrent_id": "pt.example.org:id=42",
+     "torrent_name": "Show.S01E01.1080p",
+     "torrent_size": 1073741824.0,
+     "downloader": null,
+     "source": null,
+     "error_message": "种子下载失败"
+    }
+   }
+  },
+  {
+   "fn": "record_failure",
+   "input": {
+    "name": "tv",
+    "context": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Show.S01E01.1080p",
+      "season": "S01",
+      "episode": "E01",
+      "season_list": [
+       1
+      ],
+      "episode_list": [
+       1
+      ]
+     },
+     "torrent": {
+      "site": 3,
+      "site_name": "站点甲",
+      "site_downloader": null,
+      "title": "Show.S01E01.1080p",
+      "description": "第一集",
+      "size": 1073741824.0,
+      "pri_order": 2,
+      "page_url": "https://pt.example.org/details.php?id=42&hit=1",
+      "enclosure": null
+     }
+    },
+    "error_msg": "已有任务已暂停",
+    "downloader": "qb",
+    "source": null,
+    "episodes": null,
+    "ttl_seconds": null,
+    "resource_backoff": false,
+    "downloader_scope": null,
+    "selection": null
+   },
+   "output": {
+    "fingerprint": "81b5801ca3743cf9e77479379e7957c048273edee507f249057f7bcd3c9e97b6",
+    "write": {
+     "fingerprint": "81b5801ca3743cf9e77479379e7957c048273edee507f249057f7bcd3c9e97b6",
+     "failed_at": "2026-12-10 16:00:00",
+     "next_retry_at": "2026-12-10 17:00:00",
+     "media_type": "电视剧",
+     "title": "示例剧",
+     "year": "2024",
+     "media_source": "themoviedb",
+     "media_id": "100",
+     "seasons": "S01",
+     "episodes": "E01",
+     "site": 3,
+     "site_name": "站点甲",
+     "torrent_id": "pt.example.org:id=42",
+     "torrent_name": "Show.S01E01.1080p",
+     "torrent_size": 1073741824.0,
+     "downloader": "qb",
+     "source": null,
+     "error_message": "已有任务已暂停"
+    }
+   }
+  },
+  {
+   "fn": "record_failure",
+   "input": {
+    "name": "tv",
+    "context": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Show.S01E01.1080p",
+      "season": "S01",
+      "episode": "E01",
+      "season_list": [
+       1
+      ],
+      "episode_list": [
+       1
+      ]
+     },
+     "torrent": {
+      "site": 3,
+      "site_name": "站点甲",
+      "site_downloader": null,
+      "title": "Show.S01E01.1080p",
+      "description": "第一集",
+      "size": 1073741824.0,
+      "pri_order": 2,
+      "page_url": "https://pt.example.org/details.php?id=42&hit=1",
+      "enclosure": null
+     }
+    },
+    "error_msg": "已有任务中未找到目标集数",
+    "downloader": null,
+    "source": null,
+    "episodes": [
+     4,
+     2
+    ],
+    "ttl_seconds": null,
+    "resource_backoff": false,
+    "downloader_scope": null,
+    "selection": {
+     "season": 2,
+     "source_season": 1,
+     "episode_map": [
+      [
+       1,
+       13
+      ]
+     ]
+    }
+   },
+   "output": {
+    "fingerprint": "34f22f61b8a9aedc15c7ebdff71b808bb53570f0e6014214ad5e86f9e386b94a",
+    "write": {
+     "fingerprint": "34f22f61b8a9aedc15c7ebdff71b808bb53570f0e6014214ad5e86f9e386b94a",
+     "failed_at": "2026-12-10 16:00:00",
+     "next_retry_at": "2026-12-11 16:00:00",
+     "media_type": "电视剧",
+     "title": "示例剧",
+     "year": "2024",
+     "media_source": "themoviedb",
+     "media_id": "100",
+     "seasons": "S01",
+     "episodes": "E02、E04",
+     "site": 3,
+     "site_name": "站点甲",
+     "torrent_id": "pt.example.org:id=42",
+     "torrent_name": "Show.S01E01.1080p",
+     "torrent_size": 1073741824.0,
+     "downloader": null,
+     "source": null,
+     "error_message": "已有任务中未找到目标集数"
+    }
+   }
+  },
+  {
+   "fn": "record_failure",
+   "input": {
+    "name": "movie",
+    "context": {
+     "media": {
+      "type": "电影",
+      "title": "电影甲",
+      "year": "2020",
+      "media_source": "themoviedb",
+      "media_id": "200",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Movie.2020",
+      "season": "",
+      "episode": "",
+      "season_list": [],
+      "episode_list": []
+     },
+     "torrent": {
+      "site": null,
+      "site_name": "站点乙",
+      "site_downloader": null,
+      "title": "Show.S01E01.1080p",
+      "description": "第一集",
+      "size": 1073741824.0,
+      "pri_order": 2,
+      "page_url": "https://pt.example.org/details.php?id=42&hit=1",
+      "enclosure": null
+     }
+    },
+    "error_msg": "站点当天下载已达上限",
+    "downloader": "tr",
+    "source": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "episodes": null,
+    "ttl_seconds": null,
+    "resource_backoff": false,
+    "downloader_scope": null,
+    "selection": null
+   },
+   "output": {
+    "fingerprint": "c0300e1234a4babd25534c224cb890d63eef85b01597c69be3f2f73f6c2af5fc",
+    "write": {
+     "fingerprint": "c0300e1234a4babd25534c224cb890d63eef85b01597c69be3f2f73f6c2af5fc",
+     "failed_at": "2026-12-10 16:00:00",
+     "next_retry_at": "2026-12-11 16:00:00",
+     "media_type": "电影",
+     "title": "电影甲",
+     "year": "2020",
+     "media_source": "themoviedb",
+     "media_id": "200",
+     "seasons": "",
+     "episodes": null,
+     "site": null,
+     "site_name": "站点乙",
+     "torrent_id": "pt.example.org:id=42",
+     "torrent_name": "Show.S01E01.1080p",
+     "torrent_size": 1073741824.0,
+     "downloader": "tr",
+     "source": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+     "error_message": "站点当天下载已达上限"
+    }
+   }
+  },
+  {
+   "fn": "record_failure",
+   "input": {
+    "name": "episode_list",
+    "context": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Show.S01E01.1080p",
+      "season": "S01",
+      "episode": "",
+      "season_list": [
+       1
+      ],
+      "episode_list": [
+       3,
+       1,
+       2
+      ]
+     },
+     "torrent": {
+      "site": 3,
+      "site_name": "站点甲",
+      "site_downloader": null,
+      "title": "Show.S01E01.1080p",
+      "description": "第一集",
+      "size": 1073741824.0,
+      "pri_order": 2,
+      "page_url": "https://pt.example.org/details.php?id=42&hit=1",
+      "enclosure": null
+     }
+    },
+    "error_msg": null,
+    "downloader": null,
+    "source": null,
+    "episodes": null,
+    "ttl_seconds": 60,
+    "resource_backoff": false,
+    "downloader_scope": "scope",
+    "selection": null
+   },
+   "output": {
+    "fingerprint": "479898bc78bbd8348b469f646122f4617bb7af5fd0d29d8a159e81813974f5db",
+    "write": {
+     "fingerprint": "479898bc78bbd8348b469f646122f4617bb7af5fd0d29d8a159e81813974f5db",
+     "failed_at": "2026-12-10 16:00:00",
+     "next_retry_at": "2026-12-10 16:01:00",
+     "media_type": "电视剧",
+     "title": "示例剧",
+     "year": "2024",
+     "media_source": "themoviedb",
+     "media_id": "100",
+     "seasons": "S01",
+     "episodes": "E01-E03",
+     "site": 3,
+     "site_name": "站点甲",
+     "torrent_id": "pt.example.org:id=42",
+     "torrent_name": "Show.S01E01.1080p",
+     "torrent_size": 1073741824.0,
+     "downloader": null,
+     "source": null,
+     "error_message": ""
+    }
+   }
+  },
+  {
+   "fn": "record_failure",
+   "input": {
+    "name": "no_identity",
+    "context": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": null,
+      "media_id": null,
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Show.S01E01.1080p",
+      "season": "S01",
+      "episode": "E01",
+      "season_list": [
+       1
+      ],
+      "episode_list": [
+       1
+      ]
+     },
+     "torrent": {
+      "site": 3,
+      "site_name": "站点甲",
+      "site_downloader": null,
+      "title": "Show.S01E01.1080p",
+      "description": "第一集",
+      "size": 1073741824.0,
+      "pri_order": 2,
+      "page_url": "https://pt.example.org/details.php?id=42&hit=1",
+      "enclosure": null
+     }
+    },
+    "error_msg": "网络超时",
+    "downloader": null,
+    "source": null,
+    "episodes": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "ttl_seconds": null,
+    "resource_backoff": false,
+    "downloader_scope": null,
+    "selection": null
+   },
+   "output": {
+    "fingerprint": "5e882c2f0c955805d2025f06617b592631003c09067380df8e6845f0fef92f74",
+    "write": {
+     "fingerprint": "5e882c2f0c955805d2025f06617b592631003c09067380df8e6845f0fef92f74",
+     "failed_at": "2026-12-10 16:00:00",
+     "next_retry_at": "2026-12-10 17:00:00",
+     "media_type": "电视剧",
+     "title": "示例剧",
+     "year": "2024",
+     "media_source": null,
+     "media_id": null,
+     "seasons": "S01",
+     "episodes": "E01-E03、E05",
+     "site": 3,
+     "site_name": "站点甲",
+     "torrent_id": "pt.example.org:id=42",
+     "torrent_name": "Show.S01E01.1080p",
+     "torrent_size": 1073741824.0,
+     "downloader": null,
+     "source": null,
+     "error_message": "网络超时"
+    }
+   }
+  },
+  {
+   "fn": "record_failure",
+   "input": {
+    "name": "no_torrent",
+    "context": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Show.S01E01.1080p",
+      "season": "S01",
+      "episode": "E01",
+      "season_list": [
+       1
+      ],
+      "episode_list": [
+       1
+      ]
+     },
+     "torrent": null
+    },
+    "error_msg": "错误",
+    "downloader": null,
+    "source": null,
+    "episodes": null,
+    "ttl_seconds": null,
+    "resource_backoff": false,
+    "downloader_scope": null,
+    "selection": null
+   },
+   "output": {
+    "fingerprint": null,
+    "write": null
+   }
+  },
+  {
+   "fn": "record_failure",
+   "input": {
+    "name": "zero_site",
+    "context": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Show.S01E01.1080p",
+      "season": "S01",
+      "episode": "E01",
+      "season_list": [
+       1
+      ],
+      "episode_list": [
+       1
+      ]
+     },
+     "torrent": {
+      "site": 0,
+      "site_name": null,
+      "site_downloader": null,
+      "title": "T",
+      "description": "第一集",
+      "size": 0,
+      "pri_order": 2,
+      "page_url": null,
+      "enclosure": null
+     }
+    },
+    "error_msg": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "downloader": null,
+    "source": "Subscribe|{\"id\": 7, \"name\": \"示例剧\"}",
+    "episodes": null,
+    "ttl_seconds": null,
+    "resource_backoff": true,
+    "downloader_scope": null,
+    "selection": null
+   },
+   "output": {
+    "fingerprint": "3021db80ae8ae213d305ab21d20cd11964011471ac0f012c3e71e9bf418bec85",
+    "write": {
+     "fingerprint": "3021db80ae8ae213d305ab21d20cd11964011471ac0f012c3e71e9bf418bec85",
+     "failed_at": "2026-12-10 16:00:00",
+     "next_retry_at": "2026-12-10 17:00:00",
+     "media_type": "电视剧",
+     "title": "示例剧",
+     "year": "2024",
+     "media_source": "themoviedb",
+     "media_id": "100",
+     "seasons": "S01",
+     "episodes": "E01",
+     "site": 0,
+     "site_name": null,
+     "torrent_id": "title=T|size=",
+     "torrent_name": "T",
+     "torrent_size": 0,
+     "downloader": null,
+     "source": "Subscribe|{\"id\": 7, \"name\": \"示例剧\"}",
+     "error_message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    }
+   }
+  },
+  {
+   "fn": "record_failure",
+   "input": {
+    "name": "tv",
+    "context": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Show.S01E01.1080p",
+      "season": "S01",
+      "episode": "E01",
+      "season_list": [
+       1
+      ],
+      "episode_list": [
+       1
+      ]
+     },
+     "torrent": {
+      "site": 3,
+      "site_name": "站点甲",
+      "site_downloader": null,
+      "title": "Show.S01E01.1080p",
+      "description": "第一集",
+      "size": 1073741824.0,
+      "pri_order": 2,
+      "page_url": "https://pt.example.org/details.php?id=42&hit=1",
+      "enclosure": null
+     }
+    },
+    "error_msg": "已有任务已暂停",
+    "downloader": "qb",
+    "source": "Subscribe|{\"id\": 7, \"name\": \"示例剧\"}",
+    "episodes": null,
+    "ttl_seconds": null,
+    "resource_backoff": true,
+    "downloader_scope": null,
+    "selection": null
+   },
+   "output": {
+    "fingerprint": "a1dc024940d09515cd748d4a69e650f20e45a0378481dfb14c60da899b3f841d",
+    "write": {
+     "fingerprint": "a1dc024940d09515cd748d4a69e650f20e45a0378481dfb14c60da899b3f841d",
+     "failed_at": "2026-12-10 16:00:00",
+     "next_retry_at": "2026-12-10 17:00:00",
+     "media_type": "电视剧",
+     "title": "示例剧",
+     "year": "2024",
+     "media_source": "themoviedb",
+     "media_id": "100",
+     "seasons": "S01",
+     "episodes": "E01",
+     "site": 3,
+     "site_name": "站点甲",
+     "torrent_id": "pt.example.org:id=42",
+     "torrent_name": "Show.S01E01.1080p",
+     "torrent_size": 1073741824.0,
+     "downloader": "qb",
+     "source": "Subscribe|{\"id\": 7, \"name\": \"示例剧\"}",
+     "error_message": "已有任务已暂停"
+    }
+   }
+  },
+  {
+   "fn": "duplicate_backoff",
+   "input": {
+    "name": "tv",
+    "context": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Show.S01E01.1080p",
+      "season": "S01",
+      "episode": "E01",
+      "season_list": [
+       1
+      ],
+      "episode_list": [
+       1
+      ]
+     },
+     "torrent": {
+      "site": 3,
+      "site_name": "站点甲",
+      "site_downloader": null,
+      "title": "Show.S01E01.1080p",
+      "description": "第一集",
+      "size": 1073741824.0,
+      "pri_order": 2,
+      "page_url": "https://pt.example.org/details.php?id=42&hit=1",
+      "enclosure": null
+     }
+    },
+    "downloader": "qb",
+    "source": "Subscribe|{\"id\": 7, \"name\": \"示例剧\"}",
+    "episodes": [
+     2,
+     1
+    ],
+    "downloader_scope": "scope"
+   },
+   "output": {
+    "fingerprint": "5c99223887b1cb3245d0d59c1b05baba8edbdca432b85e2f467fd0aa6c6ca660",
+    "write": {
+     "fingerprint": "5c99223887b1cb3245d0d59c1b05baba8edbdca432b85e2f467fd0aa6c6ca660",
+     "failed_at": "2026-12-10 16:00:00",
+     "next_retry_at": "2026-12-17 16:00:00",
+     "media_type": "电视剧",
+     "title": "示例剧",
+     "year": "2024",
+     "media_source": "themoviedb",
+     "media_id": "100",
+     "seasons": "S01",
+     "episodes": "E01-E02",
+     "site": 3,
+     "site_name": "站点甲",
+     "torrent_id": "pt.example.org:id=42",
+     "torrent_name": "Show.S01E01.1080p",
+     "torrent_size": 1073741824.0,
+     "downloader": "qb",
+     "source": "Subscribe|{\"id\": 7, \"name\": \"示例剧\"}",
+     "error_message": "下载器已存在同一任务且本次无新增文件明细"
+    }
+   }
+  },
+  {
+   "fn": "duplicate_backoff",
+   "input": {
+    "name": "tv",
+    "context": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Show.S01E01.1080p",
+      "season": "S01",
+      "episode": "E01",
+      "season_list": [
+       1
+      ],
+      "episode_list": [
+       1
+      ]
+     },
+     "torrent": {
+      "site": 3,
+      "site_name": "站点甲",
+      "site_downloader": null,
+      "title": "Show.S01E01.1080p",
+      "description": "第一集",
+      "size": 1073741824.0,
+      "pri_order": 2,
+      "page_url": "https://pt.example.org/details.php?id=42&hit=1",
+      "enclosure": null
+     }
+    },
+    "downloader": "qb",
+    "source": "RSS",
+    "episodes": null,
+    "downloader_scope": "scope"
+   },
+   "output": {
+    "fingerprint": null,
+    "write": null
+   }
+  },
+  {
+   "fn": "duplicate_backoff",
+   "input": {
+    "name": "movie",
+    "context": {
+     "media": {
+      "type": "电影",
+      "title": "电影甲",
+      "year": "2020",
+      "media_source": "themoviedb",
+      "media_id": "200",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Movie.2020",
+      "season": "",
+      "episode": "",
+      "season_list": [],
+      "episode_list": []
+     },
+     "torrent": {
+      "site": null,
+      "site_name": "站点乙",
+      "site_downloader": null,
+      "title": "Show.S01E01.1080p",
+      "description": "第一集",
+      "size": 1073741824.0,
+      "pri_order": 2,
+      "page_url": "https://pt.example.org/details.php?id=42&hit=1",
+      "enclosure": null
+     }
+    },
+    "downloader": "qb",
+    "source": "Subscribe|{\"id\": 7, \"name\": \"示例剧\"}",
+    "episodes": null,
+    "downloader_scope": "scope"
+   },
+   "output": {
+    "fingerprint": "ce15fda4cc1cac1ca5bc39dc693a797151976701778e8bbeb39e34e7d0657a91",
+    "write": {
+     "fingerprint": "ce15fda4cc1cac1ca5bc39dc693a797151976701778e8bbeb39e34e7d0657a91",
+     "failed_at": "2026-12-10 16:00:00",
+     "next_retry_at": "2026-12-17 16:00:00",
+     "media_type": "电影",
+     "title": "电影甲",
+     "year": "2020",
+     "media_source": "themoviedb",
+     "media_id": "200",
+     "seasons": "",
+     "episodes": null,
+     "site": null,
+     "site_name": "站点乙",
+     "torrent_id": "pt.example.org:id=42",
+     "torrent_name": "Show.S01E01.1080p",
+     "torrent_size": 1073741824.0,
+     "downloader": "qb",
+     "source": "Subscribe|{\"id\": 7, \"name\": \"示例剧\"}",
+     "error_message": "下载器已存在同一任务且本次无新增文件明细"
+    }
+   }
+  },
+  {
+   "fn": "duplicate_backoff",
+   "input": {
+    "name": "no_torrent",
+    "context": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Show.S01E01.1080p",
+      "season": "S01",
+      "episode": "E01",
+      "season_list": [
+       1
+      ],
+      "episode_list": [
+       1
+      ]
+     },
+     "torrent": null
+    },
+    "downloader": "qb",
+    "source": "Subscribe|{\"id\": 7, \"name\": \"示例剧\"}",
+    "episodes": null,
+    "downloader_scope": "scope"
+   },
+   "output": {
+    "fingerprint": null,
+    "write": null
+   }
+  },
+  {
+   "fn": "unconfirmed",
+   "input": {
+    "name": "tv",
+    "context": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Show.S01E01.1080p",
+      "season": "S01",
+      "episode": "E01",
+      "season_list": [
+       1
+      ],
+      "episode_list": [
+       1
+      ]
+     },
+     "torrent": {
+      "site": 3,
+      "site_name": "站点甲",
+      "site_downloader": null,
+      "title": "Show.S01E01.1080p",
+      "description": "第一集",
+      "size": 1073741824.0,
+      "pri_order": 2,
+      "page_url": "https://pt.example.org/details.php?id=42&hit=1",
+      "enclosure": null
+     }
+    },
+    "prepared": {
+     "download_dir": "/downloads/tv",
+     "folder_name": "Show",
+     "download_episodes": "E01-E02",
+     "file_list": [
+      "Show/a.MKV",
+      "Show/b.nfo",
+      "Show/c",
+      "Show/.mkv",
+      "Show/d.",
+      "e.mp4"
+     ],
+     "site_downloader": "site-dl"
+    },
+    "episodes": [
+     2,
+     1
+    ],
+    "selection": {
+     "season": 2,
+     "source_season": 1,
+     "episode_map": [
+      [
+       1,
+       13
+      ]
+     ]
+    },
+    "channel": null,
+    "source": "Subscribe|{\"id\": 7, \"name\": \"示例剧\"}",
+    "downloader": null,
+    "userid": null,
+    "username": null,
+    "custom_words": null,
+    "actual_downloader": null,
+    "user_specified": false,
+    "media_extensions": [
+     ".mkv",
+     ".mp4"
+    ],
+    "hashes": [
+     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ]
+   },
+   "output": {
+    "pending_key": "ca49c6ece901f44edbf9df0bff0161e0eb8d5cc77a0553ccfb6c9d75f374009e",
+    "target_key": "电视剧:tmdb:100",
+    "submitted_at": "2026-12-10 16:00:00",
+    "expires_at": "2026-12-10 18:00:00",
+    "media_type": "电视剧",
+    "title": "示例剧",
+    "year": "2024",
+    "media_source": "themoviedb",
+    "media_id": "100",
+    "season": 1,
+    "episodes": [
+     1,
+     2
+    ],
+    "downloader": "site-dl",
+    "hashes": [
+     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ],
+    "torrent_name": "Show.S01E01.1080p",
+    "source": "Subscribe|{\"id\": 7, \"name\": \"示例剧\"}",
+    "subscription_id": 7,
+    "payload": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Show.S01E01.1080p",
+      "season": "S01",
+      "episode": "E01",
+      "season_list": [
+       1
+      ],
+      "episode_list": [
+       1
+      ]
+     },
+     "torrent": {
+      "site": 3,
+      "site_name": "站点甲",
+      "title": "Show.S01E01.1080p",
+      "description": "第一集",
+      "size": 1073741824.0,
+      "pri_order": 2
+     },
+     "download_dir": "/downloads/tv",
+     "folder_name": "Show",
+     "file_list": [
+      "Show/a.MKV",
+      "e.mp4"
+     ],
+     "download_episodes": "E01-E02",
+     "episodes": [
+      1,
+      2
+     ],
+     "seasons": [
+      1
+     ],
+     "episode_selection": {
+      "season": 2,
+      "source_season": 1,
+      "episode_map": [
+       [
+        1,
+        13
+       ]
+      ]
+     },
+     "custom_words": null,
+     "username": null,
+     "userid": null,
+     "channel": null,
+     "subscription_download": null,
+     "origin_media": null,
+     "downloader_scope": "",
+     "user_specified": false,
+     "confirmed_full_coverage": false,
+     "selected_episodes": []
+    },
+    "last_checked_at": null
+   }
+  },
+  {
+   "fn": "unconfirmed",
+   "input": {
+    "name": "tv_whole",
+    "context": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Show.S01E01.1080p",
+      "season": "S01",
+      "episode": "E01",
+      "season_list": [
+       1,
+       2
+      ],
+      "episode_list": []
+     },
+     "torrent": {
+      "site": 3,
+      "site_name": "站点甲",
+      "site_downloader": null,
+      "title": "Show.S01E01.1080p",
+      "description": "第一集",
+      "size": 1073741824.0,
+      "pri_order": 2,
+      "page_url": "https://pt.example.org/details.php?id=42&hit=1",
+      "enclosure": null
+     }
+    },
+    "prepared": {
+     "download_dir": "/downloads/tv",
+     "folder_name": "Show",
+     "download_episodes": "E01-E02",
+     "file_list": [
+      "Show/a.MKV",
+      "Show/b.nfo",
+      "Show/c",
+      "Show/.mkv",
+      "Show/d.",
+      "e.mp4"
+     ],
+     "site_downloader": "site-dl"
+    },
+    "episodes": null,
+    "selection": null,
+    "channel": null,
+    "source": null,
+    "downloader": null,
+    "userid": null,
+    "username": null,
+    "custom_words": null,
+    "actual_downloader": null,
+    "user_specified": false,
+    "media_extensions": [],
+    "hashes": [
+     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ]
+   },
+   "output": {
+    "pending_key": "42b67605d696417f31d26c2563abe7eb09c84a2c56308aa2b48ec6241a384785",
+    "target_key": "电视剧:tmdb:100",
+    "submitted_at": "2026-12-10 16:00:00",
+    "expires_at": "2026-12-10 18:00:00",
+    "media_type": "电视剧",
+    "title": "示例剧",
+    "year": "2024",
+    "media_source": "themoviedb",
+    "media_id": "100",
+    "season": null,
+    "episodes": null,
+    "downloader": "site-dl",
+    "hashes": [
+     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ],
+    "torrent_name": "Show.S01E01.1080p",
+    "source": null,
+    "subscription_id": null,
+    "payload": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Show.S01E01.1080p",
+      "season": "S01",
+      "episode": "E01",
+      "season_list": [
+       1,
+       2
+      ],
+      "episode_list": []
+     },
+     "torrent": {
+      "site": 3,
+      "site_name": "站点甲",
+      "title": "Show.S01E01.1080p",
+      "description": "第一集",
+      "size": 1073741824.0,
+      "pri_order": 2
+     },
+     "download_dir": "/downloads/tv",
+     "folder_name": "Show",
+     "file_list": [
+      "Show/a.MKV",
+      "Show/b.nfo",
+      "Show/c",
+      "Show/.mkv",
+      "Show/d.",
+      "e.mp4"
+     ],
+     "download_episodes": "E01-E02",
+     "episodes": null,
+     "seasons": [
+      1,
+      2
+     ],
+     "episode_selection": null,
+     "custom_words": null,
+     "username": null,
+     "userid": null,
+     "channel": null,
+     "subscription_download": null,
+     "origin_media": null,
+     "downloader_scope": "",
+     "user_specified": false,
+     "confirmed_full_coverage": false,
+     "selected_episodes": []
+    },
+    "last_checked_at": null
+   }
+  },
+  {
+   "fn": "unconfirmed",
+   "input": {
+    "name": "tv_meta_episodes",
+    "context": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Show.S01E01.1080p",
+      "season": "S01",
+      "episode": "E01",
+      "season_list": [
+       1
+      ],
+      "episode_list": [
+       5,
+       4
+      ]
+     },
+     "torrent": {
+      "site": 3,
+      "site_name": "站点甲",
+      "site_downloader": null,
+      "title": "Show.S01E01.1080p",
+      "description": "第一集",
+      "size": 1073741824.0,
+      "pri_order": 2,
+      "page_url": "https://pt.example.org/details.php?id=42&hit=1",
+      "enclosure": null
+     }
+    },
+    "prepared": {
+     "download_dir": "/downloads/tv",
+     "folder_name": "Show",
+     "download_episodes": "E01-E02",
+     "file_list": [
+      "Show/a.MKV",
+      "Show/b.nfo",
+      "Show/c",
+      "Show/.mkv",
+      "Show/d.",
+      "e.mp4"
+     ],
+     "site_downloader": "site-dl"
+    },
+    "episodes": null,
+    "selection": null,
+    "channel": null,
+    "source": null,
+    "downloader": null,
+    "userid": null,
+    "username": null,
+    "custom_words": null,
+    "actual_downloader": "real",
+    "user_specified": false,
+    "media_extensions": [
+     ".mkv",
+     ".mp4"
+    ],
+    "hashes": [
+     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ]
+   },
+   "output": {
+    "pending_key": "d2bd6f1be33f52dab94c1668967c0ed44eb3418c1a33bcff8d83d7ab075c13d7",
+    "target_key": "电视剧:tmdb:100",
+    "submitted_at": "2026-12-10 16:00:00",
+    "expires_at": "2026-12-10 18:00:00",
+    "media_type": "电视剧",
+    "title": "示例剧",
+    "year": "2024",
+    "media_source": "themoviedb",
+    "media_id": "100",
+    "season": 1,
+    "episodes": [
+     4,
+     5
+    ],
+    "downloader": "real",
+    "hashes": [
+     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ],
+    "torrent_name": "Show.S01E01.1080p",
+    "source": null,
+    "subscription_id": null,
+    "payload": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Show.S01E01.1080p",
+      "season": "S01",
+      "episode": "E01",
+      "season_list": [
+       1
+      ],
+      "episode_list": [
+       5,
+       4
+      ]
+     },
+     "torrent": {
+      "site": 3,
+      "site_name": "站点甲",
+      "title": "Show.S01E01.1080p",
+      "description": "第一集",
+      "size": 1073741824.0,
+      "pri_order": 2
+     },
+     "download_dir": "/downloads/tv",
+     "folder_name": "Show",
+     "file_list": [
+      "Show/a.MKV",
+      "e.mp4"
+     ],
+     "download_episodes": "E01-E02",
+     "episodes": null,
+     "seasons": [
+      1
+     ],
+     "episode_selection": null,
+     "custom_words": null,
+     "username": null,
+     "userid": null,
+     "channel": null,
+     "subscription_download": null,
+     "origin_media": null,
+     "downloader_scope": "",
+     "user_specified": false,
+     "confirmed_full_coverage": false,
+     "selected_episodes": []
+    },
+    "last_checked_at": null
+   }
+  },
+  {
+   "fn": "unconfirmed",
+   "input": {
+    "name": "tv_media_season",
+    "context": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": 3,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Show.S01E01.1080p",
+      "season": "S01",
+      "episode": "E01",
+      "season_list": [],
+      "episode_list": []
+     },
+     "torrent": {
+      "site": 3,
+      "site_name": "站点甲",
+      "site_downloader": null,
+      "title": "Show.S01E01.1080p",
+      "description": "第一集",
+      "size": 1073741824.0,
+      "pri_order": 2,
+      "page_url": "https://pt.example.org/details.php?id=42&hit=1",
+      "enclosure": null
+     }
+    },
+    "prepared": {
+     "download_dir": "/downloads/tv",
+     "folder_name": "Show",
+     "download_episodes": "E01-E02",
+     "file_list": [
+      "Show/a.MKV",
+      "Show/b.nfo",
+      "Show/c",
+      "Show/.mkv",
+      "Show/d.",
+      "e.mp4"
+     ],
+     "site_downloader": "site-dl"
+    },
+    "episodes": null,
+    "selection": null,
+    "channel": null,
+    "source": null,
+    "downloader": "dl",
+    "userid": null,
+    "username": null,
+    "custom_words": null,
+    "actual_downloader": null,
+    "user_specified": false,
+    "media_extensions": [
+     ".mkv",
+     ".mp4"
+    ],
+    "hashes": [
+     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ]
+   },
+   "output": {
+    "pending_key": "6819623344861d901ce000125230cff797265654d37fe15d72ee3a1f34269cbc",
+    "target_key": "电视剧:tmdb:100",
+    "submitted_at": "2026-12-10 16:00:00",
+    "expires_at": "2026-12-10 18:00:00",
+    "media_type": "电视剧",
+    "title": "示例剧",
+    "year": "2024",
+    "media_source": "themoviedb",
+    "media_id": "100",
+    "season": 3,
+    "episodes": null,
+    "downloader": "dl",
+    "hashes": [
+     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ],
+    "torrent_name": "Show.S01E01.1080p",
+    "source": null,
+    "subscription_id": null,
+    "payload": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Show.S01E01.1080p",
+      "season": "S01",
+      "episode": "E01",
+      "season_list": [],
+      "episode_list": []
+     },
+     "torrent": {
+      "site": 3,
+      "site_name": "站点甲",
+      "title": "Show.S01E01.1080p",
+      "description": "第一集",
+      "size": 1073741824.0,
+      "pri_order": 2
+     },
+     "download_dir": "/downloads/tv",
+     "folder_name": "Show",
+     "file_list": [
+      "Show/a.MKV",
+      "e.mp4"
+     ],
+     "download_episodes": "E01-E02",
+     "episodes": null,
+     "seasons": [],
+     "episode_selection": null,
+     "custom_words": null,
+     "username": null,
+     "userid": null,
+     "channel": null,
+     "subscription_download": null,
+     "origin_media": null,
+     "downloader_scope": "dl",
+     "user_specified": false,
+     "confirmed_full_coverage": false,
+     "selected_episodes": []
+    },
+    "last_checked_at": null
+   }
+  },
+  {
+   "fn": "unconfirmed",
+   "input": {
+    "name": "movie",
+    "context": {
+     "media": {
+      "type": "电影",
+      "title": "电影甲",
+      "year": "2020",
+      "media_source": "themoviedb",
+      "media_id": "200",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Movie.2020",
+      "season": "",
+      "episode": "",
+      "season_list": [],
+      "episode_list": []
+     },
+     "torrent": {
+      "site": null,
+      "site_name": "站点乙",
+      "site_downloader": null,
+      "title": "Show.S01E01.1080p",
+      "description": "第一集",
+      "size": 1073741824.0,
+      "pri_order": 2,
+      "page_url": "https://pt.example.org/details.php?id=42&hit=1",
+      "enclosure": null
+     }
+    },
+    "prepared": {
+     "download_dir": "/downloads/tv",
+     "folder_name": "Show",
+     "download_episodes": "E01-E02",
+     "file_list": [
+      "Show/a.MKV",
+      "Show/b.nfo",
+      "Show/c",
+      "Show/.mkv",
+      "Show/d.",
+      "e.mp4"
+     ],
+     "site_downloader": "site-dl"
+    },
+    "episodes": null,
+    "selection": null,
+    "channel": "Telegram",
+    "source": null,
+    "downloader": null,
+    "userid": 42,
+    "username": "u",
+    "custom_words": "a => b",
+    "actual_downloader": null,
+    "user_specified": true,
+    "media_extensions": [
+     ".mkv",
+     ".mp4"
+    ],
+    "hashes": [
+     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ]
+   },
+   "output": {
+    "pending_key": "b52169c99db0e791f281847c1485635413c20e09985558699130be0afa0f7911",
+    "target_key": "电影:tmdb:200",
+    "submitted_at": "2026-12-10 16:00:00",
+    "expires_at": "2026-12-10 18:00:00",
+    "media_type": "电影",
+    "title": "电影甲",
+    "year": "2020",
+    "media_source": "themoviedb",
+    "media_id": "200",
+    "season": null,
+    "episodes": null,
+    "downloader": "site-dl",
+    "hashes": [
+     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ],
+    "torrent_name": "Show.S01E01.1080p",
+    "source": null,
+    "subscription_id": null,
+    "payload": {
+     "media": {
+      "type": "电影",
+      "title": "电影甲",
+      "year": "2020",
+      "media_source": "themoviedb",
+      "media_id": "200",
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Movie.2020",
+      "season": "",
+      "episode": "",
+      "season_list": [],
+      "episode_list": []
+     },
+     "torrent": {
+      "site": null,
+      "site_name": "站点乙",
+      "title": "Show.S01E01.1080p",
+      "description": "第一集",
+      "size": 1073741824.0,
+      "pri_order": 2
+     },
+     "download_dir": "/downloads/tv",
+     "folder_name": "Show",
+     "file_list": [
+      "Show/a.MKV",
+      "e.mp4"
+     ],
+     "download_episodes": "E01-E02",
+     "episodes": null,
+     "seasons": [],
+     "episode_selection": null,
+     "custom_words": "a => b",
+     "username": "u",
+     "userid": 42,
+     "channel": "Telegram",
+     "subscription_download": null,
+     "origin_media": null,
+     "downloader_scope": "",
+     "user_specified": true,
+     "confirmed_full_coverage": false,
+     "selected_episodes": []
+    },
+    "last_checked_at": null
+   }
+  },
+  {
+   "fn": "unconfirmed",
+   "input": {
+    "name": "no_target",
+    "context": {
+     "media": {
+      "type": null,
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "category": null,
+      "episode_group": null,
+      "backdrop_path": null,
+      "poster_path": null
+     },
+     "meta": {
+      "org_string": "Show.S01E01.1080p",
+      "season": "S01",
+      "episode": "E01",
+      "season_list": [
+       1
+      ],
+      "episode_list": [
+       1
+      ]
+     },
+     "torrent": {
+      "site": 3,
+      "site_name": "站点甲",
+      "site_downloader": null,
+      "title": "Show.S01E01.1080p",
+      "description": "第一集",
+      "size": 1073741824.0,
+      "pri_order": 2,
+      "page_url": "https://pt.example.org/details.php?id=42&hit=1",
+      "enclosure": null
+     }
+    },
+    "prepared": {
+     "download_dir": "/downloads/tv",
+     "folder_name": "Show",
+     "download_episodes": "E01-E02",
+     "file_list": [
+      "Show/a.MKV",
+      "Show/b.nfo",
+      "Show/c",
+      "Show/.mkv",
+      "Show/d.",
+      "e.mp4"
+     ],
+     "site_downloader": "site-dl"
+    },
+    "episodes": null,
+    "selection": null,
+    "channel": null,
+    "source": null,
+    "downloader": null,
+    "userid": null,
+    "username": null,
+    "custom_words": null,
+    "actual_downloader": null,
+    "user_specified": false,
+    "media_extensions": [
+     ".mkv",
+     ".mp4"
+    ],
+    "hashes": [
+     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ]
+   },
+   "output": null
+  },
+  {
+   "fn": "unconfirmed",
+   "input": {
+    "name": "rich",
+    "context": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "season": null,
+      "category": "动漫",
+      "episode_group": "g1",
+      "backdrop_path": "/b.jpg",
+      "poster_path": "/p.jpg"
+     },
+     "meta": {
+      "org_string": "Show.S01E01.1080p",
+      "season": "S01",
+      "episode": "E01",
+      "season_list": [
+       1
+      ],
+      "episode_list": [
+       1
+      ]
+     },
+     "torrent": {
+      "site": 3,
+      "site_name": "站点甲",
+      "site_downloader": null,
+      "title": "Show.S01E01.1080p",
+      "description": "第一集",
+      "size": 1073741824.0,
+      "pri_order": 2,
+      "page_url": "https://pt.example.org/details.php?id=42&hit=1",
+      "enclosure": null
+     },
+     "subscription_download": {
+      "id": 1
+     },
+     "origin_media": {
+      "title": "原"
+     },
+     "confirmed_full_coverage": true,
+     "selected_episodes": [
+      1,
+      2
+     ]
+    },
+    "prepared": {
+     "download_dir": "/downloads/tv",
+     "folder_name": "Show",
+     "download_episodes": "E01-E02",
+     "file_list": [
+      "Show/a.MKV",
+      "Show/b.nfo",
+      "Show/c",
+      "Show/.mkv",
+      "Show/d.",
+      "e.mp4"
+     ],
+     "site_downloader": "site-dl"
+    },
+    "episodes": [
+     1
+    ],
+    "selection": null,
+    "channel": null,
+    "source": "Subscribe|{\"id\": \"9\"}",
+    "downloader": null,
+    "userid": null,
+    "username": null,
+    "custom_words": null,
+    "actual_downloader": null,
+    "user_specified": false,
+    "media_extensions": [
+     ".mkv",
+     ".mp4"
+    ],
+    "hashes": [
+     "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF",
+     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ]
+   },
+   "output": {
+    "pending_key": "0a6ae3b1a7d8cba51c4d76ecef903a8719b6bc70f7a337203fbcf43c5dcd99ed",
+    "target_key": "电视剧:tmdb:100",
+    "submitted_at": "2026-12-10 16:00:00",
+    "expires_at": "2026-12-10 18:00:00",
+    "media_type": "电视剧",
+    "title": "示例剧",
+    "year": "2024",
+    "media_source": "themoviedb",
+    "media_id": "100",
+    "season": 1,
+    "episodes": [
+     1
+    ],
+    "downloader": "site-dl",
+    "hashes": [
+     "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF",
+     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ],
+    "torrent_name": "Show.S01E01.1080p",
+    "source": "Subscribe|{\"id\": \"9\"}",
+    "subscription_id": 9,
+    "payload": {
+     "media": {
+      "type": "电视剧",
+      "title": "示例剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "100",
+      "category": "动漫",
+      "episode_group": "g1",
+      "backdrop_path": "/b.jpg",
+      "poster_path": "/p.jpg"
+     },
+     "meta": {
+      "org_string": "Show.S01E01.1080p",
+      "season": "S01",
+      "episode": "E01",
+      "season_list": [
+       1
+      ],
+      "episode_list": [
+       1
+      ]
+     },
+     "torrent": {
+      "site": 3,
+      "site_name": "站点甲",
+      "title": "Show.S01E01.1080p",
+      "description": "第一集",
+      "size": 1073741824.0,
+      "pri_order": 2
+     },
+     "download_dir": "/downloads/tv",
+     "folder_name": "Show",
+     "file_list": [
+      "Show/a.MKV",
+      "e.mp4"
+     ],
+     "download_episodes": "E01-E02",
+     "episodes": [
+      1
+     ],
+     "seasons": [
+      1
+     ],
+     "episode_selection": null,
+     "custom_words": null,
+     "username": null,
+     "userid": null,
+     "channel": null,
+     "subscription_download": {
+      "id": 1
+     },
+     "origin_media": {
+      "title": "原"
+     },
+     "downloader_scope": "",
+     "user_specified": false,
+     "confirmed_full_coverage": true,
+     "selected_episodes": [
+      1,
+      2
+     ]
+    },
+    "last_checked_at": null
+   }
+  },
+  {
+   "fn": "restore",
+   "input": {
+    "record": {
+     "pending_key": "r1",
+     "target_key": "电视剧:tmdb:100",
+     "submitted_at": "2026-12-10 15:00:00",
+     "expires_at": "2026-12-10 17:00:00",
+     "media_type": "电视剧",
+     "title": "示例剧",
+     "year": "2024",
+     "media_source": "themoviedb",
+     "media_id": "100",
+     "season": 2,
+     "episodes": [
+      3,
+      4
+     ],
+     "downloader": "qb",
+     "hashes": [],
+     "torrent_name": "Show.S02E03-E04.1080p",
+     "source": null,
+     "subscription_id": null,
+     "payload": {
+      "media": {
+       "type": "电视剧",
+       "title": "示例剧",
+       "year": 2024,
+       "media_source": "tmdb",
+       "media_id": 100,
+       "category": "国产剧",
+       "episode_group": "g",
+       "poster_path": "/p.jpg",
+       "backdrop_path": ""
+      },
+      "meta": {
+       "org_string": "Show.S02E03-E04.1080p",
+       "season_list": [
+        2
+       ],
+       "episode_list": [
+        3,
+        4
+       ]
+      },
+      "torrent": {
+       "site": 3,
+       "site_name": "站点甲",
+       "title": "Show",
+       "description": "d",
+       "size": 0,
+       "pri_order": null
+      }
+     },
+     "last_checked_at": null
+    }
+   },
+   "output": {
+    "media": {
+     "type": "电视剧",
+     "title": "示例剧",
+     "year": "2024",
+     "media_source": "themoviedb",
+     "media_id": "100",
+     "category": "国产剧",
+     "episode_group": "g",
+     "poster_path": "/p.jpg",
+     "backdrop_path": null
+    },
+    "meta": {
+     "type": "电视剧",
+     "org_string": "Show.S02E03-E04.1080p",
+     "begin_season": 2,
+     "end_season": null,
+     "season": "S02",
+     "episode": "E03-E04",
+     "season_list": [
+      2
+     ],
+     "episode_list": [
+      3,
+      4
+     ]
+    },
+    "torrent": {
+     "site": 3,
+     "site_name": "站点甲",
+     "title": "Show",
+     "description": "d",
+     "size": 0,
+     "pri_order": 0
+    }
+   }
+  },
+  {
+   "fn": "restore",
+   "input": {
+    "record": {
+     "pending_key": "r2",
+     "target_key": "电影:tmdb:200",
+     "submitted_at": "2026-12-10 15:00:00",
+     "expires_at": "2026-12-10 17:00:00",
+     "media_type": "电影",
+     "title": "电影甲",
+     "year": null,
+     "media_source": "themoviedb",
+     "media_id": "100",
+     "season": null,
+     "episodes": null,
+     "downloader": "qb",
+     "hashes": [],
+     "torrent_name": "Movie.2020.1080p",
+     "source": null,
+     "subscription_id": null,
+     "payload": {
+      "media": "bad",
+      "meta": {
+       "season_list": "bad",
+       "episode_list": [
+        true,
+        2
+       ]
+      }
+     },
+     "last_checked_at": null
+    }
+   },
+   "output": {
+    "media": {
+     "type": "电影",
+     "title": "电影甲",
+     "year": null,
+     "media_source": "themoviedb",
+     "media_id": "100",
+     "category": "",
+     "episode_group": null,
+     "poster_path": null,
+     "backdrop_path": null
+    },
+    "meta": {
+     "type": "电影",
+     "org_string": "Movie.2020.1080p",
+     "begin_season": null,
+     "end_season": null,
+     "season": "",
+     "episode": "E02",
+     "season_list": [],
+     "episode_list": [
+      2
+     ]
+    },
+    "torrent": {
+     "site": null,
+     "site_name": null,
+     "title": "Movie.2020.1080p",
+     "description": null,
+     "size": 0,
+     "pri_order": 0
+    }
+   }
+  },
+  {
+   "fn": "restore",
+   "input": {
+    "record": {
+     "pending_key": "r3",
+     "target_key": "电视剧:tmdb:100",
+     "submitted_at": "2026-12-10 15:00:00",
+     "expires_at": "2026-12-10 17:00:00",
+     "media_type": "电视剧",
+     "title": "示例剧",
+     "year": "2024",
+     "media_source": "themoviedb",
+     "media_id": "100",
+     "season": 4,
+     "episodes": [
+      6
+     ],
+     "downloader": "qb",
+     "hashes": [],
+     "torrent_name": null,
+     "source": null,
+     "subscription_id": null,
+     "payload": {
+      "media": {
+       "type": "坏类型"
+      },
+      "meta": {
+       "season_list": [
+        1,
+        3,
+        2
+       ]
+      }
+     },
+     "last_checked_at": null
+    }
+   },
+   "output": {
+    "media": {
+     "type": "电影",
+     "title": "示例剧",
+     "year": "2024",
+     "media_source": "themoviedb",
+     "media_id": "100",
+     "category": "",
+     "episode_group": null,
+     "poster_path": null,
+     "backdrop_path": null
+    },
+    "meta": {
+     "type": "电影",
+     "org_string": "示例剧",
+     "begin_season": 1,
+     "end_season": 2,
+     "season": "S01-S02",
+     "episode": "E06",
+     "season_list": [
+      1,
+      2
+     ],
+     "episode_list": [
+      6
+     ]
+    },
+    "torrent": {
+     "site": null,
+     "site_name": null,
+     "title": "",
+     "description": null,
+     "size": 0,
+     "pri_order": 0
+    }
+   }
+  },
+  {
+   "fn": "restore",
+   "input": {
+    "record": {
+     "pending_key": "r4",
+     "target_key": "电视剧:tmdb:100",
+     "submitted_at": "2026-12-10 15:00:00",
+     "expires_at": "2026-12-10 17:00:00",
+     "media_type": "电视剧",
+     "title": "示例剧",
+     "year": "2024",
+     "media_source": null,
+     "media_id": null,
+     "season": 5,
+     "episodes": null,
+     "downloader": "qb",
+     "hashes": [],
+     "torrent_name": "Show.S01.Complete",
+     "source": null,
+     "subscription_id": null,
+     "payload": null,
+     "last_checked_at": null
+    }
+   },
+   "output": {
+    "media": {
+     "type": "电视剧",
+     "title": "示例剧",
+     "year": "2024",
+     "media_source": null,
+     "media_id": null,
+     "category": "",
+     "episode_group": null,
+     "poster_path": null,
+     "backdrop_path": null
+    },
+    "meta": {
+     "type": "电视剧",
+     "org_string": "Show.S01.Complete",
+     "begin_season": 1,
+     "end_season": null,
+     "season": "S01",
+     "episode": "",
+     "season_list": [
+      1
+     ],
+     "episode_list": []
+    },
+    "torrent": {
+     "site": null,
+     "site_name": null,
+     "title": "Show.S01.Complete",
+     "description": null,
+     "size": 0,
+     "pri_order": 0
+    }
+   }
+  }
+ ]
+}
