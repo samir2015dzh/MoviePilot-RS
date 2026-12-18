@@ -11,7 +11,7 @@ Rust 版的验收基准：接口、识别与过滤结果、数据库结构都要
 `scripts/export_zhconv_contract.py`、`recognition/` 由本仓 `scripts/export_recognition_contract.py`、`storage/` 由本仓
 `scripts/export_storage_contract.py`、`naming/` 由本仓 `scripts/export_naming_contract.py`、`classification/` 由本仓
 `scripts/export_classification_contract.py`、`scraping/` 由本仓 `scripts/export_scraping_contract.py`、`history/` 由本仓
-`scripts/export_history_contract.py`、`transfer/` 由本仓 `scripts/export_transfer_planning_contract.py`、`transfer_execution/` 由本仓 `scripts/export_transfer_execution_contract.py`、`monitor/` 由本仓 `scripts/export_monitor_contract.py`、`transfer_followup/` 由本仓 `scripts/export_transfer_followup_contract.py`、`transfer_workflow/` 由本仓 `scripts/export_transfer_workflow_contract.py`、`transfer_api/` 由本仓 `scripts/export_transfer_api_contract.py`、`torrent/` 由本仓 `scripts/export_torrent_contract.py`、`download_tasks/` 由本仓 `scripts/export_download_tasks_contract.py` 在 Python 仓环境中运行生成，
+`scripts/export_history_contract.py`、`transfer/` 由本仓 `scripts/export_transfer_planning_contract.py`、`transfer_execution/` 由本仓 `scripts/export_transfer_execution_contract.py`、`monitor/` 由本仓 `scripts/export_monitor_contract.py`、`transfer_followup/` 由本仓 `scripts/export_transfer_followup_contract.py`、`transfer_workflow/` 由本仓 `scripts/export_transfer_workflow_contract.py`、`transfer_api/` 由本仓 `scripts/export_transfer_api_contract.py`、`torrent/` 由本仓 `scripts/export_torrent_contract.py`、`download_records/` 由本仓 `scripts/export_download_records_contract.py`、`download_tasks/` 由本仓 `scripts/export_download_tasks_contract.py` 在 Python 仓环境中运行生成，
 其余由 Python 仓的 `scripts/rewrite/` 生成。
 Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目录内的 JSON 必须来自同一提交（`scripts/check_contracts.py` 校验）。
 
@@ -83,6 +83,9 @@ Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目
 | `transfer_api/anitopy.json` | 集数定位推荐使用的 `anitopy.parse` 1250 个文件名：50 个手写文件名（真实动漫/剧集命名与边界输入）与按固定种子（51）拼接的 1200 个文件名，记录解析结果字典、`None`、异常（`<error>`，20 个）与死循环（`<hang>`，1 个，超时 1 秒） | 本仓 `export_transfer_api_contract.py` | 4a7a361 |
 | `transfer_api/recommend.json` | `EpisodeFormatRuleHelper.recommend` 183 组样本（133 组推荐成功）：23 组手写（字幕组、方括号、季集、中文集数、`#`/`EP` 前缀、特别篇与附属文件、放宽体积、可变后缀、单文件、无集数、混杂标题、版本号、集数范围，以及自定义规则的顺序、体积限制、无效规则与回退）与按固定种子（5151）生成的 160 组；规则表先经 `TransferChain._get_episode_format_rules` 校验排序，结果按 `EpisodeFormatRecommendData` 转储 | 同上 | 4a7a361 |
 | `transfer_api/api.json` | `POST /transfer/manual`、`/transfer/manual/target-path`、`/transfer/episode-format/recommend` 与 `GET /transfer/queue` 7 组场景 77 个请求（入队 20 个任务）：目的路径匹配（多文件一致与不一致、目标存储、整理记录还原）、请求校验与权限、后台提交（单文件附带旁挂文件、多选逐个整理、整理记录与多选整理记录还原、失败记录重新整理与旧目标清理、已整理跳过、源文件不存在）、预览（显式身份、指定目标路径与整理方式、剧集集数定位与偏移、多选合并去重、识别失败）、集数定位推荐（目录、文件与多选、规则表、空目录与不存在的目录）与完整整理队列（媒体、元数据与无元数据作业，兼容分页）；记录状态码、响应体、入队任务的规划输入投影与请求参数、显式身份识别调用，以及每组执行后的整理记录表与目录树 | 同上 | 4a7a361 |
+| `download_records/repository.json` | 待确认与失败记录仓储 2 个场景、32 步：真实 `TransactionalDownloadPendingRepository` 与 `TransactionalDownloadFailureRepository` 在一次性库上逐步执行；待确认记录的全表/按目标键/按订阅/按唯一键查询（含脏 JSON 列的快照投影）、upsert、核对时间、按键与按目标删除，失败冷却的有效查询、记录（重试计数、首次失败时间保留、媒体身份成对）、按指纹删除与过期清理；每步记录返回值，每个场景记录执行后的表快照 | 本仓 `export_download_records_contract.py` | 4a7a361 |
+| `download_records/rules.json` | 下载链与待确认、失败台账相关的纯规则 170 例：订阅 ID 解析（14）、待确认目标键（10）与唯一键（4）、季集对应关系序列化（8）、剧集阻塞范围（7）、电影与剧集阻塞（5）、核对扫描目标（6）、限流冷却（18）、资源键（12）、已有任务拒绝原因（11）、冷却时长（12）、失败与退避指纹（19）、已有任务指纹（20）、失败台账写入值（9）、重复提交退避（4）、未确认提交的待确认写入值与脱敏快照（7）、快照恢复媒体/元数据/种子（4）；时钟固定 | 同上 | 4a7a361 |
+| `download_records/outbox.json` | 下载成功结算 5 个场景：真实 `TransactionalChainDurableEventWriter.download_added` 在一次性库上写下载历史、文件明细与 `download.added`、`download.added.notification`、`download.added.module` 三条 Outbox 意图并立即投递插件事件（成功、未确认、抛错）与意图键冲突整体回滚；记录结果、发布的事件与三张表快照 | 同上 | 4a7a361 |
 | `download_tasks/api.json` | `/api/v1/download/*` 8 个接口与 `GET /dashboard/downloader` 在 qBittorrent 4.x、5.0、5.2 三个模拟 WebUI 画像上各 6 组场景（共 213 个请求，模拟服务收到 252 个请求）：任务列表（按下载器、普通用户只看自己的、分页）、可用下载器与下载路径、启停与删除、高级修改（标签与动作、限速、Tracker、分类、保存路径校验、请求体校验）、识别归类的错误分支、预览（自动识别、手动身份与剧集组、手动目标与分类、单文件任务）与执行（改根目录名并迁移保存路径、预览结果变化后拒绝），下载器仪表盘统计；记录状态码、响应体、识别调用、每组的下载记录与模拟服务往来报文 | 本仓 `export_download_tasks_contract.py` | 4a7a361 |
 | `monitor/units.json` | 目录监控纯规则 180 项：常量 33、默认配置 8、快照对比 19 与轮询间隔 12、快照保存 14（游标、固定游标、保存文本）/读取 15（别名回退、损坏内容）/重置 4、重扫轮次解析 16、默认过滤 26、候选路径 4 组、蓝光路径 11、目录媒体类型 4、下载目录与存储身份 3、优化建议 4、监控模式决策 7 | 本仓 `export_monitor_contract.py` | 4a7a361 |
 | `monitor/dispatcher.json` | `TransferDispatcher` 9 个场景、72 步：去重（TTL 与 LRU 淘汰）、临时文件与扩展名过滤、蓝光原盘折叠与临时文件检查、历史查重闸、整理异常与读取失败登记重试、重试上限放弃与队列上限、配置热更新；替身记录历史查询、整理提交与 `fsproxy` 调用 | 同上 | 4a7a361 |
@@ -191,6 +194,14 @@ c67684a 与 00a69a6 之间只加了结构基线脚本、一个清理迁移和 `M
   写成占位符。`jobs.json` 把作业视图的单调时钟换成可推进的固定值。Rust 回放在 `crates/mp-transfer-flow/tests/`：`units_contract.rs`、
   `jobs_contract.rs`、`workflow_contract.rs`；另有同步/后台队列/重启恢复/目录监控准入的端到端测试（`flow_e2e.rs`）与接口组合测试
   （`crates/mp-api/tests/transfer_queue_http.rs`，含 #48 结算钩子：`transfer.*` 结果事件、失败自动入 AI 队列与通知）。
+- **待确认与失败记录**（`download_records/`）：`repository.json` 与 `outbox.json` 在一次性 PostgreSQL（`--pg-url`，库名带 `--pg-prefix`）上
+  生成，时钟固定为 `2026-12-10T08:00:00+00:00`（`Asia/Shanghai`），`outbox.json` 的随机片段固定为 `0123456789abcdef0123456789abcdef`；
+  种子与表快照的写法同 `history/`。`rules.json` 用 `SimpleNamespace` 替身构造媒体、元数据与种子（Rust 还没有 `Context`/`TorrentInfo`，
+  规则输入是从领域对象取出的字段），种子哈希与季集对应关系由脚本注入。有意差异：Python 读 `TorrentInfo` 上不存在的
+  `torrent_id`/`info_hash` 属性（恒为空），Rust 不提供这两个输入；`urlparse` 遇到方括号不配对的主机名抛 `ValueError`（契约里记为
+  `{"error": ...}`），Rust 跳过该地址改用下一个来源，回放按 `y.org:id=2` 比较。Python 先查后写，Rust 先更新、未命中再插入（带
+  `ON CONFLICT`），自增主键与 Python 一致。Rust 回放在 `crates/mp-history/tests/download_records_contract.rs`（`repository.json`）与
+  `crates/mp-download/tests/records_contract.rs`（`rules.json`、`outbox.json`）。
 - **整理剩余接口**（`transfer_api/`）：`api.json` 在一次性 PostgreSQL（`--pg-url`，库名带 `--pg-prefix`）与临时目录树（文件修改时间固定为
   `1767225600`，每组场景重建）上用 `TestClient` 生成，鉴权依赖替换为按 `x-contract-user` 选择的主体，文件系统代理关闭，主机名固定为
   `contract-host`，磁盘拓扑与接口、链路配置快照按生产组合根登记；存储链直接调用 `FileManagerModule`（非递归列举的排序同 `transfer_workflow/`），

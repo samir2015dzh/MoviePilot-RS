@@ -1,9 +1,12 @@
-//! 下载任务应用层（Python `app/application/download/` 与 `app/chain/download/tasks.py`）。
+//! MoviePilot 下载领域（Python `app/application/download/` 与 `app/chain/download/`）。
 //!
 //! - [`runtime`]：已装配的下载器模块（`ChainBase` 的下载器入口），改动任务的调用持 [`locks`] 的任务锁；
 //! - [`tasks`]：`DownloadTaskService`、`DownloadTaskMutationService`（查询、启停、删除、高级修改）；
 //! - [`organization`]：已有任务的识别、归类与 qBittorrent 根目录重命名；
-//! - [`history`]：下载历史读取端口。
+//! - [`history`]：下载历史读取端口；
+//! - [`records`]：下载待确认与失败记录的规则（键、指纹、冷却时间、载荷序列化与还原），以及下载成功结算
+//!   的原子写入（历史、文件与 `download.added*` 三个 Outbox 主题同事务）。仓储本身在
+//!   [`mp_history::download_pending`] 与 [`mp_history::download_failure`]。
 //!
 //! 与 Python 的差异：下载器任务锁按条带分段的 `tokio` 互斥锁实现（同一任务内按哈希可重入），
 //! 只在本进程内生效，与 Python 相同。
@@ -11,6 +14,7 @@
 pub mod history;
 pub mod locks;
 pub mod organization;
+pub mod records;
 pub mod runtime;
 pub mod tasks;
 pub mod validation;

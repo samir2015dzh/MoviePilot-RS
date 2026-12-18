@@ -1,0 +1,840 @@
+{
+ "meta": {
+  "generator": "scripts/export_download_records_contract.py",
+  "git": {
+   "sha": "4a7a36160caf57d18629f8bf086338598bc56e84",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {
+   "sqlalchemy": "2.0.52",
+   "psycopg2-binary": "2.9.12"
+  },
+  "scenarios": 5
+ },
+ "now": "2026-12-10T08:00:00+00:00",
+ "occurrence": "0123456789abcdef0123456789abcdef",
+ "scenarios": [
+  {
+   "name": "通知、文件与立即投递",
+   "history": {
+    "path": "/downloads/tv/Show",
+    "type": "电视剧",
+    "title": "示例剧",
+    "year": "2024",
+    "media_source": "themoviedb",
+    "media_id": "100",
+    "seasons": "S01",
+    "episodes": "E01-E02",
+    "image": null,
+    "poster": null,
+    "downloader": "qb",
+    "download_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "torrent_name": "Show.S01E01",
+    "torrent_description": "d",
+    "torrent_site": "站点甲",
+    "userid": null,
+    "username": "admin",
+    "channel": null,
+    "date": "2026-12-10 16:00:00",
+    "note": {
+     "source": "订阅"
+    },
+    "media_category_id": null,
+    "media_category": null,
+    "classification_rule_id": null,
+    "classification_policy_revision": null,
+    "classification_source": null,
+    "episode_group": null,
+    "custom_words": null
+   },
+   "files": [
+    {
+     "downloader": "qb",
+     "download_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "fullpath": "/downloads/tv/Show/a.mkv",
+     "savepath": "/downloads/tv",
+     "filepath": "Show/a.mkv",
+     "torrentname": "Show",
+     "state": 1
+    },
+    {
+     "downloader": "qb",
+     "download_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "fullpath": "/downloads/tv/Show/b.mkv",
+     "savepath": "/downloads/tv",
+     "filepath": "Show/b.mkv",
+     "torrentname": "Show",
+     "state": 0
+    }
+   ],
+   "event": {
+    "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "context": {
+     "media_info": {
+      "title": "示例剧"
+     },
+     "torrent_info": {
+      "title": "Show"
+     }
+    },
+    "username": "admin",
+    "downloader": "qb",
+    "episodes": [
+     1,
+     2
+    ],
+    "source": "Subscribe|{\"id\": 7, \"name\": \"示例剧\"}",
+    "task_action": "add"
+   },
+   "notification": {
+    "title": "示例剧 S01 E01-E02 开始下载",
+    "text": "站点：站点甲",
+    "userid": null
+   },
+   "processing": {
+    "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "downloader": "qb",
+    "episodes": [
+     1,
+     2
+    ]
+   },
+   "publish": "ok",
+   "result": {
+    "ok": true
+   },
+   "published": [
+    {
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "context": {
+      "media_info": {
+       "title": "示例剧"
+      },
+      "torrent_info": {
+       "title": "Show"
+      }
+     },
+     "username": "admin",
+     "downloader": "qb",
+     "episodes": [
+      1,
+      2
+     ],
+     "source": "Subscribe|{\"id\": 7, \"name\": \"示例剧\"}",
+     "task_action": "add",
+     "idempotency_key": "download.added:1:0123456789abcdef0123456789abcdef:v1"
+    }
+   ],
+   "tables": {
+    "downloadhistory": [
+     {
+      "channel": null,
+      "classification_policy_revision": null,
+      "classification_rule_id": null,
+      "classification_source": null,
+      "custom_words": null,
+      "date": "2026-12-10 16:00:00",
+      "download_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "downloader": "qb",
+      "episode_group": null,
+      "episodes": "E01-E02",
+      "id": "1",
+      "image": null,
+      "media_category": null,
+      "media_category_id": null,
+      "media_id": "100",
+      "media_source": "themoviedb",
+      "note": "{\"source\": \"\\u8ba2\\u9605\"}",
+      "path": "/downloads/tv/Show",
+      "poster": null,
+      "seasons": "S01",
+      "title": "示例剧",
+      "torrent_description": "d",
+      "torrent_name": "Show.S01E01",
+      "torrent_site": "站点甲",
+      "type": "电视剧",
+      "userid": null,
+      "username": "admin",
+      "year": "2024"
+     }
+    ],
+    "downloadfiles": [
+     {
+      "download_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "downloader": "qb",
+      "filepath": "Show/a.mkv",
+      "fullpath": "/downloads/tv/Show/a.mkv",
+      "id": "1",
+      "savepath": "/downloads/tv",
+      "state": "1",
+      "torrentname": "Show"
+     },
+     {
+      "download_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "downloader": "qb",
+      "filepath": "Show/b.mkv",
+      "fullpath": "/downloads/tv/Show/b.mkv",
+      "id": "2",
+      "savepath": "/downloads/tv",
+      "state": "0",
+      "torrentname": "Show"
+     }
+    ],
+    "outboxmessage": [
+     {
+      "attempt": "1",
+      "completed_at": "2026-12-10T08:00:00+00:00",
+      "created_at": "2026-12-10T08:00:00+00:00",
+      "event_key": "download.added:1:0123456789abcdef0123456789abcdef:v1",
+      "id": "1",
+      "last_error": null,
+      "lease_until": null,
+      "next_retry_at": "2026-12-10T08:00:00+00:00",
+      "payload": "{\"hash\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"context\": {\"media_info\": {\"title\": \"\\u793a\\u4f8b\\u5267\"}, \"torrent_info\": {\"title\": \"Show\"}}, \"username\": \"admin\", \"downloader\": \"qb\", \"episodes\": [1, 2], \"source\": \"Subscribe|{\\\"id\\\": 7, \\\"name\\\": \\\"\\u793a\\u4f8b\\u5267\\\"}\", \"task_action\": \"add\", \"idempotency_key\": \"download.added:1:0123456789abcdef0123456789abcdef:v1\"}",
+      "payload_version": "1",
+      "status": "completed",
+      "topic": "download.added"
+     },
+     {
+      "attempt": "0",
+      "completed_at": null,
+      "created_at": "2026-12-10T08:00:00+00:00",
+      "event_key": "download.added.notification:1:0123456789abcdef0123456789abcdef:v1",
+      "id": "2",
+      "last_error": null,
+      "lease_until": null,
+      "next_retry_at": "2026-12-10T08:00:00+00:00",
+      "payload": "{\"title\": \"\\u793a\\u4f8b\\u5267 S01 E01-E02 \\u5f00\\u59cb\\u4e0b\\u8f7d\", \"text\": \"\\u7ad9\\u70b9\\uff1a\\u7ad9\\u70b9\\u7532\", \"userid\": null, \"idempotency_key\": \"download.added.notification:1:0123456789abcdef0123456789abcdef:v1\"}",
+      "payload_version": "1",
+      "status": "pending",
+      "topic": "download.added.notification"
+     },
+     {
+      "attempt": "0",
+      "completed_at": null,
+      "created_at": "2026-12-10T08:00:00+00:00",
+      "event_key": "download.added.module:1:0123456789abcdef0123456789abcdef:v1",
+      "id": "3",
+      "last_error": null,
+      "lease_until": null,
+      "next_retry_at": "2026-12-10T08:00:00+00:00",
+      "payload": "{\"hash\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"downloader\": \"qb\", \"episodes\": [1, 2], \"idempotency_key\": \"download.added.module:1:0123456789abcdef0123456789abcdef:v1\"}",
+      "payload_version": "1",
+      "status": "pending",
+      "topic": "download.added.module"
+     }
+    ]
+   }
+  },
+  {
+   "name": "无通知无文件",
+   "history": {
+    "path": "/downloads/tv/Show",
+    "type": "电视剧",
+    "title": "示例剧",
+    "year": "2024",
+    "media_source": null,
+    "media_id": null,
+    "seasons": "S01",
+    "episodes": "E01-E02",
+    "image": null,
+    "poster": null,
+    "downloader": "qb",
+    "download_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "torrent_name": "Show.S01E01",
+    "torrent_description": "d",
+    "torrent_site": "站点甲",
+    "userid": null,
+    "username": "admin",
+    "channel": null,
+    "date": "2026-12-10 16:00:00",
+    "note": null,
+    "media_category_id": null,
+    "media_category": null,
+    "classification_rule_id": null,
+    "classification_policy_revision": null,
+    "classification_source": null,
+    "episode_group": null,
+    "custom_words": null
+   },
+   "files": [],
+   "event": {
+    "hash": null,
+    "context": {
+     "media_info": {
+      "title": "示例剧"
+     },
+     "torrent_info": {
+      "title": "Show"
+     }
+    },
+    "username": null,
+    "downloader": "qb",
+    "episodes": [],
+    "source": "Subscribe|{\"id\": 7, \"name\": \"示例剧\"}",
+    "task_action": "add"
+   },
+   "notification": null,
+   "processing": {
+    "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "downloader": "qb",
+    "episodes": [
+     1,
+     2
+    ]
+   },
+   "publish": "ok",
+   "result": {
+    "ok": true
+   },
+   "published": [
+    {
+     "hash": null,
+     "context": {
+      "media_info": {
+       "title": "示例剧"
+      },
+      "torrent_info": {
+       "title": "Show"
+      }
+     },
+     "username": null,
+     "downloader": "qb",
+     "episodes": [],
+     "source": "Subscribe|{\"id\": 7, \"name\": \"示例剧\"}",
+     "task_action": "add",
+     "idempotency_key": "download.added:1:0123456789abcdef0123456789abcdef:v1"
+    }
+   ],
+   "tables": {
+    "downloadhistory": [
+     {
+      "channel": null,
+      "classification_policy_revision": null,
+      "classification_rule_id": null,
+      "classification_source": null,
+      "custom_words": null,
+      "date": "2026-12-10 16:00:00",
+      "download_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "downloader": "qb",
+      "episode_group": null,
+      "episodes": "E01-E02",
+      "id": "1",
+      "image": null,
+      "media_category": null,
+      "media_category_id": null,
+      "media_id": null,
+      "media_source": null,
+      "note": "null",
+      "path": "/downloads/tv/Show",
+      "poster": null,
+      "seasons": "S01",
+      "title": "示例剧",
+      "torrent_description": "d",
+      "torrent_name": "Show.S01E01",
+      "torrent_site": "站点甲",
+      "type": "电视剧",
+      "userid": null,
+      "username": "admin",
+      "year": "2024"
+     }
+    ],
+    "downloadfiles": [],
+    "outboxmessage": [
+     {
+      "attempt": "1",
+      "completed_at": "2026-12-10T08:00:00+00:00",
+      "created_at": "2026-12-10T08:00:00+00:00",
+      "event_key": "download.added:1:0123456789abcdef0123456789abcdef:v1",
+      "id": "1",
+      "last_error": null,
+      "lease_until": null,
+      "next_retry_at": "2026-12-10T08:00:00+00:00",
+      "payload": "{\"hash\": null, \"context\": {\"media_info\": {\"title\": \"\\u793a\\u4f8b\\u5267\"}, \"torrent_info\": {\"title\": \"Show\"}}, \"username\": null, \"downloader\": \"qb\", \"episodes\": [], \"source\": \"Subscribe|{\\\"id\\\": 7, \\\"name\\\": \\\"\\u793a\\u4f8b\\u5267\\\"}\", \"task_action\": \"add\", \"idempotency_key\": \"download.added:1:0123456789abcdef0123456789abcdef:v1\"}",
+      "payload_version": "1",
+      "status": "completed",
+      "topic": "download.added"
+     },
+     {
+      "attempt": "0",
+      "completed_at": null,
+      "created_at": "2026-12-10T08:00:00+00:00",
+      "event_key": "download.added.module:1:0123456789abcdef0123456789abcdef:v1",
+      "id": "2",
+      "last_error": null,
+      "lease_until": null,
+      "next_retry_at": "2026-12-10T08:00:00+00:00",
+      "payload": "{\"hash\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"downloader\": \"qb\", \"episodes\": [1, 2], \"idempotency_key\": \"download.added.module:1:0123456789abcdef0123456789abcdef:v1\"}",
+      "payload_version": "1",
+      "status": "pending",
+      "topic": "download.added.module"
+     }
+    ]
+   }
+  },
+  {
+   "name": "插件事件未确认",
+   "history": {
+    "path": "/downloads/tv/Show",
+    "type": "电视剧",
+    "title": "示例剧",
+    "year": "2024",
+    "media_source": "themoviedb",
+    "media_id": "100",
+    "seasons": "S01",
+    "episodes": "E01-E02",
+    "image": null,
+    "poster": null,
+    "downloader": "qb",
+    "download_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "torrent_name": "Show.S01E01",
+    "torrent_description": "d",
+    "torrent_site": "站点甲",
+    "userid": null,
+    "username": "admin",
+    "channel": null,
+    "date": "2026-12-10 16:00:00",
+    "note": {
+     "source": "订阅"
+    },
+    "media_category_id": null,
+    "media_category": null,
+    "classification_rule_id": null,
+    "classification_policy_revision": null,
+    "classification_source": null,
+    "episode_group": null,
+    "custom_words": null
+   },
+   "files": [
+    {
+     "downloader": "qb",
+     "download_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "fullpath": "/downloads/tv/Show/a.mkv",
+     "savepath": "/downloads/tv",
+     "filepath": "Show/a.mkv",
+     "torrentname": "Show",
+     "state": 1
+    }
+   ],
+   "event": {
+    "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "context": {
+     "media_info": {
+      "title": "示例剧"
+     },
+     "torrent_info": {
+      "title": "Show"
+     }
+    },
+    "username": "admin",
+    "downloader": "qb",
+    "episodes": [
+     1,
+     2
+    ],
+    "source": "Subscribe|{\"id\": 7, \"name\": \"示例剧\"}",
+    "task_action": "add"
+   },
+   "notification": {
+    "title": "示例剧 S01 E01-E02 开始下载",
+    "text": "站点：站点甲",
+    "userid": null
+   },
+   "processing": {
+    "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "downloader": "qb",
+    "episodes": [
+     1,
+     2
+    ]
+   },
+   "publish": "false",
+   "result": {
+    "ok": true
+   },
+   "published": [
+    {
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "context": {
+      "media_info": {
+       "title": "示例剧"
+      },
+      "torrent_info": {
+       "title": "Show"
+      }
+     },
+     "username": "admin",
+     "downloader": "qb",
+     "episodes": [
+      1,
+      2
+     ],
+     "source": "Subscribe|{\"id\": 7, \"name\": \"示例剧\"}",
+     "task_action": "add",
+     "idempotency_key": "download.added:1:0123456789abcdef0123456789abcdef:v1"
+    }
+   ],
+   "tables": {
+    "downloadhistory": [
+     {
+      "channel": null,
+      "classification_policy_revision": null,
+      "classification_rule_id": null,
+      "classification_source": null,
+      "custom_words": null,
+      "date": "2026-12-10 16:00:00",
+      "download_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "downloader": "qb",
+      "episode_group": null,
+      "episodes": "E01-E02",
+      "id": "1",
+      "image": null,
+      "media_category": null,
+      "media_category_id": null,
+      "media_id": "100",
+      "media_source": "themoviedb",
+      "note": "{\"source\": \"\\u8ba2\\u9605\"}",
+      "path": "/downloads/tv/Show",
+      "poster": null,
+      "seasons": "S01",
+      "title": "示例剧",
+      "torrent_description": "d",
+      "torrent_name": "Show.S01E01",
+      "torrent_site": "站点甲",
+      "type": "电视剧",
+      "userid": null,
+      "username": "admin",
+      "year": "2024"
+     }
+    ],
+    "downloadfiles": [
+     {
+      "download_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "downloader": "qb",
+      "filepath": "Show/a.mkv",
+      "fullpath": "/downloads/tv/Show/a.mkv",
+      "id": "1",
+      "savepath": "/downloads/tv",
+      "state": "1",
+      "torrentname": "Show"
+     }
+    ],
+    "outboxmessage": [
+     {
+      "attempt": "1",
+      "completed_at": null,
+      "created_at": "2026-12-10T08:00:00+00:00",
+      "event_key": "download.added:1:0123456789abcdef0123456789abcdef:v1",
+      "id": "1",
+      "last_error": "副作用未确认",
+      "lease_until": null,
+      "next_retry_at": "2026-12-10T08:00:00+00:00",
+      "payload": "{\"hash\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"context\": {\"media_info\": {\"title\": \"\\u793a\\u4f8b\\u5267\"}, \"torrent_info\": {\"title\": \"Show\"}}, \"username\": \"admin\", \"downloader\": \"qb\", \"episodes\": [1, 2], \"source\": \"Subscribe|{\\\"id\\\": 7, \\\"name\\\": \\\"\\u793a\\u4f8b\\u5267\\\"}\", \"task_action\": \"add\", \"idempotency_key\": \"download.added:1:0123456789abcdef0123456789abcdef:v1\"}",
+      "payload_version": "1",
+      "status": "pending",
+      "topic": "download.added"
+     },
+     {
+      "attempt": "0",
+      "completed_at": null,
+      "created_at": "2026-12-10T08:00:00+00:00",
+      "event_key": "download.added.notification:1:0123456789abcdef0123456789abcdef:v1",
+      "id": "2",
+      "last_error": null,
+      "lease_until": null,
+      "next_retry_at": "2026-12-10T08:00:00+00:00",
+      "payload": "{\"title\": \"\\u793a\\u4f8b\\u5267 S01 E01-E02 \\u5f00\\u59cb\\u4e0b\\u8f7d\", \"text\": \"\\u7ad9\\u70b9\\uff1a\\u7ad9\\u70b9\\u7532\", \"userid\": null, \"idempotency_key\": \"download.added.notification:1:0123456789abcdef0123456789abcdef:v1\"}",
+      "payload_version": "1",
+      "status": "pending",
+      "topic": "download.added.notification"
+     },
+     {
+      "attempt": "0",
+      "completed_at": null,
+      "created_at": "2026-12-10T08:00:00+00:00",
+      "event_key": "download.added.module:1:0123456789abcdef0123456789abcdef:v1",
+      "id": "3",
+      "last_error": null,
+      "lease_until": null,
+      "next_retry_at": "2026-12-10T08:00:00+00:00",
+      "payload": "{\"hash\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"downloader\": \"qb\", \"episodes\": [1, 2], \"idempotency_key\": \"download.added.module:1:0123456789abcdef0123456789abcdef:v1\"}",
+      "payload_version": "1",
+      "status": "pending",
+      "topic": "download.added.module"
+     }
+    ]
+   }
+  },
+  {
+   "name": "插件事件抛错",
+   "history": {
+    "path": "/downloads/tv/Show",
+    "type": "电视剧",
+    "title": "示例剧",
+    "year": "2024",
+    "media_source": "themoviedb",
+    "media_id": "100",
+    "seasons": "S01",
+    "episodes": "E01-E02",
+    "image": null,
+    "poster": null,
+    "downloader": "qb",
+    "download_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "torrent_name": "Show.S01E01",
+    "torrent_description": "d",
+    "torrent_site": "站点甲",
+    "userid": null,
+    "username": "admin",
+    "channel": null,
+    "date": "2026-12-10 16:00:00",
+    "note": {
+     "source": "订阅"
+    },
+    "media_category_id": null,
+    "media_category": null,
+    "classification_rule_id": null,
+    "classification_policy_revision": null,
+    "classification_source": null,
+    "episode_group": null,
+    "custom_words": null
+   },
+   "files": [],
+   "event": {
+    "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "context": {
+     "media_info": {
+      "title": "示例剧"
+     },
+     "torrent_info": {
+      "title": "Show"
+     }
+    },
+    "username": "admin",
+    "downloader": "qb",
+    "episodes": [
+     1,
+     2
+    ],
+    "source": "Subscribe|{\"id\": 7, \"name\": \"示例剧\"}",
+    "task_action": "add"
+   },
+   "notification": null,
+   "processing": {
+    "中文": "值"
+   },
+   "publish": "raise",
+   "result": {
+    "post_commit": {
+     "completed": [],
+     "pending": [
+      "download.added:1:0123456789abcdef0123456789abcdef:v1",
+      "download.added.module:1:0123456789abcdef0123456789abcdef:v1"
+     ],
+     "errors": [
+      "插件处理失败"
+     ]
+    }
+   },
+   "published": [
+    {
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "context": {
+      "media_info": {
+       "title": "示例剧"
+      },
+      "torrent_info": {
+       "title": "Show"
+      }
+     },
+     "username": "admin",
+     "downloader": "qb",
+     "episodes": [
+      1,
+      2
+     ],
+     "source": "Subscribe|{\"id\": 7, \"name\": \"示例剧\"}",
+     "task_action": "add",
+     "idempotency_key": "download.added:1:0123456789abcdef0123456789abcdef:v1"
+    }
+   ],
+   "tables": {
+    "downloadhistory": [
+     {
+      "channel": null,
+      "classification_policy_revision": null,
+      "classification_rule_id": null,
+      "classification_source": null,
+      "custom_words": null,
+      "date": "2026-12-10 16:00:00",
+      "download_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "downloader": "qb",
+      "episode_group": null,
+      "episodes": "E01-E02",
+      "id": "1",
+      "image": null,
+      "media_category": null,
+      "media_category_id": null,
+      "media_id": "100",
+      "media_source": "themoviedb",
+      "note": "{\"source\": \"\\u8ba2\\u9605\"}",
+      "path": "/downloads/tv/Show",
+      "poster": null,
+      "seasons": "S01",
+      "title": "示例剧",
+      "torrent_description": "d",
+      "torrent_name": "Show.S01E01",
+      "torrent_site": "站点甲",
+      "type": "电视剧",
+      "userid": null,
+      "username": "admin",
+      "year": "2024"
+     }
+    ],
+    "downloadfiles": [],
+    "outboxmessage": [
+     {
+      "attempt": "1",
+      "completed_at": null,
+      "created_at": "2026-12-10T08:00:00+00:00",
+      "event_key": "download.added:1:0123456789abcdef0123456789abcdef:v1",
+      "id": "1",
+      "last_error": "插件处理失败",
+      "lease_until": null,
+      "next_retry_at": "2026-12-10T08:00:00+00:00",
+      "payload": "{\"hash\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"context\": {\"media_info\": {\"title\": \"\\u793a\\u4f8b\\u5267\"}, \"torrent_info\": {\"title\": \"Show\"}}, \"username\": \"admin\", \"downloader\": \"qb\", \"episodes\": [1, 2], \"source\": \"Subscribe|{\\\"id\\\": 7, \\\"name\\\": \\\"\\u793a\\u4f8b\\u5267\\\"}\", \"task_action\": \"add\", \"idempotency_key\": \"download.added:1:0123456789abcdef0123456789abcdef:v1\"}",
+      "payload_version": "1",
+      "status": "pending",
+      "topic": "download.added"
+     },
+     {
+      "attempt": "0",
+      "completed_at": null,
+      "created_at": "2026-12-10T08:00:00+00:00",
+      "event_key": "download.added.module:1:0123456789abcdef0123456789abcdef:v1",
+      "id": "2",
+      "last_error": null,
+      "lease_until": null,
+      "next_retry_at": "2026-12-10T08:00:00+00:00",
+      "payload": "{\"\\u4e2d\\u6587\": \"\\u503c\", \"idempotency_key\": \"download.added.module:1:0123456789abcdef0123456789abcdef:v1\"}",
+      "payload_version": "1",
+      "status": "pending",
+      "topic": "download.added.module"
+     }
+    ]
+   }
+  },
+  {
+   "name": "意图键冲突整体回滚",
+   "history": {
+    "path": "/downloads/tv/Show",
+    "type": "电视剧",
+    "title": "示例剧",
+    "year": "2024",
+    "media_source": "themoviedb",
+    "media_id": "100",
+    "seasons": "S01",
+    "episodes": "E01-E02",
+    "image": null,
+    "poster": null,
+    "downloader": "qb",
+    "download_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "torrent_name": "Show.S01E01",
+    "torrent_description": "d",
+    "torrent_site": "站点甲",
+    "userid": null,
+    "username": "admin",
+    "channel": null,
+    "date": "2026-12-10 16:00:00",
+    "note": {
+     "source": "订阅"
+    },
+    "media_category_id": null,
+    "media_category": null,
+    "classification_rule_id": null,
+    "classification_policy_revision": null,
+    "classification_source": null,
+    "episode_group": null,
+    "custom_words": null
+   },
+   "files": [
+    {
+     "downloader": "qb",
+     "download_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "fullpath": "/downloads/tv/Show/a.mkv",
+     "savepath": "/downloads/tv",
+     "filepath": "Show/a.mkv",
+     "torrentname": "Show",
+     "state": 1
+    },
+    {
+     "downloader": "qb",
+     "download_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "fullpath": "/downloads/tv/Show/b.mkv",
+     "savepath": "/downloads/tv",
+     "filepath": "Show/b.mkv",
+     "torrentname": "Show",
+     "state": 0
+    }
+   ],
+   "event": {
+    "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "context": {
+     "media_info": {
+      "title": "示例剧"
+     },
+     "torrent_info": {
+      "title": "Show"
+     }
+    },
+    "username": "admin",
+    "downloader": "qb",
+    "episodes": [
+     1,
+     2
+    ],
+    "source": "Subscribe|{\"id\": 7, \"name\": \"示例剧\"}",
+    "task_action": "add"
+   },
+   "notification": {
+    "title": "示例剧 S01 E01-E02 开始下载",
+    "text": "站点：站点甲",
+    "userid": null
+   },
+   "processing": {
+    "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "downloader": "qb",
+    "episodes": [
+     1,
+     2
+    ]
+   },
+   "publish": "ok",
+   "seed_outbox": true,
+   "result": {
+    "error": "IntegrityError"
+   },
+   "published": [],
+   "tables": {
+    "downloadhistory": [],
+    "downloadfiles": [],
+    "outboxmessage": [
+     {
+      "attempt": "1",
+      "completed_at": "2026-12-09T08:00:01+00:00",
+      "created_at": "2026-12-09T08:00:00+00:00",
+      "event_key": "download.added.module:1:0123456789abcdef0123456789abcdef:v1",
+      "id": "1",
+      "last_error": null,
+      "lease_until": null,
+      "next_retry_at": "2026-12-09T08:00:00+00:00",
+      "payload": "{\"\\u65e7\": true}",
+      "payload_version": "1",
+      "status": "completed",
+      "topic": "download.added.module"
+     }
+    ]
+   }
+  }
+ ]
+}
