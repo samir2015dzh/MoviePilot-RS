@@ -927,6 +927,57 @@ def _check_recognition() -> list[str]:
     return errors
 
 
+def _check_download_records() -> list[str]:
+    """download_records/：三份文件齐全，场景、步骤与规则样例数和 meta 一致，每个场景都有执行后的表快照。"""
+    errors: list[str] = []
+    base = ROOT / "download_records"
+    if not base.is_dir():
+        return errors
+    documents = {}
+    for name in ("repository", "rules", "outbox"):
+        path = base / f"{name}.json"
+        if not path.is_file():
+            errors.append(f"缺少 contracts/download_records/{name}.json")
+            continue
+        documents[name] = json.loads(path.read_text(encoding="utf-8"))
+    for name in ("repository", "outbox"):
+        document = documents.get(name)
+        if document is None:
+            continue
+        meta = document.get("meta") or {}
+        scenarios = document.get("scenarios") or []
+        if not scenarios or meta.get("scenarios") != len(scenarios):
+            errors.append(f"download_records/{name}.json 的 meta.scenarios 与场景数不符")
+        for scenario in scenarios:
+            if "tables" not in scenario:
+                errors.append(f"download_records/{name}.json 中 {scenario.get('name')} 缺少执行后的表快照")
+    repository = documents.get("repository")
+    if repository is not None:
+        scenarios = repository.get("scenarios") or []
+        if (repository.get("meta") or {}).get("steps") != sum(len(item.get("steps") or []) for item in scenarios):
+            errors.append("download_records/repository.json 的 meta.steps 与步骤数不符")
+        for scenario in scenarios:
+            if not scenario.get("steps") or any("result" not in step for step in scenario["steps"]):
+                errors.append(f"download_records/repository.json 中 {scenario.get('name')} 缺少步骤或结果")
+    outbox = documents.get("outbox")
+    if outbox is not None:
+        for scenario in outbox.get("scenarios") or []:
+            if "result" not in scenario or "published" not in scenario:
+                errors.append(f"download_records/outbox.json 中 {scenario.get('name')} 缺少结果或发布记录")
+    rules = documents.get("rules")
+    if rules is not None:
+        counts: dict[str, int] = {}
+        for case in rules.get("cases") or []:
+            counts[case.get("fn")] = counts.get(case.get("fn"), 0) + 1
+            if "output" not in case:
+                errors.append(f"download_records/rules.json 中 {case.get('fn')} 有缺少输出的样例")
+        if (rules.get("meta") or {}).get("counts") != counts:
+            errors.append("download_records/rules.json 的 meta.counts 与样例数不符")
+        if not rules.get("now") or not rules.get("timezone"):
+            errors.append("download_records/rules.json 缺少固定时钟或时区")
+    return errors
+
+
 def main() -> int:
     errors: list[str] = []
     shas: dict[str, set[str]] = {}
@@ -1124,6 +1175,7 @@ def main() -> int:
     errors.extend(_check_classification())
     errors.extend(_check_scraping())
     errors.extend(_check_history())
+    errors.extend(_check_download_records())
     errors.extend(_check_transfer())
     errors.extend(_check_transfer_execution())
     errors.extend(_check_monitor())
