@@ -672,3 +672,51 @@ fn transfer_targets() {
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
+
+/// `validate_download_save_path`：期望值由 Python `app.application.directory` 对同一组目录配置计算
+/// （存储身份快照为空）。
+#[test]
+fn download_save_path_validation() {
+    let dirs = DirectoryConf::list(&json!([
+        {"name": "电影", "priority": 1, "storage": "local", "download_path": "/downloads/movies"},
+        {"name": "剧集", "priority": 2, "storage": "local", "download_path": "/downloads/tv/"},
+        {"name": "网盘", "priority": 3, "storage": "alipan", "download_path": "/cloud/dl"},
+        {"name": "网盘2", "priority": 4, "storage": "u115", "download_path": "/cloud/dl/sub"},
+        {"name": "坏", "priority": 5, "storage": "local", "download_path": "relative/x"},
+    ]));
+    let helper = DirectoryHelper::new(
+        dirs,
+        Vec::new(),
+        CategoryResolver::new(None),
+        Arc::new(FirstSegment),
+    );
+    let ok = |s: &str| Ok::<String, String>(s.to_owned());
+    let err = |s: &str| Err::<String, String>(s.to_owned());
+    let cases = [
+        ("/downloads/movies", ok("/downloads/movies")),
+        (" /downloads/movies/a b/ ", ok("/downloads/movies/a b")),
+        ("/downloads/other", err("保存路径不在允许的下载目录范围内")),
+        ("电影", ok("/downloads/movies")),
+        (" 剧集 ", ok("/downloads/tv")),
+        ("不存在", err("未找到名为「不存在」的下载目录")),
+        ("alipan:/cloud/dl/x", ok("alipan:/cloud/dl/x")),
+        ("/cloud/dl/x", ok("alipan:/cloud/dl/x")),
+        (
+            "/cloud/dl/sub/y",
+            err("保存路径匹配多个存储，请选择明确的存储目录"),
+        ),
+        ("u115:/cloud/dl", err("保存路径不在允许的下载目录范围内")),
+        ("", err("保存路径不能为空")),
+        ("/downloads/movies/../tv", err("保存路径不能包含上级目录")),
+        ("C:\\dl", err("保存路径不在允许的下载目录范围内")),
+        ("坏", err("未找到名为「坏」的下载目录")),
+        ("foo/bar", err("保存路径必须是绝对路径")),
+    ];
+    for (input, expected) in cases {
+        assert_eq!(
+            helper.validate_download_save_path(input),
+            expected,
+            "{input:?}"
+        );
+    }
+}

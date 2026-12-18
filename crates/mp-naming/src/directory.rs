@@ -160,12 +160,22 @@ fn media_type_value(media: &MediaInfo) -> Option<&str> {
         .filter(|s| !s.is_empty())
 }
 
-/// 下载路径的可比较形式：风格（`posix`/`windows`）与路径段（Windows 不区分大小写）。
-#[derive(Debug, Clone, PartialEq, Eq)]
+/// 下载路径的可比较形式：风格（`posix`/`windows`）与路径段（Windows 不区分大小写）；`display` 为
+/// `PurePath.as_posix()`（保留原大小写），不参与比较。
+#[derive(Debug, Clone)]
 struct DownloadPath {
     style: &'static str,
     parts: Vec<String>,
+    display: String,
 }
+
+impl PartialEq for DownloadPath {
+    fn eq(&self, other: &Self) -> bool {
+        self.style == other.style && self.parts == other.parts
+    }
+}
+
+impl Eq for DownloadPath {}
 
 impl DownloadPath {
     fn is_relative_to(&self, root: &Self) -> bool {
@@ -203,11 +213,13 @@ fn safe_posix_path(raw: &str) -> Result<DownloadPath, &'static str> {
     }) {
         return Err("保存路径不能使用 Windows 盘符路径");
     }
+    let display = format!("/{}", segments.join("/"));
     let mut parts = vec!["/".to_owned()];
     parts.extend(segments);
     Ok(DownloadPath {
         style: "posix",
         parts,
+        display,
     })
 }
 
@@ -222,20 +234,35 @@ fn safe_windows_path(raw: &str) -> Result<DownloadPath, &'static str> {
         return Err("保存路径必须是 Windows 绝对路径");
     }
     let normalized = raw.replace('\\', "/");
-    let mut parts = vec![format!("{}/", &normalized[..2]).to_lowercase()];
-    parts.extend(
-        normalized[2..]
-            .split('/')
-            .filter(|s| !s.is_empty() && *s != ".")
-            .map(str::to_lowercase),
-    );
-    if parts.iter().any(|s| s == "..") {
+    let segments: Vec<&str> = normalized[2..]
+        .split('/')
+        .filter(|s| !s.is_empty() && *s != ".")
+        .collect();
+    if segments.contains(&"..") {
         return Err("保存路径不能包含上级目录");
     }
+    let display = format!("{}/{}", &normalized[..2], segments.join("/"));
+    let mut parts = vec![format!("{}/", &normalized[..2]).to_lowercase()];
+    parts.extend(segments.iter().map(|s| s.to_lowercase()));
     Ok(DownloadPath {
         style: "windows",
         parts,
+        display,
     })
+}
+
+/// 是否带 `<storage>:` 前缀（`_has_storage_prefix`）。
+fn has_storage_prefix(value: &str) -> bool {
+    split_uri(value, LOCAL).1 != value
+}
+
+/// `_download_path_uri`：本地返回 `as_posix()`，其余为 `storage:path`。
+fn download_path_uri(storage: &str, path: &DownloadPath) -> String {
+    if storage == LOCAL {
+        path.display.clone()
+    } else {
+        format!("{storage}:{}", path.display)
+    }
 }
 
 /// `_normalize_download_path`：本地存储的盘符路径按 Windows 语义，其余按 POSIX 语义。
@@ -582,6 +609,75 @@ impl DirectoryHelper {
             }
         }
         best.map(|(_, d)| d)
+    }
+
+    /// `validate_download_save_path`：校验用户传入的下载保存目录（路径优先，失败后按下载目录名称精确
+    /// 匹配），返回可直接传给下载器的规范化保存目录；错误为 Python `ValueError` 的文案。
+    pub fn validate_download_save_path(&self, save_path: &str) -> Result<String, String> {
+        let value = py_strip(save_path);
+        match self.validate_save_path_value(value) {
+            Ok(uri) => Ok(uri),
+            Err(path_error) => {
+                if value.is_empty() {
+                    return Err(path_error);
+                }
+                if let Some(uri) = self.download_dir_alias(value) {
+                    return Ok(uri);
+                }
+                if value.contains('/')
+                    || WINDOWS_DRIVE_PREFIX.is_match(value)
+                    || has_storage_prefix(value)
+                {
+                    return Err(path_error);
+                }
+                Err(format!("未找到名为「{value}」的下载目录"))
+            }
+        }
+    }
+
+    /// `_resolve_download_dir_alias`：按目录名称匹配，重名取优先级靠前的首个有效目录。
+    fn download_dir_alias(&self, value: &str) -> Option<String> {
+        self.download_dirs()
+            .into_iter()
+            .filter(|d| py_strip(d.name.as_deref().unwrap_or_default()) == value)
+            .find_map(|d| self.download_root(d))
+            .map(|(storage, root)| download_path_uri(&storage, &root))
+    }
+
+    /// `_validate_download_save_path_value`。
+    fn validate_save_path_value(&self, value: &str) -> Result<String, String> {
+        let prefixed = has_storage_prefix(value);
+        let (storage, raw) = split_uri(value, LOCAL);
+        let storage = self.reference(&storage).to_owned();
+        let target = normalize_download_path(&raw, &storage).map_err(str::to_owned)?;
+        let roots: Vec<(String, DownloadPath)> = self
+            .download_dirs()
+            .into_iter()
+            .filter_map(|d| self.download_root(d))
+            .collect();
+        if roots
+            .iter()
+            .any(|(root_storage, root)| *root_storage == storage && target.is_relative_to(root))
+        {
+            return Ok(download_path_uri(&storage, &target));
+        }
+        if !prefixed && storage == LOCAL && target.style == "posix" {
+            let mut matching: Vec<&str> = Vec::new();
+            for (root_storage, root) in &roots {
+                if root_storage != LOCAL
+                    && target.is_relative_to(root)
+                    && !matching.contains(&root_storage.as_str())
+                {
+                    matching.push(root_storage);
+                }
+            }
+            match matching.as_slice() {
+                [only] => return Ok(download_path_uri(only, &target)),
+                [] => {}
+                _ => return Err("保存路径匹配多个存储，请选择明确的存储目录".to_owned()),
+            }
+        }
+        Err("保存路径不在允许的下载目录范围内".to_owned())
     }
 }
 

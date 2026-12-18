@@ -68,6 +68,7 @@ impl FlowRecognizer for ApiFlowRecognizer {
                 mtype: query.mtype,
                 media_source: query.media_source,
                 media_id: query.media_id,
+                episode_group: None,
             };
             match self.recognizer.recognize_by_meta(meta, query).await {
                 Ok(media) => media,

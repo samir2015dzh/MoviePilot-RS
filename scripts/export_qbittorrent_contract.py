@@ -665,7 +665,7 @@ def _start_mock(profile: dict[str, Any], recorder: _Recorder) -> tuple[Any, int]
                             "torrents/setCategory", "torrents/setLocation", "torrents/addTrackers",
                             "torrents/setUploadLimit", "torrents/setDownloadLimit", "torrents/setShareLimits",
                             "torrents/filePrio", "torrents/start", "torrents/stop", "torrents/resume",
-                            "torrents/pause"):
+                            "torrents/pause", "torrents/renameFolder"):
                 if endpoint == "torrents/removeTags":
                     removing = {t for t in form.get("tags", "").split(",") if t}
                     hashes = set(form.get("hashes", "").lower().split("|"))

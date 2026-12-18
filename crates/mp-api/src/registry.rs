@@ -20,7 +20,7 @@ use mp_auth::store::UserRecord;
 use crate::AppState;
 use crate::extract::{
     ApiTokenAuth, CurrentActiveManageUser, CurrentActiveSuperuser, CurrentActiveUser,
-    ResourceToken, TokenAuth,
+    CurrentDownloadViewer, ResourceToken, TokenAuth,
 };
 use crate::proxy::client_info;
 use crate::query::{Param, Query};
@@ -43,6 +43,8 @@ pub enum Guard {
     Superuser,
     /// `get_current_active_manage_user`。
     ManageUser,
+    /// `get_current_download_viewer`。
+    DownloadViewer,
 }
 
 impl Guard {
@@ -62,6 +64,7 @@ impl Guard {
             Self::ActiveUser => &USER,
             Self::Superuser => &[USER[0], USER[1], USER[2], "get_current_active_superuser"],
             Self::ManageUser => &[USER[0], USER[1], USER[2], "get_current_active_manage_user"],
+            Self::DownloadViewer => &[USER[0], USER[1], USER[2], "get_current_download_viewer"],
         }
     }
 }
@@ -177,6 +180,11 @@ async fn run_guard(
         ),
         Guard::ManageUser => Some(
             CurrentActiveManageUser::from_request_parts(parts, state)
+                .await?
+                .0,
+        ),
+        Guard::DownloadViewer => Some(
+            CurrentDownloadViewer::from_request_parts(parts, state)
                 .await?
                 .0,
         ),

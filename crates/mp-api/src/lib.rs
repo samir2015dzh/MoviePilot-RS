@@ -47,7 +47,7 @@
 //! | `GET /system/settings`、`/settings/catalog`、`/settings/describe/{setting_key}` | 超管 | 设置合同（`contracts/api/static.json` 的 210 项定义、分组与别名）、脱敏与摘要、`revision` |
 //! | `GET /system/module-catalog`、`/module-settings`、`/modulelist` | 令牌 / 超管 / 令牌 | 模块目录与开关，按配置推导是否运行 |
 //! | `GET /system/update/status`、`/system/message`（SSE） | 超管 / 资源令牌 | 无可用更新；消息流只发心跳 |
-//! | `GET /dashboard/{statistic,storage,downloader,schedule,cpu,memory}[2]`、`/dashboard/system`、`/dashboard/transfer`、`/dashboard/schedule[2]/{job_id}/progress` | 超管 / API 令牌（`*2`） | 本机 CPU、内存、本地目录用量取自 `/proc` 与 `statvfs`；定时服务取自 `mp-runtime` 调度器；本月新增与整理趋势取自整理历史（#45） |
+//! | `GET /dashboard/{statistic,storage,downloader,schedule,cpu,memory}[2]`、`/dashboard/system`、`/dashboard/transfer`、`/dashboard/schedule[2]/{job_id}/progress` | 超管 / API 令牌（`*2`） | 本机 CPU、内存、本地目录用量取自 `/proc` 与 `statvfs`；定时服务取自 `mp-runtime` 调度器；本月新增与整理趋势取自整理历史（#45）；下载器速率、累计量与下载目录剩余空间取自下载器运行时（#52） |
 //! | `GET /media/source` | 令牌 | 内置媒体来源（按模块开关过滤） |
 //! | `GET /media/category`、`/media/category/config`、`/media/classification/*` | 见下文 | 二级分类（#43） |
 //! | `GET /storage/catalog`、`/storage/options`、`/storage/directories` | 用户 / 用户 / 管理 | 存储类型目录、实例选项与目录配置 |
@@ -57,6 +57,7 @@
 //! | `GET /transfer/name`、`/transfer/name/preview` | 令牌 | 按重命名模板推荐整理后的名称、预览分类与目标路径（#42，见 [`routes::transfer`]），识别经 [`AppState::recognizer`] |
 //! | `GET /github/auth/status` | 超管 | 令牌脱敏状态，不联网 |
 //! | `/history/download`、`/history/transfer`、`/history/empty/transfer` 等 10 个接口 | 见 [`routes::history`] | 下载与整理历史（#45），经 `mp-history` |
+//! | `/download/` 等 8 个接口 | 见 [`routes::download`] | 下载任务管理（#52），经 [`AppState::downloader`] 的 `mp-download` 下载器运行时 |
 //! | `GET /transfer/ai-queue`、`POST /transfer/ai-queue/{history_id}/{claim,resolve}` | 管理 | 整理失败 AI 队列（#48，见 [`routes::transfer_ai_queue`]），经 `mp-transfer-followup` |
 //! | 插件、订阅、站点与整理队列 | 见 [`routes::placeholder`] | 子系统未移植，返回“未配置”时的空结果 |
 //!
@@ -180,6 +181,7 @@ pub struct AppState {
     history: Arc<OnceLock<HistoryRuntime>>,
     transfer_ai_queue: Arc<OnceLock<Arc<mp_transfer_followup::TransferAiQueueService>>>,
     transfer_flow: Arc<OnceLock<Arc<mp_transfer_flow::TransferFlow>>>,
+    downloader: Arc<tokio::sync::OnceCell<mp_download::DownloaderRuntime>>,
     api_prefix: Arc<str>,
     proxies: Arc<proxy::TrustedHosts>,
 }
@@ -200,6 +202,7 @@ impl AppState {
             history: Arc::new(OnceLock::new()),
             transfer_ai_queue: Arc::new(OnceLock::new()),
             transfer_flow: Arc::new(OnceLock::new()),
+            downloader: Arc::new(tokio::sync::OnceCell::new()),
             api_prefix: Arc::from(api_prefix.trim_end_matches('/')),
             proxies: Arc::new(proxy::TrustedHosts::from_env()),
         }
@@ -356,6 +359,43 @@ impl AppState {
     #[must_use]
     pub fn transfer_flow(&self) -> Option<&Arc<mp_transfer_flow::TransferFlow>> {
         self.transfer_flow.get()
+    }
+
+    /// 注入下载器运行时（只生效一次）；正式服务在启动时按系统配置 `Downloaders` 装配并初始化。
+    pub fn set_downloader(&self, runtime: mp_download::DownloaderRuntime) {
+        let _ = self.downloader.set(runtime);
+    }
+
+    /// 下载器运行时。尚未注入时按当前系统配置 `Downloaders`、`TORRENT_TAG` 与识别选项装配一次
+    /// （之后修改下载器配置需重启生效）；读取配置失败为 500。
+    pub async fn downloader(
+        &self,
+        service: &Arc<AuthService>,
+    ) -> Result<mp_download::DownloaderRuntime, ApiError> {
+        self.downloader
+            .get_or_try_init(|| async {
+                let downloaders = routes::system::system_config(service, "Downloaders").await?;
+                let handle = Arc::clone(service.settings_handle());
+                let torrent_tag = Arc::new(move || {
+                    handle
+                        .read()
+                        .unwrap_or_else(std::sync::PoisonError::into_inner)
+                        .torrent_tag
+                        .clone()
+                });
+                let options = self.recognizer(service).parse_options();
+                Ok::<_, ApiError>(
+                    mp_download::DownloaderRuntime::assemble(
+                        downloaders,
+                        torrent_tag,
+                        options,
+                        mp_downloader::qbittorrent::ClientDeps::default(),
+                    )
+                    .await,
+                )
+            })
+            .await
+            .cloned()
     }
 
     /// `API_V1_STR`（去掉末尾斜杠）。
