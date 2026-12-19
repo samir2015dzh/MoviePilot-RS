@@ -68,6 +68,26 @@ pub trait MediaRecognizer: Send + Sync + std::fmt::Debug {
         Box::pin(async { Ok(None) })
     }
 
+    /// `MediaChain().recognize_media(meta=…, mtype=…, media_source=…, media_id=…, episode_group=…)`：带元数据的
+    /// 显式身份识别（未给剧集组时取元数据的，元数据可能被识别模块改写）；默认忽略元数据，按
+    /// [`Self::recognize_media`] 识别。
+    fn recognize_media_with_meta<'a>(
+        &'a self,
+        meta: &'a mut MetaInfo,
+        mtype: Option<MediaType>,
+        media_source: &'a str,
+        media_id: &'a str,
+        episode_group: Option<&'a str>,
+    ) -> BoxFuture<'a, Result<Option<MediaInfo>, String>> {
+        let episode_group = episode_group
+            .map(str::to_owned)
+            .or_else(|| meta.episode_group.clone());
+        Box::pin(async move {
+            self.recognize_media(mtype, media_source, media_id, episode_group.as_deref())
+                .await
+        })
+    }
+
     /// `MediaChain().recognize_media(mtype=…, media_source=…, media_id=…, episode_group=…)`：整理工作流按
     /// 显式身份或下载记录身份识别；默认没有结果。
     fn recognize_media<'a>(
@@ -182,6 +202,32 @@ impl MediaRecognizer for ChainRecognizer {
             self.chain
                 .recognize_media(
                     None,
+                    RecognizeRequest {
+                        mtype,
+                        media_source: Some(media_source),
+                        media_id: Some(media_id),
+                        episode_group,
+                        flavor: ChainFlavor::Media,
+                        ..RecognizeRequest::default()
+                    },
+                )
+                .await
+                .map_err(|e| e.to_string())
+        })
+    }
+
+    fn recognize_media_with_meta<'a>(
+        &'a self,
+        meta: &'a mut MetaInfo,
+        mtype: Option<MediaType>,
+        media_source: &'a str,
+        media_id: &'a str,
+        episode_group: Option<&'a str>,
+    ) -> BoxFuture<'a, Result<Option<MediaInfo>, String>> {
+        Box::pin(async move {
+            self.chain
+                .recognize_media(
+                    Some(meta),
                     RecognizeRequest {
                         mtype,
                         media_source: Some(media_source),
