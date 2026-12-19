@@ -5,6 +5,7 @@
 //! - [`organization`]：已有任务的识别、归类与 qBittorrent 根目录重命名；
 //! - [`history`]：下载历史读取端口；
 //! - [`submission`]：单个下载提交链（`download_single`）与下载三主题的 Outbox 处理器（工单 #56）；
+//! - [`pending`]：待确认下载的查询、清理与核对（按哈希复核、转正结算、过期释放；工单 #57）；
 //! - [`records`]：下载待确认与失败记录的规则（键、指纹、冷却时间、载荷序列化与还原），以及下载成功结算
 //!   的原子写入（历史、文件与 `download.added*` 三个 Outbox 主题同事务）。仓储本身在
 //!   [`mp_history::download_pending`] 与 [`mp_history::download_failure`]。
@@ -15,6 +16,7 @@
 pub mod history;
 pub mod locks;
 pub mod organization;
+pub mod pending;
 pub mod records;
 pub mod runtime;
 pub mod submission;
@@ -26,4 +28,5 @@ pub use locks::{DOWNLOADER_TASK_LOCKS, KeyedLocks};
 pub use organization::{
     ClassifyRequest, OrganizeError, RecognizeQuery, SourceRecognizer, organize_existing_source,
 };
+pub use pending::{ConfirmedPendingDownload, PendingReconciliationResult};
 pub use runtime::DownloaderRuntime;

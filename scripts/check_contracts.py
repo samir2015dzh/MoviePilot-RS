@@ -743,6 +743,42 @@ def _check_download_add() -> list[str]:
     return errors
 
 
+def _check_download_pending() -> list[str]:
+    """download_pending/：reconcile.json 存在，画像数、调用数与模拟服务请求数与 meta 一致，每次调用都有结果，
+    每组场景都有种子行、表、即时投递、模拟服务请求与等待记录，并只用固定测试凭据。"""
+    errors: list[str] = []
+    base = ROOT / "download_pending"
+    if not base.is_dir():
+        return errors
+    path = base / "reconcile.json"
+    if not path.is_file():
+        return ["缺少 contracts/download_pending/reconcile.json"]
+    document = json.loads(path.read_text(encoding="utf-8"))
+    meta = document.get("meta") or {}
+    profiles = document.get("profiles") or []
+    if not profiles or meta.get("profiles") != len(profiles):
+        errors.append("download_pending/reconcile.json 的 meta.profiles 与画像数不符")
+    scenarios = [scenario for profile in profiles for scenario in profile.get("scenarios") or []]
+    results = [item for scenario in scenarios for item in scenario.get("results") or []]
+    if meta.get("calls") != len(results):
+        errors.append("download_pending/reconcile.json 的 meta.calls 与调用数不符")
+    if meta.get("qbittorrent_requests") != sum(len(scenario.get("qbittorrent") or []) for scenario in scenarios):
+        errors.append("download_pending/reconcile.json 的 meta.qbittorrent_requests 与模拟服务请求数不符")
+    if any(not {"call", "result"} <= item.keys() for item in results):
+        errors.append("download_pending/reconcile.json 有缺少结果的调用")
+    tables = {"downloadhistory", "downloadfiles", "downloadfailure", "downloadpending", "outboxmessage"}
+    for scenario in scenarios:
+        if not {"seed", "tables", "published", "qbittorrent", "sleeps"} <= scenario.keys():
+            errors.append(f"download_pending/reconcile.json 中 {scenario.get('name')} 缺少种子、表、投递、模拟服务请求或等待记录")
+        elif set(scenario["tables"]) != tables:
+            errors.append(f"download_pending/reconcile.json 中 {scenario.get('name')} 的表不完整")
+    if not {"fixed_now", "timezone", "occurrence", "downloaders"} <= document.keys():
+        errors.append("download_pending/reconcile.json 缺少固定时间、时区、事实标识或下载器配置")
+    if (meta.get("normalization") or {}).get("credentials") != {"username": "admin", "password": "test-password"}:
+        errors.append("download_pending/reconcile.json 未记录固定测试凭据")
+    return errors
+
+
 def _check_download_submit() -> list[str]:
     """download_submit/：module.json 存在，场景数、请求数与 meta 一致，三个画像齐全，每步有结果或异常，每个场景都有
     请求、临时标签与等待记录，并只用固定测试凭据。"""
@@ -1345,6 +1381,7 @@ def main() -> int:
     errors.extend(_check_download_tasks())
     errors.extend(_check_download_submit())
     errors.extend(_check_download_add())
+    errors.extend(_check_download_pending())
     errors.extend(_check_coverage())
 
     revision_file = ROOT / "schema" / "baseline.revision"

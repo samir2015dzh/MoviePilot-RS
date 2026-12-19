@@ -743,6 +743,46 @@ pub fn restore_torrent(record: &DownloadPendingSnapshot) -> RestoredTorrent {
     }
 }
 
+/// 还原通知渠道（Python `_restore_channel`，`NotificationChannel(str(raw))`）：内置渠道或
+/// `platform:` 命名空间扩展值原样返回，假值或无效值为 `None`。
+#[must_use]
+pub fn restore_channel(raw: Option<&Value>) -> Option<String> {
+    if !truthy(raw) {
+        return None;
+    }
+    let text = py_text(raw.unwrap_or(&Value::Null));
+    let builtin = matches!(
+        text.as_str(),
+        "微信" | "微信ClawBot" | "Telegram" | "Web" | "WebAgent"
+    );
+    (builtin || is_platform_channel(&text)).then_some(text)
+}
+
+/// `re.fullmatch(r"platform:[a-z][a-z0-9._-]{0,54}", value)`。
+fn is_platform_channel(text: &str) -> bool {
+    let Some(rest) = text.strip_prefix("platform:") else {
+        return false;
+    };
+    let mut chars = rest.chars();
+    let Some(first) = chars.next() else {
+        return false;
+    };
+    first.is_ascii_lowercase()
+        && rest.len() <= 55
+        && chars
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || matches!(c, '.' | '_' | '-'))
+}
+
+/// 快照里的整数列表（Python `[int(item) for item in raw if isinstance(item, int) and not
+/// isinstance(item, bool)]`）；不是列表时为 `None`。
+#[must_use]
+pub fn strict_int_list(raw: Option<&Value>) -> Option<Vec<i64>> {
+    match raw {
+        Some(Value::Array(items)) => Some(items.iter().filter_map(strict_int).collect()),
+        _ => None,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

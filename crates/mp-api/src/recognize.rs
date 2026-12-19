@@ -357,6 +357,7 @@ impl ParseConfig {
         ParseOptions::from_input(ParseOptionsInput {
             global_custom_words: strings(&self.custom_identifiers),
             media_exts: Some(media_exts),
+            video_exts: Some(settings.rmt_mediaext.clone()),
             custom_release_groups: release_groups,
             customization_patterns: customization,
             content_variant_rules,

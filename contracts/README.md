@@ -11,7 +11,7 @@ Rust 版的验收基准：接口、识别与过滤结果、数据库结构都要
 `scripts/export_zhconv_contract.py`、`recognition/` 由本仓 `scripts/export_recognition_contract.py`、`storage/` 由本仓
 `scripts/export_storage_contract.py`、`naming/` 由本仓 `scripts/export_naming_contract.py`、`classification/` 由本仓
 `scripts/export_classification_contract.py`、`scraping/` 由本仓 `scripts/export_scraping_contract.py`、`history/` 由本仓
-`scripts/export_history_contract.py`、`transfer/` 由本仓 `scripts/export_transfer_planning_contract.py`、`transfer_execution/` 由本仓 `scripts/export_transfer_execution_contract.py`、`monitor/` 由本仓 `scripts/export_monitor_contract.py`、`transfer_followup/` 由本仓 `scripts/export_transfer_followup_contract.py`、`transfer_workflow/` 由本仓 `scripts/export_transfer_workflow_contract.py`、`transfer_api/` 由本仓 `scripts/export_transfer_api_contract.py`、`torrent/` 由本仓 `scripts/export_torrent_contract.py`、`download_records/` 由本仓 `scripts/export_download_records_contract.py`、`download_tasks/` 由本仓 `scripts/export_download_tasks_contract.py`、`download_submit/` 由本仓 `scripts/export_download_submit_contract.py`、`download_add/` 由本仓 `scripts/export_download_add_contract.py` 在 Python 仓环境中运行生成，
+`scripts/export_history_contract.py`、`transfer/` 由本仓 `scripts/export_transfer_planning_contract.py`、`transfer_execution/` 由本仓 `scripts/export_transfer_execution_contract.py`、`monitor/` 由本仓 `scripts/export_monitor_contract.py`、`transfer_followup/` 由本仓 `scripts/export_transfer_followup_contract.py`、`transfer_workflow/` 由本仓 `scripts/export_transfer_workflow_contract.py`、`transfer_api/` 由本仓 `scripts/export_transfer_api_contract.py`、`torrent/` 由本仓 `scripts/export_torrent_contract.py`、`download_records/` 由本仓 `scripts/export_download_records_contract.py`、`download_tasks/` 由本仓 `scripts/export_download_tasks_contract.py`、`download_submit/` 由本仓 `scripts/export_download_submit_contract.py`、`download_add/` 由本仓 `scripts/export_download_add_contract.py`、`download_pending/` 由本仓 `scripts/export_download_pending_contract.py` 在 Python 仓环境中运行生成，
 其余由 Python 仓的 `scripts/rewrite/` 生成。
 Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目录内的 JSON 必须来自同一提交（`scripts/check_contracts.py` 校验）。
 
@@ -89,6 +89,7 @@ Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目
 | `download_tasks/api.json` | `/api/v1/download/*` 8 个接口与 `GET /dashboard/downloader` 在 qBittorrent 4.x、5.0、5.2 三个模拟 WebUI 画像上各 6 组场景（共 213 个请求，模拟服务收到 252 个请求）：任务列表（按下载器、普通用户只看自己的、分页）、可用下载器与下载路径、启停与删除、高级修改（标签与动作、限速、Tracker、分类、保存路径校验、请求体校验）、识别归类的错误分支、预览（自动识别、手动身份与剧集组、手动目标与分类、单文件任务）与执行（改根目录名并迁移保存路径、预览结果变化后拒绝），下载器仪表盘统计；记录状态码、响应体、识别调用、每组的下载记录与模拟服务往来报文 | 本仓 `export_download_tasks_contract.py` | 4a7a361 |
 | `download_submit/module.json` | `QbittorrentModule.download` 与 `confirm_pending_download` 在 qBittorrent 4.x、5.0、5.2 三个模拟 WebUI 画像上各 37 组场景（共 111 组、1743 个模拟服务请求；5.2 的添加响应带新任务 ID，旧版为 `Ok.`）：新任务（响应 ID、临时标签轮询、按哈希兜底定位、静默去重）、整包与选集（目标集缺失、取元数据等待与超时、暂停或启动未确认、优先级设置失败、移除失败）、添加失败转已有任务、已有任务受理（原样复用、追加选集、追加未确认、目标被取消、暂停拒绝、手动指定恢复、错误态、“已整理”与多个系统种子标签刷新）、内容为空或无法读取、无实例、读取内容布局失败；待确认核对的未找到、查询失败、整包确认、暂停任务补选集、已确认选集的暂停任务、状态未知、已有任务受理与拒绝；记录每步结果（或异常类名）、临时标签、模拟服务往来报文与等待秒数 | 本仓 `export_download_submit_contract.py` | 4a7a361 |
 | `download_add/api.json` | `POST /download/` 与 `POST /download/add` 经真实下载链（`download_single`）与真实 `QbittorrentModule`，在 qBittorrent 4.x、5.0、5.2 三个模拟 WebUI 画像上各 18 组场景（共 126 个请求，模拟服务收到 639 个请求）：请求体校验（缺失、非对象、类型错误、媒体身份成对与零值、旧 `source` 键、空值参数）、未识别与确认继续、显式身份（大小写别名、带空白编号）、含媒体信息下载、保存路径别名与非法路径、无下载目录、磁力链接、种子获取失败与无效地址记忆、登录页内容、指定下载器不存在、添加被拒、已有任务复用与暂停、待确认、查询失败；记录状态码、响应体、识别调用、通知与系统消息、每组的下载记录、文件、失败、待确认与 Outbox 表、`DownloadAdded` 即时投递、站点请求、模拟服务往来报文、等待与临时标签 | 本仓 `export_download_add_contract.py` | 5e9c74d |
+| `download_pending/reconcile.json` | 待确认下载的查询、清理与核对经真实下载链（`list_pending_downloads`、`clear_pending_downloads_for_media`、`reconcile_pending_downloads`）与真实 `QbittorrentModule`，在 qBittorrent 4.x、5.0、5.2 三个模拟 WebUI 画像上各 14 组场景（共 111 次调用，模拟服务收到 285 个请求）：没有记录、整包转正（默认下载器、订阅主键过滤）、电影转正、暂停任务补选集转正与目标集缺失被拒、保护期内未找到（续记核对时间）、过期与恰到截止时刻释放、查询失败与下载器不存在时保留、同一下载器在提交后已写历史的幂等转正（大写哈希、更早历史与其他下载器的历史不算）、没有哈希的记录、按目标键与订阅过滤及按媒体清理、两个线程同时核对只转正一次；记录每次调用结果（已确认记录的上下文 `to_dict()`）、每组的下载记录、文件、失败、待确认与 Outbox 表、`DownloadAdded` 即时投递、模拟服务往来报文与等待 | 本仓 `export_download_pending_contract.py` | 5e9c74d |
 | `monitor/units.json` | 目录监控纯规则 180 项：常量 33、默认配置 8、快照对比 19 与轮询间隔 12、快照保存 14（游标、固定游标、保存文本）/读取 15（别名回退、损坏内容）/重置 4、重扫轮次解析 16、默认过滤 26、候选路径 4 组、蓝光路径 11、目录媒体类型 4、下载目录与存储身份 3、优化建议 4、监控模式决策 7 | 本仓 `export_monitor_contract.py` | 4a7a361 |
 | `monitor/dispatcher.json` | `TransferDispatcher` 9 个场景、72 步：去重（TTL 与 LRU 淘汰）、临时文件与扩展名过滤、蓝光原盘折叠与临时文件检查、历史查重闸、整理异常与读取失败登记重试、重试上限放弃与队列上限、配置热更新；替身记录历史查询、整理提交与 `fsproxy` 调用 | 同上 | 4a7a361 |
 | `monitor/poller.json` | `RemotePoller` 5 个场景、29 步：首轮基线、增量新增/修改、首轮部分失败、部分失败固定游标、基线读取失败、连续失败告警与恢复、强制全量扫描与基线合并；记录快照调用参数与保存文本 | 同上 | 4a7a361 |
@@ -225,6 +226,11 @@ c67684a 与 00a69a6 之间只加了结构基线脚本、一个清理迁移和 `M
   `occurrence`；站点协议端口分发到索引器模块的协议解释，站点表为空，种子 HTTP 端口同生产组合根。识别替身按来源与编号返回固定结果、
   按元数据识别为空、跨来源投影无结果、媒体补全原样返回；链式事件没有处理器，`DownloadAdded` 的即时投递只记录事件键。
   每组场景前清空五张表与种子缓存目录（无效地址记忆不清空，两边按相同顺序累积）。Rust 回放在 `crates/mp-api/tests/download_add_http.rs`。
+- **待确认核对**（`download_pending/`）：`reconcile.json` 在一次性 PostgreSQL 上生成，下载链、下载器、模拟服务、固定时间与事实标识同
+  `download_add/`（没有下载目录与识别调用）。每组场景前清空五张表，再按 `seed` 插入待确认与下载历史行：插入语句是
+  `INSERT INTO 表 (列…) SELECT 列… FROM json_populate_record(NULL::表, 行)`，两边相同；载荷形状取自 `download_add/` 的待确认场景。
+  `concurrent` 场景两个线程（Rust 为两个任务）同时调用核对，只比较各自转正条数排序后的结果，两边模拟服务收到的请求序列相同
+  （只有持锁的一方访问下载器）。Rust 回放在 `crates/mp-api/tests/download_pending.rs`。
 - **目录监控**（`monitor/`）：时钟全部固定（单调时钟、墙钟与去重缓存时钟分开），临时根目录写成 `<root>`。Python 的变化集合与重扫队列
   依赖 `set` 迭代顺序，契约只比较按路径排序后的重扫队列；门面场景让重试驱动先等同一轮的其他恢复动作结束（最多 0.3 秒），固定并发
   恢复动作的执行顺序（Rust 回放用 `MonitorTiming::pending_settle` 做同样的事，恢复超时放宽到 2 秒）。快照保存文本保留条目键顺序，
@@ -458,6 +464,14 @@ qBittorrent 提交编排契约（不需要数据库）：
 /path/to/MoviePilot/.venv/bin/python scripts/export_download_add_contract.py \
   --python-repo /path/to/MoviePilot --output-dir contracts/download_add \
   --pg-url postgresql://postgres@HOST:5432/postgres --pg-prefix t56
+```
+
+待确认核对契约（同上）：
+
+```bash
+/path/to/MoviePilot/.venv/bin/python scripts/export_download_pending_contract.py \
+  --python-repo /path/to/MoviePilot --output-dir contracts/download_pending \
+  --pg-url postgresql://postgres@HOST:5432/postgres --pg-prefix t57
 ```
 
 `docs/api-coverage.json`（Rust 版已实现接口清单）不在本目录：它由 `crates/mp-api/tests/readonly_http.rs`

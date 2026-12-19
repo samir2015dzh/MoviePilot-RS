@@ -41,6 +41,9 @@ pub struct ParseOptionsInput {
     pub global_custom_words: Vec<String>,
     /// 允许判定为文件的扩展名列表（带点，忽略大小写）；`None` 使用 [`DEFAULT_MEDIA_EXTS`]。
     pub media_exts: Option<Vec<String>>,
+    /// 视频扩展名（`RMT_MEDIAEXT`，下载器选集用）；`None` 时与 `media_exts` 相同。`media_exts` 还含字幕与音轨
+    /// 后缀（标题识别用），选集只认视频。
+    pub video_exts: Option<Vec<String>>,
     /// 额外自定义发布组正则片段列表；始终拼接在内置制作组之后。
     pub custom_release_groups: Vec<String>,
     /// 自定义占位符模式列表（按规则自动去重规范化）。
@@ -60,6 +63,8 @@ pub struct ParseOptions {
     pub(crate) default_words: Arc<PreparedWords>,
     /// 小写带点扩展名集合。
     pub(crate) media_exts: HashSet<String>,
+    /// 视频扩展名（小写带点，字典序）；`None` 时选集用 `media_exts`。
+    pub(crate) video_exts: Option<Vec<String>>,
     /// 编译后的发布组匹配正则。
     pub(crate) release_group_regex: Option<Regex>,
     /// 编译后的自定义占位符匹配正则。
@@ -93,6 +98,7 @@ impl std::fmt::Debug for ParseOptions {
 struct ParseOptionsKey {
     global_custom_words: Vec<String>,
     media_exts: Vec<String>,
+    video_exts: Option<Vec<String>>,
     release_groups_pattern: String,
     customization_patterns: Vec<String>,
     content_variant_rules: Vec<String>,
@@ -121,6 +127,7 @@ impl ParseOptions {
             global_custom_words: Vec::new(),
             default_words: Arc::new(PreparedWords::new(&[])),
             media_exts: HashSet::new(),
+            video_exts: None,
             release_group_regex: None,
             customization_regex: None,
             content_variant_rules: Arc::new(PreparedVariantRules::new(&[])),
@@ -142,6 +149,15 @@ impl ParseOptions {
                 .map(|&ext| ext.to_string())
                 .collect(),
         };
+        let video_exts: Option<Vec<String>> = input.video_exts.map(|exts| {
+            let mut exts: Vec<String> = exts
+                .into_iter()
+                .map(|ext| ext.to_ascii_lowercase())
+                .collect();
+            exts.sort();
+            exts.dedup();
+            exts
+        });
         let release_groups_pattern = if input.custom_release_groups.is_empty() {
             build_release_groups_pattern(None)
         } else {
@@ -161,6 +177,7 @@ impl ParseOptions {
         let cache_key = ParseOptionsKey {
             global_custom_words: global_custom_words.clone(),
             media_exts: media_exts_vec.clone(),
+            video_exts: video_exts.clone(),
             release_groups_pattern: release_groups_pattern.clone(),
             customization_patterns: customization_patterns.clone(),
             content_variant_rules: input.content_variant_rules.clone(),
@@ -178,6 +195,7 @@ impl ParseOptions {
             default_words: PreparedWords::cached(&global_custom_words),
             global_custom_words,
             media_exts: media_exts_vec.into_iter().collect(),
+            video_exts,
             release_group_regex: compile_release_group_regex(&release_groups_pattern),
             customization_regex: compile_customization_regex(&customization_patterns),
             content_variant_rules: Arc::new(PreparedVariantRules::new(
@@ -189,9 +207,13 @@ impl ParseOptions {
         built
     }
 
-    /// 视频扩展名（小写带点，按字典序；来自 `RMT_MEDIAEXT`，未配置时为内置默认值）。
+    /// 视频扩展名（小写带点，按字典序；来自 `RMT_MEDIAEXT`）：给了 `video_exts` 时用它，否则用识别扩展名
+    /// （未配置时为内置默认值）。
     #[must_use]
     pub fn media_extensions(&self) -> Vec<String> {
+        if let Some(video) = &self.video_exts {
+            return video.clone();
+        }
         let mut exts: Vec<String> = self.media_exts.iter().cloned().collect();
         exts.sort();
         exts
