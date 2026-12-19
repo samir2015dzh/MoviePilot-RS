@@ -705,6 +705,44 @@ def _check_download_tasks() -> list[str]:
     return errors
 
 
+def _check_download_add() -> list[str]:
+    """download_add/：api.json 存在，画像数、请求数与模拟服务请求数与 meta 一致，每个请求都有响应、识别与消息记录，
+    每组场景都有表、即时投递、站点请求、模拟服务请求、等待与临时标签记录，并只用固定测试凭据。"""
+    errors: list[str] = []
+    base = ROOT / "download_add"
+    if not base.is_dir():
+        return errors
+    path = base / "api.json"
+    if not path.is_file():
+        return ["缺少 contracts/download_add/api.json"]
+    api = json.loads(path.read_text(encoding="utf-8"))
+    meta = api.get("meta") or {}
+    profiles = api.get("profiles") or []
+    if not profiles or meta.get("profiles") != len(profiles):
+        errors.append("download_add/api.json 的 meta.profiles 与画像数不符")
+    scenarios = [scenario for profile in profiles for scenario in profile.get("scenarios") or []]
+    exchanges = [exchange for scenario in scenarios for exchange in scenario.get("exchanges") or []]
+    if meta.get("exchanges") != len(exchanges):
+        errors.append("download_add/api.json 的 meta.exchanges 与请求数不符")
+    if meta.get("qbittorrent_requests") != sum(len(scenario.get("qbittorrent") or []) for scenario in scenarios):
+        errors.append("download_add/api.json 的 meta.qbittorrent_requests 与模拟服务请求数不符")
+    for exchange in exchanges:
+        if not {"request", "response", "recognize_calls", "messages"} <= exchange.keys():
+            errors.append(f"download_add/api.json 有缺少响应或记录的请求：{exchange.get('request')}")
+            break
+    tables = {"downloadhistory", "downloadfiles", "downloadfailure", "downloadpending", "outboxmessage"}
+    for scenario in scenarios:
+        if not {"tables", "published", "site_requests", "qbittorrent", "sleeps", "tags"} <= scenario.keys():
+            errors.append(f"download_add/api.json 中 {scenario.get('name')} 缺少表、投递、站点请求、模拟服务请求、等待或标签记录")
+        elif set(scenario["tables"]) != tables:
+            errors.append(f"download_add/api.json 中 {scenario.get('name')} 的表不完整")
+    if not {"fixed_now", "timezone", "occurrence", "served", "recognized"} <= api.keys():
+        errors.append("download_add/api.json 缺少固定时间、时区、事实标识、种子或识别结果")
+    if (meta.get("normalization") or {}).get("credentials") != {"username": "admin", "password": "test-password"}:
+        errors.append("download_add/api.json 未记录固定测试凭据")
+    return errors
+
+
 def _check_download_submit() -> list[str]:
     """download_submit/：module.json 存在，场景数、请求数与 meta 一致，三个画像齐全，每步有结果或异常，每个场景都有
     请求、临时标签与等待记录，并只用固定测试凭据。"""
@@ -1306,6 +1344,7 @@ def main() -> int:
     errors.extend(_check_transfer_api())
     errors.extend(_check_download_tasks())
     errors.extend(_check_download_submit())
+    errors.extend(_check_download_add())
     errors.extend(_check_coverage())
 
     revision_file = ROOT / "schema" / "baseline.revision"

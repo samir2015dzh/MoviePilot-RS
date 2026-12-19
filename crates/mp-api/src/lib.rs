@@ -58,6 +58,7 @@
 //! | `GET /github/auth/status` | 超管 | 令牌脱敏状态，不联网 |
 //! | `/history/download`、`/history/transfer`、`/history/empty/transfer` 等 10 个接口 | 见 [`routes::history`] | 下载与整理历史（#45），经 `mp-history` |
 //! | `/download/` 等 8 个接口 | 见 [`routes::download`] | 下载任务管理（#52），经 [`AppState::downloader`] 的 `mp-download` 下载器运行时 |
+//! | `POST /download/`、`POST /download/add` | 用户 | 手动添加下载（#56，见 [`routes::download_submit`]），经 [`AppState::download_submitter`] 的 `mp-download` 单个下载提交链 |
 //! | `GET /transfer/ai-queue`、`POST /transfer/ai-queue/{history_id}/{claim,resolve}` | 管理 | 整理失败 AI 队列（#48，见 [`routes::transfer_ai_queue`]），经 `mp-transfer-followup` |
 //! | 插件、订阅、站点与整理队列 | 见 [`routes::placeholder`] | 子系统未移植，返回“未配置”时的空结果 |
 //!
@@ -122,6 +123,7 @@
 
 pub mod catalog;
 pub mod classification;
+pub mod download_submit;
 pub mod extract;
 pub mod json;
 pub mod proxy;
@@ -182,6 +184,7 @@ pub struct AppState {
     transfer_ai_queue: Arc<OnceLock<Arc<mp_transfer_followup::TransferAiQueueService>>>,
     transfer_flow: Arc<OnceLock<Arc<mp_transfer_flow::TransferFlow>>>,
     downloader: Arc<tokio::sync::OnceCell<mp_download::DownloaderRuntime>>,
+    download_submitter: Arc<tokio::sync::OnceCell<Arc<mp_download::submission::DownloadSubmitter>>>,
     api_prefix: Arc<str>,
     proxies: Arc<proxy::TrustedHosts>,
 }
@@ -203,6 +206,7 @@ impl AppState {
             transfer_ai_queue: Arc::new(OnceLock::new()),
             transfer_flow: Arc::new(OnceLock::new()),
             downloader: Arc::new(tokio::sync::OnceCell::new()),
+            download_submitter: Arc::new(tokio::sync::OnceCell::new()),
             api_prefix: Arc::from(api_prefix.trim_end_matches('/')),
             proxies: Arc::new(proxy::TrustedHosts::from_env()),
         }
@@ -393,6 +397,30 @@ impl AppState {
                     )
                     .await,
                 )
+            })
+            .await
+            .cloned()
+    }
+
+    /// 注入单个下载提交服务（只生效一次）；正式服务在启动时以 [`download_submit::compose`] 组合并接入事件总线，
+    /// 契约回放注入固定时钟与记录消息的端口。
+    pub fn set_download_submitter(
+        &self,
+        submitter: Arc<mp_download::submission::DownloadSubmitter>,
+    ) {
+        let _ = self.download_submitter.set(submitter);
+    }
+
+    /// 单个下载提交服务。尚未注入时按默认部件组合一次（系统时钟、日志消息、不经事件总线）。
+    pub async fn download_submitter(
+        &self,
+        service: &Arc<AuthService>,
+    ) -> Result<Arc<mp_download::submission::DownloadSubmitter>, ApiError> {
+        self.download_submitter
+            .get_or_try_init(|| async {
+                download_submit::compose(self, service, download_submit::ComposeOptions::default())
+                    .await
+                    .map(Arc::new)
             })
             .await
             .cloned()

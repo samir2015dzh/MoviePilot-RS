@@ -70,6 +70,51 @@ fn scheduler_job_entry(downloader: mp_download::DownloaderRuntime) -> CatalogEnt
     )
 }
 
+/// Outbox 处理器：整理结果父主题与 webhook 投递（#48）、下载添加三主题（#56）。
+fn outbox_handlers(
+    db: &mp_db::PgPool,
+    bus: &EventBus,
+    settings_handle: &Arc<RwLock<mp_config::Settings>>,
+    clock: &Arc<dyn Clock>,
+) -> HandlerRegistry {
+    let transfer_outbox = mp_transfer_followup::TransferOutboxHandlers::new(
+        Arc::new(OutboxStore::new(db.clone())),
+        Arc::new(bus.clone()),
+        mp_transfer_followup::outbox::webhook_config_from(Arc::clone(settings_handle)),
+        Arc::new(mp_outbox::HttpWebhookTransport),
+        clock.clone(),
+    );
+    let download_outbox = mp_download::submission::DownloadOutboxHandlers::new(
+        Arc::new(OutboxStore::new(db.clone())),
+        mp_download::submission::outbox::bus_handler_ids(bus.clone()),
+        Arc::new(mp_download::submission::LogMessenger),
+        clock.clone(),
+    );
+    download_outbox.register(transfer_outbox.register(HandlerRegistry::new()))
+}
+
+/// 组合单个下载提交链并注入接口状态。
+async fn assemble_submitter(
+    state: &mp_api::AppState,
+    auth: &Arc<mp_auth::service::AuthService>,
+    bus: &EventBus,
+    clock: &Arc<dyn Clock>,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let submitter = mp_api::download_submit::compose(
+        state,
+        auth,
+        mp_api::download_submit::ComposeOptions {
+            clock: clock.clone(),
+            bus: Some(bus.clone()),
+            ..mp_api::download_submit::ComposeOptions::default()
+        },
+    )
+    .await
+    .map_err(|error| format!("组合下载提交链失败：{error:?}"))?;
+    state.set_download_submitter(Arc::new(submitter));
+    Ok(())
+}
+
 fn main() -> ExitCode {
     if std::env::args_os().nth(1).as_deref() == Some(OsStr::new("fsworker")) {
         // 标准输出是协议通道，不能写日志；管道断开即退出。
@@ -163,23 +208,19 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     let downloader = assemble_downloader(&db, &settings_handle, &state, &auth).await?;
 
     // 运行时基础：事件总线、Outbox 恢复与定时服务。Outbox 派发器只认领有处理器的主题：目前登记
-    // 整理结果父主题（`transfer.*`，展开事件处理器子投递与失败 webhook）和 `webhook.delivery`（#48），
+    // 整理结果父主题（`transfer.*`，展开事件处理器子投递与失败 webhook）、`webhook.delivery`（#48）
+    // 和下载添加三主题（`download.added*`，#56：展开事件处理器、发送通知、校验下载后处理快照），
     // 其余主题留给后续工单，不会动 Python 版留下的其他待处理消息。
     let clock: Arc<dyn Clock> = Arc::new(SystemClock);
     let bus = EventBus::new();
     bus.start();
-    let transfer_outbox = mp_transfer_followup::TransferOutboxHandlers::new(
-        Arc::new(OutboxStore::new(db.clone())),
-        Arc::new(bus.clone()),
-        mp_transfer_followup::outbox::webhook_config_from(Arc::clone(&settings_handle)),
-        Arc::new(mp_outbox::HttpWebhookTransport),
-        clock.clone(),
-    );
     let outbox = OutboxRecovery::new(OutboxDispatcher::new(
         OutboxStore::new(db.clone()),
-        transfer_outbox.register(HandlerRegistry::new()),
+        outbox_handlers(&db, &bus, &settings_handle, &clock),
         clock.clone(),
     ));
+    // 单个下载提交链（#56）：`DownloadAdded` 提交后立即投递到事件总线。
+    assemble_submitter(&state, &auth, &bus, &clock).await?;
     let scheduler = Scheduler::new(scheduler_config, clock, ProgressStore::new());
     scheduler.set_event_bus(Some(bus.clone()));
     let jobs = [outbox.catalog_entry(), scheduler_job_entry(downloader)];

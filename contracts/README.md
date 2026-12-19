@@ -11,7 +11,7 @@ Rust 版的验收基准：接口、识别与过滤结果、数据库结构都要
 `scripts/export_zhconv_contract.py`、`recognition/` 由本仓 `scripts/export_recognition_contract.py`、`storage/` 由本仓
 `scripts/export_storage_contract.py`、`naming/` 由本仓 `scripts/export_naming_contract.py`、`classification/` 由本仓
 `scripts/export_classification_contract.py`、`scraping/` 由本仓 `scripts/export_scraping_contract.py`、`history/` 由本仓
-`scripts/export_history_contract.py`、`transfer/` 由本仓 `scripts/export_transfer_planning_contract.py`、`transfer_execution/` 由本仓 `scripts/export_transfer_execution_contract.py`、`monitor/` 由本仓 `scripts/export_monitor_contract.py`、`transfer_followup/` 由本仓 `scripts/export_transfer_followup_contract.py`、`transfer_workflow/` 由本仓 `scripts/export_transfer_workflow_contract.py`、`transfer_api/` 由本仓 `scripts/export_transfer_api_contract.py`、`torrent/` 由本仓 `scripts/export_torrent_contract.py`、`download_records/` 由本仓 `scripts/export_download_records_contract.py`、`download_tasks/` 由本仓 `scripts/export_download_tasks_contract.py`、`download_submit/` 由本仓 `scripts/export_download_submit_contract.py` 在 Python 仓环境中运行生成，
+`scripts/export_history_contract.py`、`transfer/` 由本仓 `scripts/export_transfer_planning_contract.py`、`transfer_execution/` 由本仓 `scripts/export_transfer_execution_contract.py`、`monitor/` 由本仓 `scripts/export_monitor_contract.py`、`transfer_followup/` 由本仓 `scripts/export_transfer_followup_contract.py`、`transfer_workflow/` 由本仓 `scripts/export_transfer_workflow_contract.py`、`transfer_api/` 由本仓 `scripts/export_transfer_api_contract.py`、`torrent/` 由本仓 `scripts/export_torrent_contract.py`、`download_records/` 由本仓 `scripts/export_download_records_contract.py`、`download_tasks/` 由本仓 `scripts/export_download_tasks_contract.py`、`download_submit/` 由本仓 `scripts/export_download_submit_contract.py`、`download_add/` 由本仓 `scripts/export_download_add_contract.py` 在 Python 仓环境中运行生成，
 其余由 Python 仓的 `scripts/rewrite/` 生成。
 Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目录内的 JSON 必须来自同一提交（`scripts/check_contracts.py` 校验）。
 
@@ -88,6 +88,7 @@ Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目
 | `download_records/outbox.json` | 下载成功结算 5 个场景：真实 `TransactionalChainDurableEventWriter.download_added` 在一次性库上写下载历史、文件明细与 `download.added`、`download.added.notification`、`download.added.module` 三条 Outbox 意图并立即投递插件事件（成功、未确认、抛错）与意图键冲突整体回滚；记录结果、发布的事件与三张表快照 | 同上 | 4a7a361 |
 | `download_tasks/api.json` | `/api/v1/download/*` 8 个接口与 `GET /dashboard/downloader` 在 qBittorrent 4.x、5.0、5.2 三个模拟 WebUI 画像上各 6 组场景（共 213 个请求，模拟服务收到 252 个请求）：任务列表（按下载器、普通用户只看自己的、分页）、可用下载器与下载路径、启停与删除、高级修改（标签与动作、限速、Tracker、分类、保存路径校验、请求体校验）、识别归类的错误分支、预览（自动识别、手动身份与剧集组、手动目标与分类、单文件任务）与执行（改根目录名并迁移保存路径、预览结果变化后拒绝），下载器仪表盘统计；记录状态码、响应体、识别调用、每组的下载记录与模拟服务往来报文 | 本仓 `export_download_tasks_contract.py` | 4a7a361 |
 | `download_submit/module.json` | `QbittorrentModule.download` 与 `confirm_pending_download` 在 qBittorrent 4.x、5.0、5.2 三个模拟 WebUI 画像上各 37 组场景（共 111 组、1743 个模拟服务请求；5.2 的添加响应带新任务 ID，旧版为 `Ok.`）：新任务（响应 ID、临时标签轮询、按哈希兜底定位、静默去重）、整包与选集（目标集缺失、取元数据等待与超时、暂停或启动未确认、优先级设置失败、移除失败）、添加失败转已有任务、已有任务受理（原样复用、追加选集、追加未确认、目标被取消、暂停拒绝、手动指定恢复、错误态、“已整理”与多个系统种子标签刷新）、内容为空或无法读取、无实例、读取内容布局失败；待确认核对的未找到、查询失败、整包确认、暂停任务补选集、已确认选集的暂停任务、状态未知、已有任务受理与拒绝；记录每步结果（或异常类名）、临时标签、模拟服务往来报文与等待秒数 | 本仓 `export_download_submit_contract.py` | 4a7a361 |
+| `download_add/api.json` | `POST /download/` 与 `POST /download/add` 经真实下载链（`download_single`）与真实 `QbittorrentModule`，在 qBittorrent 4.x、5.0、5.2 三个模拟 WebUI 画像上各 18 组场景（共 126 个请求，模拟服务收到 639 个请求）：请求体校验（缺失、非对象、类型错误、媒体身份成对与零值、旧 `source` 键、空值参数）、未识别与确认继续、显式身份（大小写别名、带空白编号）、含媒体信息下载、保存路径别名与非法路径、无下载目录、磁力链接、种子获取失败与无效地址记忆、登录页内容、指定下载器不存在、添加被拒、已有任务复用与暂停、待确认、查询失败；记录状态码、响应体、识别调用、通知与系统消息、每组的下载记录、文件、失败、待确认与 Outbox 表、`DownloadAdded` 即时投递、站点请求、模拟服务往来报文、等待与临时标签 | 本仓 `export_download_add_contract.py` | 5e9c74d |
 | `monitor/units.json` | 目录监控纯规则 180 项：常量 33、默认配置 8、快照对比 19 与轮询间隔 12、快照保存 14（游标、固定游标、保存文本）/读取 15（别名回退、损坏内容）/重置 4、重扫轮次解析 16、默认过滤 26、候选路径 4 组、蓝光路径 11、目录媒体类型 4、下载目录与存储身份 3、优化建议 4、监控模式决策 7 | 本仓 `export_monitor_contract.py` | 4a7a361 |
 | `monitor/dispatcher.json` | `TransferDispatcher` 9 个场景、72 步：去重（TTL 与 LRU 淘汰）、临时文件与扩展名过滤、蓝光原盘折叠与临时文件检查、历史查重闸、整理异常与读取失败登记重试、重试上限放弃与队列上限、配置热更新；替身记录历史查询、整理提交与 `fsproxy` 调用 | 同上 | 4a7a361 |
 | `monitor/poller.json` | `RemotePoller` 5 个场景、29 步：首轮基线、增量新增/修改、首轮部分失败、部分失败固定游标、基线读取失败、连续失败告警与恢复、强制全量扫描与基线合并；记录快照调用参数与保存文本 | 同上 | 4a7a361 |
@@ -217,6 +218,13 @@ c67684a 与 00a69a6 之间只加了结构基线脚本、一个清理迁移和 `M
   识别替身按来源与编号返回固定结果、按元数据识别为空，分类策略为空。Rust 回放在 `crates/mp-api/tests/download_http.rs`
   （复用 `crates/mp-downloader/tests/common` 的模拟服务，逐个比较响应、识别调用与模拟服务收到的请求）。
 - **qBittorrent 提交编排**（`download_submit/`）：真实 `QbittorrentModule` 连 `export_qbittorrent_contract.py` 的模拟 WebUI，按路径排队的脚本应答模拟各步的下载器状态（排完后回到模拟服务的默认应答），每组场景重新启动模拟服务并重新装配模块（初始化报文记为第 -1 步）。临时标签的随机串替换为按次序的 `MPTAG00001`…，`time.sleep` 只记录秒数；种子是脚本内构造的单文件电影与四个文件的季包（任务哈希由 `info` 计算，只用单一 v1 哈希：Python 把哈希集合转成列表时顺序随进程变化）。Python 抛出的步骤记为 `raised`，Rust 返回 `None`（Python 由模块调度器吞掉后同样得到 `None`）。导出环境：Python 3.15（本环境取不到 3.14），未装 `brotli`、`pillow-avif-plugin`、`psycopg2-binary`（与本契约无关）。Rust 回放在 `crates/mp-downloader/tests/contract_submit.rs`。
+- **手动添加下载接口**（`download_add/`）：`api.json` 在一次性 PostgreSQL（`--pg-url`，库名带 `--pg-prefix`）上用 `TestClient` 生成，
+  下载链是真实的 `DownloadChain.download_single`（下载历史、失败、待确认仓储与可恢复事件写入同生产组合根），下载器是真实的
+  `QbittorrentModule`（模拟服务与临时标签同 `download_submit/`），种子由子进程内的站点模拟服务按路径提供（端口写成 `<site_port>`；
+  `page_url` 用不带端口的固定主机，使失败指纹与待确认键不随端口变化）。当前时间固定为 `fixed_now`（时区 `timezone`），`uuid4` 固定为
+  `occurrence`；站点协议端口分发到索引器模块的协议解释，站点表为空，种子 HTTP 端口同生产组合根。识别替身按来源与编号返回固定结果、
+  按元数据识别为空、跨来源投影无结果、媒体补全原样返回；链式事件没有处理器，`DownloadAdded` 的即时投递只记录事件键。
+  每组场景前清空五张表与种子缓存目录（无效地址记忆不清空，两边按相同顺序累积）。Rust 回放在 `crates/mp-api/tests/download_add_http.rs`。
 - **目录监控**（`monitor/`）：时钟全部固定（单调时钟、墙钟与去重缓存时钟分开），临时根目录写成 `<root>`。Python 的变化集合与重扫队列
   依赖 `set` 迭代顺序，契约只比较按路径排序后的重扫队列；门面场景让重试驱动先等同一轮的其他恢复动作结束（最多 0.3 秒），固定并发
   恢复动作的执行顺序（Rust 回放用 `MonitorTiming::pending_settle` 做同样的事，恢复超时放宽到 2 秒）。快照保存文本保留条目键顺序，
@@ -442,6 +450,14 @@ qBittorrent 提交编排契约（不需要数据库）：
 /path/to/MoviePilot/.venv/bin/python scripts/export_download_tasks_contract.py \
   --python-repo /path/to/MoviePilot --output-dir contracts/download_tasks \
   --pg-url postgresql://postgres@HOST:5432/postgres --pg-prefix t52
+```
+
+手动添加下载接口契约（同上，需要可建库的 PostgreSQL）：
+
+```bash
+/path/to/MoviePilot/.venv/bin/python scripts/export_download_add_contract.py \
+  --python-repo /path/to/MoviePilot --output-dir contracts/download_add \
+  --pg-url postgresql://postgres@HOST:5432/postgres --pg-prefix t56
 ```
 
 `docs/api-coverage.json`（Rust 版已实现接口清单）不在本目录：它由 `crates/mp-api/tests/readonly_http.rs`
