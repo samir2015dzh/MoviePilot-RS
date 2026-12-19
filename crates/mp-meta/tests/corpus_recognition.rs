@@ -72,6 +72,7 @@ fn build_options_from_context(context: Option<&Value>) -> std::sync::Arc<ParseOp
     ParseOptions::from_input(ParseOptionsInput {
         global_custom_words,
         media_exts,
+        video_exts: None,
         custom_release_groups,
         customization_patterns,
         content_variant_rules,

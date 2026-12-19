@@ -143,18 +143,63 @@ struct Prepared {
     site_downloader: Option<String>,
 }
 
+/// 成功结算的输入（`_settle_download_success` 的参数中与本次提交相关的部分）：首次提交由 [`Prepared`] 与
+/// [`SubmitArgs`] 组成，待确认转正由记录快照重建（工单 #57）。
+pub(crate) struct SettleArgs<'a> {
+    /// 种子信息。
+    pub(crate) torrent: &'a TorrentInfo,
+    /// 媒体信息。
+    pub(crate) media: &'a MediaInfo,
+    /// 标题元数据。
+    pub(crate) meta: &'a MetaInfo,
+    /// 种子内容（待确认转正为空字节）。
+    pub(crate) content: &'a TorrentContent,
+    /// 种子顶层目录。
+    pub(crate) folder_name: &'a str,
+    /// 种子文件清单。
+    pub(crate) file_list: &'a [String],
+    /// 实际保存目录（调用方经 `actual_download_dir` 按下载器中的任务目录确定）。
+    pub(crate) download_dir: &'a str,
+    /// 下载集数文本。
+    pub(crate) download_episodes: Option<String>,
+    /// 目标集号。
+    pub(crate) episodes: Option<BTreeSet<i64>>,
+    /// 通知渠道。
+    pub(crate) channel: Option<String>,
+    /// 下载来源。
+    pub(crate) source: Option<String>,
+    /// 用户 ID。
+    pub(crate) userid: Value,
+    /// 用户名。
+    pub(crate) username: Option<String>,
+    /// 来源识别词。
+    pub(crate) custom_words: Option<String>,
+    /// 请求指向的下载器范围（重复提交退避按它记录）。
+    pub(crate) downloader_scope: String,
+}
+
+/// 下载器受理结果中结算用到的部分（`DownloadResult` 或待确认核对结果）。
+pub(crate) struct Accepted<'a> {
+    /// 实际下载器。
+    pub(crate) downloader: Option<&'a str>,
+    /// 内容布局。
+    pub(crate) layout: Option<&'a str>,
+    /// 下载器说明（识别任务动作）。
+    pub(crate) message: &'a str,
+}
+
 type Publish =
     Arc<dyn Fn(Map<String, Value>) -> BoxFuture<'static, mp_outbox::EffectResult> + Send + Sync>;
 
 /// 单个下载提交服务（`DownloadChain.download_single` 及其结算）。
 #[derive(Clone)]
 pub struct DownloadSubmitter {
-    runtime: DownloaderRuntime,
+    pub(crate) runtime: DownloaderRuntime,
     fetcher: ResourceFetcher,
-    pool: PgPool,
+    pub(crate) pool: PgPool,
     outbox: Arc<OutboxStore>,
-    clock: Arc<dyn Clock>,
-    tz: TimeZone,
+    pub(crate) clock: Arc<dyn Clock>,
+    pub(crate) tz: TimeZone,
     occurrence: Arc<dyn Occurrence>,
     recognizer: Arc<dyn SubmissionRecognizer>,
     hooks: Arc<dyn SubmissionHooks>,
@@ -297,12 +342,12 @@ impl DownloadSubmitter {
         &self.settings
     }
 
-    fn now_text(&self) -> String {
+    pub(crate) fn now_text(&self) -> String {
         local_text_at(self.clock.now(), &self.tz)
     }
 
     /// 候选的季集依据（有目标集时由元数据与种子标题冻结）。
-    fn selection_for(
+    pub(crate) fn selection_for(
         &self,
         context: &DownloadContext,
         episodes: Option<&BTreeSet<i64>>,
@@ -716,11 +761,42 @@ impl DownloadSubmitter {
                 let files = self
                     .accepted_task_files(&hash, result.downloader.as_deref())
                     .await;
+                let download_dir = self
+                    .actual_download_dir(
+                        result.downloader.as_deref(),
+                        &hash,
+                        &prepared.download_dir,
+                    )
+                    .await;
+                let settle = SettleArgs {
+                    torrent: &prepared.torrent,
+                    media: &prepared.media,
+                    meta: &prepared.meta,
+                    content: &prepared.content,
+                    folder_name: &prepared.folder_name,
+                    file_list: &prepared.file_list,
+                    download_dir: &download_dir,
+                    download_episodes: prepared.download_episodes.clone(),
+                    episodes: args.episodes.clone(),
+                    channel: args.channel.clone(),
+                    source: args.source.clone(),
+                    userid: args.userid.clone(),
+                    username: args.username.clone(),
+                    custom_words: args.custom_words.clone(),
+                    downloader_scope: download_scope(
+                        args.downloader.as_deref(),
+                        Some(&prepared.torrent.record()),
+                    ),
+                };
+                let accepted = Accepted {
+                    downloader: result.downloader.as_deref(),
+                    layout: result.layout.as_deref(),
+                    message: &result.message,
+                };
                 self.settle_accepted(
-                    prepared,
+                    &settle,
                     &context_snapshot,
-                    args,
-                    &result,
+                    &accepted,
                     &hash,
                     previous.as_ref(),
                     files.as_deref(),
@@ -758,7 +834,7 @@ impl DownloadSubmitter {
     }
 
     /// `_existing_task_confirmed_selection`：读取 MP 此前在同一种子上确认选中过的文件。
-    async fn confirmed_selection(
+    pub(crate) async fn confirmed_selection(
         &self,
         task_hashes: &BTreeSet<String>,
     ) -> Result<Option<ConfirmedSelection>, String> {
@@ -784,7 +860,7 @@ impl DownloadSubmitter {
     }
 
     /// `_accepted_task_files`：受理后读取下载器中该任务的文件索引与相对路径。
-    async fn accepted_task_files(
+    pub(crate) async fn accepted_task_files(
         &self,
         hash: &str,
         downloader: Option<&str>,
@@ -818,7 +894,7 @@ impl DownloadSubmitter {
     }
 
     /// `_resolve_actual_download_dir`：下载器中该任务的真实保存目录。
-    async fn actual_download_dir(
+    pub(crate) async fn actual_download_dir(
         &self,
         downloader: Option<&str>,
         hash: &str,
@@ -860,35 +936,32 @@ impl DownloadSubmitter {
         clippy::too_many_lines,
         reason = "对应 Python 结算参数"
     )]
-    async fn settle_accepted(
+    pub(crate) async fn settle_accepted(
         &self,
-        prepared: &Prepared,
+        args: &SettleArgs<'_>,
         context: &DownloadContext,
-        args: &SubmitArgs,
-        result: &DownloadResult,
+        accepted: &Accepted<'_>,
         hash: &str,
         previous: Option<&ConfirmedSelection>,
         accepted_files: Option<&[(FileIndex, String)]>,
         selection: Option<&EpisodeSelection>,
     ) -> Result<(), SubmissionError> {
-        let action = DownloadTaskAction::from_downloader_message(Some(&result.message));
+        let action = DownloadTaskAction::from_downloader_message(Some(accepted.message));
         if action.is_existing_task() {
             info!(
                 "{} 下载器中已存在同一任务（{}），沿用该任务",
-                py_repr(prepared.torrent.title().as_deref()),
+                py_repr(args.torrent.title().as_deref()),
                 action.as_str()
             );
         }
-        let downloader = result.downloader.clone();
-        let download_dir = self
-            .actual_download_dir(downloader.as_deref(), hash, &prepared.download_dir)
-            .await;
-        let media = &prepared.media;
-        let meta = &prepared.meta;
-        let torrent = &prepared.torrent;
-        let layout = result.layout.as_deref();
-        let folder = prepared.folder_name.as_str();
-        let files = &prepared.file_list;
+        let downloader = accepted.downloader.map(str::to_owned);
+        let download_dir = args.download_dir.to_owned();
+        let media = args.media;
+        let meta = args.meta;
+        let torrent = args.torrent;
+        let layout = accepted.layout;
+        let folder = args.folder_name;
+        let files = args.file_list;
         let no_subfolder = layout == Some("NoSubfolder") || folder.is_empty();
         let download_path = if no_subfolder {
             files.first().map_or_else(
@@ -957,8 +1030,7 @@ impl DownloadSubmitter {
             media_id: identity.as_ref().map(|(_, i)| i.clone()),
             seasons: Some(meta.season()),
             episodes: Some(
-                prepared
-                    .download_episodes
+                args.download_episodes
                     .clone()
                     .filter(|e| !e.is_empty())
                     .unwrap_or_else(|| meta.episode()),
@@ -1020,8 +1092,7 @@ impl DownloadSubmitter {
                 && !files_to_add.is_empty()
                 && retained.is_empty()
             {
-                let scope =
-                    download_scope(args.downloader.as_deref(), Some(&prepared.torrent.record()));
+                let scope = args.downloader_scope.clone();
                 let (rmedia, rmeta, rtorrent) = record_parts(context);
                 let episodes: Option<Vec<i64>> =
                     args.episodes.as_ref().map(|e| e.iter().copied().collect());
@@ -1116,7 +1187,7 @@ impl DownloadSubmitter {
         );
         processing.insert("download_dir".into(), Value::from(download_dir.as_str()));
         let mut content_snapshot = Map::new();
-        match &prepared.content {
+        match args.content {
             TorrentContent::Bytes(bytes) => {
                 use base64::Engine as _;
                 content_snapshot.insert("kind".into(), Value::from("bytes"));
