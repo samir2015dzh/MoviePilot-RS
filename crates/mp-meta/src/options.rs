@@ -189,6 +189,14 @@ impl ParseOptions {
         built
     }
 
+    /// 视频扩展名（小写带点，按字典序；来自 `RMT_MEDIAEXT`，未配置时为内置默认值）。
+    #[must_use]
+    pub fn media_extensions(&self) -> Vec<String> {
+        let mut exts: Vec<String> = self.media_exts.iter().cloned().collect();
+        exts.sort();
+        exts
+    }
+
     /// 结合本次调用传入的临时 `custom_words` 展开 `@global` 并返回预编译识别词引擎。
     #[must_use]
     pub(crate) fn resolve_words(&self, custom_words: Option<&[String]>) -> Arc<PreparedWords> {

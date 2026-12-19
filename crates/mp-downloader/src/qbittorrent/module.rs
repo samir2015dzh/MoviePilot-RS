@@ -1,7 +1,7 @@
 //! `app/modules/qbittorrent/__init__.py` 的 `QbittorrentModule`（及其下载器基类）：按系统配置
 //! `Downloaders` 创建实例、路由到默认或指定实例，并把任务投影为统一模型。
 //!
-//! 下载编排（`download()`：临时标签定位新任务、文件选择、已有任务受理）不在本模块，见 crate 文档。
+//! 下载编排（`download()`：临时标签定位新任务、文件选择、已有任务受理）见 [`super::download`]。
 
 use std::sync::{Arc, PoisonError, RwLock};
 
@@ -43,6 +43,36 @@ const PAUSED_STATES: [&str; 5] = ["paused", "pauseddl", "pausedup", "stoppeddl",
 pub type ConfigReader = Arc<dyn Fn() -> Value + Send + Sync>;
 /// 读取运行时设置 `TORRENT_TAG`。
 pub type TagReader = Arc<dyn Fn() -> String + Send + Sync>;
+/// 生成指定长度的随机字符串（`text_tools.random_string`），用于添加任务时的临时标签。
+pub type RandomString = Arc<dyn Fn(usize) -> String + Send + Sync>;
+
+/// `random_string` 的字符表（照搬 Python，`I`/`i` 位置上是 `G`/`g` 的历史拼写）。
+const RANDOM_ALPHABET: &[u8] = b"ABCDEFGHIGKLMNOPQRSTUVWXYZabcdefghigklmnopqrstuvwxyz0123456789";
+
+/// 默认的随机字符串生成器：按字符表均匀取字符（拒绝采样；系统随机源不可用时退回固定字符）。
+#[must_use]
+pub fn default_random_string() -> RandomString {
+    Arc::new(|length| {
+        // 62 × 4 = 248：只接受小于它的字节，避免取模偏差。
+        const LIMIT: u8 = 248;
+        let mut out = String::with_capacity(length);
+        let mut buf = [0_u8; 64];
+        while out.len() < length {
+            if getrandom::fill(&mut buf).is_err() {
+                buf = [0; 64];
+            }
+            for byte in buf.into_iter().filter(|b| *b < LIMIT) {
+                out.push(char::from(
+                    RANDOM_ALPHABET[usize::from(byte) % RANDOM_ALPHABET.len()],
+                ));
+                if out.len() == length {
+                    break;
+                }
+            }
+        }
+        out
+    })
+}
 
 /// 模块依赖。
 #[derive(Clone)]
@@ -51,10 +81,12 @@ pub struct ModuleDeps {
     pub config_reader: ConfigReader,
     /// `TORRENT_TAG` 读取器
     pub torrent_tag: TagReader,
-    /// 标题识别选项
+    /// 标题识别选项（选集也用其中的视频后缀 `RMT_MEDIAEXT`）
     pub meta_options: Arc<ParseOptions>,
     /// 客户端依赖
     pub client: ClientDeps,
+    /// 临时标签的随机字符串生成器（默认 [`default_random_string`]）
+    pub random_string: RandomString,
 }
 
 impl std::fmt::Debug for ModuleDeps {
@@ -264,6 +296,11 @@ impl QbittorrentModule {
     #[must_use]
     pub fn get_name() -> &'static str {
         MODULE_NAME
+    }
+
+    /// 模块依赖（同 crate 的下载编排使用）。
+    pub(crate) fn deps(&self) -> &ModuleDeps {
+        &self.deps
     }
 
     fn read<T>(&self, f: impl FnOnce(&ModuleState) -> T) -> T {

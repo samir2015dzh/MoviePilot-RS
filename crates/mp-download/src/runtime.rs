@@ -7,9 +7,12 @@ use std::sync::Arc;
 
 use mp_downloader::qbittorrent::module::{ConfigReader, ModuleDeps, TagReader};
 use mp_downloader::qbittorrent::{
-    ClientDeps, QbittorrentModule, TextOrList, UpdateTorrent, UpdateTorrentResult,
+    ClientDeps, DownloadContent, PendingCheckRequest, QbittorrentModule, SubmitRequest, TextOrList,
+    UpdateTorrent, UpdateTorrentResult, default_random_string,
 };
-use mp_downloader::{DownloaderInfo, DownloaderTorrent};
+use mp_downloader::{
+    DownloadResult, DownloaderInfo, DownloaderTorrent, PendingDownloadCheckResult,
+};
 use mp_meta::ParseOptions;
 use serde_json::Value;
 
@@ -26,6 +29,19 @@ impl std::fmt::Debug for DownloaderRuntime {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("DownloaderRuntime").finish_non_exhaustive()
     }
+}
+
+/// 提交内容对应的任务锁键（`torrent_rules.download_hashes`）：种子字节取 v1/v2 哈希，磁力链接取 `xt`，
+/// 本地路径读取文件后计算（读不到时不加锁，与 Python 下载链只对已读出的内容计算一致）。
+fn submit_lock_keys(content: &DownloadContent) -> Vec<String> {
+    let hashes = match content {
+        DownloadContent::Bytes(bytes) => mp_torrent::download_hashes(bytes),
+        DownloadContent::Text(text) => mp_torrent::parse::download_hashes_text(text),
+        DownloadContent::Path(path) => std::fs::read(path)
+            .map(|bytes| mp_torrent::download_hashes(&bytes))
+            .unwrap_or_default(),
+    };
+    hashes.into_iter().collect()
 }
 
 /// `str | list[str]` 的哈希参数转为下载器调用参数。
@@ -60,6 +76,7 @@ impl DownloaderRuntime {
             torrent_tag,
             meta_options,
             client,
+            random_string: default_random_string(),
         }));
         if let Err(error) = module.init_module().await {
             tracing::warn!("下载器模块初始化失败：{error}");
@@ -187,6 +204,28 @@ impl DownloaderRuntime {
             .await;
     }
 
+    /// `ChainBase.download`：提交种子并按需选集或受理已有任务；整个调用持有按种子哈希的任务锁
+    /// （同一任务内可重入，下载链可在外层再持锁覆盖结算）。实例不可用或模块出错为 `None`。
+    pub async fn download(&self, request: &SubmitRequest) -> Option<DownloadResult> {
+        let keys = submit_lock_keys(&request.content);
+        DOWNLOADER_TASK_LOCKS
+            .hold(&keys, self.qbittorrent.download(request))
+            .await
+    }
+
+    /// `ChainBase.confirm_pending_download`：按已知哈希核对已受理但未确认的提交，持有这些哈希的任务锁。
+    pub async fn confirm_pending_download(
+        &self,
+        request: &PendingCheckRequest,
+    ) -> Option<PendingDownloadCheckResult> {
+        DOWNLOADER_TASK_LOCKS
+            .hold(
+                &request.hashes,
+                self.qbittorrent.confirm_pending_download(request),
+            )
+            .await
+    }
+
     /// `downloader_info`。
     pub async fn downloader_info(&self, downloader: Option<&str>) -> Option<Vec<DownloaderInfo>> {
         self.qbittorrent.downloader_info(downloader).await
@@ -216,5 +255,25 @@ impl DownloaderRuntime {
     /// 定时任务 `scheduler_job`：巡检下载器连接（Python 同时巡检 TMDB 缓存与 Emby，尚未接入）。
     pub async fn scheduler_job(&self) {
         self.qbittorrent.scheduler_job().await;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn lock_keys_follow_download_hashes() {
+        let magnet = "magnet:?xt=urn:btih:ABCDEFABCDEFABCDEFABCDEFABCDEFABCDEFABCD&dn=x";
+        assert_eq!(
+            submit_lock_keys(&DownloadContent::Text(magnet.to_owned())),
+            ["abcdefabcdefabcdefabcdefabcdefabcdefabcd"]
+        );
+        assert!(submit_lock_keys(&DownloadContent::Text("https://x".to_owned())).is_empty());
+        let single = b"d4:infod6:lengthi5e4:name5:a.mkv6:pieces0:ee".to_vec();
+        assert_eq!(submit_lock_keys(&DownloadContent::Bytes(single)).len(), 1);
+        assert!(
+            submit_lock_keys(&DownloadContent::Path("/nonexistent/x.torrent".into())).is_empty()
+        );
     }
 }
