@@ -31,6 +31,7 @@
 //! | `QbittorrentModule.list_torrents`/`transfer_completed`/`remove_torrents`/`set_torrents_tag`/`update_torrent`/`get_torrent_trackers`/`start_torrents`/`stop_torrents`/`torrent_files`/`downloader_info` | 同名方法；`update_torrent` 参数为 [`qbittorrent::UpdateTorrent`] |
 //! | `_DownloaderBase.normalize_path`/`normalize_return_path`/`__replace_path_prefix` | [`config::normalize_path`]/[`config::normalize_return_path`]、[`pypath::replace_path_prefix`] |
 //! | `_DownloaderModuleBase._existing_task_files`/`_admit_transfer_torrent`/`_content_relative_paths`/`_normalize_query_status` | [`qbittorrent::QbittorrentModule::existing_task_files`]、模块内部、[`qbittorrent::module::content_relative_paths`]、[`TorrentQueryStatus::normalize`] |
+//! | `QbittorrentModule.download`、`_finish_added_task`、`_select_download_files`、`confirm_pending_download`、`_accept_existing_task` 等提交编排 | [`qbittorrent::QbittorrentModule::download`]（参数 [`qbittorrent::SubmitRequest`]）、[`qbittorrent::QbittorrentModule::confirm_pending_download`]（参数 [`qbittorrent::PendingCheckRequest`]）；结果 [`DownloadResult`]、[`PendingDownloadCheckResult`] |
 //! | `schemas.DownloaderConf`、`DownloaderTorrent`、`DownloaderFile`、`DownloaderInfo`、`TorrentQueryStatus`、`DownloadTaskState` | [`DownloaderConf`]、[`DownloaderTorrent`]、[`DownloaderFile`]、[`DownloaderInfo`]、[`TorrentQueryStatus`]、[`DownloadTaskState`] |
 //! | `foundation.url.parse_address` | [`config::parse_address`] |
 //! | `StringUtils.format_compact_size`/`format_duration` | [`pyfmt::format_compact_size`]/[`pyfmt::format_duration`] |
@@ -65,9 +66,12 @@
 //!   「未完成」处理（Python 抛 `TypeError` 并被外层吞掉，结果相同）；`DownloaderFile` 字段无法转换时为
 //!   `None`（Python 抛 `ValidationError`）；Cookie 去重的键比较只近似 Python 的数值相等（`1 == 1.0 == True`）。
 //! - 模块 `remove_torrents` 的 `delete_file` 为必填 `bool`（Python 默认 `True`，可传 `None`）。
-//! - 下载编排（`QbittorrentModule.download`：临时标签定位新任务、`select_torrent_files`、已有任务受理、
-//!   `confirm_pending_download`）不在本 crate，留待下载链路（P5）移植；[`qbittorrent::Qbittorrent`] 已提供其所需的
-//!   全部客户端操作。
+//! - 下载编排（工单 #55，[`qbittorrent::download`]）的差异：
+//!   - 种子名不是文本或整数（畸形种子）时，失败提示里的种子名记为 `None`（Python 为该值的 `str()`）；
+//!   - 按哈希查询任务时哈希按字典序传给下载器（Python 由 `frozenset` 转列表，顺序随进程变化）；
+//!   - 文件索引不是非负整数的文件不参与选集与受理（qBittorrent 的索引都是非负整数）；
+//!   - 读取内容布局失败、种子结构异常无法读取名称时返回 `None`（Python 抛出，由模块调度器记录后同样得到 `None`）；
+//!   - 本地种子路径不存在且调用方没有提供种子缓存时按未命中处理。
 
 pub mod config;
 pub mod model;
@@ -79,6 +83,7 @@ pub mod sleep;
 
 pub use config::{DownloaderConf, normalize_path, normalize_return_path, parse_downloader_configs};
 pub use model::{
-    DownloadTaskState, DownloaderFile, DownloaderInfo, DownloaderTorrent, TorrentQueryStatus,
+    DownloadResult, DownloadTaskState, DownloaderFile, DownloaderInfo, DownloaderTorrent,
+    PendingDownloadCheckResult, PendingDownloadCheckStatus, TorrentQueryStatus,
 };
 pub use sleep::{Sleeper, TokioSleeper};

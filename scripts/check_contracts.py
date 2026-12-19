@@ -705,6 +705,39 @@ def _check_download_tasks() -> list[str]:
     return errors
 
 
+def _check_download_submit() -> list[str]:
+    """download_submit/：module.json 存在，场景数、请求数与 meta 一致，三个画像齐全，每步有结果或异常，每个场景都有
+    请求、临时标签与等待记录，并只用固定测试凭据。"""
+    errors: list[str] = []
+    base = ROOT / "download_submit"
+    if not base.is_dir():
+        return errors
+    path = base / "module.json"
+    if not path.is_file():
+        return ["缺少 contracts/download_submit/module.json"]
+    document = json.loads(path.read_text(encoding="utf-8"))
+    meta = document.get("meta") or {}
+    scenarios = document.get("scenarios") or []
+    if not scenarios or meta.get("count") != len(scenarios):
+        errors.append("download_submit/module.json 的 meta.count 与场景数不符")
+    if meta.get("exchanges") != sum(len(scenario.get("exchanges") or []) for scenario in scenarios):
+        errors.append("download_submit/module.json 的 meta.exchanges 与请求数不符")
+    profiles = sorted({str(scenario.get("id", "")).split("/", 1)[0] for scenario in scenarios})
+    if profiles != sorted(meta.get("profiles") or []) or len(profiles) != 3:
+        errors.append("download_submit/module.json 的画像与 meta.profiles 不符")
+    for scenario in scenarios:
+        if not {"configs", "steps", "exchanges", "tags", "sleeps", "media_extensions"} <= scenario.keys():
+            errors.append(f"download_submit/module.json 中 {scenario.get('id')} 缺少请求、标签或等待记录")
+            continue
+        for step in scenario["steps"]:
+            if ("result" in step) == ("raised" in step):
+                errors.append(f"download_submit/module.json 中 {scenario.get('id')} 有步骤缺少结果或异常")
+                break
+    if (meta.get("normalization") or {}).get("credentials") != {"username": "admin", "password": "test-password"}:
+        errors.append("download_submit/module.json 未记录固定测试凭据")
+    return errors
+
+
 def _check_monitor() -> list[str]:
     """monitor/：五个文件齐全，单元各节条目数与 meta.counts 一致，场景数、步骤数与 meta 一致且每步都有结果。"""
     errors: list[str] = []
@@ -1272,6 +1305,7 @@ def main() -> int:
     errors.extend(_check_transfer_workflow())
     errors.extend(_check_transfer_api())
     errors.extend(_check_download_tasks())
+    errors.extend(_check_download_submit())
     errors.extend(_check_coverage())
 
     revision_file = ROOT / "schema" / "baseline.revision"

@@ -129,6 +129,7 @@ async fn run_scenario(scenario: &Value) {
             sleeper: sleeper.clone(),
             trust_env: false,
         },
+        random_string: mp_downloader::qbittorrent::default_random_string(),
     });
     module.init_module().await.unwrap();
     let names: Vec<Value> = module
