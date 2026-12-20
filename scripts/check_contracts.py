@@ -743,6 +743,34 @@ def _check_download_add() -> list[str]:
     return errors
 
 
+def _check_download_batch() -> list[str]:
+    """download_batch/：batch.json 与 existence.json 存在，场景数与 meta 一致，每个场景都有事件与结果。"""
+    base = ROOT / "download_batch"
+    errors: list[str] = []
+    for name, keys in (("batch.json", ("events", "downloaded", "remaining", "contexts_after")),
+                       ("existence.json", ("events", "result"))):
+        path = base / name
+        if not path.is_file():
+            errors.append(f"缺少 contracts/download_batch/{name}")
+            continue
+        document = json.loads(path.read_text(encoding="utf-8"))
+        scenarios = document.get("scenarios") or []
+        if document.get("meta", {}).get("count") != len(scenarios) or not scenarios:
+            errors.append(f"download_batch/{name} 的 meta.count 与场景数不符")
+        for scenario in scenarios:
+            if any(key not in scenario for key in keys):
+                errors.append(f"download_batch/{name} 中 {scenario.get('name')} 缺少事件或结果")
+    batch = base / "batch.json"
+    if batch.is_file():
+        document = json.loads(batch.read_text(encoding="utf-8"))
+        submits = sum(1 for s in document.get("scenarios", []) for e in s.get("events", []) if e[0] == "submit")
+        if document.get("meta", {}).get("submits") != submits:
+            errors.append("download_batch/batch.json 的 meta.submits 与提交次数不符")
+        if not document.get("video_extensions"):
+            errors.append("download_batch/batch.json 缺少视频后缀")
+    return errors
+
+
 def _check_download_pending() -> list[str]:
     """download_pending/：reconcile.json 存在，画像数、调用数与模拟服务请求数与 meta 一致，每次调用都有结果，
     每组场景都有种子行、表、即时投递、模拟服务请求与等待记录，并只用固定测试凭据。"""
@@ -1382,6 +1410,7 @@ def main() -> int:
     errors.extend(_check_download_submit())
     errors.extend(_check_download_add())
     errors.extend(_check_download_pending())
+    errors.extend(_check_download_batch())
     errors.extend(_check_coverage())
 
     revision_file = ROOT / "schema" / "baseline.revision"
