@@ -807,6 +807,40 @@ def _check_download_pending() -> list[str]:
     return errors
 
 
+def _check_download_transfer() -> list[str]:
+    """download_transfer/：transfer.json 存在，画像数、步骤数与模拟服务请求数与 meta 一致，每步都有结果，
+    每组场景都有目录树、种子行、请求、通知、整理历史与模拟服务请求记录，并只用固定测试凭据。"""
+    errors: list[str] = []
+    base = ROOT / "download_transfer"
+    if not base.is_dir():
+        return errors
+    path = base / "transfer.json"
+    if not path.is_file():
+        return ["缺少 contracts/download_transfer/transfer.json"]
+    document = json.loads(path.read_text(encoding="utf-8"))
+    meta = document.get("meta") or {}
+    profiles = document.get("profiles") or []
+    if len(profiles) != 3 or meta.get("profiles") != len(profiles):
+        errors.append("download_transfer/transfer.json 的 meta.profiles 与画像数不符")
+    scenarios = [scenario for profile in profiles for scenario in profile.get("scenarios") or []]
+    results = [item for scenario in scenarios for item in scenario.get("results") or []]
+    if meta.get("steps") != len(results):
+        errors.append("download_transfer/transfer.json 的 meta.steps 与步骤数不符")
+    if meta.get("qbittorrent_requests") != sum(len(scenario.get("qbittorrent") or []) for scenario in scenarios):
+        errors.append("download_transfer/transfer.json 的 meta.qbittorrent_requests 与模拟服务请求数不符")
+    if any(not {"step", "result"} <= item.keys() for item in results):
+        errors.append("download_transfer/transfer.json 有缺少结果的步骤")
+    required = {"tree", "tree_after", "seed", "requests", "notices", "transferhistory", "qbittorrent", "sleeps"}
+    for scenario in scenarios:
+        if not required <= scenario.keys():
+            errors.append(f"download_transfer/transfer.json 中 {scenario.get('name')} 缺少记录项")
+    if not {"directories", "downloaders", "recognized", "storages", "torrent_tag"} <= document.keys():
+        errors.append("download_transfer/transfer.json 缺少目录、下载器、识别结果、存储或种子标签配置")
+    if (meta.get("normalization") or {}).get("credentials") != {"username": "admin", "password": "test-password"}:
+        errors.append("download_transfer/transfer.json 未记录固定测试凭据")
+    return errors
+
+
 def _check_download_submit() -> list[str]:
     """download_submit/：module.json 存在，场景数、请求数与 meta 一致，三个画像齐全，每步有结果或异常，每个场景都有
     请求、临时标签与等待记录，并只用固定测试凭据。"""
@@ -1411,6 +1445,7 @@ def main() -> int:
     errors.extend(_check_download_add())
     errors.extend(_check_download_pending())
     errors.extend(_check_download_batch())
+    errors.extend(_check_download_transfer())
     errors.extend(_check_coverage())
 
     revision_file = ROOT / "schema" / "baseline.revision"

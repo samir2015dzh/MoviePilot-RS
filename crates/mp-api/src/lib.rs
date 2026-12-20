@@ -185,6 +185,7 @@ pub struct AppState {
     transfer_flow: Arc<OnceLock<Arc<mp_transfer_flow::TransferFlow>>>,
     downloader: Arc<tokio::sync::OnceCell<mp_download::DownloaderRuntime>>,
     download_submitter: Arc<tokio::sync::OnceCell<Arc<mp_download::submission::DownloadSubmitter>>>,
+    event_bus: Arc<OnceLock<mp_runtime::event::EventBus>>,
     api_prefix: Arc<str>,
     proxies: Arc<proxy::TrustedHosts>,
 }
@@ -207,6 +208,7 @@ impl AppState {
             transfer_flow: Arc::new(OnceLock::new()),
             downloader: Arc::new(tokio::sync::OnceCell::new()),
             download_submitter: Arc::new(tokio::sync::OnceCell::new()),
+            event_bus: Arc::new(OnceLock::new()),
             api_prefix: Arc::from(api_prefix.trim_end_matches('/')),
             proxies: Arc::new(proxy::TrustedHosts::from_env()),
         }
@@ -363,6 +365,17 @@ impl AppState {
     #[must_use]
     pub fn transfer_flow(&self) -> Option<&Arc<mp_transfer_flow::TransferFlow>> {
         self.transfer_flow.get()
+    }
+
+    /// 注入事件总线（只生效一次）；删除整理记录时据此投递 `DownloadFileDeleted`。
+    pub fn set_event_bus(&self, bus: mp_runtime::event::EventBus) {
+        let _ = self.event_bus.set(bus);
+    }
+
+    /// 事件总线（尚未注入时为 `None`：不投递事件）。
+    #[must_use]
+    pub fn event_bus(&self) -> Option<&mp_runtime::event::EventBus> {
+        self.event_bus.get()
     }
 
     /// 注入下载器运行时（只生效一次）；正式服务在启动时按系统配置 `Downloaders` 装配并初始化。

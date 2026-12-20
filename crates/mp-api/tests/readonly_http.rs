@@ -552,6 +552,8 @@ fn sample_path(spec: &RouteSpec) -> String {
     let query = match spec.path {
         "/transfer/name" => "?path=/downloads/Unknown.2001.mkv&filetype=file",
         "/transfer/name/preview" => "?title=Unknown.2001.mkv",
+        // 未登记的任务 ID：定时服务不存在时同样返回成功（Python `Scheduler.start` 返回假后照常回成功）。
+        "/system/runscheduler" | "/system/runscheduler2" => "?jobid=missing-job",
         _ => "",
     };
     path.replace("{username}", "alice")
@@ -657,7 +659,9 @@ async fn responses_match_openapi_and_guards_hold() {
         }
         // 管理员（`API_TOKEN` 接口用 `?token=`）。
         let reply = if spec.guard == Guard::ApiToken {
-            h.get(&format!("{path}?token={API_KEY}"), None).await
+            let separator = if path.contains('?') { '&' } else { '?' };
+            h.get(&format!("{path}{separator}token={API_KEY}"), None)
+                .await
         } else {
             h.get(&with_token, Some(&h.admin)).await
         };

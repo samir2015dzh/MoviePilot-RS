@@ -28,6 +28,7 @@ use crate::response::{self, ApiError};
 pub fn routes() -> Vec<Route> {
     const TOKEN: &[Param] = &[Param::required_str("token")];
     const ROLE: &[Param] = &[Param::str("role")];
+    const JOBID: &[Param] = &[Param::required_str("jobid")];
     vec![
         route(
             Method::GET,
@@ -51,6 +52,20 @@ pub fn routes() -> Vec<Route> {
             get(global_user),
         ),
         route(Method::GET, "/system/env", Guard::Superuser, &[], get(env)),
+        route(
+            Method::GET,
+            "/system/runscheduler",
+            Guard::Superuser,
+            JOBID,
+            get(run_scheduler),
+        ),
+        route(
+            Method::GET,
+            "/system/runscheduler2",
+            Guard::ApiToken,
+            JOBID,
+            get(run_scheduler),
+        ),
         route(
             Method::GET,
             "/system/setting/public/{key}",
@@ -148,6 +163,24 @@ pub fn user_unique_id() -> String {
 /// `GET /system/ping`。
 async fn ping() -> Response {
     response::ok(Value::Null)
+}
+
+/// `GET /system/runscheduler`（管理员）与 `/system/runscheduler2`（`API_TOKEN`）：按任务 ID 启动已登记的定时服务。
+///
+/// 与 Python `Scheduler.start` 相同：同步任务（如 `transfer`）执行完毕后返回，异步任务提交后返回；任务不存在或
+/// 正在运行时同样返回成功。
+async fn run_scheduler(
+    State(state): State<AppState>,
+    ctx: crate::registry::Ctx,
+) -> Result<Response, ApiError> {
+    let jobid = ctx.query.str("jobid").unwrap_or_default();
+    if jobid.is_empty() {
+        return Ok(response::fail("命令不能为空！"));
+    }
+    if let Some(scheduler) = state.scheduler() {
+        scheduler.start(jobid, None).await;
+    }
+    Ok(response::ok(Value::Null))
 }
 
 /// `GET /system/global?token=moviepilot`：登录前界面初始化所需的公开设置。

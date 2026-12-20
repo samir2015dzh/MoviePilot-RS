@@ -28,7 +28,8 @@
 //! - [`error::ExecError::Runtime`] 不区分 Python `RuntimeError` 的子类；
 //! - 准入冲突（`TransferAdmissionConflictError`）的公开文案属于 #46 准入，不在本 crate；
 //! - 结算提交后的动作（通知、AI 接管、作业视图、刮削、下载器标记与移动清理）只经 [`executor::TransferFollowup`]
-//!   钩子暴露，本 crate 不实现；`DownloadFileDeleted` 事件的下载器联动（删除种子）需要下载器运行时，尚未接线；
+//!   钩子暴露，本 crate 不实现；下载器打标签与移动删种在 `mp-transfer-flow::downloader`（#59），
+//!   `DownloadFileDeleted` 事件的删种由主程序接到下载器运行时（#59）；
 //! - 定时 `transfer` 作业、整理队列与 `do_transfer` 入口（候选收集、识别与准入前构建任务）不在本 crate。
 
 pub mod error;

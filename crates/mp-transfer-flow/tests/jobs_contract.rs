@@ -47,6 +47,8 @@ impl Task {
             media: self.media.as_ref(),
             downloader: self.downloader.as_deref(),
             download_hash: self.download_hash.as_deref(),
+            username: None,
+            download_path: None,
         }
     }
 }
