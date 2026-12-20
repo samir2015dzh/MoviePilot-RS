@@ -168,6 +168,16 @@ impl<'a> MediaFileDeleter<'a> {
     /// `delete_media_file(fileitem, delete_self=True)`：删除媒体文件（或蓝光原盘目录），再向上清理
     /// 不含媒体文件的目录，止于同一存储中配置根目录、类型或分类目录边界。
     pub async fn delete_media_file(&self, item: &FileItem) -> Result<bool, StorageFailure> {
+        self.delete_media_file_with(item, true).await
+    }
+
+    /// `delete_media_file(fileitem, delete_self)`：`delete_self` 为假时不删除文件本身（目录与蓝光原盘目录照常
+    /// 处理），只向上清理不含媒体文件的目录（移动整理后清理源空目录）。
+    pub async fn delete_media_file_with(
+        &self,
+        item: &FileItem,
+        delete_self: bool,
+    ) -> Result<bool, StorageFailure> {
         let item_path = path_of(item);
         if parts(&item_path) <= 2 {
             tracing::warn!(
@@ -181,7 +191,7 @@ impl<'a> MediaFileDeleter<'a> {
             if self.is_bluray_folder(item).await? && !self.delete_file(item).await {
                 return Ok(false);
             }
-        } else if !self.delete_file(item).await {
+        } else if delete_self && !self.delete_file(item).await {
             tracing::warn!("{} 删除失败", item_path.display());
             return Ok(false);
         }

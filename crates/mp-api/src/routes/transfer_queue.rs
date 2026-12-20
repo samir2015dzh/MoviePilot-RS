@@ -5,6 +5,7 @@
 //! | `GET /transfer/queue` | 令牌 | 先清理失活任务，再返回完整作业视图（`TransferJob` 列表，含完整 `MediaInfo`/`MetaInfo`/`FileItem` 转储；兼容分页） |
 //! | `GET /transfer/queue/page` | 令牌 | 先清理外部接管后失去心跳的运行中任务（`TRANSFER_TASK_TIMEOUT`），再返回作业视图的受限窗口 |
 //! | `DELETE /transfer/queue` | 管理用户 | 从作业视图移除源文件，并登记一次性整理停止请求（路径为空时失败） |
+//! | `GET /transfer/now` | `API_TOKEN` | 立即执行一轮下载器文件整理（#59，等待本轮扫描与入队完成后返回） |
 //!
 //! 整理工作流尚未注入（[`AppState::set_transfer_flow`]）时队列视为空。完整列表的模型投影见
 //! [`mp_transfer_manual::schema::job`]。
@@ -53,7 +54,24 @@ pub fn routes() -> Vec<Route> {
             &[],
             delete(remove_queue),
         ),
+        route(
+            Method::GET,
+            "/transfer/now",
+            Guard::ApiToken,
+            &[],
+            get(transfer_now),
+        ),
     ]
+}
+
+/// `GET /transfer/now`：立即执行下载器文件整理（`TransferChain().process()`）。
+async fn transfer_now(State(state): State<AppState>) -> Result<Response, ApiError> {
+    if let Some(flow) = state.transfer_flow() {
+        flow.process_downloader(None)
+            .await
+            .map_err(|error| ApiError::internal(&error))?;
+    }
+    Ok(response::ok(serde_json::Value::Null))
 }
 
 /// `GET /transfer/queue`：完整整理作业列表。

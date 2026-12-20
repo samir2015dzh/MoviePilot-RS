@@ -63,6 +63,9 @@ pub struct FlowEnv {
     pub scrape_follow_tmdb: bool,
     /// `TRANSFER_MAX_FAILED_RETRIES`。
     pub max_failed_retries: i64,
+    /// `MountedLocalDiskDeleteEmptyDirs`（缺省开启，只有显式 `false` 时关闭）：移动整理后是否也清理挂载盘上的
+    /// 源空目录。
+    pub delete_mounted_empty_dirs: bool,
 }
 
 impl std::fmt::Debug for FlowEnv {
@@ -95,6 +98,7 @@ impl FlowEnv {
             parse_options: config.parse_options,
             scrape_follow_tmdb: config.scrape_follow_tmdb,
             max_failed_retries: config.max_failed_retries,
+            delete_mounted_empty_dirs: true,
         }
     }
 
@@ -145,6 +149,14 @@ impl FlowTask {
             media: self.task.mediainfo.as_ref(),
             downloader: self.task.downloader.as_deref(),
             download_hash: self.task.download_hash.as_deref(),
+            username: self.task.username.as_deref(),
+            download_path: self
+                .task
+                .target_directory
+                .as_ref()
+                .and_then(|dir| dir.get("download_path"))
+                .and_then(Value::as_str)
+                .filter(|path| !path.is_empty()),
         }
     }
 
@@ -160,7 +172,7 @@ impl FlowTask {
         display_name(&self.task.fileitem)
     }
 
-    fn preview(&self) -> bool {
+    pub(crate) fn preview(&self) -> bool {
         self.task.is_preview()
     }
 }
@@ -304,7 +316,7 @@ pub struct FlowDeps {
 /// 前台手动整理（`manual` 且非后台）的结算后续动作：成功结算不做后续动作，失败照常处理。
 ///
 /// Python `notify_successful_transfer` 对 `task.manual and not task.background` 保持静默；Rust 版成功结算的
-/// 后续动作目前只有成功通知（刮削批次与下载器联动尚未接入），因此整体跳过。
+/// 后续动作目前只有成功通知（刮削批次尚未接入；下载器联动不走此钩子，在执行收口时直接调用），因此整体跳过。
 struct ForegroundManual<'a>(&'a dyn TransferFollowup);
 
 impl TransferFollowup for ForegroundManual<'_> {
@@ -424,6 +436,7 @@ pub struct TransferFlow {
     pub(crate) jobs: JobView,
     pub(crate) stopped: AtomicBool,
     pub(crate) queue: crate::queue::QueueState,
+    pub(crate) downloader: crate::downloader::DownloaderState,
 }
 
 impl std::fmt::Debug for TransferFlow {
@@ -522,7 +535,10 @@ fn validation_error(task: &TransferTask) -> Option<String> {
 }
 
 /// `apply_download_history_classification`。
-fn apply_history_classification(media: &MediaInfo, history: &DownloadHistoryRow) -> MediaInfo {
+pub(crate) fn apply_history_classification(
+    media: &MediaInfo,
+    history: &DownloadHistoryRow,
+) -> MediaInfo {
     let text = |v: &Option<String>| v.clone().map(Value::String);
     let snapshot = mp_transfer::classification::persisted_snapshot(
         text(&history.media_category_id).as_ref(),
@@ -559,6 +575,7 @@ impl TransferFlow {
             jobs: JobView::new(),
             stopped: AtomicBool::new(false),
             queue: crate::queue::QueueState::default(),
+            downloader: crate::downloader::DownloaderState::default(),
         }
     }
 
@@ -862,9 +879,9 @@ impl TransferFlow {
             .await;
         if skipped_history_count == planned_count && !skipped_torrents.is_empty() {
             for (hash, downloader) in &skipped_torrents {
-                tracing::info!(
-                    "补充设置下载任务已整理标签：{hash}（下载器 {downloader} 联动尚未接入）"
-                );
+                tracing::info!("补充设置下载任务已整理标签：{hash}");
+                self.mark_torrent_completed_if_done(env, Some(hash), Some(downloader))
+                    .await;
             }
         }
         Ok(submission.result(all_success, &errors, preview, preview_items))
@@ -1813,6 +1830,15 @@ impl TransferFlow {
                 self.jobs.finish_task(&task.job_ref());
             } else {
                 self.jobs.fail_task(&task.job_ref());
+            }
+            if !task.preview() {
+                self.downloader_settled(
+                    env,
+                    &task.job_ref(),
+                    settled.transferinfo.transfer_type.as_deref(),
+                    settled.settlement.history_id,
+                )
+                .await;
             }
         } else if outcome.error.is_some() {
             self.jobs.fail_unfinished_task(&task.task.fileitem);

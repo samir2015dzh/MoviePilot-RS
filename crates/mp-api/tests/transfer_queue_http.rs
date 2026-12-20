@@ -319,6 +319,8 @@ async fn queue_endpoints_and_composed_flow() {
             media: None,
             downloader: None,
             download_hash: None,
+            username: None,
+            download_path: None,
         },
         "waiting",
     ));

@@ -311,6 +311,13 @@ pub fn is_network_mount(
 /// `SystemUtils.is_network_filesystem`：路径不存在时为否（`df` 失败），否则按其所属挂载判断。
 #[must_use]
 pub fn is_network_filesystem(directory: &Path) -> bool {
+    is_network_filesystem_with(directory, false)
+}
+
+/// `SystemUtils.is_network_filesystem(directory, include_local_fuse)`：`include_local_fuse` 为真时本地 FUSE
+/// 挂载（unRAID `shfs`、`zfuse`、`fuseblk`）也视为挂载文件系统。
+#[must_use]
+pub fn is_network_filesystem_with(directory: &Path, include_local_fuse: bool) -> bool {
     if !exists(directory) {
         return false;
     }
@@ -319,7 +326,7 @@ pub fn is_network_filesystem(directory: &Path) -> bool {
         return false;
     };
     mount_entry(&resolved, &mounts).is_some_and(|(device, fstype, mountpoint)| {
-        is_network_mount(&device, &fstype, &mountpoint, false)
+        is_network_mount(&device, &fstype, &mountpoint, include_local_fuse)
     })
 }
 

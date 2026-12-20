@@ -14,6 +14,9 @@
 //! - 结算钩子（#48）：执行器在结算事务内暂存 `transfer.*` 结果事件（`TransferResultEffects`，由已登记的
 //!   Outbox 主题处理器展开与投递），结算提交后做失败自动入 AI 队列与成功、失败通知聚合
 //!   （`TransferResultFollowup`，聚合定时器跑在主运行时上），见 [`mp_api::transfer_flow::result_hooks`]。
+//! - 下载器联动（#59）：[`DownloaderLink`] 接入下载器运行时与待确认核对（#57），定时任务 `transfer` 与
+//!   `GET /transfer/now` 经 [`TransferFlow::process_downloader`] 扫描已完成任务，结算后打“已整理”标签、移动模式删种
+//!   与清理源空目录；下载器清理失败的手动处理通知写日志。
 //! - 用户消息：Rust 版还没有系统消息队列（Python `MessageHelper`）与消息渠道（`post_message`），监控告警与
 //!   整理成功、失败通知写入日志（[`LogMessenger`]）。
 
@@ -34,6 +37,7 @@ use mp_monitor::{
 use mp_runtime::event::{Event, EventBus, EventHandler, EventType};
 use mp_storage::LocalStorage;
 use mp_transfer_flow::TransferFlow;
+use mp_transfer_flow::downloader::DownloaderLink;
 use mp_transfer_flow::intake::FlowIntake;
 use mp_transfer_followup::followup::SuccessDelivery;
 use mp_transfer_followup::notifications::FailureMessage;
@@ -283,6 +287,23 @@ impl TransferRuntime {
         let flow = mp_api::transfer_flow::compose(state, service, hooks.settlement())
             .await
             .map_err(|error| error.message)?;
+        // 下载器联动（#59）：定时整理与结算后的打标签、删种、源空目录清理；整理前先核对待确认下载（#57）。
+        let mut link = DownloaderLink::new(state.downloader(service).await.map_err(|e| e.message)?);
+        let submitter = state
+            .download_submitter(service)
+            .await
+            .map_err(|e| e.message)?;
+        link.pending = Some(Arc::new(move || {
+            let submitter = Arc::clone(&submitter);
+            Box::pin(async move {
+                submitter
+                    .reconcile_pending_downloads(None, None)
+                    .await
+                    .map(|_| ())
+                    .map_err(|error| format!("{error:?}"))
+            })
+        }));
+        flow.set_downloader_link(link);
         state.set_transfer_flow(flow.clone());
         let threads = usize::try_from(service.settings().transfer_threads.max(1)).unwrap_or(1);
         flow.start(threads);

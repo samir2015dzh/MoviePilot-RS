@@ -25,6 +25,11 @@ use tracing::{error, info};
 const OUTBOX_STOP_TIMEOUT: Duration = Duration::from_secs(10);
 /// 公共定时服务（`scheduler_job`）的执行间隔：10 分钟（Python `minutes=10`）。
 const SCHEDULER_JOB_INTERVAL_SECONDS: i64 = 600;
+/// 下载文件整理（`transfer`）的执行间隔：5 分钟（Python `minutes=5`）。
+const TRANSFER_JOB_INTERVAL_SECONDS: i64 = 300;
+/// `DownloadFileDeleted` 处理器标识（Python 按 `模块.类.方法` 登记）。
+const DOWNLOAD_FILE_DELETED_HANDLER: &str =
+    "app.chain.download.DownloadChain.download_file_deleted";
 
 /// 下载器：按启动时的系统配置 `Downloaders` 装配并登录各实例（修改下载器配置后重启生效），注入接口状态。
 async fn assemble_downloader(
@@ -52,12 +57,17 @@ async fn assemble_downloader(
     Ok(downloader)
 }
 
-/// 公共定时服务 `scheduler_job`：巡检各模块（目前只有下载器模块，TMDB 缓存与媒体服务器尚未移植）。
-fn scheduler_job_entry(downloader: mp_download::DownloaderRuntime) -> CatalogEntry {
+/// 公共定时服务 `scheduler_job`：各模块的周期动作（Python `run_modules("scheduler_job")`）。目前接入 TMDB 模块
+/// （识别缓存有变更时落盘）与下载器模块（巡检连接）；媒体服务器模块尚未装配，Emby 断线重连随其接入。
+fn scheduler_job_entry(
+    downloader: mp_download::DownloaderRuntime,
+    tmdb_cache: Option<Arc<mp_recognize::TmdbCache>>,
+) -> CatalogEntry {
     let func = JobFn::asynchronous(move |_ctx| {
         let downloader = downloader.clone();
+        let tmdb_cache = tmdb_cache.clone();
         async move {
-            downloader.scheduler_job().await;
+            run_scheduler_job(&downloader, tmdb_cache).await;
             Ok(())
         }
     });
@@ -68,6 +78,75 @@ fn scheduler_job_entry(downloader: mp_download::DownloaderRuntime) -> CatalogEnt
             run_now: false,
         },
     )
+}
+
+/// `scheduler_job` 一轮：TMDB 识别缓存有变更时落盘（文件写入放到阻塞线程），再巡检下载器连接。
+async fn run_scheduler_job(
+    downloader: &mp_download::DownloaderRuntime,
+    tmdb_cache: Option<Arc<mp_recognize::TmdbCache>>,
+) {
+    if let Some(cache) = tmdb_cache {
+        let _ = tokio::task::spawn_blocking(move || cache.save(false)).await;
+    }
+    downloader.scheduler_job().await;
+}
+
+/// 下载文件整理 `transfer`（#59）：同步任务（Python `TransferChain.process` 是普通函数），在阻塞线程上执行到底，
+/// 不受异步任务的超时预算约束；手动触发（`/system/runscheduler?jobid=transfer`）等待本轮结束。整理工作流在定时服务
+/// 之后才启动，尚未注入时本轮跳过。
+fn transfer_job_entry(state: mp_api::AppState, handle: tokio::runtime::Handle) -> CatalogEntry {
+    let func = JobFn::blocking(move |ctx| {
+        let Some(flow) = state.transfer_flow().cloned() else {
+            return Ok(());
+        };
+        let progress =
+            move |value: f64,
+                  text: &str,
+                  data: Option<serde_json::Map<String, serde_json::Value>>| {
+                ctx.progress(Some(value), Some(text), data.as_ref());
+            };
+        handle
+            .block_on(flow.process_downloader(Some(&progress)))
+            .map(|_| ())
+            .map_err(mp_runtime::scheduler::JobFailure::error)
+    });
+    CatalogEntry::scheduled(
+        JobSpec::new("transfer", "下载文件整理", func, "transfer")
+            .with_recovery(mp_runtime::scheduler::JobRecoveryPolicy::DurableQueue),
+        JobSchedule::Interval {
+            every: jiff::SignedDuration::from_secs(TRANSFER_JOB_INTERVAL_SECONDS),
+            run_now: false,
+        },
+    )
+}
+
+/// 下载源文件删除（`DownloadFileDeleted`）：从下载器删除对应任务（不含文件）并发出 `DownloadDeleted`（#59）。
+fn register_download_file_deleted(bus: &EventBus, downloader: mp_download::DownloaderRuntime) {
+    let publisher = bus.clone();
+    let handler = mp_runtime::event::EventHandler::asynchronous(
+        DOWNLOAD_FILE_DELETED_HANDLER,
+        move |event| {
+            let downloader = downloader.clone();
+            let publisher = publisher.clone();
+            let data = event.event_data.clone();
+            Box::pin(async move {
+                if let Some(payload) = downloader.download_file_deleted(&data).await {
+                    publisher.post(
+                        mp_runtime::event::EventType::DownloadDeleted,
+                        Some(payload),
+                        None,
+                    );
+                }
+                Ok(())
+            })
+        },
+    )
+    .with_class("app.chain.download.DownloadChain");
+    bus.add_listener(
+        mp_runtime::event::EventType::DownloadFileDeleted,
+        handler,
+        None,
+    );
 }
 
 /// Outbox 处理器：整理结果父主题与 webhook 投递（#48）、下载添加三主题（#56）。
@@ -172,6 +251,8 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
         parse_options,
     )
     .with_counter(Arc::new(mp_recognize::PgShareHitCounter::new(db.clone())));
+    // TMDB 识别缓存：`scheduler_job` 定时落盘（Python TMDB 模块的 `scheduler_job`）。
+    let tmdb_cache = chain.tmdb().map(|tmdb| Arc::clone(tmdb.cache()));
     // 二级分类：已有策略配置时加载，否则迁移配置目录下的 category.yaml 或发布内置默认策略；识别结果经
     // 分类执行服务收口，TMDB 模块为其他来源的媒体补充分类事实。
     let classification = Arc::new(
@@ -214,6 +295,8 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     let clock: Arc<dyn Clock> = Arc::new(SystemClock);
     let bus = EventBus::new();
     bus.start();
+    state.set_event_bus(bus.clone());
+    register_download_file_deleted(&bus, downloader.clone());
     let outbox = OutboxRecovery::new(OutboxDispatcher::new(
         OutboxStore::new(db.clone()),
         outbox_handlers(&db, &bus, &settings_handle, &clock),
@@ -223,7 +306,11 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     assemble_submitter(&state, &auth, &bus, &clock).await?;
     let scheduler = Scheduler::new(scheduler_config, clock, ProgressStore::new());
     scheduler.set_event_bus(Some(bus.clone()));
-    let jobs = [outbox.catalog_entry(), scheduler_job_entry(downloader)];
+    let jobs = [
+        outbox.catalog_entry(),
+        transfer_job_entry(state.clone(), tokio::runtime::Handle::current()),
+        scheduler_job_entry(downloader, tmdb_cache),
+    ];
     scheduler.add_catalog(Arc::new(move |_config| jobs.to_vec()));
     scheduler.init().await?;
     state.set_scheduler(scheduler.clone());
@@ -285,4 +372,61 @@ fn local_storage(
 
 async fn shutdown_signal() {
     let _ = tokio::signal::ctrl_c().await;
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::Arc;
+    use std::time::Duration;
+
+    use serde_json::json;
+
+    use super::run_scheduler_job;
+
+    /// `scheduler_job` 把运行中攒下的 TMDB 识别缓存写到持久化文件（Python TMDB 模块 `scheduler_job` →
+    /// `cache.save()`）；没有变更时不重写文件。
+    #[tokio::test]
+    async fn scheduler_job_saves_tmdb_cache() {
+        let dir = std::env::temp_dir().join(format!("mp59-tmdb-{}", std::process::id()));
+        let path = dir.join("recognize").join("tmdb.json");
+        let _ = std::fs::remove_dir_all(&dir);
+        let cache = Arc::new(mp_recognize::TmdbCache::new(
+            mp_recognize::TmdbCacheConfig {
+                maxsize: 8,
+                ttl: Duration::from_mins(10),
+                empty_ttl: Duration::from_mins(1),
+                locale: "zh".into(),
+                path: Some(path.clone()),
+            },
+        ));
+        let mut meta = mp_meta::MetaInfo::default();
+        meta.media_type = mp_meta::MediaType::Movie;
+        meta.year = Some("1999".into());
+        meta.set_name("Fight Club");
+        let info = json!({"id": 550, "media_type": "电影", "title": "搏击俱乐部",
+                          "release_date": "1999-10-15"});
+        cache.update(&meta, info.as_object());
+        let downloader = mp_download::DownloaderRuntime::assemble(
+            json!([]),
+            Arc::new(String::new),
+            Arc::new(mp_meta::ParseOptions::default()),
+            mp_downloader::qbittorrent::ClientDeps::default(),
+        )
+        .await;
+
+        run_scheduler_job(&downloader, Some(Arc::clone(&cache))).await;
+        let saved: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(&path).expect("缓存已落盘")).expect("JSON");
+        let items = saved["items"].as_object().expect("items");
+        assert_eq!(items.len(), 1);
+        assert_eq!(
+            items.values().next().expect("条目")["value"]["id"],
+            json!(550)
+        );
+
+        std::fs::remove_file(&path).expect("删除缓存文件");
+        run_scheduler_job(&downloader, Some(cache)).await;
+        assert!(!path.exists(), "没有变更时不重写");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 }

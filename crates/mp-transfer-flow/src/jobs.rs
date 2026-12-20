@@ -38,6 +38,10 @@ pub struct JobTaskRef<'a> {
     pub downloader: Option<&'a str>,
     /// 下载 hash。
     pub download_hash: Option<&'a str>,
+    /// 发起用户（移动整理后下载器清理失败的通知对象）。
+    pub username: Option<&'a str>,
+    /// 目标目录配置中的下载目录（移动整理后判断源空目录是否位于挂载盘）。
+    pub download_path: Option<&'a str>,
 }
 
 /// 作业中的一个任务（`TransferJobTask`）。
@@ -53,6 +57,10 @@ pub struct JobTask {
     pub downloader: Option<String>,
     /// 下载 hash。
     pub download_hash: Option<String>,
+    /// 发起用户。
+    pub username: Option<String>,
+    /// 目标目录配置中的下载目录（`target_directory.download_path`）。
+    pub download_path: Option<String>,
 }
 
 /// 作业创建时的媒体来源（`__get_media` 的输入；完整 `GET /transfer/queue` 据此投影 `TransferJob.media`）。
@@ -393,6 +401,8 @@ impl JobView {
             state: task_state.to_owned(),
             downloader: task.downloader.map(str::to_owned),
             download_hash: task.download_hash.map(str::to_owned),
+            username: task.username.map(str::to_owned),
+            download_path: task.download_path.map(str::to_owned),
         };
         if let Some(job) = state.jobs.get_mut(&id) {
             job.tasks.push(entry);
@@ -584,6 +594,46 @@ impl JobView {
                 t.download_hash.as_deref() == Some(download_hash) && !is_terminal(&t.state)
             })
         })
+    }
+
+    /// `is_torrent_success`：同一种子的任务（跨作业）全部成功。
+    pub fn is_torrent_success(&self, download_hash: &str) -> bool {
+        !self.lock().jobs.values().any(|job| {
+            job.tasks.iter().any(|t| {
+                t.download_hash.as_deref() == Some(download_hash) && t.state != "completed"
+            })
+        })
+    }
+
+    /// `is_success`：任务所属的元数据作业与媒体作业全部成功（不存在的作业视为成功）。
+    pub fn is_success(&self, task: &JobTaskRef<'_>) -> bool {
+        let state = self.lock();
+        let all_completed = |id: &JobId| {
+            state
+                .jobs
+                .get(id)
+                .is_none_or(|job| job.tasks.iter().all(|t| t.state == "completed"))
+        };
+        all_completed(&meta_id(task))
+            && all_completed(&media_id(
+                task.media,
+                task.meta.and_then(|m| m.begin_season),
+            ))
+    }
+
+    /// `success_tasks`：媒体作业中所有成功的任务。
+    pub fn success_tasks(&self, media: Option<&MediaInfo>, season: Option<i64>) -> Vec<JobTask> {
+        self.lock()
+            .jobs
+            .get(&media_id(media, season))
+            .map(|job| {
+                job.tasks
+                    .iter()
+                    .filter(|t| t.state == "completed")
+                    .cloned()
+                    .collect()
+            })
+            .unwrap_or_default()
     }
 
     /// `total`。

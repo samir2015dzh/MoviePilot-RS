@@ -256,6 +256,48 @@ impl DownloaderRuntime {
     pub async fn scheduler_job(&self) {
         self.qbittorrent.scheduler_job().await;
     }
+
+    /// `_download_file_deleted`：下载源文件被删除时，按查询到的下载器实例删除任务（不删文件）。
+    ///
+    /// 返回应发出的 `DownloadDeleted` 事件载荷（`hash` 与查询到的任务）；事件没有哈希或下载器中没有对应任务时为
+    /// `None`。查询到的任务都没有实例名时按默认实例删除。
+    pub async fn download_file_deleted(&self, event_data: &Value) -> Option<Value> {
+        let hash = event_data
+            .get("hash")
+            .and_then(Value::as_str)
+            .filter(|h| !h.is_empty())?
+            .to_owned();
+        tracing::warn!("检测到下载源文件被删除，删除下载任务（不含文件）：{hash}");
+        let hashs = [hash.clone()];
+        let torrents = self
+            .list_torrents(None, Some(&hashs), None, false)
+            .await
+            .unwrap_or_default();
+        if torrents.is_empty() {
+            tracing::info!("没有在下载器中查询到 {hash} 对应的下载任务");
+            return None;
+        }
+        let mut downloaders: Vec<&str> = Vec::new();
+        for torrent in &torrents {
+            if let Some(name) = torrent.downloader.as_deref().filter(|d| !d.is_empty())
+                && !downloaders.contains(&name)
+            {
+                downloaders.push(name);
+            }
+        }
+        if downloaders.is_empty() {
+            self.remove_torrents(&hashs, false, None).await;
+        } else {
+            for downloader in downloaders {
+                self.remove_torrents(&hashs, false, Some(downloader)).await;
+            }
+        }
+        let torrents: Vec<Value> = torrents
+            .iter()
+            .map(|torrent| serde_json::to_value(torrent).unwrap_or(Value::Null))
+            .collect();
+        Some(serde_json::json!({ "hash": hash, "torrents": torrents }))
+    }
 }
 
 #[cfg(test)]

@@ -5,7 +5,8 @@
 //! [`AppState::history`]。
 //!
 //! 与 Python 版的差异（随后续工单补齐）：
-//! - 删除源文件后不投递 `DownloadFileDeleted` 事件（事件总线尚未移植）；
+//! - 删除源文件后经 [`AppState::event_bus`] 投递 `DownloadFileDeleted`（未注入事件总线时不投递；#59 由下载器运行时
+//!   删除对应下载任务）；
 //! - 只接入本地存储（其他存储的文件查询为空、删除不执行，外部登记按“无法确认存储文件状态”拒绝）。
 
 use std::sync::Arc;
@@ -1062,6 +1063,13 @@ async fn delete_transfer_history(
             ctx.query.bool("deletedest").unwrap_or(false),
         )
         .await?;
+    if let (Some(payload), Some(bus)) = (&result.download_file_deleted, state.event_bus()) {
+        bus.post(
+            mp_runtime::event::EventType::DownloadFileDeleted,
+            Some(payload.clone()),
+            None,
+        );
+    }
     Ok(response::reply(
         result.success(),
         &result.message,

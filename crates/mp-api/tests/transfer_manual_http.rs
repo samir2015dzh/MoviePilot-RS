@@ -659,6 +659,8 @@ async fn transfer_manual_api_matches_python_contract() {
                         media: job.media.as_ref(),
                         downloader: job.downloader.as_deref(),
                         download_hash: job.download_hash.as_deref(),
+                        username: None,
+                        download_path: None,
                     },
                     &job.state,
                 ));

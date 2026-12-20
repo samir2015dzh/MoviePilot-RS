@@ -155,8 +155,10 @@ impl ApiFlowEnv {
         let policy =
             mp_classify::execution::PolicySource::active_policy(&*self.classification.runtime)
                 .map(|policy| policy.to_value());
+        let mounted_empty_dirs =
+            system_config(&self.service, "MountedLocalDiskDeleteEmptyDirs").await?;
         let settings = self.service.settings();
-        Ok(FlowEnv::from_config(FlowConfig {
+        let mut env = FlowEnv::from_config(FlowConfig {
             directories,
             storages,
             resolver: CategoryResolver::new(policy),
@@ -165,7 +167,9 @@ impl ApiFlowEnv {
             parse_options: self.recognizer.parse_options(),
             scrape_follow_tmdb: settings.scrap_follow_tmdb,
             max_failed_retries: settings.transfer_max_failed_retries,
-        }))
+        });
+        env.delete_mounted_empty_dirs = mounted_empty_dirs != Value::Bool(false);
+        Ok(env)
     }
 }
 

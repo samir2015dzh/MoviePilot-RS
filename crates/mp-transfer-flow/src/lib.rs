@@ -45,7 +45,11 @@
 //!   `effects`/`followup` 端口由宿主接入（生产为 #48 的 `TransferResultEffects`、`TransferResultFollowup`）；
 //!   前台手动整理的成功结算不调用后续动作（Python 只对其保持成功通知静默，Rust 版成功结算的后续动作目前只有
 //!   成功通知）。未实现：关闭成功通知聚合时按作业汇总立即发送的成功通知（`__notify`）、整理批次内的成功通知
-//!   等待与刮削批次、下载器种子标记/暂停与进度条推送；作业视图状态在执行收口时直接更新；
+//!   等待与刮削批次与进度条推送；作业视图状态在执行收口时直接更新；
+//! - 下载器联动（#59，[`downloader`]）：定时整理只处理本地存储下的下载器任务（远程存储跳过并告警），
+//!   本地文件状态读取出错时保留种子；Python `_cleanup_successful_transfer` 读取作业视图任务上不存在的
+//!   `username`/`target_directory`（清理失败通知与关闭挂载盘空目录清理时抛 `AttributeError`），Rust 版在作业视图
+//!   任务上保存这两项，按 Python 的意图执行；
 //! - 队列用 tokio 无界通道与 `TRANSFER_THREADS` 个阻塞线程 worker（各自驱动一个当前线程上的执行 future，
 //!   见 [`detach`]）代替线程与 `queue.Queue`；关闭时尚未领取的任务释放租约保留持久登记，由下次启动的恢复调度
 //!   重新入队（Python 放回内存队列，进程退出后同样依赖恢复）；`TRANSFER_THREADS` 与扩展名在启动时读取，
@@ -61,6 +65,7 @@
 
 pub mod candidates;
 pub mod detach;
+pub mod downloader;
 pub mod error;
 pub mod files;
 pub mod format;
