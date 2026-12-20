@@ -1,0 +1,4528 @@
+{
+ "meta": {
+  "generator": "scripts/export_download_batch_contract.py",
+  "git": {
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "count": 33,
+  "submits": 40
+ },
+ "video_extensions": [
+  ".mp4",
+  ".mkv",
+  ".ts",
+  ".iso",
+  ".rmvb",
+  ".avi",
+  ".mov",
+  ".mpeg",
+  ".mpg",
+  ".wmv",
+  ".3gp",
+  ".asf",
+  ".m4v",
+  ".flv",
+  ".m2ts",
+  ".strm",
+  ".tp",
+  ".f4v"
+ ],
+ "scenarios": [
+  {
+   "name": "phase_order_and_options",
+   "contexts": [
+    {
+     "meta": "partial S01",
+     "media": {
+      "title": "partial",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "3"
+     },
+     "torrent": {
+      "title": "partial S01",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/partial S01"
+     }
+    },
+    {
+     "meta": "labelled S01E02",
+     "media": {
+      "title": "labelled",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "2"
+     },
+     "torrent": {
+      "title": "labelled S01E02",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/labelled S01E02"
+     }
+    },
+    {
+     "meta": "whole S01",
+     "media": {
+      "title": "whole",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "1"
+     },
+     "torrent": {
+      "title": "whole S01",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/whole S01"
+     }
+    },
+    {
+     "meta": "movie 2020",
+     "media": {
+      "title": "movie",
+      "type": "电影",
+      "media_source": "tmdb",
+      "media_id": "100",
+      "year": "2020"
+     },
+     "torrent": {
+      "title": "movie 2020",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/movie 2020"
+     }
+    }
+   ],
+   "no_exists": {
+    "tmdb:3": {
+     "1": {
+      "season": 1,
+      "episodes": [
+       3
+      ],
+      "total_episode": 4,
+      "start_episode": 1,
+      "require_complete_coverage": false
+     }
+    },
+    "tmdb:2": {
+     "1": {
+      "season": 1,
+      "episodes": [
+       2
+      ],
+      "total_episode": 4,
+      "start_episode": 1,
+      "require_complete_coverage": false
+     }
+    },
+    "tmdb:1": {
+     "1": {
+      "season": 1,
+      "episodes": [],
+      "total_episode": 4,
+      "start_episode": 1,
+      "require_complete_coverage": false
+     }
+    }
+   },
+   "options": {
+    "save_path": "smb:/server/media",
+    "channel": "Telegram",
+    "source": "Subscribe|{\"id\": 7, \"name\": \"Show\"}",
+    "userid": "user-id",
+    "username": "plugin-name",
+    "downloader": "qb",
+    "custom_words": "first\nsecond"
+   },
+   "torrents": {
+    "whole S01": {
+     "files": [
+      "whole/whole.S01E01.mkv",
+      "whole/whole.S01E02.mkv",
+      "whole/whole.S01E03.mkv",
+      "whole/whole.S01E04.mkv"
+     ]
+    },
+    "partial S01": {
+     "files": [
+      "partial/partial.S01E01.mkv",
+      "partial/partial.S01E02.mkv",
+      "partial/partial.S01E03.mkv",
+      "partial/partial.S01E04.mkv"
+     ]
+    }
+   },
+   "governance": true,
+   "ledger": {},
+   "events": [
+    [
+     "failures",
+     [
+      "7259b2aebbfedfd530478628494bb432d2301035f128916a5e18747171d9fe7f",
+      "56b1667afcf500f5d47f010b1be6f976b6fe87d3c317d64da7de017b250a9e2a",
+      "b4a62e0c434a2bc2ce87fbe7915a3d2a6028817e3dbe7581d63e506f1a096682",
+      "929956b081adc783b6117cc2c2131a4a4e91f514644d8ef68e89048c37410bd4",
+      "1095b3c1de99471f301b78cd269795452491ba45afb14ddc4353130a1d23ef9d",
+      "f412ae4ae2c86b934c8fc45360758e5b9ec048b180774651527fc271c7670123",
+      "8765a1c67b9c714313c50987cdaf0dc070f2f92d8e8738241e9f8f2ed4c9ca69",
+      "bc77cea895c040629c4c657306a398ae5008aecf65e7c03a92bab1d6270ec393"
+     ]
+    ],
+    [
+     "reconcile",
+     [
+      "电视剧:tmdb:3",
+      "电视剧:tmdb:2",
+      "电视剧:tmdb:1",
+      "电影:tmdb:100"
+     ]
+    ],
+    [
+     "submit",
+     "movie 2020",
+     null,
+     null,
+     {
+      "save_path": "smb:/server/media",
+      "channel": "Telegram",
+      "source": "Subscribe|{\"id\": 7, \"name\": \"Show\"}",
+      "userid": "user-id",
+      "username": "plugin-name",
+      "downloader": "qb",
+      "custom_words": "first\nsecond"
+     }
+    ],
+    [
+     "fetch",
+     "whole S01"
+    ],
+    [
+     "submit",
+     "whole S01",
+     null,
+     "bytes",
+     {
+      "save_path": "smb:/server/media",
+      "channel": "Telegram",
+      "source": "Subscribe|{\"id\": 7, \"name\": \"Show\"}",
+      "userid": "user-id",
+      "username": "plugin-name",
+      "downloader": "qb",
+      "custom_words": "first\nsecond"
+     }
+    ],
+    [
+     "submit",
+     "labelled S01E02",
+     [
+      2
+     ],
+     null,
+     {
+      "save_path": "smb:/server/media",
+      "channel": "Telegram",
+      "source": "Subscribe|{\"id\": 7, \"name\": \"Show\"}",
+      "userid": "user-id",
+      "username": "plugin-name",
+      "downloader": "qb",
+      "custom_words": "first\nsecond"
+     }
+    ],
+    [
+     "fetch",
+     "partial S01"
+    ],
+    [
+     "submit",
+     "partial S01",
+     [
+      3
+     ],
+     "bytes",
+     {
+      "save_path": "smb:/server/media",
+      "channel": "Telegram",
+      "source": "Subscribe|{\"id\": 7, \"name\": \"Show\"}",
+      "userid": "user-id",
+      "username": "plugin-name",
+      "downloader": "qb",
+      "custom_words": "first\nsecond"
+     }
+    ]
+   ],
+   "downloaded": [
+    "movie 2020",
+    "whole S01",
+    "labelled S01E02",
+    "partial S01"
+   ],
+   "remaining": [],
+   "contexts_after": [
+    [
+     "partial S01",
+     [
+      1,
+      2,
+      3,
+      4
+     ],
+     false,
+     null
+    ],
+    [
+     "labelled S01E02",
+     [
+      2
+     ],
+     false,
+     null
+    ],
+    [
+     "whole S01",
+     [
+      1,
+      2,
+      3,
+      4
+     ],
+     false,
+     null
+    ],
+    [
+     "movie 2020",
+     [],
+     false,
+     null
+    ]
+   ]
+  },
+  {
+   "name": "partial_maps_cumulative_episodes",
+   "contexts": [
+    {
+     "meta": "Show S02",
+     "media": {
+      "title": "Show",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "1"
+     },
+     "torrent": {
+      "title": "Show.S01E13-E24",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/Show.S01E13-E24"
+     },
+     "episodes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ]
+    }
+   ],
+   "no_exists": {
+    "tmdb:1": {
+     "2": {
+      "season": 2,
+      "episodes": [
+       5
+      ],
+      "total_episode": 12,
+      "start_episode": 1,
+      "require_complete_coverage": false
+     }
+    }
+   },
+   "torrents": {
+    "Show.S01E13-E24": {
+     "files": [
+      "Show.S01E13.mkv",
+      "Show.S01E14.mkv",
+      "Show.S01E15.mkv",
+      "Show.S01E16.mkv",
+      "Show.S01E17.mkv",
+      "Show.S01E18.mkv",
+      "Show.S01E19.mkv",
+      "Show.S01E20.mkv",
+      "Show.S01E21.mkv",
+      "Show.S01E22.mkv",
+      "Show.S01E23.mkv",
+      "Show.S01E24.mkv"
+     ]
+    }
+   },
+   "ledger": {},
+   "events": [
+    [
+     "reconcile",
+     [
+      "电视剧:tmdb:1"
+     ]
+    ],
+    [
+     "fetch",
+     "Show.S01E13-E24"
+    ],
+    [
+     "submit",
+     "Show.S01E13-E24",
+     [
+      5
+     ],
+     "bytes",
+     {
+      "save_path": null,
+      "channel": null,
+      "source": null,
+      "userid": null,
+      "username": null,
+      "downloader": null,
+      "custom_words": null
+     }
+    ]
+   ],
+   "downloaded": [
+    "Show.S01E13-E24"
+   ],
+   "remaining": [],
+   "contexts_after": [
+    [
+     "Show.S01E13-E24",
+     [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     false,
+     null
+    ]
+   ]
+  },
+  {
+   "name": "incomplete_season_becomes_labelled",
+   "contexts": [
+    {
+     "meta": "Show S01",
+     "media": {
+      "title": "Show",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "1"
+     },
+     "torrent": {
+      "title": "Show S01",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/Show S01"
+     }
+    }
+   ],
+   "no_exists": {
+    "tmdb:1": {
+     "1": {
+      "season": 1,
+      "episodes": [],
+      "total_episode": 4,
+      "start_episode": 1,
+      "require_complete_coverage": false
+     }
+    }
+   },
+   "torrents": {
+    "Show S01": {
+     "files": [
+      "Show/Show.S01E01.mkv",
+      "Show/Show.S01E02.mkv",
+      "Show/Show.S01E03.mkv"
+     ]
+    }
+   },
+   "ledger": {},
+   "events": [
+    [
+     "reconcile",
+     [
+      "电视剧:tmdb:1"
+     ]
+    ],
+    [
+     "fetch",
+     "Show S01"
+    ],
+    [
+     "submit",
+     "Show S01",
+     [
+      1,
+      2,
+      3
+     ],
+     null,
+     {
+      "save_path": null,
+      "channel": null,
+      "source": null,
+      "userid": null,
+      "username": null,
+      "downloader": null,
+      "custom_words": null
+     }
+    ]
+   ],
+   "downloaded": [
+    "Show S01"
+   ],
+   "remaining": [
+    [
+     "tmdb:1",
+     [
+      [
+       1,
+       {
+        "season": 1,
+        "episodes": [
+         4
+        ],
+        "total_episode": 4,
+        "start_episode": 1,
+        "require_complete_coverage": false
+       }
+      ]
+     ]
+    ]
+   ],
+   "contexts_after": [
+    [
+     "Show S01",
+     [
+      1,
+      2,
+      3
+     ],
+     false,
+     null
+    ]
+   ]
+  },
+  {
+   "name": "whole_season_keeps_other_seasons",
+   "contexts": [
+    {
+     "meta": "Show S01",
+     "media": {
+      "title": "Show",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "1"
+     },
+     "torrent": {
+      "title": "Show S01",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/Show S01"
+     }
+    }
+   ],
+   "no_exists": {
+    "tmdb:1": {
+     "1": {
+      "season": 1,
+      "episodes": [],
+      "total_episode": 4,
+      "start_episode": 1,
+      "require_complete_coverage": false
+     },
+     "2": {
+      "season": 2,
+      "episodes": [
+       3
+      ],
+      "total_episode": 4,
+      "start_episode": 1,
+      "require_complete_coverage": false
+     }
+    }
+   },
+   "torrents": {
+    "Show S01": {
+     "files": [
+      "Show/Show.S01E01.mkv",
+      "Show/Show.S01E02.mkv",
+      "Show/Show.S01E03.mkv",
+      "Show/Show.S01E04.mkv"
+     ]
+    }
+   },
+   "ledger": {},
+   "events": [
+    [
+     "reconcile",
+     [
+      "电视剧:tmdb:1"
+     ]
+    ],
+    [
+     "fetch",
+     "Show S01"
+    ],
+    [
+     "submit",
+     "Show S01",
+     null,
+     "bytes",
+     {
+      "save_path": null,
+      "channel": null,
+      "source": null,
+      "userid": null,
+      "username": null,
+      "downloader": null,
+      "custom_words": null
+     }
+    ]
+   ],
+   "downloaded": [
+    "Show S01"
+   ],
+   "remaining": [
+    [
+     "tmdb:1",
+     [
+      [
+       2,
+       {
+        "season": 2,
+        "episodes": [
+         3
+        ],
+        "total_episode": 4,
+        "start_episode": 1,
+        "require_complete_coverage": false
+       }
+      ]
+     ]
+    ]
+   ],
+   "contexts_after": [
+    [
+     "Show S01",
+     [
+      1,
+      2,
+      3,
+      4
+     ],
+     false,
+     null
+    ]
+   ]
+  },
+  {
+   "name": "failed_season_stays_in_cooldown",
+   "contexts": [
+    {
+     "meta": "Show S01",
+     "media": {
+      "title": "Show",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "1"
+     },
+     "torrent": {
+      "title": "Show S01",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/Show S01"
+     }
+    }
+   ],
+   "no_exists": {
+    "tmdb:1": {
+     "1": {
+      "season": 1,
+      "episodes": [],
+      "total_episode": 4,
+      "start_episode": 1,
+      "require_complete_coverage": false
+     }
+    }
+   },
+   "torrents": {
+    "Show S01": {
+     "files": [
+      "Show/Show.S01E01.mkv",
+      "Show/Show.S01E02.mkv",
+      "Show/Show.S01E03.mkv",
+      "Show/Show.S01E04.mkv"
+     ]
+    }
+   },
+   "responses": {
+    "Show S01": [
+     "reject:下载器拒绝"
+    ]
+   },
+   "ledger": {},
+   "events": [
+    [
+     "reconcile",
+     [
+      "电视剧:tmdb:1"
+     ]
+    ],
+    [
+     "fetch",
+     "Show S01"
+    ],
+    [
+     "submit",
+     "Show S01",
+     null,
+     "bytes",
+     {
+      "save_path": null,
+      "channel": null,
+      "source": null,
+      "userid": null,
+      "username": null,
+      "downloader": null,
+      "custom_words": null
+     }
+    ]
+   ],
+   "downloaded": [],
+   "remaining": [
+    [
+     "tmdb:1",
+     [
+      [
+       1,
+       {
+        "season": 1,
+        "episodes": [],
+        "total_episode": 4,
+        "start_episode": 1,
+        "require_complete_coverage": false
+       }
+      ]
+     ]
+    ]
+   ],
+   "contexts_after": [
+    [
+     "Show S01",
+     [
+      1,
+      2,
+      3,
+      4
+     ],
+     false,
+     null
+    ]
+   ]
+  },
+  {
+   "name": "empty_torrent_recorded_once",
+   "contexts": [
+    {
+     "meta": "Show S01",
+     "media": {
+      "title": "Show",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "1"
+     },
+     "torrent": {
+      "title": "Show S01",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/Show S01"
+     }
+    }
+   ],
+   "no_exists": {
+    "tmdb:1": {
+     "1": {
+      "season": 1,
+      "episodes": [
+       1,
+       2
+      ],
+      "total_episode": 4,
+      "start_episode": 1,
+      "require_complete_coverage": false
+     }
+    }
+   },
+   "options": {
+    "source": "Subscribe|{\"id\": 7, \"name\": \"Show\"}",
+    "downloader": "qb"
+   },
+   "torrents": {
+    "Show S01": {
+     "failure": "种子数据有误"
+    }
+   },
+   "governance": true,
+   "ledger": {},
+   "events": [
+    [
+     "failures",
+     [
+      "3ccd29300a0b76036ce146b661df6cbacace08875bea0fb299abc0f0c13b5680",
+      "4150e0e0808937c76c9f6d355775406373b2221536c215afd7bdb007c476ce26"
+     ]
+    ],
+    [
+     "reconcile",
+     [
+      "电视剧:tmdb:1"
+     ]
+    ],
+    [
+     "fetch",
+     "Show S01"
+    ],
+    [
+     "record_failure",
+     "Show S01",
+     "种子数据有误",
+     "qb",
+     "Subscribe|{\"id\": 7, \"name\": \"Show\"}",
+     3600
+    ],
+    [
+     "report",
+     "Show S01",
+     "failed",
+     "种子内容获取失败，未提交下载"
+    ]
+   ],
+   "downloaded": [],
+   "remaining": [
+    [
+     "tmdb:1",
+     [
+      [
+       1,
+       {
+        "season": 1,
+        "episodes": [
+         1,
+         2
+        ],
+        "total_episode": 4,
+        "start_episode": 1,
+        "require_complete_coverage": false
+       }
+      ]
+     ]
+    ]
+   ],
+   "contexts_after": [
+    [
+     "Show S01",
+     [],
+     false,
+     null
+    ]
+   ]
+  },
+  {
+   "name": "empty_content_without_reason",
+   "contexts": [
+    {
+     "meta": "Show S01",
+     "media": {
+      "title": "Show",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "1"
+     },
+     "torrent": {
+      "title": "Show S01",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/Show S01"
+     }
+    }
+   ],
+   "no_exists": {
+    "tmdb:1": {
+     "1": {
+      "season": 1,
+      "episodes": [],
+      "total_episode": 4,
+      "start_episode": 1,
+      "require_complete_coverage": false
+     }
+    }
+   },
+   "torrents": {
+    "Show S01": {
+     "empty": true
+    }
+   },
+   "ledger": {},
+   "events": [
+    [
+     "reconcile",
+     [
+      "电视剧:tmdb:1"
+     ]
+    ],
+    [
+     "fetch",
+     "Show S01"
+    ],
+    [
+     "record_failure",
+     "Show S01",
+     "下载种子内容为空",
+     null,
+     null,
+     3600
+    ]
+   ],
+   "downloaded": [],
+   "remaining": [
+    [
+     "tmdb:1",
+     [
+      [
+       1,
+       {
+        "season": 1,
+        "episodes": [],
+        "total_episode": 4,
+        "start_episode": 1,
+        "require_complete_coverage": false
+       }
+      ]
+     ]
+    ]
+   ],
+   "contexts_after": [
+    [
+     "Show S01",
+     [],
+     false,
+     null
+    ]
+   ]
+  },
+  {
+   "name": "magnet_not_cooled_down",
+   "contexts": [
+    {
+     "meta": "Show S01",
+     "media": {
+      "title": "Show",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "1"
+     },
+     "torrent": {
+      "title": "Show S01",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/Show S01"
+     }
+    },
+    {
+     "meta": "Show S01E01-E02",
+     "media": {
+      "title": "Show",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "1"
+     },
+     "torrent": {
+      "title": "Show S01E01-E02",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/Show S01E01-E02"
+     },
+     "episodes": [
+      1,
+      2
+     ]
+    }
+   ],
+   "no_exists": {
+    "tmdb:1": {
+     "1": {
+      "season": 1,
+      "episodes": [
+       1,
+       2
+      ],
+      "total_episode": 2,
+      "start_episode": 1,
+      "require_complete_coverage": false
+     }
+    }
+   },
+   "torrents": {
+    "Show S01": {
+     "magnet": true
+    }
+   },
+   "ledger": {},
+   "events": [
+    [
+     "reconcile",
+     [
+      "电视剧:tmdb:1"
+     ]
+    ],
+    [
+     "submit",
+     "Show S01E01-E02",
+     [
+      1,
+      2
+     ],
+     null,
+     {
+      "save_path": null,
+      "channel": null,
+      "source": null,
+      "userid": null,
+      "username": null,
+      "downloader": null,
+      "custom_words": null
+     }
+    ]
+   ],
+   "downloaded": [
+    "Show S01E01-E02"
+   ],
+   "remaining": [],
+   "contexts_after": [
+    [
+     "Show S01",
+     [],
+     false,
+     null
+    ],
+    [
+     "Show S01E01-E02",
+     [
+      1,
+      2
+     ],
+     false,
+     null
+    ]
+   ]
+  },
+  {
+   "name": "partial_packs_settle_allowed_selection",
+   "contexts": [
+    {
+     "meta": "Pack A S01",
+     "media": {
+      "title": "Show",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "1"
+     },
+     "torrent": {
+      "title": "Pack A S01",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/Pack A S01"
+     },
+     "allowed_episodes": [
+      2,
+      3
+     ]
+    },
+    {
+     "meta": "Pack B S01",
+     "media": {
+      "title": "Show",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "1"
+     },
+     "torrent": {
+      "title": "Pack B S01",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/Pack B S01"
+     }
+    }
+   ],
+   "no_exists": {
+    "tmdb:1": {
+     "1": {
+      "season": 1,
+      "episodes": [
+       1,
+       2,
+       3,
+       4
+      ],
+      "total_episode": 4,
+      "start_episode": 1,
+      "require_complete_coverage": false
+     }
+    }
+   },
+   "torrents": {
+    "Pack A S01": {
+     "files": [
+      "A/A.S01E01.mkv",
+      "A/A.S01E02.mkv",
+      "A/A.S01E03.mkv",
+      "A/A.S01E04.mkv"
+     ]
+    },
+    "Pack B S01": {
+     "files": [
+      "B/B.S01E01.mkv",
+      "B/B.S01E02.mkv",
+      "B/B.S01E03.mkv",
+      "B/B.S01E04.mkv"
+     ]
+    }
+   },
+   "responses": {
+    "Pack B S01": [
+     "reject:下载器拒绝"
+    ]
+   },
+   "ledger": {},
+   "events": [
+    [
+     "reconcile",
+     [
+      "电视剧:tmdb:1"
+     ]
+    ],
+    [
+     "fetch",
+     "Pack A S01"
+    ],
+    [
+     "submit",
+     "Pack A S01",
+     [
+      2,
+      3
+     ],
+     "bytes",
+     {
+      "save_path": null,
+      "channel": null,
+      "source": null,
+      "userid": null,
+      "username": null,
+      "downloader": null,
+      "custom_words": null
+     }
+    ],
+    [
+     "fetch",
+     "Pack B S01"
+    ],
+    [
+     "submit",
+     "Pack B S01",
+     [
+      1,
+      4
+     ],
+     "bytes",
+     {
+      "save_path": null,
+      "channel": null,
+      "source": null,
+      "userid": null,
+      "username": null,
+      "downloader": null,
+      "custom_words": null
+     }
+    ]
+   ],
+   "downloaded": [
+    "Pack A S01"
+   ],
+   "remaining": [
+    [
+     "tmdb:1",
+     [
+      [
+       1,
+       {
+        "season": 1,
+        "episodes": [
+         1,
+         4
+        ],
+        "total_episode": 4,
+        "start_episode": 1,
+        "require_complete_coverage": false
+       }
+      ]
+     ]
+    ]
+   ],
+   "contexts_after": [
+    [
+     "Pack A S01",
+     [
+      1,
+      2,
+      3,
+      4
+     ],
+     false,
+     [
+      2,
+      3
+     ]
+    ],
+    [
+     "Pack B S01",
+     [],
+     false,
+     null
+    ]
+   ]
+  },
+  {
+   "name": "target_specific_rejection_only_blocks_those_episodes",
+   "contexts": [
+    {
+     "meta": "Pack S01",
+     "media": {
+      "title": "Show",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "1"
+     },
+     "torrent": {
+      "title": "Pack S01",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/Pack S01"
+     }
+    },
+    {
+     "meta": "Spare S01E03",
+     "media": {
+      "title": "Show",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "1"
+     },
+     "torrent": {
+      "title": "Spare S01E03",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/Spare S01E03"
+     },
+     "episodes": [
+      3
+     ]
+    }
+   ],
+   "no_exists": {
+    "tmdb:1": {
+     "1": {
+      "season": 1,
+      "episodes": [
+       3,
+       4
+      ],
+      "total_episode": 4,
+      "start_episode": 1,
+      "require_complete_coverage": false
+     }
+    }
+   },
+   "torrents": {
+    "Pack S01": {
+     "files": [
+      "Pack/Pack.S01E01.mkv",
+      "Pack/Pack.S01E02.mkv",
+      "Pack/Pack.S01E03.mkv",
+      "Pack/Pack.S01E04.mkv"
+     ]
+    }
+   },
+   "responses": {
+    "Pack S01": [
+     "reject:已有任务中未找到目标集数（任务 abcdef）：E03"
+    ]
+   },
+   "ledger": {},
+   "events": [
+    [
+     "reconcile",
+     [
+      "电视剧:tmdb:1"
+     ]
+    ],
+    [
+     "submit",
+     "Spare S01E03",
+     [
+      3
+     ],
+     null,
+     {
+      "save_path": null,
+      "channel": null,
+      "source": null,
+      "userid": null,
+      "username": null,
+      "downloader": null,
+      "custom_words": null
+     }
+    ],
+    [
+     "fetch",
+     "Pack S01"
+    ],
+    [
+     "submit",
+     "Pack S01",
+     [
+      4
+     ],
+     "bytes",
+     {
+      "save_path": null,
+      "channel": null,
+      "source": null,
+      "userid": null,
+      "username": null,
+      "downloader": null,
+      "custom_words": null
+     }
+    ]
+   ],
+   "downloaded": [
+    "Spare S01E03"
+   ],
+   "remaining": [
+    [
+     "tmdb:1",
+     [
+      [
+       1,
+       {
+        "season": 1,
+        "episodes": [
+         4
+        ],
+        "total_episode": 4,
+        "start_episode": 1,
+        "require_complete_coverage": false
+       }
+      ]
+     ]
+    ]
+   ],
+   "contexts_after": [
+    [
+     "Pack S01",
+     [],
+     false,
+     null
+    ],
+    [
+     "Spare S01E03",
+     [
+      3
+     ],
+     false,
+     null
+    ]
+   ]
+  },
+  {
+   "name": "resource_level_rejection_blocks_candidate",
+   "contexts": [
+    {
+     "meta": "Pack S01",
+     "media": {
+      "title": "Show",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "1"
+     },
+     "torrent": {
+      "title": "Pack S01",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/Pack S01"
+     }
+    },
+    {
+     "meta": "Spare S01E03",
+     "media": {
+      "title": "Show",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "1"
+     },
+     "torrent": {
+      "title": "Spare S01E03",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/Spare S01E03"
+     },
+     "episodes": [
+      3
+     ]
+    }
+   ],
+   "no_exists": {
+    "tmdb:1": {
+     "1": {
+      "season": 1,
+      "episodes": [
+       3,
+       4
+      ],
+      "total_episode": 4,
+      "start_episode": 1,
+      "require_complete_coverage": false
+     }
+    }
+   },
+   "torrents": {
+    "Pack S01": {
+     "files": [
+      "Pack/Pack.S01E01.mkv",
+      "Pack/Pack.S01E02.mkv",
+      "Pack/Pack.S01E03.mkv",
+      "Pack/Pack.S01E04.mkv"
+     ]
+    }
+   },
+   "responses": {
+    "Pack S01": [
+     "reject:已有任务处于错误状态（任务 abcdef）：任务出错"
+    ]
+   },
+   "ledger": {},
+   "events": [
+    [
+     "reconcile",
+     [
+      "电视剧:tmdb:1"
+     ]
+    ],
+    [
+     "submit",
+     "Spare S01E03",
+     [
+      3
+     ],
+     null,
+     {
+      "save_path": null,
+      "channel": null,
+      "source": null,
+      "userid": null,
+      "username": null,
+      "downloader": null,
+      "custom_words": null
+     }
+    ],
+    [
+     "fetch",
+     "Pack S01"
+    ],
+    [
+     "submit",
+     "Pack S01",
+     [
+      4
+     ],
+     "bytes",
+     {
+      "save_path": null,
+      "channel": null,
+      "source": null,
+      "userid": null,
+      "username": null,
+      "downloader": null,
+      "custom_words": null
+     }
+    ]
+   ],
+   "downloaded": [
+    "Spare S01E03"
+   ],
+   "remaining": [
+    [
+     "tmdb:1",
+     [
+      [
+       1,
+       {
+        "season": 1,
+        "episodes": [
+         4
+        ],
+        "total_episode": 4,
+        "start_episode": 1,
+        "require_complete_coverage": false
+       }
+      ]
+     ]
+    ]
+   ],
+   "contexts_after": [
+    [
+     "Pack S01",
+     [],
+     false,
+     null
+    ],
+    [
+     "Spare S01E03",
+     [
+      3
+     ],
+     false,
+     null
+    ]
+   ]
+  },
+  {
+   "name": "stop_during_movie_submission",
+   "contexts": [
+    {
+     "meta": "movie 2020",
+     "media": {
+      "title": "movie",
+      "type": "电影",
+      "media_source": "tmdb",
+      "media_id": "100",
+      "year": "2020"
+     },
+     "torrent": {
+      "title": "movie 2020",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/movie 2020"
+     }
+    },
+    {
+     "meta": "Show S01",
+     "media": {
+      "title": "Show",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "1"
+     },
+     "torrent": {
+      "title": "Show S01",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/Show S01"
+     }
+    }
+   ],
+   "no_exists": {
+    "tmdb:1": {
+     "1": {
+      "season": 1,
+      "episodes": [],
+      "total_episode": 4,
+      "start_episode": 1,
+      "require_complete_coverage": false
+     }
+    }
+   },
+   "stop_after": 1,
+   "ledger": {},
+   "events": [
+    [
+     "reconcile",
+     [
+      "电影:tmdb:100",
+      "电视剧:tmdb:1"
+     ]
+    ],
+    [
+     "submit",
+     "movie 2020",
+     null,
+     null,
+     {
+      "save_path": null,
+      "channel": null,
+      "source": null,
+      "userid": null,
+      "username": null,
+      "downloader": null,
+      "custom_words": null
+     }
+    ]
+   ],
+   "downloaded": [
+    "movie 2020"
+   ],
+   "remaining": [
+    [
+     "tmdb:1",
+     [
+      [
+       1,
+       {
+        "season": 1,
+        "episodes": [],
+        "total_episode": 4,
+        "start_episode": 1,
+        "require_complete_coverage": false
+       }
+      ]
+     ]
+    ]
+   ],
+   "contexts_after": [
+    [
+     "movie 2020",
+     [],
+     false,
+     null
+    ],
+    [
+     "Show S01",
+     [],
+     false,
+     null
+    ]
+   ]
+  },
+  {
+   "name": "multiseason_pack_submits_without_reading",
+   "contexts": [
+    {
+     "meta": "Show S01-S02",
+     "media": {
+      "title": "Show",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "1"
+     },
+     "torrent": {
+      "title": "Show S01-S02",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/Show S01-S02"
+     }
+    }
+   ],
+   "no_exists": {
+    "tmdb:1": {
+     "1": {
+      "season": 1,
+      "episodes": [],
+      "total_episode": 4,
+      "start_episode": 1,
+      "require_complete_coverage": false
+     },
+     "2": {
+      "season": 2,
+      "episodes": [],
+      "total_episode": 4,
+      "start_episode": 1,
+      "require_complete_coverage": false
+     }
+    }
+   },
+   "ledger": {},
+   "events": [
+    [
+     "reconcile",
+     [
+      "电视剧:tmdb:1"
+     ]
+    ],
+    [
+     "submit",
+     "Show S01-S02",
+     null,
+     null,
+     {
+      "save_path": null,
+      "channel": null,
+      "source": null,
+      "userid": null,
+      "username": null,
+      "downloader": null,
+      "custom_words": null
+     }
+    ]
+   ],
+   "downloaded": [
+    "Show S01-S02"
+   ],
+   "remaining": [],
+   "contexts_after": [
+    [
+     "Show S01-S02",
+     [],
+     false,
+     null
+    ]
+   ]
+  },
+  {
+   "name": "complete_coverage_selects_subscribed_range",
+   "contexts": [
+    {
+     "meta": "Show S01",
+     "media": {
+      "title": "Show",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "1"
+     },
+     "torrent": {
+      "title": "Show S01",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/Show S01"
+     }
+    }
+   ],
+   "no_exists": {
+    "tmdb:1": {
+     "1": {
+      "season": 1,
+      "episodes": [],
+      "total_episode": 6,
+      "start_episode": 3,
+      "require_complete_coverage": true
+     }
+    }
+   },
+   "torrents": {
+    "Show S01": {
+     "files": [
+      "Show/Show.S01E01.mkv",
+      "Show/Show.S01E02.mkv",
+      "Show/Show.S01E03.mkv",
+      "Show/Show.S01E04.mkv",
+      "Show/Show.S01E05.mkv",
+      "Show/Show.S01E06.mkv",
+      "Show/Show.S01E07.mkv",
+      "Show/Show.S01E08.mkv"
+     ]
+    }
+   },
+   "ledger": {},
+   "events": [
+    [
+     "reconcile",
+     [
+      "电视剧:tmdb:1"
+     ]
+    ],
+    [
+     "fetch",
+     "Show S01"
+    ],
+    [
+     "submit",
+     "Show S01",
+     [
+      3,
+      4,
+      5,
+      6
+     ],
+     "bytes",
+     {
+      "save_path": null,
+      "channel": null,
+      "source": null,
+      "userid": null,
+      "username": null,
+      "downloader": null,
+      "custom_words": null
+     }
+    ]
+   ],
+   "downloaded": [
+    "Show S01"
+   ],
+   "remaining": [],
+   "contexts_after": [
+    [
+     "Show S01",
+     [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ],
+     true,
+     null
+    ]
+   ]
+  },
+  {
+   "name": "complete_coverage_missing_range_falls_through",
+   "contexts": [
+    {
+     "meta": "Show S01",
+     "media": {
+      "title": "Show",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "1"
+     },
+     "torrent": {
+      "title": "Show S01",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/Show S01"
+     }
+    },
+    {
+     "meta": "Show S01E03-E06",
+     "media": {
+      "title": "Show",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "1"
+     },
+     "torrent": {
+      "title": "Show S01E03-E06",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/Show S01E03-E06"
+     },
+     "episodes": [
+      3,
+      4,
+      5,
+      6
+     ]
+    }
+   ],
+   "no_exists": {
+    "tmdb:1": {
+     "1": {
+      "season": 1,
+      "episodes": [],
+      "total_episode": 6,
+      "start_episode": 3,
+      "require_complete_coverage": true
+     }
+    }
+   },
+   "torrents": {
+    "Show S01": {
+     "files": [
+      "Show/Show.S01E01.mkv",
+      "Show/Show.S01E02.mkv",
+      "Show/Show.S01E03.mkv",
+      "Show/Show.S01E04.mkv"
+     ]
+    }
+   },
+   "ledger": {},
+   "events": [
+    [
+     "reconcile",
+     [
+      "电视剧:tmdb:1"
+     ]
+    ],
+    [
+     "fetch",
+     "Show S01"
+    ],
+    [
+     "fetch",
+     "Show S01E03-E06"
+    ],
+    [
+     "submit",
+     "Show S01E03-E06",
+     [
+      3,
+      4,
+      5,
+      6
+     ],
+     null,
+     {
+      "save_path": null,
+      "channel": null,
+      "source": null,
+      "userid": null,
+      "username": null,
+      "downloader": null,
+      "custom_words": null
+     }
+    ]
+   ],
+   "downloaded": [
+    "Show S01E03-E06"
+   ],
+   "remaining": [],
+   "contexts_after": [
+    [
+     "Show S01",
+     [
+      1,
+      2,
+      3,
+      4
+     ],
+     false,
+     null
+    ],
+    [
+     "Show S01E03-E06",
+     [
+      3,
+      4,
+      5,
+      6
+     ],
+     true,
+     null
+    ]
+   ]
+  },
+  {
+   "name": "failed_complete_coverage_does_not_confirm",
+   "contexts": [
+    {
+     "meta": "Show S01E03-E06",
+     "media": {
+      "title": "Show",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "1"
+     },
+     "torrent": {
+      "title": "Show S01E03-E06",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/Show S01E03-E06"
+     },
+     "episodes": [
+      3,
+      4,
+      5,
+      6
+     ]
+    }
+   ],
+   "no_exists": {
+    "tmdb:1": {
+     "1": {
+      "season": 1,
+      "episodes": [
+       3,
+       4,
+       5,
+       6
+      ],
+      "total_episode": 6,
+      "start_episode": 3,
+      "require_complete_coverage": true
+     }
+    }
+   },
+   "responses": {
+    "Show S01E03-E06": [
+     "reject:下载器拒绝"
+    ]
+   },
+   "ledger": {},
+   "events": [
+    [
+     "reconcile",
+     [
+      "电视剧:tmdb:1"
+     ]
+    ],
+    [
+     "submit",
+     "Show S01E03-E06",
+     [
+      3,
+      4,
+      5,
+      6
+     ],
+     null,
+     {
+      "save_path": null,
+      "channel": null,
+      "source": null,
+      "userid": null,
+      "username": null,
+      "downloader": null,
+      "custom_words": null
+     }
+    ]
+   ],
+   "downloaded": [],
+   "remaining": [
+    [
+     "tmdb:1",
+     [
+      [
+       1,
+       {
+        "season": 1,
+        "episodes": [
+         3,
+         4,
+         5,
+         6
+        ],
+        "total_episode": 6,
+        "start_episode": 3,
+        "require_complete_coverage": true
+       }
+      ]
+     ]
+    ]
+   ],
+   "contexts_after": [
+    [
+     "Show S01E03-E06",
+     [
+      3,
+      4,
+      5,
+      6
+     ],
+     false,
+     null
+    ]
+   ]
+  },
+  {
+   "name": "labelled_full_pack_wins_whole_season",
+   "contexts": [
+    {
+     "meta": "Labelled S01E01-E04",
+     "media": {
+      "title": "Show",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "1"
+     },
+     "torrent": {
+      "title": "Labelled S01E01-E04",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/Labelled S01E01-E04"
+     },
+     "episodes": [
+      1,
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "meta": "Whole S01",
+     "media": {
+      "title": "Show",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "1"
+     },
+     "torrent": {
+      "title": "Whole S01",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/Whole S01"
+     }
+    }
+   ],
+   "no_exists": {
+    "tmdb:1": {
+     "1": {
+      "season": 1,
+      "episodes": [],
+      "total_episode": 4,
+      "start_episode": 1,
+      "require_complete_coverage": false
+     }
+    }
+   },
+   "torrents": {
+    "Labelled S01E01-E04": {
+     "files": [
+      "L/L.S01E01.mkv",
+      "L/L.S01E02.mkv",
+      "L/L.S01E03.mkv",
+      "L/L.S01E04.mkv"
+     ]
+    },
+    "Whole S01": {
+     "files": [
+      "W/W.S01E01.mkv",
+      "W/W.S01E02.mkv",
+      "W/W.S01E03.mkv",
+      "W/W.S01E04.mkv"
+     ]
+    }
+   },
+   "ledger": {},
+   "events": [
+    [
+     "reconcile",
+     [
+      "电视剧:tmdb:1"
+     ]
+    ],
+    [
+     "fetch",
+     "Labelled S01E01-E04"
+    ],
+    [
+     "submit",
+     "Labelled S01E01-E04",
+     null,
+     "bytes",
+     {
+      "save_path": null,
+      "channel": null,
+      "source": null,
+      "userid": null,
+      "username": null,
+      "downloader": null,
+      "custom_words": null
+     }
+    ]
+   ],
+   "downloaded": [
+    "Labelled S01E01-E04"
+   ],
+   "remaining": [],
+   "contexts_after": [
+    [
+     "Labelled S01E01-E04",
+     [
+      1,
+      2,
+      3,
+      4
+     ],
+     false,
+     null
+    ],
+    [
+     "Whole S01",
+     [],
+     false,
+     null
+    ]
+   ]
+  },
+  {
+   "name": "labelled_partial_pack_stays_out_of_whole_season",
+   "contexts": [
+    {
+     "meta": "Labelled S01E01-E02",
+     "media": {
+      "title": "Show",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "1"
+     },
+     "torrent": {
+      "title": "Labelled S01E01-E02",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/Labelled S01E01-E02"
+     },
+     "episodes": [
+      1,
+      2
+     ]
+    },
+    {
+     "meta": "Whole S01",
+     "media": {
+      "title": "Show",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "1"
+     },
+     "torrent": {
+      "title": "Whole S01",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/Whole S01"
+     }
+    }
+   ],
+   "no_exists": {
+    "tmdb:1": {
+     "1": {
+      "season": 1,
+      "episodes": [],
+      "total_episode": 4,
+      "start_episode": 1,
+      "require_complete_coverage": false
+     }
+    }
+   },
+   "torrents": {
+    "Whole S01": {
+     "files": [
+      "W/W.S01E01.mkv",
+      "W/W.S01E02.mkv",
+      "W/W.S01E03.mkv",
+      "W/W.S01E04.mkv"
+     ]
+    }
+   },
+   "ledger": {},
+   "events": [
+    [
+     "reconcile",
+     [
+      "电视剧:tmdb:1"
+     ]
+    ],
+    [
+     "fetch",
+     "Whole S01"
+    ],
+    [
+     "submit",
+     "Whole S01",
+     null,
+     "bytes",
+     {
+      "save_path": null,
+      "channel": null,
+      "source": null,
+      "userid": null,
+      "username": null,
+      "downloader": null,
+      "custom_words": null
+     }
+    ]
+   ],
+   "downloaded": [
+    "Whole S01"
+   ],
+   "remaining": [],
+   "contexts_after": [
+    [
+     "Labelled S01E01-E02",
+     [
+      1,
+      2
+     ],
+     false,
+     null
+    ],
+    [
+     "Whole S01",
+     [
+      1,
+      2,
+      3,
+      4
+     ],
+     false,
+     null
+    ]
+   ]
+  },
+  {
+   "name": "labelled_full_pack_respects_allowed",
+   "contexts": [
+    {
+     "meta": "Labelled S01E01-E04",
+     "media": {
+      "title": "Show",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "1"
+     },
+     "torrent": {
+      "title": "Labelled S01E01-E04",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/Labelled S01E01-E04"
+     },
+     "episodes": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "allowed_episodes": [
+      1,
+      2
+     ]
+    }
+   ],
+   "no_exists": {
+    "tmdb:1": {
+     "1": {
+      "season": 1,
+      "episodes": [],
+      "total_episode": 4,
+      "start_episode": 1,
+      "require_complete_coverage": false
+     }
+    }
+   },
+   "torrents": {
+    "Labelled S01E01-E04": {
+     "files": [
+      "L/L.S01E01.mkv",
+      "L/L.S01E02.mkv",
+      "L/L.S01E03.mkv",
+      "L/L.S01E04.mkv"
+     ]
+    }
+   },
+   "ledger": {},
+   "events": [
+    [
+     "reconcile",
+     [
+      "电视剧:tmdb:1"
+     ]
+    ]
+   ],
+   "downloaded": [],
+   "remaining": [
+    [
+     "tmdb:1",
+     [
+      [
+       1,
+       {
+        "season": 1,
+        "episodes": [],
+        "total_episode": 4,
+        "start_episode": 1,
+        "require_complete_coverage": false
+       }
+      ]
+     ]
+    ]
+   ],
+   "contexts_after": [
+    [
+     "Labelled S01E01-E04",
+     [
+      1,
+      2,
+      3,
+      4
+     ],
+     false,
+     [
+      1,
+      2
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "labelled_full_pack_magnet_falls_back",
+   "contexts": [
+    {
+     "meta": "Labelled S01E01-E04",
+     "media": {
+      "title": "Show",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "1"
+     },
+     "torrent": {
+      "title": "Labelled S01E01-E04",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/Labelled S01E01-E04"
+     },
+     "episodes": [
+      1,
+      2,
+      3,
+      4
+     ]
+    }
+   ],
+   "no_exists": {
+    "tmdb:1": {
+     "1": {
+      "season": 1,
+      "episodes": [],
+      "total_episode": 4,
+      "start_episode": 1,
+      "require_complete_coverage": false
+     }
+    }
+   },
+   "torrents": {
+    "Labelled S01E01-E04": {
+     "magnet": true
+    }
+   },
+   "ledger": {},
+   "events": [
+    [
+     "reconcile",
+     [
+      "电视剧:tmdb:1"
+     ]
+    ],
+    [
+     "fetch",
+     "Labelled S01E01-E04"
+    ],
+    [
+     "submit",
+     "Labelled S01E01-E04",
+     [
+      1,
+      2,
+      3,
+      4
+     ],
+     null,
+     {
+      "save_path": null,
+      "channel": null,
+      "source": null,
+      "userid": null,
+      "username": null,
+      "downloader": null,
+      "custom_words": null
+     }
+    ]
+   ],
+   "downloaded": [
+    "Labelled S01E01-E04"
+   ],
+   "remaining": [],
+   "contexts_after": [
+    [
+     "Labelled S01E01-E04",
+     [
+      1,
+      2,
+      3,
+      4
+     ],
+     false,
+     null
+    ]
+   ]
+  },
+  {
+   "name": "gapped_season_pack_keeps_middle",
+   "contexts": [
+    {
+     "meta": "Show S01",
+     "media": {
+      "title": "Show",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "1"
+     },
+     "torrent": {
+      "title": "Show S01",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/Show S01"
+     }
+    },
+    {
+     "meta": "Show S01E03",
+     "media": {
+      "title": "Show",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "1"
+     },
+     "torrent": {
+      "title": "Show S01E03",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/Show S01E03"
+     },
+     "episodes": [
+      3
+     ]
+    }
+   ],
+   "no_exists": {
+    "tmdb:1": {
+     "1": {
+      "season": 1,
+      "episodes": [
+       1,
+       2,
+       3,
+       4
+      ],
+      "total_episode": 4,
+      "start_episode": 1,
+      "require_complete_coverage": false
+     }
+    }
+   },
+   "torrents": {
+    "Show S01": {
+     "files": [
+      "Show/Show.S01E01.mkv",
+      "Show/Show.S01E02.mkv",
+      "Show/Show.S01E04.mkv"
+     ]
+    }
+   },
+   "ledger": {},
+   "events": [
+    [
+     "reconcile",
+     [
+      "电视剧:tmdb:1"
+     ]
+    ],
+    [
+     "submit",
+     "Show S01E03",
+     [
+      3
+     ],
+     null,
+     {
+      "save_path": null,
+      "channel": null,
+      "source": null,
+      "userid": null,
+      "username": null,
+      "downloader": null,
+      "custom_words": null
+     }
+    ],
+    [
+     "fetch",
+     "Show S01"
+    ],
+    [
+     "submit",
+     "Show S01",
+     [
+      1,
+      2,
+      4
+     ],
+     "bytes",
+     {
+      "save_path": null,
+      "channel": null,
+      "source": null,
+      "userid": null,
+      "username": null,
+      "downloader": null,
+      "custom_words": null
+     }
+    ]
+   ],
+   "downloaded": [
+    "Show S01E03",
+    "Show S01"
+   ],
+   "remaining": [],
+   "contexts_after": [
+    [
+     "Show S01",
+     [
+      1,
+      2,
+      4
+     ],
+     false,
+     null
+    ],
+    [
+     "Show S01E03",
+     [
+      3
+     ],
+     false,
+     null
+    ]
+   ]
+  },
+  {
+   "name": "pending_confirmation_candidates_excluded",
+   "contexts": [
+    {
+     "meta": "Pending S01",
+     "media": {
+      "title": "Show",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "1"
+     },
+     "torrent": {
+      "title": "Pending S01",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/Pending S01"
+     },
+     "match_status": "pending"
+    },
+    {
+     "meta": "Exact S01",
+     "media": {
+      "title": "Show",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "1"
+     },
+     "torrent": {
+      "title": "Exact S01",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/Exact S01"
+     },
+     "match_status": "exact"
+    }
+   ],
+   "no_exists": {
+    "tmdb:1": {
+     "1": {
+      "season": 1,
+      "episodes": [],
+      "total_episode": 4,
+      "start_episode": 1,
+      "require_complete_coverage": false
+     }
+    }
+   },
+   "torrents": {
+    "Exact S01": {
+     "files": [
+      "E/E.S01E01.mkv",
+      "E/E.S01E02.mkv",
+      "E/E.S01E03.mkv",
+      "E/E.S01E04.mkv"
+     ]
+    }
+   },
+   "ledger": {},
+   "events": [
+    [
+     "reconcile",
+     [
+      "电视剧:tmdb:1"
+     ]
+    ],
+    [
+     "fetch",
+     "Exact S01"
+    ],
+    [
+     "submit",
+     "Exact S01",
+     null,
+     "bytes",
+     {
+      "save_path": null,
+      "channel": null,
+      "source": null,
+      "userid": null,
+      "username": null,
+      "downloader": null,
+      "custom_words": null
+     }
+    ]
+   ],
+   "downloaded": [
+    "Exact S01"
+   ],
+   "remaining": [],
+   "contexts_after": [
+    [
+     "Pending S01",
+     [],
+     false,
+     null
+    ],
+    [
+     "Exact S01",
+     [
+      1,
+      2,
+      3,
+      4
+     ],
+     false,
+     null
+    ]
+   ]
+  },
+  {
+   "name": "batch_allowed_after_selection",
+   "contexts": [
+    {
+     "meta": "A S01E01-E04",
+     "media": {
+      "title": "Show",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "1"
+     },
+     "torrent": {
+      "title": "A S01E01-E04",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/A S01E01-E04"
+     },
+     "episodes": [
+      1,
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "meta": "B S01",
+     "media": {
+      "title": "Show",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "1"
+     },
+     "torrent": {
+      "title": "B S01",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/B S01"
+     },
+     "allowed_episodes": [
+      3,
+      4
+     ]
+    }
+   ],
+   "selection": [
+    "B S01",
+    "A S01E01-E04"
+   ],
+   "allowed": [
+    2,
+    3
+   ],
+   "no_exists": {
+    "tmdb:1": {
+     "1": {
+      "season": 1,
+      "episodes": [
+       1,
+       2,
+       3,
+       4
+      ],
+      "total_episode": 4,
+      "start_episode": 1,
+      "require_complete_coverage": false
+     }
+    }
+   },
+   "torrents": {
+    "B S01": {
+     "files": [
+      "B/B.S01E01.mkv",
+      "B/B.S01E02.mkv",
+      "B/B.S01E03.mkv",
+      "B/B.S01E04.mkv"
+     ]
+    },
+    "A S01E01-E04": {
+     "files": [
+      "A/A.S01E01.mkv",
+      "A/A.S01E02.mkv",
+      "A/A.S01E03.mkv",
+      "A/A.S01E04.mkv"
+     ]
+    }
+   },
+   "ledger": {},
+   "events": [
+    [
+     "reconcile",
+     [
+      "电视剧:tmdb:1"
+     ]
+    ],
+    [
+     "fetch",
+     "B S01"
+    ],
+    [
+     "submit",
+     "B S01",
+     [
+      3
+     ],
+     "bytes",
+     {
+      "save_path": null,
+      "channel": null,
+      "source": null,
+      "userid": null,
+      "username": null,
+      "downloader": null,
+      "custom_words": null
+     }
+    ],
+    [
+     "fetch",
+     "A S01E01-E04"
+    ],
+    [
+     "submit",
+     "A S01E01-E04",
+     [
+      2
+     ],
+     "bytes",
+     {
+      "save_path": null,
+      "channel": null,
+      "source": null,
+      "userid": null,
+      "username": null,
+      "downloader": null,
+      "custom_words": null
+     }
+    ]
+   ],
+   "downloaded": [
+    "B S01",
+    "A S01E01-E04"
+   ],
+   "remaining": [
+    [
+     "tmdb:1",
+     [
+      [
+       1,
+       {
+        "season": 1,
+        "episodes": [
+         1,
+         4
+        ],
+        "total_episode": 4,
+        "start_episode": 1,
+        "require_complete_coverage": false
+       }
+      ]
+     ]
+    ]
+   ],
+   "contexts_after": [
+    [
+     "B S01",
+     [
+      1,
+      2,
+      3,
+      4
+     ],
+     false,
+     [
+      3
+     ]
+    ],
+    [
+     "A S01E01-E04",
+     [
+      1,
+      2,
+      3,
+      4
+     ],
+     false,
+     [
+      2,
+      3
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "sort_reorders_candidates",
+   "contexts": [
+    {
+     "meta": "Low S01E01",
+     "media": {
+      "title": "Show",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "1"
+     },
+     "torrent": {
+      "title": "Low S01E01",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/Low S01E01"
+     },
+     "episodes": [
+      1
+     ]
+    },
+    {
+     "meta": "High S01E01",
+     "media": {
+      "title": "Show",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "1"
+     },
+     "torrent": {
+      "title": "High S01E01",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/High S01E01"
+     },
+     "episodes": [
+      1
+     ]
+    }
+   ],
+   "sort": [
+    "High S01E01",
+    "Low S01E01"
+   ],
+   "no_exists": {
+    "tmdb:1": {
+     "1": {
+      "season": 1,
+      "episodes": [
+       1
+      ],
+      "total_episode": 4,
+      "start_episode": 1,
+      "require_complete_coverage": false
+     }
+    }
+   },
+   "ledger": {},
+   "events": [
+    [
+     "reconcile",
+     [
+      "电视剧:tmdb:1"
+     ]
+    ],
+    [
+     "submit",
+     "High S01E01",
+     [
+      1
+     ],
+     null,
+     {
+      "save_path": null,
+      "channel": null,
+      "source": null,
+      "userid": null,
+      "username": null,
+      "downloader": null,
+      "custom_words": null
+     }
+    ]
+   ],
+   "downloaded": [
+    "High S01E01"
+   ],
+   "remaining": [],
+   "contexts_after": [
+    [
+     "Low S01E01",
+     [
+      1
+     ],
+     false,
+     null
+    ],
+    [
+     "High S01E01",
+     [
+      1
+     ],
+     false,
+     null
+    ]
+   ]
+  },
+  {
+   "name": "no_missing_returns_none",
+   "contexts": [
+    {
+     "meta": "movie 2020",
+     "media": {
+      "title": "movie",
+      "type": "电影",
+      "media_source": "tmdb",
+      "media_id": "100",
+      "year": "2020"
+     },
+     "torrent": {
+      "title": "movie 2020",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/movie 2020"
+     }
+    },
+    {
+     "meta": "movie 2020 Remux",
+     "media": {
+      "title": "movie",
+      "type": "电影",
+      "media_source": "tmdb",
+      "media_id": "100",
+      "year": "2020"
+     },
+     "torrent": {
+      "title": "movie 2020 Remux",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/movie 2020 Remux"
+     }
+    }
+   ],
+   "no_exists": null,
+   "ledger": {},
+   "events": [
+    [
+     "reconcile",
+     [
+      "电影:tmdb:100"
+     ]
+    ],
+    [
+     "submit",
+     "movie 2020",
+     null,
+     null,
+     {
+      "save_path": null,
+      "channel": null,
+      "source": null,
+      "userid": null,
+      "username": null,
+      "downloader": null,
+      "custom_words": null
+     }
+    ]
+   ],
+   "downloaded": [
+    "movie 2020"
+   ],
+   "remaining": null,
+   "contexts_after": [
+    [
+     "movie 2020",
+     [],
+     false,
+     null
+    ],
+    [
+     "movie 2020 Remux",
+     [],
+     false,
+     null
+    ]
+   ]
+  },
+  {
+   "name": "movie_failure_tries_next",
+   "contexts": [
+    {
+     "meta": "movie 2020",
+     "media": {
+      "title": "movie",
+      "type": "电影",
+      "media_source": "tmdb",
+      "media_id": "100",
+      "year": "2020"
+     },
+     "torrent": {
+      "title": "movie 2020",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/movie 2020"
+     }
+    },
+    {
+     "meta": "movie 2020 Remux",
+     "media": {
+      "title": "movie",
+      "type": "电影",
+      "media_source": "tmdb",
+      "media_id": "100",
+      "year": "2020"
+     },
+     "torrent": {
+      "title": "movie 2020 Remux",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/movie 2020 Remux"
+     }
+    }
+   ],
+   "no_exists": {},
+   "responses": {
+    "movie 2020": [
+     "reject:下载器拒绝"
+    ]
+   },
+   "ledger": {},
+   "events": [
+    [
+     "reconcile",
+     [
+      "电影:tmdb:100"
+     ]
+    ],
+    [
+     "submit",
+     "movie 2020",
+     null,
+     null,
+     {
+      "save_path": null,
+      "channel": null,
+      "source": null,
+      "userid": null,
+      "username": null,
+      "downloader": null,
+      "custom_words": null
+     }
+    ],
+    [
+     "submit",
+     "movie 2020 Remux",
+     null,
+     null,
+     {
+      "save_path": null,
+      "channel": null,
+      "source": null,
+      "userid": null,
+      "username": null,
+      "downloader": null,
+      "custom_words": null
+     }
+    ]
+   ],
+   "downloaded": [
+    "movie 2020 Remux"
+   ],
+   "remaining": [],
+   "contexts_after": [
+    [
+     "movie 2020",
+     [],
+     false,
+     null
+    ],
+    [
+     "movie 2020 Remux",
+     [],
+     false,
+     null
+    ]
+   ]
+  },
+  {
+   "name": "unconfirmed_blocks_other_versions",
+   "contexts": [
+    {
+     "meta": "movie 2020",
+     "media": {
+      "title": "movie",
+      "type": "电影",
+      "media_source": "tmdb",
+      "media_id": "100",
+      "year": "2020"
+     },
+     "torrent": {
+      "title": "movie 2020",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/movie 2020"
+     }
+    },
+    {
+     "meta": "movie 2020 Remux",
+     "media": {
+      "title": "movie",
+      "type": "电影",
+      "media_source": "tmdb",
+      "media_id": "100",
+      "year": "2020"
+     },
+     "torrent": {
+      "title": "movie 2020 Remux",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/movie 2020 Remux"
+     }
+    },
+    {
+     "meta": "Show S01",
+     "media": {
+      "title": "Show",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "1"
+     },
+     "torrent": {
+      "title": "Show S01",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/Show S01"
+     }
+    },
+    {
+     "meta": "Show S01 Alt",
+     "media": {
+      "title": "Show",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "1"
+     },
+     "torrent": {
+      "title": "Show S01 Alt",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/Show S01 Alt"
+     }
+    },
+    {
+     "meta": "Other S01E01-E02",
+     "media": {
+      "title": "Other",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "2"
+     },
+     "torrent": {
+      "title": "Other S01E01-E02",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/Other S01E01-E02"
+     },
+     "episodes": [
+      1,
+      2
+     ]
+    },
+    {
+     "meta": "Other S01E01-E02 Alt",
+     "media": {
+      "title": "Other",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "2"
+     },
+     "torrent": {
+      "title": "Other S01E01-E02 Alt",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/Other S01E01-E02 Alt"
+     },
+     "episodes": [
+      1,
+      2
+     ]
+    },
+    {
+     "meta": "Other S01 Pack",
+     "media": {
+      "title": "Other",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "2"
+     },
+     "torrent": {
+      "title": "Other S01 Pack",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/Other S01 Pack"
+     }
+    }
+   ],
+   "no_exists": {
+    "tmdb:1": {
+     "1": {
+      "season": 1,
+      "episodes": [],
+      "total_episode": 4,
+      "start_episode": 1,
+      "require_complete_coverage": false
+     }
+    },
+    "tmdb:2": {
+     "1": {
+      "season": 1,
+      "episodes": [
+       1,
+       2,
+       3
+      ],
+      "total_episode": 4,
+      "start_episode": 1,
+      "require_complete_coverage": false
+     }
+    }
+   },
+   "torrents": {
+    "Show S01": {
+     "files": [
+      "Show/Show.S01E01.mkv",
+      "Show/Show.S01E02.mkv",
+      "Show/Show.S01E03.mkv",
+      "Show/Show.S01E04.mkv"
+     ]
+    },
+    "Show S01 Alt": {
+     "files": [
+      "Alt/Alt.S01E01.mkv",
+      "Alt/Alt.S01E02.mkv",
+      "Alt/Alt.S01E03.mkv",
+      "Alt/Alt.S01E04.mkv"
+     ]
+    },
+    "Other S01 Pack": {
+     "files": [
+      "Other/Other.S01E01.mkv",
+      "Other/Other.S01E02.mkv",
+      "Other/Other.S01E03.mkv"
+     ]
+    }
+   },
+   "responses": {
+    "movie 2020": [
+     "下载任务添加成功，但获取任务信息超时"
+    ],
+    "Show S01": [
+     "下载任务添加成功，但获取任务信息超时"
+    ],
+    "Other S01E01-E02": [
+     "下载任务添加成功，但获取任务信息超时"
+    ]
+   },
+   "ledger": {},
+   "events": [
+    [
+     "reconcile",
+     [
+      "电影:tmdb:100",
+      "电视剧:tmdb:1",
+      "电视剧:tmdb:2"
+     ]
+    ],
+    [
+     "submit",
+     "movie 2020",
+     null,
+     null,
+     {
+      "save_path": null,
+      "channel": null,
+      "source": null,
+      "userid": null,
+      "username": null,
+      "downloader": null,
+      "custom_words": null
+     }
+    ],
+    [
+     "fetch",
+     "Show S01"
+    ],
+    [
+     "submit",
+     "Show S01",
+     null,
+     "bytes",
+     {
+      "save_path": null,
+      "channel": null,
+      "source": null,
+      "userid": null,
+      "username": null,
+      "downloader": null,
+      "custom_words": null
+     }
+    ],
+    [
+     "submit",
+     "Other S01E01-E02",
+     [
+      1,
+      2
+     ],
+     null,
+     {
+      "save_path": null,
+      "channel": null,
+      "source": null,
+      "userid": null,
+      "username": null,
+      "downloader": null,
+      "custom_words": null
+     }
+    ],
+    [
+     "fetch",
+     "Other S01 Pack"
+    ],
+    [
+     "submit",
+     "Other S01 Pack",
+     [
+      3
+     ],
+     "bytes",
+     {
+      "save_path": null,
+      "channel": null,
+      "source": null,
+      "userid": null,
+      "username": null,
+      "downloader": null,
+      "custom_words": null
+     }
+    ]
+   ],
+   "downloaded": [
+    "Other S01 Pack"
+   ],
+   "remaining": [
+    [
+     "tmdb:1",
+     [
+      [
+       1,
+       {
+        "season": 1,
+        "episodes": [],
+        "total_episode": 4,
+        "start_episode": 1,
+        "require_complete_coverage": false
+       }
+      ]
+     ]
+    ],
+    [
+     "tmdb:2",
+     [
+      [
+       1,
+       {
+        "season": 1,
+        "episodes": [
+         1,
+         2
+        ],
+        "total_episode": 4,
+        "start_episode": 1,
+        "require_complete_coverage": false
+       }
+      ]
+     ]
+    ]
+   ],
+   "contexts_after": [
+    [
+     "movie 2020",
+     [],
+     false,
+     null
+    ],
+    [
+     "movie 2020 Remux",
+     [],
+     false,
+     null
+    ],
+    [
+     "Show S01",
+     [
+      1,
+      2,
+      3,
+      4
+     ],
+     false,
+     null
+    ],
+    [
+     "Show S01 Alt",
+     [],
+     false,
+     null
+    ],
+    [
+     "Other S01E01-E02",
+     [
+      1,
+      2
+     ],
+     false,
+     null
+    ],
+    [
+     "Other S01E01-E02 Alt",
+     [
+      1,
+      2
+     ],
+     false,
+     null
+    ],
+    [
+     "Other S01 Pack",
+     [
+      1,
+      2,
+      3
+     ],
+     false,
+     null
+    ]
+   ]
+  },
+  {
+   "name": "subscribe_ledger_cooldown",
+   "contexts": [
+    {
+     "meta": "Cold S01E01",
+     "media": {
+      "title": "Show",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "1"
+     },
+     "torrent": {
+      "title": "Cold S01E01",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/Cold S01E01"
+     },
+     "episodes": [
+      1
+     ]
+    },
+    {
+     "meta": "Backoff S01E01",
+     "media": {
+      "title": "Show",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "1"
+     },
+     "torrent": {
+      "title": "Backoff S01E01",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/Backoff S01E01"
+     },
+     "episodes": [
+      1
+     ]
+    },
+    {
+     "meta": "Warm S01E01",
+     "media": {
+      "title": "Show",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "1"
+     },
+     "torrent": {
+      "title": "Warm S01E01",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/Warm S01E01"
+     },
+     "episodes": [
+      1
+     ]
+    }
+   ],
+   "no_exists": {
+    "tmdb:1": {
+     "1": {
+      "season": 1,
+      "episodes": [
+       1
+      ],
+      "total_episode": 4,
+      "start_episode": 1,
+      "require_complete_coverage": false
+     }
+    }
+   },
+   "options": {
+    "source": "Subscribe|{\"id\": 7, \"name\": \"Show\"}",
+    "downloader": "qb"
+   },
+   "ledger": {
+    "d2c5d235bfc65e71466a581c92ba5b9ec6a23c5ae1370be18682106f554be470": {
+     "error_message": "站点限流",
+     "next_retry_at": "2026-12-20 10:00:00"
+    },
+    "084bb1188e4f710b85e667951b683c94c17d58333748a764801eb8d534eb2956": {
+     "error_message": null,
+     "next_retry_at": null
+    }
+   },
+   "events": [
+    [
+     "failures",
+     [
+      "d2c5d235bfc65e71466a581c92ba5b9ec6a23c5ae1370be18682106f554be470",
+      "3e63650730c1976e4ca010523bcba0fed1e1ceceffeb1976ccb7f06719451512",
+      "0ded7aa34a4c6f88df95a6bb9c4033ff2f23570099d670974bd00318cc018892",
+      "084bb1188e4f710b85e667951b683c94c17d58333748a764801eb8d534eb2956",
+      "6a613642975cde322305ffcc49e8526a86b9501c83b3d66b8e7e2abb4f2d70d9",
+      "bdc8b8f5b356cfaae08384c4a462cf5f496173079008a7d6c3ceff307bbb56ae"
+     ]
+    ],
+    [
+     "reconcile",
+     [
+      "电视剧:tmdb:1"
+     ]
+    ],
+    [
+     "submit",
+     "Warm S01E01",
+     [
+      1
+     ],
+     null,
+     {
+      "save_path": null,
+      "channel": null,
+      "source": "Subscribe|{\"id\": 7, \"name\": \"Show\"}",
+      "userid": null,
+      "username": null,
+      "downloader": "qb",
+      "custom_words": null
+     }
+    ]
+   ],
+   "downloaded": [
+    "Warm S01E01"
+   ],
+   "remaining": [],
+   "contexts_after": [
+    [
+     "Cold S01E01",
+     [
+      1
+     ],
+     false,
+     null
+    ],
+    [
+     "Backoff S01E01",
+     [
+      1
+     ],
+     false,
+     null
+    ],
+    [
+     "Warm S01E01",
+     [
+      1
+     ],
+     false,
+     null
+    ]
+   ]
+  },
+  {
+   "name": "manual_source_ignores_ledger",
+   "contexts": [
+    {
+     "meta": "Cold S01E01",
+     "media": {
+      "title": "Show",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "1"
+     },
+     "torrent": {
+      "title": "Cold S01E01",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/Cold S01E01"
+     },
+     "episodes": [
+      1
+     ]
+    }
+   ],
+   "no_exists": {
+    "tmdb:1": {
+     "1": {
+      "season": 1,
+      "episodes": [
+       1
+      ],
+      "total_episode": 4,
+      "start_episode": 1,
+      "require_complete_coverage": false
+     }
+    }
+   },
+   "options": {
+    "source": "Manual"
+   },
+   "ledger": {
+    "d2c5d235bfc65e71466a581c92ba5b9ec6a23c5ae1370be18682106f554be470": {
+     "error_message": "站点限流",
+     "next_retry_at": "2026-12-20 10:00:00"
+    }
+   },
+   "events": [
+    [
+     "reconcile",
+     [
+      "电视剧:tmdb:1"
+     ]
+    ],
+    [
+     "submit",
+     "Cold S01E01",
+     [
+      1
+     ],
+     null,
+     {
+      "save_path": null,
+      "channel": null,
+      "source": "Manual",
+      "userid": null,
+      "username": null,
+      "downloader": null,
+      "custom_words": null
+     }
+    ]
+   ],
+   "downloaded": [
+    "Cold S01E01"
+   ],
+   "remaining": [],
+   "contexts_after": [
+    [
+     "Cold S01E01",
+     [
+      1
+     ],
+     false,
+     null
+    ]
+   ]
+  },
+  {
+   "name": "pending_guards_and_confirmed",
+   "contexts": [
+    {
+     "meta": "movie 2020",
+     "media": {
+      "title": "movie",
+      "type": "电影",
+      "media_source": "tmdb",
+      "media_id": "100",
+      "year": "2020"
+     },
+     "torrent": {
+      "title": "movie 2020",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/movie 2020"
+     }
+    },
+    {
+     "meta": "Other 2021",
+     "media": {
+      "title": "Other",
+      "type": "电影",
+      "media_source": "tmdb",
+      "media_id": "101",
+      "year": "2021"
+     },
+     "torrent": {
+      "title": "Other 2021",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/Other 2021"
+     }
+    },
+    {
+     "meta": "Show S01",
+     "media": {
+      "title": "Show",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "1"
+     },
+     "torrent": {
+      "title": "Show S01",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/Show S01"
+     }
+    },
+    {
+     "meta": "Show S01E02",
+     "media": {
+      "title": "Show",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "1"
+     },
+     "torrent": {
+      "title": "Show S01E02",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/Show S01E02"
+     },
+     "episodes": [
+      2
+     ]
+    },
+    {
+     "meta": "Show S01E03",
+     "media": {
+      "title": "Show",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "1"
+     },
+     "torrent": {
+      "title": "Show S01E03",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/Show S01E03"
+     },
+     "episodes": [
+      3
+     ]
+    },
+    {
+     "meta": "Show S02E01-E02",
+     "media": {
+      "title": "Show",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "1"
+     },
+     "torrent": {
+      "title": "Show S02E01-E02",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/Show S02E01-E02"
+     },
+     "episodes": [
+      1,
+      2
+     ]
+    },
+    {
+     "meta": "Third S01",
+     "media": {
+      "title": "Third",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "3"
+     },
+     "torrent": {
+      "title": "Third S01",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/Third S01"
+     }
+    }
+   ],
+   "no_exists": {
+    "tmdb:1": {
+     "1": {
+      "season": 1,
+      "episodes": [
+       2,
+       3
+      ],
+      "total_episode": 4,
+      "start_episode": 1,
+      "require_complete_coverage": false
+     },
+     "2": {
+      "season": 2,
+      "episodes": [],
+      "total_episode": 2,
+      "start_episode": 1,
+      "require_complete_coverage": false
+     }
+    },
+    "tmdb:3": {
+     "1": {
+      "season": 1,
+      "episodes": [],
+      "total_episode": 4,
+      "start_episode": 1,
+      "require_complete_coverage": false
+     }
+    },
+    "tmdb:4": {
+     "1": {
+      "season": 1,
+      "episodes": [
+       1,
+       2
+      ],
+      "total_episode": 4,
+      "start_episode": 1,
+      "require_complete_coverage": false
+     }
+    }
+   },
+   "options": {
+    "source": "Subscribe|{\"id\": 7, \"name\": \"Show\"}"
+   },
+   "governance": true,
+   "torrents": {
+    "Third S01": {
+     "files": [
+      "Third/Third.S01E01.mkv",
+      "Third/Third.S01E02.mkv",
+      "Third/Third.S01E03.mkv",
+      "Third/Third.S01E04.mkv"
+     ]
+    }
+   },
+   "pending": {
+    "still": [
+     {
+      "pending_key": "p1",
+      "target_key": "电影:tmdb:101",
+      "media_type": "电影",
+      "torrent_name": "Other.2021.Pending",
+      "source": "Subscribe|{\"id\": 7, \"name\": \"Show\"}"
+     },
+     {
+      "pending_key": "p2",
+      "target_key": "电视剧:tmdb:1",
+      "media_type": "电视剧",
+      "season": 1,
+      "episodes": [
+       3
+      ],
+      "torrent_name": "Show.S01E03",
+      "source": "Subscribe|{\"id\": 7, \"name\": \"Show\"}"
+     },
+     {
+      "pending_key": "p3",
+      "target_key": "电视剧:tmdb:1",
+      "media_type": "电视剧",
+      "season": 2,
+      "torrent_name": "Show.S02",
+      "source": "Manual"
+     }
+    ],
+    "confirmed": [
+     {
+      "record": {
+       "pending_key": "c1",
+       "target_key": "电影:tmdb:100",
+       "media_type": "电影",
+       "torrent_name": "movie.2020.Confirmed",
+       "source": "Manual"
+      },
+      "torrent": "movie.2020.Confirmed",
+      "media": {
+       "title": "movie",
+       "type": "电影",
+       "media_source": "tmdb",
+       "media_id": "100",
+       "year": "2020"
+      }
+     },
+     {
+      "record": {
+       "pending_key": "c2",
+       "target_key": "电视剧:tmdb:3",
+       "media_type": "电视剧",
+       "season": 1,
+       "torrent_name": "Third.S01.Confirmed",
+       "source": "Manual"
+      },
+      "torrent": "Third.S01.Confirmed",
+      "media": {
+       "title": "Third",
+       "type": "电视剧",
+       "media_source": "tmdb",
+       "media_id": "3"
+      }
+     },
+     {
+      "record": {
+       "pending_key": "c3",
+       "target_key": "电视剧:tmdb:4",
+       "media_type": "电视剧",
+       "season": 1,
+       "episodes": [
+        1
+       ],
+       "torrent_name": "Four.S01E01",
+       "source": "Subscribe|{\"id\": 7, \"name\": \"Show\"}"
+      },
+      "torrent": "Four.S01E01",
+      "media": {
+       "title": "Four",
+       "type": "电视剧",
+       "media_source": "tmdb",
+       "media_id": "4"
+      }
+     }
+    ]
+   },
+   "ledger": {},
+   "events": [
+    [
+     "failures",
+     [
+      "8765a1c67b9c714313c50987cdaf0dc070f2f92d8e8738241e9f8f2ed4c9ca69",
+      "40bdee9b178de7ae7690394ea31c4ca95c306b3619d32aa12a87eadfc621486e",
+      "d03d22d7adf0c05fb26fcb85f191d0305b8c8a503a7133cfd68ae940fed6a772",
+      "27a09ff95e169adea3daf1621bba718c6b63a8b5bda30abd83f25fb923dcdbc9",
+      "3ccd29300a0b76036ce146b661df6cbacace08875bea0fb299abc0f0c13b5680",
+      "9a83a527896fc7b026d79c1f72f0dc47f6b89446653298c040e03f3c60a0e8ca",
+      "dad85ef10646fe4c5c9dcbb5cf547723795bce4cf8ea7a000eedf69c6c934b33",
+      "df993b79e56d6483921faa0beb685d2e697f322d66aa66a4a831be30ea53e7f1",
+      "28389981d77e5cdaf2ae3cc3b787e1cd39a6711d54400c8de1e7798c257bfe4c",
+      "6c9fdb951253ef36ef2344ee50d760e9a17f136e1539ec76d1493c600fa0beeb",
+      "01b6c493e879d3f99a0e379c04c8985ed05471ea2792f3562ace2c4ed9c4ad01",
+      "626da5b82dedb576387072d38fa4f3a399ba7b0228d68867a3bb959552a1542b",
+      "2ccde6441df05610fec3fda03f9b63e3965761a862eb72015bad595086485148",
+      "61324f4483f298cc97f5644f29774961f61dc8be023c3dc6aea3d281723d0715"
+     ]
+    ],
+    [
+     "reconcile",
+     [
+      "电影:tmdb:100",
+      "电影:tmdb:101",
+      "电视剧:tmdb:1",
+      "电视剧:tmdb:3",
+      "电视剧:tmdb:4"
+     ]
+    ],
+    [
+     "report",
+     "movie 2020",
+     "rejected",
+     "同一目标此前的待确认任务已在下载器确认，暂不提交其他版本"
+    ],
+    [
+     "report",
+     "Other 2021",
+     "rejected",
+     "同一目标已有待确认下载任务，暂不提交其他版本"
+    ],
+    [
+     "submit",
+     "Show S01E02",
+     [
+      2
+     ],
+     null,
+     {
+      "save_path": null,
+      "channel": null,
+      "source": "Subscribe|{\"id\": 7, \"name\": \"Show\"}",
+      "userid": null,
+      "username": null,
+      "downloader": null,
+      "custom_words": null
+     }
+    ]
+   ],
+   "downloaded": [
+    "Four.S01E01",
+    "Show S01E02"
+   ],
+   "remaining": [
+    [
+     "tmdb:1",
+     [
+      [
+       1,
+       {
+        "season": 1,
+        "episodes": [
+         3
+        ],
+        "total_episode": 4,
+        "start_episode": 1,
+        "require_complete_coverage": false
+       }
+      ],
+      [
+       2,
+       {
+        "season": 2,
+        "episodes": [],
+        "total_episode": 2,
+        "start_episode": 1,
+        "require_complete_coverage": false
+       }
+      ]
+     ]
+    ],
+    [
+     "tmdb:3",
+     [
+      [
+       1,
+       {
+        "season": 1,
+        "episodes": [],
+        "total_episode": 4,
+        "start_episode": 1,
+        "require_complete_coverage": false
+       }
+      ]
+     ]
+    ],
+    [
+     "tmdb:4",
+     [
+      [
+       1,
+       {
+        "season": 1,
+        "episodes": [
+         2
+        ],
+        "total_episode": 4,
+        "start_episode": 1,
+        "require_complete_coverage": false
+       }
+      ]
+     ]
+    ]
+   ],
+   "contexts_after": [
+    [
+     "movie 2020",
+     [],
+     false,
+     null
+    ],
+    [
+     "Other 2021",
+     [],
+     false,
+     null
+    ],
+    [
+     "Show S01",
+     [],
+     false,
+     null
+    ],
+    [
+     "Show S01E02",
+     [
+      2
+     ],
+     false,
+     null
+    ],
+    [
+     "Show S01E03",
+     [
+      3
+     ],
+     false,
+     null
+    ],
+    [
+     "Show S02E01-E02",
+     [
+      1,
+      2
+     ],
+     false,
+     null
+    ],
+    [
+     "Third S01",
+     [],
+     false,
+     null
+    ]
+   ]
+  },
+  {
+   "name": "confirmed_same_source_whole_season",
+   "contexts": [
+    {
+     "meta": "Show S01",
+     "media": {
+      "title": "Show",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "1"
+     },
+     "torrent": {
+      "title": "Show S01",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/Show S01"
+     }
+    }
+   ],
+   "no_exists": {
+    "tmdb:1": {
+     "1": {
+      "season": 1,
+      "episodes": [],
+      "total_episode": 4,
+      "start_episode": 1,
+      "require_complete_coverage": false
+     },
+     "2": {
+      "season": 2,
+      "episodes": [
+       1
+      ],
+      "total_episode": 4,
+      "start_episode": 1,
+      "require_complete_coverage": false
+     }
+    }
+   },
+   "options": {
+    "source": "Subscribe|{\"id\": 7, \"name\": \"Show\"}"
+   },
+   "pending": {
+    "still": [],
+    "confirmed": [
+     {
+      "record": {
+       "pending_key": "c1",
+       "target_key": "电视剧:tmdb:1",
+       "media_type": "电视剧",
+       "payload": {
+        "seasons": [
+         1
+        ]
+       },
+       "torrent_name": "Show.S01",
+       "source": "Subscribe|{\"id\": 7, \"name\": \"Show\"}"
+      },
+      "torrent": "Show.S01.Confirmed",
+      "media": {
+       "title": "Show",
+       "type": "电视剧",
+       "media_source": "tmdb",
+       "media_id": "1"
+      }
+     }
+    ]
+   },
+   "ledger": {},
+   "events": [
+    [
+     "failures",
+     [
+      "3ccd29300a0b76036ce146b661df6cbacace08875bea0fb299abc0f0c13b5680",
+      "9a83a527896fc7b026d79c1f72f0dc47f6b89446653298c040e03f3c60a0e8ca"
+     ]
+    ],
+    [
+     "reconcile",
+     [
+      "电视剧:tmdb:1"
+     ]
+    ]
+   ],
+   "downloaded": [
+    "Show.S01.Confirmed"
+   ],
+   "remaining": [
+    [
+     "tmdb:1",
+     [
+      [
+       2,
+       {
+        "season": 2,
+        "episodes": [
+         1
+        ],
+        "total_episode": 4,
+        "start_episode": 1,
+        "require_complete_coverage": false
+       }
+      ]
+     ]
+    ]
+   ],
+   "contexts_after": [
+    [
+     "Show S01",
+     [],
+     false,
+     null
+    ]
+   ]
+  },
+  {
+   "name": "custom_words_apply_to_files",
+   "contexts": [
+    {
+     "meta": "Show S01",
+     "media": {
+      "title": "Show",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "1"
+     },
+     "torrent": {
+      "title": "Show S01",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/Show S01"
+     }
+    }
+   ],
+   "no_exists": {
+    "tmdb:1": {
+     "1": {
+      "season": 1,
+      "episodes": [
+       1,
+       2
+      ],
+      "total_episode": 4,
+      "start_episode": 1,
+      "require_complete_coverage": false
+     }
+    }
+   },
+   "options": {
+    "custom_words": "Show.Special => Show.S01"
+   },
+   "torrents": {
+    "Show S01": {
+     "files": [
+      "Show.Special.E01.mkv",
+      "Show.Special.E02.mkv",
+      "Show.Special.E02.srt"
+     ]
+    }
+   },
+   "ledger": {},
+   "events": [
+    [
+     "reconcile",
+     [
+      "电视剧:tmdb:1"
+     ]
+    ],
+    [
+     "fetch",
+     "Show S01"
+    ],
+    [
+     "submit",
+     "Show S01",
+     [
+      1,
+      2
+     ],
+     "bytes",
+     {
+      "save_path": null,
+      "channel": null,
+      "source": null,
+      "userid": null,
+      "username": null,
+      "downloader": null,
+      "custom_words": "Show.Special => Show.S01"
+     }
+    ]
+   ],
+   "downloaded": [
+    "Show S01"
+   ],
+   "remaining": [],
+   "contexts_after": [
+    [
+     "Show S01",
+     [
+      1,
+      2
+     ],
+     false,
+     null
+    ]
+   ]
+  },
+  {
+   "name": "identity_mismatch_skipped",
+   "contexts": [
+    {
+     "meta": "Other S01E01",
+     "media": {
+      "title": "Other",
+      "type": "电视剧",
+      "media_source": "tmdb",
+      "media_id": "9"
+     },
+     "torrent": {
+      "title": "Other S01E01",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/Other S01E01"
+     },
+     "episodes": [
+      1
+     ]
+    },
+    {
+     "meta": "NoMedia S01E01",
+     "media": {},
+     "torrent": {
+      "title": "NoMedia S01E01",
+      "site": 1,
+      "site_name": "test",
+      "enclosure": "https://pt.test/NoMedia S01E01"
+     },
+     "episodes": [
+      1
+     ]
+    }
+   ],
+   "no_exists": {
+    "tmdb:1": {
+     "1": {
+      "season": 1,
+      "episodes": [
+       1
+      ],
+      "total_episode": 4,
+      "start_episode": 1,
+      "require_complete_coverage": false
+     }
+    }
+   },
+   "ledger": {},
+   "events": [
+    [
+     "reconcile",
+     [
+      "电视剧:tmdb:9",
+      "电视剧:tmdb:1"
+     ]
+    ]
+   ],
+   "downloaded": [],
+   "remaining": [
+    [
+     "tmdb:1",
+     [
+      [
+       1,
+       {
+        "season": 1,
+        "episodes": [
+         1
+        ],
+        "total_episode": 4,
+        "start_episode": 1,
+        "require_complete_coverage": false
+       }
+      ]
+     ]
+    ]
+   ],
+   "contexts_after": [
+    [
+     "Other S01E01",
+     [
+      1
+     ],
+     false,
+     null
+    ],
+    [
+     "NoMedia S01E01",
+     [
+      1
+     ],
+     false,
+     null
+    ]
+   ]
+  }
+ ]
+}

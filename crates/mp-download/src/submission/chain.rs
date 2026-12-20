@@ -195,7 +195,7 @@ type Publish =
 #[derive(Clone)]
 pub struct DownloadSubmitter {
     pub(crate) runtime: DownloaderRuntime,
-    fetcher: ResourceFetcher,
+    pub(crate) fetcher: ResourceFetcher,
     pub(crate) pool: PgPool,
     outbox: Arc<OutboxStore>,
     pub(crate) clock: Arc<dyn Clock>,
@@ -1265,7 +1265,10 @@ impl DownloadSubmitter {
         retained
     }
 
-    async fn write_failure(&self, write: &mp_history::download_failure::DownloadFailureWrite) {
+    pub(crate) async fn write_failure(
+        &self,
+        write: &mp_history::download_failure::DownloadFailureWrite,
+    ) {
         let result = match self.pool.acquire().await {
             Ok(mut conn) => mp_history::download_failure::record_failure(&mut conn, write)
                 .await
@@ -1540,7 +1543,7 @@ struct FailureArgs<'a> {
     downloader_scope: Option<&'a str>,
 }
 
-fn record_parts(
+pub(crate) fn record_parts(
     context: &DownloadContext,
 ) -> (
     Option<RecordMedia>,
