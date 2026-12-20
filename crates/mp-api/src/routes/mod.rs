@@ -12,6 +12,7 @@ pub mod mfa;
 pub mod placeholder;
 pub mod rule;
 pub mod settings;
+pub mod site;
 pub mod storage;
 pub mod storage_files;
 pub mod system;
@@ -49,6 +50,7 @@ pub fn all() -> Vec<Route> {
         history::routes(),
         download::routes(),
         download_submit::routes(),
+        site::routes(),
         placeholder::routes(),
     ]
     .into_iter()
