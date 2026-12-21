@@ -6,7 +6,7 @@
   },
   "summary": {
     "total": 354,
-    "implemented": 123,
+    "implemented": 137,
     "by_prefix": {
       "/api/v1/auth": [
         2,
@@ -81,7 +81,7 @@
         6
       ],
       "/api/v1/site": [
-        1,
+        15,
         30
       ],
       "/api/v1/storage": [
@@ -155,6 +155,7 @@
     "DELETE /api/v1/history/download",
     "DELETE /api/v1/history/transfer",
     "DELETE /api/v1/history/transfer/all",
+    "DELETE /api/v1/site/{site_id}",
     "DELETE /api/v1/transfer/queue",
     "GET /api/v1/auth/providers",
     "GET /api/v1/dashboard/cpu",
@@ -198,6 +199,15 @@
     "GET /api/v1/rule/custom",
     "GET /api/v1/rule/groups",
     "GET /api/v1/site/",
+    "GET /api/v1/site/domain/{site_url}",
+    "GET /api/v1/site/icon/{site_id}",
+    "GET /api/v1/site/mapping",
+    "GET /api/v1/site/rss",
+    "GET /api/v1/site/statistic",
+    "GET /api/v1/site/statistic/{site_url}",
+    "GET /api/v1/site/userdata/latest",
+    "GET /api/v1/site/userdata/{site_id}",
+    "GET /api/v1/site/{site_id}",
     "GET /api/v1/storage/catalog",
     "GET /api/v1/storage/directories",
     "GET /api/v1/storage/options",
@@ -256,6 +266,9 @@
     "POST /api/v1/mfa/passkey/delete",
     "POST /api/v1/mfa/passkey/register/finish",
     "POST /api/v1/mfa/passkey/register/start",
+    "POST /api/v1/site/",
+    "POST /api/v1/site/cookie/{site_id}/set",
+    "POST /api/v1/site/priorities",
     "POST /api/v1/storage/agent/list",
     "POST /api/v1/storage/delete",
     "POST /api/v1/storage/download",
@@ -273,6 +286,7 @@
     "POST /api/v1/transfer/manual/target-path",
     "POST /api/v1/transfer/tasks/{task_id}/manual-review",
     "POST /api/v1/transfer/tasks/{task_id}/manual-review/discard",
-    "PUT /api/v1/media/classification/policy"
+    "PUT /api/v1/media/classification/policy",
+    "PUT /api/v1/site/"
   ]
 }

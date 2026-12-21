@@ -171,6 +171,16 @@ impl Health {
     }
 }
 
+/// 站点事件接收方。
+#[derive(Clone)]
+pub struct SiteEventSink(pub Arc<dyn Fn(&mp_site::SiteEvent) + Send + Sync>);
+
+impl std::fmt::Debug for SiteEventSink {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("SiteEventSink")
+    }
+}
+
 /// 路由共享状态。认证服务在数据库就绪后才注入；之前访问业务接口返回 503。
 #[derive(Debug, Clone)]
 pub struct AppState {
@@ -186,6 +196,8 @@ pub struct AppState {
     downloader: Arc<tokio::sync::OnceCell<mp_download::DownloaderRuntime>>,
     download_submitter: Arc<tokio::sync::OnceCell<Arc<mp_download::submission::DownloadSubmitter>>>,
     event_bus: Arc<OnceLock<mp_runtime::event::EventBus>>,
+    site_catalog: Arc<OnceLock<Arc<dyn mp_site::SiteIndexerCatalog>>>,
+    site_events: Arc<OnceLock<SiteEventSink>>,
     api_prefix: Arc<str>,
     proxies: Arc<proxy::TrustedHosts>,
 }
@@ -209,6 +221,8 @@ impl AppState {
             downloader: Arc::new(tokio::sync::OnceCell::new()),
             download_submitter: Arc::new(tokio::sync::OnceCell::new()),
             event_bus: Arc::new(OnceLock::new()),
+            site_catalog: Arc::new(OnceLock::new()),
+            site_events: Arc::new(OnceLock::new()),
             api_prefix: Arc::from(api_prefix.trim_end_matches('/')),
             proxies: Arc::new(proxy::TrustedHosts::from_env()),
         }
@@ -376,6 +390,33 @@ impl AppState {
     #[must_use]
     pub fn event_bus(&self) -> Option<&mp_runtime::event::EventBus> {
         self.event_bus.get()
+    }
+
+    /// 注入站点索引定义来源（只生效一次）；闭源资源包接通（工单 #61、#63）前不注入，新增站点时按
+    /// “站点不受支持”处理。
+    pub fn set_site_catalog(&self, catalog: Arc<dyn mp_site::SiteIndexerCatalog>) {
+        let _ = self.site_catalog.set(catalog);
+    }
+
+    /// 站点索引定义来源（未注入时为一律不可用的实现）。
+    #[must_use]
+    pub fn site_catalog(&self) -> Arc<dyn mp_site::SiteIndexerCatalog> {
+        self.site_catalog
+            .get()
+            .cloned()
+            .unwrap_or_else(|| Arc::new(mp_site::UnavailableCatalog))
+    }
+
+    /// 另外接收站点写操作提交后的事件（只生效一次；契约测试用来核对事件）。
+    pub fn set_site_event_sink(&self, sink: SiteEventSink) {
+        let _ = self.site_events.set(sink);
+    }
+
+    /// 站点写操作提交后的事件交给接收方（已注入时）。
+    pub(crate) fn record_site_event(&self, event: &mp_site::SiteEvent) {
+        if let Some(sink) = self.site_events.get() {
+            (sink.0)(event);
+        }
     }
 
     /// 注入下载器运行时（只生效一次）；正式服务在启动时按系统配置 `Downloaders` 装配并初始化。
