@@ -1,0 +1,4836 @@
+{
+ "fixed_local": [
+  2026,
+  12,
+  10,
+  16,
+  0,
+  0
+ ],
+ "meta": {
+  "generator": "scripts/export_site_contract.py",
+  "git": {
+   "dirty": false,
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e"
+  },
+  "hostname": "contract-host",
+  "normalization": {
+   "import_time": "Site.lst_mod_date 的模型默认值写成 <import-time>"
+  },
+  "packages": {
+   "fastapi": "0.141.1",
+   "pydantic": "2.13.4",
+   "sqlalchemy": "2.0.52"
+  },
+  "python": "3.14.11",
+  "scenarios": 6,
+  "steps": 128
+ },
+ "scenarios": [
+  {
+   "name": "site_queries",
+   "seed": [
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (1, '站点甲', 'example.org', 'https://pt.example.org/', 2, 'https://pt.example.org/rss', 'uid=1; pass=x', 'UA/1', 'k1', 't1', 0, NULL, 0, 0, '{\"tag\": \"\\u7532\", \"n\": [1, 2]}'::json, 60, 10, 3, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (2, 'U2', 'u2.dmhy.org', 'https://u2.dmhy.org/', 1, NULL, 'c2', NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, false, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (3, '站点丙', 'sample.net', 'https://www.sample.net/', NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 1, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', 'qb')",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (4, '无域名', NULL, 'https://nodomain.example.com/', 5, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (5, '站点戊', 'fifth.org', 'https://fifth.org/', 2, NULL, NULL, NULL, NULL, NULL, 1, NULL, 1, 0, NULL, NULL, NULL, NULL, 30, true, '2026-12-01 10:00:00', NULL)",
+    "SELECT setval(pg_get_serial_sequence('site', 'id'), (SELECT max(id) FROM site))",
+    "INSERT INTO siteuserdata (id, domain, name, username, userid, user_level, join_at, bonus, upload, download, ratio, seeding, leeching, seeding_size, leeching_size, seeding_info, message_unread, message_unread_contents, err_msg, updated_day, updated_time) OVERRIDING SYSTEM VALUE VALUES (1, 'example.org', 'example', 'user', '100', 'Elite', '2020-01-01', 12.5, 1024.0, 512.0, 2.0, 3.0, 0.0, 2048.0, 0.0, '[[1, 100], [2, 200]]'::json, 0, '[]'::json, NULL, '2026-12-08', '10:00:00')",
+    "INSERT INTO siteuserdata (id, domain, name, username, userid, user_level, join_at, bonus, upload, download, ratio, seeding, leeching, seeding_size, leeching_size, seeding_info, message_unread, message_unread_contents, err_msg, updated_day, updated_time) OVERRIDING SYSTEM VALUE VALUES (2, 'example.org', 'example', 'user', '100', 'Elite', '2020-01-01', 12.5, 4096.0, 512.0, 2.0, 3.0, 0.0, 2048.0, 0.0, '[[5, 500]]'::json, 0, '[]'::json, NULL, '2026-12-09', '09:00:00')",
+    "INSERT INTO siteuserdata (id, domain, name, username, userid, user_level, join_at, bonus, upload, download, ratio, seeding, leeching, seeding_size, leeching_size, seeding_info, message_unread, message_unread_contents, err_msg, updated_day, updated_time) OVERRIDING SYSTEM VALUE VALUES (3, 'example.org', 'example', 'user', '100', 'Elite', '2020-01-01', 12.5, 1024.0, 512.0, 2.0, 3.0, 0.0, 2048.0, 0.0, '[[1, 100], [2, 200]]'::json, 0, '[]'::json, '登录失败', '2026-12-09', '21:00:00')",
+    "INSERT INTO siteuserdata (id, domain, name, username, userid, user_level, join_at, bonus, upload, download, ratio, seeding, leeching, seeding_size, leeching_size, seeding_info, message_unread, message_unread_contents, err_msg, updated_day, updated_time) OVERRIDING SYSTEM VALUE VALUES (4, 'example.org', 'example', 'user', '100', 'Elite', '2020-01-01', 12.5, 1024.0, 512.0, 2.0, 3.0, 0.0, 2048.0, 0.0, '[[1, 100], [2, 200]]'::json, 0, '[]'::json, '超时', '2026-12-10', '08:00:00')",
+    "INSERT INTO siteuserdata (id, domain, name, username, userid, user_level, join_at, bonus, upload, download, ratio, seeding, leeching, seeding_size, leeching_size, seeding_info, message_unread, message_unread_contents, err_msg, updated_day, updated_time) OVERRIDING SYSTEM VALUE VALUES (5, 'u2.dmhy.org', 'u2', 'user', '100', 'Elite', '2020-01-01', 12.5, 1024.0, 512.0, NULL, 3.0, 0.0, 2048.0, 0.0, NULL, 2, '[[\"\\u6807\\u9898\", \"2026-12-07\", \"\\u5185\\u5bb9\"], [\"\\u4e8c\", null, \"x\", \"src\"]]'::json, NULL, '2026-12-07', '12:00:00')",
+    "INSERT INTO siteuserdata (id, domain, name, username, userid, user_level, join_at, bonus, upload, download, ratio, seeding, leeching, seeding_size, leeching_size, seeding_info, message_unread, message_unread_contents, err_msg, updated_day, updated_time) OVERRIDING SYSTEM VALUE VALUES (6, 'sample.net', 'sample', 'user', '100', 'Elite', '2020-01-01', 0.1, 1500000000000.0, 0.0, 2.0, 3.0, 0.0, 2048.0, 0.0, '[[1, 100], [2, 200]]'::json, 0, '[]'::json, NULL, '2026-12-09', '08:30:00')",
+    "INSERT INTO siteuserdata (id, domain, name, username, userid, user_level, join_at, bonus, upload, download, ratio, seeding, leeching, seeding_size, leeching_size, seeding_info, message_unread, message_unread_contents, err_msg, updated_day, updated_time) OVERRIDING SYSTEM VALUE VALUES (7, 'u2.dmhy.org', 'u2', 'user', '7', 'Elite', '2020-01-01', 12.5, 1024.0, 512.0, 2.0, 3.0, 0.0, 2048.0, 0.0, '[]'::json, 0, '[]'::json, NULL, '2026-12-07', '23:00:00')",
+    "SELECT setval(pg_get_serial_sequence('siteuserdata', 'id'), (SELECT max(id) FROM siteuserdata))",
+    "INSERT INTO siteicon (id, name, domain, url, base64) OVERRIDING SYSTEM VALUE VALUES (1, '站点甲', 'example.org', 'https://pt.example.org/favicon.ico', 'data:image/ico;base64,AAAA')",
+    "INSERT INTO siteicon (id, name, domain, url, base64) OVERRIDING SYSTEM VALUE VALUES (2, 'U2', 'u2.dmhy.org', 'https://u2.dmhy.org/favicon.ico', '')",
+    "INSERT INTO siteicon (id, name, domain, url, base64) OVERRIDING SYSTEM VALUE VALUES (3, '丙', 'sample.net', 'https://www.sample.net/favicon.ico', NULL)",
+    "SELECT setval(pg_get_serial_sequence('siteicon', 'id'), (SELECT max(id) FROM siteicon))",
+    "INSERT INTO sitestatistic (id, domain, success, fail, seconds, lst_state, lst_mod_date, note) OVERRIDING SYSTEM VALUE VALUES (1, 'example.org', 5, 1, 3, 0, '2026-12-09 10:00:00', '{\"2026-12-09 10:00:00\": 3, \"2026-12-09 09:00:00\": 4}'::json)",
+    "INSERT INTO sitestatistic (id, domain, success, fail, seconds, lst_state, lst_mod_date, note) OVERRIDING SYSTEM VALUE VALUES (2, 'u2.dmhy.org', 0, 2, NULL, 1, '2026-12-09 11:00:00', NULL)",
+    "INSERT INTO sitestatistic (id, domain, success, fail, seconds, lst_state, lst_mod_date, note) OVERRIDING SYSTEM VALUE VALUES (3, 'sample.net', 1, 0, 1, 0, '2026-12-08 11:00:00', '{\"2026-12-08 11:00:00\": 1}'::json)",
+    "SELECT setval(pg_get_serial_sequence('sitestatistic', 'id'), (SELECT max(id) FROM sitestatistic))"
+   ],
+   "steps": [
+    {
+     "args": {
+      "site_id": 1
+     },
+     "op": "get",
+     "result": {
+      "value": {
+       "apikey": "k1",
+       "cookie": "uid=1; pass=x",
+       "domain": "example.org",
+       "downloader": null,
+       "filter": null,
+       "id": 1,
+       "is_active": true,
+       "limit_count": 10,
+       "limit_interval": 60,
+       "limit_seconds": 3,
+       "lst_mod_date": "2026-12-01 10:00:00",
+       "name": "站点甲",
+       "note": {
+        "n": [
+         1,
+         2
+        ],
+        "tag": "甲"
+       },
+       "pri": 2,
+       "proxy": 0,
+       "public": 0,
+       "render": 0,
+       "rss": "https://pt.example.org/rss",
+       "timeout": 15,
+       "token": "t1",
+       "ua": "UA/1",
+       "url": "https://pt.example.org/"
+      }
+     }
+    },
+    {
+     "args": {
+      "site_id": 99
+     },
+     "op": "get",
+     "result": {
+      "value": null
+     }
+    },
+    {
+     "args": {
+      "domain": "u2.dmhy.org"
+     },
+     "op": "get_by_domain",
+     "result": {
+      "value": {
+       "apikey": null,
+       "cookie": "c2",
+       "domain": "u2.dmhy.org",
+       "downloader": null,
+       "filter": null,
+       "id": 2,
+       "is_active": false,
+       "limit_count": null,
+       "limit_interval": null,
+       "limit_seconds": null,
+       "lst_mod_date": "2026-12-01 10:00:00",
+       "name": "U2",
+       "note": null,
+       "pri": 1,
+       "proxy": 0,
+       "public": 0,
+       "render": 0,
+       "rss": null,
+       "timeout": 15,
+       "token": null,
+       "ua": null,
+       "url": "https://u2.dmhy.org/"
+      }
+     }
+    },
+    {
+     "args": {
+      "domain": "missing.org"
+     },
+     "op": "get_by_domain",
+     "result": {
+      "value": null
+     }
+    },
+    {
+     "args": {
+      "name": "站点丙"
+     },
+     "op": "get_by_name",
+     "result": {
+      "value": {
+       "apikey": null,
+       "cookie": null,
+       "domain": "sample.net",
+       "downloader": "qb",
+       "filter": null,
+       "id": 3,
+       "is_active": true,
+       "limit_count": null,
+       "limit_interval": null,
+       "limit_seconds": null,
+       "lst_mod_date": "2026-12-01 10:00:00",
+       "name": "站点丙",
+       "note": null,
+       "pri": null,
+       "proxy": 0,
+       "public": 1,
+       "render": 0,
+       "rss": null,
+       "timeout": 15,
+       "token": null,
+       "ua": null,
+       "url": "https://www.sample.net/"
+      }
+     }
+    },
+    {
+     "args": {},
+     "op": "list",
+     "result": {
+      "value": [
+       {
+        "apikey": "k1",
+        "cookie": "uid=1; pass=x",
+        "domain": "example.org",
+        "downloader": null,
+        "filter": null,
+        "id": 1,
+        "is_active": true,
+        "limit_count": 10,
+        "limit_interval": 60,
+        "limit_seconds": 3,
+        "lst_mod_date": "2026-12-01 10:00:00",
+        "name": "站点甲",
+        "note": {
+         "n": [
+          1,
+          2
+         ],
+         "tag": "甲"
+        },
+        "pri": 2,
+        "proxy": 0,
+        "public": 0,
+        "render": 0,
+        "rss": "https://pt.example.org/rss",
+        "timeout": 15,
+        "token": "t1",
+        "ua": "UA/1",
+        "url": "https://pt.example.org/"
+       },
+       {
+        "apikey": null,
+        "cookie": "c2",
+        "domain": "u2.dmhy.org",
+        "downloader": null,
+        "filter": null,
+        "id": 2,
+        "is_active": false,
+        "limit_count": null,
+        "limit_interval": null,
+        "limit_seconds": null,
+        "lst_mod_date": "2026-12-01 10:00:00",
+        "name": "U2",
+        "note": null,
+        "pri": 1,
+        "proxy": 0,
+        "public": 0,
+        "render": 0,
+        "rss": null,
+        "timeout": 15,
+        "token": null,
+        "ua": null,
+        "url": "https://u2.dmhy.org/"
+       },
+       {
+        "apikey": null,
+        "cookie": null,
+        "domain": "sample.net",
+        "downloader": "qb",
+        "filter": null,
+        "id": 3,
+        "is_active": true,
+        "limit_count": null,
+        "limit_interval": null,
+        "limit_seconds": null,
+        "lst_mod_date": "2026-12-01 10:00:00",
+        "name": "站点丙",
+        "note": null,
+        "pri": null,
+        "proxy": 0,
+        "public": 1,
+        "render": 0,
+        "rss": null,
+        "timeout": 15,
+        "token": null,
+        "ua": null,
+        "url": "https://www.sample.net/"
+       },
+       {
+        "apikey": null,
+        "cookie": null,
+        "domain": null,
+        "downloader": null,
+        "filter": null,
+        "id": 4,
+        "is_active": true,
+        "limit_count": null,
+        "limit_interval": null,
+        "limit_seconds": null,
+        "lst_mod_date": "2026-12-01 10:00:00",
+        "name": "无域名",
+        "note": null,
+        "pri": 5,
+        "proxy": 0,
+        "public": 0,
+        "render": 0,
+        "rss": null,
+        "timeout": 15,
+        "token": null,
+        "ua": null,
+        "url": "https://nodomain.example.com/"
+       },
+       {
+        "apikey": null,
+        "cookie": null,
+        "domain": "fifth.org",
+        "downloader": null,
+        "filter": null,
+        "id": 5,
+        "is_active": true,
+        "limit_count": null,
+        "limit_interval": null,
+        "limit_seconds": null,
+        "lst_mod_date": "2026-12-01 10:00:00",
+        "name": "站点戊",
+        "note": null,
+        "pri": 2,
+        "proxy": 1,
+        "public": 0,
+        "render": 1,
+        "rss": null,
+        "timeout": 30,
+        "token": null,
+        "ua": null,
+        "url": "https://fifth.org/"
+       }
+      ]
+     }
+    },
+    {
+     "args": {},
+     "op": "list_active",
+     "result": {
+      "value": [
+       {
+        "apikey": "k1",
+        "cookie": "uid=1; pass=x",
+        "domain": "example.org",
+        "downloader": null,
+        "filter": null,
+        "id": 1,
+        "is_active": true,
+        "limit_count": 10,
+        "limit_interval": 60,
+        "limit_seconds": 3,
+        "lst_mod_date": "2026-12-01 10:00:00",
+        "name": "站点甲",
+        "note": {
+         "n": [
+          1,
+          2
+         ],
+         "tag": "甲"
+        },
+        "pri": 2,
+        "proxy": 0,
+        "public": 0,
+        "render": 0,
+        "rss": "https://pt.example.org/rss",
+        "timeout": 15,
+        "token": "t1",
+        "ua": "UA/1",
+        "url": "https://pt.example.org/"
+       },
+       {
+        "apikey": null,
+        "cookie": null,
+        "domain": "sample.net",
+        "downloader": "qb",
+        "filter": null,
+        "id": 3,
+        "is_active": true,
+        "limit_count": null,
+        "limit_interval": null,
+        "limit_seconds": null,
+        "lst_mod_date": "2026-12-01 10:00:00",
+        "name": "站点丙",
+        "note": null,
+        "pri": null,
+        "proxy": 0,
+        "public": 1,
+        "render": 0,
+        "rss": null,
+        "timeout": 15,
+        "token": null,
+        "ua": null,
+        "url": "https://www.sample.net/"
+       },
+       {
+        "apikey": null,
+        "cookie": null,
+        "domain": null,
+        "downloader": null,
+        "filter": null,
+        "id": 4,
+        "is_active": true,
+        "limit_count": null,
+        "limit_interval": null,
+        "limit_seconds": null,
+        "lst_mod_date": "2026-12-01 10:00:00",
+        "name": "无域名",
+        "note": null,
+        "pri": 5,
+        "proxy": 0,
+        "public": 0,
+        "render": 0,
+        "rss": null,
+        "timeout": 15,
+        "token": null,
+        "ua": null,
+        "url": "https://nodomain.example.com/"
+       },
+       {
+        "apikey": null,
+        "cookie": null,
+        "domain": "fifth.org",
+        "downloader": null,
+        "filter": null,
+        "id": 5,
+        "is_active": true,
+        "limit_count": null,
+        "limit_interval": null,
+        "limit_seconds": null,
+        "lst_mod_date": "2026-12-01 10:00:00",
+        "name": "站点戊",
+        "note": null,
+        "pri": 2,
+        "proxy": 1,
+        "public": 0,
+        "render": 1,
+        "rss": null,
+        "timeout": 30,
+        "token": null,
+        "ua": null,
+        "url": "https://fifth.org/"
+       }
+      ]
+     }
+    },
+    {
+     "args": {},
+     "op": "list_ordered",
+     "result": {
+      "value": [
+       {
+        "apikey": null,
+        "cookie": "c2",
+        "domain": "u2.dmhy.org",
+        "downloader": null,
+        "filter": null,
+        "id": 2,
+        "is_active": false,
+        "limit_count": null,
+        "limit_interval": null,
+        "limit_seconds": null,
+        "lst_mod_date": "2026-12-01 10:00:00",
+        "name": "U2",
+        "note": null,
+        "pri": 1,
+        "proxy": 0,
+        "public": 0,
+        "render": 0,
+        "rss": null,
+        "timeout": 15,
+        "token": null,
+        "ua": null,
+        "url": "https://u2.dmhy.org/"
+       },
+       {
+        "apikey": "k1",
+        "cookie": "uid=1; pass=x",
+        "domain": "example.org",
+        "downloader": null,
+        "filter": null,
+        "id": 1,
+        "is_active": true,
+        "limit_count": 10,
+        "limit_interval": 60,
+        "limit_seconds": 3,
+        "lst_mod_date": "2026-12-01 10:00:00",
+        "name": "站点甲",
+        "note": {
+         "n": [
+          1,
+          2
+         ],
+         "tag": "甲"
+        },
+        "pri": 2,
+        "proxy": 0,
+        "public": 0,
+        "render": 0,
+        "rss": "https://pt.example.org/rss",
+        "timeout": 15,
+        "token": "t1",
+        "ua": "UA/1",
+        "url": "https://pt.example.org/"
+       },
+       {
+        "apikey": null,
+        "cookie": null,
+        "domain": "fifth.org",
+        "downloader": null,
+        "filter": null,
+        "id": 5,
+        "is_active": true,
+        "limit_count": null,
+        "limit_interval": null,
+        "limit_seconds": null,
+        "lst_mod_date": "2026-12-01 10:00:00",
+        "name": "站点戊",
+        "note": null,
+        "pri": 2,
+        "proxy": 1,
+        "public": 0,
+        "render": 1,
+        "rss": null,
+        "timeout": 30,
+        "token": null,
+        "ua": null,
+        "url": "https://fifth.org/"
+       },
+       {
+        "apikey": null,
+        "cookie": null,
+        "domain": null,
+        "downloader": null,
+        "filter": null,
+        "id": 4,
+        "is_active": true,
+        "limit_count": null,
+        "limit_interval": null,
+        "limit_seconds": null,
+        "lst_mod_date": "2026-12-01 10:00:00",
+        "name": "无域名",
+        "note": null,
+        "pri": 5,
+        "proxy": 0,
+        "public": 0,
+        "render": 0,
+        "rss": null,
+        "timeout": 15,
+        "token": null,
+        "ua": null,
+        "url": "https://nodomain.example.com/"
+       },
+       {
+        "apikey": null,
+        "cookie": null,
+        "domain": "sample.net",
+        "downloader": "qb",
+        "filter": null,
+        "id": 3,
+        "is_active": true,
+        "limit_count": null,
+        "limit_interval": null,
+        "limit_seconds": null,
+        "lst_mod_date": "2026-12-01 10:00:00",
+        "name": "站点丙",
+        "note": null,
+        "pri": null,
+        "proxy": 0,
+        "public": 1,
+        "render": 0,
+        "rss": null,
+        "timeout": 15,
+        "token": null,
+        "ua": null,
+        "url": "https://www.sample.net/"
+       }
+      ]
+     }
+    },
+    {
+     "args": {
+      "count": 2,
+      "page": 1
+     },
+     "op": "list_ordered",
+     "result": {
+      "value": [
+       {
+        "apikey": null,
+        "cookie": "c2",
+        "domain": "u2.dmhy.org",
+        "downloader": null,
+        "filter": null,
+        "id": 2,
+        "is_active": false,
+        "limit_count": null,
+        "limit_interval": null,
+        "limit_seconds": null,
+        "lst_mod_date": "2026-12-01 10:00:00",
+        "name": "U2",
+        "note": null,
+        "pri": 1,
+        "proxy": 0,
+        "public": 0,
+        "render": 0,
+        "rss": null,
+        "timeout": 15,
+        "token": null,
+        "ua": null,
+        "url": "https://u2.dmhy.org/"
+       },
+       {
+        "apikey": "k1",
+        "cookie": "uid=1; pass=x",
+        "domain": "example.org",
+        "downloader": null,
+        "filter": null,
+        "id": 1,
+        "is_active": true,
+        "limit_count": 10,
+        "limit_interval": 60,
+        "limit_seconds": 3,
+        "lst_mod_date": "2026-12-01 10:00:00",
+        "name": "站点甲",
+        "note": {
+         "n": [
+          1,
+          2
+         ],
+         "tag": "甲"
+        },
+        "pri": 2,
+        "proxy": 0,
+        "public": 0,
+        "render": 0,
+        "rss": "https://pt.example.org/rss",
+        "timeout": 15,
+        "token": "t1",
+        "ua": "UA/1",
+        "url": "https://pt.example.org/"
+       }
+      ]
+     }
+    },
+    {
+     "args": {
+      "count": 2,
+      "page": 2
+     },
+     "op": "list_ordered",
+     "result": {
+      "value": [
+       {
+        "apikey": null,
+        "cookie": null,
+        "domain": "fifth.org",
+        "downloader": null,
+        "filter": null,
+        "id": 5,
+        "is_active": true,
+        "limit_count": null,
+        "limit_interval": null,
+        "limit_seconds": null,
+        "lst_mod_date": "2026-12-01 10:00:00",
+        "name": "站点戊",
+        "note": null,
+        "pri": 2,
+        "proxy": 1,
+        "public": 0,
+        "render": 1,
+        "rss": null,
+        "timeout": 30,
+        "token": null,
+        "ua": null,
+        "url": "https://fifth.org/"
+       },
+       {
+        "apikey": null,
+        "cookie": null,
+        "domain": null,
+        "downloader": null,
+        "filter": null,
+        "id": 4,
+        "is_active": true,
+        "limit_count": null,
+        "limit_interval": null,
+        "limit_seconds": null,
+        "lst_mod_date": "2026-12-01 10:00:00",
+        "name": "无域名",
+        "note": null,
+        "pri": 5,
+        "proxy": 0,
+        "public": 0,
+        "render": 0,
+        "rss": null,
+        "timeout": 15,
+        "token": null,
+        "ua": null,
+        "url": "https://nodomain.example.com/"
+       }
+      ]
+     }
+    },
+    {
+     "args": {
+      "count": 2,
+      "page": 9
+     },
+     "op": "list_ordered",
+     "result": {
+      "value": []
+     }
+    },
+    {
+     "args": {
+      "is_active": true
+     },
+     "op": "list_ordered",
+     "result": {
+      "value": [
+       {
+        "apikey": "k1",
+        "cookie": "uid=1; pass=x",
+        "domain": "example.org",
+        "downloader": null,
+        "filter": null,
+        "id": 1,
+        "is_active": true,
+        "limit_count": 10,
+        "limit_interval": 60,
+        "limit_seconds": 3,
+        "lst_mod_date": "2026-12-01 10:00:00",
+        "name": "站点甲",
+        "note": {
+         "n": [
+          1,
+          2
+         ],
+         "tag": "甲"
+        },
+        "pri": 2,
+        "proxy": 0,
+        "public": 0,
+        "render": 0,
+        "rss": "https://pt.example.org/rss",
+        "timeout": 15,
+        "token": "t1",
+        "ua": "UA/1",
+        "url": "https://pt.example.org/"
+       },
+       {
+        "apikey": null,
+        "cookie": null,
+        "domain": "fifth.org",
+        "downloader": null,
+        "filter": null,
+        "id": 5,
+        "is_active": true,
+        "limit_count": null,
+        "limit_interval": null,
+        "limit_seconds": null,
+        "lst_mod_date": "2026-12-01 10:00:00",
+        "name": "站点戊",
+        "note": null,
+        "pri": 2,
+        "proxy": 1,
+        "public": 0,
+        "render": 1,
+        "rss": null,
+        "timeout": 30,
+        "token": null,
+        "ua": null,
+        "url": "https://fifth.org/"
+       },
+       {
+        "apikey": null,
+        "cookie": null,
+        "domain": null,
+        "downloader": null,
+        "filter": null,
+        "id": 4,
+        "is_active": true,
+        "limit_count": null,
+        "limit_interval": null,
+        "limit_seconds": null,
+        "lst_mod_date": "2026-12-01 10:00:00",
+        "name": "无域名",
+        "note": null,
+        "pri": 5,
+        "proxy": 0,
+        "public": 0,
+        "render": 0,
+        "rss": null,
+        "timeout": 15,
+        "token": null,
+        "ua": null,
+        "url": "https://nodomain.example.com/"
+       },
+       {
+        "apikey": null,
+        "cookie": null,
+        "domain": "sample.net",
+        "downloader": "qb",
+        "filter": null,
+        "id": 3,
+        "is_active": true,
+        "limit_count": null,
+        "limit_interval": null,
+        "limit_seconds": null,
+        "lst_mod_date": "2026-12-01 10:00:00",
+        "name": "站点丙",
+        "note": null,
+        "pri": null,
+        "proxy": 0,
+        "public": 1,
+        "render": 0,
+        "rss": null,
+        "timeout": 15,
+        "token": null,
+        "ua": null,
+        "url": "https://www.sample.net/"
+       }
+      ]
+     }
+    },
+    {
+     "args": {
+      "is_active": false
+     },
+     "op": "list_ordered",
+     "result": {
+      "value": [
+       {
+        "apikey": null,
+        "cookie": "c2",
+        "domain": "u2.dmhy.org",
+        "downloader": null,
+        "filter": null,
+        "id": 2,
+        "is_active": false,
+        "limit_count": null,
+        "limit_interval": null,
+        "limit_seconds": null,
+        "lst_mod_date": "2026-12-01 10:00:00",
+        "name": "U2",
+        "note": null,
+        "pri": 1,
+        "proxy": 0,
+        "public": 0,
+        "render": 0,
+        "rss": null,
+        "timeout": 15,
+        "token": null,
+        "ua": null,
+        "url": "https://u2.dmhy.org/"
+       }
+      ]
+     }
+    },
+    {
+     "args": {
+      "name": "站点"
+     },
+     "op": "list_ordered",
+     "result": {
+      "value": [
+       {
+        "apikey": "k1",
+        "cookie": "uid=1; pass=x",
+        "domain": "example.org",
+        "downloader": null,
+        "filter": null,
+        "id": 1,
+        "is_active": true,
+        "limit_count": 10,
+        "limit_interval": 60,
+        "limit_seconds": 3,
+        "lst_mod_date": "2026-12-01 10:00:00",
+        "name": "站点甲",
+        "note": {
+         "n": [
+          1,
+          2
+         ],
+         "tag": "甲"
+        },
+        "pri": 2,
+        "proxy": 0,
+        "public": 0,
+        "render": 0,
+        "rss": "https://pt.example.org/rss",
+        "timeout": 15,
+        "token": "t1",
+        "ua": "UA/1",
+        "url": "https://pt.example.org/"
+       },
+       {
+        "apikey": null,
+        "cookie": null,
+        "domain": "fifth.org",
+        "downloader": null,
+        "filter": null,
+        "id": 5,
+        "is_active": true,
+        "limit_count": null,
+        "limit_interval": null,
+        "limit_seconds": null,
+        "lst_mod_date": "2026-12-01 10:00:00",
+        "name": "站点戊",
+        "note": null,
+        "pri": 2,
+        "proxy": 1,
+        "public": 0,
+        "render": 1,
+        "rss": null,
+        "timeout": 30,
+        "token": null,
+        "ua": null,
+        "url": "https://fifth.org/"
+       },
+       {
+        "apikey": null,
+        "cookie": null,
+        "domain": "sample.net",
+        "downloader": "qb",
+        "filter": null,
+        "id": 3,
+        "is_active": true,
+        "limit_count": null,
+        "limit_interval": null,
+        "limit_seconds": null,
+        "lst_mod_date": "2026-12-01 10:00:00",
+        "name": "站点丙",
+        "note": null,
+        "pri": null,
+        "proxy": 0,
+        "public": 1,
+        "render": 0,
+        "rss": null,
+        "timeout": 15,
+        "token": null,
+        "ua": null,
+        "url": "https://www.sample.net/"
+       }
+      ]
+     }
+    },
+    {
+     "args": {
+      "name": "u"
+     },
+     "op": "list_ordered",
+     "result": {
+      "value": [
+       {
+        "apikey": null,
+        "cookie": "c2",
+        "domain": "u2.dmhy.org",
+        "downloader": null,
+        "filter": null,
+        "id": 2,
+        "is_active": false,
+        "limit_count": null,
+        "limit_interval": null,
+        "limit_seconds": null,
+        "lst_mod_date": "2026-12-01 10:00:00",
+        "name": "U2",
+        "note": null,
+        "pri": 1,
+        "proxy": 0,
+        "public": 0,
+        "render": 0,
+        "rss": null,
+        "timeout": 15,
+        "token": null,
+        "ua": null,
+        "url": "https://u2.dmhy.org/"
+       }
+      ]
+     }
+    },
+    {
+     "args": {
+      "name": "%"
+     },
+     "op": "list_ordered",
+     "result": {
+      "value": []
+     }
+    },
+    {
+     "args": {
+      "site_ids": [
+       3,
+       1,
+       99
+      ]
+     },
+     "op": "list_ordered",
+     "result": {
+      "value": [
+       {
+        "apikey": "k1",
+        "cookie": "uid=1; pass=x",
+        "domain": "example.org",
+        "downloader": null,
+        "filter": null,
+        "id": 1,
+        "is_active": true,
+        "limit_count": 10,
+        "limit_interval": 60,
+        "limit_seconds": 3,
+        "lst_mod_date": "2026-12-01 10:00:00",
+        "name": "站点甲",
+        "note": {
+         "n": [
+          1,
+          2
+         ],
+         "tag": "甲"
+        },
+        "pri": 2,
+        "proxy": 0,
+        "public": 0,
+        "render": 0,
+        "rss": "https://pt.example.org/rss",
+        "timeout": 15,
+        "token": "t1",
+        "ua": "UA/1",
+        "url": "https://pt.example.org/"
+       },
+       {
+        "apikey": null,
+        "cookie": null,
+        "domain": "sample.net",
+        "downloader": "qb",
+        "filter": null,
+        "id": 3,
+        "is_active": true,
+        "limit_count": null,
+        "limit_interval": null,
+        "limit_seconds": null,
+        "lst_mod_date": "2026-12-01 10:00:00",
+        "name": "站点丙",
+        "note": null,
+        "pri": null,
+        "proxy": 0,
+        "public": 1,
+        "render": 0,
+        "rss": null,
+        "timeout": 15,
+        "token": null,
+        "ua": null,
+        "url": "https://www.sample.net/"
+       }
+      ]
+     }
+    },
+    {
+     "args": {
+      "site_ids": []
+     },
+     "op": "list_ordered",
+     "result": {
+      "value": []
+     }
+    },
+    {
+     "args": {
+      "domains": [
+       "u2.dmhy.org",
+       "x.org"
+      ]
+     },
+     "op": "list_ordered",
+     "result": {
+      "value": [
+       {
+        "apikey": null,
+        "cookie": "c2",
+        "domain": "u2.dmhy.org",
+        "downloader": null,
+        "filter": null,
+        "id": 2,
+        "is_active": false,
+        "limit_count": null,
+        "limit_interval": null,
+        "limit_seconds": null,
+        "lst_mod_date": "2026-12-01 10:00:00",
+        "name": "U2",
+        "note": null,
+        "pri": 1,
+        "proxy": 0,
+        "public": 0,
+        "render": 0,
+        "rss": null,
+        "timeout": 15,
+        "token": null,
+        "ua": null,
+        "url": "https://u2.dmhy.org/"
+       }
+      ]
+     }
+    },
+    {
+     "args": {
+      "domains": [
+       "sample.net"
+      ],
+      "site_ids": [
+       5
+      ]
+     },
+     "op": "list_ordered",
+     "result": {
+      "value": [
+       {
+        "apikey": null,
+        "cookie": null,
+        "domain": "fifth.org",
+        "downloader": null,
+        "filter": null,
+        "id": 5,
+        "is_active": true,
+        "limit_count": null,
+        "limit_interval": null,
+        "limit_seconds": null,
+        "lst_mod_date": "2026-12-01 10:00:00",
+        "name": "站点戊",
+        "note": null,
+        "pri": 2,
+        "proxy": 1,
+        "public": 0,
+        "render": 1,
+        "rss": null,
+        "timeout": 30,
+        "token": null,
+        "ua": null,
+        "url": "https://fifth.org/"
+       },
+       {
+        "apikey": null,
+        "cookie": null,
+        "domain": "sample.net",
+        "downloader": "qb",
+        "filter": null,
+        "id": 3,
+        "is_active": true,
+        "limit_count": null,
+        "limit_interval": null,
+        "limit_seconds": null,
+        "lst_mod_date": "2026-12-01 10:00:00",
+        "name": "站点丙",
+        "note": null,
+        "pri": null,
+        "proxy": 0,
+        "public": 1,
+        "render": 0,
+        "rss": null,
+        "timeout": 15,
+        "token": null,
+        "ua": null,
+        "url": "https://www.sample.net/"
+       }
+      ]
+     }
+    },
+    {
+     "args": {
+      "domains": [],
+      "site_ids": []
+     },
+     "op": "list_ordered",
+     "result": {
+      "value": []
+     }
+    },
+    {
+     "args": {
+      "count": 1,
+      "page": 2,
+      "site_ids": [
+       1,
+       2,
+       3
+      ]
+     },
+     "op": "list_ordered",
+     "result": {
+      "value": [
+       {
+        "apikey": "k1",
+        "cookie": "uid=1; pass=x",
+        "domain": "example.org",
+        "downloader": null,
+        "filter": null,
+        "id": 1,
+        "is_active": true,
+        "limit_count": 10,
+        "limit_interval": 60,
+        "limit_seconds": 3,
+        "lst_mod_date": "2026-12-01 10:00:00",
+        "name": "站点甲",
+        "note": {
+         "n": [
+          1,
+          2
+         ],
+         "tag": "甲"
+        },
+        "pri": 2,
+        "proxy": 0,
+        "public": 0,
+        "render": 0,
+        "rss": "https://pt.example.org/rss",
+        "timeout": 15,
+        "token": "t1",
+        "ua": "UA/1",
+        "url": "https://pt.example.org/"
+       }
+      ]
+     }
+    },
+    {
+     "args": {},
+     "op": "count_sites",
+     "result": {
+      "value": 5
+     }
+    },
+    {
+     "args": {
+      "is_active": true
+     },
+     "op": "count_sites",
+     "result": {
+      "value": 4
+     }
+    },
+    {
+     "args": {
+      "site_ids": []
+     },
+     "op": "count_sites",
+     "result": {
+      "value": 0
+     }
+    },
+    {
+     "args": {
+      "site_ids": [
+       1,
+       3,
+       4
+      ]
+     },
+     "op": "count_sites",
+     "result": {
+      "value": 3
+     }
+    },
+    {
+     "args": {
+      "domains": [
+       "u2.dmhy.org"
+      ],
+      "name": "站点"
+     },
+     "op": "count_sites",
+     "result": {
+      "value": 0
+     }
+    },
+    {
+     "args": {
+      "ids": [
+       1,
+       4,
+       2
+      ]
+     },
+     "op": "domains_by_ids",
+     "result": {
+      "value": [
+       "example.org",
+       "u2.dmhy.org"
+      ]
+     }
+    },
+    {
+     "args": {
+      "ids": []
+     },
+     "op": "domains_by_ids",
+     "result": {
+      "value": []
+     }
+    }
+   ],
+   "tables": {
+    "site": [
+     {
+      "apikey": "k1",
+      "cookie": "uid=1; pass=x",
+      "domain": "example.org",
+      "downloader": null,
+      "filter": null,
+      "id": "1",
+      "is_active": "true",
+      "limit_count": "10",
+      "limit_interval": "60",
+      "limit_seconds": "3",
+      "lst_mod_date": "2026-12-01 10:00:00",
+      "name": "站点甲",
+      "note": "{\"tag\": \"\\u7532\", \"n\": [1, 2]}",
+      "pri": "2",
+      "proxy": "0",
+      "public": "0",
+      "render": "0",
+      "rss": "https://pt.example.org/rss",
+      "timeout": "15",
+      "token": "t1",
+      "ua": "UA/1",
+      "url": "https://pt.example.org/"
+     },
+     {
+      "apikey": null,
+      "cookie": "c2",
+      "domain": "u2.dmhy.org",
+      "downloader": null,
+      "filter": null,
+      "id": "2",
+      "is_active": "false",
+      "limit_count": null,
+      "limit_interval": null,
+      "limit_seconds": null,
+      "lst_mod_date": "2026-12-01 10:00:00",
+      "name": "U2",
+      "note": null,
+      "pri": "1",
+      "proxy": "0",
+      "public": "0",
+      "render": "0",
+      "rss": null,
+      "timeout": "15",
+      "token": null,
+      "ua": null,
+      "url": "https://u2.dmhy.org/"
+     },
+     {
+      "apikey": null,
+      "cookie": null,
+      "domain": "sample.net",
+      "downloader": "qb",
+      "filter": null,
+      "id": "3",
+      "is_active": "true",
+      "limit_count": null,
+      "limit_interval": null,
+      "limit_seconds": null,
+      "lst_mod_date": "2026-12-01 10:00:00",
+      "name": "站点丙",
+      "note": null,
+      "pri": null,
+      "proxy": "0",
+      "public": "1",
+      "render": "0",
+      "rss": null,
+      "timeout": "15",
+      "token": null,
+      "ua": null,
+      "url": "https://www.sample.net/"
+     },
+     {
+      "apikey": null,
+      "cookie": null,
+      "domain": null,
+      "downloader": null,
+      "filter": null,
+      "id": "4",
+      "is_active": "true",
+      "limit_count": null,
+      "limit_interval": null,
+      "limit_seconds": null,
+      "lst_mod_date": "2026-12-01 10:00:00",
+      "name": "无域名",
+      "note": null,
+      "pri": "5",
+      "proxy": "0",
+      "public": "0",
+      "render": "0",
+      "rss": null,
+      "timeout": "15",
+      "token": null,
+      "ua": null,
+      "url": "https://nodomain.example.com/"
+     },
+     {
+      "apikey": null,
+      "cookie": null,
+      "domain": "fifth.org",
+      "downloader": null,
+      "filter": null,
+      "id": "5",
+      "is_active": "true",
+      "limit_count": null,
+      "limit_interval": null,
+      "limit_seconds": null,
+      "lst_mod_date": "2026-12-01 10:00:00",
+      "name": "站点戊",
+      "note": null,
+      "pri": "2",
+      "proxy": "1",
+      "public": "0",
+      "render": "1",
+      "rss": null,
+      "timeout": "30",
+      "token": null,
+      "ua": null,
+      "url": "https://fifth.org/"
+     }
+    ],
+    "siteicon": [
+     {
+      "base64": "data:image/ico;base64,AAAA",
+      "domain": "example.org",
+      "id": "1",
+      "name": "站点甲",
+      "url": "https://pt.example.org/favicon.ico"
+     },
+     {
+      "base64": "",
+      "domain": "u2.dmhy.org",
+      "id": "2",
+      "name": "U2",
+      "url": "https://u2.dmhy.org/favicon.ico"
+     },
+     {
+      "base64": null,
+      "domain": "sample.net",
+      "id": "3",
+      "name": "丙",
+      "url": "https://www.sample.net/favicon.ico"
+     }
+    ],
+    "sitestatistic": [
+     {
+      "domain": "example.org",
+      "fail": "1",
+      "id": "1",
+      "lst_mod_date": "2026-12-09 10:00:00",
+      "lst_state": "0",
+      "note": "{\"2026-12-09 10:00:00\": 3, \"2026-12-09 09:00:00\": 4}",
+      "seconds": "3",
+      "success": "5"
+     },
+     {
+      "domain": "u2.dmhy.org",
+      "fail": "2",
+      "id": "2",
+      "lst_mod_date": "2026-12-09 11:00:00",
+      "lst_state": "1",
+      "note": null,
+      "seconds": null,
+      "success": "0"
+     },
+     {
+      "domain": "sample.net",
+      "fail": "0",
+      "id": "3",
+      "lst_mod_date": "2026-12-08 11:00:00",
+      "lst_state": "0",
+      "note": "{\"2026-12-08 11:00:00\": 1}",
+      "seconds": "1",
+      "success": "1"
+     }
+    ],
+    "siteuserdata": [
+     {
+      "bonus": "12.5",
+      "domain": "example.org",
+      "download": "512",
+      "err_msg": null,
+      "id": "1",
+      "join_at": "2020-01-01",
+      "leeching": "0",
+      "leeching_size": "0",
+      "message_unread": "0",
+      "message_unread_contents": "[]",
+      "name": "example",
+      "ratio": "2",
+      "seeding": "3",
+      "seeding_info": "[[1, 100], [2, 200]]",
+      "seeding_size": "2048",
+      "updated_day": "2026-12-08",
+      "updated_time": "10:00:00",
+      "upload": "1024",
+      "user_level": "Elite",
+      "userid": "100",
+      "username": "user"
+     },
+     {
+      "bonus": "12.5",
+      "domain": "example.org",
+      "download": "512",
+      "err_msg": null,
+      "id": "2",
+      "join_at": "2020-01-01",
+      "leeching": "0",
+      "leeching_size": "0",
+      "message_unread": "0",
+      "message_unread_contents": "[]",
+      "name": "example",
+      "ratio": "2",
+      "seeding": "3",
+      "seeding_info": "[[5, 500]]",
+      "seeding_size": "2048",
+      "updated_day": "2026-12-09",
+      "updated_time": "09:00:00",
+      "upload": "4096",
+      "user_level": "Elite",
+      "userid": "100",
+      "username": "user"
+     },
+     {
+      "bonus": "12.5",
+      "domain": "example.org",
+      "download": "512",
+      "err_msg": "登录失败",
+      "id": "3",
+      "join_at": "2020-01-01",
+      "leeching": "0",
+      "leeching_size": "0",
+      "message_unread": "0",
+      "message_unread_contents": "[]",
+      "name": "example",
+      "ratio": "2",
+      "seeding": "3",
+      "seeding_info": "[[1, 100], [2, 200]]",
+      "seeding_size": "2048",
+      "updated_day": "2026-12-09",
+      "updated_time": "21:00:00",
+      "upload": "1024",
+      "user_level": "Elite",
+      "userid": "100",
+      "username": "user"
+     },
+     {
+      "bonus": "12.5",
+      "domain": "example.org",
+      "download": "512",
+      "err_msg": "超时",
+      "id": "4",
+      "join_at": "2020-01-01",
+      "leeching": "0",
+      "leeching_size": "0",
+      "message_unread": "0",
+      "message_unread_contents": "[]",
+      "name": "example",
+      "ratio": "2",
+      "seeding": "3",
+      "seeding_info": "[[1, 100], [2, 200]]",
+      "seeding_size": "2048",
+      "updated_day": "2026-12-10",
+      "updated_time": "08:00:00",
+      "upload": "1024",
+      "user_level": "Elite",
+      "userid": "100",
+      "username": "user"
+     },
+     {
+      "bonus": "12.5",
+      "domain": "u2.dmhy.org",
+      "download": "512",
+      "err_msg": null,
+      "id": "5",
+      "join_at": "2020-01-01",
+      "leeching": "0",
+      "leeching_size": "0",
+      "message_unread": "2",
+      "message_unread_contents": "[[\"\\u6807\\u9898\", \"2026-12-07\", \"\\u5185\\u5bb9\"], [\"\\u4e8c\", null, \"x\", \"src\"]]",
+      "name": "u2",
+      "ratio": null,
+      "seeding": "3",
+      "seeding_info": null,
+      "seeding_size": "2048",
+      "updated_day": "2026-12-07",
+      "updated_time": "12:00:00",
+      "upload": "1024",
+      "user_level": "Elite",
+      "userid": "100",
+      "username": "user"
+     },
+     {
+      "bonus": "0.1",
+      "domain": "sample.net",
+      "download": "0",
+      "err_msg": null,
+      "id": "6",
+      "join_at": "2020-01-01",
+      "leeching": "0",
+      "leeching_size": "0",
+      "message_unread": "0",
+      "message_unread_contents": "[]",
+      "name": "sample",
+      "ratio": "2",
+      "seeding": "3",
+      "seeding_info": "[[1, 100], [2, 200]]",
+      "seeding_size": "2048",
+      "updated_day": "2026-12-09",
+      "updated_time": "08:30:00",
+      "upload": "1500000000000",
+      "user_level": "Elite",
+      "userid": "100",
+      "username": "user"
+     },
+     {
+      "bonus": "12.5",
+      "domain": "u2.dmhy.org",
+      "download": "512",
+      "err_msg": null,
+      "id": "7",
+      "join_at": "2020-01-01",
+      "leeching": "0",
+      "leeching_size": "0",
+      "message_unread": "0",
+      "message_unread_contents": "[]",
+      "name": "u2",
+      "ratio": "2",
+      "seeding": "3",
+      "seeding_info": "[]",
+      "seeding_size": "2048",
+      "updated_day": "2026-12-07",
+      "updated_time": "23:00:00",
+      "upload": "1024",
+      "user_level": "Elite",
+      "userid": "7",
+      "username": "user"
+     }
+    ]
+   }
+  },
+  {
+   "name": "site_writes",
+   "seed": [
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (1, '站点甲', 'example.org', 'https://pt.example.org/', 2, 'https://pt.example.org/rss', 'uid=1; pass=x', 'UA/1', 'k1', 't1', 0, NULL, 0, 0, '{\"tag\": \"\\u7532\", \"n\": [1, 2]}'::json, 60, 10, 3, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (2, 'U2', 'u2.dmhy.org', 'https://u2.dmhy.org/', 1, NULL, 'c2', NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, false, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (3, '站点丙', 'sample.net', 'https://www.sample.net/', NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 1, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', 'qb')",
+    "SELECT setval(pg_get_serial_sequence('site', 'id'), (SELECT max(id) FROM site))"
+   ],
+   "steps": [
+    {
+     "args": {
+      "values": {
+       "apikey": " a",
+       "cookie": "  c  ",
+       "name": " 名 ",
+       "note": {
+        "a": [
+         1,
+         null
+        ]
+       },
+       "rss": " r ",
+       "token": "t ",
+       "ua": "\tUA "
+      }
+     },
+     "op": "mutation",
+     "result": {
+      "value": {
+       "apikey": "a",
+       "cookie": "c",
+       "name": " 名 ",
+       "note": {
+        "a": [
+         1,
+         null
+        ]
+       },
+       "rss": "r",
+       "token": "t",
+       "ua": "UA"
+      }
+     }
+    },
+    {
+     "args": {
+      "values": {
+       "bogus": 1,
+       "name": "x",
+       "zz": 2
+      }
+     },
+     "op": "mutation",
+     "result": {
+      "error": "ValueError",
+      "message": "站点写入包含未知字段: bogus, zz"
+     }
+    },
+    {
+     "args": {
+      "values": {
+       "apikey": null,
+       "cookie": null,
+       "domain": "example.com",
+       "downloader": null,
+       "filter": null,
+       "is_active": true,
+       "limit_count": null,
+       "limit_interval": null,
+       "limit_seconds": null,
+       "name": "新站",
+       "note": null,
+       "pri": 0,
+       "proxy": 0,
+       "public": 0,
+       "render": 0,
+       "rss": null,
+       "timeout": 15,
+       "token": null,
+       "ua": null,
+       "url": "https://new.example.com/"
+      }
+     },
+     "op": "add",
+     "result": {
+      "value": {
+       "message": "新增站点成功",
+       "success": true
+      }
+     }
+    },
+    {
+     "args": {
+      "values": {
+       "apikey": null,
+       "cookie": null,
+       "domain": "example.com",
+       "downloader": null,
+       "filter": null,
+       "is_active": true,
+       "limit_count": null,
+       "limit_interval": null,
+       "limit_seconds": null,
+       "name": "重复",
+       "note": null,
+       "pri": 0,
+       "proxy": 0,
+       "public": 0,
+       "render": 0,
+       "rss": null,
+       "timeout": 15,
+       "token": null,
+       "ua": null,
+       "url": "https://new.example.com/"
+      }
+     },
+     "op": "add",
+     "result": {
+      "value": {
+       "message": "站点已存在",
+       "success": false
+      }
+     }
+    },
+    {
+     "args": {
+      "values": {
+       "apikey": null,
+       "cookie": null,
+       "domain": null,
+       "downloader": null,
+       "filter": null,
+       "is_active": true,
+       "limit_count": null,
+       "limit_interval": null,
+       "limit_seconds": null,
+       "lst_mod_date": "2026-12-02 00:00:00",
+       "name": "无域名",
+       "note": null,
+       "pri": 0,
+       "proxy": 0,
+       "public": 0,
+       "render": 0,
+       "rss": null,
+       "timeout": 15,
+       "token": null,
+       "ua": null,
+       "url": "https://nodomain.example.net/"
+      }
+     },
+     "op": "add",
+     "result": {
+      "value": {
+       "message": "新增站点成功",
+       "success": true
+      }
+     }
+    },
+    {
+     "args": {
+      "values": {
+       "apikey": null,
+       "cookie": null,
+       "domain": null,
+       "downloader": null,
+       "filter": null,
+       "is_active": true,
+       "limit_count": null,
+       "limit_interval": null,
+       "limit_seconds": null,
+       "lst_mod_date": "2026-12-02 00:00:00",
+       "name": "无域名二",
+       "note": {
+        "k": "中文"
+       },
+       "pri": 0,
+       "proxy": 0,
+       "public": 0,
+       "render": 0,
+       "rss": null,
+       "timeout": 15,
+       "token": null,
+       "ua": null,
+       "url": "https://nodomain2.example.net/"
+      }
+     },
+     "op": "add",
+     "result": {
+      "value": {
+       "message": "新增站点成功",
+       "success": true
+      }
+     }
+    },
+    {
+     "args": {
+      "values": {
+       "apikey": null,
+       "cookie": " ck ",
+       "domain": "created.org",
+       "downloader": null,
+       "filter": null,
+       "is_active": false,
+       "limit_count": null,
+       "limit_interval": null,
+       "limit_seconds": null,
+       "name": "建",
+       "note": null,
+       "pri": 0,
+       "proxy": 0,
+       "public": 0,
+       "render": 0,
+       "rss": null,
+       "timeout": 15,
+       "token": null,
+       "ua": null,
+       "url": "https://created.org/"
+      }
+     },
+     "op": "create",
+     "result": {
+      "value": null
+     }
+    },
+    {
+     "args": {
+      "values": {
+       "apikey": null,
+       "cookie": null,
+       "domain": "example.org",
+       "downloader": null,
+       "filter": null,
+       "is_active": true,
+       "limit_count": null,
+       "limit_interval": null,
+       "limit_seconds": null,
+       "name": "冲突",
+       "note": null,
+       "pri": 0,
+       "proxy": 0,
+       "public": 0,
+       "render": 0,
+       "rss": null,
+       "timeout": 15,
+       "token": null,
+       "ua": null,
+       "url": "https://new.example.com/"
+      }
+     },
+     "op": "create",
+     "result": {
+      "error": "SiteDomainConflictError",
+      "message": "站点已存在"
+     }
+    },
+    {
+     "args": {
+      "site_id": 1,
+      "values": {
+       "cookie": " x ",
+       "name": "改名",
+       "note": null,
+       "pri": 9
+      }
+     },
+     "op": "update",
+     "result": {
+      "value": {
+       "apikey": "k1",
+       "cookie": "x",
+       "domain": "example.org",
+       "downloader": null,
+       "filter": null,
+       "id": 1,
+       "is_active": true,
+       "limit_count": 10,
+       "limit_interval": 60,
+       "limit_seconds": 3,
+       "lst_mod_date": "2026-12-01 10:00:00",
+       "name": "改名",
+       "note": null,
+       "pri": 9,
+       "proxy": 0,
+       "public": 0,
+       "render": 0,
+       "rss": "https://pt.example.org/rss",
+       "timeout": 15,
+       "token": "t1",
+       "ua": "UA/1",
+       "url": "https://pt.example.org/"
+      }
+     }
+    },
+    {
+     "args": {
+      "site_id": 1,
+      "values": {
+       "domain": "u2.dmhy.org"
+      }
+     },
+     "op": "update",
+     "result": {
+      "error": "SiteDomainConflictError",
+      "message": "站点已存在"
+     }
+    },
+    {
+     "args": {
+      "site_id": 1,
+      "values": {
+       "domain": "example.org",
+       "url": "https://pt.example.org/"
+      }
+     },
+     "op": "update",
+     "result": {
+      "value": {
+       "apikey": "k1",
+       "cookie": "x",
+       "domain": "example.org",
+       "downloader": null,
+       "filter": null,
+       "id": 1,
+       "is_active": true,
+       "limit_count": 10,
+       "limit_interval": 60,
+       "limit_seconds": 3,
+       "lst_mod_date": "2026-12-01 10:00:00",
+       "name": "改名",
+       "note": null,
+       "pri": 9,
+       "proxy": 0,
+       "public": 0,
+       "render": 0,
+       "rss": "https://pt.example.org/rss",
+       "timeout": 15,
+       "token": "t1",
+       "ua": "UA/1",
+       "url": "https://pt.example.org/"
+      }
+     }
+    },
+    {
+     "args": {
+      "site_id": 99,
+      "values": {
+       "name": "无"
+      }
+     },
+     "op": "update",
+     "result": {
+      "value": null
+     }
+    },
+    {
+     "args": {
+      "site_id": 99,
+      "values": {
+       "domain": "u2.dmhy.org"
+      }
+     },
+     "op": "update",
+     "result": {
+      "error": "SiteDomainConflictError",
+      "message": "站点已存在"
+     }
+    },
+    {
+     "args": {
+      "site_id": 2,
+      "values": {
+       "domain": "u2.dmhy.org",
+       "is_active": true,
+       "limit_seconds": 5
+      }
+     },
+     "op": "stage_update",
+     "result": {
+      "value": true
+     }
+    },
+    {
+     "args": {
+      "site_id": 98,
+      "values": {
+       "name": "无"
+      }
+     },
+     "op": "stage_update",
+     "result": {
+      "value": false
+     }
+    },
+    {
+     "args": {
+      "site_id": 3,
+      "values": {
+       "domain": "u2.dmhy.org"
+      }
+     },
+     "op": "stage_update",
+     "result": {
+      "error": "SiteDomainConflictError",
+      "message": "站点已存在"
+     }
+    },
+    {
+     "args": {
+      "items": [
+       [
+        1,
+        7
+       ],
+       [
+        2,
+        0
+       ],
+       [
+        0,
+        3
+       ],
+       [
+        99,
+        1
+       ],
+       [
+        3,
+        -1
+       ]
+      ]
+     },
+     "op": "priorities",
+     "result": {
+      "value": null
+     }
+    },
+    {
+     "args": {
+      "cookie": "  newck=1  ",
+      "domain": "sample.net"
+     },
+     "op": "update_cookie",
+     "result": {
+      "value": {
+       "message": "更新站点Cookie成功",
+       "success": true
+      }
+     }
+    },
+    {
+     "args": {
+      "cookie": "x",
+      "domain": "none.org"
+     },
+     "op": "update_cookie",
+     "result": {
+      "value": {
+       "message": "站点不存在",
+       "success": false
+      }
+     }
+    },
+    {
+     "args": {
+      "domain": "sample.net",
+      "rss": " https://www.sample.net/rss "
+     },
+     "op": "update_rss",
+     "result": {
+      "value": {
+       "message": "更新站点RSS地址成功",
+       "success": true
+      }
+     }
+    },
+    {
+     "args": {
+      "domain": "none.org",
+      "rss": "x"
+     },
+     "op": "update_rss",
+     "result": {
+      "value": {
+       "message": "站点不存在",
+       "success": false
+      }
+     }
+    },
+    {
+     "args": {
+      "site_id": 3,
+      "slot": "s3"
+     },
+     "op": "snapshot",
+     "result": {
+      "value": {
+       "apikey": null,
+       "cookie": "newck=1",
+       "domain": "sample.net",
+       "downloader": "qb",
+       "filter": null,
+       "id": 3,
+       "is_active": true,
+       "limit_count": null,
+       "limit_interval": null,
+       "limit_seconds": null,
+       "lst_mod_date": "2026-12-01 10:00:00",
+       "name": "站点丙",
+       "note": null,
+       "pri": -1,
+       "proxy": 0,
+       "public": 1,
+       "render": 0,
+       "rss": " https://www.sample.net/rss ",
+       "timeout": 15,
+       "token": null,
+       "ua": null,
+       "url": "https://www.sample.net/"
+      }
+     }
+    },
+    {
+     "args": {
+      "rss": "https://www.sample.net/rss2",
+      "slot": "s3"
+     },
+     "op": "update_rss_if_unchanged",
+     "result": {
+      "value": {
+       "message": "更新站点RSS地址成功",
+       "success": true
+      }
+     }
+    },
+    {
+     "args": {
+      "rss": "https://www.sample.net/rss3",
+      "slot": "s3"
+     },
+     "op": "update_rss_if_unchanged",
+     "result": {
+      "value": {
+       "message": "站点配置已变化或已删除，未覆盖当前RSS地址",
+       "success": false
+      }
+     }
+    },
+    {
+     "args": {
+      "site_id": 2,
+      "slot": "s2"
+     },
+     "op": "snapshot",
+     "result": {
+      "value": {
+       "apikey": null,
+       "cookie": "c2",
+       "domain": "u2.dmhy.org",
+       "downloader": null,
+       "filter": null,
+       "id": 2,
+       "is_active": true,
+       "limit_count": null,
+       "limit_interval": null,
+       "limit_seconds": 5,
+       "lst_mod_date": "2026-12-01 10:00:00",
+       "name": "U2",
+       "note": null,
+       "pri": 0,
+       "proxy": 0,
+       "public": 0,
+       "render": 0,
+       "rss": null,
+       "timeout": 15,
+       "token": null,
+       "ua": null,
+       "url": "https://u2.dmhy.org/"
+      }
+     }
+    },
+    {
+     "args": {
+      "sql": "UPDATE site SET cookie = 'changed' WHERE id = 2"
+     },
+     "op": "sql",
+     "result": {
+      "value": null
+     }
+    },
+    {
+     "args": {
+      "rss": "https://u2.dmhy.org/rss",
+      "slot": "s2"
+     },
+     "op": "update_rss_if_unchanged",
+     "result": {
+      "value": {
+       "message": "站点配置已变化或已删除，未覆盖当前RSS地址",
+       "success": false
+      }
+     }
+    },
+    {
+     "args": {
+      "site_id": 1,
+      "slot": "s1"
+     },
+     "op": "snapshot",
+     "result": {
+      "value": {
+       "apikey": "k1",
+       "cookie": "x",
+       "domain": "example.org",
+       "downloader": null,
+       "filter": null,
+       "id": 1,
+       "is_active": true,
+       "limit_count": 10,
+       "limit_interval": 60,
+       "limit_seconds": 3,
+       "lst_mod_date": "2026-12-01 10:00:00",
+       "name": "改名",
+       "note": null,
+       "pri": 7,
+       "proxy": 0,
+       "public": 0,
+       "render": 0,
+       "rss": "https://pt.example.org/rss",
+       "timeout": 15,
+       "token": "t1",
+       "ua": "UA/1",
+       "url": "https://pt.example.org/"
+      }
+     }
+    },
+    {
+     "args": {
+      "site_id": 1
+     },
+     "op": "delete",
+     "result": {
+      "value": null
+     }
+    },
+    {
+     "args": {
+      "rss": "https://pt.example.org/rss2",
+      "slot": "s1"
+     },
+     "op": "update_rss_if_unchanged",
+     "result": {
+      "value": {
+       "message": "站点配置已变化或已删除，未覆盖当前RSS地址",
+       "success": false
+      }
+     }
+    },
+    {
+     "args": {
+      "site_id": 1
+     },
+     "op": "delete",
+     "result": {
+      "value": null
+     }
+    },
+    {
+     "args": {},
+     "op": "list_ordered",
+     "result": {
+      "value": [
+       {
+        "apikey": null,
+        "cookie": "newck=1",
+        "domain": "sample.net",
+        "downloader": "qb",
+        "filter": null,
+        "id": 3,
+        "is_active": true,
+        "limit_count": null,
+        "limit_interval": null,
+        "limit_seconds": null,
+        "lst_mod_date": "2026-12-01 10:00:00",
+        "name": "站点丙",
+        "note": null,
+        "pri": -1,
+        "proxy": 0,
+        "public": 1,
+        "render": 0,
+        "rss": "https://www.sample.net/rss2",
+        "timeout": 15,
+        "token": null,
+        "ua": null,
+        "url": "https://www.sample.net/"
+       },
+       {
+        "apikey": null,
+        "cookie": "changed",
+        "domain": "u2.dmhy.org",
+        "downloader": null,
+        "filter": null,
+        "id": 2,
+        "is_active": true,
+        "limit_count": null,
+        "limit_interval": null,
+        "limit_seconds": 5,
+        "lst_mod_date": "2026-12-01 10:00:00",
+        "name": "U2",
+        "note": null,
+        "pri": 0,
+        "proxy": 0,
+        "public": 0,
+        "render": 0,
+        "rss": null,
+        "timeout": 15,
+        "token": null,
+        "ua": null,
+        "url": "https://u2.dmhy.org/"
+       },
+       {
+        "apikey": null,
+        "cookie": null,
+        "domain": "example.com",
+        "downloader": null,
+        "filter": null,
+        "id": 4,
+        "is_active": true,
+        "limit_count": 0,
+        "limit_interval": 0,
+        "limit_seconds": 0,
+        "lst_mod_date": "<import-time>",
+        "name": "新站",
+        "note": null,
+        "pri": 0,
+        "proxy": 0,
+        "public": 0,
+        "render": 0,
+        "rss": null,
+        "timeout": 15,
+        "token": null,
+        "ua": null,
+        "url": "https://new.example.com/"
+       },
+       {
+        "apikey": null,
+        "cookie": null,
+        "domain": null,
+        "downloader": null,
+        "filter": null,
+        "id": 5,
+        "is_active": true,
+        "limit_count": 0,
+        "limit_interval": 0,
+        "limit_seconds": 0,
+        "lst_mod_date": "2026-12-02 00:00:00",
+        "name": "无域名",
+        "note": null,
+        "pri": 0,
+        "proxy": 0,
+        "public": 0,
+        "render": 0,
+        "rss": null,
+        "timeout": 15,
+        "token": null,
+        "ua": null,
+        "url": "https://nodomain.example.net/"
+       },
+       {
+        "apikey": null,
+        "cookie": null,
+        "domain": null,
+        "downloader": null,
+        "filter": null,
+        "id": 6,
+        "is_active": true,
+        "limit_count": 0,
+        "limit_interval": 0,
+        "limit_seconds": 0,
+        "lst_mod_date": "2026-12-02 00:00:00",
+        "name": "无域名二",
+        "note": {
+         "k": "中文"
+        },
+        "pri": 0,
+        "proxy": 0,
+        "public": 0,
+        "render": 0,
+        "rss": null,
+        "timeout": 15,
+        "token": null,
+        "ua": null,
+        "url": "https://nodomain2.example.net/"
+       },
+       {
+        "apikey": null,
+        "cookie": "ck",
+        "domain": "created.org",
+        "downloader": null,
+        "filter": null,
+        "id": 7,
+        "is_active": false,
+        "limit_count": 0,
+        "limit_interval": 0,
+        "limit_seconds": 0,
+        "lst_mod_date": "<import-time>",
+        "name": "建",
+        "note": null,
+        "pri": 0,
+        "proxy": 0,
+        "public": 0,
+        "render": 0,
+        "rss": null,
+        "timeout": 15,
+        "token": null,
+        "ua": null,
+        "url": "https://created.org/"
+       }
+      ]
+     }
+    }
+   ],
+   "tables": {
+    "site": [
+     {
+      "apikey": null,
+      "cookie": "changed",
+      "domain": "u2.dmhy.org",
+      "downloader": null,
+      "filter": null,
+      "id": "2",
+      "is_active": "true",
+      "limit_count": null,
+      "limit_interval": null,
+      "limit_seconds": "5",
+      "lst_mod_date": "2026-12-01 10:00:00",
+      "name": "U2",
+      "note": null,
+      "pri": "0",
+      "proxy": "0",
+      "public": "0",
+      "render": "0",
+      "rss": null,
+      "timeout": "15",
+      "token": null,
+      "ua": null,
+      "url": "https://u2.dmhy.org/"
+     },
+     {
+      "apikey": null,
+      "cookie": "newck=1",
+      "domain": "sample.net",
+      "downloader": "qb",
+      "filter": null,
+      "id": "3",
+      "is_active": "true",
+      "limit_count": null,
+      "limit_interval": null,
+      "limit_seconds": null,
+      "lst_mod_date": "2026-12-01 10:00:00",
+      "name": "站点丙",
+      "note": null,
+      "pri": "-1",
+      "proxy": "0",
+      "public": "1",
+      "render": "0",
+      "rss": "https://www.sample.net/rss2",
+      "timeout": "15",
+      "token": null,
+      "ua": null,
+      "url": "https://www.sample.net/"
+     },
+     {
+      "apikey": null,
+      "cookie": null,
+      "domain": "example.com",
+      "downloader": null,
+      "filter": null,
+      "id": "4",
+      "is_active": "true",
+      "limit_count": "0",
+      "limit_interval": "0",
+      "limit_seconds": "0",
+      "lst_mod_date": "<import-time>",
+      "name": "新站",
+      "note": "null",
+      "pri": "0",
+      "proxy": "0",
+      "public": "0",
+      "render": "0",
+      "rss": null,
+      "timeout": "15",
+      "token": null,
+      "ua": null,
+      "url": "https://new.example.com/"
+     },
+     {
+      "apikey": null,
+      "cookie": null,
+      "domain": null,
+      "downloader": null,
+      "filter": null,
+      "id": "5",
+      "is_active": "true",
+      "limit_count": "0",
+      "limit_interval": "0",
+      "limit_seconds": "0",
+      "lst_mod_date": "2026-12-02 00:00:00",
+      "name": "无域名",
+      "note": "null",
+      "pri": "0",
+      "proxy": "0",
+      "public": "0",
+      "render": "0",
+      "rss": null,
+      "timeout": "15",
+      "token": null,
+      "ua": null,
+      "url": "https://nodomain.example.net/"
+     },
+     {
+      "apikey": null,
+      "cookie": null,
+      "domain": null,
+      "downloader": null,
+      "filter": null,
+      "id": "6",
+      "is_active": "true",
+      "limit_count": "0",
+      "limit_interval": "0",
+      "limit_seconds": "0",
+      "lst_mod_date": "2026-12-02 00:00:00",
+      "name": "无域名二",
+      "note": "{\"k\": \"\\u4e2d\\u6587\"}",
+      "pri": "0",
+      "proxy": "0",
+      "public": "0",
+      "render": "0",
+      "rss": null,
+      "timeout": "15",
+      "token": null,
+      "ua": null,
+      "url": "https://nodomain2.example.net/"
+     },
+     {
+      "apikey": null,
+      "cookie": "ck",
+      "domain": "created.org",
+      "downloader": null,
+      "filter": null,
+      "id": "7",
+      "is_active": "false",
+      "limit_count": "0",
+      "limit_interval": "0",
+      "limit_seconds": "0",
+      "lst_mod_date": "<import-time>",
+      "name": "建",
+      "note": "null",
+      "pri": "0",
+      "proxy": "0",
+      "public": "0",
+      "render": "0",
+      "rss": null,
+      "timeout": "15",
+      "token": null,
+      "ua": null,
+      "url": "https://created.org/"
+     }
+    ],
+    "siteicon": [],
+    "sitestatistic": [],
+    "siteuserdata": []
+   }
+  },
+  {
+   "name": "site_reset",
+   "seed": [
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (1, '站点甲', 'example.org', 'https://pt.example.org/', 2, 'https://pt.example.org/rss', 'uid=1; pass=x', 'UA/1', 'k1', 't1', 0, NULL, 0, 0, '{\"tag\": \"\\u7532\", \"n\": [1, 2]}'::json, 60, 10, 3, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (2, 'U2', 'u2.dmhy.org', 'https://u2.dmhy.org/', 1, NULL, 'c2', NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, false, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (3, '站点丙', 'sample.net', 'https://www.sample.net/', NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 1, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', 'qb')",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (4, '无域名', NULL, 'https://nodomain.example.com/', 5, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (5, '站点戊', 'fifth.org', 'https://fifth.org/', 2, NULL, NULL, NULL, NULL, NULL, 1, NULL, 1, 0, NULL, NULL, NULL, NULL, 30, true, '2026-12-01 10:00:00', NULL)",
+    "SELECT setval(pg_get_serial_sequence('site', 'id'), (SELECT max(id) FROM site))"
+   ],
+   "steps": [
+    {
+     "args": {},
+     "op": "reset",
+     "result": {
+      "value": null
+     }
+    },
+    {
+     "args": {},
+     "op": "count_sites",
+     "result": {
+      "value": 0
+     }
+    },
+    {
+     "args": {
+      "values": {
+       "apikey": null,
+       "cookie": null,
+       "domain": "example.com",
+       "downloader": null,
+       "filter": null,
+       "is_active": true,
+       "limit_count": null,
+       "limit_interval": null,
+       "limit_seconds": null,
+       "name": "新站",
+       "note": null,
+       "pri": 0,
+       "proxy": 0,
+       "public": 0,
+       "render": 0,
+       "rss": null,
+       "timeout": 15,
+       "token": null,
+       "ua": null,
+       "url": "https://new.example.com/"
+      }
+     },
+     "op": "add",
+     "result": {
+      "value": {
+       "message": "新增站点成功",
+       "success": true
+      }
+     }
+    },
+    {
+     "args": {},
+     "op": "list",
+     "result": {
+      "value": [
+       {
+        "apikey": null,
+        "cookie": null,
+        "domain": "example.com",
+        "downloader": null,
+        "filter": null,
+        "id": 6,
+        "is_active": true,
+        "limit_count": 0,
+        "limit_interval": 0,
+        "limit_seconds": 0,
+        "lst_mod_date": "<import-time>",
+        "name": "新站",
+        "note": null,
+        "pri": 0,
+        "proxy": 0,
+        "public": 0,
+        "render": 0,
+        "rss": null,
+        "timeout": 15,
+        "token": null,
+        "ua": null,
+        "url": "https://new.example.com/"
+       }
+      ]
+     }
+    }
+   ],
+   "tables": {
+    "site": [
+     {
+      "apikey": null,
+      "cookie": null,
+      "domain": "example.com",
+      "downloader": null,
+      "filter": null,
+      "id": "6",
+      "is_active": "true",
+      "limit_count": "0",
+      "limit_interval": "0",
+      "limit_seconds": "0",
+      "lst_mod_date": "<import-time>",
+      "name": "新站",
+      "note": "null",
+      "pri": "0",
+      "proxy": "0",
+      "public": "0",
+      "render": "0",
+      "rss": null,
+      "timeout": "15",
+      "token": null,
+      "ua": null,
+      "url": "https://new.example.com/"
+     }
+    ],
+    "siteicon": [],
+    "sitestatistic": [],
+    "siteuserdata": []
+   }
+  },
+  {
+   "name": "userdata",
+   "seed": [
+    "INSERT INTO siteuserdata (id, domain, name, username, userid, user_level, join_at, bonus, upload, download, ratio, seeding, leeching, seeding_size, leeching_size, seeding_info, message_unread, message_unread_contents, err_msg, updated_day, updated_time) OVERRIDING SYSTEM VALUE VALUES (1, 'example.org', 'example', 'user', '100', 'Elite', '2020-01-01', 12.5, 1024.0, 512.0, 2.0, 3.0, 0.0, 2048.0, 0.0, '[[1, 100], [2, 200]]'::json, 0, '[]'::json, NULL, '2026-12-08', '10:00:00')",
+    "INSERT INTO siteuserdata (id, domain, name, username, userid, user_level, join_at, bonus, upload, download, ratio, seeding, leeching, seeding_size, leeching_size, seeding_info, message_unread, message_unread_contents, err_msg, updated_day, updated_time) OVERRIDING SYSTEM VALUE VALUES (2, 'example.org', 'example', 'user', '100', 'Elite', '2020-01-01', 12.5, 4096.0, 512.0, 2.0, 3.0, 0.0, 2048.0, 0.0, '[[5, 500]]'::json, 0, '[]'::json, NULL, '2026-12-09', '09:00:00')",
+    "INSERT INTO siteuserdata (id, domain, name, username, userid, user_level, join_at, bonus, upload, download, ratio, seeding, leeching, seeding_size, leeching_size, seeding_info, message_unread, message_unread_contents, err_msg, updated_day, updated_time) OVERRIDING SYSTEM VALUE VALUES (3, 'example.org', 'example', 'user', '100', 'Elite', '2020-01-01', 12.5, 1024.0, 512.0, 2.0, 3.0, 0.0, 2048.0, 0.0, '[[1, 100], [2, 200]]'::json, 0, '[]'::json, '登录失败', '2026-12-09', '21:00:00')",
+    "INSERT INTO siteuserdata (id, domain, name, username, userid, user_level, join_at, bonus, upload, download, ratio, seeding, leeching, seeding_size, leeching_size, seeding_info, message_unread, message_unread_contents, err_msg, updated_day, updated_time) OVERRIDING SYSTEM VALUE VALUES (4, 'example.org', 'example', 'user', '100', 'Elite', '2020-01-01', 12.5, 1024.0, 512.0, 2.0, 3.0, 0.0, 2048.0, 0.0, '[[1, 100], [2, 200]]'::json, 0, '[]'::json, '超时', '2026-12-10', '08:00:00')",
+    "INSERT INTO siteuserdata (id, domain, name, username, userid, user_level, join_at, bonus, upload, download, ratio, seeding, leeching, seeding_size, leeching_size, seeding_info, message_unread, message_unread_contents, err_msg, updated_day, updated_time) OVERRIDING SYSTEM VALUE VALUES (5, 'u2.dmhy.org', 'u2', 'user', '100', 'Elite', '2020-01-01', 12.5, 1024.0, 512.0, NULL, 3.0, 0.0, 2048.0, 0.0, NULL, 2, '[[\"\\u6807\\u9898\", \"2026-12-07\", \"\\u5185\\u5bb9\"], [\"\\u4e8c\", null, \"x\", \"src\"]]'::json, NULL, '2026-12-07', '12:00:00')",
+    "INSERT INTO siteuserdata (id, domain, name, username, userid, user_level, join_at, bonus, upload, download, ratio, seeding, leeching, seeding_size, leeching_size, seeding_info, message_unread, message_unread_contents, err_msg, updated_day, updated_time) OVERRIDING SYSTEM VALUE VALUES (6, 'sample.net', 'sample', 'user', '100', 'Elite', '2020-01-01', 0.1, 1500000000000.0, 0.0, 2.0, 3.0, 0.0, 2048.0, 0.0, '[[1, 100], [2, 200]]'::json, 0, '[]'::json, NULL, '2026-12-09', '08:30:00')",
+    "INSERT INTO siteuserdata (id, domain, name, username, userid, user_level, join_at, bonus, upload, download, ratio, seeding, leeching, seeding_size, leeching_size, seeding_info, message_unread, message_unread_contents, err_msg, updated_day, updated_time) OVERRIDING SYSTEM VALUE VALUES (7, 'u2.dmhy.org', 'u2', 'user', '7', 'Elite', '2020-01-01', 12.5, 1024.0, 512.0, 2.0, 3.0, 0.0, 2048.0, 0.0, '[]'::json, 0, '[]'::json, NULL, '2026-12-07', '23:00:00')",
+    "SELECT setval(pg_get_serial_sequence('siteuserdata', 'id'), (SELECT max(id) FROM siteuserdata))"
+   ],
+   "steps": [
+    {
+     "args": {
+      "domain": "example.org"
+     },
+     "op": "userdata_by_domain",
+     "result": {
+      "value": [
+       {
+        "bonus": 12.5,
+        "domain": "example.org",
+        "download": 512.0,
+        "err_msg": "超时",
+        "id": 4,
+        "join_at": "2020-01-01",
+        "leeching": 0.0,
+        "leeching_size": 0.0,
+        "message_unread": 0,
+        "message_unread_contents": [],
+        "name": "example",
+        "ratio": 2.0,
+        "seeding": 3.0,
+        "seeding_info": [
+         [
+          1,
+          100
+         ],
+         [
+          2,
+          200
+         ]
+        ],
+        "seeding_size": 2048.0,
+        "updated_day": "2026-12-10",
+        "updated_time": "08:00:00",
+        "upload": 1024.0,
+        "user_level": "Elite",
+        "userid": "100",
+        "username": "user"
+       },
+       {
+        "bonus": 12.5,
+        "domain": "example.org",
+        "download": 512.0,
+        "err_msg": "登录失败",
+        "id": 3,
+        "join_at": "2020-01-01",
+        "leeching": 0.0,
+        "leeching_size": 0.0,
+        "message_unread": 0,
+        "message_unread_contents": [],
+        "name": "example",
+        "ratio": 2.0,
+        "seeding": 3.0,
+        "seeding_info": [
+         [
+          1,
+          100
+         ],
+         [
+          2,
+          200
+         ]
+        ],
+        "seeding_size": 2048.0,
+        "updated_day": "2026-12-09",
+        "updated_time": "21:00:00",
+        "upload": 1024.0,
+        "user_level": "Elite",
+        "userid": "100",
+        "username": "user"
+       },
+       {
+        "bonus": 12.5,
+        "domain": "example.org",
+        "download": 512.0,
+        "err_msg": null,
+        "id": 2,
+        "join_at": "2020-01-01",
+        "leeching": 0.0,
+        "leeching_size": 0.0,
+        "message_unread": 0,
+        "message_unread_contents": [],
+        "name": "example",
+        "ratio": 2.0,
+        "seeding": 3.0,
+        "seeding_info": [
+         [
+          5,
+          500
+         ]
+        ],
+        "seeding_size": 2048.0,
+        "updated_day": "2026-12-09",
+        "updated_time": "09:00:00",
+        "upload": 4096.0,
+        "user_level": "Elite",
+        "userid": "100",
+        "username": "user"
+       },
+       {
+        "bonus": 12.5,
+        "domain": "example.org",
+        "download": 512.0,
+        "err_msg": null,
+        "id": 1,
+        "join_at": "2020-01-01",
+        "leeching": 0.0,
+        "leeching_size": 0.0,
+        "message_unread": 0,
+        "message_unread_contents": [],
+        "name": "example",
+        "ratio": 2.0,
+        "seeding": 3.0,
+        "seeding_info": [
+         [
+          1,
+          100
+         ],
+         [
+          2,
+          200
+         ]
+        ],
+        "seeding_size": 2048.0,
+        "updated_day": "2026-12-08",
+        "updated_time": "10:00:00",
+        "upload": 1024.0,
+        "user_level": "Elite",
+        "userid": "100",
+        "username": "user"
+       }
+      ]
+     }
+    },
+    {
+     "args": {
+      "domain": "example.org",
+      "workdate": "2026-12-09"
+     },
+     "op": "userdata_by_domain",
+     "result": {
+      "value": [
+       {
+        "bonus": 12.5,
+        "domain": "example.org",
+        "download": 512.0,
+        "err_msg": "登录失败",
+        "id": 3,
+        "join_at": "2020-01-01",
+        "leeching": 0.0,
+        "leeching_size": 0.0,
+        "message_unread": 0,
+        "message_unread_contents": [],
+        "name": "example",
+        "ratio": 2.0,
+        "seeding": 3.0,
+        "seeding_info": [
+         [
+          1,
+          100
+         ],
+         [
+          2,
+          200
+         ]
+        ],
+        "seeding_size": 2048.0,
+        "updated_day": "2026-12-09",
+        "updated_time": "21:00:00",
+        "upload": 1024.0,
+        "user_level": "Elite",
+        "userid": "100",
+        "username": "user"
+       },
+       {
+        "bonus": 12.5,
+        "domain": "example.org",
+        "download": 512.0,
+        "err_msg": null,
+        "id": 2,
+        "join_at": "2020-01-01",
+        "leeching": 0.0,
+        "leeching_size": 0.0,
+        "message_unread": 0,
+        "message_unread_contents": [],
+        "name": "example",
+        "ratio": 2.0,
+        "seeding": 3.0,
+        "seeding_info": [
+         [
+          5,
+          500
+         ]
+        ],
+        "seeding_size": 2048.0,
+        "updated_day": "2026-12-09",
+        "updated_time": "09:00:00",
+        "upload": 4096.0,
+        "user_level": "Elite",
+        "userid": "100",
+        "username": "user"
+       }
+      ]
+     }
+    },
+    {
+     "args": {
+      "count": 1,
+      "domain": "example.org",
+      "page": 2
+     },
+     "op": "userdata_by_domain",
+     "result": {
+      "value": [
+       {
+        "bonus": 12.5,
+        "domain": "example.org",
+        "download": 512.0,
+        "err_msg": "登录失败",
+        "id": 3,
+        "join_at": "2020-01-01",
+        "leeching": 0.0,
+        "leeching_size": 0.0,
+        "message_unread": 0,
+        "message_unread_contents": [],
+        "name": "example",
+        "ratio": 2.0,
+        "seeding": 3.0,
+        "seeding_info": [
+         [
+          1,
+          100
+         ],
+         [
+          2,
+          200
+         ]
+        ],
+        "seeding_size": 2048.0,
+        "updated_day": "2026-12-09",
+        "updated_time": "21:00:00",
+        "upload": 1024.0,
+        "user_level": "Elite",
+        "userid": "100",
+        "username": "user"
+       }
+      ]
+     }
+    },
+    {
+     "args": {
+      "domain": "none.org"
+     },
+     "op": "userdata_by_domain",
+     "result": {
+      "value": []
+     }
+    },
+    {
+     "args": {
+      "domain": "example.org"
+     },
+     "op": "count_userdata",
+     "result": {
+      "value": 4
+     }
+    },
+    {
+     "args": {
+      "domain": "example.org",
+      "workdate": "2026-12-08"
+     },
+     "op": "count_userdata",
+     "result": {
+      "value": 1
+     }
+    },
+    {
+     "args": {},
+     "op": "userdata_latest",
+     "result": {
+      "value": [
+       {
+        "bonus": 12.5,
+        "domain": "u2.dmhy.org",
+        "download": 512.0,
+        "err_msg": null,
+        "id": 7,
+        "join_at": "2020-01-01",
+        "leeching": 0.0,
+        "leeching_size": 0.0,
+        "message_unread": 0,
+        "message_unread_contents": [],
+        "name": "u2",
+        "ratio": 2.0,
+        "seeding": 3.0,
+        "seeding_info": [],
+        "seeding_size": 2048.0,
+        "updated_day": "2026-12-07",
+        "updated_time": "23:00:00",
+        "upload": 1024.0,
+        "user_level": "Elite",
+        "userid": "7",
+        "username": "user"
+       },
+       {
+        "bonus": 12.5,
+        "domain": "example.org",
+        "download": 512.0,
+        "err_msg": "登录失败",
+        "id": 3,
+        "join_at": "2020-01-01",
+        "leeching": 0.0,
+        "leeching_size": 0.0,
+        "message_unread": 0,
+        "message_unread_contents": [],
+        "name": "example",
+        "ratio": 2.0,
+        "seeding": 3.0,
+        "seeding_info": [
+         [
+          1,
+          100
+         ],
+         [
+          2,
+          200
+         ]
+        ],
+        "seeding_size": 2048.0,
+        "updated_day": "2026-12-09",
+        "updated_time": "21:00:00",
+        "upload": 1024.0,
+        "user_level": "Elite",
+        "userid": "100",
+        "username": "user"
+       },
+       {
+        "bonus": 12.5,
+        "domain": "u2.dmhy.org",
+        "download": 512.0,
+        "err_msg": null,
+        "id": 5,
+        "join_at": "2020-01-01",
+        "leeching": 0.0,
+        "leeching_size": 0.0,
+        "message_unread": 2,
+        "message_unread_contents": [
+         [
+          "标题",
+          "2026-12-07",
+          "内容"
+         ],
+         [
+          "二",
+          null,
+          "x",
+          "src"
+         ]
+        ],
+        "name": "u2",
+        "ratio": null,
+        "seeding": 3.0,
+        "seeding_info": null,
+        "seeding_size": 2048.0,
+        "updated_day": "2026-12-07",
+        "updated_time": "12:00:00",
+        "upload": 1024.0,
+        "user_level": "Elite",
+        "userid": "100",
+        "username": "user"
+       },
+       {
+        "bonus": 12.5,
+        "domain": "example.org",
+        "download": 512.0,
+        "err_msg": null,
+        "id": 2,
+        "join_at": "2020-01-01",
+        "leeching": 0.0,
+        "leeching_size": 0.0,
+        "message_unread": 0,
+        "message_unread_contents": [],
+        "name": "example",
+        "ratio": 2.0,
+        "seeding": 3.0,
+        "seeding_info": [
+         [
+          5,
+          500
+         ]
+        ],
+        "seeding_size": 2048.0,
+        "updated_day": "2026-12-09",
+        "updated_time": "09:00:00",
+        "upload": 4096.0,
+        "user_level": "Elite",
+        "userid": "100",
+        "username": "user"
+       },
+       {
+        "bonus": 0.1,
+        "domain": "sample.net",
+        "download": 0.0,
+        "err_msg": null,
+        "id": 6,
+        "join_at": "2020-01-01",
+        "leeching": 0.0,
+        "leeching_size": 0.0,
+        "message_unread": 0,
+        "message_unread_contents": [],
+        "name": "sample",
+        "ratio": 2.0,
+        "seeding": 3.0,
+        "seeding_info": [
+         [
+          1,
+          100
+         ],
+         [
+          2,
+          200
+         ]
+        ],
+        "seeding_size": 2048.0,
+        "updated_day": "2026-12-09",
+        "updated_time": "08:30:00",
+        "upload": 1500000000000.0,
+        "user_level": "Elite",
+        "userid": "100",
+        "username": "user"
+       }
+      ]
+     }
+    },
+    {
+     "args": {
+      "count": 2,
+      "page": 1
+     },
+     "op": "userdata_latest",
+     "result": {
+      "value": [
+       {
+        "bonus": 12.5,
+        "domain": "u2.dmhy.org",
+        "download": 512.0,
+        "err_msg": null,
+        "id": 7,
+        "join_at": "2020-01-01",
+        "leeching": 0.0,
+        "leeching_size": 0.0,
+        "message_unread": 0,
+        "message_unread_contents": [],
+        "name": "u2",
+        "ratio": 2.0,
+        "seeding": 3.0,
+        "seeding_info": [],
+        "seeding_size": 2048.0,
+        "updated_day": "2026-12-07",
+        "updated_time": "23:00:00",
+        "upload": 1024.0,
+        "user_level": "Elite",
+        "userid": "7",
+        "username": "user"
+       },
+       {
+        "bonus": 12.5,
+        "domain": "example.org",
+        "download": 512.0,
+        "err_msg": "登录失败",
+        "id": 3,
+        "join_at": "2020-01-01",
+        "leeching": 0.0,
+        "leeching_size": 0.0,
+        "message_unread": 0,
+        "message_unread_contents": [],
+        "name": "example",
+        "ratio": 2.0,
+        "seeding": 3.0,
+        "seeding_info": [
+         [
+          1,
+          100
+         ],
+         [
+          2,
+          200
+         ]
+        ],
+        "seeding_size": 2048.0,
+        "updated_day": "2026-12-09",
+        "updated_time": "21:00:00",
+        "upload": 1024.0,
+        "user_level": "Elite",
+        "userid": "100",
+        "username": "user"
+       }
+      ]
+     }
+    },
+    {
+     "args": {
+      "count": 2,
+      "page": 3
+     },
+     "op": "userdata_latest",
+     "result": {
+      "value": [
+       {
+        "bonus": 0.1,
+        "domain": "sample.net",
+        "download": 0.0,
+        "err_msg": null,
+        "id": 6,
+        "join_at": "2020-01-01",
+        "leeching": 0.0,
+        "leeching_size": 0.0,
+        "message_unread": 0,
+        "message_unread_contents": [],
+        "name": "sample",
+        "ratio": 2.0,
+        "seeding": 3.0,
+        "seeding_info": [
+         [
+          1,
+          100
+         ],
+         [
+          2,
+          200
+         ]
+        ],
+        "seeding_size": 2048.0,
+        "updated_day": "2026-12-09",
+        "updated_time": "08:30:00",
+        "upload": 1500000000000.0,
+        "user_level": "Elite",
+        "userid": "100",
+        "username": "user"
+       }
+      ]
+     }
+    },
+    {
+     "args": {},
+     "op": "count_userdata_latest",
+     "result": {
+      "value": 5
+     }
+    },
+    {
+     "args": {
+      "date": "2026-12-07"
+     },
+     "op": "userdata_by_date",
+     "result": {
+      "value": [
+       {
+        "bonus": 12.5,
+        "domain": "u2.dmhy.org",
+        "download": 512.0,
+        "err_msg": null,
+        "id": 5,
+        "join_at": "2020-01-01",
+        "leeching": 0.0,
+        "leeching_size": 0.0,
+        "message_unread": 2,
+        "message_unread_contents": [
+         [
+          "标题",
+          "2026-12-07",
+          "内容"
+         ],
+         [
+          "二",
+          null,
+          "x",
+          "src"
+         ]
+        ],
+        "name": "u2",
+        "ratio": null,
+        "seeding": 3.0,
+        "seeding_info": null,
+        "seeding_size": 2048.0,
+        "updated_day": "2026-12-07",
+        "updated_time": "12:00:00",
+        "upload": 1024.0,
+        "user_level": "Elite",
+        "userid": "100",
+        "username": "user"
+       },
+       {
+        "bonus": 12.5,
+        "domain": "u2.dmhy.org",
+        "download": 512.0,
+        "err_msg": null,
+        "id": 7,
+        "join_at": "2020-01-01",
+        "leeching": 0.0,
+        "leeching_size": 0.0,
+        "message_unread": 0,
+        "message_unread_contents": [],
+        "name": "u2",
+        "ratio": 2.0,
+        "seeding": 3.0,
+        "seeding_info": [],
+        "seeding_size": 2048.0,
+        "updated_day": "2026-12-07",
+        "updated_time": "23:00:00",
+        "upload": 1024.0,
+        "user_level": "Elite",
+        "userid": "7",
+        "username": "user"
+       }
+      ]
+     }
+    },
+    {
+     "args": {
+      "domain": "example.org",
+      "name": "站点甲",
+      "now": [
+       2026,
+       12,
+       11,
+       9,
+       30,
+       0
+      ],
+      "payload": {
+       "message_unread_contents": null,
+       "seeding_info": [
+        [
+         9,
+         9
+        ]
+       ],
+       "upload": 10.0,
+       "username": "u"
+      }
+     },
+     "op": "update_userdata",
+     "result": {
+      "value": {
+       "message": "更新站点用户数据成功",
+       "success": true
+      }
+     }
+    },
+    {
+     "args": {
+      "domain": "example.org",
+      "name": "站点甲",
+      "now": [
+       2026,
+       12,
+       11,
+       10,
+       0,
+       0
+      ],
+      "payload": {
+       "bonus": 1.0,
+       "ratio": null,
+       "username": "u2"
+      }
+     },
+     "op": "update_userdata",
+     "result": {
+      "value": {
+       "message": "更新站点用户数据成功",
+       "success": true
+      }
+     }
+    },
+    {
+     "args": {
+      "domain": "example.org",
+      "name": "站点甲",
+      "now": [
+       2026,
+       12,
+       11,
+       11,
+       0,
+       0
+      ],
+      "payload": {
+       "err_msg": "失败",
+       "username": "err"
+      }
+     },
+     "op": "update_userdata",
+     "result": {
+      "value": {
+       "message": "更新站点用户数据成功",
+       "success": true
+      }
+     }
+    },
+    {
+     "args": {
+      "domain": "sample.net",
+      "name": "丙",
+      "now": [
+       2026,
+       12,
+       12,
+       8,
+       0,
+       0
+      ],
+      "payload": {
+       "err_msg": "首次失败",
+       "upload": null
+      }
+     },
+     "op": "update_userdata",
+     "result": {
+      "value": {
+       "message": "更新站点用户数据成功",
+       "success": true
+      }
+     }
+    },
+    {
+     "args": {
+      "domain": "new.org",
+      "name": "新",
+      "now": [
+       2026,
+       12,
+       12,
+       8,
+       0,
+       1
+      ],
+      "payload": {
+       "err_msg": ""
+      }
+     },
+     "op": "update_userdata",
+     "result": {
+      "value": {
+       "message": "更新站点用户数据成功",
+       "success": true
+      }
+     }
+    },
+    {
+     "args": {
+      "domain": "new.org",
+      "name": "新",
+      "now": [
+       2026,
+       12,
+       12,
+       8,
+       0,
+       2
+      ],
+      "payload": {
+       "bogus": 1
+      }
+     },
+     "op": "update_userdata",
+     "result": {
+      "error": "ValueError",
+      "message": "站点写入包含未知字段: bogus"
+     }
+    },
+    {
+     "args": {},
+     "op": "userdata_latest",
+     "result": {
+      "value": [
+       {
+        "bonus": 12.5,
+        "domain": "u2.dmhy.org",
+        "download": 512.0,
+        "err_msg": null,
+        "id": 7,
+        "join_at": "2020-01-01",
+        "leeching": 0.0,
+        "leeching_size": 0.0,
+        "message_unread": 0,
+        "message_unread_contents": [],
+        "name": "u2",
+        "ratio": 2.0,
+        "seeding": 3.0,
+        "seeding_info": [],
+        "seeding_size": 2048.0,
+        "updated_day": "2026-12-07",
+        "updated_time": "23:00:00",
+        "upload": 1024.0,
+        "user_level": "Elite",
+        "userid": "7",
+        "username": "user"
+       },
+       {
+        "bonus": 12.5,
+        "domain": "u2.dmhy.org",
+        "download": 512.0,
+        "err_msg": null,
+        "id": 5,
+        "join_at": "2020-01-01",
+        "leeching": 0.0,
+        "leeching_size": 0.0,
+        "message_unread": 2,
+        "message_unread_contents": [
+         [
+          "标题",
+          "2026-12-07",
+          "内容"
+         ],
+         [
+          "二",
+          null,
+          "x",
+          "src"
+         ]
+        ],
+        "name": "u2",
+        "ratio": null,
+        "seeding": 3.0,
+        "seeding_info": null,
+        "seeding_size": 2048.0,
+        "updated_day": "2026-12-07",
+        "updated_time": "12:00:00",
+        "upload": 1024.0,
+        "user_level": "Elite",
+        "userid": "100",
+        "username": "user"
+       },
+       {
+        "bonus": 1.0,
+        "domain": "example.org",
+        "download": 0.0,
+        "err_msg": "",
+        "id": 8,
+        "join_at": null,
+        "leeching": 0.0,
+        "leeching_size": 0.0,
+        "message_unread": 0,
+        "message_unread_contents": null,
+        "name": "站点甲",
+        "ratio": null,
+        "seeding": 0.0,
+        "seeding_info": [
+         [
+          9,
+          9
+         ]
+        ],
+        "seeding_size": 0.0,
+        "updated_day": "2026-12-11",
+        "updated_time": "10:00:00",
+        "upload": 10.0,
+        "user_level": null,
+        "userid": null,
+        "username": "u2"
+       },
+       {
+        "bonus": 0.1,
+        "domain": "sample.net",
+        "download": 0.0,
+        "err_msg": null,
+        "id": 6,
+        "join_at": "2020-01-01",
+        "leeching": 0.0,
+        "leeching_size": 0.0,
+        "message_unread": 0,
+        "message_unread_contents": [],
+        "name": "sample",
+        "ratio": 2.0,
+        "seeding": 3.0,
+        "seeding_info": [
+         [
+          1,
+          100
+         ],
+         [
+          2,
+          200
+         ]
+        ],
+        "seeding_size": 2048.0,
+        "updated_day": "2026-12-09",
+        "updated_time": "08:30:00",
+        "upload": 1500000000000.0,
+        "user_level": "Elite",
+        "userid": "100",
+        "username": "user"
+       },
+       {
+        "bonus": 0.0,
+        "domain": "new.org",
+        "download": 0.0,
+        "err_msg": "",
+        "id": 10,
+        "join_at": null,
+        "leeching": 0.0,
+        "leeching_size": 0.0,
+        "message_unread": 0,
+        "message_unread_contents": [],
+        "name": "新",
+        "ratio": 0.0,
+        "seeding": 0.0,
+        "seeding_info": [],
+        "seeding_size": 0.0,
+        "updated_day": "2026-12-12",
+        "updated_time": "08:00:01",
+        "upload": 0.0,
+        "user_level": null,
+        "userid": null,
+        "username": null
+       }
+      ]
+     }
+    },
+    {
+     "args": {
+      "before_day": "2026-12-09",
+      "limit": 2
+     },
+     "op": "delete_userdata_before",
+     "result": {
+      "value": 2
+     }
+    },
+    {
+     "args": {
+      "before_day": "2026-12-09",
+      "limit": 500
+     },
+     "op": "delete_userdata_before",
+     "result": {
+      "value": 1
+     }
+    },
+    {
+     "args": {
+      "before_day": "2000-01-01",
+      "limit": 500
+     },
+     "op": "delete_userdata_before",
+     "result": {
+      "value": 0
+     }
+    }
+   ],
+   "tables": {
+    "site": [],
+    "siteicon": [],
+    "sitestatistic": [],
+    "siteuserdata": [
+     {
+      "bonus": "0",
+      "domain": "new.org",
+      "download": "0",
+      "err_msg": "",
+      "id": "10",
+      "join_at": null,
+      "leeching": "0",
+      "leeching_size": "0",
+      "message_unread": "0",
+      "message_unread_contents": "[]",
+      "name": "新",
+      "ratio": "0",
+      "seeding": "0",
+      "seeding_info": "[]",
+      "seeding_size": "0",
+      "updated_day": "2026-12-12",
+      "updated_time": "08:00:01",
+      "upload": "0",
+      "user_level": null,
+      "userid": null,
+      "username": null
+     },
+     {
+      "bonus": "12.5",
+      "domain": "example.org",
+      "download": "512",
+      "err_msg": null,
+      "id": "2",
+      "join_at": "2020-01-01",
+      "leeching": "0",
+      "leeching_size": "0",
+      "message_unread": "0",
+      "message_unread_contents": "[]",
+      "name": "example",
+      "ratio": "2",
+      "seeding": "3",
+      "seeding_info": "[[5, 500]]",
+      "seeding_size": "2048",
+      "updated_day": "2026-12-09",
+      "updated_time": "09:00:00",
+      "upload": "4096",
+      "user_level": "Elite",
+      "userid": "100",
+      "username": "user"
+     },
+     {
+      "bonus": "12.5",
+      "domain": "example.org",
+      "download": "512",
+      "err_msg": "登录失败",
+      "id": "3",
+      "join_at": "2020-01-01",
+      "leeching": "0",
+      "leeching_size": "0",
+      "message_unread": "0",
+      "message_unread_contents": "[]",
+      "name": "example",
+      "ratio": "2",
+      "seeding": "3",
+      "seeding_info": "[[1, 100], [2, 200]]",
+      "seeding_size": "2048",
+      "updated_day": "2026-12-09",
+      "updated_time": "21:00:00",
+      "upload": "1024",
+      "user_level": "Elite",
+      "userid": "100",
+      "username": "user"
+     },
+     {
+      "bonus": "12.5",
+      "domain": "example.org",
+      "download": "512",
+      "err_msg": "超时",
+      "id": "4",
+      "join_at": "2020-01-01",
+      "leeching": "0",
+      "leeching_size": "0",
+      "message_unread": "0",
+      "message_unread_contents": "[]",
+      "name": "example",
+      "ratio": "2",
+      "seeding": "3",
+      "seeding_info": "[[1, 100], [2, 200]]",
+      "seeding_size": "2048",
+      "updated_day": "2026-12-10",
+      "updated_time": "08:00:00",
+      "upload": "1024",
+      "user_level": "Elite",
+      "userid": "100",
+      "username": "user"
+     },
+     {
+      "bonus": "0.1",
+      "domain": "sample.net",
+      "download": "0",
+      "err_msg": null,
+      "id": "6",
+      "join_at": "2020-01-01",
+      "leeching": "0",
+      "leeching_size": "0",
+      "message_unread": "0",
+      "message_unread_contents": "[]",
+      "name": "sample",
+      "ratio": "2",
+      "seeding": "3",
+      "seeding_info": "[[1, 100], [2, 200]]",
+      "seeding_size": "2048",
+      "updated_day": "2026-12-09",
+      "updated_time": "08:30:00",
+      "upload": "1500000000000",
+      "user_level": "Elite",
+      "userid": "100",
+      "username": "user"
+     },
+     {
+      "bonus": "1",
+      "domain": "example.org",
+      "download": "0",
+      "err_msg": "",
+      "id": "8",
+      "join_at": null,
+      "leeching": "0",
+      "leeching_size": "0",
+      "message_unread": "0",
+      "message_unread_contents": "null",
+      "name": "站点甲",
+      "ratio": null,
+      "seeding": "0",
+      "seeding_info": "[[9, 9]]",
+      "seeding_size": "0",
+      "updated_day": "2026-12-11",
+      "updated_time": "10:00:00",
+      "upload": "10",
+      "user_level": null,
+      "userid": null,
+      "username": "u2"
+     },
+     {
+      "bonus": "0",
+      "domain": "sample.net",
+      "download": "0",
+      "err_msg": "首次失败",
+      "id": "9",
+      "join_at": null,
+      "leeching": "0",
+      "leeching_size": "0",
+      "message_unread": "0",
+      "message_unread_contents": "[]",
+      "name": "丙",
+      "ratio": "0",
+      "seeding": "0",
+      "seeding_info": "[]",
+      "seeding_size": "0",
+      "updated_day": "2026-12-12",
+      "updated_time": "08:00:00",
+      "upload": "0",
+      "user_level": null,
+      "userid": null,
+      "username": null
+     }
+    ]
+   }
+  },
+  {
+   "name": "icons_statistics",
+   "seed": [
+    "INSERT INTO siteicon (id, name, domain, url, base64) OVERRIDING SYSTEM VALUE VALUES (1, '站点甲', 'example.org', 'https://pt.example.org/favicon.ico', 'data:image/ico;base64,AAAA')",
+    "INSERT INTO siteicon (id, name, domain, url, base64) OVERRIDING SYSTEM VALUE VALUES (2, 'U2', 'u2.dmhy.org', 'https://u2.dmhy.org/favicon.ico', '')",
+    "INSERT INTO siteicon (id, name, domain, url, base64) OVERRIDING SYSTEM VALUE VALUES (3, '丙', 'sample.net', 'https://www.sample.net/favicon.ico', NULL)",
+    "SELECT setval(pg_get_serial_sequence('siteicon', 'id'), (SELECT max(id) FROM siteicon))",
+    "INSERT INTO sitestatistic (id, domain, success, fail, seconds, lst_state, lst_mod_date, note) OVERRIDING SYSTEM VALUE VALUES (1, 'example.org', 5, 1, 3, 0, '2026-12-09 10:00:00', '{\"2026-12-09 10:00:00\": 3, \"2026-12-09 09:00:00\": 4}'::json)",
+    "INSERT INTO sitestatistic (id, domain, success, fail, seconds, lst_state, lst_mod_date, note) OVERRIDING SYSTEM VALUE VALUES (2, 'u2.dmhy.org', 0, 2, NULL, 1, '2026-12-09 11:00:00', NULL)",
+    "INSERT INTO sitestatistic (id, domain, success, fail, seconds, lst_state, lst_mod_date, note) OVERRIDING SYSTEM VALUE VALUES (3, 'sample.net', 1, 0, 1, 0, '2026-12-08 11:00:00', '{\"2026-12-08 11:00:00\": 1}'::json)",
+    "SELECT setval(pg_get_serial_sequence('sitestatistic', 'id'), (SELECT max(id) FROM sitestatistic))"
+   ],
+   "steps": [
+    {
+     "args": {
+      "domain": "example.org"
+     },
+     "op": "icon",
+     "result": {
+      "value": {
+       "base64": "data:image/ico;base64,AAAA",
+       "domain": "example.org",
+       "id": 1,
+       "name": "站点甲",
+       "url": "https://pt.example.org/favicon.ico"
+      }
+     }
+    },
+    {
+     "args": {
+      "domain": "none.org"
+     },
+     "op": "icon",
+     "result": {
+      "value": null
+     }
+    },
+    {
+     "args": {
+      "base64": "QUJD",
+      "domain": "new.org",
+      "name": "新",
+      "url": "https://new.org/favicon.ico"
+     },
+     "op": "update_icon",
+     "result": {
+      "value": true
+     }
+    },
+    {
+     "args": {
+      "base64": "",
+      "domain": "empty.org",
+      "name": "空",
+      "url": "https://empty.org/favicon.ico"
+     },
+     "op": "update_icon",
+     "result": {
+      "value": true
+     }
+    },
+    {
+     "args": {
+      "base64": "",
+      "domain": "example.org",
+      "name": "改",
+      "url": "https://pt.example.org/f2.ico"
+     },
+     "op": "update_icon",
+     "result": {
+      "value": true
+     }
+    },
+    {
+     "args": {
+      "base64": "WFla",
+      "domain": "u2.dmhy.org",
+      "name": "改",
+      "url": "https://u2.dmhy.org/f2.ico"
+     },
+     "op": "update_icon",
+     "result": {
+      "value": true
+     }
+    },
+    {
+     "args": {
+      "domain": "example.org"
+     },
+     "op": "statistic",
+     "result": {
+      "value": {
+       "domain": "example.org",
+       "fail": 1,
+       "id": 1,
+       "lst_mod_date": "2026-12-09 10:00:00",
+       "lst_state": 0,
+       "note": {
+        "2026-12-09 09:00:00": 4,
+        "2026-12-09 10:00:00": 3
+       },
+       "seconds": 3,
+       "success": 5
+      }
+     }
+    },
+    {
+     "args": {
+      "domain": "none.org"
+     },
+     "op": "statistic",
+     "result": {
+      "value": null
+     }
+    },
+    {
+     "args": {},
+     "op": "list_statistics",
+     "result": {
+      "value": [
+       {
+        "domain": "example.org",
+        "fail": 1,
+        "id": 1,
+        "lst_mod_date": "2026-12-09 10:00:00",
+        "lst_state": 0,
+        "note": {
+         "2026-12-09 09:00:00": 4,
+         "2026-12-09 10:00:00": 3
+        },
+        "seconds": 3,
+        "success": 5
+       },
+       {
+        "domain": "u2.dmhy.org",
+        "fail": 2,
+        "id": 2,
+        "lst_mod_date": "2026-12-09 11:00:00",
+        "lst_state": 1,
+        "note": null,
+        "seconds": null,
+        "success": 0
+       },
+       {
+        "domain": "sample.net",
+        "fail": 0,
+        "id": 3,
+        "lst_mod_date": "2026-12-08 11:00:00",
+        "lst_state": 0,
+        "note": {
+         "2026-12-08 11:00:00": 1
+        },
+        "seconds": 1,
+        "success": 1
+       }
+      ]
+     }
+    },
+    {
+     "args": {
+      "count": 2,
+      "page": 2
+     },
+     "op": "list_statistics",
+     "result": {
+      "value": [
+       {
+        "domain": "sample.net",
+        "fail": 0,
+        "id": 3,
+        "lst_mod_date": "2026-12-08 11:00:00",
+        "lst_state": 0,
+        "note": {
+         "2026-12-08 11:00:00": 1
+        },
+        "seconds": 1,
+        "success": 1
+       }
+      ]
+     }
+    },
+    {
+     "args": {},
+     "op": "count_statistics",
+     "result": {
+      "value": 3
+     }
+    },
+    {
+     "args": {
+      "domain": "busy.org",
+      "now": [
+       2026,
+       12,
+       10,
+       16,
+       0,
+       0
+      ],
+      "seconds": 2
+     },
+     "op": "success",
+     "result": {
+      "value": null
+     }
+    },
+    {
+     "args": {
+      "domain": "busy.org",
+      "now": [
+       2026,
+       12,
+       10,
+       16,
+       0,
+       1
+      ],
+      "seconds": 0
+     },
+     "op": "success",
+     "result": {
+      "value": null
+     }
+    },
+    {
+     "args": {
+      "domain": "busy.org",
+      "now": [
+       2026,
+       12,
+       10,
+       16,
+       0,
+       2
+      ],
+      "seconds": 5
+     },
+     "op": "success",
+     "result": {
+      "value": null
+     }
+    },
+    {
+     "args": {
+      "domain": "busy.org",
+      "now": [
+       2026,
+       12,
+       10,
+       16,
+       0,
+       3
+      ],
+      "seconds": 7
+     },
+     "op": "success",
+     "result": {
+      "value": null
+     }
+    },
+    {
+     "args": {
+      "domain": "busy.org",
+      "now": [
+       2026,
+       12,
+       10,
+       16,
+       0,
+       4
+      ],
+      "seconds": 1
+     },
+     "op": "success",
+     "result": {
+      "value": null
+     }
+    },
+    {
+     "args": {
+      "domain": "busy.org",
+      "now": [
+       2026,
+       12,
+       10,
+       16,
+       0,
+       5
+      ],
+      "seconds": 3
+     },
+     "op": "success",
+     "result": {
+      "value": null
+     }
+    },
+    {
+     "args": {
+      "domain": "busy.org",
+      "now": [
+       2026,
+       12,
+       10,
+       16,
+       0,
+       6
+      ],
+      "seconds": 4
+     },
+     "op": "success",
+     "result": {
+      "value": null
+     }
+    },
+    {
+     "args": {
+      "domain": "busy.org",
+      "now": [
+       2026,
+       12,
+       10,
+       16,
+       0,
+       7
+      ],
+      "seconds": 9
+     },
+     "op": "success",
+     "result": {
+      "value": null
+     }
+    },
+    {
+     "args": {
+      "domain": "busy.org",
+      "now": [
+       2026,
+       12,
+       10,
+       16,
+       0,
+       8
+      ],
+      "seconds": 2
+     },
+     "op": "success",
+     "result": {
+      "value": null
+     }
+    },
+    {
+     "args": {
+      "domain": "busy.org",
+      "now": [
+       2026,
+       12,
+       10,
+       16,
+       0,
+       9
+      ],
+      "seconds": 8
+     },
+     "op": "success",
+     "result": {
+      "value": null
+     }
+    },
+    {
+     "args": {
+      "domain": "busy.org",
+      "now": [
+       2026,
+       12,
+       10,
+       16,
+       0,
+       10
+      ],
+      "seconds": 6
+     },
+     "op": "success",
+     "result": {
+      "value": null
+     }
+    },
+    {
+     "args": {
+      "domain": "busy.org",
+      "now": [
+       2026,
+       12,
+       10,
+       16,
+       0,
+       11
+      ],
+      "seconds": 10
+     },
+     "op": "success",
+     "result": {
+      "value": null
+     }
+    },
+    {
+     "args": {
+      "domain": "busy.org",
+      "now": [
+       2026,
+       12,
+       10,
+       16,
+       0,
+       12
+      ],
+      "seconds": 3
+     },
+     "op": "success",
+     "result": {
+      "value": null
+     }
+    },
+    {
+     "args": {
+      "domain": "busy.org",
+      "now": [
+       2026,
+       12,
+       10,
+       17,
+       0,
+       0
+      ],
+      "seconds": null
+     },
+     "op": "success",
+     "result": {
+      "value": null
+     }
+    },
+    {
+     "args": {
+      "domain": "busy.org",
+      "now": [
+       2026,
+       12,
+       10,
+       16,
+       0,
+       12
+      ],
+      "seconds": 5
+     },
+     "op": "success",
+     "result": {
+      "value": null
+     }
+    },
+    {
+     "args": {
+      "domain": "fresh.org",
+      "now": [
+       2026,
+       12,
+       10,
+       17,
+       0,
+       1
+      ],
+      "seconds": null
+     },
+     "op": "success",
+     "result": {
+      "value": null
+     }
+    },
+    {
+     "args": {
+      "domain": "zero.org",
+      "now": [
+       2026,
+       12,
+       10,
+       17,
+       0,
+       2
+      ],
+      "seconds": 0
+     },
+     "op": "success",
+     "result": {
+      "value": null
+     }
+    },
+    {
+     "args": {
+      "domain": "zero.org",
+      "now": [
+       2026,
+       12,
+       10,
+       17,
+       0,
+       3
+      ],
+      "seconds": 0
+     },
+     "op": "success",
+     "result": {
+      "value": null
+     }
+    },
+    {
+     "args": {
+      "domain": "u2.dmhy.org",
+      "now": [
+       2026,
+       12,
+       10,
+       17,
+       0,
+       4
+      ],
+      "seconds": 4
+     },
+     "op": "success",
+     "result": {
+      "value": null
+     }
+    },
+    {
+     "args": {
+      "domain": "example.org",
+      "now": [
+       2026,
+       12,
+       10,
+       18,
+       0,
+       0
+      ]
+     },
+     "op": "fail",
+     "result": {
+      "value": null
+     }
+    },
+    {
+     "args": {
+      "domain": "failing.org",
+      "now": [
+       2026,
+       12,
+       10,
+       18,
+       0,
+       1
+      ]
+     },
+     "op": "fail",
+     "result": {
+      "value": null
+     }
+    },
+    {
+     "args": {
+      "domain": "failing.org",
+      "now": [
+       2026,
+       12,
+       10,
+       18,
+       0,
+       2
+      ]
+     },
+     "op": "fail",
+     "result": {
+      "value": null
+     }
+    },
+    {
+     "args": {
+      "domain": "failing.org",
+      "now": [
+       2026,
+       12,
+       10,
+       18,
+       0,
+       3
+      ],
+      "seconds": 2
+     },
+     "op": "success",
+     "result": {
+      "value": null
+     }
+    },
+    {
+     "args": {
+      "domain": "busy.org"
+     },
+     "op": "statistic",
+     "result": {
+      "value": {
+       "domain": "busy.org",
+       "fail": 0,
+       "id": 4,
+       "lst_mod_date": "2026-12-10 16:00:12",
+       "lst_state": 0,
+       "note": {
+        "2026-12-10 16:00:03": 7,
+        "2026-12-10 16:00:04": 1,
+        "2026-12-10 16:00:05": 3,
+        "2026-12-10 16:00:06": 4,
+        "2026-12-10 16:00:07": 9,
+        "2026-12-10 16:00:08": 2,
+        "2026-12-10 16:00:09": 8,
+        "2026-12-10 16:00:10": 6,
+        "2026-12-10 16:00:11": 10,
+        "2026-12-10 16:00:12": 5
+       },
+       "seconds": 5,
+       "success": 15
+      }
+     }
+    }
+   ],
+   "tables": {
+    "site": [],
+    "siteicon": [
+     {
+      "base64": "data:image/ico;base64,AAAA",
+      "domain": "example.org",
+      "id": "1",
+      "name": "站点甲",
+      "url": "https://pt.example.org/favicon.ico"
+     },
+     {
+      "base64": "data:image/ico;base64,WFla",
+      "domain": "u2.dmhy.org",
+      "id": "2",
+      "name": "U2",
+      "url": "https://u2.dmhy.org/f2.ico"
+     },
+     {
+      "base64": null,
+      "domain": "sample.net",
+      "id": "3",
+      "name": "丙",
+      "url": "https://www.sample.net/favicon.ico"
+     },
+     {
+      "base64": "data:image/ico;base64,QUJD",
+      "domain": "new.org",
+      "id": "4",
+      "name": "新",
+      "url": "https://new.org/favicon.ico"
+     },
+     {
+      "base64": "",
+      "domain": "empty.org",
+      "id": "5",
+      "name": "空",
+      "url": "https://empty.org/favicon.ico"
+     }
+    ],
+    "sitestatistic": [
+     {
+      "domain": "example.org",
+      "fail": "2",
+      "id": "1",
+      "lst_mod_date": "2026-12-10 18:00:00",
+      "lst_state": "1",
+      "note": "{\"2026-12-09 10:00:00\": 3, \"2026-12-09 09:00:00\": 4}",
+      "seconds": "3",
+      "success": "5"
+     },
+     {
+      "domain": "u2.dmhy.org",
+      "fail": "2",
+      "id": "2",
+      "lst_mod_date": "2026-12-10 17:00:04",
+      "lst_state": "0",
+      "note": "{\"2026-12-10 17:00:04\": 4}",
+      "seconds": "4",
+      "success": "1"
+     },
+     {
+      "domain": "sample.net",
+      "fail": "0",
+      "id": "3",
+      "lst_mod_date": "2026-12-08 11:00:00",
+      "lst_state": "0",
+      "note": "{\"2026-12-08 11:00:00\": 1}",
+      "seconds": "1",
+      "success": "1"
+     },
+     {
+      "domain": "busy.org",
+      "fail": "0",
+      "id": "4",
+      "lst_mod_date": "2026-12-10 16:00:12",
+      "lst_state": "0",
+      "note": "{\"2026-12-10 16:00:12\": 5, \"2026-12-10 16:00:11\": 10, \"2026-12-10 16:00:10\": 6, \"2026-12-10 16:00:09\": 8, \"2026-12-10 16:00:08\": 2, \"2026-12-10 16:00:07\": 9, \"2026-12-10 16:00:06\": 4, \"2026-12-10 16:00:05\": 3, \"2026-12-10 16:00:04\": 1, \"2026-12-10 16:00:03\": 7}",
+      "seconds": "5",
+      "success": "15"
+     },
+     {
+      "domain": "fresh.org",
+      "fail": "0",
+      "id": "5",
+      "lst_mod_date": "2026-12-10 17:00:01",
+      "lst_state": "0",
+      "note": "{}",
+      "seconds": "1",
+      "success": "1"
+     },
+     {
+      "domain": "zero.org",
+      "fail": "0",
+      "id": "6",
+      "lst_mod_date": "2026-12-10 17:00:03",
+      "lst_state": "0",
+      "note": "{\"2026-12-10 17:00:02\": 1, \"2026-12-10 17:00:03\": 1}",
+      "seconds": "1",
+      "success": "2"
+     },
+     {
+      "domain": "failing.org",
+      "fail": "2",
+      "id": "7",
+      "lst_mod_date": "2026-12-10 18:00:03",
+      "lst_state": "0",
+      "note": "{\"2026-12-10 18:00:03\": 2}",
+      "seconds": "2",
+      "success": "1"
+     }
+    ],
+    "siteuserdata": []
+   }
+  },
+  {
+   "name": "request_config",
+   "seed": [
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (1, '站点甲', 'example.org', 'https://pt.example.org/', 2, 'https://pt.example.org/rss', 'uid=1; pass=x', 'UA/1', 'k1', 't1', 0, NULL, 0, 0, '{\"tag\": \"\\u7532\", \"n\": [1, 2]}'::json, 60, 10, 3, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (2, 'U2', 'u2.dmhy.org', 'https://u2.dmhy.org/', 1, NULL, 'c2', NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, false, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (3, '站点丙', 'sample.net', 'https://www.sample.net/', NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 1, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', 'qb')",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (4, '无域名', NULL, 'https://nodomain.example.com/', 5, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (5, '站点戊', 'fifth.org', 'https://fifth.org/', 2, NULL, NULL, NULL, NULL, NULL, 1, NULL, 1, 0, NULL, NULL, NULL, NULL, 30, true, '2026-12-01 10:00:00', NULL)",
+    "SELECT setval(pg_get_serial_sequence('site', 'id'), (SELECT max(id) FROM site))"
+   ],
+   "steps": [
+    {
+     "args": {
+      "site_id": null,
+      "url": "https://pt.example.org/download.php?id=1"
+     },
+     "op": "site_request_config",
+     "result": {
+      "value": {
+       "domain": "example.org",
+       "id": 1,
+       "limit_count": 10,
+       "limit_interval": 60,
+       "limit_seconds": 3
+      }
+     }
+    },
+    {
+     "args": {
+      "site_id": 1,
+      "url": "https://cdn.other.net/x.torrent"
+     },
+     "op": "site_request_config",
+     "result": {
+      "value": {
+       "domain": "example.org",
+       "id": 1,
+       "limit_count": 10,
+       "limit_interval": 60,
+       "limit_seconds": 3
+      }
+     }
+    },
+    {
+     "args": {
+      "site_id": 99,
+      "url": "https://cdn.other.net/x.torrent"
+     },
+     "op": "site_request_config",
+     "result": {
+      "value": {
+       "domain": "other.net",
+       "id": 99
+      }
+     }
+    },
+    {
+     "args": {
+      "site_id": null,
+      "url": "https://cdn.other.net/x.torrent"
+     },
+     "op": "site_request_config",
+     "result": {
+      "value": {
+       "domain": "other.net",
+       "id": null
+      }
+     }
+    },
+    {
+     "args": {
+      "site_id": null,
+      "url": "https://u2.dmhy.org/dl"
+     },
+     "op": "site_request_config",
+     "result": {
+      "value": {
+       "domain": "u2.dmhy.org",
+       "id": 2,
+       "limit_count": null,
+       "limit_interval": null,
+       "limit_seconds": null
+      }
+     }
+    },
+    {
+     "args": {
+      "site_id": null,
+      "url": "https://tracker.u2.dmhy.org/dl"
+     },
+     "op": "site_request_config",
+     "result": {
+      "value": {
+       "domain": "u2.dmhy.org",
+       "id": 2,
+       "limit_count": null,
+       "limit_interval": null,
+       "limit_seconds": null
+      }
+     }
+    },
+    {
+     "args": {
+      "site_id": null,
+      "url": ""
+     },
+     "op": "site_request_config",
+     "result": {
+      "value": {
+       "domain": "",
+       "id": null
+      }
+     }
+    }
+   ],
+   "tables": {
+    "site": [
+     {
+      "apikey": "k1",
+      "cookie": "uid=1; pass=x",
+      "domain": "example.org",
+      "downloader": null,
+      "filter": null,
+      "id": "1",
+      "is_active": "true",
+      "limit_count": "10",
+      "limit_interval": "60",
+      "limit_seconds": "3",
+      "lst_mod_date": "2026-12-01 10:00:00",
+      "name": "站点甲",
+      "note": "{\"tag\": \"\\u7532\", \"n\": [1, 2]}",
+      "pri": "2",
+      "proxy": "0",
+      "public": "0",
+      "render": "0",
+      "rss": "https://pt.example.org/rss",
+      "timeout": "15",
+      "token": "t1",
+      "ua": "UA/1",
+      "url": "https://pt.example.org/"
+     },
+     {
+      "apikey": null,
+      "cookie": "c2",
+      "domain": "u2.dmhy.org",
+      "downloader": null,
+      "filter": null,
+      "id": "2",
+      "is_active": "false",
+      "limit_count": null,
+      "limit_interval": null,
+      "limit_seconds": null,
+      "lst_mod_date": "2026-12-01 10:00:00",
+      "name": "U2",
+      "note": null,
+      "pri": "1",
+      "proxy": "0",
+      "public": "0",
+      "render": "0",
+      "rss": null,
+      "timeout": "15",
+      "token": null,
+      "ua": null,
+      "url": "https://u2.dmhy.org/"
+     },
+     {
+      "apikey": null,
+      "cookie": null,
+      "domain": "sample.net",
+      "downloader": "qb",
+      "filter": null,
+      "id": "3",
+      "is_active": "true",
+      "limit_count": null,
+      "limit_interval": null,
+      "limit_seconds": null,
+      "lst_mod_date": "2026-12-01 10:00:00",
+      "name": "站点丙",
+      "note": null,
+      "pri": null,
+      "proxy": "0",
+      "public": "1",
+      "render": "0",
+      "rss": null,
+      "timeout": "15",
+      "token": null,
+      "ua": null,
+      "url": "https://www.sample.net/"
+     },
+     {
+      "apikey": null,
+      "cookie": null,
+      "domain": null,
+      "downloader": null,
+      "filter": null,
+      "id": "4",
+      "is_active": "true",
+      "limit_count": null,
+      "limit_interval": null,
+      "limit_seconds": null,
+      "lst_mod_date": "2026-12-01 10:00:00",
+      "name": "无域名",
+      "note": null,
+      "pri": "5",
+      "proxy": "0",
+      "public": "0",
+      "render": "0",
+      "rss": null,
+      "timeout": "15",
+      "token": null,
+      "ua": null,
+      "url": "https://nodomain.example.com/"
+     },
+     {
+      "apikey": null,
+      "cookie": null,
+      "domain": "fifth.org",
+      "downloader": null,
+      "filter": null,
+      "id": "5",
+      "is_active": "true",
+      "limit_count": null,
+      "limit_interval": null,
+      "limit_seconds": null,
+      "lst_mod_date": "2026-12-01 10:00:00",
+      "name": "站点戊",
+      "note": null,
+      "pri": "2",
+      "proxy": "1",
+      "public": "0",
+      "render": "1",
+      "rss": null,
+      "timeout": "30",
+      "token": null,
+      "ua": null,
+      "url": "https://fifth.org/"
+     }
+    ],
+    "siteicon": [],
+    "sitestatistic": [],
+    "siteuserdata": []
+   }
+  }
+ ]
+}

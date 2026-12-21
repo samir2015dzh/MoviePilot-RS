@@ -175,7 +175,10 @@ pub async fn compose(
         cache.clone(),
         INVALID_TORRENTS.clone(),
     )
-    .with_proxy(settings.proxy().map(|proxy| proxy.https));
+    .with_proxy(settings.proxy().map(|proxy| proxy.https))
+    .with_throttle(Arc::new(mp_site::SiteRequestThrottle::new(
+        service.pool().clone(),
+    )));
     let fetcher = mp_torrent::ResourceFetcher::new(
         helper,
         Arc::new(mp_torrent::resource::PgSiteCredentials::new(

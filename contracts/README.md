@@ -11,7 +11,7 @@ Rust 版的验收基准：接口、识别与过滤结果、数据库结构都要
 `scripts/export_zhconv_contract.py`、`recognition/` 由本仓 `scripts/export_recognition_contract.py`、`storage/` 由本仓
 `scripts/export_storage_contract.py`、`naming/` 由本仓 `scripts/export_naming_contract.py`、`classification/` 由本仓
 `scripts/export_classification_contract.py`、`scraping/` 由本仓 `scripts/export_scraping_contract.py`、`history/` 由本仓
-`scripts/export_history_contract.py`、`transfer/` 由本仓 `scripts/export_transfer_planning_contract.py`、`transfer_execution/` 由本仓 `scripts/export_transfer_execution_contract.py`、`monitor/` 由本仓 `scripts/export_monitor_contract.py`、`transfer_followup/` 由本仓 `scripts/export_transfer_followup_contract.py`、`transfer_workflow/` 由本仓 `scripts/export_transfer_workflow_contract.py`、`transfer_api/` 由本仓 `scripts/export_transfer_api_contract.py`、`torrent/` 由本仓 `scripts/export_torrent_contract.py`、`download_records/` 由本仓 `scripts/export_download_records_contract.py`、`download_tasks/` 由本仓 `scripts/export_download_tasks_contract.py`、`download_submit/` 由本仓 `scripts/export_download_submit_contract.py`、`download_add/` 由本仓 `scripts/export_download_add_contract.py`、`download_pending/` 由本仓 `scripts/export_download_pending_contract.py`、`download_batch/` 由本仓 `scripts/export_download_batch_contract.py`、`download_transfer/` 由本仓 `scripts/export_download_transfer_contract.py`、`sitebridge/` 由本仓 `scripts/export_sitebridge_contract.py` 在 Python 仓环境中运行生成，
+`scripts/export_history_contract.py`、`transfer/` 由本仓 `scripts/export_transfer_planning_contract.py`、`transfer_execution/` 由本仓 `scripts/export_transfer_execution_contract.py`、`monitor/` 由本仓 `scripts/export_monitor_contract.py`、`transfer_followup/` 由本仓 `scripts/export_transfer_followup_contract.py`、`transfer_workflow/` 由本仓 `scripts/export_transfer_workflow_contract.py`、`transfer_api/` 由本仓 `scripts/export_transfer_api_contract.py`、`torrent/` 由本仓 `scripts/export_torrent_contract.py`、`download_records/` 由本仓 `scripts/export_download_records_contract.py`、`download_tasks/` 由本仓 `scripts/export_download_tasks_contract.py`、`download_submit/` 由本仓 `scripts/export_download_submit_contract.py`、`download_add/` 由本仓 `scripts/export_download_add_contract.py`、`download_pending/` 由本仓 `scripts/export_download_pending_contract.py`、`download_batch/` 由本仓 `scripts/export_download_batch_contract.py`、`download_transfer/` 由本仓 `scripts/export_download_transfer_contract.py`、`site/` 由本仓 `scripts/export_site_contract.py`、`sitebridge/` 由本仓 `scripts/export_sitebridge_contract.py` 在 Python 仓环境中运行生成，
 其余由 Python 仓的 `scripts/rewrite/` 生成。
 Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目录内的 JSON 必须来自同一提交（`scripts/check_contracts.py` 校验）。
 
@@ -93,6 +93,10 @@ Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目
 | `download_batch/batch.json` | 批量下载经真实 `DownloadChain.batch_download` 的 33 组场景：四个阶段的顺序与提交参数、累计编号拆包映射、整季不足转完整集、整季保留其他季的显式缺集、提交失败与种子获取失败（台账冷却秒数、订阅治理上报）、磁力链不冷却、允许集裁剪、只针对目标集与资源级拒绝、停止状态、多季整包不读种子、完整覆盖只选订阅范围与未覆盖回落、标注集数整包的整季竞争、候选与批次允许集、断档整包、待人工确认候选排除、资源选择事件与排序、电影失败换源、受理未确认封锁其他版本、订阅来源的失败与退避台账、待确认防重与同源或异源刚确认转正、来源识别词、身份不符；记录边界事件序列、已下载候选、剩余缺集与候选最终的识别集数、完整覆盖标记与允许集 | 本仓 `export_download_batch_contract.py` | 5e9c74d |
 | `download_batch/existence.json` | 缺集计算经真实 `get_no_exists_info` 的 20 组场景：电影有无媒体服务器、多服务器合并已入库集、总集数覆盖、末集号口径（早于季首、累计编号整季）、元数据季号限定、严格与宽松口径的查询失败、剧集组与缺季集时重新识别（识别失败、仍无季集）、身份无效、叠加已有缺集；记录条目缓存查询、`media_exists` 与识别调用及结果 | 本仓 `export_download_batch_contract.py` | 5e9c74d |
 | `download_transfer/transfer.json` | 下载器整理联动与定时整理经真实 `TransferChain`（`process`、`_TransferChain__do_finished` 的下载器部分）与真实 `DownloadChain.download_file_deleted`、真实 `QbittorrentModule`，在 qBittorrent 4.x、5.0、5.2 三个模拟 WebUI 画像上各 22 组场景（共 69 步，模拟服务收到 387 个请求）：未配置下载器监控目录、没有待整理任务、扫描已完成任务（下载历史识别与分类、作业视图去重、监控目录外与缺失文件跳过、季包未完成文件）、结算后打已整理标签（下载完成、仍在下载、选中文件变化、没有扫描记录时监控目录内外、种子不存在、取消选中）、移动成功后删种（未整理媒体残留、只剩排除文件、删种失败记清理失败并通知、种子未完成、复制不删种）、源空目录清理（默认、关闭挂载盘清理时网络盘与本地盘）、下载源文件删除后删种（找到与不存在）；记录每步结果与进度、交给整理的请求、识别调用、待确认核对、通知、事件、挂载盘判断、扫描大小记录、整理历史清理状态列、目录树与模拟服务往来报文 | 本仓 `export_download_transfer_contract.py` | 5e9c74d |
+| `site/domain.json` | 站点键与地址规则（工单 #60）：`split_netloc`、`site_domain`（保留多级例外 `u2.dmhy.org` 等完整主机）、站点地址规范化、主机标签，共 37 例 | 本仓 `export_site_contract.py` | 5e9c74d |
+| `site/throttle.json` | 站点请求限流 `RequestRateLimiter` 的 78 步时钟序列：访问间隔、滑动窗口次数、站点下发冷却、本地等待上限 60 秒、限流原因文本、站点限流配置的键（站点主键/域名） | 同上 | 5e9c74d |
+| `site/repository.json` | 站点仓储在一次性 PostgreSQL 上的 128 步：站点查询/筛选/排序分页、域名准入锁与冲突、新增时 SQLAlchemy 默认值、更新/删除/优先级/重置、Cookie 与 RSS（含快照比较更新）、用户数据（按日写入、默认值、最新与按日期、清理）、站点图标、访问统计（成功/失败、平均耗时、重置）；记录每步结果与执行后四张站点表的行原文 | 同上 | 5e9c74d |
+| `site/api.json` | `/api/v1/site/*` 15 个管理接口 7 组场景（102 次请求）：管理员、管理权限与只读主体，列表分页与 422、单站/域名/统计/用户数据/图标/RSS/映射，新增（合成索引定义、认证等级、公开站点、重复域名、无名称索引 500）、更新、Cookie、优先级与删除；记录状态码、集合响应头、响应体、提交后的站点事件与四张站点表 | 同上 | 5e9c74d |
 | `sitebridge/string.json`、`http.json` | 站点资源辅助进程替身模块（#61）：闭源站点资源扩展经 `StringUtils` 调用的地址函数（`get_url_domain` 即 `IndexerModule.get_site_domain`，含 u2.dmhy.org 等多级域名例外，及 `get_url_netloc`/`get_url_sld`/`get_url_host`/`get_base_url`）在 35 个地址上的结果；真实 `RequestUtils` 5 种构造参数 × 10 种调用（`post_res`/`get_res`/`request`/`post`/`post_json`/`get_json`/`delete_res`，表单、JSON、原始正文、查询串、Cookie 字符串与字典、显式请求头、代理、超时元组）经 `requests` 实际准备出的方法、地址、请求头与请求体，以及超时、证书、重定向、代理参数（发送被替换为本地记录，不联网）；替身由 `crates/mp-sitebridge/helper/tests` 逐条对拍 | 本仓 `export_sitebridge_contract.py` | 5e9c74d |
 | `monitor/units.json` | 目录监控纯规则 180 项：常量 33、默认配置 8、快照对比 19 与轮询间隔 12、快照保存 14（游标、固定游标、保存文本）/读取 15（别名回退、损坏内容）/重置 4、重扫轮次解析 16、默认过滤 26、候选路径 4 组、蓝光路径 11、目录媒体类型 4、下载目录与存储身份 3、优化建议 4、监控模式决策 7 | 本仓 `export_monitor_contract.py` | 4a7a361 |
 | `monitor/dispatcher.json` | `TransferDispatcher` 9 个场景、72 步：去重（TTL 与 LRU 淘汰）、临时文件与扩展名过滤、蓝光原盘折叠与临时文件检查、历史查重闸、整理异常与读取失败登记重试、重试上限放弃与队列上限、配置热更新；替身记录历史查询、整理提交与 `fsproxy` 调用 | 同上 | 4a7a361 |
@@ -248,6 +252,11 @@ c67684a 与 00a69a6 之间只加了结构基线脚本、一个清理迁移和 `M
   与关闭挂载盘空目录清理会抛 `AttributeError`），导出脚本给作业视图任务补上这两项以导出 Python 的意图，Rust 版在作业视图任务上保存它们。
   导出环境：Python 3.14.11，未装 `brotli`、`pillow-avif-plugin`。Rust 回放在 `crates/mp-api/tests/download_transfer.rs`
   （同文件另有有状态模拟服务上的端到端用例：下载完成 → 定时整理 → 已整理标签/删种，含杀进程后恢复）。
+- **站点仓储与管理接口**（`site/`）：`repository.json` 与 `api.json` 在一次性 PostgreSQL（`--pg-url`，库名带 `--pg-prefix`）上生成，
+  种子与索引定义全是合成数据（`example.org`、`sample.net`、`newsite.org` 等；`u2.dmhy.org` 只用来覆盖多级例外的站点键），不含任何真实
+  站点定义、Cookie 或账号。`Site.lst_mod_date` 的模型默认值是 Python 模块导入时间，契约里写成 `<import-time>`，Rust 版用写入时的当前时间，
+  回放只要求该列有值。接口场景用依赖覆盖替换主体（`x-contract-user`）、认证等级与索引定义加载器，站点事件由记录器收集。
+  Rust 回放：`crates/mp-site/tests/contract.rs`（域名、限流、仓储）与 `crates/mp-api/tests/site_http.rs`（接口）。
 - **目录监控**（`monitor/`）：时钟全部固定（单调时钟、墙钟与去重缓存时钟分开），临时根目录写成 `<root>`。Python 的变化集合与重扫队列
   依赖 `set` 迭代顺序，契约只比较按路径排序后的重扫队列；门面场景让重试驱动先等同一轮的其他恢复动作结束（最多 0.3 秒），固定并发
   恢复动作的执行顺序（Rust 回放用 `MonitorTiming::pending_settle` 做同样的事，恢复超时放宽到 2 秒）。快照保存文本保留条目键顺序，
@@ -504,6 +513,14 @@ qBittorrent 提交编排契约（不需要数据库）：
 /path/to/MoviePilot/.venv/bin/python scripts/export_download_transfer_contract.py \
   --python-repo /path/to/MoviePilot --output-dir contracts/download_transfer \
   --pg-url postgresql://postgres@HOST:5432/postgres --pg-prefix t59
+```
+
+站点仓储与管理接口契约（同上）：
+
+```bash
+/path/to/MoviePilot/.venv/bin/python scripts/export_site_contract.py \
+  --python-repo /path/to/MoviePilot --output-dir contracts/site \
+  --pg-url postgresql://postgres@HOST:5432/postgres --pg-prefix t60
 ```
 
 `docs/api-coverage.json`（Rust 版已实现接口清单）不在本目录：它由 `crates/mp-api/tests/readonly_http.rs`
