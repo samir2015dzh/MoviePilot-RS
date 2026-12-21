@@ -1,0 +1,577 @@
+{
+ "cases": [
+  {
+   "extract_domain": {
+    "value": ""
+   },
+   "host_label": null,
+   "input": null,
+   "normalize_url": null,
+   "site_domain": {
+    "value": ""
+   }
+  },
+  {
+   "extract_domain": {
+    "value": ""
+   },
+   "host_label": {
+    "value": ""
+   },
+   "input": "",
+   "normalize_url": {
+    "value": ":///"
+   },
+   "site_domain": {
+    "value": ""
+   }
+  },
+  {
+   "extract_domain": {
+    "value": "example.org"
+   },
+   "host_label": {
+    "value": "example"
+   },
+   "input": "https://pt.example.org/",
+   "normalize_url": {
+    "value": "https://pt.example.org/"
+   },
+   "site_domain": {
+    "value": "example.org"
+   }
+  },
+  {
+   "extract_domain": {
+    "value": "example.org"
+   },
+   "host_label": {
+    "value": "example"
+   },
+   "input": "https://pt.example.org/index.php?x=1",
+   "normalize_url": {
+    "value": "https://pt.example.org/"
+   },
+   "site_domain": {
+    "value": "example.org"
+   }
+  },
+  {
+   "extract_domain": {
+    "value": "Example.ORG:8080"
+   },
+   "host_label": {
+    "value": "Example"
+   },
+   "input": "http://PT.Example.ORG:8080/a",
+   "normalize_url": {
+    "value": "http://PT.Example.ORG:8080/"
+   },
+   "site_domain": {
+    "value": "Example.ORG:8080"
+   }
+  },
+  {
+   "extract_domain": {
+    "value": "example.org"
+   },
+   "host_label": {
+    "value": "example"
+   },
+   "input": "pt.example.org",
+   "normalize_url": {
+    "value": "http://pt.example.org/"
+   },
+   "site_domain": {
+    "value": "example.org"
+   }
+  },
+  {
+   "extract_domain": {
+    "value": "example.org/path"
+   },
+   "host_label": {
+    "value": "example"
+   },
+   "input": "pt.example.org/path",
+   "normalize_url": {
+    "value": "http://pt.example.org/path/"
+   },
+   "site_domain": {
+    "value": "example.org/path"
+   }
+  },
+  {
+   "extract_domain": {
+    "value": "hdsky.me"
+   },
+   "host_label": {
+    "value": "hdsky"
+   },
+   "input": ".hdsky.me",
+   "normalize_url": {
+    "value": "http://.hdsky.me/"
+   },
+   "site_domain": {
+    "value": "hdsky.me"
+   }
+  },
+  {
+   "extract_domain": {
+    "value": "dmhy.org"
+   },
+   "host_label": {
+    "value": "dmhy"
+   },
+   "input": "https://u2.dmhy.org/",
+   "normalize_url": {
+    "value": "https://u2.dmhy.org/"
+   },
+   "site_domain": {
+    "value": "u2.dmhy.org"
+   }
+  },
+  {
+   "extract_domain": {
+    "value": "www.u2.dmhy.org"
+   },
+   "host_label": {
+    "value": "dmhy"
+   },
+   "input": "https://www.u2.dmhy.org/x",
+   "normalize_url": {
+    "value": "https://www.u2.dmhy.org/"
+   },
+   "site_domain": {
+    "value": "u2.dmhy.org"
+   }
+  },
+  {
+   "extract_domain": {
+    "value": "dmhy.org"
+   },
+   "host_label": {
+    "value": "dmhy"
+   },
+   "input": "u2.dmhy.org",
+   "normalize_url": {
+    "value": "http://u2.dmhy.org/"
+   },
+   "site_domain": {
+    "value": "u2.dmhy.org"
+   }
+  },
+  {
+   "extract_domain": {
+    "value": "DMHY.ORG"
+   },
+   "host_label": {
+    "value": "DMHY"
+   },
+   "input": "https://U2.DMHY.ORG/",
+   "normalize_url": {
+    "value": "https://U2.DMHY.ORG/"
+   },
+   "site_domain": {
+    "value": "u2.dmhy.org"
+   }
+  },
+  {
+   "extract_domain": {
+    "value": "pt.ecust.pp.ua"
+   },
+   "host_label": {
+    "value": "pp"
+   },
+   "input": "https://pt.ecust.pp.ua/",
+   "normalize_url": {
+    "value": "https://pt.ecust.pp.ua/"
+   },
+   "site_domain": {
+    "value": "pt.ecust.pp.ua"
+   }
+  },
+  {
+   "extract_domain": {
+    "value": "a.pt.gtk.pw"
+   },
+   "host_label": {
+    "value": "gtk"
+   },
+   "input": "https://a.pt.gtk.pw/",
+   "normalize_url": {
+    "value": "https://a.pt.gtk.pw/"
+   },
+   "site_domain": {
+    "value": "pt.gtk.pw"
+   }
+  },
+  {
+   "extract_domain": {
+    "value": "gtkpw.xyz"
+   },
+   "host_label": {
+    "value": "gtkpw"
+   },
+   "input": "https://pt.gtkpw.xyz",
+   "normalize_url": {
+    "value": "https://pt.gtkpw.xyz/"
+   },
+   "site_domain": {
+    "value": "pt.gtkpw.xyz"
+   }
+  },
+  {
+   "extract_domain": {
+    "value": "a.b.c.example.org"
+   },
+   "host_label": {
+    "value": "example"
+   },
+   "input": "https://a.b.c.example.org/",
+   "normalize_url": {
+    "value": "https://a.b.c.example.org/"
+   },
+   "site_domain": {
+    "value": "a.b.c.example.org"
+   }
+  },
+  {
+   "extract_domain": {
+    "value": "a.b.example.org"
+   },
+   "host_label": {
+    "value": "example"
+   },
+   "input": "https://a.b.example.org/",
+   "normalize_url": {
+    "value": "https://a.b.example.org/"
+   },
+   "site_domain": {
+    "value": "a.b.example.org"
+   }
+  },
+  {
+   "extract_domain": {
+    "value": "localhost"
+   },
+   "host_label": {
+    "error": "IndexError",
+    "message": "list index out of range"
+   },
+   "input": "https://localhost/",
+   "normalize_url": {
+    "value": "https://localhost/"
+   },
+   "site_domain": {
+    "value": "localhost"
+   }
+  },
+  {
+   "extract_domain": {
+    "value": "127.0.0.1:3000"
+   },
+   "host_label": {
+    "value": "0"
+   },
+   "input": "http://127.0.0.1:3000/",
+   "normalize_url": {
+    "value": "http://127.0.0.1:3000/"
+   },
+   "site_domain": {
+    "value": "127.0.0.1:3000"
+   }
+  },
+  {
+   "extract_domain": {
+    "value": "example.org:443"
+   },
+   "host_label": {
+    "value": "example"
+   },
+   "input": "https://user:pw@pt.example.org:443/",
+   "normalize_url": {
+    "value": "https://user:pw@pt.example.org:443/"
+   },
+   "site_domain": {
+    "value": "example.org:443"
+   }
+  },
+  {
+   "extract_domain": {
+    "value": "[::1]:8080"
+   },
+   "host_label": {
+    "error": "IndexError",
+    "message": "list index out of range"
+   },
+   "input": "https://[::1]:8080/",
+   "normalize_url": {
+    "value": "https://[::1]:8080/"
+   },
+   "site_domain": {
+    "value": "[::1]:8080"
+   }
+  },
+  {
+   "extract_domain": {
+    "error": "ValueError",
+    "message": "Invalid IPv6 URL"
+   },
+   "host_label": {
+    "error": "ValueError",
+    "message": "Invalid IPv6 URL"
+   },
+   "input": "https://[bad/",
+   "normalize_url": {
+    "error": "ValueError",
+    "message": "Invalid IPv6 URL"
+   },
+   "site_domain": {
+    "error": "ValueError",
+    "message": "Invalid IPv6 URL"
+   }
+  },
+  {
+   "extract_domain": {
+    "value": "example.org/"
+   },
+   "host_label": {
+    "value": "example"
+   },
+   "input": "ftp://pt.example.org/",
+   "normalize_url": {
+    "value": "http://ftp://pt.example.org//"
+   },
+   "site_domain": {
+    "value": "example.org/"
+   }
+  },
+  {
+   "extract_domain": {
+    "value": "example.org"
+   },
+   "host_label": {
+    "value": "example"
+   },
+   "input": "httpx://pt.example.org/",
+   "normalize_url": {
+    "value": "httpx://pt.example.org/"
+   },
+   "site_domain": {
+    "value": "example.org"
+   }
+  },
+  {
+   "extract_domain": {
+    "value": ""
+   },
+   "host_label": {
+    "value": ""
+   },
+   "input": "https://",
+   "normalize_url": {
+    "value": "https:///"
+   },
+   "site_domain": {
+    "value": ""
+   }
+  },
+  {
+   "extract_domain": {
+    "value": ""
+   },
+   "host_label": {
+    "value": ""
+   },
+   "input": "http:",
+   "normalize_url": {
+    "value": "http:///"
+   },
+   "site_domain": {
+    "value": ""
+   }
+  },
+  {
+   "extract_domain": {
+    "value": "example.org"
+   },
+   "host_label": {
+    "value": "example"
+   },
+   "input": "https://xn--fiq228c.example.org/",
+   "normalize_url": {
+    "value": "https://xn--fiq228c.example.org/"
+   },
+   "site_domain": {
+    "value": "example.org"
+   }
+  },
+  {
+   "extract_domain": {
+    "value": "example.org"
+   },
+   "host_label": {
+    "value": "example"
+   },
+   "input": "https://中文.example.org/",
+   "normalize_url": {
+    "value": "https://中文.example.org/"
+   },
+   "site_domain": {
+    "value": "example.org"
+   }
+  },
+  {
+   "extract_domain": {
+    "value": "example.org/  "
+   },
+   "host_label": {
+    "value": "example"
+   },
+   "input": "  https://pt.example.org/  ",
+   "normalize_url": {
+    "value": "http://  https://pt.example.org/  /"
+   },
+   "site_domain": {
+    "value": "example.org/  "
+   }
+  },
+  {
+   "extract_domain": {
+    "value": "example.org"
+   },
+   "host_label": {
+    "value": "example"
+   },
+   "input": "https://pt.example.org#frag",
+   "normalize_url": {
+    "value": "https://pt.example.org/"
+   },
+   "site_domain": {
+    "value": "example.org"
+   }
+  },
+  {
+   "extract_domain": {
+    "value": "audiences.me"
+   },
+   "host_label": {
+    "value": "audiences"
+   },
+   "input": "audiences.me",
+   "normalize_url": {
+    "value": "http://audiences.me/"
+   },
+   "site_domain": {
+    "value": "audiences.me"
+   }
+  },
+  {
+   "extract_domain": {
+    "value": "totheglory.im"
+   },
+   "host_label": {
+    "value": "totheglory"
+   },
+   "input": "https://totheglory.im/",
+   "normalize_url": {
+    "value": "https://totheglory.im/"
+   },
+   "site_domain": {
+    "value": "totheglory.im"
+   }
+  },
+  {
+   "extract_domain": {
+    "value": "m-team.cc"
+   },
+   "host_label": {
+    "value": "m-team"
+   },
+   "input": "https://kp.m-team.cc/",
+   "normalize_url": {
+    "value": "https://kp.m-team.cc/"
+   },
+   "site_domain": {
+    "value": "m-team.cc"
+   }
+  },
+  {
+   "extract_domain": {
+    "value": "pterclub.net"
+   },
+   "host_label": {
+    "value": "pterclub"
+   },
+   "input": "https://pterclub.net",
+   "normalize_url": {
+    "value": "https://pterclub.net/"
+   },
+   "site_domain": {
+    "value": "pterclub.net"
+   }
+  },
+  {
+   "extract_domain": {
+    "value": "hdsky.me"
+   },
+   "host_label": {
+    "value": "hdsky"
+   },
+   "input": "https://www.hdsky.me/",
+   "normalize_url": {
+    "value": "https://www.hdsky.me/"
+   },
+   "site_domain": {
+    "value": "hdsky.me"
+   }
+  },
+  {
+   "extract_domain": {
+    "value": ":///"
+   },
+   "host_label": {
+    "error": "IndexError",
+    "message": "list index out of range"
+   },
+   "input": ":///",
+   "normalize_url": {
+    "value": "http://:////"
+   },
+   "site_domain": {
+    "value": ":///"
+   }
+  },
+  {
+   "extract_domain": {
+    "value": "example.org"
+   },
+   "host_label": {
+    "value": "example"
+   },
+   "input": "http://.example.org/",
+   "normalize_url": {
+    "value": "http://.example.org/"
+   },
+   "site_domain": {
+    "value": "example.org"
+   }
+  }
+ ],
+ "meta": {
+  "cases": 37,
+  "generator": "scripts/export_site_contract.py",
+  "git": {
+   "dirty": false,
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e"
+  },
+  "hostname": "contract-host",
+  "packages": {
+   "fastapi": "0.141.1",
+   "pydantic": "2.13.4",
+   "sqlalchemy": "2.0.52"
+  },
+  "python": "3.14.11"
+ }
+}

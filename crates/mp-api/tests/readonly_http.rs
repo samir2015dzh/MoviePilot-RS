@@ -561,6 +561,8 @@ fn sample_path(spec: &RouteSpec) -> String {
         .replace("{job_id}", "missing-job")
         .replace("{setting_key}", "scrap-source")
         .replace("{task_id}", "missing-task")
+        .replace("{site_id}", "1")
+        .replace("{site_url}", "example.org")
         + query
 }
 
@@ -615,6 +617,12 @@ async fn responses_match_openapi_and_guards_hold() {
         return;
     }
     let h = Harness::new("ro_contract").await;
+    // 单站接口在空库里回 404；放一个合成站点（主键 1），让响应模型校验覆盖到它们。
+    h.execute(
+        "INSERT INTO site (name, domain, url, pri, public, is_active) \
+         VALUES ('示例站点', 'example.org', 'https://example.org/', 1, 0, true)",
+    )
+    .await;
     let mut problems = Vec::new();
     for spec in mp_api::routes::specs() {
         if spec.method != Method::GET || spec.path == "/system/message" {

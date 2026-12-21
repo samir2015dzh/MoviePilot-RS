@@ -99,14 +99,6 @@ pub fn routes() -> Vec<Route> {
         .collection(PLAIN),
         route(
             Method::GET,
-            "/site/",
-            Guard::ManageUser,
-            PAGINATION,
-            get(empty_plain),
-        )
-        .collection(PLAIN),
-        route(
-            Method::GET,
             "/github/auth/status",
             Guard::Superuser,
             &[],

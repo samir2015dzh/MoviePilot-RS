@@ -16,7 +16,7 @@ use crate::transport::{
 };
 
 /// 站点流控的定位依据（Python `site_request_config(url, site_id)` 的入参：原始下载地址与站点 ID）。
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct SiteRequestKey {
     /// 原始下载地址
     pub url: String,
