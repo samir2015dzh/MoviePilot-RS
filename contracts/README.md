@@ -11,7 +11,7 @@ Rust 版的验收基准：接口、识别与过滤结果、数据库结构都要
 `scripts/export_zhconv_contract.py`、`recognition/` 由本仓 `scripts/export_recognition_contract.py`、`storage/` 由本仓
 `scripts/export_storage_contract.py`、`naming/` 由本仓 `scripts/export_naming_contract.py`、`classification/` 由本仓
 `scripts/export_classification_contract.py`、`scraping/` 由本仓 `scripts/export_scraping_contract.py`、`history/` 由本仓
-`scripts/export_history_contract.py`、`transfer/` 由本仓 `scripts/export_transfer_planning_contract.py`、`transfer_execution/` 由本仓 `scripts/export_transfer_execution_contract.py`、`monitor/` 由本仓 `scripts/export_monitor_contract.py`、`transfer_followup/` 由本仓 `scripts/export_transfer_followup_contract.py`、`transfer_workflow/` 由本仓 `scripts/export_transfer_workflow_contract.py`、`transfer_api/` 由本仓 `scripts/export_transfer_api_contract.py`、`torrent/` 由本仓 `scripts/export_torrent_contract.py`、`download_records/` 由本仓 `scripts/export_download_records_contract.py`、`download_tasks/` 由本仓 `scripts/export_download_tasks_contract.py`、`download_submit/` 由本仓 `scripts/export_download_submit_contract.py`、`download_add/` 由本仓 `scripts/export_download_add_contract.py`、`download_pending/` 由本仓 `scripts/export_download_pending_contract.py`、`download_batch/` 由本仓 `scripts/export_download_batch_contract.py`、`download_transfer/` 由本仓 `scripts/export_download_transfer_contract.py`、`site/` 由本仓 `scripts/export_site_contract.py`、`indexer_spider/` 由本仓 `scripts/export_indexer_spider_contract.py`、`sitebridge/` 由本仓 `scripts/export_sitebridge_contract.py` 在 Python 仓环境中运行生成，
+`scripts/export_history_contract.py`、`transfer/` 由本仓 `scripts/export_transfer_planning_contract.py`、`transfer_execution/` 由本仓 `scripts/export_transfer_execution_contract.py`、`monitor/` 由本仓 `scripts/export_monitor_contract.py`、`transfer_followup/` 由本仓 `scripts/export_transfer_followup_contract.py`、`transfer_workflow/` 由本仓 `scripts/export_transfer_workflow_contract.py`、`transfer_api/` 由本仓 `scripts/export_transfer_api_contract.py`、`torrent/` 由本仓 `scripts/export_torrent_contract.py`、`download_records/` 由本仓 `scripts/export_download_records_contract.py`、`download_tasks/` 由本仓 `scripts/export_download_tasks_contract.py`、`download_submit/` 由本仓 `scripts/export_download_submit_contract.py`、`download_add/` 由本仓 `scripts/export_download_add_contract.py`、`download_pending/` 由本仓 `scripts/export_download_pending_contract.py`、`download_batch/` 由本仓 `scripts/export_download_batch_contract.py`、`download_transfer/` 由本仓 `scripts/export_download_transfer_contract.py`、`site/` 由本仓 `scripts/export_site_contract.py`、`indexer_spider/` 由本仓 `scripts/export_indexer_spider_contract.py`、`sitebridge/` 由本仓 `scripts/export_sitebridge_contract.py`、`site_resource/` 由本仓 `scripts/export_site_resource_contract.py` 在 Python 仓环境中运行生成，
 其余由 Python 仓的 `scripts/rewrite/` 生成。
 Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目录内的 JSON 必须来自同一提交（`scripts/check_contracts.py` 校验）。
 
@@ -98,6 +98,11 @@ Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目
 | `site/repository.json` | 站点仓储在一次性 PostgreSQL 上的 128 步：站点查询/筛选/排序分页、域名准入锁与冲突、新增时 SQLAlchemy 默认值、更新/删除/优先级/重置、Cookie 与 RSS（含快照比较更新）、用户数据（按日写入、默认值、最新与按日期、清理）、站点图标、访问统计（成功/失败、平均耗时、重置）；记录每步结果与执行后四张站点表的行原文 | 同上 | 5e9c74d |
 | `site/api.json` | `/api/v1/site/*` 15 个管理接口 7 组场景（102 次请求）：管理员、管理权限与只读主体，列表分页与 422、单站/域名/统计/用户数据/图标/RSS/映射，新增（合成索引定义、认证等级、公开站点、重复域名、无名称索引 500）、更新、Cookie、优先级与删除；记录状态码、集合响应头、响应体、提交后的站点事件与四张站点表 | 同上 | 5e9c74d |
 | `sitebridge/string.json`、`http.json` | 站点资源辅助进程替身模块（#61）：闭源站点资源扩展经 `StringUtils` 调用的地址函数（`get_url_domain` 即 `IndexerModule.get_site_domain`，含 u2.dmhy.org 等多级域名例外，及 `get_url_netloc`/`get_url_sld`/`get_url_host`/`get_base_url`）在 35 个地址上的结果；真实 `RequestUtils` 5 种构造参数 × 10 种调用（`post_res`/`get_res`/`request`/`post`/`post_json`/`get_json`/`delete_res`，表单、JSON、原始正文、查询串、Cookie 字符串与字典、显式请求头、代理、超时元组）经 `requests` 实际准备出的方法、地址、请求头与请求体，以及超时、证书、重定向、代理参数（发送被替换为本地记录，不联网）；替身由 `crates/mp-sitebridge/helper/tests` 逐条对拍 | 本仓 `export_sitebridge_contract.py` | 5e9c74d |
+| `site_resource/units.json` | 资源包更新与用户认证的纯规则（工单 #63）：`compare_version` 29、`normalize_site_auth_params` 15、`normalize_site_auth_config` 8、`ResourceHelper._get_needed_files` 9 种 Python 版本/系统/架构组合、`GITHUB_PROXY` 前缀与代理选择 7 | 本仓 `export_site_resource_contract.py` | 5e9c74d |
+| `site_resource/fetch.json` | 真实 `ResourceHelper` 在替身 `RequestUtils` 上的 39 个场景：清单检查（开关、版本比较、缺文件、未知类型、平台、目标目录、版本号、格式与解析错误、可重试与不可重试的 HTTP 状态和传输异常、镜像前缀）、目录 API（缺下载地址、重试）、下载（分块、长度不符重试、断流耗尽、403、文件名不安全、镜像前缀）；记录结果或异常文案、请求（地址、代理、请求头、超时、是否流式）、退避秒数与进度回调 | 同上 | 5e9c74d |
+| `site_resource/update.json` | 真实 `SiteResourceUpdateManager` 19 个场景、72 步：检查、定时检查与开关、手动检查刷新已就绪的旧包、后台下载（同步执行）与失败重试、请求安装、撤销、篡改后校验失败、重启前安装（替换站点资源目录、清掉旧 ABI 扩展）、中断的下载、重启后恢复就绪、版本已达目标后收敛；每步记录状态快照、返回值、状态文件、暂存目录与站点资源目录的文件摘要（时间戳写成 `<now>`，临时根目录写成 `<root>`） | 同上 | 5e9c74d |
+| `site_resource/auth.json` | 定时任务 `user_auth`（`SchedulerReconcileOwner.user_auth`）与启动认证在替身 `SitesHelper` 上的 10 个序列、48 步：已认证跳过、存储参数规范化后认证、`AUTH_SITE` 模式、未配置、失败计数到 30 次后停止并只发一次消息、成功清零；记录 `check_user` 参数、认证等级、计数与消息 | 同上 | 5e9c74d |
+| `site_resource/api.json` | `/api/v1/site/{auth,supporting,category/{site_id},reset}` 4 组场景（29 次请求）：资源包为合成替身；认证站点与站点目录、分类合并去重与可选分页、域名缺失/不支持/不存在、未认证、认证参数校验与规范化、保存 `UserSiteAuthParams`、权限、重置站点与清空选择；记录状态码、集合响应头、响应体、`check_user` 调用、站点事件、系统配置与站点表 | 同上 | 5e9c74d |
 | `monitor/units.json` | 目录监控纯规则 180 项：常量 33、默认配置 8、快照对比 19 与轮询间隔 12、快照保存 14（游标、固定游标、保存文本）/读取 15（别名回退、损坏内容）/重置 4、重扫轮次解析 16、默认过滤 26、候选路径 4 组、蓝光路径 11、目录媒体类型 4、下载目录与存储身份 3、优化建议 4、监控模式决策 7 | 本仓 `export_monitor_contract.py` | 4a7a361 |
 | `monitor/dispatcher.json` | `TransferDispatcher` 9 个场景、72 步：去重（TTL 与 LRU 淘汰）、临时文件与扩展名过滤、蓝光原盘折叠与临时文件检查、历史查重闸、整理异常与读取失败登记重试、重试上限放弃与队列上限、配置热更新；替身记录历史查询、整理提交与 `fsproxy` 调用 | 同上 | 4a7a361 |
 | `monitor/poller.json` | `RemotePoller` 5 个场景、29 步：首轮基线、增量新增/修改、首轮部分失败、部分失败固定游标、基线读取失败、连续失败告警与恢复、强制全量扫描与基线合并；记录快照调用参数与保存文本 | 同上 | 4a7a361 |
@@ -532,6 +537,14 @@ qBittorrent 提交编排契约（不需要数据库）：
 /path/to/MoviePilot/.venv/bin/python scripts/export_site_contract.py \
   --python-repo /path/to/MoviePilot --output-dir contracts/site \
   --pg-url postgresql://postgres@HOST:5432/postgres --pg-prefix t60
+```
+
+站点资源包更新、用户认证与站点目录接口契约（同上；`api.json` 需要一次性 PostgreSQL）：
+
+```bash
+/path/to/MoviePilot/.venv/bin/python scripts/export_site_resource_contract.py \
+  --python-repo /path/to/MoviePilot --output-dir contracts/site_resource \
+  --pg-url postgresql://postgres@HOST:5432/postgres --pg-prefix t63
 ```
 
 `docs/api-coverage.json`（Rust 版已实现接口清单）不在本目录：它由 `crates/mp-api/tests/readonly_http.rs`

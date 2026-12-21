@@ -36,6 +36,44 @@ use serde_json::{Value, json};
 use support::TestDb;
 use tower::ServiceExt;
 
+/// 合成的闭源资源包接口：认证站点、站点目录为空，任意站点都有一个分类。
+#[derive(Debug)]
+struct StubSites;
+
+impl mp_resource::service::SitesApi for StubSites {
+    fn auth_level(
+        &self,
+    ) -> mp_resource::transport::BoxFuture<'_, Result<i64, mp_sitebridge::BridgeError>> {
+        Box::pin(async { Ok(2) })
+    }
+    fn authsites(
+        &self,
+    ) -> mp_resource::transport::BoxFuture<'_, Result<Value, mp_sitebridge::BridgeError>> {
+        Box::pin(async { Ok(json!({})) })
+    }
+    fn indexsites(
+        &self,
+    ) -> mp_resource::transport::BoxFuture<'_, Result<Value, mp_sitebridge::BridgeError>> {
+        Box::pin(async { Ok(json!({})) })
+    }
+    fn indexer<'a>(
+        &'a self,
+        _domain: &'a str,
+    ) -> mp_resource::transport::BoxFuture<'a, Result<Value, mp_sitebridge::BridgeError>> {
+        Box::pin(async {
+            Ok(json!({"category": {"movie": [{"id": 1, "cat": "Movies", "desc": "电影"}]}}))
+        })
+    }
+    fn check_user<'a>(
+        &'a self,
+        _site: Option<&'a str>,
+        _params: Option<Value>,
+    ) -> mp_resource::transport::BoxFuture<'a, Result<(bool, String), mp_sitebridge::BridgeError>>
+    {
+        Box::pin(async { Ok((false, String::new())) })
+    }
+}
+
 const API_KEY: &str = "test-api-key-0123456789";
 const PASSWORD: &str = "Passw0rd!";
 
@@ -474,6 +512,7 @@ impl Harness {
         ));
         let state = AppState::new(Arc::new(Health::default()), "/api/v1");
         state.set_auth(service);
+        state.set_sites_api(Arc::new(StubSites));
         state.set_recognizer(Arc::new(NoMedia));
         let app = mp_api::router(state);
         let reply = send(
@@ -625,7 +664,11 @@ async fn responses_match_openapi_and_guards_hold() {
     .await;
     let mut problems = Vec::new();
     for spec in mp_api::routes::specs() {
-        if spec.method != Method::GET || spec.path == "/system/message" {
+        // `GET /site/reset` 是清空站点的兼容入口（有副作用），由 `site_resource_http.rs` 的契约回放覆盖。
+        if spec.method != Method::GET
+            || spec.path == "/system/message"
+            || spec.path == "/site/reset"
+        {
             continue;
         }
         let id = format!("GET {}", spec.path);

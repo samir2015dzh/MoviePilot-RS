@@ -17,9 +17,16 @@
 //! | `GET /site/icon/{site_id}` | 令牌 | 站点图标（Base64 或地址） |
 //! | `GET /site/domain/{site_url}` | 令牌 | 按域名取站点；非超级用户不返回认证凭据 |
 //! | `GET /site/rss` | 令牌 | 系统配置 `RssSites` 选中的站点（未选时为全部；兼容分页） |
+//! | `GET /site/auth` | 令牌 | 资源包的认证站点（工单 #63） |
+//! | `POST /site/auth` | 超级用户 | 用户站点认证：参数规范成 `站点_字段`，成功后保存 `UserSiteAuthParams`（#63） |
+//! | `GET /site/supporting` | 超级用户 | 资源包的内置站点目录（#63） |
+//! | `GET /site/category/{site_id}` | 令牌 | 站点分类：索引定义里列表值的分类按配置顺序合并去重（可选分页，#63） |
+//! | `GET\|POST /site/reset` | 超级用户 | 清空站点、清空 `IndexerSites`/`RssSites`、触发 `cookiecloud`（#63） |
 //!
-//! 新增站点的索引定义经 [`AppState::site_catalog`] 取得，闭源资源包接通（工单 #61、#63）前一律不可用；
-//! 认证等级取认证服务的 `auth_level`（默认 1，因此新增站点在接通前会提示“用户未通过认证”）。
+//! 新增站点的索引定义经 [`AppState::site_catalog`] 取得（站点资源服务注入后来自闭源资源包）；认证等级取认证服务的
+//! `auth_level`（站点资源服务缓存的等级，未认证为 1）。
+//!
+//! 用户认证成功后 Python 会重新初始化插件、插件定时任务、命令与插件接口；Rust 版还没有插件（P8b），这一步省略。
 //! 写操作提交后向事件总线发布 `SiteUpdated`/`SiteDeleted`。`SiteUpdated` 的订阅方（补全 RSS、缓存图标、
 //! 刷新用户数据、清理站点配置）与 `SiteDeleted` 的订阅方（清理订阅与搜索站点引用）随后续工单接入。
 
@@ -43,6 +50,7 @@ use crate::response::{
 };
 use crate::routes::history::content_type;
 use crate::routes::system::system_config;
+use mp_resource::auth::normalize_site_auth_params;
 
 const PLAIN: CollectionMode = CollectionMode::Plain {
     page: None,
@@ -50,6 +58,7 @@ const PLAIN: CollectionMode = CollectionMode::Plain {
 };
 
 /// 登记的路由。
+#[allow(clippy::too_many_lines)]
 pub fn routes() -> Vec<Route> {
     const USERDATA: &[Param] = &[
         Param::str("workdate"),
@@ -135,6 +144,49 @@ pub fn routes() -> Vec<Route> {
             Guard::Superuser,
             &[],
             get(site_mapping),
+        ),
+        route(
+            Method::GET,
+            "/site/auth",
+            Guard::Token,
+            &[],
+            get(read_auth_sites),
+        ),
+        route(
+            Method::POST,
+            "/site/auth",
+            Guard::Superuser,
+            &[],
+            post(auth_site),
+        ),
+        route(
+            Method::GET,
+            "/site/supporting",
+            Guard::Superuser,
+            &[],
+            get(support_sites),
+        ),
+        route(
+            Method::GET,
+            "/site/category/{site_id}",
+            Guard::Token,
+            PAGINATION,
+            get(site_category),
+        )
+        .collection(CollectionMode::Optional),
+        route(
+            Method::GET,
+            "/site/reset",
+            Guard::Superuser,
+            &[],
+            get(reset_sites),
+        ),
+        route(
+            Method::POST,
+            "/site/reset",
+            Guard::Superuser,
+            &[],
+            post(reset_sites),
         ),
         route(Method::GET, "/site/{site_id}", manage, &[], get(read_site)),
         route(
@@ -825,6 +877,223 @@ async fn delete_site(
         .map_err(|e| site_error(&e))?;
     publish(&state, &outcome);
     Ok(outcome_response(&outcome))
+}
+
+// ---------------------------------------------------------------------------
+// 资源包：认证站点、站点目录、分类与用户认证（工单 #63）
+// ---------------------------------------------------------------------------
+
+fn resource_error(error: &mp_sitebridge::BridgeError) -> ApiError {
+    ApiError::new(
+        StatusCode::SERVICE_UNAVAILABLE,
+        format!("站点资源不可用：{error}"),
+    )
+}
+
+/// `GET /site/auth`：可认证站点。
+async fn read_auth_sites(State(state): State<AppState>) -> Result<Response, ApiError> {
+    let sites = state.sites_api()?;
+    let value = sites.authsites().await.map_err(|e| resource_error(&e))?;
+    Ok(response::ok(value))
+}
+
+/// `GET /site/supporting`：支持的站点目录。
+async fn support_sites(State(state): State<AppState>) -> Result<Response, ApiError> {
+    let sites = state.sites_api()?;
+    let value = sites.indexsites().await.map_err(|e| resource_error(&e))?;
+    Ok(response::ok(value))
+}
+
+/// pydantic `SiteAuth.params`（`Dict[str, Union[int, str]]`，默认 `{}`）：每个值先按整数（宽松）再按文本。
+fn auth_params(fields: &mut Fields) -> Result<Option<Map<String, Value>>, ()> {
+    let issue = |path: &[Value], message: &str, kind: &'static str| ValidationIssue {
+        location: path.to_vec(),
+        message: message.to_owned(),
+        error_type: kind,
+    };
+    match fields.raw("params").cloned() {
+        None => Ok(Some(Map::new())),
+        Some(Value::Null) => Ok(None),
+        Some(Value::Object(map)) => {
+            let mut ok = true;
+            let mut out = Map::new();
+            for (key, value) in map {
+                let base = [json!("body"), json!("params"), json!(key)];
+                let converted = match &value {
+                    Value::String(_) => Some(value.clone()),
+                    Value::Number(n) if n.is_i64() || n.is_u64() => Some(value.clone()),
+                    Value::Bool(b) => Some(json!(i64::from(*b))),
+                    Value::Number(n) => n
+                        .as_f64()
+                        .filter(|f| f.fract() == 0.0)
+                        .and_then(|f| format!("{f:.0}").parse::<i64>().ok())
+                        .map(Value::from),
+                    _ => None,
+                };
+                if let Some(converted) = converted {
+                    out.insert(key, converted);
+                    continue;
+                }
+                ok = false;
+                let (int_message, int_kind) = if value.is_number() {
+                    (
+                        "Input should be a valid integer, got a number with a fractional part",
+                        "int_from_float",
+                    )
+                } else {
+                    ("Input should be a valid integer", "int_type")
+                };
+                let mut at_int = base.to_vec();
+                at_int.push(json!("int"));
+                fields.issues.push(issue(&at_int, int_message, int_kind));
+                let mut at_str = base.to_vec();
+                at_str.push(json!("str"));
+                fields.issues.push(issue(
+                    &at_str,
+                    "Input should be a valid string",
+                    "string_type",
+                ));
+            }
+            if ok { Ok(Some(out)) } else { Err(()) }
+        }
+        Some(_) => {
+            fields.issues.push(ValidationIssue::new(
+                &["body", "params"],
+                "Input should be a valid dictionary",
+                "dict_type",
+            ));
+            Err(())
+        }
+    }
+}
+
+/// `POST /site/auth`：用户站点认证。
+async fn auth_site(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Result<Response, ApiError> {
+    let mut fields = Fields::parse_json_body(&body, content_type(&headers));
+    let (site, params) = if fields.body_ok() {
+        (
+            fields.optional_str("site").flatten(),
+            auth_params(&mut fields).ok().flatten(),
+        )
+    } else {
+        (None, None)
+    };
+    fields.finish()?;
+    let (Some(site), Some(params)) = (site, params) else {
+        return Ok(response::fail("请输入认证站点和认证参数"));
+    };
+    if site.is_empty() || params.is_empty() {
+        return Ok(response::fail("请输入认证站点和认证参数"));
+    }
+    let sites = state.sites_api()?;
+    let authsites = sites.authsites().await.map_err(|e| resource_error(&e))?;
+    let params = normalize_site_auth_params(Some(&site), Some(&params), &authsites);
+    if params.is_empty() {
+        return Ok(response::fail("请输入认证站点和认证参数"));
+    }
+    let (status, message) = sites
+        .check_user(Some(&site), Some(Value::Object(params.clone())))
+        .await
+        .map_err(|e| resource_error(&e))?;
+    if status {
+        let service = state.auth()?;
+        let value = json!({"site": site, "params": params});
+        crate::store::update_system_config(service.pool(), "UserSiteAuthParams", |_| {
+            Ok::<_, std::convert::Infallible>(value)
+        })
+        .await
+        .map_err(|e| ApiError::internal(&e))?
+        .unwrap_or_else(|never| match never {});
+    }
+    Ok(response::reply(status, &message, Value::Null))
+}
+
+/// `GET /site/category/{site_id}`：站点分类。
+async fn site_category(
+    State(state): State<AppState>,
+    Path(site_id): Path<String>,
+    ctx: Ctx,
+) -> Result<Response, ApiError> {
+    let site_id = path_site_id(&site_id)?;
+    let service = state.auth()?;
+    let mut conn = service
+        .pool()
+        .acquire()
+        .await
+        .map_err(|e| ApiError::internal(&e))?;
+    let site = repository::get(&mut conn, site_id)
+        .await
+        .map_err(|e| site_error(&e))?
+        .ok_or_else(|| not_found(site_id))?;
+    drop(conn);
+    let Some(domain) = site.domain.filter(|d| !d.is_empty()) else {
+        return Err(ApiError::new(StatusCode::BAD_REQUEST, "站点域名未配置"));
+    };
+    let sites = state.sites_api()?;
+    let indexer = sites
+        .indexer(&domain)
+        .await
+        .map_err(|e| resource_error(&e))?;
+    if !mp_site_truthy(&indexer) {
+        return Err(ApiError::new(
+            StatusCode::NOT_FOUND,
+            format!("站点 {domain} 不支持"),
+        ));
+    }
+    let items: Vec<Value> = mp_resource::service::site_categories(&indexer)
+        .iter()
+        .map(mp_resource::service::category_schema)
+        .collect();
+    Ok(response::collection(
+        &ctx.query,
+        CollectionMode::Optional,
+        items,
+        None,
+    ))
+}
+
+/// Python 真值判断（索引定义为空对象或 `None` 时不支持）。
+fn mp_site_truthy(value: &Value) -> bool {
+    match value {
+        Value::Null => false,
+        Value::Object(map) => !map.is_empty(),
+        Value::Array(items) => !items.is_empty(),
+        Value::Bool(b) => *b,
+        Value::String(s) => !s.is_empty(),
+        Value::Number(_) => true,
+    }
+}
+
+/// `GET|POST /site/reset`：清空全部站点与搜索、订阅站点选择，再触发 CookieCloud 同步（`cookiecloud` 定时任务
+/// 由 #66 接入，接入前只登记一次手动触发）。
+async fn reset_sites(State(state): State<AppState>) -> Result<Response, ApiError> {
+    let service = state.auth()?;
+    let outcome = mutation::reset(service.pool())
+        .await
+        .map_err(|e| site_error(&e))?;
+    publish(&state, &outcome);
+    for key in ["IndexerSites", "RssSites"] {
+        crate::store::update_system_config(service.pool(), key, |_| {
+            Ok::<_, std::convert::Infallible>(json!([]))
+        })
+        .await
+        .map_err(|e| ApiError::internal(&e))?
+        .unwrap_or_else(|never| match never {});
+    }
+    if let Some(scheduler) = state.scheduler() {
+        let mut kwargs = Map::new();
+        kwargs.insert("manual".into(), Value::Bool(true));
+        scheduler.start("cookiecloud", Some(kwargs)).await;
+    }
+    Ok(response::reply(
+        outcome.success,
+        "站点已重置！",
+        Value::Null,
+    ))
 }
 
 #[cfg(test)]

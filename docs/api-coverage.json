@@ -6,7 +6,7 @@
   },
   "summary": {
     "total": 354,
-    "implemented": 137,
+    "implemented": 146,
     "by_prefix": {
       "/api/v1/auth": [
         2,
@@ -81,7 +81,7 @@
         6
       ],
       "/api/v1/site": [
-        15,
+        21,
         30
       ],
       "/api/v1/storage": [
@@ -93,7 +93,7 @@
         31
       ],
       "/api/v1/system": [
-        16,
+        19,
         43
       ],
       "/api/v1/tmdb": [
@@ -199,12 +199,16 @@
     "GET /api/v1/rule/custom",
     "GET /api/v1/rule/groups",
     "GET /api/v1/site/",
+    "GET /api/v1/site/auth",
+    "GET /api/v1/site/category/{site_id}",
     "GET /api/v1/site/domain/{site_url}",
     "GET /api/v1/site/icon/{site_id}",
     "GET /api/v1/site/mapping",
+    "GET /api/v1/site/reset",
     "GET /api/v1/site/rss",
     "GET /api/v1/site/statistic",
     "GET /api/v1/site/statistic/{site_url}",
+    "GET /api/v1/site/supporting",
     "GET /api/v1/site/userdata/latest",
     "GET /api/v1/site/userdata/{site_id}",
     "GET /api/v1/site/{site_id}",
@@ -267,8 +271,10 @@
     "POST /api/v1/mfa/passkey/register/finish",
     "POST /api/v1/mfa/passkey/register/start",
     "POST /api/v1/site/",
+    "POST /api/v1/site/auth",
     "POST /api/v1/site/cookie/{site_id}/set",
     "POST /api/v1/site/priorities",
+    "POST /api/v1/site/reset",
     "POST /api/v1/storage/agent/list",
     "POST /api/v1/storage/delete",
     "POST /api/v1/storage/download",
@@ -278,6 +284,9 @@
     "POST /api/v1/storage/manage",
     "POST /api/v1/storage/mkdir",
     "POST /api/v1/storage/rename",
+    "POST /api/v1/system/update/check",
+    "POST /api/v1/system/update/download",
+    "POST /api/v1/system/update/install",
     "POST /api/v1/transfer/ai-queue/{history_id}/claim",
     "POST /api/v1/transfer/ai-queue/{history_id}/resolve",
     "POST /api/v1/transfer/episode-format/recommend",

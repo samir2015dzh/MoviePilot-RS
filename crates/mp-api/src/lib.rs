@@ -46,7 +46,7 @@
 //! | `GET /system/setting/{key}`、`/system/setting/public/{key}` | 超管 / 用户 | 设置字段、派生属性或系统配置；公开项只投影存储的 `id`/`name`/`type` |
 //! | `GET /system/settings`、`/settings/catalog`、`/settings/describe/{setting_key}` | 超管 | 设置合同（`contracts/api/static.json` 的 210 项定义、分组与别名）、脱敏与摘要、`revision` |
 //! | `GET /system/module-catalog`、`/module-settings`、`/modulelist` | 令牌 / 超管 / 令牌 | 模块目录与开关，按配置推导是否运行 |
-//! | `GET /system/update/status`、`/system/message`（SSE） | 超管 / 资源令牌 | 无可用更新；消息流只发心跳 |
+//! | `GET /system/update/status`、`POST /system/update/{check,download,install}`、`GET /system/message`（SSE） | 超管 / 资源令牌 | 站点资源包更新（#63，见 `mp-resource`）；消息流只发心跳 |
 //! | `GET /dashboard/{statistic,storage,downloader,schedule,cpu,memory}[2]`、`/dashboard/system`、`/dashboard/transfer`、`/dashboard/schedule[2]/{job_id}/progress` | 超管 / API 令牌（`*2`） | 本机 CPU、内存、本地目录用量取自 `/proc` 与 `statvfs`；定时服务取自 `mp-runtime` 调度器；本月新增与整理趋势取自整理历史（#45）；下载器速率、累计量与下载目录剩余空间取自下载器运行时（#52） |
 //! | `GET /media/source` | 令牌 | 内置媒体来源（按模块开关过滤） |
 //! | `GET /media/category`、`/media/category/config`、`/media/classification/*` | 见下文 | 二级分类（#43） |
@@ -198,6 +198,8 @@ pub struct AppState {
     event_bus: Arc<OnceLock<mp_runtime::event::EventBus>>,
     site_catalog: Arc<OnceLock<Arc<dyn mp_site::SiteIndexerCatalog>>>,
     site_events: Arc<OnceLock<SiteEventSink>>,
+    sites: Arc<OnceLock<Arc<dyn mp_resource::service::SitesApi>>>,
+    site_resources: Arc<OnceLock<mp_resource::SiteResources>>,
     api_prefix: Arc<str>,
     proxies: Arc<proxy::TrustedHosts>,
 }
@@ -223,6 +225,8 @@ impl AppState {
             event_bus: Arc::new(OnceLock::new()),
             site_catalog: Arc::new(OnceLock::new()),
             site_events: Arc::new(OnceLock::new()),
+            sites: Arc::new(OnceLock::new()),
+            site_resources: Arc::new(OnceLock::new()),
             api_prefix: Arc::from(api_prefix.trim_end_matches('/')),
             proxies: Arc::new(proxy::TrustedHosts::from_env()),
         }
@@ -405,6 +409,36 @@ impl AppState {
             .get()
             .cloned()
             .unwrap_or_else(|| Arc::new(mp_site::UnavailableCatalog))
+    }
+
+    /// 注入站点资源服务（只生效一次）：同时作为闭源资源包接口与新增站点的索引定义来源。
+    pub fn set_site_resources(&self, resources: mp_resource::SiteResources) {
+        self.set_sites_api(Arc::new(resources.clone()));
+        self.set_site_catalog(Arc::new(mp_resource::service::ResourceCatalog(
+            resources.clone(),
+        )));
+        let _ = self.site_resources.set(resources);
+    }
+
+    /// 站点资源服务（资源包更新用；未注入时更新接口提示不支持）。
+    #[must_use]
+    pub fn site_resources(&self) -> Option<&mp_resource::SiteResources> {
+        self.site_resources.get()
+    }
+
+    /// 只注入闭源资源包接口（契约测试用替身）。
+    pub fn set_sites_api(&self, sites: Arc<dyn mp_resource::service::SitesApi>) {
+        let _ = self.sites.set(sites);
+    }
+
+    /// 闭源资源包接口；未注入时为 503（站点资源不可用）。
+    pub fn sites_api(&self) -> Result<Arc<dyn mp_resource::service::SitesApi>, ApiError> {
+        self.sites.get().cloned().ok_or_else(|| {
+            ApiError::new(
+                axum::http::StatusCode::SERVICE_UNAVAILABLE,
+                "站点资源服务尚未启动",
+            )
+        })
     }
 
     /// 另外接收站点写操作提交后的事件（只生效一次；契约测试用来核对事件）。

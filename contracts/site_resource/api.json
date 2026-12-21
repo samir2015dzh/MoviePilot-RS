@@ -1,0 +1,1728 @@
+{
+ "auth_sites": {
+  "alpha": {
+   "name": "Alpha",
+   "params": {
+    "passkey": {
+     "name": "Passkey"
+    },
+    "uid": {
+     "name": "UID"
+    }
+   }
+  },
+  "beta": {
+   "name": "Beta",
+   "params": {
+    "uid": {
+     "name": "UID"
+    }
+   }
+  },
+  "delta": {
+   "name": "Delta"
+  },
+  "eps": "not-a-dict",
+  "gamma": {
+   "name": "Gamma",
+   "params": [
+    "uid"
+   ]
+  }
+ },
+ "indexers": {
+  "alpha.test": {
+   "category": {
+    "delimiter": "&",
+    "field": "cat",
+    "movie": [
+     {
+      "cat": "Movies",
+      "desc": "电影",
+      "id": 401
+     },
+     {
+      "cat": "Movies/HD",
+      "desc": "高清",
+      "id": "402"
+     }
+    ],
+    "param": {
+     "x": 1
+    },
+    "tv": [
+     {
+      "cat": "TV",
+      "desc": "剧集",
+      "id": 402
+     },
+     {
+      "cat": "Movies/HD",
+      "desc": "高清",
+      "id": "402"
+     },
+     {
+      "cat": "Anime",
+      "desc": "动漫",
+      "id": "a1"
+     },
+     "junk",
+     {
+      "cat": "Movies",
+      "desc": "电影",
+      "id": 401
+     }
+    ]
+   },
+   "domain": "https://www.alpha.test/",
+   "id": "alpha",
+   "name": "Alpha"
+  },
+  "flat.test": {
+   "category": [
+    "a",
+    "b"
+   ],
+   "id": "flat",
+   "name": "Flat"
+  },
+  "nocat.test": {
+   "id": "nocat",
+   "name": "NoCat"
+  },
+  "u2.dmhy.org": {
+   "category": {
+    "movie": [
+     {
+      "cat": "BDMV",
+      "id": 1
+     }
+    ],
+    "tv": [
+     {
+      "cat": "无标识"
+     },
+     {
+      "desc": null,
+      "id": null
+     }
+    ]
+   },
+   "domain": "https://u2.dmhy.org/",
+   "id": "u2",
+   "name": "U2"
+  }
+ },
+ "indexsites": {
+  "alpha.test": {
+   "id": "alpha",
+   "name": "Alpha",
+   "public": false,
+   "url": "https://www.alpha.test/"
+  },
+  "u2.dmhy.org": {
+   "id": "u2",
+   "name": "U2",
+   "public": false,
+   "url": "https://u2.dmhy.org/"
+  }
+ },
+ "meta": {
+  "exchanges": 29,
+  "generator": "scripts/export_site_resource_contract.py",
+  "git": {
+   "dirty": false,
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e"
+  },
+  "hostname": "contract-host",
+  "packages": {
+   "fastapi": "0.141.1",
+   "pydantic": "2.13.4",
+   "sqlalchemy": "2.0.52"
+  },
+  "python": "3.14.11",
+  "scenarios": 4
+ },
+ "principals": {
+  "admin": {
+   "id": 1,
+   "is_superuser": true,
+   "name": "admin",
+   "permissions": {}
+  },
+  "manager": {
+   "id": 2,
+   "is_superuser": false,
+   "name": "manager",
+   "permissions": {
+    "manage": true
+   }
+  },
+  "viewer": {
+   "id": 3,
+   "is_superuser": false,
+   "name": "viewer",
+   "permissions": {
+    "search": true
+   }
+  }
+ },
+ "scenarios": [
+  {
+   "auth_level": 2,
+   "exchanges": [
+    {
+     "auth_level": 2,
+     "check_user": [],
+     "events": [],
+     "jobs": [],
+     "request": {
+      "method": "GET",
+      "path": "/site/auth",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "alpha": {
+         "name": "Alpha",
+         "params": {
+          "passkey": {
+           "name": "Passkey"
+          },
+          "uid": {
+           "name": "UID"
+          }
+         }
+        },
+        "beta": {
+         "name": "Beta",
+         "params": {
+          "uid": {
+           "name": "UID"
+          }
+         }
+        },
+        "delta": {
+         "name": "Delta"
+        },
+        "eps": "not-a-dict",
+        "gamma": {
+         "name": "Gamma",
+         "params": [
+          "uid"
+         ]
+        }
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200,
+      "text": "{\"success\":true,\"message\":\"\",\"data\":{\"alpha\":{\"name\":\"Alpha\",\"params\":{\"uid\":{\"name\":\"UID\"},\"passkey\":{\"name\":\"Passkey\"}}},\"beta\":{\"name\":\"Beta\",\"params\":{\"uid\":{\"name\":\"UID\"}}},\"gamma\":{\"name\":\"Gamma\",\"params\":[\"uid\"]},\"delta\":{\"name\":\"Delta\"},\"eps\":\"not-a-dict\"}}"
+     },
+     "system_config": {}
+    },
+    {
+     "auth_level": 2,
+     "check_user": [],
+     "events": [],
+     "jobs": [],
+     "request": {
+      "method": "GET",
+      "path": "/site/auth",
+      "user": "viewer"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "alpha": {
+         "name": "Alpha",
+         "params": {
+          "passkey": {
+           "name": "Passkey"
+          },
+          "uid": {
+           "name": "UID"
+          }
+         }
+        },
+        "beta": {
+         "name": "Beta",
+         "params": {
+          "uid": {
+           "name": "UID"
+          }
+         }
+        },
+        "delta": {
+         "name": "Delta"
+        },
+        "eps": "not-a-dict",
+        "gamma": {
+         "name": "Gamma",
+         "params": [
+          "uid"
+         ]
+        }
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200,
+      "text": "{\"success\":true,\"message\":\"\",\"data\":{\"alpha\":{\"name\":\"Alpha\",\"params\":{\"uid\":{\"name\":\"UID\"},\"passkey\":{\"name\":\"Passkey\"}}},\"beta\":{\"name\":\"Beta\",\"params\":{\"uid\":{\"name\":\"UID\"}}},\"gamma\":{\"name\":\"Gamma\",\"params\":[\"uid\"]},\"delta\":{\"name\":\"Delta\"},\"eps\":\"not-a-dict\"}}"
+     },
+     "system_config": {}
+    },
+    {
+     "auth_level": 2,
+     "check_user": [],
+     "events": [],
+     "jobs": [],
+     "request": {
+      "method": "GET",
+      "path": "/site/supporting",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "alpha.test": {
+         "id": "alpha",
+         "name": "Alpha",
+         "public": false,
+         "url": "https://www.alpha.test/"
+        },
+        "u2.dmhy.org": {
+         "id": "u2",
+         "name": "U2",
+         "public": false,
+         "url": "https://u2.dmhy.org/"
+        }
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200,
+      "text": "{\"success\":true,\"message\":\"\",\"data\":{\"alpha.test\":{\"id\":\"alpha\",\"name\":\"Alpha\",\"url\":\"https://www.alpha.test/\",\"public\":false},\"u2.dmhy.org\":{\"id\":\"u2\",\"name\":\"U2\",\"url\":\"https://u2.dmhy.org/\",\"public\":false}}}"
+     },
+     "system_config": {}
+    },
+    {
+     "auth_level": 2,
+     "check_user": [],
+     "events": [],
+     "jobs": [],
+     "request": {
+      "method": "GET",
+      "path": "/site/supporting",
+      "user": "manager"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": null,
+       "message": "用户权限不足",
+       "success": false
+      },
+      "status": 403,
+      "text": "{\"success\":false,\"message\":\"用户权限不足\",\"data\":null}"
+     },
+     "system_config": {}
+    },
+    {
+     "auth_level": 2,
+     "check_user": [],
+     "events": [],
+     "jobs": [],
+     "request": {
+      "method": "GET",
+      "path": "/site/category/1",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "x-result-count": "4",
+       "x-total-count": "4"
+      },
+      "json": {
+       "data": [
+        {
+         "cat": "Movies",
+         "desc": "电影",
+         "id": 401
+        },
+        {
+         "cat": "Movies/HD",
+         "desc": "高清",
+         "id": 402
+        },
+        {
+         "cat": "TV",
+         "desc": "剧集",
+         "id": 402
+        },
+        {
+         "cat": "Anime",
+         "desc": "动漫",
+         "id": "a1"
+        }
+       ],
+       "message": "",
+       "success": true
+      },
+      "status": 200,
+      "text": "{\"success\":true,\"message\":\"\",\"data\":[{\"id\":401,\"cat\":\"Movies\",\"desc\":\"电影\"},{\"id\":402,\"cat\":\"Movies/HD\",\"desc\":\"高清\"},{\"id\":402,\"cat\":\"TV\",\"desc\":\"剧集\"},{\"id\":\"a1\",\"cat\":\"Anime\",\"desc\":\"动漫\"}]}"
+     },
+     "system_config": {}
+    },
+    {
+     "auth_level": 2,
+     "check_user": [],
+     "events": [],
+     "jobs": [],
+     "request": {
+      "method": "GET",
+      "path": "/site/category/1",
+      "query": {
+       "count": "1",
+       "page": "1"
+      },
+      "user": "viewer"
+     },
+     "response": {
+      "headers": {
+       "x-page": "1",
+       "x-page-size": "1",
+       "x-result-count": "1",
+       "x-total-count": "4"
+      },
+      "json": {
+       "data": [
+        {
+         "cat": "Movies",
+         "desc": "电影",
+         "id": 401
+        }
+       ],
+       "message": "",
+       "success": true
+      },
+      "status": 200,
+      "text": "{\"success\":true,\"message\":\"\",\"data\":[{\"id\":401,\"cat\":\"Movies\",\"desc\":\"电影\"}]}"
+     },
+     "system_config": {}
+    },
+    {
+     "auth_level": 2,
+     "check_user": [],
+     "events": [],
+     "jobs": [],
+     "request": {
+      "method": "GET",
+      "path": "/site/category/2",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "x-result-count": "3",
+       "x-total-count": "3"
+      },
+      "json": {
+       "data": [
+        {
+         "cat": "BDMV",
+         "desc": null,
+         "id": 1
+        },
+        {
+         "cat": "无标识",
+         "desc": null,
+         "id": null
+        },
+        {
+         "cat": null,
+         "desc": null,
+         "id": null
+        }
+       ],
+       "message": "",
+       "success": true
+      },
+      "status": 200,
+      "text": "{\"success\":true,\"message\":\"\",\"data\":[{\"id\":1,\"cat\":\"BDMV\",\"desc\":null},{\"id\":null,\"cat\":\"无标识\",\"desc\":null},{\"id\":null,\"cat\":null,\"desc\":null}]}"
+     },
+     "system_config": {}
+    },
+    {
+     "auth_level": 2,
+     "check_user": [],
+     "events": [],
+     "jobs": [],
+     "request": {
+      "method": "GET",
+      "path": "/site/category/3",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": null,
+       "message": "站点域名未配置",
+       "success": false
+      },
+      "status": 400,
+      "text": "{\"success\":false,\"message\":\"站点域名未配置\",\"data\":null}"
+     },
+     "system_config": {}
+    },
+    {
+     "auth_level": 2,
+     "check_user": [],
+     "events": [],
+     "jobs": [],
+     "request": {
+      "method": "GET",
+      "path": "/site/category/4",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": null,
+       "message": "站点 unknown.test 不支持",
+       "success": false
+      },
+      "status": 404,
+      "text": "{\"success\":false,\"message\":\"站点 unknown.test 不支持\",\"data\":null}"
+     },
+     "system_config": {}
+    },
+    {
+     "auth_level": 2,
+     "check_user": [],
+     "events": [],
+     "jobs": [],
+     "request": {
+      "method": "GET",
+      "path": "/site/category/5",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "x-result-count": "0",
+       "x-total-count": "0"
+      },
+      "json": {
+       "data": [],
+       "message": "",
+       "success": true
+      },
+      "status": 200,
+      "text": "{\"success\":true,\"message\":\"\",\"data\":[]}"
+     },
+     "system_config": {}
+    },
+    {
+     "auth_level": 2,
+     "check_user": [],
+     "events": [],
+     "jobs": [],
+     "request": {
+      "method": "GET",
+      "path": "/site/category/6",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "x-result-count": "0",
+       "x-total-count": "0"
+      },
+      "json": {
+       "data": [],
+       "message": "",
+       "success": true
+      },
+      "status": 200,
+      "text": "{\"success\":true,\"message\":\"\",\"data\":[]}"
+     },
+     "system_config": {}
+    },
+    {
+     "auth_level": 2,
+     "check_user": [],
+     "events": [],
+     "jobs": [],
+     "request": {
+      "method": "GET",
+      "path": "/site/category/99",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": null,
+       "message": "站点 99 不存在",
+       "success": false
+      },
+      "status": 404,
+      "text": "{\"success\":false,\"message\":\"站点 99 不存在\",\"data\":null}"
+     },
+     "system_config": {}
+    },
+    {
+     "auth_level": 2,
+     "check_user": [],
+     "events": [],
+     "jobs": [],
+     "request": {
+      "method": "GET",
+      "path": "/site/category/abc",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": [
+        {
+         "error_type": "int_parsing",
+         "location": [
+          "path",
+          "site_id"
+         ],
+         "message": "Input should be a valid integer, unable to parse string as an integer"
+        }
+       ],
+       "message": "请求参数不正确",
+       "success": false
+      },
+      "status": 422,
+      "text": "{\"success\":false,\"message\":\"请求参数不正确\",\"data\":[{\"location\":[\"path\",\"site_id\"],\"message\":\"Input should be a valid integer, unable to parse string as an integer\",\"error_type\":\"int_parsing\"}]}"
+     },
+     "system_config": {}
+    }
+   ],
+   "name": "catalog",
+   "seed": [
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (1, '站点甲', 'alpha.test', 'https://www.alpha.test/', 1, NULL, 'c=1', NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (2, 'U2', 'u2.dmhy.org', 'https://u2.dmhy.org/', 2, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (3, '无域名', NULL, 'https://nodomain.test/', 3, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (4, '未支持', 'unknown.test', 'https://unknown.test/', 4, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (5, '非字典分类', 'flat.test', 'https://flat.test/', 5, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (6, '分类缺失', 'nocat.test', 'https://nocat.test/', 6, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "SELECT setval(pg_get_serial_sequence('site', 'id'), (SELECT max(id) FROM site))"
+   ],
+   "sites": [
+    {
+     "apikey": "<import-time>",
+     "cookie": "c=1",
+     "domain": "alpha.test",
+     "downloader": "<import-time>",
+     "filter": "<import-time>",
+     "id": "1",
+     "is_active": "true",
+     "limit_count": "<import-time>",
+     "limit_interval": "<import-time>",
+     "limit_seconds": "<import-time>",
+     "lst_mod_date": "2026-12-01 10:00:00",
+     "name": "站点甲",
+     "note": "<import-time>",
+     "pri": "1",
+     "proxy": "0",
+     "public": "0",
+     "render": "0",
+     "rss": "<import-time>",
+     "timeout": "15",
+     "token": "<import-time>",
+     "ua": "<import-time>",
+     "url": "https://www.alpha.test/"
+    },
+    {
+     "apikey": "<import-time>",
+     "cookie": "<import-time>",
+     "domain": "u2.dmhy.org",
+     "downloader": "<import-time>",
+     "filter": "<import-time>",
+     "id": "2",
+     "is_active": "true",
+     "limit_count": "<import-time>",
+     "limit_interval": "<import-time>",
+     "limit_seconds": "<import-time>",
+     "lst_mod_date": "2026-12-01 10:00:00",
+     "name": "U2",
+     "note": "<import-time>",
+     "pri": "2",
+     "proxy": "0",
+     "public": "0",
+     "render": "0",
+     "rss": "<import-time>",
+     "timeout": "15",
+     "token": "<import-time>",
+     "ua": "<import-time>",
+     "url": "https://u2.dmhy.org/"
+    },
+    {
+     "apikey": "<import-time>",
+     "cookie": "<import-time>",
+     "domain": "<import-time>",
+     "downloader": "<import-time>",
+     "filter": "<import-time>",
+     "id": "3",
+     "is_active": "true",
+     "limit_count": "<import-time>",
+     "limit_interval": "<import-time>",
+     "limit_seconds": "<import-time>",
+     "lst_mod_date": "2026-12-01 10:00:00",
+     "name": "无域名",
+     "note": "<import-time>",
+     "pri": "3",
+     "proxy": "0",
+     "public": "0",
+     "render": "0",
+     "rss": "<import-time>",
+     "timeout": "15",
+     "token": "<import-time>",
+     "ua": "<import-time>",
+     "url": "https://nodomain.test/"
+    },
+    {
+     "apikey": "<import-time>",
+     "cookie": "<import-time>",
+     "domain": "unknown.test",
+     "downloader": "<import-time>",
+     "filter": "<import-time>",
+     "id": "4",
+     "is_active": "true",
+     "limit_count": "<import-time>",
+     "limit_interval": "<import-time>",
+     "limit_seconds": "<import-time>",
+     "lst_mod_date": "2026-12-01 10:00:00",
+     "name": "未支持",
+     "note": "<import-time>",
+     "pri": "4",
+     "proxy": "0",
+     "public": "0",
+     "render": "0",
+     "rss": "<import-time>",
+     "timeout": "15",
+     "token": "<import-time>",
+     "ua": "<import-time>",
+     "url": "https://unknown.test/"
+    },
+    {
+     "apikey": "<import-time>",
+     "cookie": "<import-time>",
+     "domain": "flat.test",
+     "downloader": "<import-time>",
+     "filter": "<import-time>",
+     "id": "5",
+     "is_active": "true",
+     "limit_count": "<import-time>",
+     "limit_interval": "<import-time>",
+     "limit_seconds": "<import-time>",
+     "lst_mod_date": "2026-12-01 10:00:00",
+     "name": "非字典分类",
+     "note": "<import-time>",
+     "pri": "5",
+     "proxy": "0",
+     "public": "0",
+     "render": "0",
+     "rss": "<import-time>",
+     "timeout": "15",
+     "token": "<import-time>",
+     "ua": "<import-time>",
+     "url": "https://flat.test/"
+    },
+    {
+     "apikey": "<import-time>",
+     "cookie": "<import-time>",
+     "domain": "nocat.test",
+     "downloader": "<import-time>",
+     "filter": "<import-time>",
+     "id": "6",
+     "is_active": "true",
+     "limit_count": "<import-time>",
+     "limit_interval": "<import-time>",
+     "limit_seconds": "<import-time>",
+     "lst_mod_date": "2026-12-01 10:00:00",
+     "name": "分类缺失",
+     "note": "<import-time>",
+     "pri": "6",
+     "proxy": "0",
+     "public": "0",
+     "render": "0",
+     "rss": "<import-time>",
+     "timeout": "15",
+     "token": "<import-time>",
+     "ua": "<import-time>",
+     "url": "https://nocat.test/"
+    }
+   ],
+   "system_config": {}
+  },
+  {
+   "auth_level": 1,
+   "exchanges": [
+    {
+     "auth_level": 1,
+     "check_user": [],
+     "events": [],
+     "jobs": [],
+     "request": {
+      "method": "GET",
+      "path": "/site/category/1",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": null,
+       "message": "站点 alpha.test 不支持",
+       "success": false
+      },
+      "status": 404,
+      "text": "{\"success\":false,\"message\":\"站点 alpha.test 不支持\",\"data\":null}"
+     },
+     "system_config": {}
+    },
+    {
+     "auth_level": 1,
+     "check_user": [],
+     "events": [],
+     "jobs": [],
+     "request": {
+      "method": "GET",
+      "path": "/site/auth",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "alpha": {
+         "name": "Alpha",
+         "params": {
+          "passkey": {
+           "name": "Passkey"
+          },
+          "uid": {
+           "name": "UID"
+          }
+         }
+        },
+        "beta": {
+         "name": "Beta",
+         "params": {
+          "uid": {
+           "name": "UID"
+          }
+         }
+        },
+        "delta": {
+         "name": "Delta"
+        },
+        "eps": "not-a-dict",
+        "gamma": {
+         "name": "Gamma",
+         "params": [
+          "uid"
+         ]
+        }
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200,
+      "text": "{\"success\":true,\"message\":\"\",\"data\":{\"alpha\":{\"name\":\"Alpha\",\"params\":{\"uid\":{\"name\":\"UID\"},\"passkey\":{\"name\":\"Passkey\"}}},\"beta\":{\"name\":\"Beta\",\"params\":{\"uid\":{\"name\":\"UID\"}}},\"gamma\":{\"name\":\"Gamma\",\"params\":[\"uid\"]},\"delta\":{\"name\":\"Delta\"},\"eps\":\"not-a-dict\"}}"
+     },
+     "system_config": {}
+    },
+    {
+     "auth_level": 1,
+     "check_user": [],
+     "events": [],
+     "jobs": [],
+     "request": {
+      "method": "GET",
+      "path": "/site/supporting",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "alpha.test": {
+         "id": "alpha",
+         "name": "Alpha",
+         "public": false,
+         "url": "https://www.alpha.test/"
+        },
+        "u2.dmhy.org": {
+         "id": "u2",
+         "name": "U2",
+         "public": false,
+         "url": "https://u2.dmhy.org/"
+        }
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200,
+      "text": "{\"success\":true,\"message\":\"\",\"data\":{\"alpha.test\":{\"id\":\"alpha\",\"name\":\"Alpha\",\"url\":\"https://www.alpha.test/\",\"public\":false},\"u2.dmhy.org\":{\"id\":\"u2\",\"name\":\"U2\",\"url\":\"https://u2.dmhy.org/\",\"public\":false}}}"
+     },
+     "system_config": {}
+    }
+   ],
+   "name": "catalog_unauthenticated",
+   "seed": [
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (1, '站点甲', 'alpha.test', 'https://www.alpha.test/', 1, NULL, 'c=1', NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (2, 'U2', 'u2.dmhy.org', 'https://u2.dmhy.org/', 2, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (3, '无域名', NULL, 'https://nodomain.test/', 3, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (4, '未支持', 'unknown.test', 'https://unknown.test/', 4, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (5, '非字典分类', 'flat.test', 'https://flat.test/', 5, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (6, '分类缺失', 'nocat.test', 'https://nocat.test/', 6, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "SELECT setval(pg_get_serial_sequence('site', 'id'), (SELECT max(id) FROM site))"
+   ],
+   "sites": [
+    {
+     "apikey": "<import-time>",
+     "cookie": "c=1",
+     "domain": "alpha.test",
+     "downloader": "<import-time>",
+     "filter": "<import-time>",
+     "id": "1",
+     "is_active": "true",
+     "limit_count": "<import-time>",
+     "limit_interval": "<import-time>",
+     "limit_seconds": "<import-time>",
+     "lst_mod_date": "2026-12-01 10:00:00",
+     "name": "站点甲",
+     "note": "<import-time>",
+     "pri": "1",
+     "proxy": "0",
+     "public": "0",
+     "render": "0",
+     "rss": "<import-time>",
+     "timeout": "15",
+     "token": "<import-time>",
+     "ua": "<import-time>",
+     "url": "https://www.alpha.test/"
+    },
+    {
+     "apikey": "<import-time>",
+     "cookie": "<import-time>",
+     "domain": "u2.dmhy.org",
+     "downloader": "<import-time>",
+     "filter": "<import-time>",
+     "id": "2",
+     "is_active": "true",
+     "limit_count": "<import-time>",
+     "limit_interval": "<import-time>",
+     "limit_seconds": "<import-time>",
+     "lst_mod_date": "2026-12-01 10:00:00",
+     "name": "U2",
+     "note": "<import-time>",
+     "pri": "2",
+     "proxy": "0",
+     "public": "0",
+     "render": "0",
+     "rss": "<import-time>",
+     "timeout": "15",
+     "token": "<import-time>",
+     "ua": "<import-time>",
+     "url": "https://u2.dmhy.org/"
+    },
+    {
+     "apikey": "<import-time>",
+     "cookie": "<import-time>",
+     "domain": "<import-time>",
+     "downloader": "<import-time>",
+     "filter": "<import-time>",
+     "id": "3",
+     "is_active": "true",
+     "limit_count": "<import-time>",
+     "limit_interval": "<import-time>",
+     "limit_seconds": "<import-time>",
+     "lst_mod_date": "2026-12-01 10:00:00",
+     "name": "无域名",
+     "note": "<import-time>",
+     "pri": "3",
+     "proxy": "0",
+     "public": "0",
+     "render": "0",
+     "rss": "<import-time>",
+     "timeout": "15",
+     "token": "<import-time>",
+     "ua": "<import-time>",
+     "url": "https://nodomain.test/"
+    },
+    {
+     "apikey": "<import-time>",
+     "cookie": "<import-time>",
+     "domain": "unknown.test",
+     "downloader": "<import-time>",
+     "filter": "<import-time>",
+     "id": "4",
+     "is_active": "true",
+     "limit_count": "<import-time>",
+     "limit_interval": "<import-time>",
+     "limit_seconds": "<import-time>",
+     "lst_mod_date": "2026-12-01 10:00:00",
+     "name": "未支持",
+     "note": "<import-time>",
+     "pri": "4",
+     "proxy": "0",
+     "public": "0",
+     "render": "0",
+     "rss": "<import-time>",
+     "timeout": "15",
+     "token": "<import-time>",
+     "ua": "<import-time>",
+     "url": "https://unknown.test/"
+    },
+    {
+     "apikey": "<import-time>",
+     "cookie": "<import-time>",
+     "domain": "flat.test",
+     "downloader": "<import-time>",
+     "filter": "<import-time>",
+     "id": "5",
+     "is_active": "true",
+     "limit_count": "<import-time>",
+     "limit_interval": "<import-time>",
+     "limit_seconds": "<import-time>",
+     "lst_mod_date": "2026-12-01 10:00:00",
+     "name": "非字典分类",
+     "note": "<import-time>",
+     "pri": "5",
+     "proxy": "0",
+     "public": "0",
+     "render": "0",
+     "rss": "<import-time>",
+     "timeout": "15",
+     "token": "<import-time>",
+     "ua": "<import-time>",
+     "url": "https://flat.test/"
+    },
+    {
+     "apikey": "<import-time>",
+     "cookie": "<import-time>",
+     "domain": "nocat.test",
+     "downloader": "<import-time>",
+     "filter": "<import-time>",
+     "id": "6",
+     "is_active": "true",
+     "limit_count": "<import-time>",
+     "limit_interval": "<import-time>",
+     "limit_seconds": "<import-time>",
+     "lst_mod_date": "2026-12-01 10:00:00",
+     "name": "分类缺失",
+     "note": "<import-time>",
+     "pri": "6",
+     "proxy": "0",
+     "public": "0",
+     "render": "0",
+     "rss": "<import-time>",
+     "timeout": "15",
+     "token": "<import-time>",
+     "ua": "<import-time>",
+     "url": "https://nocat.test/"
+    }
+   ],
+   "system_config": {}
+  },
+  {
+   "auth_level": 1,
+   "check_user": [
+    [
+     false,
+     "认证失败：参数错误"
+    ],
+    [
+     true,
+     "Alpha"
+    ],
+    [
+     true,
+     "Beta"
+    ]
+   ],
+   "exchanges": [
+    {
+     "auth_level": 1,
+     "check_user": [],
+     "events": [],
+     "jobs": [],
+     "request": {
+      "body": {},
+      "method": "POST",
+      "path": "/site/auth",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": null,
+       "message": "请输入认证站点和认证参数",
+       "success": false
+      },
+      "status": 200,
+      "text": "{\"success\":false,\"message\":\"请输入认证站点和认证参数\",\"data\":null}"
+     },
+     "system_config": {
+      "UserSiteAuthParams": {
+       "site": "beta"
+      }
+     }
+    },
+    {
+     "auth_level": 1,
+     "check_user": [],
+     "events": [],
+     "jobs": [],
+     "request": {
+      "body": {
+       "site": "alpha"
+      },
+      "method": "POST",
+      "path": "/site/auth",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": null,
+       "message": "请输入认证站点和认证参数",
+       "success": false
+      },
+      "status": 200,
+      "text": "{\"success\":false,\"message\":\"请输入认证站点和认证参数\",\"data\":null}"
+     },
+     "system_config": {
+      "UserSiteAuthParams": {
+       "site": "beta"
+      }
+     }
+    },
+    {
+     "auth_level": 1,
+     "check_user": [],
+     "events": [],
+     "jobs": [],
+     "request": {
+      "body": {
+       "params": {},
+       "site": "alpha"
+      },
+      "method": "POST",
+      "path": "/site/auth",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": null,
+       "message": "请输入认证站点和认证参数",
+       "success": false
+      },
+      "status": 200,
+      "text": "{\"success\":false,\"message\":\"请输入认证站点和认证参数\",\"data\":null}"
+     },
+     "system_config": {
+      "UserSiteAuthParams": {
+       "site": "beta"
+      }
+     }
+    },
+    {
+     "auth_level": 1,
+     "check_user": [],
+     "events": [],
+     "jobs": [],
+     "request": {
+      "body": {
+       "params": {
+        "uid": "1"
+       }
+      },
+      "method": "POST",
+      "path": "/site/auth",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": null,
+       "message": "请输入认证站点和认证参数",
+       "success": false
+      },
+      "status": 200,
+      "text": "{\"success\":false,\"message\":\"请输入认证站点和认证参数\",\"data\":null}"
+     },
+     "system_config": {
+      "UserSiteAuthParams": {
+       "site": "beta"
+      }
+     }
+    },
+    {
+     "auth_level": 1,
+     "check_user": [
+      {
+       "params": {
+        "ALPHA_UID": "1"
+       },
+       "site": "alpha"
+      }
+     ],
+     "events": [],
+     "jobs": [],
+     "request": {
+      "body": {
+       "params": {
+        "BETA_UID": "9",
+        "uid": "1"
+       },
+       "site": "alpha"
+      },
+      "method": "POST",
+      "path": "/site/auth",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": null,
+       "message": "认证失败：参数错误",
+       "success": false
+      },
+      "status": 200,
+      "text": "{\"success\":false,\"message\":\"认证失败：参数错误\",\"data\":null}"
+     },
+     "system_config": {
+      "UserSiteAuthParams": {
+       "site": "beta"
+      }
+     }
+    },
+    {
+     "auth_level": 2,
+     "check_user": [
+      {
+       "params": {
+        "ALPHA_PASSKEY": "pk",
+        "ALPHA_UID": 100
+       },
+       "site": "alpha"
+      }
+     ],
+     "events": [],
+     "jobs": [],
+     "request": {
+      "body": {
+       "params": {
+        "passkey": "pk",
+        "uid": 100
+       },
+       "site": "alpha"
+      },
+      "method": "POST",
+      "path": "/site/auth",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": null,
+       "message": "Alpha",
+       "success": true
+      },
+      "status": 200,
+      "text": "{\"success\":true,\"message\":\"Alpha\",\"data\":null}"
+     },
+     "system_config": {
+      "UserSiteAuthParams": {
+       "params": {
+        "ALPHA_PASSKEY": "pk",
+        "ALPHA_UID": 100
+       },
+       "site": "alpha"
+      }
+     }
+    },
+    {
+     "auth_level": 2,
+     "check_user": [
+      {
+       "params": {
+        "uid": "1"
+       },
+       "site": "zeta"
+      }
+     ],
+     "events": [],
+     "jobs": [],
+     "request": {
+      "body": {
+       "params": {
+        "uid": "1"
+       },
+       "site": "zeta"
+      },
+      "method": "POST",
+      "path": "/site/auth",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": null,
+       "message": "Beta",
+       "success": true
+      },
+      "status": 200,
+      "text": "{\"success\":true,\"message\":\"Beta\",\"data\":null}"
+     },
+     "system_config": {
+      "UserSiteAuthParams": {
+       "params": {
+        "uid": "1"
+       },
+       "site": "zeta"
+      }
+     }
+    },
+    {
+     "auth_level": 2,
+     "check_user": [],
+     "events": [],
+     "jobs": [],
+     "request": {
+      "body": {
+       "params": {
+        "uid": "1"
+       },
+       "site": "alpha"
+      },
+      "method": "POST",
+      "path": "/site/auth",
+      "user": "manager"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": null,
+       "message": "用户权限不足",
+       "success": false
+      },
+      "status": 403,
+      "text": "{\"success\":false,\"message\":\"用户权限不足\",\"data\":null}"
+     },
+     "system_config": {
+      "UserSiteAuthParams": {
+       "params": {
+        "uid": "1"
+       },
+       "site": "zeta"
+      }
+     }
+    },
+    {
+     "auth_level": 2,
+     "check_user": [],
+     "events": [],
+     "jobs": [],
+     "request": {
+      "body": {
+       "params": {
+        "uid": [
+         1
+        ]
+       },
+       "site": "alpha"
+      },
+      "method": "POST",
+      "path": "/site/auth",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": [
+        {
+         "error_type": "int_type",
+         "location": [
+          "body",
+          "params",
+          "uid",
+          "int"
+         ],
+         "message": "Input should be a valid integer"
+        },
+        {
+         "error_type": "string_type",
+         "location": [
+          "body",
+          "params",
+          "uid",
+          "str"
+         ],
+         "message": "Input should be a valid string"
+        }
+       ],
+       "message": "请求参数不正确",
+       "success": false
+      },
+      "status": 422,
+      "text": "{\"success\":false,\"message\":\"请求参数不正确\",\"data\":[{\"location\":[\"body\",\"params\",\"uid\",\"int\"],\"message\":\"Input should be a valid integer\",\"error_type\":\"int_type\"},{\"location\":[\"body\",\"params\",\"uid\",\"str\"],\"message\":\"Input should be a valid string\",\"error_type\":\"string_type\"}]}"
+     },
+     "system_config": {
+      "UserSiteAuthParams": {
+       "params": {
+        "uid": "1"
+       },
+       "site": "zeta"
+      }
+     }
+    },
+    {
+     "auth_level": 2,
+     "check_user": [],
+     "events": [],
+     "jobs": [],
+     "request": {
+      "method": "POST",
+      "path": "/site/auth",
+      "raw": "{bad",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": [
+        {
+         "error_type": "json_invalid",
+         "location": [
+          "body",
+          1
+         ],
+         "message": "JSON decode error"
+        }
+       ],
+       "message": "请求参数不正确",
+       "success": false
+      },
+      "status": 422,
+      "text": "{\"success\":false,\"message\":\"请求参数不正确\",\"data\":[{\"location\":[\"body\",1],\"message\":\"JSON decode error\",\"error_type\":\"json_invalid\"}]}"
+     },
+     "system_config": {
+      "UserSiteAuthParams": {
+       "params": {
+        "uid": "1"
+       },
+       "site": "zeta"
+      }
+     }
+    }
+   ],
+   "name": "auth",
+   "seed": [
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (1, '站点甲', 'alpha.test', 'https://www.alpha.test/', 1, NULL, 'c=1', NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (2, 'U2', 'u2.dmhy.org', 'https://u2.dmhy.org/', 2, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (3, '无域名', NULL, 'https://nodomain.test/', 3, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (4, '未支持', 'unknown.test', 'https://unknown.test/', 4, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (5, '非字典分类', 'flat.test', 'https://flat.test/', 5, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (6, '分类缺失', 'nocat.test', 'https://nocat.test/', 6, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "SELECT setval(pg_get_serial_sequence('site', 'id'), (SELECT max(id) FROM site))"
+   ],
+   "sites": [
+    {
+     "apikey": "<import-time>",
+     "cookie": "c=1",
+     "domain": "alpha.test",
+     "downloader": "<import-time>",
+     "filter": "<import-time>",
+     "id": "1",
+     "is_active": "true",
+     "limit_count": "<import-time>",
+     "limit_interval": "<import-time>",
+     "limit_seconds": "<import-time>",
+     "lst_mod_date": "2026-12-01 10:00:00",
+     "name": "站点甲",
+     "note": "<import-time>",
+     "pri": "1",
+     "proxy": "0",
+     "public": "0",
+     "render": "0",
+     "rss": "<import-time>",
+     "timeout": "15",
+     "token": "<import-time>",
+     "ua": "<import-time>",
+     "url": "https://www.alpha.test/"
+    },
+    {
+     "apikey": "<import-time>",
+     "cookie": "<import-time>",
+     "domain": "u2.dmhy.org",
+     "downloader": "<import-time>",
+     "filter": "<import-time>",
+     "id": "2",
+     "is_active": "true",
+     "limit_count": "<import-time>",
+     "limit_interval": "<import-time>",
+     "limit_seconds": "<import-time>",
+     "lst_mod_date": "2026-12-01 10:00:00",
+     "name": "U2",
+     "note": "<import-time>",
+     "pri": "2",
+     "proxy": "0",
+     "public": "0",
+     "render": "0",
+     "rss": "<import-time>",
+     "timeout": "15",
+     "token": "<import-time>",
+     "ua": "<import-time>",
+     "url": "https://u2.dmhy.org/"
+    },
+    {
+     "apikey": "<import-time>",
+     "cookie": "<import-time>",
+     "domain": "<import-time>",
+     "downloader": "<import-time>",
+     "filter": "<import-time>",
+     "id": "3",
+     "is_active": "true",
+     "limit_count": "<import-time>",
+     "limit_interval": "<import-time>",
+     "limit_seconds": "<import-time>",
+     "lst_mod_date": "2026-12-01 10:00:00",
+     "name": "无域名",
+     "note": "<import-time>",
+     "pri": "3",
+     "proxy": "0",
+     "public": "0",
+     "render": "0",
+     "rss": "<import-time>",
+     "timeout": "15",
+     "token": "<import-time>",
+     "ua": "<import-time>",
+     "url": "https://nodomain.test/"
+    },
+    {
+     "apikey": "<import-time>",
+     "cookie": "<import-time>",
+     "domain": "unknown.test",
+     "downloader": "<import-time>",
+     "filter": "<import-time>",
+     "id": "4",
+     "is_active": "true",
+     "limit_count": "<import-time>",
+     "limit_interval": "<import-time>",
+     "limit_seconds": "<import-time>",
+     "lst_mod_date": "2026-12-01 10:00:00",
+     "name": "未支持",
+     "note": "<import-time>",
+     "pri": "4",
+     "proxy": "0",
+     "public": "0",
+     "render": "0",
+     "rss": "<import-time>",
+     "timeout": "15",
+     "token": "<import-time>",
+     "ua": "<import-time>",
+     "url": "https://unknown.test/"
+    },
+    {
+     "apikey": "<import-time>",
+     "cookie": "<import-time>",
+     "domain": "flat.test",
+     "downloader": "<import-time>",
+     "filter": "<import-time>",
+     "id": "5",
+     "is_active": "true",
+     "limit_count": "<import-time>",
+     "limit_interval": "<import-time>",
+     "limit_seconds": "<import-time>",
+     "lst_mod_date": "2026-12-01 10:00:00",
+     "name": "非字典分类",
+     "note": "<import-time>",
+     "pri": "5",
+     "proxy": "0",
+     "public": "0",
+     "render": "0",
+     "rss": "<import-time>",
+     "timeout": "15",
+     "token": "<import-time>",
+     "ua": "<import-time>",
+     "url": "https://flat.test/"
+    },
+    {
+     "apikey": "<import-time>",
+     "cookie": "<import-time>",
+     "domain": "nocat.test",
+     "downloader": "<import-time>",
+     "filter": "<import-time>",
+     "id": "6",
+     "is_active": "true",
+     "limit_count": "<import-time>",
+     "limit_interval": "<import-time>",
+     "limit_seconds": "<import-time>",
+     "lst_mod_date": "2026-12-01 10:00:00",
+     "name": "分类缺失",
+     "note": "<import-time>",
+     "pri": "6",
+     "proxy": "0",
+     "public": "0",
+     "render": "0",
+     "rss": "<import-time>",
+     "timeout": "15",
+     "token": "<import-time>",
+     "ua": "<import-time>",
+     "url": "https://nocat.test/"
+    }
+   ],
+   "system_config": {
+    "UserSiteAuthParams": {
+     "site": "beta"
+    }
+   }
+  },
+  {
+   "auth_level": 2,
+   "exchanges": [
+    {
+     "auth_level": 2,
+     "check_user": [],
+     "events": [],
+     "jobs": [],
+     "request": {
+      "method": "POST",
+      "path": "/site/reset",
+      "user": "manager"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": null,
+       "message": "用户权限不足",
+       "success": false
+      },
+      "status": 403,
+      "text": "{\"success\":false,\"message\":\"用户权限不足\",\"data\":null}"
+     },
+     "system_config": {
+      "IndexerSites": [
+       1,
+       2
+      ],
+      "Other": 1,
+      "RssSites": [
+       2
+      ]
+     }
+    },
+    {
+     "auth_level": 2,
+     "check_user": [],
+     "events": [
+      {
+       "data": {
+        "site_id": "*"
+       },
+       "event": "site.deleted"
+      }
+     ],
+     "jobs": [
+      {
+       "job_id": "cookiecloud",
+       "manual": true,
+       "owner": "api.site.reset"
+      }
+     ],
+     "request": {
+      "method": "POST",
+      "path": "/site/reset",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": null,
+       "message": "站点已重置！",
+       "success": true
+      },
+      "status": 200,
+      "text": "{\"success\":true,\"message\":\"站点已重置！\",\"data\":null}"
+     },
+     "system_config": {
+      "IndexerSites": [],
+      "Other": 1,
+      "RssSites": []
+     }
+    },
+    {
+     "auth_level": 2,
+     "check_user": [],
+     "events": [
+      {
+       "data": {
+        "site_id": "*"
+       },
+       "event": "site.deleted"
+      }
+     ],
+     "jobs": [
+      {
+       "job_id": "cookiecloud",
+       "manual": true,
+       "owner": "api.site.reset"
+      }
+     ],
+     "request": {
+      "method": "GET",
+      "path": "/site/reset",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": null,
+       "message": "站点已重置！",
+       "success": true
+      },
+      "status": 200,
+      "text": "{\"success\":true,\"message\":\"站点已重置！\",\"data\":null}"
+     },
+     "system_config": {
+      "IndexerSites": [],
+      "Other": 1,
+      "RssSites": []
+     }
+    }
+   ],
+   "name": "reset",
+   "seed": [
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (1, '站点甲', 'alpha.test', 'https://www.alpha.test/', 1, NULL, 'c=1', NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (2, 'U2', 'u2.dmhy.org', 'https://u2.dmhy.org/', 2, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (3, '无域名', NULL, 'https://nodomain.test/', 3, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (4, '未支持', 'unknown.test', 'https://unknown.test/', 4, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (5, '非字典分类', 'flat.test', 'https://flat.test/', 5, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (6, '分类缺失', 'nocat.test', 'https://nocat.test/', 6, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "SELECT setval(pg_get_serial_sequence('site', 'id'), (SELECT max(id) FROM site))"
+   ],
+   "sites": [],
+   "system_config": {
+    "IndexerSites": [
+     1,
+     2
+    ],
+    "Other": 1,
+    "RssSites": [
+     2
+    ]
+   }
+  }
+ ]
+}
