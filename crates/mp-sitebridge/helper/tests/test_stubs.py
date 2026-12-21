@@ -98,6 +98,18 @@ class StringContractTest(unittest.TestCase):
 
 
 @unittest.skipUnless(HAVE_REQUESTS, "没有 requests，跳过 RequestUtils 对拍（生产辅助进程必装 requests）")
+def _local_default_ua(pair: list[str]) -> list[str]:
+    """
+    未给 UA 时 requests 发 ``python-requests/<版本>``，版本随环境里装的 requests 变化（契约导出时为 Python 仓
+    锁定的版本），比较前换成本机 ``requests.utils.default_user_agent()``。
+    """
+    import requests.utils
+
+    if pair[0].lower() == "user-agent" and pair[1].startswith("python-requests/"):
+        return [pair[0], requests.utils.default_user_agent()]
+    return pair
+
+
 class HttpContractTest(unittest.TestCase):
     def setUp(self) -> None:
         self.fake = FakeConnection({"http.request": ok_response})
@@ -124,7 +136,8 @@ class HttpContractTest(unittest.TestCase):
                 self.assertEqual(sent["url"], expected["url"])
                 self.assertEqual(sent["body_b64"], expected["body_b64"])
                 self.assertEqual(
-                    sent["headers"], [pair for pair in expected["headers"] if pair[0].lower() not in TRANSPORT]
+                    sent["headers"],
+                    [_local_default_ua(pair) for pair in expected["headers"] if pair[0].lower() not in TRANSPORT],
                 )
                 options = expected["send_kwargs"]
                 self.assertEqual(sent["verify"], options["verify"])
