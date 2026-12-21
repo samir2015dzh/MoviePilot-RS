@@ -76,6 +76,8 @@ pub struct MockServer {
     pub port: u16,
     /// 已关闭的端口（不可达场景）
     pub closed: u16,
+    /// 占住关闭端口的套接字（只绑定、不监听）
+    _closed_guard: tokio::net::TcpSocket,
     shared: Arc<Shared>,
     task: tokio::task::JoinHandle<()>,
 }
@@ -191,12 +193,16 @@ async fn handle(State(shared): State<Arc<Shared>>, request: Request) -> Response
 impl MockServer {
     /// 启动模拟服务，按顺序以录制的应答回复。
     pub async fn start(exchanges: &[Value]) -> Self {
-        let closed = {
-            let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
-            listener.local_addr().unwrap().port()
-        };
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let port = listener.local_addr().unwrap().port();
+        // 关闭端口：只绑定、不监听，连接照样被拒绝；套接字随模拟服务存活，
+        // 这个号既不会和模拟服务端口相同，系统自动分配端口时也会跳过它。
+        // 设 SO_REUSEADDR 是为了能用上残留 TIME_WAIT 连接的号，否则测试多时可能分不到端口。
+        let closed_guard = tokio::net::TcpSocket::new_v4().unwrap();
+        closed_guard.set_reuseaddr(true).unwrap();
+        closed_guard.bind("127.0.0.1:0".parse().unwrap()).unwrap();
+        let closed = closed_guard.local_addr().unwrap().port();
+        assert_ne!(closed, port, "关闭端口不能与模拟服务端口相同");
         let shared = Arc::new(Shared {
             port,
             closed,
@@ -212,6 +218,7 @@ impl MockServer {
         Self {
             port,
             closed,
+            _closed_guard: closed_guard,
             shared,
             task,
         }
