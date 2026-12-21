@@ -1,0 +1,2500 @@
+{
+ "meta": {
+  "generator": "scripts/export_sitebridge_contract.py",
+  "git": {
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e",
+   "dirty": false
+  },
+  "python": "3.14.6"
+ },
+ "ctors": {
+  "ua_default_types": {
+   "ua": " MoviePilot/test ",
+   "cookies": "a=1; b = x=y ;bad; c="
+  },
+  "auth_like": {
+   "content_type": null,
+   "accept_type": "application/json",
+   "ua": "UA/1.0",
+   "proxies": null
+  },
+  "explicit_headers": {
+   "headers": {
+    "Accept": "application/json, text/plain, */*",
+    "User-Agent": "UA/2.0",
+    "x-api-key": "k1"
+   },
+   "proxies": {
+    "http": "http://127.0.0.1:7890",
+    "https": "http://127.0.0.1:7890"
+   },
+   "timeout": 7
+  },
+  "dict_cookies_referer": {
+   "ua": null,
+   "cookies": {
+    "sid": "s1"
+   },
+   "referer": "https://ref.example/",
+   "verify": true
+  },
+  "nothing": {}
+ },
+ "cases": [
+  {
+   "ctor": "ua_default_types",
+   "call": "post_res",
+   "kwargs": {
+    "url": "https://auth.example/api.php?action=x",
+    "data": {
+     "uid": 123,
+     "passkey": "p",
+     "hash": "h"
+    },
+    "raise_exception": true
+   },
+   "sent": {
+    "method": "POST",
+    "url": "https://auth.example/api.php?action=x",
+    "headers": [
+     [
+      "User-Agent",
+      "MoviePilot/test"
+     ],
+     [
+      "Accept-Encoding",
+      "gzip, deflate, zstd"
+     ],
+     [
+      "Connection",
+      "keep-alive"
+     ],
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded; charset=UTF-8"
+     ],
+     [
+      "Cookie",
+      "a=1; b=x=y; c="
+     ],
+     [
+      "Content-Length",
+      "24"
+     ]
+    ],
+    "body_b64": "dWlkPTEyMyZwYXNza2V5PXAmaGFzaD1o",
+    "send_kwargs": {
+     "timeout": 20,
+     "verify": false,
+     "allow_redirects": true,
+     "proxies": null
+    }
+   },
+   "result_type": "Response"
+  },
+  {
+   "ctor": "ua_default_types",
+   "call": "post_res",
+   "kwargs": {
+    "url": "https://auth.example/api/member/profile",
+    "raise_exception": true
+   },
+   "sent": {
+    "method": "POST",
+    "url": "https://auth.example/api/member/profile",
+    "headers": [
+     [
+      "User-Agent",
+      "MoviePilot/test"
+     ],
+     [
+      "Accept-Encoding",
+      "gzip, deflate, zstd"
+     ],
+     [
+      "Connection",
+      "keep-alive"
+     ],
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded; charset=UTF-8"
+     ],
+     [
+      "Cookie",
+      "a=1; b=x=y; c="
+     ],
+     [
+      "Content-Length",
+      "0"
+     ]
+    ],
+    "body_b64": null,
+    "send_kwargs": {
+     "timeout": 20,
+     "verify": false,
+     "allow_redirects": true,
+     "proxies": null
+    }
+   },
+   "result_type": "Response"
+  },
+  {
+   "ctor": "ua_default_types",
+   "call": "post_res",
+   "kwargs": {
+    "url": "https://auth.example/json",
+    "json": {
+     "a": [
+      1,
+      "二"
+     ],
+     "b": null
+    }
+   },
+   "sent": {
+    "method": "POST",
+    "url": "https://auth.example/json",
+    "headers": [
+     [
+      "User-Agent",
+      "MoviePilot/test"
+     ],
+     [
+      "Accept-Encoding",
+      "gzip, deflate, zstd"
+     ],
+     [
+      "Connection",
+      "keep-alive"
+     ],
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded; charset=UTF-8"
+     ],
+     [
+      "Cookie",
+      "a=1; b=x=y; c="
+     ],
+     [
+      "Content-Length",
+      "31"
+     ]
+    ],
+    "body_b64": "eyJhIjogWzEsICJcdTRlOGMiXSwgImIiOiBudWxsfQ==",
+    "send_kwargs": {
+     "timeout": 20,
+     "verify": false,
+     "allow_redirects": true,
+     "proxies": null
+    }
+   },
+   "result_type": "Response"
+  },
+  {
+   "ctor": "ua_default_types",
+   "call": "get_res",
+   "kwargs": {
+    "url": "https://auth.example/q",
+    "params": {
+     "k": "中 文",
+     "n": 2,
+     "l": [
+      "x",
+      "y"
+     ]
+    },
+    "allow_redirects": false
+   },
+   "sent": {
+    "method": "GET",
+    "url": "https://auth.example/q?k=%E4%B8%AD+%E6%96%87&n=2&l=x&l=y",
+    "headers": [
+     [
+      "User-Agent",
+      "MoviePilot/test"
+     ],
+     [
+      "Accept-Encoding",
+      "gzip, deflate, zstd"
+     ],
+     [
+      "Connection",
+      "keep-alive"
+     ],
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded; charset=UTF-8"
+     ],
+     [
+      "Cookie",
+      "a=1; b=x=y; c="
+     ]
+    ],
+    "body_b64": null,
+    "send_kwargs": {
+     "timeout": 20,
+     "verify": false,
+     "allow_redirects": false,
+     "proxies": null
+    }
+   },
+   "result_type": "Response"
+  },
+  {
+   "ctor": "ua_default_types",
+   "call": "get_res",
+   "kwargs": {
+    "url": "https://auth.example/q?x=1",
+    "params": {
+     "y": "2"
+    },
+    "headers": {
+     "X-Only": "1"
+    },
+    "cookies": "z=9"
+   },
+   "sent": {
+    "method": "GET",
+    "url": "https://auth.example/q?x=1&y=2",
+    "headers": [
+     [
+      "User-Agent",
+      "python-requests/2.34.2"
+     ],
+     [
+      "Accept-Encoding",
+      "gzip, deflate, zstd"
+     ],
+     [
+      "Accept",
+      "*/*"
+     ],
+     [
+      "Connection",
+      "keep-alive"
+     ],
+     [
+      "X-Only",
+      "1"
+     ],
+     [
+      "Cookie",
+      "z=9"
+     ]
+    ],
+    "body_b64": null,
+    "send_kwargs": {
+     "timeout": 20,
+     "verify": false,
+     "allow_redirects": true,
+     "proxies": null
+    }
+   },
+   "result_type": "Response"
+  },
+  {
+   "ctor": "ua_default_types",
+   "call": "request",
+   "kwargs": {
+    "method": "put",
+    "url": "https://auth.example/raw",
+    "data": "raw-text",
+    "timeout": [
+     3,
+     4
+    ]
+   },
+   "sent": {
+    "method": "PUT",
+    "url": "https://auth.example/raw",
+    "headers": [
+     [
+      "User-Agent",
+      "MoviePilot/test"
+     ],
+     [
+      "Accept-Encoding",
+      "gzip, deflate, zstd"
+     ],
+     [
+      "Connection",
+      "keep-alive"
+     ],
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded; charset=UTF-8"
+     ],
+     [
+      "Cookie",
+      "a=1; b=x=y; c="
+     ],
+     [
+      "Content-Length",
+      "8"
+     ]
+    ],
+    "body_b64": "cmF3LXRleHQ=",
+    "send_kwargs": {
+     "timeout": [
+      3,
+      4
+     ],
+     "verify": false,
+     "allow_redirects": true,
+     "proxies": null
+    }
+   },
+   "result_type": "Response"
+  },
+  {
+   "ctor": "ua_default_types",
+   "call": "post",
+   "kwargs": {
+    "url": "https://auth.example/form",
+    "data": {
+     "f": "1"
+    },
+    "cookies": {
+     "c2": "v2"
+    }
+   },
+   "sent": {
+    "method": "POST",
+    "url": "https://auth.example/form",
+    "headers": [
+     [
+      "User-Agent",
+      "MoviePilot/test"
+     ],
+     [
+      "Accept-Encoding",
+      "gzip, deflate, zstd"
+     ],
+     [
+      "Connection",
+      "keep-alive"
+     ],
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded; charset=UTF-8"
+     ],
+     [
+      "Cookie",
+      "c2=v2"
+     ],
+     [
+      "Content-Length",
+      "3"
+     ]
+    ],
+    "body_b64": "Zj0x",
+    "send_kwargs": {
+     "timeout": 20,
+     "verify": false,
+     "allow_redirects": true,
+     "proxies": null
+    }
+   },
+   "result_type": "Response"
+  },
+  {
+   "ctor": "ua_default_types",
+   "call": "post_json",
+   "kwargs": {
+    "url": "https://auth.example/pj"
+   },
+   "sent": {
+    "method": "POST",
+    "url": "https://auth.example/pj",
+    "headers": [
+     [
+      "User-Agent",
+      "MoviePilot/test"
+     ],
+     [
+      "Accept-Encoding",
+      "gzip, deflate, zstd"
+     ],
+     [
+      "Connection",
+      "keep-alive"
+     ],
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded; charset=UTF-8"
+     ],
+     [
+      "Cookie",
+      "a=1; b=x=y; c="
+     ],
+     [
+      "Content-Length",
+      "2"
+     ]
+    ],
+    "body_b64": "e30=",
+    "send_kwargs": {
+     "timeout": 20,
+     "verify": false,
+     "allow_redirects": true,
+     "proxies": null
+    }
+   },
+   "result_type": "dict"
+  },
+  {
+   "ctor": "ua_default_types",
+   "call": "get_json",
+   "kwargs": {
+    "url": "https://auth.example/gj",
+    "params": {
+     "p": "1"
+    }
+   },
+   "sent": {
+    "method": "GET",
+    "url": "https://auth.example/gj?p=1",
+    "headers": [
+     [
+      "User-Agent",
+      "MoviePilot/test"
+     ],
+     [
+      "Accept-Encoding",
+      "gzip, deflate, zstd"
+     ],
+     [
+      "Connection",
+      "keep-alive"
+     ],
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded; charset=UTF-8"
+     ],
+     [
+      "Cookie",
+      "a=1; b=x=y; c="
+     ]
+    ],
+    "body_b64": null,
+    "send_kwargs": {
+     "timeout": 20,
+     "verify": false,
+     "allow_redirects": true,
+     "proxies": null
+    }
+   },
+   "result_type": "dict"
+  },
+  {
+   "ctor": "ua_default_types",
+   "call": "delete_res",
+   "kwargs": {
+    "url": "https://auth.example/d",
+    "data": {
+     "x": "1"
+    }
+   },
+   "sent": {
+    "method": "DELETE",
+    "url": "https://auth.example/d",
+    "headers": [
+     [
+      "User-Agent",
+      "MoviePilot/test"
+     ],
+     [
+      "Accept-Encoding",
+      "gzip, deflate, zstd"
+     ],
+     [
+      "Connection",
+      "keep-alive"
+     ],
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded; charset=UTF-8"
+     ],
+     [
+      "Cookie",
+      "a=1; b=x=y; c="
+     ],
+     [
+      "Content-Length",
+      "3"
+     ]
+    ],
+    "body_b64": "eD0x",
+    "send_kwargs": {
+     "timeout": 20,
+     "verify": false,
+     "allow_redirects": true,
+     "proxies": null
+    }
+   },
+   "result_type": "Response"
+  },
+  {
+   "ctor": "auth_like",
+   "call": "post_res",
+   "kwargs": {
+    "url": "https://auth.example/api.php?action=x",
+    "data": {
+     "uid": 123,
+     "passkey": "p",
+     "hash": "h"
+    },
+    "raise_exception": true
+   },
+   "sent": {
+    "method": "POST",
+    "url": "https://auth.example/api.php?action=x",
+    "headers": [
+     [
+      "User-Agent",
+      "UA/1.0"
+     ],
+     [
+      "Accept-Encoding",
+      "gzip, deflate, zstd"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "Connection",
+      "keep-alive"
+     ],
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded; charset=UTF-8"
+     ],
+     [
+      "Content-Length",
+      "24"
+     ]
+    ],
+    "body_b64": "dWlkPTEyMyZwYXNza2V5PXAmaGFzaD1o",
+    "send_kwargs": {
+     "timeout": 20,
+     "verify": false,
+     "allow_redirects": true,
+     "proxies": null
+    }
+   },
+   "result_type": "Response"
+  },
+  {
+   "ctor": "auth_like",
+   "call": "post_res",
+   "kwargs": {
+    "url": "https://auth.example/api/member/profile",
+    "raise_exception": true
+   },
+   "sent": {
+    "method": "POST",
+    "url": "https://auth.example/api/member/profile",
+    "headers": [
+     [
+      "User-Agent",
+      "UA/1.0"
+     ],
+     [
+      "Accept-Encoding",
+      "gzip, deflate, zstd"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "Connection",
+      "keep-alive"
+     ],
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded; charset=UTF-8"
+     ],
+     [
+      "Content-Length",
+      "0"
+     ]
+    ],
+    "body_b64": null,
+    "send_kwargs": {
+     "timeout": 20,
+     "verify": false,
+     "allow_redirects": true,
+     "proxies": null
+    }
+   },
+   "result_type": "Response"
+  },
+  {
+   "ctor": "auth_like",
+   "call": "post_res",
+   "kwargs": {
+    "url": "https://auth.example/json",
+    "json": {
+     "a": [
+      1,
+      "二"
+     ],
+     "b": null
+    }
+   },
+   "sent": {
+    "method": "POST",
+    "url": "https://auth.example/json",
+    "headers": [
+     [
+      "User-Agent",
+      "UA/1.0"
+     ],
+     [
+      "Accept-Encoding",
+      "gzip, deflate, zstd"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "Connection",
+      "keep-alive"
+     ],
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded; charset=UTF-8"
+     ],
+     [
+      "Content-Length",
+      "31"
+     ]
+    ],
+    "body_b64": "eyJhIjogWzEsICJcdTRlOGMiXSwgImIiOiBudWxsfQ==",
+    "send_kwargs": {
+     "timeout": 20,
+     "verify": false,
+     "allow_redirects": true,
+     "proxies": null
+    }
+   },
+   "result_type": "Response"
+  },
+  {
+   "ctor": "auth_like",
+   "call": "get_res",
+   "kwargs": {
+    "url": "https://auth.example/q",
+    "params": {
+     "k": "中 文",
+     "n": 2,
+     "l": [
+      "x",
+      "y"
+     ]
+    },
+    "allow_redirects": false
+   },
+   "sent": {
+    "method": "GET",
+    "url": "https://auth.example/q?k=%E4%B8%AD+%E6%96%87&n=2&l=x&l=y",
+    "headers": [
+     [
+      "User-Agent",
+      "UA/1.0"
+     ],
+     [
+      "Accept-Encoding",
+      "gzip, deflate, zstd"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "Connection",
+      "keep-alive"
+     ],
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded; charset=UTF-8"
+     ]
+    ],
+    "body_b64": null,
+    "send_kwargs": {
+     "timeout": 20,
+     "verify": false,
+     "allow_redirects": false,
+     "proxies": null
+    }
+   },
+   "result_type": "Response"
+  },
+  {
+   "ctor": "auth_like",
+   "call": "get_res",
+   "kwargs": {
+    "url": "https://auth.example/q?x=1",
+    "params": {
+     "y": "2"
+    },
+    "headers": {
+     "X-Only": "1"
+    },
+    "cookies": "z=9"
+   },
+   "sent": {
+    "method": "GET",
+    "url": "https://auth.example/q?x=1&y=2",
+    "headers": [
+     [
+      "User-Agent",
+      "python-requests/2.34.2"
+     ],
+     [
+      "Accept-Encoding",
+      "gzip, deflate, zstd"
+     ],
+     [
+      "Accept",
+      "*/*"
+     ],
+     [
+      "Connection",
+      "keep-alive"
+     ],
+     [
+      "X-Only",
+      "1"
+     ],
+     [
+      "Cookie",
+      "z=9"
+     ]
+    ],
+    "body_b64": null,
+    "send_kwargs": {
+     "timeout": 20,
+     "verify": false,
+     "allow_redirects": true,
+     "proxies": null
+    }
+   },
+   "result_type": "Response"
+  },
+  {
+   "ctor": "auth_like",
+   "call": "request",
+   "kwargs": {
+    "method": "put",
+    "url": "https://auth.example/raw",
+    "data": "raw-text",
+    "timeout": [
+     3,
+     4
+    ]
+   },
+   "sent": {
+    "method": "PUT",
+    "url": "https://auth.example/raw",
+    "headers": [
+     [
+      "User-Agent",
+      "UA/1.0"
+     ],
+     [
+      "Accept-Encoding",
+      "gzip, deflate, zstd"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "Connection",
+      "keep-alive"
+     ],
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded; charset=UTF-8"
+     ],
+     [
+      "Content-Length",
+      "8"
+     ]
+    ],
+    "body_b64": "cmF3LXRleHQ=",
+    "send_kwargs": {
+     "timeout": [
+      3,
+      4
+     ],
+     "verify": false,
+     "allow_redirects": true,
+     "proxies": null
+    }
+   },
+   "result_type": "Response"
+  },
+  {
+   "ctor": "auth_like",
+   "call": "post",
+   "kwargs": {
+    "url": "https://auth.example/form",
+    "data": {
+     "f": "1"
+    },
+    "cookies": {
+     "c2": "v2"
+    }
+   },
+   "sent": {
+    "method": "POST",
+    "url": "https://auth.example/form",
+    "headers": [
+     [
+      "User-Agent",
+      "UA/1.0"
+     ],
+     [
+      "Accept-Encoding",
+      "gzip, deflate, zstd"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "Connection",
+      "keep-alive"
+     ],
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded; charset=UTF-8"
+     ],
+     [
+      "Cookie",
+      "c2=v2"
+     ],
+     [
+      "Content-Length",
+      "3"
+     ]
+    ],
+    "body_b64": "Zj0x",
+    "send_kwargs": {
+     "timeout": 20,
+     "verify": false,
+     "allow_redirects": true,
+     "proxies": null
+    }
+   },
+   "result_type": "Response"
+  },
+  {
+   "ctor": "auth_like",
+   "call": "post_json",
+   "kwargs": {
+    "url": "https://auth.example/pj"
+   },
+   "sent": {
+    "method": "POST",
+    "url": "https://auth.example/pj",
+    "headers": [
+     [
+      "User-Agent",
+      "UA/1.0"
+     ],
+     [
+      "Accept-Encoding",
+      "gzip, deflate, zstd"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "Connection",
+      "keep-alive"
+     ],
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded; charset=UTF-8"
+     ],
+     [
+      "Content-Length",
+      "2"
+     ]
+    ],
+    "body_b64": "e30=",
+    "send_kwargs": {
+     "timeout": 20,
+     "verify": false,
+     "allow_redirects": true,
+     "proxies": null
+    }
+   },
+   "result_type": "dict"
+  },
+  {
+   "ctor": "auth_like",
+   "call": "get_json",
+   "kwargs": {
+    "url": "https://auth.example/gj",
+    "params": {
+     "p": "1"
+    }
+   },
+   "sent": {
+    "method": "GET",
+    "url": "https://auth.example/gj?p=1",
+    "headers": [
+     [
+      "User-Agent",
+      "UA/1.0"
+     ],
+     [
+      "Accept-Encoding",
+      "gzip, deflate, zstd"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "Connection",
+      "keep-alive"
+     ],
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded; charset=UTF-8"
+     ]
+    ],
+    "body_b64": null,
+    "send_kwargs": {
+     "timeout": 20,
+     "verify": false,
+     "allow_redirects": true,
+     "proxies": null
+    }
+   },
+   "result_type": "dict"
+  },
+  {
+   "ctor": "auth_like",
+   "call": "delete_res",
+   "kwargs": {
+    "url": "https://auth.example/d",
+    "data": {
+     "x": "1"
+    }
+   },
+   "sent": {
+    "method": "DELETE",
+    "url": "https://auth.example/d",
+    "headers": [
+     [
+      "User-Agent",
+      "UA/1.0"
+     ],
+     [
+      "Accept-Encoding",
+      "gzip, deflate, zstd"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "Connection",
+      "keep-alive"
+     ],
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded; charset=UTF-8"
+     ],
+     [
+      "Content-Length",
+      "3"
+     ]
+    ],
+    "body_b64": "eD0x",
+    "send_kwargs": {
+     "timeout": 20,
+     "verify": false,
+     "allow_redirects": true,
+     "proxies": null
+    }
+   },
+   "result_type": "Response"
+  },
+  {
+   "ctor": "explicit_headers",
+   "call": "post_res",
+   "kwargs": {
+    "url": "https://auth.example/api.php?action=x",
+    "data": {
+     "uid": 123,
+     "passkey": "p",
+     "hash": "h"
+    },
+    "raise_exception": true
+   },
+   "sent": {
+    "method": "POST",
+    "url": "https://auth.example/api.php?action=x",
+    "headers": [
+     [
+      "User-Agent",
+      "UA/2.0"
+     ],
+     [
+      "Accept-Encoding",
+      "gzip, deflate, zstd"
+     ],
+     [
+      "Accept",
+      "application/json, text/plain, */*"
+     ],
+     [
+      "Connection",
+      "keep-alive"
+     ],
+     [
+      "x-api-key",
+      "k1"
+     ],
+     [
+      "Content-Length",
+      "24"
+     ],
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded"
+     ]
+    ],
+    "body_b64": "dWlkPTEyMyZwYXNza2V5PXAmaGFzaD1o",
+    "send_kwargs": {
+     "timeout": 7,
+     "verify": false,
+     "allow_redirects": true,
+     "proxies": {
+      "http": "http://127.0.0.1:7890",
+      "https": "http://127.0.0.1:7890"
+     }
+    }
+   },
+   "result_type": "Response"
+  },
+  {
+   "ctor": "explicit_headers",
+   "call": "post_res",
+   "kwargs": {
+    "url": "https://auth.example/api/member/profile",
+    "raise_exception": true
+   },
+   "sent": {
+    "method": "POST",
+    "url": "https://auth.example/api/member/profile",
+    "headers": [
+     [
+      "User-Agent",
+      "UA/2.0"
+     ],
+     [
+      "Accept-Encoding",
+      "gzip, deflate, zstd"
+     ],
+     [
+      "Accept",
+      "application/json, text/plain, */*"
+     ],
+     [
+      "Connection",
+      "keep-alive"
+     ],
+     [
+      "x-api-key",
+      "k1"
+     ],
+     [
+      "Content-Length",
+      "0"
+     ]
+    ],
+    "body_b64": null,
+    "send_kwargs": {
+     "timeout": 7,
+     "verify": false,
+     "allow_redirects": true,
+     "proxies": {
+      "http": "http://127.0.0.1:7890",
+      "https": "http://127.0.0.1:7890"
+     }
+    }
+   },
+   "result_type": "Response"
+  },
+  {
+   "ctor": "explicit_headers",
+   "call": "post_res",
+   "kwargs": {
+    "url": "https://auth.example/json",
+    "json": {
+     "a": [
+      1,
+      "二"
+     ],
+     "b": null
+    }
+   },
+   "sent": {
+    "method": "POST",
+    "url": "https://auth.example/json",
+    "headers": [
+     [
+      "User-Agent",
+      "UA/2.0"
+     ],
+     [
+      "Accept-Encoding",
+      "gzip, deflate, zstd"
+     ],
+     [
+      "Accept",
+      "application/json, text/plain, */*"
+     ],
+     [
+      "Connection",
+      "keep-alive"
+     ],
+     [
+      "x-api-key",
+      "k1"
+     ],
+     [
+      "Content-Length",
+      "31"
+     ],
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body_b64": "eyJhIjogWzEsICJcdTRlOGMiXSwgImIiOiBudWxsfQ==",
+    "send_kwargs": {
+     "timeout": 7,
+     "verify": false,
+     "allow_redirects": true,
+     "proxies": {
+      "http": "http://127.0.0.1:7890",
+      "https": "http://127.0.0.1:7890"
+     }
+    }
+   },
+   "result_type": "Response"
+  },
+  {
+   "ctor": "explicit_headers",
+   "call": "get_res",
+   "kwargs": {
+    "url": "https://auth.example/q",
+    "params": {
+     "k": "中 文",
+     "n": 2,
+     "l": [
+      "x",
+      "y"
+     ]
+    },
+    "allow_redirects": false
+   },
+   "sent": {
+    "method": "GET",
+    "url": "https://auth.example/q?k=%E4%B8%AD+%E6%96%87&n=2&l=x&l=y",
+    "headers": [
+     [
+      "User-Agent",
+      "UA/2.0"
+     ],
+     [
+      "Accept-Encoding",
+      "gzip, deflate, zstd"
+     ],
+     [
+      "Accept",
+      "application/json, text/plain, */*"
+     ],
+     [
+      "Connection",
+      "keep-alive"
+     ],
+     [
+      "x-api-key",
+      "k1"
+     ]
+    ],
+    "body_b64": null,
+    "send_kwargs": {
+     "timeout": 7,
+     "verify": false,
+     "allow_redirects": false,
+     "proxies": {
+      "http": "http://127.0.0.1:7890",
+      "https": "http://127.0.0.1:7890"
+     }
+    }
+   },
+   "result_type": "Response"
+  },
+  {
+   "ctor": "explicit_headers",
+   "call": "get_res",
+   "kwargs": {
+    "url": "https://auth.example/q?x=1",
+    "params": {
+     "y": "2"
+    },
+    "headers": {
+     "X-Only": "1"
+    },
+    "cookies": "z=9"
+   },
+   "sent": {
+    "method": "GET",
+    "url": "https://auth.example/q?x=1&y=2",
+    "headers": [
+     [
+      "User-Agent",
+      "python-requests/2.34.2"
+     ],
+     [
+      "Accept-Encoding",
+      "gzip, deflate, zstd"
+     ],
+     [
+      "Accept",
+      "*/*"
+     ],
+     [
+      "Connection",
+      "keep-alive"
+     ],
+     [
+      "X-Only",
+      "1"
+     ],
+     [
+      "Cookie",
+      "z=9"
+     ]
+    ],
+    "body_b64": null,
+    "send_kwargs": {
+     "timeout": 7,
+     "verify": false,
+     "allow_redirects": true,
+     "proxies": {
+      "http": "http://127.0.0.1:7890",
+      "https": "http://127.0.0.1:7890"
+     }
+    }
+   },
+   "result_type": "Response"
+  },
+  {
+   "ctor": "explicit_headers",
+   "call": "request",
+   "kwargs": {
+    "method": "put",
+    "url": "https://auth.example/raw",
+    "data": "raw-text",
+    "timeout": [
+     3,
+     4
+    ]
+   },
+   "sent": {
+    "method": "PUT",
+    "url": "https://auth.example/raw",
+    "headers": [
+     [
+      "User-Agent",
+      "UA/2.0"
+     ],
+     [
+      "Accept-Encoding",
+      "gzip, deflate, zstd"
+     ],
+     [
+      "Accept",
+      "application/json, text/plain, */*"
+     ],
+     [
+      "Connection",
+      "keep-alive"
+     ],
+     [
+      "x-api-key",
+      "k1"
+     ],
+     [
+      "Content-Length",
+      "8"
+     ]
+    ],
+    "body_b64": "cmF3LXRleHQ=",
+    "send_kwargs": {
+     "timeout": [
+      3,
+      4
+     ],
+     "verify": false,
+     "allow_redirects": true,
+     "proxies": {
+      "http": "http://127.0.0.1:7890",
+      "https": "http://127.0.0.1:7890"
+     }
+    }
+   },
+   "result_type": "Response"
+  },
+  {
+   "ctor": "explicit_headers",
+   "call": "post",
+   "kwargs": {
+    "url": "https://auth.example/form",
+    "data": {
+     "f": "1"
+    },
+    "cookies": {
+     "c2": "v2"
+    }
+   },
+   "sent": {
+    "method": "POST",
+    "url": "https://auth.example/form",
+    "headers": [
+     [
+      "User-Agent",
+      "UA/2.0"
+     ],
+     [
+      "Accept-Encoding",
+      "gzip, deflate, zstd"
+     ],
+     [
+      "Accept",
+      "application/json, text/plain, */*"
+     ],
+     [
+      "Connection",
+      "keep-alive"
+     ],
+     [
+      "x-api-key",
+      "k1"
+     ],
+     [
+      "Cookie",
+      "c2=v2"
+     ],
+     [
+      "Content-Length",
+      "3"
+     ],
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded"
+     ]
+    ],
+    "body_b64": "Zj0x",
+    "send_kwargs": {
+     "timeout": 7,
+     "verify": false,
+     "allow_redirects": true,
+     "proxies": {
+      "http": "http://127.0.0.1:7890",
+      "https": "http://127.0.0.1:7890"
+     }
+    }
+   },
+   "result_type": "Response"
+  },
+  {
+   "ctor": "explicit_headers",
+   "call": "post_json",
+   "kwargs": {
+    "url": "https://auth.example/pj"
+   },
+   "sent": {
+    "method": "POST",
+    "url": "https://auth.example/pj",
+    "headers": [
+     [
+      "User-Agent",
+      "UA/2.0"
+     ],
+     [
+      "Accept-Encoding",
+      "gzip, deflate, zstd"
+     ],
+     [
+      "Accept",
+      "application/json, text/plain, */*"
+     ],
+     [
+      "Connection",
+      "keep-alive"
+     ],
+     [
+      "x-api-key",
+      "k1"
+     ],
+     [
+      "Content-Length",
+      "2"
+     ],
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body_b64": "e30=",
+    "send_kwargs": {
+     "timeout": 7,
+     "verify": false,
+     "allow_redirects": true,
+     "proxies": {
+      "http": "http://127.0.0.1:7890",
+      "https": "http://127.0.0.1:7890"
+     }
+    }
+   },
+   "result_type": "dict"
+  },
+  {
+   "ctor": "explicit_headers",
+   "call": "get_json",
+   "kwargs": {
+    "url": "https://auth.example/gj",
+    "params": {
+     "p": "1"
+    }
+   },
+   "sent": {
+    "method": "GET",
+    "url": "https://auth.example/gj?p=1",
+    "headers": [
+     [
+      "User-Agent",
+      "UA/2.0"
+     ],
+     [
+      "Accept-Encoding",
+      "gzip, deflate, zstd"
+     ],
+     [
+      "Accept",
+      "application/json, text/plain, */*"
+     ],
+     [
+      "Connection",
+      "keep-alive"
+     ],
+     [
+      "x-api-key",
+      "k1"
+     ]
+    ],
+    "body_b64": null,
+    "send_kwargs": {
+     "timeout": 7,
+     "verify": false,
+     "allow_redirects": true,
+     "proxies": {
+      "http": "http://127.0.0.1:7890",
+      "https": "http://127.0.0.1:7890"
+     }
+    }
+   },
+   "result_type": "dict"
+  },
+  {
+   "ctor": "explicit_headers",
+   "call": "delete_res",
+   "kwargs": {
+    "url": "https://auth.example/d",
+    "data": {
+     "x": "1"
+    }
+   },
+   "sent": {
+    "method": "DELETE",
+    "url": "https://auth.example/d",
+    "headers": [
+     [
+      "User-Agent",
+      "UA/2.0"
+     ],
+     [
+      "Accept-Encoding",
+      "gzip, deflate, zstd"
+     ],
+     [
+      "Accept",
+      "application/json, text/plain, */*"
+     ],
+     [
+      "Connection",
+      "keep-alive"
+     ],
+     [
+      "x-api-key",
+      "k1"
+     ],
+     [
+      "Content-Length",
+      "3"
+     ],
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded"
+     ]
+    ],
+    "body_b64": "eD0x",
+    "send_kwargs": {
+     "timeout": 7,
+     "verify": false,
+     "allow_redirects": true,
+     "proxies": {
+      "http": "http://127.0.0.1:7890",
+      "https": "http://127.0.0.1:7890"
+     }
+    }
+   },
+   "result_type": "Response"
+  },
+  {
+   "ctor": "dict_cookies_referer",
+   "call": "post_res",
+   "kwargs": {
+    "url": "https://auth.example/api.php?action=x",
+    "data": {
+     "uid": 123,
+     "passkey": "p",
+     "hash": "h"
+    },
+    "raise_exception": true
+   },
+   "sent": {
+    "method": "POST",
+    "url": "https://auth.example/api.php?action=x",
+    "headers": [
+     [
+      "Accept-Encoding",
+      "gzip, deflate, zstd"
+     ],
+     [
+      "Connection",
+      "keep-alive"
+     ],
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded; charset=UTF-8"
+     ],
+     [
+      "referer",
+      "https://ref.example/"
+     ],
+     [
+      "Cookie",
+      "sid=s1"
+     ],
+     [
+      "Content-Length",
+      "24"
+     ]
+    ],
+    "body_b64": "dWlkPTEyMyZwYXNza2V5PXAmaGFzaD1o",
+    "send_kwargs": {
+     "timeout": 20,
+     "verify": true,
+     "allow_redirects": true,
+     "proxies": null
+    }
+   },
+   "result_type": "Response"
+  },
+  {
+   "ctor": "dict_cookies_referer",
+   "call": "post_res",
+   "kwargs": {
+    "url": "https://auth.example/api/member/profile",
+    "raise_exception": true
+   },
+   "sent": {
+    "method": "POST",
+    "url": "https://auth.example/api/member/profile",
+    "headers": [
+     [
+      "Accept-Encoding",
+      "gzip, deflate, zstd"
+     ],
+     [
+      "Connection",
+      "keep-alive"
+     ],
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded; charset=UTF-8"
+     ],
+     [
+      "referer",
+      "https://ref.example/"
+     ],
+     [
+      "Cookie",
+      "sid=s1"
+     ],
+     [
+      "Content-Length",
+      "0"
+     ]
+    ],
+    "body_b64": null,
+    "send_kwargs": {
+     "timeout": 20,
+     "verify": true,
+     "allow_redirects": true,
+     "proxies": null
+    }
+   },
+   "result_type": "Response"
+  },
+  {
+   "ctor": "dict_cookies_referer",
+   "call": "post_res",
+   "kwargs": {
+    "url": "https://auth.example/json",
+    "json": {
+     "a": [
+      1,
+      "二"
+     ],
+     "b": null
+    }
+   },
+   "sent": {
+    "method": "POST",
+    "url": "https://auth.example/json",
+    "headers": [
+     [
+      "Accept-Encoding",
+      "gzip, deflate, zstd"
+     ],
+     [
+      "Connection",
+      "keep-alive"
+     ],
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded; charset=UTF-8"
+     ],
+     [
+      "referer",
+      "https://ref.example/"
+     ],
+     [
+      "Cookie",
+      "sid=s1"
+     ],
+     [
+      "Content-Length",
+      "31"
+     ]
+    ],
+    "body_b64": "eyJhIjogWzEsICJcdTRlOGMiXSwgImIiOiBudWxsfQ==",
+    "send_kwargs": {
+     "timeout": 20,
+     "verify": true,
+     "allow_redirects": true,
+     "proxies": null
+    }
+   },
+   "result_type": "Response"
+  },
+  {
+   "ctor": "dict_cookies_referer",
+   "call": "get_res",
+   "kwargs": {
+    "url": "https://auth.example/q",
+    "params": {
+     "k": "中 文",
+     "n": 2,
+     "l": [
+      "x",
+      "y"
+     ]
+    },
+    "allow_redirects": false
+   },
+   "sent": {
+    "method": "GET",
+    "url": "https://auth.example/q?k=%E4%B8%AD+%E6%96%87&n=2&l=x&l=y",
+    "headers": [
+     [
+      "Accept-Encoding",
+      "gzip, deflate, zstd"
+     ],
+     [
+      "Connection",
+      "keep-alive"
+     ],
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded; charset=UTF-8"
+     ],
+     [
+      "referer",
+      "https://ref.example/"
+     ],
+     [
+      "Cookie",
+      "sid=s1"
+     ]
+    ],
+    "body_b64": null,
+    "send_kwargs": {
+     "timeout": 20,
+     "verify": true,
+     "allow_redirects": false,
+     "proxies": null
+    }
+   },
+   "result_type": "Response"
+  },
+  {
+   "ctor": "dict_cookies_referer",
+   "call": "get_res",
+   "kwargs": {
+    "url": "https://auth.example/q?x=1",
+    "params": {
+     "y": "2"
+    },
+    "headers": {
+     "X-Only": "1"
+    },
+    "cookies": "z=9"
+   },
+   "sent": {
+    "method": "GET",
+    "url": "https://auth.example/q?x=1&y=2",
+    "headers": [
+     [
+      "User-Agent",
+      "python-requests/2.34.2"
+     ],
+     [
+      "Accept-Encoding",
+      "gzip, deflate, zstd"
+     ],
+     [
+      "Accept",
+      "*/*"
+     ],
+     [
+      "Connection",
+      "keep-alive"
+     ],
+     [
+      "X-Only",
+      "1"
+     ],
+     [
+      "Cookie",
+      "z=9"
+     ]
+    ],
+    "body_b64": null,
+    "send_kwargs": {
+     "timeout": 20,
+     "verify": true,
+     "allow_redirects": true,
+     "proxies": null
+    }
+   },
+   "result_type": "Response"
+  },
+  {
+   "ctor": "dict_cookies_referer",
+   "call": "request",
+   "kwargs": {
+    "method": "put",
+    "url": "https://auth.example/raw",
+    "data": "raw-text",
+    "timeout": [
+     3,
+     4
+    ]
+   },
+   "sent": {
+    "method": "PUT",
+    "url": "https://auth.example/raw",
+    "headers": [
+     [
+      "Accept-Encoding",
+      "gzip, deflate, zstd"
+     ],
+     [
+      "Connection",
+      "keep-alive"
+     ],
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded; charset=UTF-8"
+     ],
+     [
+      "referer",
+      "https://ref.example/"
+     ],
+     [
+      "Cookie",
+      "sid=s1"
+     ],
+     [
+      "Content-Length",
+      "8"
+     ]
+    ],
+    "body_b64": "cmF3LXRleHQ=",
+    "send_kwargs": {
+     "timeout": [
+      3,
+      4
+     ],
+     "verify": true,
+     "allow_redirects": true,
+     "proxies": null
+    }
+   },
+   "result_type": "Response"
+  },
+  {
+   "ctor": "dict_cookies_referer",
+   "call": "post",
+   "kwargs": {
+    "url": "https://auth.example/form",
+    "data": {
+     "f": "1"
+    },
+    "cookies": {
+     "c2": "v2"
+    }
+   },
+   "sent": {
+    "method": "POST",
+    "url": "https://auth.example/form",
+    "headers": [
+     [
+      "Accept-Encoding",
+      "gzip, deflate, zstd"
+     ],
+     [
+      "Connection",
+      "keep-alive"
+     ],
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded; charset=UTF-8"
+     ],
+     [
+      "referer",
+      "https://ref.example/"
+     ],
+     [
+      "Cookie",
+      "c2=v2"
+     ],
+     [
+      "Content-Length",
+      "3"
+     ]
+    ],
+    "body_b64": "Zj0x",
+    "send_kwargs": {
+     "timeout": 20,
+     "verify": true,
+     "allow_redirects": true,
+     "proxies": null
+    }
+   },
+   "result_type": "Response"
+  },
+  {
+   "ctor": "dict_cookies_referer",
+   "call": "post_json",
+   "kwargs": {
+    "url": "https://auth.example/pj"
+   },
+   "sent": {
+    "method": "POST",
+    "url": "https://auth.example/pj",
+    "headers": [
+     [
+      "Accept-Encoding",
+      "gzip, deflate, zstd"
+     ],
+     [
+      "Connection",
+      "keep-alive"
+     ],
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded; charset=UTF-8"
+     ],
+     [
+      "referer",
+      "https://ref.example/"
+     ],
+     [
+      "Cookie",
+      "sid=s1"
+     ],
+     [
+      "Content-Length",
+      "2"
+     ]
+    ],
+    "body_b64": "e30=",
+    "send_kwargs": {
+     "timeout": 20,
+     "verify": true,
+     "allow_redirects": true,
+     "proxies": null
+    }
+   },
+   "result_type": "dict"
+  },
+  {
+   "ctor": "dict_cookies_referer",
+   "call": "get_json",
+   "kwargs": {
+    "url": "https://auth.example/gj",
+    "params": {
+     "p": "1"
+    }
+   },
+   "sent": {
+    "method": "GET",
+    "url": "https://auth.example/gj?p=1",
+    "headers": [
+     [
+      "Accept-Encoding",
+      "gzip, deflate, zstd"
+     ],
+     [
+      "Connection",
+      "keep-alive"
+     ],
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded; charset=UTF-8"
+     ],
+     [
+      "referer",
+      "https://ref.example/"
+     ],
+     [
+      "Cookie",
+      "sid=s1"
+     ]
+    ],
+    "body_b64": null,
+    "send_kwargs": {
+     "timeout": 20,
+     "verify": true,
+     "allow_redirects": true,
+     "proxies": null
+    }
+   },
+   "result_type": "dict"
+  },
+  {
+   "ctor": "dict_cookies_referer",
+   "call": "delete_res",
+   "kwargs": {
+    "url": "https://auth.example/d",
+    "data": {
+     "x": "1"
+    }
+   },
+   "sent": {
+    "method": "DELETE",
+    "url": "https://auth.example/d",
+    "headers": [
+     [
+      "Accept-Encoding",
+      "gzip, deflate, zstd"
+     ],
+     [
+      "Connection",
+      "keep-alive"
+     ],
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded; charset=UTF-8"
+     ],
+     [
+      "referer",
+      "https://ref.example/"
+     ],
+     [
+      "Cookie",
+      "sid=s1"
+     ],
+     [
+      "Content-Length",
+      "3"
+     ]
+    ],
+    "body_b64": "eD0x",
+    "send_kwargs": {
+     "timeout": 20,
+     "verify": true,
+     "allow_redirects": true,
+     "proxies": null
+    }
+   },
+   "result_type": "Response"
+  },
+  {
+   "ctor": "nothing",
+   "call": "post_res",
+   "kwargs": {
+    "url": "https://auth.example/api.php?action=x",
+    "data": {
+     "uid": 123,
+     "passkey": "p",
+     "hash": "h"
+    },
+    "raise_exception": true
+   },
+   "sent": {
+    "method": "POST",
+    "url": "https://auth.example/api.php?action=x",
+    "headers": [
+     [
+      "Accept-Encoding",
+      "gzip, deflate, zstd"
+     ],
+     [
+      "Connection",
+      "keep-alive"
+     ],
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded; charset=UTF-8"
+     ],
+     [
+      "Content-Length",
+      "24"
+     ]
+    ],
+    "body_b64": "dWlkPTEyMyZwYXNza2V5PXAmaGFzaD1o",
+    "send_kwargs": {
+     "timeout": 20,
+     "verify": false,
+     "allow_redirects": true,
+     "proxies": null
+    }
+   },
+   "result_type": "Response"
+  },
+  {
+   "ctor": "nothing",
+   "call": "post_res",
+   "kwargs": {
+    "url": "https://auth.example/api/member/profile",
+    "raise_exception": true
+   },
+   "sent": {
+    "method": "POST",
+    "url": "https://auth.example/api/member/profile",
+    "headers": [
+     [
+      "Accept-Encoding",
+      "gzip, deflate, zstd"
+     ],
+     [
+      "Connection",
+      "keep-alive"
+     ],
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded; charset=UTF-8"
+     ],
+     [
+      "Content-Length",
+      "0"
+     ]
+    ],
+    "body_b64": null,
+    "send_kwargs": {
+     "timeout": 20,
+     "verify": false,
+     "allow_redirects": true,
+     "proxies": null
+    }
+   },
+   "result_type": "Response"
+  },
+  {
+   "ctor": "nothing",
+   "call": "post_res",
+   "kwargs": {
+    "url": "https://auth.example/json",
+    "json": {
+     "a": [
+      1,
+      "二"
+     ],
+     "b": null
+    }
+   },
+   "sent": {
+    "method": "POST",
+    "url": "https://auth.example/json",
+    "headers": [
+     [
+      "Accept-Encoding",
+      "gzip, deflate, zstd"
+     ],
+     [
+      "Connection",
+      "keep-alive"
+     ],
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded; charset=UTF-8"
+     ],
+     [
+      "Content-Length",
+      "31"
+     ]
+    ],
+    "body_b64": "eyJhIjogWzEsICJcdTRlOGMiXSwgImIiOiBudWxsfQ==",
+    "send_kwargs": {
+     "timeout": 20,
+     "verify": false,
+     "allow_redirects": true,
+     "proxies": null
+    }
+   },
+   "result_type": "Response"
+  },
+  {
+   "ctor": "nothing",
+   "call": "get_res",
+   "kwargs": {
+    "url": "https://auth.example/q",
+    "params": {
+     "k": "中 文",
+     "n": 2,
+     "l": [
+      "x",
+      "y"
+     ]
+    },
+    "allow_redirects": false
+   },
+   "sent": {
+    "method": "GET",
+    "url": "https://auth.example/q?k=%E4%B8%AD+%E6%96%87&n=2&l=x&l=y",
+    "headers": [
+     [
+      "Accept-Encoding",
+      "gzip, deflate, zstd"
+     ],
+     [
+      "Connection",
+      "keep-alive"
+     ],
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded; charset=UTF-8"
+     ]
+    ],
+    "body_b64": null,
+    "send_kwargs": {
+     "timeout": 20,
+     "verify": false,
+     "allow_redirects": false,
+     "proxies": null
+    }
+   },
+   "result_type": "Response"
+  },
+  {
+   "ctor": "nothing",
+   "call": "get_res",
+   "kwargs": {
+    "url": "https://auth.example/q?x=1",
+    "params": {
+     "y": "2"
+    },
+    "headers": {
+     "X-Only": "1"
+    },
+    "cookies": "z=9"
+   },
+   "sent": {
+    "method": "GET",
+    "url": "https://auth.example/q?x=1&y=2",
+    "headers": [
+     [
+      "User-Agent",
+      "python-requests/2.34.2"
+     ],
+     [
+      "Accept-Encoding",
+      "gzip, deflate, zstd"
+     ],
+     [
+      "Accept",
+      "*/*"
+     ],
+     [
+      "Connection",
+      "keep-alive"
+     ],
+     [
+      "X-Only",
+      "1"
+     ],
+     [
+      "Cookie",
+      "z=9"
+     ]
+    ],
+    "body_b64": null,
+    "send_kwargs": {
+     "timeout": 20,
+     "verify": false,
+     "allow_redirects": true,
+     "proxies": null
+    }
+   },
+   "result_type": "Response"
+  },
+  {
+   "ctor": "nothing",
+   "call": "request",
+   "kwargs": {
+    "method": "put",
+    "url": "https://auth.example/raw",
+    "data": "raw-text",
+    "timeout": [
+     3,
+     4
+    ]
+   },
+   "sent": {
+    "method": "PUT",
+    "url": "https://auth.example/raw",
+    "headers": [
+     [
+      "Accept-Encoding",
+      "gzip, deflate, zstd"
+     ],
+     [
+      "Connection",
+      "keep-alive"
+     ],
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded; charset=UTF-8"
+     ],
+     [
+      "Content-Length",
+      "8"
+     ]
+    ],
+    "body_b64": "cmF3LXRleHQ=",
+    "send_kwargs": {
+     "timeout": [
+      3,
+      4
+     ],
+     "verify": false,
+     "allow_redirects": true,
+     "proxies": null
+    }
+   },
+   "result_type": "Response"
+  },
+  {
+   "ctor": "nothing",
+   "call": "post",
+   "kwargs": {
+    "url": "https://auth.example/form",
+    "data": {
+     "f": "1"
+    },
+    "cookies": {
+     "c2": "v2"
+    }
+   },
+   "sent": {
+    "method": "POST",
+    "url": "https://auth.example/form",
+    "headers": [
+     [
+      "Accept-Encoding",
+      "gzip, deflate, zstd"
+     ],
+     [
+      "Connection",
+      "keep-alive"
+     ],
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded; charset=UTF-8"
+     ],
+     [
+      "Cookie",
+      "c2=v2"
+     ],
+     [
+      "Content-Length",
+      "3"
+     ]
+    ],
+    "body_b64": "Zj0x",
+    "send_kwargs": {
+     "timeout": 20,
+     "verify": false,
+     "allow_redirects": true,
+     "proxies": null
+    }
+   },
+   "result_type": "Response"
+  },
+  {
+   "ctor": "nothing",
+   "call": "post_json",
+   "kwargs": {
+    "url": "https://auth.example/pj"
+   },
+   "sent": {
+    "method": "POST",
+    "url": "https://auth.example/pj",
+    "headers": [
+     [
+      "Accept-Encoding",
+      "gzip, deflate, zstd"
+     ],
+     [
+      "Connection",
+      "keep-alive"
+     ],
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded; charset=UTF-8"
+     ],
+     [
+      "Content-Length",
+      "2"
+     ]
+    ],
+    "body_b64": "e30=",
+    "send_kwargs": {
+     "timeout": 20,
+     "verify": false,
+     "allow_redirects": true,
+     "proxies": null
+    }
+   },
+   "result_type": "dict"
+  },
+  {
+   "ctor": "nothing",
+   "call": "get_json",
+   "kwargs": {
+    "url": "https://auth.example/gj",
+    "params": {
+     "p": "1"
+    }
+   },
+   "sent": {
+    "method": "GET",
+    "url": "https://auth.example/gj?p=1",
+    "headers": [
+     [
+      "Accept-Encoding",
+      "gzip, deflate, zstd"
+     ],
+     [
+      "Connection",
+      "keep-alive"
+     ],
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded; charset=UTF-8"
+     ]
+    ],
+    "body_b64": null,
+    "send_kwargs": {
+     "timeout": 20,
+     "verify": false,
+     "allow_redirects": true,
+     "proxies": null
+    }
+   },
+   "result_type": "dict"
+  },
+  {
+   "ctor": "nothing",
+   "call": "delete_res",
+   "kwargs": {
+    "url": "https://auth.example/d",
+    "data": {
+     "x": "1"
+    }
+   },
+   "sent": {
+    "method": "DELETE",
+    "url": "https://auth.example/d",
+    "headers": [
+     [
+      "Accept-Encoding",
+      "gzip, deflate, zstd"
+     ],
+     [
+      "Connection",
+      "keep-alive"
+     ],
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded; charset=UTF-8"
+     ],
+     [
+      "Content-Length",
+      "3"
+     ]
+    ],
+    "body_b64": "eD0x",
+    "send_kwargs": {
+     "timeout": 20,
+     "verify": false,
+     "allow_redirects": true,
+     "proxies": null
+    }
+   },
+   "result_type": "Response"
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+[package]
+name = "mp-sitebridge"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+data-encoding = "2.11.1"
+mp-config = { version = "0.1.0", path = "../mp-config" }
+mp-http = { version = "0.1.0", path = "../mp-http" }
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
+thiserror = "2.0.21"
+tokio = { version = "1.54.1", features = ["rt", "macros", "net", "process", "io-util", "sync", "time", "fs"] }
+tracing = "0.1.44"
+
+[dev-dependencies]
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "net", "process", "io-util", "sync", "time", "fs"] }
+
+[lints]
+workspace = true
