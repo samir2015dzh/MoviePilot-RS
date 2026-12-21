@@ -1,0 +1,267 @@
+{
+ "csrf_cases": [
+  {
+   "html": "<html><head><meta name=\"x-csrf\" content=\"tok-123_ab\"></head><body><table class=\"torrents\"><tr><td><a href=\"details.php?id=11\">A</a><span class=\"sp_state_placeholder\" id=\"11\"></span></td></tr><tr><td><a href=\"details.php?id=12\">B</a><span id='12' class='x sp_state_placeholder' data-a=\"1\">  </span></td></tr><tr><td><a href=\"details.php?id=13\">C</a><SPAN CLASS=\"sp_state_placeholder\" ID=\"13\"></SPAN ></td></tr><tr><td><a href=\"details.php?id=11\">A2</a><span class=\"sp_state_placeholder\" id=\"11\"></span></td></tr></table><a href=\"logout.php?csrf=link-tok\">退出</a></body></html>",
+   "expected": "tok-123_ab"
+  },
+  {
+   "html": "<a href=\"logout.php?a=1&csrf=only-link_9\">退出</a>",
+   "expected": "only-link_9"
+  },
+  {
+   "html": "<meta content='rev-order' name='x-csrf'>",
+   "expected": "rev-order"
+  },
+  {
+   "html": "<meta name=\"x-csrf\">",
+   "expected": null
+  },
+  {
+   "html": "<html><body>no token</body></html>",
+   "expected": null
+  }
+ ],
+ "turnstile_cases": [
+  {
+   "html": "<div id=\"turnstile_gate\" class=\"g\"></div>",
+   "expected": true
+  },
+  {
+   "html": "<div id='turnstile_gate'></div>",
+   "expected": true
+  },
+  {
+   "html": "<script>fetch(\"ajax_turnstile.php\").then(r=>r)</script>",
+   "expected": true
+  },
+  {
+   "html": "<script src=\"a.js\"></script><p>ajax_turnstile.php</p>",
+   "expected": false
+  },
+  {
+   "html": "<html><head><meta name=\"x-csrf\" content=\"tok-123_ab\"></head><body><table class=\"torrents\"><tr><td><a href=\"details.php?id=11\">A</a><span class=\"sp_state_placeholder\" id=\"11\"></span></td></tr><tr><td><a href=\"details.php?id=12\">B</a><span id='12' class='x sp_state_placeholder' data-a=\"1\">  </span></td></tr><tr><td><a href=\"details.php?id=13\">C</a><SPAN CLASS=\"sp_state_placeholder\" ID=\"13\"></SPAN ></td></tr><tr><td><a href=\"details.php?id=11\">A2</a><span class=\"sp_state_placeholder\" id=\"11\"></span></td></tr></table><a href=\"logout.php?csrf=link-tok\">退出</a></body></html>",
+   "expected": false
+  }
+ ],
+ "placeholder_cases": [
+  {
+   "html": "<html><head><meta name=\"x-csrf\" content=\"tok-123_ab\"></head><body><table class=\"torrents\"><tr><td><a href=\"details.php?id=11\">A</a><span class=\"sp_state_placeholder\" id=\"11\"></span></td></tr><tr><td><a href=\"details.php?id=12\">B</a><span id='12' class='x sp_state_placeholder' data-a=\"1\">  </span></td></tr><tr><td><a href=\"details.php?id=13\">C</a><SPAN CLASS=\"sp_state_placeholder\" ID=\"13\"></SPAN ></td></tr><tr><td><a href=\"details.php?id=11\">A2</a><span class=\"sp_state_placeholder\" id=\"11\"></span></td></tr></table><a href=\"logout.php?csrf=link-tok\">退出</a></body></html>",
+   "expected": [
+    "11",
+    "12",
+    "13"
+   ]
+  },
+  {
+   "html": "<span class=\"sp_state_placeholder_other\" id=\"5\"></span>",
+   "expected": []
+  },
+  {
+   "html": "无占位符",
+   "expected": []
+  }
+ ],
+ "fragment_cases": [
+  {
+   "sp_state": "<img class=\"pro_free\" src=\"pic/trans.gif\" alt=\"Free\" title=\"免费\" />",
+   "timeout": "<span title=\"2026-12-24 10:00:00\">3天</span>",
+   "expected": "<p><img class=\"pro_free\" src=\"pic/trans.gif\" alt=\"Free\" title=\"免费\"></p><span title=\"2026-12-24 10:00:00\">3天</span>"
+  },
+  {
+   "sp_state": "<img class=\"pro_free\" src=\"pic/trans.gif\" style=\"display:none\" />",
+   "timeout": "",
+   "expected": ""
+  },
+  {
+   "sp_state": "<img class=\"pro_free\" style=\"display: none !important\" alt=\"x\"><img class=\"pro_50pct\" alt=\"50%\">",
+   "timeout": "",
+   "expected": "<p><img class=\"pro_50pct\" alt=\"50%\"></p>"
+  },
+  {
+   "sp_state": "<span hidden><img class=\"pro_free\"></span><b>可见</b>",
+   "timeout": "",
+   "expected": "<p><b>可见</b></p>"
+  },
+  {
+   "sp_state": "<img class=\"pro_free\" style=\"opacity:0\" />",
+   "timeout": "<script>alert(1)</script><span>剩余 1 天</span>",
+   "expected": "<p></p><span>剩余 1 天</span>"
+  },
+  {
+   "sp_state": "<img class=\"pro_free\" style=\"visibility:collapse\" /> 尾巴文字",
+   "timeout": "",
+   "expected": "<p>尾巴文字</p>"
+  },
+  {
+   "sp_state": "<img class=\"pro_free\" style=\"display:none",
+   "timeout": "",
+   "expected": ""
+  },
+  {
+   "sp_state": "",
+   "timeout": "",
+   "expected": ""
+  },
+  {
+   "sp_state": "   ",
+   "timeout": "<!-- 注释 -->",
+   "expected": ""
+  },
+  {
+   "sp_state": "前缀文字<img class=\"pro_2up\" alt=\"2X\">",
+   "timeout": "",
+   "expected": "<p>前缀文字<img class=\"pro_2up\" alt=\"2X\"></p>"
+  },
+  {
+   "sp_state": "<img class=\"pro_free\" style=\"opacity:0.5;color:red\" />",
+   "timeout": "",
+   "expected": "<p><img class=\"pro_free\" style=\"opacity:0.5;color:red\"></p>"
+  }
+ ],
+ "promotion_map_cases": [
+  {
+   "payload": {
+    "status": 200,
+    "message": {
+     "11": {
+      "sp_state": "<img class=\"pro_free\" alt=\"Free\" />",
+      "timeout": "<span title=\"2026-12-24 10:00:00\">3天</span>"
+     },
+     "12": {
+      "sp_state": "<img class=\"pro_free\" style=\"display:none\" />",
+      "timeout": ""
+     },
+     "13": null
+    }
+   },
+   "expected": {
+    "11": "<p><img class=\"pro_free\" alt=\"Free\"></p><span title=\"2026-12-24 10:00:00\">3天</span>"
+   }
+  },
+  {
+   "payload": {
+    "status": 403,
+    "message": "denied"
+   },
+   "expected": {}
+  },
+  {
+   "payload": {
+    "status": 200,
+    "message": [
+     "not",
+     "dict"
+    ]
+   },
+   "expected": {}
+  },
+  {
+   "payload": {
+    "status": 200,
+    "message": {
+     "11": "bad"
+    }
+   },
+   "expected": {}
+  },
+  {
+   "payload": [
+    "not",
+    "dict"
+   ],
+   "expected": {}
+  },
+  {
+   "payload": {
+    "status": 200,
+    "message": {}
+   },
+   "expected": {}
+  },
+  {
+   "payload": {
+    "status": "200",
+    "message": {
+     "11": {
+      "sp_state": "x"
+     }
+    }
+   },
+   "expected": {}
+  }
+ ],
+ "inject_cases": [
+  {
+   "html": "<html><head><meta name=\"x-csrf\" content=\"tok-123_ab\"></head><body><table class=\"torrents\"><tr><td><a href=\"details.php?id=11\">A</a><span class=\"sp_state_placeholder\" id=\"11\"></span></td></tr><tr><td><a href=\"details.php?id=12\">B</a><span id='12' class='x sp_state_placeholder' data-a=\"1\">  </span></td></tr><tr><td><a href=\"details.php?id=13\">C</a><SPAN CLASS=\"sp_state_placeholder\" ID=\"13\"></SPAN ></td></tr><tr><td><a href=\"details.php?id=11\">A2</a><span class=\"sp_state_placeholder\" id=\"11\"></span></td></tr></table><a href=\"logout.php?csrf=link-tok\">退出</a></body></html>",
+   "promotion": {
+    "11": "<p><img class=\"pro_free\" alt=\"Free\"></p>",
+    "13": "<p>半价</p>"
+   },
+   "expected": "<html><head><meta name=\"x-csrf\" content=\"tok-123_ab\"></head><body><table class=\"torrents\"><tr><td><a href=\"details.php?id=11\">A</a><span class=\"sp_state_placeholder\" id=\"11\"><p><img class=\"pro_free\" alt=\"Free\"></p></span></td></tr><tr><td><a href=\"details.php?id=12\">B</a><span id='12' class='x sp_state_placeholder' data-a=\"1\">  </span></td></tr><tr><td><a href=\"details.php?id=13\">C</a><SPAN CLASS=\"sp_state_placeholder\" ID=\"13\"><p>半价</p></SPAN ></td></tr><tr><td><a href=\"details.php?id=11\">A2</a><span class=\"sp_state_placeholder\" id=\"11\"><p><img class=\"pro_free\" alt=\"Free\"></p></span></td></tr></table><a href=\"logout.php?csrf=link-tok\">退出</a></body></html>"
+  },
+  {
+   "html": "<html><head><meta name=\"x-csrf\" content=\"tok-123_ab\"></head><body><table class=\"torrents\"><tr><td><a href=\"details.php?id=11\">A</a><span class=\"sp_state_placeholder\" id=\"11\"></span></td></tr><tr><td><a href=\"details.php?id=12\">B</a><span id='12' class='x sp_state_placeholder' data-a=\"1\">  </span></td></tr><tr><td><a href=\"details.php?id=13\">C</a><SPAN CLASS=\"sp_state_placeholder\" ID=\"13\"></SPAN ></td></tr><tr><td><a href=\"details.php?id=11\">A2</a><span class=\"sp_state_placeholder\" id=\"11\"></span></td></tr></table><a href=\"logout.php?csrf=link-tok\">退出</a></body></html>",
+   "promotion": {},
+   "expected": "<html><head><meta name=\"x-csrf\" content=\"tok-123_ab\"></head><body><table class=\"torrents\"><tr><td><a href=\"details.php?id=11\">A</a><span class=\"sp_state_placeholder\" id=\"11\"></span></td></tr><tr><td><a href=\"details.php?id=12\">B</a><span id='12' class='x sp_state_placeholder' data-a=\"1\">  </span></td></tr><tr><td><a href=\"details.php?id=13\">C</a><SPAN CLASS=\"sp_state_placeholder\" ID=\"13\"></SPAN ></td></tr><tr><td><a href=\"details.php?id=11\">A2</a><span class=\"sp_state_placeholder\" id=\"11\"></span></td></tr></table><a href=\"logout.php?csrf=link-tok\">退出</a></body></html>"
+  },
+  {
+   "html": "<p>无占位符</p>",
+   "promotion": {
+    "1": "x"
+   },
+   "expected": "<p>无占位符</p>"
+  }
+ ],
+ "unusable_response_cases": [
+  {
+   "status_code": null,
+   "text": "",
+   "expected": "站点无响应（网络错误或超时）"
+  },
+  {
+   "status_code": 403,
+   "text": "<html><head><title> Just a moment... </title></head><body>cf</body></html>",
+   "expected": "HTTP 403，页面标题：Just a moment..."
+  },
+  {
+   "status_code": 502,
+   "text": "",
+   "expected": "HTTP 502，响应内容为空"
+  },
+  {
+   "status_code": 200,
+   "text": "<div>  纯文本 <b>内容</b>  很长字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字</div>",
+   "expected": "HTTP 200，响应内容：纯文本 内容 很长字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字"
+  },
+  {
+   "status_code": 500,
+   "text": "<TITLE>Server\nError</TITLE>",
+   "expected": "HTTP 500，页面标题：Server Error"
+  },
+  {
+   "status_code": 404,
+   "text": "<title></title><p>x</p>",
+   "expected": "HTTP 404，响应内容为空"
+  }
+ ],
+ "meta": {
+  "generator": "scripts/export_indexer_spider_contract.py",
+  "git": {
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e",
+   "dirty": false
+  },
+  "python": "3.15.3",
+  "moviepilot_rust": "0.3.16",
+  "schema_version": 1,
+  "corpus": "indexer_spider/hdwing",
+  "counts": {
+   "csrf_cases": 5,
+   "turnstile_cases": 5,
+   "placeholder_cases": 3,
+   "fragment_cases": 11,
+   "promotion_map_cases": 7,
+   "inject_cases": 3,
+   "unusable_response_cases": 6
+  }
+ }
+}

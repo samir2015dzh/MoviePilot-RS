@@ -1,0 +1,2081 @@
+{
+ "cases": [
+  {
+   "name": "keyword_basic",
+   "indexer": {
+    "id": "test",
+    "name": "测试站点",
+    "domain": "https://example.com/",
+    "search": {
+     "paths": [
+      {
+       "path": "torrents.php"
+      }
+     ],
+     "params": {
+      "search": "{keyword}"
+     }
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    }
+   },
+   "request": {
+    "keyword": "Movie",
+    "page": 1
+   },
+   "expected": {
+    "can_search": true,
+    "url": "https://example.com/torrents.php?search_mode=0&search_area=0&page=1&notnewword=1&search=Movie",
+    "result_offset": 0,
+    "requested_result_media_type": null,
+    "result_num": 100
+   }
+  },
+  {
+   "name": "keyword_passkey_param",
+   "indexer": {
+    "id": "test",
+    "name": "测试站点",
+    "domain": "https://example.com/",
+    "search": {
+     "paths": [
+      {
+       "path": "torrents.php"
+      }
+     ],
+     "params": {
+      "search": "{keyword}",
+      "passkey": "secret-value"
+     }
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    }
+   },
+   "request": {
+    "keyword": "Movie",
+    "page": 1
+   },
+   "expected": {
+    "can_search": true,
+    "url": "https://example.com/torrents.php?search_mode=0&search_area=0&page=1&notnewword=1&search=Movie&passkey=secret-value",
+    "result_offset": 0,
+    "requested_result_media_type": null,
+    "result_num": 100
+   }
+  },
+  {
+   "name": "keyword_unicode_space_amp",
+   "indexer": {
+    "id": "test",
+    "name": "测试站点",
+    "domain": "https://example.com/",
+    "search": {
+     "paths": [
+      {
+       "path": "torrents.php"
+      }
+     ],
+     "params": {
+      "search": "{keyword}"
+     }
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    }
+   },
+   "request": {
+    "keyword": "魔女 & 宅急便 2026"
+   },
+   "expected": {
+    "can_search": true,
+    "url": "https://example.com/torrents.php?search_mode=0&search_area=0&page=0&notnewword=1&search=%E9%AD%94%E5%A5%B3+%26+%E5%AE%85%E6%80%A5%E4%BE%BF+2026",
+    "result_offset": 0,
+    "requested_result_media_type": null,
+    "result_num": 100
+   }
+  },
+  {
+   "name": "imdb_area_kept",
+   "indexer": {
+    "id": "eastgame",
+    "name": "测试站点",
+    "domain": "https://pt.eastgame.org/",
+    "search": {
+     "paths": [
+      {
+       "path": "torrents.php"
+      }
+     ],
+     "params": {
+      "search_area": 4,
+      "search": "{keyword}"
+     }
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    }
+   },
+   "request": {
+    "keyword": "tt16311594"
+   },
+   "expected": {
+    "can_search": true,
+    "url": "https://pt.eastgame.org/torrents.php?search_mode=0&search_area=4&page=0&notnewword=1&search=tt16311594",
+    "result_offset": 0,
+    "requested_result_media_type": null,
+    "result_num": 100
+   }
+  },
+  {
+   "name": "imdb_area_dropped_for_title",
+   "indexer": {
+    "id": "eastgame",
+    "name": "测试站点",
+    "domain": "https://pt.eastgame.org/",
+    "search": {
+     "paths": [
+      {
+       "path": "torrents.php"
+      }
+     ],
+     "params": {
+      "search_area": 4,
+      "search": "{keyword}"
+     }
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    }
+   },
+   "request": {
+    "keyword": "普通标题"
+   },
+   "expected": {
+    "can_search": true,
+    "url": "https://pt.eastgame.org/torrents.php?search_mode=0&search_area=0&page=0&notnewword=1&search=%E6%99%AE%E9%80%9A%E6%A0%87%E9%A2%98",
+    "result_offset": 0,
+    "requested_result_media_type": null,
+    "result_num": 100
+   }
+  },
+  {
+   "name": "imdb_area_dropped_for_batch",
+   "indexer": {
+    "id": "eastgame",
+    "name": "测试站点",
+    "domain": "https://pt.eastgame.org/",
+    "search": {
+     "paths": [
+      {
+       "path": "torrents.php"
+      }
+     ],
+     "params": {
+      "search_area": 4,
+      "search": "{keyword}"
+     }
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    }
+   },
+   "request": {
+    "keyword": [
+     "tt1234567",
+     "tt7654321"
+    ]
+   },
+   "expected": {
+    "can_search": true,
+    "url": "https://pt.eastgame.org/torrents.php?search_mode=1&search_area=0&page=0&notnewword=1&search=tt1234567+tt7654321",
+    "result_offset": 0,
+    "requested_result_media_type": null,
+    "result_num": 100
+   }
+  },
+  {
+   "name": "ttg_imdb_format",
+   "indexer": {
+    "id": "ttg",
+    "name": "测试站点",
+    "domain": "https://totheglory.im/",
+    "search": {
+     "paths": [
+      {
+       "path": "browse.php?c=M"
+      }
+     ],
+     "params": {
+      "search_field": "{keyword}",
+      "c": "M"
+     },
+     "imdbid_format": "imdb{imdbid_num}"
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    },
+    "category": {
+     "field": "search_field",
+     "delimiter": " 分类:",
+     "movie": [
+      {
+       "id": "电影DVDRip",
+       "cat": "Movies/SD"
+      },
+      {
+       "id": "电影720p",
+       "cat": "Movies/HD"
+      }
+     ],
+     "tv": [
+      {
+       "id": "欧美剧720p",
+       "cat": "TV/HD"
+      }
+     ]
+    }
+   },
+   "request": {
+    "keyword": "tt0049406",
+    "mtype": "movie"
+   },
+   "expected": {
+    "can_search": true,
+    "url": "https://totheglory.im/browse.php?c=M&search_mode=0&search_area=0&page=0&notnewword=1&search_field=imdb0049406+%E5%88%86%E7%B1%BB%3A%E7%94%B5%E5%BD%B1DVDRip+%E5%88%86%E7%B1%BB%3A%E7%94%B5%E5%BD%B1720p",
+    "result_offset": 0,
+    "requested_result_media_type": null,
+    "result_num": 100
+   }
+  },
+  {
+   "name": "ttg_title_category_field",
+   "indexer": {
+    "id": "ttg",
+    "name": "测试站点",
+    "domain": "https://totheglory.im/",
+    "search": {
+     "paths": [
+      {
+       "path": "browse.php?c=M"
+      }
+     ],
+     "params": {
+      "search_field": "{keyword}",
+      "c": "M"
+     },
+     "imdbid_format": "imdb{imdbid_num}"
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    },
+    "category": {
+     "field": "search_field",
+     "delimiter": " 分类:",
+     "movie": [
+      {
+       "id": "电影DVDRip",
+       "cat": "Movies/SD"
+      },
+      {
+       "id": "电影720p",
+       "cat": "Movies/HD"
+      }
+     ],
+     "tv": [
+      {
+       "id": "欧美剧720p",
+       "cat": "TV/HD"
+      }
+     ]
+    }
+   },
+   "request": {
+    "keyword": "The Movie",
+    "mtype": "movie"
+   },
+   "expected": {
+    "can_search": true,
+    "url": "https://totheglory.im/browse.php?c=M&search_mode=0&search_area=0&page=0&notnewword=1&search_field=The+Movie+%E5%88%86%E7%B1%BB%3A%E7%94%B5%E5%BD%B1DVDRip+%E5%88%86%E7%B1%BB%3A%E7%94%B5%E5%BD%B1720p",
+    "result_offset": 0,
+    "requested_result_media_type": null,
+    "result_num": 100
+   }
+  },
+  {
+   "name": "ttg_title_all_categories",
+   "indexer": {
+    "id": "ttg",
+    "name": "测试站点",
+    "domain": "https://totheglory.im/",
+    "search": {
+     "paths": [
+      {
+       "path": "browse.php?c=M"
+      }
+     ],
+     "params": {
+      "search_field": "{keyword}",
+      "c": "M"
+     },
+     "imdbid_format": "imdb{imdbid_num}"
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    },
+    "category": {
+     "field": "search_field",
+     "delimiter": " 分类:",
+     "movie": [
+      {
+       "id": "电影DVDRip",
+       "cat": "Movies/SD"
+      },
+      {
+       "id": "电影720p",
+       "cat": "Movies/HD"
+      }
+     ],
+     "tv": [
+      {
+       "id": "欧美剧720p",
+       "cat": "TV/HD"
+      }
+     ]
+    }
+   },
+   "request": {
+    "keyword": "The Movie"
+   },
+   "expected": {
+    "can_search": true,
+    "url": "https://totheglory.im/browse.php?c=M&search_mode=0&search_area=0&page=0&notnewword=1&search_field=The+Movie+%E5%88%86%E7%B1%BB%3A%E7%94%B5%E5%BD%B1DVDRip+%E5%88%86%E7%B1%BB%3A%E7%94%B5%E5%BD%B1720p+%E5%88%86%E7%B1%BB%3A%E6%AC%A7%E7%BE%8E%E5%89%A7720p",
+    "result_offset": 0,
+    "requested_result_media_type": null,
+    "result_num": 100
+   }
+  },
+  {
+   "name": "ttg_cat_filter",
+   "indexer": {
+    "id": "ttg",
+    "name": "测试站点",
+    "domain": "https://totheglory.im/",
+    "search": {
+     "paths": [
+      {
+       "path": "browse.php?c=M"
+      }
+     ],
+     "params": {
+      "search_field": "{keyword}",
+      "c": "M"
+     },
+     "imdbid_format": "imdb{imdbid_num}"
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    },
+    "category": {
+     "field": "search_field",
+     "delimiter": " 分类:",
+     "movie": [
+      {
+       "id": "电影DVDRip",
+       "cat": "Movies/SD"
+      },
+      {
+       "id": "电影720p",
+       "cat": "Movies/HD"
+      }
+     ],
+     "tv": [
+      {
+       "id": "欧美剧720p",
+       "cat": "TV/HD"
+      }
+     ]
+    }
+   },
+   "request": {
+    "keyword": "The Movie",
+    "cat": "电影720p,欧美剧720p"
+   },
+   "expected": {
+    "can_search": true,
+    "url": "https://totheglory.im/browse.php?c=M&search_mode=0&search_area=0&page=0&notnewword=1&search_field=The+Movie+%E5%88%86%E7%B1%BB%3A%E7%94%B5%E5%BD%B1720p+%E5%88%86%E7%B1%BB%3A%E6%AC%A7%E7%BE%8E%E5%89%A7720p",
+    "result_offset": 0,
+    "requested_result_media_type": null,
+    "result_num": 100
+   }
+  },
+  {
+   "name": "nexus_category_movie",
+   "indexer": {
+    "id": "test",
+    "name": "测试站点",
+    "domain": "https://example.com/",
+    "search": {
+     "paths": [
+      {
+       "path": "torrents.php"
+      }
+     ],
+     "params": {
+      "search": "{keyword}"
+     }
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    },
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": 404
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 403
+      }
+     ]
+    }
+   },
+   "request": {
+    "keyword": "M",
+    "mtype": "movie"
+   },
+   "expected": {
+    "can_search": true,
+    "url": "https://example.com/torrents.php?search_mode=0&search_area=0&page=0&notnewword=1&search=M&cat401=1&cat404=1",
+    "result_offset": 0,
+    "requested_result_media_type": null,
+    "result_num": 100
+   }
+  },
+  {
+   "name": "nexus_category_tv",
+   "indexer": {
+    "id": "test",
+    "name": "测试站点",
+    "domain": "https://example.com/",
+    "search": {
+     "paths": [
+      {
+       "path": "torrents.php"
+      }
+     ],
+     "params": {
+      "search": "{keyword}"
+     }
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    },
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": 404
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 403
+      }
+     ]
+    }
+   },
+   "request": {
+    "keyword": "M",
+    "mtype": "tv"
+   },
+   "expected": {
+    "can_search": true,
+    "url": "https://example.com/torrents.php?search_mode=0&search_area=0&page=0&notnewword=1&search=M&cat402=1&cat403=1",
+    "result_offset": 0,
+    "requested_result_media_type": null,
+    "result_num": 100
+   }
+  },
+  {
+   "name": "nexus_category_all",
+   "indexer": {
+    "id": "test",
+    "name": "测试站点",
+    "domain": "https://example.com/",
+    "search": {
+     "paths": [
+      {
+       "path": "torrents.php"
+      }
+     ],
+     "params": {
+      "search": "{keyword}"
+     }
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    },
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": 404
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 403
+      }
+     ]
+    }
+   },
+   "request": {
+    "keyword": "M"
+   },
+   "expected": {
+    "can_search": true,
+    "url": "https://example.com/torrents.php?search_mode=0&search_area=0&page=0&notnewword=1&search=M&cat401=1&cat404=1&cat402=1&cat403=1",
+    "result_offset": 0,
+    "requested_result_media_type": null,
+    "result_num": 100
+   }
+  },
+  {
+   "name": "nexus_category_unknown",
+   "indexer": {
+    "id": "test",
+    "name": "测试站点",
+    "domain": "https://example.com/",
+    "search": {
+     "paths": [
+      {
+       "path": "torrents.php"
+      }
+     ],
+     "params": {
+      "search": "{keyword}"
+     }
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    },
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": 404
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 403
+      }
+     ]
+    }
+   },
+   "request": {
+    "keyword": "M",
+    "mtype": "unknown"
+   },
+   "expected": {
+    "can_search": true,
+    "url": "https://example.com/torrents.php?search_mode=0&search_area=0&page=0&notnewword=1&search=M&cat401=1&cat404=1&cat402=1&cat403=1",
+    "result_offset": 0,
+    "requested_result_media_type": null,
+    "result_num": 100
+   }
+  },
+  {
+   "name": "nexus_category_cat_filter",
+   "indexer": {
+    "id": "test",
+    "name": "测试站点",
+    "domain": "https://example.com/",
+    "search": {
+     "paths": [
+      {
+       "path": "torrents.php"
+      }
+     ],
+     "params": {
+      "search": "{keyword}"
+     }
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    },
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": 404
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 403
+      }
+     ]
+    }
+   },
+   "request": {
+    "keyword": "M",
+    "cat": "402,404"
+   },
+   "expected": {
+    "can_search": true,
+    "url": "https://example.com/torrents.php?search_mode=0&search_area=0&page=0&notnewword=1&search=M&cat404=1&cat402=1",
+    "result_offset": 0,
+    "requested_result_media_type": null,
+    "result_num": 100
+   }
+  },
+  {
+   "name": "typed_path_fallback_all",
+   "indexer": {
+    "id": "test",
+    "name": "测试站点",
+    "domain": "https://example.com/",
+    "search": {
+     "paths": [
+      {
+       "path": "torrents.php",
+       "type": "all"
+      },
+      {
+       "path": "special.php",
+       "type": "tv"
+      }
+     ],
+     "params": {
+      "search": "{keyword}"
+     }
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    }
+   },
+   "request": {
+    "keyword": "电影",
+    "mtype": "movie"
+   },
+   "expected": {
+    "can_search": true,
+    "url": "https://example.com/torrents.php?search_mode=0&search_area=0&page=0&notnewword=1&search=%E7%94%B5%E5%BD%B1",
+    "result_offset": 0,
+    "requested_result_media_type": null,
+    "result_num": 100
+   }
+  },
+  {
+   "name": "typed_path_tv",
+   "indexer": {
+    "id": "test",
+    "name": "测试站点",
+    "domain": "https://example.com/",
+    "search": {
+     "paths": [
+      {
+       "path": "torrents.php",
+       "type": "all"
+      },
+      {
+       "path": "special.php",
+       "type": "tv"
+      }
+     ],
+     "params": {
+      "search": "{keyword}"
+     }
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    }
+   },
+   "request": {
+    "keyword": "剧",
+    "mtype": "tv"
+   },
+   "expected": {
+    "can_search": true,
+    "url": "https://example.com/special.php?search_mode=0&search_area=0&page=0&notnewword=1&search=%E5%89%A7",
+    "result_offset": 0,
+    "requested_result_media_type": null,
+    "result_num": 100
+   }
+  },
+  {
+   "name": "ipt_movie_path",
+   "indexer": {
+    "id": "test",
+    "name": "测试站点",
+    "domain": "https://iptorrents.com/",
+    "search": {
+     "paths": [
+      {
+       "path": "t?q={keyword}",
+       "type": "all"
+      },
+      {
+       "path": "t?72&q={keyword}",
+       "type": "movie"
+      },
+      {
+       "path": "t?73&q={keyword}",
+       "type": "tv"
+      }
+     ]
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    },
+    "category": {
+     "movie": [
+      {
+       "id": 72,
+       "cat": "Movies"
+      }
+     ],
+     "tv": [
+      {
+       "id": 73,
+       "cat": "TV"
+      }
+     ]
+    }
+   },
+   "request": {
+    "keyword": "Movie 2026",
+    "mtype": "movie"
+   },
+   "expected": {
+    "can_search": true,
+    "url": "https://iptorrents.com/t?72&q=Movie%202026",
+    "result_offset": 0,
+    "requested_result_media_type": null,
+    "result_num": 100
+   }
+  },
+  {
+   "name": "ipt_tv_path",
+   "indexer": {
+    "id": "test",
+    "name": "测试站点",
+    "domain": "https://iptorrents.com/",
+    "search": {
+     "paths": [
+      {
+       "path": "t?q={keyword}",
+       "type": "all"
+      },
+      {
+       "path": "t?72&q={keyword}",
+       "type": "movie"
+      },
+      {
+       "path": "t?73&q={keyword}",
+       "type": "tv"
+      }
+     ]
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    },
+    "category": {
+     "movie": [
+      {
+       "id": 72,
+       "cat": "Movies"
+      }
+     ],
+     "tv": [
+      {
+       "id": 73,
+       "cat": "TV"
+      }
+     ]
+    }
+   },
+   "request": {
+    "keyword": "Series S01",
+    "mtype": "tv"
+   },
+   "expected": {
+    "can_search": true,
+    "url": "https://iptorrents.com/t?73&q=Series%20S01",
+    "result_offset": 0,
+    "requested_result_media_type": null,
+    "result_num": 100
+   }
+  },
+  {
+   "name": "ipt_all_path_page",
+   "indexer": {
+    "id": "test",
+    "name": "测试站点",
+    "domain": "https://iptorrents.com/",
+    "search": {
+     "paths": [
+      {
+       "path": "t?q={keyword}",
+       "type": "all"
+      },
+      {
+       "path": "t?72&q={keyword}",
+       "type": "movie"
+      },
+      {
+       "path": "t?73&q={keyword}",
+       "type": "tv"
+      }
+     ]
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    },
+    "category": {
+     "movie": [
+      {
+       "id": 72,
+       "cat": "Movies"
+      }
+     ],
+     "tv": [
+      {
+       "id": 73,
+       "cat": "TV"
+      }
+     ]
+    }
+   },
+   "request": {
+    "keyword": "a/b?c",
+    "page": 2
+   },
+   "expected": {
+    "can_search": true,
+    "url": "https://iptorrents.com/t?q=a/b%3Fc",
+    "result_offset": 200,
+    "requested_result_media_type": null,
+    "result_num": 100
+   }
+  },
+  {
+   "name": "browse_typed_tv",
+   "indexer": {
+    "id": "hhanclub",
+    "name": "测试站点",
+    "domain": "https://hhanclub.net/",
+    "search": {
+     "paths": [
+      {
+       "path": "torrents.php",
+       "type": "all"
+      },
+      {
+       "path": "special.php",
+       "type": "tv"
+      }
+     ],
+     "params": {
+      "search": "{keyword}"
+     }
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    }
+   },
+   "request": {
+    "mtype": "tv"
+   },
+   "expected": {
+    "can_search": true,
+    "url": "https://hhanclub.net/special.php",
+    "result_offset": 0,
+    "requested_result_media_type": null,
+    "result_num": 100
+   }
+  },
+  {
+   "name": "browse_default",
+   "indexer": {
+    "id": "test",
+    "name": "测试站点",
+    "domain": "https://example.com/",
+    "search": {
+     "paths": [
+      {
+       "path": "torrents.php",
+       "type": "all"
+      },
+      {
+       "path": "special.php",
+       "type": "tv"
+      }
+     ],
+     "params": {
+      "search": "{keyword}"
+     }
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    }
+   },
+   "request": {},
+   "expected": {
+    "can_search": true,
+    "url": "https://example.com/torrents.php",
+    "result_offset": 0,
+    "requested_result_media_type": null,
+    "result_num": 100
+   }
+  },
+  {
+   "name": "browse_config_overridden_by_type",
+   "indexer": {
+    "id": "test",
+    "name": "测试站点",
+    "domain": "https://example.com/",
+    "search": {
+     "paths": [
+      {
+       "path": "torrents.php",
+       "type": "all"
+      },
+      {
+       "path": "tv.php",
+       "type": "tv"
+      }
+     ],
+     "params": {
+      "search": "{keyword}"
+     }
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    },
+    "browse": {
+     "path": "browse.php"
+    }
+   },
+   "request": {
+    "mtype": "tv"
+   },
+   "expected": {
+    "can_search": true,
+    "url": "https://example.com/tv.php",
+    "result_offset": 0,
+    "requested_result_media_type": null,
+    "result_num": 100
+   }
+  },
+  {
+   "name": "browse_config_path",
+   "indexer": {
+    "id": "test",
+    "name": "测试站点",
+    "domain": "https://example.com/",
+    "search": {
+     "paths": [
+      {
+       "path": "torrents.php",
+       "type": "all"
+      },
+      {
+       "path": "tv.php",
+       "type": "tv"
+      }
+     ],
+     "params": {
+      "search": "{keyword}"
+     }
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    },
+    "browse": {
+     "path": "browse.php"
+    }
+   },
+   "request": {},
+   "expected": {
+    "can_search": true,
+    "url": "https://example.com/browse.php",
+    "result_offset": 0,
+    "requested_result_media_type": null,
+    "result_num": 100
+   }
+  },
+  {
+   "name": "browse_page_existing_query",
+   "indexer": {
+    "id": "test",
+    "name": "测试站点",
+    "domain": "https://example.com/",
+    "search": {
+     "paths": [
+      {
+       "path": "torrents.php?action=advanced&searchstr={keyword}"
+      }
+     ]
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    }
+   },
+   "request": {
+    "page": 1
+   },
+   "expected": {
+    "can_search": true,
+    "url": "https://example.com/torrents.php?action=advanced&searchstr=&page=1",
+    "result_offset": 0,
+    "requested_result_media_type": null,
+    "result_num": 100
+   }
+  },
+  {
+   "name": "browse_page_plain_path",
+   "indexer": {
+    "id": "test",
+    "name": "测试站点",
+    "domain": "https://example.com/",
+    "search": {
+     "paths": [
+      {
+       "path": "torrents.php"
+      }
+     ],
+     "params": {
+      "search": "{keyword}"
+     }
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    }
+   },
+   "request": {
+    "page": 3
+   },
+   "expected": {
+    "can_search": true,
+    "url": "https://example.com/torrents.php?page=3",
+    "result_offset": 0,
+    "requested_result_media_type": null,
+    "result_num": 100
+   }
+  },
+  {
+   "name": "browse_page_placeholder",
+   "indexer": {
+    "id": "test",
+    "name": "测试站点",
+    "domain": "https://example.com/",
+    "search": {
+     "paths": [
+      {
+       "path": "list/{page}?q={keyword}"
+      }
+     ]
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    }
+   },
+   "request": {
+    "page": 4
+   },
+   "expected": {
+    "can_search": true,
+    "url": "https://example.com/list/4?q=",
+    "result_offset": 0,
+    "requested_result_media_type": null,
+    "result_num": 100
+   }
+  },
+  {
+   "name": "browse_start_offset",
+   "indexer": {
+    "id": "test",
+    "name": "测试站点",
+    "domain": "https://example.com/",
+    "search": {
+     "paths": [
+      {
+       "path": "torrents.php"
+      }
+     ],
+     "params": {
+      "search": "{keyword}"
+     }
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    },
+    "browse": {
+     "path": "Home/Classic/{page}",
+     "start": 1
+    }
+   },
+   "request": {
+    "page": 2
+   },
+   "expected": {
+    "can_search": true,
+    "url": "https://example.com/Home/Classic/3",
+    "result_offset": 0,
+    "requested_result_media_type": null,
+    "result_num": 100
+   }
+  },
+  {
+   "name": "browse_list_override_fields",
+   "indexer": {
+    "id": "test",
+    "name": "测试站点",
+    "domain": "https://example.com/",
+    "search": {
+     "paths": [
+      {
+       "path": "torrents.php"
+      }
+     ],
+     "params": {
+      "search": "{keyword}"
+     }
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    },
+    "browse": {
+     "path": "latest.php",
+     "list": {
+      "selector": "div.latest"
+     },
+     "fields": {
+      "title": {
+       "selector": "a"
+      }
+     }
+    }
+   },
+   "request": {},
+   "expected": {
+    "can_search": true,
+    "url": "https://example.com/latest.php",
+    "result_offset": 0,
+    "requested_result_media_type": null,
+    "result_num": 100
+   }
+  },
+  {
+   "name": "category_param_repeated",
+   "indexer": {
+    "id": "test",
+    "name": "测试站点",
+    "domain": "https://example.com/",
+    "search": {
+     "paths": [
+      {
+       "path": "forum.php?mod=torrents&cat=1"
+      }
+     ],
+     "params": {
+      "search": "{keyword}"
+     }
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    },
+    "category": {
+     "movie": [
+      {
+       "id": 20,
+       "value": 1,
+       "param": "cat_1_18",
+       "cat": "Movies"
+      },
+      {
+       "id": 21,
+       "value": 1,
+       "param": "cat_1_18",
+       "cat": "Movies"
+      }
+     ]
+    }
+   },
+   "request": {
+    "keyword": "Movie",
+    "mtype": "movie"
+   },
+   "expected": {
+    "can_search": true,
+    "url": "https://example.com/forum.php?mod=torrents&cat=1&search_mode=0&search_area=0&page=0&notnewword=1&search=Movie&cat_1_18=1&cat_1_18=1",
+    "result_offset": 0,
+    "requested_result_media_type": null,
+    "result_num": 100
+   }
+  },
+  {
+   "name": "category_param_global",
+   "indexer": {
+    "id": "test",
+    "name": "测试站点",
+    "domain": "https://example.com/",
+    "search": {
+     "paths": [
+      {
+       "path": "torrents.php"
+      }
+     ],
+     "params": {
+      "search": "{keyword}"
+     }
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    },
+    "category": {
+     "param": "cat[]",
+     "movie": [
+      {
+       "id": 1
+      },
+      {
+       "id": 2
+      }
+     ],
+     "tv": [
+      {
+       "id": 3
+      }
+     ]
+    }
+   },
+   "request": {
+    "keyword": "Movie"
+   },
+   "expected": {
+    "can_search": true,
+    "url": "https://example.com/torrents.php?search_mode=0&search_area=0&page=0&notnewword=1&search=Movie&cat%5B%5D=1&cat%5B%5D=2&cat%5B%5D=3",
+    "result_offset": 0,
+    "requested_result_media_type": null,
+    "result_num": 100
+   }
+  },
+  {
+   "name": "category_item_params",
+   "indexer": {
+    "id": "test",
+    "name": "测试站点",
+    "domain": "https://example.com/",
+    "search": {
+     "paths": [
+      {
+       "path": "torrents.php"
+      }
+     ],
+     "params": {
+      "search": "{keyword}"
+     }
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    },
+    "category": {
+     "movie": [
+      {
+       "id": 5,
+       "params": {
+        "mode": "movie_only",
+        "incldead": 0
+       }
+      }
+     ]
+    }
+   },
+   "request": {
+    "keyword": "Movie",
+    "mtype": "movie"
+   },
+   "expected": {
+    "can_search": true,
+    "url": "https://example.com/torrents.php?search_mode=0&search_area=0&page=0&notnewword=1&search=Movie&cat5=1&mode=movie_only&incldead=0",
+    "result_offset": 0,
+    "requested_result_media_type": null,
+    "result_num": 100
+   }
+  },
+  {
+   "name": "batch_keywords_delimiter",
+   "indexer": {
+    "id": "test",
+    "name": "测试站点",
+    "domain": "https://example.com/",
+    "search": {
+     "paths": [
+      {
+       "path": "torrents.php"
+      }
+     ],
+     "params": {
+      "search": "{keyword}"
+     }
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    },
+    "batch": {
+     "delimiter": " | ",
+     "space_replace": "_"
+    }
+   },
+   "request": {
+    "keyword": [
+     "Movie One",
+     "Movie Two"
+    ]
+   },
+   "expected": {
+    "can_search": true,
+    "url": "https://example.com/torrents.php?search_mode=1&search_area=0&page=0&notnewword=1&search=Movie_One+%7C+Movie_Two",
+    "result_offset": 0,
+    "requested_result_media_type": null,
+    "result_num": 100
+   }
+  },
+  {
+   "name": "batch_keywords_without_batch",
+   "indexer": {
+    "id": "test",
+    "name": "测试站点",
+    "domain": "https://example.com/",
+    "search": {
+     "paths": [
+      {
+       "path": "torrents.php"
+      }
+     ],
+     "params": {
+      "search": "{keyword}"
+     }
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    }
+   },
+   "request": {
+    "keyword": [
+     "Movie One",
+     "Two"
+    ]
+   },
+   "expected": {
+    "can_search": true,
+    "url": "https://example.com/torrents.php?search_mode=1&search_area=0&page=0&notnewword=1&search=Movie+One+Two",
+    "result_offset": 0,
+    "requested_result_media_type": null,
+    "result_num": 100
+   }
+  },
+  {
+   "name": "params_format_page_placeholder",
+   "indexer": {
+    "id": "test",
+    "name": "测试站点",
+    "domain": "https://example.com/",
+    "search": {
+     "paths": [
+      {
+       "path": "search.php"
+      }
+     ],
+     "params": {
+      "q": "{keyword}",
+      "extra": "kw:{keyword}"
+     }
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    }
+   },
+   "request": {
+    "keyword": "a b",
+    "page": 5
+   },
+   "expected": {
+    "can_search": true,
+    "url": "https://example.com/search.php?search_mode=0&search_area=0&page=5&notnewword=1&q=a+b&extra=kw%3Aa+b",
+    "result_offset": 0,
+    "requested_result_media_type": null,
+    "result_num": 100
+   }
+  },
+  {
+   "name": "params_override_defaults",
+   "indexer": {
+    "id": "test",
+    "name": "测试站点",
+    "domain": "https://example.com/",
+    "search": {
+     "paths": [
+      {
+       "path": "torrents.php?existing=1&page=9"
+      }
+     ],
+     "params": {
+      "search": "{keyword}",
+      "notnewword": 0,
+      "search_mode": 2
+     }
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    }
+   },
+   "request": {
+    "keyword": "x",
+    "page": 1
+   },
+   "expected": {
+    "can_search": true,
+    "url": "https://example.com/torrents.php?existing=1&page=1&search_mode=2&search_area=0&notnewword=0&search=x",
+    "result_offset": 0,
+    "requested_result_media_type": null,
+    "result_num": 100
+   }
+  },
+  {
+   "name": "requested_media_type_typed_path",
+   "indexer": {
+    "id": "test",
+    "name": "测试站点",
+    "domain": "https://example.com/",
+    "search": {
+     "paths": [
+      {
+       "path": "torrents.php",
+       "type": "all"
+      },
+      {
+       "path": "movie.php",
+       "type": "movie"
+      }
+     ],
+     "params": {
+      "search": "{keyword}"
+     },
+     "result_media_type": "requested"
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    }
+   },
+   "request": {
+    "keyword": "x",
+    "mtype": "movie"
+   },
+   "expected": {
+    "can_search": true,
+    "url": "https://example.com/movie.php?search_mode=0&search_area=0&page=0&notnewword=1&search=x",
+    "result_offset": 0,
+    "requested_result_media_type": "电影",
+    "result_num": 100
+   }
+  },
+  {
+   "name": "requested_media_type_category",
+   "indexer": {
+    "id": "test",
+    "name": "测试站点",
+    "domain": "https://example.com/",
+    "search": {
+     "paths": [
+      {
+       "path": "torrents.php"
+      }
+     ],
+     "params": {
+      "search": "{keyword}"
+     },
+     "result_media_type": "requested"
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    },
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": 404
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 403
+      }
+     ]
+    }
+   },
+   "request": {
+    "keyword": "x",
+    "mtype": "tv"
+   },
+   "expected": {
+    "can_search": true,
+    "url": "https://example.com/torrents.php?search_mode=0&search_area=0&page=0&notnewword=1&search=x&cat402=1&cat403=1",
+    "result_offset": 0,
+    "requested_result_media_type": "电视剧",
+    "result_num": 100
+   }
+  },
+  {
+   "name": "requested_media_type_no_filter",
+   "indexer": {
+    "id": "test",
+    "name": "测试站点",
+    "domain": "https://example.com/",
+    "search": {
+     "paths": [
+      {
+       "path": "torrents.php"
+      }
+     ],
+     "params": {
+      "search": "{keyword}"
+     },
+     "result_media_type": "requested"
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    }
+   },
+   "request": {
+    "keyword": "x",
+    "mtype": "tv"
+   },
+   "expected": {
+    "can_search": true,
+    "url": "https://example.com/torrents.php?search_mode=0&search_area=0&page=0&notnewword=1&search=x",
+    "result_offset": 0,
+    "requested_result_media_type": null,
+    "result_num": 100
+   }
+  },
+  {
+   "name": "site_media_type_mismatch",
+   "indexer": {
+    "id": "test",
+    "name": "测试站点",
+    "domain": "https://example.com/",
+    "search": {
+     "paths": [
+      {
+       "path": "torrents.php"
+      }
+     ],
+     "params": {
+      "search": "{keyword}"
+     }
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    },
+    "media_type": "movie"
+   },
+   "request": {
+    "keyword": "x",
+    "mtype": "tv"
+   },
+   "expected": {
+    "can_search": false,
+    "url": "https://example.com/torrents.php?search_mode=0&search_area=0&page=0&notnewword=1&search=x",
+    "result_offset": 0,
+    "requested_result_media_type": null,
+    "result_num": 100
+   }
+  },
+  {
+   "name": "site_media_type_match",
+   "indexer": {
+    "id": "test",
+    "name": "测试站点",
+    "domain": "https://example.com/",
+    "search": {
+     "paths": [
+      {
+       "path": "torrents.php"
+      }
+     ],
+     "params": {
+      "search": "{keyword}"
+     }
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    },
+    "media_type": "Movie "
+   },
+   "request": {
+    "keyword": "x",
+    "mtype": "movie"
+   },
+   "expected": {
+    "can_search": true,
+    "url": "https://example.com/torrents.php?search_mode=0&search_area=0&page=0&notnewword=1&search=x",
+    "result_offset": 0,
+    "requested_result_media_type": null,
+    "result_num": 100
+   }
+  },
+  {
+   "name": "no_domain",
+   "indexer": {
+    "id": "test",
+    "name": "测试站点",
+    "domain": null,
+    "search": {
+     "paths": [
+      {
+       "path": "torrents.php"
+      }
+     ],
+     "params": {
+      "search": "{keyword}"
+     }
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    }
+   },
+   "request": {
+    "keyword": "x"
+   },
+   "expected": {
+    "can_search": false,
+    "url": "torrents.php?search_mode=0&search_area=0&page=0&notnewword=1&search=x",
+    "result_offset": 0,
+    "requested_result_media_type": null,
+    "result_num": 100
+   }
+  },
+  {
+   "name": "no_search",
+   "indexer": {
+    "id": "test",
+    "name": "测试站点",
+    "domain": "https://example.com/",
+    "search": null,
+    "torrents": {
+     "list": {},
+     "fields": {}
+    }
+   },
+   "request": {
+    "keyword": "x"
+   },
+   "expected": {
+    "can_search": false,
+    "url": "https://example.com/",
+    "result_offset": 0,
+    "requested_result_media_type": null,
+    "result_num": 100
+   }
+  },
+  {
+   "name": "domain_without_slash",
+   "indexer": {
+    "id": "test",
+    "name": "测试站点",
+    "domain": "https://noslash.example",
+    "search": {
+     "paths": [
+      {
+       "path": "torrents.php"
+      }
+     ],
+     "params": {
+      "search": "{keyword}"
+     }
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    }
+   },
+   "request": {
+    "keyword": "x"
+   },
+   "expected": {
+    "can_search": true,
+    "url": "https://noslash.example/torrents.php?search_mode=0&search_area=0&page=0&notnewword=1&search=x",
+    "result_offset": 0,
+    "requested_result_media_type": null,
+    "result_num": 100
+   }
+  },
+  {
+   "name": "path_keyword_quote",
+   "indexer": {
+    "id": "test",
+    "name": "测试站点",
+    "domain": "https://example.com/",
+    "search": {
+     "paths": [
+      {
+       "path": "s/{keyword}/"
+      }
+     ]
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    }
+   },
+   "request": {
+    "keyword": "名字 a+b/c~d"
+   },
+   "expected": {
+    "can_search": true,
+    "url": "https://example.com/s/%E5%90%8D%E5%AD%97%20a%2Bb/c~d/",
+    "result_offset": 0,
+    "requested_result_media_type": null,
+    "result_num": 100
+   }
+  },
+  {
+   "name": "path_unpaged_offset",
+   "indexer": {
+    "id": "test",
+    "name": "测试站点",
+    "domain": "https://example.com/",
+    "search": {
+     "paths": [
+      {
+       "path": "s?q={keyword}"
+      }
+     ]
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    },
+    "result_num": 40
+   },
+   "request": {
+    "keyword": "x",
+    "page": 3
+   },
+   "expected": {
+    "can_search": true,
+    "url": "https://example.com/s?q=x",
+    "result_offset": 120,
+    "requested_result_media_type": null,
+    "result_num": 40
+   }
+  },
+  {
+   "name": "path_absolute_leading_slash",
+   "indexer": {
+    "id": "test",
+    "name": "测试站点",
+    "domain": "https://example.com/",
+    "search": {
+     "paths": [
+      {
+       "path": "/api/search"
+      }
+     ],
+     "params": {
+      "q": "{keyword}"
+     }
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    }
+   },
+   "request": {
+    "keyword": "x"
+   },
+   "expected": {
+    "can_search": true,
+    "url": "https://example.com/api/search?search_mode=0&search_area=0&page=0&notnewword=1&q=x",
+    "result_offset": 0,
+    "requested_result_media_type": null,
+    "result_num": 100
+   }
+  },
+  {
+   "name": "path_unknown_placeholder",
+   "indexer": {
+    "id": "test",
+    "name": "测试站点",
+    "domain": "https://example.com/",
+    "search": {
+     "paths": [
+      {
+       "path": "s?q={keyword}&u={user}"
+      }
+     ]
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    }
+   },
+   "request": {
+    "keyword": "x"
+   },
+   "expected": {
+    "can_search": true,
+    "error": "KeyError"
+   }
+  },
+  {
+   "name": "path_escaped_braces",
+   "indexer": {
+    "id": "test",
+    "name": "测试站点",
+    "domain": "https://example.com/",
+    "search": {
+     "paths": [
+      {
+       "path": "s?q={keyword}&j={{x}}"
+      }
+     ]
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    }
+   },
+   "request": {
+    "keyword": "x"
+   },
+   "expected": {
+    "can_search": true,
+    "url": "https://example.com/s?q=x&j={x}",
+    "result_offset": 0,
+    "requested_result_media_type": null,
+    "result_num": 100
+   }
+  },
+  {
+   "name": "params_unknown_placeholder",
+   "indexer": {
+    "id": "test",
+    "name": "测试站点",
+    "domain": "https://example.com/",
+    "search": {
+     "paths": [
+      {
+       "path": "s.php"
+      }
+     ],
+     "params": {
+      "q": "{keyword}",
+      "p": "{page}"
+     }
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    }
+   },
+   "request": {
+    "keyword": "x"
+   },
+   "expected": {
+    "can_search": true,
+    "error": "KeyError"
+   }
+  },
+  {
+   "name": "multi_path_no_all",
+   "indexer": {
+    "id": "test",
+    "name": "测试站点",
+    "domain": "https://example.com/",
+    "search": {
+     "paths": [
+      {
+       "path": "movie.php",
+       "type": "movie"
+      },
+      {
+       "path": "tv.php",
+       "type": "tv"
+      }
+     ],
+     "params": {
+      "search": "{keyword}"
+     }
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    }
+   },
+   "request": {
+    "keyword": "x"
+   },
+   "expected": {
+    "can_search": true,
+    "url": "https://example.com/?search_mode=0&search_area=0&page=0&notnewword=1&search=x",
+    "result_offset": 0,
+    "requested_result_media_type": null,
+    "result_num": 100
+   }
+  },
+  {
+   "name": "empty_paths",
+   "indexer": {
+    "id": "test",
+    "name": "测试站点",
+    "domain": "https://example.com/",
+    "search": {
+     "paths": [],
+     "params": {
+      "search": "{keyword}"
+     }
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    }
+   },
+   "request": {
+    "keyword": "x"
+   },
+   "expected": {
+    "can_search": true,
+    "url": "https://example.com/?search_mode=0&search_area=0&page=0&notnewword=1&search=x",
+    "result_offset": 0,
+    "requested_result_media_type": null,
+    "result_num": 100
+   }
+  },
+  {
+   "name": "string_result_num",
+   "indexer": {
+    "id": "test",
+    "name": "测试站点",
+    "domain": "https://example.com/",
+    "search": {
+     "paths": [
+      {
+       "path": "s?q={keyword}"
+      }
+     ]
+    },
+    "torrents": {
+     "list": {},
+     "fields": {}
+    },
+    "result_num": "25"
+   },
+   "request": {
+    "keyword": "x",
+    "page": 1
+   },
+   "expected": {
+    "can_search": true,
+    "url": "https://example.com/s?q=x",
+    "result_offset": 25,
+    "requested_result_media_type": null,
+    "result_num": 25
+   }
+  }
+ ],
+ "meta": {
+  "generator": "scripts/export_indexer_spider_contract.py",
+  "git": {
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e",
+   "dirty": false
+  },
+  "python": "3.15.3",
+  "moviepilot_rust": "0.3.16",
+  "schema_version": 1,
+  "corpus": "indexer_spider/search",
+  "counts": {
+   "cases": 53
+  }
+ }
+}

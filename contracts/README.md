@@ -11,7 +11,7 @@ Rust 版的验收基准：接口、识别与过滤结果、数据库结构都要
 `scripts/export_zhconv_contract.py`、`recognition/` 由本仓 `scripts/export_recognition_contract.py`、`storage/` 由本仓
 `scripts/export_storage_contract.py`、`naming/` 由本仓 `scripts/export_naming_contract.py`、`classification/` 由本仓
 `scripts/export_classification_contract.py`、`scraping/` 由本仓 `scripts/export_scraping_contract.py`、`history/` 由本仓
-`scripts/export_history_contract.py`、`transfer/` 由本仓 `scripts/export_transfer_planning_contract.py`、`transfer_execution/` 由本仓 `scripts/export_transfer_execution_contract.py`、`monitor/` 由本仓 `scripts/export_monitor_contract.py`、`transfer_followup/` 由本仓 `scripts/export_transfer_followup_contract.py`、`transfer_workflow/` 由本仓 `scripts/export_transfer_workflow_contract.py`、`transfer_api/` 由本仓 `scripts/export_transfer_api_contract.py`、`torrent/` 由本仓 `scripts/export_torrent_contract.py`、`download_records/` 由本仓 `scripts/export_download_records_contract.py`、`download_tasks/` 由本仓 `scripts/export_download_tasks_contract.py`、`download_submit/` 由本仓 `scripts/export_download_submit_contract.py`、`download_add/` 由本仓 `scripts/export_download_add_contract.py`、`download_pending/` 由本仓 `scripts/export_download_pending_contract.py`、`download_batch/` 由本仓 `scripts/export_download_batch_contract.py`、`download_transfer/` 由本仓 `scripts/export_download_transfer_contract.py`、`site/` 由本仓 `scripts/export_site_contract.py` 在 Python 仓环境中运行生成，
+`scripts/export_history_contract.py`、`transfer/` 由本仓 `scripts/export_transfer_planning_contract.py`、`transfer_execution/` 由本仓 `scripts/export_transfer_execution_contract.py`、`monitor/` 由本仓 `scripts/export_monitor_contract.py`、`transfer_followup/` 由本仓 `scripts/export_transfer_followup_contract.py`、`transfer_workflow/` 由本仓 `scripts/export_transfer_workflow_contract.py`、`transfer_api/` 由本仓 `scripts/export_transfer_api_contract.py`、`torrent/` 由本仓 `scripts/export_torrent_contract.py`、`download_records/` 由本仓 `scripts/export_download_records_contract.py`、`download_tasks/` 由本仓 `scripts/export_download_tasks_contract.py`、`download_submit/` 由本仓 `scripts/export_download_submit_contract.py`、`download_add/` 由本仓 `scripts/export_download_add_contract.py`、`download_pending/` 由本仓 `scripts/export_download_pending_contract.py`、`download_batch/` 由本仓 `scripts/export_download_batch_contract.py`、`download_transfer/` 由本仓 `scripts/export_download_transfer_contract.py`、`site/` 由本仓 `scripts/export_site_contract.py`、`indexer_spider/` 由本仓 `scripts/export_indexer_spider_contract.py` 在 Python 仓环境中运行生成，
 其余由 Python 仓的 `scripts/rewrite/` 生成。
 Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目录内的 JSON 必须来自同一提交（`scripts/check_contracts.py` 校验）。
 
@@ -120,6 +120,9 @@ Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目
 | `emby/units.json` | `format_emby_item`（30）、`from_provider_ids`（15）、`is_compatible`（10）、`emby_episode_numbers`（14）、`emby_query_params`（7）、`emby_latest_watch_state`（10）、`standardize_base_url`（7）、`MediaServerConf` 校验（17） | 同上 | 4a7a361 |
 | `torrent/rules.json` | 种子获取与解析纯规则（工单 #53）：17 个种子样本的 `get_fileinfo_from_torrent_content`、`download_hashes`（v1/v2/混合、截断、尾随垃圾、HTML、磁力）与 `is_magnet_link`，磁力文本哈希 8、`resource_identity` 12、`is_expiring_download_url` 8、`rate_limit_cooldown` 14、`torrent_rate_limit_error` 11、首次下载确认页识别与表单解析 14、`resolve_site_user_agent` 8、`_credential_origin` 14、换票缓存键 `_indirect_torrent_cache_key` 5；`app/domain/torrent.py` 的 `episode_selection_for_context` 8、`select_torrent_files` 12、`select_episode_files` 5、`ConfirmedSelection` 读取 16 与记录 5、`decide_existing_task` 14、`confirmed_target_files` 6 | 本仓 `export_torrent_contract.py` | 4a7a361 |
 | `torrent/download.json` | 真实 `TorrentHelper.download_torrent` 驱动脚本化的模拟站点（`pt.example`、`cdn.example`）38 个场景：磁力地址、缓存命中与损坏、代理、同来源/跨来源重定向（凭据与 Referer 移除）、重定向到磁力、缺目标/环路/非法目标/内嵌账号/超过上限、正文磁力、JSON 与 429 限流、空内容、404 记忆无效地址、瞬时失败与传输错误重试（退避 1、2 秒）、签名地址不重试、HTML 重试后记为无效、首次下载确认页（提交、303 跳转、跨来源 307 拒绝、无表单与提交后的各种失败）、站点冷却；记录每个请求（方法、地址、Cookie、UA、Referer、是否代理、表单）、站点额度、限流记录、退避、无效地址、缓存写入与结果 | 同上 | 4a7a361 |
+| `indexer_spider/search.json` | 通用站点爬虫 `SiteSpider` 的搜索与浏览地址（工单 #62）：53 组站点配置与请求（关键词、批量与分隔符、IMDb 搜索区域与 `imdbid_format`、NexusPHP `catN`、TTG 分类字段、重复 `cat[]` 参数与分类项附加参数、媒体类型专用路径与回退、浏览路径与起始页、翻页拼接、路径占位符与转义、未知占位符报错、站点媒体类型冲突、无域名或无搜索配置）；记录能否搜索、地址、本地分页偏移、单页数量与按请求类型标注 | 本仓 `export_indexer_spider_contract.py` | 5e9c74d |
+| `indexer_spider/parse.json` | `SiteSpider.parse` 在合成站点配置与 HTML/RSS 样本上的结果（47 组）：NexusPHP 通用模板整页（促销倍率、H&R、标签、分类、发生时间单元格、相对时间不入发布时间）、上游 moviepilot-rust 测试样例、过滤器与模板、登录与权限提示页、XML 声明、无服务端页码的本地分页窗口、RSS；每组同时记录生产路径（Rust 扩展 0.3.16，编译不了配置时回退 PyQuery，`backend` 标明）与纯 Python 回退的结果，其中 9 组用了 jQuery 伪类、生产路径走 PyQuery | 同上 | 5e9c74d |
+| `indexer_spider/hdwing.json` | HDWinG 促销补全的纯函数：CSRF 令牌 5、Turnstile 门控 5、占位符 3、促销片段净化 11、接口载荷 7、回填 3；`_describe_unusable_response` 6 | 同上 | 5e9c74d |
 
 每个 JSON 文件自带元数据（openapi.json 在 `x-moviepilot-export`，其余在 `meta`）：生成脚本、git sha、Python 版本和关键依赖版本，不含时间戳，键稳定排序；同一提交重复导出逐字节一致。字段说明见各文件的 `fields`/`meta_fields`/`result_fields` 和 Python 仓 `docs/development-setup.md` §6.4。
 
@@ -129,6 +132,7 @@ c67684a 与 00a69a6 之间只加了结构基线脚本、一个清理迁移和 `M
 
 - **识别**：以 `results.production` 为准（生产环境用 moviepilot-rust 扩展，Python 回退只作参照）。两后端在 `test_calls` 有 27 例、`custom_words` 有 1 例分歧（带括号的动画电影类型、个别英文名、EAC3 5.1 音频、AVC-8bit 视频编码、`{[...;s=0]}` 识别词的总季数等），Rust 版要按生产结果实现；`semantic_mocks` 标记的 3 例换了 anitopy 替身，不参与比对。
 - **过滤**：Python 回退（pyparsing）把整体加括号的层级（如 `(1080P)`）误判为未知规则，生产后端结果正确；`rule_parse` 中 4 例规整后的语义分歧都属于这种情况。只配 tmdb 条件的规则在没有媒体信息时会匹配所有样本，两后端一致，按现状保留。
+- **通用站点解析**（`indexer_spider/`）：以 `expected`（生产路径）为准，`python` 只作参照。扩展路径（`backend = rust`）逐字段严格比较；扩展编译不了的配置（jQuery 伪类）生产走 PyQuery，Rust 版的选择器按 PyQuery 语义求值（下标、`tbody` 与 `.text()` 换行），字段取值规则沿用扩展，比较时去掉值为 `None` 的字段、数字按浮点比较，目前没有未登记的差异。两后端本身就有分歧（扩展省略空字段、倍率为浮点、`contents` 下标按折叠后的文本取等），Rust 版跟扩展。日期文本相对当前时间的过滤器（`date_en_elapsed_parse`、`now`）不进契约，只在单元测试里验证格式。
 - **SSE**：实际 6 个端点（计划原写 8 个），见 `routes.json` 的 `summary`。
 - **结构**：`baseline.sql` 不含数据，回放后的库 `alembic_version` 为空；Rust 版全新安装时另写 `alembic_version` 和初始数据，接管规则见根目录 README「数据库接管」（#25）。所有者可用 `schema_baseline.py dump --against baseline.sql` 在生产库副本上自查。
 
@@ -328,6 +332,13 @@ c67684a 与 00a69a6 之间只加了结构基线脚本、一个清理迁移和 `M
 ```bash
 /path/to/MoviePilot/.venv/bin/python scripts/export_torrent_contract.py \
   --python-repo /path/to/MoviePilot --output-dir contracts/torrent
+```
+
+通用站点解析契约（同上；只读 Python 仓，按文件加载索引包，不执行依赖闭源资源包的包初始化，不连数据库与网络；需要安装 `moviepilot-rust`）：
+
+```bash
+/path/to/MoviePilot/.venv/bin/python scripts/export_indexer_spider_contract.py \
+  --python-repo /path/to/MoviePilot --output-dir contracts/indexer_spider
 ```
 
 资源排序与种子纯规则契约（同上；在临时 `CONFIG_DIR` 与固定本地时钟下运行，不连数据库与网络）：
