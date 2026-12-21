@@ -4,16 +4,20 @@
 //! - `/system/setting/public/{key}`：普通用户可读的少量配置，存储只公开 `id`、`name`、`type`；
 //! - `/system/module-catalog`、`/system/module-settings`、`/system/modulelist`：宿主模块目录，启用
 //!   状态按 Python `should_run_host_module`、`should_expose_host_module_option` 由配置推导；
-//! - `/system/update/status`：站点资源更新状态（Rust 版没有资源包更新服务，`updates` 为空）；
+//! - `/system/update/{status,check,download,install}`：站点资源包的更新状态、立即检查（可刷新已下载未安装的旧包）、
+//!   后台下载与确认安装（工单 #63，见 `mp-resource`）；站点资源服务未启动（没有配置辅助进程的解释器）时，
+//!   状态只回显自动更新开关、`updates` 为空，下载与安装提示“当前运行环境不支持升级操作！”；
 //! - `/system/message`：系统消息 SSE（Rust 版暂无消息来源，只发心跳）。
 
 use std::time::Duration;
 
 use axum::body::Body;
+use axum::body::Bytes;
 use axum::extract::{Path, State};
+use axum::http::HeaderMap;
 use axum::http::{HeaderValue, Method, StatusCode, header};
 use axum::response::Response;
-use axum::routing::get;
+use axum::routing::{get, post};
 use mp_auth::service::AuthService;
 use mp_config::{FIELDS, Settings};
 use serde_json::{Map, Value, json};
@@ -25,6 +29,7 @@ use crate::registry::{Guard, Route, route};
 use crate::response::{self, ApiError};
 
 /// 登记的路由。
+#[allow(clippy::too_many_lines)]
 pub fn routes() -> Vec<Route> {
     const TOKEN: &[Param] = &[Param::required_str("token")];
     const ROLE: &[Param] = &[Param::str("role")];
@@ -100,6 +105,27 @@ pub fn routes() -> Vec<Route> {
             Guard::Superuser,
             &[],
             get(update_status),
+        ),
+        route(
+            Method::POST,
+            "/system/update/check",
+            Guard::Superuser,
+            &[],
+            post(update_check),
+        ),
+        route(
+            Method::POST,
+            "/system/update/download",
+            Guard::Superuser,
+            &[],
+            post(update_download),
+        ),
+        route(
+            Method::POST,
+            "/system/update/install",
+            Guard::Superuser,
+            &[],
+            post(update_install),
         ),
         route(
             Method::GET,
@@ -524,14 +550,99 @@ async fn module_list(State(state): State<AppState>) -> Result<Response, ApiError
     Ok(response::ok(json!({ "modules": modules })))
 }
 
-/// `GET /system/update/status`：没有资源包更新服务，只回显自动更新开关。
+/// `GET /system/update/status`：站点资源包的后台检查、下载或待安装状态。
 async fn update_status(State(state): State<AppState>) -> Result<Response, ApiError> {
+    if let Some(manager) = state
+        .site_resources()
+        .and_then(mp_resource::SiteResources::update_manager)
+    {
+        return Ok(response::ok(manager.status().await));
+    }
     let service = state.auth()?;
     let auto_update =
         setting_json(&service.settings(), "AUTO_UPDATE_RESOURCE").unwrap_or(Value::Null);
     Ok(response::ok(
-        json!({ "auto_update_resource": auto_update, "updates": [] }),
+        json!({ "auto_update_resource": auto_update == Value::Bool(true), "updates": [] }),
     ))
+}
+
+/// `POST /system/update/check`：立即检查，可刷新已下载但尚未安装的旧资源包。
+async fn update_check(State(state): State<AppState>) -> Result<Response, ApiError> {
+    let Some(manager) = state
+        .site_resources()
+        .and_then(mp_resource::SiteResources::update_manager)
+    else {
+        return update_status(State(state)).await;
+    };
+    manager.check(true).await;
+    Ok(response::ok(manager.status().await))
+}
+
+/// 可省略的请求体 `{"target": "resources"}`（`SiteResourceUpdateRequest`）。
+fn update_target(headers: &HeaderMap, body: &[u8]) -> Result<(), ApiError> {
+    if body.is_empty() || body == b"null" {
+        return Ok(());
+    }
+    let mut fields =
+        response::Fields::parse_json_body(body, crate::routes::history::content_type(headers));
+    if fields.body_ok() {
+        match fields.raw("target") {
+            None => {}
+            Some(Value::String(target)) if target == "resources" => {}
+            Some(_) => fields.issues.push(response::ValidationIssue::new(
+                &["body", "target"],
+                "Input should be 'resources'",
+                "literal_error",
+            )),
+        }
+    }
+    fields.finish()
+}
+
+/// `POST /system/update/download`：后台下载并校验最新资源包，立即返回状态。
+async fn update_download(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Result<Response, ApiError> {
+    update_target(&headers, &body)?;
+    let Some(manager) = state
+        .site_resources()
+        .and_then(mp_resource::SiteResources::update_manager)
+    else {
+        return Ok(response::fail("当前运行环境不支持升级操作！"));
+    };
+    manager.start_download().await;
+    let status = manager.status().await;
+    let error = status["updates"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .find_map(|item| {
+            item["error"]
+                .as_str()
+                .filter(|e| !e.is_empty())
+                .map(str::to_owned)
+        });
+    Ok(response::reply(
+        error.is_none(),
+        error.as_deref().unwrap_or(""),
+        status,
+    ))
+}
+
+/// `POST /system/update/install`：确认安装；Rust 版在后台自检新资源包、替换资源目录并重启站点资源辅助进程。
+async fn update_install(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Result<Response, ApiError> {
+    update_target(&headers, &body)?;
+    let Some(resources) = state.site_resources() else {
+        return Ok(response::fail("当前运行环境不支持升级操作！"));
+    };
+    let (success, message) = resources.install().await;
+    Ok(response::reply(success, &message, Value::Null))
 }
 
 /// `GET /system/message`：SSE，每 3 秒一次空心跳（与 Python 无积压消息时相同）。

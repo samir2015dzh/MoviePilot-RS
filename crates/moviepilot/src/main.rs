@@ -3,6 +3,7 @@
 //! 子命令 `moviepilot fsworker` 是文件系统操作代理的子进程端（见 `mp-fsworker`），
 //! 只用标准输入输出逐行交换 JSON，不初始化日志与异步运行时。
 
+mod site_resources;
 mod transfer_runtime;
 
 use std::ffi::OsStr;
@@ -222,6 +223,7 @@ fn main() -> ExitCode {
     }
 }
 
+#[allow(clippy::too_many_lines)] // 组合根：按启动顺序逐项组装
 async fn run() -> Result<(), Box<dyn std::error::Error>> {
     // 与 Python 版相同：环境变量、app.env、secrets 目录，并在加载时检查遗留的 DB_TYPE。
     let settings = mp_config::Settings::load()?;
@@ -281,12 +283,20 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     )));
     state.set_recognizer(Arc::new(mp_api::recognize::ChainRecognizer::new(chain)));
     // 认证服务与配置回写共用同一份配置（首次初始化会写 SUPERUSER、API_TOKEN）。
-    let auth = mp_auth::service::AuthService::new(db.clone(), Arc::new(RwLock::new(settings)));
+    // 认证等级取站点资源服务的缓存（服务稍后就绪，之前为 1）。
+    let resources_cell: site_resources::ResourcesCell = Arc::default();
+    let auth = mp_auth::service::AuthService::new(db.clone(), Arc::new(RwLock::new(settings)))
+        .with_auth_level(site_resources::auth_level(&resources_cell));
     auth.backfill_superuser().await?;
     let settings_handle = Arc::clone(auth.settings_handle());
     let auth = Arc::new(auth);
     state.set_auth(auth.clone());
     let downloader = assemble_downloader(&db, &settings_handle, &state, &auth).await?;
+    // 站点资源服务（#63）：闭源资源包辅助进程、用户认证与资源包更新。
+    let resources = site_resources::assemble(&db, &settings_handle, &resources_cell).await;
+    if let Some(resources) = &resources {
+        state.set_site_resources(resources.clone());
+    }
 
     // 运行时基础：事件总线、Outbox 恢复与定时服务。Outbox 派发器只认领有处理器的主题：目前登记
     // 整理结果父主题（`transfer.*`，展开事件处理器子投递与失败 webhook）、`webhook.delivery`（#48）
@@ -306,14 +316,20 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     assemble_submitter(&state, &auth, &bus, &clock).await?;
     let scheduler = Scheduler::new(scheduler_config, clock, ProgressStore::new());
     scheduler.set_event_bus(Some(bus.clone()));
-    let jobs = [
+    let mut jobs = vec![
         outbox.catalog_entry(),
         transfer_job_entry(state.clone(), tokio::runtime::Handle::current()),
         scheduler_job_entry(downloader, tmdb_cache),
     ];
-    scheduler.add_catalog(Arc::new(move |_config| jobs.to_vec()));
+    let auto_update = settings_handle
+        .read()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .auto_update_resource;
+    jobs.extend(site_resources::jobs(resources.as_ref(), auto_update));
+    scheduler.add_catalog(Arc::new(move |_config| jobs.clone()));
     scheduler.init().await?;
     state.set_scheduler(scheduler.clone());
+    site_resources::schedule_first_check(resources.as_ref(), auto_update, &scheduler);
     // 本地存储：磁盘操作经 `moviepilot fsworker` 子进程执行（`FS_PROXY_ENABLED` 关闭时直接访问），
     // 配置随设置热更新读取；整理进度写入定时服务的进度存储。
     let storage = Arc::new(local_storage(&settings_handle, scheduler.progress_store())?);
@@ -337,6 +353,9 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
         info!("Outbox 后台派发未在 {OUTBOX_STOP_TIMEOUT:?} 内结束，剩余消息留待下次启动恢复");
     }
     bus.stop().await;
+    if let Some(resources) = resources {
+        resources.shutdown().await;
+    }
     storage.fs().close().await;
     db.close().await;
     Ok(())

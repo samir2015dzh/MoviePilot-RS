@@ -1843,12 +1843,15 @@ dependencies = [
  "mp-monitor",
  "mp-outbox",
  "mp-recognize",
+ "mp-resource",
  "mp-runtime",
+ "mp-sitebridge",
  "mp-storage",
  "mp-transfer-flow",
  "mp-transfer-followup",
  "rustix",
  "serde_json",
+ "sqlx",
  "tokio",
  "tracing",
 ]
@@ -1877,8 +1880,10 @@ dependencies = [
  "mp-naming",
  "mp-outbox",
  "mp-recognize",
+ "mp-resource",
  "mp-runtime",
  "mp-site",
+ "mp-sitebridge",
  "mp-storage",
  "mp-torrent",
  "mp-transfer",
@@ -2279,6 +2284,26 @@ dependencies = [
  "thiserror",
  "tokio",
  "tokio-rustls",
+ "tracing",
+]
+
+[[package]]
+name = "mp-resource"
+version = "0.1.0"
+dependencies = [
+ "hex",
+ "jiff",
+ "mp-config",
+ "mp-http",
+ "mp-runtime",
+ "mp-site",
+ "mp-sitebridge",
+ "regex",
+ "reqwest",
+ "serde_json",
+ "sha2 0.11.3",
+ "sqlx",
+ "tokio",
  "tracing",
 ]
 
