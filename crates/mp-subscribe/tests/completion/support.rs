@@ -273,7 +273,7 @@ impl SubscriptionDownloads for Downloads {
     }
 }
 
-fn policy(raw: &Value) -> Policy {
+pub fn policy(raw: &Value) -> Policy {
     let mut policy = mp_classify::vocabulary::default_policy();
     policy.revision = raw["revision"].as_i64().unwrap();
     let categories = raw["categories"].as_array().unwrap().iter();

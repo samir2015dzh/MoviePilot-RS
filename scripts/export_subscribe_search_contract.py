@@ -624,7 +624,7 @@ def flow_scenarios() -> list[dict[str, Any]]:  # noqa: PLR0915
                  replies={"1:0:长夜": last(ep(1), ep(1, version=2), ep(2, version=2), ep(3, version=2)), "2:0": last()}, **done),
         scenario("默认站点与规则组", [film(sites="[]")], [manual], config={"RssSites": [2], "SubscribeFilterRuleGroups": ["清晰度"], "UserFilterRuleGroups": search.RULE_GROUPS},
                  replies={"1:0": last(search.GOOD), "2:0": last(search.UHD, {**search.LOW, "site": 2})}, batches=[take(0)]),
-        scenario("订阅自己的站点", [film(sites="[1]")], [manual], config={"RssSites": [2]}, **star, batches=[take(0)]),
+        scenario("订阅自己的站点", [film(sites="[1]")], [manual], config={"RssSites": [1, 2]}, **star, batches=[take(0)]),
         scenario("电影按编号搜索", [film(search_imdbid=1)], [manual], replies={"1:0": last(r(1, "Whatever.2020", None, media_source="imdb", media_id="tt0000101")), "2:0": last()},
                  batches=[take(0)]),
         scenario("电影洗版", [film(best_version=1, current_priority=90)], [manual], config={"BestVersionFilterRuleGroups": ["清晰度"], "UserFilterRuleGroups": search.RULE_GROUPS},
@@ -715,6 +715,9 @@ def child_flow(payload: dict[str, Any]) -> dict[str, Any]:  # noqa: C901, PLR091
 
     logger = SimpleNamespace(debug=lambda *_a, **_k: None, info=log("info"), scoped_info=log("info"), warning=log("warning"), error=log("error"))
     module.logger = searchtask.logger = runtime.scan.logger = runtime.provider.logger = logger
+    # 元数据模块的其余日志在新增与检查的契约里已比较，这里只取缺集未知的提醒
+    metadata.logger = SimpleNamespace(**{**vars(logger), "info": lambda *_a, **_k: None, "error": lambda *_a, **_k: None,
+                                         "warning": lambda message, *_a, **_k: log("warning")(message) if "本轮跳过搜索" in message else None})
 
     media_chain = module.MediaChain
 
@@ -749,6 +752,8 @@ def child_flow(payload: dict[str, Any]) -> dict[str, Any]:  # noqa: C901, PLR091
     for loaded in (module, sys.modules["app.chain.subscribe.completion"], sys.modules["app.chain.subscribe.policy"], sys.modules["app.chain.subscribe.query"]):
         loaded.DownloadChain = FakeDownloadChain
     chain.reconcile_pending_downloads = FakeDownloadChain().reconcile_pending_downloads
+    # 新增契约的替身按字符串键取配置，这里与搜索一样读数据库
+    sys.modules["app.chain.subscribe.query"].get_configured_system_config = module.get_configured_system_config
 
     def snapshot() -> dict[str, Any]:
         tables = {**execution._tables(harness.engine), **base._tables(harness.engine)}  # noqa: SLF001
