@@ -2,9 +2,9 @@
 //!
 //! 每个场景跑两遍：一遍各轮从本实现写的检查点恢复，另一遍每轮都从 Python 写的检查点恢复。
 
-mod support;
 #[path = "../../mp-search/tests/support/mod.rs"]
 mod stage;
+mod support;
 
 use std::collections::BTreeSet;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -301,7 +301,8 @@ async fn scans_match_python() {
                 let (got, next) = run_round(step, checkpoint.as_deref(), now).await;
                 checkpoint = next;
                 for (field, want) in want.as_object().unwrap() {
-                    let label = format!("{name} 第 {at} 轮（Python 检查点 {resume_python}）{field}");
+                    let label =
+                        format!("{name} 第 {at} 轮（Python 检查点 {resume_python}）{field}");
                     match field.as_str() {
                         "restart" | "legacy_contract" => {}
                         "calls" => diff.eq(&label, &calls(want), &calls(&got[field])),
@@ -377,7 +378,8 @@ async fn damaged_checkpoints_restart_the_search() {
 #[tokio::test]
 async fn addresses_in_site_errors_are_not_kept() {
     let error = "请求 https://s1.example.org/rss?passkey=topsecret 失败";
-    let failed = json!({"items": [], "attempted": true, "outcome": "error", "error": error, "raw_count": 0});
+    let failed =
+        json!({"items": [], "attempted": true, "outcome": "error", "error": error, "raw_count": 0});
     let mut step = json!({
         "media": {"type": "电影", "title": "星海旅人", "year": "2024", "media_source": "themoviedb", "media_id": "101", "names": ["Star Voyager"]},
         "sites": [{"id": 1, "name": "站点1"}, {"id": 2, "name": "站点2"}],
@@ -398,7 +400,9 @@ async fn addresses_in_site_errors_are_not_kept() {
     step["slice_after"] = json!(2);
     let (out, _) = run_round(&step, None, 1_767_322_800).await;
     assert!(
-        out["logs"].to_string().contains("最近一次错误：请求 <地址>"),
+        out["logs"]
+            .to_string()
+            .contains("最近一次错误：请求 <地址>"),
         "{}",
         out["logs"]
     );
