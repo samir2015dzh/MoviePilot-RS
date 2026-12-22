@@ -1,5 +1,6 @@
 //! 业务路由（路径相对 `API_V1_STR`），每个模块用 [`crate::registry::route`] 登记。
 
+pub mod api_docs;
 pub mod auth;
 pub mod authorization;
 pub mod classification;
@@ -55,6 +56,7 @@ use crate::registry::{Route, RouteSpec};
 #[must_use]
 pub fn all() -> Vec<Route> {
     [
+        api_docs::routes(),
         auth::routes(),
         login::routes(),
         mfa::routes(),
