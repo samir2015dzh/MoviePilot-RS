@@ -360,10 +360,12 @@ impl AppState {
 
     /// 消息服务；尚未注入时为 503。
     pub fn messages(&self) -> Result<&MessageService, ApiError> {
-        self.messenger
-            .get()
-            .map(Messenger::service)
-            .ok_or_else(ApiError::not_ready)
+        self.messenger.get().map(Messenger::service).ok_or_else(|| {
+            ApiError::new(
+                axum::http::StatusCode::SERVICE_UNAVAILABLE,
+                "消息服务尚未启动",
+            )
+        })
     }
 
     /// 下载与订阅的通知端口；尚未注入消息服务时只写日志。

@@ -11,7 +11,8 @@ use mp_runtime::event::{EventHandler, EventType, HandlerError};
 use mp_site_access::SiteMessage;
 use mp_transfer_flow::downloader::{CleanupMessenger, CleanupNotice};
 use mp_transfer_followup::TransferMessenger;
-use mp_transfer_followup::notifications::FailureMessage;
+use mp_transfer_followup::followup::SuccessDelivery;
+use mp_transfer_followup::notifications::{FailureMessage, SuccessMessage};
 use platform::{Platform, Sent};
 use serde_json::{Value, json};
 
@@ -206,6 +207,50 @@ async fn handler_errors_are_shown_on_the_page() {
         shown["text"].as_str().unwrap().contains("模拟失败"),
         "{shown}"
     );
+    f.messenger.service().stop().await;
+    f.bus.stop().await;
+}
+
+/// 整理成功按默认模板渲染，正文、图片与历史页入口都到达渠道；媒体信息无效时只记日志。
+#[tokio::test(flavor = "multi_thread")]
+async fn organize_success_is_rendered_and_sent() {
+    let f = Fixture::new("message_success").await;
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../contracts/message/units.json"
+    );
+    let contract: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+    let cases = contract["renders"].as_array().unwrap();
+    let case = cases
+        .iter()
+        .find(|case| case["name"] == "default_organizeSuccess_tv")
+        .unwrap();
+    save(&f.auth, "NotificationTemplates", &case["templates"]).await;
+    let object = |name: &str| case["context"][name].as_object().unwrap().clone();
+    let delivery = |mediainfo| SuccessDelivery {
+        message: SuccessMessage {
+            file_list_new: vec!["/library/a.mkv".into()],
+            file_count: 3,
+            total_size: 5_368_709_120,
+            season_episode: Some("S02 E03".into()),
+            episodes_info: Some(case["context"]["episodes"].clone()),
+            username: Some("nobody".into()),
+            buttons: None,
+        },
+        meta: object("meta"),
+        mediainfo,
+        transferinfo: Value::Object(object("transfer")),
+    };
+    f.messenger.post_success(delivery(object("media"))).await;
+    f.expect("共3个文件").await;
+    let expected = case["result"]["title"].as_str().unwrap().to_owned();
+    assert_eq!(f.history().await, [("整理入库".to_owned(), Some(expected))]);
+
+    f.messenger
+        .post_success(delivery(serde_json::Map::new()))
+        .await;
+    assert_eq!(f.sent().await, []);
+    assert_eq!(f.history().await.len(), 1);
     f.messenger.service().stop().await;
     f.bus.stop().await;
 }

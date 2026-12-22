@@ -21,7 +21,7 @@ use mp_message::service::clawbot_store;
 use mp_message::{Message, MessageDeps, MessageService, RenderContext};
 use mp_notify::clawbot::bot::cache_key;
 use mp_notify::config::ClientDeps;
-use mp_notify::image::DirectImageFetcher;
+use mp_notify::image::ImageFetcher;
 use mp_notify::telegram::client::TelegramDeps;
 use mp_notify::telegram::format::NoticeMarkdown;
 use mp_runtime::clock::ManualClock;
@@ -35,6 +35,15 @@ const SETTLE: Duration = Duration::from_secs(20);
 const DOWNLOAD: &str = "资源下载";
 
 static LOGS: Mutex<Vec<String>> = Mutex::new(Vec::new());
+
+/// 这里的消息都不带图片。
+struct NoImages;
+
+impl ImageFetcher for NoImages {
+    fn fetch_image<'a>(&'a self, _url: &'a str) -> BoxFuture<'a, Option<Vec<u8>>> {
+        Box::pin(async { None })
+    }
+}
 
 /// 进程级日志层：记录全部日志文本。
 struct Capture;
@@ -90,10 +99,7 @@ fn service(pool: &PgPool, clock: &Arc<ManualClock>, temp: &std::path::Path) -> M
             env: support::env(),
             clawbot_store: clawbot_store(temp),
             telegram: TelegramDeps {
-                images: Arc::new(DirectImageFetcher {
-                    proxy: None,
-                    trust_env: false,
-                }),
+                images: Arc::new(NoImages),
                 markdown: Arc::new(NoticeMarkdown),
                 forwarder: None,
             },

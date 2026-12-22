@@ -590,7 +590,13 @@ impl Harness {
             Arc::new(RwLock::new(settings)),
         ));
         let state = AppState::new(Arc::new(Health::default()), "/api/v1");
-        state.set_auth(service);
+        state.set_auth(Arc::clone(&service));
+        // 全新安装没有配置通知渠道，消息服务不会联网。
+        let clock = Arc::new(mp_runtime::clock::SystemClock);
+        let messages = mp_api::messaging::compose(&state, &service, None, clock)
+            .await
+            .unwrap_or_else(|error| panic!("{}", error.message));
+        state.set_messages(&service, messages);
         state.set_sites_api(Arc::new(StubSites));
         // 站点请求一律由替身应答，不访问网络。
         state.set_site_access(Arc::new(fakes::access(
