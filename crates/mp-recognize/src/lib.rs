@@ -119,7 +119,7 @@ pub use hooks::{
 pub use mapping::{MappingKind, MediaMapping, MediaMappingPort, MediaMappingQuery};
 pub use media_info::MediaInfo;
 pub use projection::{ProjectionContext, ProjectionError};
-pub use search::{PersonGroup, SearchSources};
+pub use search::{PersonGroup, SearchSources, search_meta};
 pub use share::{ShareClient, ShareConfig, ShareParams};
 pub use tmdb::{RecognizeArgs, TmdbRecognizer};
 pub use tmdb_cache::{TmdbCache, TmdbCacheConfig};

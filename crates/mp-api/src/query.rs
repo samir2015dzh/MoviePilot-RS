@@ -383,6 +383,12 @@ impl Query {
             .collect()
     }
 
+    /// 全部原始参数，按出现顺序。
+    #[must_use]
+    pub fn pairs(&self) -> &[(String, String)] {
+        &self.raw
+    }
+
     /// 原始值（同名取最后一个）。
     #[must_use]
     pub fn last(&self, name: &str) -> Option<&str> {

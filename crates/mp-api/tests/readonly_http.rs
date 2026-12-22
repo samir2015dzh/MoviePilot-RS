@@ -319,7 +319,10 @@ fn registered_routes_match_python_contract() {
                 problems.push(format!("{id}: 参数 {} 必填性不一致", param.name));
             }
             let schema = non_null_schema(&python["schema"]);
-            let ok = kind_matches(param.kind, schema);
+            // `str | int` 的参数按文本读取，取值与 Python 相同。
+            let union = python["schema"]["anyOf"].as_array();
+            let text = union.is_some_and(|kinds| kinds.contains(&json!({"type": "string"})));
+            let ok = kind_matches(param.kind, schema) || matches!(param.kind, Kind::Str) && text;
             if !ok {
                 problems.push(format!(
                     "{id}: 参数 {} 类型 {:?} 与 {schema}",
@@ -600,6 +603,10 @@ impl Harness {
             .await
             .unwrap_or_else(|error| panic!("{}", error.message));
         state.set_messages(&service, messages);
+        let bus = mp_runtime::event::EventBus::new();
+        let clock = Arc::new(mp_runtime::clock::SystemClock);
+        mp_api::interaction::compose(&state, &service, bus, clock)
+            .unwrap_or_else(|error| panic!("{}", error.message));
         state.set_sites_api(Arc::new(StubSites));
         // 站点请求一律由替身应答，不访问网络。
         state.set_site_access(Arc::new(fakes::access(

@@ -13,6 +13,7 @@
 
 use std::collections::HashMap;
 use std::future::Future;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
@@ -160,6 +161,8 @@ struct Inner {
     loops: Mutex<Vec<Loop>>,
     /// 重载与停止依次进行，避免同一渠道同时有两个循环。
     switching: tokio::sync::Mutex<bool>,
+    /// 已停止，不再受理回调。
+    stopped: AtomicBool,
 }
 
 /// 渠道消息的接收端；克隆共享同一实例。
@@ -205,6 +208,7 @@ impl Receiver {
                 offsets: Mutex::default(),
                 loops: Mutex::default(),
                 switching: tokio::sync::Mutex::new(false),
+                stopped: AtomicBool::new(false),
             }),
         }
     }
@@ -220,6 +224,9 @@ impl Receiver {
     /// `source` 是渠道实例名称；没有写明来源的报文无法确定用哪套凭据验证，不处理（同 Python）。
     #[must_use]
     pub fn accept(&self, source: Option<&str>, body: String, args: JsonMap) -> bool {
+        if self.inner.stopped.load(Ordering::Acquire) {
+            return false;
+        }
         let Some(source) = source.filter(|source| !source.is_empty()) else {
             tracing::info!("消息没有来源，未处理");
             return true;
@@ -345,6 +352,7 @@ impl Receiver {
 
     /// 停止接收：不再轮询，也不再受理回调；已开始的处理由 [`Self::drain`] 等待。
     pub async fn stop(&self) {
+        self.inner.stopped.store(true, Ordering::Release);
         let mut stopped = self.inner.switching.lock().await;
         *stopped = true;
         self.stop_loops().await;

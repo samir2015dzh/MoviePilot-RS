@@ -2,6 +2,7 @@
 //!
 //! 时刻由可推进的时钟给出，定时任务由用例手动启动。需要环境变量 `MOVIEPILOT_TEST_PG_URL`。
 
+mod chat;
 mod crash;
 mod exclusion;
 mod flow;
@@ -13,6 +14,8 @@ use std::sync::{Arc, RwLock};
 use std::time::Duration;
 
 use jiff::{SignedDuration, Timestamp};
+use mp_api::interaction::Interaction;
+use mp_api::media::MediaCatalog;
 use mp_api::recognize::{BoxFuture, MediaRecognizer, MetaQuery};
 use mp_api::search::SearchRuntime;
 use mp_api::subscriptions::SubscriptionRuntime;
@@ -23,14 +26,14 @@ use mp_downloader::Sleeper;
 use mp_downloader::qbittorrent::ClientDeps;
 use mp_meta::{MediaType, MetaInfo, ParseOptions};
 use mp_outbox::{OutboxDispatcher, OutboxRecovery, OutboxStore};
-use mp_recognize::MediaInfo;
+use mp_recognize::{MediaInfo, PersonGroup, SearchSources};
 use mp_resource::service::SitesApi;
 use mp_runtime::clock::{Clock, ManualClock};
 use mp_runtime::event::EventBus;
 use mp_runtime::progress::ProgressStore;
 use mp_runtime::scheduler::{Scheduler, SchedulerConfig};
 use mp_subscribe::chain::{MediaRequest, SubscriptionMedia};
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 use sqlx::postgres::{PgConnectOptions, PgPool, PgPoolOptions};
 use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
 
@@ -167,6 +170,56 @@ impl SubscriptionMedia for Library {
     }
 }
 
+impl MediaCatalog for Library {
+    fn search_medias<'a>(
+        &'a self,
+        title: &'a str,
+        _: SearchSources<'a>,
+    ) -> BoxFuture<'a, Result<Vec<MediaInfo>, String>> {
+        let found = by_name(title).into_iter().collect();
+        Box::pin(async { Ok(found) })
+    }
+
+    fn search_persons<'a>(
+        &'a self,
+        _: &'a str,
+        _: SearchSources<'a>,
+    ) -> BoxFuture<'a, Vec<PersonGroup>> {
+        Box::pin(async { Vec::new() })
+    }
+
+    fn search_collections<'a>(
+        &'a self,
+        _: &'a str,
+        _: SearchSources<'a>,
+    ) -> BoxFuture<'a, Vec<MediaInfo>> {
+        Box::pin(async { Vec::new() })
+    }
+
+    fn tmdb_seasons(&self, _: i64) -> BoxFuture<'_, Vec<Map<String, Value>>> {
+        Box::pin(async { Vec::new() })
+    }
+
+    fn tmdb_group_seasons<'a>(&'a self, _: &'a str) -> BoxFuture<'a, Vec<Value>> {
+        Box::pin(async { Vec::new() })
+    }
+
+    fn recognize<'a>(
+        &'a self,
+        source: &'a str,
+        id: &'a str,
+        _: MediaType,
+        _: bool,
+    ) -> BoxFuture<'a, Result<Option<MediaInfo>, String>> {
+        let found = by_id(source, id);
+        Box::pin(async { Ok(found) })
+    }
+
+    fn obtain_images<'a>(&'a self, _: &'a mut MediaInfo) -> BoxFuture<'a, ()> {
+        Box::pin(async {})
+    }
+}
+
 /// 站点的索引配置：首页与搜索是同一个页面。
 fn indexer(stand: &Stand) -> Value {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../contracts/rss/api.json");
@@ -282,6 +335,7 @@ struct App {
     scheduler: Scheduler,
     transfer: TransferRuntime,
     bus: EventBus,
+    interaction: Interaction,
     port: u16,
 }
 
@@ -308,6 +362,7 @@ impl App {
         let state = AppState::new(Arc::new(Health::default()), "/api/v1");
         state.set_auth(Arc::clone(&auth));
         state.set_recognizer(Arc::new(Library));
+        state.set_media_catalog(Arc::new(Library));
         let sites = FakeSites::default();
         let site = indexer(stand);
         let domain = mp_site::domain::site_domain(site["domain"].as_str()).unwrap();
@@ -374,6 +429,10 @@ impl App {
             .await
             .unwrap();
 
+        let interaction =
+            mp_api::interaction::compose(&state, &auth, bus.clone(), clock.clone()).unwrap();
+        interaction.reload(messenger.service()).await;
+
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let port = listener.local_addr().unwrap().port();
         let service = mp_api::router(state.clone())
@@ -386,6 +445,7 @@ impl App {
             scheduler,
             transfer,
             bus,
+            interaction,
             port,
         }
     }
@@ -393,6 +453,8 @@ impl App {
     /// 依次停止，同 `main.rs`。
     async fn stop(&self) {
         self.state.search_runtime().stop.stop();
+        self.interaction.receiver.stop().await;
+        assert!(self.interaction.drain(PATIENCE).await);
         self.scheduler.stop().await;
         self.transfer.stop().await;
         self.state.messages().unwrap().stop().await;

@@ -34,8 +34,8 @@ pub trait TransferActions: Send + Sync {
     ) -> BoxFuture<'_, Result<Option<String>, String>>;
     /// 把失败记录加入 AI 队列：是否已在队列里与说明；服务不可用时为 `None`。
     fn enqueue(&self, history_id: i64) -> BoxFuture<'_, Result<Option<(bool, String)>, String>>;
-    /// 整理历史页面的地址。
-    fn history_url(&self) -> String;
+    /// 整理历史页面的地址；没有配置外部地址时为 `None`。
+    fn history_url(&self) -> Option<String>;
 }
 
 const REDO_FORMAT: &str = "请输入正确的命令格式：/redo [id] 或 /redo [id] [media_source]|[media_id]|[类型]，[id] 为整理记录编号";
@@ -92,7 +92,7 @@ impl TransferInteraction {
     async fn report(&self, context: &Context, title: impl Into<String>, text: Option<String>) {
         let message = Message {
             text,
-            link: Some(self.actions.history_url()),
+            link: self.actions.history_url(),
             ..context.reply(title)
         };
         self.gateway.post(message).await;

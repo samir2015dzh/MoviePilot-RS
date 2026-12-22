@@ -38,6 +38,7 @@ pub mod transfer_manual;
 pub mod transfer_queue;
 pub mod transfer_review;
 pub mod user;
+pub mod webhook;
 
 use std::sync::OnceLock;
 
@@ -64,6 +65,7 @@ pub fn all() -> Vec<Route> {
         media::detail_routes(),
         storage::routes(),
         message::routes(),
+        webhook::routes(),
         rule::routes(),
         rule_write::routes(),
         transfer::routes(),

@@ -640,7 +640,184 @@ def child_dialogs(payload: dict[str, Any]) -> dict[str, Any]:  # noqa: C901, PLR
             "menu": command._Command__trigger_register_commands_event()[1] if hasattr(command, "_Command__trigger_register_commands_event") else None}  # noqa: SLF001
 
 
-CHILDREN = {"dialogs": child_dialogs}
+API_TOKEN = "test-api-key-0123456789"
+CORP = {"WECHAT_TOKEN": "tok", "WECHAT_ENCODING_AESKEY": "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG", "WECHAT_CORPID": "ww01"}
+USERS = {"admin": {"id": 1, "name": "admin", "is_superuser": True}, "user": {"id": 3, "name": "user", "is_superuser": False}}
+
+
+def notification_config(name: str, kind: str = "wechat", enabled: bool = True, **config: Any) -> dict[str, Any]:  # noqa: FBT001, FBT002
+    return {"name": name, "type": kind, "enabled": enabled, "config": {**CORP, **config}, "switchs": []}
+
+
+def api_requests(signed: dict[str, str]) -> list[dict[str, Any]]:
+    """接口请求；``signed`` 是企业微信签过名的回调参数。"""
+    from urllib.parse import urlencode  # noqa: PLC0415
+
+    def verify(name: str, config: list[dict[str, Any]], **params: str) -> dict[str, Any]:
+        query = urlencode({k: v for k, v in {"token": API_TOKEN, **signed, **params}.items() if v})
+        return {"name": name, "method": "GET", "path": "/message/", "query": query, "config": config}
+
+    def post(name: str, path: str, **request: Any) -> dict[str, Any]:
+        return {"name": name, "method": "POST", "path": path, **request}
+
+    token = f"token={API_TOKEN}"
+    form = "application/x-www-form-urlencoded"
+    event = json.dumps({"Event": "playback.start", "Item": {"Name": "甲"}}, ensure_ascii=False)
+    multipart = f'--b\r\nContent-Disposition: form-data; name="data"\r\n\r\n{event}\r\n--b--\r\n'
+    corp = notification_config("微信")
+    return [
+        verify("验证：全部参数正确", [corp]),
+        verify("验证：指定来源", [notification_config("另一个", WECHAT_TOKEN="x"), corp], source="微信"),
+        verify("验证：没有这个来源", [corp], source="别的"),
+        verify("验证：没有配置", []),
+        verify("验证：渠道停用", [notification_config("微信", enabled=False)]),
+        verify("验证：智能机器人模式", [notification_config("微信", WECHAT_MODE="bot")]),
+        verify("验证：其他类型的渠道", [notification_config("微信", kind="telegram")]),
+        verify("验证：签名不符", [corp], msg_signature="0" * 40),
+        verify("验证：密文损坏", [corp], echostr="AAAA"),
+        verify("验证：企业编号不符", [notification_config("微信", WECHAT_CORPID="ww02")]),
+        verify("验证：密钥无效", [notification_config("微信", WECHAT_ENCODING_AESKEY="short")]),
+        verify("验证：缺少参数", [corp], nonce=""),
+        verify("验证：缺少全部参数", [corp], **dict.fromkeys(signed, "")),
+        {"name": "验证：没有令牌", "method": "GET", "path": "/message/"},
+        post("消息：没有令牌", "/message/", content_type="application/json", body="{}"),
+        post("消息：令牌错误", "/message/", query="token=bad", content_type="application/json", body="{}"),
+        post("消息：JSON", "/message/", query=f"{token}&source=tg", content_type="application/json", body='{"message": {"text": "你好"}}'),
+        post("消息：没有来源", "/message/", query=token, content_type="application/json", body="{}"),
+        post("消息：表单", "/message/", query=f"{token}&source=slack", content_type=form, body="payload=%7B%7D&x=1"),
+        post("消息：空正文", "/message/", query=f"{token}&source=tg"),
+        post("网页：查询参数", "/message/web", query=urlencode({"text": "搜索 甲"}), user="admin"),
+        post("网页：普通用户", "/message/web", query=urlencode({"text": "搜索 甲"}), user="user"),
+        post("网页：没有文本", "/message/web", user="user"),
+        post("网页：JSON 文本", "/message/web", query="text=old", user="user", content_type="application/json", body='{"text": "订阅 乙"}'),
+        post("网页：JSON 没有文本", "/message/web", query="text=old", user="user", content_type="application/json", body='{"image": "data:image/png;base64,AA=="}'),
+        post("网页：JSON 文本为 null", "/message/web", query="text=old", user="user", content_type="application/json; charset=utf-8", body='{"text": null}'),
+        post("网页：图片列表", "/message/web", user="user", content_type="application/json", body='{"text": "看图", "images": ["a", "b"], "image": "c"}'),
+        post("网页：图片文本", "/message/web", user="user", content_type="application/json", body='{"text": "看图", "images": "a"}'),
+        post("网页：空图片", "/message/web", user="user", content_type="application/json", body='{"text": "看图", "images": [], "image": ""}'),
+        post("网页：JSON 无效", "/message/web", query="text=old", user="user", content_type="application/json", body="{"),
+        post("网页：JSON 不是对象", "/message/web", query="text=old", user="user", content_type="application/json", body="[1]"),
+        post("网页：其他正文", "/message/web", query="text=old", user="user", content_type="text/plain", body='{"text": "x"}'),
+        {"name": "命令：清单", "method": "GET", "path": "/message/commands", "user": "admin"},
+        {"name": "命令：清单分页", "method": "GET", "path": "/message/commands", "query": "page=2&count=3", "user": "admin"},
+        {"name": "命令：清单分页越界", "method": "GET", "path": "/message/commands", "query": "page=9&count=3", "user": "admin"},
+        {"name": "命令：清单页码无效", "method": "GET", "path": "/message/commands", "query": "page=x", "user": "admin"},
+        {"name": "命令：普通用户看清单", "method": "GET", "path": "/message/commands", "user": "user"},
+        *(post(f"命令：执行 {body}", "/message/commands/run", user="admin", content_type="application/json", body=body) for body in (
+            '{"command": "/version"}', '{"command": " version "}', '{"command": "/redo 7 themoviedb|1|电影"}', '{"command": "/none"}', '{"command": ""}',
+            '{"command": "  "}', '{"command": "/"}', "{}", '{"command": 1}', '{"command": null}', "[]", "null", "", "{")),
+        post("命令：普通用户执行", "/message/commands/run", user="user", content_type="application/json", body='{"command": "/version"}'),
+        {"name": "回调：GET 没有令牌", "method": "GET", "path": "/webhook/"},
+        {"name": "回调：GET", "method": "GET", "path": "/webhook/", "query": f"{token}&source=emby&Event=playback.start"},
+        post("回调：没有令牌", "/webhook/", content_type=form, body="data=1"),
+        post("回调：表单", "/webhook/", query=f"{token}&source=emby", content_type=form, body=urlencode({"data": event})),
+        post("回调：multipart", "/webhook/", query=token, content_type="multipart/form-data; boundary=b", body=multipart),
+        post("回调：JSON", "/webhook/", query=token, content_type="application/json", body=event),
+        post("回调：multipart 损坏", "/webhook/", query=token, content_type="multipart/form-data; boundary=b", body="broken"),
+        post("回调：空正文", "/webhook/", query=token),
+    ]
+
+
+def child_api(payload: dict[str, Any]) -> dict[str, Any]:  # noqa: PLR0915
+    """7 个接口的响应，以及交给消息链、媒体服务器回调链的内容（两条链是记录器）。"""
+    transfer._bootstrap(payload["python_repo"], {})  # noqa: SLF001
+    from types import SimpleNamespace  # noqa: PLC0415
+
+    from fastapi import Depends, FastAPI, HTTPException, Request  # noqa: PLC0415
+    from fastapi.exceptions import RequestValidationError  # noqa: PLC0415
+    from fastapi.testclient import TestClient  # noqa: PLC0415
+
+    from app import command as command_module  # noqa: PLC0415
+    from app import factory as app_factory  # noqa: PLC0415
+    from app.adapters.web.security import access  # noqa: PLC0415
+    from app.api.context import get_background_task_registry  # noqa: PLC0415
+    from app.api.dependencies import auth as auth_deps  # noqa: PLC0415
+    from app.api.endpoints import message as message_endpoint  # noqa: PLC0415
+    from app.api.endpoints import webhook as webhook_endpoint  # noqa: PLC0415
+    from app.api.response import ResponseAPIRoute  # noqa: PLC0415
+    from app.application import commands as commands_module  # noqa: PLC0415
+    from app.adapters.external import wechat as crypt_module  # noqa: PLC0415
+    from app.schemas.system import NotificationConf  # noqa: PLC0415
+
+    config_write = _load("export_config_write_contract")
+    calls: list[Any] = []
+
+    class Messages:
+        def process(self, body: bytes, form: Any, args: Any) -> None:
+            calls.append({"process": {"body": body.decode(), "source": args.get("source")}})
+
+        def handle_message(self, **kwargs: Any) -> None:
+            calls.append({"web": {**kwargs, "channel": kwargs["channel"].value}})
+
+    class Webhooks:
+        def message(self, body: bytes | None, form: Any, args: Any) -> None:  # noqa: ARG002
+            calls.append({"webhook": {"form": dict(form) if form else None, "args": {k: v for k, v in dict(args).items() if k != "token"}}})
+
+    class Tasks:
+        def create_sync(self, func: Any, *args: Any, owner: str) -> None:  # noqa: ARG002
+            func(*args)
+
+    message_endpoint.MessageChain = Messages  # type: ignore[attr-defined]
+    webhook_endpoint.WebhookChain = Webhooks  # type: ignore[attr-defined]
+    message_endpoint.resolve_background_task_registry = webhook_endpoint.resolve_background_task_registry = lambda registry: registry  # type: ignore[attr-defined]
+    configs: list[Any] = []
+    message_endpoint.get_notification_configs = lambda include_disabled=False: [c for c in configs if include_disabled or c.enabled]  # type: ignore[attr-defined]
+    access.get_runtime_setting = lambda _name: API_TOKEN  # type: ignore[attr-defined]
+    access.validate_api_credential_identity = lambda: None  # type: ignore[attr-defined]
+    for name in ("DownloadChain", "SiteChain", "SubscribeChain", "SystemChain", "TransferChain"):
+        getattr(command_module, name).__init__ = lambda self, *args, **kwargs: None  # noqa: ARG005
+    command_module.get_scheduler = lambda: None
+    command_module.get_plugin_manager = lambda: SimpleNamespace(get_plugin_commands=list)
+    command_module.Command.init_commands = lambda self, pid=None: None  # type: ignore[method-assign]  # noqa: ARG005
+    command = command_module.Command()
+    command.get_commands()
+    commands_module.register_command_class(lambda: command)
+    message_endpoint.eventmanager = SimpleNamespace(send_event=lambda etype, data: calls.append({"command": {"event": etype.name, **data}}))  # type: ignore[attr-defined]
+
+    def principal(request: Request) -> SimpleNamespace:
+        name = request.headers.get("x-contract-user")
+        if not name:
+            raise HTTPException(status_code=401, detail="未登录")
+        return SimpleNamespace(is_active=True, permissions={}, **USERS[name])
+
+    principal.__annotations__ = {"request": Request}
+    app = FastAPI()
+    app.add_exception_handler(HTTPException, app_factory.localized_http_exception_handler)
+    app.add_exception_handler(RequestValidationError, app_factory.localized_validation_exception_handler)
+    app.add_exception_handler(Exception, app_factory.localized_unhandled_exception_handler)
+    app.router.route_class = ResponseAPIRoute
+    app.include_router(message_endpoint.router, prefix="/api/v1/message")
+    app.include_router(webhook_endpoint.router, prefix="/api/v1/webhook")
+    assert Depends
+    app.dependency_overrides.update({auth_deps.get_current_user: principal, auth_deps.get_current_user_async: principal,
+                                     get_background_task_registry: Tasks})
+    client = TestClient(app, raise_server_exceptions=False)
+
+    crypt = crypt_module.WXBizMsgCrypt(sToken=CORP["WECHAT_TOKEN"], sEncodingAESKey=CORP["WECHAT_ENCODING_AESKEY"], sReceiveId=CORP["WECHAT_CORPID"])
+    crypt_module.Prpcrypt.get_random_str = staticmethod(lambda: b"0123456789abcdef")  # type: ignore[attr-defined]
+    _, echo = crypt_module.Prpcrypt(crypt.key).encrypt("echo-7788", CORP["WECHAT_CORPID"])
+    echo = echo.decode() if isinstance(echo, bytes) else echo
+    _, signature = crypt_module.SHA1.getSHA1(CORP["WECHAT_TOKEN"], "1700000000", "n1", echo)
+    signed = {"echostr": echo, "msg_signature": signature, "timestamp": "1700000000", "nonce": "n1"}
+
+    exchanges = []
+    for request in api_requests(signed):
+        configs[:] = [NotificationConf(**item) for item in request.get("config", [])]
+        calls.clear()
+        headers = {k: v for k, v in {"x-contract-user": request.get("user"), "content-type": request.get("content_type")}.items() if v}
+        url = "/api/v1" + request["path"] + ("?" + request["query"] if "query" in request else "")
+        response = client.request(request["method"], url, headers=headers, content=request["body"].encode() if "body" in request else None)
+        kind = response.headers.get("content-type", "")
+        result = {"json": config_write._clean_all(response.json())} if "json" in kind else {"text": response.text}  # noqa: SLF001
+        listed = {k: v for k, v in response.headers.items() if k.startswith("x-")}
+        exchanges.append({"request": request, "status": response.status_code, "content_type": kind.split(";")[0], **result,
+                          "headers": listed, "calls": json.loads(json.dumps(calls, ensure_ascii=False))})
+    names = [item["request"]["name"] for item in exchanges]
+    assert len(names) == len(set(names)), [name for name in names if names.count(name) > 1]
+    return {"users": USERS, "exchanges": exchanges}
+
+
+CHILDREN = {"dialogs": child_dialogs, "api": child_api}
 
 
 def main() -> int:
@@ -671,7 +848,9 @@ def main() -> int:
     transfer._write(output / "dialogs.json", {"meta": meta({  # noqa: SLF001
         "count": len(dialogs), "steps": steps, "normalization": {"session": "随机的会话编号换成 <id>；步骤里的 {id} 为最近一次输出里的编号"}}), "dialogs": dialogs})
     transfer._write(output / "titles.json", {"meta": meta({"count": len(data["titles"]), "callbacks": len(data["callbacks"])}), **data})  # noqa: SLF001
-    print(f"对话 {len(dialogs)} 组 {steps} 步，标题 {len(data['titles'])} 条，已输出到 {output}")
+    api = transfer._run_child("api", python_repo)  # noqa: SLF001
+    transfer._write(output / "api.json", {"meta": meta({"count": len(api["exchanges"])}), **api})  # noqa: SLF001
+    print(f"接口 {len(api['exchanges'])} 个请求；对话 {len(dialogs)} 组 {steps} 步，标题 {len(data['titles'])} 条，已输出到 {output}")
     return 0
 
 

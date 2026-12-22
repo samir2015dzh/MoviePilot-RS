@@ -482,12 +482,12 @@ impl MediaActions for World {
         Box::pin(async { user })
     }
 
-    fn parse_options(&self) -> ParseOptions {
-        ParseOptions::default()
+    fn parse_options(&self) -> Arc<ParseOptions> {
+        Arc::default()
     }
 
-    fn resource_url(&self) -> String {
-        "http://mp/#/resource".into()
+    fn resource_url(&self) -> Option<String> {
+        Some("http://mp/#/resource".into())
     }
 
     fn auto_download_user(&self) -> Option<String> {
@@ -636,8 +636,8 @@ impl TransferActions for World {
         Box::pin(async { Ok(result) })
     }
 
-    fn history_url(&self) -> String {
-        "http://mp/#/history".into()
+    fn history_url(&self) -> Option<String> {
+        Some("http://mp/#/history".into())
     }
 }
 
@@ -663,8 +663,8 @@ impl CommandActions for World {
         Box::pin(async { Ok(tasks) })
     }
 
-    fn downloading_url(&self) -> String {
-        "http://mp/#/downloading".into()
+    fn downloading_url(&self) -> Option<String> {
+        Some("http://mp/#/downloading".into())
     }
 
     fn versions(&self) -> (String, String) {

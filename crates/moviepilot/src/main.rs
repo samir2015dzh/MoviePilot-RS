@@ -22,6 +22,9 @@ mod transfer_runtime;
 #[cfg(test)]
 mod acceptance;
 #[cfg(test)]
+#[path = "../../mp-message/tests/support/mod.rs"]
+mod platform;
+#[cfg(test)]
 #[path = "../../mp-site-access/tests/support/mod.rs"]
 mod site_fakes;
 #[cfg(test)]
@@ -47,6 +50,8 @@ use tracing::{error, info};
 
 /// 停止时等待在途 Outbox 主题结束的上限（Python `stop_outbox_recovery(timeout=10.0)`）。
 const OUTBOX_STOP_TIMEOUT: Duration = Duration::from_secs(10);
+/// 停止时等待在途消息与命令处理完的上限。
+const INTERACTION_STOP_TIMEOUT: Duration = Duration::from_secs(30);
 /// 公共定时服务（`scheduler_job`）的执行间隔：10 分钟（Python `minutes=10`）。
 const SCHEDULER_JOB_INTERVAL_SECONDS: i64 = 600;
 /// 下载文件整理（`transfer`）的执行间隔：5 分钟（Python `minutes=5`）。
@@ -435,7 +440,12 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     // 整理队列、待处理整理恢复与目录监控（含配置热重载）。
     let transfer =
         transfer_runtime::TransferRuntime::start(&state, &auth, &storage, &bus, &messenger).await?;
+    // 渠道消息与命令（#88）：各项业务都就绪之后才开始接收。
+    let interaction =
+        mp_api::interaction::compose(&state, &auth, bus.clone(), Arc::new(SystemClock))
+            .map_err(|error| error.message)?;
     health.mark_ready();
+    interaction.reload(messenger.service()).await;
 
     // 带上直连地址：登录限流按客户端地址计数。
     axum::serve(
@@ -444,6 +454,7 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     )
     .with_graceful_shutdown({
         let browsers = browsers.clone();
+        let receiver = interaction.receiver.clone();
         async move {
             shutdown_signal().await;
             // 浏览器任务可能要几分钟，立即中断，不拖住在途请求的收尾。
@@ -453,6 +464,8 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
             // 资源搜索与订阅搜索立即停止，未完成的订阅任务交还队列；搜索事件流可能持续几分钟，订阅日志的实时流没有尽头，同样提前结束。
             search_stop.stop();
             log_streams.stop();
+            // 不再接收渠道消息；已开始处理的在下面等待。
+            receiver.stop().await;
         }
     })
     .await?;
@@ -463,6 +476,10 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     mediaserver_job.stop();
     subscribe_check.stop();
     subscribe_refresh.stop();
+    // 命令可能正在等待上面这些任务，它们停下后命令随之结束；整理与下载仍在运行，处理中的操作可以做完。
+    if !interaction.drain(INTERACTION_STOP_TIMEOUT).await {
+        info!("部分消息或命令未在 {INTERACTION_STOP_TIMEOUT:?} 内处理完，已取消");
+    }
     scheduler.stop().await;
     transfer.stop().await;
     if !outbox.stop(OUTBOX_STOP_TIMEOUT).await {

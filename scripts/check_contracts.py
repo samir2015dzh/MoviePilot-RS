@@ -909,6 +909,54 @@ def _check_message() -> list[str]:
     return errors
 
 
+_INTERACTION_ROUTES = (
+    ("GET", "/message/", (200, 401)),
+    ("POST", "/message/", (200, 401)),
+    ("POST", "/message/web", (200,)),
+    ("GET", "/message/commands", (200, 403, 422)),
+    ("POST", "/message/commands/run", (200, 403, 422)),
+    ("GET", "/webhook/", (200, 401)),
+    ("POST", "/webhook/", (200, 401)),
+)
+
+
+def _check_interaction() -> list[str]:
+    """interaction/：三份产物存在且计数一致，四个渠道都有对话，7 个接口都有正常响应与权限、校验错误的记录。"""
+    documents = {}
+    for name in ("dialogs", "titles", "api"):
+        path = ROOT / "interaction" / f"{name}.json"
+        if not path.is_file():
+            return [f"缺少 contracts/interaction/{name}.json"]
+        documents[name] = json.loads(path.read_text(encoding="utf-8"))
+    errors: list[str] = []
+    dialogs, titles, api = documents["dialogs"], documents["titles"], documents["api"]
+    cases = dialogs.get("dialogs") or []
+    steps = [step for case in cases for step in case.get("steps") or []]
+    if dialogs["meta"].get("count") != len(cases) or dialogs["meta"].get("steps") != len(steps) or not steps:
+        errors.append("interaction/dialogs.json 的对话或步骤数不符")
+    names = [case["name"] for case in cases]
+    if len(names) != len(set(names)):
+        errors.append("interaction/dialogs.json 有重复的对话名")
+    if any("output" not in step for step in steps):
+        errors.append("interaction/dialogs.json 有步骤缺少输出")
+    if not {"Telegram", "微信", "微信ClawBot", "Web"} <= {case["channel"] for case in cases}:
+        errors.append("interaction/dialogs.json 没有覆盖四个渠道")
+    if titles["meta"].get("count") != len(titles.get("titles") or []) or titles["meta"].get("callbacks") != len(
+        titles.get("callbacks") or []
+    ):
+        errors.append("interaction/titles.json 的条目数不符")
+    if not titles.get("commands") or not titles.get("menu"):
+        errors.append("interaction/titles.json 缺少命令清单或菜单")
+    exchanges = api.get("exchanges") or []
+    if api["meta"].get("count") != len(exchanges):
+        errors.append("interaction/api.json 的请求数不符")
+    seen = {(e["request"]["method"], e["request"]["path"], e.get("status")) for e in exchanges}
+    for method, path, statuses in _INTERACTION_ROUTES:
+        if any((method, path, status) not in seen for status in statuses):
+            errors.append(f"interaction/api.json 没有完整覆盖 {method} {path}")
+    return errors
+
+
 _USER_ROUTES = (
     ("POST", r"/user/", (200, 403, 422)),
     ("PUT", r"/user/", (200, 403, 422)),
@@ -1989,6 +2037,7 @@ def main() -> int:
     errors.extend(_check_image())
     errors.extend(_check_config_write())
     errors.extend(_check_message())
+    errors.extend(_check_interaction())
     errors.extend(_check_user())
     errors.extend(_check_subscribe())
     errors.extend(_check_subscribe_create())

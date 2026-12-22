@@ -143,9 +143,9 @@ pub trait MediaActions: Send + Sync {
         userid: &'a str,
     ) -> BoxFuture<'a, Option<String>>;
     /// 标题识别选项。
-    fn parse_options(&self) -> ParseOptions;
-    /// 资源页面的地址。
-    fn resource_url(&self) -> String;
+    fn parse_options(&self) -> Arc<ParseOptions>;
+    /// 资源页面的地址；没有配置外部地址时为 `None`。
+    fn resource_url(&self) -> Option<String>;
     /// 自动下载的用户（`AUTO_DOWNLOAD_USER`）。
     fn auto_download_user(&self) -> Option<String>;
 }
@@ -989,7 +989,7 @@ impl MediaInteraction {
                     .iter()
                     .filter_map(|context| torrent_card(context, &options))
                     .collect();
-                let link = Some(self.actions.resource_url());
+                let link = self.actions.resource_url();
                 (title, "download", None, link, Some(Cards::Torrents(cards)))
             }
             Phase::Directory => {

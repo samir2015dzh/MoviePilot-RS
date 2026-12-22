@@ -151,8 +151,8 @@ pub trait CommandActions: Send + Sync {
     fn run_job(&self, id: &'static str) -> BoxFuture<'_, ()>;
     /// 正在下载的任务。
     fn downloading(&self) -> BoxFuture<'_, Result<Vec<DownloadingTask>, String>>;
-    /// 正在下载页面的地址。
-    fn downloading_url(&self) -> String;
+    /// 正在下载页面的地址；没有配置外部地址时为 `None`。
+    fn downloading_url(&self) -> Option<String>;
     /// 后端与前端版本。
     fn versions(&self) -> (String, String);
 }
@@ -437,7 +437,7 @@ impl Commands {
         let message = Message {
             mtype: Some("资源下载".into()),
             text,
-            link: Some(self.parts.actions.downloading_url()),
+            link: self.parts.actions.downloading_url(),
             ..context.reply(title)
         };
         self.parts.gateway.post(message).await;
