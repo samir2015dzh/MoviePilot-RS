@@ -6,7 +6,7 @@
 //! 元数据为字段加派生属性（`season_episode`、`name` 等），媒体信息为全部字段加 `title_year`、
 //! `detail_link`，集信息为 TMDB 集详情列表。
 //!
-//! 种子（`torrentinfo`）与整理结果（`transferinfo`）两类来源属于通知模板，留给通知相关工单补齐。
+//! 种子（`torrentinfo`）与整理结果（`transferinfo`）两类来源属于通知模板，由 `mp-message` 的模板渲染补齐。
 
 use minijinja::value::Value as TemplateValue;
 use mp_media::text::{py_str, truthy};

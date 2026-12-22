@@ -1,6 +1,7 @@
 //! 共享连接池与代理 HTTP/2 熔断（Python `_get_shared_async_transport`、`_h2_proxy_*`）。
 
 use std::collections::HashMap;
+use std::net::{IpAddr, SocketAddr};
 use std::path::PathBuf;
 use std::sync::{LazyLock, Mutex, Once, PoisonError};
 use std::time::{Duration, Instant};
@@ -11,6 +12,8 @@ use crate::error::HttpError;
 
 /// 每个配置组合共享一个连接池，最多保留这么多个，超出按最久未用淘汰。
 pub const MAX_SHARED_TRANSPORTS: usize = 32;
+/// 固定了连接地址的配置另用一个池，最多保留这么多个，不挤占普通配置。
+pub const MAX_PINNED_TRANSPORTS: usize = 64;
 /// 每个主机保留的空闲长连接上限（Python `max_keepalive_connections`）。
 pub const MAX_KEEPALIVE_CONNECTIONS: usize = 20;
 /// 空闲长连接有效期（Python `keepalive_expiry`）。
@@ -32,6 +35,18 @@ pub enum Verify {
     CaFile(PathBuf),
 }
 
+/// 固定连接地址：对该主机的连接只使用给定地址，不再解析域名。
+///
+/// 调用方先解析并检查地址、再请求时用它保证连接的就是检查过的那个地址（防 DNS 重绑定）。端口取自 URL。
+/// 主机为 IP 字面量时本来就不解析，地址列表不起作用。
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct Pin {
+    /// URL 中的主机（`Url::host_str` 的写法）
+    pub host: String,
+    /// 检查过的地址
+    pub addresses: Vec<IpAddr>,
+}
+
 /// 连接池配置键。
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub(crate) struct TransportKey {
@@ -42,17 +57,18 @@ pub(crate) struct TransportKey {
     pub tls12_only: bool,
     pub timeout: Duration,
     pub connect_timeout: Duration,
+    pub pin: Option<Pin>,
 }
 
+type Pool = HashMap<TransportKey, (reqwest::Client, Instant)>;
+
+#[derive(Default)]
 struct Pools {
-    clients: HashMap<TransportKey, (reqwest::Client, Instant)>,
+    clients: Pool,
+    pinned: Pool,
 }
 
-static POOLS: LazyLock<Mutex<Pools>> = LazyLock::new(|| {
-    Mutex::new(Pools {
-        clients: HashMap::new(),
-    })
-});
+static POOLS: LazyLock<Mutex<Pools>> = LazyLock::new(|| Mutex::new(Pools::default()));
 
 fn install_crypto_provider() {
     static ONCE: Once = Once::new();
@@ -98,29 +114,42 @@ fn build(key: &TransportKey) -> Result<reqwest::Client, HttpError> {
     } else if !key.trust_env {
         builder = builder.no_proxy();
     }
+    if let Some(pin) = &key.pin {
+        // 端口 0 表示沿用 URL 的端口。
+        let addresses: Vec<SocketAddr> = pin
+            .addresses
+            .iter()
+            .map(|ip| SocketAddr::new(*ip, 0))
+            .collect();
+        builder = builder.resolve_to_addrs(&pin.host, &addresses);
+    }
     Ok(builder.build()?)
 }
 
 /// 取（或创建）该配置的共享客户端。reqwest 客户端内部即连接池，克隆只增加引用。
 pub(crate) fn client(key: &TransportKey) -> Result<reqwest::Client, HttpError> {
     let mut pools = POOLS.lock().unwrap_or_else(PoisonError::into_inner);
+    let (pool, limit) = if key.pin.is_some() {
+        (&mut pools.pinned, MAX_PINNED_TRANSPORTS)
+    } else {
+        (&mut pools.clients, MAX_SHARED_TRANSPORTS)
+    };
     let now = Instant::now();
-    if let Some((client, used)) = pools.clients.get_mut(key) {
+    if let Some((client, used)) = pool.get_mut(key) {
         *used = now;
         return Ok(client.clone());
     }
     let client = build(key)?;
-    pools.clients.insert(key.clone(), (client.clone(), now));
-    while pools.clients.len() > MAX_SHARED_TRANSPORTS {
-        let Some(oldest) = pools
-            .clients
+    pool.insert(key.clone(), (client.clone(), now));
+    while pool.len() > limit {
+        let Some(oldest) = pool
             .iter()
             .min_by_key(|(_, (_, used))| *used)
             .map(|(k, _)| k.clone())
         else {
             break;
         };
-        pools.clients.remove(&oldest);
+        pool.remove(&oldest);
     }
     Ok(client)
 }
@@ -178,11 +207,24 @@ mod tests {
             tls12_only: false,
             timeout: Duration::from_secs(1000 + n),
             connect_timeout: Duration::from_secs(1000 + n),
+            pin: None,
         };
         for n in 0..40 {
             client(&key(n)).unwrap();
         }
+        for n in 0..70 {
+            let pin = Pin {
+                host: format!("h{n}.example"),
+                addresses: vec![IpAddr::from([192, 0, 2, 1])],
+            };
+            client(&TransportKey {
+                pin: Some(pin),
+                ..key(0)
+            })
+            .unwrap();
+        }
         let pools = POOLS.lock().unwrap();
         assert!(pools.clients.len() <= MAX_SHARED_TRANSPORTS);
+        assert!(pools.pinned.len() <= MAX_PINNED_TRANSPORTS);
     }
 }

@@ -1,0 +1,8227 @@
+{
+ "meta": {
+  "exchanges": 101,
+  "generator": "scripts/export_message_contract.py",
+  "git": {
+   "dirty": false,
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e"
+  },
+  "hostname": "contract-host",
+  "normalization": {
+   "error": "pydantic 错误文本去掉 input_value、input_type 与文档链接",
+   "uuid": "随机生成的渠道编号换成 <uuid>"
+  },
+  "packages": {
+   "fastapi": "0.141.1",
+   "pydantic": "2.13.4",
+   "sqlalchemy": "2.0.52"
+  },
+  "python": "3.14.11",
+  "scenarios": 20
+ },
+ "now": "2026-03-05T21:07:09+08:00",
+ "scenarios": [
+  {
+   "config": {
+    "NotificationSwitchs": [
+     {
+      "action": "all",
+      "type": "资源下载"
+     },
+     {
+      "action": "admin",
+      "type": "站点"
+     },
+     {
+      "action": "all,user",
+      "type": "整理入库"
+     }
+    ]
+   },
+   "exchanges": [
+    {
+     "config": {
+      "NotificationSwitchs": [
+       {
+        "action": "all",
+        "type": "资源下载"
+       },
+       {
+        "action": "admin",
+        "type": "站点"
+       },
+       {
+        "action": "all,user",
+        "type": "整理入库"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "action": 1,
+        "channel": "",
+        "id": 9,
+        "image": null,
+        "link": null,
+        "mtype": "资源下载",
+        "note": null,
+        "poster": null,
+        "reg_time": "2026-03-05 16:00:00",
+        "source": null,
+        "text": null,
+        "title": "备注为空",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 8,
+        "image": null,
+        "link": "https://e.example/",
+        "mtype": "资源下载",
+        "note": {
+         "a": [
+          1
+         ]
+        },
+        "poster": null,
+        "reg_time": "2026-03-05 15:00:00",
+        "source": null,
+        "text": null,
+        "title": "同秒",
+        "userid": null
+       },
+       {
+        "action": 0,
+        "channel": "",
+        "id": 7,
+        "image": null,
+        "link": null,
+        "mtype": "",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 15:00:00",
+        "source": null,
+        "text": null,
+        "title": "他人收到",
+        "userid": "2"
+       },
+       {
+        "action": 0,
+        "channel": "",
+        "id": 6,
+        "image": null,
+        "link": null,
+        "mtype": "",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 15:00:00",
+        "source": null,
+        "text": "你好",
+        "title": "收到",
+        "userid": "3"
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 5,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 14:00:00",
+        "source": null,
+        "text": null,
+        "title": "管理员私有",
+        "userid": "1"
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 4,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 13:00:00",
+        "source": null,
+        "text": null,
+        "title": "本人私有",
+        "userid": "3"
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 3,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 12:00:00",
+        "source": null,
+        "text": null,
+        "title": "站点",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 2,
+        "image": "https://img.example/1.jpg",
+        "link": null,
+        "mtype": "资源下载",
+        "note": {},
+        "poster": "https://img.example/p.jpg",
+        "reg_time": "2026-03-05 11:00:00",
+        "source": null,
+        "text": null,
+        "title": "公开图",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 1,
+        "image": null,
+        "link": null,
+        "mtype": "资源下载",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 10:00:00",
+        "source": null,
+        "text": null,
+        "title": "公开",
+        "userid": null
+       }
+      ],
+      "message": "",
+      "success": true
+     },
+     "request": {
+      "method": "GET",
+      "path": "/message/history",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 200
+    },
+    {
+     "config": {
+      "NotificationSwitchs": [
+       {
+        "action": "all",
+        "type": "资源下载"
+       },
+       {
+        "action": "admin",
+        "type": "站点"
+       },
+       {
+        "action": "all,user",
+        "type": "整理入库"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "action": 1,
+        "channel": "",
+        "id": 9,
+        "image": null,
+        "link": null,
+        "mtype": "资源下载",
+        "note": null,
+        "poster": null,
+        "reg_time": "2026-03-05 16:00:00",
+        "source": null,
+        "text": null,
+        "title": "备注为空",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 8,
+        "image": null,
+        "link": "https://e.example/",
+        "mtype": "资源下载",
+        "note": {
+         "a": [
+          1
+         ]
+        },
+        "poster": null,
+        "reg_time": "2026-03-05 15:00:00",
+        "source": null,
+        "text": null,
+        "title": "同秒",
+        "userid": null
+       },
+       {
+        "action": 0,
+        "channel": "",
+        "id": 6,
+        "image": null,
+        "link": null,
+        "mtype": "",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 15:00:00",
+        "source": null,
+        "text": "你好",
+        "title": "收到",
+        "userid": "3"
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 4,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 13:00:00",
+        "source": null,
+        "text": null,
+        "title": "本人私有",
+        "userid": "3"
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 2,
+        "image": "https://img.example/1.jpg",
+        "link": null,
+        "mtype": "资源下载",
+        "note": {},
+        "poster": "https://img.example/p.jpg",
+        "reg_time": "2026-03-05 11:00:00",
+        "source": null,
+        "text": null,
+        "title": "公开图",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 1,
+        "image": null,
+        "link": null,
+        "mtype": "资源下载",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 10:00:00",
+        "source": null,
+        "text": null,
+        "title": "公开",
+        "userid": null
+       }
+      ],
+      "message": "",
+      "success": true
+     },
+     "request": {
+      "method": "GET",
+      "path": "/message/history",
+      "user": "user"
+     },
+     "states": {},
+     "status": 200
+    },
+    {
+     "config": {
+      "NotificationSwitchs": [
+       {
+        "action": "all",
+        "type": "资源下载"
+       },
+       {
+        "action": "admin",
+        "type": "站点"
+       },
+       {
+        "action": "all,user",
+        "type": "整理入库"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "action": 1,
+        "channel": "",
+        "id": 9,
+        "image": null,
+        "link": null,
+        "mtype": "资源下载",
+        "note": null,
+        "poster": null,
+        "reg_time": "2026-03-05 16:00:00",
+        "source": null,
+        "text": null,
+        "title": "备注为空",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 8,
+        "image": null,
+        "link": "https://e.example/",
+        "mtype": "资源下载",
+        "note": {
+         "a": [
+          1
+         ]
+        },
+        "poster": null,
+        "reg_time": "2026-03-05 15:00:00",
+        "source": null,
+        "text": null,
+        "title": "同秒",
+        "userid": null
+       },
+       {
+        "action": 0,
+        "channel": "",
+        "id": 7,
+        "image": null,
+        "link": null,
+        "mtype": "",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 15:00:00",
+        "source": null,
+        "text": null,
+        "title": "他人收到",
+        "userid": "2"
+       },
+       {
+        "action": 0,
+        "channel": "",
+        "id": 6,
+        "image": null,
+        "link": null,
+        "mtype": "",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 15:00:00",
+        "source": null,
+        "text": "你好",
+        "title": "收到",
+        "userid": "3"
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 5,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 14:00:00",
+        "source": null,
+        "text": null,
+        "title": "管理员私有",
+        "userid": "1"
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 4,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 13:00:00",
+        "source": null,
+        "text": null,
+        "title": "本人私有",
+        "userid": "3"
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 3,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 12:00:00",
+        "source": null,
+        "text": null,
+        "title": "站点",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 2,
+        "image": "https://img.example/1.jpg",
+        "link": null,
+        "mtype": "资源下载",
+        "note": {},
+        "poster": "https://img.example/p.jpg",
+        "reg_time": "2026-03-05 11:00:00",
+        "source": null,
+        "text": null,
+        "title": "公开图",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 1,
+        "image": null,
+        "link": null,
+        "mtype": "资源下载",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 10:00:00",
+        "source": null,
+        "text": null,
+        "title": "公开",
+        "userid": null
+       }
+      ],
+      "message": "",
+      "success": true
+     },
+     "request": {
+      "method": "GET",
+      "path": "/message/web",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 200
+    },
+    {
+     "config": {
+      "NotificationSwitchs": [
+       {
+        "action": "all",
+        "type": "资源下载"
+       },
+       {
+        "action": "admin",
+        "type": "站点"
+       },
+       {
+        "action": "all,user",
+        "type": "整理入库"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "action": 1,
+        "channel": "",
+        "id": 9,
+        "image": null,
+        "link": null,
+        "mtype": "资源下载",
+        "note": null,
+        "poster": null,
+        "reg_time": "2026-03-05 16:00:00",
+        "source": null,
+        "text": null,
+        "title": "备注为空",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 8,
+        "image": null,
+        "link": "https://e.example/",
+        "mtype": "资源下载",
+        "note": {
+         "a": [
+          1
+         ]
+        },
+        "poster": null,
+        "reg_time": "2026-03-05 15:00:00",
+        "source": null,
+        "text": null,
+        "title": "同秒",
+        "userid": null
+       },
+       {
+        "action": 0,
+        "channel": "",
+        "id": 6,
+        "image": null,
+        "link": null,
+        "mtype": "",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 15:00:00",
+        "source": null,
+        "text": "你好",
+        "title": "收到",
+        "userid": "3"
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 4,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 13:00:00",
+        "source": null,
+        "text": null,
+        "title": "本人私有",
+        "userid": "3"
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 2,
+        "image": "https://img.example/1.jpg",
+        "link": null,
+        "mtype": "资源下载",
+        "note": {},
+        "poster": "https://img.example/p.jpg",
+        "reg_time": "2026-03-05 11:00:00",
+        "source": null,
+        "text": null,
+        "title": "公开图",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 1,
+        "image": null,
+        "link": null,
+        "mtype": "资源下载",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 10:00:00",
+        "source": null,
+        "text": null,
+        "title": "公开",
+        "userid": null
+       }
+      ],
+      "message": "",
+      "success": true
+     },
+     "request": {
+      "method": "GET",
+      "path": "/message/web",
+      "user": "user"
+     },
+     "states": {},
+     "status": 200
+    },
+    {
+     "config": {
+      "NotificationSwitchs": [
+       {
+        "action": "all",
+        "type": "资源下载"
+       },
+       {
+        "action": "admin",
+        "type": "站点"
+       },
+       {
+        "action": "all,user",
+        "type": "整理入库"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "action": 1,
+        "channel": "",
+        "id": 9,
+        "image": null,
+        "link": null,
+        "mtype": "资源下载",
+        "note": null,
+        "poster": null,
+        "reg_time": "2026-03-05 16:00:00",
+        "source": null,
+        "text": null,
+        "title": "备注为空",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 8,
+        "image": null,
+        "link": "https://e.example/",
+        "mtype": "资源下载",
+        "note": {
+         "a": [
+          1
+         ]
+        },
+        "poster": null,
+        "reg_time": "2026-03-05 15:00:00",
+        "source": null,
+        "text": null,
+        "title": "同秒",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 5,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 14:00:00",
+        "source": null,
+        "text": null,
+        "title": "管理员私有",
+        "userid": "1"
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 4,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 13:00:00",
+        "source": null,
+        "text": null,
+        "title": "本人私有",
+        "userid": "3"
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 3,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 12:00:00",
+        "source": null,
+        "text": null,
+        "title": "站点",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 2,
+        "image": "https://img.example/1.jpg",
+        "link": null,
+        "mtype": "资源下载",
+        "note": {},
+        "poster": "https://img.example/p.jpg",
+        "reg_time": "2026-03-05 11:00:00",
+        "source": null,
+        "text": null,
+        "title": "公开图",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 1,
+        "image": null,
+        "link": null,
+        "mtype": "资源下载",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 10:00:00",
+        "source": null,
+        "text": null,
+        "title": "公开",
+        "userid": null
+       }
+      ],
+      "message": "",
+      "success": true
+     },
+     "request": {
+      "method": "GET",
+      "path": "/message/notification",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 200
+    },
+    {
+     "config": {
+      "NotificationSwitchs": [
+       {
+        "action": "all",
+        "type": "资源下载"
+       },
+       {
+        "action": "admin",
+        "type": "站点"
+       },
+       {
+        "action": "all,user",
+        "type": "整理入库"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "action": 1,
+        "channel": "",
+        "id": 9,
+        "image": null,
+        "link": null,
+        "mtype": "资源下载",
+        "note": null,
+        "poster": null,
+        "reg_time": "2026-03-05 16:00:00",
+        "source": null,
+        "text": null,
+        "title": "备注为空",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 8,
+        "image": null,
+        "link": "https://e.example/",
+        "mtype": "资源下载",
+        "note": {
+         "a": [
+          1
+         ]
+        },
+        "poster": null,
+        "reg_time": "2026-03-05 15:00:00",
+        "source": null,
+        "text": null,
+        "title": "同秒",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 4,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 13:00:00",
+        "source": null,
+        "text": null,
+        "title": "本人私有",
+        "userid": "3"
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 2,
+        "image": "https://img.example/1.jpg",
+        "link": null,
+        "mtype": "资源下载",
+        "note": {},
+        "poster": "https://img.example/p.jpg",
+        "reg_time": "2026-03-05 11:00:00",
+        "source": null,
+        "text": null,
+        "title": "公开图",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 1,
+        "image": null,
+        "link": null,
+        "mtype": "资源下载",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 10:00:00",
+        "source": null,
+        "text": null,
+        "title": "公开",
+        "userid": null
+       }
+      ],
+      "message": "",
+      "success": true
+     },
+     "request": {
+      "method": "GET",
+      "path": "/message/notification",
+      "user": "user"
+     },
+     "states": {},
+     "status": 200
+    }
+   ],
+   "messages": [
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "资源下载",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 10:00:00",
+     "source": null,
+     "text": null,
+     "title": "公开",
+     "userid": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": "https://img.example/1.jpg",
+     "link": null,
+     "mtype": "资源下载",
+     "note": {},
+     "poster": "https://img.example/p.jpg",
+     "reg_time": "2026-03-05 11:00:00",
+     "source": null,
+     "text": null,
+     "title": "公开图",
+     "userid": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "站点",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 12:00:00",
+     "source": null,
+     "text": null,
+     "title": "站点",
+     "userid": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "站点",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 13:00:00",
+     "source": null,
+     "text": null,
+     "title": "本人私有",
+     "userid": "3",
+     "username": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "站点",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 14:00:00",
+     "source": null,
+     "text": null,
+     "title": "管理员私有",
+     "userid": "1"
+    },
+    {
+     "action": 0,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 15:00:00",
+     "source": null,
+     "text": "你好",
+     "title": "收到",
+     "userid": "3"
+    },
+    {
+     "action": 0,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 15:00:00",
+     "source": null,
+     "text": null,
+     "title": "他人收到",
+     "userid": "2"
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": "https://e.example/",
+     "mtype": "资源下载",
+     "note": {
+      "a": [
+       1
+      ]
+     },
+     "poster": null,
+     "reg_time": "2026-03-05 15:00:00",
+     "source": null,
+     "text": null,
+     "title": "同秒",
+     "userid": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "资源下载",
+     "note": null,
+     "poster": null,
+     "reg_time": "2026-03-05 16:00:00",
+     "source": null,
+     "text": null,
+     "title": "备注为空",
+     "userid": null
+    }
+   ],
+   "name": "历史：全部与可见范围",
+   "states": {}
+  },
+  {
+   "config": {},
+   "exchanges": [
+    {
+     "config": {},
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "action": 0,
+        "channel": "",
+        "id": 6,
+        "image": null,
+        "link": null,
+        "mtype": "",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 15:00:00",
+        "source": null,
+        "text": "你好",
+        "title": "收到",
+        "userid": "3"
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 4,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 13:00:00",
+        "source": null,
+        "text": null,
+        "title": "本人私有",
+        "userid": "3"
+       }
+      ],
+      "message": "",
+      "success": true
+     },
+     "request": {
+      "method": "GET",
+      "path": "/message/history",
+      "user": "user"
+     },
+     "states": {},
+     "status": 200
+    },
+    {
+     "config": {},
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "action": 0,
+        "channel": "",
+        "id": 6,
+        "image": null,
+        "link": null,
+        "mtype": "",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 15:00:00",
+        "source": null,
+        "text": "你好",
+        "title": "收到",
+        "userid": "3"
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 4,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 13:00:00",
+        "source": null,
+        "text": null,
+        "title": "本人私有",
+        "userid": "3"
+       }
+      ],
+      "message": "",
+      "success": true
+     },
+     "request": {
+      "method": "GET",
+      "path": "/message/web",
+      "user": "user"
+     },
+     "states": {},
+     "status": 200
+    },
+    {
+     "config": {},
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "action": 1,
+        "channel": "",
+        "id": 4,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 13:00:00",
+        "source": null,
+        "text": null,
+        "title": "本人私有",
+        "userid": "3"
+       }
+      ],
+      "message": "",
+      "success": true
+     },
+     "request": {
+      "method": "GET",
+      "path": "/message/notification",
+      "user": "user"
+     },
+     "states": {},
+     "status": 200
+    }
+   ],
+   "messages": [
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "资源下载",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 10:00:00",
+     "source": null,
+     "text": null,
+     "title": "公开",
+     "userid": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": "https://img.example/1.jpg",
+     "link": null,
+     "mtype": "资源下载",
+     "note": {},
+     "poster": "https://img.example/p.jpg",
+     "reg_time": "2026-03-05 11:00:00",
+     "source": null,
+     "text": null,
+     "title": "公开图",
+     "userid": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "站点",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 12:00:00",
+     "source": null,
+     "text": null,
+     "title": "站点",
+     "userid": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "站点",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 13:00:00",
+     "source": null,
+     "text": null,
+     "title": "本人私有",
+     "userid": "3",
+     "username": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "站点",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 14:00:00",
+     "source": null,
+     "text": null,
+     "title": "管理员私有",
+     "userid": "1"
+    },
+    {
+     "action": 0,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 15:00:00",
+     "source": null,
+     "text": "你好",
+     "title": "收到",
+     "userid": "3"
+    },
+    {
+     "action": 0,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 15:00:00",
+     "source": null,
+     "text": null,
+     "title": "他人收到",
+     "userid": "2"
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": "https://e.example/",
+     "mtype": "资源下载",
+     "note": {
+      "a": [
+       1
+      ]
+     },
+     "poster": null,
+     "reg_time": "2026-03-05 15:00:00",
+     "source": null,
+     "text": null,
+     "title": "同秒",
+     "userid": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "资源下载",
+     "note": null,
+     "poster": null,
+     "reg_time": "2026-03-05 16:00:00",
+     "source": null,
+     "text": null,
+     "title": "备注为空",
+     "userid": null
+    }
+   ],
+   "name": "历史：没有开关配置",
+   "states": {}
+  },
+  {
+   "config": {
+    "NotificationSwitchs": [
+     {
+      "action": "all",
+      "type": "资源下载"
+     },
+     {
+      "action": "admin",
+      "type": "站点"
+     },
+     {
+      "action": "all,user",
+      "type": "整理入库"
+     }
+    ]
+   },
+   "exchanges": [
+    {
+     "config": {
+      "NotificationSwitchs": [
+       {
+        "action": "all",
+        "type": "资源下载"
+       },
+       {
+        "action": "admin",
+        "type": "站点"
+       },
+       {
+        "action": "all,user",
+        "type": "整理入库"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "action": 1,
+        "channel": "",
+        "id": 9,
+        "image": null,
+        "link": null,
+        "mtype": "资源下载",
+        "note": null,
+        "poster": null,
+        "reg_time": "2026-03-05 16:00:00",
+        "source": null,
+        "text": null,
+        "title": "备注为空",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 8,
+        "image": null,
+        "link": "https://e.example/",
+        "mtype": "资源下载",
+        "note": {
+         "a": [
+          1
+         ]
+        },
+        "poster": null,
+        "reg_time": "2026-03-05 15:00:00",
+        "source": null,
+        "text": null,
+        "title": "同秒",
+        "userid": null
+       }
+      ],
+      "message": "",
+      "success": true
+     },
+     "request": {
+      "method": "GET",
+      "path": "/message/history",
+      "query": "count=2",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 200
+    },
+    {
+     "config": {
+      "NotificationSwitchs": [
+       {
+        "action": "all",
+        "type": "资源下载"
+       },
+       {
+        "action": "admin",
+        "type": "站点"
+       },
+       {
+        "action": "all,user",
+        "type": "整理入库"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "action": 0,
+        "channel": "",
+        "id": 7,
+        "image": null,
+        "link": null,
+        "mtype": "",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 15:00:00",
+        "source": null,
+        "text": null,
+        "title": "他人收到",
+        "userid": "2"
+       },
+       {
+        "action": 0,
+        "channel": "",
+        "id": 6,
+        "image": null,
+        "link": null,
+        "mtype": "",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 15:00:00",
+        "source": null,
+        "text": "你好",
+        "title": "收到",
+        "userid": "3"
+       }
+      ],
+      "message": "",
+      "success": true
+     },
+     "request": {
+      "method": "GET",
+      "path": "/message/history",
+      "query": "page=2&count=2",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 200
+    },
+    {
+     "config": {
+      "NotificationSwitchs": [
+       {
+        "action": "all",
+        "type": "资源下载"
+       },
+       {
+        "action": "admin",
+        "type": "站点"
+       },
+       {
+        "action": "all,user",
+        "type": "整理入库"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": [],
+      "message": "",
+      "success": true
+     },
+     "request": {
+      "method": "GET",
+      "path": "/message/history",
+      "query": "page=9",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 200
+    },
+    {
+     "config": {
+      "NotificationSwitchs": [
+       {
+        "action": "all",
+        "type": "资源下载"
+       },
+       {
+        "action": "admin",
+        "type": "站点"
+       },
+       {
+        "action": "all,user",
+        "type": "整理入库"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "action": 1,
+        "channel": "",
+        "id": 9,
+        "image": null,
+        "link": null,
+        "mtype": "资源下载",
+        "note": null,
+        "poster": null,
+        "reg_time": "2026-03-05 16:00:00",
+        "source": null,
+        "text": null,
+        "title": "备注为空",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 8,
+        "image": null,
+        "link": "https://e.example/",
+        "mtype": "资源下载",
+        "note": {
+         "a": [
+          1
+         ]
+        },
+        "poster": null,
+        "reg_time": "2026-03-05 15:00:00",
+        "source": null,
+        "text": null,
+        "title": "同秒",
+        "userid": null
+       },
+       {
+        "action": 0,
+        "channel": "",
+        "id": 7,
+        "image": null,
+        "link": null,
+        "mtype": "",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 15:00:00",
+        "source": null,
+        "text": null,
+        "title": "他人收到",
+        "userid": "2"
+       },
+       {
+        "action": 0,
+        "channel": "",
+        "id": 6,
+        "image": null,
+        "link": null,
+        "mtype": "",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 15:00:00",
+        "source": null,
+        "text": "你好",
+        "title": "收到",
+        "userid": "3"
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 5,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 14:00:00",
+        "source": null,
+        "text": null,
+        "title": "管理员私有",
+        "userid": "1"
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 4,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 13:00:00",
+        "source": null,
+        "text": null,
+        "title": "本人私有",
+        "userid": "3"
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 3,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 12:00:00",
+        "source": null,
+        "text": null,
+        "title": "站点",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 2,
+        "image": "https://img.example/1.jpg",
+        "link": null,
+        "mtype": "资源下载",
+        "note": {},
+        "poster": "https://img.example/p.jpg",
+        "reg_time": "2026-03-05 11:00:00",
+        "source": null,
+        "text": null,
+        "title": "公开图",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 1,
+        "image": null,
+        "link": null,
+        "mtype": "资源下载",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 10:00:00",
+        "source": null,
+        "text": null,
+        "title": "公开",
+        "userid": null
+       }
+      ],
+      "message": "",
+      "success": true
+     },
+     "request": {
+      "method": "GET",
+      "path": "/message/history",
+      "query": "page=1",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 200
+    },
+    {
+     "config": {
+      "NotificationSwitchs": [
+       {
+        "action": "all",
+        "type": "资源下载"
+       },
+       {
+        "action": "admin",
+        "type": "站点"
+       },
+       {
+        "action": "all,user",
+        "type": "整理入库"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "error_type": "greater_than_equal",
+        "location": [
+         "query",
+         "count"
+        ],
+        "message": "Input should be greater than or equal to 1"
+       }
+      ],
+      "message": "请求参数不正确",
+      "success": false
+     },
+     "request": {
+      "method": "GET",
+      "path": "/message/history",
+      "query": "count=-1",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 422
+    },
+    {
+     "config": {
+      "NotificationSwitchs": [
+       {
+        "action": "all",
+        "type": "资源下载"
+       },
+       {
+        "action": "admin",
+        "type": "站点"
+       },
+       {
+        "action": "all,user",
+        "type": "整理入库"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "error_type": "greater_than_equal",
+        "location": [
+         "query",
+         "page"
+        ],
+        "message": "Input should be greater than or equal to 1"
+       }
+      ],
+      "message": "请求参数不正确",
+      "success": false
+     },
+     "request": {
+      "method": "GET",
+      "path": "/message/history",
+      "query": "page=0",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 422
+    },
+    {
+     "config": {
+      "NotificationSwitchs": [
+       {
+        "action": "all",
+        "type": "资源下载"
+       },
+       {
+        "action": "admin",
+        "type": "站点"
+       },
+       {
+        "action": "all,user",
+        "type": "整理入库"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "error_type": "int_parsing",
+        "location": [
+         "query",
+         "count"
+        ],
+        "message": "Input should be a valid integer, unable to parse string as an integer"
+       }
+      ],
+      "message": "请求参数不正确",
+      "success": false
+     },
+     "request": {
+      "method": "GET",
+      "path": "/message/history",
+      "query": "count=x",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 422
+    },
+    {
+     "config": {
+      "NotificationSwitchs": [
+       {
+        "action": "all",
+        "type": "资源下载"
+       },
+       {
+        "action": "admin",
+        "type": "站点"
+       },
+       {
+        "action": "all,user",
+        "type": "整理入库"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "action": 1,
+        "channel": "",
+        "id": 9,
+        "image": null,
+        "link": null,
+        "mtype": "资源下载",
+        "note": null,
+        "poster": null,
+        "reg_time": "2026-03-05 16:00:00",
+        "source": null,
+        "text": null,
+        "title": "备注为空",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 8,
+        "image": null,
+        "link": "https://e.example/",
+        "mtype": "资源下载",
+        "note": {
+         "a": [
+          1
+         ]
+        },
+        "poster": null,
+        "reg_time": "2026-03-05 15:00:00",
+        "source": null,
+        "text": null,
+        "title": "同秒",
+        "userid": null
+       }
+      ],
+      "message": "",
+      "success": true
+     },
+     "request": {
+      "method": "GET",
+      "path": "/message/web",
+      "query": "count=2",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 200
+    },
+    {
+     "config": {
+      "NotificationSwitchs": [
+       {
+        "action": "all",
+        "type": "资源下载"
+       },
+       {
+        "action": "admin",
+        "type": "站点"
+       },
+       {
+        "action": "all,user",
+        "type": "整理入库"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "action": 0,
+        "channel": "",
+        "id": 7,
+        "image": null,
+        "link": null,
+        "mtype": "",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 15:00:00",
+        "source": null,
+        "text": null,
+        "title": "他人收到",
+        "userid": "2"
+       },
+       {
+        "action": 0,
+        "channel": "",
+        "id": 6,
+        "image": null,
+        "link": null,
+        "mtype": "",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 15:00:00",
+        "source": null,
+        "text": "你好",
+        "title": "收到",
+        "userid": "3"
+       }
+      ],
+      "message": "",
+      "success": true
+     },
+     "request": {
+      "method": "GET",
+      "path": "/message/web",
+      "query": "page=2&count=2",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 200
+    },
+    {
+     "config": {
+      "NotificationSwitchs": [
+       {
+        "action": "all",
+        "type": "资源下载"
+       },
+       {
+        "action": "admin",
+        "type": "站点"
+       },
+       {
+        "action": "all,user",
+        "type": "整理入库"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": [],
+      "message": "",
+      "success": true
+     },
+     "request": {
+      "method": "GET",
+      "path": "/message/web",
+      "query": "page=9",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 200
+    },
+    {
+     "config": {
+      "NotificationSwitchs": [
+       {
+        "action": "all",
+        "type": "资源下载"
+       },
+       {
+        "action": "admin",
+        "type": "站点"
+       },
+       {
+        "action": "all,user",
+        "type": "整理入库"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "action": 1,
+        "channel": "",
+        "id": 9,
+        "image": null,
+        "link": null,
+        "mtype": "资源下载",
+        "note": null,
+        "poster": null,
+        "reg_time": "2026-03-05 16:00:00",
+        "source": null,
+        "text": null,
+        "title": "备注为空",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 8,
+        "image": null,
+        "link": "https://e.example/",
+        "mtype": "资源下载",
+        "note": {
+         "a": [
+          1
+         ]
+        },
+        "poster": null,
+        "reg_time": "2026-03-05 15:00:00",
+        "source": null,
+        "text": null,
+        "title": "同秒",
+        "userid": null
+       },
+       {
+        "action": 0,
+        "channel": "",
+        "id": 7,
+        "image": null,
+        "link": null,
+        "mtype": "",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 15:00:00",
+        "source": null,
+        "text": null,
+        "title": "他人收到",
+        "userid": "2"
+       },
+       {
+        "action": 0,
+        "channel": "",
+        "id": 6,
+        "image": null,
+        "link": null,
+        "mtype": "",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 15:00:00",
+        "source": null,
+        "text": "你好",
+        "title": "收到",
+        "userid": "3"
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 5,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 14:00:00",
+        "source": null,
+        "text": null,
+        "title": "管理员私有",
+        "userid": "1"
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 4,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 13:00:00",
+        "source": null,
+        "text": null,
+        "title": "本人私有",
+        "userid": "3"
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 3,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 12:00:00",
+        "source": null,
+        "text": null,
+        "title": "站点",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 2,
+        "image": "https://img.example/1.jpg",
+        "link": null,
+        "mtype": "资源下载",
+        "note": {},
+        "poster": "https://img.example/p.jpg",
+        "reg_time": "2026-03-05 11:00:00",
+        "source": null,
+        "text": null,
+        "title": "公开图",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 1,
+        "image": null,
+        "link": null,
+        "mtype": "资源下载",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 10:00:00",
+        "source": null,
+        "text": null,
+        "title": "公开",
+        "userid": null
+       }
+      ],
+      "message": "",
+      "success": true
+     },
+     "request": {
+      "method": "GET",
+      "path": "/message/web",
+      "query": "page=1",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 200
+    },
+    {
+     "config": {
+      "NotificationSwitchs": [
+       {
+        "action": "all",
+        "type": "资源下载"
+       },
+       {
+        "action": "admin",
+        "type": "站点"
+       },
+       {
+        "action": "all,user",
+        "type": "整理入库"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "error_type": "greater_than_equal",
+        "location": [
+         "query",
+         "count"
+        ],
+        "message": "Input should be greater than or equal to 1"
+       }
+      ],
+      "message": "请求参数不正确",
+      "success": false
+     },
+     "request": {
+      "method": "GET",
+      "path": "/message/web",
+      "query": "count=-1",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 422
+    },
+    {
+     "config": {
+      "NotificationSwitchs": [
+       {
+        "action": "all",
+        "type": "资源下载"
+       },
+       {
+        "action": "admin",
+        "type": "站点"
+       },
+       {
+        "action": "all,user",
+        "type": "整理入库"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "error_type": "greater_than_equal",
+        "location": [
+         "query",
+         "page"
+        ],
+        "message": "Input should be greater than or equal to 1"
+       }
+      ],
+      "message": "请求参数不正确",
+      "success": false
+     },
+     "request": {
+      "method": "GET",
+      "path": "/message/web",
+      "query": "page=0",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 422
+    },
+    {
+     "config": {
+      "NotificationSwitchs": [
+       {
+        "action": "all",
+        "type": "资源下载"
+       },
+       {
+        "action": "admin",
+        "type": "站点"
+       },
+       {
+        "action": "all,user",
+        "type": "整理入库"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "error_type": "int_parsing",
+        "location": [
+         "query",
+         "count"
+        ],
+        "message": "Input should be a valid integer, unable to parse string as an integer"
+       }
+      ],
+      "message": "请求参数不正确",
+      "success": false
+     },
+     "request": {
+      "method": "GET",
+      "path": "/message/web",
+      "query": "count=x",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 422
+    },
+    {
+     "config": {
+      "NotificationSwitchs": [
+       {
+        "action": "all",
+        "type": "资源下载"
+       },
+       {
+        "action": "admin",
+        "type": "站点"
+       },
+       {
+        "action": "all,user",
+        "type": "整理入库"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "action": 1,
+        "channel": "",
+        "id": 9,
+        "image": null,
+        "link": null,
+        "mtype": "资源下载",
+        "note": null,
+        "poster": null,
+        "reg_time": "2026-03-05 16:00:00",
+        "source": null,
+        "text": null,
+        "title": "备注为空",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 8,
+        "image": null,
+        "link": "https://e.example/",
+        "mtype": "资源下载",
+        "note": {
+         "a": [
+          1
+         ]
+        },
+        "poster": null,
+        "reg_time": "2026-03-05 15:00:00",
+        "source": null,
+        "text": null,
+        "title": "同秒",
+        "userid": null
+       }
+      ],
+      "message": "",
+      "success": true
+     },
+     "request": {
+      "method": "GET",
+      "path": "/message/notification",
+      "query": "count=2",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 200
+    },
+    {
+     "config": {
+      "NotificationSwitchs": [
+       {
+        "action": "all",
+        "type": "资源下载"
+       },
+       {
+        "action": "admin",
+        "type": "站点"
+       },
+       {
+        "action": "all,user",
+        "type": "整理入库"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "action": 1,
+        "channel": "",
+        "id": 5,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 14:00:00",
+        "source": null,
+        "text": null,
+        "title": "管理员私有",
+        "userid": "1"
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 4,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 13:00:00",
+        "source": null,
+        "text": null,
+        "title": "本人私有",
+        "userid": "3"
+       }
+      ],
+      "message": "",
+      "success": true
+     },
+     "request": {
+      "method": "GET",
+      "path": "/message/notification",
+      "query": "page=2&count=2",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 200
+    },
+    {
+     "config": {
+      "NotificationSwitchs": [
+       {
+        "action": "all",
+        "type": "资源下载"
+       },
+       {
+        "action": "admin",
+        "type": "站点"
+       },
+       {
+        "action": "all,user",
+        "type": "整理入库"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": [],
+      "message": "",
+      "success": true
+     },
+     "request": {
+      "method": "GET",
+      "path": "/message/notification",
+      "query": "page=9",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 200
+    },
+    {
+     "config": {
+      "NotificationSwitchs": [
+       {
+        "action": "all",
+        "type": "资源下载"
+       },
+       {
+        "action": "admin",
+        "type": "站点"
+       },
+       {
+        "action": "all,user",
+        "type": "整理入库"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "action": 1,
+        "channel": "",
+        "id": 9,
+        "image": null,
+        "link": null,
+        "mtype": "资源下载",
+        "note": null,
+        "poster": null,
+        "reg_time": "2026-03-05 16:00:00",
+        "source": null,
+        "text": null,
+        "title": "备注为空",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 8,
+        "image": null,
+        "link": "https://e.example/",
+        "mtype": "资源下载",
+        "note": {
+         "a": [
+          1
+         ]
+        },
+        "poster": null,
+        "reg_time": "2026-03-05 15:00:00",
+        "source": null,
+        "text": null,
+        "title": "同秒",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 5,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 14:00:00",
+        "source": null,
+        "text": null,
+        "title": "管理员私有",
+        "userid": "1"
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 4,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 13:00:00",
+        "source": null,
+        "text": null,
+        "title": "本人私有",
+        "userid": "3"
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 3,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 12:00:00",
+        "source": null,
+        "text": null,
+        "title": "站点",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 2,
+        "image": "https://img.example/1.jpg",
+        "link": null,
+        "mtype": "资源下载",
+        "note": {},
+        "poster": "https://img.example/p.jpg",
+        "reg_time": "2026-03-05 11:00:00",
+        "source": null,
+        "text": null,
+        "title": "公开图",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 1,
+        "image": null,
+        "link": null,
+        "mtype": "资源下载",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 10:00:00",
+        "source": null,
+        "text": null,
+        "title": "公开",
+        "userid": null
+       }
+      ],
+      "message": "",
+      "success": true
+     },
+     "request": {
+      "method": "GET",
+      "path": "/message/notification",
+      "query": "page=1",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 200
+    },
+    {
+     "config": {
+      "NotificationSwitchs": [
+       {
+        "action": "all",
+        "type": "资源下载"
+       },
+       {
+        "action": "admin",
+        "type": "站点"
+       },
+       {
+        "action": "all,user",
+        "type": "整理入库"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "error_type": "greater_than_equal",
+        "location": [
+         "query",
+         "count"
+        ],
+        "message": "Input should be greater than or equal to 1"
+       }
+      ],
+      "message": "请求参数不正确",
+      "success": false
+     },
+     "request": {
+      "method": "GET",
+      "path": "/message/notification",
+      "query": "count=-1",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 422
+    },
+    {
+     "config": {
+      "NotificationSwitchs": [
+       {
+        "action": "all",
+        "type": "资源下载"
+       },
+       {
+        "action": "admin",
+        "type": "站点"
+       },
+       {
+        "action": "all,user",
+        "type": "整理入库"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "error_type": "greater_than_equal",
+        "location": [
+         "query",
+         "page"
+        ],
+        "message": "Input should be greater than or equal to 1"
+       }
+      ],
+      "message": "请求参数不正确",
+      "success": false
+     },
+     "request": {
+      "method": "GET",
+      "path": "/message/notification",
+      "query": "page=0",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 422
+    },
+    {
+     "config": {
+      "NotificationSwitchs": [
+       {
+        "action": "all",
+        "type": "资源下载"
+       },
+       {
+        "action": "admin",
+        "type": "站点"
+       },
+       {
+        "action": "all,user",
+        "type": "整理入库"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "error_type": "int_parsing",
+        "location": [
+         "query",
+         "count"
+        ],
+        "message": "Input should be a valid integer, unable to parse string as an integer"
+       }
+      ],
+      "message": "请求参数不正确",
+      "success": false
+     },
+     "request": {
+      "method": "GET",
+      "path": "/message/notification",
+      "query": "count=x",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 422
+    },
+    {
+     "config": {
+      "NotificationSwitchs": [
+       {
+        "action": "all",
+        "type": "资源下载"
+       },
+       {
+        "action": "admin",
+        "type": "站点"
+       },
+       {
+        "action": "all,user",
+        "type": "整理入库"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "error_type": "int_parsing",
+        "location": [
+         "query",
+         "page"
+        ],
+        "message": "Input should be a valid integer, unable to parse string as an integer"
+       },
+       {
+        "error_type": "int_parsing",
+        "location": [
+         "query",
+         "count"
+        ],
+        "message": "Input should be a valid integer, unable to parse string as an integer"
+       }
+      ],
+      "message": "请求参数不正确",
+      "success": false
+     },
+     "request": {
+      "method": "GET",
+      "path": "/message/history",
+      "query": "page=&count=",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 422
+    },
+    {
+     "config": {
+      "NotificationSwitchs": [
+       {
+        "action": "all",
+        "type": "资源下载"
+       },
+       {
+        "action": "admin",
+        "type": "站点"
+       },
+       {
+        "action": "all,user",
+        "type": "整理入库"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": [],
+      "message": "",
+      "success": true
+     },
+     "request": {
+      "method": "GET",
+      "path": "/message/history",
+      "query": "page=3&count=4",
+      "user": "user"
+     },
+     "states": {},
+     "status": 200
+    }
+   ],
+   "messages": [
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "资源下载",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 10:00:00",
+     "source": null,
+     "text": null,
+     "title": "公开",
+     "userid": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": "https://img.example/1.jpg",
+     "link": null,
+     "mtype": "资源下载",
+     "note": {},
+     "poster": "https://img.example/p.jpg",
+     "reg_time": "2026-03-05 11:00:00",
+     "source": null,
+     "text": null,
+     "title": "公开图",
+     "userid": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "站点",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 12:00:00",
+     "source": null,
+     "text": null,
+     "title": "站点",
+     "userid": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "站点",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 13:00:00",
+     "source": null,
+     "text": null,
+     "title": "本人私有",
+     "userid": "3",
+     "username": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "站点",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 14:00:00",
+     "source": null,
+     "text": null,
+     "title": "管理员私有",
+     "userid": "1"
+    },
+    {
+     "action": 0,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 15:00:00",
+     "source": null,
+     "text": "你好",
+     "title": "收到",
+     "userid": "3"
+    },
+    {
+     "action": 0,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 15:00:00",
+     "source": null,
+     "text": null,
+     "title": "他人收到",
+     "userid": "2"
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": "https://e.example/",
+     "mtype": "资源下载",
+     "note": {
+      "a": [
+       1
+      ]
+     },
+     "poster": null,
+     "reg_time": "2026-03-05 15:00:00",
+     "source": null,
+     "text": null,
+     "title": "同秒",
+     "userid": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "资源下载",
+     "note": null,
+     "poster": null,
+     "reg_time": "2026-03-05 16:00:00",
+     "source": null,
+     "text": null,
+     "title": "备注为空",
+     "userid": null
+    }
+   ],
+   "name": "历史：分页",
+   "states": {}
+  },
+  {
+   "config": {
+    "NotificationClearBefore": {
+     "all": 0,
+     "media": 0,
+     "system": 1772681400
+    },
+    "NotificationSwitchs": [
+     {
+      "action": "all",
+      "type": "资源下载"
+     },
+     {
+      "action": "admin",
+      "type": "站点"
+     },
+     {
+      "action": "all,user",
+      "type": "整理入库"
+     }
+    ]
+   },
+   "exchanges": [
+    {
+     "config": {
+      "NotificationClearBefore": {
+       "all": 0,
+       "media": 0,
+       "system": 1772681400
+      },
+      "NotificationSwitchs": [
+       {
+        "action": "all",
+        "type": "资源下载"
+       },
+       {
+        "action": "admin",
+        "type": "站点"
+       },
+       {
+        "action": "all,user",
+        "type": "整理入库"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "action": 1,
+        "channel": "",
+        "id": 9,
+        "image": null,
+        "link": null,
+        "mtype": "资源下载",
+        "note": null,
+        "poster": null,
+        "reg_time": "2026-03-05 16:00:00",
+        "source": null,
+        "text": null,
+        "title": "备注为空",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 8,
+        "image": null,
+        "link": "https://e.example/",
+        "mtype": "资源下载",
+        "note": {
+         "a": [
+          1
+         ]
+        },
+        "poster": null,
+        "reg_time": "2026-03-05 15:00:00",
+        "source": null,
+        "text": null,
+        "title": "同秒",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 5,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 14:00:00",
+        "source": null,
+        "text": null,
+        "title": "管理员私有",
+        "userid": "1"
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 4,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 13:00:00",
+        "source": null,
+        "text": null,
+        "title": "本人私有",
+        "userid": "3"
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 3,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 12:00:00",
+        "source": null,
+        "text": null,
+        "title": "站点",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 2,
+        "image": "https://img.example/1.jpg",
+        "link": null,
+        "mtype": "资源下载",
+        "note": {},
+        "poster": "https://img.example/p.jpg",
+        "reg_time": "2026-03-05 11:00:00",
+        "source": null,
+        "text": null,
+        "title": "公开图",
+        "userid": null
+       }
+      ],
+      "message": "",
+      "success": true
+     },
+     "request": {
+      "method": "GET",
+      "path": "/message/notification",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 200
+    },
+    {
+     "config": {
+      "NotificationClearBefore": {
+       "all": 0,
+       "media": 0,
+       "system": 1772681400
+      },
+      "NotificationSwitchs": [
+       {
+        "action": "all",
+        "type": "资源下载"
+       },
+       {
+        "action": "admin",
+        "type": "站点"
+       },
+       {
+        "action": "all,user",
+        "type": "整理入库"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "action": 1,
+        "channel": "",
+        "id": 9,
+        "image": null,
+        "link": null,
+        "mtype": "资源下载",
+        "note": null,
+        "poster": null,
+        "reg_time": "2026-03-05 16:00:00",
+        "source": null,
+        "text": null,
+        "title": "备注为空",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 8,
+        "image": null,
+        "link": "https://e.example/",
+        "mtype": "资源下载",
+        "note": {
+         "a": [
+          1
+         ]
+        },
+        "poster": null,
+        "reg_time": "2026-03-05 15:00:00",
+        "source": null,
+        "text": null,
+        "title": "同秒",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 4,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 13:00:00",
+        "source": null,
+        "text": null,
+        "title": "本人私有",
+        "userid": "3"
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 2,
+        "image": "https://img.example/1.jpg",
+        "link": null,
+        "mtype": "资源下载",
+        "note": {},
+        "poster": "https://img.example/p.jpg",
+        "reg_time": "2026-03-05 11:00:00",
+        "source": null,
+        "text": null,
+        "title": "公开图",
+        "userid": null
+       }
+      ],
+      "message": "",
+      "success": true
+     },
+     "request": {
+      "method": "GET",
+      "path": "/message/notification",
+      "user": "user"
+     },
+     "states": {},
+     "status": 200
+    }
+   ],
+   "messages": [
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "资源下载",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 10:00:00",
+     "source": null,
+     "text": null,
+     "title": "公开",
+     "userid": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": "https://img.example/1.jpg",
+     "link": null,
+     "mtype": "资源下载",
+     "note": {},
+     "poster": "https://img.example/p.jpg",
+     "reg_time": "2026-03-05 11:00:00",
+     "source": null,
+     "text": null,
+     "title": "公开图",
+     "userid": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "站点",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 12:00:00",
+     "source": null,
+     "text": null,
+     "title": "站点",
+     "userid": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "站点",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 13:00:00",
+     "source": null,
+     "text": null,
+     "title": "本人私有",
+     "userid": "3",
+     "username": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "站点",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 14:00:00",
+     "source": null,
+     "text": null,
+     "title": "管理员私有",
+     "userid": "1"
+    },
+    {
+     "action": 0,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 15:00:00",
+     "source": null,
+     "text": "你好",
+     "title": "收到",
+     "userid": "3"
+    },
+    {
+     "action": 0,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 15:00:00",
+     "source": null,
+     "text": null,
+     "title": "他人收到",
+     "userid": "2"
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": "https://e.example/",
+     "mtype": "资源下载",
+     "note": {
+      "a": [
+       1
+      ]
+     },
+     "poster": null,
+     "reg_time": "2026-03-05 15:00:00",
+     "source": null,
+     "text": null,
+     "title": "同秒",
+     "userid": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "资源下载",
+     "note": null,
+     "poster": null,
+     "reg_time": "2026-03-05 16:00:00",
+     "source": null,
+     "text": null,
+     "title": "备注为空",
+     "userid": null
+    }
+   ],
+   "name": "清理水位：分类",
+   "states": {}
+  },
+  {
+   "config": {
+    "NotificationClearBefore": {
+     "media": 1772681400000
+    },
+    "NotificationSwitchs": [
+     {
+      "action": "all",
+      "type": "资源下载"
+     },
+     {
+      "action": "admin",
+      "type": "站点"
+     },
+     {
+      "action": "all,user",
+      "type": "整理入库"
+     }
+    ]
+   },
+   "exchanges": [
+    {
+     "config": {
+      "NotificationClearBefore": {
+       "media": 1772681400000
+      },
+      "NotificationSwitchs": [
+       {
+        "action": "all",
+        "type": "资源下载"
+       },
+       {
+        "action": "admin",
+        "type": "站点"
+       },
+       {
+        "action": "all,user",
+        "type": "整理入库"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "action": 1,
+        "channel": "",
+        "id": 9,
+        "image": null,
+        "link": null,
+        "mtype": "资源下载",
+        "note": null,
+        "poster": null,
+        "reg_time": "2026-03-05 16:00:00",
+        "source": null,
+        "text": null,
+        "title": "备注为空",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 8,
+        "image": null,
+        "link": "https://e.example/",
+        "mtype": "资源下载",
+        "note": {
+         "a": [
+          1
+         ]
+        },
+        "poster": null,
+        "reg_time": "2026-03-05 15:00:00",
+        "source": null,
+        "text": null,
+        "title": "同秒",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 5,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 14:00:00",
+        "source": null,
+        "text": null,
+        "title": "管理员私有",
+        "userid": "1"
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 4,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 13:00:00",
+        "source": null,
+        "text": null,
+        "title": "本人私有",
+        "userid": "3"
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 3,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 12:00:00",
+        "source": null,
+        "text": null,
+        "title": "站点",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 1,
+        "image": null,
+        "link": null,
+        "mtype": "资源下载",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 10:00:00",
+        "source": null,
+        "text": null,
+        "title": "公开",
+        "userid": null
+       }
+      ],
+      "message": "",
+      "success": true
+     },
+     "request": {
+      "method": "GET",
+      "path": "/message/notification",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 200
+    },
+    {
+     "config": {
+      "NotificationClearBefore": {
+       "media": 1772681400000
+      },
+      "NotificationSwitchs": [
+       {
+        "action": "all",
+        "type": "资源下载"
+       },
+       {
+        "action": "admin",
+        "type": "站点"
+       },
+       {
+        "action": "all,user",
+        "type": "整理入库"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "action": 1,
+        "channel": "",
+        "id": 9,
+        "image": null,
+        "link": null,
+        "mtype": "资源下载",
+        "note": null,
+        "poster": null,
+        "reg_time": "2026-03-05 16:00:00",
+        "source": null,
+        "text": null,
+        "title": "备注为空",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 8,
+        "image": null,
+        "link": "https://e.example/",
+        "mtype": "资源下载",
+        "note": {
+         "a": [
+          1
+         ]
+        },
+        "poster": null,
+        "reg_time": "2026-03-05 15:00:00",
+        "source": null,
+        "text": null,
+        "title": "同秒",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 4,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 13:00:00",
+        "source": null,
+        "text": null,
+        "title": "本人私有",
+        "userid": "3"
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 1,
+        "image": null,
+        "link": null,
+        "mtype": "资源下载",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 10:00:00",
+        "source": null,
+        "text": null,
+        "title": "公开",
+        "userid": null
+       }
+      ],
+      "message": "",
+      "success": true
+     },
+     "request": {
+      "method": "GET",
+      "path": "/message/notification",
+      "user": "user"
+     },
+     "states": {},
+     "status": 200
+    }
+   ],
+   "messages": [
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "资源下载",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 10:00:00",
+     "source": null,
+     "text": null,
+     "title": "公开",
+     "userid": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": "https://img.example/1.jpg",
+     "link": null,
+     "mtype": "资源下载",
+     "note": {},
+     "poster": "https://img.example/p.jpg",
+     "reg_time": "2026-03-05 11:00:00",
+     "source": null,
+     "text": null,
+     "title": "公开图",
+     "userid": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "站点",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 12:00:00",
+     "source": null,
+     "text": null,
+     "title": "站点",
+     "userid": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "站点",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 13:00:00",
+     "source": null,
+     "text": null,
+     "title": "本人私有",
+     "userid": "3",
+     "username": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "站点",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 14:00:00",
+     "source": null,
+     "text": null,
+     "title": "管理员私有",
+     "userid": "1"
+    },
+    {
+     "action": 0,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 15:00:00",
+     "source": null,
+     "text": "你好",
+     "title": "收到",
+     "userid": "3"
+    },
+    {
+     "action": 0,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 15:00:00",
+     "source": null,
+     "text": null,
+     "title": "他人收到",
+     "userid": "2"
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": "https://e.example/",
+     "mtype": "资源下载",
+     "note": {
+      "a": [
+       1
+      ]
+     },
+     "poster": null,
+     "reg_time": "2026-03-05 15:00:00",
+     "source": null,
+     "text": null,
+     "title": "同秒",
+     "userid": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "资源下载",
+     "note": null,
+     "poster": null,
+     "reg_time": "2026-03-05 16:00:00",
+     "source": null,
+     "text": null,
+     "title": "备注为空",
+     "userid": null
+    }
+   ],
+   "name": "清理水位：媒体",
+   "states": {}
+  },
+  {
+   "config": {
+    "NotificationClearBefore": {
+     "all": 1772681400000,
+     "media": "",
+     "system": null
+    },
+    "NotificationSwitchs": [
+     {
+      "action": "all",
+      "type": "资源下载"
+     },
+     {
+      "action": "admin",
+      "type": "站点"
+     },
+     {
+      "action": "all,user",
+      "type": "整理入库"
+     }
+    ]
+   },
+   "exchanges": [
+    {
+     "config": {
+      "NotificationClearBefore": {
+       "all": 1772681400000,
+       "media": "",
+       "system": null
+      },
+      "NotificationSwitchs": [
+       {
+        "action": "all",
+        "type": "资源下载"
+       },
+       {
+        "action": "admin",
+        "type": "站点"
+       },
+       {
+        "action": "all,user",
+        "type": "整理入库"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "action": 1,
+        "channel": "",
+        "id": 9,
+        "image": null,
+        "link": null,
+        "mtype": "资源下载",
+        "note": null,
+        "poster": null,
+        "reg_time": "2026-03-05 16:00:00",
+        "source": null,
+        "text": null,
+        "title": "备注为空",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 8,
+        "image": null,
+        "link": "https://e.example/",
+        "mtype": "资源下载",
+        "note": {
+         "a": [
+          1
+         ]
+        },
+        "poster": null,
+        "reg_time": "2026-03-05 15:00:00",
+        "source": null,
+        "text": null,
+        "title": "同秒",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 5,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 14:00:00",
+        "source": null,
+        "text": null,
+        "title": "管理员私有",
+        "userid": "1"
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 4,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 13:00:00",
+        "source": null,
+        "text": null,
+        "title": "本人私有",
+        "userid": "3"
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 3,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 12:00:00",
+        "source": null,
+        "text": null,
+        "title": "站点",
+        "userid": null
+       }
+      ],
+      "message": "",
+      "success": true
+     },
+     "request": {
+      "method": "GET",
+      "path": "/message/notification",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 200
+    },
+    {
+     "config": {
+      "NotificationClearBefore": {
+       "all": 1772681400000,
+       "media": "",
+       "system": null
+      },
+      "NotificationSwitchs": [
+       {
+        "action": "all",
+        "type": "资源下载"
+       },
+       {
+        "action": "admin",
+        "type": "站点"
+       },
+       {
+        "action": "all,user",
+        "type": "整理入库"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "action": 1,
+        "channel": "",
+        "id": 9,
+        "image": null,
+        "link": null,
+        "mtype": "资源下载",
+        "note": null,
+        "poster": null,
+        "reg_time": "2026-03-05 16:00:00",
+        "source": null,
+        "text": null,
+        "title": "备注为空",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 8,
+        "image": null,
+        "link": "https://e.example/",
+        "mtype": "资源下载",
+        "note": {
+         "a": [
+          1
+         ]
+        },
+        "poster": null,
+        "reg_time": "2026-03-05 15:00:00",
+        "source": null,
+        "text": null,
+        "title": "同秒",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 4,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 13:00:00",
+        "source": null,
+        "text": null,
+        "title": "本人私有",
+        "userid": "3"
+       }
+      ],
+      "message": "",
+      "success": true
+     },
+     "request": {
+      "method": "GET",
+      "path": "/message/notification",
+      "user": "user"
+     },
+     "states": {},
+     "status": 200
+    }
+   ],
+   "messages": [
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "资源下载",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 10:00:00",
+     "source": null,
+     "text": null,
+     "title": "公开",
+     "userid": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": "https://img.example/1.jpg",
+     "link": null,
+     "mtype": "资源下载",
+     "note": {},
+     "poster": "https://img.example/p.jpg",
+     "reg_time": "2026-03-05 11:00:00",
+     "source": null,
+     "text": null,
+     "title": "公开图",
+     "userid": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "站点",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 12:00:00",
+     "source": null,
+     "text": null,
+     "title": "站点",
+     "userid": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "站点",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 13:00:00",
+     "source": null,
+     "text": null,
+     "title": "本人私有",
+     "userid": "3",
+     "username": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "站点",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 14:00:00",
+     "source": null,
+     "text": null,
+     "title": "管理员私有",
+     "userid": "1"
+    },
+    {
+     "action": 0,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 15:00:00",
+     "source": null,
+     "text": "你好",
+     "title": "收到",
+     "userid": "3"
+    },
+    {
+     "action": 0,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 15:00:00",
+     "source": null,
+     "text": null,
+     "title": "他人收到",
+     "userid": "2"
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": "https://e.example/",
+     "mtype": "资源下载",
+     "note": {
+      "a": [
+       1
+      ]
+     },
+     "poster": null,
+     "reg_time": "2026-03-05 15:00:00",
+     "source": null,
+     "text": null,
+     "title": "同秒",
+     "userid": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "资源下载",
+     "note": null,
+     "poster": null,
+     "reg_time": "2026-03-05 16:00:00",
+     "source": null,
+     "text": null,
+     "title": "备注为空",
+     "userid": null
+    }
+   ],
+   "name": "清理水位：毫秒",
+   "states": {}
+  },
+  {
+   "config": {
+    "NotificationClearBefore": 1772681400,
+    "NotificationSwitchs": [
+     {
+      "action": "all",
+      "type": "资源下载"
+     },
+     {
+      "action": "admin",
+      "type": "站点"
+     },
+     {
+      "action": "all,user",
+      "type": "整理入库"
+     }
+    ]
+   },
+   "exchanges": [
+    {
+     "config": {
+      "NotificationClearBefore": 1772681400,
+      "NotificationSwitchs": [
+       {
+        "action": "all",
+        "type": "资源下载"
+       },
+       {
+        "action": "admin",
+        "type": "站点"
+       },
+       {
+        "action": "all,user",
+        "type": "整理入库"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "action": 1,
+        "channel": "",
+        "id": 9,
+        "image": null,
+        "link": null,
+        "mtype": "资源下载",
+        "note": null,
+        "poster": null,
+        "reg_time": "2026-03-05 16:00:00",
+        "source": null,
+        "text": null,
+        "title": "备注为空",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 8,
+        "image": null,
+        "link": "https://e.example/",
+        "mtype": "资源下载",
+        "note": {
+         "a": [
+          1
+         ]
+        },
+        "poster": null,
+        "reg_time": "2026-03-05 15:00:00",
+        "source": null,
+        "text": null,
+        "title": "同秒",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 5,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 14:00:00",
+        "source": null,
+        "text": null,
+        "title": "管理员私有",
+        "userid": "1"
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 4,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 13:00:00",
+        "source": null,
+        "text": null,
+        "title": "本人私有",
+        "userid": "3"
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 3,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 12:00:00",
+        "source": null,
+        "text": null,
+        "title": "站点",
+        "userid": null
+       }
+      ],
+      "message": "",
+      "success": true
+     },
+     "request": {
+      "method": "GET",
+      "path": "/message/notification",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 200
+    },
+    {
+     "config": {
+      "NotificationClearBefore": 1772681400,
+      "NotificationSwitchs": [
+       {
+        "action": "all",
+        "type": "资源下载"
+       },
+       {
+        "action": "admin",
+        "type": "站点"
+       },
+       {
+        "action": "all,user",
+        "type": "整理入库"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "action": 1,
+        "channel": "",
+        "id": 9,
+        "image": null,
+        "link": null,
+        "mtype": "资源下载",
+        "note": null,
+        "poster": null,
+        "reg_time": "2026-03-05 16:00:00",
+        "source": null,
+        "text": null,
+        "title": "备注为空",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 8,
+        "image": null,
+        "link": "https://e.example/",
+        "mtype": "资源下载",
+        "note": {
+         "a": [
+          1
+         ]
+        },
+        "poster": null,
+        "reg_time": "2026-03-05 15:00:00",
+        "source": null,
+        "text": null,
+        "title": "同秒",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 4,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 13:00:00",
+        "source": null,
+        "text": null,
+        "title": "本人私有",
+        "userid": "3"
+       }
+      ],
+      "message": "",
+      "success": true
+     },
+     "request": {
+      "method": "GET",
+      "path": "/message/notification",
+      "user": "user"
+     },
+     "states": {},
+     "status": 200
+    }
+   ],
+   "messages": [
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "资源下载",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 10:00:00",
+     "source": null,
+     "text": null,
+     "title": "公开",
+     "userid": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": "https://img.example/1.jpg",
+     "link": null,
+     "mtype": "资源下载",
+     "note": {},
+     "poster": "https://img.example/p.jpg",
+     "reg_time": "2026-03-05 11:00:00",
+     "source": null,
+     "text": null,
+     "title": "公开图",
+     "userid": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "站点",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 12:00:00",
+     "source": null,
+     "text": null,
+     "title": "站点",
+     "userid": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "站点",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 13:00:00",
+     "source": null,
+     "text": null,
+     "title": "本人私有",
+     "userid": "3",
+     "username": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "站点",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 14:00:00",
+     "source": null,
+     "text": null,
+     "title": "管理员私有",
+     "userid": "1"
+    },
+    {
+     "action": 0,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 15:00:00",
+     "source": null,
+     "text": "你好",
+     "title": "收到",
+     "userid": "3"
+    },
+    {
+     "action": 0,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 15:00:00",
+     "source": null,
+     "text": null,
+     "title": "他人收到",
+     "userid": "2"
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": "https://e.example/",
+     "mtype": "资源下载",
+     "note": {
+      "a": [
+       1
+      ]
+     },
+     "poster": null,
+     "reg_time": "2026-03-05 15:00:00",
+     "source": null,
+     "text": null,
+     "title": "同秒",
+     "userid": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "资源下载",
+     "note": null,
+     "poster": null,
+     "reg_time": "2026-03-05 16:00:00",
+     "source": null,
+     "text": null,
+     "title": "备注为空",
+     "userid": null
+    }
+   ],
+   "name": "清理水位：旧单值",
+   "states": {}
+  },
+  {
+   "config": {
+    "NotificationClearBefore": "1772681400",
+    "NotificationSwitchs": [
+     {
+      "action": "all",
+      "type": "资源下载"
+     },
+     {
+      "action": "admin",
+      "type": "站点"
+     },
+     {
+      "action": "all,user",
+      "type": "整理入库"
+     }
+    ]
+   },
+   "exchanges": [
+    {
+     "config": {
+      "NotificationClearBefore": "1772681400",
+      "NotificationSwitchs": [
+       {
+        "action": "all",
+        "type": "资源下载"
+       },
+       {
+        "action": "admin",
+        "type": "站点"
+       },
+       {
+        "action": "all,user",
+        "type": "整理入库"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "action": 1,
+        "channel": "",
+        "id": 9,
+        "image": null,
+        "link": null,
+        "mtype": "资源下载",
+        "note": null,
+        "poster": null,
+        "reg_time": "2026-03-05 16:00:00",
+        "source": null,
+        "text": null,
+        "title": "备注为空",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 8,
+        "image": null,
+        "link": "https://e.example/",
+        "mtype": "资源下载",
+        "note": {
+         "a": [
+          1
+         ]
+        },
+        "poster": null,
+        "reg_time": "2026-03-05 15:00:00",
+        "source": null,
+        "text": null,
+        "title": "同秒",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 5,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 14:00:00",
+        "source": null,
+        "text": null,
+        "title": "管理员私有",
+        "userid": "1"
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 4,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 13:00:00",
+        "source": null,
+        "text": null,
+        "title": "本人私有",
+        "userid": "3"
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 3,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 12:00:00",
+        "source": null,
+        "text": null,
+        "title": "站点",
+        "userid": null
+       }
+      ],
+      "message": "",
+      "success": true
+     },
+     "request": {
+      "method": "GET",
+      "path": "/message/notification",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 200
+    },
+    {
+     "config": {
+      "NotificationClearBefore": "1772681400",
+      "NotificationSwitchs": [
+       {
+        "action": "all",
+        "type": "资源下载"
+       },
+       {
+        "action": "admin",
+        "type": "站点"
+       },
+       {
+        "action": "all,user",
+        "type": "整理入库"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "action": 1,
+        "channel": "",
+        "id": 9,
+        "image": null,
+        "link": null,
+        "mtype": "资源下载",
+        "note": null,
+        "poster": null,
+        "reg_time": "2026-03-05 16:00:00",
+        "source": null,
+        "text": null,
+        "title": "备注为空",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 8,
+        "image": null,
+        "link": "https://e.example/",
+        "mtype": "资源下载",
+        "note": {
+         "a": [
+          1
+         ]
+        },
+        "poster": null,
+        "reg_time": "2026-03-05 15:00:00",
+        "source": null,
+        "text": null,
+        "title": "同秒",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 4,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 13:00:00",
+        "source": null,
+        "text": null,
+        "title": "本人私有",
+        "userid": "3"
+       }
+      ],
+      "message": "",
+      "success": true
+     },
+     "request": {
+      "method": "GET",
+      "path": "/message/notification",
+      "user": "user"
+     },
+     "states": {},
+     "status": 200
+    }
+   ],
+   "messages": [
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "资源下载",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 10:00:00",
+     "source": null,
+     "text": null,
+     "title": "公开",
+     "userid": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": "https://img.example/1.jpg",
+     "link": null,
+     "mtype": "资源下载",
+     "note": {},
+     "poster": "https://img.example/p.jpg",
+     "reg_time": "2026-03-05 11:00:00",
+     "source": null,
+     "text": null,
+     "title": "公开图",
+     "userid": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "站点",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 12:00:00",
+     "source": null,
+     "text": null,
+     "title": "站点",
+     "userid": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "站点",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 13:00:00",
+     "source": null,
+     "text": null,
+     "title": "本人私有",
+     "userid": "3",
+     "username": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "站点",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 14:00:00",
+     "source": null,
+     "text": null,
+     "title": "管理员私有",
+     "userid": "1"
+    },
+    {
+     "action": 0,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 15:00:00",
+     "source": null,
+     "text": "你好",
+     "title": "收到",
+     "userid": "3"
+    },
+    {
+     "action": 0,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 15:00:00",
+     "source": null,
+     "text": null,
+     "title": "他人收到",
+     "userid": "2"
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": "https://e.example/",
+     "mtype": "资源下载",
+     "note": {
+      "a": [
+       1
+      ]
+     },
+     "poster": null,
+     "reg_time": "2026-03-05 15:00:00",
+     "source": null,
+     "text": null,
+     "title": "同秒",
+     "userid": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "资源下载",
+     "note": null,
+     "poster": null,
+     "reg_time": "2026-03-05 16:00:00",
+     "source": null,
+     "text": null,
+     "title": "备注为空",
+     "userid": null
+    }
+   ],
+   "name": "清理水位：文本",
+   "states": {}
+  },
+  {
+   "config": {
+    "NotificationClearBefore": {
+     "all": "x",
+     "media": [
+      1
+     ],
+     "system": -5
+    },
+    "NotificationSwitchs": [
+     {
+      "action": "all",
+      "type": "资源下载"
+     },
+     {
+      "action": "admin",
+      "type": "站点"
+     },
+     {
+      "action": "all,user",
+      "type": "整理入库"
+     }
+    ]
+   },
+   "exchanges": [
+    {
+     "config": {
+      "NotificationClearBefore": {
+       "all": "x",
+       "media": [
+        1
+       ],
+       "system": -5
+      },
+      "NotificationSwitchs": [
+       {
+        "action": "all",
+        "type": "资源下载"
+       },
+       {
+        "action": "admin",
+        "type": "站点"
+       },
+       {
+        "action": "all,user",
+        "type": "整理入库"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "action": 1,
+        "channel": "",
+        "id": 9,
+        "image": null,
+        "link": null,
+        "mtype": "资源下载",
+        "note": null,
+        "poster": null,
+        "reg_time": "2026-03-05 16:00:00",
+        "source": null,
+        "text": null,
+        "title": "备注为空",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 8,
+        "image": null,
+        "link": "https://e.example/",
+        "mtype": "资源下载",
+        "note": {
+         "a": [
+          1
+         ]
+        },
+        "poster": null,
+        "reg_time": "2026-03-05 15:00:00",
+        "source": null,
+        "text": null,
+        "title": "同秒",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 5,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 14:00:00",
+        "source": null,
+        "text": null,
+        "title": "管理员私有",
+        "userid": "1"
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 4,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 13:00:00",
+        "source": null,
+        "text": null,
+        "title": "本人私有",
+        "userid": "3"
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 3,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 12:00:00",
+        "source": null,
+        "text": null,
+        "title": "站点",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 2,
+        "image": "https://img.example/1.jpg",
+        "link": null,
+        "mtype": "资源下载",
+        "note": {},
+        "poster": "https://img.example/p.jpg",
+        "reg_time": "2026-03-05 11:00:00",
+        "source": null,
+        "text": null,
+        "title": "公开图",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 1,
+        "image": null,
+        "link": null,
+        "mtype": "资源下载",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 10:00:00",
+        "source": null,
+        "text": null,
+        "title": "公开",
+        "userid": null
+       }
+      ],
+      "message": "",
+      "success": true
+     },
+     "request": {
+      "method": "GET",
+      "path": "/message/notification",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 200
+    },
+    {
+     "config": {
+      "NotificationClearBefore": {
+       "all": "x",
+       "media": [
+        1
+       ],
+       "system": -5
+      },
+      "NotificationSwitchs": [
+       {
+        "action": "all",
+        "type": "资源下载"
+       },
+       {
+        "action": "admin",
+        "type": "站点"
+       },
+       {
+        "action": "all,user",
+        "type": "整理入库"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "action": 1,
+        "channel": "",
+        "id": 9,
+        "image": null,
+        "link": null,
+        "mtype": "资源下载",
+        "note": null,
+        "poster": null,
+        "reg_time": "2026-03-05 16:00:00",
+        "source": null,
+        "text": null,
+        "title": "备注为空",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 8,
+        "image": null,
+        "link": "https://e.example/",
+        "mtype": "资源下载",
+        "note": {
+         "a": [
+          1
+         ]
+        },
+        "poster": null,
+        "reg_time": "2026-03-05 15:00:00",
+        "source": null,
+        "text": null,
+        "title": "同秒",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 4,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 13:00:00",
+        "source": null,
+        "text": null,
+        "title": "本人私有",
+        "userid": "3"
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 2,
+        "image": "https://img.example/1.jpg",
+        "link": null,
+        "mtype": "资源下载",
+        "note": {},
+        "poster": "https://img.example/p.jpg",
+        "reg_time": "2026-03-05 11:00:00",
+        "source": null,
+        "text": null,
+        "title": "公开图",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 1,
+        "image": null,
+        "link": null,
+        "mtype": "资源下载",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 10:00:00",
+        "source": null,
+        "text": null,
+        "title": "公开",
+        "userid": null
+       }
+      ],
+      "message": "",
+      "success": true
+     },
+     "request": {
+      "method": "GET",
+      "path": "/message/notification",
+      "user": "user"
+     },
+     "states": {},
+     "status": 200
+    }
+   ],
+   "messages": [
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "资源下载",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 10:00:00",
+     "source": null,
+     "text": null,
+     "title": "公开",
+     "userid": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": "https://img.example/1.jpg",
+     "link": null,
+     "mtype": "资源下载",
+     "note": {},
+     "poster": "https://img.example/p.jpg",
+     "reg_time": "2026-03-05 11:00:00",
+     "source": null,
+     "text": null,
+     "title": "公开图",
+     "userid": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "站点",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 12:00:00",
+     "source": null,
+     "text": null,
+     "title": "站点",
+     "userid": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "站点",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 13:00:00",
+     "source": null,
+     "text": null,
+     "title": "本人私有",
+     "userid": "3",
+     "username": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "站点",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 14:00:00",
+     "source": null,
+     "text": null,
+     "title": "管理员私有",
+     "userid": "1"
+    },
+    {
+     "action": 0,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 15:00:00",
+     "source": null,
+     "text": "你好",
+     "title": "收到",
+     "userid": "3"
+    },
+    {
+     "action": 0,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 15:00:00",
+     "source": null,
+     "text": null,
+     "title": "他人收到",
+     "userid": "2"
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": "https://e.example/",
+     "mtype": "资源下载",
+     "note": {
+      "a": [
+       1
+      ]
+     },
+     "poster": null,
+     "reg_time": "2026-03-05 15:00:00",
+     "source": null,
+     "text": null,
+     "title": "同秒",
+     "userid": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "资源下载",
+     "note": null,
+     "poster": null,
+     "reg_time": "2026-03-05 16:00:00",
+     "source": null,
+     "text": null,
+     "title": "备注为空",
+     "userid": null
+    }
+   ],
+   "name": "清理水位：无效",
+   "states": {}
+  },
+  {
+   "config": {
+    "NotificationClearBefore": null,
+    "NotificationSwitchs": [
+     {
+      "action": "all",
+      "type": "资源下载"
+     },
+     {
+      "action": "admin",
+      "type": "站点"
+     },
+     {
+      "action": "all,user",
+      "type": "整理入库"
+     }
+    ]
+   },
+   "exchanges": [
+    {
+     "config": {
+      "NotificationClearBefore": null,
+      "NotificationSwitchs": [
+       {
+        "action": "all",
+        "type": "资源下载"
+       },
+       {
+        "action": "admin",
+        "type": "站点"
+       },
+       {
+        "action": "all,user",
+        "type": "整理入库"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "action": 1,
+        "channel": "",
+        "id": 9,
+        "image": null,
+        "link": null,
+        "mtype": "资源下载",
+        "note": null,
+        "poster": null,
+        "reg_time": "2026-03-05 16:00:00",
+        "source": null,
+        "text": null,
+        "title": "备注为空",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 8,
+        "image": null,
+        "link": "https://e.example/",
+        "mtype": "资源下载",
+        "note": {
+         "a": [
+          1
+         ]
+        },
+        "poster": null,
+        "reg_time": "2026-03-05 15:00:00",
+        "source": null,
+        "text": null,
+        "title": "同秒",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 5,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 14:00:00",
+        "source": null,
+        "text": null,
+        "title": "管理员私有",
+        "userid": "1"
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 4,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 13:00:00",
+        "source": null,
+        "text": null,
+        "title": "本人私有",
+        "userid": "3"
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 3,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 12:00:00",
+        "source": null,
+        "text": null,
+        "title": "站点",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 2,
+        "image": "https://img.example/1.jpg",
+        "link": null,
+        "mtype": "资源下载",
+        "note": {},
+        "poster": "https://img.example/p.jpg",
+        "reg_time": "2026-03-05 11:00:00",
+        "source": null,
+        "text": null,
+        "title": "公开图",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 1,
+        "image": null,
+        "link": null,
+        "mtype": "资源下载",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 10:00:00",
+        "source": null,
+        "text": null,
+        "title": "公开",
+        "userid": null
+       }
+      ],
+      "message": "",
+      "success": true
+     },
+     "request": {
+      "method": "GET",
+      "path": "/message/notification",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 200
+    },
+    {
+     "config": {
+      "NotificationClearBefore": null,
+      "NotificationSwitchs": [
+       {
+        "action": "all",
+        "type": "资源下载"
+       },
+       {
+        "action": "admin",
+        "type": "站点"
+       },
+       {
+        "action": "all,user",
+        "type": "整理入库"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "action": 1,
+        "channel": "",
+        "id": 9,
+        "image": null,
+        "link": null,
+        "mtype": "资源下载",
+        "note": null,
+        "poster": null,
+        "reg_time": "2026-03-05 16:00:00",
+        "source": null,
+        "text": null,
+        "title": "备注为空",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 8,
+        "image": null,
+        "link": "https://e.example/",
+        "mtype": "资源下载",
+        "note": {
+         "a": [
+          1
+         ]
+        },
+        "poster": null,
+        "reg_time": "2026-03-05 15:00:00",
+        "source": null,
+        "text": null,
+        "title": "同秒",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 4,
+        "image": null,
+        "link": null,
+        "mtype": "站点",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 13:00:00",
+        "source": null,
+        "text": null,
+        "title": "本人私有",
+        "userid": "3"
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 2,
+        "image": "https://img.example/1.jpg",
+        "link": null,
+        "mtype": "资源下载",
+        "note": {},
+        "poster": "https://img.example/p.jpg",
+        "reg_time": "2026-03-05 11:00:00",
+        "source": null,
+        "text": null,
+        "title": "公开图",
+        "userid": null
+       },
+       {
+        "action": 1,
+        "channel": "",
+        "id": 1,
+        "image": null,
+        "link": null,
+        "mtype": "资源下载",
+        "note": {},
+        "poster": null,
+        "reg_time": "2026-03-05 10:00:00",
+        "source": null,
+        "text": null,
+        "title": "公开",
+        "userid": null
+       }
+      ],
+      "message": "",
+      "success": true
+     },
+     "request": {
+      "method": "GET",
+      "path": "/message/notification",
+      "user": "user"
+     },
+     "states": {},
+     "status": 200
+    }
+   ],
+   "messages": [
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "资源下载",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 10:00:00",
+     "source": null,
+     "text": null,
+     "title": "公开",
+     "userid": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": "https://img.example/1.jpg",
+     "link": null,
+     "mtype": "资源下载",
+     "note": {},
+     "poster": "https://img.example/p.jpg",
+     "reg_time": "2026-03-05 11:00:00",
+     "source": null,
+     "text": null,
+     "title": "公开图",
+     "userid": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "站点",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 12:00:00",
+     "source": null,
+     "text": null,
+     "title": "站点",
+     "userid": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "站点",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 13:00:00",
+     "source": null,
+     "text": null,
+     "title": "本人私有",
+     "userid": "3",
+     "username": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "站点",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 14:00:00",
+     "source": null,
+     "text": null,
+     "title": "管理员私有",
+     "userid": "1"
+    },
+    {
+     "action": 0,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 15:00:00",
+     "source": null,
+     "text": "你好",
+     "title": "收到",
+     "userid": "3"
+    },
+    {
+     "action": 0,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 15:00:00",
+     "source": null,
+     "text": null,
+     "title": "他人收到",
+     "userid": "2"
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": "https://e.example/",
+     "mtype": "资源下载",
+     "note": {
+      "a": [
+       1
+      ]
+     },
+     "poster": null,
+     "reg_time": "2026-03-05 15:00:00",
+     "source": null,
+     "text": null,
+     "title": "同秒",
+     "userid": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "资源下载",
+     "note": null,
+     "poster": null,
+     "reg_time": "2026-03-05 16:00:00",
+     "source": null,
+     "text": null,
+     "title": "备注为空",
+     "userid": null
+    }
+   ],
+   "name": "清理水位：空值",
+   "states": {}
+  },
+  {
+   "config": {
+    "NotificationSwitchs": [
+     {
+      "action": "all",
+      "type": "资源下载"
+     },
+     {
+      "action": "admin",
+      "type": "站点"
+     },
+     {
+      "action": "all,user",
+      "type": "整理入库"
+     }
+    ]
+   },
+   "exchanges": [
+    {
+     "config": {
+      "NotificationSwitchs": [
+       {
+        "action": "all",
+        "type": "资源下载"
+       },
+       {
+        "action": "admin",
+        "type": "站点"
+       },
+       {
+        "action": "all,user",
+        "type": "整理入库"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": null,
+      "message": "用户权限不足",
+      "success": false
+     },
+     "request": {
+      "method": "DELETE",
+      "path": "/message/notification",
+      "user": "user"
+     },
+     "states": {},
+     "status": 403
+    },
+    {
+     "config": {
+      "NotificationClearBefore": {
+       "all": 0,
+       "media": 1772716029000,
+       "system": 0
+      },
+      "NotificationSwitchs": [
+       {
+        "action": "all",
+        "type": "资源下载"
+       },
+       {
+        "action": "admin",
+        "type": "站点"
+       },
+       {
+        "action": "all,user",
+        "type": "整理入库"
+       }
+      ]
+     },
+     "events": [
+      {
+       "change_type": "update",
+       "event": "ConfigChanged",
+       "key": [
+        "NotificationClearBefore"
+       ],
+       "value": {
+        "all": 0,
+        "media": 1772716029000,
+        "system": 0
+       }
+      }
+     ],
+     "json": {
+      "data": {
+       "clear_before": {
+        "all": 0,
+        "media": 1772716029000,
+        "system": 0
+       }
+      },
+      "message": "",
+      "success": true
+     },
+     "request": {
+      "method": "DELETE",
+      "path": "/message/notification",
+      "query": "scope=media",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 200
+    },
+    {
+     "config": {
+      "NotificationClearBefore": {
+       "all": 0,
+       "media": 1772716029000,
+       "system": 1772716029000
+      },
+      "NotificationSwitchs": [
+       {
+        "action": "all",
+        "type": "资源下载"
+       },
+       {
+        "action": "admin",
+        "type": "站点"
+       },
+       {
+        "action": "all,user",
+        "type": "整理入库"
+       }
+      ]
+     },
+     "events": [
+      {
+       "change_type": "update",
+       "event": "ConfigChanged",
+       "key": [
+        "NotificationClearBefore"
+       ],
+       "value": {
+        "all": 0,
+        "media": 1772716029000,
+        "system": 1772716029000
+       }
+      }
+     ],
+     "json": {
+      "data": {
+       "clear_before": {
+        "all": 0,
+        "media": 1772716029000,
+        "system": 1772716029000
+       }
+      },
+      "message": "",
+      "success": true
+     },
+     "request": {
+      "method": "DELETE",
+      "path": "/message/notification",
+      "query": "scope=system",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 200
+    },
+    {
+     "config": {
+      "NotificationClearBefore": {
+       "all": 1772716029000,
+       "media": 1772716029000,
+       "system": 1772716029000
+      },
+      "NotificationSwitchs": [
+       {
+        "action": "all",
+        "type": "资源下载"
+       },
+       {
+        "action": "admin",
+        "type": "站点"
+       },
+       {
+        "action": "all,user",
+        "type": "整理入库"
+       }
+      ]
+     },
+     "events": [
+      {
+       "change_type": "update",
+       "event": "ConfigChanged",
+       "key": [
+        "NotificationClearBefore"
+       ],
+       "value": {
+        "all": 1772716029000,
+        "media": 1772716029000,
+        "system": 1772716029000
+       }
+      }
+     ],
+     "json": {
+      "data": {
+       "clear_before": {
+        "all": 1772716029000,
+        "media": 1772716029000,
+        "system": 1772716029000
+       }
+      },
+      "message": "",
+      "success": true
+     },
+     "request": {
+      "method": "DELETE",
+      "path": "/message/notification",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 200
+    },
+    {
+     "config": {
+      "NotificationClearBefore": {
+       "all": 1772716029000,
+       "media": 1772716029000,
+       "system": 1772716029000
+      },
+      "NotificationSwitchs": [
+       {
+        "action": "all",
+        "type": "资源下载"
+       },
+       {
+        "action": "admin",
+        "type": "站点"
+       },
+       {
+        "action": "all,user",
+        "type": "整理入库"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "error_type": "enum",
+        "location": [
+         "query",
+         "scope"
+        ],
+        "message": "Input should be 'all', 'system' or 'media'"
+       }
+      ],
+      "message": "请求参数不正确",
+      "success": false
+     },
+     "request": {
+      "method": "DELETE",
+      "path": "/message/notification",
+      "query": "scope=other",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 422
+    },
+    {
+     "config": {
+      "NotificationClearBefore": {
+       "all": 1772716029000,
+       "media": 1772716029000,
+       "system": 1772716029000
+      },
+      "NotificationSwitchs": [
+       {
+        "action": "all",
+        "type": "资源下载"
+       },
+       {
+        "action": "admin",
+        "type": "站点"
+       },
+       {
+        "action": "all,user",
+        "type": "整理入库"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": [],
+      "message": "",
+      "success": true
+     },
+     "request": {
+      "method": "GET",
+      "path": "/message/notification",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 200
+    },
+    {
+     "config": {
+      "NotificationClearBefore": {
+       "all": 1772716029000,
+       "media": 1772716029000,
+       "system": 1772716029000
+      },
+      "NotificationSwitchs": [
+       {
+        "action": "all",
+        "type": "资源下载"
+       },
+       {
+        "action": "admin",
+        "type": "站点"
+       },
+       {
+        "action": "all,user",
+        "type": "整理入库"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "action": 1,
+        "channel": "",
+        "id": 9,
+        "image": null,
+        "link": null,
+        "mtype": "资源下载",
+        "note": null,
+        "poster": null,
+        "reg_time": "2026-03-05 16:00:00",
+        "source": null,
+        "text": null,
+        "title": "备注为空",
+        "userid": null
+       }
+      ],
+      "message": "",
+      "success": true
+     },
+     "request": {
+      "method": "GET",
+      "path": "/message/history",
+      "query": "count=1",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 200
+    }
+   ],
+   "messages": [
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "资源下载",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 10:00:00",
+     "source": null,
+     "text": null,
+     "title": "公开",
+     "userid": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": "https://img.example/1.jpg",
+     "link": null,
+     "mtype": "资源下载",
+     "note": {},
+     "poster": "https://img.example/p.jpg",
+     "reg_time": "2026-03-05 11:00:00",
+     "source": null,
+     "text": null,
+     "title": "公开图",
+     "userid": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "站点",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 12:00:00",
+     "source": null,
+     "text": null,
+     "title": "站点",
+     "userid": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "站点",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 13:00:00",
+     "source": null,
+     "text": null,
+     "title": "本人私有",
+     "userid": "3",
+     "username": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "站点",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 14:00:00",
+     "source": null,
+     "text": null,
+     "title": "管理员私有",
+     "userid": "1"
+    },
+    {
+     "action": 0,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 15:00:00",
+     "source": null,
+     "text": "你好",
+     "title": "收到",
+     "userid": "3"
+    },
+    {
+     "action": 0,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "",
+     "note": {},
+     "poster": null,
+     "reg_time": "2026-03-05 15:00:00",
+     "source": null,
+     "text": null,
+     "title": "他人收到",
+     "userid": "2"
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": "https://e.example/",
+     "mtype": "资源下载",
+     "note": {
+      "a": [
+       1
+      ]
+     },
+     "poster": null,
+     "reg_time": "2026-03-05 15:00:00",
+     "source": null,
+     "text": null,
+     "title": "同秒",
+     "userid": null
+    },
+    {
+     "action": 1,
+     "channel": "",
+     "image": null,
+     "link": null,
+     "mtype": "资源下载",
+     "note": null,
+     "poster": null,
+     "reg_time": "2026-03-05 16:00:00",
+     "source": null,
+     "text": null,
+     "title": "备注为空",
+     "userid": null
+    }
+   ],
+   "name": "清理通知",
+   "states": {}
+  },
+  {
+   "config": {
+    "NotificationClearBefore": 1772681400
+   },
+   "exchanges": [
+    {
+     "config": {
+      "NotificationClearBefore": {
+       "all": 1772681400,
+       "media": 1772716029000,
+       "system": 0
+      }
+     },
+     "events": [
+      {
+       "change_type": "update",
+       "event": "ConfigChanged",
+       "key": [
+        "NotificationClearBefore"
+       ],
+       "value": {
+        "all": 1772681400,
+        "media": 1772716029000,
+        "system": 0
+       }
+      }
+     ],
+     "json": {
+      "data": {
+       "clear_before": {
+        "all": 1772681400,
+        "media": 1772716029000,
+        "system": 0
+       }
+      },
+      "message": "",
+      "success": true
+     },
+     "request": {
+      "method": "DELETE",
+      "path": "/message/notification",
+      "query": "scope=media",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 200
+    }
+   ],
+   "messages": [],
+   "name": "清理通知：旧单值",
+   "states": {}
+  },
+  {
+   "config": {
+    "Notifications": [
+     {
+      "config": {},
+      "enabled": false,
+      "id": "id-电报",
+      "name": "电报",
+      "switchs": [
+       "资源下载"
+      ],
+      "type": "telegram"
+     }
+    ]
+   },
+   "exchanges": [
+    {
+     "config": {
+      "Notifications": [
+       {
+        "config": {},
+        "enabled": false,
+        "id": "id-电报",
+        "name": "电报",
+        "switchs": [
+         "资源下载"
+        ],
+        "type": "telegram"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": null,
+      "message": "用户权限不足",
+      "success": false
+     },
+     "request": {
+      "body": [
+       {
+        "config": {},
+        "enabled": false,
+        "id": "id-电报",
+        "name": "电报",
+        "switchs": [
+         "资源下载"
+        ],
+        "type": "telegram"
+       }
+      ],
+      "method": "POST",
+      "path": "/notification/config",
+      "user": "user"
+     },
+     "states": {},
+     "status": 403
+    },
+    {
+     "config": {
+      "Notifications": [
+       {
+        "config": {},
+        "enabled": false,
+        "id": "id-1",
+        "name": "新名",
+        "switchs": [
+         "资源下载"
+        ],
+        "type": "telegram"
+       },
+       {
+        "config": {},
+        "enabled": false,
+        "id": "id-企微",
+        "name": "企微",
+        "switchs": [],
+        "type": "wechat"
+       }
+      ]
+     },
+     "events": [
+      {
+       "change_type": "update",
+       "event": "ConfigChanged",
+       "key": [
+        "Notifications"
+       ],
+       "value": [
+        {
+         "config": {},
+         "enabled": false,
+         "id": "id-1",
+         "name": "新名",
+         "switchs": [
+          "资源下载"
+         ],
+         "type": "telegram"
+        },
+        {
+         "config": {},
+         "enabled": false,
+         "id": "id-企微",
+         "name": "企微",
+         "switchs": [],
+         "type": "wechat"
+        }
+       ]
+      }
+     ],
+     "json": {
+      "data": {
+       "value": [
+        {
+         "config": {},
+         "enabled": false,
+         "id": "id-1",
+         "name": "新名",
+         "switchs": [
+          "资源下载"
+         ],
+         "type": "telegram"
+        },
+        {
+         "config": {},
+         "enabled": false,
+         "id": "id-企微",
+         "name": "企微",
+         "switchs": [],
+         "type": "wechat"
+        }
+       ]
+      },
+      "message": "通知配置保存成功",
+      "success": true
+     },
+     "request": {
+      "body": [
+       {
+        "config": {},
+        "enabled": false,
+        "extra": 1,
+        "id": " id-1 ",
+        "name": " 新名 ",
+        "switchs": [
+         "资源下载"
+        ],
+        "type": "telegram"
+       },
+       {
+        "config": {},
+        "enabled": false,
+        "id": "id-企微",
+        "name": "企微",
+        "switchs": [],
+        "type": "wechat"
+       }
+      ],
+      "method": "POST",
+      "path": "/notification/config",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 200
+    },
+    {
+     "config": {
+      "Notifications": []
+     },
+     "events": [
+      {
+       "change_type": "update",
+       "event": "ConfigChanged",
+       "key": [
+        "Notifications"
+       ],
+       "value": []
+      }
+     ],
+     "json": {
+      "data": {
+       "value": []
+      },
+      "message": "通知配置保存成功",
+      "success": true
+     },
+     "request": {
+      "body": [],
+      "method": "POST",
+      "path": "/notification/config",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 200
+    },
+    {
+     "config": {
+      "Notifications": []
+     },
+     "events": [],
+     "json": {
+      "data": null,
+      "message": "通知渠道名称重复：A",
+      "success": false
+     },
+     "request": {
+      "body": [
+       {
+        "config": {},
+        "enabled": false,
+        "id": "id-a",
+        "name": "a",
+        "switchs": [
+         "资源下载"
+        ],
+        "type": "telegram"
+       },
+       {
+        "config": {},
+        "enabled": false,
+        "id": "x",
+        "name": "A",
+        "switchs": [
+         "资源下载"
+        ],
+        "type": "telegram"
+       }
+      ],
+      "method": "POST",
+      "path": "/notification/config",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 200
+    },
+    {
+     "config": {
+      "Notifications": []
+     },
+     "events": [],
+     "json": {
+      "data": null,
+      "message": "通知渠道稳定身份ID不能为空或重复",
+      "success": false
+     },
+     "request": {
+      "body": [
+       {
+        "config": {},
+        "enabled": false,
+        "id": "x",
+        "name": "a",
+        "switchs": [
+         "资源下载"
+        ],
+        "type": "telegram"
+       },
+       {
+        "config": {},
+        "enabled": false,
+        "id": "x ",
+        "name": "b",
+        "switchs": [
+         "资源下载"
+        ],
+        "type": "telegram"
+       }
+      ],
+      "method": "POST",
+      "path": "/notification/config",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 200
+    },
+    {
+     "config": {
+      "Notifications": []
+     },
+     "events": [],
+     "json": {
+      "data": null,
+      "message": "通知渠道稳定身份ID不能为空或重复",
+      "success": false
+     },
+     "request": {
+      "body": [
+       {
+        "config": {},
+        "enabled": false,
+        "id": " ",
+        "name": "a",
+        "switchs": [
+         "资源下载"
+        ],
+        "type": "telegram"
+       }
+      ],
+      "method": "POST",
+      "path": "/notification/config",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 200
+    },
+    {
+     "config": {
+      "Notifications": []
+     },
+     "events": [],
+     "json": {
+      "data": null,
+      "message": "通知渠道名称不能为空",
+      "success": false
+     },
+     "request": {
+      "body": [
+       {
+        "config": {},
+        "enabled": false,
+        "id": "id- ",
+        "name": " ",
+        "switchs": [
+         "资源下载"
+        ],
+        "type": "telegram"
+       }
+      ],
+      "method": "POST",
+      "path": "/notification/config",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 200
+    },
+    {
+     "config": {
+      "Notifications": []
+     },
+     "events": [],
+     "json": {
+      "data": null,
+      "message": "通知渠道名称不能为空",
+      "success": false
+     },
+     "request": {
+      "body": [
+       {
+        "config": {},
+        "enabled": false,
+        "id": "id-None",
+        "name": null,
+        "switchs": [
+         "资源下载"
+        ],
+        "type": "telegram"
+       }
+      ],
+      "method": "POST",
+      "path": "/notification/config",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 200
+    },
+    {
+     "config": {
+      "Notifications": [
+       {
+        "config": {},
+        "enabled": false,
+        "id": "<uuid>",
+        "name": "默认",
+        "switchs": [],
+        "type": null
+       }
+      ]
+     },
+     "events": [
+      {
+       "change_type": "update",
+       "event": "ConfigChanged",
+       "key": [
+        "Notifications"
+       ],
+       "value": [
+        {
+         "config": {},
+         "enabled": false,
+         "id": "<uuid>",
+         "name": "默认",
+         "switchs": [],
+         "type": null
+        }
+       ]
+      }
+     ],
+     "json": {
+      "data": {
+       "value": [
+        {
+         "config": {},
+         "enabled": false,
+         "id": "<uuid>",
+         "name": "默认",
+         "switchs": [],
+         "type": null
+        }
+       ]
+      },
+      "message": "通知配置保存成功",
+      "success": true
+     },
+     "request": {
+      "body": [
+       {
+        "name": "默认"
+       }
+      ],
+      "method": "POST",
+      "path": "/notification/config",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 200
+    },
+    {
+     "config": {
+      "Notifications": [
+       {
+        "config": null,
+        "enabled": null,
+        "id": "e",
+        "name": "空值",
+        "switchs": null,
+        "type": null
+       }
+      ]
+     },
+     "events": [
+      {
+       "change_type": "update",
+       "event": "ConfigChanged",
+       "key": [
+        "Notifications"
+       ],
+       "value": [
+        {
+         "config": null,
+         "enabled": null,
+         "id": "e",
+         "name": "空值",
+         "switchs": null,
+         "type": null
+        }
+       ]
+      }
+     ],
+     "json": {
+      "data": {
+       "value": [
+        {
+         "config": null,
+         "enabled": null,
+         "id": "e",
+         "name": "空值",
+         "switchs": null,
+         "type": null
+        }
+       ]
+      },
+      "message": "通知配置保存成功",
+      "success": true
+     },
+     "request": {
+      "body": [
+       {
+        "config": null,
+        "enabled": null,
+        "id": "e",
+        "name": "空值",
+        "switchs": null,
+        "type": null
+       }
+      ],
+      "method": "POST",
+      "path": "/notification/config",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 200
+    },
+    {
+     "config": {
+      "Notifications": [
+       {
+        "config": {
+         "K": 1,
+         "TELEGRAM_CHAT_ID": "1"
+        },
+        "enabled": false,
+        "id": "id-电报",
+        "name": "电报",
+        "switchs": [
+         "资源下载"
+        ],
+        "type": "telegram"
+       }
+      ]
+     },
+     "events": [
+      {
+       "change_type": "update",
+       "event": "ConfigChanged",
+       "key": [
+        "Notifications"
+       ],
+       "value": [
+        {
+         "config": {
+          "K": 1,
+          "TELEGRAM_CHAT_ID": "1"
+         },
+         "enabled": false,
+         "id": "id-电报",
+         "name": "电报",
+         "switchs": [
+          "资源下载"
+         ],
+         "type": "telegram"
+        }
+       ]
+      }
+     ],
+     "json": {
+      "data": {
+       "value": [
+        {
+         "config": {
+          "K": 1,
+          "TELEGRAM_CHAT_ID": "1"
+         },
+         "enabled": false,
+         "id": "id-电报",
+         "name": "电报",
+         "switchs": [
+          "资源下载"
+         ],
+         "type": "telegram"
+        }
+       ]
+      },
+      "message": "通知配置保存成功",
+      "success": true
+     },
+     "request": {
+      "body": [
+       {
+        "config": {
+         "K": 1,
+         "TELEGRAM_ADMINS": "3",
+         "TELEGRAM_CHAT_ID": "1",
+         "TELEGRAM_USERS": "2"
+        },
+        "enabled": false,
+        "id": "id-电报",
+        "name": "电报",
+        "switchs": [
+         "资源下载"
+        ],
+        "type": "telegram"
+       }
+      ],
+      "method": "POST",
+      "path": "/notification/config",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 200
+    },
+    {
+     "config": {
+      "Notifications": [
+       {
+        "config": {
+         "WECHAT_CORPID": "c"
+        },
+        "enabled": false,
+        "id": "id-企微",
+        "name": "企微",
+        "switchs": [
+         "资源下载"
+        ],
+        "type": "wechat"
+       }
+      ]
+     },
+     "events": [
+      {
+       "change_type": "update",
+       "event": "ConfigChanged",
+       "key": [
+        "Notifications"
+       ],
+       "value": [
+        {
+         "config": {
+          "WECHAT_CORPID": "c"
+         },
+         "enabled": false,
+         "id": "id-企微",
+         "name": "企微",
+         "switchs": [
+          "资源下载"
+         ],
+         "type": "wechat"
+        }
+       ]
+      }
+     ],
+     "json": {
+      "data": {
+       "value": [
+        {
+         "config": {
+          "WECHAT_CORPID": "c"
+         },
+         "enabled": false,
+         "id": "id-企微",
+         "name": "企微",
+         "switchs": [
+          "资源下载"
+         ],
+         "type": "wechat"
+        }
+       ]
+      },
+      "message": "通知配置保存成功",
+      "success": true
+     },
+     "request": {
+      "body": [
+       {
+        "config": {
+         "WECHAT_ADMINS": "3",
+         "WECHAT_CORPID": "c"
+        },
+        "enabled": false,
+        "id": "id-企微",
+        "name": "企微",
+        "switchs": [
+         "资源下载"
+        ],
+        "type": "wechat"
+       }
+      ],
+      "method": "POST",
+      "path": "/notification/config",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 200
+    },
+    {
+     "config": {
+      "Notifications": [
+       {
+        "config": {
+         "WECHAT_CORPID": "c"
+        },
+        "enabled": false,
+        "id": "id-企微",
+        "name": "企微",
+        "switchs": [
+         "资源下载"
+        ],
+        "type": "wechat"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": null,
+      "message": "通知渠道名称重复：STRASSE",
+      "success": false
+     },
+     "request": {
+      "body": [
+       {
+        "config": {},
+        "enabled": false,
+        "id": "id-Straße",
+        "name": "Straße",
+        "switchs": [
+         "资源下载"
+        ],
+        "type": "telegram"
+       },
+       {
+        "config": {},
+        "enabled": false,
+        "id": "s2",
+        "name": "STRASSE",
+        "switchs": [
+         "资源下载"
+        ],
+        "type": "telegram"
+       }
+      ],
+      "method": "POST",
+      "path": "/notification/config",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 200
+    }
+   ],
+   "messages": [],
+   "name": "渠道配置：保存",
+   "states": {}
+  },
+  {
+   "config": {
+    "Notifications": [
+     "x",
+     {
+      "name": "旧",
+      "type": "telegram"
+     },
+     {
+      "name": "旧"
+     }
+    ]
+   },
+   "exchanges": [
+    {
+     "config": {
+      "Notifications": [
+       "x",
+       {
+        "name": "旧",
+        "type": "telegram"
+       },
+       {
+        "name": "旧"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": null,
+      "message": "通知渠道名称重复：旧",
+      "success": false
+     },
+     "request": {
+      "body": [
+       {
+        "config": {},
+        "enabled": false,
+        "id": "id-新",
+        "name": "新",
+        "switchs": [
+         "资源下载"
+        ],
+        "type": "telegram"
+       }
+      ],
+      "method": "POST",
+      "path": "/notification/config",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 200
+    }
+   ],
+   "messages": [],
+   "name": "渠道配置：已保存的旧配置",
+   "states": {}
+  },
+  {
+   "config": {
+    "Notifications": [
+     {
+      "name": "旧",
+      "type": "telegram"
+     },
+     "x"
+    ]
+   },
+   "exchanges": [
+    {
+     "config": {
+      "Notifications": [
+       {
+        "config": {},
+        "enabled": false,
+        "id": "id-新",
+        "name": "新",
+        "switchs": [
+         "资源下载"
+        ],
+        "type": "telegram"
+       }
+      ]
+     },
+     "events": [
+      {
+       "change_type": "update",
+       "event": "ConfigChanged",
+       "key": [
+        "Notifications"
+       ],
+       "value": [
+        {
+         "config": {},
+         "enabled": false,
+         "id": "id-新",
+         "name": "新",
+         "switchs": [
+          "资源下载"
+         ],
+         "type": "telegram"
+        }
+       ]
+      }
+     ],
+     "json": {
+      "data": {
+       "value": [
+        {
+         "config": {},
+         "enabled": false,
+         "id": "id-新",
+         "name": "新",
+         "switchs": [
+          "资源下载"
+         ],
+         "type": "telegram"
+        }
+       ]
+      },
+      "message": "通知配置保存成功",
+      "success": true
+     },
+     "request": {
+      "body": [
+       {
+        "config": {},
+        "enabled": false,
+        "id": "id-新",
+        "name": "新",
+        "switchs": [
+         "资源下载"
+        ],
+        "type": "telegram"
+       }
+      ],
+      "method": "POST",
+      "path": "/notification/config",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 200
+    },
+    {
+     "config": {
+      "Notifications": [
+       {
+        "config": {},
+        "enabled": false,
+        "id": "id-新",
+        "name": "新",
+        "switchs": [
+         "资源下载"
+        ],
+        "type": "telegram"
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": {
+       "value": [
+        {
+         "config": {},
+         "enabled": false,
+         "id": "id-新",
+         "name": "新",
+         "switchs": [
+          "资源下载"
+         ],
+         "type": "telegram"
+        }
+       ]
+      },
+      "message": "通知配置保存成功",
+      "success": true
+     },
+     "request": {
+      "body": [
+       {
+        "config": {},
+        "enabled": false,
+        "id": "id-新",
+        "name": "新",
+        "switchs": [
+         "资源下载"
+        ],
+        "type": "telegram"
+       }
+      ],
+      "method": "POST",
+      "path": "/notification/config",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 200
+    }
+   ],
+   "messages": [],
+   "name": "渠道配置：旧配置没有编号",
+   "states": {}
+  },
+  {
+   "config": {
+    "Notifications": [
+     {
+      "name": ""
+     }
+    ]
+   },
+   "exchanges": [
+    {
+     "config": {
+      "Notifications": [
+       {
+        "name": ""
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": null,
+      "message": "通知渠道名称不能为空",
+      "success": false
+     },
+     "request": {
+      "body": [
+       {
+        "config": {},
+        "enabled": false,
+        "id": "id-新",
+        "name": "新",
+        "switchs": [
+         "资源下载"
+        ],
+        "type": "telegram"
+       }
+      ],
+      "method": "POST",
+      "path": "/notification/config",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 200
+    }
+   ],
+   "messages": [],
+   "name": "渠道配置：已保存的配置损坏",
+   "states": {}
+  },
+  {
+   "config": {},
+   "exchanges": [
+    {
+     "config": {},
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "error_type": "string_type",
+        "location": [
+         "body",
+         0,
+         "name"
+        ],
+        "message": "Input should be a valid string"
+       }
+      ],
+      "message": "请求参数不正确",
+      "success": false
+     },
+     "request": {
+      "body": [
+       {
+        "name": 1
+       }
+      ],
+      "method": "POST",
+      "path": "/notification/config",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 422
+    },
+    {
+     "config": {},
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "error_type": "dict_type",
+        "location": [
+         "body",
+         0,
+         "config"
+        ],
+        "message": "Input should be a valid dictionary"
+       }
+      ],
+      "message": "请求参数不正确",
+      "success": false
+     },
+     "request": {
+      "body": [
+       {
+        "config": "x"
+       }
+      ],
+      "method": "POST",
+      "path": "/notification/config",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 422
+    },
+    {
+     "config": {},
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "error_type": "model_attributes_type",
+        "location": [
+         "body",
+         0
+        ],
+        "message": "Input should be a valid dictionary or object to extract fields from"
+       }
+      ],
+      "message": "请求参数不正确",
+      "success": false
+     },
+     "request": {
+      "body": [
+       "x"
+      ],
+      "method": "POST",
+      "path": "/notification/config",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 422
+    },
+    {
+     "config": {},
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "error_type": "bool_parsing",
+        "location": [
+         "body",
+         0,
+         "enabled"
+        ],
+        "message": "Input should be a valid boolean, unable to interpret input"
+       }
+      ],
+      "message": "请求参数不正确",
+      "success": false
+     },
+     "request": {
+      "body": [
+       {
+        "enabled": "maybe"
+       }
+      ],
+      "method": "POST",
+      "path": "/notification/config",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 422
+    },
+    {
+     "config": {
+      "Notifications": [
+       {
+        "config": {},
+        "enabled": true,
+        "id": "i",
+        "name": "n",
+        "switchs": [],
+        "type": null
+       }
+      ]
+     },
+     "events": [
+      {
+       "change_type": "update",
+       "event": "ConfigChanged",
+       "key": [
+        "Notifications"
+       ],
+       "value": [
+        {
+         "config": {},
+         "enabled": true,
+         "id": "i",
+         "name": "n",
+         "switchs": [],
+         "type": null
+        }
+       ]
+      }
+     ],
+     "json": {
+      "data": {
+       "value": [
+        {
+         "config": {},
+         "enabled": true,
+         "id": "i",
+         "name": "n",
+         "switchs": [],
+         "type": null
+        }
+       ]
+      },
+      "message": "通知配置保存成功",
+      "success": true
+     },
+     "request": {
+      "body": [
+       {
+        "enabled": "yes",
+        "id": "i",
+        "name": "n"
+       }
+      ],
+      "method": "POST",
+      "path": "/notification/config",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 200
+    },
+    {
+     "config": {
+      "Notifications": [
+       {
+        "config": {},
+        "enabled": true,
+        "id": "i",
+        "name": "n",
+        "switchs": [],
+        "type": null
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "error_type": "list_type",
+        "location": [
+         "body"
+        ],
+        "message": "Input should be a valid list"
+       }
+      ],
+      "message": "请求参数不正确",
+      "success": false
+     },
+     "request": {
+      "body": {},
+      "method": "POST",
+      "path": "/notification/config",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 422
+    },
+    {
+     "config": {
+      "Notifications": [
+       {
+        "config": {},
+        "enabled": true,
+        "id": "i",
+        "name": "n",
+        "switchs": [],
+        "type": null
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "error_type": "missing",
+        "location": [
+         "body"
+        ],
+        "message": "Field required"
+       }
+      ],
+      "message": "请求参数不正确",
+      "success": false
+     },
+     "request": {
+      "method": "POST",
+      "path": "/notification/config",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 422
+    },
+    {
+     "config": {
+      "Notifications": [
+       {
+        "config": {},
+        "enabled": true,
+        "id": "i",
+        "name": "n",
+        "switchs": [],
+        "type": null
+       }
+      ]
+     },
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "error_type": "json_invalid",
+        "location": [
+         "body",
+         1
+        ],
+        "message": "JSON decode error"
+       }
+      ],
+      "message": "请求参数不正确",
+      "success": false
+     },
+     "request": {
+      "method": "POST",
+      "path": "/notification/config",
+      "raw": "[",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 422
+    }
+   ],
+   "messages": [],
+   "name": "渠道配置：请求体",
+   "states": {}
+  },
+  {
+   "config": {
+    "Notifications": [
+     {
+      "config": {},
+      "enabled": false,
+      "id": "bot-1",
+      "name": "旧名",
+      "switchs": [
+       "资源下载"
+      ],
+      "type": "wechatclawbot"
+     },
+     {
+      "config": {},
+      "enabled": false,
+      "id": "bot-2",
+      "name": "删除",
+      "switchs": [
+       "资源下载"
+      ],
+      "type": "wechatclawbot"
+     },
+     {
+      "config": {},
+      "enabled": false,
+      "id": "bot-3",
+      "name": "保留",
+      "switchs": [
+       "资源下载"
+      ],
+      "type": "wechatclawbot"
+     }
+    ]
+   },
+   "exchanges": [
+    {
+     "config": {
+      "Notifications": [
+       {
+        "config": {},
+        "enabled": false,
+        "id": "bot-1",
+        "name": "新名",
+        "switchs": [
+         "资源下载"
+        ],
+        "type": "wechatclawbot"
+       },
+       {
+        "config": {},
+        "enabled": false,
+        "id": "bot-3",
+        "name": "保留",
+        "switchs": [
+         "资源下载"
+        ],
+        "type": "wechatclawbot"
+       }
+      ]
+     },
+     "events": [
+      {
+       "change_type": "update",
+       "event": "ConfigChanged",
+       "key": [
+        "Notifications"
+       ],
+       "value": [
+        {
+         "config": {},
+         "enabled": false,
+         "id": "bot-1",
+         "name": "新名",
+         "switchs": [
+          "资源下载"
+         ],
+         "type": "wechatclawbot"
+        },
+        {
+         "config": {},
+         "enabled": false,
+         "id": "bot-3",
+         "name": "保留",
+         "switchs": [
+          "资源下载"
+         ],
+         "type": "wechatclawbot"
+        }
+       ]
+      }
+     ],
+     "json": {
+      "data": {
+       "value": [
+        {
+         "config": {},
+         "enabled": false,
+         "id": "bot-1",
+         "name": "新名",
+         "switchs": [
+          "资源下载"
+         ],
+         "type": "wechatclawbot"
+        },
+        {
+         "config": {},
+         "enabled": false,
+         "id": "bot-3",
+         "name": "保留",
+         "switchs": [
+          "资源下载"
+         ],
+         "type": "wechatclawbot"
+        }
+       ]
+      },
+      "message": "通知配置保存成功",
+      "success": true
+     },
+     "request": {
+      "body": [
+       {
+        "config": {},
+        "enabled": false,
+        "id": "bot-1",
+        "name": "新名",
+        "switchs": [
+         "资源下载"
+        ],
+        "type": "wechatclawbot"
+       },
+       {
+        "config": {},
+        "enabled": false,
+        "id": "bot-3",
+        "name": "保留",
+        "switchs": [
+         "资源下载"
+        ],
+        "type": "wechatclawbot"
+       }
+      ],
+      "method": "POST",
+      "path": "/notification/config",
+      "user": "admin"
+     },
+     "states": {
+      "bot-1": {
+       "account_id": "a",
+       "bot_token": "token-old"
+      },
+      "bot-3": {
+       "account_id": "a",
+       "bot_token": "token-old"
+      },
+      "保留": {
+       "account_id": "a",
+       "bot_token": "token-old"
+      }
+     },
+     "status": 200
+    }
+   ],
+   "messages": [],
+   "name": "渠道配置：登录缓存随改名与删除同步",
+   "states": {
+    "bot-2": {
+     "account_id": "a",
+     "bot_token": "token-old"
+    },
+    "bot-3": {
+     "account_id": "a",
+     "bot_token": "token-old"
+    },
+    "保留": {
+     "account_id": "a",
+     "bot_token": "token-old"
+    },
+    "删除": {
+     "account_id": "a",
+     "bot_token": "token-old"
+    },
+    "旧名": {
+     "account_id": "a",
+     "bot_token": "token-old"
+    }
+   }
+  },
+  {
+   "config": {},
+   "exchanges": [
+    {
+     "config": {},
+     "events": [],
+     "json": {
+      "data": null,
+      "message": "用户权限不足",
+      "success": false
+     },
+     "request": {
+      "body": {
+       "action": "status",
+       "target": "WechatClawBot"
+      },
+      "method": "POST",
+      "path": "/notification/manage",
+      "user": "user"
+     },
+     "states": {
+      "已有": {
+       "account_id": "b",
+       "bot_token": "token-old"
+      },
+      "源": {
+       "account_id": "a",
+       "bot_token": "token-old"
+      }
+     },
+     "status": 403
+    },
+    {
+     "config": {},
+     "events": [],
+     "json": {
+      "data": null,
+      "message": "该通知渠道未启用或不支持此管理动作",
+      "success": false
+     },
+     "request": {
+      "body": {
+       "action": "status",
+       "params": {},
+       "target": "Telegram"
+      },
+      "method": "POST",
+      "path": "/notification/manage",
+      "user": "admin"
+     },
+     "states": {
+      "已有": {
+       "account_id": "b",
+       "bot_token": "token-old"
+      },
+      "源": {
+       "account_id": "a",
+       "bot_token": "token-old"
+      }
+     },
+     "status": 200
+    },
+    {
+     "config": {},
+     "events": [],
+     "json": {
+      "data": null,
+      "message": "不支持的渠道管理动作：nope",
+      "success": false
+     },
+     "request": {
+      "body": {
+       "action": "nope",
+       "params": {},
+       "target": "WechatClawBot"
+      },
+      "method": "POST",
+      "path": "/notification/manage",
+      "user": "admin"
+     },
+     "states": {
+      "已有": {
+       "account_id": "b",
+       "bot_token": "token-old"
+      },
+      "源": {
+       "account_id": "a",
+       "bot_token": "token-old"
+      }
+     },
+     "status": 200
+    },
+    {
+     "config": {},
+     "events": [],
+     "json": {
+      "data": null,
+      "message": "不支持的渠道管理动作：nope",
+      "success": false
+     },
+     "request": {
+      "body": {
+       "action": "nope",
+       "target": "微信ClawBot"
+      },
+      "method": "POST",
+      "path": "/notification/manage",
+      "user": "admin"
+     },
+     "states": {
+      "已有": {
+       "account_id": "b",
+       "bot_token": "token-old"
+      },
+      "源": {
+       "account_id": "a",
+       "bot_token": "token-old"
+      }
+     },
+     "status": 200
+    },
+    {
+     "config": {},
+     "events": [],
+     "json": {
+      "data": null,
+      "message": "微信 ClawBot 通知未启用或配置尚未保存，请先保存并启用当前渠道",
+      "success": false
+     },
+     "request": {
+      "body": {
+       "action": "status",
+       "params": {},
+       "target": "WechatClawBot"
+      },
+      "method": "POST",
+      "path": "/notification/manage",
+      "user": "admin"
+     },
+     "states": {
+      "已有": {
+       "account_id": "b",
+       "bot_token": "token-old"
+      },
+      "源": {
+       "account_id": "a",
+       "bot_token": "token-old"
+      }
+     },
+     "status": 200
+    },
+    {
+     "config": {},
+     "events": [],
+     "json": {
+      "data": null,
+      "message": "微信 ClawBot 通知未启用或配置尚未保存，请先保存并启用当前渠道",
+      "success": false
+     },
+     "request": {
+      "body": {
+       "action": "test_connection",
+       "target": "WechatClawBot"
+      },
+      "method": "POST",
+      "path": "/notification/manage",
+      "user": "admin"
+     },
+     "states": {
+      "已有": {
+       "account_id": "b",
+       "bot_token": "token-old"
+      },
+      "源": {
+       "account_id": "a",
+       "bot_token": "token-old"
+      }
+     },
+     "status": 200
+    },
+    {
+     "config": {},
+     "events": [],
+     "json": {
+      "data": null,
+      "message": "旧名称或新名称不能为空",
+      "success": false
+     },
+     "request": {
+      "body": {
+       "action": "migrate_cache",
+       "params": {},
+       "target": "WechatClawBot"
+      },
+      "method": "POST",
+      "path": "/notification/manage",
+      "user": "admin"
+     },
+     "states": {
+      "已有": {
+       "account_id": "b",
+       "bot_token": "token-old"
+      },
+      "源": {
+       "account_id": "a",
+       "bot_token": "token-old"
+      }
+     },
+     "status": 200
+    },
+    {
+     "config": {},
+     "events": [],
+     "json": {
+      "data": null,
+      "message": "新名称下已存在登录缓存，跳过迁移",
+      "success": true
+     },
+     "request": {
+      "body": {
+       "action": "migrate_cache",
+       "params": {
+        "new_name": "已有",
+        "old_name": "源"
+       },
+       "target": "WechatClawBot"
+      },
+      "method": "POST",
+      "path": "/notification/manage",
+      "user": "admin"
+     },
+     "states": {
+      "已有": {
+       "account_id": "b",
+       "bot_token": "token-old"
+      },
+      "源": {
+       "account_id": "a",
+       "bot_token": "token-old"
+      }
+     },
+     "status": 200
+    },
+    {
+     "config": {},
+     "events": [],
+     "json": {
+      "data": null,
+      "message": "通知名称未变化，无需迁移登录缓存",
+      "success": true
+     },
+     "request": {
+      "body": {
+       "action": "migrate_cache",
+       "params": {
+        "new_name": "源",
+        "old_name": "源"
+       },
+       "target": "WechatClawBot"
+      },
+      "method": "POST",
+      "path": "/notification/manage",
+      "user": "admin"
+     },
+     "states": {
+      "已有": {
+       "account_id": "b",
+       "bot_token": "token-old"
+      },
+      "源": {
+       "account_id": "a",
+       "bot_token": "token-old"
+      }
+     },
+     "status": 200
+    },
+    {
+     "config": {},
+     "events": [],
+     "json": {
+      "data": null,
+      "message": "未找到可迁移的微信 ClawBot 登录缓存",
+      "success": true
+     },
+     "request": {
+      "body": {
+       "action": "migrate_cache",
+       "params": {
+        "new_name": "目标",
+        "old_name": "没有"
+       },
+       "target": "WechatClawBot"
+      },
+      "method": "POST",
+      "path": "/notification/manage",
+      "user": "admin"
+     },
+     "states": {
+      "已有": {
+       "account_id": "b",
+       "bot_token": "token-old"
+      },
+      "源": {
+       "account_id": "a",
+       "bot_token": "token-old"
+      }
+     },
+     "status": 200
+    },
+    {
+     "config": {},
+     "events": [],
+     "json": {
+      "data": null,
+      "message": "已将微信 ClawBot 登录缓存从 源 迁移到 目标",
+      "success": true
+     },
+     "request": {
+      "body": {
+       "action": "migrate_cache",
+       "params": {
+        "new_name": "目标",
+        "old_name": "源"
+       },
+       "target": "WechatClawBot"
+      },
+      "method": "POST",
+      "path": "/notification/manage",
+      "user": "admin"
+     },
+     "states": {
+      "已有": {
+       "account_id": "b",
+       "bot_token": "token-old"
+      },
+      "源": {
+       "account_id": "a",
+       "bot_token": "token-old"
+      },
+      "目标": {
+       "account_id": "a",
+       "bot_token": "token-old"
+      }
+     },
+     "status": 200
+    },
+    {
+     "config": {},
+     "events": [],
+     "json": {
+      "data": null,
+      "message": "已将微信 ClawBot 登录缓存从 源 迁移到 已有",
+      "success": true
+     },
+     "request": {
+      "body": {
+       "action": "migrate_cache",
+       "params": {
+        "cleanup_old": 1,
+        "new_name": "已有",
+        "old_name": "源",
+        "overwrite": true
+       },
+       "target": "WechatClawBot"
+      },
+      "method": "POST",
+      "path": "/notification/manage",
+      "user": "admin"
+     },
+     "states": {
+      "已有": {
+       "account_id": "a",
+       "bot_token": "token-old"
+      },
+      "目标": {
+       "account_id": "a",
+       "bot_token": "token-old"
+      }
+     },
+     "status": 200
+    },
+    {
+     "config": {},
+     "events": [],
+     "json": {
+      "data": null,
+      "message": "通知渠道缓存已同步",
+      "success": true
+     },
+     "request": {
+      "body": {
+       "action": "reconcile_config",
+       "params": {
+        "current": [],
+        "previous": [
+         {
+          "config": {},
+          "enabled": false,
+          "id": "z",
+          "name": "已有",
+          "switchs": [
+           "资源下载"
+          ],
+          "type": "wechatclawbot"
+         }
+        ]
+       },
+       "target": "WechatClawBot"
+      },
+      "method": "POST",
+      "path": "/notification/manage",
+      "user": "admin"
+     },
+     "states": {
+      "目标": {
+       "account_id": "a",
+       "bot_token": "token-old"
+      }
+     },
+     "status": 200
+    }
+   ],
+   "messages": [],
+   "name": "渠道管理",
+   "states": {
+    "已有": {
+     "account_id": "b",
+     "bot_token": "token-old"
+    },
+    "源": {
+     "account_id": "a",
+     "bot_token": "token-old"
+    }
+   }
+  },
+  {
+   "config": {},
+   "exchanges": [
+    {
+     "config": {},
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "error_type": "missing",
+        "location": [
+         "body",
+         "target"
+        ],
+        "message": "Field required"
+       },
+       {
+        "error_type": "missing",
+        "location": [
+         "body",
+         "action"
+        ],
+        "message": "Field required"
+       }
+      ],
+      "message": "请求参数不正确",
+      "success": false
+     },
+     "request": {
+      "body": {},
+      "method": "POST",
+      "path": "/notification/manage",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 422
+    },
+    {
+     "config": {},
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "error_type": "string_type",
+        "location": [
+         "body",
+         "target"
+        ],
+        "message": "Input should be a valid string"
+       },
+       {
+        "error_type": "string_type",
+        "location": [
+         "body",
+         "action"
+        ],
+        "message": "Input should be a valid string"
+       }
+      ],
+      "message": "请求参数不正确",
+      "success": false
+     },
+     "request": {
+      "body": {
+       "action": null,
+       "target": 1
+      },
+      "method": "POST",
+      "path": "/notification/manage",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 422
+    },
+    {
+     "config": {},
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "error_type": "dict_type",
+        "location": [
+         "body",
+         "params"
+        ],
+        "message": "Input should be a valid dictionary"
+       }
+      ],
+      "message": "请求参数不正确",
+      "success": false
+     },
+     "request": {
+      "body": {
+       "action": "b",
+       "params": [],
+       "target": "a"
+      },
+      "method": "POST",
+      "path": "/notification/manage",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 422
+    },
+    {
+     "config": {},
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "error_type": "dict_type",
+        "location": [
+         "body",
+         "params"
+        ],
+        "message": "Input should be a valid dictionary"
+       }
+      ],
+      "message": "请求参数不正确",
+      "success": false
+     },
+     "request": {
+      "body": {
+       "action": "b",
+       "params": null,
+       "target": "a"
+      },
+      "method": "POST",
+      "path": "/notification/manage",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 422
+    },
+    {
+     "config": {},
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "error_type": "model_attributes_type",
+        "location": [
+         "body"
+        ],
+        "message": "Input should be a valid dictionary or object to extract fields from"
+       }
+      ],
+      "message": "请求参数不正确",
+      "success": false
+     },
+     "request": {
+      "body": [],
+      "method": "POST",
+      "path": "/notification/manage",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 422
+    },
+    {
+     "config": {},
+     "events": [],
+     "json": {
+      "data": [
+       {
+        "error_type": "missing",
+        "location": [
+         "body"
+        ],
+        "message": "Field required"
+       }
+      ],
+      "message": "请求参数不正确",
+      "success": false
+     },
+     "request": {
+      "method": "POST",
+      "path": "/notification/manage",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 422
+    },
+    {
+     "config": {},
+     "events": [],
+     "json": {
+      "data": null,
+      "message": "未知错误",
+      "success": false
+     },
+     "request": {
+      "body": {
+       "action": "status",
+       "params": {
+        "action": "x"
+       },
+       "target": "WechatClawBot"
+      },
+      "method": "POST",
+      "path": "/notification/manage",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 500
+    },
+    {
+     "config": {},
+     "events": [],
+     "json": {
+      "data": null,
+      "message": "未知错误",
+      "success": false
+     },
+     "request": {
+      "body": {
+       "action": "status",
+       "params": {
+        "channel": "x"
+       },
+       "target": "WechatClawBot"
+      },
+      "method": "POST",
+      "path": "/notification/manage",
+      "user": "admin"
+     },
+     "states": {},
+     "status": 500
+    }
+   ],
+   "messages": [],
+   "name": "渠道管理：请求体",
+   "states": {}
+  }
+ ],
+ "state_files": {
+  "bot-1": "__wechatclawbot_state_b39c6e807ddf__",
+  "bot-2": "__wechatclawbot_state_84d119208ede__",
+  "bot-3": "__wechatclawbot_state_1e726bf01761__",
+  "z": "__wechatclawbot_state_fbade9e36a3f__",
+  "保留": "__wechatclawbot_state_24fb8692947a__",
+  "删除": "__wechatclawbot_state_2f4aaddde33c__",
+  "已有": "__wechatclawbot_state_f38527d871ab__",
+  "旧名": "__wechatclawbot_state_db885c69bf48__",
+  "源": "__wechatclawbot_state_66f5e225b7d0__",
+  "目标": "__wechatclawbot_state_73e82552c8c1__"
+ }
+}

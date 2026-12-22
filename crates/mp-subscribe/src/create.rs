@@ -8,9 +8,9 @@
 //!
 //! 与 Python 的差异：
 //!
-//! - 通知模板（`NotificationTemplates`）属于通知阶段，未移植：通知只有图片、海报、链接与用户（同 #56 的下载通知）。
 //! - 自动搜索经 [`NewSubscriptionSearch`](crate::chain::NewSubscriptionSearch) 端口，由 #82 接入；接入前不入队。
 
+use mp_download::submission::NotificationContext;
 use mp_download::submission::context::{message_image, poster_image};
 use mp_download::submission::message::{
     CTYPE_SUBSCRIBE_ADDED, MTYPE_SUBSCRIBE, NotificationMessage, non_empty,
@@ -430,9 +430,20 @@ impl SubscribeChain {
         if let Some(existing) = self.find_equivalent(&request, &media).await? {
             return Ok((Some(existing.id), "订阅已存在".to_owned()));
         }
-        let notification = request
-            .message
-            .then(|| self.added_message(&request, &media).model_dump());
+        let notification = if request.message {
+            let mut extra = Map::new();
+            extra.insert("username".into(), Value::from(request.username.as_deref()));
+            let rendering = NotificationContext {
+                meta: Some(meta.clone()),
+                media: Some(media.clone()),
+                torrent: None,
+                extra,
+            };
+            let message = self.added_message(&request, &media);
+            Some(self.messenger.snapshot(message, rendering).await)
+        } else {
+            None
+        };
         let mut settings = Map::new();
         settings.insert("season".into(), Value::from(request.season));
         settings.insert("username".into(), Value::from(request.username.as_deref()));
@@ -536,8 +547,7 @@ impl Added<'_> {
     /// 提交后依次发送通知、发布 `SubscribeAdded`、安排自动搜索（Python `__async_post_subscribe_added`）。
     async fn publish(self, subscribe_id: i64) -> Result<(), String> {
         if let Some(notification) = self.notification {
-            let message = NotificationMessage::from_snapshot(notification);
-            self.chain.messenger.post_message(message).await;
+            self.chain.messenger.post_snapshot(notification).await;
         }
         let mut identity = Map::new();
         identity.insert(

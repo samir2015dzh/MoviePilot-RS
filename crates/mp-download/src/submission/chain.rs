@@ -32,8 +32,9 @@ use super::message::{
     CTYPE_DOWNLOAD_ADDED, MTYPE_DOWNLOAD, MTYPE_MANUAL, NotificationMessage, non_empty,
 };
 use super::{
-    BoxFuture, DirectorySource, DownloadMessenger, ResourceDownloadEvent, ResourceSubmitEvent,
-    SubmissionHooks, SubmissionRecognizer, SubscriptionGovernance, subscription_download_label,
+    BoxFuture, DirectorySource, DownloadMessenger, NotificationContext, ResourceDownloadEvent,
+    ResourceSubmitEvent, SubmissionHooks, SubmissionRecognizer, SubscriptionGovernance,
+    subscription_download_label,
 };
 use crate::locks::DOWNLOADER_TASK_LOCKS;
 use crate::records::failure::{
@@ -1163,7 +1164,7 @@ impl DownloadSubmitter {
                 | DownloadTaskAction::Appended
                 | DownloadTaskAction::Resumed
         );
-        let notification = notify.then(|| {
+        let notification = if notify {
             let message = NotificationMessage {
                 channel: args.channel.clone(),
                 source: args.channel.as_ref().and(args.source.clone()),
@@ -1176,10 +1177,26 @@ impl DownloadSubmitter {
                 username: args.username.clone(),
                 ..NotificationMessage::default()
             };
+            let mut extra = Map::new();
+            extra.insert(
+                "download_episodes".into(),
+                Value::from(args.download_episodes.as_deref()),
+            );
+            extra.insert("username".into(), Value::from(args.username.as_deref()));
+            extra.insert("current_time".into(), Value::from(self.now_text()));
+            let rendering = NotificationContext {
+                meta: Some(meta.clone()),
+                media: Some(media.clone()),
+                torrent: Some(torrent.to_dict(now, &self.tz)),
+                extra,
+            };
+            let snapshot = self.messenger.snapshot(message, rendering).await;
             let mut payload = Map::new();
-            payload.insert("message".into(), Value::Object(message.model_dump()));
-            payload
-        });
+            payload.insert("message".into(), Value::Object(snapshot));
+            Some(payload)
+        } else {
+            None
+        };
         let mut processing = Map::new();
         processing.insert(
             "context".into(),

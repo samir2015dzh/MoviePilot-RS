@@ -5,6 +5,8 @@
 //! - 下载器：`Downloaders` 变更时重建实例；重新保存相同的配置时只重试登录失败的实例；
 //! - 识别与媒体来源：识别词、制作组、占位符、内容变体、媒体扩展名、TMDB、豆瓣、图片、代理与共享识别的设置变更时
 //!   重建识别链、图片来源与下载提交链，并更新下载器的识别选项；
+//! - 通知：`Notifications`、代理与访问域名变更时重建渠道，`NotificationSendTime` 变更时更新发送时段；重新保存相同的
+//!   渠道配置时只重试没有建成的渠道。通知开关与通知模板每次发送时读取；
 //! - 日志：级别、大小、份数与格式；
 //! - 订阅里的规则组引用：`UserFilterRuleGroups` 变更时清理已不存在的名称。
 //!
@@ -17,6 +19,7 @@ use std::sync::{Arc, OnceLock};
 use mp_api::AppState;
 use mp_api::config_write::MODULE_CONFIG_HANDLER_ID;
 use mp_api::media::ChainCatalog;
+use mp_api::messaging::{CLIENT_SETTINGS, Messenger, client_deps};
 use mp_auth::service::AuthService;
 use mp_classify::enrichment::{EnrichmentProvider, EnrichmentRequest, TmdbEnrichmentProvider};
 use mp_download::DownloaderRuntime;
@@ -36,6 +39,11 @@ const DOWNLOADERS_KEY: &str = "Downloaders";
 const MEDIASERVERS_KEY: &str = "MediaServers";
 /// 规则组定义。
 const RULE_GROUPS_KEY: &str = "UserFilterRuleGroups";
+
+/// 通知渠道。
+const NOTIFICATIONS_KEY: &str = mp_message::config::NOTIFICATIONS_KEY;
+/// 通知发送时段。
+const SEND_TIME_KEY: &str = mp_message::config::SEND_TIME_KEY;
 
 /// 识别链、图片来源与下载提交链在装配时读取的配置。
 const RECOGNITION_KEYS: &[&str] = &[
@@ -223,6 +231,12 @@ impl ConfigReload {
             if watched(keys, &[MEDIASERVERS_KEY]) {
                 self.mediaserver.recover().await?;
             }
+            if watched(keys, &[NOTIFICATIONS_KEY])
+                && let Some(messenger) = self.state.messenger()
+                && messenger.service().has_init_errors()
+            {
+                self.reload_notifications(messenger).await?;
+            }
             return Ok(());
         }
         if watched(keys, &[DOWNLOADERS_KEY]) {
@@ -230,6 +244,20 @@ impl ConfigReload {
         }
         if watched(keys, RECOGNITION_KEYS) {
             self.reload_recognition().await?;
+        }
+        let Some(messenger) = self.state.messenger() else {
+            return Ok(());
+        };
+        if watched(keys, &[NOTIFICATIONS_KEY]) || watched(keys, CLIENT_SETTINGS) {
+            self.reload_notifications(messenger).await?;
+        }
+        if watched(keys, &[SEND_TIME_KEY]) {
+            info!("配置 {SEND_TIME_KEY} 变更，重载 通知发送时段...");
+            let messages = messenger.service();
+            messages
+                .reload_schedule()
+                .await
+                .map_err(|error| error.to_string())?;
         }
         Ok(())
     }
@@ -241,6 +269,19 @@ impl ConfigReload {
             .map_err(|error| error.to_string())?;
         self.downloader.reload(configs).await;
         Ok(())
+    }
+
+    /// 重建通知渠道；正在发送的通知用旧的渠道发完。
+    async fn reload_notifications(&self, messenger: &Messenger) -> Result<(), String> {
+        info!("通知渠道配置变更，重载 通知渠道...");
+        let deps = client_deps(&self.state, &self.auth)
+            .await
+            .map_err(|error| error.message)?;
+        messenger
+            .service()
+            .reload_channels(Some(deps))
+            .await
+            .map_err(|error| error.to_string())
     }
 
     /// 按当前配置重建识别链，并换掉依赖识别选项的部分。进行中的识别与提交按旧配置完成。

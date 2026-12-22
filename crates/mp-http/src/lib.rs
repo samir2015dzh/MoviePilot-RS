@@ -28,7 +28,8 @@
 //!   没有 httpx 的总连接数上限 40，也没有连续 `PoolTimeout` 后换池的逻辑（reqwest 不会因取连接超时而卡池）。
 //! - 错误分类映射到 reqwest：连接/握手失败为 `Connect`，已建连后的协议与读写错误为 `Protocol`。
 //! - 编码探测用 chardetng（无数值置信度），见 [`decode`]。
-//! - 不做 SSRF 防护：Python 的 `RequestUtils` 本身也没有，内网地址策略在 URL 安全策略层（另行移植）。
+//! - 不做 SSRF 防护：Python 的 `RequestUtils` 本身也没有，内网地址策略在 URL 安全策略层（图片代理见 `mp-image`）。
+//!   先检查地址再请求的调用方用 [`ClientOptions::pin`] 固定连接地址，避免两次解析结果不同（Python 没有）。
 
 mod client;
 mod cookies;
@@ -47,6 +48,6 @@ pub use error::{ErrorKind, HttpError};
 pub use reqwest::{Method, StatusCode, Url};
 pub use response::Response;
 pub use transport::{
-    H2_PROXY_BREAKER_COOLDOWN, KEEPALIVE_EXPIRY, MAX_KEEPALIVE_CONNECTIONS, MAX_REDIRECTS,
-    MAX_SHARED_TRANSPORTS, Verify,
+    H2_PROXY_BREAKER_COOLDOWN, KEEPALIVE_EXPIRY, MAX_KEEPALIVE_CONNECTIONS, MAX_PINNED_TRANSPORTS,
+    MAX_REDIRECTS, MAX_SHARED_TRANSPORTS, Pin, Verify,
 };

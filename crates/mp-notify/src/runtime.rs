@@ -161,6 +161,10 @@ pub struct NotifyEnv {
     pub trust_env: bool,
     /// 企业微信图文消息图片地址映射，默认原样返回
     pub image_url_mapper: ImageUrlMapper,
+    /// 远程图片的下载端口；为空时按消息里的地址直接连接，与 Python 相同，不检查地址。
+    ///
+    /// 图片地址来自媒体元数据与用户模板，正式服务必须注入会检查地址的实现。
+    pub images: Option<Arc<dyn crate::image::ImageFetcher>>,
     /// 对外访问地址（`settings.APP_DOMAIN`，用于把 `/` 开头的相对图片地址补全）
     pub app_domain: Option<String>,
 }
@@ -171,6 +175,7 @@ impl fmt::Debug for NotifyEnv {
             .field("proxy", &self.proxy)
             .field("user_agent", &self.user_agent)
             .field("trust_env", &self.trust_env)
+            .field("images", &self.images.is_some())
             .field("app_domain", &self.app_domain)
             .finish_non_exhaustive()
     }
@@ -184,6 +189,7 @@ impl Default for NotifyEnv {
             user_agent: String::new(),
             trust_env: true,
             image_url_mapper: Arc::new(str::to_owned),
+            images: None,
             app_domain: None,
         }
     }

@@ -96,6 +96,28 @@ pub trait TransferFollowup: Send + Sync {
         task_id: &'a str,
         settled: &'a SettledTask,
     ) -> Pin<Box<dyn Future<Output = ()> + Send + 'a>>;
+
+    /// 任务所属的作业已全部到达终态；`settled` 为最后一个任务。由持有作业视图的整理工作流调用。
+    fn job_finished<'a>(
+        &'a self,
+        _settled: &'a SettledTask,
+        _job: JobSummary,
+    ) -> Pin<Box<dyn Future<Output = ()> + Send + 'a>> {
+        Box::pin(async {})
+    }
+}
+
+/// 作业全部到达终态时的汇总（`__notify` 与 `_success_target_files`）。
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct JobSummary {
+    /// 作业中成功的任务数。
+    pub count: usize,
+    /// 作业中成功任务的源文件大小合计。
+    pub size: i64,
+    /// 作业的集数清单。
+    pub episodes: Vec<i64>,
+    /// 作业内各次成功整理的目标文件（去重，保持首次出现的顺序）。
+    pub target_files: Vec<String>,
 }
 
 /// 单个任务的处理结果（`Tuple[bool, str]` 与结算事实）。

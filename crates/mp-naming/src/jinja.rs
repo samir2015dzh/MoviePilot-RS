@@ -21,7 +21,7 @@
 use std::fmt::Write as _;
 use std::sync::LazyLock;
 
-use minijinja::value::{Rest, Value, ValueKind};
+use minijinja::value::{Rest, Value, ValueKind, from_args};
 use minijinja::{AutoEscape, Environment, Error, ErrorKind, State};
 
 /// 模板渲染错误，`kind` 取 jinja2 的异常类型名。
@@ -87,7 +87,10 @@ static ENV: LazyLock<Environment<'static>> = LazyLock::new(environment);
 fn environment() -> Environment<'static> {
     let mut env = Environment::new();
     env.set_auto_escape_callback(|_| AutoEscape::None);
-    env.set_formatter(|out, _state, value| out.write_str(&py_str(value)).map_err(Error::from));
+    env.set_formatter(|out, state, value| {
+        charge(state, value)?;
+        out.write_str(&py_str(value)).map_err(Error::from)
+    });
     env.set_unknown_method_callback(unknown_method);
     env.add_filter("default", default_filter);
     env.add_filter("d", default_filter);
@@ -99,14 +102,22 @@ fn environment() -> Environment<'static> {
     env.add_filter("length", length_filter);
     env.add_filter("count", length_filter);
     env.add_filter("truncate", truncate_filter);
-    env.add_filter("lower", |v: &Value| text_filter(v, str::to_lowercase));
-    env.add_filter("upper", |v: &Value| text_filter(v, str::to_uppercase));
-    env.add_filter("title", |v: &Value| text_filter(v, title_case));
-    env.add_filter("capitalize", |v: &Value| text_filter(v, capitalize));
+    env.add_filter("lower", |s: &State, v: &Value| {
+        text_filter(s, v, str::to_lowercase)
+    });
+    env.add_filter("upper", |s: &State, v: &Value| {
+        text_filter(s, v, str::to_uppercase)
+    });
+    env.add_filter("title", |s: &State, v: &Value| {
+        text_filter(s, v, title_case)
+    });
+    env.add_filter("capitalize", |s: &State, v: &Value| {
+        text_filter(s, v, capitalize)
+    });
     env.add_filter("trim", trim_filter);
     env.add_filter("replace", replace_filter);
-    env.add_filter("first", |v: &Value| edge_filter(v, true));
-    env.add_filter("last", |v: &Value| edge_filter(v, false));
+    env.add_filter("first", |s: &State, v: &Value| edge_filter(s, v, true));
+    env.add_filter("last", |s: &State, v: &Value| edge_filter(s, v, false));
     env.add_filter("join", join_filter);
     env
 }
@@ -115,6 +126,93 @@ fn environment() -> Environment<'static> {
 pub fn render(template: &str, context: Value) -> Result<String, TemplateError> {
     let template = ENV.template_from_str(template)?;
     Ok(template.render(context)?)
+}
+
+/// 沙箱渲染的指令与数据预算（1 单位约为一条指令或 64 字节数据），耗尽即报错，死循环与成倍放大都会停下。
+const SANDBOX_FUEL: u64 = 500_000;
+/// 沙箱渲染的模板长度上限（字节）。
+const SANDBOX_TEMPLATE_BYTES: usize = 64 * 1024;
+/// 沙箱渲染的结果长度上限（字节）。
+const SANDBOX_OUTPUT_BYTES: usize = 256 * 1024;
+/// 沙箱渲染的宏递归上限。
+const SANDBOX_RECURSION: usize = 32;
+/// 单次过滤器或方法产生的文本上限（字节）；格式化的宽度与精度另取 [`MAX_FIELD_WIDTH`]。
+const MAX_TEXT_BYTES: usize = 8 * 1024 * 1024;
+/// 格式化的宽度与精度上限。
+const MAX_FIELD_WIDTH: usize = 10_000;
+
+/// 沙箱环境：没有模板加载器（不能读文件、不能包含其他模板），只多出运行预算。
+static SANDBOX: LazyLock<Environment<'static>> = LazyLock::new(|| {
+    let mut env = environment();
+    env.set_fuel(Some(SANDBOX_FUEL));
+    env.set_recursion_limit(SANDBOX_RECURSION);
+    env
+});
+
+/// 渲染用户配置的模板：语义同 [`render`]，另限制模板长度、运行预算、递归与结果长度，超出时报错。
+///
+/// 预算只约束模板自身的工作量；调用方应放在阻塞线程里执行。
+pub fn render_sandboxed(template: &str, context: Value) -> Result<String, TemplateError> {
+    let too_large = |what: &str| TemplateError {
+        kind: "ValueError",
+        message: format!("{what}超出长度限制"),
+    };
+    if template.len() > SANDBOX_TEMPLATE_BYTES {
+        return Err(too_large("模板"));
+    }
+    let text = SANDBOX.template_from_str(template)?.render(context)?;
+    if text.len() > SANDBOX_OUTPUT_BYTES {
+        return Err(too_large("模板渲染结果"));
+    }
+    Ok(text)
+}
+
+/// 有运行预算时，把一个值转成文本前先按节点数与字符串长度计费：同一列表可以被反复引用，展开后的大小远超它占用的内存。
+fn charge(state: &State, value: &Value) -> Result<(), Error> {
+    if state.fuel_levels().is_none() {
+        return Ok(());
+    }
+    charge_nodes(state, value)
+}
+
+fn charge_nodes(state: &State, value: &Value) -> Result<(), Error> {
+    match value.kind() {
+        ValueKind::String => {
+            state.consume_fuel(1 + value.as_str().unwrap_or_default().len() as u64 / 64)
+        }
+        ValueKind::Seq | ValueKind::Iterable => {
+            state.consume_fuel(1)?;
+            value
+                .try_iter()?
+                .try_for_each(|item| charge_nodes(state, &item))
+        }
+        ValueKind::Map => {
+            state.consume_fuel(1)?;
+            value.try_iter()?.try_for_each(|key| {
+                charge_nodes(state, &key)?;
+                charge_nodes(state, &value.get_item(&key).unwrap_or_default())
+            })
+        }
+        _ => state.consume_fuel(1),
+    }
+}
+
+/// 即将产生的文本不得超过上限。
+fn check_text_size(bytes: Option<usize>) -> Result<(), Error> {
+    if bytes.is_some_and(|bytes| bytes <= MAX_TEXT_BYTES) {
+        Ok(())
+    } else {
+        Err(type_error("result is too large"))
+    }
+}
+
+/// 格式化的宽度或精度不得超过上限。
+fn check_field_width(width: usize) -> Result<(), Error> {
+    if width <= MAX_FIELD_WIDTH {
+        Ok(())
+    } else {
+        Err(type_error("Too many decimal digits in format string"))
+    }
 }
 
 /// JSON 值转模板值（对象保持键顺序）。
@@ -280,8 +378,9 @@ fn int_filter(value: &Value, default: Option<Value>) -> Result<Value, Error> {
 }
 
 /// `string(value)`：jinja2 `soft_str`。
-fn string_filter(value: &Value) -> Value {
-    Value::from(py_str(value))
+fn string_filter(state: &State, value: &Value) -> Result<Value, Error> {
+    charge(state, value)?;
+    Ok(Value::from(py_str(value)))
 }
 
 /// `round(value, precision=0, method='common')`。
@@ -366,13 +465,18 @@ fn length_filter(value: &Value) -> Result<Value, Error> {
 }
 
 /// `truncate(s, length=255, killwords=False, end='...', leeway=5)`。
+// minijinja 过滤器签名要求按值接收 `Rest`。
+#[allow(clippy::needless_pass_by_value)]
 fn truncate_filter(
+    state: &State,
     value: &Value,
     length: Option<usize>,
     killwords: Option<bool>,
-    end: Option<&str>,
-    leeway: Option<usize>,
+    rest: Rest<Value>,
 ) -> Result<Value, Error> {
+    // 过滤器最多五个参数，`end` 与 `leeway` 从剩余参数里取。
+    let (end, leeway) = from_args::<(Option<&str>, Option<usize>)>(&rest)?;
+    charge(state, value)?;
     let text = py_str(value);
     let length = length.unwrap_or(255);
     let end = end.unwrap_or("...");
@@ -384,7 +488,7 @@ fn truncate_filter(
         )));
     }
     let chars: Vec<char> = text.chars().collect();
-    if chars.len() <= length + leeway {
+    if chars.len() <= length.saturating_add(leeway) {
         return Ok(Value::from(text));
     }
     let head: String = chars[..length - end_len].iter().collect();
@@ -397,8 +501,9 @@ fn truncate_filter(
     Ok(Value::from(format!("{kept}{end}")))
 }
 
-fn text_filter(value: &Value, op: impl Fn(&str) -> String) -> Value {
-    Value::from(op(&py_str(value)))
+fn text_filter(state: &State, value: &Value, op: impl Fn(&str) -> String) -> Result<Value, Error> {
+    charge(state, value)?;
+    Ok(Value::from(op(&py_str(value))))
 }
 
 /// jinja2 `title`：在 `-`、空白与左括号后的单词首字母大写，其余小写。
@@ -432,18 +537,33 @@ fn capitalize(text: &str) -> String {
 }
 
 /// `trim(value, chars=None)`。
-fn trim_filter(value: &Value, chars: Option<&str>) -> Value {
+fn trim_filter(state: &State, value: &Value, chars: Option<&str>) -> Result<Value, Error> {
+    charge(state, value)?;
     let text = py_str(value);
-    Value::from(match chars {
+    Ok(Value::from(match chars {
         Some(chars) => text.trim_matches(|c| chars.contains(c)).to_owned(),
         None => text.trim().to_owned(),
-    })
+    }))
 }
 
 /// `replace(s, old, new, count=None)`。
-fn replace_filter(value: &Value, old: &str, new: &str, count: Option<i64>) -> Value {
+fn replace_filter(
+    state: &State,
+    value: &Value,
+    old: &str,
+    new: &str,
+    count: Option<i64>,
+) -> Result<Value, Error> {
+    charge(state, value)?;
     let text = py_str(value);
-    Value::from(py_replace(&text, old, new, count))
+    check_replace(&text, old, new)?;
+    Ok(Value::from(py_replace(&text, old, new, count)))
+}
+
+/// 替换结果的长度上限按全部替换估算。
+fn check_replace(text: &str, old: &str, new: &str) -> Result<(), Error> {
+    let added = text.matches(old).count().checked_mul(new.len());
+    check_text_size(added.and_then(|added| added.checked_add(text.len())))
 }
 
 /// Python `str.replace(old, new, count)`（`count` 为负或缺省表示全部替换）。
@@ -455,7 +575,7 @@ fn py_replace(text: &str, old: &str, new: &str, count: Option<i64>) -> String {
 }
 
 /// `first`/`last`：空序列与未定义值得到未定义值。
-fn edge_filter(value: &Value, first: bool) -> Result<Value, Error> {
+fn edge_filter(state: &State, value: &Value, first: bool) -> Result<Value, Error> {
     match value.kind() {
         ValueKind::Undefined | ValueKind::None => Ok(Value::UNDEFINED),
         ValueKind::String => {
@@ -468,31 +588,42 @@ fn edge_filter(value: &Value, first: bool) -> Result<Value, Error> {
             Ok(c.map_or(Value::UNDEFINED, |c| Value::from(c.to_string())))
         }
         _ => {
-            let items: Vec<Value> = value.try_iter()?.collect();
-            let item = if first { items.first() } else { items.last() };
-            Ok(item.cloned().unwrap_or(Value::UNDEFINED))
+            state.consume_fuel(value.len().unwrap_or(1) as u64)?;
+            let mut items = value.try_iter()?;
+            let item = if first { items.next() } else { items.last() };
+            Ok(item.unwrap_or(Value::UNDEFINED))
         }
     }
 }
 
 /// `join(value, d='')`：元素按 Python `str()` 拼接。
-fn join_filter(value: &Value, separator: Option<&str>) -> Result<Value, Error> {
+fn join_filter(state: &State, value: &Value, separator: Option<&str>) -> Result<Value, Error> {
     if value.is_undefined() {
         return Ok(Value::from(""));
     }
+    charge(state, value)?;
     let separator = separator.unwrap_or("");
     if let Some(text) = value.as_str() {
         let parts: Vec<String> = text.chars().map(String::from).collect();
+        check_text_size(joined_size(&parts, separator))?;
         return Ok(Value::from(parts.join(separator)));
     }
     let parts: Vec<String> = value.try_iter()?.map(|item| py_str(&item)).collect();
+    check_text_size(joined_size(&parts, separator))?;
     Ok(Value::from(parts.join(separator)))
+}
+
+fn joined_size(parts: &[String], separator: &str) -> Option<usize> {
+    let texts: usize = parts.iter().map(String::len).sum();
+    separator.len().checked_mul(parts.len())?.checked_add(texts)
 }
 
 /// `format(value, *args)`：Python `str % args`。
 // minijinja 过滤器签名要求按值接收 `Rest`。
 #[allow(clippy::needless_pass_by_value)]
-fn format_filter(value: &Value, args: Rest<Value>) -> Result<Value, Error> {
+fn format_filter(state: &State, value: &Value, args: Rest<Value>) -> Result<Value, Error> {
+    charge(state, value)?;
+    args.iter().try_for_each(|arg| charge(state, arg))?;
     percent_format(&py_str(value), &args).map(Value::from)
 }
 
@@ -504,6 +635,19 @@ fn unknown_method(
     args: &[Value],
 ) -> Result<Value, Error> {
     if let Some(text) = value.as_str() {
+        args.iter().try_for_each(|arg| charge(state, arg))?;
+        match (method, args) {
+            ("replace", [old, new, ..]) => {
+                if let (Some(old), Some(new)) = (old.as_str(), new.as_str()) {
+                    check_replace(text, old, new)?;
+                }
+            }
+            ("join", [items]) => {
+                let count = items.len().unwrap_or(0);
+                check_text_size(text.len().checked_mul(count))?;
+            }
+            _ => {}
+        }
         match method {
             "zfill" => {
                 let [width] = args else {
@@ -513,6 +657,7 @@ fn unknown_method(
                     .as_usize()
                     .or_else(|| width.as_i64().map(|_| 0))
                     .ok_or_else(|| type_error("zfill() argument must be int"))?;
+                check_field_width(width)?;
                 return Ok(Value::from(zfill(text, width)));
             }
             "format" => return brace_format(text, args).map(Value::from),
@@ -581,6 +726,8 @@ fn as_float(value: &Value, kind: char) -> Result<f64, Error> {
 /// 按规格格式化单个值（`%` 格式化与 `str.format` 共用）。
 #[allow(clippy::too_many_lines)]
 fn format_value(value: &Value, spec: &Spec) -> Result<String, Error> {
+    check_field_width(spec.width)?;
+    check_field_width(spec.precision.unwrap_or(0))?;
     let (body, numeric, negative) = match spec.kind {
         's' => (py_str(value), false, false),
         'r' | 'a' => (py_repr(value), false, false),
@@ -754,7 +901,7 @@ fn percent_format(template: &str, args: &[Value]) -> Result<String, Error> {
             spec.width = take(&mut next_arg)?.as_usize().unwrap_or(0);
         } else {
             while let Some(d) = chars.peek().and_then(|c| c.to_digit(10)) {
-                spec.width = spec.width * 10 + d as usize;
+                spec.width = spec.width.saturating_mul(10).saturating_add(d as usize);
                 chars.next();
             }
         }
@@ -766,7 +913,7 @@ fn percent_format(template: &str, args: &[Value]) -> Result<String, Error> {
                 precision = take(&mut next_arg)?.as_usize().unwrap_or(0);
             } else {
                 while let Some(d) = chars.peek().and_then(|c| c.to_digit(10)) {
-                    precision = precision * 10 + d as usize;
+                    precision = precision.saturating_mul(10).saturating_add(d as usize);
                     chars.next();
                 }
             }
@@ -891,7 +1038,10 @@ fn format_spec(value: &Value, text: &str) -> Result<String, Error> {
         i += 1;
     }
     while i < chars.len() && chars[i].is_ascii_digit() {
-        spec.width = spec.width * 10 + chars[i].to_digit(10).unwrap_or(0) as usize;
+        spec.width = spec
+            .width
+            .saturating_mul(10)
+            .saturating_add(chars[i].to_digit(10).unwrap_or(0) as usize);
         i += 1;
     }
     if i < chars.len() && chars[i] == ',' {
@@ -902,7 +1052,9 @@ fn format_spec(value: &Value, text: &str) -> Result<String, Error> {
         i += 1;
         let mut precision = 0usize;
         while i < chars.len() && chars[i].is_ascii_digit() {
-            precision = precision * 10 + chars[i].to_digit(10).unwrap_or(0) as usize;
+            precision = precision
+                .saturating_mul(10)
+                .saturating_add(chars[i].to_digit(10).unwrap_or(0) as usize);
             i += 1;
         }
         spec.precision = Some(precision);
@@ -1006,5 +1158,60 @@ mod tests {
             (err.kind, err.message.as_str()),
             ("TemplateAssertionError", "No filter named 'nosuch'.")
         );
+    }
+
+    #[test]
+    fn sandbox_matches_render() {
+        let context = || {
+            ctx(
+                &serde_json::json!({"title": "片名", "size": 3, "labels": ["a", "b"], "none": null}),
+            )
+        };
+        for template in [
+            "{{ title }}{% if size > 2 %} {{ '%02d'|format(size) }}{% endif %}",
+            "{{ labels|join('、') }} {{ missing }} {{ none }} {{ labels }}",
+            "{% for label in labels %}{{ loop.index }}{{ label|upper }}{% endfor %}",
+            "{{ '{:0>4}'.format(size) }} {{ title.replace('片', 'x') }}",
+        ] {
+            assert_eq!(
+                render_sandboxed(template, context()),
+                render(template, context())
+            );
+        }
+    }
+
+    #[test]
+    fn sandbox_stops_runaway_templates() {
+        let started = std::time::Instant::now();
+        let long = "x".repeat(SANDBOX_TEMPLATE_BYTES + 1);
+        for template in [
+            "{% for a in range(100000) %}{% for b in range(100000) %}{% endfor %}{% endfor %}",
+            "{% macro f() %}{{ f() }}{% endmacro %}{{ f() }}",
+            "{% macro f() %}{{ f() }}{{ f() }}{% endmacro %}{{ f() }}",
+            "{{ 'a' * 99999999 }}",
+            "{{ 'a'.zfill(999999999999) }}",
+            "{{ '%0999999999999d'|format(1) }}",
+            "{{ '%.*f'|format(99999999, 1.5) }}",
+            "{{ '{:99999999999999999999999}'.format(1) }}",
+            "{{ ('a' * 100000)|replace('a', 'b' * 100000) }}",
+            "{{ ('a' * 100000).replace('a', 'b' * 100000) }}",
+            "{{ range(100000)|join('b' * 100000) }}",
+            "{{ ('b' * 100000).join(range(100000)|map('string')|list) }}",
+            "{% set a = [1] * 1000 %}{% set b = [a] * 1000 %}{% set c = [b] * 1000 %}{{ c }}",
+            "{% set a = [1] * 1000 %}{% set b = [a] * 1000 %}{% for i in range(100000) %}{{ b|truncate(5) }}{% endfor %}",
+            "{% for i in range(100000) %}{{ range(100000)|last }}{% endfor %}",
+            "{{ 'a'|indent(999999999) }}",
+            "{{ 'aaaaaaaaaa' * 100000 }}",
+            "{% include '/etc/passwd' %}",
+            "{% import '/etc/passwd' as x %}",
+            "{% extends '/etc/passwd' %}",
+            "{{ ''.__class__.__mro__ }}",
+            "{{ open('/etc/passwd') }}",
+            long.as_str(),
+        ] {
+            let result = render_sandboxed(template, ctx(&serde_json::json!({})));
+            assert!(result.is_err(), "{}", &template[..template.len().min(80)]);
+        }
+        assert!(started.elapsed().as_secs() < 60);
     }
 }

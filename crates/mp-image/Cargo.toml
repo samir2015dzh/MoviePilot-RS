@@ -1,0 +1,36 @@
+[package]
+name = "mp-image"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+description = "图片代理：地址安全检查、签名、抓取、内容校验与磁盘缓存"
+
+[dependencies]
+cookie_store = { version = "0.22.1", default-features = false, features = ["preserve_order"] }
+getrandom = "0.4.4"
+hex = "0.4.3"
+hmac = "0.13.0"
+md-5 = "0.11.0"
+mp-config = { version = "0.1.0", path = "../mp-config" }
+mp-downloader = { version = "0.1.0", path = "../mp-downloader" }
+mp-http = { version = "0.1.0", path = "../mp-http" }
+mp-torrent = { version = "0.1.0", path = "../mp-torrent" }
+regex = "1.13.2"
+rustix = { version = "1", default-features = false, features = ["fs", "std"] }
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
+sha2 = "0.11.3"
+tokio = { version = "1.54.1", features = ["net", "rt", "sync", "time"] }
+tracing = "0.1.44"
+
+[dev-dependencies]
+axum = "0.8.9"
+base64 = "0.22.1"
+flate2 = "1.1.11"
+tokio = { version = "1.54.1", features = ["macros", "net", "rt-multi-thread", "sync", "test-util", "time"] }
+tracing-subscriber = { version = "0.3.23", default-features = false, features = ["registry", "std"] }
+
+[lints]
+workspace = true
