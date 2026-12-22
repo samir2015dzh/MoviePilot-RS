@@ -9,13 +9,15 @@
 
 use std::sync::Arc;
 
-use axum::extract::{FromRequestParts, Request, State};
+use axum::extract::{FromRequestParts, Path, Request, State};
 use axum::http::request::Parts;
 use axum::http::{HeaderValue, Method, StatusCode, header};
 use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
 use axum::routing::MethodRouter;
+use mp_auth::lax::optional_int;
 use mp_auth::store::UserRecord;
+use serde_json::Value;
 
 use crate::AppState;
 use crate::extract::{
@@ -24,7 +26,7 @@ use crate::extract::{
 };
 use crate::proxy::client_info;
 use crate::query::{Param, Query};
-use crate::response::{ApiError, CollectionMode};
+use crate::response::{ApiError, CollectionMode, ValidationIssue, int_message};
 
 /// 鉴权依赖（`FastAPI` `Depends(...)`）。
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -90,6 +92,8 @@ pub struct RouteSpec {
     pub collection: Option<CollectionMode>,
     /// 直接挂在根路径下，不加 `API_V1_STR`（`CookieCloud` 兼容服务）。
     pub root: bool,
+    /// 与查询参数一起校验的整数路径参数：两者都无效时，问题按“路径、查询”的顺序一并返回。
+    pub path_int: Option<&'static str>,
 }
 
 impl RouteSpec {
@@ -129,6 +133,7 @@ pub fn route(
             query,
             collection: None,
             root: false,
+            path_int: None,
         },
         handler,
     }
@@ -139,6 +144,13 @@ impl Route {
     #[must_use]
     pub fn collection(mut self, mode: CollectionMode) -> Self {
         self.spec.collection = Some(mode);
+        self
+    }
+
+    /// 声明唯一的路径参数为整数，与查询参数一起校验。
+    #[must_use]
+    pub fn path_int(mut self, name: &'static str) -> Self {
+        self.spec.path_int = Some(name);
         self
     }
 
@@ -243,10 +255,47 @@ pub async fn guard_layer(
     };
     let query = match Query::from_query_string(parts.uri.query()).validate(spec.query) {
         Ok(query) => query,
-        Err(error) => return error.into_response(),
+        Err(mut error) => {
+            if let Some(name) = spec.path_int
+                && let Ok(Path(raw)) = Path::<String>::from_request_parts(&mut parts, &state).await
+                && let Err(issue) = path_int(name, &raw)
+                && let Some(issues) = error.data.as_array_mut()
+            {
+                issues.insert(0, issue.into_json());
+            }
+            return error.into_response();
+        }
     };
     parts.extensions.insert(Ctx { query, user });
     next.run(Request::from_parts(parts, body)).await
+}
+
+/// 整数路径参数（pydantic 宽松整数）。
+pub(crate) fn path_int(name: &str, raw: &str) -> Result<i64, ValidationIssue> {
+    let failure = match optional_int(Some(&Value::from(raw))) {
+        Ok(Some(value)) => return Ok(value),
+        Ok(None) => "int_parsing",
+        Err(error) => error.0,
+    };
+    Err(ValidationIssue::new(
+        &["path", name],
+        int_message(failure),
+        failure,
+    ))
+}
+
+/// 两个路径模板是否只有参数名不同。
+#[must_use]
+pub fn same_shape(left: &str, right: &str) -> bool {
+    let blank = |segment: &str| {
+        let parameter = segment.starts_with('{') && segment.ends_with('}');
+        if parameter && !segment.starts_with("{*") {
+            "{}".to_owned()
+        } else {
+            segment.to_owned()
+        }
+    };
+    left.split('/').map(blank).eq(right.split('/').map(blank))
 }
 
 /// 路径是否匹配声明（`{param}` 匹配一个非空段）。
@@ -335,6 +384,14 @@ pub async fn fallback(State(state): State<AppState>, request: Request) -> Respon
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn path_shapes() {
+        assert!(same_shape("/a/{x}/b", "/a/{y}/b"));
+        assert!(!same_shape("/a/{x}", "/a/b"));
+        assert!(!same_shape("/a/{x}", "/a/{*x}"));
+        assert!(!same_shape("/a/{x}", "/a/{x}/"));
+    }
 
     #[test]
     fn path_patterns() {

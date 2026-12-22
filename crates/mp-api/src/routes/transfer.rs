@@ -33,7 +33,7 @@ use crate::routes::system::system_config;
 pub(crate) const MEDIA_SOURCES: &[&str] =
     &["themoviedb", "douban", "bangumi", "anilist", "imdb", "tvdb"];
 /// 媒体类型（`MediaType` 枚举成员）。
-const MEDIA_TYPES: &[&str] = &["电影", "电视剧", "系列", "未知"];
+pub(crate) const MEDIA_TYPES: &[&str] = &["电影", "电视剧", "系列", "未知"];
 
 /// `MediaSource(value)`：内置来源、别名或合法插件来源标识。
 pub(crate) fn media_source(raw: &str) -> Option<String> {
@@ -41,7 +41,7 @@ pub(crate) fn media_source(raw: &str) -> Option<String> {
 }
 
 /// `MediaType(value)`：按值匹配。
-fn media_type(raw: &str) -> Option<String> {
+pub(crate) fn media_type(raw: &str) -> Option<String> {
     MEDIA_TYPES.contains(&raw).then(|| raw.to_owned())
 }
 

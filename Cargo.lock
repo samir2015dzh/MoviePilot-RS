@@ -1853,6 +1853,7 @@ dependencies = [
  "mp-site-access",
  "mp-sitebridge",
  "mp-storage",
+ "mp-subscribe",
  "mp-torrent",
  "mp-transfer-flow",
  "mp-transfer-followup",
@@ -1899,6 +1900,7 @@ dependencies = [
  "mp-site-access",
  "mp-sitebridge",
  "mp-storage",
+ "mp-subscribe",
  "mp-torrent",
  "mp-transfer",
  "mp-transfer-exec",
@@ -2543,6 +2545,29 @@ dependencies = [
  "ring",
  "rustix",
  "serde_json",
+ "thiserror",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
+name = "mp-subscribe"
+version = "0.1.0"
+dependencies = [
+ "indexmap",
+ "jiff",
+ "mp-classify",
+ "mp-core",
+ "mp-db",
+ "mp-download",
+ "mp-filter",
+ "mp-media",
+ "mp-meta",
+ "mp-outbox",
+ "mp-recognize",
+ "mp-runtime",
+ "serde_json",
+ "sqlx",
  "thiserror",
  "tokio",
  "tracing",

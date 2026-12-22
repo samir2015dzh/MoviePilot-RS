@@ -1,10 +1,12 @@
-//! 目录配置对稳定分类 ID 的引用校验（Python `app/application/classification/reference.py` 的
-//! `validate_directory_classification_references`）。
+//! 稳定分类 ID 引用（Python `app/application/classification/reference.py`）：目录配置的引用校验
+//! （`validate_directory_classification_references`），以及写入载荷里分类 ID 与兼容路径快照的解析
+//! （`ClassificationCategoryResolver.resolve`、`normalize_classification_reference_payload`）。
 
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 
 use crate::model::{Issue, Policy, ValidationResult};
-use crate::pyval::{py_repr, text_or_empty, truthy};
+use crate::pyval::{py_repr, py_strip, text_or_empty, truthy};
+use crate::validation::category_path_violations;
 
 /// 一条目录引用。
 struct DirectoryReference {
@@ -148,4 +150,241 @@ pub fn validate_directory_references(policy: &Policy, raw_directories: &Value) -
         }
     }
     ValidationResult::from_issues(issues)
+}
+
+/// 分类引用解析后的状态（`ClassificationReferenceState`）。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ReferenceState {
+    /// 稳定 ID 已在当前策略中解析成功。
+    Resolved,
+    /// 只有兼容路径快照。
+    Legacy,
+    /// 没有提供引用。
+    Missing,
+    /// 分类策略不可用。
+    PolicyUnavailable,
+    /// 分类已删除或不存在。
+    CategoryMissing,
+    /// 分类已禁用。
+    CategoryDisabled,
+    /// 分类属于其他媒体类型。
+    MediaTypeMismatch,
+    /// 路径无效。
+    InvalidPath,
+}
+
+impl ReferenceState {
+    /// Python 状态文本。
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Resolved => "resolved",
+            Self::Legacy => "legacy",
+            Self::Missing => "missing",
+            Self::PolicyUnavailable => "policy_unavailable",
+            Self::CategoryMissing => "category_missing",
+            Self::CategoryDisabled => "category_disabled",
+            Self::MediaTypeMismatch => "media_type_mismatch",
+            Self::InvalidPath => "invalid_path",
+        }
+    }
+}
+
+/// 一次分类引用解析的结果（`ClassificationCategoryResolution`）。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CategoryResolution {
+    /// 调用方提供或成功解析的稳定分类 ID。
+    pub category_id: Option<String>,
+    /// 可安全拼装的相对目录段；为空表示没有可用路径。
+    pub path: Vec<String>,
+    /// 解析状态。
+    pub state: ReferenceState,
+    /// 解析时采用的策略版本；未使用策略时为 0。
+    pub policy_revision: i64,
+    /// 降级或拒绝引用的原因。
+    pub message: Option<String>,
+}
+
+impl CategoryResolution {
+    /// 调用方是否提供了分类 ID 或路径快照。
+    #[must_use]
+    pub fn requested(&self) -> bool {
+        self.category_id.is_some()
+            || !self.path.is_empty()
+            || self.state == ReferenceState::InvalidPath
+    }
+
+    /// 分类 ID 是否已在当前策略中解析成功。
+    #[must_use]
+    pub fn stable(&self) -> bool {
+        self.state == ReferenceState::Resolved && self.category_id.is_some()
+    }
+}
+
+/// `_path_snapshot`：把字符串或路径段列表转换为安全路径段。
+fn path_snapshot(raw: Option<&Value>) -> Result<Vec<String>, String> {
+    let segments: Vec<&str> = match raw {
+        None | Some(Value::Null) => return Ok(Vec::new()),
+        Some(Value::String(text)) if text.is_empty() => return Ok(Vec::new()),
+        Some(Value::String(text)) => text.split('/').collect(),
+        Some(Value::Array(items)) => items
+            .iter()
+            .map(Value::as_str)
+            .collect::<Option<_>>()
+            .ok_or("目录路径段必须是字符串")?,
+        Some(_) => return Err("目录路径段必须是字符串".into()),
+    };
+    let segments = segments
+        .into_iter()
+        .map(py_strip)
+        .filter(|segment| !segment.is_empty())
+        .map(str::to_owned)
+        .collect();
+    checked_path(segments)
+}
+
+fn checked_path(segments: Vec<String>) -> Result<Vec<String>, String> {
+    match category_path_violations(&segments).into_iter().next() {
+        Some(violation) => Err(violation.message),
+        None => Ok(segments),
+    }
+}
+
+/// 优先解析稳定分类 ID；失败时只使用通过安全校验的路径快照
+/// （`ClassificationCategoryResolver.resolve`）。`policy` 为 `None` 表示策略不可用。
+#[must_use]
+pub fn resolve_category_reference(
+    policy: Option<&Policy>,
+    category_id: Option<&Value>,
+    path: Option<&Value>,
+    media_type: Option<&Value>,
+) -> CategoryResolution {
+    let id = text_or_empty(category_id);
+    let snapshot = path_snapshot(path);
+    if id.is_empty() {
+        let (path, state, message) = match snapshot {
+            Err(error) => (Vec::new(), ReferenceState::InvalidPath, Some(error)),
+            Ok(path) if path.is_empty() => (path, ReferenceState::Missing, None),
+            Ok(path) => (path, ReferenceState::Legacy, None),
+        };
+        return CategoryResolution {
+            category_id: None,
+            path,
+            state,
+            policy_revision: 0,
+            message,
+        };
+    }
+    let policy_revision = policy.map_or(0, |policy| policy.revision);
+    let (state, message) = match locate(policy, &id, classification_media_type(media_type)) {
+        Ok(path) => {
+            return CategoryResolution {
+                category_id: Some(id),
+                path,
+                state: ReferenceState::Resolved,
+                policy_revision,
+                message: None,
+            };
+        }
+        Err(failure) => failure,
+    };
+    let (path, state, message) = match snapshot {
+        Ok(path) => (path, state, message),
+        Err(error) => (
+            Vec::new(),
+            ReferenceState::InvalidPath,
+            format!("{message}；路径快照无效：{error}"),
+        ),
+    };
+    CategoryResolution {
+        category_id: Some(id),
+        path,
+        state,
+        policy_revision,
+        message: Some(message),
+    }
+}
+
+/// 在策略中定位启用且类型一致的分类，返回其当前路径，或降级状态与说明。
+fn locate(
+    policy: Option<&Policy>,
+    id: &str,
+    media_type: Option<&'static str>,
+) -> Result<Vec<String>, (ReferenceState, String)> {
+    let Some(policy) = policy else {
+        return Err((
+            ReferenceState::PolicyUnavailable,
+            "分类策略不可用，已降级为兼容路径快照".into(),
+        ));
+    };
+    let Some(category) = policy.categories.iter().find(|item| item.id == id) else {
+        return Err((
+            ReferenceState::CategoryMissing,
+            format!("分类 {id} 已删除或不存在，已降级为兼容路径快照"),
+        ));
+    };
+    if !category.enabled {
+        return Err((
+            ReferenceState::CategoryDisabled,
+            format!("分类 {id} 已禁用，已降级为兼容路径快照"),
+        ));
+    }
+    if let Some(media_type) = media_type
+        && category.media_type != media_type
+    {
+        return Err((
+            ReferenceState::MediaTypeMismatch,
+            format!(
+                "分类 {id} 属于 {}，与 {media_type} 不一致，已降级为兼容路径快照",
+                category.media_type
+            ),
+        ));
+    }
+    checked_path(category.path.clone()).map_err(|error| {
+        (
+            ReferenceState::InvalidPath,
+            format!("分类 {id} 的当前路径无效：{error}"),
+        )
+    })
+}
+
+/// 规范化写入载荷中的 `media_category_id` 与 `media_category`，保留“提交空 ID 即清空”的语义
+/// （`normalize_classification_reference_payload`）。
+///
+/// # Errors
+///
+/// 提交的 ID 无法在当前策略中解析，或只提交路径而路径无效；错误文本与 Python `ValueError` 相同。
+pub fn normalize_reference_payload(
+    policy: Option<&Policy>,
+    payload: &Map<String, Value>,
+    media_type: Option<&Value>,
+) -> Result<Map<String, Value>, String> {
+    const ID_FIELD: &str = "media_category_id";
+    const PATH_FIELD: &str = "media_category";
+    let mut normalized = payload.clone();
+    let has_id = normalized.contains_key(ID_FIELD);
+    if !has_id && !normalized.contains_key(PATH_FIELD) {
+        return Ok(normalized);
+    }
+    if has_id && text_or_empty(normalized.get(ID_FIELD)).is_empty() {
+        normalized.insert(ID_FIELD.into(), Value::Null);
+        normalized.insert(PATH_FIELD.into(), Value::Null);
+        return Ok(normalized);
+    }
+    let resolution = resolve_category_reference(
+        policy,
+        normalized.get(ID_FIELD),
+        normalized.get(PATH_FIELD),
+        media_type,
+    );
+    if has_id && !resolution.stable() {
+        return Err(resolution.message.unwrap_or_else(|| "分类 ID 无效".into()));
+    }
+    if !has_id && resolution.requested() && resolution.path.is_empty() {
+        return Err(resolution.message.unwrap_or_else(|| "分类引用无效".into()));
+    }
+    let path = (!resolution.path.is_empty()).then(|| resolution.path.join("/"));
+    normalized.insert(ID_FIELD.into(), Value::from(resolution.category_id));
+    normalized.insert(PATH_FIELD.into(), Value::from(path));
+    Ok(normalized)
 }
