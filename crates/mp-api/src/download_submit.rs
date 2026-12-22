@@ -5,7 +5,7 @@
 //!   与整理链（`transfer_flow`）相同；
 //! - 下载目录取当前系统配置 `Directories`、`Storages` 与活动分类策略（每次提交读取）；
 //! - 种子获取经 `mp-torrent` 的资源获取服务（站点 Cookie/UA 只读 `site` 表，缓存在 `TEMP_PATH`）；
-//! - 通知经 [`mp_download::submission::LogMessenger`] 写日志，提交前钩子默认放行。
+//! - 通知端口由调用方给出（正式服务为 [`AppState::download_messenger`]，缺省写日志），提交前钩子默认放行。
 
 use std::sync::Arc;
 

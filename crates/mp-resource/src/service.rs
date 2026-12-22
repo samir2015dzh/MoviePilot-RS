@@ -250,9 +250,10 @@ pub trait AuthContext: Send + Sync {
     fn auth_site(&self) -> String;
     /// 站点页链接。
     fn site_link(&self) -> String;
-    /// 发出认证消息（目前只写日志；消息中心与通知渠道随通知阶段接入）。
-    fn publish(&self, message: AuthMessage) {
+    /// 发出认证消息；默认只写日志。
+    fn publish(&self, message: AuthMessage) -> BoxFuture<'_, ()> {
         tracing::info!("用户认证消息：{message:?}");
+        Box::pin(async {})
     }
 }
 
@@ -500,7 +501,7 @@ impl SiteResources {
         drop(state);
         self.refresh_level().await;
         for message in messages {
-            self.inner.context.publish(message);
+            self.inner.context.publish(message).await;
         }
     }
 

@@ -12,15 +12,14 @@
 //! # 端口
 //!
 //! 宿主注入：媒体补全与跨来源投影（[`SubmissionRecognizer`]）、提交前钩子（[`SubmissionHooks`]，插件可取消
-//! 或替换保存目录；默认放行）、消息发送（[`DownloadMessenger`]；通知阶段前写日志）、下载目录配置
+//! 或替换保存目录；默认放行）、消息发送（[`DownloadMessenger`]，正式服务由
+//! `mp-api` 的 `messaging` 接入 `mp-message`）、下载目录配置
 //! （[`DirectorySource`]）、订阅治理（[`SubscriptionGovernance`]，P7 实现）。
 //!
 //! # 与 Python 的有意差异
 //!
 //! - 跨来源投影（`convert_media_identity`）与 `supplement_tmdb_info` 由宿主实现；Rust 尚未移植投影，生产装配返回
 //!   “无法投影”，非 TMDB 身份保持原样。
-//! - 通知模板（`NotificationTemplates`）属于通知阶段，未移植：下载通知按未配置模板时的消息构造（只有渠道、来源、
-//!   类型、图片、海报、链接与用户），配置了模板时 Python 会渲染标题与正文。
 //! - 下载器模块健康诊断（`_missing_downloader_diagnostic`，读取模块初始化错误）未移植，实例缺失提示不带诊断后缀。
 //! - 待确认记录写库失败时只记错误日志，不使用 Python 的进程内兜底缓存（核对见 [`crate::pending`]，同样不用）。
 //! - 结算事务失败时返回错误（Python 抛出异常，接口返回 500）；提交后立即投递 `download.added` 的错误只记日志
@@ -38,7 +37,7 @@ use std::pin::Pin;
 use mp_meta::MetaInfo;
 use mp_naming::DirectoryHelper;
 use mp_recognize::MediaInfo;
-use serde_json::Value;
+use serde_json::{Map, Value};
 
 pub use chain::{
     DownloadSubmitter, SubmissionError, SubmissionSettings, SubmitArgs, SubmitOutcome,
@@ -157,16 +156,60 @@ pub struct NoSubmissionHooks;
 
 impl SubmissionHooks for NoSubmissionHooks {}
 
-/// 消息发送端口（Python `post_message` 与 `messagehelper.put`）。
+/// 渲染通知模板所用的业务对象（`MessageTemplateHelper.render` 的关键字参数）。
+#[derive(Debug, Clone, Default)]
+pub struct NotificationContext {
+    /// 元数据。
+    pub meta: Option<MetaInfo>,
+    /// 媒体信息。
+    pub media: Option<MediaInfo>,
+    /// 种子信息（`TorrentInfo.to_dict()`）。
+    pub torrent: Option<Map<String, Value>>,
+    /// 其余模板变量，如 `username`、`download_episodes`。
+    pub extra: Map<String, Value>,
+}
+
+/// 消息发送端口（Python `post_message`、`post_message_strict` 与 `messagehelper.put`）。
+///
+/// 需要与业务数据一起提交的通知先用 [`Self::snapshot`] 渲染并冻结，之后用 [`Self::post_snapshot`] 即时发送，或由
+/// Outbox 用 [`Self::deliver`] 投递；其余通知直接 [`Self::post_message`]。
 pub trait DownloadMessenger: Send + Sync {
-    /// 发送通知（`post_message`）。
+    /// 发送通知（`post_message`）：交出后即返回，发送失败不影响业务。
     fn post_message(&self, message: NotificationMessage) -> BoxFuture<'_, ()>;
+
+    /// 按通知模板渲染，返回可以保存的消息快照（`Message.model_dump(mode="json")`）。默认不渲染。
+    fn snapshot(
+        &self,
+        message: NotificationMessage,
+        context: NotificationContext,
+    ) -> BoxFuture<'_, Map<String, Value>> {
+        let _ = context;
+        Box::pin(async move { message.model_dump() })
+    }
+
+    /// 发送已冻结的通知（`post_message(Message.model_validate(snapshot))`）。
+    fn post_snapshot<'a>(&'a self, snapshot: &'a Map<String, Value>) -> BoxFuture<'a, ()> {
+        self.post_message(NotificationMessage::from_snapshot(snapshot))
+    }
+
+    /// 投递 Outbox 中的通知（`post_message_strict(message, event_key=...)`）；返回错误时稍后重试。
+    fn deliver<'a>(
+        &'a self,
+        snapshot: &'a Map<String, Value>,
+        event_key: &'a str,
+    ) -> BoxFuture<'a, Result<(), String>> {
+        let _ = event_key;
+        Box::pin(async move {
+            self.post_snapshot(snapshot).await;
+            Ok(())
+        })
+    }
 
     /// 系统消息（`messagehelper.put(text, title=..., role="system", level="error")`）。
     fn system_message<'a>(&'a self, text: &'a str, title: &'a str) -> BoxFuture<'a, ()>;
 }
 
-/// 写日志的消息端口（消息渠道尚未装配；Python 经 `post_message` 发往已启用的渠道）。
+/// 只写日志的消息端口：没有装配消息服务时使用。
 #[derive(Debug, Clone, Copy, Default)]
 pub struct LogMessenger;
 

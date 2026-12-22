@@ -73,6 +73,8 @@
 //! | `GET /rule/builtin` | 用户 | 内置过滤规则 |
 //! | `POST /rule/custom`、`/rule/groups`，`PUT`、`DELETE /rule/custom/{rule_id}`、`/rule/groups/{name:path}`，`PUT /rule/{custom,groups}/reorder` | 超管 | 过滤规则与规则组的新增、修改、改名、删除与排序（#85，见 [`rules_write`]） |
 //! | `/subscribe/{subscription_id}/{activity,logs}*` 4 个接口 | 用户 / 资源令牌（日志） | 单个订阅的业务活动与执行日志（#78，见 [`routes::subscribe_activity`]） |
+//! | `GET /message/{history,web}`，`GET`、`DELETE /message/notification` | 令牌 / 超管（清理） | 消息历史与通知中心（#87，见 [`routes::message`]），经 `mp-message` |
+//! | `POST /notification/{config,manage}` | 超管 | 保存通知渠道与渠道管理动作（#87，见 [`routes::message`]） |
 //! | 插件 | 见 [`routes::placeholder`] | 子系统未移植，返回“未配置”时的空结果 |
 //!
 //! 写接口有 `/storage` 下的存储实例、存储管理与文件管理（#41）、分类策略的发布与回滚（#43）和 `/history` 的删除、
@@ -153,6 +155,7 @@ pub mod json;
 pub mod media;
 pub mod media_schema;
 pub mod mediaserver;
+pub mod messaging;
 pub mod proxy;
 mod pydatetime;
 pub mod query;
@@ -299,6 +302,8 @@ pub struct AppState {
     media_mapping_lookup: PortSlot<mp_recognize::mapping::lookup::MediaMappingLookup>,
     /// 资源搜索的可替换依赖与跨请求状态
     search: Arc<OnceLock<search::SearchRuntime>>,
+    /// 消息服务与各业务的通知端口（#87）
+    messenger: Arc<OnceLock<messaging::Messenger>>,
     api_prefix: Arc<str>,
     proxies: Arc<proxy::TrustedHosts>,
 }
@@ -337,6 +342,7 @@ impl AppState {
             media_mapping: PortSlot::empty(),
             media_mapping_lookup: PortSlot::empty(),
             search: Arc::new(OnceLock::new()),
+            messenger: Arc::new(OnceLock::new()),
             api_prefix: Arc::from(api_prefix.trim_end_matches('/')),
             proxies: Arc::new(proxy::TrustedHosts::from_env()),
         }
@@ -556,11 +562,14 @@ impl AppState {
         let _ = self.site_access.set(access);
     }
 
-    /// 站点数据刷新：事件发往事件总线，通知写日志。
+    /// 站点数据刷新：事件发往事件总线，通知经消息服务发送。
     pub fn site_data(&self, service: &Arc<AuthService>) -> mp_site_access::SiteData {
         mp_site_access::SiteData::new(
             self.site_access(service),
-            Arc::new(site_notifier::BusNotifier(self.event_bus().cloned())),
+            Arc::new(site_notifier::BusNotifier {
+                bus: self.event_bus().cloned(),
+                messenger: self.messenger().cloned(),
+            }),
         )
     }
 

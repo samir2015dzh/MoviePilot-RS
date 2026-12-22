@@ -12,7 +12,10 @@ async fn media_extensions_reload_the_transfer_flow() {
     let bus = EventBus::new();
     bus.start();
     state.set_event_bus(bus.clone());
-    let hooks = mp_api::transfer_flow::result_hooks(&state, &auth, Arc::new(LogMessenger), None)
+    let clock = Arc::new(mp_runtime::clock::SystemClock);
+    let messages = mp_api::messaging::compose(&auth, None, clock);
+    let messenger = Messenger::new(messages, Arc::clone(auth.settings_handle()));
+    let hooks = mp_api::transfer_flow::result_hooks(&state, &auth, Arc::new(messenger), None)
         .unwrap_or_else(|error| panic!("{}", error.message));
     let flow = mp_api::transfer_flow::compose(&state, &auth, hooks.settlement())
         .await

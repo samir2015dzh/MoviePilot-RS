@@ -128,6 +128,20 @@ impl AppState {
             .await
     }
 
+    /// 系统配置提交之后：值有变化时发布变更，没有变化时只让异常的模块重试。
+    pub(crate) async fn config_saved(
+        &self,
+        key: &str,
+        changed: bool,
+        value: &Value,
+    ) -> Result<(), ApiError> {
+        if changed {
+            self.publish_config_changed([key], value.clone()).await
+        } else {
+            self.recover_modules(key).await
+        }
+    }
+
     async fn send_config_changed(
         &self,
         keys: BTreeSet<String>,
@@ -319,9 +333,11 @@ pub(crate) async fn update_setting(
             .await
             .map(|definitions| (true, definitions))
     } else {
-        write_system_config(&service, &key, |_| Ok(value))
-            .await
-            .map(|written| (written.changed, written.value))
+        write_system_config(&service, &key, |current| {
+            Ok(restore_placeholders(&key, value, current))
+        })
+        .await
+        .map(|written| (written.changed, written.value))
     };
     match written {
         Ok((true, value)) => state.publish_config_changed([key], value).await?,
@@ -333,6 +349,17 @@ pub(crate) async fn update_setting(
         Err(WriteError::Internal(error)) => return Err(error),
     }
     Ok((true, String::new()))
+}
+
+/// 通知渠道配置里仍是占位值的凭据还原为已保存的值；其余配置不变。
+fn restore_placeholders(key: &str, value: Value, current: &Value) -> Value {
+    match (value, current.as_array()) {
+        (Value::Array(mut items), Some(saved)) if key == mp_message::config::NOTIFICATIONS_KEY => {
+            mp_message::config::restore_redacted(&mut items, saved);
+            Value::Array(items)
+        }
+        (value, _) => value,
+    }
 }
 
 /// 整体替换规则组定义，并清理全局配置与订阅里的悬空引用。
@@ -362,15 +389,15 @@ async fn replace_rule_groups(
 }
 
 /// 一次系统配置写入的前后值。
-struct Written {
-    previous: Value,
-    value: Value,
-    changed: bool,
+pub(crate) struct Written {
+    pub(crate) previous: Value,
+    pub(crate) value: Value,
+    pub(crate) changed: bool,
 }
 
 /// 事务内改写一项系统配置（Python `set_with_normalized_value`）：`next` 由当前值算出候选值，存储与目录配置再按
 /// 各自规则规范化；已有记录且值相同时不写。
-async fn write_system_config(
+pub(crate) async fn write_system_config(
     service: &AuthService,
     key: &str,
     next: impl FnOnce(&Value) -> Result<Value, WriteError> + Send,

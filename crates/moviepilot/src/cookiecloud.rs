@@ -3,7 +3,7 @@
 //! 任务始终登记，可以手动启动；凭据与来源完整且间隔有效时才有计划，启动 5 分钟后执行第一次。相关配置变更时重建
 //! 定时任务，避免没有配置时定时报错。
 //!
-//! 同步结果的系统消息写日志（系统消息队列尚未移植）；同步后经 [`crate::site_rss`] 补全站点 RSS 地址。
+//! 同步结果放入网页实时消息；同步后经 [`crate::site_rss`] 补全站点 RSS 地址。
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, PoisonError};
@@ -11,6 +11,7 @@ use std::sync::{Arc, PoisonError};
 use mp_api::AppState;
 use mp_auth::service::AuthService;
 use mp_cookiecloud::{CookieCloudSettings, CookieCloudSync, MessageLevel, SyncHost};
+use mp_message::system::{Level, SystemMessage};
 use mp_resource::transport::BoxFuture;
 use mp_runtime::event::{EventBus, EventHandler, EventType};
 use mp_runtime::scheduler::{
@@ -80,9 +81,19 @@ impl SyncHost for Host {
     }
 
     fn message(&self, title: &str, text: &str, level: MessageLevel) {
-        match level {
-            MessageLevel::Success => info!("【{title}】{text}"),
-            MessageLevel::Error => warn!("【{title}】{text}"),
+        let level = match level {
+            MessageLevel::Success => {
+                info!("【{title}】{text}");
+                Level::Success
+            }
+            MessageLevel::Error => {
+                warn!("【{title}】{text}");
+                Level::Error
+            }
+        };
+        if let Some(messenger) = self.state.messenger() {
+            let message = SystemMessage::system(title, text, level);
+            messenger.service().system().put(message);
         }
     }
 

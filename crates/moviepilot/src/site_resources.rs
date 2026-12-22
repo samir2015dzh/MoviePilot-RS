@@ -9,10 +9,12 @@ use std::path::PathBuf;
 use std::sync::{Arc, OnceLock, PoisonError, RwLock};
 use std::time::Duration;
 
+use mp_api::AppState;
 use mp_config::Settings;
+use mp_message::system::{Level, SystemMessage};
 use mp_resource::fetch::real_sleeper;
 use mp_resource::host::PgHostServices;
-use mp_resource::service::{AuthContext, SiteResourcesSettings};
+use mp_resource::service::{AuthContext, AuthMessage, SiteResourcesSettings};
 use mp_resource::transport::{BoxFuture, MpHttpTransport};
 use mp_resource::{
     ResourceConfig, ResourceFetcher, ResourcePlatform, SiteResources, UpdateManager,
@@ -49,6 +51,7 @@ fn site_link(app_domain: &str) -> String {
 struct Context {
     pool: PgPool,
     settings: Arc<RwLock<Settings>>,
+    state: AppState,
 }
 
 impl AuthContext for Context {
@@ -77,6 +80,27 @@ impl AuthContext for Context {
                 .app_domain,
         )
     }
+
+    fn publish(&self, message: AuthMessage) -> BoxFuture<'_, ()> {
+        Box::pin(async move {
+            let Some(messenger) = self.state.messenger() else {
+                info!("用户认证消息：{message:?}");
+                return;
+            };
+            match message {
+                AuthMessage::System { title, message } => {
+                    messenger.service().system().put(SystemMessage {
+                        level: None,
+                        ..SystemMessage::system(&title, &message, Level::Info)
+                    });
+                }
+                AuthMessage::Notify { title, text, link } => {
+                    let link = Some(link).filter(|link| !link.is_empty());
+                    messenger.post_manual(title, text, link).await;
+                }
+            }
+        })
+    }
 }
 
 /// 认证等级来源（认证服务创建时注入，站点资源服务稍后就绪）。
@@ -86,6 +110,7 @@ pub type ResourcesCell = Arc<OnceLock<SiteResources>>;
 pub async fn assemble(
     pool: &PgPool,
     settings: &Arc<RwLock<Settings>>,
+    state: &AppState,
     cell: &ResourcesCell,
 ) -> Option<SiteResources> {
     let python =
@@ -122,6 +147,7 @@ pub async fn assemble(
     let context = Arc::new(Context {
         pool: pool.clone(),
         settings: Arc::clone(settings),
+        state: state.clone(),
     });
     let resources = SiteResources::start(
         SiteResourcesSettings {

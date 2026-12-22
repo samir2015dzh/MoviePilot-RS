@@ -4,7 +4,7 @@
 //! 网络请求与媒体识别期间不持有缓存锁，只在读取与合并时短暂持锁。
 
 use std::collections::{HashMap, HashSet};
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 use std::time::Instant;
 
 use md5::{Digest as _, Md5};
@@ -119,6 +119,19 @@ pub struct RssRuntime {
     pub recovery: LinkRecovery,
     mutation: Arc<tokio::sync::Mutex<()>>,
     refreshing: Arc<Mutex<HashSet<i64>>>,
+    expired_notifier: ExpiredNotifier,
+}
+
+/// RSS 地址续期失败的通知：站点域名与原因。
+pub type ExpiredNotice = Arc<dyn Fn(String, String) -> BoxFuture<'static, ()> + Send + Sync>;
+
+#[derive(Clone, Default)]
+struct ExpiredNotifier(Arc<OnceLock<ExpiredNotice>>);
+
+impl std::fmt::Debug for ExpiredNotifier {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("ExpiredNotifier")
+    }
 }
 
 /// 站点刷新许可；离开作用域时释放。
@@ -135,6 +148,11 @@ impl Drop for Refreshing<'_> {
 }
 
 impl RssRuntime {
+    /// 注入续期失败的通知（只生效一次）；没有注入时只写日志。
+    pub fn set_expired_notice(&self, notice: ExpiredNotice) {
+        let _ = self.expired_notifier.0.set(notice);
+    }
+
     fn admit(&self, site_id: i64) -> Option<Refreshing<'_>> {
         self.refreshing
             .lock()
@@ -612,7 +630,7 @@ impl TorrentsChain {
         }
     }
 
-    /// 补全或续期；被退避策略选中的过期失败写入日志（系统消息队列尚未移植）。
+    /// 补全或续期；被退避策略选中的过期失败发送站点通知。
     async fn renew(&self, domain: &str, expired_url: Option<&str>) -> LinkResult {
         let result = self
             .runtime
@@ -624,6 +642,9 @@ impl TorrentsChain {
                 "【站点 {domain} RSS链接已过期，自动更新失败】{}",
                 result.message
             );
+            if let Some(notice) = self.runtime.expired_notifier.0.get() {
+                notice(domain.to_owned(), result.message.clone()).await;
+            }
         }
         result
     }

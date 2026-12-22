@@ -111,6 +111,8 @@ struct Inner {
     failures: TransferNotificationAggregator<TransferFailureNotification>,
     successes: TransferNotificationAggregator<SuccessEntry>,
     debounce_loop: Option<Arc<dyn DebounceLoop>>,
+    /// 正在发送的聚合通知；每次发送持有一个接收端，全部释放后 [`TransferResultFollowup::flush`] 返回。
+    sending: tokio::sync::watch::Sender<()>,
 }
 
 /// 结算提交后的通知聚合与 AI 接管；克隆共享同一聚合器。
@@ -172,6 +174,7 @@ impl TransferResultFollowup {
                 failures,
                 successes,
                 debounce_loop,
+                sending: tokio::sync::watch::Sender::new(()),
             }),
         }
     }
@@ -180,6 +183,11 @@ impl TransferResultFollowup {
     pub fn close(&self) {
         self.inner.failures.close();
         self.inner.successes.close();
+    }
+
+    /// [`Self::close`] 之后等待已触发的聚合通知全部交给消息服务。
+    pub async fn flush(&self) {
+        self.inner.sending.closed().await;
     }
 
     /// 失败结算：先尝试自动加入 AI 队列，再登记或发送失败通知。
@@ -302,10 +310,14 @@ impl TransferResultFollowup {
     }
 
     /// 聚合器回调在定时器或关闭路径上同步触发，发送在运行时上异步完成。
-    fn spawn(task: impl Future<Output = ()> + Send + 'static) -> Result<(), String> {
+    fn spawn(&self, task: impl Future<Output = ()> + Send + 'static) -> Result<(), String> {
         let handle = tokio::runtime::Handle::try_current()
             .map_err(|error| format!("没有可用的运行时：{error}"))?;
-        handle.spawn(task);
+        let sending = self.inner.sending.subscribe();
+        handle.spawn(async move {
+            task.await;
+            drop(sending);
+        });
         Ok(())
     }
 
@@ -313,7 +325,7 @@ impl TransferResultFollowup {
         let this = self.clone();
         Arc::new(move |notifications| {
             let sender = this.clone();
-            Self::spawn(async move { sender.send_failures(notifications).await })
+            this.spawn(async move { sender.send_failures(notifications).await })
         })
     }
 
@@ -321,7 +333,7 @@ impl TransferResultFollowup {
         let this = self.clone();
         Arc::new(move |entries| {
             let sender = this.clone();
-            Self::spawn(async move { sender.send_successes(entries).await })
+            this.spawn(async move { sender.send_successes(entries).await })
         })
     }
 
