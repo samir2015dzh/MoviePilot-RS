@@ -5,6 +5,7 @@
 
 mod browser;
 mod cookiecloud;
+mod search_sites;
 mod site_data;
 mod site_resources;
 mod site_rss;
@@ -315,6 +316,7 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     state.set_event_bus(bus.clone());
     register_download_file_deleted(&bus, downloader.clone());
     site_rss::register(&state, &auth, &bus);
+    search_sites::register(&db, &bus);
     let outbox = OutboxRecovery::new(OutboxDispatcher::new(
         OutboxStore::new(db.clone()),
         outbox_handlers(&db, &bus, &settings_handle, &clock),
