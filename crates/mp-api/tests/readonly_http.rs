@@ -27,6 +27,7 @@ use axum::body::Body;
 use axum::extract::Request;
 use axum::http::{HeaderMap, Method, StatusCode};
 use http_body_util::BodyExt;
+use mp_api::media::MediaCatalog;
 use mp_api::query::Kind;
 use mp_api::recognize::{BoxFuture, MediaRecognizer, MetaQuery};
 use mp_api::registry::{Guard, RouteSpec};
@@ -34,7 +35,8 @@ use mp_api::response::CollectionMode;
 use mp_api::{AppState, Health};
 use mp_auth::service::AuthService;
 use mp_config::{Environment, PyValue, Settings};
-use serde_json::{Value, json};
+use mp_recognize::{PersonGroup, SearchSources};
+use serde_json::{Map, Value, json};
 use support::TestDb;
 use tower::ServiceExt;
 
@@ -140,6 +142,17 @@ fn non_null_schema(schema: &Value) -> &Value {
         .unwrap_or(schema)
 }
 
+/// 枚举引用组件：固定成员（`enum`），或可扩展来源（`examples` 列出内置成员）。
+fn enum_members(schema: &Value, members: &[&str]) -> bool {
+    let component = schema["$ref"]
+        .as_str()
+        .and_then(|r| r.strip_prefix("#/components/schemas/"))
+        .map_or(&Value::Null, |name| {
+            &openapi()["components"]["schemas"][name]
+        });
+    component["enum"] == json!(members) || component["examples"] == json!(members)
+}
+
 #[test]
 fn registered_routes_match_python_contract() {
     let mut problems = Vec::new();
@@ -242,15 +255,16 @@ fn registered_routes_match_python_contract() {
                     allowed.len() == 1 && schema["const"] == allowed[0]
                         || schema["enum"] == json!(allowed)
                 }
-                // 枚举引用组件：固定成员（`enum`），或可扩展来源（`examples` 列出内置成员）。
-                Kind::Enum { members, .. } => {
-                    let component = schema["$ref"]
-                        .as_str()
-                        .and_then(|r| r.strip_prefix("#/components/schemas/"))
-                        .map_or(&Value::Null, |name| {
-                            &openapi()["components"]["schemas"][name]
-                        });
-                    component["enum"] == json!(members) || component["examples"] == json!(members)
+                Kind::Enum { members, .. } | Kind::CheckedEnum { members, .. } => {
+                    enum_members(schema, members)
+                }
+                Kind::EnumList { members, .. } => {
+                    schema["type"] == "array" && enum_members(&schema["items"], members)
+                }
+                Kind::Trimmed { max_length, .. } => {
+                    schema["type"] == "string"
+                        && schema["minLength"] == 1
+                        && schema["maxLength"].as_u64() == u64::try_from(max_length).ok()
                 }
             };
             if !ok {
@@ -537,6 +551,7 @@ impl Harness {
             fakes::settings(&json!({"user_agent": "MoviePilot"})),
         )));
         state.set_recognizer(Arc::new(NoMedia));
+        state.set_media_catalog(Arc::new(OneMedia));
         let app = mp_api::router(state);
         let reply = send(
             &app,
@@ -619,6 +634,10 @@ fn sample_path(spec: &RouteSpec) -> String {
         "/site/cookie/{site_id}" => "?username=user&password=pass",
         "/system/runscheduler" | "/system/runscheduler2" => "?jobid=missing-job",
         "/subscribe/media/{media_id}" => "?media_source=themoviedb",
+        "/media/search" => "?title=x",
+        "/media/seasons" => "?media_source=themoviedb&media_id=1",
+        "/media/mapping" => "?media_source=douban&media_id=1",
+        "/media/{media_id}" => "?media_source=themoviedb&type_name=tv",
         "/mediaserver/episodes" => "?itemid=1",
         "/mediaserver/latest" | "/mediaserver/library" | "/mediaserver/playing" => "?server=emby",
         _ => "",
@@ -634,6 +653,8 @@ fn sample_path(spec: &RouteSpec) -> String {
         .replace("{subscribe_id}", "1")
         .replace("{subid}", "1")
         .replace("{media_id}", "100")
+        .replace("{tmdbid}", "100")
+        .replace("{episode_group}", "group")
         .replace("{mtype}", "%E7%94%B5%E8%A7%86%E5%89%A7")
         .replace("{domain}", "example.org")
         .replace("{torrent_hash}", "0123456789abcdef0123456789abcdef")
@@ -674,6 +695,73 @@ impl MediaRecognizer for NoMedia {
         _episode_group: Option<&'a str>,
     ) -> BoxFuture<'a, Vec<Value>> {
         Box::pin(async { Vec::new() })
+    }
+}
+
+/// 只认识一部合成剧集的媒体来源。
+#[derive(Debug)]
+struct OneMedia;
+
+fn sample_media() -> mp_recognize::MediaInfo {
+    let mut media = mp_recognize::MediaInfo::new();
+    media.set("type", json!("电视剧"));
+    media.set("title", json!("示例剧"));
+    media.set("media_source", json!("themoviedb"));
+    media.set("media_id", json!("100"));
+    media.set("seasons", json!({"1": [1, 2]}));
+    media.set(
+        "episode_groups",
+        json!([{"id": "group", "name": "分组", "type": 1}]),
+    );
+    media
+}
+
+impl MediaCatalog for OneMedia {
+    fn search_medias<'a>(
+        &'a self,
+        _title: &'a str,
+        _sources: SearchSources<'a>,
+    ) -> BoxFuture<'a, Result<Vec<mp_recognize::MediaInfo>, String>> {
+        Box::pin(async { Ok(vec![sample_media()]) })
+    }
+
+    fn search_persons<'a>(
+        &'a self,
+        _name: &'a str,
+        _sources: SearchSources<'a>,
+    ) -> BoxFuture<'a, Vec<PersonGroup>> {
+        Box::pin(async { Vec::new() })
+    }
+
+    fn search_collections<'a>(
+        &'a self,
+        _name: &'a str,
+        _sources: SearchSources<'a>,
+    ) -> BoxFuture<'a, Vec<mp_recognize::MediaInfo>> {
+        Box::pin(async { Vec::new() })
+    }
+
+    fn tmdb_seasons(&self, _tmdb_id: i64) -> BoxFuture<'_, Vec<Map<String, Value>>> {
+        let season = json!({"season_number": 1, "name": "第 1 季", "vote_average": 8});
+        Box::pin(async move { season.as_object().cloned().into_iter().collect() })
+    }
+
+    fn tmdb_group_seasons<'a>(&'a self, _group_id: &'a str) -> BoxFuture<'a, Vec<Value>> {
+        Box::pin(async { vec![json!({"order": 1, "name": "分组", "episodes": []})] })
+    }
+
+    fn recognize<'a>(
+        &'a self,
+        _media_source: &'a str,
+        _media_id: &'a str,
+        _mtype: mp_meta::MediaType,
+        _cache: bool,
+    ) -> BoxFuture<'a, Result<Option<mp_recognize::MediaInfo>, String>> {
+        Box::pin(async { Ok(Some(sample_media())) })
+    }
+
+    fn obtain_images<'a>(&'a self, _media: &'a mut mp_recognize::MediaInfo) -> BoxFuture<'a, ()> {
+        Box::pin(async {})
     }
 }
 

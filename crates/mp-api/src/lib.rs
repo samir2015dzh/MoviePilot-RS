@@ -49,6 +49,8 @@
 //! | `GET /system/update/status`、`POST /system/update/{check,download,install}`、`GET /system/message`（SSE） | 超管 / 资源令牌 | 站点资源包更新（#63，见 `mp-resource`）；消息流只发心跳 |
 //! | `GET /dashboard/{statistic,storage,downloader,schedule,cpu,memory}[2]`、`/dashboard/system`、`/dashboard/transfer`、`/dashboard/schedule[2]/{job_id}/progress` | 超管 / API 令牌（`*2`） | 本机 CPU、内存、本地目录用量取自 `/proc` 与 `statvfs`；定时服务取自 `mp-runtime` 调度器；本月新增与整理趋势取自整理历史（#45）；下载器速率、累计量与下载目录剩余空间取自下载器运行时（#52） |
 //! | `GET /media/source` | 令牌 | 内置媒体来源（按模块开关过滤） |
+//! | `/media/search`、`/media/{media_id}`、`/media/seasons`、`/media/groups/{tmdbid}`、`/media/group/seasons/{episode_group}` | 令牌 | 媒体、合集与人物搜索，媒体详情，季与剧集组（#77，见 [`routes::media`]），经 [`AppState::media_catalog`] |
+//! | `GET /media/mapping`、`POST /media/mapping/match`、`POST /media/status` | 用户 | TMDB 共享关系的查询与按需查找、批量入库与订阅状态（#77），共享关系经 [`AppState::media_mapping`] |
 //! | `GET /media/category`、`/media/category/config`、`/media/classification/*` | 见下文 | 二级分类（#43） |
 //! | `GET /storage/catalog`、`/storage/options`、`/storage/directories` | 用户 / 用户 / 管理 | 存储类型目录、实例选项与目录配置 |
 //! | `POST /storage/instances`、`/storage/manage` | 超管 | 原子保存实例名称与顺序；本地存储的保存/重置配置、整理方式与容量 |
@@ -130,6 +132,8 @@ pub mod classification;
 pub mod download_submit;
 pub mod extract;
 pub mod json;
+pub mod media;
+pub mod media_schema;
 pub mod mediaserver;
 pub mod proxy;
 pub mod query;
@@ -249,6 +253,12 @@ pub struct AppState {
     rss: mp_rss::RssRuntime,
     /// 订阅接口的时钟、身份投影与执行状态
     subscriptions: Arc<OnceLock<subscriptions::SubscriptionRuntime>>,
+    /// 媒体搜索、详情与季信息的来源查询
+    media_catalog: PortSlot<dyn media::MediaCatalog>,
+    /// TMDB 共享关系
+    media_mapping: PortSlot<dyn mp_recognize::MediaMappingPort>,
+    /// TMDB 关系的按需查找
+    media_mapping_lookup: PortSlot<mp_recognize::mapping::lookup::MediaMappingLookup>,
     api_prefix: Arc<str>,
     proxies: Arc<proxy::TrustedHosts>,
 }
@@ -283,6 +293,9 @@ impl AppState {
             site_login: PortSlot::empty(),
             rss: mp_rss::RssRuntime::default(),
             subscriptions: Arc::new(OnceLock::new()),
+            media_catalog: PortSlot::empty(),
+            media_mapping: PortSlot::empty(),
+            media_mapping_lookup: PortSlot::empty(),
             api_prefix: Arc::from(api_prefix.trim_end_matches('/')),
             proxies: Arc::new(proxy::TrustedHosts::from_env()),
         }

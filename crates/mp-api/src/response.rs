@@ -324,41 +324,13 @@ impl Fields {
             body_error: true,
             ..Self::default()
         };
-        if body.is_empty() {
-            fields
-                .issues
-                .push(ValidationIssue::new(&["body"], "Field required", "missing"));
-            return fields;
-        }
-        if !is_json_content_type(content_type) {
-            fields.issues.push(model_attributes_issue());
-            return fields;
-        }
-        match serde_json::from_slice::<Value>(body) {
+        match json_body(body, content_type) {
             Ok(Value::Object(object)) => {
                 fields.object = object;
                 fields.body_error = false;
             }
-            // FastAPI 把 `null` 请求体视同未提供
-            Ok(Value::Null) => {
-                fields
-                    .issues
-                    .push(ValidationIssue::new(&["body"], "Field required", "missing"));
-            }
             Ok(_) => fields.issues.push(model_attributes_issue()),
-            Err(error) => fields.issues.push(ValidationIssue {
-                location: vec![
-                    json!("body"),
-                    // 输入提前结束时 Python `json` 报在输入末尾，serde 报在最后一个字符上。
-                    json!(if error.is_eof() {
-                        String::from_utf8_lossy(body).chars().count()
-                    } else {
-                        char_offset(body, error.line(), error.column())
-                    }),
-                ],
-                message: "JSON decode error".to_owned(),
-                error_type: "json_invalid",
-            }),
+            Err(issue) => fields.issues.push(issue),
         }
         fields
     }
@@ -488,6 +460,35 @@ impl Fields {
         } else {
             Err(ApiError::validation(self.issues))
         }
+    }
+}
+
+/// 按 `FastAPI` 的规则取出整个 JSON 请求体：空体与 `null` 为缺失，非法 JSON 为 `json_invalid`；其他媒体类型的
+/// 正文不解析，以字符串给出（交给后续的类型校验报错）。
+pub(crate) fn json_body(body: &[u8], content_type: Option<&str>) -> Result<Value, ValidationIssue> {
+    let missing = || ValidationIssue::new(&["body"], "Field required", "missing");
+    if body.is_empty() {
+        return Err(missing());
+    }
+    if !is_json_content_type(content_type) {
+        return Ok(Value::from(String::from_utf8_lossy(body)));
+    }
+    match serde_json::from_slice::<Value>(body) {
+        Ok(Value::Null) => Err(missing()),
+        Ok(value) => Ok(value),
+        Err(error) => Err(ValidationIssue {
+            location: vec![
+                json!("body"),
+                // 输入提前结束时 Python `json` 报在输入末尾，serde 报在最后一个字符上。
+                json!(if error.is_eof() {
+                    String::from_utf8_lossy(body).chars().count()
+                } else {
+                    char_offset(body, error.line(), error.column())
+                }),
+            ],
+            message: "JSON decode error".to_owned(),
+            error_type: "json_invalid",
+        }),
     }
 }
 

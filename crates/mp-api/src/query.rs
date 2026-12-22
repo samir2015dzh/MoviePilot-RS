@@ -39,6 +39,29 @@ pub enum Kind {
         /// 输入到枚举值的转换（Python 枚举构造，含 `_missing_`）。
         normalize: fn(&str) -> Option<String>,
     },
+    /// 枚举元组：同名参数全部收集，再按逗号拆开、去掉空白项；错误位置带拆开后的下标。
+    EnumList {
+        /// 枚举成员值（错误文案与 openapi 用）。
+        members: &'static [&'static str],
+        /// 输入到枚举值的转换。
+        normalize: fn(&str) -> Option<String>,
+    },
+    /// 枚举，另有自定义的取值检查：不接受时为 `value_error`，文案为 `message`。
+    CheckedEnum {
+        /// 枚举成员值（openapi 用）。
+        members: &'static [&'static str],
+        /// 输入到枚举值的转换。
+        normalize: fn(&str) -> Option<String>,
+        /// 不接受时的文案。
+        message: &'static str,
+    },
+    /// 非空字符串：先去掉首尾空白，再查长度与不接受的取值。
+    Trimmed {
+        /// 最大字符数。
+        max_length: usize,
+        /// 不接受的取值与文案。
+        rejected: (&'static str, &'static str),
+    },
 }
 
 /// 查询参数声明。
@@ -147,6 +170,27 @@ impl Param {
         }
     }
 
+    /// 枚举元组。
+    #[must_use]
+    pub const fn enum_list(
+        name: &'static str,
+        members: &'static [&'static str],
+        normalize: fn(&str) -> Option<String>,
+    ) -> Self {
+        Self {
+            name,
+            kind: Kind::EnumList { members, normalize },
+            required: false,
+        }
+    }
+
+    /// 改为必填。
+    #[must_use]
+    pub const fn required(mut self) -> Self {
+        self.required = true;
+        self
+    }
+
     /// 兼容分页的 `page`（`ge=1`）。
     pub const PAGE: Self = Self::int_range("page", Some(1), None);
     /// 兼容分页的 `count`（`1..=200`）。
@@ -193,13 +237,29 @@ impl Query {
     pub fn validate(mut self, params: &[Param]) -> Result<Self, ApiError> {
         let mut issues = Vec::new();
         for param in params {
-            if let Kind::StrList = param.kind {
-                let values: Vec<String> = self
-                    .raw
+            if let Kind::EnumList { members, normalize } = param.kind {
+                let values = self.values(param.name);
+                let parsed = values
                     .iter()
-                    .filter(|(k, _)| k == param.name)
-                    .map(|(_, v)| v.clone())
+                    .flat_map(|value| value.split(','))
+                    .map(mp_config::py_strip)
+                    .filter(|value| !value.is_empty())
+                    .enumerate()
+                    .filter_map(|(index, value)| {
+                        let source = normalize(value);
+                        if source.is_none() {
+                            let mut issue = enum_issue(param.name, members);
+                            issue.location.push(Value::from(index));
+                            issues.push(issue);
+                        }
+                        source
+                    })
                     .collect();
+                self.parsed.push((param.name, Parsed::List(parsed)));
+                continue;
+            }
+            if let Kind::StrList = param.kind {
+                let values = self.values(param.name);
                 if !values.is_empty() {
                     self.parsed.push((param.name, Parsed::List(values)));
                 } else if param.required {
@@ -223,6 +283,44 @@ impl Query {
         } else {
             Err(ApiError::validation(issues))
         }
+    }
+
+    /// 查询模型禁止多余字段（`extra="forbid"`）时，未声明的参数各记一个问题，排在声明参数的问题之后。
+    pub fn validate_model(self, params: &[Param]) -> Result<Self, ApiError> {
+        let mut unknown: Vec<String> = Vec::new();
+        for (name, _) in &self.raw {
+            if !params.iter().any(|param| param.name == name) && !unknown.contains(name) {
+                unknown.push(name.clone());
+            }
+        }
+        let mut result = self.validate(params);
+        if !unknown.is_empty() {
+            let extra = unknown.iter().map(|name| {
+                ValidationIssue::new(
+                    &["query", name],
+                    "Extra inputs are not permitted",
+                    "extra_forbidden",
+                )
+            });
+            match &mut result {
+                Ok(_) => return Err(ApiError::validation(extra.collect())),
+                Err(error) => {
+                    if let Some(issues) = error.data.as_array_mut() {
+                        issues.extend(extra.map(ValidationIssue::into_json));
+                    }
+                }
+            }
+        }
+        result
+    }
+
+    /// 同名参数的全部原始值。
+    fn values(&self, name: &str) -> Vec<String> {
+        self.raw
+            .iter()
+            .filter(|(k, _)| k == name)
+            .map(|(_, v)| v.clone())
+            .collect()
     }
 
     /// 原始值（同名取最后一个）。
@@ -293,6 +391,33 @@ fn missing(name: &str) -> ValidationIssue {
     ValidationIssue::new(&["query", name], "Field required", "missing")
 }
 
+fn enum_issue(name: &str, members: &[&str]) -> ValidationIssue {
+    ValidationIssue::new(
+        &["query", name],
+        format!("Input should be {}", expected_values(members)),
+        "enum",
+    )
+}
+
+fn value_error(name: &str, message: &str) -> ValidationIssue {
+    ValidationIssue::new(
+        &["query", name],
+        format!("Value error, {message}"),
+        "value_error",
+    )
+}
+
+fn too_long(location: &[&str], max_length: usize) -> ValidationIssue {
+    ValidationIssue::new(
+        location,
+        format!(
+            "String should have at most {max_length} character{}",
+            if max_length == 1 { "" } else { "s" }
+        ),
+        "string_too_long",
+    )
+}
+
 fn parse_value(param: &Param, raw: &str) -> Result<Parsed, ValidationIssue> {
     let location = ["query", param.name];
     match param.kind {
@@ -335,14 +460,7 @@ fn parse_value(param: &Param, raw: &str) -> Result<Parsed, ValidationIssue> {
         Kind::Str | Kind::StrList => Ok(Parsed::Str(raw.to_owned())),
         Kind::BoundedStr { max_length } => {
             if raw.chars().count() > max_length {
-                Err(ValidationIssue::new(
-                    &location,
-                    format!(
-                        "String should have at most {max_length} character{}",
-                        if max_length == 1 { "" } else { "s" }
-                    ),
-                    "string_too_long",
-                ))
+                Err(too_long(&location, max_length))
             } else {
                 Ok(Parsed::Str(raw.to_owned()))
             }
@@ -358,13 +476,33 @@ fn parse_value(param: &Param, raw: &str) -> Result<Parsed, ValidationIssue> {
                 ))
             }
         }
-        Kind::Enum { members, normalize } => normalize(raw).map(Parsed::Str).ok_or_else(|| {
-            ValidationIssue::new(
-                &location,
-                format!("Input should be {}", expected_values(members)),
-                "enum",
-            )
-        }),
+        Kind::Enum { members, normalize } | Kind::EnumList { members, normalize } => normalize(raw)
+            .map(Parsed::Str)
+            .ok_or_else(|| enum_issue(param.name, members)),
+        Kind::CheckedEnum {
+            normalize, message, ..
+        } => normalize(raw)
+            .map(Parsed::Str)
+            .ok_or_else(|| value_error(param.name, message)),
+        Kind::Trimmed {
+            max_length,
+            rejected: (rejected, message),
+        } => {
+            let text = raw.trim();
+            if text.is_empty() {
+                Err(ValidationIssue::new(
+                    &location,
+                    "String should have at least 1 character",
+                    "string_too_short",
+                ))
+            } else if text.chars().count() > max_length {
+                Err(too_long(&location, max_length))
+            } else if text == rejected {
+                Err(value_error(param.name, message))
+            } else {
+                Ok(Parsed::Str(text.to_owned()))
+            }
+        }
     }
 }
 

@@ -105,14 +105,16 @@ pub trait MediaRecognizer: Send + Sync + std::fmt::Debug {
 /// 基于 `mp-recognize` 识别链的实现。
 #[derive(Debug)]
 pub struct ChainRecognizer {
-    chain: RecognitionChain,
+    chain: Arc<RecognitionChain>,
 }
 
 impl ChainRecognizer {
     /// 包装识别链。
     #[must_use]
-    pub fn new(chain: RecognitionChain) -> Self {
-        Self { chain }
+    pub fn new(chain: impl Into<Arc<RecognitionChain>>) -> Self {
+        Self {
+            chain: chain.into(),
+        }
     }
 
     /// 按部署配置与识别选项装配识别链（TMDB、豆瓣、识别缓存与共享识别）。
@@ -127,7 +129,7 @@ impl ChainRecognizer {
 
     /// 识别链。
     #[must_use]
-    pub fn chain(&self) -> &RecognitionChain {
+    pub fn chain(&self) -> &Arc<RecognitionChain> {
         &self.chain
     }
 }

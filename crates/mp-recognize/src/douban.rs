@@ -33,6 +33,12 @@ impl DoubanRecognizer {
         &self.module
     }
 
+    /// 媒体信息投影配置。
+    #[must_use]
+    pub fn projection(&self) -> &ProjectionContext {
+        &self.projection
+    }
+
     /// `async_recognize_media`：来源不是豆瓣时返回 `None`；指定豆瓣标识时直接查详情，否则按名称匹配
     /// （名称识别受 `RECOGNIZE_SOURCE` 约束）。豆瓣详情 `type_name` 无效时投影出错（Python `ValueError`）。
     pub async fn recognize_media(
