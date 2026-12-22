@@ -187,7 +187,7 @@ impl Api {
 }
 
 /// `str(payload.get("code")) == "0"`。
-fn is_success(payload: &Value) -> bool {
+pub(crate) fn is_success(payload: &Value) -> bool {
     payload.get("code").is_some_and(|code| py_str(code) == "0")
 }
 

@@ -107,7 +107,17 @@ impl SiteHttp for FakeHttp {
                 replies.remove(0)
             }
         } else {
-            match routes.get_mut(&request.url).and_then(Value::as_array_mut) {
+            let query: Vec<String> = request
+                .params
+                .iter()
+                .map(|(k, v)| format!("{k}={v}"))
+                .collect();
+            let url = if query.is_empty() {
+                request.url.clone()
+            } else {
+                format!("{}?{}", request.url, query.join("&"))
+            };
+            match routes.get_mut(&url).and_then(Value::as_array_mut) {
                 Some(replies) if replies.len() > 1 => replies.remove(0),
                 Some(replies) => replies[0].clone(),
                 None => json!({"status": 404, "headers": {}, "body": "no route"}),

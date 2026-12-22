@@ -170,6 +170,8 @@ impl Default for Pages {
 /// 解析上下文。
 pub(crate) struct Session<'a> {
     pub access: &'a SiteAccess,
+    /// 站点索引定义与用户配置
+    pub site: &'a Value,
     pub name: String,
     pub mode: Mode,
     /// 首页地址
@@ -214,6 +216,7 @@ impl<'a> Session<'a> {
         let host = split.netloc.unwrap_or_default();
         Ok(Self {
             access,
+            site,
             name: site_name(site),
             mode: Mode::Cookie,
             site_url: url.to_owned(),
@@ -262,6 +265,11 @@ impl<'a> Session<'a> {
     /// 日期文本规范化（`normalize_datetime`），当前时间取宿主本地时间。
     pub(crate) fn datetime(&self, value: &str) -> Value {
         self.datetime_at(value, now(self.access.tz()))
+    }
+
+    /// 接口返回的日期（文本或时间戳）规范化。
+    pub(crate) fn json_datetime(&self, value: Option<&Value>) -> Value {
+        normalize_datetime(value, now(self.access.tz()), self.access.tz())
     }
 
     fn datetime_at(&self, value: &str, now: DateTime) -> Value {

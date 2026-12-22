@@ -131,6 +131,23 @@ pub(crate) fn round(value: f64, digits: usize) -> f64 {
     format!("{value:.digits$}").parse().unwrap_or(value)
 }
 
+/// 四舍五入到三位小数（`Decimal.quantize(0.001, ROUND_HALF_UP)`，按十进制文本计算）；整数与非有限值原样返回。
+pub(crate) fn round_half_up(value: f64) -> f64 {
+    let text = value.to_string();
+    let Some((whole, fraction)) = text.split_once('.').filter(|(_, f)| f.len() > 3) else {
+        return value;
+    };
+    let digits = format!("{}{}", whole.trim_start_matches('-'), &fraction[..3]);
+    let Ok(digits) = digits.parse::<u128>() else {
+        return value;
+    };
+    let rounded = digits + u128::from(fraction.as_bytes()[3] >= b'5');
+    let sign = if value < 0.0 { "-" } else { "" };
+    format!("{sign}{}.{:03}", rounded / 1000, rounded % 1000)
+        .parse()
+        .unwrap_or(value)
+}
+
 /// 分享率：下载量为 0 时为 0。
 #[allow(clippy::cast_precision_loss)]
 pub(crate) fn share_ratio(upload: i64, download: i64) -> f64 {

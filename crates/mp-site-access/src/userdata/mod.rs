@@ -12,17 +12,28 @@
 //! - 分享率、积分等文本写成 `inf`、`nan` 时结果为 null，Python 会得到无法写进 JSON 的数值。
 //! - 正文只有空白或注释的响应当作空页面，Python 会因人机验证检查报错而放弃整个站点。
 
+mod api;
 mod bitpt;
+mod colapt;
 mod discuz;
 mod file_list;
+mod fluxtorrent;
 mod gazelle;
+mod hdarea;
+mod hddolby;
 mod ipt;
+mod mtorrent;
 mod nexus;
+mod piggo;
+mod rousi;
 mod session;
 mod small_horse;
+mod sunnypt;
 mod text;
+mod tnode;
 mod torrent_leech;
 mod unit3d;
+mod yema;
 mod zhixing;
 
 use std::collections::HashSet;
@@ -233,19 +244,29 @@ async fn read_seeding<P: SiteParser + ?Sized>(p: &mut P, s: &mut Session<'_>) ->
 fn parser(schema: &str) -> Option<Box<dyn SiteParser>> {
     Some(match schema {
         "Bitpt" => Box::new(bitpt::Bitpt::default()),
+        "ColaPT" => Box::new(colapt::ColaPt),
         "DiscuzX" => Box::new(discuz::Discuz),
         "FileList" => Box::new(file_list::FileList),
+        "FluxTorrent" => Box::new(fluxtorrent::FluxTorrent),
         "Gazelle" => Box::new(gazelle::Gazelle),
+        "HDArea" => Box::new(hdarea::HdArea),
+        "HDDolby" => Box::new(hddolby::HdDolby),
         "IPTorrents" => Box::new(ipt::Ipt),
+        "MTorrent" => Box::new(mtorrent::MTorrent),
         "NexusPhp" => Box::new(nexus::NexusPhp),
         "NexusProject" => Box::new(nexus::NexusProject),
         "NexusHhanclub" => Box::new(nexus::NexusHhanclub),
         "NexusAudiences" => Box::new(nexus::NexusAudiences::default()),
         "NexusRabbit" => Box::new(nexus::NexusRabbit),
+        "Piggo" => Box::new(piggo::Piggo),
+        "RousiPro" => Box::new(rousi::Rousi),
         "Small Horse" => Box::new(small_horse::SmallHorse),
         "StarSpace" => Box::new(nexus::StarSpace::default()),
+        "SunnyPT" => Box::new(sunnypt::SunnyPt),
+        "TNode" => Box::new(tnode::TNode),
         "TorrentLeech" => Box::new(torrent_leech::TorrentLeech),
         "Unit3d" => Box::new(unit3d::Unit3d),
+        "Yema" => Box::new(yema::Yema),
         "Zhixing" => Box::new(zhixing::Zhixing::default()),
         _ => return None,
     })
