@@ -1,0 +1,7046 @@
+{
+ "meta": {
+  "generator": "scripts/export_maintenance_contract.py",
+  "git": {
+   "dirty": false,
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e"
+  },
+  "hostname": "contract-host",
+  "items": 25,
+  "normalization": {
+   "error": "数据库错误文本只保留表名"
+  },
+  "packages": {
+   "fastapi": "0.141.1",
+   "pydantic": "2.13.4",
+   "sqlalchemy": "2.0.52"
+  },
+  "python": "3.14.11"
+ },
+ "scenarios": [
+  {
+   "after": [],
+   "batch_size": null,
+   "days": {
+    "download_failure": 7,
+    "download_history": 180,
+    "message": 90,
+    "outbox_completed": 30,
+    "outbox_dead": 90,
+    "site_userdata": 180,
+    "subscribe_history": 1095,
+    "transfer_history": 1095
+   },
+   "enabled": true,
+   "left": {
+    "downloadfailure": [
+     2,
+     3,
+     4,
+     5
+    ],
+    "downloadfiles": [
+     3,
+     4,
+     5
+    ],
+    "downloadhistory": [
+     2,
+     3,
+     4
+    ],
+    "downloadpending": [
+     1
+    ],
+    "message": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     8
+    ],
+    "outboxmessage": [
+     1,
+     2,
+     5,
+     6,
+     8,
+     10,
+     11
+    ],
+    "siteuserdata": [
+     2,
+     3,
+     4
+    ],
+    "subscribe": [
+     1,
+     2
+    ],
+    "subscribeactivity": [
+     1,
+     2,
+     5,
+     6,
+     7
+    ],
+    "subscribehistory": [
+     2,
+     5,
+     7
+    ],
+    "subscriptionsearchbatch": [
+     1,
+     2,
+     3,
+     4,
+     9,
+     10,
+     11,
+     12,
+     13,
+     18,
+     19,
+     20
+    ],
+    "subscriptionsearchtask": [
+     1,
+     2,
+     3,
+     4,
+     9,
+     11,
+     12
+    ],
+    "transferaiqueue": [
+     2,
+     3,
+     5
+    ],
+    "transferhistory": [
+     2,
+     3,
+     4,
+     5,
+     7
+    ],
+    "transferpending": []
+   },
+   "name": "默认保留天数的边界与保护",
+   "now": "2026-12-22T03:30:00.250000",
+   "progress": [
+    [
+     0,
+     "开始清理数据表 ..."
+    ],
+    [
+     0.0,
+     "正在清理数据表 message ..."
+    ],
+    [
+     7.6923076923076925,
+     "数据表 message 清理处理完成"
+    ],
+    [
+     7.6923076923076925,
+     "正在清理数据表 downloadhistory ..."
+    ],
+    [
+     15.384615384615385,
+     "数据表 downloadhistory 清理处理完成"
+    ],
+    [
+     15.384615384615385,
+     "正在清理数据表 downloadfiles ..."
+    ],
+    [
+     23.076923076923077,
+     "数据表 downloadfiles 清理处理完成"
+    ],
+    [
+     23.076923076923077,
+     "正在清理数据表 siteuserdata ..."
+    ],
+    [
+     30.76923076923077,
+     "数据表 siteuserdata 清理处理完成"
+    ],
+    [
+     30.76923076923077,
+     "正在清理数据表 transferhistory ..."
+    ],
+    [
+     38.46153846153847,
+     "数据表 transferhistory 清理处理完成"
+    ],
+    [
+     38.46153846153847,
+     "正在清理数据表 transferaiqueue ..."
+    ],
+    [
+     46.15384615384615,
+     "数据表 transferaiqueue 清理处理完成"
+    ],
+    [
+     46.15384615384615,
+     "正在清理数据表 downloadfailure ..."
+    ],
+    [
+     53.84615384615385,
+     "数据表 downloadfailure 清理处理完成"
+    ],
+    [
+     53.84615384615385,
+     "正在清理数据表 subscribehistory ..."
+    ],
+    [
+     61.53846153846154,
+     "数据表 subscribehistory 清理处理完成"
+    ],
+    [
+     61.53846153846154,
+     "正在清理数据表 subscribeactivity_orphans ..."
+    ],
+    [
+     69.23076923076923,
+     "数据表 subscribeactivity_orphans 清理处理完成"
+    ],
+    [
+     69.23076923076923,
+     "正在清理数据表 subscriptionsearchtask ..."
+    ],
+    [
+     76.92307692307693,
+     "数据表 subscriptionsearchtask 清理处理完成"
+    ],
+    [
+     76.92307692307693,
+     "正在清理数据表 subscriptionsearchbatch ..."
+    ],
+    [
+     84.61538461538461,
+     "数据表 subscriptionsearchbatch 清理处理完成"
+    ],
+    [
+     84.61538461538461,
+     "正在清理数据表 outbox_completed ..."
+    ],
+    [
+     92.3076923076923,
+     "数据表 outbox_completed 清理处理完成"
+    ],
+    [
+     92.3076923076923,
+     "正在清理数据表 outbox_dead ..."
+    ],
+    [
+     100.0,
+     "数据表 outbox_dead 清理处理完成"
+    ]
+   ],
+   "report": {
+    "batch_size": 500,
+    "enabled": true,
+    "started_at": "2026-12-22 03:30:00",
+    "tables": {
+     "downloadfailure": {
+      "batches": 1,
+      "cutoff": "2026-12-15 03:30:00",
+      "deleted": 2,
+      "retention_days": 7
+     },
+     "downloadfiles": {
+      "batches": 1,
+      "cutoff": "follow-parent-history",
+      "deleted": 6,
+      "retention_days": 180
+     },
+     "downloadhistory": {
+      "batches": 1,
+      "cutoff": "2026-06-25",
+      "deleted": 3,
+      "retention_days": 180
+     },
+     "message": {
+      "batches": 1,
+      "cutoff": "2026-09-23",
+      "deleted": 2,
+      "retention_days": 90
+     },
+     "outbox_completed": {
+      "batches": 1,
+      "cutoff": "2026-11-21T19:30:00.250000+00:00",
+      "deleted": 2,
+      "retention_days": 30
+     },
+     "outbox_dead": {
+      "batches": 1,
+      "cutoff": "2026-09-22T19:30:00.250000+00:00",
+      "deleted": 2,
+      "retention_days": 90
+     },
+     "siteuserdata": {
+      "batches": 1,
+      "cutoff": "2026-06-25",
+      "deleted": 2,
+      "retention_days": 180
+     },
+     "subscribeactivity_orphans": {
+      "batches": 1,
+      "cutoff": "unowned",
+      "deleted": 2,
+      "retention_days": 0
+     },
+     "subscribehistory": {
+      "batches": 1,
+      "cutoff": "2023-12-23 03:30:00",
+      "deleted": 4,
+      "retention_days": 1095
+     },
+     "subscriptionsearchbatch": {
+      "batches": 1,
+      "cutoff": "2026-11-21T19:30:00.250000+00:00",
+      "deleted": 8,
+      "retention_days": 30
+     },
+     "subscriptionsearchtask": {
+      "batches": 1,
+      "cutoff": "2026-11-21T19:30:00.250000+00:00",
+      "deleted": 5,
+      "retention_days": 30
+     },
+     "transferaiqueue": {
+      "batches": 1,
+      "cutoff": "follow-parent-history",
+      "deleted": 3,
+      "retention_days": 1095
+     },
+     "transferhistory": {
+      "batches": 1,
+      "cutoff": "2023-12-23",
+      "deleted": 2,
+      "retention_days": 1095
+     }
+    },
+    "total_deleted": 43
+   },
+   "seed": "boundary"
+  },
+  {
+   "after": [],
+   "batch_size": null,
+   "days": {
+    "download_failure": 7,
+    "download_history": 180,
+    "message": 90,
+    "outbox_completed": 30,
+    "outbox_dead": 90,
+    "site_userdata": 180,
+    "subscribe_history": 1095,
+    "transfer_history": 1095
+   },
+   "enabled": false,
+   "left": {
+    "downloadfailure": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "downloadfiles": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "downloadhistory": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "downloadpending": [
+     1
+    ],
+    "message": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "outboxmessage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "siteuserdata": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "subscribe": [
+     1,
+     2
+    ],
+    "subscribeactivity": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "subscribehistory": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "subscriptionsearchbatch": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20
+    ],
+    "subscriptionsearchtask": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ],
+    "transferaiqueue": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "transferhistory": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "transferpending": []
+   },
+   "name": "总开关关闭",
+   "now": "2026-12-22T03:30:00.250000",
+   "progress": [],
+   "report": {
+    "batch_size": 500,
+    "enabled": false,
+    "skipped_reason": "disabled",
+    "started_at": "2026-12-22 03:30:00",
+    "tables": {},
+    "total_deleted": 0
+   },
+   "seed": "boundary"
+  },
+  {
+   "after": [],
+   "batch_size": null,
+   "days": {
+    "download_failure": 0,
+    "download_history": 0,
+    "message": 0,
+    "outbox_completed": 0,
+    "outbox_dead": 0,
+    "site_userdata": 0,
+    "subscribe_history": 0,
+    "transfer_history": 0
+   },
+   "enabled": true,
+   "left": {
+    "downloadfailure": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "downloadfiles": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "downloadhistory": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "downloadpending": [
+     1
+    ],
+    "message": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "outboxmessage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "siteuserdata": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "subscribe": [
+     1,
+     2
+    ],
+    "subscribeactivity": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "subscribehistory": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "subscriptionsearchbatch": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20
+    ],
+    "subscriptionsearchtask": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ],
+    "transferaiqueue": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "transferhistory": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "transferpending": []
+   },
+   "name": "全部为零",
+   "now": "2026-12-22T03:30:00.250000",
+   "progress": [
+    [
+     0,
+     "开始清理数据表 ..."
+    ],
+    [
+     7.6923076923076925,
+     "数据表 message 跳过清理"
+    ],
+    [
+     15.384615384615385,
+     "数据表 downloadhistory 跳过清理"
+    ],
+    [
+     23.076923076923077,
+     "数据表 downloadfiles 跳过清理"
+    ],
+    [
+     30.76923076923077,
+     "数据表 siteuserdata 跳过清理"
+    ],
+    [
+     38.46153846153847,
+     "数据表 transferhistory 跳过清理"
+    ],
+    [
+     46.15384615384615,
+     "数据表 transferaiqueue 跳过清理"
+    ],
+    [
+     53.84615384615385,
+     "数据表 downloadfailure 跳过清理"
+    ],
+    [
+     61.53846153846154,
+     "数据表 subscribehistory 跳过清理"
+    ],
+    [
+     61.53846153846154,
+     "正在清理数据表 subscribeactivity_orphans ..."
+    ],
+    [
+     69.23076923076923,
+     "数据表 subscribeactivity_orphans 清理处理完成"
+    ],
+    [
+     76.92307692307693,
+     "数据表 subscriptionsearchtask 跳过清理"
+    ],
+    [
+     84.61538461538461,
+     "数据表 subscriptionsearchbatch 跳过清理"
+    ],
+    [
+     92.3076923076923,
+     "数据表 outbox_completed 跳过清理"
+    ],
+    [
+     100.0,
+     "数据表 outbox_dead 跳过清理"
+    ]
+   ],
+   "report": {
+    "batch_size": 500,
+    "enabled": true,
+    "started_at": "2026-12-22 03:30:00",
+    "tables": {
+     "downloadfailure": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "downloadfiles": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "downloadhistory": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "message": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "outbox_completed": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "outbox_dead": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "siteuserdata": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "subscribeactivity_orphans": {
+      "batches": 1,
+      "cutoff": "unowned",
+      "deleted": 2,
+      "retention_days": 0
+     },
+     "subscribehistory": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "subscriptionsearchbatch": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "subscriptionsearchtask": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "transferaiqueue": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "transferhistory": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     }
+    },
+    "total_deleted": 2
+   },
+   "seed": "boundary"
+  },
+  {
+   "after": [],
+   "batch_size": null,
+   "days": {
+    "download_failure": -30,
+    "download_history": -30,
+    "message": -30,
+    "outbox_completed": -30,
+    "outbox_dead": -30,
+    "site_userdata": -30,
+    "subscribe_history": -30,
+    "transfer_history": -30
+   },
+   "enabled": true,
+   "left": {
+    "downloadfailure": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "downloadfiles": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "downloadhistory": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "downloadpending": [
+     1
+    ],
+    "message": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "outboxmessage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "siteuserdata": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "subscribe": [
+     1,
+     2
+    ],
+    "subscribeactivity": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "subscribehistory": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "subscriptionsearchbatch": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20
+    ],
+    "subscriptionsearchtask": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ],
+    "transferaiqueue": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "transferhistory": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "transferpending": []
+   },
+   "name": "负数按零处理",
+   "now": "2026-12-22T03:30:00.250000",
+   "progress": [
+    [
+     0,
+     "开始清理数据表 ..."
+    ],
+    [
+     7.6923076923076925,
+     "数据表 message 跳过清理"
+    ],
+    [
+     15.384615384615385,
+     "数据表 downloadhistory 跳过清理"
+    ],
+    [
+     23.076923076923077,
+     "数据表 downloadfiles 跳过清理"
+    ],
+    [
+     30.76923076923077,
+     "数据表 siteuserdata 跳过清理"
+    ],
+    [
+     38.46153846153847,
+     "数据表 transferhistory 跳过清理"
+    ],
+    [
+     46.15384615384615,
+     "数据表 transferaiqueue 跳过清理"
+    ],
+    [
+     53.84615384615385,
+     "数据表 downloadfailure 跳过清理"
+    ],
+    [
+     61.53846153846154,
+     "数据表 subscribehistory 跳过清理"
+    ],
+    [
+     61.53846153846154,
+     "正在清理数据表 subscribeactivity_orphans ..."
+    ],
+    [
+     69.23076923076923,
+     "数据表 subscribeactivity_orphans 清理处理完成"
+    ],
+    [
+     76.92307692307693,
+     "数据表 subscriptionsearchtask 跳过清理"
+    ],
+    [
+     84.61538461538461,
+     "数据表 subscriptionsearchbatch 跳过清理"
+    ],
+    [
+     92.3076923076923,
+     "数据表 outbox_completed 跳过清理"
+    ],
+    [
+     100.0,
+     "数据表 outbox_dead 跳过清理"
+    ]
+   ],
+   "report": {
+    "batch_size": 500,
+    "enabled": true,
+    "started_at": "2026-12-22 03:30:00",
+    "tables": {
+     "downloadfailure": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "downloadfiles": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "downloadhistory": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "message": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "outbox_completed": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "outbox_dead": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "siteuserdata": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "subscribeactivity_orphans": {
+      "batches": 1,
+      "cutoff": "unowned",
+      "deleted": 2,
+      "retention_days": 0
+     },
+     "subscribehistory": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "subscriptionsearchbatch": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "subscriptionsearchtask": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "transferaiqueue": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "transferhistory": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     }
+    },
+    "total_deleted": 2
+   },
+   "seed": "boundary"
+  },
+  {
+   "after": [],
+   "batch_size": null,
+   "days": {
+    "download_failure": 1,
+    "download_history": 1,
+    "message": 1,
+    "outbox_completed": 1,
+    "outbox_dead": 1,
+    "site_userdata": 1,
+    "subscribe_history": 1,
+    "transfer_history": 1
+   },
+   "enabled": true,
+   "left": {
+    "downloadfailure": [
+     4,
+     5
+    ],
+    "downloadfiles": [
+     4,
+     5
+    ],
+    "downloadhistory": [
+     3,
+     4
+    ],
+    "downloadpending": [
+     1
+    ],
+    "message": [
+     5,
+     6,
+     8
+    ],
+    "outboxmessage": [
+     1,
+     2,
+     5,
+     6
+    ],
+    "siteuserdata": [
+     3,
+     4
+    ],
+    "subscribe": [
+     1,
+     2
+    ],
+    "subscribeactivity": [
+     1,
+     2,
+     7
+    ],
+    "subscribehistory": [
+     7
+    ],
+    "subscriptionsearchbatch": [
+     1,
+     2,
+     3,
+     4,
+     9,
+     10,
+     11,
+     12,
+     13,
+     18
+    ],
+    "subscriptionsearchtask": [
+     1,
+     2,
+     3,
+     4,
+     9
+    ],
+    "transferaiqueue": [
+     3
+    ],
+    "transferhistory": [
+     3,
+     4,
+     5
+    ],
+    "transferpending": []
+   },
+   "name": "只保留一天仍不动未完成的记录",
+   "now": "2026-12-22T03:30:00.250000",
+   "progress": [
+    [
+     0,
+     "开始清理数据表 ..."
+    ],
+    [
+     0.0,
+     "正在清理数据表 message ..."
+    ],
+    [
+     7.6923076923076925,
+     "数据表 message 清理处理完成"
+    ],
+    [
+     7.6923076923076925,
+     "正在清理数据表 downloadhistory ..."
+    ],
+    [
+     15.384615384615385,
+     "数据表 downloadhistory 清理处理完成"
+    ],
+    [
+     15.384615384615385,
+     "正在清理数据表 downloadfiles ..."
+    ],
+    [
+     23.076923076923077,
+     "数据表 downloadfiles 清理处理完成"
+    ],
+    [
+     23.076923076923077,
+     "正在清理数据表 siteuserdata ..."
+    ],
+    [
+     30.76923076923077,
+     "数据表 siteuserdata 清理处理完成"
+    ],
+    [
+     30.76923076923077,
+     "正在清理数据表 transferhistory ..."
+    ],
+    [
+     38.46153846153847,
+     "数据表 transferhistory 清理处理完成"
+    ],
+    [
+     38.46153846153847,
+     "正在清理数据表 transferaiqueue ..."
+    ],
+    [
+     46.15384615384615,
+     "数据表 transferaiqueue 清理处理完成"
+    ],
+    [
+     46.15384615384615,
+     "正在清理数据表 downloadfailure ..."
+    ],
+    [
+     53.84615384615385,
+     "数据表 downloadfailure 清理处理完成"
+    ],
+    [
+     53.84615384615385,
+     "正在清理数据表 subscribehistory ..."
+    ],
+    [
+     61.53846153846154,
+     "数据表 subscribehistory 清理处理完成"
+    ],
+    [
+     61.53846153846154,
+     "正在清理数据表 subscribeactivity_orphans ..."
+    ],
+    [
+     69.23076923076923,
+     "数据表 subscribeactivity_orphans 清理处理完成"
+    ],
+    [
+     69.23076923076923,
+     "正在清理数据表 subscriptionsearchtask ..."
+    ],
+    [
+     76.92307692307693,
+     "数据表 subscriptionsearchtask 清理处理完成"
+    ],
+    [
+     76.92307692307693,
+     "正在清理数据表 subscriptionsearchbatch ..."
+    ],
+    [
+     84.61538461538461,
+     "数据表 subscriptionsearchbatch 清理处理完成"
+    ],
+    [
+     84.61538461538461,
+     "正在清理数据表 outbox_completed ..."
+    ],
+    [
+     92.3076923076923,
+     "数据表 outbox_completed 清理处理完成"
+    ],
+    [
+     92.3076923076923,
+     "正在清理数据表 outbox_dead ..."
+    ],
+    [
+     100.0,
+     "数据表 outbox_dead 清理处理完成"
+    ]
+   ],
+   "report": {
+    "batch_size": 500,
+    "enabled": true,
+    "started_at": "2026-12-22 03:30:00",
+    "tables": {
+     "downloadfailure": {
+      "batches": 1,
+      "cutoff": "2026-12-21 03:30:00",
+      "deleted": 4,
+      "retention_days": 1
+     },
+     "downloadfiles": {
+      "batches": 1,
+      "cutoff": "follow-parent-history",
+      "deleted": 7,
+      "retention_days": 1
+     },
+     "downloadhistory": {
+      "batches": 1,
+      "cutoff": "2026-12-21",
+      "deleted": 4,
+      "retention_days": 1
+     },
+     "message": {
+      "batches": 1,
+      "cutoff": "2026-12-21",
+      "deleted": 5,
+      "retention_days": 1
+     },
+     "outbox_completed": {
+      "batches": 1,
+      "cutoff": "2026-12-20T19:30:00.250000+00:00",
+      "deleted": 3,
+      "retention_days": 1
+     },
+     "outbox_dead": {
+      "batches": 1,
+      "cutoff": "2026-12-20T19:30:00.250000+00:00",
+      "deleted": 4,
+      "retention_days": 1
+     },
+     "siteuserdata": {
+      "batches": 1,
+      "cutoff": "2026-12-21",
+      "deleted": 3,
+      "retention_days": 1
+     },
+     "subscribeactivity_orphans": {
+      "batches": 1,
+      "cutoff": "unowned",
+      "deleted": 2,
+      "retention_days": 0
+     },
+     "subscribehistory": {
+      "batches": 1,
+      "cutoff": "2026-12-21 03:30:00",
+      "deleted": 6,
+      "retention_days": 1
+     },
+     "subscriptionsearchbatch": {
+      "batches": 1,
+      "cutoff": "2026-12-20T19:30:00.250000+00:00",
+      "deleted": 10,
+      "retention_days": 1
+     },
+     "subscriptionsearchtask": {
+      "batches": 1,
+      "cutoff": "2026-12-20T19:30:00.250000+00:00",
+      "deleted": 7,
+      "retention_days": 1
+     },
+     "transferaiqueue": {
+      "batches": 1,
+      "cutoff": "follow-parent-history",
+      "deleted": 5,
+      "retention_days": 1
+     },
+     "transferhistory": {
+      "batches": 1,
+      "cutoff": "2026-12-21",
+      "deleted": 4,
+      "retention_days": 1
+     }
+    },
+    "total_deleted": 64
+   },
+   "seed": "boundary"
+  },
+  {
+   "after": [],
+   "batch_size": null,
+   "days": {
+    "download_failure": 0,
+    "download_history": 0,
+    "message": 1,
+    "outbox_completed": 0,
+    "outbox_dead": 0,
+    "site_userdata": 0,
+    "subscribe_history": 0,
+    "transfer_history": 0
+   },
+   "enabled": true,
+   "left": {
+    "downloadfailure": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "downloadfiles": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "downloadhistory": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "downloadpending": [
+     1
+    ],
+    "message": [
+     5,
+     6,
+     8
+    ],
+    "outboxmessage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "siteuserdata": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "subscribe": [
+     1,
+     2
+    ],
+    "subscribeactivity": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "subscribehistory": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "subscriptionsearchbatch": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20
+    ],
+    "subscriptionsearchtask": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ],
+    "transferaiqueue": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "transferhistory": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "transferpending": []
+   },
+   "name": "只清理 message",
+   "now": "2026-12-22T03:30:00.250000",
+   "progress": [
+    [
+     0,
+     "开始清理数据表 ..."
+    ],
+    [
+     0.0,
+     "正在清理数据表 message ..."
+    ],
+    [
+     7.6923076923076925,
+     "数据表 message 清理处理完成"
+    ],
+    [
+     15.384615384615385,
+     "数据表 downloadhistory 跳过清理"
+    ],
+    [
+     23.076923076923077,
+     "数据表 downloadfiles 跳过清理"
+    ],
+    [
+     30.76923076923077,
+     "数据表 siteuserdata 跳过清理"
+    ],
+    [
+     38.46153846153847,
+     "数据表 transferhistory 跳过清理"
+    ],
+    [
+     46.15384615384615,
+     "数据表 transferaiqueue 跳过清理"
+    ],
+    [
+     53.84615384615385,
+     "数据表 downloadfailure 跳过清理"
+    ],
+    [
+     61.53846153846154,
+     "数据表 subscribehistory 跳过清理"
+    ],
+    [
+     61.53846153846154,
+     "正在清理数据表 subscribeactivity_orphans ..."
+    ],
+    [
+     69.23076923076923,
+     "数据表 subscribeactivity_orphans 清理处理完成"
+    ],
+    [
+     76.92307692307693,
+     "数据表 subscriptionsearchtask 跳过清理"
+    ],
+    [
+     84.61538461538461,
+     "数据表 subscriptionsearchbatch 跳过清理"
+    ],
+    [
+     92.3076923076923,
+     "数据表 outbox_completed 跳过清理"
+    ],
+    [
+     100.0,
+     "数据表 outbox_dead 跳过清理"
+    ]
+   ],
+   "report": {
+    "batch_size": 500,
+    "enabled": true,
+    "started_at": "2026-12-22 03:30:00",
+    "tables": {
+     "downloadfailure": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "downloadfiles": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "downloadhistory": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "message": {
+      "batches": 1,
+      "cutoff": "2026-12-21",
+      "deleted": 5,
+      "retention_days": 1
+     },
+     "outbox_completed": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "outbox_dead": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "siteuserdata": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "subscribeactivity_orphans": {
+      "batches": 1,
+      "cutoff": "unowned",
+      "deleted": 2,
+      "retention_days": 0
+     },
+     "subscribehistory": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "subscriptionsearchbatch": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "subscriptionsearchtask": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "transferaiqueue": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "transferhistory": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     }
+    },
+    "total_deleted": 7
+   },
+   "seed": "boundary"
+  },
+  {
+   "after": [],
+   "batch_size": null,
+   "days": {
+    "download_failure": 0,
+    "download_history": 1,
+    "message": 0,
+    "outbox_completed": 0,
+    "outbox_dead": 0,
+    "site_userdata": 0,
+    "subscribe_history": 0,
+    "transfer_history": 0
+   },
+   "enabled": true,
+   "left": {
+    "downloadfailure": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "downloadfiles": [
+     4,
+     5
+    ],
+    "downloadhistory": [
+     3,
+     4
+    ],
+    "downloadpending": [
+     1
+    ],
+    "message": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "outboxmessage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "siteuserdata": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "subscribe": [
+     1,
+     2
+    ],
+    "subscribeactivity": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "subscribehistory": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "subscriptionsearchbatch": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20
+    ],
+    "subscriptionsearchtask": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ],
+    "transferaiqueue": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "transferhistory": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "transferpending": []
+   },
+   "name": "只清理 download_history",
+   "now": "2026-12-22T03:30:00.250000",
+   "progress": [
+    [
+     0,
+     "开始清理数据表 ..."
+    ],
+    [
+     7.6923076923076925,
+     "数据表 message 跳过清理"
+    ],
+    [
+     7.6923076923076925,
+     "正在清理数据表 downloadhistory ..."
+    ],
+    [
+     15.384615384615385,
+     "数据表 downloadhistory 清理处理完成"
+    ],
+    [
+     15.384615384615385,
+     "正在清理数据表 downloadfiles ..."
+    ],
+    [
+     23.076923076923077,
+     "数据表 downloadfiles 清理处理完成"
+    ],
+    [
+     30.76923076923077,
+     "数据表 siteuserdata 跳过清理"
+    ],
+    [
+     38.46153846153847,
+     "数据表 transferhistory 跳过清理"
+    ],
+    [
+     46.15384615384615,
+     "数据表 transferaiqueue 跳过清理"
+    ],
+    [
+     53.84615384615385,
+     "数据表 downloadfailure 跳过清理"
+    ],
+    [
+     61.53846153846154,
+     "数据表 subscribehistory 跳过清理"
+    ],
+    [
+     61.53846153846154,
+     "正在清理数据表 subscribeactivity_orphans ..."
+    ],
+    [
+     69.23076923076923,
+     "数据表 subscribeactivity_orphans 清理处理完成"
+    ],
+    [
+     76.92307692307693,
+     "数据表 subscriptionsearchtask 跳过清理"
+    ],
+    [
+     84.61538461538461,
+     "数据表 subscriptionsearchbatch 跳过清理"
+    ],
+    [
+     92.3076923076923,
+     "数据表 outbox_completed 跳过清理"
+    ],
+    [
+     100.0,
+     "数据表 outbox_dead 跳过清理"
+    ]
+   ],
+   "report": {
+    "batch_size": 500,
+    "enabled": true,
+    "started_at": "2026-12-22 03:30:00",
+    "tables": {
+     "downloadfailure": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "downloadfiles": {
+      "batches": 1,
+      "cutoff": "follow-parent-history",
+      "deleted": 7,
+      "retention_days": 1
+     },
+     "downloadhistory": {
+      "batches": 1,
+      "cutoff": "2026-12-21",
+      "deleted": 4,
+      "retention_days": 1
+     },
+     "message": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "outbox_completed": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "outbox_dead": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "siteuserdata": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "subscribeactivity_orphans": {
+      "batches": 1,
+      "cutoff": "unowned",
+      "deleted": 2,
+      "retention_days": 0
+     },
+     "subscribehistory": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "subscriptionsearchbatch": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "subscriptionsearchtask": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "transferaiqueue": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "transferhistory": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     }
+    },
+    "total_deleted": 13
+   },
+   "seed": "boundary"
+  },
+  {
+   "after": [],
+   "batch_size": null,
+   "days": {
+    "download_failure": 0,
+    "download_history": 0,
+    "message": 0,
+    "outbox_completed": 0,
+    "outbox_dead": 0,
+    "site_userdata": 1,
+    "subscribe_history": 0,
+    "transfer_history": 0
+   },
+   "enabled": true,
+   "left": {
+    "downloadfailure": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "downloadfiles": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "downloadhistory": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "downloadpending": [
+     1
+    ],
+    "message": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "outboxmessage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "siteuserdata": [
+     3,
+     4
+    ],
+    "subscribe": [
+     1,
+     2
+    ],
+    "subscribeactivity": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "subscribehistory": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "subscriptionsearchbatch": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20
+    ],
+    "subscriptionsearchtask": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ],
+    "transferaiqueue": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "transferhistory": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "transferpending": []
+   },
+   "name": "只清理 site_userdata",
+   "now": "2026-12-22T03:30:00.250000",
+   "progress": [
+    [
+     0,
+     "开始清理数据表 ..."
+    ],
+    [
+     7.6923076923076925,
+     "数据表 message 跳过清理"
+    ],
+    [
+     15.384615384615385,
+     "数据表 downloadhistory 跳过清理"
+    ],
+    [
+     23.076923076923077,
+     "数据表 downloadfiles 跳过清理"
+    ],
+    [
+     23.076923076923077,
+     "正在清理数据表 siteuserdata ..."
+    ],
+    [
+     30.76923076923077,
+     "数据表 siteuserdata 清理处理完成"
+    ],
+    [
+     38.46153846153847,
+     "数据表 transferhistory 跳过清理"
+    ],
+    [
+     46.15384615384615,
+     "数据表 transferaiqueue 跳过清理"
+    ],
+    [
+     53.84615384615385,
+     "数据表 downloadfailure 跳过清理"
+    ],
+    [
+     61.53846153846154,
+     "数据表 subscribehistory 跳过清理"
+    ],
+    [
+     61.53846153846154,
+     "正在清理数据表 subscribeactivity_orphans ..."
+    ],
+    [
+     69.23076923076923,
+     "数据表 subscribeactivity_orphans 清理处理完成"
+    ],
+    [
+     76.92307692307693,
+     "数据表 subscriptionsearchtask 跳过清理"
+    ],
+    [
+     84.61538461538461,
+     "数据表 subscriptionsearchbatch 跳过清理"
+    ],
+    [
+     92.3076923076923,
+     "数据表 outbox_completed 跳过清理"
+    ],
+    [
+     100.0,
+     "数据表 outbox_dead 跳过清理"
+    ]
+   ],
+   "report": {
+    "batch_size": 500,
+    "enabled": true,
+    "started_at": "2026-12-22 03:30:00",
+    "tables": {
+     "downloadfailure": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "downloadfiles": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "downloadhistory": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "message": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "outbox_completed": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "outbox_dead": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "siteuserdata": {
+      "batches": 1,
+      "cutoff": "2026-12-21",
+      "deleted": 3,
+      "retention_days": 1
+     },
+     "subscribeactivity_orphans": {
+      "batches": 1,
+      "cutoff": "unowned",
+      "deleted": 2,
+      "retention_days": 0
+     },
+     "subscribehistory": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "subscriptionsearchbatch": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "subscriptionsearchtask": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "transferaiqueue": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "transferhistory": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     }
+    },
+    "total_deleted": 5
+   },
+   "seed": "boundary"
+  },
+  {
+   "after": [],
+   "batch_size": null,
+   "days": {
+    "download_failure": 0,
+    "download_history": 0,
+    "message": 0,
+    "outbox_completed": 0,
+    "outbox_dead": 0,
+    "site_userdata": 0,
+    "subscribe_history": 0,
+    "transfer_history": 1
+   },
+   "enabled": true,
+   "left": {
+    "downloadfailure": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "downloadfiles": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "downloadhistory": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "downloadpending": [
+     1
+    ],
+    "message": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "outboxmessage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "siteuserdata": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "subscribe": [
+     1,
+     2
+    ],
+    "subscribeactivity": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "subscribehistory": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "subscriptionsearchbatch": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20
+    ],
+    "subscriptionsearchtask": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ],
+    "transferaiqueue": [
+     3
+    ],
+    "transferhistory": [
+     3,
+     4,
+     5
+    ],
+    "transferpending": []
+   },
+   "name": "只清理 transfer_history",
+   "now": "2026-12-22T03:30:00.250000",
+   "progress": [
+    [
+     0,
+     "开始清理数据表 ..."
+    ],
+    [
+     7.6923076923076925,
+     "数据表 message 跳过清理"
+    ],
+    [
+     15.384615384615385,
+     "数据表 downloadhistory 跳过清理"
+    ],
+    [
+     23.076923076923077,
+     "数据表 downloadfiles 跳过清理"
+    ],
+    [
+     30.76923076923077,
+     "数据表 siteuserdata 跳过清理"
+    ],
+    [
+     30.76923076923077,
+     "正在清理数据表 transferhistory ..."
+    ],
+    [
+     38.46153846153847,
+     "数据表 transferhistory 清理处理完成"
+    ],
+    [
+     38.46153846153847,
+     "正在清理数据表 transferaiqueue ..."
+    ],
+    [
+     46.15384615384615,
+     "数据表 transferaiqueue 清理处理完成"
+    ],
+    [
+     53.84615384615385,
+     "数据表 downloadfailure 跳过清理"
+    ],
+    [
+     61.53846153846154,
+     "数据表 subscribehistory 跳过清理"
+    ],
+    [
+     61.53846153846154,
+     "正在清理数据表 subscribeactivity_orphans ..."
+    ],
+    [
+     69.23076923076923,
+     "数据表 subscribeactivity_orphans 清理处理完成"
+    ],
+    [
+     76.92307692307693,
+     "数据表 subscriptionsearchtask 跳过清理"
+    ],
+    [
+     84.61538461538461,
+     "数据表 subscriptionsearchbatch 跳过清理"
+    ],
+    [
+     92.3076923076923,
+     "数据表 outbox_completed 跳过清理"
+    ],
+    [
+     100.0,
+     "数据表 outbox_dead 跳过清理"
+    ]
+   ],
+   "report": {
+    "batch_size": 500,
+    "enabled": true,
+    "started_at": "2026-12-22 03:30:00",
+    "tables": {
+     "downloadfailure": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "downloadfiles": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "downloadhistory": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "message": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "outbox_completed": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "outbox_dead": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "siteuserdata": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "subscribeactivity_orphans": {
+      "batches": 1,
+      "cutoff": "unowned",
+      "deleted": 2,
+      "retention_days": 0
+     },
+     "subscribehistory": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "subscriptionsearchbatch": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "subscriptionsearchtask": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "transferaiqueue": {
+      "batches": 1,
+      "cutoff": "follow-parent-history",
+      "deleted": 5,
+      "retention_days": 1
+     },
+     "transferhistory": {
+      "batches": 1,
+      "cutoff": "2026-12-21",
+      "deleted": 4,
+      "retention_days": 1
+     }
+    },
+    "total_deleted": 11
+   },
+   "seed": "boundary"
+  },
+  {
+   "after": [],
+   "batch_size": null,
+   "days": {
+    "download_failure": 1,
+    "download_history": 0,
+    "message": 0,
+    "outbox_completed": 0,
+    "outbox_dead": 0,
+    "site_userdata": 0,
+    "subscribe_history": 0,
+    "transfer_history": 0
+   },
+   "enabled": true,
+   "left": {
+    "downloadfailure": [
+     4,
+     5
+    ],
+    "downloadfiles": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "downloadhistory": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "downloadpending": [
+     1
+    ],
+    "message": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "outboxmessage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "siteuserdata": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "subscribe": [
+     1,
+     2
+    ],
+    "subscribeactivity": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "subscribehistory": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "subscriptionsearchbatch": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20
+    ],
+    "subscriptionsearchtask": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ],
+    "transferaiqueue": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "transferhistory": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "transferpending": []
+   },
+   "name": "只清理 download_failure",
+   "now": "2026-12-22T03:30:00.250000",
+   "progress": [
+    [
+     0,
+     "开始清理数据表 ..."
+    ],
+    [
+     7.6923076923076925,
+     "数据表 message 跳过清理"
+    ],
+    [
+     15.384615384615385,
+     "数据表 downloadhistory 跳过清理"
+    ],
+    [
+     23.076923076923077,
+     "数据表 downloadfiles 跳过清理"
+    ],
+    [
+     30.76923076923077,
+     "数据表 siteuserdata 跳过清理"
+    ],
+    [
+     38.46153846153847,
+     "数据表 transferhistory 跳过清理"
+    ],
+    [
+     46.15384615384615,
+     "数据表 transferaiqueue 跳过清理"
+    ],
+    [
+     46.15384615384615,
+     "正在清理数据表 downloadfailure ..."
+    ],
+    [
+     53.84615384615385,
+     "数据表 downloadfailure 清理处理完成"
+    ],
+    [
+     61.53846153846154,
+     "数据表 subscribehistory 跳过清理"
+    ],
+    [
+     61.53846153846154,
+     "正在清理数据表 subscribeactivity_orphans ..."
+    ],
+    [
+     69.23076923076923,
+     "数据表 subscribeactivity_orphans 清理处理完成"
+    ],
+    [
+     76.92307692307693,
+     "数据表 subscriptionsearchtask 跳过清理"
+    ],
+    [
+     84.61538461538461,
+     "数据表 subscriptionsearchbatch 跳过清理"
+    ],
+    [
+     92.3076923076923,
+     "数据表 outbox_completed 跳过清理"
+    ],
+    [
+     100.0,
+     "数据表 outbox_dead 跳过清理"
+    ]
+   ],
+   "report": {
+    "batch_size": 500,
+    "enabled": true,
+    "started_at": "2026-12-22 03:30:00",
+    "tables": {
+     "downloadfailure": {
+      "batches": 1,
+      "cutoff": "2026-12-21 03:30:00",
+      "deleted": 4,
+      "retention_days": 1
+     },
+     "downloadfiles": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "downloadhistory": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "message": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "outbox_completed": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "outbox_dead": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "siteuserdata": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "subscribeactivity_orphans": {
+      "batches": 1,
+      "cutoff": "unowned",
+      "deleted": 2,
+      "retention_days": 0
+     },
+     "subscribehistory": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "subscriptionsearchbatch": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "subscriptionsearchtask": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "transferaiqueue": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "transferhistory": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     }
+    },
+    "total_deleted": 6
+   },
+   "seed": "boundary"
+  },
+  {
+   "after": [],
+   "batch_size": null,
+   "days": {
+    "download_failure": 0,
+    "download_history": 0,
+    "message": 0,
+    "outbox_completed": 0,
+    "outbox_dead": 0,
+    "site_userdata": 0,
+    "subscribe_history": 1,
+    "transfer_history": 0
+   },
+   "enabled": true,
+   "left": {
+    "downloadfailure": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "downloadfiles": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "downloadhistory": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "downloadpending": [
+     1
+    ],
+    "message": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "outboxmessage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "siteuserdata": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "subscribe": [
+     1,
+     2
+    ],
+    "subscribeactivity": [
+     1,
+     2,
+     7
+    ],
+    "subscribehistory": [
+     7
+    ],
+    "subscriptionsearchbatch": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20
+    ],
+    "subscriptionsearchtask": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ],
+    "transferaiqueue": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "transferhistory": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "transferpending": []
+   },
+   "name": "只清理 subscribe_history",
+   "now": "2026-12-22T03:30:00.250000",
+   "progress": [
+    [
+     0,
+     "开始清理数据表 ..."
+    ],
+    [
+     7.6923076923076925,
+     "数据表 message 跳过清理"
+    ],
+    [
+     15.384615384615385,
+     "数据表 downloadhistory 跳过清理"
+    ],
+    [
+     23.076923076923077,
+     "数据表 downloadfiles 跳过清理"
+    ],
+    [
+     30.76923076923077,
+     "数据表 siteuserdata 跳过清理"
+    ],
+    [
+     38.46153846153847,
+     "数据表 transferhistory 跳过清理"
+    ],
+    [
+     46.15384615384615,
+     "数据表 transferaiqueue 跳过清理"
+    ],
+    [
+     53.84615384615385,
+     "数据表 downloadfailure 跳过清理"
+    ],
+    [
+     53.84615384615385,
+     "正在清理数据表 subscribehistory ..."
+    ],
+    [
+     61.53846153846154,
+     "数据表 subscribehistory 清理处理完成"
+    ],
+    [
+     61.53846153846154,
+     "正在清理数据表 subscribeactivity_orphans ..."
+    ],
+    [
+     69.23076923076923,
+     "数据表 subscribeactivity_orphans 清理处理完成"
+    ],
+    [
+     76.92307692307693,
+     "数据表 subscriptionsearchtask 跳过清理"
+    ],
+    [
+     84.61538461538461,
+     "数据表 subscriptionsearchbatch 跳过清理"
+    ],
+    [
+     92.3076923076923,
+     "数据表 outbox_completed 跳过清理"
+    ],
+    [
+     100.0,
+     "数据表 outbox_dead 跳过清理"
+    ]
+   ],
+   "report": {
+    "batch_size": 500,
+    "enabled": true,
+    "started_at": "2026-12-22 03:30:00",
+    "tables": {
+     "downloadfailure": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "downloadfiles": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "downloadhistory": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "message": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "outbox_completed": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "outbox_dead": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "siteuserdata": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "subscribeactivity_orphans": {
+      "batches": 1,
+      "cutoff": "unowned",
+      "deleted": 2,
+      "retention_days": 0
+     },
+     "subscribehistory": {
+      "batches": 1,
+      "cutoff": "2026-12-21 03:30:00",
+      "deleted": 6,
+      "retention_days": 1
+     },
+     "subscriptionsearchbatch": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "subscriptionsearchtask": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "transferaiqueue": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "transferhistory": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     }
+    },
+    "total_deleted": 8
+   },
+   "seed": "boundary"
+  },
+  {
+   "after": [],
+   "batch_size": null,
+   "days": {
+    "download_failure": 0,
+    "download_history": 0,
+    "message": 0,
+    "outbox_completed": 1,
+    "outbox_dead": 0,
+    "site_userdata": 0,
+    "subscribe_history": 0,
+    "transfer_history": 0
+   },
+   "enabled": true,
+   "left": {
+    "downloadfailure": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "downloadfiles": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "downloadhistory": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "downloadpending": [
+     1
+    ],
+    "message": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "outboxmessage": [
+     1,
+     2,
+     4,
+     5,
+     6,
+     9,
+     10,
+     11
+    ],
+    "siteuserdata": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "subscribe": [
+     1,
+     2
+    ],
+    "subscribeactivity": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "subscribehistory": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "subscriptionsearchbatch": [
+     1,
+     2,
+     3,
+     4,
+     9,
+     10,
+     11,
+     12,
+     13,
+     18
+    ],
+    "subscriptionsearchtask": [
+     1,
+     2,
+     3,
+     4,
+     9
+    ],
+    "transferaiqueue": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "transferhistory": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "transferpending": []
+   },
+   "name": "只清理 outbox_completed",
+   "now": "2026-12-22T03:30:00.250000",
+   "progress": [
+    [
+     0,
+     "开始清理数据表 ..."
+    ],
+    [
+     7.6923076923076925,
+     "数据表 message 跳过清理"
+    ],
+    [
+     15.384615384615385,
+     "数据表 downloadhistory 跳过清理"
+    ],
+    [
+     23.076923076923077,
+     "数据表 downloadfiles 跳过清理"
+    ],
+    [
+     30.76923076923077,
+     "数据表 siteuserdata 跳过清理"
+    ],
+    [
+     38.46153846153847,
+     "数据表 transferhistory 跳过清理"
+    ],
+    [
+     46.15384615384615,
+     "数据表 transferaiqueue 跳过清理"
+    ],
+    [
+     53.84615384615385,
+     "数据表 downloadfailure 跳过清理"
+    ],
+    [
+     61.53846153846154,
+     "数据表 subscribehistory 跳过清理"
+    ],
+    [
+     61.53846153846154,
+     "正在清理数据表 subscribeactivity_orphans ..."
+    ],
+    [
+     69.23076923076923,
+     "数据表 subscribeactivity_orphans 清理处理完成"
+    ],
+    [
+     69.23076923076923,
+     "正在清理数据表 subscriptionsearchtask ..."
+    ],
+    [
+     76.92307692307693,
+     "数据表 subscriptionsearchtask 清理处理完成"
+    ],
+    [
+     76.92307692307693,
+     "正在清理数据表 subscriptionsearchbatch ..."
+    ],
+    [
+     84.61538461538461,
+     "数据表 subscriptionsearchbatch 清理处理完成"
+    ],
+    [
+     84.61538461538461,
+     "正在清理数据表 outbox_completed ..."
+    ],
+    [
+     92.3076923076923,
+     "数据表 outbox_completed 清理处理完成"
+    ],
+    [
+     100.0,
+     "数据表 outbox_dead 跳过清理"
+    ]
+   ],
+   "report": {
+    "batch_size": 500,
+    "enabled": true,
+    "started_at": "2026-12-22 03:30:00",
+    "tables": {
+     "downloadfailure": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "downloadfiles": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "downloadhistory": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "message": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "outbox_completed": {
+      "batches": 1,
+      "cutoff": "2026-12-20T19:30:00.250000+00:00",
+      "deleted": 3,
+      "retention_days": 1
+     },
+     "outbox_dead": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "siteuserdata": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "subscribeactivity_orphans": {
+      "batches": 1,
+      "cutoff": "unowned",
+      "deleted": 2,
+      "retention_days": 0
+     },
+     "subscribehistory": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "subscriptionsearchbatch": {
+      "batches": 1,
+      "cutoff": "2026-12-20T19:30:00.250000+00:00",
+      "deleted": 10,
+      "retention_days": 1
+     },
+     "subscriptionsearchtask": {
+      "batches": 1,
+      "cutoff": "2026-12-20T19:30:00.250000+00:00",
+      "deleted": 7,
+      "retention_days": 1
+     },
+     "transferaiqueue": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "transferhistory": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     }
+    },
+    "total_deleted": 22
+   },
+   "seed": "boundary"
+  },
+  {
+   "after": [],
+   "batch_size": null,
+   "days": {
+    "download_failure": 0,
+    "download_history": 0,
+    "message": 0,
+    "outbox_completed": 0,
+    "outbox_dead": 1,
+    "site_userdata": 0,
+    "subscribe_history": 0,
+    "transfer_history": 0
+   },
+   "enabled": true,
+   "left": {
+    "downloadfailure": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "downloadfiles": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "downloadhistory": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "downloadpending": [
+     1
+    ],
+    "message": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "outboxmessage": [
+     1,
+     2,
+     3,
+     5,
+     6,
+     7,
+     8
+    ],
+    "siteuserdata": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "subscribe": [
+     1,
+     2
+    ],
+    "subscribeactivity": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "subscribehistory": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "subscriptionsearchbatch": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20
+    ],
+    "subscriptionsearchtask": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ],
+    "transferaiqueue": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "transferhistory": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "transferpending": []
+   },
+   "name": "只清理 outbox_dead",
+   "now": "2026-12-22T03:30:00.250000",
+   "progress": [
+    [
+     0,
+     "开始清理数据表 ..."
+    ],
+    [
+     7.6923076923076925,
+     "数据表 message 跳过清理"
+    ],
+    [
+     15.384615384615385,
+     "数据表 downloadhistory 跳过清理"
+    ],
+    [
+     23.076923076923077,
+     "数据表 downloadfiles 跳过清理"
+    ],
+    [
+     30.76923076923077,
+     "数据表 siteuserdata 跳过清理"
+    ],
+    [
+     38.46153846153847,
+     "数据表 transferhistory 跳过清理"
+    ],
+    [
+     46.15384615384615,
+     "数据表 transferaiqueue 跳过清理"
+    ],
+    [
+     53.84615384615385,
+     "数据表 downloadfailure 跳过清理"
+    ],
+    [
+     61.53846153846154,
+     "数据表 subscribehistory 跳过清理"
+    ],
+    [
+     61.53846153846154,
+     "正在清理数据表 subscribeactivity_orphans ..."
+    ],
+    [
+     69.23076923076923,
+     "数据表 subscribeactivity_orphans 清理处理完成"
+    ],
+    [
+     76.92307692307693,
+     "数据表 subscriptionsearchtask 跳过清理"
+    ],
+    [
+     84.61538461538461,
+     "数据表 subscriptionsearchbatch 跳过清理"
+    ],
+    [
+     92.3076923076923,
+     "数据表 outbox_completed 跳过清理"
+    ],
+    [
+     92.3076923076923,
+     "正在清理数据表 outbox_dead ..."
+    ],
+    [
+     100.0,
+     "数据表 outbox_dead 清理处理完成"
+    ]
+   ],
+   "report": {
+    "batch_size": 500,
+    "enabled": true,
+    "started_at": "2026-12-22 03:30:00",
+    "tables": {
+     "downloadfailure": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "downloadfiles": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "downloadhistory": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "message": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "outbox_completed": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "outbox_dead": {
+      "batches": 1,
+      "cutoff": "2026-12-20T19:30:00.250000+00:00",
+      "deleted": 4,
+      "retention_days": 1
+     },
+     "siteuserdata": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "subscribeactivity_orphans": {
+      "batches": 1,
+      "cutoff": "unowned",
+      "deleted": 2,
+      "retention_days": 0
+     },
+     "subscribehistory": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "subscriptionsearchbatch": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "subscriptionsearchtask": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "transferaiqueue": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     },
+     "transferhistory": {
+      "batches": 0,
+      "cutoff": null,
+      "deleted": 0,
+      "reason": "retention_days<=0",
+      "retention_days": 0,
+      "skipped": true
+     }
+    },
+    "total_deleted": 6
+   },
+   "seed": "boundary"
+  },
+  {
+   "after": [],
+   "batch_size": null,
+   "days": {
+    "download_failure": 400000,
+    "download_history": 400000,
+    "message": 400000,
+    "outbox_completed": 400000,
+    "outbox_dead": 400000,
+    "site_userdata": 400000,
+    "subscribe_history": 400000,
+    "transfer_history": 400000
+   },
+   "enabled": true,
+   "left": {
+    "downloadfailure": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "downloadfiles": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "downloadhistory": [
+     1,
+     2,
+     3,
+     4,
+     6
+    ],
+    "downloadpending": [
+     1
+    ],
+    "message": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     8
+    ],
+    "outboxmessage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "siteuserdata": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "subscribe": [
+     1,
+     2
+    ],
+    "subscribeactivity": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "subscribehistory": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "subscriptionsearchbatch": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20
+    ],
+    "subscriptionsearchtask": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ],
+    "transferaiqueue": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "transferhistory": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "transferpending": []
+   },
+   "name": "天数很大但有效",
+   "now": "2026-12-22T03:30:00.250000",
+   "progress": [
+    [
+     0,
+     "开始清理数据表 ..."
+    ],
+    [
+     0.0,
+     "正在清理数据表 message ..."
+    ],
+    [
+     7.6923076923076925,
+     "数据表 message 清理处理完成"
+    ],
+    [
+     7.6923076923076925,
+     "正在清理数据表 downloadhistory ..."
+    ],
+    [
+     15.384615384615385,
+     "数据表 downloadhistory 清理处理完成"
+    ],
+    [
+     15.384615384615385,
+     "正在清理数据表 downloadfiles ..."
+    ],
+    [
+     23.076923076923077,
+     "数据表 downloadfiles 清理处理完成"
+    ],
+    [
+     23.076923076923077,
+     "正在清理数据表 siteuserdata ..."
+    ],
+    [
+     30.76923076923077,
+     "数据表 siteuserdata 清理处理完成"
+    ],
+    [
+     30.76923076923077,
+     "正在清理数据表 transferhistory ..."
+    ],
+    [
+     38.46153846153847,
+     "数据表 transferhistory 清理处理完成"
+    ],
+    [
+     38.46153846153847,
+     "正在清理数据表 transferaiqueue ..."
+    ],
+    [
+     46.15384615384615,
+     "数据表 transferaiqueue 清理处理完成"
+    ],
+    [
+     46.15384615384615,
+     "正在清理数据表 downloadfailure ..."
+    ],
+    [
+     53.84615384615385,
+     "数据表 downloadfailure 清理处理完成"
+    ],
+    [
+     53.84615384615385,
+     "正在清理数据表 subscribehistory ..."
+    ],
+    [
+     61.53846153846154,
+     "数据表 subscribehistory 清理处理完成"
+    ],
+    [
+     61.53846153846154,
+     "正在清理数据表 subscribeactivity_orphans ..."
+    ],
+    [
+     69.23076923076923,
+     "数据表 subscribeactivity_orphans 清理处理完成"
+    ],
+    [
+     69.23076923076923,
+     "正在清理数据表 subscriptionsearchtask ..."
+    ],
+    [
+     76.92307692307693,
+     "数据表 subscriptionsearchtask 清理处理完成"
+    ],
+    [
+     76.92307692307693,
+     "正在清理数据表 subscriptionsearchbatch ..."
+    ],
+    [
+     84.61538461538461,
+     "数据表 subscriptionsearchbatch 清理处理完成"
+    ],
+    [
+     84.61538461538461,
+     "正在清理数据表 outbox_completed ..."
+    ],
+    [
+     92.3076923076923,
+     "数据表 outbox_completed 清理处理完成"
+    ],
+    [
+     92.3076923076923,
+     "正在清理数据表 outbox_dead ..."
+    ],
+    [
+     100.0,
+     "数据表 outbox_dead 清理处理完成"
+    ]
+   ],
+   "report": {
+    "batch_size": 500,
+    "enabled": true,
+    "started_at": "2026-12-22 03:30:00",
+    "tables": {
+     "downloadfailure": {
+      "batches": 1,
+      "cutoff": "0931-10-24 03:30:00",
+      "deleted": 1,
+      "retention_days": 400000
+     },
+     "downloadfiles": {
+      "batches": 1,
+      "cutoff": "follow-parent-history",
+      "deleted": 4,
+      "retention_days": 400000
+     },
+     "downloadhistory": {
+      "batches": 1,
+      "cutoff": "0931-10-24",
+      "deleted": 1,
+      "retention_days": 400000
+     },
+     "message": {
+      "batches": 1,
+      "cutoff": "0931-10-24",
+      "deleted": 1,
+      "retention_days": 400000
+     },
+     "outbox_completed": {
+      "batches": 0,
+      "cutoff": "0931-10-23T19:30:00.250000+00:00",
+      "deleted": 0,
+      "retention_days": 400000
+     },
+     "outbox_dead": {
+      "batches": 0,
+      "cutoff": "0931-10-23T19:30:00.250000+00:00",
+      "deleted": 0,
+      "retention_days": 400000
+     },
+     "siteuserdata": {
+      "batches": 1,
+      "cutoff": "0931-10-24",
+      "deleted": 1,
+      "retention_days": 400000
+     },
+     "subscribeactivity_orphans": {
+      "batches": 1,
+      "cutoff": "unowned",
+      "deleted": 2,
+      "retention_days": 0
+     },
+     "subscribehistory": {
+      "batches": 0,
+      "cutoff": "0931-10-24 03:30:00",
+      "deleted": 0,
+      "retention_days": 400000
+     },
+     "subscriptionsearchbatch": {
+      "batches": 0,
+      "cutoff": "0931-10-23T19:30:00.250000+00:00",
+      "deleted": 0,
+      "retention_days": 400000
+     },
+     "subscriptionsearchtask": {
+      "batches": 0,
+      "cutoff": "0931-10-23T19:30:00.250000+00:00",
+      "deleted": 0,
+      "retention_days": 400000
+     },
+     "transferaiqueue": {
+      "batches": 1,
+      "cutoff": "follow-parent-history",
+      "deleted": 1,
+      "retention_days": 400000
+     },
+     "transferhistory": {
+      "batches": 0,
+      "cutoff": "0931-10-24",
+      "deleted": 0,
+      "retention_days": 400000
+     }
+    },
+    "total_deleted": 11
+   },
+   "seed": "boundary"
+  },
+  {
+   "after": [],
+   "batch_size": null,
+   "days": {
+    "download_failure": 7,
+    "download_history": 180,
+    "message": 90,
+    "outbox_completed": 30,
+    "outbox_dead": 4000000,
+    "site_userdata": 180,
+    "subscribe_history": 1095,
+    "transfer_history": 1095
+   },
+   "enabled": true,
+   "error": "out_of_range",
+   "left": {
+    "downloadfailure": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "downloadfiles": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "downloadhistory": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "downloadpending": [
+     1
+    ],
+    "message": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "outboxmessage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "siteuserdata": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "subscribe": [
+     1,
+     2
+    ],
+    "subscribeactivity": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "subscribehistory": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "subscriptionsearchbatch": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20
+    ],
+    "subscriptionsearchtask": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ],
+    "transferaiqueue": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "transferhistory": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "transferpending": []
+   },
+   "name": "天数超出日期范围",
+   "now": "2026-12-22T03:30:00.250000",
+   "progress": [],
+   "seed": "boundary"
+  },
+  {
+   "after": [],
+   "batch_size": null,
+   "days": {
+    "download_failure": 7,
+    "download_history": 180,
+    "message": 99999999999,
+    "outbox_completed": 30,
+    "outbox_dead": 90,
+    "site_userdata": 180,
+    "subscribe_history": 1095,
+    "transfer_history": 1095
+   },
+   "enabled": true,
+   "error": "out_of_range",
+   "left": {
+    "downloadfailure": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "downloadfiles": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "downloadhistory": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "downloadpending": [
+     1
+    ],
+    "message": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "outboxmessage": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "siteuserdata": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "subscribe": [
+     1,
+     2
+    ],
+    "subscribeactivity": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "subscribehistory": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "subscriptionsearchbatch": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20
+    ],
+    "subscriptionsearchtask": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ],
+    "transferaiqueue": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "transferhistory": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "transferpending": []
+   },
+   "name": "天数超出整数范围",
+   "now": "2026-12-22T03:30:00.250000",
+   "progress": [],
+   "seed": "boundary"
+  },
+  {
+   "after": [],
+   "batch_size": 1,
+   "days": {
+    "download_failure": 7,
+    "download_history": 180,
+    "message": 90,
+    "outbox_completed": 30,
+    "outbox_dead": 90,
+    "site_userdata": 180,
+    "subscribe_history": 1095,
+    "transfer_history": 1095
+   },
+   "enabled": true,
+   "left": {
+    "downloadfailure": [],
+    "downloadfiles": [],
+    "downloadhistory": [],
+    "downloadpending": [],
+    "message": [
+     8
+    ],
+    "outboxmessage": [],
+    "siteuserdata": [],
+    "subscribe": [],
+    "subscribeactivity": [],
+    "subscribehistory": [],
+    "subscriptionsearchbatch": [],
+    "subscriptionsearchtask": [],
+    "transferaiqueue": [],
+    "transferhistory": [],
+    "transferpending": []
+   },
+   "name": "每批 1",
+   "now": "2026-12-22T03:30:00.250000",
+   "progress": [
+    [
+     0,
+     "开始清理数据表 ..."
+    ],
+    [
+     0.0,
+     "正在清理数据表 message ..."
+    ],
+    [
+     7.6923076923076925,
+     "数据表 message 清理处理完成"
+    ],
+    [
+     7.6923076923076925,
+     "正在清理数据表 downloadhistory ..."
+    ],
+    [
+     15.384615384615385,
+     "数据表 downloadhistory 清理处理完成"
+    ],
+    [
+     15.384615384615385,
+     "正在清理数据表 downloadfiles ..."
+    ],
+    [
+     23.076923076923077,
+     "数据表 downloadfiles 清理处理完成"
+    ],
+    [
+     23.076923076923077,
+     "正在清理数据表 siteuserdata ..."
+    ],
+    [
+     30.76923076923077,
+     "数据表 siteuserdata 清理处理完成"
+    ],
+    [
+     30.76923076923077,
+     "正在清理数据表 transferhistory ..."
+    ],
+    [
+     38.46153846153847,
+     "数据表 transferhistory 清理处理完成"
+    ],
+    [
+     38.46153846153847,
+     "正在清理数据表 transferaiqueue ..."
+    ],
+    [
+     46.15384615384615,
+     "数据表 transferaiqueue 清理处理完成"
+    ],
+    [
+     46.15384615384615,
+     "正在清理数据表 downloadfailure ..."
+    ],
+    [
+     53.84615384615385,
+     "数据表 downloadfailure 清理处理完成"
+    ],
+    [
+     53.84615384615385,
+     "正在清理数据表 subscribehistory ..."
+    ],
+    [
+     61.53846153846154,
+     "数据表 subscribehistory 清理处理完成"
+    ],
+    [
+     61.53846153846154,
+     "正在清理数据表 subscribeactivity_orphans ..."
+    ],
+    [
+     69.23076923076923,
+     "数据表 subscribeactivity_orphans 清理处理完成"
+    ],
+    [
+     69.23076923076923,
+     "正在清理数据表 subscriptionsearchtask ..."
+    ],
+    [
+     76.92307692307693,
+     "数据表 subscriptionsearchtask 清理处理完成"
+    ],
+    [
+     76.92307692307693,
+     "正在清理数据表 subscriptionsearchbatch ..."
+    ],
+    [
+     84.61538461538461,
+     "数据表 subscriptionsearchbatch 清理处理完成"
+    ],
+    [
+     84.61538461538461,
+     "正在清理数据表 outbox_completed ..."
+    ],
+    [
+     92.3076923076923,
+     "数据表 outbox_completed 清理处理完成"
+    ],
+    [
+     92.3076923076923,
+     "正在清理数据表 outbox_dead ..."
+    ],
+    [
+     100.0,
+     "数据表 outbox_dead 清理处理完成"
+    ]
+   ],
+   "report": {
+    "batch_size": 1,
+    "enabled": true,
+    "started_at": "2026-12-22 03:30:00",
+    "tables": {
+     "downloadfailure": {
+      "batches": 0,
+      "cutoff": "2026-12-15 03:30:00",
+      "deleted": 0,
+      "retention_days": 7
+     },
+     "downloadfiles": {
+      "batches": 5,
+      "cutoff": "follow-parent-history",
+      "deleted": 5,
+      "retention_days": 180
+     },
+     "downloadhistory": {
+      "batches": 3,
+      "cutoff": "2026-06-25",
+      "deleted": 3,
+      "retention_days": 180
+     },
+     "message": {
+      "batches": 7,
+      "cutoff": "2026-09-23",
+      "deleted": 7,
+      "retention_days": 90
+     },
+     "outbox_completed": {
+      "batches": 0,
+      "cutoff": "2026-11-21T19:30:00.250000+00:00",
+      "deleted": 0,
+      "retention_days": 30
+     },
+     "outbox_dead": {
+      "batches": 0,
+      "cutoff": "2026-09-22T19:30:00.250000+00:00",
+      "deleted": 0,
+      "retention_days": 90
+     },
+     "siteuserdata": {
+      "batches": 0,
+      "cutoff": "2026-06-25",
+      "deleted": 0,
+      "retention_days": 180
+     },
+     "subscribeactivity_orphans": {
+      "batches": 4,
+      "cutoff": "unowned",
+      "deleted": 4,
+      "retention_days": 0
+     },
+     "subscribehistory": {
+      "batches": 3,
+      "cutoff": "2023-12-23 03:30:00",
+      "deleted": 3,
+      "retention_days": 1095
+     },
+     "subscriptionsearchbatch": {
+      "batches": 0,
+      "cutoff": "2026-11-21T19:30:00.250000+00:00",
+      "deleted": 0,
+      "retention_days": 30
+     },
+     "subscriptionsearchtask": {
+      "batches": 0,
+      "cutoff": "2026-11-21T19:30:00.250000+00:00",
+      "deleted": 0,
+      "retention_days": 30
+     },
+     "transferaiqueue": {
+      "batches": 0,
+      "cutoff": "follow-parent-history",
+      "deleted": 0,
+      "retention_days": 1095
+     },
+     "transferhistory": {
+      "batches": 0,
+      "cutoff": "2023-12-23",
+      "deleted": 0,
+      "retention_days": 1095
+     }
+    },
+    "total_deleted": 22
+   },
+   "seed": "many"
+  },
+  {
+   "after": [],
+   "batch_size": 2,
+   "days": {
+    "download_failure": 7,
+    "download_history": 180,
+    "message": 90,
+    "outbox_completed": 30,
+    "outbox_dead": 90,
+    "site_userdata": 180,
+    "subscribe_history": 1095,
+    "transfer_history": 1095
+   },
+   "enabled": true,
+   "left": {
+    "downloadfailure": [],
+    "downloadfiles": [],
+    "downloadhistory": [],
+    "downloadpending": [],
+    "message": [
+     8
+    ],
+    "outboxmessage": [],
+    "siteuserdata": [],
+    "subscribe": [],
+    "subscribeactivity": [],
+    "subscribehistory": [],
+    "subscriptionsearchbatch": [],
+    "subscriptionsearchtask": [],
+    "transferaiqueue": [],
+    "transferhistory": [],
+    "transferpending": []
+   },
+   "name": "每批 2",
+   "now": "2026-12-22T03:30:00.250000",
+   "progress": [
+    [
+     0,
+     "开始清理数据表 ..."
+    ],
+    [
+     0.0,
+     "正在清理数据表 message ..."
+    ],
+    [
+     7.6923076923076925,
+     "数据表 message 清理处理完成"
+    ],
+    [
+     7.6923076923076925,
+     "正在清理数据表 downloadhistory ..."
+    ],
+    [
+     15.384615384615385,
+     "数据表 downloadhistory 清理处理完成"
+    ],
+    [
+     15.384615384615385,
+     "正在清理数据表 downloadfiles ..."
+    ],
+    [
+     23.076923076923077,
+     "数据表 downloadfiles 清理处理完成"
+    ],
+    [
+     23.076923076923077,
+     "正在清理数据表 siteuserdata ..."
+    ],
+    [
+     30.76923076923077,
+     "数据表 siteuserdata 清理处理完成"
+    ],
+    [
+     30.76923076923077,
+     "正在清理数据表 transferhistory ..."
+    ],
+    [
+     38.46153846153847,
+     "数据表 transferhistory 清理处理完成"
+    ],
+    [
+     38.46153846153847,
+     "正在清理数据表 transferaiqueue ..."
+    ],
+    [
+     46.15384615384615,
+     "数据表 transferaiqueue 清理处理完成"
+    ],
+    [
+     46.15384615384615,
+     "正在清理数据表 downloadfailure ..."
+    ],
+    [
+     53.84615384615385,
+     "数据表 downloadfailure 清理处理完成"
+    ],
+    [
+     53.84615384615385,
+     "正在清理数据表 subscribehistory ..."
+    ],
+    [
+     61.53846153846154,
+     "数据表 subscribehistory 清理处理完成"
+    ],
+    [
+     61.53846153846154,
+     "正在清理数据表 subscribeactivity_orphans ..."
+    ],
+    [
+     69.23076923076923,
+     "数据表 subscribeactivity_orphans 清理处理完成"
+    ],
+    [
+     69.23076923076923,
+     "正在清理数据表 subscriptionsearchtask ..."
+    ],
+    [
+     76.92307692307693,
+     "数据表 subscriptionsearchtask 清理处理完成"
+    ],
+    [
+     76.92307692307693,
+     "正在清理数据表 subscriptionsearchbatch ..."
+    ],
+    [
+     84.61538461538461,
+     "数据表 subscriptionsearchbatch 清理处理完成"
+    ],
+    [
+     84.61538461538461,
+     "正在清理数据表 outbox_completed ..."
+    ],
+    [
+     92.3076923076923,
+     "数据表 outbox_completed 清理处理完成"
+    ],
+    [
+     92.3076923076923,
+     "正在清理数据表 outbox_dead ..."
+    ],
+    [
+     100.0,
+     "数据表 outbox_dead 清理处理完成"
+    ]
+   ],
+   "report": {
+    "batch_size": 2,
+    "enabled": true,
+    "started_at": "2026-12-22 03:30:00",
+    "tables": {
+     "downloadfailure": {
+      "batches": 0,
+      "cutoff": "2026-12-15 03:30:00",
+      "deleted": 0,
+      "retention_days": 7
+     },
+     "downloadfiles": {
+      "batches": 3,
+      "cutoff": "follow-parent-history",
+      "deleted": 5,
+      "retention_days": 180
+     },
+     "downloadhistory": {
+      "batches": 2,
+      "cutoff": "2026-06-25",
+      "deleted": 3,
+      "retention_days": 180
+     },
+     "message": {
+      "batches": 4,
+      "cutoff": "2026-09-23",
+      "deleted": 7,
+      "retention_days": 90
+     },
+     "outbox_completed": {
+      "batches": 0,
+      "cutoff": "2026-11-21T19:30:00.250000+00:00",
+      "deleted": 0,
+      "retention_days": 30
+     },
+     "outbox_dead": {
+      "batches": 0,
+      "cutoff": "2026-09-22T19:30:00.250000+00:00",
+      "deleted": 0,
+      "retention_days": 90
+     },
+     "siteuserdata": {
+      "batches": 0,
+      "cutoff": "2026-06-25",
+      "deleted": 0,
+      "retention_days": 180
+     },
+     "subscribeactivity_orphans": {
+      "batches": 2,
+      "cutoff": "unowned",
+      "deleted": 4,
+      "retention_days": 0
+     },
+     "subscribehistory": {
+      "batches": 2,
+      "cutoff": "2023-12-23 03:30:00",
+      "deleted": 3,
+      "retention_days": 1095
+     },
+     "subscriptionsearchbatch": {
+      "batches": 0,
+      "cutoff": "2026-11-21T19:30:00.250000+00:00",
+      "deleted": 0,
+      "retention_days": 30
+     },
+     "subscriptionsearchtask": {
+      "batches": 0,
+      "cutoff": "2026-11-21T19:30:00.250000+00:00",
+      "deleted": 0,
+      "retention_days": 30
+     },
+     "transferaiqueue": {
+      "batches": 0,
+      "cutoff": "follow-parent-history",
+      "deleted": 0,
+      "retention_days": 1095
+     },
+     "transferhistory": {
+      "batches": 0,
+      "cutoff": "2023-12-23",
+      "deleted": 0,
+      "retention_days": 1095
+     }
+    },
+    "total_deleted": 22
+   },
+   "seed": "many"
+  },
+  {
+   "after": [],
+   "batch_size": 3,
+   "days": {
+    "download_failure": 7,
+    "download_history": 180,
+    "message": 90,
+    "outbox_completed": 30,
+    "outbox_dead": 90,
+    "site_userdata": 180,
+    "subscribe_history": 1095,
+    "transfer_history": 1095
+   },
+   "enabled": true,
+   "left": {
+    "downloadfailure": [],
+    "downloadfiles": [],
+    "downloadhistory": [],
+    "downloadpending": [],
+    "message": [
+     8
+    ],
+    "outboxmessage": [],
+    "siteuserdata": [],
+    "subscribe": [],
+    "subscribeactivity": [],
+    "subscribehistory": [],
+    "subscriptionsearchbatch": [],
+    "subscriptionsearchtask": [],
+    "transferaiqueue": [],
+    "transferhistory": [],
+    "transferpending": []
+   },
+   "name": "每批 3",
+   "now": "2026-12-22T03:30:00.250000",
+   "progress": [
+    [
+     0,
+     "开始清理数据表 ..."
+    ],
+    [
+     0.0,
+     "正在清理数据表 message ..."
+    ],
+    [
+     7.6923076923076925,
+     "数据表 message 清理处理完成"
+    ],
+    [
+     7.6923076923076925,
+     "正在清理数据表 downloadhistory ..."
+    ],
+    [
+     15.384615384615385,
+     "数据表 downloadhistory 清理处理完成"
+    ],
+    [
+     15.384615384615385,
+     "正在清理数据表 downloadfiles ..."
+    ],
+    [
+     23.076923076923077,
+     "数据表 downloadfiles 清理处理完成"
+    ],
+    [
+     23.076923076923077,
+     "正在清理数据表 siteuserdata ..."
+    ],
+    [
+     30.76923076923077,
+     "数据表 siteuserdata 清理处理完成"
+    ],
+    [
+     30.76923076923077,
+     "正在清理数据表 transferhistory ..."
+    ],
+    [
+     38.46153846153847,
+     "数据表 transferhistory 清理处理完成"
+    ],
+    [
+     38.46153846153847,
+     "正在清理数据表 transferaiqueue ..."
+    ],
+    [
+     46.15384615384615,
+     "数据表 transferaiqueue 清理处理完成"
+    ],
+    [
+     46.15384615384615,
+     "正在清理数据表 downloadfailure ..."
+    ],
+    [
+     53.84615384615385,
+     "数据表 downloadfailure 清理处理完成"
+    ],
+    [
+     53.84615384615385,
+     "正在清理数据表 subscribehistory ..."
+    ],
+    [
+     61.53846153846154,
+     "数据表 subscribehistory 清理处理完成"
+    ],
+    [
+     61.53846153846154,
+     "正在清理数据表 subscribeactivity_orphans ..."
+    ],
+    [
+     69.23076923076923,
+     "数据表 subscribeactivity_orphans 清理处理完成"
+    ],
+    [
+     69.23076923076923,
+     "正在清理数据表 subscriptionsearchtask ..."
+    ],
+    [
+     76.92307692307693,
+     "数据表 subscriptionsearchtask 清理处理完成"
+    ],
+    [
+     76.92307692307693,
+     "正在清理数据表 subscriptionsearchbatch ..."
+    ],
+    [
+     84.61538461538461,
+     "数据表 subscriptionsearchbatch 清理处理完成"
+    ],
+    [
+     84.61538461538461,
+     "正在清理数据表 outbox_completed ..."
+    ],
+    [
+     92.3076923076923,
+     "数据表 outbox_completed 清理处理完成"
+    ],
+    [
+     92.3076923076923,
+     "正在清理数据表 outbox_dead ..."
+    ],
+    [
+     100.0,
+     "数据表 outbox_dead 清理处理完成"
+    ]
+   ],
+   "report": {
+    "batch_size": 3,
+    "enabled": true,
+    "started_at": "2026-12-22 03:30:00",
+    "tables": {
+     "downloadfailure": {
+      "batches": 0,
+      "cutoff": "2026-12-15 03:30:00",
+      "deleted": 0,
+      "retention_days": 7
+     },
+     "downloadfiles": {
+      "batches": 2,
+      "cutoff": "follow-parent-history",
+      "deleted": 5,
+      "retention_days": 180
+     },
+     "downloadhistory": {
+      "batches": 1,
+      "cutoff": "2026-06-25",
+      "deleted": 3,
+      "retention_days": 180
+     },
+     "message": {
+      "batches": 3,
+      "cutoff": "2026-09-23",
+      "deleted": 7,
+      "retention_days": 90
+     },
+     "outbox_completed": {
+      "batches": 0,
+      "cutoff": "2026-11-21T19:30:00.250000+00:00",
+      "deleted": 0,
+      "retention_days": 30
+     },
+     "outbox_dead": {
+      "batches": 0,
+      "cutoff": "2026-09-22T19:30:00.250000+00:00",
+      "deleted": 0,
+      "retention_days": 90
+     },
+     "siteuserdata": {
+      "batches": 0,
+      "cutoff": "2026-06-25",
+      "deleted": 0,
+      "retention_days": 180
+     },
+     "subscribeactivity_orphans": {
+      "batches": 2,
+      "cutoff": "unowned",
+      "deleted": 4,
+      "retention_days": 0
+     },
+     "subscribehistory": {
+      "batches": 1,
+      "cutoff": "2023-12-23 03:30:00",
+      "deleted": 3,
+      "retention_days": 1095
+     },
+     "subscriptionsearchbatch": {
+      "batches": 0,
+      "cutoff": "2026-11-21T19:30:00.250000+00:00",
+      "deleted": 0,
+      "retention_days": 30
+     },
+     "subscriptionsearchtask": {
+      "batches": 0,
+      "cutoff": "2026-11-21T19:30:00.250000+00:00",
+      "deleted": 0,
+      "retention_days": 30
+     },
+     "transferaiqueue": {
+      "batches": 0,
+      "cutoff": "follow-parent-history",
+      "deleted": 0,
+      "retention_days": 1095
+     },
+     "transferhistory": {
+      "batches": 0,
+      "cutoff": "2023-12-23",
+      "deleted": 0,
+      "retention_days": 1095
+     }
+    },
+    "total_deleted": 22
+   },
+   "seed": "many"
+  },
+  {
+   "after": [],
+   "batch_size": 7,
+   "days": {
+    "download_failure": 7,
+    "download_history": 180,
+    "message": 90,
+    "outbox_completed": 30,
+    "outbox_dead": 90,
+    "site_userdata": 180,
+    "subscribe_history": 1095,
+    "transfer_history": 1095
+   },
+   "enabled": true,
+   "left": {
+    "downloadfailure": [],
+    "downloadfiles": [],
+    "downloadhistory": [],
+    "downloadpending": [],
+    "message": [
+     8
+    ],
+    "outboxmessage": [],
+    "siteuserdata": [],
+    "subscribe": [],
+    "subscribeactivity": [],
+    "subscribehistory": [],
+    "subscriptionsearchbatch": [],
+    "subscriptionsearchtask": [],
+    "transferaiqueue": [],
+    "transferhistory": [],
+    "transferpending": []
+   },
+   "name": "每批 7",
+   "now": "2026-12-22T03:30:00.250000",
+   "progress": [
+    [
+     0,
+     "开始清理数据表 ..."
+    ],
+    [
+     0.0,
+     "正在清理数据表 message ..."
+    ],
+    [
+     7.6923076923076925,
+     "数据表 message 清理处理完成"
+    ],
+    [
+     7.6923076923076925,
+     "正在清理数据表 downloadhistory ..."
+    ],
+    [
+     15.384615384615385,
+     "数据表 downloadhistory 清理处理完成"
+    ],
+    [
+     15.384615384615385,
+     "正在清理数据表 downloadfiles ..."
+    ],
+    [
+     23.076923076923077,
+     "数据表 downloadfiles 清理处理完成"
+    ],
+    [
+     23.076923076923077,
+     "正在清理数据表 siteuserdata ..."
+    ],
+    [
+     30.76923076923077,
+     "数据表 siteuserdata 清理处理完成"
+    ],
+    [
+     30.76923076923077,
+     "正在清理数据表 transferhistory ..."
+    ],
+    [
+     38.46153846153847,
+     "数据表 transferhistory 清理处理完成"
+    ],
+    [
+     38.46153846153847,
+     "正在清理数据表 transferaiqueue ..."
+    ],
+    [
+     46.15384615384615,
+     "数据表 transferaiqueue 清理处理完成"
+    ],
+    [
+     46.15384615384615,
+     "正在清理数据表 downloadfailure ..."
+    ],
+    [
+     53.84615384615385,
+     "数据表 downloadfailure 清理处理完成"
+    ],
+    [
+     53.84615384615385,
+     "正在清理数据表 subscribehistory ..."
+    ],
+    [
+     61.53846153846154,
+     "数据表 subscribehistory 清理处理完成"
+    ],
+    [
+     61.53846153846154,
+     "正在清理数据表 subscribeactivity_orphans ..."
+    ],
+    [
+     69.23076923076923,
+     "数据表 subscribeactivity_orphans 清理处理完成"
+    ],
+    [
+     69.23076923076923,
+     "正在清理数据表 subscriptionsearchtask ..."
+    ],
+    [
+     76.92307692307693,
+     "数据表 subscriptionsearchtask 清理处理完成"
+    ],
+    [
+     76.92307692307693,
+     "正在清理数据表 subscriptionsearchbatch ..."
+    ],
+    [
+     84.61538461538461,
+     "数据表 subscriptionsearchbatch 清理处理完成"
+    ],
+    [
+     84.61538461538461,
+     "正在清理数据表 outbox_completed ..."
+    ],
+    [
+     92.3076923076923,
+     "数据表 outbox_completed 清理处理完成"
+    ],
+    [
+     92.3076923076923,
+     "正在清理数据表 outbox_dead ..."
+    ],
+    [
+     100.0,
+     "数据表 outbox_dead 清理处理完成"
+    ]
+   ],
+   "report": {
+    "batch_size": 7,
+    "enabled": true,
+    "started_at": "2026-12-22 03:30:00",
+    "tables": {
+     "downloadfailure": {
+      "batches": 0,
+      "cutoff": "2026-12-15 03:30:00",
+      "deleted": 0,
+      "retention_days": 7
+     },
+     "downloadfiles": {
+      "batches": 1,
+      "cutoff": "follow-parent-history",
+      "deleted": 5,
+      "retention_days": 180
+     },
+     "downloadhistory": {
+      "batches": 1,
+      "cutoff": "2026-06-25",
+      "deleted": 3,
+      "retention_days": 180
+     },
+     "message": {
+      "batches": 1,
+      "cutoff": "2026-09-23",
+      "deleted": 7,
+      "retention_days": 90
+     },
+     "outbox_completed": {
+      "batches": 0,
+      "cutoff": "2026-11-21T19:30:00.250000+00:00",
+      "deleted": 0,
+      "retention_days": 30
+     },
+     "outbox_dead": {
+      "batches": 0,
+      "cutoff": "2026-09-22T19:30:00.250000+00:00",
+      "deleted": 0,
+      "retention_days": 90
+     },
+     "siteuserdata": {
+      "batches": 0,
+      "cutoff": "2026-06-25",
+      "deleted": 0,
+      "retention_days": 180
+     },
+     "subscribeactivity_orphans": {
+      "batches": 1,
+      "cutoff": "unowned",
+      "deleted": 4,
+      "retention_days": 0
+     },
+     "subscribehistory": {
+      "batches": 1,
+      "cutoff": "2023-12-23 03:30:00",
+      "deleted": 3,
+      "retention_days": 1095
+     },
+     "subscriptionsearchbatch": {
+      "batches": 0,
+      "cutoff": "2026-11-21T19:30:00.250000+00:00",
+      "deleted": 0,
+      "retention_days": 30
+     },
+     "subscriptionsearchtask": {
+      "batches": 0,
+      "cutoff": "2026-11-21T19:30:00.250000+00:00",
+      "deleted": 0,
+      "retention_days": 30
+     },
+     "transferaiqueue": {
+      "batches": 0,
+      "cutoff": "follow-parent-history",
+      "deleted": 0,
+      "retention_days": 1095
+     },
+     "transferhistory": {
+      "batches": 0,
+      "cutoff": "2023-12-23",
+      "deleted": 0,
+      "retention_days": 1095
+     }
+    },
+    "total_deleted": 22
+   },
+   "seed": "many"
+  },
+  {
+   "after": [],
+   "batch_size": 0,
+   "days": {
+    "download_failure": 7,
+    "download_history": 180,
+    "message": 90,
+    "outbox_completed": 30,
+    "outbox_dead": 90,
+    "site_userdata": 180,
+    "subscribe_history": 1095,
+    "transfer_history": 1095
+   },
+   "enabled": true,
+   "left": {
+    "downloadfailure": [],
+    "downloadfiles": [],
+    "downloadhistory": [],
+    "downloadpending": [],
+    "message": [
+     8
+    ],
+    "outboxmessage": [],
+    "siteuserdata": [],
+    "subscribe": [],
+    "subscribeactivity": [],
+    "subscribehistory": [],
+    "subscriptionsearchbatch": [],
+    "subscriptionsearchtask": [],
+    "transferaiqueue": [],
+    "transferhistory": [],
+    "transferpending": []
+   },
+   "name": "每批 0",
+   "now": "2026-12-22T03:30:00.250000",
+   "progress": [
+    [
+     0,
+     "开始清理数据表 ..."
+    ],
+    [
+     0.0,
+     "正在清理数据表 message ..."
+    ],
+    [
+     7.6923076923076925,
+     "数据表 message 清理处理完成"
+    ],
+    [
+     7.6923076923076925,
+     "正在清理数据表 downloadhistory ..."
+    ],
+    [
+     15.384615384615385,
+     "数据表 downloadhistory 清理处理完成"
+    ],
+    [
+     15.384615384615385,
+     "正在清理数据表 downloadfiles ..."
+    ],
+    [
+     23.076923076923077,
+     "数据表 downloadfiles 清理处理完成"
+    ],
+    [
+     23.076923076923077,
+     "正在清理数据表 siteuserdata ..."
+    ],
+    [
+     30.76923076923077,
+     "数据表 siteuserdata 清理处理完成"
+    ],
+    [
+     30.76923076923077,
+     "正在清理数据表 transferhistory ..."
+    ],
+    [
+     38.46153846153847,
+     "数据表 transferhistory 清理处理完成"
+    ],
+    [
+     38.46153846153847,
+     "正在清理数据表 transferaiqueue ..."
+    ],
+    [
+     46.15384615384615,
+     "数据表 transferaiqueue 清理处理完成"
+    ],
+    [
+     46.15384615384615,
+     "正在清理数据表 downloadfailure ..."
+    ],
+    [
+     53.84615384615385,
+     "数据表 downloadfailure 清理处理完成"
+    ],
+    [
+     53.84615384615385,
+     "正在清理数据表 subscribehistory ..."
+    ],
+    [
+     61.53846153846154,
+     "数据表 subscribehistory 清理处理完成"
+    ],
+    [
+     61.53846153846154,
+     "正在清理数据表 subscribeactivity_orphans ..."
+    ],
+    [
+     69.23076923076923,
+     "数据表 subscribeactivity_orphans 清理处理完成"
+    ],
+    [
+     69.23076923076923,
+     "正在清理数据表 subscriptionsearchtask ..."
+    ],
+    [
+     76.92307692307693,
+     "数据表 subscriptionsearchtask 清理处理完成"
+    ],
+    [
+     76.92307692307693,
+     "正在清理数据表 subscriptionsearchbatch ..."
+    ],
+    [
+     84.61538461538461,
+     "数据表 subscriptionsearchbatch 清理处理完成"
+    ],
+    [
+     84.61538461538461,
+     "正在清理数据表 outbox_completed ..."
+    ],
+    [
+     92.3076923076923,
+     "数据表 outbox_completed 清理处理完成"
+    ],
+    [
+     92.3076923076923,
+     "正在清理数据表 outbox_dead ..."
+    ],
+    [
+     100.0,
+     "数据表 outbox_dead 清理处理完成"
+    ]
+   ],
+   "report": {
+    "batch_size": 500,
+    "enabled": true,
+    "started_at": "2026-12-22 03:30:00",
+    "tables": {
+     "downloadfailure": {
+      "batches": 0,
+      "cutoff": "2026-12-15 03:30:00",
+      "deleted": 0,
+      "retention_days": 7
+     },
+     "downloadfiles": {
+      "batches": 1,
+      "cutoff": "follow-parent-history",
+      "deleted": 5,
+      "retention_days": 180
+     },
+     "downloadhistory": {
+      "batches": 1,
+      "cutoff": "2026-06-25",
+      "deleted": 3,
+      "retention_days": 180
+     },
+     "message": {
+      "batches": 1,
+      "cutoff": "2026-09-23",
+      "deleted": 7,
+      "retention_days": 90
+     },
+     "outbox_completed": {
+      "batches": 0,
+      "cutoff": "2026-11-21T19:30:00.250000+00:00",
+      "deleted": 0,
+      "retention_days": 30
+     },
+     "outbox_dead": {
+      "batches": 0,
+      "cutoff": "2026-09-22T19:30:00.250000+00:00",
+      "deleted": 0,
+      "retention_days": 90
+     },
+     "siteuserdata": {
+      "batches": 0,
+      "cutoff": "2026-06-25",
+      "deleted": 0,
+      "retention_days": 180
+     },
+     "subscribeactivity_orphans": {
+      "batches": 1,
+      "cutoff": "unowned",
+      "deleted": 4,
+      "retention_days": 0
+     },
+     "subscribehistory": {
+      "batches": 1,
+      "cutoff": "2023-12-23 03:30:00",
+      "deleted": 3,
+      "retention_days": 1095
+     },
+     "subscriptionsearchbatch": {
+      "batches": 0,
+      "cutoff": "2026-11-21T19:30:00.250000+00:00",
+      "deleted": 0,
+      "retention_days": 30
+     },
+     "subscriptionsearchtask": {
+      "batches": 0,
+      "cutoff": "2026-11-21T19:30:00.250000+00:00",
+      "deleted": 0,
+      "retention_days": 30
+     },
+     "transferaiqueue": {
+      "batches": 0,
+      "cutoff": "follow-parent-history",
+      "deleted": 0,
+      "retention_days": 1095
+     },
+     "transferhistory": {
+      "batches": 0,
+      "cutoff": "2023-12-23",
+      "deleted": 0,
+      "retention_days": 1095
+     }
+    },
+    "total_deleted": 22
+   },
+   "seed": "many"
+  },
+  {
+   "after": [],
+   "batch_size": -5,
+   "days": {
+    "download_failure": 7,
+    "download_history": 180,
+    "message": 90,
+    "outbox_completed": 30,
+    "outbox_dead": 90,
+    "site_userdata": 180,
+    "subscribe_history": 1095,
+    "transfer_history": 1095
+   },
+   "enabled": true,
+   "left": {
+    "downloadfailure": [],
+    "downloadfiles": [],
+    "downloadhistory": [],
+    "downloadpending": [],
+    "message": [
+     8
+    ],
+    "outboxmessage": [],
+    "siteuserdata": [],
+    "subscribe": [],
+    "subscribeactivity": [],
+    "subscribehistory": [],
+    "subscriptionsearchbatch": [],
+    "subscriptionsearchtask": [],
+    "transferaiqueue": [],
+    "transferhistory": [],
+    "transferpending": []
+   },
+   "name": "每批 -5",
+   "now": "2026-12-22T03:30:00.250000",
+   "progress": [
+    [
+     0,
+     "开始清理数据表 ..."
+    ],
+    [
+     0.0,
+     "正在清理数据表 message ..."
+    ],
+    [
+     7.6923076923076925,
+     "数据表 message 清理处理完成"
+    ],
+    [
+     7.6923076923076925,
+     "正在清理数据表 downloadhistory ..."
+    ],
+    [
+     15.384615384615385,
+     "数据表 downloadhistory 清理处理完成"
+    ],
+    [
+     15.384615384615385,
+     "正在清理数据表 downloadfiles ..."
+    ],
+    [
+     23.076923076923077,
+     "数据表 downloadfiles 清理处理完成"
+    ],
+    [
+     23.076923076923077,
+     "正在清理数据表 siteuserdata ..."
+    ],
+    [
+     30.76923076923077,
+     "数据表 siteuserdata 清理处理完成"
+    ],
+    [
+     30.76923076923077,
+     "正在清理数据表 transferhistory ..."
+    ],
+    [
+     38.46153846153847,
+     "数据表 transferhistory 清理处理完成"
+    ],
+    [
+     38.46153846153847,
+     "正在清理数据表 transferaiqueue ..."
+    ],
+    [
+     46.15384615384615,
+     "数据表 transferaiqueue 清理处理完成"
+    ],
+    [
+     46.15384615384615,
+     "正在清理数据表 downloadfailure ..."
+    ],
+    [
+     53.84615384615385,
+     "数据表 downloadfailure 清理处理完成"
+    ],
+    [
+     53.84615384615385,
+     "正在清理数据表 subscribehistory ..."
+    ],
+    [
+     61.53846153846154,
+     "数据表 subscribehistory 清理处理完成"
+    ],
+    [
+     61.53846153846154,
+     "正在清理数据表 subscribeactivity_orphans ..."
+    ],
+    [
+     69.23076923076923,
+     "数据表 subscribeactivity_orphans 清理处理完成"
+    ],
+    [
+     69.23076923076923,
+     "正在清理数据表 subscriptionsearchtask ..."
+    ],
+    [
+     76.92307692307693,
+     "数据表 subscriptionsearchtask 清理处理完成"
+    ],
+    [
+     76.92307692307693,
+     "正在清理数据表 subscriptionsearchbatch ..."
+    ],
+    [
+     84.61538461538461,
+     "数据表 subscriptionsearchbatch 清理处理完成"
+    ],
+    [
+     84.61538461538461,
+     "正在清理数据表 outbox_completed ..."
+    ],
+    [
+     92.3076923076923,
+     "数据表 outbox_completed 清理处理完成"
+    ],
+    [
+     92.3076923076923,
+     "正在清理数据表 outbox_dead ..."
+    ],
+    [
+     100.0,
+     "数据表 outbox_dead 清理处理完成"
+    ]
+   ],
+   "report": {
+    "batch_size": 500,
+    "enabled": true,
+    "started_at": "2026-12-22 03:30:00",
+    "tables": {
+     "downloadfailure": {
+      "batches": 0,
+      "cutoff": "2026-12-15 03:30:00",
+      "deleted": 0,
+      "retention_days": 7
+     },
+     "downloadfiles": {
+      "batches": 1,
+      "cutoff": "follow-parent-history",
+      "deleted": 5,
+      "retention_days": 180
+     },
+     "downloadhistory": {
+      "batches": 1,
+      "cutoff": "2026-06-25",
+      "deleted": 3,
+      "retention_days": 180
+     },
+     "message": {
+      "batches": 1,
+      "cutoff": "2026-09-23",
+      "deleted": 7,
+      "retention_days": 90
+     },
+     "outbox_completed": {
+      "batches": 0,
+      "cutoff": "2026-11-21T19:30:00.250000+00:00",
+      "deleted": 0,
+      "retention_days": 30
+     },
+     "outbox_dead": {
+      "batches": 0,
+      "cutoff": "2026-09-22T19:30:00.250000+00:00",
+      "deleted": 0,
+      "retention_days": 90
+     },
+     "siteuserdata": {
+      "batches": 0,
+      "cutoff": "2026-06-25",
+      "deleted": 0,
+      "retention_days": 180
+     },
+     "subscribeactivity_orphans": {
+      "batches": 1,
+      "cutoff": "unowned",
+      "deleted": 4,
+      "retention_days": 0
+     },
+     "subscribehistory": {
+      "batches": 1,
+      "cutoff": "2023-12-23 03:30:00",
+      "deleted": 3,
+      "retention_days": 1095
+     },
+     "subscriptionsearchbatch": {
+      "batches": 0,
+      "cutoff": "2026-11-21T19:30:00.250000+00:00",
+      "deleted": 0,
+      "retention_days": 30
+     },
+     "subscriptionsearchtask": {
+      "batches": 0,
+      "cutoff": "2026-11-21T19:30:00.250000+00:00",
+      "deleted": 0,
+      "retention_days": 30
+     },
+     "transferaiqueue": {
+      "batches": 0,
+      "cutoff": "follow-parent-history",
+      "deleted": 0,
+      "retention_days": 1095
+     },
+     "transferhistory": {
+      "batches": 0,
+      "cutoff": "2023-12-23",
+      "deleted": 0,
+      "retention_days": 1095
+     }
+    },
+    "total_deleted": 22
+   },
+   "seed": "many"
+  },
+  {
+   "after": [
+    "DROP TRIGGER mp94_refuse ON message",
+    "DROP FUNCTION mp94_refuse()"
+   ],
+   "batch_size": 1,
+   "days": {
+    "download_failure": 7,
+    "download_history": 180,
+    "message": 90,
+    "outbox_completed": 30,
+    "outbox_dead": 90,
+    "site_userdata": 180,
+    "subscribe_history": 1095,
+    "transfer_history": 1095
+   },
+   "enabled": true,
+   "error": "partial",
+   "left": {
+    "downloadfailure": [],
+    "downloadfiles": [],
+    "downloadhistory": [],
+    "downloadpending": [],
+    "message": [
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "outboxmessage": [],
+    "siteuserdata": [],
+    "subscribe": [],
+    "subscribeactivity": [],
+    "subscribehistory": [],
+    "subscriptionsearchbatch": [],
+    "subscriptionsearchtask": [],
+    "transferaiqueue": [],
+    "transferhistory": [],
+    "transferpending": []
+   },
+   "name": "一张表失败不影响其他表",
+   "now": "2026-12-22T03:30:00.250000",
+   "progress": [
+    [
+     0,
+     "开始清理数据表 ..."
+    ],
+    [
+     0.0,
+     "正在清理数据表 message ..."
+    ],
+    [
+     7.6923076923076925,
+     "数据表 message 清理处理完成"
+    ],
+    [
+     7.6923076923076925,
+     "正在清理数据表 downloadhistory ..."
+    ],
+    [
+     15.384615384615385,
+     "数据表 downloadhistory 清理处理完成"
+    ],
+    [
+     15.384615384615385,
+     "正在清理数据表 downloadfiles ..."
+    ],
+    [
+     23.076923076923077,
+     "数据表 downloadfiles 清理处理完成"
+    ],
+    [
+     23.076923076923077,
+     "正在清理数据表 siteuserdata ..."
+    ],
+    [
+     30.76923076923077,
+     "数据表 siteuserdata 清理处理完成"
+    ],
+    [
+     30.76923076923077,
+     "正在清理数据表 transferhistory ..."
+    ],
+    [
+     38.46153846153847,
+     "数据表 transferhistory 清理处理完成"
+    ],
+    [
+     38.46153846153847,
+     "正在清理数据表 transferaiqueue ..."
+    ],
+    [
+     46.15384615384615,
+     "数据表 transferaiqueue 清理处理完成"
+    ],
+    [
+     46.15384615384615,
+     "正在清理数据表 downloadfailure ..."
+    ],
+    [
+     53.84615384615385,
+     "数据表 downloadfailure 清理处理完成"
+    ],
+    [
+     53.84615384615385,
+     "正在清理数据表 subscribehistory ..."
+    ],
+    [
+     61.53846153846154,
+     "数据表 subscribehistory 清理处理完成"
+    ],
+    [
+     61.53846153846154,
+     "正在清理数据表 subscribeactivity_orphans ..."
+    ],
+    [
+     69.23076923076923,
+     "数据表 subscribeactivity_orphans 清理处理完成"
+    ],
+    [
+     69.23076923076923,
+     "正在清理数据表 subscriptionsearchtask ..."
+    ],
+    [
+     76.92307692307693,
+     "数据表 subscriptionsearchtask 清理处理完成"
+    ],
+    [
+     76.92307692307693,
+     "正在清理数据表 subscriptionsearchbatch ..."
+    ],
+    [
+     84.61538461538461,
+     "数据表 subscriptionsearchbatch 清理处理完成"
+    ],
+    [
+     84.61538461538461,
+     "正在清理数据表 outbox_completed ..."
+    ],
+    [
+     92.3076923076923,
+     "数据表 outbox_completed 清理处理完成"
+    ],
+    [
+     92.3076923076923,
+     "正在清理数据表 outbox_dead ..."
+    ],
+    [
+     100.0,
+     "数据表 outbox_dead 清理处理完成"
+    ]
+   ],
+   "report": {
+    "batch_size": 1,
+    "enabled": true,
+    "errors": [
+     "message"
+    ],
+    "started_at": "2026-12-22 03:30:00",
+    "tables": {
+     "downloadfailure": {
+      "batches": 0,
+      "cutoff": "2026-12-15 03:30:00",
+      "deleted": 0,
+      "retention_days": 7
+     },
+     "downloadfiles": {
+      "batches": 5,
+      "cutoff": "follow-parent-history",
+      "deleted": 5,
+      "retention_days": 180
+     },
+     "downloadhistory": {
+      "batches": 3,
+      "cutoff": "2026-06-25",
+      "deleted": 3,
+      "retention_days": 180
+     },
+     "message": {
+      "batches": 0,
+      "cutoff": "2026-09-23",
+      "deleted": 0,
+      "error": "<error>",
+      "retention_days": 90
+     },
+     "outbox_completed": {
+      "batches": 0,
+      "cutoff": "2026-11-21T19:30:00.250000+00:00",
+      "deleted": 0,
+      "retention_days": 30
+     },
+     "outbox_dead": {
+      "batches": 0,
+      "cutoff": "2026-09-22T19:30:00.250000+00:00",
+      "deleted": 0,
+      "retention_days": 90
+     },
+     "siteuserdata": {
+      "batches": 0,
+      "cutoff": "2026-06-25",
+      "deleted": 0,
+      "retention_days": 180
+     },
+     "subscribeactivity_orphans": {
+      "batches": 4,
+      "cutoff": "unowned",
+      "deleted": 4,
+      "retention_days": 0
+     },
+     "subscribehistory": {
+      "batches": 3,
+      "cutoff": "2023-12-23 03:30:00",
+      "deleted": 3,
+      "retention_days": 1095
+     },
+     "subscriptionsearchbatch": {
+      "batches": 0,
+      "cutoff": "2026-11-21T19:30:00.250000+00:00",
+      "deleted": 0,
+      "retention_days": 30
+     },
+     "subscriptionsearchtask": {
+      "batches": 0,
+      "cutoff": "2026-11-21T19:30:00.250000+00:00",
+      "deleted": 0,
+      "retention_days": 30
+     },
+     "transferaiqueue": {
+      "batches": 0,
+      "cutoff": "follow-parent-history",
+      "deleted": 0,
+      "retention_days": 1095
+     },
+     "transferhistory": {
+      "batches": 0,
+      "cutoff": "2023-12-23",
+      "deleted": 0,
+      "retention_days": 1095
+     }
+    },
+    "total_deleted": 15
+   },
+   "seed": "broken"
+  },
+  {
+   "after": [],
+   "batch_size": null,
+   "days": {
+    "download_failure": 7,
+    "download_history": 180,
+    "message": 90,
+    "outbox_completed": 30,
+    "outbox_dead": 90,
+    "site_userdata": 180,
+    "subscribe_history": 1095,
+    "transfer_history": 1095
+   },
+   "enabled": true,
+   "left": {
+    "downloadfailure": [],
+    "downloadfiles": [],
+    "downloadhistory": [],
+    "downloadpending": [],
+    "message": [],
+    "outboxmessage": [],
+    "siteuserdata": [],
+    "subscribe": [],
+    "subscribeactivity": [],
+    "subscribehistory": [],
+    "subscriptionsearchbatch": [],
+    "subscriptionsearchtask": [],
+    "transferaiqueue": [],
+    "transferhistory": [],
+    "transferpending": []
+   },
+   "name": "空表",
+   "now": "2026-12-22T03:30:00.250000",
+   "progress": [
+    [
+     0,
+     "开始清理数据表 ..."
+    ],
+    [
+     0.0,
+     "正在清理数据表 message ..."
+    ],
+    [
+     7.6923076923076925,
+     "数据表 message 清理处理完成"
+    ],
+    [
+     7.6923076923076925,
+     "正在清理数据表 downloadhistory ..."
+    ],
+    [
+     15.384615384615385,
+     "数据表 downloadhistory 清理处理完成"
+    ],
+    [
+     15.384615384615385,
+     "正在清理数据表 downloadfiles ..."
+    ],
+    [
+     23.076923076923077,
+     "数据表 downloadfiles 清理处理完成"
+    ],
+    [
+     23.076923076923077,
+     "正在清理数据表 siteuserdata ..."
+    ],
+    [
+     30.76923076923077,
+     "数据表 siteuserdata 清理处理完成"
+    ],
+    [
+     30.76923076923077,
+     "正在清理数据表 transferhistory ..."
+    ],
+    [
+     38.46153846153847,
+     "数据表 transferhistory 清理处理完成"
+    ],
+    [
+     38.46153846153847,
+     "正在清理数据表 transferaiqueue ..."
+    ],
+    [
+     46.15384615384615,
+     "数据表 transferaiqueue 清理处理完成"
+    ],
+    [
+     46.15384615384615,
+     "正在清理数据表 downloadfailure ..."
+    ],
+    [
+     53.84615384615385,
+     "数据表 downloadfailure 清理处理完成"
+    ],
+    [
+     53.84615384615385,
+     "正在清理数据表 subscribehistory ..."
+    ],
+    [
+     61.53846153846154,
+     "数据表 subscribehistory 清理处理完成"
+    ],
+    [
+     61.53846153846154,
+     "正在清理数据表 subscribeactivity_orphans ..."
+    ],
+    [
+     69.23076923076923,
+     "数据表 subscribeactivity_orphans 清理处理完成"
+    ],
+    [
+     69.23076923076923,
+     "正在清理数据表 subscriptionsearchtask ..."
+    ],
+    [
+     76.92307692307693,
+     "数据表 subscriptionsearchtask 清理处理完成"
+    ],
+    [
+     76.92307692307693,
+     "正在清理数据表 subscriptionsearchbatch ..."
+    ],
+    [
+     84.61538461538461,
+     "数据表 subscriptionsearchbatch 清理处理完成"
+    ],
+    [
+     84.61538461538461,
+     "正在清理数据表 outbox_completed ..."
+    ],
+    [
+     92.3076923076923,
+     "数据表 outbox_completed 清理处理完成"
+    ],
+    [
+     92.3076923076923,
+     "正在清理数据表 outbox_dead ..."
+    ],
+    [
+     100.0,
+     "数据表 outbox_dead 清理处理完成"
+    ]
+   ],
+   "report": {
+    "batch_size": 500,
+    "enabled": true,
+    "started_at": "2026-12-22 03:30:00",
+    "tables": {
+     "downloadfailure": {
+      "batches": 0,
+      "cutoff": "2026-12-15 03:30:00",
+      "deleted": 0,
+      "retention_days": 7
+     },
+     "downloadfiles": {
+      "batches": 0,
+      "cutoff": "follow-parent-history",
+      "deleted": 0,
+      "retention_days": 180
+     },
+     "downloadhistory": {
+      "batches": 0,
+      "cutoff": "2026-06-25",
+      "deleted": 0,
+      "retention_days": 180
+     },
+     "message": {
+      "batches": 0,
+      "cutoff": "2026-09-23",
+      "deleted": 0,
+      "retention_days": 90
+     },
+     "outbox_completed": {
+      "batches": 0,
+      "cutoff": "2026-11-21T19:30:00.250000+00:00",
+      "deleted": 0,
+      "retention_days": 30
+     },
+     "outbox_dead": {
+      "batches": 0,
+      "cutoff": "2026-09-22T19:30:00.250000+00:00",
+      "deleted": 0,
+      "retention_days": 90
+     },
+     "siteuserdata": {
+      "batches": 0,
+      "cutoff": "2026-06-25",
+      "deleted": 0,
+      "retention_days": 180
+     },
+     "subscribeactivity_orphans": {
+      "batches": 0,
+      "cutoff": "unowned",
+      "deleted": 0,
+      "retention_days": 0
+     },
+     "subscribehistory": {
+      "batches": 0,
+      "cutoff": "2023-12-23 03:30:00",
+      "deleted": 0,
+      "retention_days": 1095
+     },
+     "subscriptionsearchbatch": {
+      "batches": 0,
+      "cutoff": "2026-11-21T19:30:00.250000+00:00",
+      "deleted": 0,
+      "retention_days": 30
+     },
+     "subscriptionsearchtask": {
+      "batches": 0,
+      "cutoff": "2026-11-21T19:30:00.250000+00:00",
+      "deleted": 0,
+      "retention_days": 30
+     },
+     "transferaiqueue": {
+      "batches": 0,
+      "cutoff": "follow-parent-history",
+      "deleted": 0,
+      "retention_days": 1095
+     },
+     "transferhistory": {
+      "batches": 0,
+      "cutoff": "2023-12-23",
+      "deleted": 0,
+      "retention_days": 1095
+     }
+    },
+    "total_deleted": 0
+   },
+   "seed": "empty"
+  },
+  {
+   "after": [],
+   "batch_size": null,
+   "days": {
+    "download_failure": 7,
+    "download_history": 180,
+    "message": 90,
+    "outbox_completed": 30,
+    "outbox_dead": 90,
+    "site_userdata": 180,
+    "subscribe_history": 1095,
+    "transfer_history": 1095
+   },
+   "enabled": true,
+   "left": {
+    "downloadfailure": [
+     5
+    ],
+    "downloadfiles": [
+     4,
+     5
+    ],
+    "downloadhistory": [
+     3,
+     4
+    ],
+    "downloadpending": [
+     1
+    ],
+    "message": [
+     5,
+     6,
+     8
+    ],
+    "outboxmessage": [
+     1,
+     2,
+     5,
+     6,
+     11
+    ],
+    "siteuserdata": [
+     3,
+     4
+    ],
+    "subscribe": [
+     1,
+     2
+    ],
+    "subscribeactivity": [
+     1,
+     2,
+     6,
+     7
+    ],
+    "subscribehistory": [
+     5,
+     7
+    ],
+    "subscriptionsearchbatch": [
+     1,
+     2,
+     3,
+     4,
+     9,
+     10,
+     11,
+     12,
+     13,
+     18
+    ],
+    "subscriptionsearchtask": [
+     1,
+     2,
+     3,
+     4,
+     9
+    ],
+    "transferaiqueue": [
+     3,
+     5
+    ],
+    "transferhistory": [
+     3,
+     4,
+     5,
+     7
+    ],
+    "transferpending": []
+   },
+   "name": "其他当前时刻",
+   "now": "2027-03-01T00:00:00",
+   "progress": [
+    [
+     0,
+     "开始清理数据表 ..."
+    ],
+    [
+     0.0,
+     "正在清理数据表 message ..."
+    ],
+    [
+     7.6923076923076925,
+     "数据表 message 清理处理完成"
+    ],
+    [
+     7.6923076923076925,
+     "正在清理数据表 downloadhistory ..."
+    ],
+    [
+     15.384615384615385,
+     "数据表 downloadhistory 清理处理完成"
+    ],
+    [
+     15.384615384615385,
+     "正在清理数据表 downloadfiles ..."
+    ],
+    [
+     23.076923076923077,
+     "数据表 downloadfiles 清理处理完成"
+    ],
+    [
+     23.076923076923077,
+     "正在清理数据表 siteuserdata ..."
+    ],
+    [
+     30.76923076923077,
+     "数据表 siteuserdata 清理处理完成"
+    ],
+    [
+     30.76923076923077,
+     "正在清理数据表 transferhistory ..."
+    ],
+    [
+     38.46153846153847,
+     "数据表 transferhistory 清理处理完成"
+    ],
+    [
+     38.46153846153847,
+     "正在清理数据表 transferaiqueue ..."
+    ],
+    [
+     46.15384615384615,
+     "数据表 transferaiqueue 清理处理完成"
+    ],
+    [
+     46.15384615384615,
+     "正在清理数据表 downloadfailure ..."
+    ],
+    [
+     53.84615384615385,
+     "数据表 downloadfailure 清理处理完成"
+    ],
+    [
+     53.84615384615385,
+     "正在清理数据表 subscribehistory ..."
+    ],
+    [
+     61.53846153846154,
+     "数据表 subscribehistory 清理处理完成"
+    ],
+    [
+     61.53846153846154,
+     "正在清理数据表 subscribeactivity_orphans ..."
+    ],
+    [
+     69.23076923076923,
+     "数据表 subscribeactivity_orphans 清理处理完成"
+    ],
+    [
+     69.23076923076923,
+     "正在清理数据表 subscriptionsearchtask ..."
+    ],
+    [
+     76.92307692307693,
+     "数据表 subscriptionsearchtask 清理处理完成"
+    ],
+    [
+     76.92307692307693,
+     "正在清理数据表 subscriptionsearchbatch ..."
+    ],
+    [
+     84.61538461538461,
+     "数据表 subscriptionsearchbatch 清理处理完成"
+    ],
+    [
+     84.61538461538461,
+     "正在清理数据表 outbox_completed ..."
+    ],
+    [
+     92.3076923076923,
+     "数据表 outbox_completed 清理处理完成"
+    ],
+    [
+     92.3076923076923,
+     "正在清理数据表 outbox_dead ..."
+    ],
+    [
+     100.0,
+     "数据表 outbox_dead 清理处理完成"
+    ]
+   ],
+   "report": {
+    "batch_size": 500,
+    "enabled": true,
+    "started_at": "2027-03-01 00:00:00",
+    "tables": {
+     "downloadfailure": {
+      "batches": 1,
+      "cutoff": "2027-02-22 00:00:00",
+      "deleted": 5,
+      "retention_days": 7
+     },
+     "downloadfiles": {
+      "batches": 1,
+      "cutoff": "follow-parent-history",
+      "deleted": 7,
+      "retention_days": 180
+     },
+     "downloadhistory": {
+      "batches": 1,
+      "cutoff": "2026-09-02",
+      "deleted": 4,
+      "retention_days": 180
+     },
+     "message": {
+      "batches": 1,
+      "cutoff": "2026-12-01",
+      "deleted": 5,
+      "retention_days": 90
+     },
+     "outbox_completed": {
+      "batches": 1,
+      "cutoff": "2027-01-29T16:00:00+00:00",
+      "deleted": 3,
+      "retention_days": 30
+     },
+     "outbox_dead": {
+      "batches": 1,
+      "cutoff": "2026-11-30T16:00:00+00:00",
+      "deleted": 3,
+      "retention_days": 90
+     },
+     "siteuserdata": {
+      "batches": 1,
+      "cutoff": "2026-09-02",
+      "deleted": 3,
+      "retention_days": 180
+     },
+     "subscribeactivity_orphans": {
+      "batches": 1,
+      "cutoff": "unowned",
+      "deleted": 2,
+      "retention_days": 0
+     },
+     "subscribehistory": {
+      "batches": 1,
+      "cutoff": "2024-03-01 00:00:00",
+      "deleted": 5,
+      "retention_days": 1095
+     },
+     "subscriptionsearchbatch": {
+      "batches": 1,
+      "cutoff": "2027-01-29T16:00:00+00:00",
+      "deleted": 10,
+      "retention_days": 30
+     },
+     "subscriptionsearchtask": {
+      "batches": 1,
+      "cutoff": "2027-01-29T16:00:00+00:00",
+      "deleted": 7,
+      "retention_days": 30
+     },
+     "transferaiqueue": {
+      "batches": 1,
+      "cutoff": "follow-parent-history",
+      "deleted": 4,
+      "retention_days": 1095
+     },
+     "transferhistory": {
+      "batches": 1,
+      "cutoff": "2024-03-01",
+      "deleted": 3,
+      "retention_days": 1095
+     }
+    },
+    "total_deleted": 61
+   },
+   "seed": "boundary"
+  }
+ ],
+ "seeds": {
+  "boundary": [
+   "INSERT INTO message (\"id\", \"title\", \"reg_time\") VALUES (1, '消息1', '2026-09-22 23:59:59')",
+   "INSERT INTO message (\"id\", \"title\", \"reg_time\") VALUES (2, '消息2', '2026-09-23')",
+   "INSERT INTO message (\"id\", \"title\", \"reg_time\") VALUES (3, '消息3', '2026-09-23 00:00:00')",
+   "INSERT INTO message (\"id\", \"title\", \"reg_time\") VALUES (4, '消息4', '2026-09-24 08:00:00')",
+   "INSERT INTO message (\"id\", \"title\", \"reg_time\") VALUES (5, '消息5', '2026-12-22 03:00:00')",
+   "INSERT INTO message (\"id\", \"title\", \"reg_time\") VALUES (6, '消息6', NULL)",
+   "INSERT INTO message (\"id\", \"title\", \"reg_time\") VALUES (7, '消息7', '')",
+   "INSERT INTO message (\"id\", \"title\", \"reg_time\") VALUES (8, '消息8', '昨天')",
+   "INSERT INTO downloadhistory (\"id\", \"path\", \"type\", \"title\", \"download_hash\", \"date\") VALUES (1, '/d', '电影', '片1', 'hash1', '2026-06-24 23:59:59')",
+   "INSERT INTO downloadhistory (\"id\", \"path\", \"type\", \"title\", \"download_hash\", \"date\") VALUES (2, '/d', '电影', '片2', 'hash2', '2026-06-25 00:00:00')",
+   "INSERT INTO downloadhistory (\"id\", \"path\", \"type\", \"title\", \"download_hash\", \"date\") VALUES (3, '/d', '电影', '片3', 'hash3', '2026-12-21 00:00:00')",
+   "INSERT INTO downloadhistory (\"id\", \"path\", \"type\", \"title\", \"download_hash\", \"date\") VALUES (4, '/d', '电影', '片4', 'hash4', NULL)",
+   "INSERT INTO downloadhistory (\"id\", \"path\", \"type\", \"title\", \"download_hash\", \"date\") VALUES (5, '/d', '电影', '片5', 'hash5', '')",
+   "INSERT INTO downloadhistory (\"id\", \"path\", \"type\", \"title\", \"download_hash\", \"date\") VALUES (6, '/d', '电影', '片6', NULL, '2026-06-01 00:00:00')",
+   "INSERT INTO downloadfiles (\"id\", \"downloader\", \"state\", \"download_hash\") VALUES (1, 'qb', 1, 'hash1')",
+   "INSERT INTO downloadfiles (\"id\", \"downloader\", \"state\", \"download_hash\") VALUES (2, 'qb', 1, 'hash1')",
+   "INSERT INTO downloadfiles (\"id\", \"downloader\", \"state\", \"download_hash\") VALUES (3, 'qb', 1, 'hash2')",
+   "INSERT INTO downloadfiles (\"id\", \"downloader\", \"state\", \"download_hash\") VALUES (4, 'qb', 1, 'hash3')",
+   "INSERT INTO downloadfiles (\"id\", \"downloader\", \"state\", \"download_hash\") VALUES (5, 'qb', 1, 'hash4')",
+   "INSERT INTO downloadfiles (\"id\", \"downloader\", \"state\", \"download_hash\") VALUES (6, 'qb', 1, 'hash5')",
+   "INSERT INTO downloadfiles (\"id\", \"downloader\", \"state\", \"download_hash\") VALUES (7, 'qb', 1, 'gone')",
+   "INSERT INTO downloadfiles (\"id\", \"downloader\", \"state\", \"download_hash\") VALUES (8, 'qb', 1, NULL)",
+   "INSERT INTO downloadfiles (\"id\", \"downloader\", \"state\", \"download_hash\") VALUES (9, 'qb', 1, 'HASH2')",
+   "INSERT INTO siteuserdata (\"id\", \"domain\", \"updated_day\") VALUES (1, 'a.test', '2026-06-24')",
+   "INSERT INTO siteuserdata (\"id\", \"domain\", \"updated_day\") VALUES (2, 'a.test', '2026-06-25')",
+   "INSERT INTO siteuserdata (\"id\", \"domain\", \"updated_day\") VALUES (3, 'a.test', '2026-12-22')",
+   "INSERT INTO siteuserdata (\"id\", \"domain\", \"updated_day\") VALUES (4, 'a.test', NULL)",
+   "INSERT INTO siteuserdata (\"id\", \"domain\", \"updated_day\") VALUES (5, 'a.test', '')",
+   "INSERT INTO transferhistory (\"id\", \"src\", \"src_storage\", \"date\") VALUES (1, '/s1', 'local', '2023-12-22 23:59:59')",
+   "INSERT INTO transferhistory (\"id\", \"src\", \"src_storage\", \"date\") VALUES (2, '/s2', 'local', '2023-12-23 00:00:00')",
+   "INSERT INTO transferhistory (\"id\", \"src\", \"src_storage\", \"date\", \"transfer_task_id\") VALUES (3, '/s3', 'local', '2020-01-01 00:00:00', 'task-1')",
+   "INSERT INTO transferhistory (\"id\", \"src\", \"src_storage\", \"date\", \"transfer_task_id\") VALUES (4, '/s4', 'local', '2020-01-01 00:00:00', '')",
+   "INSERT INTO transferhistory (\"id\", \"src\", \"src_storage\", \"date\") VALUES (5, '/s5', 'local', NULL)",
+   "INSERT INTO transferhistory (\"id\", \"src\", \"src_storage\", \"date\", \"status\") VALUES (6, '/s6', 'local', '2020-01-01 00:00:00', False)",
+   "INSERT INTO transferhistory (\"id\", \"src\", \"src_storage\", \"date\") VALUES (7, '/s7', 'local', '2026-12-01 00:00:00')",
+   "INSERT INTO transferaiqueue (\"id\", \"status\", \"origin\", \"attempts\", \"created_at\", \"updated_at\", \"history_id\") VALUES (1, 'running', 'auto', 0, '2020-01-01', '2020-01-01', 1)",
+   "INSERT INTO transferaiqueue (\"id\", \"status\", \"origin\", \"attempts\", \"created_at\", \"updated_at\", \"history_id\") VALUES (2, 'running', 'auto', 0, '2020-01-01', '2020-01-01', 2)",
+   "INSERT INTO transferaiqueue (\"id\", \"status\", \"origin\", \"attempts\", \"created_at\", \"updated_at\", \"history_id\") VALUES (3, 'running', 'auto', 0, '2020-01-01', '2020-01-01', 3)",
+   "INSERT INTO transferaiqueue (\"id\", \"status\", \"origin\", \"attempts\", \"created_at\", \"updated_at\", \"history_id\") VALUES (4, 'running', 'auto', 0, '2020-01-01', '2020-01-01', 6)",
+   "INSERT INTO transferaiqueue (\"id\", \"status\", \"origin\", \"attempts\", \"created_at\", \"updated_at\", \"history_id\") VALUES (5, 'running', 'auto', 0, '2020-01-01', '2020-01-01', 7)",
+   "INSERT INTO transferaiqueue (\"id\", \"status\", \"origin\", \"attempts\", \"created_at\", \"updated_at\", \"history_id\") VALUES (6, 'running', 'auto', 0, '2020-01-01', '2020-01-01', 999)",
+   "INSERT INTO downloadfailure (\"id\", \"fingerprint\", \"next_retry_at\") VALUES (1, 'print1', '2026-12-15 03:29:59')",
+   "INSERT INTO downloadfailure (\"id\", \"fingerprint\", \"next_retry_at\") VALUES (2, 'print2', '2026-12-15 03:30:00')",
+   "INSERT INTO downloadfailure (\"id\", \"fingerprint\", \"next_retry_at\") VALUES (3, 'print3', '2026-12-15 03:30:01')",
+   "INSERT INTO downloadfailure (\"id\", \"fingerprint\", \"next_retry_at\") VALUES (4, 'print4', '2026-12-30 00:00:00')",
+   "INSERT INTO downloadfailure (\"id\", \"fingerprint\", \"next_retry_at\") VALUES (5, 'print5', NULL)",
+   "INSERT INTO downloadfailure (\"id\", \"fingerprint\", \"next_retry_at\") VALUES (6, 'print6', '')",
+   "INSERT INTO subscribe (\"id\", \"name\", \"state\", \"activity_key\") VALUES (1, '剧1', 'R', 'live')",
+   "INSERT INTO subscribe (\"id\", \"name\", \"state\", \"activity_key\") VALUES (2, '剧2', 'R', 'both')",
+   "INSERT INTO subscribehistory (\"id\", \"name\", \"date\", \"activity_key\") VALUES (1, '剧1', '2023-12-23 03:29:59', 'expired')",
+   "INSERT INTO subscribehistory (\"id\", \"name\", \"date\", \"activity_key\") VALUES (2, '剧2', '2023-12-23 03:30:00', 'kept')",
+   "INSERT INTO subscribehistory (\"id\", \"name\", \"date\", \"activity_key\") VALUES (3, '剧3', '2020-01-01 00:00:00', 'both')",
+   "INSERT INTO subscribehistory (\"id\", \"name\", \"date\", \"activity_key\") VALUES (4, '剧4', '2020-01-01 00:00:00', 'shared')",
+   "INSERT INTO subscribehistory (\"id\", \"name\", \"date\", \"activity_key\") VALUES (5, '剧5', '2026-12-01 00:00:00', 'shared')",
+   "INSERT INTO subscribehistory (\"id\", \"name\", \"date\", \"activity_key\") VALUES (6, '剧6', '2020-01-01 00:00:00', NULL)",
+   "INSERT INTO subscribehistory (\"id\", \"name\", \"date\", \"activity_key\") VALUES (7, '剧7', NULL, 'undated')",
+   "INSERT INTO subscribeactivity (\"id\", \"event_id\", \"kind\", \"source\", \"status\", \"started_at\", \"counts\", \"details\", \"tracking\", \"activity_key\") VALUES (1, 'event1', 'search', 'x', 'done', '2020-01-01', '{}', '[]', '{}', 'live')",
+   "INSERT INTO subscribeactivity (\"id\", \"event_id\", \"kind\", \"source\", \"status\", \"started_at\", \"counts\", \"details\", \"tracking\", \"activity_key\") VALUES (2, 'event2', 'search', 'x', 'done', '2020-01-01', '{}', '[]', '{}', 'both')",
+   "INSERT INTO subscribeactivity (\"id\", \"event_id\", \"kind\", \"source\", \"status\", \"started_at\", \"counts\", \"details\", \"tracking\", \"activity_key\") VALUES (3, 'event3', 'search', 'x', 'done', '2020-01-01', '{}', '[]', '{}', 'expired')",
+   "INSERT INTO subscribeactivity (\"id\", \"event_id\", \"kind\", \"source\", \"status\", \"started_at\", \"counts\", \"details\", \"tracking\", \"activity_key\") VALUES (4, 'event4', 'search', 'x', 'done', '2020-01-01', '{}', '[]', '{}', 'expired')",
+   "INSERT INTO subscribeactivity (\"id\", \"event_id\", \"kind\", \"source\", \"status\", \"started_at\", \"counts\", \"details\", \"tracking\", \"activity_key\") VALUES (5, 'event5', 'search', 'x', 'done', '2020-01-01', '{}', '[]', '{}', 'kept')",
+   "INSERT INTO subscribeactivity (\"id\", \"event_id\", \"kind\", \"source\", \"status\", \"started_at\", \"counts\", \"details\", \"tracking\", \"activity_key\") VALUES (6, 'event6', 'search', 'x', 'done', '2020-01-01', '{}', '[]', '{}', 'shared')",
+   "INSERT INTO subscribeactivity (\"id\", \"event_id\", \"kind\", \"source\", \"status\", \"started_at\", \"counts\", \"details\", \"tracking\", \"activity_key\") VALUES (7, 'event7', 'search', 'x', 'done', '2020-01-01', '{}', '[]', '{}', 'undated')",
+   "INSERT INTO subscribeactivity (\"id\", \"event_id\", \"kind\", \"source\", \"status\", \"started_at\", \"counts\", \"details\", \"tracking\", \"activity_key\") VALUES (8, 'event8', 'search', 'x', 'done', '2020-01-01', '{}', '[]', '{}', 'orphan')",
+   "INSERT INTO subscribeactivity (\"id\", \"event_id\", \"kind\", \"source\", \"status\", \"started_at\", \"counts\", \"details\", \"tracking\", \"activity_key\") VALUES (9, 'event9', 'search', 'x', 'done', '2020-01-01', '{}', '[]', '{}', 'orphan')",
+   "INSERT INTO subscriptionsearchtask (\"id\", \"task_id\", \"subscription_id\", \"source\", \"priority\", \"position\", \"phase\", \"attempt_count\", \"cancel_requested\", \"created_at\", \"state\", \"updated_at\", \"batch_id\") VALUES (1, 'task1', 1, 'x', 0, 0, 'x', 0, 0, '2020-01-01T00:00:00+00:00', 'queued', '2020-01-01T00:00:00+00:00', 'batch-queued')",
+   "INSERT INTO subscriptionsearchtask (\"id\", \"task_id\", \"subscription_id\", \"source\", \"priority\", \"position\", \"phase\", \"attempt_count\", \"cancel_requested\", \"created_at\", \"state\", \"updated_at\", \"batch_id\") VALUES (2, 'task2', 1, 'x', 0, 0, 'x', 0, 0, '2020-01-01T00:00:00+00:00', 'running', '2020-01-01T00:00:00+00:00', 'batch-running')",
+   "INSERT INTO subscriptionsearchtask (\"id\", \"task_id\", \"subscription_id\", \"source\", \"priority\", \"position\", \"phase\", \"attempt_count\", \"cancel_requested\", \"created_at\", \"state\", \"updated_at\", \"batch_id\") VALUES (3, 'task3', 1, 'x', 0, 0, 'x', 0, 0, '2020-01-01T00:00:00+00:00', 'waiting', '2020-01-01T00:00:00+00:00', 'batch-waiting')",
+   "INSERT INTO subscriptionsearchtask (\"id\", \"task_id\", \"subscription_id\", \"source\", \"priority\", \"position\", \"phase\", \"attempt_count\", \"cancel_requested\", \"created_at\", \"state\", \"updated_at\", \"batch_id\") VALUES (4, 'task4', 1, 'x', 0, 0, 'x', 0, 0, '2020-01-01T00:00:00+00:00', 'retry', '2020-01-01T00:00:00+00:00', 'batch-retry')",
+   "INSERT INTO subscriptionsearchtask (\"id\", \"task_id\", \"subscription_id\", \"source\", \"priority\", \"position\", \"phase\", \"attempt_count\", \"cancel_requested\", \"created_at\", \"state\", \"updated_at\", \"batch_id\") VALUES (5, 'task5', 1, 'x', 0, 0, 'x', 0, 0, '2020-01-01T00:00:00+00:00', 'completed', '2020-01-01T00:00:00+00:00', 'batch-completed')",
+   "INSERT INTO subscriptionsearchtask (\"id\", \"task_id\", \"subscription_id\", \"source\", \"priority\", \"position\", \"phase\", \"attempt_count\", \"cancel_requested\", \"created_at\", \"state\", \"updated_at\", \"batch_id\") VALUES (6, 'task6', 1, 'x', 0, 0, 'x', 0, 0, '2020-01-01T00:00:00+00:00', 'failed', '2020-01-01T00:00:00+00:00', 'batch-failed')",
+   "INSERT INTO subscriptionsearchtask (\"id\", \"task_id\", \"subscription_id\", \"source\", \"priority\", \"position\", \"phase\", \"attempt_count\", \"cancel_requested\", \"created_at\", \"state\", \"updated_at\", \"batch_id\") VALUES (7, 'task7', 1, 'x', 0, 0, 'x', 0, 0, '2020-01-01T00:00:00+00:00', 'cancelled', '2020-01-01T00:00:00+00:00', 'batch-cancelled')",
+   "INSERT INTO subscriptionsearchtask (\"id\", \"task_id\", \"subscription_id\", \"source\", \"priority\", \"position\", \"phase\", \"attempt_count\", \"cancel_requested\", \"created_at\", \"state\", \"updated_at\", \"batch_id\") VALUES (8, 'task8', 1, 'x', 0, 0, 'x', 0, 0, '2020-01-01T00:00:00+00:00', 'skipped', '2020-01-01T00:00:00+00:00', 'batch-skipped')",
+   "INSERT INTO subscriptionsearchtask (\"id\", \"task_id\", \"subscription_id\", \"source\", \"priority\", \"position\", \"phase\", \"attempt_count\", \"cancel_requested\", \"created_at\", \"state\", \"updated_at\", \"batch_id\") VALUES (9, 'task9', 1, 'x', 0, 0, 'x', 0, 0, '2020-01-01T00:00:00+00:00', '', '2020-01-01T00:00:00+00:00', 'batch-empty')",
+   "INSERT INTO subscriptionsearchtask (\"id\", \"task_id\", \"subscription_id\", \"source\", \"priority\", \"position\", \"phase\", \"attempt_count\", \"cancel_requested\", \"created_at\", \"state\", \"updated_at\", \"batch_id\") VALUES (10, 'task10', 1, 'x', 0, 0, 'x', 0, 0, '2020-01-01T00:00:00+00:00', 'completed', '2026-11-21T19:30:00.249999+00:00', 'edge')",
+   "INSERT INTO subscriptionsearchtask (\"id\", \"task_id\", \"subscription_id\", \"source\", \"priority\", \"position\", \"phase\", \"attempt_count\", \"cancel_requested\", \"created_at\", \"state\", \"updated_at\", \"batch_id\") VALUES (11, 'task11', 1, 'x', 0, 0, 'x', 0, 0, '2020-01-01T00:00:00+00:00', 'completed', '2026-11-21T19:30:00.250000+00:00', 'edge')",
+   "INSERT INTO subscriptionsearchtask (\"id\", \"task_id\", \"subscription_id\", \"source\", \"priority\", \"position\", \"phase\", \"attempt_count\", \"cancel_requested\", \"created_at\", \"state\", \"updated_at\", \"batch_id\") VALUES (12, 'task12', 1, 'x', 0, 0, 'x', 0, 0, '2020-01-01T00:00:00+00:00', 'completed', '2026-11-21T19:30:00.250001+00:00', 'edge')",
+   "INSERT INTO subscriptionsearchbatch (\"id\", \"source\", \"priority\", \"total_count\", \"finished_count\", \"failed_count\", \"cancelled_count\", \"skipped_count\", \"cancel_requested\", \"created_at\", \"state\", \"updated_at\", \"batch_id\") VALUES (1, 'x', 0, 1, 1, 0, 0, 0, 0, '2020-01-01T00:00:00+00:00', 'queued', '2020-01-01T00:00:00+00:00', 'lonely-queued')",
+   "INSERT INTO subscriptionsearchbatch (\"id\", \"source\", \"priority\", \"total_count\", \"finished_count\", \"failed_count\", \"cancelled_count\", \"skipped_count\", \"cancel_requested\", \"created_at\", \"state\", \"updated_at\", \"batch_id\") VALUES (2, 'x', 0, 1, 1, 0, 0, 0, 0, '2020-01-01T00:00:00+00:00', 'running', '2020-01-01T00:00:00+00:00', 'lonely-running')",
+   "INSERT INTO subscriptionsearchbatch (\"id\", \"source\", \"priority\", \"total_count\", \"finished_count\", \"failed_count\", \"cancelled_count\", \"skipped_count\", \"cancel_requested\", \"created_at\", \"state\", \"updated_at\", \"batch_id\") VALUES (3, 'x', 0, 1, 1, 0, 0, 0, 0, '2020-01-01T00:00:00+00:00', 'waiting', '2020-01-01T00:00:00+00:00', 'lonely-waiting')",
+   "INSERT INTO subscriptionsearchbatch (\"id\", \"source\", \"priority\", \"total_count\", \"finished_count\", \"failed_count\", \"cancelled_count\", \"skipped_count\", \"cancel_requested\", \"created_at\", \"state\", \"updated_at\", \"batch_id\") VALUES (4, 'x', 0, 1, 1, 0, 0, 0, 0, '2020-01-01T00:00:00+00:00', 'retry', '2020-01-01T00:00:00+00:00', 'lonely-retry')",
+   "INSERT INTO subscriptionsearchbatch (\"id\", \"source\", \"priority\", \"total_count\", \"finished_count\", \"failed_count\", \"cancelled_count\", \"skipped_count\", \"cancel_requested\", \"created_at\", \"state\", \"updated_at\", \"batch_id\") VALUES (5, 'x', 0, 1, 1, 0, 0, 0, 0, '2020-01-01T00:00:00+00:00', 'completed', '2020-01-01T00:00:00+00:00', 'lonely-completed')",
+   "INSERT INTO subscriptionsearchbatch (\"id\", \"source\", \"priority\", \"total_count\", \"finished_count\", \"failed_count\", \"cancelled_count\", \"skipped_count\", \"cancel_requested\", \"created_at\", \"state\", \"updated_at\", \"batch_id\") VALUES (6, 'x', 0, 1, 1, 0, 0, 0, 0, '2020-01-01T00:00:00+00:00', 'failed', '2020-01-01T00:00:00+00:00', 'lonely-failed')",
+   "INSERT INTO subscriptionsearchbatch (\"id\", \"source\", \"priority\", \"total_count\", \"finished_count\", \"failed_count\", \"cancelled_count\", \"skipped_count\", \"cancel_requested\", \"created_at\", \"state\", \"updated_at\", \"batch_id\") VALUES (7, 'x', 0, 1, 1, 0, 0, 0, 0, '2020-01-01T00:00:00+00:00', 'cancelled', '2020-01-01T00:00:00+00:00', 'lonely-cancelled')",
+   "INSERT INTO subscriptionsearchbatch (\"id\", \"source\", \"priority\", \"total_count\", \"finished_count\", \"failed_count\", \"cancelled_count\", \"skipped_count\", \"cancel_requested\", \"created_at\", \"state\", \"updated_at\", \"batch_id\") VALUES (8, 'x', 0, 1, 1, 0, 0, 0, 0, '2020-01-01T00:00:00+00:00', 'skipped', '2020-01-01T00:00:00+00:00', 'lonely-skipped')",
+   "INSERT INTO subscriptionsearchbatch (\"id\", \"source\", \"priority\", \"total_count\", \"finished_count\", \"failed_count\", \"cancelled_count\", \"skipped_count\", \"cancel_requested\", \"created_at\", \"state\", \"updated_at\", \"batch_id\") VALUES (9, 'x', 0, 1, 1, 0, 0, 0, 0, '2020-01-01T00:00:00+00:00', '', '2020-01-01T00:00:00+00:00', 'lonely-empty')",
+   "INSERT INTO subscriptionsearchbatch (\"id\", \"source\", \"priority\", \"total_count\", \"finished_count\", \"failed_count\", \"cancelled_count\", \"skipped_count\", \"cancel_requested\", \"created_at\", \"state\", \"updated_at\", \"batch_id\") VALUES (10, 'x', 0, 1, 1, 0, 0, 0, 0, '2020-01-01T00:00:00+00:00', 'completed', '2020-01-01T00:00:00+00:00', 'batch-queued')",
+   "INSERT INTO subscriptionsearchbatch (\"id\", \"source\", \"priority\", \"total_count\", \"finished_count\", \"failed_count\", \"cancelled_count\", \"skipped_count\", \"cancel_requested\", \"created_at\", \"state\", \"updated_at\", \"batch_id\") VALUES (11, 'x', 0, 1, 1, 0, 0, 0, 0, '2020-01-01T00:00:00+00:00', 'completed', '2020-01-01T00:00:00+00:00', 'batch-running')",
+   "INSERT INTO subscriptionsearchbatch (\"id\", \"source\", \"priority\", \"total_count\", \"finished_count\", \"failed_count\", \"cancelled_count\", \"skipped_count\", \"cancel_requested\", \"created_at\", \"state\", \"updated_at\", \"batch_id\") VALUES (12, 'x', 0, 1, 1, 0, 0, 0, 0, '2020-01-01T00:00:00+00:00', 'completed', '2020-01-01T00:00:00+00:00', 'batch-waiting')",
+   "INSERT INTO subscriptionsearchbatch (\"id\", \"source\", \"priority\", \"total_count\", \"finished_count\", \"failed_count\", \"cancelled_count\", \"skipped_count\", \"cancel_requested\", \"created_at\", \"state\", \"updated_at\", \"batch_id\") VALUES (13, 'x', 0, 1, 1, 0, 0, 0, 0, '2020-01-01T00:00:00+00:00', 'completed', '2020-01-01T00:00:00+00:00', 'batch-retry')",
+   "INSERT INTO subscriptionsearchbatch (\"id\", \"source\", \"priority\", \"total_count\", \"finished_count\", \"failed_count\", \"cancelled_count\", \"skipped_count\", \"cancel_requested\", \"created_at\", \"state\", \"updated_at\", \"batch_id\") VALUES (14, 'x', 0, 1, 1, 0, 0, 0, 0, '2020-01-01T00:00:00+00:00', 'completed', '2020-01-01T00:00:00+00:00', 'batch-completed')",
+   "INSERT INTO subscriptionsearchbatch (\"id\", \"source\", \"priority\", \"total_count\", \"finished_count\", \"failed_count\", \"cancelled_count\", \"skipped_count\", \"cancel_requested\", \"created_at\", \"state\", \"updated_at\", \"batch_id\") VALUES (15, 'x', 0, 1, 1, 0, 0, 0, 0, '2020-01-01T00:00:00+00:00', 'completed', '2020-01-01T00:00:00+00:00', 'batch-failed')",
+   "INSERT INTO subscriptionsearchbatch (\"id\", \"source\", \"priority\", \"total_count\", \"finished_count\", \"failed_count\", \"cancelled_count\", \"skipped_count\", \"cancel_requested\", \"created_at\", \"state\", \"updated_at\", \"batch_id\") VALUES (16, 'x', 0, 1, 1, 0, 0, 0, 0, '2020-01-01T00:00:00+00:00', 'completed', '2020-01-01T00:00:00+00:00', 'batch-cancelled')",
+   "INSERT INTO subscriptionsearchbatch (\"id\", \"source\", \"priority\", \"total_count\", \"finished_count\", \"failed_count\", \"cancelled_count\", \"skipped_count\", \"cancel_requested\", \"created_at\", \"state\", \"updated_at\", \"batch_id\") VALUES (17, 'x', 0, 1, 1, 0, 0, 0, 0, '2020-01-01T00:00:00+00:00', 'completed', '2020-01-01T00:00:00+00:00', 'batch-skipped')",
+   "INSERT INTO subscriptionsearchbatch (\"id\", \"source\", \"priority\", \"total_count\", \"finished_count\", \"failed_count\", \"cancelled_count\", \"skipped_count\", \"cancel_requested\", \"created_at\", \"state\", \"updated_at\", \"batch_id\") VALUES (18, 'x', 0, 1, 1, 0, 0, 0, 0, '2020-01-01T00:00:00+00:00', 'completed', '2020-01-01T00:00:00+00:00', 'batch-empty')",
+   "INSERT INTO subscriptionsearchbatch (\"id\", \"source\", \"priority\", \"total_count\", \"finished_count\", \"failed_count\", \"cancelled_count\", \"skipped_count\", \"cancel_requested\", \"created_at\", \"state\", \"updated_at\", \"batch_id\") VALUES (19, 'x', 0, 1, 1, 0, 0, 0, 0, '2020-01-01T00:00:00+00:00', 'completed', '2020-01-01T00:00:00+00:00', 'edge')",
+   "INSERT INTO subscriptionsearchbatch (\"id\", \"source\", \"priority\", \"total_count\", \"finished_count\", \"failed_count\", \"cancelled_count\", \"skipped_count\", \"cancel_requested\", \"created_at\", \"state\", \"updated_at\", \"batch_id\") VALUES (20, 'x', 0, 1, 1, 0, 0, 0, 0, '2020-01-01T00:00:00+00:00', 'completed', '2026-11-21T19:30:00.250000+00:00', 'recent')",
+   "INSERT INTO outboxmessage (\"id\", \"event_key\", \"topic\", \"payload_version\", \"payload\", \"attempt\", \"created_at\", \"status\", \"completed_at\", \"next_retry_at\") VALUES (1, 'event1', 't', 1, '{}', 1, '2020-01-01T00:00:00+00:00', 'pending', '2020-01-01T00:00:00+00:00', '2020-01-01T00:00:00+00:00')",
+   "INSERT INTO outboxmessage (\"id\", \"event_key\", \"topic\", \"payload_version\", \"payload\", \"attempt\", \"created_at\", \"status\", \"completed_at\", \"next_retry_at\") VALUES (2, 'event2', 't', 1, '{}', 1, '2020-01-01T00:00:00+00:00', 'processing', '2020-01-01T00:00:00+00:00', '2020-01-01T00:00:00+00:00')",
+   "INSERT INTO outboxmessage (\"id\", \"event_key\", \"topic\", \"payload_version\", \"payload\", \"attempt\", \"created_at\", \"status\", \"completed_at\", \"next_retry_at\") VALUES (3, 'event3', 't', 1, '{}', 1, '2020-01-01T00:00:00+00:00', 'completed', '2020-01-01T00:00:00+00:00', '2020-01-01T00:00:00+00:00')",
+   "INSERT INTO outboxmessage (\"id\", \"event_key\", \"topic\", \"payload_version\", \"payload\", \"attempt\", \"created_at\", \"status\", \"completed_at\", \"next_retry_at\") VALUES (4, 'event4', 't', 1, '{}', 1, '2020-01-01T00:00:00+00:00', 'dead', '2020-01-01T00:00:00+00:00', '2020-01-01T00:00:00+00:00')",
+   "INSERT INTO outboxmessage (\"id\", \"event_key\", \"topic\", \"payload_version\", \"payload\", \"attempt\", \"created_at\", \"status\", \"completed_at\", \"next_retry_at\") VALUES (5, 'event5', 't', 1, '{}', 1, '2020-01-01T00:00:00+00:00', 'other', '2020-01-01T00:00:00+00:00', '2020-01-01T00:00:00+00:00')",
+   "INSERT INTO outboxmessage (\"id\", \"event_key\", \"topic\", \"payload_version\", \"payload\", \"attempt\", \"created_at\", \"status\", \"completed_at\", \"next_retry_at\") VALUES (6, 'event6', 't', 1, '{}', 1, '2020-01-01T00:00:00+00:00', 'completed', NULL, '2020-01-01T00:00:00+00:00')",
+   "INSERT INTO outboxmessage (\"id\", \"event_key\", \"topic\", \"payload_version\", \"payload\", \"attempt\", \"created_at\", \"status\", \"completed_at\", \"next_retry_at\") VALUES (7, 'event7', 't', 1, '{}', 1, '2020-01-01T00:00:00+00:00', 'completed', '2026-11-21T19:30:00.249999+00:00', '2020-01-01T00:00:00+00:00')",
+   "INSERT INTO outboxmessage (\"id\", \"event_key\", \"topic\", \"payload_version\", \"payload\", \"attempt\", \"created_at\", \"status\", \"completed_at\", \"next_retry_at\") VALUES (8, 'event8', 't', 1, '{}', 1, '2020-01-01T00:00:00+00:00', 'completed', '2026-11-21T19:30:00.250000+00:00', '2020-01-01T00:00:00+00:00')",
+   "INSERT INTO outboxmessage (\"id\", \"event_key\", \"topic\", \"payload_version\", \"payload\", \"attempt\", \"created_at\", \"status\", \"completed_at\", \"next_retry_at\") VALUES (9, 'event9', 't', 1, '{}', 1, '2020-01-01T00:00:00+00:00', 'dead', '2020-01-01T00:00:00+00:00', '2026-09-22T19:30:00.249999+00:00')",
+   "INSERT INTO outboxmessage (\"id\", \"event_key\", \"topic\", \"payload_version\", \"payload\", \"attempt\", \"created_at\", \"status\", \"completed_at\", \"next_retry_at\") VALUES (10, 'event10', 't', 1, '{}', 1, '2020-01-01T00:00:00+00:00', 'dead', '2020-01-01T00:00:00+00:00', '2026-09-22T19:30:00.250000+00:00')",
+   "INSERT INTO outboxmessage (\"id\", \"event_key\", \"topic\", \"payload_version\", \"payload\", \"attempt\", \"created_at\", \"status\", \"completed_at\", \"next_retry_at\") VALUES (11, 'event11', 't', 1, '{}', 1, '2020-01-01T00:00:00+00:00', 'dead', NULL, '2026-12-01T00:00:00+00:00')",
+   "INSERT INTO downloadpending (\"id\", \"pending_key\", \"target_key\", \"submitted_at\", \"expires_at\") VALUES (1, 'p1', 't1', '2020-01-01 00:00:00', '2020-01-01 00:00:00')"
+  ],
+  "broken": [
+   "INSERT INTO message (\"id\", \"title\", \"reg_time\") VALUES (1, '消息1', '2020-01-01')",
+   "INSERT INTO message (\"id\", \"title\", \"reg_time\") VALUES (2, '消息2', '2020-01-02')",
+   "INSERT INTO message (\"id\", \"title\", \"reg_time\") VALUES (3, '消息3', '2020-01-03')",
+   "INSERT INTO message (\"id\", \"title\", \"reg_time\") VALUES (4, '消息4', '2020-01-04')",
+   "INSERT INTO message (\"id\", \"title\", \"reg_time\") VALUES (5, '消息5', '2020-01-05')",
+   "INSERT INTO message (\"id\", \"title\", \"reg_time\") VALUES (6, '消息6', '2020-01-06')",
+   "INSERT INTO message (\"id\", \"title\", \"reg_time\") VALUES (7, '消息7', '2020-01-07')",
+   "INSERT INTO message (\"id\", \"title\", \"reg_time\") VALUES (8, '消息8', '2026-12-22')",
+   "INSERT INTO downloadhistory (\"id\", \"path\", \"type\", \"title\", \"download_hash\", \"date\") VALUES (1, '/d', '电影', '片1', 'hash1', '2020-01-01')",
+   "INSERT INTO downloadhistory (\"id\", \"path\", \"type\", \"title\", \"download_hash\", \"date\") VALUES (2, '/d', '电影', '片2', 'hash2', '2020-01-01')",
+   "INSERT INTO downloadhistory (\"id\", \"path\", \"type\", \"title\", \"download_hash\", \"date\") VALUES (3, '/d', '电影', '片3', 'hash3', '2020-01-01')",
+   "INSERT INTO downloadfiles (\"id\", \"downloader\", \"state\", \"download_hash\") VALUES (1, 'qb', 1, 'hash1')",
+   "INSERT INTO downloadfiles (\"id\", \"downloader\", \"state\", \"download_hash\") VALUES (2, 'qb', 1, 'hash2')",
+   "INSERT INTO downloadfiles (\"id\", \"downloader\", \"state\", \"download_hash\") VALUES (3, 'qb', 1, 'hash3')",
+   "INSERT INTO downloadfiles (\"id\", \"downloader\", \"state\", \"download_hash\") VALUES (4, 'qb', 1, 'hash1')",
+   "INSERT INTO downloadfiles (\"id\", \"downloader\", \"state\", \"download_hash\") VALUES (5, 'qb', 1, 'hash2')",
+   "INSERT INTO subscribehistory (\"id\", \"name\", \"date\", \"activity_key\") VALUES (1, '剧1', '2020-01-01', 'k0')",
+   "INSERT INTO subscribehistory (\"id\", \"name\", \"date\", \"activity_key\") VALUES (2, '剧2', '2020-01-01', 'k1')",
+   "INSERT INTO subscribehistory (\"id\", \"name\", \"date\", \"activity_key\") VALUES (3, '剧3', '2020-01-01', 'k2')",
+   "INSERT INTO subscribeactivity (\"id\", \"event_id\", \"kind\", \"source\", \"status\", \"started_at\", \"counts\", \"details\", \"tracking\", \"activity_key\") VALUES (1, 'event1', 'search', 'x', 'done', '2020-01-01', '{}', '[]', '{}', 'k0')",
+   "INSERT INTO subscribeactivity (\"id\", \"event_id\", \"kind\", \"source\", \"status\", \"started_at\", \"counts\", \"details\", \"tracking\", \"activity_key\") VALUES (2, 'event2', 'search', 'x', 'done', '2020-01-01', '{}', '[]', '{}', 'k1')",
+   "INSERT INTO subscribeactivity (\"id\", \"event_id\", \"kind\", \"source\", \"status\", \"started_at\", \"counts\", \"details\", \"tracking\", \"activity_key\") VALUES (3, 'event3', 'search', 'x', 'done', '2020-01-01', '{}', '[]', '{}', 'k2')",
+   "INSERT INTO subscribeactivity (\"id\", \"event_id\", \"kind\", \"source\", \"status\", \"started_at\", \"counts\", \"details\", \"tracking\", \"activity_key\") VALUES (4, 'event4', 'search', 'x', 'done', '2020-01-01', '{}', '[]', '{}', 'k3')",
+   "INSERT INTO subscribeactivity (\"id\", \"event_id\", \"kind\", \"source\", \"status\", \"started_at\", \"counts\", \"details\", \"tracking\", \"activity_key\") VALUES (5, 'event5', 'search', 'x', 'done', '2020-01-01', '{}', '[]', '{}', 'k4')",
+   "INSERT INTO subscribeactivity (\"id\", \"event_id\", \"kind\", \"source\", \"status\", \"started_at\", \"counts\", \"details\", \"tracking\", \"activity_key\") VALUES (6, 'event6', 'search', 'x', 'done', '2020-01-01', '{}', '[]', '{}', 'k0')",
+   "INSERT INTO subscribeactivity (\"id\", \"event_id\", \"kind\", \"source\", \"status\", \"started_at\", \"counts\", \"details\", \"tracking\", \"activity_key\") VALUES (7, 'event7', 'search', 'x', 'done', '2020-01-01', '{}', '[]', '{}', 'k1')",
+   "INSERT INTO subscribeactivity (\"id\", \"event_id\", \"kind\", \"source\", \"status\", \"started_at\", \"counts\", \"details\", \"tracking\", \"activity_key\") VALUES (8, 'event8', 'search', 'x', 'done', '2020-01-01', '{}', '[]', '{}', 'k2')",
+   "INSERT INTO subscribeactivity (\"id\", \"event_id\", \"kind\", \"source\", \"status\", \"started_at\", \"counts\", \"details\", \"tracking\", \"activity_key\") VALUES (9, 'event9', 'search', 'x', 'done', '2020-01-01', '{}', '[]', '{}', 'k3')",
+   "INSERT INTO subscribeactivity (\"id\", \"event_id\", \"kind\", \"source\", \"status\", \"started_at\", \"counts\", \"details\", \"tracking\", \"activity_key\") VALUES (10, 'event10', 'search', 'x', 'done', '2020-01-01', '{}', '[]', '{}', 'k4')",
+   "CREATE FUNCTION mp94_refuse() RETURNS trigger LANGUAGE plpgsql AS 'BEGIN IF OLD.id = 3 THEN RAISE EXCEPTION ''refused by test''; END IF; RETURN OLD; END'",
+   "CREATE TRIGGER mp94_refuse BEFORE DELETE ON message FOR EACH ROW EXECUTE FUNCTION mp94_refuse()"
+  ],
+  "empty": [],
+  "many": [
+   "INSERT INTO message (\"id\", \"title\", \"reg_time\") VALUES (1, '消息1', '2020-01-01')",
+   "INSERT INTO message (\"id\", \"title\", \"reg_time\") VALUES (2, '消息2', '2020-01-02')",
+   "INSERT INTO message (\"id\", \"title\", \"reg_time\") VALUES (3, '消息3', '2020-01-03')",
+   "INSERT INTO message (\"id\", \"title\", \"reg_time\") VALUES (4, '消息4', '2020-01-04')",
+   "INSERT INTO message (\"id\", \"title\", \"reg_time\") VALUES (5, '消息5', '2020-01-05')",
+   "INSERT INTO message (\"id\", \"title\", \"reg_time\") VALUES (6, '消息6', '2020-01-06')",
+   "INSERT INTO message (\"id\", \"title\", \"reg_time\") VALUES (7, '消息7', '2020-01-07')",
+   "INSERT INTO message (\"id\", \"title\", \"reg_time\") VALUES (8, '消息8', '2026-12-22')",
+   "INSERT INTO downloadhistory (\"id\", \"path\", \"type\", \"title\", \"download_hash\", \"date\") VALUES (1, '/d', '电影', '片1', 'hash1', '2020-01-01')",
+   "INSERT INTO downloadhistory (\"id\", \"path\", \"type\", \"title\", \"download_hash\", \"date\") VALUES (2, '/d', '电影', '片2', 'hash2', '2020-01-01')",
+   "INSERT INTO downloadhistory (\"id\", \"path\", \"type\", \"title\", \"download_hash\", \"date\") VALUES (3, '/d', '电影', '片3', 'hash3', '2020-01-01')",
+   "INSERT INTO downloadfiles (\"id\", \"downloader\", \"state\", \"download_hash\") VALUES (1, 'qb', 1, 'hash1')",
+   "INSERT INTO downloadfiles (\"id\", \"downloader\", \"state\", \"download_hash\") VALUES (2, 'qb', 1, 'hash2')",
+   "INSERT INTO downloadfiles (\"id\", \"downloader\", \"state\", \"download_hash\") VALUES (3, 'qb', 1, 'hash3')",
+   "INSERT INTO downloadfiles (\"id\", \"downloader\", \"state\", \"download_hash\") VALUES (4, 'qb', 1, 'hash1')",
+   "INSERT INTO downloadfiles (\"id\", \"downloader\", \"state\", \"download_hash\") VALUES (5, 'qb', 1, 'hash2')",
+   "INSERT INTO subscribehistory (\"id\", \"name\", \"date\", \"activity_key\") VALUES (1, '剧1', '2020-01-01', 'k0')",
+   "INSERT INTO subscribehistory (\"id\", \"name\", \"date\", \"activity_key\") VALUES (2, '剧2', '2020-01-01', 'k1')",
+   "INSERT INTO subscribehistory (\"id\", \"name\", \"date\", \"activity_key\") VALUES (3, '剧3', '2020-01-01', 'k2')",
+   "INSERT INTO subscribeactivity (\"id\", \"event_id\", \"kind\", \"source\", \"status\", \"started_at\", \"counts\", \"details\", \"tracking\", \"activity_key\") VALUES (1, 'event1', 'search', 'x', 'done', '2020-01-01', '{}', '[]', '{}', 'k0')",
+   "INSERT INTO subscribeactivity (\"id\", \"event_id\", \"kind\", \"source\", \"status\", \"started_at\", \"counts\", \"details\", \"tracking\", \"activity_key\") VALUES (2, 'event2', 'search', 'x', 'done', '2020-01-01', '{}', '[]', '{}', 'k1')",
+   "INSERT INTO subscribeactivity (\"id\", \"event_id\", \"kind\", \"source\", \"status\", \"started_at\", \"counts\", \"details\", \"tracking\", \"activity_key\") VALUES (3, 'event3', 'search', 'x', 'done', '2020-01-01', '{}', '[]', '{}', 'k2')",
+   "INSERT INTO subscribeactivity (\"id\", \"event_id\", \"kind\", \"source\", \"status\", \"started_at\", \"counts\", \"details\", \"tracking\", \"activity_key\") VALUES (4, 'event4', 'search', 'x', 'done', '2020-01-01', '{}', '[]', '{}', 'k3')",
+   "INSERT INTO subscribeactivity (\"id\", \"event_id\", \"kind\", \"source\", \"status\", \"started_at\", \"counts\", \"details\", \"tracking\", \"activity_key\") VALUES (5, 'event5', 'search', 'x', 'done', '2020-01-01', '{}', '[]', '{}', 'k4')",
+   "INSERT INTO subscribeactivity (\"id\", \"event_id\", \"kind\", \"source\", \"status\", \"started_at\", \"counts\", \"details\", \"tracking\", \"activity_key\") VALUES (6, 'event6', 'search', 'x', 'done', '2020-01-01', '{}', '[]', '{}', 'k0')",
+   "INSERT INTO subscribeactivity (\"id\", \"event_id\", \"kind\", \"source\", \"status\", \"started_at\", \"counts\", \"details\", \"tracking\", \"activity_key\") VALUES (7, 'event7', 'search', 'x', 'done', '2020-01-01', '{}', '[]', '{}', 'k1')",
+   "INSERT INTO subscribeactivity (\"id\", \"event_id\", \"kind\", \"source\", \"status\", \"started_at\", \"counts\", \"details\", \"tracking\", \"activity_key\") VALUES (8, 'event8', 'search', 'x', 'done', '2020-01-01', '{}', '[]', '{}', 'k2')",
+   "INSERT INTO subscribeactivity (\"id\", \"event_id\", \"kind\", \"source\", \"status\", \"started_at\", \"counts\", \"details\", \"tracking\", \"activity_key\") VALUES (9, 'event9', 'search', 'x', 'done', '2020-01-01', '{}', '[]', '{}', 'k3')",
+   "INSERT INTO subscribeactivity (\"id\", \"event_id\", \"kind\", \"source\", \"status\", \"started_at\", \"counts\", \"details\", \"tracking\", \"activity_key\") VALUES (10, 'event10', 'search', 'x', 'done', '2020-01-01', '{}', '[]', '{}', 'k4')"
+  ]
+ },
+ "tables": [
+  "message",
+  "downloadhistory",
+  "downloadfiles",
+  "siteuserdata",
+  "transferhistory",
+  "transferaiqueue",
+  "downloadfailure",
+  "subscribe",
+  "subscribehistory",
+  "subscribeactivity",
+  "subscriptionsearchtask",
+  "subscriptionsearchbatch",
+  "outboxmessage",
+  "downloadpending",
+  "transferpending"
+ ],
+ "timezone": "Asia/Shanghai"
+}

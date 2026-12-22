@@ -11,7 +11,7 @@ Rust 版的验收基准：接口、识别与过滤结果、数据库结构都要
 `scripts/export_zhconv_contract.py`、`recognition/` 由本仓 `scripts/export_recognition_contract.py`、`storage/` 由本仓
 `scripts/export_storage_contract.py`、`naming/` 由本仓 `scripts/export_naming_contract.py`、`classification/` 由本仓
 `scripts/export_classification_contract.py`、`scraping/` 由本仓 `scripts/export_scraping_contract.py`、`history/` 由本仓
-`scripts/export_history_contract.py`、`transfer/` 由本仓 `scripts/export_transfer_planning_contract.py`、`transfer_execution/` 由本仓 `scripts/export_transfer_execution_contract.py`、`monitor/` 由本仓 `scripts/export_monitor_contract.py`、`transfer_followup/` 由本仓 `scripts/export_transfer_followup_contract.py`、`transfer_workflow/` 由本仓 `scripts/export_transfer_workflow_contract.py`、`transfer_api/` 由本仓 `scripts/export_transfer_api_contract.py`、`torrent/` 由本仓 `scripts/export_torrent_contract.py`、`download_records/` 由本仓 `scripts/export_download_records_contract.py`、`download_tasks/` 由本仓 `scripts/export_download_tasks_contract.py`、`download_submit/` 由本仓 `scripts/export_download_submit_contract.py`、`download_add/` 由本仓 `scripts/export_download_add_contract.py`、`download_pending/` 由本仓 `scripts/export_download_pending_contract.py`、`download_batch/` 由本仓 `scripts/export_download_batch_contract.py`、`download_transfer/` 由本仓 `scripts/export_download_transfer_contract.py`、`site/` 由本仓 `scripts/export_site_contract.py`、`indexer_spider/` 由本仓 `scripts/export_indexer_spider_contract.py`、`sitebridge/` 由本仓 `scripts/export_sitebridge_contract.py`、`site_resource/` 由本仓 `scripts/export_site_resource_contract.py`、`site_access/` 由本仓 `scripts/export_site_access_contract.py`、`site_api/` 由本仓 `scripts/export_site_api_contract.py`、`cookiecloud/` 由本仓 `scripts/export_cookiecloud_contract.py`、`lxml/` 由本仓 `scripts/export_lxml_contract.py`、`site_userdata/` 由本仓 `scripts/export_site_userdata_contract.py`、`site_data/` 由本仓 `scripts/export_site_data_contract.py`、`browser/` 由本仓 `scripts/export_browser_contract.py`、`rss/` 由本仓 `scripts/export_rss_contract.py`、`mediaserver/` 由本仓 `scripts/export_mediaserver_contract.py`、`subscribe/` 由本仓 `scripts/export_subscribe_contract.py`、`subscribe_create/` 由本仓 `scripts/export_subscribe_create_contract.py`、`subscribe_execution/` 由本仓 `scripts/export_subscribe_execution_contract.py`、`subscribe_completion/` 由本仓 `scripts/export_subscribe_completion_contract.py`、`subscribe_activity/` 由本仓 `scripts/export_subscribe_activity_contract.py`、`search/` 由本仓 `scripts/export_search_contract.py`、`image/` 由本仓 `scripts/export_image_contract.py`、`system_ops/` 由本仓 `scripts/export_system_ops_contract.py`、`search_api/` 由本仓 `scripts/export_search_api_contract.py` 在 Python 仓环境中运行生成，
+`scripts/export_history_contract.py`、`transfer/` 由本仓 `scripts/export_transfer_planning_contract.py`、`transfer_execution/` 由本仓 `scripts/export_transfer_execution_contract.py`、`monitor/` 由本仓 `scripts/export_monitor_contract.py`、`transfer_followup/` 由本仓 `scripts/export_transfer_followup_contract.py`、`transfer_workflow/` 由本仓 `scripts/export_transfer_workflow_contract.py`、`transfer_api/` 由本仓 `scripts/export_transfer_api_contract.py`、`torrent/` 由本仓 `scripts/export_torrent_contract.py`、`download_records/` 由本仓 `scripts/export_download_records_contract.py`、`download_tasks/` 由本仓 `scripts/export_download_tasks_contract.py`、`download_submit/` 由本仓 `scripts/export_download_submit_contract.py`、`download_add/` 由本仓 `scripts/export_download_add_contract.py`、`download_pending/` 由本仓 `scripts/export_download_pending_contract.py`、`download_batch/` 由本仓 `scripts/export_download_batch_contract.py`、`download_transfer/` 由本仓 `scripts/export_download_transfer_contract.py`、`site/` 由本仓 `scripts/export_site_contract.py`、`indexer_spider/` 由本仓 `scripts/export_indexer_spider_contract.py`、`sitebridge/` 由本仓 `scripts/export_sitebridge_contract.py`、`site_resource/` 由本仓 `scripts/export_site_resource_contract.py`、`site_access/` 由本仓 `scripts/export_site_access_contract.py`、`site_api/` 由本仓 `scripts/export_site_api_contract.py`、`cookiecloud/` 由本仓 `scripts/export_cookiecloud_contract.py`、`lxml/` 由本仓 `scripts/export_lxml_contract.py`、`site_userdata/` 由本仓 `scripts/export_site_userdata_contract.py`、`site_data/` 由本仓 `scripts/export_site_data_contract.py`、`browser/` 由本仓 `scripts/export_browser_contract.py`、`rss/` 由本仓 `scripts/export_rss_contract.py`、`mediaserver/` 由本仓 `scripts/export_mediaserver_contract.py`、`subscribe/` 由本仓 `scripts/export_subscribe_contract.py`、`subscribe_create/` 由本仓 `scripts/export_subscribe_create_contract.py`、`subscribe_execution/` 由本仓 `scripts/export_subscribe_execution_contract.py`、`subscribe_completion/` 由本仓 `scripts/export_subscribe_completion_contract.py`、`subscribe_activity/` 由本仓 `scripts/export_subscribe_activity_contract.py`、`search/` 由本仓 `scripts/export_search_contract.py`、`image/` 由本仓 `scripts/export_image_contract.py`、`maintenance/` 由本仓 `scripts/export_maintenance_contract.py`、`system_ops/` 由本仓 `scripts/export_system_ops_contract.py`、`search_api/` 由本仓 `scripts/export_search_api_contract.py` 在 Python 仓环境中运行生成，
 其余由 Python 仓的 `scripts/rewrite/` 生成。
 Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目录内的 JSON 必须来自同一提交（`scripts/check_contracts.py` 校验）。
 
@@ -126,6 +126,9 @@ Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目
 | `image/units.json` | 图片代理的纯规则 832 项（工单 #91）：公网与内网地址判断 78、允许网段 25、允许名单 70、受信主机 280、站点与媒体服务器地址 34、签名与校验 46、缩略图地址 90、GitHub 镜像 22、重定向目标 27、通知图片签名 22、首跳与重定向的放行判断 138 | 本仓 `export_image_contract.py` | 5e9c74d |
 | `image/formats.json` | 真实 `ImageHelper` 对图片内容的识别 8812 项：各格式的合成小图，以及逐字节截断、改写与附加数据的变体；每项记录完整校验与只读文件头两种结果 | 同上 | 5e9c74d |
 | `image/api.json` | `/api/v1/system/img/{proxy}`、`/cache/image`、`/notification-image` 的 30 组场景（106 次请求）：条件请求、内容类型、参数校验、地址检查、代理选择、缩略图、签名、磁盘缓存、重试、逐跳重定向与 Cookie、GitHub 镜像；记录状态码、响应头、正文、发出的请求与缓存内容 | 同上 | 5e9c74d |
+| `maintenance/backup.json` | 数据库备份的纯规则与编排 170 项（工单 #94）：备份名的生成与解析、名称冲突、策略、保留份数与天数、工具参数与环境、版本与校验结果、失败时的清理 | 本仓 `export_maintenance_contract.py` | 5e9c74d |
+| `maintenance/cleanup.json` | 数据表清理 25 组场景：各表保留天数的边界、开关与非法天数、批大小、时区、进行中的任务与仍被引用的记录、单表失败；记录报告、进度与剩下的主键，另有 13 个时区的截止时刻 | 同上 | 5e9c74d |
+| `maintenance/api.json` | `/api/v1/system/database/backups` 4 个接口的 7 组场景（45 次请求）：创建、校验、列出、删除、分页、名称检查、保留策略与并发；记录状态码、响应体、条数响应头与目录里剩下的文件 | 同上 | 5e9c74d |
 | `mediaserver/units.json` | 媒体服务器接入的纯规则 28 项（工单 #76）：图片代理地址签名 15、条目类型归一 10、按服务器登记的周期任务 3 组 | 本仓 `export_mediaserver_contract.py` | 5e9c74d |
 | `mediaserver/sync.json` | 真实 `MediaServerChain.sync` 在本机模拟 Emby 与一次性库上的 20 个场景（26 轮）：媒体库选择、条目总数已知/未知/偏少/为 0、多服务器与指定服务器、离线与未支持类型、读取中途失败、中途停止、重名；记录每次进度、请求与条目表 | 同上 | 5e9c74d |
 | `mediaserver/existence.json` | `media_exists` 经真实模块分派器（Emby 与 `FileManagerModule` 本地媒体库）的 13 个场景（47 次查询）：分派顺序、指定服务器、查询失败的宽松与严格口径、本地目录的优先级、类型目录、重命名格式与越界保护 | 同上 | 5e9c74d |
@@ -376,6 +379,11 @@ c67684a 与 00a69a6 之间只加了结构基线脚本、一个清理迁移和 `M
   不访问网络；图片由 Pillow 现场生成，密钥与凭据都是合成的。`formats.json` 的 `variants` 是对样本的改法：截到 `cut` 字节、把 `at` 处改成
   `byte`、末尾附加 `append`。有意与 Python 不同的条目在 `crates/mp-image/tests/contract.rs` 里逐一列出，接口回放在
   `crates/mp-api/tests/image_http.rs`；DNS 重绑定、逐跳检查、大小上限、缓存链接与日志由 `crates/mp-image/tests/{security,logging}.rs` 测试。
+- **数据库备份与数据清理**（`maintenance/`）：`backup.json` 用替身工具录下传给 `pg_dump`、`pg_restore` 的参数与环境，口令是合成的；
+  `cleanup.json` 与 `api.json` 在一次性 PostgreSQL 上用真实代码执行，种子在 `seeds`，执行后剩下的主键在 `left`，数据库错误文本只保留表名。`api.json` 里
+  新建备份的文件名写成 `<created:N>`，时间与大小换成占位符。有意与 Python 不同的地方写在 `crates/mp-maintenance/src/backup/mod.rs` 的模块说明里；
+  接口回放在 `crates/mp-api/tests/database_http.rs`，真实工具的备份与还原、超时、停机、符号链接和口令不外泄由
+  `crates/mp-maintenance/tests/backup_postgres.rs` 测试，定时任务与命令行由 `moviepilot` 的单元测试覆盖。
 - **站点仓储与管理接口**（`site/`）：`repository.json` 与 `api.json` 在一次性 PostgreSQL（`--pg-url`，库名带 `--pg-prefix`）上生成，
   种子与索引定义全是合成数据（`example.org`、`sample.net`、`newsite.org` 等；`u2.dmhy.org` 只用来覆盖多级例外的站点键），不含任何真实
   站点定义、Cookie 或账号。`Site.lst_mod_date` 的模型默认值是 Python 模块导入时间，契约里写成 `<import-time>`，Rust 版用写入时的当前时间，
@@ -791,6 +799,14 @@ CookieCloud 契约（同上；`sync.json` 需要一次性 PostgreSQL，不访问
 ```bash
 /path/to/MoviePilot/.venv/bin/python scripts/export_search_api_contract.py \
   --python-repo /path/to/MoviePilot --output-dir contracts/search_api
+```
+
+数据库备份与数据清理（工单 #94，同上，需要一次性 PostgreSQL 与主版本不低于它的 `pg_dump`、`pg_restore`；不访问网络）：
+
+```bash
+/path/to/MoviePilot/.venv/bin/python -I scripts/export_maintenance_contract.py \
+  --python-repo /path/to/MoviePilot --output-dir contracts/maintenance \
+  --pg-url postgresql://postgres@HOST:5432/postgres --pg-prefix t94
 ```
 
 图片代理（工单 #91，同上，不需要 PostgreSQL，不访问网络）：

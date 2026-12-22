@@ -798,6 +798,31 @@ def _check_image() -> list[str]:
     return errors
 
 
+def _check_maintenance() -> list[str]:
+    """maintenance/：三份产物存在，meta.items 与用例数一致，4 个接口都有成功请求。"""
+    base = ROOT / "maintenance"
+    errors: list[str] = []
+    items = {"backup.json": lambda d: sum(len(d.get(k) or []) for k in ("names", "available", "tools"))
+             + sum(len(s.get("steps") or []) for s in d.get("service") or []),
+             "cleanup.json": lambda d: len(d.get("scenarios") or []),
+             "api.json": lambda d: sum(len(s.get("steps") or []) for s in d.get("scenarios") or [])}
+    for name, count in items.items():
+        path = base / name
+        if not path.is_file():
+            errors.append(f"缺少 contracts/maintenance/{name}")
+            continue
+        document = json.loads(path.read_text(encoding="utf-8"))
+        if not count(document) or document.get("meta", {}).get("items") != count(document):
+            errors.append(f"maintenance/{name} 的 meta.items 与用例数不符")
+        if name == "api.json":
+            kinds = {(step["method"], step["path"].endswith("/verify"))
+                     for s in document.get("scenarios") or [] for step in s.get("steps") or []
+                     if step["status"] == 200}
+            if len(kinds) != 4:
+                errors.append(f"maintenance/api.json 应有 4 个接口的成功请求，实际 {len(kinds)}")
+    return errors
+
+
 def _check_mediaserver() -> list[str]:
     """mediaserver/：四份产物存在，meta.items 与用例数一致，同步与接口场景都有录制，8 个接口都有请求。"""
     base = ROOT / "mediaserver"
@@ -2034,6 +2059,7 @@ def main() -> int:
     errors.extend(_check_download_transfer())
     errors.extend(_check_mediaserver())
     errors.extend(_check_image())
+    errors.extend(_check_maintenance())
     errors.extend(_check_config_write())
     errors.extend(_check_system_ops())
     errors.extend(_check_message())
