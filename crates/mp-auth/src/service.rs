@@ -239,7 +239,10 @@ impl AuthService {
 
     /// 令牌身份校验（Python `AuthService.validate_token_identity`）。
     ///
-    /// 渠道授权令牌（`agent_authorization_id`）需要渠道授权服务，Rust 版尚未实现，一律拒绝。
+    /// 账号停用、删除、改名、升降权或改密码后，此前签发的认证令牌与资源令牌都不再通过。凭据指纹是本版增加的检查，没有
+    /// 指纹的令牌（Python 版签发）一并拒绝，迁移后重新登录一次即可。
+    ///
+    /// 渠道授权令牌（`agent_authorization_id`）一律拒绝：Python 版也不再签发，渠道成员的权限见 `mp-authorization`。
     pub async fn validate_token_identity(&self, payload: &TokenPayload) -> Result<(), AuthError> {
         if payload
             .agent_authorization_id
@@ -270,7 +273,33 @@ impl AuthService {
                 "令牌身份或权限上下文不匹配".to_owned(),
             ));
         }
+        let credential = payload.credential.as_deref().unwrap_or_default();
+        if !lax::constant_time_eq(credential.as_bytes(), self.credential(&user).as_bytes()) {
+            return Err(AuthError::Unauthorized(
+                "登录凭据已变更，请重新登录".to_owned(),
+            ));
+        }
         Ok(())
+    }
+
+    /// 当前账号的凭据指纹。
+    #[must_use]
+    pub fn credential(&self, user: &UserRecord) -> String {
+        token::credential_fingerprint(
+            &self.settings().secret_key,
+            user.id,
+            &user.notification_identity,
+            user.hashed_password.as_deref(),
+        )
+    }
+
+    /// 网页账号的令牌签发参数（认证令牌；资源令牌改 `purpose` 即可）。
+    #[must_use]
+    pub fn token_claims(&self, user: &UserRecord, level: i64) -> TokenClaims {
+        TokenClaims {
+            credential: Some(self.credential(user)),
+            ..TokenClaims::new(user.id, &user.name, user.is_superuser, level)
+        }
     }
 
     /// API 密钥对应的超级管理员身份（Python `build_superuser_token_payload`）。
@@ -344,6 +373,7 @@ impl AuthService {
             level: payload.level,
             purpose: Purpose::Resource,
             expires_delta: Some(config.resource_access_token_expire_seconds),
+            credential: payload.credential.clone(),
             ..TokenClaims::new(0, "", false, 0)
         };
         let token = token::create_access_token(&config, &claims, now).ok()?;
@@ -389,7 +419,7 @@ impl AuthService {
             return Err(AuthError::Unauthorized("渠道身份不可网页登录".to_owned()));
         }
         let level = self.auth_level();
-        let claims = TokenClaims::new(user.id, &user.name, user.is_superuser, level);
+        let claims = self.token_claims(user, level);
         let access_token =
             token::create_access_token(&self.token_config(), &claims, token::unix_now())
                 .map_err(|e| AuthError::Unauthorized(e.to_string()))?;
@@ -408,13 +438,14 @@ impl AuthService {
 
     /// 登录用户对应的令牌载荷（用于签发资源 Cookie）。
     #[must_use]
-    pub fn login_payload(user: &UserRecord, level: i64) -> TokenPayload {
+    pub fn login_payload(&self, user: &UserRecord, level: i64) -> TokenPayload {
         TokenPayload {
             sub: Some(user.id),
             username: Some(user.name.clone()),
             super_user: Some(user.is_superuser),
             level: Some(level),
             purpose: Some("authentication".to_owned()),
+            credential: Some(self.credential(user)),
             ..TokenPayload::default()
         }
     }
@@ -655,6 +686,7 @@ fn reusable_resource_token(
         ("super_user", json!(payload.super_user)),
         ("level", json!(payload.level)),
         ("purpose", json!("resource")),
+        ("credential", json!(payload.credential)),
     ]
     .into_iter()
     .map(|(k, v)| (k.to_owned(), v))

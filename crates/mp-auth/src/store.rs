@@ -14,7 +14,7 @@ use sqlx::postgres::PgRow;
 pub type DbResult<T> = Result<T, sqlx::Error>;
 
 /// 用户记录（Python `UserSnapshot` + 认证字段）。
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, Default, PartialEq)]
 pub struct UserRecord {
     /// 主键。
     pub id: i64,
@@ -44,6 +44,20 @@ pub struct UserRecord {
     pub notification_identity: String,
 }
 
+impl std::fmt::Debug for UserRecord {
+    /// 不输出密码哈希、OTP 密钥、头像与个人设置。
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("UserRecord")
+            .field("id", &self.id)
+            .field("name", &self.name)
+            .field("account_type", &self.account_type)
+            .field("is_active", &self.is_active)
+            .field("is_superuser", &self.is_superuser)
+            .field("is_otp", &self.is_otp)
+            .finish_non_exhaustive()
+    }
+}
+
 impl UserRecord {
     /// 是否网页本地账号。
     #[must_use]
@@ -60,12 +74,15 @@ macro_rules! user_columns {
     };
 }
 
+/// `user` 表读取的列，供本 crate 其他模块拼查询。
+pub(crate) const USER_COLUMNS: &str = user_columns!();
+
 fn json_column(row: &PgRow, name: &str) -> DbResult<Option<Value>> {
     let text: Option<String> = row.try_get(name)?;
     Ok(text.and_then(|t| serde_json::from_str(&t).ok()))
 }
 
-fn user_from_row(row: &PgRow) -> DbResult<UserRecord> {
+pub(crate) fn user_from_row(row: &PgRow) -> DbResult<UserRecord> {
     Ok(UserRecord {
         id: i64::from(row.try_get::<i32, _>("id")?),
         name: row.try_get("name")?,

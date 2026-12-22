@@ -1881,6 +1881,7 @@ dependencies = [
  "http-body-util",
  "jiff",
  "mp-auth",
+ "mp-authorization",
  "mp-classify",
  "mp-config",
  "mp-cookiecloud",
@@ -1953,6 +1954,25 @@ dependencies = [
  "tokio",
  "tracing",
  "unicode-normalization",
+]
+
+[[package]]
+name = "mp-authorization"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "jiff",
+ "mp-auth",
+ "mp-db",
+ "mp-notify",
+ "mp-outbox",
+ "mp-runtime",
+ "mp-subscribe",
+ "ring",
+ "serde_json",
+ "sqlx",
+ "thiserror",
+ "tokio",
 ]
 
 [[package]]

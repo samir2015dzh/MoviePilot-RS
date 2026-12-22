@@ -27,6 +27,7 @@ use jiff::Timestamp;
 use mp_api::subscriptions::{LogStreamTiming, SubscriptionRuntime};
 use mp_api::{AppState, Health};
 use mp_auth::service::AuthService;
+use mp_auth::store::UserRecord;
 use mp_auth::token::{Purpose, TokenClaims, create_access_token, unix_now};
 use mp_config::{Environment, PyValue, Settings};
 use mp_runtime::clock::{ManualClock, format_local};
@@ -178,14 +179,25 @@ impl Harness {
     }
 
     fn token(&self, user: &str, purpose: Purpose, expires: Option<i64>) -> String {
+        self.token_at(user, purpose, expires, unix_now())
+    }
+
+    fn token_at(&self, user: &str, purpose: Purpose, expires: Option<i64>, now: f64) -> String {
         let principal = &self.principals[user];
-        let superuser = principal["is_superuser"].as_bool().unwrap();
+        let user = UserRecord {
+            id: principal["id"].as_i64().unwrap(),
+            name: user.to_owned(),
+            hashed_password: Some(String::new()),
+            is_superuser: principal["is_superuser"].as_bool().unwrap(),
+            notification_identity: user.to_owned(),
+            ..UserRecord::default()
+        };
         let claims = TokenClaims {
             purpose,
             expires_delta: expires,
-            ..TokenClaims::new(principal["id"].as_i64().unwrap(), user, superuser, 1)
+            ..self.service.token_claims(&user, 1)
         };
-        create_access_token(&self.service.token_config(), &claims, unix_now()).unwrap()
+        create_access_token(&self.service.token_config(), &claims, now).unwrap()
     }
 
     async fn send(&self, uri: &str, bearer: Option<&str>, resource: Option<&str>) -> Response {
@@ -426,14 +438,7 @@ async fn credentials_are_required_and_not_interchangeable() {
     std::fs::write(log.join("1.log"), "机密内容\n").unwrap();
     let access = h.token("user", Purpose::Authentication, None);
     let resource = h.token("user", Purpose::Resource, None);
-    let expired = {
-        let claims = TokenClaims {
-            purpose: Purpose::Resource,
-            expires_delta: Some(1),
-            ..TokenClaims::new(2, "user", false, 1)
-        };
-        create_access_token(&h.service.token_config(), &claims, unix_now() - 60.0).unwrap()
-    };
+    let expired = h.token_at("user", Purpose::Resource, Some(1), unix_now() - 60.0);
     let logs = [
         "/subscribe/1/logs",
         "/subscribe/1/logs?length=-1",
