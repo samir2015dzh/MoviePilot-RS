@@ -150,6 +150,7 @@ fn flow(pool: &PgPool, root: &str, config_dir: &Path, owner: &str) -> Arc<Transf
         retry_cache: Box::leak(Box::new(FailedRetryCache::new())),
         effects: None,
         followup: None,
+        scrape: None,
         queue_probe: None,
     }))
 }

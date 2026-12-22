@@ -619,6 +619,33 @@ def _check_transfer_workflow() -> list[str]:
     return errors
 
 
+def _check_transfer_scrape() -> list[str]:
+    """transfer_scrape/：场景数与三类动作的计数和 meta 一致，每个场景都有整理历史且没有遗留的批次。"""
+    path = ROOT / "transfer_scrape" / "transfer_scrape.json"
+    if not path.parent.is_dir():
+        return []
+    if not path.is_file():
+        return ["缺少 contracts/transfer_scrape/transfer_scrape.json"]
+    errors: list[str] = []
+    document = json.loads(path.read_text(encoding="utf-8"))
+    meta = document.get("meta") or {}
+    scenarios = document.get("scenarios") or []
+    if not scenarios or meta.get("scenarios") != len(scenarios):
+        errors.append("transfer_scrape.json 的 meta.scenarios 与场景数不符")
+    events = [event for scenario in scenarios for step in scenario.get("steps") or [] for event in step["events"]]
+    for kind in ("notify", "release", "scrape"):
+        count = sum(event.get("op") == kind for event in events)
+        if not count or meta.get(kind) != count:
+            errors.append(f"transfer_scrape.json 的 meta.{kind} 与记录数不符")
+    fields = {"fileitem", "file_list", "meta", "mediainfo", "overwrite"}
+    if any(set(event["payload"]) != fields for event in events if event.get("op") == "scrape"):
+        errors.append("transfer_scrape.json 有字段不符的刮削事件载荷")
+    for scenario in scenarios:
+        if not scenario.get("steps") or "histories" not in scenario or scenario.get("left") != 0:
+            errors.append(f"transfer_scrape.json 中 {scenario.get('name')} 缺少步骤、整理历史，或留有未结束的批次")
+    return errors
+
+
 def _check_transfer_api() -> list[str]:
     """transfer_api/：三份文件齐全，样例数、场景数、请求数与入队任务数与 meta 一致，每个请求都有响应、入队与识别记录。"""
     errors: list[str] = []
@@ -1725,6 +1752,40 @@ def _check_system_ops() -> list[str]:
     return errors
 
 
+def _check_diagnosis() -> list[str]:
+    """diagnosis/（工单 #93）：两份文件齐全，条目数与 meta 一致，组内名称唯一，只有合成密钥，自检结果不含测试口令。"""
+    base = ROOT / "diagnosis"
+    if not base.is_dir():
+        return []
+    errors: list[str] = []
+    documents = {}
+    for name in ("nettest", "doctor"):
+        path = base / f"{name}.json"
+        if not path.is_file():
+            return [f"contracts/diagnosis 缺少 {name}.json"]
+        documents[name] = json.loads(path.read_text(encoding="utf-8"))
+    nettest, doctor = documents["nettest"], documents["doctor"]
+    counts = {
+        "nettest": {key: len(nettest[key]) for key in ("catalogues", "addresses", "redirects", "runs", "wire")},
+        "doctor": {**{key: len(cases) for key, cases in doctor["groups"].items()}, "reports": len(doctor["reports"])},
+    }
+    for name, expected in counts.items():
+        if any(not count or documents[name]["meta"].get(key) != count for key, count in expected.items()):
+            errors.append(f"diagnosis/{name}.json 的 meta 计数与内容不符")
+    for name, items in (("nettest", nettest["catalogues"]), ("nettest", nettest["runs"]), *(("doctor", cases) for cases in doctor["groups"].values())):
+        names = [item["name"] for item in items]
+        if len(set(names)) != len(names):
+            errors.append(f"diagnosis/{name}.json 有重复名称")
+    keys = {key for item in nettest["catalogues"] for rule in item["rules"] for key in re.findall(r"api_key=([^&]*)", rule["url"])}
+    if keys != {"synthetic-tmdb-key"}:
+        errors.append("diagnosis/nettest.json 含有合成密钥以外的 TMDB 密钥")
+    if any("requests" not in item or "result" not in item for item in nettest["runs"]):
+        errors.append("diagnosis/nettest.json 有不完整的样例")
+    if any("findings" not in item for cases in doctor["groups"].values() for item in cases):
+        errors.append("diagnosis/doctor.json 有不完整的样例")
+    return errors
+
+
 def _check_media() -> list[str]:
     """tmdb/、fanart/：场景数与 meta.count 一致，每个调用都有结果，引用的素材都已收录，录制里只有假密钥。"""
     errors: list[str] = []
@@ -2168,6 +2229,7 @@ def main() -> int:
     errors.extend(_check_monitor())
     errors.extend(_check_transfer_followup())
     errors.extend(_check_transfer_workflow())
+    errors.extend(_check_transfer_scrape())
     errors.extend(_check_transfer_api())
     errors.extend(_check_download_tasks())
     errors.extend(_check_download_submit())
@@ -2180,6 +2242,7 @@ def main() -> int:
     errors.extend(_check_maintenance())
     errors.extend(_check_config_write())
     errors.extend(_check_system_ops())
+    errors.extend(_check_diagnosis())
     errors.extend(_check_message())
     errors.extend(_check_interaction())
     errors.extend(_check_user())

@@ -58,6 +58,7 @@ async fn run_round(
         fault: Some(settle_probe(pool.clone(), Arc::clone(&steps), interrupt)),
         effects: None,
         followup: None,
+        transfer_batch_id: None,
     };
     let outcome = executor.execute(TASK_ID, lease).await;
     if let Some(error) = &outcome.error {

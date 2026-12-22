@@ -17,6 +17,7 @@
 //! - 下载器联动（#59）：[`DownloaderLink`] 接入下载器运行时与待确认核对（#57），定时任务 `transfer` 与
 //!   `GET /transfer/now` 经 [`TransferFlow::process_downloader`] 扫描已完成任务，结算后打“已整理”标签、移动模式删种
 //!   与清理源空目录。
+//! - 整理后自动刮削（#113）：监听 `metadata.scrape`，按当前配置写 NFO 与图片，见 [`register_scraping`]。
 //! - 用户消息：整理成功、失败与下载器清理失败的通知经 [`mp_api::messaging::Messenger`] 发送，监控告警放入网页实时
 //!   消息（[`MonitorMessages`]）。
 
@@ -36,7 +37,7 @@ use mp_monitor::{
     MonitorConfigSource, MonitorDeps, MonitorFiles, MonitorSettings, MonitorTiming,
     NotifyWatcherFactory, SettingsProvider, StorageSnapshotSource, SystemHost,
 };
-use mp_runtime::event::{Event, EventBus, EventHandler, EventType};
+use mp_runtime::event::{Event, EventBus, EventHandler, EventType, HandlerError};
 use mp_storage::LocalStorage;
 use mp_transfer_flow::TransferFlow;
 use mp_transfer_flow::downloader::DownloaderLink;
@@ -66,6 +67,8 @@ const NOTICE_FLUSH_TIMEOUT: Duration = Duration::from_secs(10);
 const HANDLER_ID: &str = "app.monitor.monitor.Monitor.handle_config_changed";
 /// 整理扩展名的事件处理器标识。
 const EXTENSIONS_HANDLER_ID: &str = "app.chain.transfer.TransferChain.handle_config_changed";
+/// 刮削的事件处理器标识。
+const SCRAPE_HANDLER_ID: &str = "app.chain.scraping.ScrapingChain.scrape_metadata_event";
 /// 整理判定文件类型用的扩展名配置（Python `TransferChain.CONFIG_WATCH`）。
 const EXTENSION_KEYS: [&str; 3] = ["RMT_MEDIAEXT", "RMT_SUBEXT", "RMT_AUDIOEXT"];
 
@@ -266,6 +269,26 @@ fn register_extensions(
     bus.add_listener(EventType::ConfigChanged, handler, None);
 }
 
+/// 登记整理后的自动刮削：事件逐个处理，与手动刮削共用刮削链的组装、目录占用与停机状态。
+///
+/// 刮削失败只记日志，不影响整理结果；停机时中断，未处理的事件不保留（Python 相同）。
+fn register_scraping(bus: &EventBus, state: AppState, service: Arc<AuthService>) {
+    let turn = Arc::new(tokio::sync::Mutex::new(()));
+    let handler = EventHandler::asynchronous(SCRAPE_HANDLER_ID, move |event| {
+        let (state, service) = (state.clone(), Arc::clone(&service));
+        let turn = Arc::clone(&turn);
+        let payload = event.event_data.clone();
+        Box::pin(async move {
+            let _turn = turn.lock().await;
+            mp_api::scraping::scrape_event(&state, &service, &payload)
+                .await
+                .map_err(|error| HandlerError::new(format!("整理后刮削失败：{}", error.message)))
+        })
+    })
+    .with_class("app.chain.scraping.ScrapingChain");
+    bus.add_listener(EventType::MetadataScrape, handler, None);
+}
+
 /// 运行中的整理工作流与目录监控。
 pub struct TransferRuntime {
     flow: Arc<TransferFlow>,
@@ -319,6 +342,7 @@ impl TransferRuntime {
         }));
         flow.set_downloader_link(link);
         state.set_transfer_flow(flow.clone());
+        register_scraping(bus, state.clone(), Arc::clone(service));
         let threads = usize::try_from(service.settings().transfer_threads.max(1)).unwrap_or(1);
         flow.start(threads);
         let messages = messenger.service().system().clone();
