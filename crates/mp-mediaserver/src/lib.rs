@@ -40,7 +40,8 @@
 //!
 //! [`emby::ModuleDeps::config_reader`] 返回系统配置 `MediaServers` 的原始 JSON；
 //! [`emby::EmbyModule::init_module`] 按 `type == "emby"` 且启用的条目建实例，默认实例为其中第一个。
-//! `scheduler_job` 需由调度器每 10 分钟调用一次（与 Python 一致）。本 crate 不注册业务接口。
+//! `scheduler_job` 需由调度器每 10 分钟调用一次（与 Python 一致）。装配、条目同步与业务接口见 `mp-library`
+//! 与 `mp-api`（#76）。
 //!
 //! # 「查询失败」与「未找到」
 //!

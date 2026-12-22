@@ -41,7 +41,7 @@ async fn insert(
 fn query(title: &str, year: &str, identity: Option<(&str, &str)>) -> ItemQuery {
     ItemQuery {
         server: None,
-        mtype: "电视剧".into(),
+        mtype: Some("电视剧".into()),
         title: Some(title.into()),
         year: Some(year.into()),
         media_source: identity.map(|(source, _)| source.to_owned()),
@@ -150,7 +150,7 @@ async fn item_cache_follows_python_lookup_rules() {
 
     // 类型不同时精确身份不命中，同来源条目也不作跨来源候选。
     let mut movie = query("Show", "2020", tmdb);
-    movie.mtype = "电影".into();
+    movie.mtype = Some("电影".into());
     assert_eq!(cache.get_item_id(&movie).await.unwrap(), None);
 
     // 跨来源回退：同一身份的多个条目取首条，有季号时优先包含该季的条目。
@@ -183,7 +183,7 @@ async fn item_cache_follows_python_lookup_rules() {
 
     // 没有身份时按标题、类型与年份查询。
     let mut plain = query("Plain", "2019", None);
-    plain.mtype = "电影".into();
+    plain.mtype = Some("电影".into());
     assert_eq!(
         cache.get_item_id(&plain).await.unwrap().as_deref(),
         Some("e5")
@@ -193,7 +193,7 @@ async fn item_cache_follows_python_lookup_rules() {
         cache.get_item_id(&plain).await.unwrap().as_deref(),
         Some("e5")
     );
-    plain.mtype = String::new();
+    plain.mtype = Some(String::new());
     assert_eq!(
         cache.get_item_id(&plain).await.unwrap().as_deref(),
         Some("e5")

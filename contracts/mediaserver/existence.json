@@ -1,0 +1,2403 @@
+{
+ "meta": {
+  "generator": "scripts/export_mediaserver_contract.py",
+  "git": {
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {
+   "pydantic": "2.13.4",
+   "fastapi": "0.141.1",
+   "sqlalchemy": "2.0.52"
+  },
+  "hostname": "contract-host",
+  "items": 47
+ },
+ "tree": [
+  "movies/本地电影 (2020)/本地电影 (2020) - 1080p.mkv",
+  "movies/本地电影 (2020)/poster.jpg",
+  "movies/只有图片 (2020)/poster.jpg",
+  "movies/空目录 (2020)/",
+  "tv/本地剧 (2021)/Season 1/本地剧 - S01E01 - 第 1 集.mkv",
+  "tv/本地剧 (2021)/Season 1/本地剧 - S01E02-E03.MKV",
+  "tv/本地剧 (2021)/Season 1/本地剧 - S01E02.mp4",
+  "tv/本地剧 (2021)/Season 1/本地剧 - S01E01.nfo",
+  "tv/本地剧 (2021)/Season 2/本地剧 - S02E05.ts",
+  "tv/本地剧 (2021)/Specials/本地剧 - S00E01.mkv",
+  "tv/本地剧 (2021)/本地剧 - E09.mkv",
+  "tv/本地剧 (2021)/花絮.mkv",
+  "tv/无集号 (2021)/花絮.mkv",
+  "more/本地剧 (2021)/Season 1/本地剧 - S01E07.mkv",
+  "more/本地剧 (2021)/Season 3/本地剧 - S03E01.mkv",
+  "typed/电影/本地电影 (2020)/本地电影.mkv",
+  "typed/电视剧/本地剧 (2021)/Season 4/本地剧 - S04E04.mkv"
+ ],
+ "scenarios": [
+  {
+   "name": "emby_first",
+   "configs": [
+    {
+     "name": "家里",
+     "type": "emby",
+     "enabled": true,
+     "config": {
+      "host": "http://127.0.0.1:<port>",
+      "apikey": "emby-test-api-key-0000",
+      "play_host": "http://127.0.0.1:<port>/play"
+     },
+     "sync_libraries": [
+      "all"
+     ]
+    }
+   ],
+   "directories": [
+    {
+     "name": "<root>/movies",
+     "priority": 1,
+     "storage": "local",
+     "download_path": "<root>/downloads",
+     "library_storage": "local",
+     "library_path": "<root>/movies",
+     "media_type": "",
+     "media_category": "",
+     "library_type_folder": false,
+     "library_category_folder": false
+    },
+    {
+     "name": "<root>/tv",
+     "priority": 1,
+     "storage": "local",
+     "download_path": "<root>/downloads",
+     "library_storage": "local",
+     "library_path": "<root>/tv",
+     "media_type": "",
+     "media_category": "",
+     "library_type_folder": false,
+     "library_category_folder": false
+    }
+   ],
+   "routes": {},
+   "settings": {},
+   "calls": [
+    {
+     "media": {
+      "type": "电影",
+      "title": "流浪地球",
+      "year": "2019",
+      "media_source": "themoviedb",
+      "media_id": "535167"
+     },
+     "result": {
+      "seasons": []
+     }
+    },
+    {
+     "media": {
+      "type": "电视剧",
+      "title": "三体",
+      "year": "2023",
+      "media_source": "themoviedb",
+      "media_id": "108545"
+     },
+     "result": {
+      "seasons": [
+       [
+        1,
+        [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         8
+        ]
+       ],
+       [
+        0,
+        [
+         1
+        ]
+       ],
+       [
+        2,
+        [
+         1,
+         2
+        ]
+       ]
+      ]
+     }
+    },
+    {
+     "media": {
+      "type": "电视剧",
+      "title": "三体",
+      "year": "2023",
+      "media_source": "themoviedb",
+      "media_id": "108545"
+     },
+     "server": "家里",
+     "result": {
+      "seasons": [
+       [
+        1,
+        [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         8
+        ]
+       ],
+       [
+        0,
+        [
+         1
+        ]
+       ],
+       [
+        2,
+        [
+         1,
+         2
+        ]
+       ]
+      ]
+     }
+    },
+    {
+     "media": {
+      "type": "电视剧",
+      "title": "三体",
+      "year": "2023",
+      "media_source": "themoviedb",
+      "media_id": "108545"
+     },
+     "server": "家里",
+     "itemid": "2001",
+     "result": {
+      "seasons": [
+       [
+        1,
+        [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         8
+        ]
+       ],
+       [
+        0,
+        [
+         1
+        ]
+       ],
+       [
+        2,
+        [
+         1,
+         2
+        ]
+       ]
+      ]
+     }
+    },
+    {
+     "media": {
+      "type": "电视剧",
+      "title": "三体",
+      "year": "2023",
+      "media_source": "themoviedb",
+      "media_id": "108545",
+      "season": 1
+     },
+     "result": {
+      "seasons": [
+       [
+        1,
+        [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         8
+        ]
+       ],
+       [
+        0,
+        [
+         1
+        ]
+       ],
+       [
+        2,
+        [
+         1,
+         2
+        ]
+       ]
+      ]
+     }
+    },
+    {
+     "media": {
+      "type": "电视剧",
+      "title": "三体",
+      "year": "2023",
+      "media_source": "themoviedb",
+      "media_id": "108545"
+     },
+     "server": "不存在",
+     "result": null
+    }
+   ],
+   "exchanges": [
+    {
+     "step": -1,
+     "request": {
+      "method": "GET",
+      "path": "/Users",
+      "query": "api_key=emby-test-api-key-0000",
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json; charset=utf-8"
+       ]
+      ],
+      "body": "[{\"Name\": \"family\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Prefix\": \"F\", \"DateCreated\": \"2024-01-01T00:00:00.0000000Z\", \"Id\": \"f0e1d2c3b4a5968778695a4b3c2d1e0f\", \"HasPassword\": true, \"HasConfiguredPassword\": true, \"LastLoginDate\": \"2026-11-30T10:00:00.0000000Z\", \"LastActivityDate\": \"2026-12-01T10:00:00.0000000Z\", \"Configuration\": {\"PlayDefaultAudioTrack\": true, \"SubtitleMode\": \"Smart\"}, \"Policy\": {\"IsAdministrator\": false, \"IsHidden\": false, \"IsHiddenRemotely\": false, \"IsDisabled\": false, \"EnableRemoteAccess\": true, \"EnableMediaPlayback\": true, \"EnableContentDeletion\": false}}, {\"Name\": \"admin\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Prefix\": \"A\", \"DateCreated\": \"2024-01-01T00:00:00.0000000Z\", \"Id\": \"a1b2c3d4e5f60718293a4b5c6d7e8f90\", \"HasPassword\": true, \"HasConfiguredPassword\": true, \"LastLoginDate\": \"2026-11-30T10:00:00.0000000Z\", \"LastActivityDate\": \"2026-12-01T10:00:00.0000000Z\", \"Configuration\": {\"PlayDefaultAudioTrack\": true, \"SubtitleMode\": \"Smart\"}, \"Policy\": {\"IsAdministrator\": true, \"IsHidden\": false, \"IsHiddenRemotely\": false, \"IsDisabled\": false, \"EnableRemoteAccess\": true, \"EnableMediaPlayback\": true, \"EnableContentDeletion\": true}}, {\"Name\": \"moviepilot\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Prefix\": \"M\", \"DateCreated\": \"2024-01-01T00:00:00.0000000Z\", \"Id\": \"11112222333344445555666677778888\", \"HasPassword\": true, \"HasConfiguredPassword\": true, \"LastLoginDate\": \"2026-11-30T10:00:00.0000000Z\", \"LastActivityDate\": \"2026-12-01T10:00:00.0000000Z\", \"Configuration\": {\"PlayDefaultAudioTrack\": true, \"SubtitleMode\": \"Smart\"}, \"Policy\": {\"IsAdministrator\": false, \"IsHidden\": false, \"IsHiddenRemotely\": false, \"IsDisabled\": false, \"EnableRemoteAccess\": true, \"EnableMediaPlayback\": true, \"EnableContentDeletion\": false}}]"
+     }
+    },
+    {
+     "step": -1,
+     "request": {
+      "method": "GET",
+      "path": "/emby/Library/SelectableMediaFolders",
+      "query": "api_key=emby-test-api-key-0000",
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json; charset=utf-8"
+       ]
+      ],
+      "body": "[{\"Name\": \"电影\", \"Id\": \"3\", \"Guid\": \"6b8f1c2a0e4d4f6a9b7c5d3e1f2a4b6c\", \"SubFolders\": [{\"Name\": \"movies\", \"Id\": \"31\", \"Path\": \"/media/movies\"}]}, {\"Name\": \"电视剧\", \"Id\": \"4\", \"Guid\": \"7c9a2d3b1f5e4a7b8c6d4e2f0a1b3c5d\", \"SubFolders\": [{\"Name\": \"tv\", \"Id\": \"41\", \"Path\": \"/media/tv\"}, {\"Name\": \"动漫\", \"Id\": \"42\", \"Path\": \"/media/动漫\"}]}, {\"Name\": \"纪录片\", \"Id\": \"8\", \"SubFolders\": [{\"Name\": \"doc\", \"Id\": \"81\", \"Path\": \"/mnt/other/纪录片\"}, {\"Name\": \"x\"}]}]"
+     }
+    },
+    {
+     "step": -1,
+     "request": {
+      "method": "GET",
+      "path": "/System/Info",
+      "query": "api_key=emby-test-api-key-0000",
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json; charset=utf-8"
+       ]
+      ],
+      "body": "{\"SystemUpdateLevel\": \"Release\", \"OperatingSystemDisplayName\": \"Linux\", \"HasPendingRestart\": false, \"IsShuttingDown\": false, \"OperatingSystem\": \"Linux\", \"SupportsLibraryMonitor\": true, \"WebSocketPortNumber\": 8096, \"CanSelfRestart\": true, \"CanSelfUpdate\": false, \"ProgramDataPath\": \"/config\", \"HttpServerPortNumber\": 8096, \"SupportsHttps\": false, \"HasUpdateAvailable\": false, \"ServerName\": \"emby-test\", \"Version\": \"4.8.10.0\", \"Id\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\"}"
+     }
+    },
+    {
+     "step": -1,
+     "request": {
+      "method": "GET",
+      "path": "/emby/Items",
+      "query": "IncludeItemTypes=Movie&Fields=ProductionYear%2CProviderIds&StartIndex=0&Recursive=true&SearchTerm=%E6%B5%81%E6%B5%AA%E5%9C%B0%E7%90%83&Limit=10&IncludeSearchTypes=false&api_key=emby-test-api-key-0000&EnableImages=false&EnableUserData=false",
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json; charset=utf-8"
+       ]
+      ],
+      "body": "{\"Items\": [{\"Name\": \"流浪地球\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"1001\", \"DateCreated\": \"2024-03-01T08:00:00.0000000Z\", \"Container\": \"mkv\", \"OriginalTitle\": \"The Wandering Earth\", \"ProductionYear\": 2019, \"Path\": \"/media/movies/流浪地球 (2019)/流浪地球 (2019).mkv\", \"ProviderIds\": {\"Tmdb\": \"535167\", \"Imdb\": \"tt7605074\"}, \"IsFolder\": false, \"ParentId\": \"31\", \"Type\": \"Movie\", \"ImageTags\": {\"Primary\": \"p1001\"}, \"BackdropImageTags\": [\"bd1001\"], \"MediaType\": \"Video\", \"UserData\": {\"PlaybackPositionTicks\": 0, \"PlayCount\": 2, \"IsFavorite\": false, \"LastPlayedDate\": \"2024-05-01T12:34:56.0000000Z\", \"Played\": true}}, {\"Name\": \"流浪地球2\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"1002\", \"DateCreated\": \"2024-03-01T08:00:00.0000000Z\", \"Container\": \"mkv\", \"OriginalTitle\": \"流浪地球2\", \"ProductionYear\": 2023, \"Path\": \"/media/movies/流浪地球2 (2023)/流浪地球2 (2023).mkv\", \"ProviderIds\": {\"Tmdb\": \"842675\"}, \"IsFolder\": false, \"ParentId\": \"31\", \"Type\": \"Movie\", \"ImageTags\": {\"Primary\": \"p1002\"}, \"BackdropImageTags\": [\"bd1002\"], \"MediaType\": \"Video\"}, {}, {\"Name\": \"流浪地球\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"1003\", \"DateCreated\": \"2024-03-01T08:00:00.0000000Z\", \"Container\": \"mkv\", \"OriginalTitle\": \"流浪地球\", \"ProductionYear\": 2019, \"Path\": \"/media/movies/流浪地球 (2019)/流浪地球 (2019).mkv\", \"ProviderIds\": {\"Douban\": \"26266893\"}, \"IsFolder\": false, \"ParentId\": \"31\", \"Type\": \"Movie\", \"ImageTags\": {\"Primary\": \"p1003\"}, \"BackdropImageTags\": [\"bd1003\"], \"MediaType\": \"Video\", \"UserData\": {\"PlaybackPositionTicks\": 3600000000, \"PlayCount\": 0, \"PlayedPercentage\": 12.5, \"IsFavorite\": true, \"Played\": false}}, {\"Name\": \"流浪地球\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"1004\", \"DateCreated\": \"2024-03-01T08:00:00.0000000Z\", \"Container\": \"mkv\", \"OriginalTitle\": \"流浪地球\", \"ProductionYear\": 2019, \"Path\": \"/media/movies/流浪地球 (2019)/流浪地球 (2019).mkv\", \"ProviderIds\": {\"Tmdb\": \"999999\"}, \"IsFolder\": false, \"ParentId\": \"31\", \"Type\": \"Movie\", \"ImageTags\": {\"Primary\": \"p1004\"}, \"BackdropImageTags\": [\"bd1004\"], \"MediaType\": \"Video\"}, {\"Name\": \"流浪地球\", \"Id\": \"1005\", \"Type\": \"Movie\", \"ProviderIds\": {\"Tmdb\": \" \"}, \"UserData\": {\"PlaybackPositionTicks\": 0, \"Played\": false, \"LastPlayedDate\": \"2024-05-02T01:02:03+08:00\"}}, {\"Name\": \"流浪地球\", \"Id\": 1006, \"Type\": \"Movie\", \"ProductionYear\": 2019}], \"TotalRecordCount\": 7}"
+     }
+    },
+    {
+     "step": -1,
+     "request": {
+      "method": "GET",
+      "path": "/emby/Items",
+      "query": "IncludeItemTypes=Series&Fields=ProductionYear%2CProviderIds&StartIndex=0&Recursive=true&SearchTerm=%E4%B8%89%E4%BD%93&Limit=10&IncludeSearchTypes=false&api_key=emby-test-api-key-0000&EnableImages=false&EnableUserData=false",
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json; charset=utf-8"
+       ]
+      ],
+      "body": "{\"Items\": [{\"Name\": \"三体\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"2001\", \"ProductionYear\": 2023, \"Type\": \"Series\"}, {\"Name\": \"三体\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"2002\", \"ProductionYear\": 2024, \"Type\": \"Series\"}, {\"Name\": \"三体前传\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"2003\", \"ProductionYear\": 2023, \"Type\": \"Series\"}], \"TotalRecordCount\": 3}"
+     }
+    },
+    {
+     "step": -1,
+     "request": {
+      "method": "GET",
+      "path": "/emby/Users/a1b2c3d4e5f60718293a4b5c6d7e8f90/Items",
+      "query": "api_key=emby-test-api-key-0000&Ids=2001&Limit=1&Fields=ProductionYear%2CProviderIds&EnableImages=false&EnableUserData=false",
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json; charset=utf-8"
+       ]
+      ],
+      "body": "{\"Items\": [{\"Name\": \"三体\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"2001\", \"DateCreated\": \"2024-02-01T00:00:00.0000000Z\", \"OriginalTitle\": \"Three-Body\", \"ProductionYear\": 2023, \"Path\": \"/media/tv/三体 (2023)\", \"ProviderIds\": {\"Tmdb\": \"108545\", \"Tvdb\": \"421555\"}, \"IsFolder\": true, \"ParentId\": \"41\", \"Type\": \"Series\", \"Status\": \"Ended\", \"UserData\": {\"UnplayedItemCount\": 28, \"PlaybackPositionTicks\": 0, \"PlayCount\": 0, \"IsFavorite\": true, \"Played\": false}, \"ImageTags\": {\"Primary\": \"5e71e500\"}, \"BackdropImageTags\": [\"5e71bd00\"]}], \"TotalRecordCount\": 1}"
+     }
+    },
+    {
+     "step": -1,
+     "request": {
+      "method": "GET",
+      "path": "/emby/Shows/2001/Episodes",
+      "query": "IsMissing=false&api_key=emby-test-api-key-0000&Fields=&EnableImages=false&EnableUserData=false",
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json; charset=utf-8"
+       ]
+      ],
+      "body": "{\"Items\": [{\"Name\": \"第 1 集\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"3101\", \"Type\": \"Episode\", \"SeriesName\": \"三体\", \"SeriesId\": \"2001\", \"SeasonId\": \"s1\", \"ParentIndexNumber\": 1, \"IndexNumber\": 1, \"IsFolder\": false}, {\"Name\": \"第 2 集\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"3102\", \"Type\": \"Episode\", \"SeriesName\": \"三体\", \"SeriesId\": \"2001\", \"SeasonId\": \"s1\", \"ParentIndexNumber\": 1, \"IndexNumber\": 2, \"IsFolder\": false}, {\"Name\": \"第 3 集\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"3103\", \"Type\": \"Episode\", \"SeriesName\": \"三体\", \"SeriesId\": \"2001\", \"SeasonId\": \"s1\", \"ParentIndexNumber\": 1, \"IndexNumber\": 3, \"IsFolder\": false}, {\"Name\": \"第 4 集\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"3104\", \"Type\": \"Episode\", \"SeriesName\": \"三体\", \"SeriesId\": \"2001\", \"SeasonId\": \"s1\", \"ParentIndexNumber\": 1, \"IndexNumber\": 4, \"IsFolder\": false, \"IndexNumberEnd\": 5}, {\"Name\": \"第 6 集\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"3106\", \"Type\": \"Episode\", \"SeriesName\": \"三体\", \"SeriesId\": \"2001\", \"SeasonId\": \"s1\", \"ParentIndexNumber\": 1, \"IndexNumber\": 6, \"IsFolder\": false, \"IndexNumberEnd\": 99999}, {\"Name\": \"第 8 集\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"3107\", \"Type\": \"Episode\", \"SeriesName\": \"三体\", \"SeriesId\": \"2001\", \"SeasonId\": \"s1\", \"ParentIndexNumber\": 1, \"IndexNumber\": 8, \"IsFolder\": false, \"IndexNumberEnd\": 7}, {\"Name\": \"第 1 集\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"3001\", \"Type\": \"Episode\", \"SeriesName\": \"三体\", \"SeriesId\": \"2001\", \"SeasonId\": \"s0\", \"ParentIndexNumber\": 0, \"IndexNumber\": 1, \"IsFolder\": false}, {\"Name\": \"第 1 集\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"3201\", \"Type\": \"Episode\", \"SeriesName\": \"三体\", \"SeriesId\": \"2001\", \"SeasonId\": \"s2\", \"ParentIndexNumber\": 2, \"IndexNumber\": 1, \"IsFolder\": false}, {\"Name\": \"第 2 集\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"\", \"Type\": \"Episode\", \"SeriesName\": \"三体\", \"SeriesId\": \"2001\", \"SeasonId\": \"s2\", \"ParentIndexNumber\": 2, \"IndexNumber\": 2, \"IsFolder\": false}, {\"Name\": \"无集号\", \"Id\": \"3999\", \"Type\": \"Episode\", \"ParentIndexNumber\": 1, \"IndexNumber\": null}, {\"Name\": \"无季号\", \"Id\": \"3998\", \"Type\": \"Episode\", \"IndexNumber\": 9}], \"TotalRecordCount\": 11}"
+     }
+    },
+    {
+     "step": -1,
+     "request": {
+      "method": "GET",
+      "path": "/emby/Items",
+      "query": "IncludeItemTypes=Series&Fields=ProductionYear%2CProviderIds&StartIndex=0&Recursive=true&SearchTerm=%E4%B8%89%E4%BD%93&Limit=10&IncludeSearchTypes=false&api_key=emby-test-api-key-0000&EnableImages=false&EnableUserData=false",
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json; charset=utf-8"
+       ]
+      ],
+      "body": "{\"Items\": [{\"Name\": \"三体\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"2001\", \"ProductionYear\": 2023, \"Type\": \"Series\"}, {\"Name\": \"三体\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"2002\", \"ProductionYear\": 2024, \"Type\": \"Series\"}, {\"Name\": \"三体前传\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"2003\", \"ProductionYear\": 2023, \"Type\": \"Series\"}], \"TotalRecordCount\": 3}"
+     }
+    },
+    {
+     "step": -1,
+     "request": {
+      "method": "GET",
+      "path": "/emby/Users/a1b2c3d4e5f60718293a4b5c6d7e8f90/Items",
+      "query": "api_key=emby-test-api-key-0000&Ids=2001&Limit=1&Fields=ProductionYear%2CProviderIds&EnableImages=false&EnableUserData=false",
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json; charset=utf-8"
+       ]
+      ],
+      "body": "{\"Items\": [{\"Name\": \"三体\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"2001\", \"DateCreated\": \"2024-02-01T00:00:00.0000000Z\", \"OriginalTitle\": \"Three-Body\", \"ProductionYear\": 2023, \"Path\": \"/media/tv/三体 (2023)\", \"ProviderIds\": {\"Tmdb\": \"108545\", \"Tvdb\": \"421555\"}, \"IsFolder\": true, \"ParentId\": \"41\", \"Type\": \"Series\", \"Status\": \"Ended\", \"UserData\": {\"UnplayedItemCount\": 28, \"PlaybackPositionTicks\": 0, \"PlayCount\": 0, \"IsFavorite\": true, \"Played\": false}, \"ImageTags\": {\"Primary\": \"5e71e500\"}, \"BackdropImageTags\": [\"5e71bd00\"]}], \"TotalRecordCount\": 1}"
+     }
+    },
+    {
+     "step": -1,
+     "request": {
+      "method": "GET",
+      "path": "/emby/Shows/2001/Episodes",
+      "query": "IsMissing=false&api_key=emby-test-api-key-0000&Fields=&EnableImages=false&EnableUserData=false",
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json; charset=utf-8"
+       ]
+      ],
+      "body": "{\"Items\": [{\"Name\": \"第 1 集\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"3101\", \"Type\": \"Episode\", \"SeriesName\": \"三体\", \"SeriesId\": \"2001\", \"SeasonId\": \"s1\", \"ParentIndexNumber\": 1, \"IndexNumber\": 1, \"IsFolder\": false}, {\"Name\": \"第 2 集\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"3102\", \"Type\": \"Episode\", \"SeriesName\": \"三体\", \"SeriesId\": \"2001\", \"SeasonId\": \"s1\", \"ParentIndexNumber\": 1, \"IndexNumber\": 2, \"IsFolder\": false}, {\"Name\": \"第 3 集\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"3103\", \"Type\": \"Episode\", \"SeriesName\": \"三体\", \"SeriesId\": \"2001\", \"SeasonId\": \"s1\", \"ParentIndexNumber\": 1, \"IndexNumber\": 3, \"IsFolder\": false}, {\"Name\": \"第 4 集\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"3104\", \"Type\": \"Episode\", \"SeriesName\": \"三体\", \"SeriesId\": \"2001\", \"SeasonId\": \"s1\", \"ParentIndexNumber\": 1, \"IndexNumber\": 4, \"IsFolder\": false, \"IndexNumberEnd\": 5}, {\"Name\": \"第 6 集\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"3106\", \"Type\": \"Episode\", \"SeriesName\": \"三体\", \"SeriesId\": \"2001\", \"SeasonId\": \"s1\", \"ParentIndexNumber\": 1, \"IndexNumber\": 6, \"IsFolder\": false, \"IndexNumberEnd\": 99999}, {\"Name\": \"第 8 集\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"3107\", \"Type\": \"Episode\", \"SeriesName\": \"三体\", \"SeriesId\": \"2001\", \"SeasonId\": \"s1\", \"ParentIndexNumber\": 1, \"IndexNumber\": 8, \"IsFolder\": false, \"IndexNumberEnd\": 7}, {\"Name\": \"第 1 集\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"3001\", \"Type\": \"Episode\", \"SeriesName\": \"三体\", \"SeriesId\": \"2001\", \"SeasonId\": \"s0\", \"ParentIndexNumber\": 0, \"IndexNumber\": 1, \"IsFolder\": false}, {\"Name\": \"第 1 集\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"3201\", \"Type\": \"Episode\", \"SeriesName\": \"三体\", \"SeriesId\": \"2001\", \"SeasonId\": \"s2\", \"ParentIndexNumber\": 2, \"IndexNumber\": 1, \"IsFolder\": false}, {\"Name\": \"第 2 集\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"\", \"Type\": \"Episode\", \"SeriesName\": \"三体\", \"SeriesId\": \"2001\", \"SeasonId\": \"s2\", \"ParentIndexNumber\": 2, \"IndexNumber\": 2, \"IsFolder\": false}, {\"Name\": \"无集号\", \"Id\": \"3999\", \"Type\": \"Episode\", \"ParentIndexNumber\": 1, \"IndexNumber\": null}, {\"Name\": \"无季号\", \"Id\": \"3998\", \"Type\": \"Episode\", \"IndexNumber\": 9}], \"TotalRecordCount\": 11}"
+     }
+    },
+    {
+     "step": -1,
+     "request": {
+      "method": "GET",
+      "path": "/emby/Users/a1b2c3d4e5f60718293a4b5c6d7e8f90/Items",
+      "query": "api_key=emby-test-api-key-0000&Ids=2001&Limit=1&Fields=ProductionYear%2CProviderIds&EnableImages=false&EnableUserData=false",
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json; charset=utf-8"
+       ]
+      ],
+      "body": "{\"Items\": [{\"Name\": \"三体\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"2001\", \"DateCreated\": \"2024-02-01T00:00:00.0000000Z\", \"OriginalTitle\": \"Three-Body\", \"ProductionYear\": 2023, \"Path\": \"/media/tv/三体 (2023)\", \"ProviderIds\": {\"Tmdb\": \"108545\", \"Tvdb\": \"421555\"}, \"IsFolder\": true, \"ParentId\": \"41\", \"Type\": \"Series\", \"Status\": \"Ended\", \"UserData\": {\"UnplayedItemCount\": 28, \"PlaybackPositionTicks\": 0, \"PlayCount\": 0, \"IsFavorite\": true, \"Played\": false}, \"ImageTags\": {\"Primary\": \"5e71e500\"}, \"BackdropImageTags\": [\"5e71bd00\"]}], \"TotalRecordCount\": 1}"
+     }
+    },
+    {
+     "step": -1,
+     "request": {
+      "method": "GET",
+      "path": "/emby/Shows/2001/Episodes",
+      "query": "IsMissing=false&api_key=emby-test-api-key-0000&Fields=&EnableImages=false&EnableUserData=false",
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json; charset=utf-8"
+       ]
+      ],
+      "body": "{\"Items\": [{\"Name\": \"第 1 集\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"3101\", \"Type\": \"Episode\", \"SeriesName\": \"三体\", \"SeriesId\": \"2001\", \"SeasonId\": \"s1\", \"ParentIndexNumber\": 1, \"IndexNumber\": 1, \"IsFolder\": false}, {\"Name\": \"第 2 集\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"3102\", \"Type\": \"Episode\", \"SeriesName\": \"三体\", \"SeriesId\": \"2001\", \"SeasonId\": \"s1\", \"ParentIndexNumber\": 1, \"IndexNumber\": 2, \"IsFolder\": false}, {\"Name\": \"第 3 集\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"3103\", \"Type\": \"Episode\", \"SeriesName\": \"三体\", \"SeriesId\": \"2001\", \"SeasonId\": \"s1\", \"ParentIndexNumber\": 1, \"IndexNumber\": 3, \"IsFolder\": false}, {\"Name\": \"第 4 集\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"3104\", \"Type\": \"Episode\", \"SeriesName\": \"三体\", \"SeriesId\": \"2001\", \"SeasonId\": \"s1\", \"ParentIndexNumber\": 1, \"IndexNumber\": 4, \"IsFolder\": false, \"IndexNumberEnd\": 5}, {\"Name\": \"第 6 集\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"3106\", \"Type\": \"Episode\", \"SeriesName\": \"三体\", \"SeriesId\": \"2001\", \"SeasonId\": \"s1\", \"ParentIndexNumber\": 1, \"IndexNumber\": 6, \"IsFolder\": false, \"IndexNumberEnd\": 99999}, {\"Name\": \"第 8 集\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"3107\", \"Type\": \"Episode\", \"SeriesName\": \"三体\", \"SeriesId\": \"2001\", \"SeasonId\": \"s1\", \"ParentIndexNumber\": 1, \"IndexNumber\": 8, \"IsFolder\": false, \"IndexNumberEnd\": 7}, {\"Name\": \"第 1 集\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"3001\", \"Type\": \"Episode\", \"SeriesName\": \"三体\", \"SeriesId\": \"2001\", \"SeasonId\": \"s0\", \"ParentIndexNumber\": 0, \"IndexNumber\": 1, \"IsFolder\": false}, {\"Name\": \"第 1 集\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"3201\", \"Type\": \"Episode\", \"SeriesName\": \"三体\", \"SeriesId\": \"2001\", \"SeasonId\": \"s2\", \"ParentIndexNumber\": 2, \"IndexNumber\": 1, \"IsFolder\": false}, {\"Name\": \"第 2 集\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"\", \"Type\": \"Episode\", \"SeriesName\": \"三体\", \"SeriesId\": \"2001\", \"SeasonId\": \"s2\", \"ParentIndexNumber\": 2, \"IndexNumber\": 2, \"IsFolder\": false}, {\"Name\": \"无集号\", \"Id\": \"3999\", \"Type\": \"Episode\", \"ParentIndexNumber\": 1, \"IndexNumber\": null}, {\"Name\": \"无季号\", \"Id\": \"3998\", \"Type\": \"Episode\", \"IndexNumber\": 9}], \"TotalRecordCount\": 11}"
+     }
+    },
+    {
+     "step": -1,
+     "request": {
+      "method": "GET",
+      "path": "/emby/Items",
+      "query": "IncludeItemTypes=Series&Fields=ProductionYear%2CProviderIds&StartIndex=0&Recursive=true&SearchTerm=%E4%B8%89%E4%BD%93&Limit=10&IncludeSearchTypes=false&api_key=emby-test-api-key-0000&EnableImages=false&EnableUserData=false",
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json; charset=utf-8"
+       ]
+      ],
+      "body": "{\"Items\": [{\"Name\": \"三体\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"2001\", \"ProductionYear\": 2023, \"Type\": \"Series\"}, {\"Name\": \"三体\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"2002\", \"ProductionYear\": 2024, \"Type\": \"Series\"}, {\"Name\": \"三体前传\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"2003\", \"ProductionYear\": 2023, \"Type\": \"Series\"}], \"TotalRecordCount\": 3}"
+     }
+    },
+    {
+     "step": -1,
+     "request": {
+      "method": "GET",
+      "path": "/emby/Users/a1b2c3d4e5f60718293a4b5c6d7e8f90/Items",
+      "query": "api_key=emby-test-api-key-0000&Ids=2001&Limit=1&Fields=ProductionYear%2CProviderIds&EnableImages=false&EnableUserData=false",
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json; charset=utf-8"
+       ]
+      ],
+      "body": "{\"Items\": [{\"Name\": \"三体\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"2001\", \"DateCreated\": \"2024-02-01T00:00:00.0000000Z\", \"OriginalTitle\": \"Three-Body\", \"ProductionYear\": 2023, \"Path\": \"/media/tv/三体 (2023)\", \"ProviderIds\": {\"Tmdb\": \"108545\", \"Tvdb\": \"421555\"}, \"IsFolder\": true, \"ParentId\": \"41\", \"Type\": \"Series\", \"Status\": \"Ended\", \"UserData\": {\"UnplayedItemCount\": 28, \"PlaybackPositionTicks\": 0, \"PlayCount\": 0, \"IsFavorite\": true, \"Played\": false}, \"ImageTags\": {\"Primary\": \"5e71e500\"}, \"BackdropImageTags\": [\"5e71bd00\"]}], \"TotalRecordCount\": 1}"
+     }
+    },
+    {
+     "step": -1,
+     "request": {
+      "method": "GET",
+      "path": "/emby/Shows/2001/Episodes",
+      "query": "IsMissing=false&api_key=emby-test-api-key-0000&Fields=&EnableImages=false&EnableUserData=false",
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json; charset=utf-8"
+       ]
+      ],
+      "body": "{\"Items\": [{\"Name\": \"第 1 集\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"3101\", \"Type\": \"Episode\", \"SeriesName\": \"三体\", \"SeriesId\": \"2001\", \"SeasonId\": \"s1\", \"ParentIndexNumber\": 1, \"IndexNumber\": 1, \"IsFolder\": false}, {\"Name\": \"第 2 集\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"3102\", \"Type\": \"Episode\", \"SeriesName\": \"三体\", \"SeriesId\": \"2001\", \"SeasonId\": \"s1\", \"ParentIndexNumber\": 1, \"IndexNumber\": 2, \"IsFolder\": false}, {\"Name\": \"第 3 集\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"3103\", \"Type\": \"Episode\", \"SeriesName\": \"三体\", \"SeriesId\": \"2001\", \"SeasonId\": \"s1\", \"ParentIndexNumber\": 1, \"IndexNumber\": 3, \"IsFolder\": false}, {\"Name\": \"第 4 集\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"3104\", \"Type\": \"Episode\", \"SeriesName\": \"三体\", \"SeriesId\": \"2001\", \"SeasonId\": \"s1\", \"ParentIndexNumber\": 1, \"IndexNumber\": 4, \"IsFolder\": false, \"IndexNumberEnd\": 5}, {\"Name\": \"第 6 集\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"3106\", \"Type\": \"Episode\", \"SeriesName\": \"三体\", \"SeriesId\": \"2001\", \"SeasonId\": \"s1\", \"ParentIndexNumber\": 1, \"IndexNumber\": 6, \"IsFolder\": false, \"IndexNumberEnd\": 99999}, {\"Name\": \"第 8 集\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"3107\", \"Type\": \"Episode\", \"SeriesName\": \"三体\", \"SeriesId\": \"2001\", \"SeasonId\": \"s1\", \"ParentIndexNumber\": 1, \"IndexNumber\": 8, \"IsFolder\": false, \"IndexNumberEnd\": 7}, {\"Name\": \"第 1 集\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"3001\", \"Type\": \"Episode\", \"SeriesName\": \"三体\", \"SeriesId\": \"2001\", \"SeasonId\": \"s0\", \"ParentIndexNumber\": 0, \"IndexNumber\": 1, \"IsFolder\": false}, {\"Name\": \"第 1 集\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"3201\", \"Type\": \"Episode\", \"SeriesName\": \"三体\", \"SeriesId\": \"2001\", \"SeasonId\": \"s2\", \"ParentIndexNumber\": 2, \"IndexNumber\": 1, \"IsFolder\": false}, {\"Name\": \"第 2 集\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"\", \"Type\": \"Episode\", \"SeriesName\": \"三体\", \"SeriesId\": \"2001\", \"SeasonId\": \"s2\", \"ParentIndexNumber\": 2, \"IndexNumber\": 2, \"IsFolder\": false}, {\"Name\": \"无集号\", \"Id\": \"3999\", \"Type\": \"Episode\", \"ParentIndexNumber\": 1, \"IndexNumber\": null}, {\"Name\": \"无季号\", \"Id\": \"3998\", \"Type\": \"Episode\", \"IndexNumber\": 9}], \"TotalRecordCount\": 11}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "emby_miss_uses_local",
+   "configs": [
+    {
+     "name": "家里",
+     "type": "emby",
+     "enabled": true,
+     "config": {
+      "host": "http://127.0.0.1:<port>",
+      "apikey": "emby-test-api-key-0000",
+      "play_host": "http://127.0.0.1:<port>/play"
+     },
+     "sync_libraries": [
+      "all"
+     ]
+    }
+   ],
+   "directories": [
+    {
+     "name": "<root>/movies",
+     "priority": 1,
+     "storage": "local",
+     "download_path": "<root>/downloads",
+     "library_storage": "local",
+     "library_path": "<root>/movies",
+     "media_type": "",
+     "media_category": "",
+     "library_type_folder": false,
+     "library_category_folder": false
+    },
+    {
+     "name": "<root>/tv",
+     "priority": 1,
+     "storage": "local",
+     "download_path": "<root>/downloads",
+     "library_storage": "local",
+     "library_path": "<root>/tv",
+     "media_type": "",
+     "media_category": "",
+     "library_type_folder": false,
+     "library_category_folder": false
+    }
+   ],
+   "routes": {},
+   "settings": {},
+   "calls": [
+    {
+     "media": {
+      "type": "电影",
+      "title": "本地电影",
+      "year": "2020",
+      "media_source": "themoviedb",
+      "media_id": "700"
+     },
+     "result": {
+      "seasons": []
+     }
+    },
+    {
+     "media": {
+      "type": "电视剧",
+      "title": "本地剧",
+      "year": "2021",
+      "media_source": "themoviedb",
+      "media_id": "701"
+     },
+     "result": {
+      "seasons": [
+       [
+        1,
+        [
+         1,
+         2,
+         3,
+         9
+        ]
+       ],
+       [
+        2,
+        [
+         5
+        ]
+       ],
+       [
+        0,
+        [
+         1
+        ]
+       ]
+      ]
+     }
+    },
+    {
+     "media": {
+      "type": "电视剧",
+      "title": "无集号",
+      "year": "2021",
+      "media_source": "themoviedb",
+      "media_id": "701"
+     },
+     "result": {
+      "seasons": []
+     }
+    },
+    {
+     "media": {
+      "type": "电影",
+      "title": "只有图片",
+      "year": "2020",
+      "media_source": "themoviedb",
+      "media_id": "700"
+     },
+     "result": null
+    },
+    {
+     "media": {
+      "type": "电影",
+      "title": "空目录",
+      "year": "2020",
+      "media_source": "themoviedb",
+      "media_id": "700"
+     },
+     "result": null
+    },
+    {
+     "media": {
+      "type": "电影",
+      "title": "没有",
+      "year": "2020",
+      "media_source": "themoviedb",
+      "media_id": "700"
+     },
+     "result": null
+    },
+    {
+     "media": {
+      "type": "电视剧",
+      "title": "本地剧",
+      "year": "2021",
+      "media_source": "themoviedb",
+      "media_id": "701"
+     },
+     "server": "家里",
+     "result": null
+    },
+    {
+     "media": {
+      "type": "电影",
+      "title": "本地电影",
+      "year": "2020",
+      "media_source": "themoviedb",
+      "media_id": "700"
+     },
+     "server": "家里",
+     "result": null
+    },
+    {
+     "media": {
+      "type": "电视剧",
+      "title": "本地剧",
+      "year": "2021",
+      "media_source": "themoviedb",
+      "media_id": "701"
+     },
+     "raise": true,
+     "result": {
+      "seasons": [
+       [
+        1,
+        [
+         1,
+         2,
+         3,
+         9
+        ]
+       ],
+       [
+        2,
+        [
+         5
+        ]
+       ],
+       [
+        0,
+        [
+         1
+        ]
+       ]
+      ]
+     }
+    }
+   ],
+   "exchanges": [
+    {
+     "step": -1,
+     "request": {
+      "method": "GET",
+      "path": "/Users",
+      "query": "api_key=emby-test-api-key-0000",
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json; charset=utf-8"
+       ]
+      ],
+      "body": "[{\"Name\": \"family\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Prefix\": \"F\", \"DateCreated\": \"2024-01-01T00:00:00.0000000Z\", \"Id\": \"f0e1d2c3b4a5968778695a4b3c2d1e0f\", \"HasPassword\": true, \"HasConfiguredPassword\": true, \"LastLoginDate\": \"2026-11-30T10:00:00.0000000Z\", \"LastActivityDate\": \"2026-12-01T10:00:00.0000000Z\", \"Configuration\": {\"PlayDefaultAudioTrack\": true, \"SubtitleMode\": \"Smart\"}, \"Policy\": {\"IsAdministrator\": false, \"IsHidden\": false, \"IsHiddenRemotely\": false, \"IsDisabled\": false, \"EnableRemoteAccess\": true, \"EnableMediaPlayback\": true, \"EnableContentDeletion\": false}}, {\"Name\": \"admin\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Prefix\": \"A\", \"DateCreated\": \"2024-01-01T00:00:00.0000000Z\", \"Id\": \"a1b2c3d4e5f60718293a4b5c6d7e8f90\", \"HasPassword\": true, \"HasConfiguredPassword\": true, \"LastLoginDate\": \"2026-11-30T10:00:00.0000000Z\", \"LastActivityDate\": \"2026-12-01T10:00:00.0000000Z\", \"Configuration\": {\"PlayDefaultAudioTrack\": true, \"SubtitleMode\": \"Smart\"}, \"Policy\": {\"IsAdministrator\": true, \"IsHidden\": false, \"IsHiddenRemotely\": false, \"IsDisabled\": false, \"EnableRemoteAccess\": true, \"EnableMediaPlayback\": true, \"EnableContentDeletion\": true}}, {\"Name\": \"moviepilot\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Prefix\": \"M\", \"DateCreated\": \"2024-01-01T00:00:00.0000000Z\", \"Id\": \"11112222333344445555666677778888\", \"HasPassword\": true, \"HasConfiguredPassword\": true, \"LastLoginDate\": \"2026-11-30T10:00:00.0000000Z\", \"LastActivityDate\": \"2026-12-01T10:00:00.0000000Z\", \"Configuration\": {\"PlayDefaultAudioTrack\": true, \"SubtitleMode\": \"Smart\"}, \"Policy\": {\"IsAdministrator\": false, \"IsHidden\": false, \"IsHiddenRemotely\": false, \"IsDisabled\": false, \"EnableRemoteAccess\": true, \"EnableMediaPlayback\": true, \"EnableContentDeletion\": false}}]"
+     }
+    },
+    {
+     "step": -1,
+     "request": {
+      "method": "GET",
+      "path": "/emby/Library/SelectableMediaFolders",
+      "query": "api_key=emby-test-api-key-0000",
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json; charset=utf-8"
+       ]
+      ],
+      "body": "[{\"Name\": \"电影\", \"Id\": \"3\", \"Guid\": \"6b8f1c2a0e4d4f6a9b7c5d3e1f2a4b6c\", \"SubFolders\": [{\"Name\": \"movies\", \"Id\": \"31\", \"Path\": \"/media/movies\"}]}, {\"Name\": \"电视剧\", \"Id\": \"4\", \"Guid\": \"7c9a2d3b1f5e4a7b8c6d4e2f0a1b3c5d\", \"SubFolders\": [{\"Name\": \"tv\", \"Id\": \"41\", \"Path\": \"/media/tv\"}, {\"Name\": \"动漫\", \"Id\": \"42\", \"Path\": \"/media/动漫\"}]}, {\"Name\": \"纪录片\", \"Id\": \"8\", \"SubFolders\": [{\"Name\": \"doc\", \"Id\": \"81\", \"Path\": \"/mnt/other/纪录片\"}, {\"Name\": \"x\"}]}]"
+     }
+    },
+    {
+     "step": -1,
+     "request": {
+      "method": "GET",
+      "path": "/System/Info",
+      "query": "api_key=emby-test-api-key-0000",
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json; charset=utf-8"
+       ]
+      ],
+      "body": "{\"SystemUpdateLevel\": \"Release\", \"OperatingSystemDisplayName\": \"Linux\", \"HasPendingRestart\": false, \"IsShuttingDown\": false, \"OperatingSystem\": \"Linux\", \"SupportsLibraryMonitor\": true, \"WebSocketPortNumber\": 8096, \"CanSelfRestart\": true, \"CanSelfUpdate\": false, \"ProgramDataPath\": \"/config\", \"HttpServerPortNumber\": 8096, \"SupportsHttps\": false, \"HasUpdateAvailable\": false, \"ServerName\": \"emby-test\", \"Version\": \"4.8.10.0\", \"Id\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\"}"
+     }
+    },
+    {
+     "step": -1,
+     "request": {
+      "method": "GET",
+      "path": "/emby/Items",
+      "query": "IncludeItemTypes=Movie&Fields=ProductionYear%2CProviderIds&StartIndex=0&Recursive=true&SearchTerm=%E6%9C%AC%E5%9C%B0%E7%94%B5%E5%BD%B1&Limit=10&IncludeSearchTypes=false&api_key=emby-test-api-key-0000&EnableImages=false&EnableUserData=false",
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json; charset=utf-8"
+       ]
+      ],
+      "body": "{\"Items\": [], \"TotalRecordCount\": 0}"
+     }
+    },
+    {
+     "step": -1,
+     "request": {
+      "method": "GET",
+      "path": "/emby/Items",
+      "query": "IncludeItemTypes=Series&Fields=ProductionYear%2CProviderIds&StartIndex=0&Recursive=true&SearchTerm=%E6%9C%AC%E5%9C%B0%E5%89%A7&Limit=10&IncludeSearchTypes=false&api_key=emby-test-api-key-0000&EnableImages=false&EnableUserData=false",
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json; charset=utf-8"
+       ]
+      ],
+      "body": "{\"Items\": [], \"TotalRecordCount\": 0}"
+     }
+    },
+    {
+     "step": -1,
+     "request": {
+      "method": "GET",
+      "path": "/emby/Items",
+      "query": "IncludeItemTypes=Series&Fields=ProductionYear%2CProviderIds&StartIndex=0&Recursive=true&SearchTerm=%E6%97%A0%E9%9B%86%E5%8F%B7&Limit=10&IncludeSearchTypes=false&api_key=emby-test-api-key-0000&EnableImages=false&EnableUserData=false",
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json; charset=utf-8"
+       ]
+      ],
+      "body": "{\"Items\": [], \"TotalRecordCount\": 0}"
+     }
+    },
+    {
+     "step": -1,
+     "request": {
+      "method": "GET",
+      "path": "/emby/Items",
+      "query": "IncludeItemTypes=Movie&Fields=ProductionYear%2CProviderIds&StartIndex=0&Recursive=true&SearchTerm=%E5%8F%AA%E6%9C%89%E5%9B%BE%E7%89%87&Limit=10&IncludeSearchTypes=false&api_key=emby-test-api-key-0000&EnableImages=false&EnableUserData=false",
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json; charset=utf-8"
+       ]
+      ],
+      "body": "{\"Items\": [], \"TotalRecordCount\": 0}"
+     }
+    },
+    {
+     "step": -1,
+     "request": {
+      "method": "GET",
+      "path": "/emby/Items",
+      "query": "IncludeItemTypes=Movie&Fields=ProductionYear%2CProviderIds&StartIndex=0&Recursive=true&SearchTerm=%E7%A9%BA%E7%9B%AE%E5%BD%95&Limit=10&IncludeSearchTypes=false&api_key=emby-test-api-key-0000&EnableImages=false&EnableUserData=false",
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json; charset=utf-8"
+       ]
+      ],
+      "body": "{\"Items\": [], \"TotalRecordCount\": 0}"
+     }
+    },
+    {
+     "step": -1,
+     "request": {
+      "method": "GET",
+      "path": "/emby/Items",
+      "query": "IncludeItemTypes=Movie&Fields=ProductionYear%2CProviderIds&StartIndex=0&Recursive=true&SearchTerm=%E6%B2%A1%E6%9C%89&Limit=10&IncludeSearchTypes=false&api_key=emby-test-api-key-0000&EnableImages=false&EnableUserData=false",
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json; charset=utf-8"
+       ]
+      ],
+      "body": "{\"Items\": [], \"TotalRecordCount\": 0}"
+     }
+    },
+    {
+     "step": -1,
+     "request": {
+      "method": "GET",
+      "path": "/emby/Items",
+      "query": "IncludeItemTypes=Series&Fields=ProductionYear%2CProviderIds&StartIndex=0&Recursive=true&SearchTerm=%E6%9C%AC%E5%9C%B0%E5%89%A7&Limit=10&IncludeSearchTypes=false&api_key=emby-test-api-key-0000&EnableImages=false&EnableUserData=false",
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json; charset=utf-8"
+       ]
+      ],
+      "body": "{\"Items\": [], \"TotalRecordCount\": 0}"
+     }
+    },
+    {
+     "step": -1,
+     "request": {
+      "method": "GET",
+      "path": "/emby/Items",
+      "query": "IncludeItemTypes=Movie&Fields=ProductionYear%2CProviderIds&StartIndex=0&Recursive=true&SearchTerm=%E6%9C%AC%E5%9C%B0%E7%94%B5%E5%BD%B1&Limit=10&IncludeSearchTypes=false&api_key=emby-test-api-key-0000&EnableImages=false&EnableUserData=false",
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json; charset=utf-8"
+       ]
+      ],
+      "body": "{\"Items\": [], \"TotalRecordCount\": 0}"
+     }
+    },
+    {
+     "step": -1,
+     "request": {
+      "method": "GET",
+      "path": "/emby/Items",
+      "query": "IncludeItemTypes=Series&Fields=ProductionYear%2CProviderIds&StartIndex=0&Recursive=true&SearchTerm=%E6%9C%AC%E5%9C%B0%E5%89%A7&Limit=10&IncludeSearchTypes=false&api_key=emby-test-api-key-0000&EnableImages=false&EnableUserData=false",
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json; charset=utf-8"
+       ]
+      ],
+      "body": "{\"Items\": [], \"TotalRecordCount\": 0}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "local_only",
+   "configs": [],
+   "directories": [
+    {
+     "name": "<root>/movies",
+     "priority": 1,
+     "storage": "local",
+     "download_path": "<root>/downloads",
+     "library_storage": "local",
+     "library_path": "<root>/movies",
+     "media_type": "",
+     "media_category": "",
+     "library_type_folder": false,
+     "library_category_folder": false
+    },
+    {
+     "name": "<root>/tv",
+     "priority": 1,
+     "storage": "local",
+     "download_path": "<root>/downloads",
+     "library_storage": "local",
+     "library_path": "<root>/tv",
+     "media_type": "",
+     "media_category": "",
+     "library_type_folder": false,
+     "library_category_folder": false
+    }
+   ],
+   "routes": {},
+   "settings": {},
+   "calls": [
+    {
+     "media": {
+      "type": "电影",
+      "title": "本地电影",
+      "year": "2020",
+      "media_source": "themoviedb",
+      "media_id": "700"
+     },
+     "result": {
+      "seasons": []
+     }
+    },
+    {
+     "media": {
+      "type": "电视剧",
+      "title": "本地剧",
+      "year": "2021",
+      "media_source": "themoviedb",
+      "media_id": "701"
+     },
+     "result": {
+      "seasons": [
+       [
+        1,
+        [
+         1,
+         2,
+         3,
+         9
+        ]
+       ],
+       [
+        2,
+        [
+         5
+        ]
+       ],
+       [
+        0,
+        [
+         1
+        ]
+       ]
+      ]
+     }
+    },
+    {
+     "media": {
+      "type": "电视剧",
+      "title": "无集号",
+      "year": "2021",
+      "media_source": "themoviedb",
+      "media_id": "701"
+     },
+     "result": {
+      "seasons": []
+     }
+    },
+    {
+     "media": {
+      "type": "电影",
+      "title": "只有图片",
+      "year": "2020",
+      "media_source": "themoviedb",
+      "media_id": "700"
+     },
+     "result": null
+    },
+    {
+     "media": {
+      "type": "电影",
+      "title": "空目录",
+      "year": "2020",
+      "media_source": "themoviedb",
+      "media_id": "700"
+     },
+     "result": null
+    },
+    {
+     "media": {
+      "type": "电影",
+      "title": "没有",
+      "year": "2020",
+      "media_source": "themoviedb",
+      "media_id": "700"
+     },
+     "result": null
+    },
+    {
+     "media": {
+      "type": "电视剧",
+      "title": "本地剧",
+      "year": "2021",
+      "media_source": "themoviedb",
+      "media_id": "701"
+     },
+     "server": "家里",
+     "result": null
+    },
+    {
+     "media": {
+      "type": "电视剧",
+      "title": "本地剧",
+      "year": null,
+      "media_source": "themoviedb",
+      "media_id": "701"
+     },
+     "result": null
+    },
+    {
+     "media": {
+      "type": "系列",
+      "title": "本地剧",
+      "year": "2021",
+      "media_source": "themoviedb",
+      "media_id": "701"
+     },
+     "result": null
+    },
+    {
+     "media": {
+      "type": null,
+      "title": "本地剧",
+      "year": "2021",
+      "media_source": "themoviedb",
+      "media_id": "701"
+     },
+     "result": null
+    },
+    {
+     "media": {
+      "type": "电影"
+     },
+     "result": null
+    }
+   ],
+   "exchanges": []
+  },
+  {
+   "name": "local_disabled",
+   "configs": [],
+   "directories": [
+    {
+     "name": "<root>/movies",
+     "priority": 1,
+     "storage": "local",
+     "download_path": "<root>/downloads",
+     "library_storage": "local",
+     "library_path": "<root>/movies",
+     "media_type": "",
+     "media_category": "",
+     "library_type_folder": false,
+     "library_category_folder": false
+    },
+    {
+     "name": "<root>/tv",
+     "priority": 1,
+     "storage": "local",
+     "download_path": "<root>/downloads",
+     "library_storage": "local",
+     "library_path": "<root>/tv",
+     "media_type": "",
+     "media_category": "",
+     "library_type_folder": false,
+     "library_category_folder": false
+    }
+   ],
+   "routes": {},
+   "settings": {
+    "LOCAL_EXISTS_SEARCH": false
+   },
+   "calls": [
+    {
+     "media": {
+      "type": "电影",
+      "title": "本地电影",
+      "year": "2020",
+      "media_source": "themoviedb",
+      "media_id": "700"
+     },
+     "result": null
+    },
+    {
+     "media": {
+      "type": "电视剧",
+      "title": "本地剧",
+      "year": "2021",
+      "media_source": "themoviedb",
+      "media_id": "701"
+     },
+     "result": null
+    }
+   ],
+   "exchanges": []
+  },
+  {
+   "name": "no_directories",
+   "configs": [],
+   "directories": [],
+   "routes": {},
+   "settings": {},
+   "calls": [
+    {
+     "media": {
+      "type": "电影",
+      "title": "本地电影",
+      "year": "2020",
+      "media_source": "themoviedb",
+      "media_id": "700"
+     },
+     "result": null
+    }
+   ],
+   "exchanges": []
+  },
+  {
+   "name": "directory_options",
+   "configs": [],
+   "directories": [
+    {
+     "name": "<root>/more",
+     "priority": 5,
+     "storage": "local",
+     "download_path": "<root>/downloads",
+     "library_storage": "local",
+     "library_path": "<root>/more",
+     "media_type": "",
+     "media_category": "",
+     "library_type_folder": false,
+     "library_category_folder": false
+    },
+    {
+     "name": "<root>/tv",
+     "priority": 2,
+     "storage": "local",
+     "download_path": "<root>/downloads",
+     "library_storage": "local",
+     "library_path": "<root>/tv",
+     "media_type": "",
+     "media_category": "",
+     "library_type_folder": false,
+     "library_category_folder": false
+    },
+    {
+     "name": "<root>/typed",
+     "priority": 1,
+     "storage": "local",
+     "download_path": "<root>/downloads",
+     "library_storage": "local",
+     "library_path": "<root>/typed",
+     "media_type": "",
+     "media_category": "",
+     "library_type_folder": true,
+     "library_category_folder": false
+    },
+    {
+     "name": "<root>/missing",
+     "priority": 1,
+     "storage": "local",
+     "download_path": "<root>/downloads",
+     "library_storage": "local",
+     "library_path": "<root>/missing",
+     "media_type": "",
+     "media_category": "",
+     "library_type_folder": false,
+     "library_category_folder": false
+    },
+    {
+     "name": "",
+     "priority": 0,
+     "storage": "local",
+     "download_path": "<root>/downloads",
+     "library_storage": "local",
+     "library_path": "",
+     "media_type": "",
+     "media_category": "",
+     "library_type_folder": false,
+     "library_category_folder": false
+    },
+    {
+     "name": "<root>/movies",
+     "priority": 1,
+     "storage": "local",
+     "download_path": "<root>/downloads",
+     "library_storage": "",
+     "library_path": "<root>/movies",
+     "media_type": "",
+     "media_category": "",
+     "library_type_folder": false,
+     "library_category_folder": false
+    }
+   ],
+   "routes": {},
+   "settings": {},
+   "calls": [
+    {
+     "media": {
+      "type": "电视剧",
+      "title": "本地剧",
+      "year": "2021",
+      "media_source": "themoviedb",
+      "media_id": "701"
+     },
+     "result": {
+      "seasons": [
+       [
+        4,
+        [
+         4
+        ]
+       ],
+       [
+        1,
+        [
+         1,
+         2,
+         3,
+         9,
+         7
+        ]
+       ],
+       [
+        2,
+        [
+         5
+        ]
+       ],
+       [
+        0,
+        [
+         1
+        ]
+       ],
+       [
+        3,
+        [
+         1
+        ]
+       ]
+      ]
+     }
+    },
+    {
+     "media": {
+      "type": "电影",
+      "title": "本地电影",
+      "year": "2020",
+      "media_source": "themoviedb",
+      "media_id": "700"
+     },
+     "result": {
+      "seasons": []
+     }
+    }
+   ],
+   "exchanges": []
+  },
+  {
+   "name": "typed_directory",
+   "configs": [],
+   "directories": [
+    {
+     "name": "<root>/typed",
+     "priority": 1,
+     "storage": "local",
+     "download_path": "<root>/downloads",
+     "library_storage": "local",
+     "library_path": "<root>/typed",
+     "media_type": "电视剧",
+     "media_category": "",
+     "library_type_folder": true,
+     "library_category_folder": false
+    }
+   ],
+   "routes": {},
+   "settings": {},
+   "calls": [
+    {
+     "media": {
+      "type": "电视剧",
+      "title": "本地剧",
+      "year": "2021",
+      "media_source": "themoviedb",
+      "media_id": "701"
+     },
+     "result": {
+      "seasons": [
+       [
+        4,
+        [
+         4
+        ]
+       ]
+      ]
+     }
+    },
+    {
+     "media": {
+      "type": "电影",
+      "title": "本地电影",
+      "year": "2020",
+      "media_source": "themoviedb",
+      "media_id": "700"
+     },
+     "result": null
+    }
+   ],
+   "exchanges": []
+  },
+  {
+   "name": "query_failure",
+   "configs": [
+    {
+     "name": "家里",
+     "type": "emby",
+     "enabled": true,
+     "config": {
+      "host": "http://127.0.0.1:<port>",
+      "apikey": "emby-test-api-key-0000",
+      "play_host": "http://127.0.0.1:<port>/play"
+     },
+     "sync_libraries": [
+      "all"
+     ]
+    }
+   ],
+   "directories": [
+    {
+     "name": "<root>/movies",
+     "priority": 1,
+     "storage": "local",
+     "download_path": "<root>/downloads",
+     "library_storage": "local",
+     "library_path": "<root>/movies",
+     "media_type": "",
+     "media_category": "",
+     "library_type_folder": false,
+     "library_category_folder": false
+    },
+    {
+     "name": "<root>/tv",
+     "priority": 1,
+     "storage": "local",
+     "download_path": "<root>/downloads",
+     "library_storage": "local",
+     "library_path": "<root>/tv",
+     "media_type": "",
+     "media_category": "",
+     "library_type_folder": false,
+     "library_category_folder": false
+    }
+   ],
+   "routes": {
+    "GET /emby/Items?IncludeItemTypes=Series&SearchTerm=三体": {
+     "status": 500,
+     "type": "text",
+     "body": "Internal Server Error",
+     "ctype": "text/plain; charset=utf-8"
+    },
+    "GET /emby/Items?IncludeItemTypes=Series": {
+     "status": 500,
+     "type": "text",
+     "body": "Internal Server Error",
+     "ctype": "text/plain; charset=utf-8"
+    }
+   },
+   "settings": {},
+   "calls": [
+    {
+     "media": {
+      "type": "电视剧",
+      "title": "三体",
+      "year": "2023",
+      "media_source": "themoviedb",
+      "media_id": "108545"
+     },
+     "result": null
+    },
+    {
+     "media": {
+      "type": "电视剧",
+      "title": "三体",
+      "year": "2023",
+      "media_source": "themoviedb",
+      "media_id": "108545"
+     },
+     "raise": true,
+     "error": "媒体库查询失败，未能确认 三体 (2023) 是否已入库：家里"
+    },
+    {
+     "media": {
+      "type": "电视剧",
+      "title": "本地剧",
+      "year": "2021",
+      "media_source": "themoviedb",
+      "media_id": "701"
+     },
+     "result": {
+      "seasons": [
+       [
+        1,
+        [
+         1,
+         2,
+         3,
+         9
+        ]
+       ],
+       [
+        2,
+        [
+         5
+        ]
+       ],
+       [
+        0,
+        [
+         1
+        ]
+       ]
+      ]
+     }
+    },
+    {
+     "media": {
+      "type": "电视剧",
+      "title": "本地剧",
+      "year": "2021",
+      "media_source": "themoviedb",
+      "media_id": "701"
+     },
+     "raise": true,
+     "error": "媒体库查询失败，未能确认 本地剧 (2021) 是否已入库：家里"
+    },
+    {
+     "media": {
+      "type": "电视剧",
+      "title": "本地剧",
+      "year": "2021",
+      "media_source": "themoviedb",
+      "media_id": "701"
+     },
+     "raise": true,
+     "server": "家里",
+     "error": "媒体库查询失败，未能确认 本地剧 (2021) 是否已入库：家里"
+    }
+   ],
+   "exchanges": [
+    {
+     "step": -1,
+     "request": {
+      "method": "GET",
+      "path": "/Users",
+      "query": "api_key=emby-test-api-key-0000",
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json; charset=utf-8"
+       ]
+      ],
+      "body": "[{\"Name\": \"family\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Prefix\": \"F\", \"DateCreated\": \"2024-01-01T00:00:00.0000000Z\", \"Id\": \"f0e1d2c3b4a5968778695a4b3c2d1e0f\", \"HasPassword\": true, \"HasConfiguredPassword\": true, \"LastLoginDate\": \"2026-11-30T10:00:00.0000000Z\", \"LastActivityDate\": \"2026-12-01T10:00:00.0000000Z\", \"Configuration\": {\"PlayDefaultAudioTrack\": true, \"SubtitleMode\": \"Smart\"}, \"Policy\": {\"IsAdministrator\": false, \"IsHidden\": false, \"IsHiddenRemotely\": false, \"IsDisabled\": false, \"EnableRemoteAccess\": true, \"EnableMediaPlayback\": true, \"EnableContentDeletion\": false}}, {\"Name\": \"admin\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Prefix\": \"A\", \"DateCreated\": \"2024-01-01T00:00:00.0000000Z\", \"Id\": \"a1b2c3d4e5f60718293a4b5c6d7e8f90\", \"HasPassword\": true, \"HasConfiguredPassword\": true, \"LastLoginDate\": \"2026-11-30T10:00:00.0000000Z\", \"LastActivityDate\": \"2026-12-01T10:00:00.0000000Z\", \"Configuration\": {\"PlayDefaultAudioTrack\": true, \"SubtitleMode\": \"Smart\"}, \"Policy\": {\"IsAdministrator\": true, \"IsHidden\": false, \"IsHiddenRemotely\": false, \"IsDisabled\": false, \"EnableRemoteAccess\": true, \"EnableMediaPlayback\": true, \"EnableContentDeletion\": true}}, {\"Name\": \"moviepilot\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Prefix\": \"M\", \"DateCreated\": \"2024-01-01T00:00:00.0000000Z\", \"Id\": \"11112222333344445555666677778888\", \"HasPassword\": true, \"HasConfiguredPassword\": true, \"LastLoginDate\": \"2026-11-30T10:00:00.0000000Z\", \"LastActivityDate\": \"2026-12-01T10:00:00.0000000Z\", \"Configuration\": {\"PlayDefaultAudioTrack\": true, \"SubtitleMode\": \"Smart\"}, \"Policy\": {\"IsAdministrator\": false, \"IsHidden\": false, \"IsHiddenRemotely\": false, \"IsDisabled\": false, \"EnableRemoteAccess\": true, \"EnableMediaPlayback\": true, \"EnableContentDeletion\": false}}]"
+     }
+    },
+    {
+     "step": -1,
+     "request": {
+      "method": "GET",
+      "path": "/emby/Library/SelectableMediaFolders",
+      "query": "api_key=emby-test-api-key-0000",
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json; charset=utf-8"
+       ]
+      ],
+      "body": "[{\"Name\": \"电影\", \"Id\": \"3\", \"Guid\": \"6b8f1c2a0e4d4f6a9b7c5d3e1f2a4b6c\", \"SubFolders\": [{\"Name\": \"movies\", \"Id\": \"31\", \"Path\": \"/media/movies\"}]}, {\"Name\": \"电视剧\", \"Id\": \"4\", \"Guid\": \"7c9a2d3b1f5e4a7b8c6d4e2f0a1b3c5d\", \"SubFolders\": [{\"Name\": \"tv\", \"Id\": \"41\", \"Path\": \"/media/tv\"}, {\"Name\": \"动漫\", \"Id\": \"42\", \"Path\": \"/media/动漫\"}]}, {\"Name\": \"纪录片\", \"Id\": \"8\", \"SubFolders\": [{\"Name\": \"doc\", \"Id\": \"81\", \"Path\": \"/mnt/other/纪录片\"}, {\"Name\": \"x\"}]}]"
+     }
+    },
+    {
+     "step": -1,
+     "request": {
+      "method": "GET",
+      "path": "/System/Info",
+      "query": "api_key=emby-test-api-key-0000",
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json; charset=utf-8"
+       ]
+      ],
+      "body": "{\"SystemUpdateLevel\": \"Release\", \"OperatingSystemDisplayName\": \"Linux\", \"HasPendingRestart\": false, \"IsShuttingDown\": false, \"OperatingSystem\": \"Linux\", \"SupportsLibraryMonitor\": true, \"WebSocketPortNumber\": 8096, \"CanSelfRestart\": true, \"CanSelfUpdate\": false, \"ProgramDataPath\": \"/config\", \"HttpServerPortNumber\": 8096, \"SupportsHttps\": false, \"HasUpdateAvailable\": false, \"ServerName\": \"emby-test\", \"Version\": \"4.8.10.0\", \"Id\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\"}"
+     }
+    },
+    {
+     "step": -1,
+     "request": {
+      "method": "GET",
+      "path": "/emby/Items",
+      "query": "IncludeItemTypes=Series&Fields=ProductionYear%2CProviderIds&StartIndex=0&Recursive=true&SearchTerm=%E4%B8%89%E4%BD%93&Limit=10&IncludeSearchTypes=false&api_key=emby-test-api-key-0000&EnableImages=false&EnableUserData=false",
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 500,
+      "headers": [
+       [
+        "Content-Type",
+        "text/plain; charset=utf-8"
+       ]
+      ],
+      "body": "Internal Server Error"
+     }
+    },
+    {
+     "step": -1,
+     "request": {
+      "method": "GET",
+      "path": "/emby/Items",
+      "query": "IncludeItemTypes=Series&Fields=ProductionYear%2CProviderIds&StartIndex=0&Recursive=true&SearchTerm=%E4%B8%89%E4%BD%93&Limit=10&IncludeSearchTypes=false&api_key=emby-test-api-key-0000&EnableImages=false&EnableUserData=false",
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 500,
+      "headers": [
+       [
+        "Content-Type",
+        "text/plain; charset=utf-8"
+       ]
+      ],
+      "body": "Internal Server Error"
+     }
+    },
+    {
+     "step": -1,
+     "request": {
+      "method": "GET",
+      "path": "/emby/Items",
+      "query": "IncludeItemTypes=Series&Fields=ProductionYear%2CProviderIds&StartIndex=0&Recursive=true&SearchTerm=%E6%9C%AC%E5%9C%B0%E5%89%A7&Limit=10&IncludeSearchTypes=false&api_key=emby-test-api-key-0000&EnableImages=false&EnableUserData=false",
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 500,
+      "headers": [
+       [
+        "Content-Type",
+        "text/plain; charset=utf-8"
+       ]
+      ],
+      "body": "Internal Server Error"
+     }
+    },
+    {
+     "step": -1,
+     "request": {
+      "method": "GET",
+      "path": "/emby/Items",
+      "query": "IncludeItemTypes=Series&Fields=ProductionYear%2CProviderIds&StartIndex=0&Recursive=true&SearchTerm=%E6%9C%AC%E5%9C%B0%E5%89%A7&Limit=10&IncludeSearchTypes=false&api_key=emby-test-api-key-0000&EnableImages=false&EnableUserData=false",
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 500,
+      "headers": [
+       [
+        "Content-Type",
+        "text/plain; charset=utf-8"
+       ]
+      ],
+      "body": "Internal Server Error"
+     }
+    },
+    {
+     "step": -1,
+     "request": {
+      "method": "GET",
+      "path": "/emby/Items",
+      "query": "IncludeItemTypes=Series&Fields=ProductionYear%2CProviderIds&StartIndex=0&Recursive=true&SearchTerm=%E6%9C%AC%E5%9C%B0%E5%89%A7&Limit=10&IncludeSearchTypes=false&api_key=emby-test-api-key-0000&EnableImages=false&EnableUserData=false",
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 500,
+      "headers": [
+       [
+        "Content-Type",
+        "text/plain; charset=utf-8"
+       ]
+      ],
+      "body": "Internal Server Error"
+     }
+    }
+   ]
+  },
+  {
+   "name": "offline_server",
+   "configs": [
+    {
+     "name": "离线",
+     "type": "emby",
+     "enabled": true,
+     "config": {
+      "host": "http://127.0.0.1:<closed_port>",
+      "apikey": "emby-test-api-key-0000"
+     },
+     "sync_libraries": [
+      "all"
+     ]
+    }
+   ],
+   "directories": [
+    {
+     "name": "<root>/movies",
+     "priority": 1,
+     "storage": "local",
+     "download_path": "<root>/downloads",
+     "library_storage": "local",
+     "library_path": "<root>/movies",
+     "media_type": "",
+     "media_category": "",
+     "library_type_folder": false,
+     "library_category_folder": false
+    },
+    {
+     "name": "<root>/tv",
+     "priority": 1,
+     "storage": "local",
+     "download_path": "<root>/downloads",
+     "library_storage": "local",
+     "library_path": "<root>/tv",
+     "media_type": "",
+     "media_category": "",
+     "library_type_folder": false,
+     "library_category_folder": false
+    }
+   ],
+   "routes": {},
+   "settings": {},
+   "calls": [
+    {
+     "media": {
+      "type": "电视剧",
+      "title": "本地剧",
+      "year": "2021",
+      "media_source": "themoviedb",
+      "media_id": "701"
+     },
+     "result": {
+      "seasons": [
+       [
+        1,
+        [
+         1,
+         2,
+         3,
+         9
+        ]
+       ],
+       [
+        2,
+        [
+         5
+        ]
+       ],
+       [
+        0,
+        [
+         1
+        ]
+       ]
+      ]
+     }
+    },
+    {
+     "media": {
+      "type": "电视剧",
+      "title": "本地剧",
+      "year": "2021",
+      "media_source": "themoviedb",
+      "media_id": "701"
+     },
+     "raise": true,
+     "error": "媒体库查询失败，未能确认 本地剧 (2021) 是否已入库：离线"
+    }
+   ],
+   "exchanges": []
+  },
+  {
+   "name": "two_servers",
+   "configs": [
+    {
+     "name": "离线",
+     "type": "emby",
+     "enabled": true,
+     "config": {
+      "host": "http://127.0.0.1:<closed_port>",
+      "apikey": "emby-test-api-key-0000"
+     },
+     "sync_libraries": [
+      "all"
+     ]
+    },
+    {
+     "name": "家里",
+     "type": "emby",
+     "enabled": true,
+     "config": {
+      "host": "http://127.0.0.1:<port>",
+      "apikey": "emby-test-api-key-0000",
+      "play_host": "http://127.0.0.1:<port>/play"
+     },
+     "sync_libraries": [
+      "all"
+     ]
+    }
+   ],
+   "directories": [
+    {
+     "name": "<root>/movies",
+     "priority": 1,
+     "storage": "local",
+     "download_path": "<root>/downloads",
+     "library_storage": "local",
+     "library_path": "<root>/movies",
+     "media_type": "",
+     "media_category": "",
+     "library_type_folder": false,
+     "library_category_folder": false
+    },
+    {
+     "name": "<root>/tv",
+     "priority": 1,
+     "storage": "local",
+     "download_path": "<root>/downloads",
+     "library_storage": "local",
+     "library_path": "<root>/tv",
+     "media_type": "",
+     "media_category": "",
+     "library_type_folder": false,
+     "library_category_folder": false
+    }
+   ],
+   "routes": {},
+   "settings": {},
+   "calls": [
+    {
+     "media": {
+      "type": "电视剧",
+      "title": "三体",
+      "year": "2023",
+      "media_source": "themoviedb",
+      "media_id": "108545"
+     },
+     "result": {
+      "seasons": [
+       [
+        1,
+        [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         8
+        ]
+       ],
+       [
+        0,
+        [
+         1
+        ]
+       ],
+       [
+        2,
+        [
+         1,
+         2
+        ]
+       ]
+      ]
+     }
+    },
+    {
+     "media": {
+      "type": "电影",
+      "title": "流浪地球",
+      "year": "2019",
+      "media_source": "themoviedb",
+      "media_id": "535167"
+     },
+     "result": {
+      "seasons": []
+     }
+    }
+   ],
+   "exchanges": [
+    {
+     "step": -1,
+     "request": {
+      "method": "GET",
+      "path": "/Users",
+      "query": "api_key=emby-test-api-key-0000",
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json; charset=utf-8"
+       ]
+      ],
+      "body": "[{\"Name\": \"family\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Prefix\": \"F\", \"DateCreated\": \"2024-01-01T00:00:00.0000000Z\", \"Id\": \"f0e1d2c3b4a5968778695a4b3c2d1e0f\", \"HasPassword\": true, \"HasConfiguredPassword\": true, \"LastLoginDate\": \"2026-11-30T10:00:00.0000000Z\", \"LastActivityDate\": \"2026-12-01T10:00:00.0000000Z\", \"Configuration\": {\"PlayDefaultAudioTrack\": true, \"SubtitleMode\": \"Smart\"}, \"Policy\": {\"IsAdministrator\": false, \"IsHidden\": false, \"IsHiddenRemotely\": false, \"IsDisabled\": false, \"EnableRemoteAccess\": true, \"EnableMediaPlayback\": true, \"EnableContentDeletion\": false}}, {\"Name\": \"admin\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Prefix\": \"A\", \"DateCreated\": \"2024-01-01T00:00:00.0000000Z\", \"Id\": \"a1b2c3d4e5f60718293a4b5c6d7e8f90\", \"HasPassword\": true, \"HasConfiguredPassword\": true, \"LastLoginDate\": \"2026-11-30T10:00:00.0000000Z\", \"LastActivityDate\": \"2026-12-01T10:00:00.0000000Z\", \"Configuration\": {\"PlayDefaultAudioTrack\": true, \"SubtitleMode\": \"Smart\"}, \"Policy\": {\"IsAdministrator\": true, \"IsHidden\": false, \"IsHiddenRemotely\": false, \"IsDisabled\": false, \"EnableRemoteAccess\": true, \"EnableMediaPlayback\": true, \"EnableContentDeletion\": true}}, {\"Name\": \"moviepilot\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Prefix\": \"M\", \"DateCreated\": \"2024-01-01T00:00:00.0000000Z\", \"Id\": \"11112222333344445555666677778888\", \"HasPassword\": true, \"HasConfiguredPassword\": true, \"LastLoginDate\": \"2026-11-30T10:00:00.0000000Z\", \"LastActivityDate\": \"2026-12-01T10:00:00.0000000Z\", \"Configuration\": {\"PlayDefaultAudioTrack\": true, \"SubtitleMode\": \"Smart\"}, \"Policy\": {\"IsAdministrator\": false, \"IsHidden\": false, \"IsHiddenRemotely\": false, \"IsDisabled\": false, \"EnableRemoteAccess\": true, \"EnableMediaPlayback\": true, \"EnableContentDeletion\": false}}]"
+     }
+    },
+    {
+     "step": -1,
+     "request": {
+      "method": "GET",
+      "path": "/emby/Library/SelectableMediaFolders",
+      "query": "api_key=emby-test-api-key-0000",
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json; charset=utf-8"
+       ]
+      ],
+      "body": "[{\"Name\": \"电影\", \"Id\": \"3\", \"Guid\": \"6b8f1c2a0e4d4f6a9b7c5d3e1f2a4b6c\", \"SubFolders\": [{\"Name\": \"movies\", \"Id\": \"31\", \"Path\": \"/media/movies\"}]}, {\"Name\": \"电视剧\", \"Id\": \"4\", \"Guid\": \"7c9a2d3b1f5e4a7b8c6d4e2f0a1b3c5d\", \"SubFolders\": [{\"Name\": \"tv\", \"Id\": \"41\", \"Path\": \"/media/tv\"}, {\"Name\": \"动漫\", \"Id\": \"42\", \"Path\": \"/media/动漫\"}]}, {\"Name\": \"纪录片\", \"Id\": \"8\", \"SubFolders\": [{\"Name\": \"doc\", \"Id\": \"81\", \"Path\": \"/mnt/other/纪录片\"}, {\"Name\": \"x\"}]}]"
+     }
+    },
+    {
+     "step": -1,
+     "request": {
+      "method": "GET",
+      "path": "/System/Info",
+      "query": "api_key=emby-test-api-key-0000",
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json; charset=utf-8"
+       ]
+      ],
+      "body": "{\"SystemUpdateLevel\": \"Release\", \"OperatingSystemDisplayName\": \"Linux\", \"HasPendingRestart\": false, \"IsShuttingDown\": false, \"OperatingSystem\": \"Linux\", \"SupportsLibraryMonitor\": true, \"WebSocketPortNumber\": 8096, \"CanSelfRestart\": true, \"CanSelfUpdate\": false, \"ProgramDataPath\": \"/config\", \"HttpServerPortNumber\": 8096, \"SupportsHttps\": false, \"HasUpdateAvailable\": false, \"ServerName\": \"emby-test\", \"Version\": \"4.8.10.0\", \"Id\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\"}"
+     }
+    },
+    {
+     "step": -1,
+     "request": {
+      "method": "GET",
+      "path": "/emby/Items",
+      "query": "IncludeItemTypes=Series&Fields=ProductionYear%2CProviderIds&StartIndex=0&Recursive=true&SearchTerm=%E4%B8%89%E4%BD%93&Limit=10&IncludeSearchTypes=false&api_key=emby-test-api-key-0000&EnableImages=false&EnableUserData=false",
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json; charset=utf-8"
+       ]
+      ],
+      "body": "{\"Items\": [{\"Name\": \"三体\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"2001\", \"ProductionYear\": 2023, \"Type\": \"Series\"}, {\"Name\": \"三体\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"2002\", \"ProductionYear\": 2024, \"Type\": \"Series\"}, {\"Name\": \"三体前传\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"2003\", \"ProductionYear\": 2023, \"Type\": \"Series\"}], \"TotalRecordCount\": 3}"
+     }
+    },
+    {
+     "step": -1,
+     "request": {
+      "method": "GET",
+      "path": "/emby/Users/a1b2c3d4e5f60718293a4b5c6d7e8f90/Items",
+      "query": "api_key=emby-test-api-key-0000&Ids=2001&Limit=1&Fields=ProductionYear%2CProviderIds&EnableImages=false&EnableUserData=false",
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json; charset=utf-8"
+       ]
+      ],
+      "body": "{\"Items\": [{\"Name\": \"三体\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"2001\", \"DateCreated\": \"2024-02-01T00:00:00.0000000Z\", \"OriginalTitle\": \"Three-Body\", \"ProductionYear\": 2023, \"Path\": \"/media/tv/三体 (2023)\", \"ProviderIds\": {\"Tmdb\": \"108545\", \"Tvdb\": \"421555\"}, \"IsFolder\": true, \"ParentId\": \"41\", \"Type\": \"Series\", \"Status\": \"Ended\", \"UserData\": {\"UnplayedItemCount\": 28, \"PlaybackPositionTicks\": 0, \"PlayCount\": 0, \"IsFavorite\": true, \"Played\": false}, \"ImageTags\": {\"Primary\": \"5e71e500\"}, \"BackdropImageTags\": [\"5e71bd00\"]}], \"TotalRecordCount\": 1}"
+     }
+    },
+    {
+     "step": -1,
+     "request": {
+      "method": "GET",
+      "path": "/emby/Shows/2001/Episodes",
+      "query": "IsMissing=false&api_key=emby-test-api-key-0000&Fields=&EnableImages=false&EnableUserData=false",
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json; charset=utf-8"
+       ]
+      ],
+      "body": "{\"Items\": [{\"Name\": \"第 1 集\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"3101\", \"Type\": \"Episode\", \"SeriesName\": \"三体\", \"SeriesId\": \"2001\", \"SeasonId\": \"s1\", \"ParentIndexNumber\": 1, \"IndexNumber\": 1, \"IsFolder\": false}, {\"Name\": \"第 2 集\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"3102\", \"Type\": \"Episode\", \"SeriesName\": \"三体\", \"SeriesId\": \"2001\", \"SeasonId\": \"s1\", \"ParentIndexNumber\": 1, \"IndexNumber\": 2, \"IsFolder\": false}, {\"Name\": \"第 3 集\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"3103\", \"Type\": \"Episode\", \"SeriesName\": \"三体\", \"SeriesId\": \"2001\", \"SeasonId\": \"s1\", \"ParentIndexNumber\": 1, \"IndexNumber\": 3, \"IsFolder\": false}, {\"Name\": \"第 4 集\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"3104\", \"Type\": \"Episode\", \"SeriesName\": \"三体\", \"SeriesId\": \"2001\", \"SeasonId\": \"s1\", \"ParentIndexNumber\": 1, \"IndexNumber\": 4, \"IsFolder\": false, \"IndexNumberEnd\": 5}, {\"Name\": \"第 6 集\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"3106\", \"Type\": \"Episode\", \"SeriesName\": \"三体\", \"SeriesId\": \"2001\", \"SeasonId\": \"s1\", \"ParentIndexNumber\": 1, \"IndexNumber\": 6, \"IsFolder\": false, \"IndexNumberEnd\": 99999}, {\"Name\": \"第 8 集\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"3107\", \"Type\": \"Episode\", \"SeriesName\": \"三体\", \"SeriesId\": \"2001\", \"SeasonId\": \"s1\", \"ParentIndexNumber\": 1, \"IndexNumber\": 8, \"IsFolder\": false, \"IndexNumberEnd\": 7}, {\"Name\": \"第 1 集\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"3001\", \"Type\": \"Episode\", \"SeriesName\": \"三体\", \"SeriesId\": \"2001\", \"SeasonId\": \"s0\", \"ParentIndexNumber\": 0, \"IndexNumber\": 1, \"IsFolder\": false}, {\"Name\": \"第 1 集\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"3201\", \"Type\": \"Episode\", \"SeriesName\": \"三体\", \"SeriesId\": \"2001\", \"SeasonId\": \"s2\", \"ParentIndexNumber\": 2, \"IndexNumber\": 1, \"IsFolder\": false}, {\"Name\": \"第 2 集\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"\", \"Type\": \"Episode\", \"SeriesName\": \"三体\", \"SeriesId\": \"2001\", \"SeasonId\": \"s2\", \"ParentIndexNumber\": 2, \"IndexNumber\": 2, \"IsFolder\": false}, {\"Name\": \"无集号\", \"Id\": \"3999\", \"Type\": \"Episode\", \"ParentIndexNumber\": 1, \"IndexNumber\": null}, {\"Name\": \"无季号\", \"Id\": \"3998\", \"Type\": \"Episode\", \"IndexNumber\": 9}], \"TotalRecordCount\": 11}"
+     }
+    },
+    {
+     "step": -1,
+     "request": {
+      "method": "GET",
+      "path": "/emby/Items",
+      "query": "IncludeItemTypes=Movie&Fields=ProductionYear%2CProviderIds&StartIndex=0&Recursive=true&SearchTerm=%E6%B5%81%E6%B5%AA%E5%9C%B0%E7%90%83&Limit=10&IncludeSearchTypes=false&api_key=emby-test-api-key-0000&EnableImages=false&EnableUserData=false",
+      "headers": {
+       "Host": "127.0.0.1:<port>",
+       "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+      },
+      "body": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": [
+       [
+        "Content-Type",
+        "application/json; charset=utf-8"
+       ]
+      ],
+      "body": "{\"Items\": [{\"Name\": \"流浪地球\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"1001\", \"DateCreated\": \"2024-03-01T08:00:00.0000000Z\", \"Container\": \"mkv\", \"OriginalTitle\": \"The Wandering Earth\", \"ProductionYear\": 2019, \"Path\": \"/media/movies/流浪地球 (2019)/流浪地球 (2019).mkv\", \"ProviderIds\": {\"Tmdb\": \"535167\", \"Imdb\": \"tt7605074\"}, \"IsFolder\": false, \"ParentId\": \"31\", \"Type\": \"Movie\", \"ImageTags\": {\"Primary\": \"p1001\"}, \"BackdropImageTags\": [\"bd1001\"], \"MediaType\": \"Video\", \"UserData\": {\"PlaybackPositionTicks\": 0, \"PlayCount\": 2, \"IsFavorite\": false, \"LastPlayedDate\": \"2024-05-01T12:34:56.0000000Z\", \"Played\": true}}, {\"Name\": \"流浪地球2\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"1002\", \"DateCreated\": \"2024-03-01T08:00:00.0000000Z\", \"Container\": \"mkv\", \"OriginalTitle\": \"流浪地球2\", \"ProductionYear\": 2023, \"Path\": \"/media/movies/流浪地球2 (2023)/流浪地球2 (2023).mkv\", \"ProviderIds\": {\"Tmdb\": \"842675\"}, \"IsFolder\": false, \"ParentId\": \"31\", \"Type\": \"Movie\", \"ImageTags\": {\"Primary\": \"p1002\"}, \"BackdropImageTags\": [\"bd1002\"], \"MediaType\": \"Video\"}, {}, {\"Name\": \"流浪地球\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"1003\", \"DateCreated\": \"2024-03-01T08:00:00.0000000Z\", \"Container\": \"mkv\", \"OriginalTitle\": \"流浪地球\", \"ProductionYear\": 2019, \"Path\": \"/media/movies/流浪地球 (2019)/流浪地球 (2019).mkv\", \"ProviderIds\": {\"Douban\": \"26266893\"}, \"IsFolder\": false, \"ParentId\": \"31\", \"Type\": \"Movie\", \"ImageTags\": {\"Primary\": \"p1003\"}, \"BackdropImageTags\": [\"bd1003\"], \"MediaType\": \"Video\", \"UserData\": {\"PlaybackPositionTicks\": 3600000000, \"PlayCount\": 0, \"PlayedPercentage\": 12.5, \"IsFavorite\": true, \"Played\": false}}, {\"Name\": \"流浪地球\", \"ServerId\": \"0f1e2d3c4b5a69788796a5b4c3d2e1f0\", \"Id\": \"1004\", \"DateCreated\": \"2024-03-01T08:00:00.0000000Z\", \"Container\": \"mkv\", \"OriginalTitle\": \"流浪地球\", \"ProductionYear\": 2019, \"Path\": \"/media/movies/流浪地球 (2019)/流浪地球 (2019).mkv\", \"ProviderIds\": {\"Tmdb\": \"999999\"}, \"IsFolder\": false, \"ParentId\": \"31\", \"Type\": \"Movie\", \"ImageTags\": {\"Primary\": \"p1004\"}, \"BackdropImageTags\": [\"bd1004\"], \"MediaType\": \"Video\"}, {\"Name\": \"流浪地球\", \"Id\": \"1005\", \"Type\": \"Movie\", \"ProviderIds\": {\"Tmdb\": \" \"}, \"UserData\": {\"PlaybackPositionTicks\": 0, \"Played\": false, \"LastPlayedDate\": \"2024-05-02T01:02:03+08:00\"}}, {\"Name\": \"流浪地球\", \"Id\": 1006, \"Type\": \"Movie\", \"ProductionYear\": 2019}], \"TotalRecordCount\": 7}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "flat_format",
+   "configs": [],
+   "directories": [
+    {
+     "name": "<root>/movies",
+     "priority": 1,
+     "storage": "local",
+     "download_path": "<root>/downloads",
+     "library_storage": "local",
+     "library_path": "<root>/movies",
+     "media_type": "",
+     "media_category": "",
+     "library_type_folder": false,
+     "library_category_folder": false
+    },
+    {
+     "name": "<root>/tv",
+     "priority": 1,
+     "storage": "local",
+     "download_path": "<root>/downloads",
+     "library_storage": "local",
+     "library_path": "<root>/tv",
+     "media_type": "",
+     "media_category": "",
+     "library_type_folder": false,
+     "library_category_folder": false
+    }
+   ],
+   "routes": {},
+   "settings": {
+    "MOVIE_RENAME_FORMAT": "{{title}} ({{year}}){{fileExt}}",
+    "TV_RENAME_FORMAT": "{{title}} - {{season_episode}}{{fileExt}}"
+   },
+   "calls": [
+    {
+     "media": {
+      "type": "电影",
+      "title": "本地电影",
+      "year": "2020",
+      "media_source": "themoviedb",
+      "media_id": "700"
+     },
+     "result": {
+      "seasons": []
+     }
+    },
+    {
+     "media": {
+      "type": "电视剧",
+      "title": "本地剧",
+      "year": "2021",
+      "media_source": "themoviedb",
+      "media_id": "701"
+     },
+     "result": {
+      "seasons": [
+       [
+        1,
+        [
+         1,
+         2,
+         3,
+         9
+        ]
+       ],
+       [
+        2,
+        [
+         5
+        ]
+       ],
+       [
+        0,
+        [
+         1
+        ]
+       ]
+      ]
+     }
+    }
+   ],
+   "exchanges": []
+  },
+  {
+   "name": "nested_format",
+   "configs": [],
+   "directories": [
+    {
+     "name": "<root>/typed",
+     "priority": 1,
+     "storage": "local",
+     "download_path": "<root>/downloads",
+     "library_storage": "local",
+     "library_path": "<root>/typed",
+     "media_type": "",
+     "media_category": "",
+     "library_type_folder": false,
+     "library_category_folder": false
+    }
+   ],
+   "routes": {},
+   "settings": {
+    "MOVIE_RENAME_FORMAT": "{{type}}/{{title}} ({{year}})/{{title}}{{fileExt}}",
+    "TV_RENAME_FORMAT": "{{type}}/{{title}} ({{year}})/Season {{season}}/{{title}} - {{season_episode}}{{fileExt}}"
+   },
+   "calls": [
+    {
+     "media": {
+      "type": "电影",
+      "title": "本地电影",
+      "year": "2020",
+      "media_source": "themoviedb",
+      "media_id": "700"
+     },
+     "result": {
+      "seasons": []
+     }
+    },
+    {
+     "media": {
+      "type": "电视剧",
+      "title": "本地剧",
+      "year": "2021",
+      "media_source": "themoviedb",
+      "media_id": "701"
+     },
+     "result": {
+      "seasons": [
+       [
+        4,
+        [
+         4
+        ]
+       ]
+      ]
+     }
+    }
+   ],
+   "exchanges": []
+  },
+  {
+   "name": "format_escapes_library",
+   "configs": [],
+   "directories": [
+    {
+     "name": "<root>/movies",
+     "priority": 1,
+     "storage": "local",
+     "download_path": "<root>/downloads",
+     "library_storage": "local",
+     "library_path": "<root>/movies",
+     "media_type": "",
+     "media_category": "",
+     "library_type_folder": false,
+     "library_category_folder": false
+    },
+    {
+     "name": "<root>/tv",
+     "priority": 1,
+     "storage": "local",
+     "download_path": "<root>/downloads",
+     "library_storage": "local",
+     "library_path": "<root>/tv",
+     "media_type": "",
+     "media_category": "",
+     "library_type_folder": false,
+     "library_category_folder": false
+    }
+   ],
+   "routes": {},
+   "settings": {
+    "MOVIE_RENAME_FORMAT": "../{{title}}/{{title}}{{fileExt}}"
+   },
+   "calls": [
+    {
+     "media": {
+      "type": "电影",
+      "title": "本地电影",
+      "year": "2020",
+      "media_source": "themoviedb",
+      "media_id": "700"
+     },
+     "result": null
+    }
+   ],
+   "exchanges": []
+  }
+ ]
+}

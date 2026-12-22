@@ -5,10 +5,15 @@
 
 mod browser;
 mod cookiecloud;
+mod mediaserver;
 mod site_data;
 mod site_resources;
 mod site_rss;
 mod transfer_runtime;
+
+#[cfg(test)]
+#[path = "../../mp-db/tests/support/mod.rs"]
+mod test_db;
 
 use std::ffi::OsStr;
 use std::net::SocketAddr;
@@ -63,16 +68,17 @@ async fn assemble_downloader(
 }
 
 /// 公共定时服务 `scheduler_job`：各模块的周期动作（Python `run_modules("scheduler_job")`）。目前接入 TMDB 模块
-/// （识别缓存有变更时落盘）与下载器模块（巡检连接）；媒体服务器模块尚未装配，Emby 断线重连随其接入。
+/// （识别缓存有变更时落盘）、Emby 模块（断线重连）与下载器模块（巡检连接）。
 fn scheduler_job_entry(
     downloader: mp_download::DownloaderRuntime,
+    mediaserver: mp_library::MediaServerRuntime,
     tmdb_cache: Option<Arc<mp_recognize::TmdbCache>>,
 ) -> CatalogEntry {
     let func = JobFn::asynchronous(move |_ctx| {
-        let downloader = downloader.clone();
+        let (downloader, mediaserver) = (downloader.clone(), mediaserver.clone());
         let tmdb_cache = tmdb_cache.clone();
         async move {
-            run_scheduler_job(&downloader, tmdb_cache).await;
+            run_scheduler_job(&downloader, &mediaserver, tmdb_cache).await;
             Ok(())
         }
     });
@@ -85,14 +91,17 @@ fn scheduler_job_entry(
     )
 }
 
-/// `scheduler_job` 一轮：TMDB 识别缓存有变更时落盘（文件写入放到阻塞线程），再巡检下载器连接。
+/// `scheduler_job` 一轮：TMDB 识别缓存有变更时落盘（文件写入放到阻塞线程），再依次巡检媒体服务器与下载器的
+/// 连接。
 async fn run_scheduler_job(
     downloader: &mp_download::DownloaderRuntime,
+    mediaserver: &mp_library::MediaServerRuntime,
     tmdb_cache: Option<Arc<mp_recognize::TmdbCache>>,
 ) {
     if let Some(cache) = tmdb_cache {
         let _ = tokio::task::spawn_blocking(move || cache.save(false)).await;
     }
+    mediaserver.scheduler_job().await;
     downloader.scheduler_job().await;
 }
 
@@ -296,6 +305,9 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     let auth = Arc::new(auth);
     state.set_auth(auth.clone());
     let downloader = assemble_downloader(&db, &settings_handle, &state, &auth).await?;
+    // 媒体服务器（#76）：连接各 Emby 实例，配置变更时重载。
+    let mediaserver = mp_api::mediaserver::assemble(&auth).await?;
+    state.set_mediaserver(mediaserver.clone());
     // 站点资源服务（#63）：闭源资源包辅助进程、用户认证与资源包更新。
     let resources = site_resources::assemble(&db, &settings_handle, &resources_cell).await;
     if let Some(resources) = &resources {
@@ -327,7 +339,7 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     let mut jobs = vec![
         outbox.catalog_entry(),
         transfer_job_entry(state.clone(), tokio::runtime::Handle::current()),
-        scheduler_job_entry(downloader, tmdb_cache),
+        scheduler_job_entry(downloader, mediaserver.clone(), tmdb_cache),
     ];
     let auto_update = settings_handle
         .read()
@@ -342,6 +354,9 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     // 站点数据（#68）：定时刷新全部站点，站点更新后刷新它的用户数据、缓存图标并清理站点配置。
     let site_data = site_data::SiteDataJob::new(state.clone(), Arc::clone(&auth));
     site_data.register(&scheduler, &bus);
+    // 媒体服务器同步（#76）：手动任务与按服务器登记的周期任务。
+    let mediaserver_job = mediaserver::MediaServerJob::new(mediaserver, Arc::clone(&auth));
+    mediaserver_job.register(&scheduler, &bus);
     scheduler.init().await?;
     state.set_scheduler(scheduler.clone());
     site_resources::schedule_first_check(resources.as_ref(), auto_update, &scheduler);
@@ -371,6 +386,7 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     // 并关闭连接池。
     cookiecloud.stop();
     site_data.stop();
+    mediaserver_job.stop();
     scheduler.stop().await;
     transfer.stop().await;
     if !outbox.stop(OUTBOX_STOP_TIMEOUT).await {
@@ -457,8 +473,14 @@ mod tests {
             mp_downloader::qbittorrent::ClientDeps::default(),
         )
         .await;
+        let mediaserver = mp_library::MediaServerRuntime::assemble(
+            json!([]),
+            Arc::new(|| None),
+            mp_mediaserver::emby::ClientDeps::default(),
+        )
+        .await;
 
-        run_scheduler_job(&downloader, Some(Arc::clone(&cache))).await;
+        run_scheduler_job(&downloader, &mediaserver, Some(Arc::clone(&cache))).await;
         let saved: serde_json::Value =
             serde_json::from_slice(&std::fs::read(&path).expect("缓存已落盘")).expect("JSON");
         let items = saved["items"].as_object().expect("items");
@@ -469,7 +491,7 @@ mod tests {
         );
 
         std::fs::remove_file(&path).expect("删除缓存文件");
-        run_scheduler_job(&downloader, Some(cache)).await;
+        run_scheduler_job(&downloader, &mediaserver, Some(cache)).await;
         assert!(!path.exists(), "没有变更时不重写");
         let _ = std::fs::remove_dir_all(&dir);
     }
