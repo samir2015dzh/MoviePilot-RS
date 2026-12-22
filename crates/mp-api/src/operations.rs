@@ -4,6 +4,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 
+use mp_diagnosis::nettest::NetworkTest;
 use mp_http::{ClientOptions, HttpClient};
 use mp_runtime::event::BoxFuture;
 
@@ -85,6 +86,8 @@ pub struct OperationsRuntime {
     pub restart: Arc<dyn RestartControl>,
     /// 模块连接测试的外部请求。
     pub probe: Arc<dyn ConnectivityProbe>,
+    /// 网络连通性测试（#93）。
+    pub network_test: NetworkTest,
     /// `procfs` 挂载点。
     pub procfs: PathBuf,
     /// 两次网络流量采样的间隔。
@@ -105,6 +108,7 @@ impl Default for OperationsRuntime {
             progress_streams: StreamSlots::new(PROGRESS_STREAMS),
             restart: Arc::new(NoRestart),
             probe: Arc::new(HttpProbe),
+            network_test: NetworkTest::default(),
             procfs: PathBuf::from("/proc"),
             network_interval: Duration::from_secs(1),
         }

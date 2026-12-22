@@ -303,14 +303,14 @@ async fn notification(state: &AppState, service: &AuthService, kind: ChannelKind
 
 /// 从说明文字里去掉凭据：配置中敏感字段的值，以及地址里的账号口令与查询参数。
 #[derive(Debug)]
-struct Scrubber {
+pub(crate) struct Scrubber {
     /// 敏感值，长的在前
     secrets: Vec<String>,
 }
 
 impl Scrubber {
     /// 收集一份配置里全部敏感字段的值。
-    fn for_config(config: &Value) -> Self {
+    pub(crate) fn for_config(config: &Value) -> Self {
         let mut secrets = Vec::new();
         collect_secrets(config, false, &mut secrets);
         secrets.sort_by_key(|secret| std::cmp::Reverse(secret.len()));
@@ -322,7 +322,7 @@ impl Scrubber {
         (success, self.clean(&message))
     }
 
-    fn clean(&self, text: &str) -> String {
+    pub(crate) fn clean(&self, text: &str) -> String {
         let mut text = text.to_owned();
         for secret in &self.secrets {
             text = text.replace(secret.as_str(), MASK);

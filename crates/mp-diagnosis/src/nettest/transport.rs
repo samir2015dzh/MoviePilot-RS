@@ -60,26 +60,45 @@ pub trait Transport: Send + Sync {
 }
 
 /// 用 `mp-http` 发送的正式实现。
-#[derive(Debug, Clone, Copy, Default)]
-pub struct HttpTransport;
+#[derive(Debug, Clone)]
+pub struct HttpTransport {
+    verify: Verify,
+}
+
+impl HttpTransport {
+    /// 指定证书的校验方式；正式环境用系统信任库（[`Self::default`]），测试只信任本机替身的证书。
+    #[must_use]
+    pub fn new(verify: Verify) -> Self {
+        Self { verify }
+    }
+}
+
+impl Default for HttpTransport {
+    fn default() -> Self {
+        Self::new(Verify::System)
+    }
+}
 
 impl Transport for HttpTransport {
     fn send(&self, request: HttpRequest) -> BoxFuture<'_, Option<HttpReply>> {
         Box::pin(async move {
             let kind = |error: HttpError| tracing::debug!("网络测试请求失败：{:?}", error.kind());
-            send(request).await.map_err(kind).ok()
+            send(request, self.verify.clone()).await.map_err(kind).ok()
         })
     }
 
     fn handshake(&self, request: HttpRequest) -> BoxFuture<'_, bool> {
         Box::pin(async move {
             let kind = |error: HttpError| tracing::debug!("网络测试握手失败：{:?}", error.kind());
-            handshake(request).await.map_err(kind).unwrap_or(false)
+            handshake(request, self.verify.clone())
+                .await
+                .map_err(kind)
+                .unwrap_or(false)
         })
     }
 }
 
-fn client(request: &HttpRequest, http2: bool) -> HttpClient {
+fn client(request: &HttpRequest, verify: Verify, http2: bool) -> HttpClient {
     let headers = request.headers.iter();
     let (mut proxy, mut pin, mut trust_env) = (None, None, false);
     match &request.route {
@@ -100,7 +119,7 @@ fn client(request: &HttpRequest, http2: bool) -> HttpClient {
         ),
         proxy,
         timeout: Some(request.timeout),
-        verify: Verify::System,
+        verify,
         follow_redirects: false,
         http2,
         trust_env,
@@ -109,7 +128,7 @@ fn client(request: &HttpRequest, http2: bool) -> HttpClient {
     })
 }
 
-async fn send(request: HttpRequest) -> Result<HttpReply, HttpError> {
+async fn send(request: HttpRequest, verify: Verify) -> Result<HttpReply, HttpError> {
     let (method, body) = if request.post {
         (Method::POST, Body::Json(serde_json::json!({})))
     } else {
@@ -119,7 +138,7 @@ async fn send(request: HttpRequest) -> Result<HttpReply, HttpError> {
         body,
         ..RequestOptions::default()
     };
-    let mut response = client(&request, true)
+    let mut response = client(&request, verify, true)
         .request_stream(method, request.url.as_str(), options)
         .await?;
     let mut reply = HttpReply {
@@ -180,13 +199,15 @@ impl Finder {
 }
 
 /// 发送升级请求（RFC 6455），核对 101 与 `Sec-WebSocket-Accept`。
-async fn handshake(mut request: HttpRequest) -> Result<bool, HttpError> {
+async fn handshake(mut request: HttpRequest, verify: Verify) -> Result<bool, HttpError> {
     let mut nonce = [0_u8; 16];
     if getrandom::fill(&mut nonce).is_err() {
         return Ok(false);
     }
     let key = STANDARD.encode(nonce);
+    let origin = request.url.origin().ascii_serialization();
     for (name, value) in [
+        ("Origin", origin.as_str()),
         ("Connection", "Upgrade"),
         ("Upgrade", "websocket"),
         ("Sec-WebSocket-Version", "13"),
@@ -194,7 +215,7 @@ async fn handshake(mut request: HttpRequest) -> Result<bool, HttpError> {
     ] {
         request.headers.push((name.to_owned(), value.to_owned()));
     }
-    let response = client(&request, false)
+    let response = client(&request, verify, false)
         .request_stream(Method::GET, request.url.as_str(), RequestOptions::default())
         .await?;
     let accepted = response

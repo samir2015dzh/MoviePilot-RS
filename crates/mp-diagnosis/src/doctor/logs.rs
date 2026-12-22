@@ -1,6 +1,7 @@
 //! 日志检查：最近 24 小时的错误线索（Python `_check_logs`）。
 //!
-//! 这里返回的内容只经过基本遮盖，输出前还要用 [`super::mask::Secrets`] 再处理一遍。每个文件只读末尾 256 KiB、最多 120 行；不跟随符号链接，也不读普通文件以外的内容。
+//! 这里返回的内容只经过基本遮盖，输出前还要用 [`super::mask::Secrets`] 再处理一遍。每个文件只读末尾 256 KiB、最多
+//! 120 行；不跟随符号链接，也不读普通文件以外的内容。
 
 use std::collections::BTreeSet;
 use std::io::{Read as _, Seek as _, SeekFrom};

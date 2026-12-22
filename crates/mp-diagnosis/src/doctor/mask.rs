@@ -46,7 +46,8 @@ impl Secrets {
         let defaults = mp_config::SettingValues::defaults(settings.environment());
         let mut values: Vec<String> = mp_config::FIELDS
             .iter()
-            .filter(|field| field.hides_value())
+            // 代理地址只有口令是密钥。
+            .filter(|field| field.hides_value() && field.name != "PROXY_HOST")
             .filter_map(|field| {
                 let value = settings.get(field.name)?;
                 (Some(&value) != defaults.get(field.name).as_ref()).then(|| value.py_str())
@@ -54,6 +55,12 @@ impl Secrets {
             .collect();
         if let Some(password) = settings.proxy_server().and_then(|proxy| proxy.password) {
             values.push(password);
+        }
+        // 原样写法，也包括没有协议因而解析不出口令的地址。
+        let proxy = settings.proxy_host.as_deref().unwrap_or_default();
+        if let Some((account, _)) = proxy.rsplit_once('@') {
+            let account = account.split_once("://").map_or(account, |(_, rest)| rest);
+            values.extend(account.split_once(':').map(|(_, word)| word.to_owned()));
         }
         for value in &mut values {
             *value = mp_config::py_strip(value).to_owned();
@@ -79,7 +86,7 @@ impl Secrets {
                 r#"(?i)(["'](?:[a-z0-9]+[-_])*(?:passkey|rsskey|authkey|api[-_]?key|access[-_]?key|secret[-_]?key|secret|password|passwd|pwd|token|cookie)["']\s*:\s*)(?:"[^"\r\n]*"|'[^'\r\n]*'|[^\s,}"']+)"#,
             )
         });
-        static BOT: LazyLock<Regex> = LazyLock::new(|| regex(r"\b\d{6,}:[A-Za-z0-9_-]{30,}"));
+        static BOT: LazyLock<Regex> = LazyLock::new(|| regex(r"\d{6,}:[A-Za-z0-9_-]{30,}"));
         let mut text = mask_text(text);
         for secret in &self.0 {
             text = text.replace(secret.as_str(), MASK);

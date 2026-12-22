@@ -107,7 +107,7 @@ impl std::fmt::Debug for NetworkTest {
 
 impl Default for NetworkTest {
     fn default() -> Self {
-        Self::new(Arc::new(HttpTransport), Arc::new(SystemResolver))
+        Self::new(Arc::new(HttpTransport::default()), Arc::new(SystemResolver))
     }
 }
 
