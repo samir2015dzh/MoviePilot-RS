@@ -133,6 +133,25 @@ fn denormalize(value: &Value, root: &str, site_port: u16) -> Value {
     }
 }
 
+/// 有意差异：已完成的 `download.added` 去掉站点 Cookie、浏览器标识、下载地址与详情页（`mp_outbox`），Python 一直留着。
+/// 只改这一种记录；待投递的记录仍逐项比较。返回改动的条数。
+fn without_credentials(tables: &mut Value) -> usize {
+    let mut changed = 0;
+    for row in tables["outboxmessage"].as_array_mut().unwrap() {
+        if row["status"] != "completed" || row["topic"] != "download.added" {
+            continue;
+        }
+        let torrent = &mut row["payload"]["context"]["torrent_info"];
+        assert!(torrent["enclosure"].is_string());
+        for field in ["site_cookie", "site_ua", "enclosure", "page_url"] {
+            assert!(torrent.get(field).is_some(), "{field}");
+            torrent[field] = Value::Null;
+        }
+        changed += 1;
+    }
+    changed
+}
+
 /// `MediaInfo(**spec)`。
 fn media_from_spec(spec: &Value) -> Option<MediaInfo> {
     let Value::Object(map) = spec else {
@@ -667,6 +686,7 @@ async fn download_add_api_matches_python_contract() {
     let contract = contract();
     let harness = Harness::new(&contract).await;
     let mut failures = Vec::new();
+    let mut cleared = 0;
     for profile in contract["profiles"].as_array().unwrap() {
         let profile_name = profile["name"].as_str().unwrap();
         for scenario in profile["scenarios"].as_array().unwrap() {
@@ -714,11 +734,13 @@ async fn download_add_api_matches_python_contract() {
                     &exchange["messages"],
                 );
             }
+            let mut expected = scenario["tables"].clone();
+            cleared += without_credentials(&mut expected);
             check(
                 &mut failures,
                 &format!("{name} 表"),
                 &server.normalize(&harness.normalize(&tables(&harness.pool).await)),
-                &scenario["tables"],
+                &expected,
             );
             check(
                 &mut failures,
@@ -765,6 +787,7 @@ async fn download_add_api_matches_python_contract() {
             }
         }
     }
+    assert_eq!(cleared, 27);
     assert!(
         failures.is_empty(),
         "{} 处不一致：\n{}",

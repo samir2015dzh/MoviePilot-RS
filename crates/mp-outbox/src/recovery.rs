@@ -11,6 +11,7 @@ use mp_runtime::scheduler::{
 use tokio::sync::Notify;
 use tracing::error;
 
+use crate::credentials::CredentialCleanup;
 use crate::dispatcher::OutboxDispatcher;
 use crate::model::{ClaimedOutboxMessage, OUTBOX_MAX_INFLIGHT_TOPICS, OutboxError};
 
@@ -31,6 +32,7 @@ struct State {
 
 struct Inner {
     dispatcher: OutboxDispatcher,
+    cleanup: CredentialCleanup,
     max_inflight: usize,
     state: Mutex<State>,
     /// 串行化 `dispatch` 与各主题“认领下一条”，对应 Python 的 `Condition` 锁。
@@ -81,6 +83,7 @@ impl OutboxRecovery {
     pub fn with_max_inflight(dispatcher: OutboxDispatcher, max_inflight: usize) -> Self {
         Self {
             inner: Arc::new(Inner {
+                cleanup: CredentialCleanup::new(dispatcher.store().clone()),
                 dispatcher,
                 max_inflight: max_inflight.max(1),
                 state: Mutex::new(State::default()),
@@ -189,19 +192,24 @@ impl OutboxRecovery {
         tokio::time::timeout(timeout, wait).await.is_ok()
     }
 
+    /// 任务的一轮：派发，再补清一批以前完成的记录里的凭据（[`CredentialCleanup`]，看完全部记录后不再查询）。
+    ///
+    /// # Errors
+    ///
+    /// 派发失败；补清失败只记录日志，下一轮再试。
+    pub async fn tick(&self) -> Result<(), OutboxError> {
+        let dispatched = self.dispatch(OUTBOX_DISPATCH_LIMIT).await;
+        self.inner.cleanup.run_logged().await;
+        dispatched.map(|_| ())
+    }
+
     /// 调度目录条目：每 30 秒执行一次、启动时立即执行（Python `outbox_dispatch` 任务）。
     #[must_use]
     pub fn catalog_entry(&self) -> CatalogEntry {
         let recovery = self.clone();
         let func = JobFn::asynchronous(move |_ctx| {
             let recovery = recovery.clone();
-            async move {
-                recovery
-                    .dispatch(OUTBOX_DISPATCH_LIMIT)
-                    .await
-                    .map(|_| ())
-                    .map_err(JobFailure::error)
-            }
+            async move { recovery.tick().await.map_err(JobFailure::error) }
         });
         CatalogEntry::scheduled(
             JobSpec::new(
