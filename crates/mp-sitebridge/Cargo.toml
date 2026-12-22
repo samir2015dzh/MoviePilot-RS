@@ -11,12 +11,14 @@ publish.workspace = true
 data-encoding = "2.11.1"
 mp-config = { version = "0.1.0", path = "../mp-config" }
 mp-http = { version = "0.1.0", path = "../mp-http" }
+rustix = { version = "1", default-features = false, features = ["process", "std"] }
 serde_json = { version = "1.0.157", features = ["preserve_order"] }
 thiserror = "2.0.21"
 tokio = { version = "1.54.1", features = ["rt", "macros", "net", "process", "io-util", "sync", "time", "fs"] }
 tracing = "0.1.44"
 
 [dev-dependencies]
+tracing-subscriber = { version = "0.3.23", default-features = false, features = ["registry", "std"] }
 tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "net", "process", "io-util", "sync", "time", "fs"] }
 
 [lints]

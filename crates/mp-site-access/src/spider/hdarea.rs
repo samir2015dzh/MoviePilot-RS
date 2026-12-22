@@ -19,9 +19,10 @@ use crate::module::SiteAccess;
 use crate::time::{normalize_datetime, now};
 use crate::value::{py_str, text_or_empty, truthy};
 
-const KEY_REQUIRED: &str = "请在高清视界「控制面板 → 安全设定」获取 API Key，并填入站点 API Key";
+pub(crate) const KEY_REQUIRED: &str =
+    "请在高清视界「控制面板 → 安全设定」获取 API Key，并填入站点 API Key";
 const PAGE_SIZE: i64 = 100;
-const INTEGER: &str = "HDArea API 整数字段无效";
+pub(crate) const INTEGER: &str = "HDArea API 整数字段无效";
 
 static IMDB: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^tt[0-9]+$").expect("正则合法"));
 
@@ -30,7 +31,7 @@ static IMDB: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^tt[0-9]+$").expect
 pub struct HdArea;
 
 /// 校验响应信封：HTTP、`success` 与业务码必须同时成功。
-fn response_data<'a>(
+pub(crate) fn response_data<'a>(
     status: u16,
     payload: &'a Value,
     apikey: &str,
@@ -64,15 +65,21 @@ fn response_data<'a>(
 
 /// 促销倍率；缺失为 `None`。
 fn factor(value: Option<&Value>) -> Checked<Option<f64>> {
+    match value {
+        None | Some(Value::Null) => Ok(None),
+        value => number(value).map(Some),
+    }
+}
+
+/// 分享率、魔力与倍率：非负的有限数值或其文本。
+pub(crate) fn number(value: Option<&Value>) -> Checked<f64> {
     let number = match value {
-        None | Some(Value::Null) => return Ok(None),
         Some(Value::Number(n)) => n.as_f64(),
         Some(Value::String(s)) => mp_config::py_strip(s).parse().ok(),
-        Some(_) => None,
+        _ => None,
     };
     number
         .filter(|n: &f64| n.is_finite() && *n >= 0.0)
-        .map(Some)
         .ok_or_else(|| "HDArea API 数值字段无效".to_owned())
 }
 

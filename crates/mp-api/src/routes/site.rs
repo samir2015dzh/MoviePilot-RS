@@ -8,12 +8,14 @@
 //! | `GET /site/{site_id}` | 管理用户 | 站点详情 |
 //! | `DELETE /site/{site_id}` | 管理用户 | 删除站点 |
 //! | `POST /site/priorities` | 管理用户 | 批量更新优先级 |
+//! | `GET\|POST /site/cookie/{site_id}` | 管理用户 | 用账号密码仿真登录，更新 Cookie 与 User-Agent（#70） |
 //! | `POST /site/cookie/{site_id}/set` | 管理用户 | 直接保存 Cookie 与 User-Agent |
 //! | `GET /site/mapping` | 超级用户 | 域名到站点名的映射 |
 //! | `GET /site/statistic` | 令牌 | 站点访问统计（兼容分页） |
 //! | `GET /site/statistic/{site_url}` | 令牌 | 单站访问统计（未命中时为空统计） |
 //! | `GET /site/userdata/latest` | 管理用户 | 各站点最新用户数据（兼容分页） |
 //! | `GET /site/userdata/{site_id}` | 管理用户 | 单站用户数据（按日期筛选、兼容分页、只保留最新一条的做种明细） |
+//! | `POST /site/userdata/{site_id}` | 管理用户 | 立即刷新单站用户数据并返回（#68） |
 //! | `GET /site/icon/{site_id}` | 令牌 | 站点图标（Base64 或地址） |
 //! | `GET /site/domain/{site_url}` | 令牌 | 按域名取站点；非超级用户不返回认证凭据 |
 //! | `GET /site/rss` | 令牌 | 系统配置 `RssSites` 选中的站点（未选时为全部；兼容分页） |
@@ -32,8 +34,9 @@
 //! `auth_level`（站点资源服务缓存的等级，未认证为 1）。
 //!
 //! 用户认证成功后 Python 会重新初始化插件、插件定时任务、命令与插件接口；Rust 版还没有插件（P8b），这一步省略。
-//! 写操作提交后向事件总线发布 `SiteUpdated`/`SiteDeleted`。`SiteUpdated` 的订阅方中补全 RSS 已由启动流程登记
-//! （#69），缓存图标、刷新用户数据、清理站点配置与 `SiteDeleted` 的订阅方（清理订阅与搜索站点引用）随后续工单接入。
+//! 写操作提交后向事件总线发布 `SiteUpdated`/`SiteDeleted`。`SiteUpdated` 的订阅方（缓存图标、刷新
+//! 用户数据、清理站点配置、补全 RSS）由 `moviepilot` 登记（#68、#69），`SiteDeleted` 的订阅方（清理订阅与搜索
+//! 站点引用）随后续工单接入。
 
 use axum::body::Bytes;
 use axum::extract::{Path, State};
@@ -57,6 +60,7 @@ use crate::response::{
 use crate::routes::history::content_type;
 use crate::routes::system::system_config;
 use mp_resource::auth::normalize_site_auth_params;
+use mp_sitebridge::browser::BrowserCredentials;
 
 const PLAIN: CollectionMode = CollectionMode::Plain {
     page: None,
@@ -72,6 +76,11 @@ const RESOURCE_MODE: CollectionMode = CollectionMode::Plain {
 /// 登记的路由。
 #[allow(clippy::too_many_lines)]
 pub fn routes() -> Vec<Route> {
+    const COOKIE: &[Param] = &[
+        Param::required_str("username"),
+        Param::required_str("password"),
+        Param::str("code"),
+    ];
     const USERDATA: &[Param] = &[
         Param::str("workdate"),
         Param::PAGE,
@@ -134,6 +143,20 @@ pub fn routes() -> Vec<Route> {
             post(update_priorities),
         ),
         route(
+            Method::GET,
+            "/site/cookie/{site_id}",
+            manage,
+            COOKIE,
+            get(update_cookie),
+        ),
+        route(
+            Method::POST,
+            "/site/cookie/{site_id}",
+            manage,
+            &[],
+            post(update_cookie_by_body),
+        ),
+        route(
             Method::POST,
             "/site/cookie/{site_id}/set",
             manage,
@@ -156,6 +179,13 @@ pub fn routes() -> Vec<Route> {
             get(read_userdata),
         )
         .collection(PLAIN),
+        route(
+            Method::POST,
+            "/site/userdata/{site_id}",
+            manage,
+            &[],
+            post(refresh_userdata),
+        ),
         route(
             Method::GET,
             "/site/icon/{site_id}",
@@ -561,6 +591,42 @@ async fn test_site(
         .await
         .map_err(|e| site_error(&e))?;
     Ok(response::reply(success, &message, Value::Null))
+}
+
+/// `POST /site/userdata/{site_id}`：刷新站点用户数据。
+async fn refresh_userdata(
+    State(state): State<AppState>,
+    Path(site_id): Path<String>,
+) -> Result<Response, ApiError> {
+    let site = site_by_id(&state, path_site_id(&site_id)?).await?;
+    let Some(domain) = site.domain.filter(|d| !d.is_empty()) else {
+        return Ok(response::reply(false, "站点域名未配置", Value::Null));
+    };
+    let indexer = state
+        .sites_api()?
+        .indexer(&domain)
+        .await
+        .map_err(|e| resource_error(&e))?;
+    if !mp_site_truthy(&indexer) {
+        let message = "站点不支持索引或未通过用户认证！";
+        return Ok(response::reply(false, message, Value::Null));
+    }
+    let site_data = state.site_data(&state.auth()?);
+    // 客户端中途断开时仍刷新到底，未读消息已在站点标记已读，不能丢掉通知。
+    let data = tokio::spawn(async move { site_data.refresh(&indexer).await })
+        .await
+        .map_err(|e| ApiError::internal(&e))?
+        .map_err(|e| ApiError::internal(&e))?;
+    let data = data.unwrap_or_default();
+    if !data.get("userid").is_some_and(mp_site_truthy) {
+        let message = data
+            .get("err_msg")
+            .and_then(Value::as_str)
+            .filter(|message| !message.is_empty())
+            .unwrap_or("未获取到站点用户数据，请检查 Cookie 是否有效！");
+        return Ok(response::reply(false, message, Value::Null));
+    }
+    Ok(response::reply(true, "", Value::Object(data)))
 }
 
 /// `GET /site/resource/{site_id}`：浏览或搜索站点种子。
@@ -1044,6 +1110,99 @@ async fn update_site(
         .map_err(|e| site_error(&e))?;
     publish(&state, &outcome);
     Ok(outcome_response(&outcome))
+}
+
+/// 登录站点并保存 Cookie。放进独立任务：浏览器登录可能要几分钟，客户端提前断开时仍完成保存（同 Python）。
+async fn login_and_save(
+    state: &AppState,
+    site_id: i64,
+    credentials: BrowserCredentials,
+) -> Result<Response, ApiError> {
+    let site = site_by_id(state, site_id).await.map_err(|error| {
+        if error.status == StatusCode::NOT_FOUND {
+            ApiError::new(StatusCode::NOT_FOUND, format!("站点 {site_id} 不存在！"))
+        } else {
+            error
+        }
+    })?;
+    let service = state.auth()?;
+    let login = state.site_login();
+    let state = state.clone();
+    let outcome = tokio::spawn(async move {
+        let outcome = mp_site_access::cookie::update_cookie(
+            service.pool(),
+            login.as_ref(),
+            &site,
+            credentials,
+        )
+        .await;
+        match &outcome {
+            Ok(update) if update.success => {
+                tracing::info!("站点【{}】Cookie&UA更新成功", site.name);
+            }
+            Ok(update) => {
+                tracing::error!("站点【{}】Cookie&UA更新失败：{}", site.name, update.message);
+            }
+            Err(_) => {}
+        }
+        // 新 Cookie 保存后补全缺失的 RSS 链接（Python `ensure_site_rss`），失败只写日志。
+        if let Ok(Some(domain)) = outcome.as_ref().map(|update| update.rss_domain.as_deref()) {
+            let access = state.site_access(&service);
+            state.rss().recovery.ensure(&access, domain, None).await;
+        }
+        outcome
+    })
+    .await
+    .map_err(|e| ApiError::internal(&e))?
+    .map_err(|e| site_error(&e))?;
+    Ok(response::reply(
+        outcome.success,
+        &outcome.message,
+        Value::Null,
+    ))
+}
+
+/// `GET /site/cookie/{site_id}`：账号密码放在查询参数。
+async fn update_cookie(
+    State(state): State<AppState>,
+    Path(site_id): Path<String>,
+    ctx: Ctx,
+) -> Result<Response, ApiError> {
+    let text = |name: &str| ctx.query.str(name).map(str::to_owned);
+    let credentials = BrowserCredentials {
+        username: text("username").unwrap_or_default(),
+        password: text("password").unwrap_or_default(),
+        two_step_code: text("code"),
+    };
+    login_and_save(&state, path_site_id(&site_id)?, credentials).await
+}
+
+/// `POST /site/cookie/{site_id}`：账号密码放在请求体。
+async fn update_cookie_by_body(
+    State(state): State<AppState>,
+    Path(site_id): Path<String>,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Result<Response, ApiError> {
+    let site_id = path_site_id(&site_id)?;
+    let mut fields = Fields::parse_json_body(&body, content_type(&headers));
+    let username = fields.required_str("username");
+    let password = fields.required_str("password");
+    let code = if fields.body_ok() {
+        fields.optional_str("code")
+    } else {
+        Some(None)
+    };
+    fields.finish()?;
+    let (Some(username), Some(password), Some(two_step_code)) = (username, password, code) else {
+        return Err(ApiError::internal(&"请求体解析失败"));
+    };
+    let credentials = BrowserCredentials {
+        username,
+        password,
+        two_step_code,
+    };
+    login_and_save(&state, site_id, credentials).await
 }
 
 /// `POST /site/cookie/{site_id}/set`：直接保存 Cookie 与 User-Agent。

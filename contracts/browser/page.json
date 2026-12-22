@@ -1,0 +1,2148 @@
+{
+ "meta": {
+  "generator": "scripts/export_browser_contract.py",
+  "git": {
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {
+   "pydantic": "2.13.4",
+   "fastapi": "0.141.1",
+   "sqlalchemy": "2.0.52"
+  },
+  "hostname": "contract-host",
+  "items": 23
+ },
+ "scenarios": [
+  {
+   "humanize": true,
+   "human_preset": "default",
+   "name": "plain",
+   "operation": "render",
+   "url": "https://pt.example.org/",
+   "cookies": null,
+   "ua": null,
+   "proxy": null,
+   "timeout": 20,
+   "page": {
+    "start": "view",
+    "states": {
+     "view": {
+      "url": "https://pt.example.org/",
+      "html": "<html>ok</html>",
+      "title": "种子"
+     }
+    }
+   },
+   "result": "<html>ok</html>",
+   "captcha_requests": [],
+   "launches": [
+    {
+     "headless": false,
+     "proxy": null,
+     "user_agent": null,
+     "humanize": true,
+     "human_preset": "default"
+    }
+   ],
+   "calls": [
+    [
+     "new_page"
+    ],
+    [
+     "goto",
+     "https://pt.example.org/",
+     {
+      "wait_until": "load",
+      "timeout": 20000
+     }
+    ],
+    [
+     "title"
+    ],
+    [
+     "content"
+    ],
+    [
+     "page.close"
+    ],
+    [
+     "context.close"
+    ]
+   ],
+   "sleeps": [],
+   "logs": []
+  },
+  {
+   "humanize": true,
+   "human_preset": "default",
+   "name": "cookies_ua_proxy",
+   "operation": "render",
+   "url": "https://pt.example.org/",
+   "cookies": "uid=1; pass=2",
+   "ua": "UA/1",
+   "proxy": {
+    "server": "http://proxy.test:3128",
+    "username": "pu",
+    "password": "pp"
+   },
+   "timeout": 20,
+   "page": {
+    "start": "view",
+    "states": {
+     "view": {
+      "url": "https://pt.example.org/",
+      "html": "<html>ok</html>",
+      "title": "种子"
+     }
+    }
+   },
+   "result": "<html>ok</html>",
+   "captcha_requests": [],
+   "launches": [
+    {
+     "headless": false,
+     "proxy": {
+      "server": "http://proxy.test:3128",
+      "username": "pu",
+      "password": "pp"
+     },
+     "user_agent": "UA/1",
+     "humanize": true,
+     "human_preset": "default"
+    }
+   ],
+   "calls": [
+    [
+     "new_page"
+    ],
+    [
+     "headers",
+     {
+      "cookie": "uid=1; pass=2"
+     }
+    ],
+    [
+     "goto",
+     "https://pt.example.org/",
+     {
+      "wait_until": "load",
+      "timeout": 20000
+     }
+    ],
+    [
+     "title"
+    ],
+    [
+     "content"
+    ],
+    [
+     "page.close"
+    ],
+    [
+     "context.close"
+    ]
+   ],
+   "sleeps": [],
+   "logs": []
+  },
+  {
+   "humanize": true,
+   "human_preset": "default",
+   "name": "empty_cookies",
+   "operation": "render",
+   "url": "https://pt.example.org/",
+   "cookies": "",
+   "ua": "",
+   "proxy": null,
+   "timeout": 20,
+   "page": {
+    "start": "view",
+    "states": {
+     "view": {
+      "url": "https://pt.example.org/",
+      "html": "<html>ok</html>",
+      "title": "种子"
+     }
+    }
+   },
+   "result": "<html>ok</html>",
+   "captcha_requests": [],
+   "launches": [
+    {
+     "headless": false,
+     "proxy": null,
+     "user_agent": "",
+     "humanize": true,
+     "human_preset": "default"
+    }
+   ],
+   "calls": [
+    [
+     "new_page"
+    ],
+    [
+     "goto",
+     "https://pt.example.org/",
+     {
+      "wait_until": "load",
+      "timeout": 20000
+     }
+    ],
+    [
+     "title"
+    ],
+    [
+     "content"
+    ],
+    [
+     "page.close"
+    ],
+    [
+     "context.close"
+    ]
+   ],
+   "sleeps": [],
+   "logs": []
+  },
+  {
+   "humanize": true,
+   "human_preset": "default",
+   "name": "challenge_passes",
+   "operation": "render",
+   "url": "https://pt.example.org/",
+   "cookies": null,
+   "ua": null,
+   "proxy": null,
+   "timeout": 20,
+   "page": {
+    "start": "view",
+    "states": {
+     "view": {
+      "url": "https://pt.example.org/",
+      "html": "<html>ok</html>",
+      "title": "Just a moment..."
+     },
+     "done": {
+      "url": "https://pt.example.org/",
+      "html": "<html>done</html>",
+      "title": "首页"
+     },
+     "waiting": {
+      "url": "https://pt.example.org/",
+      "html": "x",
+      "title": "请稍候…"
+     }
+    },
+    "moves": [
+     {
+      "on": "title",
+      "from": "view",
+      "to": "waiting"
+     },
+     {
+      "on": "title",
+      "from": "waiting",
+      "to": "done"
+     }
+    ]
+   },
+   "result": "<html>done</html>",
+   "captcha_requests": [],
+   "launches": [
+    {
+     "headless": false,
+     "proxy": null,
+     "user_agent": null,
+     "humanize": true,
+     "human_preset": "default"
+    }
+   ],
+   "calls": [
+    [
+     "new_page"
+    ],
+    [
+     "goto",
+     "https://pt.example.org/",
+     {
+      "wait_until": "load",
+      "timeout": 20000
+     }
+    ],
+    [
+     "title"
+    ],
+    [
+     "title"
+    ],
+    [
+     "content"
+    ],
+    [
+     "page.close"
+    ],
+    [
+     "context.close"
+    ]
+   ],
+   "sleeps": [
+    2
+   ],
+   "logs": []
+  },
+  {
+   "humanize": true,
+   "human_preset": "default",
+   "name": "challenge_stays",
+   "operation": "render",
+   "url": "https://pt.example.org/",
+   "cookies": null,
+   "ua": null,
+   "proxy": null,
+   "timeout": 5,
+   "page": {
+    "start": "view",
+    "states": {
+     "view": {
+      "url": "https://pt.example.org/",
+      "html": "<html>ok</html>",
+      "title": "Just a moment..."
+     }
+    }
+   },
+   "result": "<html>ok</html>",
+   "captcha_requests": [],
+   "launches": [
+    {
+     "headless": false,
+     "proxy": null,
+     "user_agent": null,
+     "humanize": true,
+     "human_preset": "default"
+    }
+   ],
+   "calls": [
+    [
+     "new_page"
+    ],
+    [
+     "goto",
+     "https://pt.example.org/",
+     {
+      "wait_until": "load",
+      "timeout": 5000
+     }
+    ],
+    [
+     "title"
+    ],
+    [
+     "title"
+    ],
+    [
+     "title"
+    ],
+    [
+     "content"
+    ],
+    [
+     "page.close"
+    ],
+    [
+     "context.close"
+    ]
+   ],
+   "sleeps": [
+    2,
+    2,
+    2
+   ],
+   "logs": []
+  },
+  {
+   "humanize": true,
+   "human_preset": "default",
+   "name": "no_title",
+   "operation": "render",
+   "url": "https://pt.example.org/",
+   "cookies": null,
+   "ua": null,
+   "proxy": null,
+   "timeout": 3,
+   "page": {
+    "start": "view",
+    "states": {
+     "view": {
+      "url": "https://pt.example.org/",
+      "html": "<html>ok</html>",
+      "title": ""
+     }
+    }
+   },
+   "result": "<html>ok</html>",
+   "captcha_requests": [],
+   "launches": [
+    {
+     "headless": false,
+     "proxy": null,
+     "user_agent": null,
+     "humanize": true,
+     "human_preset": "default"
+    }
+   ],
+   "calls": [
+    [
+     "new_page"
+    ],
+    [
+     "goto",
+     "https://pt.example.org/",
+     {
+      "wait_until": "load",
+      "timeout": 3000
+     }
+    ],
+    [
+     "title"
+    ],
+    [
+     "title"
+    ],
+    [
+     "content"
+    ],
+    [
+     "page.close"
+    ],
+    [
+     "context.close"
+    ]
+   ],
+   "sleeps": [
+    2,
+    2
+   ],
+   "logs": []
+  },
+  {
+   "humanize": true,
+   "human_preset": "default",
+   "name": "title_fails_once",
+   "operation": "render",
+   "url": "https://pt.example.org/",
+   "cookies": null,
+   "ua": null,
+   "proxy": null,
+   "timeout": 20,
+   "page": {
+    "start": "view",
+    "states": {
+     "view": {
+      "url": "https://pt.example.org/",
+      "html": "<html>ok</html>",
+      "title": "种子"
+     }
+    },
+    "fails": [
+     {
+      "on": "title",
+      "times": 1,
+      "error": "navigating"
+     }
+    ]
+   },
+   "result": "<html>ok</html>",
+   "captcha_requests": [],
+   "launches": [
+    {
+     "headless": false,
+     "proxy": null,
+     "user_agent": null,
+     "humanize": true,
+     "human_preset": "default"
+    }
+   ],
+   "calls": [
+    [
+     "new_page"
+    ],
+    [
+     "goto",
+     "https://pt.example.org/",
+     {
+      "wait_until": "load",
+      "timeout": 20000
+     }
+    ],
+    [
+     "title"
+    ],
+    [
+     "title"
+    ],
+    [
+     "content"
+    ],
+    [
+     "page.close"
+    ],
+    [
+     "context.close"
+    ]
+   ],
+   "sleeps": [
+    2
+   ],
+   "logs": []
+  },
+  {
+   "humanize": true,
+   "human_preset": "default",
+   "name": "content_fails_twice",
+   "operation": "render",
+   "url": "https://pt.example.org/",
+   "cookies": null,
+   "ua": null,
+   "proxy": null,
+   "timeout": 20,
+   "page": {
+    "start": "view",
+    "states": {
+     "view": {
+      "url": "https://pt.example.org/",
+      "html": "<html>ok</html>",
+      "title": "种子"
+     }
+    },
+    "fails": [
+     {
+      "on": "content",
+      "times": 2,
+      "error": "navigating"
+     }
+    ]
+   },
+   "result": "<html>ok</html>",
+   "captcha_requests": [],
+   "launches": [
+    {
+     "headless": false,
+     "proxy": null,
+     "user_agent": null,
+     "humanize": true,
+     "human_preset": "default"
+    }
+   ],
+   "calls": [
+    [
+     "new_page"
+    ],
+    [
+     "goto",
+     "https://pt.example.org/",
+     {
+      "wait_until": "load",
+      "timeout": 20000
+     }
+    ],
+    [
+     "title"
+    ],
+    [
+     "content"
+    ],
+    [
+     "content"
+    ],
+    [
+     "content"
+    ],
+    [
+     "page.close"
+    ],
+    [
+     "context.close"
+    ]
+   ],
+   "sleeps": [
+    2,
+    2
+   ],
+   "logs": []
+  },
+  {
+   "humanize": true,
+   "human_preset": "default",
+   "name": "content_fails",
+   "operation": "render",
+   "url": "https://pt.example.org/",
+   "cookies": null,
+   "ua": null,
+   "proxy": null,
+   "timeout": 20,
+   "page": {
+    "start": "view",
+    "states": {
+     "view": {
+      "url": "https://pt.example.org/",
+      "html": "<html>ok</html>",
+      "title": "种子"
+     }
+    },
+    "fails": [
+     {
+      "on": "content",
+      "error": "navigating"
+     }
+    ]
+   },
+   "result": null,
+   "captcha_requests": [],
+   "launches": [
+    {
+     "headless": false,
+     "proxy": null,
+     "user_agent": null,
+     "humanize": true,
+     "human_preset": "default"
+    }
+   ],
+   "calls": [
+    [
+     "new_page"
+    ],
+    [
+     "goto",
+     "https://pt.example.org/",
+     {
+      "wait_until": "load",
+      "timeout": 20000
+     }
+    ],
+    [
+     "title"
+    ],
+    [
+     "content"
+    ],
+    [
+     "content"
+    ],
+    [
+     "content"
+    ],
+    [
+     "content"
+    ],
+    [
+     "content"
+    ],
+    [
+     "page.close"
+    ],
+    [
+     "context.close"
+    ]
+   ],
+   "sleeps": [
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "logs": []
+  },
+  {
+   "humanize": true,
+   "human_preset": "default",
+   "name": "content_empty",
+   "operation": "render",
+   "url": "https://pt.example.org/",
+   "cookies": null,
+   "ua": null,
+   "proxy": null,
+   "timeout": 20,
+   "page": {
+    "start": "view",
+    "states": {
+     "view": {
+      "url": "https://pt.example.org/",
+      "html": "",
+      "title": "种子"
+     }
+    }
+   },
+   "result": "",
+   "captcha_requests": [],
+   "launches": [
+    {
+     "headless": false,
+     "proxy": null,
+     "user_agent": null,
+     "humanize": true,
+     "human_preset": "default"
+    }
+   ],
+   "calls": [
+    [
+     "new_page"
+    ],
+    [
+     "goto",
+     "https://pt.example.org/",
+     {
+      "wait_until": "load",
+      "timeout": 20000
+     }
+    ],
+    [
+     "title"
+    ],
+    [
+     "content"
+    ],
+    [
+     "content"
+    ],
+    [
+     "content"
+    ],
+    [
+     "content"
+    ],
+    [
+     "content"
+    ],
+    [
+     "page.close"
+    ],
+    [
+     "context.close"
+    ]
+   ],
+   "sleeps": [],
+   "logs": []
+  },
+  {
+   "humanize": true,
+   "human_preset": "default",
+   "name": "goto_fails",
+   "operation": "render",
+   "url": "https://pt.example.org/",
+   "cookies": null,
+   "ua": null,
+   "proxy": null,
+   "timeout": 20,
+   "page": {
+    "start": "view",
+    "states": {
+     "view": {
+      "url": "https://pt.example.org/",
+      "html": "<html>ok</html>",
+      "title": "种子"
+     }
+    },
+    "fails": [
+     {
+      "on": "goto",
+      "error": "net::ERR_FAILED"
+     }
+    ]
+   },
+   "result": null,
+   "captcha_requests": [],
+   "launches": [
+    {
+     "headless": false,
+     "proxy": null,
+     "user_agent": null,
+     "humanize": true,
+     "human_preset": "default"
+    }
+   ],
+   "calls": [
+    [
+     "new_page"
+    ],
+    [
+     "goto",
+     "https://pt.example.org/",
+     {
+      "wait_until": "load",
+      "timeout": 20000
+     }
+    ],
+    [
+     "page.close"
+    ],
+    [
+     "context.close"
+    ]
+   ],
+   "sleeps": [],
+   "logs": [
+    [
+     "error",
+     "获取网页源码失败: net::ERR_FAILED"
+    ]
+   ]
+  },
+  {
+   "humanize": true,
+   "human_preset": "default",
+   "name": "page_fails",
+   "operation": "render",
+   "url": "https://pt.example.org/",
+   "cookies": null,
+   "ua": null,
+   "proxy": null,
+   "timeout": 20,
+   "page": {
+    "start": "view",
+    "states": {
+     "view": {
+      "url": "https://pt.example.org/",
+      "html": "<html>ok</html>",
+      "title": "种子"
+     }
+    },
+    "fails": [
+     {
+      "on": "new_page",
+      "error": "closed"
+     }
+    ]
+   },
+   "result": null,
+   "captcha_requests": [],
+   "launches": [
+    {
+     "headless": false,
+     "proxy": null,
+     "user_agent": null,
+     "humanize": true,
+     "human_preset": "default"
+    }
+   ],
+   "calls": [
+    [
+     "new_page"
+    ],
+    [
+     "context.close"
+    ]
+   ],
+   "sleeps": [],
+   "logs": [
+    [
+     "error",
+     "获取网页源码失败: closed"
+    ]
+   ]
+  },
+  {
+   "humanize": true,
+   "human_preset": "default",
+   "name": "page_close_fails",
+   "operation": "render",
+   "url": "https://pt.example.org/",
+   "cookies": null,
+   "ua": null,
+   "proxy": null,
+   "timeout": 20,
+   "page": {
+    "start": "view",
+    "states": {
+     "view": {
+      "url": "https://pt.example.org/",
+      "html": "<html>ok</html>",
+      "title": "种子"
+     }
+    },
+    "fails": [
+     {
+      "on": "page.close",
+      "error": "stuck"
+     }
+    ]
+   },
+   "result": "<html>ok</html>",
+   "captcha_requests": [],
+   "launches": [
+    {
+     "headless": false,
+     "proxy": null,
+     "user_agent": null,
+     "humanize": true,
+     "human_preset": "default"
+    }
+   ],
+   "calls": [
+    [
+     "new_page"
+    ],
+    [
+     "goto",
+     "https://pt.example.org/",
+     {
+      "wait_until": "load",
+      "timeout": 20000
+     }
+    ],
+    [
+     "title"
+    ],
+    [
+     "content"
+    ],
+    [
+     "page.close"
+    ],
+    [
+     "context.close"
+    ]
+   ],
+   "sleeps": [],
+   "logs": [
+    [
+     "error",
+     "CloakBrowser初始化失败: stuck"
+    ]
+   ]
+  },
+  {
+   "humanize": true,
+   "human_preset": "default",
+   "name": "context_close_fails",
+   "operation": "render",
+   "url": "https://pt.example.org/",
+   "cookies": null,
+   "ua": null,
+   "proxy": null,
+   "timeout": 20,
+   "page": {
+    "start": "view",
+    "states": {
+     "view": {
+      "url": "https://pt.example.org/",
+      "html": "<html>ok</html>",
+      "title": "种子"
+     }
+    },
+    "fails": [
+     {
+      "on": "context.close",
+      "error": "stuck"
+     }
+    ]
+   },
+   "result": "<html>ok</html>",
+   "captcha_requests": [],
+   "launches": [
+    {
+     "headless": false,
+     "proxy": null,
+     "user_agent": null,
+     "humanize": true,
+     "human_preset": "default"
+    }
+   ],
+   "calls": [
+    [
+     "new_page"
+    ],
+    [
+     "goto",
+     "https://pt.example.org/",
+     {
+      "wait_until": "load",
+      "timeout": 20000
+     }
+    ],
+    [
+     "title"
+    ],
+    [
+     "content"
+    ],
+    [
+     "page.close"
+    ],
+    [
+     "context.close"
+    ]
+   ],
+   "sleeps": [],
+   "logs": [
+    [
+     "error",
+     "CloakBrowser初始化失败: stuck"
+    ]
+   ]
+  },
+  {
+   "humanize": true,
+   "human_preset": "default",
+   "name": "launch_fails",
+   "operation": "render",
+   "url": "https://pt.example.org/",
+   "cookies": null,
+   "ua": null,
+   "proxy": null,
+   "timeout": 20,
+   "page": {
+    "start": "view",
+    "states": {
+     "view": {
+      "url": "https://pt.example.org/",
+      "html": "<html>ok</html>",
+      "title": "种子"
+     }
+    },
+    "launch_error": "no display"
+   },
+   "result": null,
+   "captcha_requests": [],
+   "launches": [
+    {
+     "headless": false,
+     "proxy": null,
+     "user_agent": null,
+     "humanize": true,
+     "human_preset": "default"
+    }
+   ],
+   "calls": [],
+   "sleeps": [],
+   "logs": [
+    [
+     "error",
+     "获取网页源码失败: no display"
+    ]
+   ]
+  },
+  {
+   "humanize": false,
+   "human_preset": "careful",
+   "name": "not_humanized",
+   "operation": "render",
+   "url": "https://pt.example.org/",
+   "cookies": null,
+   "ua": null,
+   "proxy": null,
+   "timeout": 20,
+   "page": {
+    "start": "view",
+    "states": {
+     "view": {
+      "url": "https://pt.example.org/",
+      "html": "<html>ok</html>",
+      "title": "种子"
+     }
+    }
+   },
+   "result": "<html>ok</html>",
+   "captcha_requests": [],
+   "launches": [
+    {
+     "headless": false,
+     "proxy": null,
+     "user_agent": null,
+     "humanize": false,
+     "human_preset": "careful"
+    }
+   ],
+   "calls": [
+    [
+     "new_page"
+    ],
+    [
+     "goto",
+     "https://pt.example.org/",
+     {
+      "wait_until": "load",
+      "timeout": 20000
+     }
+    ],
+    [
+     "title"
+    ],
+    [
+     "content"
+    ],
+    [
+     "page.close"
+    ],
+    [
+     "context.close"
+    ]
+   ],
+   "sleeps": [],
+   "logs": []
+  },
+  {
+   "humanize": true,
+   "human_preset": "default",
+   "name": "login",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": null,
+   "timeout": 30,
+   "captchas": [],
+   "page": {
+    "start": "login",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"logout.php\">退出</a></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     }
+    ]
+   },
+   "operation": "login",
+   "proxy": null,
+   "result": [
+    "uid=7; pass=abc; ",
+    "Contract-Browser/1.0",
+    ""
+   ],
+   "captcha_requests": [],
+   "launches": [
+    {
+     "headless": false,
+     "proxy": null,
+     "user_agent": null,
+     "humanize": true,
+     "human_preset": "default"
+    }
+   ],
+   "calls": [
+    [
+     "new_page"
+    ],
+    [
+     "goto",
+     "https://pt.example.org/",
+     {
+      "wait_until": "domcontentloaded",
+      "timeout": 30000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "networkidle",
+     {
+      "timeout": 15000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_selector",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "fill",
+     "//input[@name=\"username\"]",
+     "member"
+    ],
+    [
+     "fill",
+     "//input[@name=\"password\"]",
+     "synthetic-pass"
+    ],
+    [
+     "query_selector",
+     "//input[@type=\"checkbox\"][contains(@name,\"remember\") or contains(@id,\"remember\")]"
+    ],
+    [
+     "query_selector",
+     "//*[@role=\"checkbox\"][contains(.,\"保持登录\") or contains(.,\"记住我\") or contains(.,\"自动登录\")]"
+    ],
+    [
+     "click",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "wait_for_load_state",
+     "networkidle",
+     {
+      "timeout": 30000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "evaluate",
+     "() => window.navigator.userAgent"
+    ],
+    [
+     "page.close"
+    ],
+    [
+     "context.close"
+    ]
+   ],
+   "sleeps": [],
+   "logs": []
+  },
+  {
+   "humanize": true,
+   "human_preset": "default",
+   "name": "login_proxy",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": null,
+   "timeout": 5,
+   "captchas": [],
+   "page": {
+    "start": "login",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"logout.php\">退出</a></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     }
+    ]
+   },
+   "operation": "login",
+   "proxy": {
+    "server": "http://proxy.test:3128"
+   },
+   "result": [
+    "uid=7; pass=abc; ",
+    "Contract-Browser/1.0",
+    ""
+   ],
+   "captcha_requests": [],
+   "launches": [
+    {
+     "headless": false,
+     "proxy": {
+      "server": "http://proxy.test:3128"
+     },
+     "user_agent": null,
+     "humanize": true,
+     "human_preset": "default"
+    }
+   ],
+   "calls": [
+    [
+     "new_page"
+    ],
+    [
+     "goto",
+     "https://pt.example.org/",
+     {
+      "wait_until": "domcontentloaded",
+      "timeout": 5000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "networkidle",
+     {
+      "timeout": 5000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_selector",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "fill",
+     "//input[@name=\"username\"]",
+     "member"
+    ],
+    [
+     "fill",
+     "//input[@name=\"password\"]",
+     "synthetic-pass"
+    ],
+    [
+     "query_selector",
+     "//input[@type=\"checkbox\"][contains(@name,\"remember\") or contains(@id,\"remember\")]"
+    ],
+    [
+     "query_selector",
+     "//*[@role=\"checkbox\"][contains(.,\"保持登录\") or contains(.,\"记住我\") or contains(.,\"自动登录\")]"
+    ],
+    [
+     "click",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "wait_for_load_state",
+     "networkidle",
+     {
+      "timeout": 30000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "evaluate",
+     "() => window.navigator.userAgent"
+    ],
+    [
+     "page.close"
+    ],
+    [
+     "context.close"
+    ]
+   ],
+   "sleeps": [],
+   "logs": []
+  },
+  {
+   "humanize": true,
+   "human_preset": "default",
+   "name": "login_never_idle",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": null,
+   "timeout": 30,
+   "captchas": [],
+   "page": {
+    "start": "login",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"logout.php\">退出</a></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     }
+    ],
+    "fails": [
+     {
+      "on": "wait_for_load_state",
+      "match": "networkidle",
+      "times": 1,
+      "error": "busy"
+     }
+    ]
+   },
+   "operation": "login",
+   "proxy": null,
+   "result": [
+    "uid=7; pass=abc; ",
+    "Contract-Browser/1.0",
+    ""
+   ],
+   "captcha_requests": [],
+   "launches": [
+    {
+     "headless": false,
+     "proxy": null,
+     "user_agent": null,
+     "humanize": true,
+     "human_preset": "default"
+    }
+   ],
+   "calls": [
+    [
+     "new_page"
+    ],
+    [
+     "goto",
+     "https://pt.example.org/",
+     {
+      "wait_until": "domcontentloaded",
+      "timeout": 30000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "networkidle",
+     {
+      "timeout": 15000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_selector",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "fill",
+     "//input[@name=\"username\"]",
+     "member"
+    ],
+    [
+     "fill",
+     "//input[@name=\"password\"]",
+     "synthetic-pass"
+    ],
+    [
+     "query_selector",
+     "//input[@type=\"checkbox\"][contains(@name,\"remember\") or contains(@id,\"remember\")]"
+    ],
+    [
+     "query_selector",
+     "//*[@role=\"checkbox\"][contains(.,\"保持登录\") or contains(.,\"记住我\") or contains(.,\"自动登录\")]"
+    ],
+    [
+     "click",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "wait_for_load_state",
+     "networkidle",
+     {
+      "timeout": 30000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "evaluate",
+     "() => window.navigator.userAgent"
+    ],
+    [
+     "page.close"
+    ],
+    [
+     "context.close"
+    ]
+   ],
+   "sleeps": [],
+   "logs": []
+  },
+  {
+   "humanize": true,
+   "human_preset": "default",
+   "name": "login_goto_fails",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": null,
+   "timeout": 30,
+   "captchas": [],
+   "page": {
+    "start": "login",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"logout.php\">退出</a></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     }
+    ],
+    "fails": [
+     {
+      "on": "goto",
+      "error": "net::ERR_FAILED"
+     }
+    ]
+   },
+   "operation": "login",
+   "proxy": null,
+   "result": null,
+   "captcha_requests": [],
+   "launches": [
+    {
+     "headless": false,
+     "proxy": null,
+     "user_agent": null,
+     "humanize": true,
+     "human_preset": "default"
+    }
+   ],
+   "calls": [
+    [
+     "new_page"
+    ],
+    [
+     "goto",
+     "https://pt.example.org/",
+     {
+      "wait_until": "domcontentloaded",
+      "timeout": 30000
+     }
+    ],
+    [
+     "page.close"
+    ],
+    [
+     "context.close"
+    ]
+   ],
+   "sleeps": [],
+   "logs": [
+    [
+     "error",
+     "网页操作失败: net::ERR_FAILED"
+    ]
+   ]
+  },
+  {
+   "humanize": true,
+   "human_preset": "default",
+   "name": "login_rejected",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": null,
+   "timeout": 30,
+   "captchas": [],
+   "page": {
+    "start": "login",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><div class=\"error\">密码错误</div><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     }
+    ]
+   },
+   "operation": "login",
+   "proxy": null,
+   "result": [
+    null,
+    null,
+    "登录失败：密码错误"
+   ],
+   "captcha_requests": [],
+   "launches": [
+    {
+     "headless": false,
+     "proxy": null,
+     "user_agent": null,
+     "humanize": true,
+     "human_preset": "default"
+    }
+   ],
+   "calls": [
+    [
+     "new_page"
+    ],
+    [
+     "goto",
+     "https://pt.example.org/",
+     {
+      "wait_until": "domcontentloaded",
+      "timeout": 30000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "networkidle",
+     {
+      "timeout": 15000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_selector",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "fill",
+     "//input[@name=\"username\"]",
+     "member"
+    ],
+    [
+     "fill",
+     "//input[@name=\"password\"]",
+     "synthetic-pass"
+    ],
+    [
+     "query_selector",
+     "//input[@type=\"checkbox\"][contains(@name,\"remember\") or contains(@id,\"remember\")]"
+    ],
+    [
+     "query_selector",
+     "//*[@role=\"checkbox\"][contains(.,\"保持登录\") or contains(.,\"记住我\") or contains(.,\"自动登录\")]"
+    ],
+    [
+     "click",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "wait_for_load_state",
+     "networkidle",
+     {
+      "timeout": 30000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "page.close"
+    ],
+    [
+     "context.close"
+    ]
+   ],
+   "sleeps": [],
+   "logs": []
+  },
+  {
+   "humanize": true,
+   "human_preset": "default",
+   "name": "login_close_fails",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": null,
+   "timeout": 30,
+   "captchas": [],
+   "page": {
+    "start": "login",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"logout.php\">退出</a></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     }
+    ],
+    "fails": [
+     {
+      "on": "context.close",
+      "error": "stuck"
+     }
+    ]
+   },
+   "operation": "login",
+   "proxy": null,
+   "result": [
+    "uid=7; pass=abc; ",
+    "Contract-Browser/1.0",
+    ""
+   ],
+   "captcha_requests": [],
+   "launches": [
+    {
+     "headless": false,
+     "proxy": null,
+     "user_agent": null,
+     "humanize": true,
+     "human_preset": "default"
+    }
+   ],
+   "calls": [
+    [
+     "new_page"
+    ],
+    [
+     "goto",
+     "https://pt.example.org/",
+     {
+      "wait_until": "domcontentloaded",
+      "timeout": 30000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "networkidle",
+     {
+      "timeout": 15000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_selector",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "fill",
+     "//input[@name=\"username\"]",
+     "member"
+    ],
+    [
+     "fill",
+     "//input[@name=\"password\"]",
+     "synthetic-pass"
+    ],
+    [
+     "query_selector",
+     "//input[@type=\"checkbox\"][contains(@name,\"remember\") or contains(@id,\"remember\")]"
+    ],
+    [
+     "query_selector",
+     "//*[@role=\"checkbox\"][contains(.,\"保持登录\") or contains(.,\"记住我\") or contains(.,\"自动登录\")]"
+    ],
+    [
+     "click",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "wait_for_load_state",
+     "networkidle",
+     {
+      "timeout": 30000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "evaluate",
+     "() => window.navigator.userAgent"
+    ],
+    [
+     "page.close"
+    ],
+    [
+     "context.close"
+    ]
+   ],
+   "sleeps": [],
+   "logs": [
+    [
+     "error",
+     "CloakBrowser初始化失败: stuck"
+    ]
+   ]
+  },
+  {
+   "humanize": true,
+   "human_preset": "default",
+   "name": "login_captcha",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": null,
+   "timeout": 30,
+   "captchas": [
+    "AB12"
+   ],
+   "page": {
+    "start": "login",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input name=\"imagestring\"><img alt=\"CAPTCHA\" src=\"image.php?x=1\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"logout.php\">退出</a></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     }
+    ],
+    "elements": [
+     {
+      "match": "imagestring"
+     }
+    ]
+   },
+   "operation": "login",
+   "proxy": null,
+   "result": [
+    "uid=7; pass=abc; ",
+    "Contract-Browser/1.0",
+    ""
+   ],
+   "captcha_requests": [
+    [
+     "https://pt.example.org/image.php?x=1",
+     "sid=anon; ",
+     "Contract-Browser/1.0"
+    ]
+   ],
+   "launches": [
+    {
+     "headless": false,
+     "proxy": null,
+     "user_agent": null,
+     "humanize": true,
+     "human_preset": "default"
+    }
+   ],
+   "calls": [
+    [
+     "new_page"
+    ],
+    [
+     "goto",
+     "https://pt.example.org/",
+     {
+      "wait_until": "domcontentloaded",
+      "timeout": 30000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "networkidle",
+     {
+      "timeout": 15000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_selector",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "fill",
+     "//input[@name=\"username\"]",
+     "member"
+    ],
+    [
+     "fill",
+     "//input[@name=\"password\"]",
+     "synthetic-pass"
+    ],
+    [
+     "query_selector",
+     "//input[@type=\"checkbox\"][contains(@name,\"remember\") or contains(@id,\"remember\")]"
+    ],
+    [
+     "query_selector",
+     "//*[@role=\"checkbox\"][contains(.,\"保持登录\") or contains(.,\"记住我\") or contains(.,\"自动登录\")]"
+    ],
+    [
+     "query_selector",
+     "//input[@name=\"imagestring\"]"
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "evaluate",
+     "() => window.navigator.userAgent"
+    ],
+    [
+     "fill",
+     "//input[@name=\"imagestring\"]",
+     "AB12"
+    ],
+    [
+     "click",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "wait_for_load_state",
+     "networkidle",
+     {
+      "timeout": 30000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "evaluate",
+     "() => window.navigator.userAgent"
+    ],
+    [
+     "page.close"
+    ],
+    [
+     "context.close"
+    ]
+   ],
+   "sleeps": [],
+   "logs": [
+    [
+     "info",
+     "验证码已完成识别，第 1/3 次尝试"
+    ]
+   ]
+  }
+ ],
+ "now": 1767225600
+}

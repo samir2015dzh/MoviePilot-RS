@@ -32,13 +32,13 @@ pub struct RenderRequest {
     pub timeout: u64,
 }
 
-/// 浏览器渲染端口（#70 实现）。
+/// 浏览器渲染端口（[`crate::browser::EmulatedBrowser`] 实现）。
 pub trait SiteBrowser: Send + Sync {
     /// 渲染页面并返回源码；打不开时为 `Ok(None)`，能力不可用时为 `Err(说明)`。
     fn render(&self, request: RenderRequest) -> BoxFuture<'_, Result<Option<String>, String>>;
 }
 
-/// #70 接入前的浏览器：一律不可用。
+/// 没有接入浏览器仿真时的浏览器：一律不可用。
 #[derive(Debug, Clone, Copy, Default)]
 pub struct UnavailableBrowser;
 

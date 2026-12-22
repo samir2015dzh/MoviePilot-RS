@@ -26,7 +26,7 @@ use crate::time::{normalize_datetime, now};
 use crate::value::{py_str, text_or_empty, truthy};
 
 const API_URL: &str = "https://api.piggo.me/v1/api";
-const TOKEN_REQUIRED: &str =
+pub(crate) const TOKEN_REQUIRED: &str =
     "请在猪猪网页端「实验室」生成长期存取令牌，并填入站点 API Key 或 Token";
 const INVALID_INTEGER: &str = "猪猪 API 整数字段无效";
 const INVALID_CATALOG: &str = "猪猪目录响应结构无效";
@@ -122,7 +122,7 @@ fn response_data(status: u16, payload: &Value, token: &str) -> Result<Map<String
 }
 
 /// 整数 ID、计数和字节字段：整数或十进制整数文本，不接受小数、布尔值与小于下限的值。
-fn integer(value: Option<&Value>, minimum: i64) -> Option<i64> {
+pub(crate) fn integer(value: Option<&Value>, minimum: i64) -> Option<i64> {
     let text = match value? {
         Value::String(s) => s.clone(),
         Value::Number(n) if !n.is_f64() => n.to_string(),
@@ -402,17 +402,17 @@ fn has_more_pages(data: &Map<String, Value>, requested: i64) -> Result<Option<bo
 }
 
 /// 一次访问用到的站点配置。
-struct Api {
-    context: ApiContext,
+pub(crate) struct Api {
+    pub context: ApiContext,
     name: String,
     site_url: String,
     url: String,
-    token: String,
+    pub token: String,
     rate: SiteRateConfig,
 }
 
 impl Api {
-    fn new(access: &SiteAccess, site: &Value) -> Self {
+    pub(crate) fn new(access: &SiteAccess, site: &Value) -> Self {
         let or = |key: &str, default: &str| {
             let value = text_or_empty(site.get(key));
             if value.is_empty() {
@@ -436,6 +436,46 @@ impl Api {
             },
             site_url,
         }
+    }
+
+    /// 申请额度后请求接口并校验响应。没有取得响应时外层为 `Err`，接口拒绝时内层为 `Err`；限流会让站点冷却。
+    pub(crate) async fn post(
+        &self,
+        access: &SiteAccess,
+        path: &str,
+        body: Value,
+    ) -> Result<Result<Map<String, Value>, SearchFailure>, SearchFailure> {
+        access
+            .wait_for_site(&self.rate)
+            .await
+            .map_err(SearchFailure::rate_limited)?;
+        let request = SiteRequest {
+            post: true,
+            body: SiteBody::Json(body),
+            ..self.context.request(
+                format!("{}/{path}", self.url),
+                &[
+                    ("Authorization", &format!("Bearer {}", self.token)),
+                    ("Accept", "application/json"),
+                    ("Content-Type", "application/json"),
+                    ("User-Agent", &self.context.ua),
+                ],
+            )
+        };
+        let response = common::send(access, request)
+            .await
+            .ok_or_else(|| SearchFailure::value_error("无法连接猪猪实验室 API"))?;
+        let payload = common::json_or_none(&response).unwrap_or(Value::Null);
+        Ok(
+            response_data(response.status, &payload, &self.token).map_err(|message| {
+                if is_rate_limited(&message) {
+                    access.defer_site(&self.rate, &message);
+                    SearchFailure::rate_limited(message)
+                } else {
+                    SearchFailure::value_error(message)
+                }
+            }),
+        )
     }
 
     /// 两段式下载配方：取种子时才签发地址；ID 或令牌缺失时为空。
@@ -616,36 +656,13 @@ impl Piggo {
         path: &str,
         body: Value,
     ) -> Result<Map<String, Value>, SearchFailure> {
-        access
-            .wait_for_site(&api.rate)
-            .await
-            .map_err(SearchFailure::rate_limited)?;
-        let request = SiteRequest {
-            post: true,
-            body: SiteBody::Json(body),
-            ..api.context.request(
-                format!("{}/{path}", api.url),
-                &[
-                    ("Authorization", &format!("Bearer {}", api.token)),
-                    ("Accept", "application/json"),
-                    ("Content-Type", "application/json"),
-                    ("User-Agent", &api.context.ua),
-                ],
-            )
-        };
-        let response = common::send(access, request)
-            .await
-            .ok_or_else(|| SearchFailure::value_error("无法连接猪猪实验室 API"))?;
-        let payload = common::json_or_none(&response).unwrap_or(Value::Null);
-        response_data(response.status, &payload, &api.token).map_err(|message| {
-            self.catalogs.remove(&Self::cache_key(api));
-            if is_rate_limited(&message) {
-                access.defer_site(&api.rate, &message);
-                SearchFailure::rate_limited(message)
-            } else {
-                SearchFailure::value_error(message)
+        match api.post(access, path, body).await? {
+            Ok(data) => Ok(data),
+            Err(failure) => {
+                self.catalogs.remove(&Self::cache_key(api));
+                Err(failure)
             }
-        })
+        }
     }
 
     async fn load_catalog(

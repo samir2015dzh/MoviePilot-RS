@@ -6,12 +6,12 @@
 
 pub mod colapt;
 pub(crate) mod common;
-mod fields;
+pub(crate) mod fields;
 pub mod fluxtorrent;
 pub mod haidan;
 pub mod hdarea;
 pub mod hddolby;
-mod keyed;
+pub(crate) mod keyed;
 pub mod milkie;
 pub mod mtorrent;
 pub mod piggo;

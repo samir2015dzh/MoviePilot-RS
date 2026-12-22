@@ -22,9 +22,9 @@ use tracing::{info, warn};
 /// 首次执行前的延迟（Python `next_run_time=now + 5 分钟`）。
 const FIRST_RUN_MINUTES: i64 = 5;
 /// 间隔上限（十年），避免极大的配置值溢出时间运算。
-const MAX_INTERVAL_MINUTES: i64 = 10 * 366 * 24 * 60;
+pub const MAX_INTERVAL_MINUTES: i64 = 10 * 366 * 24 * 60;
 /// 触发定时任务重建的配置键（Python `Scheduler.CONFIG_WATCH` 中本版已用到的部分）。
-const CONFIG_WATCH: [&str; 7] = [
+const CONFIG_WATCH: [&str; 8] = [
     "DEV",
     "TZ",
     "COOKIECLOUD_INTERVAL",
@@ -32,6 +32,7 @@ const CONFIG_WATCH: [&str; 7] = [
     "COOKIECLOUD_KEY",
     "COOKIECLOUD_PASSWORD",
     "COOKIECLOUD_ENABLE_LOCAL",
+    "SITEDATA_REFRESH_INTERVAL",
 ];
 /// 事件处理器标识（Python 按 `模块.类.方法` 登记）。
 const HANDLER_ID: &str = "app.scheduler.facade.Scheduler.handle_config_changed";

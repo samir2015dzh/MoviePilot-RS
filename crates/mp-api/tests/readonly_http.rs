@@ -615,6 +615,8 @@ fn sample_path(spec: &RouteSpec) -> String {
         "/transfer/name" => "?path=/downloads/Unknown.2001.mkv&filetype=file",
         "/transfer/name/preview" => "?title=Unknown.2001.mkv",
         // 未登记的任务 ID：定时服务不存在时同样返回成功（Python `Scheduler.start` 返回假后照常回成功）。
+        // 没有接入浏览器仿真：一律回失败说明，不启动浏览器。
+        "/site/cookie/{site_id}" => "?username=user&password=pass",
         "/system/runscheduler" | "/system/runscheduler2" => "?jobid=missing-job",
         _ => "",
     };

@@ -41,6 +41,8 @@ pub struct AccessSettings {
     pub proxy: Option<String>,
     /// 页面编码探测方式
     pub detect: DetectMode,
+    /// 是否读取站点消息（`SITE_MESSAGE`）
+    pub site_message: bool,
 }
 
 impl AccessSettings {
@@ -53,6 +55,7 @@ impl AccessSettings {
             normal_user_agent: mp_config::NORMAL_USER_AGENT.to_owned(),
             proxy: mp_http::proxy_from_settings(settings),
             detect: DetectMode::from_performance_flag(settings.encoding_detection_performance_mode),
+            site_message: settings.site_message,
         }
     }
 
