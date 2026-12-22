@@ -66,6 +66,7 @@ HOOKS = {
     "_normalize_legacy_note": "note",
     "_normalize_empty_strings": "empty_strings",
     "_normalize_legacy_media_source": "legacy_source",
+    "_normalize_category_compatibility": "category",
     "_validate_optional_media_identity": "identity",
     "_fill_completed_episode": "completed_episode",
 }
@@ -80,6 +81,10 @@ def _label(node: dict[str, Any]) -> str:
         return f"dict[{_label(node['k'])},{_label(node['v'])}]"
     if kind == "literal":
         return "literal[" + ",".join(repr(v) for v in node["v"]) + "]"
+    if kind == "nullable":
+        return f"nullable[{_label(node['s'])}]"
+    if kind == "union":
+        return "union[" + ",".join(choice["label"] for choice in node["s"]) + "]"
     return node["name"] if "name" in node else kind
 
 

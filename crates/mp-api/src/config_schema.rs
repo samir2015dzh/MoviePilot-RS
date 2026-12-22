@@ -1,5 +1,5 @@
 //! 设置值与请求体的 pydantic 校验（`contracts/config_write/schema.json`，用户与渠道授权的请求体见
-//! `contracts/user/schema.json`）。
+//! `contracts/user/schema.json`，媒体信息与外部整理登记说明见 `contracts/api_docs/schema.json`）。
 //!
 //! Python 版用 `TypeAdapter(spec.value_annotation)` 校验写入的系统配置，再按 `exclude_unset` 导出 JSON；请求体
 //! 由 `FastAPI` 按模型校验。这里解释从同一批注解导出的校验结构，得到规范化后的值或与 pydantic 相同的
@@ -29,6 +29,15 @@ fn user_document() -> &'static Value {
     DATA.get_or_init(|| {
         serde_json::from_str(include_str!("../../../contracts/user/schema.json"))
             .expect("contracts/user/schema.json 不是合法 JSON")
+    })
+}
+
+/// 媒体信息与外部整理登记说明（工单 #96）的模型。
+fn media_document() -> &'static Value {
+    static DATA: OnceLock<Value> = OnceLock::new();
+    DATA.get_or_init(|| {
+        serde_json::from_str(include_str!("../../../contracts/api_docs/schema.json"))
+            .expect("contracts/api_docs/schema.json 不是合法 JSON")
     })
 }
 
@@ -78,20 +87,41 @@ pub(crate) fn request(
             "model_attributes_type",
         )]));
     }
-    let node = [document(), user_document()]
+    match submodel(model, &value, &[json!("body")]) {
+        Ok(Some(fields)) => Ok(fields),
+        Ok(None) => Err(ApiError::internal(&format!("请求体模型 {model} 未登记"))),
+        Err(issues) => Err(ApiError::validation(issues)),
+    }
+}
+
+/// 校验请求体里 `location` 处的模型，返回显式提交的字段；模型未登记时为 `None`。
+pub(crate) fn submodel(
+    model: &str,
+    value: &Value,
+    location: &[Value],
+) -> Result<Option<Map<String, Value>>, Vec<ValidationIssue>> {
+    let node = [document(), user_document(), media_document()]
         .into_iter()
         .find_map(|document| document["requests"].get(model))
         .unwrap_or(&Value::Null);
-    match check(node, &value) {
-        Ok(Some(Value::Object(fields))) => Ok(fields),
-        Ok(_) => Err(ApiError::internal(&format!("请求体模型 {model} 未登记"))),
-        Err(mut issues) => {
-            for issue in &mut issues {
-                issue.location.insert(0, json!("body"));
-            }
-            Err(ApiError::validation(issues))
+    match check(node, value) {
+        Ok(Some(Value::Object(fields))) => Ok(Some(fields)),
+        Ok(_) => Ok(None),
+        Err(issues) => Err(body_issues(issues, location)),
+    }
+}
+
+/// 补上请求体里的位置。`FastAPI` 解析请求体时，非对象项的提示与直接校验模型不同。
+fn body_issues(mut issues: Vec<ValidationIssue>, location: &[Value]) -> Vec<ValidationIssue> {
+    for issue in &mut issues {
+        issue.location.splice(0..0, location.iter().cloned());
+        if issue.error_type == "model_type" {
+            issue.error_type = "model_attributes_type";
+            issue.message =
+                "Input should be a valid dictionary or object to extract fields from".into();
         }
     }
+    issues
 }
 
 /// 与某项系统配置（对象列表）同结构的请求体，返回各项显式提交的字段。
@@ -113,19 +143,7 @@ pub(crate) fn setting_body(
         Ok(_) => Err(ApiError::internal(&format!(
             "系统设置 {key} 没有登记校验结构"
         ))),
-        Err(mut issues) => {
-            for issue in &mut issues {
-                issue.location.insert(0, json!("body"));
-                // FastAPI 解析请求体时，非对象项的提示与直接校验模型不同。
-                if issue.error_type == "model_type" {
-                    issue.error_type = "model_attributes_type";
-                    issue.message =
-                        "Input should be a valid dictionary or object to extract fields from"
-                            .into();
-                }
-            }
-            Err(ApiError::validation(issues))
-        }
+        Err(issues) => Err(ApiError::validation(body_issues(issues, &[json!("body")]))),
     }
 }
 
@@ -450,11 +468,25 @@ impl Checker {
         };
         let mut out = Map::new();
         for (key, item) in object {
-            if let Some(item) = self.at(json!(key), &node["v"], item) {
-                out.insert(key.clone(), item);
+            let name = self.dict_key(&node["k"], key);
+            if let Some(item) = self.at(json!(key), &node["v"], item)
+                && let Some(name) = name
+            {
+                out.insert(name, item);
             }
         }
         Some(Value::Object(out))
+    }
+
+    /// 字典的键；只有整数键需要校验，规范化为十进制写法。
+    fn dict_key(&mut self, node: &Value, key: &str) -> Option<String> {
+        if node["t"] != "int" {
+            return Some(key.to_owned());
+        }
+        self.location.push(json!(key));
+        let out = self.at(json!("[key]"), node, &json!(key));
+        self.location.pop();
+        out.map(|number| number.to_string())
     }
 
     /// 智能模式：先按严格模式逐项尝试，再按宽松模式取首个成功的分支；都失败时列出各分支的问题。
@@ -630,6 +662,18 @@ fn before(hook: &str, value: &Value) -> Value {
                 })
                 .collect(),
         ),
+        // `MediaInfo._normalize_category_compatibility`：旧 `category` 归一为媒体库分类，两个字段保持相同。
+        ("category", Value::Object(object)) => {
+            let mut object = object.clone();
+            let library = object
+                .get("library_category")
+                .filter(|value| !value.is_null() && *value != "");
+            let library = library.or(object.get("category").filter(|value| py_truthy(value)));
+            let library = library.cloned().unwrap_or_else(|| json!(""));
+            object.insert("library_category".to_owned(), library.clone());
+            object.insert("category".to_owned(), library);
+            Value::Object(object)
+        }
         // `OptionalMediaIdentityMixin._normalize_legacy_media_source`：旧 `source` 键迁移为 `media_source`。
         ("legacy_source", Value::Object(object)) => {
             let source = object
@@ -736,6 +780,7 @@ mod tests {
                                     "note",
                                     "empty_strings",
                                     "legacy_source",
+                                    "category",
                                     "identity",
                                     "completed_episode"
                                 ]
@@ -754,6 +799,7 @@ mod tests {
         walk(&document()["settings"], &mut seen);
         walk(&document()["requests"], &mut seen);
         walk(&user_document()["requests"], &mut seen);
+        walk(&media_document()["requests"], &mut seen);
         assert!(seen > 100, "{seen}");
         assert_eq!(builtin_rules().len(), 35);
     }

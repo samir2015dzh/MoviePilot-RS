@@ -33,6 +33,7 @@ use mp_transfer::replan::TransferReplan;
 use serde_json::{Map, Value, json};
 use sqlx::PgPool;
 
+use crate::config_schema;
 use crate::extract::TokenAuth;
 use crate::query::{Param, expected_values};
 use crate::registry::{Ctx, Guard, Route, route};
@@ -539,12 +540,13 @@ fn transfer_history_id(object: &Map<String, Value>) -> Result<i64, ApiError> {
                 Some(_) => body.issue(field, "Input should be 'external'", "literal_error"),
             },
             "registration" => match body.get(field) {
-                None | Some(Value::Null | Value::Object(_)) => {}
-                Some(_) => body.issue(
-                    field,
-                    "Input should be a valid dictionary or instance of TransferRegistrationAudit",
-                    "model_type",
-                ),
+                None | Some(Value::Null) => {}
+                Some(value) => {
+                    let location = [json!("body"), json!(field)];
+                    let checked =
+                        config_schema::submodel("TransferRegistrationAudit", value, &location);
+                    body.issues.extend(checked.err().unwrap_or_default());
+                }
             },
             "media_source" => source = body.media_source(field, false),
             "transfer_settlement_revision" | "classification_policy_revision" | "retry_count" => {
