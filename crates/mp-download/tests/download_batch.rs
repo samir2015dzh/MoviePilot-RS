@@ -563,7 +563,7 @@ impl ExistenceSource for ScriptedExistence {
             self.events.lock().unwrap().push(json!([
                 "item",
                 query.server,
-                query.mtype,
+                query.mtype.as_deref().unwrap_or_default(),
                 query.title,
                 query.year,
                 query.media_source,

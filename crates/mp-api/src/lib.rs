@@ -60,6 +60,7 @@
 //! | `/download/` 等 8 个接口 | 见 [`routes::download`] | 下载任务管理（#52），经 [`AppState::downloader`] 的 `mp-download` 下载器运行时 |
 //! | `POST /download/`、`POST /download/add` | 用户 | 手动添加下载（#56，见 [`routes::download_submit`]），经 [`AppState::download_submitter`] 的 `mp-download` 单个下载提交链 |
 //! | `GET /transfer/ai-queue`、`POST /transfer/ai-queue/{history_id}/{claim,resolve}` | 管理 | 整理失败 AI 队列（#48，见 [`routes::transfer_ai_queue`]），经 `mp-transfer-followup` |
+//! | `/mediaserver/` 下 8 个接口 | 令牌 | 媒体服务器的媒体库、最新入库、继续观看、单集编号与媒体存在性（#76，见 [`routes::mediaserver`]），经 [`AppState::mediaserver`] 与 [`AppState::existence`] 的 `mp-library` |
 //! | `/torrent/cache*` 5 个接口 | 超管 | 种子缓存的查看、删除、清理、刷新与重新识别（#69，见 [`routes::torrent`]），经 [`AppState::torrents_chain`] 的 `mp-rss` |
 //! | `/cookiecloud/` 5 个操作（不带 `{API_V1_STR}` 前缀） | 本地服务已启用 | 浏览器扩展用的 `CookieCloud` 兼容服务（#66，见 [`routes::servcookie`]），响应不包装 |
 //! | 插件、订阅、站点与整理队列 | 见 [`routes::placeholder`] | 子系统未移植，返回“未配置”时的空结果 |
@@ -128,6 +129,7 @@ pub mod classification;
 pub mod download_submit;
 pub mod extract;
 pub mod json;
+pub mod mediaserver;
 pub mod proxy;
 pub mod query;
 pub mod recognize;
@@ -228,6 +230,7 @@ pub struct AppState {
     transfer_flow: Arc<OnceLock<Arc<mp_transfer_flow::TransferFlow>>>,
     downloader: Arc<tokio::sync::OnceCell<mp_download::DownloaderRuntime>>,
     download_submitter: Arc<tokio::sync::OnceCell<Arc<mp_download::submission::DownloadSubmitter>>>,
+    mediaserver: Arc<tokio::sync::OnceCell<mp_library::MediaServerRuntime>>,
     event_bus: Arc<OnceLock<mp_runtime::event::EventBus>>,
     site_catalog: Arc<OnceLock<Arc<dyn mp_site::SiteIndexerCatalog>>>,
     site_events: Arc<OnceLock<SiteEventSink>>,
@@ -264,6 +267,7 @@ impl AppState {
             transfer_flow: Arc::new(OnceLock::new()),
             downloader: Arc::new(tokio::sync::OnceCell::new()),
             download_submitter: Arc::new(tokio::sync::OnceCell::new()),
+            mediaserver: Arc::new(tokio::sync::OnceCell::new()),
             event_bus: Arc::new(OnceLock::new()),
             site_catalog: Arc::new(OnceLock::new()),
             site_events: Arc::new(OnceLock::new()),
@@ -614,6 +618,31 @@ impl AppState {
             })
             .await
             .cloned()
+    }
+
+    /// 注入媒体服务器运行时（只生效一次）；正式服务在启动时按系统配置 `MediaServers` 装配并随配置重载。
+    pub fn set_mediaserver(&self, runtime: mp_library::MediaServerRuntime) {
+        let _ = self.mediaserver.set(runtime);
+    }
+
+    /// 媒体服务器运行时。尚未注入时按当前系统配置装配一次；读取配置失败为 500。
+    pub async fn mediaserver(
+        &self,
+        service: &Arc<AuthService>,
+    ) -> Result<mp_library::MediaServerRuntime, ApiError> {
+        self.mediaserver
+            .get_or_try_init(|| mediaserver::assemble(service))
+            .await
+            .cloned()
+    }
+
+    /// 媒体存在性来源（媒体服务器、条目缓存与本地媒体库），缺集计算与存在性接口共用；目录、命名与分类配置取
+    /// 当前值，每次查询新建一份。
+    pub async fn existence(
+        &self,
+        service: &Arc<AuthService>,
+    ) -> Result<mp_library::LibraryExistence, ApiError> {
+        mediaserver::existence(self, service).await
     }
 
     /// 注入单个下载提交服务（只生效一次）；正式服务在启动时以 [`download_submit::compose`] 组合并接入事件总线，

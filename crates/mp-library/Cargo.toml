@@ -1,0 +1,37 @@
+[package]
+name = "mp-library"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+hex = "0.4.3"
+hmac = "0.13.0"
+indexmap = "2.14.2"
+jiff = "1.0.3"
+mp-core = { version = "0.1.0", path = "../mp-core" }
+mp-download = { version = "0.1.0", path = "../mp-download" }
+mp-downloader = { version = "0.1.0", path = "../mp-downloader" }
+mp-mediaserver = { version = "0.1.0", path = "../mp-mediaserver" }
+mp-meta = { version = "0.1.0", path = "../mp-meta" }
+mp-naming = { version = "0.1.0", path = "../mp-naming" }
+mp-recognize = { version = "0.1.0", path = "../mp-recognize" }
+mp-storage = { version = "0.1.0", path = "../mp-storage" }
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
+sha2 = "0.11.3"
+sqlx = { version = "0.9.1", default-features = false, features = ["postgres", "runtime-tokio"] }
+thiserror = "2.0.21"
+tokio = { version = "1.54.1", features = ["sync"] }
+tracing = "0.1.44"
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+axum = "0.8.9"
+mp-db = { version = "0.1.0", path = "../mp-db" }
+mp-runtime = { version = "0.1.0", path = "../mp-runtime" }
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "net", "sync"] }
