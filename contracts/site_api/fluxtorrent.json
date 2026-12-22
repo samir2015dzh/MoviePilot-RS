@@ -1,0 +1,3076 @@
+{
+ "meta": {
+  "generator": "scripts/export_site_api_contract.py",
+  "git": {
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {
+   "pydantic": "2.13.4",
+   "fastapi": "0.141.1",
+   "sqlalchemy": "2.0.52"
+  },
+  "hostname": "contract-host",
+  "items": 36
+ },
+ "scenarios": [
+  {
+   "kind": "search",
+   "name": "browse",
+   "site": {
+    "id": 1,
+    "name": "好学",
+    "domain": "https://pt.example.org/",
+    "parser": "FluxTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": " fxo_1 "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"message\": \"ok\", \"data\": {\"items\": [{\"id\": 11, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"added\": 1767225600, \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": \"1\", \"completed\": 9, \"promotion\": \"free\", \"promotion_name\": \" 免费 \", \"official\": true, \"category_newznab\": 2000, \"category_name\": \"电影\"}, \"x\", {\"id\": 12}, {\"id\": 13, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"added\": \"2026-01-02 03:04:05\", \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": \"1\", \"completed\": 9, \"promotion\": \"free\", \"promotion_name\": \" 免费 \", \"official\": true, \"category_newznab\": 2000, \"category_name\": \"电影\"}, {\"id\": 20, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"added\": 1767225600, \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": \"1\", \"completed\": 9, \"promotion\": \"x2free\", \"promotion_name\": null, \"official\": 1, \"category_newznab\": 2000, \"category_name\": \"电影\"}, {\"id\": 21, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"added\": 1767225600, \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": \"1\", \"completed\": 9, \"promotion\": \"half\", \"promotion_name\": null, \"official\": 1, \"category_newznab\": 2000, \"category_name\": \"电影\"}, {\"id\": 22, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"added\": 1767225600, \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": \"1\", \"completed\": 9, \"promotion\": \"x2half\", \"promotion_name\": null, \"official\": 1, \"category_newznab\": 2000, \"category_name\": \"电影\"}, {\"id\": 23, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"added\": 1767225600, \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": \"1\", \"completed\": 9, \"promotion\": \"x2\", \"promotion_name\": null, \"official\": 1, \"category_newznab\": 2000, \"category_name\": \"电影\"}, {\"id\": 24, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"added\": 1767225600, \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": \"1\", \"completed\": 9, \"promotion\": \" p30 \", \"promotion_name\": null, \"official\": 1, \"category_newznab\": 2000, \"category_name\": \"电影\"}, {\"id\": 25, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"added\": 1767225600, \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": \"1\", \"completed\": 9, \"promotion\": \"none\", \"promotion_name\": null, \"official\": 1, \"category_newznab\": 2000, \"category_name\": \"电影\"}, {\"id\": 26, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"added\": 1767225600, \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": \"1\", \"completed\": 9, \"promotion\": null, \"promotion_name\": null, \"official\": 1, \"category_newznab\": 2000, \"category_name\": \"电影\"}, {\"id\": 40, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"added\": 1767225600, \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": \"1\", \"completed\": 9, \"promotion\": \"free\", \"promotion_name\": \" 免费 \", \"official\": true, \"category_newznab\": 5070, \"category_name\": \"x\"}, {\"id\": 41, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"added\": 1767225600, \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": \"1\", \"completed\": 9, \"promotion\": \"free\", \"promotion_name\": \" 免费 \", \"official\": true, \"category_newznab\": 7020, \"category_name\": \"x\"}, {\"id\": 42, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"added\": 1767225600, \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": \"1\", \"completed\": 9, \"promotion\": \"free\", \"promotion_name\": \" 免费 \", \"official\": true, \"category_newznab\": 3000, \"category_name\": \"短剧\"}, {\"id\": 43, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"added\": 1767225600, \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": \"1\", \"completed\": 9, \"promotion\": \"free\", \"promotion_name\": \" 免费 \", \"official\": true, \"category_newznab\": null, \"category_name\": \"电子书\"}, {\"id\": 44, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"added\": 1767225600, \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": \"1\", \"completed\": 9, \"promotion\": \"free\", \"promotion_name\": \" 免费 \", \"official\": true, \"category_newznab\": null, \"category_name\": \" 高中 \"}, {\"id\": 45, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"added\": 1767225600, \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": \"1\", \"completed\": 9, \"promotion\": \"free\", \"promotion_name\": \" 免费 \", \"official\": true, \"category_newznab\": null, \"category_name\": null}, {\"id\": 46, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"added\": 1767225600, \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": \"1\", \"completed\": 9, \"promotion\": \"free\", \"promotion_name\": \" 免费 \", \"official\": true, \"category_newznab\": \"2000\", \"category_name\": \"软件\"}]}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "好学",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/v1/compat/nexusphp/download.php?id=11&apikey=fxo_1",
+       "page_url": "https://pt.example.org/torrent/11",
+       "size": 2147483648,
+       "seeders": 3,
+       "peers": 1,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [
+        "免费",
+        "官方"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "好学",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": null,
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/v1/compat/nexusphp/download.php?id=12&apikey=fxo_1",
+       "page_url": "https://pt.example.org/torrent/12",
+       "size": 0,
+       "seeders": 0,
+       "peers": 0,
+       "grabs": 0,
+       "pubdate": null,
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "好学",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/v1/compat/nexusphp/download.php?id=13&apikey=fxo_1",
+       "page_url": "https://pt.example.org/torrent/13",
+       "size": 2147483648,
+       "seeders": 3,
+       "peers": 1,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [
+        "免费",
+        "官方"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "好学",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/v1/compat/nexusphp/download.php?id=20&apikey=fxo_1",
+       "page_url": "https://pt.example.org/torrent/20",
+       "size": 2147483648,
+       "seeders": 3,
+       "peers": 1,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "2X免费"
+      },
+      {
+       "site": 1,
+       "site_name": "好学",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/v1/compat/nexusphp/download.php?id=21&apikey=fxo_1",
+       "page_url": "https://pt.example.org/torrent/21",
+       "size": 2147483648,
+       "seeders": 3,
+       "peers": 1,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "50%"
+      },
+      {
+       "site": 1,
+       "site_name": "好学",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/v1/compat/nexusphp/download.php?id=22&apikey=fxo_1",
+       "page_url": "https://pt.example.org/torrent/22",
+       "size": 2147483648,
+       "seeders": 3,
+       "peers": 1,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "2X 50%"
+      },
+      {
+       "site": 1,
+       "site_name": "好学",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/v1/compat/nexusphp/download.php?id=23&apikey=fxo_1",
+       "page_url": "https://pt.example.org/torrent/23",
+       "size": 2147483648,
+       "seeders": 3,
+       "peers": 1,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "2X"
+      },
+      {
+       "site": 1,
+       "site_name": "好学",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/v1/compat/nexusphp/download.php?id=24&apikey=fxo_1",
+       "page_url": "https://pt.example.org/torrent/24",
+       "size": 2147483648,
+       "seeders": 3,
+       "peers": 1,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.3,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "30%"
+      },
+      {
+       "site": 1,
+       "site_name": "好学",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/v1/compat/nexusphp/download.php?id=25&apikey=fxo_1",
+       "page_url": "https://pt.example.org/torrent/25",
+       "size": 2147483648,
+       "seeders": 3,
+       "peers": 1,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "好学",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/v1/compat/nexusphp/download.php?id=26&apikey=fxo_1",
+       "page_url": "https://pt.example.org/torrent/26",
+       "size": 2147483648,
+       "seeders": 3,
+       "peers": 1,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "好学",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/v1/compat/nexusphp/download.php?id=40&apikey=fxo_1",
+       "page_url": "https://pt.example.org/torrent/40",
+       "size": 2147483648,
+       "seeders": 3,
+       "peers": 1,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [
+        "免费",
+        "官方"
+       ],
+       "pri_order": 0,
+       "category": "电视剧",
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "好学",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/v1/compat/nexusphp/download.php?id=41&apikey=fxo_1",
+       "page_url": "https://pt.example.org/torrent/41",
+       "size": 2147483648,
+       "seeders": 3,
+       "peers": 1,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [
+        "免费",
+        "官方"
+       ],
+       "pri_order": 0,
+       "category": "系列",
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "好学",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/v1/compat/nexusphp/download.php?id=42&apikey=fxo_1",
+       "page_url": "https://pt.example.org/torrent/42",
+       "size": 2147483648,
+       "seeders": 3,
+       "peers": 1,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [
+        "免费",
+        "官方"
+       ],
+       "pri_order": 0,
+       "category": "电视剧",
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "好学",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/v1/compat/nexusphp/download.php?id=43&apikey=fxo_1",
+       "page_url": "https://pt.example.org/torrent/43",
+       "size": 2147483648,
+       "seeders": 3,
+       "peers": 1,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [
+        "免费",
+        "官方"
+       ],
+       "pri_order": 0,
+       "category": "系列",
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "好学",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/v1/compat/nexusphp/download.php?id=44&apikey=fxo_1",
+       "page_url": "https://pt.example.org/torrent/44",
+       "size": 2147483648,
+       "seeders": 3,
+       "peers": 1,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [
+        "免费",
+        "官方"
+       ],
+       "pri_order": 0,
+       "category": "高中",
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "好学",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/v1/compat/nexusphp/download.php?id=45&apikey=fxo_1",
+       "page_url": "https://pt.example.org/torrent/45",
+       "size": 2147483648,
+       "seeders": 3,
+       "peers": 1,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [
+        "免费",
+        "官方"
+       ],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "好学",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/v1/compat/nexusphp/download.php?id=46&apikey=fxo_1",
+       "page_url": "https://pt.example.org/torrent/46",
+       "size": 2147483648,
+       "seeders": 3,
+       "peers": 1,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [
+        "免费",
+        "官方"
+       ],
+       "pri_order": 0,
+       "category": "软件",
+       "volume_factor": "免费"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 17,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/compat/nexusphp/torrents.json",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "pagesize",
+       "50"
+      ]
+     ],
+     "headers": {
+      "authorization": "Token fxo_1",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 30,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "keyword",
+   "site": {
+    "id": 1,
+    "name": "好学",
+    "domain": "https://pt.example.org/",
+    "parser": "FluxTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 1,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": " fxo_1 ",
+    "timeout": 5
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"message\": \"ok\", \"data\": {\"items\": []}}"
+    }
+   ],
+   "calls": [
+    {
+     "keyword": "a b",
+     "page": 2,
+     "mtype": "tv",
+     "cat": "1"
+    }
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/compat/nexusphp/torrents.json",
+     "params": [
+      [
+       "page",
+       "3"
+      ],
+      [
+       "pagesize",
+       "50"
+      ],
+      [
+       "keyword",
+       "a b"
+      ]
+     ],
+     "headers": {
+      "authorization": "Token fxo_1",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": "http://proxy.test:3128",
+     "timeout": 5,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "default_ua",
+   "site": {
+    "id": 1,
+    "name": "好学",
+    "domain": "https://pt.example.org/",
+    "parser": "FluxTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": null,
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": " fxo_1 "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"message\": \"ok\", \"data\": {\"items\": [{\"id\": 11, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"added\": 1767225600, \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": \"1\", \"completed\": 9, \"promotion\": \"free\", \"promotion_name\": \" 免费 \", \"official\": true, \"category_newznab\": 2000, \"category_name\": \"电影\"}]}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "好学",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "Contract-Site-UA/1.0",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/v1/compat/nexusphp/download.php?id=11&apikey=fxo_1",
+       "page_url": "https://pt.example.org/torrent/11",
+       "size": 2147483648,
+       "seeders": 3,
+       "peers": 1,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [
+        "免费",
+        "官方"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "免费"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 1,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/compat/nexusphp/torrents.json",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "pagesize",
+       "50"
+      ]
+     ],
+     "headers": {
+      "authorization": "Token fxo_1",
+      "accept": "application/json",
+      "user-agent": "Contract-Site-UA/1.0"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 30,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "url",
+   "site": {
+    "id": 1,
+    "name": "好学",
+    "domain": "x",
+    "parser": "FluxTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": " fxo_1 ",
+    "url": "flux.example.net/"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"message\": \"ok\", \"data\": {\"items\": [{\"id\": 11, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"added\": 1767225600, \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": \"1\", \"completed\": 9, \"promotion\": \"free\", \"promotion_name\": \" 免费 \", \"official\": true, \"category_newznab\": 2000, \"category_name\": \"电影\"}]}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "好学",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://flux.example.net/api/v1/compat/nexusphp/download.php?id=11&apikey=fxo_1",
+       "page_url": "https://flux.example.net/torrent/11",
+       "size": 2147483648,
+       "seeders": 3,
+       "peers": 1,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [
+        "免费",
+        "官方"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "免费"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 1,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://flux.example.net/api/v1/compat/nexusphp/torrents.json",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "pagesize",
+       "50"
+      ]
+     ],
+     "headers": {
+      "authorization": "Token fxo_1",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 30,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "x",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "token",
+   "site": {
+    "id": 1,
+    "name": "好学",
+    "domain": "https://pt.example.org/",
+    "parser": "FluxTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": null,
+    "token": "fxo_2"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"message\": \"ok\", \"data\": {\"items\": []}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/compat/nexusphp/torrents.json",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "pagesize",
+       "50"
+      ]
+     ],
+     "headers": {
+      "authorization": "Token fxo_2",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 30,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "no_token",
+   "site": {
+    "id": 1,
+    "name": "好学",
+    "domain": "https://pt.example.org/",
+    "parser": "FluxTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": " "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"message\": \"ok\", \"data\": {\"items\": [{\"id\": 11, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"added\": 1767225600, \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": \"1\", \"completed\": 9, \"promotion\": \"free\", \"promotion_name\": \" 免费 \", \"official\": true, \"category_newznab\": 2000, \"category_name\": \"电影\"}, \"x\", {\"id\": 12}, {\"id\": 13, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"added\": \"2026-01-02 03:04:05\", \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": \"1\", \"completed\": 9, \"promotion\": \"free\", \"promotion_name\": \" 免费 \", \"official\": true, \"category_newznab\": 2000, \"category_name\": \"电影\"}, {\"id\": 20, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"added\": 1767225600, \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": \"1\", \"completed\": 9, \"promotion\": \"x2free\", \"promotion_name\": null, \"official\": 1, \"category_newznab\": 2000, \"category_name\": \"电影\"}, {\"id\": 21, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"added\": 1767225600, \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": \"1\", \"completed\": 9, \"promotion\": \"half\", \"promotion_name\": null, \"official\": 1, \"category_newznab\": 2000, \"category_name\": \"电影\"}, {\"id\": 22, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"added\": 1767225600, \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": \"1\", \"completed\": 9, \"promotion\": \"x2half\", \"promotion_name\": null, \"official\": 1, \"category_newznab\": 2000, \"category_name\": \"电影\"}, {\"id\": 23, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"added\": 1767225600, \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": \"1\", \"completed\": 9, \"promotion\": \"x2\", \"promotion_name\": null, \"official\": 1, \"category_newznab\": 2000, \"category_name\": \"电影\"}, {\"id\": 24, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"added\": 1767225600, \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": \"1\", \"completed\": 9, \"promotion\": \" p30 \", \"promotion_name\": null, \"official\": 1, \"category_newznab\": 2000, \"category_name\": \"电影\"}, {\"id\": 25, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"added\": 1767225600, \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": \"1\", \"completed\": 9, \"promotion\": \"none\", \"promotion_name\": null, \"official\": 1, \"category_newznab\": 2000, \"category_name\": \"电影\"}, {\"id\": 26, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"added\": 1767225600, \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": \"1\", \"completed\": 9, \"promotion\": null, \"promotion_name\": null, \"official\": 1, \"category_newznab\": 2000, \"category_name\": \"电影\"}, {\"id\": 40, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"added\": 1767225600, \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": \"1\", \"completed\": 9, \"promotion\": \"free\", \"promotion_name\": \" 免费 \", \"official\": true, \"category_newznab\": 5070, \"category_name\": \"x\"}, {\"id\": 41, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"added\": 1767225600, \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": \"1\", \"completed\": 9, \"promotion\": \"free\", \"promotion_name\": \" 免费 \", \"official\": true, \"category_newznab\": 7020, \"category_name\": \"x\"}, {\"id\": 42, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"added\": 1767225600, \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": \"1\", \"completed\": 9, \"promotion\": \"free\", \"promotion_name\": \" 免费 \", \"official\": true, \"category_newznab\": 3000, \"category_name\": \"短剧\"}, {\"id\": 43, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"added\": 1767225600, \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": \"1\", \"completed\": 9, \"promotion\": \"free\", \"promotion_name\": \" 免费 \", \"official\": true, \"category_newznab\": null, \"category_name\": \"电子书\"}, {\"id\": 44, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"added\": 1767225600, \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": \"1\", \"completed\": 9, \"promotion\": \"free\", \"promotion_name\": \" 免费 \", \"official\": true, \"category_newznab\": null, \"category_name\": \" 高中 \"}, {\"id\": 45, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"added\": 1767225600, \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": \"1\", \"completed\": 9, \"promotion\": \"free\", \"promotion_name\": \" 免费 \", \"official\": true, \"category_newznab\": null, \"category_name\": null}, {\"id\": 46, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"added\": 1767225600, \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": \"1\", \"completed\": 9, \"promotion\": \"free\", \"promotion_name\": \" 免费 \", \"official\": true, \"category_newznab\": \"2000\", \"category_name\": \"软件\"}]}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "null_items",
+   "site": {
+    "id": 1,
+    "name": "好学",
+    "domain": "https://pt.example.org/",
+    "parser": "FluxTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": " fxo_1 "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"data\": {}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/compat/nexusphp/torrents.json",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "pagesize",
+       "50"
+      ]
+     ],
+     "headers": {
+      "authorization": "Token fxo_1",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 30,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "null_data",
+   "site": {
+    "id": 1,
+    "name": "好学",
+    "domain": "https://pt.example.org/",
+    "parser": "FluxTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": " fxo_1 "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"data\": null}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/compat/nexusphp/torrents.json",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "pagesize",
+       "50"
+      ]
+     ],
+     "headers": {
+      "authorization": "Token fxo_1",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 30,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "bad_size",
+   "site": {
+    "id": 1,
+    "name": "好学",
+    "domain": "https://pt.example.org/",
+    "parser": "FluxTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": " fxo_1 "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"message\": \"ok\", \"data\": {\"items\": [{\"id\": 11, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"added\": 1767225600, \"size\": \"x\", \"seeders\": 3, \"leechers\": \"1\", \"completed\": 9, \"promotion\": \"free\", \"promotion_name\": \" 免费 \", \"official\": true, \"category_newznab\": 2000, \"category_name\": \"电影\"}]}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "invalid literal for int() with base 10: 'x'",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/compat/nexusphp/torrents.json",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "pagesize",
+       "50"
+      ]
+     ],
+     "headers": {
+      "authorization": "Token fxo_1",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 30,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "business",
+   "site": {
+    "id": 1,
+    "name": "好学",
+    "domain": "https://pt.example.org/",
+    "parser": "FluxTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": " fxo_1 "
+   },
+   "replies": [
+    {
+     "status": 401,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 401, \"message\": \"未认证\"}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/compat/nexusphp/torrents.json",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "pagesize",
+       "50"
+      ]
+     ],
+     "headers": {
+      "authorization": "Token fxo_1",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 30,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "text_code",
+   "site": {
+    "id": 1,
+    "name": "好学",
+    "domain": "https://pt.example.org/",
+    "parser": "FluxTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": " fxo_1 "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": \"0\", \"data\": {}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/compat/nexusphp/torrents.json",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "pagesize",
+       "50"
+      ]
+     ],
+     "headers": {
+      "authorization": "Token fxo_1",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 30,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "no_code",
+   "site": {
+    "id": 1,
+    "name": "好学",
+    "domain": "https://pt.example.org/",
+    "parser": "FluxTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": " fxo_1 "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"data\": {}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/compat/nexusphp/torrents.json",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "pagesize",
+       "50"
+      ]
+     ],
+     "headers": {
+      "authorization": "Token fxo_1",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 30,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "not_json",
+   "site": {
+    "id": 1,
+    "name": "好学",
+    "domain": "https://pt.example.org/",
+    "parser": "FluxTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": " fxo_1 "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "x"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/compat/nexusphp/torrents.json",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "pagesize",
+       "50"
+      ]
+     ],
+     "headers": {
+      "authorization": "Token fxo_1",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 30,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "list_body",
+   "site": {
+    "id": 1,
+    "name": "好学",
+    "domain": "https://pt.example.org/",
+    "parser": "FluxTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": " fxo_1 "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "[]"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/compat/nexusphp/torrents.json",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "pagesize",
+       "50"
+      ]
+     ],
+     "headers": {
+      "authorization": "Token fxo_1",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 30,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "no_response",
+   "site": {
+    "id": 1,
+    "name": "好学",
+    "domain": "https://pt.example.org/",
+    "parser": "FluxTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": " fxo_1 "
+   },
+   "replies": [
+    {
+     "fail": true
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/compat/nexusphp/torrents.json",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "pagesize",
+       "50"
+      ]
+     ],
+     "headers": {
+      "authorization": "Token fxo_1",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 30,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "retry",
+   "site": {
+    "id": 1,
+    "name": "好学",
+    "domain": "https://pt.example.org/",
+    "parser": "FluxTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": " fxo_1 "
+   },
+   "replies": [
+    {
+     "status": 503,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "busy"
+    },
+    {
+     "status": 503,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "busy"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"message\": \"ok\", \"data\": {\"items\": [{\"id\": 11, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"added\": 1767225600, \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": \"1\", \"completed\": 9, \"promotion\": \"free\", \"promotion_name\": \" 免费 \", \"official\": true, \"category_newznab\": 2000, \"category_name\": \"电影\"}]}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "好学",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/v1/compat/nexusphp/download.php?id=11&apikey=fxo_1",
+       "page_url": "https://pt.example.org/torrent/11",
+       "size": 2147483648,
+       "seeders": 3,
+       "peers": 1,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [
+        "免费",
+        "官方"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "免费"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 1,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/compat/nexusphp/torrents.json",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "pagesize",
+       "50"
+      ]
+     ],
+     "headers": {
+      "authorization": "Token fxo_1",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 30,
+     "body": null,
+     "redirects": false
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/compat/nexusphp/torrents.json",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "pagesize",
+       "50"
+      ]
+     ],
+     "headers": {
+      "authorization": "Token fxo_1",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 30,
+     "body": null,
+     "redirects": false
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/compat/nexusphp/torrents.json",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "pagesize",
+       "50"
+      ]
+     ],
+     "headers": {
+      "authorization": "Token fxo_1",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 30,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [
+    3,
+    6
+   ],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "retry_failed",
+   "site": {
+    "id": 1,
+    "name": "好学",
+    "domain": "https://pt.example.org/",
+    "parser": "FluxTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": " fxo_1 "
+   },
+   "replies": [
+    {
+     "status": 503,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "busy"
+    },
+    {
+     "status": 503,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "busy"
+    },
+    {
+     "status": 503,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "busy"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/compat/nexusphp/torrents.json",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "pagesize",
+       "50"
+      ]
+     ],
+     "headers": {
+      "authorization": "Token fxo_1",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 30,
+     "body": null,
+     "redirects": false
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/compat/nexusphp/torrents.json",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "pagesize",
+       "50"
+      ]
+     ],
+     "headers": {
+      "authorization": "Token fxo_1",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 30,
+     "body": null,
+     "redirects": false
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/compat/nexusphp/torrents.json",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "pagesize",
+       "50"
+      ]
+     ],
+     "headers": {
+      "authorization": "Token fxo_1",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 30,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [
+    3,
+    6
+   ],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "retry_no_response",
+   "site": {
+    "id": 1,
+    "name": "好学",
+    "domain": "https://pt.example.org/",
+    "parser": "FluxTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": " fxo_1 "
+   },
+   "replies": [
+    {
+     "status": 503,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "busy"
+    },
+    {
+     "fail": true
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/compat/nexusphp/torrents.json",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "pagesize",
+       "50"
+      ]
+     ],
+     "headers": {
+      "authorization": "Token fxo_1",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 30,
+     "body": null,
+     "redirects": false
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/compat/nexusphp/torrents.json",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "pagesize",
+       "50"
+      ]
+     ],
+     "headers": {
+      "authorization": "Token fxo_1",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 30,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [
+    3
+   ],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "own_limit",
+   "site": {
+    "id": 1,
+    "name": "好学",
+    "domain": "https://pt.example.org/",
+    "parser": "FluxTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": " fxo_1 ",
+    "limit_interval": 600,
+    "limit_count": 1
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"message\": \"ok\", \"data\": {\"items\": []}}"
+    }
+   ],
+   "calls": [
+    {},
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 0,
+     "has_more": null
+    },
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "rate_limited",
+     "error": "站点限流：站点设置的访问间隔或次数未到，还需等待 600 秒（约 <HH:MM> 后可再访问）",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/compat/nexusphp/torrents.json",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "pagesize",
+       "50"
+      ]
+     ],
+     "headers": {
+      "authorization": "Token fxo_1",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 30,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "retry_own_limit",
+   "site": {
+    "id": 1,
+    "name": "好学",
+    "domain": "https://pt.example.org/",
+    "parser": "FluxTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": " fxo_1 ",
+    "limit_interval": 600,
+    "limit_count": 1
+   },
+   "replies": [
+    {
+     "status": 503,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "busy"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"message\": \"ok\", \"data\": {\"items\": []}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "rate_limited",
+     "error": "站点限流：站点设置的访问间隔或次数未到，还需等待 600 秒（约 <HH:MM> 后可再访问）",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/compat/nexusphp/torrents.json",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "pagesize",
+       "50"
+      ]
+     ],
+     "headers": {
+      "authorization": "Token fxo_1",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 30,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [
+    3
+   ],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "page_size",
+   "name": "page_size",
+   "site": {
+    "id": 1,
+    "name": "好学",
+    "domain": "https://pt.example.org/",
+    "parser": "FluxTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": " fxo_1 "
+   },
+   "calls": [
+    {
+     "keyword": null
+    },
+    {
+     "keyword": "x"
+    }
+   ],
+   "results": [
+    50,
+    50
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "ok",
+   "site": {
+    "id": 1,
+    "name": "好学",
+    "domain": "https://pt.example.org/",
+    "parser": "FluxTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": " fxo_1 "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"data\": {\"id\": 1}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      true,
+      "连接成功"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/compat/nexusphp/user.json",
+     "params": [],
+     "headers": {
+      "authorization": "Token fxo_1",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 30,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "proxy",
+   "site": {
+    "id": 1,
+    "name": "好学",
+    "domain": "https://pt.example.org/",
+    "parser": "FluxTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": null,
+    "proxy": 1,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": " fxo_1 "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"data\": {\"id\": 1}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      true,
+      "连接成功"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/compat/nexusphp/user.json",
+     "params": [],
+     "headers": {
+      "authorization": "Token fxo_1",
+      "accept": "application/json",
+      "user-agent": "Contract-Site-UA/1.0"
+     },
+     "cookies": {},
+     "proxy": "http://proxy.test:3128",
+     "timeout": 30,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "retry",
+   "site": {
+    "id": 1,
+    "name": "好学",
+    "domain": "https://pt.example.org/",
+    "parser": "FluxTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": " fxo_1 "
+   },
+   "replies": [
+    {
+     "status": 503,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "busy"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"data\": {\"id\": 1}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      true,
+      "连接成功"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/compat/nexusphp/user.json",
+     "params": [],
+     "headers": {
+      "authorization": "Token fxo_1",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 30,
+     "body": null,
+     "redirects": false
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/compat/nexusphp/user.json",
+     "params": [],
+     "headers": {
+      "authorization": "Token fxo_1",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 30,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [
+    3
+   ],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "no_token",
+   "site": {
+    "id": 1,
+    "name": "好学",
+    "domain": "https://pt.example.org/",
+    "parser": "FluxTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": null
+   },
+   "replies": [],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      false,
+      "未配置开放 API Token（fxo_ 开头）"
+     ]
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "business",
+   "site": {
+    "id": 1,
+    "name": "好学",
+    "domain": "https://pt.example.org/",
+    "parser": "FluxTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": " fxo_1 "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 1, \"message\": \"失效\"}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      false,
+      "失效"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/compat/nexusphp/user.json",
+     "params": [],
+     "headers": {
+      "authorization": "Token fxo_1",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 30,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "no_message",
+   "site": {
+    "id": 1,
+    "name": "好学",
+    "domain": "https://pt.example.org/",
+    "parser": "FluxTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": " fxo_1 "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 1}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      false,
+      "开放 API Token 无效或已过期"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/compat/nexusphp/user.json",
+     "params": [],
+     "headers": {
+      "authorization": "Token fxo_1",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 30,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "no_data",
+   "site": {
+    "id": 1,
+    "name": "好学",
+    "domain": "https://pt.example.org/",
+    "parser": "FluxTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": " fxo_1 "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      false,
+      "开放 API Token 无效或已过期"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/compat/nexusphp/user.json",
+     "params": [],
+     "headers": {
+      "authorization": "Token fxo_1",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 30,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "http_401",
+   "site": {
+    "id": 1,
+    "name": "好学",
+    "domain": "https://pt.example.org/",
+    "parser": "FluxTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": " fxo_1 "
+   },
+   "replies": [
+    {
+     "status": 401,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"message\": \"未认证\"}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      false,
+      "开放 API Token 无效：未认证（HTTP 401）"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/compat/nexusphp/user.json",
+     "params": [],
+     "headers": {
+      "authorization": "Token fxo_1",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 30,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "http_404",
+   "site": {
+    "id": 1,
+    "name": "好学",
+    "domain": "https://pt.example.org/",
+    "parser": "FluxTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": " fxo_1 "
+   },
+   "replies": [
+    {
+     "status": 404,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "x"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      false,
+      "错误：404 Not Found"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/compat/nexusphp/user.json",
+     "params": [],
+     "headers": {
+      "authorization": "Token fxo_1",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 30,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "not_json",
+   "site": {
+    "id": 1,
+    "name": "好学",
+    "domain": "https://pt.example.org/",
+    "parser": "FluxTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": " fxo_1 "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "x"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      false,
+      "站点未返回 FluxTorrent 兼容层响应"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/compat/nexusphp/user.json",
+     "params": [],
+     "headers": {
+      "authorization": "Token fxo_1",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 30,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "list_body",
+   "site": {
+    "id": 1,
+    "name": "好学",
+    "domain": "https://pt.example.org/",
+    "parser": "FluxTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": " fxo_1 "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "[]"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      false,
+      "站点未返回 FluxTorrent 兼容层响应"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/compat/nexusphp/user.json",
+     "params": [],
+     "headers": {
+      "authorization": "Token fxo_1",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 30,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "no_response",
+   "site": {
+    "id": 1,
+    "name": "好学",
+    "domain": "https://pt.example.org/",
+    "parser": "FluxTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": " fxo_1 "
+   },
+   "replies": [
+    {
+     "fail": true
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      false,
+      "无法连接 FluxTorrent 兼容层接口"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/compat/nexusphp/user.json",
+     "params": [],
+     "headers": {
+      "authorization": "Token fxo_1",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 30,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "own_limit",
+   "site": {
+    "id": 1,
+    "name": "好学",
+    "domain": "https://pt.example.org/",
+    "parser": "FluxTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": " fxo_1 ",
+    "limit_interval": 600,
+    "limit_count": 1
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"data\": {\"id\": 1}}"
+    }
+   ],
+   "calls": [
+    {},
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      true,
+      "连接成功"
+     ]
+    },
+    {
+     "error": "站点限流：站点设置的访问间隔或次数未到，还需等待 600 秒（约 <HH:MM> 后可再访问）"
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/compat/nexusphp/user.json",
+     "params": [],
+     "headers": {
+      "authorization": "Token fxo_1",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 30,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "restore",
+   "name": "restore",
+   "site": {
+    "id": 1,
+    "name": "好学",
+    "domain": "https://pt.example.org/",
+    "parser": "FluxTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": " fxo_1 "
+   },
+   "calls": [
+    {
+     "page_url": "https://pt.example.org/torrent/11",
+     "enclosure": "https://pt.example.org/x"
+    }
+   ],
+   "results": [
+    {
+     "value": "https://pt.example.org/x"
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "restore",
+   "name": "restore_default_ua",
+   "site": {
+    "id": 1,
+    "name": "好学",
+    "domain": "https://pt.example.org/",
+    "parser": "FluxTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": null,
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": " fxo_1 "
+   },
+   "calls": [
+    {
+     "page_url": "https://pt.example.org/torrent/11",
+     "enclosure": "https://pt.example.org/x"
+    }
+   ],
+   "results": [
+    {
+     "value": "https://pt.example.org/x"
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": []
+  }
+ ],
+ "site_user_agent": "Contract-Site-UA/1.0",
+ "user_agent": "MoviePilot/3.3.0 (Linux 6.18.44-fc-v3140; x86_64)",
+ "normal_user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36",
+ "proxy": "http://proxy.test:3128",
+ "timezone": "Asia/Shanghai"
+}

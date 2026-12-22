@@ -1,7 +1,7 @@
 //! 专站爬虫注册表（Python `SPIDER_PARSER_CLASSES` 与各域名、协议绑定表）。
 //!
-//! 每个专站爬虫实现 [`SiteAdapter`]，用资源包声明的解析器名称登记到 [`AdapterRegistry`]。默认登记 `HDWing`；
-//! 其余名称（[`PARSER_NAMES`]）由 #64、#65 实现后登记。未登记时：搜索明确失败，连接测试返回“站点适配器未提供连接
+//! 每个专站爬虫实现 [`SiteAdapter`]，用资源包声明的解析器名称登记到 [`AdapterRegistry`]。默认登记 `HDWing`
+//! 与 [`spider`] 中的 API 型爬虫，覆盖 [`PARSER_NAMES`] 的全部名称。未登记时：搜索明确失败，连接测试返回“站点适配器未提供连接
 //! 检测能力”，换票返回“站点换票响应解析器不可用”。
 
 use std::collections::HashMap;
@@ -15,7 +15,8 @@ use mp_torrent::transport::BoxFuture;
 use serde_json::{Map, Value};
 
 use crate::http::{SiteBody, SiteRequest};
-use crate::module::{SiteAccess, SpiderContext, rate_config};
+use crate::module::{AccessSettings, SiteAccess, SpiderContext, rate_config};
+use crate::spider;
 use crate::value::site_name;
 
 /// 资源包声明的专站解析器名称。
@@ -99,6 +100,10 @@ pub struct AdapterSearch {
     pub torrents: Vec<Map<String, Value>>,
     /// 失败原因（状态码、页面摘要）
     pub error_detail: Option<String>,
+    /// 站点报告的过滤前条数；`None` 表示以种子数量为准
+    pub raw_count: Option<usize>,
+    /// 站点是否明确报告仍有下一页；`None` 表示未知
+    pub has_more: Option<bool>,
 }
 
 /// 搜索执行时的异常（Python 抛出的异常：类型、文本与状态码参与失败分类）。
@@ -115,6 +120,33 @@ pub struct SearchFailure {
     pub rate_limited: bool,
     /// 超时异常
     pub timeout: bool,
+    /// 出错前站点已报告的过滤前条数
+    pub raw_count: Option<usize>,
+    /// 出错前站点已报告的是否仍有下一页
+    pub has_more: Option<bool>,
+}
+
+impl SearchFailure {
+    /// `ValueError`。
+    #[must_use]
+    pub fn value_error(message: impl Into<String>) -> Self {
+        Self {
+            kind: "ValueError".into(),
+            message: message.into(),
+            ..Self::default()
+        }
+    }
+
+    /// `RateLimitExceededException`。
+    #[must_use]
+    pub fn rate_limited(message: impl Into<String>) -> Self {
+        Self {
+            kind: "RateLimitExceededException".into(),
+            message: message.into(),
+            rate_limited: true,
+            ..Self::default()
+        }
+    }
 }
 
 /// 专站爬虫。
@@ -133,7 +165,7 @@ pub trait SiteAdapter: Send + Sync {
     fn search_page_size(&self, keyword: Option<&str>) -> Option<i64>;
 
     /// 专站 User-Agent 规则；`None` 表示沿用通用规则。
-    fn user_agent(&self, _site_ua: Option<&str>) -> Option<String> {
+    fn user_agent(&self, _settings: &AccessSettings, _site_ua: Option<&str>) -> Option<String> {
         None
     }
 
@@ -155,7 +187,12 @@ pub trait SiteAdapter: Send + Sync {
     }
 
     /// 按稳定种子 ID 重建下载地址；`None` 表示没有该能力。
-    fn download_url(&self, _site: &Value, _torrent_id: &str) -> Option<String> {
+    fn download_url(
+        &self,
+        _access: &SiteAccess,
+        _site: &Value,
+        _torrent_id: &str,
+    ) -> Option<String> {
         None
     }
 
@@ -186,7 +223,21 @@ impl std::fmt::Debug for AdapterRegistry {
 
 impl Default for AdapterRegistry {
     fn default() -> Self {
-        Self::empty().with("HDWing", Arc::new(HdWingAdapter))
+        Self::empty()
+            .with("HDWing", Arc::new(HdWingAdapter))
+            .with("ColaPT", Arc::new(spider::colapt::ColaPt))
+            .with("FluxTorrent", Arc::new(spider::fluxtorrent::FluxTorrent))
+            .with("Haidan", Arc::new(spider::haidan::Haidan))
+            .with("HDArea", Arc::new(spider::hdarea::HdArea))
+            .with("HDDolby", Arc::new(spider::hddolby::HdDolby))
+            .with("Milkie", Arc::new(spider::milkie::Milkie))
+            .with("mTorrent", Arc::new(spider::mtorrent::MTorrent))
+            .with("TNodeSpider", Arc::new(spider::tnode::TNode::default()))
+            .with("TorrentLeech", Arc::new(spider::torrentleech::TorrentLeech))
+            .with("RousiPro", Arc::new(spider::rousi::Rousi))
+            .with("SunnyPT", Arc::new(spider::sunnypt::SunnyPt::default()))
+            .with("Yema", Arc::new(spider::yema::Yema))
+            .with("Piggo", Arc::new(spider::piggo::Piggo::default()))
     }
 }
 

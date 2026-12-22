@@ -8,6 +8,7 @@ use std::sync::{Arc, Mutex};
 
 use jiff::tz::TimeZone;
 use mp_http::DetectMode;
+use mp_meta::MediaType;
 use mp_resource::service::SitesApi;
 use mp_site::throttle::RequestRateLimiter;
 use mp_site_access::connection::RenderRequest;
@@ -16,9 +17,21 @@ use mp_site_access::{
     SiteHttp, SiteRequest, SiteResponse,
 };
 use mp_sitebridge::BridgeError;
+use mp_torrent::helper::Sleeper;
 use mp_torrent::transport::BoxFuture;
 use serde_json::{Map, Value, json};
 use sqlx::PgPool;
+
+/// 不真正等待、只记录秒数的休眠。
+#[derive(Debug, Default)]
+pub struct FakeSleep(pub Mutex<Vec<u64>>);
+
+impl Sleeper for FakeSleep {
+    fn sleep(&self, seconds: u64) -> BoxFuture<'_, ()> {
+        self.0.lock().unwrap().push(seconds);
+        Box::pin(async {})
+    }
+}
 
 /// HTTP 替身。
 #[derive(Debug, Default)]
@@ -183,6 +196,7 @@ pub fn settings(contract: &Value) -> AccessSettings {
     AccessSettings {
         site_user_agent: text("site_user_agent"),
         user_agent: text("user_agent").unwrap_or_default(),
+        normal_user_agent: text("normal_user_agent").unwrap_or_default(),
         proxy: text("proxy"),
         detect: DetectMode::Performance,
     }
@@ -205,6 +219,7 @@ pub fn access(
         limiter,
         tz: TimeZone::system(),
         settings: Arc::new(move || settings.clone()),
+        sleeper: Arc::new(FakeSleep::default()),
     })
 }
 
@@ -231,4 +246,61 @@ pub async fn statistics(pool: &PgPool) -> Value {
             json!({"domain": domain, "success": success, "fail": fail, "lst_state": state})
         })
         .collect()
+}
+
+/// 逐项比较并汇总差异。
+#[derive(Default)]
+pub struct Diff(Vec<String>);
+
+impl Diff {
+    pub fn eq(&mut self, label: &str, want: &Value, got: &Value) {
+        if want != got {
+            self.0.push(format!("{label}\n  期望 {want}\n  实际 {got}"));
+        }
+    }
+    pub fn finish(self) {
+        assert!(
+            self.0.is_empty(),
+            "{} 处与 Python 契约不一致：\n{}",
+            self.0.len(),
+            self.0.join("\n")
+        );
+    }
+}
+
+/// 执行一次搜索，结果写成契约的形状。
+pub async fn search(access: &SiteAccess, site: &Value, call: &Value) -> Value {
+    let mtype = call["mtype"].as_str().map(|m| match m {
+        "movie" => MediaType::Movie,
+        _ => MediaType::Tv,
+    });
+    let report = access
+        .search_torrents(
+            site,
+            call["keyword"].as_str(),
+            mtype,
+            call["cat"].as_str(),
+            call["page"].as_i64().unwrap_or(0),
+        )
+        .await;
+    let now = jiff::Timestamp::now();
+    let tz = access.tz().clone();
+    let torrents: Vec<Value> = report
+        .torrents
+        .iter()
+        .map(|torrent| {
+            let mut fields =
+                mp_download::submission::TorrentInfo::from_dict(torrent).to_dict(now, &tz);
+            fields.shift_remove("freedate_diff");
+            Value::Object(fields)
+        })
+        .collect();
+    json!({
+        "torrents": torrents,
+        "attempted": report.attempted,
+        "outcome": report.outcome.as_str(),
+        "error": report.error.map(|e| mask_time(&e)),
+        "raw_count": report.raw_count,
+        "has_more": report.has_more,
+    })
 }

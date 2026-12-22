@@ -1,0 +1,2014 @@
+{
+ "meta": {
+  "generator": "scripts/export_site_api_contract.py",
+  "git": {
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {
+   "pydantic": "2.13.4",
+   "fastapi": "0.141.1",
+   "sqlalchemy": "2.0.52"
+  },
+  "hostname": "contract-host",
+  "items": 16
+ },
+ "scenarios": [
+  {
+   "kind": "search",
+   "name": "browse",
+   "site": {
+    "id": 1,
+    "name": "海胆",
+    "domain": "https://pt.example.org/",
+    "parser": "Haidan",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"data\": {\"11\": {\"name\": \"Movie.One.2026.1080p\", \"small_descr\": \"副标题\", \"url\": \"https://pt.example.org/download.php?id=11\", \"added\": \"1767225600\", \"size\": \"2147483648\", \"seeders\": \"5\", \"leechers\": 2, \"times_completed\": \"9\", \"sp_state\": \"2\", \"category\": 401, \"group_id\": 7}, \"12\": {\"name\": \"Show.S01\", \"small_descr\": \"副标题\", \"url\": \"https://pt.example.org/download.php?id=11\", \"added\": 1767225600, \"size\": \"2147483648\", \"seeders\": \"5\", \"leechers\": 2, \"times_completed\": \"9\", \"sp_state\": \"4\", \"category\": \"402\", \"group_id\": null}, \"13\": {\"name\": \"Shared\", \"small_descr\": \"副标题\", \"url\": \"https://pt.example.org/download.php?id=11\", \"added\": \"1767225600\", \"size\": \"2147483648\", \"seeders\": \"5\", \"leechers\": 2, \"times_completed\": \"9\", \"sp_state\": \"6\", \"category\": 404, \"group_id\": 7}, \"14\": {\"name\": \"Other\", \"small_descr\": \"副标题\", \"url\": \"https://pt.example.org/download.php?id=11\", \"added\": \"2026-01-01\", \"size\": \"2147483648\", \"seeders\": \"5\", \"leechers\": 2, \"times_completed\": \"9\", \"sp_state\": \"7\", \"category\": 499, \"group_id\": 7}, \"15\": {\"name\": \"Bare\", \"small_descr\": \"副标题\", \"url\": null, \"added\": null, \"size\": null, \"seeders\": null, \"leechers\": null, \"times_completed\": null, \"sp_state\": null, \"category\": null, \"group_id\": 7}, \"16\": {\"name\": \"Movie.One.2026.1080p\", \"small_descr\": \"副标题\", \"url\": \"https://pt.example.org/download.php?id=11\", \"added\": \"1767225600\", \"size\": \"2147483648\", \"seeders\": \"5\", \"leechers\": 2, \"times_completed\": \"9\", \"sp_state\": 2, \"category\": 401, \"group_id\": 7}, \"17\": {\"name\": \"Movie.One.2026.1080p\", \"small_descr\": \"副标题\", \"url\": \"https://pt.example.org/download.php?id=11\", \"added\": \"1767225600\", \"size\": \"2147483648\", \"seeders\": \"5\", \"leechers\": 2, \"times_completed\": \"9\", \"sp_state\": \"3\", \"category\": 401, \"group_id\": 7}, \"18\": {\"name\": \"Movie.One.2026.1080p\", \"small_descr\": \"副标题\", \"url\": \"https://pt.example.org/download.php?id=11\", \"added\": \"1767225600\", \"size\": \"2147483648\", \"seeders\": \"5\", \"leechers\": 2, \"times_completed\": \"9\", \"sp_state\": \"5\", \"category\": 401, \"group_id\": 7}, \"19\": {\"name\": \"Movie.One.2026.1080p\", \"small_descr\": \"副标题\", \"url\": \"https://pt.example.org/download.php?id=11\", \"added\": \"1767225600\", \"size\": \"2147483648\", \"seeders\": \"5\", \"leechers\": 2, \"times_completed\": \"9\", \"sp_state\": \"9\", \"category\": 401, \"group_id\": 7}}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "海胆",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download.php?id=11",
+       "page_url": "https://pt.example.org/details.php?group_id=7&torrent_id=11",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "海胆",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Show.S01",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download.php?id=11",
+       "page_url": "https://pt.example.org/details.php?group_id=None&torrent_id=12",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电视剧",
+       "volume_factor": "2X免费"
+      },
+      {
+       "site": 1,
+       "site_name": "海胆",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Shared",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download.php?id=11",
+       "page_url": "https://pt.example.org/details.php?group_id=7&torrent_id=13",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "2X 50%"
+      },
+      {
+       "site": 1,
+       "site_name": "海胆",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Other",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download.php?id=11",
+       "page_url": "https://pt.example.org/details.php?group_id=7&torrent_id=14",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.3,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "30%"
+      },
+      {
+       "site": 1,
+       "site_name": "海胆",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Bare",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": null,
+       "page_url": "https://pt.example.org/details.php?group_id=7&torrent_id=15",
+       "size": 0,
+       "seeders": 0,
+       "peers": 0,
+       "grabs": 0,
+       "pubdate": null,
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "海胆",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download.php?id=11",
+       "page_url": "https://pt.example.org/details.php?group_id=7&torrent_id=16",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "海胆",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download.php?id=11",
+       "page_url": "https://pt.example.org/details.php?group_id=7&torrent_id=17",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "2X"
+      },
+      {
+       "site": 1,
+       "site_name": "海胆",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download.php?id=11",
+       "page_url": "https://pt.example.org/details.php?group_id=7&torrent_id=18",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "50%"
+      },
+      {
+       "site": 1,
+       "site_name": "海胆",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download.php?id=11",
+       "page_url": "https://pt.example.org/details.php?group_id=7&torrent_id=19",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 9,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/torrents.php?isapi=1&search_area=0&search=&search_mode=0&cat=",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "keyword",
+   "site": {
+    "id": 1,
+    "name": "海胆",
+    "domain": "https://pt.example.org/",
+    "parser": "Haidan",
+    "cookie": "uid=1; pass=x",
+    "ua": null,
+    "proxy": 1,
+    "pri": 2,
+    "downloader": "qb"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"data\": {\"11\": {\"name\": \"Movie.One.2026.1080p\", \"small_descr\": \"副标题\", \"url\": \"https://pt.example.org/download.php?id=11\", \"added\": \"1767225600\", \"size\": \"2147483648\", \"seeders\": \"5\", \"leechers\": 2, \"times_completed\": \"9\", \"sp_state\": \"2\", \"category\": 401, \"group_id\": 7}, \"12\": {\"name\": \"Show.S01\", \"small_descr\": \"副标题\", \"url\": \"https://pt.example.org/download.php?id=11\", \"added\": 1767225600, \"size\": \"2147483648\", \"seeders\": \"5\", \"leechers\": 2, \"times_completed\": \"9\", \"sp_state\": \"4\", \"category\": \"402\", \"group_id\": null}, \"13\": {\"name\": \"Shared\", \"small_descr\": \"副标题\", \"url\": \"https://pt.example.org/download.php?id=11\", \"added\": \"1767225600\", \"size\": \"2147483648\", \"seeders\": \"5\", \"leechers\": 2, \"times_completed\": \"9\", \"sp_state\": \"6\", \"category\": 404, \"group_id\": 7}, \"14\": {\"name\": \"Other\", \"small_descr\": \"副标题\", \"url\": \"https://pt.example.org/download.php?id=11\", \"added\": \"2026-01-01\", \"size\": \"2147483648\", \"seeders\": \"5\", \"leechers\": 2, \"times_completed\": \"9\", \"sp_state\": \"7\", \"category\": 499, \"group_id\": 7}, \"15\": {\"name\": \"Bare\", \"small_descr\": \"副标题\", \"url\": null, \"added\": null, \"size\": null, \"seeders\": null, \"leechers\": null, \"times_completed\": null, \"sp_state\": null, \"category\": null, \"group_id\": 7}, \"16\": {\"name\": \"Movie.One.2026.1080p\", \"small_descr\": \"副标题\", \"url\": \"https://pt.example.org/download.php?id=11\", \"added\": \"1767225600\", \"size\": \"2147483648\", \"seeders\": \"5\", \"leechers\": 2, \"times_completed\": \"9\", \"sp_state\": 2, \"category\": 401, \"group_id\": 7}, \"17\": {\"name\": \"Movie.One.2026.1080p\", \"small_descr\": \"副标题\", \"url\": \"https://pt.example.org/download.php?id=11\", \"added\": \"1767225600\", \"size\": \"2147483648\", \"seeders\": \"5\", \"leechers\": 2, \"times_completed\": \"9\", \"sp_state\": \"3\", \"category\": 401, \"group_id\": 7}, \"18\": {\"name\": \"Movie.One.2026.1080p\", \"small_descr\": \"副标题\", \"url\": \"https://pt.example.org/download.php?id=11\", \"added\": \"1767225600\", \"size\": \"2147483648\", \"seeders\": \"5\", \"leechers\": 2, \"times_completed\": \"9\", \"sp_state\": \"5\", \"category\": 401, \"group_id\": 7}, \"19\": {\"name\": \"Movie.One.2026.1080p\", \"small_descr\": \"副标题\", \"url\": \"https://pt.example.org/download.php?id=11\", \"added\": \"1767225600\", \"size\": \"2147483648\", \"seeders\": \"5\", \"leechers\": 2, \"times_completed\": \"9\", \"sp_state\": \"9\", \"category\": 401, \"group_id\": 7}}}"
+    }
+   ],
+   "calls": [
+    {
+     "keyword": "流浪 地球&x"
+    }
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "海胆",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "Contract-Site-UA/1.0",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download.php?id=11",
+       "page_url": "https://pt.example.org/details.php?group_id=7&torrent_id=11",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "海胆",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "Contract-Site-UA/1.0",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Show.S01",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download.php?id=11",
+       "page_url": "https://pt.example.org/details.php?group_id=None&torrent_id=12",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电视剧",
+       "volume_factor": "2X免费"
+      },
+      {
+       "site": 1,
+       "site_name": "海胆",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "Contract-Site-UA/1.0",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Shared",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download.php?id=11",
+       "page_url": "https://pt.example.org/details.php?group_id=7&torrent_id=13",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "2X 50%"
+      },
+      {
+       "site": 1,
+       "site_name": "海胆",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "Contract-Site-UA/1.0",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Other",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download.php?id=11",
+       "page_url": "https://pt.example.org/details.php?group_id=7&torrent_id=14",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.3,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "30%"
+      },
+      {
+       "site": 1,
+       "site_name": "海胆",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "Contract-Site-UA/1.0",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Bare",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": null,
+       "page_url": "https://pt.example.org/details.php?group_id=7&torrent_id=15",
+       "size": 0,
+       "seeders": 0,
+       "peers": 0,
+       "grabs": 0,
+       "pubdate": null,
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "海胆",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "Contract-Site-UA/1.0",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download.php?id=11",
+       "page_url": "https://pt.example.org/details.php?group_id=7&torrent_id=16",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "海胆",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "Contract-Site-UA/1.0",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download.php?id=11",
+       "page_url": "https://pt.example.org/details.php?group_id=7&torrent_id=17",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "2X"
+      },
+      {
+       "site": 1,
+       "site_name": "海胆",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "Contract-Site-UA/1.0",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download.php?id=11",
+       "page_url": "https://pt.example.org/details.php?group_id=7&torrent_id=18",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "50%"
+      },
+      {
+       "site": 1,
+       "site_name": "海胆",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "Contract-Site-UA/1.0",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download.php?id=11",
+       "page_url": "https://pt.example.org/details.php?group_id=7&torrent_id=19",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 9,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/torrents.php?isapi=1&search_area=0&search=%E6%B5%81%E6%B5%AA+%E5%9C%B0%E7%90%83+x&search_mode=0&cat=",
+     "params": [],
+     "headers": {
+      "user-agent": "Contract-Site-UA/1.0"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": "http://proxy.test:3128",
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "imdb_tv",
+   "site": {
+    "id": 1,
+    "name": "海胆",
+    "domain": "https://pt.example.org/",
+    "parser": "Haidan",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "timeout": 40
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"data\": {\"11\": {\"name\": \"Movie.One.2026.1080p\", \"small_descr\": \"副标题\", \"url\": \"https://pt.example.org/download.php?id=11\", \"added\": \"1767225600\", \"size\": \"2147483648\", \"seeders\": \"5\", \"leechers\": 2, \"times_completed\": \"9\", \"sp_state\": \"2\", \"category\": 401, \"group_id\": 7}, \"12\": {\"name\": \"Show.S01\", \"small_descr\": \"副标题\", \"url\": \"https://pt.example.org/download.php?id=11\", \"added\": 1767225600, \"size\": \"2147483648\", \"seeders\": \"5\", \"leechers\": 2, \"times_completed\": \"9\", \"sp_state\": \"4\", \"category\": \"402\", \"group_id\": null}, \"13\": {\"name\": \"Shared\", \"small_descr\": \"副标题\", \"url\": \"https://pt.example.org/download.php?id=11\", \"added\": \"1767225600\", \"size\": \"2147483648\", \"seeders\": \"5\", \"leechers\": 2, \"times_completed\": \"9\", \"sp_state\": \"6\", \"category\": 404, \"group_id\": 7}, \"14\": {\"name\": \"Other\", \"small_descr\": \"副标题\", \"url\": \"https://pt.example.org/download.php?id=11\", \"added\": \"2026-01-01\", \"size\": \"2147483648\", \"seeders\": \"5\", \"leechers\": 2, \"times_completed\": \"9\", \"sp_state\": \"7\", \"category\": 499, \"group_id\": 7}, \"15\": {\"name\": \"Bare\", \"small_descr\": \"副标题\", \"url\": null, \"added\": null, \"size\": null, \"seeders\": null, \"leechers\": null, \"times_completed\": null, \"sp_state\": null, \"category\": null, \"group_id\": 7}, \"16\": {\"name\": \"Movie.One.2026.1080p\", \"small_descr\": \"副标题\", \"url\": \"https://pt.example.org/download.php?id=11\", \"added\": \"1767225600\", \"size\": \"2147483648\", \"seeders\": \"5\", \"leechers\": 2, \"times_completed\": \"9\", \"sp_state\": 2, \"category\": 401, \"group_id\": 7}, \"17\": {\"name\": \"Movie.One.2026.1080p\", \"small_descr\": \"副标题\", \"url\": \"https://pt.example.org/download.php?id=11\", \"added\": \"1767225600\", \"size\": \"2147483648\", \"seeders\": \"5\", \"leechers\": 2, \"times_completed\": \"9\", \"sp_state\": \"3\", \"category\": 401, \"group_id\": 7}, \"18\": {\"name\": \"Movie.One.2026.1080p\", \"small_descr\": \"副标题\", \"url\": \"https://pt.example.org/download.php?id=11\", \"added\": \"1767225600\", \"size\": \"2147483648\", \"seeders\": \"5\", \"leechers\": 2, \"times_completed\": \"9\", \"sp_state\": \"5\", \"category\": 401, \"group_id\": 7}, \"19\": {\"name\": \"Movie.One.2026.1080p\", \"small_descr\": \"副标题\", \"url\": \"https://pt.example.org/download.php?id=11\", \"added\": \"1767225600\", \"size\": \"2147483648\", \"seeders\": \"5\", \"leechers\": 2, \"times_completed\": \"9\", \"sp_state\": \"9\", \"category\": 401, \"group_id\": 7}}}"
+    }
+   ],
+   "calls": [
+    {
+     "keyword": "tt1234567",
+     "mtype": "tv",
+     "page": 3
+    }
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "海胆",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download.php?id=11",
+       "page_url": "https://pt.example.org/details.php?group_id=7&torrent_id=11",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "海胆",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Show.S01",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download.php?id=11",
+       "page_url": "https://pt.example.org/details.php?group_id=None&torrent_id=12",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电视剧",
+       "volume_factor": "2X免费"
+      },
+      {
+       "site": 1,
+       "site_name": "海胆",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Shared",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download.php?id=11",
+       "page_url": "https://pt.example.org/details.php?group_id=7&torrent_id=13",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "2X 50%"
+      },
+      {
+       "site": 1,
+       "site_name": "海胆",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Other",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download.php?id=11",
+       "page_url": "https://pt.example.org/details.php?group_id=7&torrent_id=14",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.3,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "30%"
+      },
+      {
+       "site": 1,
+       "site_name": "海胆",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Bare",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": null,
+       "page_url": "https://pt.example.org/details.php?group_id=7&torrent_id=15",
+       "size": 0,
+       "seeders": 0,
+       "peers": 0,
+       "grabs": 0,
+       "pubdate": null,
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "海胆",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download.php?id=11",
+       "page_url": "https://pt.example.org/details.php?group_id=7&torrent_id=16",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "海胆",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download.php?id=11",
+       "page_url": "https://pt.example.org/details.php?group_id=7&torrent_id=17",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "2X"
+      },
+      {
+       "site": 1,
+       "site_name": "海胆",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download.php?id=11",
+       "page_url": "https://pt.example.org/details.php?group_id=7&torrent_id=18",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "50%"
+      },
+      {
+       "site": 1,
+       "site_name": "海胆",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download.php?id=11",
+       "page_url": "https://pt.example.org/details.php?group_id=7&torrent_id=19",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 9,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/torrents.php?isapi=1&search_area=4&search=tt1234567&search_mode=0&cat=402%2C403%2C404%2C405",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 40,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "movie",
+   "site": {
+    "id": 1,
+    "name": "海胆",
+    "domain": "https://pt.example.org/",
+    "parser": "Haidan",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"data\": {\"11\": {\"name\": \"Movie.One.2026.1080p\", \"small_descr\": \"副标题\", \"url\": \"https://pt.example.org/download.php?id=11\", \"added\": \"1767225600\", \"size\": \"2147483648\", \"seeders\": \"5\", \"leechers\": 2, \"times_completed\": \"9\", \"sp_state\": \"2\", \"category\": 401, \"group_id\": 7}, \"12\": {\"name\": \"Show.S01\", \"small_descr\": \"副标题\", \"url\": \"https://pt.example.org/download.php?id=11\", \"added\": 1767225600, \"size\": \"2147483648\", \"seeders\": \"5\", \"leechers\": 2, \"times_completed\": \"9\", \"sp_state\": \"4\", \"category\": \"402\", \"group_id\": null}, \"13\": {\"name\": \"Shared\", \"small_descr\": \"副标题\", \"url\": \"https://pt.example.org/download.php?id=11\", \"added\": \"1767225600\", \"size\": \"2147483648\", \"seeders\": \"5\", \"leechers\": 2, \"times_completed\": \"9\", \"sp_state\": \"6\", \"category\": 404, \"group_id\": 7}, \"14\": {\"name\": \"Other\", \"small_descr\": \"副标题\", \"url\": \"https://pt.example.org/download.php?id=11\", \"added\": \"2026-01-01\", \"size\": \"2147483648\", \"seeders\": \"5\", \"leechers\": 2, \"times_completed\": \"9\", \"sp_state\": \"7\", \"category\": 499, \"group_id\": 7}, \"15\": {\"name\": \"Bare\", \"small_descr\": \"副标题\", \"url\": null, \"added\": null, \"size\": null, \"seeders\": null, \"leechers\": null, \"times_completed\": null, \"sp_state\": null, \"category\": null, \"group_id\": 7}, \"16\": {\"name\": \"Movie.One.2026.1080p\", \"small_descr\": \"副标题\", \"url\": \"https://pt.example.org/download.php?id=11\", \"added\": \"1767225600\", \"size\": \"2147483648\", \"seeders\": \"5\", \"leechers\": 2, \"times_completed\": \"9\", \"sp_state\": 2, \"category\": 401, \"group_id\": 7}, \"17\": {\"name\": \"Movie.One.2026.1080p\", \"small_descr\": \"副标题\", \"url\": \"https://pt.example.org/download.php?id=11\", \"added\": \"1767225600\", \"size\": \"2147483648\", \"seeders\": \"5\", \"leechers\": 2, \"times_completed\": \"9\", \"sp_state\": \"3\", \"category\": 401, \"group_id\": 7}, \"18\": {\"name\": \"Movie.One.2026.1080p\", \"small_descr\": \"副标题\", \"url\": \"https://pt.example.org/download.php?id=11\", \"added\": \"1767225600\", \"size\": \"2147483648\", \"seeders\": \"5\", \"leechers\": 2, \"times_completed\": \"9\", \"sp_state\": \"5\", \"category\": 401, \"group_id\": 7}, \"19\": {\"name\": \"Movie.One.2026.1080p\", \"small_descr\": \"副标题\", \"url\": \"https://pt.example.org/download.php?id=11\", \"added\": \"1767225600\", \"size\": \"2147483648\", \"seeders\": \"5\", \"leechers\": 2, \"times_completed\": \"9\", \"sp_state\": \"9\", \"category\": 401, \"group_id\": 7}}}"
+    }
+   ],
+   "calls": [
+    {
+     "keyword": "x",
+     "mtype": "movie"
+    }
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "海胆",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download.php?id=11",
+       "page_url": "https://pt.example.org/details.php?group_id=7&torrent_id=11",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "海胆",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Show.S01",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download.php?id=11",
+       "page_url": "https://pt.example.org/details.php?group_id=None&torrent_id=12",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电视剧",
+       "volume_factor": "2X免费"
+      },
+      {
+       "site": 1,
+       "site_name": "海胆",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Shared",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download.php?id=11",
+       "page_url": "https://pt.example.org/details.php?group_id=7&torrent_id=13",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "2X 50%"
+      },
+      {
+       "site": 1,
+       "site_name": "海胆",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Other",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download.php?id=11",
+       "page_url": "https://pt.example.org/details.php?group_id=7&torrent_id=14",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.3,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "30%"
+      },
+      {
+       "site": 1,
+       "site_name": "海胆",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Bare",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": null,
+       "page_url": "https://pt.example.org/details.php?group_id=7&torrent_id=15",
+       "size": 0,
+       "seeders": 0,
+       "peers": 0,
+       "grabs": 0,
+       "pubdate": null,
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "海胆",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download.php?id=11",
+       "page_url": "https://pt.example.org/details.php?group_id=7&torrent_id=16",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "海胆",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download.php?id=11",
+       "page_url": "https://pt.example.org/details.php?group_id=7&torrent_id=17",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "2X"
+      },
+      {
+       "site": 1,
+       "site_name": "海胆",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download.php?id=11",
+       "page_url": "https://pt.example.org/details.php?group_id=7&torrent_id=18",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "50%"
+      },
+      {
+       "site": 1,
+       "site_name": "海胆",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download.php?id=11",
+       "page_url": "https://pt.example.org/details.php?group_id=7&torrent_id=19",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 9,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/torrents.php?isapi=1&search_area=0&search=x&search_mode=0&cat=401%2C404%2C405",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "no_cookie",
+   "site": {
+    "id": 1,
+    "name": "海胆",
+    "domain": "https://pt.example.org/",
+    "parser": "Haidan",
+    "cookie": null,
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"data\": {\"11\": {\"name\": \"Movie.One.2026.1080p\", \"small_descr\": \"副标题\", \"url\": \"https://pt.example.org/download.php?id=11\", \"added\": \"1767225600\", \"size\": \"2147483648\", \"seeders\": \"5\", \"leechers\": 2, \"times_completed\": \"9\", \"sp_state\": \"2\", \"category\": 401, \"group_id\": 7}, \"12\": {\"name\": \"Show.S01\", \"small_descr\": \"副标题\", \"url\": \"https://pt.example.org/download.php?id=11\", \"added\": 1767225600, \"size\": \"2147483648\", \"seeders\": \"5\", \"leechers\": 2, \"times_completed\": \"9\", \"sp_state\": \"4\", \"category\": \"402\", \"group_id\": null}, \"13\": {\"name\": \"Shared\", \"small_descr\": \"副标题\", \"url\": \"https://pt.example.org/download.php?id=11\", \"added\": \"1767225600\", \"size\": \"2147483648\", \"seeders\": \"5\", \"leechers\": 2, \"times_completed\": \"9\", \"sp_state\": \"6\", \"category\": 404, \"group_id\": 7}, \"14\": {\"name\": \"Other\", \"small_descr\": \"副标题\", \"url\": \"https://pt.example.org/download.php?id=11\", \"added\": \"2026-01-01\", \"size\": \"2147483648\", \"seeders\": \"5\", \"leechers\": 2, \"times_completed\": \"9\", \"sp_state\": \"7\", \"category\": 499, \"group_id\": 7}, \"15\": {\"name\": \"Bare\", \"small_descr\": \"副标题\", \"url\": null, \"added\": null, \"size\": null, \"seeders\": null, \"leechers\": null, \"times_completed\": null, \"sp_state\": null, \"category\": null, \"group_id\": 7}, \"16\": {\"name\": \"Movie.One.2026.1080p\", \"small_descr\": \"副标题\", \"url\": \"https://pt.example.org/download.php?id=11\", \"added\": \"1767225600\", \"size\": \"2147483648\", \"seeders\": \"5\", \"leechers\": 2, \"times_completed\": \"9\", \"sp_state\": 2, \"category\": 401, \"group_id\": 7}, \"17\": {\"name\": \"Movie.One.2026.1080p\", \"small_descr\": \"副标题\", \"url\": \"https://pt.example.org/download.php?id=11\", \"added\": \"1767225600\", \"size\": \"2147483648\", \"seeders\": \"5\", \"leechers\": 2, \"times_completed\": \"9\", \"sp_state\": \"3\", \"category\": 401, \"group_id\": 7}, \"18\": {\"name\": \"Movie.One.2026.1080p\", \"small_descr\": \"副标题\", \"url\": \"https://pt.example.org/download.php?id=11\", \"added\": \"1767225600\", \"size\": \"2147483648\", \"seeders\": \"5\", \"leechers\": 2, \"times_completed\": \"9\", \"sp_state\": \"5\", \"category\": 401, \"group_id\": 7}, \"19\": {\"name\": \"Movie.One.2026.1080p\", \"small_descr\": \"副标题\", \"url\": \"https://pt.example.org/download.php?id=11\", \"added\": \"1767225600\", \"size\": \"2147483648\", \"seeders\": \"5\", \"leechers\": 2, \"times_completed\": \"9\", \"sp_state\": \"9\", \"category\": 401, \"group_id\": 7}}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "empty",
+   "site": {
+    "id": 1,
+    "name": "海胆",
+    "domain": "https://pt.example.org/",
+    "parser": "Haidan",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"data\": {}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/torrents.php?isapi=1&search_area=0&search=&search_mode=0&cat=",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "null_data",
+   "site": {
+    "id": 1,
+    "name": "海胆",
+    "domain": "https://pt.example.org/",
+    "parser": "Haidan",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"data\": null}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/torrents.php?isapi=1&search_area=0&search=&search_mode=0&cat=",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "empty_list",
+   "site": {
+    "id": 1,
+    "name": "海胆",
+    "domain": "https://pt.example.org/",
+    "parser": "Haidan",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"data\": []}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/torrents.php?isapi=1&search_area=0&search=&search_mode=0&cat=",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "business",
+   "site": {
+    "id": 1,
+    "name": "海胆",
+    "domain": "https://pt.example.org/",
+    "parser": "Haidan",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 1, \"msg\": \"x\"}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/torrents.php?isapi=1&search_area=0&search=&search_mode=0&cat=",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "missing_code",
+   "site": {
+    "id": 1,
+    "name": "海胆",
+    "domain": "https://pt.example.org/",
+    "parser": "Haidan",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"data\": {}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/torrents.php?isapi=1&search_area=0&search=&search_mode=0&cat=",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "http_500",
+   "site": {
+    "id": 1,
+    "name": "海胆",
+    "domain": "https://pt.example.org/",
+    "parser": "Haidan",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb"
+   },
+   "replies": [
+    {
+     "status": 500,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/torrents.php?isapi=1&search_area=0&search=&search_mode=0&cat=",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "no_response",
+   "site": {
+    "id": 1,
+    "name": "海胆",
+    "domain": "https://pt.example.org/",
+    "parser": "Haidan",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb"
+   },
+   "replies": [
+    {
+     "fail": true
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/torrents.php?isapi=1&search_area=0&search=&search_mode=0&cat=",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "not_json",
+   "site": {
+    "id": 1,
+    "name": "海胆",
+    "domain": "https://pt.example.org/",
+    "parser": "Haidan",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<p>x</p>"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "<内部异常>",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/torrents.php?isapi=1&search_area=0&search=&search_mode=0&cat=",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "bad_size",
+   "site": {
+    "id": 1,
+    "name": "海胆",
+    "domain": "https://pt.example.org/",
+    "parser": "Haidan",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"data\": {\"1\": {\"name\": \"Movie.One.2026.1080p\", \"small_descr\": \"副标题\", \"url\": \"https://pt.example.org/download.php?id=11\", \"added\": \"1767225600\", \"size\": \"1.5\", \"seeders\": \"5\", \"leechers\": 2, \"times_completed\": \"9\", \"sp_state\": \"2\", \"category\": 401, \"group_id\": 7}}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "invalid literal for int() with base 10: '1.5'",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/torrents.php?isapi=1&search_area=0&search=&search_mode=0&cat=",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "page_size",
+   "name": "page_size",
+   "site": {
+    "id": 1,
+    "name": "海胆",
+    "domain": "https://pt.example.org/",
+    "parser": "Haidan",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb"
+   },
+   "calls": [
+    {
+     "keyword": null
+    },
+    {
+     "keyword": "x"
+    }
+   ],
+   "results": [
+    null,
+    null
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "unsupported",
+   "site": {
+    "id": 1,
+    "name": "海胆",
+    "domain": "https://pt.example.org/",
+    "parser": "Haidan",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb"
+   },
+   "replies": [],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": null
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": []
+  }
+ ],
+ "site_user_agent": "Contract-Site-UA/1.0",
+ "user_agent": "MoviePilot/3.3.0 (Linux 6.18.44-fc-v3140; x86_64)",
+ "normal_user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36",
+ "proxy": "http://proxy.test:3128",
+ "timezone": "Asia/Shanghai"
+}

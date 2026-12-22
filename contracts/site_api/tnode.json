@@ -1,0 +1,4176 @@
+{
+ "meta": {
+  "generator": "scripts/export_site_api_contract.py",
+  "git": {
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {
+   "pydantic": "2.13.4",
+   "fastapi": "0.141.1",
+   "sqlalchemy": "2.0.52"
+  },
+  "hostname": "contract-host",
+  "items": 35
+ },
+ "scenarios": [
+  {
+   "kind": "search",
+   "name": "browse",
+   "site": {
+    "id": 1,
+    "name": "朱雀样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TNodeSpider",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><meta name=\"x-csrf-token\" content=\"tok-1\"></head></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"data\": {\"torrents\": [{\"id\": 11, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"upload_time\": 1767225600, \"size\": 2147483648, \"seeding\": 5, \"leeching\": 2, \"complete\": 9, \"downloadRate\": 0, \"uploadRate\": 2, \"imdb\": \"tt7654321\"}, {\"id\": \"12\", \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"upload_time\": \"1767225600\", \"size\": 2147483648, \"seeding\": 5, \"leeching\": 2, \"complete\": 9, \"downloadRate\": 0.5, \"uploadRate\": 1, \"imdb\": \"\"}, {\"id\": 13, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"upload_time\": \"2026-01-01 00:00:00\", \"size\": 2147483648, \"seeding\": 5, \"leeching\": 2, \"complete\": 9, \"downloadRate\": 0.3, \"uploadRate\": 2, \"imdb\": null}, {}]}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "朱雀样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt7654321",
+       "enclosure": "https://pt.example.org/api/torrent/download/11",
+       "page_url": "https://pt.example.org/torrent/info/11",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "2X免费"
+      },
+      {
+       "site": 1,
+       "site_name": "朱雀样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/torrent/download/12",
+       "page_url": "https://pt.example.org/torrent/info/12",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "50%"
+      },
+      {
+       "site": 1,
+       "site_name": "朱雀样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/torrent/download/13",
+       "page_url": "https://pt.example.org/torrent/info/13",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 00:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.3,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "未知"
+      },
+      {
+       "site": 1,
+       "site_name": "朱雀样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": null,
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/torrent/download/None",
+       "page_url": "https://pt.example.org/torrent/info/None",
+       "size": null,
+       "seeders": null,
+       "peers": null,
+       "grabs": null,
+       "pubdate": null,
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": null,
+       "downloadvolumefactor": null,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "未知"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 4,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "POST",
+     "url": "https://pt.example.org/api/torrent/advancedSearch",
+     "params": [],
+     "headers": {
+      "x-csrf-token": "tok-1",
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": {
+      "json": {
+       "page": 1,
+       "size": 100,
+       "type": "title",
+       "keyword": "",
+       "sorter": "id",
+       "order": "desc",
+       "tags": [],
+       "category": [
+        501,
+        502,
+        503,
+        504
+       ],
+       "medium": [],
+       "videoCoding": [],
+       "audioCoding": [],
+       "resolution": [],
+       "group": []
+      }
+     },
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "keyword",
+   "site": {
+    "id": 1,
+    "name": "朱雀样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TNodeSpider",
+    "cookie": "uid=1; pass=x",
+    "ua": null,
+    "proxy": 1,
+    "pri": 2,
+    "downloader": "qb"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><meta name=\"x-csrf-token\" content=\"tok-1\"></head></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"data\": {\"torrents\": [{\"id\": 11, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"upload_time\": 1767225600, \"size\": 2147483648, \"seeding\": 5, \"leeching\": 2, \"complete\": 9, \"downloadRate\": 0, \"uploadRate\": 2, \"imdb\": \"tt7654321\"}, {\"id\": \"12\", \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"upload_time\": \"1767225600\", \"size\": 2147483648, \"seeding\": 5, \"leeching\": 2, \"complete\": 9, \"downloadRate\": 0.5, \"uploadRate\": 1, \"imdb\": \"\"}, {\"id\": 13, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"upload_time\": \"2026-01-01 00:00:00\", \"size\": 2147483648, \"seeding\": 5, \"leeching\": 2, \"complete\": 9, \"downloadRate\": 0.3, \"uploadRate\": 2, \"imdb\": null}, {}]}}"
+    }
+   ],
+   "calls": [
+    {
+     "keyword": "流浪 地球&x",
+     "page": 2
+    }
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "朱雀样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "Contract-Site-UA/1.0",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt7654321",
+       "enclosure": "https://pt.example.org/api/torrent/download/11",
+       "page_url": "https://pt.example.org/torrent/info/11",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "2X免费"
+      },
+      {
+       "site": 1,
+       "site_name": "朱雀样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "Contract-Site-UA/1.0",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/torrent/download/12",
+       "page_url": "https://pt.example.org/torrent/info/12",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "50%"
+      },
+      {
+       "site": 1,
+       "site_name": "朱雀样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "Contract-Site-UA/1.0",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/torrent/download/13",
+       "page_url": "https://pt.example.org/torrent/info/13",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 00:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.3,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "未知"
+      },
+      {
+       "site": 1,
+       "site_name": "朱雀样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "Contract-Site-UA/1.0",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": null,
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/torrent/download/None",
+       "page_url": "https://pt.example.org/torrent/info/None",
+       "size": null,
+       "seeders": null,
+       "peers": null,
+       "grabs": null,
+       "pubdate": null,
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": null,
+       "downloadvolumefactor": null,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "未知"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 4,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "Contract-Site-UA/1.0"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": "http://proxy.test:3128",
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "POST",
+     "url": "https://pt.example.org/api/torrent/advancedSearch",
+     "params": [],
+     "headers": {
+      "x-csrf-token": "tok-1",
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "Contract-Site-UA/1.0"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": "http://proxy.test:3128",
+     "timeout": 15,
+     "body": {
+      "json": {
+       "page": 3,
+       "size": 100,
+       "type": "title",
+       "keyword": "流浪 地球 x",
+       "sorter": "id",
+       "order": "desc",
+       "tags": [],
+       "category": [
+        501,
+        502,
+        503,
+        504
+       ],
+       "medium": [],
+       "videoCoding": [],
+       "audioCoding": [],
+       "resolution": [],
+       "group": []
+      }
+     },
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "imdb",
+   "site": {
+    "id": 1,
+    "name": "朱雀样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TNodeSpider",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "timeout": 40
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><meta name=\"x-csrf-token\" content=\"tok-1\"></head></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"data\": {\"torrents\": [{\"id\": 11, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"upload_time\": 1767225600, \"size\": 2147483648, \"seeding\": 5, \"leeching\": 2, \"complete\": 9, \"downloadRate\": 0, \"uploadRate\": 2, \"imdb\": \"tt7654321\"}, {\"id\": \"12\", \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"upload_time\": \"1767225600\", \"size\": 2147483648, \"seeding\": 5, \"leeching\": 2, \"complete\": 9, \"downloadRate\": 0.5, \"uploadRate\": 1, \"imdb\": \"\"}, {\"id\": 13, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"upload_time\": \"2026-01-01 00:00:00\", \"size\": 2147483648, \"seeding\": 5, \"leeching\": 2, \"complete\": 9, \"downloadRate\": 0.3, \"uploadRate\": 2, \"imdb\": null}, {}]}}"
+    }
+   ],
+   "calls": [
+    {
+     "keyword": "tt1234567",
+     "mtype": "movie",
+     "cat": "501"
+    }
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "朱雀样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt7654321",
+       "enclosure": "https://pt.example.org/api/torrent/download/11",
+       "page_url": "https://pt.example.org/torrent/info/11",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "2X免费"
+      },
+      {
+       "site": 1,
+       "site_name": "朱雀样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/torrent/download/12",
+       "page_url": "https://pt.example.org/torrent/info/12",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "50%"
+      },
+      {
+       "site": 1,
+       "site_name": "朱雀样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/torrent/download/13",
+       "page_url": "https://pt.example.org/torrent/info/13",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 00:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.3,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "未知"
+      },
+      {
+       "site": 1,
+       "site_name": "朱雀样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": null,
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/torrent/download/None",
+       "page_url": "https://pt.example.org/torrent/info/None",
+       "size": null,
+       "seeders": null,
+       "peers": null,
+       "grabs": null,
+       "pubdate": null,
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": null,
+       "downloadvolumefactor": null,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "未知"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 4,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 40,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "POST",
+     "url": "https://pt.example.org/api/torrent/advancedSearch",
+     "params": [],
+     "headers": {
+      "x-csrf-token": "tok-1",
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 40,
+     "body": {
+      "json": {
+       "page": 1,
+       "size": 100,
+       "type": "imdbid",
+       "keyword": "tt1234567",
+       "sorter": "id",
+       "order": "desc",
+       "tags": [],
+       "category": [
+        501,
+        502,
+        503,
+        504
+       ],
+       "medium": [],
+       "videoCoding": [],
+       "audioCoding": [],
+       "resolution": [],
+       "group": []
+      }
+     },
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "no_cookie",
+   "site": {
+    "id": 1,
+    "name": "朱雀样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TNodeSpider",
+    "cookie": null,
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><meta name=\"x-csrf-token\" content=\"tok-1\"></head></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"data\": {\"torrents\": [{\"id\": 11, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"upload_time\": 1767225600, \"size\": 2147483648, \"seeding\": 5, \"leeching\": 2, \"complete\": 9, \"downloadRate\": 0, \"uploadRate\": 2, \"imdb\": \"tt7654321\"}, {\"id\": \"12\", \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"upload_time\": \"1767225600\", \"size\": 2147483648, \"seeding\": 5, \"leeching\": 2, \"complete\": 9, \"downloadRate\": 0.5, \"uploadRate\": 1, \"imdb\": \"\"}, {\"id\": 13, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"upload_time\": \"2026-01-01 00:00:00\", \"size\": 2147483648, \"seeding\": 5, \"leeching\": 2, \"complete\": 9, \"downloadRate\": 0.3, \"uploadRate\": 2, \"imdb\": null}, {}]}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "朱雀样例",
+       "site_cookie": null,
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt7654321",
+       "enclosure": "https://pt.example.org/api/torrent/download/11",
+       "page_url": "https://pt.example.org/torrent/info/11",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "2X免费"
+      },
+      {
+       "site": 1,
+       "site_name": "朱雀样例",
+       "site_cookie": null,
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/torrent/download/12",
+       "page_url": "https://pt.example.org/torrent/info/12",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "50%"
+      },
+      {
+       "site": 1,
+       "site_name": "朱雀样例",
+       "site_cookie": null,
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/torrent/download/13",
+       "page_url": "https://pt.example.org/torrent/info/13",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 00:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.3,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "未知"
+      },
+      {
+       "site": 1,
+       "site_name": "朱雀样例",
+       "site_cookie": null,
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": null,
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/torrent/download/None",
+       "page_url": "https://pt.example.org/torrent/info/None",
+       "size": null,
+       "seeders": null,
+       "peers": null,
+       "grabs": null,
+       "pubdate": null,
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": null,
+       "downloadvolumefactor": null,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "未知"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 4,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "POST",
+     "url": "https://pt.example.org/api/torrent/advancedSearch",
+     "params": [],
+     "headers": {
+      "x-csrf-token": "tok-1",
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": {
+      "json": {
+       "page": 1,
+       "size": 100,
+       "type": "title",
+       "keyword": "",
+       "sorter": "id",
+       "order": "desc",
+       "tags": [],
+       "category": [
+        501,
+        502,
+        503,
+        504
+       ],
+       "medium": [],
+       "videoCoding": [],
+       "audioCoding": [],
+       "resolution": [],
+       "group": []
+      }
+     },
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "token_cached",
+   "site": {
+    "id": 1,
+    "name": "朱雀样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TNodeSpider",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><meta name=\"x-csrf-token\" content=\"tok-1\"></head></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"data\": {\"torrents\": [{\"id\": 11, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"upload_time\": 1767225600, \"size\": 2147483648, \"seeding\": 5, \"leeching\": 2, \"complete\": 9, \"downloadRate\": 0, \"uploadRate\": 2, \"imdb\": \"tt7654321\"}, {\"id\": \"12\", \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"upload_time\": \"1767225600\", \"size\": 2147483648, \"seeding\": 5, \"leeching\": 2, \"complete\": 9, \"downloadRate\": 0.5, \"uploadRate\": 1, \"imdb\": \"\"}, {\"id\": 13, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"upload_time\": \"2026-01-01 00:00:00\", \"size\": 2147483648, \"seeding\": 5, \"leeching\": 2, \"complete\": 9, \"downloadRate\": 0.3, \"uploadRate\": 2, \"imdb\": null}, {}]}}"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"data\": {\"torrents\": [{\"id\": 11, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"upload_time\": 1767225600, \"size\": 2147483648, \"seeding\": 5, \"leeching\": 2, \"complete\": 9, \"downloadRate\": 0, \"uploadRate\": 2, \"imdb\": \"tt7654321\"}, {\"id\": \"12\", \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"upload_time\": \"1767225600\", \"size\": 2147483648, \"seeding\": 5, \"leeching\": 2, \"complete\": 9, \"downloadRate\": 0.5, \"uploadRate\": 1, \"imdb\": \"\"}, {\"id\": 13, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"upload_time\": \"2026-01-01 00:00:00\", \"size\": 2147483648, \"seeding\": 5, \"leeching\": 2, \"complete\": 9, \"downloadRate\": 0.3, \"uploadRate\": 2, \"imdb\": null}, {}]}}"
+    },
+    {
+     "status": 403,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{}"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"data\": {\"torrents\": [{\"id\": 11, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"upload_time\": 1767225600, \"size\": 2147483648, \"seeding\": 5, \"leeching\": 2, \"complete\": 9, \"downloadRate\": 0, \"uploadRate\": 2, \"imdb\": \"tt7654321\"}, {\"id\": \"12\", \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"upload_time\": \"1767225600\", \"size\": 2147483648, \"seeding\": 5, \"leeching\": 2, \"complete\": 9, \"downloadRate\": 0.5, \"uploadRate\": 1, \"imdb\": \"\"}, {\"id\": 13, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"upload_time\": \"2026-01-01 00:00:00\", \"size\": 2147483648, \"seeding\": 5, \"leeching\": 2, \"complete\": 9, \"downloadRate\": 0.3, \"uploadRate\": 2, \"imdb\": null}, {}]}}"
+    }
+   ],
+   "calls": [
+    {},
+    {
+     "page": 1
+    },
+    {
+     "keyword": "x"
+    },
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "朱雀样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt7654321",
+       "enclosure": "https://pt.example.org/api/torrent/download/11",
+       "page_url": "https://pt.example.org/torrent/info/11",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "2X免费"
+      },
+      {
+       "site": 1,
+       "site_name": "朱雀样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/torrent/download/12",
+       "page_url": "https://pt.example.org/torrent/info/12",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "50%"
+      },
+      {
+       "site": 1,
+       "site_name": "朱雀样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/torrent/download/13",
+       "page_url": "https://pt.example.org/torrent/info/13",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 00:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.3,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "未知"
+      },
+      {
+       "site": 1,
+       "site_name": "朱雀样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": null,
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/torrent/download/None",
+       "page_url": "https://pt.example.org/torrent/info/None",
+       "size": null,
+       "seeders": null,
+       "peers": null,
+       "grabs": null,
+       "pubdate": null,
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": null,
+       "downloadvolumefactor": null,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "未知"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 4,
+     "has_more": null
+    },
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "朱雀样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt7654321",
+       "enclosure": "https://pt.example.org/api/torrent/download/11",
+       "page_url": "https://pt.example.org/torrent/info/11",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "2X免费"
+      },
+      {
+       "site": 1,
+       "site_name": "朱雀样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/torrent/download/12",
+       "page_url": "https://pt.example.org/torrent/info/12",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "50%"
+      },
+      {
+       "site": 1,
+       "site_name": "朱雀样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/torrent/download/13",
+       "page_url": "https://pt.example.org/torrent/info/13",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 00:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.3,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "未知"
+      },
+      {
+       "site": 1,
+       "site_name": "朱雀样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": null,
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/torrent/download/None",
+       "page_url": "https://pt.example.org/torrent/info/None",
+       "size": null,
+       "seeders": null,
+       "peers": null,
+       "grabs": null,
+       "pubdate": null,
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": null,
+       "downloadvolumefactor": null,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "未知"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 4,
+     "has_more": null
+    },
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败",
+     "raw_count": 0,
+     "has_more": null
+    },
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "朱雀样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt7654321",
+       "enclosure": "https://pt.example.org/api/torrent/download/11",
+       "page_url": "https://pt.example.org/torrent/info/11",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "2X免费"
+      },
+      {
+       "site": 1,
+       "site_name": "朱雀样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/torrent/download/12",
+       "page_url": "https://pt.example.org/torrent/info/12",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "50%"
+      },
+      {
+       "site": 1,
+       "site_name": "朱雀样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/torrent/download/13",
+       "page_url": "https://pt.example.org/torrent/info/13",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 00:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.3,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "未知"
+      },
+      {
+       "site": 1,
+       "site_name": "朱雀样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": null,
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/torrent/download/None",
+       "page_url": "https://pt.example.org/torrent/info/None",
+       "size": null,
+       "seeders": null,
+       "peers": null,
+       "grabs": null,
+       "pubdate": null,
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": null,
+       "downloadvolumefactor": null,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "未知"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 4,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "POST",
+     "url": "https://pt.example.org/api/torrent/advancedSearch",
+     "params": [],
+     "headers": {
+      "x-csrf-token": "tok-1",
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": {
+      "json": {
+       "page": 1,
+       "size": 100,
+       "type": "title",
+       "keyword": "",
+       "sorter": "id",
+       "order": "desc",
+       "tags": [],
+       "category": [
+        501,
+        502,
+        503,
+        504
+       ],
+       "medium": [],
+       "videoCoding": [],
+       "audioCoding": [],
+       "resolution": [],
+       "group": []
+      }
+     },
+     "redirects": true
+    },
+    {
+     "method": "POST",
+     "url": "https://pt.example.org/api/torrent/advancedSearch",
+     "params": [],
+     "headers": {
+      "x-csrf-token": "tok-1",
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": {
+      "json": {
+       "page": 2,
+       "size": 100,
+       "type": "title",
+       "keyword": "",
+       "sorter": "id",
+       "order": "desc",
+       "tags": [],
+       "category": [
+        501,
+        502,
+        503,
+        504
+       ],
+       "medium": [],
+       "videoCoding": [],
+       "audioCoding": [],
+       "resolution": [],
+       "group": []
+      }
+     },
+     "redirects": true
+    },
+    {
+     "method": "POST",
+     "url": "https://pt.example.org/api/torrent/advancedSearch",
+     "params": [],
+     "headers": {
+      "x-csrf-token": "tok-1",
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": {
+      "json": {
+       "page": 1,
+       "size": 100,
+       "type": "title",
+       "keyword": "x",
+       "sorter": "id",
+       "order": "desc",
+       "tags": [],
+       "category": [
+        501,
+        502,
+        503,
+        504
+       ],
+       "medium": [],
+       "videoCoding": [],
+       "audioCoding": [],
+       "resolution": [],
+       "group": []
+      }
+     },
+     "redirects": true
+    },
+    {
+     "method": "POST",
+     "url": "https://pt.example.org/api/torrent/advancedSearch",
+     "params": [],
+     "headers": {
+      "x-csrf-token": "tok-1",
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": {
+      "json": {
+       "page": 1,
+       "size": 100,
+       "type": "title",
+       "keyword": "",
+       "sorter": "id",
+       "order": "desc",
+       "tags": [],
+       "category": [
+        501,
+        502,
+        503,
+        504
+       ],
+       "medium": [],
+       "videoCoding": [],
+       "audioCoding": [],
+       "resolution": [],
+       "group": []
+      }
+     },
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 3,
+     "fail": 1,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "missing_token_not_cached",
+   "site": {
+    "id": 1,
+    "name": "朱雀样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TNodeSpider",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<p>登录</p>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><meta name=\"x-csrf-token\" content=\"tok-2\"></head></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"data\": {\"torrents\": [{\"id\": 11, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"upload_time\": 1767225600, \"size\": 2147483648, \"seeding\": 5, \"leeching\": 2, \"complete\": 9, \"downloadRate\": 0, \"uploadRate\": 2, \"imdb\": \"tt7654321\"}, {\"id\": \"12\", \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"upload_time\": \"1767225600\", \"size\": 2147483648, \"seeding\": 5, \"leeching\": 2, \"complete\": 9, \"downloadRate\": 0.5, \"uploadRate\": 1, \"imdb\": \"\"}, {\"id\": 13, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"upload_time\": \"2026-01-01 00:00:00\", \"size\": 2147483648, \"seeding\": 5, \"leeching\": 2, \"complete\": 9, \"downloadRate\": 0.3, \"uploadRate\": 2, \"imdb\": null}, {}]}}"
+    }
+   ],
+   "calls": [
+    {},
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败",
+     "raw_count": 0,
+     "has_more": null
+    },
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "朱雀样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt7654321",
+       "enclosure": "https://pt.example.org/api/torrent/download/11",
+       "page_url": "https://pt.example.org/torrent/info/11",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "2X免费"
+      },
+      {
+       "site": 1,
+       "site_name": "朱雀样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/torrent/download/12",
+       "page_url": "https://pt.example.org/torrent/info/12",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "50%"
+      },
+      {
+       "site": 1,
+       "site_name": "朱雀样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/torrent/download/13",
+       "page_url": "https://pt.example.org/torrent/info/13",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 00:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.3,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "未知"
+      },
+      {
+       "site": 1,
+       "site_name": "朱雀样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": null,
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/torrent/download/None",
+       "page_url": "https://pt.example.org/torrent/info/None",
+       "size": null,
+       "seeders": null,
+       "peers": null,
+       "grabs": null,
+       "pubdate": null,
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": null,
+       "downloadvolumefactor": null,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "未知"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 4,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "POST",
+     "url": "https://pt.example.org/api/torrent/advancedSearch",
+     "params": [],
+     "headers": {
+      "x-csrf-token": "tok-2",
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": {
+      "json": {
+       "page": 1,
+       "size": 100,
+       "type": "title",
+       "keyword": "",
+       "sorter": "id",
+       "order": "desc",
+       "tags": [],
+       "category": [
+        501,
+        502,
+        503,
+        504
+       ],
+       "medium": [],
+       "videoCoding": [],
+       "audioCoding": [],
+       "resolution": [],
+       "group": []
+      }
+     },
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 1,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "home_403",
+   "site": {
+    "id": 1,
+    "name": "朱雀样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TNodeSpider",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb"
+   },
+   "replies": [
+    {
+     "status": 403,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "x"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "home_no_response",
+   "site": {
+    "id": 1,
+    "name": "朱雀样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TNodeSpider",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb"
+   },
+   "replies": [
+    {
+     "fail": true
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "empty_token",
+   "site": {
+    "id": 1,
+    "name": "朱雀样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TNodeSpider",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<meta name=\"x-csrf-token\" content=\"\">"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "http_500",
+   "site": {
+    "id": 1,
+    "name": "朱雀样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TNodeSpider",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><meta name=\"x-csrf-token\" content=\"tok-1\"></head></html>"
+    },
+    {
+     "status": 500,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "POST",
+     "url": "https://pt.example.org/api/torrent/advancedSearch",
+     "params": [],
+     "headers": {
+      "x-csrf-token": "tok-1",
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": {
+      "json": {
+       "page": 1,
+       "size": 100,
+       "type": "title",
+       "keyword": "",
+       "sorter": "id",
+       "order": "desc",
+       "tags": [],
+       "category": [
+        501,
+        502,
+        503,
+        504
+       ],
+       "medium": [],
+       "videoCoding": [],
+       "audioCoding": [],
+       "resolution": [],
+       "group": []
+      }
+     },
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "no_response",
+   "site": {
+    "id": 1,
+    "name": "朱雀样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TNodeSpider",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><meta name=\"x-csrf-token\" content=\"tok-1\"></head></html>"
+    },
+    {
+     "fail": true
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "POST",
+     "url": "https://pt.example.org/api/torrent/advancedSearch",
+     "params": [],
+     "headers": {
+      "x-csrf-token": "tok-1",
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": {
+      "json": {
+       "page": 1,
+       "size": 100,
+       "type": "title",
+       "keyword": "",
+       "sorter": "id",
+       "order": "desc",
+       "tags": [],
+       "category": [
+        501,
+        502,
+        503,
+        504
+       ],
+       "medium": [],
+       "videoCoding": [],
+       "audioCoding": [],
+       "resolution": [],
+       "group": []
+      }
+     },
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "not_json",
+   "site": {
+    "id": 1,
+    "name": "朱雀样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TNodeSpider",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><meta name=\"x-csrf-token\" content=\"tok-1\"></head></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<p>x</p>"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "<内部异常>",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "POST",
+     "url": "https://pt.example.org/api/torrent/advancedSearch",
+     "params": [],
+     "headers": {
+      "x-csrf-token": "tok-1",
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": {
+      "json": {
+       "page": 1,
+       "size": 100,
+       "type": "title",
+       "keyword": "",
+       "sorter": "id",
+       "order": "desc",
+       "tags": [],
+       "category": [
+        501,
+        502,
+        503,
+        504
+       ],
+       "medium": [],
+       "videoCoding": [],
+       "audioCoding": [],
+       "resolution": [],
+       "group": []
+      }
+     },
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "empty",
+   "site": {
+    "id": 1,
+    "name": "朱雀样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TNodeSpider",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><meta name=\"x-csrf-token\" content=\"tok-1\"></head></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"data\": {\"torrents\": []}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "POST",
+     "url": "https://pt.example.org/api/torrent/advancedSearch",
+     "params": [],
+     "headers": {
+      "x-csrf-token": "tok-1",
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": {
+      "json": {
+       "page": 1,
+       "size": 100,
+       "type": "title",
+       "keyword": "",
+       "sorter": "id",
+       "order": "desc",
+       "tags": [],
+       "category": [
+        501,
+        502,
+        503,
+        504
+       ],
+       "medium": [],
+       "videoCoding": [],
+       "audioCoding": [],
+       "resolution": [],
+       "group": []
+      }
+     },
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "null_torrents",
+   "site": {
+    "id": 1,
+    "name": "朱雀样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TNodeSpider",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><meta name=\"x-csrf-token\" content=\"tok-1\"></head></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"data\": {\"torrents\": null}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "POST",
+     "url": "https://pt.example.org/api/torrent/advancedSearch",
+     "params": [],
+     "headers": {
+      "x-csrf-token": "tok-1",
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": {
+      "json": {
+       "page": 1,
+       "size": 100,
+       "type": "title",
+       "keyword": "",
+       "sorter": "id",
+       "order": "desc",
+       "tags": [],
+       "category": [
+        501,
+        502,
+        503,
+        504
+       ],
+       "medium": [],
+       "videoCoding": [],
+       "audioCoding": [],
+       "resolution": [],
+       "group": []
+      }
+     },
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "missing_data",
+   "site": {
+    "id": 1,
+    "name": "朱雀样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TNodeSpider",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><meta name=\"x-csrf-token\" content=\"tok-1\"></head></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 1}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "POST",
+     "url": "https://pt.example.org/api/torrent/advancedSearch",
+     "params": [],
+     "headers": {
+      "x-csrf-token": "tok-1",
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": {
+      "json": {
+       "page": 1,
+       "size": 100,
+       "type": "title",
+       "keyword": "",
+       "sorter": "id",
+       "order": "desc",
+       "tags": [],
+       "category": [
+        501,
+        502,
+        503,
+        504
+       ],
+       "medium": [],
+       "videoCoding": [],
+       "audioCoding": [],
+       "resolution": [],
+       "group": []
+      }
+     },
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "null_data",
+   "site": {
+    "id": 1,
+    "name": "朱雀样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TNodeSpider",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><meta name=\"x-csrf-token\" content=\"tok-1\"></head></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"data\": null}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "<内部异常>",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "POST",
+     "url": "https://pt.example.org/api/torrent/advancedSearch",
+     "params": [],
+     "headers": {
+      "x-csrf-token": "tok-1",
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": {
+      "json": {
+       "page": 1,
+       "size": 100,
+       "type": "title",
+       "keyword": "",
+       "sorter": "id",
+       "order": "desc",
+       "tags": [],
+       "category": [
+        501,
+        502,
+        503,
+        504
+       ],
+       "medium": [],
+       "videoCoding": [],
+       "audioCoding": [],
+       "resolution": [],
+       "group": []
+      }
+     },
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "list_payload",
+   "site": {
+    "id": 1,
+    "name": "朱雀样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TNodeSpider",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><meta name=\"x-csrf-token\" content=\"tok-1\"></head></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "[]"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "<内部异常>",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "POST",
+     "url": "https://pt.example.org/api/torrent/advancedSearch",
+     "params": [],
+     "headers": {
+      "x-csrf-token": "tok-1",
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": {
+      "json": {
+       "page": 1,
+       "size": 100,
+       "type": "title",
+       "keyword": "",
+       "sorter": "id",
+       "order": "desc",
+       "tags": [],
+       "category": [
+        501,
+        502,
+        503,
+        504
+       ],
+       "medium": [],
+       "videoCoding": [],
+       "audioCoding": [],
+       "resolution": [],
+       "group": []
+      }
+     },
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "bad_item",
+   "site": {
+    "id": 1,
+    "name": "朱雀样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TNodeSpider",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><meta name=\"x-csrf-token\" content=\"tok-1\"></head></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"data\": {\"torrents\": [{\"id\": 11, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"upload_time\": 1767225600, \"size\": 2147483648, \"seeding\": 5, \"leeching\": 2, \"complete\": 9, \"downloadRate\": 0, \"uploadRate\": 2, \"imdb\": \"tt7654321\"}, \"x\"]}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "<内部异常>",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "POST",
+     "url": "https://pt.example.org/api/torrent/advancedSearch",
+     "params": [],
+     "headers": {
+      "x-csrf-token": "tok-1",
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": {
+      "json": {
+       "page": 1,
+       "size": 100,
+       "type": "title",
+       "keyword": "",
+       "sorter": "id",
+       "order": "desc",
+       "tags": [],
+       "category": [
+        501,
+        502,
+        503,
+        504
+       ],
+       "medium": [],
+       "videoCoding": [],
+       "audioCoding": [],
+       "resolution": [],
+       "group": []
+      }
+     },
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "bad_torrents",
+   "site": {
+    "id": 1,
+    "name": "朱雀样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TNodeSpider",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><meta name=\"x-csrf-token\" content=\"tok-1\"></head></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"data\": {\"torrents\": 5}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "<内部异常>",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "POST",
+     "url": "https://pt.example.org/api/torrent/advancedSearch",
+     "params": [],
+     "headers": {
+      "x-csrf-token": "tok-1",
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": {
+      "json": {
+       "page": 1,
+       "size": 100,
+       "type": "title",
+       "keyword": "",
+       "sorter": "id",
+       "order": "desc",
+       "tags": [],
+       "category": [
+        501,
+        502,
+        503,
+        504
+       ],
+       "medium": [],
+       "videoCoding": [],
+       "audioCoding": [],
+       "resolution": [],
+       "group": []
+      }
+     },
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "page_size",
+   "name": "page_size",
+   "site": {
+    "id": 1,
+    "name": "朱雀样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TNodeSpider",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb"
+   },
+   "calls": [
+    {
+     "keyword": null
+    },
+    {
+     "keyword": "x"
+    }
+   ],
+   "results": [
+    100,
+    100
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "connection_ok",
+   "site": {
+    "id": 1,
+    "name": "朱雀样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TNodeSpider",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 1,
+    "pri": 2,
+    "downloader": "qb",
+    "timeout": 33
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><meta name=\"x-csrf-token\" content=\"tok-1\"></head></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"data\": {\"id\": 1}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      true,
+      "连接成功"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": "http://proxy.test:3128",
+     "timeout": 33,
+     "body": null,
+     "redirects": false
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/user/getInfo",
+     "params": [],
+     "headers": {
+      "x-csrf-token": "tok-1",
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": "http://proxy.test:3128",
+     "timeout": 33,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "connection_twice",
+   "site": {
+    "id": 1,
+    "name": "朱雀样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TNodeSpider",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><meta name=\"x-csrf-token\" content=\"tok-1\"></head></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"data\": {\"id\": 1}}"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><meta name=\"x-csrf-token\" content=\"tok-1\"></head></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"data\": {\"id\": 1}}"
+    }
+   ],
+   "calls": [
+    {},
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      true,
+      "连接成功"
+     ]
+    },
+    {
+     "value": [
+      true,
+      "连接成功"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/user/getInfo",
+     "params": [],
+     "headers": {
+      "x-csrf-token": "tok-1",
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/user/getInfo",
+     "params": [],
+     "headers": {
+      "x-csrf-token": "tok-1",
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "connection_bound_domain",
+   "site": {
+    "id": 1,
+    "name": "朱雀样例",
+    "domain": "https://zhuque.in/",
+    "parser": null,
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><meta name=\"x-csrf-token\" content=\"tok-1\"></head></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"data\": {\"id\": 1}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      true,
+      "连接成功"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://zhuque.in/",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    },
+    {
+     "method": "GET",
+     "url": "https://zhuque.in/api/user/getInfo",
+     "params": [],
+     "headers": {
+      "x-csrf-token": "tok-1",
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "connection_schema",
+   "site": {
+    "id": 1,
+    "name": "朱雀样例",
+    "domain": "https://pt.example.org/",
+    "parser": null,
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "schema": "TNode"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><meta name=\"x-csrf-token\" content=\"tok-1\"></head></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"data\": {\"id\": 1}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      true,
+      "连接成功"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/user/getInfo",
+     "params": [],
+     "headers": {
+      "x-csrf-token": "tok-1",
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "connection_expired",
+   "site": {
+    "id": 1,
+    "name": "朱雀样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TNodeSpider",
+    "cookie": null,
+    "ua": null,
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><meta name=\"x-csrf-token\" content=\"tok-1\"></head></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"data\": null}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      false,
+      "Cookie已失效"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "Contract-Site-UA/1.0"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/user/getInfo",
+     "params": [],
+     "headers": {
+      "x-csrf-token": "tok-1",
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "Contract-Site-UA/1.0"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "connection_not_mapping",
+   "site": {
+    "id": 1,
+    "name": "朱雀样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TNodeSpider",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><meta name=\"x-csrf-token\" content=\"tok-1\"></head></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "[1]"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      false,
+      "Cookie已失效"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/user/getInfo",
+     "params": [],
+     "headers": {
+      "x-csrf-token": "tok-1",
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "connection_no_token",
+   "site": {
+    "id": 1,
+    "name": "朱雀样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TNodeSpider",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<p>x</p>"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      false,
+      "无法获取Token"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "connection_home_404",
+   "site": {
+    "id": 1,
+    "name": "朱雀样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TNodeSpider",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb"
+   },
+   "replies": [
+    {
+     "status": 404,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "x"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      false,
+      "错误：404 Not Found"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "connection_home_redirect",
+   "site": {
+    "id": 1,
+    "name": "朱雀样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TNodeSpider",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb"
+   },
+   "replies": [
+    {
+     "status": 302,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": ""
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      false,
+      "错误：302 Found"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "connection_home_down",
+   "site": {
+    "id": 1,
+    "name": "朱雀样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TNodeSpider",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb"
+   },
+   "replies": [
+    {
+     "fail": true
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      false,
+      "无法打开网站！"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "connection_api_down",
+   "site": {
+    "id": 1,
+    "name": "朱雀样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TNodeSpider",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><meta name=\"x-csrf-token\" content=\"tok-1\"></head></html>"
+    },
+    {
+     "fail": true
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      false,
+      "无法打开网站！"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/user/getInfo",
+     "params": [],
+     "headers": {
+      "x-csrf-token": "tok-1",
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "connection_api_500",
+   "site": {
+    "id": 1,
+    "name": "朱雀样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TNodeSpider",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><meta name=\"x-csrf-token\" content=\"tok-1\"></head></html>"
+    },
+    {
+     "status": 500,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      false,
+      "错误：500 Internal Server Error"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/user/getInfo",
+     "params": [],
+     "headers": {
+      "x-csrf-token": "tok-1",
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "connection_not_json",
+   "site": {
+    "id": 1,
+    "name": "朱雀样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TNodeSpider",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><meta name=\"x-csrf-token\" content=\"tok-1\"></head></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "x"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "error": "<内部异常>"
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/user/getInfo",
+     "params": [],
+     "headers": {
+      "x-csrf-token": "tok-1",
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "restore",
+   "name": "restore_keeps_enclosure",
+   "site": {
+    "id": 1,
+    "name": "朱雀样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TNodeSpider",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb"
+   },
+   "calls": [
+    {
+     "site": 1,
+     "torrent_id": "39",
+     "enclosure": "https://pt.example.org/x"
+    }
+   ],
+   "results": [
+    {
+     "value": "https://pt.example.org/x"
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "restore",
+   "name": "restore_missing",
+   "site": {
+    "id": 1,
+    "name": "朱雀样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TNodeSpider",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb"
+   },
+   "calls": [
+    {
+     "site": 1,
+     "torrent_id": "39"
+    }
+   ],
+   "results": [
+    {
+     "value": null
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": []
+  }
+ ],
+ "site_user_agent": "Contract-Site-UA/1.0",
+ "user_agent": "MoviePilot/3.3.0 (Linux 6.18.44-fc-v3140; x86_64)",
+ "normal_user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36",
+ "proxy": "http://proxy.test:3128",
+ "timezone": "Asia/Shanghai"
+}

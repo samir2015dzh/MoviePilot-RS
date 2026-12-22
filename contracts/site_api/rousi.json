@@ -1,0 +1,5346 @@
+{
+ "meta": {
+  "generator": "scripts/export_site_api_contract.py",
+  "git": {
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {
+   "pydantic": "2.13.4",
+   "fastapi": "0.141.1",
+   "sqlalchemy": "2.0.52"
+  },
+  "hostname": "contract-host",
+  "items": 42
+ },
+ "scenarios": [
+  {
+   "kind": "search",
+   "name": "browse",
+   "site": {
+    "id": 1,
+    "name": "Rousi 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "RousiPro",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "synthetic-rousi-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"data\": {\"torrents\": [{\"id\": 11, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": \"movie\", \"promotion\": {\"is_active\": true, \"down_multiplier\": 0, \"up_multiplier\": \"2.0\", \"until\": \"2026-01-03T08:00:00+08:00\"}}, {\"id\": \"uuid-12\", \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": {\"slug\": \"TV\", \"name\": \"剧集\"}, \"promotion\": {\"is_active\": false, \"down_multiplier\": 0}}, {\"id\": 13, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": {\"slug\": \"\", \"name\": \"Movie\"}, \"promotion\": {\"is_active\": 1}}, {\"id\": 14, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": \"music\", \"promotion\": null}, {\"id\": 15, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": 5, \"promotion\": {\"is_active\": true, \"down_multiplier\": 0.5, \"until\": \"未知\"}}, {\"id\": 16, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": null, \"size\": null, \"seeders\": null, \"leechers\": null, \"downloads\": null, \"category\": {\"slug\": 7}, \"promotion\": {}}, {\"id\": 17, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-02 03:04:05\", \"size\": 1.9, \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": null, \"promotion\": {\"is_active\": true, \"down_multiplier\": 0, \"up_multiplier\": \"2.0\", \"until\": \"2026-01-03T08:00:00+08:00\"}}, {}]}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/11",
+       "page_url": "https://example.org/torrents/11",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": "2026-01-03 08:00:00",
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "2X免费"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/uuid-12",
+       "page_url": "https://example.org/torrents/uuid-12",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电视剧",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/13",
+       "page_url": "https://example.org/torrents/13",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/14",
+       "page_url": "https://example.org/torrents/14",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/15",
+       "page_url": "https://example.org/torrents/15",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": "未知",
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "50%"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/16",
+       "page_url": "https://example.org/torrents/16",
+       "size": 0,
+       "seeders": 0,
+       "peers": 0,
+       "grabs": 0,
+       "pubdate": null,
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/17",
+       "page_url": "https://example.org/torrents/17",
+       "size": 1,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": "2026-01-03 08:00:00",
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "2X免费"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": null,
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/None",
+       "page_url": "https://example.org/torrents/None",
+       "size": 0,
+       "seeders": 0,
+       "peers": 0,
+       "grabs": 0,
+       "pubdate": null,
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "普通"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 8,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "page_size",
+       "100"
+      ]
+     ],
+     "headers": {
+      "authorization": "Bearer synthetic-rousi-key",
+      "accept": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "keyword",
+   "site": {
+    "id": 1,
+    "name": "Rousi 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "RousiPro",
+    "cookie": "uid=1; pass=x",
+    "ua": null,
+    "proxy": 1,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "synthetic-rousi-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"data\": {\"torrents\": [{\"id\": 11, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": \"movie\", \"promotion\": {\"is_active\": true, \"down_multiplier\": 0, \"up_multiplier\": \"2.0\", \"until\": \"2026-01-03T08:00:00+08:00\"}}, {\"id\": \"uuid-12\", \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": {\"slug\": \"TV\", \"name\": \"剧集\"}, \"promotion\": {\"is_active\": false, \"down_multiplier\": 0}}, {\"id\": 13, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": {\"slug\": \"\", \"name\": \"Movie\"}, \"promotion\": {\"is_active\": 1}}, {\"id\": 14, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": \"music\", \"promotion\": null}, {\"id\": 15, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": 5, \"promotion\": {\"is_active\": true, \"down_multiplier\": 0.5, \"until\": \"未知\"}}, {\"id\": 16, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": null, \"size\": null, \"seeders\": null, \"leechers\": null, \"downloads\": null, \"category\": {\"slug\": 7}, \"promotion\": {}}, {\"id\": 17, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-02 03:04:05\", \"size\": 1.9, \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": null, \"promotion\": {\"is_active\": true, \"down_multiplier\": 0, \"up_multiplier\": \"2.0\", \"until\": \"2026-01-03T08:00:00+08:00\"}}, {}]}}"
+    }
+   ],
+   "calls": [
+    {
+     "keyword": "流浪 地球&x",
+     "page": 2
+    }
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "Contract-Site-UA/1.0",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IHRydWUsICJyZXN1bHQiOiAiZGF0YS5kb3dubG9hZF91cmwifQ==]https://example.org/api/v1/torrents/11",
+       "page_url": "https://example.org/torrents/11",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": "2026-01-03 08:00:00",
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "2X免费"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "Contract-Site-UA/1.0",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IHRydWUsICJyZXN1bHQiOiAiZGF0YS5kb3dubG9hZF91cmwifQ==]https://example.org/api/v1/torrents/uuid-12",
+       "page_url": "https://example.org/torrents/uuid-12",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电视剧",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "Contract-Site-UA/1.0",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IHRydWUsICJyZXN1bHQiOiAiZGF0YS5kb3dubG9hZF91cmwifQ==]https://example.org/api/v1/torrents/13",
+       "page_url": "https://example.org/torrents/13",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "Contract-Site-UA/1.0",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IHRydWUsICJyZXN1bHQiOiAiZGF0YS5kb3dubG9hZF91cmwifQ==]https://example.org/api/v1/torrents/14",
+       "page_url": "https://example.org/torrents/14",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "Contract-Site-UA/1.0",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IHRydWUsICJyZXN1bHQiOiAiZGF0YS5kb3dubG9hZF91cmwifQ==]https://example.org/api/v1/torrents/15",
+       "page_url": "https://example.org/torrents/15",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": "未知",
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "50%"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "Contract-Site-UA/1.0",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IHRydWUsICJyZXN1bHQiOiAiZGF0YS5kb3dubG9hZF91cmwifQ==]https://example.org/api/v1/torrents/16",
+       "page_url": "https://example.org/torrents/16",
+       "size": 0,
+       "seeders": 0,
+       "peers": 0,
+       "grabs": 0,
+       "pubdate": null,
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "Contract-Site-UA/1.0",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IHRydWUsICJyZXN1bHQiOiAiZGF0YS5kb3dubG9hZF91cmwifQ==]https://example.org/api/v1/torrents/17",
+       "page_url": "https://example.org/torrents/17",
+       "size": 1,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": "2026-01-03 08:00:00",
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "2X免费"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "Contract-Site-UA/1.0",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": null,
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IHRydWUsICJyZXN1bHQiOiAiZGF0YS5kb3dubG9hZF91cmwifQ==]https://example.org/api/v1/torrents/None",
+       "page_url": "https://example.org/torrents/None",
+       "size": 0,
+       "seeders": 0,
+       "peers": 0,
+       "grabs": 0,
+       "pubdate": null,
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "普通"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 8,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "3"
+      ],
+      [
+       "page_size",
+       "100"
+      ],
+      [
+       "keyword",
+       "流浪 地球 x"
+      ]
+     ],
+     "headers": {
+      "authorization": "Bearer synthetic-rousi-key",
+      "accept": "application/json"
+     },
+     "cookies": {},
+     "proxy": "http://proxy.test:3128",
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "imdb",
+   "site": {
+    "id": 1,
+    "name": "Rousi 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "RousiPro",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "synthetic-rousi-key",
+    "timeout": 40
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"data\": {\"torrents\": [{\"id\": 11, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": \"movie\", \"promotion\": {\"is_active\": true, \"down_multiplier\": 0, \"up_multiplier\": \"2.0\", \"until\": \"2026-01-03T08:00:00+08:00\"}}, {\"id\": \"uuid-12\", \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": {\"slug\": \"TV\", \"name\": \"剧集\"}, \"promotion\": {\"is_active\": false, \"down_multiplier\": 0}}, {\"id\": 13, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": {\"slug\": \"\", \"name\": \"Movie\"}, \"promotion\": {\"is_active\": 1}}, {\"id\": 14, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": \"music\", \"promotion\": null}, {\"id\": 15, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": 5, \"promotion\": {\"is_active\": true, \"down_multiplier\": 0.5, \"until\": \"未知\"}}, {\"id\": 16, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": null, \"size\": null, \"seeders\": null, \"leechers\": null, \"downloads\": null, \"category\": {\"slug\": 7}, \"promotion\": {}}, {\"id\": 17, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-02 03:04:05\", \"size\": 1.9, \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": null, \"promotion\": {\"is_active\": true, \"down_multiplier\": 0, \"up_multiplier\": \"2.0\", \"until\": \"2026-01-03T08:00:00+08:00\"}}, {}]}}"
+    }
+   ],
+   "calls": [
+    {
+     "keyword": "tt1234567"
+    }
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/11",
+       "page_url": "https://example.org/torrents/11",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": "2026-01-03 08:00:00",
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "2X免费"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/uuid-12",
+       "page_url": "https://example.org/torrents/uuid-12",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电视剧",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/13",
+       "page_url": "https://example.org/torrents/13",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/14",
+       "page_url": "https://example.org/torrents/14",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/15",
+       "page_url": "https://example.org/torrents/15",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": "未知",
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "50%"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/16",
+       "page_url": "https://example.org/torrents/16",
+       "size": 0,
+       "seeders": 0,
+       "peers": 0,
+       "grabs": 0,
+       "pubdate": null,
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/17",
+       "page_url": "https://example.org/torrents/17",
+       "size": 1,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": "2026-01-03 08:00:00",
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "2X免费"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": null,
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/None",
+       "page_url": "https://example.org/torrents/None",
+       "size": 0,
+       "seeders": 0,
+       "peers": 0,
+       "grabs": 0,
+       "pubdate": null,
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "普通"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 8,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "page_size",
+       "100"
+      ],
+      [
+       "keyword",
+       "tt1234567"
+      ]
+     ],
+     "headers": {
+      "authorization": "Bearer synthetic-rousi-key",
+      "accept": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 40,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "movie",
+   "site": {
+    "id": 1,
+    "name": "Rousi 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "RousiPro",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "synthetic-rousi-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"data\": {\"torrents\": [{\"id\": 11, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": \"movie\", \"promotion\": {\"is_active\": true, \"down_multiplier\": 0, \"up_multiplier\": \"2.0\", \"until\": \"2026-01-03T08:00:00+08:00\"}}, {\"id\": \"uuid-12\", \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": {\"slug\": \"TV\", \"name\": \"剧集\"}, \"promotion\": {\"is_active\": false, \"down_multiplier\": 0}}, {\"id\": 13, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": {\"slug\": \"\", \"name\": \"Movie\"}, \"promotion\": {\"is_active\": 1}}, {\"id\": 14, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": \"music\", \"promotion\": null}, {\"id\": 15, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": 5, \"promotion\": {\"is_active\": true, \"down_multiplier\": 0.5, \"until\": \"未知\"}}, {\"id\": 16, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": null, \"size\": null, \"seeders\": null, \"leechers\": null, \"downloads\": null, \"category\": {\"slug\": 7}, \"promotion\": {}}, {\"id\": 17, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-02 03:04:05\", \"size\": 1.9, \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": null, \"promotion\": {\"is_active\": true, \"down_multiplier\": 0, \"up_multiplier\": \"2.0\", \"until\": \"2026-01-03T08:00:00+08:00\"}}, {}]}}"
+    }
+   ],
+   "calls": [
+    {
+     "keyword": "x",
+     "mtype": "movie"
+    }
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/11",
+       "page_url": "https://example.org/torrents/11",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": "2026-01-03 08:00:00",
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "2X免费"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/uuid-12",
+       "page_url": "https://example.org/torrents/uuid-12",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电视剧",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/13",
+       "page_url": "https://example.org/torrents/13",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/14",
+       "page_url": "https://example.org/torrents/14",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/15",
+       "page_url": "https://example.org/torrents/15",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": "未知",
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "50%"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/16",
+       "page_url": "https://example.org/torrents/16",
+       "size": 0,
+       "seeders": 0,
+       "peers": 0,
+       "grabs": 0,
+       "pubdate": null,
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/17",
+       "page_url": "https://example.org/torrents/17",
+       "size": 1,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": "2026-01-03 08:00:00",
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "2X免费"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": null,
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/None",
+       "page_url": "https://example.org/torrents/None",
+       "size": 0,
+       "seeders": 0,
+       "peers": 0,
+       "grabs": 0,
+       "pubdate": null,
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "普通"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 8,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "page_size",
+       "100"
+      ],
+      [
+       "keyword",
+       "x"
+      ],
+      [
+       "category",
+       "movie"
+      ]
+     ],
+     "headers": {
+      "authorization": "Bearer synthetic-rousi-key",
+      "accept": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "tv",
+   "site": {
+    "id": 1,
+    "name": "Rousi 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "RousiPro",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "synthetic-rousi-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"data\": {\"torrents\": [{\"id\": 11, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": \"movie\", \"promotion\": {\"is_active\": true, \"down_multiplier\": 0, \"up_multiplier\": \"2.0\", \"until\": \"2026-01-03T08:00:00+08:00\"}}, {\"id\": \"uuid-12\", \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": {\"slug\": \"TV\", \"name\": \"剧集\"}, \"promotion\": {\"is_active\": false, \"down_multiplier\": 0}}, {\"id\": 13, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": {\"slug\": \"\", \"name\": \"Movie\"}, \"promotion\": {\"is_active\": 1}}, {\"id\": 14, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": \"music\", \"promotion\": null}, {\"id\": 15, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": 5, \"promotion\": {\"is_active\": true, \"down_multiplier\": 0.5, \"until\": \"未知\"}}, {\"id\": 16, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": null, \"size\": null, \"seeders\": null, \"leechers\": null, \"downloads\": null, \"category\": {\"slug\": 7}, \"promotion\": {}}, {\"id\": 17, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-02 03:04:05\", \"size\": 1.9, \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": null, \"promotion\": {\"is_active\": true, \"down_multiplier\": 0, \"up_multiplier\": \"2.0\", \"until\": \"2026-01-03T08:00:00+08:00\"}}, {}]}}"
+    }
+   ],
+   "calls": [
+    {
+     "mtype": "tv"
+    }
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/11",
+       "page_url": "https://example.org/torrents/11",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": "2026-01-03 08:00:00",
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "2X免费"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/uuid-12",
+       "page_url": "https://example.org/torrents/uuid-12",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电视剧",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/13",
+       "page_url": "https://example.org/torrents/13",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/14",
+       "page_url": "https://example.org/torrents/14",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/15",
+       "page_url": "https://example.org/torrents/15",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": "未知",
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "50%"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/16",
+       "page_url": "https://example.org/torrents/16",
+       "size": 0,
+       "seeders": 0,
+       "peers": 0,
+       "grabs": 0,
+       "pubdate": null,
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/17",
+       "page_url": "https://example.org/torrents/17",
+       "size": 1,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": "2026-01-03 08:00:00",
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "2X免费"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": null,
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/None",
+       "page_url": "https://example.org/torrents/None",
+       "size": 0,
+       "seeders": 0,
+       "peers": 0,
+       "grabs": 0,
+       "pubdate": null,
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "普通"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 8,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "page_size",
+       "100"
+      ],
+      [
+       "category",
+       "tv"
+      ]
+     ],
+     "headers": {
+      "authorization": "Bearer synthetic-rousi-key",
+      "accept": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "cat_0",
+   "site": {
+    "id": 1,
+    "name": "Rousi 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "RousiPro",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "synthetic-rousi-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"data\": {\"torrents\": [{\"id\": 11, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": \"movie\", \"promotion\": {\"is_active\": true, \"down_multiplier\": 0, \"up_multiplier\": \"2.0\", \"until\": \"2026-01-03T08:00:00+08:00\"}}, {\"id\": \"uuid-12\", \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": {\"slug\": \"TV\", \"name\": \"剧集\"}, \"promotion\": {\"is_active\": false, \"down_multiplier\": 0}}, {\"id\": 13, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": {\"slug\": \"\", \"name\": \"Movie\"}, \"promotion\": {\"is_active\": 1}}, {\"id\": 14, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": \"music\", \"promotion\": null}, {\"id\": 15, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": 5, \"promotion\": {\"is_active\": true, \"down_multiplier\": 0.5, \"until\": \"未知\"}}, {\"id\": 16, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": null, \"size\": null, \"seeders\": null, \"leechers\": null, \"downloads\": null, \"category\": {\"slug\": 7}, \"promotion\": {}}, {\"id\": 17, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-02 03:04:05\", \"size\": 1.9, \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": null, \"promotion\": {\"is_active\": true, \"down_multiplier\": 0, \"up_multiplier\": \"2.0\", \"until\": \"2026-01-03T08:00:00+08:00\"}}, {}]}}"
+    }
+   ],
+   "calls": [
+    {
+     "cat": "5",
+     "mtype": "tv"
+    }
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/11",
+       "page_url": "https://example.org/torrents/11",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": "2026-01-03 08:00:00",
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "2X免费"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/uuid-12",
+       "page_url": "https://example.org/torrents/uuid-12",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电视剧",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/13",
+       "page_url": "https://example.org/torrents/13",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/14",
+       "page_url": "https://example.org/torrents/14",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/15",
+       "page_url": "https://example.org/torrents/15",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": "未知",
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "50%"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/16",
+       "page_url": "https://example.org/torrents/16",
+       "size": 0,
+       "seeders": 0,
+       "peers": 0,
+       "grabs": 0,
+       "pubdate": null,
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/17",
+       "page_url": "https://example.org/torrents/17",
+       "size": 1,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": "2026-01-03 08:00:00",
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "2X免费"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": null,
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/None",
+       "page_url": "https://example.org/torrents/None",
+       "size": 0,
+       "seeders": 0,
+       "peers": 0,
+       "grabs": 0,
+       "pubdate": null,
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "普通"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 8,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "page_size",
+       "100"
+      ],
+      [
+       "category",
+       "music"
+      ]
+     ],
+     "headers": {
+      "authorization": "Bearer synthetic-rousi-key",
+      "accept": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "cat_1",
+   "site": {
+    "id": 1,
+    "name": "Rousi 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "RousiPro",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "synthetic-rousi-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"data\": {\"torrents\": [{\"id\": 11, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": \"movie\", \"promotion\": {\"is_active\": true, \"down_multiplier\": 0, \"up_multiplier\": \"2.0\", \"until\": \"2026-01-03T08:00:00+08:00\"}}, {\"id\": \"uuid-12\", \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": {\"slug\": \"TV\", \"name\": \"剧集\"}, \"promotion\": {\"is_active\": false, \"down_multiplier\": 0}}, {\"id\": 13, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": {\"slug\": \"\", \"name\": \"Movie\"}, \"promotion\": {\"is_active\": 1}}, {\"id\": 14, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": \"music\", \"promotion\": null}, {\"id\": 15, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": 5, \"promotion\": {\"is_active\": true, \"down_multiplier\": 0.5, \"until\": \"未知\"}}, {\"id\": 16, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": null, \"size\": null, \"seeders\": null, \"leechers\": null, \"downloads\": null, \"category\": {\"slug\": 7}, \"promotion\": {}}, {\"id\": 17, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-02 03:04:05\", \"size\": 1.9, \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": null, \"promotion\": {\"is_active\": true, \"down_multiplier\": 0, \"up_multiplier\": \"2.0\", \"until\": \"2026-01-03T08:00:00+08:00\"}}, {}]}}"
+    }
+   ],
+   "calls": [
+    {
+     "cat": " 9 , 6 ,1",
+     "mtype": "tv"
+    }
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/11",
+       "page_url": "https://example.org/torrents/11",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": "2026-01-03 08:00:00",
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "2X免费"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/uuid-12",
+       "page_url": "https://example.org/torrents/uuid-12",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电视剧",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/13",
+       "page_url": "https://example.org/torrents/13",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/14",
+       "page_url": "https://example.org/torrents/14",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/15",
+       "page_url": "https://example.org/torrents/15",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": "未知",
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "50%"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/16",
+       "page_url": "https://example.org/torrents/16",
+       "size": 0,
+       "seeders": 0,
+       "peers": 0,
+       "grabs": 0,
+       "pubdate": null,
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/17",
+       "page_url": "https://example.org/torrents/17",
+       "size": 1,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": "2026-01-03 08:00:00",
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "2X免费"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": null,
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/None",
+       "page_url": "https://example.org/torrents/None",
+       "size": 0,
+       "seeders": 0,
+       "peers": 0,
+       "grabs": 0,
+       "pubdate": null,
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "普通"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 8,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "page_size",
+       "100"
+      ],
+      [
+       "category",
+       "variety"
+      ]
+     ],
+     "headers": {
+      "authorization": "Bearer synthetic-rousi-key",
+      "accept": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "cat_2",
+   "site": {
+    "id": 1,
+    "name": "Rousi 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "RousiPro",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "synthetic-rousi-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"data\": {\"torrents\": [{\"id\": 11, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": \"movie\", \"promotion\": {\"is_active\": true, \"down_multiplier\": 0, \"up_multiplier\": \"2.0\", \"until\": \"2026-01-03T08:00:00+08:00\"}}, {\"id\": \"uuid-12\", \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": {\"slug\": \"TV\", \"name\": \"剧集\"}, \"promotion\": {\"is_active\": false, \"down_multiplier\": 0}}, {\"id\": 13, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": {\"slug\": \"\", \"name\": \"Movie\"}, \"promotion\": {\"is_active\": 1}}, {\"id\": 14, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": \"music\", \"promotion\": null}, {\"id\": 15, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": 5, \"promotion\": {\"is_active\": true, \"down_multiplier\": 0.5, \"until\": \"未知\"}}, {\"id\": 16, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": null, \"size\": null, \"seeders\": null, \"leechers\": null, \"downloads\": null, \"category\": {\"slug\": 7}, \"promotion\": {}}, {\"id\": 17, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-02 03:04:05\", \"size\": 1.9, \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": null, \"promotion\": {\"is_active\": true, \"down_multiplier\": 0, \"up_multiplier\": \"2.0\", \"until\": \"2026-01-03T08:00:00+08:00\"}}, {}]}}"
+    }
+   ],
+   "calls": [
+    {
+     "cat": "9",
+     "mtype": "tv"
+    }
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/11",
+       "page_url": "https://example.org/torrents/11",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": "2026-01-03 08:00:00",
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "2X免费"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/uuid-12",
+       "page_url": "https://example.org/torrents/uuid-12",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电视剧",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/13",
+       "page_url": "https://example.org/torrents/13",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/14",
+       "page_url": "https://example.org/torrents/14",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/15",
+       "page_url": "https://example.org/torrents/15",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": "未知",
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "50%"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/16",
+       "page_url": "https://example.org/torrents/16",
+       "size": 0,
+       "seeders": 0,
+       "peers": 0,
+       "grabs": 0,
+       "pubdate": null,
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/17",
+       "page_url": "https://example.org/torrents/17",
+       "size": 1,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": "2026-01-03 08:00:00",
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "2X免费"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": null,
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/None",
+       "page_url": "https://example.org/torrents/None",
+       "size": 0,
+       "seeders": 0,
+       "peers": 0,
+       "grabs": 0,
+       "pubdate": null,
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "普通"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 8,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "page_size",
+       "100"
+      ]
+     ],
+     "headers": {
+      "authorization": "Bearer synthetic-rousi-key",
+      "accept": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "cat_3",
+   "site": {
+    "id": 1,
+    "name": "Rousi 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "RousiPro",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "synthetic-rousi-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"data\": {\"torrents\": [{\"id\": 11, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": \"movie\", \"promotion\": {\"is_active\": true, \"down_multiplier\": 0, \"up_multiplier\": \"2.0\", \"until\": \"2026-01-03T08:00:00+08:00\"}}, {\"id\": \"uuid-12\", \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": {\"slug\": \"TV\", \"name\": \"剧集\"}, \"promotion\": {\"is_active\": false, \"down_multiplier\": 0}}, {\"id\": 13, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": {\"slug\": \"\", \"name\": \"Movie\"}, \"promotion\": {\"is_active\": 1}}, {\"id\": 14, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": \"music\", \"promotion\": null}, {\"id\": 15, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": 5, \"promotion\": {\"is_active\": true, \"down_multiplier\": 0.5, \"until\": \"未知\"}}, {\"id\": 16, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": null, \"size\": null, \"seeders\": null, \"leechers\": null, \"downloads\": null, \"category\": {\"slug\": 7}, \"promotion\": {}}, {\"id\": 17, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-02 03:04:05\", \"size\": 1.9, \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": null, \"promotion\": {\"is_active\": true, \"down_multiplier\": 0, \"up_multiplier\": \"2.0\", \"until\": \"2026-01-03T08:00:00+08:00\"}}, {}]}}"
+    }
+   ],
+   "calls": [
+    {
+     "cat": "1,2",
+     "mtype": "tv"
+    }
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/11",
+       "page_url": "https://example.org/torrents/11",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": "2026-01-03 08:00:00",
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "2X免费"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/uuid-12",
+       "page_url": "https://example.org/torrents/uuid-12",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电视剧",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/13",
+       "page_url": "https://example.org/torrents/13",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/14",
+       "page_url": "https://example.org/torrents/14",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/15",
+       "page_url": "https://example.org/torrents/15",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": "未知",
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "50%"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/16",
+       "page_url": "https://example.org/torrents/16",
+       "size": 0,
+       "seeders": 0,
+       "peers": 0,
+       "grabs": 0,
+       "pubdate": null,
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/17",
+       "page_url": "https://example.org/torrents/17",
+       "size": 1,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": "2026-01-03 08:00:00",
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "2X免费"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": null,
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/None",
+       "page_url": "https://example.org/torrents/None",
+       "size": 0,
+       "seeders": 0,
+       "peers": 0,
+       "grabs": 0,
+       "pubdate": null,
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "普通"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 8,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "page_size",
+       "100"
+      ],
+      [
+       "category",
+       "movie"
+      ]
+     ],
+     "headers": {
+      "authorization": "Bearer synthetic-rousi-key",
+      "accept": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "cat_4",
+   "site": {
+    "id": 1,
+    "name": "Rousi 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "RousiPro",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "synthetic-rousi-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"data\": {\"torrents\": [{\"id\": 11, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": \"movie\", \"promotion\": {\"is_active\": true, \"down_multiplier\": 0, \"up_multiplier\": \"2.0\", \"until\": \"2026-01-03T08:00:00+08:00\"}}, {\"id\": \"uuid-12\", \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": {\"slug\": \"TV\", \"name\": \"剧集\"}, \"promotion\": {\"is_active\": false, \"down_multiplier\": 0}}, {\"id\": 13, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": {\"slug\": \"\", \"name\": \"Movie\"}, \"promotion\": {\"is_active\": 1}}, {\"id\": 14, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": \"music\", \"promotion\": null}, {\"id\": 15, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": 5, \"promotion\": {\"is_active\": true, \"down_multiplier\": 0.5, \"until\": \"未知\"}}, {\"id\": 16, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": null, \"size\": null, \"seeders\": null, \"leechers\": null, \"downloads\": null, \"category\": {\"slug\": 7}, \"promotion\": {}}, {\"id\": 17, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-02 03:04:05\", \"size\": 1.9, \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": null, \"promotion\": {\"is_active\": true, \"down_multiplier\": 0, \"up_multiplier\": \"2.0\", \"until\": \"2026-01-03T08:00:00+08:00\"}}, {}]}}"
+    }
+   ],
+   "calls": [
+    {
+     "cat": ",",
+     "mtype": "tv"
+    }
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/11",
+       "page_url": "https://example.org/torrents/11",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": "2026-01-03 08:00:00",
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "2X免费"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/uuid-12",
+       "page_url": "https://example.org/torrents/uuid-12",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电视剧",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/13",
+       "page_url": "https://example.org/torrents/13",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/14",
+       "page_url": "https://example.org/torrents/14",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/15",
+       "page_url": "https://example.org/torrents/15",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": "未知",
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "50%"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/16",
+       "page_url": "https://example.org/torrents/16",
+       "size": 0,
+       "seeders": 0,
+       "peers": 0,
+       "grabs": 0,
+       "pubdate": null,
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/17",
+       "page_url": "https://example.org/torrents/17",
+       "size": 1,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": "2026-01-03 08:00:00",
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "2X免费"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": null,
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/None",
+       "page_url": "https://example.org/torrents/None",
+       "size": 0,
+       "seeders": 0,
+       "peers": 0,
+       "grabs": 0,
+       "pubdate": null,
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "普通"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 8,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "page_size",
+       "100"
+      ]
+     ],
+     "headers": {
+      "authorization": "Bearer synthetic-rousi-key",
+      "accept": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "no_key",
+   "site": {
+    "id": 1,
+    "name": "Rousi 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "RousiPro",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": null
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"data\": {\"torrents\": [{\"id\": 11, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": \"movie\", \"promotion\": {\"is_active\": true, \"down_multiplier\": 0, \"up_multiplier\": \"2.0\", \"until\": \"2026-01-03T08:00:00+08:00\"}}, {\"id\": \"uuid-12\", \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": {\"slug\": \"TV\", \"name\": \"剧集\"}, \"promotion\": {\"is_active\": false, \"down_multiplier\": 0}}, {\"id\": 13, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": {\"slug\": \"\", \"name\": \"Movie\"}, \"promotion\": {\"is_active\": 1}}, {\"id\": 14, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": \"music\", \"promotion\": null}, {\"id\": 15, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": 5, \"promotion\": {\"is_active\": true, \"down_multiplier\": 0.5, \"until\": \"未知\"}}, {\"id\": 16, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": null, \"size\": null, \"seeders\": null, \"leechers\": null, \"downloads\": null, \"category\": {\"slug\": 7}, \"promotion\": {}}, {\"id\": 17, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-02 03:04:05\", \"size\": 1.9, \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": null, \"promotion\": {\"is_active\": true, \"down_multiplier\": 0, \"up_multiplier\": \"2.0\", \"until\": \"2026-01-03T08:00:00+08:00\"}}, {}]}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "subdomain",
+   "site": {
+    "id": 1,
+    "name": "Rousi 样例",
+    "domain": "https://www.rousi.pro/",
+    "parser": "RousiPro",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "synthetic-rousi-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"data\": {\"torrents\": [{\"id\": 11, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": \"movie\", \"promotion\": {\"is_active\": true, \"down_multiplier\": 0, \"up_multiplier\": \"2.0\", \"until\": \"2026-01-03T08:00:00+08:00\"}}, {\"id\": \"uuid-12\", \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": {\"slug\": \"TV\", \"name\": \"剧集\"}, \"promotion\": {\"is_active\": false, \"down_multiplier\": 0}}, {\"id\": 13, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": {\"slug\": \"\", \"name\": \"Movie\"}, \"promotion\": {\"is_active\": 1}}, {\"id\": 14, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": \"music\", \"promotion\": null}, {\"id\": 15, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": 5, \"promotion\": {\"is_active\": true, \"down_multiplier\": 0.5, \"until\": \"未知\"}}, {\"id\": 16, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": null, \"size\": null, \"seeders\": null, \"leechers\": null, \"downloads\": null, \"category\": {\"slug\": 7}, \"promotion\": {}}, {\"id\": 17, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-02 03:04:05\", \"size\": 1.9, \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": null, \"promotion\": {\"is_active\": true, \"down_multiplier\": 0, \"up_multiplier\": \"2.0\", \"until\": \"2026-01-03T08:00:00+08:00\"}}, {}]}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://rousi.pro/api/v1/torrents/11",
+       "page_url": "https://rousi.pro/torrents/11",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": "2026-01-03 08:00:00",
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "2X免费"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://rousi.pro/api/v1/torrents/uuid-12",
+       "page_url": "https://rousi.pro/torrents/uuid-12",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电视剧",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://rousi.pro/api/v1/torrents/13",
+       "page_url": "https://rousi.pro/torrents/13",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://rousi.pro/api/v1/torrents/14",
+       "page_url": "https://rousi.pro/torrents/14",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://rousi.pro/api/v1/torrents/15",
+       "page_url": "https://rousi.pro/torrents/15",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": "未知",
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "50%"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://rousi.pro/api/v1/torrents/16",
+       "page_url": "https://rousi.pro/torrents/16",
+       "size": 0,
+       "seeders": 0,
+       "peers": 0,
+       "grabs": 0,
+       "pubdate": null,
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://rousi.pro/api/v1/torrents/17",
+       "page_url": "https://rousi.pro/torrents/17",
+       "size": 1,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": "2026-01-03 08:00:00",
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "2X免费"
+      },
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": null,
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://rousi.pro/api/v1/torrents/None",
+       "page_url": "https://rousi.pro/torrents/None",
+       "size": 0,
+       "seeders": 0,
+       "peers": 0,
+       "grabs": 0,
+       "pubdate": null,
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "普通"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 8,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://rousi.pro/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "page_size",
+       "100"
+      ]
+     ],
+     "headers": {
+      "authorization": "Bearer synthetic-rousi-key",
+      "accept": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "rousi.pro",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "empty",
+   "site": {
+    "id": 1,
+    "name": "Rousi 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "RousiPro",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "synthetic-rousi-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"data\": {\"torrents\": []}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "page_size",
+       "100"
+      ]
+     ],
+     "headers": {
+      "authorization": "Bearer synthetic-rousi-key",
+      "accept": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "null_torrents",
+   "site": {
+    "id": 1,
+    "name": "Rousi 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "RousiPro",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "synthetic-rousi-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"data\": {\"torrents\": null}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "page_size",
+       "100"
+      ]
+     ],
+     "headers": {
+      "authorization": "Bearer synthetic-rousi-key",
+      "accept": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "missing_torrents",
+   "site": {
+    "id": 1,
+    "name": "Rousi 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "RousiPro",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "synthetic-rousi-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"data\": {}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "page_size",
+       "100"
+      ]
+     ],
+     "headers": {
+      "authorization": "Bearer synthetic-rousi-key",
+      "accept": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "missing_data",
+   "site": {
+    "id": 1,
+    "name": "Rousi 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "RousiPro",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "synthetic-rousi-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "page_size",
+       "100"
+      ]
+     ],
+     "headers": {
+      "authorization": "Bearer synthetic-rousi-key",
+      "accept": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "null_data",
+   "site": {
+    "id": 1,
+    "name": "Rousi 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "RousiPro",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "synthetic-rousi-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"data\": null}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "<内部异常>",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "page_size",
+       "100"
+      ]
+     ],
+     "headers": {
+      "authorization": "Bearer synthetic-rousi-key",
+      "accept": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "business",
+   "site": {
+    "id": 1,
+    "name": "Rousi 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "RousiPro",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "synthetic-rousi-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 1, \"message\": \"x\"}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "page_size",
+       "100"
+      ]
+     ],
+     "headers": {
+      "authorization": "Bearer synthetic-rousi-key",
+      "accept": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "text_code",
+   "site": {
+    "id": 1,
+    "name": "Rousi 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "RousiPro",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "synthetic-rousi-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": \"0\", \"data\": {\"torrents\": [{\"id\": 11, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": \"movie\", \"promotion\": {\"is_active\": true, \"down_multiplier\": 0, \"up_multiplier\": \"2.0\", \"until\": \"2026-01-03T08:00:00+08:00\"}}]}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "page_size",
+       "100"
+      ]
+     ],
+     "headers": {
+      "authorization": "Bearer synthetic-rousi-key",
+      "accept": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "bool_code",
+   "site": {
+    "id": 1,
+    "name": "Rousi 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "RousiPro",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "synthetic-rousi-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": false, \"data\": {\"torrents\": [{\"id\": 11, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": \"movie\", \"promotion\": {\"is_active\": true, \"down_multiplier\": 0, \"up_multiplier\": \"2.0\", \"until\": \"2026-01-03T08:00:00+08:00\"}}]}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "Rousi 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAiZ2V0IiwgImNvb2tpZSI6IGZhbHNlLCAiaGVhZGVyIjogeyJBdXRob3JpemF0aW9uIjogIkJlYXJlciBzeW50aGV0aWMtcm91c2kta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIn0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIn0=]https://example.org/api/v1/torrents/11",
+       "page_url": "https://example.org/torrents/11",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": "2026-01-03 08:00:00",
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "2X免费"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 1,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "page_size",
+       "100"
+      ]
+     ],
+     "headers": {
+      "authorization": "Bearer synthetic-rousi-key",
+      "accept": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "list_payload",
+   "site": {
+    "id": 1,
+    "name": "Rousi 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "RousiPro",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "synthetic-rousi-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "[]"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "page_size",
+       "100"
+      ]
+     ],
+     "headers": {
+      "authorization": "Bearer synthetic-rousi-key",
+      "accept": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "not_json",
+   "site": {
+    "id": 1,
+    "name": "Rousi 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "RousiPro",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "synthetic-rousi-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<p>x</p>"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "page_size",
+       "100"
+      ]
+     ],
+     "headers": {
+      "authorization": "Bearer synthetic-rousi-key",
+      "accept": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "http_401",
+   "site": {
+    "id": 1,
+    "name": "Rousi 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "RousiPro",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "synthetic-rousi-key"
+   },
+   "replies": [
+    {
+     "status": 401,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "page_size",
+       "100"
+      ]
+     ],
+     "headers": {
+      "authorization": "Bearer synthetic-rousi-key",
+      "accept": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "no_response",
+   "site": {
+    "id": 1,
+    "name": "Rousi 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "RousiPro",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "synthetic-rousi-key"
+   },
+   "replies": [
+    {
+     "fail": true
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "page_size",
+       "100"
+      ]
+     ],
+     "headers": {
+      "authorization": "Bearer synthetic-rousi-key",
+      "accept": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "bad_item",
+   "site": {
+    "id": 1,
+    "name": "Rousi 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "RousiPro",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "synthetic-rousi-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"data\": {\"torrents\": [{\"id\": 11, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": \"movie\", \"promotion\": {\"is_active\": true, \"down_multiplier\": 0, \"up_multiplier\": \"2.0\", \"until\": \"2026-01-03T08:00:00+08:00\"}}, \"x\"]}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "<内部异常>",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "page_size",
+       "100"
+      ]
+     ],
+     "headers": {
+      "authorization": "Bearer synthetic-rousi-key",
+      "accept": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "bad_size",
+   "site": {
+    "id": 1,
+    "name": "Rousi 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "RousiPro",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "synthetic-rousi-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"data\": {\"torrents\": [{\"id\": 11, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"1.5\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": \"movie\", \"promotion\": {\"is_active\": true, \"down_multiplier\": 0, \"up_multiplier\": \"2.0\", \"until\": \"2026-01-03T08:00:00+08:00\"}}]}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "invalid literal for int() with base 10: '1.5'",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "page_size",
+       "100"
+      ]
+     ],
+     "headers": {
+      "authorization": "Bearer synthetic-rousi-key",
+      "accept": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "bad_promotion",
+   "site": {
+    "id": 1,
+    "name": "Rousi 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "RousiPro",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "synthetic-rousi-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"data\": {\"torrents\": [{\"id\": 11, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": \"movie\", \"promotion\": \"x\"}]}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "<内部异常>",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "page_size",
+       "100"
+      ]
+     ],
+     "headers": {
+      "authorization": "Bearer synthetic-rousi-key",
+      "accept": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "bad_factor",
+   "site": {
+    "id": 1,
+    "name": "Rousi 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "RousiPro",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "synthetic-rousi-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"data\": {\"torrents\": [{\"id\": 11, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": \"movie\", \"promotion\": {\"is_active\": true, \"down_multiplier\": \"免费\"}}]}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "could not convert string to float: '免费'",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "page_size",
+       "100"
+      ]
+     ],
+     "headers": {
+      "authorization": "Bearer synthetic-rousi-key",
+      "accept": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "null_factor",
+   "site": {
+    "id": 1,
+    "name": "Rousi 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "RousiPro",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "synthetic-rousi-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"data\": {\"torrents\": [{\"id\": 11, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"downloads\": 9, \"category\": \"movie\", \"promotion\": {\"is_active\": true, \"up_multiplier\": null}}]}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "<内部异常>",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "page_size",
+       "100"
+      ]
+     ],
+     "headers": {
+      "authorization": "Bearer synthetic-rousi-key",
+      "accept": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "page_size",
+   "name": "page_size",
+   "site": {
+    "id": 1,
+    "name": "Rousi 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "RousiPro",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "synthetic-rousi-key"
+   },
+   "calls": [
+    {
+     "keyword": null
+    },
+    {
+     "keyword": "x"
+    }
+   ],
+   "results": [
+    100,
+    100
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "connection_ok",
+   "site": {
+    "id": 1,
+    "name": "Rousi 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "RousiPro",
+    "cookie": "uid=1; pass=x",
+    "ua": null,
+    "proxy": 1,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "synthetic-rousi-key",
+    "timeout": 9
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      true,
+      "连接成功"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://example.org/api/v1/profile",
+     "params": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json",
+      "authorization": "Bearer synthetic-rousi-key"
+     },
+     "cookies": {},
+     "proxy": "http://proxy.test:3128",
+     "timeout": 9,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "connection_no_key",
+   "site": {
+    "id": 1,
+    "name": "Rousi 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "RousiPro",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": ""
+   },
+   "replies": [],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      false,
+      "未配置个人 API Key"
+     ]
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "connection_bound_domain",
+   "site": {
+    "id": 1,
+    "name": "Rousi 样例",
+    "domain": "https://rousi.pro/",
+    "parser": null,
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "synthetic-rousi-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      true,
+      "连接成功"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://rousi.pro/api/v1/profile",
+     "params": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json",
+      "authorization": "Bearer synthetic-rousi-key"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "connection_business",
+   "site": {
+    "id": 1,
+    "name": "Rousi 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "RousiPro",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "synthetic-rousi-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 1}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      false,
+      "个人 API Key 已失效或权限不足"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://example.org/api/v1/profile",
+     "params": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json",
+      "authorization": "Bearer synthetic-rousi-key"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "connection_not_mapping",
+   "site": {
+    "id": 1,
+    "name": "Rousi 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "RousiPro",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "synthetic-rousi-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "[]"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      false,
+      "个人 API Key 已失效或权限不足"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://example.org/api/v1/profile",
+     "params": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json",
+      "authorization": "Bearer synthetic-rousi-key"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "connection_not_json",
+   "site": {
+    "id": 1,
+    "name": "Rousi 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "RousiPro",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "synthetic-rousi-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "x"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      false,
+      "站点返回了无效的用户数据"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://example.org/api/v1/profile",
+     "params": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json",
+      "authorization": "Bearer synthetic-rousi-key"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "connection_http_401",
+   "site": {
+    "id": 1,
+    "name": "Rousi 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "RousiPro",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "synthetic-rousi-key"
+   },
+   "replies": [
+    {
+     "status": 401,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      false,
+      "个人 API Key 已失效或权限不足"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://example.org/api/v1/profile",
+     "params": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json",
+      "authorization": "Bearer synthetic-rousi-key"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "connection_http_403",
+   "site": {
+    "id": 1,
+    "name": "Rousi 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "RousiPro",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "synthetic-rousi-key"
+   },
+   "replies": [
+    {
+     "status": 403,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "x"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      false,
+      "个人 API Key 已失效或权限不足"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://example.org/api/v1/profile",
+     "params": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json",
+      "authorization": "Bearer synthetic-rousi-key"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "connection_http_500",
+   "site": {
+    "id": 1,
+    "name": "Rousi 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "RousiPro",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "synthetic-rousi-key"
+   },
+   "replies": [
+    {
+     "status": 500,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "x"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      false,
+      "错误：500 Internal Server Error"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://example.org/api/v1/profile",
+     "params": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json",
+      "authorization": "Bearer synthetic-rousi-key"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "connection_no_response",
+   "site": {
+    "id": 1,
+    "name": "Rousi 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "RousiPro",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "synthetic-rousi-key"
+   },
+   "replies": [
+    {
+     "fail": true
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      false,
+      "无法打开网站！"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://example.org/api/v1/profile",
+     "params": [],
+     "headers": {
+      "content-type": "application/json",
+      "accept": "application/json",
+      "authorization": "Bearer synthetic-rousi-key"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "download",
+   "name": "download_url",
+   "calls": [
+    {
+     "params": {
+      "method": "get",
+      "result": "data.download_url"
+     },
+     "status": 200,
+     "payload": {
+      "code": 0,
+      "data": {
+       "download_url": "https://rousi.pro/dl/1?capability=x"
+      }
+     }
+    }
+   ],
+   "results": [
+    {
+     "value": "https://rousi.pro/dl/1?capability=x"
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "restore",
+   "name": "restore_missing",
+   "site": {
+    "id": 1,
+    "name": "Rousi 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "RousiPro",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "synthetic-rousi-key"
+   },
+   "calls": [
+    {
+     "site": 1,
+     "torrent_id": "39"
+    }
+   ],
+   "results": [
+    {
+     "value": null
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": []
+  }
+ ],
+ "site_user_agent": "Contract-Site-UA/1.0",
+ "user_agent": "MoviePilot/3.3.0 (Linux 6.18.44-fc-v3140; x86_64)",
+ "normal_user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36",
+ "proxy": "http://proxy.test:3128",
+ "timezone": "Asia/Shanghai"
+}
