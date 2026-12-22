@@ -1087,6 +1087,34 @@ def _check_subscribe() -> list[str]:
     return errors
 
 
+def _check_subscribe_create() -> list[str]:
+    """subscribe_create/（工单 #79）：两份文件齐全，条目数与 meta 一致，场景名唯一，每步与每个请求都有结果、调用和四张表的快照。"""
+    base = ROOT / "subscribe_create"
+    if not base.is_dir():
+        return []
+    errors: list[str] = []
+    tables = {"subscribe", "subscribehistory", "subscribeactivity", "outboxmessage"}
+    for name, key, required in (("chain", "steps", {"op", "args", "outcome", "calls"}), ("api", "exchanges", {"request", "response", "calls"})):
+        path = base / f"{name}.json"
+        if not path.is_file():
+            return [f"contracts/subscribe_create 缺少 {name}.json"]
+        document = json.loads(path.read_text(encoding="utf-8"))
+        meta = document.get("meta") or {}
+        scenarios = document.get("scenarios") or []
+        entries = sum(len(scenario.get(key) or []) for scenario in scenarios)
+        if not scenarios or meta.get("scenarios") != len(scenarios) or meta.get(key) != entries:
+            errors.append(f"subscribe_create/{name}.json 的 meta 计数与场景不符")
+        names = [scenario.get("name") for scenario in scenarios]
+        if len(set(names)) != len(names):
+            errors.append(f"subscribe_create/{name}.json 有重复场景名")
+        for scenario in scenarios:
+            if set(scenario.get("tables") or {}) != tables or not scenario.get(key):
+                errors.append(f"subscribe_create/{name}.json 的场景 {scenario.get('name')} 缺少记录或四张表的快照")
+            elif any(not required <= entry.keys() for entry in scenario[key]):
+                errors.append(f"subscribe_create/{name}.json 的场景 {scenario.get('name')} 有不完整的记录")
+    return errors
+
+
 def _check_media_api() -> list[str]:
     """media_api/（工单 #77）：五份文件齐全，计数与 meta 一致，场景名唯一，记录完整，外部请求都有对应的应答。"""
     base = ROOT / "media_api"
@@ -1669,6 +1697,7 @@ def main() -> int:
     errors.extend(_check_download_transfer())
     errors.extend(_check_mediaserver())
     errors.extend(_check_subscribe())
+    errors.extend(_check_subscribe_create())
     errors.extend(_check_media_api())
     errors.extend(_check_search_api())
     errors.extend(_check_subscribe_execution())

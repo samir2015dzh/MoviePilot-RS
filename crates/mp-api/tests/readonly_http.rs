@@ -130,6 +130,23 @@ fn operation(spec: &RouteSpec) -> &'static Value {
     &openapi()["paths"][full_path(spec)][spec.method.as_str().to_lowercase()]
 }
 
+/// 声明查询参数的操作。不在 `OpenAPI` 中的兼容入口（`include_in_schema=False`）没有参数记录，取同一端点函数的公开
+/// 操作：参数由函数签名决定，两者相同。
+fn documented_operation(spec: &RouteSpec, entry: &Value) -> &'static Value {
+    let shared = routes_json()["routes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|r| r["endpoint"] == entry["endpoint"] && r["in_openapi"] == true);
+    match shared {
+        Some(shared) if entry["in_openapi"] == false => {
+            let method = shared["method"].as_str().unwrap().to_lowercase();
+            &openapi()["paths"][shared["path"].as_str().unwrap()][method]
+        }
+        _ => operation(spec),
+    }
+}
+
 // ---------------------------------------------------------------------------
 // (a) 路由契约
 // ---------------------------------------------------------------------------
@@ -278,7 +295,7 @@ fn registered_routes_match_python_contract() {
             }
         }
         // 查询参数：名称、顺序、必填、类型与范围。
-        let parameters: Vec<&Value> = operation(spec)["parameters"]
+        let parameters: Vec<&Value> = documented_operation(spec, entry)["parameters"]
             .as_array()
             .map(|p| p.iter().filter(|p| p["in"] == "query").collect())
             .unwrap_or_default();

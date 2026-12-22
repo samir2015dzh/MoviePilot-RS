@@ -110,6 +110,11 @@ impl DirectorySource for ApiDirectories {
 /// `MP_DOMAIN("#/downloading")`：`APP_DOMAIN` 为空时为 `None`。
 #[must_use]
 pub fn downloading_url(app_domain: &str) -> Option<String> {
+    page_url(app_domain, "#/downloading")
+}
+
+/// `MP_DOMAIN(url)`：前端页面（以 `#/` 开头）的外部地址；`APP_DOMAIN` 为空时为 `None`。
+pub(crate) fn page_url(app_domain: &str, page: &str) -> Option<String> {
     if app_domain.is_empty() {
         return None;
     }
@@ -121,7 +126,7 @@ pub fn downloading_url(app_domain: &str) -> Option<String> {
         host.insert_str(0, "http://");
     }
     let base = host.split('#').next().unwrap_or_default();
-    Some(format!("{base}#/downloading"))
+    Some(format!("{base}{page}"))
 }
 
 /// 组合时可替换的部件（契约回放注入固定时钟、时区与事实标识）。

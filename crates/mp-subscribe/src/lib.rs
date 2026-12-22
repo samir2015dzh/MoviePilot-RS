@@ -8,6 +8,8 @@
 //! - [`scope`]：把一次处理的日志归集到该订阅的日志文件（#78）；
 //! - [`service`]：新增、修改、状态、重置、删除、按媒体身份删除、完成与历史删除等写命令；业务写入、
 //!   活动与 Outbox 意图在同一事务提交，提交后按稳定事件键投递；
+//! - [`chain`]：订阅链的依赖与端口；[`create`] 识别媒体并新增订阅，[`metadata`] 检查元数据与总集数，[`missing`]
+//!   计算订阅当前目标的缺集；
 //! - [`lookup`]：以共同 TMDB 身份确认跨来源订阅；
 //! - [`query`] / [`view`]：公开视图、列表与定位查询、定时搜索到期判断；
 //! - [`priority`]：洗版优先级、按集优先级与缺集计算规则；
@@ -15,13 +17,19 @@
 //! - [`meta`]：订阅元数据与媒体类型归一。
 //!
 //! 端口：身份投影 [`lookup::IdentityProjector`] 由启动流程接入识别链（#77）；执行状态
-//! [`view::ExecutionStatusSource`] 由 `mp-subscribe-queue` 实现（#75）。
+//! [`view::ExecutionStatusSource`] 由 `mp-subscribe-queue` 实现（#75）；新订阅的自动搜索
+//! [`chain::NewSubscriptionSearch`] 由 #82、完成对账 [`chain::SubscriptionCompletion`] 由 #80 接上，在此之前
+//! 不入队、不对账。
 
 pub mod activity;
+pub mod chain;
+pub mod create;
 pub mod error;
 pub mod history;
 pub mod lookup;
 pub mod meta;
+pub mod metadata;
+pub mod missing;
 pub mod model;
 pub mod outbox;
 pub mod priority;
@@ -33,6 +41,7 @@ pub mod service;
 mod sql;
 pub mod view;
 
+pub use chain::SubscribeChain;
 pub use error::{SubscribeError, SubscribeResult};
 pub use model::{
     SubscriptionHistoryPatch, SubscriptionHistorySnapshot, SubscriptionIdentity, SubscriptionPatch,

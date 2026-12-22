@@ -11,6 +11,7 @@ mod search_sites;
 mod site_data;
 mod site_resources;
 mod site_rss;
+mod subscribe_check;
 mod transfer_runtime;
 
 #[cfg(test)]
@@ -372,6 +373,9 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     // 媒体服务器同步（#76）：手动任务与按服务器登记的周期任务。
     let mediaserver_job = mediaserver::MediaServerJob::new(mediaserver, Arc::clone(&auth));
     mediaserver_job.register(&scheduler, &bus);
+    // 订阅元数据检查（#79）：每 6 小时更新标题、图片与总集数，也可由接口手动启动。
+    let subscribe_check = subscribe_check::SubscribeCheckJob::new(state.clone(), Arc::clone(&auth));
+    subscribe_check.register(&scheduler);
     scheduler.init().await?;
     state.set_scheduler(scheduler.clone());
     // 资源搜索：站点访问、识别链、分类策略与搜索进度都取自上面已注入的服务。
@@ -412,6 +416,7 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     cookiecloud.stop();
     site_data.stop();
     mediaserver_job.stop();
+    subscribe_check.stop();
     scheduler.stop().await;
     transfer.stop().await;
     if !outbox.stop(OUTBOX_STOP_TIMEOUT).await {
