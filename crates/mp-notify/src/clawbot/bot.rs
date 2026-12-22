@@ -557,12 +557,17 @@ impl WechatClawBot {
             let (_, raw) = url.split_once(',')?;
             return py::b64decode_lenient(raw.as_bytes()).ok();
         }
-        if url.starts_with('/') {
+        // 站内相对地址只会访问配置的 `APP_DOMAIN`；其他地址来自消息内容。
+        let own = url.starts_with('/');
+        if own {
             let domain = self.env.app_domain.as_deref().filter(|d| !d.is_empty())?;
             url = http::urljoin(&http::standardize_base_url(domain), &url);
         }
         if !url.to_lowercase().starts_with("http") {
             return None;
+        }
+        if let Some(images) = self.env.images.as_ref().filter(|_| !own) {
+            return images.fetch_image(&url).await;
         }
         let transport = Transport {
             proxy: self.env.proxy.clone(),
@@ -821,7 +826,7 @@ impl WechatClawBot {
         let mut image_bytes = None;
         if let Some(image) = image {
             if native_image {
-                image_bytes = image::load_image(image, self.env.trust_env)
+                image_bytes = image::load_image(image, &self.env)
                     .await
                     .map(|(bytes, _)| bytes);
             } else if content.is_empty() || title_only {

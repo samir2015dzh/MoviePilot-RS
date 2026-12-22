@@ -11,7 +11,7 @@ Rust 版的验收基准：接口、识别与过滤结果、数据库结构都要
 `scripts/export_zhconv_contract.py`、`recognition/` 由本仓 `scripts/export_recognition_contract.py`、`storage/` 由本仓
 `scripts/export_storage_contract.py`、`naming/` 由本仓 `scripts/export_naming_contract.py`、`classification/` 由本仓
 `scripts/export_classification_contract.py`、`scraping/` 由本仓 `scripts/export_scraping_contract.py`、`history/` 由本仓
-`scripts/export_history_contract.py`、`transfer/` 由本仓 `scripts/export_transfer_planning_contract.py`、`transfer_execution/` 由本仓 `scripts/export_transfer_execution_contract.py`、`monitor/` 由本仓 `scripts/export_monitor_contract.py`、`transfer_followup/` 由本仓 `scripts/export_transfer_followup_contract.py`、`transfer_workflow/` 由本仓 `scripts/export_transfer_workflow_contract.py`、`transfer_api/` 由本仓 `scripts/export_transfer_api_contract.py`、`torrent/` 由本仓 `scripts/export_torrent_contract.py`、`download_records/` 由本仓 `scripts/export_download_records_contract.py`、`download_tasks/` 由本仓 `scripts/export_download_tasks_contract.py`、`download_submit/` 由本仓 `scripts/export_download_submit_contract.py`、`download_add/` 由本仓 `scripts/export_download_add_contract.py`、`download_pending/` 由本仓 `scripts/export_download_pending_contract.py`、`download_batch/` 由本仓 `scripts/export_download_batch_contract.py`、`download_transfer/` 由本仓 `scripts/export_download_transfer_contract.py`、`site/` 由本仓 `scripts/export_site_contract.py`、`indexer_spider/` 由本仓 `scripts/export_indexer_spider_contract.py`、`sitebridge/` 由本仓 `scripts/export_sitebridge_contract.py`、`site_resource/` 由本仓 `scripts/export_site_resource_contract.py`、`site_access/` 由本仓 `scripts/export_site_access_contract.py`、`site_api/` 由本仓 `scripts/export_site_api_contract.py`、`cookiecloud/` 由本仓 `scripts/export_cookiecloud_contract.py`、`lxml/` 由本仓 `scripts/export_lxml_contract.py`、`site_userdata/` 由本仓 `scripts/export_site_userdata_contract.py`、`site_data/` 由本仓 `scripts/export_site_data_contract.py`、`browser/` 由本仓 `scripts/export_browser_contract.py`、`rss/` 由本仓 `scripts/export_rss_contract.py`、`mediaserver/` 由本仓 `scripts/export_mediaserver_contract.py`、`subscribe/` 由本仓 `scripts/export_subscribe_contract.py`、`subscribe_create/` 由本仓 `scripts/export_subscribe_create_contract.py`、`subscribe_execution/` 由本仓 `scripts/export_subscribe_execution_contract.py`、`subscribe_completion/` 由本仓 `scripts/export_subscribe_completion_contract.py`、`subscribe_activity/` 由本仓 `scripts/export_subscribe_activity_contract.py`、`search/` 由本仓 `scripts/export_search_contract.py`、`search_api/` 由本仓 `scripts/export_search_api_contract.py` 在 Python 仓环境中运行生成，
+`scripts/export_history_contract.py`、`transfer/` 由本仓 `scripts/export_transfer_planning_contract.py`、`transfer_execution/` 由本仓 `scripts/export_transfer_execution_contract.py`、`monitor/` 由本仓 `scripts/export_monitor_contract.py`、`transfer_followup/` 由本仓 `scripts/export_transfer_followup_contract.py`、`transfer_workflow/` 由本仓 `scripts/export_transfer_workflow_contract.py`、`transfer_api/` 由本仓 `scripts/export_transfer_api_contract.py`、`torrent/` 由本仓 `scripts/export_torrent_contract.py`、`download_records/` 由本仓 `scripts/export_download_records_contract.py`、`download_tasks/` 由本仓 `scripts/export_download_tasks_contract.py`、`download_submit/` 由本仓 `scripts/export_download_submit_contract.py`、`download_add/` 由本仓 `scripts/export_download_add_contract.py`、`download_pending/` 由本仓 `scripts/export_download_pending_contract.py`、`download_batch/` 由本仓 `scripts/export_download_batch_contract.py`、`download_transfer/` 由本仓 `scripts/export_download_transfer_contract.py`、`site/` 由本仓 `scripts/export_site_contract.py`、`indexer_spider/` 由本仓 `scripts/export_indexer_spider_contract.py`、`sitebridge/` 由本仓 `scripts/export_sitebridge_contract.py`、`site_resource/` 由本仓 `scripts/export_site_resource_contract.py`、`site_access/` 由本仓 `scripts/export_site_access_contract.py`、`site_api/` 由本仓 `scripts/export_site_api_contract.py`、`cookiecloud/` 由本仓 `scripts/export_cookiecloud_contract.py`、`lxml/` 由本仓 `scripts/export_lxml_contract.py`、`site_userdata/` 由本仓 `scripts/export_site_userdata_contract.py`、`site_data/` 由本仓 `scripts/export_site_data_contract.py`、`browser/` 由本仓 `scripts/export_browser_contract.py`、`rss/` 由本仓 `scripts/export_rss_contract.py`、`mediaserver/` 由本仓 `scripts/export_mediaserver_contract.py`、`subscribe/` 由本仓 `scripts/export_subscribe_contract.py`、`subscribe_create/` 由本仓 `scripts/export_subscribe_create_contract.py`、`subscribe_execution/` 由本仓 `scripts/export_subscribe_execution_contract.py`、`subscribe_completion/` 由本仓 `scripts/export_subscribe_completion_contract.py`、`subscribe_activity/` 由本仓 `scripts/export_subscribe_activity_contract.py`、`search/` 由本仓 `scripts/export_search_contract.py`、`image/` 由本仓 `scripts/export_image_contract.py`、`search_api/` 由本仓 `scripts/export_search_api_contract.py` 在 Python 仓环境中运行生成，
 其余由 Python 仓的 `scripts/rewrite/` 生成。
 Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目录内的 JSON 必须来自同一提交（`scripts/check_contracts.py` 校验）。
 
@@ -123,6 +123,9 @@ Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目
 | `rss/link.json` | 站点 RSS 的纯规则 149 项：各站获取配方 31、过期提示 31、链接规范化 72、续期时保留原有查询参数 15 | 同上 | 5e9c74d |
 | `rss/flows.json` | 真实 `RssHelper`、`ensure_site_rss`、`TorrentsChain` 在 HTTP、浏览器替身与一次性库上的 122 个场景（157 步）：抓取 22、获取链接 22、补全与续期 25（退避、通知节流、并发修改）、站点订阅 21、种子刷新 32（限流、换页、去重、容量、不缓存站点、无效地址、站点选择）；媒体识别按名称查表；记录结果、进度、站点事实、缓存、请求与站点表的 RSS 地址 | 同上 | 5e9c74d |
 | `rss/api.json` | `/api/v1/torrent/cache*` 5 个接口 8 组场景（60 次请求）：权限、分页与筛选、`brief`、删除、清理、刷新、重新识别及其对下载失败台账的影响、订阅模式 | 同上 | 5e9c74d |
+| `image/units.json` | 图片代理的纯规则 832 项（工单 #91）：公网与内网地址判断 78、允许网段 25、允许名单 70、受信主机 280、站点与媒体服务器地址 34、签名与校验 46、缩略图地址 90、GitHub 镜像 22、重定向目标 27、通知图片签名 22、首跳与重定向的放行判断 138 | 本仓 `export_image_contract.py` | 5e9c74d |
+| `image/formats.json` | 真实 `ImageHelper` 对图片内容的识别 8812 项：各格式的合成小图，以及逐字节截断、改写与附加数据的变体；每项记录完整校验与只读文件头两种结果 | 同上 | 5e9c74d |
+| `image/api.json` | `/api/v1/system/img/{proxy}`、`/cache/image`、`/notification-image` 的 30 组场景（106 次请求）：条件请求、内容类型、参数校验、地址检查、代理选择、缩略图、签名、磁盘缓存、重试、逐跳重定向与 Cookie、GitHub 镜像；记录状态码、响应头、正文、发出的请求与缓存内容 | 同上 | 5e9c74d |
 | `mediaserver/units.json` | 媒体服务器接入的纯规则 28 项（工单 #76）：图片代理地址签名 15、条目类型归一 10、按服务器登记的周期任务 3 组 | 本仓 `export_mediaserver_contract.py` | 5e9c74d |
 | `mediaserver/sync.json` | 真实 `MediaServerChain.sync` 在本机模拟 Emby 与一次性库上的 20 个场景（26 轮）：媒体库选择、条目总数已知/未知/偏少/为 0、多服务器与指定服务器、离线与未支持类型、读取中途失败、中途停止、重名；记录每次进度、请求与条目表 | 同上 | 5e9c74d |
 | `mediaserver/existence.json` | `media_exists` 经真实模块分派器（Emby 与 `FileManagerModule` 本地媒体库）的 13 个场景（47 次查询）：分派顺序、指定服务器、查询失败的宽松与严格口径、本地目录的优先级、类型目录、重命名格式与越界保护 | 同上 | 5e9c74d |
@@ -179,6 +182,8 @@ Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目
 | `notify/wechatclawbot/parse.json` | 3 个入站解析场景（17 步）：去重、管理员命令、附件规整 | 同上 | 4a7a361 |
 | `config_write/api.json` | 系统设置、识别词与过滤规则的写入接口（工单 #85）：真实 FastAPI 应用在一次性 PostgreSQL 与临时 `app.env` 上的 28 个场景、266 个请求（14 个接口，含权限与请求体校验），逐请求记录状态码、响应体、发布的 `ConfigChanged`、`app.env` 全文、`systemconfig`、订阅的规则组引用与订阅活动 | `export_config_write_contract.py` | 5e9c74d |
 | `config_write/schema.json`、`values.json` | 写入时按类型校验的 26 个系统配置键的结构，及真实校验器在 170 个取值上的结果（规范化后的值或错误文本） | 同上 | 5e9c74d |
+| `message/units.json` | 消息通知（工单 #87）：真实的模板渲染 49 例（默认模板、自定义、坏模板与原始对象）、发送时段 23 组配置（跨午夜、坏数据）、按开关路由 224 例、通知开关 9 组、三个渠道的筛选与发送目标 94 例、Telegram 正文转换 17 例、网页实时消息 4 组；渠道客户端是记录器，时钟固定 | `export_message_contract.py` | 5e9c74d |
+| `message/api.json` | 消息历史、通知中心与渠道管理的 6 个接口（工单 #87）：一次性 PostgreSQL 上的 20 个场景、101 个请求（权限、分页、可见范围、清理时间的新旧格式、渠道配置的规整与校验、改名后登录缓存的迁移、管理动作的错误路径），逐请求记录响应、`ConfigChanged`、系统配置与登录缓存；联网的管理动作不在契约里，由 Rust 测试用本机替身验证 | 同上 | 5e9c74d |
 | `emby/scenarios.json`、`module.json` | Emby 媒体服务器：真实 `app/modules/emby` 驱动本地模拟 Emby。客户端 30 个场景（初始化与用户解析、管理员回退、重连、服务器 ID 回退路径、配置缺失、不可达主机、API 密钥错误、用户认证、媒体库与同步库过滤、电影搜索、条目详情与投影、剧集季集的「查询失败」与「未找到」两类结果、缓存 ID 失效重搜、媒体库条目分页与递归、继续观看与最近入库、远程与外网图片、刷新、15 种 Webhook 报文与 6 种异常报文、自定义请求），模块 7 个场景（按 `MediaServers` 初始化与初始化错误、`media_exists`、统计、`mediaserver_*`、Webhook 路由、`test`、`scheduler_job`、用户认证与拦截）；共 417 次请求的请求/应答原文与 296 步结果；固定测试凭据 API 密钥 `emby-test-api-key-0000` | 本仓 `export_emby_contract.py` | 4a7a361 |
 | `emby/units.json` | `format_emby_item`（30）、`from_provider_ids`（15）、`is_compatible`（10）、`emby_episode_numbers`（14）、`emby_query_params`（7）、`emby_latest_watch_state`（10）、`standardize_base_url`（7）、`MediaServerConf` 校验（17） | 同上 | 4a7a361 |
 | `torrent/rules.json` | 种子获取与解析纯规则（工单 #53）：17 个种子样本的 `get_fileinfo_from_torrent_content`、`download_hashes`（v1/v2/混合、截断、尾随垃圾、HTML、磁力）与 `is_magnet_link`，磁力文本哈希 8、`resource_identity` 12、`is_expiring_download_url` 8、`rate_limit_cooldown` 14、`torrent_rate_limit_error` 11、首次下载确认页识别与表单解析 14、`resolve_site_user_agent` 8、`_credential_origin` 14、换票缓存键 `_indirect_torrent_cache_key` 5；`app/domain/torrent.py` 的 `episode_selection_for_context` 8、`select_torrent_files` 12、`select_episode_files` 5、`ConfirmedSelection` 读取 16 与记录 5、`decide_existing_task` 14、`confirmed_target_files` 6 | 本仓 `export_torrent_contract.py` | 4a7a361 |
@@ -356,6 +361,10 @@ c67684a 与 00a69a6 之间只加了结构基线脚本、一个清理迁移和 `M
   两处请求有意与 Python 不同：编号超出 64 位整数（Python 500）与路径段里编码的 `/`（Python 404）都是 422。Rust 回放在
   `crates/mp-subscribe-queue/tests/activity.rs`、`crates/mp-api/src/pydatetime.rs` 与 `crates/mp-api/tests/subscribe_activity_http.rs`；活动写入
   失败、并发、凭据用途、路径越界与实时流断开由同处的其他用例测试，日志作用域由 `crates/mp-subscribe/tests/log_scope.rs` 测试。
+- **图片代理**（`image/`）：域名解析换成文件里的 `dns` 表，图片站换成 `remote` 里按次序应答的替身（最后一条重复使用，没有列出的地址为 404），
+  不访问网络；图片由 Pillow 现场生成，密钥与凭据都是合成的。`formats.json` 的 `variants` 是对样本的改法：截到 `cut` 字节、把 `at` 处改成
+  `byte`、末尾附加 `append`。有意与 Python 不同的条目在 `crates/mp-image/tests/contract.rs` 里逐一列出，接口回放在
+  `crates/mp-api/tests/image_http.rs`；DNS 重绑定、逐跳检查、大小上限、缓存链接与日志由 `crates/mp-image/tests/{security,logging}.rs` 测试。
 - **站点仓储与管理接口**（`site/`）：`repository.json` 与 `api.json` 在一次性 PostgreSQL（`--pg-url`，库名带 `--pg-prefix`）上生成，
   种子与索引定义全是合成数据（`example.org`、`sample.net`、`newsite.org` 等；`u2.dmhy.org` 只用来覆盖多级例外的站点键），不含任何真实
   站点定义、Cookie 或账号。`Site.lst_mod_date` 的模型默认值是 Python 模块导入时间，契约里写成 `<import-time>`，Rust 版用写入时的当前时间，
@@ -773,12 +782,27 @@ CookieCloud 契约（同上；`sync.json` 需要一次性 PostgreSQL，不访问
   --python-repo /path/to/MoviePilot --output-dir contracts/search_api
 ```
 
+图片代理（工单 #91，同上，不需要 PostgreSQL，不访问网络）：
+
+```bash
+/path/to/MoviePilot/.venv/bin/python -I scripts/export_image_contract.py \
+  --python-repo /path/to/MoviePilot --output-dir contracts/image
+```
+
 配置写入接口（工单 #85，同上，需要一次性 PostgreSQL；只写自建的临时配置目录，不访问网络）：
 
 ```bash
 /path/to/MoviePilot/.venv/bin/python scripts/export_config_write_contract.py \
   --python-repo /path/to/MoviePilot --output-dir contracts/config_write \
   --pg-url postgresql://postgres@HOST:5432/postgres --pg-prefix t85
+```
+
+消息通知（工单 #87，同上，需要一次性 PostgreSQL；渠道客户端是记录器，不连接任何消息平台）：
+
+```bash
+/path/to/MoviePilot/.venv/bin/python scripts/export_message_contract.py \
+  --python-repo /path/to/MoviePilot --output-dir contracts/message \
+  --pg-url postgresql://postgres@HOST:5432/postgres --pg-prefix t87
 ```
 
 `docs/api-coverage.json`（Rust 版已实现接口清单）不在本目录：它由 `crates/mp-api/tests/readonly_http.rs`

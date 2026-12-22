@@ -18,7 +18,6 @@ use mp_runtime::event::{EventBus, EventType};
 use serde_json::{Map, Value};
 
 use super::DownloadMessenger;
-use super::message::NotificationMessage;
 
 /// 已启用广播处理器的来源。
 pub type HandlerIds = Arc<dyn Fn(EventType) -> Result<Vec<String>, String> + Send + Sync>;
@@ -131,7 +130,7 @@ impl DownloadOutboxHandlers {
     ///
     /// # Errors
     ///
-    /// 快照格式无效。
+    /// 快照格式无效，或有渠道未确认送达（稍后重试）。
     pub async fn dispatch_notification(
         &self,
         message: &ClaimedOutboxMessage,
@@ -143,9 +142,9 @@ impl DownloadOutboxHandlers {
             Some(_) => return Err(HandlerFailure::error("下载通知快照格式无效")),
         };
         self.messenger
-            .post_message(NotificationMessage::from_snapshot(&snapshot))
-            .await;
-        Ok(())
+            .deliver(&snapshot, &message.event_key)
+            .await
+            .map_err(HandlerFailure::Error)
     }
 
     /// 恢复下载后处理（`dispatch_download_module`）：校验快照后完成。

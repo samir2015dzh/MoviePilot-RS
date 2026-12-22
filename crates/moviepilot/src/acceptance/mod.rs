@@ -343,6 +343,9 @@ impl App {
         .await;
         state.set_downloader(downloader);
         state.set_mediaserver(mp_api::mediaserver::assemble(&auth).await.unwrap());
+        let messenger = crate::messages::assemble(&state, &auth, &bus, &shared)
+            .await
+            .unwrap();
         crate::subscribe_events::register(&state, &auth, &bus);
         crate::assemble_submitter(&state, &auth, &bus, &shared)
             .await
@@ -351,7 +354,7 @@ impl App {
         let scheduler = Scheduler::new(config, shared.clone(), ProgressStore::new());
         let outbox = OutboxRecovery::new(OutboxDispatcher::new(
             OutboxStore::new(pool.clone()),
-            crate::outbox_handlers(&pool, &bus, &settings, &shared),
+            crate::outbox_handlers(&pool, &bus, &settings, &shared, &messenger),
             shared,
         ));
         let jobs = vec![
@@ -363,10 +366,11 @@ impl App {
         SubscribeRefreshJob::new(state.clone(), Arc::clone(&auth)).register(&scheduler);
         scheduler.init().await.unwrap();
         state.set_scheduler(scheduler.clone());
+        crate::messages::attach(&messenger, &scheduler, &bus);
         let storage = crate::local_storage(&settings, scheduler.progress_store()).unwrap();
         let storage = Arc::new(storage);
         state.set_storage(storage.clone());
-        let transfer = TransferRuntime::start(&state, &auth, &storage, &bus)
+        let transfer = TransferRuntime::start(&state, &auth, &storage, &bus, &messenger)
             .await
             .unwrap();
 
@@ -391,6 +395,7 @@ impl App {
         self.state.search_runtime().stop.stop();
         self.scheduler.stop().await;
         self.transfer.stop().await;
+        self.state.messages().unwrap().stop().await;
         self.bus.stop().await;
     }
 

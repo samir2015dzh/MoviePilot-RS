@@ -16,16 +16,18 @@
 //!   （`TransferResultFollowup`，聚合定时器跑在主运行时上），见 [`mp_api::transfer_flow::result_hooks`]。
 //! - 下载器联动（#59）：[`DownloaderLink`] 接入下载器运行时与待确认核对（#57），定时任务 `transfer` 与
 //!   `GET /transfer/now` 经 [`TransferFlow::process_downloader`] 扫描已完成任务，结算后打“已整理”标签、移动模式删种
-//!   与清理源空目录；下载器清理失败的手动处理通知写日志。
-//! - 用户消息：Rust 版还没有系统消息队列（Python `MessageHelper`）与消息渠道（`post_message`），监控告警与
-//!   整理成功、失败通知写入日志（[`LogMessenger`]）。
+//!   与清理源空目录。
+//! - 用户消息：整理成功、失败与下载器清理失败的通知经 [`mp_api::messaging::Messenger`] 发送，监控告警放入网页实时
+//!   消息（[`MonitorMessages`]）。
 
 use std::sync::{Arc, PoisonError, RwLock};
 use std::time::Duration;
 
 use mp_api::AppState;
+use mp_api::messaging::Messenger;
 use mp_api::routes::system::system_config;
 use mp_auth::service::AuthService;
+use mp_message::system::{SystemMessage, SystemMessages};
 use mp_monitor::monitor::{LIFECYCLE_CLOSE_TIMEOUT, RELOAD_STOP_TIMEOUT};
 use mp_monitor::snapshot::system_wall_clock;
 use mp_monitor::ttl::system_monotonic_clock;
@@ -40,11 +42,8 @@ use mp_transfer_flow::TransferFlow;
 use mp_transfer_flow::downloader::DownloaderLink;
 use mp_transfer_flow::files::FileRules;
 use mp_transfer_flow::intake::FlowIntake;
-use mp_transfer_followup::followup::SuccessDelivery;
-use mp_transfer_followup::notifications::FailureMessage;
 use mp_transfer_followup::{
-    ResultExtensions, TokioDebounceLoop, TransferMessenger, TransferResultEffects,
-    TransferResultFollowup,
+    ResultExtensions, TokioDebounceLoop, TransferResultEffects, TransferResultFollowup,
 };
 use serde_json::Value;
 use tracing::{info, warn};
@@ -59,6 +58,9 @@ pub const CONFIG_WATCH: [&str; 4] = [
 
 /// 停止时等待整理 worker 与恢复调度收敛的上限（Python `stop_transfer_runtime(timeout_seconds=30.0)`）。
 const TRANSFER_STOP_TIMEOUT: Duration = Duration::from_secs(30);
+
+/// 停止时等待缓冲中的整理通知交给消息服务的上限。
+const NOTICE_FLUSH_TIMEOUT: Duration = Duration::from_secs(10);
 
 /// 事件处理器标识（Python 按 `模块.类.方法` 登记）。
 const HANDLER_ID: &str = "app.monitor.monitor.Monitor.handle_config_changed";
@@ -108,46 +110,14 @@ impl MonitorConfigSource for SystemConfigCache {
     }
 }
 
-/// 监控告警写入日志（系统消息队列尚未移植）。
-#[derive(Debug, Clone, Copy, Default)]
-struct LogMessages;
+/// 监控告警放入网页实时消息（Python `MessageHelper().put(message, title="目录监控")`）。
+#[derive(Debug, Clone)]
+struct MonitorMessages(SystemMessages);
 
-impl MessageSink for LogMessages {
+impl MessageSink for MonitorMessages {
     fn put(&self, message: &str, title: &str) {
         warn!("【{title}】{message}");
-    }
-}
-
-/// 整理通知写入日志（消息渠道尚未装配；Python 经 `post_message` 发往已启用的渠道）。
-#[derive(Debug, Clone, Copy, Default)]
-pub struct LogMessenger;
-
-impl TransferMessenger for LogMessenger {
-    fn post_failure(&self, message: FailureMessage) -> mp_runtime::event::BoxFuture<'_, ()> {
-        Box::pin(async move {
-            warn!("【{}】{}\n{}", message.mtype, message.title, message.text);
-        })
-    }
-
-    fn post_success(&self, delivery: SuccessDelivery) -> mp_runtime::event::BoxFuture<'_, ()> {
-        Box::pin(async move {
-            let title = delivery
-                .mediainfo
-                .get("title_year")
-                .or_else(|| delivery.mediainfo.get("title"))
-                .and_then(Value::as_str)
-                .unwrap_or_default()
-                .to_owned();
-            let message = delivery.message;
-            info!(
-                "【整理入库】{title} {}已整理入库，共 {} 个文件",
-                message
-                    .season_episode
-                    .as_deref()
-                    .map_or_else(String::new, |s| format!("{s} ")),
-                message.file_count
-            );
-        })
+        self.0.put(SystemMessage::plugin(title, message));
     }
 }
 
@@ -160,6 +130,7 @@ async fn start(
     service: &Arc<AuthService>,
     storage: &Arc<LocalStorage>,
     flow: &Arc<TransferFlow>,
+    messages: SystemMessages,
 ) -> std::io::Result<(Arc<Monitor>, Arc<SystemConfigCache>)> {
     let config = Arc::new(SystemConfigCache::default());
     if let Err(error) = config.refresh(service).await {
@@ -210,7 +181,7 @@ async fn start(
         )),
         host: Arc::new(SystemHost),
         prober: Arc::new(FsProxyProber::current_exe()?),
-        messages: Arc::new(LogMessages),
+        messages: Arc::new(MonitorMessages(messages)),
         wall,
         monotonic,
         timing: MonitorTiming::default(),
@@ -313,11 +284,12 @@ impl TransferRuntime {
         service: &Arc<AuthService>,
         storage: &Arc<LocalStorage>,
         bus: &EventBus,
+        messenger: &Messenger,
     ) -> Result<Self, Box<dyn std::error::Error>> {
         let hooks = mp_api::transfer_flow::result_hooks(
             state,
             service,
-            Arc::new(LogMessenger),
+            Arc::new(messenger.clone()),
             Some(Arc::new(TokioDebounceLoop::new(
                 tokio::runtime::Handle::current(),
             ))),
@@ -329,6 +301,7 @@ impl TransferRuntime {
         // 下载器联动（#59）：定时整理与结算后的打标签、删种、源空目录清理；整理前先核对待确认下载（#57）
         // 并把刚确认的任务结算到订阅（#80）。
         let mut link = DownloaderLink::new(state.downloader(service).await.map_err(|e| e.message)?);
+        link.messenger = Arc::new(messenger.clone());
         let (owner, auth) = (state.clone(), Arc::clone(service));
         link.pending = Some(Arc::new(move || {
             let (owner, auth) = (owner.clone(), Arc::clone(&auth));
@@ -348,7 +321,8 @@ impl TransferRuntime {
         state.set_transfer_flow(flow.clone());
         let threads = usize::try_from(service.settings().transfer_threads.max(1)).unwrap_or(1);
         flow.start(threads);
-        let (monitor, config) = start(service, storage, &flow).await?;
+        let messages = messenger.service().system().clone();
+        let (monitor, config) = start(service, storage, &flow, messages).await?;
         register_reload(bus, Arc::clone(service), monitor.clone(), config);
         register_extensions(bus, Arc::clone(service), Arc::clone(&flow), hooks.effects);
         Ok(Self {
@@ -377,6 +351,12 @@ impl TransferRuntime {
         // worker 全部收敛后才停止通知聚合并发出缓冲通知；超时则保留，供仍在运行的结算继续使用
         // （Python `TransferQueueRuntime.close`）。
         self.followup.close();
+        if tokio::time::timeout(NOTICE_FLUSH_TIMEOUT, self.followup.flush())
+            .await
+            .is_err()
+        {
+            warn!("整理通知未在 {NOTICE_FLUSH_TIMEOUT:?} 内全部交出");
+        }
     }
 }
 

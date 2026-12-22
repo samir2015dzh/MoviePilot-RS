@@ -8,7 +8,7 @@
 //! 发现新进程后先把缓存降为 1，再按 Python 启动流程（`app/startup/initializers/modules.py` 的 `user_auth`）重新认证。
 
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicI64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
 use std::sync::{Arc, Mutex as StdMutex, PoisonError};
 use std::time::Duration;
 
@@ -78,6 +78,13 @@ impl SitesApi for SiteBridge {
 pub enum AuthMessage {
     /// 系统消息（消息中心）：`title`、`message`
     System {
+        /// 标题
+        title: String,
+        /// 内容
+        message: String,
+    },
+    /// 警告级别的系统消息：`title`、`message`
+    Warning {
         /// 标题
         title: String,
         /// 内容
@@ -233,6 +240,22 @@ pub fn category_schema(cat: &Value) -> Value {
     json!({"id": id, "cat": text("cat"), "desc": text("desc")})
 }
 
+/// `check_auth()`：启动认证之后仍未认证时的提示，每次启动只发一次。
+fn unauthenticated_messages(site_link: &str) -> [AuthMessage; 2] {
+    let text = "用户认证失败，站点相关功能将无法使用！";
+    [
+        AuthMessage::Warning {
+            title: "用户认证".into(),
+            message: format!("注意：{text}"),
+        },
+        AuthMessage::Notify {
+            title: "MoviePilot用户认证".into(),
+            text: text.into(),
+            link: site_link.to_owned(),
+        },
+    ]
+}
+
 /// 资源服务的部署参数。
 #[derive(Debug, Clone)]
 pub struct SiteResourcesSettings {
@@ -250,9 +273,10 @@ pub trait AuthContext: Send + Sync {
     fn auth_site(&self) -> String;
     /// 站点页链接。
     fn site_link(&self) -> String;
-    /// 发出认证消息（目前只写日志；消息中心与通知渠道随通知阶段接入）。
-    fn publish(&self, message: AuthMessage) {
+    /// 发出认证消息；默认只写日志。
+    fn publish(&self, message: AuthMessage) -> BoxFuture<'_, ()> {
         tracing::info!("用户认证消息：{message:?}");
+        Box::pin(async {})
     }
 }
 
@@ -272,6 +296,8 @@ struct Inner {
     versions: StdMutex<(String, String)>,
     seen_pid: StdMutex<Seen>,
     job: Mutex<AuthJobState>,
+    /// 是否已做过启动时的认证状态检查。
+    startup_checked: AtomicBool,
     update: StdMutex<Option<UpdateManager>>,
     monitor: StdMutex<Option<tokio::task::JoinHandle<()>>>,
 }
@@ -314,6 +340,7 @@ impl SiteResources {
                 versions: StdMutex::new(("0".into(), "0".into())),
                 seen_pid: StdMutex::new(Seen::Never),
                 job: Mutex::new(AuthJobState::default()),
+                startup_checked: AtomicBool::new(false),
                 update: StdMutex::new(None),
                 monitor: StdMutex::new(None),
             }),
@@ -436,7 +463,12 @@ impl SiteResources {
         self.inner.level.store(1, Ordering::SeqCst);
         let stored = self.inner.context.stored_params().await;
         startup_user_auth(&self.inner.bridge, &stored, &self.inner.context.auth_site()).await;
-        self.refresh_level().await;
+        if self.refresh_level().await < 2 && !self.inner.startup_checked.load(Ordering::SeqCst) {
+            for message in unauthenticated_messages(&self.inner.context.site_link()) {
+                self.inner.context.publish(message).await;
+            }
+        }
+        self.inner.startup_checked.store(true, Ordering::SeqCst);
     }
 
     /// 从辅助进程重新读认证等级。
@@ -500,7 +532,7 @@ impl SiteResources {
         drop(state);
         self.refresh_level().await;
         for message in messages {
-            self.inner.context.publish(message);
+            self.inner.context.publish(message).await;
         }
     }
 

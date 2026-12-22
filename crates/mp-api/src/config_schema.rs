@@ -80,6 +80,41 @@ pub(crate) fn request(
     }
 }
 
+/// 与某项系统配置（对象列表）同结构的请求体，返回各项显式提交的字段。
+pub(crate) fn setting_body(
+    key: &str,
+    body: &[u8],
+    content_type: Option<&str>,
+) -> Result<Vec<Map<String, Value>>, ApiError> {
+    let value = json_body(body, content_type).map_err(|issue| ApiError::validation(vec![issue]))?;
+    let node = &document()["settings"][key]["schema"]["s"];
+    match check(node, &value) {
+        Ok(Some(Value::Array(items))) => Ok(items
+            .into_iter()
+            .filter_map(|item| match item {
+                Value::Object(fields) => Some(fields),
+                _ => None,
+            })
+            .collect()),
+        Ok(_) => Err(ApiError::internal(&format!(
+            "系统设置 {key} 没有登记校验结构"
+        ))),
+        Err(mut issues) => {
+            for issue in &mut issues {
+                issue.location.insert(0, json!("body"));
+                // FastAPI 解析请求体时，非对象项的提示与直接校验模型不同。
+                if issue.error_type == "model_type" {
+                    issue.error_type = "model_attributes_type";
+                    issue.message =
+                        "Input should be a valid dictionary or object to extract fields from"
+                            .into();
+                }
+            }
+            Err(ApiError::validation(issues))
+        }
+    }
+}
+
 /// `dict[str, Any]` 请求体。
 pub(crate) fn object_body(
     body: &[u8],

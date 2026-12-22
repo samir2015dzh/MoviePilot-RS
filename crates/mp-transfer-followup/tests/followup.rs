@@ -15,7 +15,7 @@ use std::time::Duration;
 use mp_history::recovery::ReplanRequest;
 use mp_runtime::event::BoxFuture;
 use mp_transfer::error::TransferResult;
-use mp_transfer_exec::executor::{SettledTask, TransferFollowup};
+use mp_transfer_exec::executor::{JobSummary, SettledTask, TransferFollowup};
 use mp_transfer_exec::model::SettlementResult;
 use mp_transfer_exec::plan::PlanView;
 use mp_transfer_exec::transferinfo::{TransferInfo, fileitem_from_json};
@@ -319,4 +319,40 @@ async fn success_is_aggregated_only_when_enabled() {
     quiet.followup.close();
     tokio::time::sleep(Duration::from_millis(50)).await;
     assert!(quiet.messenger.successes.lock().unwrap().is_empty());
+}
+
+/// 关闭聚合时按作业汇总发送一次；开启聚合或目录关闭通知时不发送。
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn finished_job_notifies_once_when_aggregation_is_off() {
+    let (_db, pool) = database().await;
+    let task = settled(&case("movie_copy"), false, 0);
+    let job = JobSummary {
+        count: 2,
+        size: 40,
+        episodes: Vec::new(),
+        target_files: vec!["/library/a.mkv".into(), "/library/b.mkv".into()],
+    };
+    let h = harness(&pool, false);
+    h.followup.job_finished(&task, job.clone()).await;
+    // 作业视图没有大小时改用整理结果累计的字节数。
+    h.followup.job_finished(&task, JobSummary::default()).await;
+    let sent = h.messenger.successes.lock().unwrap().clone();
+    assert_eq!(sent.len(), 2);
+    assert_eq!(sent[0].message.file_count, 2);
+    assert_eq!(sent[0].message.season_episode, None);
+    assert_eq!(sent[0].transferinfo["total_size"], 40);
+    assert_eq!(
+        sent[0].transferinfo["file_list_new"],
+        json!(["/library/a.mkv", "/library/b.mkv"])
+    );
+    assert_eq!(sent[1].message.file_count, 1);
+    assert_eq!(sent[1].message.total_size, 17);
+
+    let mut silent = task.clone();
+    silent.transferinfo.need_notify = Some(false);
+    h.followup.job_finished(&silent, job.clone()).await;
+    assert_eq!(h.messenger.successes.lock().unwrap().len(), 2);
+    let aggregated = harness(&pool, true);
+    aggregated.followup.job_finished(&task, job).await;
+    assert!(aggregated.messenger.successes.lock().unwrap().is_empty());
 }

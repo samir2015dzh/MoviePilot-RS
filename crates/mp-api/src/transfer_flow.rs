@@ -8,11 +8,12 @@
 //!   [`TransferFlow`]（队列由调用方 [`TransferFlow::start`] 启动），结算钩子由调用方给出。
 //! - [`result_hooks`]：#48 的结算钩子。[`TransferResultEffects`] 在结算事务内暂存 `transfer.*` 结果事件，
 //!   [`TransferResultFollowup`] 在结算提交后做失败自动入 AI 队列（与 `/transfer/ai-queue` 共用
-//!   [`ai_queue_service`]）和成功、失败通知聚合；消息渠道经 [`TransferMessenger`] 由宿主给出。
+//!   [`ai_queue_service`]）和成功、失败通知聚合；通知经 [`TransferMessenger`] 发送（正式服务为
+//!   [`crate::messaging::Messenger`]）。
 //!
 //! 与 Python 版的差异：识别结果不做图片补全（`obtain_images`）与 TMDB 辅助信息补充
 //! （`supplement_tmdb_info`），见 `mp-recognize` 的说明；扩展名规则（工作流与结果事件主题判定）取组合时的
-//! 部署配置；通知里的整理历史页地址（Python `settings.MP_DOMAIN("#/history")`）为空，`MP_DOMAIN` 尚未移植。
+//! 部署配置。
 
 use std::sync::{Arc, PoisonError};
 
@@ -239,10 +240,9 @@ pub fn result_hooks(
     ));
     let handle = Arc::clone(service.settings_handle());
     let settings: FollowupSettingsSource = Arc::new(move || {
-        FollowupSettings::from_settings(
-            &handle.read().unwrap_or_else(PoisonError::into_inner),
-            None,
-        )
+        let settings = handle.read().unwrap_or_else(PoisonError::into_inner);
+        let history_url = crate::download_submit::page_url(&settings.app_domain, "#/history");
+        FollowupSettings::from_settings(&settings, history_url)
     });
     let pool = service.pool().clone();
     let followup = TransferResultFollowup::new(

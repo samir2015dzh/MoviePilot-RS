@@ -37,7 +37,7 @@ pub trait SearchNotifier: Send + Sync {
     fn notify(&self, message: &str, warning: bool);
 }
 
-/// 写日志的提示；系统消息队列由 P8 接入。
+/// 写日志的提示，用于没有消息服务的场合。
 #[derive(Debug, Clone, Copy, Default)]
 pub struct LogNotifier;
 

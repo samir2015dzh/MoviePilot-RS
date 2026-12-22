@@ -161,7 +161,10 @@ mod tests {
         }
         register(&state, &auth, &bus);
         let clock: Arc<dyn Clock> = Arc::new(SystemClock);
-        let handlers = crate::outbox_handlers(&pool, &bus, &settings, &clock);
+        let messenger = crate::messages::assemble(&state, &auth, &bus, &clock)
+            .await
+            .unwrap();
+        let handlers = crate::outbox_handlers(&pool, &bus, &settings, &clock, &messenger);
         let dispatcher = OutboxDispatcher::new(OutboxStore::new(pool.clone()), handlers, clock);
         Host {
             _db: db,

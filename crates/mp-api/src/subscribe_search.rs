@@ -4,12 +4,14 @@ use std::sync::Arc;
 
 use jiff::tz::TimeZone;
 use mp_auth::service::AuthService;
+use mp_message::system::{Level, SystemMessage};
 use mp_subscribe_search::consumer::{process_monotonic, random_jitter};
 use mp_subscribe_search::{
     LogNotifier, Monotonic, SearchNotifier, SearchScheduler, SubscriptionSearch,
 };
 
 use crate::AppState;
+use crate::messaging::Messenger;
 use crate::response::ApiError;
 
 /// 全进程共用的搜索状态；订阅执行准入不在这里，见 [`AppState::subscription_search`]。
@@ -17,7 +19,7 @@ use crate::response::ApiError;
 pub struct SearchShared {
     /// 队列的消费权，同一时间只有一个消费者。
     pub consumer: Arc<tokio::sync::Mutex<()>>,
-    /// 手动搜索的结果提示；系统消息接入之前只写日志。
+    /// 消息服务未注入时手动搜索的结果提示；注入后改为页面上的系统消息。
     pub notifier: Arc<dyn SearchNotifier>,
     /// 计算执行时间片的单调时钟。
     pub monotonic: Monotonic,
@@ -36,6 +38,21 @@ impl Default for SearchShared {
             notifier: Arc::new(LogNotifier),
             monotonic: process_monotonic(),
         }
+    }
+}
+
+/// 手动搜索的页面提示：普通提示不带级别，业务类型为订阅（同 Python）。
+fn search_notice(message: &str, warning: bool) -> SystemMessage {
+    SystemMessage {
+        mtype: Some("订阅".to_owned()),
+        level: warning.then_some(Level::Warning),
+        ..SystemMessage::system("订阅搜索", message, Level::Info)
+    }
+}
+
+impl SearchNotifier for Messenger {
+    fn notify(&self, message: &str, warning: bool) {
+        self.service().system().put(search_notice(message, warning));
     }
 }
 
@@ -68,8 +85,44 @@ impl AppState {
             monotonic: runtime.search.monotonic,
             admission: runtime.matching.admission,
             consumer: runtime.search.consumer,
-            notifier: runtime.search.notifier,
+            notifier: match self.messenger() {
+                Some(messenger) => Arc::new(messenger.clone()),
+                None => runtime.search.notifier,
+            },
             jitter: Arc::new(random_jitter),
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use mp_message::system::SystemMessages;
+    use mp_runtime::clock::ManualClock;
+    use serde_json::{Value, json};
+
+    use super::*;
+
+    #[test]
+    fn manual_search_notices_match_python() {
+        let clock = ManualClock::new("2026-01-02T03:04:05Z".parse().unwrap());
+        let queue = SystemMessages::new(Arc::new(clock), TimeZone::UTC);
+        queue.put(search_notice("示例剧集 搜索完成！", false));
+        queue.put(search_notice("没有找到订阅！", true));
+        let sent: Vec<Value> = queue
+            .drain()
+            .iter()
+            .map(|text| serde_json::from_str(text).unwrap())
+            .collect();
+        let expected = |text: &str, level: Value| {
+            json!({"type": "system", "title": "订阅搜索", "text": text, "date": "2026-01-02 03:04:05",
+                   "note": null, "mtype": "订阅", "level": level})
+        };
+        assert_eq!(
+            sent,
+            [
+                expected("示例剧集 搜索完成！", Value::Null),
+                expected("没有找到订阅！", json!("warning")),
+            ]
+        );
     }
 }

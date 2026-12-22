@@ -1,0 +1,35 @@
+[package]
+name = "mp-message"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+jiff = "1.0.3"
+mp-log = { version = "0.1.0", path = "../mp-log" }
+mp-media = { version = "0.1.0", path = "../mp-media" }
+mp-meta = { version = "0.1.0", path = "../mp-meta" }
+mp-naming = { version = "0.1.0", path = "../mp-naming" }
+mp-notify = { version = "0.1.0", path = "../mp-notify" }
+mp-recognize = { version = "0.1.0", path = "../mp-recognize" }
+mp-runtime = { version = "0.1.0", path = "../mp-runtime" }
+rustix = { version = "1", default-features = false, features = ["std", "system"] }
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
+sqlx = { version = "0.9.1", default-features = false, features = ["postgres"] }
+thiserror = "2.0.21"
+tokio = { version = "1.54.1", features = ["rt", "sync", "time", "macros"] }
+tracing = "0.1.44"
+
+[dev-dependencies]
+mp-db = { version = "0.1.0", path = "../mp-db" }
+mp-http = { version = "0.1.0", path = "../mp-http" }
+mp-transfer = { version = "0.1.0", path = "../mp-transfer" }
+sqlx = { version = "0.9.1", default-features = false, features = ["postgres", "runtime-tokio"] }
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "net", "io-util", "time", "sync", "test-util"] }
+tracing-subscriber = { version = "0.3.23", default-features = false, features = ["registry", "std"] }
+
+[lints]
+workspace = true
