@@ -344,8 +344,7 @@ async fn api_matches_python_contract() {
     let start: Timestamp = contract["start"].as_str().unwrap().parse().unwrap();
     // 归档名使用本地时间，导出时的时区是东八区。
     let stamp = format_local(start)
-        .replace('-', "")
-        .replace(':', "")
+        .replace(['-', ':'], "")
         .replace(' ', "-");
     let expected = |value: &Value| -> Value {
         serde_json::from_str(&value.to_string().replace("20261210-160000", &stamp)).unwrap()

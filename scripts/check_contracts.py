@@ -1172,6 +1172,51 @@ def _check_subscribe_execution() -> list[str]:
     return errors
 
 
+def _check_subscribe_activity() -> list[str]:
+    """subscribe_activity/（工单 #78）：三份文件齐全，条目数与 meta 一致，场景名唯一，每步都有结果；素材里只有合成域名。"""
+    base = ROOT / "subscribe_activity"
+    if not base.is_dir():
+        return []
+    errors: list[str] = []
+    documents = {}
+    for name in ("rules", "repository", "api"):
+        path = base / f"{name}.json"
+        if not path.is_file():
+            return [f"contracts/subscribe_activity 缺少 {name}.json"]
+        text = path.read_text(encoding="utf-8")
+        if set(re.findall(r"https?://([^/\"?\\]+)", text)) - {"a.example"}:
+            errors.append(f"subscribe_activity/{name}.json 含有合成站点以外的地址")
+        documents[name] = json.loads(text)
+    rules = documents["rules"]
+    sections = {key: value for key, value in rules.items() if key != "meta"}
+    if set(sections) != {"datetimes", "inline", "matches", "progress", "searches", "settled"} or not all(sections.values()):
+        errors.append("subscribe_activity/rules.json 的分节不完整")
+    if (rules.get("meta") or {}).get("cases") != sum(len(section) for section in sections.values()):
+        errors.append("subscribe_activity/rules.json 的 meta.cases 与实际条目数不符")
+    if "event_id" not in (documents["repository"].get("columns") or []):
+        errors.append("subscribe_activity/repository.json 缺少活动表的列名")
+    for name in ("repository", "api"):
+        meta = documents[name].get("meta") or {}
+        scenarios = documents[name].get("scenarios") or []
+        steps = sum(len(scenario.get("steps") or []) for scenario in scenarios)
+        if not scenarios or meta.get("scenarios") != len(scenarios) or meta.get("steps") != steps:
+            errors.append(f"subscribe_activity/{name}.json 的 meta 计数与场景不符")
+        names = [scenario.get("name") for scenario in scenarios]
+        if len(set(names)) != len(names):
+            errors.append(f"subscribe_activity/{name}.json 有重复场景名")
+        for scenario in scenarios:
+            for step in scenario.get("steps") or []:
+                if name == "repository":
+                    complete = ("rows" in step) == step.get("changed") and ("result" in step or step.get("op") not in ("round", "returned"))
+                elif "stream" in step:
+                    complete = len((step.get("response") or {}).get("segments") or []) == len(step.get("actions") or []) + 1
+                else:
+                    complete = "file" in step or {"request", "response"} <= step.keys()
+                if not complete:
+                    errors.append(f"subscribe_activity/{name}.json 的场景 {scenario.get('name')} 有不完整的记录")
+    return errors
+
+
 def _check_media() -> list[str]:
     """tmdb/、fanart/：场景数与 meta.count 一致，每个调用都有结果，引用的素材都已收录，录制里只有假密钥。"""
     errors: list[str] = []
@@ -1627,6 +1672,7 @@ def main() -> int:
     errors.extend(_check_media_api())
     errors.extend(_check_search_api())
     errors.extend(_check_subscribe_execution())
+    errors.extend(_check_subscribe_activity())
     errors.extend(_check_coverage())
 
     revision_file = ROOT / "schema" / "baseline.revision"

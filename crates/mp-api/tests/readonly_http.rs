@@ -245,9 +245,11 @@ fn registered_routes_match_python_contract() {
         // 响应类型：JSON、SSE（消息流、搜索进度）、二进制（存储文件下载、图片）与纯文本（CookieCloud 服务说明）。
         let kind = entry["response"]["kind"].as_str().unwrap();
         let expected = match spec.path {
-            "/system/message" | "/search/title/stream" | "/search/media/{media_id}/stream" => "sse",
-            // 契约按声明的媒体类型归类；`length=-1` 时是纯文本。
-            "/subscribe/{subscription_id}/logs" => "sse",
+            // 契约按声明的媒体类型归类；订阅日志在 `length=-1` 时是纯文本。
+            "/system/message"
+            | "/search/title/stream"
+            | "/search/media/{media_id}/stream"
+            | "/subscribe/{subscription_id}/logs" => "sse",
             "/storage/download"
             | "/storage/image"
             | "/subscribe/{subscription_id}/logs/download" => "binary",

@@ -455,7 +455,7 @@ async fn search_facts_are_recorded_without_credentials() {
         activity.discover(2);
         activity.set_discovered(activity.discovered() - 1);
         let torrent = TorrentInfo::from_dict(
-            &json!({
+            json!({
                 "site": 1, "site_name": "站点甲", "title": "资源甲", "description": "副标题",
                 "site_cookie": "uid=1; pass=SECRET", "site_ua": "SECRET", "site_apikey": "SECRET",
                 "enclosure": "https://a.example/dl?id=1&passkey=SECRET",
