@@ -69,11 +69,14 @@
 //! | `/subscribe/` 下 13 个接口 | 用户 / API 令牌（`/subscribe/list`） | 订阅与订阅历史的查询、修改、状态、重置与删除（#72，见 [`routes::subscribe`]），经 `mp-subscribe` |
 //! | `POST /subscribe/`、`POST /subscribe/seerr`、`GET\|POST /subscribe/check` | 用户 / `Authorization` 等于 `API_TOKEN` / 超级用户 | 新增订阅、Seerr 通知与元数据检查（#79，见 [`routes::subscribe_create`]），经 `mp-subscribe` |
 //! | `/subscribe/execution/batches*` 3 个接口 | 用户 | 订阅搜索批次的进度与取消（#75，见 [`routes::subscribe_execution`]），经 `mp-subscribe-queue` |
+//! | `POST /system/env`、`/system/setting/{key}`、`/system/settings`，`GET`、`POST /system/identifiers` | 超管 | 保存部署设置、系统配置与识别词（#85，见 [`config_write`]） |
+//! | `GET /rule/builtin` | 用户 | 内置过滤规则 |
+//! | `POST /rule/custom`、`/rule/groups`，`PUT`、`DELETE /rule/custom/{rule_id}`、`/rule/groups/{name:path}`，`PUT /rule/{custom,groups}/reorder` | 超管 | 过滤规则与规则组的新增、修改、改名、删除与排序（#85，见 [`rules_write`]） |
 //! | `/subscribe/{subscription_id}/{activity,logs}*` 4 个接口 | 用户 / 资源令牌（日志） | 单个订阅的业务活动与执行日志（#78，见 [`routes::subscribe_activity`]） |
 //! | 插件 | 见 [`routes::placeholder`] | 子系统未移植，返回“未配置”时的空结果 |
 //!
 //! 写接口有 `/storage` 下的存储实例、存储管理与文件管理（#41）、分类策略的发布与回滚（#43）和 `/history` 的删除、
-//! 清空、清理确认、恢复与登记（#45）、AI 队列的认领与回写（#48）；系统配置
+//! 清空、清理确认、恢复与登记（#45）、AI 队列的认领与回写（#48）、系统设置与过滤规则（#85）；系统配置
 //! `Storages` 的修改在事务内加行锁读改写（见 [`store::update_system_config`]），分类策略见下文。
 //!
 //! 与 Python 版的差异（#28）：
@@ -92,9 +95,8 @@
 //! - CPU 占用按两次 `/proc/stat` 采样的差值取一位小数；进程运行时长从 [`AppState`] 创建时算起。
 //! - `/storage`（#41）：只处理本地存储，远端存储按“不支持的存储类型”处理（浏览为空、操作失败）；
 //!   下载不支持 `Range`；`Content-Type` 只按 Python 内置 `mimetypes` 表推断（不读系统 `mime.types`）；
-//!   保存存储配置不发布配置变更事件；请求同时有查询参数与请求体错误时只报查询参数错误。
-//! - 整理命名（#42）：识别链在启动时按当时的系统配置（自定义识别词等）装配，修改识别配置后需重启；
-//!   命名不经插件事件（`TransferRename`）。模板引擎差异见 `mp-naming`。
+//!   `/storage/manage` 与 Python 一样不发布配置变更事件；请求同时有查询参数与请求体错误时只报查询参数错误。
+//! - 整理命名（#42）：命名不经插件事件（`TransferRename`）。模板引擎差异见 `mp-naming`。
 //! - `GET /system/setting/{key}` 对非字段的 Python 内部属性（`model_extra`、`__fields_set__` 等）
 //!   不返回 Python 对象内容，而是按系统配置键查询；路径类派生属性与 Python 一样 500。
 //!
@@ -143,6 +145,8 @@
 
 pub mod catalog;
 pub mod classification;
+mod config_schema;
+pub mod config_write;
 pub mod download_submit;
 pub mod extract;
 pub mod json;
@@ -156,6 +160,7 @@ pub mod recognize;
 pub mod registry;
 pub mod response;
 pub mod routes;
+pub mod rules_write;
 pub mod search;
 mod search_stream;
 mod site_notifier;
@@ -169,7 +174,7 @@ pub mod transfer_flow;
 mod zip;
 
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, OnceLock};
+use std::sync::{Arc, OnceLock, PoisonError, RwLock};
 
 use axum::extract::{FromRef, State};
 use axum::http::StatusCode;
@@ -213,20 +218,32 @@ impl std::fmt::Debug for SiteEventSink {
     }
 }
 
-/// 只注入一次的端口（`Debug` 只写名称）。
-struct PortSlot<T: ?Sized>(Arc<OnceLock<Arc<T>>>);
+/// 注入的端口（`Debug` 只写名称）。
+struct PortSlot<T: ?Sized>(Arc<RwLock<Option<Arc<T>>>>);
 
 impl<T: ?Sized> PortSlot<T> {
     fn empty() -> Self {
-        Self(Arc::new(OnceLock::new()))
+        Self(Arc::new(RwLock::new(None)))
     }
 
+    /// 注入；已注入时不变。
     fn set(&self, port: Arc<T>) {
-        let _ = self.0.set(port);
+        self.0
+            .write()
+            .unwrap_or_else(PoisonError::into_inner)
+            .get_or_insert(port);
+    }
+
+    /// 注入或替换已注入的端口。
+    fn replace(&self, port: Arc<T>) {
+        *self.0.write().unwrap_or_else(PoisonError::into_inner) = Some(port);
     }
 
     fn get(&self) -> Option<Arc<T>> {
-        self.0.get().cloned()
+        self.0
+            .read()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
     }
 }
 
@@ -255,7 +272,8 @@ pub struct AppState {
     transfer_ai_queue: Arc<OnceLock<Arc<mp_transfer_followup::TransferAiQueueService>>>,
     transfer_flow: Arc<OnceLock<Arc<mp_transfer_flow::TransferFlow>>>,
     downloader: Arc<tokio::sync::OnceCell<mp_download::DownloaderRuntime>>,
-    download_submitter: Arc<tokio::sync::OnceCell<Arc<mp_download::submission::DownloadSubmitter>>>,
+    download_submitter:
+        Arc<tokio::sync::RwLock<Option<Arc<mp_download::submission::DownloadSubmitter>>>>,
     mediaserver: Arc<tokio::sync::OnceCell<mp_library::MediaServerRuntime>>,
     event_bus: Arc<OnceLock<mp_runtime::event::EventBus>>,
     site_catalog: Arc<OnceLock<Arc<dyn mp_site::SiteIndexerCatalog>>>,
@@ -302,7 +320,7 @@ impl AppState {
             transfer_ai_queue: Arc::new(OnceLock::new()),
             transfer_flow: Arc::new(OnceLock::new()),
             downloader: Arc::new(tokio::sync::OnceCell::new()),
-            download_submitter: Arc::new(tokio::sync::OnceCell::new()),
+            download_submitter: Arc::default(),
             mediaserver: Arc::new(tokio::sync::OnceCell::new()),
             event_bus: Arc::new(OnceLock::new()),
             site_catalog: Arc::new(OnceLock::new()),
@@ -629,8 +647,8 @@ impl AppState {
         let _ = self.downloader.set(runtime);
     }
 
-    /// 下载器运行时。尚未注入时按当前系统配置 `Downloaders`、`TORRENT_TAG` 与识别选项装配一次
-    /// （之后修改下载器配置需重启生效）；读取配置失败为 500。
+    /// 下载器运行时。尚未注入时按当前系统配置 `Downloaders`、`TORRENT_TAG` 与识别选项装配一次；
+    /// 读取配置失败为 500。
     pub async fn downloader(
         &self,
         service: &Arc<AuthService>,
@@ -688,13 +706,13 @@ impl AppState {
         mediaserver::existence(self, service).await
     }
 
-    /// 注入单个下载提交服务（只生效一次）；正式服务在启动时以 [`download_submit::compose`] 组合并接入事件总线，
-    /// 契约回放注入固定时钟与记录消息的端口。
-    pub fn set_download_submitter(
+    /// 注入或替换单个下载提交服务；正式服务在启动时以 [`download_submit::compose`] 组合并接入事件总线，识别选项
+    /// 等配置变更后重新组合，契约回放注入固定时钟与记录消息的端口。进行中的提交仍用旧的。
+    pub async fn set_download_submitter(
         &self,
         submitter: Arc<mp_download::submission::DownloadSubmitter>,
     ) {
-        let _ = self.download_submitter.set(submitter);
+        *self.download_submitter.write().await = Some(submitter);
     }
 
     /// 单个下载提交服务。尚未注入时按默认部件组合一次（系统时钟、日志消息、不经事件总线）。
@@ -702,14 +720,17 @@ impl AppState {
         &self,
         service: &Arc<AuthService>,
     ) -> Result<Arc<mp_download::submission::DownloadSubmitter>, ApiError> {
-        self.download_submitter
-            .get_or_try_init(|| async {
-                download_submit::compose(self, service, download_submit::ComposeOptions::default())
-                    .await
-                    .map(Arc::new)
-            })
-            .await
-            .cloned()
+        if let Some(submitter) = self.download_submitter.read().await.as_ref() {
+            return Ok(Arc::clone(submitter));
+        }
+        let mut slot = self.download_submitter.write().await;
+        if let Some(submitter) = slot.as_ref() {
+            return Ok(Arc::clone(submitter));
+        }
+        let options = download_submit::ComposeOptions::default();
+        let submitter = Arc::new(download_submit::compose(self, service, options).await?);
+        *slot = Some(Arc::clone(&submitter));
+        Ok(submitter)
     }
 
     /// `API_V1_STR`（去掉末尾斜杠）。
@@ -764,7 +785,15 @@ pub fn router(state: AppState) -> Router {
         also_at,
     } in routes::all()
     {
+        // `FastAPI` 的 `{name:path}` 可以跨 `/`，对应 axum 的 `{*name}`。
         let declared = spec.full_path(&prefix);
+        let declared = match declared.strip_suffix(":path}") {
+            Some(path) => match path.rsplit_once('{') {
+                Some((base, name)) => format!("{base}{{*{name}}}"),
+                None => declared,
+            },
+            None => declared,
+        };
         let path = mounted
             .iter()
             .find(|path| registry::same_shape(path, &declared))

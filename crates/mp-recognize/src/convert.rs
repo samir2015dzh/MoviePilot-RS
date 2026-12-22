@@ -13,7 +13,7 @@ use mp_meta::{MediaType, parse_metainfo};
 use regex::Regex;
 use serde_json::Value;
 
-use crate::chain::RecognitionChain;
+use crate::chain::ChainHandle;
 use crate::error::ModuleError;
 use crate::identity::{DOUBAN, resolve_explicit, type_from_agent};
 use crate::mapping::{MappingKind, MediaMapping, MediaMappingPort, MediaMappingQuery, lax_int};
@@ -114,15 +114,18 @@ fn extract_mapping(
 /// 其他来源到 TMDB 的身份转换。
 #[derive(Debug, Clone)]
 pub struct IdentityConverter {
-    chain: Arc<RecognitionChain>,
+    chain: ChainHandle,
     port: Option<Arc<dyn MediaMappingPort>>,
 }
 
 impl IdentityConverter {
     /// 由识别链（取 TMDB 与豆瓣模块）和共享关系端口构造；没有端口时不查询也不上报。
     #[must_use]
-    pub fn new(chain: Arc<RecognitionChain>, port: Option<Arc<dyn MediaMappingPort>>) -> Self {
-        Self { chain, port }
+    pub fn new(chain: impl Into<ChainHandle>, port: Option<Arc<dyn MediaMappingPort>>) -> Self {
+        Self {
+            chain: chain.into(),
+            port,
+        }
     }
 
     /// 把来源身份转换为 TMDB 详情（`async_convert_media_identity(target_source=TMDB, …)`）。
@@ -186,13 +189,14 @@ impl IdentityConverter {
         result: Result<Option<Record>, impl Into<ModuleError>>,
     ) -> Option<Record> {
         self.chain
+            .current()
             .isolated(module, method, result)
             .filter(|record| !record.is_empty())
     }
 
     async fn tmdb_info(&self, tmdb_id: i64, media_type: MediaType) -> Option<Record> {
-        let info = self
-            .chain
+        let chain = self.chain.current();
+        let info = chain
             .tmdb()?
             .api()
             .get_info(Some(media_type), tmdb_id, false)
@@ -202,7 +206,8 @@ impl IdentityConverter {
 
     async fn imdb_to_tmdb(&self, plan: &Plan) -> Option<Record> {
         tracing::info!("开始使用 IMDBID：{} 匹配TMDB信息 ...", plan.media_id);
-        self.chain
+        let chain = self.chain.current();
+        chain
             .tmdb()?
             .api()
             .match_by_imdb_id(Some(&plan.media_id), plan.media_type, plan.season)
@@ -212,15 +217,15 @@ impl IdentityConverter {
 
     /// 豆瓣详情 → 标题、年份、类型与季号 → 按名称匹配 TMDB。
     async fn douban_to_tmdb(&self, plan: &Plan) -> Option<Record> {
-        let info = self
-            .chain
+        let chain = self.chain.current();
+        let info = chain
             .douban()?
             .module()
             .douban_info(&plan.media_id, plan.media_type, true)
             .await;
         let info = self.isolated("DoubanModule", "async_douban_info", info)?;
         let title = optional_text(info.get("title"))?;
-        let options = self.chain.parse_options();
+        let options = chain.parse_options();
         let meta = parse_metainfo(&title, None, None, options);
         let original_name = optional_text(info.get("original_title")).map_or_else(
             || meta.name(),
@@ -274,7 +279,8 @@ impl IdentityConverter {
             "开始使用 名称：{name} 年份：{} 匹配TMDB信息 ...",
             year.unwrap_or("None")
         );
-        let api = self.chain.tmdb()?.api();
+        let chain = self.chain.current();
+        let api = chain.tmdb()?.api();
         let request = MatchRequest {
             year: year.map(str::to_owned),
             season_year: year.map(str::to_owned),

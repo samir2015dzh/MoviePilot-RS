@@ -2,6 +2,7 @@
 //! `FileKeyMixin`/`HistoryMatchMixin` 身份比较，以及 `history.py` 的整理屏蔽词）。
 
 use std::path::Path;
+use std::sync::{Arc, PoisonError, RwLock};
 
 use mp_meta::{MediaType, MetaInfo};
 use mp_recognize::MediaInfo;
@@ -85,6 +86,29 @@ pub struct FileRules {
     pub subtitle_exts: Vec<String>,
     /// 音轨扩展名。
     pub audio_exts: Vec<String>,
+}
+
+/// 可替换的扩展名配置：整理每次取当前值，配置变更后整份换掉。
+#[derive(Debug, Default)]
+pub struct SharedRules(RwLock<Arc<FileRules>>);
+
+impl SharedRules {
+    /// 当前的扩展名配置。
+    #[must_use]
+    pub fn current(&self) -> Arc<FileRules> {
+        Arc::clone(&self.0.read().unwrap_or_else(PoisonError::into_inner))
+    }
+
+    /// 换成新的扩展名配置。
+    pub fn replace(&self, rules: FileRules) {
+        *self.0.write().unwrap_or_else(PoisonError::into_inner) = Arc::new(rules);
+    }
+}
+
+impl From<FileRules> for SharedRules {
+    fn from(rules: FileRules) -> Self {
+        Self(RwLock::new(Arc::new(rules)))
+    }
 }
 
 impl FileRules {

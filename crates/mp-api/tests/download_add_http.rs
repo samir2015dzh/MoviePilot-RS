@@ -620,7 +620,7 @@ impl Harness {
         )
         .await
         .unwrap();
-        state.set_download_submitter(Arc::new(submitter));
+        state.set_download_submitter(Arc::new(submitter)).await;
         ScenarioApp {
             router: mp_api::router(state.clone()),
             state,

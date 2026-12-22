@@ -11,7 +11,7 @@ use std::ffi::OsStr;
 use std::future::Future;
 use std::path::Path;
 use std::pin::Pin;
-use std::sync::Arc;
+use std::sync::{Arc, PoisonError, RwLock};
 
 use mp_history::HistoryClock;
 use mp_meta::MetaInfo;
@@ -424,7 +424,7 @@ pub fn transfer_result_intent(
 /// 结算事务内暂存 `transfer.*` 结果事件的附加写入。
 #[derive(Clone)]
 pub struct TransferResultEffects {
-    extensions: ResultExtensions,
+    extensions: Arc<RwLock<ResultExtensions>>,
     bluray: BlurayProbe,
     clock: HistoryClock,
 }
@@ -442,10 +442,18 @@ impl TransferResultEffects {
     #[must_use]
     pub fn new(extensions: ResultExtensions, clock: HistoryClock) -> Self {
         Self {
-            extensions,
+            extensions: Arc::new(RwLock::new(extensions)),
             bluray: local_bluray_probe(),
             clock,
         }
+    }
+
+    /// 换成新的扩展名配置，之后结算的事件按新配置分类。
+    pub fn set_extensions(&self, extensions: ResultExtensions) {
+        *self
+            .extensions
+            .write()
+            .unwrap_or_else(PoisonError::into_inner) = extensions;
     }
 
     /// 替换蓝光目录判定。
@@ -463,7 +471,12 @@ impl SettlementEffects for TransferResultEffects {
         staged: &'a StagedSettlement,
     ) -> Pin<Box<dyn Future<Output = ExecResult<()>> + Send + 'a>> {
         Box::pin(async move {
-            let intent = transfer_result_intent(staged, &self.extensions, self.bluray.as_ref())
+            let extensions = self
+                .extensions
+                .read()
+                .unwrap_or_else(PoisonError::into_inner)
+                .clone();
+            let intent = transfer_result_intent(staged, &extensions, self.bluray.as_ref())
                 .map_err(|error| ExecError::Invalid(error.to_string()))?;
             if let Some(intent) = intent {
                 mp_outbox::stage(conn, &intent, self.clock.now())

@@ -117,6 +117,13 @@ fn conversion_failed(
     default: &PyValue,
     reason: &str,
 ) -> (PyValue, bool) {
+    if spec.hides_value() {
+        error!(
+            "配置项 '{}' 的值无法转换成正确的类型，使用默认值，错误信息: {reason}",
+            spec.name
+        );
+        return (default.clone(), true);
+    }
     error!(
         "配置项 '{}' 的值 '{}' 无法转换成正确的类型，使用默认值 '{}'，错误信息: {reason}",
         spec.name,

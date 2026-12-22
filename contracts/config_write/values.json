@@ -1,0 +1,1721 @@
+{
+ "cases": [
+  {
+   "key": "Downloaders",
+   "ok": null,
+   "value": null
+  },
+  {
+   "key": "Downloaders",
+   "ok": null,
+   "value": []
+  },
+  {
+   "key": "Downloaders",
+   "ok": null,
+   "value": [
+    null
+   ]
+  },
+  {
+   "key": "Downloaders",
+   "ok": [
+    {
+     "config": {
+      "host": "http://qb.invalid"
+     },
+     "enabled": true,
+     "name": "qb",
+     "type": "qbittorrent"
+    }
+   ],
+   "value": [
+    {
+     "config": {
+      "host": "http://qb.invalid"
+     },
+     "enabled": true,
+     "name": "qb",
+     "type": "qbittorrent"
+    }
+   ]
+  },
+  {
+   "key": "Downloaders",
+   "ok": [
+    {
+     "config": {
+      "host": "http://qb.invalid"
+     },
+     "default": true,
+     "enabled": false,
+     "name": "qb",
+     "path_mapping": [
+      [
+       "/a",
+       "/b"
+      ]
+     ],
+     "type": "qbittorrent"
+    }
+   ],
+   "value": [
+    {
+     "config": {
+      "host": "http://qb.invalid"
+     },
+     "default": "yes",
+     "enabled": 0,
+     "name": "qb",
+     "path_mapping": [
+      [
+       "/a",
+       "/b"
+      ]
+     ],
+     "type": "qbittorrent",
+     "unknown": 1
+    }
+   ]
+  },
+  {
+   "key": "Downloaders",
+   "ok": [
+    {}
+   ],
+   "value": [
+    {}
+   ]
+  },
+  {
+   "error": "1 validation error for nullable[list[DownloaderConf]]\n0.name\n  Input should be a valid string [type=string_type]",
+   "key": "Downloaders",
+   "value": [
+    {
+     "name": 1
+    }
+   ]
+  },
+  {
+   "error": "2 validation errors for nullable[list[DownloaderConf]]\n0.config\n  Input should be a valid dictionary [type=dict_type]\n0.enabled\n  Input should be a valid boolean, unable to interpret input [type=bool_parsing]",
+   "key": "Downloaders",
+   "value": [
+    {
+     "config": [
+      1
+     ],
+     "enabled": "maybe",
+     "name": "qb",
+     "type": "qbittorrent"
+    }
+   ]
+  },
+  {
+   "error": "5 validation errors for nullable[list[DownloaderConf]]\n0.path_mapping.0.1\n  Field required [type=missing]\n0.path_mapping.1\n  Tuple should have at most 2 items after validation, not 3 [type=too_long]\n0.path_mapping.2\n  Input should be a valid tuple [type=tuple_type]\n0.path_mapping.3.0\n  Input should be a valid string [type=string_type]\n0.path_mapping.3.1\n  Input should be a valid string [type=string_type]",
+   "key": "Downloaders",
+   "value": [
+    {
+     "config": {
+      "host": "http://qb.invalid"
+     },
+     "enabled": true,
+     "name": "qb",
+     "path_mapping": [
+      [
+       "/a"
+      ],
+      [
+       "/a",
+       "/b",
+       "/c"
+      ],
+      "x",
+      [
+       1,
+       2
+      ]
+     ],
+     "type": "qbittorrent"
+    }
+   ]
+  },
+  {
+   "error": "1 validation error for nullable[list[DownloaderConf]]\n0\n  Input should be a valid dictionary or instance of DownloaderConf [type=model_type]",
+   "key": "Downloaders",
+   "value": [
+    "x"
+   ]
+  },
+  {
+   "error": "1 validation error for nullable[list[DownloaderConf]]\n  Input should be a valid list [type=list_type]",
+   "key": "Downloaders",
+   "value": {
+    "name": "x"
+   }
+  },
+  {
+   "error": "1 validation error for nullable[list[DownloaderConf]]\n  Input should be a valid list [type=list_type]",
+   "key": "Downloaders",
+   "value": "text"
+  },
+  {
+   "error": "2 validation errors for nullable[list[DownloaderConf]]\n0.default\n  Input should be a valid boolean, unable to interpret input [type=bool_parsing]\n0.enabled\n  Input should be a valid boolean [type=bool_type]",
+   "key": "Downloaders",
+   "value": [
+    {
+     "config": {
+      "host": "http://qb.invalid"
+     },
+     "default": 2,
+     "enabled": [],
+     "name": "qb",
+     "type": "qbittorrent"
+    }
+   ]
+  },
+  {
+   "key": "Downloaders",
+   "ok": [
+    {
+     "config": null,
+     "enabled": true,
+     "name": "qb",
+     "type": "qbittorrent"
+    }
+   ],
+   "value": [
+    {
+     "config": null,
+     "enabled": true,
+     "name": "qb",
+     "type": "qbittorrent"
+    }
+   ]
+  },
+  {
+   "key": "Downloaders",
+   "ok": [
+    {
+     "config": {
+      "host": "http://qb.invalid"
+     },
+     "enabled": true,
+     "name": "qb",
+     "type": "qbittorrent"
+    }
+   ],
+   "value": [
+    null,
+    {
+     "config": {
+      "host": "http://qb.invalid"
+     },
+     "enabled": true,
+     "name": "qb",
+     "type": "qbittorrent"
+    },
+    null
+   ]
+  },
+  {
+   "key": "MediaServers",
+   "ok": [
+    {
+     "name": "emby",
+     "sync_interval": null,
+     "type": "emby"
+    }
+   ],
+   "value": [
+    {
+     "name": "emby",
+     "sync_interval": "",
+     "type": "emby"
+    }
+   ]
+  },
+  {
+   "key": "MediaServers",
+   "ok": [
+    {
+     "name": "e",
+     "sync_interval": 6
+    }
+   ],
+   "value": [
+    {
+     "name": "e",
+     "sync_interval": " 6 "
+    }
+   ]
+  },
+  {
+   "key": "MediaServers",
+   "ok": [
+    {
+     "name": "e",
+     "sync_interval": null
+    }
+   ],
+   "value": [
+    {
+     "name": "e",
+     "sync_interval": "x"
+    }
+   ]
+  },
+  {
+   "key": "MediaServers",
+   "ok": [
+    {
+     "name": "e",
+     "sync_interval": 2
+    }
+   ],
+   "value": [
+    {
+     "name": "e",
+     "sync_interval": 2.9
+    }
+   ]
+  },
+  {
+   "key": "MediaServers",
+   "ok": [
+    {
+     "name": "e",
+     "sync_interval": null
+    }
+   ],
+   "value": [
+    {
+     "name": "e",
+     "sync_interval": null
+    }
+   ]
+  },
+  {
+   "key": "MediaServers",
+   "ok": [
+    {
+     "name": "e",
+     "sync_interval": null
+    },
+    {
+     "name": "f",
+     "sync_interval": 1
+    }
+   ],
+   "value": [
+    {
+     "name": "e",
+     "sync_interval": [
+      1
+     ]
+    },
+    {
+     "name": "f",
+     "sync_interval": true
+    }
+   ]
+  },
+  {
+   "key": "MediaServers",
+   "ok": [
+    {
+     "name": "e",
+     "sync_libraries": [
+      "1",
+      "2"
+     ]
+    }
+   ],
+   "value": [
+    {
+     "name": "e",
+     "sync_libraries": [
+      "1",
+      "2"
+     ]
+    }
+   ]
+  },
+  {
+   "error": "1 validation error for nullable[list[MediaServerConf]]\n0.sync_libraries.0\n  Input should be a valid string [type=string_type]",
+   "key": "MediaServers",
+   "value": [
+    {
+     "name": "e",
+     "sync_libraries": [
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "key": "Notifications",
+   "ok": [
+    {
+     "config": {
+      "TOKEN": "t"
+     },
+     "id": "a",
+     "name": "n",
+     "switchs": [
+      "资源下载"
+     ],
+     "type": "telegram"
+    }
+   ],
+   "value": [
+    {
+     "config": {
+      "TOKEN": "t"
+     },
+     "id": "a",
+     "name": "n",
+     "switchs": [
+      "资源下载"
+     ],
+     "type": "telegram"
+    }
+   ]
+  },
+  {
+   "key": "Notifications",
+   "ok": [
+    {
+     "name": "n"
+    }
+   ],
+   "value": [
+    {
+     "name": "n"
+    }
+   ]
+  },
+  {
+   "error": "1 validation error for nullable[list[NotificationConf]]\n0.switchs\n  Input should be a valid list [type=list_type]",
+   "key": "Notifications",
+   "value": [
+    {
+     "switchs": "x"
+    }
+   ]
+  },
+  {
+   "key": "NotificationSwitchs",
+   "ok": [
+    {
+     "action": "all",
+     "type": "资源下载"
+    }
+   ],
+   "value": [
+    {
+     "action": "all",
+     "type": "资源下载"
+    }
+   ]
+  },
+  {
+   "key": "NotificationSwitchs",
+   "ok": [
+    {
+     "action": null
+    }
+   ],
+   "value": [
+    {
+     "action": null
+    }
+   ]
+  },
+  {
+   "error": "1 validation error for nullable[list[NotificationSwitchConf]]\n1.action\n  Input should be a valid string [type=string_type]",
+   "key": "NotificationSwitchs",
+   "value": [
+    {
+     "type": "a"
+    },
+    {
+     "action": 1
+    }
+   ]
+  },
+  {
+   "key": "Directories",
+   "ok": [
+    {
+     "media_type": "电影",
+     "name": "d",
+     "notify": false,
+     "priority": 3
+    }
+   ],
+   "value": [
+    {
+     "media_type": "电影",
+     "name": "d",
+     "notify": "off",
+     "priority": "3"
+    }
+   ]
+  },
+  {
+   "error": "1 validation error for nullable[list[TransferDirectoryConf]]\n0.priority\n  Input should be a valid integer, got a number with a fractional part [type=int_from_float]",
+   "key": "Directories",
+   "value": [
+    {
+     "priority": 1.5
+    }
+   ]
+  },
+  {
+   "error": "2 validation errors for nullable[list[TransferDirectoryConf]]\n0.priority\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing]\n0.storage\n  Input should be a valid string [type=string_type]",
+   "key": "Directories",
+   "value": [
+    {
+     "priority": "x",
+     "storage": 1
+    }
+   ]
+  },
+  {
+   "key": "Directories",
+   "ok": [
+    {
+     "priority": 2
+    }
+   ],
+   "value": [
+    {
+     "priority": 2.0
+    }
+   ]
+  },
+  {
+   "key": "Directories",
+   "ok": [
+    {
+     "priority": 1
+    }
+   ],
+   "value": [
+    {
+     "extra": 1,
+     "priority": true
+    }
+   ]
+  },
+  {
+   "key": "MountedLocalDiskDeleteEmptyDirs",
+   "ok": null,
+   "value": null
+  },
+  {
+   "key": "MountedLocalDiskDeleteEmptyDirs",
+   "ok": true,
+   "value": true
+  },
+  {
+   "key": "MountedLocalDiskDeleteEmptyDirs",
+   "ok": false,
+   "value": false
+  },
+  {
+   "key": "MountedLocalDiskDeleteEmptyDirs",
+   "ok": true,
+   "value": "true"
+  },
+  {
+   "key": "MountedLocalDiskDeleteEmptyDirs",
+   "ok": true,
+   "value": "YES"
+  },
+  {
+   "key": "MountedLocalDiskDeleteEmptyDirs",
+   "ok": true,
+   "value": 1
+  },
+  {
+   "key": "MountedLocalDiskDeleteEmptyDirs",
+   "ok": false,
+   "value": 0
+  },
+  {
+   "error": "1 validation error for nullable[bool]\n  Input should be a valid boolean, unable to interpret input [type=bool_parsing]",
+   "key": "MountedLocalDiskDeleteEmptyDirs",
+   "value": 2
+  },
+  {
+   "error": "1 validation error for nullable[bool]\n  Input should be a valid boolean, unable to interpret input [type=bool_parsing]",
+   "key": "MountedLocalDiskDeleteEmptyDirs",
+   "value": "x"
+  },
+  {
+   "key": "MountedLocalDiskDeleteEmptyDirs",
+   "ok": null,
+   "value": []
+  },
+  {
+   "key": "MountedLocalDiskDeleteEmptyDirs",
+   "ok": true,
+   "value": 1.0
+  },
+  {
+   "error": "1 validation error for nullable[bool]\n  Input should be a valid boolean [type=bool_type]",
+   "key": "MountedLocalDiskDeleteEmptyDirs",
+   "value": 0.5
+  },
+  {
+   "error": "1 validation error for nullable[bool]\n  Input should be a valid boolean, unable to interpret input [type=bool_parsing]",
+   "key": "MountedLocalDiskDeleteEmptyDirs",
+   "value": 2.0
+  },
+  {
+   "error": "1 validation error for nullable[bool]\n  Input should be a valid boolean [type=bool_type]",
+   "key": "MountedLocalDiskDeleteEmptyDirs",
+   "value": 2.5
+  },
+  {
+   "key": "Storages",
+   "ok": [
+    {
+     "id": "local",
+     "name": "本地",
+     "type": "local"
+    }
+   ],
+   "value": [
+    {
+     "name": "本地",
+     "type": "local"
+    }
+   ]
+  },
+  {
+   "key": "Storages",
+   "ok": [
+    {
+     "config": {
+      "token": "x"
+     },
+     "id": "s1",
+     "more": 1,
+     "name": "A",
+     "type": "alist"
+    }
+   ],
+   "value": [
+    {
+     "config": {
+      "token": "x"
+     },
+     "id": "s1",
+     "more": 1,
+     "name": "A",
+     "type": "alist"
+    }
+   ]
+  },
+  {
+   "key": "Storages",
+   "ok": [
+    {
+     "id": "storage-0f9b7cb727c25bdba0fb8dc1e1a3b376",
+     "name": "A",
+     "type": "alist"
+    },
+    {
+     "id": "storage-450c24bb48c45135bdb1a6fb38f2bbf5",
+     "name": "B",
+     "type": "alist"
+    }
+   ],
+   "value": [
+    {
+     "name": "A",
+     "type": "alist"
+    },
+    {
+     "name": "B",
+     "type": "alist"
+    }
+   ]
+  },
+  {
+   "error": "1 validation error for nullable[list[StorageConf]]\n0.id\n  Input should be a valid string [type=string_type]",
+   "key": "Storages",
+   "value": [
+    {
+     "id": 1
+    }
+   ]
+  },
+  {
+   "error": "存储实例 ID 不能重复",
+   "key": "Storages",
+   "value": [
+    {
+     "id": "dup",
+     "type": "a"
+    },
+    {
+     "id": "dup",
+     "type": "b"
+    }
+   ]
+  },
+  {
+   "key": "IndexerSites",
+   "ok": [
+    1,
+    2
+   ],
+   "value": [
+    1,
+    2
+   ]
+  },
+  {
+   "key": "IndexerSites",
+   "ok": [
+    3,
+    4,
+    1
+   ],
+   "value": [
+    "3",
+    4.0,
+    true
+   ]
+  },
+  {
+   "error": "1 validation error for nullable[list[int]]\n0\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing]",
+   "key": "IndexerSites",
+   "value": [
+    "x"
+   ]
+  },
+  {
+   "error": "1 validation error for nullable[list[int]]\n0\n  Input should be a valid integer, got a number with a fractional part [type=int_from_float]",
+   "key": "IndexerSites",
+   "value": [
+    1.5
+   ]
+  },
+  {
+   "key": "IndexerSites",
+   "ok": [
+    1
+   ],
+   "value": [
+    null,
+    1
+   ]
+  },
+  {
+   "error": "1 validation error for nullable[list[int]]\n  Input should be a valid list [type=list_type]",
+   "key": "IndexerSites",
+   "value": "1"
+  },
+  {
+   "error": "1 validation error for nullable[list[int]]\n  Input should be a valid list [type=list_type]",
+   "key": "IndexerSites",
+   "value": {}
+  },
+  {
+   "error": "1 validation error for nullable[list[int]]\n0\n  Input should be a valid integer [type=int_type]",
+   "key": "IndexerSites",
+   "value": [
+    []
+   ]
+  },
+  {
+   "key": "IndexerSites",
+   "ok": [
+    7
+   ],
+   "value": [
+    " 7 "
+   ]
+  },
+  {
+   "key": "IndexerSites",
+   "ok": [
+    1
+   ],
+   "value": [
+    "1.0"
+   ]
+  },
+  {
+   "error": "2 validation errors for nullable[list[int]]\n1\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing]\n2\n  Input should be a valid integer [type=int_type]",
+   "key": "IndexerSites",
+   "value": [
+    1,
+    "y",
+    null,
+    []
+   ]
+  },
+  {
+   "key": "RssSites",
+   "ok": [
+    1
+   ],
+   "value": [
+    1
+   ]
+  },
+  {
+   "key": "RssSites",
+   "ok": null,
+   "value": []
+  },
+  {
+   "key": "CustomReleaseGroups",
+   "ok": [
+    "a",
+    "b"
+   ],
+   "value": [
+    "a",
+    "b"
+   ]
+  },
+  {
+   "key": "CustomReleaseGroups",
+   "ok": "text",
+   "value": "text"
+  },
+  {
+   "key": "CustomReleaseGroups",
+   "ok": "",
+   "value": ""
+  },
+  {
+   "key": "CustomReleaseGroups",
+   "ok": null,
+   "value": []
+  },
+  {
+   "error": "2 validation errors for nullable[union[list[str],str]]\nlist[str].0\n  Input should be a valid string [type=string_type]\nstr\n  Input should be a valid string [type=string_type]",
+   "key": "CustomReleaseGroups",
+   "value": [
+    1
+   ]
+  },
+  {
+   "error": "2 validation errors for nullable[union[list[str],str]]\nlist[str]\n  Input should be a valid list [type=list_type]\nstr\n  Input should be a valid string [type=string_type]",
+   "key": "CustomReleaseGroups",
+   "value": 5
+  },
+  {
+   "error": "2 validation errors for nullable[union[list[str],str]]\nlist[str]\n  Input should be a valid list [type=list_type]\nstr\n  Input should be a valid string [type=string_type]",
+   "key": "CustomReleaseGroups",
+   "value": {
+    "a": 1
+   }
+  },
+  {
+   "error": "2 validation errors for nullable[union[list[str],str]]\nlist[str]\n  Input should be a valid list [type=list_type]\nstr\n  Input should be a valid string [type=string_type]",
+   "key": "CustomReleaseGroups",
+   "value": true
+  },
+  {
+   "key": "CustomReleaseGroups",
+   "ok": [
+    "a"
+   ],
+   "value": [
+    "a",
+    null
+   ]
+  },
+  {
+   "key": "Customization",
+   "ok": "a;b",
+   "value": "a;b"
+  },
+  {
+   "key": "Customization",
+   "ok": [
+    "x"
+   ],
+   "value": [
+    "x"
+   ]
+  },
+  {
+   "key": "ContentVariantRules",
+   "ok": [
+    "a => b"
+   ],
+   "value": [
+    "a => b"
+   ]
+  },
+  {
+   "error": "2 validation errors for nullable[union[list[str],str]]\nlist[str]\n  Input should be a valid list [type=list_type]\nstr\n  Input should be a valid string [type=string_type]",
+   "key": "ContentVariantRules",
+   "value": 1
+  },
+  {
+   "key": "EpisodeFormatRuleTable",
+   "ok": [
+    {
+     "min_file_size_mb": 10,
+     "name": "n",
+     "order": 2,
+     "pattern": "{ep}"
+    }
+   ],
+   "value": [
+    {
+     "id": "r",
+     "min_file_size_mb": 10,
+     "name": "n",
+     "order": "2",
+     "pattern": "{ep}"
+    }
+   ]
+  },
+  {
+   "error": "1 validation error for nullable[list[EpisodeFormatRule]]\n0.pattern\n  Field required [type=missing]",
+   "key": "EpisodeFormatRuleTable",
+   "value": [
+    {
+     "name": "n"
+    }
+   ]
+  },
+  {
+   "error": "2 validation errors for nullable[list[EpisodeFormatRule]]\n0.name\n  Field required [type=missing]\n0.pattern\n  Field required [type=missing]",
+   "key": "EpisodeFormatRuleTable",
+   "value": [
+    {}
+   ]
+  },
+  {
+   "error": "3 validation errors for nullable[list[EpisodeFormatRule]]\n0.name\n  Input should be a valid string [type=string_type]\n0.enabled\n  Input should be a valid boolean, unable to interpret input [type=bool_parsing]\n0.pattern\n  Input should be a valid string [type=string_type]",
+   "key": "EpisodeFormatRuleTable",
+   "value": [
+    {
+     "enabled": "x",
+     "id": 1,
+     "name": null,
+     "pattern": []
+    }
+   ]
+  },
+  {
+   "key": "TransferExcludeWords",
+   "ok": [
+    "a",
+    ""
+   ],
+   "value": [
+    "a",
+    ""
+   ]
+  },
+  {
+   "error": "1 validation error for nullable[list[str]]\n0\n  Input should be a valid string [type=string_type]",
+   "key": "TransferExcludeWords",
+   "value": [
+    1,
+    "b"
+   ]
+  },
+  {
+   "error": "1 validation error for nullable[list[str]]\n  Input should be a valid list [type=list_type]",
+   "key": "TransferExcludeWords",
+   "value": "x"
+  },
+  {
+   "key": "TorrentsPriority",
+   "ok": [
+    "torrent",
+    "seeder"
+   ],
+   "value": [
+    "torrent",
+    "seeder"
+   ]
+  },
+  {
+   "key": "SearchFilterRuleGroups",
+   "ok": [
+    "组1"
+   ],
+   "value": [
+    "组1"
+   ]
+  },
+  {
+   "key": "SearchFilterRuleGroups",
+   "ok": null,
+   "value": null
+  },
+  {
+   "key": "SubscribeFilterRuleGroups",
+   "ok": [
+    "组1",
+    "组1"
+   ],
+   "value": [
+    "组1",
+    "组1"
+   ]
+  },
+  {
+   "key": "BestVersionFilterRuleGroups",
+   "ok": [
+    ""
+   ],
+   "value": [
+    ""
+   ]
+  },
+  {
+   "key": "SubscribeSearchStrategy",
+   "ok": "smart",
+   "value": "smart"
+  },
+  {
+   "key": "SubscribeSearchStrategy",
+   "ok": "full",
+   "value": "full"
+  },
+  {
+   "key": "SubscribeSearchStrategy",
+   "ok": "single_page",
+   "value": "single_page"
+  },
+  {
+   "error": "1 validation error for nullable[literal['smart','full','single_page']]\n  Input should be 'smart', 'full' or 'single_page' [type=literal_error]",
+   "key": "SubscribeSearchStrategy",
+   "value": "other"
+  },
+  {
+   "key": "SubscribeSearchStrategy",
+   "ok": null,
+   "value": null
+  },
+  {
+   "error": "1 validation error for nullable[literal['smart','full','single_page']]\n  Input should be 'smart', 'full' or 'single_page' [type=literal_error]",
+   "key": "SubscribeSearchStrategy",
+   "value": 1
+  },
+  {
+   "error": "1 validation error for nullable[literal['smart','full','single_page']]\n  Input should be 'smart', 'full' or 'single_page' [type=literal_error]",
+   "key": "SubscribeSearchStrategy",
+   "value": [
+    "smart"
+   ]
+  },
+  {
+   "key": "SubscribeDefaultParams",
+   "ok": {},
+   "value": {}
+  },
+  {
+   "key": "SubscribeDefaultParams",
+   "ok": {
+    "min_seeders": 5,
+    "quality": "WEB-DL"
+   },
+   "value": {
+    "min_seeders": "5",
+    "quality": "WEB-DL",
+    "unknown": 1
+   }
+  },
+  {
+   "error": "2 validation errors for nullable[SubscribeDefaultParams]\nquality\n  Input should be a valid string [type=string_type]\nmin_seeders\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing]",
+   "key": "SubscribeDefaultParams",
+   "value": {
+    "min_seeders": "x",
+    "quality": 1
+   }
+  },
+  {
+   "error": "1 validation error for nullable[SubscribeDefaultParams]\ninclude\n  Input should be a valid string [type=string_type]",
+   "key": "SubscribeDefaultParams",
+   "value": {
+    "include": null
+   }
+  },
+  {
+   "key": "SubscribeDefaultParams",
+   "ok": null,
+   "value": []
+  },
+  {
+   "error": "1 validation error for nullable[SubscribeDefaultParams]\n  Input should be a valid dictionary [type=dict_type]",
+   "key": "SubscribeDefaultParams",
+   "value": "x"
+  },
+  {
+   "key": "SubscribeDefaultParams",
+   "ok": null,
+   "value": null
+  },
+  {
+   "key": "DefaultMovieSubscribeConfig",
+   "ok": {
+    "completed_episode": null
+   },
+   "value": {}
+  },
+  {
+   "key": "DefaultMovieSubscribeConfig",
+   "ok": null,
+   "value": null
+  },
+  {
+   "key": "DefaultMovieSubscribeConfig",
+   "ok": {
+    "completed_episode": null,
+    "filter_groups": [
+     "组1"
+    ],
+    "quality": "WEB-DL"
+   },
+   "value": {
+    "filter_groups": [
+     "组1"
+    ],
+    "quality": "WEB-DL"
+   }
+  },
+  {
+   "key": "DefaultMovieSubscribeConfig",
+   "ok": {
+    "completed_episode": null,
+    "quality": null,
+    "save_path": null,
+    "search_interval": null
+   },
+   "value": {
+    "quality": "",
+    "save_path": "",
+    "search_interval": "",
+    "season": "",
+    "sites": ""
+   }
+  },
+  {
+   "error": "1 validation error for nullable[function-after[_fill_completed_episode(), function-after[_validate_optional_media_identity(), Subscribe]]]\nsearch_interval\n  Input should be greater than or equal to 1 [type=greater_than_equal]",
+   "key": "DefaultMovieSubscribeConfig",
+   "value": {
+    "search_interval": 0
+   }
+  },
+  {
+   "error": "1 validation error for nullable[function-after[_fill_completed_episode(), function-after[_validate_optional_media_identity(), Subscribe]]]\nsearch_interval\n  Input should be less than or equal to 8760 [type=less_than_equal]",
+   "key": "DefaultMovieSubscribeConfig",
+   "value": {
+    "search_interval": 9000
+   }
+  },
+  {
+   "key": "DefaultMovieSubscribeConfig",
+   "ok": {
+    "completed_episode": null,
+    "search_interval": 24
+   },
+   "value": {
+    "search_interval": "24"
+   }
+  },
+  {
+   "key": "DefaultMovieSubscribeConfig",
+   "ok": {
+    "best_version": 1,
+    "completed_episode": null,
+    "sites": [
+     1,
+     2
+    ]
+   },
+   "value": {
+    "best_version": true,
+    "sites": [
+     "1",
+     2
+    ]
+   }
+  },
+  {
+   "key": "DefaultMovieSubscribeConfig",
+   "ok": {
+    "completed_episode": null,
+    "note": [
+     1,
+     2
+    ]
+   },
+   "value": {
+    "note": "[1, \"a\", 2]"
+   }
+  },
+  {
+   "key": "DefaultMovieSubscribeConfig",
+   "ok": {
+    "completed_episode": null,
+    "note": [
+     3
+    ]
+   },
+   "value": {
+    "note": "\"[3]\""
+   }
+  },
+  {
+   "key": "DefaultMovieSubscribeConfig",
+   "ok": {
+    "completed_episode": null,
+    "note": null
+   },
+   "value": {
+    "note": "x"
+   }
+  },
+  {
+   "key": "DefaultMovieSubscribeConfig",
+   "ok": {
+    "completed_episode": null,
+    "note": [
+     1,
+     2
+    ]
+   },
+   "value": {
+    "note": [
+     1,
+     "2"
+    ]
+   }
+  },
+  {
+   "error": "1 validation error for nullable[function-after[_fill_completed_episode(), function-after[_validate_optional_media_identity(), Subscribe]]]\nnote\n  Input should be a valid list [type=list_type]",
+   "key": "DefaultMovieSubscribeConfig",
+   "value": {
+    "note": {
+     "a": 1
+    }
+   }
+  },
+  {
+   "key": "DefaultMovieSubscribeConfig",
+   "ok": {
+    "completed_episode": null,
+    "media_id": "12",
+    "media_source": "themoviedb"
+   },
+   "value": {
+    "media_id": " 12 ",
+    "media_source": "themoviedb"
+   }
+  },
+  {
+   "error": "1 validation error for nullable[function-after[_fill_completed_episode(), function-after[_validate_optional_media_identity(), Subscribe]]]\n  Value error, media_source 和 media_id 必须同时提供 [type=value_error]",
+   "key": "DefaultMovieSubscribeConfig",
+   "value": {
+    "media_source": "themoviedb"
+   }
+  },
+  {
+   "error": "1 validation error for nullable[function-after[_fill_completed_episode(), function-after[_validate_optional_media_identity(), Subscribe]]]\n  Value error, media_source 和 media_id 必须同时提供 [type=value_error]",
+   "key": "DefaultMovieSubscribeConfig",
+   "value": {
+    "media_id": "1"
+   }
+  },
+  {
+   "error": "1 validation error for nullable[function-after[_fill_completed_episode(), function-after[_validate_optional_media_identity(), Subscribe]]]\n  Value error, media_id 不能为 0 [type=value_error]",
+   "key": "DefaultMovieSubscribeConfig",
+   "value": {
+    "media_id": "0",
+    "media_source": "themoviedb"
+   }
+  },
+  {
+   "key": "DefaultMovieSubscribeConfig",
+   "ok": {
+    "completed_episode": null,
+    "media_id": "5",
+    "media_source": "douban"
+   },
+   "value": {
+    "media_id": "5",
+    "source": "douban"
+   }
+  },
+  {
+   "key": "DefaultMovieSubscribeConfig",
+   "ok": {
+    "completed_episode": null,
+    "media_id": "5",
+    "media_source": "nope"
+   },
+   "value": {
+    "media_id": "5",
+    "source": "nope"
+   }
+  },
+  {
+   "key": "DefaultMovieSubscribeConfig",
+   "ok": {
+    "completed_episode": null,
+    "media_id": "5",
+    "media_source": "nope"
+   },
+   "value": {
+    "media_id": "5",
+    "media_source": "nope"
+   }
+  },
+  {
+   "key": "DefaultMovieSubscribeConfig",
+   "ok": {
+    "completed_episode": null,
+    "media_id": null,
+    "media_source": null
+   },
+   "value": {
+    "media_id": "",
+    "media_source": ""
+   }
+  },
+  {
+   "key": "DefaultMovieSubscribeConfig",
+   "ok": {
+    "completed_episode": null,
+    "media_id": "5",
+    "media_source": "themoviedb"
+   },
+   "value": {
+    "media_id": "5",
+    "media_source": " TMDB "
+   }
+  },
+  {
+   "key": "DefaultMovieSubscribeConfig",
+   "ok": {
+    "completed_episode": null,
+    "media_id": "5",
+    "media_source": "plugin.x-y_1"
+   },
+   "value": {
+    "media_id": "5",
+    "media_source": "plugin.x-Y_1"
+   }
+  },
+  {
+   "error": "1 validation error for nullable[function-after[_fill_completed_episode(), function-after[_validate_optional_media_identity(), Subscribe]]]\nmedia_source\n  Input should be 'themoviedb', 'douban', 'bangumi', 'anilist', 'imdb' or 'tvdb' [type=enum]",
+   "key": "DefaultMovieSubscribeConfig",
+   "value": {
+    "media_id": "5",
+    "media_source": "a b"
+   }
+  },
+  {
+   "error": "1 validation error for nullable[function-after[_fill_completed_episode(), function-after[_validate_optional_media_identity(), Subscribe]]]\nmedia_source\n  Input should be 'themoviedb', 'douban', 'bangumi', 'anilist', 'imdb' or 'tvdb' [type=enum]",
+   "key": "DefaultMovieSubscribeConfig",
+   "value": {
+    "media_id": "5",
+    "media_source": 1
+   }
+  },
+  {
+   "error": "1 validation error for nullable[function-after[_fill_completed_episode(), function-after[_validate_optional_media_identity(), Subscribe]]]\n  Value error, media_source 和 media_id 必须同时提供 [type=value_error]",
+   "key": "DefaultMovieSubscribeConfig",
+   "value": {
+    "media_id": "5",
+    "source": ""
+   }
+  },
+  {
+   "key": "DefaultMovieSubscribeConfig",
+   "ok": {
+    "completed_episode": null,
+    "media_id": "5",
+    "media_source": "imdb"
+   },
+   "value": {
+    "media_id": "5",
+    "media_source": "imdb",
+    "source": "douban"
+   }
+  },
+  {
+   "error": "1 validation error for nullable[function-after[_fill_completed_episode(), function-after[_validate_optional_media_identity(), Subscribe]]]\n  Value error, media_source 和 media_id 必须同时提供 [type=value_error]",
+   "key": "DefaultMovieSubscribeConfig",
+   "value": {
+    "media_id": "  ",
+    "media_source": "imdb"
+   }
+  },
+  {
+   "key": "DefaultMovieSubscribeConfig",
+   "ok": {
+    "completed_episode": null,
+    "note": [
+     1,
+     2
+    ]
+   },
+   "value": {
+    "note": "[true, 1.0, 2]"
+   }
+  },
+  {
+   "key": "DefaultMovieSubscribeConfig",
+   "ok": {
+    "completed_episode": null,
+    "episode_priority": {
+     "1": 90
+    },
+    "vote": 7.5
+   },
+   "value": {
+    "episode_priority": {
+     "1": "90"
+    },
+    "vote": "7.5"
+   }
+  },
+  {
+   "error": "1 validation error for nullable[function-after[_fill_completed_episode(), function-after[_validate_optional_media_identity(), Subscribe]]]\nvote\n  Input should be a valid number, unable to parse string as a number [type=float_parsing]",
+   "key": "DefaultMovieSubscribeConfig",
+   "value": {
+    "vote": "x"
+   }
+  },
+  {
+   "key": "DefaultMovieSubscribeConfig",
+   "ok": {
+    "completed_episode": null,
+    "vote": 8.0
+   },
+   "value": {
+    "vote": 8
+   }
+  },
+  {
+   "key": "DefaultMovieSubscribeConfig",
+   "ok": {
+    "completed_episode": null,
+    "type": "电影"
+   },
+   "value": {
+    "type": "电影",
+    "unknown": 1
+   }
+  },
+  {
+   "error": "1 validation error for nullable[function-after[_fill_completed_episode(), function-after[_validate_optional_media_identity(), Subscribe]]]\nepisode_priority.1\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing]",
+   "key": "DefaultMovieSubscribeConfig",
+   "value": {
+    "episode_priority": {
+     "1": "x"
+    }
+   }
+  },
+  {
+   "key": "DefaultMovieSubscribeConfig",
+   "ok": null,
+   "value": []
+  },
+  {
+   "error": "1 validation error for nullable[function-after[_fill_completed_episode(), function-after[_validate_optional_media_identity(), Subscribe]]]\n  Input should be a valid dictionary or object to extract fields from [type=model_attributes_type]",
+   "key": "DefaultMovieSubscribeConfig",
+   "value": "x"
+  },
+  {
+   "error": "2 validation errors for nullable[function-after[_fill_completed_episode(), function-after[_validate_optional_media_identity(), Subscribe]]]\nexecution_status.phase\n  Field required [type=missing]\nexecution_status.updated_at\n  Field required [type=missing]",
+   "key": "DefaultMovieSubscribeConfig",
+   "value": {
+    "execution_status": {
+     "state": "a"
+    }
+   }
+  },
+  {
+   "key": "DefaultMovieSubscribeConfig",
+   "ok": {
+    "completed_episode": null,
+    "execution_status": {
+     "can_cancel": true,
+     "phase": "b",
+     "state": "a",
+     "updated_at": "c"
+    }
+   },
+   "value": {
+    "execution_status": {
+     "can_cancel": 1,
+     "phase": "b",
+     "state": "a",
+     "updated_at": "c"
+    }
+   }
+  },
+  {
+   "key": "DefaultTvSubscribeConfig",
+   "ok": {
+    "completed_episode": 7,
+    "lack_episode": 3,
+    "total_episode": 10,
+    "type": "电视剧"
+   },
+   "value": {
+    "lack_episode": 3,
+    "total_episode": 10,
+    "type": "电视剧"
+   }
+  },
+  {
+   "key": "DefaultTvSubscribeConfig",
+   "ok": {
+    "best_version": 1,
+    "completed_episode": 10,
+    "current_priority": 100,
+    "total_episode": 10,
+    "type": "电视剧"
+   },
+   "value": {
+    "best_version": 1,
+    "current_priority": 100,
+    "total_episode": "10",
+    "type": "电视剧"
+   }
+  },
+  {
+   "key": "DefaultTvSubscribeConfig",
+   "ok": {
+    "completed_episode": 4,
+    "total_episode": 10,
+    "type": "电视剧"
+   },
+   "value": {
+    "completed_episode": 4,
+    "total_episode": 10,
+    "type": "电视剧"
+   }
+  },
+  {
+   "error": "1 validation error for nullable[function-after[_fill_completed_episode(), function-after[_validate_optional_media_identity(), Subscribe]]]\nfilter_groups\n  Input should be a valid list [type=list_type]",
+   "key": "DefaultTvSubscribeConfig",
+   "value": {
+    "filter_groups": "x"
+   }
+  },
+  {
+   "key": "DefaultTvSubscribeConfig",
+   "ok": {
+    "completed_episode": null,
+    "filter_groups": null
+   },
+   "value": {
+    "filter_groups": null
+   }
+  },
+  {
+   "key": "NotificationSendTime",
+   "ok": {
+    "end": "23:00",
+    "start": "08:00"
+   },
+   "value": {
+    "end": "23:00",
+    "start": "08:00"
+   }
+  },
+  {
+   "key": "NotificationSendTime",
+   "ok": [
+    {
+     "end": "23:00",
+     "start": "08:00"
+    }
+   ],
+   "value": [
+    {
+     "end": "23:00",
+     "start": "08:00",
+     "x": 1
+    }
+   ]
+  },
+  {
+   "error": "2 validation errors for nullable[union[NotificationDeliveryPeriod,list[NotificationDeliveryPeriod]]]\nNotificationDeliveryPeriod.end\n  Field required [type=missing]\nlist[NotificationDeliveryPeriod]\n  Input should be a valid list [type=list_type]",
+   "key": "NotificationSendTime",
+   "value": {
+    "start": "08:00"
+   }
+  },
+  {
+   "key": "NotificationSendTime",
+   "ok": null,
+   "value": []
+  },
+  {
+   "error": "3 validation errors for nullable[union[NotificationDeliveryPeriod,list[NotificationDeliveryPeriod]]]\nNotificationDeliveryPeriod\n  Input should be a valid dictionary [type=dict_type]\nlist[NotificationDeliveryPeriod].0.start\n  Field required [type=missing]\nlist[NotificationDeliveryPeriod].0.end\n  Field required [type=missing]",
+   "key": "NotificationSendTime",
+   "value": [
+    {}
+   ]
+  },
+  {
+   "error": "2 validation errors for nullable[union[NotificationDeliveryPeriod,list[NotificationDeliveryPeriod]]]\nNotificationDeliveryPeriod\n  Input should be a valid dictionary [type=dict_type]\nlist[NotificationDeliveryPeriod]\n  Input should be a valid list [type=list_type]",
+   "key": "NotificationSendTime",
+   "value": "x"
+  },
+  {
+   "error": "3 validation errors for nullable[union[NotificationDeliveryPeriod,list[NotificationDeliveryPeriod]]]\nNotificationDeliveryPeriod.start\n  Input should be a valid string [type=string_type]\nNotificationDeliveryPeriod.end\n  Input should be a valid string [type=string_type]\nlist[NotificationDeliveryPeriod]\n  Input should be a valid list [type=list_type]",
+   "key": "NotificationSendTime",
+   "value": {
+    "end": 2,
+    "start": 1
+   }
+  },
+  {
+   "key": "NotificationTemplates",
+   "ok": {
+    "a": "b"
+   },
+   "value": {
+    "a": "b"
+   }
+  },
+  {
+   "error": "2 validation errors for nullable[dict[str,str]]\n`a.b`\n  Input should be a valid string [type=string_type]\nc d\n  Input should be a valid string [type=string_type]",
+   "key": "NotificationTemplates",
+   "value": {
+    "a.b": 1,
+    "c d": 2
+   }
+  },
+  {
+   "error": "2 validation errors for nullable[dict[str,str]]\na\n  Input should be a valid string [type=string_type]\nb\n  Input should be a valid string [type=string_type]",
+   "key": "NotificationTemplates",
+   "value": {
+    "a": 1,
+    "b": null
+   }
+  },
+  {
+   "key": "NotificationTemplates",
+   "ok": null,
+   "value": []
+  },
+  {
+   "key": "ScrapingSwitchs",
+   "ok": {
+    "movie_nfo": true,
+    "tv_nfo": "skip"
+   },
+   "value": {
+    "movie_nfo": true,
+    "tv_nfo": "skip"
+   }
+  },
+  {
+   "key": "ScrapingSwitchs",
+   "ok": {
+    "a": true
+   },
+   "value": {
+    "a": "true"
+   }
+  },
+  {
+   "key": "ScrapingSwitchs",
+   "ok": {
+    "a": true,
+    "b": "always"
+   },
+   "value": {
+    "a": 1,
+    "b": "always"
+   }
+  },
+  {
+   "error": "2 validation errors for nullable[dict[str,union[bool,literal['skip','missingOnly','always']]]]\na.bool\n  Input should be a valid boolean, unable to interpret input [type=bool_parsing]\na.literal['skip','missingOnly','always']\n  Input should be 'skip', 'missingOnly' or 'always' [type=literal_error]",
+   "key": "ScrapingSwitchs",
+   "value": {
+    "a": "nope"
+   }
+  },
+  {
+   "error": "2 validation errors for nullable[dict[str,union[bool,literal['skip','missingOnly','always']]]]\na.bool\n  Input should be a valid boolean [type=bool_type]\na.literal['skip','missingOnly','always']\n  Input should be 'skip', 'missingOnly' or 'always' [type=literal_error]",
+   "key": "ScrapingSwitchs",
+   "value": {
+    "a": null
+   }
+  },
+  {
+   "key": "ScrapingSwitchs",
+   "ok": {
+    "a": false
+   },
+   "value": {
+    "a": 0.0
+   }
+  },
+  {
+   "key": "ScrapingSwitchs",
+   "ok": null,
+   "value": []
+  },
+  {
+   "key": "CustomIdentifiers",
+   "ok": [
+    "a",
+    ""
+   ],
+   "value": [
+    "a",
+    "",
+    null
+   ]
+  },
+  {
+   "error": "1 validation error for nullable[list[str]]\n0\n  Input should be a valid string [type=string_type]",
+   "key": "CustomIdentifiers",
+   "value": [
+    1
+   ]
+  },
+  {
+   "error": "1 validation error for nullable[list[str]]\n  Input should be a valid list [type=list_type]",
+   "key": "CustomIdentifiers",
+   "value": "x"
+  },
+  {
+   "key": "CustomIdentifiers",
+   "ok": null,
+   "value": []
+  }
+ ],
+ "meta": {
+  "cases": 170,
+  "generator": "scripts/export_config_write_contract.py",
+  "git": {
+   "dirty": false,
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e"
+  },
+  "hostname": "contract-host",
+  "packages": {
+   "fastapi": "0.141.1",
+   "pydantic": "2.13.4",
+   "sqlalchemy": "2.0.52"
+  },
+  "python": "3.14.11"
+ }
+}

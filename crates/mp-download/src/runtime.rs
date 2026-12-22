@@ -3,7 +3,7 @@
 //!
 //! 目前只有 qBittorrent 一个下载器模块（`QbittorrentModule`），模块返回 `None`（实例不可用）原样传出。
 
-use std::sync::Arc;
+use std::sync::{Arc, PoisonError, RwLock};
 
 use mp_downloader::qbittorrent::module::{ConfigReader, ModuleDeps, TagReader};
 use mp_downloader::qbittorrent::{
@@ -23,6 +23,8 @@ use crate::locks::DOWNLOADER_TASK_LOCKS;
 pub struct DownloaderRuntime {
     qbittorrent: Arc<QbittorrentModule>,
     config_reader: ConfigReader,
+    /// 装配时建立的配置快照；配置读取器由调用方给出时为空
+    snapshot: Option<Arc<RwLock<Value>>>,
 }
 
 impl std::fmt::Debug for DownloaderRuntime {
@@ -56,21 +58,28 @@ impl DownloaderRuntime {
         Self {
             qbittorrent,
             config_reader,
+            snapshot: None,
         }
     }
 
     /// 按启动时读到的系统配置 `Downloaders` 装配并初始化下载器模块（`ModuleManager.load_modules`）。
     ///
-    /// 配置取启动时的快照，修改下载器配置后需要重启生效。实例登录失败只记录日志，不影响启动
-    /// （Python 同样只记录初始化错误）。
+    /// 模块看到的是装配或最近一次 [`Self::reload`] 时的配置快照，与实例保持一致。实例登录失败只记录日志，不影响
+    /// 启动（Python 同样只记录初始化错误）。
     pub async fn assemble(
         downloaders: Value,
         torrent_tag: TagReader,
         meta_options: Arc<ParseOptions>,
         client: ClientDeps,
     ) -> Self {
-        let snapshot = Arc::new(downloaders);
-        let config_reader: ConfigReader = Arc::new(move || (*snapshot).clone());
+        let snapshot = Arc::new(RwLock::new(downloaders));
+        let reader = Arc::clone(&snapshot);
+        let config_reader: ConfigReader = Arc::new(move || {
+            reader
+                .read()
+                .unwrap_or_else(PoisonError::into_inner)
+                .clone()
+        });
         let module = Arc::new(QbittorrentModule::new(ModuleDeps {
             config_reader: Arc::clone(&config_reader),
             torrent_tag,
@@ -78,10 +87,33 @@ impl DownloaderRuntime {
             client,
             random_string: default_random_string(),
         }));
-        if let Err(error) = module.init_module().await {
+        let runtime = Self {
+            qbittorrent: module,
+            config_reader,
+            snapshot: Some(snapshot),
+        };
+        runtime.init_module().await;
+        runtime
+    }
+
+    async fn init_module(&self) {
+        if let Err(error) = self.qbittorrent.init_module().await {
             tracing::warn!("下载器模块初始化失败：{error}");
         }
-        Self::new(module, config_reader)
+    }
+
+    /// 换成新的 `Downloaders` 配置并重建实例；重建完成前仍由旧实例应答，单个实例失败只记日志。
+    pub async fn reload(&self, downloaders: Value) {
+        if let Some(snapshot) = &self.snapshot {
+            *snapshot.write().unwrap_or_else(PoisonError::into_inner) = downloaders;
+        }
+        self.init_module().await;
+    }
+
+    /// 最近一次初始化是否有实例失败。
+    #[must_use]
+    pub fn has_init_errors(&self) -> bool {
+        !self.qbittorrent.get_init_errors().is_empty()
     }
 
     /// qBittorrent 模块。

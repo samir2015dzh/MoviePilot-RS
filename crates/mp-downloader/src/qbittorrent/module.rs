@@ -81,7 +81,7 @@ pub struct ModuleDeps {
     pub config_reader: ConfigReader,
     /// `TORRENT_TAG` 读取器
     pub torrent_tag: TagReader,
-    /// 标题识别选项（选集也用其中的视频后缀 `RMT_MEDIAEXT`）
+    /// 标题识别选项的初值（选集也用其中的视频后缀 `RMT_MEDIAEXT`）
     pub meta_options: Arc<ParseOptions>,
     /// 客户端依赖
     pub client: ClientDeps,
@@ -172,6 +172,8 @@ fn named_put<T>(items: &mut Named<T>, name: Option<String>, value: T) {
 /// qBittorrent 下载器模块。
 pub struct QbittorrentModule {
     deps: ModuleDeps,
+    /// 当前的标题识别选项；初值取自依赖，配置变更时替换
+    meta_options: RwLock<Arc<ParseOptions>>,
     state: RwLock<ModuleState>,
 }
 
@@ -287,9 +289,28 @@ impl QbittorrentModule {
     #[must_use]
     pub fn new(deps: ModuleDeps) -> Self {
         Self {
+            meta_options: RwLock::new(Arc::clone(&deps.meta_options)),
             deps,
             state: RwLock::new(ModuleState::default()),
         }
+    }
+
+    /// 换成新的标题识别选项（自定义识别词或媒体扩展名变更后）。
+    pub fn set_meta_options(&self, options: Arc<ParseOptions>) {
+        *self
+            .meta_options
+            .write()
+            .unwrap_or_else(PoisonError::into_inner) = options;
+    }
+
+    /// 当前的标题识别选项。
+    pub(crate) fn meta_options(&self) -> Arc<ParseOptions> {
+        Arc::clone(
+            &self
+                .meta_options
+                .read()
+                .unwrap_or_else(PoisonError::into_inner),
+        )
     }
 
     /// 模块名称。
@@ -438,7 +459,7 @@ impl QbittorrentModule {
 
     fn build_torrent(&self, downloader: Option<&str>, torrent: &Value) -> DownloaderTorrent {
         let title = torrent.get("name").map(py_str).unwrap_or_default();
-        let meta = parse_metainfo(&title, None, None, &self.deps.meta_options);
+        let meta = parse_metainfo(&title, None, None, &self.meta_options());
         let path = torrent_path(torrent);
         let dlspeed = torrent
             .get("dlspeed")

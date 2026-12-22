@@ -2,6 +2,7 @@
 
 pub mod auth;
 pub mod classification;
+pub mod config_write;
 pub mod dashboard;
 pub mod download;
 pub mod download_submit;
@@ -13,6 +14,7 @@ pub mod mediaserver;
 pub mod mfa;
 pub mod placeholder;
 pub mod rule;
+pub mod rule_write;
 pub mod search;
 pub mod servcookie;
 pub mod settings;
@@ -46,6 +48,7 @@ pub fn all() -> Vec<Route> {
         user::routes(),
         system::routes(),
         settings::routes(),
+        config_write::routes(),
         dashboard::routes(),
         media::routes(),
         mediaserver::routes(),
@@ -54,6 +57,7 @@ pub fn all() -> Vec<Route> {
         media::detail_routes(),
         storage::routes(),
         rule::routes(),
+        rule_write::routes(),
         transfer::routes(),
         transfer_manual::routes(),
         transfer_queue::routes(),

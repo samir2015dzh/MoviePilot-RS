@@ -210,7 +210,8 @@ async fn workflow_matches_python() {
                 media_exts: env.media.clone(),
                 subtitle_exts: env.subtitle.clone(),
                 audio_exts: env.audio.clone(),
-            },
+            }
+            .into(),
             recognizer: recognizer.clone(),
             env: env.clone(),
             retry_cache: Box::leak(Box::new(FailedRetryCache::new())),

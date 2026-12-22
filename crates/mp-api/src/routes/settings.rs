@@ -247,7 +247,7 @@ fn normalize_token(value: &str) -> String {
 }
 
 /// Python `resolve_setting_spec`。
-fn resolve_spec(setting_key: &str) -> Option<&'static Value> {
+pub(crate) fn resolve_spec(setting_key: &str) -> Option<&'static Value> {
     if setting_key.is_empty() {
         return None;
     }
@@ -284,7 +284,7 @@ fn normalize_group(group: Option<&str>) -> Result<String, String> {
     ))
 }
 
-fn spec_str<'a>(spec: &'a Value, field: &str) -> &'a str {
+pub(crate) fn spec_str<'a>(spec: &'a Value, field: &str) -> &'a str {
     spec[field].as_str().unwrap_or_default()
 }
 
@@ -322,7 +322,7 @@ fn list_specs(group: Option<&str>, keyword: Option<&str>) -> Result<Vec<&'static
     Ok(specs)
 }
 
-async fn load(service: &AuthService, spec: &Value) -> Result<Value, ApiError> {
+pub(crate) async fn load(service: &AuthService, spec: &Value) -> Result<Value, ApiError> {
     if spec["source"] == "settings" {
         Ok(setting_json(&service.settings(), spec_str(spec, "key")).unwrap_or(Value::Null))
     } else {
@@ -330,13 +330,13 @@ async fn load(service: &AuthService, spec: &Value) -> Result<Value, ApiError> {
     }
 }
 
-fn should_redact(spec: &Value, value: &Value) -> bool {
+pub(crate) fn should_redact(spec: &Value, value: &Value) -> bool {
     spec["sensitive"] == true
         || is_secret_key(spec_str(spec, "key"))
         || contains_secret_field(value)
 }
 
-fn redact_setting_value(spec: &Value, value: &Value) -> Value {
+pub(crate) fn redact_setting_value(spec: &Value, value: &Value) -> Value {
     let redact_scalar =
         is_secret_key(spec_str(spec, "key")) || !(value.is_object() || value.is_array());
     redact_secret_value(value, redact_scalar)

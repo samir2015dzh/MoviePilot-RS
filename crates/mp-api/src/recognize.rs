@@ -10,7 +10,9 @@ use std::pin::Pin;
 use std::sync::Arc;
 
 use mp_meta::{MediaType, MetaInfo, ParseOptions, ParseOptionsInput};
-use mp_recognize::{ChainFlavor, MediaInfo, MetaRequest, RecognitionChain, RecognizeRequest};
+use mp_recognize::{
+    ChainFlavor, ChainHandle, MediaInfo, MetaRequest, RecognitionChain, RecognizeRequest,
+};
 use serde_json::Value;
 use sqlx::PgPool;
 
@@ -111,16 +113,16 @@ pub trait MediaRecognizer: Send + Sync + std::fmt::Debug {
     }
 }
 
-/// 基于 `mp-recognize` 识别链的实现。
+/// 基于 `mp-recognize` 识别链的实现；每次调用取当前的识别链，配置变更后换链即生效。
 #[derive(Debug)]
 pub struct ChainRecognizer {
-    chain: Arc<RecognitionChain>,
+    chain: ChainHandle,
 }
 
 impl ChainRecognizer {
     /// 包装识别链。
     #[must_use]
-    pub fn new(chain: impl Into<Arc<RecognitionChain>>) -> Self {
+    pub fn new(chain: impl Into<ChainHandle>) -> Self {
         Self {
             chain: chain.into(),
         }
@@ -136,16 +138,16 @@ impl ChainRecognizer {
         ))
     }
 
-    /// 识别链。
+    /// 可替换的识别链。
     #[must_use]
-    pub fn chain(&self) -> &Arc<RecognitionChain> {
+    pub fn chain(&self) -> &ChainHandle {
         &self.chain
     }
 }
 
 impl MediaRecognizer for ChainRecognizer {
     fn parse_options(&self) -> Arc<ParseOptions> {
-        Arc::clone(self.chain.parse_options())
+        Arc::clone(self.chain.current().parse_options())
     }
 
     fn recognize_by_path<'a>(
@@ -154,6 +156,7 @@ impl MediaRecognizer for ChainRecognizer {
     ) -> BoxFuture<'a, Result<(MetaInfo, Option<MediaInfo>), String>> {
         Box::pin(async move {
             self.chain
+                .current()
                 .recognize_by_path(path, MetaRequest::default())
                 .await
                 .map_err(|e| e.to_string())
@@ -173,6 +176,7 @@ impl MediaRecognizer for ChainRecognizer {
                 episode_group: query.episode_group.as_deref(),
             };
             self.chain
+                .current()
                 .recognize_by_meta(meta, request)
                 .await
                 .map_err(|e| e.to_string())
@@ -187,6 +191,7 @@ impl MediaRecognizer for ChainRecognizer {
     ) -> BoxFuture<'a, Result<Option<MediaInfo>, String>> {
         Box::pin(async move {
             self.chain
+                .current()
                 .recognize_media(
                     None,
                     RecognizeRequest {
@@ -211,6 +216,7 @@ impl MediaRecognizer for ChainRecognizer {
     ) -> BoxFuture<'a, Result<Option<MediaInfo>, String>> {
         Box::pin(async move {
             self.chain
+                .current()
                 .recognize_media(
                     None,
                     RecognizeRequest {
@@ -237,6 +243,7 @@ impl MediaRecognizer for ChainRecognizer {
     ) -> BoxFuture<'a, Result<Option<MediaInfo>, String>> {
         Box::pin(async move {
             self.chain
+                .current()
                 .recognize_media(
                     Some(meta),
                     RecognizeRequest {
@@ -257,7 +264,14 @@ impl MediaRecognizer for ChainRecognizer {
         &'a self,
         media: &'a MediaInfo,
     ) -> BoxFuture<'a, Result<Option<MediaInfo>, String>> {
-        Box::pin(async move { Ok(Some(self.chain.supplement_media_info(media.clone()).await)) })
+        Box::pin(async move {
+            Ok(Some(
+                self.chain
+                    .current()
+                    .supplement_media_info(media.clone())
+                    .await,
+            ))
+        })
     }
 
     fn tmdb_episodes<'a>(
@@ -267,7 +281,8 @@ impl MediaRecognizer for ChainRecognizer {
         episode_group: Option<&'a str>,
     ) -> BoxFuture<'a, Vec<Value>> {
         Box::pin(async move {
-            let Some(tmdb) = self.chain.tmdb() else {
+            let chain = self.chain.current();
+            let Some(tmdb) = chain.tmdb() else {
                 return Vec::new();
             };
             let detail = match (episode_group.filter(|g| !g.is_empty()), tmdbid) {

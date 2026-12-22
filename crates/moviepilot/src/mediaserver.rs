@@ -35,6 +35,8 @@ pub struct MediaServerJob {
     auth: Arc<AuthService>,
     handle: tokio::runtime::Handle,
     stopping: Arc<AtomicBool>,
+    /// 重载逐个执行，后保存的配置不会被先读到的旧值盖掉
+    reloading: Arc<tokio::sync::Mutex<()>>,
 }
 
 /// 一次执行的宿主：任务进度与停止标志。
@@ -61,6 +63,7 @@ impl MediaServerJob {
             auth,
             handle: tokio::runtime::Handle::current(),
             stopping: Arc::default(),
+            reloading: Arc::default(),
         }
     }
 
@@ -117,12 +120,28 @@ impl MediaServerJob {
         entries
     }
 
-    /// 重建服务器实例与定时任务。
-    async fn reload(&self, scheduler: &Scheduler) -> Result<(), String> {
+    /// 按已保存的配置重建服务器实例。
+    async fn reload_servers(&self) -> Result<(), String> {
+        let _reloading = self.reloading.lock().await;
         let configs = mp_api::store::system_config(self.auth.pool(), CONFIG_KEY)
             .await
             .map_err(|error| error.to_string())?;
         self.runtime.reload(configs).await;
+        Ok(())
+    }
+
+    /// 重新保存了相同的配置：有服务器初始化失败时重试，正常运行的不动（Python `reconcile_unhealthy_keys`）。
+    pub async fn recover(&self) -> Result<(), String> {
+        if self.runtime.module().get_init_errors().is_empty() {
+            return Ok(());
+        }
+        info!("媒体服务器有实例初始化失败，重试...");
+        self.reload_servers().await
+    }
+
+    /// 重建服务器实例与定时任务。
+    async fn reload(&self, scheduler: &Scheduler) -> Result<(), String> {
+        self.reload_servers().await?;
         let config = SchedulerConfig::from_settings(&self.auth.settings());
         if let Err(error) = scheduler.reload(config).await {
             warn!("重载定时服务失败：{error}");

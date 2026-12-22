@@ -135,7 +135,7 @@ fn flow(pool: &PgPool, root: &str, config_dir: &Path, owner: &str) -> Arc<Transf
         clock: history_clock,
         owner_id: owner.into(),
         storage: local_storage(),
-        rules: env.rules(),
+        rules: env.rules().into(),
         recognizer: Arc::new(MovieRecognizer),
         env,
         retry_cache: Box::leak(Box::new(FailedRetryCache::new())),

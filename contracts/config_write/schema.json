@@ -1,0 +1,3058 @@
+{
+ "builtin_rules": [
+  {
+   "exclude": [
+    "(?i)(\\b[XH]\\.?264\\b|\\b[XH]\\.?265\\b|\\bWEB-?DL\\b|\\bWEB-?RIP\\b|\\bHDTV(?:RIP)?\\b|\\bREMUX\\b|\\bBDRip\\b|\\bBRRip\\b|\\bHDRip\\b|\\bENCODE\\b|\\b(?<!WEB-|HDTV)RIP\\b)"
+   ],
+   "id": "BLU",
+   "include": [
+    "(?i)(\\bBlu-?Ray\\b.*\\b(?:VC-?1|AVC|MPEG-?2)\\b|\\b(?:UHD|4K|2160p)\\b(?:.*Blu-?Ray)?.*\\b(?:HEVC|H\\.?265)\\b|\\bBlu-?Ray\\b.*\\b(?:UHD|4K|2160p)\\b.*\\b(?:HEVC|H\\.?265)\\b|\\b(?:COMPLETE|FULL)\\b.*\\b(?:(?:UHD|4K|2160p)\\b.*)?Blu-?Ray\\b|\\b(BD25|BD50|BD66|BD100|BDMV|MiniBD)\\b)"
+   ],
+   "source": "builtin"
+  },
+  {
+   "exclude": [],
+   "id": "4K",
+   "include": [
+    "4k|2160p|x2160"
+   ],
+   "source": "builtin"
+  },
+  {
+   "exclude": [],
+   "id": "1080P",
+   "include": [
+    "1080[pi]|x1080"
+   ],
+   "source": "builtin"
+  },
+  {
+   "exclude": [],
+   "id": "720P",
+   "include": [
+    "720[pi]|x720"
+   ],
+   "source": "builtin"
+  },
+  {
+   "exclude": [],
+   "id": "CNSUB",
+   "include": [
+    "[中国國繁简](/|\\s|\\\\|\\|)?[繁简英粤]|[英简繁](/|\\s|\\\\|\\|)?[中繁简]|繁體|简体|[中国國][字配]|国语|國語|中文|中字|简日|繁日|简繁|繁体|([\\s,.-\\[])(chs|cht)(|[\\s,.-\\]])|(?<![a-z0-9])(?<!\\d\\s)(gb|big5)(?![a-z0-9])"
+   ],
+   "source": "builtin",
+   "tmdb": {
+    "original_language": "zh,cn"
+   }
+  },
+  {
+   "id": "GZ",
+   "include": [
+    "官方",
+    "官种",
+    "官组"
+   ],
+   "match": [
+    "labels"
+   ],
+   "source": "builtin"
+  },
+  {
+   "exclude": [],
+   "id": "SPECSUB",
+   "include": [
+    "特效"
+   ],
+   "source": "builtin"
+  },
+  {
+   "exclude": [],
+   "id": "BLURAY",
+   "include": [
+    "Blu-?Ray"
+   ],
+   "source": "builtin"
+  },
+  {
+   "exclude": [],
+   "id": "UHD",
+   "include": [
+    "UHD|UltraHD"
+   ],
+   "source": "builtin"
+  },
+  {
+   "exclude": [],
+   "id": "H265",
+   "include": [
+    "[Hx].?265|HEVC"
+   ],
+   "source": "builtin"
+  },
+  {
+   "exclude": [],
+   "id": "H264",
+   "include": [
+    "[Hx].?264|AVC"
+   ],
+   "source": "builtin"
+  },
+  {
+   "exclude": [],
+   "id": "DOLBY",
+   "include": [
+    "Dolby[\\s.]+Vision|DOVI|[\\s.]+DV[\\s.]+|杜比视界"
+   ],
+   "source": "builtin"
+  },
+  {
+   "exclude": [],
+   "id": "ATMOS",
+   "include": [
+    "Dolby[\\s.+]+Atmos|Atmos|杜比全景[声聲]"
+   ],
+   "source": "builtin"
+  },
+  {
+   "exclude": [],
+   "id": "HDR",
+   "include": [
+    "[\\s.]+HDR[\\s.]+|HDR10|HDR10\\+|HDRVivid"
+   ],
+   "source": "builtin"
+  },
+  {
+   "exclude": [],
+   "id": "SDR",
+   "include": [
+    "[\\s.]+SDR[\\s.]+"
+   ],
+   "source": "builtin"
+  },
+  {
+   "exclude": [],
+   "id": "REMUX",
+   "include": [
+    "REMUX"
+   ],
+   "source": "builtin"
+  },
+  {
+   "exclude": [],
+   "id": "WEBDL",
+   "include": [
+    "WEB-?DL|WEB-?RIP"
+   ],
+   "source": "builtin"
+  },
+  {
+   "downloadvolumefactor": 0,
+   "id": "FREE",
+   "source": "builtin"
+  },
+  {
+   "exclude": [],
+   "id": "CNVOI",
+   "include": [
+    "[国國][语語]配音|[国國]配|[国國][语語]"
+   ],
+   "source": "builtin",
+   "tmdb": {
+    "original_language": "zh"
+   }
+  },
+  {
+   "exclude": [],
+   "id": "HKVOI",
+   "include": [
+    "粤语配音|粤语"
+   ],
+   "source": "builtin"
+  },
+  {
+   "exclude": [],
+   "id": "60FPS",
+   "include": [
+    "60fps|60帧"
+   ],
+   "source": "builtin"
+  },
+  {
+   "exclude": [],
+   "id": "3D",
+   "include": [
+    "3D"
+   ],
+   "source": "builtin"
+  },
+  {
+   "exclude": [],
+   "id": "HIRES",
+   "include": [
+    "(?i)\\b(?:Hi[ ._-]?Res(?:olution)?|DSD(?:64|128|256|512)?)\\b|高解析|(?:24|32)\\s*(?:-?bit|位)"
+   ],
+   "source": "builtin"
+  },
+  {
+   "exclude": [],
+   "id": "LOSSLESS",
+   "include": [
+    "(?i)\\b(?:Lossless|FLAC|ALAC|APE|WAV|WAVE|AIFF?|PCM|DSD|DSF|DFF)\\b|无损"
+   ],
+   "source": "builtin"
+  },
+  {
+   "exclude": [],
+   "id": "FLAC",
+   "include": [
+    "(?i)(?<![A-Z0-9])FLAC(?![A-Z0-9])"
+   ],
+   "source": "builtin"
+  },
+  {
+   "exclude": [],
+   "id": "ALAC",
+   "include": [
+    "(?i)(?<![A-Z0-9])ALAC(?![A-Z0-9])"
+   ],
+   "source": "builtin"
+  },
+  {
+   "exclude": [],
+   "id": "APE",
+   "include": [
+    "(?i)(?<![A-Z0-9])APE(?![A-Z0-9])"
+   ],
+   "source": "builtin"
+  },
+  {
+   "exclude": [],
+   "id": "WAV",
+   "include": [
+    "(?i)(?<![A-Z0-9])WAV(?:E)?(?![A-Z0-9])"
+   ],
+   "source": "builtin"
+  },
+  {
+   "exclude": [],
+   "id": "DSD",
+   "include": [
+    "(?i)(?<![A-Z0-9])(?:DSD(?:64|128|256|512)?|DSF|DFF)(?![A-Z0-9])"
+   ],
+   "source": "builtin"
+  },
+  {
+   "exclude": [],
+   "id": "MP3",
+   "include": [
+    "(?i)(?<![A-Z0-9])MP3(?![A-Z0-9])"
+   ],
+   "source": "builtin"
+  },
+  {
+   "exclude": [],
+   "id": "AAC",
+   "include": [
+    "(?i)(?<![A-Z0-9])(?:AAC|M4A)(?![A-Z0-9])"
+   ],
+   "source": "builtin"
+  },
+  {
+   "exclude": [],
+   "id": "OPUS",
+   "include": [
+    "(?i)(?<![A-Z0-9])OPUS(?![A-Z0-9])"
+   ],
+   "source": "builtin"
+  },
+  {
+   "exclude": [],
+   "id": "BITRATE320",
+   "include": [
+    "(?i)(?<!\\d)320\\s*k(?:bps?|b(?:it)?/?s?)?(?![a-z])"
+   ],
+   "source": "builtin"
+  },
+  {
+   "exclude": [],
+   "id": "BITRATE256",
+   "include": [
+    "(?i)(?<!\\d)256\\s*k(?:bps?|b(?:it)?/?s?)?(?![a-z])"
+   ],
+   "source": "builtin"
+  },
+  {
+   "exclude": [],
+   "id": "BITRATE192",
+   "include": [
+    "(?i)(?<!\\d)192\\s*k(?:bps?|b(?:it)?/?s?)?(?![a-z])"
+   ],
+   "source": "builtin"
+  }
+ ],
+ "meta": {
+  "builtin_rules": 35,
+  "generator": "scripts/export_config_write_contract.py",
+  "git": {
+   "dirty": false,
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e"
+  },
+  "hostname": "contract-host",
+  "packages": {
+   "fastapi": "0.141.1",
+   "pydantic": "2.13.4",
+   "sqlalchemy": "2.0.52"
+  },
+  "python": "3.14.11",
+  "requests": 8,
+  "settings": 26
+ },
+ "requests": {
+  "CustomFilterRuleCreateRequest": {
+   "attributes": false,
+   "extra": "ignore",
+   "name": "CustomFilterRuleCreateRequest",
+   "s": {
+    "fields": [
+     {
+      "n": "rule_id",
+      "req": true,
+      "s": {
+       "t": "str"
+      }
+     },
+     {
+      "n": "name",
+      "req": true,
+      "s": {
+       "t": "str"
+      }
+     },
+     {
+      "n": "include",
+      "req": false,
+      "s": {
+       "s": {
+        "t": "str"
+       },
+       "t": "nullable"
+      }
+     },
+     {
+      "n": "exclude",
+      "req": false,
+      "s": {
+       "s": {
+        "t": "str"
+       },
+       "t": "nullable"
+      }
+     },
+     {
+      "n": "size_range",
+      "req": false,
+      "s": {
+       "s": {
+        "t": "str"
+       },
+       "t": "nullable"
+      }
+     },
+     {
+      "n": "seeders",
+      "req": false,
+      "s": {
+       "s": {
+        "t": "str"
+       },
+       "t": "nullable"
+      }
+     },
+     {
+      "n": "publish_time",
+      "req": false,
+      "s": {
+       "s": {
+        "t": "str"
+       },
+       "t": "nullable"
+      }
+     }
+    ],
+    "kind": "model",
+    "t": "fields"
+   },
+   "t": "model"
+  },
+  "CustomFilterRuleReorderRequest": {
+   "attributes": false,
+   "extra": "ignore",
+   "name": "CustomFilterRuleReorderRequest",
+   "s": {
+    "fields": [
+     {
+      "n": "rule_ids",
+      "req": true,
+      "s": {
+       "s": {
+        "t": "str"
+       },
+       "t": "list"
+      }
+     },
+     {
+      "n": "expected_rule_ids",
+      "req": false,
+      "s": {
+       "s": {
+        "s": {
+         "t": "str"
+        },
+        "t": "list"
+       },
+       "t": "nullable"
+      }
+     }
+    ],
+    "kind": "model",
+    "t": "fields"
+   },
+   "t": "model"
+  },
+  "CustomFilterRuleUpdateRequest": {
+   "attributes": false,
+   "extra": "ignore",
+   "name": "CustomFilterRuleUpdateRequest",
+   "s": {
+    "fields": [
+     {
+      "n": "new_rule_id",
+      "req": false,
+      "s": {
+       "s": {
+        "t": "str"
+       },
+       "t": "nullable"
+      }
+     },
+     {
+      "n": "name",
+      "req": false,
+      "s": {
+       "s": {
+        "t": "str"
+       },
+       "t": "nullable"
+      }
+     },
+     {
+      "n": "include",
+      "req": false,
+      "s": {
+       "s": {
+        "t": "str"
+       },
+       "t": "nullable"
+      }
+     },
+     {
+      "n": "exclude",
+      "req": false,
+      "s": {
+       "s": {
+        "t": "str"
+       },
+       "t": "nullable"
+      }
+     },
+     {
+      "n": "size_range",
+      "req": false,
+      "s": {
+       "s": {
+        "t": "str"
+       },
+       "t": "nullable"
+      }
+     },
+     {
+      "n": "seeders",
+      "req": false,
+      "s": {
+       "s": {
+        "t": "str"
+       },
+       "t": "nullable"
+      }
+     },
+     {
+      "n": "publish_time",
+      "req": false,
+      "s": {
+       "s": {
+        "t": "str"
+       },
+       "t": "nullable"
+      }
+     }
+    ],
+    "kind": "model",
+    "t": "fields"
+   },
+   "t": "model"
+  },
+  "CustomIdentifiersUpdateRequest": {
+   "attributes": false,
+   "extra": "ignore",
+   "name": "CustomIdentifiersUpdateRequest",
+   "s": {
+    "fields": [
+     {
+      "n": "identifiers",
+      "req": false,
+      "s": {
+       "s": {
+        "t": "str"
+       },
+       "t": "list"
+      }
+     },
+     {
+      "n": "expected_identifiers",
+      "req": false,
+      "s": {
+       "s": {
+        "s": {
+         "t": "str"
+        },
+        "t": "list"
+       },
+       "t": "nullable"
+      }
+     }
+    ],
+    "kind": "model",
+    "t": "fields"
+   },
+   "t": "model"
+  },
+  "FilterRuleGroupCreateRequest": {
+   "attributes": false,
+   "extra": "ignore",
+   "name": "FilterRuleGroupCreateRequest",
+   "s": {
+    "fields": [
+     {
+      "n": "name",
+      "req": true,
+      "s": {
+       "t": "str"
+      }
+     },
+     {
+      "n": "rule_string",
+      "req": true,
+      "s": {
+       "t": "str"
+      }
+     },
+     {
+      "n": "media_type",
+      "req": false,
+      "s": {
+       "s": {
+        "t": "str"
+       },
+       "t": "nullable"
+      }
+     },
+     {
+      "n": "category",
+      "req": false,
+      "s": {
+       "s": {
+        "t": "str"
+       },
+       "t": "nullable"
+      }
+     }
+    ],
+    "kind": "model",
+    "t": "fields"
+   },
+   "t": "model"
+  },
+  "FilterRuleGroupReorderRequest": {
+   "attributes": false,
+   "extra": "ignore",
+   "name": "FilterRuleGroupReorderRequest",
+   "s": {
+    "fields": [
+     {
+      "n": "group_names",
+      "req": true,
+      "s": {
+       "s": {
+        "t": "str"
+       },
+       "t": "list"
+      }
+     },
+     {
+      "n": "expected_group_names",
+      "req": false,
+      "s": {
+       "s": {
+        "s": {
+         "t": "str"
+        },
+        "t": "list"
+       },
+       "t": "nullable"
+      }
+     }
+    ],
+    "kind": "model",
+    "t": "fields"
+   },
+   "t": "model"
+  },
+  "FilterRuleGroupUpdateRequest": {
+   "attributes": false,
+   "extra": "ignore",
+   "name": "FilterRuleGroupUpdateRequest",
+   "s": {
+    "fields": [
+     {
+      "n": "new_name",
+      "req": false,
+      "s": {
+       "s": {
+        "t": "str"
+       },
+       "t": "nullable"
+      }
+     },
+     {
+      "n": "rule_string",
+      "req": false,
+      "s": {
+       "s": {
+        "t": "str"
+       },
+       "t": "nullable"
+      }
+     },
+     {
+      "n": "media_type",
+      "req": false,
+      "s": {
+       "s": {
+        "t": "str"
+       },
+       "t": "nullable"
+      }
+     },
+     {
+      "n": "category",
+      "req": false,
+      "s": {
+       "s": {
+        "t": "str"
+       },
+       "t": "nullable"
+      }
+     }
+    ],
+    "kind": "model",
+    "t": "fields"
+   },
+   "t": "model"
+  },
+  "SystemSettingsUpdateRequest": {
+   "attributes": false,
+   "extra": "ignore",
+   "name": "SystemSettingsUpdateRequest",
+   "s": {
+    "fields": [
+     {
+      "n": "setting_key",
+      "req": true,
+      "s": {
+       "t": "str"
+      }
+     },
+     {
+      "n": "value",
+      "req": false,
+      "s": {
+       "t": "any"
+      }
+     },
+     {
+      "n": "operation",
+      "req": false,
+      "s": {
+       "t": "literal",
+       "v": [
+        "replace",
+        "merge_dict",
+        "upsert_list_item",
+        "remove_list_item"
+       ]
+      }
+     },
+     {
+      "n": "remove_keys",
+      "req": false,
+      "s": {
+       "s": {
+        "t": "str"
+       },
+       "t": "list"
+      }
+     },
+     {
+      "n": "match_field",
+      "req": false,
+      "s": {
+       "s": {
+        "t": "str"
+       },
+       "t": "nullable"
+      }
+     },
+     {
+      "n": "match_value",
+      "req": false,
+      "s": {
+       "t": "any"
+      }
+     },
+     {
+      "n": "expected_revision",
+      "req": false,
+      "s": {
+       "s": {
+        "max_length": 128,
+        "min_length": 1,
+        "t": "str"
+       },
+       "t": "nullable"
+      }
+     }
+    ],
+    "kind": "model",
+    "t": "fields"
+   },
+   "t": "model"
+  }
+ },
+ "settings": {
+  "BestVersionFilterRuleGroups": {
+   "schema": {
+    "s": {
+     "s": {
+      "t": "str"
+     },
+     "t": "list"
+    },
+    "t": "nullable"
+   },
+   "title": "nullable[list[str]]"
+  },
+  "ContentVariantRules": {
+   "schema": {
+    "s": {
+     "s": [
+      {
+       "label": "list[str]",
+       "s": {
+        "s": {
+         "t": "str"
+        },
+        "t": "list"
+       }
+      },
+      {
+       "label": "str",
+       "s": {
+        "t": "str"
+       }
+      }
+     ],
+     "t": "union"
+    },
+    "t": "nullable"
+   },
+   "title": "nullable[union[list[str],str]]"
+  },
+  "CustomIdentifiers": {
+   "schema": {
+    "s": {
+     "s": {
+      "t": "str"
+     },
+     "t": "list"
+    },
+    "t": "nullable"
+   },
+   "title": "nullable[list[str]]"
+  },
+  "CustomReleaseGroups": {
+   "schema": {
+    "s": {
+     "s": [
+      {
+       "label": "list[str]",
+       "s": {
+        "s": {
+         "t": "str"
+        },
+        "t": "list"
+       }
+      },
+      {
+       "label": "str",
+       "s": {
+        "t": "str"
+       }
+      }
+     ],
+     "t": "union"
+    },
+    "t": "nullable"
+   },
+   "title": "nullable[union[list[str],str]]"
+  },
+  "Customization": {
+   "schema": {
+    "s": {
+     "s": [
+      {
+       "label": "list[str]",
+       "s": {
+        "s": {
+         "t": "str"
+        },
+        "t": "list"
+       }
+      },
+      {
+       "label": "str",
+       "s": {
+        "t": "str"
+       }
+      }
+     ],
+     "t": "union"
+    },
+    "t": "nullable"
+   },
+   "title": "nullable[union[list[str],str]]"
+  },
+  "DefaultMovieSubscribeConfig": {
+   "schema": {
+    "s": {
+     "hook": "completed_episode",
+     "s": {
+      "hook": "identity",
+      "s": {
+       "attributes": true,
+       "extra": "ignore",
+       "name": "Subscribe",
+       "s": {
+        "hook": "empty_strings",
+        "s": {
+         "hook": "legacy_source",
+         "s": {
+          "fields": [
+           {
+            "n": "id",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "int"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "name",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "year",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "type",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "search_interval",
+            "req": false,
+            "s": {
+             "s": {
+              "ge": 1,
+              "le": 8760,
+              "t": "int"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "last_search",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "keyword",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "media_source",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "media_source",
+              "v": [
+               "themoviedb",
+               "douban",
+               "bangumi",
+               "anilist",
+               "imdb",
+               "tvdb"
+              ]
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "media_id",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "season",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "int"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "poster",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "backdrop",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "vote",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "float"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "description",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "filter",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "include",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "exclude",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "quality",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "resolution",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "effect",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "total_episode",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "int"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "start_episode",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "int"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "lack_episode",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "int"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "completed_episode",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "int"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "note",
+            "req": false,
+            "s": {
+             "hook": "note",
+             "s": {
+              "s": {
+               "s": {
+                "t": "int"
+               },
+               "t": "list"
+              },
+              "t": "nullable"
+             },
+             "t": "before"
+            }
+           },
+           {
+            "n": "state",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "last_update",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "username",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "sites",
+            "req": false,
+            "s": {
+             "s": {
+              "s": {
+               "t": "int"
+              },
+              "t": "list"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "downloader",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "best_version",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "int"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "best_version_full",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "int"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "current_priority",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "int"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "episode_priority",
+            "req": false,
+            "s": {
+             "s": {
+              "k": {
+               "t": "str"
+              },
+              "t": "dict",
+              "v": {
+               "t": "int"
+              }
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "save_path",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "search_imdbid",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "int"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "date",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "custom_words",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "media_category_id",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "media_category",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "classification_rule_id",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "classification_policy_revision",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "int"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "classification_source",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "filter_groups",
+            "req": false,
+            "s": {
+             "s": {
+              "s": {
+               "t": "str"
+              },
+              "t": "list"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "episode_group",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "execution_status",
+            "req": false,
+            "s": {
+             "s": {
+              "attributes": true,
+              "extra": "ignore",
+              "name": "SubscriptionExecutionStatus",
+              "s": {
+               "fields": [
+                {
+                 "n": "state",
+                 "req": true,
+                 "s": {
+                  "t": "str"
+                 }
+                },
+                {
+                 "n": "phase",
+                 "req": true,
+                 "s": {
+                  "t": "str"
+                 }
+                },
+                {
+                 "n": "updated_at",
+                 "req": true,
+                 "s": {
+                  "t": "str"
+                 }
+                },
+                {
+                 "n": "source",
+                 "req": false,
+                 "s": {
+                  "s": {
+                   "t": "str"
+                  },
+                  "t": "nullable"
+                 }
+                },
+                {
+                 "n": "batch_id",
+                 "req": false,
+                 "s": {
+                  "s": {
+                   "t": "str"
+                  },
+                  "t": "nullable"
+                 }
+                },
+                {
+                 "n": "task_id",
+                 "req": false,
+                 "s": {
+                  "s": {
+                   "t": "str"
+                  },
+                  "t": "nullable"
+                 }
+                },
+                {
+                 "n": "current_site_id",
+                 "req": false,
+                 "s": {
+                  "s": {
+                   "t": "int"
+                  },
+                  "t": "nullable"
+                 }
+                },
+                {
+                 "n": "next_run_at",
+                 "req": false,
+                 "s": {
+                  "s": {
+                   "t": "str"
+                  },
+                  "t": "nullable"
+                 }
+                },
+                {
+                 "n": "error",
+                 "req": false,
+                 "s": {
+                  "s": {
+                   "t": "str"
+                  },
+                  "t": "nullable"
+                 }
+                },
+                {
+                 "n": "can_cancel",
+                 "req": false,
+                 "s": {
+                  "t": "bool"
+                 }
+                },
+                {
+                 "n": "submitted_count",
+                 "req": false,
+                 "s": {
+                  "t": "int"
+                 }
+                }
+               ],
+               "kind": "model",
+               "t": "fields"
+              },
+              "t": "model"
+             },
+             "t": "nullable"
+            }
+           }
+          ],
+          "kind": "model",
+          "t": "fields"
+         },
+         "t": "before"
+        },
+        "t": "before"
+       },
+       "t": "model"
+      },
+      "t": "after"
+     },
+     "t": "after"
+    },
+    "t": "nullable"
+   },
+   "title": "nullable[function-after[_fill_completed_episode(), function-after[_validate_optional_media_identity(), Subscribe]]]"
+  },
+  "DefaultTvSubscribeConfig": {
+   "schema": {
+    "s": {
+     "hook": "completed_episode",
+     "s": {
+      "hook": "identity",
+      "s": {
+       "attributes": true,
+       "extra": "ignore",
+       "name": "Subscribe",
+       "s": {
+        "hook": "empty_strings",
+        "s": {
+         "hook": "legacy_source",
+         "s": {
+          "fields": [
+           {
+            "n": "id",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "int"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "name",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "year",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "type",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "search_interval",
+            "req": false,
+            "s": {
+             "s": {
+              "ge": 1,
+              "le": 8760,
+              "t": "int"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "last_search",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "keyword",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "media_source",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "media_source",
+              "v": [
+               "themoviedb",
+               "douban",
+               "bangumi",
+               "anilist",
+               "imdb",
+               "tvdb"
+              ]
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "media_id",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "season",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "int"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "poster",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "backdrop",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "vote",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "float"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "description",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "filter",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "include",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "exclude",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "quality",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "resolution",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "effect",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "total_episode",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "int"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "start_episode",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "int"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "lack_episode",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "int"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "completed_episode",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "int"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "note",
+            "req": false,
+            "s": {
+             "hook": "note",
+             "s": {
+              "s": {
+               "s": {
+                "t": "int"
+               },
+               "t": "list"
+              },
+              "t": "nullable"
+             },
+             "t": "before"
+            }
+           },
+           {
+            "n": "state",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "last_update",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "username",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "sites",
+            "req": false,
+            "s": {
+             "s": {
+              "s": {
+               "t": "int"
+              },
+              "t": "list"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "downloader",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "best_version",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "int"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "best_version_full",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "int"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "current_priority",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "int"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "episode_priority",
+            "req": false,
+            "s": {
+             "s": {
+              "k": {
+               "t": "str"
+              },
+              "t": "dict",
+              "v": {
+               "t": "int"
+              }
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "save_path",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "search_imdbid",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "int"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "date",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "custom_words",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "media_category_id",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "media_category",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "classification_rule_id",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "classification_policy_revision",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "int"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "classification_source",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "filter_groups",
+            "req": false,
+            "s": {
+             "s": {
+              "s": {
+               "t": "str"
+              },
+              "t": "list"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "episode_group",
+            "req": false,
+            "s": {
+             "s": {
+              "t": "str"
+             },
+             "t": "nullable"
+            }
+           },
+           {
+            "n": "execution_status",
+            "req": false,
+            "s": {
+             "s": {
+              "attributes": true,
+              "extra": "ignore",
+              "name": "SubscriptionExecutionStatus",
+              "s": {
+               "fields": [
+                {
+                 "n": "state",
+                 "req": true,
+                 "s": {
+                  "t": "str"
+                 }
+                },
+                {
+                 "n": "phase",
+                 "req": true,
+                 "s": {
+                  "t": "str"
+                 }
+                },
+                {
+                 "n": "updated_at",
+                 "req": true,
+                 "s": {
+                  "t": "str"
+                 }
+                },
+                {
+                 "n": "source",
+                 "req": false,
+                 "s": {
+                  "s": {
+                   "t": "str"
+                  },
+                  "t": "nullable"
+                 }
+                },
+                {
+                 "n": "batch_id",
+                 "req": false,
+                 "s": {
+                  "s": {
+                   "t": "str"
+                  },
+                  "t": "nullable"
+                 }
+                },
+                {
+                 "n": "task_id",
+                 "req": false,
+                 "s": {
+                  "s": {
+                   "t": "str"
+                  },
+                  "t": "nullable"
+                 }
+                },
+                {
+                 "n": "current_site_id",
+                 "req": false,
+                 "s": {
+                  "s": {
+                   "t": "int"
+                  },
+                  "t": "nullable"
+                 }
+                },
+                {
+                 "n": "next_run_at",
+                 "req": false,
+                 "s": {
+                  "s": {
+                   "t": "str"
+                  },
+                  "t": "nullable"
+                 }
+                },
+                {
+                 "n": "error",
+                 "req": false,
+                 "s": {
+                  "s": {
+                   "t": "str"
+                  },
+                  "t": "nullable"
+                 }
+                },
+                {
+                 "n": "can_cancel",
+                 "req": false,
+                 "s": {
+                  "t": "bool"
+                 }
+                },
+                {
+                 "n": "submitted_count",
+                 "req": false,
+                 "s": {
+                  "t": "int"
+                 }
+                }
+               ],
+               "kind": "model",
+               "t": "fields"
+              },
+              "t": "model"
+             },
+             "t": "nullable"
+            }
+           }
+          ],
+          "kind": "model",
+          "t": "fields"
+         },
+         "t": "before"
+        },
+        "t": "before"
+       },
+       "t": "model"
+      },
+      "t": "after"
+     },
+     "t": "after"
+    },
+    "t": "nullable"
+   },
+   "title": "nullable[function-after[_fill_completed_episode(), function-after[_validate_optional_media_identity(), Subscribe]]]"
+  },
+  "Directories": {
+   "schema": {
+    "s": {
+     "s": {
+      "attributes": false,
+      "extra": "ignore",
+      "name": "TransferDirectoryConf",
+      "s": {
+       "fields": [
+        {
+         "n": "name",
+         "req": false,
+         "s": {
+          "s": {
+           "t": "str"
+          },
+          "t": "nullable"
+         }
+        },
+        {
+         "n": "priority",
+         "req": false,
+         "s": {
+          "s": {
+           "t": "int"
+          },
+          "t": "nullable"
+         }
+        },
+        {
+         "n": "storage",
+         "req": false,
+         "s": {
+          "s": {
+           "t": "str"
+          },
+          "t": "nullable"
+         }
+        },
+        {
+         "n": "download_path",
+         "req": false,
+         "s": {
+          "s": {
+           "t": "str"
+          },
+          "t": "nullable"
+         }
+        },
+        {
+         "n": "media_type",
+         "req": false,
+         "s": {
+          "s": {
+           "t": "str"
+          },
+          "t": "nullable"
+         }
+        },
+        {
+         "n": "media_category",
+         "req": false,
+         "s": {
+          "s": {
+           "t": "str"
+          },
+          "t": "nullable"
+         }
+        },
+        {
+         "n": "media_category_id",
+         "req": false,
+         "s": {
+          "s": {
+           "t": "str"
+          },
+          "t": "nullable"
+         }
+        },
+        {
+         "n": "download_type_folder",
+         "req": false,
+         "s": {
+          "s": {
+           "t": "bool"
+          },
+          "t": "nullable"
+         }
+        },
+        {
+         "n": "download_category_folder",
+         "req": false,
+         "s": {
+          "s": {
+           "t": "bool"
+          },
+          "t": "nullable"
+         }
+        },
+        {
+         "n": "monitor_type",
+         "req": false,
+         "s": {
+          "s": {
+           "t": "str"
+          },
+          "t": "nullable"
+         }
+        },
+        {
+         "n": "monitor_mode",
+         "req": false,
+         "s": {
+          "s": {
+           "t": "str"
+          },
+          "t": "nullable"
+         }
+        },
+        {
+         "n": "transfer_type",
+         "req": false,
+         "s": {
+          "s": {
+           "t": "str"
+          },
+          "t": "nullable"
+         }
+        },
+        {
+         "n": "overwrite_mode",
+         "req": false,
+         "s": {
+          "s": {
+           "t": "str"
+          },
+          "t": "nullable"
+         }
+        },
+        {
+         "n": "library_path",
+         "req": false,
+         "s": {
+          "s": {
+           "t": "str"
+          },
+          "t": "nullable"
+         }
+        },
+        {
+         "n": "library_storage",
+         "req": false,
+         "s": {
+          "s": {
+           "t": "str"
+          },
+          "t": "nullable"
+         }
+        },
+        {
+         "n": "renaming",
+         "req": false,
+         "s": {
+          "s": {
+           "t": "bool"
+          },
+          "t": "nullable"
+         }
+        },
+        {
+         "n": "scraping",
+         "req": false,
+         "s": {
+          "s": {
+           "t": "bool"
+          },
+          "t": "nullable"
+         }
+        },
+        {
+         "n": "notify",
+         "req": false,
+         "s": {
+          "s": {
+           "t": "bool"
+          },
+          "t": "nullable"
+         }
+        },
+        {
+         "n": "library_type_folder",
+         "req": false,
+         "s": {
+          "s": {
+           "t": "bool"
+          },
+          "t": "nullable"
+         }
+        },
+        {
+         "n": "library_category_folder",
+         "req": false,
+         "s": {
+          "s": {
+           "t": "bool"
+          },
+          "t": "nullable"
+         }
+        }
+       ],
+       "kind": "model",
+       "t": "fields"
+      },
+      "t": "model"
+     },
+     "t": "list"
+    },
+    "t": "nullable"
+   },
+   "title": "nullable[list[TransferDirectoryConf]]"
+  },
+  "Downloaders": {
+   "schema": {
+    "s": {
+     "s": {
+      "attributes": false,
+      "extra": "ignore",
+      "name": "DownloaderConf",
+      "s": {
+       "fields": [
+        {
+         "n": "name",
+         "req": false,
+         "s": {
+          "s": {
+           "t": "str"
+          },
+          "t": "nullable"
+         }
+        },
+        {
+         "n": "type",
+         "req": false,
+         "s": {
+          "s": {
+           "t": "str"
+          },
+          "t": "nullable"
+         }
+        },
+        {
+         "n": "default",
+         "req": false,
+         "s": {
+          "s": {
+           "t": "bool"
+          },
+          "t": "nullable"
+         }
+        },
+        {
+         "n": "config",
+         "req": false,
+         "s": {
+          "s": {
+           "k": {
+            "t": "str"
+           },
+           "t": "dict",
+           "v": {
+            "t": "any"
+           }
+          },
+          "t": "nullable"
+         }
+        },
+        {
+         "n": "enabled",
+         "req": false,
+         "s": {
+          "s": {
+           "t": "bool"
+          },
+          "t": "nullable"
+         }
+        },
+        {
+         "n": "path_mapping",
+         "req": false,
+         "s": {
+          "s": {
+           "s": {
+            "s": [
+             {
+              "t": "str"
+             },
+             {
+              "t": "str"
+             }
+            ],
+            "t": "tuple"
+           },
+           "t": "list"
+          },
+          "t": "nullable"
+         }
+        }
+       ],
+       "kind": "model",
+       "t": "fields"
+      },
+      "t": "model"
+     },
+     "t": "list"
+    },
+    "t": "nullable"
+   },
+   "title": "nullable[list[DownloaderConf]]"
+  },
+  "EpisodeFormatRuleTable": {
+   "schema": {
+    "s": {
+     "s": {
+      "attributes": false,
+      "extra": "ignore",
+      "name": "EpisodeFormatRule",
+      "s": {
+       "fields": [
+        {
+         "n": "name",
+         "req": true,
+         "s": {
+          "t": "str"
+         }
+        },
+        {
+         "n": "enabled",
+         "req": false,
+         "s": {
+          "t": "bool"
+         }
+        },
+        {
+         "n": "order",
+         "req": false,
+         "s": {
+          "t": "int"
+         }
+        },
+        {
+         "n": "pattern",
+         "req": true,
+         "s": {
+          "t": "str"
+         }
+        },
+        {
+         "n": "min_file_size_mb",
+         "req": false,
+         "s": {
+          "t": "int"
+         }
+        }
+       ],
+       "kind": "model",
+       "t": "fields"
+      },
+      "t": "model"
+     },
+     "t": "list"
+    },
+    "t": "nullable"
+   },
+   "title": "nullable[list[EpisodeFormatRule]]"
+  },
+  "IndexerSites": {
+   "schema": {
+    "s": {
+     "s": {
+      "t": "int"
+     },
+     "t": "list"
+    },
+    "t": "nullable"
+   },
+   "title": "nullable[list[int]]"
+  },
+  "MediaServers": {
+   "schema": {
+    "s": {
+     "s": {
+      "attributes": false,
+      "extra": "ignore",
+      "name": "MediaServerConf",
+      "s": {
+       "fields": [
+        {
+         "n": "name",
+         "req": false,
+         "s": {
+          "s": {
+           "t": "str"
+          },
+          "t": "nullable"
+         }
+        },
+        {
+         "n": "type",
+         "req": false,
+         "s": {
+          "s": {
+           "t": "str"
+          },
+          "t": "nullable"
+         }
+        },
+        {
+         "n": "config",
+         "req": false,
+         "s": {
+          "s": {
+           "k": {
+            "t": "str"
+           },
+           "t": "dict",
+           "v": {
+            "t": "any"
+           }
+          },
+          "t": "nullable"
+         }
+        },
+        {
+         "n": "enabled",
+         "req": false,
+         "s": {
+          "s": {
+           "t": "bool"
+          },
+          "t": "nullable"
+         }
+        },
+        {
+         "n": "sync_libraries",
+         "req": false,
+         "s": {
+          "s": {
+           "s": {
+            "t": "str"
+           },
+           "t": "list"
+          },
+          "t": "nullable"
+         }
+        },
+        {
+         "n": "sync_interval",
+         "req": false,
+         "s": {
+          "hook": "sync_interval",
+          "s": {
+           "s": {
+            "t": "int"
+           },
+           "t": "nullable"
+          },
+          "t": "before"
+         }
+        }
+       ],
+       "kind": "model",
+       "t": "fields"
+      },
+      "t": "model"
+     },
+     "t": "list"
+    },
+    "t": "nullable"
+   },
+   "title": "nullable[list[MediaServerConf]]"
+  },
+  "MountedLocalDiskDeleteEmptyDirs": {
+   "schema": {
+    "s": {
+     "t": "bool"
+    },
+    "t": "nullable"
+   },
+   "title": "nullable[bool]"
+  },
+  "NotificationSendTime": {
+   "schema": {
+    "s": {
+     "s": [
+      {
+       "label": "NotificationDeliveryPeriod",
+       "s": {
+        "extra": "ignore",
+        "fields": [
+         {
+          "n": "start",
+          "req": true,
+          "s": {
+           "t": "str"
+          }
+         },
+         {
+          "n": "end",
+          "req": true,
+          "s": {
+           "t": "str"
+          }
+         }
+        ],
+        "kind": "typed_dict",
+        "name": "NotificationDeliveryPeriod",
+        "t": "fields"
+       }
+      },
+      {
+       "label": "list[NotificationDeliveryPeriod]",
+       "s": {
+        "s": {
+         "extra": "ignore",
+         "fields": [
+          {
+           "n": "start",
+           "req": true,
+           "s": {
+            "t": "str"
+           }
+          },
+          {
+           "n": "end",
+           "req": true,
+           "s": {
+            "t": "str"
+           }
+          }
+         ],
+         "kind": "typed_dict",
+         "name": "NotificationDeliveryPeriod",
+         "t": "fields"
+        },
+        "t": "list"
+       }
+      }
+     ],
+     "t": "union"
+    },
+    "t": "nullable"
+   },
+   "title": "nullable[union[NotificationDeliveryPeriod,list[NotificationDeliveryPeriod]]]"
+  },
+  "NotificationSwitchs": {
+   "schema": {
+    "s": {
+     "s": {
+      "attributes": false,
+      "extra": "ignore",
+      "name": "NotificationSwitchConf",
+      "s": {
+       "fields": [
+        {
+         "n": "type",
+         "req": false,
+         "s": {
+          "s": {
+           "t": "str"
+          },
+          "t": "nullable"
+         }
+        },
+        {
+         "n": "action",
+         "req": false,
+         "s": {
+          "s": {
+           "t": "str"
+          },
+          "t": "nullable"
+         }
+        }
+       ],
+       "kind": "model",
+       "t": "fields"
+      },
+      "t": "model"
+     },
+     "t": "list"
+    },
+    "t": "nullable"
+   },
+   "title": "nullable[list[NotificationSwitchConf]]"
+  },
+  "NotificationTemplates": {
+   "schema": {
+    "s": {
+     "k": {
+      "t": "str"
+     },
+     "t": "dict",
+     "v": {
+      "t": "str"
+     }
+    },
+    "t": "nullable"
+   },
+   "title": "nullable[dict[str,str]]"
+  },
+  "Notifications": {
+   "schema": {
+    "s": {
+     "s": {
+      "attributes": false,
+      "extra": "ignore",
+      "name": "NotificationConf",
+      "s": {
+       "fields": [
+        {
+         "n": "id",
+         "req": false,
+         "s": {
+          "t": "str"
+         }
+        },
+        {
+         "n": "name",
+         "req": false,
+         "s": {
+          "s": {
+           "t": "str"
+          },
+          "t": "nullable"
+         }
+        },
+        {
+         "n": "type",
+         "req": false,
+         "s": {
+          "s": {
+           "t": "str"
+          },
+          "t": "nullable"
+         }
+        },
+        {
+         "n": "config",
+         "req": false,
+         "s": {
+          "s": {
+           "k": {
+            "t": "str"
+           },
+           "t": "dict",
+           "v": {
+            "t": "any"
+           }
+          },
+          "t": "nullable"
+         }
+        },
+        {
+         "n": "switchs",
+         "req": false,
+         "s": {
+          "s": {
+           "s": {
+            "t": "str"
+           },
+           "t": "list"
+          },
+          "t": "nullable"
+         }
+        },
+        {
+         "n": "enabled",
+         "req": false,
+         "s": {
+          "s": {
+           "t": "bool"
+          },
+          "t": "nullable"
+         }
+        }
+       ],
+       "kind": "model",
+       "t": "fields"
+      },
+      "t": "model"
+     },
+     "t": "list"
+    },
+    "t": "nullable"
+   },
+   "title": "nullable[list[NotificationConf]]"
+  },
+  "RssSites": {
+   "schema": {
+    "s": {
+     "s": {
+      "t": "int"
+     },
+     "t": "list"
+    },
+    "t": "nullable"
+   },
+   "title": "nullable[list[int]]"
+  },
+  "ScrapingSwitchs": {
+   "schema": {
+    "s": {
+     "k": {
+      "t": "str"
+     },
+     "t": "dict",
+     "v": {
+      "s": [
+       {
+        "label": "bool",
+        "s": {
+         "t": "bool"
+        }
+       },
+       {
+        "label": "literal['skip','missingOnly','always']",
+        "s": {
+         "t": "literal",
+         "v": [
+          "skip",
+          "missingOnly",
+          "always"
+         ]
+        }
+       }
+      ],
+      "t": "union"
+     }
+    },
+    "t": "nullable"
+   },
+   "title": "nullable[dict[str,union[bool,literal['skip','missingOnly','always']]]]"
+  },
+  "SearchFilterRuleGroups": {
+   "schema": {
+    "s": {
+     "s": {
+      "t": "str"
+     },
+     "t": "list"
+    },
+    "t": "nullable"
+   },
+   "title": "nullable[list[str]]"
+  },
+  "Storages": {
+   "schema": {
+    "s": {
+     "s": {
+      "attributes": false,
+      "extra": "allow",
+      "name": "StorageConf",
+      "s": {
+       "fields": [
+        {
+         "n": "id",
+         "req": false,
+         "s": {
+          "s": {
+           "t": "str"
+          },
+          "t": "nullable"
+         }
+        },
+        {
+         "n": "type",
+         "req": false,
+         "s": {
+          "s": {
+           "t": "str"
+          },
+          "t": "nullable"
+         }
+        },
+        {
+         "n": "name",
+         "req": false,
+         "s": {
+          "s": {
+           "t": "str"
+          },
+          "t": "nullable"
+         }
+        },
+        {
+         "n": "config",
+         "req": false,
+         "s": {
+          "s": {
+           "k": {
+            "t": "str"
+           },
+           "t": "dict",
+           "v": {
+            "t": "any"
+           }
+          },
+          "t": "nullable"
+         }
+        }
+       ],
+       "kind": "model",
+       "t": "fields"
+      },
+      "t": "model"
+     },
+     "t": "list"
+    },
+    "t": "nullable"
+   },
+   "title": "nullable[list[StorageConf]]"
+  },
+  "SubscribeDefaultParams": {
+   "schema": {
+    "s": {
+     "extra": "ignore",
+     "fields": [
+      {
+       "n": "include",
+       "req": false,
+       "s": {
+        "t": "str"
+       }
+      },
+      {
+       "n": "exclude",
+       "req": false,
+       "s": {
+        "t": "str"
+       }
+      },
+      {
+       "n": "quality",
+       "req": false,
+       "s": {
+        "t": "str"
+       }
+      },
+      {
+       "n": "resolution",
+       "req": false,
+       "s": {
+        "t": "str"
+       }
+      },
+      {
+       "n": "effect",
+       "req": false,
+       "s": {
+        "t": "str"
+       }
+      },
+      {
+       "n": "tv_size",
+       "req": false,
+       "s": {
+        "t": "str"
+       }
+      },
+      {
+       "n": "movie_size",
+       "req": false,
+       "s": {
+        "t": "str"
+       }
+      },
+      {
+       "n": "min_seeders",
+       "req": false,
+       "s": {
+        "t": "int"
+       }
+      },
+      {
+       "n": "min_seeders_time",
+       "req": false,
+       "s": {
+        "t": "int"
+       }
+      }
+     ],
+     "kind": "typed_dict",
+     "name": "SubscribeDefaultParams",
+     "t": "fields"
+    },
+    "t": "nullable"
+   },
+   "title": "nullable[SubscribeDefaultParams]"
+  },
+  "SubscribeFilterRuleGroups": {
+   "schema": {
+    "s": {
+     "s": {
+      "t": "str"
+     },
+     "t": "list"
+    },
+    "t": "nullable"
+   },
+   "title": "nullable[list[str]]"
+  },
+  "SubscribeSearchStrategy": {
+   "schema": {
+    "s": {
+     "t": "literal",
+     "v": [
+      "smart",
+      "full",
+      "single_page"
+     ]
+    },
+    "t": "nullable"
+   },
+   "title": "nullable[literal['smart','full','single_page']]"
+  },
+  "TorrentsPriority": {
+   "schema": {
+    "s": {
+     "s": {
+      "t": "str"
+     },
+     "t": "list"
+    },
+    "t": "nullable"
+   },
+   "title": "nullable[list[str]]"
+  },
+  "TransferExcludeWords": {
+   "schema": {
+    "s": {
+     "s": {
+      "t": "str"
+     },
+     "t": "list"
+    },
+    "t": "nullable"
+   },
+   "title": "nullable[list[str]]"
+  }
+ }
+}

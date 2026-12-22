@@ -4,6 +4,7 @@
 //! 只用标准输入输出逐行交换 JSON，不初始化日志与异步运行时。
 
 mod browser;
+mod config_reload;
 mod cookiecloud;
 mod media_query;
 mod mediaserver;
@@ -44,7 +45,7 @@ const TRANSFER_JOB_INTERVAL_SECONDS: i64 = 300;
 const DOWNLOAD_FILE_DELETED_HANDLER: &str =
     "app.chain.download.DownloadChain.download_file_deleted";
 
-/// 下载器：按启动时的系统配置 `Downloaders` 装配并登录各实例（修改下载器配置后重启生效），注入接口状态。
+/// 下载器：按系统配置 `Downloaders` 装配并登录各实例（配置变更时由 [`config_reload`] 重建），注入接口状态。
 async fn assemble_downloader(
     db: &mp_db::PgPool,
     settings: &Arc<RwLock<mp_config::Settings>>,
@@ -75,11 +76,12 @@ async fn assemble_downloader(
 fn scheduler_job_entry(
     downloader: mp_download::DownloaderRuntime,
     mediaserver: mp_library::MediaServerRuntime,
-    tmdb_cache: Option<Arc<mp_recognize::TmdbCache>>,
+    chain: mp_recognize::ChainHandle,
 ) -> CatalogEntry {
     let func = JobFn::asynchronous(move |_ctx| {
         let (downloader, mediaserver) = (downloader.clone(), mediaserver.clone());
-        let tmdb_cache = tmdb_cache.clone();
+        // 识别链可能已随配置重建，取当前的缓存。
+        let tmdb_cache = chain.current().tmdb().map(|tmdb| Arc::clone(tmdb.cache()));
         async move {
             run_scheduler_job(&downloader, &mediaserver, tmdb_cache).await;
             Ok(())
@@ -215,7 +217,7 @@ async fn assemble_submitter(
     )
     .await
     .map_err(|error| format!("组合下载提交链失败：{error:?}"))?;
-    state.set_download_submitter(Arc::new(submitter));
+    state.set_download_submitter(Arc::new(submitter)).await;
     Ok(())
 }
 
@@ -268,8 +270,8 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     let db = mp_db::connect(&settings).await?;
     mp_db::prepare_database(&db).await?;
     let scheduler_config = SchedulerConfig::from_settings(&settings);
-    // 媒体识别（整理命名接口与递归重命名用）：识别选项取启动时的系统配置（自定义识别词、制作组、
-    // 自定义占位符、内容变体）与部署配置的媒体扩展名，修改后重启生效；共享识别命中计数写系统配置。
+    // 媒体识别（整理命名接口与递归重命名用）：识别选项取系统配置（自定义识别词、制作组、自定义占位符、
+    // 内容变体）与部署配置的媒体扩展名，变更时由 `config_reload` 重建识别链；共享识别命中计数写系统配置。
     let parse_options = mp_api::recognize::load_parse_options(&db, &settings).await?;
     let chain = mp_recognize::RecognitionChain::from_settings(
         &settings,
@@ -277,8 +279,6 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
         parse_options,
     )
     .with_counter(Arc::new(mp_recognize::PgShareHitCounter::new(db.clone())));
-    // TMDB 识别缓存：`scheduler_job` 定时落盘（Python TMDB 模块的 `scheduler_job`）。
-    let tmdb_cache = chain.tmdb().map(|tmdb| Arc::clone(tmdb.cache()));
     // 二级分类：已有策略配置时加载，否则迁移配置目录下的 category.yaml 或发布内置默认策略；识别结果经
     // 分类执行服务收口，TMDB 模块为其他来源的媒体补充分类事实。
     let classification = Arc::new(
@@ -289,24 +289,24 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
         )
         .await?,
     );
-    let enrichment = chain.tmdb().map(|tmdb| {
-        let provider = mp_classify::enrichment::TmdbEnrichmentProvider::new(
-            tmdb.api().clone(),
-            tmdb.projection().clone(),
-        );
-        mp_classify::enrichment::EnrichmentService::new(vec![Arc::new(provider)]).with_cache(
-            Arc::new(mp_classify::enrichment::TtlEnrichmentCache::default()),
-        )
-    });
-    let execution =
-        mp_classify::execution::ClassificationExecution::new(classification.clone(), enrichment);
-    let chain = Arc::new(chain.with_finalizer(Arc::new(execution.clone())));
+    let chain_cell = Arc::default();
+    let provider = config_reload::LiveTmdbEnrichment::new(Arc::clone(&chain_cell));
+    let enrichment = mp_classify::enrichment::EnrichmentService::new(vec![Arc::new(provider)])
+        .with_cache(Arc::new(
+            mp_classify::enrichment::TtlEnrichmentCache::default(),
+        ));
+    let execution = mp_classify::execution::ClassificationExecution::new(
+        classification.clone(),
+        Some(enrichment),
+    );
+    let chain = mp_recognize::ChainHandle::from(chain.with_finalizer(Arc::new(execution.clone())));
+    let _ = chain_cell.set(chain.clone());
     state.set_classification(Arc::new(mp_api::classification::Classification::new(
         classification,
         execution,
     )));
     state.set_recognizer(Arc::new(mp_api::recognize::ChainRecognizer::new(
-        Arc::clone(&chain),
+        chain.clone(),
     )));
     // 认证服务与配置回写共用同一份配置（首次初始化会写 SUPERUSER、API_TOKEN）。
     // 认证等级取站点资源服务的缓存（服务稍后就绪，之前为 1）。
@@ -350,19 +350,25 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     ));
     // 单个下载提交链（#56）：`DownloadAdded` 提交后立即投递到事件总线。
     assemble_submitter(&state, &auth, &bus, &clock).await?;
-    let scheduler = Scheduler::new(scheduler_config, clock, ProgressStore::new());
+    let scheduler = Scheduler::new(scheduler_config, clock.clone(), ProgressStore::new());
     scheduler.set_event_bus(Some(bus.clone()));
-    let mut jobs = vec![
+    let jobs = vec![
         outbox.catalog_entry(),
         transfer_job_entry(state.clone(), tokio::runtime::Handle::current()),
-        scheduler_job_entry(downloader, mediaserver.clone(), tmdb_cache),
+        scheduler_job_entry(downloader.clone(), mediaserver.clone(), chain.clone()),
     ];
     let auto_update = settings_handle
         .read()
         .unwrap_or_else(std::sync::PoisonError::into_inner)
         .auto_update_resource;
-    jobs.extend(site_resources::jobs(resources.as_ref(), auto_update));
-    scheduler.add_catalog(Arc::new(move |_config| jobs.clone()));
+    // 资源包更新检查按当前的 `AUTO_UPDATE_RESOURCE` 决定是否登记，配置变更时随定时服务重建。
+    let (job_resources, job_auth) = (resources.clone(), Arc::clone(&auth));
+    scheduler.add_catalog(Arc::new(move |_config| {
+        let auto_update = job_auth.settings().auto_update_resource;
+        let mut jobs = jobs.clone();
+        jobs.extend(site_resources::jobs(job_resources.as_ref(), auto_update));
+        jobs
+    }));
     // CookieCloud 站点同步（#66）：按当前配置决定是否定时执行，配置变更时重建定时任务。
     let cookiecloud =
         cookiecloud::CookieCloudJob::new(state.clone(), Arc::clone(&auth), bus.clone());
@@ -376,6 +382,17 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     // 订阅元数据检查（#79）：每 6 小时更新标题、图片与总集数，也可由接口手动启动。
     let subscribe_check = subscribe_check::SubscribeCheckJob::new(state.clone(), Arc::clone(&auth));
     subscribe_check.register(&scheduler);
+    // 其余配置热重载（#85）：下载器、识别与媒体来源、日志、订阅的规则组引用。
+    config_reload::ConfigReload {
+        state: state.clone(),
+        auth: Arc::clone(&auth),
+        bus: bus.clone(),
+        clock,
+        chain,
+        downloader,
+        mediaserver: mediaserver_job.clone(),
+    }
+    .register();
     scheduler.init().await?;
     state.set_scheduler(scheduler.clone());
     // 资源搜索：站点访问、识别链、分类策略与搜索进度都取自上面已注入的服务。

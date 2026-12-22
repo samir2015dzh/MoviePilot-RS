@@ -7,7 +7,7 @@
 //!
 //! | 端口 | 作用 | 实现 |
 //! | --- | --- | --- |
-//! | [`SubscriptionMedia`] | 媒体识别与补图 | `mp-api` 的 `ChainMedia` |
+//! | [`SubscriptionMedia`] | 媒体识别与补图 | `mp-api` 的 `AppState::chain_media` |
 //! | [`IdentityProjector`] | 其他来源到 TMDB 的身份转换 | `mp-api` 的 `ConverterProjector`（#77） |
 //! | [`ExistenceSource`] | 总集数回落前核对媒体库 | `mp-library` 的 `LibraryExistence`（#76） |
 //! | [`NewSubscriptionSearch`] | 保存后安排自动搜索 | 由订阅搜索（#82）接入，缺省不入队 |

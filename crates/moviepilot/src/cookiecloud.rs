@@ -25,7 +25,7 @@ const FIRST_RUN_MINUTES: i64 = 5;
 pub const MAX_INTERVAL_MINUTES: i64 = 10 * 366 * 24 * 60;
 /// 触发定时任务重建的配置键（Python `Scheduler.CONFIG_WATCH` 中本版已用到的部分；`MediaServers` 要先重建
 /// 服务器实例，见 [`crate::mediaserver`]）。
-const CONFIG_WATCH: [&str; 9] = [
+const CONFIG_WATCH: [&str; 12] = [
     "DEV",
     "TZ",
     "COOKIECLOUD_INTERVAL",
@@ -35,6 +35,10 @@ const CONFIG_WATCH: [&str; 9] = [
     "COOKIECLOUD_ENABLE_LOCAL",
     "SITEDATA_REFRESH_INTERVAL",
     "MEDIASERVER_SYNC_INTERVAL",
+    "AUTO_UPDATE_RESOURCE",
+    // Python 每次执行或重载时实时读取，不在 `CONFIG_WATCH` 里；这里的调度器持有快照，变更时一并重建。
+    "SCHEDULER_JOB_TIMEOUT",
+    "BIG_MEMORY_MODE",
 ];
 /// 事件处理器标识（Python 按 `模块.类.方法` 登记）。
 const HANDLER_ID: &str = "app.scheduler.facade.Scheduler.handle_config_changed";

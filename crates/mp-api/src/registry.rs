@@ -335,9 +335,17 @@ pub fn same_shape(left: &str, right: &str) -> bool {
     left.split('/').map(blank).eq(right.split('/').map(blank))
 }
 
-/// 路径是否匹配声明（`{param}` 匹配一个非空段）。
+/// 路径是否匹配声明（`{param}` 匹配一个非空段，末尾的 `{param:path}` 匹配余下全部内容）。
 #[must_use]
 pub fn path_matches(pattern: &str, path: &str) -> bool {
+    if let Some((base, last)) = pattern.rsplit_once('/')
+        && last.starts_with('{')
+        && last.ends_with(":path}")
+    {
+        let depth = base.split('/').count();
+        let head: Vec<&str> = path.split('/').take(depth).collect();
+        return path.split('/').count() > depth && path_matches(base, &head.join("/"));
+    }
     let pattern: Vec<&str> = pattern.split('/').collect();
     let path: Vec<&str> = path.split('/').collect();
     pattern.len() == path.len()
@@ -448,5 +456,8 @@ mod tests {
         assert!(!path_matches("/api/v1/user/{username}", "/api/v1/user/"));
         assert!(path_matches("/api/v1/user/", "/api/v1/user/"));
         assert!(!path_matches("/api/v1/user/", "/api/v1/user"));
+        assert!(path_matches("/rule/groups/{name:path}", "/rule/groups/a/b"));
+        assert!(path_matches("/rule/groups/{name:path}", "/rule/groups/"));
+        assert!(!path_matches("/rule/groups/{name:path}", "/rule/groups"));
     }
 }
