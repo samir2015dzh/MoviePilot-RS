@@ -40,11 +40,14 @@ use mp_auth::service::AuthService;
 use mp_config::{Environment, PyValue, Settings};
 use mp_download::DownloaderRuntime;
 use mp_download::records::settlement::Occurrence;
+use mp_download::submission::{DownloadContext, TorrentInfo};
 use mp_download::submission::{DownloadMessenger, NotificationMessage};
 use mp_downloader::qbittorrent::{ClientDeps, ModuleDeps, QbittorrentModule};
 use mp_meta::{MediaType, MetaInfo, ParseOptions};
 use mp_recognize::MediaInfo;
+use mp_resource::service::SitesApi;
 use mp_runtime::clock::ManualClock;
+use mp_sitebridge::BridgeError;
 use serde_json::{Map, Value, json};
 use sqlx::PgPool;
 use support::TestDb;
@@ -284,13 +287,17 @@ impl Occurrence for FixedOccurrence {
     }
 }
 
-/// 站点模拟服务：按路径返回种子内容，其余 404；记录请求行（方法与路径）。
-async fn start_site(served: Map<String, Value>) -> (u16, Arc<Mutex<Vec<String>>>) {
+type SiteLog = Arc<Mutex<Vec<String>>>;
+
+/// 站点模拟服务：按路径返回种子内容，其余 404；分别记录请求行（方法与路径）与收到的 Cookie（没有时为空）。
+async fn start_site(served: Map<String, Value>) -> (u16, SiteLog, SiteLog) {
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let port = listener.local_addr().unwrap().port();
     let log = Arc::new(Mutex::new(Vec::new()));
     let served = Arc::new(served);
     let requests = Arc::clone(&log);
+    let cookie_log: SiteLog = Arc::default();
+    let seen = Arc::clone(&cookie_log);
     tokio::spawn(async move {
         loop {
             let Ok((mut stream, _)) = listener.accept().await else {
@@ -298,6 +305,7 @@ async fn start_site(served: Map<String, Value>) -> (u16, Arc<Mutex<Vec<String>>>
             };
             let served = Arc::clone(&served);
             let requests = Arc::clone(&requests);
+            let seen = Arc::clone(&seen);
             tokio::spawn(async move {
                 let mut buffer = Vec::new();
                 let mut chunk = [0_u8; 4096];
@@ -313,6 +321,12 @@ async fn start_site(served: Map<String, Value>) -> (u16, Arc<Mutex<Vec<String>>>
                 let method = parts.next().unwrap_or_default().to_owned();
                 let path = parts.next().unwrap_or_default().to_owned();
                 requests.lock().unwrap().push(format!("{method} {path}"));
+                let cookie = head.lines().find_map(|line| {
+                    let (name, value) = line.split_once(':')?;
+                    name.eq_ignore_ascii_case("cookie")
+                        .then(|| value.trim().to_owned())
+                });
+                seen.lock().unwrap().push(cookie.unwrap_or_default());
                 let key = path.split('?').next().unwrap_or_default();
                 let (status, ctype, body) = match served.get(key).and_then(Value::as_str) {
                     Some(b64) => (
@@ -336,7 +350,7 @@ async fn start_site(served: Map<String, Value>) -> (u16, Arc<Mutex<Vec<String>>>
             });
         }
     });
-    (port, log)
+    (port, log, cookie_log)
 }
 
 async fn send(app: &Router, request: Request<Body>) -> (StatusCode, Value) {
@@ -414,7 +428,8 @@ struct Harness {
     _sandbox: TempDir,
     root: String,
     site_port: u16,
-    site_requests: Arc<Mutex<Vec<String>>>,
+    site_requests: SiteLog,
+    site_cookies: SiteLog,
     pool: PgPool,
     service: Arc<AuthService>,
     tokens: Map<String, Value>,
@@ -431,6 +446,7 @@ struct Harness {
 /// 一组场景的应用与本组生成的临时标签。
 struct ScenarioApp {
     router: Router,
+    state: AppState,
     tags: Arc<Mutex<Vec<String>>>,
 }
 
@@ -446,7 +462,7 @@ impl Harness {
             std::fs::create_dir_all(config.0.join(dir)).unwrap();
         }
         let root = sandbox.0.display().to_string();
-        let (site_port, site_requests) =
+        let (site_port, site_requests, site_cookies) =
             start_site(contract["served"].as_object().unwrap().clone()).await;
         let settings = Settings::load_with(
             Environment::new([
@@ -528,6 +544,7 @@ impl Harness {
             root,
             site_port,
             site_requests,
+            site_cookies,
             pool,
             service,
             tokens,
@@ -605,7 +622,8 @@ impl Harness {
         .unwrap();
         state.set_download_submitter(Arc::new(submitter));
         ScenarioApp {
-            router: mp_api::router(state),
+            router: mp_api::router(state.clone()),
+            state,
             tags,
         }
     }
@@ -753,4 +771,115 @@ async fn download_add_api_matches_python_contract() {
         failures.len(),
         failures.join("\n")
     );
+}
+
+/// 只有 `indexer` 有意义的资源包接口：站点定义的地址与站点表不同。
+#[derive(Debug)]
+struct Definition(String);
+
+impl SitesApi for Definition {
+    fn auth_level(&self) -> BoxFuture<'_, Result<i64, BridgeError>> {
+        Box::pin(async { Ok(2) })
+    }
+    fn authsites(&self) -> BoxFuture<'_, Result<Value, BridgeError>> {
+        Box::pin(async { Ok(json!({})) })
+    }
+    fn indexsites(&self) -> BoxFuture<'_, Result<Value, BridgeError>> {
+        Box::pin(async { Ok(json!({})) })
+    }
+    fn indexer<'a>(&'a self, _domain: &'a str) -> BoxFuture<'a, Result<Value, BridgeError>> {
+        Box::pin(async { Ok(json!({"id": 1, "domain": self.0})) })
+    }
+    fn indexers(&self) -> BoxFuture<'_, Result<Vec<Value>, BridgeError>> {
+        Box::pin(async { Ok(Vec::new()) })
+    }
+    fn check<'a>(&'a self, _domain: &'a str) -> BoxFuture<'a, Result<(bool, String), BridgeError>> {
+        Box::pin(async { Ok((false, String::new())) })
+    }
+    fn check_user<'a>(
+        &'a self,
+        _site: Option<&'a str>,
+        _params: Option<Value>,
+    ) -> BoxFuture<'a, Result<(bool, String), BridgeError>> {
+        Box::pin(async { Ok((false, String::new())) })
+    }
+}
+
+/// 前端拿不到站点 Cookie：缺少时由服务端补上，但只补给确实属于该站点的下载地址。
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn missing_site_cookie_is_restored_only_for_the_site() {
+    let contract = contract();
+    let harness = Harness::new(&contract).await;
+    let port = harness.site_port;
+    let enclosure = format!("http://127.0.0.1:{port}/t/movie.torrent");
+    let torrent = |cookie: Value| {
+        json!({"site": 1, "site_name": "站点1", "title": "Star.Voyager.2024.1080p",
+               "enclosure": enclosure, "site_cookie": cookie})
+    };
+    let media = json!({"type": "电影", "title": "Star Voyager", "year": "2024"});
+    // 依次为：站点表地址、站点定义地址、是否在服务端搜索结果里、请求自带的 Cookie、站点应收到的 Cookie。
+    let own = format!("http://127.0.0.1:{port}/");
+    let other = "https://other.example/";
+    let cases = [
+        ("地址一致", own.as_str(), None, false, Value::Null, "uid=1"),
+        ("地址不属于站点", other, None, false, Value::Null, ""),
+        ("定义也对不上", other, Some(other), false, Value::Null, ""),
+        (
+            "与站点定义一致",
+            other,
+            Some(own.as_str()),
+            false,
+            Value::Null,
+            "uid=1",
+        ),
+        ("服务端搜到过", other, None, true, Value::Null, "uid=1"),
+        ("请求自带", other, None, false, json!("mine=1"), "mine=1"),
+    ];
+    for path in ["/download/", "/download/add"] {
+        for (name, url, definition, searched, cookie, expected) in &cases {
+            reset_tables(&harness.pool).await;
+            execute(&harness.pool, "TRUNCATE site RESTART IDENTITY").await;
+            sqlx::query(
+                "INSERT INTO site (name, domain, url, cookie, is_active) \
+                 VALUES ('站点1', 'other.example', $1, 'uid=1', true)",
+            )
+            .bind(*url)
+            .execute(&harness.pool)
+            .await
+            .unwrap();
+            let app = harness
+                .app(json!([]), Arc::new(RecordingSleeper::default()))
+                .await;
+            if let Some(definition) = definition {
+                app.state
+                    .set_sites_api(Arc::new(Definition((*definition).to_owned())));
+            }
+            if *searched {
+                let service = app.state.auth().unwrap();
+                let search = app.state.search_service(&service).await.unwrap();
+                let context = DownloadContext::new(
+                    MetaInfo::default(),
+                    MediaInfo::default(),
+                    TorrentInfo::from_dict(torrent(json!("uid=1")).as_object().unwrap()),
+                );
+                search.state().save_results(vec![context]).await.unwrap();
+            }
+            harness.site_cookies.lock().unwrap().clear();
+            let body = json!({"media_in": media, "torrent_in": torrent(cookie.clone()),
+                              "allow_unrecognized": true});
+            let request = json!({"method": "POST", "path": path, "user": "admin", "body": body});
+            let reply = harness.request(&app.router, &request).await;
+            assert_eq!(reply["status"], 200, "{path} {name}: {reply}");
+            assert!(
+                !reply.to_string().contains("uid=1"),
+                "{path} {name}: {reply}"
+            );
+            let seen = harness.site_cookies.lock().unwrap().clone();
+            assert!(!seen.is_empty(), "{path} {name}: 没有请求种子，{reply}");
+            assert!(
+                seen.iter().all(|cookie| cookie == expected),
+                "{path} {name}: {seen:?}"
+            );
+        }
+    }
 }

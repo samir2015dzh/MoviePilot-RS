@@ -159,6 +159,7 @@ mod site_notifier;
 pub mod store;
 pub mod subscriptions;
 pub mod sysinfo;
+mod torrent_cookie;
 mod torrents;
 pub mod transfer_flow;
 

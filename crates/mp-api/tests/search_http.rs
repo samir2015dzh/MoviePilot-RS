@@ -563,6 +563,24 @@ fn events(text: &str) -> Vec<Value> {
         .collect()
 }
 
+/// 契约中的站点 Cookie 置空：Rust 版不把它发给前端（与 Python 的有意差异，见 `torrent_cookie`）。返回置空的个数。
+fn hide_cookies(value: &mut Value) -> usize {
+    match value {
+        Value::Object(map) => {
+            let mut hidden = 0;
+            if let Some(cookie) = map.get_mut("site_cookie")
+                && !cookie.is_null()
+            {
+                *cookie = Value::Null;
+                hidden += 1;
+            }
+            hidden + map.values_mut().map(hide_cookies).sum::<usize>()
+        }
+        Value::Array(items) => items.iter_mut().map(hide_cookies).sum(),
+        _ => 0,
+    }
+}
+
 /// 一个场景的回放。
 struct Replay<'a> {
     harness: &'a Harness,
@@ -570,6 +588,7 @@ struct Replay<'a> {
     sites: Arc<Sites>,
     sources: HashMap<String, String>,
     diff: &'a mut Diff,
+    hidden: &'a mut usize,
 }
 
 impl Replay<'_> {
@@ -606,7 +625,9 @@ impl Replay<'_> {
                 self.sources.insert(name, source);
             }
             let what = format!("{label} {} {}", step["path"], step["query"]);
-            self.diff.eq(&what, &step["response"], &response);
+            let mut expected = step["response"].clone();
+            *self.hidden += hide_cookies(&mut expected);
+            self.diff.eq(&what, &expected, &response);
             let calls = self.sites.calls()[start..].to_vec();
             self.diff
                 .eq(&format!("{what} 调用"), &step["calls"], &calls.into());
@@ -654,6 +675,7 @@ async fn search_api_matches_python_contract() {
     let harness = Harness::new("search_http", &contract).await;
     let mut diff = Diff::default();
     let mut requests = 0;
+    let mut hidden = 0;
     for scenario in list(&contract["scenarios"]) {
         let sites = Sites::new(scenario);
         let (app, _) = harness.app(scenario, &sites).await;
@@ -663,6 +685,7 @@ async fn search_api_matches_python_contract() {
             sites,
             sources: HashMap::new(),
             diff: &mut diff,
+            hidden: &mut hidden,
         };
         for (at, step) in list(&scenario["steps"]).iter().enumerate() {
             requests += 1 + list(&step["during"]).len();
@@ -673,6 +696,7 @@ async fn search_api_matches_python_contract() {
     }
     assert_eq!(json!(requests), contract["meta"]["items"]["requests"]);
     diff.finish(requests * 2);
+    assert!(hidden > 0, "契约里应有带 Cookie 的资源");
 }
 
 fn hold_scenario() -> Value {
@@ -705,6 +729,7 @@ async fn disconnecting_a_manual_page_cancels_its_requests() {
         sites: Arc::clone(&sites),
         sources: HashMap::new(),
         diff: &mut diff,
+        hidden: &mut 0,
     };
     let step = stream_step(true);
     let answer = replay.disconnect(&step, harness.request(&step, None)).await;
