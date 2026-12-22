@@ -11,17 +11,18 @@
 //! | [`SubscriptionMedia`] | 媒体识别与补图 | `mp-api` 的 `AppState::chain_media` |
 //! | [`IdentityProjector`] | 其他来源到 TMDB 的身份转换 | `mp-api` 的 `ConverterProjector`（#77） |
 //! | [`ExistenceSource`] | 总集数回落前核对媒体库 | `mp-library` 的 `LibraryExistence`（#76） |
-//! | [`NewSubscriptionSearch`] | 保存后安排自动搜索 | 由订阅搜索（#82）接入，缺省不入队 |
+//! | [`NewSubscriptionSearch`] | 保存后安排自动搜索 | `mp-subscribe-search` 的 `SearchScheduler`（#82），写入搜索队列 |
 //! | [`SubscriptionCompletion`] | 待确认下载核对与完成对账 | 接了 `downloads` 的 [`SubscribeChain`] 自身 |
 //! | [`SubscriptionDownloads`] | 待确认下载与批量下载 | `mp-api` 的 `SubmitterDownloads` |
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashMap};
 use std::sync::Arc;
 
 use mp_download::batch::{BatchOptions, BatchOutcome, NoExists};
 use mp_download::existence::ExistenceSource;
 use mp_download::pending::PendingReconciliationResult;
 use mp_download::submission::{DownloadContext, DownloadMessenger, SubscriptionGovernance};
+use mp_history::download_failure::DownloadFailureSnapshot;
 use mp_history::download_pending::DownloadPendingSnapshot;
 use mp_meta::{MediaType, MetaInfo, ParseOptions};
 use mp_recognize::MediaInfo;
@@ -89,17 +90,6 @@ pub trait NewSubscriptionSearch: Send + Sync {
     fn queue(&self, subscribe_id: i64) -> BoxFuture<'_, Result<(), String>>;
 }
 
-/// 订阅搜索接入之前不安排自动搜索：没有执行者时入队只会留下无人认领的任务。
-#[derive(Debug, Clone, Copy, Default)]
-pub struct NoAutomaticSearch;
-
-impl NewSubscriptionSearch for NoAutomaticSearch {
-    fn queue(&self, subscribe_id: i64) -> BoxFuture<'_, Result<(), String>> {
-        tracing::debug!(subscribe_id, "订阅搜索尚未接入，不安排自动搜索");
-        Box::pin(async { Ok(()) })
-    }
-}
-
 /// 订阅检查时的待确认下载核对与完成对账。
 pub trait SubscriptionCompletion: Send + Sync {
     /// 检查前核对待确认的下载提交并结算到订阅（Python `reconcile_pending_downloads`）。
@@ -162,6 +152,17 @@ pub trait SubscriptionDownloads: Send + Sync {
 
     /// 媒体已齐时清理该目标的待确认记录。
     fn clear_pending<'a>(&'a self, media: &'a MediaInfo) -> BoxFuture<'a, ()>;
+
+    /// 候选中仍处于下载冷却的资源，按搜索资源键返回；`source` 与 `downloader` 同批量下载。默认没有冷却记录。
+    fn cooldowns<'a>(
+        &'a self,
+        contexts: &'a [DownloadContext],
+        source: &'a str,
+        downloader: Option<&'a str>,
+    ) -> BoxFuture<'a, HashMap<String, DownloadFailureSnapshot>> {
+        let _ = (contexts, source, downloader);
+        Box::pin(async { HashMap::new() })
+    }
 
     /// 按优先级与缺集批量下载。
     ///

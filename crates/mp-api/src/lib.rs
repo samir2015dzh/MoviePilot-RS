@@ -74,6 +74,7 @@
 //! | `POST /system/env`、`/system/setting/{key}`、`/system/settings`，`GET`、`POST /system/identifiers` | 超管 | 保存部署设置、系统配置与识别词（#85，见 [`config_write`]） |
 //! | `GET /rule/builtin` | 用户 | 内置过滤规则 |
 //! | `POST /rule/custom`、`/rule/groups`，`PUT`、`DELETE /rule/custom/{rule_id}`、`/rule/groups/{name:path}`，`PUT /rule/{custom,groups}/reorder` | 超管 | 过滤规则与规则组的新增、修改、改名、删除与排序（#85，见 [`rules_write`]） |
+//! | `GET\|POST /subscribe/search`、`GET\|POST /subscribe/search/{subscribe_id}` | 用户 | 手动搜索订阅：写入搜索队列并在后台执行（#82，见 [`routes::subscribe_search`]），经 `mp-subscribe-search` |
 //! | `/subscribe/{subscription_id}/{activity,logs}*` 4 个接口 | 用户 / 资源令牌（日志） | 单个订阅的业务活动与执行日志（#78，见 [`routes::subscribe_activity`]） |
 //! | `GET /system/img/{proxy}`、`/system/cache/image`、`/system/notification-image` | 资源令牌 / 资源令牌 / 签名地址 | 图片代理、图片缓存与通知图片（#91，见 [`routes::image`]），经 [`AppState::images`] 的 `mp-image` |
 //! | `GET /message/{history,web}`，`GET`、`DELETE /message/notification` | 令牌 / 超管（清理） | 消息历史与通知中心（#87，见 [`routes::message`]），经 `mp-message` |
@@ -182,6 +183,7 @@ mod site_notifier;
 pub mod store;
 pub mod subscribe_ports;
 mod subscribe_refresh;
+pub mod subscribe_search;
 mod subscription_logs;
 pub mod subscriptions;
 pub mod sysinfo;

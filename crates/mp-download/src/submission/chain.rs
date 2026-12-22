@@ -720,6 +720,9 @@ impl DownloadSubmitter {
                         return Ok(None);
                     }
                     if let Some(governance) = governance {
+                        if !governance.authorize().await {
+                            return Ok(None);
+                        }
                         governance.mark_started();
                     }
                     let request = SubmitRequest {

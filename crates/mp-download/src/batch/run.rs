@@ -9,6 +9,7 @@ use mp_meta::MediaType;
 use mp_torrent::TorrentContent;
 use tracing::{debug, info, warn};
 
+use super::cooldown::{active_failures, failure_fingerprint};
 use super::selection::{
     NoExists, NotExistMediaInfo, allows_full_pack, allows_full_season, apply_allowed_episodes,
     get_no_exist_media, get_required_episodes, get_season_episodes, requires_complete_coverage,
@@ -16,14 +17,12 @@ use super::selection::{
 };
 use super::{BatchOptions, BatchPort, torrent_episodes};
 use crate::pending::ConfirmedPendingDownload;
-use crate::records::failure::{
-    ExistingTaskRejection, FailureContext, build_download_failure_fingerprint, download_failure_ttl,
-};
+use crate::records::failure::{ExistingTaskRejection, download_failure_ttl};
 use crate::records::pending::{
     build_pending_target_key, pending_blocked_tv_scope, pending_blocks_movie,
 };
-use crate::records::{build_media_key, download_scope, format_ranges, is_subscribe_source};
-use crate::submission::chain::{is_unconfirmed_download_message, record_parts};
+use crate::records::{build_media_key, format_ranges};
+use crate::submission::chain::is_unconfirmed_download_message;
 use crate::submission::context::{media_title_year, record_media};
 use crate::submission::{DownloadContext, SubmissionError, SubmitArgs, SubscriptionGovernance};
 
@@ -77,21 +76,6 @@ fn matches_media_identity(context: &DownloadContext, media_key: &str) -> bool {
             !key.is_empty() && key == media_key
         })
     })
-}
-
-/// `_build_download_failure_fingerprint(context)`（普通失败指纹）。
-fn failure_fingerprint(context: &DownloadContext) -> Option<String> {
-    let (media, meta, torrent) = record_parts(context);
-    build_download_failure_fingerprint(
-        FailureContext {
-            media: media.as_ref(),
-            meta: meta.as_ref(),
-            torrent: torrent.as_ref(),
-        },
-        false,
-        None,
-        "",
-    )
 }
 
 /// `_log_download_failure_cooldown`。
@@ -264,64 +248,16 @@ impl<'a> BatchRun<'a> {
             .port
             .sort_contexts(confirmed_batch_contexts(contexts))
             .await;
-        self.failures = self.active_failures().await;
-    }
-
-    /// `_active_download_failure_fingerprints`：只对订阅来源查询普通失败与整包退避。
-    async fn active_failures(&self) -> IndexMap<String, Option<DownloadFailureSnapshot>> {
-        let source = self.options.source.as_deref();
-        if !is_subscribe_source(source) {
-            return IndexMap::new();
-        }
-        let mut related: IndexMap<String, Vec<String>> = IndexMap::new();
-        for context in &self.contexts {
-            let Some(fingerprint) = failure_fingerprint(context) else {
-                continue;
-            };
-            let (media, meta, torrent) = record_parts(context);
-            let scope = download_scope(self.options.downloader.as_deref(), torrent.as_ref());
-            let extras: Vec<String> = build_download_failure_fingerprint(
-                FailureContext {
-                    media: media.as_ref(),
-                    meta: meta.as_ref(),
-                    torrent: torrent.as_ref(),
-                },
-                true,
-                source,
-                &scope,
-            )
-            .into_iter()
-            .collect();
-            related.insert(fingerprint, extras);
-        }
-        let mut fingerprints: Vec<String> = Vec::new();
-        for (fingerprint, extras) in &related {
-            for item in std::iter::once(fingerprint).chain(extras) {
-                if !fingerprints.contains(item) {
-                    fingerprints.push(item.clone());
-                }
-            }
-        }
-        if fingerprints.is_empty() {
-            return IndexMap::new();
-        }
-        let records = match self.port.active_failures(&fingerprints).await {
-            Ok(records) => records,
-            Err(error) => {
-                tracing::error!("查询下载失败冷却失败：{error}");
-                return IndexMap::new();
-            }
-        };
-        let mut active = IndexMap::new();
-        for (fingerprint, extras) in related {
-            if let Some(record) = std::iter::once(&fingerprint)
-                .chain(&extras)
-                .find_map(|item| records.get(item))
-            {
-                active.insert(fingerprint, Some(record.clone()));
-            }
-        }
-        active
+        self.failures = active_failures(
+            self.port,
+            &self.contexts,
+            self.options.source.as_deref(),
+            self.options.downloader.as_deref(),
+        )
+        .await
+        .into_iter()
+        .map(|(fingerprint, record)| (fingerprint, Some(record)))
+        .collect();
     }
 
     /// `_reconcile_batch_pending`：提交新候选前核对本批关联媒体的待确认提交，并建立本批防重保护。

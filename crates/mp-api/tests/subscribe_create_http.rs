@@ -194,7 +194,7 @@ impl Harness {
             media: media.then(|| port.clone() as _),
             existence: Some(port.clone()),
             messenger: port.clone(),
-            new_search: port,
+            new_search: Some(port),
             downloads: None,
             background: background.clone(),
             ..SubscriptionRuntime::default()

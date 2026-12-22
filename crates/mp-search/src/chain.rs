@@ -152,6 +152,12 @@ impl SearchChain {
         self
     }
 
+    /// 搜索依赖。
+    #[must_use]
+    pub const fn deps(&self) -> &SearchDeps {
+        &self.deps
+    }
+
     /// 写入订阅活动记录。
     #[must_use]
     pub fn with_activity(mut self, activity: Arc<dyn SearchActivity>) -> Self {

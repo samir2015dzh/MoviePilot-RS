@@ -29,6 +29,7 @@ pub mod subscribe_activity;
 pub mod subscribe_create;
 pub mod subscribe_execution;
 pub mod subscribe_files;
+pub mod subscribe_search;
 pub mod system;
 pub mod torrent;
 pub mod transfer;
@@ -79,6 +80,7 @@ pub fn all() -> Vec<Route> {
         subscribe_create::routes(),
         subscribe_files::routes(),
         subscribe_execution::routes(),
+        subscribe_search::routes(),
         servcookie::routes(),
         torrent::routes(),
         search::routes(),
