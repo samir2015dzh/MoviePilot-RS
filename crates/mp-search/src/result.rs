@@ -296,6 +296,34 @@ impl SearchChain {
         Ok(matched)
     }
 
+    /// 默认的搜索过滤规则组。
+    pub(crate) async fn search_rule_groups(&self) -> Result<Vec<String>, SearchError> {
+        let value = self
+            .deps
+            .config
+            .get("SearchFilterRuleGroups")
+            .await
+            .map_err(SearchError::Config)?;
+        Ok(value
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|name| name.as_str().map(str::to_owned))
+            .collect())
+    }
+
+    /// 当前保存的规则组与自定义规则。
+    pub(crate) async fn rule_set(&self) -> Result<RuleSet, SearchError> {
+        let policy = self
+            .deps
+            .policy
+            .as_ref()
+            .and_then(|source| source.active_policy());
+        RuleSet::load(&*self.deps.config, policy)
+            .await
+            .map_err(SearchError::Config)
+    }
+
     /// 对一个站点的资源执行附加参数和优先级规则过滤，返回保留的下标与规则优先级。
     async fn filter_site(
         &self,
@@ -389,15 +417,7 @@ impl SearchChain {
         let rules = if rule_groups.is_empty() {
             None
         } else {
-            let policy = self
-                .deps
-                .policy
-                .as_ref()
-                .and_then(|source| source.active_policy());
-            let rules = RuleSet::load(&*self.deps.config, policy)
-                .await
-                .map_err(SearchError::Config)?;
-            Some(Arc::new(rules))
+            Some(Arc::new(self.rule_set().await?))
         };
         let mut sites: IndexMap<(Option<i64>, Option<String>), Vec<usize>> = IndexMap::new();
         for (at, torrent) in torrents.iter().enumerate() {
@@ -624,18 +644,7 @@ impl SearchChain {
         let rule_groups = if let Some(groups) = request.rule_groups {
             groups
         } else {
-            let value = self
-                .deps
-                .config
-                .get("SearchFilterRuleGroups")
-                .await
-                .map_err(SearchError::Config)?;
-            configured = value
-                .as_array()
-                .into_iter()
-                .flatten()
-                .filter_map(|name| name.as_str().map(str::to_owned))
-                .collect::<Vec<_>>();
+            configured = self.search_rule_groups().await?;
             configured.as_slice()
         };
         if !rule_groups.is_empty() {

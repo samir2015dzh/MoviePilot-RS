@@ -797,6 +797,34 @@ def _check_mediaserver() -> list[str]:
     return errors
 
 
+def _check_search_api() -> list[str]:
+    """search_api/：四份产物存在，meta.items 与用例数一致，6 个接口都有请求，每步都有响应与调用记录。"""
+    errors: list[str] = []
+    for name in ("rules", "stream", "api", "supplement"):
+        path = ROOT / "search_api" / f"{name}.json"
+        if not path.is_file():
+            errors.append(f"缺少 contracts/search_api/{name}.json")
+            continue
+        document = json.loads(path.read_text(encoding="utf-8"))
+        items = document.get("meta", {}).get("items") or {}
+        scenarios = document.get("scenarios") or []
+        actual = {key: len(value) for key, value in document.items() if isinstance(value, list)}
+        if name == "api":
+            steps = [step for scenario in scenarios for step in scenario.get("steps") or []]
+            steps += [inner for step in steps for inner in step.get("during") or []]
+            actual["requests"] = len(steps)
+            if any("response" not in step or "calls" not in step for step in steps):
+                errors.append("search_api/api.json 有步骤缺少响应或调用记录")
+            paths = {re.sub(r"^/search/media/[^/]+", "/search/media/{media_id}", step["path"]) for step in steps}
+            if len(paths) != 6:
+                errors.append(f"search_api/api.json 应覆盖 6 个接口，实际 {sorted(paths)}")
+        elif name == "supplement":
+            actual.update({key: sum(len(s.get(key) or []) for s in scenarios) for key in ("calls", "requests")})
+        if not all(actual.values()) or items != actual:
+            errors.append(f"search_api/{name}.json 的 meta.items 与用例数不符")
+    return errors
+
+
 def _check_download_pending() -> list[str]:
     """download_pending/：reconcile.json 存在，画像数、调用数与模拟服务请求数与 meta 一致，每次调用都有结果，
     每组场景都有种子行、表、即时投递、模拟服务请求与等待记录，并只用固定测试凭据。"""
@@ -1552,6 +1580,7 @@ def main() -> int:
     errors.extend(_check_download_transfer())
     errors.extend(_check_mediaserver())
     errors.extend(_check_subscribe())
+    errors.extend(_check_search_api())
     errors.extend(_check_subscribe_execution())
     errors.extend(_check_coverage())
 

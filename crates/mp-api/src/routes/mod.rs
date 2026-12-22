@@ -12,6 +12,7 @@ pub mod mediaserver;
 pub mod mfa;
 pub mod placeholder;
 pub mod rule;
+pub mod search;
 pub mod servcookie;
 pub mod settings;
 pub mod site;
@@ -61,6 +62,7 @@ pub fn all() -> Vec<Route> {
         subscribe_execution::routes(),
         servcookie::routes(),
         torrent::routes(),
+        search::routes(),
         placeholder::routes(),
     ]
     .into_iter()

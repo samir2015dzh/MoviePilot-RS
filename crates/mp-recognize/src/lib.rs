@@ -36,6 +36,7 @@
 //! | `TheMovieDbModule.async_recognize_media` / `async_update_recognize_cache` | [`TmdbRecognizer`] |
 //! | `DoubanModule.async_recognize_media` | [`DoubanRecognizer`] |
 //! | `TmdbCache` | [`TmdbCache`] |
+//! | `MediaAuxiliaryOwner.async_supplement_media_info`、`MediaAuxiliaryProviderMixin` | [`RecognitionChain::supplement_media_info`] |
 //! | `MediaInfo`（`from_dict`、`to_dict`、`title_year`、`detail_link`） | [`MediaInfo`] |
 //! | `app/domain/projection/tmdb.py`、`douban.py`、`ProjectionBuilder` | [`projection`] |
 //! | `normalize_media_source`、`resolve_media_identity`、`MediaType.to_agent/from_agent` | [`identity`] |
@@ -79,6 +80,7 @@
 //! - **媒体映射**：`app/adapters/external/mapping.py`（`MediaMappingClient`）不在本工单范围，留待后续。
 //! - **剧集组**：请求的剧集组为空字符串且元数据也没有剧集组时传 `None`（Python 传 `""`，下游行为相同）。
 
+mod auxiliary;
 pub mod chain;
 pub mod douban;
 pub mod error;

@@ -188,10 +188,10 @@ fn registered_routes_match_python_contract() {
                 spec.collection
             ));
         }
-        // 响应类型：JSON、SSE（消息流）、二进制（存储文件下载、图片）与纯文本（CookieCloud 服务说明）。
+        // 响应类型：JSON、SSE（消息流、搜索进度）、二进制（存储文件下载、图片）与纯文本（CookieCloud 服务说明）。
         let kind = entry["response"]["kind"].as_str().unwrap();
         let expected = match spec.path {
-            "/system/message" => "sse",
+            "/system/message" | "/search/title/stream" | "/search/media/{media_id}/stream" => "sse",
             "/storage/download" | "/storage/image" => "binary",
             "/cookiecloud/" => "text",
             _ => "json",
@@ -618,7 +618,7 @@ fn sample_path(spec: &RouteSpec) -> String {
         // 没有接入浏览器仿真：一律回失败说明，不启动浏览器。
         "/site/cookie/{site_id}" => "?username=user&password=pass",
         "/system/runscheduler" | "/system/runscheduler2" => "?jobid=missing-job",
-        "/subscribe/media/{media_id}" => "?media_source=themoviedb",
+        "/subscribe/media/{media_id}" | "/search/media/{media_id}" => "?media_source=themoviedb",
         "/mediaserver/episodes" => "?itemid=1",
         "/mediaserver/latest" | "/mediaserver/library" | "/mediaserver/playing" => "?server=emby",
         _ => "",
@@ -728,9 +728,14 @@ async fn responses_match_openapi_and_guards_hold() {
     let mut problems = Vec::new();
     for spec in mp_api::routes::specs() {
         // `GET /site/reset` 是清空站点的兼容入口（有副作用），由 `site_resource_http.rs` 的契约回放覆盖；
+        // 两个搜索事件流用资源令牌，由 `search_http.rs` 覆盖；
         // `GET /site/cookiecloud` 与 `/cookiecloud/` 的响应不走信封或会启动任务，由 `cookiecloud_http.rs` 覆盖。
         if spec.method != Method::GET
             || spec.path == "/system/message"
+            || matches!(
+                spec.path,
+                "/search/title/stream" | "/search/media/{media_id}/stream"
+            )
             || spec.path == "/site/reset"
             || spec.path == "/site/cookiecloud"
             || spec.root
@@ -815,7 +820,10 @@ async fn responses_match_openapi_and_guards_hold() {
         let mut errors = Vec::new();
         validate(schema, &reply.body, "$", &mut errors);
         problems.extend(errors.into_iter().map(|e| format!("{id}: {e}")));
-        if spec.collection.is_some() && reply.header("x-result-count").is_none() {
+        // 没有接入站点资源包时搜索按 Python 回失败信封，失败信封不带分页头；有结果时的响应头由 `search_http.rs` 覆盖。
+        let failed_search = matches!(spec.path, "/search/title" | "/search/media/{media_id}")
+            && reply.body["success"] == false;
+        if spec.collection.is_some() && !failed_search && reply.header("x-result-count").is_none() {
             problems.push(format!("{id}: 缺少 X-Result-Count"));
         }
     }

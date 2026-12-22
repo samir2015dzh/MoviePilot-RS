@@ -31,7 +31,8 @@ pub struct SearchResolution {
 /// 流式事件接收方；事件为可直接序列化的 JSON 对象。
 pub type EventSink<'a> = &'a mut (dyn FnMut(Map<String, Value>) + Send);
 
-fn object(value: Value) -> Map<String, Value> {
+/// JSON 对象字面量的内容。
+pub(crate) fn object(value: Value) -> Map<String, Value> {
     match value {
         Value::Object(map) => map,
         _ => Map::new(),
@@ -106,7 +107,8 @@ impl SearchChain {
         Ok(outcome)
     }
 
-    fn dump(&self, contexts: &[DownloadContext]) -> Vec<Value> {
+    /// 接口输出的资源（`Context.to_dict()`）。
+    pub(crate) fn dump(&self, contexts: &[DownloadContext]) -> Vec<Value> {
         let now = self.deps.clock.now();
         let tz = self.deps.clock.tz();
         contexts
