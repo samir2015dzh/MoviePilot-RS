@@ -771,6 +771,32 @@ def _check_download_batch() -> list[str]:
     return errors
 
 
+def _check_mediaserver() -> list[str]:
+    """mediaserver/：四份产物存在，meta.items 与用例数一致，同步与接口场景都有录制，8 个接口都有请求。"""
+    base = ROOT / "mediaserver"
+    errors: list[str] = []
+    items = {"units.json": lambda d: sum(len(d.get(k) or []) for k in ("sign", "types", "schedules")),
+             "sync.json": lambda d: sum(len(s.get("runs") or []) for s in d.get("scenarios") or []),
+             "existence.json": lambda d: sum(len(s.get("calls") or []) for s in d.get("scenarios") or []),
+             "api.json": lambda d: sum(len(s.get("replies") or []) for s in d.get("scenarios") or [])}
+    for name, count in items.items():
+        path = base / name
+        if not path.is_file():
+            errors.append(f"缺少 contracts/mediaserver/{name}")
+            continue
+        document = json.loads(path.read_text(encoding="utf-8"))
+        if not count(document) or document.get("meta", {}).get("items") != count(document):
+            errors.append(f"mediaserver/{name} 的 meta.items 与用例数不符")
+        for scenario in document.get("scenarios") or []:
+            if "exchanges" not in scenario:
+                errors.append(f"mediaserver/{name} 中 {scenario.get('name')} 缺少请求录制")
+        if name == "api.json":
+            paths = {r["request"]["path"] for s in document.get("scenarios") or [] for r in s.get("replies") or []}
+            if len(paths) != 8:
+                errors.append(f"mediaserver/api.json 应覆盖 8 个接口，实际 {len(paths)}")
+    return errors
+
+
 def _check_download_pending() -> list[str]:
     """download_pending/：reconcile.json 存在，画像数、调用数与模拟服务请求数与 meta 一致，每次调用都有结果，
     每组场景都有种子行、表、即时投递、模拟服务请求与等待记录，并只用固定测试凭据。"""
@@ -1446,6 +1472,7 @@ def main() -> int:
     errors.extend(_check_download_pending())
     errors.extend(_check_download_batch())
     errors.extend(_check_download_transfer())
+    errors.extend(_check_mediaserver())
     errors.extend(_check_coverage())
 
     revision_file = ROOT / "schema" / "baseline.revision"

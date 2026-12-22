@@ -152,3 +152,130 @@ impl MediaServerJob {
         bus.add_listener(EventType::ConfigChanged, handler, None);
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use std::sync::RwLock;
+    use std::time::Duration;
+
+    use mp_mediaserver::emby::ClientDeps;
+    use mp_runtime::clock::SystemClock;
+    use mp_runtime::progress::ProgressStore;
+    use serde_json::json;
+
+    use super::*;
+    use crate::test_db::TestDb;
+
+    /// 不可达的服务器（端口 1）：登记任务不要求服务器在线。
+    fn server(name: &str, interval: Option<i64>) -> Value {
+        json!({"name": name, "type": "emby", "enabled": true, "sync_interval": interval,
+               "config": {"host": "http://127.0.0.1:1", "apikey": "emby-test-api-key-0000"}})
+    }
+
+    async fn save(auth: &AuthService, configs: Value) {
+        sqlx::query("DELETE FROM systemconfig WHERE key = $1")
+            .bind(CONFIG_KEY)
+            .execute(auth.pool())
+            .await
+            .unwrap();
+        sqlx::query("INSERT INTO systemconfig (key, value) VALUES ($1, $2::text::json)")
+            .bind(CONFIG_KEY)
+            .bind(configs.to_string())
+            .execute(auth.pool())
+            .await
+            .unwrap();
+    }
+
+    fn names(scheduler: &Scheduler) -> Vec<String> {
+        let mut names: Vec<String> = scheduler
+            .list()
+            .into_iter()
+            .filter_map(|j| j.name)
+            .collect();
+        names.sort();
+        names
+    }
+
+    /// 手动任务始终登记；每台服务器有自己的周期任务，配置变更后连同服务器实例一起重建。
+    #[tokio::test(flavor = "multi_thread")]
+    async fn jobs_follow_media_server_configuration() {
+        let db = TestDb::create("mediaserver_job").await;
+        let pool = db.pool().await;
+        mp_db::prepare_database(&pool).await.unwrap();
+        // 指向不存在的目录，不读取本机配置。
+        let env = mp_config::Environment::new([(
+            "CONFIG_DIR".to_owned(),
+            "/nonexistent/moviepilot-test".to_owned(),
+        )]);
+        let values = mp_config::SettingValues::defaults(&env);
+        let settings = mp_config::Settings::from_values(env, values);
+        let config = SchedulerConfig::from_settings(&settings);
+        let auth = Arc::new(AuthService::new(pool, Arc::new(RwLock::new(settings))));
+        let runtime =
+            MediaServerRuntime::assemble(Value::Null, Arc::new(|| None), ClientDeps::default())
+                .await;
+        let bus = EventBus::new();
+        bus.start();
+        let scheduler = Scheduler::new(config, Arc::new(SystemClock), ProgressStore::new());
+        let job = MediaServerJob::new(runtime.clone(), Arc::clone(&auth));
+        job.register(&scheduler, &bus);
+        scheduler.init().await.unwrap();
+        // 没有计划的任务不出现在列表里，但可以手动启动。
+        assert!(names(&scheduler).is_empty());
+        assert!(scheduler.start("mediaserver_sync", None).await);
+        let progress = scheduler.get_progress("mediaserver_sync").unwrap();
+        assert_eq!(progress.status.as_deref(), Some("success"));
+
+        save(
+            &auth,
+            json!([
+                server("家里", None),
+                server("书房", Some(12)),
+                server("不同步", Some(0))
+            ]),
+        )
+        .await;
+        bus.post(
+            EventType::ConfigChanged,
+            Some(json!({"key": "Downloaders"})),
+            None,
+        );
+        bus.post(
+            EventType::ConfigChanged,
+            Some(json!({"key": CONFIG_KEY})),
+            None,
+        );
+        for _ in 0..1000 {
+            if names(&scheduler).len() == 2 {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+        assert_eq!(
+            names(&scheduler),
+            ["同步媒体服务器 - 书房", "同步媒体服务器 - 家里"]
+        );
+        for info in scheduler.list() {
+            let next = info.next_run.unwrap();
+            assert!(next.contains("9分") || next.contains("10分"), "{next}");
+        }
+        assert_eq!(runtime.server_names(), ["家里", "书房", "不同步"]);
+        assert_eq!(runtime.module().get_instances().len(), 3);
+
+        // 周期任务带服务器名称；离线的服务器没有媒体库，本轮跳过。
+        let id = scheduler
+            .list()
+            .into_iter()
+            .find(|j| j.name.as_deref() == Some("同步媒体服务器 - 书房"))
+            .and_then(|j| j.id)
+            .unwrap();
+        assert!(scheduler.start(&id, None).await);
+        let progress = scheduler.get_progress(&id).unwrap();
+        assert_eq!(progress.status.as_deref(), Some("success"));
+        let data = progress.data.unwrap_or_default();
+        assert_eq!(data.get("total"), Some(&json!(1)), "{data:?}");
+        job.stop();
+        scheduler.stop().await;
+        bus.stop().await;
+    }
+}

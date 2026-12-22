@@ -7,7 +7,7 @@
 //!
 //! 宿主实现 [`ExistenceSource`]：已启用的媒体服务器名称、媒体服务器条目缓存查询（生产实现
 //! [`MediaServerItemCache`] 读 `mediaserveritem` 表）、各媒体服务器模块的 `media_exists`（Emby 与本地媒体库
-//! 检查的分派）、按来源与编号重新识别（剧集组）。
+//! 检查的分派）、按来源与编号重新识别（剧集组）。生产实现见 `mp-library` 的 `LibraryExistence`（#76）。
 //!
 //! # 与 Python 的差异
 //!

@@ -11,6 +11,10 @@ mod site_resources;
 mod site_rss;
 mod transfer_runtime;
 
+#[cfg(test)]
+#[path = "../../mp-db/tests/support/mod.rs"]
+mod test_db;
+
 use std::ffi::OsStr;
 use std::net::SocketAddr;
 use std::process::ExitCode;
