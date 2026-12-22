@@ -109,6 +109,38 @@ async fn interval_job_runs_now_and_coalesces_missed_runs() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+async fn interval_job_can_delay_first_run() {
+    let counter = Arc::new(AtomicUsize::new(0));
+    let job_counter = counter.clone();
+    let (scheduler, clock) = setup(move || {
+        vec![CatalogEntry::scheduled(
+            JobSpec::new("sync", "同步", counting(&job_counter), "test"),
+            JobSchedule::IntervalAfter {
+                every: SignedDuration::from_mins(60),
+                first_after: SignedDuration::from_mins(5),
+            },
+        )]
+    });
+    scheduler.init().await.unwrap();
+    clock.advance(SignedDuration::from_secs(299));
+    scheduler.process_due();
+    tokio::time::sleep(Duration::from_millis(50)).await;
+    assert_eq!(counter.load(Ordering::SeqCst), 0);
+    clock.advance(SignedDuration::from_secs(1));
+    scheduler.process_due();
+    wait_until(|| counter.load(Ordering::SeqCst) == 1).await;
+    // 之后从首次执行的时刻起按间隔推进。
+    clock.advance(SignedDuration::from_secs(3599));
+    scheduler.process_due();
+    tokio::time::sleep(Duration::from_millis(50)).await;
+    assert_eq!(counter.load(Ordering::SeqCst), 1);
+    clock.advance(SignedDuration::from_secs(1));
+    scheduler.process_due();
+    wait_until(|| counter.load(Ordering::SeqCst) == 2).await;
+    scheduler.stop().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
 async fn running_instance_blocks_next_trigger_and_manual_start() {
     let (release_tx, release_rx) = std::sync::mpsc::channel::<()>();
     let release_rx = Arc::new(std::sync::Mutex::new(release_rx));

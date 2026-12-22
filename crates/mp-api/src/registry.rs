@@ -1,4 +1,4 @@
-//! 路由登记：每个业务接口声明方法、路径（`FastAPI` 的 `{param}` 写法，相对 `API_V1_STR`）、
+//! 路由登记：每个业务接口声明方法、路径（`FastAPI` 的 `{param}` 写法，相对 `API_V1_STR`，[`Route::root`] 除外）、
 //! 鉴权依赖、查询参数与集合语义（[`RouteSpec`]），由同一个中间件按 `FastAPI` 的顺序执行：
 //! 先鉴权（401/403），再校验查询参数（422），最后进入处理函数。
 //!
@@ -45,6 +45,10 @@ pub enum Guard {
     ManageUser,
     /// `get_current_download_viewer`。
     DownloadViewer,
+    /// `verify_server_enabled`：本地 `CookieCloud` 服务已启用。
+    CookieCloud,
+    /// `verify_server_enabled` 与 `verify_update_auth`：另外核对可选的共享认证头。
+    CookieCloudUpdate,
 }
 
 impl Guard {
@@ -65,6 +69,8 @@ impl Guard {
             Self::Superuser => &[USER[0], USER[1], USER[2], "get_current_active_superuser"],
             Self::ManageUser => &[USER[0], USER[1], USER[2], "get_current_active_manage_user"],
             Self::DownloadViewer => &[USER[0], USER[1], USER[2], "get_current_download_viewer"],
+            Self::CookieCloud => &["verify_server_enabled"],
+            Self::CookieCloudUpdate => &["verify_server_enabled", "verify_update_auth"],
         }
     }
 }
@@ -82,6 +88,20 @@ pub struct RouteSpec {
     pub query: &'static [Param],
     /// 集合语义；非列表接口为 `None`。
     pub collection: Option<CollectionMode>,
+    /// 直接挂在根路径下，不加 `API_V1_STR`（`CookieCloud` 兼容服务）。
+    pub root: bool,
+}
+
+impl RouteSpec {
+    /// 完整路径；`prefix` 为 `API_V1_STR`。
+    #[must_use]
+    pub fn full_path(&self, prefix: &str) -> String {
+        if self.root {
+            self.path.to_owned()
+        } else {
+            format!("{prefix}{}", self.path)
+        }
+    }
 }
 
 /// 一条登记的路由。
@@ -108,6 +128,7 @@ pub fn route(
             guard,
             query,
             collection: None,
+            root: false,
         },
         handler,
     }
@@ -118,6 +139,13 @@ impl Route {
     #[must_use]
     pub fn collection(mut self, mode: CollectionMode) -> Self {
         self.spec.collection = Some(mode);
+        self
+    }
+
+    /// 标记为根路径接口（路径不加 `API_V1_STR`）。
+    #[must_use]
+    pub fn root(mut self) -> Self {
+        self.spec.root = true;
         self
     }
 }
@@ -188,6 +216,14 @@ async fn run_guard(
                 .await?
                 .0,
         ),
+        Guard::CookieCloud | Guard::CookieCloudUpdate => {
+            crate::routes::servcookie::verify(
+                state,
+                &parts.headers,
+                guard == Guard::CookieCloudUpdate,
+            )?;
+            None
+        }
     })
 }
 
@@ -247,7 +283,7 @@ fn known_routes(state: &AppState) -> impl Iterator<Item = (String, Method)> + '_
     let prefix = state.api_prefix().to_owned();
     crate::routes::specs()
         .iter()
-        .map(move |spec| (format!("{prefix}{}", spec.path), spec.method.clone()))
+        .map(move |spec| (spec.full_path(&prefix), spec.method.clone()))
         .chain(
             ["/health/live", "/health/ready"]
                 .into_iter()

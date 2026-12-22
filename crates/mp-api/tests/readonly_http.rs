@@ -112,7 +112,7 @@ fn routes_json() -> &'static Value {
 }
 
 fn full_path(spec: &RouteSpec) -> String {
-    format!("/api/v1{}", spec.path)
+    spec.full_path("/api/v1")
 }
 
 fn route_entry(spec: &RouteSpec) -> Option<&'static Value> {
@@ -188,11 +188,12 @@ fn registered_routes_match_python_contract() {
                 spec.collection
             ));
         }
-        // 响应类型：JSON、SSE（消息流）与二进制（存储文件下载、图片）。
+        // 响应类型：JSON、SSE（消息流）、二进制（存储文件下载、图片）与纯文本（CookieCloud 服务说明）。
         let kind = entry["response"]["kind"].as_str().unwrap();
         let expected = match spec.path {
             "/system/message" => "sse",
             "/storage/download" | "/storage/image" => "binary",
+            "/cookiecloud/" => "text",
             _ => "json",
         };
         if kind != expected {
@@ -687,10 +688,13 @@ async fn responses_match_openapi_and_guards_hold() {
     .await;
     let mut problems = Vec::new();
     for spec in mp_api::routes::specs() {
-        // `GET /site/reset` 是清空站点的兼容入口（有副作用），由 `site_resource_http.rs` 的契约回放覆盖。
+        // `GET /site/reset` 是清空站点的兼容入口（有副作用），由 `site_resource_http.rs` 的契约回放覆盖；
+        // `GET /site/cookiecloud` 与 `/cookiecloud/` 的响应不走信封或会启动任务，由 `cookiecloud_http.rs` 覆盖。
         if spec.method != Method::GET
             || spec.path == "/system/message"
             || spec.path == "/site/reset"
+            || spec.path == "/site/cookiecloud"
+            || spec.root
         {
             continue;
         }

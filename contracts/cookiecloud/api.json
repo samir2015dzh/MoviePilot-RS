@@ -1,0 +1,3590 @@
+{
+ "meta": {
+  "generator": "scripts/export_cookiecloud_contract.py",
+  "git": {
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {
+   "pydantic": "2.13.4",
+   "fastapi": "0.141.1",
+   "sqlalchemy": "2.0.52"
+  },
+  "hostname": "contract-host",
+  "items": 154
+ },
+ "principals": {
+  "admin": {
+   "id": 1,
+   "name": "admin",
+   "is_superuser": true,
+   "permissions": {}
+  },
+  "manager": {
+   "id": 2,
+   "name": "manager",
+   "is_superuser": false,
+   "permissions": {
+    "manage": true
+   }
+  },
+  "viewer": {
+   "id": 3,
+   "name": "viewer",
+   "is_superuser": false,
+   "permissions": {
+    "search": true
+   }
+  }
+ },
+ "scenarios": [
+  {
+   "name": "未启用（False）",
+   "config": {
+    "COOKIECLOUD_ENABLE_LOCAL": false,
+    "COOKIECLOUD_AUTH_HEADER": null
+   },
+   "files": {},
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "path": "/cookiecloud/",
+      "headers": []
+     },
+     "response": {
+      "status": 400,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"本地CookieCloud服务器未启用\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/",
+      "headers": []
+     },
+     "response": {
+      "status": 400,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"本地CookieCloud服务器未启用\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "7b2275756964223a2022636f6e747261637475736572222c2022656e63727970746564223a20227061796c6f6164227d"
+     },
+     "response": {
+      "status": 400,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"本地CookieCloud服务器未启用\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": []
+     },
+     "response": {
+      "status": 400,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"本地CookieCloud服务器未启用\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": []
+     },
+     "response": {
+      "status": 400,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"本地CookieCloud服务器未启用\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/cookiecloud/get/a",
+      "headers": []
+     },
+     "response": {
+      "status": 400,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"本地CookieCloud服务器未启用\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {}
+    }
+   ]
+  },
+  {
+   "name": "未启用（None）",
+   "config": {
+    "COOKIECLOUD_ENABLE_LOCAL": null,
+    "COOKIECLOUD_AUTH_HEADER": null
+   },
+   "files": {},
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "path": "/cookiecloud/",
+      "headers": []
+     },
+     "response": {
+      "status": 400,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"本地CookieCloud服务器未启用\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/",
+      "headers": []
+     },
+     "response": {
+      "status": 400,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"本地CookieCloud服务器未启用\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "7b2275756964223a2022636f6e747261637475736572222c2022656e63727970746564223a20227061796c6f6164227d"
+     },
+     "response": {
+      "status": 400,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"本地CookieCloud服务器未启用\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": []
+     },
+     "response": {
+      "status": 400,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"本地CookieCloud服务器未启用\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": []
+     },
+     "response": {
+      "status": 400,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"本地CookieCloud服务器未启用\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/cookiecloud/get/a",
+      "headers": []
+     },
+     "response": {
+      "status": 400,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"本地CookieCloud服务器未启用\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {}
+    }
+   ]
+  },
+  {
+   "name": "服务说明与方法",
+   "config": {
+    "COOKIECLOUD_ENABLE_LOCAL": true,
+    "COOKIECLOUD_AUTH_HEADER": null
+   },
+   "files": {},
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "path": "/cookiecloud/",
+      "headers": []
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "text/plain; charset=utf-8"
+      },
+      "text": "Hello MoviePilot! COOKIECLOUD API ROOT = /cookiecloud"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/",
+      "headers": []
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "text/plain; charset=utf-8"
+      },
+      "text": "Hello MoviePilot! COOKIECLOUD API ROOT = /cookiecloud"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "6e6f74206a736f6e"
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "text/plain; charset=utf-8"
+      },
+      "text": "Hello MoviePilot! COOKIECLOUD API ROOT = /cookiecloud"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "PUT",
+      "path": "/cookiecloud/",
+      "headers": []
+     },
+     "response": {
+      "status": 405,
+      "headers": {
+       "content-type": "application/json",
+       "allow": "GET"
+      },
+      "text": "{\"success\":false,\"message\":\"Method Not Allowed\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/cookiecloud",
+      "headers": []
+     },
+     "response": {
+      "status": 307,
+      "headers": {
+       "location": "http://testserver/cookiecloud/"
+      },
+      "text": ""
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud",
+      "headers": []
+     },
+     "response": {
+      "status": 307,
+      "headers": {
+       "location": "http://testserver/cookiecloud/"
+      },
+      "text": ""
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/cookiecloud/update",
+      "headers": []
+     },
+     "response": {
+      "status": 405,
+      "headers": {
+       "content-type": "application/json",
+       "allow": "POST"
+      },
+      "text": "{\"success\":false,\"message\":\"Method Not Allowed\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "DELETE",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": []
+     },
+     "response": {
+      "status": 405,
+      "headers": {
+       "content-type": "application/json",
+       "allow": "GET"
+      },
+      "text": "{\"success\":false,\"message\":\"Method Not Allowed\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/cookiecloud/get",
+      "headers": []
+     },
+     "response": {
+      "status": 404,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"Not Found\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/cookiecloud/get/",
+      "headers": []
+     },
+     "response": {
+      "status": 404,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"Not Found\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/cookiecloud/get/contractuser/",
+      "headers": []
+     },
+     "response": {
+      "status": 307,
+      "headers": {
+       "location": "http://testserver/cookiecloud/get/contractuser"
+      },
+      "text": ""
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/cookiecloud/none",
+      "headers": []
+     },
+     "response": {
+      "status": 404,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"Not Found\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/cookiecloud/?a=1",
+      "headers": []
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "text/plain; charset=utf-8"
+      },
+      "text": "Hello MoviePilot! COOKIECLOUD API ROOT = /cookiecloud"
+     },
+     "starts": [],
+     "files": {}
+    }
+   ]
+  },
+  {
+   "name": "保存并读取",
+   "config": {
+    "COOKIECLOUD_ENABLE_LOCAL": true,
+    "COOKIECLOUD_AUTH_HEADER": null
+   },
+   "files": {},
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": []
+     },
+     "response": {
+      "status": 404,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"Item not found\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "7b2275756964223a2022636f6e747261637475736572222c2022656e63727970746564223a20227061796c6f6164227d"
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"action\":\"done\"}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"payload\"}"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": []
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"encrypted\":\"payload\"}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"payload\"}"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "7b2275756964223a2022636f6e747261637475736572222c2022656e63727970746564223a2022e4b8ade696875c225c5c5c6e7ff09f9880227d"
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"action\":\"done\"}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"\\u4e2d\\u6587\\\"\\\\\\n\\u007f\\ud83d\\ude00\"}"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": []
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"encrypted\":\"中文\\\"\\\\\\n😀\"}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"\\u4e2d\\u6587\\\"\\\\\\n\\u007f\\ud83d\\ude00\"}"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "7b2275756964223a2022636f6e747261637475736572222c2022656e63727970746564223a20227061796c6f6164222c202263727970746f5f74797065223a20226c6567616379227d"
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"action\":\"done\"}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"payload\"}"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "7b2275756964223a20224142433132222c2022656e63727970746564223a20227061796c6f6164227d"
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"action\":\"done\"}"
+     },
+     "starts": [],
+     "files": {
+      "ABC12.json": "{\"encrypted\": \"payload\"}",
+      "contractuser.json": "{\"encrypted\": \"payload\"}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "未配置认证头（None）",
+   "config": {
+    "COOKIECLOUD_ENABLE_LOCAL": true,
+    "COOKIECLOUD_AUTH_HEADER": null
+   },
+   "files": {},
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "7b2275756964223a2022636f6e747261637475736572222c2022656e63727970746564223a20227061796c6f6164227d"
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"action\":\"done\"}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"payload\"}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "未配置认证头（''）",
+   "config": {
+    "COOKIECLOUD_ENABLE_LOCAL": true,
+    "COOKIECLOUD_AUTH_HEADER": ""
+   },
+   "files": {},
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "7b2275756964223a2022636f6e747261637475736572222c2022656e63727970746564223a20227061796c6f6164227d"
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"action\":\"done\"}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"payload\"}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "未配置认证头（'   '）",
+   "config": {
+    "COOKIECLOUD_ENABLE_LOCAL": true,
+    "COOKIECLOUD_AUTH_HEADER": "   "
+   },
+   "files": {},
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "7b2275756964223a2022636f6e747261637475736572222c2022656e63727970746564223a20227061796c6f6164227d"
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"action\":\"done\"}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"payload\"}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "配置了认证头",
+   "config": {
+    "COOKIECLOUD_ENABLE_LOCAL": true,
+    "COOKIECLOUD_AUTH_HEADER": " secret "
+   },
+   "files": {},
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "7b2275756964223a2022636f6e747261637475736572222c2022656e63727970746564223a20227061796c6f6164227d"
+     },
+     "response": {
+      "status": 403,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"CookieCloud认证失败\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ],
+       [
+        "X-CookieCloud-Auth",
+        "wrong"
+       ]
+      ],
+      "body_hex": "7b2275756964223a2022636f6e747261637475736572222c2022656e63727970746564223a20227061796c6f6164227d"
+     },
+     "response": {
+      "status": 403,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"CookieCloud认证失败\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ],
+       [
+        "X-CookieCloud-Auth",
+        ""
+       ]
+      ],
+      "body_hex": "7b2275756964223a2022636f6e747261637475736572222c2022656e63727970746564223a20227061796c6f6164227d"
+     },
+     "response": {
+      "status": 403,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"CookieCloud认证失败\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ],
+       [
+        "X-CookieCloud-Auth",
+        "Secret"
+       ]
+      ],
+      "body_hex": "7b2275756964223a2022636f6e747261637475736572222c2022656e63727970746564223a20227061796c6f6164227d"
+     },
+     "response": {
+      "status": 403,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"CookieCloud认证失败\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ],
+       [
+        "X-CookieCloud-Auth",
+        "secret"
+       ]
+      ],
+      "body_hex": "7b2275756964223a2022636f6e747261637475736572222c2022656e63727970746564223a20227061796c6f6164227d"
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"action\":\"done\"}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"payload\"}"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ],
+       [
+        "X-CookieCloud-Auth",
+        " secret "
+       ]
+      ],
+      "body_hex": "7b2275756964223a2022636f6e747261637475736572222c2022656e63727970746564223a20227061796c6f6164227d"
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"action\":\"done\"}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"payload\"}"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ],
+       [
+        "X-CookieCloud-Auth",
+        "secret1"
+       ]
+      ],
+      "body_hex": "7b2275756964223a2022636f6e747261637475736572222c2022656e63727970746564223a20227061796c6f6164227d"
+     },
+     "response": {
+      "status": 403,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"CookieCloud认证失败\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"payload\"}"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": []
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"encrypted\":\"payload\"}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"payload\"}"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/cookiecloud/",
+      "headers": []
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "text/plain; charset=utf-8"
+      },
+      "text": "Hello MoviePilot! COOKIECLOUD API ROOT = /cookiecloud"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"payload\"}"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": []
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"encrypted\":\"payload\"}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"payload\"}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "gzip 请求体",
+   "config": {
+    "COOKIECLOUD_ENABLE_LOCAL": true,
+    "COOKIECLOUD_AUTH_HEADER": null
+   },
+   "files": {},
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ],
+       [
+        "content-encoding",
+        "gzip"
+       ]
+      ],
+      "body_hex": "1f8b08000000000002ffab562a2dcd4c51b252504acecf2b294a4c2e292d4e2d52d251504acd4b2eaa2c2849054b162456e6e427a628d50200f1e4e02030000000"
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"action\":\"done\"}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"payload\"}"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": []
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"encrypted\":\"payload\"}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"payload\"}"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ],
+       [
+        "content-encoding",
+        "gzip"
+       ]
+      ],
+      "body_hex": "1f8b08000000000002ffab562a2dcd4c51b252504acecf2b294a4c2e292d4e2d52d2010005ecd7d7180000001f8b08000000000002ff53504acd4b2eaa2c28494d51b252502a48acccc94f4c51aa05001b88416918000000"
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"action\":\"done\"}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"payload\"}"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "1f8b08000000000002ffab562a2dcd4c51b252504acecf2b294a4c2e292d4e2d52d251504acd4b2eaa2c2849054b162456e6e427a628d50200f1e4e02030000000"
+     },
+     "response": {
+      "status": 400,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"There was an error parsing the body\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"payload\"}"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ],
+       [
+        "content-encoding",
+        "GZIP"
+       ]
+      ],
+      "body_hex": "1f8b08000000000002ffab562a2dcd4c51b252504acecf2b294a4c2e292d4e2d52d251504acd4b2eaa2c2849054b162456e6e427a628d50200f1e4e02030000000"
+     },
+     "response": {
+      "status": 400,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"There was an error parsing the body\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"payload\"}"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ],
+       [
+        "content-encoding",
+        "gzip, deflate"
+       ]
+      ],
+      "body_hex": "1f8b08000000000002ffab562a2dcd4c51b252504acecf2b294a4c2e292d4e2d52d251504acd4b2eaa2c2849054b162456e6e427a628d50200f1e4e02030000000"
+     },
+     "response": {
+      "status": 400,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"There was an error parsing the body\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"payload\"}"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ],
+       [
+        "content-encoding",
+        "br"
+       ],
+       [
+        "content-encoding",
+        "gzip"
+       ]
+      ],
+      "body_hex": "1f8b08000000000002ffab562a2dcd4c51b252504acecf2b294a4c2e292d4e2d52d251504acd4b2eaa2c2849054b162456e6e427a628d50200f1e4e02030000000"
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"action\":\"done\"}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"payload\"}"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ],
+       [
+        "content-encoding",
+        "gzip"
+       ]
+      ],
+      "body_hex": "7b2275756964223a2022636f6e747261637475736572222c2022656e63727970746564223a20227061796c6f6164227d"
+     },
+     "response": {
+      "status": 400,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"There was an error parsing the body\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"payload\"}"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ],
+       [
+        "content-encoding",
+        "gzip"
+       ]
+      ],
+      "body_hex": "1f8b08000000000002ffab562a2dcd4c51b252504acecf2b294a4c2e292d4e2d52d251504acd4b2eaa2c2849054b162456e6e427a628d50200f1e4"
+     },
+     "response": {
+      "status": 400,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"There was an error parsing the body\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"payload\"}"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ],
+       [
+        "content-encoding",
+        "gzip"
+       ]
+      ],
+      "body_hex": "1f8b08000000000002ffab56"
+     },
+     "response": {
+      "status": 400,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"There was an error parsing the body\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"payload\"}"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ],
+       [
+        "content-encoding",
+        "gzip"
+       ]
+      ],
+      "body_hex": ""
+     },
+     "response": {
+      "status": 422,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"请求参数不正确\",\"data\":[{\"location\":[\"body\"],\"message\":\"Field required\",\"error_type\":\"missing\"}]}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"payload\"}"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ],
+       [
+        "content-encoding",
+        "gzip"
+       ]
+      ],
+      "body_hex": "1f8b08000000000002ffab562a482c2e2ecf2f4a51b25250aa50aa05006ee9f65311000000"
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "null"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"payload\"}"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ],
+       [
+        "content-encoding",
+        "gzip"
+       ]
+      ],
+      "body_hex": "626164"
+     },
+     "response": {
+      "status": 400,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"There was an error parsing the body\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"payload\"}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "保存：校验",
+   "config": {
+    "COOKIECLOUD_ENABLE_LOCAL": true,
+    "COOKIECLOUD_AUTH_HEADER": null
+   },
+   "files": {},
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "7b7d"
+     },
+     "response": {
+      "status": 422,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"请求参数不正确\",\"data\":[{\"location\":[\"body\",\"encrypted\"],\"message\":\"Field required\",\"error_type\":\"missing\"},{\"location\":[\"body\",\"uuid\"],\"message\":\"Field required\",\"error_type\":\"missing\"}]}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "7b2275756964223a2022636f6e747261637475736572227d"
+     },
+     "response": {
+      "status": 422,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"请求参数不正确\",\"data\":[{\"location\":[\"body\",\"encrypted\"],\"message\":\"Field required\",\"error_type\":\"missing\"}]}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "7b22656e63727970746564223a202278227d"
+     },
+     "response": {
+      "status": 422,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"请求参数不正确\",\"data\":[{\"location\":[\"body\",\"uuid\"],\"message\":\"Field required\",\"error_type\":\"missing\"}]}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "7b2275756964223a202261626364222c2022656e63727970746564223a2022227d"
+     },
+     "response": {
+      "status": 422,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"请求参数不正确\",\"data\":[{\"location\":[\"body\",\"encrypted\"],\"message\":\"String should have at least 1 character\",\"error_type\":\"string_too_short\"},{\"location\":[\"body\",\"uuid\"],\"message\":\"String should have at least 5 characters\",\"error_type\":\"string_too_short\"}]}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "7b2275756964223a2022222c2022656e63727970746564223a202278227d"
+     },
+     "response": {
+      "status": 422,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"请求参数不正确\",\"data\":[{\"location\":[\"body\",\"uuid\"],\"message\":\"String should have at least 5 characters\",\"error_type\":\"string_too_short\"}]}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "7b2275756964223a202261622d6465222c2022656e63727970746564223a202278227d"
+     },
+     "response": {
+      "status": 422,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"请求参数不正确\",\"data\":[{\"location\":[\"body\",\"uuid\"],\"message\":\"String should match pattern '^[a-zA-Z0-9]+$'\",\"error_type\":\"string_pattern_mismatch\"}]}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "7b2275756964223a20222e2e2f2e2e2f657463222c2022656e63727970746564223a202278227d"
+     },
+     "response": {
+      "status": 422,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"请求参数不正确\",\"data\":[{\"location\":[\"body\",\"uuid\"],\"message\":\"String should match pattern '^[a-zA-Z0-9]+$'\",\"error_type\":\"string_pattern_mismatch\"}]}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "7b2275756964223a202261626364655c6e222c2022656e63727970746564223a202278227d"
+     },
+     "response": {
+      "status": 422,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"请求参数不正确\",\"data\":[{\"location\":[\"body\",\"uuid\"],\"message\":\"String should match pattern '^[a-zA-Z0-9]+$'\",\"error_type\":\"string_pattern_mismatch\"}]}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "7b2275756964223a2022e794a8e688b7e6a087e8af86e7aca6222c2022656e63727970746564223a202278227d"
+     },
+     "response": {
+      "status": 422,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"请求参数不正确\",\"data\":[{\"location\":[\"body\",\"uuid\"],\"message\":\"String should match pattern '^[a-zA-Z0-9]+$'\",\"error_type\":\"string_pattern_mismatch\"}]}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "7b2275756964223a2022e794a8e688b7222c2022656e63727970746564223a202278227d"
+     },
+     "response": {
+      "status": 422,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"请求参数不正确\",\"data\":[{\"location\":[\"body\",\"uuid\"],\"message\":\"String should have at least 5 characters\",\"error_type\":\"string_too_short\"}]}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "7b2275756964223a2031323334352c2022656e63727970746564223a20317d"
+     },
+     "response": {
+      "status": 422,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"请求参数不正确\",\"data\":[{\"location\":[\"body\",\"encrypted\"],\"message\":\"Input should be a valid string\",\"error_type\":\"string_type\"},{\"location\":[\"body\",\"uuid\"],\"message\":\"Input should be a valid string\",\"error_type\":\"string_type\"}]}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "7b2275756964223a206e756c6c2c2022656e63727970746564223a206e756c6c7d"
+     },
+     "response": {
+      "status": 422,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"请求参数不正确\",\"data\":[{\"location\":[\"body\",\"encrypted\"],\"message\":\"Input should be a valid string\",\"error_type\":\"string_type\"},{\"location\":[\"body\",\"uuid\"],\"message\":\"Input should be a valid string\",\"error_type\":\"string_type\"}]}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "7b2275756964223a205b2261225d2c2022656e63727970746564223a207b2261223a20317d7d"
+     },
+     "response": {
+      "status": 422,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"请求参数不正确\",\"data\":[{\"location\":[\"body\",\"encrypted\"],\"message\":\"Input should be a valid string\",\"error_type\":\"string_type\"},{\"location\":[\"body\",\"uuid\"],\"message\":\"Input should be a valid string\",\"error_type\":\"string_type\"}]}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "6e756c6c"
+     },
+     "response": {
+      "status": 422,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"请求参数不正确\",\"data\":[{\"location\":[\"body\"],\"message\":\"Field required\",\"error_type\":\"missing\"}]}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "5b5d"
+     },
+     "response": {
+      "status": 422,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"请求参数不正确\",\"data\":[{\"location\":[\"body\"],\"message\":\"Input should be a valid dictionary or object to extract fields from\",\"error_type\":\"model_attributes_type\"}]}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "5b7b2275756964223a2022636f6e747261637475736572222c2022656e63727970746564223a20227061796c6f6164227d5d"
+     },
+     "response": {
+      "status": 422,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"请求参数不正确\",\"data\":[{\"location\":[\"body\"],\"message\":\"Input should be a valid dictionary or object to extract fields from\",\"error_type\":\"model_attributes_type\"}]}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "227465787422"
+     },
+     "response": {
+      "status": 422,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"请求参数不正确\",\"data\":[{\"location\":[\"body\"],\"message\":\"Input should be a valid dictionary or object to extract fields from\",\"error_type\":\"model_attributes_type\"}]}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "35"
+     },
+     "response": {
+      "status": 422,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"请求参数不正确\",\"data\":[{\"location\":[\"body\"],\"message\":\"Input should be a valid dictionary or object to extract fields from\",\"error_type\":\"model_attributes_type\"}]}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": ""
+     },
+     "response": {
+      "status": 422,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"请求参数不正确\",\"data\":[{\"location\":[\"body\"],\"message\":\"Field required\",\"error_type\":\"missing\"}]}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "7b"
+     },
+     "response": {
+      "status": 422,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"请求参数不正确\",\"data\":[{\"location\":[\"body\",1],\"message\":\"JSON decode error\",\"error_type\":\"json_invalid\"}]}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "7b2275756964223a207d"
+     },
+     "response": {
+      "status": 422,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"请求参数不正确\",\"data\":[{\"location\":[\"body\",9],\"message\":\"JSON decode error\",\"error_type\":\"json_invalid\"}]}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "fffefd"
+     },
+     "response": {
+      "status": 400,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"There was an error parsing the body\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": []
+     },
+     "response": {
+      "status": 422,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"请求参数不正确\",\"data\":[{\"location\":[\"body\"],\"message\":\"Field required\",\"error_type\":\"missing\"}]}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "content-type",
+        "text/plain"
+       ]
+      ],
+      "body_hex": "7b2275756964223a2022636f6e747261637475736572222c2022656e63727970746564223a20227061796c6f6164227d"
+     },
+     "response": {
+      "status": 422,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"请求参数不正确\",\"data\":[{\"location\":[\"body\"],\"message\":\"Input should be a valid dictionary or object to extract fields from\",\"error_type\":\"model_attributes_type\"}]}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "content-type",
+        "application/vnd.api+json; charset=utf-8"
+       ]
+      ],
+      "body_hex": "7b2275756964223a2022636f6e747261637475736572222c2022656e63727970746564223a20227061796c6f6164227d"
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"action\":\"done\"}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"payload\"}"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/update",
+      "headers": [
+       [
+        "x-none",
+        "1"
+       ]
+      ],
+      "body_hex": "7b2275756964223a2022636f6e747261637475736572222c2022656e63727970746564223a20227061796c6f6164227d"
+     },
+     "response": {
+      "status": 422,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"请求参数不正确\",\"data\":[{\"location\":[\"body\"],\"message\":\"Input should be a valid dictionary or object to extract fields from\",\"error_type\":\"model_attributes_type\"}]}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"payload\"}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "读取：路径",
+   "config": {
+    "COOKIECLOUD_ENABLE_LOCAL": true,
+    "COOKIECLOUD_AUTH_HEADER": null
+   },
+   "files": {},
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "path": "/cookiecloud/get/a",
+      "headers": []
+     },
+     "response": {
+      "status": 422,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"请求参数不正确\",\"data\":[{\"location\":[\"path\",\"uuid\"],\"message\":\"String should have at least 5 characters\",\"error_type\":\"string_too_short\"}]}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/cookiecloud/get/abcd",
+      "headers": []
+     },
+     "response": {
+      "status": 422,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"请求参数不正确\",\"data\":[{\"location\":[\"path\",\"uuid\"],\"message\":\"String should have at least 5 characters\",\"error_type\":\"string_too_short\"}]}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/cookiecloud/get/abcde",
+      "headers": []
+     },
+     "response": {
+      "status": 404,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"Item not found\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/cookiecloud/get/ab-de",
+      "headers": []
+     },
+     "response": {
+      "status": 422,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"请求参数不正确\",\"data\":[{\"location\":[\"path\",\"uuid\"],\"message\":\"String should match pattern '^[a-zA-Z0-9]+$'\",\"error_type\":\"string_pattern_mismatch\"}]}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/cookiecloud/get/abcde.json",
+      "headers": []
+     },
+     "response": {
+      "status": 422,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"请求参数不正确\",\"data\":[{\"location\":[\"path\",\"uuid\"],\"message\":\"String should match pattern '^[a-zA-Z0-9]+$'\",\"error_type\":\"string_pattern_mismatch\"}]}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/cookiecloud/get/%E7%94%A8%E6%88%B7%E6%A0%87%E8%AF%86%E7%AC%A6",
+      "headers": []
+     },
+     "response": {
+      "status": 422,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"请求参数不正确\",\"data\":[{\"location\":[\"path\",\"uuid\"],\"message\":\"String should match pattern '^[a-zA-Z0-9]+$'\",\"error_type\":\"string_pattern_mismatch\"}]}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/cookiecloud/get/..%2F..%2Fsecret",
+      "headers": []
+     },
+     "response": {
+      "status": 404,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"Not Found\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/cookiecloud/get/a%2Fb",
+      "headers": []
+     },
+     "response": {
+      "status": 404,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"Not Found\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/cookiecloud/get/abcde%0A",
+      "headers": []
+     },
+     "response": {
+      "status": 422,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"请求参数不正确\",\"data\":[{\"location\":[\"path\",\"uuid\"],\"message\":\"String should match pattern '^[a-zA-Z0-9]+$'\",\"error_type\":\"string_pattern_mismatch\"}]}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/cookiecloud/get/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "headers": []
+     },
+     "response": {
+      "status": 404,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"Item not found\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/cookiecloud/get/%20abcde",
+      "headers": []
+     },
+     "response": {
+      "status": 422,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"请求参数不正确\",\"data\":[{\"location\":[\"path\",\"uuid\"],\"message\":\"String should match pattern '^[a-zA-Z0-9]+$'\",\"error_type\":\"string_pattern_mismatch\"}]}"
+     },
+     "starts": [],
+     "files": {}
+    }
+   ]
+  },
+  {
+   "name": "读取：解密",
+   "config": {
+    "COOKIECLOUD_ENABLE_LOCAL": true,
+    "COOKIECLOUD_AUTH_HEADER": null
+   },
+   "files": {
+    "contractuser.json": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCCqfFGwoPQkKFOsiKBv5uDF2JzXJebkbJWSzoliffnBpXv3Kyn2ofeSUrYv8yFCeGKWlJhJCMfnvMIAh1XfW2f57T37f+gsOh9i86hw1dfoM0gw/c8oHu9uA/OgJMO1TyqKnpnEWJsqonLL2Q9wZglXjY6Zy3EjOcRHyDw5IN/i2FgW/UeC1jZESs6sP+xzD5KP75Ie/3yeoW57Z28X7aFW716/5xckDvI0h3xEBc3O5VvF5+swi010VDSVcWPt09EIAxHjbPxxBFHiq486Srzg=\", \"extra\": 1}"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": []
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"encrypted\":\"U2FsdGVkX18BAgMEBQYHCCqfFGwoPQkKFOsiKBv5uDF2JzXJebkbJWSzoliffnBpXv3Kyn2ofeSUrYv8yFCeGKWlJhJCMfnvMIAh1XfW2f57T37f+gsOh9i86hw1dfoM0gw/c8oHu9uA/OgJMO1TyqKnpnEWJsqonLL2Q9wZglXjY6Zy3EjOcRHyDw5IN/i2FgW/UeC1jZESs6sP+xzD5KP75Ie/3yeoW57Z28X7aFW716/5xckDvI0h3xEBc3O5VvF5+swi010VDSVcWPt09EIAxHjbPxxBFHiq486Srzg=\"}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCCqfFGwoPQkKFOsiKBv5uDF2JzXJebkbJWSzoliffnBpXv3Kyn2ofeSUrYv8yFCeGKWlJhJCMfnvMIAh1XfW2f57T37f+gsOh9i86hw1dfoM0gw/c8oHu9uA/OgJMO1TyqKnpnEWJsqonLL2Q9wZglXjY6Zy3EjOcRHyDw5IN/i2FgW/UeC1jZESs6sP+xzD5KP75Ie/3yeoW57Z28X7aFW716/5xckDvI0h3xEBc3O5VvF5+swi010VDSVcWPt09EIAxHjbPxxBFHiq486Srzg=\", \"extra\": 1}"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": []
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"encrypted\":\"U2FsdGVkX18BAgMEBQYHCCqfFGwoPQkKFOsiKBv5uDF2JzXJebkbJWSzoliffnBpXv3Kyn2ofeSUrYv8yFCeGKWlJhJCMfnvMIAh1XfW2f57T37f+gsOh9i86hw1dfoM0gw/c8oHu9uA/OgJMO1TyqKnpnEWJsqonLL2Q9wZglXjY6Zy3EjOcRHyDw5IN/i2FgW/UeC1jZESs6sP+xzD5KP75Ie/3yeoW57Z28X7aFW716/5xckDvI0h3xEBc3O5VvF5+swi010VDSVcWPt09EIAxHjbPxxBFHiq486Srzg=\"}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCCqfFGwoPQkKFOsiKBv5uDF2JzXJebkbJWSzoliffnBpXv3Kyn2ofeSUrYv8yFCeGKWlJhJCMfnvMIAh1XfW2f57T37f+gsOh9i86hw1dfoM0gw/c8oHu9uA/OgJMO1TyqKnpnEWJsqonLL2Q9wZglXjY6Zy3EjOcRHyDw5IN/i2FgW/UeC1jZESs6sP+xzD5KP75Ie/3yeoW57Z28X7aFW716/5xckDvI0h3xEBc3O5VvF5+swi010VDSVcWPt09EIAxHjbPxxBFHiq486Srzg=\", \"extra\": 1}"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": ""
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"encrypted\":\"U2FsdGVkX18BAgMEBQYHCCqfFGwoPQkKFOsiKBv5uDF2JzXJebkbJWSzoliffnBpXv3Kyn2ofeSUrYv8yFCeGKWlJhJCMfnvMIAh1XfW2f57T37f+gsOh9i86hw1dfoM0gw/c8oHu9uA/OgJMO1TyqKnpnEWJsqonLL2Q9wZglXjY6Zy3EjOcRHyDw5IN/i2FgW/UeC1jZESs6sP+xzD5KP75Ie/3yeoW57Z28X7aFW716/5xckDvI0h3xEBc3O5VvF5+swi010VDSVcWPt09EIAxHjbPxxBFHiq486Srzg=\"}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCCqfFGwoPQkKFOsiKBv5uDF2JzXJebkbJWSzoliffnBpXv3Kyn2ofeSUrYv8yFCeGKWlJhJCMfnvMIAh1XfW2f57T37f+gsOh9i86hw1dfoM0gw/c8oHu9uA/OgJMO1TyqKnpnEWJsqonLL2Q9wZglXjY6Zy3EjOcRHyDw5IN/i2FgW/UeC1jZESs6sP+xzD5KP75Ie/3yeoW57Z28X7aFW716/5xckDvI0h3xEBc3O5VvF5+swi010VDSVcWPt09EIAxHjbPxxBFHiq486Srzg=\", \"extra\": 1}"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "6e756c6c"
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"encrypted\":\"U2FsdGVkX18BAgMEBQYHCCqfFGwoPQkKFOsiKBv5uDF2JzXJebkbJWSzoliffnBpXv3Kyn2ofeSUrYv8yFCeGKWlJhJCMfnvMIAh1XfW2f57T37f+gsOh9i86hw1dfoM0gw/c8oHu9uA/OgJMO1TyqKnpnEWJsqonLL2Q9wZglXjY6Zy3EjOcRHyDw5IN/i2FgW/UeC1jZESs6sP+xzD5KP75Ie/3yeoW57Z28X7aFW716/5xckDvI0h3xEBc3O5VvF5+swi010VDSVcWPt09EIAxHjbPxxBFHiq486Srzg=\"}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCCqfFGwoPQkKFOsiKBv5uDF2JzXJebkbJWSzoliffnBpXv3Kyn2ofeSUrYv8yFCeGKWlJhJCMfnvMIAh1XfW2f57T37f+gsOh9i86hw1dfoM0gw/c8oHu9uA/OgJMO1TyqKnpnEWJsqonLL2Q9wZglXjY6Zy3EjOcRHyDw5IN/i2FgW/UeC1jZESs6sP+xzD5KP75Ie/3yeoW57Z28X7aFW716/5xckDvI0h3xEBc3O5VvF5+swi010VDSVcWPt09EIAxHjbPxxBFHiq486Srzg=\", \"extra\": 1}"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "7b2270617373776f7264223a2022636f6e74726163742d70617373227d"
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"cookie_data\":{\"pt\":[{\"domain\":\".pt.example.org\",\"name\":\"uid\",\"value\":\"值\",\"path\":\"/\",\"expires\":1.5,\"big\":1152921504606846976,\"small\":1e-7}]},\"zzz\":1,\"update_time\":\"now\",\"aaa\":null}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCCqfFGwoPQkKFOsiKBv5uDF2JzXJebkbJWSzoliffnBpXv3Kyn2ofeSUrYv8yFCeGKWlJhJCMfnvMIAh1XfW2f57T37f+gsOh9i86hw1dfoM0gw/c8oHu9uA/OgJMO1TyqKnpnEWJsqonLL2Q9wZglXjY6Zy3EjOcRHyDw5IN/i2FgW/UeC1jZESs6sP+xzD5KP75Ie/3yeoW57Z28X7aFW716/5xckDvI0h3xEBc3O5VvF5+swi010VDSVcWPt09EIAxHjbPxxBFHiq486Srzg=\", \"extra\": 1}"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "7b2270617373776f7264223a202277726f6e67227d"
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "null"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCCqfFGwoPQkKFOsiKBv5uDF2JzXJebkbJWSzoliffnBpXv3Kyn2ofeSUrYv8yFCeGKWlJhJCMfnvMIAh1XfW2f57T37f+gsOh9i86hw1dfoM0gw/c8oHu9uA/OgJMO1TyqKnpnEWJsqonLL2Q9wZglXjY6Zy3EjOcRHyDw5IN/i2FgW/UeC1jZESs6sP+xzD5KP75Ie/3yeoW57Z28X7aFW716/5xckDvI0h3xEBc3O5VvF5+swi010VDSVcWPt09EIAxHjbPxxBFHiq486Srzg=\", \"extra\": 1}"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "7b2270617373776f7264223a2022227d"
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "null"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCCqfFGwoPQkKFOsiKBv5uDF2JzXJebkbJWSzoliffnBpXv3Kyn2ofeSUrYv8yFCeGKWlJhJCMfnvMIAh1XfW2f57T37f+gsOh9i86hw1dfoM0gw/c8oHu9uA/OgJMO1TyqKnpnEWJsqonLL2Q9wZglXjY6Zy3EjOcRHyDw5IN/i2FgW/UeC1jZESs6sP+xzD5KP75Ie/3yeoW57Z28X7aFW716/5xckDvI0h3xEBc3O5VvF5+swi010VDSVcWPt09EIAxHjbPxxBFHiq486Srzg=\", \"extra\": 1}"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "7b2270617373776f7264223a2022636f6e74726163742d70617373222c202278223a20317d"
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"cookie_data\":{\"pt\":[{\"domain\":\".pt.example.org\",\"name\":\"uid\",\"value\":\"值\",\"path\":\"/\",\"expires\":1.5,\"big\":1152921504606846976,\"small\":1e-7}]},\"zzz\":1,\"update_time\":\"now\",\"aaa\":null}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCCqfFGwoPQkKFOsiKBv5uDF2JzXJebkbJWSzoliffnBpXv3Kyn2ofeSUrYv8yFCeGKWlJhJCMfnvMIAh1XfW2f57T37f+gsOh9i86hw1dfoM0gw/c8oHu9uA/OgJMO1TyqKnpnEWJsqonLL2Q9wZglXjY6Zy3EjOcRHyDw5IN/i2FgW/UeC1jZESs6sP+xzD5KP75Ie/3yeoW57Z28X7aFW716/5xckDvI0h3xEBc3O5VvF5+swi010VDSVcWPt09EIAxHjbPxxBFHiq486Srzg=\", \"extra\": 1}"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "7b7d"
+     },
+     "response": {
+      "status": 422,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"请求参数不正确\",\"data\":[{\"location\":[\"body\",\"password\"],\"message\":\"Field required\",\"error_type\":\"missing\"}]}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCCqfFGwoPQkKFOsiKBv5uDF2JzXJebkbJWSzoliffnBpXv3Kyn2ofeSUrYv8yFCeGKWlJhJCMfnvMIAh1XfW2f57T37f+gsOh9i86hw1dfoM0gw/c8oHu9uA/OgJMO1TyqKnpnEWJsqonLL2Q9wZglXjY6Zy3EjOcRHyDw5IN/i2FgW/UeC1jZESs6sP+xzD5KP75Ie/3yeoW57Z28X7aFW716/5xckDvI0h3xEBc3O5VvF5+swi010VDSVcWPt09EIAxHjbPxxBFHiq486Srzg=\", \"extra\": 1}"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "7b2270617373776f7264223a20357d"
+     },
+     "response": {
+      "status": 422,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"请求参数不正确\",\"data\":[{\"location\":[\"body\",\"password\"],\"message\":\"Input should be a valid string\",\"error_type\":\"string_type\"}]}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCCqfFGwoPQkKFOsiKBv5uDF2JzXJebkbJWSzoliffnBpXv3Kyn2ofeSUrYv8yFCeGKWlJhJCMfnvMIAh1XfW2f57T37f+gsOh9i86hw1dfoM0gw/c8oHu9uA/OgJMO1TyqKnpnEWJsqonLL2Q9wZglXjY6Zy3EjOcRHyDw5IN/i2FgW/UeC1jZESs6sP+xzD5KP75Ie/3yeoW57Z28X7aFW716/5xckDvI0h3xEBc3O5VvF5+swi010VDSVcWPt09EIAxHjbPxxBFHiq486Srzg=\", \"extra\": 1}"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "7b2270617373776f7264223a206e756c6c7d"
+     },
+     "response": {
+      "status": 422,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"请求参数不正确\",\"data\":[{\"location\":[\"body\",\"password\"],\"message\":\"Input should be a valid string\",\"error_type\":\"string_type\"}]}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCCqfFGwoPQkKFOsiKBv5uDF2JzXJebkbJWSzoliffnBpXv3Kyn2ofeSUrYv8yFCeGKWlJhJCMfnvMIAh1XfW2f57T37f+gsOh9i86hw1dfoM0gw/c8oHu9uA/OgJMO1TyqKnpnEWJsqonLL2Q9wZglXjY6Zy3EjOcRHyDw5IN/i2FgW/UeC1jZESs6sP+xzD5KP75Ie/3yeoW57Z28X7aFW716/5xckDvI0h3xEBc3O5VvF5+swi010VDSVcWPt09EIAxHjbPxxBFHiq486Srzg=\", \"extra\": 1}"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "5b5d"
+     },
+     "response": {
+      "status": 422,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"请求参数不正确\",\"data\":[{\"location\":[\"body\"],\"message\":\"Input should be a valid dictionary or object to extract fields from\",\"error_type\":\"model_attributes_type\"}]}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCCqfFGwoPQkKFOsiKBv5uDF2JzXJebkbJWSzoliffnBpXv3Kyn2ofeSUrYv8yFCeGKWlJhJCMfnvMIAh1XfW2f57T37f+gsOh9i86hw1dfoM0gw/c8oHu9uA/OgJMO1TyqKnpnEWJsqonLL2Q9wZglXjY6Zy3EjOcRHyDw5IN/i2FgW/UeC1jZESs6sP+xzD5KP75Ie/3yeoW57Z28X7aFW716/5xckDvI0h3xEBc3O5VvF5+swi010VDSVcWPt09EIAxHjbPxxBFHiq486Srzg=\", \"extra\": 1}"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "2020"
+     },
+     "response": {
+      "status": 422,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"请求参数不正确\",\"data\":[{\"location\":[\"body\",2],\"message\":\"JSON decode error\",\"error_type\":\"json_invalid\"}]}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCCqfFGwoPQkKFOsiKBv5uDF2JzXJebkbJWSzoliffnBpXv3Kyn2ofeSUrYv8yFCeGKWlJhJCMfnvMIAh1XfW2f57T37f+gsOh9i86hw1dfoM0gw/c8oHu9uA/OgJMO1TyqKnpnEWJsqonLL2Q9wZglXjY6Zy3EjOcRHyDw5IN/i2FgW/UeC1jZESs6sP+xzD5KP75Ie/3yeoW57Z28X7aFW716/5xckDvI0h3xEBc3O5VvF5+swi010VDSVcWPt09EIAxHjbPxxBFHiq486Srzg=\", \"extra\": 1}"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "206e756c6c20"
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"encrypted\":\"U2FsdGVkX18BAgMEBQYHCCqfFGwoPQkKFOsiKBv5uDF2JzXJebkbJWSzoliffnBpXv3Kyn2ofeSUrYv8yFCeGKWlJhJCMfnvMIAh1XfW2f57T37f+gsOh9i86hw1dfoM0gw/c8oHu9uA/OgJMO1TyqKnpnEWJsqonLL2Q9wZglXjY6Zy3EjOcRHyDw5IN/i2FgW/UeC1jZESs6sP+xzD5KP75Ie/3yeoW57Z28X7aFW716/5xckDvI0h3xEBc3O5VvF5+swi010VDSVcWPt09EIAxHjbPxxBFHiq486Srzg=\"}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCCqfFGwoPQkKFOsiKBv5uDF2JzXJebkbJWSzoliffnBpXv3Kyn2ofeSUrYv8yFCeGKWlJhJCMfnvMIAh1XfW2f57T37f+gsOh9i86hw1dfoM0gw/c8oHu9uA/OgJMO1TyqKnpnEWJsqonLL2Q9wZglXjY6Zy3EjOcRHyDw5IN/i2FgW/UeC1jZESs6sP+xzD5KP75Ie/3yeoW57Z28X7aFW716/5xckDvI0h3xEBc3O5VvF5+swi010VDSVcWPt09EIAxHjbPxxBFHiq486Srzg=\", \"extra\": 1}"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "7b"
+     },
+     "response": {
+      "status": 422,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"请求参数不正确\",\"data\":[{\"location\":[\"body\",1],\"message\":\"JSON decode error\",\"error_type\":\"json_invalid\"}]}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCCqfFGwoPQkKFOsiKBv5uDF2JzXJebkbJWSzoliffnBpXv3Kyn2ofeSUrYv8yFCeGKWlJhJCMfnvMIAh1XfW2f57T37f+gsOh9i86hw1dfoM0gw/c8oHu9uA/OgJMO1TyqKnpnEWJsqonLL2Q9wZglXjY6Zy3EjOcRHyDw5IN/i2FgW/UeC1jZESs6sP+xzD5KP75Ie/3yeoW57Z28X7aFW716/5xckDvI0h3xEBc3O5VvF5+swi010VDSVcWPt09EIAxHjbPxxBFHiq486Srzg=\", \"extra\": 1}"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": [
+       [
+        "content-type",
+        "text/plain"
+       ]
+      ],
+      "body_hex": "7b2270617373776f7264223a2022636f6e74726163742d70617373227d"
+     },
+     "response": {
+      "status": 422,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"请求参数不正确\",\"data\":[{\"location\":[\"body\"],\"message\":\"Input should be a valid dictionary or object to extract fields from\",\"error_type\":\"model_attributes_type\"}]}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCCqfFGwoPQkKFOsiKBv5uDF2JzXJebkbJWSzoliffnBpXv3Kyn2ofeSUrYv8yFCeGKWlJhJCMfnvMIAh1XfW2f57T37f+gsOh9i86hw1dfoM0gw/c8oHu9uA/OgJMO1TyqKnpnEWJsqonLL2Q9wZglXjY6Zy3EjOcRHyDw5IN/i2FgW/UeC1jZESs6sP+xzD5KP75Ie/3yeoW57Z28X7aFW716/5xckDvI0h3xEBc3O5VvF5+swi010VDSVcWPt09EIAxHjbPxxBFHiq486Srzg=\", \"extra\": 1}"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": [
+       [
+        "content-type",
+        "text/plain"
+       ]
+      ],
+      "body_hex": "6e756c6c"
+     },
+     "response": {
+      "status": 422,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"请求参数不正确\",\"data\":[{\"location\":[\"body\"],\"message\":\"Input should be a valid dictionary or object to extract fields from\",\"error_type\":\"model_attributes_type\"}]}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCCqfFGwoPQkKFOsiKBv5uDF2JzXJebkbJWSzoliffnBpXv3Kyn2ofeSUrYv8yFCeGKWlJhJCMfnvMIAh1XfW2f57T37f+gsOh9i86hw1dfoM0gw/c8oHu9uA/OgJMO1TyqKnpnEWJsqonLL2Q9wZglXjY6Zy3EjOcRHyDw5IN/i2FgW/UeC1jZESs6sP+xzD5KP75Ie/3yeoW57Z28X7aFW716/5xckDvI0h3xEBc3O5VvF5+swi010VDSVcWPt09EIAxHjbPxxBFHiq486Srzg=\", \"extra\": 1}"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/get/a",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "7b2270617373776f7264223a20357d"
+     },
+     "response": {
+      "status": 422,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"请求参数不正确\",\"data\":[{\"location\":[\"path\",\"uuid\"],\"message\":\"String should have at least 5 characters\",\"error_type\":\"string_too_short\"},{\"location\":[\"body\",\"password\"],\"message\":\"Input should be a valid string\",\"error_type\":\"string_type\"}]}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCCqfFGwoPQkKFOsiKBv5uDF2JzXJebkbJWSzoliffnBpXv3Kyn2ofeSUrYv8yFCeGKWlJhJCMfnvMIAh1XfW2f57T37f+gsOh9i86hw1dfoM0gw/c8oHu9uA/OgJMO1TyqKnpnEWJsqonLL2Q9wZglXjY6Zy3EjOcRHyDw5IN/i2FgW/UeC1jZESs6sP+xzD5KP75Ie/3yeoW57Z28X7aFW716/5xckDvI0h3xEBc3O5VvF5+swi010VDSVcWPt09EIAxHjbPxxBFHiq486Srzg=\", \"extra\": 1}"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/get/a",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "7b"
+     },
+     "response": {
+      "status": 422,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"请求参数不正确\",\"data\":[{\"location\":[\"body\",1],\"message\":\"JSON decode error\",\"error_type\":\"json_invalid\"}]}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCCqfFGwoPQkKFOsiKBv5uDF2JzXJebkbJWSzoliffnBpXv3Kyn2ofeSUrYv8yFCeGKWlJhJCMfnvMIAh1XfW2f57T37f+gsOh9i86hw1dfoM0gw/c8oHu9uA/OgJMO1TyqKnpnEWJsqonLL2Q9wZglXjY6Zy3EjOcRHyDw5IN/i2FgW/UeC1jZESs6sP+xzD5KP75Ie/3yeoW57Z28X7aFW716/5xckDvI0h3xEBc3O5VvF5+swi010VDSVcWPt09EIAxHjbPxxBFHiq486Srzg=\", \"extra\": 1}"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/get/a-bcd",
+      "headers": []
+     },
+     "response": {
+      "status": 422,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"请求参数不正确\",\"data\":[{\"location\":[\"path\",\"uuid\"],\"message\":\"String should match pattern '^[a-zA-Z0-9]+$'\",\"error_type\":\"string_pattern_mismatch\"}]}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCCqfFGwoPQkKFOsiKBv5uDF2JzXJebkbJWSzoliffnBpXv3Kyn2ofeSUrYv8yFCeGKWlJhJCMfnvMIAh1XfW2f57T37f+gsOh9i86hw1dfoM0gw/c8oHu9uA/OgJMO1TyqKnpnEWJsqonLL2Q9wZglXjY6Zy3EjOcRHyDw5IN/i2FgW/UeC1jZESs6sP+xzD5KP75Ie/3yeoW57Z28X7aFW716/5xckDvI0h3xEBc3O5VvF5+swi010VDSVcWPt09EIAxHjbPxxBFHiq486Srzg=\", \"extra\": 1}"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/get/other1",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "7b2270617373776f7264223a2022636f6e74726163742d70617373227d"
+     },
+     "response": {
+      "status": 404,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"Item not found\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCCqfFGwoPQkKFOsiKBv5uDF2JzXJebkbJWSzoliffnBpXv3Kyn2ofeSUrYv8yFCeGKWlJhJCMfnvMIAh1XfW2f57T37f+gsOh9i86hw1dfoM0gw/c8oHu9uA/OgJMO1TyqKnpnEWJsqonLL2Q9wZglXjY6Zy3EjOcRHyDw5IN/i2FgW/UeC1jZESs6sP+xzD5KP75Ie/3yeoW57Z28X7aFW716/5xckDvI0h3xEBc3O5VvF5+swi010VDSVcWPt09EIAxHjbPxxBFHiq486Srzg=\", \"extra\": 1}"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/get/other1",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "7b7d"
+     },
+     "response": {
+      "status": 422,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"请求参数不正确\",\"data\":[{\"location\":[\"body\",\"password\"],\"message\":\"Field required\",\"error_type\":\"missing\"}]}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCCqfFGwoPQkKFOsiKBv5uDF2JzXJebkbJWSzoliffnBpXv3Kyn2ofeSUrYv8yFCeGKWlJhJCMfnvMIAh1XfW2f57T37f+gsOh9i86hw1dfoM0gw/c8oHu9uA/OgJMO1TyqKnpnEWJsqonLL2Q9wZglXjY6Zy3EjOcRHyDw5IN/i2FgW/UeC1jZESs6sP+xzD5KP75Ie/3yeoW57Z28X7aFW716/5xckDvI0h3xEBc3O5VvF5+swi010VDSVcWPt09EIAxHjbPxxBFHiq486Srzg=\", \"extra\": 1}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "文件：没有 cookie_data",
+   "config": {
+    "COOKIECLOUD_ENABLE_LOCAL": true,
+    "COOKIECLOUD_AUTH_HEADER": null
+   },
+   "files": {
+    "contractuser.json": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCM/TjAVxxsSyOxNnMUt7clI=\"}"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": []
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"encrypted\":\"U2FsdGVkX18BAgMEBQYHCM/TjAVxxsSyOxNnMUt7clI=\"}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCM/TjAVxxsSyOxNnMUt7clI=\"}"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "7b2270617373776f7264223a2022636f6e74726163742d70617373227d"
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "null"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCM/TjAVxxsSyOxNnMUt7clI=\"}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "文件：cookie_data 为 null",
+   "config": {
+    "COOKIECLOUD_ENABLE_LOCAL": true,
+    "COOKIECLOUD_AUTH_HEADER": null
+   },
+   "files": {
+    "contractuser.json": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnXl42MkSYdkAMsgvHF+nZyA\"}"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": []
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"encrypted\":\"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnXl42MkSYdkAMsgvHF+nZyA\"}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnXl42MkSYdkAMsgvHF+nZyA\"}"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "7b2270617373776f7264223a2022636f6e74726163742d70617373227d"
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"cookie_data\":null}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnXl42MkSYdkAMsgvHF+nZyA\"}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "文件：明文是列表",
+   "config": {
+    "COOKIECLOUD_ENABLE_LOCAL": true,
+    "COOKIECLOUD_AUTH_HEADER": null
+   },
+   "files": {
+    "contractuser.json": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCH93pewxM3rLp9QAoEM9J3c=\"}"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": []
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"encrypted\":\"U2FsdGVkX18BAgMEBQYHCH93pewxM3rLp9QAoEM9J3c=\"}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCH93pewxM3rLp9QAoEM9J3c=\"}"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "7b2270617373776f7264223a2022636f6e74726163742d70617373227d"
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "null"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCH93pewxM3rLp9QAoEM9J3c=\"}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "文件：明文是字符串",
+   "config": {
+    "COOKIECLOUD_ENABLE_LOCAL": true,
+    "COOKIECLOUD_AUTH_HEADER": null
+   },
+   "files": {
+    "contractuser.json": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCLSkY9HkE5JSz53hUNQmU/4=\"}"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": []
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"encrypted\":\"U2FsdGVkX18BAgMEBQYHCLSkY9HkE5JSz53hUNQmU/4=\"}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCLSkY9HkE5JSz53hUNQmU/4=\"}"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "7b2270617373776f7264223a2022636f6e74726163742d70617373227d"
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "null"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCLSkY9HkE5JSz53hUNQmU/4=\"}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "文件：明文是数字",
+   "config": {
+    "COOKIECLOUD_ENABLE_LOCAL": true,
+    "COOKIECLOUD_AUTH_HEADER": null
+   },
+   "files": {
+    "contractuser.json": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCM0U7h4RTaOtEpIPe09JXA0=\"}"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": []
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"encrypted\":\"U2FsdGVkX18BAgMEBQYHCM0U7h4RTaOtEpIPe09JXA0=\"}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCM0U7h4RTaOtEpIPe09JXA0=\"}"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "7b2270617373776f7264223a2022636f6e74726163742d70617373227d"
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "null"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCM0U7h4RTaOtEpIPe09JXA0=\"}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "文件：密文为空",
+   "config": {
+    "COOKIECLOUD_ENABLE_LOCAL": true,
+    "COOKIECLOUD_AUTH_HEADER": null
+   },
+   "files": {
+    "contractuser.json": "{\"encrypted\": \"\"}"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": []
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"encrypted\":\"\"}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"\"}"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "7b2270617373776f7264223a2022636f6e74726163742d70617373227d"
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "null"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"\"}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "文件：密文损坏",
+   "config": {
+    "COOKIECLOUD_ENABLE_LOCAL": true,
+    "COOKIECLOUD_AUTH_HEADER": null
+   },
+   "files": {
+    "contractuser.json": "{\"encrypted\": \"AAAA\"}"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": []
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"encrypted\":\"AAAA\"}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"AAAA\"}"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "7b2270617373776f7264223a2022636f6e74726163742d70617373227d"
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "null"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": \"AAAA\"}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "文件：没有密文",
+   "config": {
+    "COOKIECLOUD_ENABLE_LOCAL": true,
+    "COOKIECLOUD_AUTH_HEADER": null
+   },
+   "files": {
+    "contractuser.json": "{}"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": []
+     },
+     "response": {
+      "status": 500,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"未知错误\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{}"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "7b2270617373776f7264223a2022636f6e74726163742d70617373227d"
+     },
+     "response": {
+      "status": 500,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"未知错误\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "文件：密文不是字符串",
+   "config": {
+    "COOKIECLOUD_ENABLE_LOCAL": true,
+    "COOKIECLOUD_AUTH_HEADER": null
+   },
+   "files": {
+    "contractuser.json": "{\"encrypted\": 5}"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": []
+     },
+     "response": {
+      "status": 500,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"未知错误\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": 5}"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "7b2270617373776f7264223a2022636f6e74726163742d70617373227d"
+     },
+     "response": {
+      "status": 500,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"未知错误\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{\"encrypted\": 5}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "文件：内容是列表",
+   "config": {
+    "COOKIECLOUD_ENABLE_LOCAL": true,
+    "COOKIECLOUD_AUTH_HEADER": null
+   },
+   "files": {
+    "contractuser.json": "[]"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": []
+     },
+     "response": {
+      "status": 500,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"未知错误\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "[]"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "7b2270617373776f7264223a2022636f6e74726163742d70617373227d"
+     },
+     "response": {
+      "status": 500,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"未知错误\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "[]"
+     }
+    }
+   ]
+  },
+  {
+   "name": "文件：坏 JSON",
+   "config": {
+    "COOKIECLOUD_ENABLE_LOCAL": true,
+    "COOKIECLOUD_AUTH_HEADER": null
+   },
+   "files": {
+    "contractuser.json": "{"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": []
+     },
+     "response": {
+      "status": 500,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"未知错误\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "7b2270617373776f7264223a2022636f6e74726163742d70617373227d"
+     },
+     "response": {
+      "status": 500,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"未知错误\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": "{"
+     }
+    }
+   ]
+  },
+  {
+   "name": "文件：空文件",
+   "config": {
+    "COOKIECLOUD_ENABLE_LOCAL": true,
+    "COOKIECLOUD_AUTH_HEADER": null
+   },
+   "files": {
+    "contractuser.json": ""
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": []
+     },
+     "response": {
+      "status": 500,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"未知错误\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": ""
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/cookiecloud/get/contractuser",
+      "headers": [
+       [
+        "content-type",
+        "application/json"
+       ]
+      ],
+      "body_hex": "7b2270617373776f7264223a2022636f6e74726163742d70617373227d"
+     },
+     "response": {
+      "status": 500,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"未知错误\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {
+      "contractuser.json": ""
+     }
+    }
+   ]
+  },
+  {
+   "name": "启动同步任务",
+   "config": {
+    "COOKIECLOUD_ENABLE_LOCAL": true,
+    "COOKIECLOUD_AUTH_HEADER": null
+   },
+   "files": {},
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "path": "/api/v1/site/cookiecloud",
+      "headers": [],
+      "user": "admin"
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":true,\"message\":\"CookieCloud同步任务已启动！\",\"data\":null}"
+     },
+     "starts": [
+      {
+       "job": "cookiecloud",
+       "args": [],
+       "kwargs": {}
+      }
+     ],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/api/v1/site/cookiecloud",
+      "headers": [],
+      "user": "manager"
+     },
+     "response": {
+      "status": 403,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"用户权限不足\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/api/v1/site/cookiecloud",
+      "headers": [],
+      "user": "viewer"
+     },
+     "response": {
+      "status": 403,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"用户权限不足\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/api/v1/site/cookiecloud",
+      "headers": [],
+      "user": "admin"
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":true,\"message\":\"CookieCloud同步任务已启动！\",\"data\":null}"
+     },
+     "starts": [
+      {
+       "job": "cookiecloud",
+       "args": [],
+       "kwargs": {}
+      }
+     ],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/api/v1/site/cookiecloud",
+      "headers": [],
+      "user": "manager"
+     },
+     "response": {
+      "status": 403,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"用户权限不足\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/api/v1/site/cookiecloud",
+      "headers": [],
+      "user": "viewer"
+     },
+     "response": {
+      "status": 403,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"用户权限不足\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/api/v1/site/reset",
+      "headers": [],
+      "user": "admin"
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":true,\"message\":\"站点已重置！\",\"data\":null}"
+     },
+     "starts": [
+      {
+       "job": "cookiecloud",
+       "args": [],
+       "kwargs": {
+        "manual": true
+       }
+      }
+     ],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/api/v1/site/reset",
+      "headers": [],
+      "user": "admin"
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":true,\"message\":\"站点已重置！\",\"data\":null}"
+     },
+     "starts": [
+      {
+       "job": "cookiecloud",
+       "args": [],
+       "kwargs": {
+        "manual": true
+       }
+      }
+     ],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/api/v1/system/runscheduler?jobid=cookiecloud",
+      "headers": [],
+      "user": "admin"
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":true,\"message\":\"\",\"data\":null}"
+     },
+     "starts": [
+      {
+       "job": "cookiecloud",
+       "args": [],
+       "kwargs": {
+        "manual": true
+       }
+      }
+     ],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/api/v1/system/runscheduler?jobid=other",
+      "headers": [],
+      "user": "admin"
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":true,\"message\":\"\",\"data\":null}"
+     },
+     "starts": [
+      {
+       "job": "other",
+       "args": [],
+       "kwargs": {}
+      }
+     ],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/api/v1/system/runscheduler?jobid=",
+      "headers": [],
+      "user": "admin"
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":false,\"message\":\"命令不能为空！\",\"data\":null}"
+     },
+     "starts": [],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/api/v1/system/runscheduler2?jobid=cookiecloud",
+      "headers": [],
+      "user": "token"
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":true,\"message\":\"\",\"data\":null}"
+     },
+     "starts": [
+      {
+       "job": "cookiecloud",
+       "args": [],
+       "kwargs": {
+        "manual": true
+       }
+      }
+     ],
+     "files": {}
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/api/v1/system/runscheduler2?jobid=other",
+      "headers": [],
+      "user": "token"
+     },
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "text": "{\"success\":true,\"message\":\"\",\"data\":null}"
+     },
+     "starts": [
+      {
+       "job": "other",
+       "args": [],
+       "kwargs": {}
+      }
+     ],
+     "files": {}
+    }
+   ]
+  }
+ ]
+}

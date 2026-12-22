@@ -191,6 +191,11 @@ async fn ping() -> Response {
     response::ok(Value::Null)
 }
 
+/// 手动触发 `cookiecloud` 任务的参数。
+pub(crate) fn manual_kwargs() -> Map<String, Value> {
+    std::iter::once(("manual".to_owned(), Value::Bool(true))).collect()
+}
+
 /// `GET /system/runscheduler`（管理员）与 `/system/runscheduler2`（`API_TOKEN`）：按任务 ID 启动已登记的定时服务。
 ///
 /// 与 Python `Scheduler.start` 相同：同步任务（如 `transfer`）执行完毕后返回，异步任务提交后返回；任务不存在或
@@ -204,7 +209,9 @@ async fn run_scheduler(
         return Ok(response::fail("命令不能为空！"));
     }
     if let Some(scheduler) = state.scheduler() {
-        scheduler.start(jobid, None).await;
+        // Python 对 `cookiecloud` 带上 `manual=True`，完成后发送系统消息。
+        let kwargs = (jobid == "cookiecloud").then(manual_kwargs);
+        scheduler.start(jobid, kwargs).await;
     }
     Ok(response::ok(Value::Null))
 }

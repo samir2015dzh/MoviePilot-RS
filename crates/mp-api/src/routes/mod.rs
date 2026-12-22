@@ -11,6 +11,7 @@ pub mod media;
 pub mod mfa;
 pub mod placeholder;
 pub mod rule;
+pub mod servcookie;
 pub mod settings;
 pub mod site;
 pub mod storage;
@@ -51,6 +52,7 @@ pub fn all() -> Vec<Route> {
         download::routes(),
         download_submit::routes(),
         site::routes(),
+        servcookie::routes(),
         placeholder::routes(),
     ]
     .into_iter()
