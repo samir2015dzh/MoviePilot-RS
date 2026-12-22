@@ -1,0 +1,90 @@
+//! 订阅用例在接口层的装配（工单 #72）。
+
+use std::sync::Arc;
+
+use mp_auth::service::AuthService;
+use mp_runtime::clock::{Clock, SystemClock};
+use mp_subscribe::SubscriptionService;
+use mp_subscribe::lookup::{IdentityProjector, NoProjection};
+use mp_subscribe::query::SubscriptionQuery;
+use mp_subscribe::service::PublishEvent;
+use mp_subscribe::view::{ExecutionStatusSource, NoExecutionStatus};
+use serde_json::Value;
+
+use crate::AppState;
+use crate::response::ApiError;
+
+/// 订阅接口的可替换依赖。
+#[derive(Clone)]
+pub struct SubscriptionRuntime {
+    /// 时刻来源。
+    pub clock: Arc<dyn Clock>,
+    /// 跨来源身份投影；识别链接上（#79）前没有投影，只按原生身份与标题查找。
+    pub projector: Arc<dyn IdentityProjector>,
+    /// 当前执行状态；搜索队列接上（#75）前没有执行记录。
+    pub execution: Arc<dyn ExecutionStatusSource>,
+    /// 提交后的事件发布；为 `None` 时发往事件总线。
+    pub publish: Option<PublishEvent>,
+}
+
+impl std::fmt::Debug for SubscriptionRuntime {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SubscriptionRuntime")
+            .finish_non_exhaustive()
+    }
+}
+
+impl Default for SubscriptionRuntime {
+    fn default() -> Self {
+        Self {
+            clock: Arc::new(SystemClock),
+            projector: Arc::new(NoProjection),
+            execution: Arc::new(NoExecutionStatus),
+            publish: None,
+        }
+    }
+}
+
+impl AppState {
+    /// 注入订阅接口的依赖（只生效一次）。
+    pub fn set_subscriptions(&self, runtime: SubscriptionRuntime) {
+        let _ = self.subscriptions.set(runtime);
+    }
+
+    /// 订阅接口的依赖；未注入时为系统时钟，没有身份投影与执行状态。
+    #[must_use]
+    pub fn subscriptions(&self) -> SubscriptionRuntime {
+        self.subscriptions
+            .get_or_init(SubscriptionRuntime::default)
+            .clone()
+    }
+
+    /// 一次请求的订阅查询。
+    pub(crate) fn subscription_query(&self, service: &Arc<AuthService>) -> SubscriptionQuery {
+        SubscriptionQuery::new(service.pool().clone(), self.subscriptions().projector)
+    }
+
+    /// 订阅写命令：提交后的事件发往事件总线，分类引用按活动策略解析。
+    pub(crate) async fn subscription_service(
+        &self,
+        service: &Arc<AuthService>,
+    ) -> Result<SubscriptionService, ApiError> {
+        let classification = self.classification(service).await?;
+        let runtime = self.subscriptions();
+        let publish = runtime.publish.unwrap_or_else(|| {
+            let bus = self.event_bus().cloned();
+            Arc::new(move |kind, payload| {
+                if let Some(bus) = &bus {
+                    bus.post(kind, Some(Value::Object(payload.clone())), None);
+                }
+                Ok(())
+            })
+        });
+        Ok(SubscriptionService::new(
+            service.pool().clone(),
+            runtime.clock,
+            publish,
+            Arc::new(move || classification.runtime.active().ok()),
+        ))
+    }
+}

@@ -62,7 +62,8 @@
 //! | `GET /transfer/ai-queue`、`POST /transfer/ai-queue/{history_id}/{claim,resolve}` | 管理 | 整理失败 AI 队列（#48，见 [`routes::transfer_ai_queue`]），经 `mp-transfer-followup` |
 //! | `/torrent/cache*` 5 个接口 | 超管 | 种子缓存的查看、删除、清理、刷新与重新识别（#69，见 [`routes::torrent`]），经 [`AppState::torrents_chain`] 的 `mp-rss` |
 //! | `/cookiecloud/` 5 个操作（不带 `{API_V1_STR}` 前缀） | 本地服务已启用 | 浏览器扩展用的 `CookieCloud` 兼容服务（#66，见 [`routes::servcookie`]），响应不包装 |
-//! | 插件、订阅、站点与整理队列 | 见 [`routes::placeholder`] | 子系统未移植，返回“未配置”时的空结果 |
+//! | `/subscribe/` 下 13 个接口 | 用户 / API 令牌（`/subscribe/list`） | 订阅与订阅历史的查询、修改、状态、重置与删除（#72，见 [`routes::subscribe`]），经 `mp-subscribe` |
+//! | 插件 | 见 [`routes::placeholder`] | 子系统未移植，返回“未配置”时的空结果 |
 //!
 //! 写接口有 `/storage` 下的存储实例、存储管理与文件管理（#41）、分类策略的发布与回滚（#43）和 `/history` 的删除、
 //! 清空、清理确认、恢复与登记（#45）、AI 队列的认领与回写（#48）；系统配置
@@ -136,6 +137,7 @@ pub mod response;
 pub mod routes;
 mod site_notifier;
 pub mod store;
+pub mod subscriptions;
 pub mod sysinfo;
 mod torrents;
 pub mod transfer_flow;
@@ -242,6 +244,8 @@ pub struct AppState {
     site_login: PortSlot<dyn mp_site_access::SiteLogin>,
     /// RSS 地址恢复与种子缓存的共用状态
     rss: mp_rss::RssRuntime,
+    /// 订阅接口的时钟、身份投影与执行状态
+    subscriptions: Arc<OnceLock<subscriptions::SubscriptionRuntime>>,
     api_prefix: Arc<str>,
     proxies: Arc<proxy::TrustedHosts>,
 }
@@ -274,6 +278,7 @@ impl AppState {
             site_browser: PortSlot::empty(),
             site_login: PortSlot::empty(),
             rss: mp_rss::RssRuntime::default(),
+            subscriptions: Arc::new(OnceLock::new()),
             api_prefix: Arc::from(api_prefix.trim_end_matches('/')),
             proxies: Arc::new(proxy::TrustedHosts::from_env()),
         }
@@ -683,8 +688,19 @@ pub fn router(state: AppState) -> Router {
     let mut app = Router::new()
         .route("/health/live", get(liveness))
         .route("/health/ready", get(readiness));
+    // axum 要求形状相同的路径用同一组参数名（如 `/subscribe/history/{mtype}` 与 `…/{history_id}`），
+    // 统一按首个登记的写法挂载；处理函数按位置取路径参数，不受名称影响。
+    let mut mounted: Vec<String> = Vec::new();
     for registry::Route { spec, handler } in routes::all() {
-        let path = spec.full_path(&prefix);
+        let declared = spec.full_path(&prefix);
+        let path = mounted
+            .iter()
+            .find(|path| registry::same_shape(path, &declared))
+            .cloned()
+            .unwrap_or_else(|| declared.clone());
+        if path == declared {
+            mounted.push(declared);
+        }
         let layer = axum::middleware::from_fn_with_state(
             (state.clone(), Arc::new(spec)),
             registry::guard_layer,

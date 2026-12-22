@@ -57,14 +57,14 @@ pub fn routes() -> Vec<Route> {
 // ---------------------------------------------------------------------------
 
 /// 带位置前缀的字段校验。
-struct Fields<'a> {
-    object: &'a Map<String, Value>,
-    location: Vec<Value>,
-    issues: &'a mut Vec<ValidationIssue>,
+pub(crate) struct Fields<'a> {
+    pub(crate) object: &'a Map<String, Value>,
+    pub(crate) location: Vec<Value>,
+    pub(crate) issues: &'a mut Vec<ValidationIssue>,
 }
 
 impl Fields<'_> {
-    fn issue(&mut self, field: &str, message: impl Into<String>, kind: &'static str) {
+    pub(crate) fn issue(&mut self, field: &str, message: impl Into<String>, kind: &'static str) {
         let mut location = self.location.clone();
         location.push(json!(field));
         self.issues.push(ValidationIssue {
@@ -75,7 +75,7 @@ impl Fields<'_> {
     }
 
     /// `Optional[str]`。
-    fn text(&mut self, field: &str) -> Value {
+    pub(crate) fn text(&mut self, field: &str) -> Value {
         match self.object.get(field) {
             None | Some(Value::Null) => Value::Null,
             Some(value @ Value::String(_)) => value.clone(),
@@ -87,7 +87,7 @@ impl Fields<'_> {
     }
 
     /// `Optional[int] = default`。
-    fn int(&mut self, field: &str, default: Value) -> Value {
+    pub(crate) fn int(&mut self, field: &str, default: Value) -> Value {
         match self.object.get(field) {
             None => default,
             Some(Value::Null) => Value::Null,
@@ -103,7 +103,7 @@ impl Fields<'_> {
     }
 
     /// `Optional[float] = default`。
-    fn float(&mut self, field: &str, default: Value) -> Value {
+    pub(crate) fn float(&mut self, field: &str, default: Value) -> Value {
         match self.object.get(field) {
             None => default,
             Some(value) => match lax_float(value) {
@@ -118,7 +118,7 @@ impl Fields<'_> {
     }
 
     /// `Optional[bool] = default`。
-    fn boolean(&mut self, field: &str, default: Value) -> Value {
+    pub(crate) fn boolean(&mut self, field: &str, default: Value) -> Value {
         match self.object.get(field) {
             None => default,
             Some(Value::Null) => Value::Null,
@@ -141,7 +141,7 @@ impl Fields<'_> {
     }
 
     /// `Optional[list[str]] = []`。
-    fn str_list(&mut self, field: &str) -> Value {
+    pub(crate) fn str_list(&mut self, field: &str) -> Value {
         match self.object.get(field) {
             None => json!([]),
             Some(Value::Null) => Value::Null,
@@ -173,7 +173,7 @@ impl Fields<'_> {
     }
 
     /// `Optional[MediaSource]`。
-    fn media_source(&mut self, field: &str, value: Option<&Value>) -> Value {
+    pub(crate) fn media_source(&mut self, field: &str, value: Option<&Value>) -> Value {
         match value {
             None | Some(Value::Null) => Value::Null,
             Some(value) => {
@@ -193,7 +193,7 @@ impl Fields<'_> {
 }
 
 /// `_normalize_legacy_media_source`：旧数据的 `source` 键迁移为 `media_source`。
-fn legacy_media_source(object: &Map<String, Value>) -> Option<&Value> {
+pub(crate) fn legacy_media_source(object: &Map<String, Value>) -> Option<&Value> {
     if let Some(value) = object.get("media_source") {
         return Some(value);
     }
@@ -211,7 +211,7 @@ fn legacy_media_source(object: &Map<String, Value>) -> Option<&Value> {
 }
 
 /// `OptionalMediaIdentityMixin` 的后置校验：显式提供的来源与编号必须成对、非空且不为 0；返回规范化编号。
-fn validate_identity(
+pub(crate) fn validate_identity(
     object: &Map<String, Value>,
     source: &Value,
     media_id: &Value,

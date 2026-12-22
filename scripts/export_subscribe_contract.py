@@ -442,6 +442,178 @@ def repository_scenarios() -> list[dict[str, Any]]:
     ]
 
 
+PRINCIPALS = {name: {"id": i, "name": name, "is_superuser": name == ADMIN, "permissions": {}}
+              for i, name in enumerate((ADMIN, USER, OTHER), 1)}
+
+
+def _status(state: str, phase: str, **cols: Any) -> dict[str, Any]:
+    return {"state": state, "phase": phase, "updated_at": "2026-12-10T07:59:00.000+00:00", "source": None, "batch_id": None,
+            "task_id": None, "current_site_id": None, "next_run_at": None, "error": None, "can_cancel": False,
+            "submitted_count": 0, **cols}
+
+
+EXECUTION_STATUSES = {
+    "1": _status("running", "searching", source="manual", batch_id="b1", task_id="t1", current_site_id=3, can_cancel=True),
+    "3": _status("waiting", "queued", next_run_at="2026-12-10T09:00:00.000+00:00", error="站点繁忙", submitted_count=2),
+}
+
+
+def req(method: str, path: str, user: str = ADMIN, **extra: Any) -> dict[str, Any]:
+    return {"method": method, "path": "/subscribe" + path, "user": user, **extra}
+
+
+def edit(body: Any, user: str = ADMIN) -> dict[str, Any]:
+    return req("PUT", "/", user, body=body)
+
+
+def media(mid: str, user: str = ADMIN, method: str = "GET", source: str | None = "themoviedb", **query: str) -> dict[str, Any]:
+    return req(method, f"/media/{mid}", user, query={**({"media_source": source} if source else {}), **query})
+
+
+#: 请求体形状错误（全部 422，或只作归一后成功）
+INVALID_BODIES = [
+    {}, None, [], "x", {"id": None}, {"id": "x"}, {"id": 1.5}, {"id": [1]}, {"id": "1", "name": 5}, {"id": 1, "vote": "x"},
+    {"id": 1, "vote": [1]}, {"id": 1, "sites": "1"}, {"id": 1, "sites": [1, "x", None]}, {"id": 1, "filter_groups": [1, "a"]},
+    {"id": 1, "episode_priority": [1]}, {"id": 1, "episode_priority": {"1": "x", "2": None}}, {"id": 1, "search_interval": 0},
+    {"id": 1, "search_interval": 8761}, {"id": 1, "search_interval": "x"}, {"id": 1, "note": [1, "x"]}, {"id": 1, "note": {"a": 1}},
+    {"id": 1, "media_source": "themoviedb"}, {"id": 1, "media_id": "5"}, {"id": 1, "media_source": "Bad Source", "media_id": "5"},
+    {"id": 1, "media_source": "themoviedb", "media_id": 5}, {"id": 1, "media_source": "themoviedb", "media_id": " 0 "},
+    {"id": 1, "media_source": "themoviedb", "media_id": "  "}, {"id": 1, "media_source": None, "media_id": "5"},
+    {"id": 1, "media_source": "", "media_id": "5"}, {"id": 1, "source": "douban"}, {"id": 1, "source": "douban", "media_id": "0"},
+    {"id": 1, "source": "bad source", "media_id": "5"}, {"id": 1, "execution_status": 1}, {"id": 1, "execution_status": {}},
+    {"id": 1, "execution_status": {"state": 1, "phase": "p", "updated_at": "u", "source": 2, "current_site_id": "x",
+                                   "can_cancel": None, "submitted_count": None}},
+    {"id": 1, "execution_status": {"state": "s", "phase": "p", "updated_at": "u", "can_cancel": "x", "submitted_count": 1.5}},
+    {"id": 1, "name": 1, "season": "x", "total_episode": "y", "username": 3},
+]
+
+
+def api_scenarios() -> list[dict[str, Any]]:
+    broken = [subscribe(1, "坏周期", TV, "themoviedb", "100", "admin", search_interval=0)]
+    twin = [*SUBSCRIBES, subscribe(8, "剧甲", TV, "themoviedb", "100", "other", season=4, identity_key=None)]
+    return [
+        {"name": "list", "seed": seed(), "requests": [
+            *(req("GET", "/", u) for u in (ADMIN, USER, OTHER)),
+            *(req("GET", "/", ADMIN, query=q) for q in (
+                {"page": "1"}, {"page": "2", "count": "3"}, {"count": "2"}, {"page": "9", "count": "3"}, {"page": "0"}, {"count": "0"},
+                {"page": "x", "count": "201"})),
+            req("GET", "/", USER, query={"page": "2", "count": "2"}),
+            req("GET", "/list", OTHER), req("GET", "/list", OTHER, query={"page": "2", "count": "4"}),
+            req("GET", "/list", OTHER, query={"count": "x"}),
+            *(req("GET", f"/user/{name}", u) for name, u in (
+                ("user", ADMIN), ("user", USER), ("admin", USER), ("nobody", ADMIN), ("other", OTHER))),
+            req("GET", "/user/user", ADMIN, query={"page": "1", "count": "2"}),
+            req("GET", "/user/admin", USER, query={"page": "2", "count": "2"}), req("GET", "/user/user", USER, query={"page": "0"}),
+        ]},
+        {"name": "list_empty", "seed": [], "requests": [req("GET", "/"), req("GET", "/list"), req("GET", "/history/电影")]},
+        {"name": "list_broken_row", "seed": seed(broken, [], []), "requests": [req("GET", "/"), req("GET", "/1"), req("GET", "/1", USER)]},
+        {"name": "detail", "seed": seed(), "requests": [
+            *(req("GET", f"/{sid}", u) for u in (ADMIN, USER) for sid in range(1, 8)),
+            *(req("GET", f"/{sid}") for sid in ("0", "99", "-1", "abc", "1.5", "1.0", "%201%20")),
+        ]},
+        {"name": "history", "seed": seed(), "requests": [
+            *(req("GET", f"/history/{t}", u) for t in ("电视剧", "电影", "未知") for u in (ADMIN, USER, OTHER)),
+            *(req("GET", "/history/电视剧", ADMIN, query=q) for q in (
+                {"page": "1", "count": "2"}, {"page": "2", "count": "2"}, {"page": "9"}, {"count": "500"}, {"page": "0", "count": "0"},
+                {"page": "x"})),
+            *(req("DELETE", f"/history/{h}", u) for h, u in (
+                ("99", ADMIN), ("2", USER), ("4", USER), ("1", USER), ("1", USER), ("2", ADMIN), ("4", ADMIN), ("x", ADMIN), ("0", ADMIN))),
+            req("GET", "/history/电视剧"),
+        ]},
+        {"name": "media_native", "seed": seed(), "requests": [
+            *(media("100", u) for u in (ADMIN, USER, OTHER)), media("100", season="2"), media("100", USER, season="1"),
+            media("100", mtype="电影"), media("100", mtype="电视剧", season="1"), media("300", USER, source="bangumi", episode_group="组一"),
+            media("300", USER, source="bangumi", episode_group="组二"), media("300", USER, source="bangumi", episode_group=""),
+            media("100", title="剧甲 S02E03"), media("100", title="剧甲 S02E03", season="1"), media("100", title=""),
+            media("700", USER), media("700", ADMIN), media("0"), media("%20100%20"), media("100", source=None), media("100", source="tmdb"),
+            media("100", source="bad source"), media("100", season="x", mtype="剧"), media("100", mtype="tv"), media("999"),
+        ]},
+        {"name": "media_projected", "seed": seed(), "requests": [
+            media("5", source="anilist", mtype="电视剧"), media("5", source="anilist", mtype="电视剧", season="2"),
+            media("5", USER, source="anilist", mtype="电视剧"), media("5", source="anilist"),
+            media("201", ADMIN, mtype="电影"), media("300", mtype="电视剧"), media("300", USER, mtype="电视剧"),
+            media("300", USER, mtype="电视剧", episode_group="组一"), media("300", USER, mtype="电视剧", episode_group="组二"),
+            media("tt9", source="imdb", mtype="电视剧"), media("tt9", source="imdb", mtype="未知"),
+            media("bad", source="imdb", mtype="电视剧", title="剧甲", year="2024"),
+        ]},
+        {"name": "media_title", "seed": seed(), "requests": [
+            media("1", mtype="电视剧", title="剧甲"), media("1", USER, mtype="电视剧", title="剧甲", year="2024"),
+            media("1", USER, mtype="电视剧", title="剧甲", year="2025"), media("1", mtype="电视剧", title="剧甲 S02", year="2024"),
+            media("1", USER, mtype="电视剧", title="剧甲", episode_group="组一"), media("1", mtype="电影", title="影乙"),
+            media("1", USER, mtype="电影", title="影乙", year="2024"), media("1", mtype="电影", title="影乙", year="1999"),
+            media("1", title="剧甲"), media("1", OTHER, mtype="电视剧", title="剧甲"), media("1", mtype="电视剧", title="没有"),
+        ]},
+        {"name": "update_invalid", "seed": seed(), "requests": [
+            *(edit(body) for body in INVALID_BODIES), req("PUT", "/"), req("PUT", "/", raw="{bad"), req("PUT", "/", raw=""),
+        ]},
+        {"name": "update_access", "seed": seed(), "requests": [
+            edit({"id": 99, "name": "x"}), edit({"id": 0, "name": "x"}), edit({"name": "x"}), edit({"id": 1, "name": "x"}, USER),
+            edit({"id": 5, "name": "x"}, USER), edit({"id": 2, "name": "改名", "username": "admin"}, USER),
+            edit({"id": 2, "username": "admin"}), edit({"id": 7, "keyword": "k"}, USER), edit({"id": 1, "type": "坏"}, USER),
+        ]},
+        {"name": "update_fields", "seed": seed(), "requests": [
+            edit({"id": 1}), edit({"id": 1, "name": "  "}), edit({"id": 1, "name": ""}), edit({"id": 1, "name": None}),
+            edit({"id": 1, "name": " 新名 "}), edit({"id": 1, "type": "movie"}), edit({"id": 1, "type": " TV "}),
+            edit({"id": 1, "type": ""}), edit({"id": 1, "type": "  "}), edit({"id": 1, "type": None}),
+            edit({"id": 1, "type": " 动画 "}), edit({"id": 1, "type": "未知"}), edit({"id": 1, "type": "动画", "media_source": None, "media_id": None}),
+            edit({"id": 1, "keyword": "", "filter": "", "quality": "", "resolution": "", "effect": "", "include": "a", "exclude": "",
+                  "custom_words": "", "save_path": "", "episode_group": "", "downloader": "", "poster": "", "year": ""}),
+            edit({"id": 1, "sites": ["3", 4.0, True], "filter_groups": ["组"], "episode_priority": {"1": "90"}, "vote": "8.5",
+                  "best_version": True, "search_interval": "24", "season": "3"}),
+            edit({"id": 1, "sites": None, "filter_groups": None, "episode_priority": None, "vote": None, "best_version": None}),
+            edit({"id": 1, "sites": []}), edit({"id": 1, "note": "[5, 6]"}), edit({"id": 1, "note": "坏"}), edit({"id": 1, "note": None}),
+            edit({"id": 1, "lack_episode": 2, "state": "S", "date": "2020-01-01 00:00:00", "last_update": "x", "last_search": "x",
+                  "completed_episode": 9, "current_priority": 50, "activity_key": "k", "identity_key": "i", "manual_total_episode": 1,
+                  "execution_status": _status("s", "p"), "unknown": 1}),
+            edit({"id": "2", "best_version": 0}), edit({"id": 3, "vote": 9, "description": "说明"}, USER),
+        ]},
+        {"name": "update_total", "seed": seed(), "requests": [
+            edit({"id": 1, "total_episode": 12}), edit({"id": 1, "total_episode": 15}), edit({"id": 1, "total_episode": 15}),
+            edit({"id": 1, "total_episode": 10}), edit({"id": 1, "total_episode": 0}), edit({"id": 1, "total_episode": None}),
+            edit({"id": 2, "total_episode": 14, "lack_episode": 1}), edit({"id": 3, "total_episode": 3}),
+            edit({"id": 6, "total_episode": 20, "start_episode": 5}), edit({"id": 4, "total_episode": None}),
+        ]},
+        {"name": "update_identity", "seed": seed(twin), "requests": [
+            edit({"id": 1, "media_source": "themoviedb", "media_id": " 555 "}), edit({"id": 1, "source": "douban", "media_id": "556"}),
+            edit({"id": 1, "media_source": "plugin.demo", "media_id": "a"}), edit({"id": 1, "media_source": "", "media_id": ""}),
+            edit({"id": 2, "media_source": None, "media_id": None}), edit({"id": 4, "media_source": "douban", "media_id": "200"}),
+            edit({"id": 8, "season": 4}), edit({"id": 6, "media_source": "themoviedb", "media_id": "100", "season": 4, "episode_group": ""}),
+            edit({"id": 6, "episode_group": "组二"}), edit({"id": 8, "media_source": "bangumi", "media_id": "300", "season": 1,
+                                                           "episode_group": "组二"}, OTHER),
+            edit({"id": 2, "media_source": "themoviedb", "media_id": "100", "season": 4, "episode_group": "组二", "name": "冲突"}, USER),
+        ]},
+        {"name": "update_category", "seed": seed(), "requests": [
+            edit({"id": 1, "media_category_id": "tv.anime"}), edit({"id": 1, "media_category": "动漫/日番", "media_category_id": ""}),
+            edit({"id": 1, "media_category": "动漫/日番", "media_category_id": None}), edit({"id": 1, "media_category": "", "media_category_id": ""}),
+            edit({"id": 1, "media_category": "自定/目录"}), edit({"id": 1, "media_category_id": "movie.cn"}),
+            edit({"id": 1, "media_category_id": "none"}), edit({"id": 1, "media_category": "../x"}), edit({"id": 1, "media_category": None}),
+            edit({"id": 1, "media_category_id": "tv.anime", "media_category": "动漫/日番", "type": "movie"}),
+        ]},
+        {"name": "status", "seed": seed(), "requests": [
+            *(req("PUT", f"/status/{sid}", u, query={"state": state}) for sid, u, state in (
+                ("1", ADMIN, "P"), ("1", ADMIN, "P"), ("1", ADMIN, "S"), ("1", ADMIN, "R"), ("1", ADMIN, "N"), ("1", ADMIN, ""),
+                ("1", ADMIN, "r"), ("1", USER, "S"), ("2", USER, "R"), ("5", USER, "S"), ("99", ADMIN, "S"), ("99", ADMIN, "X"),
+                ("x", ADMIN, "S"), ("0", ADMIN, "S"))),
+            req("PUT", "/status/1"), req("PUT", "/status/x"),
+        ]},
+        {"name": "reset", "seed": seed(), "requests": [
+            req("POST", "/reset/2", USER), req("GET", "/reset/2", ADMIN), req("GET", "/reset/1", USER), req("POST", "/reset/99"),
+            req("POST", "/reset/3", ADMIN), req("POST", "/reset/x"), req("GET", "/reset/0"), req("POST", "/reset/5"),
+        ]},
+        {"name": "delete", "seed": seed(), "requests": [
+            *(req("DELETE", f"/{sid}", u) for sid, u in (
+                ("99", ADMIN), ("0", ADMIN), ("x", ADMIN), ("1", USER), ("5", USER), ("2", USER), ("2", USER), ("1", ADMIN), ("5", ADMIN))),
+            req("GET", "/"),
+        ]},
+        {"name": "delete_media", "seed": seed(twin), "requests": [
+            media("100", OTHER, "DELETE", season="1"), media("100", USER, "DELETE", season="2"), media("999", ADMIN, "DELETE"),
+            media("0", ADMIN, "DELETE"), media("100", ADMIN, "DELETE", source=None), media("100", ADMIN, "DELETE", source="x y", season="z"),
+            media("100", ADMIN, "DELETE"), media("200", OTHER, "DELETE", source="douban"), media("300", USER, "DELETE", source="bangumi"),
+            req("GET", "/"),
+        ]},
+    ]
+
+
 PROJECTIONS = {
     "bangumi:300": {"id": 300}, "douban:200": {"id": 201, "season": None}, "anilist:5": {"id": "100"},
     "anilist:6": {"id": 300, "season": 4}, "imdb:tt9": None,
@@ -1044,6 +1216,83 @@ def _window(args: dict[str, Any], *names: str) -> dict[str, Any]:
     return {k: args[k] for k in ("page", "count", *names) if k in args}
 
 
+# ---------------------------------------------------------------------------
+# 子进程：接口
+# ---------------------------------------------------------------------------
+def child_api(payload_: dict[str, Any]) -> dict[str, Any]:  # noqa: PLR0915
+    _setup(payload_["python_repo"])
+    from types import SimpleNamespace  # noqa: PLC0415
+
+    from fastapi import FastAPI, HTTPException, Request  # noqa: PLC0415
+    from fastapi.exceptions import RequestValidationError  # noqa: PLC0415
+    from fastapi.testclient import TestClient  # noqa: PLC0415
+
+    from app import factory as app_factory  # noqa: PLC0415
+    from app.adapters.web.security import access  # noqa: PLC0415
+    from app.api.dependencies import auth as auth_deps  # noqa: PLC0415
+    from app.api.dependencies import subscription as deps  # noqa: PLC0415
+    from app.api.endpoints import subscribe as endpoint  # noqa: PLC0415
+    from app.api.response import ResponseAPIRoute  # noqa: PLC0415
+
+    rt = Runtime(payload_["db_url"])
+
+    def per_request(factory: Any) -> Any:
+        async def dependency():  # type: ignore[no-untyped-def]  # noqa: ANN202
+            async with rt.afactory() as session:
+                yield factory(session)
+        return dependency
+
+    def principal(request):  # type: ignore[no-untyped-def]  # noqa: ANN001, ANN202
+        data = PRINCIPALS[request.headers["x-contract-user"]]
+        return SimpleNamespace(is_active=True, notification_identity=data["name"], **data)
+
+    principal.__annotations__ = {"request": Request}
+
+    class Statuses:
+        async def for_subscriptions(self, ids: tuple[int, ...]) -> dict[int, Any]:
+            return {i: EXECUTION_STATUSES[str(i)] for i in ids if str(i) in EXECUTION_STATUSES}
+
+    app = FastAPI()
+    app.add_exception_handler(HTTPException, app_factory.localized_http_exception_handler)
+    app.add_exception_handler(RequestValidationError, app_factory.localized_validation_exception_handler)
+    app.add_exception_handler(Exception, app_factory.localized_unhandled_exception_handler)
+    app.router.route_class = ResponseAPIRoute
+    app.include_router(endpoint.router, prefix="/api/v1/subscribe")
+    app.dependency_overrides.update({
+        auth_deps.get_current_active_user: principal, auth_deps.get_current_active_user_async: principal,
+        access.verify_apitoken: lambda: "contract", deps.get_subscription_query_service: per_request(rt.queries),
+        deps.get_subscription_mutation_service: per_request(rt.mutation), deps.get_delete_subscribe_command: per_request(rt.deletion),
+        deps.get_delete_subscriptions_by_identity_command: per_request(rt.deletion_by_identity),
+        deps.get_subscription_execution_status_service: Statuses})
+    client = TestClient(app, raise_server_exceptions=False)
+
+    headers_of_interest = ("x-total-count", "x-result-count", "x-page", "x-page-size")
+    scenarios = []
+    for scenario in api_scenarios():
+        _reset(rt.engine, scenario["seed"])
+        exchanges = []
+        for raw in scenario["requests"]:
+            request = _sorted(raw)
+            rt.events = []
+            kwargs: dict[str, Any] = {"headers": {"x-contract-user": request["user"]}}
+            if "raw" in request or "body" in request:
+                content = request["raw"] if "raw" in request else json.dumps(request["body"], ensure_ascii=False)
+                kwargs["content"] = content.encode()
+                kwargs["headers"]["content-type"] = "application/json"
+            if "query" in request:
+                kwargs["params"] = request["query"]
+            response = client.request(request["method"], "/api/v1" + request["path"], **kwargs)
+            exchanges.append({"request": request, "response": {
+                "status": response.status_code,
+                "headers": {h: response.headers[h] for h in headers_of_interest if h in response.headers},
+                "json": response.json()}, "events": rt.events})
+        exchanges, tables = _mask(exchanges, _tables(rt.engine))
+        scenarios.append({"name": scenario["name"], "seed": scenario["seed"], "exchanges": exchanges, "tables": tables})
+    rt.close()
+    return {"principals": PRINCIPALS, "projections": PROJECTIONS, "execution_statuses": EXECUTION_STATUSES, "policy": POLICY,
+            "scenarios": scenarios}
+
+
 QUERY_OPS: dict[str, Any] = {
     "public_list": lambda q, a, _s, _t, _i: q.list_public(**_window(a, "username")),
     "public_count": lambda q, a, _s, _t, _i: q.count_public(a.get("username")),
@@ -1056,7 +1305,7 @@ QUERY_OPS: dict[str, Any] = {
     "public_history_count": lambda q, a, _s, _t, _i: q.count_history(a["mtype"], username=a.get("username")),
 }
 
-CHILDREN = {"rules": child_rules, "repository": child_repository}
+CHILDREN = {"rules": child_rules, "repository": child_repository, "api": child_api}
 
 
 # ---------------------------------------------------------------------------
@@ -1101,7 +1350,11 @@ def main() -> int:
     steps = sum(len(s["steps"]) for s in repository["scenarios"])
     transfer._write(output / "repository.json", {"meta": meta({  # noqa: SLF001
         "scenarios": len(repository["scenarios"]), "steps": steps, "normalization": normalization}), **repository})
-    print(f"rules {len(rules['priority'])} 个快照，repository {steps} 步，已输出到 {output}")
+    api = run("api")
+    exchanges = sum(len(s["exchanges"]) for s in api["scenarios"])
+    transfer._write(output / "api.json", {"meta": meta({  # noqa: SLF001
+        "scenarios": len(api["scenarios"]), "exchanges": exchanges, "normalization": normalization}), **api})
+    print(f"rules {len(rules['priority'])} 个快照，repository {steps} 步，api {exchanges} 个请求，已输出到 {output}")
     return 0
 
 

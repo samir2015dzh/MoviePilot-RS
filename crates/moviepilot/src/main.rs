@@ -174,7 +174,15 @@ fn outbox_handlers(
         Arc::new(mp_download::submission::LogMessenger),
         clock.clone(),
     );
-    download_outbox.register(transfer_outbox.register(HandlerRegistry::new()))
+    // 订阅事件与完成通知（#72）
+    let subscribe_outbox = mp_subscribe::outbox::SubscribeOutboxHandlers::new(
+        Arc::new(OutboxStore::new(db.clone())),
+        mp_download::submission::outbox::bus_handler_ids(bus.clone()),
+        Arc::new(mp_download::submission::LogMessenger),
+        clock.clone(),
+    );
+    let registry = transfer_outbox.register(HandlerRegistry::new());
+    subscribe_outbox.register(download_outbox.register(registry))
 }
 
 /// 组合单个下载提交链并注入接口状态。
