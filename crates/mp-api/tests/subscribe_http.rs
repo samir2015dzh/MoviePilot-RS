@@ -233,6 +233,7 @@ impl Harness {
                 projector: Arc::new(TableProjector(table("projections"))),
                 execution: Some(Arc::new(TableStatuses(table("execution_statuses")))),
                 publish: Some(publish),
+                ..SubscriptionRuntime::default()
             }),
         }
         publish_policy(&state, &service, &contract["policy"]).await;

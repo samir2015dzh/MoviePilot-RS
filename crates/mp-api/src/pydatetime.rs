@@ -227,3 +227,36 @@ fn date_only(bytes: &[u8]) -> Result<DateTime, &'static str> {
         }
     })
 }
+
+#[cfg(test)]
+mod tests {
+    use serde_json::Value;
+
+    use super::*;
+
+    /// 与真实 pydantic 逐条比较：接受与否、错误类型与文案、本地时刻、时区偏移与换算后的 UTC。
+    #[test]
+    fn parsing_matches_pydantic() {
+        let contract: Value = serde_json::from_str(include_str!(
+            "../../../contracts/subscribe_activity/rules.json"
+        ))
+        .unwrap();
+        let text = |value: DateTime| value.strftime("%Y-%m-%dT%H:%M:%S.%6f").to_string();
+        for case in contract["datetimes"].as_array().unwrap() {
+            let parsed = parse(&["query", "since"], case["raw"].as_str().unwrap());
+            if let Some(error) = case.get("error") {
+                let issue = parsed.unwrap_err();
+                assert_eq!(error["type"], issue.error_type, "{case}");
+                assert_eq!(error["msg"], issue.message, "{case}");
+                continue;
+            }
+            let parsed = parsed.unwrap_or_else(|issue| panic!("{case}: {issue:?}"));
+            assert_eq!(case["local"], text(parsed.local), "{case}");
+            assert_eq!(case["offset"].as_i64(), parsed.offset, "{case}");
+            let utc = parsed
+                .utc()
+                .map(|utc| utc.map_or_else(|_| "OverflowError".to_owned(), text));
+            assert_eq!(case["utc"].as_str(), utc.as_deref(), "{case}");
+        }
+    }
+}

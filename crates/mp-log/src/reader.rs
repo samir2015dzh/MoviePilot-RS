@@ -202,9 +202,11 @@ impl ScopedLogReader {
         };
         let mut names = vec![self.name.clone()];
         names.extend(self.backups(&directory)?);
-        names.truncate(COLLECT_LIMIT);
-        let mut files = Vec::with_capacity(names.len());
+        let mut files = Vec::with_capacity(names.len().min(COLLECT_LIMIT));
         for name in names {
+            if files.len() == COLLECT_LIMIT {
+                break;
+            }
             // 列出之后又被滚动或清理掉的文件直接跳过。
             if let Some(mut file) = open_file(&directory, &name)? {
                 let mut content = Vec::new();
