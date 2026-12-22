@@ -1,0 +1,1686 @@
+{
+ "exchanges": [
+  {
+   "calls": [],
+   "content_type": "text/plain",
+   "headers": {},
+   "request": {
+    "config": [
+     {
+      "config": {
+       "WECHAT_CORPID": "ww01",
+       "WECHAT_ENCODING_AESKEY": "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG",
+       "WECHAT_TOKEN": "tok"
+      },
+      "enabled": true,
+      "name": "微信",
+      "switchs": [],
+      "type": "wechat"
+     }
+    ],
+    "method": "GET",
+    "name": "验证：全部参数正确",
+    "path": "/message/",
+    "query": "token=test-api-key-0123456789&echostr=Q3stYC6hdFzMh9T8HCvyDE1CC5Nkn%2BVpRvUIftHvIaxWzrH8ZQGijfPu07dtFaErutYLbDdBFvtXtXAZx5ZTtw%3D%3D&msg_signature=70211e12bde59c08aa632af5a6e2e1db7d84183f&timestamp=1700000000&nonce=n1"
+   },
+   "status": 200,
+   "text": "echo-7788"
+  },
+  {
+   "calls": [],
+   "content_type": "text/plain",
+   "headers": {},
+   "request": {
+    "config": [
+     {
+      "config": {
+       "WECHAT_CORPID": "ww01",
+       "WECHAT_ENCODING_AESKEY": "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG",
+       "WECHAT_TOKEN": "x"
+      },
+      "enabled": true,
+      "name": "另一个",
+      "switchs": [],
+      "type": "wechat"
+     },
+     {
+      "config": {
+       "WECHAT_CORPID": "ww01",
+       "WECHAT_ENCODING_AESKEY": "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG",
+       "WECHAT_TOKEN": "tok"
+      },
+      "enabled": true,
+      "name": "微信",
+      "switchs": [],
+      "type": "wechat"
+     }
+    ],
+    "method": "GET",
+    "name": "验证：指定来源",
+    "path": "/message/",
+    "query": "token=test-api-key-0123456789&echostr=Q3stYC6hdFzMh9T8HCvyDE1CC5Nkn%2BVpRvUIftHvIaxWzrH8ZQGijfPu07dtFaErutYLbDdBFvtXtXAZx5ZTtw%3D%3D&msg_signature=70211e12bde59c08aa632af5a6e2e1db7d84183f&timestamp=1700000000&nonce=n1&source=%E5%BE%AE%E4%BF%A1"
+   },
+   "status": 200,
+   "text": "echo-7788"
+  },
+  {
+   "calls": [],
+   "content_type": "application/json",
+   "headers": {},
+   "json": "未找到对应的消息配置",
+   "request": {
+    "config": [
+     {
+      "config": {
+       "WECHAT_CORPID": "ww01",
+       "WECHAT_ENCODING_AESKEY": "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG",
+       "WECHAT_TOKEN": "tok"
+      },
+      "enabled": true,
+      "name": "微信",
+      "switchs": [],
+      "type": "wechat"
+     }
+    ],
+    "method": "GET",
+    "name": "验证：没有这个来源",
+    "path": "/message/",
+    "query": "token=test-api-key-0123456789&echostr=Q3stYC6hdFzMh9T8HCvyDE1CC5Nkn%2BVpRvUIftHvIaxWzrH8ZQGijfPu07dtFaErutYLbDdBFvtXtXAZx5ZTtw%3D%3D&msg_signature=70211e12bde59c08aa632af5a6e2e1db7d84183f&timestamp=1700000000&nonce=n1&source=%E5%88%AB%E7%9A%84"
+   },
+   "status": 200
+  },
+  {
+   "calls": [],
+   "content_type": "application/json",
+   "headers": {},
+   "json": "未找到对应的消息配置",
+   "request": {
+    "config": [],
+    "method": "GET",
+    "name": "验证：没有配置",
+    "path": "/message/",
+    "query": "token=test-api-key-0123456789&echostr=Q3stYC6hdFzMh9T8HCvyDE1CC5Nkn%2BVpRvUIftHvIaxWzrH8ZQGijfPu07dtFaErutYLbDdBFvtXtXAZx5ZTtw%3D%3D&msg_signature=70211e12bde59c08aa632af5a6e2e1db7d84183f&timestamp=1700000000&nonce=n1"
+   },
+   "status": 200
+  },
+  {
+   "calls": [],
+   "content_type": "application/json",
+   "headers": {},
+   "json": "未找到对应的消息配置",
+   "request": {
+    "config": [
+     {
+      "config": {
+       "WECHAT_CORPID": "ww01",
+       "WECHAT_ENCODING_AESKEY": "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG",
+       "WECHAT_TOKEN": "tok"
+      },
+      "enabled": false,
+      "name": "微信",
+      "switchs": [],
+      "type": "wechat"
+     }
+    ],
+    "method": "GET",
+    "name": "验证：渠道停用",
+    "path": "/message/",
+    "query": "token=test-api-key-0123456789&echostr=Q3stYC6hdFzMh9T8HCvyDE1CC5Nkn%2BVpRvUIftHvIaxWzrH8ZQGijfPu07dtFaErutYLbDdBFvtXtXAZx5ZTtw%3D%3D&msg_signature=70211e12bde59c08aa632af5a6e2e1db7d84183f&timestamp=1700000000&nonce=n1"
+   },
+   "status": 200
+  },
+  {
+   "calls": [],
+   "content_type": "application/json",
+   "headers": {},
+   "json": "未找到对应的消息配置",
+   "request": {
+    "config": [
+     {
+      "config": {
+       "WECHAT_CORPID": "ww01",
+       "WECHAT_ENCODING_AESKEY": "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG",
+       "WECHAT_MODE": "bot",
+       "WECHAT_TOKEN": "tok"
+      },
+      "enabled": true,
+      "name": "微信",
+      "switchs": [],
+      "type": "wechat"
+     }
+    ],
+    "method": "GET",
+    "name": "验证：智能机器人模式",
+    "path": "/message/",
+    "query": "token=test-api-key-0123456789&echostr=Q3stYC6hdFzMh9T8HCvyDE1CC5Nkn%2BVpRvUIftHvIaxWzrH8ZQGijfPu07dtFaErutYLbDdBFvtXtXAZx5ZTtw%3D%3D&msg_signature=70211e12bde59c08aa632af5a6e2e1db7d84183f&timestamp=1700000000&nonce=n1"
+   },
+   "status": 200
+  },
+  {
+   "calls": [],
+   "content_type": "application/json",
+   "headers": {},
+   "json": "未找到对应的消息配置",
+   "request": {
+    "config": [
+     {
+      "config": {
+       "WECHAT_CORPID": "ww01",
+       "WECHAT_ENCODING_AESKEY": "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG",
+       "WECHAT_TOKEN": "tok"
+      },
+      "enabled": true,
+      "name": "微信",
+      "switchs": [],
+      "type": "telegram"
+     }
+    ],
+    "method": "GET",
+    "name": "验证：其他类型的渠道",
+    "path": "/message/",
+    "query": "token=test-api-key-0123456789&echostr=Q3stYC6hdFzMh9T8HCvyDE1CC5Nkn%2BVpRvUIftHvIaxWzrH8ZQGijfPu07dtFaErutYLbDdBFvtXtXAZx5ZTtw%3D%3D&msg_signature=70211e12bde59c08aa632af5a6e2e1db7d84183f&timestamp=1700000000&nonce=n1"
+   },
+   "status": 200
+  },
+  {
+   "calls": [],
+   "content_type": "application/json",
+   "headers": {},
+   "json": "微信验证失败",
+   "request": {
+    "config": [
+     {
+      "config": {
+       "WECHAT_CORPID": "ww01",
+       "WECHAT_ENCODING_AESKEY": "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG",
+       "WECHAT_TOKEN": "tok"
+      },
+      "enabled": true,
+      "name": "微信",
+      "switchs": [],
+      "type": "wechat"
+     }
+    ],
+    "method": "GET",
+    "name": "验证：签名不符",
+    "path": "/message/",
+    "query": "token=test-api-key-0123456789&echostr=Q3stYC6hdFzMh9T8HCvyDE1CC5Nkn%2BVpRvUIftHvIaxWzrH8ZQGijfPu07dtFaErutYLbDdBFvtXtXAZx5ZTtw%3D%3D&msg_signature=0000000000000000000000000000000000000000&timestamp=1700000000&nonce=n1"
+   },
+   "status": 200
+  },
+  {
+   "calls": [],
+   "content_type": "application/json",
+   "headers": {},
+   "json": "微信验证失败",
+   "request": {
+    "config": [
+     {
+      "config": {
+       "WECHAT_CORPID": "ww01",
+       "WECHAT_ENCODING_AESKEY": "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG",
+       "WECHAT_TOKEN": "tok"
+      },
+      "enabled": true,
+      "name": "微信",
+      "switchs": [],
+      "type": "wechat"
+     }
+    ],
+    "method": "GET",
+    "name": "验证：密文损坏",
+    "path": "/message/",
+    "query": "token=test-api-key-0123456789&echostr=AAAA&msg_signature=70211e12bde59c08aa632af5a6e2e1db7d84183f&timestamp=1700000000&nonce=n1"
+   },
+   "status": 200
+  },
+  {
+   "calls": [],
+   "content_type": "application/json",
+   "headers": {},
+   "json": "微信验证失败",
+   "request": {
+    "config": [
+     {
+      "config": {
+       "WECHAT_CORPID": "ww02",
+       "WECHAT_ENCODING_AESKEY": "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG",
+       "WECHAT_TOKEN": "tok"
+      },
+      "enabled": true,
+      "name": "微信",
+      "switchs": [],
+      "type": "wechat"
+     }
+    ],
+    "method": "GET",
+    "name": "验证：企业编号不符",
+    "path": "/message/",
+    "query": "token=test-api-key-0123456789&echostr=Q3stYC6hdFzMh9T8HCvyDE1CC5Nkn%2BVpRvUIftHvIaxWzrH8ZQGijfPu07dtFaErutYLbDdBFvtXtXAZx5ZTtw%3D%3D&msg_signature=70211e12bde59c08aa632af5a6e2e1db7d84183f&timestamp=1700000000&nonce=n1"
+   },
+   "status": 200
+  },
+  {
+   "calls": [],
+   "content_type": "application/json",
+   "headers": {},
+   "json": "消息验证失败，请稍后重试",
+   "request": {
+    "config": [
+     {
+      "config": {
+       "WECHAT_CORPID": "ww01",
+       "WECHAT_ENCODING_AESKEY": "short",
+       "WECHAT_TOKEN": "tok"
+      },
+      "enabled": true,
+      "name": "微信",
+      "switchs": [],
+      "type": "wechat"
+     }
+    ],
+    "method": "GET",
+    "name": "验证：密钥无效",
+    "path": "/message/",
+    "query": "token=test-api-key-0123456789&echostr=Q3stYC6hdFzMh9T8HCvyDE1CC5Nkn%2BVpRvUIftHvIaxWzrH8ZQGijfPu07dtFaErutYLbDdBFvtXtXAZx5ZTtw%3D%3D&msg_signature=70211e12bde59c08aa632af5a6e2e1db7d84183f&timestamp=1700000000&nonce=n1"
+   },
+   "status": 200
+  },
+  {
+   "calls": [],
+   "content_type": "application/json",
+   "headers": {},
+   "json": "缺少微信回调验证参数",
+   "request": {
+    "config": [
+     {
+      "config": {
+       "WECHAT_CORPID": "ww01",
+       "WECHAT_ENCODING_AESKEY": "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG",
+       "WECHAT_TOKEN": "tok"
+      },
+      "enabled": true,
+      "name": "微信",
+      "switchs": [],
+      "type": "wechat"
+     }
+    ],
+    "method": "GET",
+    "name": "验证：缺少参数",
+    "path": "/message/",
+    "query": "token=test-api-key-0123456789&echostr=Q3stYC6hdFzMh9T8HCvyDE1CC5Nkn%2BVpRvUIftHvIaxWzrH8ZQGijfPu07dtFaErutYLbDdBFvtXtXAZx5ZTtw%3D%3D&msg_signature=70211e12bde59c08aa632af5a6e2e1db7d84183f&timestamp=1700000000"
+   },
+   "status": 200
+  },
+  {
+   "calls": [],
+   "content_type": "application/json",
+   "headers": {},
+   "json": "缺少微信回调验证参数",
+   "request": {
+    "config": [
+     {
+      "config": {
+       "WECHAT_CORPID": "ww01",
+       "WECHAT_ENCODING_AESKEY": "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG",
+       "WECHAT_TOKEN": "tok"
+      },
+      "enabled": true,
+      "name": "微信",
+      "switchs": [],
+      "type": "wechat"
+     }
+    ],
+    "method": "GET",
+    "name": "验证：缺少全部参数",
+    "path": "/message/",
+    "query": "token=test-api-key-0123456789"
+   },
+   "status": 200
+  },
+  {
+   "calls": [],
+   "content_type": "application/json",
+   "headers": {},
+   "json": {
+    "data": null,
+    "message": "token 校验不通过",
+    "success": false
+   },
+   "request": {
+    "method": "GET",
+    "name": "验证：没有令牌",
+    "path": "/message/"
+   },
+   "status": 401
+  },
+  {
+   "calls": [],
+   "content_type": "application/json",
+   "headers": {},
+   "json": {
+    "data": null,
+    "message": "token 校验不通过",
+    "success": false
+   },
+   "request": {
+    "body": "{}",
+    "content_type": "application/json",
+    "method": "POST",
+    "name": "消息：没有令牌",
+    "path": "/message/"
+   },
+   "status": 401
+  },
+  {
+   "calls": [],
+   "content_type": "application/json",
+   "headers": {},
+   "json": {
+    "data": null,
+    "message": "token 校验不通过",
+    "success": false
+   },
+   "request": {
+    "body": "{}",
+    "content_type": "application/json",
+    "method": "POST",
+    "name": "消息：令牌错误",
+    "path": "/message/",
+    "query": "token=bad"
+   },
+   "status": 401
+  },
+  {
+   "calls": [
+    {
+     "process": {
+      "body": "{\"message\": {\"text\": \"你好\"}}",
+      "source": "tg"
+     }
+    }
+   ],
+   "content_type": "application/json",
+   "headers": {},
+   "json": {
+    "data": null,
+    "message": "",
+    "success": true
+   },
+   "request": {
+    "body": "{\"message\": {\"text\": \"你好\"}}",
+    "content_type": "application/json",
+    "method": "POST",
+    "name": "消息：JSON",
+    "path": "/message/",
+    "query": "token=test-api-key-0123456789&source=tg"
+   },
+   "status": 200
+  },
+  {
+   "calls": [
+    {
+     "process": {
+      "body": "{}",
+      "source": null
+     }
+    }
+   ],
+   "content_type": "application/json",
+   "headers": {},
+   "json": {
+    "data": null,
+    "message": "",
+    "success": true
+   },
+   "request": {
+    "body": "{}",
+    "content_type": "application/json",
+    "method": "POST",
+    "name": "消息：没有来源",
+    "path": "/message/",
+    "query": "token=test-api-key-0123456789"
+   },
+   "status": 200
+  },
+  {
+   "calls": [
+    {
+     "process": {
+      "body": "payload=%7B%7D&x=1",
+      "source": "slack"
+     }
+    }
+   ],
+   "content_type": "application/json",
+   "headers": {},
+   "json": {
+    "data": null,
+    "message": "",
+    "success": true
+   },
+   "request": {
+    "body": "payload=%7B%7D&x=1",
+    "content_type": "application/x-www-form-urlencoded",
+    "method": "POST",
+    "name": "消息：表单",
+    "path": "/message/",
+    "query": "token=test-api-key-0123456789&source=slack"
+   },
+   "status": 200
+  },
+  {
+   "calls": [
+    {
+     "process": {
+      "body": "",
+      "source": "tg"
+     }
+    }
+   ],
+   "content_type": "application/json",
+   "headers": {},
+   "json": {
+    "data": null,
+    "message": "",
+    "success": true
+   },
+   "request": {
+    "method": "POST",
+    "name": "消息：空正文",
+    "path": "/message/",
+    "query": "token=test-api-key-0123456789&source=tg"
+   },
+   "status": 200
+  },
+  {
+   "calls": [
+    {
+     "web": {
+      "channel": "Web",
+      "images": null,
+      "is_channel_admin": true,
+      "source": "admin",
+      "text": "搜索 甲",
+      "userid": "1",
+      "username": "admin"
+     }
+    }
+   ],
+   "content_type": "application/json",
+   "headers": {},
+   "json": {
+    "data": null,
+    "message": "",
+    "success": true
+   },
+   "request": {
+    "method": "POST",
+    "name": "网页：查询参数",
+    "path": "/message/web",
+    "query": "text=%E6%90%9C%E7%B4%A2+%E7%94%B2",
+    "user": "admin"
+   },
+   "status": 200
+  },
+  {
+   "calls": [
+    {
+     "web": {
+      "channel": "Web",
+      "images": null,
+      "is_channel_admin": false,
+      "source": "user",
+      "text": "搜索 甲",
+      "userid": "3",
+      "username": "user"
+     }
+    }
+   ],
+   "content_type": "application/json",
+   "headers": {},
+   "json": {
+    "data": null,
+    "message": "",
+    "success": true
+   },
+   "request": {
+    "method": "POST",
+    "name": "网页：普通用户",
+    "path": "/message/web",
+    "query": "text=%E6%90%9C%E7%B4%A2+%E7%94%B2",
+    "user": "user"
+   },
+   "status": 200
+  },
+  {
+   "calls": [
+    {
+     "web": {
+      "channel": "Web",
+      "images": null,
+      "is_channel_admin": false,
+      "source": "user",
+      "text": "",
+      "userid": "3",
+      "username": "user"
+     }
+    }
+   ],
+   "content_type": "application/json",
+   "headers": {},
+   "json": {
+    "data": null,
+    "message": "",
+    "success": true
+   },
+   "request": {
+    "method": "POST",
+    "name": "网页：没有文本",
+    "path": "/message/web",
+    "user": "user"
+   },
+   "status": 200
+  },
+  {
+   "calls": [
+    {
+     "web": {
+      "channel": "Web",
+      "images": null,
+      "is_channel_admin": false,
+      "source": "user",
+      "text": "订阅 乙",
+      "userid": "3",
+      "username": "user"
+     }
+    }
+   ],
+   "content_type": "application/json",
+   "headers": {},
+   "json": {
+    "data": null,
+    "message": "",
+    "success": true
+   },
+   "request": {
+    "body": "{\"text\": \"订阅 乙\"}",
+    "content_type": "application/json",
+    "method": "POST",
+    "name": "网页：JSON 文本",
+    "path": "/message/web",
+    "query": "text=old",
+    "user": "user"
+   },
+   "status": 200
+  },
+  {
+   "calls": [
+    {
+     "web": {
+      "channel": "Web",
+      "images": [
+       "data:image/png;base64,AA=="
+      ],
+      "is_channel_admin": false,
+      "source": "user",
+      "text": "old",
+      "userid": "3",
+      "username": "user"
+     }
+    }
+   ],
+   "content_type": "application/json",
+   "headers": {},
+   "json": {
+    "data": null,
+    "message": "",
+    "success": true
+   },
+   "request": {
+    "body": "{\"image\": \"data:image/png;base64,AA==\"}",
+    "content_type": "application/json",
+    "method": "POST",
+    "name": "网页：JSON 没有文本",
+    "path": "/message/web",
+    "query": "text=old",
+    "user": "user"
+   },
+   "status": 200
+  },
+  {
+   "calls": [
+    {
+     "web": {
+      "channel": "Web",
+      "images": null,
+      "is_channel_admin": false,
+      "source": "user",
+      "text": "",
+      "userid": "3",
+      "username": "user"
+     }
+    }
+   ],
+   "content_type": "application/json",
+   "headers": {},
+   "json": {
+    "data": null,
+    "message": "",
+    "success": true
+   },
+   "request": {
+    "body": "{\"text\": null}",
+    "content_type": "application/json; charset=utf-8",
+    "method": "POST",
+    "name": "网页：JSON 文本为 null",
+    "path": "/message/web",
+    "query": "text=old",
+    "user": "user"
+   },
+   "status": 200
+  },
+  {
+   "calls": [
+    {
+     "web": {
+      "channel": "Web",
+      "images": [
+       "a",
+       "b",
+       "c"
+      ],
+      "is_channel_admin": false,
+      "source": "user",
+      "text": "看图",
+      "userid": "3",
+      "username": "user"
+     }
+    }
+   ],
+   "content_type": "application/json",
+   "headers": {},
+   "json": {
+    "data": null,
+    "message": "",
+    "success": true
+   },
+   "request": {
+    "body": "{\"text\": \"看图\", \"images\": [\"a\", \"b\"], \"image\": \"c\"}",
+    "content_type": "application/json",
+    "method": "POST",
+    "name": "网页：图片列表",
+    "path": "/message/web",
+    "user": "user"
+   },
+   "status": 200
+  },
+  {
+   "calls": [
+    {
+     "web": {
+      "channel": "Web",
+      "images": [
+       "a"
+      ],
+      "is_channel_admin": false,
+      "source": "user",
+      "text": "看图",
+      "userid": "3",
+      "username": "user"
+     }
+    }
+   ],
+   "content_type": "application/json",
+   "headers": {},
+   "json": {
+    "data": null,
+    "message": "",
+    "success": true
+   },
+   "request": {
+    "body": "{\"text\": \"看图\", \"images\": \"a\"}",
+    "content_type": "application/json",
+    "method": "POST",
+    "name": "网页：图片文本",
+    "path": "/message/web",
+    "user": "user"
+   },
+   "status": 200
+  },
+  {
+   "calls": [
+    {
+     "web": {
+      "channel": "Web",
+      "images": [],
+      "is_channel_admin": false,
+      "source": "user",
+      "text": "看图",
+      "userid": "3",
+      "username": "user"
+     }
+    }
+   ],
+   "content_type": "application/json",
+   "headers": {},
+   "json": {
+    "data": null,
+    "message": "",
+    "success": true
+   },
+   "request": {
+    "body": "{\"text\": \"看图\", \"images\": [], \"image\": \"\"}",
+    "content_type": "application/json",
+    "method": "POST",
+    "name": "网页：空图片",
+    "path": "/message/web",
+    "user": "user"
+   },
+   "status": 200
+  },
+  {
+   "calls": [
+    {
+     "web": {
+      "channel": "Web",
+      "images": null,
+      "is_channel_admin": false,
+      "source": "user",
+      "text": "old",
+      "userid": "3",
+      "username": "user"
+     }
+    }
+   ],
+   "content_type": "application/json",
+   "headers": {},
+   "json": {
+    "data": null,
+    "message": "",
+    "success": true
+   },
+   "request": {
+    "body": "{",
+    "content_type": "application/json",
+    "method": "POST",
+    "name": "网页：JSON 无效",
+    "path": "/message/web",
+    "query": "text=old",
+    "user": "user"
+   },
+   "status": 200
+  },
+  {
+   "calls": [
+    {
+     "web": {
+      "channel": "Web",
+      "images": null,
+      "is_channel_admin": false,
+      "source": "user",
+      "text": "old",
+      "userid": "3",
+      "username": "user"
+     }
+    }
+   ],
+   "content_type": "application/json",
+   "headers": {},
+   "json": {
+    "data": null,
+    "message": "",
+    "success": true
+   },
+   "request": {
+    "body": "[1]",
+    "content_type": "application/json",
+    "method": "POST",
+    "name": "网页：JSON 不是对象",
+    "path": "/message/web",
+    "query": "text=old",
+    "user": "user"
+   },
+   "status": 200
+  },
+  {
+   "calls": [
+    {
+     "web": {
+      "channel": "Web",
+      "images": null,
+      "is_channel_admin": false,
+      "source": "user",
+      "text": "old",
+      "userid": "3",
+      "username": "user"
+     }
+    }
+   ],
+   "content_type": "application/json",
+   "headers": {},
+   "json": {
+    "data": null,
+    "message": "",
+    "success": true
+   },
+   "request": {
+    "body": "{\"text\": \"x\"}",
+    "content_type": "text/plain",
+    "method": "POST",
+    "name": "网页：其他正文",
+    "path": "/message/web",
+    "query": "text=old",
+    "user": "user"
+   },
+   "status": 200
+  },
+  {
+   "calls": [],
+   "content_type": "application/json",
+   "headers": {
+    "x-result-count": "10",
+    "x-total-count": "10"
+   },
+   "json": {
+    "data": [
+     {
+      "category": "其他",
+      "command": "/redo",
+      "description": "手动整理",
+      "pid": null,
+      "type": ""
+     },
+     {
+      "category": "站点",
+      "command": "/cookiecloud",
+      "description": "同步站点",
+      "pid": null,
+      "type": "scheduler"
+     },
+     {
+      "category": "站点",
+      "command": "/sites",
+      "description": "管理站点",
+      "pid": null,
+      "type": ""
+     },
+     {
+      "category": "管理",
+      "command": "/clear_cache",
+      "description": "清理缓存",
+      "pid": null,
+      "type": ""
+     },
+     {
+      "category": "管理",
+      "command": "/downloading",
+      "description": "正在下载",
+      "pid": null,
+      "type": ""
+     },
+     {
+      "category": "管理",
+      "command": "/mediaserver_sync",
+      "description": "同步媒体服务器",
+      "pid": null,
+      "type": "scheduler"
+     },
+     {
+      "category": "管理",
+      "command": "/restart",
+      "description": "重启系统",
+      "pid": null,
+      "type": ""
+     },
+     {
+      "category": "管理",
+      "command": "/transfer",
+      "description": "下载文件整理",
+      "pid": null,
+      "type": "scheduler"
+     },
+     {
+      "category": "管理",
+      "command": "/version",
+      "description": "当前版本",
+      "pid": null,
+      "type": ""
+     },
+     {
+      "category": "订阅",
+      "command": "/subscribes",
+      "description": "管理订阅",
+      "pid": null,
+      "type": ""
+     }
+    ],
+    "message": "",
+    "success": true
+   },
+   "request": {
+    "method": "GET",
+    "name": "命令：清单",
+    "path": "/message/commands",
+    "user": "admin"
+   },
+   "status": 200
+  },
+  {
+   "calls": [],
+   "content_type": "application/json",
+   "headers": {
+    "x-page": "2",
+    "x-page-size": "3",
+    "x-result-count": "3",
+    "x-total-count": "10"
+   },
+   "json": {
+    "data": [
+     {
+      "category": "管理",
+      "command": "/clear_cache",
+      "description": "清理缓存",
+      "pid": null,
+      "type": ""
+     },
+     {
+      "category": "管理",
+      "command": "/downloading",
+      "description": "正在下载",
+      "pid": null,
+      "type": ""
+     },
+     {
+      "category": "管理",
+      "command": "/mediaserver_sync",
+      "description": "同步媒体服务器",
+      "pid": null,
+      "type": "scheduler"
+     }
+    ],
+    "message": "",
+    "success": true
+   },
+   "request": {
+    "method": "GET",
+    "name": "命令：清单分页",
+    "path": "/message/commands",
+    "query": "page=2&count=3",
+    "user": "admin"
+   },
+   "status": 200
+  },
+  {
+   "calls": [],
+   "content_type": "application/json",
+   "headers": {
+    "x-page": "9",
+    "x-page-size": "3",
+    "x-result-count": "0",
+    "x-total-count": "10"
+   },
+   "json": {
+    "data": [],
+    "message": "",
+    "success": true
+   },
+   "request": {
+    "method": "GET",
+    "name": "命令：清单分页越界",
+    "path": "/message/commands",
+    "query": "page=9&count=3",
+    "user": "admin"
+   },
+   "status": 200
+  },
+  {
+   "calls": [],
+   "content_type": "application/json",
+   "headers": {},
+   "json": {
+    "data": [
+     {
+      "error_type": "int_parsing",
+      "location": [
+       "query",
+       "page"
+      ],
+      "message": "Input should be a valid integer, unable to parse string as an integer"
+     }
+    ],
+    "message": "请求参数不正确",
+    "success": false
+   },
+   "request": {
+    "method": "GET",
+    "name": "命令：清单页码无效",
+    "path": "/message/commands",
+    "query": "page=x",
+    "user": "admin"
+   },
+   "status": 422
+  },
+  {
+   "calls": [],
+   "content_type": "application/json",
+   "headers": {},
+   "json": {
+    "data": null,
+    "message": "用户权限不足",
+    "success": false
+   },
+   "request": {
+    "method": "GET",
+    "name": "命令：普通用户看清单",
+    "path": "/message/commands",
+    "user": "user"
+   },
+   "status": 403
+  },
+  {
+   "calls": [
+    {
+     "command": {
+      "channel": null,
+      "cmd": "/version",
+      "event": "CommandExcute",
+      "source": null,
+      "user": null
+     }
+    }
+   ],
+   "content_type": "application/json",
+   "headers": {},
+   "json": {
+    "data": {
+     "command": "/version",
+     "command_desc": "当前版本",
+     "message": "命令 /version 已触发执行",
+     "plugin_id": null
+    },
+    "message": "命令 /version 已触发执行",
+    "success": true
+   },
+   "request": {
+    "body": "{\"command\": \"/version\"}",
+    "content_type": "application/json",
+    "method": "POST",
+    "name": "命令：执行 {\"command\": \"/version\"}",
+    "path": "/message/commands/run",
+    "user": "admin"
+   },
+   "status": 200
+  },
+  {
+   "calls": [
+    {
+     "command": {
+      "channel": null,
+      "cmd": "/version",
+      "event": "CommandExcute",
+      "source": null,
+      "user": null
+     }
+    }
+   ],
+   "content_type": "application/json",
+   "headers": {},
+   "json": {
+    "data": {
+     "command": "/version",
+     "command_desc": "当前版本",
+     "message": "命令 /version 已触发执行",
+     "plugin_id": null
+    },
+    "message": "命令 /version 已触发执行",
+    "success": true
+   },
+   "request": {
+    "body": "{\"command\": \" version \"}",
+    "content_type": "application/json",
+    "method": "POST",
+    "name": "命令：执行 {\"command\": \" version \"}",
+    "path": "/message/commands/run",
+    "user": "admin"
+   },
+   "status": 200
+  },
+  {
+   "calls": [
+    {
+     "command": {
+      "channel": null,
+      "cmd": "/redo 7 themoviedb|1|电影",
+      "event": "CommandExcute",
+      "source": null,
+      "user": null
+     }
+    }
+   ],
+   "content_type": "application/json",
+   "headers": {},
+   "json": {
+    "data": {
+     "command": "/redo 7 themoviedb|1|电影",
+     "command_desc": "手动整理",
+     "message": "命令 /redo 已触发执行",
+     "plugin_id": null
+    },
+    "message": "命令 /redo 已触发执行",
+    "success": true
+   },
+   "request": {
+    "body": "{\"command\": \"/redo 7 themoviedb|1|电影\"}",
+    "content_type": "application/json",
+    "method": "POST",
+    "name": "命令：执行 {\"command\": \"/redo 7 themoviedb|1|电影\"}",
+    "path": "/message/commands/run",
+    "user": "admin"
+   },
+   "status": 200
+  },
+  {
+   "calls": [],
+   "content_type": "application/json",
+   "headers": {},
+   "json": {
+    "data": null,
+    "message": "命令 /none 不存在；可用命令: /cookiecloud - 同步站点; /sites - 管理站点; /mediaserver_sync - 同步媒体服务器; /subscribes - 管理订阅; /downloading - 正在下载; /transfer - 下载文件整理; /redo - 手动整理; /clear_cache - 清理缓存; /restart - 重启系统; /version - 当前版本",
+    "success": false
+   },
+   "request": {
+    "body": "{\"command\": \"/none\"}",
+    "content_type": "application/json",
+    "method": "POST",
+    "name": "命令：执行 {\"command\": \"/none\"}",
+    "path": "/message/commands/run",
+    "user": "admin"
+   },
+   "status": 200
+  },
+  {
+   "calls": [],
+   "content_type": "application/json",
+   "headers": {},
+   "json": {
+    "data": null,
+    "message": "命令不能为空",
+    "success": false
+   },
+   "request": {
+    "body": "{\"command\": \"\"}",
+    "content_type": "application/json",
+    "method": "POST",
+    "name": "命令：执行 {\"command\": \"\"}",
+    "path": "/message/commands/run",
+    "user": "admin"
+   },
+   "status": 200
+  },
+  {
+   "calls": [],
+   "content_type": "application/json",
+   "headers": {},
+   "json": {
+    "data": null,
+    "message": "命令不能为空",
+    "success": false
+   },
+   "request": {
+    "body": "{\"command\": \"  \"}",
+    "content_type": "application/json",
+    "method": "POST",
+    "name": "命令：执行 {\"command\": \"  \"}",
+    "path": "/message/commands/run",
+    "user": "admin"
+   },
+   "status": 200
+  },
+  {
+   "calls": [],
+   "content_type": "application/json",
+   "headers": {},
+   "json": {
+    "data": null,
+    "message": "命令 / 不存在；可用命令: /cookiecloud - 同步站点; /sites - 管理站点; /mediaserver_sync - 同步媒体服务器; /subscribes - 管理订阅; /downloading - 正在下载; /transfer - 下载文件整理; /redo - 手动整理; /clear_cache - 清理缓存; /restart - 重启系统; /version - 当前版本",
+    "success": false
+   },
+   "request": {
+    "body": "{\"command\": \"/\"}",
+    "content_type": "application/json",
+    "method": "POST",
+    "name": "命令：执行 {\"command\": \"/\"}",
+    "path": "/message/commands/run",
+    "user": "admin"
+   },
+   "status": 200
+  },
+  {
+   "calls": [],
+   "content_type": "application/json",
+   "headers": {},
+   "json": {
+    "data": [
+     {
+      "error_type": "missing",
+      "location": [
+       "body",
+       "command"
+      ],
+      "message": "Field required"
+     }
+    ],
+    "message": "请求参数不正确",
+    "success": false
+   },
+   "request": {
+    "body": "{}",
+    "content_type": "application/json",
+    "method": "POST",
+    "name": "命令：执行 {}",
+    "path": "/message/commands/run",
+    "user": "admin"
+   },
+   "status": 422
+  },
+  {
+   "calls": [],
+   "content_type": "application/json",
+   "headers": {},
+   "json": {
+    "data": [
+     {
+      "error_type": "string_type",
+      "location": [
+       "body",
+       "command"
+      ],
+      "message": "Input should be a valid string"
+     }
+    ],
+    "message": "请求参数不正确",
+    "success": false
+   },
+   "request": {
+    "body": "{\"command\": 1}",
+    "content_type": "application/json",
+    "method": "POST",
+    "name": "命令：执行 {\"command\": 1}",
+    "path": "/message/commands/run",
+    "user": "admin"
+   },
+   "status": 422
+  },
+  {
+   "calls": [],
+   "content_type": "application/json",
+   "headers": {},
+   "json": {
+    "data": [
+     {
+      "error_type": "string_type",
+      "location": [
+       "body",
+       "command"
+      ],
+      "message": "Input should be a valid string"
+     }
+    ],
+    "message": "请求参数不正确",
+    "success": false
+   },
+   "request": {
+    "body": "{\"command\": null}",
+    "content_type": "application/json",
+    "method": "POST",
+    "name": "命令：执行 {\"command\": null}",
+    "path": "/message/commands/run",
+    "user": "admin"
+   },
+   "status": 422
+  },
+  {
+   "calls": [],
+   "content_type": "application/json",
+   "headers": {},
+   "json": {
+    "data": [
+     {
+      "error_type": "model_attributes_type",
+      "location": [
+       "body"
+      ],
+      "message": "Input should be a valid dictionary or object to extract fields from"
+     }
+    ],
+    "message": "请求参数不正确",
+    "success": false
+   },
+   "request": {
+    "body": "[]",
+    "content_type": "application/json",
+    "method": "POST",
+    "name": "命令：执行 []",
+    "path": "/message/commands/run",
+    "user": "admin"
+   },
+   "status": 422
+  },
+  {
+   "calls": [],
+   "content_type": "application/json",
+   "headers": {},
+   "json": {
+    "data": [
+     {
+      "error_type": "missing",
+      "location": [
+       "body"
+      ],
+      "message": "Field required"
+     }
+    ],
+    "message": "请求参数不正确",
+    "success": false
+   },
+   "request": {
+    "body": "null",
+    "content_type": "application/json",
+    "method": "POST",
+    "name": "命令：执行 null",
+    "path": "/message/commands/run",
+    "user": "admin"
+   },
+   "status": 422
+  },
+  {
+   "calls": [],
+   "content_type": "application/json",
+   "headers": {},
+   "json": {
+    "data": [
+     {
+      "error_type": "missing",
+      "location": [
+       "body"
+      ],
+      "message": "Field required"
+     }
+    ],
+    "message": "请求参数不正确",
+    "success": false
+   },
+   "request": {
+    "body": "",
+    "content_type": "application/json",
+    "method": "POST",
+    "name": "命令：执行 ",
+    "path": "/message/commands/run",
+    "user": "admin"
+   },
+   "status": 422
+  },
+  {
+   "calls": [],
+   "content_type": "application/json",
+   "headers": {},
+   "json": {
+    "data": [
+     {
+      "error_type": "json_invalid",
+      "location": [
+       "body",
+       1
+      ],
+      "message": "JSON decode error"
+     }
+    ],
+    "message": "请求参数不正确",
+    "success": false
+   },
+   "request": {
+    "body": "{",
+    "content_type": "application/json",
+    "method": "POST",
+    "name": "命令：执行 {",
+    "path": "/message/commands/run",
+    "user": "admin"
+   },
+   "status": 422
+  },
+  {
+   "calls": [],
+   "content_type": "application/json",
+   "headers": {},
+   "json": {
+    "data": null,
+    "message": "用户权限不足",
+    "success": false
+   },
+   "request": {
+    "body": "{\"command\": \"/version\"}",
+    "content_type": "application/json",
+    "method": "POST",
+    "name": "命令：普通用户执行",
+    "path": "/message/commands/run",
+    "user": "user"
+   },
+   "status": 403
+  },
+  {
+   "calls": [],
+   "content_type": "application/json",
+   "headers": {},
+   "json": {
+    "data": null,
+    "message": "token 校验不通过",
+    "success": false
+   },
+   "request": {
+    "method": "GET",
+    "name": "回调：GET 没有令牌",
+    "path": "/webhook/"
+   },
+   "status": 401
+  },
+  {
+   "calls": [
+    {
+     "webhook": {
+      "args": {
+       "Event": "playback.start",
+       "source": "emby"
+      },
+      "form": null
+     }
+    }
+   ],
+   "content_type": "application/json",
+   "headers": {},
+   "json": {
+    "data": null,
+    "message": "",
+    "success": true
+   },
+   "request": {
+    "method": "GET",
+    "name": "回调：GET",
+    "path": "/webhook/",
+    "query": "token=test-api-key-0123456789&source=emby&Event=playback.start"
+   },
+   "status": 200
+  },
+  {
+   "calls": [],
+   "content_type": "application/json",
+   "headers": {},
+   "json": {
+    "data": null,
+    "message": "token 校验不通过",
+    "success": false
+   },
+   "request": {
+    "body": "data=1",
+    "content_type": "application/x-www-form-urlencoded",
+    "method": "POST",
+    "name": "回调：没有令牌",
+    "path": "/webhook/"
+   },
+   "status": 401
+  },
+  {
+   "calls": [
+    {
+     "webhook": {
+      "args": {
+       "source": "emby"
+      },
+      "form": {
+       "data": "{\"Event\": \"playback.start\", \"Item\": {\"Name\": \"甲\"}}"
+      }
+     }
+    }
+   ],
+   "content_type": "application/json",
+   "headers": {},
+   "json": {
+    "data": null,
+    "message": "",
+    "success": true
+   },
+   "request": {
+    "body": "data=%7B%22Event%22%3A+%22playback.start%22%2C+%22Item%22%3A+%7B%22Name%22%3A+%22%E7%94%B2%22%7D%7D",
+    "content_type": "application/x-www-form-urlencoded",
+    "method": "POST",
+    "name": "回调：表单",
+    "path": "/webhook/",
+    "query": "token=test-api-key-0123456789&source=emby"
+   },
+   "status": 200
+  },
+  {
+   "calls": [
+    {
+     "webhook": {
+      "args": {},
+      "form": {
+       "data": "{\"Event\": \"playback.start\", \"Item\": {\"Name\": \"甲\"}}"
+      }
+     }
+    }
+   ],
+   "content_type": "application/json",
+   "headers": {},
+   "json": {
+    "data": null,
+    "message": "",
+    "success": true
+   },
+   "request": {
+    "body": "--b\r\nContent-Disposition: form-data; name=\"data\"\r\n\r\n{\"Event\": \"playback.start\", \"Item\": {\"Name\": \"甲\"}}\r\n--b--\r\n",
+    "content_type": "multipart/form-data; boundary=b",
+    "method": "POST",
+    "name": "回调：multipart",
+    "path": "/webhook/",
+    "query": "token=test-api-key-0123456789"
+   },
+   "status": 200
+  },
+  {
+   "calls": [
+    {
+     "webhook": {
+      "args": {},
+      "form": null
+     }
+    }
+   ],
+   "content_type": "application/json",
+   "headers": {},
+   "json": {
+    "data": null,
+    "message": "",
+    "success": true
+   },
+   "request": {
+    "body": "{\"Event\": \"playback.start\", \"Item\": {\"Name\": \"甲\"}}",
+    "content_type": "application/json",
+    "method": "POST",
+    "name": "回调：JSON",
+    "path": "/webhook/",
+    "query": "token=test-api-key-0123456789"
+   },
+   "status": 200
+  },
+  {
+   "calls": [],
+   "content_type": "application/json",
+   "headers": {},
+   "json": {
+    "data": null,
+    "message": "未知错误",
+    "success": false
+   },
+   "request": {
+    "body": "broken",
+    "content_type": "multipart/form-data; boundary=b",
+    "method": "POST",
+    "name": "回调：multipart 损坏",
+    "path": "/webhook/",
+    "query": "token=test-api-key-0123456789"
+   },
+   "status": 500
+  },
+  {
+   "calls": [
+    {
+     "webhook": {
+      "args": {},
+      "form": null
+     }
+    }
+   ],
+   "content_type": "application/json",
+   "headers": {},
+   "json": {
+    "data": null,
+    "message": "",
+    "success": true
+   },
+   "request": {
+    "method": "POST",
+    "name": "回调：空正文",
+    "path": "/webhook/",
+    "query": "token=test-api-key-0123456789"
+   },
+   "status": 200
+  }
+ ],
+ "meta": {
+  "count": 60,
+  "generator": "scripts/export_interaction_contract.py",
+  "git": {
+   "dirty": false,
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e"
+  },
+  "hostname": "contract-host",
+  "packages": {
+   "pydantic": "2.13.4",
+   "sqlalchemy": "2.0.52"
+  },
+  "python": "3.14.11"
+ },
+ "users": {
+  "admin": {
+   "id": 1,
+   "is_superuser": true,
+   "name": "admin"
+  },
+  "user": {
+   "id": 3,
+   "is_superuser": false,
+   "name": "user"
+  }
+ }
+}

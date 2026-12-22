@@ -1832,6 +1832,7 @@ dependencies = [
  "jiff",
  "mp-api",
  "mp-auth",
+ "mp-authorization",
  "mp-classify",
  "mp-config",
  "mp-cookiecloud",
@@ -1867,10 +1868,13 @@ dependencies = [
  "mp-transfer",
  "mp-transfer-flow",
  "mp-transfer-followup",
+ "rcgen",
  "rustix",
+ "rustls",
  "serde_json",
  "sqlx",
  "tokio",
+ "tokio-rustls",
  "tracing",
 ]
 
@@ -1900,6 +1904,7 @@ dependencies = [
  "mp-history",
  "mp-http",
  "mp-image",
+ "mp-interaction",
  "mp-library",
  "mp-log",
  "mp-maintenance",
@@ -2263,6 +2268,29 @@ dependencies = [
  "serde_json",
  "thiserror",
  "url",
+]
+
+[[package]]
+name = "mp-interaction"
+version = "0.1.0"
+dependencies = [
+ "indexmap",
+ "jiff",
+ "mp-auth",
+ "mp-authorization",
+ "mp-download",
+ "mp-message",
+ "mp-meta",
+ "mp-notify",
+ "mp-recognize",
+ "mp-runtime",
+ "mp-search",
+ "mp-transfer-exec",
+ "mp-transfer-followup",
+ "regex",
+ "serde_json",
+ "tokio",
+ "tracing",
 ]
 
 [[package]]
@@ -2934,6 +2962,7 @@ dependencies = [
  "mp-naming",
  "mp-recognize",
  "mp-runtime",
+ "mp-scrape",
  "mp-storage",
  "mp-subscribe",
  "mp-transfer",

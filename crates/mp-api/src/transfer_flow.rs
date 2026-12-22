@@ -11,8 +11,10 @@
 //!   [`ai_queue_service`]）和成功、失败通知聚合；通知经 [`TransferMessenger`] 发送（正式服务为
 //!   [`crate::messaging::Messenger`]）。
 //!
-//! 与 Python 版的差异：识别结果不做图片补全（`obtain_images`）与 TMDB 辅助信息补充
-//! （`supplement_tmdb_info`），见 `mp-recognize` 的说明；扩展名规则（工作流与结果事件主题判定）取组合时的
+//! - 整理后的刮削事件（#113）发到 [`AppState::event_bus`]，载荷不含站点凭据；没有事件总线时不发出。
+//!
+//! 与 Python 版的差异：识别结果不补充 TMDB 辅助信息（`supplement_tmdb_info`），见 `mp-recognize` 的说明；
+//! 扩展名规则（工作流与结果事件主题判定）取组合时的
 //! 部署配置。
 
 use std::sync::{Arc, PoisonError};
@@ -21,11 +23,13 @@ use mp_auth::service::AuthService;
 use mp_meta::MetaInfo;
 use mp_naming::{CategoryResolver, NamingSettings};
 use mp_recognize::MediaInfo;
+use mp_runtime::event::{EventBus, EventType};
 use mp_storage::instances::StorageRecord;
 use mp_transfer_exec::executor::TransferFollowup;
 use mp_transfer_exec::settlement::SettlementEffects;
 use mp_transfer_flow::files::FileRules;
 use mp_transfer_flow::recognizer::{BoxFuture, FlowRecognizer, IdQuery, MetaQuery};
+use mp_transfer_flow::scrape::ScrapeSink;
 use mp_transfer_flow::workflow::{
     FlowConfig, FlowDeps, FlowEnv, FlowEnvSource, QueueProbe, TransferFlow, new_owner_id,
 };
@@ -48,13 +52,14 @@ use crate::routes::transfer_ai_queue::ai_queue_service;
 #[derive(Debug, Clone)]
 pub struct ApiFlowRecognizer {
     recognizer: Arc<dyn MediaRecognizer>,
+    state: AppState,
 }
 
 impl ApiFlowRecognizer {
-    /// 包装识别服务。
+    /// 包装识别服务；图片由 `state` 当前的媒体查询服务补全。
     #[must_use]
-    pub fn new(recognizer: Arc<dyn MediaRecognizer>) -> Self {
-        Self { recognizer }
+    pub fn new(recognizer: Arc<dyn MediaRecognizer>, state: AppState) -> Self {
+        Self { recognizer, state }
     }
 }
 
@@ -69,15 +74,27 @@ impl FlowRecognizer for ApiFlowRecognizer {
                 mtype: query.mtype,
                 media_source: query.media_source,
                 media_id: query.media_id,
-                episode_group: None,
+                episode_group: query.episode_group,
             };
-            match self.recognizer.recognize_by_meta(meta, query).await {
-                Ok(media) => media,
-                Err(error) => {
+            let media = self
+                .recognizer
+                .recognize_by_meta(meta, query)
+                .await
+                .unwrap_or_else(|error| {
                     warn!("整理识别失败：{error}");
                     None
-                }
+                })?;
+            Some(self.obtain_images(media).await)
+        })
+    }
+
+    /// 补全海报、背景图与标志，供刮削与通知使用；媒体查询服务尚未就绪时原样返回。
+    fn obtain_images(&self, mut media: MediaInfo) -> BoxFuture<'_, MediaInfo> {
+        Box::pin(async move {
+            if let Ok(catalog) = self.state.media_catalog() {
+                catalog.obtain_images(&mut media).await;
             }
+            media
         })
     }
 
@@ -256,6 +273,13 @@ pub fn result_hooks(
     Ok(ResultHooks { effects, followup })
 }
 
+/// 把刮削事件发到事件总线。
+fn scrape_sink(bus: EventBus) -> ScrapeSink {
+    Arc::new(move |payload| {
+        bus.post(EventType::MetadataScrape, Some(payload), None);
+    })
+}
+
 /// 按应用状态组合整理工作流（未启动队列）。
 ///
 /// 存储、识别服务、分类运行时与整理历史运行环境取 [`AppState`] 中已注入的实例（未注入时按其缺省规则
@@ -293,7 +317,10 @@ pub async fn compose_with_probe(
         owner_id: new_owner_id(),
         storage: (*state.storage(service)).clone(),
         rules: rules.into(),
-        recognizer: Arc::new(ApiFlowRecognizer::new(Arc::clone(&recognizer))),
+        recognizer: Arc::new(ApiFlowRecognizer::new(
+            Arc::clone(&recognizer),
+            state.clone(),
+        )),
         env: Arc::new(ApiFlowEnv::new(
             Arc::clone(service),
             recognizer,
@@ -302,6 +329,7 @@ pub async fn compose_with_probe(
         retry_cache: history.retry_cache,
         effects: hooks.effects,
         followup: hooks.followup,
+        scrape: state.event_bus().cloned().map(scrape_sink),
         queue_probe,
     })))
 }

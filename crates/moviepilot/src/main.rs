@@ -29,6 +29,9 @@ mod transfer_runtime;
 #[cfg(test)]
 mod acceptance;
 #[cfg(test)]
+#[path = "../../mp-message/tests/support/mod.rs"]
+mod platform;
+#[cfg(test)]
 #[path = "../../mp-site-access/tests/support/mod.rs"]
 mod site_fakes;
 #[cfg(test)]
@@ -54,6 +57,8 @@ use tracing::{error, info};
 
 /// 停止时等待在途 Outbox 主题结束的上限（Python `stop_outbox_recovery(timeout=10.0)`）。
 const OUTBOX_STOP_TIMEOUT: Duration = Duration::from_secs(10);
+/// 停止时等待在途消息与命令处理完的上限。
+const INTERACTION_STOP_TIMEOUT: Duration = Duration::from_secs(30);
 /// 公共定时服务（`scheduler_job`）的执行间隔：10 分钟（Python `minutes=10`）。
 const SCHEDULER_JOB_INTERVAL_SECONDS: i64 = 600;
 /// 下载文件整理（`transfer`）的执行间隔：5 分钟（Python `minutes=5`）。
@@ -460,7 +465,13 @@ async fn run() -> Result<restart::Exit, Box<dyn std::error::Error>> {
     // 整理队列、待处理整理恢复与目录监控（含配置热重载）。
     let transfer =
         transfer_runtime::TransferRuntime::start(&state, &auth, &storage, &bus, &messenger).await?;
+    // 渠道消息与命令（#88）：各项业务都就绪之后才开始接收。
+    let interaction =
+        mp_api::interaction::compose(&state, &auth, bus.clone(), Arc::new(SystemClock))
+            .map_err(|error| error.message)?;
     health.mark_ready();
+    interaction.reload(messenger.service()).await;
+    interaction.announce_restart(&state, &auth);
 
     // 带上直连地址：登录限流按客户端地址计数。
     let draining = Arc::new(tokio::sync::watch::Sender::new(false));
@@ -473,6 +484,7 @@ async fn run() -> Result<restart::Exit, Box<dyn std::error::Error>> {
         let database = Arc::clone(&database);
         let restart = Arc::clone(&restart);
         let draining = Arc::clone(&draining);
+        let receiver = interaction.receiver.clone();
         async move {
             tokio::select! {
                 () = shutdown_signal() => {}
@@ -490,6 +502,8 @@ async fn run() -> Result<restart::Exit, Box<dyn std::error::Error>> {
             // 刮削一个目录可能要下载很多图片，立即中断；写到一半的文件不会留在媒体库里。
             scrapes.stop();
             live_streams.stop();
+            // 不再接收渠道消息，并向平台确认已处理的位置，重启后不会再收到同一条命令；已开始处理的在下面等待。
+            receiver.stop().await;
         }
     });
     restart::serve(server.into_future(), draining, restart::DRAIN_TIMEOUT).await?;
@@ -500,6 +514,10 @@ async fn run() -> Result<restart::Exit, Box<dyn std::error::Error>> {
     mediaserver_job.stop();
     subscribe_check.stop();
     subscribe_refresh.stop();
+    // 命令可能正在等待上面这些任务，它们停下后命令随之结束；整理与下载仍在运行，处理中的操作可以做完。
+    if !interaction.drain(INTERACTION_STOP_TIMEOUT).await {
+        info!("部分消息或命令未在 {INTERACTION_STOP_TIMEOUT:?} 内处理完，已取消");
+    }
     scheduler.stop().await;
     database.idle().await;
     transfer.stop().await;

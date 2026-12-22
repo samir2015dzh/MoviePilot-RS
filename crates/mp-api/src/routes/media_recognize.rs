@@ -17,24 +17,19 @@
 //! - 刮削在后台任务里执行，客户端断开后继续（与 Python 的同步接口相同），停机时中断。
 
 use std::path::Path as FsPath;
-use std::sync::Arc;
 
 use axum::body::Bytes;
 use axum::extract::{Path, State};
 use axum::http::{HeaderMap, Method};
 use axum::response::Response;
 use axum::routing::{get, post};
-use mp_auth::service::AuthService;
 use mp_auth::store::UserRecord;
 use mp_meta::{MediaType, MetaInfo, parse_metainfo_path};
 use mp_naming::pypath;
 use mp_recognize::MediaInfo;
 use mp_recognize::identity::resolve_explicit;
 use mp_scrape::control::STOPPED_MESSAGE;
-use mp_scrape::{
-    HttpImageFetcher, LocalScrapeStorage, ScrapeDeps, ScrapeOutcome, ScrapeRequest, ScrapeScope,
-    ScrapeSettings, ScrapingChain, ScrapingConfig,
-};
+use mp_scrape::{ScrapeOutcome, ScrapeRequest, ScrapeScope};
 use mp_storage::fileitem::LOCAL;
 use mp_storage::{FileItem, pathutil};
 use serde_json::json;
@@ -47,13 +42,10 @@ use crate::recognize::{MediaRecognizer, MetaQuery};
 use crate::registry::{Ctx, Guard, Route, route};
 use crate::response::{self, ApiError};
 use crate::routes::storage_files::{StorageView, ensure_manage_item, local_roots, parse_fileitem};
-use crate::routes::system::system_config;
 use crate::routes::transfer::{
     MEDIA_SOURCES, MEDIA_TYPES, media_source, media_type, title_metainfo,
 };
 
-/// 刮削开关。
-const SCRAPING_SWITCHES_KEY: &str = "ScrapingSwitchs";
 const INVALID_ID: &str = "媒体ID格式无效";
 
 /// 登记的路由。
@@ -282,7 +274,7 @@ async fn manual_scrape(
         return failed("刮削路径不存在".to_owned());
     }
 
-    let chain = scraping_chain(state, &service, catalog.as_ref()).await?;
+    let chain = crate::scraping::chain(state, &service, catalog.as_ref()).await?;
     let request = ScrapeRequest {
         meta: Some(meta),
         mediainfo: Some(media),
@@ -323,31 +315,6 @@ async fn recognize_target(
         media.set("scrape_source", json!(source));
     }
     Ok(Some(media))
-}
-
-/// 按当前配置组成刮削链；目录占用与停机状态全进程共用。
-async fn scraping_chain(
-    state: &AppState,
-    service: &Arc<AuthService>,
-    catalog: &dyn MediaCatalog,
-) -> Result<ScrapingChain, ApiError> {
-    let sources = catalog
-        .scrape_sources()
-        .ok_or_else(|| internal("媒体查询服务不支持刮削"))?;
-    let switches = system_config(service, SCRAPING_SWITCHES_KEY).await?;
-    let policies = ScrapingConfig::from_value(Some(&switches)).map_err(internal)?;
-    let settings = service.settings().clone();
-    let scrape_settings = ScrapeSettings::from_settings(&settings);
-    let deps = ScrapeDeps {
-        storage: Arc::new(LocalScrapeStorage::new(state.storage(service))),
-        modules: sources.modules,
-        fetcher: Arc::new(HttpImageFetcher::from_settings(&settings)),
-        recognizer: sources.recognizer,
-        settings: Arc::new(move || scrape_settings.clone()),
-        parse_options: sources.parse_options,
-        temp_dir: std::env::temp_dir(),
-    };
-    Ok(ScrapingChain::new(deps, policies).with_control(state.scrape_control().clone()))
 }
 
 /// 允许读写的目录：已配置的下载与媒体库目录；超级管理员另加所选目录（文件为所在目录），以及季图片写入的上级目录。

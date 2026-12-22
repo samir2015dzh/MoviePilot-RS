@@ -1,0 +1,7377 @@
+{
+ "audio_extensions": [
+  ".aac",
+  ".ac3",
+  ".amr",
+  ".caf",
+  ".cda",
+  ".dsf",
+  ".dff",
+  ".kar",
+  ".m4a",
+  ".mp1",
+  ".mp2",
+  ".mp3",
+  ".mid",
+  ".mod",
+  ".mka",
+  ".mpc",
+  ".nsf",
+  ".ogg",
+  ".pcm",
+  ".rmi",
+  ".s3m",
+  ".snd",
+  ".spx",
+  ".tak",
+  ".tta",
+  ".vqf",
+  ".wav",
+  ".wma",
+  ".aifc",
+  ".aiff",
+  ".alac",
+  ".adif",
+  ".adts",
+  ".ape",
+  ".flac",
+  ".midi",
+  ".opus",
+  ".sfalc"
+ ],
+ "media": {
+  "Movie": {
+   "category": "外语电影",
+   "media_id": "550",
+   "media_source": "themoviedb",
+   "original_title": "Movie",
+   "poster_path": "https://image.example/movie.jpg",
+   "title": "Movie",
+   "tmdb_id": 550,
+   "type": "电影",
+   "year": "2026"
+  },
+  "Other": {
+   "category": "外语电影",
+   "media_id": "551",
+   "media_source": "themoviedb",
+   "original_title": "Other",
+   "title": "Other",
+   "tmdb_id": 551,
+   "type": "电影",
+   "year": "2025"
+  },
+  "Show": {
+   "category": "欧美剧",
+   "media_id": "100",
+   "media_source": "themoviedb",
+   "original_title": "Show",
+   "title": "Show",
+   "tmdb_id": 100,
+   "type": "电视剧",
+   "year": "2025"
+  }
+ },
+ "media_extensions": [
+  ".mp4",
+  ".mkv",
+  ".ts",
+  ".iso",
+  ".rmvb",
+  ".avi",
+  ".mov",
+  ".mpeg",
+  ".mpg",
+  ".wmv",
+  ".3gp",
+  ".asf",
+  ".m4v",
+  ".flv",
+  ".m2ts",
+  ".strm",
+  ".tp",
+  ".f4v"
+ ],
+ "meta": {
+  "generator": "scripts/export_transfer_scrape_contract.py",
+  "git": {
+   "dirty": false,
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e"
+  },
+  "hostname": "contract-host",
+  "notify": 42,
+  "packages": {
+   "pydantic": "2.13.4",
+   "sqlalchemy": "2.0.52"
+  },
+  "python": "3.14.11",
+  "release": 39,
+  "scenarios": 35,
+  "scrape": 31
+ },
+ "scenarios": [
+  {
+   "directory": {
+    "download_category_folder": false,
+    "download_path": "<root>/downloads",
+    "download_type_folder": false,
+    "library_category_folder": false,
+    "library_path": "<root>/library",
+    "library_storage": "local",
+    "library_type_folder": true,
+    "media_category": "",
+    "media_type": "",
+    "monitor_type": "downloader",
+    "name": "默认",
+    "notify": true,
+    "overwrite_mode": "never",
+    "priority": 0,
+    "renaming": true,
+    "scraping": true,
+    "storage": "local",
+    "transfer_type": "copy"
+   },
+   "histories": [
+    {
+     "src": "<root>/downloads/Movie.2026.1080p.mkv",
+     "status": true
+    }
+   ],
+   "left": 0,
+   "name": "file_queued",
+   "steps": [
+    {
+     "args": {},
+     "cancel": null,
+     "events": [],
+     "op": "transfer",
+     "result": {
+      "cancelled": false,
+      "success": true
+     },
+     "source": "downloads/Movie.2026.1080p.mkv"
+    },
+    {
+     "events": [
+      {
+       "batch": true,
+       "loop": false,
+       "op": "notify"
+      },
+      {
+       "loop": true,
+       "op": "release"
+      },
+      {
+       "op": "scrape",
+       "payload": {
+        "file_list": [
+         "<root>/library/电影/Movie (2026)/Movie (2026) - 1080p.mkv"
+        ],
+        "fileitem": {
+         "basename": "Movie (2026)",
+         "change_time_ns": null,
+         "children": [],
+         "drive_id": null,
+         "extension": null,
+         "fileid": null,
+         "modify_time": "<time>",
+         "modify_time_ns": null,
+         "name": "Movie (2026)",
+         "parent_fileid": null,
+         "path": "<root>/library/电影/Movie (2026)/",
+         "pickcode": null,
+         "size": null,
+         "storage": "local",
+         "thumbnail": null,
+         "type": "dir",
+         "url": null
+        },
+        "mediainfo": {
+         "actors": [],
+         "adult": null,
+         "anidb_id": null,
+         "anilist_id": null,
+         "backdrop_path": null,
+         "bangumi_id": null,
+         "category": "外语电影",
+         "classification": {
+          "effective": {
+           "category_id": null,
+           "category_path": [
+            "外语电影"
+           ],
+           "rule_id": null,
+           "source": "legacy"
+          },
+          "labels": [],
+          "policy_revision": 0,
+          "recommended": null,
+          "state": "complete"
+         },
+         "classification_facts": {},
+         "collection_id": null,
+         "content_rating": null,
+         "created_by": [],
+         "detail_link": "https://www.themoviedb.org/movie/550",
+         "directors": [],
+         "douban_id": null,
+         "douban_info": null,
+         "en_title": null,
+         "episode_group": null,
+         "episode_groups": [],
+         "episode_run_time": [],
+         "first_air_date": null,
+         "genre_ids": [],
+         "genres": [],
+         "hk_title": null,
+         "homepage": null,
+         "imdb_id": null,
+         "languages": [],
+         "last_air_date": null,
+         "library_category": "外语电影",
+         "logo_language": null,
+         "logo_path": null,
+         "media_id": "550",
+         "media_source": "themoviedb",
+         "metadata_category": "",
+         "names": [],
+         "networks": [],
+         "next_episode_to_air": {},
+         "number_of_episodes": null,
+         "number_of_seasons": null,
+         "origin_country": [],
+         "original_language": null,
+         "original_name": null,
+         "original_title": "Movie",
+         "overview": null,
+         "popularity": null,
+         "poster_path": "https://image.example/movie.jpg",
+         "production_companies": [],
+         "production_countries": [],
+         "release_date": null,
+         "release_dates": [],
+         "runtime": null,
+         "scrape_source": null,
+         "season": null,
+         "season_info": [],
+         "season_years": {},
+         "seasons": {},
+         "sg_title": null,
+         "spoken_languages": [],
+         "status": null,
+         "tagline": null,
+         "title": "Movie",
+         "title_year": "Movie (2026)",
+         "tmdb_id": 550,
+         "tmdb_info": null,
+         "tvdb_id": null,
+         "tw_title": null,
+         "type": "电影",
+         "vote_average": null,
+         "vote_count": null,
+         "year": "2026"
+        },
+        "meta": {
+         "apply_words": [],
+         "audio_encode": null,
+         "begin_episode": null,
+         "begin_season": null,
+         "cn_name": null,
+         "content_variant": null,
+         "customization": null,
+         "edition": "",
+         "en_name": "Movie",
+         "end_episode": null,
+         "end_season": null,
+         "episode_group": null,
+         "episode_list": [],
+         "fps": null,
+         "isfile": true,
+         "media_id": null,
+         "media_source": null,
+         "name": "Movie",
+         "org_string": "Movie.2026.1080p",
+         "original_name": "Movie",
+         "part": null,
+         "resource_effect": null,
+         "resource_pix": "1080p",
+         "resource_team": null,
+         "resource_type": null,
+         "season_episode": "",
+         "subtitle": null,
+         "title": "Movie.2026.1080p.mkv",
+         "total_episode": 0,
+         "total_season": 0,
+         "type": "未知",
+         "video_bit": null,
+         "video_encode": null,
+         "web_source": null,
+         "year": "2026"
+        },
+        "overwrite": false
+       }
+      }
+     ],
+     "op": "worker",
+     "result": null
+    }
+   ],
+   "tree": [
+    {
+     "path": "downloads/Movie.2026.1080p.mkv",
+     "size": 2097152
+    }
+   ]
+  },
+  {
+   "directory": {
+    "download_category_folder": false,
+    "download_path": "<root>/downloads",
+    "download_type_folder": false,
+    "library_category_folder": false,
+    "library_path": "<root>/library",
+    "library_storage": "local",
+    "library_type_folder": true,
+    "media_category": "",
+    "media_type": "",
+    "monitor_type": "downloader",
+    "name": "默认",
+    "notify": true,
+    "overwrite_mode": "never",
+    "priority": 0,
+    "renaming": true,
+    "scraping": true,
+    "storage": "local",
+    "transfer_type": "copy"
+   },
+   "histories": [
+    {
+     "src": "<root>/downloads/Movie.2026.1080p.mkv",
+     "status": true
+    }
+   ],
+   "left": 0,
+   "name": "file_sync",
+   "steps": [
+    {
+     "args": {
+      "background": false
+     },
+     "cancel": null,
+     "events": [
+      {
+       "batch": true,
+       "loop": false,
+       "op": "notify"
+      },
+      {
+       "loop": true,
+       "op": "release"
+      },
+      {
+       "op": "scrape",
+       "payload": {
+        "file_list": [
+         "<root>/library/电影/Movie (2026)/Movie (2026) - 1080p.mkv"
+        ],
+        "fileitem": {
+         "basename": "Movie (2026)",
+         "change_time_ns": null,
+         "children": [],
+         "drive_id": null,
+         "extension": null,
+         "fileid": null,
+         "modify_time": "<time>",
+         "modify_time_ns": null,
+         "name": "Movie (2026)",
+         "parent_fileid": null,
+         "path": "<root>/library/电影/Movie (2026)/",
+         "pickcode": null,
+         "size": null,
+         "storage": "local",
+         "thumbnail": null,
+         "type": "dir",
+         "url": null
+        },
+        "mediainfo": {
+         "actors": [],
+         "adult": null,
+         "anidb_id": null,
+         "anilist_id": null,
+         "backdrop_path": null,
+         "bangumi_id": null,
+         "category": "外语电影",
+         "classification": {
+          "effective": {
+           "category_id": null,
+           "category_path": [
+            "外语电影"
+           ],
+           "rule_id": null,
+           "source": "legacy"
+          },
+          "labels": [],
+          "policy_revision": 0,
+          "recommended": null,
+          "state": "complete"
+         },
+         "classification_facts": {},
+         "collection_id": null,
+         "content_rating": null,
+         "created_by": [],
+         "detail_link": "https://www.themoviedb.org/movie/550",
+         "directors": [],
+         "douban_id": null,
+         "douban_info": null,
+         "en_title": null,
+         "episode_group": null,
+         "episode_groups": [],
+         "episode_run_time": [],
+         "first_air_date": null,
+         "genre_ids": [],
+         "genres": [],
+         "hk_title": null,
+         "homepage": null,
+         "imdb_id": null,
+         "languages": [],
+         "last_air_date": null,
+         "library_category": "外语电影",
+         "logo_language": null,
+         "logo_path": null,
+         "media_id": "550",
+         "media_source": "themoviedb",
+         "metadata_category": "",
+         "names": [],
+         "networks": [],
+         "next_episode_to_air": {},
+         "number_of_episodes": null,
+         "number_of_seasons": null,
+         "origin_country": [],
+         "original_language": null,
+         "original_name": null,
+         "original_title": "Movie",
+         "overview": null,
+         "popularity": null,
+         "poster_path": "https://image.example/movie.jpg",
+         "production_companies": [],
+         "production_countries": [],
+         "release_date": null,
+         "release_dates": [],
+         "runtime": null,
+         "scrape_source": null,
+         "season": null,
+         "season_info": [],
+         "season_years": {},
+         "seasons": {},
+         "sg_title": null,
+         "spoken_languages": [],
+         "status": null,
+         "tagline": null,
+         "title": "Movie",
+         "title_year": "Movie (2026)",
+         "tmdb_id": 550,
+         "tmdb_info": null,
+         "tvdb_id": null,
+         "tw_title": null,
+         "type": "电影",
+         "vote_average": null,
+         "vote_count": null,
+         "year": "2026"
+        },
+        "meta": {
+         "apply_words": [],
+         "audio_encode": null,
+         "begin_episode": null,
+         "begin_season": null,
+         "cn_name": null,
+         "content_variant": null,
+         "customization": null,
+         "edition": "",
+         "en_name": "Movie",
+         "end_episode": null,
+         "end_season": null,
+         "episode_group": null,
+         "episode_list": [],
+         "fps": null,
+         "isfile": true,
+         "media_id": null,
+         "media_source": null,
+         "name": "Movie",
+         "org_string": "Movie.2026.1080p",
+         "original_name": "Movie",
+         "part": null,
+         "resource_effect": null,
+         "resource_pix": "1080p",
+         "resource_team": null,
+         "resource_type": null,
+         "season_episode": "",
+         "subtitle": null,
+         "title": "Movie.2026.1080p.mkv",
+         "total_episode": 0,
+         "total_season": 0,
+         "type": "未知",
+         "video_bit": null,
+         "video_encode": null,
+         "web_source": null,
+         "year": "2026"
+        },
+        "overwrite": false
+       }
+      }
+     ],
+     "op": "transfer",
+     "result": {
+      "cancelled": false,
+      "success": true
+     },
+     "source": "downloads/Movie.2026.1080p.mkv"
+    }
+   ],
+   "tree": [
+    {
+     "path": "downloads/Movie.2026.1080p.mkv",
+     "size": 2097152
+    }
+   ]
+  },
+  {
+   "directory": {
+    "download_category_folder": false,
+    "download_path": "<root>/downloads",
+    "download_type_folder": false,
+    "library_category_folder": false,
+    "library_path": "<root>/library",
+    "library_storage": "local",
+    "library_type_folder": true,
+    "media_category": "",
+    "media_type": "",
+    "monitor_type": "downloader",
+    "name": "默认",
+    "notify": true,
+    "overwrite_mode": "never",
+    "priority": 0,
+    "renaming": true,
+    "scraping": true,
+    "storage": "local",
+    "transfer_type": "copy"
+   },
+   "histories": [
+    {
+     "src": "<root>/downloads/Movie.2026.1080p.mkv",
+     "status": true
+    }
+   ],
+   "left": 0,
+   "name": "file_manual_queued",
+   "steps": [
+    {
+     "args": {
+      "manual": true
+     },
+     "cancel": null,
+     "events": [],
+     "op": "transfer",
+     "result": {
+      "cancelled": false,
+      "success": true
+     },
+     "source": "downloads/Movie.2026.1080p.mkv"
+    },
+    {
+     "events": [
+      {
+       "batch": true,
+       "loop": false,
+       "op": "notify"
+      },
+      {
+       "loop": false,
+       "op": "release"
+      },
+      {
+       "op": "scrape",
+       "payload": {
+        "file_list": [
+         "<root>/library/电影/Movie (2026)/Movie (2026) - 1080p.mkv"
+        ],
+        "fileitem": {
+         "basename": "Movie (2026)",
+         "change_time_ns": null,
+         "children": [],
+         "drive_id": null,
+         "extension": null,
+         "fileid": null,
+         "modify_time": "<time>",
+         "modify_time_ns": null,
+         "name": "Movie (2026)",
+         "parent_fileid": null,
+         "path": "<root>/library/电影/Movie (2026)/",
+         "pickcode": null,
+         "size": null,
+         "storage": "local",
+         "thumbnail": null,
+         "type": "dir",
+         "url": null
+        },
+        "mediainfo": {
+         "actors": [],
+         "adult": null,
+         "anidb_id": null,
+         "anilist_id": null,
+         "backdrop_path": null,
+         "bangumi_id": null,
+         "category": "外语电影",
+         "classification": {
+          "effective": {
+           "category_id": null,
+           "category_path": [
+            "外语电影"
+           ],
+           "rule_id": null,
+           "source": "legacy"
+          },
+          "labels": [],
+          "policy_revision": 0,
+          "recommended": null,
+          "state": "complete"
+         },
+         "classification_facts": {},
+         "collection_id": null,
+         "content_rating": null,
+         "created_by": [],
+         "detail_link": "https://www.themoviedb.org/movie/550",
+         "directors": [],
+         "douban_id": null,
+         "douban_info": null,
+         "en_title": null,
+         "episode_group": null,
+         "episode_groups": [],
+         "episode_run_time": [],
+         "first_air_date": null,
+         "genre_ids": [],
+         "genres": [],
+         "hk_title": null,
+         "homepage": null,
+         "imdb_id": null,
+         "languages": [],
+         "last_air_date": null,
+         "library_category": "外语电影",
+         "logo_language": null,
+         "logo_path": null,
+         "media_id": "550",
+         "media_source": "themoviedb",
+         "metadata_category": "",
+         "names": [],
+         "networks": [],
+         "next_episode_to_air": {},
+         "number_of_episodes": null,
+         "number_of_seasons": null,
+         "origin_country": [],
+         "original_language": null,
+         "original_name": null,
+         "original_title": "Movie",
+         "overview": null,
+         "popularity": null,
+         "poster_path": "https://image.example/movie.jpg",
+         "production_companies": [],
+         "production_countries": [],
+         "release_date": null,
+         "release_dates": [],
+         "runtime": null,
+         "scrape_source": null,
+         "season": null,
+         "season_info": [],
+         "season_years": {},
+         "seasons": {},
+         "sg_title": null,
+         "spoken_languages": [],
+         "status": null,
+         "tagline": null,
+         "title": "Movie",
+         "title_year": "Movie (2026)",
+         "tmdb_id": 550,
+         "tmdb_info": null,
+         "tvdb_id": null,
+         "tw_title": null,
+         "type": "电影",
+         "vote_average": null,
+         "vote_count": null,
+         "year": "2026"
+        },
+        "meta": {
+         "apply_words": [],
+         "audio_encode": null,
+         "begin_episode": null,
+         "begin_season": null,
+         "cn_name": null,
+         "content_variant": null,
+         "customization": null,
+         "edition": "",
+         "en_name": "Movie",
+         "end_episode": null,
+         "end_season": null,
+         "episode_group": null,
+         "episode_list": [],
+         "fps": null,
+         "isfile": true,
+         "media_id": null,
+         "media_source": null,
+         "name": "Movie",
+         "org_string": "Movie.2026.1080p",
+         "original_name": "Movie",
+         "part": null,
+         "resource_effect": null,
+         "resource_pix": "1080p",
+         "resource_team": null,
+         "resource_type": null,
+         "season_episode": "",
+         "subtitle": null,
+         "title": "Movie.2026.1080p.mkv",
+         "total_episode": 0,
+         "total_season": 0,
+         "type": "未知",
+         "video_bit": null,
+         "video_encode": null,
+         "web_source": null,
+         "year": "2026"
+        },
+        "overwrite": false
+       }
+      }
+     ],
+     "op": "worker",
+     "result": null
+    }
+   ],
+   "tree": [
+    {
+     "path": "downloads/Movie.2026.1080p.mkv",
+     "size": 2097152
+    }
+   ]
+  },
+  {
+   "directory": {
+    "download_category_folder": false,
+    "download_path": "<root>/downloads",
+    "download_type_folder": false,
+    "library_category_folder": false,
+    "library_path": "<root>/library",
+    "library_storage": "local",
+    "library_type_folder": true,
+    "media_category": "",
+    "media_type": "",
+    "monitor_type": "downloader",
+    "name": "默认",
+    "notify": true,
+    "overwrite_mode": "never",
+    "priority": 0,
+    "renaming": true,
+    "scraping": true,
+    "storage": "local",
+    "transfer_type": "copy"
+   },
+   "histories": [
+    {
+     "src": "<root>/downloads/Movie.2026.1080p.mkv",
+     "status": true
+    }
+   ],
+   "left": 0,
+   "name": "file_manual_foreground",
+   "steps": [
+    {
+     "args": {
+      "background": false,
+      "manual": true
+     },
+     "cancel": null,
+     "events": [
+      {
+       "loop": false,
+       "op": "release"
+      },
+      {
+       "op": "scrape",
+       "payload": {
+        "file_list": [
+         "<root>/library/电影/Movie (2026)/Movie (2026) - 1080p.mkv"
+        ],
+        "fileitem": {
+         "basename": "Movie (2026)",
+         "change_time_ns": null,
+         "children": [],
+         "drive_id": null,
+         "extension": null,
+         "fileid": null,
+         "modify_time": "<time>",
+         "modify_time_ns": null,
+         "name": "Movie (2026)",
+         "parent_fileid": null,
+         "path": "<root>/library/电影/Movie (2026)/",
+         "pickcode": null,
+         "size": null,
+         "storage": "local",
+         "thumbnail": null,
+         "type": "dir",
+         "url": null
+        },
+        "mediainfo": {
+         "actors": [],
+         "adult": null,
+         "anidb_id": null,
+         "anilist_id": null,
+         "backdrop_path": null,
+         "bangumi_id": null,
+         "category": "外语电影",
+         "classification": {
+          "effective": {
+           "category_id": null,
+           "category_path": [
+            "外语电影"
+           ],
+           "rule_id": null,
+           "source": "legacy"
+          },
+          "labels": [],
+          "policy_revision": 0,
+          "recommended": null,
+          "state": "complete"
+         },
+         "classification_facts": {},
+         "collection_id": null,
+         "content_rating": null,
+         "created_by": [],
+         "detail_link": "https://www.themoviedb.org/movie/550",
+         "directors": [],
+         "douban_id": null,
+         "douban_info": null,
+         "en_title": null,
+         "episode_group": null,
+         "episode_groups": [],
+         "episode_run_time": [],
+         "first_air_date": null,
+         "genre_ids": [],
+         "genres": [],
+         "hk_title": null,
+         "homepage": null,
+         "imdb_id": null,
+         "languages": [],
+         "last_air_date": null,
+         "library_category": "外语电影",
+         "logo_language": null,
+         "logo_path": null,
+         "media_id": "550",
+         "media_source": "themoviedb",
+         "metadata_category": "",
+         "names": [],
+         "networks": [],
+         "next_episode_to_air": {},
+         "number_of_episodes": null,
+         "number_of_seasons": null,
+         "origin_country": [],
+         "original_language": null,
+         "original_name": null,
+         "original_title": "Movie",
+         "overview": null,
+         "popularity": null,
+         "poster_path": "https://image.example/movie.jpg",
+         "production_companies": [],
+         "production_countries": [],
+         "release_date": null,
+         "release_dates": [],
+         "runtime": null,
+         "scrape_source": null,
+         "season": null,
+         "season_info": [],
+         "season_years": {},
+         "seasons": {},
+         "sg_title": null,
+         "spoken_languages": [],
+         "status": null,
+         "tagline": null,
+         "title": "Movie",
+         "title_year": "Movie (2026)",
+         "tmdb_id": 550,
+         "tmdb_info": null,
+         "tvdb_id": null,
+         "tw_title": null,
+         "type": "电影",
+         "vote_average": null,
+         "vote_count": null,
+         "year": "2026"
+        },
+        "meta": {
+         "apply_words": [],
+         "audio_encode": null,
+         "begin_episode": null,
+         "begin_season": null,
+         "cn_name": null,
+         "content_variant": null,
+         "customization": null,
+         "edition": "",
+         "en_name": "Movie",
+         "end_episode": null,
+         "end_season": null,
+         "episode_group": null,
+         "episode_list": [],
+         "fps": null,
+         "isfile": true,
+         "media_id": null,
+         "media_source": null,
+         "name": "Movie",
+         "org_string": "Movie.2026.1080p",
+         "original_name": "Movie",
+         "part": null,
+         "resource_effect": null,
+         "resource_pix": "1080p",
+         "resource_team": null,
+         "resource_type": null,
+         "season_episode": "",
+         "subtitle": null,
+         "title": "Movie.2026.1080p.mkv",
+         "total_episode": 0,
+         "total_season": 0,
+         "type": "未知",
+         "video_bit": null,
+         "video_encode": null,
+         "web_source": null,
+         "year": "2026"
+        },
+        "overwrite": false
+       }
+      }
+     ],
+     "op": "transfer",
+     "result": {
+      "cancelled": false,
+      "success": true
+     },
+     "source": "downloads/Movie.2026.1080p.mkv"
+    }
+   ],
+   "tree": [
+    {
+     "path": "downloads/Movie.2026.1080p.mkv",
+     "size": 2097152
+    }
+   ]
+  },
+  {
+   "directory": {
+    "download_category_folder": false,
+    "download_path": "<root>/downloads",
+    "download_type_folder": false,
+    "library_category_folder": false,
+    "library_path": "<root>/library",
+    "library_storage": "local",
+    "library_type_folder": true,
+    "media_category": "",
+    "media_type": "",
+    "monitor_type": "downloader",
+    "name": "默认",
+    "notify": false,
+    "overwrite_mode": "never",
+    "priority": 0,
+    "renaming": true,
+    "scraping": true,
+    "storage": "local",
+    "transfer_type": "copy"
+   },
+   "histories": [
+    {
+     "src": "<root>/downloads/Movie.2026.1080p.mkv",
+     "status": true
+    }
+   ],
+   "left": 0,
+   "name": "file_notify_off",
+   "steps": [
+    {
+     "args": {},
+     "cancel": null,
+     "events": [],
+     "op": "transfer",
+     "result": {
+      "cancelled": false,
+      "success": true
+     },
+     "source": "downloads/Movie.2026.1080p.mkv"
+    },
+    {
+     "events": [
+      {
+       "loop": true,
+       "op": "release"
+      },
+      {
+       "op": "scrape",
+       "payload": {
+        "file_list": [
+         "<root>/library/电影/Movie (2026)/Movie (2026) - 1080p.mkv"
+        ],
+        "fileitem": {
+         "basename": "Movie (2026)",
+         "change_time_ns": null,
+         "children": [],
+         "drive_id": null,
+         "extension": null,
+         "fileid": null,
+         "modify_time": "<time>",
+         "modify_time_ns": null,
+         "name": "Movie (2026)",
+         "parent_fileid": null,
+         "path": "<root>/library/电影/Movie (2026)/",
+         "pickcode": null,
+         "size": null,
+         "storage": "local",
+         "thumbnail": null,
+         "type": "dir",
+         "url": null
+        },
+        "mediainfo": {
+         "actors": [],
+         "adult": null,
+         "anidb_id": null,
+         "anilist_id": null,
+         "backdrop_path": null,
+         "bangumi_id": null,
+         "category": "外语电影",
+         "classification": {
+          "effective": {
+           "category_id": null,
+           "category_path": [
+            "外语电影"
+           ],
+           "rule_id": null,
+           "source": "legacy"
+          },
+          "labels": [],
+          "policy_revision": 0,
+          "recommended": null,
+          "state": "complete"
+         },
+         "classification_facts": {},
+         "collection_id": null,
+         "content_rating": null,
+         "created_by": [],
+         "detail_link": "https://www.themoviedb.org/movie/550",
+         "directors": [],
+         "douban_id": null,
+         "douban_info": null,
+         "en_title": null,
+         "episode_group": null,
+         "episode_groups": [],
+         "episode_run_time": [],
+         "first_air_date": null,
+         "genre_ids": [],
+         "genres": [],
+         "hk_title": null,
+         "homepage": null,
+         "imdb_id": null,
+         "languages": [],
+         "last_air_date": null,
+         "library_category": "外语电影",
+         "logo_language": null,
+         "logo_path": null,
+         "media_id": "550",
+         "media_source": "themoviedb",
+         "metadata_category": "",
+         "names": [],
+         "networks": [],
+         "next_episode_to_air": {},
+         "number_of_episodes": null,
+         "number_of_seasons": null,
+         "origin_country": [],
+         "original_language": null,
+         "original_name": null,
+         "original_title": "Movie",
+         "overview": null,
+         "popularity": null,
+         "poster_path": "https://image.example/movie.jpg",
+         "production_companies": [],
+         "production_countries": [],
+         "release_date": null,
+         "release_dates": [],
+         "runtime": null,
+         "scrape_source": null,
+         "season": null,
+         "season_info": [],
+         "season_years": {},
+         "seasons": {},
+         "sg_title": null,
+         "spoken_languages": [],
+         "status": null,
+         "tagline": null,
+         "title": "Movie",
+         "title_year": "Movie (2026)",
+         "tmdb_id": 550,
+         "tmdb_info": null,
+         "tvdb_id": null,
+         "tw_title": null,
+         "type": "电影",
+         "vote_average": null,
+         "vote_count": null,
+         "year": "2026"
+        },
+        "meta": {
+         "apply_words": [],
+         "audio_encode": null,
+         "begin_episode": null,
+         "begin_season": null,
+         "cn_name": null,
+         "content_variant": null,
+         "customization": null,
+         "edition": "",
+         "en_name": "Movie",
+         "end_episode": null,
+         "end_season": null,
+         "episode_group": null,
+         "episode_list": [],
+         "fps": null,
+         "isfile": true,
+         "media_id": null,
+         "media_source": null,
+         "name": "Movie",
+         "org_string": "Movie.2026.1080p",
+         "original_name": "Movie",
+         "part": null,
+         "resource_effect": null,
+         "resource_pix": "1080p",
+         "resource_team": null,
+         "resource_type": null,
+         "season_episode": "",
+         "subtitle": null,
+         "title": "Movie.2026.1080p.mkv",
+         "total_episode": 0,
+         "total_season": 0,
+         "type": "未知",
+         "video_bit": null,
+         "video_encode": null,
+         "web_source": null,
+         "year": "2026"
+        },
+        "overwrite": false
+       }
+      }
+     ],
+     "op": "worker",
+     "result": null
+    }
+   ],
+   "tree": [
+    {
+     "path": "downloads/Movie.2026.1080p.mkv",
+     "size": 2097152
+    }
+   ]
+  },
+  {
+   "directory": {
+    "download_category_folder": false,
+    "download_path": "<root>/downloads",
+    "download_type_folder": false,
+    "library_category_folder": false,
+    "library_path": "<root>/library",
+    "library_storage": "local",
+    "library_type_folder": true,
+    "media_category": "",
+    "media_type": "",
+    "monitor_type": "downloader",
+    "name": "默认",
+    "notify": true,
+    "overwrite_mode": "never",
+    "priority": 0,
+    "renaming": true,
+    "scraping": true,
+    "storage": "local",
+    "transfer_type": "copy"
+   },
+   "histories": [
+    {
+     "src": "<root>/downloads/Show.S01/Show.S01E01.1080p.mkv",
+     "status": true
+    },
+    {
+     "src": "<root>/downloads/Show.S01/Show.S01E01.1080p.chs.srt",
+     "status": true
+    },
+    {
+     "src": "<root>/downloads/Show.S01/Show.S01E02.1080p.mkv",
+     "status": true
+    },
+    {
+     "src": "<root>/downloads/Show.S01/Show.S01E03.1080p.mkv",
+     "status": true
+    }
+   ],
+   "left": 0,
+   "name": "season_queued",
+   "steps": [
+    {
+     "args": {},
+     "cancel": null,
+     "events": [],
+     "op": "transfer",
+     "result": {
+      "cancelled": false,
+      "success": true
+     },
+     "source": "downloads/Show.S01/"
+    },
+    {
+     "events": [
+      {
+       "batch": true,
+       "loop": false,
+       "op": "notify"
+      },
+      {
+       "batch": true,
+       "loop": false,
+       "op": "notify"
+      },
+      {
+       "batch": true,
+       "loop": false,
+       "op": "notify"
+      },
+      {
+       "batch": true,
+       "loop": false,
+       "op": "notify"
+      },
+      {
+       "loop": false,
+       "op": "release"
+      },
+      {
+       "op": "scrape",
+       "payload": {
+        "file_list": [
+         "<root>/library/电视剧/Show (2025)/Season 1/Show - S01E01 - 第 1 集.mkv",
+         "<root>/library/电视剧/Show (2025)/Season 1/Show - S01E02 - 第 2 集.mkv",
+         "<root>/library/电视剧/Show (2025)/Season 1/Show - S01E03 - 第 3 集.mkv"
+        ],
+        "fileitem": {
+         "basename": "Season 1",
+         "change_time_ns": null,
+         "children": [],
+         "drive_id": null,
+         "extension": null,
+         "fileid": null,
+         "modify_time": "<time>",
+         "modify_time_ns": null,
+         "name": "Season 1",
+         "parent_fileid": null,
+         "path": "<root>/library/电视剧/Show (2025)/Season 1/",
+         "pickcode": null,
+         "size": null,
+         "storage": "local",
+         "thumbnail": null,
+         "type": "dir",
+         "url": null
+        },
+        "mediainfo": {
+         "actors": [],
+         "adult": null,
+         "anidb_id": null,
+         "anilist_id": null,
+         "backdrop_path": null,
+         "bangumi_id": null,
+         "category": "欧美剧",
+         "classification": {
+          "effective": {
+           "category_id": null,
+           "category_path": [
+            "欧美剧"
+           ],
+           "rule_id": null,
+           "source": "legacy"
+          },
+          "labels": [],
+          "policy_revision": 0,
+          "recommended": null,
+          "state": "complete"
+         },
+         "classification_facts": {},
+         "collection_id": null,
+         "content_rating": null,
+         "created_by": [],
+         "detail_link": "https://www.themoviedb.org/tv/100",
+         "directors": [],
+         "douban_id": null,
+         "douban_info": null,
+         "en_title": null,
+         "episode_group": null,
+         "episode_groups": [],
+         "episode_run_time": [],
+         "first_air_date": null,
+         "genre_ids": [],
+         "genres": [],
+         "hk_title": null,
+         "homepage": null,
+         "imdb_id": null,
+         "languages": [],
+         "last_air_date": null,
+         "library_category": "欧美剧",
+         "logo_language": null,
+         "logo_path": null,
+         "media_id": "100",
+         "media_source": "themoviedb",
+         "metadata_category": "",
+         "names": [],
+         "networks": [],
+         "next_episode_to_air": {},
+         "number_of_episodes": null,
+         "number_of_seasons": null,
+         "origin_country": [],
+         "original_language": null,
+         "original_name": null,
+         "original_title": "Show",
+         "overview": null,
+         "popularity": null,
+         "poster_path": null,
+         "production_companies": [],
+         "production_countries": [],
+         "release_date": null,
+         "release_dates": [],
+         "runtime": null,
+         "scrape_source": null,
+         "season": null,
+         "season_info": [],
+         "season_years": {},
+         "seasons": {},
+         "sg_title": null,
+         "spoken_languages": [],
+         "status": null,
+         "tagline": null,
+         "title": "Show",
+         "title_year": "Show (2025)",
+         "tmdb_id": 100,
+         "tmdb_info": null,
+         "tvdb_id": null,
+         "tw_title": null,
+         "type": "电视剧",
+         "vote_average": null,
+         "vote_count": null,
+         "year": "2025"
+        },
+        "meta": {
+         "apply_words": [],
+         "audio_encode": null,
+         "begin_episode": 1,
+         "begin_season": 1,
+         "cn_name": null,
+         "content_variant": null,
+         "customization": null,
+         "edition": "",
+         "en_name": "Show",
+         "end_episode": null,
+         "end_season": null,
+         "episode_group": null,
+         "episode_list": [
+          1
+         ],
+         "fps": null,
+         "isfile": true,
+         "media_id": null,
+         "media_source": null,
+         "name": "Show",
+         "org_string": "Show.S01E01.1080p",
+         "original_name": "Show",
+         "part": null,
+         "resource_effect": null,
+         "resource_pix": "1080p",
+         "resource_team": null,
+         "resource_type": null,
+         "season_episode": "S01 E01",
+         "subtitle": null,
+         "title": "Show.S01E01.1080p.mkv",
+         "total_episode": 1,
+         "total_season": 1,
+         "type": "电视剧",
+         "video_bit": null,
+         "video_encode": null,
+         "web_source": null,
+         "year": null
+        },
+        "overwrite": false
+       }
+      }
+     ],
+     "op": "worker",
+     "result": null
+    }
+   ],
+   "tree": [
+    {
+     "path": "downloads/Show.S01/Show.S01E01.1080p.mkv",
+     "size": 2097152
+    },
+    {
+     "path": "downloads/Show.S01/Show.S01E02.1080p.mkv",
+     "size": 2097152
+    },
+    {
+     "path": "downloads/Show.S01/Show.S01E03.1080p.mkv",
+     "size": 2097152
+    },
+    {
+     "path": "downloads/Show.S01/Show.S01E01.1080p.chs.srt",
+     "size": 100
+    }
+   ]
+  },
+  {
+   "directory": {
+    "download_category_folder": false,
+    "download_path": "<root>/downloads",
+    "download_type_folder": false,
+    "library_category_folder": false,
+    "library_path": "<root>/library",
+    "library_storage": "local",
+    "library_type_folder": true,
+    "media_category": "",
+    "media_type": "",
+    "monitor_type": "downloader",
+    "name": "默认",
+    "notify": true,
+    "overwrite_mode": "never",
+    "priority": 0,
+    "renaming": true,
+    "scraping": true,
+    "storage": "local",
+    "transfer_type": "copy"
+   },
+   "histories": [
+    {
+     "src": "<root>/downloads/Show.S01/Show.S01E01.1080p.mkv",
+     "status": true
+    },
+    {
+     "src": "<root>/downloads/Show.S01/Show.S01E02.1080p.mkv",
+     "status": true
+    },
+    {
+     "src": "<root>/downloads/Show.S01/Show.S01E03.1080p.mkv",
+     "status": true
+    }
+   ],
+   "left": 0,
+   "name": "season_sync",
+   "steps": [
+    {
+     "args": {
+      "background": false
+     },
+     "cancel": null,
+     "events": [
+      {
+       "batch": true,
+       "loop": false,
+       "op": "notify"
+      },
+      {
+       "batch": true,
+       "loop": false,
+       "op": "notify"
+      },
+      {
+       "batch": true,
+       "loop": false,
+       "op": "notify"
+      },
+      {
+       "loop": false,
+       "op": "release"
+      },
+      {
+       "op": "scrape",
+       "payload": {
+        "file_list": [
+         "<root>/library/电视剧/Show (2025)/Season 1/Show - S01E01 - 第 1 集.mkv",
+         "<root>/library/电视剧/Show (2025)/Season 1/Show - S01E02 - 第 2 集.mkv",
+         "<root>/library/电视剧/Show (2025)/Season 1/Show - S01E03 - 第 3 集.mkv"
+        ],
+        "fileitem": {
+         "basename": "Season 1",
+         "change_time_ns": null,
+         "children": [],
+         "drive_id": null,
+         "extension": null,
+         "fileid": null,
+         "modify_time": "<time>",
+         "modify_time_ns": null,
+         "name": "Season 1",
+         "parent_fileid": null,
+         "path": "<root>/library/电视剧/Show (2025)/Season 1/",
+         "pickcode": null,
+         "size": null,
+         "storage": "local",
+         "thumbnail": null,
+         "type": "dir",
+         "url": null
+        },
+        "mediainfo": {
+         "actors": [],
+         "adult": null,
+         "anidb_id": null,
+         "anilist_id": null,
+         "backdrop_path": null,
+         "bangumi_id": null,
+         "category": "欧美剧",
+         "classification": {
+          "effective": {
+           "category_id": null,
+           "category_path": [
+            "欧美剧"
+           ],
+           "rule_id": null,
+           "source": "legacy"
+          },
+          "labels": [],
+          "policy_revision": 0,
+          "recommended": null,
+          "state": "complete"
+         },
+         "classification_facts": {},
+         "collection_id": null,
+         "content_rating": null,
+         "created_by": [],
+         "detail_link": "https://www.themoviedb.org/tv/100",
+         "directors": [],
+         "douban_id": null,
+         "douban_info": null,
+         "en_title": null,
+         "episode_group": null,
+         "episode_groups": [],
+         "episode_run_time": [],
+         "first_air_date": null,
+         "genre_ids": [],
+         "genres": [],
+         "hk_title": null,
+         "homepage": null,
+         "imdb_id": null,
+         "languages": [],
+         "last_air_date": null,
+         "library_category": "欧美剧",
+         "logo_language": null,
+         "logo_path": null,
+         "media_id": "100",
+         "media_source": "themoviedb",
+         "metadata_category": "",
+         "names": [],
+         "networks": [],
+         "next_episode_to_air": {},
+         "number_of_episodes": null,
+         "number_of_seasons": null,
+         "origin_country": [],
+         "original_language": null,
+         "original_name": null,
+         "original_title": "Show",
+         "overview": null,
+         "popularity": null,
+         "poster_path": null,
+         "production_companies": [],
+         "production_countries": [],
+         "release_date": null,
+         "release_dates": [],
+         "runtime": null,
+         "scrape_source": null,
+         "season": null,
+         "season_info": [],
+         "season_years": {},
+         "seasons": {},
+         "sg_title": null,
+         "spoken_languages": [],
+         "status": null,
+         "tagline": null,
+         "title": "Show",
+         "title_year": "Show (2025)",
+         "tmdb_id": 100,
+         "tmdb_info": null,
+         "tvdb_id": null,
+         "tw_title": null,
+         "type": "电视剧",
+         "vote_average": null,
+         "vote_count": null,
+         "year": "2025"
+        },
+        "meta": {
+         "apply_words": [],
+         "audio_encode": null,
+         "begin_episode": 1,
+         "begin_season": 1,
+         "cn_name": null,
+         "content_variant": null,
+         "customization": null,
+         "edition": "",
+         "en_name": "Show",
+         "end_episode": null,
+         "end_season": null,
+         "episode_group": null,
+         "episode_list": [
+          1
+         ],
+         "fps": null,
+         "isfile": true,
+         "media_id": null,
+         "media_source": null,
+         "name": "Show",
+         "org_string": "Show.S01E01.1080p",
+         "original_name": "Show",
+         "part": null,
+         "resource_effect": null,
+         "resource_pix": "1080p",
+         "resource_team": null,
+         "resource_type": null,
+         "season_episode": "S01 E01",
+         "subtitle": null,
+         "title": "Show.S01E01.1080p.mkv",
+         "total_episode": 1,
+         "total_season": 1,
+         "type": "电视剧",
+         "video_bit": null,
+         "video_encode": null,
+         "web_source": null,
+         "year": null
+        },
+        "overwrite": false
+       }
+      }
+     ],
+     "op": "transfer",
+     "result": {
+      "cancelled": false,
+      "success": true
+     },
+     "source": "downloads/Show.S01/"
+    }
+   ],
+   "tree": [
+    {
+     "path": "downloads/Show.S01/Show.S01E01.1080p.mkv",
+     "size": 2097152
+    },
+    {
+     "path": "downloads/Show.S01/Show.S01E02.1080p.mkv",
+     "size": 2097152
+    },
+    {
+     "path": "downloads/Show.S01/Show.S01E03.1080p.mkv",
+     "size": 2097152
+    }
+   ]
+  },
+  {
+   "directory": {
+    "download_category_folder": false,
+    "download_path": "<root>/downloads",
+    "download_type_folder": false,
+    "library_category_folder": false,
+    "library_path": "<root>/library",
+    "library_storage": "local",
+    "library_type_folder": true,
+    "media_category": "",
+    "media_type": "",
+    "monitor_type": "downloader",
+    "name": "默认",
+    "notify": true,
+    "overwrite_mode": "never",
+    "priority": 0,
+    "renaming": true,
+    "scraping": true,
+    "storage": "local",
+    "transfer_type": "copy"
+   },
+   "histories": [
+    {
+     "src": "<root>/downloads/Show/S01/Show.S01E01.1080p.mkv",
+     "status": true
+    },
+    {
+     "src": "<root>/downloads/Show/S02/Show.S02E01.1080p.mkv",
+     "status": true
+    }
+   ],
+   "left": 0,
+   "name": "two_seasons",
+   "steps": [
+    {
+     "args": {},
+     "cancel": null,
+     "events": [],
+     "op": "transfer",
+     "result": {
+      "cancelled": false,
+      "success": true
+     },
+     "source": "downloads/Show/"
+    },
+    {
+     "events": [
+      {
+       "batch": true,
+       "loop": false,
+       "op": "notify"
+      },
+      {
+       "batch": true,
+       "loop": false,
+       "op": "notify"
+      },
+      {
+       "loop": false,
+       "op": "release"
+      },
+      {
+       "op": "scrape",
+       "payload": {
+        "file_list": [
+         "<root>/library/电视剧/Show (2025)/Season 1/Show - S01E01 - 第 1 集.mkv"
+        ],
+        "fileitem": {
+         "basename": "Season 1",
+         "change_time_ns": null,
+         "children": [],
+         "drive_id": null,
+         "extension": null,
+         "fileid": null,
+         "modify_time": "<time>",
+         "modify_time_ns": null,
+         "name": "Season 1",
+         "parent_fileid": null,
+         "path": "<root>/library/电视剧/Show (2025)/Season 1/",
+         "pickcode": null,
+         "size": null,
+         "storage": "local",
+         "thumbnail": null,
+         "type": "dir",
+         "url": null
+        },
+        "mediainfo": {
+         "actors": [],
+         "adult": null,
+         "anidb_id": null,
+         "anilist_id": null,
+         "backdrop_path": null,
+         "bangumi_id": null,
+         "category": "欧美剧",
+         "classification": {
+          "effective": {
+           "category_id": null,
+           "category_path": [
+            "欧美剧"
+           ],
+           "rule_id": null,
+           "source": "legacy"
+          },
+          "labels": [],
+          "policy_revision": 0,
+          "recommended": null,
+          "state": "complete"
+         },
+         "classification_facts": {},
+         "collection_id": null,
+         "content_rating": null,
+         "created_by": [],
+         "detail_link": "https://www.themoviedb.org/tv/100",
+         "directors": [],
+         "douban_id": null,
+         "douban_info": null,
+         "en_title": null,
+         "episode_group": null,
+         "episode_groups": [],
+         "episode_run_time": [],
+         "first_air_date": null,
+         "genre_ids": [],
+         "genres": [],
+         "hk_title": null,
+         "homepage": null,
+         "imdb_id": null,
+         "languages": [],
+         "last_air_date": null,
+         "library_category": "欧美剧",
+         "logo_language": null,
+         "logo_path": null,
+         "media_id": "100",
+         "media_source": "themoviedb",
+         "metadata_category": "",
+         "names": [],
+         "networks": [],
+         "next_episode_to_air": {},
+         "number_of_episodes": null,
+         "number_of_seasons": null,
+         "origin_country": [],
+         "original_language": null,
+         "original_name": null,
+         "original_title": "Show",
+         "overview": null,
+         "popularity": null,
+         "poster_path": null,
+         "production_companies": [],
+         "production_countries": [],
+         "release_date": null,
+         "release_dates": [],
+         "runtime": null,
+         "scrape_source": null,
+         "season": null,
+         "season_info": [],
+         "season_years": {},
+         "seasons": {},
+         "sg_title": null,
+         "spoken_languages": [],
+         "status": null,
+         "tagline": null,
+         "title": "Show",
+         "title_year": "Show (2025)",
+         "tmdb_id": 100,
+         "tmdb_info": null,
+         "tvdb_id": null,
+         "tw_title": null,
+         "type": "电视剧",
+         "vote_average": null,
+         "vote_count": null,
+         "year": "2025"
+        },
+        "meta": {
+         "apply_words": [],
+         "audio_encode": null,
+         "begin_episode": 1,
+         "begin_season": 1,
+         "cn_name": null,
+         "content_variant": null,
+         "customization": null,
+         "edition": "",
+         "en_name": "Show",
+         "end_episode": null,
+         "end_season": null,
+         "episode_group": null,
+         "episode_list": [
+          1
+         ],
+         "fps": null,
+         "isfile": true,
+         "media_id": null,
+         "media_source": null,
+         "name": "Show",
+         "org_string": "Show.S01E01.1080p",
+         "original_name": "Show",
+         "part": null,
+         "resource_effect": null,
+         "resource_pix": "1080p",
+         "resource_team": null,
+         "resource_type": null,
+         "season_episode": "S01 E01",
+         "subtitle": null,
+         "title": "Show.S01E01.1080p.mkv",
+         "total_episode": 1,
+         "total_season": 1,
+         "type": "电视剧",
+         "video_bit": null,
+         "video_encode": null,
+         "web_source": null,
+         "year": null
+        },
+        "overwrite": false
+       }
+      },
+      {
+       "op": "scrape",
+       "payload": {
+        "file_list": [
+         "<root>/library/电视剧/Show (2025)/Season 2/Show - S02E01 - 第 1 集.mkv"
+        ],
+        "fileitem": {
+         "basename": "Season 2",
+         "change_time_ns": null,
+         "children": [],
+         "drive_id": null,
+         "extension": null,
+         "fileid": null,
+         "modify_time": "<time>",
+         "modify_time_ns": null,
+         "name": "Season 2",
+         "parent_fileid": null,
+         "path": "<root>/library/电视剧/Show (2025)/Season 2/",
+         "pickcode": null,
+         "size": null,
+         "storage": "local",
+         "thumbnail": null,
+         "type": "dir",
+         "url": null
+        },
+        "mediainfo": {
+         "actors": [],
+         "adult": null,
+         "anidb_id": null,
+         "anilist_id": null,
+         "backdrop_path": null,
+         "bangumi_id": null,
+         "category": "欧美剧",
+         "classification": {
+          "effective": {
+           "category_id": null,
+           "category_path": [
+            "欧美剧"
+           ],
+           "rule_id": null,
+           "source": "legacy"
+          },
+          "labels": [],
+          "policy_revision": 0,
+          "recommended": null,
+          "state": "complete"
+         },
+         "classification_facts": {},
+         "collection_id": null,
+         "content_rating": null,
+         "created_by": [],
+         "detail_link": "https://www.themoviedb.org/tv/100",
+         "directors": [],
+         "douban_id": null,
+         "douban_info": null,
+         "en_title": null,
+         "episode_group": null,
+         "episode_groups": [],
+         "episode_run_time": [],
+         "first_air_date": null,
+         "genre_ids": [],
+         "genres": [],
+         "hk_title": null,
+         "homepage": null,
+         "imdb_id": null,
+         "languages": [],
+         "last_air_date": null,
+         "library_category": "欧美剧",
+         "logo_language": null,
+         "logo_path": null,
+         "media_id": "100",
+         "media_source": "themoviedb",
+         "metadata_category": "",
+         "names": [],
+         "networks": [],
+         "next_episode_to_air": {},
+         "number_of_episodes": null,
+         "number_of_seasons": null,
+         "origin_country": [],
+         "original_language": null,
+         "original_name": null,
+         "original_title": "Show",
+         "overview": null,
+         "popularity": null,
+         "poster_path": null,
+         "production_companies": [],
+         "production_countries": [],
+         "release_date": null,
+         "release_dates": [],
+         "runtime": null,
+         "scrape_source": null,
+         "season": null,
+         "season_info": [],
+         "season_years": {},
+         "seasons": {},
+         "sg_title": null,
+         "spoken_languages": [],
+         "status": null,
+         "tagline": null,
+         "title": "Show",
+         "title_year": "Show (2025)",
+         "tmdb_id": 100,
+         "tmdb_info": null,
+         "tvdb_id": null,
+         "tw_title": null,
+         "type": "电视剧",
+         "vote_average": null,
+         "vote_count": null,
+         "year": "2025"
+        },
+        "meta": {
+         "apply_words": [],
+         "audio_encode": null,
+         "begin_episode": 1,
+         "begin_season": 2,
+         "cn_name": null,
+         "content_variant": null,
+         "customization": null,
+         "edition": "",
+         "en_name": "Show",
+         "end_episode": null,
+         "end_season": null,
+         "episode_group": null,
+         "episode_list": [
+          1
+         ],
+         "fps": null,
+         "isfile": true,
+         "media_id": null,
+         "media_source": null,
+         "name": "Show",
+         "org_string": "Show.S02E01.1080p",
+         "original_name": "Show",
+         "part": null,
+         "resource_effect": null,
+         "resource_pix": "1080p",
+         "resource_team": null,
+         "resource_type": null,
+         "season_episode": "S02 E01",
+         "subtitle": null,
+         "title": "Show.S02E01.1080p.mkv",
+         "total_episode": 1,
+         "total_season": 1,
+         "type": "电视剧",
+         "video_bit": null,
+         "video_encode": null,
+         "web_source": null,
+         "year": null
+        },
+        "overwrite": false
+       }
+      }
+     ],
+     "op": "worker",
+     "result": null
+    }
+   ],
+   "tree": [
+    {
+     "path": "downloads/Show/S01/Show.S01E01.1080p.mkv",
+     "size": 2097152
+    },
+    {
+     "path": "downloads/Show/S02/Show.S02E01.1080p.mkv",
+     "size": 2097152
+    }
+   ]
+  },
+  {
+   "directory": {
+    "download_category_folder": false,
+    "download_path": "<root>/downloads",
+    "download_type_folder": false,
+    "library_category_folder": false,
+    "library_path": "<root>/library",
+    "library_storage": "local",
+    "library_type_folder": true,
+    "media_category": "",
+    "media_type": "",
+    "monitor_type": "downloader",
+    "name": "默认",
+    "notify": true,
+    "overwrite_mode": "never",
+    "priority": 0,
+    "renaming": true,
+    "scraping": true,
+    "storage": "local",
+    "transfer_type": "copy"
+   },
+   "histories": [
+    {
+     "src": "<root>/downloads/Pack/Movie.2026.1080p.mkv",
+     "status": true
+    },
+    {
+     "src": "<root>/downloads/Pack/Other.2025.1080p.mkv",
+     "status": true
+    }
+   ],
+   "left": 0,
+   "name": "collection",
+   "steps": [
+    {
+     "args": {},
+     "cancel": null,
+     "events": [],
+     "op": "transfer",
+     "result": {
+      "cancelled": false,
+      "success": true
+     },
+     "source": "downloads/Pack/"
+    },
+    {
+     "events": [
+      {
+       "batch": true,
+       "loop": false,
+       "op": "notify"
+      },
+      {
+       "batch": true,
+       "loop": false,
+       "op": "notify"
+      },
+      {
+       "loop": false,
+       "op": "release"
+      },
+      {
+       "op": "scrape",
+       "payload": {
+        "file_list": [
+         "<root>/library/电影/Movie (2026)/Movie (2026) - 1080p.mkv"
+        ],
+        "fileitem": {
+         "basename": "Movie (2026)",
+         "change_time_ns": null,
+         "children": [],
+         "drive_id": null,
+         "extension": null,
+         "fileid": null,
+         "modify_time": "<time>",
+         "modify_time_ns": null,
+         "name": "Movie (2026)",
+         "parent_fileid": null,
+         "path": "<root>/library/电影/Movie (2026)/",
+         "pickcode": null,
+         "size": null,
+         "storage": "local",
+         "thumbnail": null,
+         "type": "dir",
+         "url": null
+        },
+        "mediainfo": {
+         "actors": [],
+         "adult": null,
+         "anidb_id": null,
+         "anilist_id": null,
+         "backdrop_path": null,
+         "bangumi_id": null,
+         "category": "外语电影",
+         "classification": {
+          "effective": {
+           "category_id": null,
+           "category_path": [
+            "外语电影"
+           ],
+           "rule_id": null,
+           "source": "legacy"
+          },
+          "labels": [],
+          "policy_revision": 0,
+          "recommended": null,
+          "state": "complete"
+         },
+         "classification_facts": {},
+         "collection_id": null,
+         "content_rating": null,
+         "created_by": [],
+         "detail_link": "https://www.themoviedb.org/movie/550",
+         "directors": [],
+         "douban_id": null,
+         "douban_info": null,
+         "en_title": null,
+         "episode_group": null,
+         "episode_groups": [],
+         "episode_run_time": [],
+         "first_air_date": null,
+         "genre_ids": [],
+         "genres": [],
+         "hk_title": null,
+         "homepage": null,
+         "imdb_id": null,
+         "languages": [],
+         "last_air_date": null,
+         "library_category": "外语电影",
+         "logo_language": null,
+         "logo_path": null,
+         "media_id": "550",
+         "media_source": "themoviedb",
+         "metadata_category": "",
+         "names": [],
+         "networks": [],
+         "next_episode_to_air": {},
+         "number_of_episodes": null,
+         "number_of_seasons": null,
+         "origin_country": [],
+         "original_language": null,
+         "original_name": null,
+         "original_title": "Movie",
+         "overview": null,
+         "popularity": null,
+         "poster_path": "https://image.example/movie.jpg",
+         "production_companies": [],
+         "production_countries": [],
+         "release_date": null,
+         "release_dates": [],
+         "runtime": null,
+         "scrape_source": null,
+         "season": null,
+         "season_info": [],
+         "season_years": {},
+         "seasons": {},
+         "sg_title": null,
+         "spoken_languages": [],
+         "status": null,
+         "tagline": null,
+         "title": "Movie",
+         "title_year": "Movie (2026)",
+         "tmdb_id": 550,
+         "tmdb_info": null,
+         "tvdb_id": null,
+         "tw_title": null,
+         "type": "电影",
+         "vote_average": null,
+         "vote_count": null,
+         "year": "2026"
+        },
+        "meta": {
+         "apply_words": [],
+         "audio_encode": null,
+         "begin_episode": null,
+         "begin_season": null,
+         "cn_name": null,
+         "content_variant": null,
+         "customization": null,
+         "edition": "",
+         "en_name": "Movie",
+         "end_episode": null,
+         "end_season": null,
+         "episode_group": null,
+         "episode_list": [],
+         "fps": null,
+         "isfile": true,
+         "media_id": null,
+         "media_source": null,
+         "name": "Movie",
+         "org_string": "Movie.2026.1080p",
+         "original_name": "Movie",
+         "part": null,
+         "resource_effect": null,
+         "resource_pix": "1080p",
+         "resource_team": null,
+         "resource_type": null,
+         "season_episode": "",
+         "subtitle": null,
+         "title": "Movie.2026.1080p.mkv",
+         "total_episode": 0,
+         "total_season": 0,
+         "type": "未知",
+         "video_bit": null,
+         "video_encode": null,
+         "web_source": null,
+         "year": "2026"
+        },
+        "overwrite": false
+       }
+      },
+      {
+       "op": "scrape",
+       "payload": {
+        "file_list": [
+         "<root>/library/电影/Other (2025)/Other (2025) - 1080p.mkv"
+        ],
+        "fileitem": {
+         "basename": "Other (2025)",
+         "change_time_ns": null,
+         "children": [],
+         "drive_id": null,
+         "extension": null,
+         "fileid": null,
+         "modify_time": "<time>",
+         "modify_time_ns": null,
+         "name": "Other (2025)",
+         "parent_fileid": null,
+         "path": "<root>/library/电影/Other (2025)/",
+         "pickcode": null,
+         "size": null,
+         "storage": "local",
+         "thumbnail": null,
+         "type": "dir",
+         "url": null
+        },
+        "mediainfo": {
+         "actors": [],
+         "adult": null,
+         "anidb_id": null,
+         "anilist_id": null,
+         "backdrop_path": null,
+         "bangumi_id": null,
+         "category": "外语电影",
+         "classification": {
+          "effective": {
+           "category_id": null,
+           "category_path": [
+            "外语电影"
+           ],
+           "rule_id": null,
+           "source": "legacy"
+          },
+          "labels": [],
+          "policy_revision": 0,
+          "recommended": null,
+          "state": "complete"
+         },
+         "classification_facts": {},
+         "collection_id": null,
+         "content_rating": null,
+         "created_by": [],
+         "detail_link": "https://www.themoviedb.org/movie/551",
+         "directors": [],
+         "douban_id": null,
+         "douban_info": null,
+         "en_title": null,
+         "episode_group": null,
+         "episode_groups": [],
+         "episode_run_time": [],
+         "first_air_date": null,
+         "genre_ids": [],
+         "genres": [],
+         "hk_title": null,
+         "homepage": null,
+         "imdb_id": null,
+         "languages": [],
+         "last_air_date": null,
+         "library_category": "外语电影",
+         "logo_language": null,
+         "logo_path": null,
+         "media_id": "551",
+         "media_source": "themoviedb",
+         "metadata_category": "",
+         "names": [],
+         "networks": [],
+         "next_episode_to_air": {},
+         "number_of_episodes": null,
+         "number_of_seasons": null,
+         "origin_country": [],
+         "original_language": null,
+         "original_name": null,
+         "original_title": "Other",
+         "overview": null,
+         "popularity": null,
+         "poster_path": null,
+         "production_companies": [],
+         "production_countries": [],
+         "release_date": null,
+         "release_dates": [],
+         "runtime": null,
+         "scrape_source": null,
+         "season": null,
+         "season_info": [],
+         "season_years": {},
+         "seasons": {},
+         "sg_title": null,
+         "spoken_languages": [],
+         "status": null,
+         "tagline": null,
+         "title": "Other",
+         "title_year": "Other (2025)",
+         "tmdb_id": 551,
+         "tmdb_info": null,
+         "tvdb_id": null,
+         "tw_title": null,
+         "type": "电影",
+         "vote_average": null,
+         "vote_count": null,
+         "year": "2025"
+        },
+        "meta": {
+         "apply_words": [],
+         "audio_encode": null,
+         "begin_episode": null,
+         "begin_season": null,
+         "cn_name": null,
+         "content_variant": null,
+         "customization": null,
+         "edition": "",
+         "en_name": "Other",
+         "end_episode": null,
+         "end_season": null,
+         "episode_group": null,
+         "episode_list": [],
+         "fps": null,
+         "isfile": true,
+         "media_id": null,
+         "media_source": null,
+         "name": "Other",
+         "org_string": "Other.2025.1080p",
+         "original_name": "Other",
+         "part": null,
+         "resource_effect": null,
+         "resource_pix": "1080p",
+         "resource_team": null,
+         "resource_type": null,
+         "season_episode": "",
+         "subtitle": null,
+         "title": "Other.2025.1080p.mkv",
+         "total_episode": 0,
+         "total_season": 0,
+         "type": "未知",
+         "video_bit": null,
+         "video_encode": null,
+         "web_source": null,
+         "year": "2025"
+        },
+        "overwrite": false
+       }
+      }
+     ],
+     "op": "worker",
+     "result": null
+    }
+   ],
+   "tree": [
+    {
+     "path": "downloads/Pack/Movie.2026.1080p.mkv",
+     "size": 2097152
+    },
+    {
+     "path": "downloads/Pack/Other.2025.1080p.mkv",
+     "size": 2097152
+    }
+   ]
+  },
+  {
+   "directory": {
+    "download_category_folder": false,
+    "download_path": "<root>/downloads",
+    "download_type_folder": false,
+    "library_category_folder": false,
+    "library_path": "<root>/library",
+    "library_storage": "local",
+    "library_type_folder": true,
+    "media_category": "",
+    "media_type": "",
+    "monitor_type": "downloader",
+    "name": "默认",
+    "notify": true,
+    "overwrite_mode": "never",
+    "priority": 0,
+    "renaming": true,
+    "scraping": true,
+    "storage": "local",
+    "transfer_type": "copy"
+   },
+   "histories": [
+    {
+     "src": "<root>/downloads/Show.S01/Show.S01E01.1080p.mkv",
+     "status": true
+    },
+    {
+     "src": "<root>/downloads/Show.S01/Show.S01E02.1080p.mkv",
+     "status": true
+    }
+   ],
+   "left": 0,
+   "name": "two_requests",
+   "steps": [
+    {
+     "args": {},
+     "cancel": null,
+     "events": [],
+     "op": "transfer",
+     "result": {
+      "cancelled": false,
+      "success": true
+     },
+     "source": "downloads/Show.S01/Show.S01E01.1080p.mkv"
+    },
+    {
+     "args": {},
+     "cancel": null,
+     "events": [],
+     "op": "transfer",
+     "result": {
+      "cancelled": false,
+      "success": true
+     },
+     "source": "downloads/Show.S01/Show.S01E02.1080p.mkv"
+    },
+    {
+     "events": [
+      {
+       "batch": true,
+       "loop": false,
+       "op": "notify"
+      },
+      {
+       "loop": true,
+       "op": "release"
+      },
+      {
+       "op": "scrape",
+       "payload": {
+        "file_list": [
+         "<root>/library/电视剧/Show (2025)/Season 1/Show - S01E01 - 第 1 集.mkv"
+        ],
+        "fileitem": {
+         "basename": "Season 1",
+         "change_time_ns": null,
+         "children": [],
+         "drive_id": null,
+         "extension": null,
+         "fileid": null,
+         "modify_time": "<time>",
+         "modify_time_ns": null,
+         "name": "Season 1",
+         "parent_fileid": null,
+         "path": "<root>/library/电视剧/Show (2025)/Season 1/",
+         "pickcode": null,
+         "size": null,
+         "storage": "local",
+         "thumbnail": null,
+         "type": "dir",
+         "url": null
+        },
+        "mediainfo": {
+         "actors": [],
+         "adult": null,
+         "anidb_id": null,
+         "anilist_id": null,
+         "backdrop_path": null,
+         "bangumi_id": null,
+         "category": "欧美剧",
+         "classification": {
+          "effective": {
+           "category_id": null,
+           "category_path": [
+            "欧美剧"
+           ],
+           "rule_id": null,
+           "source": "legacy"
+          },
+          "labels": [],
+          "policy_revision": 0,
+          "recommended": null,
+          "state": "complete"
+         },
+         "classification_facts": {},
+         "collection_id": null,
+         "content_rating": null,
+         "created_by": [],
+         "detail_link": "https://www.themoviedb.org/tv/100",
+         "directors": [],
+         "douban_id": null,
+         "douban_info": null,
+         "en_title": null,
+         "episode_group": null,
+         "episode_groups": [],
+         "episode_run_time": [],
+         "first_air_date": null,
+         "genre_ids": [],
+         "genres": [],
+         "hk_title": null,
+         "homepage": null,
+         "imdb_id": null,
+         "languages": [],
+         "last_air_date": null,
+         "library_category": "欧美剧",
+         "logo_language": null,
+         "logo_path": null,
+         "media_id": "100",
+         "media_source": "themoviedb",
+         "metadata_category": "",
+         "names": [],
+         "networks": [],
+         "next_episode_to_air": {},
+         "number_of_episodes": null,
+         "number_of_seasons": null,
+         "origin_country": [],
+         "original_language": null,
+         "original_name": null,
+         "original_title": "Show",
+         "overview": null,
+         "popularity": null,
+         "poster_path": null,
+         "production_companies": [],
+         "production_countries": [],
+         "release_date": null,
+         "release_dates": [],
+         "runtime": null,
+         "scrape_source": null,
+         "season": null,
+         "season_info": [],
+         "season_years": {},
+         "seasons": {},
+         "sg_title": null,
+         "spoken_languages": [],
+         "status": null,
+         "tagline": null,
+         "title": "Show",
+         "title_year": "Show (2025)",
+         "tmdb_id": 100,
+         "tmdb_info": null,
+         "tvdb_id": null,
+         "tw_title": null,
+         "type": "电视剧",
+         "vote_average": null,
+         "vote_count": null,
+         "year": "2025"
+        },
+        "meta": {
+         "apply_words": [],
+         "audio_encode": null,
+         "begin_episode": 1,
+         "begin_season": 1,
+         "cn_name": null,
+         "content_variant": null,
+         "customization": null,
+         "edition": "",
+         "en_name": "Show",
+         "end_episode": null,
+         "end_season": null,
+         "episode_group": null,
+         "episode_list": [
+          1
+         ],
+         "fps": null,
+         "isfile": true,
+         "media_id": null,
+         "media_source": null,
+         "name": "Show",
+         "org_string": "Show.S01E01.1080p",
+         "original_name": "Show",
+         "part": null,
+         "resource_effect": null,
+         "resource_pix": "1080p",
+         "resource_team": null,
+         "resource_type": null,
+         "season_episode": "S01 E01",
+         "subtitle": null,
+         "title": "Show.S01E01.1080p.mkv",
+         "total_episode": 1,
+         "total_season": 1,
+         "type": "电视剧",
+         "video_bit": null,
+         "video_encode": null,
+         "web_source": null,
+         "year": null
+        },
+        "overwrite": false
+       }
+      },
+      {
+       "batch": true,
+       "loop": false,
+       "op": "notify"
+      },
+      {
+       "loop": true,
+       "op": "release"
+      },
+      {
+       "op": "scrape",
+       "payload": {
+        "file_list": [
+         "<root>/library/电视剧/Show (2025)/Season 1/Show - S01E02 - 第 2 集.mkv"
+        ],
+        "fileitem": {
+         "basename": "Season 1",
+         "change_time_ns": null,
+         "children": [],
+         "drive_id": null,
+         "extension": null,
+         "fileid": null,
+         "modify_time": "<time>",
+         "modify_time_ns": null,
+         "name": "Season 1",
+         "parent_fileid": null,
+         "path": "<root>/library/电视剧/Show (2025)/Season 1/",
+         "pickcode": null,
+         "size": null,
+         "storage": "local",
+         "thumbnail": null,
+         "type": "dir",
+         "url": null
+        },
+        "mediainfo": {
+         "actors": [],
+         "adult": null,
+         "anidb_id": null,
+         "anilist_id": null,
+         "backdrop_path": null,
+         "bangumi_id": null,
+         "category": "欧美剧",
+         "classification": {
+          "effective": {
+           "category_id": null,
+           "category_path": [
+            "欧美剧"
+           ],
+           "rule_id": null,
+           "source": "legacy"
+          },
+          "labels": [],
+          "policy_revision": 0,
+          "recommended": null,
+          "state": "complete"
+         },
+         "classification_facts": {},
+         "collection_id": null,
+         "content_rating": null,
+         "created_by": [],
+         "detail_link": "https://www.themoviedb.org/tv/100",
+         "directors": [],
+         "douban_id": null,
+         "douban_info": null,
+         "en_title": null,
+         "episode_group": null,
+         "episode_groups": [],
+         "episode_run_time": [],
+         "first_air_date": null,
+         "genre_ids": [],
+         "genres": [],
+         "hk_title": null,
+         "homepage": null,
+         "imdb_id": null,
+         "languages": [],
+         "last_air_date": null,
+         "library_category": "欧美剧",
+         "logo_language": null,
+         "logo_path": null,
+         "media_id": "100",
+         "media_source": "themoviedb",
+         "metadata_category": "",
+         "names": [],
+         "networks": [],
+         "next_episode_to_air": {},
+         "number_of_episodes": null,
+         "number_of_seasons": null,
+         "origin_country": [],
+         "original_language": null,
+         "original_name": null,
+         "original_title": "Show",
+         "overview": null,
+         "popularity": null,
+         "poster_path": null,
+         "production_companies": [],
+         "production_countries": [],
+         "release_date": null,
+         "release_dates": [],
+         "runtime": null,
+         "scrape_source": null,
+         "season": null,
+         "season_info": [],
+         "season_years": {},
+         "seasons": {},
+         "sg_title": null,
+         "spoken_languages": [],
+         "status": null,
+         "tagline": null,
+         "title": "Show",
+         "title_year": "Show (2025)",
+         "tmdb_id": 100,
+         "tmdb_info": null,
+         "tvdb_id": null,
+         "tw_title": null,
+         "type": "电视剧",
+         "vote_average": null,
+         "vote_count": null,
+         "year": "2025"
+        },
+        "meta": {
+         "apply_words": [],
+         "audio_encode": null,
+         "begin_episode": 2,
+         "begin_season": 1,
+         "cn_name": null,
+         "content_variant": null,
+         "customization": null,
+         "edition": "",
+         "en_name": "Show",
+         "end_episode": null,
+         "end_season": null,
+         "episode_group": null,
+         "episode_list": [
+          2
+         ],
+         "fps": null,
+         "isfile": true,
+         "media_id": null,
+         "media_source": null,
+         "name": "Show",
+         "org_string": "Show.S01E02.1080p",
+         "original_name": "Show",
+         "part": null,
+         "resource_effect": null,
+         "resource_pix": "1080p",
+         "resource_team": null,
+         "resource_type": null,
+         "season_episode": "S01 E02",
+         "subtitle": null,
+         "title": "Show.S01E02.1080p.mkv",
+         "total_episode": 1,
+         "total_season": 1,
+         "type": "电视剧",
+         "video_bit": null,
+         "video_encode": null,
+         "web_source": null,
+         "year": null
+        },
+        "overwrite": false
+       }
+      }
+     ],
+     "op": "worker",
+     "result": null
+    }
+   ],
+   "tree": [
+    {
+     "path": "downloads/Show.S01/Show.S01E01.1080p.mkv",
+     "size": 2097152
+    },
+    {
+     "path": "downloads/Show.S01/Show.S01E02.1080p.mkv",
+     "size": 2097152
+    }
+   ]
+  },
+  {
+   "directory": {
+    "download_category_folder": false,
+    "download_path": "<root>/downloads",
+    "download_type_folder": false,
+    "library_category_folder": false,
+    "library_path": "<root>/library",
+    "library_storage": "local",
+    "library_type_folder": true,
+    "media_category": "",
+    "media_type": "",
+    "monitor_type": "downloader",
+    "name": "默认",
+    "notify": true,
+    "overwrite_mode": "never",
+    "priority": 0,
+    "renaming": true,
+    "scraping": true,
+    "storage": "local",
+    "transfer_type": "copy"
+   },
+   "histories": [
+    {
+     "src": "<root>/downloads/Movie.2026.1080p.mkv",
+     "status": true
+    }
+   ],
+   "left": 0,
+   "name": "same_file_twice",
+   "steps": [
+    {
+     "args": {},
+     "cancel": null,
+     "events": [],
+     "op": "transfer",
+     "result": {
+      "cancelled": false,
+      "success": true
+     },
+     "source": "downloads/Movie.2026.1080p.mkv"
+    },
+    {
+     "args": {},
+     "cancel": null,
+     "events": [],
+     "op": "transfer",
+     "result": {
+      "cancelled": false,
+      "success": true
+     },
+     "source": "downloads/Movie.2026.1080p.mkv"
+    },
+    {
+     "events": [
+      {
+       "batch": true,
+       "loop": false,
+       "op": "notify"
+      },
+      {
+       "loop": true,
+       "op": "release"
+      },
+      {
+       "op": "scrape",
+       "payload": {
+        "file_list": [
+         "<root>/library/电影/Movie (2026)/Movie (2026) - 1080p.mkv"
+        ],
+        "fileitem": {
+         "basename": "Movie (2026)",
+         "change_time_ns": null,
+         "children": [],
+         "drive_id": null,
+         "extension": null,
+         "fileid": null,
+         "modify_time": "<time>",
+         "modify_time_ns": null,
+         "name": "Movie (2026)",
+         "parent_fileid": null,
+         "path": "<root>/library/电影/Movie (2026)/",
+         "pickcode": null,
+         "size": null,
+         "storage": "local",
+         "thumbnail": null,
+         "type": "dir",
+         "url": null
+        },
+        "mediainfo": {
+         "actors": [],
+         "adult": null,
+         "anidb_id": null,
+         "anilist_id": null,
+         "backdrop_path": null,
+         "bangumi_id": null,
+         "category": "外语电影",
+         "classification": {
+          "effective": {
+           "category_id": null,
+           "category_path": [
+            "外语电影"
+           ],
+           "rule_id": null,
+           "source": "legacy"
+          },
+          "labels": [],
+          "policy_revision": 0,
+          "recommended": null,
+          "state": "complete"
+         },
+         "classification_facts": {},
+         "collection_id": null,
+         "content_rating": null,
+         "created_by": [],
+         "detail_link": "https://www.themoviedb.org/movie/550",
+         "directors": [],
+         "douban_id": null,
+         "douban_info": null,
+         "en_title": null,
+         "episode_group": null,
+         "episode_groups": [],
+         "episode_run_time": [],
+         "first_air_date": null,
+         "genre_ids": [],
+         "genres": [],
+         "hk_title": null,
+         "homepage": null,
+         "imdb_id": null,
+         "languages": [],
+         "last_air_date": null,
+         "library_category": "外语电影",
+         "logo_language": null,
+         "logo_path": null,
+         "media_id": "550",
+         "media_source": "themoviedb",
+         "metadata_category": "",
+         "names": [],
+         "networks": [],
+         "next_episode_to_air": {},
+         "number_of_episodes": null,
+         "number_of_seasons": null,
+         "origin_country": [],
+         "original_language": null,
+         "original_name": null,
+         "original_title": "Movie",
+         "overview": null,
+         "popularity": null,
+         "poster_path": "https://image.example/movie.jpg",
+         "production_companies": [],
+         "production_countries": [],
+         "release_date": null,
+         "release_dates": [],
+         "runtime": null,
+         "scrape_source": null,
+         "season": null,
+         "season_info": [],
+         "season_years": {},
+         "seasons": {},
+         "sg_title": null,
+         "spoken_languages": [],
+         "status": null,
+         "tagline": null,
+         "title": "Movie",
+         "title_year": "Movie (2026)",
+         "tmdb_id": 550,
+         "tmdb_info": null,
+         "tvdb_id": null,
+         "tw_title": null,
+         "type": "电影",
+         "vote_average": null,
+         "vote_count": null,
+         "year": "2026"
+        },
+        "meta": {
+         "apply_words": [],
+         "audio_encode": null,
+         "begin_episode": null,
+         "begin_season": null,
+         "cn_name": null,
+         "content_variant": null,
+         "customization": null,
+         "edition": "",
+         "en_name": "Movie",
+         "end_episode": null,
+         "end_season": null,
+         "episode_group": null,
+         "episode_list": [],
+         "fps": null,
+         "isfile": true,
+         "media_id": null,
+         "media_source": null,
+         "name": "Movie",
+         "org_string": "Movie.2026.1080p",
+         "original_name": "Movie",
+         "part": null,
+         "resource_effect": null,
+         "resource_pix": "1080p",
+         "resource_team": null,
+         "resource_type": null,
+         "season_episode": "",
+         "subtitle": null,
+         "title": "Movie.2026.1080p.mkv",
+         "total_episode": 0,
+         "total_season": 0,
+         "type": "未知",
+         "video_bit": null,
+         "video_encode": null,
+         "web_source": null,
+         "year": "2026"
+        },
+        "overwrite": false
+       }
+      }
+     ],
+     "op": "worker",
+     "result": null
+    }
+   ],
+   "tree": [
+    {
+     "path": "downloads/Movie.2026.1080p.mkv",
+     "size": 2097152
+    }
+   ]
+  },
+  {
+   "directory": {
+    "download_category_folder": false,
+    "download_path": "<root>/downloads",
+    "download_type_folder": false,
+    "library_category_folder": false,
+    "library_path": "<root>/library",
+    "library_storage": "local",
+    "library_type_folder": true,
+    "media_category": "",
+    "media_type": "",
+    "monitor_type": "downloader",
+    "name": "默认",
+    "notify": true,
+    "overwrite_mode": "never",
+    "priority": 0,
+    "renaming": true,
+    "scraping": true,
+    "storage": "local",
+    "transfer_type": "copy"
+   },
+   "histories": [
+    {
+     "src": "<root>/downloads/Unknown.2020.1080p.mkv",
+     "status": false
+    }
+   ],
+   "left": 0,
+   "name": "unrecognized",
+   "steps": [
+    {
+     "args": {},
+     "cancel": null,
+     "events": [],
+     "op": "transfer",
+     "result": {
+      "cancelled": false,
+      "success": true
+     },
+     "source": "downloads/Unknown.2020.1080p.mkv"
+    },
+    {
+     "events": [
+      {
+       "loop": true,
+       "op": "release"
+      }
+     ],
+     "op": "worker",
+     "result": null
+    }
+   ],
+   "tree": [
+    {
+     "path": "downloads/Unknown.2020.1080p.mkv",
+     "size": 2097152
+    }
+   ]
+  },
+  {
+   "directory": {
+    "download_category_folder": false,
+    "download_path": "<root>/downloads",
+    "download_type_folder": false,
+    "library_category_folder": false,
+    "library_path": "<root>/library",
+    "library_storage": "local",
+    "library_type_folder": true,
+    "media_category": "",
+    "media_type": "",
+    "monitor_type": "downloader",
+    "name": "默认",
+    "notify": true,
+    "overwrite_mode": "never",
+    "priority": 0,
+    "renaming": true,
+    "scraping": true,
+    "storage": "local",
+    "transfer_type": "copy"
+   },
+   "histories": [
+    {
+     "src": "<root>/downloads/Pack/Movie.2026.1080p.mkv",
+     "status": true
+    },
+    {
+     "src": "<root>/downloads/Pack/Unknown.2020.1080p.mkv",
+     "status": false
+    }
+   ],
+   "left": 0,
+   "name": "partial_failure",
+   "steps": [
+    {
+     "args": {},
+     "cancel": null,
+     "events": [],
+     "op": "transfer",
+     "result": {
+      "cancelled": false,
+      "success": true
+     },
+     "source": "downloads/Pack/"
+    },
+    {
+     "events": [
+      {
+       "batch": true,
+       "loop": false,
+       "op": "notify"
+      },
+      {
+       "loop": false,
+       "op": "release"
+      },
+      {
+       "op": "scrape",
+       "payload": {
+        "file_list": [
+         "<root>/library/电影/Movie (2026)/Movie (2026) - 1080p.mkv"
+        ],
+        "fileitem": {
+         "basename": "Movie (2026)",
+         "change_time_ns": null,
+         "children": [],
+         "drive_id": null,
+         "extension": null,
+         "fileid": null,
+         "modify_time": "<time>",
+         "modify_time_ns": null,
+         "name": "Movie (2026)",
+         "parent_fileid": null,
+         "path": "<root>/library/电影/Movie (2026)/",
+         "pickcode": null,
+         "size": null,
+         "storage": "local",
+         "thumbnail": null,
+         "type": "dir",
+         "url": null
+        },
+        "mediainfo": {
+         "actors": [],
+         "adult": null,
+         "anidb_id": null,
+         "anilist_id": null,
+         "backdrop_path": null,
+         "bangumi_id": null,
+         "category": "外语电影",
+         "classification": {
+          "effective": {
+           "category_id": null,
+           "category_path": [
+            "外语电影"
+           ],
+           "rule_id": null,
+           "source": "legacy"
+          },
+          "labels": [],
+          "policy_revision": 0,
+          "recommended": null,
+          "state": "complete"
+         },
+         "classification_facts": {},
+         "collection_id": null,
+         "content_rating": null,
+         "created_by": [],
+         "detail_link": "https://www.themoviedb.org/movie/550",
+         "directors": [],
+         "douban_id": null,
+         "douban_info": null,
+         "en_title": null,
+         "episode_group": null,
+         "episode_groups": [],
+         "episode_run_time": [],
+         "first_air_date": null,
+         "genre_ids": [],
+         "genres": [],
+         "hk_title": null,
+         "homepage": null,
+         "imdb_id": null,
+         "languages": [],
+         "last_air_date": null,
+         "library_category": "外语电影",
+         "logo_language": null,
+         "logo_path": null,
+         "media_id": "550",
+         "media_source": "themoviedb",
+         "metadata_category": "",
+         "names": [],
+         "networks": [],
+         "next_episode_to_air": {},
+         "number_of_episodes": null,
+         "number_of_seasons": null,
+         "origin_country": [],
+         "original_language": null,
+         "original_name": null,
+         "original_title": "Movie",
+         "overview": null,
+         "popularity": null,
+         "poster_path": "https://image.example/movie.jpg",
+         "production_companies": [],
+         "production_countries": [],
+         "release_date": null,
+         "release_dates": [],
+         "runtime": null,
+         "scrape_source": null,
+         "season": null,
+         "season_info": [],
+         "season_years": {},
+         "seasons": {},
+         "sg_title": null,
+         "spoken_languages": [],
+         "status": null,
+         "tagline": null,
+         "title": "Movie",
+         "title_year": "Movie (2026)",
+         "tmdb_id": 550,
+         "tmdb_info": null,
+         "tvdb_id": null,
+         "tw_title": null,
+         "type": "电影",
+         "vote_average": null,
+         "vote_count": null,
+         "year": "2026"
+        },
+        "meta": {
+         "apply_words": [],
+         "audio_encode": null,
+         "begin_episode": null,
+         "begin_season": null,
+         "cn_name": null,
+         "content_variant": null,
+         "customization": null,
+         "edition": "",
+         "en_name": "Movie",
+         "end_episode": null,
+         "end_season": null,
+         "episode_group": null,
+         "episode_list": [],
+         "fps": null,
+         "isfile": true,
+         "media_id": null,
+         "media_source": null,
+         "name": "Movie",
+         "org_string": "Movie.2026.1080p",
+         "original_name": "Movie",
+         "part": null,
+         "resource_effect": null,
+         "resource_pix": "1080p",
+         "resource_team": null,
+         "resource_type": null,
+         "season_episode": "",
+         "subtitle": null,
+         "title": "Movie.2026.1080p.mkv",
+         "total_episode": 0,
+         "total_season": 0,
+         "type": "未知",
+         "video_bit": null,
+         "video_encode": null,
+         "web_source": null,
+         "year": "2026"
+        },
+        "overwrite": false
+       }
+      }
+     ],
+     "op": "worker",
+     "result": null
+    }
+   ],
+   "tree": [
+    {
+     "path": "downloads/Pack/Movie.2026.1080p.mkv",
+     "size": 2097152
+    },
+    {
+     "path": "downloads/Pack/Unknown.2020.1080p.mkv",
+     "size": 2097152
+    }
+   ]
+  },
+  {
+   "directory": {
+    "download_category_folder": false,
+    "download_path": "<root>/downloads",
+    "download_type_folder": false,
+    "library_category_folder": false,
+    "library_path": "<root>/library",
+    "library_storage": "local",
+    "library_type_folder": true,
+    "media_category": "",
+    "media_type": "",
+    "monitor_type": "downloader",
+    "name": "默认",
+    "notify": true,
+    "overwrite_mode": "never",
+    "priority": 0,
+    "renaming": true,
+    "scraping": true,
+    "storage": "local",
+    "transfer_type": "copy"
+   },
+   "histories": [
+    {
+     "src": "<root>/downloads/Show.S01/z/Show.S01E01.1080p.mkv",
+     "status": true
+    },
+    {
+     "src": "<root>/downloads/Show.S01/Show.S01E01.1080p.mkv",
+     "status": false
+    }
+   ],
+   "left": 0,
+   "name": "last_failed_in_batch",
+   "steps": [
+    {
+     "args": {
+      "background": false
+     },
+     "cancel": null,
+     "events": [
+      {
+       "batch": true,
+       "loop": false,
+       "op": "notify"
+      },
+      {
+       "loop": false,
+       "op": "release"
+      },
+      {
+       "op": "scrape",
+       "payload": {
+        "file_list": [
+         "<root>/library/电视剧/Show (2025)/Season 1/Show - S01E01 - 第 1 集.mkv"
+        ],
+        "fileitem": {
+         "basename": "Season 1",
+         "change_time_ns": null,
+         "children": [],
+         "drive_id": null,
+         "extension": null,
+         "fileid": null,
+         "modify_time": "<time>",
+         "modify_time_ns": null,
+         "name": "Season 1",
+         "parent_fileid": null,
+         "path": "<root>/library/电视剧/Show (2025)/Season 1/",
+         "pickcode": null,
+         "size": null,
+         "storage": "local",
+         "thumbnail": null,
+         "type": "dir",
+         "url": null
+        },
+        "mediainfo": {
+         "actors": [],
+         "adult": null,
+         "anidb_id": null,
+         "anilist_id": null,
+         "backdrop_path": null,
+         "bangumi_id": null,
+         "category": "欧美剧",
+         "classification": {
+          "effective": {
+           "category_id": null,
+           "category_path": [
+            "欧美剧"
+           ],
+           "rule_id": null,
+           "source": "legacy"
+          },
+          "labels": [],
+          "policy_revision": 0,
+          "recommended": null,
+          "state": "complete"
+         },
+         "classification_facts": {},
+         "collection_id": null,
+         "content_rating": null,
+         "created_by": [],
+         "detail_link": "https://www.themoviedb.org/tv/100",
+         "directors": [],
+         "douban_id": null,
+         "douban_info": null,
+         "en_title": null,
+         "episode_group": null,
+         "episode_groups": [],
+         "episode_run_time": [],
+         "first_air_date": null,
+         "genre_ids": [],
+         "genres": [],
+         "hk_title": null,
+         "homepage": null,
+         "imdb_id": null,
+         "languages": [],
+         "last_air_date": null,
+         "library_category": "欧美剧",
+         "logo_language": null,
+         "logo_path": null,
+         "media_id": "100",
+         "media_source": "themoviedb",
+         "metadata_category": "",
+         "names": [],
+         "networks": [],
+         "next_episode_to_air": {},
+         "number_of_episodes": null,
+         "number_of_seasons": null,
+         "origin_country": [],
+         "original_language": null,
+         "original_name": null,
+         "original_title": "Show",
+         "overview": null,
+         "popularity": null,
+         "poster_path": null,
+         "production_companies": [],
+         "production_countries": [],
+         "release_date": null,
+         "release_dates": [],
+         "runtime": null,
+         "scrape_source": null,
+         "season": null,
+         "season_info": [],
+         "season_years": {},
+         "seasons": {},
+         "sg_title": null,
+         "spoken_languages": [],
+         "status": null,
+         "tagline": null,
+         "title": "Show",
+         "title_year": "Show (2025)",
+         "tmdb_id": 100,
+         "tmdb_info": null,
+         "tvdb_id": null,
+         "tw_title": null,
+         "type": "电视剧",
+         "vote_average": null,
+         "vote_count": null,
+         "year": "2025"
+        },
+        "meta": {
+         "apply_words": [],
+         "audio_encode": null,
+         "begin_episode": 1,
+         "begin_season": 1,
+         "cn_name": null,
+         "content_variant": null,
+         "customization": null,
+         "edition": "",
+         "en_name": "Show",
+         "end_episode": null,
+         "end_season": null,
+         "episode_group": null,
+         "episode_list": [
+          1
+         ],
+         "fps": null,
+         "isfile": true,
+         "media_id": null,
+         "media_source": null,
+         "name": "Show",
+         "org_string": "Show.S01E01.1080p",
+         "original_name": "Show",
+         "part": null,
+         "resource_effect": null,
+         "resource_pix": "1080p",
+         "resource_team": null,
+         "resource_type": null,
+         "season_episode": "S01 E01",
+         "subtitle": null,
+         "title": "Show.S01E01.1080p.mkv",
+         "total_episode": 1,
+         "total_season": 1,
+         "type": "电视剧",
+         "video_bit": null,
+         "video_encode": null,
+         "web_source": null,
+         "year": null
+        },
+        "overwrite": false
+       }
+      }
+     ],
+     "op": "transfer",
+     "result": {
+      "cancelled": false,
+      "success": false
+     },
+     "source": "downloads/Show.S01/"
+    }
+   ],
+   "tree": [
+    {
+     "path": "downloads/Show.S01/Show.S01E01.1080p.mkv",
+     "size": 2097152
+    },
+    {
+     "path": "downloads/Show.S01/z/Show.S01E01.1080p.mkv",
+     "size": 2097152
+    }
+   ]
+  },
+  {
+   "directory": {
+    "download_category_folder": false,
+    "download_path": "<root>/downloads",
+    "download_type_folder": false,
+    "library_category_folder": false,
+    "library_path": "<root>/library",
+    "library_storage": "local",
+    "library_type_folder": true,
+    "media_category": "",
+    "media_type": "",
+    "monitor_type": "downloader",
+    "name": "默认",
+    "notify": true,
+    "overwrite_mode": "never",
+    "priority": 0,
+    "renaming": true,
+    "scraping": true,
+    "storage": "local",
+    "transfer_type": "copy"
+   },
+   "histories": [
+    {
+     "src": "<root>/downloads/Movie.2026.1080p.mkv",
+     "status": true
+    }
+   ],
+   "left": 0,
+   "name": "history_exists",
+   "steps": [
+    {
+     "args": {},
+     "cancel": null,
+     "events": [],
+     "op": "transfer",
+     "result": {
+      "cancelled": false,
+      "success": true
+     },
+     "source": "downloads/Movie.2026.1080p.mkv"
+    },
+    {
+     "events": [
+      {
+       "batch": true,
+       "loop": false,
+       "op": "notify"
+      },
+      {
+       "loop": true,
+       "op": "release"
+      },
+      {
+       "op": "scrape",
+       "payload": {
+        "file_list": [
+         "<root>/library/电影/Movie (2026)/Movie (2026) - 1080p.mkv"
+        ],
+        "fileitem": {
+         "basename": "Movie (2026)",
+         "change_time_ns": null,
+         "children": [],
+         "drive_id": null,
+         "extension": null,
+         "fileid": null,
+         "modify_time": "<time>",
+         "modify_time_ns": null,
+         "name": "Movie (2026)",
+         "parent_fileid": null,
+         "path": "<root>/library/电影/Movie (2026)/",
+         "pickcode": null,
+         "size": null,
+         "storage": "local",
+         "thumbnail": null,
+         "type": "dir",
+         "url": null
+        },
+        "mediainfo": {
+         "actors": [],
+         "adult": null,
+         "anidb_id": null,
+         "anilist_id": null,
+         "backdrop_path": null,
+         "bangumi_id": null,
+         "category": "外语电影",
+         "classification": {
+          "effective": {
+           "category_id": null,
+           "category_path": [
+            "外语电影"
+           ],
+           "rule_id": null,
+           "source": "legacy"
+          },
+          "labels": [],
+          "policy_revision": 0,
+          "recommended": null,
+          "state": "complete"
+         },
+         "classification_facts": {},
+         "collection_id": null,
+         "content_rating": null,
+         "created_by": [],
+         "detail_link": "https://www.themoviedb.org/movie/550",
+         "directors": [],
+         "douban_id": null,
+         "douban_info": null,
+         "en_title": null,
+         "episode_group": null,
+         "episode_groups": [],
+         "episode_run_time": [],
+         "first_air_date": null,
+         "genre_ids": [],
+         "genres": [],
+         "hk_title": null,
+         "homepage": null,
+         "imdb_id": null,
+         "languages": [],
+         "last_air_date": null,
+         "library_category": "外语电影",
+         "logo_language": null,
+         "logo_path": null,
+         "media_id": "550",
+         "media_source": "themoviedb",
+         "metadata_category": "",
+         "names": [],
+         "networks": [],
+         "next_episode_to_air": {},
+         "number_of_episodes": null,
+         "number_of_seasons": null,
+         "origin_country": [],
+         "original_language": null,
+         "original_name": null,
+         "original_title": "Movie",
+         "overview": null,
+         "popularity": null,
+         "poster_path": "https://image.example/movie.jpg",
+         "production_companies": [],
+         "production_countries": [],
+         "release_date": null,
+         "release_dates": [],
+         "runtime": null,
+         "scrape_source": null,
+         "season": null,
+         "season_info": [],
+         "season_years": {},
+         "seasons": {},
+         "sg_title": null,
+         "spoken_languages": [],
+         "status": null,
+         "tagline": null,
+         "title": "Movie",
+         "title_year": "Movie (2026)",
+         "tmdb_id": 550,
+         "tmdb_info": null,
+         "tvdb_id": null,
+         "tw_title": null,
+         "type": "电影",
+         "vote_average": null,
+         "vote_count": null,
+         "year": "2026"
+        },
+        "meta": {
+         "apply_words": [],
+         "audio_encode": null,
+         "begin_episode": null,
+         "begin_season": null,
+         "cn_name": null,
+         "content_variant": null,
+         "customization": null,
+         "edition": "",
+         "en_name": "Movie",
+         "end_episode": null,
+         "end_season": null,
+         "episode_group": null,
+         "episode_list": [],
+         "fps": null,
+         "isfile": true,
+         "media_id": null,
+         "media_source": null,
+         "name": "Movie",
+         "org_string": "Movie.2026.1080p",
+         "original_name": "Movie",
+         "part": null,
+         "resource_effect": null,
+         "resource_pix": "1080p",
+         "resource_team": null,
+         "resource_type": null,
+         "season_episode": "",
+         "subtitle": null,
+         "title": "Movie.2026.1080p.mkv",
+         "total_episode": 0,
+         "total_season": 0,
+         "type": "未知",
+         "video_bit": null,
+         "video_encode": null,
+         "web_source": null,
+         "year": "2026"
+        },
+        "overwrite": false
+       }
+      }
+     ],
+     "op": "worker",
+     "result": null
+    },
+    {
+     "args": {},
+     "cancel": null,
+     "events": [
+      {
+       "loop": true,
+       "op": "release"
+      }
+     ],
+     "op": "transfer",
+     "result": {
+      "cancelled": false,
+      "success": true
+     },
+     "source": "downloads/Movie.2026.1080p.mkv"
+    },
+    {
+     "events": [],
+     "op": "worker",
+     "result": null
+    }
+   ],
+   "tree": [
+    {
+     "path": "downloads/Movie.2026.1080p.mkv",
+     "size": 2097152
+    }
+   ]
+  },
+  {
+   "directory": {
+    "download_category_folder": false,
+    "download_path": "<root>/downloads",
+    "download_type_folder": false,
+    "library_category_folder": false,
+    "library_path": "<root>/library",
+    "library_storage": "local",
+    "library_type_folder": true,
+    "media_category": "",
+    "media_type": "",
+    "monitor_type": "downloader",
+    "name": "默认",
+    "notify": true,
+    "overwrite_mode": "never",
+    "priority": 0,
+    "renaming": true,
+    "scraping": true,
+    "storage": "local",
+    "transfer_type": "copy"
+   },
+   "histories": [
+    {
+     "src": "<root>/downloads/Pack/Movie.2026.1080p.mkv",
+     "status": true
+    },
+    {
+     "src": "<root>/downloads/Pack/Other.2025.1080p.mkv",
+     "status": true
+    }
+   ],
+   "left": 0,
+   "name": "history_exists_in_pack",
+   "steps": [
+    {
+     "args": {},
+     "cancel": null,
+     "events": [],
+     "op": "transfer",
+     "result": {
+      "cancelled": false,
+      "success": true
+     },
+     "source": "downloads/Pack/Movie.2026.1080p.mkv"
+    },
+    {
+     "events": [
+      {
+       "batch": true,
+       "loop": false,
+       "op": "notify"
+      },
+      {
+       "loop": true,
+       "op": "release"
+      },
+      {
+       "op": "scrape",
+       "payload": {
+        "file_list": [
+         "<root>/library/电影/Movie (2026)/Movie (2026) - 1080p.mkv"
+        ],
+        "fileitem": {
+         "basename": "Movie (2026)",
+         "change_time_ns": null,
+         "children": [],
+         "drive_id": null,
+         "extension": null,
+         "fileid": null,
+         "modify_time": "<time>",
+         "modify_time_ns": null,
+         "name": "Movie (2026)",
+         "parent_fileid": null,
+         "path": "<root>/library/电影/Movie (2026)/",
+         "pickcode": null,
+         "size": null,
+         "storage": "local",
+         "thumbnail": null,
+         "type": "dir",
+         "url": null
+        },
+        "mediainfo": {
+         "actors": [],
+         "adult": null,
+         "anidb_id": null,
+         "anilist_id": null,
+         "backdrop_path": null,
+         "bangumi_id": null,
+         "category": "外语电影",
+         "classification": {
+          "effective": {
+           "category_id": null,
+           "category_path": [
+            "外语电影"
+           ],
+           "rule_id": null,
+           "source": "legacy"
+          },
+          "labels": [],
+          "policy_revision": 0,
+          "recommended": null,
+          "state": "complete"
+         },
+         "classification_facts": {},
+         "collection_id": null,
+         "content_rating": null,
+         "created_by": [],
+         "detail_link": "https://www.themoviedb.org/movie/550",
+         "directors": [],
+         "douban_id": null,
+         "douban_info": null,
+         "en_title": null,
+         "episode_group": null,
+         "episode_groups": [],
+         "episode_run_time": [],
+         "first_air_date": null,
+         "genre_ids": [],
+         "genres": [],
+         "hk_title": null,
+         "homepage": null,
+         "imdb_id": null,
+         "languages": [],
+         "last_air_date": null,
+         "library_category": "外语电影",
+         "logo_language": null,
+         "logo_path": null,
+         "media_id": "550",
+         "media_source": "themoviedb",
+         "metadata_category": "",
+         "names": [],
+         "networks": [],
+         "next_episode_to_air": {},
+         "number_of_episodes": null,
+         "number_of_seasons": null,
+         "origin_country": [],
+         "original_language": null,
+         "original_name": null,
+         "original_title": "Movie",
+         "overview": null,
+         "popularity": null,
+         "poster_path": "https://image.example/movie.jpg",
+         "production_companies": [],
+         "production_countries": [],
+         "release_date": null,
+         "release_dates": [],
+         "runtime": null,
+         "scrape_source": null,
+         "season": null,
+         "season_info": [],
+         "season_years": {},
+         "seasons": {},
+         "sg_title": null,
+         "spoken_languages": [],
+         "status": null,
+         "tagline": null,
+         "title": "Movie",
+         "title_year": "Movie (2026)",
+         "tmdb_id": 550,
+         "tmdb_info": null,
+         "tvdb_id": null,
+         "tw_title": null,
+         "type": "电影",
+         "vote_average": null,
+         "vote_count": null,
+         "year": "2026"
+        },
+        "meta": {
+         "apply_words": [],
+         "audio_encode": null,
+         "begin_episode": null,
+         "begin_season": null,
+         "cn_name": null,
+         "content_variant": null,
+         "customization": null,
+         "edition": "",
+         "en_name": "Movie",
+         "end_episode": null,
+         "end_season": null,
+         "episode_group": null,
+         "episode_list": [],
+         "fps": null,
+         "isfile": true,
+         "media_id": null,
+         "media_source": null,
+         "name": "Movie",
+         "org_string": "Movie.2026.1080p",
+         "original_name": "Movie",
+         "part": null,
+         "resource_effect": null,
+         "resource_pix": "1080p",
+         "resource_team": null,
+         "resource_type": null,
+         "season_episode": "",
+         "subtitle": null,
+         "title": "Movie.2026.1080p.mkv",
+         "total_episode": 0,
+         "total_season": 0,
+         "type": "未知",
+         "video_bit": null,
+         "video_encode": null,
+         "web_source": null,
+         "year": "2026"
+        },
+        "overwrite": false
+       }
+      }
+     ],
+     "op": "worker",
+     "result": null
+    },
+    {
+     "args": {},
+     "cancel": null,
+     "events": [],
+     "op": "transfer",
+     "result": {
+      "cancelled": false,
+      "success": true
+     },
+     "source": "downloads/Pack/"
+    },
+    {
+     "events": [
+      {
+       "batch": true,
+       "loop": false,
+       "op": "notify"
+      },
+      {
+       "loop": false,
+       "op": "release"
+      },
+      {
+       "op": "scrape",
+       "payload": {
+        "file_list": [
+         "<root>/library/电影/Other (2025)/Other (2025) - 1080p.mkv"
+        ],
+        "fileitem": {
+         "basename": "Other (2025)",
+         "change_time_ns": null,
+         "children": [],
+         "drive_id": null,
+         "extension": null,
+         "fileid": null,
+         "modify_time": "<time>",
+         "modify_time_ns": null,
+         "name": "Other (2025)",
+         "parent_fileid": null,
+         "path": "<root>/library/电影/Other (2025)/",
+         "pickcode": null,
+         "size": null,
+         "storage": "local",
+         "thumbnail": null,
+         "type": "dir",
+         "url": null
+        },
+        "mediainfo": {
+         "actors": [],
+         "adult": null,
+         "anidb_id": null,
+         "anilist_id": null,
+         "backdrop_path": null,
+         "bangumi_id": null,
+         "category": "外语电影",
+         "classification": {
+          "effective": {
+           "category_id": null,
+           "category_path": [
+            "外语电影"
+           ],
+           "rule_id": null,
+           "source": "legacy"
+          },
+          "labels": [],
+          "policy_revision": 0,
+          "recommended": null,
+          "state": "complete"
+         },
+         "classification_facts": {},
+         "collection_id": null,
+         "content_rating": null,
+         "created_by": [],
+         "detail_link": "https://www.themoviedb.org/movie/551",
+         "directors": [],
+         "douban_id": null,
+         "douban_info": null,
+         "en_title": null,
+         "episode_group": null,
+         "episode_groups": [],
+         "episode_run_time": [],
+         "first_air_date": null,
+         "genre_ids": [],
+         "genres": [],
+         "hk_title": null,
+         "homepage": null,
+         "imdb_id": null,
+         "languages": [],
+         "last_air_date": null,
+         "library_category": "外语电影",
+         "logo_language": null,
+         "logo_path": null,
+         "media_id": "551",
+         "media_source": "themoviedb",
+         "metadata_category": "",
+         "names": [],
+         "networks": [],
+         "next_episode_to_air": {},
+         "number_of_episodes": null,
+         "number_of_seasons": null,
+         "origin_country": [],
+         "original_language": null,
+         "original_name": null,
+         "original_title": "Other",
+         "overview": null,
+         "popularity": null,
+         "poster_path": null,
+         "production_companies": [],
+         "production_countries": [],
+         "release_date": null,
+         "release_dates": [],
+         "runtime": null,
+         "scrape_source": null,
+         "season": null,
+         "season_info": [],
+         "season_years": {},
+         "seasons": {},
+         "sg_title": null,
+         "spoken_languages": [],
+         "status": null,
+         "tagline": null,
+         "title": "Other",
+         "title_year": "Other (2025)",
+         "tmdb_id": 551,
+         "tmdb_info": null,
+         "tvdb_id": null,
+         "tw_title": null,
+         "type": "电影",
+         "vote_average": null,
+         "vote_count": null,
+         "year": "2025"
+        },
+        "meta": {
+         "apply_words": [],
+         "audio_encode": null,
+         "begin_episode": null,
+         "begin_season": null,
+         "cn_name": null,
+         "content_variant": null,
+         "customization": null,
+         "edition": "",
+         "en_name": "Other",
+         "end_episode": null,
+         "end_season": null,
+         "episode_group": null,
+         "episode_list": [],
+         "fps": null,
+         "isfile": true,
+         "media_id": null,
+         "media_source": null,
+         "name": "Other",
+         "org_string": "Other.2025.1080p",
+         "original_name": "Other",
+         "part": null,
+         "resource_effect": null,
+         "resource_pix": "1080p",
+         "resource_team": null,
+         "resource_type": null,
+         "season_episode": "",
+         "subtitle": null,
+         "title": "Other.2025.1080p.mkv",
+         "total_episode": 0,
+         "total_season": 0,
+         "type": "未知",
+         "video_bit": null,
+         "video_encode": null,
+         "web_source": null,
+         "year": "2025"
+        },
+        "overwrite": false
+       }
+      }
+     ],
+     "op": "worker",
+     "result": null
+    }
+   ],
+   "tree": [
+    {
+     "path": "downloads/Pack/Movie.2026.1080p.mkv",
+     "size": 2097152
+    },
+    {
+     "path": "downloads/Pack/Other.2025.1080p.mkv",
+     "size": 2097152
+    }
+   ]
+  },
+  {
+   "directory": {
+    "download_category_folder": false,
+    "download_path": "<root>/downloads",
+    "download_type_folder": false,
+    "library_category_folder": false,
+    "library_path": "<root>/library",
+    "library_storage": "local",
+    "library_type_folder": true,
+    "media_category": "",
+    "media_type": "",
+    "monitor_type": "downloader",
+    "name": "默认",
+    "notify": true,
+    "overwrite_mode": "never",
+    "priority": 0,
+    "renaming": true,
+    "scraping": true,
+    "storage": "local",
+    "transfer_type": "copy"
+   },
+   "histories": [
+    {
+     "src": "<root>/downloads/Movie.2026.1080p.chs.srt",
+     "status": true
+    }
+   ],
+   "left": 0,
+   "name": "subtitle_only",
+   "steps": [
+    {
+     "args": {},
+     "cancel": null,
+     "events": [],
+     "op": "transfer",
+     "result": {
+      "cancelled": false,
+      "success": true
+     },
+     "source": "downloads/Movie.2026.1080p.chs.srt"
+    },
+    {
+     "events": [
+      {
+       "batch": true,
+       "loop": false,
+       "op": "notify"
+      },
+      {
+       "loop": true,
+       "op": "release"
+      }
+     ],
+     "op": "worker",
+     "result": null
+    }
+   ],
+   "tree": [
+    {
+     "path": "downloads/Movie.2026.1080p.chs.srt",
+     "size": 100
+    }
+   ]
+  },
+  {
+   "directory": {
+    "download_category_folder": false,
+    "download_path": "<root>/downloads",
+    "download_type_folder": false,
+    "library_category_folder": false,
+    "library_path": "<root>/library",
+    "library_storage": "local",
+    "library_type_folder": true,
+    "media_category": "",
+    "media_type": "",
+    "monitor_type": "downloader",
+    "name": "默认",
+    "notify": true,
+    "overwrite_mode": "never",
+    "priority": 0,
+    "renaming": true,
+    "scraping": true,
+    "storage": "local",
+    "transfer_type": "copy"
+   },
+   "histories": [
+    {
+     "src": "<root>/downloads/Movie.2026/",
+     "status": true
+    }
+   ],
+   "left": 0,
+   "name": "bluray_copy",
+   "steps": [
+    {
+     "args": {},
+     "cancel": null,
+     "events": [],
+     "op": "transfer",
+     "result": {
+      "cancelled": false,
+      "success": true
+     },
+     "source": "downloads/Movie.2026/"
+    },
+    {
+     "events": [
+      {
+       "batch": true,
+       "loop": false,
+       "op": "notify"
+      },
+      {
+       "loop": false,
+       "op": "release"
+      },
+      {
+       "op": "scrape",
+       "payload": {
+        "file_list": [
+         "<root>/library/电影/Movie (2026)/BDMV/STREAM/00000.m2ts",
+         "<root>/library/电影/Movie (2026)/BDMV/index.bdmv"
+        ],
+        "fileitem": {
+         "basename": "Movie (2026)",
+         "change_time_ns": null,
+         "children": [],
+         "drive_id": null,
+         "extension": null,
+         "fileid": null,
+         "modify_time": "<time>",
+         "modify_time_ns": null,
+         "name": "Movie (2026)",
+         "parent_fileid": null,
+         "path": "<root>/library/电影/Movie (2026)/",
+         "pickcode": null,
+         "size": null,
+         "storage": "local",
+         "thumbnail": null,
+         "type": "dir",
+         "url": null
+        },
+        "mediainfo": {
+         "actors": [],
+         "adult": null,
+         "anidb_id": null,
+         "anilist_id": null,
+         "backdrop_path": null,
+         "bangumi_id": null,
+         "category": "外语电影",
+         "classification": {
+          "effective": {
+           "category_id": null,
+           "category_path": [
+            "外语电影"
+           ],
+           "rule_id": null,
+           "source": "legacy"
+          },
+          "labels": [],
+          "policy_revision": 0,
+          "recommended": null,
+          "state": "complete"
+         },
+         "classification_facts": {},
+         "collection_id": null,
+         "content_rating": null,
+         "created_by": [],
+         "detail_link": "https://www.themoviedb.org/movie/550",
+         "directors": [],
+         "douban_id": null,
+         "douban_info": null,
+         "en_title": null,
+         "episode_group": null,
+         "episode_groups": [],
+         "episode_run_time": [],
+         "first_air_date": null,
+         "genre_ids": [],
+         "genres": [],
+         "hk_title": null,
+         "homepage": null,
+         "imdb_id": null,
+         "languages": [],
+         "last_air_date": null,
+         "library_category": "外语电影",
+         "logo_language": null,
+         "logo_path": null,
+         "media_id": "550",
+         "media_source": "themoviedb",
+         "metadata_category": "",
+         "names": [],
+         "networks": [],
+         "next_episode_to_air": {},
+         "number_of_episodes": null,
+         "number_of_seasons": null,
+         "origin_country": [],
+         "original_language": null,
+         "original_name": null,
+         "original_title": "Movie",
+         "overview": null,
+         "popularity": null,
+         "poster_path": "https://image.example/movie.jpg",
+         "production_companies": [],
+         "production_countries": [],
+         "release_date": null,
+         "release_dates": [],
+         "runtime": null,
+         "scrape_source": null,
+         "season": null,
+         "season_info": [],
+         "season_years": {},
+         "seasons": {},
+         "sg_title": null,
+         "spoken_languages": [],
+         "status": null,
+         "tagline": null,
+         "title": "Movie",
+         "title_year": "Movie (2026)",
+         "tmdb_id": 550,
+         "tmdb_info": null,
+         "tvdb_id": null,
+         "tw_title": null,
+         "type": "电影",
+         "vote_average": null,
+         "vote_count": null,
+         "year": "2026"
+        },
+        "meta": {
+         "apply_words": [],
+         "audio_encode": null,
+         "begin_episode": null,
+         "begin_season": null,
+         "cn_name": null,
+         "content_variant": null,
+         "customization": null,
+         "edition": "",
+         "en_name": "Movie",
+         "end_episode": null,
+         "end_season": null,
+         "episode_group": null,
+         "episode_list": [],
+         "fps": null,
+         "isfile": false,
+         "media_id": null,
+         "media_source": null,
+         "name": "Movie",
+         "org_string": "Movie.2026",
+         "original_name": "Movie",
+         "part": null,
+         "resource_effect": null,
+         "resource_pix": null,
+         "resource_team": null,
+         "resource_type": null,
+         "season_episode": "",
+         "subtitle": null,
+         "title": "Movie.2026",
+         "total_episode": 0,
+         "total_season": 0,
+         "type": "未知",
+         "video_bit": null,
+         "video_encode": null,
+         "web_source": null,
+         "year": "2026"
+        },
+        "overwrite": false
+       }
+      }
+     ],
+     "op": "worker",
+     "result": null
+    }
+   ],
+   "tree": [
+    {
+     "path": "downloads/Movie.2026/BDMV/index.bdmv",
+     "size": 100
+    },
+    {
+     "path": "downloads/Movie.2026/BDMV/STREAM/00000.m2ts",
+     "size": 2097152
+    }
+   ]
+  },
+  {
+   "directory": {
+    "download_category_folder": false,
+    "download_path": "<root>/downloads",
+    "download_type_folder": false,
+    "library_category_folder": false,
+    "library_path": "<root>/library",
+    "library_storage": "local",
+    "library_type_folder": true,
+    "media_category": "",
+    "media_type": "",
+    "monitor_type": "downloader",
+    "name": "默认",
+    "notify": true,
+    "overwrite_mode": "never",
+    "priority": 0,
+    "renaming": true,
+    "scraping": true,
+    "storage": "local",
+    "transfer_type": "move"
+   },
+   "histories": [
+    {
+     "src": "<root>/downloads/Movie.2026/",
+     "status": true
+    }
+   ],
+   "left": 0,
+   "name": "bluray_move",
+   "steps": [
+    {
+     "args": {},
+     "cancel": null,
+     "events": [],
+     "op": "transfer",
+     "result": {
+      "cancelled": false,
+      "success": true
+     },
+     "source": "downloads/Movie.2026/"
+    },
+    {
+     "events": [
+      {
+       "batch": true,
+       "loop": false,
+       "op": "notify"
+      },
+      {
+       "loop": false,
+       "op": "release"
+      },
+      {
+       "op": "scrape",
+       "payload": {
+        "file_list": [
+         "<root>/library/电影/Movie (2026)/BDMV/STREAM/00000.m2ts",
+         "<root>/library/电影/Movie (2026)/BDMV/index.bdmv"
+        ],
+        "fileitem": {
+         "basename": "Movie (2026)",
+         "change_time_ns": null,
+         "children": [],
+         "drive_id": null,
+         "extension": null,
+         "fileid": null,
+         "modify_time": "<time>",
+         "modify_time_ns": null,
+         "name": "Movie (2026)",
+         "parent_fileid": null,
+         "path": "<root>/library/电影/Movie (2026)/",
+         "pickcode": null,
+         "size": null,
+         "storage": "local",
+         "thumbnail": null,
+         "type": "dir",
+         "url": null
+        },
+        "mediainfo": {
+         "actors": [],
+         "adult": null,
+         "anidb_id": null,
+         "anilist_id": null,
+         "backdrop_path": null,
+         "bangumi_id": null,
+         "category": "外语电影",
+         "classification": {
+          "effective": {
+           "category_id": null,
+           "category_path": [
+            "外语电影"
+           ],
+           "rule_id": null,
+           "source": "legacy"
+          },
+          "labels": [],
+          "policy_revision": 0,
+          "recommended": null,
+          "state": "complete"
+         },
+         "classification_facts": {},
+         "collection_id": null,
+         "content_rating": null,
+         "created_by": [],
+         "detail_link": "https://www.themoviedb.org/movie/550",
+         "directors": [],
+         "douban_id": null,
+         "douban_info": null,
+         "en_title": null,
+         "episode_group": null,
+         "episode_groups": [],
+         "episode_run_time": [],
+         "first_air_date": null,
+         "genre_ids": [],
+         "genres": [],
+         "hk_title": null,
+         "homepage": null,
+         "imdb_id": null,
+         "languages": [],
+         "last_air_date": null,
+         "library_category": "外语电影",
+         "logo_language": null,
+         "logo_path": null,
+         "media_id": "550",
+         "media_source": "themoviedb",
+         "metadata_category": "",
+         "names": [],
+         "networks": [],
+         "next_episode_to_air": {},
+         "number_of_episodes": null,
+         "number_of_seasons": null,
+         "origin_country": [],
+         "original_language": null,
+         "original_name": null,
+         "original_title": "Movie",
+         "overview": null,
+         "popularity": null,
+         "poster_path": "https://image.example/movie.jpg",
+         "production_companies": [],
+         "production_countries": [],
+         "release_date": null,
+         "release_dates": [],
+         "runtime": null,
+         "scrape_source": null,
+         "season": null,
+         "season_info": [],
+         "season_years": {},
+         "seasons": {},
+         "sg_title": null,
+         "spoken_languages": [],
+         "status": null,
+         "tagline": null,
+         "title": "Movie",
+         "title_year": "Movie (2026)",
+         "tmdb_id": 550,
+         "tmdb_info": null,
+         "tvdb_id": null,
+         "tw_title": null,
+         "type": "电影",
+         "vote_average": null,
+         "vote_count": null,
+         "year": "2026"
+        },
+        "meta": {
+         "apply_words": [],
+         "audio_encode": null,
+         "begin_episode": null,
+         "begin_season": null,
+         "cn_name": null,
+         "content_variant": null,
+         "customization": null,
+         "edition": "",
+         "en_name": "Movie",
+         "end_episode": null,
+         "end_season": null,
+         "episode_group": null,
+         "episode_list": [],
+         "fps": null,
+         "isfile": false,
+         "media_id": null,
+         "media_source": null,
+         "name": "Movie",
+         "org_string": "Movie.2026",
+         "original_name": "Movie",
+         "part": null,
+         "resource_effect": null,
+         "resource_pix": null,
+         "resource_team": null,
+         "resource_type": null,
+         "season_episode": "",
+         "subtitle": null,
+         "title": "Movie.2026",
+         "total_episode": 0,
+         "total_season": 0,
+         "type": "未知",
+         "video_bit": null,
+         "video_encode": null,
+         "web_source": null,
+         "year": "2026"
+        },
+        "overwrite": false
+       }
+      }
+     ],
+     "op": "worker",
+     "result": null
+    }
+   ],
+   "tree": [
+    {
+     "path": "downloads/Movie.2026/BDMV/index.bdmv",
+     "size": 100
+    },
+    {
+     "path": "downloads/Movie.2026/BDMV/STREAM/00000.m2ts",
+     "size": 2097152
+    }
+   ]
+  },
+  {
+   "directory": {
+    "download_category_folder": false,
+    "download_path": "<root>/downloads",
+    "download_type_folder": false,
+    "library_category_folder": false,
+    "library_path": "<root>/library",
+    "library_storage": "local",
+    "library_type_folder": true,
+    "media_category": "",
+    "media_type": "",
+    "monitor_type": "downloader",
+    "name": "默认",
+    "notify": true,
+    "overwrite_mode": "never",
+    "priority": 0,
+    "renaming": true,
+    "scraping": true,
+    "storage": "local",
+    "transfer_type": "move"
+   },
+   "histories": [
+    {
+     "src": "<root>/downloads/Movie.2026.1080p.mkv",
+     "status": true
+    }
+   ],
+   "left": 0,
+   "name": "file_move",
+   "steps": [
+    {
+     "args": {},
+     "cancel": null,
+     "events": [],
+     "op": "transfer",
+     "result": {
+      "cancelled": false,
+      "success": true
+     },
+     "source": "downloads/Movie.2026.1080p.mkv"
+    },
+    {
+     "events": [
+      {
+       "batch": true,
+       "loop": false,
+       "op": "notify"
+      },
+      {
+       "loop": true,
+       "op": "release"
+      },
+      {
+       "op": "scrape",
+       "payload": {
+        "file_list": [
+         "<root>/library/电影/Movie (2026)/Movie (2026) - 1080p.mkv"
+        ],
+        "fileitem": {
+         "basename": "Movie (2026)",
+         "change_time_ns": null,
+         "children": [],
+         "drive_id": null,
+         "extension": null,
+         "fileid": null,
+         "modify_time": "<time>",
+         "modify_time_ns": null,
+         "name": "Movie (2026)",
+         "parent_fileid": null,
+         "path": "<root>/library/电影/Movie (2026)/",
+         "pickcode": null,
+         "size": null,
+         "storage": "local",
+         "thumbnail": null,
+         "type": "dir",
+         "url": null
+        },
+        "mediainfo": {
+         "actors": [],
+         "adult": null,
+         "anidb_id": null,
+         "anilist_id": null,
+         "backdrop_path": null,
+         "bangumi_id": null,
+         "category": "外语电影",
+         "classification": {
+          "effective": {
+           "category_id": null,
+           "category_path": [
+            "外语电影"
+           ],
+           "rule_id": null,
+           "source": "legacy"
+          },
+          "labels": [],
+          "policy_revision": 0,
+          "recommended": null,
+          "state": "complete"
+         },
+         "classification_facts": {},
+         "collection_id": null,
+         "content_rating": null,
+         "created_by": [],
+         "detail_link": "https://www.themoviedb.org/movie/550",
+         "directors": [],
+         "douban_id": null,
+         "douban_info": null,
+         "en_title": null,
+         "episode_group": null,
+         "episode_groups": [],
+         "episode_run_time": [],
+         "first_air_date": null,
+         "genre_ids": [],
+         "genres": [],
+         "hk_title": null,
+         "homepage": null,
+         "imdb_id": null,
+         "languages": [],
+         "last_air_date": null,
+         "library_category": "外语电影",
+         "logo_language": null,
+         "logo_path": null,
+         "media_id": "550",
+         "media_source": "themoviedb",
+         "metadata_category": "",
+         "names": [],
+         "networks": [],
+         "next_episode_to_air": {},
+         "number_of_episodes": null,
+         "number_of_seasons": null,
+         "origin_country": [],
+         "original_language": null,
+         "original_name": null,
+         "original_title": "Movie",
+         "overview": null,
+         "popularity": null,
+         "poster_path": "https://image.example/movie.jpg",
+         "production_companies": [],
+         "production_countries": [],
+         "release_date": null,
+         "release_dates": [],
+         "runtime": null,
+         "scrape_source": null,
+         "season": null,
+         "season_info": [],
+         "season_years": {},
+         "seasons": {},
+         "sg_title": null,
+         "spoken_languages": [],
+         "status": null,
+         "tagline": null,
+         "title": "Movie",
+         "title_year": "Movie (2026)",
+         "tmdb_id": 550,
+         "tmdb_info": null,
+         "tvdb_id": null,
+         "tw_title": null,
+         "type": "电影",
+         "vote_average": null,
+         "vote_count": null,
+         "year": "2026"
+        },
+        "meta": {
+         "apply_words": [],
+         "audio_encode": null,
+         "begin_episode": null,
+         "begin_season": null,
+         "cn_name": null,
+         "content_variant": null,
+         "customization": null,
+         "edition": "",
+         "en_name": "Movie",
+         "end_episode": null,
+         "end_season": null,
+         "episode_group": null,
+         "episode_list": [],
+         "fps": null,
+         "isfile": true,
+         "media_id": null,
+         "media_source": null,
+         "name": "Movie",
+         "org_string": "Movie.2026.1080p",
+         "original_name": "Movie",
+         "part": null,
+         "resource_effect": null,
+         "resource_pix": "1080p",
+         "resource_team": null,
+         "resource_type": null,
+         "season_episode": "",
+         "subtitle": null,
+         "title": "Movie.2026.1080p.mkv",
+         "total_episode": 0,
+         "total_season": 0,
+         "type": "未知",
+         "video_bit": null,
+         "video_encode": null,
+         "web_source": null,
+         "year": "2026"
+        },
+        "overwrite": false
+       }
+      }
+     ],
+     "op": "worker",
+     "result": null
+    }
+   ],
+   "tree": [
+    {
+     "path": "downloads/Movie.2026.1080p.mkv",
+     "size": 2097152
+    }
+   ]
+  },
+  {
+   "directory": {
+    "download_category_folder": false,
+    "download_path": "<root>/downloads",
+    "download_type_folder": false,
+    "library_category_folder": false,
+    "library_path": "<root>/library",
+    "library_storage": "local",
+    "library_type_folder": true,
+    "media_category": "",
+    "media_type": "",
+    "monitor_type": "downloader",
+    "name": "默认",
+    "notify": true,
+    "overwrite_mode": "never",
+    "priority": 0,
+    "renaming": true,
+    "scraping": false,
+    "storage": "local",
+    "transfer_type": "copy"
+   },
+   "histories": [
+    {
+     "src": "<root>/downloads/Movie.2026.1080p.mkv",
+     "status": true
+    }
+   ],
+   "left": 0,
+   "name": "scraping_off",
+   "steps": [
+    {
+     "args": {},
+     "cancel": null,
+     "events": [],
+     "op": "transfer",
+     "result": {
+      "cancelled": false,
+      "success": true
+     },
+     "source": "downloads/Movie.2026.1080p.mkv"
+    },
+    {
+     "events": [
+      {
+       "batch": true,
+       "loop": false,
+       "op": "notify"
+      },
+      {
+       "loop": true,
+       "op": "release"
+      }
+     ],
+     "op": "worker",
+     "result": null
+    }
+   ],
+   "tree": [
+    {
+     "path": "downloads/Movie.2026.1080p.mkv",
+     "size": 2097152
+    }
+   ]
+  },
+  {
+   "directory": {
+    "download_category_folder": false,
+    "download_path": "<root>/downloads",
+    "download_type_folder": false,
+    "library_category_folder": false,
+    "library_path": "<root>/library",
+    "library_storage": "local",
+    "library_type_folder": true,
+    "media_category": "",
+    "media_type": "",
+    "monitor_type": "downloader",
+    "name": "默认",
+    "notify": true,
+    "overwrite_mode": "never",
+    "priority": 0,
+    "renaming": true,
+    "scraping": true,
+    "storage": "local",
+    "transfer_type": "copy"
+   },
+   "histories": [
+    {
+     "src": "<root>/downloads/Movie.2026.1080p.mkv",
+     "status": true
+    }
+   ],
+   "left": 0,
+   "name": "request_off",
+   "steps": [
+    {
+     "args": {
+      "manual": true,
+      "scrape": false
+     },
+     "cancel": null,
+     "events": [],
+     "op": "transfer",
+     "result": {
+      "cancelled": false,
+      "success": true
+     },
+     "source": "downloads/Movie.2026.1080p.mkv"
+    },
+    {
+     "events": [
+      {
+       "batch": true,
+       "loop": false,
+       "op": "notify"
+      },
+      {
+       "loop": false,
+       "op": "release"
+      }
+     ],
+     "op": "worker",
+     "result": null
+    }
+   ],
+   "tree": [
+    {
+     "path": "downloads/Movie.2026.1080p.mkv",
+     "size": 2097152
+    }
+   ]
+  },
+  {
+   "directory": {
+    "download_category_folder": false,
+    "download_path": "<root>/downloads",
+    "download_type_folder": false,
+    "library_category_folder": false,
+    "library_path": "<root>/library",
+    "library_storage": "local",
+    "library_type_folder": true,
+    "media_category": "",
+    "media_type": "",
+    "monitor_type": "downloader",
+    "name": "默认",
+    "notify": true,
+    "overwrite_mode": "never",
+    "priority": 0,
+    "renaming": true,
+    "scraping": false,
+    "storage": "local",
+    "transfer_type": "copy"
+   },
+   "histories": [
+    {
+     "src": "<root>/downloads/Movie.2026.1080p.mkv",
+     "status": true
+    }
+   ],
+   "left": 0,
+   "name": "request_on",
+   "steps": [
+    {
+     "args": {
+      "manual": true,
+      "scrape": true
+     },
+     "cancel": null,
+     "events": [],
+     "op": "transfer",
+     "result": {
+      "cancelled": false,
+      "success": true
+     },
+     "source": "downloads/Movie.2026.1080p.mkv"
+    },
+    {
+     "events": [
+      {
+       "batch": true,
+       "loop": false,
+       "op": "notify"
+      },
+      {
+       "loop": false,
+       "op": "release"
+      },
+      {
+       "op": "scrape",
+       "payload": {
+        "file_list": [
+         "<root>/library/电影/Movie (2026)/Movie (2026) - 1080p.mkv"
+        ],
+        "fileitem": {
+         "basename": "Movie (2026)",
+         "change_time_ns": null,
+         "children": [],
+         "drive_id": null,
+         "extension": null,
+         "fileid": null,
+         "modify_time": "<time>",
+         "modify_time_ns": null,
+         "name": "Movie (2026)",
+         "parent_fileid": null,
+         "path": "<root>/library/电影/Movie (2026)/",
+         "pickcode": null,
+         "size": null,
+         "storage": "local",
+         "thumbnail": null,
+         "type": "dir",
+         "url": null
+        },
+        "mediainfo": {
+         "actors": [],
+         "adult": null,
+         "anidb_id": null,
+         "anilist_id": null,
+         "backdrop_path": null,
+         "bangumi_id": null,
+         "category": "外语电影",
+         "classification": {
+          "effective": {
+           "category_id": null,
+           "category_path": [
+            "外语电影"
+           ],
+           "rule_id": null,
+           "source": "legacy"
+          },
+          "labels": [],
+          "policy_revision": 0,
+          "recommended": null,
+          "state": "complete"
+         },
+         "classification_facts": {},
+         "collection_id": null,
+         "content_rating": null,
+         "created_by": [],
+         "detail_link": "https://www.themoviedb.org/movie/550",
+         "directors": [],
+         "douban_id": null,
+         "douban_info": null,
+         "en_title": null,
+         "episode_group": null,
+         "episode_groups": [],
+         "episode_run_time": [],
+         "first_air_date": null,
+         "genre_ids": [],
+         "genres": [],
+         "hk_title": null,
+         "homepage": null,
+         "imdb_id": null,
+         "languages": [],
+         "last_air_date": null,
+         "library_category": "外语电影",
+         "logo_language": null,
+         "logo_path": null,
+         "media_id": "550",
+         "media_source": "themoviedb",
+         "metadata_category": "",
+         "names": [],
+         "networks": [],
+         "next_episode_to_air": {},
+         "number_of_episodes": null,
+         "number_of_seasons": null,
+         "origin_country": [],
+         "original_language": null,
+         "original_name": null,
+         "original_title": "Movie",
+         "overview": null,
+         "popularity": null,
+         "poster_path": "https://image.example/movie.jpg",
+         "production_companies": [],
+         "production_countries": [],
+         "release_date": null,
+         "release_dates": [],
+         "runtime": null,
+         "scrape_source": null,
+         "season": null,
+         "season_info": [],
+         "season_years": {},
+         "seasons": {},
+         "sg_title": null,
+         "spoken_languages": [],
+         "status": null,
+         "tagline": null,
+         "title": "Movie",
+         "title_year": "Movie (2026)",
+         "tmdb_id": 550,
+         "tmdb_info": null,
+         "tvdb_id": null,
+         "tw_title": null,
+         "type": "电影",
+         "vote_average": null,
+         "vote_count": null,
+         "year": "2026"
+        },
+        "meta": {
+         "apply_words": [],
+         "audio_encode": null,
+         "begin_episode": null,
+         "begin_season": null,
+         "cn_name": null,
+         "content_variant": null,
+         "customization": null,
+         "edition": "",
+         "en_name": "Movie",
+         "end_episode": null,
+         "end_season": null,
+         "episode_group": null,
+         "episode_list": [],
+         "fps": null,
+         "isfile": true,
+         "media_id": null,
+         "media_source": null,
+         "name": "Movie",
+         "org_string": "Movie.2026.1080p",
+         "original_name": "Movie",
+         "part": null,
+         "resource_effect": null,
+         "resource_pix": "1080p",
+         "resource_team": null,
+         "resource_type": null,
+         "season_episode": "",
+         "subtitle": null,
+         "title": "Movie.2026.1080p.mkv",
+         "total_episode": 0,
+         "total_season": 0,
+         "type": "未知",
+         "video_bit": null,
+         "video_encode": null,
+         "web_source": null,
+         "year": "2026"
+        },
+        "overwrite": false
+       }
+      }
+     ],
+     "op": "worker",
+     "result": null
+    }
+   ],
+   "tree": [
+    {
+     "path": "downloads/Movie.2026.1080p.mkv",
+     "size": 2097152
+    }
+   ]
+  },
+  {
+   "directory": {
+    "download_category_folder": false,
+    "download_path": "<root>/downloads",
+    "download_type_folder": false,
+    "library_category_folder": false,
+    "library_path": "<root>/library",
+    "library_storage": "local",
+    "library_type_folder": true,
+    "media_category": "",
+    "media_type": "",
+    "monitor_type": "downloader",
+    "name": "默认",
+    "notify": true,
+    "overwrite_mode": "never",
+    "priority": 0,
+    "renaming": true,
+    "scraping": false,
+    "storage": "local",
+    "transfer_type": "copy"
+   },
+   "histories": [
+    {
+     "src": "<root>/downloads/Movie.2026.1080p.mkv",
+     "status": true
+    }
+   ],
+   "left": 0,
+   "name": "request_on_target_path",
+   "steps": [
+    {
+     "args": {
+      "background": false,
+      "manual": true,
+      "scrape": true,
+      "target_path": "<root>/custom",
+      "target_storage": "local",
+      "transfer_type": "copy"
+     },
+     "cancel": null,
+     "events": [
+      {
+       "loop": false,
+       "op": "release"
+      },
+      {
+       "op": "scrape",
+       "payload": {
+        "file_list": [
+         "<root>/custom/Movie (2026)/Movie (2026) - 1080p.mkv"
+        ],
+        "fileitem": {
+         "basename": "Movie (2026)",
+         "change_time_ns": null,
+         "children": [],
+         "drive_id": null,
+         "extension": null,
+         "fileid": null,
+         "modify_time": "<time>",
+         "modify_time_ns": null,
+         "name": "Movie (2026)",
+         "parent_fileid": null,
+         "path": "<root>/custom/Movie (2026)/",
+         "pickcode": null,
+         "size": null,
+         "storage": "local",
+         "thumbnail": null,
+         "type": "dir",
+         "url": null
+        },
+        "mediainfo": {
+         "actors": [],
+         "adult": null,
+         "anidb_id": null,
+         "anilist_id": null,
+         "backdrop_path": null,
+         "bangumi_id": null,
+         "category": "外语电影",
+         "classification": {
+          "effective": {
+           "category_id": null,
+           "category_path": [
+            "外语电影"
+           ],
+           "rule_id": null,
+           "source": "legacy"
+          },
+          "labels": [],
+          "policy_revision": 0,
+          "recommended": null,
+          "state": "complete"
+         },
+         "classification_facts": {},
+         "collection_id": null,
+         "content_rating": null,
+         "created_by": [],
+         "detail_link": "https://www.themoviedb.org/movie/550",
+         "directors": [],
+         "douban_id": null,
+         "douban_info": null,
+         "en_title": null,
+         "episode_group": null,
+         "episode_groups": [],
+         "episode_run_time": [],
+         "first_air_date": null,
+         "genre_ids": [],
+         "genres": [],
+         "hk_title": null,
+         "homepage": null,
+         "imdb_id": null,
+         "languages": [],
+         "last_air_date": null,
+         "library_category": "外语电影",
+         "logo_language": null,
+         "logo_path": null,
+         "media_id": "550",
+         "media_source": "themoviedb",
+         "metadata_category": "",
+         "names": [],
+         "networks": [],
+         "next_episode_to_air": {},
+         "number_of_episodes": null,
+         "number_of_seasons": null,
+         "origin_country": [],
+         "original_language": null,
+         "original_name": null,
+         "original_title": "Movie",
+         "overview": null,
+         "popularity": null,
+         "poster_path": "https://image.example/movie.jpg",
+         "production_companies": [],
+         "production_countries": [],
+         "release_date": null,
+         "release_dates": [],
+         "runtime": null,
+         "scrape_source": null,
+         "season": null,
+         "season_info": [],
+         "season_years": {},
+         "seasons": {},
+         "sg_title": null,
+         "spoken_languages": [],
+         "status": null,
+         "tagline": null,
+         "title": "Movie",
+         "title_year": "Movie (2026)",
+         "tmdb_id": 550,
+         "tmdb_info": null,
+         "tvdb_id": null,
+         "tw_title": null,
+         "type": "电影",
+         "vote_average": null,
+         "vote_count": null,
+         "year": "2026"
+        },
+        "meta": {
+         "apply_words": [],
+         "audio_encode": null,
+         "begin_episode": null,
+         "begin_season": null,
+         "cn_name": null,
+         "content_variant": null,
+         "customization": null,
+         "edition": "",
+         "en_name": "Movie",
+         "end_episode": null,
+         "end_season": null,
+         "episode_group": null,
+         "episode_list": [],
+         "fps": null,
+         "isfile": true,
+         "media_id": null,
+         "media_source": null,
+         "name": "Movie",
+         "org_string": "Movie.2026.1080p",
+         "original_name": "Movie",
+         "part": null,
+         "resource_effect": null,
+         "resource_pix": "1080p",
+         "resource_team": null,
+         "resource_type": null,
+         "season_episode": "",
+         "subtitle": null,
+         "title": "Movie.2026.1080p.mkv",
+         "total_episode": 0,
+         "total_season": 0,
+         "type": "未知",
+         "video_bit": null,
+         "video_encode": null,
+         "web_source": null,
+         "year": "2026"
+        },
+        "overwrite": false
+       }
+      }
+     ],
+     "op": "transfer",
+     "result": {
+      "cancelled": false,
+      "success": true
+     },
+     "source": "downloads/Movie.2026.1080p.mkv"
+    }
+   ],
+   "tree": [
+    {
+     "path": "downloads/Movie.2026.1080p.mkv",
+     "size": 2097152
+    }
+   ]
+  },
+  {
+   "directory": {
+    "download_category_folder": false,
+    "download_path": "<root>/downloads",
+    "download_type_folder": false,
+    "library_category_folder": false,
+    "library_path": "<root>/library",
+    "library_storage": "local",
+    "library_type_folder": true,
+    "media_category": "",
+    "media_type": "",
+    "monitor_type": "downloader",
+    "name": "默认",
+    "notify": true,
+    "overwrite_mode": "never",
+    "priority": 0,
+    "renaming": true,
+    "scraping": true,
+    "storage": "local",
+    "transfer_type": "copy"
+   },
+   "histories": [],
+   "left": 0,
+   "name": "preview",
+   "steps": [
+    {
+     "args": {
+      "background": false,
+      "manual": true,
+      "preview": true
+     },
+     "cancel": null,
+     "events": [
+      {
+       "loop": false,
+       "op": "release"
+      }
+     ],
+     "op": "transfer",
+     "result": {
+      "cancelled": false,
+      "success": true
+     },
+     "source": "downloads/Show.S01/"
+    }
+   ],
+   "tree": [
+    {
+     "path": "downloads/Show.S01/Show.S01E01.1080p.mkv",
+     "size": 2097152
+    },
+    {
+     "path": "downloads/Show.S01/Show.S01E02.1080p.mkv",
+     "size": 2097152
+    }
+   ]
+  },
+  {
+   "directory": {
+    "download_category_folder": false,
+    "download_path": "<root>/downloads",
+    "download_type_folder": false,
+    "library_category_folder": false,
+    "library_path": "<root>/library",
+    "library_storage": "local",
+    "library_type_folder": true,
+    "media_category": "",
+    "media_type": "",
+    "monitor_type": "downloader",
+    "name": "默认",
+    "notify": true,
+    "overwrite_mode": "never",
+    "priority": 0,
+    "renaming": true,
+    "scraping": true,
+    "storage": "local",
+    "transfer_type": "copy"
+   },
+   "histories": [],
+   "left": 0,
+   "name": "cancel_building_sync",
+   "steps": [
+    {
+     "args": {
+      "background": false
+     },
+     "cancel": "registered",
+     "events": [
+      {
+       "loop": false,
+       "op": "release"
+      }
+     ],
+     "op": "transfer",
+     "result": {
+      "cancelled": true,
+      "success": false
+     },
+     "source": "downloads/Show.S01/"
+    }
+   ],
+   "tree": [
+    {
+     "path": "downloads/Show.S01/Show.S01E01.1080p.mkv",
+     "size": 2097152
+    },
+    {
+     "path": "downloads/Show.S01/Show.S01E02.1080p.mkv",
+     "size": 2097152
+    }
+   ]
+  },
+  {
+   "directory": {
+    "download_category_folder": false,
+    "download_path": "<root>/downloads",
+    "download_type_folder": false,
+    "library_category_folder": false,
+    "library_path": "<root>/library",
+    "library_storage": "local",
+    "library_type_folder": true,
+    "media_category": "",
+    "media_type": "",
+    "monitor_type": "downloader",
+    "name": "默认",
+    "notify": true,
+    "overwrite_mode": "never",
+    "priority": 0,
+    "renaming": true,
+    "scraping": true,
+    "storage": "local",
+    "transfer_type": "copy"
+   },
+   "histories": [
+    {
+     "src": "<root>/downloads/Show.S01/Show.S01E01.1080p.mkv",
+     "status": true
+    }
+   ],
+   "left": 0,
+   "name": "cancel_building_queued",
+   "steps": [
+    {
+     "args": {},
+     "cancel": "registered",
+     "events": [],
+     "op": "transfer",
+     "result": {
+      "cancelled": true,
+      "success": false
+     },
+     "source": "downloads/Show.S01/"
+    },
+    {
+     "events": [
+      {
+       "batch": true,
+       "loop": false,
+       "op": "notify"
+      },
+      {
+       "loop": false,
+       "op": "release"
+      },
+      {
+       "op": "scrape",
+       "payload": {
+        "file_list": [
+         "<root>/library/电视剧/Show (2025)/Season 1/Show - S01E01 - 第 1 集.mkv"
+        ],
+        "fileitem": {
+         "basename": "Season 1",
+         "change_time_ns": null,
+         "children": [],
+         "drive_id": null,
+         "extension": null,
+         "fileid": null,
+         "modify_time": "<time>",
+         "modify_time_ns": null,
+         "name": "Season 1",
+         "parent_fileid": null,
+         "path": "<root>/library/电视剧/Show (2025)/Season 1/",
+         "pickcode": null,
+         "size": null,
+         "storage": "local",
+         "thumbnail": null,
+         "type": "dir",
+         "url": null
+        },
+        "mediainfo": {
+         "actors": [],
+         "adult": null,
+         "anidb_id": null,
+         "anilist_id": null,
+         "backdrop_path": null,
+         "bangumi_id": null,
+         "category": "欧美剧",
+         "classification": {
+          "effective": {
+           "category_id": null,
+           "category_path": [
+            "欧美剧"
+           ],
+           "rule_id": null,
+           "source": "legacy"
+          },
+          "labels": [],
+          "policy_revision": 0,
+          "recommended": null,
+          "state": "complete"
+         },
+         "classification_facts": {},
+         "collection_id": null,
+         "content_rating": null,
+         "created_by": [],
+         "detail_link": "https://www.themoviedb.org/tv/100",
+         "directors": [],
+         "douban_id": null,
+         "douban_info": null,
+         "en_title": null,
+         "episode_group": null,
+         "episode_groups": [],
+         "episode_run_time": [],
+         "first_air_date": null,
+         "genre_ids": [],
+         "genres": [],
+         "hk_title": null,
+         "homepage": null,
+         "imdb_id": null,
+         "languages": [],
+         "last_air_date": null,
+         "library_category": "欧美剧",
+         "logo_language": null,
+         "logo_path": null,
+         "media_id": "100",
+         "media_source": "themoviedb",
+         "metadata_category": "",
+         "names": [],
+         "networks": [],
+         "next_episode_to_air": {},
+         "number_of_episodes": null,
+         "number_of_seasons": null,
+         "origin_country": [],
+         "original_language": null,
+         "original_name": null,
+         "original_title": "Show",
+         "overview": null,
+         "popularity": null,
+         "poster_path": null,
+         "production_companies": [],
+         "production_countries": [],
+         "release_date": null,
+         "release_dates": [],
+         "runtime": null,
+         "scrape_source": null,
+         "season": null,
+         "season_info": [],
+         "season_years": {},
+         "seasons": {},
+         "sg_title": null,
+         "spoken_languages": [],
+         "status": null,
+         "tagline": null,
+         "title": "Show",
+         "title_year": "Show (2025)",
+         "tmdb_id": 100,
+         "tmdb_info": null,
+         "tvdb_id": null,
+         "tw_title": null,
+         "type": "电视剧",
+         "vote_average": null,
+         "vote_count": null,
+         "year": "2025"
+        },
+        "meta": {
+         "apply_words": [],
+         "audio_encode": null,
+         "begin_episode": 1,
+         "begin_season": 1,
+         "cn_name": null,
+         "content_variant": null,
+         "customization": null,
+         "edition": "",
+         "en_name": "Show",
+         "end_episode": null,
+         "end_season": null,
+         "episode_group": null,
+         "episode_list": [
+          1
+         ],
+         "fps": null,
+         "isfile": true,
+         "media_id": null,
+         "media_source": null,
+         "name": "Show",
+         "org_string": "Show.S01E01.1080p",
+         "original_name": "Show",
+         "part": null,
+         "resource_effect": null,
+         "resource_pix": "1080p",
+         "resource_team": null,
+         "resource_type": null,
+         "season_episode": "S01 E01",
+         "subtitle": null,
+         "title": "Show.S01E01.1080p.mkv",
+         "total_episode": 1,
+         "total_season": 1,
+         "type": "电视剧",
+         "video_bit": null,
+         "video_encode": null,
+         "web_source": null,
+         "year": null
+        },
+        "overwrite": false
+       }
+      }
+     ],
+     "op": "worker",
+     "result": null
+    }
+   ],
+   "tree": [
+    {
+     "path": "downloads/Show.S01/Show.S01E01.1080p.mkv",
+     "size": 2097152
+    },
+    {
+     "path": "downloads/Show.S01/Show.S01E02.1080p.mkv",
+     "size": 2097152
+    }
+   ]
+  },
+  {
+   "directory": {
+    "download_category_folder": false,
+    "download_path": "<root>/downloads",
+    "download_type_folder": false,
+    "library_category_folder": false,
+    "library_path": "<root>/library",
+    "library_storage": "local",
+    "library_type_folder": true,
+    "media_category": "",
+    "media_type": "",
+    "monitor_type": "downloader",
+    "name": "默认",
+    "notify": true,
+    "overwrite_mode": "never",
+    "priority": 0,
+    "renaming": true,
+    "scraping": true,
+    "storage": "local",
+    "transfer_type": "copy"
+   },
+   "histories": [
+    {
+     "src": "<root>/downloads/Show.S01/Show.S01E01.1080p.mkv",
+     "status": true
+    }
+   ],
+   "left": 0,
+   "name": "cancel_executing",
+   "steps": [
+    {
+     "args": {
+      "background": false
+     },
+     "cancel": "notified",
+     "events": [
+      {
+       "batch": true,
+       "loop": false,
+       "op": "notify"
+      },
+      {
+       "loop": false,
+       "op": "release"
+      },
+      {
+       "op": "scrape",
+       "payload": {
+        "file_list": [
+         "<root>/library/电视剧/Show (2025)/Season 1/Show - S01E01 - 第 1 集.mkv"
+        ],
+        "fileitem": {
+         "basename": "Season 1",
+         "change_time_ns": null,
+         "children": [],
+         "drive_id": null,
+         "extension": null,
+         "fileid": null,
+         "modify_time": "<time>",
+         "modify_time_ns": null,
+         "name": "Season 1",
+         "parent_fileid": null,
+         "path": "<root>/library/电视剧/Show (2025)/Season 1/",
+         "pickcode": null,
+         "size": null,
+         "storage": "local",
+         "thumbnail": null,
+         "type": "dir",
+         "url": null
+        },
+        "mediainfo": {
+         "actors": [],
+         "adult": null,
+         "anidb_id": null,
+         "anilist_id": null,
+         "backdrop_path": null,
+         "bangumi_id": null,
+         "category": "欧美剧",
+         "classification": {
+          "effective": {
+           "category_id": null,
+           "category_path": [
+            "欧美剧"
+           ],
+           "rule_id": null,
+           "source": "legacy"
+          },
+          "labels": [],
+          "policy_revision": 0,
+          "recommended": null,
+          "state": "complete"
+         },
+         "classification_facts": {},
+         "collection_id": null,
+         "content_rating": null,
+         "created_by": [],
+         "detail_link": "https://www.themoviedb.org/tv/100",
+         "directors": [],
+         "douban_id": null,
+         "douban_info": null,
+         "en_title": null,
+         "episode_group": null,
+         "episode_groups": [],
+         "episode_run_time": [],
+         "first_air_date": null,
+         "genre_ids": [],
+         "genres": [],
+         "hk_title": null,
+         "homepage": null,
+         "imdb_id": null,
+         "languages": [],
+         "last_air_date": null,
+         "library_category": "欧美剧",
+         "logo_language": null,
+         "logo_path": null,
+         "media_id": "100",
+         "media_source": "themoviedb",
+         "metadata_category": "",
+         "names": [],
+         "networks": [],
+         "next_episode_to_air": {},
+         "number_of_episodes": null,
+         "number_of_seasons": null,
+         "origin_country": [],
+         "original_language": null,
+         "original_name": null,
+         "original_title": "Show",
+         "overview": null,
+         "popularity": null,
+         "poster_path": null,
+         "production_companies": [],
+         "production_countries": [],
+         "release_date": null,
+         "release_dates": [],
+         "runtime": null,
+         "scrape_source": null,
+         "season": null,
+         "season_info": [],
+         "season_years": {},
+         "seasons": {},
+         "sg_title": null,
+         "spoken_languages": [],
+         "status": null,
+         "tagline": null,
+         "title": "Show",
+         "title_year": "Show (2025)",
+         "tmdb_id": 100,
+         "tmdb_info": null,
+         "tvdb_id": null,
+         "tw_title": null,
+         "type": "电视剧",
+         "vote_average": null,
+         "vote_count": null,
+         "year": "2025"
+        },
+        "meta": {
+         "apply_words": [],
+         "audio_encode": null,
+         "begin_episode": 1,
+         "begin_season": 1,
+         "cn_name": null,
+         "content_variant": null,
+         "customization": null,
+         "edition": "",
+         "en_name": "Show",
+         "end_episode": null,
+         "end_season": null,
+         "episode_group": null,
+         "episode_list": [
+          1
+         ],
+         "fps": null,
+         "isfile": true,
+         "media_id": null,
+         "media_source": null,
+         "name": "Show",
+         "org_string": "Show.S01E01.1080p",
+         "original_name": "Show",
+         "part": null,
+         "resource_effect": null,
+         "resource_pix": "1080p",
+         "resource_team": null,
+         "resource_type": null,
+         "season_episode": "S01 E01",
+         "subtitle": null,
+         "title": "Show.S01E01.1080p.mkv",
+         "total_episode": 1,
+         "total_season": 1,
+         "type": "电视剧",
+         "video_bit": null,
+         "video_encode": null,
+         "web_source": null,
+         "year": null
+        },
+        "overwrite": false
+       }
+      }
+     ],
+     "op": "transfer",
+     "result": {
+      "cancelled": true,
+      "success": false
+     },
+     "source": "downloads/Show.S01/"
+    }
+   ],
+   "tree": [
+    {
+     "path": "downloads/Show.S01/Show.S01E01.1080p.mkv",
+     "size": 2097152
+    },
+    {
+     "path": "downloads/Show.S01/Show.S01E02.1080p.mkv",
+     "size": 2097152
+    },
+    {
+     "path": "downloads/Show.S01/Show.S01E03.1080p.mkv",
+     "size": 2097152
+    }
+   ]
+  },
+  {
+   "directory": {
+    "download_category_folder": false,
+    "download_path": "<root>/downloads",
+    "download_type_folder": false,
+    "library_category_folder": false,
+    "library_path": "<root>/library",
+    "library_storage": "local",
+    "library_type_folder": true,
+    "media_category": "",
+    "media_type": "",
+    "monitor_type": "downloader",
+    "name": "默认",
+    "notify": true,
+    "overwrite_mode": "never",
+    "priority": 0,
+    "renaming": true,
+    "scraping": true,
+    "storage": "local",
+    "transfer_type": "copy"
+   },
+   "histories": [],
+   "left": 0,
+   "name": "lost_leases",
+   "steps": [
+    {
+     "args": {},
+     "cancel": null,
+     "events": [],
+     "op": "transfer",
+     "result": {
+      "cancelled": false,
+      "success": true
+     },
+     "source": "downloads/Show.S01/"
+    },
+    {
+     "events": [],
+     "op": "lose_leases",
+     "result": null
+    },
+    {
+     "events": [
+      {
+       "loop": false,
+       "op": "release"
+      }
+     ],
+     "op": "worker",
+     "result": null
+    }
+   ],
+   "tree": [
+    {
+     "path": "downloads/Show.S01/Show.S01E01.1080p.mkv",
+     "size": 2097152
+    },
+    {
+     "path": "downloads/Show.S01/Show.S01E02.1080p.mkv",
+     "size": 2097152
+    }
+   ]
+  },
+  {
+   "directory": {
+    "download_category_folder": false,
+    "download_path": "<root>/downloads",
+    "download_type_folder": false,
+    "library_category_folder": false,
+    "library_path": "<root>/library",
+    "library_storage": "local",
+    "library_type_folder": true,
+    "media_category": "",
+    "media_type": "",
+    "monitor_type": "downloader",
+    "name": "默认",
+    "notify": true,
+    "overwrite_mode": "never",
+    "priority": 0,
+    "renaming": true,
+    "scraping": true,
+    "storage": "local",
+    "transfer_type": "copy"
+   },
+   "histories": [
+    {
+     "src": "<root>/downloads/Movie.2026.1080p.mkv",
+     "status": true
+    }
+   ],
+   "left": 0,
+   "name": "restart_before_execution",
+   "steps": [
+    {
+     "args": {},
+     "cancel": null,
+     "events": [],
+     "op": "transfer",
+     "result": {
+      "cancelled": false,
+      "success": true
+     },
+     "source": "downloads/Movie.2026.1080p.mkv"
+    },
+    {
+     "events": [],
+     "op": "restart",
+     "result": null
+    },
+    {
+     "events": [
+      {
+       "batch": false,
+       "loop": true,
+       "op": "notify"
+      },
+      {
+       "op": "scrape",
+       "payload": {
+        "file_list": [
+         "<root>/library/电影/Movie (2026)/Movie (2026) - 1080p.mkv"
+        ],
+        "fileitem": {
+         "basename": "Movie (2026)",
+         "change_time_ns": null,
+         "children": [],
+         "drive_id": null,
+         "extension": null,
+         "fileid": null,
+         "modify_time": "<time>",
+         "modify_time_ns": null,
+         "name": "Movie (2026)",
+         "parent_fileid": null,
+         "path": "<root>/library/电影/Movie (2026)/",
+         "pickcode": null,
+         "size": null,
+         "storage": "local",
+         "thumbnail": null,
+         "type": "dir",
+         "url": null
+        },
+        "mediainfo": {
+         "actors": [],
+         "adult": null,
+         "anidb_id": null,
+         "anilist_id": null,
+         "backdrop_path": null,
+         "bangumi_id": null,
+         "category": "外语电影",
+         "classification": {
+          "effective": {
+           "category_id": null,
+           "category_path": [
+            "外语电影"
+           ],
+           "rule_id": null,
+           "source": "legacy"
+          },
+          "labels": [],
+          "policy_revision": 0,
+          "recommended": null,
+          "state": "complete"
+         },
+         "classification_facts": {},
+         "collection_id": null,
+         "content_rating": null,
+         "created_by": [],
+         "detail_link": "https://www.themoviedb.org/movie/550",
+         "directors": [],
+         "douban_id": null,
+         "douban_info": null,
+         "en_title": null,
+         "episode_group": null,
+         "episode_groups": [],
+         "episode_run_time": [],
+         "first_air_date": null,
+         "genre_ids": [],
+         "genres": [],
+         "hk_title": null,
+         "homepage": null,
+         "imdb_id": null,
+         "languages": [],
+         "last_air_date": null,
+         "library_category": "外语电影",
+         "logo_language": null,
+         "logo_path": null,
+         "media_id": "550",
+         "media_source": "themoviedb",
+         "metadata_category": "",
+         "names": [],
+         "networks": [],
+         "next_episode_to_air": {},
+         "number_of_episodes": null,
+         "number_of_seasons": null,
+         "origin_country": [],
+         "original_language": null,
+         "original_name": null,
+         "original_title": "Movie",
+         "overview": null,
+         "popularity": null,
+         "poster_path": "https://image.example/movie.jpg",
+         "production_companies": [],
+         "production_countries": [],
+         "release_date": null,
+         "release_dates": [],
+         "runtime": null,
+         "scrape_source": null,
+         "season": null,
+         "season_info": [],
+         "season_years": {},
+         "seasons": {},
+         "sg_title": null,
+         "spoken_languages": [],
+         "status": null,
+         "tagline": null,
+         "title": "Movie",
+         "title_year": "Movie (2026)",
+         "tmdb_id": 550,
+         "tmdb_info": null,
+         "tvdb_id": null,
+         "tw_title": null,
+         "type": "电影",
+         "vote_average": null,
+         "vote_count": null,
+         "year": "2026"
+        },
+        "meta": {
+         "_explicit_episodes": null,
+         "apply_words": [],
+         "audio_encode": null,
+         "begin_episode": null,
+         "begin_season": null,
+         "cn_name": null,
+         "content_variant": null,
+         "customization": null,
+         "edition": "",
+         "en_name": "Movie",
+         "end_episode": null,
+         "end_season": null,
+         "episode_group": null,
+         "episode_list": [],
+         "fps": null,
+         "isfile": true,
+         "media_id": null,
+         "media_source": null,
+         "name": "Movie",
+         "org_string": "Movie.2026.1080p",
+         "original_name": "Movie",
+         "part": null,
+         "resource_effect": null,
+         "resource_pix": "1080p",
+         "resource_team": null,
+         "resource_type": null,
+         "season_episode": "",
+         "subtitle": null,
+         "title": "Movie.2026.1080p.mkv",
+         "total_episode": 0,
+         "total_season": 0,
+         "type": "未知",
+         "video_bit": null,
+         "video_encode": null,
+         "web_source": null,
+         "year": "2026"
+        },
+        "overwrite": false
+       }
+      }
+     ],
+     "op": "worker",
+     "result": null
+    }
+   ],
+   "tree": [
+    {
+     "path": "downloads/Movie.2026.1080p.mkv",
+     "size": 2097152
+    }
+   ]
+  },
+  {
+   "directory": {
+    "download_category_folder": false,
+    "download_path": "<root>/downloads",
+    "download_type_folder": false,
+    "library_category_folder": false,
+    "library_path": "<root>/library",
+    "library_storage": "local",
+    "library_type_folder": true,
+    "media_category": "",
+    "media_type": "",
+    "monitor_type": "downloader",
+    "name": "默认",
+    "notify": true,
+    "overwrite_mode": "never",
+    "priority": 0,
+    "renaming": true,
+    "scraping": true,
+    "storage": "local",
+    "transfer_type": "copy"
+   },
+   "histories": [
+    {
+     "src": "<root>/downloads/Movie.2026.1080p.mkv",
+     "status": true
+    }
+   ],
+   "left": 0,
+   "name": "restart_after_settlement",
+   "steps": [
+    {
+     "args": {},
+     "cancel": null,
+     "events": [],
+     "op": "transfer",
+     "result": {
+      "cancelled": false,
+      "success": true
+     },
+     "source": "downloads/Movie.2026.1080p.mkv"
+    },
+    {
+     "events": [
+      {
+       "batch": true,
+       "loop": false,
+       "op": "notify"
+      },
+      {
+       "loop": true,
+       "op": "release"
+      },
+      {
+       "op": "scrape",
+       "payload": {
+        "file_list": [
+         "<root>/library/电影/Movie (2026)/Movie (2026) - 1080p.mkv"
+        ],
+        "fileitem": {
+         "basename": "Movie (2026)",
+         "change_time_ns": null,
+         "children": [],
+         "drive_id": null,
+         "extension": null,
+         "fileid": null,
+         "modify_time": "<time>",
+         "modify_time_ns": null,
+         "name": "Movie (2026)",
+         "parent_fileid": null,
+         "path": "<root>/library/电影/Movie (2026)/",
+         "pickcode": null,
+         "size": null,
+         "storage": "local",
+         "thumbnail": null,
+         "type": "dir",
+         "url": null
+        },
+        "mediainfo": {
+         "actors": [],
+         "adult": null,
+         "anidb_id": null,
+         "anilist_id": null,
+         "backdrop_path": null,
+         "bangumi_id": null,
+         "category": "外语电影",
+         "classification": {
+          "effective": {
+           "category_id": null,
+           "category_path": [
+            "外语电影"
+           ],
+           "rule_id": null,
+           "source": "legacy"
+          },
+          "labels": [],
+          "policy_revision": 0,
+          "recommended": null,
+          "state": "complete"
+         },
+         "classification_facts": {},
+         "collection_id": null,
+         "content_rating": null,
+         "created_by": [],
+         "detail_link": "https://www.themoviedb.org/movie/550",
+         "directors": [],
+         "douban_id": null,
+         "douban_info": null,
+         "en_title": null,
+         "episode_group": null,
+         "episode_groups": [],
+         "episode_run_time": [],
+         "first_air_date": null,
+         "genre_ids": [],
+         "genres": [],
+         "hk_title": null,
+         "homepage": null,
+         "imdb_id": null,
+         "languages": [],
+         "last_air_date": null,
+         "library_category": "外语电影",
+         "logo_language": null,
+         "logo_path": null,
+         "media_id": "550",
+         "media_source": "themoviedb",
+         "metadata_category": "",
+         "names": [],
+         "networks": [],
+         "next_episode_to_air": {},
+         "number_of_episodes": null,
+         "number_of_seasons": null,
+         "origin_country": [],
+         "original_language": null,
+         "original_name": null,
+         "original_title": "Movie",
+         "overview": null,
+         "popularity": null,
+         "poster_path": "https://image.example/movie.jpg",
+         "production_companies": [],
+         "production_countries": [],
+         "release_date": null,
+         "release_dates": [],
+         "runtime": null,
+         "scrape_source": null,
+         "season": null,
+         "season_info": [],
+         "season_years": {},
+         "seasons": {},
+         "sg_title": null,
+         "spoken_languages": [],
+         "status": null,
+         "tagline": null,
+         "title": "Movie",
+         "title_year": "Movie (2026)",
+         "tmdb_id": 550,
+         "tmdb_info": null,
+         "tvdb_id": null,
+         "tw_title": null,
+         "type": "电影",
+         "vote_average": null,
+         "vote_count": null,
+         "year": "2026"
+        },
+        "meta": {
+         "apply_words": [],
+         "audio_encode": null,
+         "begin_episode": null,
+         "begin_season": null,
+         "cn_name": null,
+         "content_variant": null,
+         "customization": null,
+         "edition": "",
+         "en_name": "Movie",
+         "end_episode": null,
+         "end_season": null,
+         "episode_group": null,
+         "episode_list": [],
+         "fps": null,
+         "isfile": true,
+         "media_id": null,
+         "media_source": null,
+         "name": "Movie",
+         "org_string": "Movie.2026.1080p",
+         "original_name": "Movie",
+         "part": null,
+         "resource_effect": null,
+         "resource_pix": "1080p",
+         "resource_team": null,
+         "resource_type": null,
+         "season_episode": "",
+         "subtitle": null,
+         "title": "Movie.2026.1080p.mkv",
+         "total_episode": 0,
+         "total_season": 0,
+         "type": "未知",
+         "video_bit": null,
+         "video_encode": null,
+         "web_source": null,
+         "year": "2026"
+        },
+        "overwrite": false
+       }
+      }
+     ],
+     "op": "worker",
+     "result": null
+    },
+    {
+     "events": [],
+     "op": "restart",
+     "result": null
+    },
+    {
+     "events": [],
+     "op": "worker",
+     "result": null
+    }
+   ],
+   "tree": [
+    {
+     "path": "downloads/Movie.2026.1080p.mkv",
+     "size": 2097152
+    }
+   ]
+  },
+  {
+   "directory": {
+    "download_category_folder": false,
+    "download_path": "<root>/downloads",
+    "download_type_folder": false,
+    "library_category_folder": false,
+    "library_path": "<root>/library",
+    "library_storage": "local",
+    "library_type_folder": true,
+    "media_category": "",
+    "media_type": "",
+    "monitor_type": "downloader",
+    "name": "默认",
+    "notify": true,
+    "overwrite_mode": "never",
+    "priority": 0,
+    "renaming": true,
+    "scraping": true,
+    "storage": "local",
+    "transfer_type": "copy"
+   },
+   "histories": [
+    {
+     "src": "<root>/downloads/Show.S01/Show.S01E01.1080p.mkv",
+     "status": true
+    },
+    {
+     "src": "<root>/downloads/Show.S01/Show.S01E02.1080p.mkv",
+     "status": true
+    },
+    {
+     "src": "<root>/downloads/Show.S01/Show.S01E03.1080p.mkv",
+     "status": true
+    }
+   ],
+   "left": 0,
+   "name": "detached_season",
+   "steps": [
+    {
+     "events": [],
+     "op": "detached",
+     "result": null
+    },
+    {
+     "args": {},
+     "cancel": null,
+     "events": [
+      {
+       "loop": false,
+       "op": "release"
+      }
+     ],
+     "op": "transfer",
+     "result": {
+      "cancelled": false,
+      "success": true
+     },
+     "source": "downloads/Show.S01/"
+    },
+    {
+     "events": [
+      {
+       "batch": false,
+       "loop": true,
+       "op": "notify"
+      },
+      {
+       "batch": false,
+       "loop": true,
+       "op": "notify"
+      },
+      {
+       "batch": false,
+       "loop": true,
+       "op": "notify"
+      },
+      {
+       "op": "scrape",
+       "payload": {
+        "file_list": [
+         "<root>/library/电视剧/Show (2025)/Season 1/Show - S01E01 - 第 1 集.mkv",
+         "<root>/library/电视剧/Show (2025)/Season 1/Show - S01E02 - 第 2 集.mkv",
+         "<root>/library/电视剧/Show (2025)/Season 1/Show - S01E03 - 第 3 集.mkv"
+        ],
+        "fileitem": {
+         "basename": "Season 1",
+         "change_time_ns": null,
+         "children": [],
+         "drive_id": null,
+         "extension": null,
+         "fileid": null,
+         "modify_time": "<time>",
+         "modify_time_ns": null,
+         "name": "Season 1",
+         "parent_fileid": null,
+         "path": "<root>/library/电视剧/Show (2025)/Season 1/",
+         "pickcode": null,
+         "size": null,
+         "storage": "local",
+         "thumbnail": null,
+         "type": "dir",
+         "url": null
+        },
+        "mediainfo": {
+         "actors": [],
+         "adult": null,
+         "anidb_id": null,
+         "anilist_id": null,
+         "backdrop_path": null,
+         "bangumi_id": null,
+         "category": "欧美剧",
+         "classification": {
+          "effective": {
+           "category_id": null,
+           "category_path": [
+            "欧美剧"
+           ],
+           "rule_id": null,
+           "source": "legacy"
+          },
+          "labels": [],
+          "policy_revision": 0,
+          "recommended": null,
+          "state": "complete"
+         },
+         "classification_facts": {},
+         "collection_id": null,
+         "content_rating": null,
+         "created_by": [],
+         "detail_link": "https://www.themoviedb.org/tv/100",
+         "directors": [],
+         "douban_id": null,
+         "douban_info": null,
+         "en_title": null,
+         "episode_group": null,
+         "episode_groups": [],
+         "episode_run_time": [],
+         "first_air_date": null,
+         "genre_ids": [],
+         "genres": [],
+         "hk_title": null,
+         "homepage": null,
+         "imdb_id": null,
+         "languages": [],
+         "last_air_date": null,
+         "library_category": "欧美剧",
+         "logo_language": null,
+         "logo_path": null,
+         "media_id": "100",
+         "media_source": "themoviedb",
+         "metadata_category": "",
+         "names": [],
+         "networks": [],
+         "next_episode_to_air": {},
+         "number_of_episodes": null,
+         "number_of_seasons": null,
+         "origin_country": [],
+         "original_language": null,
+         "original_name": null,
+         "original_title": "Show",
+         "overview": null,
+         "popularity": null,
+         "poster_path": null,
+         "production_companies": [],
+         "production_countries": [],
+         "release_date": null,
+         "release_dates": [],
+         "runtime": null,
+         "scrape_source": null,
+         "season": null,
+         "season_info": [],
+         "season_years": {},
+         "seasons": {},
+         "sg_title": null,
+         "spoken_languages": [],
+         "status": null,
+         "tagline": null,
+         "title": "Show",
+         "title_year": "Show (2025)",
+         "tmdb_id": 100,
+         "tmdb_info": null,
+         "tvdb_id": null,
+         "tw_title": null,
+         "type": "电视剧",
+         "vote_average": null,
+         "vote_count": null,
+         "year": "2025"
+        },
+        "meta": {
+         "apply_words": [],
+         "audio_encode": null,
+         "begin_episode": 3,
+         "begin_season": 1,
+         "cn_name": null,
+         "content_variant": null,
+         "customization": null,
+         "edition": "",
+         "en_name": "Show",
+         "end_episode": null,
+         "end_season": null,
+         "episode_group": null,
+         "episode_list": [
+          3
+         ],
+         "fps": null,
+         "isfile": true,
+         "media_id": null,
+         "media_source": null,
+         "name": "Show",
+         "org_string": "Show.S01E03.1080p",
+         "original_name": "Show",
+         "part": null,
+         "resource_effect": null,
+         "resource_pix": "1080p",
+         "resource_team": null,
+         "resource_type": null,
+         "season_episode": "S01 E03",
+         "subtitle": null,
+         "title": "Show.S01E03.1080p.mkv",
+         "total_episode": 1,
+         "total_season": 1,
+         "type": "电视剧",
+         "video_bit": null,
+         "video_encode": null,
+         "web_source": null,
+         "year": null
+        },
+        "overwrite": false
+       }
+      }
+     ],
+     "op": "worker",
+     "result": null
+    }
+   ],
+   "tree": [
+    {
+     "path": "downloads/Show.S01/Show.S01E01.1080p.mkv",
+     "size": 2097152
+    },
+    {
+     "path": "downloads/Show.S01/Show.S01E02.1080p.mkv",
+     "size": 2097152
+    },
+    {
+     "path": "downloads/Show.S01/Show.S01E03.1080p.mkv",
+     "size": 2097152
+    }
+   ]
+  },
+  {
+   "directory": {
+    "download_category_folder": false,
+    "download_path": "<root>/downloads",
+    "download_type_folder": false,
+    "library_category_folder": false,
+    "library_path": "<root>/library",
+    "library_storage": "local",
+    "library_type_folder": true,
+    "media_category": "",
+    "media_type": "",
+    "monitor_type": "downloader",
+    "name": "默认",
+    "notify": true,
+    "overwrite_mode": "never",
+    "priority": 0,
+    "renaming": true,
+    "scraping": true,
+    "storage": "local",
+    "transfer_type": "copy"
+   },
+   "histories": [
+    {
+     "src": "<root>/downloads/Pack/Movie.2026.1080p.mkv",
+     "status": true
+    },
+    {
+     "src": "<root>/downloads/Pack/Other.2025.1080p.mkv",
+     "status": true
+    }
+   ],
+   "left": 0,
+   "name": "detached_collection",
+   "steps": [
+    {
+     "events": [],
+     "op": "detached",
+     "result": null
+    },
+    {
+     "args": {},
+     "cancel": null,
+     "events": [
+      {
+       "loop": false,
+       "op": "release"
+      }
+     ],
+     "op": "transfer",
+     "result": {
+      "cancelled": false,
+      "success": true
+     },
+     "source": "downloads/Pack/"
+    },
+    {
+     "events": [
+      {
+       "batch": false,
+       "loop": true,
+       "op": "notify"
+      },
+      {
+       "op": "scrape",
+       "payload": {
+        "file_list": [
+         "<root>/library/电影/Movie (2026)/Movie (2026) - 1080p.mkv"
+        ],
+        "fileitem": {
+         "basename": "Movie (2026)",
+         "change_time_ns": null,
+         "children": [],
+         "drive_id": null,
+         "extension": null,
+         "fileid": null,
+         "modify_time": "<time>",
+         "modify_time_ns": null,
+         "name": "Movie (2026)",
+         "parent_fileid": null,
+         "path": "<root>/library/电影/Movie (2026)/",
+         "pickcode": null,
+         "size": null,
+         "storage": "local",
+         "thumbnail": null,
+         "type": "dir",
+         "url": null
+        },
+        "mediainfo": {
+         "actors": [],
+         "adult": null,
+         "anidb_id": null,
+         "anilist_id": null,
+         "backdrop_path": null,
+         "bangumi_id": null,
+         "category": "外语电影",
+         "classification": {
+          "effective": {
+           "category_id": null,
+           "category_path": [
+            "外语电影"
+           ],
+           "rule_id": null,
+           "source": "legacy"
+          },
+          "labels": [],
+          "policy_revision": 0,
+          "recommended": null,
+          "state": "complete"
+         },
+         "classification_facts": {},
+         "collection_id": null,
+         "content_rating": null,
+         "created_by": [],
+         "detail_link": "https://www.themoviedb.org/movie/550",
+         "directors": [],
+         "douban_id": null,
+         "douban_info": null,
+         "en_title": null,
+         "episode_group": null,
+         "episode_groups": [],
+         "episode_run_time": [],
+         "first_air_date": null,
+         "genre_ids": [],
+         "genres": [],
+         "hk_title": null,
+         "homepage": null,
+         "imdb_id": null,
+         "languages": [],
+         "last_air_date": null,
+         "library_category": "外语电影",
+         "logo_language": null,
+         "logo_path": null,
+         "media_id": "550",
+         "media_source": "themoviedb",
+         "metadata_category": "",
+         "names": [],
+         "networks": [],
+         "next_episode_to_air": {},
+         "number_of_episodes": null,
+         "number_of_seasons": null,
+         "origin_country": [],
+         "original_language": null,
+         "original_name": null,
+         "original_title": "Movie",
+         "overview": null,
+         "popularity": null,
+         "poster_path": "https://image.example/movie.jpg",
+         "production_companies": [],
+         "production_countries": [],
+         "release_date": null,
+         "release_dates": [],
+         "runtime": null,
+         "scrape_source": null,
+         "season": null,
+         "season_info": [],
+         "season_years": {},
+         "seasons": {},
+         "sg_title": null,
+         "spoken_languages": [],
+         "status": null,
+         "tagline": null,
+         "title": "Movie",
+         "title_year": "Movie (2026)",
+         "tmdb_id": 550,
+         "tmdb_info": null,
+         "tvdb_id": null,
+         "tw_title": null,
+         "type": "电影",
+         "vote_average": null,
+         "vote_count": null,
+         "year": "2026"
+        },
+        "meta": {
+         "apply_words": [],
+         "audio_encode": null,
+         "begin_episode": null,
+         "begin_season": null,
+         "cn_name": null,
+         "content_variant": null,
+         "customization": null,
+         "edition": "",
+         "en_name": "Movie",
+         "end_episode": null,
+         "end_season": null,
+         "episode_group": null,
+         "episode_list": [],
+         "fps": null,
+         "isfile": true,
+         "media_id": null,
+         "media_source": null,
+         "name": "Movie",
+         "org_string": "Movie.2026.1080p",
+         "original_name": "Movie",
+         "part": null,
+         "resource_effect": null,
+         "resource_pix": "1080p",
+         "resource_team": null,
+         "resource_type": null,
+         "season_episode": "",
+         "subtitle": null,
+         "title": "Movie.2026.1080p.mkv",
+         "total_episode": 0,
+         "total_season": 0,
+         "type": "未知",
+         "video_bit": null,
+         "video_encode": null,
+         "web_source": null,
+         "year": "2026"
+        },
+        "overwrite": false
+       }
+      },
+      {
+       "batch": false,
+       "loop": true,
+       "op": "notify"
+      },
+      {
+       "op": "scrape",
+       "payload": {
+        "file_list": [
+         "<root>/library/电影/Other (2025)/Other (2025) - 1080p.mkv"
+        ],
+        "fileitem": {
+         "basename": "Other (2025)",
+         "change_time_ns": null,
+         "children": [],
+         "drive_id": null,
+         "extension": null,
+         "fileid": null,
+         "modify_time": "<time>",
+         "modify_time_ns": null,
+         "name": "Other (2025)",
+         "parent_fileid": null,
+         "path": "<root>/library/电影/Other (2025)/",
+         "pickcode": null,
+         "size": null,
+         "storage": "local",
+         "thumbnail": null,
+         "type": "dir",
+         "url": null
+        },
+        "mediainfo": {
+         "actors": [],
+         "adult": null,
+         "anidb_id": null,
+         "anilist_id": null,
+         "backdrop_path": null,
+         "bangumi_id": null,
+         "category": "外语电影",
+         "classification": {
+          "effective": {
+           "category_id": null,
+           "category_path": [
+            "外语电影"
+           ],
+           "rule_id": null,
+           "source": "legacy"
+          },
+          "labels": [],
+          "policy_revision": 0,
+          "recommended": null,
+          "state": "complete"
+         },
+         "classification_facts": {},
+         "collection_id": null,
+         "content_rating": null,
+         "created_by": [],
+         "detail_link": "https://www.themoviedb.org/movie/551",
+         "directors": [],
+         "douban_id": null,
+         "douban_info": null,
+         "en_title": null,
+         "episode_group": null,
+         "episode_groups": [],
+         "episode_run_time": [],
+         "first_air_date": null,
+         "genre_ids": [],
+         "genres": [],
+         "hk_title": null,
+         "homepage": null,
+         "imdb_id": null,
+         "languages": [],
+         "last_air_date": null,
+         "library_category": "外语电影",
+         "logo_language": null,
+         "logo_path": null,
+         "media_id": "551",
+         "media_source": "themoviedb",
+         "metadata_category": "",
+         "names": [],
+         "networks": [],
+         "next_episode_to_air": {},
+         "number_of_episodes": null,
+         "number_of_seasons": null,
+         "origin_country": [],
+         "original_language": null,
+         "original_name": null,
+         "original_title": "Other",
+         "overview": null,
+         "popularity": null,
+         "poster_path": null,
+         "production_companies": [],
+         "production_countries": [],
+         "release_date": null,
+         "release_dates": [],
+         "runtime": null,
+         "scrape_source": null,
+         "season": null,
+         "season_info": [],
+         "season_years": {},
+         "seasons": {},
+         "sg_title": null,
+         "spoken_languages": [],
+         "status": null,
+         "tagline": null,
+         "title": "Other",
+         "title_year": "Other (2025)",
+         "tmdb_id": 551,
+         "tmdb_info": null,
+         "tvdb_id": null,
+         "tw_title": null,
+         "type": "电影",
+         "vote_average": null,
+         "vote_count": null,
+         "year": "2025"
+        },
+        "meta": {
+         "apply_words": [],
+         "audio_encode": null,
+         "begin_episode": null,
+         "begin_season": null,
+         "cn_name": null,
+         "content_variant": null,
+         "customization": null,
+         "edition": "",
+         "en_name": "Other",
+         "end_episode": null,
+         "end_season": null,
+         "episode_group": null,
+         "episode_list": [],
+         "fps": null,
+         "isfile": true,
+         "media_id": null,
+         "media_source": null,
+         "name": "Other",
+         "org_string": "Other.2025.1080p",
+         "original_name": "Other",
+         "part": null,
+         "resource_effect": null,
+         "resource_pix": "1080p",
+         "resource_team": null,
+         "resource_type": null,
+         "season_episode": "",
+         "subtitle": null,
+         "title": "Other.2025.1080p.mkv",
+         "total_episode": 0,
+         "total_season": 0,
+         "type": "未知",
+         "video_bit": null,
+         "video_encode": null,
+         "web_source": null,
+         "year": "2025"
+        },
+        "overwrite": false
+       }
+      }
+     ],
+     "op": "worker",
+     "result": null
+    }
+   ],
+   "tree": [
+    {
+     "path": "downloads/Pack/Movie.2026.1080p.mkv",
+     "size": 2097152
+    },
+    {
+     "path": "downloads/Pack/Other.2025.1080p.mkv",
+     "size": 2097152
+    }
+   ]
+  },
+  {
+   "directory": {
+    "download_category_folder": false,
+    "download_path": "<root>/downloads",
+    "download_type_folder": false,
+    "library_category_folder": false,
+    "library_path": "<root>/library",
+    "library_storage": "local",
+    "library_type_folder": true,
+    "media_category": "",
+    "media_type": "",
+    "monitor_type": "downloader",
+    "name": "默认",
+    "notify": true,
+    "overwrite_mode": "never",
+    "priority": 0,
+    "renaming": true,
+    "scraping": true,
+    "storage": "local",
+    "transfer_type": "copy"
+   },
+   "histories": [
+    {
+     "src": "<root>/downloads/Show.S01/Show.S01E01.1080p.mkv",
+     "status": true
+    },
+    {
+     "src": "<root>/downloads/Show.S01/Show.S01E02.1080p.mkv",
+     "status": true
+    },
+    {
+     "src": "<root>/downloads/Show.S01/z/Show.S01E01.1080p.mkv",
+     "status": false
+    }
+   ],
+   "left": 0,
+   "name": "detached_last_failed",
+   "steps": [
+    {
+     "events": [],
+     "op": "detached",
+     "result": null
+    },
+    {
+     "args": {},
+     "cancel": null,
+     "events": [
+      {
+       "loop": true,
+       "op": "release"
+      }
+     ],
+     "op": "transfer",
+     "result": {
+      "cancelled": false,
+      "success": true
+     },
+     "source": "downloads/Show.S01/Show.S01E01.1080p.mkv"
+    },
+    {
+     "args": {},
+     "cancel": null,
+     "events": [
+      {
+       "loop": true,
+       "op": "release"
+      }
+     ],
+     "op": "transfer",
+     "result": {
+      "cancelled": false,
+      "success": true
+     },
+     "source": "downloads/Show.S01/Show.S01E02.1080p.mkv"
+    },
+    {
+     "args": {},
+     "cancel": null,
+     "events": [
+      {
+       "loop": true,
+       "op": "release"
+      }
+     ],
+     "op": "transfer",
+     "result": {
+      "cancelled": false,
+      "success": true
+     },
+     "source": "downloads/Show.S01/z/Show.S01E01.1080p.mkv"
+    },
+    {
+     "events": [
+      {
+       "batch": false,
+       "loop": true,
+       "op": "notify"
+      },
+      {
+       "batch": false,
+       "loop": true,
+       "op": "notify"
+      }
+     ],
+     "op": "worker",
+     "result": null
+    }
+   ],
+   "tree": [
+    {
+     "path": "downloads/Show.S01/Show.S01E01.1080p.mkv",
+     "size": 2097152
+    },
+    {
+     "path": "downloads/Show.S01/Show.S01E02.1080p.mkv",
+     "size": 2097152
+    },
+    {
+     "path": "downloads/Show.S01/z/Show.S01E01.1080p.mkv",
+     "size": 2097152
+    }
+   ]
+  },
+  {
+   "directory": {
+    "download_category_folder": false,
+    "download_path": "<root>/downloads",
+    "download_type_folder": false,
+    "library_category_folder": false,
+    "library_path": "<root>/library",
+    "library_storage": "local",
+    "library_type_folder": true,
+    "media_category": "",
+    "media_type": "",
+    "monitor_type": "downloader",
+    "name": "默认",
+    "notify": true,
+    "overwrite_mode": "never",
+    "priority": 0,
+    "renaming": true,
+    "scraping": true,
+    "storage": "local",
+    "transfer_type": "copy"
+   },
+   "histories": [
+    {
+     "src": "<root>/downloads/Movie.2026.1080p.mkv",
+     "status": true
+    },
+    {
+     "src": "<root>/downloads/Movie.2026.1080p.zh.srt",
+     "status": true
+    }
+   ],
+   "left": 0,
+   "name": "detached_last_subtitle",
+   "steps": [
+    {
+     "events": [],
+     "op": "detached",
+     "result": null
+    },
+    {
+     "args": {},
+     "cancel": null,
+     "events": [
+      {
+       "loop": true,
+       "op": "release"
+      }
+     ],
+     "op": "transfer",
+     "result": {
+      "cancelled": false,
+      "success": true
+     },
+     "source": "downloads/Movie.2026.1080p.mkv"
+    },
+    {
+     "args": {},
+     "cancel": null,
+     "events": [],
+     "op": "transfer",
+     "result": {
+      "cancelled": false,
+      "success": true
+     },
+     "source": "downloads/Movie.2026.1080p.zh.srt"
+    },
+    {
+     "events": [
+      {
+       "batch": false,
+       "loop": true,
+       "op": "notify"
+      },
+      {
+       "batch": false,
+       "loop": true,
+       "op": "notify"
+      }
+     ],
+     "op": "worker",
+     "result": null
+    }
+   ],
+   "tree": [
+    {
+     "path": "downloads/Movie.2026.1080p.mkv",
+     "size": 2097152
+    },
+    {
+     "path": "downloads/Movie.2026.1080p.zh.srt",
+     "size": 100
+    }
+   ]
+  }
+ ],
+ "storages": [
+  {
+   "name": "本地存储",
+   "type": "local"
+  }
+ ],
+ "subtitle_extensions": [
+  ".srt",
+  ".ass",
+  ".ssa",
+  ".sup"
+ ],
+ "tree_mtime": 1767225600
+}

@@ -619,6 +619,33 @@ def _check_transfer_workflow() -> list[str]:
     return errors
 
 
+def _check_transfer_scrape() -> list[str]:
+    """transfer_scrape/：场景数与三类动作的计数和 meta 一致，每个场景都有整理历史且没有遗留的批次。"""
+    path = ROOT / "transfer_scrape" / "transfer_scrape.json"
+    if not path.parent.is_dir():
+        return []
+    if not path.is_file():
+        return ["缺少 contracts/transfer_scrape/transfer_scrape.json"]
+    errors: list[str] = []
+    document = json.loads(path.read_text(encoding="utf-8"))
+    meta = document.get("meta") or {}
+    scenarios = document.get("scenarios") or []
+    if not scenarios or meta.get("scenarios") != len(scenarios):
+        errors.append("transfer_scrape.json 的 meta.scenarios 与场景数不符")
+    events = [event for scenario in scenarios for step in scenario.get("steps") or [] for event in step["events"]]
+    for kind in ("notify", "release", "scrape"):
+        count = sum(event.get("op") == kind for event in events)
+        if not count or meta.get(kind) != count:
+            errors.append(f"transfer_scrape.json 的 meta.{kind} 与记录数不符")
+    fields = {"fileitem", "file_list", "meta", "mediainfo", "overwrite"}
+    if any(set(event["payload"]) != fields for event in events if event.get("op") == "scrape"):
+        errors.append("transfer_scrape.json 有字段不符的刮削事件载荷")
+    for scenario in scenarios:
+        if not scenario.get("steps") or "histories" not in scenario or scenario.get("left") != 0:
+            errors.append(f"transfer_scrape.json 中 {scenario.get('name')} 缺少步骤、整理历史，或留有未结束的批次")
+    return errors
+
+
 def _check_transfer_api() -> list[str]:
     """transfer_api/：三份文件齐全，样例数、场景数、请求数与入队任务数与 meta 一致，每个请求都有响应、入队与识别记录。"""
     errors: list[str] = []
@@ -931,6 +958,57 @@ def _check_message() -> list[str]:
         expected = (200, 422) if method == "GET" else (200, 403, 422)
         if any((method, path, status) not in seen for status in expected):
             errors.append(f"message/api.json 没有完整覆盖 {method} {path}")
+    return errors
+
+
+_INTERACTION_ROUTES = (
+    ("GET", "/message/", (200, 401)),
+    ("POST", "/message/", (200, 401)),
+    ("POST", "/message/web", (200,)),
+    ("GET", "/message/commands", (200, 403, 422)),
+    ("POST", "/message/commands/run", (200, 403, 422)),
+    ("GET", "/webhook/", (200, 401)),
+    ("POST", "/webhook/", (200, 401)),
+)
+
+
+def _check_interaction() -> list[str]:
+    """interaction/：三份产物存在且计数一致，四个渠道都有对话，7 个接口都有正常响应与权限、校验错误的记录。"""
+    documents = {}
+    for name in ("dialogs", "titles", "api"):
+        path = ROOT / "interaction" / f"{name}.json"
+        if not path.is_file():
+            return [f"缺少 contracts/interaction/{name}.json"]
+        documents[name] = json.loads(path.read_text(encoding="utf-8"))
+    errors: list[str] = []
+    dialogs, titles, api = documents["dialogs"], documents["titles"], documents["api"]
+    cases = dialogs.get("dialogs") or []
+    steps = [step for case in cases for step in case.get("steps") or []]
+    if dialogs["meta"].get("count") != len(cases) or dialogs["meta"].get("steps") != len(steps) or not steps:
+        errors.append("interaction/dialogs.json 的对话或步骤数不符")
+    names = [case["name"] for case in cases]
+    if len(names) != len(set(names)):
+        errors.append("interaction/dialogs.json 有重复的对话名")
+    if any("output" not in step for step in steps):
+        errors.append("interaction/dialogs.json 有步骤缺少输出")
+    if not {"Telegram", "微信", "微信ClawBot", "Web"} <= {case["channel"] for case in cases}:
+        errors.append("interaction/dialogs.json 没有覆盖四个渠道")
+    if titles["meta"].get("count") != len(titles.get("titles") or []) or titles["meta"].get("callbacks") != len(
+        titles.get("callbacks") or []
+    ):
+        errors.append("interaction/titles.json 的条目数不符")
+    if not titles.get("commands") or not titles.get("menu"):
+        errors.append("interaction/titles.json 缺少命令清单或菜单")
+    markers = (titles.get("restart") or {}).get("markers") or []
+    if not markers or any(len(case["posts"][0]) != 1 or case["posts"][1] for case in markers):
+        errors.append("interaction/titles.json 的重启记录缺失，或没有只通知一次")
+    exchanges = api.get("exchanges") or []
+    if api["meta"].get("count") != len(exchanges):
+        errors.append("interaction/api.json 的请求数不符")
+    seen = {(e["request"]["method"], e["request"]["path"], e.get("status")) for e in exchanges}
+    for method, path, statuses in _INTERACTION_ROUTES:
+        if any((method, path, status) not in seen for status in statuses):
+            errors.append(f"interaction/api.json 没有完整覆盖 {method} {path}")
     return errors
 
 
@@ -2115,6 +2193,7 @@ def main() -> int:
     errors.extend(_check_monitor())
     errors.extend(_check_transfer_followup())
     errors.extend(_check_transfer_workflow())
+    errors.extend(_check_transfer_scrape())
     errors.extend(_check_transfer_api())
     errors.extend(_check_download_tasks())
     errors.extend(_check_download_submit())
@@ -2129,6 +2208,7 @@ def main() -> int:
     errors.extend(_check_system_ops())
     errors.extend(_check_diagnosis())
     errors.extend(_check_message())
+    errors.extend(_check_interaction())
     errors.extend(_check_user())
     errors.extend(_check_subscribe())
     errors.extend(_check_subscribe_create())

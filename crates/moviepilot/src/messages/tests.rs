@@ -1,8 +1,5 @@
 //! 各业务的通知端口接到同一个消息服务：写历史、按开关发到渠道、失败提示到网页。消息平台是本机替身。
 
-#[path = "../../../mp-message/tests/support/mod.rs"]
-mod platform;
-
 use std::time::Duration;
 
 use mp_download::submission::{DownloadMessenger, NotificationContext, NotificationMessage};
@@ -13,11 +10,11 @@ use mp_transfer_flow::downloader::{CleanupMessenger, CleanupNotice};
 use mp_transfer_followup::TransferMessenger;
 use mp_transfer_followup::followup::SuccessDelivery;
 use mp_transfer_followup::notifications::{FailureMessage, SuccessMessage};
-use platform::{Platform, Sent};
 use serde_json::{Value, json};
 
 use super::*;
 use crate::config_reload::tests::{TempConfig, open, save};
+use crate::platform::{Platform, Sent};
 use crate::test_db::TestDb;
 
 struct Fixture {

@@ -1,0 +1,795 @@
+{
+ "callbacks": [
+  {
+   "data": "media:abc:select:1",
+   "result": [
+    "abc",
+    "select",
+    1
+   ]
+  },
+  {
+   "data": "media:abc:select",
+   "result": [
+    "abc",
+    "select",
+    null
+   ]
+  },
+  {
+   "data": "media:abc",
+   "result": null
+  },
+  {
+   "data": "media:",
+   "result": null
+  },
+  {
+   "data": "media::select:1",
+   "result": [
+    "",
+    "select",
+    1
+   ]
+  },
+  {
+   "data": "media:abc:select:x",
+   "result": [
+    "abc",
+    "select",
+    null
+   ]
+  },
+  {
+   "data": "media:abc:select:1:2",
+   "result": [
+    "abc",
+    "select",
+    1
+   ]
+  },
+  {
+   "data": "media:abc:download:００1",
+   "result": [
+    "abc",
+    "download",
+    1
+   ]
+  },
+  {
+   "data": "select_1",
+   "result": [
+    null,
+    "select",
+    1
+   ]
+  },
+  {
+   "data": "download_0",
+   "result": [
+    null,
+    "download",
+    0
+   ]
+  },
+  {
+   "data": "select_",
+   "result": null
+  },
+  {
+   "data": "select_a",
+   "result": null
+  },
+  {
+   "data": "xselect_1",
+   "result": null
+  },
+  {
+   "data": "select_1x",
+   "result": null
+  },
+  {
+   "data": "page_p",
+   "result": [
+    null,
+    "page-prev",
+    null
+   ]
+  },
+  {
+   "data": "page_n",
+   "result": [
+    null,
+    "page-next",
+    null
+   ]
+  },
+  {
+   "data": "page_x",
+   "result": null
+  },
+  {
+   "data": "download_12",
+   "result": [
+    null,
+    "download",
+    12
+   ]
+  },
+  {
+   "data": "download-dir_1",
+   "result": null
+  },
+  {
+   "data": "",
+   "result": null
+  },
+  {
+   "data": "media:a:download-dir:3",
+   "result": [
+    "a",
+    "download-dir",
+    3
+   ]
+  },
+  {
+   "data": "media:a::1",
+   "result": [
+    "a",
+    "",
+    1
+   ]
+  }
+ ],
+ "commands": [
+  {
+   "category": "其他",
+   "command": "/redo",
+   "description": "手动整理",
+   "pid": null,
+   "type": ""
+  },
+  {
+   "category": "站点",
+   "command": "/cookiecloud",
+   "description": "同步站点",
+   "pid": null,
+   "type": "scheduler"
+  },
+  {
+   "category": "站点",
+   "command": "/sites",
+   "description": "管理站点",
+   "pid": null,
+   "type": ""
+  },
+  {
+   "category": "管理",
+   "command": "/clear_cache",
+   "description": "清理缓存",
+   "pid": null,
+   "type": ""
+  },
+  {
+   "category": "管理",
+   "command": "/downloading",
+   "description": "正在下载",
+   "pid": null,
+   "type": ""
+  },
+  {
+   "category": "管理",
+   "command": "/mediaserver_sync",
+   "description": "同步媒体服务器",
+   "pid": null,
+   "type": "scheduler"
+  },
+  {
+   "category": "管理",
+   "command": "/restart",
+   "description": "重启系统",
+   "pid": null,
+   "type": ""
+  },
+  {
+   "category": "管理",
+   "command": "/transfer",
+   "description": "下载文件整理",
+   "pid": null,
+   "type": "scheduler"
+  },
+  {
+   "category": "管理",
+   "command": "/version",
+   "description": "当前版本",
+   "pid": null,
+   "type": ""
+  },
+  {
+   "category": "订阅",
+   "command": "/subscribes",
+   "description": "管理订阅",
+   "pid": null,
+   "type": ""
+  }
+ ],
+ "menu": {
+  "/clear_cache": {
+   "category": "管理",
+   "description": "清理缓存",
+   "type": "preset"
+  },
+  "/cookiecloud": {
+   "category": "站点",
+   "description": "同步站点",
+   "type": "preset"
+  },
+  "/downloading": {
+   "category": "管理",
+   "description": "正在下载",
+   "type": "preset"
+  },
+  "/mediaserver_sync": {
+   "category": "管理",
+   "description": "同步媒体服务器",
+   "type": "preset"
+  },
+  "/redo": {
+   "category": null,
+   "description": "手动整理",
+   "type": "preset"
+  },
+  "/restart": {
+   "category": "管理",
+   "description": "重启系统",
+   "type": "preset"
+  },
+  "/sites": {
+   "category": "站点",
+   "description": "管理站点",
+   "type": "preset"
+  },
+  "/subscribes": {
+   "category": "订阅",
+   "description": "管理订阅",
+   "type": "preset"
+  },
+  "/transfer": {
+   "category": "管理",
+   "description": "下载文件整理",
+   "type": "preset"
+  },
+  "/version": {
+   "category": "管理",
+   "description": "当前版本",
+   "type": "preset"
+  }
+ },
+ "meta": {
+  "callbacks": 22,
+  "count": 67,
+  "generator": "scripts/export_interaction_contract.py",
+  "git": {
+   "dirty": false,
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e"
+  },
+  "hostname": "contract-host",
+  "packages": {
+   "pydantic": "2.13.4",
+   "sqlalchemy": "2.0.52"
+  },
+  "python": "3.14.11"
+ },
+ "restart": {
+  "markers": [
+   {
+    "file": "8005953c000000000000007d94288c076368616e6e656c948c0854656c656772616d948c06757365726964948a0500f2052a018c06736f75726365948c06e794b5e68aa594752e",
+    "marker": {
+     "channel": "Telegram",
+     "source": "电报",
+     "userid": 5000000000
+    },
+    "posts": [
+     [
+      {
+       "channel": "Telegram",
+       "source": "电报",
+       "title": "系统已重启完成！\n<版本>",
+       "userid": 5000000000
+      }
+     ],
+     []
+    ]
+   },
+   {
+    "file": "8005952f000000000000007d94288c076368616e6e656c948c0854656c656772616d948c06757365726964944b078c06736f75726365944e752e",
+    "marker": {
+     "channel": "Telegram",
+     "source": null,
+     "userid": 7
+    },
+    "posts": [
+     [
+      {
+       "channel": "Telegram",
+       "title": "系统已重启完成！\n<版本>",
+       "userid": 7
+      }
+     ],
+     []
+    ]
+   },
+   {
+    "file": "80059533000000000000007d94288c076368616e6e656c948c0854656c656772616d948c06757365726964944de9038c06736f75726365948c016194752e",
+    "marker": {
+     "channel": "Telegram",
+     "source": "a",
+     "userid": 1001
+    },
+    "posts": [
+     [
+      {
+       "channel": "Telegram",
+       "source": "a",
+       "title": "系统已重启完成！\n<版本>",
+       "userid": 1001
+      }
+     ],
+     []
+    ]
+   },
+   {
+    "file": "80059563010000000000007d94288c076368616e6e656c948c0854656c656772616d948c06757365726964944aa08601008c06736f7572636594582c010000e995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bfe995bf94752e",
+    "marker": {
+     "channel": "Telegram",
+     "source": "长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长",
+     "userid": 100000
+    },
+    "posts": [
+     [
+      {
+       "channel": "Telegram",
+       "source": "长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长",
+       "title": "系统已重启完成！\n<版本>",
+       "userid": 100000
+      }
+     ],
+     []
+    ]
+   },
+   {
+    "file": "8005953f000000000000007d94288c076368616e6e656c948c06e5beaee4bfa1948c06757365726964948c09e889bee4b8bde4b89d948c06736f75726365948c06e4bc81e5beae94752e",
+    "marker": {
+     "channel": "微信",
+     "source": "企微",
+     "userid": "艾丽丝"
+    },
+    "posts": [
+     [
+      {
+       "channel": "微信",
+       "source": "企微",
+       "title": "系统已重启完成！\n<版本>",
+       "userid": "艾丽丝"
+      }
+     ],
+     []
+    ]
+   },
+   {
+    "file": "80059547000000000000007d94288c076368616e6e656c948c0de5beaee4bfa1436c6177426f74948c06757365726964948c077778696440696d948c06736f75726365948c09e69cbae599a8e4baba94752e",
+    "marker": {
+     "channel": "微信ClawBot",
+     "source": "机器人",
+     "userid": "wxid@im"
+    },
+    "posts": [
+     [
+      {
+       "channel": "微信ClawBot",
+       "source": "机器人",
+       "title": "系统已重启完成！\n<版本>",
+       "userid": "wxid@im"
+      }
+     ],
+     []
+    ]
+   },
+   {
+    "file": "8005952f000000000000007d94288c076368616e6e656c948c03576562948c06757365726964944b018c06736f75726365948c0377656294752e",
+    "marker": {
+     "channel": "Web",
+     "source": "web",
+     "userid": 1
+    },
+    "posts": [
+     [
+      {
+       "channel": "Web",
+       "source": "web",
+       "title": "系统已重启完成！\n<版本>",
+       "userid": 1
+      }
+     ],
+     []
+    ]
+   },
+   {
+    "file": "8005953d000000000000007d94288c076368616e6e656c948c0854656c656772616d948c06757365726964948a062eedc4e116ff8c06736f75726365948c06e794b5e68aa594752e",
+    "marker": {
+     "channel": "Telegram",
+     "source": "电报",
+     "userid": -1001234567890
+    },
+    "posts": [
+     [
+      {
+       "channel": "Telegram",
+       "source": "电报",
+       "title": "系统已重启完成！\n<版本>",
+       "userid": -1001234567890
+      }
+     ],
+     []
+    ]
+   },
+   {
+    "file": "8005953a000000000000007d94288c076368616e6e656c948c0854656c656772616d948c06757365726964944afbffffff8c06736f75726365948c06e794b5e68aa594752e",
+    "marker": {
+     "channel": "Telegram",
+     "source": "电报",
+     "userid": -5
+    },
+    "posts": [
+     [
+      {
+       "channel": "Telegram",
+       "source": "电报",
+       "title": "系统已重启完成！\n<版本>",
+       "userid": -5
+      }
+     ],
+     []
+    ]
+   }
+  ],
+  "path": "DEFAULT/__system_restart__"
+ },
+ "titles": [
+  {
+   "link": false,
+   "text": "",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": " ",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "海上钢琴师",
+   "title": true
+  },
+  {
+   "link": false,
+   "text": "The Legend of 1900",
+   "title": true
+  },
+  {
+   "link": true,
+   "text": "The.Matrix.1999",
+   "title": true
+  },
+  {
+   "link": false,
+   "text": "权力的游戏 第八季",
+   "title": true
+  },
+  {
+   "link": false,
+   "text": "示例剧 S01E02",
+   "title": true
+  },
+  {
+   "link": true,
+   "text": "S01E02",
+   "title": false
+  },
+  {
+   "link": true,
+   "text": "2020",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "第3季",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "第 十二 集",
+   "title": false
+  },
+  {
+   "link": true,
+   "text": "a",
+   "title": false
+  },
+  {
+   "link": true,
+   "text": "ab",
+   "title": true
+  },
+  {
+   "link": false,
+   "text": "啊",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "你好",
+   "title": true
+  },
+  {
+   "link": false,
+   "text": "继续",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "继续看",
+   "title": true
+  },
+  {
+   "link": false,
+   "text": "#话题",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "请问有什么",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "请帮我",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "请你",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "请回答1988",
+   "title": true
+  },
+  {
+   "link": false,
+   "text": "是什么？",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "what?",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "帮我找",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "推荐电影",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "可以吗",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "想看电影",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "你好，世界",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "a,b",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "a;b",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "a；b",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "hi!",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "嗨！",
+   "title": false
+  },
+  {
+   "link": true,
+   "text": "https://e.example/a",
+   "title": false
+  },
+  {
+   "link": true,
+   "text": "ftp://x",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "magnet:?xt=urn:btih:abc",
+   "title": false
+  },
+  {
+   "link": true,
+   "text": "e.example",
+   "title": true
+  },
+  {
+   "link": true,
+   "text": "192.168.1.1",
+   "title": false
+  },
+  {
+   "link": true,
+   "text": "localhost",
+   "title": true
+  },
+  {
+   "link": false,
+   "text": "one two three four five six seven eight nine ten",
+   "title": true
+  },
+  {
+   "link": false,
+   "text": "a b c d e f g h i j k",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "一二三四五六七八九十",
+   "title": true
+  },
+  {
+   "link": false,
+   "text": "一二三四五六七八九十一",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "一二三四五 six seven eight nine ten",
+   "title": true
+  },
+  {
+   "link": true,
+   "text": "...",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "《电影》",
+   "title": true
+  },
+  {
+   "link": false,
+   "text": "『剧』",
+   "title": true
+  },
+  {
+   "link": true,
+   "text": "10086",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "电影 2020",
+   "title": true
+  },
+  {
+   "link": true,
+   "text": "e.example\n",
+   "title": true
+  },
+  {
+   "link": true,
+   "text": "domain.c",
+   "title": true
+  },
+  {
+   "link": false,
+   "text": "a_b",
+   "title": true
+  },
+  {
+   "link": false,
+   "text": "Ｓ０１",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "鬼灭之刃 无限列车篇",
+   "title": true
+  },
+  {
+   "link": false,
+   "text": "ＡＢ",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "éé",
+   "title": false
+  },
+  {
+   "link": true,
+   "text": "1a",
+   "title": true
+  },
+  {
+   "link": true,
+   "text": "S1",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "  多  空格  ",
+   "title": true
+  },
+  {
+   "link": true,
+   "text": "wss://x",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "WS://x",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "搜一下",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "怎么办",
+   "title": false
+  },
+  {
+   "link": true,
+   "text": "x-y",
+   "title": true
+  },
+  {
+   "link": false,
+   "text": "第一季第二集",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "2020年",
+   "title": false
+  }
+ ]
+}

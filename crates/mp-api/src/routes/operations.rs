@@ -37,6 +37,7 @@ use serde_json::{Value, json};
 
 use crate::extract::request_cookie;
 use crate::live::{self, Feed, Piece};
+use crate::operations::RESTART_UNSUPPORTED;
 use crate::query::Param;
 use crate::registry::{Ctx, Guard, Route, route};
 use crate::response::{self, ApiError};
@@ -353,7 +354,7 @@ impl Feed for ProgressFeed {
 async fn restart(State(state): State<AppState>) -> Response {
     let control = state.operations().restart;
     if !control.can_restart() {
-        return response::fail("当前运行环境不支持重启操作！");
+        return response::fail(RESTART_UNSUPPORTED);
     }
     let (success, message) = control.restart();
     response::reply(success, &message, Value::Null)

@@ -128,8 +128,14 @@ fn batch_contract() {
                     batches.record(&task.unwrap().view(), &outcome);
                     Vec::new()
                 }
-                "finish" => batches.finish(&task.unwrap().view()),
-                "close" => batches.close(step["batch"].as_str()),
+                "finish" => batches
+                    .finish(&task.unwrap().view())
+                    .map(|batch| batch.events)
+                    .unwrap_or_default(),
+                "close" => batches
+                    .close(step["batch"].as_str())
+                    .map(|batch| batch.events)
+                    .unwrap_or_default(),
                 "send" => ScrapeBatches::direct_event(&task.unwrap().view(), &outcome)
                     .into_iter()
                     .collect(),
@@ -142,4 +148,31 @@ fn batch_contract() {
         remaining.sort();
         assert_eq!(Value::from(remaining), case["remaining"], "{name}");
     }
+}
+
+#[test]
+fn finished_batch_is_reported_once_even_without_targets() {
+    let task = |path: &'static str| BatchTask::<String, String> {
+        batch_id: Some("B1"),
+        path,
+        meta: None,
+        mediainfo: None,
+        is_media_file: true,
+    };
+    let batches: ScrapeBatches<String, String> = ScrapeBatches::new();
+    batches.open("B1", true);
+    batches.register(&task("/dl/a.mkv"));
+    assert!(batches.close(Some("B1")).is_none());
+    let finished = batches.finish(&task("/dl/a.mkv")).expect("批次结束");
+    assert!(finished.notification_debounce);
+    assert!(finished.events.is_empty());
+    assert!(batches.finish(&task("/dl/a.mkv")).is_none());
+
+    batches.open("B2", false);
+    batches.register(&BatchTask {
+        batch_id: Some("B2"),
+        ..task("/dl/b.mkv")
+    });
+    assert_eq!(batches.discard(), ["B2"]);
+    assert!(batches.remaining().is_empty());
 }

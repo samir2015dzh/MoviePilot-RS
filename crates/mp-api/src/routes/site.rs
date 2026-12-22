@@ -1126,10 +1126,24 @@ async fn login_and_save(
             error
         }
     })?;
+    let outcome = save_login(state, site, credentials).await?;
+    Ok(response::reply(
+        outcome.success,
+        &outcome.message,
+        Value::Null,
+    ))
+}
+
+/// 用账号登录一个站点并保存 Cookie，成功后补全 RSS 链接。
+pub(crate) async fn save_login(
+    state: &AppState,
+    site: SiteRecord,
+    credentials: BrowserCredentials,
+) -> Result<mp_site_access::cookie::CookieUpdate, ApiError> {
     let service = state.auth()?;
     let login = state.site_login();
     let state = state.clone();
-    let outcome = tokio::spawn(async move {
+    tokio::spawn(async move {
         let outcome = mp_site_access::cookie::update_cookie(
             service.pool(),
             login.as_ref(),
@@ -1155,12 +1169,7 @@ async fn login_and_save(
     })
     .await
     .map_err(|e| ApiError::internal(&e))?
-    .map_err(|e| site_error(&e))?;
-    Ok(response::reply(
-        outcome.success,
-        &outcome.message,
-        Value::Null,
-    ))
+    .map_err(|e| site_error(&e))
 }
 
 /// `GET /site/cookie/{site_id}`：账号密码放在查询参数。

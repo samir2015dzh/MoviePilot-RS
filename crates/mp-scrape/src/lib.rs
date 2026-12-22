@@ -29,7 +29,7 @@
 //! - 有重叠的目录树依次刮削，停机时中断；Python 只串行事件入口。
 //! - 全部 I/O 为异步；事件处理用异步互斥串行（Python 用线程锁）。
 //! - `NfoReader`（插件 SDK 读取 NFO）不移植；`SCRAP_FOLLOW_TMDB` 随整理链（#47）移植；批次聚合只产出事件
-//!   载荷，投递与成功通知聚合的释放由整理链接入。
+//!   载荷，投递与成功通知聚合的释放由 `mp-transfer-flow` 接入（#113）。
 
 pub mod artwork;
 pub mod batch;
@@ -47,7 +47,7 @@ pub mod sources;
 pub mod storage;
 pub mod xml;
 
-pub use batch::{BatchOutcome, BatchTask, ScrapeBatches, ScrapeEventPayload};
+pub use batch::{BatchOutcome, BatchTask, FinishedBatch, ScrapeBatches, ScrapeEventPayload};
 pub use chain::{
     MetadataScrapeEvent, ScrapeDeps, ScrapeOutcome, ScrapeRecognizer, ScrapeRequest, ScrapingChain,
 };

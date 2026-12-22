@@ -8,7 +8,7 @@ use mp_notify::py;
 use mp_notify::telegram::client::SendMsg;
 use serde_json::{Map, Value};
 
-use crate::message::{Message, RouteScope, TextFormat, filled};
+use crate::message::{Cards, Message, RouteScope, TextFormat, filled};
 
 /// 可以发送通知的渠道类型。
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -212,7 +212,8 @@ fn telegram_rich(message: &Message) -> Option<String> {
     })
 }
 
-fn original_id(value: &Value) -> Option<i64> {
+/// 原消息编号，文本或整数。
+pub(crate) fn original_id(value: &Value) -> Option<i64> {
     match value {
         Value::String(text) => py::py_int(text),
         other => other.as_i64(),
@@ -257,6 +258,9 @@ impl Channel {
                 return true;
             }
         };
+        if let Some(cards) = &message.cards {
+            return self.send_cards(message, cards, userid.as_deref()).await;
+        }
         let mut confirmed = true;
         for part in parts(message) {
             confirmed &= self.send_part(&part, userid.as_deref()).await;
@@ -308,7 +312,7 @@ impl Channel {
                         disable_web_page_preview: message.disable_web_page_preview,
                         parse_mode: message.parse_mode.clone(),
                         rich_message: telegram_rich(message),
-                        private_delivery: false,
+                        private_delivery: message.private_delivery,
                         wait_for_rate_limit: true,
                     };
                     client.send_msg(&request).await
@@ -338,6 +342,63 @@ impl Channel {
                     client
                         .send_msg(title, text, image, userid, link, native)
                         .await
+                };
+                self.note_unconfirmed(sent);
+                true
+            }
+        }
+    }
+
+    /// 发送候选列表；各渠道的标题与链接取舍同 Python。
+    async fn send_cards(&self, message: &Message, cards: &Cards, userid: Option<&str>) -> bool {
+        let (title, link) = (message.title.as_deref(), message.link.as_deref());
+        match (&self.instance.client, cards) {
+            (NotifyClient::Telegram(client), cards) => {
+                let buttons = message.buttons.as_ref();
+                let original = original_id(&message.original_message_id);
+                let chat = message.original_chat_id.as_deref();
+                let mode = message.parse_mode.as_deref();
+                let result = match cards {
+                    Cards::Medias(medias) => {
+                        client
+                            .send_medias_msg(
+                                medias, userid, title, link, buttons, original, chat, mode,
+                            )
+                            .await
+                    }
+                    Cards::Torrents(torrents) => {
+                        client
+                            .send_torrents_msg(
+                                torrents, userid, title, link, buttons, original, chat, mode,
+                            )
+                            .await
+                    }
+                };
+                result.is_some_and(|result| result.get("success").is_some_and(py::truthy))
+            }
+            (NotifyClient::Wechat(client), Cards::Medias(medias)) => {
+                client
+                    .send_msg(title, None, None, userid, link, false)
+                    .await;
+                let sent = client.send_medias_msg(medias, userid).await;
+                self.note_unconfirmed(sent == Some(true));
+                true
+            }
+            (NotifyClient::Wechat(client), Cards::Torrents(torrents)) => {
+                let sent = client
+                    .send_torrents_msg(torrents, userid, title, link)
+                    .await;
+                self.note_unconfirmed(sent == Some(true));
+                true
+            }
+            (NotifyClient::WechatClawBot(client), cards) => {
+                let sent = match cards {
+                    Cards::Medias(medias) => client.send_medias_msg(medias, userid).await,
+                    Cards::Torrents(torrents) => {
+                        client
+                            .send_torrents_msg(torrents, userid, title, link)
+                            .await
+                    }
                 };
                 self.note_unconfirmed(sent);
                 true

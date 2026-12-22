@@ -16,6 +16,9 @@ const LOG_STREAMS: usize = 32;
 /// 进度流的默认名额；登录用户都能打开，与日志分开计算。
 const PROGRESS_STREAMS: usize = 128;
 
+/// 部署不支持重启时的说明，接口与聊天命令共用。
+pub(crate) const RESTART_UNSUPPORTED: &str = "当前运行环境不支持重启操作！";
+
 /// 重启控制（Python `SystemControlPort`）。
 pub trait RestartControl: Send + Sync {
     /// 当前进程退出后是否会被重新拉起。

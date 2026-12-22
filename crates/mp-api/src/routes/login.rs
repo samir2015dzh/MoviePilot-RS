@@ -50,7 +50,7 @@ pub fn routes() -> Vec<Route> {
 // ---------------------------------------------------------------------------
 
 /// 读取表单字段（`multipart/form-data` 或 `application/x-www-form-urlencoded`），同名取最后一个。
-async fn read_form(request: Request) -> Result<Vec<(String, String)>, ApiError> {
+pub(crate) async fn read_form(request: Request) -> Result<Vec<(String, String)>, ApiError> {
     let content_type = request
         .headers()
         .get(header::CONTENT_TYPE)

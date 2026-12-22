@@ -27,7 +27,7 @@ use mp_download::{
     ClassifyRequest, OrganizeError, RecognizeQuery, SourceRecognizer, organize_existing_source,
 };
 use mp_meta::{MetaInfo, ParseOptions};
-use mp_naming::{CategoryResolver, DirectoryHelper};
+use mp_naming::{CategoryResolver, DirectoryConf, DirectoryHelper};
 use mp_recognize::MediaInfo;
 use serde_json::{Map, Value, json};
 use tracing::warn;
@@ -229,21 +229,7 @@ async fn paths(State(state): State<AppState>, ctx: Ctx) -> Result<Response, ApiE
         .download_dirs()
         .into_iter()
         .map(|dir| {
-            let storage = dir
-                .storage
-                .clone()
-                .filter(|s| !s.is_empty())
-                .unwrap_or_else(|| "local".to_owned());
-            let path = dir.download_path.clone().unwrap_or_default();
-            let save_path = if storage == "local" {
-                if path.is_empty() {
-                    "/".to_owned()
-                } else {
-                    path.clone()
-                }
-            } else {
-                format!("{storage}:{path}")
-            };
+            let (storage, save_path) = save_location(dir);
             json!({
                 "name": dir.name,
                 "storage": storage,
@@ -264,8 +250,24 @@ async fn paths(State(state): State<AppState>, ctx: Ctx) -> Result<Response, ApiE
     ))
 }
 
+/// 下载目录所在的存储，与可直接用作下载 `save_path` 的位置（`FileURI(storage, path).uri`）。
+pub(crate) fn save_location(dir: &DirectoryConf) -> (String, String) {
+    let storage = dir
+        .storage
+        .clone()
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| "local".to_owned());
+    let path = dir.download_path.as_deref().unwrap_or_default();
+    let save_path = match (storage.as_str(), path) {
+        ("local", "") => "/".to_owned(),
+        ("local", path) => path.to_owned(),
+        (storage, path) => format!("{storage}:{path}"),
+    };
+    (storage, save_path)
+}
+
 /// 带当前分类策略的目录规则助手（下载目录按分类定位）。
-async fn classified_directories(
+pub(crate) async fn classified_directories(
     state: &AppState,
     service: &Arc<AuthService>,
 ) -> Result<DirectoryHelper, ApiError> {
