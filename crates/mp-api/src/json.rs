@@ -145,6 +145,31 @@ pub fn py_type_name(value: &Value) -> &'static str {
     }
 }
 
+/// Python 的 `==`：数值按大小比较（`1 == 1.0 == True`），容器逐项比较，对象不看键顺序。
+#[must_use]
+pub fn py_eq(left: &Value, right: &Value) -> bool {
+    let number = |value: &Value| match value {
+        Value::Bool(flag) => Some(serde_json::Number::from(u8::from(*flag))),
+        Value::Number(number) => Some(number.clone()),
+        _ => None,
+    };
+    match (left, right) {
+        (Value::Array(a), Value::Array(b)) => {
+            a.len() == b.len() && a.iter().zip(b).all(|(a, b)| py_eq(a, b))
+        }
+        (Value::Object(a), Value::Object(b)) => {
+            a.len() == b.len()
+                && a.iter()
+                    .all(|(key, a)| b.get(key).is_some_and(|b| py_eq(a, b)))
+        }
+        _ => match (number(left), number(right)) {
+            (Some(a), Some(b)) if a.is_f64() || b.is_f64() => a.as_f64() == b.as_f64(),
+            (Some(a), Some(b)) => a == b,
+            _ => left == right,
+        },
+    }
+}
+
 /// 解析数据库 `json` 列文本（`NULL` 与非法 JSON 视为 `None`）。
 #[must_use]
 pub fn parse_column(text: Option<&str>) -> Value {

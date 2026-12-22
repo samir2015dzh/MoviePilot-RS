@@ -1561,12 +1561,17 @@ async fn reset_sites(State(state): State<AppState>) -> Result<Response, ApiError
         .map_err(|e| site_error(&e))?;
     publish(&state, &outcome);
     for key in ["IndexerSites", "RssSites"] {
-        crate::store::update_system_config(service.pool(), key, |_| {
+        let mut changed = false;
+        crate::store::update_system_config(service.pool(), key, |current| {
+            changed = *current != json!([]);
             Ok::<_, std::convert::Infallible>(json!([]))
         })
         .await
         .map_err(|e| ApiError::internal(&e))?
         .unwrap_or_else(|never| match never {});
+        if changed {
+            state.publish_config_changed([key], json!([])).await?;
+        }
     }
     start_cookiecloud(&state, Some(crate::routes::system::manual_kwargs()));
     Ok(response::reply(

@@ -10,9 +10,9 @@ use mp_subscribe::files;
 use mp_subscribe::repository;
 
 use crate::AppState;
-use crate::registry::{self, Ctx, Guard, Route, route};
+use crate::registry::{Ctx, Guard, Route, route};
 use crate::response::{self, ApiError};
-use crate::routes::subscribe::{actor, internal};
+use crate::routes::subscribe::{actor, internal, path_int};
 use crate::subscribe_ports::ApiFileSources;
 
 /// 登记的路由。
@@ -31,8 +31,7 @@ async fn subscribe_files(
     Path(raw): Path<String>,
     ctx: Ctx,
 ) -> Result<Response, ApiError> {
-    let subscribe_id = registry::path_int("subscribe_id", &raw)
-        .map_err(|issue| ApiError::validation(vec![issue]))?;
+    let subscribe_id = path_int("subscribe_id", &raw)?;
     let actor = actor(&ctx)?;
     let service = state.auth()?;
     let mut conn = service

@@ -4,6 +4,8 @@
 //! - [`model`]：活动订阅与订阅历史快照、写入字段白名单、媒体身份；
 //! - [`repository`] / [`history`] / [`activity`]：`subscribe`、`subscribehistory`、`subscribeactivity`
 //!   三张表的仓储，函数接收调用方连接，事务边界由调用方决定；
+//! - [`round`]：一轮搜索、匹配或刷新的活动累计、恢复与收口（#78）；
+//! - [`scope`]：把一次处理的日志归集到该订阅的日志文件（#78）；
 //! - [`service`]：新增、修改、状态、重置、删除、按媒体身份删除、完成与历史删除等写命令；业务写入、
 //!   活动与 Outbox 意图在同一事务提交，提交后按稳定事件键投递；
 //! - [`chain`]：订阅链的依赖与端口；[`create`] 识别媒体并新增订阅，[`metadata`] 检查元数据与总集数，[`missing`]
@@ -19,8 +21,7 @@
 //! 端口：身份投影 [`lookup::IdentityProjector`] 由启动流程接入识别链（#77）；执行状态
 //! [`view::ExecutionStatusSource`] 由 `mp-subscribe-queue` 实现（#75）；下载 [`chain::SubscriptionDownloads`] 与文件明细
 //! [`files::FileSources`] 由 `mp-api` 实现；新订阅的自动搜索 [`chain::NewSubscriptionSearch`] 由 #82 接上，在此之前
-//! 不入队。订阅日志以 `tracing` 事件的
-//! `subscribe_id`、`scene` 字段给出作用域，按订阅归集由 #78 接上。
+//! 不入队。
 
 pub mod activity;
 pub mod chain;
@@ -41,6 +42,8 @@ pub mod progress;
 pub mod query;
 pub mod references;
 pub mod repository;
+pub mod round;
+pub mod scope;
 pub mod service;
 mod sql;
 pub mod view;

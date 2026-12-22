@@ -35,7 +35,7 @@ use crate::candidates::{
     Candidate, CollectRequest, ContinueCallback, ContinueFn, Scan, resolve_download_history,
 };
 use crate::error::{FlowError, FlowResult};
-use crate::files::{FileRules, display_name, file_key, media_year_conflict, path_text, posix};
+use crate::files::{SharedRules, display_name, file_key, media_year_conflict, path_text, posix};
 use crate::format::{EpisodeFormat, FormatParser};
 use crate::jobs::{JobTaskRef, JobView};
 use crate::meta::{CandidatePlanner, InheritedMeta};
@@ -296,7 +296,7 @@ pub struct FlowDeps {
     /// 本地存储。
     pub storage: LocalStorage,
     /// 扩展名规则。
-    pub rules: FileRules,
+    pub rules: SharedRules,
     /// 识别端口。
     pub recognizer: Arc<dyn FlowRecognizer>,
     /// 配置来源。
@@ -736,9 +736,10 @@ impl TransferFlow {
             .as_ref()
             .map(FormatParser::from_episode_format)
             .transpose()?;
+        let rules = self.deps.rules.current();
         let scan = Scan {
             storage: &self.deps.storage,
-            rules: &self.deps.rules,
+            rules: &rules,
             stopped: &self.stopped,
             continue_callback,
         };
@@ -820,7 +821,7 @@ impl TransferFlow {
             sync_extra_files: request.sync_extra_files,
             fileitem: &fileitem,
             parse_options: &env.parse_options,
-            rules: &self.deps.rules,
+            rules: &rules,
             storage: &self.deps.storage,
             directories: &env.directories,
             continue_callback,
@@ -1153,11 +1154,12 @@ impl TransferFlow {
                     "目标文件历史数据缺少存储或路径，请检查该整理记录".into(),
                 ));
             }
+            let rules = self.deps.rules.current();
             let deleter = mp_history::MediaFileDeleter::new(
                 &self.deps.storage,
                 &env.storages,
                 &env.directories,
-                &self.deps.rules.media_exts,
+                &rules.media_exts,
             );
             let outcome: Result<Option<(bool, String)>, String> = async {
                 if deleter.exists(&dest_item).await.map_err(|e| e.0)? {
@@ -1793,19 +1795,20 @@ impl TransferFlow {
             .filter(|t| !t.is_empty())
             .ok_or_else(|| FlowError::Runtime("整理任务缺少执行租约".into()))?
             .to_owned();
+        let rules = self.deps.rules.current();
         let deleter = mp_history::MediaFileDeleter::new(
             &self.deps.storage,
             &env.storages,
             &env.directories,
-            &self.deps.rules.media_exts,
+            &rules.media_exts,
         );
         let cleanup = Cleanup { deleter };
         let handler_env = HandlerEnv {
             storage: &self.deps.storage,
             parse_options: &env.parse_options,
-            subtitle_exts: &self.deps.rules.subtitle_exts,
-            audio_exts: &self.deps.rules.audio_exts,
-            media_exts: &self.deps.rules.media_exts,
+            subtitle_exts: &rules.subtitle_exts,
+            audio_exts: &rules.audio_exts,
+            media_exts: &rules.media_exts,
             cleanup: Some(&cleanup),
         };
         let foreground = self

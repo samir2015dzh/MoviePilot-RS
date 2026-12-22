@@ -797,6 +797,54 @@ def _check_mediaserver() -> list[str]:
     return errors
 
 
+# 工单 #85 的 14 个接口：(方法, 路径模式)，固定路径在前。
+_CONFIG_WRITE_ROUTES = (
+    ("POST", r"/system/env"),
+    ("POST", r"/system/setting/[^/]+"),
+    ("POST", r"/system/settings"),
+    ("GET", r"/system/identifiers"),
+    ("POST", r"/system/identifiers"),
+    ("GET", r"/rule/builtin"),
+    ("POST", r"/rule/custom"),
+    ("PUT", r"/rule/custom/reorder"),
+    ("PUT", r"/rule/custom/(?!reorder$).+"),
+    ("DELETE", r"/rule/custom/.+"),
+    ("POST", r"/rule/groups"),
+    ("PUT", r"/rule/groups/reorder"),
+    ("PUT", r"/rule/groups/(?!reorder$).+"),
+    ("DELETE", r"/rule/groups/.+"),
+)
+
+
+def _check_config_write() -> list[str]:
+    """config_write/：三份产物存在且计数一致，14 个接口都有正常响应的记录。"""
+    base = ROOT / "config_write"
+    documents = {}
+    for name in ("schema", "values", "api"):
+        path = base / f"{name}.json"
+        if not path.is_file():
+            return [f"缺少 contracts/config_write/{name}.json"]
+        documents[name] = json.loads(path.read_text(encoding="utf-8"))
+    errors: list[str] = []
+    schema, values, api = documents["schema"], documents["values"], documents["api"]
+    for section in ("builtin_rules", "requests", "settings"):
+        if not schema.get(section) or schema["meta"].get(section) != len(schema[section]):
+            errors.append(f"config_write/schema.json 的 {section} 计数不符")
+    if not values.get("cases") or values["meta"].get("cases") != len(values["cases"]):
+        errors.append("config_write/values.json 的用例数不符")
+    exchanges = [e for s in api.get("scenarios") or [] for e in s.get("exchanges") or []]
+    if api["meta"].get("scenarios") != len(api.get("scenarios") or []) or api["meta"].get("exchanges") != len(exchanges):
+        errors.append("config_write/api.json 的场景或请求数不符")
+    fields = {"request", "status", "json", "events", "env_file", "config", "subscribe_groups", "activities"}
+    if any(not fields <= set(exchange) for exchange in exchanges):
+        errors.append("config_write/api.json 有请求缺少响应、事件或保存结果")
+    succeeded = {(e["request"]["method"], e["request"]["path"]) for e in exchanges if e.get("status") == 200}
+    for method, pattern in _CONFIG_WRITE_ROUTES:
+        if not any(m == method and re.fullmatch(pattern, path) for m, path in succeeded):
+            errors.append(f"config_write/api.json 没有覆盖 {method} {pattern}")
+    return errors
+
+
 def _check_search_api() -> list[str]:
     """search_api/：四份产物存在，meta.items 与用例数一致，6 个接口都有请求，每步都有响应与调用记录。"""
     errors: list[str] = []
@@ -1227,6 +1275,51 @@ def _check_subscribe_execution() -> list[str]:
                 errors.append(f"subscribe_execution/api.json 的场景 {scenario.get('name')} 缺少四张表的快照")
             if any(not set(entry.get("changed") or {}) <= tables for entry in scenario.get(key) or []):
                 errors.append(f"subscribe_execution/{name}.json 的场景 {scenario.get('name')} 记录了无关的表")
+    return errors
+
+
+def _check_subscribe_activity() -> list[str]:
+    """subscribe_activity/（工单 #78）：三份文件齐全，条目数与 meta 一致，场景名唯一，每步都有结果；素材里只有合成域名。"""
+    base = ROOT / "subscribe_activity"
+    if not base.is_dir():
+        return []
+    errors: list[str] = []
+    documents = {}
+    for name in ("rules", "repository", "api"):
+        path = base / f"{name}.json"
+        if not path.is_file():
+            return [f"contracts/subscribe_activity 缺少 {name}.json"]
+        text = path.read_text(encoding="utf-8")
+        if set(re.findall(r"https?://([^/\"?\\]+)", text)) - {"a.example"}:
+            errors.append(f"subscribe_activity/{name}.json 含有合成站点以外的地址")
+        documents[name] = json.loads(text)
+    rules = documents["rules"]
+    sections = {key: value for key, value in rules.items() if key != "meta"}
+    if set(sections) != {"datetimes", "inline", "matches", "progress", "searches", "settled"} or not all(sections.values()):
+        errors.append("subscribe_activity/rules.json 的分节不完整")
+    if (rules.get("meta") or {}).get("cases") != sum(len(section) for section in sections.values()):
+        errors.append("subscribe_activity/rules.json 的 meta.cases 与实际条目数不符")
+    if "event_id" not in (documents["repository"].get("columns") or []):
+        errors.append("subscribe_activity/repository.json 缺少活动表的列名")
+    for name in ("repository", "api"):
+        meta = documents[name].get("meta") or {}
+        scenarios = documents[name].get("scenarios") or []
+        steps = sum(len(scenario.get("steps") or []) for scenario in scenarios)
+        if not scenarios or meta.get("scenarios") != len(scenarios) or meta.get("steps") != steps:
+            errors.append(f"subscribe_activity/{name}.json 的 meta 计数与场景不符")
+        names = [scenario.get("name") for scenario in scenarios]
+        if len(set(names)) != len(names):
+            errors.append(f"subscribe_activity/{name}.json 有重复场景名")
+        for scenario in scenarios:
+            for step in scenario.get("steps") or []:
+                if name == "repository":
+                    complete = ("rows" in step) == step.get("changed") and ("result" in step or step.get("op") not in ("round", "returned"))
+                elif "stream" in step:
+                    complete = len((step.get("response") or {}).get("segments") or []) == len(step.get("actions") or []) + 1
+                else:
+                    complete = "file" in step or {"request", "response"} <= step.keys()
+                if not complete:
+                    errors.append(f"subscribe_activity/{name}.json 的场景 {scenario.get('name')} 有不完整的记录")
     return errors
 
 
@@ -1681,12 +1774,14 @@ def main() -> int:
     errors.extend(_check_download_batch())
     errors.extend(_check_download_transfer())
     errors.extend(_check_mediaserver())
+    errors.extend(_check_config_write())
     errors.extend(_check_subscribe())
     errors.extend(_check_subscribe_create())
     errors.extend(_check_subscribe_completion())
     errors.extend(_check_media_api())
     errors.extend(_check_search_api())
     errors.extend(_check_subscribe_execution())
+    errors.extend(_check_subscribe_activity())
     errors.extend(_check_coverage())
 
     revision_file = ROOT / "schema" / "baseline.revision"

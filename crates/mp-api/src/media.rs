@@ -85,7 +85,7 @@ impl ChainCatalog {
         }
     }
 
-    /// 按启动时的部署配置装配图片模块，与识别链的配置时机一致。
+    /// 按部署配置装配图片模块，与识别链的配置时机一致；配置变更后随识别链一起重建。
     #[must_use]
     pub fn from_settings(chain: Arc<RecognitionChain>, settings: &Arc<Settings>) -> Self {
         let douban_enabled = chain.douban().is_some();
@@ -219,6 +219,11 @@ impl AppState {
     /// 注入媒体来源查询（只生效一次）。
     pub fn set_media_catalog(&self, catalog: Arc<dyn MediaCatalog>) {
         self.media_catalog.set(catalog);
+    }
+
+    /// 换成按新配置装配的媒体来源查询；进行中的查询仍用旧的。
+    pub fn replace_media_catalog(&self, catalog: Arc<dyn MediaCatalog>) {
+        self.media_catalog.replace(catalog);
     }
 
     /// 媒体来源查询；未注入时为 503，不自行装配会访问外网的实现。

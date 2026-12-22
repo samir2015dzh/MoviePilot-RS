@@ -426,7 +426,10 @@ impl SearchChain {
             let rejected = torrents.len() - kept.len();
             count(counts, "filter_params", rejected);
             if rejected > 0 {
-                tracing::info!("附加参数过滤排除 {rejected} 个资源（质量、分辨率等订阅要求）");
+                tracing::info!(
+                    scope_only = true,
+                    "附加参数过滤排除 {rejected} 个资源（质量、分辨率等订阅要求）"
+                );
             }
         }
         if let Some((rules, names)) = rules.filter(|_| !kept.is_empty()) {
@@ -458,7 +461,7 @@ impl SearchChain {
             let rejected = before.len() - kept.len();
             count(counts, "filter_rules", rejected);
             if rejected > 0 {
-                tracing::info!("优先级过滤规则排除 {rejected} 个资源");
+                tracing::info!(scope_only = true, "优先级过滤规则排除 {rejected} 个资源");
             }
         }
         Ok(kept)

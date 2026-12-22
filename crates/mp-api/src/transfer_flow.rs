@@ -219,7 +219,7 @@ impl ResultHooks {
 
 /// 按应用状态装配 #48 的结算钩子。
 ///
-/// 结果事件的扩展名取装配时的部署配置，时钟取 [`AppState::history`]；后续处理每次读取当前运行配置
+/// 结果事件的扩展名取装配时的部署配置（变更后用 [`TransferResultEffects::set_extensions`] 更新），时钟取 [`AppState::history`]；后续处理每次读取当前运行配置
 /// （`TRANSFER_AI_QUEUE_ENABLE`、`TRANSFER_MAX_FAILED_RETRIES` 与两个通知聚合开关），失败自动入队经
 /// [`ai_queue_service`]，执行端口为 [`PgExecutionPort`]。`debounce_loop` 为空时聚合通知立即发送。
 ///
@@ -292,7 +292,7 @@ pub async fn compose_with_probe(
         clock: history.clock,
         owner_id: new_owner_id(),
         storage: (*state.storage(service)).clone(),
-        rules,
+        rules: rules.into(),
         recognizer: Arc::new(ApiFlowRecognizer::new(Arc::clone(&recognizer))),
         env: Arc::new(ApiFlowEnv::new(
             Arc::clone(service),

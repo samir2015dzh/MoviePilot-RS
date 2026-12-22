@@ -1,9 +1,10 @@
-//! 订阅监听的事件（工单 #80；Python `app/chain/subscribe/facade.py` 的三个事件处理器）。
+//! 订阅监听的事件（工单 #80；Python `app/chain/subscribe/facade.py` 的两个事件处理器）。
 //!
 //! - `SiteDeleted`：清理默认订阅站点与全部订阅里的站点引用；
-//! - `ConfigChanged`：规则组定义变更后清理默认配置与订阅里已不存在的规则组；
 //! - `TransferComplete`：整理成功后同步订阅的入库进度。该事件由 Outbox 按处理器展开成持久子投递，[`outbox`] 登记本
 //!   处理器那一条的派发，失败时只重试这一条。
+//!
+//! 规则组定义变更后的引用清理由 [`crate::config_reload`] 登记。
 
 use std::sync::Arc;
 
@@ -16,21 +17,17 @@ use mp_outbox::{
 use mp_runtime::event::{EventBus, EventHandler, EventType, HandlerError};
 use serde_json::Value;
 
-use crate::transfer_runtime::changed_keys;
-
 const CLASS: &str = "app.chain.subscribe.SubscribeChain";
 const REMOVE_SITE: &str = "app.chain.subscribe.SubscribeChain.remove_site";
-const RULE_GROUPS: &str = "app.chain.subscribe.SubscribeChain.reconcile_rule_group_references";
 const TRANSFER: &str = "app.chain.subscribe.SubscribeChain.sync_library_progress_after_transfer";
 
 fn failed(error: impl std::fmt::Display) -> HandlerError {
     HandlerError::new(error.to_string())
 }
 
-/// 登记三个事件处理器。
+/// 登记两个事件处理器。
 pub fn register(state: &AppState, auth: &Arc<AuthService>, bus: &EventBus) {
     register_site_deleted(state, auth, bus);
-    register_rule_groups(state, auth, bus);
     register_transfer_complete(state, auth, bus);
 }
 
@@ -57,30 +54,6 @@ fn register_site_deleted(state: &AppState, auth: &Arc<AuthService>, bus: &EventB
     })
     .with_class(CLASS);
     bus.add_listener(EventType::SiteDeleted, listener, None);
-}
-
-fn register_rule_groups(state: &AppState, auth: &Arc<AuthService>, bus: &EventBus) {
-    let (state, auth) = (state.clone(), Arc::clone(auth));
-    let listener = EventHandler::asynchronous(RULE_GROUPS, move |event| {
-        let (state, auth) = (state.clone(), Arc::clone(&auth));
-        let changed = changed_keys(event)
-            .iter()
-            .any(|key| key == "UserFilterRuleGroups");
-        let definitions = event.event_data["value"].clone();
-        Box::pin(async move {
-            if !changed {
-                return Ok(());
-            }
-            let service = state.subscription_service(&auth).await;
-            service
-                .reconcile_rule_groups(&definitions)
-                .await
-                .map(|_| ())
-                .map_err(failed)
-        })
-    })
-    .with_class(CLASS);
-    bus.add_listener(EventType::ConfigChanged, listener, None);
 }
 
 fn register_transfer_complete(state: &AppState, auth: &Arc<AuthService>, bus: &EventBus) {
@@ -249,36 +222,6 @@ mod tests {
         host.bus
             .post(EventType::SiteDeleted, Some(json!({"site_id": 2})), None);
         expect(&host.pool, SITES, json!([[1], [[1], [], [3]]])).await;
-    }
-
-    #[tokio::test(flavor = "multi_thread")]
-    async fn removed_rule_groups_leave_subscriptions() {
-        const GROUPS: &str = "SELECT filter_groups::text FROM subscribe";
-        let host = host("subscribe_events_rules", true).await;
-        run(
-            &host.pool,
-            "INSERT INTO subscribe (name, type, state, filter_groups) \
-             VALUES ('甲', '电影', 'R', '[\"保留\", \"删除\"]')",
-        )
-        .await;
-        // 事件在新定义提交后发出；与库中不一致时说明已有更新的修改，不清理
-        run(
-            &host.pool,
-            "DELETE FROM systemconfig WHERE key = 'UserFilterRuleGroups'",
-        )
-        .await;
-        run(
-            &host.pool,
-            "INSERT INTO systemconfig (key, value) \
-             VALUES ('UserFilterRuleGroups', '[{\"name\": \"保留\", \"rule_string\": \"4K\"}]')",
-        )
-        .await;
-        let kept = json!([{"name": "保留", "rule_string": "4K"}]);
-        let other = json!({"key": ["Directories"], "value": []});
-        host.bus.post(EventType::ConfigChanged, Some(other), None);
-        let changed = json!({"key": ["UserFilterRuleGroups"], "value": kept});
-        host.bus.post(EventType::ConfigChanged, Some(changed), None);
-        expect(&host.pool, GROUPS, json!(["保留"])).await;
     }
 
     fn transferred() -> Value {

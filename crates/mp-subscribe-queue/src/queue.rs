@@ -9,6 +9,7 @@ use mp_download::records::settlement::{Occurrence, RandomOccurrence};
 use mp_runtime::clock::Clock;
 use sqlx::{AssertSqlSafe, PgConnection, PgPool, Postgres, Row as _, Transaction};
 
+use crate::activity::{self, Settled};
 use crate::budget::SearchDeferred;
 use crate::error::QueueResult;
 use crate::model::{BATCH_COLUMNS, BatchSnapshot, TASK_COLUMNS, TaskOutcome, TaskSnapshot};
@@ -182,6 +183,7 @@ impl SearchQueue {
             .fetch_one(&mut *write.tx)
             .await?;
         let batch = BatchSnapshot::from_row(&row)?;
+        activity::stage_enqueued(&mut write.tx, &active, write.now).await;
         write.tx.commit().await?;
         Ok(EnqueueResult {
             batch,
@@ -308,6 +310,7 @@ impl SearchQueue {
             return Ok(false);
         };
         finish(&mut write, task_id, &task.batch_id, outcome, error).await?;
+        activity::settle(&mut write.tx, Settled::Task(task_id), write.now).await;
         write.tx.commit().await?;
         Ok(true)
     }
@@ -344,6 +347,7 @@ impl SearchQueue {
             .await?;
             refresh_batch(&mut write.tx, &task.batch_id, &write.text, None).await?;
         }
+        activity::settle(&mut write.tx, Settled::Task(task_id), write.now).await;
         write.tx.commit().await?;
         Ok(true)
     }
@@ -468,6 +472,7 @@ impl SearchQueue {
             .bind(batch_id)
             .execute(&mut *write.tx)
             .await?;
+        activity::settle(&mut write.tx, Settled::Batch(batch_id), write.now).await;
         write.tx.commit().await?;
         Ok(true)
     }

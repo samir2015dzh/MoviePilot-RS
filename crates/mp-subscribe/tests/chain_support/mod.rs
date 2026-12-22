@@ -2,7 +2,7 @@
 //! 相同，识别、转换与媒体库按场景的表返回，每次越过边界按次序记入 `calls`。
 
 use std::collections::BTreeMap;
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Arc, Mutex, Once, PoisonError};
 
 use mp_download::existence::{ExistenceSource, ExistingMedia, ItemQuery, MediaServerQueryError};
 use mp_download::submission::DownloadMessenger;
@@ -46,8 +46,18 @@ pub fn media_info(spec: Option<&Value>) -> Result<Option<MediaInfo>, String> {
     }
 }
 
+/// 装一个不输出的进程级日志层。`tracing` 按首次遇到日志点的线程缓存是否启用：同一程序里并行的用例没有日志层时，会把
+/// 日志点永久关掉，捕获日志的用例就收不到了。
+fn keep_log_callsites_enabled() {
+    static INSTALL: Once = Once::new();
+    INSTALL.call_once(|| {
+        tracing::subscriber::set_global_default(tracing_subscriber::registry()).unwrap();
+    });
+}
+
 impl Fakes {
     pub fn new(contract: &Value) -> Arc<Self> {
+        keep_log_callsites_enabled();
         Arc::new(Self {
             contract: contract.clone(),
             scenario: Mutex::new(Value::Null),

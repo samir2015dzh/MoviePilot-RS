@@ -35,6 +35,7 @@ use scenario::{FixedClock, localize, mask, reset, tables};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use support::TestDb;
+use tracing_subscriber::layer::SubscriberExt as _;
 
 fn contract() -> Value {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -382,4 +383,44 @@ async fn check_works_without_a_library() {
     chain.bus = None;
     chain.check(&SilentHost, false, None).await.unwrap();
     assert_eq!(load(&pool, 1).await.total_episode, Some(8));
+}
+
+/// 检查的日志归集到该订阅自己的日志文件（#78 的作用域）。
+#[tokio::test]
+async fn check_is_logged_for_the_subscription() {
+    let dir = std::env::temp_dir().join(format!("mp-subscribe-check-log-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let (layer, handle) = mp_log::LogBuilder::new().console(std::io::sink()).build();
+    handle.configure(&mp_log::LogConfig {
+        debug: false,
+        log_level: "INFO".into(),
+        max_file_size_bytes: 5 * 1024 * 1024,
+        backup_count: 3,
+        console_format: mp_log::DEFAULT_CONSOLE_FORMAT.into(),
+        file_format: mp_log::DEFAULT_FILE_FORMAT.into(),
+        queue_size: 1000,
+        log_path: dir.clone(),
+    });
+    let contract = contract();
+    let db = TestDb::create("subscribe_chain_log").await;
+    let pool = db.pool().await;
+    mp_db::prepare_database(&pool).await.unwrap();
+    let seed = "INSERT INTO subscribe (name, year, type, media_source, media_id, season, state, \
+        total_episode, lack_episode, username) \
+        VALUES ('旧名', '2020', '电视剧', 'themoviedb', '100', 1, 'R', 10, 10, 'admin')";
+    reset(&pool, &json!({"seed": [seed]})).await;
+    let fakes = Fakes::new(&contract);
+    fakes.begin(&json!({}));
+    let chain = chain(&pool, &fakes, &contract);
+    {
+        let _guard = tracing::subscriber::set_default(tracing_subscriber::registry().with(layer));
+        chain.check(&SilentHost, true, None).await.unwrap();
+    }
+    assert!(handle.flush(std::time::Duration::from_secs(5)));
+    let text = std::fs::read_to_string(dir.join("subscriptions/1.log")).unwrap_or_default();
+    handle.shutdown();
+    let _ = std::fs::remove_dir_all(&dir);
+    assert!(text.contains("开始更新订阅元数据：旧名"), "{text}");
+    assert!(text.contains("订阅元数据更新完成"), "{text}");
 }

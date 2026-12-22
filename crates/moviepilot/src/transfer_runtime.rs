@@ -38,10 +38,14 @@ use mp_runtime::event::{Event, EventBus, EventHandler, EventType};
 use mp_storage::LocalStorage;
 use mp_transfer_flow::TransferFlow;
 use mp_transfer_flow::downloader::DownloaderLink;
+use mp_transfer_flow::files::FileRules;
 use mp_transfer_flow::intake::FlowIntake;
 use mp_transfer_followup::followup::SuccessDelivery;
 use mp_transfer_followup::notifications::FailureMessage;
-use mp_transfer_followup::{TokioDebounceLoop, TransferMessenger, TransferResultFollowup};
+use mp_transfer_followup::{
+    ResultExtensions, TokioDebounceLoop, TransferMessenger, TransferResultEffects,
+    TransferResultFollowup,
+};
 use serde_json::Value;
 use tracing::{info, warn};
 
@@ -58,16 +62,23 @@ const TRANSFER_STOP_TIMEOUT: Duration = Duration::from_secs(30);
 
 /// 事件处理器标识（Python 按 `模块.类.方法` 登记）。
 const HANDLER_ID: &str = "app.monitor.monitor.Monitor.handle_config_changed";
+/// 整理扩展名的事件处理器标识。
+const EXTENSIONS_HANDLER_ID: &str = "app.chain.transfer.TransferChain.handle_config_changed";
+/// 整理判定文件类型用的扩展名配置（Python `TransferChain.CONFIG_WATCH`）。
+const EXTENSION_KEYS: [&str; 3] = ["RMT_MEDIAEXT", "RMT_SUBEXT", "RMT_AUDIOEXT"];
 
 /// 内存中的 `Directories`、`Storages` 系统配置。
 #[derive(Debug, Default)]
 pub struct SystemConfigCache {
     values: RwLock<(Value, Value)>,
+    /// 刷新逐个执行：先开始的刷新不会用旧值盖掉后保存的配置
+    refreshing: tokio::sync::Mutex<()>,
 }
 
 impl SystemConfigCache {
     /// 从数据库重新读取；读取失败时保留旧值并返回错误文本。
     pub async fn refresh(&self, service: &AuthService) -> Result<(), String> {
+        let _refreshing = self.refreshing.lock().await;
         let directories = system_config(service, "Directories")
             .await
             .map_err(|error| error.message)?;
@@ -256,6 +267,34 @@ fn register_reload(
     bus.add_listener(EventType::ConfigChanged, handler, None);
 }
 
+/// 登记媒体扩展名的热重载（Python `TransferChain.on_config_changed`）。整理线程数 `TRANSFER_THREADS` 只在启动时
+/// 生效。
+fn register_extensions(
+    bus: &EventBus,
+    service: Arc<AuthService>,
+    flow: Arc<TransferFlow>,
+    effects: Arc<TransferResultEffects>,
+) {
+    let handler = EventHandler::blocking(EXTENSIONS_HANDLER_ID, move |event| {
+        let keys = changed_keys(event);
+        if keys.iter().any(|key| key == "TRANSFER_THREADS") {
+            warn!("TRANSFER_THREADS 已保存，重启后生效");
+        }
+        if keys
+            .iter()
+            .any(|key| EXTENSION_KEYS.contains(&key.as_str()))
+        {
+            info!("媒体扩展名配置变更，重载 整理工作流...");
+            let settings = service.settings();
+            flow.set_file_rules(FileRules::from_settings(&settings));
+            effects.set_extensions(ResultExtensions::from_settings(&settings));
+        }
+        Ok(())
+    })
+    .with_class("app.chain.transfer.TransferChain");
+    bus.add_listener(EventType::ConfigChanged, handler, None);
+}
+
 /// 运行中的整理工作流与目录监控。
 pub struct TransferRuntime {
     flow: Arc<TransferFlow>,
@@ -311,6 +350,7 @@ impl TransferRuntime {
         flow.start(threads);
         let (monitor, config) = start(service, storage, &flow).await?;
         register_reload(bus, Arc::clone(service), monitor.clone(), config);
+        register_extensions(bus, Arc::clone(service), Arc::clone(&flow), hooks.effects);
         Ok(Self {
             flow,
             monitor,
@@ -339,3 +379,6 @@ impl TransferRuntime {
         self.followup.close();
     }
 }
+
+#[cfg(test)]
+mod tests;

@@ -17,7 +17,6 @@ use mp_recognize::MediaInfo;
 use mp_recognize::identity::{DOUBAN, TMDB, py_strip, resolve_explicit};
 use mp_runtime::clock::format_local;
 use serde_json::{Map, Value, json};
-use tracing::Instrument;
 
 use crate::chain::{EpisodesRefresh, MediaRequest, SubscribeChain, season_episode_count, shown};
 use crate::error::{SubscribeError, SubscribeResult};
@@ -25,6 +24,7 @@ use crate::meta::{build_subscribe_meta, resolve_subscribe_media_type};
 use crate::model::{SubscriptionIdentity, SubscriptionSnapshot};
 use crate::priority::{TV, prepare_subscribe_progress_fields, prepare_total_episode_change_fields};
 use crate::repository::{self, SubscriptionFilter};
+use crate::scope::subscription_log_scope;
 use crate::service::{SubscriptionActor, UpdateOutcome};
 
 /// 执行检查的宿主：停止标志与进度。
@@ -155,7 +155,6 @@ impl SubscribeChain {
                 &format!("正在更新订阅元数据（{position}/{total}）{name} ..."),
                 Some(data),
             );
-            let span = tracing::info_span!("subscription", subscribe_id = id, scene = "refresh");
             let checked = async {
                 tracing::info!("开始更新订阅元数据：{name} ...");
                 let checked = self
@@ -170,7 +169,7 @@ impl SubscribeChain {
                 }
                 checked
             };
-            match Box::pin(checked.instrument(span)).await {
+            match Box::pin(subscription_log_scope(id, "refresh", None, checked)).await {
                 Ok(Some(_)) => host.progress(
                     percent(position, total),
                     &format!("订阅元数据（{position}/{total}）更新完成"),

@@ -15,7 +15,7 @@
 //! 所以按名称识别时豆瓣模块不参与；`ChainBase` 风格（[`ChainFlavor::Base`]）不指定来源，由各模块按
 //! `RECOGNIZE_SOURCE` 决定。
 
-use std::sync::Arc;
+use std::sync::{Arc, PoisonError, RwLock};
 
 use mp_media::text::truthy;
 use mp_meta::{MediaType, MetaInfo, ParseOptions, parse_metainfo_path};
@@ -134,6 +134,35 @@ pub struct RecognitionChain {
     parse_options: Arc<ParseOptions>,
 }
 
+/// 可替换的识别链：使用方每次取当前的一条，配置变更后整条换掉，克隆共享同一位置。
+#[derive(Debug, Clone)]
+pub struct ChainHandle(Arc<RwLock<Arc<RecognitionChain>>>);
+
+impl ChainHandle {
+    /// 当前的识别链。
+    #[must_use]
+    pub fn current(&self) -> Arc<RecognitionChain> {
+        Arc::clone(&self.0.read().unwrap_or_else(PoisonError::into_inner))
+    }
+
+    /// 换成新的识别链；已经取走旧链的调用不受影响。
+    pub fn replace(&self, chain: Arc<RecognitionChain>) {
+        *self.0.write().unwrap_or_else(PoisonError::into_inner) = chain;
+    }
+}
+
+impl From<Arc<RecognitionChain>> for ChainHandle {
+    fn from(chain: Arc<RecognitionChain>) -> Self {
+        Self(Arc::new(RwLock::new(chain)))
+    }
+}
+
+impl From<RecognitionChain> for ChainHandle {
+    fn from(chain: RecognitionChain) -> Self {
+        Arc::new(chain).into()
+    }
+}
+
 impl std::fmt::Debug for RecognitionChain {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("RecognitionChain")
@@ -170,6 +199,14 @@ impl RecognitionChain {
             settings,
             parse_options,
         }
+    }
+
+    /// 让 `chain` 沿用这条链的命中计数、扩展点与分类收口。
+    pub(crate) fn with_extensions_of(&self, mut chain: Self) -> Self {
+        chain.counter.clone_from(&self.counter);
+        chain.hooks = Arc::clone(&self.hooks);
+        chain.finalizer.clone_from(&self.finalizer);
+        chain
     }
 
     /// 注入扩展点。

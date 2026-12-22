@@ -14,6 +14,7 @@ use mp_subscribe::lookup::BoxFuture;
 use mp_transfer::snapshot::{media_to_dict, meta_to_dict};
 use serde_json::{Value, json};
 use sqlx::{AssertSqlSafe, PgPool};
+use tracing_subscriber::layer::SubscriberExt as _;
 
 use crate::chain_support::{Fakes, Port};
 use crate::support::{Downloads, SHOW, chain, contract};
@@ -473,4 +474,35 @@ async fn periodic_check_completes_satisfied_subscriptions() {
         };
         assert_eq!(state(&stage.pool).await, want, "{library}");
     }
+}
+
+/// 完成判定的日志归集到该订阅的日志文件。
+#[tokio::test]
+async fn completion_is_logged_for_the_subscription() {
+    let dir = std::env::temp_dir().join(format!("mp-completion-log-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let (layer, handle) = mp_log::LogBuilder::new().console(std::io::sink()).build();
+    handle.configure(&mp_log::LogConfig {
+        debug: false,
+        log_level: "INFO".into(),
+        max_file_size_bytes: 5 * 1024 * 1024,
+        backup_count: 3,
+        console_format: mp_log::DEFAULT_CONSOLE_FORMAT.into(),
+        file_format: mp_log::DEFAULT_FILE_FORMAT.into(),
+        queue_size: 1000,
+        log_path: dir.clone(),
+    });
+    let stage = Stage::new("completion_log").await;
+    stage.begin(json!([1, 2, 3, 4])).await;
+    {
+        let _guard = tracing::subscriber::set_default(tracing_subscriber::registry().with(layer));
+        assert!(Box::pin(stage.finish()).await.unwrap());
+    }
+    assert!(handle.flush(std::time::Duration::from_secs(5)));
+    let text = std::fs::read_to_string(dir.join("subscriptions/1.log")).unwrap_or_default();
+    handle.shutdown();
+    let _ = std::fs::remove_dir_all(&dir);
+    assert!(text.contains("记录下载事实"), "{text}");
+    assert!(text.contains("完成订阅"), "{text}");
 }

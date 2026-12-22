@@ -73,7 +73,8 @@
 //!   会收口两次）；未注入时识别结果不带分类。
 //! - **插件识别模块**：Python 允许插件注册 `recognize_media` 模块，Rust 只调用 TMDB 与豆瓣；插件只能经
 //!   `name.recognize` / `media.recognize` 事件参与。
-//! - **配置快照**：Python 每次读运行时配置，Rust 在构造时快照（配置变更后重建识别链）。
+//! - **配置快照**：Python 每次读运行时配置，Rust 在构造时快照；配置变更后用 [`RecognitionChain::rebuilt`] 重建并
+//!   换到 [`ChainHandle`] 里，已经开始的识别仍按旧配置完成。
 //! - **安装实例标识**：只按根目录 `st_dev`/`st_ino` 生成，Python 读取失败时按 MAC 地址回退，未移植。
 //! - **非服务端共享地址**：Python 用 httpx 默认请求头（`python-httpx/<版本>` UA），Rust 不带 UA，
 //!   契约中这类 UA 归一为 `<httpx-default>` 与“无 UA”对应。
@@ -106,7 +107,9 @@ use mp_media::douban::SourceSettings;
 use mp_media::{DoubanModule, TmdbApi};
 use mp_meta::ParseOptions;
 
-pub use chain::{ChainFlavor, ChainSettings, MetaRequest, RecognitionChain, RecognizeRequest};
+pub use chain::{
+    ChainFlavor, ChainHandle, ChainSettings, MetaRequest, RecognitionChain, RecognizeRequest,
+};
 pub use convert::IdentityConverter;
 pub use douban::DoubanRecognizer;
 pub use error::{ModuleError, ModuleFailure, RecognizeError};
@@ -132,10 +135,45 @@ impl RecognitionChain {
         app_version: &str,
         parse_options: Arc<ParseOptions>,
     ) -> Self {
+        let cache = Arc::new(TmdbCache::new(TmdbCacheConfig::from_settings(settings)));
+        Self::assemble(settings, app_version, parse_options, cache)
+    }
+
+    /// 配置变更后按新配置重新装配，沿用命中计数、扩展点、分类收口与 TMDB 识别缓存。
+    ///
+    /// 缓存的语言、容量或有效期也变了时，先把未落盘的条目写入文件，再按新配置新建并从文件恢复；会读写文件，
+    /// 须在可以阻塞的线程上调用。
+    #[must_use]
+    pub fn rebuilt(
+        &self,
+        settings: &mp_config::Settings,
+        app_version: &str,
+        parse_options: Arc<ParseOptions>,
+    ) -> Self {
+        let config = TmdbCacheConfig::from_settings(settings);
+        let current = self.tmdb().map(|tmdb| Arc::clone(tmdb.cache()));
+        let cache = match current {
+            Some(cache) if *cache.config() == config => cache,
+            current => {
+                if let Some(cache) = current {
+                    cache.save(false);
+                }
+                Arc::new(TmdbCache::new(config))
+            }
+        };
+        self.with_extensions_of(Self::assemble(settings, app_version, parse_options, cache))
+    }
+
+    fn assemble(
+        settings: &mp_config::Settings,
+        app_version: &str,
+        parse_options: Arc<ParseOptions>,
+        cache: Arc<TmdbCache>,
+    ) -> Self {
         let projection = ProjectionContext::new(settings, Arc::clone(&parse_options));
         let tmdb = TmdbRecognizer::new(
             TmdbApi::from_settings(settings, None),
-            Arc::new(TmdbCache::new(TmdbCacheConfig::from_settings(settings))),
+            cache,
             settings.recognize_source.clone(),
             projection.clone(),
         );

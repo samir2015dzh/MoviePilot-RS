@@ -237,6 +237,17 @@ fn ratio(part: usize, total: usize) -> f64 {
 }
 
 impl TransferFlow {
+    /// 换成新的扩展名配置（`_refresh_file_extensions`），之后开始的整理按新配置判定。
+    pub fn set_file_rules(&self, rules: crate::files::FileRules) {
+        self.deps.rules.replace(rules);
+    }
+
+    /// 当前的扩展名配置。
+    #[must_use]
+    pub fn file_rules(&self) -> Arc<crate::files::FileRules> {
+        self.deps.rules.current()
+    }
+
     /// 接入下载器联动（只生效一次）。
     pub fn set_downloader_link(&self, link: DownloaderLink) {
         let _ = self.downloader.link.set(link);
@@ -660,11 +671,12 @@ impl TransferFlow {
                 item,
                 &mut mounted_cache,
             ) {
+                let rules = self.deps.rules.current();
                 let deleter = mp_history::MediaFileDeleter::new(
                     &self.deps.storage,
                     &env.storages,
                     &env.directories,
-                    &self.deps.rules.media_exts,
+                    &rules.media_exts,
                 );
                 if let Err(error) = deleter.delete_media_file_with(&item.fileitem, false).await {
                     tracing::error!(
@@ -812,7 +824,7 @@ impl TransferFlow {
             return Err(format!("暂不支持非本地存储 {storage} 的任务内容路径"));
         }
         let base = PathBuf::from(path);
-        let rules = &self.deps.rules;
+        let rules = self.deps.rules.current();
         let allowed = |file: &Path| {
             let suffix = suffix_lower(file);
             !suffix.is_empty()

@@ -38,7 +38,6 @@ use mp_runtime::event::ChainEventType;
 use mp_transfer::classification::effective_snapshot;
 use mp_transfer::snapshot::{media_to_dict, meta_to_dict};
 use serde_json::{Map, Value, json};
-use tracing::Instrument;
 
 use crate::chain::{SubscribeChain, SubscriptionCompletion, shown};
 use crate::error::{SubscribeError, SubscribeResult};
@@ -52,6 +51,7 @@ use crate::priority::{
     subscribe_media_keys,
 };
 use crate::repository;
+use crate::scope::subscription_log_scope;
 use crate::service::{ClassificationSnapshot, CompletionFacts, SubscriptionActor, UpdateOutcome};
 
 /// 一次完成判定的输入。
@@ -385,12 +385,9 @@ impl SubscribeChain {
         &self,
         check: CompletionCheck<'_>,
     ) -> SubscribeResult<bool> {
-        let span = tracing::info_span!(
-            "subscription",
-            subscribe_id = check.subscribe.id,
-            scene = "completion"
-        );
-        Box::pin(self.evaluate_completion(check).instrument(span)).await
+        let id = check.subscribe.id;
+        let work = self.evaluate_completion(check);
+        Box::pin(subscription_log_scope(id, "completion", None, work)).await
     }
 
     async fn evaluate_completion(&self, check: CompletionCheck<'_>) -> SubscribeResult<bool> {
