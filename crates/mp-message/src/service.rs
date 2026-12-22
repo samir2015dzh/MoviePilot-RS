@@ -9,7 +9,9 @@ use std::sync::{Arc, Mutex, PoisonError, RwLock};
 use std::time::Duration;
 
 use jiff::tz::TimeZone;
-use mp_notify::config::{ClientDeps, NotifyInstance, build_clients, parse_notification_configs};
+use mp_notify::config::{
+    ClientDeps, NotifyClient, NotifyInstance, build_clients, parse_notification_configs,
+};
 use mp_runtime::clock::Clock;
 use mp_runtime::event::{BoxFuture, EventBus, EventType};
 use serde_json::{Map, Value, json};
@@ -361,11 +363,96 @@ impl MessageService {
         match self.route(message).await {
             Ok(items) => {
                 for item in items {
-                    self.announce(&item.message);
+                    // 候选列表只是交互的一部分，Python 也不为它发布通知事件。
+                    if item.message.cards.is_none() {
+                        self.announce(&item.message);
+                    }
                     self.inner.queue.submit(item);
                 }
             }
             Err(error) => tracing::error!("通知未发送：{error}"),
+        }
+    }
+
+    /// 记录一条收到的用户消息（`action = 0`），不发送。
+    ///
+    /// # Errors
+    ///
+    /// 数据库写入失败。
+    pub async fn record_incoming(&self, message: &Message) -> Result<(), sqlx::Error> {
+        let message = Message {
+            action: Some(0),
+            ..message.clone()
+        };
+        history::add(&self.inner.pool, &message, &self.local_time()).await
+    }
+
+    /// 已启用的渠道实例；没有同名实例或渠道已停用时为 `None`。
+    #[must_use]
+    pub fn find_channel(&self, kind: ChannelKind, source: &str) -> Option<Channel> {
+        self.channels()
+            .into_iter()
+            .find(|channel| channel.kind == kind && channel.name() == source)
+    }
+
+    /// 更新原交互消息（`edit_message`）；只有 Telegram 支持，未更新成功时由调用方改发新消息。
+    pub async fn edit_message(&self, kind: ChannelKind, message: &Message) -> bool {
+        let (Some(source), Some(chat), Some(id)) = (
+            message.source.as_deref(),
+            filled(message.original_chat_id.as_deref()),
+            crate::channel::original_id(&message.original_message_id),
+        ) else {
+            return false;
+        };
+        let Some(channel) = self.find_channel(kind, source) else {
+            return false;
+        };
+        let NotifyClient::Telegram(client) = &channel.instance.client else {
+            return false;
+        };
+        let text = message.text.as_deref().unwrap_or_default();
+        let mode = message.parse_mode.as_deref();
+        client
+            .edit_msg(
+                chat,
+                id,
+                message.title.as_deref(),
+                text,
+                message.buttons.as_ref(),
+                mode,
+            )
+            .await
+            == Some(true)
+    }
+
+    /// 把命令清单注册为渠道菜单（`register_commands`）；一个渠道失败不影响其他渠道。
+    ///
+    /// 企业微信只有配置了回调凭据才能收到菜单点击；`ClawBot` 没有菜单。
+    pub async fn register_commands(&self, commands: &Map<String, Value>) {
+        for channel in self.channels() {
+            match &channel.instance.client {
+                NotifyClient::Telegram(client) => {
+                    if let Err(error) = client.register_commands(commands).await {
+                        tracing::error!("渠道 {} 注册命令菜单失败：{error}", channel.name());
+                    }
+                }
+                NotifyClient::Wechat(client) => {
+                    let config = channel.instance.conf.config.as_ref();
+                    let ready = ["WECHAT_ENCODING_AESKEY", "WECHAT_TOKEN"]
+                        .iter()
+                        .all(|key| {
+                            config
+                                .and_then(|config| config.get(*key))
+                                .is_some_and(mp_notify::py::truthy)
+                        });
+                    if ready {
+                        client.create_menus(commands).await;
+                    } else {
+                        tracing::debug!("缺少消息解密参数，跳过菜单初始化");
+                    }
+                }
+                NotifyClient::WechatClawBot(_) => {}
+            }
         }
     }
 
