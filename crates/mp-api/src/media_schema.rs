@@ -3,6 +3,7 @@
 //! `FastAPI` 用响应模型重新校验处理函数的返回值：多余字段丢弃、缺少的字段补缺省值、数值按 pydantic 宽松模式转换，
 //! 无法转换时整个请求为 500。这里按字段表做同样的校验与投影，字段顺序与模型声明一致。
 
+use mp_meta::MetaInfo;
 use mp_recognize::MediaInfo;
 use mp_recognize::identity::{normalize_source, py_strip};
 use serde_json::{Map, Number, Value, json};
@@ -313,6 +314,77 @@ const MEDIA: &[Field] = &[
     ("douban_info", Kind::Object, Absent::Null),
 ];
 
+/// 媒体身份的两个字段，由 [`identity`] 成对校验。
+const IDENTITY: [Field; 2] = [
+    ("media_source", Kind::Str, Absent::Null),
+    ("media_id", Kind::Str, Absent::Null),
+];
+
+const META: &[Field] = &[
+    ("isfile", Kind::Bool, Absent::Or(Literal::False)),
+    ("org_string", Kind::Str, Absent::Null),
+    ("title", Kind::Str, Absent::Null),
+    ("subtitle", Kind::Str, Absent::Null),
+    ("type", Kind::Str, Absent::Null),
+    ("name", Kind::Str, Absent::Null),
+    ("cn_name", Kind::Str, Absent::Null),
+    ("en_name", Kind::Str, Absent::Null),
+    ("year", Kind::Str, Absent::Null),
+    ("total_season", Kind::Int, Absent::Or(Literal::Zero)),
+    ("begin_season", Kind::Int, Absent::Null),
+    ("end_season", Kind::Int, Absent::Null),
+    ("total_episode", Kind::Int, Absent::Or(Literal::Zero)),
+    ("begin_episode", Kind::Int, Absent::Null),
+    ("end_episode", Kind::Int, Absent::Null),
+    ("season_episode", Kind::Str, Absent::Null),
+    ("episode_list", Kind::List(&Kind::Int), EMPTY_LIST),
+    ("part", Kind::Str, Absent::Null),
+    ("content_variant", Kind::Str, Absent::Null),
+    ("resource_type", Kind::Str, Absent::Null),
+    ("resource_effect", Kind::Str, Absent::Null),
+    ("resource_pix", Kind::Str, Absent::Null),
+    ("resource_team", Kind::Str, Absent::Null),
+    ("video_encode", Kind::Str, Absent::Null),
+    ("audio_encode", Kind::Str, Absent::Null),
+    ("edition", Kind::Str, Absent::Null),
+    ("web_source", Kind::Str, Absent::Null),
+    ("apply_words", STRINGS, Absent::Null),
+    ("episode_group", Kind::Str, Absent::Null),
+    IDENTITY[0],
+    IDENTITY[1],
+];
+
+const TORRENT: &[Field] = &[
+    ("site", Kind::Int, Absent::Null),
+    ("site_name", Kind::Str, Absent::Null),
+    ("site_cookie", Kind::Str, Absent::Null),
+    ("site_ua", Kind::Str, Absent::Null),
+    ("site_proxy", Kind::Bool, Absent::Or(Literal::False)),
+    ("site_order", Kind::Int, Absent::Or(Literal::Zero)),
+    ("site_downloader", Kind::Str, Absent::Null),
+    ("title", Kind::Str, Absent::Null),
+    ("description", Kind::Str, Absent::Null),
+    IDENTITY[0],
+    IDENTITY[1],
+    ("enclosure", Kind::Str, Absent::Null),
+    ("page_url", Kind::Str, Absent::Null),
+    ("size", Kind::Float, Absent::Or(Literal::ZeroFloat)),
+    ("seeders", Kind::Int, Absent::Or(Literal::Zero)),
+    ("peers", Kind::Int, Absent::Or(Literal::Zero)),
+    ("grabs", Kind::Int, Absent::Or(Literal::Zero)),
+    ("pubdate", Kind::Str, Absent::Null),
+    ("date_elapsed", Kind::Str, Absent::Null),
+    ("freedate", Kind::Str, Absent::Null),
+    ("uploadvolumefactor", Kind::Float, Absent::Null),
+    ("downloadvolumefactor", Kind::Float, Absent::Null),
+    ("hit_and_run", Kind::Bool, Absent::Or(Literal::False)),
+    ("labels", STRINGS, EMPTY_LIST),
+    ("pri_order", Kind::Int, Absent::Or(Literal::Zero)),
+    ("category", Kind::Str, Absent::Null),
+    ("volume_factor", Kind::Str, Absent::Null),
+    ("freedate_diff", Kind::Str, Absent::Null),
+];
+
 const PERSON: &[Field] = &[
     ("source", Kind::Str, Absent::Null),
     ("id", Kind::IntOrStr, Absent::Null),
@@ -515,7 +587,11 @@ pub fn media(media: &MediaInfo) -> SchemaResult<Value> {
         data.insert("library_category".into(), category);
     }
     data.insert("category".into(), data["library_category"].clone());
-    let mut out = model(MEDIA, &Value::Object(data), &mut Stats::default())?;
+    with_identity(model(MEDIA, &Value::Object(data), &mut Stats::default())?)
+}
+
+/// 规范化模型里的媒体来源与标识；两者必须成对出现。
+fn with_identity(mut out: Value) -> SchemaResult<Value> {
     let source = match &out["media_source"] {
         Value::String(source) => Some(
             normalize_source(source).ok_or_else(|| format!("media_source.未知来源 {source}"))?,
@@ -531,6 +607,51 @@ pub fn media(media: &MediaInfo) -> SchemaResult<Value> {
     out["media_source"] = json!(source);
     out["media_id"] = json!(media_id);
     Ok(out)
+}
+
+/// `MetaInfo` 响应：元数据的 `to_dict()` 经响应模型校验。
+///
+/// # Errors
+///
+/// 来源与标识没有成对出现。
+pub fn meta(meta: &MetaInfo) -> SchemaResult<Value> {
+    let data = Value::Object(mp_transfer::snapshot::meta_to_dict(meta));
+    with_identity(model(META, &data, &mut Stats::default())?)
+}
+
+/// `TorrentInfo` 响应：种子信息的 `to_dict()` 经响应模型校验。
+///
+/// # Errors
+///
+/// 字段类型不符，或来源与标识没有成对出现。
+pub fn torrent(torrent: Map<String, Value>) -> SchemaResult<Value> {
+    with_identity(model(
+        TORRENT,
+        &Value::Object(torrent),
+        &mut Stats::default(),
+    )?)
+}
+
+/// `Context(meta_info=…, media_info=…)` 响应，其余字段为模型的缺省值。
+///
+/// # Errors
+///
+/// 元数据或媒体信息不符合响应模型。
+pub fn context(meta_info: &MetaInfo, media_info: Option<&MediaInfo>) -> SchemaResult<Value> {
+    Ok(json!({
+        "meta_info": meta(meta_info)?,
+        "media_info": media_info.map(media).transpose()?,
+        "torrent_info": null,
+        "resource_source": "unknown",
+        "match_source": "unknown",
+        "candidate_recognized": false,
+        "media_info_is_target": false,
+        "match_status": null,
+        "match_reason": null,
+        "confirmed_full_coverage": false,
+        "subscription_download": null,
+        "origin_media": null,
+    }))
 }
 
 /// `MediaPerson` 响应。

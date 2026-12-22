@@ -15,15 +15,15 @@
 
 #[path = "../../mp-recognize/tests/support/mod.rs"]
 mod support;
+#[path = "common/tree.rs"]
+mod tree;
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use base64::Engine as _;
-use base64::engine::general_purpose::STANDARD;
 use mp_fsworker::{FsProxy, FsProxySettings};
 use mp_media::cache::TlruCache;
 use mp_media::douban::api::{DoubanApi, DoubanCache, DoubanConfig};
@@ -39,9 +39,11 @@ use mp_recognize::{
     TmdbCacheConfig, TmdbRecognizer,
 };
 use mp_runtime::progress::ProgressStore;
+use mp_scrape::control::STOPPED_MESSAGE;
 use mp_scrape::{
-    HttpImageFetcher, LocalScrapeStorage, MetadataModules, MetadataScrapeEvent, ScrapeDeps,
-    ScrapeRequest, ScrapeSettings, ScrapingChain, ScrapingConfig, TmdbApiSource, TmdbScraper,
+    HttpImageFetcher, ImageFetcher, LocalScrapeStorage, MetadataModules, MetadataScrapeEvent,
+    ScrapeControl, ScrapeDeps, ScrapeRequest, ScrapeScope, ScrapeSettings, ScrapingChain,
+    ScrapingConfig, TmdbApiSource, TmdbScraper,
 };
 use mp_storage::{FileItem, LocalSettings, LocalStorage, TransferStops};
 use serde_json::{Map, Value, json};
@@ -51,14 +53,6 @@ use support::MockProxy;
 fn contract() -> Value {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../contracts/scraping/chain.json");
     serde_json::from_str(&std::fs::read_to_string(path).expect("读取契约")).expect("契约是 JSON")
-}
-
-fn hex(bytes: &[u8]) -> String {
-    use std::fmt::Write as _;
-    bytes.iter().fold(String::new(), |mut out, b| {
-        let _ = write!(out, "{b:02x}");
-        out
-    })
 }
 
 /// 识别链的插件事件、模块异常与共享命中记录器（刮削场景不注册插件事件）。
@@ -137,6 +131,7 @@ fn load_settings(
 
 struct Scenario {
     scraping: ScrapingChain,
+    deps: ScrapeDeps,
     local: Arc<LocalStorage>,
     recorder: Arc<Recorder>,
     sleeps: Arc<Mutex<Vec<u64>>>,
@@ -270,23 +265,21 @@ fn build_scenario(document: &Value, scenario: &Value, proxy: &MockProxy, dir: &P
     let root = dir.join("root");
     std::fs::create_dir_all(&root).unwrap();
     let policies = ScrapingConfig::from_value(scenario.get("switchs")).expect("刮削开关");
-    let scraping = ScrapingChain::new(
-        ScrapeDeps {
-            storage: Arc::new(LocalScrapeStorage::new(Arc::clone(&local))),
-            modules,
-            fetcher: Arc::new(HttpImageFetcher {
-                proxy: Some(proxy.url()),
-                user_agent: constants["normal_user_agent"].as_str().unwrap().to_owned(),
-            }),
-            recognizer: Arc::new(chain),
-            settings: Arc::new(move || scrape_settings.clone()),
-            parse_options: Arc::clone(&parse_options),
-            temp_dir,
-        },
-        policies,
-    );
+    let deps = ScrapeDeps {
+        storage: Arc::new(LocalScrapeStorage::new(Arc::clone(&local))),
+        modules,
+        fetcher: Arc::new(HttpImageFetcher {
+            proxy: Some(proxy.url()),
+            user_agent: constants["normal_user_agent"].as_str().unwrap().to_owned(),
+        }),
+        recognizer: Arc::new(chain),
+        settings: Arc::new(move || scrape_settings.clone()),
+        parse_options: Arc::clone(&parse_options),
+        temp_dir,
+    };
     Scenario {
-        scraping,
+        scraping: ScrapingChain::new(deps.clone(), policies),
+        deps,
         local,
         recorder,
         sleeps,
@@ -348,96 +341,6 @@ impl Scenario {
             &self.parse_options,
         ))
     }
-
-    fn build_tree(&self, tree: &Map<String, Value>) {
-        for (rel, content) in tree {
-            let path = self.root.join(rel);
-            match content {
-                Value::Null => std::fs::create_dir_all(&path).unwrap(),
-                Value::String(text) => {
-                    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-                    std::fs::write(&path, text).unwrap();
-                }
-                other => {
-                    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-                    let bytes = STANDARD.decode(other["base64"].as_str().unwrap()).unwrap();
-                    std::fs::write(&path, bytes).unwrap();
-                }
-            }
-        }
-    }
-
-    /// 场景结束时的目录树（同导出脚本的 `_tree`）。
-    fn tree(&self) -> Vec<Value> {
-        fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
-            for entry in std::fs::read_dir(dir).unwrap() {
-                let path = entry.unwrap().path();
-                out.push(path.clone());
-                if path.is_dir() {
-                    walk(&path, out);
-                }
-            }
-        }
-        let mut paths = Vec::new();
-        walk(&self.root, &mut paths);
-        let mut entries: Vec<(String, PathBuf)> = paths
-            .into_iter()
-            .map(|path| {
-                let rel = path
-                    .strip_prefix(&self.root)
-                    .unwrap()
-                    .to_string_lossy()
-                    .into_owned();
-                (rel, path)
-            })
-            .collect();
-        entries.sort_by(|a, b| a.0.cmp(&b.0));
-        entries
-            .into_iter()
-            .map(|(rel, path)| {
-                if path.is_dir() {
-                    return json!({"path": rel, "type": "dir"});
-                }
-                let content = std::fs::read(&path).unwrap();
-                let mut entry = json!({
-                    "path": rel,
-                    "type": "file",
-                    "size": content.len(),
-                    "sha256": hex(&Sha256::digest(&content)),
-                });
-                match path.extension().and_then(|e| e.to_str()) {
-                    Some("nfo") => {
-                        entry["text"] = Value::String(String::from_utf8(content).unwrap());
-                    }
-                    Some("png") => entry["png"] = png_info(&content),
-                    _ => {}
-                }
-                entry
-            })
-            .collect()
-    }
-}
-
-/// PNG 的模式、尺寸与像素摘要（Pillow `tobytes()` 的 SHA-256）；不是 PNG 时为 `null`。
-fn png_info(content: &[u8]) -> Value {
-    let decoder = png::Decoder::new(std::io::Cursor::new(content));
-    let Ok(mut reader) = decoder.read_info() else {
-        return Value::Null;
-    };
-    let mut buf = vec![0; reader.output_buffer_size().unwrap_or(0)];
-    let Ok(frame) = reader.next_frame(&mut buf) else {
-        return Value::Null;
-    };
-    let mode = match (frame.color_type, frame.bit_depth) {
-        (png::ColorType::Rgb, png::BitDepth::Eight) => "RGB",
-        (png::ColorType::Rgba, png::BitDepth::Eight) => "RGBA",
-        other => panic!("测试未覆盖的 PNG 类型 {other:?}"),
-    };
-    json!({
-        "mode": mode,
-        "size": [frame.width, frame.height],
-        "pixels_sha256": hex(&Sha256::digest(&buf[..frame.buffer_size()])),
-    })
 }
 
 async fn run_call(scenario: &Scenario, call: &Value) -> Value {
@@ -456,6 +359,7 @@ async fn run_call(scenario: &Scenario, call: &Value) -> Value {
                 parent: scenario.item(call.get("parent")).await,
                 overwrite: flag("overwrite", false),
                 recursive: flag("recursive", true),
+                scope: None,
             };
             match scenario.scraping.scrape_metadata(request).await {
                 Ok(outcome) => json!({"value": {
@@ -528,18 +432,6 @@ fn cache_state(cache: &TmdbCache) -> Value {
     )
 }
 
-/// WebP 转出的 PNG：压缩字节不比较，只比较 PNG 信息。
-fn normalize_tree(expected: &[Value], actual: &mut [Value], materials: &HashSet<String>) {
-    for (want, got) in expected.iter().zip(actual.iter_mut()) {
-        let converted = want.get("png").is_some_and(|png| !png.is_null())
-            && !materials.contains(want["sha256"].as_str().unwrap_or_default());
-        if converted && want["path"] == got["path"] {
-            got["size"] = want["size"].clone();
-            got["sha256"] = want["sha256"].clone();
-        }
-    }
-}
-
 /// 逐项比较，记录差异路径（浮点与整数按 Python 语义区分）。
 fn diff(path: &str, expected: &Value, actual: &Value, out: &mut Vec<String>) {
     match (expected, actual) {
@@ -610,24 +502,249 @@ fn base_dir() -> PathBuf {
     std::env::temp_dir().join(format!("mp-scrape-chain-{}", std::process::id()))
 }
 
+/// 借用契约场景的目录树、外部应答与媒体信息，检查 Python 没有的行为。
+struct Manual {
+    scenario: Value,
+    context: Scenario,
+    dir: PathBuf,
+    proxy: MockProxy,
+}
+
+impl Manual {
+    async fn new(label: &str, scenario: &str) -> Self {
+        let document = contract();
+        let proxy = MockProxy::start(document["materials"].as_object().unwrap().clone()).await;
+        proxy.set_images(tree::images(&document));
+        let scenario = document["scenarios"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|item| item["name"] == scenario)
+            .unwrap()
+            .clone();
+        let dir = std::env::temp_dir().join(format!("mp-scrape-{label}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let context = build_scenario(&document, &scenario, &proxy, &dir);
+        tree::build_tree(&context.root, scenario["tree"].as_object().unwrap());
+        proxy.configure(scenario["routes"].as_array().unwrap(), None);
+        Self {
+            scenario,
+            context,
+            dir,
+            proxy,
+        }
+    }
+
+    async fn request(&self, path: &str) -> ScrapeRequest {
+        let media = self.scenario["calls"][0]["media"].as_object().unwrap();
+        let item = self.context.item(Some(&json!({"path": path}))).await;
+        ScrapeRequest {
+            mediainfo: Some(MediaInfo::from_dict(media).unwrap()),
+            overwrite: true,
+            ..ScrapeRequest::new(item.unwrap())
+        }
+    }
+
+    fn scope(&self, trees: &[&str], directories: &[&str]) -> ScrapeScope {
+        let real = |paths: &[&str]| {
+            let paths = paths.iter().map(|path| self.context.abs(path));
+            paths.map(mp_storage::pathutil::realpath).collect()
+        };
+        ScrapeScope {
+            trees: real(trees),
+            directories: real(directories),
+        }
+    }
+
+    fn temp_files(&self) -> usize {
+        std::fs::read_dir(self.dir.join("tmp")).unwrap().count()
+    }
+}
+
+impl Drop for Manual {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.dir);
+    }
+}
+
+const SHOW: &str = "tv/Breaking Bad (2008)";
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn failed_file_does_not_stop_the_others() {
+    let manual = Manual::new("failure", "tv_root_full").await;
+    let show = manual.context.abs(SHOW);
+    // 目标位置是目录，改名写不进去。
+    let blocked = show.join("Season 1/Breaking.Bad.S01E01.nfo");
+    std::fs::create_dir_all(blocked.join("x")).unwrap();
+    let request = manual.request(SHOW).await;
+    let outcome = manual.context.scraping.scrape_metadata(request).await;
+    let outcome = outcome.unwrap();
+    assert!(!outcome.success);
+    let message = format!("文件保存失败：{}", blocked.display());
+    assert_eq!(outcome.failures, std::slice::from_ref(&message));
+    assert_eq!(outcome.message, message);
+    assert_eq!((outcome.failed_images, outcome.skipped_directories), (0, 0));
+    for path in [
+        "Season 1/Breaking.Bad.S01E02.nfo",
+        "Season 1/season.nfo",
+        "season01-poster.jpg",
+        "tvshow.nfo",
+        "poster.jpg",
+    ] {
+        assert!(show.join(path).is_file(), "{path}");
+    }
+    assert_eq!(manual.temp_files(), 0);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn links_out_of_scope_are_not_followed() {
+    let manual = Manual::new("scope", "tv_root_full").await;
+    let show = manual.context.abs(SHOW);
+    let outside = manual.dir.join("outside");
+    std::fs::create_dir_all(&outside).unwrap();
+    std::fs::write(outside.join("Breaking.Bad.S01E01.mkv"), "video").unwrap();
+    std::fs::write(outside.join("private.txt"), "private").unwrap();
+    std::os::unix::fs::symlink(&outside, show.join("Season 2")).unwrap();
+    // 已有的 NFO 是指向范围外的链接：替换链接本身。
+    std::os::unix::fs::symlink(outside.join("private.txt"), show.join("tvshow.nfo")).unwrap();
+    let request = ScrapeRequest {
+        scope: Some(manual.scope(&[SHOW], &[])),
+        ..manual.request(SHOW).await
+    };
+    let outcome = manual.context.scraping.scrape_metadata(request).await;
+    let outcome = outcome.unwrap();
+    assert!(outcome.success, "{outcome:?}");
+    assert_eq!(outcome.skipped_directories, 1);
+    let mut left: Vec<_> = std::fs::read_dir(&outside)
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+        .collect();
+    left.sort();
+    assert_eq!(left, ["Breaking.Bad.S01E01.mkv", "private.txt"]);
+    let private = std::fs::read_to_string(outside.join("private.txt")).unwrap();
+    assert_eq!(private, "private");
+    let nfo = show.join("tvshow.nfo");
+    assert!(!nfo.symlink_metadata().unwrap().file_type().is_symlink());
+    assert!(show.join("Season 1/season.nfo").is_file());
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn season_images_need_the_show_directory_in_scope() {
+    let season = format!("{SHOW}/Season 1");
+    for allowed in [false, true] {
+        let manual = Manual::new(&format!("season{allowed}"), "tv_root_full").await;
+        let directories: &[&str] = if allowed { &[SHOW] } else { &[] };
+        let request = ScrapeRequest {
+            scope: Some(manual.scope(&[&season], directories)),
+            recursive: false,
+            ..manual.request(&season).await
+        };
+        let outcome = manual.context.scraping.scrape_metadata(request).await;
+        assert!(outcome.unwrap().success);
+        let show = manual.context.abs(SHOW);
+        assert_eq!(show.join("season01-poster.jpg").is_file(), allowed);
+        assert!(show.join("Season 1/season.nfo").is_file());
+        assert!(show.join("Season 1/poster.jpg").is_file());
+    }
+}
+
+/// 同一目录的手动刮削（两个刮削链）与事件一起执行，结果与只执行一次相同。
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn concurrent_scrapes_of_one_directory_agree() {
+    let manual = Manual::new("concurrent", "tv_root_full").await;
+    let control = ScrapeControl::default();
+    let policies = || ScrapingConfig::from_value(None).unwrap();
+    let chain = || {
+        ScrapingChain::new(manual.context.deps.clone(), policies()).with_control(control.clone())
+    };
+    let (first, second, events) = (chain(), chain(), chain());
+    let season = format!("{SHOW}/Season 1");
+    let request = manual.request(SHOW).await;
+    let event = MetadataScrapeEvent {
+        fileitem: Some(request.fileitem.clone()),
+        mediainfo: request.mediainfo.clone(),
+        overwrite: true,
+        ..MetadataScrapeEvent::default()
+    };
+    let (show, season, event) = tokio::join!(
+        first.scrape_metadata(request),
+        second.scrape_metadata(manual.request(&season).await),
+        events.scrape_metadata_event(event),
+    );
+    event.unwrap();
+    for outcome in [show, season] {
+        let outcome = outcome.unwrap();
+        assert!(outcome.success && outcome.failed_images == 0, "{outcome:?}");
+    }
+    let paths = |tree: &[Value]| -> Vec<Value> {
+        let files = tree.iter().filter(|entry| entry.get("png").is_none());
+        files.cloned().collect()
+    };
+    assert_eq!(
+        paths(&tree::tree(&manual.context.root)),
+        paths(manual.scenario["final_tree"].as_array().unwrap())
+    );
+    assert_eq!(manual.temp_files(), 0);
+}
+
+/// 写了一半就不再返回的下载。
+struct StuckFetcher(Arc<tokio::sync::Notify>);
+
+impl ImageFetcher for StuckFetcher {
+    fn download<'a>(
+        &'a self,
+        _url: &'a str,
+        dest: &'a Path,
+    ) -> mp_scrape::storage::BoxFuture<'a, Result<bool, String>> {
+        Box::pin(async move {
+            std::fs::write(dest, "partial").unwrap();
+            self.0.notify_one();
+            std::future::pending().await
+        })
+    }
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn stop_interrupts_a_running_scrape() {
+    let manual = Manual::new("stop", "movie_file_full").await;
+    let started = Arc::new(tokio::sync::Notify::new());
+    let control = ScrapeControl::default();
+    let deps = ScrapeDeps {
+        fetcher: Arc::new(StuckFetcher(Arc::clone(&started))),
+        ..manual.context.deps.clone()
+    };
+    let chain = ScrapingChain::new(deps, ScrapingConfig::from_value(None).unwrap())
+        .with_control(control.clone());
+    let path = manual.scenario["calls"][0]["fileitem"]["path"].as_str();
+    let request = manual.request(path.unwrap()).await;
+    let running = chain.scrape_metadata(request.clone());
+    let stop = async {
+        started.notified().await;
+        assert_eq!(manual.temp_files(), 1);
+        control.stop();
+    };
+    let (outcome, ()) = tokio::join!(running, stop);
+    let outcome = outcome.unwrap();
+    assert!(!outcome.success);
+    assert_eq!(outcome.message, STOPPED_MESSAGE);
+    assert_eq!(manual.temp_files(), 0);
+    assert!(manual.proxy.take().0.is_empty());
+    // 停机后的刮削不再执行。
+    let nfo = manual.context.abs(path.unwrap()).with_extension("nfo");
+    std::fs::remove_file(&nfo).unwrap();
+    let outcome = chain.scrape_metadata(request).await.unwrap();
+    assert_eq!(outcome.message, STOPPED_MESSAGE);
+    assert!(!nfo.exists());
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn replay_chain_scenarios() {
     let document = contract();
     let proxy = MockProxy::start(document["materials"].as_object().unwrap().clone()).await;
-    let images: HashMap<String, Vec<u8>> = document["images"]
-        .as_object()
-        .unwrap()
-        .iter()
-        .map(|(name, data)| {
-            (
-                name.clone(),
-                STANDARD.decode(data.as_str().unwrap()).unwrap(),
-            )
-        })
-        .collect();
+    let images = tree::images(&document);
     let material_hashes: HashSet<String> = images
         .values()
-        .map(|bytes| hex(&Sha256::digest(bytes)))
+        .map(|bytes| tree::hex(&Sha256::digest(bytes)))
         .collect();
     proxy.set_images(images);
     proxy.record_extra_headers(&["referer"]);
@@ -638,7 +755,7 @@ async fn replay_chain_scenarios() {
     for scenario in scenarios {
         let name = scenario["name"].as_str().unwrap();
         let context = build_scenario(&document, scenario, &proxy, &base.join(name));
-        context.build_tree(scenario["tree"].as_object().unwrap());
+        tree::build_tree(&context.root, scenario["tree"].as_object().unwrap());
         proxy.configure(scenario["routes"].as_array().unwrap(), None);
         let mut results = Vec::new();
         for (index, call) in scenario["calls"].as_array().unwrap().iter().enumerate() {
@@ -666,8 +783,8 @@ async fn replay_chain_scenarios() {
         );
         compare_records(scenario, &context, &mut problems);
         let expected_tree = scenario["final_tree"].as_array().unwrap();
-        let mut tree = context.tree();
-        normalize_tree(expected_tree, &mut tree, &material_hashes);
+        let mut tree = tree::tree(&context.root);
+        tree::normalize_tree(expected_tree, &mut tree, &material_hashes);
         diff(
             "final_tree",
             &Value::from(expected_tree.clone()),

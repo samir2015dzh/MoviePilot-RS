@@ -1,5 +1,6 @@
 //! 图片下载（Python `_ScrapingHttpAdapter` + `ScrapingChain._download_image_to_temp` 的流式部分）与临时文件。
 
+use std::os::unix::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -56,7 +57,7 @@ impl ImageFetcher for HttpImageFetcher {
             if response.status().as_u16() != 200 {
                 return Ok(false);
             }
-            let mut file = create_file(dest).await.map_err(|err| err.to_string())?;
+            let mut file = create_file(dest).map_err(|err| err.to_string())?;
             while let Some(chunk) = response.chunk().await.map_err(|err| err.to_string())? {
                 if !chunk.is_empty() {
                     file.write_all(&chunk)
@@ -71,17 +72,63 @@ impl ImageFetcher for HttpImageFetcher {
 }
 
 /// 新建文件，权限 `0o666 & ~umask`（Python 建临时文件后 `chmod(0o666 & ~umask)`）。
-pub async fn create_file(path: &Path) -> std::io::Result<tokio::fs::File> {
-    let mut options = tokio::fs::OpenOptions::new();
+///
+/// 同步创建：调用方被中断时，文件要么已经归 [`TempFile`] 清理，要么还没有创建。
+pub fn create_file(path: &Path) -> std::io::Result<tokio::fs::File> {
+    let mut options = std::fs::OpenOptions::new();
     options.write(true).create_new(true).mode(0o666);
-    options.open(path).await
+    options.open(path).map(tokio::fs::File::from_std)
+}
+
+/// 临时文件，用完或中断时删除；文件可以还没有创建，也可以已被取走。
+#[derive(Debug)]
+pub struct TempFile(PathBuf);
+
+impl TempFile {
+    /// 在 `dir` 下选一个尚不存在的路径（`tmp<随机>` + 后缀，同 `NamedTemporaryFile`），不创建文件。
+    #[must_use]
+    pub fn reserve(dir: &Path, suffix: &str) -> Self {
+        Self(temp_path(dir, suffix))
+    }
+
+    /// 新建临时文件并写入内容。
+    pub async fn write(dir: &Path, suffix: &str, content: &[u8]) -> std::io::Result<Self> {
+        loop {
+            let path = temp_path(dir, suffix);
+            match create_file(&path) {
+                Ok(mut file) => {
+                    let temp = Self(path);
+                    file.write_all(content).await?;
+                    file.flush().await?;
+                    return Ok(temp);
+                }
+                Err(err) if err.kind() == std::io::ErrorKind::AlreadyExists => {}
+                Err(err) => return Err(err),
+            }
+        }
+    }
+
+    /// 文件路径。
+    #[must_use]
+    pub fn path(&self) -> &Path {
+        &self.0
+    }
+}
+
+impl Drop for TempFile {
+    /// `_cleanup_temp_file`：存在则删除，失败只记警告。
+    fn drop(&mut self) {
+        match std::fs::remove_file(&self.0) {
+            Ok(()) => {}
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => {}
+            Err(err) => tracing::warn!("临时文件清理失败：{} - {err}", self.0.display()),
+        }
+    }
 }
 
 static COUNTER: AtomicU64 = AtomicU64::new(0);
 
-/// 在 `dir` 下生成一个尚不存在的临时文件路径（`tmp<随机>` + 后缀，同 `NamedTemporaryFile`）。
-#[must_use]
-pub fn temp_path(dir: &Path, suffix: &str) -> PathBuf {
+fn temp_path(dir: &Path, suffix: &str) -> PathBuf {
     loop {
         let nanos = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
@@ -92,40 +139,5 @@ pub fn temp_path(dir: &Path, suffix: &str) -> PathBuf {
         if !path.exists() {
             return path;
         }
-    }
-}
-
-/// 新建临时文件并写入内容，返回路径。
-pub async fn write_temp(dir: &Path, suffix: &str, content: &[u8]) -> std::io::Result<PathBuf> {
-    loop {
-        let path = temp_path(dir, suffix);
-        match create_file(&path).await {
-            Ok(mut file) => {
-                let written = async {
-                    file.write_all(content).await?;
-                    file.flush().await
-                }
-                .await;
-                if let Err(err) = written {
-                    cleanup(Some(&path)).await;
-                    return Err(err);
-                }
-                return Ok(path);
-            }
-            Err(err) if err.kind() == std::io::ErrorKind::AlreadyExists => {}
-            Err(err) => return Err(err),
-        }
-    }
-}
-
-/// `_cleanup_temp_file`：存在则删除，失败只记警告。
-pub async fn cleanup(path: Option<&Path>) {
-    let Some(path) = path else {
-        return;
-    };
-    match tokio::fs::remove_file(path).await {
-        Ok(()) => {}
-        Err(err) if err.kind() == std::io::ErrorKind::NotFound => {}
-        Err(err) => tracing::warn!("临时文件清理失败：{} - {err}", path.display()),
     }
 }

@@ -51,6 +51,9 @@
 //! | `GET /media/source` | 令牌 | 内置媒体来源（按模块开关过滤） |
 //! | `/media/search`、`/media/{media_id}`、`/media/seasons`、`/media/groups/{tmdbid}`、`/media/group/seasons/{episode_group}` | 令牌 | 媒体、合集与人物搜索，媒体详情，季与剧集组（#77，见 [`routes::media`]），经 [`AppState::media_catalog`] |
 //! | `GET /media/mapping`、`POST /media/mapping/match`、`POST /media/status` | 用户 | TMDB 共享关系的查询与按需查找、批量入库与订阅状态（#77），共享关系经 [`AppState::media_mapping`] |
+//! | `GET /media/recognize`、`/media/recognize2`、`/media/recognize_file`、`/media/recognize_file2` | 令牌 / API 令牌（`*2`） | 按标题或文件路径识别（#90，见 [`routes::media_recognize`]），只解析路径文本，不访问磁盘 |
+//! | `POST /media/scrape/{storage}` | 管理 | 手动刮削（#90）：超级管理员之外只能刮削已配置的目录，停机经 [`AppState::scrape_control`] 中断 |
+//! | `GET /system/ruletest` | 令牌 | 用标题试跑过滤规则组（#90，见 [`routes::rule_test`]） |
 //! | `GET /media/category`、`/media/category/config`、`/media/classification/*` | 见下文 | 二级分类（#43） |
 //! | `GET /storage/catalog`、`/storage/options`、`/storage/directories` | 用户 / 用户 / 管理 | 存储类型目录、实例选项与目录配置 |
 //! | `POST /storage/instances`、`/storage/manage` | 超管 | 原子保存实例名称与顺序；本地存储的保存/重置配置、整理方式与容量 |
@@ -330,6 +333,8 @@ pub struct AppState {
     media_mapping: PortSlot<dyn mp_recognize::MediaMappingPort>,
     /// TMDB 关系的按需查找
     media_mapping_lookup: PortSlot<mp_recognize::mapping::lookup::MediaMappingLookup>,
+    /// 刮削的目录占用与停机状态
+    scrape_control: mp_scrape::ScrapeControl,
     /// 资源搜索的可替换依赖与跨请求状态
     search: Arc<OnceLock<search::SearchRuntime>>,
     /// 消息服务与各业务的通知端口（#87）
@@ -376,6 +381,7 @@ impl AppState {
             media_catalog: PortSlot::empty(),
             media_mapping: PortSlot::empty(),
             media_mapping_lookup: PortSlot::empty(),
+            scrape_control: mp_scrape::ScrapeControl::default(),
             search: Arc::new(OnceLock::new()),
             messenger: Arc::new(OnceLock::new()),
             operations: Arc::new(OnceLock::new()),
@@ -496,6 +502,12 @@ impl AppState {
                 ))
             })
             .clone()
+    }
+
+    /// 全部刮削共用的目录占用与停机状态；停机时调用 [`mp_scrape::ScrapeControl::stop`]。
+    #[must_use]
+    pub fn scrape_control(&self) -> &mp_scrape::ScrapeControl {
+        &self.scrape_control
     }
 
     /// 注入分类运行时（只生效一次）；正式服务注入启动时组合、带跨来源补充的实例。

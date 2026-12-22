@@ -5,13 +5,13 @@ use std::sync::{Arc, PoisonError, RwLock};
 use mp_config::Settings;
 use mp_media::douban::DoubanModule;
 use mp_media::fanart::FanartClient;
-use mp_meta::MediaType;
+use mp_meta::{MediaType, ParseOptions};
 use mp_recognize::mapping::lookup::MediaMappingLookup;
 use mp_recognize::{
     ChainFlavor, IdentityConverter, MediaInfo, MediaMappingPort, PersonGroup, RecognitionChain,
     RecognizeRequest, SearchSources,
 };
-use mp_scrape::{MetadataModules, ScrapeSettings, TmdbApiSource, TmdbScraper};
+use mp_scrape::{MetadataModules, ScrapeRecognizer, ScrapeSettings, TmdbApiSource, TmdbScraper};
 use mp_subscribe::lookup::{IdentityProjector, ProjectedIdentity};
 use mp_subscribe::model::SubscriptionIdentity;
 use serde_json::{Map, Value};
@@ -60,6 +60,22 @@ pub trait MediaCatalog: Send + Sync + std::fmt::Debug {
 
     /// `MediaChain.async_obtain_images`：补全图片。
     fn obtain_images<'a>(&'a self, media: &'a mut MediaInfo) -> BoxFuture<'a, ()>;
+
+    /// 刮削用的数据源，与识别链同一份配置；默认不支持刮削。
+    fn scrape_sources(&self) -> Option<ScrapeSources> {
+        None
+    }
+}
+
+/// 刮削用的数据源。
+#[derive(Clone)]
+pub struct ScrapeSources {
+    /// 元数据与图片模块
+    pub modules: MetadataModules,
+    /// 单集识别
+    pub recognizer: Arc<dyn ScrapeRecognizer>,
+    /// 元数据解析选项
+    pub parse_options: Arc<ParseOptions>,
 }
 
 /// 基于识别链与刮削图片模块的实现。
@@ -166,6 +182,14 @@ impl MediaCatalog for ChainCatalog {
     fn obtain_images<'a>(&'a self, media: &'a mut MediaInfo) -> BoxFuture<'a, ()> {
         Box::pin(async move {
             self.images.obtain_images(&self.settings, media).await;
+        })
+    }
+
+    fn scrape_sources(&self) -> Option<ScrapeSources> {
+        Some(ScrapeSources {
+            modules: self.images.clone(),
+            recognizer: Arc::clone(&self.chain) as _,
+            parse_options: Arc::clone(self.chain.parse_options()),
         })
     }
 }

@@ -240,7 +240,7 @@ impl StorageView {
     }
 
     /// 模块是否处理该存储（只有本地存储）。
-    fn supports(&self, storage: Option<&str>) -> bool {
+    pub(crate) fn supports(&self, storage: Option<&str>) -> bool {
         storage
             .filter(|s| !s.is_empty())
             .is_some_and(|s| resolve_storage(&self.records, s).is_local())
@@ -297,19 +297,12 @@ fn expand_absolute(raw: &str) -> Result<Option<PathBuf>, ()> {
     Ok(expanded.starts_with('/').then(|| PathBuf::from(expanded)))
 }
 
-/// Python `_is_agent_storage_path_allowed`：目标（真实路径）是否位于已配置的下载或媒体库目录内。
-fn path_allowed(item: &FileItem, view: &StorageView) -> bool {
-    let (storage, raw) = split_agent_path(item.path_str(), storage_or_local(item));
-    let requested_storage = view.snapshot.get_id(&storage);
+/// 已配置的下载与媒体库目录（存储 ID 与路径）；配置无效时为 `None`。
+fn configured_roots(view: &StorageView) -> Option<Vec<(String, String)>> {
     let mut roots = Vec::new();
     if truthy(&view.directories) {
-        let Some(items) = view.directories.as_array() else {
-            return false;
-        };
-        for value in items {
-            let Ok(conf) = directory_conf(value) else {
-                return false;
-            };
+        for value in view.directories.as_array()? {
+            let conf = directory_conf(value).ok()?;
             for (path_key, storage_key) in [
                 ("download_path", "storage"),
                 ("library_path", "library_storage"),
@@ -330,6 +323,27 @@ fn path_allowed(item: &FileItem, view: &StorageView) -> bool {
             }
         }
     }
+    Some(roots)
+}
+
+/// 已配置的本地下载与媒体库目录的真实路径；配置无效时为空。
+pub(crate) fn local_roots(view: &StorageView) -> Vec<PathBuf> {
+    configured_roots(view)
+        .into_iter()
+        .flatten()
+        .filter(|(storage, _)| storage == LOCAL)
+        .filter_map(|(_, raw)| expand_absolute(&raw).ok().flatten())
+        .map(pathutil::realpath)
+        .collect()
+}
+
+/// Python `_is_agent_storage_path_allowed`：目标（真实路径）是否位于已配置的下载或媒体库目录内。
+fn path_allowed(item: &FileItem, view: &StorageView) -> bool {
+    let (storage, raw) = split_agent_path(item.path_str(), storage_or_local(item));
+    let requested_storage = view.snapshot.get_id(&storage);
+    let Some(roots) = configured_roots(view) else {
+        return false;
+    };
     if requested_storage == LOCAL {
         let Ok(requested) = expand_absolute(&raw) else {
             return false;
@@ -401,7 +415,7 @@ async fn resolve_verified(
 }
 
 /// Python `_ensure_manage_storage_item`。
-async fn ensure_manage_item(
+pub(crate) async fn ensure_manage_item(
     storage: &LocalStorage,
     view: &StorageView,
     item: &FileItem,

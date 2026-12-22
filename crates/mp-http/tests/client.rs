@@ -739,3 +739,16 @@ async fn proxied_https_falls_back_to_tls12_for_idempotent_methods() {
     tokio::time::sleep(Duration::from_millis(100)).await;
     assert_eq!(server.connections.load(Ordering::SeqCst), 1);
 }
+
+#[tokio::test]
+async fn transport_errors_do_not_carry_credentials() {
+    // 端口 1 没有服务，连接立即被拒绝。
+    let url = "http://someone:hunter2@127.0.0.1:1/3/movie?api_key=topsecret";
+    let err = HttpClient::new(options()).get(url).await.unwrap_err();
+    assert_eq!(err.kind(), ErrorKind::Connect, "{err:?}");
+    let text = format!("{err} {err:?}");
+    assert!(text.contains("127.0.0.1"), "{text}");
+    for secret in ["someone", "hunter2", "api_key", "topsecret"] {
+        assert!(!text.contains(secret), "{text}");
+    }
+}
