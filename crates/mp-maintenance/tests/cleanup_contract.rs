@@ -66,10 +66,16 @@ async fn left(pool: &PgPool, contract: &Value) -> Value {
     Value::Object(out)
 }
 
-/// 配置经 `CleanupPolicy::from_settings` 读取，负数与总开关走真实的规范化。
+/// 配置经 `CleanupPolicy::from_settings` 读取，负数与总开关走真实的规范化。读取配置会建立配置目录，用完删除。
 fn policy(enabled: bool, days: &Value) -> CleanupPolicy {
+    static SEQUENCE: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+    let config_dir = std::env::temp_dir().join(format!(
+        "mp94-cleanup-{}-{}",
+        std::process::id(),
+        SEQUENCE.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+    ));
     let mut vars = vec![
-        ("CONFIG_DIR".to_owned(), "/nonexistent/mp94".to_owned()),
+        ("CONFIG_DIR".to_owned(), config_dir.display().to_string()),
         ("MOVIEPILOT_SECRETS_DIR".to_owned(), "false".to_owned()),
         ("DATA_CLEANUP_ENABLE".to_owned(), enabled.to_string()),
     ];
@@ -79,6 +85,7 @@ fn policy(enabled: bool, days: &Value) -> CleanupPolicy {
     }
     let settings =
         mp_config::Settings::load_with(mp_config::Environment::new(vars), Vec::new()).unwrap();
+    let _ = std::fs::remove_dir_all(&config_dir);
     CleanupPolicy::from_settings(&settings)
 }
 
