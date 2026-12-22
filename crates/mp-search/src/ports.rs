@@ -1,4 +1,5 @@
-//! 搜索依赖的端口：站点、媒体识别、配置、进度，以及由后续工单实现的站点预算、活动记录和插件资源源。
+//! 搜索依赖的端口：站点、媒体识别、配置、进度、站点预算（由 `mp-subscribe-queue` 实现），以及由后续工单实现的
+//! 活动记录和插件资源源。
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -324,7 +325,7 @@ pub struct BudgetDeferral {
     pub wait_reason: Option<WaitReason>,
 }
 
-/// 订阅搜索的站点预算（工单 #75 实现）；普通搜索不带预算。
+/// 订阅搜索的站点预算（由 `mp-subscribe-queue` 实现）；普通搜索不带预算。
 pub trait SiteBudget: Send + Sync {
     /// 恢复搜索时仍待查询的站点；首次搜索为 `None`。
     fn pending_site_ids(&self) -> Option<Vec<i64>>;

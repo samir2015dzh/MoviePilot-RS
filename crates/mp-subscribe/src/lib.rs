@@ -12,8 +12,8 @@
 //! - [`outbox`]：订阅各主题的 Outbox 处理器；
 //! - [`meta`]：订阅元数据与媒体类型归一。
 //!
-//! 留给后续工单的端口：执行状态 [`view::ExecutionStatusSource`]（#75），身份投影
-//! [`lookup::IdentityProjector`]（#79）；订阅日志以 `tracing` 事件的 `subscribe_id`、`scene` 字段给出作用域，
+//! 执行状态的端口 [`view::ExecutionStatusSource`] 由 `mp-subscribe-queue` 实现（#75）。留给后续工单的端口：
+//! 身份投影 [`lookup::IdentityProjector`]（#79）；订阅日志以 `tracing` 事件的 `subscribe_id`、`scene` 字段给出作用域，
 //! 按订阅归集由 #78 接上。
 
 pub mod activity;

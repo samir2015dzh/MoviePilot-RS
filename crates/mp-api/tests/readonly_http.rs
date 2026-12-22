@@ -634,6 +634,7 @@ fn sample_path(spec: &RouteSpec) -> String {
         .replace("{subscribe_id}", "1")
         .replace("{subid}", "1")
         .replace("{media_id}", "100")
+        .replace("{batch_id}", "batch-1")
         .replace("{mtype}", "%E7%94%B5%E8%A7%86%E5%89%A7")
         .replace("{domain}", "example.org")
         .replace("{torrent_hash}", "0123456789abcdef0123456789abcdef")
@@ -708,6 +709,21 @@ async fn responses_match_openapi_and_guards_hold() {
              12, 'admin', '2026-01-01 00:00:00', '[1]', '{value}')"
         ))
         .await;
+    }
+    // 普通用户只能看到全部任务都属于自己订阅的批次；放一个 alice 的批次，两种用户都有非空结果。
+    for statement in [
+        "INSERT INTO subscribe (name, type, media_source, media_id, season, username, state) \
+         VALUES ('示例剧二', '电视剧', 'themoviedb', '101', 1, 'alice', 'R')",
+        "INSERT INTO subscriptionsearchbatch (batch_id, source, state, priority, total_count, \
+         finished_count, failed_count, cancelled_count, skipped_count, cancel_requested, created_at, \
+         updated_at) VALUES ('batch-1', 'manual', 'running', 100, 1, 0, 0, 0, 0, 0, \
+         '2026-01-01T00:00:00+00:00', '2026-01-01T00:00:00+00:00')",
+        "INSERT INTO subscriptionsearchtask (task_id, batch_id, subscription_id, source, priority, \
+         position, state, phase, attempt_count, cancel_requested, created_at, updated_at) \
+         SELECT 'task-1', 'batch-1', id, 'manual', 100, 0, 'running', 'searching', 1, 0, \
+         '2026-01-01T00:00:00+00:00', '2026-01-01T00:00:00+00:00' FROM subscribe WHERE media_id = '101'",
+    ] {
+        h.execute(statement).await;
     }
     let mut problems = Vec::new();
     for spec in mp_api::routes::specs() {
