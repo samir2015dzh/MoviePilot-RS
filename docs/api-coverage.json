@@ -6,14 +6,14 @@
   },
   "summary": {
     "total": 354,
-    "implemented": 244,
+    "implemented": 259,
     "by_prefix": {
       "/api/v1/auth": [
         2,
         2
       ],
       "/api/v1/authorization": [
-        0,
+        4,
         4
       ],
       "/api/v1/dashboard": [
@@ -89,7 +89,7 @@
         12
       ],
       "/api/v1/subscribe": [
-        27,
+        31,
         31
       ],
       "/api/v1/system": [
@@ -109,7 +109,7 @@
         17
       ],
       "/api/v1/user": [
-        4,
+        11,
         11
       ],
       "/api/v1/webhook": [
@@ -165,7 +165,10 @@
     "DELETE /api/v1/torrent/cache",
     "DELETE /api/v1/torrent/cache/{domain}/{torrent_hash}",
     "DELETE /api/v1/transfer/queue",
+    "DELETE /api/v1/user/id/{user_id}",
+    "DELETE /api/v1/user/name/{user_name}",
     "GET /api/v1/auth/providers",
+    "GET /api/v1/authorization/",
     "GET /api/v1/dashboard/cpu",
     "GET /api/v1/dashboard/cpu2",
     "GET /api/v1/dashboard/downloader",
@@ -264,6 +267,8 @@
     "GET /api/v1/subscribe/media/{media_id}",
     "GET /api/v1/subscribe/refresh",
     "GET /api/v1/subscribe/reset/{subid}",
+    "GET /api/v1/subscribe/search",
+    "GET /api/v1/subscribe/search/{subscribe_id}",
     "GET /api/v1/subscribe/user/{username}",
     "GET /api/v1/subscribe/{subscribe_id}",
     "GET /api/v1/subscribe/{subscription_id}/activity",
@@ -315,6 +320,8 @@
     "GET /health/ready",
     "PATCH /api/v1/download/{hashString}",
     "POST /api/v1/auth/exchange",
+    "POST /api/v1/authorization/",
+    "POST /api/v1/authorization/binding",
     "POST /api/v1/download/",
     "POST /api/v1/download/add",
     "POST /api/v1/download/{hashString}/classify-source",
@@ -365,6 +372,8 @@
     "POST /api/v1/subscribe/check",
     "POST /api/v1/subscribe/refresh",
     "POST /api/v1/subscribe/reset/{subid}",
+    "POST /api/v1/subscribe/search",
+    "POST /api/v1/subscribe/search/{subscribe_id}",
     "POST /api/v1/subscribe/seerr",
     "POST /api/v1/system/env",
     "POST /api/v1/system/identifiers",
@@ -383,9 +392,13 @@
     "POST /api/v1/transfer/manual/target-path",
     "POST /api/v1/transfer/tasks/{task_id}/manual-review",
     "POST /api/v1/transfer/tasks/{task_id}/manual-review/discard",
+    "POST /api/v1/user/",
+    "POST /api/v1/user/avatar/{user_id}",
+    "POST /api/v1/user/config/{key}",
     "POST /cookiecloud/",
     "POST /cookiecloud/get/{uuid}",
     "POST /cookiecloud/update",
+    "PUT /api/v1/authorization/{member_id}",
     "PUT /api/v1/media/classification/policy",
     "PUT /api/v1/rule/custom/reorder",
     "PUT /api/v1/rule/custom/{rule_id}",
@@ -394,6 +407,8 @@
     "PUT /api/v1/site/",
     "PUT /api/v1/subscribe/",
     "PUT /api/v1/subscribe/execution/batches/{batch_id}/cancel",
-    "PUT /api/v1/subscribe/status/{subid}"
+    "PUT /api/v1/subscribe/status/{subid}",
+    "PUT /api/v1/user/",
+    "PUT /api/v1/user/current"
   ]
 }

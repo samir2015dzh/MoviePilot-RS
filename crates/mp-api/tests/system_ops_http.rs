@@ -33,6 +33,7 @@ use mp_api::operations::{
 use mp_api::subscriptions::{LogStreamTiming, SubscriptionRuntime};
 use mp_api::{AppState, Health, messaging};
 use mp_auth::service::AuthService;
+use mp_auth::store::UserRecord;
 use mp_auth::token::{Purpose, TokenClaims, create_access_token, unix_now};
 use mp_config::{Environment, PyValue, Settings};
 use mp_message::{MessageDeps, MessageService};
@@ -296,16 +297,28 @@ impl Harness {
         let _ = std::fs::remove_file(self.sandbox.0.join("config/secret.log"));
     }
 
-    fn token(&self, user: &str, purpose: Purpose, expires: Option<i64>) -> String {
-        let id = match user {
-            "admin" => 1,
-            "user" => 2,
-            _ => 3,
+    /// 与登记的账号一致的签发参数，含凭据指纹。
+    fn claims(&self, user: &str) -> TokenClaims {
+        let record = UserRecord {
+            id: match user {
+                "admin" => 1,
+                "user" => 2,
+                _ => 3,
+            },
+            name: user.to_owned(),
+            hashed_password: Some(String::new()),
+            is_superuser: user == "admin",
+            notification_identity: user.to_owned(),
+            ..UserRecord::default()
         };
+        self.service.token_claims(&record, 1)
+    }
+
+    fn token(&self, user: &str, purpose: Purpose, expires: Option<i64>) -> String {
         let claims = TokenClaims {
             purpose,
             expires_delta: expires,
-            ..TokenClaims::new(id, user, user == "admin", 1)
+            ..self.claims(user)
         };
         create_access_token(&self.service.token_config(), &claims, unix_now()).unwrap()
     }
@@ -1043,7 +1056,7 @@ async fn logs_require_a_superuser_resource_token() {
         let claims = TokenClaims {
             purpose: Purpose::Resource,
             expires_delta: Some(1),
-            ..TokenClaims::new(1, "admin", true, 1)
+            ..h.claims("admin")
         };
         create_access_token(&h.service.token_config(), &claims, unix_now() - 60.0).unwrap()
     };
@@ -1051,7 +1064,8 @@ async fn logs_require_a_superuser_resource_token() {
     let forged = {
         let claims = TokenClaims {
             purpose: Purpose::Resource,
-            ..TokenClaims::new(2, "user", true, 1)
+            super_user: Some(true),
+            ..h.claims("user")
         };
         create_access_token(&h.service.token_config(), &claims, unix_now()).unwrap()
     };
