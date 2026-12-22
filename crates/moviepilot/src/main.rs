@@ -326,6 +326,9 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     // 媒体服务器（#76）：连接各 Emby 实例，配置变更时重载。
     let mediaserver = mp_api::mediaserver::assemble(&auth).await?;
     state.set_mediaserver(mediaserver.clone());
+    // 图片缓存（#91）：启动时在后台清理过期文件。
+    let (images, days) = (state.images(&auth), auth.settings().global_image_cache_days);
+    tokio::task::spawn_blocking(move || images.remove_expired(days));
     // 站点资源服务（#63）：闭源资源包辅助进程、用户认证与资源包更新。
     let resources = site_resources::assemble(&db, &settings_handle, &resources_cell).await;
     if let Some(resources) = &resources {

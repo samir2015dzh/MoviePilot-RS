@@ -509,6 +509,7 @@ dependencies = [
  "cookie",
  "document-features",
  "idna",
+ "indexmap",
  "log",
  "time",
  "url",
@@ -1889,6 +1890,7 @@ dependencies = [
  "mp-fsworker",
  "mp-history",
  "mp-http",
+ "mp-image",
  "mp-library",
  "mp-log",
  "mp-media",
@@ -2161,6 +2163,31 @@ dependencies = [
 ]
 
 [[package]]
+name = "mp-image"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "base64 0.22.1",
+ "cookie_store",
+ "flate2",
+ "getrandom 0.4.4",
+ "hex",
+ "hmac",
+ "md-5",
+ "mp-config",
+ "mp-downloader",
+ "mp-http",
+ "mp-torrent",
+ "regex",
+ "rustix",
+ "serde_json",
+ "sha2 0.11.3",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
 name = "mp-indexer"
 version = "0.1.0"
 dependencies = [
@@ -2182,7 +2209,6 @@ version = "0.1.0"
 dependencies = [
  "axum",
  "hex",
- "hmac",
  "indexmap",
  "jiff",
  "mp-config",
@@ -2191,6 +2217,7 @@ dependencies = [
  "mp-downloader",
  "mp-fsworker",
  "mp-http",
+ "mp-image",
  "mp-mediaserver",
  "mp-meta",
  "mp-naming",
@@ -2331,6 +2358,7 @@ dependencies = [
  "md-5",
  "mp-core",
  "mp-http",
+ "mp-image",
  "regex",
  "roxmltree",
  "serde",

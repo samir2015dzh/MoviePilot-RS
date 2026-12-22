@@ -12,7 +12,7 @@ use reqwest::{Method, StatusCode, Url};
 use crate::cookies::{Cookies, cookie_header};
 use crate::error::HttpError;
 use crate::response::Response;
-use crate::transport::{self, MAX_REDIRECTS, TransportKey, Verify};
+use crate::transport::{self, MAX_REDIRECTS, Pin, TransportKey, Verify};
 
 /// 默认超时（连接与每次读取各自的上限，Python `timeout or 20`）。
 pub const DEFAULT_TIMEOUT: Duration = Duration::from_secs(20);
@@ -55,6 +55,8 @@ pub struct ClientOptions {
     pub trust_env: bool,
     /// 会话模式：服务端设置的 Cookie 跨请求保留（`requests.Session`）；默认每次请求独立
     pub persist_cookies: bool,
+    /// 只连接到给定地址（见 [`Pin`]）。设置后不用代理、不读环境代理、不跟随重定向，请求其他主机报错
+    pub pin: Option<Pin>,
 }
 
 impl Default for ClientOptions {
@@ -74,6 +76,7 @@ impl Default for ClientOptions {
             http2: true,
             trust_env: true,
             persist_cookies: false,
+            pin: None,
         }
     }
 }
@@ -197,6 +200,7 @@ pub struct HttpClient {
     follow_redirects: bool,
     http2: bool,
     trust_env: bool,
+    pin: Option<Pin>,
 }
 
 struct Prepared {
@@ -228,6 +232,7 @@ impl HttpClient {
             .connect_timeout
             .filter(|t| !t.is_zero())
             .unwrap_or(timeout);
+        let pinned = options.pin.is_some();
         Self {
             headers: RwLock::new(headers),
             cookies: Mutex::new(options.cookies.unwrap_or_default()),
@@ -236,13 +241,15 @@ impl HttpClient {
                 .then(|| Mutex::new(CookieStore::default())),
             proxy: options
                 .proxy
+                .filter(|_| !pinned)
                 .and_then(|p| convert_proxies(ProxyInput::Url(&p))),
             timeout,
             connect_timeout,
             verify: options.verify,
             follow_redirects: options.follow_redirects,
             http2: options.http2,
-            trust_env: options.trust_env,
+            trust_env: options.trust_env && !pinned,
+            pin: options.pin,
         }
     }
 
@@ -435,6 +442,11 @@ impl HttpClient {
                 parsed.scheme()
             )));
         }
+        if let Some(pin) = &self.pin
+            && parsed.host_str() != Some(pin.host.as_str())
+        {
+            return Err(HttpError::InvalidUrl("主机与固定的地址不对应".to_owned()));
+        }
         if !options.params.is_empty() {
             parsed.query_pairs_mut().extend_pairs(&options.params);
         }
@@ -470,7 +482,8 @@ impl HttpClient {
             headers,
             cookies,
             body: options.body,
-            follow: options.follow_redirects.unwrap_or(self.follow_redirects),
+            // 重定向目标可能是别的主机，不在检查过的地址范围内，由调用方逐跳处理。
+            follow: self.pin.is_none() && options.follow_redirects.unwrap_or(self.follow_redirects),
             timeout: options.timeout.filter(|t| !t.is_zero()),
             idempotent,
         })
@@ -491,6 +504,7 @@ impl HttpClient {
             tls12_only,
             timeout: self.timeout,
             connect_timeout: self.connect_timeout,
+            pin: self.pin.clone(),
         })?;
         match self.attempt(&client, request, stream).await {
             // 复用了对端刚关闭的长连接时请求通常没有到达服务端，幂等方法重放一次。

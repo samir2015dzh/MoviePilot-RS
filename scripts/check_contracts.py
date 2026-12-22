@@ -771,6 +771,33 @@ def _check_download_batch() -> list[str]:
     return errors
 
 
+def _check_image() -> list[str]:
+    """image/：三份产物存在，meta.items 与用例数一致，3 个接口都有请求，应答引用的图片都在样本里。"""
+    base = ROOT / "image"
+    errors: list[str] = []
+    items = {"units.json": lambda d: sum(len(v) for k, v in d.items() if k not in ("meta", "secret", "dns")),
+             "formats.json": lambda d: sum(1 + len(s.get("variants") or []) for s in d.get("samples") or []),
+             "api.json": lambda d: sum(len(s.get("replies") or []) for s in d.get("scenarios") or [])}
+    for name, count in items.items():
+        path = base / name
+        if not path.is_file():
+            errors.append(f"缺少 contracts/image/{name}")
+            continue
+        document = json.loads(path.read_text(encoding="utf-8"))
+        if not count(document) or document.get("meta", {}).get("items") != count(document):
+            errors.append(f"image/{name} 的 meta.items 与用例数不符")
+        if name == "api.json":
+            scenarios = document.get("scenarios") or []
+            paths = {r["request"]["path"].rsplit("/", 1)[0 if "/img/" in r["request"]["path"] else -1]
+                     for s in scenarios for r in s.get("replies") or []}
+            if len(paths) != 3:
+                errors.append(f"image/api.json 应覆盖 3 个接口，实际 {len(paths)}")
+            bodies = {r["body"] for s in scenarios for q in s["remote"].values() for r in q if r and r.get("body")}
+            if missing := bodies - set(document.get("samples") or {}):
+                errors.append(f"image/api.json 缺少样本 {sorted(missing)}")
+    return errors
+
+
 def _check_mediaserver() -> list[str]:
     """mediaserver/：四份产物存在，meta.items 与用例数一致，同步与接口场景都有录制，8 个接口都有请求。"""
     base = ROOT / "mediaserver"
@@ -1774,6 +1801,7 @@ def main() -> int:
     errors.extend(_check_download_batch())
     errors.extend(_check_download_transfer())
     errors.extend(_check_mediaserver())
+    errors.extend(_check_image())
     errors.extend(_check_config_write())
     errors.extend(_check_subscribe())
     errors.extend(_check_subscribe_create())
