@@ -189,6 +189,16 @@ DECISIONS = [
 # ---------------------------------------------------------------------------
 # 样例：图片
 # ---------------------------------------------------------------------------
+def without_times(content: bytes) -> bytes:
+    """清零动图 AVIF 里的创建与修改时间，重复导出结果相同。"""
+    out = bytearray(content)
+    for kind in (b"mvhd", b"tkhd", b"mdhd"):
+        start = out.index(kind) + 4
+        size = 16 if out[start] == 1 else 8
+        out[start + 4:start + 4 + size] = bytes(size)
+    return bytes(out)
+
+
 def make_samples() -> dict[str, bytes]:
     from PIL import Image, PngImagePlugin  # noqa: PLC0415
 
@@ -220,7 +230,7 @@ def make_samples() -> dict[str, bytes]:
         "webp-animated": save(rgb, "WEBP", **animated), "webp-icc": save(rgb, "WEBP", icc_profile=b"synthetic-profile"),
         "bmp": save(rgb, "BMP"), "bmp-palette": save(palette, "BMP"), "bmp-one": save(one, "BMP"), "bmp-rgba": save(rgba, "BMP"),
         "ico-png": save(rgba, "ICO", sizes=[(16, 16), (8, 8)]), "ico-bmp": save(rgba, "ICO", sizes=[(16, 16), (8, 8)], bitmap_format="bmp"),
-        "avif": save(rgb, "AVIF"), "avif-alpha": save(rgba, "AVIF"), "avif-animated": save(rgb, "AVIF", **animated),
+        "avif": save(rgb, "AVIF"), "avif-alpha": save(rgba, "AVIF"), "avif-animated": without_times(save(rgb, "AVIF", **animated)),
         "tiff": save(small, "TIFF"), "ppm": save(small, "PPM"), "tga": save(small, "TGA"), "pcx": save(small, "PCX"), "jp2": save(small, "JPEG2000"),
         "sgi": save(small, "SGI"), "dds": save(small, "DDS"), "im": save(small, "IM"), "xbm": save(one, "XBM"),
         "svg": b'<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>',
