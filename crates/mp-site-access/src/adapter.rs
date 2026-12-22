@@ -222,6 +222,12 @@ impl Default for AdapterRegistry {
         Self::empty()
             .with("HDWing", Arc::new(HdWingAdapter))
             .with("Haidan", Arc::new(spider::haidan::Haidan))
+            .with("TNodeSpider", Arc::new(spider::tnode::TNode::default()))
+            .with("TorrentLeech", Arc::new(spider::torrentleech::TorrentLeech))
+            .with("RousiPro", Arc::new(spider::rousi::Rousi))
+            .with("SunnyPT", Arc::new(spider::sunnypt::SunnyPt::default()))
+            .with("Yema", Arc::new(spider::yema::Yema))
+            .with("Piggo", Arc::new(spider::piggo::Piggo::default()))
     }
 }
 

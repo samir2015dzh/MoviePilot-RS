@@ -5,4 +5,11 @@
 //! `scripts/site_api_cases/<名称>.py` 的用例从 Python 版导出。
 
 pub(crate) mod common;
+mod fields;
 pub mod haidan;
+pub mod piggo;
+pub mod rousi;
+pub mod sunnypt;
+pub mod tnode;
+pub mod torrentleech;
+pub mod yema;
