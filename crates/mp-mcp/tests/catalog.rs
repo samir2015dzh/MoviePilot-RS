@@ -1,0 +1,96 @@
+//! 操作目录：去掉、隐藏与由别的工单提供的名单，开放的操作都有对应接口。
+
+use std::collections::HashSet;
+
+use mp_mcp::catalog::{self, HIDDEN_UNTIL_PLUGINS, PROVIDED_ELSEWHERE, REMOVED, Tier};
+use mp_mcp::{arguments, schema};
+use serde_json::{Value, json};
+
+/// 目录里的路径变量名与路由定义不完全相同，只比较位置。
+fn template(path: &str) -> String {
+    let mut out = String::new();
+    let mut inside = false;
+    for char in path.chars() {
+        inside = inside && char != '}';
+        if !inside {
+            out.push(char);
+        }
+        inside = inside || char == '{';
+    }
+    out
+}
+
+fn implemented() -> HashSet<String> {
+    let coverage: Value =
+        serde_json::from_str(include_str!("../../../docs/api-coverage.json")).unwrap();
+    let list = coverage["implemented"].as_array().unwrap();
+    list.iter()
+        .map(|route| template(route.as_str().unwrap()))
+        .collect()
+}
+
+#[test]
+fn listed_names_exist_and_do_not_overlap() {
+    let contract: Value =
+        serde_json::from_str(include_str!("../../../contracts/mcp/catalog.json")).unwrap();
+    let all: HashSet<&str> = contract["operations"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|operation| operation["operation_id"].as_str().unwrap())
+        .collect();
+    let mut seen = HashSet::new();
+    for name in REMOVED
+        .iter()
+        .chain(&HIDDEN_UNTIL_PLUGINS)
+        .chain(&PROVIDED_ELSEWHERE)
+    {
+        assert!(all.contains(name), "{name} 不在 Python 的目录里");
+        assert!(seen.insert(*name), "{name} 重复");
+    }
+    assert_eq!(all.len(), 184);
+    assert_eq!(
+        catalog::operations().len(),
+        all.len() - REMOVED.len() - HIDDEN_UNTIL_PLUGINS.len()
+    );
+}
+
+#[test]
+fn every_open_operation_has_a_route() {
+    let implemented = implemented();
+    for operation in catalog::operations() {
+        let route = template(&format!("{} {}", operation.method, operation.path));
+        assert!(
+            implemented.contains(&route) || PROVIDED_ELSEWHERE.contains(&operation.id.as_str()),
+            "{} 没有对应接口：{route}",
+            operation.id
+        );
+    }
+}
+
+#[test]
+fn closed_operations_are_neither_listed_nor_callable() {
+    for name in REMOVED.iter().chain(&HIDDEN_UNTIL_PLUGINS) {
+        assert!(catalog::find(name).is_none(), "{name}");
+        assert_eq!(
+            arguments::input_contract(name),
+            json!({"operation_id": name, "available": false})
+        );
+        for tier in Tier::ALL {
+            let schema = schema::for_tier(tier, |_| true).unwrap().to_string();
+            assert!(!schema.contains(&format!("\"{name}\"")), "{name}");
+        }
+    }
+}
+
+#[test]
+fn schemas_follow_the_visible_operations() {
+    let schema = schema::for_tier(Tier::Write, |id| id == "scheduler.run").unwrap();
+    assert_eq!(
+        schema["properties"]["operation_id"]["enum"],
+        json!(["scheduler.run"])
+    );
+    assert_eq!(schema["oneOf"].as_array().unwrap().len(), 1);
+    // 一个可见操作都没有时不提供这个工具。
+    assert!(schema::for_tier(Tier::Write, |_| false).is_none());
+}

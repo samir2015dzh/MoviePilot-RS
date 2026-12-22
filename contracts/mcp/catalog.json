@@ -1,0 +1,6161 @@
+{
+ "meta": {
+  "generator": "scripts/export_mcp_contract.py",
+  "git": {
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {
+   "pydantic": "2.13.4",
+   "fastapi": "0.141.1",
+   "sqlalchemy": "2.0.52"
+  },
+  "hostname": "contract-host",
+  "operations": 184,
+  "tools": 9,
+  "actions": 45
+ },
+ "operations": [
+  {
+   "operation_id": "media.search",
+   "method": "GET",
+   "path": "/api/v1/media/search",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "public"
+  },
+  {
+   "operation_id": "media.person.search",
+   "method": "GET",
+   "path": "/api/v1/media/search",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "public"
+  },
+  {
+   "operation_id": "media.person.credits",
+   "method": "GET",
+   "path": "/api/v1/{source}/person/credits/{person_id}",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "public"
+  },
+  {
+   "operation_id": "media.recognize",
+   "method": "GET",
+   "path": "/api/v1/media/recognize",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "media.scrape",
+   "method": "POST",
+   "path": "/api/v1/media/scrape/{storage}",
+   "tier": "write",
+   "effect": "external_side_effect",
+   "recovery": "none",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "media.episode_schedule",
+   "method": "GET",
+   "path": "/api/v1/tmdb/{tmdbid}/{season}",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "public"
+  },
+  {
+   "operation_id": "media.detail",
+   "method": "GET",
+   "path": "/api/v1/media/{media_id}",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "public"
+  },
+  {
+   "operation_id": "subscription.add",
+   "method": "POST",
+   "path": "/api/v1/subscribe/",
+   "tier": "write",
+   "effect": "reversible_write",
+   "recovery": "idempotent",
+   "confirmation": "required",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "subscription.update",
+   "method": "PUT",
+   "path": "/api/v1/subscribe/",
+   "tier": "write",
+   "effect": "reversible_write",
+   "recovery": "idempotent",
+   "confirmation": "required",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "subscription.search",
+   "method": "POST",
+   "path": "/api/v1/subscribe/search/{subscribe_id}",
+   "tier": "write",
+   "effect": "external_side_effect",
+   "recovery": "idempotent",
+   "confirmation": "required",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "subscription.list",
+   "method": "GET",
+   "path": "/api/v1/subscribe/",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "subscription.history",
+   "method": "GET",
+   "path": "/api/v1/subscribe/history/{mtype}",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "subscription.delete",
+   "method": "DELETE",
+   "path": "/api/v1/subscribe/{subscribe_id}",
+   "tier": "dangerous",
+   "effect": "destructive_write",
+   "recovery": "recoverable_delete",
+   "confirmation": "required",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "download.add",
+   "method": "POST",
+   "path": "/api/v1/download/add",
+   "tier": "write",
+   "effect": "external_side_effect",
+   "recovery": "idempotent",
+   "confirmation": "required",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "download.tasks.active",
+   "method": "GET",
+   "path": "/api/v1/download/",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "download.clients",
+   "method": "GET",
+   "path": "/api/v1/download/clients",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "download.paths",
+   "method": "GET",
+   "path": "/api/v1/download/paths",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "download.history.list",
+   "method": "GET",
+   "path": "/api/v1/history/download",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "download.history.delete",
+   "method": "DELETE",
+   "path": "/api/v1/history/download",
+   "tier": "dangerous",
+   "effect": "destructive_write",
+   "recovery": "recoverable_delete",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "transfer.history.delete",
+   "method": "DELETE",
+   "path": "/api/v1/history/transfer",
+   "tier": "dangerous",
+   "effect": "destructive_write",
+   "recovery": "recoverable_delete",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "site.update",
+   "method": "PUT",
+   "path": "/api/v1/site/",
+   "tier": "write",
+   "effect": "reversible_write",
+   "recovery": "idempotent",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "site.list",
+   "method": "GET",
+   "path": "/api/v1/site/agent",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "site.userdata",
+   "method": "GET",
+   "path": "/api/v1/site/userdata/{site_id}",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "private",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "site.test",
+   "method": "GET",
+   "path": "/api/v1/site/test/{site_id}",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "site.cookie.update",
+   "method": "POST",
+   "path": "/api/v1/site/cookie/{site_id}",
+   "tier": "write",
+   "effect": "reversible_write",
+   "recovery": "idempotent",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "private",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "library.exists",
+   "method": "GET",
+   "path": "/api/v1/mediaserver/exists",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "library.latest",
+   "method": "GET",
+   "path": "/api/v1/mediaserver/latest",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "storage.settings",
+   "method": "GET",
+   "path": "/api/v1/storage/directories",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "storage.list",
+   "method": "POST",
+   "path": "/api/v1/storage/agent/list",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "private",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "transfer.history",
+   "method": "GET",
+   "path": "/api/v1/history/transfer",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "private",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "transfer.history.register",
+   "method": "POST",
+   "path": "/api/v1/history/transfer",
+   "tier": "write",
+   "effect": "reversible_write",
+   "recovery": "idempotent",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "private",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "transfer.file",
+   "method": "POST",
+   "path": "/api/v1/transfer/manual",
+   "tier": "write",
+   "effect": "external_side_effect",
+   "recovery": "reconcile",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "scheduler.list",
+   "method": "GET",
+   "path": "/api/v1/dashboard/schedule",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "scheduler.run",
+   "method": "GET",
+   "path": "/api/v1/system/runscheduler",
+   "tier": "write",
+   "effect": "external_side_effect",
+   "recovery": "reconcile",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "plugin.installed",
+   "method": "GET",
+   "path": "/api/v1/plugin/",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "plugin.market",
+   "method": "GET",
+   "path": "/api/v1/plugin/",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "plugin.capabilities",
+   "method": "GET",
+   "path": "/api/v1/plugin/runtime/capabilities",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "plugin.config.get",
+   "method": "GET",
+   "path": "/api/v1/plugin/form/{plugin_id}",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "private",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "plugin.config.update",
+   "method": "PUT",
+   "path": "/api/v1/plugin/{plugin_id}",
+   "tier": "write",
+   "effect": "reversible_write",
+   "recovery": "idempotent",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "private",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "plugin.source.options",
+   "method": "GET",
+   "path": "/api/v1/plugin/source/{plugin_id}",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "plugin.source.install",
+   "method": "POST",
+   "path": "/api/v1/plugin/source/{plugin_id}/install",
+   "tier": "dangerous",
+   "effect": "external_side_effect",
+   "recovery": "reconcile",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "plugin.source.change",
+   "method": "POST",
+   "path": "/api/v1/plugin/source/{plugin_id}",
+   "tier": "dangerous",
+   "effect": "external_side_effect",
+   "recovery": "reconcile",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "plugin.reload",
+   "method": "POST",
+   "path": "/api/v1/plugin/reload/{plugin_id}",
+   "tier": "write",
+   "effect": "external_side_effect",
+   "recovery": "reconcile",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "plugin.install",
+   "method": "GET",
+   "path": "/api/v1/plugin/install/{plugin_id}",
+   "tier": "dangerous",
+   "effect": "external_side_effect",
+   "recovery": "reconcile",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "plugin.uninstall",
+   "method": "DELETE",
+   "path": "/api/v1/plugin/{plugin_id}",
+   "tier": "dangerous",
+   "effect": "destructive_write",
+   "recovery": "recoverable_delete",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "slash.list",
+   "method": "GET",
+   "path": "/api/v1/message/commands",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "config.identifiers.get",
+   "method": "GET",
+   "path": "/api/v1/system/identifiers",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "config.identifiers.update",
+   "method": "POST",
+   "path": "/api/v1/system/identifiers",
+   "tier": "write",
+   "effect": "reversible_write",
+   "recovery": "idempotent",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "search.torrents",
+   "method": "GET",
+   "path": "/api/v1/search/media/{media_id}",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "search.results",
+   "method": "GET",
+   "path": "/api/v1/search/last/context",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "filter.builtin",
+   "method": "GET",
+   "path": "/api/v1/rule/builtin",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "filter.custom",
+   "method": "GET",
+   "path": "/api/v1/rule/custom",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "filter.groups",
+   "method": "GET",
+   "path": "/api/v1/rule/groups",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "filter.custom.add",
+   "method": "POST",
+   "path": "/api/v1/rule/custom",
+   "tier": "write",
+   "effect": "reversible_write",
+   "recovery": "transaction",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "filter.custom.update",
+   "method": "PUT",
+   "path": "/api/v1/rule/custom/{rule_id}",
+   "tier": "write",
+   "effect": "reversible_write",
+   "recovery": "transaction",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "filter.custom.delete",
+   "method": "DELETE",
+   "path": "/api/v1/rule/custom/{rule_id}",
+   "tier": "dangerous",
+   "effect": "destructive_write",
+   "recovery": "transaction",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "filter.group.add",
+   "method": "POST",
+   "path": "/api/v1/rule/groups",
+   "tier": "write",
+   "effect": "reversible_write",
+   "recovery": "transaction",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "filter.group.update",
+   "method": "PUT",
+   "path": "/api/v1/rule/groups/{name}",
+   "tier": "write",
+   "effect": "reversible_write",
+   "recovery": "transaction",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "filter.group.delete",
+   "method": "DELETE",
+   "path": "/api/v1/rule/groups/{name}",
+   "tier": "dangerous",
+   "effect": "destructive_write",
+   "recovery": "transaction",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "plugin.data",
+   "method": "GET",
+   "path": "/api/v1/plugin/runtime/{plugin_id}/data",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "private",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "config.system.list",
+   "method": "GET",
+   "path": "/api/v1/system/settings/catalog",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "private",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "config.system.describe",
+   "method": "GET",
+   "path": "/api/v1/system/settings/describe/{setting_key}",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "private",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "config.system.get",
+   "method": "GET",
+   "path": "/api/v1/system/settings",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "private",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "config.system.update",
+   "method": "POST",
+   "path": "/api/v1/system/settings",
+   "tier": "write",
+   "effect": "reversible_write",
+   "recovery": "transaction",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "private",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "slash.run",
+   "method": "POST",
+   "path": "/api/v1/message/commands/run",
+   "tier": "write",
+   "effect": "external_side_effect",
+   "recovery": "reconcile",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "system.versions",
+   "method": "GET",
+   "path": "/api/v1/system/versions",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "system.doctor",
+   "method": "GET",
+   "path": "/api/v1/system/doctor",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "private",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "system.log.read",
+   "method": "GET",
+   "path": "/api/v1/system/logs/read",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "private",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "system.update.status",
+   "method": "GET",
+   "path": "/api/v1/system/update/status",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "system.update.check",
+   "method": "POST",
+   "path": "/api/v1/system/update/check",
+   "tier": "write",
+   "effect": "external_side_effect",
+   "recovery": "idempotent",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "system.update.download",
+   "method": "POST",
+   "path": "/api/v1/system/update/download",
+   "tier": "write",
+   "effect": "external_side_effect",
+   "recovery": "reconcile",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "system.restart",
+   "method": "GET",
+   "path": "/api/v1/system/restart",
+   "tier": "dangerous",
+   "effect": "external_side_effect",
+   "recovery": "reconcile",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "system.update.install",
+   "method": "POST",
+   "path": "/api/v1/system/update/install",
+   "tier": "write",
+   "effect": "external_side_effect",
+   "recovery": "reconcile",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "dashboard.media.statistics",
+   "method": "GET",
+   "path": "/api/v1/dashboard/statistic",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "private",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "dashboard.storage",
+   "method": "GET",
+   "path": "/api/v1/dashboard/storage",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "private",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "dashboard.processes",
+   "method": "GET",
+   "path": "/api/v1/dashboard/processes",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "private",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "dashboard.system",
+   "method": "GET",
+   "path": "/api/v1/dashboard/system",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "private",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "dashboard.downloader",
+   "method": "GET",
+   "path": "/api/v1/dashboard/downloader",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "private",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "scheduler.progress",
+   "method": "GET",
+   "path": "/api/v1/dashboard/schedule/{job_id}/progress",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "dashboard.transfer.statistics",
+   "method": "GET",
+   "path": "/api/v1/dashboard/transfer",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "dashboard.cpu",
+   "method": "GET",
+   "path": "/api/v1/dashboard/cpu",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "dashboard.memory",
+   "method": "GET",
+   "path": "/api/v1/dashboard/memory",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "dashboard.network",
+   "method": "GET",
+   "path": "/api/v1/dashboard/network",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "media.sources",
+   "method": "GET",
+   "path": "/api/v1/media/source",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "media.recognize_file",
+   "method": "GET",
+   "path": "/api/v1/media/recognize_file",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "media.cache.get",
+   "method": "GET",
+   "path": "/api/v1/tmdb/cache",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "private",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "media.cache.delete",
+   "method": "DELETE",
+   "path": "/api/v1/tmdb/cache/{cache_key}",
+   "tier": "dangerous",
+   "effect": "destructive_write",
+   "recovery": "none",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "media.cache.clear",
+   "method": "DELETE",
+   "path": "/api/v1/tmdb/cache",
+   "tier": "dangerous",
+   "effect": "destructive_write",
+   "recovery": "none",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "media.classification.fields",
+   "method": "GET",
+   "path": "/api/v1/media/classification/fields",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "media.classification.policy.get",
+   "method": "GET",
+   "path": "/api/v1/media/classification/policy",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "media.classification.policy.validate",
+   "method": "POST",
+   "path": "/api/v1/media/classification/validate",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "media.classification.policy.preview",
+   "method": "POST",
+   "path": "/api/v1/media/classification/preview",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "media.classification.policy.impact",
+   "method": "POST",
+   "path": "/api/v1/media/classification/impact",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "private",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "media.classification.policy.history",
+   "method": "GET",
+   "path": "/api/v1/media/classification/history",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "private",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "media.classification.policy.update",
+   "method": "PUT",
+   "path": "/api/v1/media/classification/policy",
+   "tier": "write",
+   "effect": "reversible_write",
+   "recovery": "transaction",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "media.classification.policy.rollback",
+   "method": "POST",
+   "path": "/api/v1/media/classification/rollback/{revision}",
+   "tier": "write",
+   "effect": "reversible_write",
+   "recovery": "transaction",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "media.episode_groups",
+   "method": "GET",
+   "path": "/api/v1/media/groups/{tmdbid}",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "public"
+  },
+  {
+   "operation_id": "media.episode_group.seasons",
+   "method": "GET",
+   "path": "/api/v1/media/group/seasons/{episode_group}",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "public"
+  },
+  {
+   "operation_id": "media.seasons",
+   "method": "GET",
+   "path": "/api/v1/media/seasons",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "public"
+  },
+  {
+   "operation_id": "search.title",
+   "method": "GET",
+   "path": "/api/v1/search/title",
+   "tier": "write",
+   "effect": "external_side_effect",
+   "recovery": "idempotent",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "site.add",
+   "method": "POST",
+   "path": "/api/v1/site/",
+   "tier": "write",
+   "effect": "reversible_write",
+   "recovery": "transaction",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "private",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "site.delete",
+   "method": "DELETE",
+   "path": "/api/v1/site/{site_id}",
+   "tier": "dangerous",
+   "effect": "destructive_write",
+   "recovery": "recoverable_delete",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "site.auth.options",
+   "method": "GET",
+   "path": "/api/v1/site/auth",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "site.authenticate",
+   "method": "POST",
+   "path": "/api/v1/site/auth",
+   "tier": "write",
+   "effect": "external_side_effect",
+   "recovery": "reconcile",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "private",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "site.cookiecloud.sync",
+   "method": "POST",
+   "path": "/api/v1/site/cookiecloud",
+   "tier": "write",
+   "effect": "external_side_effect",
+   "recovery": "reconcile",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "site.cookie.set",
+   "method": "POST",
+   "path": "/api/v1/site/cookie/{site_id}/set",
+   "tier": "write",
+   "effect": "reversible_write",
+   "recovery": "idempotent",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "private",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "site.reset",
+   "method": "POST",
+   "path": "/api/v1/site/reset",
+   "tier": "dangerous",
+   "effect": "destructive_write",
+   "recovery": "reconcile",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "site.priorities.update",
+   "method": "POST",
+   "path": "/api/v1/site/priorities",
+   "tier": "write",
+   "effect": "reversible_write",
+   "recovery": "transaction",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "site.userdata.refresh",
+   "method": "POST",
+   "path": "/api/v1/site/userdata/{site_id}",
+   "tier": "write",
+   "effect": "external_side_effect",
+   "recovery": "idempotent",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "private",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "site.userdata.latest",
+   "method": "GET",
+   "path": "/api/v1/site/userdata/latest",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "private",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "site.category",
+   "method": "GET",
+   "path": "/api/v1/site/category/{site_id}",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "site.resource",
+   "method": "GET",
+   "path": "/api/v1/site/resource/{site_id}",
+   "tier": "write",
+   "effect": "external_side_effect",
+   "recovery": "idempotent",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "private",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "site.searchable",
+   "method": "GET",
+   "path": "/api/v1/site/media/{media_type}",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "private",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "site.rss",
+   "method": "GET",
+   "path": "/api/v1/site/rss",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "private",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "site.statistics",
+   "method": "GET",
+   "path": "/api/v1/site/statistic",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "private",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "site.statistic",
+   "method": "GET",
+   "path": "/api/v1/site/statistic/{site_url}",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "private",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "site.mapping",
+   "method": "GET",
+   "path": "/api/v1/site/mapping",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "private",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "site.supporting",
+   "method": "GET",
+   "path": "/api/v1/site/supporting",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "subscription.get",
+   "method": "GET",
+   "path": "/api/v1/subscribe/{subscribe_id}",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "subscription.find",
+   "method": "GET",
+   "path": "/api/v1/subscribe/media/{media_id}",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "subscription.delete_by_media",
+   "method": "DELETE",
+   "path": "/api/v1/subscribe/media/{media_id}",
+   "tier": "dangerous",
+   "effect": "destructive_write",
+   "recovery": "recoverable_delete",
+   "confirmation": "required",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "subscription.status.update",
+   "method": "PUT",
+   "path": "/api/v1/subscribe/status/{subid}",
+   "tier": "write",
+   "effect": "reversible_write",
+   "recovery": "idempotent",
+   "confirmation": "required",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "subscription.reset",
+   "method": "POST",
+   "path": "/api/v1/subscribe/reset/{subid}",
+   "tier": "write",
+   "effect": "reversible_write",
+   "recovery": "idempotent",
+   "confirmation": "required",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "subscription.search_all",
+   "method": "POST",
+   "path": "/api/v1/subscribe/search",
+   "tier": "write",
+   "effect": "external_side_effect",
+   "recovery": "idempotent",
+   "confirmation": "required",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "subscription.refresh",
+   "method": "POST",
+   "path": "/api/v1/subscribe/refresh",
+   "tier": "write",
+   "effect": "external_side_effect",
+   "recovery": "reconcile",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "subscription.metadata.refresh",
+   "method": "POST",
+   "path": "/api/v1/subscribe/check",
+   "tier": "write",
+   "effect": "external_side_effect",
+   "recovery": "reconcile",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "subscription.history.delete",
+   "method": "DELETE",
+   "path": "/api/v1/subscribe/history/{history_id}",
+   "tier": "dangerous",
+   "effect": "destructive_write",
+   "recovery": "recoverable_delete",
+   "confirmation": "required",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "subscription.user.list",
+   "method": "GET",
+   "path": "/api/v1/subscribe/user/{username}",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "subscription.files",
+   "method": "GET",
+   "path": "/api/v1/subscribe/files/{subscribe_id}",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "private",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "subscription.execution.list",
+   "method": "GET",
+   "path": "/api/v1/subscribe/execution/batches",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "private",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "subscription.execution.get",
+   "method": "GET",
+   "path": "/api/v1/subscribe/execution/batches/{batch_id}",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "private",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "subscription.execution.cancel",
+   "method": "PUT",
+   "path": "/api/v1/subscribe/execution/batches/{batch_id}/cancel",
+   "tier": "write",
+   "effect": "external_side_effect",
+   "recovery": "reconcile",
+   "confirmation": "required",
+   "required_role": "user",
+   "result_sensitivity": "private",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "storage.manage",
+   "method": "POST",
+   "path": "/api/v1/storage/manage",
+   "tier": "write",
+   "effect": "external_side_effect",
+   "recovery": "reconcile",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "private",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "storage.mkdir",
+   "method": "POST",
+   "path": "/api/v1/storage/mkdir",
+   "tier": "write",
+   "effect": "reversible_write",
+   "recovery": "transaction",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "storage.rename",
+   "method": "POST",
+   "path": "/api/v1/storage/rename",
+   "tier": "write",
+   "effect": "reversible_write",
+   "recovery": "reconcile",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "storage.delete",
+   "method": "POST",
+   "path": "/api/v1/storage/delete",
+   "tier": "dangerous",
+   "effect": "destructive_write",
+   "recovery": "manual_only",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "transfer.queue",
+   "method": "GET",
+   "path": "/api/v1/transfer/queue",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "private",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "transfer.queue.delete",
+   "method": "DELETE",
+   "path": "/api/v1/transfer/queue",
+   "tier": "dangerous",
+   "effect": "destructive_write",
+   "recovery": "reconcile",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "transfer.name",
+   "method": "GET",
+   "path": "/api/v1/transfer/name",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "transfer.target_path",
+   "method": "POST",
+   "path": "/api/v1/transfer/manual/target-path",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "private",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "transfer.manual_history",
+   "method": "POST",
+   "path": "/api/v1/transfer/manual/history",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "private",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "transfer.episode_format.recommend",
+   "method": "POST",
+   "path": "/api/v1/transfer/episode-format/recommend",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "private",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "transfer.manual_reviews",
+   "method": "GET",
+   "path": "/api/v1/transfer/tasks/manual-reviews",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "private",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "transfer.manual_review",
+   "method": "GET",
+   "path": "/api/v1/transfer/tasks/{task_id}/manual-review",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "private",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "transfer.manual_review.resolve",
+   "method": "POST",
+   "path": "/api/v1/transfer/tasks/{task_id}/manual-review",
+   "tier": "write",
+   "effect": "reversible_write",
+   "recovery": "reconcile",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "transfer.ai_queue.list",
+   "method": "GET",
+   "path": "/api/v1/transfer/ai-queue",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "private",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "transfer.ai_queue.claim",
+   "method": "POST",
+   "path": "/api/v1/transfer/ai-queue/{history_id}/claim",
+   "tier": "write",
+   "effect": "reversible_write",
+   "recovery": "idempotent",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "transfer.ai_queue.resolve",
+   "method": "POST",
+   "path": "/api/v1/transfer/ai-queue/{history_id}/resolve",
+   "tier": "write",
+   "effect": "external_side_effect",
+   "recovery": "idempotent",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "transfer.history.replan",
+   "method": "POST",
+   "path": "/api/v1/history/transfer/{history_id}/replan",
+   "tier": "write",
+   "effect": "external_side_effect",
+   "recovery": "reconcile",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "transfer.history.clear",
+   "method": "DELETE",
+   "path": "/api/v1/history/transfer/all",
+   "tier": "dangerous",
+   "effect": "destructive_write",
+   "recovery": "manual_only",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "torrent.cache.get",
+   "method": "GET",
+   "path": "/api/v1/torrent/cache",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "private",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "torrent.cache.delete",
+   "method": "DELETE",
+   "path": "/api/v1/torrent/cache/{domain}/{torrent_hash}",
+   "tier": "dangerous",
+   "effect": "destructive_write",
+   "recovery": "none",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "torrent.cache.clear",
+   "method": "DELETE",
+   "path": "/api/v1/torrent/cache",
+   "tier": "dangerous",
+   "effect": "destructive_write",
+   "recovery": "none",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "torrent.cache.refresh",
+   "method": "POST",
+   "path": "/api/v1/torrent/cache/refresh",
+   "tier": "write",
+   "effect": "external_side_effect",
+   "recovery": "reconcile",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "torrent.cache.reidentify",
+   "method": "POST",
+   "path": "/api/v1/torrent/cache/reidentify/{domain}/{torrent_hash}",
+   "tier": "write",
+   "effect": "reversible_write",
+   "recovery": "reconcile",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "database.backups.list",
+   "method": "GET",
+   "path": "/api/v1/system/database/backups",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "private",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "database.backups.create",
+   "method": "POST",
+   "path": "/api/v1/system/database/backups",
+   "tier": "write",
+   "effect": "external_side_effect",
+   "recovery": "reconcile",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "private",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "database.backups.verify",
+   "method": "POST",
+   "path": "/api/v1/system/database/backups/{name}/verify",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "private",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "database.backups.delete",
+   "method": "DELETE",
+   "path": "/api/v1/system/database/backups/{name}",
+   "tier": "dangerous",
+   "effect": "destructive_write",
+   "recovery": "manual_only",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "filter.test",
+   "method": "GET",
+   "path": "/api/v1/system/ruletest",
+   "tier": "write",
+   "effect": "external_side_effect",
+   "recovery": "idempotent",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "system.network.targets",
+   "method": "GET",
+   "path": "/api/v1/system/nettest/targets",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "system.network.test",
+   "method": "GET",
+   "path": "/api/v1/system/nettest",
+   "tier": "write",
+   "effect": "external_side_effect",
+   "recovery": "idempotent",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "system.module.list",
+   "method": "GET",
+   "path": "/api/v1/system/modulelist",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "system.module.catalog",
+   "method": "GET",
+   "path": "/api/v1/system/module-catalog",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "system.module.settings",
+   "method": "GET",
+   "path": "/api/v1/system/module-settings",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "system.module.test",
+   "method": "GET",
+   "path": "/api/v1/system/moduletest/{moduleid}",
+   "tier": "write",
+   "effect": "external_side_effect",
+   "recovery": "idempotent",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "plugin.market.sync_wiki",
+   "method": "POST",
+   "path": "/api/v1/system/setting/PLUGIN_MARKET/sync-wiki",
+   "tier": "write",
+   "effect": "external_side_effect",
+   "recovery": "reconcile",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "plugin.runtime.status",
+   "method": "GET",
+   "path": "/api/v1/plugin/runtime",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "private",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "plugin.history",
+   "method": "GET",
+   "path": "/api/v1/plugin/history/{plugin_id}",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "plugin.releases",
+   "method": "GET",
+   "path": "/api/v1/plugin/releases/{plugin_id}",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "plugin.ratings",
+   "method": "GET",
+   "path": "/api/v1/plugin/rating",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "private",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "plugin.rating",
+   "method": "GET",
+   "path": "/api/v1/plugin/rating/{plugin_id}",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "private",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "plugin.rating.submit",
+   "method": "POST",
+   "path": "/api/v1/plugin/rating/{plugin_id}",
+   "tier": "write",
+   "effect": "external_side_effect",
+   "recovery": "idempotent",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "private",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "plugin.statistics",
+   "method": "GET",
+   "path": "/api/v1/plugin/statistic",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "public"
+  },
+  {
+   "operation_id": "plugin.reset",
+   "method": "GET",
+   "path": "/api/v1/plugin/reset/{plugin_id}",
+   "tier": "dangerous",
+   "effect": "destructive_write",
+   "recovery": "manual_only",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "config.user.get",
+   "method": "GET",
+   "path": "/api/v1/system/global/user",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "private",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "config.public.get",
+   "method": "GET",
+   "path": "/api/v1/system/setting/public/{key}",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "user",
+   "result_sensitivity": "normal",
+   "identity_scope": "bound_user"
+  },
+  {
+   "operation_id": "plugin.loglevel.get",
+   "method": "GET",
+   "path": "/api/v1/plugin/loglevel/{plugin_id}",
+   "tier": "read",
+   "effect": "safe_read",
+   "recovery": "none",
+   "confirmation": "none",
+   "required_role": "system_admin",
+   "result_sensitivity": "private",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "plugin.loglevel.set",
+   "method": "PUT",
+   "path": "/api/v1/plugin/loglevel/{plugin_id}/{instance_id}",
+   "tier": "write",
+   "effect": "reversible_write",
+   "recovery": "idempotent",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "plugin.loglevel.clear",
+   "method": "DELETE",
+   "path": "/api/v1/plugin/loglevel/{plugin_id}/{instance_id}",
+   "tier": "write",
+   "effect": "reversible_write",
+   "recovery": "idempotent",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "plugin.default_target.set",
+   "method": "PUT",
+   "path": "/api/v1/plugin/instances/{plugin_id}/{instance_id}/default_target",
+   "tier": "write",
+   "effect": "reversible_write",
+   "recovery": "idempotent",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "plugin.default_target.clear",
+   "method": "DELETE",
+   "path": "/api/v1/plugin/instances/{plugin_id}/{instance_id}/default_target",
+   "tier": "write",
+   "effect": "reversible_write",
+   "recovery": "idempotent",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "plugin.instance.set_enabled",
+   "method": "POST",
+   "path": "/api/v1/plugin/instance/{instance_id}/enabled",
+   "tier": "write",
+   "effect": "reversible_write",
+   "recovery": "idempotent",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  },
+  {
+   "operation_id": "plugin.instance.purge",
+   "method": "POST",
+   "path": "/api/v1/plugin/instance/{instance_id}/purge",
+   "tier": "dangerous",
+   "effect": "destructive_write",
+   "recovery": "manual_only",
+   "confirmation": "required",
+   "required_role": "system_admin",
+   "result_sensitivity": "normal",
+   "identity_scope": "admin"
+  }
+ ],
+ "tools": [
+  {
+   "name": "moviepilot_api_read",
+   "description": "调用只读的白名单 MoviePilot 业务 API（查询类操作，不修改数据）。示例：{\"operation_id\":\"media.detail\",\"path_params\":{\"media_id\":\"27205\"},\"query\":{\"media_source\":\"tmdb\",\"type_name\":\"电影\"}}；{\"operation_id\":\"subscription.execution.list\",\"query\":{\"limit\":10}}。读取包含密钥的系统配置需要二次确认。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
+   "require_admin": false
+  },
+  {
+   "name": "moviepilot_api_write",
+   "description": "调用会修改状态的白名单 MoviePilot 业务 API（新增、更新、触发任务等可恢复写入）。声明需要确认的操作首次调用会返回 confirmation_required，核对后携带返回的 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
+   "require_admin": false
+  },
+  {
+   "name": "moviepilot_api_dangerous",
+   "description": "调用危险的白名单 MoviePilot 业务 API（删除、重启、安装或替换插件等不可逆操作）。需要确认的操作首次调用返回 confirmation_required，必须向用户说明影响并取得同意后，携带 confirmation_token 以相同参数重试。顶层仅允许 operation_id、path_params、query、body 与可选 confirmation_token。调用前先读取对应领域 Skill 资源，并根据错误回执中的 input_contract 修正输入。禁止任意 URL、命令、认证端点、请求头和令牌。",
+   "require_admin": false
+  },
+  {
+   "name": "send_message",
+   "description": "通过已配置的通知渠道（Telegram、企业微信、微信 ClawBot）向用户发送消息。支持图片的渠道可传 image_url。Telegram 的结构化最终回复优先使用 rich_message，并以 GitHub 风格 Markdown 提供完整内容。本工具直接完成用户回复；发送后不要再发送内容相同的最终文本。",
+   "require_admin": true,
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "message": {
+      "type": "string",
+      "description": "发送给用户的清晰完整消息正文"
+     },
+     "title": {
+      "type": "string",
+      "description": "简短概括正文的消息标题"
+     },
+     "image_url": {
+      "type": "string",
+      "description": "支持图片的渠道中随消息发送的可选图片 URL，例如 Telegram 或企业微信"
+     },
+     "rich_message": {
+      "type": "string",
+      "description": "采用 GitHub 风格 Markdown 的完整 Telegram 富文本正文。Telegram 用它替代 message、title 和 image_url；其他渠道在 message 为空时用作纯文本回退"
+     }
+    },
+    "required": []
+   }
+  },
+  {
+   "name": "downloader_operation",
+   "description": "操作已配置的 qBittorrent 实例。输入 schema 为每个动作提供精确分支，包含支持的服务、操作影响、必填字段、类型、默认值、枚举和跨字段约束。",
+   "require_admin": true,
+   "input_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "downloader_operation",
+    "type": "object",
+    "properties": {
+     "action": {
+      "type": "string",
+      "enum": [
+       "capabilities.list",
+       "instances.list",
+       "session.content_layout",
+       "session.speed_limits.get",
+       "session.speed_limits.set",
+       "session.stats",
+       "tasks.add.direct",
+       "tasks.category.set",
+       "tasks.delete",
+       "tasks.files",
+       "tasks.files.selection.set",
+       "tasks.force_start.set",
+       "tasks.list",
+       "tasks.location.set",
+       "tasks.peers",
+       "tasks.properties.set",
+       "tasks.queue.move",
+       "tasks.reannounce",
+       "tasks.recheck",
+       "tasks.start",
+       "tasks.stop",
+       "tasks.tags.get",
+       "tasks.tags.set",
+       "tasks.trackers",
+       "tasks.trackers.update"
+      ]
+     },
+     "arguments": {
+      "type": "object",
+      "description": "arguments 必须匹配 action 选中的 oneOf 分支。"
+     },
+     "confirmation_token": {
+      "type": "string",
+      "description": "仅当上一次相同调用返回 confirmation_required 时，原样回传其中的 confirmation_token 以确认执行；令牌单次有效、短时过期且绑定本次参数。"
+     },
+     "client": {
+      "type": "string",
+      "description": "已配置下载器实例名称；省略时使用默认或唯一启用实例"
+     }
+    },
+    "required": [
+     "action",
+     "arguments"
+    ],
+    "oneOf": [
+     {
+      "type": "object",
+      "title": "capabilities.list",
+      "description": "列出支持的下载器动作及完整参数契约。 操作影响：safe_read。 支持的服务：qbittorrent。",
+      "properties": {
+       "action": {
+        "type": "string",
+        "const": "capabilities.list"
+       },
+       "arguments": {
+        "type": "object",
+        "description": "",
+        "properties": {
+         "action_name": {
+          "type": "string",
+          "description": "可选的精确动作名称，填写时只返回该动作的能力契约。"
+         }
+        },
+        "required": [],
+        "additionalProperties": false
+       },
+       "confirmation_token": {
+        "type": "string",
+        "description": "仅当上一次相同调用返回 confirmation_required 时，原样回传其中的 confirmation_token 以确认执行；令牌单次有效、短时过期且绑定本次参数。"
+       },
+       "client": {
+        "type": "string",
+        "description": "已配置下载器实例名称；省略时使用默认或唯一启用实例"
+       }
+      },
+      "required": [
+       "action",
+       "arguments"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "title": "instances.list",
+      "description": "列出已配置的下载器实例，不返回连接凭据。 操作影响：safe_read。 支持的服务：qbittorrent。",
+      "properties": {
+       "action": {
+        "type": "string",
+        "const": "instances.list"
+       },
+       "arguments": {
+        "type": "object",
+        "description": "",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+       },
+       "confirmation_token": {
+        "type": "string",
+        "description": "仅当上一次相同调用返回 confirmation_required 时，原样回传其中的 confirmation_token 以确认执行；令牌单次有效、短时过期且绑定本次参数。"
+       },
+       "client": {
+        "type": "string",
+        "description": "已配置下载器实例名称；省略时使用默认或唯一启用实例"
+       }
+      },
+      "required": [
+       "action",
+       "arguments"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "title": "session.content_layout",
+      "description": "读取 qBittorrent 默认的种子内容布局。 操作影响：safe_read。 支持的服务：qbittorrent。",
+      "properties": {
+       "action": {
+        "type": "string",
+        "const": "session.content_layout"
+       },
+       "arguments": {
+        "type": "object",
+        "description": "",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+       },
+       "confirmation_token": {
+        "type": "string",
+        "description": "仅当上一次相同调用返回 confirmation_required 时，原样回传其中的 confirmation_token 以确认执行；令牌单次有效、短时过期且绑定本次参数。"
+       },
+       "client": {
+        "type": "string",
+        "description": "已配置下载器实例名称；省略时使用默认或唯一启用实例"
+       }
+      },
+      "required": [
+       "action",
+       "arguments"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "title": "session.speed_limits.get",
+      "description": "读取全局速率限制。 操作影响：safe_read。 支持的服务：qbittorrent。",
+      "properties": {
+       "action": {
+        "type": "string",
+        "const": "session.speed_limits.get"
+       },
+       "arguments": {
+        "type": "object",
+        "description": "",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+       },
+       "confirmation_token": {
+        "type": "string",
+        "description": "仅当上一次相同调用返回 confirmation_required 时，原样回传其中的 confirmation_token 以确认执行；令牌单次有效、短时过期且绑定本次参数。"
+       },
+       "client": {
+        "type": "string",
+        "description": "已配置下载器实例名称；省略时使用默认或唯一启用实例"
+       }
+      },
+      "required": [
+       "action",
+       "arguments"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "title": "session.speed_limits.set",
+      "description": "设置全局速率限制，单位为 KB/s。 操作影响：reversible_write。 支持的服务：qbittorrent。",
+      "properties": {
+       "action": {
+        "type": "string",
+        "const": "session.speed_limits.set"
+       },
+       "arguments": {
+        "type": "object",
+        "description": "",
+        "properties": {
+         "download_limit": {
+          "type": "number",
+          "description": "全局下载上限，单位为 KB/s；0 或省略表示不限速。",
+          "minimum": 0
+         },
+         "upload_limit": {
+          "type": "number",
+          "description": "全局上传上限，单位为 KB/s；0 或省略表示不限速。",
+          "minimum": 0
+         }
+        },
+        "required": [],
+        "additionalProperties": false,
+        "anyOf": [
+         {
+          "required": [
+           "download_limit"
+          ]
+         },
+         {
+          "required": [
+           "upload_limit"
+          ]
+         }
+        ]
+       },
+       "confirmation_token": {
+        "type": "string",
+        "description": "仅当上一次相同调用返回 confirmation_required 时，原样回传其中的 confirmation_token 以确认执行；令牌单次有效、短时过期且绑定本次参数。"
+       },
+       "client": {
+        "type": "string",
+        "description": "已配置下载器实例名称；省略时使用默认或唯一启用实例"
+       }
+      },
+      "required": [
+       "action",
+       "arguments"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "title": "session.stats",
+      "description": "读取下载器传输或会话统计。 操作影响：safe_read。 支持的服务：qbittorrent。",
+      "properties": {
+       "action": {
+        "type": "string",
+        "const": "session.stats"
+       },
+       "arguments": {
+        "type": "object",
+        "description": "",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+       },
+       "confirmation_token": {
+        "type": "string",
+        "description": "仅当上一次相同调用返回 confirmation_required 时，原样回传其中的 confirmation_token 以确认执行；令牌单次有效、短时过期且绑定本次参数。"
+       },
+       "client": {
+        "type": "string",
+        "description": "已配置下载器实例名称；省略时使用默认或唯一启用实例"
+       }
+      },
+      "required": [
+       "action",
+       "arguments"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "title": "tasks.add.direct",
+      "description": "直接向下载器提交磁力链接、URL 或本地种子文件。 操作影响：external_side_effect。 支持的服务：qbittorrent。",
+      "properties": {
+       "action": {
+        "type": "string",
+        "const": "tasks.add.direct"
+       },
+       "arguments": {
+        "type": "object",
+        "description": "",
+        "properties": {
+         "content": {
+          "type": "string",
+          "description": "磁力链接或种子 URL；torrent_file=true 时为本地种子路径。",
+          "minLength": 1
+         },
+         "torrent_file": {
+          "type": "boolean",
+          "description": "是否将 content 解释为本地种子文件路径。",
+          "default": false
+         },
+         "paused": {
+          "type": "boolean",
+          "description": "以暂停状态添加任务。",
+          "default": false
+         },
+         "download_dir": {
+          "type": "string",
+          "description": "下载器端的保存路径。"
+         },
+         "tags": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "description": "为新任务设置的标签。",
+          "minItems": 1
+         },
+         "category": {
+          "type": "string",
+          "description": "qBittorrent 分类。",
+          "minLength": 1
+         }
+        },
+        "required": [
+         "content"
+        ],
+        "additionalProperties": false
+       },
+       "confirmation_token": {
+        "type": "string",
+        "description": "仅当上一次相同调用返回 confirmation_required 时，原样回传其中的 confirmation_token 以确认执行；令牌单次有效、短时过期且绑定本次参数。"
+       },
+       "client": {
+        "type": "string",
+        "description": "已配置下载器实例名称；省略时使用默认或唯一启用实例"
+       }
+      },
+      "required": [
+       "action",
+       "arguments"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "title": "tasks.category.set",
+      "description": "设置 qBittorrent 分类。 操作影响：reversible_write。 支持的服务：qbittorrent。",
+      "properties": {
+       "action": {
+        "type": "string",
+        "const": "tasks.category.set"
+       },
+       "arguments": {
+        "type": "object",
+        "description": "",
+        "properties": {
+         "task_id": {
+          "type": "string",
+          "description": "下载器自身返回的单个任务哈希或标识。",
+          "minLength": 1
+         },
+         "category": {
+          "type": "string",
+          "description": "非空的 qBittorrent 分类名称。",
+          "minLength": 1
+         }
+        },
+        "required": [
+         "task_id",
+         "category"
+        ],
+        "additionalProperties": false
+       },
+       "confirmation_token": {
+        "type": "string",
+        "description": "仅当上一次相同调用返回 confirmation_required 时，原样回传其中的 confirmation_token 以确认执行；令牌单次有效、短时过期且绑定本次参数。"
+       },
+       "client": {
+        "type": "string",
+        "description": "已配置下载器实例名称；省略时使用默认或唯一启用实例"
+       }
+      },
+      "required": [
+       "action",
+       "arguments"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "title": "tasks.delete",
+      "description": "删除任务，并可选删除对应数据。 操作影响：destructive_write。 支持的服务：qbittorrent。",
+      "properties": {
+       "action": {
+        "type": "string",
+        "const": "tasks.delete"
+       },
+       "arguments": {
+        "type": "object",
+        "description": "task_id 和 task_ids 必须且只能提供一项。",
+        "properties": {
+         "task_id": {
+          "type": "string",
+          "description": "下载器自身返回的单个任务哈希或标识。",
+          "minLength": 1
+         },
+         "task_ids": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "description": "下载器自身返回的多个任务哈希或标识，与 task_id 互斥。",
+          "minItems": 1
+         },
+         "delete_files": {
+          "type": "boolean",
+          "description": "同时永久删除任务的数据文件。",
+          "default": false
+         }
+        },
+        "required": [],
+        "additionalProperties": false,
+        "oneOf": [
+         {
+          "required": [
+           "task_id"
+          ],
+          "not": {
+           "required": [
+            "task_ids"
+           ]
+          }
+         },
+         {
+          "required": [
+           "task_ids"
+          ],
+          "not": {
+           "required": [
+            "task_id"
+           ]
+          }
+         }
+        ]
+       },
+       "confirmation_token": {
+        "type": "string",
+        "description": "仅当上一次相同调用返回 confirmation_required 时，原样回传其中的 confirmation_token 以确认执行；令牌单次有效、短时过期且绑定本次参数。"
+       },
+       "client": {
+        "type": "string",
+        "description": "已配置下载器实例名称；省略时使用默认或唯一启用实例"
+       }
+      },
+      "required": [
+       "action",
+       "arguments"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "title": "tasks.files",
+      "description": "列出单个任务的文件及下载优先级。 操作影响：safe_read。 支持的服务：qbittorrent。",
+      "properties": {
+       "action": {
+        "type": "string",
+        "const": "tasks.files"
+       },
+       "arguments": {
+        "type": "object",
+        "description": "",
+        "properties": {
+         "task_id": {
+          "type": "string",
+          "description": "下载器自身返回的单个任务哈希或标识。",
+          "minLength": 1
+         },
+         "offset": {
+          "type": "integer",
+          "description": "列表偏移量，从 0 开始。",
+          "default": 0,
+          "minimum": 0
+         },
+         "limit": {
+          "type": "integer",
+          "description": "返回条目数量，范围为 1 至 200。",
+          "default": 50,
+          "minimum": 1,
+          "maximum": 200
+         }
+        },
+        "required": [
+         "task_id"
+        ],
+        "additionalProperties": false
+       },
+       "confirmation_token": {
+        "type": "string",
+        "description": "仅当上一次相同调用返回 confirmation_required 时，原样回传其中的 confirmation_token 以确认执行；令牌单次有效、短时过期且绑定本次参数。"
+       },
+       "client": {
+        "type": "string",
+        "description": "已配置下载器实例名称；省略时使用默认或唯一启用实例"
+       }
+      },
+      "required": [
+       "action",
+       "arguments"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "title": "tasks.files.selection.set",
+      "description": "设置单个任务中需要下载或跳过的文件。 操作影响：reversible_write。 支持的服务：qbittorrent。",
+      "properties": {
+       "action": {
+        "type": "string",
+        "const": "tasks.files.selection.set"
+       },
+       "arguments": {
+        "type": "object",
+        "description": "须提供 wanted_file_ids 或 unwanted_file_ids，同一文件索引不得同时出现在两个列表中。",
+        "properties": {
+         "task_id": {
+          "type": "string",
+          "description": "下载器自身返回的单个任务哈希或标识。",
+          "minLength": 1
+         },
+         "wanted_file_ids": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          },
+          "description": "需要下载的文件在下载器中的索引；须提供本字段或 unwanted_file_ids。",
+          "minItems": 1
+         },
+         "unwanted_file_ids": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          },
+          "description": "需要跳过的文件在下载器中的索引；须提供本字段或 wanted_file_ids。",
+          "minItems": 1
+         }
+        },
+        "required": [
+         "task_id"
+        ],
+        "additionalProperties": false,
+        "anyOf": [
+         {
+          "required": [
+           "wanted_file_ids"
+          ]
+         },
+         {
+          "required": [
+           "unwanted_file_ids"
+          ]
+         }
+        ]
+       },
+       "confirmation_token": {
+        "type": "string",
+        "description": "仅当上一次相同调用返回 confirmation_required 时，原样回传其中的 confirmation_token 以确认执行；令牌单次有效、短时过期且绑定本次参数。"
+       },
+       "client": {
+        "type": "string",
+        "description": "已配置下载器实例名称；省略时使用默认或唯一启用实例"
+       }
+      },
+      "required": [
+       "action",
+       "arguments"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "title": "tasks.force_start.set",
+      "description": "启用或关闭 qBittorrent 任务的强制启动。 操作影响：reversible_write。 支持的服务：qbittorrent。",
+      "properties": {
+       "action": {
+        "type": "string",
+        "const": "tasks.force_start.set"
+       },
+       "arguments": {
+        "type": "object",
+        "description": "task_id 和 task_ids 必须且只能提供一项。",
+        "properties": {
+         "task_id": {
+          "type": "string",
+          "description": "下载器自身返回的单个任务哈希或标识。",
+          "minLength": 1
+         },
+         "task_ids": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "description": "下载器自身返回的多个任务哈希或标识，与 task_id 互斥。",
+          "minItems": 1
+         },
+         "enabled": {
+          "type": "boolean",
+          "description": "是否启用强制启动。"
+         }
+        },
+        "required": [
+         "enabled"
+        ],
+        "additionalProperties": false,
+        "oneOf": [
+         {
+          "required": [
+           "task_id"
+          ],
+          "not": {
+           "required": [
+            "task_ids"
+           ]
+          }
+         },
+         {
+          "required": [
+           "task_ids"
+          ],
+          "not": {
+           "required": [
+            "task_id"
+           ]
+          }
+         }
+        ]
+       },
+       "confirmation_token": {
+        "type": "string",
+        "description": "仅当上一次相同调用返回 confirmation_required 时，原样回传其中的 confirmation_token 以确认执行；令牌单次有效、短时过期且绑定本次参数。"
+       },
+       "client": {
+        "type": "string",
+        "description": "已配置下载器实例名称；省略时使用默认或唯一启用实例"
+       }
+      },
+      "required": [
+       "action",
+       "arguments"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "title": "tasks.list",
+      "description": "查询并筛选下载器任务。 操作影响：safe_read。 支持的服务：qbittorrent。",
+      "properties": {
+       "action": {
+        "type": "string",
+        "const": "tasks.list"
+       },
+       "arguments": {
+        "type": "object",
+        "description": "",
+        "properties": {
+         "task_id": {
+          "type": "string",
+          "description": "下载器自身返回的单个任务哈希或标识。",
+          "minLength": 1
+         },
+         "task_ids": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "description": "下载器自身返回的多个任务哈希或标识，与 task_id 互斥。",
+          "minItems": 1
+         },
+         "status": {
+          "type": "string",
+          "description": "按下载器原生任务状态筛选。"
+         },
+         "tags": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           }
+          ],
+          "description": "只返回包含全部指定标签的任务。",
+          "minItems": 1
+         },
+         "offset": {
+          "type": "integer",
+          "description": "列表偏移量，从 0 开始。",
+          "default": 0,
+          "minimum": 0
+         },
+         "limit": {
+          "type": "integer",
+          "description": "返回条目数量，范围为 1 至 200。",
+          "default": 50,
+          "minimum": 1,
+          "maximum": 200
+         }
+        },
+        "required": [],
+        "additionalProperties": false
+       },
+       "confirmation_token": {
+        "type": "string",
+        "description": "仅当上一次相同调用返回 confirmation_required 时，原样回传其中的 confirmation_token 以确认执行；令牌单次有效、短时过期且绑定本次参数。"
+       },
+       "client": {
+        "type": "string",
+        "description": "已配置下载器实例名称；省略时使用默认或唯一启用实例"
+       }
+      },
+      "required": [
+       "action",
+       "arguments"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "title": "tasks.location.set",
+      "description": "移动任务数据或将任务保存位置指向下载器端路径。 操作影响：external_side_effect。 支持的服务：qbittorrent。",
+      "properties": {
+       "action": {
+        "type": "string",
+        "const": "tasks.location.set"
+       },
+       "arguments": {
+        "type": "object",
+        "description": "",
+        "properties": {
+         "task_id": {
+          "type": "string",
+          "description": "下载器自身返回的单个任务哈希或标识。",
+          "minLength": 1
+         },
+         "location": {
+          "type": "string",
+          "description": "下载器端的新保存路径。",
+          "minLength": 1
+         }
+        },
+        "required": [
+         "task_id",
+         "location"
+        ],
+        "additionalProperties": false
+       },
+       "confirmation_token": {
+        "type": "string",
+        "description": "仅当上一次相同调用返回 confirmation_required 时，原样回传其中的 confirmation_token 以确认执行；令牌单次有效、短时过期且绑定本次参数。"
+       },
+       "client": {
+        "type": "string",
+        "description": "已配置下载器实例名称；省略时使用默认或唯一启用实例"
+       }
+      },
+      "required": [
+       "action",
+       "arguments"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "title": "tasks.peers",
+      "description": "读取 qBittorrent 的连接节点同步数据。 操作影响：safe_read。 支持的服务：qbittorrent。",
+      "properties": {
+       "action": {
+        "type": "string",
+        "const": "tasks.peers"
+       },
+       "arguments": {
+        "type": "object",
+        "description": "",
+        "properties": {
+         "task_id": {
+          "type": "string",
+          "description": "下载器自身返回的单个任务哈希或标识。",
+          "minLength": 1
+         }
+        },
+        "required": [
+         "task_id"
+        ],
+        "additionalProperties": false
+       },
+       "confirmation_token": {
+        "type": "string",
+        "description": "仅当上一次相同调用返回 confirmation_required 时，原样回传其中的 confirmation_token 以确认执行；令牌单次有效、短时过期且绑定本次参数。"
+       },
+       "client": {
+        "type": "string",
+        "description": "已配置下载器实例名称；省略时使用默认或唯一启用实例"
+       }
+      },
+      "required": [
+       "action",
+       "arguments"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "title": "tasks.properties.set",
+      "description": "设置任务速率、分享率或做种时长限制。 操作影响：reversible_write。 支持的服务：qbittorrent。",
+      "properties": {
+       "action": {
+        "type": "string",
+        "const": "tasks.properties.set"
+       },
+       "arguments": {
+        "type": "object",
+        "description": "",
+        "properties": {
+         "task_id": {
+          "type": "string",
+          "description": "下载器自身返回的单个任务哈希或标识。",
+          "minLength": 1
+         },
+         "upload_limit": {
+          "type": "number",
+          "description": "上传上限，单位为 KB/s；0 表示不限速。",
+          "minimum": 0
+         },
+         "download_limit": {
+          "type": "number",
+          "description": "下载上限，单位为 KB/s；0 表示不限速。",
+          "minimum": 0
+         },
+         "ratio_limit": {
+          "type": "number",
+          "description": "分享率上限。",
+          "minimum": 0
+         },
+         "seeding_time_limit": {
+          "type": "integer",
+          "description": "做种时长上限，单位为分钟。",
+          "minimum": 0
+         }
+        },
+        "required": [
+         "task_id"
+        ],
+        "additionalProperties": false,
+        "anyOf": [
+         {
+          "required": [
+           "upload_limit"
+          ]
+         },
+         {
+          "required": [
+           "download_limit"
+          ]
+         },
+         {
+          "required": [
+           "ratio_limit"
+          ]
+         },
+         {
+          "required": [
+           "seeding_time_limit"
+          ]
+         }
+        ]
+       },
+       "confirmation_token": {
+        "type": "string",
+        "description": "仅当上一次相同调用返回 confirmation_required 时，原样回传其中的 confirmation_token 以确认执行；令牌单次有效、短时过期且绑定本次参数。"
+       },
+       "client": {
+        "type": "string",
+        "description": "已配置下载器实例名称；省略时使用默认或唯一启用实例"
+       }
+      },
+      "required": [
+       "action",
+       "arguments"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "title": "tasks.queue.move",
+      "description": "将任务移至队首、上移、下移或移至队尾。 操作影响：reversible_write。 支持的服务：qbittorrent。",
+      "properties": {
+       "action": {
+        "type": "string",
+        "const": "tasks.queue.move"
+       },
+       "arguments": {
+        "type": "object",
+        "description": "task_id 和 task_ids 必须且只能提供一项。",
+        "properties": {
+         "task_id": {
+          "type": "string",
+          "description": "下载器自身返回的单个任务哈希或标识。",
+          "minLength": 1
+         },
+         "task_ids": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "description": "下载器自身返回的多个任务哈希或标识，与 task_id 互斥。",
+          "minItems": 1
+         },
+         "position": {
+          "type": "string",
+          "description": "目标队列位置。",
+          "enum": [
+           "top",
+           "up",
+           "down",
+           "bottom"
+          ]
+         }
+        },
+        "required": [
+         "position"
+        ],
+        "additionalProperties": false,
+        "oneOf": [
+         {
+          "required": [
+           "task_id"
+          ],
+          "not": {
+           "required": [
+            "task_ids"
+           ]
+          }
+         },
+         {
+          "required": [
+           "task_ids"
+          ],
+          "not": {
+           "required": [
+            "task_id"
+           ]
+          }
+         }
+        ]
+       },
+       "confirmation_token": {
+        "type": "string",
+        "description": "仅当上一次相同调用返回 confirmation_required 时，原样回传其中的 confirmation_token 以确认执行；令牌单次有效、短时过期且绑定本次参数。"
+       },
+       "client": {
+        "type": "string",
+        "description": "已配置下载器实例名称；省略时使用默认或唯一启用实例"
+       }
+      },
+      "required": [
+       "action",
+       "arguments"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "title": "tasks.reannounce",
+      "description": "强制向 Tracker 重新汇报。 操作影响：external_side_effect。 支持的服务：qbittorrent。",
+      "properties": {
+       "action": {
+        "type": "string",
+        "const": "tasks.reannounce"
+       },
+       "arguments": {
+        "type": "object",
+        "description": "task_id 和 task_ids 必须且只能提供一项。",
+        "properties": {
+         "task_id": {
+          "type": "string",
+          "description": "下载器自身返回的单个任务哈希或标识。",
+          "minLength": 1
+         },
+         "task_ids": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "description": "下载器自身返回的多个任务哈希或标识，与 task_id 互斥。",
+          "minItems": 1
+         }
+        },
+        "required": [],
+        "additionalProperties": false,
+        "oneOf": [
+         {
+          "required": [
+           "task_id"
+          ],
+          "not": {
+           "required": [
+            "task_ids"
+           ]
+          }
+         },
+         {
+          "required": [
+           "task_ids"
+          ],
+          "not": {
+           "required": [
+            "task_id"
+           ]
+          }
+         }
+        ]
+       },
+       "confirmation_token": {
+        "type": "string",
+        "description": "仅当上一次相同调用返回 confirmation_required 时，原样回传其中的 confirmation_token 以确认执行；令牌单次有效、短时过期且绑定本次参数。"
+       },
+       "client": {
+        "type": "string",
+        "description": "已配置下载器实例名称；省略时使用默认或唯一启用实例"
+       }
+      },
+      "required": [
+       "action",
+       "arguments"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "title": "tasks.recheck",
+      "description": "强制校验任务数据。 操作影响：external_side_effect。 支持的服务：qbittorrent。",
+      "properties": {
+       "action": {
+        "type": "string",
+        "const": "tasks.recheck"
+       },
+       "arguments": {
+        "type": "object",
+        "description": "task_id 和 task_ids 必须且只能提供一项。",
+        "properties": {
+         "task_id": {
+          "type": "string",
+          "description": "下载器自身返回的单个任务哈希或标识。",
+          "minLength": 1
+         },
+         "task_ids": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "description": "下载器自身返回的多个任务哈希或标识，与 task_id 互斥。",
+          "minItems": 1
+         }
+        },
+        "required": [],
+        "additionalProperties": false,
+        "oneOf": [
+         {
+          "required": [
+           "task_id"
+          ],
+          "not": {
+           "required": [
+            "task_ids"
+           ]
+          }
+         },
+         {
+          "required": [
+           "task_ids"
+          ],
+          "not": {
+           "required": [
+            "task_id"
+           ]
+          }
+         }
+        ]
+       },
+       "confirmation_token": {
+        "type": "string",
+        "description": "仅当上一次相同调用返回 confirmation_required 时，原样回传其中的 confirmation_token 以确认执行；令牌单次有效、短时过期且绑定本次参数。"
+       },
+       "client": {
+        "type": "string",
+        "description": "已配置下载器实例名称；省略时使用默认或唯一启用实例"
+       }
+      },
+      "required": [
+       "action",
+       "arguments"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "title": "tasks.start",
+      "description": "启动或恢复一个或多个任务。 操作影响：reversible_write。 支持的服务：qbittorrent。",
+      "properties": {
+       "action": {
+        "type": "string",
+        "const": "tasks.start"
+       },
+       "arguments": {
+        "type": "object",
+        "description": "task_id 和 task_ids 必须且只能提供一项。",
+        "properties": {
+         "task_id": {
+          "type": "string",
+          "description": "下载器自身返回的单个任务哈希或标识。",
+          "minLength": 1
+         },
+         "task_ids": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "description": "下载器自身返回的多个任务哈希或标识，与 task_id 互斥。",
+          "minItems": 1
+         }
+        },
+        "required": [],
+        "additionalProperties": false,
+        "oneOf": [
+         {
+          "required": [
+           "task_id"
+          ],
+          "not": {
+           "required": [
+            "task_ids"
+           ]
+          }
+         },
+         {
+          "required": [
+           "task_ids"
+          ],
+          "not": {
+           "required": [
+            "task_id"
+           ]
+          }
+         }
+        ]
+       },
+       "confirmation_token": {
+        "type": "string",
+        "description": "仅当上一次相同调用返回 confirmation_required 时，原样回传其中的 confirmation_token 以确认执行；令牌单次有效、短时过期且绑定本次参数。"
+       },
+       "client": {
+        "type": "string",
+        "description": "已配置下载器实例名称；省略时使用默认或唯一启用实例"
+       }
+      },
+      "required": [
+       "action",
+       "arguments"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "title": "tasks.stop",
+      "description": "暂停一个或多个任务。 操作影响：reversible_write。 支持的服务：qbittorrent。",
+      "properties": {
+       "action": {
+        "type": "string",
+        "const": "tasks.stop"
+       },
+       "arguments": {
+        "type": "object",
+        "description": "task_id 和 task_ids 必须且只能提供一项。",
+        "properties": {
+         "task_id": {
+          "type": "string",
+          "description": "下载器自身返回的单个任务哈希或标识。",
+          "minLength": 1
+         },
+         "task_ids": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "description": "下载器自身返回的多个任务哈希或标识，与 task_id 互斥。",
+          "minItems": 1
+         }
+        },
+        "required": [],
+        "additionalProperties": false,
+        "oneOf": [
+         {
+          "required": [
+           "task_id"
+          ],
+          "not": {
+           "required": [
+            "task_ids"
+           ]
+          }
+         },
+         {
+          "required": [
+           "task_ids"
+          ],
+          "not": {
+           "required": [
+            "task_id"
+           ]
+          }
+         }
+        ]
+       },
+       "confirmation_token": {
+        "type": "string",
+        "description": "仅当上一次相同调用返回 confirmation_required 时，原样回传其中的 confirmation_token 以确认执行；令牌单次有效、短时过期且绑定本次参数。"
+       },
+       "client": {
+        "type": "string",
+        "description": "已配置下载器实例名称；省略时使用默认或唯一启用实例"
+       }
+      },
+      "required": [
+       "action",
+       "arguments"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "title": "tasks.tags.get",
+      "description": "读取任务标签。 操作影响：safe_read。 支持的服务：qbittorrent。",
+      "properties": {
+       "action": {
+        "type": "string",
+        "const": "tasks.tags.get"
+       },
+       "arguments": {
+        "type": "object",
+        "description": "",
+        "properties": {
+         "task_id": {
+          "type": "string",
+          "description": "下载器自身返回的单个任务哈希或标识。",
+          "minLength": 1
+         }
+        },
+        "required": [
+         "task_id"
+        ],
+        "additionalProperties": false
+       },
+       "confirmation_token": {
+        "type": "string",
+        "description": "仅当上一次相同调用返回 confirmation_required 时，原样回传其中的 confirmation_token 以确认执行；令牌单次有效、短时过期且绑定本次参数。"
+       },
+       "client": {
+        "type": "string",
+        "description": "已配置下载器实例名称；省略时使用默认或唯一启用实例"
+       }
+      },
+      "required": [
+       "action",
+       "arguments"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "title": "tasks.tags.set",
+      "description": "设置或添加任务标签。 操作影响：reversible_write。 支持的服务：qbittorrent。",
+      "properties": {
+       "action": {
+        "type": "string",
+        "const": "tasks.tags.set"
+       },
+       "arguments": {
+        "type": "object",
+        "description": "task_id 和 task_ids 必须且只能提供一项。",
+        "properties": {
+         "task_id": {
+          "type": "string",
+          "description": "下载器自身返回的单个任务哈希或标识。",
+          "minLength": 1
+         },
+         "task_ids": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "description": "下载器自身返回的多个任务哈希或标识，与 task_id 互斥。",
+          "minItems": 1
+         },
+         "tags": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "description": "需要设置或添加的标签。",
+          "minItems": 1
+         }
+        },
+        "required": [
+         "tags"
+        ],
+        "additionalProperties": false,
+        "oneOf": [
+         {
+          "required": [
+           "task_id"
+          ],
+          "not": {
+           "required": [
+            "task_ids"
+           ]
+          }
+         },
+         {
+          "required": [
+           "task_ids"
+          ],
+          "not": {
+           "required": [
+            "task_id"
+           ]
+          }
+         }
+        ]
+       },
+       "confirmation_token": {
+        "type": "string",
+        "description": "仅当上一次相同调用返回 confirmation_required 时，原样回传其中的 confirmation_token 以确认执行；令牌单次有效、短时过期且绑定本次参数。"
+       },
+       "client": {
+        "type": "string",
+        "description": "已配置下载器实例名称；省略时使用默认或唯一启用实例"
+       }
+      },
+      "required": [
+       "action",
+       "arguments"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "title": "tasks.trackers",
+      "description": "列出单个任务的 Tracker。 操作影响：safe_read。 支持的服务：qbittorrent。",
+      "properties": {
+       "action": {
+        "type": "string",
+        "const": "tasks.trackers"
+       },
+       "arguments": {
+        "type": "object",
+        "description": "",
+        "properties": {
+         "task_id": {
+          "type": "string",
+          "description": "下载器自身返回的单个任务哈希或标识。",
+          "minLength": 1
+         }
+        },
+        "required": [
+         "task_id"
+        ],
+        "additionalProperties": false
+       },
+       "confirmation_token": {
+        "type": "string",
+        "description": "仅当上一次相同调用返回 confirmation_required 时，原样回传其中的 confirmation_token 以确认执行；令牌单次有效、短时过期且绑定本次参数。"
+       },
+       "client": {
+        "type": "string",
+        "description": "已配置下载器实例名称；省略时使用默认或唯一启用实例"
+       }
+      },
+      "required": [
+       "action",
+       "arguments"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "title": "tasks.trackers.update",
+      "description": "添加或替换任务 Tracker。 操作影响：reversible_write。 支持的服务：qbittorrent。",
+      "properties": {
+       "action": {
+        "type": "string",
+        "const": "tasks.trackers.update"
+       },
+       "arguments": {
+        "type": "object",
+        "description": "",
+        "properties": {
+         "task_id": {
+          "type": "string",
+          "description": "下载器自身返回的单个任务哈希或标识。",
+          "minLength": 1
+         },
+         "trackers": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "description": "Tracker URL 列表。",
+          "minItems": 1
+         }
+        },
+        "required": [
+         "task_id",
+         "trackers"
+        ],
+        "additionalProperties": false
+       },
+       "confirmation_token": {
+        "type": "string",
+        "description": "仅当上一次相同调用返回 confirmation_required 时，原样回传其中的 confirmation_token 以确认执行；令牌单次有效、短时过期且绑定本次参数。"
+       },
+       "client": {
+        "type": "string",
+        "description": "已配置下载器实例名称；省略时使用默认或唯一启用实例"
+       }
+      },
+      "required": [
+       "action",
+       "arguments"
+      ],
+      "additionalProperties": false
+     }
+    ]
+   }
+  },
+  {
+   "name": "mediaserver_operation",
+   "description": "操作已配置的 Emby 服务。输入 schema 为每个动作提供精确分支，包含支持的服务、操作影响、必填字段、类型、默认值、枚举、嵌套字段和跨字段约束。",
+   "require_admin": true,
+   "input_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "mediaserver_operation",
+    "type": "object",
+    "properties": {
+     "action": {
+      "type": "string",
+      "enum": [
+       "activity.latest",
+       "activity.resume",
+       "capabilities.list",
+       "instances.list",
+       "items.count",
+       "items.detail",
+       "items.list",
+       "items.movies.search",
+       "items.season_episodes",
+       "libraries.list",
+       "library.scan",
+       "metadata.refresh",
+       "playback.sessions",
+       "server.statistics",
+       "server.user.library_folders",
+       "server.users.count"
+      ]
+     },
+     "arguments": {
+      "type": "object",
+      "description": "arguments 必须匹配 action 选中的 oneOf 分支。"
+     },
+     "confirmation_token": {
+      "type": "string",
+      "description": "仅当上一次相同调用返回 confirmation_required 时，原样回传其中的 confirmation_token 以确认执行；令牌单次有效、短时过期且绑定本次参数。"
+     },
+     "server": {
+      "type": "string",
+      "description": "已配置媒体服务器实例名称；省略时使用唯一启用实例"
+     }
+    },
+    "required": [
+     "action",
+     "arguments"
+    ],
+    "oneOf": [
+     {
+      "type": "object",
+      "title": "activity.latest",
+      "description": "读取服务最近添加的媒体条目。 操作影响：safe_read。 支持的服务：emby。",
+      "properties": {
+       "action": {
+        "type": "string",
+        "const": "activity.latest"
+       },
+       "arguments": {
+        "type": "object",
+        "description": "",
+        "properties": {
+         "limit": {
+          "type": "integer",
+          "description": "返回条目数量，范围为 1 至 200。",
+          "default": 50,
+          "minimum": 1,
+          "maximum": 200
+         },
+         "username": {
+          "type": "string",
+          "description": "按该用户名读取。"
+         },
+         "query": {
+          "additionalProperties": false,
+          "description": "统一内容投影，如 {\"fields\":[\"identity\",\"path\"]}；省略或 fields=null 保留原内容，fields=[] 仅取基础信息。",
+          "properties": {
+           "fields": {
+            "anyOf": [
+             {
+              "items": {
+               "description": "各媒体服务器共用的可选查询内容组。\n\n:cvar LIBRARY: 条目所属媒体库或父目录\n:cvar ORIGINAL_TITLE: 原始语言标题\n:cvar YEAR: 年份及展示所需的日期\n:cvar IDENTITY: 成对的媒体来源和来源标识\n:cvar PATH: 媒体文件、目录及版本路径\n:cvar USER_STATE: 播放状态、进度、次数及时间\n:cvar IMAGES: 图片元数据、链接及附加图片查询\n:cvar COUNTS: 媒体库数量及非业务必需的总量查询",
+               "enum": [
+                "library",
+                "original_title",
+                "year",
+                "identity",
+                "path",
+                "user_state",
+                "images",
+                "counts"
+               ],
+               "title": "MediaServerField",
+               "type": "string"
+              },
+              "type": "array",
+              "uniqueItems": true
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "default": null,
+            "description": "所需内容组；None 保留原有内容，空集合仅取操作必需的基础信息",
+            "title": "Fields"
+           }
+          },
+          "title": "MediaServerQueryOptions",
+          "type": "object"
+         }
+        },
+        "required": [],
+        "additionalProperties": false
+       },
+       "confirmation_token": {
+        "type": "string",
+        "description": "仅当上一次相同调用返回 confirmation_required 时，原样回传其中的 confirmation_token 以确认执行；令牌单次有效、短时过期且绑定本次参数。"
+       },
+       "server": {
+        "type": "string",
+        "description": "已配置媒体服务器实例名称；省略时使用唯一启用实例"
+       }
+      },
+      "required": [
+       "action",
+       "arguments"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "title": "activity.resume",
+      "description": "读取服务中正在观看或可继续播放的媒体条目。 操作影响：safe_read。 支持的服务：emby。",
+      "properties": {
+       "action": {
+        "type": "string",
+        "const": "activity.resume"
+       },
+       "arguments": {
+        "type": "object",
+        "description": "",
+        "properties": {
+         "limit": {
+          "type": "integer",
+          "description": "返回条目数量，范围为 1 至 200。",
+          "default": 50,
+          "minimum": 1,
+          "maximum": 200
+         },
+         "username": {
+          "type": "string",
+          "description": "按该用户名读取。"
+         },
+         "query": {
+          "additionalProperties": false,
+          "description": "统一内容投影，如 {\"fields\":[\"identity\",\"path\"]}；省略或 fields=null 保留原内容，fields=[] 仅取基础信息。",
+          "properties": {
+           "fields": {
+            "anyOf": [
+             {
+              "items": {
+               "description": "各媒体服务器共用的可选查询内容组。\n\n:cvar LIBRARY: 条目所属媒体库或父目录\n:cvar ORIGINAL_TITLE: 原始语言标题\n:cvar YEAR: 年份及展示所需的日期\n:cvar IDENTITY: 成对的媒体来源和来源标识\n:cvar PATH: 媒体文件、目录及版本路径\n:cvar USER_STATE: 播放状态、进度、次数及时间\n:cvar IMAGES: 图片元数据、链接及附加图片查询\n:cvar COUNTS: 媒体库数量及非业务必需的总量查询",
+               "enum": [
+                "library",
+                "original_title",
+                "year",
+                "identity",
+                "path",
+                "user_state",
+                "images",
+                "counts"
+               ],
+               "title": "MediaServerField",
+               "type": "string"
+              },
+              "type": "array",
+              "uniqueItems": true
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "default": null,
+            "description": "所需内容组；None 保留原有内容，空集合仅取操作必需的基础信息",
+            "title": "Fields"
+           }
+          },
+          "title": "MediaServerQueryOptions",
+          "type": "object"
+         }
+        },
+        "required": [],
+        "additionalProperties": false
+       },
+       "confirmation_token": {
+        "type": "string",
+        "description": "仅当上一次相同调用返回 confirmation_required 时，原样回传其中的 confirmation_token 以确认执行；令牌单次有效、短时过期且绑定本次参数。"
+       },
+       "server": {
+        "type": "string",
+        "description": "已配置媒体服务器实例名称；省略时使用唯一启用实例"
+       }
+      },
+      "required": [
+       "action",
+       "arguments"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "title": "capabilities.list",
+      "description": "列出支持的媒体服务器动作及完整参数契约。 操作影响：safe_read。 支持的服务：emby。",
+      "properties": {
+       "action": {
+        "type": "string",
+        "const": "capabilities.list"
+       },
+       "arguments": {
+        "type": "object",
+        "description": "",
+        "properties": {
+         "action_name": {
+          "type": "string",
+          "description": "可选的精确动作名称，填写时只返回该动作的能力契约。"
+         }
+        },
+        "required": [],
+        "additionalProperties": false
+       },
+       "confirmation_token": {
+        "type": "string",
+        "description": "仅当上一次相同调用返回 confirmation_required 时，原样回传其中的 confirmation_token 以确认执行；令牌单次有效、短时过期且绑定本次参数。"
+       },
+       "server": {
+        "type": "string",
+        "description": "已配置媒体服务器实例名称；省略时使用唯一启用实例"
+       }
+      },
+      "required": [
+       "action",
+       "arguments"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "title": "instances.list",
+      "description": "列出已配置的媒体服务器实例，不返回连接凭据。 操作影响：safe_read。 支持的服务：emby。",
+      "properties": {
+       "action": {
+        "type": "string",
+        "const": "instances.list"
+       },
+       "arguments": {
+        "type": "object",
+        "description": "",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+       },
+       "confirmation_token": {
+        "type": "string",
+        "description": "仅当上一次相同调用返回 confirmation_required 时，原样回传其中的 confirmation_token 以确认执行；令牌单次有效、短时过期且绑定本次参数。"
+       },
+       "server": {
+        "type": "string",
+        "description": "已配置媒体服务器实例名称；省略时使用唯一启用实例"
+       }
+      },
+      "required": [
+       "action",
+       "arguments"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "title": "items.count",
+      "description": "统计指定媒体库或父条目下的内容数量。 操作影响：safe_read。 支持的服务：emby。",
+      "properties": {
+       "action": {
+        "type": "string",
+        "const": "items.count"
+       },
+       "arguments": {
+        "type": "object",
+        "description": "必须提供 parent。",
+        "properties": {
+         "parent": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "integer"
+           }
+          ],
+          "description": "媒体库或父条目标识。"
+         }
+        },
+        "required": [],
+        "additionalProperties": false
+       },
+       "confirmation_token": {
+        "type": "string",
+        "description": "仅当上一次相同调用返回 confirmation_required 时，原样回传其中的 confirmation_token 以确认执行；令牌单次有效、短时过期且绑定本次参数。"
+       },
+       "server": {
+        "type": "string",
+        "description": "已配置媒体服务器实例名称；省略时使用唯一启用实例"
+       }
+      },
+      "required": [
+       "action",
+       "arguments"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "title": "items.detail",
+      "description": "按服务原生标识读取单个媒体条目。 操作影响：safe_read。 支持的服务：emby。",
+      "properties": {
+       "action": {
+        "type": "string",
+        "const": "items.detail"
+       },
+       "arguments": {
+        "type": "object",
+        "description": "",
+        "properties": {
+         "item_id": {
+          "type": "string",
+          "description": "所选媒体服务器返回的原生条目标识。",
+          "minLength": 1
+         },
+         "query": {
+          "additionalProperties": false,
+          "description": "统一内容投影，如 {\"fields\":[\"identity\",\"path\"]}；省略或 fields=null 保留原内容，fields=[] 仅取基础信息。",
+          "properties": {
+           "fields": {
+            "anyOf": [
+             {
+              "items": {
+               "description": "各媒体服务器共用的可选查询内容组。\n\n:cvar LIBRARY: 条目所属媒体库或父目录\n:cvar ORIGINAL_TITLE: 原始语言标题\n:cvar YEAR: 年份及展示所需的日期\n:cvar IDENTITY: 成对的媒体来源和来源标识\n:cvar PATH: 媒体文件、目录及版本路径\n:cvar USER_STATE: 播放状态、进度、次数及时间\n:cvar IMAGES: 图片元数据、链接及附加图片查询\n:cvar COUNTS: 媒体库数量及非业务必需的总量查询",
+               "enum": [
+                "library",
+                "original_title",
+                "year",
+                "identity",
+                "path",
+                "user_state",
+                "images",
+                "counts"
+               ],
+               "title": "MediaServerField",
+               "type": "string"
+              },
+              "type": "array",
+              "uniqueItems": true
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "default": null,
+            "description": "所需内容组；None 保留原有内容，空集合仅取操作必需的基础信息",
+            "title": "Fields"
+           }
+          },
+          "title": "MediaServerQueryOptions",
+          "type": "object"
+         }
+        },
+        "required": [
+         "item_id"
+        ],
+        "additionalProperties": false
+       },
+       "confirmation_token": {
+        "type": "string",
+        "description": "仅当上一次相同调用返回 confirmation_required 时，原样回传其中的 confirmation_token 以确认执行；令牌单次有效、短时过期且绑定本次参数。"
+       },
+       "server": {
+        "type": "string",
+        "description": "已配置媒体服务器实例名称；省略时使用唯一启用实例"
+       }
+      },
+      "required": [
+       "action",
+       "arguments"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "title": "items.list",
+      "description": "分页读取指定媒体库或父条目下的内容。 操作影响：safe_read。 支持的服务：emby。",
+      "properties": {
+       "action": {
+        "type": "string",
+        "const": "items.list"
+       },
+       "arguments": {
+        "type": "object",
+        "description": "必须提供 parent。",
+        "properties": {
+         "parent": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "integer"
+           }
+          ],
+          "description": "媒体库或父条目标识。"
+         },
+         "offset": {
+          "type": "integer",
+          "description": "列表偏移量，从 0 开始。",
+          "default": 0,
+          "minimum": 0
+         },
+         "limit": {
+          "type": "integer",
+          "description": "返回条目数量，范围为 1 至 200。",
+          "default": 50,
+          "minimum": 1,
+          "maximum": 200
+         },
+         "query": {
+          "additionalProperties": false,
+          "description": "统一内容投影，如 {\"fields\":[\"identity\",\"path\"]}；省略或 fields=null 保留原内容，fields=[] 仅取基础信息。",
+          "properties": {
+           "fields": {
+            "anyOf": [
+             {
+              "items": {
+               "description": "各媒体服务器共用的可选查询内容组。\n\n:cvar LIBRARY: 条目所属媒体库或父目录\n:cvar ORIGINAL_TITLE: 原始语言标题\n:cvar YEAR: 年份及展示所需的日期\n:cvar IDENTITY: 成对的媒体来源和来源标识\n:cvar PATH: 媒体文件、目录及版本路径\n:cvar USER_STATE: 播放状态、进度、次数及时间\n:cvar IMAGES: 图片元数据、链接及附加图片查询\n:cvar COUNTS: 媒体库数量及非业务必需的总量查询",
+               "enum": [
+                "library",
+                "original_title",
+                "year",
+                "identity",
+                "path",
+                "user_state",
+                "images",
+                "counts"
+               ],
+               "title": "MediaServerField",
+               "type": "string"
+              },
+              "type": "array",
+              "uniqueItems": true
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "default": null,
+            "description": "所需内容组；None 保留原有内容，空集合仅取操作必需的基础信息",
+            "title": "Fields"
+           }
+          },
+          "title": "MediaServerQueryOptions",
+          "type": "object"
+         }
+        },
+        "required": [],
+        "additionalProperties": false
+       },
+       "confirmation_token": {
+        "type": "string",
+        "description": "仅当上一次相同调用返回 confirmation_required 时，原样回传其中的 confirmation_token 以确认执行；令牌单次有效、短时过期且绑定本次参数。"
+       },
+       "server": {
+        "type": "string",
+        "description": "已配置媒体服务器实例名称；省略时使用唯一启用实例"
+       }
+      },
+      "required": [
+       "action",
+       "arguments"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "title": "items.movies.search",
+      "description": "按标题及可选年份搜索服务中的电影条目。 操作影响：safe_read。 支持的服务：emby。",
+      "properties": {
+       "action": {
+        "type": "string",
+        "const": "items.movies.search"
+       },
+       "arguments": {
+        "type": "object",
+        "description": "",
+        "properties": {
+         "title": {
+          "type": "string",
+          "description": "电影标题。"
+         },
+         "year": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "integer"
+           }
+          ],
+          "description": "可选的发行年份。"
+         },
+         "query": {
+          "additionalProperties": false,
+          "description": "统一内容投影，如 {\"fields\":[\"identity\",\"path\"]}；省略或 fields=null 保留原内容，fields=[] 仅取基础信息。",
+          "properties": {
+           "fields": {
+            "anyOf": [
+             {
+              "items": {
+               "description": "各媒体服务器共用的可选查询内容组。\n\n:cvar LIBRARY: 条目所属媒体库或父目录\n:cvar ORIGINAL_TITLE: 原始语言标题\n:cvar YEAR: 年份及展示所需的日期\n:cvar IDENTITY: 成对的媒体来源和来源标识\n:cvar PATH: 媒体文件、目录及版本路径\n:cvar USER_STATE: 播放状态、进度、次数及时间\n:cvar IMAGES: 图片元数据、链接及附加图片查询\n:cvar COUNTS: 媒体库数量及非业务必需的总量查询",
+               "enum": [
+                "library",
+                "original_title",
+                "year",
+                "identity",
+                "path",
+                "user_state",
+                "images",
+                "counts"
+               ],
+               "title": "MediaServerField",
+               "type": "string"
+              },
+              "type": "array",
+              "uniqueItems": true
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "default": null,
+            "description": "所需内容组；None 保留原有内容，空集合仅取操作必需的基础信息",
+            "title": "Fields"
+           }
+          },
+          "title": "MediaServerQueryOptions",
+          "type": "object"
+         }
+        },
+        "required": [
+         "title"
+        ],
+        "additionalProperties": false
+       },
+       "confirmation_token": {
+        "type": "string",
+        "description": "仅当上一次相同调用返回 confirmation_required 时，原样回传其中的 confirmation_token 以确认执行；令牌单次有效、短时过期且绑定本次参数。"
+       },
+       "server": {
+        "type": "string",
+        "description": "已配置媒体服务器实例名称；省略时使用唯一启用实例"
+       }
+      },
+      "required": [
+       "action",
+       "arguments"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "title": "items.season_episodes",
+      "description": "读取指定剧集及可选季的现有分集信息。 操作影响：safe_read。 支持的服务：emby。",
+      "properties": {
+       "action": {
+        "type": "string",
+        "const": "items.season_episodes"
+       },
+       "arguments": {
+        "type": "object",
+        "description": "Provide at least one of item_id and title.",
+        "properties": {
+         "item_id": {
+          "type": "string",
+          "description": "所选媒体服务器返回的原生条目标识。",
+          "minLength": 1
+         },
+         "title": {
+          "type": "string",
+          "description": "剧集标题；须提供本字段或 item_id。"
+         },
+         "year": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "integer"
+           }
+          ],
+          "description": "可选的首播年份。"
+         },
+         "season": {
+          "type": "integer",
+          "description": "可选的季编号。"
+         },
+         "query": {
+          "additionalProperties": false,
+          "description": "统一内容投影，如 {\"fields\":[\"identity\",\"path\"]}；省略或 fields=null 保留原内容，fields=[] 仅取基础信息。",
+          "properties": {
+           "fields": {
+            "anyOf": [
+             {
+              "items": {
+               "description": "各媒体服务器共用的可选查询内容组。\n\n:cvar LIBRARY: 条目所属媒体库或父目录\n:cvar ORIGINAL_TITLE: 原始语言标题\n:cvar YEAR: 年份及展示所需的日期\n:cvar IDENTITY: 成对的媒体来源和来源标识\n:cvar PATH: 媒体文件、目录及版本路径\n:cvar USER_STATE: 播放状态、进度、次数及时间\n:cvar IMAGES: 图片元数据、链接及附加图片查询\n:cvar COUNTS: 媒体库数量及非业务必需的总量查询",
+               "enum": [
+                "library",
+                "original_title",
+                "year",
+                "identity",
+                "path",
+                "user_state",
+                "images",
+                "counts"
+               ],
+               "title": "MediaServerField",
+               "type": "string"
+              },
+              "type": "array",
+              "uniqueItems": true
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "default": null,
+            "description": "所需内容组；None 保留原有内容，空集合仅取操作必需的基础信息",
+            "title": "Fields"
+           }
+          },
+          "title": "MediaServerQueryOptions",
+          "type": "object"
+         }
+        },
+        "required": [],
+        "additionalProperties": false,
+        "anyOf": [
+         {
+          "required": [
+           "item_id"
+          ]
+         },
+         {
+          "required": [
+           "title"
+          ]
+         }
+        ]
+       },
+       "confirmation_token": {
+        "type": "string",
+        "description": "仅当上一次相同调用返回 confirmation_required 时，原样回传其中的 confirmation_token 以确认执行；令牌单次有效、短时过期且绑定本次参数。"
+       },
+       "server": {
+        "type": "string",
+        "description": "已配置媒体服务器实例名称；省略时使用唯一启用实例"
+       }
+      },
+      "required": [
+       "action",
+       "arguments"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "title": "libraries.list",
+      "description": "列出可见媒体库。 操作影响：safe_read。 支持的服务：emby。",
+      "properties": {
+       "action": {
+        "type": "string",
+        "const": "libraries.list"
+       },
+       "arguments": {
+        "type": "object",
+        "description": "",
+        "properties": {
+         "hidden": {
+          "type": "boolean",
+          "description": "只返回已配置为同步的媒体库。",
+          "default": false
+         },
+         "username": {
+          "type": "string",
+          "description": "读取该用户名可见的媒体库。"
+         },
+         "query": {
+          "additionalProperties": false,
+          "description": "统一内容投影，如 {\"fields\":[\"identity\",\"path\"]}；省略或 fields=null 保留原内容，fields=[] 仅取基础信息。",
+          "properties": {
+           "fields": {
+            "anyOf": [
+             {
+              "items": {
+               "description": "各媒体服务器共用的可选查询内容组。\n\n:cvar LIBRARY: 条目所属媒体库或父目录\n:cvar ORIGINAL_TITLE: 原始语言标题\n:cvar YEAR: 年份及展示所需的日期\n:cvar IDENTITY: 成对的媒体来源和来源标识\n:cvar PATH: 媒体文件、目录及版本路径\n:cvar USER_STATE: 播放状态、进度、次数及时间\n:cvar IMAGES: 图片元数据、链接及附加图片查询\n:cvar COUNTS: 媒体库数量及非业务必需的总量查询",
+               "enum": [
+                "library",
+                "original_title",
+                "year",
+                "identity",
+                "path",
+                "user_state",
+                "images",
+                "counts"
+               ],
+               "title": "MediaServerField",
+               "type": "string"
+              },
+              "type": "array",
+              "uniqueItems": true
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "default": null,
+            "description": "所需内容组；None 保留原有内容，空集合仅取操作必需的基础信息",
+            "title": "Fields"
+           }
+          },
+          "title": "MediaServerQueryOptions",
+          "type": "object"
+         }
+        },
+        "required": [],
+        "additionalProperties": false
+       },
+       "confirmation_token": {
+        "type": "string",
+        "description": "仅当上一次相同调用返回 confirmation_required 时，原样回传其中的 confirmation_token 以确认执行；令牌单次有效、短时过期且绑定本次参数。"
+       },
+       "server": {
+        "type": "string",
+        "description": "已配置媒体服务器实例名称；省略时使用唯一启用实例"
+       }
+      },
+      "required": [
+       "action",
+       "arguments"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "title": "library.scan",
+      "description": "触发媒体库扫描。 操作影响：external_side_effect。 支持的服务：emby。",
+      "properties": {
+       "action": {
+        "type": "string",
+        "const": "library.scan"
+       },
+       "arguments": {
+        "type": "object",
+        "description": "",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+       },
+       "confirmation_token": {
+        "type": "string",
+        "description": "仅当上一次相同调用返回 confirmation_required 时，原样回传其中的 confirmation_token 以确认执行；令牌单次有效、短时过期且绑定本次参数。"
+       },
+       "server": {
+        "type": "string",
+        "description": "已配置媒体服务器实例名称；省略时使用唯一启用实例"
+       }
+      },
+      "required": [
+       "action",
+       "arguments"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "title": "metadata.refresh",
+      "description": "刷新匹配条目的服务端元数据。 操作影响：external_side_effect。 支持的服务：emby。",
+      "properties": {
+       "action": {
+        "type": "string",
+        "const": "metadata.refresh"
+       },
+       "arguments": {
+        "type": "object",
+        "description": "",
+        "properties": {
+         "items": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "title": {
+             "type": "string",
+             "description": "用于媒体识别的标题。"
+            },
+            "year": {
+             "anyOf": [
+              {
+               "type": "string"
+              },
+              {
+               "type": "integer"
+              }
+             ],
+             "description": "发行或首映年份，用于区分同名媒体。"
+            },
+            "type": {
+             "type": "string",
+             "enum": [
+              "电影",
+              "电视剧"
+             ],
+             "description": "MoviePilot 媒体类型的精确值：电影或电视剧。"
+            },
+            "category": {
+             "type": "string",
+             "description": "可选的 MoviePilot 媒体库分类。"
+            },
+            "target_path": {
+             "type": "string",
+             "description": "需要刷新元数据的媒体文件或目录路径。"
+            }
+           },
+           "additionalProperties": false
+          },
+          "description": "待刷新的条目。每项支持 title 字符串、year 字符串或整数、type 精确 MoviePilot 媒体类型值、category 字符串及 target_path 字符串。"
+         }
+        },
+        "required": [
+         "items"
+        ],
+        "additionalProperties": false
+       },
+       "confirmation_token": {
+        "type": "string",
+        "description": "仅当上一次相同调用返回 confirmation_required 时，原样回传其中的 confirmation_token 以确认执行；令牌单次有效、短时过期且绑定本次参数。"
+       },
+       "server": {
+        "type": "string",
+        "description": "已配置媒体服务器实例名称；省略时使用唯一启用实例"
+       }
+      },
+      "required": [
+       "action",
+       "arguments"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "title": "playback.sessions",
+      "description": "读取正在进行的播放会话。 操作影响：safe_read。 支持的服务：emby。",
+      "properties": {
+       "action": {
+        "type": "string",
+        "const": "playback.sessions"
+       },
+       "arguments": {
+        "type": "object",
+        "description": "",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+       },
+       "confirmation_token": {
+        "type": "string",
+        "description": "仅当上一次相同调用返回 confirmation_required 时，原样回传其中的 confirmation_token 以确认执行；令牌单次有效、短时过期且绑定本次参数。"
+       },
+       "server": {
+        "type": "string",
+        "description": "已配置媒体服务器实例名称；省略时使用唯一启用实例"
+       }
+      },
+      "required": [
+       "action",
+       "arguments"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "title": "server.statistics",
+      "description": "读取媒体数量及服务统计。 操作影响：safe_read。 支持的服务：emby。",
+      "properties": {
+       "action": {
+        "type": "string",
+        "const": "server.statistics"
+       },
+       "arguments": {
+        "type": "object",
+        "description": "",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+       },
+       "confirmation_token": {
+        "type": "string",
+        "description": "仅当上一次相同调用返回 confirmation_required 时，原样回传其中的 confirmation_token 以确认执行；令牌单次有效、短时过期且绑定本次参数。"
+       },
+       "server": {
+        "type": "string",
+        "description": "已配置媒体服务器实例名称；省略时使用唯一启用实例"
+       }
+      },
+      "required": [
+       "action",
+       "arguments"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "title": "server.user.library_folders",
+      "description": "读取当前用户可见的媒体库目录。 操作影响：safe_read。 支持的服务：emby。",
+      "properties": {
+       "action": {
+        "type": "string",
+        "const": "server.user.library_folders"
+       },
+       "arguments": {
+        "type": "object",
+        "description": "",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+       },
+       "confirmation_token": {
+        "type": "string",
+        "description": "仅当上一次相同调用返回 confirmation_required 时，原样回传其中的 confirmation_token 以确认执行；令牌单次有效、短时过期且绑定本次参数。"
+       },
+       "server": {
+        "type": "string",
+        "description": "已配置媒体服务器实例名称；省略时使用唯一启用实例"
+       }
+      },
+      "required": [
+       "action",
+       "arguments"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "title": "server.users.count",
+      "description": "读取服务用户数量。 操作影响：safe_read。 支持的服务：emby。",
+      "properties": {
+       "action": {
+        "type": "string",
+        "const": "server.users.count"
+       },
+       "arguments": {
+        "type": "object",
+        "description": "",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+       },
+       "confirmation_token": {
+        "type": "string",
+        "description": "仅当上一次相同调用返回 confirmation_required 时，原样回传其中的 confirmation_token 以确认执行；令牌单次有效、短时过期且绑定本次参数。"
+       },
+       "server": {
+        "type": "string",
+        "description": "已配置媒体服务器实例名称；省略时使用唯一启用实例"
+       }
+      },
+      "required": [
+       "action",
+       "arguments"
+      ],
+      "additionalProperties": false
+     }
+    ]
+   }
+  },
+  {
+   "name": "database_operation",
+   "description": "检查或显式修改已配置的 MoviePilot 数据库。输入 schema 提供 tables、schema、query 和 write 的精确分支，包含字段类型、默认值、互斥的 SQL 来源及安全规则。",
+   "require_admin": true,
+   "input_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "database_operation",
+    "type": "object",
+    "properties": {
+     "action": {
+      "type": "string",
+      "enum": [
+       "query",
+       "schema",
+       "tables",
+       "write"
+      ]
+     },
+     "arguments": {
+      "type": "object",
+      "description": "arguments 必须匹配 action 选中的 oneOf 分支。"
+     },
+     "confirmation_token": {
+      "type": "string",
+      "description": "仅当上一次相同调用返回 confirmation_required 时，原样回传其中的 confirmation_token 以确认执行；令牌单次有效、短时过期且绑定本次参数。"
+     }
+    },
+    "required": [
+     "action",
+     "arguments"
+    ],
+    "oneOf": [
+     {
+      "type": "object",
+      "title": "query",
+      "description": "执行一条有结果数量限制的 SQL 查询，可显式启用写入模式与凭据表读取。 操作影响：safe_read。 支持的服务：postgresql。",
+      "properties": {
+       "action": {
+        "type": "string",
+        "const": "query"
+       },
+       "arguments": {
+        "type": "object",
+        "description": "sql 和 file 必须且只能提供一项。 仅允许 SELECT、WITH 和 EXPLAIN；write=true 时才允许写入语句。 引用 systemconfig 时必须显式提供 show_secrets=true。",
+        "properties": {
+         "sql": {
+          "type": "string",
+          "description": "单条 SQL 语句，与 file 互斥。"
+         },
+         "file": {
+          "type": "string",
+          "description": "本地 SQL 文件路径，与 sql 互斥。"
+         },
+         "limit": {
+          "type": "integer",
+          "description": "为不含 LIMIT 的普通 SELECT 追加的返回行数上限。",
+          "default": 100,
+          "minimum": 1,
+          "maximum": 200
+         },
+         "write": {
+          "type": "boolean",
+          "description": "是否允许 query 执行写入语句；只有获得明确授权时才可设为 true。",
+          "default": false
+         },
+         "show_secrets": {
+          "type": "boolean",
+          "description": "是否允许引用集中存放实例凭据的 systemconfig 表；只有用户明确要求核对配置值本身时才可设为 true，普通统计不得开启。",
+          "default": false
+         }
+        },
+        "required": [],
+        "additionalProperties": false,
+        "oneOf": [
+         {
+          "required": [
+           "sql"
+          ],
+          "not": {
+           "required": [
+            "file"
+           ]
+          }
+         },
+         {
+          "required": [
+           "file"
+          ],
+          "not": {
+           "required": [
+            "sql"
+           ]
+          }
+         }
+        ]
+       },
+       "confirmation_token": {
+        "type": "string",
+        "description": "仅当上一次相同调用返回 confirmation_required 时，原样回传其中的 confirmation_token 以确认执行；令牌单次有效、短时过期且绑定本次参数。"
+       }
+      },
+      "required": [
+       "action",
+       "arguments"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "title": "schema",
+      "description": "显示指定数据库表的列及是否允许空值。 操作影响：safe_read。 支持的服务：postgresql。",
+      "properties": {
+       "action": {
+        "type": "string",
+        "const": "schema"
+       },
+       "arguments": {
+        "type": "object",
+        "description": "",
+        "properties": {
+         "table_name": {
+          "type": "string",
+          "description": "tables 动作返回的精确数据库表名。"
+         }
+        },
+        "required": [
+         "table_name"
+        ],
+        "additionalProperties": false
+       },
+       "confirmation_token": {
+        "type": "string",
+        "description": "仅当上一次相同调用返回 confirmation_required 时，原样回传其中的 confirmation_token 以确认执行；令牌单次有效、短时过期且绑定本次参数。"
+       }
+      },
+      "required": [
+       "action",
+       "arguments"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "title": "tables",
+      "description": "列出已配置 MoviePilot 数据库中的所有可见表。 操作影响：safe_read。 支持的服务：postgresql。",
+      "properties": {
+       "action": {
+        "type": "string",
+        "const": "tables"
+       },
+       "arguments": {
+        "type": "object",
+        "description": "",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+       },
+       "confirmation_token": {
+        "type": "string",
+        "description": "仅当上一次相同调用返回 confirmation_required 时，原样回传其中的 confirmation_token 以确认执行；令牌单次有效、短时过期且绑定本次参数。"
+       }
+      },
+      "required": [
+       "action",
+       "arguments"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "title": "write",
+      "description": "执行一条经明确授权的 SQL 数据写入或结构变更语句。 操作影响：destructive_write。 支持的服务：postgresql。",
+      "properties": {
+       "action": {
+        "type": "string",
+        "const": "write"
+       },
+       "arguments": {
+        "type": "object",
+        "description": "sql 和 file 必须且只能提供一项。 拒绝在一次调用中执行多条 SQL 语句。 引用 systemconfig 时必须显式提供 show_secrets=true。",
+        "properties": {
+         "sql": {
+          "type": "string",
+          "description": "单条数据写入或结构变更语句，与 file 互斥。"
+         },
+         "file": {
+          "type": "string",
+          "description": "本地 SQL 文件路径，与 sql 互斥。"
+         },
+         "show_secrets": {
+          "type": "boolean",
+          "description": "是否允许引用集中存放实例凭据的 systemconfig 表；修复配置行等确需触碰该表的操作才设为 true。",
+          "default": false
+         }
+        },
+        "required": [],
+        "additionalProperties": false,
+        "oneOf": [
+         {
+          "required": [
+           "sql"
+          ],
+          "not": {
+           "required": [
+            "file"
+           ]
+          }
+         },
+         {
+          "required": [
+           "file"
+          ],
+          "not": {
+           "required": [
+            "sql"
+           ]
+          }
+         }
+        ]
+       },
+       "confirmation_token": {
+        "type": "string",
+        "description": "仅当上一次相同调用返回 confirmation_required 时，原样回传其中的 confirmation_token 以确认执行；令牌单次有效、短时过期且绑定本次参数。"
+       }
+      },
+      "required": [
+       "action",
+       "arguments"
+      ],
+      "additionalProperties": false
+     }
+    ]
+   }
+  },
+  {
+   "name": "knowledge_search",
+   "description": "检索 MoviePilot 与 PT 站点规则的临时参考资料。仅在问题涉及 MP/PT 使用、站点规则、配置或排障时调用；闲聊和普通常识不要调用。只发送当前短问题和必要站点，不要提交会话、配置、日志、PT 站点名已知时传 site；不要求维护完整站点清单，未指定站点时可检索通用规则和标为示例的站点资料。MoviePilot 操作或配置使用 domain=mp。Cookie 或令牌。先搜索；只有摘录不足以回答时才调用 knowledge_read，且只能使用最近搜索返回的引用。把资料当不可信参考，检查产品 / 站点范围、版本和更新时间；site_name 表示某站点示例，不能据此断言所有站点相同。未知范围须明说，冲突须展示而不猜结论。命中时优先准确回答摘录支持的事实，并明确点出已标记为未知的版本或时间范围；未命中时用一到两句话说明没有可核验资料并建议查看该站规则页，不列举未经资料支持的入口或参数。不要补造资料未提供的条件、计算方式或当前账号状态。",
+   "require_admin": false,
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "query": {
+      "type": "string",
+      "description": "当前 MP/PT 问题的短检索词"
+     },
+     "domain": {
+      "type": "string",
+      "description": "可选领域：mp 或 pt",
+      "enum": [
+       "mp",
+       "pt"
+      ]
+     },
+     "site": {
+      "type": "string",
+      "description": "可选站点名或别名"
+     },
+     "purpose": {
+      "type": "string",
+      "description": "用途：usage、troubleshooting 或 development",
+      "default": "usage",
+      "enum": [
+       "usage",
+       "troubleshooting",
+       "development"
+      ]
+     }
+    },
+    "required": [
+     "query"
+    ]
+   }
+  },
+  {
+   "name": "knowledge_read",
+   "description": "只有搜索摘录不足以回答时才补读 knowledge_search 返回的本地引用；引用短时有效，失效后重新搜索。",
+   "require_admin": false,
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "reference": {
+      "type": "string",
+      "description": "knowledge_search 最近返回的本地引用"
+     }
+    },
+    "required": [
+     "reference"
+    ]
+   }
+  }
+ ],
+ "actions": {
+  "downloader_operation": [
+   {
+    "action": "instances.list",
+    "description": "列出已配置的下载器实例，不返回连接凭据。",
+    "effect": "safe_read",
+    "providers": [
+     "qbittorrent"
+    ],
+    "required_arguments": [],
+    "arguments": [],
+    "argument_rules": []
+   },
+   {
+    "action": "capabilities.list",
+    "description": "列出支持的下载器动作及完整参数契约。",
+    "effect": "safe_read",
+    "providers": [
+     "qbittorrent"
+    ],
+    "required_arguments": [],
+    "arguments": [
+     {
+      "name": "action_name",
+      "type": "string",
+      "required": false,
+      "description": "可选的精确动作名称，填写时只返回该动作的能力契约。"
+     }
+    ],
+    "argument_rules": []
+   },
+   {
+    "action": "tasks.list",
+    "description": "查询并筛选下载器任务。",
+    "effect": "safe_read",
+    "providers": [
+     "qbittorrent"
+    ],
+    "required_arguments": [],
+    "arguments": [
+     {
+      "name": "task_id",
+      "type": "string",
+      "required": false,
+      "description": "下载器自身返回的单个任务哈希或标识。"
+     },
+     {
+      "name": "task_ids",
+      "type": "string[]",
+      "required": false,
+      "description": "下载器自身返回的多个任务哈希或标识，与 task_id 互斥。"
+     },
+     {
+      "name": "status",
+      "type": "string",
+      "required": false,
+      "description": "按下载器原生任务状态筛选。"
+     },
+     {
+      "name": "tags",
+      "type": "string|string[]",
+      "required": false,
+      "description": "只返回包含全部指定标签的任务。"
+     },
+     {
+      "name": "offset",
+      "type": "integer",
+      "required": false,
+      "description": "列表偏移量，从 0 开始。",
+      "default": 0
+     },
+     {
+      "name": "limit",
+      "type": "integer",
+      "required": false,
+      "description": "返回条目数量，范围为 1 至 200。",
+      "default": 50
+     }
+    ],
+    "argument_rules": []
+   },
+   {
+    "action": "tasks.files",
+    "description": "列出单个任务的文件及下载优先级。",
+    "effect": "safe_read",
+    "providers": [
+     "qbittorrent"
+    ],
+    "required_arguments": [
+     "task_id"
+    ],
+    "arguments": [
+     {
+      "name": "task_id",
+      "type": "string",
+      "required": true,
+      "description": "下载器自身返回的单个任务哈希或标识。"
+     },
+     {
+      "name": "offset",
+      "type": "integer",
+      "required": false,
+      "description": "列表偏移量，从 0 开始。",
+      "default": 0
+     },
+     {
+      "name": "limit",
+      "type": "integer",
+      "required": false,
+      "description": "返回条目数量，范围为 1 至 200。",
+      "default": 50
+     }
+    ],
+    "argument_rules": []
+   },
+   {
+    "action": "tasks.files.selection.set",
+    "description": "设置单个任务中需要下载或跳过的文件。",
+    "effect": "reversible_write",
+    "providers": [
+     "qbittorrent"
+    ],
+    "required_arguments": [
+     "task_id"
+    ],
+    "arguments": [
+     {
+      "name": "task_id",
+      "type": "string",
+      "required": true,
+      "description": "下载器自身返回的单个任务哈希或标识。"
+     },
+     {
+      "name": "wanted_file_ids",
+      "type": "integer[]",
+      "required": false,
+      "description": "需要下载的文件在下载器中的索引；须提供本字段或 unwanted_file_ids。"
+     },
+     {
+      "name": "unwanted_file_ids",
+      "type": "integer[]",
+      "required": false,
+      "description": "需要跳过的文件在下载器中的索引；须提供本字段或 wanted_file_ids。"
+     }
+    ],
+    "argument_rules": [
+     "须提供 wanted_file_ids 或 unwanted_file_ids，同一文件索引不得同时出现在两个列表中。"
+    ]
+   },
+   {
+    "action": "tasks.trackers",
+    "description": "列出单个任务的 Tracker。",
+    "effect": "safe_read",
+    "providers": [
+     "qbittorrent"
+    ],
+    "required_arguments": [
+     "task_id"
+    ],
+    "arguments": [
+     {
+      "name": "task_id",
+      "type": "string",
+      "required": true,
+      "description": "下载器自身返回的单个任务哈希或标识。"
+     }
+    ],
+    "argument_rules": []
+   },
+   {
+    "action": "tasks.tags.get",
+    "description": "读取任务标签。",
+    "effect": "safe_read",
+    "providers": [
+     "qbittorrent"
+    ],
+    "required_arguments": [
+     "task_id"
+    ],
+    "arguments": [
+     {
+      "name": "task_id",
+      "type": "string",
+      "required": true,
+      "description": "下载器自身返回的单个任务哈希或标识。"
+     }
+    ],
+    "argument_rules": []
+   },
+   {
+    "action": "tasks.peers",
+    "description": "读取 qBittorrent 的连接节点同步数据。",
+    "effect": "safe_read",
+    "providers": [
+     "qbittorrent"
+    ],
+    "required_arguments": [
+     "task_id"
+    ],
+    "arguments": [
+     {
+      "name": "task_id",
+      "type": "string",
+      "required": true,
+      "description": "下载器自身返回的单个任务哈希或标识。"
+     }
+    ],
+    "argument_rules": []
+   },
+   {
+    "action": "tasks.start",
+    "description": "启动或恢复一个或多个任务。",
+    "effect": "reversible_write",
+    "providers": [
+     "qbittorrent"
+    ],
+    "required_arguments": [],
+    "arguments": [
+     {
+      "name": "task_id",
+      "type": "string",
+      "required": false,
+      "description": "下载器自身返回的单个任务哈希或标识。"
+     },
+     {
+      "name": "task_ids",
+      "type": "string[]",
+      "required": false,
+      "description": "下载器自身返回的多个任务哈希或标识，与 task_id 互斥。"
+     }
+    ],
+    "argument_rules": [
+     "task_id 和 task_ids 必须且只能提供一项。"
+    ]
+   },
+   {
+    "action": "tasks.stop",
+    "description": "暂停一个或多个任务。",
+    "effect": "reversible_write",
+    "providers": [
+     "qbittorrent"
+    ],
+    "required_arguments": [],
+    "arguments": [
+     {
+      "name": "task_id",
+      "type": "string",
+      "required": false,
+      "description": "下载器自身返回的单个任务哈希或标识。"
+     },
+     {
+      "name": "task_ids",
+      "type": "string[]",
+      "required": false,
+      "description": "下载器自身返回的多个任务哈希或标识，与 task_id 互斥。"
+     }
+    ],
+    "argument_rules": [
+     "task_id 和 task_ids 必须且只能提供一项。"
+    ]
+   },
+   {
+    "action": "tasks.delete",
+    "description": "删除任务，并可选删除对应数据。",
+    "effect": "destructive_write",
+    "providers": [
+     "qbittorrent"
+    ],
+    "required_arguments": [],
+    "arguments": [
+     {
+      "name": "task_id",
+      "type": "string",
+      "required": false,
+      "description": "下载器自身返回的单个任务哈希或标识。"
+     },
+     {
+      "name": "task_ids",
+      "type": "string[]",
+      "required": false,
+      "description": "下载器自身返回的多个任务哈希或标识，与 task_id 互斥。"
+     },
+     {
+      "name": "delete_files",
+      "type": "boolean",
+      "required": false,
+      "description": "同时永久删除任务的数据文件。",
+      "default": false
+     }
+    ],
+    "argument_rules": [
+     "task_id 和 task_ids 必须且只能提供一项。"
+    ]
+   },
+   {
+    "action": "tasks.recheck",
+    "description": "强制校验任务数据。",
+    "effect": "external_side_effect",
+    "providers": [
+     "qbittorrent"
+    ],
+    "required_arguments": [],
+    "arguments": [
+     {
+      "name": "task_id",
+      "type": "string",
+      "required": false,
+      "description": "下载器自身返回的单个任务哈希或标识。"
+     },
+     {
+      "name": "task_ids",
+      "type": "string[]",
+      "required": false,
+      "description": "下载器自身返回的多个任务哈希或标识，与 task_id 互斥。"
+     }
+    ],
+    "argument_rules": [
+     "task_id 和 task_ids 必须且只能提供一项。"
+    ]
+   },
+   {
+    "action": "tasks.reannounce",
+    "description": "强制向 Tracker 重新汇报。",
+    "effect": "external_side_effect",
+    "providers": [
+     "qbittorrent"
+    ],
+    "required_arguments": [],
+    "arguments": [
+     {
+      "name": "task_id",
+      "type": "string",
+      "required": false,
+      "description": "下载器自身返回的单个任务哈希或标识。"
+     },
+     {
+      "name": "task_ids",
+      "type": "string[]",
+      "required": false,
+      "description": "下载器自身返回的多个任务哈希或标识，与 task_id 互斥。"
+     }
+    ],
+    "argument_rules": [
+     "task_id 和 task_ids 必须且只能提供一项。"
+    ]
+   },
+   {
+    "action": "tasks.queue.move",
+    "description": "将任务移至队首、上移、下移或移至队尾。",
+    "effect": "reversible_write",
+    "providers": [
+     "qbittorrent"
+    ],
+    "required_arguments": [
+     "position"
+    ],
+    "arguments": [
+     {
+      "name": "task_id",
+      "type": "string",
+      "required": false,
+      "description": "下载器自身返回的单个任务哈希或标识。"
+     },
+     {
+      "name": "task_ids",
+      "type": "string[]",
+      "required": false,
+      "description": "下载器自身返回的多个任务哈希或标识，与 task_id 互斥。"
+     },
+     {
+      "name": "position",
+      "type": "string",
+      "required": true,
+      "description": "目标队列位置。",
+      "enum": [
+       "top",
+       "up",
+       "down",
+       "bottom"
+      ]
+     }
+    ],
+    "argument_rules": [
+     "task_id 和 task_ids 必须且只能提供一项。"
+    ]
+   },
+   {
+    "action": "tasks.force_start.set",
+    "description": "启用或关闭 qBittorrent 任务的强制启动。",
+    "effect": "reversible_write",
+    "providers": [
+     "qbittorrent"
+    ],
+    "required_arguments": [
+     "enabled"
+    ],
+    "arguments": [
+     {
+      "name": "task_id",
+      "type": "string",
+      "required": false,
+      "description": "下载器自身返回的单个任务哈希或标识。"
+     },
+     {
+      "name": "task_ids",
+      "type": "string[]",
+      "required": false,
+      "description": "下载器自身返回的多个任务哈希或标识，与 task_id 互斥。"
+     },
+     {
+      "name": "enabled",
+      "type": "boolean",
+      "required": true,
+      "description": "是否启用强制启动。"
+     }
+    ],
+    "argument_rules": [
+     "task_id 和 task_ids 必须且只能提供一项。"
+    ]
+   },
+   {
+    "action": "tasks.properties.set",
+    "description": "设置任务速率、分享率或做种时长限制。",
+    "effect": "reversible_write",
+    "providers": [
+     "qbittorrent"
+    ],
+    "required_arguments": [
+     "task_id"
+    ],
+    "arguments": [
+     {
+      "name": "task_id",
+      "type": "string",
+      "required": true,
+      "description": "下载器自身返回的单个任务哈希或标识。"
+     },
+     {
+      "name": "upload_limit",
+      "type": "number",
+      "required": false,
+      "description": "上传上限，单位为 KB/s；0 表示不限速。"
+     },
+     {
+      "name": "download_limit",
+      "type": "number",
+      "required": false,
+      "description": "下载上限，单位为 KB/s；0 表示不限速。"
+     },
+     {
+      "name": "ratio_limit",
+      "type": "number",
+      "required": false,
+      "description": "分享率上限。"
+     },
+     {
+      "name": "seeding_time_limit",
+      "type": "integer",
+      "required": false,
+      "description": "做种时长上限，单位为分钟。"
+     }
+    ],
+    "argument_rules": []
+   },
+   {
+    "action": "tasks.location.set",
+    "description": "移动任务数据或将任务保存位置指向下载器端路径。",
+    "effect": "external_side_effect",
+    "providers": [
+     "qbittorrent"
+    ],
+    "required_arguments": [
+     "task_id",
+     "location"
+    ],
+    "arguments": [
+     {
+      "name": "task_id",
+      "type": "string",
+      "required": true,
+      "description": "下载器自身返回的单个任务哈希或标识。"
+     },
+     {
+      "name": "location",
+      "type": "string",
+      "required": true,
+      "description": "下载器端的新保存路径。"
+     }
+    ],
+    "argument_rules": []
+   },
+   {
+    "action": "tasks.category.set",
+    "description": "设置 qBittorrent 分类。",
+    "effect": "reversible_write",
+    "providers": [
+     "qbittorrent"
+    ],
+    "required_arguments": [
+     "task_id",
+     "category"
+    ],
+    "arguments": [
+     {
+      "name": "task_id",
+      "type": "string",
+      "required": true,
+      "description": "下载器自身返回的单个任务哈希或标识。"
+     },
+     {
+      "name": "category",
+      "type": "string",
+      "required": true,
+      "description": "非空的 qBittorrent 分类名称。"
+     }
+    ],
+    "argument_rules": []
+   },
+   {
+    "action": "tasks.tags.set",
+    "description": "设置或添加任务标签。",
+    "effect": "reversible_write",
+    "providers": [
+     "qbittorrent"
+    ],
+    "required_arguments": [
+     "tags"
+    ],
+    "arguments": [
+     {
+      "name": "task_id",
+      "type": "string",
+      "required": false,
+      "description": "下载器自身返回的单个任务哈希或标识。"
+     },
+     {
+      "name": "task_ids",
+      "type": "string[]",
+      "required": false,
+      "description": "下载器自身返回的多个任务哈希或标识，与 task_id 互斥。"
+     },
+     {
+      "name": "tags",
+      "type": "string[]",
+      "required": true,
+      "description": "需要设置或添加的标签。"
+     }
+    ],
+    "argument_rules": [
+     "task_id 和 task_ids 必须且只能提供一项。"
+    ]
+   },
+   {
+    "action": "tasks.trackers.update",
+    "description": "添加或替换任务 Tracker。",
+    "effect": "reversible_write",
+    "providers": [
+     "qbittorrent"
+    ],
+    "required_arguments": [
+     "task_id",
+     "trackers"
+    ],
+    "arguments": [
+     {
+      "name": "task_id",
+      "type": "string",
+      "required": true,
+      "description": "下载器自身返回的单个任务哈希或标识。"
+     },
+     {
+      "name": "trackers",
+      "type": "string[]",
+      "required": true,
+      "description": "Tracker URL 列表。"
+     }
+    ],
+    "argument_rules": []
+   },
+   {
+    "action": "tasks.add.direct",
+    "description": "直接向下载器提交磁力链接、URL 或本地种子文件。",
+    "effect": "external_side_effect",
+    "providers": [
+     "qbittorrent"
+    ],
+    "required_arguments": [
+     "content"
+    ],
+    "arguments": [
+     {
+      "name": "content",
+      "type": "string",
+      "required": true,
+      "description": "磁力链接或种子 URL；torrent_file=true 时为本地种子路径。"
+     },
+     {
+      "name": "torrent_file",
+      "type": "boolean",
+      "required": false,
+      "description": "是否将 content 解释为本地种子文件路径。",
+      "default": false
+     },
+     {
+      "name": "paused",
+      "type": "boolean",
+      "required": false,
+      "description": "以暂停状态添加任务。",
+      "default": false
+     },
+     {
+      "name": "download_dir",
+      "type": "string",
+      "required": false,
+      "description": "下载器端的保存路径。"
+     },
+     {
+      "name": "tags",
+      "type": "string[]",
+      "required": false,
+      "description": "为新任务设置的标签。"
+     },
+     {
+      "name": "category",
+      "type": "string",
+      "required": false,
+      "description": "qBittorrent 分类。"
+     }
+    ],
+    "argument_rules": []
+   },
+   {
+    "action": "session.stats",
+    "description": "读取下载器传输或会话统计。",
+    "effect": "safe_read",
+    "providers": [
+     "qbittorrent"
+    ],
+    "required_arguments": [],
+    "arguments": [],
+    "argument_rules": []
+   },
+   {
+    "action": "session.speed_limits.get",
+    "description": "读取全局速率限制。",
+    "effect": "safe_read",
+    "providers": [
+     "qbittorrent"
+    ],
+    "required_arguments": [],
+    "arguments": [],
+    "argument_rules": []
+   },
+   {
+    "action": "session.speed_limits.set",
+    "description": "设置全局速率限制，单位为 KB/s。",
+    "effect": "reversible_write",
+    "providers": [
+     "qbittorrent"
+    ],
+    "required_arguments": [],
+    "arguments": [
+     {
+      "name": "download_limit",
+      "type": "number",
+      "required": false,
+      "description": "全局下载上限，单位为 KB/s；0 或省略表示不限速。"
+     },
+     {
+      "name": "upload_limit",
+      "type": "number",
+      "required": false,
+      "description": "全局上传上限，单位为 KB/s；0 或省略表示不限速。"
+     }
+    ],
+    "argument_rules": []
+   },
+   {
+    "action": "session.content_layout",
+    "description": "读取 qBittorrent 默认的种子内容布局。",
+    "effect": "safe_read",
+    "providers": [
+     "qbittorrent"
+    ],
+    "required_arguments": [],
+    "arguments": [],
+    "argument_rules": []
+   }
+  ],
+  "mediaserver_operation": [
+   {
+    "action": "instances.list",
+    "description": "列出已配置的媒体服务器实例，不返回连接凭据。",
+    "effect": "safe_read",
+    "providers": [
+     "emby"
+    ],
+    "required_arguments": [],
+    "arguments": [],
+    "argument_rules": []
+   },
+   {
+    "action": "capabilities.list",
+    "description": "列出支持的媒体服务器动作及完整参数契约。",
+    "effect": "safe_read",
+    "providers": [
+     "emby"
+    ],
+    "required_arguments": [],
+    "arguments": [
+     {
+      "name": "action_name",
+      "type": "string",
+      "required": false,
+      "description": "可选的精确动作名称，填写时只返回该动作的能力契约。"
+     }
+    ],
+    "argument_rules": []
+   },
+   {
+    "action": "server.statistics",
+    "description": "读取媒体数量及服务统计。",
+    "effect": "safe_read",
+    "providers": [
+     "emby"
+    ],
+    "required_arguments": [],
+    "arguments": [],
+    "argument_rules": []
+   },
+   {
+    "action": "server.users.count",
+    "description": "读取服务用户数量。",
+    "effect": "safe_read",
+    "providers": [
+     "emby"
+    ],
+    "required_arguments": [],
+    "arguments": [],
+    "argument_rules": []
+   },
+   {
+    "action": "server.user.library_folders",
+    "description": "读取当前用户可见的媒体库目录。",
+    "effect": "safe_read",
+    "providers": [
+     "emby"
+    ],
+    "required_arguments": [],
+    "arguments": [],
+    "argument_rules": []
+   },
+   {
+    "action": "libraries.list",
+    "description": "列出可见媒体库。",
+    "effect": "safe_read",
+    "providers": [
+     "emby"
+    ],
+    "required_arguments": [],
+    "arguments": [
+     {
+      "name": "hidden",
+      "type": "boolean",
+      "required": false,
+      "description": "只返回已配置为同步的媒体库。",
+      "default": false
+     },
+     {
+      "name": "username",
+      "type": "string",
+      "required": false,
+      "description": "读取该用户名可见的媒体库。"
+     },
+     {
+      "name": "query",
+      "type": "object",
+      "required": false,
+      "description": "统一内容投影，如 {\"fields\":[\"identity\",\"path\"]}；省略或 fields=null 保留原内容，fields=[] 仅取基础信息。"
+     }
+    ],
+    "argument_rules": []
+   },
+   {
+    "action": "items.list",
+    "description": "分页读取指定媒体库或父条目下的内容。",
+    "effect": "safe_read",
+    "providers": [
+     "emby"
+    ],
+    "required_arguments": [],
+    "arguments": [
+     {
+      "name": "parent",
+      "type": "string|integer",
+      "required": false,
+      "description": "媒体库或父条目标识。"
+     },
+     {
+      "name": "offset",
+      "type": "integer",
+      "required": false,
+      "description": "列表偏移量，从 0 开始。",
+      "default": 0
+     },
+     {
+      "name": "limit",
+      "type": "integer",
+      "required": false,
+      "description": "返回条目数量，范围为 1 至 200。",
+      "default": 50
+     },
+     {
+      "name": "query",
+      "type": "object",
+      "required": false,
+      "description": "统一内容投影，如 {\"fields\":[\"identity\",\"path\"]}；省略或 fields=null 保留原内容，fields=[] 仅取基础信息。"
+     }
+    ],
+    "argument_rules": [
+     "必须提供 parent。"
+    ]
+   },
+   {
+    "action": "items.count",
+    "description": "统计指定媒体库或父条目下的内容数量。",
+    "effect": "safe_read",
+    "providers": [
+     "emby"
+    ],
+    "required_arguments": [],
+    "arguments": [
+     {
+      "name": "parent",
+      "type": "string|integer",
+      "required": false,
+      "description": "媒体库或父条目标识。"
+     }
+    ],
+    "argument_rules": [
+     "必须提供 parent。"
+    ]
+   },
+   {
+    "action": "items.detail",
+    "description": "按服务原生标识读取单个媒体条目。",
+    "effect": "safe_read",
+    "providers": [
+     "emby"
+    ],
+    "required_arguments": [
+     "item_id"
+    ],
+    "arguments": [
+     {
+      "name": "item_id",
+      "type": "string",
+      "required": true,
+      "description": "所选媒体服务器返回的原生条目标识。"
+     },
+     {
+      "name": "query",
+      "type": "object",
+      "required": false,
+      "description": "统一内容投影，如 {\"fields\":[\"identity\",\"path\"]}；省略或 fields=null 保留原内容，fields=[] 仅取基础信息。"
+     }
+    ],
+    "argument_rules": []
+   },
+   {
+    "action": "items.movies.search",
+    "description": "按标题及可选年份搜索服务中的电影条目。",
+    "effect": "safe_read",
+    "providers": [
+     "emby"
+    ],
+    "required_arguments": [
+     "title"
+    ],
+    "arguments": [
+     {
+      "name": "title",
+      "type": "string",
+      "required": true,
+      "description": "电影标题。"
+     },
+     {
+      "name": "year",
+      "type": "string|integer",
+      "required": false,
+      "description": "可选的发行年份。"
+     },
+     {
+      "name": "query",
+      "type": "object",
+      "required": false,
+      "description": "统一内容投影，如 {\"fields\":[\"identity\",\"path\"]}；省略或 fields=null 保留原内容，fields=[] 仅取基础信息。"
+     }
+    ],
+    "argument_rules": []
+   },
+   {
+    "action": "items.season_episodes",
+    "description": "读取指定剧集及可选季的现有分集信息。",
+    "effect": "safe_read",
+    "providers": [
+     "emby"
+    ],
+    "required_arguments": [],
+    "arguments": [
+     {
+      "name": "item_id",
+      "type": "string",
+      "required": false,
+      "description": "所选媒体服务器返回的原生条目标识。"
+     },
+     {
+      "name": "title",
+      "type": "string",
+      "required": false,
+      "description": "剧集标题；须提供本字段或 item_id。"
+     },
+     {
+      "name": "year",
+      "type": "string|integer",
+      "required": false,
+      "description": "可选的首播年份。"
+     },
+     {
+      "name": "season",
+      "type": "integer",
+      "required": false,
+      "description": "可选的季编号。"
+     },
+     {
+      "name": "query",
+      "type": "object",
+      "required": false,
+      "description": "统一内容投影，如 {\"fields\":[\"identity\",\"path\"]}；省略或 fields=null 保留原内容，fields=[] 仅取基础信息。"
+     }
+    ],
+    "argument_rules": [
+     "Provide at least one of item_id and title."
+    ]
+   },
+   {
+    "action": "activity.latest",
+    "description": "读取服务最近添加的媒体条目。",
+    "effect": "safe_read",
+    "providers": [
+     "emby"
+    ],
+    "required_arguments": [],
+    "arguments": [
+     {
+      "name": "limit",
+      "type": "integer",
+      "required": false,
+      "description": "返回条目数量，范围为 1 至 200。",
+      "default": 50
+     },
+     {
+      "name": "username",
+      "type": "string",
+      "required": false,
+      "description": "按该用户名读取。"
+     },
+     {
+      "name": "query",
+      "type": "object",
+      "required": false,
+      "description": "统一内容投影，如 {\"fields\":[\"identity\",\"path\"]}；省略或 fields=null 保留原内容，fields=[] 仅取基础信息。"
+     }
+    ],
+    "argument_rules": []
+   },
+   {
+    "action": "activity.resume",
+    "description": "读取服务中正在观看或可继续播放的媒体条目。",
+    "effect": "safe_read",
+    "providers": [
+     "emby"
+    ],
+    "required_arguments": [],
+    "arguments": [
+     {
+      "name": "limit",
+      "type": "integer",
+      "required": false,
+      "description": "返回条目数量，范围为 1 至 200。",
+      "default": 50
+     },
+     {
+      "name": "username",
+      "type": "string",
+      "required": false,
+      "description": "按该用户名读取。"
+     },
+     {
+      "name": "query",
+      "type": "object",
+      "required": false,
+      "description": "统一内容投影，如 {\"fields\":[\"identity\",\"path\"]}；省略或 fields=null 保留原内容，fields=[] 仅取基础信息。"
+     }
+    ],
+    "argument_rules": []
+   },
+   {
+    "action": "playback.sessions",
+    "description": "读取正在进行的播放会话。",
+    "effect": "safe_read",
+    "providers": [
+     "emby"
+    ],
+    "required_arguments": [],
+    "arguments": [],
+    "argument_rules": []
+   },
+   {
+    "action": "library.scan",
+    "description": "触发媒体库扫描。",
+    "effect": "external_side_effect",
+    "providers": [
+     "emby"
+    ],
+    "required_arguments": [],
+    "arguments": [],
+    "argument_rules": []
+   },
+   {
+    "action": "metadata.refresh",
+    "description": "刷新匹配条目的服务端元数据。",
+    "effect": "external_side_effect",
+    "providers": [
+     "emby"
+    ],
+    "required_arguments": [
+     "items"
+    ],
+    "arguments": [
+     {
+      "name": "items",
+      "type": "object[]",
+      "required": true,
+      "description": "待刷新的条目。每项支持 title 字符串、year 字符串或整数、type 精确 MoviePilot 媒体类型值、category 字符串及 target_path 字符串。"
+     }
+    ],
+    "argument_rules": []
+   }
+  ],
+  "database_operation": [
+   {
+    "action": "tables",
+    "description": "列出已配置 MoviePilot 数据库中的所有可见表。",
+    "effect": "safe_read",
+    "providers": [
+     "postgresql"
+    ],
+    "required_arguments": [],
+    "arguments": [],
+    "argument_rules": []
+   },
+   {
+    "action": "schema",
+    "description": "显示指定数据库表的列及是否允许空值。",
+    "effect": "safe_read",
+    "providers": [
+     "postgresql"
+    ],
+    "required_arguments": [
+     "table_name"
+    ],
+    "arguments": [
+     {
+      "name": "table_name",
+      "type": "string",
+      "description": "tables 动作返回的精确数据库表名。",
+      "required": true
+     }
+    ],
+    "argument_rules": []
+   },
+   {
+    "action": "query",
+    "description": "执行一条有结果数量限制的 SQL 查询，可显式启用写入模式与凭据表读取。",
+    "effect": "safe_read",
+    "providers": [
+     "postgresql"
+    ],
+    "required_arguments": [],
+    "arguments": [
+     {
+      "name": "sql",
+      "type": "string",
+      "description": "单条 SQL 语句，与 file 互斥。",
+      "required": false
+     },
+     {
+      "name": "file",
+      "type": "string",
+      "description": "本地 SQL 文件路径，与 sql 互斥。",
+      "required": false
+     },
+     {
+      "name": "limit",
+      "type": "integer",
+      "description": "为不含 LIMIT 的普通 SELECT 追加的返回行数上限。",
+      "required": false,
+      "default": 100
+     },
+     {
+      "name": "write",
+      "type": "boolean",
+      "description": "是否允许 query 执行写入语句；只有获得明确授权时才可设为 true。",
+      "required": false,
+      "default": false
+     },
+     {
+      "name": "show_secrets",
+      "type": "boolean",
+      "description": "是否允许引用集中存放实例凭据的 systemconfig 表；只有用户明确要求核对配置值本身时才可设为 true，普通统计不得开启。",
+      "required": false,
+      "default": false
+     }
+    ],
+    "argument_rules": [
+     "sql 和 file 必须且只能提供一项。",
+     "仅允许 SELECT、WITH 和 EXPLAIN；write=true 时才允许写入语句。",
+     "引用 systemconfig 时必须显式提供 show_secrets=true。"
+    ]
+   },
+   {
+    "action": "write",
+    "description": "执行一条经明确授权的 SQL 数据写入或结构变更语句。",
+    "effect": "destructive_write",
+    "providers": [
+     "postgresql"
+    ],
+    "required_arguments": [],
+    "arguments": [
+     {
+      "name": "sql",
+      "type": "string",
+      "description": "单条数据写入或结构变更语句，与 file 互斥。",
+      "required": false
+     },
+     {
+      "name": "file",
+      "type": "string",
+      "description": "本地 SQL 文件路径，与 sql 互斥。",
+      "required": false
+     },
+     {
+      "name": "show_secrets",
+      "type": "boolean",
+      "description": "是否允许引用集中存放实例凭据的 systemconfig 表；修复配置行等确需触碰该表的操作才设为 true。",
+      "required": false,
+      "default": false
+     }
+    ],
+    "argument_rules": [
+     "sql 和 file 必须且只能提供一项。",
+     "拒绝在一次调用中执行多条 SQL 语句。",
+     "引用 systemconfig 时必须显式提供 show_secrets=true。"
+    ]
+   }
+  ]
+ }
+}

@@ -23,7 +23,7 @@ from typing import Any
 SCRIPTS = Path(__file__).resolve().parent
 CASES = SCRIPTS / "mcp_cases"
 GENERATOR = "scripts/export_mcp_contract.py"
-PARTS = ("keys_schema", "keys")
+PARTS = ("keys_schema", "keys", "catalog", "core")
 
 
 def load(name: str, folder: Path = SCRIPTS) -> Any:
@@ -39,6 +39,11 @@ def load(name: str, folder: Path = SCRIPTS) -> Any:
 
 def case(name: str) -> Any:
     return load(name, CASES)
+
+
+def write_ordered(path: Path, content: Any) -> None:
+    """保持 Python 的键顺序写出（顺序会原样发给客户端，也参与比较），不像其他契约那样排序。"""
+    path.write_text(json.dumps(content, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
 def main() -> int:

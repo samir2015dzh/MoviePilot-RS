@@ -1,0 +1,27 @@
+[package]
+name = "mp-mcp"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+base64 = "0.22.1"
+jiff = "1.0.3"
+mp-auth = { version = "0.1.0", path = "../mp-auth" }
+mp-authorization = { version = "0.1.0", path = "../mp-authorization" }
+mp-config = { version = "0.1.0", path = "../mp-config" }
+mp-core = { version = "0.1.0", path = "../mp-core" }
+regex = "1.13.2"
+ring = "0.17.14"
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
+tokio = { version = "1.54.1", features = ["time"] }
+tracing = "0.1.44"
+
+[dev-dependencies]
+tokio = { version = "1.54.1", features = ["rt", "macros", "time"] }
+
+[lints]
+workspace = true
