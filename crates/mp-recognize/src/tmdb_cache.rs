@@ -25,7 +25,7 @@ use serde_json::{Map, Value, json};
 pub const PERSISTENCE_VERSION: i64 = 1;
 
 /// 识别缓存配置。
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TmdbCacheConfig {
     /// 容量（`CONF.tmdb`）
     pub maxsize: usize,
@@ -131,6 +131,12 @@ impl TmdbCache {
         };
         cache.restore();
         cache
+    }
+
+    /// 创建时的配置。
+    #[must_use]
+    pub fn config(&self) -> &TmdbCacheConfig {
+        &self.config
     }
 
     /// 缓存键（`__get_key`）。

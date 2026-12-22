@@ -123,7 +123,9 @@ impl Settings {
     /// 字段已由环境变量提供时不写并报失败；写回成功才修改内存中的值。
     ///
     /// 与 Python 版不同：转换后的值不符合字段类型或 `ge`/`le` 约束时直接报失败、不写回
-    /// （Python 版会把它写进 `app.env`，导致下次启动校验失败）。
+    /// （Python 版会把它写进 `app.env`，导致下次启动校验失败）；`SECRET_KEY`、`RESOURCE_SECRET_KEY` 不接受空值
+    /// （Python 版会写入空串，之后用空密钥签发令牌）；提示与日志不带出密钥类字段的值（见
+    /// [`FieldSpec::hides_value`](crate::fields::FieldSpec::hides_value)）。
     pub fn update_setting(&mut self, key: &str, value: &PyValue) -> UpdateResult {
         let Some(spec) = field(key) else {
             return UpdateResult::new(Some(false), format!("配置项 '{key}' 不存在"));
@@ -146,11 +148,20 @@ impl Settings {
         {
             return UpdateResult::new(Some(false), message);
         }
+        if matches!(key, "SECRET_KEY" | "RESOURCE_SECRET_KEY") && converted.py_str().is_empty() {
+            return UpdateResult::new(Some(false), format!("配置项 '{key}' 不能为空"));
+        }
         if !needs_update && value.py_str() == converted.py_str() {
             return UpdateResult::new(None, "");
         }
         let coerced = match coerce_checked(spec, &converted) {
             Ok(coerced) => coerced,
+            Err(_) if spec.hides_value() => {
+                return UpdateResult::new(
+                    Some(false),
+                    format!("配置项 '{key}' 的值无法转换成正确的类型"),
+                );
+            }
             Err(reason) => {
                 return UpdateResult::new(
                     Some(false),
@@ -216,7 +227,8 @@ pub(crate) fn update_env_config(
     let mut message = String::new();
     let is_converted = !original.is_none() && original.py_str() != converted.py_str();
     if is_converted {
-        message = if spec.policy.sensitive {
+        message = if spec.policy.sensitive || (spec.hides_value() && !original.py_str().is_empty())
+        {
             format!("配置项 '{name}' 的值无效，已替换为安全值")
         } else {
             format!(

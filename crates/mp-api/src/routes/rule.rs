@@ -66,7 +66,7 @@ fn str_model(value: &Value, fields: &[&str]) -> Result<Map<String, Value>, ApiEr
     Ok(out)
 }
 
-const CUSTOM_RULE_FIELDS: &[&str] = &[
+pub(crate) const CUSTOM_RULE_FIELDS: &[&str] = &[
     "id",
     "name",
     "include",
@@ -75,7 +75,7 @@ const CUSTOM_RULE_FIELDS: &[&str] = &[
     "seeders",
     "publish_time",
 ];
-const RULE_GROUP_FIELDS: &[&str] = &["name", "rule_string", "media_type", "category"];
+pub(crate) const RULE_GROUP_FIELDS: &[&str] = &["name", "rule_string", "media_type", "category"];
 
 async fn load_models(
     state: &AppState,
@@ -172,7 +172,7 @@ async fn custom_rules(State(state): State<AppState>, ctx: Ctx) -> Result<Respons
 }
 
 /// 规则组在全局配置与订阅上的引用（Python `collect_rule_group_usages`）。
-async fn group_usages(
+pub(crate) async fn group_usages(
     state: &AppState,
     targets: &[String],
 ) -> Result<Map<String, Value>, ApiError> {
@@ -241,6 +241,49 @@ async fn group_usages(
     Ok(usage)
 }
 
+/// Python `serialize_rule_group`：规则组加上解析出的层级与引用位置。
+pub(crate) fn serialize_group(mut group: Map<String, Value>, usage: &Map<String, Value>) -> Value {
+    let rule_string = group
+        .get("rule_string")
+        .and_then(Value::as_str)
+        .filter(|r| !r.is_empty())
+        .map(str::to_owned);
+    if let Some(rule_string) = rule_string {
+        match parse_rule_string(&rule_string) {
+            Ok(parsed) => {
+                group.insert("levels".to_owned(), parsed["levels"].clone());
+                group.insert(
+                    "referenced_rules".to_owned(),
+                    parsed["referenced_rules"].clone(),
+                );
+                group.insert("syntax_valid".to_owned(), json!(true));
+            }
+            Err(error) => {
+                group.insert("syntax_valid".to_owned(), json!(false));
+                group.insert("syntax_error".to_owned(), json!(error));
+                group.insert(
+                    "referenced_rules".to_owned(),
+                    json!(extract_rule_tokens(&rule_string)),
+                );
+            }
+        }
+    } else {
+        group.insert("syntax_valid".to_owned(), json!(false));
+        group.insert("syntax_error".to_owned(), json!("rule_string 为空"));
+        group.insert("referenced_rules".to_owned(), json!([]));
+    }
+    let name = group
+        .get("name")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    let group_usage = usage
+        .get(name)
+        .cloned()
+        .unwrap_or_else(catalog::default_rule_group_usage);
+    group.insert("usage".to_owned(), group_usage);
+    Value::Object(group)
+}
+
 /// `GET /rule/groups`。
 async fn rule_groups(State(state): State<AppState>, ctx: Ctx) -> Result<Response, ApiError> {
     let mut groups = load_models(&state, "UserFilterRuleGroups", RULE_GROUP_FIELDS).await?;
@@ -268,47 +311,7 @@ async fn rule_groups(State(state): State<AppState>, ctx: Ctx) -> Result<Response
     };
     let serialized: Vec<Value> = groups
         .into_iter()
-        .map(|mut group| {
-            let rule_string = group
-                .get("rule_string")
-                .and_then(Value::as_str)
-                .filter(|r| !r.is_empty())
-                .map(str::to_owned);
-            if let Some(rule_string) = rule_string {
-                match parse_rule_string(&rule_string) {
-                    Ok(parsed) => {
-                        group.insert("levels".to_owned(), parsed["levels"].clone());
-                        group.insert(
-                            "referenced_rules".to_owned(),
-                            parsed["referenced_rules"].clone(),
-                        );
-                        group.insert("syntax_valid".to_owned(), json!(true));
-                    }
-                    Err(error) => {
-                        group.insert("syntax_valid".to_owned(), json!(false));
-                        group.insert("syntax_error".to_owned(), json!(error));
-                        group.insert(
-                            "referenced_rules".to_owned(),
-                            json!(extract_rule_tokens(&rule_string)),
-                        );
-                    }
-                }
-            } else {
-                group.insert("syntax_valid".to_owned(), json!(false));
-                group.insert("syntax_error".to_owned(), json!("rule_string 为空"));
-                group.insert("referenced_rules".to_owned(), json!([]));
-            }
-            let name = group
-                .get("name")
-                .and_then(Value::as_str)
-                .unwrap_or_default();
-            let group_usage = usage
-                .get(name)
-                .cloned()
-                .unwrap_or_else(catalog::default_rule_group_usage);
-            group.insert("usage".to_owned(), group_usage);
-            Value::Object(group)
-        })
+        .map(|group| serialize_group(group, &usage))
         .collect();
     Ok(response::ok(json!({
         "count": serialized.len(),

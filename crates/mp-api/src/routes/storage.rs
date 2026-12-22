@@ -282,12 +282,19 @@ async fn save_instances(
         .and_then(|v| v.to_str().ok());
     let instances = instance_settings(&body, content_type)?;
     let service = state.auth()?;
+    let mut changed = false;
     let saved = update_system_config(service.pool(), "Storages", |current| {
-        mp_storage::instances::save_storages(current, &instances)
+        let saved = mp_storage::instances::save_storages(current, &instances)?;
+        changed = !crate::json::py_eq(current, &saved);
+        Ok(saved)
     })
     .await?;
-    if let Err(error) = saved {
-        return Err(ApiError::new(StatusCode::UNPROCESSABLE_ENTITY, error.0));
+    match saved {
+        Ok(saved) if changed => state.publish_config_changed(["Storages"], saved).await?,
+        Ok(_) => {}
+        Err(mp_storage::instances::StorageConfigError(message)) => {
+            return Err(ApiError::new(StatusCode::UNPROCESSABLE_ENTITY, message));
+        }
     }
     let items = storage_options(&service).await?;
     Ok(response::collection(

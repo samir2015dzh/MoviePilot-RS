@@ -186,6 +186,118 @@ fn update_setting_writes_and_respects_guards() {
     assert_eq!(s.port, 3001);
 }
 
+/// 值里的换行、引号、注释符与反斜杠都留在引号内：不会写出额外的键，重新加载后原样读回。
+#[test]
+fn values_cannot_inject_other_keys() {
+    let sb = Sandbox::new();
+    let hostile = [
+        "a\nSUPERUSER='evil'",
+        "a'\nSUPERUSER='evil'\nX='",
+        "a\\'\nSUPERUSER=evil\n#",
+        "a\\",
+        "a\\\\'",
+        "a # SUPERUSER=evil",
+        "\"a\"\r\nSUPERUSER=evil",
+        "=a\nexport SUPERUSER=evil",
+    ];
+    for value in hostile {
+        fs::write(sb.app_env(), "SUPERUSER=owner\nPORT=3001\n").unwrap();
+        let mut s = Settings::load_with(sb.env(&[]), Vec::new()).unwrap();
+        let r = s.update_setting("TORRENT_TAG", &PyValue::str(value));
+        assert_eq!(r.success, Some(true), "{value:?}：{}", r.message);
+        assert_eq!(s.torrent_tag, value);
+        // 再写一次别的键：解析刚写入的内容不会把它拆开。
+        assert_eq!(
+            s.update_setting("PORT", &PyValue::from(8080)).success,
+            Some(true)
+        );
+        let loaded = Settings::load_with(sb.env(&[]), Vec::new()).unwrap();
+        // 与 Python 一样以通用换行读取文件，回车换行读回时成为换行。
+        assert_eq!(loaded.torrent_tag, value.replace("\r\n", "\n"), "{value:?}");
+        assert_eq!((loaded.superuser.as_str(), loaded.port), ("owner", 8080));
+    }
+}
+
+/// 改写只动目标行：注释、未知键、空行、顺序与文件权限保持原样，也不留下临时文件。
+#[cfg(unix)]
+#[test]
+fn rewriting_keeps_comments_unknown_keys_and_permissions() {
+    use std::os::unix::fs::PermissionsExt as _;
+
+    let sb = Sandbox::new();
+    let text = "# 我的配置\n\nPORT=3001 # 端口\nMY_OWN_KEY=keep me\nexport OTHER=\"x\"\nTORRENT_TAG=old\n# 结尾";
+    fs::write(sb.app_env(), text).unwrap();
+    fs::set_permissions(sb.app_env(), fs::Permissions::from_mode(0o640)).unwrap();
+    let mut s = Settings::load_with(sb.env(&[]), Vec::new()).unwrap();
+    assert_eq!(
+        s.update_setting("TORRENT_TAG", &PyValue::str("new"))
+            .success,
+        Some(true)
+    );
+    assert_eq!(
+        s.update_setting("NGINX_PORT", &PyValue::from(4000)).success,
+        Some(true)
+    );
+    assert_eq!(
+        fs::read_to_string(sb.app_env()).unwrap(),
+        format!(
+            "{}\nNGINX_PORT='4000'\n",
+            text.replace("TORRENT_TAG=old", "TORRENT_TAG='new'")
+        )
+    );
+    let mode = fs::metadata(sb.app_env()).unwrap().permissions().mode();
+    assert_eq!(mode & 0o777, 0o640);
+    assert_eq!(
+        fs::read_dir(sb.root.join("config"))
+            .unwrap()
+            .filter_map(|entry| entry.unwrap().file_name().into_string().ok())
+            .filter(|name| name.starts_with(".tmp_"))
+            .count(),
+        0
+    );
+}
+
+/// 改写失败时原文件逐字节不变，内存里的值也不变。
+#[test]
+fn failed_rewrite_leaves_file_and_memory_untouched() {
+    let sb = Sandbox::new();
+    fs::write(sb.app_env(), "PORT=3001\n").unwrap();
+    let mut s = Settings::load_with(sb.env(&[]), Vec::new()).unwrap();
+    // 不是 UTF-8，无法解析，改写必须放弃。
+    let broken = b"PORT=3001\nNOTE=\xff\xfe\n";
+    fs::write(sb.app_env(), broken).unwrap();
+    let r = s.update_setting("PORT", &PyValue::from(8080));
+    assert_eq!(r.success, Some(false));
+    assert!(!r.message.is_empty());
+    assert_eq!(s.port, 3001);
+    assert_eq!(fs::read(sb.app_env()).unwrap(), broken);
+}
+
+/// 密钥类字段：提示不带值，签发用的密钥不接受空值。
+#[test]
+fn secrets_stay_out_of_messages_and_signing_keys_stay_set() {
+    let sb = Sandbox::new();
+    let mut s = Settings::load_with(sb.env(&[]), Vec::new()).unwrap();
+    let before = s.secret_key.clone();
+    for key in ["SECRET_KEY", "RESOURCE_SECRET_KEY"] {
+        for value in [PyValue::str(""), PyValue::str("   ")] {
+            let r = s.update_setting(key, &value);
+            assert_eq!(r.success, Some(false), "{key}");
+            assert_eq!(r.message, format!("配置项 '{key}' 不能为空"));
+        }
+    }
+    assert_eq!(s.secret_key, before);
+    for key in ["GITHUB_TOKEN", "COOKIECLOUD_PASSWORD", "SECRET_KEY"] {
+        let r = s.update_setting(key, &PyValue::str("  hunter2-value  "));
+        assert_eq!(r.success, Some(true), "{key}");
+        assert_eq!(
+            r.message,
+            format!("配置项 '{key}' 的值无效，已替换为安全值")
+        );
+    }
+    assert_eq!(s.secret_key, "hunter2-value");
+}
+
 #[test]
 fn legacy_db_type_is_rejected() {
     let sb = Sandbox::new();

@@ -140,6 +140,16 @@ impl Policy {
     };
 }
 
+/// 值可能是密钥或带凭据的地址、但 Python `SettingPolicy` 没有标记为敏感的字段。
+const HIDDEN_NAMES: [&str; 6] = [
+    "SECRET_KEY",
+    "RESOURCE_SECRET_KEY",
+    "PROXY_HOST",
+    "COOKIECLOUD_KEY",
+    "COOKIECLOUD_AUTH_HEADER",
+    "TRANSFER_WEBHOOK_URL",
+];
+
 /// 一个配置字段的声明。
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct FieldSpec {
@@ -815,4 +825,18 @@ define_settings! {
     TRANSFER_WEBHOOK_URL => transfer_webhook_url: Option<String> = None, policy SENSITIVE;
     #[doc = "Webhook 签名密钥，用于 HMAC-SHA256 签名"]
     TRANSFER_WEBHOOK_SECRET => transfer_webhook_secret: Option<String> = None, policy SENSITIVE;
+}
+
+impl FieldSpec {
+    /// 变更提示与日志是否隐藏字段值：策略标记为敏感，或字段名属于密钥、口令、令牌与带凭据的地址。
+    ///
+    /// Python 只看策略标记，转换提示会带出 `SECRET_KEY`、`GITHUB_TOKEN` 等字段的原值。
+    #[must_use]
+    pub fn hides_value(&self) -> bool {
+        self.policy.sensitive
+            || HIDDEN_NAMES.contains(&self.name)
+            || ["_PASSWORD", "_TOKEN", "_API_KEY", "_SECRET"]
+                .iter()
+                .any(|ending| self.name.ends_with(ending))
+    }
 }

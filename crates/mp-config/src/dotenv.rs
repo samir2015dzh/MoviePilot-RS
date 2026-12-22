@@ -412,7 +412,8 @@ fn parse_with_warnings(text: &str) -> Vec<Binding> {
     bindings
 }
 
-/// 与 python-dotenv `rewrite` 相同：在同目录写临时文件（0600），保留原普通文件的权限后原子替换。
+/// 与 python-dotenv `rewrite` 相同：在同目录写临时文件（0600），保留原普通文件的权限后原子替换；替换前先同步到磁盘
+/// （python-dotenv 不同步）。
 ///
 /// 不跟随符号链接：目标是链接时链接本身被替换成普通文件。
 fn rewrite(path: &Path, edit: impl FnOnce(&str) -> String) -> io::Result<()> {
@@ -425,7 +426,8 @@ fn rewrite(path: &Path, edit: impl FnOnce(&str) -> String) -> io::Result<()> {
     let (temp_path, mut file) = create_temp(&dir)?;
     let result = (|| {
         file.write_all(edit(&source).as_bytes())?;
-        file.flush()?;
+        // 先落盘再替换：断电时要么是旧文件，要么是完整的新文件。
+        file.sync_all()?;
         drop(file);
         if let Some(permissions) = original_mode {
             fs::set_permissions(&temp_path, permissions)?;

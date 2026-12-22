@@ -19,6 +19,7 @@ use std::fmt::Write as _;
 use std::path::PathBuf;
 use std::sync::Arc;
 
+use mp_meta::ParseOptions;
 use mp_torrent::TorrentFileCache;
 use mp_torrent::bencode::{Decoded, PyVal, decode_lenient};
 use mp_torrent::domain::{
@@ -393,20 +394,16 @@ impl QbittorrentModule {
     }
 
     fn selection_rules<'a>(
-        &'a self,
         extensions: &'a [String],
+        options: &'a ParseOptions,
         selection: &'a SelectionContext,
     ) -> SelectionRules<'a> {
         SelectionRules {
             media_extensions: extensions,
             custom_words: selection.custom_words.as_deref(),
             episode_selection: selection.episode_selection.as_ref(),
-            options: &self.deps().meta_options,
+            options,
         }
-    }
-
-    fn media_extensions(&self) -> Vec<String> {
-        self.deps().meta_options.media_extensions()
     }
 
     /// 读取种子内容并添加下载任务，按需选择剧集文件（`download()`）。
@@ -784,7 +781,8 @@ impl QbittorrentModule {
             files: self.existing_files(server, torrent_hash).await,
             state: self.existing_task_state(server, torrent_hash).await,
         };
-        let extensions = self.media_extensions();
+        let options = self.meta_options();
+        let extensions = options.media_extensions();
         let confirmed = selection
             .confirmed_selection
             .as_ref()
@@ -793,7 +791,7 @@ impl QbittorrentModule {
             &snapshot,
             selection.episodes.as_ref(),
             confirmed.as_ref(),
-            &self.selection_rules(&extensions, selection),
+            &Self::selection_rules(&extensions, &options, selection),
             selection.user_specified,
         );
         if let Some(rejection) = decision.rejection {
@@ -1049,11 +1047,12 @@ impl QbittorrentModule {
                 Some((id, item.get("name").map(py_str).unwrap_or_default()))
             })
             .collect();
-        let extensions = self.media_extensions();
+        let options = self.meta_options();
+        let extensions = options.media_extensions();
         let picked = select_torrent_files(
             &entries,
             episodes,
-            &self.selection_rules(&extensions, selection),
+            &Self::selection_rules(&extensions, &options, selection),
             true,
         );
         if episodes.is_empty() || !episodes.is_subset(&picked.matched) {
