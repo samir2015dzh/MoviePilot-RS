@@ -675,6 +675,7 @@ async fn get_no_exists_info_matches_python() {
                 .get("raise_on_query_failure")
                 .and_then(Value::as_bool)
                 .unwrap_or(false),
+            strict: false,
         };
         let initial = scenario
             .get("no_exists")

@@ -366,3 +366,45 @@ async fn monitor_intake_queues_and_settles() {
     assert_eq!((items.len(), total), (0, 0), "{items:?}");
     assert_eq!(flow.jobs().pending_total(), 0);
 }
+
+/// 旧下载记录没有识别词快照：按来源反查订阅，文件按改写后的名称识别入库（工单 #80）。
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn legacy_download_uses_subscription_words() {
+    let temp = TempDir::new("mp-transfer-flow-words-");
+    let root = temp.root();
+    let tree = [json!({"path": "downloads/Obscure.2026.1080p.mkv", "size": 2 * MB})];
+    build_sized_tree(&temp.0, &tree, 1_767_225_600.0);
+    std::fs::create_dir_all(temp.0.join("config")).unwrap();
+    let (_db, pool) = fresh_db("t80_legacy_words").await;
+    let flow = flow(&pool, &root, &temp.0.join("config"), "owner-words");
+    let path = temp.0.join("downloads/Obscure.2026.1080p.mkv");
+    sqlx::query(
+        "INSERT INTO subscribe (name, year, type, media_source, media_id, state, custom_words) \
+         VALUES ('Movie', '2026', '电影', 'themoviedb', '550', 'R', 'Obscure => Movie')",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    let keyword = json!({"type": "电影", "media_source": "themoviedb", "media_id": "550"});
+    let note = json!({"source": format!("Subscribe|{keyword}")});
+    sqlx::query(
+        "INSERT INTO downloadhistory (path, type, title, download_hash, note) \
+         VALUES ($1, '电影', 'Movie', 'h1', $2::json)",
+    )
+    .bind(path.to_string_lossy().into_owned())
+    .bind(note.to_string())
+    .execute(&pool)
+    .await
+    .unwrap();
+    let item = local_storage().get_item(&path).await.unwrap().unwrap();
+    let mut request = TransferRequest::new(item);
+    request.background = false;
+    request.report_results = true;
+    request.download_hash = Some("h1".into());
+    let result = flow.do_transfer(request, None).await.unwrap();
+    assert!(result.success, "{}", result.payload);
+    assert_eq!(
+        library_files(&root),
+        vec!["<root>/library/电影/Movie (2026)/Movie (2026) - 1080p.mkv"]
+    );
+}

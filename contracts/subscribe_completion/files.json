@@ -1,0 +1,3587 @@
+{
+ "app_domain": "mp.example.com",
+ "by_title": {
+  "剧乙": "douban:35",
+  "剧甲": "themoviedb:100",
+  "电影丙": "douban:36",
+  "电影甲": "themoviedb:200",
+  "系列片": "themoviedb:400"
+ },
+ "media": {
+  "douban:35": {
+   "backdrop_path": "https://image.example/original/35-b.jpg",
+   "media_id": "35",
+   "media_source": "douban",
+   "overview": "剧乙简介",
+   "poster_path": "https://image.example/original/35.jpg",
+   "seasons": {
+    "1": [
+     1,
+     2,
+     3
+    ]
+   },
+   "title": "剧乙",
+   "type": "电视剧",
+   "vote_average": 8.1,
+   "year": "2025"
+  },
+  "themoviedb:100": {
+   "backdrop_path": "https://image.example/original/100-b.jpg",
+   "media_id": "100",
+   "media_source": "themoviedb",
+   "overview": "剧甲简介",
+   "poster_path": "https://image.example/original/100.jpg",
+   "seasons": {
+    "0": [
+     1,
+     2,
+     3
+    ],
+    "1": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ],
+    "2": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ]
+   },
+   "title": "剧甲",
+   "type": "电视剧",
+   "vote_average": 8.1,
+   "year": "2024"
+  },
+  "themoviedb:100@g1": {
+   "backdrop_path": "https://image.example/original/100-b.jpg",
+   "episode_group": "g1",
+   "media_id": "100",
+   "media_source": "themoviedb",
+   "overview": "剧甲简介",
+   "poster_path": "https://image.example/original/100.jpg",
+   "seasons": {
+    "1": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ]
+   },
+   "title": "剧甲",
+   "type": "电视剧",
+   "vote_average": 8.1,
+   "year": "2024"
+  },
+  "themoviedb:110": {
+   "backdrop_path": "https://image.example/original/110-b.jpg",
+   "media_id": "110",
+   "media_source": "themoviedb",
+   "overview": "剧丙简介",
+   "poster_path": "https://image.example/original/110.jpg",
+   "seasons": {
+    "1": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "title": "剧丙",
+   "type": "电视剧",
+   "vote_average": 8.1,
+   "year": "2024"
+  },
+  "themoviedb:200": {
+   "backdrop_path": "https://image.example/original/200-b.jpg",
+   "media_id": "200",
+   "media_source": "themoviedb",
+   "overview": "电影甲简介",
+   "poster_path": "https://image.example/original/200.jpg",
+   "title": "电影甲",
+   "type": "电影",
+   "vote_average": 8.1,
+   "year": "2024"
+  },
+  "themoviedb:201": {
+   "backdrop_path": null,
+   "media_id": "201",
+   "media_source": "themoviedb",
+   "overview": null,
+   "poster_path": null,
+   "title": "电影乙",
+   "type": "电影",
+   "vote_average": null,
+   "year": null
+  }
+ },
+ "meta": {
+  "exchanges": 41,
+  "fixed_utc": "2026-12-10T08:00:00+00:00",
+  "generator": "scripts/export_subscribe_completion_contract.py",
+  "git": {
+   "dirty": false,
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e"
+  },
+  "hostname": "contract-host",
+  "normalization": {
+   "hex": "随机标识按在场景结束时各表中首次出现的次序写成 <hex:n>，不在表里的写成 <hex>"
+  },
+  "packages": {
+   "fastapi": "0.141.1",
+   "pydantic": "2.13.4",
+   "sqlalchemy": "2.0.52"
+  },
+  "python": "3.14.11",
+  "scenarios": 7
+ },
+ "policy": {
+  "categories": [
+   {
+    "id": "tv.anime",
+    "media_type": "电视剧",
+    "name": "动漫",
+    "path": [
+     "动漫",
+     "日番"
+    ]
+   },
+   {
+    "id": "movie.cn",
+    "media_type": "电影",
+    "name": "华语",
+    "path": [
+     "华语电影"
+    ]
+   },
+   {
+    "enabled": false,
+    "id": "tv.off",
+    "media_type": "电视剧",
+    "name": "停用",
+    "path": [
+     "停用"
+    ]
+   },
+   {
+    "id": "tv.bad",
+    "media_type": "电视剧",
+    "name": "坏路径",
+    "path": [
+     "a",
+     ".."
+    ]
+   }
+  ],
+  "revision": 7
+ },
+ "scenarios": [
+  {
+   "exchanges": [
+    {
+     "calls": [
+      [
+       "recognize",
+       [
+        "管理员的",
+        "2023",
+        "电影",
+        null
+       ],
+       "电影",
+       "themoviedb",
+       "200",
+       null,
+       true
+      ],
+      [
+       "media_files",
+       "themoviedb:200"
+      ]
+     ],
+     "request": {
+      "method": "GET",
+      "path": "/subscribe/files/1",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "episodes": {
+         "0": {
+          "backdrop": null,
+          "description": null,
+          "download": [],
+          "library": [],
+          "title": "管理员的"
+         }
+        },
+        "subscribe": {
+         "backdrop": null,
+         "best_version": 0,
+         "best_version_full": 0,
+         "classification_policy_revision": null,
+         "classification_rule_id": null,
+         "classification_source": null,
+         "completed_episode": null,
+         "current_priority": null,
+         "custom_words": null,
+         "date": null,
+         "description": null,
+         "downloader": null,
+         "effect": null,
+         "episode_group": null,
+         "episode_priority": null,
+         "exclude": null,
+         "execution_status": null,
+         "filter": null,
+         "filter_groups": null,
+         "id": 1,
+         "include": null,
+         "keyword": null,
+         "lack_episode": null,
+         "last_search": null,
+         "last_update": "2026-01-02 03:04:05",
+         "media_category": null,
+         "media_category_id": null,
+         "media_id": "200",
+         "media_source": "themoviedb",
+         "name": "管理员的",
+         "note": null,
+         "poster": null,
+         "quality": null,
+         "resolution": null,
+         "save_path": null,
+         "search_imdbid": null,
+         "search_interval": null,
+         "season": null,
+         "sites": null,
+         "start_episode": null,
+         "state": "R",
+         "total_episode": null,
+         "type": "电影",
+         "username": "admin",
+         "vote": null,
+         "year": "2023"
+        }
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "calls": [
+      [
+       "recognize",
+       [
+        "普通用户的",
+        "2023",
+        "电影",
+        null
+       ],
+       "电影",
+       "themoviedb",
+       "200",
+       null,
+       true
+      ],
+      [
+       "media_files",
+       "themoviedb:200"
+      ]
+     ],
+     "request": {
+      "method": "GET",
+      "path": "/subscribe/files/2",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "episodes": {
+         "0": {
+          "backdrop": null,
+          "description": null,
+          "download": [],
+          "library": [],
+          "title": "普通用户的"
+         }
+        },
+        "subscribe": {
+         "backdrop": null,
+         "best_version": 0,
+         "best_version_full": 0,
+         "classification_policy_revision": null,
+         "classification_rule_id": null,
+         "classification_source": null,
+         "completed_episode": null,
+         "current_priority": null,
+         "custom_words": null,
+         "date": null,
+         "description": null,
+         "downloader": null,
+         "effect": null,
+         "episode_group": null,
+         "episode_priority": null,
+         "exclude": null,
+         "execution_status": null,
+         "filter": null,
+         "filter_groups": null,
+         "id": 2,
+         "include": null,
+         "keyword": null,
+         "lack_episode": null,
+         "last_search": null,
+         "last_update": "2026-01-02 03:04:05",
+         "media_category": null,
+         "media_category_id": null,
+         "media_id": "200",
+         "media_source": "themoviedb",
+         "name": "普通用户的",
+         "note": null,
+         "poster": null,
+         "quality": null,
+         "resolution": null,
+         "save_path": null,
+         "search_imdbid": null,
+         "search_interval": null,
+         "season": null,
+         "sites": null,
+         "start_episode": null,
+         "state": "R",
+         "total_episode": null,
+         "type": "电影",
+         "username": "user",
+         "vote": null,
+         "year": "2023"
+        }
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "calls": [
+      [
+       "recognize",
+       [
+        "没有归属",
+        "2023",
+        "电影",
+        null
+       ],
+       "电影",
+       "themoviedb",
+       "200",
+       null,
+       true
+      ],
+      [
+       "media_files",
+       "themoviedb:200"
+      ]
+     ],
+     "request": {
+      "method": "GET",
+      "path": "/subscribe/files/3",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "episodes": {
+         "0": {
+          "backdrop": null,
+          "description": null,
+          "download": [],
+          "library": [],
+          "title": "没有归属"
+         }
+        },
+        "subscribe": {
+         "backdrop": null,
+         "best_version": 0,
+         "best_version_full": 0,
+         "classification_policy_revision": null,
+         "classification_rule_id": null,
+         "classification_source": null,
+         "completed_episode": null,
+         "current_priority": null,
+         "custom_words": null,
+         "date": null,
+         "description": null,
+         "downloader": null,
+         "effect": null,
+         "episode_group": null,
+         "episode_priority": null,
+         "exclude": null,
+         "execution_status": null,
+         "filter": null,
+         "filter_groups": null,
+         "id": 3,
+         "include": null,
+         "keyword": null,
+         "lack_episode": null,
+         "last_search": null,
+         "last_update": "2026-01-02 03:04:05",
+         "media_category": null,
+         "media_category_id": null,
+         "media_id": "200",
+         "media_source": "themoviedb",
+         "name": "没有归属",
+         "note": null,
+         "poster": null,
+         "quality": null,
+         "resolution": null,
+         "save_path": null,
+         "search_imdbid": null,
+         "search_interval": null,
+         "season": null,
+         "sites": null,
+         "start_episode": null,
+         "state": "R",
+         "total_episode": null,
+         "type": "电影",
+         "username": null,
+         "vote": null,
+         "year": "2023"
+        }
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "calls": [],
+     "request": {
+      "method": "GET",
+      "path": "/subscribe/files/9",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "episodes": {},
+        "subscribe": null
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "calls": [],
+     "request": {
+      "method": "GET",
+      "path": "/subscribe/files/0",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "episodes": {},
+        "subscribe": null
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "calls": [],
+     "request": {
+      "method": "GET",
+      "path": "/subscribe/files/1",
+      "user": "user"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "episodes": {},
+        "subscribe": null
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "calls": [
+      [
+       "recognize",
+       [
+        "普通用户的",
+        "2023",
+        "电影",
+        null
+       ],
+       "电影",
+       "themoviedb",
+       "200",
+       null,
+       true
+      ],
+      [
+       "media_files",
+       "themoviedb:200"
+      ]
+     ],
+     "request": {
+      "method": "GET",
+      "path": "/subscribe/files/2",
+      "user": "user"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "episodes": {
+         "0": {
+          "backdrop": null,
+          "description": null,
+          "download": [],
+          "library": [],
+          "title": "普通用户的"
+         }
+        },
+        "subscribe": {
+         "backdrop": null,
+         "best_version": 0,
+         "best_version_full": 0,
+         "classification_policy_revision": null,
+         "classification_rule_id": null,
+         "classification_source": null,
+         "completed_episode": null,
+         "current_priority": null,
+         "custom_words": null,
+         "date": null,
+         "description": null,
+         "downloader": null,
+         "effect": null,
+         "episode_group": null,
+         "episode_priority": null,
+         "exclude": null,
+         "execution_status": null,
+         "filter": null,
+         "filter_groups": null,
+         "id": 2,
+         "include": null,
+         "keyword": null,
+         "lack_episode": null,
+         "last_search": null,
+         "last_update": "2026-01-02 03:04:05",
+         "media_category": null,
+         "media_category_id": null,
+         "media_id": "200",
+         "media_source": "themoviedb",
+         "name": "普通用户的",
+         "note": null,
+         "poster": null,
+         "quality": null,
+         "resolution": null,
+         "save_path": null,
+         "search_imdbid": null,
+         "search_interval": null,
+         "season": null,
+         "sites": null,
+         "start_episode": null,
+         "state": "R",
+         "total_episode": null,
+         "type": "电影",
+         "username": "user",
+         "vote": null,
+         "year": "2023"
+        }
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "calls": [],
+     "request": {
+      "method": "GET",
+      "path": "/subscribe/files/3",
+      "user": "user"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "episodes": {},
+        "subscribe": null
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "calls": [],
+     "request": {
+      "method": "GET",
+      "path": "/subscribe/files/9",
+      "user": "user"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "episodes": {},
+        "subscribe": null
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "calls": [],
+     "request": {
+      "method": "GET",
+      "path": "/subscribe/files/0",
+      "user": "user"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "episodes": {},
+        "subscribe": null
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "calls": [],
+     "request": {
+      "method": "GET",
+      "path": "/subscribe/files/1",
+      "user": "other"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "episodes": {},
+        "subscribe": null
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "calls": [],
+     "request": {
+      "method": "GET",
+      "path": "/subscribe/files/2",
+      "user": "other"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "episodes": {},
+        "subscribe": null
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "calls": [],
+     "request": {
+      "method": "GET",
+      "path": "/subscribe/files/3",
+      "user": "other"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "episodes": {},
+        "subscribe": null
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "calls": [],
+     "request": {
+      "method": "GET",
+      "path": "/subscribe/files/9",
+      "user": "other"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "episodes": {},
+        "subscribe": null
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "calls": [],
+     "request": {
+      "method": "GET",
+      "path": "/subscribe/files/0",
+      "user": "other"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "episodes": {},
+        "subscribe": null
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "calls": [],
+     "request": {
+      "method": "GET",
+      "path": "/subscribe/files/x",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": [
+        {
+         "error_type": "int_parsing",
+         "location": [
+          "path",
+          "subscribe_id"
+         ],
+         "message": "Input should be a valid integer, unable to parse string as an integer"
+        }
+       ],
+       "message": "请求参数不正确",
+       "success": false
+      },
+      "status": 422
+     }
+    },
+    {
+     "calls": [],
+     "request": {
+      "method": "GET",
+      "path": "/subscribe/files/1.5",
+      "user": "user"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": [
+        {
+         "error_type": "int_parsing",
+         "location": [
+          "path",
+          "subscribe_id"
+         ],
+         "message": "Input should be a valid integer, unable to parse string as an integer"
+        }
+       ],
+       "message": "请求参数不正确",
+       "success": false
+      },
+      "status": 422
+     }
+    }
+   ],
+   "name": "permission",
+   "seed": [
+    "TRUNCATE downloadhistory, downloadfiles RESTART IDENTITY",
+    "INSERT INTO subscribe (id, name, year, type, media_source, media_id, state, username, best_version, best_version_full, last_update) OVERRIDING SYSTEM VALUE VALUES (1, '管理员的', '2023', '电影', 'themoviedb', '200', 'R', 'admin', 0, 0, '2026-01-02 03:04:05')",
+    "INSERT INTO subscribe (id, name, year, type, media_source, media_id, state, username, best_version, best_version_full, last_update) OVERRIDING SYSTEM VALUE VALUES (2, '普通用户的', '2023', '电影', 'themoviedb', '200', 'R', 'user', 0, 0, '2026-01-02 03:04:05')",
+    "INSERT INTO subscribe (id, name, year, type, media_source, media_id, state, username, best_version, best_version_full, last_update) OVERRIDING SYSTEM VALUE VALUES (3, '没有归属', '2023', '电影', 'themoviedb', '200', 'R', NULL, 0, 0, '2026-01-02 03:04:05')",
+    "SELECT setval(pg_get_serial_sequence('subscribe', 'id'), (SELECT max(id) FROM subscribe))"
+   ]
+  },
+  {
+   "exchanges": [
+    {
+     "calls": [
+      [
+       "tmdb_episodes",
+       100,
+       1,
+       null
+      ]
+     ],
+     "request": {
+      "method": "GET",
+      "path": "/subscribe/files/1",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "episodes": {},
+        "subscribe": null
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "calls": [],
+     "request": {
+      "method": "GET",
+      "path": "/subscribe/files/2",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "episodes": {},
+        "subscribe": null
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "calls": [],
+     "request": {
+      "method": "GET",
+      "path": "/subscribe/files/3",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "episodes": {},
+        "subscribe": null
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "calls": [],
+     "request": {
+      "method": "GET",
+      "path": "/subscribe/files/4",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "episodes": {},
+        "subscribe": null
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    }
+   ],
+   "name": "invalid",
+   "seed": [
+    "TRUNCATE downloadhistory, downloadfiles RESTART IDENTITY",
+    "INSERT INTO subscribe (id, name, year, type, media_source, media_id, state, username, best_version, best_version_full, last_update, season, total_episode, start_episode, lack_episode) OVERRIDING SYSTEM VALUE VALUES (1, '', '2023', '电视剧', 'themoviedb', '100', 'R', 'admin', 0, 0, '2026-01-02 03:04:05', 1, 12, 0, 12)",
+    "INSERT INTO subscribe (id, name, year, type, media_source, media_id, state, username, best_version, best_version_full, last_update) OVERRIDING SYSTEM VALUE VALUES (2, '坏类型', '2023', '音乐', 'themoviedb', '100', 'R', 'admin', 0, 0, '2026-01-02 03:04:05')",
+    "INSERT INTO subscribe (id, name, year, type, media_source, media_id, state, username, best_version, best_version_full, last_update) OVERRIDING SYSTEM VALUE VALUES (3, '  ', '2023', '电影', 'themoviedb', '200', 'R', 'admin', 0, 0, '2026-01-02 03:04:05')",
+    "INSERT INTO subscribe (id, name, year, type, media_source, media_id, state, username, best_version, best_version_full, last_update, season, total_episode, start_episode, lack_episode) OVERRIDING SYSTEM VALUE VALUES (4, '无类型', '2023', NULL, 'themoviedb', '100', 'R', 'admin', 0, 0, '2026-01-02 03:04:05', 1, 12, 0, 12)",
+    "SELECT setval(pg_get_serial_sequence('subscribe', 'id'), (SELECT max(id) FROM subscribe))"
+   ]
+  },
+  {
+   "episodes": {
+    "100:1:None": [
+     {
+      "episode_number": 1,
+      "name": "第1话",
+      "overview": "简介1",
+      "still_path": "/still1.jpg"
+     },
+     {
+      "episode_number": 2,
+      "name": "第2话",
+      "overview": "简介2",
+      "still_path": "/still2.jpg"
+     },
+     {
+      "episode_number": 3,
+      "name": "第3话",
+      "overview": "简介3",
+      "still_path": "/still3.jpg"
+     },
+     {
+      "episode_number": 4
+     },
+     {
+      "episode_number": null,
+      "name": "无号"
+     }
+    ],
+    "100:1:g1": [
+     {
+      "episode_number": 1,
+      "name": "第1话",
+      "overview": "简介1",
+      "still_path": "/still1.jpg"
+     }
+    ]
+   },
+   "exchanges": [
+    {
+     "calls": [
+      [
+       "tmdb_episodes",
+       100,
+       1,
+       null
+      ],
+      [
+       "recognize",
+       [
+        "剧甲",
+        "2023",
+        "电视剧",
+        1
+       ],
+       "电视剧",
+       "themoviedb",
+       "100",
+       null,
+       true
+      ],
+      [
+       "media_files",
+       "themoviedb:100"
+      ]
+     ],
+     "request": {
+      "method": "GET",
+      "path": "/subscribe/files/1",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "episodes": {
+         "1": {
+          "backdrop": "https://image.tmdb.org/t/p/w500/still1.jpg",
+          "description": "简介1",
+          "download": [],
+          "library": [],
+          "title": "第1话"
+         },
+         "2": {
+          "backdrop": "https://image.tmdb.org/t/p/w500/still2.jpg",
+          "description": "简介2",
+          "download": [],
+          "library": [],
+          "title": "第2话"
+         },
+         "3": {
+          "backdrop": "https://image.tmdb.org/t/p/w500/still3.jpg",
+          "description": "简介3",
+          "download": [],
+          "library": [],
+          "title": "第3话"
+         },
+         "4": {
+          "backdrop": null,
+          "description": null,
+          "download": [],
+          "library": [],
+          "title": null
+         }
+        },
+        "subscribe": {
+         "backdrop": null,
+         "best_version": 0,
+         "best_version_full": 0,
+         "classification_policy_revision": null,
+         "classification_rule_id": null,
+         "classification_source": null,
+         "completed_episode": 0,
+         "current_priority": null,
+         "custom_words": null,
+         "date": null,
+         "description": null,
+         "downloader": null,
+         "effect": null,
+         "episode_group": null,
+         "episode_priority": null,
+         "exclude": null,
+         "execution_status": null,
+         "filter": null,
+         "filter_groups": null,
+         "id": 1,
+         "include": null,
+         "keyword": null,
+         "lack_episode": 12,
+         "last_search": null,
+         "last_update": "2026-01-02 03:04:05",
+         "media_category": null,
+         "media_category_id": null,
+         "media_id": "100",
+         "media_source": "themoviedb",
+         "name": "剧甲",
+         "note": null,
+         "poster": null,
+         "quality": null,
+         "resolution": null,
+         "save_path": null,
+         "search_imdbid": null,
+         "search_interval": null,
+         "season": 1,
+         "sites": null,
+         "start_episode": 0,
+         "state": "R",
+         "total_episode": 12,
+         "type": "电视剧",
+         "username": "admin",
+         "vote": null,
+         "year": "2023"
+        }
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "calls": [
+      [
+       "tmdb_episodes",
+       100,
+       1,
+       "g1"
+      ],
+      [
+       "recognize",
+       [
+        "剧甲",
+        "2023",
+        "电视剧",
+        1
+       ],
+       "电视剧",
+       "themoviedb",
+       "100",
+       "g1",
+       true
+      ],
+      [
+       "media_files",
+       "themoviedb:100"
+      ]
+     ],
+     "request": {
+      "method": "GET",
+      "path": "/subscribe/files/2",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "episodes": {
+         "1": {
+          "backdrop": "https://image.tmdb.org/t/p/w500/still1.jpg",
+          "description": "简介1",
+          "download": [],
+          "library": [],
+          "title": "第1话"
+         }
+        },
+        "subscribe": {
+         "backdrop": null,
+         "best_version": 0,
+         "best_version_full": 0,
+         "classification_policy_revision": null,
+         "classification_rule_id": null,
+         "classification_source": null,
+         "completed_episode": 0,
+         "current_priority": null,
+         "custom_words": null,
+         "date": null,
+         "description": null,
+         "downloader": null,
+         "effect": null,
+         "episode_group": "g1",
+         "episode_priority": null,
+         "exclude": null,
+         "execution_status": null,
+         "filter": null,
+         "filter_groups": null,
+         "id": 2,
+         "include": null,
+         "keyword": null,
+         "lack_episode": 12,
+         "last_search": null,
+         "last_update": "2026-01-02 03:04:05",
+         "media_category": null,
+         "media_category_id": null,
+         "media_id": "100",
+         "media_source": "themoviedb",
+         "name": "剧甲",
+         "note": null,
+         "poster": null,
+         "quality": null,
+         "resolution": null,
+         "save_path": null,
+         "search_imdbid": null,
+         "search_interval": null,
+         "season": 1,
+         "sites": null,
+         "start_episode": 0,
+         "state": "R",
+         "total_episode": 6,
+         "type": "电视剧",
+         "username": "admin",
+         "vote": null,
+         "year": "2023"
+        }
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "calls": [
+      [
+       "tmdb_episodes",
+       100,
+       2,
+       null
+      ],
+      [
+       "recognize",
+       [
+        "剧甲",
+        "2023",
+        "电视剧",
+        2
+       ],
+       "电视剧",
+       "themoviedb",
+       "100",
+       null,
+       true
+      ],
+      [
+       "media_files",
+       "themoviedb:100"
+      ]
+     ],
+     "request": {
+      "method": "GET",
+      "path": "/subscribe/files/3",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "episodes": {
+         "1": {
+          "backdrop": null,
+          "description": null,
+          "download": [],
+          "library": [],
+          "title": "第 1 集"
+         },
+         "2": {
+          "backdrop": null,
+          "description": null,
+          "download": [],
+          "library": [],
+          "title": "第 2 集"
+         },
+         "3": {
+          "backdrop": null,
+          "description": null,
+          "download": [],
+          "library": [],
+          "title": "第 3 集"
+         }
+        },
+        "subscribe": {
+         "backdrop": null,
+         "best_version": 0,
+         "best_version_full": 0,
+         "classification_policy_revision": null,
+         "classification_rule_id": null,
+         "classification_source": null,
+         "completed_episode": 0,
+         "current_priority": null,
+         "custom_words": null,
+         "date": null,
+         "description": null,
+         "downloader": null,
+         "effect": null,
+         "episode_group": null,
+         "episode_priority": null,
+         "exclude": null,
+         "execution_status": null,
+         "filter": null,
+         "filter_groups": null,
+         "id": 3,
+         "include": null,
+         "keyword": null,
+         "lack_episode": 3,
+         "last_search": null,
+         "last_update": "2026-01-02 03:04:05",
+         "media_category": null,
+         "media_category_id": null,
+         "media_id": "100",
+         "media_source": "themoviedb",
+         "name": "剧甲",
+         "note": null,
+         "poster": null,
+         "quality": null,
+         "resolution": null,
+         "save_path": null,
+         "search_imdbid": null,
+         "search_interval": null,
+         "season": 2,
+         "sites": null,
+         "start_episode": 0,
+         "state": "R",
+         "total_episode": 3,
+         "type": "电视剧",
+         "username": "admin",
+         "vote": null,
+         "year": "2023"
+        }
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "calls": [
+      [
+       "tmdb_episodes",
+       100,
+       1,
+       null
+      ],
+      [
+       "recognize",
+       [
+        "剧甲",
+        "2023",
+        "电视剧",
+        null
+       ],
+       "电视剧",
+       "themoviedb",
+       "100",
+       null,
+       true
+      ],
+      [
+       "media_files",
+       "themoviedb:100"
+      ]
+     ],
+     "request": {
+      "method": "GET",
+      "path": "/subscribe/files/4",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "episodes": {
+         "1": {
+          "backdrop": "https://image.tmdb.org/t/p/w500/still1.jpg",
+          "description": "简介1",
+          "download": [],
+          "library": [],
+          "title": "第1话"
+         },
+         "2": {
+          "backdrop": "https://image.tmdb.org/t/p/w500/still2.jpg",
+          "description": "简介2",
+          "download": [],
+          "library": [],
+          "title": "第2话"
+         },
+         "3": {
+          "backdrop": "https://image.tmdb.org/t/p/w500/still3.jpg",
+          "description": "简介3",
+          "download": [],
+          "library": [],
+          "title": "第3话"
+         },
+         "4": {
+          "backdrop": null,
+          "description": null,
+          "download": [],
+          "library": [],
+          "title": null
+         }
+        },
+        "subscribe": {
+         "backdrop": null,
+         "best_version": 0,
+         "best_version_full": 0,
+         "classification_policy_revision": null,
+         "classification_rule_id": null,
+         "classification_source": null,
+         "completed_episode": 0,
+         "current_priority": null,
+         "custom_words": null,
+         "date": null,
+         "description": null,
+         "downloader": null,
+         "effect": null,
+         "episode_group": null,
+         "episode_priority": null,
+         "exclude": null,
+         "execution_status": null,
+         "filter": null,
+         "filter_groups": null,
+         "id": 4,
+         "include": null,
+         "keyword": null,
+         "lack_episode": 12,
+         "last_search": null,
+         "last_update": "2026-01-02 03:04:05",
+         "media_category": null,
+         "media_category_id": null,
+         "media_id": "100",
+         "media_source": "themoviedb",
+         "name": "剧甲",
+         "note": null,
+         "poster": null,
+         "quality": null,
+         "resolution": null,
+         "save_path": null,
+         "search_imdbid": null,
+         "search_interval": null,
+         "season": null,
+         "sites": null,
+         "start_episode": 0,
+         "state": "R",
+         "total_episode": 12,
+         "type": "电视剧",
+         "username": "user",
+         "vote": null,
+         "year": "2023"
+        }
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "calls": [
+      [
+       "recognize",
+       [
+        "剧乙",
+        "2023",
+        "电视剧",
+        1
+       ],
+       "电视剧",
+       "douban",
+       "35",
+       null,
+       true
+      ],
+      [
+       "media_files",
+       "douban:35"
+      ]
+     ],
+     "request": {
+      "method": "GET",
+      "path": "/subscribe/files/5",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "episodes": {
+         "2": {
+          "backdrop": null,
+          "description": null,
+          "download": [],
+          "library": [],
+          "title": "第 2 集"
+         },
+         "3": {
+          "backdrop": null,
+          "description": null,
+          "download": [],
+          "library": [],
+          "title": "第 3 集"
+         }
+        },
+        "subscribe": {
+         "backdrop": null,
+         "best_version": 0,
+         "best_version_full": 0,
+         "classification_policy_revision": null,
+         "classification_rule_id": null,
+         "classification_source": null,
+         "completed_episode": 0,
+         "current_priority": null,
+         "custom_words": null,
+         "date": null,
+         "description": null,
+         "downloader": null,
+         "effect": null,
+         "episode_group": null,
+         "episode_priority": null,
+         "exclude": null,
+         "execution_status": null,
+         "filter": null,
+         "filter_groups": null,
+         "id": 5,
+         "include": null,
+         "keyword": null,
+         "lack_episode": 3,
+         "last_search": null,
+         "last_update": "2026-01-02 03:04:05",
+         "media_category": null,
+         "media_category_id": null,
+         "media_id": "35",
+         "media_source": "douban",
+         "name": "剧乙",
+         "note": null,
+         "poster": null,
+         "quality": null,
+         "resolution": null,
+         "save_path": null,
+         "search_imdbid": null,
+         "search_interval": null,
+         "season": 1,
+         "sites": null,
+         "start_episode": 2,
+         "state": "R",
+         "total_episode": 3,
+         "type": "电视剧",
+         "username": "admin",
+         "vote": null,
+         "year": "2023"
+        }
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "calls": [
+      [
+       "recognize",
+       [
+        "没有身份",
+        "2023",
+        "电视剧",
+        1
+       ],
+       "电视剧",
+       null,
+       null,
+       null,
+       true
+      ],
+      [
+       "media_files",
+       "None:None"
+      ]
+     ],
+     "request": {
+      "method": "GET",
+      "path": "/subscribe/files/6",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "episodes": {},
+        "subscribe": {
+         "backdrop": null,
+         "best_version": 0,
+         "best_version_full": 0,
+         "classification_policy_revision": null,
+         "classification_rule_id": null,
+         "classification_source": null,
+         "completed_episode": 0,
+         "current_priority": null,
+         "custom_words": null,
+         "date": null,
+         "description": null,
+         "downloader": null,
+         "effect": null,
+         "episode_group": null,
+         "episode_priority": null,
+         "exclude": null,
+         "execution_status": null,
+         "filter": null,
+         "filter_groups": null,
+         "id": 6,
+         "include": null,
+         "keyword": null,
+         "lack_episode": 3,
+         "last_search": null,
+         "last_update": "2026-01-02 03:04:05",
+         "media_category": null,
+         "media_category_id": null,
+         "media_id": null,
+         "media_source": null,
+         "name": "没有身份",
+         "note": null,
+         "poster": null,
+         "quality": null,
+         "resolution": null,
+         "save_path": null,
+         "search_imdbid": null,
+         "search_interval": null,
+         "season": 1,
+         "sites": null,
+         "start_episode": 5,
+         "state": "R",
+         "total_episode": 3,
+         "type": "电视剧",
+         "username": "admin",
+         "vote": null,
+         "year": "2023"
+        }
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "calls": [
+      [
+       "tmdb_episodes",
+       110,
+       1,
+       null
+      ],
+      [
+       "recognize",
+       [
+        "总集数未知",
+        "2023",
+        "电视剧",
+        1
+       ],
+       "电视剧",
+       "themoviedb",
+       "110",
+       null,
+       true
+      ],
+      [
+       "media_files",
+       "themoviedb:110"
+      ]
+     ],
+     "request": {
+      "method": "GET",
+      "path": "/subscribe/files/7",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "episodes": {},
+        "subscribe": {
+         "backdrop": null,
+         "best_version": 0,
+         "best_version_full": 0,
+         "classification_policy_revision": null,
+         "classification_rule_id": null,
+         "classification_source": null,
+         "completed_episode": null,
+         "current_priority": null,
+         "custom_words": null,
+         "date": null,
+         "description": null,
+         "downloader": null,
+         "effect": null,
+         "episode_group": null,
+         "episode_priority": null,
+         "exclude": null,
+         "execution_status": null,
+         "filter": null,
+         "filter_groups": null,
+         "id": 7,
+         "include": null,
+         "keyword": null,
+         "lack_episode": 0,
+         "last_search": null,
+         "last_update": "2026-01-02 03:04:05",
+         "media_category": null,
+         "media_category_id": null,
+         "media_id": "110",
+         "media_source": "themoviedb",
+         "name": "总集数未知",
+         "note": null,
+         "poster": null,
+         "quality": null,
+         "resolution": null,
+         "save_path": null,
+         "search_imdbid": null,
+         "search_interval": null,
+         "season": 1,
+         "sites": null,
+         "start_episode": 0,
+         "state": "R",
+         "total_episode": null,
+         "type": "电视剧",
+         "username": "admin",
+         "vote": null,
+         "year": "2023"
+        }
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    }
+   ],
+   "name": "episodes",
+   "seed": [
+    "TRUNCATE downloadhistory, downloadfiles RESTART IDENTITY",
+    "INSERT INTO subscribe (id, name, year, type, media_source, media_id, state, username, best_version, best_version_full, last_update, season, total_episode, start_episode, lack_episode) OVERRIDING SYSTEM VALUE VALUES (1, '剧甲', '2023', '电视剧', 'themoviedb', '100', 'R', 'admin', 0, 0, '2026-01-02 03:04:05', 1, 12, 0, 12)",
+    "INSERT INTO subscribe (id, name, year, type, media_source, media_id, state, username, best_version, best_version_full, last_update, season, total_episode, start_episode, lack_episode, episode_group) OVERRIDING SYSTEM VALUE VALUES (2, '剧甲', '2023', '电视剧', 'themoviedb', '100', 'R', 'admin', 0, 0, '2026-01-02 03:04:05', 1, 6, 0, 12, 'g1')",
+    "INSERT INTO subscribe (id, name, year, type, media_source, media_id, state, username, best_version, best_version_full, last_update, season, total_episode, start_episode, lack_episode) OVERRIDING SYSTEM VALUE VALUES (3, '剧甲', '2023', '电视剧', 'themoviedb', '100', 'R', 'admin', 0, 0, '2026-01-02 03:04:05', 2, 3, 0, 3)",
+    "INSERT INTO subscribe (id, name, year, type, media_source, media_id, state, username, best_version, best_version_full, last_update, season, total_episode, start_episode, lack_episode) OVERRIDING SYSTEM VALUE VALUES (4, '剧甲', '2023', '电视剧', 'themoviedb', '100', 'R', 'user', 0, 0, '2026-01-02 03:04:05', NULL, 12, 0, 12)",
+    "INSERT INTO subscribe (id, name, year, type, media_source, media_id, state, username, best_version, best_version_full, last_update, season, total_episode, start_episode, lack_episode) OVERRIDING SYSTEM VALUE VALUES (5, '剧乙', '2023', '电视剧', 'douban', '35', 'R', 'admin', 0, 0, '2026-01-02 03:04:05', 1, 3, 2, 3)",
+    "INSERT INTO subscribe (id, name, year, type, media_source, media_id, state, username, best_version, best_version_full, last_update, season, total_episode, start_episode, lack_episode) OVERRIDING SYSTEM VALUE VALUES (6, '没有身份', '2023', '电视剧', NULL, NULL, 'R', 'admin', 0, 0, '2026-01-02 03:04:05', 1, 3, 5, 3)",
+    "INSERT INTO subscribe (id, name, year, type, media_source, media_id, state, username, best_version, best_version_full, last_update, season, total_episode, start_episode, lack_episode) OVERRIDING SYSTEM VALUE VALUES (7, '总集数未知', '2023', '电视剧', 'themoviedb', '110', 'R', 'admin', 0, 0, '2026-01-02 03:04:05', 1, NULL, 0, 0)",
+    "SELECT setval(pg_get_serial_sequence('subscribe', 'id'), (SELECT max(id) FROM subscribe))"
+   ]
+  },
+  {
+   "exchanges": [
+    {
+     "calls": [
+      [
+       "tmdb_episodes",
+       100,
+       1,
+       null
+      ],
+      [
+       "recognize",
+       [
+        "剧甲",
+        "2023",
+        "电视剧",
+        1
+       ],
+       "电视剧",
+       "themoviedb",
+       "100",
+       null,
+       true
+      ],
+      [
+       "media_files",
+       "themoviedb:100"
+      ]
+     ],
+     "request": {
+      "method": "GET",
+      "path": "/subscribe/files/1",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "episodes": {
+         "1": {
+          "backdrop": null,
+          "description": null,
+          "download": [
+           {
+            "downloader": "qb",
+            "file_path": "/downloads/剧甲.S01E01.mkv",
+            "hash": "h1",
+            "site_name": "站点甲",
+            "torrent_title": "种子1"
+           }
+          ],
+          "library": [],
+          "title": "第 1 集"
+         },
+         "2": {
+          "backdrop": null,
+          "description": null,
+          "download": [],
+          "library": [],
+          "title": "第 2 集"
+         },
+         "3": {
+          "backdrop": null,
+          "description": null,
+          "download": [
+           {
+            "downloader": "qb",
+            "file_path": "/downloads/剧甲/E03.mkv",
+            "hash": "h2",
+            "site_name": "站点甲",
+            "torrent_title": "种子2"
+           }
+          ],
+          "library": [],
+          "title": "第 3 集"
+         }
+        },
+        "subscribe": {
+         "backdrop": null,
+         "best_version": 0,
+         "best_version_full": 0,
+         "classification_policy_revision": null,
+         "classification_rule_id": null,
+         "classification_source": null,
+         "completed_episode": 0,
+         "current_priority": null,
+         "custom_words": null,
+         "date": null,
+         "description": null,
+         "downloader": null,
+         "effect": null,
+         "episode_group": null,
+         "episode_priority": null,
+         "exclude": null,
+         "execution_status": null,
+         "filter": null,
+         "filter_groups": null,
+         "id": 1,
+         "include": null,
+         "keyword": null,
+         "lack_episode": 3,
+         "last_search": null,
+         "last_update": "2026-01-02 03:04:05",
+         "media_category": null,
+         "media_category_id": null,
+         "media_id": "100",
+         "media_source": "themoviedb",
+         "name": "剧甲",
+         "note": null,
+         "poster": null,
+         "quality": null,
+         "resolution": null,
+         "save_path": null,
+         "search_imdbid": null,
+         "search_interval": null,
+         "season": 1,
+         "sites": null,
+         "start_episode": 0,
+         "state": "R",
+         "total_episode": 3,
+         "type": "电视剧",
+         "username": "admin",
+         "vote": null,
+         "year": "2023"
+        }
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "calls": [
+      [
+       "recognize",
+       [
+        "电影甲",
+        "2023",
+        "电影",
+        null
+       ],
+       "电影",
+       "themoviedb",
+       "200",
+       null,
+       true
+      ],
+      [
+       "media_files",
+       "themoviedb:200"
+      ]
+     ],
+     "request": {
+      "method": "GET",
+      "path": "/subscribe/files/2",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "episodes": {
+         "0": {
+          "backdrop": null,
+          "description": null,
+          "download": [
+           {
+            "downloader": "qb",
+            "file_path": "/downloads/电影甲.mkv",
+            "hash": "h3",
+            "site_name": "站点甲",
+            "torrent_title": "种子3"
+           }
+          ],
+          "library": [],
+          "title": "电影甲"
+         }
+        },
+        "subscribe": {
+         "backdrop": null,
+         "best_version": 0,
+         "best_version_full": 0,
+         "classification_policy_revision": null,
+         "classification_rule_id": null,
+         "classification_source": null,
+         "completed_episode": null,
+         "current_priority": null,
+         "custom_words": null,
+         "date": null,
+         "description": null,
+         "downloader": null,
+         "effect": null,
+         "episode_group": null,
+         "episode_priority": null,
+         "exclude": null,
+         "execution_status": null,
+         "filter": null,
+         "filter_groups": null,
+         "id": 2,
+         "include": null,
+         "keyword": null,
+         "lack_episode": null,
+         "last_search": null,
+         "last_update": "2026-01-02 03:04:05",
+         "media_category": null,
+         "media_category_id": null,
+         "media_id": "200",
+         "media_source": "themoviedb",
+         "name": "电影甲",
+         "note": null,
+         "poster": null,
+         "quality": null,
+         "resolution": null,
+         "save_path": null,
+         "search_imdbid": null,
+         "search_interval": null,
+         "season": null,
+         "sites": null,
+         "start_episode": null,
+         "state": "R",
+         "total_episode": null,
+         "type": "电影",
+         "username": "admin",
+         "vote": null,
+         "year": "2023"
+        }
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "calls": [
+      [
+       "tmdb_episodes",
+       100,
+       2,
+       null
+      ],
+      [
+       "recognize",
+       [
+        "剧甲",
+        "2023",
+        "电视剧",
+        2
+       ],
+       "电视剧",
+       "themoviedb",
+       "100",
+       null,
+       true
+      ],
+      [
+       "media_files",
+       "themoviedb:100"
+      ]
+     ],
+     "request": {
+      "method": "GET",
+      "path": "/subscribe/files/3",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "episodes": {
+         "1": {
+          "backdrop": null,
+          "description": null,
+          "download": [
+           {
+            "downloader": "qb",
+            "file_path": "/downloads/剧甲.S02E01.mkv",
+            "hash": "h2",
+            "site_name": "站点甲",
+            "torrent_title": "种子2"
+           }
+          ],
+          "library": [],
+          "title": "第 1 集"
+         },
+         "2": {
+          "backdrop": null,
+          "description": null,
+          "download": [],
+          "library": [],
+          "title": "第 2 集"
+         },
+         "3": {
+          "backdrop": null,
+          "description": null,
+          "download": [
+           {
+            "downloader": "qb",
+            "file_path": "/downloads/剧甲/E03.mkv",
+            "hash": "h2",
+            "site_name": "站点甲",
+            "torrent_title": "种子2"
+           }
+          ],
+          "library": [],
+          "title": "第 3 集"
+         }
+        },
+        "subscribe": {
+         "backdrop": null,
+         "best_version": 0,
+         "best_version_full": 0,
+         "classification_policy_revision": null,
+         "classification_rule_id": null,
+         "classification_source": null,
+         "completed_episode": 0,
+         "current_priority": null,
+         "custom_words": null,
+         "date": null,
+         "description": null,
+         "downloader": null,
+         "effect": null,
+         "episode_group": null,
+         "episode_priority": null,
+         "exclude": null,
+         "execution_status": null,
+         "filter": null,
+         "filter_groups": null,
+         "id": 3,
+         "include": null,
+         "keyword": null,
+         "lack_episode": 3,
+         "last_search": null,
+         "last_update": "2026-01-02 03:04:05",
+         "media_category": null,
+         "media_category_id": null,
+         "media_id": "100",
+         "media_source": "themoviedb",
+         "name": "剧甲",
+         "note": null,
+         "poster": null,
+         "quality": null,
+         "resolution": null,
+         "save_path": null,
+         "search_imdbid": null,
+         "search_interval": null,
+         "season": 2,
+         "sites": null,
+         "start_episode": 0,
+         "state": "R",
+         "total_episode": 3,
+         "type": "电视剧",
+         "username": "admin",
+         "vote": null,
+         "year": "2023"
+        }
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    }
+   ],
+   "name": "downloads",
+   "seed": [
+    "INSERT INTO subscribe (id, name, year, type, media_source, media_id, state, username, best_version, best_version_full, last_update, season, total_episode, start_episode, lack_episode) OVERRIDING SYSTEM VALUE VALUES (1, '剧甲', '2023', '电视剧', 'themoviedb', '100', 'R', 'admin', 0, 0, '2026-01-02 03:04:05', 1, 3, 0, 3)",
+    "INSERT INTO subscribe (id, name, year, type, media_source, media_id, state, username, best_version, best_version_full, last_update) OVERRIDING SYSTEM VALUE VALUES (2, '电影甲', '2023', '电影', 'themoviedb', '200', 'R', 'admin', 0, 0, '2026-01-02 03:04:05')",
+    "INSERT INTO subscribe (id, name, year, type, media_source, media_id, state, username, best_version, best_version_full, last_update, season, total_episode, start_episode, lack_episode) OVERRIDING SYSTEM VALUE VALUES (3, '剧甲', '2023', '电视剧', 'themoviedb', '100', 'R', 'admin', 0, 0, '2026-01-02 03:04:05', 2, 3, 0, 3)",
+    "SELECT setval(pg_get_serial_sequence('subscribe', 'id'), (SELECT max(id) FROM subscribe))",
+    "TRUNCATE downloadhistory, downloadfiles RESTART IDENTITY",
+    "INSERT INTO downloadhistory (id, path, type, title, media_source, media_id, download_hash, torrent_name, torrent_site, username, date) OVERRIDING SYSTEM VALUE VALUES (1, '/downloads', '电视剧', '剧甲', 'themoviedb', '100', 'h1', '种子1', '站点甲', 'user', '2026-12-01 10:00:00')",
+    "INSERT INTO downloadhistory (id, path, type, title, media_source, media_id, download_hash, torrent_name, torrent_site, username, date) OVERRIDING SYSTEM VALUE VALUES (2, '/downloads', '电视剧', '剧甲', 'themoviedb', '100', 'h2', '种子2', '站点甲', 'user', '2026-12-02 10:00:00')",
+    "INSERT INTO downloadhistory (id, path, type, title, media_source, media_id, download_hash, torrent_name, torrent_site, username, date) OVERRIDING SYSTEM VALUE VALUES (3, '/downloads', '电视剧', '剧甲', 'themoviedb', '200', 'h3', '种子3', '站点甲', 'user', '2026-12-03 10:00:00')",
+    "INSERT INTO downloadhistory (id, path, type, title, media_source, media_id, download_hash, torrent_name, torrent_site, username, date) OVERRIDING SYSTEM VALUE VALUES (4, '/downloads', '电视剧', '剧甲', 'themoviedb', '100', NULL, '种子4', '站点甲', 'user', '2026-12-04 10:00:00')",
+    "SELECT setval(pg_get_serial_sequence('downloadhistory', 'id'), (SELECT max(id) FROM downloadhistory))",
+    "INSERT INTO downloadfiles (id, downloader, download_hash, fullpath, savepath, filepath, torrentname, state) OVERRIDING SYSTEM VALUE VALUES (1, 'qb', 'h1', '/downloads/剧甲.S01E01.mkv', '/downloads', '剧甲.S01E01.mkv', '种子', 1)",
+    "INSERT INTO downloadfiles (id, downloader, download_hash, fullpath, savepath, filepath, torrentname, state) OVERRIDING SYSTEM VALUE VALUES (2, 'qb', 'h1', '/downloads/剧甲.S01E02.mkv', '/downloads', '剧甲.S01E02.mkv', '种子', 0)",
+    "INSERT INTO downloadfiles (id, downloader, download_hash, fullpath, savepath, filepath, torrentname, state) OVERRIDING SYSTEM VALUE VALUES (3, 'qb', 'h1', '/downloads/剧甲.S01E09.mkv', '/downloads', '剧甲.S01E09.mkv', '种子', 1)",
+    "INSERT INTO downloadfiles (id, downloader, download_hash, fullpath, savepath, filepath, torrentname, state) OVERRIDING SYSTEM VALUE VALUES (4, 'qb', 'h1', '/downloads/剧甲.S01.nfo', '/downloads', '剧甲.S01.nfo', '种子', 1)",
+    "INSERT INTO downloadfiles (id, downloader, download_hash, fullpath, savepath, filepath, torrentname, state) OVERRIDING SYSTEM VALUE VALUES (5, 'qb', 'h2', '/downloads/剧甲.S02E01.mkv', '/downloads', '剧甲.S02E01.mkv', '种子', 1)",
+    "INSERT INTO downloadfiles (id, downloader, download_hash, fullpath, savepath, filepath, torrentname, state) OVERRIDING SYSTEM VALUE VALUES (6, 'qb', 'h2', '/downloads/剧甲/E03.mkv', '/downloads', '剧甲/E03.mkv', '种子', 1)",
+    "INSERT INTO downloadfiles (id, downloader, download_hash, fullpath, savepath, filepath, torrentname, state) OVERRIDING SYSTEM VALUE VALUES (7, 'qb', 'h3', '/downloads/电影甲.mkv', '/downloads', '电影甲.mkv', '种子', 1)",
+    "INSERT INTO downloadfiles (id, downloader, download_hash, fullpath, savepath, filepath, torrentname, state) OVERRIDING SYSTEM VALUE VALUES (8, 'qb', 'h3', '/downloads/', '/downloads', '', '种子', 1)",
+    "SELECT setval(pg_get_serial_sequence('downloadfiles', 'id'), (SELECT max(id) FROM downloadfiles))"
+   ]
+  },
+  {
+   "exchanges": [
+    {
+     "calls": [
+      [
+       "tmdb_episodes",
+       100,
+       1,
+       null
+      ],
+      [
+       "recognize",
+       [
+        "剧甲",
+        "2023",
+        "电视剧",
+        1
+       ],
+       "电视剧",
+       "themoviedb",
+       "100",
+       null,
+       true
+      ],
+      [
+       "media_files",
+       "themoviedb:100"
+      ]
+     ],
+     "request": {
+      "method": "GET",
+      "path": "/subscribe/files/1",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "episodes": {
+         "1": {
+          "backdrop": null,
+          "description": null,
+          "download": [],
+          "library": [
+           {
+            "file_path": "/媒体/剧甲/Season 1/剧甲 - S01E01.mkv",
+            "itemid": null,
+            "server": null,
+            "server_type": null,
+            "storage": "local"
+           }
+          ],
+          "title": "第 1 集"
+         },
+         "2": {
+          "backdrop": null,
+          "description": null,
+          "download": [],
+          "library": [
+           {
+            "file_path": "/网盘/剧甲/剧甲.S01E02.mkv",
+            "itemid": null,
+            "server": null,
+            "server_type": null,
+            "storage": "alist"
+           }
+          ],
+          "title": "第 2 集"
+         },
+         "3": {
+          "backdrop": null,
+          "description": null,
+          "download": [],
+          "library": [],
+          "title": "第 3 集"
+         }
+        },
+        "subscribe": {
+         "backdrop": null,
+         "best_version": 0,
+         "best_version_full": 0,
+         "classification_policy_revision": null,
+         "classification_rule_id": null,
+         "classification_source": null,
+         "completed_episode": 0,
+         "current_priority": null,
+         "custom_words": null,
+         "date": null,
+         "description": null,
+         "downloader": null,
+         "effect": null,
+         "episode_group": null,
+         "episode_priority": null,
+         "exclude": null,
+         "execution_status": null,
+         "filter": null,
+         "filter_groups": null,
+         "id": 1,
+         "include": null,
+         "keyword": null,
+         "lack_episode": 3,
+         "last_search": null,
+         "last_update": "2026-01-02 03:04:05",
+         "media_category": null,
+         "media_category_id": null,
+         "media_id": "100",
+         "media_source": "themoviedb",
+         "name": "剧甲",
+         "note": null,
+         "poster": null,
+         "quality": null,
+         "resolution": null,
+         "save_path": null,
+         "search_imdbid": null,
+         "search_interval": null,
+         "season": 1,
+         "sites": null,
+         "start_episode": 0,
+         "state": "R",
+         "total_episode": 3,
+         "type": "电视剧",
+         "username": "admin",
+         "vote": null,
+         "year": "2023"
+        }
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "calls": [
+      [
+       "recognize",
+       [
+        "电影甲",
+        "2023",
+        "电影",
+        null
+       ],
+       "电影",
+       "themoviedb",
+       "200",
+       null,
+       true
+      ],
+      [
+       "media_files",
+       "themoviedb:200"
+      ]
+     ],
+     "request": {
+      "method": "GET",
+      "path": "/subscribe/files/2",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "episodes": {
+         "0": {
+          "backdrop": null,
+          "description": null,
+          "download": [],
+          "library": [
+           {
+            "file_path": "/媒体/电影甲.mkv",
+            "itemid": null,
+            "server": null,
+            "server_type": null,
+            "storage": "local"
+           }
+          ],
+          "title": "电影甲"
+         }
+        },
+        "subscribe": {
+         "backdrop": null,
+         "best_version": 0,
+         "best_version_full": 0,
+         "classification_policy_revision": null,
+         "classification_rule_id": null,
+         "classification_source": null,
+         "completed_episode": null,
+         "current_priority": null,
+         "custom_words": null,
+         "date": null,
+         "description": null,
+         "downloader": null,
+         "effect": null,
+         "episode_group": null,
+         "episode_priority": null,
+         "exclude": null,
+         "execution_status": null,
+         "filter": null,
+         "filter_groups": null,
+         "id": 2,
+         "include": null,
+         "keyword": null,
+         "lack_episode": null,
+         "last_search": null,
+         "last_update": "2026-01-02 03:04:05",
+         "media_category": null,
+         "media_category_id": null,
+         "media_id": "200",
+         "media_source": "themoviedb",
+         "name": "电影甲",
+         "note": null,
+         "poster": null,
+         "quality": null,
+         "resolution": null,
+         "save_path": null,
+         "search_imdbid": null,
+         "search_interval": null,
+         "season": null,
+         "sites": null,
+         "start_episode": null,
+         "state": "R",
+         "total_episode": null,
+         "type": "电影",
+         "username": "admin",
+         "vote": null,
+         "year": "2023"
+        }
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "calls": [
+      [
+       "tmdb_episodes",
+       110,
+       1,
+       null
+      ],
+      [
+       "recognize",
+       [
+        "剧丙",
+        "2023",
+        "电视剧",
+        1
+       ],
+       "电视剧",
+       "themoviedb",
+       "110",
+       null,
+       true
+      ],
+      [
+       "media_files",
+       "themoviedb:110"
+      ]
+     ],
+     "request": {
+      "method": "GET",
+      "path": "/subscribe/files/3",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "episodes": {
+         "1": {
+          "backdrop": null,
+          "description": null,
+          "download": [],
+          "library": [],
+          "title": "第 1 集"
+         },
+         "2": {
+          "backdrop": null,
+          "description": null,
+          "download": [],
+          "library": [],
+          "title": "第 2 集"
+         },
+         "3": {
+          "backdrop": null,
+          "description": null,
+          "download": [],
+          "library": [],
+          "title": "第 3 集"
+         }
+        },
+        "subscribe": {
+         "backdrop": null,
+         "best_version": 0,
+         "best_version_full": 0,
+         "classification_policy_revision": null,
+         "classification_rule_id": null,
+         "classification_source": null,
+         "completed_episode": 0,
+         "current_priority": null,
+         "custom_words": null,
+         "date": null,
+         "description": null,
+         "downloader": null,
+         "effect": null,
+         "episode_group": null,
+         "episode_priority": null,
+         "exclude": null,
+         "execution_status": null,
+         "filter": null,
+         "filter_groups": null,
+         "id": 3,
+         "include": null,
+         "keyword": null,
+         "lack_episode": 3,
+         "last_search": null,
+         "last_update": "2026-01-02 03:04:05",
+         "media_category": null,
+         "media_category_id": null,
+         "media_id": "110",
+         "media_source": "themoviedb",
+         "name": "剧丙",
+         "note": null,
+         "poster": null,
+         "quality": null,
+         "resolution": null,
+         "save_path": null,
+         "search_imdbid": null,
+         "search_interval": null,
+         "season": 1,
+         "sites": null,
+         "start_episode": 0,
+         "state": "R",
+         "total_episode": 3,
+         "type": "电视剧",
+         "username": "admin",
+         "vote": null,
+         "year": "2023"
+        }
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    }
+   ],
+   "files": {
+    "themoviedb:100": [
+     [
+      "local",
+      "/媒体/剧甲/Season 1/剧甲 - S01E01.mkv"
+     ],
+     [
+      "alist",
+      "/网盘/剧甲/剧甲.S01E02.mkv"
+     ],
+     [
+      "local",
+      ""
+     ],
+     [
+      "local",
+      "/媒体/剧甲/Season 2/剧甲 - S02E01.mkv"
+     ]
+    ],
+    "themoviedb:200": [
+     [
+      "local",
+      "/媒体/电影甲.mkv"
+     ]
+    ]
+   },
+   "name": "library",
+   "seed": [
+    "TRUNCATE downloadhistory, downloadfiles RESTART IDENTITY",
+    "INSERT INTO subscribe (id, name, year, type, media_source, media_id, state, username, best_version, best_version_full, last_update, season, total_episode, start_episode, lack_episode) OVERRIDING SYSTEM VALUE VALUES (1, '剧甲', '2023', '电视剧', 'themoviedb', '100', 'R', 'admin', 0, 0, '2026-01-02 03:04:05', 1, 3, 0, 3)",
+    "INSERT INTO subscribe (id, name, year, type, media_source, media_id, state, username, best_version, best_version_full, last_update) OVERRIDING SYSTEM VALUE VALUES (2, '电影甲', '2023', '电影', 'themoviedb', '200', 'R', 'admin', 0, 0, '2026-01-02 03:04:05')",
+    "INSERT INTO subscribe (id, name, year, type, media_source, media_id, state, username, best_version, best_version_full, last_update, season, total_episode, start_episode, lack_episode) OVERRIDING SYSTEM VALUE VALUES (3, '剧丙', '2023', '电视剧', 'themoviedb', '110', 'R', 'admin', 0, 0, '2026-01-02 03:04:05', 1, 3, 0, 3)",
+    "SELECT setval(pg_get_serial_sequence('subscribe', 'id'), (SELECT max(id) FROM subscribe))"
+   ]
+  },
+  {
+   "exchanges": [
+    {
+     "calls": [
+      [
+       "tmdb_episodes",
+       100,
+       1,
+       null
+      ],
+      [
+       "recognize",
+       [
+        "剧甲",
+        "2023",
+        "电视剧",
+        1
+       ],
+       "电视剧",
+       "themoviedb",
+       "100",
+       null,
+       true
+      ],
+      [
+       "media_files",
+       "themoviedb:100"
+      ],
+      [
+       "server",
+       "emby1",
+       "themoviedb:100"
+      ],
+      [
+       "episode_ids",
+       "emby1",
+       "s1",
+       1
+      ],
+      [
+       "server",
+       "plex",
+       "themoviedb:100"
+      ],
+      [
+       "server",
+       "别名",
+       "themoviedb:100"
+      ],
+      [
+       "episode_ids",
+       "emby1",
+       "s2",
+       1
+      ],
+      [
+       "server",
+       "空",
+       "themoviedb:100"
+      ]
+     ],
+     "request": {
+      "method": "GET",
+      "path": "/subscribe/files/1",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "episodes": {
+         "1": {
+          "backdrop": null,
+          "description": null,
+          "download": [],
+          "library": [
+           {
+            "file_path": "/媒体/剧甲.S01E01.mkv",
+            "itemid": null,
+            "server": null,
+            "server_type": null,
+            "storage": "local"
+           },
+           {
+            "file_path": null,
+            "itemid": "e1",
+            "server": "emby1",
+            "server_type": "emby",
+            "storage": "emby"
+           }
+          ],
+          "title": "第 1 集"
+         },
+         "2": {
+          "backdrop": null,
+          "description": null,
+          "download": [],
+          "library": [
+           {
+            "file_path": null,
+            "itemid": "s1",
+            "server": "emby1",
+            "server_type": "emby",
+            "storage": "emby"
+           },
+           {
+            "file_path": null,
+            "itemid": null,
+            "server": "plex",
+            "server_type": "plex",
+            "storage": "plex"
+           }
+          ],
+          "title": "第 2 集"
+         },
+         "3": {
+          "backdrop": null,
+          "description": null,
+          "download": [],
+          "library": [
+           {
+            "file_path": null,
+            "itemid": "e3",
+            "server": "emby1",
+            "server_type": "emby",
+            "storage": "emby"
+           }
+          ],
+          "title": "第 3 集"
+         }
+        },
+        "subscribe": {
+         "backdrop": null,
+         "best_version": 0,
+         "best_version_full": 0,
+         "classification_policy_revision": null,
+         "classification_rule_id": null,
+         "classification_source": null,
+         "completed_episode": 0,
+         "current_priority": null,
+         "custom_words": null,
+         "date": null,
+         "description": null,
+         "downloader": null,
+         "effect": null,
+         "episode_group": null,
+         "episode_priority": null,
+         "exclude": null,
+         "execution_status": null,
+         "filter": null,
+         "filter_groups": null,
+         "id": 1,
+         "include": null,
+         "keyword": null,
+         "lack_episode": 3,
+         "last_search": null,
+         "last_update": "2026-01-02 03:04:05",
+         "media_category": null,
+         "media_category_id": null,
+         "media_id": "100",
+         "media_source": "themoviedb",
+         "name": "剧甲",
+         "note": null,
+         "poster": null,
+         "quality": null,
+         "resolution": null,
+         "save_path": null,
+         "search_imdbid": null,
+         "search_interval": null,
+         "season": 1,
+         "sites": null,
+         "start_episode": 0,
+         "state": "R",
+         "total_episode": 3,
+         "type": "电视剧",
+         "username": "admin",
+         "vote": null,
+         "year": "2023"
+        }
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "calls": [
+      [
+       "recognize",
+       [
+        "电影甲",
+        "2023",
+        "电影",
+        null
+       ],
+       "电影",
+       "themoviedb",
+       "200",
+       null,
+       true
+      ],
+      [
+       "media_files",
+       "themoviedb:200"
+      ],
+      [
+       "server",
+       "emby1",
+       "themoviedb:200"
+      ],
+      [
+       "server",
+       "plex",
+       "themoviedb:200"
+      ],
+      [
+       "server",
+       "别名",
+       "themoviedb:200"
+      ],
+      [
+       "server",
+       "空",
+       "themoviedb:200"
+      ]
+     ],
+     "request": {
+      "method": "GET",
+      "path": "/subscribe/files/2",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "episodes": {
+         "0": {
+          "backdrop": null,
+          "description": null,
+          "download": [],
+          "library": [
+           {
+            "file_path": null,
+            "itemid": "m1",
+            "server": "emby1",
+            "server_type": "emby",
+            "storage": "emby"
+           },
+           {
+            "file_path": null,
+            "itemid": "7",
+            "server": "plex",
+            "server_type": null,
+            "storage": "plex"
+           }
+          ],
+          "title": "电影甲"
+         }
+        },
+        "subscribe": {
+         "backdrop": null,
+         "best_version": 0,
+         "best_version_full": 0,
+         "classification_policy_revision": null,
+         "classification_rule_id": null,
+         "classification_source": null,
+         "completed_episode": null,
+         "current_priority": null,
+         "custom_words": null,
+         "date": null,
+         "description": null,
+         "downloader": null,
+         "effect": null,
+         "episode_group": null,
+         "episode_priority": null,
+         "exclude": null,
+         "execution_status": null,
+         "filter": null,
+         "filter_groups": null,
+         "id": 2,
+         "include": null,
+         "keyword": null,
+         "lack_episode": null,
+         "last_search": null,
+         "last_update": "2026-01-02 03:04:05",
+         "media_category": null,
+         "media_category_id": null,
+         "media_id": "200",
+         "media_source": "themoviedb",
+         "name": "电影甲",
+         "note": null,
+         "poster": null,
+         "quality": null,
+         "resolution": null,
+         "save_path": null,
+         "search_imdbid": null,
+         "search_interval": null,
+         "season": null,
+         "sites": null,
+         "start_episode": null,
+         "state": "R",
+         "total_episode": null,
+         "type": "电影",
+         "username": "admin",
+         "vote": null,
+         "year": "2023"
+        }
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "calls": [
+      [
+       "tmdb_episodes",
+       100,
+       1,
+       null
+      ],
+      [
+       "recognize",
+       [
+        "剧甲",
+        "2023",
+        "电视剧",
+        null
+       ],
+       "电视剧",
+       "themoviedb",
+       "100",
+       null,
+       true
+      ],
+      [
+       "media_files",
+       "themoviedb:100"
+      ],
+      [
+       "server",
+       "emby1",
+       "themoviedb:100"
+      ],
+      [
+       "episode_ids",
+       "emby1",
+       "s1",
+       1
+      ],
+      [
+       "server",
+       "plex",
+       "themoviedb:100"
+      ],
+      [
+       "server",
+       "别名",
+       "themoviedb:100"
+      ],
+      [
+       "episode_ids",
+       "emby1",
+       "s2",
+       1
+      ],
+      [
+       "server",
+       "空",
+       "themoviedb:100"
+      ]
+     ],
+     "request": {
+      "method": "GET",
+      "path": "/subscribe/files/3",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "episodes": {
+         "1": {
+          "backdrop": null,
+          "description": null,
+          "download": [],
+          "library": [
+           {
+            "file_path": null,
+            "itemid": "e1",
+            "server": "emby1",
+            "server_type": "emby",
+            "storage": "emby"
+           }
+          ],
+          "title": "第 1 集"
+         },
+         "2": {
+          "backdrop": null,
+          "description": null,
+          "download": [],
+          "library": [
+           {
+            "file_path": null,
+            "itemid": "s1",
+            "server": "emby1",
+            "server_type": "emby",
+            "storage": "emby"
+           },
+           {
+            "file_path": null,
+            "itemid": null,
+            "server": "plex",
+            "server_type": "plex",
+            "storage": "plex"
+           }
+          ],
+          "title": "第 2 集"
+         },
+         "3": {
+          "backdrop": null,
+          "description": null,
+          "download": [],
+          "library": [
+           {
+            "file_path": null,
+            "itemid": "e3",
+            "server": "emby1",
+            "server_type": "emby",
+            "storage": "emby"
+           }
+          ],
+          "title": "第 3 集"
+         }
+        },
+        "subscribe": {
+         "backdrop": null,
+         "best_version": 0,
+         "best_version_full": 0,
+         "classification_policy_revision": null,
+         "classification_rule_id": null,
+         "classification_source": null,
+         "completed_episode": 0,
+         "current_priority": null,
+         "custom_words": null,
+         "date": null,
+         "description": null,
+         "downloader": null,
+         "effect": null,
+         "episode_group": null,
+         "episode_priority": null,
+         "exclude": null,
+         "execution_status": null,
+         "filter": null,
+         "filter_groups": null,
+         "id": 3,
+         "include": null,
+         "keyword": null,
+         "lack_episode": 3,
+         "last_search": null,
+         "last_update": "2026-01-02 03:04:05",
+         "media_category": null,
+         "media_category_id": null,
+         "media_id": "100",
+         "media_source": "themoviedb",
+         "name": "剧甲",
+         "note": null,
+         "poster": null,
+         "quality": null,
+         "resolution": null,
+         "save_path": null,
+         "search_imdbid": null,
+         "search_interval": null,
+         "season": null,
+         "sites": null,
+         "start_episode": 0,
+         "state": "R",
+         "total_episode": 3,
+         "type": "电视剧",
+         "username": "user",
+         "vote": null,
+         "year": "2023"
+        }
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    }
+   ],
+   "files": {
+    "themoviedb:100": [
+     [
+      "local",
+      "/媒体/剧甲.S01E01.mkv"
+     ]
+    ]
+   },
+   "name": "servers",
+   "seed": [
+    "TRUNCATE downloadhistory, downloadfiles RESTART IDENTITY",
+    "INSERT INTO subscribe (id, name, year, type, media_source, media_id, state, username, best_version, best_version_full, last_update, season, total_episode, start_episode, lack_episode) OVERRIDING SYSTEM VALUE VALUES (1, '剧甲', '2023', '电视剧', 'themoviedb', '100', 'R', 'admin', 0, 0, '2026-01-02 03:04:05', 1, 3, 0, 3)",
+    "INSERT INTO subscribe (id, name, year, type, media_source, media_id, state, username, best_version, best_version_full, last_update) OVERRIDING SYSTEM VALUE VALUES (2, '电影甲', '2023', '电影', 'themoviedb', '200', 'R', 'admin', 0, 0, '2026-01-02 03:04:05')",
+    "INSERT INTO subscribe (id, name, year, type, media_source, media_id, state, username, best_version, best_version_full, last_update, season, total_episode, start_episode, lack_episode) OVERRIDING SYSTEM VALUE VALUES (3, '剧甲', '2023', '电视剧', 'themoviedb', '100', 'R', 'user', 0, 0, '2026-01-02 03:04:05', NULL, 3, 0, 3)",
+    "SELECT setval(pg_get_serial_sequence('subscribe', 'id'), (SELECT max(id) FROM subscribe))"
+   ],
+   "servers": {
+    "emby1": {
+     "themoviedb:100": {
+      "ids": {
+       "1": "e1"
+      },
+      "itemid": "s1",
+      "seasons": {
+       "1": [
+        1,
+        2,
+        9
+       ],
+       "2": [
+        1
+       ]
+      },
+      "server": "emby1",
+      "server_type": "emby"
+     },
+     "themoviedb:200": {
+      "itemid": "m1",
+      "seasons": {},
+      "server": "emby1",
+      "server_type": "emby"
+     }
+    },
+    "plex": {
+     "themoviedb:100": {
+      "itemid": null,
+      "seasons": {
+       "1": [
+        2
+       ]
+      },
+      "server": null,
+      "server_type": "plex"
+     },
+     "themoviedb:200": {
+      "itemid": 7,
+      "seasons": {},
+      "server": "plex",
+      "server_type": null
+     }
+    },
+    "别名": {
+     "themoviedb:100": {
+      "ids": {
+       "3": "e3"
+      },
+      "itemid": "s2",
+      "seasons": {
+       "1": [
+        1,
+        3
+       ]
+      },
+      "server": "emby1",
+      "server_type": "emby"
+     }
+    },
+    "空": {
+     "themoviedb:100": {
+      "itemid": "x",
+      "seasons": {
+       "1": [
+        1
+       ]
+      },
+      "server": null,
+      "server_type": null
+     }
+    }
+   }
+  },
+  {
+   "exchanges": [
+    {
+     "calls": [
+      [
+       "tmdb_episodes",
+       100,
+       1,
+       null
+      ],
+      [
+       "recognize",
+       [
+        "剧甲",
+        "2023",
+        "电视剧",
+        1
+       ],
+       "电视剧",
+       "themoviedb",
+       "100",
+       null,
+       true
+      ],
+      [
+       "media_files",
+       "themoviedb:100"
+      ]
+     ],
+     "request": {
+      "method": "GET",
+      "path": "/subscribe/files/1",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "episodes": {
+         "1": {
+          "backdrop": null,
+          "description": null,
+          "download": [],
+          "library": [
+           {
+            "file_path": "/x/剧甲.S01E01.mkv",
+            "itemid": null,
+            "server": null,
+            "server_type": null,
+            "storage": "local"
+           }
+          ],
+          "title": "第 1 集"
+         },
+         "2": {
+          "backdrop": null,
+          "description": null,
+          "download": [],
+          "library": [],
+          "title": "第 2 集"
+         },
+         "3": {
+          "backdrop": null,
+          "description": null,
+          "download": [],
+          "library": [],
+          "title": "第 3 集"
+         }
+        },
+        "subscribe": {
+         "backdrop": null,
+         "best_version": 0,
+         "best_version_full": 0,
+         "classification_policy_revision": null,
+         "classification_rule_id": null,
+         "classification_source": null,
+         "completed_episode": 0,
+         "current_priority": null,
+         "custom_words": null,
+         "date": null,
+         "description": null,
+         "downloader": null,
+         "effect": null,
+         "episode_group": null,
+         "episode_priority": null,
+         "exclude": null,
+         "execution_status": null,
+         "filter": null,
+         "filter_groups": null,
+         "id": 1,
+         "include": null,
+         "keyword": null,
+         "lack_episode": 3,
+         "last_search": null,
+         "last_update": "2026-01-02 03:04:05",
+         "media_category": null,
+         "media_category_id": null,
+         "media_id": "100",
+         "media_source": "themoviedb",
+         "name": "剧甲",
+         "note": null,
+         "poster": null,
+         "quality": null,
+         "resolution": null,
+         "save_path": null,
+         "search_imdbid": null,
+         "search_interval": null,
+         "season": 1,
+         "sites": null,
+         "start_episode": 0,
+         "state": "R",
+         "total_episode": 3,
+         "type": "电视剧",
+         "username": "admin",
+         "vote": null,
+         "year": "2023"
+        }
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "calls": [
+      [
+       "recognize",
+       [
+        "剧乙",
+        "2023",
+        "电视剧",
+        1
+       ],
+       "电视剧",
+       "douban",
+       "35",
+       null,
+       true
+      ],
+      [
+       "media_files",
+       "douban:35"
+      ]
+     ],
+     "request": {
+      "method": "GET",
+      "path": "/subscribe/files/2",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "episodes": {
+         "1": {
+          "backdrop": null,
+          "description": null,
+          "download": [],
+          "library": [],
+          "title": "第 1 集"
+         },
+         "2": {
+          "backdrop": null,
+          "description": null,
+          "download": [],
+          "library": [
+           {
+            "file_path": "/x/剧乙.S01E02.mkv",
+            "itemid": null,
+            "server": null,
+            "server_type": null,
+            "storage": "local"
+           }
+          ],
+          "title": "第 2 集"
+         },
+         "3": {
+          "backdrop": null,
+          "description": null,
+          "download": [],
+          "library": [],
+          "title": "第 3 集"
+         }
+        },
+        "subscribe": {
+         "backdrop": null,
+         "best_version": 0,
+         "best_version_full": 0,
+         "classification_policy_revision": null,
+         "classification_rule_id": null,
+         "classification_source": null,
+         "completed_episode": 0,
+         "current_priority": null,
+         "custom_words": null,
+         "date": null,
+         "description": null,
+         "downloader": null,
+         "effect": null,
+         "episode_group": null,
+         "episode_priority": null,
+         "exclude": null,
+         "execution_status": null,
+         "filter": null,
+         "filter_groups": null,
+         "id": 2,
+         "include": null,
+         "keyword": null,
+         "lack_episode": 3,
+         "last_search": null,
+         "last_update": "2026-01-02 03:04:05",
+         "media_category": null,
+         "media_category_id": null,
+         "media_id": "35",
+         "media_source": "douban",
+         "name": "剧乙",
+         "note": null,
+         "poster": null,
+         "quality": null,
+         "resolution": null,
+         "save_path": null,
+         "search_imdbid": null,
+         "search_interval": null,
+         "season": 1,
+         "sites": null,
+         "start_episode": 0,
+         "state": "R",
+         "total_episode": 3,
+         "type": "电视剧",
+         "username": "admin",
+         "vote": null,
+         "year": "2023"
+        }
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "calls": [
+      [
+       "recognize",
+       [
+        "动画",
+        "2023",
+        "电视剧",
+        1
+       ],
+       "电视剧",
+       "bangumi",
+       "9",
+       null,
+       true
+      ],
+      [
+       "media_files",
+       "bangumi:9"
+      ]
+     ],
+     "request": {
+      "method": "GET",
+      "path": "/subscribe/files/3",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "episodes": {
+         "1": {
+          "backdrop": null,
+          "description": null,
+          "download": [],
+          "library": [],
+          "title": "第 1 集"
+         },
+         "2": {
+          "backdrop": null,
+          "description": null,
+          "download": [],
+          "library": [],
+          "title": "第 2 集"
+         },
+         "3": {
+          "backdrop": null,
+          "description": null,
+          "download": [],
+          "library": [],
+          "title": "第 3 集"
+         }
+        },
+        "subscribe": {
+         "backdrop": null,
+         "best_version": 0,
+         "best_version_full": 0,
+         "classification_policy_revision": null,
+         "classification_rule_id": null,
+         "classification_source": null,
+         "completed_episode": 0,
+         "current_priority": null,
+         "custom_words": null,
+         "date": null,
+         "description": null,
+         "downloader": null,
+         "effect": null,
+         "episode_group": null,
+         "episode_priority": null,
+         "exclude": null,
+         "execution_status": null,
+         "filter": null,
+         "filter_groups": null,
+         "id": 3,
+         "include": null,
+         "keyword": null,
+         "lack_episode": 3,
+         "last_search": null,
+         "last_update": "2026-01-02 03:04:05",
+         "media_category": null,
+         "media_category_id": null,
+         "media_id": "9",
+         "media_source": "bangumi",
+         "name": "动画",
+         "note": null,
+         "poster": null,
+         "quality": null,
+         "resolution": null,
+         "save_path": null,
+         "search_imdbid": null,
+         "search_interval": null,
+         "season": 1,
+         "sites": null,
+         "start_episode": 0,
+         "state": "R",
+         "total_episode": 3,
+         "type": "电视剧",
+         "username": "admin",
+         "vote": null,
+         "year": "2023"
+        }
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "calls": [
+      [
+       "recognize",
+       [
+        "没有身份",
+        "2023",
+        "电视剧",
+        1
+       ],
+       "电视剧",
+       null,
+       null,
+       null,
+       true
+      ],
+      [
+       "media_files",
+       "None:None"
+      ]
+     ],
+     "request": {
+      "method": "GET",
+      "path": "/subscribe/files/4",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "episodes": {
+         "1": {
+          "backdrop": null,
+          "description": null,
+          "download": [],
+          "library": [],
+          "title": "第 1 集"
+         },
+         "2": {
+          "backdrop": null,
+          "description": null,
+          "download": [],
+          "library": [],
+          "title": "第 2 集"
+         },
+         "3": {
+          "backdrop": null,
+          "description": null,
+          "download": [],
+          "library": [],
+          "title": "第 3 集"
+         }
+        },
+        "subscribe": {
+         "backdrop": null,
+         "best_version": 0,
+         "best_version_full": 0,
+         "classification_policy_revision": null,
+         "classification_rule_id": null,
+         "classification_source": null,
+         "completed_episode": 0,
+         "current_priority": null,
+         "custom_words": null,
+         "date": null,
+         "description": null,
+         "downloader": null,
+         "effect": null,
+         "episode_group": null,
+         "episode_priority": null,
+         "exclude": null,
+         "execution_status": null,
+         "filter": null,
+         "filter_groups": null,
+         "id": 4,
+         "include": null,
+         "keyword": null,
+         "lack_episode": 3,
+         "last_search": null,
+         "last_update": "2026-01-02 03:04:05",
+         "media_category": null,
+         "media_category_id": null,
+         "media_id": null,
+         "media_source": null,
+         "name": "没有身份",
+         "note": null,
+         "poster": null,
+         "quality": null,
+         "resolution": null,
+         "save_path": null,
+         "search_imdbid": null,
+         "search_interval": null,
+         "season": 1,
+         "sites": null,
+         "start_episode": 0,
+         "state": "R",
+         "total_episode": 3,
+         "type": "电视剧",
+         "username": "admin",
+         "vote": null,
+         "year": "2023"
+        }
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    }
+   ],
+   "files": {
+    "douban:35": [
+     [
+      "local",
+      "/x/剧乙.S01E02.mkv"
+     ]
+    ],
+    "themoviedb:100": [
+     [
+      "local",
+      "/x/剧甲.S01E01.mkv"
+     ]
+    ]
+   },
+   "media": {
+    "bangumi:9": null,
+    "douban:35": null,
+    "themoviedb:100": null
+   },
+   "name": "fallback",
+   "seed": [
+    "TRUNCATE downloadhistory, downloadfiles RESTART IDENTITY",
+    "INSERT INTO subscribe (id, name, year, type, media_source, media_id, state, username, best_version, best_version_full, last_update, season, total_episode, start_episode, lack_episode) OVERRIDING SYSTEM VALUE VALUES (1, '剧甲', '2023', '电视剧', 'themoviedb', '100', 'R', 'admin', 0, 0, '2026-01-02 03:04:05', 1, 3, 0, 3)",
+    "INSERT INTO subscribe (id, name, year, type, media_source, media_id, state, username, best_version, best_version_full, last_update, season, total_episode, start_episode, lack_episode) OVERRIDING SYSTEM VALUE VALUES (2, '剧乙', '2023', '电视剧', 'douban', '35', 'R', 'admin', 0, 0, '2026-01-02 03:04:05', 1, 3, 0, 3)",
+    "INSERT INTO subscribe (id, name, year, type, media_source, media_id, state, username, best_version, best_version_full, last_update, season, total_episode, start_episode, lack_episode) OVERRIDING SYSTEM VALUE VALUES (3, '动画', '2023', '电视剧', 'bangumi', '9', 'R', 'admin', 0, 0, '2026-01-02 03:04:05', 1, 3, 0, 3)",
+    "INSERT INTO subscribe (id, name, year, type, media_source, media_id, state, username, best_version, best_version_full, last_update, season, total_episode, start_episode, lack_episode) OVERRIDING SYSTEM VALUE VALUES (4, '没有身份', '2023', '电视剧', NULL, NULL, 'R', 'admin', 0, 0, '2026-01-02 03:04:05', 1, 3, 0, 3)",
+    "SELECT setval(pg_get_serial_sequence('subscribe', 'id'), (SELECT max(id) FROM subscribe))"
+   ]
+  }
+ ]
+}

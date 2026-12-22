@@ -10,7 +10,7 @@ use mp_meta::{MediaType, MetaInfo};
 use mp_recognize::MediaInfo;
 use mp_recognize::identity::{normalize_source_value, resolve_values};
 use serde_json::{Map, Value};
-use sqlx::PgPool;
+use sqlx::{PgConnection, PgPool};
 
 use crate::error::SubscribeResult;
 use crate::lookup::{IdentityLookup, IdentityProjector};
@@ -265,6 +265,27 @@ impl SubscriptionQuery {
         let mut conn = self.pool.acquire().await?;
         repository::get_by(&mut conn, &identity).await
     }
+}
+
+/// 按下载来源反查订阅的自定义识别词（按换行拆分）；`source` 为下载记录里的来源文本。不是订阅来源、订阅已不存在或没有
+/// 识别词时为 `None`（Python `SubscribeChain.get_subscribe_by_source` 的整理用法）。
+///
+/// # Errors
+///
+/// 数据库错误。
+pub async fn custom_words_by_source(
+    conn: &mut PgConnection,
+    source: &str,
+) -> SubscribeResult<Option<Vec<String>>> {
+    let keyword = crate::policy::parse_source_keyword(source);
+    let Some(identity) = keyword.as_ref().and_then(source_identity) else {
+        return Ok(None);
+    };
+    let words = repository::get_by(conn, &identity)
+        .await?
+        .and_then(|subscribe| subscribe.custom_words)
+        .filter(|words| !words.is_empty());
+    Ok(words.map(|words| words.split('\n').map(str::to_owned).collect()))
 }
 
 /// 来源标识是否有效（`media_id not in (None, "", 0, "0")`）。

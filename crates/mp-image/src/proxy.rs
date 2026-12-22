@@ -34,7 +34,7 @@ const MIRROR_TIMEOUT: Duration = Duration::from_secs(15);
 const TOTAL_TIMEOUT: Duration = Duration::from_mins(2);
 
 /// 一次请求用到的配置快照。
-#[derive(Debug, Clone, Default)]
+#[derive(Clone, Default)]
 pub struct ImageConfig {
     /// 允许的域名：`SECURITY_IMAGE_DOMAINS`、站点地址与 `TMDB_IMAGE_DOMAIN`
     pub allowed_domains: Vec<String>,
@@ -50,6 +50,17 @@ pub struct ImageConfig {
     pub github_proxy: Option<String>,
     /// 浏览器标识（`NORMAL_USER_AGENT`）
     pub user_agent: String,
+}
+
+impl std::fmt::Debug for ImageConfig {
+    /// 不输出签名密钥与代理地址（可能带账号）。
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ImageConfig")
+            .field("allowed_domains", &self.allowed_domains)
+            .field("allowed_private_ranges", &self.allowed_private_ranges)
+            .field("trusted_hosts", &self.trusted_hosts)
+            .finish_non_exhaustive()
+    }
 }
 
 /// 一次图片代理请求。
@@ -531,4 +542,22 @@ async fn verified(response: TransportResponse) -> Option<Image> {
     .await
     .ok()
     .flatten()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn debug_output_hides_secrets() {
+        let config = ImageConfig {
+            secret: "synthetic-secret".into(),
+            proxy: Some("http://user:synthetic-pass@proxy.invalid".into()),
+            github_proxy: Some("https://synthetic-mirror.invalid".into()),
+            ..ImageConfig::default()
+        };
+        let text = format!("{config:?}");
+        assert!(text.contains("trusted_hosts"), "{text}");
+        assert!(!text.contains("synthetic"), "{text}");
+    }
 }

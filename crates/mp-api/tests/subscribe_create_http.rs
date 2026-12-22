@@ -1,4 +1,5 @@
-//! 新增订阅、Seerr 通知与元数据检查接口的契约回放（工单 #79）。
+//! 新增订阅、Seerr 通知与元数据检查接口的契约回放（工单 #79），以及共用同一套环境的文件明细接口（工单 #80，
+//! 见 `subscribe_files`）。
 //!
 //! `contracts/subscribe_create/api.json` 由 `scripts/export_subscribe_create_contract.py` 在 Python 版上导出。逐项
 //! 比较状态码、`WWW-Authenticate`、响应体与越过边界的调用（识别、通知、事件、自动搜索与定时任务的启动参数），场景
@@ -10,6 +11,7 @@
 mod chain_support;
 #[path = "../../mp-subscribe/tests/scenario/mod.rs"]
 mod scenario;
+mod subscribe_files;
 #[path = "../../mp-db/tests/support/mod.rs"]
 mod support;
 
@@ -44,9 +46,15 @@ const API_KEY: &str = "test-api-key-0123456789";
 /// 后台任务与定时任务启动的等待上限；正常在毫秒级完成。
 const PATIENCE: Duration = Duration::from_secs(30);
 
+/// `contracts/` 下的文件。
+fn contract_path(name: &str) -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../contracts")
+        .join(name)
+}
+
 fn contract() -> Value {
-    let path =
-        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../contracts/subscribe_create/api.json");
+    let path = contract_path("subscribe_create/api.json");
     serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
 }
 
@@ -127,6 +135,7 @@ struct Harness {
     _db: TestDb,
     _sandbox: TempDir,
     pool: PgPool,
+    state: AppState,
     app: Router,
     settings: Arc<RwLock<Settings>>,
     tokens: Map<String, Value>,
@@ -184,13 +193,13 @@ impl Harness {
             media: media.then(|| port.clone() as _),
             existence: Some(port.clone()),
             messenger: port.clone(),
-            new_search: port.clone(),
-            completion: port,
+            new_search: port,
+            downloads: None,
             background: background.clone(),
             ..SubscriptionRuntime::default()
         });
         publish_policy(&state, &service, &contract["policy"]).await;
-        let app = mp_api::router(state);
+        let app = mp_api::router(state.clone());
         let body = json!({"username": "admin", "password": PASSWORD,
                           "confirm_password": PASSWORD, "api_key": API_KEY});
         let request = Request::post("/api/v1/login/initialization")
@@ -219,6 +228,7 @@ impl Harness {
             _db: db,
             _sandbox: sandbox,
             pool,
+            state,
             app,
             settings,
             tokens,
