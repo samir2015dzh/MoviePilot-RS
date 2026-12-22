@@ -12,6 +12,8 @@
 //!   计算订阅当前目标的缺集；
 //! - [`completion`]：下载记录、待确认下载结算与完成判定；[`policy`] 提交下载前复核候选；[`progress`] 缺集重算与整理
 //!   入库后的同步；[`references`] 站点与规则组引用清理；
+//! - [`candidates`]：共享候选的身份索引与保守路由；[`matching`] 预识别候选、确定订阅目标，并按站点、身份、季集、筛选
+//!   条件与规则组匹配单条订阅（#81，搜索 #82 共用）；[`selection`] 订阅生效的站点、附加参数与规则组；
 //! - [`lookup`]：以共同 TMDB 身份确认跨来源订阅；
 //! - [`query`] / [`view`]：公开视图、列表与定位查询、定时搜索到期判断；
 //! - [`priority`]：洗版优先级、按集优先级与缺集计算规则；
@@ -24,6 +26,7 @@
 //! 不入队。
 
 pub mod activity;
+pub mod candidates;
 pub mod chain;
 pub mod completion;
 pub mod create;
@@ -31,6 +34,7 @@ pub mod error;
 pub mod files;
 pub mod history;
 pub mod lookup;
+pub mod matching;
 pub mod meta;
 pub mod metadata;
 pub mod missing;
@@ -44,6 +48,7 @@ pub mod references;
 pub mod repository;
 pub mod round;
 pub mod scope;
+pub mod selection;
 pub mod service;
 mod sql;
 pub mod view;

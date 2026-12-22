@@ -1,0 +1,39 @@
+[package]
+name = "mp-subscribe-refresh"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+indexmap = "2.14.2"
+jiff = "1.0.3"
+mp-media = { version = "0.1.0", path = "../mp-media" }
+mp-outbox = { version = "0.1.0", path = "../mp-outbox" }
+mp-rss = { version = "0.1.0", path = "../mp-rss" }
+mp-runtime = { version = "0.1.0", path = "../mp-runtime" }
+mp-site = { version = "0.1.0", path = "../mp-site" }
+mp-subscribe = { version = "0.1.0", path = "../mp-subscribe" }
+mp-subscribe-queue = { version = "0.1.0", path = "../mp-subscribe-queue" }
+mp-torrent = { version = "0.1.0", path = "../mp-torrent" }
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
+tokio = { version = "1.54.1", features = ["rt", "sync", "time", "macros"] }
+tracing = "0.1.44"
+
+[dev-dependencies]
+mp-classify = { version = "0.1.0", path = "../mp-classify" }
+mp-db = { version = "0.1.0", path = "../mp-db" }
+mp-download = { version = "0.1.0", path = "../mp-download" }
+mp-history = { version = "0.1.0", path = "../mp-history" }
+mp-log = { version = "0.1.0", path = "../mp-log" }
+mp-meta = { version = "0.1.0", path = "../mp-meta" }
+mp-recognize = { version = "0.1.0", path = "../mp-recognize" }
+mp-transfer = { version = "0.1.0", path = "../mp-transfer" }
+sqlx = { version = "0.9.1", default-features = false, features = ["postgres", "runtime-tokio"] }
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "time", "sync", "test-util"] }
+tracing-subscriber = { version = "0.3.23", default-features = false, features = ["registry", "std"] }
+
+[lints]
+workspace = true

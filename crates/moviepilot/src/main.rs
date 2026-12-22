@@ -14,6 +14,7 @@ mod site_resources;
 mod site_rss;
 mod subscribe_check;
 mod subscribe_events;
+mod subscribe_refresh;
 mod transfer_runtime;
 
 #[cfg(test)]
@@ -386,6 +387,9 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     // 订阅元数据检查（#79）：每 6 小时更新标题、图片与总集数，也可由接口手动启动。
     let subscribe_check = subscribe_check::SubscribeCheckJob::new(state.clone(), Arc::clone(&auth));
     subscribe_check.register(&scheduler);
+    let subscribe_refresh =
+        subscribe_refresh::SubscribeRefreshJob::new(state.clone(), Arc::clone(&auth));
+    subscribe_refresh.register(&scheduler);
     // 其余配置热重载（#85）：下载器、识别与媒体来源、日志、订阅的规则组引用。
     config_reload::ConfigReload {
         state: state.clone(),
@@ -438,6 +442,7 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     site_data.stop();
     mediaserver_job.stop();
     subscribe_check.stop();
+    subscribe_refresh.stop();
     scheduler.stop().await;
     transfer.stop().await;
     if !outbox.stop(OUTBOX_STOP_TIMEOUT).await {
