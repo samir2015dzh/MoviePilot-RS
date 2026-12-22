@@ -349,7 +349,7 @@ impl SubscriptionSearch {
         let started = (self.monotonic)();
         let manual_ids = unique(manual_ids);
         let request = SearchRequest {
-            sid: Some(manual_ids.first().copied().unwrap_or(0)).filter(|_| manual_ids.len() == 1),
+            sid: (manual_ids.len() == 1).then(|| manual_ids[0]),
             sids: Some(manual_ids.clone()),
             manual: true,
             ..SearchRequest::default()

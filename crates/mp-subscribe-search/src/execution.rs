@@ -262,12 +262,11 @@ impl Execution {
         payload: &str,
     ) -> QueueResult<Option<SessionSnapshot>> {
         let lease = Some(self.lease_token.as_str());
-        match current {
-            Some(current) => self.sessions.save(current, payload, lease).await,
-            None => {
-                let task_id = &self.task.task_id;
-                self.sessions.create(task_id, payload, lease).await
-            }
+        if let Some(current) = current {
+            self.sessions.save(current, payload, lease).await
+        } else {
+            let task_id = &self.task.task_id;
+            self.sessions.create(task_id, payload, lease).await
         }
     }
 

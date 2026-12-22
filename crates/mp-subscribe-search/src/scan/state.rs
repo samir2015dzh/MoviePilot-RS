@@ -22,7 +22,7 @@ fn field(media: &MediaInfo, name: &str) -> Value {
 }
 
 fn media_type(media: &MediaInfo) -> Value {
-    json!(media.media_type().map(|kind| kind.as_str()))
+    json!(media.media_type().map(mp_meta::MediaType::as_str))
 }
 
 /// 媒体身份；不同时已提交的目标一并作废。

@@ -40,10 +40,6 @@ pub async fn ensure(state: &AppState, auth: &Arc<AuthService>, domain: &str) {
 }
 
 #[cfg(test)]
-#[path = "../../mp-site-access/tests/support/mod.rs"]
-mod fakes;
-
-#[cfg(test)]
 mod tests {
     use std::sync::RwLock;
     use std::time::Duration;
@@ -51,6 +47,7 @@ mod tests {
     use serde_json::{Value, json};
 
     use super::*;
+    use crate::site_fakes as fakes;
 
     const LINK: &str = "https://pt.example.org/torrentrss.php?passkey=FAKENEW";
 

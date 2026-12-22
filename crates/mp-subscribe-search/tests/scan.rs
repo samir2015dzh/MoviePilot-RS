@@ -55,7 +55,7 @@ impl Host {
         let title = title(context);
         self.step()[field]
             .as_array()
-            .is_some_and(|titles| titles.iter().any(|t| *t == title))
+            .is_some_and(|titles| titles.contains(&title))
     }
 }
 

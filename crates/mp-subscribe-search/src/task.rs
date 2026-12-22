@@ -113,7 +113,7 @@ impl TaskRunner<'_> {
         );
         let work = async {
             tracing::info!(scope_only = true, "开始处理订阅搜索任务");
-            self.run().await
+            Box::pin(self.run()).await
         };
         Box::pin(subscription_log_scope(id, &source, Some(&task_id), work)).await
     }
@@ -164,7 +164,7 @@ impl TaskRunner<'_> {
             self.wait_for_subscription(&subscribe, &token).await?;
             return Ok(None);
         };
-        self.run_owned(subscribe, token, lease).await
+        Box::pin(self.run_owned(subscribe, token, lease)).await
     }
 
     /// 当前订阅；已删除或自动搜索遇到暂停时收口任务并返回 `None`。
@@ -308,21 +308,20 @@ impl TaskRunner<'_> {
         let source = source.unwrap_or("automatic");
         let subscribe = current.clone();
         let task_id = Some(self.task.task_id.as_str());
-        activity
-            .scope(&subscribe, "search", source, task_id, |run| {
-                let search = service.search.clone();
-                let activity = Arc::new(RoundActivity(Arc::clone(&run)));
-                let round = Round {
-                    chain: &service.chain,
-                    search: search.with_activity(activity),
-                    budget,
-                    execution,
-                    run,
-                    monotonic: Arc::clone(&service.monotonic),
-                };
-                async move { round.process(current).await }
-            })
-            .await?;
+        let work = activity.scope(&subscribe, "search", source, task_id, |run| {
+            let search = service.search.clone();
+            let activity = Arc::new(RoundActivity(Arc::clone(&run)));
+            let round = Round {
+                chain: &service.chain,
+                search: search.with_activity(activity),
+                budget,
+                execution,
+                run,
+                monotonic: Arc::clone(&service.monotonic),
+            };
+            async move { Box::pin(round.process(current)).await }
+        });
+        Box::pin(work).await?;
         Ok(())
     }
 

@@ -2,6 +2,7 @@
 //!
 //! 场景取自契约，只改动测试关心的部分；其余替身与对拍相同。
 
+use mp_subscribe_queue::admission::ExecutionAdmission;
 use std::time::Duration;
 
 use serde_json::{Value, json};
@@ -94,7 +95,7 @@ async fn a_task_is_executed_by_one_of_many_consumers() {
         let processes: Vec<Process> = (0..4)
             .map(|_| {
                 let mut process = world.process(&scenario);
-                process.search.admission = Default::default();
+                process.search.admission = ExecutionAdmission::default();
                 process
             })
             .collect();

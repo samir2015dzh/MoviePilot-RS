@@ -1238,6 +1238,59 @@ def _check_subscribe_refresh() -> list[str]:
     return errors
 
 
+def _check_subscribe_search() -> list[str]:
+    """subscribe_search/（工单 #82）：三份文件齐全，条目数与 meta 一致，场景名唯一，记录完整，有意差异都写明原因。"""
+    base = ROOT / "subscribe_search"
+    if not base.is_dir():
+        return []
+    errors: list[str] = []
+    documents = {}
+    for name in ("scan", "flow", "api"):
+        path = base / f"{name}.json"
+        if not path.is_file():
+            return [f"contracts/subscribe_search 缺少 {name}.json"]
+        documents[name] = json.loads(path.read_text(encoding="utf-8"))
+    scans = documents["scan"].get("scans") or []
+    flows = documents["flow"].get("scenarios") or []
+    apis = documents["api"].get("scenarios") or []
+    rounds = [item for scan in scans for item in scan.get("rounds") or []]
+    results = [item.get("result") or {} for item in rounds]
+    steps = [step for flow in flows for step in flow.get("steps") or []]
+    exchanges = [exchange for case in apis for exchange in case.get("exchanges") or []]
+    counts = {
+        "scan": {
+            "scans": len(scans),
+            "rounds": len(rounds),
+            "checkpoints": sum(len(result.get("checkpoints") or []) for result in results),
+            "batches": sum(len(result.get("batches") or []) for result in results),
+        },
+        "flow": {"scenarios": len(flows), "steps": len(steps)},
+        "api": {"scenarios": len(apis), "exchanges": len(exchanges)},
+    }
+    for name, expected in counts.items():
+        items = (documents[name].get("meta") or {}).get("items") or {}
+        if not all(expected.values()) or items != expected:
+            errors.append(f"subscribe_search/{name}.json 的 meta 计数与记录不符")
+    complete = {
+        "scan": (results, {"checkpoints", "batches", "end", "remaining", "submitted", "calls"}),
+        "flow": (steps, {"op", "args", "result", "calls", "logs", "changed"}),
+        "api": (exchanges, {"request", "started", "response"}),
+    }
+    for name, (records, keys) in complete.items():
+        if any(not keys <= record.keys() for record in records):
+            errors.append(f"subscribe_search/{name}.json 有不完整的记录")
+    for name, cases in (("scan", scans), ("flow", flows), ("api", apis)):
+        names = [case.get("name") for case in cases]
+        if len(set(names)) != len(names):
+            errors.append(f"subscribe_search/{name}.json 有重复场景名")
+        errors.extend(
+            f"subscribe_search/{name}.json 的场景 {case.get('name')} 没有写明差异"
+            for case in cases
+            if "deviation" in case and not case["deviation"]
+        )
+    return errors
+
+
 def _check_media_api() -> list[str]:
     """media_api/（工单 #77）：五份文件齐全，计数与 meta 一致，场景名唯一，记录完整，外部请求都有对应的应答。"""
     base = ROOT / "media_api"
@@ -1824,6 +1877,7 @@ def main() -> int:
     errors.extend(_check_subscribe_create())
     errors.extend(_check_subscribe_completion())
     errors.extend(_check_subscribe_refresh())
+    errors.extend(_check_subscribe_search())
     errors.extend(_check_media_api())
     errors.extend(_check_search_api())
     errors.extend(_check_subscribe_execution())

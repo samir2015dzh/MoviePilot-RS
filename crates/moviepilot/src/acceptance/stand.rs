@@ -3,6 +3,7 @@
 //! 状态留在启动它的进程里，被测进程退出后仍在。路径可以设闸门：请求的作用已经生效，回应等到开闸才返回。
 
 use std::collections::{BTreeMap, HashMap};
+use std::fmt::Write as _;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
@@ -127,27 +128,24 @@ fn episode(name: &str) -> Option<i64> {
 
 impl Inner {
     fn list_page(&self) -> String {
-        let rows: String = self
-            .posts
-            .iter()
-            .rev()
-            .map(|post| {
-                format!(
-                    "<tr><td class=\"rowfollow nowrap\"><a href=\"?cat=402\"><img alt=\"分类\" /></a></td>\
-                     <td class=\"rowfollow\"><table class=\"torrentname\"><tr><td class=\"embedded\">\
-                     <a href=\"details.php?id={0}&amp;hit=1\"><b>{1}</b></a><br />\
-                     <span class=\"sub\">{TITLE}</span></td><td class=\"embedded\">\
-                     <a href=\"download.php?id={0}&amp;passkey={2}\">下载</a></td></tr></table></td>\
-                     <td class=\"rowfollow\">0</td><td class=\"rowfollow nowrap\">\
-                     <span title=\"2026-12-01 08:09:10\">9天</span></td><td class=\"rowfollow\">1.0 GB</td>\
-                     <td class=\"rowfollow\">12</td><td class=\"rowfollow\">3</td>\
-                     <td class=\"rowfollow\">45</td><td class=\"rowfollow\">匿名</td></tr>",
-                    post.id,
-                    post.name,
-                    crate::acceptance::PASSKEY,
-                )
-            })
-            .collect();
+        let mut rows = String::new();
+        for post in self.posts.iter().rev() {
+            let _ = write!(
+                rows,
+                "<tr><td class=\"rowfollow nowrap\"><a href=\"?cat=402\"><img alt=\"分类\" /></a></td>\
+                 <td class=\"rowfollow\"><table class=\"torrentname\"><tr><td class=\"embedded\">\
+                 <a href=\"details.php?id={0}&amp;hit=1\"><b>{1}</b></a><br />\
+                 <span class=\"sub\">{TITLE}</span></td><td class=\"embedded\">\
+                 <a href=\"download.php?id={0}&amp;passkey={2}\">下载</a></td></tr></table></td>\
+                 <td class=\"rowfollow\">0</td><td class=\"rowfollow nowrap\">\
+                 <span title=\"2026-12-01 08:09:10\">9天</span></td><td class=\"rowfollow\">1.0 GB</td>\
+                 <td class=\"rowfollow\">12</td><td class=\"rowfollow\">3</td>\
+                 <td class=\"rowfollow\">45</td><td class=\"rowfollow\">匿名</td></tr>",
+                post.id,
+                post.name,
+                crate::acceptance::PASSKEY,
+            );
+        }
         format!(
             "<html><head><title>种子</title></head><body><table class=\"torrents\"><tr>\
              <td class=\"colhead\">类型</td><td class=\"colhead\">标题</td></tr>{rows}</table></body></html>"
@@ -368,7 +366,7 @@ impl Stand {
         }
         let query = fields(uri.query().unwrap_or_default());
         let mut inner = self.inner.lock().unwrap();
-        if path.ends_with(".php") {
+        if matches!(path, "/torrents.php" | "/download.php") {
             inner.visits.push(uri.to_string());
             if cookie != Some(crate::acceptance::COOKIE) {
                 return StatusCode::FORBIDDEN.into_response();

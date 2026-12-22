@@ -67,7 +67,7 @@ impl CandidateRules<'_> {
                 .collect();
         let whole_season = is_set(self.subscribe.best_version_full);
         let upgrade = |context: &DownloadContext| {
-            let own = context.meta.as_ref().map(|meta| meta.episode_list());
+            let own = context.meta.as_ref().map(mp_meta::MetaInfo::episode_list);
             let own: BTreeSet<i64> = own.unwrap_or_default().into_iter().collect();
             let episodes = if own.is_empty() { &rules.targets } else { &own };
             whole_season

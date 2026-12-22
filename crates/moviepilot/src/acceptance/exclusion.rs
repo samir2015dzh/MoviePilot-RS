@@ -141,8 +141,8 @@ async fn change(app: &App, token: &str, id: i64, change: Change) {
         Change::TakenOver => {
             app.advance(901);
             let queue = SearchQueue::new(app.pool.clone(), app.clock.clone());
-            let taken = queue.claim_next("另一个进程", 900).await.unwrap();
-            assert!(taken.unwrap().attempt_count > 1);
+            let claimed = queue.claim_next("另一个进程", 900).await.unwrap();
+            assert!(claimed.unwrap().attempt_count > 1);
         }
     }
 }

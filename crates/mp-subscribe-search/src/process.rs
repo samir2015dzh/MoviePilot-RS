@@ -154,7 +154,7 @@ impl Round<'_> {
         subscribe: SubscriptionSnapshot,
     ) -> SearchOutcome<Option<SubscriptionSnapshot>> {
         tracing::info!(scope_only = true, "开始搜索订阅：{}", subscribe.name);
-        let result = self.search(subscribe).await?;
+        let result = Box::pin(self.search(subscribe)).await?;
         if result.is_some() {
             tracing::info!(scope_only = true, "本轮搜索结束，订阅继续等待");
         } else {

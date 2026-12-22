@@ -2,14 +2,21 @@
 """
 从 Python 版导出订阅逐页搜索契约（工单 #82）。
 
-必须用 Python 仓的虚拟环境运行，只读 Python 仓，不连数据库、不访问网络：
+必须用 Python 仓的虚拟环境运行，只读 Python 仓，不访问网络；``flow``、``api`` 在一次性 PostgreSQL 上自建自删数据库：
 
     /path/to/MoviePilot/.venv/bin/python scripts/export_subscribe_search_contract.py \\
-        --python-repo /path/to/MoviePilot --output-dir contracts/subscribe_search
+        --python-repo /path/to/MoviePilot --output-dir contracts/subscribe_search \\
+        --pg-url postgresql://postgres@HOST:5432/postgres --pg-prefix t82
 
-输出 ``scan.json``：在真实 ``SearchChain`` 上运行真实 ``SearchScan``。每个场景由若干轮执行组成，后一轮从前一轮的检查点恢复；
+``--only`` 只导出其中一份。输出：
+
+``scan.json``：在真实 ``SearchChain`` 上运行真实 ``SearchScan``。每个场景由若干轮执行组成，后一轮从前一轮的检查点恢复；
 站点应答、预算、识别、下载提交、下载冷却、租约与时钟是按场景应答的替身（站点部分与 ``export_search_contract.py`` 相同）。
-每轮记录全部调用、每次写入的检查点、提交的批次、推迟与失败、进度摘要和日志。站点、作品与资源都是合成的。
+每轮记录全部调用、每次写入的检查点、提交的批次、推迟与失败、进度摘要和日志。
+
+``flow.json``：真实的队列、消费者与订阅链按步执行，站点、识别、媒体库与下载是替身；记录每步结果、边界调用、日志与各表的变化。
+
+``api.json``：手动搜索接口的请求、应答、启动的后台任务与写入的表。站点、作品与资源都是合成的。
 """
 
 from __future__ import annotations

@@ -125,6 +125,7 @@ pub struct ScanOptions {
 }
 
 /// 一轮逐页搜索。
+#[allow(clippy::struct_excessive_bools)] // 各自独立的进度标记，与 Python 字段一一对应。
 pub struct SearchScan<'a> {
     run: &'a dyn ScanRun,
     chain: SearchChain,

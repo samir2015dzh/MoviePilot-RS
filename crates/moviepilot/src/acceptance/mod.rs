@@ -51,7 +51,7 @@ const FIRST: &str = "Night.Train.S01E01.2023.1080p.WEB-DL-GRP1";
 const SECOND: &str = "Night.Train.S01E02.2023.1080p.WEB-DL-GRP1";
 const PASSWORD: &str = "Passw0rd!";
 /// 等待外部条件的上限。
-pub const PATIENCE: Duration = Duration::from_secs(60);
+pub const PATIENCE: Duration = Duration::from_mins(1);
 
 fn start() -> Timestamp {
     "2026-12-10T08:00:00Z".parse().unwrap()
