@@ -303,7 +303,7 @@ async fn media_servers_recover_from_failed_initialization() {
     let fixture = Fixture::new("reload_mediaserver").await;
     fixture
         .mediaserver
-        .reload(json!([{"name": "坏", "type": "emby", "enabled": true, "config": {"host": 7}}]))
+        .reload(json!([{"name": "坏", "type": "emby", "enabled": true, "config": null}]))
         .await;
     let errors = || fixture.mediaserver.module().get_init_errors().len();
     assert_eq!(errors(), 1);
