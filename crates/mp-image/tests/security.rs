@@ -640,3 +640,25 @@ async fn proxied_requests_still_check_local_resolution() {
     assert_eq!(requests.len(), 1);
     assert_eq!(requests[0].proxy, config.proxy);
 }
+
+/// 同来源跳转时 Cookie 按设置的先后发送，每次都一样。
+#[tokio::test]
+async fn cookies_are_sent_in_the_order_they_were_set() {
+    for _ in 0..20 {
+        let dir = TempDir::new();
+        let start = TransportResponse {
+            set_cookie: ["d=1", "a=2", "c=3", "b=4", "a=5"]
+                .map(str::to_owned)
+                .into(),
+            ..moved("/b")
+        };
+        let transport = Script::default().on("https://img.example/a", Some(start));
+        let resolver = Lookup::default().with("img.example", PUBLIC);
+        let config = allow(&["img.example"]);
+        proxy(&dir, resolver, &transport)
+            .fetch(&config, get("https://img.example/a"))
+            .await;
+        let requests = transport.requests.lock().unwrap();
+        assert_eq!(requests[1].cookie.as_deref(), Some("d=1; a=5; c=3; b=4"));
+    }
+}
