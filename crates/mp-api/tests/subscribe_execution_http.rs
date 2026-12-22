@@ -163,6 +163,7 @@ impl Harness {
                 projector: Arc::new(NoProjection),
                 execution: None,
                 publish: Some(Arc::new(|_, _| Ok(()))),
+                ..SubscriptionRuntime::default()
             }),
         }
         let app = mp_api::router(state);
