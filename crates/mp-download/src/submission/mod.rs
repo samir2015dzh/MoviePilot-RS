@@ -12,9 +12,9 @@
 //! # 端口
 //!
 //! 宿主注入：媒体补全与跨来源投影（[`SubmissionRecognizer`]）、提交前钩子（[`SubmissionHooks`]，插件可取消
-//! 或替换保存目录；默认放行）、消息发送（[`DownloadMessenger`]，正式服务由
-//! `mp-api` 的 `messaging` 接入 `mp-message`）、下载目录配置
-//! （[`DirectorySource`]）、订阅治理（[`SubscriptionGovernance`]，P7 实现）。
+//! 或替换保存目录；默认放行）、消息发送（[`DownloadMessenger`]，正式服务由 `mp-api` 的 `messaging` 接入
+//! `mp-message`）、下载目录配置（[`DirectorySource`]）、订阅治理（[`SubscriptionGovernance`]，由 `mp-subscribe` 的
+//! `policy` 实现）。
 //!
 //! # 与 Python 的有意差异
 //!
@@ -238,7 +238,7 @@ pub trait DirectorySource: Send + Sync {
     fn directory_helper(&self) -> BoxFuture<'_, Result<DirectoryHelper, String>>;
 }
 
-/// 订阅下载治理（Python `SubscriptionDownloadGovernance`；订阅随 P7 实现）。
+/// 订阅下载治理（Python `SubscriptionDownloadGovernance`；实现在 `mp-subscribe` 的 `policy`）。
 pub trait SubscriptionGovernance: Send + Sync {
     /// 上报结果：`rejected`、`submitted` 或 `failed`。
     fn report(&self, context: &DownloadContext, decision: &str, reason: Option<&str>);

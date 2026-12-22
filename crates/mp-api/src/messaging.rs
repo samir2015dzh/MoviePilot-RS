@@ -13,12 +13,13 @@ use mp_download::submission::context::message_image;
 use mp_download::submission::{
     DownloadMessenger, LogMessenger, NotificationContext, NotificationMessage,
 };
+use mp_image::notification::build_wechat_image_url;
 use mp_message::message::{CTYPE_ORGANIZE_SUCCESS, MTYPE_MANUAL, MTYPE_ORGANIZE, MTYPE_SITE};
 use mp_message::service::{MessageDeps, clawbot_store, system_hostname};
 use mp_message::system::{Level, SystemMessage};
 use mp_message::{Message, MessageService, RenderContext};
 use mp_notify::config::ClientDeps;
-use mp_notify::image::{DirectImageFetcher, ImageFetcher};
+use mp_notify::image::{ImageFetcher, ProxyImageFetcher};
 use mp_notify::runtime::{ImageUrlMapper, NotifyEnv};
 use mp_notify::telegram::client::TelegramDeps;
 use mp_notify::telegram::format::NoticeMarkdown;
@@ -42,27 +43,38 @@ pub const CLIENT_SETTINGS: &[&str] = &["PROXY_HOST", "APP_DOMAIN", "PROJECT_NAME
 
 /// 通知图片的下载方式，三个渠道下载海报、原图与附图都经它。
 ///
-/// 目前直接连接来源地址；图片代理（#91）合并后在这里换成会检查地址并带缓存的实现。
+/// 经图片代理（#91）抓取：每一跳只连接检查过的地址，已配置的媒体服务器除外；部署设置与媒体服务器取当前值。
 ///
 /// # Errors
 ///
 /// 读取媒体服务器配置失败。
-#[allow(clippy::unused_async)] // 换成图片代理后要等媒体服务器配置
 async fn image_fetcher(
-    _state: &AppState,
+    state: &AppState,
     service: &Arc<AuthService>,
 ) -> Result<Arc<dyn ImageFetcher>, ApiError> {
-    Ok(Arc::new(DirectImageFetcher {
-        proxy: service.settings().proxy().map(|proxy| proxy.https),
-        trust_env: true,
+    let mediaserver = state.mediaserver(service).await?;
+    let settings = Arc::clone(service.settings_handle());
+    Ok(Arc::new(ProxyImageFetcher {
+        images: state.images(service),
+        config: Arc::new(move || {
+            let settings = settings.read().unwrap_or_else(PoisonError::into_inner);
+            crate::image::internal_config(&settings, &mediaserver)
+        }),
     }))
 }
 
-/// 企业微信图文消息的图片地址改写。
-///
-/// 目前原样使用；图片代理（#91）合并后在这里换成本站的签名地址，设置在每次改写时读取当前值。
-fn wechat_image_urls(_settings: &Arc<RwLock<Settings>>) -> ImageUrlMapper {
-    Arc::new(str::to_owned)
+/// 企业微信图文消息的图片地址改写：豆瓣图片换成本站的签名地址（`APP_DOMAIN` 有值时），设置在每次改写时读取当前值。
+fn wechat_image_urls(settings: &Arc<RwLock<Settings>>) -> ImageUrlMapper {
+    let settings = Arc::clone(settings);
+    Arc::new(move |url| {
+        let settings = settings.read().unwrap_or_else(PoisonError::into_inner);
+        build_wechat_image_url(
+            url,
+            &settings.app_domain,
+            &settings.api_v1_str,
+            &settings.resource_secret_key,
+        )
+    })
 }
 
 /// 按当前部署设置组合渠道客户端的依赖。

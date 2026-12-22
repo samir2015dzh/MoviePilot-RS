@@ -42,6 +42,9 @@ pub enum ExistenceError {
     /// 媒体服务器条目缓存查询失败。
     #[error("查询媒体服务器条目缓存失败：{0}")]
     Cache(String),
+    /// 缺集未知：识别失败，或媒体信息没有目标季（[`NoExistsOptions::strict`] 时）。
+    #[error("无法确定缺集：{0}")]
+    Unknown(String),
 }
 
 /// 媒体服务器条目缓存的查询条件（Python `media_server_repository.get_item_id(**query)`）。
@@ -111,6 +114,9 @@ pub struct NoExistsOptions {
     pub totals_are_episode_numbers: bool,
     /// 剧集查询失败时返回错误而不是写出整季缺失。
     pub raise_on_query_failure: bool,
+    /// 剧集识别失败或媒体信息没有目标季时返回 [`ExistenceError::Unknown`]。Python 前者返回空缺集，后者因没有可
+    /// 比较的季而判定为已存在；据此完成订阅会误删，完成判断须打开本项。
+    pub strict: bool,
 }
 
 fn json_text(value: Option<&Value>) -> Option<String> {
@@ -311,7 +317,7 @@ fn season_lack(
 ///
 /// # Errors
 ///
-/// 剧集查询失败且 `raise_on_query_failure` 为真，或条目缓存查询失败。
+/// 剧集查询失败且 `raise_on_query_failure` 为真、条目缓存查询失败，或 `strict` 时缺集未知。
 pub async fn get_no_exists_info(
     source: &dyn ExistenceSource,
     meta: &MetaInfo,
@@ -356,13 +362,31 @@ pub async fn get_no_exists_info(
             .await
         else {
             error!("媒体信息识别失败！");
+            if options.strict {
+                return Err(ExistenceError::Unknown("媒体信息识别失败".into()));
+            }
             return Ok((false, NoExists::new()));
         };
         if media_seasons(&recognized).is_empty() {
             error!("媒体信息中没有季集信息：{}", media_title_year(&recognized));
+            if options.strict {
+                return Err(ExistenceError::Unknown("媒体信息中没有季集信息".into()));
+            }
             return Ok((false, NoExists::new()));
         }
         media = std::borrow::Cow::Owned(recognized);
+    }
+    let restrict = !meta.sea().is_empty();
+    let meta_seasons = meta.season_list();
+    let seasons = media_seasons(&media);
+    if options.strict {
+        let known = |season: &i64| seasons.get(season).is_some_and(|items| !items.is_empty());
+        if restrict && !meta_seasons.iter().all(known) {
+            return Err(ExistenceError::Unknown("媒体信息中没有目标季".into()));
+        }
+        if !restrict && !seasons.keys().any(known) {
+            return Err(ExistenceError::Unknown("媒体信息中没有分集信息".into()));
+        }
     }
     let query = item_query(&media, identity.as_ref(), true);
     let exists_tvs =
@@ -370,9 +394,7 @@ pub async fn get_no_exists_info(
             .await?;
     let empty = IndexMap::new();
     let existing = exists_tvs.as_ref().map_or(&empty, |e| &e.seasons);
-    let restrict = !meta.sea().is_empty();
-    let meta_seasons = meta.season_list();
-    for (season, episodes) in media_seasons(&media) {
+    for (season, episodes) in seasons {
         if episodes.is_empty() || (restrict && !meta_seasons.contains(&season)) {
             continue;
         }

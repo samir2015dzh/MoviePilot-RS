@@ -1,8 +1,9 @@
 //! 订阅当前目标还缺哪些集（Python `app/chain/subscribe/refresh.py` 的 `resolve_subscribe_missing`、
 //! `__resolve_total_episode_decrease` 与 `completion.py` 的 `__get_downloaded`、`__get_subscribe_no_exits`）。
 //!
-//! 只组合媒体库缺集、订阅范围、下载记录与洗版优先级，不写库、不发事件。刷新总集数（本工单）、完成判断（#80）与
-//! 搜索下载（#81、#82）共用同一口径。
+//! 只组合媒体库缺集、订阅范围、下载记录与洗版优先级，不写库、不发事件。刷新总集数、完成判断
+//! （[`crate::completion`]）与搜索下载（#81、#82）共用同一口径；完成判断用
+//! [`SubscribeChain::resolve_confirmed_missing`]，把未知与没有缺集分开。
 //!
 //! 与 Python 的差异：缺集列表按升序（Python 取自集合，顺序由散列决定）。
 
@@ -13,11 +14,12 @@ use mp_download::existence::{ExistenceError, NoExistsOptions, get_no_exists_info
 use mp_media::text::truthy;
 use mp_meta::{MediaType, MetaInfo, ParseOptions};
 use mp_recognize::MediaInfo;
+use mp_recognize::identity::resolve_explicit;
 use serde_json::Value;
 
 use crate::chain::{SubscribeChain, season_episode_count, shown};
 use crate::error::SubscribeError;
-use crate::meta::build_subscribe_meta;
+use crate::meta::{build_subscribe_meta, resolve_subscribe_media_type};
 use crate::model::SubscriptionSnapshot;
 use crate::priority::{
     MOVIE, TV, get_best_version_completed_episodes, get_downloaded_best_version_episodes,
@@ -42,8 +44,27 @@ pub enum MissingError {
     Unavailable,
 }
 
+impl MissingError {
+    /// 缺集未知（媒体库查询失败、识别失败或结果与订阅对不上），本轮应跳过；其余是真正的错误。
+    #[must_use]
+    pub const fn is_unknown(&self) -> bool {
+        matches!(self, Self::Existence(_) | Self::Unavailable)
+    }
+}
+
+fn unknown(reason: &str) -> MissingError {
+    MissingError::Existence(ExistenceError::Unknown(reason.to_owned()))
+}
+
 fn non_zero(value: Option<i64>) -> Option<i64> {
     value.filter(|value| *value != 0)
+}
+
+/// 缺集计算的口径。
+#[derive(Debug, Clone, Copy)]
+struct MissingRule {
+    accept_downloaded: bool,
+    strict: bool,
 }
 
 /// 订阅限定的目标范围。
@@ -248,6 +269,43 @@ impl SubscribeChain {
         media_key: Option<&str>,
         accept_downloaded: bool,
     ) -> Result<(bool, NoExists), MissingError> {
+        let rule = MissingRule {
+            accept_downloaded,
+            strict: false,
+        };
+        self.resolve_missing(subscribe, meta, media, media_key, rule)
+            .await
+    }
+
+    /// 完成判断用的缺集：与 [`Self::resolve_subscribe_missing`] 相同，但识别失败、媒体信息没有目标季、媒体类型或
+    /// 标识与订阅不一致时返回“未知”错误（[`MissingError::is_unknown`]），不当作“没有缺集”。
+    ///
+    /// # Errors
+    ///
+    /// 同 [`Self::resolve_subscribe_missing`]，以及上述未知情形。
+    pub async fn resolve_confirmed_missing(
+        &self,
+        subscribe: &SubscriptionSnapshot,
+        meta: &MetaInfo,
+        media: &MediaInfo,
+        media_key: Option<&str>,
+    ) -> Result<(bool, NoExists), MissingError> {
+        let rule = MissingRule {
+            accept_downloaded: false,
+            strict: true,
+        };
+        self.resolve_missing(subscribe, meta, media, media_key, rule)
+            .await
+    }
+
+    async fn resolve_missing(
+        &self,
+        subscribe: &SubscriptionSnapshot,
+        meta: &MetaInfo,
+        media: &MediaInfo,
+        media_key: Option<&str>,
+        rule: MissingRule,
+    ) -> Result<(bool, NoExists), MissingError> {
         let options = self.media.parse_options();
         let meta = scope_meta(subscribe, meta, &options)?;
         let own_key = subscribe_media_key(subscribe);
@@ -261,6 +319,15 @@ impl SubscribeChain {
         let mut satisfied = false;
         let mut no_exists = NoExists::new();
         if non_zero(subscribe.best_version).is_none() {
+            // 候选资源的元数据常常识别不出电影，类型以订阅为准
+            let kind = resolve_subscribe_media_type(subscribe.media_type.as_deref());
+            if rule.strict && (kind.is_none() || media.media_type() != kind) {
+                return Err(unknown("媒体类型与订阅不一致"));
+            }
+            // 按其他作品查出的结果不能说明本订阅已齐
+            if rule.strict && !is_own_media(subscribe, media) {
+                return Err(unknown("媒体标识与订阅不一致"));
+            }
             let source = self.existence.as_deref().ok_or(MissingError::Unavailable)?;
             let mut totals = BTreeMap::new();
             if let Some(season) = subscribe.season.filter(|_| total != 0) {
@@ -271,11 +338,17 @@ impl SubscribeChain {
                 totals_are_episode_numbers: non_zero(subscribe.manual_total_episode).is_some(),
                 // 只有电视剧能区分查询失败与未找到；电影查询失败仍按未找到处理
                 raise_on_query_failure: media.media_type() == Some(MediaType::Tv),
+                strict: rule.strict,
             };
             (satisfied, no_exists) =
                 get_no_exists_info(source, &meta, media, NoExists::new(), &options).await?;
+            let listed = no_exists.get(media_key).is_some_and(|s| !s.is_empty());
+            if rule.strict && is_tv && !satisfied && !listed {
+                return Err(unknown("缺集结果与订阅的媒体标识不一致"));
+            }
         } else if is_tv {
-            let Some(episodes) = best_version_episodes(subscribe, total, accept_downloaded) else {
+            let Some(episodes) = best_version_episodes(subscribe, total, rule.accept_downloaded)
+            else {
                 return Ok((true, NoExists::new()));
             };
             let info = NotExistMediaInfo {
@@ -364,6 +437,15 @@ impl SubscribeChain {
             }
         }
     }
+}
+
+/// 媒体是否就是订阅的作品；订阅没有标识时无从比较，视为一致。
+fn is_own_media(subscribe: &SubscriptionSnapshot, media: &MediaInfo) -> bool {
+    let own = resolve_explicit(
+        subscribe.media_source.as_deref(),
+        subscribe.media_id.as_deref(),
+    );
+    own.is_none() || own == media.identity()
 }
 
 /// 电视剧订阅用自身的类型与季号构造元数据，其余沿用传入的元数据。

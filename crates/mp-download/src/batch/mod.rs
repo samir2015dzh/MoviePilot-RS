@@ -235,7 +235,7 @@ pub trait BatchHooks: Send + Sync {
 /// 由提交链与宿主钩子组成的生产端口。
 #[derive(Clone)]
 pub struct SubmitterBatch {
-    submitter: DownloadSubmitter,
+    submitter: Arc<DownloadSubmitter>,
     hooks: Arc<dyn BatchHooks>,
 }
 
@@ -248,8 +248,11 @@ impl std::fmt::Debug for SubmitterBatch {
 impl SubmitterBatch {
     /// 组装。
     #[must_use]
-    pub fn new(submitter: DownloadSubmitter, hooks: Arc<dyn BatchHooks>) -> Self {
-        Self { submitter, hooks }
+    pub fn new(submitter: impl Into<Arc<DownloadSubmitter>>, hooks: Arc<dyn BatchHooks>) -> Self {
+        Self {
+            submitter: submitter.into(),
+            hooks,
+        }
     }
 }
 

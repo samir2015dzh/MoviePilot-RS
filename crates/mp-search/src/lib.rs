@@ -54,7 +54,7 @@ pub use error::SearchError;
 pub use execution::SearchResolution;
 pub use plan::MediaSearchPlan;
 pub use provider::{ProviderEvent, ProviderRequest};
-pub use result::{Counts, ResultRequest};
+pub use result::{Counts, ResultRequest, sort_contexts};
 pub use service::{MediaQuery, SearchService, TitleQuery};
 pub use sources::{ScanPage, SearchSources, search_targets};
 pub use state::{SearchParams, SearchState};

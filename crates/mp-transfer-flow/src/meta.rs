@@ -6,10 +6,11 @@
 use std::collections::{HashMap, HashSet};
 
 use mp_history::download_history::DownloadHistoryRow;
+use mp_media::text::{py_str, truthy};
 use mp_meta::{MetaInfo, ParseOptions, parse_metainfo_path};
 use mp_naming::DirectoryHelper;
 use mp_storage::{FileItem, LocalStorage};
-use serde_json::Value;
+use mp_subscribe::query::custom_words_by_source;
 use sqlx::PgConnection;
 
 use crate::candidates::{Candidate, ContinueCallback, list_files, resolve_download_history};
@@ -20,24 +21,28 @@ use crate::files::{
 };
 use crate::format::FormatParser;
 
-/// `_get_subscribe_custom_words`：下载时保存的识别词快照（按换行拆分）。
+/// `_get_subscribe_custom_words`：下载时保存的识别词快照（按换行拆分）；旧记录没有快照时按下载来源反查订阅。
 ///
-/// Python 在旧记录没有快照时按下载来源实时反查订阅（`SubscribeChain.get_subscribe_by_source`）；订阅链尚未移植，
-/// 这里此时返回 `None`。
-#[must_use]
-pub fn subscribe_custom_words(history: Option<&DownloadHistoryRow>) -> Option<Vec<String>> {
-    let history = history?;
+/// # Errors
+///
+/// 数据库错误；此时不能当作没有识别词，否则会按偏移前的季集入库。
+pub async fn subscribe_custom_words(
+    conn: &mut PgConnection,
+    history: Option<&DownloadHistoryRow>,
+) -> FlowResult<Option<Vec<String>>> {
+    let Some(history) = history else {
+        return Ok(None);
+    };
     if let Some(words) = history.custom_words.as_deref().filter(|w| !w.is_empty()) {
-        return Some(words.split('\n').map(str::to_owned).collect());
+        return Ok(Some(words.split('\n').map(str::to_owned).collect()));
     }
-    if let Some(Value::Object(note)) = &history.note
-        && note
-            .get("source")
-            .is_some_and(|s| !matches!(s, Value::Null))
-    {
-        tracing::debug!("下载历史缺少识别词快照，订阅识别词反查尚未接入");
-    }
-    None
+    let source = history.note.as_ref().and_then(|note| note.get("source"));
+    let Some(source) = source.filter(|source| truthy(Some(source))) else {
+        return Ok(None);
+    };
+    custom_words_by_source(conn, &py_str(source))
+        .await
+        .map_err(|error| FlowError::Runtime(error.to_string()))
 }
 
 /// 候选规划上下文（一次整理请求内只读）。
@@ -130,9 +135,10 @@ impl CandidatePlanner<'_> {
     ///
     /// # Errors
     ///
-    /// 同 [`Self::build_file_meta`]。
-    pub fn build_file_context(
+    /// 同 [`Self::build_file_meta`]，或反查订阅时数据库出错。
+    pub async fn build_file_context(
         &self,
+        conn: &mut PgConnection,
         fileitem: &FileItem,
         history: Option<&DownloadHistoryRow>,
         inherited: Option<&MetaInfo>,
@@ -146,7 +152,7 @@ impl CandidatePlanner<'_> {
         if let Some(inherited) = inherited {
             return Ok(Some(inherited.clone()));
         }
-        let words = subscribe_custom_words(history);
+        let words = subscribe_custom_words(conn, history).await?;
         self.build_file_meta(fileitem, words.as_deref())
     }
 
@@ -194,7 +200,7 @@ impl CandidatePlanner<'_> {
         let history =
             resolve_download_history(conn, self.directories, &path, false, self.download_hash)
                 .await?;
-        let words = subscribe_custom_words(history.as_ref());
+        let words = subscribe_custom_words(conn, history.as_ref()).await?;
         self.build_file_meta(main, words.as_deref())
     }
 
@@ -341,7 +347,7 @@ impl CandidatePlanner<'_> {
                 self.download_hash,
             )
             .await?;
-            let words = subscribe_custom_words(history.as_ref());
+            let words = subscribe_custom_words(conn, history.as_ref()).await?;
             let Some(main_meta) = self.build_file_meta(main, words.as_deref())? else {
                 continue;
             };

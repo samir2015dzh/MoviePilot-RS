@@ -7,6 +7,7 @@ pub mod dashboard;
 pub mod download;
 pub mod download_submit;
 pub mod history;
+pub mod image;
 pub mod login;
 pub mod media;
 mod media_status;
@@ -26,6 +27,7 @@ pub mod subscribe;
 pub mod subscribe_activity;
 pub mod subscribe_create;
 pub mod subscribe_execution;
+pub mod subscribe_files;
 pub mod system;
 pub mod torrent;
 pub mod transfer;
@@ -48,6 +50,7 @@ pub fn all() -> Vec<Route> {
         mfa::routes(),
         user::routes(),
         system::routes(),
+        image::routes(),
         settings::routes(),
         config_write::routes(),
         dashboard::routes(),
@@ -72,6 +75,7 @@ pub fn all() -> Vec<Route> {
         subscribe::routes(),
         subscribe_activity::routes(),
         subscribe_create::routes(),
+        subscribe_files::routes(),
         subscribe_execution::routes(),
         servcookie::routes(),
         torrent::routes(),

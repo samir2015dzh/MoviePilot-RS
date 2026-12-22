@@ -298,23 +298,23 @@ impl TransferRuntime {
         let flow = mp_api::transfer_flow::compose(state, service, hooks.settlement())
             .await
             .map_err(|error| error.message)?;
-        // 下载器联动（#59）：定时整理与结算后的打标签、删种、源空目录清理；整理前先核对待确认下载（#57）。
+        // 下载器联动（#59）：定时整理与结算后的打标签、删种、源空目录清理；整理前先核对待确认下载（#57）
+        // 并把刚确认的任务结算到订阅（#80）。
         let mut link = DownloaderLink::new(state.downloader(service).await.map_err(|e| e.message)?);
         link.messenger = Arc::new(messenger.clone());
-        // 每次取当前的提交链：识别选项等配置变更后会重新组合。
-        let (pending_state, pending_service) = (state.clone(), Arc::clone(service));
+        let (owner, auth) = (state.clone(), Arc::clone(service));
         link.pending = Some(Arc::new(move || {
-            let (state, service) = (pending_state.clone(), Arc::clone(&pending_service));
+            let (owner, auth) = (owner.clone(), Arc::clone(&auth));
             Box::pin(async move {
-                let submitter = state
-                    .download_submitter(&service)
+                let chain = owner
+                    .subscribe_chain_with_library(&auth)
                     .await
                     .map_err(|error| error.message)?;
-                submitter
+                chain
                     .reconcile_pending_downloads(None, None)
                     .await
                     .map(|_| ())
-                    .map_err(|error| format!("{error:?}"))
+                    .map_err(|error| error.to_string())
             })
         }));
         flow.set_downloader_link(link);

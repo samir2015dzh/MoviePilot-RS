@@ -53,7 +53,7 @@
 //!   正式服务用 [`telegram::format::NoticeMarkdown`]，另外支持粗体、链接与已有的转义，其余写法按字面显示。
 //!   测试用契约中的 `standardize` 对照表。
 //! - **Rich Message**：`send_msg(rich_message=…)` 直接按纯文本降级路径发送（Python 先尝试 Rich Message 再降级）。
-//! - **海报下载**：[`image::ImageFetcher`] 由宿主注入；自带的 [`image::DirectImageFetcher`] 没有 Python `ImageHelper` 的缓存与豆瓣签名。
+//! - **海报下载**：[`image::ImageFetcher`] 由宿主注入，生产用 [`image::ProxyImageFetcher`]（经 `mp-image` 检查地址并缓存）。
 //! - **远程图片**：注入 [`runtime::NotifyEnv::images`] 后，原图与 `ClawBot` 附图都经它下载，由它检查地址；没有注入时与 Python 一样直接连接。
 //! - **话题 ID**：`TELEGRAM_TOPIC_ID` 只接受 ASCII 数字（Python `str.isdigit()` 也接受其他 Unicode 数字）。
 //! - **`ClawBot` MIME**：只用 Python `mimetypes` 内置表（198 项），不读系统 `/etc/mime.types`。
@@ -71,7 +71,8 @@
 //!   [`clawbot::bot::WechatClawBot::poll_once`]，循环由宿主任务调度接入。
 //! - 企业微信智能机器人（WebSocket 长连接 `WeChatBot`）的发送；其 JSON 回调解析已实现。
 //! - `telegramify-markdown` 的完整移植、Rich Message、打字状态、编辑接口对外开放。
-//! - 语音转码（ffmpeg）、豆瓣图片签名与 `APP_DOMAIN` 图片代理（[`runtime::NotifyEnv::image_url_mapper`] 可注入）。
+//! - 语音转码（ffmpeg）。豆瓣图片签名与 `APP_DOMAIN` 图片代理由宿主经 [`runtime::NotifyEnv::image_url_mapper`] 注入
+//!   `mp_image::notification::build_wechat_image_url`。
 //! - `ChannelAuthorizationService` 统一授权、消息链转发（[`telegram::client::MessageForwarder`] 注入）与消息回调接口。
 //!
 //! 通知场景开关、模板、发送时段、渠道管理与 `ClawBot` 登录状态的文件持久化见 `mp-message`（工单 #87）。

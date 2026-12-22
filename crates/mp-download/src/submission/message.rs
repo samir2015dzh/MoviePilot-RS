@@ -15,6 +15,8 @@ pub const MTYPE_SUBSCRIBE: &str = "订阅";
 pub const CTYPE_DOWNLOAD_ADDED: &str = "downloadAdded";
 /// 内容类型 `ContentType.SubscribeAdded`。
 pub const CTYPE_SUBSCRIBE_ADDED: &str = "subscribeAdded";
+/// 内容类型 `ContentType.SubscribeComplete`。
+pub const CTYPE_SUBSCRIBE_COMPLETE: &str = "subscribeComplete";
 
 /// 通知消息（`Message`）。只列出下载链会赋值的字段，其余在输出时取模型默认值。
 #[derive(Debug, Clone, Default, PartialEq)]

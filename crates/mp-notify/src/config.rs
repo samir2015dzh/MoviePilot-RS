@@ -242,9 +242,9 @@ mod tests {
         let deps = ClientDeps {
             env: env.clone(),
             telegram: TelegramDeps {
-                images: Arc::new(crate::image::DirectImageFetcher {
-                    proxy: None,
-                    trust_env: false,
+                images: Arc::new(crate::image::ProxyImageFetcher {
+                    images: Arc::new(mp_image::ImageProxy::new(std::path::Path::new(""))),
+                    config: Arc::new(mp_image::ImageConfig::default),
                 }),
                 markdown: Arc::new(crate::telegram::format::EscapeMarkdown),
                 forwarder: None,

@@ -269,6 +269,9 @@ fn registered_routes_match_python_contract() {
             | "/subscribe/{subscription_id}/logs" => "sse",
             "/storage/download"
             | "/storage/image"
+            | "/system/img/{proxy}"
+            | "/system/cache/image"
+            | "/system/notification-image"
             | "/subscribe/{subscription_id}/logs/download" => "binary",
             "/cookiecloud/" => "text",
             _ => "json",
@@ -878,11 +881,13 @@ async fn responses_match_openapi_and_guards_hold() {
     for spec in mp_api::routes::specs() {
         // `GET /site/reset` 是清空站点的兼容入口（有副作用），由 `site_resource_http.rs` 的契约回放覆盖；
         // 事件流与订阅日志用资源令牌，由 `search_http.rs` 与 `subscribe_activity_http.rs` 覆盖；
-        // `GET /site/cookiecloud` 与 `/cookiecloud/` 的响应不走信封或会启动任务，由 `cookiecloud_http.rs` 覆盖。
+        // `GET /site/cookiecloud` 与 `/cookiecloud/` 的响应不走信封或会启动任务，由 `cookiecloud_http.rs` 覆盖；
+        // `GET /system/notification-image` 返回图片且只认签名地址，由 `image_http.rs` 覆盖。
         if spec.method != Method::GET
             || spec.guard == Guard::ResourceToken
             || spec.path == "/site/reset"
             || spec.path == "/site/cookiecloud"
+            || spec.path == "/system/notification-image"
             || spec.root
         {
             continue;

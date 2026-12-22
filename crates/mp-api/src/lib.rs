@@ -68,11 +68,13 @@
 //! | `/cookiecloud/` 5 个操作（不带 `{API_V1_STR}` 前缀） | 本地服务已启用 | 浏览器扩展用的 `CookieCloud` 兼容服务（#66，见 [`routes::servcookie`]），响应不包装 |
 //! | `/subscribe/` 下 13 个接口 | 用户 / API 令牌（`/subscribe/list`） | 订阅与订阅历史的查询、修改、状态、重置与删除（#72，见 [`routes::subscribe`]），经 `mp-subscribe` |
 //! | `POST /subscribe/`、`POST /subscribe/seerr`、`GET\|POST /subscribe/check` | 用户 / `Authorization` 等于 `API_TOKEN` / 超级用户 | 新增订阅、Seerr 通知与元数据检查（#79，见 [`routes::subscribe_create`]），经 `mp-subscribe` |
+//! | `GET /subscribe/files/{subscribe_id}` | 用户 | 订阅相关的下载与媒体库文件（#80，见 [`routes::subscribe_files`]），经 `mp-subscribe` |
 //! | `/subscribe/execution/batches*` 3 个接口 | 用户 | 订阅搜索批次的进度与取消（#75，见 [`routes::subscribe_execution`]），经 `mp-subscribe-queue` |
 //! | `POST /system/env`、`/system/setting/{key}`、`/system/settings`，`GET`、`POST /system/identifiers` | 超管 | 保存部署设置、系统配置与识别词（#85，见 [`config_write`]） |
 //! | `GET /rule/builtin` | 用户 | 内置过滤规则 |
 //! | `POST /rule/custom`、`/rule/groups`，`PUT`、`DELETE /rule/custom/{rule_id}`、`/rule/groups/{name:path}`，`PUT /rule/{custom,groups}/reorder` | 超管 | 过滤规则与规则组的新增、修改、改名、删除与排序（#85，见 [`rules_write`]） |
 //! | `/subscribe/{subscription_id}/{activity,logs}*` 4 个接口 | 用户 / 资源令牌（日志） | 单个订阅的业务活动与执行日志（#78，见 [`routes::subscribe_activity`]） |
+//! | `GET /system/img/{proxy}`、`/system/cache/image`、`/system/notification-image` | 资源令牌 / 资源令牌 / 签名地址 | 图片代理、图片缓存与通知图片（#91，见 [`routes::image`]），经 [`AppState::images`] 的 `mp-image` |
 //! | `GET /message/{history,web}`，`GET`、`DELETE /message/notification` | 令牌 / 超管（清理） | 消息历史与通知中心（#87，见 [`routes::message`]），经 `mp-message` |
 //! | `POST /notification/{config,manage}` | 超管 | 保存通知渠道与渠道管理动作（#87，见 [`routes::message`]） |
 //! | 插件 | 见 [`routes::placeholder`] | 子系统未移植，返回“未配置”时的空结果 |
@@ -135,6 +137,11 @@
 //! `GET /transfer/queue`（令牌）。手动整理经已注入的整理工作流执行，未注入时返回 500「整理工作流未启用」；
 //! 纯逻辑（集数定位推荐、`anitopy` 移植、回执与模型投影）在 `mp-transfer-manual`。
 //!
+//! # 图片代理（#91）
+//!
+//! 见 [`routes::image`] 与 [`image`]。地址检查、固定连接地址、大小上限与缓存的差异见 `mp-image`；接口层的差异是括号不
+//! 配对的地址（如 `https://[`）按不允许访问处理，返回 200 与空正文（Python 为 500）。
+//!
 //! # 资源搜索（#74）
 //!
 //! 见 [`routes::search`] 与 [`search`]。站点请求经 [`AppState::site_access`]，识别经已注入的识别链；
@@ -151,6 +158,7 @@ mod config_schema;
 pub mod config_write;
 pub mod download_submit;
 pub mod extract;
+pub mod image;
 pub mod json;
 pub mod media;
 pub mod media_schema;
@@ -168,6 +176,7 @@ pub mod search;
 mod search_stream;
 mod site_notifier;
 pub mod store;
+pub mod subscribe_ports;
 mod subscription_logs;
 pub mod subscriptions;
 pub mod sysinfo;
@@ -278,6 +287,7 @@ pub struct AppState {
     download_submitter:
         Arc<tokio::sync::RwLock<Option<Arc<mp_download::submission::DownloadSubmitter>>>>,
     mediaserver: Arc<tokio::sync::OnceCell<mp_library::MediaServerRuntime>>,
+    images: Arc<OnceLock<Arc<mp_image::ImageProxy>>>,
     event_bus: Arc<OnceLock<mp_runtime::event::EventBus>>,
     site_catalog: Arc<OnceLock<Arc<dyn mp_site::SiteIndexerCatalog>>>,
     site_events: Arc<OnceLock<SiteEventSink>>,
@@ -327,6 +337,7 @@ impl AppState {
             downloader: Arc::new(tokio::sync::OnceCell::new()),
             download_submitter: Arc::default(),
             mediaserver: Arc::new(tokio::sync::OnceCell::new()),
+            images: Arc::new(OnceLock::new()),
             event_bus: Arc::new(OnceLock::new()),
             site_catalog: Arc::new(OnceLock::new()),
             site_events: Arc::new(OnceLock::new()),
@@ -704,6 +715,20 @@ impl AppState {
             })
             .await
             .cloned()
+    }
+
+    /// 注入图片代理（只生效一次；契约测试换成替身解析与传输）。
+    pub fn set_images(&self, images: Arc<mp_image::ImageProxy>) {
+        let _ = self.images.set(images);
+    }
+
+    /// 图片代理，全进程共用一个；尚未注入时按当前缓存目录创建。
+    pub fn images(&self, service: &AuthService) -> Arc<mp_image::ImageProxy> {
+        let images = self.images.get_or_init(|| {
+            let cache = service.settings().cache_path();
+            Arc::new(mp_image::ImageProxy::new(&cache))
+        });
+        Arc::clone(images)
     }
 
     /// 媒体存在性来源（媒体服务器、条目缓存与本地媒体库），缺集计算与存在性接口共用；目录、命名与分类配置取

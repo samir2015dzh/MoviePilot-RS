@@ -79,6 +79,7 @@ fn chain(pool: &PgPool, fakes: &Arc<Fakes>, contract: &Value) -> SubscribeChain 
         new_search: port.clone(),
         completion: port.clone(),
         existence: Some(port),
+        downloads: None,
     }
 }
 

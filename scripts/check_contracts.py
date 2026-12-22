@@ -771,6 +771,33 @@ def _check_download_batch() -> list[str]:
     return errors
 
 
+def _check_image() -> list[str]:
+    """image/：三份产物存在，meta.items 与用例数一致，3 个接口都有请求，应答引用的图片都在样本里。"""
+    base = ROOT / "image"
+    errors: list[str] = []
+    items = {"units.json": lambda d: sum(len(v) for k, v in d.items() if k not in ("meta", "secret", "dns")),
+             "formats.json": lambda d: sum(1 + len(s.get("variants") or []) for s in d.get("samples") or []),
+             "api.json": lambda d: sum(len(s.get("replies") or []) for s in d.get("scenarios") or [])}
+    for name, count in items.items():
+        path = base / name
+        if not path.is_file():
+            errors.append(f"缺少 contracts/image/{name}")
+            continue
+        document = json.loads(path.read_text(encoding="utf-8"))
+        if not count(document) or document.get("meta", {}).get("items") != count(document):
+            errors.append(f"image/{name} 的 meta.items 与用例数不符")
+        if name == "api.json":
+            scenarios = document.get("scenarios") or []
+            paths = {r["request"]["path"].rsplit("/", 1)[0 if "/img/" in r["request"]["path"] else -1]
+                     for s in scenarios for r in s.get("replies") or []}
+            if len(paths) != 3:
+                errors.append(f"image/api.json 应覆盖 3 个接口，实际 {len(paths)}")
+            bodies = {r["body"] for s in scenarios for q in s["remote"].values() for r in q if r and r.get("body")}
+            if missing := bodies - set(document.get("samples") or {}):
+                errors.append(f"image/api.json 缺少样本 {sorted(missing)}")
+    return errors
+
+
 def _check_mediaserver() -> list[str]:
     """mediaserver/：四份产物存在，meta.items 与用例数一致，同步与接口场景都有录制，8 个接口都有请求。"""
     base = ROOT / "mediaserver"
@@ -1197,6 +1224,36 @@ def _check_subscribe_create() -> list[str]:
                 errors.append(f"subscribe_create/{name}.json 的场景 {scenario.get('name')} 缺少记录或四张表的快照")
             elif any(not required <= entry.keys() for entry in scenario[key]):
                 errors.append(f"subscribe_create/{name}.json 的场景 {scenario.get('name')} 有不完整的记录")
+    return errors
+
+
+def _check_subscribe_completion() -> list[str]:
+    """subscribe_completion/（工单 #80）：两份文件齐全，条目数与 meta 一致，场景名唯一，记录完整，有意差异都写明原因。"""
+    base = ROOT / "subscribe_completion"
+    if not base.is_dir():
+        return []
+    errors: list[str] = []
+    tables = {"subscribe", "subscribehistory", "subscribeactivity", "outboxmessage"}
+    for name, key, required in (("completion", "steps", {"op", "args", "outcome", "calls"}), ("files", "exchanges", {"request", "response", "calls"})):
+        path = base / f"{name}.json"
+        if not path.is_file():
+            return [f"contracts/subscribe_completion 缺少 {name}.json"]
+        document = json.loads(path.read_text(encoding="utf-8"))
+        meta = document.get("meta") or {}
+        scenarios = document.get("scenarios") or []
+        entries = sum(len(scenario.get(key) or []) for scenario in scenarios)
+        if not scenarios or meta.get("scenarios") != len(scenarios) or meta.get(key) != entries:
+            errors.append(f"subscribe_completion/{name}.json 的 meta 计数与场景不符")
+        names = [scenario.get("name") for scenario in scenarios]
+        if len(set(names)) != len(names):
+            errors.append(f"subscribe_completion/{name}.json 有重复场景名")
+        for scenario in scenarios:
+            if not scenario.get(key) or any(not required <= entry.keys() for entry in scenario[key]):
+                errors.append(f"subscribe_completion/{name}.json 的场景 {scenario.get('name')} 有不完整的记录")
+            if name == "completion" and set(scenario.get("tables") or {}) != tables:
+                errors.append(f"subscribe_completion/{name}.json 的场景 {scenario.get('name')} 缺少四张表的快照")
+            if "deviation" in scenario and not scenario["deviation"]:
+                errors.append(f"subscribe_completion/{name}.json 的场景 {scenario.get('name')} 没有写明差异")
     return errors
 
 
@@ -1781,10 +1838,12 @@ def main() -> int:
     errors.extend(_check_download_batch())
     errors.extend(_check_download_transfer())
     errors.extend(_check_mediaserver())
+    errors.extend(_check_image())
     errors.extend(_check_config_write())
     errors.extend(_check_message())
     errors.extend(_check_subscribe())
     errors.extend(_check_subscribe_create())
+    errors.extend(_check_subscribe_completion())
     errors.extend(_check_media_api())
     errors.extend(_check_search_api())
     errors.extend(_check_subscribe_execution())
