@@ -78,6 +78,8 @@ python3 scripts/check_contracts.py
 `mp-sitebridge` 的测试用系统 `python3`（或 `MP_SITEBRIDGE_TEST_PYTHON`）运行辅助脚本，浏览器换成替身；解释器没有
 `lxml` 时跳过登录识别对拍并注明，改动 `helper/_browser_login.py` 时请在装有 `lxml` 的环境里跑。
 
+真实 CloakBrowser 内核的验证默认不运行，安装方法与命令见 `crates/mp-sitebridge/tests/real_browser.rs` 文件头；只访问本机页面。
+
 ## 浏览器仿真
 
 渲染页面与仿真登录时，由 `SITEBRIDGE_PYTHON`（默认 `python3.14`）为每个任务单独起一个工作进程，结束、超时、取消或主进程
