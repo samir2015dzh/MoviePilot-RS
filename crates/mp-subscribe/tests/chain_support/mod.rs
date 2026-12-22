@@ -71,7 +71,8 @@ impl Fakes {
         calls.push(call);
     }
 
-    fn field(&self, name: &str) -> Value {
+    /// 当前场景的一项设置。
+    pub fn field(&self, name: &str) -> Value {
         self.scenario.lock().unwrap()[name].clone()
     }
 
@@ -101,7 +102,7 @@ impl Fakes {
         })
     }
 
-    /// 只登记总集数推算处理器的事件总线。
+    /// 登记总集数推算与完成检查处理器的事件总线。
     pub fn bus(self: &Arc<Self>) -> EventBus {
         let bus = EventBus::new();
         let fakes = Arc::clone(self);
@@ -128,6 +129,21 @@ impl Fakes {
             Ok(())
         });
         bus.add_listener(ChainEventType::SubscribeEpisodesRefresh, handler, None);
+        let fakes = Arc::clone(self);
+        let handler = EventHandler::blocking("test.completion", move |event| {
+            let data = &mut event.event_data;
+            fakes.record(json!([
+                "completion_check",
+                data["subscribe"],
+                data["mediainfo"]["title"],
+                data["meta"]["title"],
+            ]));
+            for (name, value) in fakes.field("veto").as_object().into_iter().flatten() {
+                data[name] = value.clone();
+            }
+            Ok(())
+        });
+        bus.add_listener(ChainEventType::SubscribeCompletionCheck, handler, None);
         bus.start();
         bus
     }

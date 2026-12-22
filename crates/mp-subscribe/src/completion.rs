@@ -26,9 +26,9 @@ use mp_download::batch::NoExists;
 use mp_download::batch::selection::{update_no_exists_episodes, update_no_exists_seasons};
 use mp_download::pending::{ConfirmedPendingDownload, PendingReconciliationResult};
 use mp_download::submission::DownloadContext;
-use mp_download::submission::context::{media_title_year, message_image};
+use mp_download::submission::context::{media_title_year, message_image, poster_image};
 use mp_download::submission::message::{
-    CTYPE_SUBSCRIBE_COMPLETE, MTYPE_SUBSCRIBE, NotificationMessage,
+    CTYPE_SUBSCRIBE_COMPLETE, MTYPE_SUBSCRIBE, NotificationMessage, non_empty,
 };
 use mp_meta::{MediaType, MetaInfo};
 use mp_recognize::MediaInfo;
@@ -539,6 +539,7 @@ impl SubscribeChain {
             mtype: Some(MTYPE_SUBSCRIBE.to_owned()),
             ctype: Some(CTYPE_SUBSCRIBE_COMPLETE.to_owned()),
             image: Some(message_image(media)),
+            poster: non_empty(poster_image(media)),
             link: link.clone(),
             username: subscribe.username.clone(),
             ..NotificationMessage::default()

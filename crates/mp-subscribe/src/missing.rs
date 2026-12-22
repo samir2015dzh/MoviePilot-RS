@@ -14,11 +14,12 @@ use mp_download::existence::{ExistenceError, NoExistsOptions, get_no_exists_info
 use mp_media::text::truthy;
 use mp_meta::{MediaType, MetaInfo, ParseOptions};
 use mp_recognize::MediaInfo;
+use mp_recognize::identity::resolve_explicit;
 use serde_json::Value;
 
 use crate::chain::{SubscribeChain, season_episode_count, shown};
 use crate::error::SubscribeError;
-use crate::meta::build_subscribe_meta;
+use crate::meta::{build_subscribe_meta, resolve_subscribe_media_type};
 use crate::model::SubscriptionSnapshot;
 use crate::priority::{
     MOVIE, TV, get_best_version_completed_episodes, get_downloaded_best_version_episodes,
@@ -318,8 +319,14 @@ impl SubscribeChain {
         let mut satisfied = false;
         let mut no_exists = NoExists::new();
         if non_zero(subscribe.best_version).is_none() {
-            if rule.strict && media.media_type() != Some(meta.media_type) {
+            // 候选资源的元数据常常识别不出电影，类型以订阅为准
+            let kind = resolve_subscribe_media_type(subscribe.media_type.as_deref());
+            if rule.strict && (kind.is_none() || media.media_type() != kind) {
                 return Err(unknown("媒体类型与订阅不一致"));
+            }
+            // 按其他作品查出的结果不能说明本订阅已齐
+            if rule.strict && !is_own_media(subscribe, media) {
+                return Err(unknown("媒体标识与订阅不一致"));
             }
             let source = self.existence.as_deref().ok_or(MissingError::Unavailable)?;
             let mut totals = BTreeMap::new();
@@ -430,6 +437,15 @@ impl SubscribeChain {
             }
         }
     }
+}
+
+/// 媒体是否就是订阅的作品；订阅没有标识时无从比较，视为一致。
+fn is_own_media(subscribe: &SubscriptionSnapshot, media: &MediaInfo) -> bool {
+    let own = resolve_explicit(
+        subscribe.media_source.as_deref(),
+        subscribe.media_id.as_deref(),
+    );
+    own.is_none() || own == media.identity()
 }
 
 /// 电视剧订阅用自身的类型与季号构造元数据，其余沿用传入的元数据。

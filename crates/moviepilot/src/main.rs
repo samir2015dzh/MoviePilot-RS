@@ -167,7 +167,7 @@ fn register_download_file_deleted(bus: &EventBus, downloader: mp_download::Downl
     );
 }
 
-/// Outbox 处理器：整理结果父主题与 webhook 投递（#48）、下载添加三主题（#56）。
+/// Outbox 处理器：整理结果父主题与 webhook 投递（#48）、下载添加三主题（#56）、订阅主题（#72）与订阅入库进度（#80）。
 fn outbox_handlers(
     db: &mp_db::PgPool,
     bus: &EventBus,

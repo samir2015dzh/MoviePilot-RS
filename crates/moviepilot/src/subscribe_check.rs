@@ -97,7 +97,7 @@ impl SubscribeCheckJob {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use std::sync::{Mutex, RwLock};
 
     use mp_api::Health;
@@ -116,7 +116,7 @@ mod tests {
 
     /// 识别不到任何媒体，只记录被识别的媒体 ID。
     #[derive(Default)]
-    struct Unknown(Mutex<Vec<String>>);
+    pub(crate) struct Unknown(Mutex<Vec<String>>);
 
     impl SubscriptionMedia for Unknown {
         fn parse_options(&self) -> Arc<ParseOptions> {

@@ -18,8 +18,8 @@
 //!
 //! 写操作提交后经 Outbox 向事件总线发布 `SubscribeModified`、`SubscribeDeleted`。与 Python 的差异：修改在
 //! 行锁内由当前值推导（Python 先无锁读取再写），并发修改不会互相覆盖。批次接口在
-//! [`super::subscribe_execution`]，新增、Seerr 通知与元数据检查在 [`super::subscribe_create`]；搜索、刷新、文件、活动
-//! 与日志接口由后续工单移植，在那之前 `/subscribe/search`、`/subscribe/refresh` 会落到
+//! [`super::subscribe_execution`]，新增、Seerr 通知与元数据检查在 [`super::subscribe_create`]，文件明细在
+//! [`super::subscribe_files`]；搜索、刷新、活动与日志接口由后续工单移植，在那之前 `/subscribe/search`、`/subscribe/refresh` 会落到
 //! `/subscribe/{subscribe_id}`（`GET` 为 422，`POST` 为 405）。
 
 use axum::body::Bytes;
