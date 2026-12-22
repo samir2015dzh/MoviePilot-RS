@@ -73,6 +73,7 @@ pub mod jobs;
 pub mod meta;
 pub mod queue;
 pub mod recognizer;
+pub mod scrape;
 pub mod submission;
 pub mod workflow;
 

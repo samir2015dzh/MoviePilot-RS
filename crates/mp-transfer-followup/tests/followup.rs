@@ -57,6 +57,7 @@ fn settled(case: &Value, already_settled: bool, retry_count: i64) -> SettledTask
         overwrite_declined: case["overwrite_declined"].as_bool().unwrap(),
         retry_count,
         auto_paused: false,
+        transfer_batch_id: None,
     }
 }
 

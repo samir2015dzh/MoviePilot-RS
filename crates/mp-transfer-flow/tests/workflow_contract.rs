@@ -217,6 +217,7 @@ async fn workflow_matches_python() {
             retry_cache: Box::leak(Box::new(FailedRetryCache::new())),
             effects: None,
             followup: None,
+            scrape: None,
             queue_probe: Some(Arc::new(move |task: &FlowTask| {
                 probe_queue
                     .lock()

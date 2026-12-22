@@ -80,6 +80,7 @@ async fn run(name: &str) -> (SettledTask, StagedSettlement) {
         fault: None,
         effects: Some(&effects),
         followup: None,
+        transfer_batch_id: None,
     };
     let outcome = executor.execute(TASK_ID, LEASE).await;
     assert!(outcome.error.is_none(), "{name}: {:?}", outcome.error);

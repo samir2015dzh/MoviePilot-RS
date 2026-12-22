@@ -153,10 +153,12 @@ impl TransferFlow {
             self.jobs.remove_task(&task.task.fileitem, false);
             return Err(error.into());
         }
-        let snapshot = task.task.clone();
+        let snapshot = task.clone();
+        self.register_batch_task(&task);
         if let Err(error) = self.enqueue(task) {
-            self.record_enqueue_failure(&snapshot, &error).await;
-            self.jobs.remove_task(&snapshot.fileitem, false);
+            self.record_enqueue_failure(&snapshot.task, &error).await;
+            self.finish_batch_task(&snapshot);
+            self.jobs.remove_task(&snapshot.task.fileitem, false);
             return Err(error);
         }
         Ok(true)
@@ -199,10 +201,12 @@ impl TransferFlow {
                 return Ok(false);
             }
         }
-        let snapshot = task.task.clone();
+        let snapshot = task.clone();
+        self.register_batch_task(&task);
         if let Err(error) = self.enqueue(task) {
-            self.record_enqueue_failure(&snapshot, &error).await;
-            self.jobs.remove_task(&snapshot.fileitem, false);
+            self.record_enqueue_failure(&snapshot.task, &error).await;
+            self.finish_batch_task(&snapshot);
+            self.jobs.remove_task(&snapshot.task.fileitem, false);
             return Err(error);
         }
         Ok(true)
@@ -277,6 +281,7 @@ impl TransferFlow {
                 self.wake_recovery();
             }
             self.jobs.remove_task(&task.task.fileitem, false);
+            self.finish_batch_task(&task);
             self.finish_queue_item(&task.task);
             return;
         }
@@ -288,6 +293,7 @@ impl TransferFlow {
                     .release_task(&task.task, Some(&error.to_string()))
                     .await;
                 self.jobs.remove_task(&task.task.fileitem, false);
+                self.finish_batch_task(&task);
                 self.finish_queue_item(&task.task);
                 return;
             }
@@ -345,7 +351,8 @@ impl TransferFlow {
         *Self::lock(&self.queue.recovery) = Some(RecoveryRuntime::spawn(replayer));
     }
 
-    /// 停止队列：拒绝新任务、等待 worker 处理完已领取的任务、停止恢复调度并释放剩余租约（`close_workers`）。
+    /// 停止队列：拒绝新任务、等待 worker 处理完已领取的任务、停止恢复调度并释放剩余租约（`close_workers`），
+    /// 丢弃未结束的整理批次。
     pub async fn close(&self) {
         self.queue.closing.store(true, Ordering::SeqCst);
         self.stopped.store(true, Ordering::SeqCst);
@@ -360,6 +367,7 @@ impl TransferFlow {
         if let Some(recovery) = recovery {
             recovery.close().await;
         }
+        self.discard_batches();
     }
 
     /// 队列中尚未结束的常驻任务数。

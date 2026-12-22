@@ -4,7 +4,8 @@
 //! 所有任务都结束后，按记录顺序为每个目标发出一个元数据刮削事件（文件清单去重，`overwrite` 为假）。
 //! 不属于批次的任务可直接发出单个事件。
 //!
-//! 本模块只负责聚合与产出事件载荷，事件的投递、整理任务本身与批次成功通知的释放由整理链（#46/#47）接入。
+//! 本模块只负责聚合与产出事件载荷；登记与结束的时机、事件投递和批次成功通知的释放由整理工作流
+//! （`mp-transfer-flow`，#113）接入。
 
 use std::collections::HashSet;
 use std::sync::{Mutex, PoisonError};
@@ -53,6 +54,15 @@ pub struct ScrapeEventPayload<M, I> {
     pub overwrite: bool,
 }
 
+/// 刚结束的批次：先释放该批次的成功通知等待，再依次发出刮削事件。
+#[derive(Debug, Clone, PartialEq)]
+pub struct FinishedBatch<M, I> {
+    /// 成功通知是否仍走静默窗口（目录监控逐文件调用，没有完整的批次边界）
+    pub notification_debounce: bool,
+    /// 按目标聚合的刮削事件，没有需要刮削的目标时为空
+    pub events: Vec<ScrapeEventPayload<M, I>>,
+}
+
 #[derive(Debug)]
 struct Target<M, I> {
     fileitem: FileItem,
@@ -66,6 +76,7 @@ struct Batch<M, I> {
     pending: HashSet<String>,
     targets: IndexMap<(Option<String>, Option<String>), Target<M, I>>,
     closed: bool,
+    notification_debounce: bool,
 }
 
 impl<M, I> Default for Batch<M, I> {
@@ -74,6 +85,7 @@ impl<M, I> Default for Batch<M, I> {
             pending: HashSet::new(),
             targets: IndexMap::new(),
             closed: false,
+            notification_debounce: false,
         }
     }
 }
@@ -129,6 +141,22 @@ impl<M: Clone, I: Clone> ScrapeBatches<M, I> {
         self.with(|batches| batches.keys().cloned().collect())
     }
 
+    /// 丢弃所有未结束的批次并返回其标识（按创建顺序）；停机时使用。
+    pub fn discard(&self) -> Vec<String> {
+        self.with(|batches| batches.drain(..).map(|(id, _)| id).collect())
+    }
+
+    /// `_build_transfer_tasks` 开始时建立批次。
+    pub fn open(&self, batch_id: &str, notification_debounce: bool) {
+        self.with(|batches| {
+            let batch = Batch {
+                notification_debounce,
+                ..Batch::default()
+            };
+            batches.insert(batch_id.to_owned(), batch);
+        });
+    }
+
     /// `_send_metadata_scrape_event`：不属于批次时直接构造单个事件。
     #[must_use]
     pub fn direct_event(
@@ -162,11 +190,9 @@ impl<M: Clone, I: Clone> ScrapeBatches<M, I> {
         });
     }
 
-    /// `_close_scrape_batch`：批次不再接收新任务；任务已全部结束时返回聚合事件。
-    pub fn close(&self, batch_id: Option<&str>) -> Vec<ScrapeEventPayload<M, I>> {
-        let Some(batch_id) = batch_id.filter(|id| !id.is_empty()) else {
-            return Vec::new();
-        };
+    /// `_close_scrape_batch`：批次不再接收新任务；任务已全部结束时返回该批次的聚合结果。
+    pub fn close(&self, batch_id: Option<&str>) -> Option<FinishedBatch<M, I>> {
+        let batch_id = batch_id.filter(|id| !id.is_empty())?;
         self.with(|batches| batches.entry(batch_id.to_owned()).or_default().closed = true);
         self.flush(batch_id)
     }
@@ -207,41 +233,27 @@ impl<M: Clone, I: Clone> ScrapeBatches<M, I> {
         });
     }
 
-    /// `_finish_scrape_batch_task`：任务结束；批次已关闭且任务全部结束时返回聚合事件。
-    pub fn finish(&self, task: &BatchTask<'_, M, I>) -> Vec<ScrapeEventPayload<M, I>> {
-        let Some(batch_id) = task.batch_id.filter(|id| !id.is_empty()) else {
-            return Vec::new();
-        };
-        let known = self.with(|batches| match batches.get_mut(batch_id) {
-            Some(batch) => {
-                batch.pending.remove(task.path);
-                true
-            }
-            None => false,
-        });
-        if known {
-            self.flush(batch_id)
-        } else {
-            Vec::new()
-        }
+    /// `_finish_scrape_batch_task`：任务结束（可重复调用）；批次已关闭且任务全部结束时返回该批次的聚合结果。
+    pub fn finish(&self, task: &BatchTask<'_, M, I>) -> Option<FinishedBatch<M, I>> {
+        let batch_id = task.batch_id.filter(|id| !id.is_empty())?;
+        self.with(|batches| {
+            batches
+                .get_mut(batch_id)
+                .map(|batch| batch.pending.remove(task.path))
+        })?;
+        self.flush(batch_id)
     }
 
     /// `_flush_scrape_batch_if_ready`。
-    fn flush(&self, batch_id: &str) -> Vec<ScrapeEventPayload<M, I>> {
-        let targets = self.with(|batches| {
+    fn flush(&self, batch_id: &str) -> Option<FinishedBatch<M, I>> {
+        let batch = self.with(|batches| {
             let ready = batches
                 .get(batch_id)
                 .is_some_and(|batch| batch.closed && batch.pending.is_empty());
-            if ready {
-                batches.shift_remove(batch_id).map(|batch| batch.targets)
-            } else {
-                None
-            }
-        });
-        let Some(targets) = targets else {
-            return Vec::new();
-        };
-        targets
+            ready.then(|| batches.shift_remove(batch_id)).flatten()
+        })?;
+        let events = batch
+            .targets
             .into_values()
             .map(|target| ScrapeEventPayload {
                 meta: target.meta,
@@ -250,6 +262,10 @@ impl<M: Clone, I: Clone> ScrapeBatches<M, I> {
                 file_list: dedup(&target.files),
                 overwrite: false,
             })
-            .collect()
+            .collect();
+        Some(FinishedBatch {
+            notification_debounce: batch.notification_debounce,
+            events,
+        })
     }
 }

@@ -57,6 +57,8 @@ pub struct SettledTask {
     pub retry_count: i64,
     /// 失败结算时是否已达到自动整理暂停阈值。
     pub auto_paused: bool,
+    /// 任务所属的整理批次（[`TaskExecutor::transfer_batch_id`]）。
+    pub transfer_batch_id: Option<String>,
 }
 
 impl SettledTask {
@@ -105,6 +107,10 @@ pub trait TransferFollowup: Send + Sync {
     ) -> Pin<Box<dyn Future<Output = ()> + Send + 'a>> {
         Box::pin(async {})
     }
+
+    /// 整理批次的任务全部结束，等待该批次的成功通知可以发出（`release_batch`）；`notification_debounce` 为真时
+    /// 仍走静默窗口，合并同组的后续文件。由整理工作流在发出刮削事件之前调用。
+    fn release_batch(&self, _batch_id: &str, _notification_debounce: bool) {}
 }
 
 /// 作业全部到达终态时的汇总（`__notify` 与 `_success_target_files`）。
@@ -147,6 +153,8 @@ pub struct TaskExecutor<'a> {
     pub effects: Option<&'a dyn SettlementEffects>,
     /// 结算提交后的后续动作（通知、AI 接管、刮削与下载器联动）。
     pub followup: Option<&'a dyn TransferFollowup>,
+    /// 任务所属的整理批次；恢复回放的任务没有批次。
+    pub transfer_batch_id: Option<&'a str>,
 }
 
 impl std::fmt::Debug for TaskExecutor<'_> {
@@ -577,6 +585,7 @@ impl TaskExecutor<'_> {
             overwrite_declined,
             retry_count,
             auto_paused,
+            transfer_batch_id: self.transfer_batch_id.map(str::to_owned),
         })
     }
 }

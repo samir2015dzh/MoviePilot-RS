@@ -47,7 +47,7 @@ pub mod sources;
 pub mod storage;
 pub mod xml;
 
-pub use batch::{BatchOutcome, BatchTask, ScrapeBatches, ScrapeEventPayload};
+pub use batch::{BatchOutcome, BatchTask, FinishedBatch, ScrapeBatches, ScrapeEventPayload};
 pub use chain::{
     MetadataScrapeEvent, ScrapeDeps, ScrapeOutcome, ScrapeRecognizer, ScrapeRequest, ScrapingChain,
 };
