@@ -20,7 +20,7 @@ sha2 = "0.11.3"
 # 只用 PostgreSQL（共享命中计数写 systemconfig 表）；TLS 与 mp-db 相同（rustls + ring）。
 sqlx = { version = "0.9.1", default-features = false, features = ["postgres", "runtime-tokio", "tls-rustls-ring-webpki"] }
 thiserror = "2.0.21"
-tokio = { version = "1.54.1", features = ["sync", "time"] }
+tokio = { version = "1.54.1", features = ["rt", "sync", "time"] }
 tracing = "0.1.44"
 
 [dev-dependencies]

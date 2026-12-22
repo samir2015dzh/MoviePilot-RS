@@ -19,7 +19,7 @@ use crate::AppState;
 pub struct SubscriptionRuntime {
     /// 时刻来源。
     pub clock: Arc<dyn Clock>,
-    /// 跨来源身份投影；识别链接上（#79）前没有投影，只按原生身份与标题查找。
+    /// 跨来源身份投影；正式服务注入 [`crate::media::ConverterProjector`]，未注入时只按原生身份与标题查找。
     pub projector: Arc<dyn IdentityProjector>,
     /// 订阅列表附带的执行状态；为 `None` 时读取搜索队列的任务表。
     pub execution: Option<Arc<dyn ExecutionStatusSource>>,

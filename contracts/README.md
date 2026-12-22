@@ -130,6 +130,11 @@ Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目
 | `subscribe/rules.json` | 订阅的纯规则（工单 #72）：洗版优先级、按集优先级与缺集计算 181 个快照（逐函数求值）、分类引用解析 329 项、公开视图 44 项、定时搜索到期 120 项、媒体类型 12 项、唯一身份键 24 项与事件键 | 本仓 `export_subscribe_contract.py` | 5e9c74d |
 | `subscribe/repository.json` | 真实订阅、历史、活动仓储与写命令在一次性库上的 11 个场景（222 步）：查询与分页、公开查询与跨来源身份查找、活动覆盖与清理、新增、修改、身份冲突、删除、按身份删除、完成；记录每步结果或异常、发布的事件（保留键顺序）与四张表（含 `outboxmessage`）全部列 | 同上 | 5e9c74d |
 | `subscribe/api.json` | `/api/v1/subscribe/` 下 13 个接口 18 组场景（267 次请求）：访问范围、分页、按媒体的三级查找、请求体校验、字段保护、总集数与分类处理、状态、重置、删除、订阅历史；记录状态码、集合响应头、响应体、事件与四张表 | 同上 | 5e9c74d |
+| `media_api/query.json` | `/media/search`、`/media/{media_id}`、`/media/seasons`、`/media/groups/{tmdbid}`、`/media/group/seasons/{episode_group}` 的 39 组场景（171 次请求，工单 #77）：媒体、合集与人物搜索的来源选择、排序和分页切片，各来源的电影与剧集详情，季信息的每条回退路径，剧集组，来源故障与断连，参数校验、权限和路由匹配顺序；记录响应、发往 TMDB/豆瓣/Fanart 的请求与被隔离的模块异常 | 本仓 `export_media_api_contract.py` | 5e9c74d |
+| `media_api/status.json` | `/media/status` 在一次性库上的 57 次请求（230 张卡片）：媒体库各服务器与季、订阅的访问范围与按季状态、跨来源身份、请求体的各种混合输入与校验、数量上限；另记录对共享关系端口的调用与订阅身份投影 | 同上 | 5e9c74d |
+| `media_api/mapping.json` | `/media/mapping` 与 `/media/mapping/match` 的 99 次请求：参数与请求体校验、权限、命中与未命中、查找失败、名额已满、停机与未配置端口；记录端口与匹配函数收到的调用 | 同上 | 5e9c74d |
+| `media_api/convert.json` | 其他来源到 TMDB 的身份转换与按需匹配 8 组场景（39 次调用）：豆瓣电影、剧集与季，IMDb，共享关系命中与上报，没有内置规则的来源；记录结果、请求、端口调用与模块异常 | 同上 | 5e9c74d |
+| `media_api/client.json` | 共享关系 HTTP 客户端对本机服务的 19 组场景（164 步）：查询参数与请求体全文、请求头、命中与未命中缓存、故障冷却、超时、52 种无效应答、上报的确认与覆盖、重定向、开关与不可达；附时限与缓存常量 | 同上 | 5e9c74d |
 | `subscribe_execution/rules.json` | 订阅搜索执行的纯规则 331 项（工单 #75）：站点退避时长 72、等待汇总与文案 42、进程内执行准入 19 步、检查点的公开资源地址 38、候选白名单 9 与载荷读写 4（格式 2、3）、任务状态投影 138、批次进度投影 9 | 本仓 `export_subscribe_execution_contract.py` | 5e9c74d |
 | `subscribe_execution/repository.json` | 真实搜索队列、检查点、站点租约与站点预算在一次性库上的 35 个场景（426 步，时钟可推进）：入队合并、提权与延后、认领次序、租约到期与旧令牌、交还、推迟、取消、批次汇总、检查点版本与接管、过期清理、请求间隔、失败冷却与恢复、流控推迟；记录每步结果与四张表的全部列（只列有变化的表） | 同上 | 5e9c74d |
 | `subscribe_execution/api.json` | `/api/v1/subscribe/execution/batches` 3 个接口与订阅列表附带执行状态的 5 组场景（61 次请求）：三种用户的可见范围、数量上下限与非法值、最近批次窗口、不存在与已结束的取消；记录状态码、集合响应头、响应体与四张表 | 同上 | 5e9c74d |
@@ -348,6 +353,11 @@ c67684a 与 00a69a6 之间只加了结构基线脚本、一个清理迁移和 `M
   `time.sleep` 与无效地址记忆都换成记录器，从不联网；站点、Cookie 都是假值。Rust 回放（`crates/mp-torrent/tests/contract_rules.rs`、
   `contract_download.rs`）用脚本化传输与临时目录缓存逐项比对请求、额度、限流记录、退避、无效地址、缓存与结果。确认页 Python 用 lxml、
   Rust 用 html5ever，契约样例都是规范页面；严重畸形页面的容错结果可能不同（见 `mp-torrent` 文档）。
+- **媒体查询接口**（`media_api/`）：五份文件都由导出器的子进程执行真实 Python 代码。`query` 与 `convert` 复用识别契约的接线（本机 CONNECT
+  代理按场景应答，素材都是仓库里已有的合成或脱敏文件）；共享关系的中心服务始终是替身，`client` 用本机回环服务，都不访问外网。
+  Rust 回放在 `crates/mp-api/tests/media_http.rs` 与 `crates/mp-recognize/tests/mapping_contract.rs`，并发、取消与停机由
+  `crates/mp-recognize/tests/mapping_concurrency.rs` 覆盖。没有收录的两种输入：`SEARCH_SOURCE` 为空（设置模型会换成 `themoviedb`，端点读不到）；
+  超出 64 位的季号（Rust 的宽松整数转换统一只支持 64 位，见 `mp-auth` 的 `optional_int`）。
 
 ## 重新导出
 
@@ -655,6 +665,14 @@ CookieCloud 契约（同上；`sync.json` 需要一次性 PostgreSQL，不访问
 /path/to/MoviePilot/.venv/bin/python scripts/export_subscribe_contract.py \
   --python-repo /path/to/MoviePilot --output-dir contracts/subscribe \
   --pg-url postgresql://postgres@HOST:5432/postgres --pg-prefix t72
+```
+
+媒体查询接口（工单 #77，同上；`status.json` 需要一次性 PostgreSQL，不访问网络；`--only query` 只导出其中一份）：
+
+```bash
+/path/to/MoviePilot/.venv/bin/python -I scripts/export_media_api_contract.py \
+  --python-repo /path/to/MoviePilot --output-dir contracts/media_api \
+  --pg-url postgresql://postgres@HOST:5432/postgres --pg-prefix t77
 ```
 
 订阅搜索执行契约（工单 #75，同上；需要一次性 PostgreSQL，不访问网络）：

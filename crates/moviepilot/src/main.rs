@@ -5,6 +5,7 @@
 
 mod browser;
 mod cookiecloud;
+mod media_query;
 mod mediaserver;
 mod search_sites;
 mod site_data;
@@ -298,12 +299,14 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     });
     let execution =
         mp_classify::execution::ClassificationExecution::new(classification.clone(), enrichment);
-    let chain = chain.with_finalizer(Arc::new(execution.clone()));
+    let chain = Arc::new(chain.with_finalizer(Arc::new(execution.clone())));
     state.set_classification(Arc::new(mp_api::classification::Classification::new(
         classification,
         execution,
     )));
-    state.set_recognizer(Arc::new(mp_api::recognize::ChainRecognizer::new(chain)));
+    state.set_recognizer(Arc::new(mp_api::recognize::ChainRecognizer::new(
+        Arc::clone(&chain),
+    )));
     // 认证服务与配置回写共用同一份配置（首次初始化会写 SUPERUSER、API_TOKEN）。
     // 认证等级取站点资源服务的缓存（服务稍后就绪，之前为 1）。
     let resources_cell: site_resources::ResourcesCell = Arc::default();
@@ -313,6 +316,8 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     let settings_handle = Arc::clone(auth.settings_handle());
     let auth = Arc::new(auth);
     state.set_auth(auth.clone());
+    // 媒体查询接口（#77）：搜索、详情、TMDB 共享关系与跨来源订阅身份。
+    let mapping_tasks = media_query::assemble(&state, &chain, &settings_handle);
     let downloader = assemble_downloader(&db, &settings_handle, &state, &auth).await?;
     // 媒体服务器（#76）：连接各 Emby 实例，配置变更时重载。
     let mediaserver = mp_api::mediaserver::assemble(&auth).await?;
@@ -393,6 +398,8 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
             shutdown_signal().await;
             // 浏览器任务可能要几分钟，立即中断，不拖住在途请求的收尾。
             browsers.begin_shutdown();
+            // TMDB 关系查找最长三分钟，同样立即取消，等待中的请求得到 503。
+            mapping_tasks.close();
             // 搜索事件流可能持续几分钟，同样提前结束。
             search_stop.stop();
         }

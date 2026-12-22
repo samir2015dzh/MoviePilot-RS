@@ -8,6 +8,7 @@ pub mod download_submit;
 pub mod history;
 pub mod login;
 pub mod media;
+mod media_status;
 pub mod mediaserver;
 pub mod mfa;
 pub mod placeholder;
@@ -47,6 +48,8 @@ pub fn all() -> Vec<Route> {
         media::routes(),
         mediaserver::routes(),
         classification::routes(),
+        // `/media/{media_id}` 是通配路径，排在其他 `/media/…` 之后，405 与重定向才会先查到固定路径。
+        media::detail_routes(),
         storage::routes(),
         rule::routes(),
         transfer::routes(),

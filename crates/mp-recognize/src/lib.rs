@@ -1,4 +1,4 @@
-//! 媒体识别链与共享识别（P3 工单 #36）。
+//! 媒体识别链与共享识别（P3 工单 #36），以及媒体搜索、身份转换与共享关系（P7 工单 #77）。
 //!
 //! 把元数据（[`mp_meta::MetaInfo`]，由标题或路径加自定义识别词解析）经 TMDB / 豆瓣模块匹配、
 //! 识别缓存、插件补充与共享识别，组装成 [`MediaInfo`]。移植自 Python：
@@ -40,6 +40,10 @@
 //! | `MediaInfo`（`from_dict`、`to_dict`、`title_year`、`detail_link`） | [`MediaInfo`] |
 //! | `app/domain/projection/tmdb.py`、`douban.py`、`ProjectionBuilder` | [`projection`] |
 //! | `normalize_media_source`、`resolve_media_identity`、`MediaType.to_agent/from_agent` | [`identity`] |
+//! | `MediaSearchOwner.async_search`、`async_search_persons/collections`、`async_tmdb_seasons`、`async_tmdb_group_seasons` | [`search`] |
+//! | `MediaProjectionOwner.async_convert_media_identity` / `async_match_media_mapping` | [`IdentityConverter`] |
+//! | `MediaMappingClient`（中心服务的共享关系） | [`mapping::client::MediaMappingClient`] |
+//! | `MediaMappingLookup`（详情页按需查找） | [`mapping::lookup::MediaMappingLookup`] |
 //! | `app.runtime.cache.fresh` / `async_fresh` | [`mp_media::cache::fresh_scope`] |
 //!
 //! # 序列化
@@ -77,17 +81,21 @@
 //! - **数值细节**：评分 `round(x, 1)` 用十进制格式化实现；布尔值不视为整数（Python `True == 1`）；
 //!   超出 64 位的标识按无效处理；`str.isdigit` 只接受 ASCII 数字（Python 还接受其他 Unicode 数字）。
 //! - **插件返回的类型**：`mediainfo.type` 不是字符串（也不是 `null`）时视为格式错误并忽略该结果。
-//! - **媒体映射**：`app/adapters/external/mapping.py`（`MediaMappingClient`）不在本工单范围，留待后续。
+//! - **媒体映射**：身份转换只实现目标为 TMDB 的方向；Python `MediaMappingClient` 的同步入口与插件转换事件未移植。
+//! - **搜索词中的年份**只认 ASCII 数字（Python `\d` 还认其他文字的十进制数字）。
 //! - **剧集组**：请求的剧集组为空字符串且元数据也没有剧集组时传 `None`（Python 传 `""`，下游行为相同）。
 
 mod auxiliary;
 pub mod chain;
+pub mod convert;
 pub mod douban;
 pub mod error;
 pub mod hooks;
 pub mod identity;
+pub mod mapping;
 pub mod media_info;
 pub mod projection;
+pub mod search;
 pub mod share;
 pub mod tmdb;
 pub mod tmdb_cache;
@@ -99,13 +107,16 @@ use mp_media::{DoubanModule, TmdbApi};
 use mp_meta::ParseOptions;
 
 pub use chain::{ChainFlavor, ChainSettings, MetaRequest, RecognitionChain, RecognizeRequest};
+pub use convert::IdentityConverter;
 pub use douban::DoubanRecognizer;
 pub use error::{ModuleError, ModuleFailure, RecognizeError};
 pub use hooks::{
     ChainEvent, MediaFinalizer, NoHooks, PgShareHitCounter, RecognitionHooks, ShareHitCounter,
 };
+pub use mapping::{MappingKind, MediaMapping, MediaMappingPort, MediaMappingQuery};
 pub use media_info::MediaInfo;
 pub use projection::{ProjectionContext, ProjectionError};
+pub use search::{PersonGroup, SearchSources};
 pub use share::{ShareClient, ShareConfig, ShareParams};
 pub use tmdb::{RecognizeArgs, TmdbRecognizer};
 pub use tmdb_cache::{TmdbCache, TmdbCacheConfig};

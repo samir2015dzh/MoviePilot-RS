@@ -431,6 +431,7 @@ impl RecognitionChain {
         None
     }
 
+    /// 模块异常的隔离：交给钩子记录，调用方按没有结果继续。
     pub(crate) fn module_failure(
         &self,
         module: &'static str,

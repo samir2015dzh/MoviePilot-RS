@@ -23,6 +23,7 @@ mp-filter = { version = "0.1.0", path = "../mp-filter" }
 mp-fsworker = { version = "0.1.0", path = "../mp-fsworker" }
 mp-history = { version = "0.1.0", path = "../mp-history" }
 mp-library = { version = "0.1.0", path = "../mp-library" }
+mp-media = { version = "0.1.0", path = "../mp-media" }
 mp-mediaserver = { version = "0.1.0", path = "../mp-mediaserver" }
 mp-meta = { version = "0.1.0", path = "../mp-meta" }
 mp-naming = { version = "0.1.0", path = "../mp-naming" }
@@ -31,6 +32,7 @@ mp-recognize = { version = "0.1.0", path = "../mp-recognize" }
 mp-resource = { version = "0.1.0", path = "../mp-resource" }
 mp-rss = { version = "0.1.0", path = "../mp-rss" }
 mp-runtime = { version = "0.1.0", path = "../mp-runtime" }
+mp-scrape = { version = "0.1.0", path = "../mp-scrape" }
 mp-search = { version = "0.1.0", path = "../mp-search" }
 mp-site = { version = "0.1.0", path = "../mp-site" }
 mp-site-access = { version = "0.1.0", path = "../mp-site-access" }
@@ -63,5 +65,8 @@ base64 = "0.22.1"
 http-body-util = "0.1.5"
 mp-db = { version = "0.1.0", path = "../mp-db" }
 sqlx = { version = "0.9.1", default-features = false, features = ["postgres", "runtime-tokio"] }
-tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "net", "test-util"] }
+rcgen = { version = "0.14.11", default-features = false, features = ["crypto", "pem", "ring"] }
+rustls = { version = "0.23.48", default-features = false, features = ["ring", "std", "tls12"] }
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "net", "io-util", "time", "sync", "test-util"] }
+tokio-rustls = { version = "0.26.6", default-features = false, features = ["ring", "tls12"] }
 tower = { version = "0.5.3", features = ["util"] }
