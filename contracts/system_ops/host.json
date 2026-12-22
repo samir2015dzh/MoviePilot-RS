@@ -1,0 +1,415 @@
+{
+ "clock_ticks": 100,
+ "meta": {
+  "generator": "scripts/export_system_ops_contract.py",
+  "git": {
+   "dirty": false,
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e"
+  },
+  "hostname": "contract-host",
+  "network": 8,
+  "normalization": {
+   "tree": "合成的 procfs：文件内容与符号链接"
+  },
+  "packages": {
+   "fastapi": "0.141.1",
+   "pydantic": "2.13.4",
+   "sqlalchemy": "2.0.52"
+  },
+  "processes": 4,
+  "python": "3.14.11"
+ },
+ "network": [
+  {
+   "after": "Inter-|   Receive                                                |  Transmit\n face |bytes    packets errs drop\n    lo: 15 1 0 0 0 0 0 0 15 2 0 0 0 0 0 0\n  eth0: 6000 1 0 0 0 0 0 0 400 2 0 0 0 0 0 0\n",
+   "before": "Inter-|   Receive                                                |  Transmit\n face |bytes    packets errs drop\n    lo: 10 1 0 0 0 0 0 0 10 2 0 0 0 0 0 0\n  eth0: 1000 1 0 0 0 0 0 0 100 2 0 0 0 0 0 0\n",
+   "name": "多个网卡求和",
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": [
+      305,
+      5005
+     ],
+     "message": "",
+     "success": true
+    },
+    "status": 200
+   }
+  },
+  {
+   "after": "Inter-|   Receive                                                |  Transmit\n face |bytes    packets errs drop\n    lo: 10 1 0 0 0 0 0 0 10 2 0 0 0 0 0 0\n",
+   "before": "Inter-|   Receive                                                |  Transmit\n face |bytes    packets errs drop\n    lo: 10 1 0 0 0 0 0 0 10 2 0 0 0 0 0 0\n",
+   "name": "没有变化",
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": [
+      0,
+      0
+     ],
+     "message": "",
+     "success": true
+    },
+    "status": 200
+   }
+  },
+  {
+   "after": "Inter-|   Receive                                                |  Transmit\n face |bytes    packets errs drop\n  eth0: 100 1 0 0 0 0 0 0 4100 2 0 0 0 0 0 0\n",
+   "before": "Inter-|   Receive                                                |  Transmit\n face |bytes    packets errs drop\n  eth0: 5000 1 0 0 0 0 0 0 4000 2 0 0 0 0 0 0\n",
+   "name": "计数回绕",
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": [
+      100,
+      100
+     ],
+     "message": "",
+     "success": true
+    },
+    "status": 200
+   }
+  },
+  {
+   "after": "Inter-|   Receive                                                |  Transmit\n face |bytes    packets errs drop\n    lo: 11 1 0 0 0 0 0 0 12 2 0 0 0 0 0 0\n",
+   "before": "Inter-|   Receive                                                |  Transmit\n face |bytes    packets errs drop\n    lo: 10 1 0 0 0 0 0 0 10 2 0 0 0 0 0 0\n  eth0: 5000 1 0 0 0 0 0 0 4000 2 0 0 0 0 0 0\n",
+   "name": "网卡消失",
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": [
+      -3998,
+      -4999
+     ],
+     "message": "",
+     "success": true
+    },
+    "status": 200
+   }
+  },
+  {
+   "after": "Inter-|   Receive                                                |  Transmit\n face |bytes    packets errs drop\n    lo: 10 1 0 0 0 0 0 0 10 2 0 0 0 0 0 0\n  eth0: 7 1 0 0 0 0 0 0 8 2 0 0 0 0 0 0\n",
+   "before": "Inter-|   Receive                                                |  Transmit\n face |bytes    packets errs drop\n    lo: 10 1 0 0 0 0 0 0 10 2 0 0 0 0 0 0\n",
+   "name": "网卡出现",
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": [
+      8,
+      7
+     ],
+     "message": "",
+     "success": true
+    },
+    "status": 200
+   }
+  },
+  {
+   "after": "Inter-|   Receive                                                |  Transmit\n face |bytes    packets errs drop\n    lo: 4 1 0 0 0 0 0 0 3 2 0 0 0 0 0 0\n",
+   "before": "Inter-|   Receive                                                |  Transmit\n face |bytes    packets errs drop\n    lo: 1 1 0 0 0 0 0 0 1 2 0 0 0 0 0 0\n",
+   "name": "只取一项",
+   "query": {
+    "count": "1",
+    "page": "1"
+   },
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": [
+      2
+     ],
+     "message": "",
+     "success": true
+    },
+    "status": 200
+   }
+  },
+  {
+   "after": "Inter-|   Receive                                                |  Transmit\n face |bytes    packets errs drop\n",
+   "before": "Inter-|   Receive                                                |  Transmit\n face |bytes    packets errs drop\n",
+   "name": "没有网卡",
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "未知错误",
+     "success": false
+    },
+    "status": 500
+   }
+  },
+  {
+   "after": null,
+   "before": null,
+   "name": "读不到统计",
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "未知错误",
+     "success": false
+    },
+    "status": 500
+   }
+  }
+ ],
+ "now": "2026-12-22T08:00:00.700000+00:00",
+ "page_size": 4096,
+ "processes": [
+  {
+   "name": "状态、内存与运行时长",
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": [
+      {
+       "cpu": 0.0,
+       "create_time": 0.0,
+       "memory": 0.0,
+       "name": "init",
+       "pid": 1,
+       "run_time": 25600.0,
+       "status": null
+      },
+      {
+       "cpu": 0.0,
+       "create_time": 0.0,
+       "memory": 0.1,
+       "name": "stopped",
+       "pid": 4,
+       "run_time": 25599.0,
+       "status": null
+      },
+      {
+       "cpu": 0.0,
+       "create_time": 0.0,
+       "memory": 25.1,
+       "name": "half",
+       "pid": 5,
+       "run_time": 25600.0,
+       "status": null
+      },
+      {
+       "cpu": 0.0,
+       "create_time": 0.0,
+       "memory": 0.2,
+       "name": "tie",
+       "pid": 6,
+       "run_time": 25600.0,
+       "status": null
+      },
+      {
+       "cpu": 0.0,
+       "create_time": 0.0,
+       "memory": 3.9,
+       "name": "名称",
+       "pid": 7,
+       "run_time": 3134.0,
+       "status": null
+      },
+      {
+       "cpu": 0.0,
+       "create_time": 0.0,
+       "memory": 100.0,
+       "name": "worker",
+       "pid": 9,
+       "run_time": 45632.0,
+       "status": null
+      },
+      {
+       "cpu": 0.0,
+       "create_time": 0.0,
+       "memory": 1.0,
+       "name": "tini (x) y",
+       "pid": 10,
+       "run_time": 45632.0,
+       "status": null
+      }
+     ],
+     "message": "",
+     "success": true
+    },
+    "status": 200
+   },
+   "tree": {
+    "files": {
+     "1/cmdline": "",
+     "1/environ": "TOKEN=synthetic-argument-secret\u0000",
+     "1/stat": "1 (init) S 1 1 1 0 -1 4194560 0 0 0 0 0 0 0 0 0 0 0 0 0 1000000 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n",
+     "1/statm": "0 0 10 1 0 0 0\n",
+     "10/cmdline": "",
+     "10/environ": "TOKEN=synthetic-argument-secret\u0000",
+     "10/stat": "10 (tini (x) y) R 1 10 10 0 -1 4194560 0 0 0 0 0 0 0 0 0 0 0 0 6636800 1000000 256 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n",
+     "10/statm": "1024 256 10 1 0 256 0\n",
+     "300/cmdline": "",
+     "300/environ": "TOKEN=synthetic-argument-secret\u0000",
+     "300/stat": "300 (gone) Z 1 300 300 0 -1 4194560 0 0 0 0 0 0 0 0 0 0 0 0 100 1000000 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n",
+     "300/statm": "0 0 10 1 0 0 0\n",
+     "4/cmdline": "",
+     "4/environ": "TOKEN=synthetic-argument-secret\u0000",
+     "4/stat": "4 (stopped) T 1 4 4 0 -1 4194560 0 0 0 0 0 0 0 0 0 0 0 0 8640100 1000000 13 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n",
+     "4/statm": "52 13 10 1 0 13 0\n",
+     "5/cmdline": "",
+     "5/environ": "TOKEN=synthetic-argument-secret\u0000",
+     "5/stat": "5 (half) S 1 5 5 0 -1 4194560 0 0 0 0 0 0 0 0 0 0 0 0 1 1000000 6413 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n",
+     "5/statm": "25652 6413 10 1 0 6413 0\n",
+     "6/cmdline": "",
+     "6/environ": "TOKEN=synthetic-argument-secret\u0000",
+     "6/stat": "6 (tie) I 1 6 6 0 -1 4194560 0 0 0 0 0 0 0 0 0 0 0 0 1 1000000 64 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n",
+     "6/statm": "256 64 10 1 0 64 0\n",
+     "7/cmdline": "",
+     "7/environ": "TOKEN=synthetic-argument-secret\u0000",
+     "7/stat": "7 (名称) S 1 7 7 0 -1 4194560 0 0 0 0 0 0 0 0 0 0 0 0 88646670 1000000 999 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n",
+     "7/statm": "3996 999 10 1 0 999 0\n",
+     "9/cmdline": "/bin/worker\u0000--token\u0000synthetic-argument-secret\u0000",
+     "9/environ": "TOKEN=synthetic-argument-secret\u0000",
+     "9/stat": "9 (worker) D 1 9 9 0 -1 4194560 0 0 0 0 0 0 0 0 0 0 0 0 6636869 1000000 25600 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n",
+     "9/statm": "102400 25600 10 1 0 25600 0\n",
+     "stat": "cpu 1 2 3 4\nbtime 1796000000\nprocesses 1\n"
+    },
+    "links": {}
+   }
+  },
+  {
+   "name": "补全被截断的名称",
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": [
+      {
+       "cpu": 0.0,
+       "create_time": 0.0,
+       "memory": 0.0,
+       "name": "a-very-long-process-name",
+       "pid": 1,
+       "run_time": 25600.0,
+       "status": null
+      },
+      {
+       "cpu": 0.0,
+       "create_time": 0.0,
+       "memory": 0.0,
+       "name": "fourteen-chars",
+       "pid": 2,
+       "run_time": 25600.0,
+       "status": null
+      },
+      {
+       "cpu": 0.0,
+       "create_time": 0.0,
+       "memory": 0.0,
+       "name": "renamed-by-prct",
+       "pid": 3,
+       "run_time": 25600.0,
+       "status": null
+      }
+     ],
+     "message": "",
+     "success": true
+    },
+    "status": 200
+   },
+   "tree": {
+    "files": {
+     "1/cmdline": "/usr/bin/a-very-long-process-name\u0000--password\u0000synthetic-argument-secret\u0000",
+     "1/environ": "TOKEN=synthetic-argument-secret\u0000",
+     "1/stat": "1 (a-very-long-pro) S 1 1 1 0 -1 4194560 0 0 0 0 0 0 0 0 0 0 0 0 0 1000000 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n",
+     "1/statm": "4 1 10 1 0 1 0\n",
+     "2/cmdline": "/usr/bin/fourteen-chars-and-more\u0000",
+     "2/environ": "TOKEN=synthetic-argument-secret\u0000",
+     "2/stat": "2 (fourteen-chars) S 1 2 2 0 -1 4194560 0 0 0 0 0 0 0 0 0 0 0 0 0 1000000 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n",
+     "2/statm": "4 1 10 1 0 1 0\n",
+     "3/cmdline": "python3\u0000-c\u0000synthetic-argument-secret\u0000",
+     "3/environ": "TOKEN=synthetic-argument-secret\u0000",
+     "3/stat": "3 (renamed-by-prct) S 1 3 3 0 -1 4194560 0 0 0 0 0 0 0 0 0 0 0 0 0 1000000 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n",
+     "3/statm": "4 1 10 1 0 1 0\n",
+     "stat": "cpu 1 2 3 4\nbtime 1796000000\nprocesses 1\n"
+    },
+    "links": {
+     "1/exe": "/usr/bin/a-very-long-process-name",
+     "2/exe": "/usr/bin/fourteen-chars-and-more",
+     "3/exe": "/usr/bin/python3"
+    }
+   }
+  },
+  {
+   "intended": "只用可执行文件名补全",
+   "name": "脚本名称",
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": [
+      {
+       "cpu": 0.0,
+       "create_time": 0.0,
+       "memory": 0.0,
+       "name": "a-very-long-process-name",
+       "pid": 1,
+       "run_time": 25600.0,
+       "status": null
+      }
+     ],
+     "message": "",
+     "success": true
+    },
+    "status": 200
+   },
+   "tree": {
+    "files": {
+     "1/cmdline": "/opt/a-very-long-process-name\u0000synthetic-argument-secret\u0000",
+     "1/environ": "TOKEN=synthetic-argument-secret\u0000",
+     "1/stat": "1 (a-very-long-pro) S 1 1 1 0 -1 4194560 0 0 0 0 0 0 0 0 0 0 0 0 0 1000000 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n",
+     "1/statm": "4 1 10 1 0 1 0\n",
+     "stat": "cpu 1 2 3 4\nbtime 1796000000\nprocesses 1\n"
+    },
+    "links": {
+     "1/exe": "/usr/bin/python3"
+    }
+   }
+  },
+  {
+   "name": "没有进程",
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "未知错误",
+     "success": false
+    },
+    "status": 500
+   },
+   "tree": {
+    "files": {
+     "stat": "cpu 1 2 3 4\nbtime 1796000000\nprocesses 1\n"
+    },
+    "links": {}
+   }
+  }
+ ],
+ "secret": "synthetic-argument-secret"
+}

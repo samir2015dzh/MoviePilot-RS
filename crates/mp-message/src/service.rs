@@ -9,7 +9,7 @@ use std::sync::{Arc, Mutex, PoisonError, RwLock};
 use std::time::Duration;
 
 use jiff::tz::TimeZone;
-use mp_notify::config::{ClientDeps, NotifyInstance, build_clients, parse_notification_configs};
+use mp_notify::config::{ClientDeps, InitFailure, build_clients, parse_notification_configs};
 use mp_runtime::clock::Clock;
 use mp_runtime::event::{BoxFuture, EventBus, EventType};
 use serde_json::{Map, Value, json};
@@ -53,8 +53,8 @@ type DeliveredTargets = HashSet<(String, Option<String>)>;
 #[derive(Default)]
 struct Channels {
     list: Vec<Channel>,
-    /// 上次创建时有启用的实例没有建成。
-    incomplete: bool,
+    /// 上次创建时没有建成的启用实例。
+    failures: Vec<InitFailure>,
 }
 
 struct Inner {
@@ -237,13 +237,13 @@ impl MessageService {
             }
         }
         unique.reverse();
-        let expected = unique.len();
-        let list: Vec<Channel> = build_clients(&unique, &deps)
-            .await
+        let built = build_clients(&unique, &deps).await;
+        let list = built
+            .instances
             .into_iter()
-            .filter_map(|instance: NotifyInstance| Channel::new(Arc::new(instance)))
+            .filter_map(|instance| Channel::new(Arc::new(instance)))
             .collect();
-        let incomplete = list.len() < expected;
+        let failures = built.failures;
         *self
             .inner
             .clients
@@ -253,18 +253,25 @@ impl MessageService {
             .inner
             .channels
             .write()
-            .unwrap_or_else(PoisonError::into_inner) = Channels { list, incomplete };
+            .unwrap_or_else(PoisonError::into_inner) = Channels { list, failures };
         Ok(())
     }
 
     /// 是否有启用的渠道没有建成，重新保存相同配置时据此重试。
     #[must_use]
     pub fn has_init_errors(&self) -> bool {
+        !self.init_failures().is_empty()
+    }
+
+    /// 没有建成的启用渠道。
+    #[must_use]
+    pub fn init_failures(&self) -> Vec<InitFailure> {
         self.inner
             .channels
             .read()
             .unwrap_or_else(PoisonError::into_inner)
-            .incomplete
+            .failures
+            .clone()
     }
 
     /// 当前的渠道实例。

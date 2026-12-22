@@ -1,27 +1,19 @@
 //! 单个订阅日志的实时流（Python `subexecution.py` 的 `get_subscription_logs` 与 `_FileLogAdapter.follow`）。
 //!
-//! 流持续期间不占用数据库连接，每隔一段时间重新核对资源令牌（含用户是否启用、权限是否变化）与订阅归属，
-//! 任何一项不再成立就结束。客户端断开时响应体被丢弃，读取随之停止。
+//! 流的产生与释放见 [`crate::live`]。流持续期间不占用数据库连接，每隔一段时间重新核对资源令牌（含用户是否启用、权限是否变化）与订阅归属，
+//! 任何一项不再成立就结束。
 
 use std::io;
 use std::sync::Arc;
-use std::time::Instant;
 
-use axum::body::Body;
-use axum::response::Response;
-use futures_util::stream;
 use mp_auth::service::AuthService;
 use mp_auth::token::TokenPayload;
 use mp_log::{LogCursor, ScopedLogReader};
-use mp_search::ports::StopFlag;
 use serde_json::Value;
 
 use crate::AppState;
+use crate::live::{Feed, KEEPALIVE, Piece};
 use crate::response::ApiError;
-use crate::subscriptions::LogStreamTiming;
-
-/// 没有新日志，或日志中的空行。
-const KEEPALIVE: &str = ": keepalive\n\n";
 
 /// 日志只对当前订阅的归属用户与管理员开放；不存在与无权查看都是 404，管理员查询不存在的订阅也一样。
 pub(crate) async fn authorize(
@@ -58,8 +50,18 @@ fn encode(out: &mut String, line: &str) {
     }
 }
 
-/// 一条日志实时流。
-pub(crate) struct LogStream {
+/// 若干条日志，末尾附一个心跳。
+pub(crate) fn events(lines: &[String]) -> String {
+    let mut out = String::new();
+    for line in lines {
+        encode(&mut out, line);
+    }
+    out.push_str(KEEPALIVE);
+    out
+}
+
+/// 单个订阅的日志。
+pub(crate) struct SubscriptionFeed {
     pub(crate) state: AppState,
     pub(crate) service: Arc<AuthService>,
     pub(crate) subscription_id: i64,
@@ -67,20 +69,10 @@ pub(crate) struct LogStream {
     pub(crate) token: Option<String>,
     pub(crate) reader: ScopedLogReader,
     pub(crate) cursor: LogCursor,
-    pub(crate) timing: LogStreamTiming,
-    pub(crate) stop: StopFlag,
-    /// 上次核对令牌与归属的时刻
-    pub(crate) checked: Instant,
-    /// 是否已读过一次；之后每次读取前先等待
-    pub(crate) started: bool,
 }
 
-impl LogStream {
-    /// 令牌与归属是否仍然有效；核对本身出错也按无效处理。
-    async fn still_allowed(&mut self) -> bool {
-        if self.checked.elapsed() < self.timing.recheck {
-            return true;
-        }
+impl Feed for SubscriptionFeed {
+    async fn allowed(&mut self) -> bool {
         let Ok(user) = self
             .service
             .verify_resource_token(self.token.as_deref())
@@ -88,24 +80,12 @@ impl LogStream {
         else {
             return false;
         };
-        if authorize(&self.state, &self.service, self.subscription_id, &user)
+        authorize(&self.state, &self.service, self.subscription_id, &user)
             .await
-            .is_err()
-        {
-            return false;
-        }
-        self.checked = Instant::now();
-        true
+            .is_ok()
     }
 
-    /// 下一段输出；`None` 表示流结束。
-    async fn next(&mut self) -> Option<io::Result<String>> {
-        if std::mem::replace(&mut self.started, true) {
-            tokio::time::sleep(self.timing.poll).await;
-        }
-        if self.stop.is_stopped() || !self.still_allowed().await {
-            return None;
-        }
+    async fn poll(&mut self) -> Piece {
         let reader = self.reader.clone();
         let mut cursor = self.cursor;
         let read = tokio::task::spawn_blocking(move || {
@@ -115,29 +95,13 @@ impl LogStream {
         match read {
             Ok(Ok((lines, cursor))) => {
                 self.cursor = cursor;
-                let mut out = String::new();
-                for line in &lines {
-                    encode(&mut out, line);
-                }
-                out.push_str(KEEPALIVE);
-                Some(Ok(out))
+                Piece::More(events(&lines))
             }
             Ok(Err(error)) => {
                 tracing::warn!("订阅日志实时流中断：{error}");
-                Some(Err(io::Error::other(error)))
+                Piece::Broken(io::Error::other(error))
             }
-            Err(error) => Some(Err(io::Error::other(error))),
+            Err(error) => Piece::Broken(io::Error::other(error)),
         }
-    }
-
-    /// 作为响应体输出；读取失败时中断连接。
-    pub(crate) fn into_response(self) -> Response {
-        let body = stream::unfold(Some(self), |stream| async move {
-            let mut stream = stream?;
-            let chunk = stream.next().await?;
-            let next = chunk.is_ok().then_some(stream);
-            Some((chunk, next))
-        });
-        Response::new(Body::from_stream(body))
     }
 }

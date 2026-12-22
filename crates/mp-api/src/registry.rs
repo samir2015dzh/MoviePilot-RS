@@ -37,6 +37,8 @@ pub enum Guard {
     ApiToken,
     /// `verify_resource_token`。
     ResourceToken,
+    /// `verify_resource_token` 与 `_verify_log_resource_superuser`：另外要求超级管理员。
+    ResourceSuperuser,
     /// `get_current_active_user`。
     ActiveUser,
     /// `get_current_active_superuser`。
@@ -65,6 +67,7 @@ impl Guard {
             Self::Token => &["verify_token"],
             Self::ApiToken => &["verify_apitoken"],
             Self::ResourceToken => &["verify_resource_token"],
+            Self::ResourceSuperuser => &["verify_resource_token", "_verify_log_resource_superuser"],
             Self::ActiveUser => &USER,
             Self::Superuser => &[USER[0], USER[1], USER[2], "get_current_active_superuser"],
             Self::ManageUser => &[USER[0], USER[1], USER[2], "get_current_active_manage_user"],
@@ -230,8 +233,11 @@ async fn run_guard(
             ApiTokenAuth::from_request_parts(parts, state).await?;
             None
         }
-        Guard::ResourceToken => {
+        Guard::ResourceToken | Guard::ResourceSuperuser => {
             let ResourceToken(payload) = ResourceToken::from_request_parts(parts, state).await?;
+            if guard == Guard::ResourceSuperuser && payload.super_user != Some(true) {
+                return Err(ApiError::forbidden("用户权限不足"));
+            }
             // 处理函数用 `Extension<TokenPayload>` 取得已核对的身份，不必再查一次用户。
             parts.extensions.insert(payload);
             None
