@@ -7,6 +7,7 @@ pub mod dashboard;
 pub mod download;
 pub mod download_submit;
 pub mod history;
+pub mod image;
 pub mod login;
 pub mod media;
 mod media_status;
@@ -47,6 +48,7 @@ pub fn all() -> Vec<Route> {
         mfa::routes(),
         user::routes(),
         system::routes(),
+        image::routes(),
         settings::routes(),
         config_write::routes(),
         dashboard::routes(),

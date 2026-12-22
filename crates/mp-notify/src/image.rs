@@ -1,8 +1,10 @@
 //! 通知图片读取（Python `app.adapters.system.attachment.load_image`）与海报下载接口。
 
+use std::sync::Arc;
 use std::time::Duration;
 
 use mp_http::Verify;
+use mp_image::{ImageConfig, ImageProxy};
 
 use crate::fsio;
 use crate::http::{self, Capped, Transport};
@@ -18,35 +20,29 @@ pub trait ImageFetcher: Send + Sync {
     fn fetch_image<'a>(&'a self, url: &'a str) -> BoxFuture<'a, Option<Vec<u8>>>;
 }
 
-/// 直接按 URL 下载的简单实现（不含 Python `ImageHelper` 的缓存）。
-#[derive(Debug, Clone)]
-pub struct DirectImageFetcher {
-    /// 代理
-    pub proxy: Option<String>,
-    /// 读取环境代理
-    pub trust_env: bool,
+/// 经图片代理抓取（Python `ImageHelper().fetch_image(url)`）：每一跳只连接检查过的地址，内容必须是图片。
+///
+/// 配置在每次抓取时取当前值；`allowed_domains` 与 `secret` 用不到，可以留空。
+#[derive(Clone)]
+pub struct ProxyImageFetcher {
+    /// 图片代理，应与图片接口共用一个实例
+    pub images: Arc<ImageProxy>,
+    /// 当前配置
+    pub config: Arc<dyn Fn() -> ImageConfig + Send + Sync>,
 }
 
-impl ImageFetcher for DirectImageFetcher {
+impl std::fmt::Debug for ProxyImageFetcher {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("ProxyImageFetcher")
+    }
+}
+
+impl ImageFetcher for ProxyImageFetcher {
     fn fetch_image<'a>(&'a self, url: &'a str) -> BoxFuture<'a, Option<Vec<u8>>> {
         Box::pin(async move {
-            let transport = Transport {
-                proxy: self.proxy.clone(),
-                trust_env: self.trust_env,
-                verify: Verify::Disabled,
-            };
-            match http::get_capped(
-                &transport,
-                url,
-                Vec::new(),
-                Duration::from_secs(20),
-                IMAGE_MAX_BYTES,
-            )
-            .await
-            {
-                Ok((200, Capped::Body(body))) if !body.is_empty() => Some(body),
-                _ => None,
-            }
+            let config = (self.config)();
+            let image = self.images.fetch_internal(&config, url, None, false);
+            Some(image.await?.content)
         })
     }
 }
@@ -110,4 +106,62 @@ pub async fn load_image(image: &str, trust_env: bool) -> Option<(Vec<u8>, &'stat
         return Some((content, ".jpg"));
     }
     None
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// 海报地址来自消息内容，本机与内网地址不能连接，除非是配置过的媒体服务器。
+    #[tokio::test]
+    async fn posters_on_internal_addresses_need_a_trusted_host() {
+        use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
+
+        let mut png = b"\x89PNG\r\n\x1a\n".to_vec();
+        for (kind, data) in [
+            (b"IHDR", &[0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 0, 0, 0][..]),
+            (b"IDAT", &[0x78, 0x9c, 0x63, 0, 0, 0, 1, 0, 1][..]),
+            (b"IEND", &[][..]),
+        ] {
+            png.extend(u32::try_from(data.len()).unwrap().to_be_bytes());
+            png.extend(kind);
+            png.extend(data);
+            png.extend(crc32(&[kind, data].concat()).to_be_bytes());
+        }
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let host = listener.local_addr().unwrap().to_string();
+        let content = png.clone();
+        let served = tokio::spawn(async move {
+            let (mut stream, _) = listener.accept().await.unwrap();
+            let _ = stream.read(&mut [0; 4096]).await.unwrap();
+            let head = format!(
+                "HTTP/1.1 200 OK\r\ncontent-length: {}\r\nconnection: close\r\n\r\n",
+                content.len()
+            );
+            stream.write_all(head.as_bytes()).await.unwrap();
+            stream.write_all(&content).await.unwrap();
+        });
+        let cache = std::env::temp_dir().join(format!("mp-notify-image-{}", std::process::id()));
+        let fetcher = |trusted: Vec<String>| ProxyImageFetcher {
+            images: Arc::new(ImageProxy::new(&cache)),
+            config: Arc::new(move || ImageConfig {
+                trusted_hosts: trusted.clone(),
+                ..ImageConfig::default()
+            }),
+        };
+        let url = format!("http://{host}/a.png");
+        assert_eq!(fetcher(Vec::new()).fetch_image(&url).await, None);
+        assert!(!served.is_finished());
+        assert_eq!(fetcher(vec![host]).fetch_image(&url).await, Some(png));
+        served.await.unwrap();
+        std::fs::remove_dir_all(cache).unwrap();
+    }
+
+    fn crc32(data: &[u8]) -> u32 {
+        !data.iter().fold(u32::MAX, |crc, byte| {
+            (0..8).fold(crc ^ u32::from(*byte), |crc, _| {
+                (crc >> 1) ^ (0xedb8_8320 & (crc & 1).wrapping_neg())
+            })
+        })
+    }
 }

@@ -269,6 +269,9 @@ fn registered_routes_match_python_contract() {
             | "/subscribe/{subscription_id}/logs" => "sse",
             "/storage/download"
             | "/storage/image"
+            | "/system/img/{proxy}"
+            | "/system/cache/image"
+            | "/system/notification-image"
             | "/subscribe/{subscription_id}/logs/download" => "binary",
             "/cookiecloud/" => "text",
             _ => "json",
