@@ -427,8 +427,8 @@ impl SearchQueue {
 
     /// 取消批次：排队中的任务立即收口，运行中的由执行者在下一个安全点收口。
     ///
-    /// 批次不存在或已结束时为 `false`。照搬 Python：全部任务都已跳过（`skipped`）的批次不算已结束，
-    /// 取消会把它改为已取消。
+    /// 批次不存在或已结束时为 `false`。照搬 Python：全部任务都已跳过（`skipped`）的批次不算已结束，仍可
+    /// 取消；第一次只记下取消标记，状态不变，再次取消才变为已取消。
     pub async fn request_cancel(&self, batch_id: &str) -> QueueResult<bool> {
         let mut write = self.begin().await?;
         let state: Option<String> =
