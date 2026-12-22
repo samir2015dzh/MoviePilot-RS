@@ -15,6 +15,7 @@ jiff = "1.0.3"
 mp-auth = { version = "0.1.0", path = "../mp-auth" }
 mp-classify = { version = "0.1.0", path = "../mp-classify" }
 mp-config = { version = "0.1.0", path = "../mp-config" }
+mp-cookiecloud = { version = "0.1.0", path = "../mp-cookiecloud" }
 mp-core = { version = "0.1.0", path = "../mp-core" }
 mp-download = { version = "0.1.0", path = "../mp-download" }
 mp-downloader = { version = "0.1.0", path = "../mp-downloader" }
@@ -43,13 +44,14 @@ rustix = { version = "1", default-features = false, features = ["fs", "std"] }
 serde = "1.0.229"
 serde_json = { version = "1.0.157", features = ["preserve_order"] }
 sqlx = { version = "0.9.1", default-features = false, features = ["postgres"] }
-tokio = { version = "1.54.1", features = ["fs", "io-util", "sync", "time"] }
+tokio = { version = "1.54.1", features = ["fs", "io-util", "rt", "sync", "time"] }
 tracing = "0.1.44"
 
 [lints]
 workspace = true
 
 [dev-dependencies]
+flate2 = "1.1.11"
 mp-http = { version = "0.1.0", path = "../mp-http" }
 base64 = "0.22.1"
 http-body-util = "0.1.5"

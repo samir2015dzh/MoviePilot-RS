@@ -22,7 +22,7 @@
 //! | `GET /site/supporting` | 超级用户 | 资源包的内置站点目录（#63） |
 //! | `GET /site/category/{site_id}` | 令牌 | 站点分类：索引定义里列表值的分类按配置顺序合并去重（可选分页，#63） |
 //! | `GET\|POST /site/reset` | 超级用户 | 清空站点、清空 `IndexerSites`/`RssSites`、触发 `cookiecloud`（#63） |
-//!
+//! | `GET\|POST /site/cookiecloud` | 超级用户 | 在后台启动 `cookiecloud` 定时任务（#66） |
 //! | `GET /site/test/{site_id}` | 令牌 | 测试站点连通性与登录状态（#67） |
 //! | `GET /site/resource/{site_id}` | 管理用户 | 浏览或搜索站点种子，页码从 0 开始（#67） |
 //! | `GET /site/media/{media_type}` | 管理用户 | 支持指定媒体类型的启用站点（兼容分页，#67） |
@@ -229,6 +229,20 @@ pub fn routes() -> Vec<Route> {
             get(site_category),
         )
         .collection(CollectionMode::Optional),
+        route(
+            Method::GET,
+            "/site/cookiecloud",
+            Guard::Superuser,
+            &[],
+            get(sync_cookiecloud),
+        ),
+        route(
+            Method::POST,
+            "/site/cookiecloud",
+            Guard::Superuser,
+            &[],
+            post(sync_cookiecloud),
+        ),
         route(
             Method::GET,
             "/site/reset",
@@ -1364,8 +1378,22 @@ fn mp_site_truthy(value: &Value) -> bool {
     }
 }
 
-/// `GET|POST /site/reset`：清空全部站点与搜索、订阅站点选择，再触发 CookieCloud 同步（`cookiecloud` 定时任务
-/// 由 #66 接入，接入前只登记一次手动触发）。
+/// 在后台启动 `cookiecloud` 定时任务：任务要逐站测试，不能让请求等它结束。
+fn start_cookiecloud(state: &AppState, kwargs: Option<Map<String, Value>>) {
+    if let Some(scheduler) = state.scheduler().cloned() {
+        tokio::spawn(async move {
+            scheduler.start("cookiecloud", kwargs).await;
+        });
+    }
+}
+
+/// `GET|POST /site/cookiecloud`：启动 `CookieCloud` 同步。
+async fn sync_cookiecloud(State(state): State<AppState>) -> Response {
+    start_cookiecloud(&state, None);
+    response::reply(true, "CookieCloud同步任务已启动！", Value::Null)
+}
+
+/// `GET|POST /site/reset`：清空全部站点与搜索、订阅站点选择，再触发 `CookieCloud` 同步。
 async fn reset_sites(State(state): State<AppState>) -> Result<Response, ApiError> {
     let service = state.auth()?;
     let outcome = mutation::reset(service.pool())
@@ -1380,11 +1408,7 @@ async fn reset_sites(State(state): State<AppState>) -> Result<Response, ApiError
         .map_err(|e| ApiError::internal(&e))?
         .unwrap_or_else(|never| match never {});
     }
-    if let Some(scheduler) = state.scheduler() {
-        let mut kwargs = Map::new();
-        kwargs.insert("manual".into(), Value::Bool(true));
-        scheduler.start("cookiecloud", Some(kwargs)).await;
-    }
+    start_cookiecloud(&state, Some(crate::routes::system::manual_kwargs()));
     Ok(response::reply(
         outcome.success,
         "站点已重置！",

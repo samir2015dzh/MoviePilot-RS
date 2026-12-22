@@ -211,7 +211,7 @@ async fn start(
 }
 
 /// 配置变更事件里的键（`ConfigChangeEventData.key` 为字符串或字符串集合）。
-fn changed_keys(event: &Event) -> Vec<String> {
+pub fn changed_keys(event: &Event) -> Vec<String> {
     match event.event_data.get("key") {
         Some(Value::String(key)) => vec![key.clone()],
         Some(Value::Array(keys)) => keys

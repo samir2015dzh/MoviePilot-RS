@@ -3,6 +3,7 @@
 //! 子命令 `moviepilot fsworker` 是文件系统操作代理的子进程端（见 `mp-fsworker`），
 //! 只用标准输入输出逐行交换 JSON，不初始化日志与异步运行时。
 
+mod cookiecloud;
 mod site_resources;
 mod transfer_runtime;
 
@@ -327,6 +328,10 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
         .auto_update_resource;
     jobs.extend(site_resources::jobs(resources.as_ref(), auto_update));
     scheduler.add_catalog(Arc::new(move |_config| jobs.clone()));
+    // CookieCloud 站点同步（#66）：按当前配置决定是否定时执行，配置变更时重建定时任务。
+    let cookiecloud =
+        cookiecloud::CookieCloudJob::new(state.clone(), Arc::clone(&auth), bus.clone());
+    cookiecloud.register(&scheduler);
     scheduler.init().await?;
     state.set_scheduler(scheduler.clone());
     site_resources::schedule_first_check(resources.as_ref(), auto_update, &scheduler);
@@ -347,6 +352,7 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     .await?;
     // 先停定时服务（不再产生新任务）与目录监控，再停整理队列，然后等在途 Outbox 主题，最后停事件总线
     // 并关闭连接池。
+    cookiecloud.stop();
     scheduler.stop().await;
     transfer.stop().await;
     if !outbox.stop(OUTBOX_STOP_TIMEOUT).await {

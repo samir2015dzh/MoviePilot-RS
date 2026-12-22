@@ -6,6 +6,7 @@
 
 pub mod colapt;
 pub(crate) mod common;
+mod fields;
 pub mod fluxtorrent;
 pub mod haidan;
 pub mod hdarea;
@@ -13,3 +14,9 @@ pub mod hddolby;
 mod keyed;
 pub mod milkie;
 pub mod mtorrent;
+pub mod piggo;
+pub mod rousi;
+pub mod sunnypt;
+pub mod tnode;
+pub mod torrentleech;
+pub mod yema;

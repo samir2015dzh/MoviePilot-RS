@@ -115,6 +115,13 @@ pub enum JobSchedule {
         /// 是否立即执行第一次。
         run_now: bool,
     },
+    /// 固定间隔，首次在指定延迟后执行（Python `next_run_time=datetime.now() + timedelta(...)`）。
+    IntervalAfter {
+        /// 间隔。
+        every: SignedDuration,
+        /// 首次执行前的延迟。
+        first_after: SignedDuration,
+    },
     /// cron。
     Cron(CronTrigger),
     /// 单次。
@@ -546,6 +553,10 @@ impl Scheduler {
                 };
                 (trigger, next)
             }
+            JobSchedule::IntervalAfter { every, first_after } => (
+                Trigger::interval(every, now),
+                now.checked_add(first_after).ok(),
+            ),
             JobSchedule::Cron(cron) => {
                 let trigger = Trigger::Cron(cron);
                 let next = trigger.next_fire_time(None, now);

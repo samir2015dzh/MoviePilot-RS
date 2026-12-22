@@ -1,0 +1,160 @@
+//! 本地 `CookieCloud` 服务的数据部分（Python `app/api/servcookie.py`）。
+//!
+//! 每个用户 KEY 一个 `{uuid}.json`，内容为 `{"encrypted": "…"}`。KEY 只允许字母与数字，不能构成别的路径。
+
+use std::io::Read as _;
+use std::path::{Path, PathBuf};
+
+use serde_json::{Map, Value, json};
+
+use crate::crypto::{crypt_key, decrypt_json, parse_json};
+
+/// 密文的字符数上限（Python `max_length=1024 * 1024 * 50`）。
+pub const MAX_ENCRYPTED_CHARS: usize = 50 * 1024 * 1024;
+/// 请求体上限，压缩前后都适用。Python 没有这一限制；密文上限之外留出 JSON 其余部分的余量，防止压缩炸弹。
+pub const MAX_BODY_BYTES: usize = 64 * 1024 * 1024;
+/// 用户 KEY 的最小长度。
+pub const MIN_UUID_CHARS: usize = 5;
+
+/// 用户 KEY 是否只含 ASCII 字母与数字（Python `^[a-zA-Z0-9]+$`）。
+#[must_use]
+pub fn is_plain_uuid(uuid: &str) -> bool {
+    !uuid.is_empty() && uuid.bytes().all(|b| b.is_ascii_alphanumeric())
+}
+
+fn data_file(dir: &Path, uuid: &str) -> std::io::Result<PathBuf> {
+    if is_plain_uuid(uuid) {
+        Ok(dir.join(format!("{uuid}.json")))
+    } else {
+        Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "用户 KEY 只能包含字母与数字",
+        ))
+    }
+}
+
+/// 保存密文并回读核对，返回内容是否一致。
+///
+/// # Errors
+///
+/// KEY 不合法或文件读写失败。
+pub async fn save(dir: &Path, uuid: &str, encrypted: &str) -> std::io::Result<bool> {
+    let path = data_file(dir, uuid)?;
+    let content = mp_core::pyjson::dumps_default(&json!({"encrypted": encrypted}));
+    tokio::fs::write(&path, &content).await?;
+    Ok(tokio::fs::read(&path).await? == content.as_bytes())
+}
+
+/// 读取密文；没有保存过时为 `None`。
+///
+/// # Errors
+///
+/// KEY 不合法、文件读取失败或内容不是密文载荷。
+pub async fn load(dir: &Path, uuid: &str) -> Result<Option<String>, String> {
+    let path = data_file(dir, uuid).map_err(|e| e.to_string())?;
+    // 与 Python `Path.exists()` 相同，名称过长等无法访问的路径视为不存在。
+    if tokio::fs::metadata(&path).await.is_err() {
+        return Ok(None);
+    }
+    let content = tokio::fs::read(&path).await.map_err(|e| e.to_string())?;
+    match parse_json(String::from_utf8_lossy(&content).as_bytes())? {
+        Value::Object(mut map) => match map.shift_remove("encrypted") {
+            Some(Value::String(encrypted)) => Ok(Some(encrypted)),
+            _ => Err("CookieCloud 数据文件缺少密文".to_owned()),
+        },
+        _ => Err("CookieCloud 数据文件不是 JSON 对象".to_owned()),
+    }
+}
+
+/// 用密码解密载荷；密文为空、密码错误或内容没有 `cookie_data` 时为 `None`。
+///
+/// 返回对象的 `cookie_data` 在最前（Python 响应模型先输出声明字段，再输出其余字段）。
+#[must_use]
+pub fn decrypt_payload(uuid: &str, password: &str, encrypted: &str) -> Option<Value> {
+    if encrypted.is_empty() {
+        return None;
+    }
+    match decrypt_json(encrypted, &crypt_key(uuid, password)) {
+        Ok(Value::Object(mut map)) => {
+            let cookie_data = map.shift_remove("cookie_data")?;
+            let mut out = Map::new();
+            out.insert("cookie_data".to_owned(), cookie_data);
+            out.extend(map);
+            Some(Value::Object(out))
+        }
+        Ok(_) => None,
+        Err(error) => {
+            tracing::error!("解密Cookie数据失败：{error}");
+            None
+        }
+    }
+}
+
+/// gzip 解压失败。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum GunzipError {
+    /// 不是有效的 gzip 数据
+    Invalid,
+    /// 解压后超过上限
+    TooLarge,
+}
+
+/// 解压 gzip 请求体（可由多段组成），解压后不超过 `limit` 字节。
+///
+/// # Errors
+///
+/// 数据无效或超过上限。
+pub fn gunzip(body: &[u8], limit: usize) -> Result<Vec<u8>, GunzipError> {
+    // Python `gzip.decompress(b"")` 得到空内容。
+    if body.is_empty() {
+        return Ok(Vec::new());
+    }
+    let mut out = Vec::new();
+    let cap = u64::try_from(limit).unwrap_or(u64::MAX).saturating_add(1);
+    flate2::read::MultiGzDecoder::new(body)
+        .take(cap)
+        .read_to_end(&mut out)
+        .map_err(|_| GunzipError::Invalid)?;
+    if out.len() > limit {
+        return Err(GunzipError::TooLarge);
+    }
+    Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use std::io::Write as _;
+
+    use super::*;
+
+    fn gzip(data: &[u8]) -> Vec<u8> {
+        let mut encoder = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::fast());
+        encoder.write_all(data).unwrap();
+        encoder.finish().unwrap()
+    }
+
+    #[test]
+    fn gunzip_is_bounded() {
+        let mut two = gzip(b"ab");
+        two.extend(gzip(b"cd"));
+        assert_eq!(gunzip(&two, 4).unwrap(), b"abcd");
+        assert_eq!(gunzip(&two, 3), Err(GunzipError::TooLarge));
+        assert_eq!(
+            gunzip(&gzip(&vec![0; 1 << 20]), 1000),
+            Err(GunzipError::TooLarge)
+        );
+        assert_eq!(gunzip(b"plain", 100), Err(GunzipError::Invalid));
+        assert_eq!(gunzip(&gzip(b"abc")[..10], 100), Err(GunzipError::Invalid));
+        assert_eq!(gunzip(b"", 100).unwrap(), b"");
+    }
+
+    #[tokio::test]
+    async fn uuid_cannot_escape_the_directory() {
+        let dir = std::env::temp_dir();
+        for uuid in ["../abcde", "a/b", "", "abc.d", "用户标识符", "abcde\n"] {
+            assert!(save(&dir, uuid, "x").await.is_err(), "{uuid}");
+            assert!(load(&dir, uuid).await.is_err(), "{uuid}");
+        }
+        assert_eq!(load(&dir, &"a".repeat(5000)).await, Ok(None));
+    }
+}

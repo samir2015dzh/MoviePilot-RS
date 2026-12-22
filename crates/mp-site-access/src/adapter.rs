@@ -1,7 +1,7 @@
 //! 专站爬虫注册表（Python `SPIDER_PARSER_CLASSES` 与各域名、协议绑定表）。
 //!
 //! 每个专站爬虫实现 [`SiteAdapter`]，用资源包声明的解析器名称登记到 [`AdapterRegistry`]。默认登记 `HDWing`
-//! 与 [`spider`] 中的 API 型爬虫；[`PARSER_NAMES`] 里其余名称由 #65 登记。未登记时：搜索明确失败，连接测试返回“站点适配器未提供连接
+//! 与 [`spider`] 中的 API 型爬虫，覆盖 [`PARSER_NAMES`] 的全部名称。未登记时：搜索明确失败，连接测试返回“站点适配器未提供连接
 //! 检测能力”，换票返回“站点换票响应解析器不可用”。
 
 use std::collections::HashMap;
@@ -232,6 +232,12 @@ impl Default for AdapterRegistry {
             .with("HDDolby", Arc::new(spider::hddolby::HdDolby))
             .with("Milkie", Arc::new(spider::milkie::Milkie))
             .with("mTorrent", Arc::new(spider::mtorrent::MTorrent))
+            .with("TNodeSpider", Arc::new(spider::tnode::TNode::default()))
+            .with("TorrentLeech", Arc::new(spider::torrentleech::TorrentLeech))
+            .with("RousiPro", Arc::new(spider::rousi::Rousi))
+            .with("SunnyPT", Arc::new(spider::sunnypt::SunnyPt::default()))
+            .with("Yema", Arc::new(spider::yema::Yema))
+            .with("Piggo", Arc::new(spider::piggo::Piggo::default()))
     }
 }
 

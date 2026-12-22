@@ -1,0 +1,3688 @@
+{
+ "meta": {
+  "generator": "scripts/export_site_api_contract.py",
+  "git": {
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {
+   "pydantic": "2.13.4",
+   "fastapi": "0.141.1",
+   "sqlalchemy": "2.0.52"
+  },
+  "hostname": "contract-host",
+  "items": 26
+ },
+ "scenarios": [
+  {
+   "kind": "search",
+   "name": "browse",
+   "site": {
+    "id": 1,
+    "name": "TL 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TorrentLeech",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 8,
+       "cat": "Movies"
+      },
+      {
+       "id": "9"
+      },
+      {
+       "cat": "x"
+      },
+      {
+       "id": null
+      },
+      "7"
+     ],
+     "tv": [
+      {
+       "id": 26
+      }
+     ]
+    }
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"torrentList\": [{\"fid\": \"11\", \"filename\": \"Movie One.torrent\", \"name\": \"Movie.One.2026.1080p\", \"categoryID\": 8, \"addedTimestamp\": \"2026-01-01 00:00:00\", \"size\": 2147483648, \"seeders\": 5, \"leechers\": 2, \"completed\": 9, \"download_multiplier\": 0, \"imdbID\": \"tt7654321\"}, {\"fid\": 12, \"filename\": \"Movie One.torrent\", \"name\": \"Movie.One.2026.1080p\", \"categoryID\": \"26\", \"addedTimestamp\": \"1767225600\", \"size\": 2147483648, \"seeders\": 5, \"leechers\": 2, \"completed\": 9, \"download_multiplier\": 1, \"imdbID\": \"\"}, {\"fid\": 13, \"filename\": \"Movie One.torrent\", \"name\": \"Movie.One.2026.1080p\", \"categoryID\": 99, \"addedTimestamp\": 1767225600, \"size\": 2147483648, \"seeders\": 5, \"leechers\": 2, \"completed\": 9, \"download_multiplier\": 0.5, \"imdbID\": null}, {}]}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": null,
+       "media_source": "imdb",
+       "media_id": "tt7654321",
+       "enclosure": "https://pt.example.org/download/11/Movie One.torrent",
+       "page_url": "https://pt.example.org/torrent/11",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 00:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download/12/Movie One.torrent",
+       "page_url": "https://pt.example.org/torrent/12",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download/13/Movie One.torrent",
+       "page_url": "https://pt.example.org/torrent/13",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "50%"
+      },
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": null,
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download/None/None",
+       "page_url": "https://pt.example.org/torrent/None",
+       "size": null,
+       "seeders": null,
+       "peers": null,
+       "grabs": null,
+       "pubdate": null,
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": null,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "未知"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 4,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/torrents/browse/list/page/1",
+     "params": [],
+     "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "browse_page",
+   "site": {
+    "id": 1,
+    "name": "TL 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TorrentLeech",
+    "cookie": "uid=1; pass=x",
+    "ua": null,
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 8,
+       "cat": "Movies"
+      },
+      {
+       "id": "9"
+      },
+      {
+       "cat": "x"
+      },
+      {
+       "id": null
+      },
+      "7"
+     ],
+     "tv": [
+      {
+       "id": 26
+      }
+     ]
+    }
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"torrentList\": [{\"fid\": \"11\", \"filename\": \"Movie One.torrent\", \"name\": \"Movie.One.2026.1080p\", \"categoryID\": 8, \"addedTimestamp\": \"2026-01-01 00:00:00\", \"size\": 2147483648, \"seeders\": 5, \"leechers\": 2, \"completed\": 9, \"download_multiplier\": 0, \"imdbID\": \"tt7654321\"}, {\"fid\": 12, \"filename\": \"Movie One.torrent\", \"name\": \"Movie.One.2026.1080p\", \"categoryID\": \"26\", \"addedTimestamp\": \"1767225600\", \"size\": 2147483648, \"seeders\": 5, \"leechers\": 2, \"completed\": 9, \"download_multiplier\": 1, \"imdbID\": \"\"}, {\"fid\": 13, \"filename\": \"Movie One.torrent\", \"name\": \"Movie.One.2026.1080p\", \"categoryID\": 99, \"addedTimestamp\": 1767225600, \"size\": 2147483648, \"seeders\": 5, \"leechers\": 2, \"completed\": 9, \"download_multiplier\": 0.5, \"imdbID\": null}, {}]}"
+    }
+   ],
+   "calls": [
+    {
+     "page": 3
+    }
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "Contract-Site-UA/1.0",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": null,
+       "media_source": "imdb",
+       "media_id": "tt7654321",
+       "enclosure": "https://pt.example.org/download/11/Movie One.torrent",
+       "page_url": "https://pt.example.org/torrent/11",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 00:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "Contract-Site-UA/1.0",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download/12/Movie One.torrent",
+       "page_url": "https://pt.example.org/torrent/12",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "Contract-Site-UA/1.0",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download/13/Movie One.torrent",
+       "page_url": "https://pt.example.org/torrent/13",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "50%"
+      },
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "Contract-Site-UA/1.0",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": null,
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download/None/None",
+       "page_url": "https://pt.example.org/torrent/None",
+       "size": null,
+       "seeders": null,
+       "peers": null,
+       "grabs": null,
+       "pubdate": null,
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": null,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "未知"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 4,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/torrents/browse/list/page/4",
+     "params": [],
+     "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "Contract-Site-UA/1.0"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "browse_typed",
+   "site": {
+    "id": 1,
+    "name": "TL 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TorrentLeech",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 8,
+       "cat": "Movies"
+      },
+      {
+       "id": "9"
+      },
+      {
+       "cat": "x"
+      },
+      {
+       "id": null
+      },
+      "7"
+     ],
+     "tv": [
+      {
+       "id": 26
+      }
+     ]
+    }
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"torrentList\": [{\"fid\": \"11\", \"filename\": \"Movie One.torrent\", \"name\": \"Movie.One.2026.1080p\", \"categoryID\": 8, \"addedTimestamp\": \"2026-01-01 00:00:00\", \"size\": 2147483648, \"seeders\": 5, \"leechers\": 2, \"completed\": 9, \"download_multiplier\": 0, \"imdbID\": \"tt7654321\"}, {\"fid\": 12, \"filename\": \"Movie One.torrent\", \"name\": \"Movie.One.2026.1080p\", \"categoryID\": \"26\", \"addedTimestamp\": \"1767225600\", \"size\": 2147483648, \"seeders\": 5, \"leechers\": 2, \"completed\": 9, \"download_multiplier\": 1, \"imdbID\": \"\"}, {\"fid\": 13, \"filename\": \"Movie One.torrent\", \"name\": \"Movie.One.2026.1080p\", \"categoryID\": 99, \"addedTimestamp\": 1767225600, \"size\": 2147483648, \"seeders\": 5, \"leechers\": 2, \"completed\": 9, \"download_multiplier\": 0.5, \"imdbID\": null}, {}]}"
+    }
+   ],
+   "calls": [
+    {
+     "mtype": "movie"
+    }
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": null,
+       "media_source": "imdb",
+       "media_id": "tt7654321",
+       "enclosure": "https://pt.example.org/download/11/Movie One.torrent",
+       "page_url": "https://pt.example.org/torrent/11",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 00:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download/12/Movie One.torrent",
+       "page_url": "https://pt.example.org/torrent/12",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download/13/Movie One.torrent",
+       "page_url": "https://pt.example.org/torrent/13",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "50%"
+      },
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": null,
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download/None/None",
+       "page_url": "https://pt.example.org/torrent/None",
+       "size": null,
+       "seeders": null,
+       "peers": null,
+       "grabs": null,
+       "pubdate": null,
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": null,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "未知"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 4,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/torrents/browse/list/page/1",
+     "params": [],
+     "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "keyword",
+   "site": {
+    "id": 1,
+    "name": "TL 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TorrentLeech",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 8,
+       "cat": "Movies"
+      },
+      {
+       "id": "9"
+      },
+      {
+       "cat": "x"
+      },
+      {
+       "id": null
+      },
+      "7"
+     ],
+     "tv": [
+      {
+       "id": 26
+      }
+     ]
+    }
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"torrentList\": [{\"fid\": \"11\", \"filename\": \"Movie One.torrent\", \"name\": \"Movie.One.2026.1080p\", \"categoryID\": 8, \"addedTimestamp\": \"2026-01-01 00:00:00\", \"size\": 2147483648, \"seeders\": 5, \"leechers\": 2, \"completed\": 9, \"download_multiplier\": 0, \"imdbID\": \"tt7654321\"}, {\"fid\": 12, \"filename\": \"Movie One.torrent\", \"name\": \"Movie.One.2026.1080p\", \"categoryID\": \"26\", \"addedTimestamp\": \"1767225600\", \"size\": 2147483648, \"seeders\": 5, \"leechers\": 2, \"completed\": 9, \"download_multiplier\": 1, \"imdbID\": \"\"}, {\"fid\": 13, \"filename\": \"Movie One.torrent\", \"name\": \"Movie.One.2026.1080p\", \"categoryID\": 99, \"addedTimestamp\": 1767225600, \"size\": 2147483648, \"seeders\": 5, \"leechers\": 2, \"completed\": 9, \"download_multiplier\": 0.5, \"imdbID\": null}, {}]}"
+    }
+   ],
+   "calls": [
+    {
+     "keyword": "Movie One/2 & x",
+     "page": 2
+    }
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": null,
+       "media_source": "imdb",
+       "media_id": "tt7654321",
+       "enclosure": "https://pt.example.org/download/11/Movie One.torrent",
+       "page_url": "https://pt.example.org/torrent/11",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 00:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download/12/Movie One.torrent",
+       "page_url": "https://pt.example.org/torrent/12",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download/13/Movie One.torrent",
+       "page_url": "https://pt.example.org/torrent/13",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "50%"
+      },
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": null,
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download/None/None",
+       "page_url": "https://pt.example.org/torrent/None",
+       "size": null,
+       "seeders": null,
+       "peers": null,
+       "grabs": null,
+       "pubdate": null,
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": null,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "未知"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 4,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/torrents/browse/list/query/Movie%20One%202%20x",
+     "params": [],
+     "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "keyword_movie",
+   "site": {
+    "id": 1,
+    "name": "TL 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TorrentLeech",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 8,
+       "cat": "Movies"
+      },
+      {
+       "id": "9"
+      },
+      {
+       "cat": "x"
+      },
+      {
+       "id": null
+      },
+      "7"
+     ],
+     "tv": [
+      {
+       "id": 26
+      }
+     ]
+    }
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"torrentList\": [{\"fid\": \"11\", \"filename\": \"Movie One.torrent\", \"name\": \"Movie.One.2026.1080p\", \"categoryID\": 8, \"addedTimestamp\": \"2026-01-01 00:00:00\", \"size\": 2147483648, \"seeders\": 5, \"leechers\": 2, \"completed\": 9, \"download_multiplier\": 0, \"imdbID\": \"tt7654321\"}, {\"fid\": 12, \"filename\": \"Movie One.torrent\", \"name\": \"Movie.One.2026.1080p\", \"categoryID\": \"26\", \"addedTimestamp\": \"1767225600\", \"size\": 2147483648, \"seeders\": 5, \"leechers\": 2, \"completed\": 9, \"download_multiplier\": 1, \"imdbID\": \"\"}, {\"fid\": 13, \"filename\": \"Movie One.torrent\", \"name\": \"Movie.One.2026.1080p\", \"categoryID\": 99, \"addedTimestamp\": 1767225600, \"size\": 2147483648, \"seeders\": 5, \"leechers\": 2, \"completed\": 9, \"download_multiplier\": 0.5, \"imdbID\": null}, {}]}"
+    }
+   ],
+   "calls": [
+    {
+     "keyword": "Movie One",
+     "mtype": "movie",
+     "cat": "1"
+    }
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": null,
+       "media_source": "imdb",
+       "media_id": "tt7654321",
+       "enclosure": "https://pt.example.org/download/11/Movie One.torrent",
+       "page_url": "https://pt.example.org/torrent/11",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 00:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download/12/Movie One.torrent",
+       "page_url": "https://pt.example.org/torrent/12",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download/13/Movie One.torrent",
+       "page_url": "https://pt.example.org/torrent/13",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "50%"
+      },
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": null,
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download/None/None",
+       "page_url": "https://pt.example.org/torrent/None",
+       "size": null,
+       "seeders": null,
+       "peers": null,
+       "grabs": null,
+       "pubdate": null,
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": null,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "未知"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 4,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/torrents/browse/list/categories/8,9/exact/1/query/Movie%20One",
+     "params": [],
+     "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "keyword_tv",
+   "site": {
+    "id": 1,
+    "name": "TL 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TorrentLeech",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 8,
+       "cat": "Movies"
+      },
+      {
+       "id": "9"
+      },
+      {
+       "cat": "x"
+      },
+      {
+       "id": null
+      },
+      "7"
+     ],
+     "tv": [
+      {
+       "id": 26
+      }
+     ]
+    }
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"torrentList\": [{\"fid\": \"11\", \"filename\": \"Movie One.torrent\", \"name\": \"Movie.One.2026.1080p\", \"categoryID\": 8, \"addedTimestamp\": \"2026-01-01 00:00:00\", \"size\": 2147483648, \"seeders\": 5, \"leechers\": 2, \"completed\": 9, \"download_multiplier\": 0, \"imdbID\": \"tt7654321\"}, {\"fid\": 12, \"filename\": \"Movie One.torrent\", \"name\": \"Movie.One.2026.1080p\", \"categoryID\": \"26\", \"addedTimestamp\": \"1767225600\", \"size\": 2147483648, \"seeders\": 5, \"leechers\": 2, \"completed\": 9, \"download_multiplier\": 1, \"imdbID\": \"\"}, {\"fid\": 13, \"filename\": \"Movie One.torrent\", \"name\": \"Movie.One.2026.1080p\", \"categoryID\": 99, \"addedTimestamp\": 1767225600, \"size\": 2147483648, \"seeders\": 5, \"leechers\": 2, \"completed\": 9, \"download_multiplier\": 0.5, \"imdbID\": null}, {}]}"
+    }
+   ],
+   "calls": [
+    {
+     "keyword": "Show",
+     "mtype": "tv"
+    }
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": null,
+       "media_source": "imdb",
+       "media_id": "tt7654321",
+       "enclosure": "https://pt.example.org/download/11/Movie One.torrent",
+       "page_url": "https://pt.example.org/torrent/11",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 00:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download/12/Movie One.torrent",
+       "page_url": "https://pt.example.org/torrent/12",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电视剧",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download/13/Movie One.torrent",
+       "page_url": "https://pt.example.org/torrent/13",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "50%"
+      },
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": null,
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download/None/None",
+       "page_url": "https://pt.example.org/torrent/None",
+       "size": null,
+       "seeders": null,
+       "peers": null,
+       "grabs": null,
+       "pubdate": null,
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": null,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "未知"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 4,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/torrents/browse/list/categories/26/exact/1/query/Show",
+     "params": [],
+     "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "keyword_no_category",
+   "site": {
+    "id": 1,
+    "name": "TL 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TorrentLeech",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": null
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"torrentList\": [{\"fid\": \"11\", \"filename\": \"Movie One.torrent\", \"name\": \"Movie.One.2026.1080p\", \"categoryID\": 8, \"addedTimestamp\": \"2026-01-01 00:00:00\", \"size\": 2147483648, \"seeders\": 5, \"leechers\": 2, \"completed\": 9, \"download_multiplier\": 0, \"imdbID\": \"tt7654321\"}, {\"fid\": 12, \"filename\": \"Movie One.torrent\", \"name\": \"Movie.One.2026.1080p\", \"categoryID\": \"26\", \"addedTimestamp\": \"1767225600\", \"size\": 2147483648, \"seeders\": 5, \"leechers\": 2, \"completed\": 9, \"download_multiplier\": 1, \"imdbID\": \"\"}, {\"fid\": 13, \"filename\": \"Movie One.torrent\", \"name\": \"Movie.One.2026.1080p\", \"categoryID\": 99, \"addedTimestamp\": 1767225600, \"size\": 2147483648, \"seeders\": 5, \"leechers\": 2, \"completed\": 9, \"download_multiplier\": 0.5, \"imdbID\": null}, {}]}"
+    }
+   ],
+   "calls": [
+    {
+     "keyword": "Show",
+     "mtype": "tv"
+    }
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": null,
+       "media_source": "imdb",
+       "media_id": "tt7654321",
+       "enclosure": "https://pt.example.org/download/11/Movie One.torrent",
+       "page_url": "https://pt.example.org/torrent/11",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 00:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download/12/Movie One.torrent",
+       "page_url": "https://pt.example.org/torrent/12",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download/13/Movie One.torrent",
+       "page_url": "https://pt.example.org/torrent/13",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "50%"
+      },
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": null,
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download/None/None",
+       "page_url": "https://pt.example.org/torrent/None",
+       "size": null,
+       "seeders": null,
+       "peers": null,
+       "grabs": null,
+       "pubdate": null,
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": null,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "未知"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 4,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/torrents/browse/list/query/Show",
+     "params": [],
+     "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "keyword_empty_category",
+   "site": {
+    "id": 1,
+    "name": "TL 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TorrentLeech",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": []
+    }
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"torrentList\": [{\"fid\": \"11\", \"filename\": \"Movie One.torrent\", \"name\": \"Movie.One.2026.1080p\", \"categoryID\": 8, \"addedTimestamp\": \"2026-01-01 00:00:00\", \"size\": 2147483648, \"seeders\": 5, \"leechers\": 2, \"completed\": 9, \"download_multiplier\": 0, \"imdbID\": \"tt7654321\"}, {\"fid\": 12, \"filename\": \"Movie One.torrent\", \"name\": \"Movie.One.2026.1080p\", \"categoryID\": \"26\", \"addedTimestamp\": \"1767225600\", \"size\": 2147483648, \"seeders\": 5, \"leechers\": 2, \"completed\": 9, \"download_multiplier\": 1, \"imdbID\": \"\"}, {\"fid\": 13, \"filename\": \"Movie One.torrent\", \"name\": \"Movie.One.2026.1080p\", \"categoryID\": 99, \"addedTimestamp\": 1767225600, \"size\": 2147483648, \"seeders\": 5, \"leechers\": 2, \"completed\": 9, \"download_multiplier\": 0.5, \"imdbID\": null}, {}]}"
+    }
+   ],
+   "calls": [
+    {
+     "keyword": "Show",
+     "mtype": "movie"
+    }
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": null,
+       "media_source": "imdb",
+       "media_id": "tt7654321",
+       "enclosure": "https://pt.example.org/download/11/Movie One.torrent",
+       "page_url": "https://pt.example.org/torrent/11",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 00:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download/12/Movie One.torrent",
+       "page_url": "https://pt.example.org/torrent/12",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download/13/Movie One.torrent",
+       "page_url": "https://pt.example.org/torrent/13",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "50%"
+      },
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": null,
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download/None/None",
+       "page_url": "https://pt.example.org/torrent/None",
+       "size": null,
+       "seeders": null,
+       "peers": null,
+       "grabs": null,
+       "pubdate": null,
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": null,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "未知"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 4,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/torrents/browse/list/query/Show",
+     "params": [],
+     "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "keyword_accent",
+   "site": {
+    "id": 1,
+    "name": "TL 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TorrentLeech",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 8,
+       "cat": "Movies"
+      },
+      {
+       "id": "9"
+      },
+      {
+       "cat": "x"
+      },
+      {
+       "id": null
+      },
+      "7"
+     ],
+     "tv": [
+      {
+       "id": 26
+      }
+     ]
+    }
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"torrentList\": [{\"fid\": \"11\", \"filename\": \"Movie One.torrent\", \"name\": \"Movie.One.2026.1080p\", \"categoryID\": 8, \"addedTimestamp\": \"2026-01-01 00:00:00\", \"size\": 2147483648, \"seeders\": 5, \"leechers\": 2, \"completed\": 9, \"download_multiplier\": 0, \"imdbID\": \"tt7654321\"}, {\"fid\": 12, \"filename\": \"Movie One.torrent\", \"name\": \"Movie.One.2026.1080p\", \"categoryID\": \"26\", \"addedTimestamp\": \"1767225600\", \"size\": 2147483648, \"seeders\": 5, \"leechers\": 2, \"completed\": 9, \"download_multiplier\": 1, \"imdbID\": \"\"}, {\"fid\": 13, \"filename\": \"Movie One.torrent\", \"name\": \"Movie.One.2026.1080p\", \"categoryID\": 99, \"addedTimestamp\": 1767225600, \"size\": 2147483648, \"seeders\": 5, \"leechers\": 2, \"completed\": 9, \"download_multiplier\": 0.5, \"imdbID\": null}, {}]}"
+    }
+   ],
+   "calls": [
+    {
+     "keyword": "Amélie"
+    }
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": null,
+       "media_source": "imdb",
+       "media_id": "tt7654321",
+       "enclosure": "https://pt.example.org/download/11/Movie One.torrent",
+       "page_url": "https://pt.example.org/torrent/11",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 00:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download/12/Movie One.torrent",
+       "page_url": "https://pt.example.org/torrent/12",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download/13/Movie One.torrent",
+       "page_url": "https://pt.example.org/torrent/13",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "50%"
+      },
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": null,
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download/None/None",
+       "page_url": "https://pt.example.org/torrent/None",
+       "size": null,
+       "seeders": null,
+       "peers": null,
+       "grabs": null,
+       "pubdate": null,
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": null,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "未知"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 4,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/torrents/browse/list/query/Am%C3%A9lie",
+     "params": [],
+     "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "chinese",
+   "site": {
+    "id": 1,
+    "name": "TL 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TorrentLeech",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 8,
+       "cat": "Movies"
+      },
+      {
+       "id": "9"
+      },
+      {
+       "cat": "x"
+      },
+      {
+       "id": null
+      },
+      "7"
+     ],
+     "tv": [
+      {
+       "id": 26
+      }
+     ]
+    }
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"torrentList\": [{\"fid\": \"11\", \"filename\": \"Movie One.torrent\", \"name\": \"Movie.One.2026.1080p\", \"categoryID\": 8, \"addedTimestamp\": \"2026-01-01 00:00:00\", \"size\": 2147483648, \"seeders\": 5, \"leechers\": 2, \"completed\": 9, \"download_multiplier\": 0, \"imdbID\": \"tt7654321\"}, {\"fid\": 12, \"filename\": \"Movie One.torrent\", \"name\": \"Movie.One.2026.1080p\", \"categoryID\": \"26\", \"addedTimestamp\": \"1767225600\", \"size\": 2147483648, \"seeders\": 5, \"leechers\": 2, \"completed\": 9, \"download_multiplier\": 1, \"imdbID\": \"\"}, {\"fid\": 13, \"filename\": \"Movie One.torrent\", \"name\": \"Movie.One.2026.1080p\", \"categoryID\": 99, \"addedTimestamp\": 1767225600, \"size\": 2147483648, \"seeders\": 5, \"leechers\": 2, \"completed\": 9, \"download_multiplier\": 0.5, \"imdbID\": null}, {}]}"
+    }
+   ],
+   "calls": [
+    {
+     "keyword": "流浪地球"
+    }
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "timeout_without_proxy",
+   "site": {
+    "id": 1,
+    "name": "TL 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TorrentLeech",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 8,
+       "cat": "Movies"
+      },
+      {
+       "id": "9"
+      },
+      {
+       "cat": "x"
+      },
+      {
+       "id": null
+      },
+      "7"
+     ],
+     "tv": [
+      {
+       "id": 26
+      }
+     ]
+    },
+    "timeout": 40
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"torrentList\": [{\"fid\": \"11\", \"filename\": \"Movie One.torrent\", \"name\": \"Movie.One.2026.1080p\", \"categoryID\": 8, \"addedTimestamp\": \"2026-01-01 00:00:00\", \"size\": 2147483648, \"seeders\": 5, \"leechers\": 2, \"completed\": 9, \"download_multiplier\": 0, \"imdbID\": \"tt7654321\"}, {\"fid\": 12, \"filename\": \"Movie One.torrent\", \"name\": \"Movie.One.2026.1080p\", \"categoryID\": \"26\", \"addedTimestamp\": \"1767225600\", \"size\": 2147483648, \"seeders\": 5, \"leechers\": 2, \"completed\": 9, \"download_multiplier\": 1, \"imdbID\": \"\"}, {\"fid\": 13, \"filename\": \"Movie One.torrent\", \"name\": \"Movie.One.2026.1080p\", \"categoryID\": 99, \"addedTimestamp\": 1767225600, \"size\": 2147483648, \"seeders\": 5, \"leechers\": 2, \"completed\": 9, \"download_multiplier\": 0.5, \"imdbID\": null}, {}]}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": null,
+       "media_source": "imdb",
+       "media_id": "tt7654321",
+       "enclosure": "https://pt.example.org/download/11/Movie One.torrent",
+       "page_url": "https://pt.example.org/torrent/11",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 00:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download/12/Movie One.torrent",
+       "page_url": "https://pt.example.org/torrent/12",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download/13/Movie One.torrent",
+       "page_url": "https://pt.example.org/torrent/13",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "50%"
+      },
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": null,
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download/None/None",
+       "page_url": "https://pt.example.org/torrent/None",
+       "size": null,
+       "seeders": null,
+       "peers": null,
+       "grabs": null,
+       "pubdate": null,
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": null,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "未知"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 4,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/torrents/browse/list/page/1",
+     "params": [],
+     "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "timeout_with_proxy",
+   "site": {
+    "id": 1,
+    "name": "TL 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TorrentLeech",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 1,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 8,
+       "cat": "Movies"
+      },
+      {
+       "id": "9"
+      },
+      {
+       "cat": "x"
+      },
+      {
+       "id": null
+      },
+      "7"
+     ],
+     "tv": [
+      {
+       "id": 26
+      }
+     ]
+    },
+    "timeout": 40
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"torrentList\": [{\"fid\": \"11\", \"filename\": \"Movie One.torrent\", \"name\": \"Movie.One.2026.1080p\", \"categoryID\": 8, \"addedTimestamp\": \"2026-01-01 00:00:00\", \"size\": 2147483648, \"seeders\": 5, \"leechers\": 2, \"completed\": 9, \"download_multiplier\": 0, \"imdbID\": \"tt7654321\"}, {\"fid\": 12, \"filename\": \"Movie One.torrent\", \"name\": \"Movie.One.2026.1080p\", \"categoryID\": \"26\", \"addedTimestamp\": \"1767225600\", \"size\": 2147483648, \"seeders\": 5, \"leechers\": 2, \"completed\": 9, \"download_multiplier\": 1, \"imdbID\": \"\"}, {\"fid\": 13, \"filename\": \"Movie One.torrent\", \"name\": \"Movie.One.2026.1080p\", \"categoryID\": 99, \"addedTimestamp\": 1767225600, \"size\": 2147483648, \"seeders\": 5, \"leechers\": 2, \"completed\": 9, \"download_multiplier\": 0.5, \"imdbID\": null}, {}]}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": null,
+       "media_source": "imdb",
+       "media_id": "tt7654321",
+       "enclosure": "https://pt.example.org/download/11/Movie One.torrent",
+       "page_url": "https://pt.example.org/torrent/11",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 00:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download/12/Movie One.torrent",
+       "page_url": "https://pt.example.org/torrent/12",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download/13/Movie One.torrent",
+       "page_url": "https://pt.example.org/torrent/13",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "50%"
+      },
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": null,
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download/None/None",
+       "page_url": "https://pt.example.org/torrent/None",
+       "size": null,
+       "seeders": null,
+       "peers": null,
+       "grabs": null,
+       "pubdate": null,
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": null,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "未知"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 4,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/torrents/browse/list/page/1",
+     "params": [],
+     "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": "http://proxy.test:3128",
+     "timeout": 40,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "proxy_default_timeout",
+   "site": {
+    "id": 1,
+    "name": "TL 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TorrentLeech",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 1,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 8,
+       "cat": "Movies"
+      },
+      {
+       "id": "9"
+      },
+      {
+       "cat": "x"
+      },
+      {
+       "id": null
+      },
+      "7"
+     ],
+     "tv": [
+      {
+       "id": 26
+      }
+     ]
+    }
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"torrentList\": [{\"fid\": \"11\", \"filename\": \"Movie One.torrent\", \"name\": \"Movie.One.2026.1080p\", \"categoryID\": 8, \"addedTimestamp\": \"2026-01-01 00:00:00\", \"size\": 2147483648, \"seeders\": 5, \"leechers\": 2, \"completed\": 9, \"download_multiplier\": 0, \"imdbID\": \"tt7654321\"}, {\"fid\": 12, \"filename\": \"Movie One.torrent\", \"name\": \"Movie.One.2026.1080p\", \"categoryID\": \"26\", \"addedTimestamp\": \"1767225600\", \"size\": 2147483648, \"seeders\": 5, \"leechers\": 2, \"completed\": 9, \"download_multiplier\": 1, \"imdbID\": \"\"}, {\"fid\": 13, \"filename\": \"Movie One.torrent\", \"name\": \"Movie.One.2026.1080p\", \"categoryID\": 99, \"addedTimestamp\": 1767225600, \"size\": 2147483648, \"seeders\": 5, \"leechers\": 2, \"completed\": 9, \"download_multiplier\": 0.5, \"imdbID\": null}, {}]}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": null,
+       "media_source": "imdb",
+       "media_id": "tt7654321",
+       "enclosure": "https://pt.example.org/download/11/Movie One.torrent",
+       "page_url": "https://pt.example.org/torrent/11",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 00:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download/12/Movie One.torrent",
+       "page_url": "https://pt.example.org/torrent/12",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download/13/Movie One.torrent",
+       "page_url": "https://pt.example.org/torrent/13",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "50%"
+      },
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": null,
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download/None/None",
+       "page_url": "https://pt.example.org/torrent/None",
+       "size": null,
+       "seeders": null,
+       "peers": null,
+       "grabs": null,
+       "pubdate": null,
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": null,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "未知"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 4,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/torrents/browse/list/page/1",
+     "params": [],
+     "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": "http://proxy.test:3128",
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "no_cookie",
+   "site": {
+    "id": 1,
+    "name": "TL 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TorrentLeech",
+    "cookie": null,
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 8,
+       "cat": "Movies"
+      },
+      {
+       "id": "9"
+      },
+      {
+       "cat": "x"
+      },
+      {
+       "id": null
+      },
+      "7"
+     ],
+     "tv": [
+      {
+       "id": 26
+      }
+     ]
+    }
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"torrentList\": [{\"fid\": \"11\", \"filename\": \"Movie One.torrent\", \"name\": \"Movie.One.2026.1080p\", \"categoryID\": 8, \"addedTimestamp\": \"2026-01-01 00:00:00\", \"size\": 2147483648, \"seeders\": 5, \"leechers\": 2, \"completed\": 9, \"download_multiplier\": 0, \"imdbID\": \"tt7654321\"}, {\"fid\": 12, \"filename\": \"Movie One.torrent\", \"name\": \"Movie.One.2026.1080p\", \"categoryID\": \"26\", \"addedTimestamp\": \"1767225600\", \"size\": 2147483648, \"seeders\": 5, \"leechers\": 2, \"completed\": 9, \"download_multiplier\": 1, \"imdbID\": \"\"}, {\"fid\": 13, \"filename\": \"Movie One.torrent\", \"name\": \"Movie.One.2026.1080p\", \"categoryID\": 99, \"addedTimestamp\": 1767225600, \"size\": 2147483648, \"seeders\": 5, \"leechers\": 2, \"completed\": 9, \"download_multiplier\": 0.5, \"imdbID\": null}, {}]}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": null,
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": null,
+       "media_source": "imdb",
+       "media_id": "tt7654321",
+       "enclosure": "https://pt.example.org/download/11/Movie One.torrent",
+       "page_url": "https://pt.example.org/torrent/11",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 00:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": null,
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download/12/Movie One.torrent",
+       "page_url": "https://pt.example.org/torrent/12",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": null,
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download/13/Movie One.torrent",
+       "page_url": "https://pt.example.org/torrent/13",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "50%"
+      },
+      {
+       "site": 1,
+       "site_name": "TL 样例",
+       "site_cookie": null,
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": null,
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/download/None/None",
+       "page_url": "https://pt.example.org/torrent/None",
+       "size": null,
+       "seeders": null,
+       "peers": null,
+       "grabs": null,
+       "pubdate": null,
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": null,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "未知"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 4,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/torrents/browse/list/page/1",
+     "params": [],
+     "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "empty",
+   "site": {
+    "id": 1,
+    "name": "TL 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TorrentLeech",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 8,
+       "cat": "Movies"
+      },
+      {
+       "id": "9"
+      },
+      {
+       "cat": "x"
+      },
+      {
+       "id": null
+      },
+      "7"
+     ],
+     "tv": [
+      {
+       "id": 26
+      }
+     ]
+    }
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"torrentList\": []}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/torrents/browse/list/page/1",
+     "params": [],
+     "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "missing_list",
+   "site": {
+    "id": 1,
+    "name": "TL 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TorrentLeech",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 8,
+       "cat": "Movies"
+      },
+      {
+       "id": "9"
+      },
+      {
+       "cat": "x"
+      },
+      {
+       "id": null
+      },
+      "7"
+     ],
+     "tv": [
+      {
+       "id": 26
+      }
+     ]
+    }
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"numFound\": 0}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/torrents/browse/list/page/1",
+     "params": [],
+     "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "null_list",
+   "site": {
+    "id": 1,
+    "name": "TL 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TorrentLeech",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 8,
+       "cat": "Movies"
+      },
+      {
+       "id": "9"
+      },
+      {
+       "cat": "x"
+      },
+      {
+       "id": null
+      },
+      "7"
+     ],
+     "tv": [
+      {
+       "id": 26
+      }
+     ]
+    }
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"torrentList\": null}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/torrents/browse/list/page/1",
+     "params": [],
+     "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "http_500",
+   "site": {
+    "id": 1,
+    "name": "TL 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TorrentLeech",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 8,
+       "cat": "Movies"
+      },
+      {
+       "id": "9"
+      },
+      {
+       "cat": "x"
+      },
+      {
+       "id": null
+      },
+      "7"
+     ],
+     "tv": [
+      {
+       "id": 26
+      }
+     ]
+    }
+   },
+   "replies": [
+    {
+     "status": 500,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/torrents/browse/list/page/1",
+     "params": [],
+     "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "no_response",
+   "site": {
+    "id": 1,
+    "name": "TL 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TorrentLeech",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 8,
+       "cat": "Movies"
+      },
+      {
+       "id": "9"
+      },
+      {
+       "cat": "x"
+      },
+      {
+       "id": null
+      },
+      "7"
+     ],
+     "tv": [
+      {
+       "id": 26
+      }
+     ]
+    }
+   },
+   "replies": [
+    {
+     "fail": true
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/torrents/browse/list/page/1",
+     "params": [],
+     "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "not_json",
+   "site": {
+    "id": 1,
+    "name": "TL 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TorrentLeech",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 8,
+       "cat": "Movies"
+      },
+      {
+       "id": "9"
+      },
+      {
+       "cat": "x"
+      },
+      {
+       "id": null
+      },
+      "7"
+     ],
+     "tv": [
+      {
+       "id": 26
+      }
+     ]
+    }
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<p>login</p>"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "<内部异常>",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/torrents/browse/list/page/1",
+     "params": [],
+     "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "list_payload",
+   "site": {
+    "id": 1,
+    "name": "TL 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TorrentLeech",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 8,
+       "cat": "Movies"
+      },
+      {
+       "id": "9"
+      },
+      {
+       "cat": "x"
+      },
+      {
+       "id": null
+      },
+      "7"
+     ],
+     "tv": [
+      {
+       "id": 26
+      }
+     ]
+    }
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "[]"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "<内部异常>",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/torrents/browse/list/page/1",
+     "params": [],
+     "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "bad_list",
+   "site": {
+    "id": 1,
+    "name": "TL 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TorrentLeech",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 8,
+       "cat": "Movies"
+      },
+      {
+       "id": "9"
+      },
+      {
+       "cat": "x"
+      },
+      {
+       "id": null
+      },
+      "7"
+     ],
+     "tv": [
+      {
+       "id": 26
+      }
+     ]
+    }
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"torrentList\": 5}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "<内部异常>",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/torrents/browse/list/page/1",
+     "params": [],
+     "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "bad_item",
+   "site": {
+    "id": 1,
+    "name": "TL 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TorrentLeech",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 8,
+       "cat": "Movies"
+      },
+      {
+       "id": "9"
+      },
+      {
+       "cat": "x"
+      },
+      {
+       "id": null
+      },
+      "7"
+     ],
+     "tv": [
+      {
+       "id": 26
+      }
+     ]
+    }
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"torrentList\": [{\"fid\": \"11\", \"filename\": \"Movie One.torrent\", \"name\": \"Movie.One.2026.1080p\", \"categoryID\": 8, \"addedTimestamp\": \"2026-01-01 00:00:00\", \"size\": 2147483648, \"seeders\": 5, \"leechers\": 2, \"completed\": 9, \"download_multiplier\": 0, \"imdbID\": \"tt7654321\"}, null]}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "<内部异常>",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/torrents/browse/list/page/1",
+     "params": [],
+     "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "user-agent": "UA/1"
+     },
+     "cookies": {
+      "uid": "1",
+      "pass": "x"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "page_size",
+   "name": "page_size",
+   "site": {
+    "id": 1,
+    "name": "TL 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TorrentLeech",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 8,
+       "cat": "Movies"
+      },
+      {
+       "id": "9"
+      },
+      {
+       "cat": "x"
+      },
+      {
+       "id": null
+      },
+      "7"
+     ],
+     "tv": [
+      {
+       "id": 26
+      }
+     ]
+    }
+   },
+   "calls": [
+    {
+     "keyword": null
+    },
+    {
+     "keyword": ""
+    },
+    {
+     "keyword": "x"
+    }
+   ],
+   "results": [
+    100,
+    100,
+    null
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "unsupported",
+   "site": {
+    "id": 1,
+    "name": "TL 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TorrentLeech",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 8,
+       "cat": "Movies"
+      },
+      {
+       "id": "9"
+      },
+      {
+       "cat": "x"
+      },
+      {
+       "id": null
+      },
+      "7"
+     ],
+     "tv": [
+      {
+       "id": 26
+      }
+     ]
+    }
+   },
+   "replies": [],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": null
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "restore",
+   "name": "restore_keeps_enclosure",
+   "site": {
+    "id": 1,
+    "name": "TL 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "TorrentLeech",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 8,
+       "cat": "Movies"
+      },
+      {
+       "id": "9"
+      },
+      {
+       "cat": "x"
+      },
+      {
+       "id": null
+      },
+      "7"
+     ],
+     "tv": [
+      {
+       "id": 26
+      }
+     ]
+    }
+   },
+   "calls": [
+    {
+     "site": 1,
+     "torrent_id": "39",
+     "enclosure": "https://pt.example.org/x"
+    }
+   ],
+   "results": [
+    {
+     "value": "https://pt.example.org/x"
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": []
+  }
+ ],
+ "site_user_agent": "Contract-Site-UA/1.0",
+ "user_agent": "MoviePilot/3.3.0 (Linux 6.18.44-fc-v3140; x86_64)",
+ "normal_user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36",
+ "proxy": "http://proxy.test:3128",
+ "timezone": "Asia/Shanghai"
+}
