@@ -63,6 +63,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: Swatinem/rust-cache@v2
+      # 浏览器仿真的登录脚本用 lxml 解析页面；版本与契约导出时的大版本一致。
+      - name: Install lxml for browser worker tests
+        run: |
+          python3 -m venv --system-site-packages "$RUNNER_TEMP/python"
+          "$RUNNER_TEMP/python/bin/pip" install --disable-pip-version-check lxml==6.1.2
+          echo "MP_SITEBRIDGE_TEST_PYTHON=$RUNNER_TEMP/python/bin/python" >> "$GITHUB_ENV"
       - run: cargo test --workspace --all-targets --locked
 
   deny:

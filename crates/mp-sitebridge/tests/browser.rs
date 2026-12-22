@@ -22,7 +22,7 @@ fn python() -> PathBuf {
     std::env::var_os("MP_SITEBRIDGE_TEST_PYTHON").map_or_else(|| "python3".into(), PathBuf::from)
 }
 
-/// 登录流程需要 lxml；测试解释器没有时跳过并注明。
+/// 登录流程需要 lxml；本机测试解释器没有时跳过并注明，CI 上必须有。
 fn have_lxml() -> bool {
     let found = std::process::Command::new(python())
         .args(["-I", "-c", "import lxml.etree"])
@@ -30,6 +30,10 @@ fn have_lxml() -> bool {
         .status()
         .is_ok_and(|status| status.success());
     if !found {
+        assert!(
+            std::env::var_os("GITHUB_ACTIONS").is_none(),
+            "CI 的测试解释器缺少 lxml"
+        );
         eprintln!("跳过：测试解释器没有 lxml");
     }
     found
