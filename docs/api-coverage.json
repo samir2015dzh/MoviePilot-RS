@@ -6,7 +6,7 @@
   },
   "summary": {
     "total": 354,
-    "implemented": 173,
+    "implemented": 184,
     "by_prefix": {
       "/api/v1/auth": [
         2,
@@ -89,7 +89,7 @@
         12
       ],
       "/api/v1/subscribe": [
-        2,
+        13,
         31
       ],
       "/api/v1/system": [
@@ -156,6 +156,9 @@
     "DELETE /api/v1/history/transfer",
     "DELETE /api/v1/history/transfer/all",
     "DELETE /api/v1/site/{site_id}",
+    "DELETE /api/v1/subscribe/history/{history_id}",
+    "DELETE /api/v1/subscribe/media/{media_id}",
+    "DELETE /api/v1/subscribe/{subscribe_id}",
     "DELETE /api/v1/torrent/cache",
     "DELETE /api/v1/torrent/cache/{domain}/{torrent_hash}",
     "DELETE /api/v1/transfer/queue",
@@ -230,7 +233,12 @@
     "GET /api/v1/storage/directories",
     "GET /api/v1/storage/options",
     "GET /api/v1/subscribe/",
+    "GET /api/v1/subscribe/history/{mtype}",
+    "GET /api/v1/subscribe/list",
+    "GET /api/v1/subscribe/media/{media_id}",
+    "GET /api/v1/subscribe/reset/{subid}",
     "GET /api/v1/subscribe/user/{username}",
+    "GET /api/v1/subscribe/{subscribe_id}",
     "GET /api/v1/system/env",
     "GET /api/v1/system/global",
     "GET /api/v1/system/global/user",
@@ -306,6 +314,7 @@
     "POST /api/v1/storage/manage",
     "POST /api/v1/storage/mkdir",
     "POST /api/v1/storage/rename",
+    "POST /api/v1/subscribe/reset/{subid}",
     "POST /api/v1/system/update/check",
     "POST /api/v1/system/update/download",
     "POST /api/v1/system/update/install",
@@ -323,6 +332,8 @@
     "POST /cookiecloud/get/{uuid}",
     "POST /cookiecloud/update",
     "PUT /api/v1/media/classification/policy",
-    "PUT /api/v1/site/"
+    "PUT /api/v1/site/",
+    "PUT /api/v1/subscribe/",
+    "PUT /api/v1/subscribe/status/{subid}"
   ]
 }

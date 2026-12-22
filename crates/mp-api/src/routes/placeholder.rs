@@ -5,8 +5,6 @@
 //! |---|---|---|
 //! | `GET /plugin/runtime` | 插件 | 就绪、代次 0、无待处理/失败/需重启插件 |
 //! | `GET /plugin/`、`/plugin/sidebar_nav`、`/plugin/dashboard/meta`、`/plugin/remotes` | 插件 | 空列表 |
-//! | `GET /subscribe/`、`/subscribe/user/{username}` | 订阅 | 空列表 |
-//! | `GET /site/` | 站点 | 空列表 |
 //!
 //! 另有 `GET /github/auth/status`：只读部署设置与系统配置，不访问 GitHub（`valid` 恒为 `null`，
 //! 等同 Python 版网络不可达时），也不刷新临近过期的 OAuth 令牌。
@@ -81,22 +79,6 @@ pub fn routes() -> Vec<Route> {
             get(plugin_remotes),
         )
         .collection(CollectionMode::Optional),
-        route(
-            Method::GET,
-            "/subscribe/",
-            Guard::ActiveUser,
-            PAGINATION,
-            get(empty_plain),
-        )
-        .collection(PLAIN),
-        route(
-            Method::GET,
-            "/subscribe/user/{username}",
-            Guard::ActiveUser,
-            PAGINATION,
-            get(empty_plain),
-        )
-        .collection(PLAIN),
         route(
             Method::GET,
             "/github/auth/status",

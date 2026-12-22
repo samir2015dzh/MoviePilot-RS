@@ -301,7 +301,7 @@ impl ValidationIssue {
         }
     }
 
-    fn into_json(self) -> Value {
+    pub(crate) fn into_json(self) -> Value {
         json!({ "location": self.location, "message": self.message, "error_type": self.error_type })
     }
 }
@@ -339,6 +339,12 @@ impl Fields {
                 fields.object = object;
                 fields.body_error = false;
             }
+            // FastAPI 把 `null` 请求体视同未提供
+            Ok(Value::Null) => {
+                fields
+                    .issues
+                    .push(ValidationIssue::new(&["body"], "Field required", "missing"));
+            }
             Ok(_) => fields.issues.push(model_attributes_issue()),
             Err(error) => fields.issues.push(ValidationIssue {
                 location: vec![
@@ -361,6 +367,12 @@ impl Fields {
     #[must_use]
     pub fn body_ok(&self) -> bool {
         !self.body_error
+    }
+
+    /// 请求体对象（整体错误时为空）。
+    #[must_use]
+    pub fn object(&self) -> &Map<String, Value> {
+        &self.object
     }
 
     fn missing(&mut self, name: &str) {
