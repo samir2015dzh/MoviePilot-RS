@@ -285,8 +285,23 @@ impl SubscriptionService {
         }
     }
 
-    fn now(&self) -> Timestamp {
+    /// 当前时刻（截断到微秒）。
+    pub(crate) fn now(&self) -> Timestamp {
         truncate_micros(self.clock.now())
+    }
+
+    /// 数据库连接池。
+    pub(crate) const fn pool(&self) -> &PgPool {
+        &self.pool
+    }
+
+    /// 直接发布事件（提交后的编排用，不经 Outbox 认领）。
+    pub(crate) fn publish_event(
+        &self,
+        kind: EventType,
+        payload: &Map<String, Value>,
+    ) -> Result<(), String> {
+        (self.publish)(kind, payload)
     }
 
     /// 认领事件键并执行副作用；返回是否已确认完成。

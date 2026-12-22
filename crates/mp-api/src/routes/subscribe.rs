@@ -18,9 +18,9 @@
 //!
 //! 写操作提交后经 Outbox 向事件总线发布 `SubscribeModified`、`SubscribeDeleted`。与 Python 的差异：修改在
 //! 行锁内由当前值推导（Python 先无锁读取再写），并发修改不会互相覆盖。批次接口在
-//! [`super::subscribe_execution`]；新增、搜索、刷新、文件、活动与日志接口由后续工单移植，在那之前
-//! `/subscribe/search`、`/subscribe/refresh`、`/subscribe/check` 会落到 `/subscribe/{subscribe_id}`
-//! （`GET` 为 422，`POST` 为 405）。
+//! [`super::subscribe_execution`]，新增、Seerr 通知与元数据检查在 [`super::subscribe_create`]；搜索、刷新、文件、活动
+//! 与日志接口由后续工单移植，在那之前 `/subscribe/search`、`/subscribe/refresh` 会落到
+//! `/subscribe/{subscribe_id}`（`GET` 为 422，`POST` 为 405）。
 
 use axum::body::Bytes;
 use axum::extract::{Path, State};
@@ -58,7 +58,7 @@ const HISTORY_MODE: CollectionMode = CollectionMode::Plain {
     count: Some(30),
 };
 
-const MISSING: &str = "订阅不存在";
+pub(super) const MISSING: &str = "订阅不存在";
 
 /// 登记的路由。
 #[allow(clippy::too_many_lines)]
@@ -180,7 +180,7 @@ pub fn routes() -> Vec<Route> {
 // 公共部分
 // ---------------------------------------------------------------------------
 
-fn internal(error: &SubscribeError) -> ApiError {
+pub(super) fn internal(error: &SubscribeError) -> ApiError {
     ApiError::internal(error)
 }
 
@@ -189,7 +189,7 @@ fn path_int(name: &str, raw: &str) -> Result<i64, ApiError> {
     registry::path_int(name, raw).map_err(|issue| ApiError::validation(vec![issue]))
 }
 
-fn actor(ctx: &Ctx) -> Result<SubscriptionActor, ApiError> {
+pub(super) fn actor(ctx: &Ctx) -> Result<SubscriptionActor, ApiError> {
     let user = ctx.user()?;
     Ok(SubscriptionActor {
         name: user.name.clone(),
@@ -411,7 +411,7 @@ async fn read_history(
 // ---------------------------------------------------------------------------
 
 /// 校验后的 `Subscribe` 请求体：只含显式提交的字段（键顺序同模型声明）。
-struct SubmittedSubscribe(Map<String, Value>);
+pub(super) struct SubmittedSubscribe(pub(super) Map<String, Value>);
 
 fn int_list(fields: &mut Fields<'_>, field: &str) -> Value {
     match fields.object.get(field) {
@@ -542,7 +542,7 @@ fn check_execution_status(fields: &mut Fields<'_>) {
 }
 
 /// 校验 `Subscribe` 请求体（FastAPI 单个模型参数）。
-fn submitted(headers: &HeaderMap, body: &[u8]) -> Result<SubmittedSubscribe, ApiError> {
+pub(super) fn submitted(headers: &HeaderMap, body: &[u8]) -> Result<SubmittedSubscribe, ApiError> {
     let parsed = response::Fields::parse_json_body(body, content_type(headers));
     let mut object = parsed.object().clone();
     parsed.finish()?;
@@ -607,7 +607,7 @@ impl SubmittedSubscribe {
     }
 
     /// 公共写入字段（`to_public_write_payload(exclude_unset=True)`）。
-    fn write_payload(&self) -> Map<String, Value> {
+    pub(super) fn write_payload(&self) -> Map<String, Value> {
         let mut payload = self.0.clone();
         payload.retain(|name, _| !view::WRITE_EXCLUDED_FIELDS.contains(&name.as_str()));
         let blank = |name: &str| {
