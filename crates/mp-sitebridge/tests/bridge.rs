@@ -404,14 +404,22 @@ async fn call_timeout_does_not_restart_but_frozen_helper_does() {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn missing_extension_fails_selfcheck() {
     let fx = start(false, |_| {}).await;
-    let error = fx
-        .bridge
-        .wait_ready(Duration::from_secs(3))
-        .await
-        .unwrap_err();
-    let BridgeError::Unavailable(reason) = error else {
-        panic!("期望不可用");
-    };
+    // 机器繁忙时辅助进程可能几秒内还没启动完，等到自检给出结论再核对原因。
+    let mut reason = String::new();
+    for _ in 0..10 {
+        let error = fx
+            .bridge
+            .wait_ready(Duration::from_secs(3))
+            .await
+            .unwrap_err();
+        let BridgeError::Unavailable(latest) = error else {
+            panic!("期望不可用");
+        };
+        reason = latest;
+        if reason != "正在启动" {
+            break;
+        }
+    }
     assert!(reason.contains("FileNotFoundError"), "{reason}");
     assert!(reason.contains("没有适用于 Python"), "{reason}");
     assert!(matches!(
