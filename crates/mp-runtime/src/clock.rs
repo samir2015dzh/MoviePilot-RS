@@ -69,7 +69,8 @@ pub fn format_local(ts: Timestamp) -> String {
 pub fn utc_isoformat(ts: Timestamp) -> String {
     let ts = truncate_micros(ts);
     let dt = ts.to_zoned_datetime(TimeZone::UTC);
-    let micros = ts.subsec_microsecond();
+    // 从日历时间取：1970 年以前 `Timestamp` 的小数部分是负数。
+    let micros = dt.subsec_nanosecond() / 1000;
     if micros == 0 {
         format!("{}+00:00", dt.strftime("%Y-%m-%dT%H:%M:%S"))
     } else {
@@ -87,6 +88,8 @@ mod tests {
         assert_eq!(utc_isoformat(ts), "2026-12-07T01:02:03+00:00");
         let ts: Timestamp = "2026-12-07T01:02:03.000120999Z".parse().unwrap();
         assert_eq!(utc_isoformat(ts), "2026-12-07T01:02:03.000120+00:00");
+        let ts: Timestamp = "0931-10-23T19:30:00.25Z".parse().unwrap();
+        assert_eq!(utc_isoformat(ts), "0931-10-23T19:30:00.250000+00:00");
     }
 
     #[test]

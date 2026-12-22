@@ -5,6 +5,7 @@ pub mod authorization;
 pub mod classification;
 pub mod config_write;
 pub mod dashboard;
+pub mod database;
 pub mod download;
 pub mod download_submit;
 pub mod history;
@@ -56,6 +57,7 @@ pub fn all() -> Vec<Route> {
         user::routes(),
         authorization::routes(),
         system::routes(),
+        database::routes(),
         operations::routes(),
         rule_test::routes(),
         image::routes(),

@@ -2,10 +2,14 @@
 //!
 //! 子命令 `moviepilot fsworker` 是文件系统操作代理的子进程端（见 `mp-fsworker`），
 //! 只用标准输入输出逐行交换 JSON，不初始化日志与异步运行时。
+//!
+//! 子命令 `moviepilot database {backup,list,verify,restore}` 管理数据库备份，见 [`database_cli`]。
 
 mod browser;
 mod config_reload;
 mod cookiecloud;
+mod database_cli;
+mod maintenance;
 mod media_query;
 mod mediaserver;
 mod messages;
@@ -244,6 +248,9 @@ fn main() -> ExitCode {
             Err(_) => ExitCode::FAILURE,
         };
     }
+    if std::env::args_os().nth(1).as_deref() == Some(OsStr::new("database")) {
+        return database_cli::main(std::env::args_os().skip(2));
+    }
     let _log = mp_log::init();
     let runtime = match tokio::runtime::Builder::new_multi_thread()
         .enable_all()
@@ -410,6 +417,9 @@ async fn run() -> Result<restart::Exit, Box<dyn std::error::Error>> {
     let subscribe_refresh =
         subscribe_refresh::SubscribeRefreshJob::new(state.clone(), Arc::clone(&auth));
     subscribe_refresh.register(&scheduler);
+    // 数据库备份、数据表清理与缓存清理（#94）：备份与清理默认关闭计划，停机时结束在途的子进程与批次。
+    let database = state.database(&auth);
+    maintenance::MaintenanceJobs::new(state.clone(), Arc::clone(&auth)).register(&scheduler);
     // 其余配置热重载（#85）：下载器、识别与媒体来源、日志、订阅的规则组引用。
     config_reload::ConfigReload {
         state: state.clone(),
@@ -455,6 +465,7 @@ async fn run() -> Result<restart::Exit, Box<dyn std::error::Error>> {
     )
     .with_graceful_shutdown({
         let browsers = browsers.clone();
+        let database = Arc::clone(&database);
         let restart = Arc::clone(&restart);
         let draining = Arc::clone(&draining);
         async move {
@@ -462,6 +473,8 @@ async fn run() -> Result<restart::Exit, Box<dyn std::error::Error>> {
                 () = shutdown_signal() => {}
                 () = restart.requested() => {}
             }
+            // 备份可能要几十分钟：立即结束 pg_dump 并清掉临时文件；清理在当前批次后结束。
+            database.stop();
             draining.send_replace(true);
             // 浏览器任务可能要几分钟，立即中断，不拖住在途请求的收尾。
             browsers.begin_shutdown();
@@ -483,6 +496,7 @@ async fn run() -> Result<restart::Exit, Box<dyn std::error::Error>> {
     subscribe_check.stop();
     subscribe_refresh.stop();
     scheduler.stop().await;
+    database.idle().await;
     transfer.stop().await;
     if !outbox.stop(OUTBOX_STOP_TIMEOUT).await {
         info!("Outbox 后台派发未在 {OUTBOX_STOP_TIMEOUT:?} 内结束，剩余消息留待下次启动恢复");
