@@ -290,17 +290,18 @@ fn priority_rules() {
             expected.as_object().unwrap().len()
         );
     }
-    let groups: [&[(u64, Option<Vec<i64>>)]; 3] = [
-        &[(0, None), (1, None)],
-        &[(1, Some(vec![9])), (2, None)],
-        &[(5, Some(vec![]))],
-    ];
+    // 与导出脚本 `child_rules` 的 `downloads` 相同
+    let groups = json!([[[0, null], [1, null]], [[1, [9]], [2, null]], [[5, []]]]);
     let downloaded: Vec<Vec<i64>> = groups
+        .as_array()
+        .unwrap()
         .iter()
         .map(|group| {
             let contexts: Vec<DownloadContext> = group
+                .as_array()
+                .unwrap()
                 .iter()
-                .map(|(title, selected)| context(&metas, &json!(title), &json!(selected)))
+                .map(|item| context(&metas, &item[0], &item[1]))
                 .collect();
             priority::get_downloaded_episodes(&contexts)
         })
@@ -383,7 +384,7 @@ fn views_and_schedules() {
     for case in cases(&contract, "media_types") {
         let actual = meta::resolve_subscribe_media_type(case["input"].as_str());
         assert_eq!(
-            json!(actual.map(|t| t.as_str())),
+            json!(actual.map(mp_meta::MediaType::as_str)),
             case["expected"],
             "{case}"
         );
@@ -395,7 +396,7 @@ fn views_and_schedules() {
         ) {
             Ok(meta) => json!({"value": {
                 "name": meta.name(), "year": meta.year, "begin_season": meta.begin_season,
-                "type": meta.media_type.as_str(), "media_source": meta.media_source.map(|s| s.as_str()),
+                "type": meta.media_type.as_str(), "media_source": meta.media_source.map(mp_meta::MediaSource::as_str),
                 "media_id": meta.media_id,
             }}),
             Err(error) => json!({"error": "ValueError", "message": error.to_string()}),
@@ -516,7 +517,7 @@ fn dumps(items: &[SubscriptionSnapshot]) -> Value {
     items.iter().map(|s| Value::Object(s.to_dict())).collect()
 }
 
-fn dump(item: Option<SubscriptionSnapshot>) -> Value {
+fn dump(item: Option<&SubscriptionSnapshot>) -> Value {
     item.map_or(Value::Null, |s| Value::Object(s.to_dict()))
 }
 
@@ -528,8 +529,8 @@ fn activity_value(event: &SubscriptionActivity) -> Value {
     })
 }
 
-fn optional_activity(event: Option<SubscriptionActivity>) -> Value {
-    event.as_ref().map_or(Value::Null, activity_value)
+fn optional_activity(event: Option<&SubscriptionActivity>) -> Value {
+    event.map_or(Value::Null, activity_value)
 }
 
 fn activity_from(raw: &Value) -> SubscriptionActivity {
@@ -601,7 +602,7 @@ async fn execute(world: &World, op: &str, args: &Value) -> Result<Value, Subscri
         items.iter().map(|h| Value::Object(h.to_dict())).collect()
     };
     Ok(match op {
-        "get" => dump(repository::get(conn, id()).await?),
+        "get" => dump(repository::get(conn, id()).await?.as_ref()),
         "list" => dumps(&repository::list(conn, &filter, page, count).await?),
         "list_by_username" => dumps(
             &repository::list_by_username(
@@ -630,7 +631,11 @@ async fn execute(world: &World, op: &str, args: &Value) -> Result<Value, Subscri
             )
             .await?,
         ),
-        "get_by" => dump(repository::get_by(conn, &identity(&args["identity"])).await?),
+        "get_by" => dump(
+            repository::get_by(conn, &identity(&args["identity"]))
+                .await?
+                .as_ref(),
+        ),
         "exists" => json!(repository::exists(conn, &identity(&args["identity"])).await?),
         "search_ids" => json!(
             repository::list_search_ids(conn, opt("username"), s("state"), opt("mtype")).await?
@@ -651,8 +656,12 @@ async fn execute(world: &World, op: &str, args: &Value) -> Result<Value, Subscri
         ),
         "history_count" => json!(history::count(conn, s("mtype"), opt("username")).await?),
         "history_exists" => json!(history::exists(conn, &identity(&args["identity"])).await?),
-        "activity_get" => optional_activity(activity::get(conn, s("key"), s("event")).await?),
-        "activity_event" => optional_activity(activity::get_event(conn, s("event")).await?),
+        "activity_get" => {
+            optional_activity(activity::get(conn, s("key"), s("event")).await?.as_ref())
+        }
+        "activity_event" => {
+            optional_activity(activity::get_event(conn, s("event")).await?.as_ref())
+        }
         "activity_page" => activity::page(
             conn,
             s("key"),
@@ -676,7 +685,11 @@ async fn execute(world: &World, op: &str, args: &Value) -> Result<Value, Subscri
                 is_superuser: s("user") == "admin",
             };
             if op == "activity_one" {
-                optional_activity(activity::get_accessible(conn, &scope, s("event")).await?)
+                optional_activity(
+                    activity::get_accessible(conn, &scope, s("event"))
+                        .await?
+                        .as_ref(),
+                )
             } else {
                 let limit = usize::try_from(args["limit"].as_u64().unwrap()).unwrap();
                 let filter = ActivityQuery {
@@ -742,7 +755,7 @@ async fn execute(world: &World, op: &str, args: &Value) -> Result<Value, Subscri
         }
         "by_source" => match args["keyword"].as_object() {
             None => Value::Null,
-            Some(keyword) => dump(query().get_by_source(keyword).await?),
+            Some(keyword) => dump(query().get_by_source(keyword).await?.as_ref()),
         },
         "add" => {
             let request = CreateRequest {
@@ -904,6 +917,26 @@ fn hex_tokens(text: &str) -> Vec<(usize, &str)> {
     out
 }
 
+fn walk(value: &Value, order: &HashMap<String, String>) -> Value {
+    match value {
+        Value::String(text) => {
+            let mut out = text.clone();
+            for (start, token) in hex_tokens(text).into_iter().rev() {
+                let to = order.get(token).map_or("<hex>", String::as_str);
+                out.replace_range(start..start + 32, to);
+            }
+            Value::String(out)
+        }
+        Value::Array(items) => items.iter().map(|v| walk(v, order)).collect(),
+        Value::Object(map) => map
+            .iter()
+            .map(|(k, v)| (k.clone(), walk(v, order)))
+            .collect::<Map<_, _>>()
+            .into(),
+        other => other.clone(),
+    }
+}
+
 /// 与导出脚本相同：随机标识按在各表中首次出现的次序编号，不在表里的写成 `<hex>`。
 fn mask(tables: &Value) -> impl Fn(&Value) -> Value + use<> {
     let mut order: HashMap<String, String> = HashMap::new();
@@ -918,25 +951,6 @@ fn mask(tables: &Value) -> impl Fn(&Value) -> Value + use<> {
                 let next = format!("<hex:{}>", order.len() + 1);
                 order.entry(token.to_owned()).or_insert(next);
             }
-        }
-    }
-    fn walk(value: &Value, order: &HashMap<String, String>) -> Value {
-        match value {
-            Value::String(text) => {
-                let mut out = text.clone();
-                for (start, token) in hex_tokens(text).into_iter().rev() {
-                    let to = order.get(token).map_or("<hex>", String::as_str);
-                    out.replace_range(start..start + 32, to);
-                }
-                Value::String(out)
-            }
-            Value::Array(items) => items.iter().map(|v| walk(v, order)).collect(),
-            Value::Object(map) => map
-                .iter()
-                .map(|(k, v)| (k.clone(), walk(v, order)))
-                .collect::<Map<_, _>>()
-                .into(),
-            other => other.clone(),
         }
     }
     move |value| walk(value, &order)
