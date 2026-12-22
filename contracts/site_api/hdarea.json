@@ -1,0 +1,5847 @@
+{
+ "meta": {
+  "generator": "scripts/export_site_api_contract.py",
+  "git": {
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {
+   "pydantic": "2.13.4",
+   "fastapi": "0.141.1",
+   "sqlalchemy": "2.0.52"
+  },
+  "hostname": "contract-host",
+  "items": 73
+ },
+ "scenarios": [
+  {
+   "kind": "search",
+   "name": "browse",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " area-key "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"success\": true, \"code\": 0, \"data\": {\"items\": [{\"id\": 11, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"detail_url\": \"/details.php?id=11\", \"category_id\": 401, \"added\": \"2026-01-02 03:04:05\", \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": 1, \"times_completed\": 9, \"download_volume_factor\": 1, \"upload_volume_factor\": 1, \"promotion_until\": \"2026-02-01T00:00:00+08:00\", \"tags\": [\"中字\"], \"imdb_id\": \"tt1234567\", \"douban_id\": 99}, {\"id\": \"12\", \"name\": \"Bare\", \"size\": 0}, {\"id\": 13, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"detail_url\": \"/details.php?id=11\", \"category_id\": 402, \"added\": \"2026-01-02 03:04:05\", \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": 1, \"times_completed\": 9, \"download_volume_factor\": 0, \"upload_volume_factor\": 1, \"promotion_until\": \"2026-02-01T00:00:00+08:00\", \"tags\": [\"中字\"], \"imdb_id\": null, \"douban_id\": 99}, {\"id\": 14, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"detail_url\": \"/details.php?id=11\", \"category_id\": 300, \"added\": \"2026-01-02 03:04:05\", \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": 1, \"times_completed\": 9, \"download_volume_factor\": 1, \"upload_volume_factor\": \"2.0\", \"promotion_until\": \"2026-02-01T00:00:00+08:00\", \"tags\": [\"中字\"], \"imdb_id\": \"x\", \"douban_id\": \"0\"}, {\"id\": 15, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"detail_url\": null, \"category_id\": 999, \"added\": \"2026-01-02 03:04:05\", \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": 1, \"times_completed\": 9, \"download_volume_factor\": \"0.5\", \"upload_volume_factor\": 1, \"promotion_until\": null, \"tags\": null, \"imdb_id\": \"tt1234567\", \"douban_id\": 99}], \"pagination\": {\"page\": 0, \"has_more\": true}}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "高清视界",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgImhlYWRlciI6IHsiWC1BUEktS2V5IjogImFyZWEta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIiwgIkNvbnRlbnQtVHlwZSI6ICJhcHBsaWNhdGlvbi9qc29uIiwgIlVzZXItQWdlbnQiOiAiVUEvMSJ9LCAianNvbiI6IHsiaWQiOiAxMX0sICJhbGxvd19yZWRpcmVjdHMiOiBmYWxzZSwgInByb3h5IjogZmFsc2UsICJwcm90b2NvbCI6ICJIREFyZWEiLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIiwgInJlc3VsdF9iYXNlX3VybCI6ICJodHRwczovL3B0LmV4YW1wbGUub3JnIn0=]https://pt.example.org/api/v1/torrents/genDlToken",
+       "page_url": "https://pt.example.org/details.php?id=11",
+       "size": 2147483648,
+       "seeders": 3,
+       "peers": 1,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "高清视界",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Bare",
+       "description": null,
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgImhlYWRlciI6IHsiWC1BUEktS2V5IjogImFyZWEta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIiwgIkNvbnRlbnQtVHlwZSI6ICJhcHBsaWNhdGlvbi9qc29uIiwgIlVzZXItQWdlbnQiOiAiVUEvMSJ9LCAianNvbiI6IHsiaWQiOiAxMn0sICJhbGxvd19yZWRpcmVjdHMiOiBmYWxzZSwgInByb3h5IjogZmFsc2UsICJwcm90b2NvbCI6ICJIREFyZWEiLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIiwgInJlc3VsdF9iYXNlX3VybCI6ICJodHRwczovL3B0LmV4YW1wbGUub3JnIn0=]https://pt.example.org/api/v1/torrents/genDlToken",
+       "page_url": "https://pt.example.org/details.php?id=12",
+       "size": 0,
+       "seeders": 0,
+       "peers": 0,
+       "grabs": 0,
+       "pubdate": null,
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": null,
+       "downloadvolumefactor": null,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "未知"
+      },
+      {
+       "site": 1,
+       "site_name": "高清视界",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "douban",
+       "media_id": "99",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgImhlYWRlciI6IHsiWC1BUEktS2V5IjogImFyZWEta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIiwgIkNvbnRlbnQtVHlwZSI6ICJhcHBsaWNhdGlvbi9qc29uIiwgIlVzZXItQWdlbnQiOiAiVUEvMSJ9LCAianNvbiI6IHsiaWQiOiAxM30sICJhbGxvd19yZWRpcmVjdHMiOiBmYWxzZSwgInByb3h5IjogZmFsc2UsICJwcm90b2NvbCI6ICJIREFyZWEiLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIiwgInJlc3VsdF9iYXNlX3VybCI6ICJodHRwczovL3B0LmV4YW1wbGUub3JnIn0=]https://pt.example.org/api/v1/torrents/genDlToken",
+       "page_url": "https://pt.example.org/details.php?id=11",
+       "size": 2147483648,
+       "seeders": 3,
+       "peers": 1,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": "2026-02-01 00:00:00",
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电视剧",
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "高清视界",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgImhlYWRlciI6IHsiWC1BUEktS2V5IjogImFyZWEta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIiwgIkNvbnRlbnQtVHlwZSI6ICJhcHBsaWNhdGlvbi9qc29uIiwgIlVzZXItQWdlbnQiOiAiVUEvMSJ9LCAianNvbiI6IHsiaWQiOiAxNH0sICJhbGxvd19yZWRpcmVjdHMiOiBmYWxzZSwgInByb3h5IjogZmFsc2UsICJwcm90b2NvbCI6ICJIREFyZWEiLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIiwgInJlc3VsdF9iYXNlX3VybCI6ICJodHRwczovL3B0LmV4YW1wbGUub3JnIn0=]https://pt.example.org/api/v1/torrents/genDlToken",
+       "page_url": "https://pt.example.org/details.php?id=11",
+       "size": 2147483648,
+       "seeders": 3,
+       "peers": 1,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": "2026-02-01 00:00:00",
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "2X"
+      },
+      {
+       "site": 1,
+       "site_name": "高清视界",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgImhlYWRlciI6IHsiWC1BUEktS2V5IjogImFyZWEta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIiwgIkNvbnRlbnQtVHlwZSI6ICJhcHBsaWNhdGlvbi9qc29uIiwgIlVzZXItQWdlbnQiOiAiVUEvMSJ9LCAianNvbiI6IHsiaWQiOiAxNX0sICJhbGxvd19yZWRpcmVjdHMiOiBmYWxzZSwgInByb3h5IjogZmFsc2UsICJwcm90b2NvbCI6ICJIREFyZWEiLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIiwgInJlc3VsdF9iYXNlX3VybCI6ICJodHRwczovL3B0LmV4YW1wbGUub3JnIn0=]https://pt.example.org/api/v1/torrents/genDlToken",
+       "page_url": "https://pt.example.org/details.php?id=15",
+       "size": 2147483648,
+       "seeders": 3,
+       "peers": 1,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "50%"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 5,
+     "has_more": true
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "0"
+      ],
+      [
+       "per_page",
+       "100"
+      ],
+      [
+       "sort",
+       "added"
+      ],
+      [
+       "order",
+       "desc"
+      ]
+     ],
+     "headers": {
+      "x-api-key": "area-key",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "keyword",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": null,
+    "proxy": 1,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " area-key ",
+    "timeout": 40
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"success\": true, \"code\": 0, \"data\": {\"items\": [{\"id\": 11, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"detail_url\": \"/details.php?id=11\", \"category_id\": 401, \"added\": \"2026-01-02 03:04:05\", \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": 1, \"times_completed\": 9, \"download_volume_factor\": 1, \"upload_volume_factor\": 1, \"promotion_until\": \"2026-02-01T00:00:00+08:00\", \"tags\": [\"中字\"], \"imdb_id\": \"tt1234567\", \"douban_id\": 99}], \"pagination\": {\"page\": 2, \"has_more\": true}}}"
+    }
+   ],
+   "calls": [
+    {
+     "keyword": " 流浪 ",
+     "page": 2
+    }
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "高清视界",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "Contract-Site-UA/1.0",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgImhlYWRlciI6IHsiWC1BUEktS2V5IjogImFyZWEta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIiwgIkNvbnRlbnQtVHlwZSI6ICJhcHBsaWNhdGlvbi9qc29uIiwgIlVzZXItQWdlbnQiOiAiQ29udHJhY3QtU2l0ZS1VQS8xLjAifSwgImpzb24iOiB7ImlkIjogMTF9LCAiYWxsb3dfcmVkaXJlY3RzIjogZmFsc2UsICJwcm94eSI6IHRydWUsICJwcm90b2NvbCI6ICJIREFyZWEiLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIiwgInJlc3VsdF9iYXNlX3VybCI6ICJodHRwczovL3B0LmV4YW1wbGUub3JnIn0=]https://pt.example.org/api/v1/torrents/genDlToken",
+       "page_url": "https://pt.example.org/details.php?id=11",
+       "size": 2147483648,
+       "seeders": 3,
+       "peers": 1,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 1,
+     "has_more": true
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "2"
+      ],
+      [
+       "per_page",
+       "100"
+      ],
+      [
+       "sort",
+       "added"
+      ],
+      [
+       "order",
+       "desc"
+      ],
+      [
+       "keyword",
+       "流浪"
+      ]
+     ],
+     "headers": {
+      "x-api-key": "area-key",
+      "accept": "application/json",
+      "user-agent": "Contract-Site-UA/1.0"
+     },
+     "cookies": {},
+     "proxy": "http://proxy.test:3128",
+     "timeout": 40,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "imdb",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " area-key "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"success\": true, \"code\": 0, \"data\": {\"items\": [], \"pagination\": {\"page\": 0, \"has_more\": true}}}"
+    }
+   ],
+   "calls": [
+    {
+     "keyword": "tt1234567"
+    }
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 0,
+     "has_more": true
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "0"
+      ],
+      [
+       "per_page",
+       "100"
+      ],
+      [
+       "sort",
+       "added"
+      ],
+      [
+       "order",
+       "desc"
+      ],
+      [
+       "imdb",
+       "tt1234567"
+      ]
+     ],
+     "headers": {
+      "x-api-key": "area-key",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "movie",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " area-key "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"success\": true, \"code\": 0, \"data\": {\"items\": [], \"pagination\": {\"page\": 0, \"has_more\": true}}}"
+    }
+   ],
+   "calls": [
+    {
+     "keyword": "x",
+     "mtype": "movie"
+    }
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 0,
+     "has_more": true
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "0"
+      ],
+      [
+       "per_page",
+       "100"
+      ],
+      [
+       "sort",
+       "added"
+      ],
+      [
+       "order",
+       "desc"
+      ],
+      [
+       "keyword",
+       "x"
+      ],
+      [
+       "cat",
+       "401,300"
+      ]
+     ],
+     "headers": {
+      "x-api-key": "area-key",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "tv",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " area-key "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"success\": true, \"code\": 0, \"data\": {\"items\": [], \"pagination\": {\"page\": 0, \"has_more\": true}}}"
+    }
+   ],
+   "calls": [
+    {
+     "mtype": "tv"
+    }
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 0,
+     "has_more": true
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "0"
+      ],
+      [
+       "per_page",
+       "100"
+      ],
+      [
+       "sort",
+       "added"
+      ],
+      [
+       "order",
+       "desc"
+      ],
+      [
+       "cat",
+       "402,300"
+      ]
+     ],
+     "headers": {
+      "x-api-key": "area-key",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "cat",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " area-key "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"success\": true, \"code\": 0, \"data\": {\"items\": [], \"pagination\": {\"page\": 0, \"has_more\": true}}}"
+    }
+   ],
+   "calls": [
+    {
+     "mtype": "tv",
+     "cat": "401,402"
+    }
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 0,
+     "has_more": true
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "0"
+      ],
+      [
+       "per_page",
+       "100"
+      ],
+      [
+       "sort",
+       "added"
+      ],
+      [
+       "order",
+       "desc"
+      ],
+      [
+       "cat",
+       "401,402"
+      ]
+     ],
+     "headers": {
+      "x-api-key": "area-key",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "no_categories",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": null,
+    "apikey": " area-key "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"success\": true, \"code\": 0, \"data\": {\"items\": [{\"id\": 11, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"detail_url\": \"/details.php?id=11\", \"category_id\": 401, \"added\": \"2026-01-02 03:04:05\", \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": 1, \"times_completed\": 9, \"download_volume_factor\": 1, \"upload_volume_factor\": 1, \"promotion_until\": \"2026-02-01T00:00:00+08:00\", \"tags\": [\"中字\"], \"imdb_id\": \"tt1234567\", \"douban_id\": 99}], \"pagination\": {\"page\": 0, \"has_more\": true}}}"
+    }
+   ],
+   "calls": [
+    {
+     "mtype": "movie"
+    }
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "高清视界",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgImhlYWRlciI6IHsiWC1BUEktS2V5IjogImFyZWEta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIiwgIkNvbnRlbnQtVHlwZSI6ICJhcHBsaWNhdGlvbi9qc29uIiwgIlVzZXItQWdlbnQiOiAiVUEvMSJ9LCAianNvbiI6IHsiaWQiOiAxMX0sICJhbGxvd19yZWRpcmVjdHMiOiBmYWxzZSwgInByb3h5IjogZmFsc2UsICJwcm90b2NvbCI6ICJIREFyZWEiLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIiwgInJlc3VsdF9iYXNlX3VybCI6ICJodHRwczovL3B0LmV4YW1wbGUub3JnIn0=]https://pt.example.org/api/v1/torrents/genDlToken",
+       "page_url": "https://pt.example.org/details.php?id=11",
+       "size": 2147483648,
+       "seeders": 3,
+       "peers": 1,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "普通"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 1,
+     "has_more": true
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "0"
+      ],
+      [
+       "per_page",
+       "100"
+      ],
+      [
+       "sort",
+       "added"
+      ],
+      [
+       "order",
+       "desc"
+      ]
+     ],
+     "headers": {
+      "x-api-key": "area-key",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "defaults",
+   "site": {
+    "id": 1,
+    "name": null,
+    "domain": null,
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "k"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"success\": true, \"code\": 0, \"data\": {\"items\": [{\"id\": 11, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"detail_url\": \"/details.php?id=11\", \"category_id\": 401, \"added\": \"2026-01-02 03:04:05\", \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": 1, \"times_completed\": 9, \"download_volume_factor\": 1, \"upload_volume_factor\": 1, \"promotion_until\": \"2026-02-01T00:00:00+08:00\", \"tags\": [\"中字\"], \"imdb_id\": \"tt1234567\", \"douban_id\": 99}], \"pagination\": {\"page\": 0, \"has_more\": true}}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": null,
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgImhlYWRlciI6IHsiWC1BUEktS2V5IjogImsiLCAiQWNjZXB0IjogImFwcGxpY2F0aW9uL2pzb24iLCAiQ29udGVudC1UeXBlIjogImFwcGxpY2F0aW9uL2pzb24iLCAiVXNlci1BZ2VudCI6ICJVQS8xIn0sICJqc29uIjogeyJpZCI6IDExfSwgImFsbG93X3JlZGlyZWN0cyI6IGZhbHNlLCAicHJveHkiOiBmYWxzZSwgInByb3RvY29sIjogIkhEQXJlYSIsICJyZXN1bHQiOiAiZGF0YS5kb3dubG9hZF91cmwiLCAicmVzdWx0X2Jhc2VfdXJsIjogImh0dHBzOi8vaGRhcmVhLmNsdWIifQ==]https://hdarea.club/api/v1/torrents/genDlToken",
+       "page_url": "https://hdarea.club/details.php?id=11",
+       "size": 2147483648,
+       "seeders": 3,
+       "peers": 1,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "普通"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 1,
+     "has_more": true
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://hdarea.club/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "0"
+      ],
+      [
+       "per_page",
+       "100"
+      ],
+      [
+       "sort",
+       "added"
+      ],
+      [
+       "order",
+       "desc"
+      ]
+     ],
+     "headers": {
+      "x-api-key": "k",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "api_url",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " area-key ",
+    "api_url": "https://api.example.net/v1/"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"success\": true, \"code\": 0, \"data\": {\"items\": [{\"id\": 11, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"detail_url\": \"/details.php?id=11\", \"category_id\": 401, \"added\": \"2026-01-02 03:04:05\", \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": 1, \"times_completed\": 9, \"download_volume_factor\": 1, \"upload_volume_factor\": 1, \"promotion_until\": \"2026-02-01T00:00:00+08:00\", \"tags\": [\"中字\"], \"imdb_id\": \"tt1234567\", \"douban_id\": 99}], \"pagination\": {\"page\": 0, \"has_more\": \"yes\"}}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "高清视界",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgImhlYWRlciI6IHsiWC1BUEktS2V5IjogImFyZWEta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIiwgIkNvbnRlbnQtVHlwZSI6ICJhcHBsaWNhdGlvbi9qc29uIiwgIlVzZXItQWdlbnQiOiAiVUEvMSJ9LCAianNvbiI6IHsiaWQiOiAxMX0sICJhbGxvd19yZWRpcmVjdHMiOiBmYWxzZSwgInByb3h5IjogZmFsc2UsICJwcm90b2NvbCI6ICJIREFyZWEiLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIiwgInJlc3VsdF9iYXNlX3VybCI6ICJodHRwczovL3B0LmV4YW1wbGUub3JnIn0=]https://api.example.net/v1/torrents/genDlToken",
+       "page_url": "https://pt.example.org/details.php?id=11",
+       "size": 2147483648,
+       "seeders": 3,
+       "peers": 1,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 1,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://api.example.net/v1/torrents",
+     "params": [
+      [
+       "page",
+       "0"
+      ],
+      [
+       "per_page",
+       "100"
+      ],
+      [
+       "sort",
+       "added"
+      ],
+      [
+       "order",
+       "desc"
+      ]
+     ],
+     "headers": {
+      "x-api-key": "area-key",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "no_key",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"success\": true, \"code\": 0, \"data\": {\"items\": [{\"id\": 11, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"detail_url\": \"/details.php?id=11\", \"category_id\": 401, \"added\": \"2026-01-02 03:04:05\", \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": 1, \"times_completed\": 9, \"download_volume_factor\": 1, \"upload_volume_factor\": 1, \"promotion_until\": \"2026-02-01T00:00:00+08:00\", \"tags\": [\"中字\"], \"imdb_id\": \"tt1234567\", \"douban_id\": 99}, {\"id\": \"12\", \"name\": \"Bare\", \"size\": 0}, {\"id\": 13, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"detail_url\": \"/details.php?id=11\", \"category_id\": 402, \"added\": \"2026-01-02 03:04:05\", \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": 1, \"times_completed\": 9, \"download_volume_factor\": 0, \"upload_volume_factor\": 1, \"promotion_until\": \"2026-02-01T00:00:00+08:00\", \"tags\": [\"中字\"], \"imdb_id\": null, \"douban_id\": 99}, {\"id\": 14, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"detail_url\": \"/details.php?id=11\", \"category_id\": 300, \"added\": \"2026-01-02 03:04:05\", \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": 1, \"times_completed\": 9, \"download_volume_factor\": 1, \"upload_volume_factor\": \"2.0\", \"promotion_until\": \"2026-02-01T00:00:00+08:00\", \"tags\": [\"中字\"], \"imdb_id\": \"x\", \"douban_id\": \"0\"}, {\"id\": 15, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"detail_url\": null, \"category_id\": 999, \"added\": \"2026-01-02 03:04:05\", \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": 1, \"times_completed\": 9, \"download_volume_factor\": \"0.5\", \"upload_volume_factor\": 1, \"promotion_until\": null, \"tags\": null, \"imdb_id\": \"tt1234567\", \"douban_id\": 99}], \"pagination\": {\"page\": 0, \"has_more\": true}}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败（请在高清视界「控制面板 → 安全设定」获取 API Key，并填入站点 API Key）",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "wrong_page",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " area-key "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"success\": true, \"code\": 0, \"data\": {\"items\": [], \"pagination\": {\"page\": 3, \"has_more\": true}}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败（HDArea API 返回了错误页码）",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "0"
+      ],
+      [
+       "per_page",
+       "100"
+      ],
+      [
+       "sort",
+       "added"
+      ],
+      [
+       "order",
+       "desc"
+      ]
+     ],
+     "headers": {
+      "x-api-key": "area-key",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "bad_id",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " area-key "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"success\": true, \"code\": 0, \"data\": {\"items\": [{\"id\": 0, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"detail_url\": \"/details.php?id=11\", \"category_id\": 401, \"added\": \"2026-01-02 03:04:05\", \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": 1, \"times_completed\": 9, \"download_volume_factor\": 1, \"upload_volume_factor\": 1, \"promotion_until\": \"2026-02-01T00:00:00+08:00\", \"tags\": [\"中字\"], \"imdb_id\": \"tt1234567\", \"douban_id\": 99}], \"pagination\": {\"page\": 0, \"has_more\": true}}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败（HDArea API 整数字段无效）",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "0"
+      ],
+      [
+       "per_page",
+       "100"
+      ],
+      [
+       "sort",
+       "added"
+      ],
+      [
+       "order",
+       "desc"
+      ]
+     ],
+     "headers": {
+      "x-api-key": "area-key",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "float_id",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " area-key "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"success\": true, \"code\": 0, \"data\": {\"items\": [{\"id\": 1.0, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"detail_url\": \"/details.php?id=11\", \"category_id\": 401, \"added\": \"2026-01-02 03:04:05\", \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": 1, \"times_completed\": 9, \"download_volume_factor\": 1, \"upload_volume_factor\": 1, \"promotion_until\": \"2026-02-01T00:00:00+08:00\", \"tags\": [\"中字\"], \"imdb_id\": \"tt1234567\", \"douban_id\": 99}], \"pagination\": {\"page\": 0, \"has_more\": true}}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败（HDArea API 整数字段无效）",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "0"
+      ],
+      [
+       "per_page",
+       "100"
+      ],
+      [
+       "sort",
+       "added"
+      ],
+      [
+       "order",
+       "desc"
+      ]
+     ],
+     "headers": {
+      "x-api-key": "area-key",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "bool_id",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " area-key "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"success\": true, \"code\": 0, \"data\": {\"items\": [{\"id\": true, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"detail_url\": \"/details.php?id=11\", \"category_id\": 401, \"added\": \"2026-01-02 03:04:05\", \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": 1, \"times_completed\": 9, \"download_volume_factor\": 1, \"upload_volume_factor\": 1, \"promotion_until\": \"2026-02-01T00:00:00+08:00\", \"tags\": [\"中字\"], \"imdb_id\": \"tt1234567\", \"douban_id\": 99}], \"pagination\": {\"page\": 0, \"has_more\": true}}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败（HDArea API 整数字段无效）",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "0"
+      ],
+      [
+       "per_page",
+       "100"
+      ],
+      [
+       "sort",
+       "added"
+      ],
+      [
+       "order",
+       "desc"
+      ]
+     ],
+     "headers": {
+      "x-api-key": "area-key",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "no_title",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " area-key "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"success\": true, \"code\": 0, \"data\": {\"items\": [{\"id\": 11, \"name\": \" \", \"small_descr\": \"副标题\", \"detail_url\": \"/details.php?id=11\", \"category_id\": 401, \"added\": \"2026-01-02 03:04:05\", \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": 1, \"times_completed\": 9, \"download_volume_factor\": 1, \"upload_volume_factor\": 1, \"promotion_until\": \"2026-02-01T00:00:00+08:00\", \"tags\": [\"中字\"], \"imdb_id\": \"tt1234567\", \"douban_id\": 99}], \"pagination\": {\"page\": 0, \"has_more\": true}}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败（HDArea API 种子标题无效）",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "0"
+      ],
+      [
+       "per_page",
+       "100"
+      ],
+      [
+       "sort",
+       "added"
+      ],
+      [
+       "order",
+       "desc"
+      ]
+     ],
+     "headers": {
+      "x-api-key": "area-key",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "null_seeders",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " area-key "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"success\": true, \"code\": 0, \"data\": {\"items\": [{\"id\": 11, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"detail_url\": \"/details.php?id=11\", \"category_id\": 401, \"added\": \"2026-01-02 03:04:05\", \"size\": \"2147483648\", \"seeders\": null, \"leechers\": 1, \"times_completed\": 9, \"download_volume_factor\": 1, \"upload_volume_factor\": 1, \"promotion_until\": \"2026-02-01T00:00:00+08:00\", \"tags\": [\"中字\"], \"imdb_id\": \"tt1234567\", \"douban_id\": 99}], \"pagination\": {\"page\": 0, \"has_more\": true}}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败（HDArea API 整数字段无效）",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "0"
+      ],
+      [
+       "per_page",
+       "100"
+      ],
+      [
+       "sort",
+       "added"
+      ],
+      [
+       "order",
+       "desc"
+      ]
+     ],
+     "headers": {
+      "x-api-key": "area-key",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "negative_factor",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " area-key "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"success\": true, \"code\": 0, \"data\": {\"items\": [{\"id\": 11, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"detail_url\": \"/details.php?id=11\", \"category_id\": 401, \"added\": \"2026-01-02 03:04:05\", \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": 1, \"times_completed\": 9, \"download_volume_factor\": -1, \"upload_volume_factor\": 1, \"promotion_until\": \"2026-02-01T00:00:00+08:00\", \"tags\": [\"中字\"], \"imdb_id\": \"tt1234567\", \"douban_id\": 99}], \"pagination\": {\"page\": 0, \"has_more\": true}}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败（HDArea API 数值字段无效）",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "0"
+      ],
+      [
+       "per_page",
+       "100"
+      ],
+      [
+       "sort",
+       "added"
+      ],
+      [
+       "order",
+       "desc"
+      ]
+     ],
+     "headers": {
+      "x-api-key": "area-key",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "text_factor",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " area-key "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"success\": true, \"code\": 0, \"data\": {\"items\": [{\"id\": 11, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"detail_url\": \"/details.php?id=11\", \"category_id\": 401, \"added\": \"2026-01-02 03:04:05\", \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": 1, \"times_completed\": 9, \"download_volume_factor\": 1, \"upload_volume_factor\": \"x\", \"promotion_until\": \"2026-02-01T00:00:00+08:00\", \"tags\": [\"中字\"], \"imdb_id\": \"tt1234567\", \"douban_id\": 99}], \"pagination\": {\"page\": 0, \"has_more\": true}}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败（HDArea API 数值字段无效）",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "0"
+      ],
+      [
+       "per_page",
+       "100"
+      ],
+      [
+       "sort",
+       "added"
+      ],
+      [
+       "order",
+       "desc"
+      ]
+     ],
+     "headers": {
+      "x-api-key": "area-key",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "bool_factor",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " area-key "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"success\": true, \"code\": 0, \"data\": {\"items\": [{\"id\": 11, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"detail_url\": \"/details.php?id=11\", \"category_id\": 401, \"added\": \"2026-01-02 03:04:05\", \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": 1, \"times_completed\": 9, \"download_volume_factor\": 1, \"upload_volume_factor\": true, \"promotion_until\": \"2026-02-01T00:00:00+08:00\", \"tags\": [\"中字\"], \"imdb_id\": \"tt1234567\", \"douban_id\": 99}], \"pagination\": {\"page\": 0, \"has_more\": true}}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败（HDArea API 数值字段无效）",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "0"
+      ],
+      [
+       "per_page",
+       "100"
+      ],
+      [
+       "sort",
+       "added"
+      ],
+      [
+       "order",
+       "desc"
+      ]
+     ],
+     "headers": {
+      "x-api-key": "area-key",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "nan_factor",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " area-key "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"success\": true, \"code\": 0, \"data\": {\"items\": [{\"id\": 11, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"detail_url\": \"/details.php?id=11\", \"category_id\": 401, \"added\": \"2026-01-02 03:04:05\", \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": 1, \"times_completed\": 9, \"download_volume_factor\": 1, \"upload_volume_factor\": \"nan\", \"promotion_until\": \"2026-02-01T00:00:00+08:00\", \"tags\": [\"中字\"], \"imdb_id\": \"tt1234567\", \"douban_id\": 99}], \"pagination\": {\"page\": 0, \"has_more\": true}}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败（HDArea API 数值字段无效）",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "0"
+      ],
+      [
+       "per_page",
+       "100"
+      ],
+      [
+       "sort",
+       "added"
+      ],
+      [
+       "order",
+       "desc"
+      ]
+     ],
+     "headers": {
+      "x-api-key": "area-key",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "null_size",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " area-key "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"success\": true, \"code\": 0, \"data\": {\"items\": [{\"id\": 11, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"detail_url\": \"/details.php?id=11\", \"category_id\": 401, \"added\": \"2026-01-02 03:04:05\", \"size\": null, \"seeders\": 3, \"leechers\": 1, \"times_completed\": 9, \"download_volume_factor\": 1, \"upload_volume_factor\": 1, \"promotion_until\": \"2026-02-01T00:00:00+08:00\", \"tags\": [\"中字\"], \"imdb_id\": \"tt1234567\", \"douban_id\": 99}], \"pagination\": {\"page\": 0, \"has_more\": true}}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败（HDArea API 整数字段无效）",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "0"
+      ],
+      [
+       "per_page",
+       "100"
+      ],
+      [
+       "sort",
+       "added"
+      ],
+      [
+       "order",
+       "desc"
+      ]
+     ],
+     "headers": {
+      "x-api-key": "area-key",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "padded_size",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " area-key "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"success\": true, \"code\": 0, \"data\": {\"items\": [{\"id\": 11, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"detail_url\": \"/details.php?id=11\", \"category_id\": 401, \"added\": \"2026-01-02 03:04:05\", \"size\": \"01\", \"seeders\": 3, \"leechers\": 1, \"times_completed\": 9, \"download_volume_factor\": 1, \"upload_volume_factor\": 1, \"promotion_until\": \"2026-02-01T00:00:00+08:00\", \"tags\": [\"中字\"], \"imdb_id\": \"tt1234567\", \"douban_id\": 99}], \"pagination\": {\"page\": 0, \"has_more\": true}}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败（HDArea API 整数字段无效）",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "0"
+      ],
+      [
+       "per_page",
+       "100"
+      ],
+      [
+       "sort",
+       "added"
+      ],
+      [
+       "order",
+       "desc"
+      ]
+     ],
+     "headers": {
+      "x-api-key": "area-key",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "absolute_url",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " area-key "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"success\": true, \"code\": 0, \"data\": {\"items\": [{\"id\": 11, \"name\": \"Movie.One\", \"small_descr\": \"副标题\", \"detail_url\": \"https://other.example.net/x\", \"category_id\": 401, \"added\": \"2026-01-02 03:04:05\", \"size\": \"2147483648\", \"seeders\": 3, \"leechers\": 1, \"times_completed\": 9, \"download_volume_factor\": 1, \"upload_volume_factor\": 1, \"promotion_until\": \"2026-02-01T00:00:00+08:00\", \"tags\": [\"中字\"], \"imdb_id\": \"tt1234567\", \"douban_id\": 99}], \"pagination\": {\"page\": 0, \"has_more\": true}}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "高清视界",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgImhlYWRlciI6IHsiWC1BUEktS2V5IjogImFyZWEta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIiwgIkNvbnRlbnQtVHlwZSI6ICJhcHBsaWNhdGlvbi9qc29uIiwgIlVzZXItQWdlbnQiOiAiVUEvMSJ9LCAianNvbiI6IHsiaWQiOiAxMX0sICJhbGxvd19yZWRpcmVjdHMiOiBmYWxzZSwgInByb3h5IjogZmFsc2UsICJwcm90b2NvbCI6ICJIREFyZWEiLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIiwgInJlc3VsdF9iYXNlX3VybCI6ICJodHRwczovL3B0LmV4YW1wbGUub3JnIn0=]https://pt.example.org/api/v1/torrents/genDlToken",
+       "page_url": "https://other.example.net/x",
+       "size": 2147483648,
+       "seeders": 3,
+       "peers": 1,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 1,
+     "has_more": true
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "0"
+      ],
+      [
+       "per_page",
+       "100"
+      ],
+      [
+       "sort",
+       "added"
+      ],
+      [
+       "order",
+       "desc"
+      ]
+     ],
+     "headers": {
+      "x-api-key": "area-key",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "bad_item",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " area-key "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"success\": true, \"code\": 0, \"data\": {\"items\": [\"x\"], \"pagination\": {\"page\": 0, \"has_more\": true}}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败（HDArea API 种子条目无效）",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "0"
+      ],
+      [
+       "per_page",
+       "100"
+      ],
+      [
+       "sort",
+       "added"
+      ],
+      [
+       "order",
+       "desc"
+      ]
+     ],
+     "headers": {
+      "x-api-key": "area-key",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "bad_items",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " area-key "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"success\": true, \"code\": 0, \"data\": {\"items\": {}, \"pagination\": {}}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败（HDArea API 种子分页结构无效）",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "0"
+      ],
+      [
+       "per_page",
+       "100"
+      ],
+      [
+       "sort",
+       "added"
+      ],
+      [
+       "order",
+       "desc"
+      ]
+     ],
+     "headers": {
+      "x-api-key": "area-key",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "http_401",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " area-key "
+   },
+   "replies": [
+    {
+     "status": 401,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败（HDArea API Key 已过期或无效）",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "0"
+      ],
+      [
+       "per_page",
+       "100"
+      ],
+      [
+       "sort",
+       "added"
+      ],
+      [
+       "order",
+       "desc"
+      ]
+     ],
+     "headers": {
+      "x-api-key": "area-key",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "code_401",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " area-key "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 401, \"success\": false}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败（HDArea API Key 已过期或无效）",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "0"
+      ],
+      [
+       "per_page",
+       "100"
+      ],
+      [
+       "sort",
+       "added"
+      ],
+      [
+       "order",
+       "desc"
+      ]
+     ],
+     "headers": {
+      "x-api-key": "area-key",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "http_403",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " area-key "
+   },
+   "replies": [
+    {
+     "status": 403,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"message\": \"ip area-key\"}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败（HDArea API Key 权限不足或 IP 不在白名单：ip [已隐藏]）",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "0"
+      ],
+      [
+       "per_page",
+       "100"
+      ],
+      [
+       "sort",
+       "added"
+      ],
+      [
+       "order",
+       "desc"
+      ]
+     ],
+     "headers": {
+      "x-api-key": "area-key",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "code_403",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " area-key "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": \"403\"}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败（HDArea API Key 权限不足或 IP 不在白名单）",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "0"
+      ],
+      [
+       "per_page",
+       "100"
+      ],
+      [
+       "sort",
+       "added"
+      ],
+      [
+       "order",
+       "desc"
+      ]
+     ],
+     "headers": {
+      "x-api-key": "area-key",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "http_500",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " area-key "
+   },
+   "replies": [
+    {
+     "status": 500,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"message\": \"a  b\\nc\"}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败（HDArea API 请求失败，HTTP 500：a b c）",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "0"
+      ],
+      [
+       "per_page",
+       "100"
+      ],
+      [
+       "sort",
+       "added"
+      ],
+      [
+       "order",
+       "desc"
+      ]
+     ],
+     "headers": {
+      "x-api-key": "area-key",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "http_502",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " area-key "
+   },
+   "replies": [
+    {
+     "status": 502,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "null"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败（HDArea API 请求失败，HTTP 502）",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "0"
+      ],
+      [
+       "per_page",
+       "100"
+      ],
+      [
+       "sort",
+       "added"
+      ],
+      [
+       "order",
+       "desc"
+      ]
+     ],
+     "headers": {
+      "x-api-key": "area-key",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "business",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " area-key "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"success\": false, \"code\": 1, \"message\": \"失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败\"}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败（HDArea API 请求失败：失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败失败）",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "0"
+      ],
+      [
+       "per_page",
+       "100"
+      ],
+      [
+       "sort",
+       "added"
+      ],
+      [
+       "order",
+       "desc"
+      ]
+     ],
+     "headers": {
+      "x-api-key": "area-key",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "no_success",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " area-key "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"data\": {}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败（HDArea API 请求失败：响应结构或业务状态无效）",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "0"
+      ],
+      [
+       "per_page",
+       "100"
+      ],
+      [
+       "sort",
+       "added"
+      ],
+      [
+       "order",
+       "desc"
+      ]
+     ],
+     "headers": {
+      "x-api-key": "area-key",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "no_data",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " area-key "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"success\": true, \"code\": 0}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败（HDArea API 响应缺少有效 data）",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "0"
+      ],
+      [
+       "per_page",
+       "100"
+      ],
+      [
+       "sort",
+       "added"
+      ],
+      [
+       "order",
+       "desc"
+      ]
+     ],
+     "headers": {
+      "x-api-key": "area-key",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "list_body",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " area-key "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "[]"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败（HDArea API 请求失败：响应结构或业务状态无效）",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "0"
+      ],
+      [
+       "per_page",
+       "100"
+      ],
+      [
+       "sort",
+       "added"
+      ],
+      [
+       "order",
+       "desc"
+      ]
+     ],
+     "headers": {
+      "x-api-key": "area-key",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "not_json",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " area-key "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "x"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败（HDArea API 请求失败：响应结构或业务状态无效）",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "0"
+      ],
+      [
+       "per_page",
+       "100"
+      ],
+      [
+       "sort",
+       "added"
+      ],
+      [
+       "order",
+       "desc"
+      ]
+     ],
+     "headers": {
+      "x-api-key": "area-key",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "no_response",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " area-key "
+   },
+   "replies": [
+    {
+     "fail": true
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败（无法连接 HDArea API）",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "0"
+      ],
+      [
+       "per_page",
+       "100"
+      ],
+      [
+       "sort",
+       "added"
+      ],
+      [
+       "order",
+       "desc"
+      ]
+     ],
+     "headers": {
+      "x-api-key": "area-key",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "rate_limited",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " area-key "
+   },
+   "replies": [
+    {
+     "status": 429,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"success\": false, \"code\": 429, \"message\": \"请 30 秒后重试\"}"
+    }
+   ],
+   "calls": [
+    {},
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "rate_limited",
+     "error": "HDArea 站点限流：请 30 秒后重试",
+     "raw_count": 0,
+     "has_more": null
+    },
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "rate_limited",
+     "error": "HDArea 站点限流：请 30 秒后重试",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "0"
+      ],
+      [
+       "per_page",
+       "100"
+      ],
+      [
+       "sort",
+       "added"
+      ],
+      [
+       "order",
+       "desc"
+      ]
+     ],
+     "headers": {
+      "x-api-key": "area-key",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 2,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "rate_default",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " area-key "
+   },
+   "replies": [
+    {
+     "status": 429,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{}"
+    }
+   ],
+   "calls": [
+    {},
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "rate_limited",
+     "error": "HDArea 站点限流：HTTP 429，请稍后重试",
+     "raw_count": 0,
+     "has_more": null
+    },
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "rate_limited",
+     "error": "HDArea 站点限流：HTTP 429，请稍后重试",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "0"
+      ],
+      [
+       "per_page",
+       "100"
+      ],
+      [
+       "sort",
+       "added"
+      ],
+      [
+       "order",
+       "desc"
+      ]
+     ],
+     "headers": {
+      "x-api-key": "area-key",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 2,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "own_limit",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " area-key ",
+    "limit_interval": 600,
+    "limit_count": 1
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"success\": true, \"code\": 0, \"data\": {\"items\": [], \"pagination\": {\"page\": 0, \"has_more\": true}}}"
+    }
+   ],
+   "calls": [
+    {},
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 0,
+     "has_more": true
+    },
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "rate_limited",
+     "error": "站点限流：站点设置的访问间隔或次数未到，还需等待 600 秒（约 <HH:MM> 后可再访问）",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents",
+     "params": [
+      [
+       "page",
+       "0"
+      ],
+      [
+       "per_page",
+       "100"
+      ],
+      [
+       "sort",
+       "added"
+      ],
+      [
+       "order",
+       "desc"
+      ]
+     ],
+     "headers": {
+      "x-api-key": "area-key",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "page_size",
+   "name": "page_size",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " area-key "
+   },
+   "calls": [
+    {
+     "keyword": null
+    },
+    {
+     "keyword": "x"
+    }
+   ],
+   "results": [
+    100,
+    100
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "ok",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " area-key "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"success\": true, \"code\": 0, \"data\": {\"id\": 1, \"enabled\": true}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      true,
+      "连接成功"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/user/profile",
+     "params": [],
+     "headers": {
+      "x-api-key": "area-key",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "proxy",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": null,
+    "proxy": 1,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " area-key "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"success\": true, \"code\": 0, \"data\": {\"id\": 1, \"enabled\": true}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      true,
+      "连接成功"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/user/profile",
+     "params": [],
+     "headers": {
+      "x-api-key": "area-key",
+      "accept": "application/json",
+      "user-agent": "Contract-Site-UA/1.0"
+     },
+     "cookies": {},
+     "proxy": "http://proxy.test:3128",
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "disabled",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " area-key "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"success\": true, \"code\": 0, \"data\": {\"id\": 1, \"enabled\": false}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      false,
+      "HDArea 账号已被禁用"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/user/profile",
+     "params": [],
+     "headers": {
+      "x-api-key": "area-key",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "bad_id",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " area-key "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"success\": true, \"code\": 0, \"data\": {}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      false,
+      "HDArea API 整数字段无效"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/user/profile",
+     "params": [],
+     "headers": {
+      "x-api-key": "area-key",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "http_401",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " area-key "
+   },
+   "replies": [
+    {
+     "status": 401,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      false,
+      "HDArea API Key 已过期或无效"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/user/profile",
+     "params": [],
+     "headers": {
+      "x-api-key": "area-key",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "not_json",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " area-key "
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "x"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      false,
+      "HDArea API 请求失败：响应结构或业务状态无效"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/user/profile",
+     "params": [],
+     "headers": {
+      "x-api-key": "area-key",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "no_response",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " area-key "
+   },
+   "replies": [
+    {
+     "fail": true
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      false,
+      "无法连接 HDArea API"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/user/profile",
+     "params": [],
+     "headers": {
+      "x-api-key": "area-key",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "no_key",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": null
+   },
+   "replies": [],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      false,
+      "请在高清视界「控制面板 → 安全设定」获取 API Key，并填入站点 API Key"
+     ]
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "rate_limited",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " area-key "
+   },
+   "replies": [
+    {
+     "status": 429,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"success\": false, \"code\": 429, \"message\": \"请 30 秒后重试\"}"
+    }
+   ],
+   "calls": [
+    {},
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      false,
+      "HDArea 站点限流：请 30 秒后重试"
+     ]
+    },
+    {
+     "value": [
+      false,
+      "HDArea 站点限流：请 30 秒后重试"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/user/profile",
+     "params": [],
+     "headers": {
+      "x-api-key": "area-key",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "own_limit",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " area-key ",
+    "limit_interval": 600,
+    "limit_count": 1
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"success\": true, \"code\": 0, \"data\": {\"id\": 1, \"enabled\": true}}"
+    }
+   ],
+   "calls": [
+    {},
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      true,
+      "连接成功"
+     ]
+    },
+    {
+     "value": [
+      false,
+      "站点限流：站点设置的访问间隔或次数未到，还需等待 600 秒（约 <HH:MM> 后可再访问）"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/user/profile",
+     "params": [],
+     "headers": {
+      "x-api-key": "area-key",
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "download",
+   "name": "full_url",
+   "calls": [
+    {
+     "params": {
+      "protocol": "HDArea",
+      "header": {
+       "X-API-Key": "area-key"
+      },
+      "json": {
+       "id": 11
+      },
+      "result_base_url": "https://pt.example.org"
+     },
+     "status": 200,
+     "payload": {
+      "success": true,
+      "code": 0,
+      "data": {
+       "download_url": "https://pt.example.org/download.php?id=11&dl_token=t"
+      }
+     }
+    }
+   ],
+   "results": [
+    {
+     "value": "https://pt.example.org/download.php?id=11&dl_token=t"
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "download",
+   "name": "relative_url",
+   "calls": [
+    {
+     "params": {
+      "protocol": "HDArea",
+      "header": {
+       "X-API-Key": "area-key"
+      },
+      "json": {
+       "id": 11
+      },
+      "result_base_url": "https://pt.example.org"
+     },
+     "status": 200,
+     "payload": {
+      "success": true,
+      "code": 0,
+      "data": {
+       "download_url": "/download.php?id=11&dl_token=t"
+      }
+     }
+    }
+   ],
+   "results": [
+    {
+     "value": "https://pt.example.org/download.php?id=11&dl_token=t"
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "download",
+   "name": "token",
+   "calls": [
+    {
+     "params": {
+      "protocol": "HDArea",
+      "header": {
+       "X-API-Key": "area-key"
+      },
+      "json": {
+       "id": 11
+      },
+      "result_base_url": "https://pt.example.org"
+     },
+     "status": 200,
+     "payload": {
+      "success": true,
+      "code": 0,
+      "data": {
+       "dl_token": "a/b c+"
+      }
+     }
+    }
+   ],
+   "results": [
+    {
+     "value": "https://pt.example.org/download.php?id=11&dl_token=a%2Fb+c%2B"
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "download",
+   "name": "empty_url",
+   "calls": [
+    {
+     "params": {
+      "protocol": "HDArea",
+      "header": {
+       "X-API-Key": "area-key"
+      },
+      "json": {
+       "id": 11
+      },
+      "result_base_url": "https://pt.example.org"
+     },
+     "status": 200,
+     "payload": {
+      "success": true,
+      "code": 0,
+      "data": {
+       "download_url": "",
+       "dl_token": "t"
+      }
+     }
+    }
+   ],
+   "results": [
+    {
+     "value": "https://pt.example.org/download.php?id=11&dl_token=t"
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "download",
+   "name": "no_url",
+   "calls": [
+    {
+     "params": {
+      "protocol": "HDArea",
+      "header": {
+       "X-API-Key": "area-key"
+      },
+      "json": {
+       "id": 11
+      },
+      "result_base_url": "https://pt.example.org"
+     },
+     "status": 200,
+     "payload": {
+      "success": true,
+      "code": 0,
+      "data": {}
+     }
+    }
+   ],
+   "results": [
+    {
+     "error": "HDArea API 未返回有效的本站下载地址"
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "download",
+   "name": "bad_token",
+   "calls": [
+    {
+     "params": {
+      "protocol": "HDArea",
+      "header": {
+       "X-API-Key": "area-key"
+      },
+      "json": {
+       "id": 11
+      },
+      "result_base_url": "https://pt.example.org"
+     },
+     "status": 200,
+     "payload": {
+      "success": true,
+      "code": 0,
+      "data": {
+       "dl_token": 5
+      }
+     }
+    }
+   ],
+   "results": [
+    {
+     "error": "HDArea API 未返回有效的本站下载地址"
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "download",
+   "name": "number_url",
+   "calls": [
+    {
+     "params": {
+      "protocol": "HDArea",
+      "header": {
+       "X-API-Key": "area-key"
+      },
+      "json": {
+       "id": 11
+      },
+      "result_base_url": "https://pt.example.org"
+     },
+     "status": 200,
+     "payload": {
+      "success": true,
+      "code": 0,
+      "data": {
+       "download_url": 5
+      }
+     }
+    }
+   ],
+   "results": [
+    {
+     "error": "HDArea API 未返回有效的本站下载地址"
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "download",
+   "name": "other_origin",
+   "calls": [
+    {
+     "params": {
+      "protocol": "HDArea",
+      "header": {
+       "X-API-Key": "area-key"
+      },
+      "json": {
+       "id": 11
+      },
+      "result_base_url": "https://pt.example.org"
+     },
+     "status": 200,
+     "payload": {
+      "success": true,
+      "code": 0,
+      "data": {
+       "download_url": "https://other.example.net/download.php?id=11"
+      }
+     }
+    }
+   ],
+   "results": [
+    {
+     "error": "HDArea API 未返回有效的本站下载地址"
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "download",
+   "name": "http_origin",
+   "calls": [
+    {
+     "params": {
+      "protocol": "HDArea",
+      "header": {
+       "X-API-Key": "area-key"
+      },
+      "json": {
+       "id": 11
+      },
+      "result_base_url": "https://pt.example.org"
+     },
+     "status": 200,
+     "payload": {
+      "success": true,
+      "code": 0,
+      "data": {
+       "download_url": "http://pt.example.org/download.php?id=11"
+      }
+     }
+    }
+   ],
+   "results": [
+    {
+     "error": "HDArea API 未返回有效的本站下载地址"
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "download",
+   "name": "other_id",
+   "calls": [
+    {
+     "params": {
+      "protocol": "HDArea",
+      "header": {
+       "X-API-Key": "area-key"
+      },
+      "json": {
+       "id": 11
+      },
+      "result_base_url": "https://pt.example.org"
+     },
+     "status": 200,
+     "payload": {
+      "success": true,
+      "code": 0,
+      "data": {
+       "download_url": "/download.php?id=12"
+      }
+     }
+    }
+   ],
+   "results": [
+    {
+     "error": "HDArea API 返回的下载地址与所选种子不符"
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "download",
+   "name": "two_ids",
+   "calls": [
+    {
+     "params": {
+      "protocol": "HDArea",
+      "header": {
+       "X-API-Key": "area-key"
+      },
+      "json": {
+       "id": 11
+      },
+      "result_base_url": "https://pt.example.org"
+     },
+     "status": 200,
+     "payload": {
+      "success": true,
+      "code": 0,
+      "data": {
+       "download_url": "/download.php?id=11&id=11"
+      }
+     }
+    }
+   ],
+   "results": [
+    {
+     "error": "HDArea API 返回的下载地址与所选种子不符"
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "download",
+   "name": "userinfo",
+   "calls": [
+    {
+     "params": {
+      "protocol": "HDArea",
+      "header": {
+       "X-API-Key": "area-key"
+      },
+      "json": {
+       "id": 11
+      },
+      "result_base_url": "https://pt.example.org"
+     },
+     "status": 200,
+     "payload": {
+      "success": true,
+      "code": 0,
+      "data": {
+       "download_url": "https://a:b@pt.example.org/download.php?id=11"
+      }
+     }
+    }
+   ],
+   "results": [
+    {
+     "error": "HDArea API 未返回有效的本站下载地址"
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "download",
+   "name": "long_url",
+   "calls": [
+    {
+     "params": {
+      "protocol": "HDArea",
+      "header": {
+       "X-API-Key": "area-key"
+      },
+      "json": {
+       "id": 11
+      },
+      "result_base_url": "https://pt.example.org"
+     },
+     "status": 200,
+     "payload": {
+      "success": true,
+      "code": 0,
+      "data": {
+       "download_url": "/download.php?id=11&x=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+     }
+    }
+   ],
+   "results": [
+    {
+     "error": "HDArea API 未返回有效的本站下载地址"
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "download",
+   "name": "space_url",
+   "calls": [
+    {
+     "params": {
+      "protocol": "HDArea",
+      "header": {
+       "X-API-Key": "area-key"
+      },
+      "json": {
+       "id": 11
+      },
+      "result_base_url": "https://pt.example.org"
+     },
+     "status": 200,
+     "payload": {
+      "success": true,
+      "code": 0,
+      "data": {
+       "download_url": "/download.php?id=11&x=a b"
+      }
+     }
+    }
+   ],
+   "results": [
+    {
+     "error": "HDArea API 未返回有效的本站下载地址"
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "download",
+   "name": "no_params",
+   "calls": [
+    {
+     "params": {
+      "protocol": "HDArea",
+      "header": null,
+      "json": null,
+      "result_base_url": null
+     },
+     "status": 200,
+     "payload": {
+      "success": true,
+      "code": 0,
+      "data": {
+       "dl_token": "t"
+      }
+     }
+    }
+   ],
+   "results": [
+    {
+     "error": "HDArea API 未返回有效的本站下载地址"
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "download",
+   "name": "no_status",
+   "calls": [
+    {
+     "params": {
+      "protocol": "HDArea",
+      "header": {
+       "X-API-Key": "area-key"
+      },
+      "json": {
+       "id": 11
+      },
+      "result_base_url": "https://pt.example.org"
+     },
+     "status": null,
+     "payload": {
+      "success": true,
+      "code": 0,
+      "data": {}
+     }
+    }
+   ],
+   "results": [
+    {
+     "error": "无法连接 HDArea API"
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "download",
+   "name": "rejected",
+   "calls": [
+    {
+     "params": {
+      "protocol": "HDArea",
+      "header": {
+       "X-API-Key": "area-key"
+      },
+      "json": {
+       "id": 11
+      },
+      "result_base_url": "https://pt.example.org"
+     },
+     "status": 403,
+     "payload": {
+      "message": "no area-key"
+     }
+    }
+   ],
+   "results": [
+    {
+     "error": "HDArea API Key 权限不足或 IP 不在白名单：no [已隐藏]"
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "download",
+   "name": "null_payload",
+   "calls": [
+    {
+     "params": {
+      "protocol": "HDArea",
+      "header": {
+       "X-API-Key": "area-key"
+      },
+      "json": {
+       "id": 11
+      },
+      "result_base_url": "https://pt.example.org"
+     },
+     "status": 200,
+     "payload": null
+    }
+   ],
+   "results": [
+    {
+     "error": "HDArea API 请求失败：响应结构或业务状态无效"
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "restore",
+   "name": "restore",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " area-key "
+   },
+   "calls": [
+    {
+     "page_url": "https://pt.example.org/details.php?id=11",
+     "enclosure": null
+    }
+   ],
+   "results": [
+    {
+     "value": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgImhlYWRlciI6IHsiWC1BUEktS2V5IjogImFyZWEta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIiwgIkNvbnRlbnQtVHlwZSI6ICJhcHBsaWNhdGlvbi9qc29uIiwgIlVzZXItQWdlbnQiOiAiVUEvMSJ9LCAianNvbiI6IHsiaWQiOiAxMX0sICJhbGxvd19yZWRpcmVjdHMiOiBmYWxzZSwgInByb3h5IjogZmFsc2UsICJwcm90b2NvbCI6ICJIREFyZWEiLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIiwgInJlc3VsdF9iYXNlX3VybCI6ICJodHRwczovL3B0LmV4YW1wbGUub3JnIn0=]https://pt.example.org/api/v1/torrents/genDlToken"
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "restore",
+   "name": "restore_proxy",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": null,
+    "proxy": 1,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " area-key "
+   },
+   "calls": [
+    {
+     "page_url": "https://pt.example.org/details.php?id=11",
+     "enclosure": null
+    }
+   ],
+   "results": [
+    {
+     "value": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgImhlYWRlciI6IHsiWC1BUEktS2V5IjogImFyZWEta2V5IiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uIiwgIkNvbnRlbnQtVHlwZSI6ICJhcHBsaWNhdGlvbi9qc29uIiwgIlVzZXItQWdlbnQiOiAiQ29udHJhY3QtU2l0ZS1VQS8xLjAifSwgImpzb24iOiB7ImlkIjogMTF9LCAiYWxsb3dfcmVkaXJlY3RzIjogZmFsc2UsICJwcm94eSI6IHRydWUsICJwcm90b2NvbCI6ICJIREFyZWEiLCAicmVzdWx0IjogImRhdGEuZG93bmxvYWRfdXJsIiwgInJlc3VsdF9iYXNlX3VybCI6ICJodHRwczovL3B0LmV4YW1wbGUub3JnIn0=]https://pt.example.org/api/v1/torrents/genDlToken"
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "restore",
+   "name": "restore_no_key",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": null
+   },
+   "calls": [
+    {
+     "page_url": "https://pt.example.org/details.php?id=11",
+     "enclosure": null
+    }
+   ],
+   "results": [
+    {
+     "value": null
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "restore",
+   "name": "restore_unknown",
+   "site": {
+    "id": 1,
+    "name": "高清视界",
+    "domain": "https://pt.example.org/",
+    "parser": "HDArea",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      {
+       "id": "300"
+      }
+     ],
+     "tv": [
+      {
+       "id": 402
+      },
+      {
+       "id": 300
+      }
+     ]
+    },
+    "apikey": " area-key "
+   },
+   "calls": [
+    {
+     "enclosure": null
+    }
+   ],
+   "results": [
+    {
+     "value": null
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": []
+  }
+ ],
+ "site_user_agent": "Contract-Site-UA/1.0",
+ "user_agent": "MoviePilot/3.3.0 (Linux 6.18.44-fc-v3140; x86_64)",
+ "normal_user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36",
+ "proxy": "http://proxy.test:3128",
+ "timezone": "Asia/Shanghai"
+}

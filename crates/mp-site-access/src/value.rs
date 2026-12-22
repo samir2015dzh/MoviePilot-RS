@@ -2,6 +2,8 @@
 
 use serde_json::Value;
 
+use crate::adapter::SearchFailure;
+
 /// Python 真值判断。
 pub(crate) fn truthy(value: Option<&Value>) -> bool {
     match value {
@@ -50,6 +52,28 @@ pub(crate) fn int(value: Option<&Value>) -> Option<i64> {
         Value::Bool(b) => Some(i64::from(*b)),
         Value::String(s) => s.trim().parse().ok(),
         _ => None,
+    }
+}
+
+/// Python `int(value)`，无效时给出同样含义的 `ValueError`。
+pub(crate) fn py_int(value: &Value) -> Result<i64, SearchFailure> {
+    int(Some(value)).ok_or_else(|| {
+        let message = match value {
+            Value::String(s) => format!(
+                "invalid literal for int() with base 10: {}",
+                mp_config::str_repr(s)
+            ),
+            _ => "站点返回的整数字段无效".to_owned(),
+        };
+        SearchFailure::value_error(message)
+    })
+}
+
+/// `int(value or 0)`。
+pub(crate) fn int_or_zero(value: Option<&Value>) -> Result<i64, SearchFailure> {
+    match value {
+        Some(value) if truthy(Some(value)) => py_int(value),
+        _ => Ok(0),
     }
 }
 

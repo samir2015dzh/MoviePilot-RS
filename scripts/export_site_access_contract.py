@@ -525,7 +525,7 @@ class FakeHttp:
         self.requests.append({
             "method": method.upper(), "url": url, "params": pairs(options.get("params")), "headers": headers,
             "cookies": dict(client._cookies or {}), "proxy": self._proxy(client._proxies),  # noqa: SLF001
-            "timeout": client._timeout, "body": body, "redirects": options.get("allow_redirects", True)})  # noqa: SLF001
+            "timeout": client._timeout, "body": body, "redirects": options.get("follow_redirects", options.get("allow_redirects", True))})  # noqa: SLF001
         spec = self.replies.pop(0) if self.replies else {"status": 599, "headers": HTML, "body": "no route"}
         if spec.get("invalid"):
             raise ValueError("地址无效")

@@ -1,0 +1,5337 @@
+{
+ "meta": {
+  "generator": "scripts/export_site_api_contract.py",
+  "git": {
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {
+   "pydantic": "2.13.4",
+   "fastapi": "0.141.1",
+   "sqlalchemy": "2.0.52"
+  },
+  "hostname": "contract-host",
+  "items": 37
+ },
+ "scenarios": [
+  {
+   "kind": "search",
+   "name": "browse",
+   "site": {
+    "id": 1,
+    "name": "馒头",
+    "domain": "https://pt.example.org/",
+    "parser": "mTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "team-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": \"0\", \"message\": \"SUCCESS\", \"data\": {\"pageNumber\": 1, \"totalPages\": 3, \"data\": [{\"id\": \"11\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\"}}, {\"id\": 12, \"createdDate\": \"1767225600\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"402\", \"size\": \"2147483648\", \"labels\": \"0\", \"imdb\": null, \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\"}, \"labelsNew\": [\"中字\", \"DIY\"]}, {\"id\": \"13\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"404\", \"size\": \"2147483648\", \"labels\": null, \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\"}}, {\"id\": \"14\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"999\", \"size\": null, \"labels\": \"9\", \"imdb\": \"none\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\"}}, {\"id\": \"15\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": null, \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\", \"discountEndTime\": \"2026-02-01 00:00:00\"}}, {\"id\": \"16\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\", \"promotionRule\": {\"discount\": \"FREE\", \"endTime\": \"1767225600\"}, \"discountEndTime\": \"2026-02-01 00:00:00\"}}, {\"id\": \"17\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\", \"promotionRule\": {}}}, {\"id\": \"18\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"FREE\", \"promotionRule\": {\"endTime\": \"2026-03-01 00:00:00\"}}}, {\"id\": \"19\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\", \"mallSingleFree\": {\"status\": \"ONGOING\", \"endDate\": \"2026-04-01 00:00:00\"}}}, {\"id\": \"30\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\", \"mallSingleFree\": {\"status\": \"END\", \"endDate\": \"2026-04-01 00:00:00\"}}}, {\"id\": \"20\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"FREE\"}}, {\"id\": \"21\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"PERCENT_50\"}}, {\"id\": \"22\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"PERCENT_70\"}}, {\"id\": \"23\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"_2X\"}}, {\"id\": \"24\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"_2X_FREE\"}}, {\"id\": \"25\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"_2X_PERCENT_50\"}}, {\"id\": \"26\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"OTHER\"}}, {\"id\": \"27\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": null}}]}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMTEifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/11",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAxMn0sICJoZWFkZXIiOiB7IlVzZXItQWdlbnQiOiAiVUEvMSIsICJBY2NlcHQiOiAiYXBwbGljYXRpb24vanNvbiwgdGV4dC9wbGFpbiwgKi8qIiwgIngtYXBpLWtleSI6ICJ0ZWFtLWtleSJ9LCAicHJveHkiOiBmYWxzZSwgInJlc3VsdCI6ICJkYXRhIn0=]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/12",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "中字",
+        "DIY"
+       ],
+       "pri_order": 0,
+       "category": "电视剧",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMTMifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/13",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMTQifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/14",
+       "size": 0,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMTUifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/15",
+       "size": 2147483648,
+       "seeders": 0,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": "2026-02-01 00:00:00",
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMTYifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/16",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": "2026-01-01 08:00:00",
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMTcifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/17",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMTgifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/18",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": "2026-03-01 00:00:00",
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMTkifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/19",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": "2026-04-01 00:00:00",
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMzAifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/30",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMjAifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/20",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMjEifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/21",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "50%"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMjIifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/22",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.3,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "30%"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMjMifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/23",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "2X"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMjQifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/24",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "2X免费"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMjUifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/25",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "2X 50%"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMjYifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/26",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMjcifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/27",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 18,
+     "has_more": true
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.example.org/api/torrent/search",
+     "params": [],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "UA/1",
+      "x-api-key": "team-key"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": {
+      "json": {
+       "keyword": null,
+       "categories": [],
+       "pageNumber": 1,
+       "pageSize": 100,
+       "visible": 1
+      }
+     },
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "keyword",
+   "site": {
+    "id": 1,
+    "name": "馒头",
+    "domain": "https://pt.example.org/",
+    "parser": "mTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": null,
+    "proxy": 1,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "team-key",
+    "timeout": 40
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": \"0\", \"message\": \"SUCCESS\", \"data\": {\"pageNumber\": 1, \"totalPages\": 3, \"data\": [{\"id\": \"11\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\"}}, {\"id\": 12, \"createdDate\": \"1767225600\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"402\", \"size\": \"2147483648\", \"labels\": \"0\", \"imdb\": null, \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\"}, \"labelsNew\": [\"中字\", \"DIY\"]}, {\"id\": \"13\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"404\", \"size\": \"2147483648\", \"labels\": null, \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\"}}, {\"id\": \"14\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"999\", \"size\": null, \"labels\": \"9\", \"imdb\": \"none\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\"}}, {\"id\": \"15\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": null, \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\", \"discountEndTime\": \"2026-02-01 00:00:00\"}}, {\"id\": \"16\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\", \"promotionRule\": {\"discount\": \"FREE\", \"endTime\": \"1767225600\"}, \"discountEndTime\": \"2026-02-01 00:00:00\"}}, {\"id\": \"17\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\", \"promotionRule\": {}}}, {\"id\": \"18\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"FREE\", \"promotionRule\": {\"endTime\": \"2026-03-01 00:00:00\"}}}, {\"id\": \"19\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\", \"mallSingleFree\": {\"status\": \"ONGOING\", \"endDate\": \"2026-04-01 00:00:00\"}}}, {\"id\": \"30\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\", \"mallSingleFree\": {\"status\": \"END\", \"endDate\": \"2026-04-01 00:00:00\"}}}, {\"id\": \"20\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"FREE\"}}, {\"id\": \"21\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"PERCENT_50\"}}, {\"id\": \"22\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"PERCENT_70\"}}, {\"id\": \"23\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"_2X\"}}, {\"id\": \"24\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"_2X_FREE\"}}, {\"id\": \"25\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"_2X_PERCENT_50\"}}, {\"id\": \"26\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"OTHER\"}}, {\"id\": \"27\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": null}}]}}"
+    }
+   ],
+   "calls": [
+    {
+     "keyword": "流浪",
+     "page": 2
+    }
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "Contract-Site-UA/1.0",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMTEifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJDb250cmFjdC1TaXRlLVVBLzEuMCIsICJBY2NlcHQiOiAiYXBwbGljYXRpb24vanNvbiwgdGV4dC9wbGFpbiwgKi8qIiwgIngtYXBpLWtleSI6ICJ0ZWFtLWtleSJ9LCAicHJveHkiOiB0cnVlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/11",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "Contract-Site-UA/1.0",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAxMn0sICJoZWFkZXIiOiB7IlVzZXItQWdlbnQiOiAiQ29udHJhY3QtU2l0ZS1VQS8xLjAiLCAiQWNjZXB0IjogImFwcGxpY2F0aW9uL2pzb24sIHRleHQvcGxhaW4sICovKiIsICJ4LWFwaS1rZXkiOiAidGVhbS1rZXkifSwgInByb3h5IjogdHJ1ZSwgInJlc3VsdCI6ICJkYXRhIn0=]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/12",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "中字",
+        "DIY"
+       ],
+       "pri_order": 0,
+       "category": "电视剧",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "Contract-Site-UA/1.0",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMTMifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJDb250cmFjdC1TaXRlLVVBLzEuMCIsICJBY2NlcHQiOiAiYXBwbGljYXRpb24vanNvbiwgdGV4dC9wbGFpbiwgKi8qIiwgIngtYXBpLWtleSI6ICJ0ZWFtLWtleSJ9LCAicHJveHkiOiB0cnVlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/13",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "Contract-Site-UA/1.0",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMTQifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJDb250cmFjdC1TaXRlLVVBLzEuMCIsICJBY2NlcHQiOiAiYXBwbGljYXRpb24vanNvbiwgdGV4dC9wbGFpbiwgKi8qIiwgIngtYXBpLWtleSI6ICJ0ZWFtLWtleSJ9LCAicHJveHkiOiB0cnVlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/14",
+       "size": 0,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "Contract-Site-UA/1.0",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMTUifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJDb250cmFjdC1TaXRlLVVBLzEuMCIsICJBY2NlcHQiOiAiYXBwbGljYXRpb24vanNvbiwgdGV4dC9wbGFpbiwgKi8qIiwgIngtYXBpLWtleSI6ICJ0ZWFtLWtleSJ9LCAicHJveHkiOiB0cnVlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/15",
+       "size": 2147483648,
+       "seeders": 0,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": "2026-02-01 00:00:00",
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "Contract-Site-UA/1.0",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMTYifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJDb250cmFjdC1TaXRlLVVBLzEuMCIsICJBY2NlcHQiOiAiYXBwbGljYXRpb24vanNvbiwgdGV4dC9wbGFpbiwgKi8qIiwgIngtYXBpLWtleSI6ICJ0ZWFtLWtleSJ9LCAicHJveHkiOiB0cnVlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/16",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": "2026-01-01 08:00:00",
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "Contract-Site-UA/1.0",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMTcifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJDb250cmFjdC1TaXRlLVVBLzEuMCIsICJBY2NlcHQiOiAiYXBwbGljYXRpb24vanNvbiwgdGV4dC9wbGFpbiwgKi8qIiwgIngtYXBpLWtleSI6ICJ0ZWFtLWtleSJ9LCAicHJveHkiOiB0cnVlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/17",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "Contract-Site-UA/1.0",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMTgifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJDb250cmFjdC1TaXRlLVVBLzEuMCIsICJBY2NlcHQiOiAiYXBwbGljYXRpb24vanNvbiwgdGV4dC9wbGFpbiwgKi8qIiwgIngtYXBpLWtleSI6ICJ0ZWFtLWtleSJ9LCAicHJveHkiOiB0cnVlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/18",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": "2026-03-01 00:00:00",
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "Contract-Site-UA/1.0",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMTkifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJDb250cmFjdC1TaXRlLVVBLzEuMCIsICJBY2NlcHQiOiAiYXBwbGljYXRpb24vanNvbiwgdGV4dC9wbGFpbiwgKi8qIiwgIngtYXBpLWtleSI6ICJ0ZWFtLWtleSJ9LCAicHJveHkiOiB0cnVlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/19",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": "2026-04-01 00:00:00",
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "Contract-Site-UA/1.0",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMzAifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJDb250cmFjdC1TaXRlLVVBLzEuMCIsICJBY2NlcHQiOiAiYXBwbGljYXRpb24vanNvbiwgdGV4dC9wbGFpbiwgKi8qIiwgIngtYXBpLWtleSI6ICJ0ZWFtLWtleSJ9LCAicHJveHkiOiB0cnVlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/30",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "Contract-Site-UA/1.0",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMjAifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJDb250cmFjdC1TaXRlLVVBLzEuMCIsICJBY2NlcHQiOiAiYXBwbGljYXRpb24vanNvbiwgdGV4dC9wbGFpbiwgKi8qIiwgIngtYXBpLWtleSI6ICJ0ZWFtLWtleSJ9LCAicHJveHkiOiB0cnVlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/20",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "Contract-Site-UA/1.0",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMjEifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJDb250cmFjdC1TaXRlLVVBLzEuMCIsICJBY2NlcHQiOiAiYXBwbGljYXRpb24vanNvbiwgdGV4dC9wbGFpbiwgKi8qIiwgIngtYXBpLWtleSI6ICJ0ZWFtLWtleSJ9LCAicHJveHkiOiB0cnVlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/21",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "50%"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "Contract-Site-UA/1.0",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMjIifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJDb250cmFjdC1TaXRlLVVBLzEuMCIsICJBY2NlcHQiOiAiYXBwbGljYXRpb24vanNvbiwgdGV4dC9wbGFpbiwgKi8qIiwgIngtYXBpLWtleSI6ICJ0ZWFtLWtleSJ9LCAicHJveHkiOiB0cnVlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/22",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.3,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "30%"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "Contract-Site-UA/1.0",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMjMifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJDb250cmFjdC1TaXRlLVVBLzEuMCIsICJBY2NlcHQiOiAiYXBwbGljYXRpb24vanNvbiwgdGV4dC9wbGFpbiwgKi8qIiwgIngtYXBpLWtleSI6ICJ0ZWFtLWtleSJ9LCAicHJveHkiOiB0cnVlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/23",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "2X"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "Contract-Site-UA/1.0",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMjQifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJDb250cmFjdC1TaXRlLVVBLzEuMCIsICJBY2NlcHQiOiAiYXBwbGljYXRpb24vanNvbiwgdGV4dC9wbGFpbiwgKi8qIiwgIngtYXBpLWtleSI6ICJ0ZWFtLWtleSJ9LCAicHJveHkiOiB0cnVlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/24",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "2X免费"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "Contract-Site-UA/1.0",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMjUifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJDb250cmFjdC1TaXRlLVVBLzEuMCIsICJBY2NlcHQiOiAiYXBwbGljYXRpb24vanNvbiwgdGV4dC9wbGFpbiwgKi8qIiwgIngtYXBpLWtleSI6ICJ0ZWFtLWtleSJ9LCAicHJveHkiOiB0cnVlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/25",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "2X 50%"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "Contract-Site-UA/1.0",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMjYifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJDb250cmFjdC1TaXRlLVVBLzEuMCIsICJBY2NlcHQiOiAiYXBwbGljYXRpb24vanNvbiwgdGV4dC9wbGFpbiwgKi8qIiwgIngtYXBpLWtleSI6ICJ0ZWFtLWtleSJ9LCAicHJveHkiOiB0cnVlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/26",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "Contract-Site-UA/1.0",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMjcifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJDb250cmFjdC1TaXRlLVVBLzEuMCIsICJBY2NlcHQiOiAiYXBwbGljYXRpb24vanNvbiwgdGV4dC9wbGFpbiwgKi8qIiwgIngtYXBpLWtleSI6ICJ0ZWFtLWtleSJ9LCAicHJveHkiOiB0cnVlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/27",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 18,
+     "has_more": true
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.example.org/api/torrent/search",
+     "params": [],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "Contract-Site-UA/1.0",
+      "x-api-key": "team-key"
+     },
+     "cookies": {},
+     "proxy": "http://proxy.test:3128",
+     "timeout": 40,
+     "body": {
+      "json": {
+       "keyword": "流浪",
+       "categories": [],
+       "pageNumber": 3,
+       "pageSize": 100,
+       "visible": 1
+      }
+     },
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "imdb",
+   "site": {
+    "id": 1,
+    "name": "馒头",
+    "domain": "https://pt.example.org/",
+    "parser": "mTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "team-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": \"0\", \"message\": \"SUCCESS\", \"data\": {\"pageNumber\": 1, \"totalPages\": 3, \"data\": [{\"id\": \"11\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\"}}, {\"id\": 12, \"createdDate\": \"1767225600\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"402\", \"size\": \"2147483648\", \"labels\": \"0\", \"imdb\": null, \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\"}, \"labelsNew\": [\"中字\", \"DIY\"]}, {\"id\": \"13\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"404\", \"size\": \"2147483648\", \"labels\": null, \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\"}}, {\"id\": \"14\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"999\", \"size\": null, \"labels\": \"9\", \"imdb\": \"none\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\"}}, {\"id\": \"15\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": null, \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\", \"discountEndTime\": \"2026-02-01 00:00:00\"}}, {\"id\": \"16\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\", \"promotionRule\": {\"discount\": \"FREE\", \"endTime\": \"1767225600\"}, \"discountEndTime\": \"2026-02-01 00:00:00\"}}, {\"id\": \"17\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\", \"promotionRule\": {}}}, {\"id\": \"18\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"FREE\", \"promotionRule\": {\"endTime\": \"2026-03-01 00:00:00\"}}}, {\"id\": \"19\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\", \"mallSingleFree\": {\"status\": \"ONGOING\", \"endDate\": \"2026-04-01 00:00:00\"}}}, {\"id\": \"30\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\", \"mallSingleFree\": {\"status\": \"END\", \"endDate\": \"2026-04-01 00:00:00\"}}}, {\"id\": \"20\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"FREE\"}}, {\"id\": \"21\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"PERCENT_50\"}}, {\"id\": \"22\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"PERCENT_70\"}}, {\"id\": \"23\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"_2X\"}}, {\"id\": \"24\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"_2X_FREE\"}}, {\"id\": \"25\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"_2X_PERCENT_50\"}}, {\"id\": \"26\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"OTHER\"}}, {\"id\": \"27\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": null}}]}}"
+    }
+   ],
+   "calls": [
+    {
+     "keyword": "tt1234567",
+     "mtype": "movie"
+    }
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMTEifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/11",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAxMn0sICJoZWFkZXIiOiB7IlVzZXItQWdlbnQiOiAiVUEvMSIsICJBY2NlcHQiOiAiYXBwbGljYXRpb24vanNvbiwgdGV4dC9wbGFpbiwgKi8qIiwgIngtYXBpLWtleSI6ICJ0ZWFtLWtleSJ9LCAicHJveHkiOiBmYWxzZSwgInJlc3VsdCI6ICJkYXRhIn0=]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/12",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "中字",
+        "DIY"
+       ],
+       "pri_order": 0,
+       "category": "电视剧",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMTMifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/13",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMTQifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/14",
+       "size": 0,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMTUifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/15",
+       "size": 2147483648,
+       "seeders": 0,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": "2026-02-01 00:00:00",
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMTYifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/16",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": "2026-01-01 08:00:00",
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMTcifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/17",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMTgifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/18",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": "2026-03-01 00:00:00",
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMTkifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/19",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": "2026-04-01 00:00:00",
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMzAifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/30",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMjAifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/20",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMjEifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/21",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "50%"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMjIifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/22",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.3,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "30%"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMjMifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/23",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "2X"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMjQifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/24",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "2X免费"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMjUifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/25",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "2X 50%"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMjYifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/26",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMjcifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/27",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 18,
+     "has_more": true
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.example.org/api/torrent/search",
+     "params": [],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "UA/1",
+      "x-api-key": "team-key"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": {
+      "json": {
+       "keyword": "https://www.imdb.com/title/tt1234567",
+       "categories": [
+        "401",
+        "419",
+        "420",
+        "421",
+        "439",
+        "405",
+        "404"
+       ],
+       "pageNumber": 1,
+       "pageSize": 100,
+       "visible": 1
+      }
+     },
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "tv",
+   "site": {
+    "id": 1,
+    "name": "馒头",
+    "domain": "https://pt.example.org/",
+    "parser": "mTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "team-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": \"0\", \"message\": \"SUCCESS\", \"data\": {\"pageNumber\": 1, \"totalPages\": 3, \"data\": [{\"id\": \"11\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\"}}, {\"id\": 12, \"createdDate\": \"1767225600\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"402\", \"size\": \"2147483648\", \"labels\": \"0\", \"imdb\": null, \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\"}, \"labelsNew\": [\"中字\", \"DIY\"]}, {\"id\": \"13\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"404\", \"size\": \"2147483648\", \"labels\": null, \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\"}}, {\"id\": \"14\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"999\", \"size\": null, \"labels\": \"9\", \"imdb\": \"none\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\"}}, {\"id\": \"15\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": null, \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\", \"discountEndTime\": \"2026-02-01 00:00:00\"}}, {\"id\": \"16\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\", \"promotionRule\": {\"discount\": \"FREE\", \"endTime\": \"1767225600\"}, \"discountEndTime\": \"2026-02-01 00:00:00\"}}, {\"id\": \"17\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\", \"promotionRule\": {}}}, {\"id\": \"18\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"FREE\", \"promotionRule\": {\"endTime\": \"2026-03-01 00:00:00\"}}}, {\"id\": \"19\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\", \"mallSingleFree\": {\"status\": \"ONGOING\", \"endDate\": \"2026-04-01 00:00:00\"}}}, {\"id\": \"30\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\", \"mallSingleFree\": {\"status\": \"END\", \"endDate\": \"2026-04-01 00:00:00\"}}}, {\"id\": \"20\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"FREE\"}}, {\"id\": \"21\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"PERCENT_50\"}}, {\"id\": \"22\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"PERCENT_70\"}}, {\"id\": \"23\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"_2X\"}}, {\"id\": \"24\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"_2X_FREE\"}}, {\"id\": \"25\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"_2X_PERCENT_50\"}}, {\"id\": \"26\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"OTHER\"}}, {\"id\": \"27\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": null}}]}}"
+    }
+   ],
+   "calls": [
+    {
+     "keyword": "x",
+     "mtype": "tv"
+    }
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMTEifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/11",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAxMn0sICJoZWFkZXIiOiB7IlVzZXItQWdlbnQiOiAiVUEvMSIsICJBY2NlcHQiOiAiYXBwbGljYXRpb24vanNvbiwgdGV4dC9wbGFpbiwgKi8qIiwgIngtYXBpLWtleSI6ICJ0ZWFtLWtleSJ9LCAicHJveHkiOiBmYWxzZSwgInJlc3VsdCI6ICJkYXRhIn0=]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/12",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "中字",
+        "DIY"
+       ],
+       "pri_order": 0,
+       "category": "电视剧",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMTMifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/13",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMTQifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/14",
+       "size": 0,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMTUifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/15",
+       "size": 2147483648,
+       "seeders": 0,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": "2026-02-01 00:00:00",
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMTYifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/16",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": "2026-01-01 08:00:00",
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMTcifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/17",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMTgifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/18",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": "2026-03-01 00:00:00",
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMTkifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/19",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": "2026-04-01 00:00:00",
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMzAifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/30",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMjAifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/20",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMjEifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/21",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "50%"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMjIifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/22",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.3,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "30%"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMjMifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/23",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "2X"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMjQifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/24",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "2X免费"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMjUifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/25",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "2X 50%"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMjYifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/26",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMjcifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/27",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 18,
+     "has_more": true
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.example.org/api/torrent/search",
+     "params": [],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "UA/1",
+      "x-api-key": "team-key"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": {
+      "json": {
+       "keyword": "x",
+       "categories": [
+        "403",
+        "402",
+        "435",
+        "438",
+        "404",
+        "405"
+       ],
+       "pageNumber": 1,
+       "pageSize": 100,
+       "visible": 1
+      }
+     },
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "cat",
+   "site": {
+    "id": 1,
+    "name": "馒头",
+    "domain": "https://pt.example.org/",
+    "parser": "mTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "team-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": \"0\", \"message\": \"SUCCESS\", \"data\": {\"pageNumber\": 1, \"totalPages\": 3, \"data\": [{\"id\": \"11\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\"}}, {\"id\": 12, \"createdDate\": \"1767225600\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"402\", \"size\": \"2147483648\", \"labels\": \"0\", \"imdb\": null, \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\"}, \"labelsNew\": [\"中字\", \"DIY\"]}, {\"id\": \"13\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"404\", \"size\": \"2147483648\", \"labels\": null, \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\"}}, {\"id\": \"14\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"999\", \"size\": null, \"labels\": \"9\", \"imdb\": \"none\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\"}}, {\"id\": \"15\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": null, \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\", \"discountEndTime\": \"2026-02-01 00:00:00\"}}, {\"id\": \"16\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\", \"promotionRule\": {\"discount\": \"FREE\", \"endTime\": \"1767225600\"}, \"discountEndTime\": \"2026-02-01 00:00:00\"}}, {\"id\": \"17\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\", \"promotionRule\": {}}}, {\"id\": \"18\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"FREE\", \"promotionRule\": {\"endTime\": \"2026-03-01 00:00:00\"}}}, {\"id\": \"19\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\", \"mallSingleFree\": {\"status\": \"ONGOING\", \"endDate\": \"2026-04-01 00:00:00\"}}}, {\"id\": \"30\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\", \"mallSingleFree\": {\"status\": \"END\", \"endDate\": \"2026-04-01 00:00:00\"}}}, {\"id\": \"20\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"FREE\"}}, {\"id\": \"21\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"PERCENT_50\"}}, {\"id\": \"22\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"PERCENT_70\"}}, {\"id\": \"23\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"_2X\"}}, {\"id\": \"24\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"_2X_FREE\"}}, {\"id\": \"25\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"_2X_PERCENT_50\"}}, {\"id\": \"26\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"OTHER\"}}, {\"id\": \"27\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": null}}]}}"
+    }
+   ],
+   "calls": [
+    {
+     "mtype": "tv",
+     "cat": "401, 402"
+    }
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMTEifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/11",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAxMn0sICJoZWFkZXIiOiB7IlVzZXItQWdlbnQiOiAiVUEvMSIsICJBY2NlcHQiOiAiYXBwbGljYXRpb24vanNvbiwgdGV4dC9wbGFpbiwgKi8qIiwgIngtYXBpLWtleSI6ICJ0ZWFtLWtleSJ9LCAicHJveHkiOiBmYWxzZSwgInJlc3VsdCI6ICJkYXRhIn0=]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/12",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "中字",
+        "DIY"
+       ],
+       "pri_order": 0,
+       "category": "电视剧",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMTMifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/13",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMTQifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/14",
+       "size": 0,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "未知",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMTUifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/15",
+       "size": 2147483648,
+       "seeders": 0,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": "2026-02-01 00:00:00",
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMTYifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/16",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": "2026-01-01 08:00:00",
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMTcifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/17",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMTgifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/18",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": "2026-03-01 00:00:00",
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMTkifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/19",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": "2026-04-01 00:00:00",
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMzAifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/30",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMjAifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/20",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMjEifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/21",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "50%"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMjIifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/22",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.3,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "30%"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMjMifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/23",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "2X"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMjQifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/24",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "2X免费"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMjUifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/25",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.5,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "2X 50%"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMjYifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/26",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      },
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMjcifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/27",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 18,
+     "has_more": true
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.example.org/api/torrent/search",
+     "params": [],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "UA/1",
+      "x-api-key": "team-key"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": {
+      "json": {
+       "keyword": null,
+       "categories": [
+        "401",
+        "402"
+       ],
+       "pageNumber": 1,
+       "pageSize": 100,
+       "visible": 1
+      }
+     },
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "last_page",
+   "site": {
+    "id": 1,
+    "name": "馒头",
+    "domain": "https://pt.example.org/",
+    "parser": "mTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "team-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": \"0\", \"message\": \"SUCCESS\", \"data\": {\"pageNumber\": 3, \"totalPages\": 3, \"data\": [{\"id\": \"11\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\"}}]}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMTEifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/11",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 1,
+     "has_more": false
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.example.org/api/torrent/search",
+     "params": [],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "UA/1",
+      "x-api-key": "team-key"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": {
+      "json": {
+       "keyword": null,
+       "categories": [],
+       "pageNumber": 1,
+       "pageSize": 100,
+       "visible": 1
+      }
+     },
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "text_pages",
+   "site": {
+    "id": 1,
+    "name": "馒头",
+    "domain": "https://pt.example.org/",
+    "parser": "mTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "team-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": \"0\", \"message\": \"SUCCESS\", \"data\": {\"pageNumber\": \"1\", \"totalPages\": \"3\", \"data\": [{\"id\": \"11\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\"}}]}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMTEifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/11",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 1,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.example.org/api/torrent/search",
+     "params": [],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "UA/1",
+      "x-api-key": "team-key"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": {
+      "json": {
+       "keyword": null,
+       "categories": [],
+       "pageNumber": 1,
+       "pageSize": 100,
+       "visible": 1
+      }
+     },
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "empty",
+   "site": {
+    "id": 1,
+    "name": "馒头",
+    "domain": "https://pt.example.org/",
+    "parser": "mTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "team-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": \"0\", \"message\": \"SUCCESS\", \"data\": {\"pageNumber\": 1, \"totalPages\": 3, \"data\": []}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 0,
+     "has_more": true
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.example.org/api/torrent/search",
+     "params": [],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "UA/1",
+      "x-api-key": "team-key"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": {
+      "json": {
+       "keyword": null,
+       "categories": [],
+       "pageNumber": 1,
+       "pageSize": 100,
+       "visible": 1
+      }
+     },
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "null_items",
+   "site": {
+    "id": 1,
+    "name": "馒头",
+    "domain": "https://pt.example.org/",
+    "parser": "mTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "team-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": \"0\", \"message\": \"SUCCESS\", \"data\": {\"pageNumber\": 1, \"totalPages\": 3, \"data\": null}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 0,
+     "has_more": true
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.example.org/api/torrent/search",
+     "params": [],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "UA/1",
+      "x-api-key": "team-key"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": {
+      "json": {
+       "keyword": null,
+       "categories": [],
+       "pageNumber": 1,
+       "pageSize": 100,
+       "visible": 1
+      }
+     },
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "no_status",
+   "site": {
+    "id": 1,
+    "name": "馒头",
+    "domain": "https://pt.example.org/",
+    "parser": "mTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "team-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": \"0\", \"message\": \"SUCCESS\", \"data\": {\"pageNumber\": 1, \"totalPages\": 3, \"data\": [{\"id\": \"11\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\"}]}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "馒头",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One",
+       "description": "副标题",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMTEifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken",
+       "page_url": "https://pt.example.org/detail/11",
+       "size": 2147483648,
+       "seeders": 0,
+       "peers": 0,
+       "grabs": 0,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 1.0,
+       "hit_and_run": false,
+       "labels": [
+        "DIY",
+        "国配",
+        "中字"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "普通"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 1,
+     "has_more": true
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.example.org/api/torrent/search",
+     "params": [],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "UA/1",
+      "x-api-key": "team-key"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": {
+      "json": {
+       "keyword": null,
+       "categories": [],
+       "pageNumber": 1,
+       "pageSize": 100,
+       "visible": 1
+      }
+     },
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "null_status",
+   "site": {
+    "id": 1,
+    "name": "馒头",
+    "domain": "https://pt.example.org/",
+    "parser": "mTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "team-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": \"0\", \"message\": \"SUCCESS\", \"data\": {\"pageNumber\": 1, \"totalPages\": 3, \"data\": [{\"id\": \"11\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": null}]}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "<内部异常>",
+     "raw_count": 1,
+     "has_more": true
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.example.org/api/torrent/search",
+     "params": [],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "UA/1",
+      "x-api-key": "team-key"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": {
+      "json": {
+       "keyword": null,
+       "categories": [],
+       "pageNumber": 1,
+       "pageSize": 100,
+       "visible": 1
+      }
+     },
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "bad_size",
+   "site": {
+    "id": 1,
+    "name": "馒头",
+    "domain": "https://pt.example.org/",
+    "parser": "mTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "team-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": \"0\", \"message\": \"SUCCESS\", \"data\": {\"pageNumber\": 1, \"totalPages\": 3, \"data\": [{\"id\": \"11\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"1.5\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\"}}]}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "invalid literal for int() with base 10: '1.5'",
+     "raw_count": 1,
+     "has_more": true
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.example.org/api/torrent/search",
+     "params": [],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "UA/1",
+      "x-api-key": "team-key"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": {
+      "json": {
+       "keyword": null,
+       "categories": [],
+       "pageNumber": 1,
+       "pageSize": 100,
+       "visible": 1
+      }
+     },
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "no_key",
+   "site": {
+    "id": 1,
+    "name": "馒头",
+    "domain": "https://pt.example.org/",
+    "parser": "mTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": null
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": \"0\", \"message\": \"SUCCESS\", \"data\": {\"pageNumber\": 1, \"totalPages\": 3, \"data\": [{\"id\": \"11\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\"}}, {\"id\": 12, \"createdDate\": \"1767225600\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"402\", \"size\": \"2147483648\", \"labels\": \"0\", \"imdb\": null, \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\"}, \"labelsNew\": [\"中字\", \"DIY\"]}, {\"id\": \"13\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"404\", \"size\": \"2147483648\", \"labels\": null, \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\"}}, {\"id\": \"14\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"999\", \"size\": null, \"labels\": \"9\", \"imdb\": \"none\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\"}}, {\"id\": \"15\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": null, \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\", \"discountEndTime\": \"2026-02-01 00:00:00\"}}, {\"id\": \"16\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\", \"promotionRule\": {\"discount\": \"FREE\", \"endTime\": \"1767225600\"}, \"discountEndTime\": \"2026-02-01 00:00:00\"}}, {\"id\": \"17\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\", \"promotionRule\": {}}}, {\"id\": \"18\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"FREE\", \"promotionRule\": {\"endTime\": \"2026-03-01 00:00:00\"}}}, {\"id\": \"19\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\", \"mallSingleFree\": {\"status\": \"ONGOING\", \"endDate\": \"2026-04-01 00:00:00\"}}}, {\"id\": \"30\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"NORMAL\", \"mallSingleFree\": {\"status\": \"END\", \"endDate\": \"2026-04-01 00:00:00\"}}}, {\"id\": \"20\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"FREE\"}}, {\"id\": \"21\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"PERCENT_50\"}}, {\"id\": \"22\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"PERCENT_70\"}}, {\"id\": \"23\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"_2X\"}}, {\"id\": \"24\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"_2X_FREE\"}}, {\"id\": \"25\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"_2X_PERCENT_50\"}}, {\"id\": \"26\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": \"OTHER\"}}, {\"id\": \"27\", \"createdDate\": \"2026-01-02 03:04:05\", \"name\": \"Movie.One\", \"smallDescr\": \"副标题\", \"category\": \"401\", \"size\": \"2147483648\", \"labels\": \"7\", \"imdb\": \"https://www.imdb.com/title/tt1234567/\", \"status\": {\"seeders\": \"5\", \"leechers\": \"2\", \"timesCompleted\": \"9\", \"discount\": null}}]}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "business",
+   "site": {
+    "id": 1,
+    "name": "馒头",
+    "domain": "https://pt.example.org/",
+    "parser": "mTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "team-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": \"1\", \"message\": \"key無效\"}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.example.org/api/torrent/search",
+     "params": [],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "UA/1",
+      "x-api-key": "team-key"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": {
+      "json": {
+       "keyword": null,
+       "categories": [],
+       "pageNumber": 1,
+       "pageSize": 100,
+       "visible": 1
+      }
+     },
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "no_data",
+   "site": {
+    "id": 1,
+    "name": "馒头",
+    "domain": "https://pt.example.org/",
+    "parser": "mTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "team-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": \"0\"}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.example.org/api/torrent/search",
+     "params": [],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "UA/1",
+      "x-api-key": "team-key"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": {
+      "json": {
+       "keyword": null,
+       "categories": [],
+       "pageNumber": 1,
+       "pageSize": 100,
+       "visible": 1
+      }
+     },
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "http_500",
+   "site": {
+    "id": 1,
+    "name": "馒头",
+    "domain": "https://pt.example.org/",
+    "parser": "mTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "team-key"
+   },
+   "replies": [
+    {
+     "status": 500,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.example.org/api/torrent/search",
+     "params": [],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "UA/1",
+      "x-api-key": "team-key"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": {
+      "json": {
+       "keyword": null,
+       "categories": [],
+       "pageNumber": 1,
+       "pageSize": 100,
+       "visible": 1
+      }
+     },
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "no_response",
+   "site": {
+    "id": 1,
+    "name": "馒头",
+    "domain": "https://pt.example.org/",
+    "parser": "mTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "team-key"
+   },
+   "replies": [
+    {
+     "fail": true
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.example.org/api/torrent/search",
+     "params": [],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "UA/1",
+      "x-api-key": "team-key"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": {
+      "json": {
+       "keyword": null,
+       "categories": [],
+       "pageNumber": 1,
+       "pageSize": 100,
+       "visible": 1
+      }
+     },
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "not_json",
+   "site": {
+    "id": 1,
+    "name": "馒头",
+    "domain": "https://pt.example.org/",
+    "parser": "mTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "team-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "x"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "<内部异常>",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.example.org/api/torrent/search",
+     "params": [],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "UA/1",
+      "x-api-key": "team-key"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": {
+      "json": {
+       "keyword": null,
+       "categories": [],
+       "pageNumber": 1,
+       "pageSize": 100,
+       "visible": 1
+      }
+     },
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "api_domain",
+   "site": {
+    "id": 1,
+    "name": "馒头",
+    "domain": "https://pt.example.org/",
+    "parser": "mTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "team-key",
+    "api_domain": "https://api2.example.net/x"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": \"0\", \"message\": \"SUCCESS\", \"data\": {\"pageNumber\": 1, \"totalPages\": 3, \"data\": []}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 0,
+     "has_more": true
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api2.example.net/api/torrent/search",
+     "params": [],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "UA/1",
+      "x-api-key": "team-key"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": {
+      "json": {
+       "keyword": null,
+       "categories": [],
+       "pageNumber": 1,
+       "pageSize": 100,
+       "visible": 1
+      }
+     },
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "api_host",
+   "site": {
+    "id": 1,
+    "name": "馒头",
+    "domain": "https://pt.example.org/",
+    "parser": "mTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "team-key",
+    "api_host": "api3.example.net:8443/path"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": \"0\", \"message\": \"SUCCESS\", \"data\": {\"pageNumber\": 1, \"totalPages\": 3, \"data\": []}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 0,
+     "has_more": true
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api3.example.net:8443/api/torrent/search",
+     "params": [],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "UA/1",
+      "x-api-key": "team-key"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": {
+      "json": {
+       "keyword": null,
+       "categories": [],
+       "pageNumber": 1,
+       "pageSize": 100,
+       "visible": 1
+      }
+     },
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "api_site",
+   "site": {
+    "id": 1,
+    "name": "馒头",
+    "domain": "https://api.example.org/",
+    "parser": "mTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "team-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": \"0\", \"message\": \"SUCCESS\", \"data\": {\"pageNumber\": 1, \"totalPages\": 3, \"data\": []}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 0,
+     "has_more": true
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.example.org/api/torrent/search",
+     "params": [],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "UA/1",
+      "x-api-key": "team-key"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": {
+      "json": {
+       "keyword": null,
+       "categories": [],
+       "pageNumber": 1,
+       "pageSize": 100,
+       "visible": 1
+      }
+     },
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "long_domain",
+   "site": {
+    "id": 1,
+    "name": "馒头",
+    "domain": "https://kp.m.pt.example.org/",
+    "parser": "mTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "team-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": \"0\", \"message\": \"SUCCESS\", \"data\": {\"pageNumber\": 1, \"totalPages\": 3, \"data\": []}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 0,
+     "has_more": true
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.kp.m.pt.example.org/api/torrent/search",
+     "params": [],
+     "headers": {
+      "content-type": "application/json",
+      "user-agent": "UA/1",
+      "x-api-key": "team-key"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": {
+      "json": {
+       "keyword": null,
+       "categories": [],
+       "pageNumber": 1,
+       "pageSize": 100,
+       "visible": 1
+      }
+     },
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "kp.m.pt.example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "page_size",
+   "name": "page_size",
+   "site": {
+    "id": 1,
+    "name": "馒头",
+    "domain": "https://pt.example.org/",
+    "parser": "mTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "team-key"
+   },
+   "calls": [
+    {
+     "keyword": null
+    },
+    {
+     "keyword": "x"
+    }
+   ],
+   "results": [
+    100,
+    100
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "ok",
+   "site": {
+    "id": 1,
+    "name": "馒头",
+    "domain": "https://pt.example.org/",
+    "parser": "mTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "team-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"data\": {\"id\": \"1\"}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      true,
+      "连接成功"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.example.org/api/member/profile",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1",
+      "accept": "application/json, text/plain, */*",
+      "x-api-key": "team-key"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "proxy",
+   "site": {
+    "id": 1,
+    "name": "馒头",
+    "domain": "https://pt.example.org/",
+    "parser": "mTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": null,
+    "proxy": 1,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "team-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"data\": {\"id\": \"1\"}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      true,
+      "连接成功"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.example.org/api/member/profile",
+     "params": [],
+     "headers": {
+      "user-agent": "Contract-Site-UA/1.0",
+      "accept": "application/json, text/plain, */*",
+      "x-api-key": "team-key"
+     },
+     "cookies": {},
+     "proxy": "http://proxy.test:3128",
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "business",
+   "site": {
+    "id": 1,
+    "name": "馒头",
+    "domain": "https://pt.example.org/",
+    "parser": "mTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "team-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 1, \"message\": \"無效\"}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      false,
+      "無效"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.example.org/api/member/profile",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1",
+      "accept": "application/json, text/plain, */*",
+      "x-api-key": "team-key"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "no_message",
+   "site": {
+    "id": 1,
+    "name": "馒头",
+    "domain": "https://pt.example.org/",
+    "parser": "mTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "team-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 1}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      false,
+      "鉴权已过期或无效"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.example.org/api/member/profile",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1",
+      "accept": "application/json, text/plain, */*",
+      "x-api-key": "team-key"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "no_data",
+   "site": {
+    "id": 1,
+    "name": "馒头",
+    "domain": "https://pt.example.org/",
+    "parser": "mTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "team-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"message\": \"SUCCESS\"}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      false,
+      "SUCCESS"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.example.org/api/member/profile",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1",
+      "accept": "application/json, text/plain, */*",
+      "x-api-key": "team-key"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "null_body",
+   "site": {
+    "id": 1,
+    "name": "馒头",
+    "domain": "https://pt.example.org/",
+    "parser": "mTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "team-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "null"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      false,
+      "鉴权已过期或无效"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.example.org/api/member/profile",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1",
+      "accept": "application/json, text/plain, */*",
+      "x-api-key": "team-key"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "http_401",
+   "site": {
+    "id": 1,
+    "name": "馒头",
+    "domain": "https://pt.example.org/",
+    "parser": "mTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "team-key"
+   },
+   "replies": [
+    {
+     "status": 401,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      false,
+      "错误：401 Unauthorized"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.example.org/api/member/profile",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1",
+      "accept": "application/json, text/plain, */*",
+      "x-api-key": "team-key"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "no_response",
+   "site": {
+    "id": 1,
+    "name": "馒头",
+    "domain": "https://pt.example.org/",
+    "parser": "mTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "team-key"
+   },
+   "replies": [
+    {
+     "fail": true
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      false,
+      "无法打开网站！"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.example.org/api/member/profile",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1",
+      "accept": "application/json, text/plain, */*",
+      "x-api-key": "team-key"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "not_json",
+   "site": {
+    "id": 1,
+    "name": "馒头",
+    "domain": "https://pt.example.org/",
+    "parser": "mTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "team-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "x"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "error": "<内部异常>"
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.example.org/api/member/profile",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1",
+      "accept": "application/json, text/plain, */*",
+      "x-api-key": "team-key"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "no_key",
+   "site": {
+    "id": 1,
+    "name": "馒头",
+    "domain": "https://pt.example.org/",
+    "parser": "mTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": null
+   },
+   "replies": [
+    {
+     "status": 401,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      false,
+      "错误：401 Unauthorized"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://api.example.org/api/member/profile",
+     "params": [],
+     "headers": {
+      "user-agent": "UA/1",
+      "accept": "application/json, text/plain, */*"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "restore",
+   "name": "restore",
+   "site": {
+    "id": 1,
+    "name": "馒头",
+    "domain": "https://pt.example.org/",
+    "parser": "mTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "team-key"
+   },
+   "calls": [
+    {
+     "page_url": "https://pt.example.org/detail/11",
+     "enclosure": null
+    }
+   ],
+   "results": [
+    {
+     "value": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMTEifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken"
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "restore",
+   "name": "restore_proxy",
+   "site": {
+    "id": 1,
+    "name": "馒头",
+    "domain": "https://pt.example.org/",
+    "parser": "mTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 1,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "team-key"
+   },
+   "calls": [
+    {
+     "page_url": "https://pt.example.org/detail/11",
+     "enclosure": null
+    }
+   ],
+   "results": [
+    {
+     "value": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMTEifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogInRlYW0ta2V5In0sICJwcm94eSI6IHRydWUsICJyZXN1bHQiOiAiZGF0YSJ9]https://api.example.org/api/torrent/genDlToken"
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "restore",
+   "name": "restore_no_key",
+   "site": {
+    "id": 1,
+    "name": "馒头",
+    "domain": "https://pt.example.org/",
+    "parser": "mTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": null
+   },
+   "calls": [
+    {
+     "page_url": "https://pt.example.org/detail/11",
+     "enclosure": null
+    }
+   ],
+   "results": [
+    {
+     "value": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgInBhcmFtcyI6IHsiaWQiOiAiMTEifSwgImhlYWRlciI6IHsiVXNlci1BZ2VudCI6ICJVQS8xIiwgIkFjY2VwdCI6ICJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCAieC1hcGkta2V5IjogbnVsbH0sICJwcm94eSI6IGZhbHNlLCAicmVzdWx0IjogImRhdGEifQ==]https://api.example.org/api/torrent/genDlToken"
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "restore",
+   "name": "restore_unknown",
+   "site": {
+    "id": 1,
+    "name": "馒头",
+    "domain": "https://pt.example.org/",
+    "parser": "mTorrent",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "team-key"
+   },
+   "calls": [
+    {
+     "enclosure": null
+    }
+   ],
+   "results": [
+    {
+     "value": null
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": []
+  }
+ ],
+ "site_user_agent": "Contract-Site-UA/1.0",
+ "user_agent": "MoviePilot/3.3.0 (Linux 6.18.44-fc-v3140; x86_64)",
+ "normal_user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36",
+ "proxy": "http://proxy.test:3128",
+ "timezone": "Asia/Shanghai"
+}

@@ -4,8 +4,9 @@
 //!
 //! - [`module`]：[`SiteAccess`]，单站搜索与浏览（准入检查、站点限流、请求、失败分类、站点统计、结果补全）、
 //!   单页容量、检查点恢复、专站连接检测。
-//! - [`adapter`]：专站爬虫注册表。这里只登记 `HDWing`（通用页面加促销补全）；API 型爬虫由 #64、#65 登记，
-//!   登记前搜索这些站点明确失败，不会误走通用页面解析。
+//! - [`adapter`]：专站爬虫接口与注册表，`HDWing`（通用页面加促销补全）；名称已知但没有登记的站点搜索明确失败，
+//!   不会误走通用页面解析。
+//! - [`spider`]：API 型专站爬虫（工单 #64、#65；Python `app/modules/indexer/spider/`）。
 //! - [`connection`]：站点连接测试（专站检测优先，其余检查网页与登录状态）；浏览器渲染留端口，由 #70 实现。
 //! - [`protocol`]：下载协议规则（路径种子 ID、资源身份、短时签名、换票响应、站点加密载荷），并实现
 //!   `mp-torrent` 的 `SiteProtocol`、`ResourceIdentity`。
@@ -21,6 +22,8 @@ pub mod module;
 pub mod page;
 pub mod protocol;
 pub mod refresh;
+pub mod spider;
+mod time;
 mod value;
 
 pub use adapter::{AdapterRegistry, AdapterSearch, SearchArguments, SearchFailure, SiteAdapter};

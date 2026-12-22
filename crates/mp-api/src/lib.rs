@@ -201,6 +201,8 @@ pub struct AppState {
     sites: Arc<OnceLock<Arc<dyn mp_resource::service::SitesApi>>>,
     site_resources: Arc<OnceLock<mp_resource::SiteResources>>,
     site_access: Arc<OnceLock<Arc<mp_site_access::SiteAccess>>>,
+    /// 专站爬虫；全进程一份，爬虫内的令牌与结果缓存才能跨请求复用
+    site_adapters: mp_site_access::AdapterRegistry,
     api_prefix: Arc<str>,
     proxies: Arc<proxy::TrustedHosts>,
 }
@@ -229,6 +231,7 @@ impl AppState {
             sites: Arc::new(OnceLock::new()),
             site_resources: Arc::new(OnceLock::new()),
             site_access: Arc::new(OnceLock::new()),
+            site_adapters: mp_site_access::AdapterRegistry::default(),
             api_prefix: Arc::from(api_prefix.trim_end_matches('/')),
             proxies: Arc::new(proxy::TrustedHosts::from_env()),
         }
@@ -460,8 +463,9 @@ impl AppState {
                 pool: service.pool().clone(),
                 http: Arc::new(mp_site_access::HttpSite),
                 browser: Arc::new(mp_site_access::UnavailableBrowser),
-                adapters: mp_site_access::AdapterRegistry::default(),
+                adapters: self.site_adapters.clone(),
                 limiter: mp_site::throttle::shared_limiter(),
+                sleeper: Arc::new(mp_torrent::helper::TokioSleeper),
                 tz: jiff::tz::TimeZone::system(),
                 settings: Arc::new(move || {
                     mp_site_access::AccessSettings::from_settings(
