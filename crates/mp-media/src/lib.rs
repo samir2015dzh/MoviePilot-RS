@@ -46,8 +46,13 @@
 //!   非数组 `results` 视为空、无法解析的 `likes` 记 0、`id` 为布尔值的候选不查详情（Python 会请求 `/movie/True`）。
 //! - **`get_collection`**：`parts` 不是数组时返回 `None`（Python 原样返回该值）。
 //! - **限流与重试等待**：重试等待默认 2 秒，可在 [`tmdb::TmdbConfig::retry_backoff`] 调整（测试用短间隔）。
+//! - **经代理的超时**：Python 经代理请求 HTTPS 时，超时不受 `raise_exception=False` 约束而直接抛出，TMDB 客户端
+//!   因此不重试，也不算连接失败；Rust 与不经代理时一样重试一次，仍算连接失败。
 //! - **Fanart**：User-Agent 由 mp-http 决定（Python httpx 默认 `python-httpx2/<版本>`）；缓存键里的标识
 //!   一律是整数（Python 区分 `550` 与 `"550"`）；缺图告警不做去重。
+//! - **地址里的标识**：剧集组编号与豆瓣标识编码成一个路径段，空串、`.`、`..` 不请求、按没有结果处理；Python 原样
+//!   拼进地址，`..`、`/`、`?`、`#` 能改写请求目标与查询参数。数字与字母组成的正常标识两边相同；需要编码的豆瓣标识
+//!   （如中文，豆瓣没有这样的条目）签名按编码后的路径计算，与 Python 不同。
 //! - **discover / trending**：Python 仓的 `tmdbv3api/objs` 中已没有这两个模块（只剩过期的字节码），未移植。
 
 pub mod cache;

@@ -30,7 +30,7 @@ fn crash_child() {
     accept(async move {
         let stand = Stand::remote(port.parse().unwrap(), root.join("library"));
         let options = crate::test_db::admin_options().database(&database);
-        let app = App::start(options, &root, &stand, at(CHILD_START)).await;
+        let app = App::start(options, &root, &stand, at(CHILD_START), Media::Library).await;
         for _ in 0..10 {
             app.run("subscribe_search_queue").await;
             app.advance(12);

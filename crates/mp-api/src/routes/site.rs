@@ -1251,22 +1251,8 @@ fn priorities_body(headers: &HeaderMap, body: &[u8]) -> Result<Vec<(i64, i64)>, 
             error_type,
         }])
     };
-    if body.is_empty() {
-        return Err(list_issue(vec![json!("body")], "Field required", "missing"));
-    }
-    if !crate::response::is_json_content_type(content_type(headers)) {
-        return Err(list_issue(
-            vec![json!("body")],
-            "Input should be a valid list",
-            "list_type",
-        ));
-    }
-    let Ok(value) = serde_json::from_slice::<Value>(body) else {
-        // 与单个模型参数相同的 JSON 错误位置。
-        let fields = Fields::parse_json_body(body, content_type(headers));
-        fields.finish()?;
-        return Err(ApiError::internal(&"请求体解析失败"));
-    };
+    let value = crate::response::json_body(body, content_type(headers))
+        .map_err(|issue| ApiError::validation(vec![issue]))?;
     let Value::Array(items) = value else {
         return Err(list_issue(
             vec![json!("body")],

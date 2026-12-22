@@ -424,7 +424,7 @@ async fn read_upload(
     }
     let mut form = Multipart::from_request(request, &())
         .await
-        .map_err(|_| ApiError::bad_request("There was an error parsing the body"))?;
+        .map_err(|_| ApiError::bad_request("Missing boundary in multipart."))?;
     let mut found = None;
     // 请求体超过框架的总上限（2 MiB）时读取失败，同样按头像过大处理。
     let oversized = |error: &MultipartError| error.status() == StatusCode::PAYLOAD_TOO_LARGE;

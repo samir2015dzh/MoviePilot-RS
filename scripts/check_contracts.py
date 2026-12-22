@@ -9,6 +9,7 @@ tmdb/、fanart/、douban/、recognition/ 的场景录制只含假密钥且引用
 只用标准库，CI 的 contracts 任务直接用系统 python3 运行。
 """
 
+import hashlib
 import json
 import re
 import sys
@@ -1583,6 +1584,42 @@ def _check_media_recognize() -> list[str]:
     return errors
 
 
+def _check_media_details() -> list[str]:
+    """media_details/（工单 #89）：两份文件齐全，计数与 meta 一致，场景名唯一，记录完整，外部请求都有对应的应答。"""
+    base = ROOT / "media_details"
+    if not base.is_dir():
+        return []
+    errors: list[str] = []
+    for name in ("details", "cache"):
+        path = base / f"{name}.json"
+        if not path.is_file():
+            errors.append(f"contracts/media_details 缺少 {name}.json")
+            continue
+        document = json.loads(path.read_text(encoding="utf-8"))
+        meta, scenarios = document.get("meta") or {}, document.get("scenarios") or []
+        entries = [entry for scenario in scenarios for entry in scenario.get("exchanges") or []]
+        if not entries or meta.get("scenarios") != len(scenarios) or meta.get("exchanges") != len(entries):
+            errors.append(f"media_details/{name}.json 的 meta 计数与场景不符")
+        names = [scenario.get("name") for scenario in scenarios]
+        if len(set(names)) != len(names):
+            errors.append(f"media_details/{name}.json 有重复场景名")
+        fields = {"request", "requests", "response", "module_errors"} | ({"keys"} if name == "cache" else set())
+        if any(not fields <= entry.keys() for entry in entries):
+            errors.append(f"media_details/{name}.json 有不完整的记录")
+        if any(request.get("route") is None and not request.get("dropped") for entry in entries for request in entry.get("requests") or []):
+            errors.append(f"media_details/{name}.json 有没有应答的外部请求")
+        for scenario in scenarios:
+            deviation = scenario.get("deviation")
+            if deviation is None:
+                continue
+            count = len(deviation.get("paths") or [])
+            if not deviation.get("reason") or not (deviation.get("connections") or count == len(scenario["exchanges"])):
+                errors.append(f"media_details/{name}.json 的有意差异没有写明理由、请求路径或连接次数")
+        if not re.fullmatch(r"(\d)\1{31}", (document.get("environment") or {}).get("fake_key") or ""):
+            errors.append(f"media_details/{name}.json 的 environment.fake_key 不是固定假值")
+    return errors
+
+
 def _check_subscribe_execution() -> list[str]:
     """subscribe_execution/（工单 #75）：三份文件齐全，条目数与 meta 一致，场景名唯一，每步与每个请求都有结果和表的快照。"""
     base = ROOT / "subscribe_execution"
@@ -1713,6 +1750,76 @@ def _check_system_ops() -> list[str]:
         "https://movie.douban.com/", "https://webservice.fanart.tv", "https://api.tmdb.example/3/movie/550?api_key=synthetic-key",
     }:
         errors.append("system_ops/modules.json 有预期之外的请求地址")
+    return errors
+
+
+def _check_diagnosis() -> list[str]:
+    """diagnosis/（工单 #93）：两份文件齐全，条目数与 meta 一致，组内名称唯一，只有合成密钥，自检结果不含测试口令。"""
+    base = ROOT / "diagnosis"
+    if not base.is_dir():
+        return []
+    errors: list[str] = []
+    documents = {}
+    for name in ("nettest", "doctor"):
+        path = base / f"{name}.json"
+        if not path.is_file():
+            return [f"contracts/diagnosis 缺少 {name}.json"]
+        documents[name] = json.loads(path.read_text(encoding="utf-8"))
+    nettest, doctor = documents["nettest"], documents["doctor"]
+    counts = {
+        "nettest": {key: len(nettest[key]) for key in ("catalogues", "addresses", "redirects", "runs", "wire")},
+        "doctor": {**{key: len(cases) for key, cases in doctor["groups"].items()}, "reports": len(doctor["reports"])},
+    }
+    for name, expected in counts.items():
+        if any(not count or documents[name]["meta"].get(key) != count for key, count in expected.items()):
+            errors.append(f"diagnosis/{name}.json 的 meta 计数与内容不符")
+    for name, items in (("nettest", nettest["catalogues"]), ("nettest", nettest["runs"]), *(("doctor", cases) for cases in doctor["groups"].values())):
+        names = [item["name"] for item in items]
+        if len(set(names)) != len(names):
+            errors.append(f"diagnosis/{name}.json 有重复名称")
+    keys = {key for item in nettest["catalogues"] for rule in item["rules"] for key in re.findall(r"api_key=([^&]*)", rule["url"])}
+    if keys != {"synthetic-tmdb-key"}:
+        errors.append("diagnosis/nettest.json 含有合成密钥以外的 TMDB 密钥")
+    if any("requests" not in item or "result" not in item for item in nettest["runs"]):
+        errors.append("diagnosis/nettest.json 有不完整的样例")
+    if any("findings" not in item for cases in doctor["groups"].values() for item in cases):
+        errors.append("diagnosis/doctor.json 有不完整的样例")
+    return errors
+
+
+def _check_api_docs() -> list[str]:
+    """api_docs/（工单 #96）：文件齐全，条目数与 meta 一致，接口与 openapi/routes.json 相同，每条无效请求都有结果。"""
+    base = ROOT / "api_docs"
+    if not base.is_dir():
+        return []
+    errors: list[str] = []
+    documents = {}
+    for name in ("pages", "document", "requests", "schema"):
+        path = base / f"{name}.json"
+        if not path.is_file():
+            return [f"contracts/api_docs 缺少 {name}.json"]
+        documents[name] = json.loads(path.read_text(encoding="utf-8"))
+    pages, document, requests, schema = (documents[name] for name in ("pages", "document", "requests", "schema"))
+    operations = {f"{method.upper()} {path}" for path, item in document["document"]["paths"].items() for method in item}
+    cases = [case for item in requests["operations"].values() for case in item["cases"]]
+    for name, key, count in (
+        ("pages", "scenarios", len(pages["scenarios"])), ("document", "operations", len(operations)),
+        ("requests", "operations", len(requests["operations"])), ("requests", "cases", len(cases)),
+        ("schema", "requests", len(schema["requests"])),
+    ):
+        if not count or documents[name]["meta"].get(key) != count:
+            errors.append(f"api_docs/{name}.json 的 meta 计数与内容不符")
+    text = json.dumps(document["document"], ensure_ascii=False, separators=(",", ":"))
+    if hashlib.sha256(text.encode()).hexdigest() != document["meta"].get("sha256"):
+        errors.append("api_docs/document.json 的摘要与内容不符")
+    if any(key.startswith("x-") for key in document["document"]):
+        errors.append("api_docs/document.json 含有导出信息")
+    routes = json.loads((ROOT / "openapi" / "routes.json").read_text(encoding="utf-8"))["routes"]
+    expected = {f"{route['method']} {route['path'].replace(':path}', '}')}" for route in routes if route["in_openapi"]}
+    if operations != expected or set(requests["operations"]) != expected:
+        errors.append("api_docs 的接口与 openapi/routes.json 不符，需要一起更新")
+    if any(case["status"] < 400 or not (case.get("issues") or case.get("body") or case.get("unavailable")) for case in cases):
+        errors.append("api_docs/requests.json 有不完整的样例")
     return errors
 
 
@@ -2224,6 +2331,8 @@ def main() -> int:
     errors.extend(_check_maintenance())
     errors.extend(_check_config_write())
     errors.extend(_check_system_ops())
+    errors.extend(_check_diagnosis())
+    errors.extend(_check_api_docs())
     errors.extend(_check_message())
     errors.extend(_check_interaction())
     errors.extend(_check_mcp())
@@ -2235,6 +2344,7 @@ def main() -> int:
     errors.extend(_check_subscribe_search())
     errors.extend(_check_media_api())
     errors.extend(_check_media_recognize())
+    errors.extend(_check_media_details())
     errors.extend(_check_search_api())
     errors.extend(_check_subscribe_execution())
     errors.extend(_check_subscribe_activity())

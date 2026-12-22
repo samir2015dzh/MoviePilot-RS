@@ -252,11 +252,19 @@ impl ApiError {
     }
 }
 
+/// 由 [`ApiError`] 产生的响应附带的提示，供 `/mcp` 换成 JSON-RPC 的错误格式。
+#[derive(Debug, Clone)]
+pub(crate) struct ErrorMessage(pub std::sync::Arc<str>);
+
 impl IntoResponse for ApiError {
     fn into_response(self) -> Response {
-        let body = envelope(false, &public_message(&self.message), *self.data);
+        let message = public_message(&self.message);
+        let body = envelope(false, &message, *self.data);
         let mut response = json_response(self.status, &body);
         append_headers(response.headers_mut(), &self.headers);
+        response
+            .extensions_mut()
+            .insert(ErrorMessage(message.into()));
         response
     }
 }

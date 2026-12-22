@@ -1,14 +1,12 @@
 //! 整理后自动刮削（#113）：下载完成 → 整理入库 → 按批次写入 NFO 与图片，TMDB 与图床是本机替身。
 
 #[path = "../../../mp-recognize/tests/support/mod.rs"]
-mod support;
+pub mod support;
 
 use std::collections::{BTreeMap, HashMap};
 use std::path::Path;
 use std::sync::Mutex;
 
-use mp_api::media::ChainCatalog;
-use mp_recognize::RecognitionChain;
 use mp_runtime::event::{EventHandler, EventType};
 
 use super::*;
@@ -80,7 +78,7 @@ fn episode(number: i64) -> Value {
 }
 
 /// TMDB 与图床的应答。
-fn routes() -> Vec<Value> {
+pub fn routes() -> Vec<Value> {
     let api = |path: &str, body: &Value| {
         let response = json!({"status": 200, "json": body});
         json!({"host": "api.themoviedb.org", "path": path, "responses": [response]})

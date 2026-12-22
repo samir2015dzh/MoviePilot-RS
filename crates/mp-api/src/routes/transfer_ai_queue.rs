@@ -415,6 +415,7 @@ fn resolve_request(
     object: &Map<String, Value>,
     issues: Vec<ValidationIssue>,
 ) -> Result<ResolveRequest, ApiError> {
+    let earlier = issues.len();
     let mut body = Body::new(object, issues);
     let claim_token = body.string(
         "claim_token",
@@ -456,6 +457,18 @@ fn resolve_request(
     let season = body.int("season", true, Some(0), None);
     let episode = body.int("episode", true, Some(1), None);
     body.extra(&RESOLVE_FIELDS);
+    // `@model_validator(mode="after")`：replan 必须携带完整的媒体身份与结算版本；字段都合法时才检查，路径参数的问题不影响。
+    let complete = settlement_revision.is_some()
+        && media_source.is_some()
+        && media_id.as_deref().is_some_and(|id| !id.is_empty())
+        && media_type.is_some();
+    if body.issues.len() == earlier && action.as_deref() == Some(ACTION_REPLAN) && !complete {
+        body.issues.push(ValidationIssue::new(
+            &["body"],
+            "Value error, replan 需要 settlement_revision、media_source、media_id 与 media_type",
+            "value_error",
+        ));
+    }
     body.finish()?;
     let (Some(claim_token), Some(idempotency_key), Some(action)) =
         (claim_token, idempotency_key, action)
@@ -463,18 +476,6 @@ fn resolve_request(
         return Err(ApiError::internal(&"回写请求校验结果不完整"));
     };
     let replan = if action == ACTION_REPLAN {
-        // `@model_validator(mode="after")`：replan 必须携带完整的媒体身份与结算版本。
-        let complete = settlement_revision.is_some()
-            && media_source.is_some()
-            && media_id.as_deref().is_some_and(|id| !id.is_empty())
-            && media_type.is_some();
-        if !complete {
-            return Err(ApiError::validation(vec![ValidationIssue::new(
-                &["body"],
-                "Value error, replan 需要 settlement_revision、media_source、media_id 与 media_type",
-                "value_error",
-            )]));
-        }
         Some(AiQueueReplan {
             settlement_revision: settlement_revision.unwrap_or_default(),
             media_source: media_source.unwrap_or_default(),

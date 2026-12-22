@@ -17,8 +17,8 @@ use serde_json::Value;
 use super::error::{API_KEY_MISSING, CONNECTION_FAILED, RATE_LIMITED, TmdbError};
 use crate::cache::{TlruCache, seconds};
 use crate::text::{
-    invalid_int_message, parse_py_int, prefix_chars, py_repr, py_str, py_strip, py_type_name,
-    url_quote,
+    invalid_int_message, parse_py_int, path_segment, prefix_chars, py_repr, py_str, py_strip,
+    py_type_name, url_quote,
 };
 
 /// 请求超时（Python `TMDb._timeout`）。
@@ -558,8 +558,12 @@ impl TmdbClient {
             .await
     }
 
-    /// `TV.async_group_episodes` / `Group.async_details`（取 `groups`）。
+    /// `TV.async_group_episodes` / `Group.async_details`（取 `groups`）。剧集组编号来自请求，编码为一个路径段；
+    /// 编码后仍会改写路径的编号（`.`、`..`）不请求，结果为 `null`。
     pub async fn group_episodes(&self, group_id: &str) -> Result<Value, TmdbError> {
+        let Some(group_id) = path_segment(group_id) else {
+            return Ok(Value::Null);
+        };
         self.request_obj(&format!("/tv/episode_group/{group_id}"), "", Some("groups"))
             .await
     }

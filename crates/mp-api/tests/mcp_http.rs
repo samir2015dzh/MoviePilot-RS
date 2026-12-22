@@ -64,8 +64,8 @@ async fn rest_and_protocol_match_python() {
                 assert_eq!(header(&reply.headers, name), wanted[name].as_str(), "{at}");
             }
             if reply.status == StatusCode::METHOD_NOT_ALLOWED {
-                // 导出时没有装配应用的错误处理；这里的统一错误结构由接口契约核对。
-                assert_eq!(reply.body["message"], "Method Not Allowed", "{at}");
+                // 导出时没有装配应用的错误处理；完整结构见 `errors_on_the_endpoint_use_the_protocol_format`。
+                assert_eq!(reply.body["error"]["message"], "Method Not Allowed", "{at}");
                 continue;
             }
             let mut body = reply.body;
@@ -181,6 +181,44 @@ async fn credentials_and_origin() {
     let query = format!("/mcp?apikey={}", secret("user_key"));
     let reply = harness.request(&[], "POST", &query, Some(ping)).await;
     assert_eq!(reply.status, StatusCode::UNAUTHORIZED);
+}
+
+/// `/mcp` 的错误是 JSON-RPC 格式，子路径仍是统一响应格式；期望值取自 Python 的真实应用。
+#[tokio::test]
+async fn errors_on_the_endpoint_use_the_protocol_format() {
+    if !enabled() {
+        return;
+    }
+    let harness = Harness::new("mcp_errors", &[]).await;
+    let key = ("x-api-key", API_KEY);
+    let evil = ("origin", "https://evil.example.test");
+    let host = ("host", "nas.local:3001");
+    let cases: &[(&str, &[(&str, &str)], u16, i64, &str)] = &[
+        ("POST", &[], 401, -32001, "apikey 校验不通过"),
+        ("DELETE", &[], 401, -32001, "apikey 校验不通过"),
+        (
+            "POST",
+            &[key, host, evil],
+            403,
+            -32001,
+            "MCP 请求来源不受信任",
+        ),
+        ("GET", &[], 405, -32000, "Method Not Allowed"),
+        ("PUT", &[key], 405, -32000, "Method Not Allowed"),
+    ];
+    for (method, headers, status, code, message) in cases {
+        let reply = harness.request(headers, method, "/mcp", None).await;
+        assert_eq!(reply.status.as_u16(), *status, "{method}");
+        let expected = json!({"jsonrpc": "2.0", "id": null,
+            "error": {"code": code, "message": message, "data": null}});
+        assert_eq!(reply.body, expected, "{method}");
+        if *status == 405 {
+            assert!(header(&reply.headers, "allow").is_some());
+        }
+    }
+    let reply = harness.request(&[], "GET", "/mcp/tools", None).await;
+    let expected = json!({"success": false, "message": "apikey 校验不通过", "data": null});
+    assert_eq!((reply.status.as_u16(), &reply.body), (401, &expected));
 }
 
 #[tokio::test]

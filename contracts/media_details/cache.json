@@ -1,0 +1,1605 @@
+{
+ "environment": {
+  "baseline": {
+   "MEDIA_RECOGNIZE_SHARE": false,
+   "MEDIA_RECOGNIZE_SHARE_API": "",
+   "MP_SERVER_HOST": "https://mp-server.example",
+   "RECOGNIZE_PLUGIN_FIRST": false,
+   "RECOGNIZE_SOURCE": "themoviedb",
+   "SEARCH_SOURCE": "themoviedb,douban",
+   "TMDB_LOCALE": "zh"
+  },
+  "call_ts": "20261210",
+  "fake_key": "00000000000000000000000000000000",
+  "fake_key2": "11111111111111111111111111111111",
+  "load_ts": "20261209"
+ },
+ "materials": {},
+ "meta": {
+  "exchanges": 40,
+  "generator": "scripts/export_media_details_contract.py",
+  "git": {
+   "dirty": false,
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e"
+  },
+  "hostname": "contract-host",
+  "packages": {
+   "fastapi": "0.141.1",
+   "pydantic": "2.13.4",
+   "sqlalchemy": "2.0.52"
+  },
+  "python": "3.14.11",
+  "scenarios": 9
+ },
+ "scenarios": [
+  {
+   "exchanges": [
+    {
+     "keys": [],
+     "module_errors": [],
+     "request": {
+      "method": "GET",
+      "path": "/tmdb/cache",
+      "query": [],
+      "user": "admin"
+     },
+     "requests": [],
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "count": 0,
+        "data": [],
+        "recognized": 0,
+        "shared_recognize_enabled": false,
+        "shared_recognized": 0,
+        "unrecognized": 0
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "keys": [],
+     "module_errors": [],
+     "request": {
+      "method": "DELETE",
+      "path": "/tmdb/cache",
+      "query": [],
+      "user": "admin"
+     },
+     "requests": [],
+     "response": {
+      "headers": {},
+      "json": {
+       "data": null,
+       "message": "TheMovieDb 识别缓存清理完成",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "keys": [],
+     "module_errors": [],
+     "request": {
+      "method": "DELETE",
+      "path": "/tmdb/cache/x",
+      "query": [],
+      "user": "admin"
+     },
+     "requests": [],
+     "response": {
+      "headers": {},
+      "json": {
+       "data": null,
+       "message": "TheMovieDb 识别缓存不存在",
+       "success": false
+      },
+      "status": 200
+     }
+    },
+    {
+     "keys": [],
+     "module_errors": [],
+     "request": {
+      "method": "GET",
+      "path": "/tmdb/cache",
+      "query": [],
+      "user": "admin"
+     },
+     "requests": [],
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "count": 0,
+        "data": [],
+        "recognized": 0,
+        "shared_recognize_enabled": false,
+        "shared_recognized": 0,
+        "unrecognized": 0
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    }
+   ],
+   "name": "empty",
+   "seeds": []
+  },
+  {
+   "exchanges": [
+    {
+     "keys": [
+      "[未知][zh]Unknown Thing-2099-None",
+      "[电影][zh]Fight Club-1999-None",
+      "[电影][zh]What? #1 100% & more+-None-None",
+      "[电视剧][zh]Fate/Zero-2011-1"
+     ],
+     "module_errors": [],
+     "request": {
+      "method": "GET",
+      "path": "/tmdb/cache",
+      "query": [],
+      "user": "admin"
+     },
+     "requests": [],
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "count": 4,
+        "data": [
+         {
+          "backdrop_path": "",
+          "key": "[未知][zh]Unknown Thing-2099-None",
+          "media_type": "unknown",
+          "poster_path": "",
+          "title": "",
+          "tmdb_id": 0,
+          "year": ""
+         },
+         {
+          "backdrop_path": "/b.jpg",
+          "key": "[电影][zh]Fight Club-1999-None",
+          "media_type": "movie",
+          "poster_path": "/p.jpg",
+          "title": "搏击俱乐部",
+          "tmdb_id": 550,
+          "year": "1999"
+         },
+         {
+          "backdrop_path": "",
+          "key": "[电影][zh]What? #1 100% & more+-None-None",
+          "media_type": "movie",
+          "poster_path": "",
+          "title": "特殊字符",
+          "tmdb_id": 7,
+          "year": ""
+         },
+         {
+          "backdrop_path": "",
+          "key": "[电视剧][zh]Fate/Zero-2011-1",
+          "media_type": "tv",
+          "poster_path": "",
+          "title": "命运之夜前传",
+          "tmdb_id": 45845,
+          "year": "2011"
+         }
+        ],
+        "recognized": 3,
+        "shared_recognize_enabled": true,
+        "shared_recognized": 12,
+        "unrecognized": 1
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "keys": [
+      "[未知][zh]Unknown Thing-2099-None",
+      "[电影][zh]What? #1 100% & more+-None-None",
+      "[电视剧][zh]Fate/Zero-2011-1"
+     ],
+     "module_errors": [],
+     "request": {
+      "method": "DELETE",
+      "path": "/tmdb/cache/%5B%E7%94%B5%E5%BD%B1%5D%5Bzh%5DFight%20Club-1999-None",
+      "query": [],
+      "user": "admin"
+     },
+     "requests": [],
+     "response": {
+      "headers": {},
+      "json": {
+       "data": null,
+       "message": "TheMovieDb 识别缓存删除成功",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "keys": [
+      "[未知][zh]Unknown Thing-2099-None",
+      "[电影][zh]What? #1 100% & more+-None-None",
+      "[电视剧][zh]Fate/Zero-2011-1"
+     ],
+     "module_errors": [],
+     "request": {
+      "method": "DELETE",
+      "path": "/tmdb/cache/%5B%E7%94%B5%E5%BD%B1%5D%5Bzh%5DFight%20Club-1999-None",
+      "query": [],
+      "user": "admin"
+     },
+     "requests": [],
+     "response": {
+      "headers": {},
+      "json": {
+       "data": null,
+       "message": "TheMovieDb 识别缓存不存在",
+       "success": false
+      },
+      "status": 200
+     }
+    },
+    {
+     "keys": [
+      "[未知][zh]Unknown Thing-2099-None",
+      "[电影][zh]What? #1 100% & more+-None-None",
+      "[电视剧][zh]Fate/Zero-2011-1"
+     ],
+     "module_errors": [],
+     "request": {
+      "method": "GET",
+      "path": "/tmdb/cache",
+      "query": [],
+      "user": "admin"
+     },
+     "requests": [],
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "count": 3,
+        "data": [
+         {
+          "backdrop_path": "",
+          "key": "[未知][zh]Unknown Thing-2099-None",
+          "media_type": "unknown",
+          "poster_path": "",
+          "title": "",
+          "tmdb_id": 0,
+          "year": ""
+         },
+         {
+          "backdrop_path": "",
+          "key": "[电影][zh]What? #1 100% & more+-None-None",
+          "media_type": "movie",
+          "poster_path": "",
+          "title": "特殊字符",
+          "tmdb_id": 7,
+          "year": ""
+         },
+         {
+          "backdrop_path": "",
+          "key": "[电视剧][zh]Fate/Zero-2011-1",
+          "media_type": "tv",
+          "poster_path": "",
+          "title": "命运之夜前传",
+          "tmdb_id": 45845,
+          "year": "2011"
+         }
+        ],
+        "recognized": 2,
+        "shared_recognize_enabled": true,
+        "shared_recognized": 12,
+        "unrecognized": 1
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "keys": [
+      "[未知][zh]Unknown Thing-2099-None",
+      "[电影][zh]What? #1 100% & more+-None-None"
+     ],
+     "module_errors": [],
+     "request": {
+      "method": "DELETE",
+      "path": "/tmdb/cache/%5B%E7%94%B5%E8%A7%86%E5%89%A7%5D%5Bzh%5DFate%2FZero-2011-1",
+      "query": [],
+      "user": "admin"
+     },
+     "requests": [],
+     "response": {
+      "headers": {},
+      "json": {
+       "data": null,
+       "message": "TheMovieDb 识别缓存删除成功",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "keys": [
+      "[未知][zh]Unknown Thing-2099-None"
+     ],
+     "module_errors": [],
+     "request": {
+      "method": "DELETE",
+      "path": "/tmdb/cache/%5B%E7%94%B5%E5%BD%B1%5D%5Bzh%5DWhat%3F%20%231%20100%25%20%26%20more%2B-None-None",
+      "query": [],
+      "user": "admin"
+     },
+     "requests": [],
+     "response": {
+      "headers": {},
+      "json": {
+       "data": null,
+       "message": "TheMovieDb 识别缓存删除成功",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "keys": [
+      "[未知][zh]Unknown Thing-2099-None"
+     ],
+     "module_errors": [],
+     "request": {
+      "method": "GET",
+      "path": "/tmdb/cache",
+      "query": [],
+      "user": "admin"
+     },
+     "requests": [],
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "count": 1,
+        "data": [
+         {
+          "backdrop_path": "",
+          "key": "[未知][zh]Unknown Thing-2099-None",
+          "media_type": "unknown",
+          "poster_path": "",
+          "title": "",
+          "tmdb_id": 0,
+          "year": ""
+         }
+        ],
+        "recognized": 0,
+        "shared_recognize_enabled": true,
+        "shared_recognized": 12,
+        "unrecognized": 1
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "keys": [],
+     "module_errors": [],
+     "request": {
+      "method": "DELETE",
+      "path": "/tmdb/cache/%5B%E6%9C%AA%E7%9F%A5%5D%5Bzh%5DUnknown%20Thing-2099-None",
+      "query": [],
+      "user": "admin"
+     },
+     "requests": [],
+     "response": {
+      "headers": {},
+      "json": {
+       "data": null,
+       "message": "TheMovieDb 识别缓存删除成功",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "keys": [],
+     "module_errors": [],
+     "request": {
+      "method": "GET",
+      "path": "/tmdb/cache",
+      "query": [],
+      "user": "admin"
+     },
+     "requests": [],
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "count": 0,
+        "data": [],
+        "recognized": 0,
+        "shared_recognize_enabled": true,
+        "shared_recognized": 12,
+        "unrecognized": 0
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    }
+   ],
+   "name": "list_and_delete",
+   "seeds": [
+    {
+     "info": {
+      "backdrop_path": "/b.jpg",
+      "id": 550,
+      "media_type": "电影",
+      "poster_path": "/p.jpg",
+      "release_date": "1999-10-15",
+      "title": "搏击俱乐部"
+     },
+     "meta": {
+      "name": "Fight Club",
+      "season": null,
+      "type": "电影",
+      "year": "1999"
+     }
+    },
+    {
+     "info": {
+      "first_air_date": "2011-10-02",
+      "id": 45845,
+      "media_type": "电视剧",
+      "name": "命运之夜前传",
+      "poster_path": null
+     },
+     "meta": {
+      "name": "Fate/Zero",
+      "season": 1,
+      "type": "电视剧",
+      "year": "2011"
+     }
+    },
+    {
+     "info": {
+      "id": 7,
+      "media_type": "电影",
+      "release_date": "",
+      "title": "特殊字符"
+     },
+     "meta": {
+      "name": "What? #1 100% & more+",
+      "season": null,
+      "type": "电影",
+      "year": null
+     }
+    },
+    {
+     "info": {},
+     "meta": {
+      "name": "Unknown Thing",
+      "season": null,
+      "type": "未知",
+      "year": "2099"
+     }
+    }
+   ],
+   "share_count": 12,
+   "share_enabled": true
+  },
+  {
+   "exchanges": [
+    {
+     "keys": [
+      "[未知][zh]Unknown Thing-2099-None",
+      "[电影][zh]Fight Club-1999-None",
+      "[电影][zh]What? #1 100% & more+-None-None"
+     ],
+     "module_errors": [],
+     "request": {
+      "method": "DELETE",
+      "path": "/tmdb/cache/%5B%E7%94%B5%E8%A7%86%E5%89%A7%5D%5Bzh%5DFate/Zero-2011-1",
+      "query": [],
+      "user": "admin"
+     },
+     "requests": [],
+     "response": {
+      "headers": {},
+      "json": {
+       "data": null,
+       "message": "TheMovieDb 识别缓存删除成功",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "keys": [
+      "[未知][zh]Unknown Thing-2099-None",
+      "[电影][zh]Fight Club-1999-None",
+      "[电影][zh]What? #1 100% & more+-None-None"
+     ],
+     "module_errors": [],
+     "request": {
+      "method": "DELETE",
+      "path": "/tmdb/cache/",
+      "query": [],
+      "user": "admin"
+     },
+     "requests": [],
+     "response": {
+      "headers": {},
+      "json": {
+       "data": null,
+       "message": "TheMovieDb 识别缓存不存在",
+       "success": false
+      },
+      "status": 200
+     }
+    },
+    {
+     "keys": [
+      "[未知][zh]Unknown Thing-2099-None",
+      "[电影][zh]Fight Club-1999-None",
+      "[电影][zh]What? #1 100% & more+-None-None"
+     ],
+     "module_errors": [],
+     "request": {
+      "method": "DELETE",
+      "path": "/tmdb/cache/nothing/here",
+      "query": [],
+      "user": "admin"
+     },
+     "requests": [],
+     "response": {
+      "headers": {},
+      "json": {
+       "data": null,
+       "message": "TheMovieDb 识别缓存不存在",
+       "success": false
+      },
+      "status": 200
+     }
+    },
+    {
+     "keys": [
+      "[未知][zh]Unknown Thing-2099-None",
+      "[电影][zh]Fight Club-1999-None",
+      "[电影][zh]What? #1 100% & more+-None-None"
+     ],
+     "module_errors": [],
+     "request": {
+      "method": "GET",
+      "path": "/tmdb/cache",
+      "query": [],
+      "user": "admin"
+     },
+     "requests": [],
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "count": 3,
+        "data": [
+         {
+          "backdrop_path": "",
+          "key": "[未知][zh]Unknown Thing-2099-None",
+          "media_type": "unknown",
+          "poster_path": "",
+          "title": "",
+          "tmdb_id": 0,
+          "year": ""
+         },
+         {
+          "backdrop_path": "/b.jpg",
+          "key": "[电影][zh]Fight Club-1999-None",
+          "media_type": "movie",
+          "poster_path": "/p.jpg",
+          "title": "搏击俱乐部",
+          "tmdb_id": 550,
+          "year": "1999"
+         },
+         {
+          "backdrop_path": "",
+          "key": "[电影][zh]What? #1 100% & more+-None-None",
+          "media_type": "movie",
+          "poster_path": "",
+          "title": "特殊字符",
+          "tmdb_id": 7,
+          "year": ""
+         }
+        ],
+        "recognized": 2,
+        "shared_recognize_enabled": false,
+        "shared_recognized": 0,
+        "unrecognized": 1
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    }
+   ],
+   "name": "delete_with_slashes",
+   "seeds": [
+    {
+     "info": {
+      "backdrop_path": "/b.jpg",
+      "id": 550,
+      "media_type": "电影",
+      "poster_path": "/p.jpg",
+      "release_date": "1999-10-15",
+      "title": "搏击俱乐部"
+     },
+     "meta": {
+      "name": "Fight Club",
+      "season": null,
+      "type": "电影",
+      "year": "1999"
+     }
+    },
+    {
+     "info": {
+      "first_air_date": "2011-10-02",
+      "id": 45845,
+      "media_type": "电视剧",
+      "name": "命运之夜前传",
+      "poster_path": null
+     },
+     "meta": {
+      "name": "Fate/Zero",
+      "season": 1,
+      "type": "电视剧",
+      "year": "2011"
+     }
+    },
+    {
+     "info": {
+      "id": 7,
+      "media_type": "电影",
+      "release_date": "",
+      "title": "特殊字符"
+     },
+     "meta": {
+      "name": "What? #1 100% & more+",
+      "season": null,
+      "type": "电影",
+      "year": null
+     }
+    },
+    {
+     "info": {},
+     "meta": {
+      "name": "Unknown Thing",
+      "season": null,
+      "type": "未知",
+      "year": "2099"
+     }
+    }
+   ]
+  },
+  {
+   "exchanges": [
+    {
+     "keys": [],
+     "module_errors": [],
+     "request": {
+      "method": "DELETE",
+      "path": "/tmdb/cache",
+      "query": [],
+      "user": "admin"
+     },
+     "requests": [],
+     "response": {
+      "headers": {},
+      "json": {
+       "data": null,
+       "message": "TheMovieDb 识别缓存清理完成",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "keys": [],
+     "module_errors": [],
+     "request": {
+      "method": "GET",
+      "path": "/tmdb/cache",
+      "query": [],
+      "user": "admin"
+     },
+     "requests": [],
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "count": 0,
+        "data": [],
+        "recognized": 0,
+        "shared_recognize_enabled": false,
+        "shared_recognized": 7,
+        "unrecognized": 0
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "keys": [],
+     "module_errors": [],
+     "request": {
+      "method": "DELETE",
+      "path": "/tmdb/cache",
+      "query": [],
+      "user": "admin"
+     },
+     "requests": [],
+     "response": {
+      "headers": {},
+      "json": {
+       "data": null,
+       "message": "TheMovieDb 识别缓存清理完成",
+       "success": true
+      },
+      "status": 200
+     }
+    }
+   ],
+   "name": "clear",
+   "seeds": [
+    {
+     "info": {
+      "backdrop_path": "/b.jpg",
+      "id": 550,
+      "media_type": "电影",
+      "poster_path": "/p.jpg",
+      "release_date": "1999-10-15",
+      "title": "搏击俱乐部"
+     },
+     "meta": {
+      "name": "Fight Club",
+      "season": null,
+      "type": "电影",
+      "year": "1999"
+     }
+    },
+    {
+     "info": {
+      "first_air_date": "2011-10-02",
+      "id": 45845,
+      "media_type": "电视剧",
+      "name": "命运之夜前传",
+      "poster_path": null
+     },
+     "meta": {
+      "name": "Fate/Zero",
+      "season": 1,
+      "type": "电视剧",
+      "year": "2011"
+     }
+    },
+    {
+     "info": {
+      "id": 7,
+      "media_type": "电影",
+      "release_date": "",
+      "title": "特殊字符"
+     },
+     "meta": {
+      "name": "What? #1 100% & more+",
+      "season": null,
+      "type": "电影",
+      "year": null
+     }
+    },
+    {
+     "info": {},
+     "meta": {
+      "name": "Unknown Thing",
+      "season": null,
+      "type": "未知",
+      "year": "2099"
+     }
+    }
+   ],
+   "share_count": "7"
+  },
+  {
+   "exchanges": [
+    {
+     "keys": [
+      "[未知][zh]C-None-None",
+      "[电影][zh]A-None-None",
+      "[电影][zh]B-None-None"
+     ],
+     "module_errors": [],
+     "request": {
+      "method": "GET",
+      "path": "/tmdb/cache",
+      "query": [],
+      "user": "admin"
+     },
+     "requests": [],
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "count": 3,
+        "data": [
+         {
+          "backdrop_path": "",
+          "key": "[未知][zh]C-None-None",
+          "media_type": "unknown",
+          "poster_path": "",
+          "title": "剧名",
+          "tmdb_id": 552,
+          "year": "2002"
+         },
+         {
+          "backdrop_path": "",
+          "key": "[电影][zh]A-None-None",
+          "media_type": "movie",
+          "poster_path": "",
+          "title": "文本编号",
+          "tmdb_id": 550,
+          "year": "1999"
+         },
+         {
+          "backdrop_path": "",
+          "key": "[电影][zh]B-None-None",
+          "media_type": "unknown",
+          "poster_path": "",
+          "title": "",
+          "tmdb_id": 551,
+          "year": ""
+         }
+        ],
+        "recognized": 3,
+        "shared_recognize_enabled": false,
+        "shared_recognized": 0,
+        "unrecognized": 0
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    }
+   ],
+   "name": "odd_values",
+   "seeds": [
+    {
+     "info": {
+      "id": "550",
+      "media_type": "电影",
+      "release_date": "1999-05-01",
+      "title": "文本编号"
+     },
+     "meta": {
+      "name": "A",
+      "season": null,
+      "type": "电影",
+      "year": null
+     }
+    },
+    {
+     "info": {
+      "id": 551,
+      "media_type": "movie",
+      "release_date": "2001-01-01",
+      "title": "类型不是中文名"
+     },
+     "meta": {
+      "name": "B",
+      "season": null,
+      "type": "电影",
+      "year": null
+     }
+    },
+    {
+     "info": {
+      "first_air_date": "2002-01-01",
+      "id": 552,
+      "name": "剧名",
+      "title": "没有类型"
+     },
+     "meta": {
+      "name": "C",
+      "season": null,
+      "type": "未知",
+      "year": null
+     }
+    }
+   ],
+   "share_count": 0
+  },
+  {
+   "exchanges": [
+    {
+     "keys": [
+      "[电影][zh]Fight Club-1999-None",
+      "[电影][zh]T-None-None"
+     ],
+     "module_errors": [],
+     "request": {
+      "method": "GET",
+      "path": "/tmdb/cache",
+      "query": [],
+      "user": "admin"
+     },
+     "requests": [],
+     "response": {
+      "headers": {},
+      "json": {
+       "data": null,
+       "message": "未知错误",
+       "success": false
+      },
+      "status": 500
+     }
+    },
+    {
+     "keys": [
+      "[电影][zh]Fight Club-1999-None"
+     ],
+     "module_errors": [],
+     "request": {
+      "method": "DELETE",
+      "path": "/tmdb/cache/%5B%E7%94%B5%E5%BD%B1%5D%5Bzh%5DT-None-None",
+      "query": [],
+      "user": "admin"
+     },
+     "requests": [],
+     "response": {
+      "headers": {},
+      "json": {
+       "data": null,
+       "message": "TheMovieDb 识别缓存删除成功",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "keys": [
+      "[电影][zh]Fight Club-1999-None"
+     ],
+     "module_errors": [],
+     "request": {
+      "method": "GET",
+      "path": "/tmdb/cache",
+      "query": [],
+      "user": "admin"
+     },
+     "requests": [],
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "count": 1,
+        "data": [
+         {
+          "backdrop_path": "/b.jpg",
+          "key": "[电影][zh]Fight Club-1999-None",
+          "media_type": "movie",
+          "poster_path": "/p.jpg",
+          "title": "搏击俱乐部",
+          "tmdb_id": 550,
+          "year": "1999"
+         }
+        ],
+        "recognized": 1,
+        "shared_recognize_enabled": false,
+        "shared_recognized": 0,
+        "unrecognized": 0
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    }
+   ],
+   "name": "invalid_title",
+   "seeds": [
+    {
+     "info": {
+      "backdrop_path": "/b.jpg",
+      "id": 550,
+      "media_type": "电影",
+      "poster_path": "/p.jpg",
+      "release_date": "1999-10-15",
+      "title": "搏击俱乐部"
+     },
+     "meta": {
+      "name": "Fight Club",
+      "season": null,
+      "type": "电影",
+      "year": "1999"
+     }
+    },
+    {
+     "info": {
+      "id": 5,
+      "media_type": "电影",
+      "release_date": "2001-01-01",
+      "title": 5
+     },
+     "meta": {
+      "name": "T",
+      "season": null,
+      "type": "电影",
+      "year": null
+     }
+    }
+   ]
+  },
+  {
+   "exchanges": [
+    {
+     "keys": [
+      "[电影][zh]Fight Club-1999-None"
+     ],
+     "module_errors": [],
+     "request": {
+      "method": "GET",
+      "path": "/tmdb/cache",
+      "query": [],
+      "user": "admin"
+     },
+     "requests": [],
+     "response": {
+      "headers": {},
+      "json": {
+       "data": null,
+       "message": "未知错误",
+       "success": false
+      },
+      "status": 500
+     }
+    }
+   ],
+   "name": "invalid_share_count",
+   "seeds": [
+    {
+     "info": {
+      "backdrop_path": "/b.jpg",
+      "id": 550,
+      "media_type": "电影",
+      "poster_path": "/p.jpg",
+      "release_date": "1999-10-15",
+      "title": "搏击俱乐部"
+     },
+     "meta": {
+      "name": "Fight Club",
+      "season": null,
+      "type": "电影",
+      "year": "1999"
+     }
+    }
+   ],
+   "share_count": "很多"
+  },
+  {
+   "exchanges": [
+    {
+     "keys": [
+      "[未知][zh]Unknown Thing-2099-None",
+      "[电影][zh]Fight Club-1999-None",
+      "[电影][zh]What? #1 100% & more+-None-None",
+      "[电视剧][zh]Fate/Zero-2011-1"
+     ],
+     "module_errors": [],
+     "request": {
+      "method": "GET",
+      "path": "/tmdb/cache",
+      "query": [],
+      "user": "user"
+     },
+     "requests": [],
+     "response": {
+      "headers": {},
+      "json": {
+       "data": null,
+       "message": "用户权限不足",
+       "success": false
+      },
+      "status": 403
+     }
+    },
+    {
+     "keys": [
+      "[未知][zh]Unknown Thing-2099-None",
+      "[电影][zh]Fight Club-1999-None",
+      "[电影][zh]What? #1 100% & more+-None-None",
+      "[电视剧][zh]Fate/Zero-2011-1"
+     ],
+     "module_errors": [],
+     "request": {
+      "method": "DELETE",
+      "path": "/tmdb/cache",
+      "query": [],
+      "user": "user"
+     },
+     "requests": [],
+     "response": {
+      "headers": {},
+      "json": {
+       "data": null,
+       "message": "用户权限不足",
+       "success": false
+      },
+      "status": 403
+     }
+    },
+    {
+     "keys": [
+      "[未知][zh]Unknown Thing-2099-None",
+      "[电影][zh]Fight Club-1999-None",
+      "[电影][zh]What? #1 100% & more+-None-None",
+      "[电视剧][zh]Fate/Zero-2011-1"
+     ],
+     "module_errors": [],
+     "request": {
+      "method": "DELETE",
+      "path": "/tmdb/cache/%5B%E7%94%B5%E5%BD%B1%5D%5Bzh%5DFight%20Club-1999-None",
+      "query": [],
+      "user": "user"
+     },
+     "requests": [],
+     "response": {
+      "headers": {},
+      "json": {
+       "data": null,
+       "message": "用户权限不足",
+       "success": false
+      },
+      "status": 403
+     }
+    },
+    {
+     "keys": [
+      "[未知][zh]Unknown Thing-2099-None",
+      "[电影][zh]Fight Club-1999-None",
+      "[电影][zh]What? #1 100% & more+-None-None",
+      "[电视剧][zh]Fate/Zero-2011-1"
+     ],
+     "module_errors": [],
+     "request": {
+      "method": "DELETE",
+      "path": "/tmdb/cache/",
+      "query": [],
+      "user": "user"
+     },
+     "requests": [],
+     "response": {
+      "headers": {},
+      "json": {
+       "data": null,
+       "message": "用户权限不足",
+       "success": false
+      },
+      "status": 403
+     }
+    },
+    {
+     "keys": [
+      "[未知][zh]Unknown Thing-2099-None",
+      "[电影][zh]Fight Club-1999-None",
+      "[电影][zh]What? #1 100% & more+-None-None",
+      "[电视剧][zh]Fate/Zero-2011-1"
+     ],
+     "module_errors": [],
+     "request": {
+      "method": "GET",
+      "path": "/tmdb/cache",
+      "query": [],
+      "user": "anonymous"
+     },
+     "requests": [],
+     "response": {
+      "headers": {},
+      "json": {
+       "data": null,
+       "message": "Not authenticated",
+       "success": false
+      },
+      "status": 401
+     }
+    },
+    {
+     "keys": [
+      "[未知][zh]Unknown Thing-2099-None",
+      "[电影][zh]Fight Club-1999-None",
+      "[电影][zh]What? #1 100% & more+-None-None",
+      "[电视剧][zh]Fate/Zero-2011-1"
+     ],
+     "module_errors": [],
+     "request": {
+      "method": "DELETE",
+      "path": "/tmdb/cache",
+      "query": [],
+      "user": "anonymous"
+     },
+     "requests": [],
+     "response": {
+      "headers": {},
+      "json": {
+       "data": null,
+       "message": "Not authenticated",
+       "success": false
+      },
+      "status": 401
+     }
+    },
+    {
+     "keys": [
+      "[未知][zh]Unknown Thing-2099-None",
+      "[电影][zh]Fight Club-1999-None",
+      "[电影][zh]What? #1 100% & more+-None-None",
+      "[电视剧][zh]Fate/Zero-2011-1"
+     ],
+     "module_errors": [],
+     "request": {
+      "method": "DELETE",
+      "path": "/tmdb/cache/%5B%E7%94%B5%E5%BD%B1%5D%5Bzh%5DFight%20Club-1999-None",
+      "query": [],
+      "user": "anonymous"
+     },
+     "requests": [],
+     "response": {
+      "headers": {},
+      "json": {
+       "data": null,
+       "message": "Not authenticated",
+       "success": false
+      },
+      "status": 401
+     }
+    },
+    {
+     "keys": [
+      "[未知][zh]Unknown Thing-2099-None",
+      "[电影][zh]Fight Club-1999-None",
+      "[电影][zh]What? #1 100% & more+-None-None",
+      "[电视剧][zh]Fate/Zero-2011-1"
+     ],
+     "module_errors": [],
+     "request": {
+      "method": "DELETE",
+      "path": "/tmdb/cache/",
+      "query": [],
+      "user": "anonymous"
+     },
+     "requests": [],
+     "response": {
+      "headers": {},
+      "json": {
+       "data": null,
+       "message": "Not authenticated",
+       "success": false
+      },
+      "status": 401
+     }
+    },
+    {
+     "keys": [
+      "[未知][zh]Unknown Thing-2099-None",
+      "[电影][zh]Fight Club-1999-None",
+      "[电影][zh]What? #1 100% & more+-None-None",
+      "[电视剧][zh]Fate/Zero-2011-1"
+     ],
+     "module_errors": [],
+     "request": {
+      "method": "GET",
+      "path": "/tmdb/cache",
+      "query": [],
+      "user": "admin"
+     },
+     "requests": [],
+     "response": {
+      "headers": {},
+      "json": {
+       "data": {
+        "count": 4,
+        "data": [
+         {
+          "backdrop_path": "",
+          "key": "[未知][zh]Unknown Thing-2099-None",
+          "media_type": "unknown",
+          "poster_path": "",
+          "title": "",
+          "tmdb_id": 0,
+          "year": ""
+         },
+         {
+          "backdrop_path": "/b.jpg",
+          "key": "[电影][zh]Fight Club-1999-None",
+          "media_type": "movie",
+          "poster_path": "/p.jpg",
+          "title": "搏击俱乐部",
+          "tmdb_id": 550,
+          "year": "1999"
+         },
+         {
+          "backdrop_path": "",
+          "key": "[电影][zh]What? #1 100% & more+-None-None",
+          "media_type": "movie",
+          "poster_path": "",
+          "title": "特殊字符",
+          "tmdb_id": 7,
+          "year": ""
+         },
+         {
+          "backdrop_path": "",
+          "key": "[电视剧][zh]Fate/Zero-2011-1",
+          "media_type": "tv",
+          "poster_path": "",
+          "title": "命运之夜前传",
+          "tmdb_id": 45845,
+          "year": "2011"
+         }
+        ],
+        "recognized": 3,
+        "shared_recognize_enabled": false,
+        "shared_recognized": 0,
+        "unrecognized": 1
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    }
+   ],
+   "name": "permissions",
+   "seeds": [
+    {
+     "info": {
+      "backdrop_path": "/b.jpg",
+      "id": 550,
+      "media_type": "电影",
+      "poster_path": "/p.jpg",
+      "release_date": "1999-10-15",
+      "title": "搏击俱乐部"
+     },
+     "meta": {
+      "name": "Fight Club",
+      "season": null,
+      "type": "电影",
+      "year": "1999"
+     }
+    },
+    {
+     "info": {
+      "first_air_date": "2011-10-02",
+      "id": 45845,
+      "media_type": "电视剧",
+      "name": "命运之夜前传",
+      "poster_path": null
+     },
+     "meta": {
+      "name": "Fate/Zero",
+      "season": 1,
+      "type": "电视剧",
+      "year": "2011"
+     }
+    },
+    {
+     "info": {
+      "id": 7,
+      "media_type": "电影",
+      "release_date": "",
+      "title": "特殊字符"
+     },
+     "meta": {
+      "name": "What? #1 100% & more+",
+      "season": null,
+      "type": "电影",
+      "year": null
+     }
+    },
+    {
+     "info": {},
+     "meta": {
+      "name": "Unknown Thing",
+      "season": null,
+      "type": "未知",
+      "year": "2099"
+     }
+    }
+   ]
+  },
+  {
+   "exchanges": [
+    {
+     "keys": [
+      "[电影][zh]Fight Club-1999-None"
+     ],
+     "module_errors": [],
+     "request": {
+      "method": "GET",
+      "path": "/tmdb/cache/",
+      "query": [],
+      "user": "admin"
+     },
+     "requests": [],
+     "response": {
+      "headers": {
+       "allow": "DELETE"
+      },
+      "json": {
+       "data": null,
+       "message": "Method Not Allowed",
+       "success": false
+      },
+      "status": 405
+     }
+    },
+    {
+     "keys": [
+      "[电影][zh]Fight Club-1999-None"
+     ],
+     "module_errors": [],
+     "request": {
+      "method": "GET",
+      "path": "/tmdb/cache/5",
+      "query": [],
+      "user": "admin"
+     },
+     "requests": [],
+     "response": {
+      "headers": {},
+      "json": {
+       "data": [
+        {
+         "error_type": "int_parsing",
+         "location": [
+          "path",
+          "tmdbid"
+         ],
+         "message": "Input should be a valid integer, unable to parse string as an integer"
+        }
+       ],
+       "message": "请求参数不正确",
+       "success": false
+      },
+      "status": 422
+     }
+    },
+    {
+     "keys": [
+      "[电影][zh]Fight Club-1999-None"
+     ],
+     "module_errors": [],
+     "request": {
+      "method": "GET",
+      "path": "/tmdb/cache/5/6",
+      "query": [],
+      "user": "admin"
+     },
+     "requests": [],
+     "response": {
+      "headers": {
+       "allow": "DELETE"
+      },
+      "json": {
+       "data": null,
+       "message": "Method Not Allowed",
+       "success": false
+      },
+      "status": 405
+     }
+    },
+    {
+     "keys": [
+      "[电影][zh]Fight Club-1999-None"
+     ],
+     "module_errors": [],
+     "request": {
+      "method": "GET",
+      "path": "/tmdb/cache/5",
+      "query": [],
+      "user": "anonymous"
+     },
+     "requests": [],
+     "response": {
+      "headers": {},
+      "json": {
+       "data": null,
+       "message": "Not authenticated",
+       "success": false
+      },
+      "status": 401
+     }
+    },
+    {
+     "keys": [
+      "[电影][zh]Fight Club-1999-None"
+     ],
+     "module_errors": [],
+     "request": {
+      "method": "POST",
+      "path": "/tmdb/cache",
+      "query": [],
+      "user": "admin"
+     },
+     "requests": [],
+     "response": {
+      "headers": {
+       "allow": "GET"
+      },
+      "json": {
+       "data": null,
+       "message": "Method Not Allowed",
+       "success": false
+      },
+      "status": 405
+     }
+    },
+    {
+     "keys": [
+      "[电影][zh]Fight Club-1999-None"
+     ],
+     "module_errors": [],
+     "request": {
+      "method": "POST",
+      "path": "/tmdb/cache/5",
+      "query": [],
+      "user": "admin"
+     },
+     "requests": [],
+     "response": {
+      "headers": {
+       "allow": "DELETE"
+      },
+      "json": {
+       "data": null,
+       "message": "Method Not Allowed",
+       "success": false
+      },
+      "status": 405
+     }
+    }
+   ],
+   "name": "route_order",
+   "seeds": [
+    {
+     "info": {
+      "backdrop_path": "/b.jpg",
+      "id": 550,
+      "media_type": "电影",
+      "poster_path": "/p.jpg",
+      "release_date": "1999-10-15",
+      "title": "搏击俱乐部"
+     },
+     "meta": {
+      "name": "Fight Club",
+      "season": null,
+      "type": "电影",
+      "year": "1999"
+     }
+    }
+   ]
+  }
+ ]
+}

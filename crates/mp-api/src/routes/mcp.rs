@@ -7,8 +7,9 @@ use std::sync::Arc;
 
 use axum::Extension;
 use axum::body::Bytes;
-use axum::extract::State;
-use axum::http::{HeaderMap, Method, StatusCode};
+use axum::extract::{Request, State};
+use axum::http::{HeaderMap, Method, StatusCode, header};
+use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
 use axum::routing::{delete, get, post};
 use mp_mcp::{SCHEMA_MODE_HEADER, Tool};
@@ -23,7 +24,7 @@ use crate::extract::McpPrincipal;
 use crate::mcp::{ApiHost, InProcessRouter, principal};
 use crate::query::{PAGINATION, Param};
 use crate::registry::{Ctx, Guard, Route, route};
-use crate::response::{self, ApiError, CollectionMode, json_response};
+use crate::response::{self, ApiError, CollectionMode, ErrorMessage, json_response};
 
 const NAME: &[Param] = &[Param::required_str("tool_name")];
 
@@ -88,6 +89,37 @@ async fn rpc(
         })
     })
     .await
+}
+
+/// `/mcp` 的鉴权失败等错误按 JSON-RPC 格式返回（Python `_is_mcp_jsonrpc_request`），状态码与响应头不变。
+pub(crate) async fn error_layer(
+    State(state): State<AppState>,
+    request: Request,
+    next: Next,
+) -> Response {
+    let path = request.uri().path().trim_end_matches('/');
+    let applies = path.strip_prefix(state.api_prefix()) == Some("/mcp");
+    let response = next.run(request).await;
+    let Some(ErrorMessage(message)) = response.extensions().get().filter(|_| applies) else {
+        return response;
+    };
+    let (code, message) = match response.status().as_u16() {
+        400 => (-32600, message.as_ref()),
+        401 | 403 => (-32001, message.as_ref()),
+        404 => (-32601, message.as_ref()),
+        409 => (-32009, message.as_ref()),
+        500 => (-32603, "Internal error"),
+        _ => (-32000, message.as_ref()),
+    };
+    let error = json!({"code": code, "message": message, "data": null});
+    let body = json!({"jsonrpc": "2.0", "id": null, "error": error});
+    let mut wrapped = json_response(response.status(), &body);
+    for (name, value) in response.headers() {
+        if name != header::CONTENT_TYPE && name != header::CONTENT_LENGTH {
+            wrapped.headers_mut().append(name, value.clone());
+        }
+    }
+    wrapped
 }
 
 /// `DELETE /mcp`：服务端不保存会话，直接返回成功。

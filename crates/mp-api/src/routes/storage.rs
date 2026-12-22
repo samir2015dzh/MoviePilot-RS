@@ -177,24 +177,8 @@ async fn storage_options(service: &mp_auth::service::AuthService) -> Result<Vec<
 
 /// `StorageInstanceSettings` 列表的校验（pydantic：`extra="forbid"`，三个非空字符串，`id` 至多 48 字）。
 fn instance_settings(body: &Bytes, content_type: Option<&str>) -> Result<Value, ApiError> {
-    if body.is_empty() {
-        return Err(ApiError::validation(vec![ValidationIssue::new(
-            &["body"],
-            "Field required",
-            "missing",
-        )]));
-    }
-    let parsed = if response::is_json_content_type(content_type) {
-        serde_json::from_slice::<Value>(body).ok()
-    } else {
-        // FastAPI 对非 JSON 媒体类型按原始字节校验，列表模型报 `list_type`。
-        Some(Value::Null)
-    };
-    let Some(value) = parsed else {
-        // 非法 JSON：与单模型请求体相同的 `json_invalid` 位置。
-        Fields::parse_json_body(body, content_type).finish()?;
-        return Err(ApiError::internal(&"请求体无效"));
-    };
+    let value = response::json_body(body, content_type)
+        .map_err(|issue| ApiError::validation(vec![issue]))?;
     let Value::Array(items) = &value else {
         return Err(ApiError::validation(vec![ValidationIssue::new(
             &["body"],
@@ -209,10 +193,9 @@ fn instance_settings(body: &Bytes, content_type: Option<&str>) -> Result<Value, 
         let Value::Object(object) = item else {
             issues.push(ValidationIssue {
                 location: vec![json!("body"), json!(index)],
-                message:
-                    "Input should be a valid dictionary or instance of StorageInstanceSettings"
-                        .into(),
-                error_type: "model_type",
+                message: "Input should be a valid dictionary or object to extract fields from"
+                    .into(),
+                error_type: "model_attributes_type",
             });
             continue;
         };

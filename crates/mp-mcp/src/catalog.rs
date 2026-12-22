@@ -44,18 +44,6 @@ pub const HIDDEN_UNTIL_PLUGINS: [&str; 10] = [
     "plugin.instance.set_enabled",
 ];
 
-/// 已开放、接口由另外两张工单提供的操作：媒体资料与识别缓存（#89）、网络测试与自检（#93）。
-pub const PROVIDED_ELSEWHERE: [&str; 8] = [
-    "media.person.credits",
-    "media.episode_schedule",
-    "media.cache.get",
-    "media.cache.delete",
-    "media.cache.clear",
-    "system.doctor",
-    "system.network.targets",
-    "system.network.test",
-];
-
 /// 业务操作的级别，对应三个网关工具。
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Tier {

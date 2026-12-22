@@ -1,8 +1,8 @@
-//! 操作目录：去掉、隐藏与由别的工单提供的名单，开放的操作都有对应接口。
+//! 操作目录：去掉与隐藏的名单，开放的操作都有对应接口。
 
 use std::collections::HashSet;
 
-use mp_mcp::catalog::{self, HIDDEN_UNTIL_PLUGINS, PROVIDED_ELSEWHERE, REMOVED, Tier};
+use mp_mcp::catalog::{self, HIDDEN_UNTIL_PLUGINS, REMOVED, Tier};
 use mp_mcp::{arguments, schema};
 use serde_json::{Value, json};
 
@@ -40,11 +40,7 @@ fn listed_names_exist_and_do_not_overlap() {
         .map(|operation| operation["operation_id"].as_str().unwrap())
         .collect();
     let mut seen = HashSet::new();
-    for name in REMOVED
-        .iter()
-        .chain(&HIDDEN_UNTIL_PLUGINS)
-        .chain(&PROVIDED_ELSEWHERE)
-    {
+    for name in REMOVED.iter().chain(&HIDDEN_UNTIL_PLUGINS) {
         assert!(all.contains(name), "{name} 不在 Python 的目录里");
         assert!(seen.insert(*name), "{name} 重复");
     }
@@ -61,7 +57,7 @@ fn every_open_operation_has_a_route() {
     for operation in catalog::operations() {
         let route = template(&format!("{} {}", operation.method, operation.path));
         assert!(
-            implemented.contains(&route) || PROVIDED_ELSEWHERE.contains(&operation.id.as_str()),
+            implemented.contains(&route),
             "{} 没有对应接口：{route}",
             operation.id
         );

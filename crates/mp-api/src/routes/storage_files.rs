@@ -134,9 +134,10 @@ pub(crate) fn item_from_object(
                 } else {
                     issues.push(ValidationIssue {
                         location: child_location,
-                        message: "Input should be a valid dictionary or instance of FileItem"
-                            .into(),
-                        error_type: "model_type",
+                        message:
+                            "Input should be a valid dictionary or object to extract fields from"
+                                .into(),
+                        error_type: "model_attributes_type",
                     });
                 }
             }

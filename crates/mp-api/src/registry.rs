@@ -143,7 +143,7 @@ pub struct Route {
     /// 处理函数。
     pub handler: MethodRouter<AppState>,
     /// 通配路径还要挂载到的固定路径：那里只登记了其他方法。Starlette 遇到方法不符会继续匹配后面的路由，
-    /// axum 选中固定路径后不再看通配路径。
+    /// axum 选中固定路径后不再看通配路径。能跨 `/` 的路径按 axum 的 `{*name}` 写法，参数名与登记处相同。
     pub also_at: &'static [&'static str],
 }
 
@@ -336,6 +336,10 @@ pub async fn guard_layer(
 ) -> Response {
     if request.method() != spec.method {
         return method_not_allowed_response(std::slice::from_ref(&spec.method));
+    }
+    // 通配路径经 `also_at` 挂到能跨 `/` 的路径上时，段数可能不符。
+    if !path_matches(&spec.full_path(state.api_prefix()), request.uri().path()) {
+        return method_not_allowed(State(state), request).await;
     }
     let (mut parts, body) = request.into_parts();
     let user = match run_guard(spec.guard, &mut parts, &state).await {

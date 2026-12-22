@@ -3,12 +3,14 @@
 //! 子命令 `moviepilot fsworker` 是文件系统操作代理的子进程端（见 `mp-fsworker`），
 //! 只用标准输入输出逐行交换 JSON，不初始化日志与异步运行时。
 //!
-//! 子命令 `moviepilot database {backup,list,verify,restore}` 管理数据库备份，见 [`database_cli`]。
+//! 子命令 `moviepilot database {backup,list,verify,restore}` 管理数据库备份，见 [`database_cli`]；
+//! `moviepilot doctor` 离线自检，见 [`doctor_cli`]。
 
 mod browser;
 mod config_reload;
 mod cookiecloud;
 mod database_cli;
+mod doctor_cli;
 mod maintenance;
 mod media_query;
 mod mediaserver;
@@ -255,6 +257,9 @@ fn main() -> ExitCode {
     }
     if std::env::args_os().nth(1).as_deref() == Some(OsStr::new("database")) {
         return database_cli::main(std::env::args_os().skip(2));
+    }
+    if std::env::args_os().nth(1).as_deref() == Some(OsStr::new("doctor")) {
+        return doctor_cli::main(std::env::args_os().skip(2));
     }
     let _log = mp_log::init();
     let runtime = match tokio::runtime::Builder::new_multi_thread()

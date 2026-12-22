@@ -51,6 +51,8 @@
 //! | `GET /media/source` | 令牌 | 内置媒体来源（按模块开关过滤） |
 //! | `/media/search`、`/media/{media_id}`、`/media/seasons`、`/media/groups/{tmdbid}`、`/media/group/seasons/{episode_group}` | 令牌 | 媒体、合集与人物搜索，媒体详情，季与剧集组（#77，见 [`routes::media`]），经 [`AppState::media_catalog`] |
 //! | `GET /media/mapping`、`POST /media/mapping/match`、`POST /media/status` | 用户 | TMDB 共享关系的查询与按需查找、批量入库与订阅状态（#77），共享关系经 [`AppState::media_mapping`] |
+//! | `/tmdb/cache*` 3 个接口 | 超管 | TMDB 识别缓存的查看、删除与清空（#89，见 [`routes::tmdb`]） |
+//! | `/tmdb/` 下其余 8 个接口、`/douban/` 下 5 个接口 | 令牌 | 季、集、相似、推荐、合集、演员、人物与豆瓣详情（#89，见 [`routes::tmdb`]、[`routes::douban`]），经 [`AppState::media_catalog`] 的识别链 |
 //! | `GET /media/recognize`、`/media/recognize2`、`/media/recognize_file`、`/media/recognize_file2` | 令牌 / API 令牌（`*2`） | 按标题或文件路径识别（#90，见 [`routes::media_recognize`]），只解析路径文本，不访问磁盘 |
 //! | `POST /media/scrape/{storage}` | 管理 | 手动刮削（#90）：超级管理员之外只能刮削已配置的目录，停机经 [`AppState::scrape_control`] 中断 |
 //! | `GET /system/ruletest` | 令牌 | 用标题试跑过滤规则组（#90，见 [`routes::rule_test`]） |
@@ -86,6 +88,7 @@
 //! | `GET /dashboard/processes`、`/dashboard/network[2]` | 超管 / API 令牌（`*2`） | 进程列表与网络流量（#92，见 [`procfs`]） |
 //! | `GET /system/logging`、`/system/logging/download/{name}`、`/system/logs/read` | 超管的资源令牌 / 超管（末尾查询） | 日志的实时流、全文、归档与末尾查询（#92，见 [`routes::operations`]） |
 //! | `GET /system/progress/{process_type}` | 资源令牌 | 处理进度的实时流（#92） |
+//! | `GET /system/nettest`、`/system/nettest/targets`、`/system/doctor` | 令牌 / 令牌 / 超管 | 网络连通性测试与系统自检（#93，见 [`routes::diagnosis`]），由 `mp-diagnosis` 实现 |
 //! | `GET /system/restart`、`/system/moduletest/{moduleid}` | 超管 / 令牌 | 请求重启与模块连接测试（#92），可替换依赖见 [`operations`] |
 //! | `GET /message/{history,web}`，`GET`、`DELETE /message/notification` | 令牌 / 超管（清理） | 消息历史与通知中心（#87，见 [`routes::message`]），经 `mp-message` |
 //! | `POST /notification/{config,manage}` | 超管 | 保存通知渠道与渠道管理动作（#87，见 [`routes::message`]） |
@@ -93,6 +96,7 @@
 //! | `POST /authorization/binding`；`GET`、`POST /authorization/`，`PUT /authorization/{member_id}` | 用户；网页登录的超管 | 渠道成员的关联码与审批（#86，见 [`routes::authorization`]），经 [`AppState::channel_authorization`] 的 `mp-authorization` |
 //! | `GET`、`POST /mcp/keys`，`DELETE /mcp/keys/{key_id}`；`GET /mcp/keys/users/{user_id}`，`DELETE /mcp/keys/users/{user_id}/{key_id}` | 网页登录的用户；网页登录的超管 | 个人 MCP 密钥的创建、查看、吊销与审计（#95，见 [`routes::mcpkey`]） |
 //! | `POST`、`DELETE /mcp`，`GET /mcp/tools`、`/mcp/tools/{tool_name}`、`/mcp/tools/{tool_name}/schema`，`POST /mcp/tools/call` | `API_TOKEN` 或个人 MCP 密钥 | 外部智能体的 MCP 服务（#95，见 [`routes::mcp`] 与 [`mcp`]），经 `mp-mcp` |
+//! | `GET /openapi.json`；根路径下的 `/docs`、`/docs/oauth2-redirect`、`/redoc` | 公开，默认关闭 | 接口文档（#96，见 [`routes::api_docs`]），由 `API_DOCS_ENABLE` 控制 |
 //! | 插件 | 见 [`routes::placeholder`] | 子系统未移植，返回“未配置”时的空结果 |
 //!
 //! 写接口有 `/storage` 下的存储实例、存储管理与文件管理（#41）、分类策略的发布与回滚（#43）和 `/history` 的删除、
@@ -163,6 +167,11 @@
 //! 见 [`routes::operations`]、[`procfs`] 与 [`operations`]。重启控制、外部探测、`procfs` 位置与连接名额由
 //! [`AppState::set_operations`] 注入，未注入时不支持重启；时钟与停止标志同订阅日志，取自 [`subscriptions`]。
 //!
+//! # 网络测试与系统自检（#93）
+//!
+//! 见 [`routes::diagnosis`] 与 `mp-diagnosis`。网络传输在 [`operations::OperationsRuntime::network_test`]；自检由
+//! [`AppState::doctor`] 按当前服务组合一份，只读取已经装配的模块，不会为了检查而装配或访问外部服务。
+//!
 //! # 资源搜索（#74）
 //!
 //! 见 [`routes::search`] 与 [`search`]。站点请求经 [`AppState::site_access`]，识别经已注入的识别链；
@@ -173,11 +182,13 @@
 //! 与 Python 版的差异（#74）：媒体搜索的完成事件在结果写入缓存之后发出（Python 先发事件，紧接着读
 //! `/search/last` 可能读到旧结果）；其余见 `mp-search`。
 
+pub mod api_docs;
 mod avatar;
 pub mod catalog;
 pub mod classification;
 mod config_schema;
 pub mod config_write;
+mod diagnosis;
 pub mod download_submit;
 pub mod extract;
 pub mod image;
@@ -356,6 +367,8 @@ pub struct AppState {
     interaction: Arc<OnceLock<interaction::Interaction>>,
     /// 仪表盘、日志与运行控制的可替换依赖（#92）
     operations: Arc<OnceLock<operations::OperationsRuntime>>,
+    /// 系统自检；同一时刻只进行一次，整个进程共用一个（#93）
+    doctor: Arc<OnceLock<mp_diagnosis::doctor::Doctor>>,
     /// 渠道授权服务；关联码的限次状态保存在里面，整个进程共用一个
     channel_authorization: Arc<OnceLock<Arc<mp_authorization::ChannelAuthorization>>>,
     /// MCP 的确认令牌与资料引用（#95）
@@ -404,6 +417,7 @@ impl AppState {
             messenger: Arc::default(),
             interaction: Arc::default(),
             operations: Arc::default(),
+            doctor: Arc::default(),
             channel_authorization: Arc::new(OnceLock::new()),
             mcp: Arc::default(),
             api_prefix: Arc::from(api_prefix.trim_end_matches('/')),
@@ -872,6 +886,18 @@ impl AppState {
         &self.mcp
     }
 
+    /// 注入系统自检（只生效一次；测试换掉时限与目录）。
+    pub fn set_doctor(&self, doctor: mp_diagnosis::doctor::Doctor) {
+        let _ = self.doctor.set(doctor);
+    }
+
+    /// 系统自检；尚未注入时按当前服务组合。
+    #[must_use]
+    pub fn doctor(&self, service: &Arc<AuthService>) -> &mp_diagnosis::doctor::Doctor {
+        self.doctor
+            .get_or_init(|| mp_diagnosis::doctor::Doctor::new(self.doctor_ports(service)))
+    }
+
     /// `API_V1_STR`（去掉末尾斜杠）。
     #[must_use]
     pub fn api_prefix(&self) -> &str {
@@ -955,6 +981,10 @@ pub fn router(state: AppState) -> Router {
         .fallback(registry::fallback)
         .method_not_allowed_fallback(registry::method_not_allowed)
         .layer(axum::middleware::from_fn(extract::response_header_layer))
+        .layer(axum::middleware::from_fn_with_state(
+            state.clone(),
+            routes::mcp::error_layer,
+        ))
         .with_state(state);
     // MCP 用不带这个扩展的同一份路由器执行业务接口，不能再进入 `/mcp`。
     let inner = mcp::InProcessRouter(app.clone());
