@@ -13,7 +13,7 @@ use axum::http::{StatusCode, header};
 use axum::response::{IntoResponse, Response as AxumResponse};
 use axum::routing::{any, get};
 use mp_http::{
-    Body, ClientOptions, ErrorKind, HttpClient, HttpError, Method, RequestOptions, Verify,
+    Body, ClientOptions, ErrorKind, HttpClient, HttpError, Method, Pin, RequestOptions, Verify,
     cookie_parse,
 };
 use serde_json::{Value, json};
@@ -276,6 +276,43 @@ async fn invalid_headers_are_rejected_before_sending() {
         .await
         .unwrap_err();
     assert!(matches!(err, HttpError::InvalidUrl(_)));
+}
+
+#[tokio::test]
+async fn pinned_address_is_used_instead_of_dns() {
+    let base = app_server().await;
+    let port = base.rsplit(':').next().unwrap();
+    let url = format!("http://pinned.example.invalid:{port}/echo");
+    let pinned = |host: &str| {
+        HttpClient::new(ClientOptions {
+            // 固定地址时忽略代理与环境代理，跟随重定向也不生效。
+            proxy: Some("http://127.0.0.1:1".to_owned()),
+            trust_env: true,
+            pin: Some(Pin {
+                host: host.to_owned(),
+                addresses: vec![[127, 0, 0, 1].into()],
+            }),
+            ..ClientOptions::default()
+        })
+    };
+    let client = pinned("pinned.example.invalid");
+    assert_eq!(client.proxy(), None);
+    let echo: Value = client.get_json(&url).await.unwrap();
+    assert_eq!(
+        header_of(&echo, "host").unwrap(),
+        format!("pinned.example.invalid:{port}")
+    );
+    let moved = client
+        .get(&format!("http://pinned.example.invalid:{port}/r302"))
+        .await
+        .unwrap();
+    assert!(moved.status().is_redirection(), "{}", moved.status());
+    // 换了主机就不能沿用检查过的地址。
+    let other = pinned("other.example.invalid").get(&url).await.unwrap_err();
+    assert!(
+        matches!(other, mp_http::HttpError::InvalidUrl(_)),
+        "{other}"
+    );
 }
 
 #[tokio::test]
