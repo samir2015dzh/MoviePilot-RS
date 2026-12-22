@@ -270,24 +270,24 @@ mod tests {
             "中文",
         ] {
             for site in [Some(1), Some(0), None] {
-                let sealed = sealer.seal(site, url).unwrap();
-                assert_eq!(sealer.seal(site, url).unwrap(), sealed);
-                assert_eq!(sealer.open(site, &sealed).as_deref(), Some(url));
-                assert_eq!(sealer.open(Some(2), &sealed), None);
+                let hidden = sealer.seal(site, url).unwrap();
+                assert_eq!(sealer.seal(site, url).unwrap(), hidden);
+                assert_eq!(sealer.open(site, &hidden).as_deref(), Some(url));
+                assert_eq!(sealer.open(Some(2), &hidden), None);
             }
         }
-        let sealed = sealer.seal(Some(1), URL).unwrap();
-        assert_ne!(sealer.seal(Some(2), URL).unwrap(), sealed);
+        let hidden = sealer.seal(Some(1), URL).unwrap();
+        assert_ne!(sealer.seal(Some(2), URL).unwrap(), hidden);
         assert_ne!(
             sealer.seal(Some(1), "https://pt.example/2").unwrap(),
-            sealed
+            hidden
         );
-        assert_eq!(sealer.open(None, &sealed), None);
+        assert_eq!(sealer.open(None, &hidden), None);
         let other = Sealer::from_secret("k2").unwrap();
-        assert_eq!(other.open(Some(1), &sealed), None);
+        assert_eq!(other.open(Some(1), &hidden), None);
 
         let mut raw = URL_SAFE_NO_PAD
-            .decode(sealed.strip_prefix(PREFIX).unwrap())
+            .decode(hidden.strip_prefix(PREFIX).unwrap())
             .unwrap();
         for at in 0..raw.len() {
             raw[at] ^= 1;
