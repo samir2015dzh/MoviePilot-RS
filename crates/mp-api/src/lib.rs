@@ -192,6 +192,7 @@ pub mod operations;
 pub mod procfs;
 pub mod proxy;
 mod pydatetime;
+mod pyuuid;
 pub mod query;
 pub mod recognize;
 pub mod registry;

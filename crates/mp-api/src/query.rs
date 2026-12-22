@@ -78,6 +78,8 @@ pub enum Kind {
     Matched(Pattern),
     /// `Optional[datetime]`。
     DateTime,
+    /// `UUID`，规范化成小写、带连字符的写法。
+    Uuid,
 }
 
 /// 查询参数声明。
@@ -216,6 +218,16 @@ impl Param {
         Self {
             name,
             kind: Kind::Matched(pattern),
+            required: false,
+        }
+    }
+
+    /// UUID。
+    #[must_use]
+    pub const fn uuid(name: &'static str) -> Self {
+        Self {
+            name,
+            kind: Kind::Uuid,
             required: false,
         }
     }
@@ -553,6 +565,7 @@ fn parse_value(param: &Param, place: &str, raw: &str) -> Result<Parsed, Validati
             }
         }
         Kind::DateTime => pydatetime::parse(&location, raw).map(Parsed::DateTime),
+        Kind::Uuid => crate::pyuuid::parse(&location, raw).map(Parsed::Str),
         Kind::Bool => mp_auth::lax::lax_bool(&Value::String(raw.to_owned()))
             .map(Parsed::Bool)
             .map_err(|_| {

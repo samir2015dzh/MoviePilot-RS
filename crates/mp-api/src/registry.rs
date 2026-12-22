@@ -45,6 +45,10 @@ pub enum Guard {
     Superuser,
     /// `authorization.py` 的 `_administrator`：超级管理员，且是网页账号。
     Administrator,
+    /// `mcpkey.py` 的 `_require_local_web_user`：网页账号。
+    LocalUser,
+    /// `mcpkey.py` 的 `_require_local_web_superuser`：超级管理员，且是网页账号。
+    LocalSuperuser,
     /// `get_current_active_manage_user`。
     ManageUser,
     /// `get_current_download_viewer`。
@@ -78,6 +82,14 @@ impl Guard {
                 USER[2],
                 "get_current_active_superuser",
                 "_administrator",
+            ],
+            Self::LocalUser => &[USER[0], USER[1], USER[2], "_require_local_web_user"],
+            Self::LocalSuperuser => &[
+                USER[0],
+                USER[1],
+                USER[2],
+                "get_current_active_superuser",
+                "_require_local_web_superuser",
             ],
             Self::ManageUser => &[USER[0], USER[1], USER[2], "get_current_active_manage_user"],
             Self::DownloadViewer => &[USER[0], USER[1], USER[2], "get_current_download_viewer"],
@@ -227,6 +239,15 @@ impl<S: Send + Sync> FromRequestParts<S> for Ctx {
     }
 }
 
+/// 只接受网页账号，渠道成员的内部账号为 403。
+fn local(user: UserRecord, message: &'static str) -> Result<UserRecord, ApiError> {
+    if user.is_local() {
+        Ok(user)
+    } else {
+        Err(ApiError::forbidden(message))
+    }
+}
+
 async fn run_guard(
     guard: Guard,
     parts: &mut Parts,
@@ -260,12 +281,23 @@ async fn run_guard(
         Guard::Administrator => {
             let CurrentActiveSuperuser(user) =
                 CurrentActiveSuperuser::from_request_parts(parts, state).await?;
-            if !user.is_local() {
-                return Err(ApiError::forbidden(
-                    "请使用 MoviePilot 系统管理员账号管理渠道授权",
-                ));
-            }
-            Some(user)
+            Some(local(user, "请使用 MoviePilot 系统管理员账号管理渠道授权")?)
+        }
+        Guard::LocalUser => {
+            let CurrentActiveUser(user) =
+                CurrentActiveUser::from_request_parts(parts, state).await?;
+            Some(local(
+                user,
+                "请登录 MoviePilot 网页账号管理个人 MCP API 密钥",
+            )?)
+        }
+        Guard::LocalSuperuser => {
+            let CurrentActiveSuperuser(user) =
+                CurrentActiveSuperuser::from_request_parts(parts, state).await?;
+            Some(local(
+                user,
+                "请使用 MoviePilot 系统管理员账号管理用户 MCP API 密钥",
+            )?)
         }
         Guard::ManageUser => Some(
             CurrentActiveManageUser::from_request_parts(parts, state)

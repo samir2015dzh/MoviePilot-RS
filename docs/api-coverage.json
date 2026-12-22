@@ -6,7 +6,7 @@
   },
   "summary": {
     "total": 354,
-    "implemented": 276,
+    "implemented": 281,
     "by_prefix": {
       "/api/v1/auth": [
         2,
@@ -41,7 +41,7 @@
         8
       ],
       "/api/v1/mcp": [
-        0,
+        5,
         11
       ],
       "/api/v1/media": [
@@ -155,6 +155,8 @@
     "DELETE /api/v1/history/download",
     "DELETE /api/v1/history/transfer",
     "DELETE /api/v1/history/transfer/all",
+    "DELETE /api/v1/mcp/keys/users/{user_id}/{key_id}",
+    "DELETE /api/v1/mcp/keys/{key_id}",
     "DELETE /api/v1/message/notification",
     "DELETE /api/v1/rule/custom/{rule_id}",
     "DELETE /api/v1/rule/groups/{name:path}",
@@ -199,6 +201,8 @@
     "GET /api/v1/history/empty/transfer",
     "GET /api/v1/history/transfer",
     "GET /api/v1/login/initialization",
+    "GET /api/v1/mcp/keys",
+    "GET /api/v1/mcp/keys/users/{user_id}",
     "GET /api/v1/media/category",
     "GET /api/v1/media/category/config",
     "GET /api/v1/media/classification/fields",
@@ -341,6 +345,7 @@
     "POST /api/v1/history/transfer/{history_id}/replan",
     "POST /api/v1/login/access-token",
     "POST /api/v1/login/initialization",
+    "POST /api/v1/mcp/keys",
     "POST /api/v1/media/classification/impact",
     "POST /api/v1/media/classification/preview",
     "POST /api/v1/media/classification/rollback/{revision}",

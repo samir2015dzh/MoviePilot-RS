@@ -1,0 +1,99 @@
+{
+ "meta": {
+  "generator": "scripts/export_mcp_contract.py",
+  "git": {
+   "dirty": false,
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e"
+  },
+  "hostname": "contract-host",
+  "packages": {
+   "fastapi": "0.141.1",
+   "pydantic": "2.13.4",
+   "sqlalchemy": "2.0.52"
+  },
+  "python": "3.14.11",
+  "requests": 1
+ },
+ "requests": {
+  "McpApiKeyCreateRequest": {
+   "attributes": false,
+   "extra": "forbid",
+   "name": "McpApiKeyCreateRequest",
+   "s": {
+    "fields": [
+     {
+      "n": "name",
+      "req": true,
+      "s": {
+       "hook": "mcp_key_name",
+       "s": {
+        "max_length": 64,
+        "min_length": 1,
+        "t": "str"
+       },
+       "t": "after"
+      }
+     },
+     {
+      "n": "expires_in_days",
+      "req": false,
+      "s": {
+       "s": {
+        "ge": 1,
+        "le": 3650,
+        "t": "int"
+       },
+       "t": "nullable"
+      }
+     },
+     {
+      "n": "read_only",
+      "req": false,
+      "s": {
+       "t": "bool"
+      }
+     },
+     {
+      "n": "scopes",
+      "req": false,
+      "s": {
+       "hook": "mcp_key_scopes",
+       "s": {
+        "s": {
+         "s": {
+          "t": "literal",
+          "v": [
+           "search",
+           "subscribe",
+           "manage"
+          ]
+         },
+         "t": "list"
+        },
+        "t": "nullable"
+       },
+       "t": "after"
+      }
+     },
+     {
+      "n": "operations",
+      "req": false,
+      "s": {
+       "s": {
+        "max_length": 200,
+        "s": {
+         "t": "str"
+        },
+        "t": "list"
+       },
+       "t": "nullable"
+      }
+     }
+    ],
+    "kind": "model",
+    "t": "fields"
+   },
+   "t": "model"
+  }
+ }
+}

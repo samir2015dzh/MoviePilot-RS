@@ -208,6 +208,7 @@ fn kind_matches(kind: Kind, schema: &Value) -> bool {
         }
         Kind::Matched(pattern) => schema["type"] == "string" && schema["pattern"] == pattern.source,
         Kind::DateTime => schema["type"] == "string" && schema["format"] == "date-time",
+        Kind::Uuid => schema["type"] == "string" && schema["format"] == "uuid",
     }
 }
 
@@ -638,7 +639,7 @@ impl Harness {
             "INSERT INTO \"user\" (name, account_type, email, hashed_password, is_active, is_superuser, \
              is_otp, permissions, settings, notification_identity) \
              SELECT 'alice', 'local', NULL, hashed_password, true, false, false, \
-             '{\"zzz\": 1, \"subscribe\": \"yes\", \"search\": 1}', NULL, 'alice-identity' \
+             '{\"zzz\": 1, \"subscribe\": \"yes\", \"search\": 1}', NULL, 'a11ce000000000000000000000000001' \
              FROM \"user\" WHERE name = 'admin'",
         )
         .execute(&pool)
@@ -719,6 +720,7 @@ fn sample_path(spec: &RouteSpec) -> String {
         .replace("{setting_key}", "scrap-source")
         .replace("{task_id}", "missing-task")
         .replace("{site_id}", "1")
+        .replace("{user_id}", "1")
         .replace("{site_url}", "example.org")
         .replace("{media_type}", "movie")
         .replace("{subscribe_id}", "1")
@@ -935,9 +937,11 @@ async fn responses_match_openapi_and_guards_hold() {
         // 普通用户。
         let user = h.get(&with_token, Some(&h.alice)).await;
         let expected = match spec.guard {
-            Guard::Superuser | Guard::Administrator | Guard::ManageUser | Guard::DownloadViewer => {
-                StatusCode::FORBIDDEN
-            }
+            Guard::Superuser
+            | Guard::Administrator
+            | Guard::LocalSuperuser
+            | Guard::ManageUser
+            | Guard::DownloadViewer => StatusCode::FORBIDDEN,
             Guard::ApiToken => StatusCode::UNAUTHORIZED,
             // 下载历史按用户权限限定范围：alice 的权限值不是布尔真值，没有搜索或订阅权限。
             _ if spec.path == "/history/download" => StatusCode::FORBIDDEN,

@@ -516,7 +516,8 @@ impl McpPrincipal {
     }
 }
 
-fn with_cache_headers(mut error: ApiError) -> ApiError {
+/// 给个人密钥相关的错误附上禁止缓存的响应头。
+pub(crate) fn with_cache_headers(mut error: ApiError) -> ApiError {
     for (name, value) in MCP_KEY_CACHE_HEADERS {
         if let Ok(name) = HeaderName::from_bytes(name.to_ascii_lowercase().as_bytes()) {
             error.headers.push((name, value.to_owned()));

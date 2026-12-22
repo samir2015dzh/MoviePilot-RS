@@ -13,6 +13,7 @@
 //! | [`permissions`] | `schemas/user.py`、`has_web_permission` | 网页权限归一化、登录响应权限投影 |
 //! | [`webauthn`] | `security/passkey.py` + `py_webauthn` | 通行密钥选项、注册与认证校验、一次性挑战缓存 |
 //! | [`mcpkey`] | `security/mcpkey.py`、`dependencies/mcpkey.py` | 个人 MCP 密钥格式、摘要、权限收敛、限流、来源校验 |
+//! | [`mcpkeys`] | `McpKeyAuthService`、`McpApiKeyOper` | 个人 MCP 密钥的创建、列出与吊销（工单 #95） |
 //! | [`store`] | 各 Repository | `user`、`passkey`、`mcpapikey` 表的查询（sqlx，SQL 均为静态字符串） |
 //! | [`users`] | `UserService`、`SqlAlchemyUserRepository`、`UserConfigOper` 的写操作 | 新增、修改、删除用户与写个人配置（工单 #86） |
 //! | [`service`] | `AuthService`、`UserChain.user_authenticate`、`login.py` 初始化、`access.py` | 组合以上能力，供接口层调用 |
@@ -51,6 +52,7 @@
 pub mod b64;
 pub mod lax;
 pub mod mcpkey;
+pub mod mcpkeys;
 pub mod otp;
 pub mod password;
 pub mod permissions;
