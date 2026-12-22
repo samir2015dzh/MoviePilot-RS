@@ -37,6 +37,7 @@ use crate::lookup::BoxFuture;
 use crate::model::{
     SubscriptionHistoryPatch, SubscriptionIdentity, SubscriptionPatch, SubscriptionSnapshot,
 };
+use crate::scope::subscription_log_scope;
 use crate::{history, repository};
 
 /// 订阅写操作的权限主体（Python `SubscriptionActor`、`SubscribeDeletionActor`）。
@@ -623,7 +624,7 @@ impl SubscriptionService {
         .await
     }
 
-    /// 重置订阅进度和手工集数标记（Python `reset`）；订阅不存在或无权访问时为 `None`。
+    /// 重置订阅进度和手工集数标记（Python `reset`）；订阅不存在或无权访问时为 `None`，此时不写它的日志。
     ///
     /// # Errors
     ///
@@ -633,26 +634,28 @@ impl SubscriptionService {
         subscribe_id: i64,
         actor: &SubscriptionActor,
     ) -> SubscribeResult<Option<SubscriptionMutation>> {
-        let result = self
-            .update_always(subscribe_id, actor, "reset", |current| {
-                object(json!({
-                    "note": [],
-                    "lack_episode": current.total_episode,
-                    "current_priority": null,
-                    "episode_priority": {},
-                    "manual_total_episode": 0,
-                    "state": "R",
-                }))
-            })
-            .await?;
-        if result.is_some() {
-            tracing::info!(
-                subscribe_id,
-                scene = "reset",
-                "订阅进度已重置，下次搜索将重新检查缺失内容"
-            );
-        }
-        Ok(result)
+        let run = async {
+            let result = self
+                .update_always(subscribe_id, actor, "reset", |current| {
+                    object(json!({
+                        "note": [],
+                        "lack_episode": current.total_episode,
+                        "current_priority": null,
+                        "episode_priority": {},
+                        "manual_total_episode": 0,
+                        "state": "R",
+                    }))
+                })
+                .await?;
+            if result.is_some() {
+                tracing::info!(
+                    scope_only = true,
+                    "订阅进度已重置，下次搜索将重新检查缺失内容"
+                );
+            }
+            Ok(result)
+        };
+        subscription_log_scope(subscribe_id, "reset", None, run).await
     }
 
     async fn update_always(

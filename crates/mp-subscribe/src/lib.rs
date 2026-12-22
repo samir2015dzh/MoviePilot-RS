@@ -4,6 +4,8 @@
 //! - [`model`]：活动订阅与订阅历史快照、写入字段白名单、媒体身份；
 //! - [`repository`] / [`history`] / [`activity`]：`subscribe`、`subscribehistory`、`subscribeactivity`
 //!   三张表的仓储，函数接收调用方连接，事务边界由调用方决定；
+//! - [`round`]：一轮搜索、匹配或刷新的活动累计、恢复与收口（#78）；
+//! - [`scope`]：把一次处理的日志归集到该订阅的日志文件（#78）；
 //! - [`service`]：新增、修改、状态、重置、删除、按媒体身份删除、完成与历史删除等写命令；业务写入、
 //!   活动与 Outbox 意图在同一事务提交，提交后按稳定事件键投递；
 //! - [`lookup`]：以共同 TMDB 身份确认跨来源订阅；
@@ -13,8 +15,7 @@
 //! - [`meta`]：订阅元数据与媒体类型归一。
 //!
 //! 端口：身份投影 [`lookup::IdentityProjector`] 由启动流程接入识别链（#77）；执行状态
-//! [`view::ExecutionStatusSource`] 由 `mp-subscribe-queue` 实现（#75）。订阅日志以 `tracing` 事件的
-//! `subscribe_id`、`scene` 字段给出作用域，按订阅归集由 #78 接上。
+//! [`view::ExecutionStatusSource`] 由 `mp-subscribe-queue` 实现（#75）。
 
 pub mod activity;
 pub mod error;
@@ -26,6 +27,8 @@ pub mod outbox;
 pub mod priority;
 pub mod query;
 pub mod repository;
+pub mod round;
+pub mod scope;
 pub mod service;
 mod sql;
 pub mod view;

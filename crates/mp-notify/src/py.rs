@@ -177,43 +177,7 @@ pub fn lstrip(s: &str) -> &str {
     s.trim_start_matches(is_py_space)
 }
 
-/// Python `str.splitlines()`（不保留行尾）。
-#[must_use]
-pub fn splitlines(s: &str) -> Vec<&str> {
-    let mut lines = Vec::new();
-    let mut start = 0;
-    let mut iter = s.char_indices().peekable();
-    while let Some((index, c)) = iter.next() {
-        let is_break = matches!(
-            c,
-            '\n' | '\r'
-                | '\u{0b}'
-                | '\u{0c}'
-                | '\u{1c}'
-                | '\u{1d}'
-                | '\u{1e}'
-                | '\u{85}'
-                | '\u{2028}'
-                | '\u{2029}'
-        );
-        if !is_break {
-            continue;
-        }
-        lines.push(&s[start..index]);
-        let mut end = index + c.len_utf8();
-        if c == '\r'
-            && let Some(&(next_index, '\n')) = iter.peek()
-        {
-            end = next_index + 1;
-            iter.next();
-        }
-        start = end;
-    }
-    if start < s.len() {
-        lines.push(&s[start..]);
-    }
-    lines
-}
+pub use mp_core::pystr::splitlines;
 
 /// 把连续空白（Python `\s+`）折叠为单个空格。
 #[must_use]
@@ -674,11 +638,7 @@ mod tests {
     }
 
     #[test]
-    fn splitlines_and_quote() {
-        assert_eq!(
-            splitlines("a\r\nb\rc\n\nd\u{2028}e\n"),
-            vec!["a", "b", "c", "", "d", "e"]
-        );
+    fn quote_and_repr() {
         assert_eq!(quote("a b/中?&=", ""), "a%20b%2F%E4%B8%AD%3F%26%3D");
         assert_eq!(quote_plus("a b~*"), "a+b~%2A");
         assert_eq!(

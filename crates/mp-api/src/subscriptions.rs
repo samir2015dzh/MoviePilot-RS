@@ -1,9 +1,11 @@
-//! 订阅用例在接口层的装配（工单 #72、#75）。
+//! 订阅用例在接口层的装配（工单 #72、#75、#78）。
 
 use std::sync::Arc;
+use std::time::Duration;
 
 use mp_auth::service::AuthService;
 use mp_runtime::clock::{Clock, SystemClock};
+use mp_search::ports::StopFlag;
 use mp_subscribe::SubscriptionService;
 use mp_subscribe::lookup::{IdentityProjector, NoProjection};
 use mp_subscribe::query::SubscriptionQuery;
@@ -13,6 +15,24 @@ use mp_subscribe_queue::{ExecutionStatus, SearchQueue};
 use serde_json::Value;
 
 use crate::AppState;
+
+/// 订阅日志实时流的时间参数。
+#[derive(Debug, Clone, Copy)]
+pub struct LogStreamTiming {
+    /// 两次读取日志的间隔，每次附带一个心跳。
+    pub poll: Duration,
+    /// 重新核对令牌与订阅归属的间隔。
+    pub recheck: Duration,
+}
+
+impl Default for LogStreamTiming {
+    fn default() -> Self {
+        Self {
+            poll: Duration::from_millis(500),
+            recheck: Duration::from_secs(5),
+        }
+    }
+}
 
 /// 订阅接口的可替换依赖。
 #[derive(Clone)]
@@ -25,6 +45,10 @@ pub struct SubscriptionRuntime {
     pub execution: Option<Arc<dyn ExecutionStatusSource>>,
     /// 提交后的事件发布；为 `None` 时发往事件总线。
     pub publish: Option<PublishEvent>,
+    /// 日志实时流的时间参数。
+    pub logs: LogStreamTiming,
+    /// 停止标志；服务关闭时置位，日志实时流随即结束。
+    pub stop: StopFlag,
 }
 
 impl std::fmt::Debug for SubscriptionRuntime {
@@ -41,6 +65,8 @@ impl Default for SubscriptionRuntime {
             projector: Arc::new(NoProjection),
             execution: None,
             publish: None,
+            logs: LogStreamTiming::default(),
+            stop: StopFlag::default(),
         }
     }
 }
