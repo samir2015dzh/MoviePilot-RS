@@ -59,7 +59,8 @@ impl TempDir {
     fn new(label: &str) -> Self {
         static COUNTER: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
         let n = COUNTER.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-        let path = std::env::temp_dir().join(format!("mp-api-{label}-{}-{n}", std::process::id()));
+        // 目录名会参与父目录识别：进程号前后都接字母，免得 1963 这类数字被认成年份
+        let path = std::env::temp_dir().join(format!("mp-api-{label}-p{}n{n}", std::process::id()));
         let _ = std::fs::remove_dir_all(&path);
         std::fs::create_dir_all(&path).unwrap();
         Self(path.canonicalize().unwrap())

@@ -1840,7 +1840,9 @@ dependencies = [
  "mp-downloader",
  "mp-fsworker",
  "mp-http",
+ "mp-library",
  "mp-log",
+ "mp-mediaserver",
  "mp-meta",
  "mp-monitor",
  "mp-outbox",
@@ -1885,6 +1887,8 @@ dependencies = [
  "mp-fsworker",
  "mp-history",
  "mp-http",
+ "mp-library",
+ "mp-mediaserver",
  "mp-meta",
  "mp-naming",
  "mp-outbox",
@@ -2159,6 +2163,36 @@ dependencies = [
  "serde_json",
  "thiserror",
  "url",
+]
+
+[[package]]
+name = "mp-library"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "hex",
+ "hmac",
+ "indexmap",
+ "jiff",
+ "mp-config",
+ "mp-db",
+ "mp-download",
+ "mp-downloader",
+ "mp-fsworker",
+ "mp-http",
+ "mp-mediaserver",
+ "mp-meta",
+ "mp-naming",
+ "mp-recognize",
+ "mp-runtime",
+ "mp-storage",
+ "serde",
+ "serde_json",
+ "sha2 0.11.3",
+ "sqlx",
+ "thiserror",
+ "tokio",
+ "tracing",
 ]
 
 [[package]]

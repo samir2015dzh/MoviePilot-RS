@@ -234,9 +234,11 @@ pub(crate) fn validate_identity(
     Ok(normalized.map_or(Value::Null, Value::String))
 }
 
-fn model_issue(issues: &mut Vec<ValidationIssue>, param: &str, message: &str) {
+fn model_issue(issues: &mut Vec<ValidationIssue>, param: Option<&str>, message: &str) {
+    let mut location = vec![json!("body")];
+    location.extend(param.map(|param| json!(param)));
     issues.push(ValidationIssue {
-        location: vec![json!("body"), json!(param)],
+        location,
         message: format!("Value error, {message}"),
         error_type: "value_error",
     });
@@ -329,21 +331,25 @@ pub(crate) fn torrent_model(
             Some(out)
         }
         Err(message) => {
-            model_issue(issues, "torrent_in", message);
+            model_issue(issues, Some("torrent_in"), message);
             None
         }
     }
 }
 
-/// `MediaInfo` 请求模型：校验对象形状与媒体身份，返回 `model_dump()`（宽松转换）。
-fn media_model(
+/// `MediaInfo` 请求模型：校验对象形状与媒体身份，返回 `model_dump()`（宽松转换）；`param` 为嵌入式请求体的参数名，
+/// 整个请求体就是模型时为 `None`。
+pub(crate) fn media_model(
     object: &Map<String, Value>,
+    param: Option<&str>,
     issues: &mut Vec<ValidationIssue>,
 ) -> Option<Map<String, Value>> {
     let before = issues.len();
+    let mut location = vec![json!("body")];
+    location.extend(param.map(|param| json!(param)));
     let mut fields = Fields {
         object,
-        location: vec![json!("body"), json!("media_in")],
+        location,
         issues,
     };
     let source = fields.media_source("media_source", legacy_media_source(object));
@@ -354,7 +360,7 @@ fn media_model(
     let normalized = match validate_identity(object, &source, &media_id) {
         Ok(id) => id,
         Err(message) => {
-            model_issue(issues, "media_in", message);
+            model_issue(issues, param, message);
             return None;
         }
     };
@@ -414,7 +420,7 @@ fn embedded_body(
     }
 }
 
-fn finish(issues: Vec<ValidationIssue>) -> Result<(), ApiError> {
+pub(crate) fn finish(issues: Vec<ValidationIssue>) -> Result<(), ApiError> {
     if issues.is_empty() {
         Ok(())
     } else {
@@ -484,7 +490,7 @@ async fn download(
     )?;
     let mut issues = Vec::new();
     let media_in = model_object(&object, "media_in", &mut issues)
-        .and_then(|media| media_model(media, &mut issues));
+        .and_then(|media| media_model(media, Some("media_in"), &mut issues));
     let torrent_in = model_object(&object, "torrent_in", &mut issues)
         .and_then(|torrent| torrent_model(torrent, &mut issues));
     let downloader = optional_text(&object, "downloader", &mut issues);
