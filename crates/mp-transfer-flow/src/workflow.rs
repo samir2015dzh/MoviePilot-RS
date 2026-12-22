@@ -1342,11 +1342,15 @@ impl TransferFlow {
                 request.download_hash.as_deref(),
             )
             .await?;
-            let file_meta = ctx.planner.build_file_context(
-                &item,
-                download_history.as_ref(),
-                ctx.inherited.get(&file_key(&item)),
-            )?;
+            let file_meta = ctx
+                .planner
+                .build_file_context(
+                    conn,
+                    &item,
+                    download_history.as_ref(),
+                    ctx.inherited.get(&file_key(&item)),
+                )
+                .await?;
             let Some(file_meta) = file_meta else {
                 let message = format!("{file_name} 无法识别有效信息");
                 submission.record(&item, ReceiptState::Failed, Some(&message), None);

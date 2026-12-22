@@ -21,7 +21,7 @@ use crate::matching::{
     SeasonEpisodes, label, match_torrent, requires_identity_disambiguation, same_work_evidence,
 };
 use crate::plan::{CandidateFilter, text};
-use crate::ports::SearchProgress;
+use crate::ports::{SearchConfig, SearchProgress};
 use crate::rules::{RuleSet, torrent_snapshot};
 
 /// 一次后台解析的资源数；块间检查停止与取消。
@@ -258,6 +258,68 @@ fn match_source(
     } else {
         Verdict::Matched("title")
     }
+}
+
+/// 按系统配置的优先级排序，搜索结果与批量下载共用。
+///
+/// # Errors
+///
+/// 系统配置或站点数据无法读取。
+pub async fn sort_contexts(
+    config: &dyn SearchConfig,
+    contexts: Vec<DownloadContext>,
+) -> Result<Vec<DownloadContext>, SearchError> {
+    if contexts.is_empty() {
+        return Ok(contexts);
+    }
+    let priority = config
+        .get("TorrentsPriority")
+        .await
+        .map_err(SearchError::Config)?;
+    let priority: Vec<String> = priority
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|rule| rule.as_str().map(str::to_owned))
+        .collect();
+    // 数据按更新时间倒序，同名站点以最后写入的为准；写法与 Python 的 `str(float)` 相同。
+    let uploads: HashMap<String, String> = config
+        .site_uploads()
+        .await
+        .map_err(SearchError::Config)?
+        .into_iter()
+        .filter_map(|site| {
+            let upload = site.upload.filter(|upload| *upload != 0.0);
+            Some((
+                site.name?,
+                upload.map_or_else(|| "0".to_owned(), float_repr),
+            ))
+        })
+        .collect();
+    blocking(move || {
+        let items: Vec<SortContext<usize>> = contexts
+            .iter()
+            .enumerate()
+            .map(|(at, context)| SortContext {
+                payload: at,
+                meta_info: context.meta.clone(),
+                media_info: context.media.as_ref().map(|media| SortMediaInfo {
+                    title: media_text(media, "title"),
+                    ..SortMediaInfo::default()
+                }),
+                torrent_info: context
+                    .torrent
+                    .as_ref()
+                    .map(|torrent| torrent_snapshot(torrent, None)),
+            })
+            .collect();
+        let mut slots: Vec<Option<DownloadContext>> = contexts.into_iter().map(Some).collect();
+        mp_filter::sort_torrents(&items, Some(&priority), &uploads)
+            .into_iter()
+            .filter_map(|item| slots[item.payload].take())
+            .collect()
+    })
+    .await
 }
 
 impl SearchChain {
@@ -560,61 +622,7 @@ impl SearchChain {
         &self,
         contexts: Vec<DownloadContext>,
     ) -> Result<Vec<DownloadContext>, SearchError> {
-        if contexts.is_empty() {
-            return Ok(contexts);
-        }
-        let priority = self
-            .deps
-            .config
-            .get("TorrentsPriority")
-            .await
-            .map_err(SearchError::Config)?;
-        let priority: Vec<String> = priority
-            .as_array()
-            .into_iter()
-            .flatten()
-            .filter_map(|rule| rule.as_str().map(str::to_owned))
-            .collect();
-        // 数据按更新时间倒序，同名站点以最后写入的为准；写法与 Python 的 `str(float)` 相同。
-        let uploads: HashMap<String, String> = self
-            .deps
-            .config
-            .site_uploads()
-            .await
-            .map_err(SearchError::Config)?
-            .into_iter()
-            .filter_map(|site| {
-                let upload = site.upload.filter(|upload| *upload != 0.0);
-                Some((
-                    site.name?,
-                    upload.map_or_else(|| "0".to_owned(), float_repr),
-                ))
-            })
-            .collect();
-        blocking(move || {
-            let items: Vec<SortContext<usize>> = contexts
-                .iter()
-                .enumerate()
-                .map(|(at, context)| SortContext {
-                    payload: at,
-                    meta_info: context.meta.clone(),
-                    media_info: context.media.as_ref().map(|media| SortMediaInfo {
-                        title: media_text(media, "title"),
-                        ..SortMediaInfo::default()
-                    }),
-                    torrent_info: context
-                        .torrent
-                        .as_ref()
-                        .map(|torrent| torrent_snapshot(torrent, None)),
-                })
-                .collect();
-            let mut slots: Vec<Option<DownloadContext>> = contexts.into_iter().map(Some).collect();
-            mp_filter::sort_torrents(&items, Some(&priority), &uploads)
-                .into_iter()
-                .filter_map(|item| slots[item.payload].take())
-                .collect()
-        })
-        .await
+        sort_contexts(self.deps.config.as_ref(), contexts).await
     }
 
     /// 过滤、匹配、排序并去重搜索结果；`counts` 累计各阶段的计数。

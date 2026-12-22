@@ -69,12 +69,12 @@ fn fact_key(subscribe: &SubscriptionSnapshot) -> Option<FactKey> {
     ))
 }
 
-fn flag(value: Option<i64>) -> bool {
+pub(crate) fn flag(value: Option<i64>) -> bool {
     value.unwrap_or(0) != 0
 }
 
 /// 两份快照是否指向同一个订阅目标。
-fn same_target(left: &SubscriptionSnapshot, right: &SubscriptionSnapshot) -> bool {
+pub(crate) fn same_target(left: &SubscriptionSnapshot, right: &SubscriptionSnapshot) -> bool {
     let target = |s: &SubscriptionSnapshot| {
         (
             s.media_type.clone(),
@@ -334,7 +334,7 @@ impl SubscribeChain {
     }
 
     /// 完成判断前按最新识别结果修正总集数，避免以旧总集数误判完成
-    /// （Python `__refresh_total_episode_before_completion`；由订阅完成 #80 调用）。
+    /// （Python `__refresh_total_episode_before_completion`）。
     ///
     /// 返回修正后的订阅；没有变化、非电视剧、没有季号或手动设置过总集数时返回原快照。
     ///

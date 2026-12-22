@@ -78,7 +78,28 @@ pub fn normalize_episode_priority(episode_priority: Option<&Value>) -> EpisodePr
         .collect()
 }
 
-fn priority_value(priority: &EpisodePriority) -> Value {
+/// `{int(e) for e in note or [] if str(e).isdigit()}`：`note` 中非负整数与数字文本。
+pub(crate) fn recorded_episodes(note: Option<&Value>) -> BTreeSet<i64> {
+    let text = |text: &str| is_ascii_digits(text).then(|| text.parse().ok()).flatten();
+    match note {
+        Some(Value::Array(items)) => items
+            .iter()
+            .filter_map(|item| match item {
+                Value::Number(number) => number.as_i64().filter(|episode| *episode >= 0),
+                Value::String(value) => text(value),
+                _ => None,
+            })
+            .collect(),
+        Some(Value::String(value)) => value
+            .chars()
+            .filter_map(|c| c.to_digit(10).map(i64::from))
+            .collect(),
+        Some(Value::Object(map)) => map.keys().filter_map(|key| text(key)).collect(),
+        _ => BTreeSet::new(),
+    }
+}
+
+pub(crate) fn priority_value(priority: &EpisodePriority) -> Value {
     Value::Object(
         priority
             .iter()

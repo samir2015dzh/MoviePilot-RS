@@ -11,7 +11,7 @@ use mp_download::existence::{
 };
 use mp_download::submission::BoxFuture;
 use mp_mediaserver::emby::ExistsQuery;
-use mp_mediaserver::{MediaServerField, MediaServerQueryOptions, MediaSource};
+use mp_mediaserver::{ExistMediaInfo, MediaServerField, MediaServerQueryOptions, MediaSource};
 use mp_meta::{MediaType, MetaInfo, ParseOptions, parse_metainfo};
 use mp_naming::directory::get_media_root_path;
 use mp_naming::{CategoryResolver, RenameRequest};
@@ -143,8 +143,12 @@ impl LocalLibrary {
         Ok(files)
     }
 
-    /// `media_files`：各媒体库目录中该媒体的媒体文件。
-    async fn media_files(&self, media: &MediaInfo) -> Result<Vec<FileItem>, String> {
+    /// `media_files`：各媒体库目录中该媒体的媒体文件，不受 [`Self::enabled`] 限制；列举失败的目录跳过。
+    ///
+    /// # Errors
+    ///
+    /// 目录规则或重命名模板无效，或无法读取媒体目录状态。
+    pub async fn media_files(&self, media: &MediaInfo) -> Result<Vec<FileItem>, String> {
         let mut found: Vec<FileItem> = Vec::new();
         for directory in self.directories.library_dirs() {
             let storage = directory.library_storage.as_deref().unwrap_or_default();
@@ -268,6 +272,54 @@ impl LibraryExistence {
             local,
             recognizer,
         }
+    }
+
+    /// 媒体库目录中该媒体的文件，供文件明细展示；出错时记日志并按没有文件处理。
+    pub async fn media_files(&self, media: &MediaInfo) -> Vec<FileItem> {
+        self.local.media_files(media).await.unwrap_or_else(|error| {
+            error!("查询本地媒体库文件出错：{error}");
+            Vec::new()
+        })
+    }
+
+    /// 媒体在指定服务器中的条目，供文件明细展示；查询失败按没有结果处理。
+    pub async fn server_media(&self, media: &MediaInfo, server: &str) -> Option<ExistMediaInfo> {
+        let query = MediaServerQueryOptions::with_only([
+            MediaServerField::Identity,
+            MediaServerField::Year,
+        ]);
+        self.runtime
+            .module()
+            .media_exists(
+                &exists_query(media),
+                None,
+                Some(server),
+                Some(&query),
+                false,
+            )
+            .await
+            .ok()
+            .flatten()
+    }
+
+    /// 一季的集号与条目编号。
+    pub async fn season_episode_ids(
+        &self,
+        server: &str,
+        item_id: &str,
+        season: i64,
+    ) -> Vec<(i64, String)> {
+        let query = MediaServerQueryOptions::with_only([]);
+        self.runtime
+            .module()
+            .mediaserver_season_episode_ids(
+                Some(server),
+                &Value::from(item_id),
+                season,
+                Some(&query),
+            )
+            .await
+            .unwrap_or_default()
     }
 
     /// `ChainBase.media_exists`。

@@ -40,7 +40,6 @@
 //!
 //! # 与 Python 版的有意差异
 //! - 只处理本地存储（远程存储、插件存储不可用）；
-//! - 订阅自定义识别词只读取准入快照，不回查订阅表；
 //! - 结算事务内的 `transfer.*` 结果事件与结算后的 AI 接管、通知聚合经 [`workflow::FlowDeps`] 的
 //!   `effects`/`followup` 端口由宿主接入（生产为 #48 的 `TransferResultEffects`、`TransferResultFollowup`）；
 //!   前台手动整理的成功结算不调用后续动作（Python 只对其保持成功通知静默，Rust 版成功结算的后续动作目前只有

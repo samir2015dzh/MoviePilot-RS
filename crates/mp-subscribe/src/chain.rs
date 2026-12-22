@@ -1,7 +1,8 @@
 //! 订阅链的依赖与共用步骤（Python `app/chain/subscribe/` 的 `SubscribeChain` 装配部分）。
 //!
 //! [`SubscribeChain`] 把订阅写命令、媒体识别、身份投影、事件总线与通知组合起来；新增见 [`crate::create`]，元数据
-//! 刷新见 [`crate::metadata`]，缺集范围见 [`crate::missing`]。
+//! 刷新见 [`crate::metadata`]，缺集范围见 [`crate::missing`]，完成判定见 [`crate::completion`]，提交前复核见
+//! [`crate::policy`]，入库进度见 [`crate::progress`]。
 //!
 //! # 端口
 //!
@@ -11,12 +12,17 @@
 //! | [`IdentityProjector`] | 其他来源到 TMDB 的身份转换 | `mp-api` 的 `ConverterProjector`（#77） |
 //! | [`ExistenceSource`] | 总集数回落前核对媒体库 | `mp-library` 的 `LibraryExistence`（#76） |
 //! | [`NewSubscriptionSearch`] | 保存后安排自动搜索 | 由订阅搜索（#82）接入，缺省不入队 |
-//! | [`SubscriptionCompletion`] | 待确认下载核对与完成对账 | 由订阅完成（#80）接入，缺省不对账 |
+//! | [`SubscriptionCompletion`] | 待确认下载核对与完成对账 | 接了 `downloads` 的 [`SubscribeChain`] 自身 |
+//! | [`SubscriptionDownloads`] | 待确认下载与批量下载 | `mp-api` 的 `SubmitterDownloads` |
 
+use std::collections::BTreeSet;
 use std::sync::Arc;
 
+use mp_download::batch::{BatchOptions, BatchOutcome, NoExists};
 use mp_download::existence::ExistenceSource;
-use mp_download::submission::DownloadMessenger;
+use mp_download::pending::PendingReconciliationResult;
+use mp_download::submission::{DownloadContext, DownloadMessenger, SubscriptionGovernance};
+use mp_history::download_pending::DownloadPendingSnapshot;
 use mp_meta::{MediaType, MetaInfo, ParseOptions};
 use mp_recognize::MediaInfo;
 use mp_recognize::identity::TMDB;
@@ -106,7 +112,7 @@ pub trait SubscriptionCompletion: Send + Sync {
     ) -> BoxFuture<'a, SubscribeResult<bool>>;
 }
 
-/// 订阅完成接入之前不核对、不对账。
+/// 不核对、不对账：只用于不检查完成状态的链（如新增订阅）。
 #[derive(Debug, Clone, Copy, Default)]
 pub struct NoCompletion;
 
@@ -123,6 +129,53 @@ impl SubscriptionCompletion for NoCompletion {
     ) -> BoxFuture<'a, SubscribeResult<bool>> {
         Box::pin(async { Ok(false) })
     }
+}
+
+/// 订阅用到的下载链能力（Python `DownloadChain`）。
+pub trait SubscriptionDownloads: Send + Sync {
+    /// 向下载器核对待确认的提交；`target_keys` 与 `subscription_id` 为筛选条件。
+    ///
+    /// # Errors
+    ///
+    /// 转正结算失败。
+    fn reconcile_pending<'a>(
+        &'a self,
+        target_keys: Option<&'a [String]>,
+        subscription_id: Option<i64>,
+    ) -> BoxFuture<'a, SubscribeResult<PendingReconciliationResult>>;
+
+    /// 指定目标的待确认记录，不访问下载器。
+    fn list_pending<'a>(
+        &'a self,
+        target_keys: &'a [String],
+    ) -> BoxFuture<'a, Vec<DownloadPendingSnapshot>>;
+
+    /// 媒体已齐时清理该目标的待确认记录。
+    fn clear_pending<'a>(&'a self, media: &'a MediaInfo) -> BoxFuture<'a, ()>;
+
+    /// 按优先级与缺集批量下载。
+    ///
+    /// # Errors
+    ///
+    /// 下载成功但结算写库失败。
+    fn batch_download<'a>(
+        &'a self,
+        batch: DownloadBatch<'a>,
+    ) -> BoxFuture<'a, SubscribeResult<BatchOutcome>>;
+}
+
+/// 一次批量下载。
+pub struct DownloadBatch<'a> {
+    /// 候选资源。
+    pub contexts: Vec<DownloadContext>,
+    /// 缺集范围。
+    pub no_exists: NoExists,
+    /// 保存路径、下载器、来源等。
+    pub options: &'a BatchOptions,
+    /// 提交治理。
+    pub governance: &'a dyn SubscriptionGovernance,
+    /// 本批允许下载的集；`None` 不限制。
+    pub allowed_episodes: Option<BTreeSet<i64>>,
 }
 
 /// 订阅链读取的部署配置。
@@ -157,6 +210,8 @@ pub struct SubscribeChain {
     pub completion: Arc<dyn SubscriptionCompletion>,
     /// 媒体库存在性；没有时总集数回落不核对已入库的集。
     pub existence: Option<Arc<dyn ExistenceSource>>,
+    /// 待确认下载与批量下载；没有时按没有待确认记录处理，不能提交下载。
+    pub downloads: Option<Arc<dyn SubscriptionDownloads>>,
 }
 
 impl std::fmt::Debug for SubscribeChain {
