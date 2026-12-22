@@ -387,6 +387,7 @@ impl ReplaySink for QueueSink {
             task,
             download_history: None,
             transfer_batch_id: None,
+            meta_restored: true,
             terminal_settled: false,
         };
         match Box::pin(self.0.put_to_queue(task)).await {

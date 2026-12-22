@@ -26,17 +26,26 @@ use crate::workflow::{FlowTask, TransferFlow};
 /// 待发出的刮削事件。
 pub type ScrapeEvent = ScrapeEventPayload<MetaInfo, MediaInfo>;
 
-/// 刮削事件的发送端（生产为事件总线）；只负责投递，不能阻塞。
-pub type ScrapeSink = Arc<dyn Fn(ScrapeEvent) + Send + Sync>;
+/// 刮削事件的发送端（生产为事件总线），收到 [`event_payload`] 的载荷；只负责投递，不能阻塞。
+pub type ScrapeSink = Arc<dyn Fn(Value) + Send + Sync>;
 
 /// 批次状态。
 pub(crate) type Batches = ScrapeBatches<MetaInfo, MediaInfo>;
 
 /// `metadata.scrape` 的事件载荷（`MetadataScrapeContractData`）：元数据与媒体信息为 `to_dict()` 快照。
+///
+/// `restored` 表示元数据由持久快照恢复：Python 恢复时逐字段赋值，`_explicit_episodes` 为空也会出现在快照里。
 #[must_use]
-pub fn event_payload(event: &ScrapeEvent) -> Value {
+pub fn event_payload(event: &ScrapeEvent, restored: bool) -> Value {
+    let meta = event.meta.as_ref().map(|meta| {
+        let mut fields = meta_to_dict(meta);
+        if restored {
+            fields.entry("_explicit_episodes").or_insert(Value::Null);
+        }
+        fields
+    });
     json!({
-        "meta": event.meta.as_ref().map(meta_to_dict),
+        "meta": meta,
         "mediainfo": event.mediainfo.as_ref().map(media_to_dict),
         "fileitem": item_json(&event.fileitem),
         "file_list": event.file_list,
@@ -143,13 +152,13 @@ impl TransferFlow {
             followup.release_batch(batch_id, finished.notification_debounce);
         }
         for event in finished.events {
-            self.send_scrape(event);
+            self.send_scrape(&event, false);
         }
     }
 
-    fn send_scrape(&self, event: ScrapeEvent) {
+    fn send_scrape(&self, event: &ScrapeEvent, restored: bool) {
         if let Some(sink) = &self.deps.scrape {
-            sink(event);
+            sink(event_payload(event, restored));
         }
     }
 
@@ -178,12 +187,11 @@ impl TransferFlow {
         if let Some(event) =
             Batches::direct_event(&batch_task(task, &path, true), &outcome(info, files))
         {
-            self.send_scrape(event);
+            self.send_scrape(&event, task.meta_restored);
         }
     }
 
-    /// 整理结果需要刮削，且源文件是主要媒体文件。原盘目录在整理之后判断，移动模式下源目录已不存在，不刮削
-    /// （与 Python 相同）。
+    /// 整理结果需要刮削，且源文件是主要媒体文件。
     async fn scrapes(&self, task: &FlowTask, info: &TransferInfo) -> bool {
         info.need_scrape == Some(true)
             && info.target_diritem.is_some()

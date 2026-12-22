@@ -136,6 +136,8 @@ pub struct FlowTask {
     pub download_history: Option<DownloadHistoryRow>,
     /// 批次标识。
     pub transfer_batch_id: Option<String>,
+    /// 元数据由持久快照恢复（启动回放的任务）。
+    pub meta_restored: bool,
     /// 终态是否已原子结算。
     pub terminal_settled: bool,
 }
@@ -1442,6 +1444,7 @@ impl TransferFlow {
                 task,
                 download_history,
                 transfer_batch_id: Some(ctx.batch_id.to_owned()),
+                meta_restored: false,
                 terminal_settled: false,
             };
             let queued = if ctx.background {

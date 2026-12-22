@@ -29,7 +29,7 @@ use mp_transfer_exec::executor::TransferFollowup;
 use mp_transfer_exec::settlement::SettlementEffects;
 use mp_transfer_flow::files::FileRules;
 use mp_transfer_flow::recognizer::{BoxFuture, FlowRecognizer, IdQuery, MetaQuery};
-use mp_transfer_flow::scrape::{ScrapeSink, event_payload};
+use mp_transfer_flow::scrape::ScrapeSink;
 use mp_transfer_flow::workflow::{
     FlowConfig, FlowDeps, FlowEnv, FlowEnvSource, QueueProbe, TransferFlow, new_owner_id,
 };
@@ -275,8 +275,8 @@ pub fn result_hooks(
 
 /// 把刮削事件发到事件总线。
 fn scrape_sink(bus: EventBus) -> ScrapeSink {
-    Arc::new(move |event| {
-        bus.post(EventType::MetadataScrape, Some(event_payload(&event)), None);
+    Arc::new(move |payload| {
+        bus.post(EventType::MetadataScrape, Some(payload), None);
     })
 }
 
