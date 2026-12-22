@@ -121,9 +121,17 @@ async fn only_the_fix_option_writes_the_token() {
     assert!(!sandbox.0.join("config/app.env").exists());
     options.fix = true;
     let after = find(&sandbox.run("", options).await.0);
-    // 照搬的 Python 缺陷：报告为已修复，实际仍是空值。
     assert_eq!(
         (&after["status"], &after["fixed"]),
         (&"fixed".into(), &true.into())
     );
+    // 真的生成了令牌并写入 `app.env`；报告里没有原文。
+    let file = std::fs::read_to_string(sandbox.0.join("config/app.env")).unwrap();
+    let token = file
+        .lines()
+        .find_map(|line| line.strip_prefix("API_TOKEN="))
+        .unwrap()
+        .trim_matches(['\'', '"']);
+    assert!(token.len() >= 16, "{file}");
+    assert!(!after.to_string().contains(token));
 }

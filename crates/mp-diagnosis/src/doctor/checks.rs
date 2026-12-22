@@ -77,7 +77,7 @@ pub(super) fn config(settings: &Settings, fix: Option<&mut Settings>) -> Vec<Fin
     out
 }
 
-/// 照搬的 Python 缺陷：修复把当前值交给设置更新，空值仍然是空值，却报告为已修复；过短的值在读取配置时已经换掉。
+/// 有意差异：Python 修复空令牌时把空值原样写回，却报告为已修复；这里与过短的令牌一样，换成随机生成的安全值。
 fn api_token(settings: &Settings, fix: Option<&mut Settings>) -> Finding {
     let token = py_strip(settings.api_token.as_deref().unwrap_or(""));
     if token.chars().count() >= TOKEN_CHARS {
@@ -93,6 +93,8 @@ fn api_token(settings: &Settings, fix: Option<&mut Settings>) -> Finding {
         "API_TOKEN 未设置或长度小于 16 个字符，后端鉴权和本地工具调用可能不可用。".to_owned();
     let mut fixed = false;
     if fixable && let Some(settings) = fix {
+        // 设置更新只替换过短的值，空值按没有设置处理，因此换成一个过短的值交给它。
+        let token = if token.is_empty() { "-" } else { token };
         let result = settings.update_setting("API_TOKEN", &PyValue::str(token));
         fixed = result.success == Some(true);
         if !result.message.is_empty() {

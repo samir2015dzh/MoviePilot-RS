@@ -277,9 +277,22 @@ async fn compare(group: &str, prefix: &str) {
             };
             let file = std::fs::read_to_string(bench.sandbox.0.join("conf/app.env"));
             let generated = token.len() >= 16;
-            assert_eq!(generated, case["generated"], "{}", case["name"]);
+            // 有意差异：空令牌同样生成并写入，Python 只报告已修复。
+            let empty = case["name"] == "令牌为空并修复";
+            assert!(!empty || case["generated"] == false);
+            assert_eq!(
+                generated,
+                empty || case["generated"] == true,
+                "{}",
+                case["name"]
+            );
             let written = generated && file.unwrap_or_default().contains(&token);
-            assert_eq!(written, case["written"], "{}", case["name"]);
+            assert_eq!(
+                written,
+                empty || case["written"] == true,
+                "{}",
+                case["name"]
+            );
         }
     }
 }
