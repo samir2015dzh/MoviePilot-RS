@@ -17,9 +17,10 @@
 //! | `DELETE /subscribe/history/{history_id}` | 当前用户 | 删除订阅历史 |
 //!
 //! 写操作提交后经 Outbox 向事件总线发布 `SubscribeModified`、`SubscribeDeleted`。与 Python 的差异：修改在
-//! 行锁内由当前值推导（Python 先无锁读取再写），并发修改不会互相覆盖。新增、搜索、刷新、文件、活动、日志与
-//! 批次接口由后续工单移植；在那之前 `/subscribe/search`、`/subscribe/refresh`、`/subscribe/check` 会落到
-//! `/subscribe/{subscribe_id}`（`GET` 为 422，`POST` 为 405）。
+//! 行锁内由当前值推导（Python 先无锁读取再写），并发修改不会互相覆盖。批次接口在
+//! [`super::subscribe_execution`]；新增、搜索、刷新、文件、活动与日志接口由后续工单移植，在那之前
+//! `/subscribe/search`、`/subscribe/refresh`、`/subscribe/check` 会落到 `/subscribe/{subscribe_id}`
+//! （`GET` 为 422，`POST` 为 405）。
 
 use axum::body::Bytes;
 use axum::extract::{Path, State};
@@ -246,7 +247,8 @@ async fn page_of(
     ctx: &Ctx,
     username: Option<&str>,
 ) -> Result<Response, ApiError> {
-    let query = state.subscription_query(&state.auth()?);
+    let service = state.auth()?;
+    let query = state.subscription_query(&service);
     let window = resolve_pagination(ctx.query.int("page"), ctx.query.int("count"));
     let total = query
         .count_public(username)
@@ -256,7 +258,7 @@ async fn page_of(
         .list_public(username, window.map(|w| w.0), window.map(|w| w.1))
         .await
         .map_err(|e| internal(&e))?;
-    view::attach_execution_status(&mut views, state.subscriptions().execution.as_ref())
+    view::attach_execution_status(&mut views, state.execution_source(&service).as_ref())
         .await
         .map_err(|e| ApiError::internal(&e))?;
     Ok(response::collection(
