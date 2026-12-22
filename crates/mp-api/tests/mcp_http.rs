@@ -183,6 +183,9 @@ async fn credentials_and_origin() {
     assert_eq!(reply.status, StatusCode::UNAUTHORIZED);
 }
 
+/// 方法、请求头、状态码、错误码与提示。
+type ErrorCase<'a> = (&'a str, &'a [(&'a str, &'a str)], u16, i64, &'a str);
+
 /// `/mcp` 的错误是 JSON-RPC 格式，子路径仍是统一响应格式；期望值取自 Python 的真实应用。
 #[tokio::test]
 async fn errors_on_the_endpoint_use_the_protocol_format() {
@@ -193,7 +196,7 @@ async fn errors_on_the_endpoint_use_the_protocol_format() {
     let key = ("x-api-key", API_KEY);
     let evil = ("origin", "https://evil.example.test");
     let host = ("host", "nas.local:3001");
-    let cases: &[(&str, &[(&str, &str)], u16, i64, &str)] = &[
+    let cases: &[ErrorCase<'_>] = &[
         ("POST", &[], 401, -32001, "apikey 校验不通过"),
         ("DELETE", &[], 401, -32001, "apikey 校验不通过"),
         (
