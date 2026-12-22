@@ -15,7 +15,9 @@ use mp_site::throttle::RequestRateLimiter;
 use mp_site_access::SiteAccess;
 use serde_json::{Map, Value, json};
 use sqlx::PgPool;
-use support::{Diff, FakeHttp, FakeSites, FakeSleep, access, search, settings, statistics};
+use support::{
+    Diff, FakeHttp, FakeSites, FakeSleep, access, mask_time, search, settings, statistics,
+};
 
 /// Python 内部异常文本的占位；Rust 侧给出自己的说明，只核对结论。
 const INTERNAL: &str = "<内部异常>";
@@ -51,16 +53,15 @@ async fn replay(diff: &mut Diff, pool: &PgPool, contract: &Value, name: &str, sc
     {
         let attempt = |result: Result<Value, String>| match result {
             Ok(value) => json!({"value": value}),
-            Err(message) => json!({"error": message}),
+            Err(message) => json!({"error": mask_time(&message)}),
         };
         let mut got = match scenario["kind"].as_str().unwrap() {
             "search" => search(&access, site, call).await,
-            "connection" => attempt(
-                access
-                    .test_adapter(site)
-                    .await
-                    .map(|r| r.map_or(Value::Null, |(ok, message)| json!([ok, message]))),
-            ),
+            "connection" => attempt(access.test_adapter(site).await.map(|r| {
+                r.map_or(Value::Null, |(ok, message)| {
+                    json!([ok, mask_time(&message)])
+                })
+            })),
             "download" => attempt(
                 access
                     .parse_torrent_download_response(

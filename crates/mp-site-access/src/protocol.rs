@@ -172,6 +172,14 @@ pub fn is_expiring_download_url(url: Option<&str>) -> bool {
             && present("sig"))
 }
 
+/// 可乐详情页或签名下载路径中的种子 ID；其他站点或路径为 `None`。
+pub(crate) fn colapt_torrent_id(url: &str) -> Option<String> {
+    let parts = Parts::new(url).ok().filter(|p| p.on(COLAPT_HOST))?;
+    COLAPT_DETAIL
+        .id(&parts.path)
+        .or_else(|| COLAPT_DOWNLOAD.id(&parts.path))
+}
+
 /// 站点协议端口的索引器实现（确认页沿用 `mp-torrent` 的通用实现）。
 #[derive(Debug, Clone, Copy, Default)]
 pub struct IndexerProtocol;
