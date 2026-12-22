@@ -1858,7 +1858,9 @@ dependencies = [
  "mp-sitebridge",
  "mp-storage",
  "mp-subscribe",
+ "mp-subscribe-queue",
  "mp-subscribe-refresh",
+ "mp-subscribe-search",
  "mp-torrent",
  "mp-transfer",
  "mp-transfer-flow",
@@ -1882,6 +1884,7 @@ dependencies = [
  "http-body-util",
  "jiff",
  "mp-auth",
+ "mp-authorization",
  "mp-classify",
  "mp-config",
  "mp-cookiecloud",
@@ -1916,6 +1919,7 @@ dependencies = [
  "mp-subscribe",
  "mp-subscribe-queue",
  "mp-subscribe-refresh",
+ "mp-subscribe-search",
  "mp-torrent",
  "mp-transfer",
  "mp-transfer-exec",
@@ -1955,6 +1959,25 @@ dependencies = [
  "tokio",
  "tracing",
  "unicode-normalization",
+]
+
+[[package]]
+name = "mp-authorization"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "jiff",
+ "mp-auth",
+ "mp-db",
+ "mp-notify",
+ "mp-outbox",
+ "mp-runtime",
+ "mp-subscribe",
+ "ring",
+ "serde_json",
+ "sqlx",
+ "thiserror",
+ "tokio",
 ]
 
 [[package]]
@@ -2726,6 +2749,39 @@ dependencies = [
  "mp-transfer",
  "serde_json",
  "sqlx",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
+name = "mp-subscribe-search"
+version = "0.1.0"
+dependencies = [
+ "futures-util",
+ "indexmap",
+ "jiff",
+ "mp-classify",
+ "mp-core",
+ "mp-db",
+ "mp-download",
+ "mp-filter",
+ "mp-history",
+ "mp-log",
+ "mp-media",
+ "mp-meta",
+ "mp-outbox",
+ "mp-recognize",
+ "mp-runtime",
+ "mp-search",
+ "mp-site-access",
+ "mp-subscribe",
+ "mp-subscribe-queue",
+ "mp-torrent",
+ "serde_json",
+ "sha2 0.11.3",
+ "sqlx",
+ "thiserror",
  "tokio",
  "tracing",
  "tracing-subscriber",

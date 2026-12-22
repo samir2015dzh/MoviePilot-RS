@@ -1,4 +1,5 @@
-//! 设置值与请求体的 pydantic 校验（`contracts/config_write/schema.json`）。
+//! 设置值与请求体的 pydantic 校验（`contracts/config_write/schema.json`，用户与渠道授权的请求体见
+//! `contracts/user/schema.json`）。
 //!
 //! Python 版用 `TypeAdapter(spec.value_annotation)` 校验写入的系统配置，再按 `exclude_unset` 导出 JSON；请求体
 //! 由 `FastAPI` 按模型校验。这里解释从同一批注解导出的校验结构，得到规范化后的值或与 pydantic 相同的
@@ -19,6 +20,15 @@ fn document() -> &'static Value {
     DATA.get_or_init(|| {
         serde_json::from_str(include_str!("../../../contracts/config_write/schema.json"))
             .expect("contracts/config_write/schema.json 不是合法 JSON")
+    })
+}
+
+/// 用户管理与渠道授权（工单 #86）的请求体模型。
+fn user_document() -> &'static Value {
+    static DATA: OnceLock<Value> = OnceLock::new();
+    DATA.get_or_init(|| {
+        serde_json::from_str(include_str!("../../../contracts/user/schema.json"))
+            .expect("contracts/user/schema.json 不是合法 JSON")
     })
 }
 
@@ -68,7 +78,11 @@ pub(crate) fn request(
             "model_attributes_type",
         )]));
     }
-    match check(&document()["requests"][model], &value) {
+    let node = [document(), user_document()]
+        .into_iter()
+        .find_map(|document| document["requests"].get(model))
+        .unwrap_or(&Value::Null);
+    match check(node, &value) {
         Ok(Some(Value::Object(fields))) => Ok(fields),
         Ok(_) => Err(ApiError::internal(&format!("请求体模型 {model} 未登记"))),
         Err(mut issues) => {
@@ -263,7 +277,7 @@ impl Checker {
             "dict" => self.dict(node, value),
             "union" => self.union(node, value),
             "model" => self.model(node, value),
-            "fields" => self.fields(node, value, false),
+            "fields" => self.fields(node, value, "ignore"),
             "before" => {
                 let value = before(node["hook"].as_str().unwrap_or_default(), value);
                 self.node(&node["s"], &value)
@@ -489,10 +503,10 @@ impl Checker {
             value = before(inner["hook"].as_str().unwrap_or_default(), &value);
             inner = &inner["s"];
         }
-        self.fields(inner, &value, node["extra"] == "allow")
+        self.fields(inner, &value, node["extra"].as_str().unwrap_or("ignore"))
     }
 
-    fn fields(&mut self, node: &Value, value: &Value, keep_extra: bool) -> Option<Value> {
+    fn fields(&mut self, node: &Value, value: &Value, extra: &str) -> Option<Value> {
         let Value::Object(object) = value else {
             return self.fail("Input should be a valid dictionary", "dict_type");
         };
@@ -512,11 +526,16 @@ impl Checker {
                 None => {}
             }
         }
-        if keep_extra {
-            for (key, item) in object {
-                if !fields.iter().any(|field| field["n"] == key.as_str()) {
-                    out.insert(key.clone(), item.clone());
-                }
+        for (key, item) in object {
+            if extra == "ignore" || fields.iter().any(|field| field["n"] == key.as_str()) {
+                continue;
+            }
+            if extra == "forbid" {
+                self.location.push(json!(key));
+                self.fail("Extra inputs are not permitted", "extra_forbidden");
+                self.location.pop();
+            } else {
+                out.insert(key.clone(), item.clone());
             }
         }
         Some(Value::Object(out))
@@ -734,6 +753,7 @@ mod tests {
         let mut seen = 0;
         walk(&document()["settings"], &mut seen);
         walk(&document()["requests"], &mut seen);
+        walk(&user_document()["requests"], &mut seen);
         assert!(seen > 100, "{seen}");
         assert_eq!(builtin_rules().len(), 35);
     }

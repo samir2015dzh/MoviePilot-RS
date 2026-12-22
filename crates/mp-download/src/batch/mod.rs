@@ -22,6 +22,7 @@
 //! - 不兼容插件替换的旧签名下载入口（`_accepts_keyword`）：Rust 的下载入口固定为 `download_single`。
 //! - 单资源提交的结算写库失败返回错误并中断本批（Python 抛出异常，同样中断）。
 
+mod cooldown;
 mod run;
 pub mod selection;
 
@@ -34,6 +35,7 @@ use mp_torrent::FetchOutcome;
 use mp_torrent::domain::{self as torrent_rules, EpisodeSelection};
 use serde_json::Value;
 
+pub use cooldown::candidate_cooldowns;
 pub use selection::{NoExists, NotExistMediaInfo};
 
 use crate::pending::PendingReconciliationResult;

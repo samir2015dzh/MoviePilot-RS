@@ -21,6 +21,7 @@ use common::{Lookup, Script, TempDir, contract, decode, list, strings, text};
 use http_body_util::BodyExt;
 use mp_api::{AppState, Health};
 use mp_auth::service::AuthService;
+use mp_auth::store::UserRecord;
 use mp_auth::token::{Purpose, TokenClaims, create_access_token, unix_now};
 use mp_config::{Environment, PyValue, Settings};
 use mp_image::ImageProxy;
@@ -149,9 +150,16 @@ impl Harness {
     }
 
     fn token(&self, purpose: Purpose) -> String {
+        let user = UserRecord {
+            id: 1,
+            name: "user".into(),
+            hashed_password: Some(String::new()),
+            notification_identity: "user".into(),
+            ..UserRecord::default()
+        };
         let claims = TokenClaims {
             purpose,
-            ..TokenClaims::new(1, "user", false, 1)
+            ..self.service.token_claims(&user, 1)
         };
         create_access_token(&self.service.token_config(), &claims, unix_now()).unwrap()
     }

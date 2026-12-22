@@ -22,8 +22,8 @@
 //!
 //! 端口：身份投影 [`lookup::IdentityProjector`] 由启动流程接入识别链（#77）；执行状态
 //! [`view::ExecutionStatusSource`] 由 `mp-subscribe-queue` 实现（#75）；下载 [`chain::SubscriptionDownloads`] 与文件明细
-//! [`files::FileSources`] 由 `mp-api` 实现；新订阅的自动搜索 [`chain::NewSubscriptionSearch`] 由 #82 接上，在此之前
-//! 不入队。
+//! [`files::FileSources`] 由 `mp-api` 实现；新订阅的自动搜索 [`chain::NewSubscriptionSearch`] 由
+//! `mp-subscribe-search` 的 `SearchScheduler` 写入搜索队列。
 
 pub mod activity;
 pub mod candidates;

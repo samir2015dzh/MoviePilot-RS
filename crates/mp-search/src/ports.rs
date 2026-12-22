@@ -12,7 +12,7 @@ use mp_recognize::MediaInfo;
 use mp_runtime::progress::ProgressHelper;
 use mp_site_access::{SearchOutcome, SearchReport, SiteAccess};
 use mp_torrent::transport::BoxFuture;
-use serde_json::Value;
+use serde_json::{Map, Value};
 use sqlx::PgPool;
 
 /// 站点目录与单页搜索；单个站点的失败体现在 [`SearchReport`] 里，不影响其他站点。
@@ -34,6 +34,14 @@ pub trait SearchSites: Send + Sync {
 
     /// 站点远端冷却的剩余秒数。
     fn cooldown(&self, site: &Value) -> f64;
+
+    /// 由检查点保存的公开字段重建候选（`restore_search_torrent(allow_missing=True)`）；站点已不可用时为 `None`。
+    ///
+    /// 需要临时票据的资源没有下载地址，提交前须重取原页。
+    fn restore(&self, site: &Value, record: &Map<String, Value>) -> Option<TorrentInfo> {
+        let _ = site;
+        Some(TorrentInfo::from_dict(record))
+    }
 }
 
 impl SearchSites for SiteAccess {
@@ -57,6 +65,11 @@ impl SearchSites for SiteAccess {
 
     fn cooldown(&self, site: &Value) -> f64 {
         self.site_cooldown(site)
+    }
+
+    fn restore(&self, site: &Value, record: &Map<String, Value>) -> Option<TorrentInfo> {
+        self.restore_search_torrent(site, record, true)
+            .map(|torrent| TorrentInfo::from_dict(&torrent))
     }
 }
 

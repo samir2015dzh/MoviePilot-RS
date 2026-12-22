@@ -8,7 +8,7 @@
 //!
 //! 与 Python 的差异：
 //!
-//! - 自动搜索经 [`NewSubscriptionSearch`](crate::chain::NewSubscriptionSearch) 端口，由 #82 接入；接入前不入队。
+//! - 自动搜索经 [`NewSubscriptionSearch`](crate::chain::NewSubscriptionSearch) 端口写入搜索队列（#82）。
 
 use mp_download::submission::NotificationContext;
 use mp_download::submission::context::{message_image, poster_image};

@@ -3,14 +3,16 @@
 use jiff::{SignedDuration, Timestamp, tz::TimeZone};
 
 /// `isoformat(timespec="seconds")`。
-pub(crate) fn text(ts: Timestamp) -> String {
+#[must_use]
+pub fn text(ts: Timestamp) -> String {
     ts.to_zoned_datetime(TimeZone::UTC)
         .strftime("%Y-%m-%dT%H:%M:%S+00:00")
         .to_string()
 }
 
 /// 若干秒之后（负数为之前）；超出可表示范围时取原时刻。
-pub(crate) fn after(ts: Timestamp, seconds: i64) -> String {
+#[must_use]
+pub fn after(ts: Timestamp, seconds: i64) -> String {
     text(
         ts.checked_add(SignedDuration::from_secs(seconds))
             .unwrap_or(ts),

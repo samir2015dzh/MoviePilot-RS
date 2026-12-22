@@ -51,7 +51,8 @@ pub fn media_info(spec: Option<&Value>) -> Result<Option<MediaInfo>, String> {
 fn keep_log_callsites_enabled() {
     static INSTALL: Once = Once::new();
     INSTALL.call_once(|| {
-        tracing::subscriber::set_global_default(tracing_subscriber::registry()).unwrap();
+        // 用例自己装了进程级日志层时沿用那一个
+        let _ = tracing::subscriber::set_global_default(tracing_subscriber::registry());
     });
 }
 

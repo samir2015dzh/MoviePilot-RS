@@ -1,6 +1,7 @@
 //! 业务路由（路径相对 `API_V1_STR`），每个模块用 [`crate::registry::route`] 登记。
 
 pub mod auth;
+pub mod authorization;
 pub mod classification;
 pub mod config_write;
 pub mod dashboard;
@@ -29,6 +30,7 @@ pub mod subscribe_activity;
 pub mod subscribe_create;
 pub mod subscribe_execution;
 pub mod subscribe_files;
+pub mod subscribe_search;
 pub mod system;
 pub mod torrent;
 pub mod transfer;
@@ -50,6 +52,7 @@ pub fn all() -> Vec<Route> {
         login::routes(),
         mfa::routes(),
         user::routes(),
+        authorization::routes(),
         system::routes(),
         operations::routes(),
         image::routes(),
@@ -79,6 +82,7 @@ pub fn all() -> Vec<Route> {
         subscribe_create::routes(),
         subscribe_files::routes(),
         subscribe_execution::routes(),
+        subscribe_search::routes(),
         servcookie::routes(),
         torrent::routes(),
         search::routes(),

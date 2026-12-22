@@ -309,7 +309,8 @@ impl SubscriptionService {
     }
 
     /// 数据库连接池。
-    pub(crate) const fn pool(&self) -> &PgPool {
+    #[must_use]
+    pub const fn pool(&self) -> &PgPool {
         &self.pool
     }
 

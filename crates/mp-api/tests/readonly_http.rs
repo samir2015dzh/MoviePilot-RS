@@ -926,7 +926,9 @@ async fn responses_match_openapi_and_guards_hold() {
         // 普通用户。
         let user = h.get(&with_token, Some(&h.alice)).await;
         let expected = match spec.guard {
-            Guard::Superuser | Guard::ManageUser | Guard::DownloadViewer => StatusCode::FORBIDDEN,
+            Guard::Superuser | Guard::Administrator | Guard::ManageUser | Guard::DownloadViewer => {
+                StatusCode::FORBIDDEN
+            }
             Guard::ApiToken => StatusCode::UNAUTHORIZED,
             // 下载历史按用户权限限定范围：alice 的权限值不是布尔真值，没有搜索或订阅权限。
             _ if spec.path == "/history/download" => StatusCode::FORBIDDEN,

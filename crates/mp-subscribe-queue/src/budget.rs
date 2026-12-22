@@ -413,6 +413,8 @@ impl SiteBudget for SubscriptionSiteBudget {
             if observation.attempted && inner.progress(|p| p.paced.contains(token)) {
                 next = next.max(claim.retry_at.clone());
             }
+            // 错误说明存进数据库，隐去其中的地址
+            let error = observation.error.as_deref().map(mp_subscribe::redact);
             let released = inner
                 .store
                 .finish_site(
@@ -420,7 +422,7 @@ impl SiteBudget for SubscriptionSiteBudget {
                     token,
                     outcome.as_str(),
                     &next,
-                    observation.error.as_deref(),
+                    error.as_deref(),
                 )
                 .await
                 .map_err(|e| e.to_string())?;

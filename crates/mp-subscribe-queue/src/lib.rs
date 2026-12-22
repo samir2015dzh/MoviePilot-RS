@@ -13,7 +13,7 @@
 //! - [`observability`]：轮次日志、进度文案与正常返回任务的收口（#78）；
 //! - [`model`]：脱离连接使用的快照。
 //!
-//! 队列的消费者（定时任务）属于 #82。
+//! 队列的消费者（定时任务与接口）是 `mp-subscribe-search`（#82）。
 //!
 //! # 锁的次序
 //!
@@ -49,7 +49,7 @@ pub mod queue;
 pub mod session;
 pub mod site;
 pub mod status;
-mod time;
+pub mod time;
 
 pub use budget::{BudgetMetrics, SearchDeferred, SubscriptionSiteBudget};
 pub use error::{QueueError, QueueResult};

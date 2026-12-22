@@ -14,8 +14,8 @@ use mp_recognize::{ChainFlavor, ChainHandle, MediaInfo, MetaRequest, RecognizeRe
 use mp_runtime::clock::{Clock, SystemClock};
 use mp_search::ports::StopFlag;
 use mp_subscribe::chain::{
-    MediaRequest, NewSubscriptionSearch, NoAutomaticSearch, NoCompletion, SubscribeSettings,
-    SubscriptionDownloads, SubscriptionMedia,
+    MediaRequest, NewSubscriptionSearch, NoCompletion, SubscribeSettings, SubscriptionDownloads,
+    SubscriptionMedia,
 };
 use mp_subscribe::lookup::{BoxFuture, IdentityProjector, NoProjection};
 use mp_subscribe::query::SubscriptionQuery;
@@ -30,6 +30,7 @@ use crate::download_submit::page_url;
 use crate::media::MediaCatalog;
 use crate::response::ApiError;
 use crate::subscribe_ports::SubmitterDownloads;
+use crate::subscribe_search::SearchShared;
 use crate::{AppState, PortSlot};
 
 /// 订阅日志实时流的时间参数。
@@ -71,8 +72,10 @@ pub struct SubscriptionRuntime {
     pub existence: Option<Arc<dyn ExistenceSource>>,
     /// 没有注入消息服务时使用的通知端口；注入后以 [`AppState::download_messenger`] 为准。
     pub messenger: Arc<dyn DownloadMessenger>,
-    /// 新订阅的自动搜索，由订阅搜索（#82）注入。
-    pub new_search: Arc<dyn NewSubscriptionSearch>,
+    /// 新订阅的自动搜索；为 `None` 时写入搜索队列，见 [`AppState::search_scheduler`]。
+    pub new_search: Option<Arc<dyn NewSubscriptionSearch>>,
+    /// 订阅搜索的消费权与结果提示。
+    pub search: SearchShared,
     /// 待确认下载与批量下载；为 `None` 时使用单个下载提交链。
     pub downloads: Option<Arc<dyn SubscriptionDownloads>>,
     /// 订阅执行准入与匹配轮次锁；刷新（#81）与搜索（#82）必须使用同一份。
@@ -100,7 +103,8 @@ impl Default for SubscriptionRuntime {
             media: None,
             existence: None,
             messenger: Arc::new(LogMessenger),
-            new_search: Arc::new(NoAutomaticSearch),
+            new_search: None,
+            search: SearchShared::default(),
             downloads: None,
             matching: MatchShared::default(),
             background: BackgroundTasks::default(),
@@ -280,7 +284,9 @@ impl AppState {
                 Some(messenger) => Arc::new(messenger.clone()),
                 None => runtime.messenger,
             },
-            new_search: runtime.new_search,
+            new_search: runtime
+                .new_search
+                .unwrap_or_else(|| Arc::new(self.search_scheduler(service))),
             completion: Arc::new(NoCompletion),
             existence: runtime.existence,
             downloads: runtime.downloads,

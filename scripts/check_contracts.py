@@ -909,6 +909,56 @@ def _check_message() -> list[str]:
     return errors
 
 
+_USER_ROUTES = (
+    ("POST", r"/user/", (200, 403, 422)),
+    ("PUT", r"/user/", (200, 403, 422)),
+    ("PUT", r"/user/current", (200, 400, 422)),
+    ("POST", r"/user/avatar/[^/]+", (200, 403, 422)),
+    ("POST", r"/user/config/.+", (200,)),
+    ("DELETE", r"/user/id/[^/]+", (200, 403, 422)),
+    ("DELETE", r"/user/name/[^/]+", (200, 403)),
+    ("POST", r"/authorization/binding", (200,)),
+    ("GET", r"/authorization/", (200, 403)),
+    ("PUT", r"/authorization/.+", (200, 403, 422)),
+    ("POST", r"/authorization/", (200, 403, 422)),
+)
+
+
+def _check_user() -> list[str]:
+    """user/：两份产物存在且计数一致，11 个接口都有正常响应与权限、校验错误的记录，不含哈希与关联码原文。"""
+    documents = {}
+    for name in ("schema", "api"):
+        path = ROOT / "user" / f"{name}.json"
+        if not path.is_file():
+            return [f"缺少 contracts/user/{name}.json"]
+        documents[name] = json.loads(path.read_text(encoding="utf-8"))
+    errors: list[str] = []
+    schema, api = documents["schema"], documents["api"]
+    if not schema.get("requests") or schema["meta"].get("requests") != len(schema["requests"]):
+        errors.append("user/schema.json 的请求模型数不符")
+    if any(not schema.get(section) for section in ("channels", "scopes", "operation_scopes", "public_operations")):
+        errors.append("user/schema.json 缺少渠道、能力或操作清单")
+    scenarios = api.get("scenarios") or []
+    steps = [step for scenario in scenarios for step in scenario.get("steps") or []]
+    requests = [step for step in steps if "http" in step]
+    calls = [step for step in steps if "call" in step]
+    if [api["meta"].get(key) for key in ("scenarios", "requests", "calls")] != [
+        len(scenarios), len(requests), len(calls)
+    ]:
+        errors.append("user/api.json 的场景、请求或调用数不符")
+    if any("result" not in step for step in requests + calls) or any("changes" not in step for step in steps):
+        errors.append("user/api.json 有步骤缺少结果或数据表变化")
+    seen = {(s["http"]["method"], s["http"]["path"].split("?")[0], s["result"]["status"]) for s in requests}
+    for method, pattern, statuses in _USER_ROUTES:
+        for status in statuses:
+            if not any(m == method and code == status and re.fullmatch(pattern, path) for m, path, code in seen):
+                errors.append(f"user/api.json 没有覆盖 {method} {pattern} 的 {status}")
+    recorded = json.dumps([(step.get("result"), step["changes"]) for step in steps], ensure_ascii=False)
+    if re.search(r"\$2[aby]\$|\"code\": \"(?!<code-)", recorded):
+        errors.append("user/api.json 含有密码哈希或关联码原文")
+    return errors
+
+
 def _check_search_api() -> list[str]:
     """search_api/：四份产物存在，meta.items 与用例数一致，6 个接口都有请求，每步都有响应与调用记录。"""
     errors: list[str] = []
@@ -1299,6 +1349,59 @@ def _check_subscribe_refresh() -> list[str]:
             errors.append(f"subscribe_refresh/match.json 的场景 {name} 缺少四张表的快照")
         if "deviation" in scenario and not scenario["deviation"]:
             errors.append(f"subscribe_refresh/match.json 的场景 {name} 没有写明差异")
+    return errors
+
+
+def _check_subscribe_search() -> list[str]:
+    """subscribe_search/（工单 #82）：三份文件齐全，条目数与 meta 一致，场景名唯一，记录完整，有意差异都写明原因。"""
+    base = ROOT / "subscribe_search"
+    if not base.is_dir():
+        return []
+    errors: list[str] = []
+    documents = {}
+    for name in ("scan", "flow", "api"):
+        path = base / f"{name}.json"
+        if not path.is_file():
+            return [f"contracts/subscribe_search 缺少 {name}.json"]
+        documents[name] = json.loads(path.read_text(encoding="utf-8"))
+    scans = documents["scan"].get("scans") or []
+    flows = documents["flow"].get("scenarios") or []
+    apis = documents["api"].get("scenarios") or []
+    rounds = [item for scan in scans for item in scan.get("rounds") or []]
+    results = [item.get("result") or {} for item in rounds]
+    steps = [step for flow in flows for step in flow.get("steps") or []]
+    exchanges = [exchange for case in apis for exchange in case.get("exchanges") or []]
+    counts = {
+        "scan": {
+            "scans": len(scans),
+            "rounds": len(rounds),
+            "checkpoints": sum(len(result.get("checkpoints") or []) for result in results),
+            "batches": sum(len(result.get("batches") or []) for result in results),
+        },
+        "flow": {"scenarios": len(flows), "steps": len(steps)},
+        "api": {"scenarios": len(apis), "exchanges": len(exchanges)},
+    }
+    for name, expected in counts.items():
+        items = (documents[name].get("meta") or {}).get("items") or {}
+        if not all(expected.values()) or items != expected:
+            errors.append(f"subscribe_search/{name}.json 的 meta 计数与记录不符")
+    complete = {
+        "scan": (results, {"checkpoints", "batches", "end", "remaining", "submitted", "calls"}),
+        "flow": (steps, {"op", "args", "result", "calls", "logs", "changed"}),
+        "api": (exchanges, {"request", "started", "response"}),
+    }
+    for name, (records, keys) in complete.items():
+        if any(not keys <= record.keys() for record in records):
+            errors.append(f"subscribe_search/{name}.json 有不完整的记录")
+    for name, cases in (("scan", scans), ("flow", flows), ("api", apis)):
+        names = [case.get("name") for case in cases]
+        if len(set(names)) != len(names):
+            errors.append(f"subscribe_search/{name}.json 有重复场景名")
+        errors.extend(
+            f"subscribe_search/{name}.json 的场景 {case.get('name')} 没有写明差异"
+            for case in cases
+            if "deviation" in case and not case["deviation"]
+        )
     return errors
 
 
@@ -1934,10 +2037,12 @@ def main() -> int:
     errors.extend(_check_config_write())
     errors.extend(_check_system_ops())
     errors.extend(_check_message())
+    errors.extend(_check_user())
     errors.extend(_check_subscribe())
     errors.extend(_check_subscribe_create())
     errors.extend(_check_subscribe_completion())
     errors.extend(_check_subscribe_refresh())
+    errors.extend(_check_subscribe_search())
     errors.extend(_check_media_api())
     errors.extend(_check_search_api())
     errors.extend(_check_subscribe_execution())

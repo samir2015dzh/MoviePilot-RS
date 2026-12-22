@@ -12,7 +12,7 @@ use mp_core::pyjson::{DumpOptions, dumps};
 use mp_download::batch::{BatchOptions, NoExists};
 use mp_download::records::pending::{build_pending_target_key, pending_blocks_tv_seasons};
 use mp_download::submission::context::record_media;
-use mp_download::submission::{DownloadContext, SubscriptionGovernance};
+use mp_download::submission::{BoxFuture, DownloadContext, SubscriptionGovernance};
 use mp_meta::{MediaType, MetaInfo};
 use serde_json::{Map, Value, json};
 
@@ -76,6 +76,13 @@ impl SubscriptionGovernance for Governance<'_> {
 
     fn prepare_submission(&self, context: &mut DownloadContext) {
         annotate_subscription_download(self.subscribe, context);
+    }
+
+    fn authorize(&self) -> BoxFuture<'_, bool> {
+        match self.observer {
+            Some(observer) => observer.authorize(),
+            None => Box::pin(async { true }),
+        }
     }
 
     fn mark_started(&self) {
