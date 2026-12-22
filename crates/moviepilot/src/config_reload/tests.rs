@@ -85,6 +85,7 @@ struct Fixture {
     auth: Arc<AuthService>,
     chain: ChainHandle,
     downloader: DownloaderRuntime,
+    mediaserver: MediaServerRuntime,
     bus: EventBus,
     _db: TestDb,
     _config: TempConfig,
@@ -135,7 +136,7 @@ impl Fixture {
             clock,
             chain: chain.clone(),
             downloader: downloader.clone(),
-            mediaserver: MediaServerJob::new(mediaserver, Arc::clone(&auth)),
+            mediaserver: MediaServerJob::new(mediaserver.clone(), Arc::clone(&auth)),
         }
         .register();
         Self {
@@ -143,6 +144,7 @@ impl Fixture {
             auth,
             chain,
             downloader,
+            mediaserver,
             bus,
             _db: db,
             _config: config,
@@ -154,6 +156,19 @@ impl Fixture {
             .publish_config_changed([key], value)
             .await
             .unwrap_or_else(|error| panic!("{}", error.message));
+    }
+
+    /// 重新保存了相同的配置。
+    async fn recover(&self, key: &str) {
+        self.bus
+            .send_event_strict_skip_missing(
+                EventType::ConfigChanged,
+                Some(json!({"key": [key], "value": null, "change_type": "recover"})),
+                None,
+                Some(MODULE_CONFIG_HANDLER_ID),
+            )
+            .await
+            .unwrap();
     }
 
     fn set(&self, key: &str, value: &PyValue) {
@@ -197,7 +212,7 @@ async fn identifiers_apply_to_every_recognition_consumer() {
     let name = |options: &mp_meta::ParseOptions| {
         mp_meta::parse_metainfo(title, None, None, options)
             .name()
-            .to_owned()
+            .clone()
     };
     let submit = async || {
         let submitter = fixture
@@ -234,31 +249,19 @@ async fn identifiers_apply_to_every_recognition_consumer() {
     fixture.bus.stop().await;
 }
 
-/// 下载器配置保存后重建实例；重新保存相同的配置只重试失败的，全部正常时不重连。
+/// 下载器配置保存后重建实例；重新保存相同的配置时，只有存在初始化失败的实例才重建。
 #[tokio::test(flavor = "multi_thread")]
 async fn downloader_reloads_and_recovers() {
     let fixture = Fixture::new("reload_downloader").await;
     let (port, hits) = counting_server().await;
-    let recover = async || {
-        fixture
-            .bus
-            .send_event_strict_skip_missing(
-                EventType::ConfigChanged,
-                Some(json!({"key": [DOWNLOADERS_KEY], "value": null, "change_type": "recover"})),
-                None,
-                Some(MODULE_CONFIG_HANDLER_ID),
-            )
-            .await
-            .unwrap();
-    };
-    recover().await;
+    fixture.recover(DOWNLOADERS_KEY).await;
     assert_eq!(hits.load(Ordering::SeqCst), 0);
 
     let configs = json!([{"name": "qb", "type": "qbittorrent", "enabled": true, "default": true,
                           "config": {"host": format!("http://127.0.0.1:{port}"), "username": "u",
                                      "password": "p"}}]);
     save(&fixture.auth, DOWNLOADERS_KEY, &configs).await;
-    fixture.publish(DOWNLOADERS_KEY, configs).await;
+    fixture.publish(DOWNLOADERS_KEY, configs.clone()).await;
     assert_eq!(
         fixture.downloader.downloader_kind("qb").as_deref(),
         Some("qbittorrent")
@@ -266,18 +269,49 @@ async fn downloader_reloads_and_recovers() {
     let first = hits.load(Ordering::SeqCst);
     assert!(first > 0, "应尝试登录新配置的下载器");
 
-    if fixture.downloader.has_init_errors() {
-        recover().await;
-        assert!(hits.load(Ordering::SeqCst) > first, "失败的实例应重试");
-    }
+    // 登录失败不算初始化失败（与 Python 相同），由巡检重连；重新保存相同的配置不动它。
+    assert!(!fixture.downloader.has_init_errors());
+    fixture.recover(DOWNLOADERS_KEY).await;
+    assert_eq!(hits.load(Ordering::SeqCst), first);
+
+    // 有实例的配置无效时，重新保存相同的配置会重建。
+    let mut broken = configs;
+    broken
+        .as_array_mut()
+        .unwrap()
+        .push(json!({"name": "坏", "type": "qbittorrent", "enabled": true, "config": {"host": 7}}));
+    save(&fixture.auth, DOWNLOADERS_KEY, &broken).await;
+    fixture.publish(DOWNLOADERS_KEY, broken).await;
+    assert!(fixture.downloader.has_init_errors());
+    let second = hits.load(Ordering::SeqCst);
+    fixture.recover(DOWNLOADERS_KEY).await;
+    assert!(hits.load(Ordering::SeqCst) > second, "失败的模块应重试");
 
     save(&fixture.auth, DOWNLOADERS_KEY, &json!([])).await;
     fixture.publish(DOWNLOADERS_KEY, json!([])).await;
     assert_eq!(fixture.downloader.downloader_kind("qb"), None);
     let last = hits.load(Ordering::SeqCst);
-    recover().await;
+    fixture.recover(DOWNLOADERS_KEY).await;
     tokio::time::sleep(Duration::from_millis(50)).await;
     assert_eq!(hits.load(Ordering::SeqCst), last);
+    fixture.bus.stop().await;
+}
+
+/// 媒体服务器存在初始化失败的实例时，重新保存相同的配置会重建；其他键不影响它。
+#[tokio::test(flavor = "multi_thread")]
+async fn media_servers_recover_from_failed_initialization() {
+    let fixture = Fixture::new("reload_mediaserver").await;
+    fixture
+        .mediaserver
+        .reload(json!([{"name": "坏", "type": "emby", "enabled": true, "config": {"host": 7}}]))
+        .await;
+    let errors = || fixture.mediaserver.module().get_init_errors().len();
+    assert_eq!(errors(), 1);
+    save(&fixture.auth, MEDIASERVERS_KEY, &json!([])).await;
+    fixture.recover(DOWNLOADERS_KEY).await;
+    assert_eq!(errors(), 1);
+    fixture.recover(MEDIASERVERS_KEY).await;
+    assert_eq!(errors(), 0);
     fixture.bus.stop().await;
 }
 

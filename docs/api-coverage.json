@@ -6,7 +6,7 @@
   },
   "summary": {
     "total": 354,
-    "implemented": 201,
+    "implemented": 215,
     "by_prefix": {
       "/api/v1/auth": [
         2,
@@ -73,7 +73,7 @@
         38
       ],
       "/api/v1/rule": [
-        2,
+        11,
         11
       ],
       "/api/v1/search": [
@@ -93,7 +93,7 @@
         31
       ],
       "/api/v1/system": [
-        19,
+        24,
         43
       ],
       "/api/v1/tmdb": [
@@ -155,6 +155,8 @@
     "DELETE /api/v1/history/download",
     "DELETE /api/v1/history/transfer",
     "DELETE /api/v1/history/transfer/all",
+    "DELETE /api/v1/rule/custom/{rule_id}",
+    "DELETE /api/v1/rule/groups/{name:path}",
     "DELETE /api/v1/site/{site_id}",
     "DELETE /api/v1/subscribe/history/{history_id}",
     "DELETE /api/v1/subscribe/media/{media_id}",
@@ -213,6 +215,7 @@
     "GET /api/v1/plugin/remotes",
     "GET /api/v1/plugin/runtime",
     "GET /api/v1/plugin/sidebar_nav",
+    "GET /api/v1/rule/builtin",
     "GET /api/v1/rule/custom",
     "GET /api/v1/rule/groups",
     "GET /api/v1/search/last",
@@ -256,6 +259,7 @@
     "GET /api/v1/system/env",
     "GET /api/v1/system/global",
     "GET /api/v1/system/global/user",
+    "GET /api/v1/system/identifiers",
     "GET /api/v1/system/message",
     "GET /api/v1/system/module-catalog",
     "GET /api/v1/system/module-settings",
@@ -313,6 +317,8 @@
     "POST /api/v1/mfa/passkey/delete",
     "POST /api/v1/mfa/passkey/register/finish",
     "POST /api/v1/mfa/passkey/register/start",
+    "POST /api/v1/rule/custom",
+    "POST /api/v1/rule/groups",
     "POST /api/v1/site/",
     "POST /api/v1/site/auth",
     "POST /api/v1/site/cookie/{site_id}",
@@ -331,6 +337,10 @@
     "POST /api/v1/storage/mkdir",
     "POST /api/v1/storage/rename",
     "POST /api/v1/subscribe/reset/{subid}",
+    "POST /api/v1/system/env",
+    "POST /api/v1/system/identifiers",
+    "POST /api/v1/system/setting/{key}",
+    "POST /api/v1/system/settings",
     "POST /api/v1/system/update/check",
     "POST /api/v1/system/update/download",
     "POST /api/v1/system/update/install",
@@ -348,6 +358,10 @@
     "POST /cookiecloud/get/{uuid}",
     "POST /cookiecloud/update",
     "PUT /api/v1/media/classification/policy",
+    "PUT /api/v1/rule/custom/reorder",
+    "PUT /api/v1/rule/custom/{rule_id}",
+    "PUT /api/v1/rule/groups/reorder",
+    "PUT /api/v1/rule/groups/{name:path}",
     "PUT /api/v1/site/",
     "PUT /api/v1/subscribe/",
     "PUT /api/v1/subscribe/execution/batches/{batch_id}/cancel",

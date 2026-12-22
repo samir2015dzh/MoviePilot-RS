@@ -714,7 +714,7 @@ mod tests {
                 crate::config_write::prepare_value(key, &Value::Null, case["value"].clone());
             match case.get("ok") {
                 Some(expected) => {
-                    assert_eq!(actual.as_ref(), Ok(expected), "{key} {}", case["value"])
+                    assert_eq!(actual.as_ref(), Ok(expected), "{key} {}", case["value"]);
                 }
                 None => assert_eq!(
                     actual.unwrap_err(),

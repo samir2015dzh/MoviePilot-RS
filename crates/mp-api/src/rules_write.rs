@@ -279,7 +279,7 @@ fn referencing_groups(groups: &[Fields], rule_id: &str) -> Vec<String> {
     names
 }
 
-fn serialize_custom(rule: &Fields, references: Vec<String>) -> Value {
+fn serialize_custom(rule: &Fields, references: &[String]) -> Value {
     let mut out = rule.clone();
     out.insert("source".to_owned(), json!("custom"));
     out.insert("referenced_by_rule_groups".to_owned(), json!(references));
@@ -548,7 +548,7 @@ pub(crate) async fn add_custom(state: AppState, input: Fields) -> Result<Value, 
     let id = text(&rule, "id").unwrap_or_default();
     Ok(json!({
         "message": format!("已新增自定义过滤规则 {id}"),
-        "custom_rule": serialize_custom(&rule, Vec::new()),
+        "custom_rule": serialize_custom(&rule, &[]),
         "count": updated.len(),
     }))
 }
@@ -675,7 +675,7 @@ pub(crate) async fn update_custom(
     let references = referencing_groups(&updated_groups, &id);
     Ok(json!({
         "message": format!("已更新自定义过滤规则 {id}"),
-        "custom_rule": serialize_custom(&rule, references),
+        "custom_rule": serialize_custom(&rule, &references),
         "rule_groups_updated_for_rule_id_rename": renamed,
     }))
 }

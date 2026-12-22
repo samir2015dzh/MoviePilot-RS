@@ -403,7 +403,8 @@ fn upsert(key: &str, item: &Value) -> Value {
     json!({"setting_key": key, "operation": "upsert_list_item", "value": item})
 }
 
-/// 并发保存不丢更新：同一系统配置的逐项增改、同一 `app.env` 的不同键、同一规则列表的新增都全部保留。
+/// 并发保存不丢更新：同一系统配置的逐项增改与同一 `app.env` 的不同键全部保留；规则写入与 Python 一样按快照比对，
+/// 撞上其他请求时明确拒绝，报成功的一条不少。
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn concurrent_saves_keep_every_update() {
     let harness = Arc::new(Harness::new("config_write_race").await);
@@ -437,14 +438,28 @@ async fn concurrent_saves_keep_every_update() {
         .into_iter()
         .map(|(path, body)| {
             let harness = Arc::clone(&harness);
-            tokio::spawn(async move { harness.call("POST", path, body).await })
+            tokio::spawn(async move {
+                let (status, reply) = harness.call("POST", path, body.clone()).await;
+                (path, body, status, reply)
+            })
         })
         .collect();
+    let mut rules = Vec::new();
     for task in tasks {
-        let (status, body) = task.await.unwrap();
-        assert_eq!(status, StatusCode::OK, "{body}");
-        assert_eq!(body["success"], true, "{body}");
+        let (path, request, status, reply) = task.await.unwrap();
+        assert_eq!(status, StatusCode::OK, "{reply}");
+        if path != "/rule/custom" {
+            assert_eq!(reply["success"], true, "{reply}");
+        } else if reply["success"] == true {
+            rules.push(request["rule_id"].as_str().unwrap().to_owned());
+        } else {
+            assert_eq!(
+                reply["message"],
+                "自定义规则已被其他请求修改，请重新读取后再试"
+            );
+        }
     }
+    assert!(!rules.is_empty());
     let config = harness.config().await;
     let names = |key: &str, field: &str| {
         let mut names: Vec<String> = config[key]
@@ -459,7 +474,6 @@ async fn concurrent_saves_keep_every_update() {
     let mut downloaders: Vec<_> = (0..12).map(|n| format!("d{n}")).collect();
     downloaders.sort();
     assert_eq!(names("Downloaders", "name"), downloaders);
-    let mut rules: Vec<_> = (0..12).map(|n| format!("RULE{n}")).collect();
     rules.sort();
     assert_eq!(names("CustomFilterRules", "id"), rules);
     let file = harness.env_file().unwrap();

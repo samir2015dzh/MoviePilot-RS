@@ -107,11 +107,15 @@ async fn builtin(ctx: Ctx) -> Result<Response, ApiError> {
 }
 
 /// 执行一条写命令；校验失败与并发冲突都以失败提示返回。
-async fn run<F>(work: F) -> Result<Response, ApiError>
+fn run<F>(work: F) -> crate::recognize::BoxFuture<'static, Result<Response, ApiError>>
 where
     F: Future<Output = Result<Value, WriteError>> + Send + 'static,
 {
-    match detached(async move { Ok(work.await) }).await? {
+    Box::pin(async move { finish(detached(async move { Ok(work.await) }).await?) })
+}
+
+fn finish(result: Result<Value, WriteError>) -> Result<Response, ApiError> {
+    match result {
         Ok(data) => {
             let message = data["message"].as_str().unwrap_or_default().to_owned();
             Ok(response::reply(true, &message, data))
