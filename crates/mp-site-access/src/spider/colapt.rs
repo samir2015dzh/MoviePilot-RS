@@ -18,10 +18,10 @@ use crate::protocol::{colapt_torrent_id, is_expiring_download_url};
 use crate::time::rfc3339_local;
 use crate::value::{py_str, text_or_empty, truthy};
 
-const KEY_REQUIRED: &str =
+pub(crate) const KEY_REQUIRED: &str =
     "请在可乐「账号设置 → API Key」新建勾选「读取」和「下载」范围的 API Key，并填入站点 API Key";
 const PAGE_SIZE: i64 = 100;
-const INTEGER: &str = "ColaPT API 整数字段无效";
+pub(crate) const INTEGER: &str = "ColaPT API 整数字段无效";
 const PROMOTION: &str = "ColaPT API 促销字段无效";
 const ENTRY: &str = "ColaPT API 种子条目无效";
 const DOWNLOAD: &str = "ColaPT API 未返回有效的本站下载地址";
@@ -34,7 +34,7 @@ static IMDB: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^tt[0-9]{7,10}$").e
 pub struct ColaPt;
 
 /// 校验响应，按错误码给出说明。
-fn response_data<'a>(
+pub(crate) fn response_data<'a>(
     status: u16,
     payload: &'a Value,
     apikey: &str,
@@ -74,7 +74,8 @@ fn response_data<'a>(
     Err(error_text(&message, apikey))
 }
 
-fn local_time(access: &SiteAccess, value: Option<&Value>) -> Checked<Value> {
+/// 带时区的时间换算成宿主本地时间；没有提供时为 `null`。
+pub(crate) fn local_time(access: &SiteAccess, value: Option<&Value>) -> Checked<Value> {
     match value {
         None | Some(Value::Null) => Ok(Value::Null),
         Some(value) => rfc3339_local(&py_str(value), access.tz())

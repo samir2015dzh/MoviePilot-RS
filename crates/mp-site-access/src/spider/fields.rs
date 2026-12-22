@@ -9,7 +9,7 @@ use crate::time::{normalize_datetime, now};
 use crate::value::truthy;
 
 /// `value or []`：空值视为空列表，其他非列表结构为异常。
-pub(super) fn items(value: Option<&Value>) -> Result<&[Value], SearchFailure> {
+pub(crate) fn items(value: Option<&Value>) -> Result<&[Value], SearchFailure> {
     match value {
         Some(Value::Array(items)) => Ok(items),
         value if !truthy(value) => Ok(&[]),
@@ -24,7 +24,7 @@ pub(super) fn factor(item: &Map<String, Value>, name: &str) -> Value {
 }
 
 /// Python `float(value)`。
-fn py_float(value: &Value) -> Result<f64, SearchFailure> {
+pub(crate) fn py_float(value: &Value) -> Result<f64, SearchFailure> {
     match value {
         Value::Number(n) => n.as_f64().ok_or_else(invalid_structure),
         Value::Bool(b) => Ok(f64::from(u8::from(*b))),
