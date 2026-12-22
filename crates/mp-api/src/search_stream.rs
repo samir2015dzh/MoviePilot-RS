@@ -19,6 +19,7 @@ use serde_json::{Map, Value, json};
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 
 use crate::search::StreamTiming;
+use crate::torrent_cookie;
 
 /// 单个事件携带的资源上限。
 const MAX_ITEMS: usize = 48;
@@ -227,7 +228,14 @@ impl Stream {
         Some(frame)
     }
 
+    /// 发送前的处理：资源不带站点 Cookie，完成事件不重复携带资源。
     fn prepare(&mut self, mut event: Event) -> Event {
+        if let Some(Value::Array(items)) = event.get_mut("items") {
+            items
+                .iter_mut()
+                .filter_map(Value::as_object_mut)
+                .for_each(torrent_cookie::hide_in_context);
+        }
         match kind(&event) {
             "replace" if has_items(&event) => self.replaced = true,
             "done" => {

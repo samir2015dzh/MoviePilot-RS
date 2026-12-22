@@ -297,11 +297,30 @@ fn mask(value: &mut Value) {
     }
 }
 
+/// 契约中的站点 Cookie 置空：Rust 版不把它发给前端（与 Python 的有意差异，见 `torrent_cookie`）。返回置空的个数。
+fn hide_cookies(value: &mut Value) -> usize {
+    match value {
+        Value::Object(map) => {
+            let mut hidden = 0;
+            if let Some(cookie) = map.get_mut("site_cookie")
+                && !cookie.is_null()
+            {
+                *cookie = Value::Null;
+                hidden += 1;
+            }
+            hidden + map.values_mut().map(hide_cookies).sum::<usize>()
+        }
+        Value::Array(items) => items.iter_mut().map(hide_cookies).sum(),
+        _ => 0,
+    }
+}
+
 #[tokio::test]
 async fn site_access_api_matches_python_contract() {
     let contract = contract();
     let harness = Harness::new(&contract).await;
     let mut failures = Vec::new();
+    let mut hidden = 0;
     for scenario in contract["scenarios"].as_array().unwrap() {
         let name = scenario["name"].as_str().unwrap();
         harness.prepare(&contract, scenario).await;
@@ -310,6 +329,7 @@ async fn site_access_api_matches_python_contract() {
             let actual = harness.request(request).await;
             let mut expected = exchange["response"].clone();
             mask(&mut expected);
+            hidden += hide_cookies(&mut expected);
             let label = format!("{name}#{index} {request}");
             if actual != expected {
                 failures.push(format!("{label}\n  期望 {expected}\n  实际 {actual}"));
@@ -330,6 +350,7 @@ async fn site_access_api_matches_python_contract() {
             ));
         }
     }
+    assert!(hidden > 0, "契约里应有带 Cookie 的资源");
     assert!(
         failures.is_empty(),
         "{} 处与 Python 契约不一致：\n{}",

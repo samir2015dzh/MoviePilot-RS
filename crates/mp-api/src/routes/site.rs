@@ -675,8 +675,9 @@ async fn site_resource(
     for torrent in &torrents {
         let fields = mp_download::submission::TorrentInfo::from_dict(torrent).to_dict(now, &tz);
         let mut issues = Vec::new();
-        let item = crate::routes::download_submit::torrent_model(&fields, &mut issues)
+        let mut item = crate::routes::download_submit::torrent_model(&fields, &mut issues)
             .ok_or_else(|| ApiError::internal(&format!("种子字段无效：{issues:?}")))?;
+        crate::torrent_cookie::hide(&mut item);
         items.push(Value::Object(item));
     }
     Ok(response::collection(&ctx.query, RESOURCE_MODE, items, None))

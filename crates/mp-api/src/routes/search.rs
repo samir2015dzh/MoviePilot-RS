@@ -27,7 +27,7 @@ use crate::query::{PAGINATION, Param, Query};
 use crate::registry::{Ctx, Guard, Route, route};
 use crate::response::{self, ApiError, CollectionMode};
 use crate::routes::transfer::{MEDIA_SOURCES, media_source};
-use crate::search_stream;
+use crate::{search_stream, torrent_cookie};
 
 const INVALID_IDENTITY: &str = "媒体ID格式无效";
 const NO_RESULTS: &str = "未搜索到任何资源";
@@ -185,12 +185,16 @@ fn media_query(query: &Query, media_id: &str) -> Result<Option<MediaQuery>, ApiE
     }))
 }
 
-/// 资源列表：按响应模型裁剪字段。
+/// 资源列表：按响应模型裁剪字段，不带站点 Cookie。
 fn models(results: &[Value]) -> Vec<Value> {
     results
         .iter()
         .filter_map(Value::as_object)
-        .map(|context| Value::Object(context_model(context)))
+        .map(|context| {
+            let mut model = context_model(context);
+            torrent_cookie::hide_in_context(&mut model);
+            Value::Object(model)
+        })
         .collect()
 }
 
