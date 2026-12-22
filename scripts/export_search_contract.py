@@ -859,11 +859,15 @@ def dump(document: dict[str, Any]) -> str:
     return "{\n" + ",\n".join(f"{line(key)}:{block(value)}" for key, value in document.items()) + "\n}\n"
 
 
-def size(value: Any) -> int:
+def count(name: str, value: Any) -> int:
     """逐条比较的结果数。"""
-    if isinstance(value, list):
-        return sum(size(v) for v in value) if value and isinstance(value[0], list) else len(value)
-    return sum(size(v) for v in value.values()) if isinstance(value, dict) else 0
+    if name == "match":
+        return sum(len(row) for scope in value["results"] for row in scope)
+    if name == "disambiguation":
+        return sum(len(row) for row in value)
+    if name == "same_work":
+        return sum(len(cell) for row in value["results"] for cell in row)
+    return len(value["cases"] if name == "rule_groups" else value)
 
 
 def main() -> int:
@@ -889,7 +893,7 @@ def main() -> int:
     transfer.__file__ = os.path.abspath(__file__)  # 子进程运行本脚本
     for mode in ("rules", "flows"):
         data = transfer._run_child(mode, python_repo)  # noqa: SLF001
-        items = {name: len(value) if isinstance(value, list) else size(value) for name, value in data.items() if isinstance(value, (list, dict))}
+        items = {name: count(name, value) for name, value in data.items() if isinstance(value, (list, dict))}
         meta = transfer._meta(python_repo, {"generator": GENERATOR, "items": items})  # noqa: SLF001
         (output / f"{mode}.json").write_text(
             dump({"meta": meta, **data}), encoding="utf-8")
