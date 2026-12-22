@@ -4,7 +4,8 @@
 
 use std::cell::RefCell;
 use std::fmt::Write as _;
-use std::sync::{Arc, Mutex, Once};
+use std::path::Path;
+use std::sync::{Arc, Mutex, Once, OnceLock};
 
 use serde_json::{Value, json};
 use tracing::field::{Field, Visit};
@@ -24,9 +25,30 @@ thread_local! {
 pub fn install() {
     static INSTALL: Once = Once::new();
     INSTALL.call_once(|| {
-        let subscriber = tracing_subscriber::registry().with(Lines);
+        let (files, handle) = mp_log::LogBuilder::new().console(std::io::sink()).build();
+        let _ = FILES.set(handle);
+        let subscriber = tracing_subscriber::registry().with(Lines).with(files);
         tracing::subscriber::set_global_default(subscriber).unwrap();
     });
+}
+
+static FILES: OnceLock<mp_log::LogHandle> = OnceLock::new();
+
+/// 从现在起把日志写进 `dir` 下的日志文件；整个进程共用。
+pub fn files(dir: &Path) -> &'static mp_log::LogHandle {
+    install();
+    let handle = FILES.get().unwrap();
+    handle.configure(&mp_log::LogConfig {
+        debug: false,
+        log_level: "INFO".into(),
+        max_file_size_bytes: 5 * 1024 * 1024,
+        backup_count: 3,
+        console_format: mp_log::DEFAULT_CONSOLE_FORMAT.into(),
+        file_format: mp_log::DEFAULT_FILE_FORMAT.into(),
+        queue_size: 1000,
+        log_path: dir.to_owned(),
+    });
+    handle
 }
 
 /// 当前线程记录的 INFO、WARN 与 ERROR 日志。

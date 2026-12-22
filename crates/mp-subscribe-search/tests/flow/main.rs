@@ -16,6 +16,7 @@ mod common;
 mod downloads;
 #[path = "../support/mod.rs"]
 mod logs;
+mod reliability;
 #[allow(dead_code)]
 #[path = "../../../mp-subscribe/tests/scenario/mod.rs"]
 mod scenario;

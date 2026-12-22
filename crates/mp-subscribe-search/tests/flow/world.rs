@@ -25,6 +25,7 @@ use mp_subscribe::lookup::BoxFuture;
 use mp_subscribe::{SubscribeResult, SubscriptionService};
 use mp_subscribe_queue::SearchQueue;
 use mp_subscribe_queue::admission::ExecutionAdmission;
+use mp_subscribe_queue::queue::TASK_LEASE_SECONDS;
 use mp_subscribe_search::{SearchNotifier, SubscriptionSearch};
 use serde_json::{Value, json};
 use sqlx::{AssertSqlSafe, PgPool};
@@ -145,6 +146,8 @@ pub struct World {
     pub clock: Arc<TestClock>,
     pub contract: Value,
     pub admission: ExecutionAdmission,
+    /// 各次提交前核验的结论
+    pub authorized: Arc<Mutex<Vec<bool>>>,
 }
 
 /// 访问某站某页时先做的事。
@@ -172,12 +175,30 @@ impl Sites {
     }
 
     async fn act(&self, action: &str) {
-        match action {
-            "cancel" => assert!(cancel(&self.pool, &self.clock).await),
-            "stop" => self.stop.stop(),
-            statement => run_sql(&self.pool, statement).await,
+        if action == "stop" {
+            self.stop.stop();
+        } else {
+            act(&self.pool, &self.clock, action).await;
         }
     }
+}
+
+/// 搜索或提交期间发生的事；其余文字按 SQL 执行。
+async fn act(pool: &PgPool, clock: &Arc<TestClock>, action: &str) {
+    match action {
+        "cancel" => assert!(cancel(pool, clock).await),
+        "takeover" => takeover(pool, clock).await,
+        "panic" => panic!("站点程序出错"),
+        statement => run_sql(pool, statement).await,
+    }
+}
+
+/// 租约过期后由另一个执行者认领。
+async fn takeover(pool: &PgPool, clock: &Arc<TestClock>) {
+    clock.advance(TASK_LEASE_SECONDS + 1);
+    let queue = SearchQueue::new(pool.clone(), clock.clone());
+    let taken = queue.claim_next("另一个进程", TASK_LEASE_SECONDS).await;
+    assert_eq!(taken.unwrap().unwrap().attempt_count, 2);
 }
 
 impl SearchSites for Sites {
@@ -247,10 +268,13 @@ pub async fn run_sql(pool: &PgPool, statement: &str) {
         .unwrap();
 }
 
-/// 在 [`Downloads`] 之上加入待确认记录与下载冷却。
+/// 在 [`Downloads`] 之上加入待确认记录、下载冷却与提交前核验。
 struct FlowDownloads {
     fakes: Arc<Fakes>,
     inner: Arc<Downloads>,
+    pool: PgPool,
+    clock: Arc<TestClock>,
+    authorized: Arc<Mutex<Vec<bool>>>,
 }
 
 impl FlowDownloads {
@@ -345,7 +369,26 @@ impl SubscriptionDownloads for FlowDownloads {
         &'a self,
         batch: DownloadBatch<'a>,
     ) -> BoxFuture<'a, SubscribeResult<BatchOutcome>> {
-        self.inner.batch_download(batch)
+        // 场景给出 `submitting` 时先执行其中的动作，再像真实提交链一样在添加前核验
+        let submitting = self.fakes.field("submitting");
+        Box::pin(async move {
+            if let Some(actions) = submitting.as_array() {
+                for action in actions {
+                    act(&self.pool, &self.clock, action.as_str().unwrap()).await;
+                }
+                let allowed = batch.governance.authorize().await;
+                self.authorized.lock().unwrap().push(allowed);
+                if !allowed {
+                    assert!(batch.governance.cancelled(), "核验未通过后本批应停止");
+                    return Ok(BatchOutcome {
+                        downloaded: Vec::new(),
+                        no_exists: Some(batch.no_exists),
+                        contexts: batch.contexts,
+                    });
+                }
+            }
+            self.inner.batch_download(batch).await
+        })
     }
 }
 
@@ -366,10 +409,9 @@ impl SearchNotifier for Notices {
     }
 }
 
-/// 一个进程的订阅搜索：执行准入由 [`World`] 给出，停止标志各自一份。
+/// 一个进程的订阅搜索：执行准入由 [`World`] 给出。
 pub struct Process {
     pub search: SubscriptionSearch,
-    pub stop: StopFlag,
     sites: Arc<Sites>,
 }
 
@@ -397,6 +439,7 @@ impl World {
             clock: Arc::default(),
             contract,
             admission: ExecutionAdmission::default(),
+            authorized: Arc::default(),
         }
     }
 
@@ -441,6 +484,7 @@ impl World {
             .set(self.contract["start"].as_str().unwrap().parse().unwrap());
         self.fakes.begin(scenario);
         self.downloads.begin();
+        self.authorized.lock().unwrap().clear();
     }
 
     fn subscribe_chain(&self) -> SubscribeChain {
@@ -456,12 +500,15 @@ impl World {
             downloads: Some(Arc::new(FlowDownloads {
                 fakes: Arc::clone(&self.fakes),
                 inner: Arc::clone(&self.downloads),
+                pool: self.pool.clone(),
+                clock: Arc::clone(&self.clock),
+                authorized: Arc::clone(&self.authorized),
             })),
             ..base
         }
     }
 
-    fn search_chain(&self, scenario: &Value) -> (SearchChain, Arc<Sites>, StopFlag) {
+    fn search_chain(&self, scenario: &Value) -> (SearchChain, Arc<Sites>) {
         let mut scenario = scenario.clone();
         scenario["by_meta"] = self.contract["by_meta"].clone();
         let limit = scenario["settings"]["limit"].as_i64().unwrap_or(3);
@@ -497,13 +544,13 @@ impl World {
         deps.plugins = sites.clone();
         deps.sleeper = stage;
         deps.clock = Arc::new(SearchClock(Arc::clone(&self.clock)));
-        deps.stop = stop.clone();
-        (SearchChain::new(deps), sites, stop)
+        deps.stop = stop;
+        (SearchChain::new(deps), sites)
     }
 
     /// 按场景组合一个进程；`admission` 相同的进程不会同时处理同一订阅。
     pub fn process(&self, scenario: &Value) -> Process {
-        let (search, sites, stop) = self.search_chain(scenario);
+        let (search, sites) = self.search_chain(scenario);
         let clock = Arc::clone(&self.clock);
         Process {
             search: SubscriptionSearch {
@@ -516,7 +563,6 @@ impl World {
                 notifier: Arc::new(Notices(Arc::clone(&self.fakes))),
                 jitter: Arc::new(|| 7),
             },
-            stop,
             sites,
         }
     }
