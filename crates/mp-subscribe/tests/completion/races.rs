@@ -449,3 +449,28 @@ async fn unknown_missing_episodes_never_complete() {
         assert_eq!(state(&stage.pool).await, want, "{name}");
     }
 }
+
+/// 定时检查按生产的装配以订阅链自身对账：已齐的完成，媒体库查询失败的保留。
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn periodic_check_completes_satisfied_subscriptions() {
+    let mut stage = Stage::new("completion_check").await;
+    stage.chain.completion = Arc::new(stage.chain.clone());
+    let host = Port(Arc::clone(&stage.fakes));
+    let twelve: Vec<i64> = (1..=12).collect();
+    for (library, done) in [
+        (json!({"1": twelve}), true),
+        (json!({"1": [1, 2, 3, 4]}), false),
+        (json!("fail"), false),
+    ] {
+        stage.begin(library.clone()).await;
+        let checked = Box::pin(stage.chain.check(&host, true, None)).await;
+        checked.unwrap();
+        // 媒体有 12 集：总集数先更新为 12，再以它判断是否已齐
+        let want = match library.as_object() {
+            _ if done => json!([null, 1, 2]),
+            Some(_) => json!([[12, 8, "R", [1, 2, 3]], 0, 0]),
+            None => json!([[12, 9, "R", [1, 2, 3]], 0, 0]),
+        };
+        assert_eq!(state(&stage.pool).await, want, "{library}");
+    }
+}
