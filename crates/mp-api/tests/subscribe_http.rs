@@ -231,7 +231,7 @@ impl Harness {
             None => state.set_subscriptions(SubscriptionRuntime {
                 clock: Arc::new(FixedClock),
                 projector: Arc::new(TableProjector(table("projections"))),
-                execution: Arc::new(TableStatuses(table("execution_statuses"))),
+                execution: Some(Arc::new(TableStatuses(table("execution_statuses")))),
                 publish: Some(publish),
             }),
         }

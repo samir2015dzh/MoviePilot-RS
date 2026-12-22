@@ -121,26 +121,14 @@ pub const VIEW_FIELDS: [(&str, FieldKind); 46] = [
     ("execution_status", FieldKind::Status),
 ];
 
-/// 订阅当前执行状态的来源（Python `SubscriptionExecutionStatusService.for_subscriptions`，工单 #75）。
+/// 订阅当前执行状态的来源（Python `SubscriptionExecutionStatusService.for_subscriptions`），
+/// 由 `mp-subscribe-queue` 实现。
 pub trait ExecutionStatusSource: Send + Sync {
     /// 给定订阅的当前执行状态（`SubscriptionExecutionStatus` 的 JSON 对象）；没有执行记录的订阅不出现。
     fn for_subscriptions<'a>(
         &'a self,
         subscribe_ids: &'a [i64],
     ) -> BoxFuture<'a, Result<HashMap<i64, Value>, String>>;
-}
-
-/// 执行队列接入前的状态来源：没有执行记录。
-#[derive(Debug, Clone, Copy, Default)]
-pub struct NoExecutionStatus;
-
-impl ExecutionStatusSource for NoExecutionStatus {
-    fn for_subscriptions<'a>(
-        &'a self,
-        _subscribe_ids: &'a [i64],
-    ) -> BoxFuture<'a, Result<HashMap<i64, Value>, String>> {
-        Box::pin(async { Ok(HashMap::new()) })
-    }
 }
 
 /// 省略时的默认值。

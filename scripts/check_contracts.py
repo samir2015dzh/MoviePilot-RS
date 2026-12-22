@@ -1087,6 +1087,47 @@ def _check_subscribe() -> list[str]:
     return errors
 
 
+def _check_subscribe_execution() -> list[str]:
+    """subscribe_execution/（工单 #75）：三份文件齐全，条目数与 meta 一致，场景名唯一，每步与每个请求都有结果和表的快照。"""
+    base = ROOT / "subscribe_execution"
+    if not base.is_dir():
+        return []
+    errors: list[str] = []
+    documents = {}
+    for name in ("rules", "repository", "api"):
+        path = base / f"{name}.json"
+        if not path.is_file():
+            return [f"contracts/subscribe_execution 缺少 {name}.json"]
+        documents[name] = json.loads(path.read_text(encoding="utf-8"))
+    rules = documents["rules"]
+    sections = {key: value for key, value in rules.items() if key != "meta"}
+    expected = {"admission", "batch_status", "checkpoints", "deferrals", "delays", "failures", "messages", "task_status", "torrents", "urls"}
+    if set(sections) != expected or not all(sections.values()):
+        errors.append("subscribe_execution/rules.json 的分节不完整")
+    if (rules.get("meta") or {}).get("cases") != sum(len(section) for section in sections.values()):
+        errors.append("subscribe_execution/rules.json 的 meta.cases 与实际条目数不符")
+    tables = {"subscriptionsearchbatch", "subscriptionsearchtask", "subscriptionsitebudget", "searchsession"}
+    if set(documents["repository"].get("columns") or {}) != tables:
+        errors.append("subscribe_execution/repository.json 缺少四张表的列名")
+    for name, key, required in (("repository", "steps", {"op", "result", "changed"}), ("api", "exchanges", {"request", "response"})):
+        meta = documents[name].get("meta") or {}
+        scenarios = documents[name].get("scenarios") or []
+        entries = sum(len(scenario.get(key) or []) for scenario in scenarios)
+        if not scenarios or meta.get("scenarios") != len(scenarios) or meta.get(key) != entries:
+            errors.append(f"subscribe_execution/{name}.json 的 meta 计数与场景不符")
+        names = [scenario.get("name") for scenario in scenarios]
+        if len(set(names)) != len(names):
+            errors.append(f"subscribe_execution/{name}.json 有重复场景名")
+        for scenario in scenarios:
+            if not scenario.get(key) or any(not required <= entry.keys() for entry in scenario[key]):
+                errors.append(f"subscribe_execution/{name}.json 的场景 {scenario.get('name')} 有不完整的记录")
+            if name == "api" and set(scenario.get("tables") or {}) != tables:
+                errors.append(f"subscribe_execution/api.json 的场景 {scenario.get('name')} 缺少四张表的快照")
+            if any(not set(entry.get("changed") or {}) <= tables for entry in scenario.get(key) or []):
+                errors.append(f"subscribe_execution/{name}.json 的场景 {scenario.get('name')} 记录了无关的表")
+    return errors
+
+
 def _check_media() -> list[str]:
     """tmdb/、fanart/：场景数与 meta.count 一致，每个调用都有结果，引用的素材都已收录，录制里只有假密钥。"""
     errors: list[str] = []
@@ -1540,6 +1581,7 @@ def main() -> int:
     errors.extend(_check_mediaserver())
     errors.extend(_check_subscribe())
     errors.extend(_check_search_api())
+    errors.extend(_check_subscribe_execution())
     errors.extend(_check_coverage())
 
     revision_file = ROOT / "schema" / "baseline.revision"
