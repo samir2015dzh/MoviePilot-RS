@@ -8,8 +8,8 @@ use mp_classify::execution::PolicySource;
 use mp_meta::{MediaType, MetaInfo, ParseOptions};
 use mp_recognize::MediaInfo;
 use mp_runtime::progress::ProgressStore;
-use mp_search::manual::PageSummaries;
 use mp_search::chain::SettingsSource;
+use mp_search::manual::PageSummaries;
 use mp_search::ports::{
     Clock, MediaRecognizer as SearchRecognizer, NoPluginResources, PgSearchConfig, PluginResources,
     SearchSites, StopFlag, SystemClock,

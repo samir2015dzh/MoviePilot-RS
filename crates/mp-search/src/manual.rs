@@ -322,8 +322,8 @@ impl Reader {
                 .insert("can_continue".into(), (site != PLUGIN).into());
             return Ok(Err(()));
         }
-        let signature =
-            search_page_signature(result.torrents.iter().map(search_resource_id)).unwrap_or_default();
+        let signature = search_page_signature(result.torrents.iter().map(search_resource_id))
+            .unwrap_or_default();
         self.summaries
             .set(source, page, signature.clone(), self.clock.now());
         Ok(Ok((result, signature)))

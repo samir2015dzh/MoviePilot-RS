@@ -13,6 +13,7 @@
 - ``stream.json``：真实 ``_stream_search_events`` 在虚拟时钟上的事件流：合并窗口、数量上限、整体替换拆批、心跳、完成事件去重与出错。
 - ``api.json``：真实端点、鉴权依赖、``SearchChain``、规则模块与文件缓存上的 ``/search`` 6 个接口。站点请求、媒体识别、系统配置与
   进度换成记录调用的替身。
+- ``supplement.json``：搜索前的影视详情补全。复用 ``export_recognition_contract.py`` 的模拟网络与真实 TMDB、豆瓣模块，格式也与它的场景相同。
 
 站点并发固定为 1，合并窗口在 ``api.json`` 里放大到 30 秒，使事件顺序与合并结果不随机器快慢变化。
 """
@@ -608,6 +609,86 @@ def child_api(payload: dict[str, Any]) -> dict[str, Any]:  # noqa: C901, PLR0915
 CHILDREN = {"rules": child_rules, "stream": child_stream, "api": child_api}
 
 
+# ---------------------------------------------------------------------------
+# 详情补全
+# ---------------------------------------------------------------------------
+def supplement_document(python_repo: str) -> dict[str, Any]:
+    recognition = _load("export_recognition_contract")
+    for old, new in (
+        ("recognize_plugin_first=settings.RECOGNIZE_PLUGIN_FIRST,", "recognize_plugin_first=settings.RECOGNIZE_PLUGIN_FIRST,\n            search_source=settings.SEARCH_SOURCE,"),
+        ("    raise ValueError(kind)\n", """    if kind == "supplement":
+        chain = make_chain("media")
+        media = MediaInfo()
+        if "media" in call:
+            media.from_dict(call["media"])
+        else:
+            media = await chain.async_recognize_media(
+                media_source=media_source(call["media_source"]), media_id=call["media_id"], mtype=media_type(call.get("mtype")),
+                episode_group=call.get("episode_group"))
+        return {"media": media_dict(await chain.async_supplement_media_info(media)), "meta": None}
+    raise ValueError(kind)
+"""),
+    ):
+        if recognition.CHILD_CODE.count(old) != 1:
+            raise SystemExit(f"识别契约脚本已变化，找不到唯一的插入点：{old}")
+        recognition.CHILD_CODE = recognition.CHILD_CODE.replace(old, new)
+    recognition.GENERATOR = GENERATOR
+    scenario, tmdb, frodo, js, ok = recognition.scenario, recognition.tmdb, recognition.frodo, recognition.js, recognition.ok
+
+    def by_id(source: str, media_id: str, mtype: str | None = None, **extra: Any) -> dict[str, Any]:
+        return {"target": "supplement", "media_source": source, "media_id": media_id, "mtype": mtype, **extra}
+
+    dune = {"id": 438631, "title": "沙丘", "original_title": "Dune: Part One", "release_date": "2021-09-15", "genre_ids": [878, 12],
+            "original_language": "en", "overview": "", "popularity": 1.0, "vote_average": 7.8, "vote_count": 1, "adult": False, "poster_path": None,
+            "backdrop_path": None}
+    detail = {**{key: value for key, value in dune.items() if key != "genre_ids"}, "genres": [{"id": 878, "name": "科幻"}, {"id": 12, "name": "冒险"}],
+              "imdb_id": "tt1160419", "belongs_to_collection": {"id": 726871, "name": "沙丘（系列）"}, "status": "Released", "runtime": 155,
+              "production_countries": [{"iso_3166_1": "US", "name": "United States of America"}], "origin_country": ["US"], "spoken_languages": [],
+              "alternative_titles": {"titles": [{"iso_3166_1": "HK", "title": "沙丘瀚戰", "type": ""}, {"iso_3166_1": "TW", "title": "沙丘", "type": ""}]},
+              "translations": {"translations": []}, "credits": {"cast": [], "crew": []}, "images": {"backdrops": [], "posters": [], "logos": []},
+              "external_ids": {"imdb_id": "tt1160419"}, "release_dates": {"results": []}}
+    dune_tmdb = [tmdb("/search/movie", js({"page": 1, "results": [dune], "total_pages": 1, "total_results": 1})), tmdb("/movie/438631", js(detail))]
+    html = {"status": 200, "text": "<html>验证</html>", "content_type": "text/html; charset=utf-8"}
+    fight_club = [tmdb("/movie/550", ok("tmdb", "movie_550"))]
+    # 按季匹配时会逐个核对搜索结果里的其他剧集。
+    others = [tmdb(f"/tv/{number}", recognition.TMDB_NOT_FOUND) for number in (313028, 313024, 65242, 224499)]
+    first = {**recognition.DOUBAN_EXPORT.AOT_S2_DETAIL, "id": "26584183", "title": "进击的巨人", "aka": ["進擊的巨人"]}
+    aot_first = [frodo("/tv/26584183", js(first)), frodo("/tv/26584183/celebrities", js(recognition.DOUBAN_EXPORT.AOT_S2_CELEBRITIES))]
+    scenarios = [
+        scenario("douban_movie", "豆瓣主来源：按标识取豆瓣别名，按标题匹配 TMDB 并补上标准字段。", [by_id("douban", "3001114")],
+                 recognition.DUNE_DOUBAN + dune_tmdb),
+        scenario("tmdb_movie", "TMDB 主来源：同源按标识再识别一次，豆瓣按标题匹配不到时没有补充。", [by_id("themoviedb", "550", "电影")],
+                 fight_club + [frodo("/search/weixin", js({"items": []}))]),
+        scenario("only_tmdb", "只启用 TMDB 时不查豆瓣。", [by_id("themoviedb", "550", "电影")], fight_club, settings={"SEARCH_SOURCE": "themoviedb"}),
+        scenario("only_douban", "只启用豆瓣时不补 TMDB 标准字段。", [by_id("douban", "3001114")], recognition.DUNE_DOUBAN, settings={"SEARCH_SOURCE": "douban"}),
+        scenario("all_sources", "来源配置为空表示全部启用。", [by_id("douban", "3001114")], recognition.DUNE_DOUBAN + dune_tmdb, settings={"SEARCH_SOURCE": ""}),
+        scenario("no_known_source", "启用的来源都没有补充能力。", [by_id("themoviedb", "550", "电影")], fight_club, settings={"SEARCH_SOURCE": "plugin_x"}),
+        scenario("douban_failure", "豆瓣返回验证页时该来源的异常被隔离，其余补充照常。", [by_id("themoviedb", "550", "电影")],
+                 fight_club + [frodo("/search/weixin", html)]),
+        scenario("tmdb_failure", "TMDB 不可用时保留豆瓣别名，不补标准字段。", [by_id("douban", "3001114")],
+                 recognition.DUNE_DOUBAN + [tmdb(path, {"status": 401, "material": "tmdb/invalid_api_key"})
+                                            for path in ("/search/movie", "/search/tv", "/search/multi")]),
+        scenario("douban_season", "豆瓣剧集带季号与季年份匹配 TMDB。", [by_id("douban", "26816519", "电视剧")], recognition.AOT_DOUBAN + recognition.AOT + others),
+        scenario("tmdb_season", "TMDB 剧集没有季号时豆瓣按剧名匹配；指定剧集组时再识别沿用剧集组。",
+                 [by_id("themoviedb", "1429", "电视剧"), by_id("themoviedb", "1429", "电视剧", episode_group=recognition.AOT_GROUP)],
+                 recognition.AOT_DOUBAN + recognition.AOT + aot_first),
+        scenario("raw_media", "主来源没有补充能力、类型不是影视或没有标题时的查询。",
+                 [{"target": "supplement", "media": {**DOUBAN, "media_source": "plugin_x", "title": "沙丘", "original_title": "Dune", "year": "2021"}},
+                  {"target": "supplement", "media": {"type": "未知", "title": "沙丘", "media_source": "themoviedb", "media_id": "438631", "tmdb_id": 438631}},
+                  {"target": "supplement", "media": {"type": "电影", "media_source": "plugin_x", "media_id": "k"}}],
+                 recognition.DUNE_DOUBAN + dune_tmdb),
+    ]
+    recorded = recognition._run_child(python_repo, scenarios)  # noqa: SLF001
+    cases = [{**item, **record} for item, record in zip(scenarios, recorded["scenarios"], strict=True)]
+    items = {"scenarios": len(cases), "calls": sum(len(case["calls"]) for case in cases), "requests": sum(len(case["requests"]) for case in cases)}
+    meta = transfer._meta(python_repo, {  # noqa: SLF001
+        "generator": GENERATOR, "items": items, **{"count": items["scenarios"], "calls": items["calls"], "requests": items["requests"]},
+        "fake_api_key": recognition.FAKE_KEY, "fake_api_key2": recognition.FAKE_KEY2, "fake_user_uid": recognition.FAKE_UID,
+        "load_ts": recognition.LOAD_TS, "call_ts": recognition.CALL_TS, "timezone": recognition.TIMEZONE,
+        "baseline_settings": recognition.BASELINE, "constants": recorded["constants"]})
+    return {"meta": meta, "materials": recognition._used_materials(scenarios), "scenarios": cases}  # noqa: SLF001
+
+
 def steps_of(steps: list[Any]) -> int:
     return sum(1 + steps_of(step.get("during", [])) for step in steps)
 
@@ -645,6 +726,9 @@ def main() -> int:
         meta = transfer._meta(python_repo, {"generator": GENERATOR, "items": items})  # noqa: SLF001
         (output / f"{mode}.json").write_text(core.dump({"meta": meta, **data}), encoding="utf-8")
         print(f"{mode}：{items}")
+    document = supplement_document(python_repo)
+    (output / "supplement.json").write_text(core.dump(document), encoding="utf-8")
+    print(f"supplement：{document['meta']['items']}")
     return 0
 
 

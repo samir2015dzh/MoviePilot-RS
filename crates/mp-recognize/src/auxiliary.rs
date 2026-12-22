@@ -38,7 +38,10 @@ fn configured_sources(search_source: &str) -> Option<Vec<String>> {
         }
     }
     if !invalid.is_empty() {
-        tracing::warn!("媒体附加信息来源包含无效标识，已忽略：{}", invalid.join(", "));
+        tracing::warn!(
+            "媒体附加信息来源包含无效标识，已忽略：{}",
+            invalid.join(", ")
+        );
     }
     Some(sources)
 }
@@ -145,10 +148,7 @@ impl RecognitionChain {
     /// 来源查询失败时只少了这一来源的补充，不影响主识别结果。
     pub async fn supplement_media_info(&self, mut media: MediaInfo) -> MediaInfo {
         let sources = configured_sources(self.search_source());
-        let video = matches!(
-            media.media_type(),
-            Some(MediaType::Movie | MediaType::Tv)
-        );
+        let video = matches!(media.media_type(), Some(MediaType::Movie | MediaType::Tv));
         let mut found = Vec::new();
         for (source, module) in [(TMDB, "TheMovieDbModule"), (DOUBAN, "DoubanModule")] {
             let enabled = sources

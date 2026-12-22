@@ -4,6 +4,8 @@
 //! 依次执行调用，比较：发出的请求（CONNECT 目标、方法、路径、查询、相关请求头、请求体、命中的路由与响应）、
 //! 每次调用的结果（`MediaInfo.to_dict()` 与调用后元数据的关键字段，或穿出的异常）、被隔离的模块异常、
 //! 插件事件、共享命中计数、豆瓣重试等待与场景结束时的 TMDB 识别缓存条目。
+//!
+//! `contracts/search_api/supplement.json` 格式相同，回放搜索前的详情补全（工单 #74）。
 
 mod support;
 
@@ -29,9 +31,10 @@ use mp_recognize::{
 use serde_json::{Map, Value, json};
 use support::MockProxy;
 
-fn contract() -> Value {
-    let path =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../contracts/recognition/scenarios.json");
+fn contract(name: &str) -> Value {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../contracts")
+        .join(name);
     serde_json::from_str(&std::fs::read_to_string(path).expect("读取契约")).expect("契约是 JSON")
 }
 
@@ -384,6 +387,22 @@ async fn run_call(scenario: &Scenario, call: &Value) -> Value {
                 .await;
             result.map(|(meta, media)| (media, Some(meta)))
         }
+        "supplement" => {
+            let media = if call["media"].is_object() {
+                MediaInfo::from_dict(call["media"].as_object().unwrap()).unwrap()
+            } else {
+                let request = RecognizeRequest {
+                    mtype,
+                    media_source: media_source.as_deref(),
+                    media_id: media_id.as_deref(),
+                    episode_group: episode_group.as_deref(),
+                    flavor: ChainFlavor::Media,
+                    ..RecognizeRequest::default()
+                };
+                chain.recognize_media(None, request).await.unwrap().unwrap()
+            };
+            Ok((Some(chain.supplement_media_info(media).await), None))
+        }
         other => panic!("未知调用 {other}"),
     };
     match outcome {
@@ -494,10 +513,24 @@ fn compare_records(scenario: &Value, context: &Scenario, problems: &mut Vec<Stri
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn replay_recognition_scenarios() {
-    let document = contract();
+    replay("recognition/scenarios.json").await;
+}
+
+/// 搜索前的影视详情补全：来源选择、查询条件、请求、失败隔离与合并结果。
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn replay_supplement_scenarios() {
+    replay("search_api/supplement.json").await;
+}
+
+async fn replay(name: &str) {
+    let document = contract(name);
     let meta = document["meta"].clone();
     let materials = document["materials"].as_object().unwrap().clone();
-    let root = std::env::temp_dir().join(format!("mp-recognize-contract-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!(
+        "mp-recognize-contract-p{}-{}",
+        std::process::id(),
+        name.replace('/', "-")
+    ));
     let harness = Harness {
         proxy: MockProxy::start(materials).await,
         meta: meta.clone(),
@@ -570,7 +603,7 @@ async fn replay_recognition_scenarios() {
 /// 契约常量与 Rust 实现一致（识别缓存、共享识别的上报去重与退避）。
 #[test]
 fn constants_match() {
-    let document = contract();
+    let document = contract("recognition/scenarios.json");
     let constants = &document["meta"]["constants"];
     let root = std::env::temp_dir().join(format!("mp-recognize-constants-{}", std::process::id()));
     let settings = load_settings(&root, &Map::new(), "0", "http://127.0.0.1:9");

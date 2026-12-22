@@ -413,7 +413,7 @@ impl RecognitionChain {
                 Ok(None) => {}
                 Err(error) => {
                     self.module_failure("TheMovieDbModule", RECOGNIZE, error);
-                },
+                }
             }
         }
         if let Some(douban) = &self.douban {
@@ -425,7 +425,7 @@ impl RecognitionChain {
                 Ok(None) => {}
                 Err(error) => {
                     self.module_failure("DoubanModule", RECOGNIZE, error);
-                },
+                }
             }
         }
         None

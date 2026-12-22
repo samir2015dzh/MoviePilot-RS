@@ -133,10 +133,8 @@ fn text<'a>(query: &'a Query, name: &str) -> Option<&'a str> {
 /// Python `int(text)`。
 fn integer(raw: &str) -> Result<i64, ApiError> {
     mp_transfer_flow::format::py_int(raw).ok_or_else(|| {
-            ApiError::internal(&format!(
-                "invalid literal for int() with base 10: '{raw}'"
-            ))
-        })
+        ApiError::internal(&format!("invalid literal for int() with base 10: '{raw}'"))
+    })
 }
 
 fn site_list(query: &Query) -> Result<Vec<i64>, ApiError> {

@@ -62,10 +62,11 @@ const CONFIG_KEYS: [&str; 5] = [
     "TorrentsPriority",
 ];
 /// 替身动作的等待上限，只在出错时用到。
-const LIMIT: Duration = Duration::from_secs(60);
+const LIMIT: Duration = Duration::from_mins(1);
 
 fn contract() -> Value {
-    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../contracts/search_api/api.json");
+    let path =
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../contracts/search_api/api.json");
     serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
 }
 
@@ -141,6 +142,20 @@ impl Sites {
         self.stage().calls.lock().unwrap().clone()
     }
 
+    fn cancellations(&self) -> usize {
+        let calls = self.calls();
+        calls.iter().filter(|call| call[0] == "cancelled").count()
+    }
+
+    /// 等到又有一次站点请求被取消；其他站点的请求可能在它之后才登记，所以按次数判断。
+    async fn cancelled(&self, before: usize) {
+        let started = tokio::time::Instant::now();
+        while self.cancellations() == before {
+            assert!(started.elapsed() < LIMIT, "站点请求仍未取消");
+            tokio::time::sleep(Duration::from_millis(1)).await;
+        }
+    }
+
     fn fails(&self, what: &str) -> bool {
         self.fail.lock().unwrap().as_deref() == Some(what)
     }
@@ -156,12 +171,19 @@ impl Sites {
             scenario["replies"][key] = reply.clone();
         }
         let stage = Stage::new(&scenario);
-        *stage.calls.lock().unwrap() = old.calls.lock().unwrap().clone();
+        let calls = old.calls.lock().unwrap().clone();
+        *stage.calls.lock().unwrap() = calls;
         *self.stage.lock().unwrap() = stage;
     }
 
     /// 命中挂起条件时记录调用并等待放行。
-    async fn pause(&self, site: &Value, keyword: &str, mtype: Option<MediaType>, page: i64) -> bool {
+    async fn pause(
+        &self,
+        site: &Value,
+        keyword: &str,
+        mtype: Option<MediaType>,
+        page: i64,
+    ) -> bool {
         {
             let mut hold = self.hold.lock().unwrap();
             if hold.as_deref() != Some(&format!("{}:{page}:{keyword}", site["id"])) {
@@ -170,7 +192,13 @@ impl Sites {
             *hold = None;
         }
         let stage = self.stage();
-        let call = json!(["search", site["id"], keyword, mtype.map(MediaType::as_str), page]);
+        let call = json!([
+            "search",
+            site["id"],
+            keyword,
+            mtype.map(MediaType::as_str),
+            page
+        ]);
         stage.calls.lock().unwrap().push(call);
         let mut cancelled = Cancelled(Some((stage, site.clone())));
         self.held.notify_one();
@@ -444,7 +472,7 @@ impl Harness {
             ids: Arc::new(move || format!("{:032x}", number.fetch_add(1, Ordering::SeqCst) + 1)),
             timing: StreamTiming {
                 flush: Duration::from_secs(30),
-                heartbeat: Duration::from_secs(60),
+                heartbeat: Duration::from_mins(1),
             },
             ..SearchRuntime::default()
         };
@@ -462,7 +490,11 @@ impl Harness {
         if let Some(source) = source {
             query.append_pair("source", source);
         }
-        let uri = format!("/api/v1{}?{}", step["path"].as_str().unwrap(), query.finish());
+        let uri = format!(
+            "/api/v1{}?{}",
+            step["path"].as_str().unwrap(),
+            query.finish()
+        );
         let mut request = Request::get(uri);
         let Some(user) = step["user"].as_str() else {
             return request.body(Body::empty()).unwrap();
@@ -554,7 +586,8 @@ impl Replay<'_> {
                 self.hold(step);
                 let running = tokio::spawn(self.app.clone().oneshot(request));
                 // 流式搜索由读取响应体推动，整个响应放在独立任务里读完。
-                let running = tokio::spawn(async move { read(running.await.unwrap().unwrap()).await });
+                let running =
+                    tokio::spawn(async move { read(running.await.unwrap().unwrap()).await });
                 self.held().await;
                 for (at, inner) in list(&step["during"]).iter().enumerate() {
                     self.step(format!("{label} 期间#{at}"), inner).await;
@@ -605,19 +638,12 @@ impl Replay<'_> {
                 () = self.held() => break,
             }
         }
+        let before = self.sites.cancellations();
         drop(body);
-        self.cancelled().await;
+        self.sites.cancelled(before).await;
         let mut out = read(Response::from_parts(parts, Body::empty())).await;
         out["events"] = events(&received).into();
         out
-    }
-
-    async fn cancelled(&self) {
-        let started = tokio::time::Instant::now();
-        while self.sites.calls().last().is_none_or(|call| call[0] != "cancelled") {
-            assert!(started.elapsed() < LIMIT, "断开后站点请求仍未取消");
-            tokio::time::sleep(Duration::from_millis(1)).await;
-        }
     }
 }
 
@@ -650,9 +676,7 @@ async fn search_api_matches_python_contract() {
 }
 
 fn hold_scenario() -> Value {
-    let reply = |title: &str| {
-        json!({"items": [{"site": 1, "site_name": "站点1", "title": title, "enclosure": title}], "attempted": true, "outcome": "success", "raw_count": 1})
-    };
+    let reply = |title: &str| json!({"items": [{"site": 1, "site_name": "站点1", "title": title, "enclosure": title}], "attempted": true, "outcome": "success", "raw_count": 1});
     json!({
         "sites": [{"id": 1, "name": "站点1"}, {"id": 2, "name": "站点2"}],
         "replies": {"1:0": reply("Star.Voyager.2024.1080p"), "2:0": reply("Star.Voyager.2024.2160p")},
@@ -683,20 +707,23 @@ async fn disconnecting_a_manual_page_cancels_its_requests() {
         diff: &mut diff,
     };
     let step = stream_step(true);
-    let reply = replay.disconnect(&step, harness.request(&step, None)).await;
-    assert_eq!(reply["status"], 200);
+    let answer = replay.disconnect(&step, harness.request(&step, None)).await;
+    assert_eq!(answer["status"], 200);
     let context = json!({"path": "/search/last/context", "user": "admin", "query": []});
-    let reply = read(
+    let answer = read(
         app.clone()
             .oneshot(harness.request(&context, None))
             .await
             .unwrap(),
     )
     .await;
-    assert_eq!(reply["json"]["data"]["results"], json!([]));
-    let reply = read(app.oneshot(harness.request(&step, None)).await.unwrap()).await;
-    let done = reply["events"].as_array().unwrap().last().unwrap();
-    assert_eq!((&done["type"], &done["total_items"]), (&json!("done"), &json!(2)));
+    assert_eq!(answer["json"]["data"]["results"], json!([]));
+    let answer = read(app.oneshot(harness.request(&step, None)).await.unwrap()).await;
+    let done = answer["events"].as_array().unwrap().last().unwrap();
+    assert_eq!(
+        (&done["type"], &done["total_items"]),
+        (&json!("done"), &json!(2))
+    );
 }
 
 /// 服务停止时取消在途的站点请求，事件流以已有结果收尾（与 Python 相同），不等站点返回。
@@ -719,7 +746,7 @@ async fn shutdown_ends_running_streams() {
         let reply = tokio::time::timeout(LIMIT, running).await.unwrap().unwrap();
         let last = reply["events"].as_array().unwrap().last().unwrap();
         assert_eq!(last["type"], "done", "{reply}");
-        assert_eq!(sites.calls().last().unwrap()[0], "cancelled");
+        sites.cancelled(0).await;
     }
 }
 

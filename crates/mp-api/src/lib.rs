@@ -125,6 +125,16 @@
 //! 预览）、`POST /transfer/manual/target-path`、`POST /transfer/episode-format/recommend`（管理用户）与完整的
 //! `GET /transfer/queue`（令牌）。手动整理经已注入的整理工作流执行，未注入时返回 500「整理工作流未启用」；
 //! 纯逻辑（集数定位推荐、`anitopy` 移植、回执与模型投影）在 `mp-transfer-manual`。
+//!
+//! # 资源搜索（#74）
+//!
+//! 见 [`routes::search`] 与 [`search`]。站点请求经 [`AppState::site_access`]，识别经已注入的识别链；
+//! 站点预算、搜索活动与插件资源还没有实现，由 [`search::SearchRuntime`] 的缺省值表示没有。两个 `stream`
+//! 接口的响应体持有搜索本身，客户端断开时随响应体一起丢弃，在途站点请求随之取消；服务停止时在途搜索以
+//! 已有结果收尾。
+//!
+//! 与 Python 版的差异（#74）：媒体搜索的完成事件在结果写入缓存之后发出（Python 先发事件，紧接着读
+//! `/search/last` 可能读到旧结果）；其余见 `mp-search`。
 
 pub mod catalog;
 pub mod classification;
