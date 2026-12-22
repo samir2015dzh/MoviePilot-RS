@@ -57,6 +57,8 @@
 //!   的文件系统枚举顺序，回执/入队顺序与附加文件归属的主文件因文件系统而异；契约导出把 Python 侧固定为同一顺序；
 //! - 后台入队时，准入与认领两步之间刚登记的任务可能被本进程的恢复调度先认领（Python 同样存在这一竞争，
 //!   提交回执报“未能加入整理队列”，任务仍由恢复调度执行）；这里视为已接收，见 [`queue`]；
+//! - 重新整理（#88，[`redo`]）：Python 对已成功的记录先删除旧目标文件，再因“已整理过”跳过整理，却回报成功，媒体库里
+//!   的文件就此丢失；Rust 版明确要求重新整理，不会丢文件；
 //! - 识别（TMDB/豆瓣/Bangumi 查询、图片补全）经 [`recognizer::FlowRecognizer`] 端口，契约测试以固定识别结果驱动；
 //! - 契约测试以 [`workflow::FlowDeps::queue_probe`] 替换入队（Python 契约替换 `put_to_queue`），生产装配不设置；
 //! - 作业视图保留队列页面需要的媒体摘要（`TransferQueueMediaData`）与作业创建时的媒体来源
@@ -73,6 +75,7 @@ pub mod jobs;
 pub mod meta;
 pub mod queue;
 pub mod recognizer;
+pub mod redo;
 pub mod submission;
 pub mod workflow;
 
