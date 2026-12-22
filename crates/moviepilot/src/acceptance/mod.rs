@@ -5,6 +5,7 @@
 mod crash;
 mod exclusion;
 mod flow;
+mod scrape;
 mod stand;
 
 use std::path::PathBuf;
