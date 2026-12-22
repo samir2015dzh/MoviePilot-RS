@@ -1,4 +1,5 @@
-//! P7 阶段验收：按正式装配启动订阅、下载与整理，只有站点、qBittorrent、Emby 与媒体识别是替身（[`stand`]）。
+//! P7 与 P8 阶段验收：按正式装配启动，只有站点、qBittorrent、Emby 与媒体识别是替身（[`stand`]）；[`periphery`] 的识别
+//! 用正式的识别链，TMDB 是替身。
 //!
 //! 时刻由可推进的时钟给出，定时任务由用例手动启动。需要环境变量 `MOVIEPILOT_TEST_PG_URL`。
 
@@ -6,6 +7,7 @@ mod chat;
 mod crash;
 mod exclusion;
 mod flow;
+mod periphery;
 mod scrape;
 mod stand;
 
@@ -16,9 +18,9 @@ use std::time::Duration;
 
 use jiff::{SignedDuration, Timestamp};
 use mp_api::interaction::Interaction;
-use mp_api::media::MediaCatalog;
+use mp_api::media::{ChainCatalog, MediaCatalog};
 use mp_api::operations::OperationsRuntime;
-use mp_api::recognize::{BoxFuture, MediaRecognizer, MetaQuery};
+use mp_api::recognize::{BoxFuture, ChainRecognizer, MediaRecognizer, MetaQuery};
 use mp_api::search::SearchRuntime;
 use mp_api::subscriptions::SubscriptionRuntime;
 use mp_api::{AppState, Health};
@@ -28,7 +30,7 @@ use mp_downloader::Sleeper;
 use mp_downloader::qbittorrent::ClientDeps;
 use mp_meta::{MediaType, MetaInfo, ParseOptions};
 use mp_outbox::{OutboxDispatcher, OutboxRecovery, OutboxStore};
-use mp_recognize::{MediaInfo, PersonGroup, SearchSources};
+use mp_recognize::{ChainHandle, MediaInfo, PersonGroup, RecognitionChain, SearchSources};
 use mp_resource::service::SitesApi;
 use mp_runtime::clock::{Clock, ManualClock};
 use mp_runtime::event::EventBus;
@@ -39,6 +41,10 @@ use serde_json::{Map, Value, json};
 use sqlx::postgres::{PgConnectOptions, PgPool, PgPoolOptions};
 use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
 
+use crate::config_reload::ConfigReload;
+use crate::cookiecloud::CookieCloudJob;
+use crate::maintenance::MaintenanceJobs;
+use crate::mediaserver::MediaServerJob;
 use crate::restart::ManagedRestart;
 use crate::site_fakes::FakeSites;
 use crate::subscribe_refresh::SubscribeRefreshJob;
@@ -325,7 +331,19 @@ impl World {
 
     /// 同 [`Self::boot`]，媒体查询服务由调用方设置（只能设置一次）。
     async fn boot_without_catalog(&self, at: Timestamp) -> App {
-        App::start(self.db.options(), &self.root, &self.stand, at).await
+        App::start(
+            self.db.options(),
+            &self.root,
+            &self.stand,
+            at,
+            Media::Library,
+        )
+        .await
+    }
+
+    /// 同 [`Self::boot`]，识别与媒体查询用正式的识别链。
+    async fn boot_with_chain(&self, at: Timestamp) -> App {
+        App::start(self.db.options(), &self.root, &self.stand, at, Media::Chain).await
     }
 }
 
@@ -357,6 +375,15 @@ async fn interact(
     (interaction, restart)
 }
 
+/// 媒体识别的来源。
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Media {
+    /// [`Library`]
+    Library,
+    /// 正式的识别链，按部署配置访问 TMDB
+    Chain,
+}
+
 /// 一个进程里的服务，装配次序同 `main.rs`。
 struct App {
     state: AppState,
@@ -370,35 +397,76 @@ struct App {
     port: u16,
 }
 
+/// 部署设置：目录都在 `root` 下，其余取 `config/app.env`。
+fn load_settings(root: &std::path::Path) -> Settings {
+    let path = |name: &str| root.join(name).display().to_string();
+    let environment = Environment::new([
+        ("CONFIG_DIR".to_owned(), path("config")),
+        ("MOVIEPILOT_SECRETS_DIR".to_owned(), path("secrets")),
+        ("HOME".to_owned(), root.display().to_string()),
+        ("FS_PROXY_ENABLED".to_owned(), "false".to_owned()),
+    ]);
+    let public = ("FRONTEND_PATH".to_owned(), PyValue::str(path("public")));
+    Settings::load_with(environment, vec![public]).unwrap()
+}
+
+/// 正式的识别链与媒体查询。
+async fn recognition(pool: &PgPool, settings: &Settings) -> (ChainHandle, ChainCatalog) {
+    let options = mp_api::recognize::load_parse_options(pool, settings)
+        .await
+        .unwrap();
+    let chain = ChainHandle::from(RecognitionChain::from_settings(
+        settings,
+        mp_api::catalog::app_version(),
+        options,
+    ));
+    let catalog = ChainCatalog::from_settings(chain.current(), &Arc::new(settings.clone()));
+    (chain, catalog)
+}
+
+/// 只有一个站点的站点接口。
+fn sites(stand: &Stand) -> Arc<dyn SitesApi> {
+    let sites = FakeSites::default();
+    let site = indexer(stand);
+    let domain = mp_site::domain::site_domain(site["domain"].as_str()).unwrap();
+    sites.indexers.lock().unwrap().insert(domain, site.clone());
+    sites.list.lock().unwrap().push(site);
+    Arc::new(sites)
+}
+
+/// 在随机端口上提供接口，返回端口。
+async fn serve(state: &AppState) -> u16 {
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let service =
+        mp_api::router(state.clone()).into_make_service_with_connect_info::<std::net::SocketAddr>();
+    tokio::spawn(async move { axum::serve(listener, service).await.unwrap() });
+    port
+}
+
 impl App {
     async fn start(
         options: PgConnectOptions,
         root: &std::path::Path,
         stand: &Stand,
         at: Timestamp,
+        media: Media,
     ) -> Self {
         let pool = connect(options).await;
-        let path = |name: &str| root.join(name).display().to_string();
-        let environment = Environment::new([
-            ("CONFIG_DIR".to_owned(), path("config")),
-            ("MOVIEPILOT_SECRETS_DIR".to_owned(), path("secrets")),
-            ("HOME".to_owned(), root.display().to_string()),
-            ("FS_PROXY_ENABLED".to_owned(), "false".to_owned()),
-        ]);
-        let public = ("FRONTEND_PATH".to_owned(), PyValue::str(path("public")));
-        let settings = Settings::load_with(environment, vec![public]).unwrap();
+        let settings = load_settings(root);
         let config = SchedulerConfig::from_settings(&settings);
+        let (chain, catalog) = recognition(&pool, &settings).await;
         let settings = Arc::new(RwLock::new(settings));
         let auth = Arc::new(AuthService::new(pool.clone(), Arc::clone(&settings)));
         let state = AppState::new(Arc::new(Health::default()), "/api/v1");
         state.set_auth(Arc::clone(&auth));
-        state.set_recognizer(Arc::new(Library));
-        let sites = FakeSites::default();
-        let site = indexer(stand);
-        let domain = mp_site::domain::site_domain(site["domain"].as_str()).unwrap();
-        sites.indexers.lock().unwrap().insert(domain, site.clone());
-        sites.list.lock().unwrap().push(site);
-        state.set_sites_api(Arc::new(sites) as Arc<dyn SitesApi>);
+        if media == Media::Chain {
+            state.set_recognizer(Arc::new(ChainRecognizer::new(chain.clone())));
+            state.set_media_catalog(Arc::new(catalog));
+        } else {
+            state.set_recognizer(Arc::new(Library));
+        }
+        state.set_sites_api(sites(stand));
 
         let clock = Arc::new(ManualClock::new(at));
         let shared: Arc<dyn Clock> = clock.clone();
@@ -426,8 +494,9 @@ impl App {
             },
         )
         .await;
-        state.set_downloader(downloader);
-        state.set_mediaserver(mp_api::mediaserver::assemble(&auth).await.unwrap());
+        state.set_downloader(downloader.clone());
+        let mediaserver = mp_api::mediaserver::assemble(&auth).await.unwrap();
+        state.set_mediaserver(mediaserver.clone());
         let messenger = crate::messages::assemble(&state, &auth, &bus, &shared)
             .await
             .unwrap();
@@ -440,15 +509,27 @@ impl App {
         let outbox = OutboxRecovery::new(OutboxDispatcher::new(
             OutboxStore::new(pool.clone()),
             crate::outbox_handlers(&pool, &bus, &settings, &shared, &messenger),
-            shared,
+            shared.clone(),
         ));
         let jobs = vec![
             outbox.catalog_entry(),
             crate::transfer_job_entry(state.clone(), tokio::runtime::Handle::current()),
         ];
         scheduler.add_catalog(Arc::new(move |_config| jobs.clone()));
+        CookieCloudJob::new(state.clone(), Arc::clone(&auth), bus.clone()).register(&scheduler);
         SubscribeSearchJobs::new(state.clone(), Arc::clone(&auth)).register(&scheduler);
         SubscribeRefreshJob::new(state.clone(), Arc::clone(&auth)).register(&scheduler);
+        MaintenanceJobs::new(state.clone(), Arc::clone(&auth)).register(&scheduler);
+        ConfigReload {
+            state: state.clone(),
+            auth: Arc::clone(&auth),
+            bus: bus.clone(),
+            clock: shared,
+            chain,
+            downloader,
+            mediaserver: MediaServerJob::new(mediaserver, Arc::clone(&auth)),
+        }
+        .register();
         scheduler.init().await.unwrap();
         state.set_scheduler(scheduler.clone());
         crate::messages::attach(&messenger, &scheduler, &bus);
@@ -461,11 +542,7 @@ impl App {
 
         let (interaction, restart) = interact(&state, &auth, &bus, clock.clone()).await;
 
-        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-        let port = listener.local_addr().unwrap().port();
-        let service = mp_api::router(state.clone())
-            .into_make_service_with_connect_info::<std::net::SocketAddr>();
-        tokio::spawn(async move { axum::serve(listener, service).await.unwrap() });
+        let port = serve(&state).await;
         Self {
             state,
             pool,
@@ -528,7 +605,7 @@ impl App {
     }
 
     async fn http(&self, method: &str, path: &str, token: &str, body: &str) -> Value {
-        let kind = if body.starts_with('{') {
+        let kind = if body.starts_with(['{', '[']) {
             "application/json"
         } else {
             "application/x-www-form-urlencoded"

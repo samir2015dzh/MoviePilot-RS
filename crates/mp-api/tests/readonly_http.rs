@@ -259,7 +259,8 @@ fn registered_routes_match_python_contract() {
                 spec.collection
             ));
         }
-        // 响应类型：JSON、SSE（消息流、搜索与处理进度、日志）、二进制（存储文件下载、图片）与纯文本（CookieCloud 服务说明）。
+        // 响应类型：JSON、SSE（消息流、搜索与处理进度、日志）、二进制（存储文件下载、图片）、纯文本（CookieCloud
+        // 服务说明）与 HTML（接口文档页）。
         let kind = entry["response"]["kind"].as_str().unwrap();
         let expected = match spec.path {
             // 契约按声明的媒体类型归类；日志在 `length=-1` 时是纯文本。
@@ -277,6 +278,7 @@ fn registered_routes_match_python_contract() {
             | "/system/logging/download/{name}"
             | "/subscribe/{subscription_id}/logs/download" => "binary",
             "/cookiecloud/" => "text",
+            "/docs" | "/docs/oauth2-redirect" | "/redoc" => "html",
             _ => "json",
         };
         if kind != expected {
@@ -914,12 +916,14 @@ async fn responses_match_openapi_and_guards_hold() {
         // 事件流与订阅日志用资源令牌，由 `search_http.rs`、`subscribe_activity_http.rs` 与
         // `system_ops_http.rs` 覆盖；
         // `GET /site/cookiecloud` 与 `/cookiecloud/` 的响应不走信封或会启动任务，由 `cookiecloud_http.rs` 覆盖；
-        // `GET /system/notification-image` 返回图片且只认签名地址，由 `image_http.rs` 覆盖。
+        // `GET /system/notification-image` 返回图片且只认签名地址，由 `image_http.rs` 覆盖；
+        // `GET /openapi.json` 默认关闭，由 `api_docs_http.rs` 覆盖。
         if spec.method != Method::GET
             || matches!(spec.guard, Guard::ResourceToken | Guard::ResourceSuperuser)
             || spec.path == "/site/reset"
             || spec.path == "/site/cookiecloud"
             || spec.path == "/system/notification-image"
+            || spec.path == "/openapi.json"
             || spec.root
         {
             continue;
@@ -1015,6 +1019,85 @@ async fn responses_match_openapi_and_guards_hold() {
             problems.push(format!("{id}: 缺少 X-Result-Count"));
         }
     }
+    assert!(
+        problems.is_empty(),
+        "响应契约不一致：\n{}",
+        problems.join("\n")
+    );
+}
+
+/// 没有契约回放的登录、多因素认证与站点资源更新接口：200 响应符合 Python 声明的模型。
+#[tokio::test]
+async fn write_responses_match_openapi() {
+    if !has_pg() {
+        return;
+    }
+    let h = Harness::new("ro_write_contract").await;
+    let calls = [
+        ("POST", "/mfa/otp/generate", json!({})),
+        (
+            "POST",
+            "/mfa/otp/verify",
+            json!({"uri": "otpauth://totp/a?secret=JBSWY3DPEHPK3PXP", "otpPassword": "x"}),
+        ),
+        ("POST", "/mfa/otp/disable", json!({"password": "wrong"})),
+        ("POST", "/mfa/passkey/register/start", json!({})),
+        (
+            "POST",
+            "/mfa/passkey/authenticate/start",
+            json!({"username": "admin"}),
+        ),
+        ("POST", "/system/update/check", json!({})),
+        (
+            "POST",
+            "/system/update/download",
+            json!({"target": "resources"}),
+        ),
+        ("POST", "/system/update/install", Value::Null),
+    ];
+    let mut problems = Vec::new();
+    for (method, path, body) in calls {
+        let request = Request::builder()
+            .method(method)
+            .uri(format!("/api/v1{path}"))
+            .header("authorization", &h.admin)
+            .header("content-type", "application/json")
+            .body(Body::from(body.to_string()))
+            .unwrap();
+        let reply = send(&h.app, request).await;
+        if reply.status != StatusCode::OK {
+            problems.push(format!("{path}: {} {}", reply.status, reply.body));
+            continue;
+        }
+        let spec = mp_api::routes::specs()
+            .iter()
+            .find(|spec| spec.method.as_str() == method && spec.path == path)
+            .unwrap();
+        let mut errors = Vec::new();
+        validate(
+            response_schema(spec).unwrap(),
+            &reply.body,
+            "$",
+            &mut errors,
+        );
+        problems.extend(errors.iter().map(|error| format!("{path}: {error}")));
+    }
+    // 登录成功的令牌模型。
+    let form = Request::post("/api/v1/login/access-token")
+        .header("content-type", "application/x-www-form-urlencoded")
+        .body(Body::from(format!("username=alice&password={PASSWORD}")))
+        .unwrap();
+    let reply = send(&h.app, form).await;
+    let spec = mp_api::routes::specs()
+        .iter()
+        .find(|spec| spec.path == "/login/access-token")
+        .unwrap();
+    validate(
+        response_schema(spec).unwrap(),
+        &reply.body,
+        "$",
+        &mut problems,
+    );
     assert!(
         problems.is_empty(),
         "响应契约不一致：\n{}",

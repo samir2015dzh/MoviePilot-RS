@@ -94,6 +94,7 @@
 //! | `POST /notification/{config,manage}` | 超管 | 保存通知渠道与渠道管理动作（#87，见 [`routes::message`]） |
 //! | `POST`、`PUT /user/`，`PUT /user/current`，`POST /user/avatar/{user_id}`、`/user/config/{key}`，`DELETE /user/{id,name}/*` | 超管 / 用户（本人资料、头像与个人配置） | 用户管理与自助资料（#86，见 [`routes::user`]），经 `mp-auth` |
 //! | `POST /authorization/binding`；`GET`、`POST /authorization/`，`PUT /authorization/{member_id}` | 用户；网页登录的超管 | 渠道成员的关联码与审批（#86，见 [`routes::authorization`]），经 [`AppState::channel_authorization`] 的 `mp-authorization` |
+//! | `GET /openapi.json`；根路径下的 `/docs`、`/docs/oauth2-redirect`、`/redoc` | 公开，默认关闭 | 接口文档（#96，见 [`routes::api_docs`]），由 `API_DOCS_ENABLE` 控制 |
 //! | 插件 | 见 [`routes::placeholder`] | 子系统未移植，返回“未配置”时的空结果 |
 //!
 //! 写接口有 `/storage` 下的存储实例、存储管理与文件管理（#41）、分类策略的发布与回滚（#43）和 `/history` 的删除、
@@ -179,6 +180,7 @@
 //! 与 Python 版的差异（#74）：媒体搜索的完成事件在结果写入缓存之后发出（Python 先发事件，紧接着读
 //! `/search/last` 可能读到旧结果）；其余见 `mp-search`。
 
+pub mod api_docs;
 mod avatar;
 pub mod catalog;
 pub mod classification;

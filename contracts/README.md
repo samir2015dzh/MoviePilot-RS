@@ -11,7 +11,7 @@ Rust 版的验收基准：接口、识别与过滤结果、数据库结构都要
 `scripts/export_zhconv_contract.py`、`recognition/` 由本仓 `scripts/export_recognition_contract.py`、`storage/` 由本仓
 `scripts/export_storage_contract.py`、`naming/` 由本仓 `scripts/export_naming_contract.py`、`classification/` 由本仓
 `scripts/export_classification_contract.py`、`scraping/` 由本仓 `scripts/export_scraping_contract.py`、`history/` 由本仓
-`scripts/export_history_contract.py`、`transfer/` 由本仓 `scripts/export_transfer_planning_contract.py`、`transfer_execution/` 由本仓 `scripts/export_transfer_execution_contract.py`、`monitor/` 由本仓 `scripts/export_monitor_contract.py`、`transfer_followup/` 由本仓 `scripts/export_transfer_followup_contract.py`、`transfer_workflow/` 由本仓 `scripts/export_transfer_workflow_contract.py`、`transfer_scrape/` 由本仓 `scripts/export_transfer_scrape_contract.py`、`transfer_api/` 由本仓 `scripts/export_transfer_api_contract.py`、`torrent/` 由本仓 `scripts/export_torrent_contract.py`、`download_records/` 由本仓 `scripts/export_download_records_contract.py`、`download_tasks/` 由本仓 `scripts/export_download_tasks_contract.py`、`download_submit/` 由本仓 `scripts/export_download_submit_contract.py`、`download_add/` 由本仓 `scripts/export_download_add_contract.py`、`download_pending/` 由本仓 `scripts/export_download_pending_contract.py`、`download_batch/` 由本仓 `scripts/export_download_batch_contract.py`、`download_transfer/` 由本仓 `scripts/export_download_transfer_contract.py`、`site/` 由本仓 `scripts/export_site_contract.py`、`indexer_spider/` 由本仓 `scripts/export_indexer_spider_contract.py`、`sitebridge/` 由本仓 `scripts/export_sitebridge_contract.py`、`site_resource/` 由本仓 `scripts/export_site_resource_contract.py`、`site_access/` 由本仓 `scripts/export_site_access_contract.py`、`site_api/` 由本仓 `scripts/export_site_api_contract.py`、`cookiecloud/` 由本仓 `scripts/export_cookiecloud_contract.py`、`lxml/` 由本仓 `scripts/export_lxml_contract.py`、`site_userdata/` 由本仓 `scripts/export_site_userdata_contract.py`、`site_data/` 由本仓 `scripts/export_site_data_contract.py`、`browser/` 由本仓 `scripts/export_browser_contract.py`、`rss/` 由本仓 `scripts/export_rss_contract.py`、`mediaserver/` 由本仓 `scripts/export_mediaserver_contract.py`、`subscribe/` 由本仓 `scripts/export_subscribe_contract.py`、`subscribe_create/` 由本仓 `scripts/export_subscribe_create_contract.py`、`subscribe_execution/` 由本仓 `scripts/export_subscribe_execution_contract.py`、`subscribe_completion/` 由本仓 `scripts/export_subscribe_completion_contract.py`、`subscribe_activity/` 由本仓 `scripts/export_subscribe_activity_contract.py`、`search/` 由本仓 `scripts/export_search_contract.py`、`image/` 由本仓 `scripts/export_image_contract.py`、`maintenance/` 由本仓 `scripts/export_maintenance_contract.py`、`diagnosis/` 由本仓 `scripts/export_diagnosis_contract.py`、`system_ops/` 由本仓 `scripts/export_system_ops_contract.py`、`search_api/` 由本仓 `scripts/export_search_api_contract.py` 在 Python 仓环境中运行生成，
+`scripts/export_history_contract.py`、`transfer/` 由本仓 `scripts/export_transfer_planning_contract.py`、`transfer_execution/` 由本仓 `scripts/export_transfer_execution_contract.py`、`monitor/` 由本仓 `scripts/export_monitor_contract.py`、`transfer_followup/` 由本仓 `scripts/export_transfer_followup_contract.py`、`transfer_workflow/` 由本仓 `scripts/export_transfer_workflow_contract.py`、`transfer_scrape/` 由本仓 `scripts/export_transfer_scrape_contract.py`、`transfer_api/` 由本仓 `scripts/export_transfer_api_contract.py`、`torrent/` 由本仓 `scripts/export_torrent_contract.py`、`download_records/` 由本仓 `scripts/export_download_records_contract.py`、`download_tasks/` 由本仓 `scripts/export_download_tasks_contract.py`、`download_submit/` 由本仓 `scripts/export_download_submit_contract.py`、`download_add/` 由本仓 `scripts/export_download_add_contract.py`、`download_pending/` 由本仓 `scripts/export_download_pending_contract.py`、`download_batch/` 由本仓 `scripts/export_download_batch_contract.py`、`download_transfer/` 由本仓 `scripts/export_download_transfer_contract.py`、`site/` 由本仓 `scripts/export_site_contract.py`、`indexer_spider/` 由本仓 `scripts/export_indexer_spider_contract.py`、`sitebridge/` 由本仓 `scripts/export_sitebridge_contract.py`、`site_resource/` 由本仓 `scripts/export_site_resource_contract.py`、`site_access/` 由本仓 `scripts/export_site_access_contract.py`、`site_api/` 由本仓 `scripts/export_site_api_contract.py`、`cookiecloud/` 由本仓 `scripts/export_cookiecloud_contract.py`、`lxml/` 由本仓 `scripts/export_lxml_contract.py`、`site_userdata/` 由本仓 `scripts/export_site_userdata_contract.py`、`site_data/` 由本仓 `scripts/export_site_data_contract.py`、`browser/` 由本仓 `scripts/export_browser_contract.py`、`rss/` 由本仓 `scripts/export_rss_contract.py`、`mediaserver/` 由本仓 `scripts/export_mediaserver_contract.py`、`subscribe/` 由本仓 `scripts/export_subscribe_contract.py`、`subscribe_create/` 由本仓 `scripts/export_subscribe_create_contract.py`、`subscribe_execution/` 由本仓 `scripts/export_subscribe_execution_contract.py`、`subscribe_completion/` 由本仓 `scripts/export_subscribe_completion_contract.py`、`subscribe_activity/` 由本仓 `scripts/export_subscribe_activity_contract.py`、`search/` 由本仓 `scripts/export_search_contract.py`、`image/` 由本仓 `scripts/export_image_contract.py`、`maintenance/` 由本仓 `scripts/export_maintenance_contract.py`、`diagnosis/` 由本仓 `scripts/export_diagnosis_contract.py`、`api_docs/` 由本仓 `scripts/export_api_docs_contract.py`、`system_ops/` 由本仓 `scripts/export_system_ops_contract.py`、`search_api/` 由本仓 `scripts/export_search_api_contract.py` 在 Python 仓环境中运行生成，
 其余由 Python 仓的 `scripts/rewrite/` 生成。
 Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目录内的 JSON 必须来自同一提交（`scripts/check_contracts.py` 校验）。
 
@@ -196,6 +196,10 @@ Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目
 | `system_ops/modules.json` | `/system/moduletest/{moduleid}` 的 86 例：豆瓣、Fanart、TMDB 的各种状态码，目录与存储检查，五类服务的可用、不可用、初始化失败与没有实例，未启用、不移植与未知模块 | 同上 | 5e9c74d |
 | `diagnosis/nettest.json` | 网络测试（工单 #93）：35 份配置下的完整目标目录、28 个展示地址、57 个重定向地址的判定、50 次测试的请求序列与结果（错误码、限流、正文核对、重定向次数与方法、代理、旧地址参数、未登记目标），以及 4 种请求实际发出的请求头 | `export_diagnosis_contract.py` | 5e9c74d |
 | `diagnosis/doctor.json` | 系统自检（工单 #93）的 83 例：日志分类、时间范围、去重与遮盖，令牌（含 `--fix`）、端口与代理，数据库配置与端口探测，备份，前端目录，宿主模块，容器入口，端口监听进程；另有 8 份报告的结构、文本与退出码 | 同上 | 5e9c74d |
+| `api_docs/pages.json` | 四个接口文档路由（工单 #96）的 7 个场景、60 个请求：开关打开、关闭与来回切换，查询参数、方法不符与结尾斜杠，中文与含标记的项目名 | `export_api_docs_contract.py` | 5e9c74d |
+| `api_docs/document.json` | 开关打开时 `/api/v1/openapi.json` 的完整内容（340 个接口），保持 Python 输出的键顺序 | 同上 | 5e9c74d |
+| `api_docs/requests.json` | 340 个接口在没有凭据、凭据无效时的响应，以及按接口描述逐处改坏参数与请求体所得的 2583 条校验结果 | 同上 | 5e9c74d |
+| `api_docs/schema.json` | 请求体模型 `MediaInfo` 与 `TransferRegistrationAudit` 的校验结构，Rust 在运行时按它校验 | 同上 | 5e9c74d |
 | `message/units.json` | 消息通知（工单 #87）：真实的模板渲染 49 例（默认模板、自定义、坏模板与原始对象）、发送时段 23 组配置（跨午夜、坏数据）、按开关路由 224 例、通知开关 9 组、三个渠道的筛选与发送目标 94 例、Telegram 正文转换 17 例、网页实时消息 4 组；渠道客户端是记录器，时钟固定 | `export_message_contract.py` | 5e9c74d |
 | `message/api.json` | 消息历史、通知中心与渠道管理的 6 个接口（工单 #87）：一次性 PostgreSQL 上的 20 个场景、101 个请求（权限、分页、可见范围、清理时间的新旧格式、渠道配置的规整与校验、改名后登录缓存的迁移、管理动作的错误路径），逐请求记录响应、`ConfigChanged`、系统配置与登录缓存；联网的管理动作不在契约里，由 Rust 测试用本机替身验证 | 同上 | 5e9c74d |
 | `interaction/dialogs.json` | 聊天交互（工单 #88）：真实的消息链、媒体交互、`/sites` 与 `/subscribes`、整理交互和命令在四个渠道（Telegram、企业微信、微信 `ClawBot`、网页）上的 152 组对话、707 步（申请与关联码、权限、搜索订阅下载、按钮与翻页、会话过期与他人的会话、命令），逐步记录发出的消息、业务动作与事件；业务动作、授权与消息出口是记录器 | `export_interaction_contract.py` | 5e9c74d |
@@ -403,6 +407,11 @@ c67684a 与 00a69a6 之间只加了结构基线脚本、一个清理迁移和 `M
   有意与 Python 不同的地方写在 `crates/mp-diagnosis/src/nettest/mod.rs`、`crates/mp-diagnosis/src/doctor/mod.rs` 的模块说明里，对拍时在测试的 `STRICTER_REDIRECTS`、
   `REMOVED` 与 `expected` 中逐条列出。Rust 回放在 `crates/mp-diagnosis/tests/`，内网跳转、TLS、体积、时限、并发合并与遮盖等用例也在那里；权限与响应结构在
   `crates/mp-api/tests/diagnosis_http.rs`。
+- **接口文档与请求校验**（`api_docs/`）：不需要数据库，不访问外网。`requests.json` 由真实的应用与路由得到，端点函数换成替身，只运行 FastAPI 的依赖与
+  校验：`anonymous`、`invalid` 是没有凭据与凭据无效时的响应（公开接口为 `null`），`cases` 是被拒绝的请求，`issues` 为位置、文案与类型；`accepted` 只记
+  Python 也接受的样例名。`/plugin/file/` 依赖插件运行时，没有结果，记为 `unavailable`。Rust 回放在 `crates/mp-api/tests/parity_http.rs`，没有例外名单。
+  Rust 实际返回的文档只列已实现的接口，由 `crates/mp-api/tests/api_docs_http.rs` 按路由登记表从 `document.json` 生成；登记表变化后运行
+  `scripts/update_api_docs.sh`。
 - **图片代理**（`image/`）：域名解析换成文件里的 `dns` 表，图片站换成 `remote` 里按次序应答的替身（最后一条重复使用，没有列出的地址为 404），
   不访问网络；图片由 Pillow 现场生成，密钥与凭据都是合成的。`formats.json` 的 `variants` 是对样本的改法：截到 `cut` 字节、把 `at` 处改成
   `byte`、末尾附加 `append`。有意与 Python 不同的条目在 `crates/mp-image/tests/contract.rs` 里逐一列出，接口回放在
@@ -889,6 +898,13 @@ TMDB 与豆瓣资料接口（工单 #89，同上；不需要数据库，不访�
   --python-repo /path/to/MoviePilot --output-dir contracts/diagnosis
 ```
 
+接口文档与请求校验（工单 #96，同上，不需要 PostgreSQL；约一分钟）：
+
+```bash
+/path/to/MoviePilot/.venv/bin/python scripts/export_api_docs_contract.py \
+  --python-repo /path/to/MoviePilot --output-dir contracts/api_docs
+```
+
 配置写入接口（工单 #85，同上，需要一次性 PostgreSQL；只写自建的临时配置目录，不访问网络）：
 
 ```bash
@@ -921,7 +937,7 @@ TMDB 与豆瓣资料接口（工单 #89，同上；不需要数据库，不访�
 ```
 
 `docs/api-coverage.json`（Rust 版已实现接口清单）不在本目录：它由 `crates/mp-api/tests/readonly_http.rs`
-生成（`MOVIEPILOT_UPDATE_COVERAGE=1 cargo test -p mp-api --test readonly_http coverage`），测试保证它与路由登记表一致，
+生成，与编进程序的接口文档、`docs/p8-acceptance.md` 一起由 `scripts/update_api_docs.sh` 重写，测试保证它与路由登记表一致，
 `scripts/check_contracts.py` 保证清单中的接口都在 `openapi/routes.json` 里且统计一致。
 
 其余在 Python 仓根目录（输出目录必须在仓库外）：

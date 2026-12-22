@@ -24,6 +24,7 @@ use serde_json::{Map, Number, Value, json};
 use tracing::warn;
 
 use crate::AppState;
+use crate::config_schema;
 use crate::query::expected_values;
 use crate::recognize::MetaQuery;
 use crate::registry::{Ctx, Guard, Route, route};
@@ -338,37 +339,21 @@ pub(crate) fn torrent_model(
     }
 }
 
-/// `MediaInfo` 请求模型：校验对象形状与媒体身份，返回 `model_dump()`（宽松转换）；`param` 为嵌入式请求体的参数名，
-/// 整个请求体就是模型时为 `None`。
+/// `MediaInfo` 请求模型：校验后返回 `model_dump()`；`param` 为嵌入式请求体的参数名，整个请求体就是模型时为 `None`。
 pub(crate) fn media_model(
     object: &Map<String, Value>,
     param: Option<&str>,
     issues: &mut Vec<ValidationIssue>,
 ) -> Option<Map<String, Value>> {
-    let before = issues.len();
     let mut location = vec![json!("body")];
     location.extend(param.map(|param| json!(param)));
-    let mut fields = Fields {
-        object,
-        location,
-        issues,
-    };
-    let source = fields.media_source("media_source", legacy_media_source(object));
-    let media_id = fields.text("media_id");
-    if issues.len() > before {
-        return None;
-    }
-    let normalized = match validate_identity(object, &source, &media_id) {
-        Ok(id) => id,
-        Err(message) => {
-            model_issue(issues, param, message);
-            return None;
+    match config_schema::submodel("MediaInfo", &Value::Object(object.clone()), &location) {
+        Ok(fields) => fields.map(|fields| mp_transfer_manual::schema::media_model(&fields)),
+        Err(found) => {
+            issues.extend(found);
+            None
         }
-    };
-    let mut payload = object.clone();
-    payload.insert("media_source".into(), source);
-    payload.insert("media_id".into(), normalized);
-    Some(mp_transfer_manual::schema::media_model(&payload))
+    }
 }
 
 /// 可选文本参数（`Annotated[str | None, Body()] = None`）。

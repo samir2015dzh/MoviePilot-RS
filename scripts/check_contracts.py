@@ -9,6 +9,7 @@ tmdb/、fanart/、douban/、recognition/ 的场景录制只含假密钥且引用
 只用标准库，CI 的 contracts 任务直接用系统 python3 运行。
 """
 
+import hashlib
 import json
 import re
 import sys
@@ -1786,6 +1787,42 @@ def _check_diagnosis() -> list[str]:
     return errors
 
 
+def _check_api_docs() -> list[str]:
+    """api_docs/（工单 #96）：文件齐全，条目数与 meta 一致，接口与 openapi/routes.json 相同，每条无效请求都有结果。"""
+    base = ROOT / "api_docs"
+    if not base.is_dir():
+        return []
+    errors: list[str] = []
+    documents = {}
+    for name in ("pages", "document", "requests", "schema"):
+        path = base / f"{name}.json"
+        if not path.is_file():
+            return [f"contracts/api_docs 缺少 {name}.json"]
+        documents[name] = json.loads(path.read_text(encoding="utf-8"))
+    pages, document, requests, schema = (documents[name] for name in ("pages", "document", "requests", "schema"))
+    operations = {f"{method.upper()} {path}" for path, item in document["document"]["paths"].items() for method in item}
+    cases = [case for item in requests["operations"].values() for case in item["cases"]]
+    for name, key, count in (
+        ("pages", "scenarios", len(pages["scenarios"])), ("document", "operations", len(operations)),
+        ("requests", "operations", len(requests["operations"])), ("requests", "cases", len(cases)),
+        ("schema", "requests", len(schema["requests"])),
+    ):
+        if not count or documents[name]["meta"].get(key) != count:
+            errors.append(f"api_docs/{name}.json 的 meta 计数与内容不符")
+    text = json.dumps(document["document"], ensure_ascii=False, separators=(",", ":"))
+    if hashlib.sha256(text.encode()).hexdigest() != document["meta"].get("sha256"):
+        errors.append("api_docs/document.json 的摘要与内容不符")
+    if any(key.startswith("x-") for key in document["document"]):
+        errors.append("api_docs/document.json 含有导出信息")
+    routes = json.loads((ROOT / "openapi" / "routes.json").read_text(encoding="utf-8"))["routes"]
+    expected = {f"{route['method']} {route['path'].replace(':path}', '}')}" for route in routes if route["in_openapi"]}
+    if operations != expected or set(requests["operations"]) != expected:
+        errors.append("api_docs 的接口与 openapi/routes.json 不符，需要一起更新")
+    if any(case["status"] < 400 or not (case.get("issues") or case.get("body") or case.get("unavailable")) for case in cases):
+        errors.append("api_docs/requests.json 有不完整的样例")
+    return errors
+
+
 def _check_media() -> list[str]:
     """tmdb/、fanart/：场景数与 meta.count 一致，每个调用都有结果，引用的素材都已收录，录制里只有假密钥。"""
     errors: list[str] = []
@@ -2243,6 +2280,7 @@ def main() -> int:
     errors.extend(_check_config_write())
     errors.extend(_check_system_ops())
     errors.extend(_check_diagnosis())
+    errors.extend(_check_api_docs())
     errors.extend(_check_message())
     errors.extend(_check_interaction())
     errors.extend(_check_user())
