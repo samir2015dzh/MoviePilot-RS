@@ -11,7 +11,7 @@ Rust 版的验收基准：接口、识别与过滤结果、数据库结构都要
 `scripts/export_zhconv_contract.py`、`recognition/` 由本仓 `scripts/export_recognition_contract.py`、`storage/` 由本仓
 `scripts/export_storage_contract.py`、`naming/` 由本仓 `scripts/export_naming_contract.py`、`classification/` 由本仓
 `scripts/export_classification_contract.py`、`scraping/` 由本仓 `scripts/export_scraping_contract.py`、`history/` 由本仓
-`scripts/export_history_contract.py`、`transfer/` 由本仓 `scripts/export_transfer_planning_contract.py`、`transfer_execution/` 由本仓 `scripts/export_transfer_execution_contract.py`、`monitor/` 由本仓 `scripts/export_monitor_contract.py`、`transfer_followup/` 由本仓 `scripts/export_transfer_followup_contract.py`、`transfer_workflow/` 由本仓 `scripts/export_transfer_workflow_contract.py`、`transfer_api/` 由本仓 `scripts/export_transfer_api_contract.py`、`torrent/` 由本仓 `scripts/export_torrent_contract.py`、`download_records/` 由本仓 `scripts/export_download_records_contract.py`、`download_tasks/` 由本仓 `scripts/export_download_tasks_contract.py`、`download_submit/` 由本仓 `scripts/export_download_submit_contract.py`、`download_add/` 由本仓 `scripts/export_download_add_contract.py`、`download_pending/` 由本仓 `scripts/export_download_pending_contract.py`、`download_batch/` 由本仓 `scripts/export_download_batch_contract.py`、`download_transfer/` 由本仓 `scripts/export_download_transfer_contract.py`、`site/` 由本仓 `scripts/export_site_contract.py`、`indexer_spider/` 由本仓 `scripts/export_indexer_spider_contract.py`、`sitebridge/` 由本仓 `scripts/export_sitebridge_contract.py`、`site_resource/` 由本仓 `scripts/export_site_resource_contract.py`、`site_access/` 由本仓 `scripts/export_site_access_contract.py`、`site_api/` 由本仓 `scripts/export_site_api_contract.py`、`cookiecloud/` 由本仓 `scripts/export_cookiecloud_contract.py`、`lxml/` 由本仓 `scripts/export_lxml_contract.py`、`site_userdata/` 由本仓 `scripts/export_site_userdata_contract.py`、`site_data/` 由本仓 `scripts/export_site_data_contract.py`、`browser/` 由本仓 `scripts/export_browser_contract.py`、`rss/` 由本仓 `scripts/export_rss_contract.py`、`mediaserver/` 由本仓 `scripts/export_mediaserver_contract.py`、`subscribe/` 由本仓 `scripts/export_subscribe_contract.py`、`subscribe_create/` 由本仓 `scripts/export_subscribe_create_contract.py`、`subscribe_execution/` 由本仓 `scripts/export_subscribe_execution_contract.py`、`subscribe_activity/` 由本仓 `scripts/export_subscribe_activity_contract.py`、`search/` 由本仓 `scripts/export_search_contract.py`、`search_api/` 由本仓 `scripts/export_search_api_contract.py` 在 Python 仓环境中运行生成，
+`scripts/export_history_contract.py`、`transfer/` 由本仓 `scripts/export_transfer_planning_contract.py`、`transfer_execution/` 由本仓 `scripts/export_transfer_execution_contract.py`、`monitor/` 由本仓 `scripts/export_monitor_contract.py`、`transfer_followup/` 由本仓 `scripts/export_transfer_followup_contract.py`、`transfer_workflow/` 由本仓 `scripts/export_transfer_workflow_contract.py`、`transfer_api/` 由本仓 `scripts/export_transfer_api_contract.py`、`torrent/` 由本仓 `scripts/export_torrent_contract.py`、`download_records/` 由本仓 `scripts/export_download_records_contract.py`、`download_tasks/` 由本仓 `scripts/export_download_tasks_contract.py`、`download_submit/` 由本仓 `scripts/export_download_submit_contract.py`、`download_add/` 由本仓 `scripts/export_download_add_contract.py`、`download_pending/` 由本仓 `scripts/export_download_pending_contract.py`、`download_batch/` 由本仓 `scripts/export_download_batch_contract.py`、`download_transfer/` 由本仓 `scripts/export_download_transfer_contract.py`、`site/` 由本仓 `scripts/export_site_contract.py`、`indexer_spider/` 由本仓 `scripts/export_indexer_spider_contract.py`、`sitebridge/` 由本仓 `scripts/export_sitebridge_contract.py`、`site_resource/` 由本仓 `scripts/export_site_resource_contract.py`、`site_access/` 由本仓 `scripts/export_site_access_contract.py`、`site_api/` 由本仓 `scripts/export_site_api_contract.py`、`cookiecloud/` 由本仓 `scripts/export_cookiecloud_contract.py`、`lxml/` 由本仓 `scripts/export_lxml_contract.py`、`site_userdata/` 由本仓 `scripts/export_site_userdata_contract.py`、`site_data/` 由本仓 `scripts/export_site_data_contract.py`、`browser/` 由本仓 `scripts/export_browser_contract.py`、`rss/` 由本仓 `scripts/export_rss_contract.py`、`mediaserver/` 由本仓 `scripts/export_mediaserver_contract.py`、`subscribe/` 由本仓 `scripts/export_subscribe_contract.py`、`subscribe_create/` 由本仓 `scripts/export_subscribe_create_contract.py`、`subscribe_execution/` 由本仓 `scripts/export_subscribe_execution_contract.py`、`subscribe_completion/` 由本仓 `scripts/export_subscribe_completion_contract.py`、`subscribe_activity/` 由本仓 `scripts/export_subscribe_activity_contract.py`、`search/` 由本仓 `scripts/export_search_contract.py`、`search_api/` 由本仓 `scripts/export_search_api_contract.py` 在 Python 仓环境中运行生成，
 其余由 Python 仓的 `scripts/rewrite/` 生成。
 Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目录内的 JSON 必须来自同一提交（`scripts/check_contracts.py` 校验）。
 
@@ -137,6 +137,8 @@ Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目
 | `media_api/client.json` | 共享关系 HTTP 客户端对本机服务的 19 组场景（164 步）：查询参数与请求体全文、请求头、命中与未命中缓存、故障冷却、超时、52 种无效应答、上报的确认与覆盖、重定向、开关与不可达；附时限与缓存常量 | 同上 | 5e9c74d |
 | `subscribe_create/chain.json` | 真实 `SubscribeChain` 的新增订阅、元数据检查、完成前总集数核对与缺集计算 38 个场景（117 步，工单 #79）：识别与身份回退、跨来源换算、默认参数、二级分类、归属内查重、洗版、总集数推算与回落、媒体库失败、身份冲突；记录每步结果或异常、按次序的边界调用与四张表全部列 | 本仓 `export_subscribe_create_contract.py` | 5e9c74d |
 | `subscribe_create/api.json` | `POST /subscribe/`、`POST /subscribe/seerr`、`GET\|POST /subscribe/check` 9 组场景（83 次请求）：归属与冒充、字段默认值、身份与请求体校验、Seerr 令牌与报文、检查的权限与启动参数；记录状态码、`WWW-Authenticate`、响应体、边界调用与四张表 | 同上 | 5e9c74d |
+| `subscribe_completion/completion.json` | 真实 `SubscribeChain` 的完成判定、现存媒体检查、待确认下载结算、入库进度、站点与规则组引用清理、候选提交及整理侧识别词反查 62 个场景（206 步，工单 #80）：记录每步结果或异常、按次序的边界调用与四张表全部列；带 `deviation` 的 6 个场景是 Rust 版有意不照搬的行为 | 本仓 `export_subscribe_completion_contract.py` | 5e9c74d |
+| `subscribe_completion/files.json` | `GET /subscribe/files/{subscribe_id}` 7 组场景（41 次请求）：访问范围、无效订阅、分集与剧集组、下载记录、媒体库文件、媒体服务器条目与识别失败的回退；记录状态码、响应体与对外查询 | 同上 | 5e9c74d |
 | `subscribe_execution/rules.json` | 订阅搜索执行的纯规则 331 项（工单 #75）：站点退避时长 72、等待汇总与文案 42、进程内执行准入 19 步、检查点的公开资源地址 38、候选白名单 9 与载荷读写 4（格式 2、3）、任务状态投影 138、批次进度投影 9 | 本仓 `export_subscribe_execution_contract.py` | 5e9c74d |
 | `subscribe_execution/repository.json` | 真实搜索队列、检查点、站点租约与站点预算在一次性库上的 35 个场景（426 步，时钟可推进）：入队合并、提权与延后、认领次序、租约到期与旧令牌、交还、推迟、取消、批次汇总、检查点版本与接管、过期清理、请求间隔、失败冷却与恢复、流控推迟；记录每步结果与四张表的全部列（只列有变化的表） | 同上 | 5e9c74d |
 | `subscribe_execution/api.json` | `/api/v1/subscribe/execution/batches` 3 个接口与订阅列表附带执行状态的 5 组场景（61 次请求）：三种用户的可见范围、数量上下限与非法值、最近批次窗口、不存在与已结束的取消；记录状态码、集合响应头、响应体与四张表 | 同上 | 5e9c74d |
@@ -321,6 +323,13 @@ c67684a 与 00a69a6 之间只加了结构基线脚本、一个清理迁移和 `M
   元数据检查读取的订阅固定为主键次序（原查询没有排序，更新后的行序由存储决定），总集数修正写入的时间取固定时钟。`seerr` 场景的
   `["background", …]` 是 Python 每季一个后台任务，Rust 版在一个任务里按季依次新增，回放时略去这类记录。Rust 回放在
   `crates/mp-subscribe/tests/chain.rs`（另有检查期间用户改动订阅的用例）与 `crates/mp-api/tests/subscribe_create_http.rs`（另有归属、令牌与日志用例）。
+- **订阅完成与下载治理**（`subscribe_completion/`）：准备方式、时钟、随机标识与替身同 `subscribe_create/`。订阅链、完成命令、站点与规则组的引用清理、
+  进度投影和候选提交都是真实代码；下载链换成按场景 `confirmed`、`listed`、`batches` 应答的替身，提交前的治理钩子照常调用。Python 的完成事件与历史取
+  进度写入前的快照，Rust 版在行锁内取删除前的当前行；回放时用同一步最后一次 `subscribe.modified` 里的当前行改写期望值，且只允许 `lack_episode` 与
+  `current_priority` 不同。带 `deviation` 的场景（缺集未知却完成订阅、把其他季的任务或没有季号的入库记到本季等）只作证据，Rust 版的结果由
+  `deviations_keep_subscriptions` 逐个断言；`Subscribe|[1]` 这类内容不是对象的来源关键字，Rust 版视为无效。Rust 回放在
+  `crates/mp-subscribe/tests/completion/`（另有并发完成、判定期间被修改或删除、写入失败回滚的用例）、`crates/mp-subscribe/tests/files.rs`、
+  `crates/mp-transfer-flow/tests/subscribe_words.rs`（`words` 场景）与 `crates/mp-api/tests/subscribe_files/`（只比较不涉及媒体库文件与媒体服务器的场景）。
 - **搜索接口**（`search_api/`）：站点、作品、资源与凭据全是合成的；站点请求、媒体识别、系统配置与进度换成记录调用的替身，端点、鉴权依赖、
   `SearchChain`、规则模块与文件缓存都是真实代码。站点并发固定为 1，`api.json` 把合并窗口放大到 30 秒、心跳 60 秒，事件不随机器快慢变化；窗口与心跳
   的时刻由 `stream.json` 在虚拟时钟上记录。步骤的 `hold` 让某次站点请求挂起，期间执行 `during` 中的请求（并发），或以 `disconnect` 断开客户端，断开后
@@ -693,6 +702,14 @@ CookieCloud 契约（同上；`sync.json` 需要一次性 PostgreSQL，不访问
 /path/to/MoviePilot/.venv/bin/python scripts/export_subscribe_create_contract.py \
   --python-repo /path/to/MoviePilot --output-dir contracts/subscribe_create \
   --pg-url postgresql://postgres@HOST:5432/postgres --pg-prefix t79
+```
+
+订阅完成与下载治理契约（工单 #80，同上；需要一次性 PostgreSQL，不访问网络）：
+
+```bash
+/path/to/MoviePilot/.venv/bin/python scripts/export_subscribe_completion_contract.py \
+  --python-repo /path/to/MoviePilot --output-dir contracts/subscribe_completion \
+  --pg-url postgresql://postgres@HOST:5432/postgres --pg-prefix t80
 ```
 
 媒体查询接口（工单 #77，同上；`status.json` 需要一次性 PostgreSQL，不访问网络；`--only query` 只导出其中一份）：

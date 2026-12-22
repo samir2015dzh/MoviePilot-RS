@@ -10,6 +10,8 @@
 //!   活动与 Outbox 意图在同一事务提交，提交后按稳定事件键投递；
 //! - [`chain`]：订阅链的依赖与端口；[`create`] 识别媒体并新增订阅，[`metadata`] 检查元数据与总集数，[`missing`]
 //!   计算订阅当前目标的缺集；
+//! - [`completion`]：下载记录、待确认下载结算与完成判定；[`policy`] 提交下载前复核候选；[`progress`] 缺集重算与整理
+//!   入库后的同步；[`references`] 站点与规则组引用清理；
 //! - [`lookup`]：以共同 TMDB 身份确认跨来源订阅；
 //! - [`query`] / [`view`]：公开视图、列表与定位查询、定时搜索到期判断；
 //! - [`priority`]：洗版优先级、按集优先级与缺集计算规则；
@@ -17,14 +19,16 @@
 //! - [`meta`]：订阅元数据与媒体类型归一。
 //!
 //! 端口：身份投影 [`lookup::IdentityProjector`] 由启动流程接入识别链（#77）；执行状态
-//! [`view::ExecutionStatusSource`] 由 `mp-subscribe-queue` 实现（#75）；新订阅的自动搜索
-//! [`chain::NewSubscriptionSearch`] 由 #82、完成对账 [`chain::SubscriptionCompletion`] 由 #80 接上，在此之前
-//! 不入队、不对账。
+//! [`view::ExecutionStatusSource`] 由 `mp-subscribe-queue` 实现（#75）；下载 [`chain::SubscriptionDownloads`] 与文件明细
+//! [`files::FileSources`] 由 `mp-api` 实现；新订阅的自动搜索 [`chain::NewSubscriptionSearch`] 由 #82 接上，在此之前
+//! 不入队。
 
 pub mod activity;
 pub mod chain;
+pub mod completion;
 pub mod create;
 pub mod error;
+pub mod files;
 pub mod history;
 pub mod lookup;
 pub mod meta;
@@ -32,8 +36,11 @@ pub mod metadata;
 pub mod missing;
 pub mod model;
 pub mod outbox;
+pub mod policy;
 pub mod priority;
+pub mod progress;
 pub mod query;
+pub mod references;
 pub mod repository;
 pub mod round;
 pub mod scope;

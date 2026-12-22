@@ -40,8 +40,8 @@
 //!   [`followup::TransferMessenger`] 由宿主实现。
 //! - 聚合器的事件循环抽象为 [`aggregator::DebounceLoop`]，生产用 tokio 运行时实现；发送回调返回错误时
 //!   只记录日志（Python 捕获回调异常）。
-//! - `event.handler.*` 子投递的派发随插件与事件系统一起登记；在此之前 Rust 版展开的子投递留在表中，
-//!   可由之后登记的处理器或 Python 版恢复。
+//! - `event.handler.*` 子投递的派发由各处理器的宿主登记：整理完成后的订阅入库进度由 `moviepilot` 派发（#80），
+//!   其余随插件与事件系统登记，在此之前 Rust 版展开的子投递留在表中，可由之后登记的处理器或 Python 版恢复。
 
 pub mod aggregator;
 pub mod aiqueue;

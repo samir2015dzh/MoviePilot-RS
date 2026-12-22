@@ -132,6 +132,23 @@ pub struct ClassificationSnapshot {
     pub source: Option<String>,
 }
 
+/// 完成时随历史与事件一起冻结的事实。
+#[derive(Debug, Clone, Copy)]
+pub struct CompletionFacts<'a> {
+    /// 媒体信息。
+    pub media: &'a Map<String, Value>,
+    /// 已渲染的通知快照；给出时同事务暂存通知意图。
+    pub notification: Option<&'a Map<String, Value>>,
+    /// 分类快照。
+    pub classification: Option<&'a ClassificationSnapshot>,
+}
+
+/// 已暂存、待提交后投递的完成意图。
+struct StagedCompletion {
+    event: OutboxIntent,
+    notification: Option<OutboxIntent>,
+}
+
 /// 一次新增请求。
 pub struct CreateRequest<'a> {
     /// 查重身份。
@@ -815,8 +832,61 @@ impl SubscriptionService {
         F: FnOnce() -> Fut,
         Fut: Future<Output = Result<(), String>>,
     {
-        let mut info = info.clone();
-        if let Some(snapshot) = classification {
+        let mut tx = self.pool.begin().await?;
+        let facts = CompletionFacts {
+            media,
+            notification,
+            classification,
+        };
+        let staged = self
+            .stage_complete(&mut tx, subscribe_id, info.clone(), &facts)
+            .await?;
+        tx.commit().await?;
+        self.deliver_completion(&staged, notify).await
+    }
+
+    /// 在行锁内按当前行完成订阅：`confirm` 以当前行复核完成判定，不成立时不写入并返回 `false`。
+    ///
+    /// 历史与完成事件取删除前的当前行；并发的重复完成只有先取得行锁的一方生效。
+    ///
+    /// # Errors
+    ///
+    /// 同 [`Self::complete`]；订阅已被删除或已由其他流程完成时为 [`SubscribeError::CompletionConflict`]。
+    pub async fn complete_current<F, Fut>(
+        &self,
+        subscribe_id: i64,
+        confirm: impl FnOnce(&SubscriptionSnapshot) -> bool + Send,
+        facts: &CompletionFacts<'_>,
+        notify: F,
+    ) -> SubscribeResult<bool>
+    where
+        F: FnOnce() -> Fut,
+        Fut: Future<Output = Result<(), String>>,
+    {
+        let mut tx = self.pool.begin().await?;
+        let Some(current) = repository::lock(&mut tx, subscribe_id).await? else {
+            return Err(SubscribeError::CompletionConflict(subscribe_id));
+        };
+        if !confirm(&current) {
+            return Ok(false);
+        }
+        let staged = self
+            .stage_complete(&mut tx, subscribe_id, current.to_dict(), facts)
+            .await?;
+        tx.commit().await?;
+        self.deliver_completion(&staged, notify).await?;
+        Ok(true)
+    }
+
+    /// 在调用方事务里写历史、删除订阅并暂存完成事件与通知意图。
+    async fn stage_complete(
+        &self,
+        conn: &mut PgConnection,
+        subscribe_id: i64,
+        mut info: Map<String, Value>,
+        facts: &CompletionFacts<'_>,
+    ) -> SubscribeResult<StagedCompletion> {
+        if let Some(snapshot) = facts.classification {
             info.extend(object(json!({
                 "media_category_id": snapshot.category_id,
                 "media_category": snapshot.path,
@@ -832,27 +902,41 @@ impl SubscriptionService {
             object(json!({
                 "subscribe_id": subscribe_id,
                 "subscribe_info": info,
-                "mediainfo": media,
+                "mediainfo": facts.media,
                 "idempotency_key": event_key,
             })),
         );
-        let notification = notification
+        let notification = facts
+            .notification
             .filter(|message| !message.is_empty())
             .map(|message| {
                 notification_intent(&event_key, SUBSCRIBE_COMPLETED_NOTIFICATION_TOPIC, message)
             });
         let now = self.now();
-        let mut tx = self.pool.begin().await?;
         let patch = SubscriptionHistoryPatch::from_subscription(&info);
-        history::stage_completion(&mut tx, subscribe_id, &patch, now).await?;
-        repository::stage_delete(&mut tx, subscribe_id).await?;
-        mp_outbox::stage(&mut tx, &event, now).await?;
+        history::stage_completion(conn, subscribe_id, &patch, now).await?;
+        repository::stage_delete(conn, subscribe_id).await?;
+        mp_outbox::stage(conn, &event, now).await?;
         if let Some(intent) = &notification {
-            mp_outbox::stage(&mut tx, intent, now).await?;
+            mp_outbox::stage(conn, intent, now).await?;
         }
-        tx.commit().await?;
+        Ok(StagedCompletion {
+            event,
+            notification,
+        })
+    }
 
-        if let Some(intent) = &notification {
+    /// 提交后先执行通知，再发布 `SubscribeComplete`。
+    async fn deliver_completion<F, Fut>(
+        &self,
+        staged: &StagedCompletion,
+        notify: F,
+    ) -> SubscribeResult<()>
+    where
+        F: FnOnce() -> Fut,
+        Fut: Future<Output = Result<(), String>>,
+    {
+        if let Some(intent) = &staged.notification {
             self.deliver(&intent.event_key, || async {
                 notify().await.map(|()| true)
             })
@@ -860,7 +944,7 @@ impl SubscriptionService {
         } else {
             notify().await.map_err(SubscribeError::Effect)?;
         }
-        self.deliver_event(EventType::SubscribeComplete, &event)
+        self.deliver_event(EventType::SubscribeComplete, &staged.event)
             .await?;
         Ok(())
     }

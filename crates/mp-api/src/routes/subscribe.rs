@@ -19,8 +19,8 @@
 //! 写操作提交后经 Outbox 向事件总线发布 `SubscribeModified`、`SubscribeDeleted`。与 Python 的差异：修改在
 //! 行锁内由当前值推导（Python 先无锁读取再写），并发修改不会互相覆盖。批次接口在
 //! [`super::subscribe_execution`]，新增、Seerr 通知与元数据检查在 [`super::subscribe_create`]，活动与日志在
-//! [`super::subscribe_activity`]；搜索、刷新与文件接口由后续工单移植，在那之前 `/subscribe/search`、
-//! `/subscribe/refresh` 会落到 `/subscribe/{subscribe_id}`（`GET` 为 422，`POST` 为 405）。
+//! [`super::subscribe_activity`]，文件明细在 [`super::subscribe_files`]；搜索与刷新接口由后续工单移植，在那之前
+//! `/subscribe/search`、`/subscribe/refresh` 会落到 `/subscribe/{subscribe_id}`（`GET` 为 422，`POST` 为 405）。
 
 use axum::body::Bytes;
 use axum::extract::{Path, State};
@@ -185,7 +185,7 @@ pub(super) fn internal(error: &SubscribeError) -> ApiError {
 }
 
 /// 路径整数参数。
-fn path_int(name: &str, raw: &str) -> Result<i64, ApiError> {
+pub(super) fn path_int(name: &str, raw: &str) -> Result<i64, ApiError> {
     query::path_int(name, raw).map_err(|issue| ApiError::validation(vec![issue]))
 }
 

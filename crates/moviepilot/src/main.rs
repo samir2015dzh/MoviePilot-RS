@@ -13,6 +13,7 @@ mod site_data;
 mod site_resources;
 mod site_rss;
 mod subscribe_check;
+mod subscribe_events;
 mod transfer_runtime;
 
 #[cfg(test)]
@@ -168,7 +169,7 @@ fn register_download_file_deleted(bus: &EventBus, downloader: mp_download::Downl
     );
 }
 
-/// Outbox 处理器：整理结果父主题与 webhook 投递（#48）、下载添加三主题（#56）。
+/// Outbox 处理器：整理结果父主题与 webhook 投递（#48）、下载添加三主题（#56）、订阅主题（#72）与订阅入库进度（#80）。
 fn outbox_handlers(
     db: &mp_db::PgPool,
     bus: &EventBus,
@@ -196,7 +197,9 @@ fn outbox_handlers(
         clock.clone(),
     );
     let registry = transfer_outbox.register(HandlerRegistry::new());
-    subscribe_outbox.register(download_outbox.register(registry))
+    let registry = subscribe_outbox.register(download_outbox.register(registry));
+    // 整理完成后的订阅入库进度（#80）
+    subscribe_events::outbox(registry, bus)
 }
 
 /// 组合单个下载提交链并注入接口状态。
@@ -335,7 +338,7 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     // 运行时基础：事件总线、Outbox 恢复与定时服务。Outbox 派发器只认领有处理器的主题：目前登记
     // 整理结果父主题（`transfer.*`，展开事件处理器子投递与失败 webhook）、`webhook.delivery`（#48）
     // 和下载添加三主题（`download.added*`，#56：展开事件处理器、发送通知、校验下载后处理快照），
-    // 其余主题留给后续工单，不会动 Python 版留下的其他待处理消息。
+    // 以及整理完成事件中订阅入库进度的子投递（#80），其余主题留给后续工单，不会动 Python 版留下的其他待处理消息。
     let clock: Arc<dyn Clock> = Arc::new(SystemClock);
     let bus = EventBus::new();
     bus.start();
@@ -343,6 +346,7 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     register_download_file_deleted(&bus, downloader.clone());
     site_rss::register(&state, &auth, &bus);
     search_sites::register(&db, &bus);
+    subscribe_events::register(&state, &auth, &bus);
     let outbox = OutboxRecovery::new(OutboxDispatcher::new(
         OutboxStore::new(db.clone()),
         outbox_handlers(&db, &bus, &settings_handle, &clock),

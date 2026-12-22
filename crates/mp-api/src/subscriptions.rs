@@ -1,4 +1,4 @@
-//! 订阅用例在接口层的装配（工单 #72、#75、#78、#79）。
+//! 订阅用例在接口层的装配（工单 #72、#75、#78、#79、#80）。
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -15,7 +15,7 @@ use mp_runtime::clock::{Clock, SystemClock};
 use mp_search::ports::StopFlag;
 use mp_subscribe::chain::{
     MediaRequest, NewSubscriptionSearch, NoAutomaticSearch, NoCompletion, SubscribeSettings,
-    SubscriptionCompletion, SubscriptionMedia,
+    SubscriptionDownloads, SubscriptionMedia,
 };
 use mp_subscribe::lookup::{BoxFuture, IdentityProjector, NoProjection};
 use mp_subscribe::query::SubscriptionQuery;
@@ -28,6 +28,7 @@ use serde_json::Value;
 use crate::download_submit::page_url;
 use crate::media::MediaCatalog;
 use crate::response::ApiError;
+use crate::subscribe_ports::SubmitterDownloads;
 use crate::{AppState, PortSlot};
 
 /// 订阅日志实时流的时间参数。
@@ -71,8 +72,8 @@ pub struct SubscriptionRuntime {
     pub messenger: Arc<dyn DownloadMessenger>,
     /// 新订阅的自动搜索，由订阅搜索（#82）注入。
     pub new_search: Arc<dyn NewSubscriptionSearch>,
-    /// 检查时的待确认核对与完成对账，由订阅完成（#80）注入。
-    pub completion: Arc<dyn SubscriptionCompletion>,
+    /// 待确认下载与批量下载；为 `None` 时使用单个下载提交链。
+    pub downloads: Option<Arc<dyn SubscriptionDownloads>>,
     /// 响应返回后继续执行的任务；停机时由注入方关闭。
     pub background: BackgroundTasks,
 }
@@ -97,7 +98,7 @@ impl Default for SubscriptionRuntime {
             existence: None,
             messenger: Arc::new(LogMessenger),
             new_search: Arc::new(NoAutomaticSearch),
-            completion: Arc::new(NoCompletion),
+            downloads: None,
             background: BackgroundTasks::default(),
         }
     }
@@ -216,10 +217,7 @@ impl AppState {
     }
 
     /// 订阅写命令：提交后的事件发往事件总线，分类引用按活动策略解析。分类运行时不可用只影响带分类的修改。
-    pub(crate) async fn subscription_service(
-        &self,
-        service: &Arc<AuthService>,
-    ) -> SubscriptionService {
+    pub async fn subscription_service(&self, service: &Arc<AuthService>) -> SubscriptionService {
         let classification = self.classification(service).await.ok();
         let runtime = self.subscriptions();
         let publish = runtime.publish.unwrap_or_else(|| {
@@ -265,12 +263,15 @@ impl AppState {
             bus: self.event_bus().cloned(),
             messenger: runtime.messenger,
             new_search: runtime.new_search,
-            completion: runtime.completion,
+            completion: Arc::new(NoCompletion),
             existence: runtime.existence,
+            downloads: runtime.downloads,
         })
     }
 
-    /// 带媒体库存在性的订阅链，用于元数据检查；媒体库组合失败时总集数回落不核对已入库的集。
+    /// 带媒体库存在性与下载的订阅链，用于元数据检查、待确认核对、完成判定与候选提交。
+    ///
+    /// 媒体库组合失败时缺集未知：不判定完成，总集数回落不核对已入库的集。
     pub async fn subscribe_chain_with_library(
         &self,
         service: &Arc<AuthService>,
@@ -279,9 +280,14 @@ impl AppState {
         if chain.existence.is_none() {
             match crate::mediaserver::existence(self, service).await {
                 Ok(existence) => chain.existence = Some(Arc::new(existence)),
-                Err(error) => tracing::warn!("订阅元数据检查无法核对媒体库：{error:?}"),
+                Err(error) => tracing::warn!("订阅无法核对媒体库：{error:?}"),
             }
         }
+        if chain.downloads.is_none() {
+            let submitter = self.download_submitter(service).await?;
+            chain.downloads = Some(Arc::new(SubmitterDownloads::new(self, service, submitter)));
+        }
+        chain.completion = Arc::new(chain.clone());
         Ok(chain)
     }
 }
