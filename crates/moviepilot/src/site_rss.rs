@@ -51,7 +51,6 @@ mod tests {
     use serde_json::{Value, json};
 
     use super::*;
-    use crate::test_db;
 
     const LINK: &str = "https://pt.example.org/torrentrss.php?passkey=FAKENEW";
 
