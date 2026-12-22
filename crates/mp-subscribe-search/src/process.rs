@@ -535,6 +535,10 @@ impl ScanRun for PagedRun<'_> {
         Box::pin(self.round.execution.should_stop())
     }
 
+    fn halted(&self) -> BoxFuture<'_, ()> {
+        Box::pin(self.round.execution.halted())
+    }
+
     fn budget(&self) -> Option<&Arc<dyn SiteBudget>> {
         Some(&self.round.budget)
     }

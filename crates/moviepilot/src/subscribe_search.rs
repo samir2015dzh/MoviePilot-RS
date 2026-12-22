@@ -162,3 +162,134 @@ impl SubscribeSearchJobs {
         scheduler.add_catalog(Arc::new(move |_config| jobs.entries()));
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use std::time::Duration;
+
+    use mp_api::subscriptions::SubscriptionRuntime;
+    use mp_config::Settings;
+    use mp_runtime::clock::{Clock as _, SystemClock};
+    use mp_runtime::event::{EventBus, EventType};
+    use mp_runtime::progress::ProgressStore;
+    use mp_runtime::scheduler::SchedulerConfig;
+    use mp_subscribe_queue::SearchQueue;
+    use mp_subscribe_queue::queue::EnqueueRequest;
+
+    use super::*;
+    use crate::config_reload::tests::{TempConfig, open};
+    use crate::cookiecloud::CookieCloudJob;
+    use crate::subscribe_check::tests::Unknown;
+
+    #[test]
+    fn arguments_decide_the_request() {
+        let object = |value: Value| value.as_object().unwrap().clone();
+        assert_eq!(resume_args(&Map::new()), (RESUME_LIMIT, Vec::new()));
+        let args = resume_args(&object(json!({"limit": 2, "manual_sids": [3, "x", 5]})));
+        assert_eq!(args, (2, vec![3, 5]));
+        let request = search_request(&object(json!({"state": "R", "scheduled_interval": 24})));
+        assert_eq!(request.state.as_deref(), Some("R"));
+        assert_eq!(request.scheduled_interval, Some(24));
+        assert!(!request.manual);
+        assert_eq!(search_request(&Map::new()).state, None);
+    }
+
+    /// 三个任务的名称与计划；`SUBSCRIBE_SEARCH`、`SUBSCRIBE_SEARCH_INTERVAL` 变更后重建；停机后不再认领任务。
+    #[tokio::test(flavor = "multi_thread")]
+    async fn jobs_follow_the_settings_and_stop() {
+        let config = TempConfig::new();
+        let (_db, state, auth) = open("subscribe_search_job", &config).await;
+        let pool = auth.pool();
+        let ten_hours_ago =
+            mp_runtime::clock::format_local(SystemClock.now() - SignedDuration::from_hours(10));
+        sqlx::query(
+            "INSERT INTO subscribe (activity_key, name, year, type, media_source, media_id, state, last_search) \
+             VALUES ('key-1', '电影甲', '2024', '电影', 'themoviedb', '200', 'R', $1)",
+        )
+        .bind(ten_hours_ago)
+        .execute(pool)
+        .await
+        .unwrap();
+        state.set_subscriptions(SubscriptionRuntime {
+            media: Some(Arc::new(Unknown::default())),
+            ..SubscriptionRuntime::default()
+        });
+        let bus = EventBus::new();
+        bus.start();
+        let scheduler = Scheduler::new(
+            SchedulerConfig::from_settings(&auth.settings()),
+            Arc::new(SystemClock),
+            ProgressStore::new(),
+        );
+        SubscribeSearchJobs::new(state.clone(), Arc::clone(&auth)).register(&scheduler);
+        CookieCloudJob::new(state.clone(), Arc::clone(&auth), bus.clone()).register(&scheduler);
+        scheduler.init().await.unwrap();
+
+        let next = |job: &str| {
+            let next = scheduler.next_run_time(job)?;
+            Some(next.duration_since(SystemClock.now()).as_secs())
+        };
+        let change = async |enabled: bool, hours: i64| {
+            {
+                let mut settings = auth.settings_handle().write().unwrap();
+                let mut values = settings.values().clone();
+                values.subscribe_search = enabled;
+                values.subscribe_search_interval = hours;
+                *settings = Settings::from_values(settings.environment().clone(), values);
+            }
+            let keys = json!({"key": ["SUBSCRIBE_SEARCH", "SUBSCRIBE_SEARCH_INTERVAL"]});
+            bus.post(EventType::ConfigChanged, Some(keys), None);
+            for _ in 0..1000 {
+                if next("subscribe_search").is_some() == enabled {
+                    return;
+                }
+                tokio::time::sleep(Duration::from_millis(10)).await;
+            }
+            panic!("定时任务没有重建");
+        };
+        assert!(next("new_subscribe_search").unwrap() <= 300);
+        assert!(next("subscribe_search_queue").unwrap() <= 10);
+        change(false, 24).await;
+        assert!(next("new_subscribe_search").is_some());
+
+        let tasks = async || {
+            sqlx::query_scalar::<_, i64>("SELECT count(*) FROM subscriptionsearchtask")
+                .fetch_one(pool)
+                .await
+                .unwrap()
+        };
+        // 每次改成另一种状态再改回，确认新周期已随重建生效
+        change(true, 24).await;
+        assert!(next("subscribe_search").unwrap() <= 300);
+        assert!(scheduler.start("subscribe_search", None).await);
+        assert_eq!(tasks().await, 0, "十小时前搜索过，周期为 24 小时");
+        change(false, 24).await;
+        change(true, 5).await;
+        assert!(scheduler.start("subscribe_search", None).await);
+        assert_eq!(tasks().await, 1, "周期改为 5 小时后已到期");
+
+        state.search_runtime().stop.stop();
+        let request = EnqueueRequest {
+            subscription_ids: &[1],
+            source: "manual",
+            priority: 120,
+            ..EnqueueRequest::default()
+        };
+        let queue = SearchQueue::new(pool.clone(), Arc::new(SystemClock));
+        queue.enqueue(&request).await.unwrap();
+        let before = tasks().await;
+        for job in [
+            "subscribe_search_queue",
+            "new_subscribe_search",
+            "subscribe_search",
+        ] {
+            assert!(scheduler.start(job, None).await);
+        }
+        assert_eq!(tasks().await, before, "停机后不再安排搜索");
+        let queued = "SELECT count(*) FROM subscriptionsearchtask WHERE state = 'queued'";
+        let queued: i64 = sqlx::query_scalar(queued).fetch_one(pool).await.unwrap();
+        assert_eq!(queued, 1, "停机后不再认领任务");
+        scheduler.stop().await;
+        bus.stop().await;
+    }
+}

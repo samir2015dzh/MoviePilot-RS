@@ -31,6 +31,8 @@ use crate::error::{SearchFailure, SearchOutcome};
 pub(crate) const EXECUTION_TTL_SECONDS: f64 = 7200.0;
 /// 读取取消标记的间隔。
 const WATCH_INTERVAL: Duration = Duration::from_secs(5);
+/// 检查停止标志的间隔。
+const HALT_POLL: Duration = Duration::from_millis(200);
 /// 每隔几次读取续租一次；远小于租约时长，偶尔失败也来得及重试。
 const RENEW_EVERY: u32 = 12;
 
@@ -170,6 +172,13 @@ impl Execution {
     /// 是否应在安全边界停止，包括超过执行时限。
     pub(crate) async fn should_stop(&self) -> SearchOutcome<bool> {
         Ok(self.is_cancel_requested().await? || self.is_expired())
+    }
+
+    /// 等到服务开始停机。
+    pub(crate) async fn halted(&self) {
+        while !self.stop.is_stopped() {
+            tokio::time::sleep(HALT_POLL).await;
+        }
     }
 
     /// 仍可继续；取消先于超时。

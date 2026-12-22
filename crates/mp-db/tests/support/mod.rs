@@ -18,7 +18,7 @@ const DEFAULT_PREFIX: &str = "mprstest";
 /// PostgreSQL 标识符上限 63 字节，前缀过长会被截断成另一个库名。
 const MAX_PREFIX_LEN: usize = 24;
 
-fn admin_options() -> PgConnectOptions {
+pub fn admin_options() -> PgConnectOptions {
     let raw = std::env::var(URL_ENV).unwrap_or_default();
     let raw = raw.trim();
     assert!(

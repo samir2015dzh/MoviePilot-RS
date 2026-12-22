@@ -9,6 +9,7 @@
 //! 与 Python 的差异：
 //!
 //! - 检查点损坏时记日志并从第一页重新搜索，Python 抛错使任务失败，且下次仍会失败；
+//! - 停机时不等正在进行的站点请求，这一页在恢复后重新请求；Python 等请求返回或超时；
 //! - 站点错误写入检查点、日志与任务说明前隐去其中的地址。
 
 mod state;
@@ -62,6 +63,11 @@ pub type Cooldowns = HashMap<String, DownloadFailureSnapshot>;
 pub trait ScanRun: Send + Sync {
     /// 是否应在安全边界停止：停机、取消、超时，或自动搜索的订阅被暂停、删除。
     fn stopping(&self) -> BoxFuture<'_, SearchOutcome<bool>>;
+
+    /// 服务开始停机时完成；正在等待的站点请求随即放弃。
+    fn halted(&self) -> BoxFuture<'_, ()> {
+        Box::pin(std::future::pending())
+    }
 
     /// 站点预算；`None` 时不限制。
     fn budget(&self) -> Option<&Arc<dyn SiteBudget>>;
@@ -328,8 +334,13 @@ impl<'a> SearchScan<'a> {
             .ok_or_else(|| SearchFailure::Sites("搜索来源无效".to_owned()))
     }
 
+    /// 请求来源的一页；停机时放弃请求并归还站点预算，这一页留到恢复后重新请求。
     async fn fetch(&self, key: &str, page: i64) -> SearchOutcome<ScanPage> {
-        let mut result = self.sources.fetch(key, page, self.run.budget()).await?;
+        let mut result = tokio::select! {
+            biased;
+            result = self.sources.fetch(key, page, self.run.budget()) => result?,
+            () = self.run.halted() => return Err(SearchFailure::Cancelled),
+        };
         if let Some(error) = &mut result.observation.error {
             *error = redact(error);
         }

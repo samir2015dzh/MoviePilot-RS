@@ -19,6 +19,11 @@ mod subscribe_search;
 mod transfer_runtime;
 
 #[cfg(test)]
+mod acceptance;
+#[cfg(test)]
+#[path = "../../mp-site-access/tests/support/mod.rs"]
+mod site_fakes;
+#[cfg(test)]
 #[path = "../../mp-db/tests/support/mod.rs"]
 mod test_db;
 
