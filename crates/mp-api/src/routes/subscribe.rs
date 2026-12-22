@@ -18,9 +18,9 @@
 //!
 //! 写操作提交后经 Outbox 向事件总线发布 `SubscribeModified`、`SubscribeDeleted`。与 Python 的差异：修改在
 //! 行锁内由当前值推导（Python 先无锁读取再写），并发修改不会互相覆盖。批次接口在
-//! [`super::subscribe_execution`]，新增、Seerr 通知与元数据检查在 [`super::subscribe_create`]；搜索、刷新、文件、活动
-//! 与日志接口由后续工单移植，在那之前 `/subscribe/search`、`/subscribe/refresh` 会落到
-//! `/subscribe/{subscribe_id}`（`GET` 为 422，`POST` 为 405）。
+//! [`super::subscribe_execution`]，新增、Seerr 通知与元数据检查在 [`super::subscribe_create`]，活动与日志在
+//! [`super::subscribe_activity`]；搜索、刷新与文件接口由后续工单移植，在那之前 `/subscribe/search`、
+//! `/subscribe/refresh` 会落到 `/subscribe/{subscribe_id}`（`GET` 为 422，`POST` 为 405）。
 
 use axum::body::Bytes;
 use axum::extract::{Path, State};
@@ -39,8 +39,8 @@ use mp_subscribe::{
 use serde_json::{Map, Value, json};
 
 use crate::AppState;
-use crate::query::{PAGINATION, Param};
-use crate::registry::{self, Ctx, Guard, Route, route};
+use crate::query::{self, PAGINATION, Param};
+use crate::registry::{Ctx, Guard, Route, route};
 use crate::response::{
     self, ApiError, CollectionMode, ValidationIssue, int_message, resolve_pagination,
 };
@@ -121,7 +121,7 @@ pub fn routes() -> Vec<Route> {
             STATUS,
             put(update_status),
         )
-        .path_int("subid"),
+        .path_params(const { &[Param::int("subid")] }),
         route(
             Method::GET,
             "/subscribe/media/{media_id}",
@@ -186,7 +186,7 @@ pub(super) fn internal(error: &SubscribeError) -> ApiError {
 
 /// 路径整数参数。
 fn path_int(name: &str, raw: &str) -> Result<i64, ApiError> {
-    registry::path_int(name, raw).map_err(|issue| ApiError::validation(vec![issue]))
+    query::path_int(name, raw).map_err(|issue| ApiError::validation(vec![issue]))
 }
 
 pub(super) fn actor(ctx: &Ctx) -> Result<SubscriptionActor, ApiError> {
@@ -737,12 +737,8 @@ async fn update_subscribe(
 }
 
 /// `PUT /subscribe/status/{subid}`：更新订阅状态。
-async fn update_status(
-    State(state): State<AppState>,
-    Path(raw): Path<String>,
-    ctx: Ctx,
-) -> Result<Response, ApiError> {
-    let subscribe_id = path_int("subid", &raw)?;
+async fn update_status(State(state): State<AppState>, ctx: Ctx) -> Result<Response, ApiError> {
+    let subscribe_id = ctx.path.int("subid").unwrap_or_default();
     let status = ctx.query.str("state").unwrap_or_default();
     if !matches!(status, "R" | "P" | "S") {
         return Ok(response::fail("无效的订阅状态"));

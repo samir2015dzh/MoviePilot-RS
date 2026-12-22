@@ -26,8 +26,13 @@ pub fn contract(name: &str) -> Value {
 
 /// 四张表的列名与各行 `::text` 原文。
 pub async fn tables(pool: &PgPool) -> Value {
+    snapshot(pool, &TABLES).await
+}
+
+/// 指定各表的列名与各行 `::text` 原文。
+pub async fn snapshot(pool: &PgPool, names: &[&str]) -> Value {
     let mut out = Map::new();
-    for table in TABLES {
+    for &table in names {
         let columns: Vec<String> = sqlx::query_scalar(
             "SELECT column_name::text FROM information_schema.columns WHERE table_name = $1 ORDER BY ordinal_position",
         )
@@ -95,10 +100,10 @@ fn hex_tokens(text: &str) -> Vec<(usize, &str)> {
 pub struct Mask(HashMap<String, String>);
 
 impl Mask {
-    /// 为新出现的标识编号。
+    /// 为新出现的标识编号，按给出的各表次序。
     pub fn learn(&mut self, tables: &Value) {
-        for table in TABLES {
-            for cell in tables[table]["rows"]
+        for table in tables.as_object().unwrap().values() {
+            for cell in table["rows"]
                 .as_array()
                 .unwrap()
                 .iter()

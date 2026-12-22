@@ -69,6 +69,7 @@
 //! | `/subscribe/` 下 13 个接口 | 用户 / API 令牌（`/subscribe/list`） | 订阅与订阅历史的查询、修改、状态、重置与删除（#72，见 [`routes::subscribe`]），经 `mp-subscribe` |
 //! | `POST /subscribe/`、`POST /subscribe/seerr`、`GET\|POST /subscribe/check` | 用户 / `Authorization` 等于 `API_TOKEN` / 超级用户 | 新增订阅、Seerr 通知与元数据检查（#79，见 [`routes::subscribe_create`]），经 `mp-subscribe` |
 //! | `/subscribe/execution/batches*` 3 个接口 | 用户 | 订阅搜索批次的进度与取消（#75，见 [`routes::subscribe_execution`]），经 `mp-subscribe-queue` |
+//! | `/subscribe/{subscription_id}/{activity,logs}*` 4 个接口 | 用户 / 资源令牌（日志） | 单个订阅的业务活动与执行日志（#78，见 [`routes::subscribe_activity`]） |
 //! | 插件 | 见 [`routes::placeholder`] | 子系统未移植，返回“未配置”时的空结果 |
 //!
 //! 写接口有 `/storage` 下的存储实例、存储管理与文件管理（#41）、分类策略的发布与回滚（#43）和 `/history` 的删除、
@@ -149,6 +150,7 @@ pub mod media;
 pub mod media_schema;
 pub mod mediaserver;
 pub mod proxy;
+mod pydatetime;
 pub mod query;
 pub mod recognize;
 pub mod registry;
@@ -158,11 +160,13 @@ pub mod search;
 mod search_stream;
 mod site_notifier;
 pub mod store;
+mod subscription_logs;
 pub mod subscriptions;
 pub mod sysinfo;
 mod torrent_secrets;
 mod torrents;
 pub mod transfer_flow;
+mod zip;
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};

@@ -1,6 +1,7 @@
-//! 订阅用例在接口层的装配（工单 #72、#75、#79）。
+//! 订阅用例在接口层的装配（工单 #72、#75、#78、#79）。
 
 use std::sync::Arc;
+use std::time::Duration;
 
 use axum::http::StatusCode;
 use mp_auth::service::AuthService;
@@ -11,6 +12,7 @@ use mp_recognize::identity::{TMDB, normalize_source};
 use mp_recognize::mapping::tasks::BackgroundTasks;
 use mp_recognize::{ChainFlavor, MediaInfo, MetaRequest, RecognitionChain, RecognizeRequest};
 use mp_runtime::clock::{Clock, SystemClock};
+use mp_search::ports::StopFlag;
 use mp_subscribe::chain::{
     MediaRequest, NewSubscriptionSearch, NoAutomaticSearch, NoCompletion, SubscribeSettings,
     SubscriptionCompletion, SubscriptionMedia,
@@ -28,6 +30,24 @@ use crate::download_submit::page_url;
 use crate::media::MediaCatalog;
 use crate::response::ApiError;
 
+/// 订阅日志实时流的时间参数。
+#[derive(Debug, Clone, Copy)]
+pub struct LogStreamTiming {
+    /// 两次读取日志的间隔，每次附带一个心跳。
+    pub poll: Duration,
+    /// 重新核对令牌与订阅归属的间隔。
+    pub recheck: Duration,
+}
+
+impl Default for LogStreamTiming {
+    fn default() -> Self {
+        Self {
+            poll: Duration::from_millis(500),
+            recheck: Duration::from_secs(5),
+        }
+    }
+}
+
 /// 订阅接口的可替换依赖。
 #[derive(Clone)]
 pub struct SubscriptionRuntime {
@@ -39,6 +59,10 @@ pub struct SubscriptionRuntime {
     pub execution: Option<Arc<dyn ExecutionStatusSource>>,
     /// 提交后的事件发布；为 `None` 时发往事件总线。
     pub publish: Option<PublishEvent>,
+    /// 日志实时流的时间参数。
+    pub logs: LogStreamTiming,
+    /// 停止标志；服务关闭时置位，日志实时流随即结束。
+    pub stop: StopFlag,
     /// 订阅的媒体识别；未注入时新增与元数据检查不可用。
     pub media: Option<Arc<dyn SubscriptionMedia>>,
     /// 媒体存在性来源；为 `None` 时按当前配置组合媒体服务器与本地媒体库。
@@ -67,6 +91,8 @@ impl Default for SubscriptionRuntime {
             projector: Arc::new(NoProjection),
             execution: None,
             publish: None,
+            logs: LogStreamTiming::default(),
+            stop: StopFlag::default(),
             media: None,
             existence: None,
             messenger: Arc::new(LogMessenger),

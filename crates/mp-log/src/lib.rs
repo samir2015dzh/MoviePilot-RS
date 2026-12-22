@@ -24,6 +24,7 @@
 //! | `critical` | 事件 | 记为 CRITICAL，见 [`critical!`] |
 //!
 //! 资源日志作用域用 [`log_scope`] 创建 span。其余字段以 ` 名=值` 追加在消息后。
+//! 资源日志用 [`ScopedLogReader`] 读取、跟随与归档。
 //!
 //! # 与 Python 版的差异
 //!
@@ -41,6 +42,7 @@ mod context;
 mod format;
 mod layer;
 mod level;
+mod reader;
 mod rotate;
 mod writer;
 
@@ -48,7 +50,7 @@ pub use clock::{Clock, FixedClock, SystemClock};
 pub use context::{
     FIELD_CORRELATION_ID, FIELD_CRITICAL, FIELD_MODULE, FIELD_PLUGIN, FIELD_PLUGIN_INSTANCE,
     FIELD_SCOPE_ONLY, LogScope, SCOPED_LOG_DETAIL_LIMIT, ScopeError, current_correlation_id,
-    log_scope,
+    current_log_scope, log_scope,
 };
 pub use format::{
     DEFAULT_CONSOLE_FORMAT, DEFAULT_FILE_FORMAT, FormatError, LogFormat, Record, Target,
@@ -63,6 +65,7 @@ pub use level::{
     CRITICAL, DEBUG, ERROR, INFO, LOG_LEVELS, LevelError, WARNING, global_level, global_level_name,
     level_name, parse_plugin_level,
 };
+pub use reader::{LogCursor, LogFile, LogReadError, ScopedLogReader};
 pub use rotate::RotatingFile;
 pub use writer::{
     LOG_STOP_TIMEOUT, SCOPED_LOG_BACKUPS, SCOPED_LOG_IDLE, SCOPED_LOG_MAX_BYTES,

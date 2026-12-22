@@ -12,6 +12,9 @@ pub enum QueueError {
     /// 检查点载荷或 JSON 列的结构不对。
     #[error("搜索检查点无法解析：{0}")]
     Payload(String),
+    /// 订阅活动读写失败；只记日志，不影响队列变更。
+    #[error(transparent)]
+    Activity(#[from] mp_subscribe::SubscribeError),
 }
 
 /// 队列操作的结果。

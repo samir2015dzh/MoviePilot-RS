@@ -187,6 +187,7 @@ impl Harness {
             new_search: port.clone(),
             completion: port,
             background: background.clone(),
+            ..SubscriptionRuntime::default()
         });
         publish_policy(&state, &service, &contract["policy"]).await;
         let app = mp_api::router(state);

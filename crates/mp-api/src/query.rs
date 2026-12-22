@@ -1,4 +1,4 @@
-//! 查询参数：按路由声明（[`Param`]）校验，错误与 `FastAPI` + pydantic 的 422 一致。
+//! 查询参数与路径参数：按路由声明（[`Param`]）校验，错误与 `FastAPI` + pydantic 的 422 一致。
 //!
 //! - 同名参数取最后一个值（列表参数取全部）；空串照常交给类型校验（`?page=` 是 `int_parsing`）。
 //! - 问题按声明顺序累积，全部列出。
@@ -7,7 +7,17 @@
 
 use serde_json::Value;
 
+use crate::pydatetime::{self, PyDateTime};
 use crate::response::{ApiError, ValidationIssue, int_message};
+
+/// 字符串须匹配的正则；由登记处给出等价的判断函数，不引入正则编译。
+#[derive(Debug, Clone, Copy)]
+pub struct Pattern {
+    /// Python 侧的写法（错误文案与 openapi 用）。
+    pub source: &'static str,
+    /// 是否匹配。
+    pub matches: fn(&str) -> bool,
+}
 
 /// 参数类型。
 #[derive(Debug, Clone, Copy)]
@@ -62,6 +72,12 @@ pub enum Kind {
         /// 不接受的取值与文案。
         rejected: (&'static str, &'static str),
     },
+    /// 大于零的整数（`gt=0`）。
+    PositiveInt,
+    /// 须匹配正则的字符串。
+    Matched(Pattern),
+    /// `Optional[datetime]`。
+    DateTime,
 }
 
 /// 查询参数声明。
@@ -184,6 +200,36 @@ impl Param {
         }
     }
 
+    /// 大于零的整数。
+    #[must_use]
+    pub const fn positive_int(name: &'static str) -> Self {
+        Self {
+            name,
+            kind: Kind::PositiveInt,
+            required: false,
+        }
+    }
+
+    /// 须匹配正则的可选字符串。
+    #[must_use]
+    pub const fn matched(name: &'static str, pattern: Pattern) -> Self {
+        Self {
+            name,
+            kind: Kind::Matched(pattern),
+            required: false,
+        }
+    }
+
+    /// 可选的日期时间。
+    #[must_use]
+    pub const fn datetime(name: &'static str) -> Self {
+        Self {
+            name,
+            kind: Kind::DateTime,
+            required: false,
+        }
+    }
+
     /// 改为必填。
     #[must_use]
     pub const fn required(mut self) -> Self {
@@ -207,9 +253,10 @@ enum Parsed {
     Bool(bool),
     Str(String),
     List(Vec<String>),
+    DateTime(PyDateTime),
 }
 
-/// 一次请求的查询参数（原始值与按声明校验后的值）。
+/// 一次请求的查询参数或路径参数（原始值与按声明校验后的值）。
 #[derive(Debug, Clone, Default)]
 pub struct Query {
     raw: Vec<(String, String)>,
@@ -273,7 +320,7 @@ impl Query {
                 }
                 continue;
             };
-            match parse_value(param, &raw) {
+            match parse_value(param, "query", &raw) {
                 Ok(value) => self.parsed.push((param.name, value)),
                 Err(issue) => issues.push(issue),
             }
@@ -283,6 +330,19 @@ impl Query {
         } else {
             Err(ApiError::validation(issues))
         }
+    }
+
+    /// 按声明校验路径参数；`values` 与声明一一对应。
+    pub(crate) fn from_path(params: &[Param], values: &[String]) -> (Self, Vec<ValidationIssue>) {
+        let mut path = Self::default();
+        let mut issues = Vec::new();
+        for (param, raw) in params.iter().zip(values) {
+            match parse_value(param, "path", raw) {
+                Ok(value) => path.parsed.push((param.name, value)),
+                Err(issue) => issues.push(issue),
+            }
+        }
+        (path, issues)
     }
 
     /// 查询模型禁止多余字段（`extra="forbid"`）时，未声明的参数各记一个问题，排在声明参数的问题之后。
@@ -377,6 +437,15 @@ impl Query {
         }
     }
 
+    /// 校验后的日期时间。
+    #[must_use]
+    pub fn datetime(&self, name: &str) -> Option<PyDateTime> {
+        match self.parsed(name) {
+            Some(Parsed::DateTime(value)) => Some(*value),
+            _ => None,
+        }
+    }
+
     /// 校验后的字符串列表。
     #[must_use]
     pub fn list(&self, name: &str) -> Option<&[String]> {
@@ -418,36 +487,66 @@ fn too_long(location: &[&str], max_length: usize) -> ValidationIssue {
     )
 }
 
-fn parse_value(param: &Param, raw: &str) -> Result<Parsed, ValidationIssue> {
-    let location = ["query", param.name];
+/// pydantic 宽松整数。
+fn integer(location: &[&str], raw: &str) -> Result<i64, ValidationIssue> {
+    let failure = match mp_auth::lax::optional_int(Some(&Value::from(raw))) {
+        Ok(Some(value)) => return Ok(value),
+        Ok(None) => "int_parsing",
+        Err(error) => error.0,
+    };
+    Err(ValidationIssue::new(
+        location,
+        int_message(failure),
+        failure,
+    ))
+}
+
+/// 整数路径参数。
+pub(crate) fn path_int(name: &str, raw: &str) -> Result<i64, ValidationIssue> {
+    integer(&["path", name], raw)
+}
+
+fn parse_value(param: &Param, place: &str, raw: &str) -> Result<Parsed, ValidationIssue> {
+    let location = [place, param.name];
     match param.kind {
         Kind::Int { ge, le } => {
-            match mp_auth::lax::optional_int(Some(&Value::String(raw.to_owned()))) {
-                Ok(Some(n)) => {
-                    if let Some(ge) = ge.filter(|ge| n < *ge) {
-                        return Err(ValidationIssue::new(
-                            &location,
-                            format!("Input should be greater than or equal to {ge}"),
-                            "greater_than_equal",
-                        ));
-                    }
-                    if let Some(le) = le.filter(|le| n > *le) {
-                        return Err(ValidationIssue::new(
-                            &location,
-                            format!("Input should be less than or equal to {le}"),
-                            "less_than_equal",
-                        ));
-                    }
-                    Ok(Parsed::Int(n))
-                }
-                Ok(None) => Err(ValidationIssue::new(
+            let value = integer(&location, raw)?;
+            if let Some(ge) = ge.filter(|ge| value < *ge) {
+                return Err(ValidationIssue::new(
                     &location,
-                    int_message("int_parsing"),
-                    "int_parsing",
-                )),
-                Err(e) => Err(ValidationIssue::new(&location, int_message(e.0), e.0)),
+                    format!("Input should be greater than or equal to {ge}"),
+                    "greater_than_equal",
+                ));
+            }
+            if let Some(le) = le.filter(|le| value > *le) {
+                return Err(ValidationIssue::new(
+                    &location,
+                    format!("Input should be less than or equal to {le}"),
+                    "less_than_equal",
+                ));
+            }
+            Ok(Parsed::Int(value))
+        }
+        Kind::PositiveInt => match integer(&location, raw)? {
+            value if value > 0 => Ok(Parsed::Int(value)),
+            _ => Err(ValidationIssue::new(
+                &location,
+                "Input should be greater than 0",
+                "greater_than",
+            )),
+        },
+        Kind::Matched(pattern) => {
+            if (pattern.matches)(raw) {
+                Ok(Parsed::Str(raw.to_owned()))
+            } else {
+                Err(ValidationIssue::new(
+                    &location,
+                    format!("String should match pattern '{}'", pattern.source),
+                    "string_pattern_mismatch",
+                ))
             }
         }
+        Kind::DateTime => pydatetime::parse(&location, raw).map(Parsed::DateTime),
         Kind::Bool => mp_auth::lax::lax_bool(&Value::String(raw.to_owned()))
             .map(Parsed::Bool)
             .map_err(|_| {
