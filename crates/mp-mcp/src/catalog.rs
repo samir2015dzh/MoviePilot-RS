@@ -44,6 +44,19 @@ pub const HIDDEN_UNTIL_PLUGINS: [&str; 10] = [
     "plugin.instance.set_enabled",
 ];
 
+/// 数据库工具参数说明里与 Python 版不同的句子（原句、改写）：Python 只把 `systemconfig` 当作凭据表，这里多出的表见
+/// `database/sql.rs` 的名单，拒绝时也会列出全部表名。改写要简短：合同超过 5000 字节后，紧凑模式会去掉各动作的参数合同。
+pub const REWORDED: [(&str, &str); 2] = [
+    (
+        "引用 systemconfig 时必须显式提供 show_secrets=true。",
+        "读写 systemconfig、site、user 等凭据表须提供 show_secrets=true 并确认。",
+    ),
+    (
+        "是否允许引用集中存放实例凭据的 systemconfig 表；",
+        "是否允许读写存有凭据的表（被拒时列出名单）；",
+    ),
+];
+
 /// 业务操作的级别，对应三个网关工具。
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Tier {
@@ -163,9 +176,12 @@ fn items(value: &Value) -> &[Value] {
 }
 
 static CATALOG: LazyLock<Catalog> = LazyLock::new(|| {
+    let mut document = include_str!("../../../contracts/mcp/catalog.json").to_owned();
+    for (from, to) in REWORDED {
+        document = document.replace(from, to);
+    }
     let mut document: Value =
-        serde_json::from_str(include_str!("../../../contracts/mcp/catalog.json"))
-            .expect("操作目录是导出脚本生成的合法 JSON");
+        serde_json::from_str(&document).expect("操作目录是导出脚本生成的合法 JSON");
     let operations: Vec<Operation> = items(&document["operations"])
         .iter()
         .filter_map(operation)

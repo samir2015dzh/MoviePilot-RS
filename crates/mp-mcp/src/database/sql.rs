@@ -8,8 +8,56 @@ use std::sync::LazyLock;
 use mp_config::py_strip;
 use regex::Regex;
 
-/// 集中存放实例凭据的表。
-pub(super) const SECRET_TABLE: &str = "systemconfig";
+/// 存有凭据的表：没有带 `show_secrets` 时既不能读也不能写。
+///
+/// Python 版只有 `systemconfig`；其余由所有者 2026-12-22 决定一并收紧（工单 #114）。逐张核对过全部业务表，
+/// 拿不准的列入：
+///
+/// | 列入 | 内容 |
+/// | --- | --- |
+/// | `systemconfig` | 下载器、媒体服务器、通知渠道与插件配置里的密码、密钥 |
+/// | `site` | Cookie、API 密钥、令牌，RSS 地址里的 passkey |
+/// | `user` | 密码摘要、两步验证密钥 |
+/// | `userconfig` | 个人配置，键名与内容不受限制 |
+/// | `passkey` | 通行密钥的凭据编号与公钥 |
+/// | `mcpapikey` | 个人密钥的前缀与摘要 |
+/// | `channelbinding` | 渠道一次性关联码的摘要 |
+/// | `plugindata`、`plugininstance` | 插件数据与分身配置里的账号、Cookie |
+/// | `outboxmessage` | 未投递的下载事件带有站点 Cookie、下载地址与种子内容，见 `mp_outbox` |
+/// | `message` | 种子列表的附件带有站点 Cookie 与下载地址；对话原文可能含有口令 |
+/// | `downloadfailure` | 资源键取自下载地址的路径，可能带有 passkey；失败原因是原始错误 |
+/// | `subscriptionsearchtask`、`subscriptionsearchbatch`、`subscriptionsitebudget` | Python 版写入的失败原因是原始错误，可能带有请求地址 |
+///
+/// | 不列入 | 理由 |
+/// | --- | --- |
+/// | `downloadhistory`、`downloadfiles` | 媒体、种子标题、任务哈希与路径，不存下载地址 |
+/// | `downloadpending`、`searchsession` | 两个版本写入前都去掉了 Cookie、passkey 与下载地址 |
+/// | `subscribe`、`subscribehistory`、`subscribeactivity` | 订阅条件与处理结果，不存地址 |
+/// | `transferhistory`、`transferpending`、`transferexecutionstep`、`transfersettlementreceipt`、`transferaiqueue` | 本机文件的整理过程；其中的租约与认领令牌只用来排除过期的执行者，不能用来登录 |
+/// | `mediaserveritem` | 媒体库条目与路径 |
+/// | `siteicon`、`sitestatistic`、`siteuserdata` | 图标、访问耗时与账号数据统计 |
+/// | `channelauthorization` | 渠道成员的平台标识与权限 |
+/// | `pluginidentity`、`plugininstallation` | 插件来源仓库与安装过程 |
+/// | `alembic_version`、`_sqlx_migrations` | 结构版本 |
+pub(super) const SECRET_TABLES: [&str; 15] = [
+    "systemconfig",
+    "site",
+    "user",
+    "userconfig",
+    "passkey",
+    "mcpapikey",
+    "channelbinding",
+    "plugindata",
+    "plugininstance",
+    "outboxmessage",
+    "message",
+    "downloadfailure",
+    "subscriptionsearchtask",
+    "subscriptionsearchbatch",
+    "subscriptionsitebudget",
+];
+/// 其中同时是关键字或常用别名的名称：单凭出现过这个词不能断定在查这张表（如 `SELECT user`），只由表锁判断。
+const COMMON_WORDS: [&str; 3] = ["site", "user", "message"];
 
 /// 只读模式下拒绝的函数：读服务器文件、连接别的数据库、控制服务器，或执行文本形式的语句。
 ///
@@ -52,6 +100,8 @@ static WORD: LazyLock<Regex> = LazyLock::new(|| pattern("[A-Za-z_][A-Za-z0-9_]*"
 static LIMIT: LazyLock<Regex> = LazyLock::new(|| pattern(r"\blimit\s+\d+\b"));
 static PROCEDURAL: LazyLock<Regex> =
     LazyLock::new(|| pattern(r"(?i)^\s*(do|call)\b|\b(function|procedure|routine)\b"));
+/// 读写数据库服务器上的文件或启动程序，不随事务撤销。
+static SERVER_COPY: LazyLock<Regex> = LazyLock::new(|| pattern(r"(?i)^\s*copy\b"));
 static COUNTED: LazyLock<Regex> =
     LazyLock::new(|| pattern(r"(?i)\b(insert|update|delete|merge)\b"));
 static DEFINITION: LazyLock<Regex> =
@@ -211,7 +261,11 @@ pub fn check(sql: &str, write: bool, show_secrets: bool) -> Result<(), String> {
         .find_iter(&masked.revealed)
         .map(|word| word.as_str().to_ascii_lowercase())
         .collect();
-    if words.iter().any(|word| word == SECRET_TABLE) && !show_secrets {
+    let named = |word: &String| {
+        let word = word.as_str();
+        SECRET_TABLES.contains(&word) && !COMMON_WORDS.contains(&word)
+    };
+    if !show_secrets && words.iter().any(named) {
         return Err(secrets_required());
     }
     let single = !py_end(&masked.code)
@@ -220,6 +274,9 @@ pub fn check(sql: &str, write: bool, show_secrets: bool) -> Result<(), String> {
         .contains(';');
     if !single || py_strip(&masked.code).trim_matches(';').is_empty() {
         return Err(NOT_ALLOWED.to_owned());
+    }
+    if SERVER_COPY.is_match(&masked.code) {
+        return Err("COPY is not allowed".to_owned());
     }
     if write {
         // 过程代码在语句文本里只是字面值，执行后也未必留得下访问痕迹，不能确认它没有读取凭据表。
@@ -246,9 +303,12 @@ pub fn check(sql: &str, write: bool, show_secrets: bool) -> Result<(), String> {
     }
 }
 
-/// 引用凭据表却没有显式允许时的说明。
+/// 用到凭据表却没有显式允许时的说明。
 pub(super) fn secrets_required() -> String {
-    format!("statements referencing {SECRET_TABLE} require --show-secrets")
+    format!(
+        "statements that may reach credential tables ({}) require show_secrets=true and confirmation",
+        SECRET_TABLES.join(", ")
+    )
 }
 
 fn py_end(text: &str) -> &str {

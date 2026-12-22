@@ -138,7 +138,12 @@ async fn json_rpc() {
             if body["error"]["code"] == -32700 {
                 body["error"]["data"] = "<detail>".into();
             }
-            let hidden = returned.hide(&body.to_string());
+            // 有意差异：数据库工具说明里的凭据表名单，见 `catalog::REWORDED`；换回原句再比较。
+            let mut body = body.to_string();
+            for (from, to) in catalog::REWORDED {
+                body = body.replace(to, from);
+            }
+            let hidden = returned.hide(&body);
             let mut actual = json!({
                 "result": {"status": reply.status, "body": compact(serde_json::from_str(&hidden).unwrap())},
             });

@@ -42,7 +42,7 @@ pub enum DatabaseCall {
         limit: Option<u8>,
         /// 是否允许写入与结构变更
         write: bool,
-        /// 是否允许引用集中存放凭据的 `systemconfig`
+        /// 是否允许读写存有凭据的表
         show_secrets: bool,
     },
 }
