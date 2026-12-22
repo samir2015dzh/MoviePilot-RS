@@ -187,6 +187,12 @@ impl SitesApi for FakeSites {
                 .unwrap_or_else(|| json!({})))
         })
     }
+    fn indexers(&self) -> BoxFuture<'_, Result<Vec<Value>, BridgeError>> {
+        Box::pin(async { Ok(Vec::new()) })
+    }
+    fn check<'a>(&'a self, _domain: &'a str) -> BoxFuture<'a, Result<(bool, String), BridgeError>> {
+        Box::pin(async { Ok((false, String::new())) })
+    }
     fn check_user<'a>(
         &'a self,
         site: Option<&'a str>,

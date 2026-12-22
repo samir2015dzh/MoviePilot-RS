@@ -23,6 +23,11 @@
 //! | `GET /site/category/{site_id}` | 令牌 | 站点分类：索引定义里列表值的分类按配置顺序合并去重（可选分页，#63） |
 //! | `GET\|POST /site/reset` | 超级用户 | 清空站点、清空 `IndexerSites`/`RssSites`、触发 `cookiecloud`（#63） |
 //!
+//! | `GET /site/test/{site_id}` | 令牌 | 测试站点连通性与登录状态（#67） |
+//! | `GET /site/resource/{site_id}` | 管理用户 | 浏览或搜索站点种子，页码从 0 开始（#67） |
+//! | `GET /site/media/{media_type}` | 管理用户 | 支持指定媒体类型的启用站点（兼容分页，#67） |
+//! | `GET /site/agent` | 登录用户 | 按状态与名称筛选站点；非超级用户不返回认证凭据（兼容分页，#67） |
+//!
 //! 新增站点的索引定义经 [`AppState::site_catalog`] 取得（站点资源服务注入后来自闭源资源包）；认证等级取认证服务的
 //! `auth_level`（站点资源服务缓存的等级，未认证为 1）。
 //!
@@ -35,6 +40,7 @@ use axum::extract::{Path, State};
 use axum::http::{HeaderMap, Method, StatusCode};
 use axum::response::Response;
 use axum::routing::{delete, get, post, put};
+use mp_meta::MediaType;
 use mp_site::mutation::{self, SiteEvent, SiteMutationOutcome};
 use mp_site::{SiteFilter, SiteRecord, domain, repository};
 use serde_json::{Map, Value, json};
@@ -57,6 +63,12 @@ const PLAIN: CollectionMode = CollectionMode::Plain {
     count: None,
 };
 
+/// 站点资源：页码从 0 开始，没有数量参数。
+const RESOURCE_MODE: CollectionMode = CollectionMode::Plain {
+    page: Some(0),
+    count: None,
+};
+
 /// 登记的路由。
 #[allow(clippy::too_many_lines)]
 pub fn routes() -> Vec<Route> {
@@ -66,8 +78,51 @@ pub fn routes() -> Vec<Route> {
         Param::COUNT,
         Param::bool("latest_seeding_only"),
     ];
+    const AGENT: &[Param] = &[
+        Param::literal("status", &["active", "inactive", "all"]),
+        Param::str("name"),
+        Param::PAGE,
+        Param::COUNT,
+    ];
+    const RESOURCE: &[Param] = &[
+        Param::str("keyword"),
+        Param::str("mtype"),
+        Param::str("cat"),
+        Param::int("page"),
+    ];
     let manage = Guard::ManageUser;
     vec![
+        route(
+            Method::GET,
+            "/site/agent",
+            Guard::ActiveUser,
+            AGENT,
+            get(read_agent_sites),
+        )
+        .collection(PLAIN),
+        route(
+            Method::GET,
+            "/site/media/{media_type}",
+            manage,
+            PAGINATION,
+            get(read_media_sites),
+        )
+        .collection(PLAIN),
+        route(
+            Method::GET,
+            "/site/test/{site_id}",
+            Guard::Token,
+            &[],
+            get(test_site),
+        ),
+        route(
+            Method::GET,
+            "/site/resource/{site_id}",
+            manage,
+            RESOURCE,
+            get(site_resource),
+        )
+        .collection(RESOURCE_MODE),
         route(Method::GET, "/site/", manage, PAGINATION, get(read_sites)).collection(PLAIN),
         route(Method::POST, "/site/", manage, &[], post(add_site)),
         route(Method::PUT, "/site/", manage, &[], put(update_site)),
@@ -304,6 +359,247 @@ async fn read_sites(State(state): State<AppState>, ctx: Ctx) -> Result<Response,
         items,
         total_u64(total),
     ))
+}
+
+/// 按筛选读取一页站点与精确总数。
+async fn filtered_sites(
+    state: &AppState,
+    ctx: &Ctx,
+    filter: &SiteFilter,
+) -> Result<(Vec<SiteRecord>, i64), ApiError> {
+    let service = state.auth()?;
+    let mut conn = service
+        .pool()
+        .acquire()
+        .await
+        .map_err(|e| ApiError::internal(&e))?;
+    let total = repository::count_sites(&mut conn, filter)
+        .await
+        .map_err(|e| site_error(&e))?;
+    let sites = repository::list_ordered(&mut conn, filter, page_window(ctx))
+        .await
+        .map_err(|e| site_error(&e))?;
+    Ok((sites, total))
+}
+
+/// `GET /site/agent`：按状态与名称筛选站点；非超级用户去掉认证字段。
+async fn read_agent_sites(State(state): State<AppState>, ctx: Ctx) -> Result<Response, ApiError> {
+    const FIELDS: [&str; 17] = [
+        "id",
+        "name",
+        "domain",
+        "url",
+        "pri",
+        "is_active",
+        "downloader",
+        "ua",
+        "proxy",
+        "filter",
+        "render",
+        "public",
+        "note",
+        "limit_interval",
+        "limit_count",
+        "limit_seconds",
+        "timeout",
+    ];
+    const SECRETS: [&str; 4] = ["rss", "cookie", "apikey", "token"];
+    let filter = SiteFilter {
+        is_active: match ctx.query.str("status") {
+            Some("active") => Some(true),
+            Some("inactive") => Some(false),
+            _ => None,
+        },
+        name: ctx.query.str("name").map(str::to_owned),
+        ..SiteFilter::default()
+    };
+    let secrets: &[&str] = if ctx.user()?.is_superuser {
+        &SECRETS
+    } else {
+        &[]
+    };
+    let (sites, total) = filtered_sites(&state, &ctx, &filter).await?;
+    let items = sites
+        .iter()
+        .map(|site| {
+            let schema = site.to_schema();
+            FIELDS
+                .iter()
+                .chain(secrets)
+                .map(|name| {
+                    let value = schema.get(*name).cloned().unwrap_or(Value::Null);
+                    ((*name).to_owned(), value)
+                })
+                .collect::<Map<_, _>>()
+                .into()
+        })
+        .collect();
+    Ok(response::collection(
+        &ctx.query,
+        PLAIN,
+        items,
+        total_u64(total),
+    ))
+}
+
+/// Agent 媒体类型名称或中文取值（`MediaType.from_agent(...) or MediaType(...)`）。
+fn media_type(value: &str) -> Option<MediaType> {
+    match value.trim().to_lowercase().as_str() {
+        "movie" => Some(MediaType::Movie),
+        "tv" => Some(MediaType::Tv),
+        _ => MediaType::from_zh(value),
+    }
+}
+
+/// `_indexer_supports_media_type`：站点是否应出现在该媒体类型（`movie`、`tv`）的选择列表里。
+fn supports_media_type(indexer: &Value, key: &str) -> bool {
+    if mp_site_access::protocol::is_music_only_indexer(indexer) {
+        return false;
+    }
+    if let Some(declared) = indexer.get("media_type").and_then(Value::as_str) {
+        let declared = declared.trim().to_lowercase();
+        if matches!(declared.as_str(), "movie" | "tv") {
+            return declared == key;
+        }
+    }
+    let Some(Value::Object(categories)) = indexer.get("category") else {
+        return true;
+    };
+    let declared = |name: &str| categories.get(name).is_some_and(mp_site_truthy);
+    if declared("movie") || declared("tv") {
+        return declared(key);
+    }
+    true
+}
+
+/// `GET /site/media/{media_type}`：支持指定媒体类型的启用站点。
+async fn read_media_sites(
+    State(state): State<AppState>,
+    Path(raw): Path<String>,
+    ctx: Ctx,
+) -> Result<Response, ApiError> {
+    let key = match media_type(&raw) {
+        Some(MediaType::Movie) => "movie",
+        Some(MediaType::Tv) => "tv",
+        _ => {
+            return Err(ApiError::new(StatusCode::BAD_REQUEST, "不支持的媒体类型"));
+        }
+    };
+    let indexers = state
+        .sites_api()?
+        .indexers()
+        .await
+        .map_err(|e| resource_error(&e))?;
+    let mut site_ids = std::collections::BTreeSet::new();
+    let mut domains = std::collections::BTreeSet::new();
+    for indexer in indexers.iter().filter(|i| supports_media_type(i, key)) {
+        if let Some(id) = indexer.get("id") {
+            site_ids.extend(normalize_site_ids(&json!([id])));
+        }
+        let domain = domain::site_domain(indexer.get("domain").and_then(Value::as_str))
+            .map_err(|e| ApiError::internal(&e))?;
+        if !domain.is_empty() {
+            domains.insert(domain);
+        }
+    }
+    let filter = SiteFilter {
+        is_active: Some(true),
+        site_ids: Some(site_ids.into_iter().collect()),
+        domains: Some(domains.into_iter().collect()),
+        ..SiteFilter::default()
+    };
+    let (sites, total) = filtered_sites(&state, &ctx, &filter).await?;
+    let items = sites.iter().map(SiteRecord::to_schema).collect();
+    Ok(response::collection(
+        &ctx.query,
+        PLAIN,
+        items,
+        total_u64(total),
+    ))
+}
+
+/// 按主键取站点；不存在时为 404。
+async fn site_by_id(state: &AppState, site_id: i64) -> Result<SiteRecord, ApiError> {
+    let service = state.auth()?;
+    let mut conn = service
+        .pool()
+        .acquire()
+        .await
+        .map_err(|e| ApiError::internal(&e))?;
+    repository::get(&mut conn, site_id)
+        .await
+        .map_err(|e| site_error(&e))?
+        .ok_or_else(|| not_found(site_id))
+}
+
+/// `GET /site/test/{site_id}`：站点连接测试。
+async fn test_site(
+    State(state): State<AppState>,
+    Path(site_id): Path<String>,
+) -> Result<Response, ApiError> {
+    let site = site_by_id(&state, path_site_id(&site_id)?).await?;
+    let Some(domain) = site.domain.filter(|d| !d.is_empty()) else {
+        return Ok(response::reply(false, "站点域名未配置", Value::Null));
+    };
+    let (success, message) = state
+        .site_access(&state.auth()?)
+        .test_site(&domain)
+        .await
+        .map_err(|e| site_error(&e))?;
+    Ok(response::reply(success, &message, Value::Null))
+}
+
+/// `GET /site/resource/{site_id}`：浏览或搜索站点种子。
+async fn site_resource(
+    State(state): State<AppState>,
+    Path(site_id): Path<String>,
+    ctx: Ctx,
+) -> Result<Response, ApiError> {
+    let site = site_by_id(&state, path_site_id(&site_id)?).await?;
+    let Some(domain) = site.domain.filter(|d| !d.is_empty()) else {
+        return Err(ApiError::new(StatusCode::BAD_REQUEST, "站点域名未配置"));
+    };
+    let text = |name: &str| ctx.query.str(name).filter(|v| !v.is_empty());
+    let mtype =
+        match text("mtype") {
+            Some(value) => Some(media_type(value).ok_or_else(|| {
+                ApiError::internal(&format!("'{value}' is not a valid MediaType"))
+            })?),
+            None => None,
+        };
+    let sites = state.sites_api()?;
+    tracing::info!("开始获取站点 {domain} 最新种子 ...");
+    let indexer = sites
+        .indexer(&domain)
+        .await
+        .map_err(|e| resource_error(&e))?;
+    let torrents = if mp_site_truthy(&indexer) {
+        state
+            .site_access(&state.auth()?)
+            .search_torrents(
+                &indexer,
+                text("keyword"),
+                mtype,
+                text("cat"),
+                ctx.query.int("page").unwrap_or(0),
+            )
+            .await
+            .torrents
+    } else {
+        tracing::error!("站点 {domain} 不存在！");
+        Vec::new()
+    };
+    let now = jiff::Timestamp::now();
+    let tz = jiff::tz::TimeZone::system();
+    let mut items = Vec::with_capacity(torrents.len());
+    for torrent in &torrents {
+        let fields = mp_download::submission::TorrentInfo::from_dict(torrent).to_dict(now, &tz);
+        let mut issues = Vec::new();
+        let item = crate::routes::download_submit::torrent_model(&fields, &mut issues)
+            .ok_or_else(|| ApiError::internal(&format!("种子字段无效：{issues:?}")))?;
+        items.push(Value::Object(item));
+    }
+    Ok(response::collection(&ctx.query, RESOURCE_MODE, items, None))
 }
 
 /// `GET /site/{site_id}`：站点详情。

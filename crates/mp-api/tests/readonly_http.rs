@@ -12,6 +12,8 @@
 
 #![allow(clippy::too_many_lines)]
 
+#[path = "../../mp-site-access/tests/support/mod.rs"]
+mod fakes;
 #[path = "../../mp-db/tests/support/mod.rs"]
 mod support;
 
@@ -63,6 +65,18 @@ impl mp_resource::service::SitesApi for StubSites {
         Box::pin(async {
             Ok(json!({"category": {"movie": [{"id": 1, "cat": "Movies", "desc": "电影"}]}}))
         })
+    }
+    fn indexers(
+        &self,
+    ) -> mp_resource::transport::BoxFuture<'_, Result<Vec<Value>, mp_sitebridge::BridgeError>> {
+        Box::pin(async { Ok(Vec::new()) })
+    }
+    fn check<'a>(
+        &'a self,
+        _domain: &'a str,
+    ) -> mp_resource::transport::BoxFuture<'a, Result<(bool, String), mp_sitebridge::BridgeError>>
+    {
+        Box::pin(async { Ok((false, String::new())) })
     }
     fn check_user<'a>(
         &'a self,
@@ -513,6 +527,14 @@ impl Harness {
         let state = AppState::new(Arc::new(Health::default()), "/api/v1");
         state.set_auth(service);
         state.set_sites_api(Arc::new(StubSites));
+        // 站点请求一律由替身应答，不访问网络。
+        state.set_site_access(Arc::new(fakes::access(
+            pool.clone(),
+            Arc::default(),
+            Arc::default(),
+            Arc::default(),
+            fakes::settings(&json!({"user_agent": "MoviePilot"})),
+        )));
         state.set_recognizer(Arc::new(NoMedia));
         let app = mp_api::router(state);
         let reply = send(
@@ -602,6 +624,7 @@ fn sample_path(spec: &RouteSpec) -> String {
         .replace("{task_id}", "missing-task")
         .replace("{site_id}", "1")
         .replace("{site_url}", "example.org")
+        .replace("{media_type}", "movie")
         + query
 }
 

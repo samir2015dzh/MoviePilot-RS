@@ -200,6 +200,7 @@ pub struct AppState {
     site_events: Arc<OnceLock<SiteEventSink>>,
     sites: Arc<OnceLock<Arc<dyn mp_resource::service::SitesApi>>>,
     site_resources: Arc<OnceLock<mp_resource::SiteResources>>,
+    site_access: Arc<OnceLock<Arc<mp_site_access::SiteAccess>>>,
     api_prefix: Arc<str>,
     proxies: Arc<proxy::TrustedHosts>,
 }
@@ -227,6 +228,7 @@ impl AppState {
             site_events: Arc::new(OnceLock::new()),
             sites: Arc::new(OnceLock::new()),
             site_resources: Arc::new(OnceLock::new()),
+            site_access: Arc::new(OnceLock::new()),
             api_prefix: Arc::from(api_prefix.trim_end_matches('/')),
             proxies: Arc::new(proxy::TrustedHosts::from_env()),
         }
@@ -439,6 +441,38 @@ impl AppState {
                 "站点资源服务尚未启动",
             )
         })
+    }
+
+    /// 注入索引器模块与站点访问（只生效一次；契约测试换成替身 HTTP）。
+    pub fn set_site_access(&self, access: Arc<mp_site_access::SiteAccess>) {
+        let _ = self.site_access.set(access);
+    }
+
+    /// 索引器模块与站点访问；未注入时按当前数据库、部署配置与资源包接口组合。
+    pub fn site_access(&self, service: &Arc<AuthService>) -> Arc<mp_site_access::SiteAccess> {
+        if let Some(access) = self.site_access.get() {
+            return Arc::clone(access);
+        }
+        let settings = Arc::clone(service.settings_handle());
+        Arc::new(mp_site_access::SiteAccess::new(
+            mp_site_access::AccessDeps {
+                sites: self.sites.get().cloned(),
+                pool: service.pool().clone(),
+                http: Arc::new(mp_site_access::HttpSite),
+                browser: Arc::new(mp_site_access::UnavailableBrowser),
+                adapters: mp_site_access::AdapterRegistry::default(),
+                limiter: mp_site::throttle::shared_limiter(),
+                tz: jiff::tz::TimeZone::system(),
+                settings: Arc::new(move || {
+                    mp_site_access::AccessSettings::from_settings(
+                        &settings
+                            .read()
+                            .unwrap_or_else(std::sync::PoisonError::into_inner),
+                        catalog::app_version(),
+                    )
+                }),
+            },
+        ))
     }
 
     /// 另外接收站点写操作提交后的事件（只生效一次；契约测试用来核对事件）。
