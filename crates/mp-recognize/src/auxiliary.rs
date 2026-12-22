@@ -215,6 +215,63 @@ mod tests {
         MediaInfo::from_dict(value.as_object().unwrap()).unwrap()
     }
 
+    fn contract(section: &str) -> Vec<Value> {
+        let path = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../contracts/search_api/rules.json"
+        );
+        let mut contract: Value =
+            serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+        match contract[section].take() {
+            Value::Array(cases) if !cases.is_empty() => cases,
+            _ => panic!("契约缺少 {section}"),
+        }
+    }
+
+    #[test]
+    fn enabled_sources_match_python() {
+        for case in contract("auxiliary_sources") {
+            let sources = configured_sources(case["search_source"].as_str().unwrap());
+            let enabled: Vec<&str> = [TMDB, DOUBAN]
+                .into_iter()
+                .filter(|source| {
+                    sources
+                        .as_ref()
+                        .is_none_or(|sources| sources.iter().any(|name| name == source))
+                })
+                .collect();
+            assert_eq!(json!(enabled), case["enabled"], "{case}");
+        }
+    }
+
+    #[test]
+    fn title_queries_match_python() {
+        let options = ParseOptions::default();
+        for case in contract("auxiliary_meta") {
+            let meta = auxiliary_meta(&media(&case["media"]), &options);
+            let got = json!({
+                "name": meta.name(), "cn_name": meta.cn_name, "en_name": meta.en_name,
+                "type": meta.media_type.as_str(), "begin_season": meta.begin_season, "year": meta.year,
+            });
+            assert_eq!(got, case["meta"], "{case}");
+        }
+    }
+
+    #[test]
+    fn merging_matches_python() {
+        for case in contract("auxiliary_merge") {
+            let mut main = media(&case["media"]);
+            let auxiliaries: Vec<MediaInfo> = case["auxiliaries"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(media)
+                .collect();
+            merge(&mut main, &auxiliaries);
+            assert_eq!(main.fields(), media(&case["merged"]).fields(), "{case}");
+        }
+    }
+
     #[test]
     fn sources() {
         assert_eq!(configured_sources(""), None);

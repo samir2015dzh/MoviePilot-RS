@@ -132,9 +132,7 @@ fn text<'a>(query: &'a Query, name: &str) -> Option<&'a str> {
 
 /// Python `int(text)`。
 fn integer(raw: &str) -> Result<i64, ApiError> {
-    mp_config::parse_py_int(raw)
-        .and_then(|value| i64::try_from(value).ok())
-        .ok_or_else(|| {
+    mp_transfer_flow::format::py_int(raw).ok_or_else(|| {
             ApiError::internal(&format!(
                 "invalid literal for int() with base 10: '{raw}'"
             ))

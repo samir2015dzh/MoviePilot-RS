@@ -9,6 +9,7 @@ use mp_meta::{MediaType, MetaInfo, ParseOptions};
 use mp_recognize::MediaInfo;
 use mp_runtime::progress::ProgressStore;
 use mp_search::manual::PageSummaries;
+use mp_search::chain::SettingsSource;
 use mp_search::ports::{
     Clock, MediaRecognizer as SearchRecognizer, NoPluginResources, PgSearchConfig, PluginResources,
     SearchSites, StopFlag, SystemClock,
@@ -50,6 +51,8 @@ pub struct SearchRuntime {
     pub sites: Option<Arc<dyn SearchSites>>,
     /// 插件资源源；插件系统接入前没有来源。
     pub plugins: Arc<dyn PluginResources>,
+    /// 搜索配置；`None` 时取自部署配置。
+    pub settings: Option<SettingsSource>,
     /// 换词等待。
     pub sleeper: Arc<dyn Sleeper>,
     /// 时钟。
@@ -77,6 +80,7 @@ impl Default for SearchRuntime {
         Self {
             sites: None,
             plugins: Arc::new(NoPluginResources),
+            settings: None,
             sleeper: Arc::new(TokioSleeper),
             clock: Arc::new(SystemClock(jiff::tz::TimeZone::system())),
             ids: Arc::new(random_search_id),
@@ -153,7 +157,14 @@ impl AppState {
         let progress = self
             .scheduler()
             .map_or_else(ProgressStore::new, |s| s.progress_store().clone());
-        let settings = Arc::clone(service.settings_handle());
+        let deployed = Arc::clone(service.settings_handle());
+        let settings = runtime.settings.unwrap_or_else(|| {
+            Arc::new(move || {
+                SearchSettings::from_settings(
+                    &deployed.read().unwrap_or_else(PoisonError::into_inner),
+                )
+            })
+        });
         let policy: Arc<dyn PolicySource> = self.classification(service).await?.runtime.clone();
         let deps = SearchDeps {
             policy: Some(policy),
@@ -166,11 +177,7 @@ impl AppState {
                 Arc::new(ApiRecognizer(self.recognizer(service))),
                 Arc::new(PgSearchConfig(service.pool().clone())),
                 Arc::new(progress.helper(PROGRESS_KEY)),
-                Arc::new(move || {
-                    SearchSettings::from_settings(
-                        &settings.read().unwrap_or_else(PoisonError::into_inner),
-                    )
-                }),
+                settings,
             )
         };
         let state = SearchState::new(TorrentFileCache::new(service.settings().temp_path()));

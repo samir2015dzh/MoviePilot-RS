@@ -52,17 +52,21 @@ fn object(value: Value) -> Event {
 
 /// 把新的 `append` 事件并入待发事件：其余字段以新事件为准，资源累加。
 fn merge(pending: Option<Event>, mut event: Event) -> Event {
+    let added = event
+        .get_mut("items")
+        .map(Value::take)
+        .filter(Value::is_array)
+        .unwrap_or_else(|| json!([]));
     let Some(mut merged) = pending else {
+        event.insert("items".into(), added);
         return event;
     };
-    let added = event.get_mut("items").map(Value::take);
     for (name, value) in event {
         if name != "items" {
             merged.insert(name, value);
         }
     }
-    if let (Some(Value::Array(items)), Some(Value::Array(added))) = (merged.get_mut("items"), added)
-    {
+    if let (Some(Value::Array(items)), Value::Array(added)) = (merged.get_mut("items"), added) {
         items.extend(added);
     }
     merged
@@ -297,4 +301,97 @@ where
             .insert(name, HeaderValue::from_static(value));
     }
     response
+}
+
+#[cfg(test)]
+mod tests {
+    use std::time::Duration;
+
+    use http_body_util::BodyExt;
+
+    use super::*;
+
+    fn contract() -> Value {
+        let path = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../contracts/search_api/stream.json"
+        );
+        serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
+    }
+
+    /// 按脚本等待并发布事件；`raise` 表示出错。
+    async fn play(steps: Vec<Value>, events: UnboundedSender<Event>) -> Result<(), SearchError> {
+        for step in steps {
+            let wait = step[0].as_f64().unwrap();
+            if wait > 0.0 {
+                tokio::time::sleep(Duration::from_secs_f64(wait)).await;
+            }
+            if step[1] == "raise" {
+                return Err(SearchError::Sites("站点目录不可用".to_owned()));
+            }
+            events.send(object(step[1].clone())).unwrap();
+        }
+        Ok(())
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn frames_match_python() {
+        let contract = contract();
+        let timing = StreamTiming::default();
+        assert_eq!(json!(timing.flush.as_secs()), contract["flush"]);
+        assert_eq!(json!(timing.heartbeat.as_secs()), contract["heartbeat"]);
+        let scenarios = contract["scenarios"].as_array().unwrap();
+        assert!(!scenarios.is_empty());
+        for scenario in scenarios {
+            let steps = scenario["steps"].as_array().unwrap().clone();
+            let started = tokio::time::Instant::now();
+            let mut body = respond("/x", timing, |events| play(steps, events)).into_body();
+            let mut frames = Vec::new();
+            while let Some(frame) = body.frame().await {
+                let bytes = frame.unwrap().into_data().unwrap();
+                let at = started.elapsed().as_secs_f64();
+                frames.push(json!([at, String::from_utf8(bytes.to_vec()).unwrap()]));
+            }
+            let want = scenario["frames"].as_array().unwrap();
+            assert_eq!(frames.len(), want.len(), "{}：{frames:?}", scenario["name"]);
+            for (got, want) in frames.iter().zip(want) {
+                assert_eq!(got[1], want[1], "{}", scenario["name"]);
+                // tokio 的定时精度是 1 毫秒，逐次向上取整。
+                let drift = got[0].as_f64().unwrap() - want[0].as_f64().unwrap();
+                assert!(
+                    drift.abs() < 0.01,
+                    "{}：{} 与 {}",
+                    scenario["name"],
+                    got[0],
+                    want[0]
+                );
+            }
+        }
+    }
+
+    /// 响应体拥有搜索：断开即取消，不留后台任务。
+    #[tokio::test(start_paused = true)]
+    async fn dropping_the_body_drops_the_search() {
+        struct Guard(std::sync::Arc<std::sync::atomic::AtomicBool>);
+        impl Drop for Guard {
+            fn drop(&mut self) {
+                self.0.store(true, std::sync::atomic::Ordering::SeqCst);
+            }
+        }
+        let dropped = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let guard = Guard(std::sync::Arc::clone(&dropped));
+        let mut body = respond("/x", StreamTiming::default(), |events| async move {
+            let _guard = guard;
+            events
+                .send(object(json!({"type": "progress"})))
+                .map_err(|_| SearchError::Sites(String::new()))?;
+            std::future::pending().await
+        })
+        .into_body();
+        let frame = body.frame().await.unwrap().unwrap().into_data().unwrap();
+        assert_eq!(&frame[..], b"data: {\"type\": \"progress\"}\n\n");
+        assert!(!dropped.load(std::sync::atomic::Ordering::SeqCst));
+        drop(body);
+        assert!(dropped.load(std::sync::atomic::Ordering::SeqCst));
+    }
 }
