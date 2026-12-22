@@ -631,7 +631,9 @@ impl AppState {
         service: &Arc<AuthService>,
     ) -> Result<mp_library::MediaServerRuntime, ApiError> {
         self.mediaserver
-            .get_or_try_init(|| mediaserver::assemble(service))
+            .get_or_try_init(|| async {
+                mediaserver::assemble(service).await.map_err(ApiError::from)
+            })
             .await
             .cloned()
     }

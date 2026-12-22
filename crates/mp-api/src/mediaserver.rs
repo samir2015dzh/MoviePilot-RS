@@ -21,8 +21,8 @@ use crate::routes::transfer::{Naming, directory_helper};
 /// # Errors
 ///
 /// 读取系统配置失败。
-pub async fn assemble(service: &Arc<AuthService>) -> Result<MediaServerRuntime, ApiError> {
-    let configs = system_config(service, "MediaServers").await?;
+pub async fn assemble(service: &Arc<AuthService>) -> Result<MediaServerRuntime, sqlx::Error> {
+    let configs = crate::store::system_config(service.pool(), "MediaServers").await?;
     let settings = Arc::clone(service.settings_handle());
     let superuser = Arc::new(move || {
         let settings = settings.read().unwrap_or_else(PoisonError::into_inner);
