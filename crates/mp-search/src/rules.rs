@@ -6,7 +6,8 @@ use mp_classify::model::Policy;
 use mp_classify::reference::classification_media_type;
 use mp_download::submission::TorrentInfo;
 use mp_filter::{
-    FilterGroup, MediaSnapshot, RuleMatcher, RuleSpec, TorrentSnapshot, build_rule_matcher,
+    FilterGroup, MediaSnapshot, RuleMatcher, RuleSpec, RuleStringValidationError, TorrentSnapshot,
+    build_rule_matcher, describe_rule_string_error,
 };
 use mp_media::text::{py_str, py_strip, truthy};
 use mp_meta::ParseOptions;
@@ -23,6 +24,21 @@ struct GroupDef {
     rule_string: String,
     media_type: String,
     category: String,
+    /// 保存的媒体类型原值，区分未设置与空文本
+    raw_media_type: Option<String>,
+}
+
+/// 所选规则组在本次搜索中的适用情况。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RuleGroupStatus {
+    /// 规则组名称
+    pub name: String,
+    /// 没有使用的原因；适用时为 `None`
+    pub reason: Option<&'static str>,
+    /// 限定的媒体类型
+    pub media_type: Option<String>,
+    /// 限定的分类
+    pub categories: Vec<String>,
 }
 
 /// 一轮过滤使用的规则配置快照。
@@ -160,6 +176,10 @@ impl RuleSet {
                     rule_string: field(group, "rule_string"),
                     media_type: field(group, "media_type"),
                     category: field(group, "category"),
+                    raw_media_type: group
+                        .get("media_type")
+                        .and_then(Value::as_str)
+                        .map(str::to_owned),
                 })
                 .collect(),
             matcher: build_rule_matcher(&custom_rules(rules)),
@@ -198,6 +218,54 @@ impl RuleSet {
                 })
         });
         selected
+    }
+
+    /// 按选择顺序说明各规则组是否适用（Python `explain_rule_groups`）。
+    #[must_use]
+    pub fn explain(&self, names: &[String], media: Option<&MediaInfo>) -> Vec<RuleGroupStatus> {
+        let effective = self.select(names, media);
+        let mut out: Vec<RuleGroupStatus> = Vec::new();
+        for name in names {
+            if out.iter().any(|status| status.name == *name) {
+                continue;
+            }
+            let group = self.groups.iter().rfind(|group| group.name == *name);
+            let reason = match group {
+                None => Some("rule_group_missing"),
+                Some(_) if effective.iter().all(|group| group.name != *name) => {
+                    Some("rule_group_not_applicable")
+                }
+                Some(_) => None,
+            };
+            out.push(RuleGroupStatus {
+                name: name.clone(),
+                reason,
+                media_type: group.and_then(|group| group.raw_media_type.clone()),
+                categories: group
+                    .map(|group| group.category.clone())
+                    .filter(|category| !category.is_empty())
+                    .into_iter()
+                    .collect(),
+            });
+        }
+        out
+    }
+
+    /// 检查适用规则组的规则内容，返回规则组名称与配置错误（Python `diagnose_rule_groups`）。
+    #[must_use]
+    pub fn diagnose(
+        &self,
+        names: &[String],
+        media: Option<&MediaInfo>,
+    ) -> Vec<(String, RuleStringValidationError)> {
+        let ids = self.matcher.rule_ids();
+        self.select(names, media)
+            .into_iter()
+            .filter_map(|group| {
+                let error = describe_rule_string_error(&group.rule_string, &ids)?;
+                Some((group.name.clone(), error))
+            })
+            .collect()
     }
 
     /// 按规则组依次筛选种子，返回保留的下标与优先级；没有适用的规则组时为 `None`，表示原样保留。

@@ -29,6 +29,9 @@ use crate::media_info::MediaInfo;
 use crate::share::{ShareClient, ShareParams};
 use crate::tmdb::{RecognizeArgs, TmdbRecognizer};
 
+/// 识别模块的方法名，用于失败记录。
+const RECOGNIZE: &str = "async_recognize_media";
+
 /// 识别链风格。
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum ChainFlavor {
@@ -40,12 +43,14 @@ pub enum ChainFlavor {
 }
 
 /// 识别链的运行配置。
-#[derive(Debug, Clone, Copy, Default)]
+#[derive(Debug, Clone, Default)]
 pub struct ChainSettings {
     /// `MEDIA_RECOGNIZE_SHARE`
     pub media_recognize_share: bool,
     /// `RECOGNIZE_PLUGIN_FIRST`
     pub recognize_plugin_first: bool,
+    /// `SEARCH_SOURCE`：提供附加信息的来源，逗号分隔，空表示全部启用
+    pub search_source: String,
 }
 
 impl ChainSettings {
@@ -55,6 +60,7 @@ impl ChainSettings {
         Self {
             media_recognize_share: settings.media_recognize_share,
             recognize_plugin_first: settings.recognize_plugin_first,
+            search_source: settings.search_source.clone(),
         }
     }
 }
@@ -181,7 +187,7 @@ impl RecognitionChain {
     }
 
     /// 交给分类收口（`_async_finalize_recognition_result`）。
-    async fn finalize(&self, media: Option<MediaInfo>) -> Option<MediaInfo> {
+    pub(crate) async fn finalize(&self, media: Option<MediaInfo>) -> Option<MediaInfo> {
         match (media, &self.finalizer) {
             (Some(media), Some(finalizer)) => Some(finalizer.finalize(media).await),
             (media, _) => media,
@@ -211,6 +217,11 @@ impl RecognitionChain {
     #[must_use]
     pub fn share(&self) -> &Arc<ShareClient> {
         &self.share
+    }
+
+    /// 提供附加信息的来源配置。
+    pub(crate) fn search_source(&self) -> &str {
+        &self.settings.search_source
     }
 
     /// 识别选项（自定义识别词、发布组等）。
@@ -400,7 +411,9 @@ impl RecognitionChain {
             match tmdb.recognize_media(meta.as_deref_mut(), args).await {
                 Ok(Some(media)) => return Some(media),
                 Ok(None) => {}
-                Err(error) => self.module_failure("TheMovieDbModule", error),
+                Err(error) => {
+                    self.module_failure("TheMovieDbModule", RECOGNIZE, error);
+                },
             }
         }
         if let Some(douban) = &self.douban {
@@ -410,16 +423,23 @@ impl RecognitionChain {
             {
                 Ok(Some(media)) => return Some(media),
                 Ok(None) => {}
-                Err(error) => self.module_failure("DoubanModule", error),
+                Err(error) => {
+                    self.module_failure("DoubanModule", RECOGNIZE, error);
+                },
             }
         }
         None
     }
 
-    fn module_failure(&self, module: &'static str, error: ModuleError) {
+    pub(crate) fn module_failure(
+        &self,
+        module: &'static str,
+        method: &'static str,
+        error: ModuleError,
+    ) {
         self.hooks.module_error(&ModuleFailure {
             module,
-            method: "async_recognize_media",
+            method,
             error,
         });
     }

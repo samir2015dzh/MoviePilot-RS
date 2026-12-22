@@ -1,7 +1,7 @@
 //! 接口响应模型投影（Python `app/schemas` 中 pydantic 模型对领域字典的校验与 `model_dump`）。
 //!
-//! 只覆盖本工单接口返回的模型：`FileItem`、`MetaInfo`、`MediaInfo`（含 `MediaCredit`、`MediaReleaseDate`、
-//! `MediaEpisode` 等嵌套模型）、`TransferJob`/`TransferJobTask`、手动整理的预览项与提交回执。字段顺序与模型
+//! 只覆盖已移植接口返回的模型：`FileItem`、`MetaInfo`、`MediaInfo`（含 `MediaCredit`、`MediaReleaseDate`、
+//! `MediaEpisode` 等嵌套模型）、`TorrentInfo`、搜索与下载用的 `Context`、`TransferJob`/`TransferJobTask`、手动整理的预览项与提交回执。字段顺序与模型
 //! 声明一致，缺省值与模型默认值一致；数值按 pydantic 宽松模式转换（整数字段接受整数值浮点与数字字符串，
 //! 浮点字段接受整数），无法转换的值原样保留。
 
@@ -42,6 +42,7 @@ enum Default {
     Dict,
     Root,
     Local,
+    Unknown,
 }
 
 impl Default {
@@ -56,6 +57,7 @@ impl Default {
             Self::Dict => json!({}),
             Self::Root => json!("/"),
             Self::Local => json!("local"),
+            Self::Unknown => json!("unknown"),
         }
     }
 }
@@ -234,6 +236,54 @@ const META_FIELDS: &[Field] = &[
     ("episode_group", Kind::Any, Default::Null),
     ("media_source", Kind::Any, Default::Null),
     ("media_id", Kind::Any, Default::Null),
+];
+
+/// `app.schemas.context.TorrentInfo` 的字段。
+const TORRENT_FIELDS: &[Field] = &[
+    ("site", Kind::Int, Default::Null),
+    ("site_name", Kind::Any, Default::Null),
+    ("site_cookie", Kind::Any, Default::Null),
+    ("site_ua", Kind::Any, Default::Null),
+    ("site_proxy", Kind::Bool, Default::False),
+    ("site_order", Kind::Int, Default::Zero),
+    ("site_downloader", Kind::Any, Default::Null),
+    ("title", Kind::Any, Default::Null),
+    ("description", Kind::Any, Default::Null),
+    ("media_source", Kind::Any, Default::Null),
+    ("media_id", Kind::Any, Default::Null),
+    ("enclosure", Kind::Any, Default::Null),
+    ("page_url", Kind::Any, Default::Null),
+    ("size", Kind::Float, Default::ZeroFloat),
+    ("seeders", Kind::Int, Default::Zero),
+    ("peers", Kind::Int, Default::Zero),
+    ("grabs", Kind::Int, Default::Zero),
+    ("pubdate", Kind::Any, Default::Null),
+    ("date_elapsed", Kind::Any, Default::Null),
+    ("freedate", Kind::Any, Default::Null),
+    ("uploadvolumefactor", Kind::Float, Default::Null),
+    ("downloadvolumefactor", Kind::Float, Default::Null),
+    ("hit_and_run", Kind::Bool, Default::False),
+    ("labels", Kind::Any, Default::List),
+    ("pri_order", Kind::Int, Default::Zero),
+    ("category", Kind::Any, Default::Null),
+    ("volume_factor", Kind::Any, Default::Null),
+    ("freedate_diff", Kind::Any, Default::Null),
+];
+
+/// `app.schemas.context.Context` 的字段；三个嵌套模型另行投影。
+const CONTEXT_FIELDS: &[Field] = &[
+    ("meta_info", Kind::Any, Default::Null),
+    ("media_info", Kind::Any, Default::Null),
+    ("torrent_info", Kind::Any, Default::Null),
+    ("resource_source", Kind::Any, Default::Unknown),
+    ("match_source", Kind::Any, Default::Unknown),
+    ("candidate_recognized", Kind::Bool, Default::False),
+    ("media_info_is_target", Kind::Bool, Default::False),
+    ("match_status", Kind::Any, Default::Null),
+    ("match_reason", Kind::Any, Default::Null),
+    ("confirmed_full_coverage", Kind::Bool, Default::False),
+    ("subscription_download", Kind::Any, Default::Null),
+    ("origin_media", Kind::Any, Default::Null),
 ];
 
 /// `FileItem` 的字段（`source_item` 已是完整转储，只补齐被排除的字段）。
@@ -446,6 +496,24 @@ pub fn media_model(data: &Map<String, Value>) -> Map<String, Value> {
 #[must_use]
 pub fn meta_model(meta: &MetaInfo) -> Map<String, Value> {
     model(&mp_transfer::snapshot::meta_to_dict(meta), META_FIELDS)
+}
+
+/// `Context.model_validate(context.to_dict())` 的 `model_dump()`。
+#[must_use]
+pub fn context_model(data: &Map<String, Value>) -> Map<String, Value> {
+    let mut out = model(data, CONTEXT_FIELDS);
+    for (name, value) in &mut out {
+        if let Value::Object(fields) = value {
+            let fields = match name.as_str() {
+                "meta_info" => model(fields, META_FIELDS),
+                "media_info" => media_model(fields),
+                "torrent_info" => model(fields, TORRENT_FIELDS),
+                _ => continue,
+            };
+            *value = Value::Object(fields);
+        }
+    }
+    out
 }
 
 /// `MediaInfo.clear()` 后的 `to_dict()`。

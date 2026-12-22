@@ -98,7 +98,7 @@ pub struct SourceQuery {
 }
 
 /// 固定本轮站点与关键词的搜索来源。来源键为 `站点键:搜索词`。
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct SearchSources {
     chain: SearchChain,
     media: MediaInfo,

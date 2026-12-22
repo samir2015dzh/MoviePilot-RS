@@ -61,6 +61,7 @@
 //! | `POST /download/`、`POST /download/add` | 用户 | 手动添加下载（#56，见 [`routes::download_submit`]），经 [`AppState::download_submitter`] 的 `mp-download` 单个下载提交链 |
 //! | `GET /transfer/ai-queue`、`POST /transfer/ai-queue/{history_id}/{claim,resolve}` | 管理 | 整理失败 AI 队列（#48，见 [`routes::transfer_ai_queue`]），经 `mp-transfer-followup` |
 //! | `/mediaserver/` 下 8 个接口 | 令牌 | 媒体服务器的媒体库、最新入库、继续观看、单集编号与媒体存在性（#76，见 [`routes::mediaserver`]），经 [`AppState::mediaserver`] 与 [`AppState::existence`] 的 `mp-library` |
+//! | `/search/` 下 6 个接口 | 令牌 / 资源令牌（`*/stream`，SSE） | 按标题、按媒体身份的站点资源搜索与上次搜索（#74，见 [`routes::search`]），经 [`AppState::search_service`] 的 `mp-search` |
 //! | `/torrent/cache*` 5 个接口 | 超管 | 种子缓存的查看、删除、清理、刷新与重新识别（#69，见 [`routes::torrent`]），经 [`AppState::torrents_chain`] 的 `mp-rss` |
 //! | `/cookiecloud/` 5 个操作（不带 `{API_V1_STR}` 前缀） | 本地服务已启用 | 浏览器扩展用的 `CookieCloud` 兼容服务（#66，见 [`routes::servcookie`]），响应不包装 |
 //! | `/subscribe/` 下 13 个接口 | 用户 / API 令牌（`/subscribe/list`） | 订阅与订阅历史的查询、修改、状态、重置与删除（#72，见 [`routes::subscribe`]），经 `mp-subscribe` |
@@ -137,6 +138,8 @@ pub mod recognize;
 pub mod registry;
 pub mod response;
 pub mod routes;
+pub mod search;
+mod search_stream;
 mod site_notifier;
 pub mod store;
 pub mod subscriptions;
@@ -249,6 +252,8 @@ pub struct AppState {
     rss: mp_rss::RssRuntime,
     /// 订阅接口的时钟、身份投影与执行状态
     subscriptions: Arc<OnceLock<subscriptions::SubscriptionRuntime>>,
+    /// 资源搜索的可替换依赖与跨请求状态
+    search: Arc<OnceLock<search::SearchRuntime>>,
     api_prefix: Arc<str>,
     proxies: Arc<proxy::TrustedHosts>,
 }
@@ -283,6 +288,7 @@ impl AppState {
             site_login: PortSlot::empty(),
             rss: mp_rss::RssRuntime::default(),
             subscriptions: Arc::new(OnceLock::new()),
+            search: Arc::new(OnceLock::new()),
             api_prefix: Arc::from(api_prefix.trim_end_matches('/')),
             proxies: Arc::new(proxy::TrustedHosts::from_env()),
         }
