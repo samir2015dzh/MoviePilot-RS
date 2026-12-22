@@ -157,7 +157,7 @@ impl Studio {
     }
 
     async fn boot(&self) -> App {
-        let app = self.world.boot(start()).await;
+        let app = self.world.boot_without_catalog(start()).await;
         let settings = Arc::new(app.state.auth().unwrap().settings().clone());
         let chain = RecognitionChain::from_settings(
             &settings,

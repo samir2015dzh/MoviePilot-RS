@@ -316,8 +316,15 @@ impl World {
         .unwrap();
     }
 
-    /// 启动一个进程的全部服务，时钟从 `at` 开始。
+    /// 启动一个进程的全部服务，时钟从 `at` 开始；媒体资料由 [`Library`] 提供。
     async fn boot(&self, at: Timestamp) -> App {
+        let app = self.boot_without_catalog(at).await;
+        app.state.set_media_catalog(Arc::new(Library));
+        app
+    }
+
+    /// 同 [`Self::boot`]，媒体查询服务由调用方设置（只能设置一次）。
+    async fn boot_without_catalog(&self, at: Timestamp) -> App {
         App::start(self.db.options(), &self.root, &self.stand, at).await
     }
 }
@@ -386,7 +393,6 @@ impl App {
         let state = AppState::new(Arc::new(Health::default()), "/api/v1");
         state.set_auth(Arc::clone(&auth));
         state.set_recognizer(Arc::new(Library));
-        state.set_media_catalog(Arc::new(Library));
         let sites = FakeSites::default();
         let site = indexer(stand);
         let domain = mp_site::domain::site_domain(site["domain"].as_str()).unwrap();
