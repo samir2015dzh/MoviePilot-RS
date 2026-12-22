@@ -1,0 +1,3958 @@
+{
+ "meta": {
+  "generator": "scripts/export_system_ops_contract.py",
+  "git": {
+   "dirty": false,
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e"
+  },
+  "hostname": "contract-host",
+  "normalization": {
+   "restarts": "重启端口替身自上次 control 起被调用的次数",
+   "segments": "实时流每次轮询产生的全部文本，第一段为连接建立时，其后与 actions 一一对应"
+  },
+  "packages": {
+   "fastapi": "0.141.1",
+   "pydantic": "2.13.4",
+   "sqlalchemy": "2.0.52"
+  },
+  "python": "3.14.11",
+  "scenarios": 14,
+  "steps": 201
+ },
+ "principals": {
+  "admin": {
+   "id": 1,
+   "is_superuser": true,
+   "name": "admin",
+   "permissions": {}
+  },
+  "other": {
+   "id": 3,
+   "is_superuser": false,
+   "name": "other",
+   "permissions": {}
+  },
+  "user": {
+   "id": 2,
+   "is_superuser": false,
+   "name": "user",
+   "permissions": {}
+  }
+ },
+ "scenarios": [
+  {
+   "name": "倒序全文",
+   "steps": [
+    {
+     "content": "一\n二\r\n三\r四\n\n五",
+     "file": "write",
+     "mtime": 1796889600,
+     "path": "moviepilot.log"
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "length": "-1"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "text/plain; charset=utf-8"
+      },
+      "status": 200,
+      "text": "五\n\n四\n三\n二\n一"
+     }
+    },
+    {
+     "content": "",
+     "file": "write",
+     "mtime": 1796889600,
+     "path": "moviepilot.log"
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "length": "-1"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "text/plain; charset=utf-8"
+      },
+      "status": 200,
+      "text": ""
+     }
+    },
+    {
+     "content": "\n",
+     "file": "write",
+     "mtime": 1796889600,
+     "path": "moviepilot.log"
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "length": "-1",
+       "logfile": "moviepilot.log"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "text/plain; charset=utf-8"
+      },
+      "status": 200,
+      "text": "\n"
+     }
+    },
+    {
+     "content": "甲\n乙\n",
+     "file": "write",
+     "mtime": 1796889600,
+     "path": "plugins/demo.log"
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "length": "-1",
+       "logfile": "plugins/demo.log"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "text/plain; charset=utf-8"
+      },
+      "status": 200,
+      "text": "\n乙\n甲"
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "length": "-1",
+       "logfile": ""
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "text/plain; charset=utf-8"
+      },
+      "status": 200,
+      "text": "\n"
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "length": "-1",
+       "logfile": "./plugins//demo.log"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "text/plain; charset=utf-8"
+      },
+      "status": 200,
+      "text": "\n乙\n甲"
+     }
+    }
+   ]
+  },
+  {
+   "name": "没有日志",
+   "steps": [
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "length": "-1"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "Not Found",
+       "success": false
+      },
+      "status": 404
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "length": "5"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "Not Found",
+       "success": false
+      },
+      "status": 404
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "length": "-1",
+       "logfile": "subscriptions/1.log"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "Not Found",
+       "success": false
+      },
+      "status": 404
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "日志文件不存在：moviepilot.log",
+       "success": false
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging/download/moviepilot",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "Not Found",
+       "success": false
+      },
+      "status": 404
+     }
+    }
+   ]
+  },
+  {
+   "name": "文件名限制",
+   "steps": [
+    {
+     "content": "【INFO】2026-12-10 08:00:00,000 示例.py - 第 0 行\n【INFO】2026-12-10 08:00:00,000 示例.py - 第 1 行\n【INFO】2026-12-10 08:00:00,000 示例.py - 第 2 行\n",
+     "file": "write",
+     "mtime": 1796889600,
+     "path": "moviepilot.log"
+    },
+    {
+     "content": "旧\n",
+     "file": "write",
+     "mtime": 1796889600,
+     "path": "moviepilot.log.1"
+    },
+    {
+     "content": "文本\n",
+     "file": "write",
+     "mtime": 1796889600,
+     "path": "note.txt"
+    },
+    {
+     "content": "【INFO】插件\n",
+     "file": "write",
+     "mtime": 1796889600,
+     "path": "plugins/demo.log"
+    },
+    {
+     "content": "【INFO】大写后缀\n",
+     "file": "write",
+     "mtime": 1796889600,
+     "path": "plugins/Upper.LOG"
+    },
+    {
+     "content": "目录外\n",
+     "file": "write",
+     "mtime": 1796889600,
+     "path": "../secret.log"
+    },
+    {
+     "file": "symlink",
+     "path": "out.log",
+     "target": "../secret.log"
+    },
+    {
+     "file": "symlink",
+     "path": "linked",
+     "target": ".."
+    },
+    {
+     "file": "symlink",
+     "path": "inside.log",
+     "target": "moviepilot.log"
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "length": "-1",
+       "logfile": "../secret.log"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "Not Found",
+       "success": false
+      },
+      "status": 404
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "length": "-1",
+       "logfile": "plugins/../../secret.log"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "Not Found",
+       "success": false
+      },
+      "status": 404
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "length": "-1",
+       "logfile": "..\\secret.log"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "Not Found",
+       "success": false
+      },
+      "status": 404
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "length": "-1",
+       "logfile": "/etc/passwd"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "Not Found",
+       "success": false
+      },
+      "status": 404
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "length": "-1",
+       "logfile": "/etc/hostname.log"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "Not Found",
+       "success": false
+      },
+      "status": 404
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "length": "-1",
+       "logfile": "%2e%2e/secret.log"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "Not Found",
+       "success": false
+      },
+      "status": 404
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "length": "-1",
+       "logfile": "..%2Fsecret.log"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "Not Found",
+       "success": false
+      },
+      "status": 404
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "length": "-1",
+       "logfile": "....//secret.log"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "Not Found",
+       "success": false
+      },
+      "status": 404
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "length": "-1",
+       "logfile": "plugins"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "Not Found",
+       "success": false
+      },
+      "status": 404
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "length": "-1",
+       "logfile": "plugins/"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "Not Found",
+       "success": false
+      },
+      "status": 404
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "length": "-1",
+       "logfile": "."
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "Not Found",
+       "success": false
+      },
+      "status": 404
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "length": "-1",
+       "logfile": ".."
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "Not Found",
+       "success": false
+      },
+      "status": 404
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "length": "-1",
+       "logfile": "moviepilot"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "Not Found",
+       "success": false
+      },
+      "status": 404
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "length": "-1",
+       "logfile": "moviepilot.log.1"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "Not Found",
+       "success": false
+      },
+      "status": 404
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "length": "-1",
+       "logfile": "note.txt"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "Not Found",
+       "success": false
+      },
+      "status": 404
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "length": "-1",
+       "logfile": ".log"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "Not Found",
+       "success": false
+      },
+      "status": 404
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "length": "-1",
+       "logfile": "out.log"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "Not Found",
+       "success": false
+      },
+      "status": 404
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "length": "-1",
+       "logfile": "linked/secret.log"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "Not Found",
+       "success": false
+      },
+      "status": 404
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "length": "-1",
+       "logfile": "missing.log"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "Not Found",
+       "success": false
+      },
+      "status": 404
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "length": "-1",
+       "logfile": "plugins/missing.log"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "Not Found",
+       "success": false
+      },
+      "status": 404
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "length": "-1",
+       "logfile": "moviepilot.log/x.log"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "Not Found",
+       "success": false
+      },
+      "status": 404
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "length": "-1",
+       "logfile": "~/secret.log"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "Not Found",
+       "success": false
+      },
+      "status": 404
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "length": "-1",
+       "logfile": "长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长.log"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "Not Found",
+       "success": false
+      },
+      "status": 404
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "length": "5",
+       "logfile": "../secret.log"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "Not Found",
+       "success": false
+      },
+      "status": 404
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "length": "5",
+       "logfile": "plugins/../../secret.log"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "Not Found",
+       "success": false
+      },
+      "status": 404
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "length": "5",
+       "logfile": "..\\secret.log"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "Not Found",
+       "success": false
+      },
+      "status": 404
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "length": "5",
+       "logfile": "/etc/passwd"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "Not Found",
+       "success": false
+      },
+      "status": 404
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "length": "5",
+       "logfile": "/etc/hostname.log"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "Not Found",
+       "success": false
+      },
+      "status": 404
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "length": "5",
+       "logfile": "%2e%2e/secret.log"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "Not Found",
+       "success": false
+      },
+      "status": 404
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "length": "5",
+       "logfile": "..%2Fsecret.log"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "Not Found",
+       "success": false
+      },
+      "status": 404
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "length": "5",
+       "logfile": "....//secret.log"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "Not Found",
+       "success": false
+      },
+      "status": 404
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "length": "5",
+       "logfile": "plugins"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "Not Found",
+       "success": false
+      },
+      "status": 404
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "logfile": "../secret.log"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "日志文件不存在：../secret.log",
+       "success": false
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "logfile": "plugins/../../secret.log"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "日志文件不存在：plugins/../../secret.log",
+       "success": false
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "logfile": "..\\secret.log"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "日志文件不存在：..\\secret.log",
+       "success": false
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "logfile": "/etc/passwd"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "请提供相对于日志目录的日志文件名，例如 moviepilot.log 或 plugins/插件名.log",
+       "success": false
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "logfile": "/etc/hostname.log"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "请提供相对于日志目录的日志文件名，例如 moviepilot.log 或 plugins/插件名.log",
+       "success": false
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "logfile": "%2e%2e/secret.log"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "日志文件不存在：%2e%2e/secret.log",
+       "success": false
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "logfile": "..%2Fsecret.log"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "日志文件不存在：..%2Fsecret.log",
+       "success": false
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "logfile": "....//secret.log"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "日志文件不存在：....//secret.log",
+       "success": false
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "logfile": "plugins"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "日志文件不存在：plugins",
+       "success": false
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "logfile": "plugins/"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "日志文件不存在：plugins/",
+       "success": false
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "logfile": "."
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "日志文件不存在：.",
+       "success": false
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "logfile": ".."
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "日志文件不存在：..",
+       "success": false
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "logfile": "moviepilot"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "日志文件不存在：moviepilot",
+       "success": false
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "logfile": "moviepilot.log.1"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "日志文件不存在：moviepilot.log.1",
+       "success": false
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "logfile": "note.txt"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "日志文件不存在：note.txt",
+       "success": false
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "logfile": ".log"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "日志文件不存在：.log",
+       "success": false
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "logfile": "out.log"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "日志文件不存在：out.log",
+       "success": false
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "logfile": "linked/secret.log"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "日志文件不存在：linked/secret.log",
+       "success": false
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "logfile": "missing.log"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "日志文件不存在：missing.log",
+       "success": false
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "logfile": "plugins/missing.log"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "日志文件不存在：plugins/missing.log",
+       "success": false
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "logfile": "moviepilot.log/x.log"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "日志文件不存在：moviepilot.log/x.log",
+       "success": false
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "logfile": "~/secret.log"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "日志文件不存在：~/secret.log",
+       "success": false
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "logfile": "长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长.log"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "日志文件不存在：长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长.log",
+       "success": false
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "logfile": ""
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "日志文件名不能为空",
+       "success": false
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "logfile": "  "
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "日志文件名不能为空",
+       "success": false
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "logfile": " moviepilot.log "
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": {
+        "content": "【INFO】2026-12-10 08:00:00,000 示例.py - 第 0 行\n【INFO】2026-12-10 08:00:00,000 示例.py - 第 1 行\n【INFO】2026-12-10 08:00:00,000 示例.py - 第 2 行",
+        "keyword": null,
+        "levels": [],
+        "logfile": "moviepilot.log",
+        "matched_records": 3,
+        "result_truncated": false,
+        "returned_records": 3,
+        "scan_truncated": false,
+        "scanned_bytes": 168,
+        "tail": 200
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "logfile": "plugins\\demo.log"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": {
+        "content": "【INFO】插件",
+        "keyword": null,
+        "levels": [],
+        "logfile": "plugins/demo.log",
+        "matched_records": 1,
+        "result_truncated": false,
+        "returned_records": 1,
+        "scan_truncated": false,
+        "scanned_bytes": 17,
+        "tail": 200
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "logfile": "\\etc\\a.log"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "请提供相对于日志目录的日志文件名，例如 moviepilot.log 或 plugins/插件名.log",
+       "success": false
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "logfile": "plugins/Upper.LOG"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": {
+        "content": "【INFO】大写后缀",
+        "keyword": null,
+        "levels": [],
+        "logfile": "plugins/Upper.LOG",
+        "matched_records": 1,
+        "result_truncated": false,
+        "returned_records": 1,
+        "scan_truncated": false,
+        "scanned_bytes": 23,
+        "tail": 200
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "length": "-1",
+       "logfile": "plugins/Upper.LOG"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "text/plain; charset=utf-8"
+      },
+      "status": 200,
+      "text": "\n【INFO】大写后缀"
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "length": "-1",
+       "logfile": "inside.log"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "text/plain; charset=utf-8"
+      },
+      "status": 200,
+      "text": "\n【INFO】2026-12-10 08:00:00,000 示例.py - 第 2 行\n【INFO】2026-12-10 08:00:00,000 示例.py - 第 1 行\n【INFO】2026-12-10 08:00:00,000 示例.py - 第 0 行"
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "logfile": "inside.log"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": {
+        "content": "【INFO】2026-12-10 08:00:00,000 示例.py - 第 0 行\n【INFO】2026-12-10 08:00:00,000 示例.py - 第 1 行\n【INFO】2026-12-10 08:00:00,000 示例.py - 第 2 行",
+        "keyword": null,
+        "levels": [],
+        "logfile": "inside.log",
+        "matched_records": 3,
+        "result_truncated": false,
+        "returned_records": 3,
+        "scan_truncated": false,
+        "scanned_bytes": 168,
+        "tail": 200
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "length": "-1",
+       "logfile": "plugins/../moviepilot.log"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "text/plain; charset=utf-8"
+      },
+      "status": 200,
+      "text": "\n【INFO】2026-12-10 08:00:00,000 示例.py - 第 2 行\n【INFO】2026-12-10 08:00:00,000 示例.py - 第 1 行\n【INFO】2026-12-10 08:00:00,000 示例.py - 第 0 行"
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "logfile": "plugins/../moviepilot.log"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": {
+        "content": "【INFO】2026-12-10 08:00:00,000 示例.py - 第 0 行\n【INFO】2026-12-10 08:00:00,000 示例.py - 第 1 行\n【INFO】2026-12-10 08:00:00,000 示例.py - 第 2 行",
+        "keyword": null,
+        "levels": [],
+        "logfile": "plugins/../moviepilot.log",
+        "matched_records": 3,
+        "result_truncated": false,
+        "returned_records": 3,
+        "scan_truncated": false,
+        "scanned_bytes": 168,
+        "tail": 200
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    }
+   ]
+  },
+  {
+   "name": "权限与参数",
+   "steps": [
+    {
+     "content": "【INFO】2026-12-10 08:00:00,000 示例.py - 第 0 行\n【INFO】2026-12-10 08:00:00,000 示例.py - 第 1 行\n【INFO】2026-12-10 08:00:00,000 示例.py - 第 2 行\n",
+     "file": "write",
+     "mtime": 1796889600,
+     "path": "moviepilot.log"
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "length": "-1"
+      },
+      "user": "user"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "用户权限不足",
+       "success": false
+      },
+      "status": 403
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "user": "user"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "用户权限不足",
+       "success": false
+      },
+      "status": 403
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "length": "x"
+      },
+      "user": "user"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "用户权限不足",
+       "success": false
+      },
+      "status": 403
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "length": "x"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": [
+        {
+         "error_type": "int_parsing",
+         "location": [
+          "query",
+          "length"
+         ],
+         "message": "Input should be a valid integer, unable to parse string as an integer"
+        }
+       ],
+       "message": "请求参数不正确",
+       "success": false
+      },
+      "status": 422
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging/download/moviepilot",
+      "user": "user"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "用户权限不足",
+       "success": false
+      },
+      "status": 403
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "user": "user"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "用户权限不足",
+       "success": false
+      },
+      "status": 403
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "tail": "0"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": [
+        {
+         "error_type": "greater_than_equal",
+         "location": [
+          "query",
+          "tail"
+         ],
+         "message": "Input should be greater than or equal to 1"
+        }
+       ],
+       "message": "请求参数不正确",
+       "success": false
+      },
+      "status": 422
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "tail": "1001"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": [
+        {
+         "error_type": "less_than_equal",
+         "location": [
+          "query",
+          "tail"
+         ],
+         "message": "Input should be less than or equal to 1000"
+        }
+       ],
+       "message": "请求参数不正确",
+       "success": false
+      },
+      "status": 422
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "tail": "x"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": [
+        {
+         "error_type": "int_parsing",
+         "location": [
+          "query",
+          "tail"
+         ],
+         "message": "Input should be a valid integer, unable to parse string as an integer"
+        }
+       ],
+       "message": "请求参数不正确",
+       "success": false
+      },
+      "status": 422
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "logfile": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": [
+        {
+         "error_type": "string_too_long",
+         "location": [
+          "query",
+          "logfile"
+         ],
+         "message": "String should have at most 255 characters"
+        }
+       ],
+       "message": "请求参数不正确",
+       "success": false
+      },
+      "status": 422
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "level": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": [
+        {
+         "error_type": "string_too_long",
+         "location": [
+          "query",
+          "level"
+         ],
+         "message": "String should have at most 64 characters"
+        }
+       ],
+       "message": "请求参数不正确",
+       "success": false
+      },
+      "status": 422
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "keyword": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": [
+        {
+         "error_type": "string_too_long",
+         "location": [
+          "query",
+          "keyword"
+         ],
+         "message": "String should have at most 200 characters"
+        }
+       ],
+       "message": "请求参数不正确",
+       "success": false
+      },
+      "status": 422
+     }
+    },
+    {
+     "request": {
+      "path": "/system/restart",
+      "user": "user"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "用户权限不足",
+       "success": false
+      },
+      "status": 403
+     },
+     "restarts": 0
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "logfile": "../secret.log"
+      },
+      "user": "user"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "用户权限不足",
+       "success": false
+      },
+      "status": 403
+     }
+    }
+   ]
+  },
+  {
+   "name": "归档",
+   "steps": [
+    {
+     "content": "当前\n",
+     "file": "write",
+     "mtime": 1796889600,
+     "path": "moviepilot.log"
+    },
+    {
+     "content": "一\n",
+     "file": "write",
+     "mtime": 1796800000,
+     "path": "moviepilot.log.1"
+    },
+    {
+     "content": "二\n",
+     "file": "write",
+     "mtime": 1796850000,
+     "path": "moviepilot.log.2"
+    },
+    {
+     "content": "别的\n",
+     "file": "write",
+     "mtime": 1796889600,
+     "path": "moviepilot.logs"
+    },
+    {
+     "content": "同名插件\n",
+     "file": "write",
+     "mtime": 1796889600,
+     "path": "plugins/moviepilot.log"
+    },
+    {
+     "content": "【ERROR】插件\n",
+     "file": "write",
+     "mtime": 1796889600,
+     "path": "plugins/demo.log"
+    },
+    {
+     "content": "备份\n",
+     "file": "write",
+     "mtime": 1796889600,
+     "path": "plugins/demo.log.1"
+    },
+    {
+     "content": "别的插件\n",
+     "file": "write",
+     "mtime": 1796889600,
+     "path": "plugins/demo2.log"
+    },
+    {
+     "content": "只有备份\n",
+     "file": "write",
+     "mtime": 1796889600,
+     "path": "plugins/only.log.1"
+    },
+    {
+     "request": {
+      "path": "/system/logging/download/moviepilot",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "cache-control": "no-store",
+       "content-disposition": "attachment; filename=\"moviepilot-logs-20261210-160000.zip\"",
+       "content-type": "application/zip"
+      },
+      "status": 200,
+      "zip": [
+       [
+        "moviepilot-logs-20261210-160000/moviepilot.log",
+        "当前\n",
+        8
+       ],
+       [
+        "moviepilot-logs-20261210-160000/moviepilot.log.2",
+        "二\n",
+        8
+       ],
+       [
+        "moviepilot-logs-20261210-160000/moviepilot.log.1",
+        "一\n",
+        8
+       ]
+      ]
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging/download/MoviePilot",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "cache-control": "no-store",
+       "content-disposition": "attachment; filename=\"moviepilot-logs-20261210-160000.zip\"",
+       "content-type": "application/zip"
+      },
+      "status": 200,
+      "zip": [
+       [
+        "moviepilot-logs-20261210-160000/moviepilot.log",
+        "当前\n",
+        8
+       ],
+       [
+        "moviepilot-logs-20261210-160000/moviepilot.log.2",
+        "二\n",
+        8
+       ],
+       [
+        "moviepilot-logs-20261210-160000/moviepilot.log.1",
+        "一\n",
+        8
+       ]
+      ]
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging/download/%20moviepilot%20",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "cache-control": "no-store",
+       "content-disposition": "attachment; filename=\"moviepilot-logs-20261210-160000.zip\"",
+       "content-type": "application/zip"
+      },
+      "status": 200,
+      "zip": [
+       [
+        "moviepilot-logs-20261210-160000/moviepilot.log",
+        "当前\n",
+        8
+       ],
+       [
+        "moviepilot-logs-20261210-160000/moviepilot.log.2",
+        "二\n",
+        8
+       ],
+       [
+        "moviepilot-logs-20261210-160000/moviepilot.log.1",
+        "一\n",
+        8
+       ]
+      ]
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging/download/demo",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "cache-control": "no-store",
+       "content-disposition": "attachment; filename=\"demo-logs-20261210-160000.zip\"",
+       "content-type": "application/zip"
+      },
+      "status": 200,
+      "zip": [
+       [
+        "demo-logs-20261210-160000/demo.log",
+        "【ERROR】插件\n",
+        8
+       ],
+       [
+        "demo-logs-20261210-160000/demo.log.1",
+        "备份\n",
+        8
+       ]
+      ]
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging/download/DEMO",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "cache-control": "no-store",
+       "content-disposition": "attachment; filename=\"demo-logs-20261210-160000.zip\"",
+       "content-type": "application/zip"
+      },
+      "status": 200,
+      "zip": [
+       [
+        "demo-logs-20261210-160000/demo.log",
+        "【ERROR】插件\n",
+        8
+       ],
+       [
+        "demo-logs-20261210-160000/demo.log.1",
+        "备份\n",
+        8
+       ]
+      ]
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging/download/only",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "cache-control": "no-store",
+       "content-disposition": "attachment; filename=\"only-logs-20261210-160000.zip\"",
+       "content-type": "application/zip"
+      },
+      "status": 200,
+      "zip": [
+       [
+        "only-logs-20261210-160000/only.log.1",
+        "只有备份\n",
+        8
+       ]
+      ]
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging/download/missing",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "Not Found",
+       "success": false
+      },
+      "status": 404
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging/download/a.b",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "Not Found",
+       "success": false
+      },
+      "status": 404
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging/download/a%2Fb",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "detail": "Not Found"
+      },
+      "status": 404
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging/download/%2E%2E",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "Not Found",
+       "success": false
+      },
+      "status": 404
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging/download/..%2Fmoviepilot",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "detail": "Not Found"
+      },
+      "status": 404
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging/download/插件",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "Not Found",
+       "success": false
+      },
+      "status": 404
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging/download/subscriptions%2F1",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "detail": "Not Found"
+      },
+      "status": 404
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging/download/demo%00",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "Not Found",
+       "success": false
+      },
+      "status": 404
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging/download/plugins",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "Not Found",
+       "success": false
+      },
+      "status": 404
+     }
+    }
+   ]
+  },
+  {
+   "name": "归档最多十个",
+   "steps": [
+    {
+     "content": "1\n",
+     "file": "write",
+     "mtime": 1796889599,
+     "path": "moviepilot.log.1"
+    },
+    {
+     "content": "2\n",
+     "file": "write",
+     "mtime": 1796889598,
+     "path": "moviepilot.log.2"
+    },
+    {
+     "content": "3\n",
+     "file": "write",
+     "mtime": 1796889597,
+     "path": "moviepilot.log.3"
+    },
+    {
+     "content": "4\n",
+     "file": "write",
+     "mtime": 1796889596,
+     "path": "moviepilot.log.4"
+    },
+    {
+     "content": "5\n",
+     "file": "write",
+     "mtime": 1796889595,
+     "path": "moviepilot.log.5"
+    },
+    {
+     "content": "6\n",
+     "file": "write",
+     "mtime": 1796889594,
+     "path": "moviepilot.log.6"
+    },
+    {
+     "content": "7\n",
+     "file": "write",
+     "mtime": 1796889593,
+     "path": "moviepilot.log.7"
+    },
+    {
+     "content": "8\n",
+     "file": "write",
+     "mtime": 1796889592,
+     "path": "moviepilot.log.8"
+    },
+    {
+     "content": "9\n",
+     "file": "write",
+     "mtime": 1796889591,
+     "path": "moviepilot.log.9"
+    },
+    {
+     "content": "10\n",
+     "file": "write",
+     "mtime": 1796889590,
+     "path": "moviepilot.log.10"
+    },
+    {
+     "content": "11\n",
+     "file": "write",
+     "mtime": 1796889589,
+     "path": "moviepilot.log.11"
+    },
+    {
+     "content": "12\n",
+     "file": "write",
+     "mtime": 1796889588,
+     "path": "moviepilot.log.12"
+    },
+    {
+     "request": {
+      "path": "/system/logging/download/moviepilot",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "cache-control": "no-store",
+       "content-disposition": "attachment; filename=\"moviepilot-logs-20261210-160000.zip\"",
+       "content-type": "application/zip"
+      },
+      "status": 200,
+      "zip": [
+       [
+        "moviepilot-logs-20261210-160000/moviepilot.log.1",
+        "1\n",
+        8
+       ],
+       [
+        "moviepilot-logs-20261210-160000/moviepilot.log.2",
+        "2\n",
+        8
+       ],
+       [
+        "moviepilot-logs-20261210-160000/moviepilot.log.3",
+        "3\n",
+        8
+       ],
+       [
+        "moviepilot-logs-20261210-160000/moviepilot.log.4",
+        "4\n",
+        8
+       ],
+       [
+        "moviepilot-logs-20261210-160000/moviepilot.log.5",
+        "5\n",
+        8
+       ],
+       [
+        "moviepilot-logs-20261210-160000/moviepilot.log.6",
+        "6\n",
+        8
+       ],
+       [
+        "moviepilot-logs-20261210-160000/moviepilot.log.7",
+        "7\n",
+        8
+       ],
+       [
+        "moviepilot-logs-20261210-160000/moviepilot.log.8",
+        "8\n",
+        8
+       ],
+       [
+        "moviepilot-logs-20261210-160000/moviepilot.log.9",
+        "9\n",
+        8
+       ],
+       [
+        "moviepilot-logs-20261210-160000/moviepilot.log.10",
+        "10\n",
+        8
+       ]
+      ]
+     }
+    },
+    {
+     "content": "当前\n",
+     "file": "write",
+     "mtime": 1796889600,
+     "path": "moviepilot.log"
+    },
+    {
+     "request": {
+      "path": "/system/logging/download/moviepilot",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "cache-control": "no-store",
+       "content-disposition": "attachment; filename=\"moviepilot-logs-20261210-160000.zip\"",
+       "content-type": "application/zip"
+      },
+      "status": 200,
+      "zip": [
+       [
+        "moviepilot-logs-20261210-160000/moviepilot.log",
+        "当前\n",
+        8
+       ],
+       [
+        "moviepilot-logs-20261210-160000/moviepilot.log.1",
+        "1\n",
+        8
+       ],
+       [
+        "moviepilot-logs-20261210-160000/moviepilot.log.2",
+        "2\n",
+        8
+       ],
+       [
+        "moviepilot-logs-20261210-160000/moviepilot.log.3",
+        "3\n",
+        8
+       ],
+       [
+        "moviepilot-logs-20261210-160000/moviepilot.log.4",
+        "4\n",
+        8
+       ],
+       [
+        "moviepilot-logs-20261210-160000/moviepilot.log.5",
+        "5\n",
+        8
+       ],
+       [
+        "moviepilot-logs-20261210-160000/moviepilot.log.6",
+        "6\n",
+        8
+       ],
+       [
+        "moviepilot-logs-20261210-160000/moviepilot.log.7",
+        "7\n",
+        8
+       ],
+       [
+        "moviepilot-logs-20261210-160000/moviepilot.log.8",
+        "8\n",
+        8
+       ],
+       [
+        "moviepilot-logs-20261210-160000/moviepilot.log.9",
+        "9\n",
+        8
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "归档里的符号链接",
+   "steps": [
+    {
+     "content": "当前\n",
+     "file": "write",
+     "mtime": 1796889600,
+     "path": "moviepilot.log"
+    },
+    {
+     "content": "目录外\n",
+     "file": "write",
+     "mtime": 1796889600,
+     "path": "../secret.log"
+    },
+    {
+     "file": "symlink",
+     "path": "moviepilot.log.1",
+     "target": "../secret.log"
+    },
+    {
+     "request": {
+      "path": "/system/logging/download/moviepilot",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "Not Found",
+       "success": false
+      },
+      "status": 404
+     }
+    }
+   ]
+  },
+  {
+   "name": "末尾记录",
+   "steps": [
+    {
+     "content": "没有级别的开头\n续行\n【INFO】1 - 开始\n【ERROR】2 - 出错\nTraceback (most recent call last):\n  File \"a.py\"\nValueError: Bad Value\n【WARNING】3 - 警告\n\n【DEBUG】4 - 调试 KEY\n【info】5 - 小写级别不算新记录\n 【INFO】6 - 前面有空格\n【CRITICAL】7 - 严重\r\n【INFO】8 - 末尾没有换行",
+     "file": "write",
+     "mtime": 1796889600,
+     "path": "moviepilot.log"
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": {
+        "content": "没有级别的开头\n续行\n【INFO】1 - 开始\n【ERROR】2 - 出错\nTraceback (most recent call last):\n  File \"a.py\"\nValueError: Bad Value\n【WARNING】3 - 警告\n\n【DEBUG】4 - 调试 KEY\n【info】5 - 小写级别不算新记录\n 【INFO】6 - 前面有空格\n【CRITICAL】7 - 严重\n【INFO】8 - 末尾没有换行",
+        "keyword": null,
+        "levels": [],
+        "logfile": "moviepilot.log",
+        "matched_records": 7,
+        "result_truncated": false,
+        "returned_records": 7,
+        "scan_truncated": false,
+        "scanned_bytes": 325,
+        "tail": 200
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "tail": "1"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": {
+        "content": "【INFO】8 - 末尾没有换行",
+        "keyword": null,
+        "levels": [],
+        "logfile": "moviepilot.log",
+        "matched_records": 7,
+        "result_truncated": false,
+        "returned_records": 1,
+        "scan_truncated": false,
+        "scanned_bytes": 325,
+        "tail": 1
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "tail": "3"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": {
+        "content": "【DEBUG】4 - 调试 KEY\n【info】5 - 小写级别不算新记录\n 【INFO】6 - 前面有空格\n【CRITICAL】7 - 严重\n【INFO】8 - 末尾没有换行",
+        "keyword": null,
+        "levels": [],
+        "logfile": "moviepilot.log",
+        "matched_records": 7,
+        "result_truncated": false,
+        "returned_records": 3,
+        "scan_truncated": false,
+        "scanned_bytes": 325,
+        "tail": 3
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "level": "ERROR"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": {
+        "content": "【ERROR】2 - 出错\nTraceback (most recent call last):\n  File \"a.py\"\nValueError: Bad Value",
+        "keyword": null,
+        "levels": [
+         "ERROR"
+        ],
+        "logfile": "moviepilot.log",
+        "matched_records": 1,
+        "result_truncated": false,
+        "returned_records": 1,
+        "scan_truncated": false,
+        "scanned_bytes": 325,
+        "tail": 200
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "level": "error, warn"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": {
+        "content": "【ERROR】2 - 出错\nTraceback (most recent call last):\n  File \"a.py\"\nValueError: Bad Value\n【WARNING】3 - 警告\n",
+        "keyword": null,
+        "levels": [
+         "ERROR",
+         "WARNING"
+        ],
+        "logfile": "moviepilot.log",
+        "matched_records": 2,
+        "result_truncated": false,
+        "returned_records": 2,
+        "scan_truncated": false,
+        "scanned_bytes": 325,
+        "tail": 200
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "level": "fatal/crit info"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": {
+        "content": "【INFO】1 - 开始\n【CRITICAL】7 - 严重\n【INFO】8 - 末尾没有换行",
+        "keyword": null,
+        "levels": [
+         "CRITICAL",
+         "INFO"
+        ],
+        "logfile": "moviepilot.log",
+        "matched_records": 3,
+        "result_truncated": false,
+        "returned_records": 3,
+        "scan_truncated": false,
+        "scanned_bytes": 325,
+        "tail": 200
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "level": ","
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": {
+        "content": "没有级别的开头\n续行\n【INFO】1 - 开始\n【ERROR】2 - 出错\nTraceback (most recent call last):\n  File \"a.py\"\nValueError: Bad Value\n【WARNING】3 - 警告\n\n【DEBUG】4 - 调试 KEY\n【info】5 - 小写级别不算新记录\n 【INFO】6 - 前面有空格\n【CRITICAL】7 - 严重\n【INFO】8 - 末尾没有换行",
+        "keyword": null,
+        "levels": [],
+        "logfile": "moviepilot.log",
+        "matched_records": 7,
+        "result_truncated": false,
+        "returned_records": 7,
+        "scan_truncated": false,
+        "scanned_bytes": 325,
+        "tail": 200
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "level": "无"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": {
+        "content": "",
+        "keyword": null,
+        "levels": [
+         "无"
+        ],
+        "logfile": "moviepilot.log",
+        "matched_records": 0,
+        "result_truncated": false,
+        "returned_records": 0,
+        "scan_truncated": false,
+        "scanned_bytes": 325,
+        "tail": 200
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "keyword": "KEY"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": {
+        "content": "【DEBUG】4 - 调试 KEY\n【info】5 - 小写级别不算新记录\n 【INFO】6 - 前面有空格",
+        "keyword": "key",
+        "levels": [],
+        "logfile": "moviepilot.log",
+        "matched_records": 1,
+        "result_truncated": false,
+        "returned_records": 1,
+        "scan_truncated": false,
+        "scanned_bytes": 325,
+        "tail": 200
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "keyword": "bad value"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": {
+        "content": "【ERROR】2 - 出错\nTraceback (most recent call last):\n  File \"a.py\"\nValueError: Bad Value",
+        "keyword": "bad value",
+        "levels": [],
+        "logfile": "moviepilot.log",
+        "matched_records": 1,
+        "result_truncated": false,
+        "returned_records": 1,
+        "scan_truncated": false,
+        "scanned_bytes": 325,
+        "tail": 200
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "keyword": "  "
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": {
+        "content": "没有级别的开头\n续行\n【INFO】1 - 开始\n【ERROR】2 - 出错\nTraceback (most recent call last):\n  File \"a.py\"\nValueError: Bad Value\n【WARNING】3 - 警告\n\n【DEBUG】4 - 调试 KEY\n【info】5 - 小写级别不算新记录\n 【INFO】6 - 前面有空格\n【CRITICAL】7 - 严重\n【INFO】8 - 末尾没有换行",
+        "keyword": null,
+        "levels": [],
+        "logfile": "moviepilot.log",
+        "matched_records": 7,
+        "result_truncated": false,
+        "returned_records": 7,
+        "scan_truncated": false,
+        "scanned_bytes": 325,
+        "tail": 200
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "keyword": " 没有 "
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": {
+        "content": "没有级别的开头\n续行\n【INFO】8 - 末尾没有换行",
+        "keyword": "没有",
+        "levels": [],
+        "logfile": "moviepilot.log",
+        "matched_records": 2,
+        "result_truncated": false,
+        "returned_records": 2,
+        "scan_truncated": false,
+        "scanned_bytes": 325,
+        "tail": 200
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "keyword": "末尾",
+       "level": "INFO"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": {
+        "content": "【INFO】8 - 末尾没有换行",
+        "keyword": "末尾",
+        "levels": [
+         "INFO"
+        ],
+        "logfile": "moviepilot.log",
+        "matched_records": 1,
+        "result_truncated": false,
+        "returned_records": 1,
+        "scan_truncated": false,
+        "scanned_bytes": 325,
+        "tail": 200
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "level": "INFO",
+       "tail": "2"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": {
+        "content": "【INFO】1 - 开始\n【INFO】8 - 末尾没有换行",
+        "keyword": null,
+        "levels": [
+         "INFO"
+        ],
+        "logfile": "moviepilot.log",
+        "matched_records": 2,
+        "result_truncated": false,
+        "returned_records": 2,
+        "scan_truncated": false,
+        "scanned_bytes": 325,
+        "tail": 2
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "content": "",
+     "file": "write",
+     "mtime": 1796889600,
+     "path": "moviepilot.log"
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": {
+        "content": "",
+        "keyword": null,
+        "levels": [],
+        "logfile": "moviepilot.log",
+        "matched_records": 0,
+        "result_truncated": false,
+        "returned_records": 0,
+        "scan_truncated": false,
+        "scanned_bytes": 0,
+        "tail": 200
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "content": "\n",
+     "file": "write",
+     "mtime": 1796889600,
+     "path": "moviepilot.log"
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": {
+        "content": "",
+        "keyword": null,
+        "levels": [],
+        "logfile": "moviepilot.log",
+        "matched_records": 1,
+        "result_truncated": false,
+        "returned_records": 1,
+        "scan_truncated": false,
+        "scanned_bytes": 1,
+        "tail": 200
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    }
+   ]
+  },
+  {
+   "name": "末尾记录的长度上限",
+   "steps": [
+    {
+     "content": "",
+     "file": "write",
+     "mtime": 1796889600,
+     "parts": [
+      [
+       "【INFO】2026-12-10 08:00:00,000 示例.py - 第 0 行\n【INFO】2026-12-10 08:00:00,000 示例.py - 第 1 行\n【INFO】2026-12-10 08:00:00,000 示例.py - 第 2 行\n",
+       1000
+      ]
+     ],
+     "path": "moviepilot.log"
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "tail": "1000"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": {
+        "content": {
+         "chars": 43999,
+         "end": "例.py - 第 0 行\n【INFO】2026-12-10 08:00:00,000 示例.py - 第 1 行\n【INFO】2026-12-10 08:00:00,000 示例.py - 第 2 行",
+         "sha256": "9f50ac95dc59d61d9528ce5791865025362e5a37c49962725f4f43d307f1aef3"
+        },
+        "keyword": null,
+        "levels": [],
+        "logfile": "moviepilot.log",
+        "matched_records": 3000,
+        "result_truncated": false,
+        "returned_records": 1000,
+        "scan_truncated": false,
+        "scanned_bytes": 168000,
+        "tail": 1000
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "content": "",
+     "file": "write",
+     "mtime": 1796889600,
+     "parts": [
+      [
+       "【ERROR】",
+       1
+      ],
+      [
+       "长",
+       50000
+      ]
+     ],
+     "path": "moviepilot.log"
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "tail": "1"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": {
+        "content": {
+         "chars": 49152,
+         "end": "长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长",
+         "sha256": "953ffaf6b05783553053281fed3e8688818853c10111a1a0c24fc48721290141"
+        },
+        "keyword": null,
+        "levels": [],
+        "logfile": "moviepilot.log",
+        "matched_records": 1,
+        "result_truncated": true,
+        "returned_records": 1,
+        "scan_truncated": false,
+        "scanned_bytes": 150011,
+        "tail": 1
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "content": "",
+     "file": "write",
+     "mtime": 1796889600,
+     "parts": [
+      [
+       "【INFO】2026-12-10 08:00:00,000 示例.py - 第 0 行\n【INFO】2026-12-10 08:00:00,000 示例.py - 第 1 行\n【ERROR】",
+       1
+      ],
+      [
+       "长",
+       50000
+      ]
+     ],
+     "path": "moviepilot.log"
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": {
+        "content": {
+         "chars": 49152,
+         "end": "长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长",
+         "sha256": "953ffaf6b05783553053281fed3e8688818853c10111a1a0c24fc48721290141"
+        },
+        "keyword": null,
+        "levels": [],
+        "logfile": "moviepilot.log",
+        "matched_records": 3,
+        "result_truncated": true,
+        "returned_records": 1,
+        "scan_truncated": false,
+        "scanned_bytes": 150123,
+        "tail": 200
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    },
+    {
+     "content": "",
+     "file": "write",
+     "mtime": 1796889600,
+     "parts": [
+      [
+       "首行",
+       200000
+      ],
+      [
+       "\n",
+       1
+      ],
+      [
+       "【INFO】2026-12-10 08:00:00,000 示例.py - 第 0 行\n【INFO】2026-12-10 08:00:00,000 示例.py - 第 1 行\n【INFO】2026-12-10 08:00:00,000 示例.py - 第 2 行\n",
+       10000
+      ]
+     ],
+     "path": "moviepilot.log"
+    },
+    {
+     "request": {
+      "path": "/system/logs/read",
+      "query": {
+       "tail": "2"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": {
+        "content": "【INFO】2026-12-10 08:00:00,000 示例.py - 第 1 行\n【INFO】2026-12-10 08:00:00,000 示例.py - 第 2 行",
+        "keyword": null,
+        "levels": [],
+        "logfile": "moviepilot.log",
+        "matched_records": 18724,
+        "result_truncated": false,
+        "returned_records": 2,
+        "scan_truncated": true,
+        "scanned_bytes": 1048544,
+        "tail": 2
+       },
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     }
+    }
+   ]
+  },
+  {
+   "name": "实时跟随",
+   "steps": [
+    {
+     "content": "【INFO】2026-12-10 08:00:00,000 示例.py - 第 0 行\n【INFO】2026-12-10 08:00:00,000 示例.py - 第 1 行\n【INFO】2026-12-10 08:00:00,000 示例.py - 第 2 行\n【INFO】2026-12-10 08:00:00,000 示例.py - 第 3 行\n【INFO】2026-12-10 08:00:00,000 示例.py - 第 4 行\n",
+     "file": "write",
+     "mtime": 1796889600,
+     "path": "moviepilot.log"
+    },
+    {
+     "actions": [
+      null,
+      {
+       "content": "【INFO】2026-12-10 08:00:00,000 示例.py - 第 5 行\n【INFO】2026-12-10 08:00:00,000 示例.py - 第 6 行\n",
+       "file": "append",
+       "path": "moviepilot.log"
+      },
+      {
+       "content": "【ERROR】半行",
+       "file": "append",
+       "path": "moviepilot.log"
+      },
+      {
+       "content": "，补全\n\n",
+       "file": "append",
+       "path": "moviepilot.log"
+      },
+      {
+       "file": "rename",
+       "path": "moviepilot.log",
+       "target": "moviepilot.log.1"
+      },
+      {
+       "content": "【INFO】新文件\n",
+       "file": "write",
+       "mtime": 1796889600,
+       "path": "moviepilot.log"
+      },
+      {
+       "content": "【INFO】截断\n",
+       "file": "write",
+       "mtime": 1796889600,
+       "path": "moviepilot.log"
+      }
+     ],
+     "response": {
+      "headers": {
+       "cache-control": "no-store",
+       "content-type": "text/event-stream; charset=utf-8",
+       "x-accel-buffering": "no"
+      },
+      "segments": [
+       "data: 【INFO】2026-12-10 08:00:00,000 示例.py - 第 3 行\n\ndata: 【INFO】2026-12-10 08:00:00,000 示例.py - 第 4 行\n\n: keepalive\n\n",
+       ": keepalive\n\n",
+       "data: 【INFO】2026-12-10 08:00:00,000 示例.py - 第 5 行\n\ndata: 【INFO】2026-12-10 08:00:00,000 示例.py - 第 6 行\n\n: keepalive\n\n",
+       ": keepalive\n\n",
+       "data: 【ERROR】半行，补全\n\n: keepalive\n\n: keepalive\n\n",
+       ": keepalive\n\n",
+       "data: 【INFO】新文件\n\n: keepalive\n\n",
+       "data: 【INFO】截断\n\n: keepalive\n\n"
+      ]
+     },
+     "stream": {
+      "length": 2,
+      "logfile": null
+     }
+    },
+    {
+     "actions": [],
+     "response": {
+      "headers": {
+       "cache-control": "no-store",
+       "content-type": "text/event-stream; charset=utf-8",
+       "x-accel-buffering": "no"
+      },
+      "segments": [
+       "data: 【INFO】截断\n\n: keepalive\n\n"
+      ]
+     },
+     "stream": {
+      "length": null,
+      "logfile": null
+     }
+    },
+    {
+     "actions": [],
+     "response": {
+      "headers": {
+       "cache-control": "no-store",
+       "content-type": "text/event-stream; charset=utf-8",
+       "x-accel-buffering": "no"
+      },
+      "segments": [
+       "data: 【INFO】截断\n\n: keepalive\n\n"
+      ]
+     },
+     "stream": {
+      "length": 0,
+      "logfile": null
+     }
+    },
+    {
+     "actions": [
+      {
+       "content": "【INFO】负数之后\n",
+       "file": "append",
+       "path": "moviepilot.log"
+      }
+     ],
+     "response": {
+      "headers": {
+       "cache-control": "no-store",
+       "content-type": "text/event-stream; charset=utf-8",
+       "x-accel-buffering": "no"
+      },
+      "segments": [
+       ": keepalive\n\n",
+       "data: 【INFO】负数之后\n\n: keepalive\n\n"
+      ]
+     },
+     "stream": {
+      "length": -2,
+      "logfile": null
+     }
+    },
+    {
+     "actions": [],
+     "response": {
+      "headers": {
+       "cache-control": "no-store",
+       "content-type": "text/event-stream; charset=utf-8",
+       "x-accel-buffering": "no"
+      },
+      "segments": [
+       "data: 【INFO】截断\n\ndata: 【INFO】负数之后\n\n: keepalive\n\n"
+      ]
+     },
+     "stream": {
+      "length": 1000,
+      "logfile": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "跟随从大文件的末尾开始",
+   "steps": [
+    {
+     "content": "",
+     "file": "write",
+     "mtime": 1796889600,
+     "parts": [
+      [
+       "【INFO】2026-12-10 08:00:00,000 示例.py - 第 0 行\n【INFO】2026-12-10 08:00:00,000 示例.py - 第 1 行\n【INFO】2026-12-10 08:00:00,000 示例.py - 第 2 行\n【INFO】2026-12-10 08:00:00,000 示例.py - 第 3 行\n【INFO】2026-12-10 08:00:00,000 示例.py - 第 4 行\n",
+       1000
+      ]
+     ],
+     "path": "moviepilot.log"
+    },
+    {
+     "actions": [
+      {
+       "content": "【INFO】2026-12-10 08:00:00,000 示例.py - 第 5000 行\n",
+       "file": "append",
+       "path": "moviepilot.log"
+      }
+     ],
+     "response": {
+      "headers": {
+       "cache-control": "no-store",
+       "content-type": "text/event-stream; charset=utf-8",
+       "x-accel-buffering": "no"
+      },
+      "segments": [
+       "data: 【INFO】2026-12-10 08:00:00,000 示例.py - 第 2 行\n\ndata: 【INFO】2026-12-10 08:00:00,000 示例.py - 第 3 行\n\ndata: 【INFO】2026-12-10 08:00:00,000 示例.py - 第 4 行\n\n: keepalive\n\n",
+       "data: 【INFO】2026-12-10 08:00:00,000 示例.py - 第 5000 行\n\n: keepalive\n\n"
+      ]
+     },
+     "stream": {
+      "length": 3,
+      "logfile": null
+     }
+    },
+    {
+     "actions": [],
+     "response": {
+      "headers": {
+       "cache-control": "no-store",
+       "content-type": "text/event-stream; charset=utf-8",
+       "x-accel-buffering": "no"
+      },
+      "segments": [
+       {
+        "chars": 93091,
+        "end": "2-10 08:00:00,000 示例.py - 第 4 行\n\ndata: 【INFO】2026-12-10 08:00:00,000 示例.py - 第 5000 行\n\n: keepalive\n\n",
+        "sha256": "166ecb9d1be0ffc2a9e55cd5d08b2e1a5070872e38bcd71bcf844d35fca8d9ad"
+       }
+      ]
+     },
+     "stream": {
+      "length": -3,
+      "logfile": null
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "length": "-1"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "text/plain; charset=utf-8"
+      },
+      "status": 200,
+      "text": {
+       "chars": 220047,
+       "end": "例.py - 第 2 行\n【INFO】2026-12-10 08:00:00,000 示例.py - 第 1 行\n【INFO】2026-12-10 08:00:00,000 示例.py - 第 0 行",
+       "sha256": "30a9ecf1eea628352de297265921b11ea20892cf78bfd683933b43958b5dc3ea"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "先打开还没有产生的订阅日志",
+   "steps": [
+    {
+     "actions": [
+      {
+       "content": "【INFO】开始\n",
+       "file": "write",
+       "mtime": 1796889600,
+       "path": "subscriptions/7.log"
+      },
+      null
+     ],
+     "response": {
+      "headers": {
+       "cache-control": "no-store",
+       "content-type": "text/event-stream; charset=utf-8",
+       "x-accel-buffering": "no"
+      },
+      "segments": [
+       ": keepalive\n\n",
+       "data: 【INFO】开始\n\n: keepalive\n\n",
+       ": keepalive\n\n"
+      ]
+     },
+     "stream": {
+      "length": 5,
+      "logfile": "subscriptions/7.log"
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "logfile": "subscriptions/0.log"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "Not Found",
+       "success": false
+      },
+      "status": 404
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "logfile": "subscriptions/x.log"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "Not Found",
+       "success": false
+      },
+      "status": 404
+     }
+    },
+    {
+     "request": {
+      "path": "/system/logging",
+      "query": {
+       "logfile": "other/7.log"
+      },
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "Not Found",
+       "success": false
+      },
+      "status": 404
+     }
+    }
+   ]
+  },
+  {
+   "name": "进度",
+   "steps": [
+    {
+     "actions": [
+      {
+       "key": "search",
+       "op": "start"
+      },
+      {
+       "data": {
+        "n": [
+         1,
+         null
+        ],
+        "site": "甲"
+       },
+       "key": "search",
+       "op": "update",
+       "text": "正在搜索 甲",
+       "value": 12.5
+      },
+      {
+       "key": "search",
+       "op": "update",
+       "value": 130.5
+      },
+      {
+       "key": "other",
+       "op": "update",
+       "text": "别的键"
+      },
+      {
+       "key": "search",
+       "op": "end"
+      },
+      {
+       "key": "search",
+       "op": "update",
+       "text": "结束后"
+      }
+     ],
+     "progress": "search",
+     "response": {
+      "headers": {
+       "content-type": "text/event-stream; charset=utf-8"
+      },
+      "segments": [
+       "data: null\n\n",
+       "data: {\"enable\": true, \"value\": 0, \"text\": \"\\u8bf7\\u7a0d\\u5019...\", \"data\": {}}\n\n",
+       "data: {\"enable\": true, \"value\": 12.5, \"text\": \"\\u6b63\\u5728\\u641c\\u7d22 \\u7532\", \"data\": {\"n\": [1, null], \"site\": \"\\u7532\"}}\n\n",
+       "data: {\"enable\": true, \"value\": 100, \"text\": \"\\u6b63\\u5728\\u641c\\u7d22 \\u7532\", \"data\": {\"n\": [1, null], \"site\": \"\\u7532\"}}\n\n",
+       "data: {\"enable\": true, \"value\": 100, \"text\": \"\\u6b63\\u5728\\u641c\\u7d22 \\u7532\", \"data\": {\"n\": [1, null], \"site\": \"\\u7532\"}}\n\n",
+       "data: {\"enable\": false, \"value\": 100.0, \"text\": \"\", \"data\": {\"n\": [1, null], \"site\": \"\\u7532\"}}\n\n",
+       "data: {\"enable\": false, \"value\": 100.0, \"text\": \"\", \"data\": {\"n\": [1, null], \"site\": \"\\u7532\"}}\n\n"
+      ]
+     }
+    },
+    {
+     "actions": [],
+     "progress": "search",
+     "response": {
+      "headers": {
+       "content-type": "text/event-stream; charset=utf-8"
+      },
+      "segments": [
+       "data: {\"enable\": false, \"value\": 100.0, \"text\": \"\", \"data\": {\"n\": [1, null], \"site\": \"\\u7532\"}}\n\n"
+      ]
+     }
+    },
+    {
+     "actions": [],
+     "progress": "missing",
+     "response": {
+      "headers": {
+       "content-type": "text/event-stream; charset=utf-8"
+      },
+      "segments": [
+       "data: null\n\n"
+      ]
+     }
+    },
+    {
+     "actions": [],
+     "progress": "a.b-c",
+     "response": {
+      "headers": {
+       "content-type": "text/event-stream; charset=utf-8"
+      },
+      "segments": [
+       "data: null\n\n"
+      ]
+     }
+    },
+    {
+     "request": {
+      "path": "/system/progress/search/x",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "detail": "Not Found"
+      },
+      "status": 404
+     }
+    }
+   ]
+  },
+  {
+   "name": "重启",
+   "steps": [
+    {
+     "control": {
+      "can": false,
+      "result": [
+       true,
+       "不应调用"
+      ]
+     }
+    },
+    {
+     "request": {
+      "path": "/system/restart",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "当前运行环境不支持重启操作！",
+       "success": false
+      },
+      "status": 200
+     },
+     "restarts": 0
+    },
+    {
+     "control": {
+      "can": true,
+      "result": [
+       true,
+       ""
+      ]
+     }
+    },
+    {
+     "request": {
+      "path": "/system/restart",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "",
+       "success": true
+      },
+      "status": 200
+     },
+     "restarts": 1
+    },
+    {
+     "control": {
+      "can": true,
+      "result": [
+       false,
+       "容器内 supervisor 未安装"
+      ]
+     }
+    },
+    {
+     "request": {
+      "path": "/system/restart",
+      "user": "admin"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "容器内 supervisor 未安装",
+       "success": false
+      },
+      "status": 200
+     },
+     "restarts": 1
+    },
+    {
+     "request": {
+      "path": "/system/restart",
+      "user": "user"
+     },
+     "response": {
+      "headers": {
+       "content-type": "application/json"
+      },
+      "json": {
+       "data": null,
+       "message": "用户权限不足",
+       "success": false
+      },
+      "status": 403
+     },
+     "restarts": 1
+    }
+   ]
+  }
+ ],
+ "start": "2026-12-10T08:00:00.600000+00:00"
+}

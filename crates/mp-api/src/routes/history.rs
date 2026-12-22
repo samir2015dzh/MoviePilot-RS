@@ -172,7 +172,7 @@ impl From<HistoryError> for ApiError {
     }
 }
 
-async fn storage_records(service: &AuthService) -> Result<Vec<StorageRecord>, ApiError> {
+pub(crate) async fn storage_records(service: &AuthService) -> Result<Vec<StorageRecord>, ApiError> {
     Ok(system_config(service, "Storages")
         .await?
         .as_array()

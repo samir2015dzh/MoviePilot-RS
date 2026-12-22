@@ -5,6 +5,7 @@
 //! - 媒体统计：本月新增（`*_month`）取自整理历史（`mp-history`，#45）；媒体服务器尚未移植，总量与
 //!   Python 版没有媒体服务器时一样为 0；
 //! - 整理趋势（`/dashboard/transfer`）：近 N 天每天成功整理的数量，取自整理历史（#45）；
+//! - 进程列表与网络流量（#92）：只读 `/proc`，见 [`crate::procfs`]；网络流量间隔一秒采样两次；
 //! - 下载器（#52）：各下载器的实时速率与累计量之和，加本地下载目录的剩余空间（按文件系统去重，
 //!   `BTRFS_FSID_DEDUP` 开启时合并同一 Btrfs 文件系统的子卷）；没有下载器数据时全为 0。
 //!
@@ -16,11 +17,11 @@ use axum::response::Response;
 use axum::routing::get;
 use serde_json::{Value, json};
 
-use crate::AppState;
 use crate::query::{PAGINATION, Param};
 use crate::registry::{Ctx, Guard, Route, route};
 use crate::response::{self, ApiError, CollectionMode};
 use crate::routes::system::system_config;
+use crate::{AppState, procfs};
 
 /// 登记的路由。
 pub fn routes() -> Vec<Route> {
@@ -28,7 +29,7 @@ pub fn routes() -> Vec<Route> {
     const TRANSFER: &[Param] = &[Param::int("days"), Param::PAGE, Param::COUNT];
     let admin = Guard::Superuser;
     let token = Guard::ApiToken;
-    vec![
+    let mut routes = vec![
         route(
             Method::GET,
             "/dashboard/statistic",
@@ -102,6 +103,40 @@ pub fn routes() -> Vec<Route> {
         route(Method::GET, "/dashboard/cpu2", token, &[], get(cpu)),
         route(Method::GET, "/dashboard/memory", admin, &[], get(memory)),
         route(Method::GET, "/dashboard/memory2", token, &[], get(memory)),
+    ];
+    routes.extend(host_routes());
+    routes
+}
+
+/// 进程列表与网络流量。
+fn host_routes() -> [Route; 3] {
+    let admin = Guard::Superuser;
+    let token = Guard::ApiToken;
+    [
+        route(
+            Method::GET,
+            "/dashboard/processes",
+            admin,
+            PAGINATION,
+            get(processes),
+        )
+        .collection(CollectionMode::Optional),
+        route(
+            Method::GET,
+            "/dashboard/network",
+            admin,
+            PAGINATION,
+            get(network),
+        )
+        .collection(CollectionMode::Optional),
+        route(
+            Method::GET,
+            "/dashboard/network2",
+            token,
+            PAGINATION,
+            get(network),
+        )
+        .collection(CollectionMode::Optional),
     ]
 }
 
@@ -295,4 +330,42 @@ async fn cpu() -> Response {
 /// `GET /dashboard/memory`。
 async fn memory() -> Response {
     response::ok(crate::sysinfo::memory())
+}
+
+/// `GET /dashboard/processes`：本机进程。
+async fn processes(State(state): State<AppState>, ctx: Ctx) -> Result<Response, ApiError> {
+    let root = state.operations().procfs;
+    let now = state.subscriptions().clock.now();
+    let items = tokio::task::spawn_blocking(move || procfs::processes(&root, now))
+        .await
+        .map_err(|e| ApiError::internal(&e))?
+        .map_err(|e| ApiError::internal(&e))?;
+    Ok(response::collection(
+        &ctx.query,
+        CollectionMode::Optional,
+        items,
+        None,
+    ))
+}
+
+/// `GET /dashboard/network`：每秒的上行与下行字节数。
+async fn network(State(state): State<AppState>, ctx: Ctx) -> Result<Response, ApiError> {
+    let runtime = state.operations();
+    let sample = async || {
+        let root = runtime.procfs.clone();
+        tokio::task::spawn_blocking(move || procfs::traffic(&root))
+            .await
+            .map_err(|e| ApiError::internal(&e))?
+            .map_err(|e| ApiError::internal(&e))
+    };
+    let before = sample().await?;
+    tokio::time::sleep(runtime.network_interval).await;
+    let after = sample().await?;
+    let [sent, received] = procfs::difference(&before, &after);
+    Ok(response::collection(
+        &ctx.query,
+        CollectionMode::Optional,
+        vec![json!(sent), json!(received)],
+        None,
+    ))
 }
