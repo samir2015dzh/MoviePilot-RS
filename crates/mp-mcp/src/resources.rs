@@ -1,7 +1,7 @@
 //! 只读资源（Python `app/agent/resources.py`）：领域 Skill 与公开文档，编译在程序里，不读服务器文件。
 //!
 //! 内容由 `scripts/export_mcp_resources.py` 从 Python 仓生成，删改逐条列在
-//! `scripts/mcp_cases/resource_edits.py`。读取只在 [`FILES`] 里按名称查找，路径穿越、符号链接、
+//! `scripts/mcp_cases/resource_edits.py`。读取只在编译进来的清单里按名称查找，路径穿越、符号链接、
 //! 隐藏文件和其他服务器文件都够不到。
 
 use serde_json::{Value, json};
