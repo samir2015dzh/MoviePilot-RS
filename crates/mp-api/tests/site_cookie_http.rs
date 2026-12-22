@@ -88,7 +88,13 @@ struct TempDir(PathBuf);
 
 impl TempDir {
     fn new() -> Self {
-        let path = std::env::temp_dir().join(format!("mp-api-site-cookie-{}", std::process::id()));
+        // 同一进程里的测试并行运行，各用各的目录，避免互相清理。
+        static NEXT: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+        let path = std::env::temp_dir().join(format!(
+            "mp-api-site-cookie-p{}n{}",
+            std::process::id(),
+            NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+        ));
         let _ = std::fs::remove_dir_all(&path);
         std::fs::create_dir_all(&path).unwrap();
         Self(path)
@@ -208,7 +214,12 @@ impl Harness {
                 .unwrap(),
         )
         .await;
-        assert_eq!(reply.status, StatusCode::OK);
+        assert_eq!(
+            reply.status,
+            StatusCode::OK,
+            "{}",
+            String::from_utf8_lossy(&reply.bytes)
+        );
         let mut principals: Vec<&Value> = contract["principals"]
             .as_object()
             .unwrap()

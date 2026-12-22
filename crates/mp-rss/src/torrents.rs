@@ -248,27 +248,6 @@ fn has_hash(context: &DownloadContext, hash: &str) -> bool {
         .is_some_and(|torrent| torrent_hash(torrent) == hash)
 }
 
-/// `MediaInfo.clear()`：去除多余数据，减小体积。
-fn clear_media(media: &mut MediaInfo) {
-    for name in ["tmdb_info", "douban_info", "seasons", "next_episode_to_air"] {
-        media.set(name, json!({}));
-    }
-    for name in [
-        "genres",
-        "season_info",
-        "names",
-        "actors",
-        "directors",
-        "production_companies",
-        "production_countries",
-        "spoken_languages",
-        "networks",
-        "episode_groups",
-    ] {
-        media.set(name, json!([]));
-    }
-}
-
 /// 资源的去重键：优先站点和种子 ID，缺少稳定身份时用标题与副标题。
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 enum CacheKey {
@@ -842,7 +821,7 @@ impl TorrentsChain {
             .recognize_by_meta(&mut meta, None)
             .await?
             .unwrap_or_default();
-        clear_media(&mut media);
+        media.clear();
         let mut context = DownloadContext::new(meta, media, torrent);
         kind.source().clone_into(&mut context.resource_source);
         apply_identity(&mut context);
@@ -966,7 +945,7 @@ impl TorrentsChain {
             _ => return failed("媒体来源和媒体 ID 必须同时提供"),
         };
         let mut media = media.unwrap_or_default();
-        clear_media(&mut media);
+        media.clear();
         let guard = self.runtime.mutation.lock().await;
         // 识别期间不占写锁；提交时重读当前快照，仅修改本次目标。
         let mut latest = self.torrents(kind).await?;

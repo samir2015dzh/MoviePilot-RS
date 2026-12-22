@@ -406,6 +406,27 @@ impl MediaInfo {
         }
     }
 
+    /// `clear()`：去除多余数据，减小体积。
+    pub fn clear(&mut self) {
+        for name in ["tmdb_info", "douban_info", "seasons", "next_episode_to_air"] {
+            self.set(name, Value::Object(Map::new()));
+        }
+        for name in [
+            "genres",
+            "season_info",
+            "names",
+            "actors",
+            "directors",
+            "production_companies",
+            "production_countries",
+            "spoken_languages",
+            "networks",
+            "episode_groups",
+        ] {
+            self.set(name, Value::Array(Vec::new()));
+        }
+    }
+
     /// `to_dict()`：来源详情置空，追加 `detail_link` 与 `title_year`。
     #[must_use]
     pub fn to_dict(&self) -> Map<String, Value> {

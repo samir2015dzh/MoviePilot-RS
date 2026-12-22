@@ -35,8 +35,8 @@
 //!
 //! 用户认证成功后 Python 会重新初始化插件、插件定时任务、命令与插件接口；Rust 版还没有插件（P8b），这一步省略。
 //! 写操作提交后向事件总线发布 `SiteUpdated`/`SiteDeleted`。`SiteUpdated` 的订阅方（缓存图标、刷新
-//! 用户数据、清理站点配置、补全 RSS）由 `moviepilot` 登记（#68、#69），`SiteDeleted` 的订阅方（清理订阅与搜索
-//! 站点引用）随后续工单接入。
+//! 用户数据、清理站点配置、补全 RSS）由 `moviepilot` 登记（#68、#69）；`SiteDeleted` 的订阅方里，清理搜索
+//! 站点由 `moviepilot` 登记（#73），清理订阅站点引用随订阅工单接入。
 
 use axum::body::Bytes;
 use axum::extract::{Path, State};
