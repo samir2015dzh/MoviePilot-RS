@@ -41,6 +41,8 @@ pub enum Guard {
     ActiveUser,
     /// `get_current_active_superuser`。
     Superuser,
+    /// `authorization.py` 的 `_administrator`：超级管理员，且是网页账号。
+    Administrator,
     /// `get_current_active_manage_user`。
     ManageUser,
     /// `get_current_download_viewer`。
@@ -67,6 +69,13 @@ impl Guard {
             Self::ResourceToken => &["verify_resource_token"],
             Self::ActiveUser => &USER,
             Self::Superuser => &[USER[0], USER[1], USER[2], "get_current_active_superuser"],
+            Self::Administrator => &[
+                USER[0],
+                USER[1],
+                USER[2],
+                "get_current_active_superuser",
+                "_administrator",
+            ],
             Self::ManageUser => &[USER[0], USER[1], USER[2], "get_current_active_manage_user"],
             Self::DownloadViewer => &[USER[0], USER[1], USER[2], "get_current_download_viewer"],
             Self::CookieCloud => &["verify_server_enabled"],
@@ -242,6 +251,16 @@ async fn run_guard(
                 .await?
                 .0,
         ),
+        Guard::Administrator => {
+            let CurrentActiveSuperuser(user) =
+                CurrentActiveSuperuser::from_request_parts(parts, state).await?;
+            if !user.is_local() {
+                return Err(ApiError::forbidden(
+                    "请使用 MoviePilot 系统管理员账号管理渠道授权",
+                ));
+            }
+            Some(user)
+        }
         Guard::ManageUser => Some(
             CurrentActiveManageUser::from_request_parts(parts, state)
                 .await?

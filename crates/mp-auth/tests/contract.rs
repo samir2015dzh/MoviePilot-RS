@@ -61,6 +61,7 @@ fn tokens_encode_byte_identical() {
             agent_operation: opt_str(&input["agent_operation"]),
             agent_method: opt_str(&input["agent_method"]),
             agent_path: opt_str(&input["agent_path"]),
+            credential: None,
         };
         #[allow(clippy::cast_precision_loss)]
         let now = case["now"].as_i64().unwrap() as f64;

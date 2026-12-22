@@ -46,7 +46,7 @@
 //! | `GET /system/setting/{key}`、`/system/setting/public/{key}` | 超管 / 用户 | 设置字段、派生属性或系统配置；公开项只投影存储的 `id`/`name`/`type` |
 //! | `GET /system/settings`、`/settings/catalog`、`/settings/describe/{setting_key}` | 超管 | 设置合同（`contracts/api/static.json` 的 210 项定义、分组与别名）、脱敏与摘要、`revision` |
 //! | `GET /system/module-catalog`、`/module-settings`、`/modulelist` | 令牌 / 超管 / 令牌 | 模块目录与开关，按配置推导是否运行 |
-//! | `GET /system/update/status`、`POST /system/update/{check,download,install}`、`GET /system/message`（SSE） | 超管 / 资源令牌 | 站点资源包更新（#63，见 `mp-resource`）；消息流只发心跳 |
+//! | `GET /system/update/status`、`POST /system/update/{check,download,install}`、`GET /system/message`（SSE） | 超管 / 资源令牌 | 站点资源包更新（#63，见 `mp-resource`）；系统消息流 |
 //! | `GET /dashboard/{statistic,storage,downloader,schedule,cpu,memory}[2]`、`/dashboard/system`、`/dashboard/transfer`、`/dashboard/schedule[2]/{job_id}/progress` | 超管 / API 令牌（`*2`） | 本机 CPU、内存、本地目录用量取自 `/proc` 与 `statvfs`；定时服务取自 `mp-runtime` 调度器；本月新增与整理趋势取自整理历史（#45）；下载器速率、累计量与下载目录剩余空间取自下载器运行时（#52） |
 //! | `GET /media/source` | 令牌 | 内置媒体来源（按模块开关过滤） |
 //! | `/media/search`、`/media/{media_id}`、`/media/seasons`、`/media/groups/{tmdbid}`、`/media/group/seasons/{episode_group}` | 令牌 | 媒体、合集与人物搜索，媒体详情，季与剧集组（#77，见 [`routes::media`]），经 [`AppState::media_catalog`] |
@@ -78,6 +78,8 @@
 //! | `GET /system/img/{proxy}`、`/system/cache/image`、`/system/notification-image` | 资源令牌 / 资源令牌 / 签名地址 | 图片代理、图片缓存与通知图片（#91，见 [`routes::image`]），经 [`AppState::images`] 的 `mp-image` |
 //! | `GET /message/{history,web}`，`GET`、`DELETE /message/notification` | 令牌 / 超管（清理） | 消息历史与通知中心（#87，见 [`routes::message`]），经 `mp-message` |
 //! | `POST /notification/{config,manage}` | 超管 | 保存通知渠道与渠道管理动作（#87，见 [`routes::message`]） |
+//! | `POST`、`PUT /user/`，`PUT /user/current`，`POST /user/avatar/{user_id}`、`/user/config/{key}`，`DELETE /user/{id,name}/*` | 超管 / 用户（本人资料、头像与个人配置） | 用户管理与自助资料（#86，见 [`routes::user`]），经 `mp-auth` |
+//! | `POST /authorization/binding`；`GET`、`POST /authorization/`，`PUT /authorization/{member_id}` | 用户；网页登录的超管 | 渠道成员的关联码与审批（#86，见 [`routes::authorization`]），经 [`AppState::channel_authorization`] 的 `mp-authorization` |
 //! | 插件 | 见 [`routes::placeholder`] | 子系统未移植，返回“未配置”时的空结果 |
 //!
 //! 写接口有 `/storage` 下的存储实例、存储管理与文件管理（#41）、分类策略的发布与回滚（#43）和 `/history` 的删除、
@@ -153,6 +155,7 @@
 //! 与 Python 版的差异（#74）：媒体搜索的完成事件在结果写入缓存之后发出（Python 先发事件，紧接着读
 //! `/search/last` 可能读到旧结果）；其余见 `mp-search`。
 
+mod avatar;
 pub mod catalog;
 pub mod classification;
 mod config_schema;
@@ -316,6 +319,8 @@ pub struct AppState {
     search: Arc<OnceLock<search::SearchRuntime>>,
     /// 消息服务与各业务的通知端口（#87）
     messenger: Arc<OnceLock<messaging::Messenger>>,
+    /// 渠道授权服务；关联码的限次状态保存在里面，整个进程共用一个
+    channel_authorization: Arc<OnceLock<Arc<mp_authorization::ChannelAuthorization>>>,
     api_prefix: Arc<str>,
     proxies: Arc<proxy::TrustedHosts>,
 }
@@ -356,6 +361,7 @@ impl AppState {
             media_mapping_lookup: PortSlot::empty(),
             search: Arc::new(OnceLock::new()),
             messenger: Arc::new(OnceLock::new()),
+            channel_authorization: Arc::new(OnceLock::new()),
             api_prefix: Arc::from(api_prefix.trim_end_matches('/')),
             proxies: Arc::new(proxy::TrustedHosts::from_env()),
         }
@@ -382,6 +388,25 @@ impl AppState {
     /// 认证服务；尚未注入时为 503（Python “认证服务尚未初始化”）。
     pub fn auth(&self) -> Result<Arc<AuthService>, ApiError> {
         self.auth.get().cloned().ok_or_else(ApiError::not_ready)
+    }
+
+    /// 注入渠道授权服务（只生效一次）；没有注入时按认证服务的数据库与系统时钟创建。
+    pub fn set_channel_authorization(&self, service: mp_authorization::ChannelAuthorization) {
+        let _ = self.channel_authorization.set(Arc::new(service));
+    }
+
+    /// 渠道授权服务，消息接收（#88）与接口共用；认证服务尚未注入时为 503。
+    pub fn channel_authorization(
+        &self,
+    ) -> Result<Arc<mp_authorization::ChannelAuthorization>, ApiError> {
+        let auth = self.auth()?;
+        let service = self.channel_authorization.get_or_init(|| {
+            Arc::new(mp_authorization::ChannelAuthorization::new(
+                auth.pool().clone(),
+                Arc::new(mp_runtime::clock::SystemClock),
+            ))
+        });
+        Ok(Arc::clone(service))
     }
 
     /// 注入定时服务（只生效一次）；仪表盘的后台服务列表与进度从这里读取。
