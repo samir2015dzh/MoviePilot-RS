@@ -199,6 +199,13 @@ Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目
 | `interaction/api.json` | `/message/`、`/message/web`、`/message/commands`、`/message/commands/run` 与 `/webhook/` 的 7 个接口、60 个请求（工单 #88）：企业微信回调地址校验、令牌与权限、网页消息的文本与图片、命令执行与校验错误、媒体服务器回调的表单与参数；消息链与回调链是记录器，记录交给它们的内容 | 同上 | 5e9c74d |
 | `user/schema.json` | 用户管理与渠道授权（工单 #86）：5 个请求体模型的 JSON Schema，渠道成员的能力清单、支持的渠道、需要能力的操作与公开操作 | `export_user_contract.py` | 5e9c74d |
 | `user/api.json` | 用户写接口 7 个与 `/authorization` 4 个（工单 #86）：一次性 PostgreSQL 上的 14 个场景、161 个请求与 115 次授权服务调用（权限、请求校验、最后一个超级管理员、头像、个人配置、申请、审批、关联码、渠道停用与账号变更的影响），逐步记录响应或错误、私发的消息与各数据表的变化；时钟固定，密码哈希与关联码不写入 | 同上 | 5e9c74d |
+| `mcp/keys_schema.json`、`keys.json` | 个人 MCP 密钥与 MCP 请求体（工单 #95）：请求体的 JSON Schema；一次性 PostgreSQL 上的 7 个场景、137 个请求（创建、查看、吊销、管理员审计、权限与校验错误），逐步记录响应与数据表变化；密钥、编号与时钟是固定的合成值 | `export_mcp_contract.py` | 5e9c74d |
+| `mcp/catalog.json`、`api_schema.json` | MCP 的操作目录与参数合同（工单 #95），编译进 `mp-mcp`：184 个业务操作的接口、级别、影响、恢复方式与确认要求，9 个工具，45 个服务动作；`api_schema.json` 的 `schema` 是 Python 由业务 OpenAPI 生成的输入合同原文。`mp-mcp` 按 `src/catalog.rs` 的名单去掉 17 个、暂不开放 10 个 | 同上 | 5e9c74d |
+| `mcp/core.json` | MCP 的策略与处理规则（工单 #95）：网页权限 183 例、参数校验 1007 例、按级别与权限裁剪的合同、确认令牌（固定密钥与时钟）、脱敏 2377 例、结果封装与截断 79 例 | 同上 | 5e9c74d |
+| `mcp/protocol.json` | MCP 协议（工单 #95）：真实的 `/mcp` 处理函数，35 组 725 个 JSON-RPC 请求（协议版本、批量与非法请求、目录、确认、限流、资料检索、资源、各主体的权限）和 6 个主体的 228 个 REST 请求；业务接口、资料服务与服务工具是记录器，长文本以 `{字符:次数}` 与摘要表示 | 同上 | 5e9c74d |
+| `mcp/database.json` | 数据库工具（工单 #95）：SQL 词法判断 63 例，一次性 PostgreSQL 上的 53 步执行（列类型、行数上限、写入、凭据表、错误） | 同上 | 5e9c74d |
+| `mcp/services.json` | 下载器与媒体服务器工具（工单 #95）：真实脚本 `mp-downloader.py`、`mp-mediaserver.py` 对本地模拟服务的 122 与 81 个用例，含请求与应答原文；只有合成的地址与凭据 | 同上 | 5e9c74d |
+| `mcp/resources.json` | 只读资源（工单 #95）：Python 的列出与读取规则对着 `crates/mp-mcp/resources` 运行，31 个条目与 86 个地址（含路径穿越、编码与大小写变体）；资源本身由 `export_mcp_resources.py` 生成，删改逐条列在 `scripts/mcp_cases/resource_edits.py` | 同上 | 5e9c74d |
 | `emby/scenarios.json`、`module.json` | Emby 媒体服务器：真实 `app/modules/emby` 驱动本地模拟 Emby。客户端 30 个场景（初始化与用户解析、管理员回退、重连、服务器 ID 回退路径、配置缺失、不可达主机、API 密钥错误、用户认证、媒体库与同步库过滤、电影搜索、条目详情与投影、剧集季集的「查询失败」与「未找到」两类结果、缓存 ID 失效重搜、媒体库条目分页与递归、继续观看与最近入库、远程与外网图片、刷新、15 种 Webhook 报文与 6 种异常报文、自定义请求），模块 7 个场景（按 `MediaServers` 初始化与初始化错误、`media_exists`、统计、`mediaserver_*`、Webhook 路由、`test`、`scheduler_job`、用户认证与拦截）；共 417 次请求的请求/应答原文与 296 步结果；固定测试凭据 API 密钥 `emby-test-api-key-0000` | 本仓 `export_emby_contract.py` | 4a7a361 |
 | `emby/units.json` | `format_emby_item`（30）、`from_provider_ids`（15）、`is_compatible`（10）、`emby_episode_numbers`（14）、`emby_query_params`（7）、`emby_latest_watch_state`（10）、`standardize_base_url`（7）、`MediaServerConf` 校验（17） | 同上 | 4a7a361 |
 | `torrent/rules.json` | 种子获取与解析纯规则（工单 #53）：17 个种子样本的 `get_fileinfo_from_torrent_content`、`download_hashes`（v1/v2/混合、截断、尾随垃圾、HTML、磁力）与 `is_magnet_link`，磁力文本哈希 8、`resource_identity` 12、`is_expiring_download_url` 8、`rate_limit_cooldown` 14、`torrent_rate_limit_error` 11、首次下载确认页识别与表单解析 14、`resolve_site_user_agent` 8、`_credential_origin` 14、换票缓存键 `_indirect_torrent_cache_key` 5；`app/domain/torrent.py` 的 `episode_selection_for_context` 8、`select_torrent_files` 12、`select_episode_files` 5、`ConfirmedSelection` 读取 16 与记录 5、`decide_existing_task` 14、`confirmed_target_files` 6 | 本仓 `export_torrent_contract.py` | 4a7a361 |
@@ -889,6 +896,17 @@ CookieCloud 契约（同上；`sync.json` 需要一次性 PostgreSQL，不访问
 /path/to/MoviePilot/.venv/bin/python scripts/export_user_contract.py \
   --python-repo /path/to/MoviePilot --output-dir contracts/user \
   --pg-url postgresql://postgres@HOST:5432/postgres --pg-prefix t86
+```
+
+MCP（工单 #95，同上，需要一次性 PostgreSQL；不连接任何外部服务）。第一条生成随程序提供的 Skill 与文档，第二条用
+`--only 部分名` 可以只导出一部分：
+
+```bash
+/path/to/MoviePilot/.venv/bin/python scripts/export_mcp_resources.py \
+  --python-repo /path/to/MoviePilot --output-dir crates/mp-mcp/resources
+/path/to/MoviePilot/.venv/bin/python scripts/export_mcp_contract.py \
+  --python-repo /path/to/MoviePilot --output-dir contracts/mcp \
+  --pg-url postgresql://postgres@HOST:5432/postgres --pg-prefix t95
 ```
 
 `docs/api-coverage.json`（Rust 版已实现接口清单）不在本目录：它由 `crates/mp-api/tests/readonly_http.rs`
