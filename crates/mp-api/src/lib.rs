@@ -182,6 +182,35 @@ impl std::fmt::Debug for SiteEventSink {
     }
 }
 
+/// 只注入一次的端口（`Debug` 只写名称）。
+struct PortSlot<T: ?Sized>(Arc<OnceLock<Arc<T>>>);
+
+impl<T: ?Sized> PortSlot<T> {
+    fn empty() -> Self {
+        Self(Arc::new(OnceLock::new()))
+    }
+
+    fn set(&self, port: Arc<T>) {
+        let _ = self.0.set(port);
+    }
+
+    fn get(&self) -> Option<Arc<T>> {
+        self.0.get().cloned()
+    }
+}
+
+impl<T: ?Sized> Clone for PortSlot<T> {
+    fn clone(&self) -> Self {
+        Self(Arc::clone(&self.0))
+    }
+}
+
+impl<T: ?Sized> std::fmt::Debug for PortSlot<T> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("PortSlot")
+    }
+}
+
 /// 路由共享状态。认证服务在数据库就绪后才注入；之前访问业务接口返回 503。
 #[derive(Debug, Clone)]
 pub struct AppState {
@@ -204,6 +233,10 @@ pub struct AppState {
     site_access: Arc<OnceLock<Arc<mp_site_access::SiteAccess>>>,
     /// 专站爬虫；全进程一份，爬虫内的令牌与结果缓存才能跨请求复用
     site_adapters: mp_site_access::AdapterRegistry,
+    /// 浏览器渲染（工单 #70 注入，未注入时不可用）
+    site_browser: PortSlot<dyn mp_site_access::SiteBrowser>,
+    /// 浏览器登录取 Cookie（同上）
+    site_login: PortSlot<dyn mp_site_access::SiteLogin>,
     api_prefix: Arc<str>,
     proxies: Arc<proxy::TrustedHosts>,
 }
@@ -233,6 +266,8 @@ impl AppState {
             site_resources: Arc::new(OnceLock::new()),
             site_access: Arc::new(OnceLock::new()),
             site_adapters: mp_site_access::AdapterRegistry::default(),
+            site_browser: PortSlot::empty(),
+            site_login: PortSlot::empty(),
             api_prefix: Arc::from(api_prefix.trim_end_matches('/')),
             proxies: Arc::new(proxy::TrustedHosts::from_env()),
         }
@@ -463,7 +498,7 @@ impl AppState {
                 sites: self.sites.get().cloned(),
                 pool: service.pool().clone(),
                 http: Arc::new(mp_site_access::HttpSite),
-                browser: Arc::new(mp_site_access::UnavailableBrowser),
+                browser: self.site_browser(),
                 adapters: self.site_adapters.clone(),
                 limiter: mp_site::throttle::shared_limiter(),
                 sleeper: Arc::new(mp_torrent::helper::TokioSleeper),
@@ -478,6 +513,33 @@ impl AppState {
                 }),
             },
         ))
+    }
+
+    /// 注入浏览器仿真（只生效一次）：站点连接测试、RSS 链接获取等渲染页面，以及登录取 Cookie 都用它。
+    pub fn set_browser_emulation(&self, browser: mp_site_access::EmulatedBrowser) {
+        self.set_site_login(Arc::new(browser.clone()));
+        self.site_browser.set(Arc::new(browser));
+    }
+
+    /// 只注入登录端口（契约测试用替身）。
+    pub fn set_site_login(&self, login: Arc<dyn mp_site_access::SiteLogin>) {
+        self.site_login.set(login);
+    }
+
+    /// 浏览器渲染端口；未注入时一律返回不可用。
+    #[must_use]
+    pub fn site_browser(&self) -> Arc<dyn mp_site_access::SiteBrowser> {
+        self.site_browser
+            .get()
+            .unwrap_or_else(|| Arc::new(mp_site_access::UnavailableBrowser))
+    }
+
+    /// 浏览器登录端口；未注入时一律返回不可用。
+    #[must_use]
+    pub fn site_login(&self) -> Arc<dyn mp_site_access::SiteLogin> {
+        self.site_login
+            .get()
+            .unwrap_or_else(|| Arc::new(mp_site_access::UnavailableLogin))
     }
 
     /// 另外接收站点写操作提交后的事件（只生效一次；契约测试用来核对事件）。

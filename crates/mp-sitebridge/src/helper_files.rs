@@ -13,6 +13,9 @@ macro_rules! helper_file {
 pub const HELPER_FILES: &[(&str, &str)] = &[
     helper_file!("sitebridge_helper.py"),
     helper_file!("_sitebridge_rpc.py"),
+    helper_file!("browser_worker.py"),
+    helper_file!("_browser_login.py"),
+    helper_file!("_browser_tree.py"),
     helper_file!("app/__init__.py"),
     helper_file!("app/runtime/__init__.py"),
     helper_file!("app/runtime/config.py"),
@@ -32,6 +35,9 @@ pub const HELPER_FILES: &[(&str, &str)] = &[
 
 /// 入口脚本名。
 pub const HELPER_ENTRY: &str = "sitebridge_helper.py";
+
+/// 浏览器工作进程的入口脚本名。
+pub const BROWSER_ENTRY: &str = "browser_worker.py";
 
 /// 把辅助进程文件写到 `dir`（覆盖旧版本），返回入口脚本路径。
 ///

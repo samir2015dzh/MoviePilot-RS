@@ -1,0 +1,286 @@
+"""
+浏览器工作进程回归测试：登录识别与流程、浏览器调用顺序和 Python 版对拍（``contracts/browser/``），主进程消失时的整树清理。
+
+由 ``cargo test -p mp-sitebridge``（``tests/bridge.rs`` 的 ``helper_unit_tests``）运行，浏览器是替身。登录对拍需要
+``lxml``，没有时跳过并注明。
+"""
+
+from __future__ import annotations
+
+import copy
+import json
+import os
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from pathlib import Path
+from types import ModuleType
+from typing import Any
+from unittest import mock
+
+HELPER = Path(__file__).resolve().parent.parent
+CONTRACTS = HELPER.parent.parent.parent / "contracts" / "browser"
+FIXTURES = HELPER.parent / "tests" / "fixtures" / "browser"
+if str(HELPER) not in sys.path:
+    sys.path.insert(0, str(HELPER))
+
+import _browser_tree as tree  # noqa: E402
+import _sitebridge_rpc as rpc  # noqa: E402
+import browser_worker as worker  # noqa: E402
+from tests.browser_scenarios import ScenarioContext  # noqa: E402
+
+try:
+    from lxml import etree
+
+    import _browser_login as login
+
+    HAVE_LXML = True
+except ImportError:
+    HAVE_LXML = False
+
+LIMITS = {"operation": 60, "close": 5, "idle": 900}
+
+
+def contract(name: str) -> dict[str, Any]:
+    return json.loads((CONTRACTS / f"{name}.json").read_text(encoding="utf-8"))
+
+
+class FakeClock:
+    """
+    只推进读数的时钟。
+    """
+
+    def __init__(self, now: float) -> None:
+        self.now = now
+        self.sleeps: list[float] = []
+
+    def monotonic(self) -> float:
+        return self.now
+
+    time = monotonic
+
+    def sleep(self, seconds: float) -> None:
+        self.sleeps.append(seconds)
+        self.now += seconds
+
+
+class Recorder:
+    """
+    主进程一侧的替身：收下日志、阶段与结果，按序给出验证码。
+    """
+
+    def __init__(self, captchas: list[Any]) -> None:
+        self._captchas = list(captchas)
+        self.logs: list[list[str]] = []
+        self.result: Any = None
+        self.asked: list[list[str]] = []
+        self.stages: list[str] = []
+
+    def notify(self, method: str, params: dict[str, Any]) -> None:
+        if method == "log":
+            self.logs.append([params["level"], params["message"]])
+        elif method == "browser.result":
+            self.result = params["value"]
+        elif method == "browser.phase":
+            self.stages.append(params["stage"])
+
+    def call(self, _method: str, params: dict[str, Any], _timeout: Any = None) -> Any:
+        self.asked.append([params["url"], params["cookie"], params["ua"]])
+        return self._captchas.pop(0)
+
+
+@unittest.skipUnless(HAVE_LXML, "测试解释器没有 lxml，跳过登录识别对拍")
+class LoginContractTest(unittest.TestCase):
+    """
+    ``contracts/browser/login.json``。
+    """
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.contract = contract("login")
+        cls.form = login.SiteLogin
+
+    def test_forms(self) -> None:
+        for case in self.contract["forms"]:
+            html = etree.HTML(case["html"])
+            actual = {
+                "html": case["html"],
+                "fields": list(self.form._find_login_fields(html)),
+                "captcha": list(self.form._find_captcha_source(html)),
+                "twostep": self.form._first_xpath(html, "twostep"),
+                "submit": self.form._first_xpath(html, "submit"),
+                "login_url": self.form._find_login_page_url(html, "https://pt.example.org/"),
+            }
+            self.assertEqual(case, actual)
+
+    def test_texts(self) -> None:
+        for case in self.contract["issues"]:
+            self.assertEqual(case["result"], self.form._page_issue(case["html"], case["url"]), case)
+        for case in self.contract["errors"]:
+            self.assertEqual(case["result"], self.form._error_message(case["html"]), case)
+        for case in self.contract["cookies"]:
+            self.assertEqual(case["result"], self.form.parse_cookies(case["cookies"]), case)
+        for case in self.contract["logged_in"]:
+            self.assertEqual(case["result"], login.is_logged_in(case["html"]), case)
+
+    def test_two_step_codes(self) -> None:
+        for case in self.contract["totp"]:
+            logs: list[list[str]] = []
+            result = login.two_step_value(case["code"], lambda *line, sink=logs: sink.append(list(line)),
+                                          lambda now=case["now"]: now)
+            self.assertEqual(case["result"], result, case)
+            self.assertEqual(case["logs"], logs, case)
+
+    def test_flows(self) -> None:
+        for case in self.contract["flows"]:
+            with self.subTest(case["name"]):
+                clock = FakeClock(self.contract["now"])
+                context = ScenarioContext(case["page"])
+                logs: list[list[str]] = []
+                asked: list[list[str]] = []
+                answers = list(case["captchas"])
+
+                def captcha(*request: str, asked: Any = asked, answers: Any = answers) -> str:
+                    asked.append(list(request))
+                    return answers.pop(0) or ""
+
+                with mock.patch.object(login.two_step_value, "__defaults__", (clock.time,)):
+                    result = login.SiteLogin(captcha, lambda *line, sink=logs: sink.append(list(line)), clock.sleep).run(
+                        context.page, url=case["url"], username=case["username"], password=case["password"],
+                        two_step_code=case["code"], timeout=case["timeout"])
+                self.assertEqual(case["result"], list(result))
+                self.assertEqual(case["captcha_requests"], asked)
+                self.assertEqual(case["calls"], context.calls)
+                self.assertEqual(case["sleeps"], clock.sleeps)
+                self.assertEqual(case["logs"], logs)
+
+
+class PageContractTest(unittest.TestCase):
+    """
+    ``contracts/browser/page.json``：整个任务的启动参数、浏览器调用顺序、结果与日志。
+    """
+
+    def test_scenarios(self) -> None:
+        document = contract("page")
+        for case in document["scenarios"]:
+            if case["operation"] == "login" and not HAVE_LXML:
+                continue
+            with self.subTest(case["name"]):
+                self._replay(case, document["now"])
+
+    def _replay(self, case: dict[str, Any], now: int) -> None:
+        clock = FakeClock(now)
+        context = ScenarioContext(case["page"])
+        launches: list[dict[str, Any]] = []
+
+        def launch_context(**kwargs: Any) -> Any:
+            launches.append(kwargs)
+            if case["page"].get("launch_error"):
+                raise RuntimeError(case["page"]["launch_error"])
+            return context
+
+        module = ModuleType("cloakbrowser")
+        module.launch_context = launch_context  # type: ignore[attr-defined]
+        recorder = Recorder(case.get("captchas", []))
+        params = {**{key: case.get(key) for key in ("operation", "url", "cookies", "ua", "proxy", "timeout", "humanize",
+                                                    "human_preset", "username", "password")},
+                  "two_step_code": case.get("code"), "headless": False, "limits": LIMITS}
+        with mock.patch.dict(sys.modules, {"cloakbrowser": module}), \
+                mock.patch.object(worker, "time", clock), \
+                mock.patch.object(worker.Job, "_start_display", lambda _self: None):
+            outcome = worker.Job(recorder, copy.deepcopy(params), clock.sleep).run()
+        self.assertEqual({}, outcome)
+        result = recorder.result
+        if case["operation"] == "login" and result is not None:
+            result = [result["cookie"], result["ua"], result["message"]]
+        self.assertEqual(case["result"], result)
+        self.assertEqual(case["launches"], launches)
+        self.assertEqual(case["captcha_requests"], recorder.asked)
+        self.assertEqual(case["calls"], context.calls)
+        self.assertEqual(case["sleeps"], clock.sleeps)
+        self.assertEqual(case["logs"], recorder.logs)
+        self.assertEqual("launch", recorder.stages[0])
+        self.assertEqual("close", recorder.stages[-1])
+
+
+class SecretsTest(unittest.TestCase):
+    """
+    日志与文案脱敏。
+    """
+
+    def test_every_form_is_hidden(self) -> None:
+        secrets = worker.Secrets()
+        secrets.add('pa"ss word')
+        secrets.add_cookie("uid=7777; token=abcd; ")
+        secrets.add(None)
+        secrets.add(" ")
+        text = secrets.clean('x pa"ss word y pa\\"ss word z pa%22ss%20word pa%22ss+word uid=7777 abcd')
+        self.assertEqual("x *** y *** z *** *** uid=*** ***", text)
+
+
+@unittest.skipUnless(Path("/proc/self/environ").exists(), "进程树清理依赖 Linux /proc")
+class OrphanTest(unittest.TestCase):
+    """
+    主进程消失（连接断开）时，工作进程自己收掉整棵浏览器进程树再退出。
+    """
+
+    def test_tree_is_removed_when_host_disappears(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            ours, theirs = socket.socketpair()
+            owner = f"orphan-{os.getpid()}-{time.monotonic_ns()}"
+            process = subprocess.Popen(
+                [sys.executable, "-I", "-B", str(HELPER / "browser_worker.py"), "--path", str(FIXTURES)],
+                stdin=theirs, env={**os.environ, tree.OWNER_ENV: owner}, stderr=subprocess.DEVNULL)
+            theirs.close()
+            try:
+                connection = rpc.Connection(ours, workers=1)
+                pids = self._start_job(connection, directory)
+                self.assertEqual(3, len(pids))
+                self.assertIsNone(process.poll())
+                ours.shutdown(socket.SHUT_RDWR)
+                self.assertEqual(0, process.wait(timeout=20))
+                self.assertEqual(set(), tree.owned_processes(owner, os.getpid()))
+                self.assertEqual([], [pid for pid in pids if self._alive(pid)])
+            finally:
+                ours.close()
+                if process.poll() is None:
+                    process.kill()
+                process.wait()
+                tree.kill_tree(owner, os.getpid())
+
+    @staticmethod
+    def _alive(pid: int) -> bool:
+        try:
+            state = Path(f"/proc/{pid}/stat").read_bytes().rpartition(b")")[2].split()[0]
+        except OSError:
+            return False
+        return state not in (b"Z", b"X")
+
+    def _start_job(self, connection: Any, directory: str) -> list[int]:
+        import threading
+
+        threading.Thread(target=connection.serve, args=(lambda *_args: None,), daemon=True).start()
+        params = {"operation": "render", "url": "https://pt.example.org/", "ua": "goto-hang", "human_preset": directory,
+                  "headless": True, "timeout": 30, "humanize": True, "limits": LIMITS}
+
+        def call() -> None:
+            try:
+                connection.call("run", params, 60)
+            except Exception:  # noqa: BLE001
+                pass
+
+        threading.Thread(target=call, daemon=True).start()
+        deadline = time.monotonic() + 20
+        while time.monotonic() < deadline:
+            found = [int(path.name[4:]) for path in Path(directory).glob("pid-*")]
+            if len(found) == 3:
+                return found
+            time.sleep(0.02)
+        return []
+
+
+if __name__ == "__main__":
+    unittest.main()

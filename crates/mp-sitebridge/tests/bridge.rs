@@ -7,8 +7,11 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
+use mp_sitebridge::browser::{
+    BrowserError, BrowserLimits, BrowserPage, BrowserPool, BrowserSettings,
+};
 use mp_sitebridge::{
     BoxFuture, BridgeError, BridgeState, HelperLogLevel, HostError, HostServices, HttpRequest,
     HttpResponse, SiteBridge, SiteBridgeSettings, SiteOperReply, send_with_mp_http,
@@ -175,7 +178,7 @@ async fn auth_server() -> (String, Arc<Mutex<Vec<String>>>) {
 }
 
 struct Fixture {
-    _root: TempDir,
+    root: TempDir,
     bridge: SiteBridge,
     host: Arc<FakeHost>,
     seen: Arc<Mutex<Vec<String>>>,
@@ -217,7 +220,7 @@ async fn start(with_extension: bool, tune: impl FnOnce(&mut SiteBridgeSettings))
     tune(&mut settings);
     let bridge = SiteBridge::start(settings, Arc::clone(&host) as Arc<dyn HostServices>);
     Fixture {
-        _root: root,
+        root,
         bridge,
         host,
         seen,
@@ -549,4 +552,52 @@ fn helper_unit_tests() {
         String::from_utf8_lossy(&output.stdout),
         String::from_utf8_lossy(&output.stderr)
     );
+}
+
+/// 浏览器长操作在独立的工作进程里：卡住时，资源包调用照常及时应答。
+#[tokio::test]
+async fn hung_browser_does_not_block_resource_calls() {
+    let f = start(true, |_| {}).await;
+    f.bridge.wait_ready(Duration::from_secs(20)).await.unwrap();
+    let directory = f.root.0.join("browser");
+    std::fs::create_dir_all(&directory).unwrap();
+    let mut settings = BrowserSettings::new(python(), f.root.0.join("browser-helper"));
+    settings.python_path =
+        vec![Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/browser")];
+    let limits = BrowserLimits {
+        max_concurrency: 1,
+        queue_timeout: Duration::from_secs(20),
+        operation_timeout: Duration::from_secs(20),
+        close_timeout: Duration::from_secs(5),
+    };
+    let pool = BrowserPool::new(settings, Arc::new(move || limits.clone()));
+    let page = BrowserPage {
+        url: "https://pt.example.org/".into(),
+        cookies: None,
+        ua: Some("goto-hang".into()),
+        proxy: None,
+        headless: true,
+        timeout: 30,
+        humanize: true,
+        human_preset: directory.display().to_string(),
+    };
+    let hung = tokio::spawn({
+        let pool = pool.clone();
+        async move { pool.render(&page).await }
+    });
+    let started = Instant::now();
+    while std::fs::read_dir(&directory).unwrap().count() < 3 {
+        assert!(started.elapsed() < Duration::from_secs(15), "浏览器未启动");
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    for _ in 0..20 {
+        tokio::time::timeout(Duration::from_secs(1), f.bridge.auth_level())
+            .await
+            .expect("资源包调用被浏览器阻塞")
+            .unwrap();
+    }
+    assert!(!hung.is_finished());
+    pool.shutdown().await;
+    assert!(matches!(hung.await.unwrap(), Err(BrowserError::Cancelled)));
+    f.bridge.shutdown().await;
 }

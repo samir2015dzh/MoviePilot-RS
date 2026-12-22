@@ -8,6 +8,7 @@
 //! | `GET /site/{site_id}` | 管理用户 | 站点详情 |
 //! | `DELETE /site/{site_id}` | 管理用户 | 删除站点 |
 //! | `POST /site/priorities` | 管理用户 | 批量更新优先级 |
+//! | `GET\|POST /site/cookie/{site_id}` | 管理用户 | 用账号密码仿真登录，更新 Cookie 与 User-Agent（#70） |
 //! | `POST /site/cookie/{site_id}/set` | 管理用户 | 直接保存 Cookie 与 User-Agent |
 //! | `GET /site/mapping` | 超级用户 | 域名到站点名的映射 |
 //! | `GET /site/statistic` | 令牌 | 站点访问统计（兼容分页） |
@@ -57,6 +58,7 @@ use crate::response::{
 use crate::routes::history::content_type;
 use crate::routes::system::system_config;
 use mp_resource::auth::normalize_site_auth_params;
+use mp_sitebridge::browser::BrowserCredentials;
 
 const PLAIN: CollectionMode = CollectionMode::Plain {
     page: None,
@@ -72,6 +74,11 @@ const RESOURCE_MODE: CollectionMode = CollectionMode::Plain {
 /// 登记的路由。
 #[allow(clippy::too_many_lines)]
 pub fn routes() -> Vec<Route> {
+    const COOKIE: &[Param] = &[
+        Param::required_str("username"),
+        Param::required_str("password"),
+        Param::str("code"),
+    ];
     const USERDATA: &[Param] = &[
         Param::str("workdate"),
         Param::PAGE,
@@ -132,6 +139,20 @@ pub fn routes() -> Vec<Route> {
             manage,
             &[],
             post(update_priorities),
+        ),
+        route(
+            Method::GET,
+            "/site/cookie/{site_id}",
+            manage,
+            COOKIE,
+            get(update_cookie),
+        ),
+        route(
+            Method::POST,
+            "/site/cookie/{site_id}",
+            manage,
+            &[],
+            post(update_cookie_by_body),
         ),
         route(
             Method::POST,
@@ -1044,6 +1065,94 @@ async fn update_site(
         .map_err(|e| site_error(&e))?;
     publish(&state, &outcome);
     Ok(outcome_response(&outcome))
+}
+
+/// 登录站点并保存 Cookie。放进独立任务：浏览器登录可能要几分钟，客户端提前断开时仍完成保存（同 Python）。
+async fn login_and_save(
+    state: &AppState,
+    site_id: i64,
+    credentials: BrowserCredentials,
+) -> Result<Response, ApiError> {
+    let site = site_by_id(state, site_id).await.map_err(|error| {
+        if error.status == StatusCode::NOT_FOUND {
+            ApiError::new(StatusCode::NOT_FOUND, format!("站点 {site_id} 不存在！"))
+        } else {
+            error
+        }
+    })?;
+    let service = state.auth()?;
+    let login = state.site_login();
+    let outcome = tokio::spawn(async move {
+        let outcome = mp_site_access::cookie::update_cookie(
+            service.pool(),
+            login.as_ref(),
+            &site,
+            credentials,
+        )
+        .await;
+        match &outcome {
+            Ok(update) if update.success => {
+                tracing::info!("站点【{}】Cookie&UA更新成功", site.name);
+            }
+            Ok(update) => {
+                tracing::error!("站点【{}】Cookie&UA更新失败：{}", site.name, update.message);
+            }
+            Err(_) => {}
+        }
+        outcome
+    })
+    .await
+    .map_err(|e| ApiError::internal(&e))?
+    .map_err(|e| site_error(&e))?;
+    // `outcome.rss_domain` 是需要补全 RSS 链接的站点（Python `ensure_site_rss`），由 #69 在上面的任务里接入。
+    Ok(response::reply(
+        outcome.success,
+        &outcome.message,
+        Value::Null,
+    ))
+}
+
+/// `GET /site/cookie/{site_id}`：账号密码放在查询参数。
+async fn update_cookie(
+    State(state): State<AppState>,
+    Path(site_id): Path<String>,
+    ctx: Ctx,
+) -> Result<Response, ApiError> {
+    let text = |name: &str| ctx.query.str(name).map(str::to_owned);
+    let credentials = BrowserCredentials {
+        username: text("username").unwrap_or_default(),
+        password: text("password").unwrap_or_default(),
+        two_step_code: text("code"),
+    };
+    login_and_save(&state, path_site_id(&site_id)?, credentials).await
+}
+
+/// `POST /site/cookie/{site_id}`：账号密码放在请求体。
+async fn update_cookie_by_body(
+    State(state): State<AppState>,
+    Path(site_id): Path<String>,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Result<Response, ApiError> {
+    let site_id = path_site_id(&site_id)?;
+    let mut fields = Fields::parse_json_body(&body, content_type(&headers));
+    let username = fields.required_str("username");
+    let password = fields.required_str("password");
+    let code = if fields.body_ok() {
+        fields.optional_str("code")
+    } else {
+        Some(None)
+    };
+    fields.finish()?;
+    let (Some(username), Some(password), Some(two_step_code)) = (username, password, code) else {
+        return Err(ApiError::internal(&"请求体解析失败"));
+    };
+    let credentials = BrowserCredentials {
+        username,
+        password,
+        two_step_code,
+    };
+    login_and_save(&state, site_id, credentials).await
 }
 
 /// `POST /site/cookie/{site_id}/set`：直接保存 Cookie 与 User-Agent。
