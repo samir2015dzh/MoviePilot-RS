@@ -20,6 +20,7 @@ use axum::response::Response;
 use axum::routing::{get, post};
 use mp_auth::service::AuthService;
 use mp_config::{FIELDS, Settings};
+use mp_message::system::SystemMessages;
 use serde_json::{Map, Value, json};
 
 use crate::AppState;
@@ -652,14 +653,38 @@ async fn update_install(
     Ok(response::reply(success, &message, Value::Null))
 }
 
-/// `GET /system/message`：SSE，每 3 秒一次空心跳（与 Python 无积压消息时相同）。
-async fn message() -> Response {
-    let stream = futures_util::stream::unfold(true, |first| async move {
-        if !first {
-            tokio::time::sleep(Duration::from_secs(3)).await;
-        }
-        Some((Ok::<_, std::convert::Infallible>("data: \n\n"), false))
-    });
+/// `GET /system/message`：SSE，每 3 秒推送一次积压的实时消息，没有时发空心跳；服务停止时结束。
+///
+/// 每条消息只推给先取到它的连接（与 Python 共用一个队列相同）。
+async fn message(State(state): State<AppState>) -> Response {
+    let queue = state.messenger().map(|m| m.service().system().clone());
+    let stop = state.subscriptions().stop;
+    let stream =
+        futures_util::stream::unfold((queue, stop, true), |(queue, stop, first)| async move {
+            if !first {
+                for _ in 0..30 {
+                    if stop.is_stopped() {
+                        return None;
+                    }
+                    tokio::time::sleep(Duration::from_millis(100)).await;
+                }
+            }
+            let messages = queue
+                .as_ref()
+                .map(SystemMessages::drain)
+                .unwrap_or_default();
+            let text = if messages.is_empty() {
+                "data: \n\n".to_owned()
+            } else {
+                messages.iter().fold(String::new(), |out, message| {
+                    out + "data: " + message + "\n\n"
+                })
+            };
+            Some((
+                Ok::<_, std::convert::Infallible>(text),
+                (queue, stop, false),
+            ))
+        });
     let mut response = Response::new(Body::from_stream(stream));
     *response.status_mut() = StatusCode::OK;
     response.headers_mut().insert(

@@ -1,9 +1,10 @@
 //! 判定完成期间订阅被修改、删除或由其他流程完成：不用旧快照覆盖，也不丢订阅与历史。
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use mp_db::prepare_database;
 use mp_download::existence::{ExistenceSource, ExistingMedia, ItemQuery, MediaServerQueryError};
+use mp_download::submission::{DownloadMessenger, NotificationContext, NotificationMessage};
 use mp_meta::{MediaType, ParseOptions, parse_metainfo};
 use mp_recognize::MediaInfo;
 use mp_runtime::event::{ChainEventType, EventHandler};
@@ -12,7 +13,7 @@ use mp_subscribe::chain::SubscribeChain;
 use mp_subscribe::completion::CompletionCheck;
 use mp_subscribe::lookup::BoxFuture;
 use mp_transfer::snapshot::{media_to_dict, meta_to_dict};
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 use sqlx::{AssertSqlSafe, PgPool};
 use tracing_subscriber::layer::SubscriberExt as _;
 
@@ -277,6 +278,61 @@ async fn concurrent_completions_take_effect_once() {
         let events = calls.iter().filter(|call| call[1] == "subscribe.complete");
         assert_eq!(events.count(), 1);
     }
+}
+
+/// 冻结通知时把渲染用的变量写进标题，并记录发出的内容。
+#[derive(Default)]
+struct Rendering(Mutex<Vec<Map<String, Value>>>);
+
+impl DownloadMessenger for Rendering {
+    fn post_message(&self, message: NotificationMessage) -> BoxFuture<'_, ()> {
+        self.0.lock().unwrap().push(message.model_dump());
+        Box::pin(async {})
+    }
+
+    fn snapshot(
+        &self,
+        mut message: NotificationMessage,
+        context: NotificationContext,
+    ) -> BoxFuture<'_, Map<String, Value>> {
+        let title = context.media.and_then(|media| media.title().cloned());
+        assert!(context.meta.is_some());
+        message.title = Some(json!([title, context.extra]).to_string());
+        Box::pin(async move { message.model_dump() })
+    }
+
+    fn system_message<'a>(&'a self, _: &'a str, _: &'a str) -> BoxFuture<'a, ()> {
+        Box::pin(async {})
+    }
+}
+
+/// 完成通知在提交前渲染：即时发送的与 Outbox 里保存的是同一份。
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn completion_notice_is_rendered_before_commit() {
+    let mut stage = Stage::new("completion_notice").await;
+    let messenger = Arc::new(Rendering::default());
+    stage.chain.messenger = Arc::clone(&messenger) as _;
+    stage.begin(json!([1, 2, 3, 4])).await;
+    sqlx::query("UPDATE subscribe SET username = '用户甲'")
+        .execute(&stage.pool)
+        .await
+        .unwrap();
+    assert!(Box::pin(stage.finish()).await.unwrap());
+    let sent = messenger.0.lock().unwrap().clone();
+    assert_eq!(sent.len(), 1);
+    let want = json!(["剧甲", {"msgstr": "订阅", "username": "用户甲"}]).to_string();
+    assert_eq!(sent[0]["title"], json!(want));
+    assert_eq!(sent[0]["ctype"], "subscribeComplete");
+    let payload: Value = sqlx::query_scalar(
+        "SELECT payload::jsonb FROM outboxmessage WHERE topic = 'subscribe.complete.notification'",
+    )
+    .fetch_one(&stage.pool)
+    .await
+    .unwrap();
+    assert!(
+        payload.to_string().contains(&json!(want).to_string()),
+        "{payload}"
+    );
 }
 
 /// 历史、删除与 Outbox 意图在同一事务：任一写入失败时订阅原样保留。

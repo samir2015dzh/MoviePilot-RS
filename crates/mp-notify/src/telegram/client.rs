@@ -1279,7 +1279,7 @@ impl Telegram {
         if !allowed {
             return Some(json!({"success": false}));
         }
-        let Some((content, _suffix)) = image::load_image(image, self.env.trust_env).await else {
+        let Some((content, _suffix)) = image::load_image(image, &self.env).await else {
             return Some(json!({"success": false}));
         };
         let mode = format::normalize_parse_mode(parse_mode);

@@ -804,6 +804,9 @@ fn message_json(message: &AuthMessage) -> Value {
         AuthMessage::System { title, message } => {
             json!({"kind": "put_message", "title": title, "message": message, "role": "system"})
         }
+        AuthMessage::Warning { title, message } => json!({
+            "kind": "put_message", "title": title, "message": message, "role": "system", "level": "warning",
+        }),
         AuthMessage::Notify { title, text, link } => json!({
             "kind": "post_message", "title": title, "text": text, "link": link, "mtype": "手动处理",
         }),

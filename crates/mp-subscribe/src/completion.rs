@@ -25,11 +25,11 @@ use std::collections::BTreeSet;
 use mp_download::batch::NoExists;
 use mp_download::batch::selection::{update_no_exists_episodes, update_no_exists_seasons};
 use mp_download::pending::{ConfirmedPendingDownload, PendingReconciliationResult};
-use mp_download::submission::DownloadContext;
 use mp_download::submission::context::{media_title_year, message_image, poster_image};
 use mp_download::submission::message::{
     CTYPE_SUBSCRIBE_COMPLETE, MTYPE_SUBSCRIBE, NotificationMessage, non_empty,
 };
+use mp_download::submission::{DownloadContext, NotificationContext};
 use mp_meta::{MediaType, MetaInfo};
 use mp_recognize::MediaInfo;
 use mp_recognize::identity::resolve_explicit;
@@ -481,8 +481,22 @@ impl SubscribeChain {
             return Ok(false);
         }
         let title = media_title_year(media);
+        let action = if flag(decided.best_version) {
+            "洗版"
+        } else {
+            "订阅"
+        };
+        let mut extra = Map::new();
+        extra.insert("msgstr".into(), Value::from(action));
+        extra.insert("username".into(), Value::from(recorded.username.as_deref()));
+        let rendering = NotificationContext {
+            meta: Some(meta.clone()),
+            media: Some(media.clone()),
+            torrent: None,
+            extra,
+        };
         let message = self.completion_message(recorded, media);
-        let snapshot = message.model_dump();
+        let snapshot = self.messenger.snapshot(message, rendering).await;
         let classification = effective_snapshot(Some(media));
         let classification = ClassificationSnapshot {
             path: classification.path(),
@@ -503,17 +517,12 @@ impl SubscribeChain {
                 |row| still_complete(decided, recorded, row),
                 &facts,
                 || async {
-                    self.messenger.post_message(message).await;
+                    self.messenger.post_snapshot(&snapshot).await;
                     Ok(())
                 },
             )
             .await?;
         if completed {
-            let action = if flag(decided.best_version) {
-                "洗版"
-            } else {
-                "订阅"
-            };
             tracing::info!("{title} 完成{action}");
         } else {
             tracing::info!("{title} 的订阅在判定期间被修改，本轮不完成");
@@ -521,7 +530,7 @@ impl SubscribeChain {
         Ok(completed)
     }
 
-    /// 完成通知；标题与正文由通知模板（#87）渲染。
+    /// 完成通知；标题与正文由通知模板渲染。
     fn completion_message(
         &self,
         subscribe: &SubscriptionSnapshot,

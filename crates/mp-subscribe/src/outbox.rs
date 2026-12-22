@@ -7,7 +7,6 @@
 use std::sync::Arc;
 
 use mp_download::submission::DownloadMessenger;
-use mp_download::submission::message::NotificationMessage;
 use mp_download::submission::outbox::HandlerIds;
 use mp_media::text::truthy;
 use mp_outbox::{
@@ -74,7 +73,7 @@ impl SubscribeOutboxHandlers {
     ///
     /// # Errors
     ///
-    /// 快照格式无效。
+    /// 快照格式无效，或有渠道未确认送达（稍后重试）。
     pub async fn dispatch_notification(
         &self,
         label: &str,
@@ -88,9 +87,9 @@ impl SubscribeOutboxHandlers {
             }
         };
         self.messenger
-            .post_message(NotificationMessage::from_snapshot(&snapshot))
-            .await;
-        Ok(())
+            .deliver(&snapshot, &message.event_key)
+            .await
+            .map_err(HandlerFailure::Error)
     }
 
     /// 登记六个订阅主题。

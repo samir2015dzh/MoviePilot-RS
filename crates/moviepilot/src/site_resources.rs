@@ -9,10 +9,12 @@ use std::path::PathBuf;
 use std::sync::{Arc, OnceLock, PoisonError, RwLock};
 use std::time::Duration;
 
+use mp_api::AppState;
 use mp_config::Settings;
+use mp_message::system::{Level, SystemMessage};
 use mp_resource::fetch::real_sleeper;
 use mp_resource::host::PgHostServices;
-use mp_resource::service::{AuthContext, SiteResourcesSettings};
+use mp_resource::service::{AuthContext, AuthMessage, SiteResourcesSettings};
 use mp_resource::transport::{BoxFuture, MpHttpTransport};
 use mp_resource::{
     ResourceConfig, ResourceFetcher, ResourcePlatform, SiteResources, UpdateManager,
@@ -29,6 +31,9 @@ const USER_AUTH_INTERVAL_SECONDS: i64 = 600;
 const UPDATE_CHECK_INTERVAL_SECONDS: i64 = 6 * 3600;
 /// 启动后首次检查资源更新的延迟（Python `next_run_time=now + 1 分钟`）。
 const FIRST_UPDATE_CHECK_DELAY: Duration = Duration::from_mins(1);
+
+/// 等待消息服务就绪的上限（单位 0.1 秒）。
+const MESSENGER_WAIT_TENTHS: u32 = 300;
 
 /// 站点页地址（Python `MP_DOMAIN("#/site")`；`APP_DOMAIN` 为空时为空）。
 fn site_link(app_domain: &str) -> String {
@@ -49,6 +54,7 @@ fn site_link(app_domain: &str) -> String {
 struct Context {
     pool: PgPool,
     settings: Arc<RwLock<Settings>>,
+    state: AppState,
 }
 
 impl AuthContext for Context {
@@ -77,6 +83,38 @@ impl AuthContext for Context {
                 .app_domain,
         )
     }
+
+    fn publish(&self, message: AuthMessage) -> BoxFuture<'_, ()> {
+        Box::pin(async move {
+            // 启动认证与消息服务的装配同时进行，先等后者就绪。
+            for _ in 0..MESSENGER_WAIT_TENTHS {
+                if self.state.messenger().is_some() {
+                    break;
+                }
+                tokio::time::sleep(Duration::from_millis(100)).await;
+            }
+            let Some(messenger) = self.state.messenger() else {
+                info!("用户认证消息：{message:?}");
+                return;
+            };
+            match message {
+                AuthMessage::System { title, message } => {
+                    messenger.service().system().put(SystemMessage {
+                        level: None,
+                        ..SystemMessage::system(&title, &message, Level::Info)
+                    });
+                }
+                AuthMessage::Warning { title, message } => {
+                    let message = SystemMessage::system(&title, &message, Level::Warning);
+                    messenger.service().system().put(message);
+                }
+                AuthMessage::Notify { title, text, link } => {
+                    let link = Some(link).filter(|link| !link.is_empty());
+                    messenger.post_manual(title, text, link).await;
+                }
+            }
+        })
+    }
 }
 
 /// 认证等级来源（认证服务创建时注入，站点资源服务稍后就绪）。
@@ -86,6 +124,7 @@ pub type ResourcesCell = Arc<OnceLock<SiteResources>>;
 pub async fn assemble(
     pool: &PgPool,
     settings: &Arc<RwLock<Settings>>,
+    state: &AppState,
     cell: &ResourcesCell,
 ) -> Option<SiteResources> {
     let python =
@@ -122,6 +161,7 @@ pub async fn assemble(
     let context = Arc::new(Context {
         pool: pool.clone(),
         settings: Arc::clone(settings),
+        state: state.clone(),
     });
     let resources = SiteResources::start(
         SiteResourcesSettings {

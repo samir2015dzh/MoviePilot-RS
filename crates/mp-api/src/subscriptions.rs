@@ -68,7 +68,7 @@ pub struct SubscriptionRuntime {
     pub media: Option<Arc<dyn SubscriptionMedia>>,
     /// 媒体存在性来源；为 `None` 时按当前配置组合媒体服务器与本地媒体库。
     pub existence: Option<Arc<dyn ExistenceSource>>,
-    /// 通知发送；消息渠道移植之前只写日志。
+    /// 没有注入消息服务时使用的通知端口；注入后以 [`AppState::download_messenger`] 为准。
     pub messenger: Arc<dyn DownloadMessenger>,
     /// 新订阅的自动搜索，由订阅搜索（#82）注入。
     pub new_search: Arc<dyn NewSubscriptionSearch>,
@@ -261,7 +261,10 @@ impl AppState {
             projector: runtime.projector,
             settings,
             bus: self.event_bus().cloned(),
-            messenger: runtime.messenger,
+            messenger: match self.messenger() {
+                Some(messenger) => Arc::new(messenger.clone()),
+                None => runtime.messenger,
+            },
             new_search: runtime.new_search,
             completion: Arc::new(NoCompletion),
             existence: runtime.existence,

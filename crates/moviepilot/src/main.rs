@@ -8,6 +8,7 @@ mod config_reload;
 mod cookiecloud;
 mod media_query;
 mod mediaserver;
+mod messages;
 mod search_sites;
 mod site_data;
 mod site_resources;
@@ -26,6 +27,7 @@ use std::process::ExitCode;
 use std::sync::{Arc, RwLock};
 use std::time::Duration;
 
+use mp_api::messaging::Messenger;
 use mp_outbox::{HandlerRegistry, OutboxDispatcher, OutboxRecovery, OutboxStore};
 use mp_runtime::clock::{Clock, SystemClock};
 use mp_runtime::event::EventBus;
@@ -175,6 +177,7 @@ fn outbox_handlers(
     bus: &EventBus,
     settings_handle: &Arc<RwLock<mp_config::Settings>>,
     clock: &Arc<dyn Clock>,
+    messenger: &Messenger,
 ) -> HandlerRegistry {
     let transfer_outbox = mp_transfer_followup::TransferOutboxHandlers::new(
         Arc::new(OutboxStore::new(db.clone())),
@@ -186,14 +189,14 @@ fn outbox_handlers(
     let download_outbox = mp_download::submission::DownloadOutboxHandlers::new(
         Arc::new(OutboxStore::new(db.clone())),
         mp_download::submission::outbox::bus_handler_ids(bus.clone()),
-        Arc::new(mp_download::submission::LogMessenger),
+        Arc::new(messenger.clone()),
         clock.clone(),
     );
     // 订阅事件与完成通知（#72）
     let subscribe_outbox = mp_subscribe::outbox::SubscribeOutboxHandlers::new(
         Arc::new(OutboxStore::new(db.clone())),
         mp_download::submission::outbox::bus_handler_ids(bus.clone()),
-        Arc::new(mp_download::submission::LogMessenger),
+        Arc::new(messenger.clone()),
         clock.clone(),
     );
     let registry = transfer_outbox.register(HandlerRegistry::new());
@@ -215,6 +218,7 @@ async fn assemble_submitter(
         mp_api::download_submit::ComposeOptions {
             clock: clock.clone(),
             bus: Some(bus.clone()),
+            messenger: state.download_messenger(),
             ..mp_api::download_submit::ComposeOptions::default()
         },
     )
@@ -330,7 +334,7 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     let (images, days) = (state.images(&auth), auth.settings().global_image_cache_days);
     tokio::task::spawn_blocking(move || images.remove_expired(days));
     // 站点资源服务（#63）：闭源资源包辅助进程、用户认证与资源包更新。
-    let resources = site_resources::assemble(&db, &settings_handle, &resources_cell).await;
+    let resources = site_resources::assemble(&db, &settings_handle, &state, &resources_cell).await;
     if let Some(resources) = &resources {
         state.set_site_resources(resources.clone());
     }
@@ -346,19 +350,22 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     let bus = EventBus::new();
     bus.start();
     state.set_event_bus(bus.clone());
+    // 消息通知（#87）：渠道、发送时段与发送队列；下面各项业务的通知都经它发送。
+    let messenger = messages::assemble(&state, &auth, &bus, &clock).await?;
     register_download_file_deleted(&bus, downloader.clone());
     site_rss::register(&state, &auth, &bus);
     search_sites::register(&db, &bus);
     subscribe_events::register(&state, &auth, &bus);
     let outbox = OutboxRecovery::new(OutboxDispatcher::new(
         OutboxStore::new(db.clone()),
-        outbox_handlers(&db, &bus, &settings_handle, &clock),
+        outbox_handlers(&db, &bus, &settings_handle, &clock, &messenger),
         clock.clone(),
     ));
     // 单个下载提交链（#56）：`DownloadAdded` 提交后立即投递到事件总线。
     assemble_submitter(&state, &auth, &bus, &clock).await?;
     let scheduler = Scheduler::new(scheduler_config, clock.clone(), ProgressStore::new());
     scheduler.set_event_bus(Some(bus.clone()));
+    messages::attach(&messenger, &scheduler, &bus);
     let jobs = vec![
         outbox.catalog_entry(),
         transfer_job_entry(state.clone(), tokio::runtime::Handle::current()),
@@ -413,7 +420,8 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     let storage = Arc::new(local_storage(&settings_handle, scheduler.progress_store())?);
     state.set_storage(storage.clone());
     // 整理队列、待处理整理恢复与目录监控（含配置热重载）。
-    let transfer = transfer_runtime::TransferRuntime::start(&state, &auth, &storage, &bus).await?;
+    let transfer =
+        transfer_runtime::TransferRuntime::start(&state, &auth, &storage, &bus, &messenger).await?;
     health.mark_ready();
 
     // 带上直连地址：登录限流按客户端地址计数。
@@ -435,8 +443,8 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
         }
     })
     .await?;
-    // 先停定时服务（不再产生新任务）与目录监控，再停整理队列，然后等在途 Outbox 主题，最后停事件总线
-    // 并关闭连接池。
+    // 先停定时服务（不再产生新任务）与目录监控，再停整理队列，然后等在途 Outbox 主题，再发完在途通知，最后停
+    // 事件总线并关闭连接池。
     cookiecloud.stop();
     site_data.stop();
     mediaserver_job.stop();
@@ -446,6 +454,8 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     if !outbox.stop(OUTBOX_STOP_TIMEOUT).await {
         info!("Outbox 后台派发未在 {OUTBOX_STOP_TIMEOUT:?} 内结束，剩余消息留待下次启动恢复");
     }
+    // 业务都停下之后再停消息服务：先发完已决定立即发送的通知。
+    messenger.service().stop().await;
     bus.stop().await;
     browsers.shutdown().await;
     if let Some(resources) = resources {

@@ -114,7 +114,7 @@ impl DownloaderLink {
     }
 }
 
-/// 写日志的手动处理通知（消息渠道尚未移植）。
+/// 只写日志的手动处理通知（没有接入消息服务时）。
 #[derive(Debug, Clone, Copy, Default)]
 pub struct LogCleanupMessenger;
 

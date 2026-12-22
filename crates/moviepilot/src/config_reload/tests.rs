@@ -53,7 +53,7 @@ pub(crate) async fn open(label: &str, config: &TempConfig) -> (TestDb, AppState,
     (db, state, auth)
 }
 
-async fn save(auth: &AuthService, key: &str, value: &Value) {
+pub(crate) async fn save(auth: &AuthService, key: &str, value: &Value) {
     sqlx::query(
         "INSERT INTO systemconfig (key, value) VALUES ($1, CAST($2 AS json)) \
          ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value",
@@ -120,6 +120,9 @@ impl Fixture {
         bus.start();
         state.set_event_bus(bus.clone());
         let clock: Arc<dyn Clock> = Arc::new(SystemClock);
+        crate::messages::assemble(&state, &auth, &bus, &clock)
+            .await
+            .unwrap();
         crate::assemble_submitter(&state, &auth, &bus, &clock)
             .await
             .unwrap();
@@ -192,11 +195,18 @@ fn watched_keys_exist() {
         .iter()
         .filter_map(|item| item[1].as_str())
         .collect();
-    for key in RECOGNITION_KEYS.iter().chain(LOG_KEYS).chain(&[
-        DOWNLOADERS_KEY,
-        MEDIASERVERS_KEY,
-        RULE_GROUPS_KEY,
-    ]) {
+    for key in RECOGNITION_KEYS
+        .iter()
+        .chain(LOG_KEYS)
+        .chain(&[
+            DOWNLOADERS_KEY,
+            MEDIASERVERS_KEY,
+            RULE_GROUPS_KEY,
+            NOTIFICATIONS_KEY,
+            SEND_TIME_KEY,
+        ])
+        .chain(CLIENT_SETTINGS)
+    {
         assert!(
             mp_config::field(key).is_some() || system.contains(key),
             "{key}"
@@ -315,6 +325,81 @@ async fn media_servers_recover_from_failed_initialization() {
     assert_eq!(errors(), 1);
     fixture.recover(MEDIASERVERS_KEY).await;
     assert_eq!(errors(), 0);
+    fixture.bus.stop().await;
+}
+
+/// 通知渠道、代理与访问域名、发送时段保存后立即生效；初始化失败的渠道在重新保存相同配置时重试。
+#[tokio::test(flavor = "multi_thread")]
+async fn notification_channels_and_schedule_reload() {
+    let fixture = Fixture::new("reload_message").await;
+    let messages = fixture.state.messenger().unwrap().service().clone();
+    let names = || -> Vec<String> {
+        let channels = messages.channels();
+        channels.iter().map(|item| item.name().to_owned()).collect()
+    };
+    let bot = |name: &str, config: Value| json!({"id": name, "name": name, "type": "wechatclawbot", "enabled": true, "switchs": [], "config": config});
+    assert_eq!(names(), [""; 0]);
+    save(
+        &fixture.auth,
+        NOTIFICATIONS_KEY,
+        &json!([bot("甲", json!({}))]),
+    )
+    .await;
+    fixture.publish(SEND_TIME_KEY, Value::Null).await;
+    assert_eq!(names(), [""; 0], "其他键不重建渠道");
+    fixture.publish(NOTIFICATIONS_KEY, Value::Null).await;
+    assert_eq!(names(), ["甲"]);
+
+    assert_eq!(messages.client_deps().env.app_domain, None);
+    fixture.set("APP_DOMAIN", &PyValue::str("mp.example.invalid"));
+    fixture.publish("APP_DOMAIN", Value::Null).await;
+    let domain = messages.client_deps().env.app_domain;
+    assert!(domain.is_some_and(|domain| domain.contains("mp.example.invalid")));
+
+    // 没有失败的渠道时，重新保存相同的配置不重建。
+    save(
+        &fixture.auth,
+        NOTIFICATIONS_KEY,
+        &json!([bot("乙", json!({}))]),
+    )
+    .await;
+    fixture.recover(NOTIFICATIONS_KEY).await;
+    assert_eq!(names(), ["甲"]);
+    save(
+        &fixture.auth,
+        NOTIFICATIONS_KEY,
+        &json!([bot("乙", Value::Null)]),
+    )
+    .await;
+    fixture.publish(NOTIFICATIONS_KEY, Value::Null).await;
+    assert!(messages.has_init_errors());
+    save(
+        &fixture.auth,
+        NOTIFICATIONS_KEY,
+        &json!([bot("乙", json!({}))]),
+    )
+    .await;
+    fixture.recover(NOTIFICATIONS_KEY).await;
+    assert_eq!(names(), ["乙"]);
+    assert!(!messages.has_init_errors());
+
+    // 时段只含 12 小时之后的一分钟，当前一定在时段外。
+    let later = (jiff::Timestamp::now() + jiff::SignedDuration::from_hours(12))
+        .to_zoned_datetime(jiff::tz::TimeZone::system());
+    let time = later.strftime("%H:%M").to_string();
+    save(
+        &fixture.auth,
+        SEND_TIME_KEY,
+        &json!([{"start": time, "end": time}]),
+    )
+    .await;
+    fixture.publish(SEND_TIME_KEY, Value::Null).await;
+    let messenger = fixture.state.messenger().unwrap();
+    messenger
+        .post_manual("排队".into(), "正文".into(), None)
+        .await;
+    assert_eq!(messages.queue().held(), 1);
+    assert!(messages.stop().await);
     fixture.bus.stop().await;
 }
 

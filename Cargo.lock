@@ -1844,8 +1844,10 @@ dependencies = [
  "mp-library",
  "mp-log",
  "mp-mediaserver",
+ "mp-message",
  "mp-meta",
  "mp-monitor",
+ "mp-notify",
  "mp-outbox",
  "mp-recognize",
  "mp-resource",
@@ -1895,8 +1897,10 @@ dependencies = [
  "mp-log",
  "mp-media",
  "mp-mediaserver",
+ "mp-message",
  "mp-meta",
  "mp-naming",
+ "mp-notify",
  "mp-outbox",
  "mp-recognize",
  "mp-resource",
@@ -2295,6 +2299,30 @@ dependencies = [
  "thiserror",
  "tokio",
  "tracing",
+]
+
+[[package]]
+name = "mp-message"
+version = "0.1.0"
+dependencies = [
+ "jiff",
+ "mp-db",
+ "mp-http",
+ "mp-log",
+ "mp-media",
+ "mp-meta",
+ "mp-naming",
+ "mp-notify",
+ "mp-recognize",
+ "mp-runtime",
+ "mp-transfer",
+ "rustix",
+ "serde_json",
+ "sqlx",
+ "thiserror",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
 ]
 
 [[package]]
