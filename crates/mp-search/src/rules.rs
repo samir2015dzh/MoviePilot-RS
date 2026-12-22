@@ -212,13 +212,17 @@ impl RuleSet {
         media: Option<&MediaInfo>,
         options: &ParseOptions,
     ) -> Result<Option<Vec<(usize, i64)>>, String> {
-        let groups: Vec<FilterGroup> = self
-            .select(names, media)
+        let selected = self.select(names, media);
+        if selected.is_empty() {
+            return Ok(None);
+        }
+        let groups: Vec<FilterGroup> = selected
             .into_iter()
             .filter_map(|group| FilterGroup::new(&group.name, &group.rule_string))
             .collect();
         if groups.is_empty() {
-            return Ok(None);
+            // 适用的规则组全部没有规则内容时，Python 的加速路径（默认启用）不保留任何资源。
+            return Ok(Some(Vec::new()));
         }
         let snapshots: Vec<TorrentSnapshot> = torrents
             .iter()

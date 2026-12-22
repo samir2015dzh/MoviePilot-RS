@@ -46,9 +46,8 @@ pub fn search_targets(plan: &MediaSearchPlan) -> Targets {
                 .start_episode
                 .filter(|start| *start != 0)
                 .unwrap_or(1);
-            let before = targets.len();
             targets.extend((start.max(1)..=total).map(|ep| format!("{season}:{ep}")));
-            if start.max(1) > total && targets.len() == before {
+            if start.max(1) > total {
                 targets.insert(format!("{season}:season"));
             }
         } else {
