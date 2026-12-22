@@ -68,36 +68,3 @@ impl RoundError for SearchFailure {
 
 /// 一轮搜索各步骤的结果。
 pub type SearchOutcome<T> = Result<T, SearchFailure>;
-
-/// 日志用的错误文本：地址整体隐去，其中可能带有 passkey、RSS 密钥或下载链接。
-#[must_use]
-pub fn redact(error: &str) -> String {
-    let secret = |text: &str| text.contains("://") || text.contains("magnet:");
-    let boundary = |c: char| c.is_whitespace() || "\"'<>（）()，。；".contains(c);
-    let mut out = String::with_capacity(error.len());
-    let mut rest = error;
-    while !rest.is_empty() {
-        let end = rest.find(boundary).unwrap_or(rest.len());
-        let (word, tail) = rest.split_at(end);
-        out.push_str(if secret(word) { "<地址>" } else { word });
-        let step = tail.chars().next().map_or(0, char::len_utf8);
-        out.push_str(&tail[..step]);
-        rest = &tail[step..];
-    }
-    out
-}
-
-#[cfg(test)]
-mod tests {
-    use super::redact;
-
-    #[test]
-    fn addresses_are_hidden() {
-        assert_eq!(
-            redact("请求 (https://pt.example/download?id=1&passkey=k) 失败"),
-            "请求 (<地址>) 失败"
-        );
-        assert_eq!(redact("magnet:?xt=urn:btih:abc 无效"), "<地址> 无效");
-        assert_eq!(redact("数据库错误：超时"), "数据库错误：超时");
-    }
-}

@@ -39,10 +39,11 @@ use mp_subscribe_queue::session::SessionSnapshot;
 use mp_subscribe_queue::time;
 use serde_json::{Map, Value, json};
 
-use crate::error::{SearchOutcome, redact};
+use crate::error::SearchOutcome;
 use crate::execution::{Execution, Submission, record};
 use crate::filter::{CandidateRules, EpisodeRules, is_set};
 use crate::scan::{Cooldowns, ScanOptions, ScanRun, SearchScan};
+use mp_subscribe::redact;
 
 /// 单调时钟，返回秒数。
 pub type Monotonic = Arc<dyn Fn() -> f64 + Send + Sync>;

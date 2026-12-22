@@ -387,7 +387,7 @@ pub(crate) fn record(
 
 impl SubscriptionGovernance for Submission<'_> {
     fn report(&self, context: &DownloadContext, decision: &str, reason: Option<&str>) {
-        let reason = reason.map(crate::error::redact);
+        let reason = reason.map(mp_subscribe::redact);
         record(self.run, context, decision, reason.as_deref());
     }
 

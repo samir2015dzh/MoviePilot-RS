@@ -26,9 +26,10 @@ use mp_subscribe_queue::{QueueResult, SubscriptionSiteBudget, time};
 use serde_json::{Map, Value, json};
 
 use crate::consumer::SubscriptionSearch;
-use crate::error::{SearchFailure, SearchOutcome, redact};
+use crate::error::{SearchFailure, SearchOutcome};
 use crate::execution::{EXECUTION_TTL_SECONDS, Execution, is_foreground};
 use crate::process::{Round, update_fields};
+use mp_subscribe::redact;
 
 /// 新订阅的编辑时间（秒），过后才自动搜索。
 const EDIT_SECONDS: f64 = 60.0;

@@ -1,4 +1,4 @@
-//! 新增订阅、Seerr 通知与元数据检查接口（工单 #79；Python `app/api/endpoints/subscribe.py`、
+//! 新增订阅、Seerr 通知、元数据检查与刷新接口（工单 #79、#81；Python `app/api/endpoints/subscribe.py`、
 //! `submaintenance.py` 的对应部分）。
 //!
 //! | 接口 | 依赖 | 说明 |
@@ -6,11 +6,12 @@
 //! | `POST /subscribe/` | 当前用户 | 识别媒体并新增订阅；归属总是当前用户，请求体里的 `username` 不起作用 |
 //! | `POST /subscribe/seerr` | `Authorization` 头等于 `API_TOKEN` | 审批通过的 Seerr 通知在后台新增订阅 |
 //! | `GET\|POST /subscribe/check` | 超级用户 | 在后台启动 `subscribe_tmdb` 定时任务（`GET` 为兼容入口） |
+//! | `GET\|POST /subscribe/refresh` | 超级用户 | 在后台启动 `subscribe_refresh` 定时任务，立即刷新全部相关站点（`GET` 为兼容入口） |
 //!
 //! Seerr 通知按季依次新增（Python 每季一个后台任务，次序不定）；请求人不是文本时转成文本。
 //!
-//! 非超级用户调用 `/subscribe/check` 得到「订阅不存在」（与 Python 一致，不是 403）。Seerr 的 `Authorization` 头按
-//! 原文比较，不接受 `Bearer` 前缀；`API_TOKEN` 未配置时一律拒绝。
+//! 非超级用户调用 `/subscribe/check`、`/subscribe/refresh` 得到「订阅不存在」（与 Python 一致，不是 403）。Seerr 的
+//! `Authorization` 头按原文比较，不接受 `Bearer` 前缀；`API_TOKEN` 未配置时一律拒绝。
 
 use axum::body::Bytes;
 use axum::extract::State;
@@ -67,6 +68,20 @@ pub fn routes() -> Vec<Route> {
             user,
             CHECK,
             post(check_subscribes),
+        ),
+        route(
+            Method::GET,
+            "/subscribe/refresh",
+            user,
+            CHECK,
+            get(refresh_subscribes),
+        ),
+        route(
+            Method::POST,
+            "/subscribe/refresh",
+            user,
+            CHECK,
+            post(refresh_subscribes),
         ),
     ]
 }
@@ -317,22 +332,39 @@ async fn seerr_subscribe(
 }
 
 // ---------------------------------------------------------------------------
-// 元数据检查
+// 元数据检查与刷新
 // ---------------------------------------------------------------------------
 
-/// `GET|POST /subscribe/check`：启动订阅元数据检查，可限定媒体类型；检查要逐条联网识别，不让请求等它结束。
-async fn check_subscribes(State(state): State<AppState>, ctx: Ctx) -> Result<Response, ApiError> {
-    if !actor(&ctx)?.is_superuser {
+/// 在后台启动订阅的定时任务，可限定媒体类型；任务要逐条联网，不让请求等它结束。
+fn start_job(
+    state: &AppState,
+    ctx: &Ctx,
+    job: &'static str,
+    mut kwargs: Map<String, Value>,
+) -> Result<Response, ApiError> {
+    if !actor(ctx)?.is_superuser {
         return Ok(response::fail(MISSING));
     }
-    let mtype = ctx.query.str("type");
-    let kwargs = mtype.map(|mtype| Map::from_iter([("mtype".to_owned(), Value::from(mtype))]));
+    if let Some(mtype) = ctx.query.str("type") {
+        kwargs.insert("mtype".to_owned(), Value::from(mtype));
+    }
     if let Some(scheduler) = state.scheduler().cloned() {
         tokio::spawn(async move {
-            scheduler.start("subscribe_tmdb", kwargs).await;
+            scheduler.start(job, Some(kwargs)).await;
         });
     }
     Ok(response::reply(true, "", Value::Null))
+}
+
+/// `GET|POST /subscribe/check`：启动订阅元数据检查。
+async fn check_subscribes(State(state): State<AppState>, ctx: Ctx) -> Result<Response, ApiError> {
+    start_job(&state, &ctx, "subscribe_tmdb", Map::new())
+}
+
+/// `GET|POST /subscribe/refresh`：立即刷新订阅站点并匹配。
+async fn refresh_subscribes(State(state): State<AppState>, ctx: Ctx) -> Result<Response, ApiError> {
+    let kwargs = Map::from_iter([("source".to_owned(), Value::from("manual"))]);
+    start_job(&state, &ctx, "subscribe_refresh", kwargs)
 }
 
 #[cfg(test)]

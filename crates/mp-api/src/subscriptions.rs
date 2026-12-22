@@ -23,6 +23,7 @@ use mp_subscribe::service::PublishEvent;
 use mp_subscribe::view::ExecutionStatusSource;
 use mp_subscribe::{SubscribeChain, SubscriptionService};
 use mp_subscribe_queue::{ExecutionStatus, SearchQueue};
+use mp_subscribe_refresh::MatchShared;
 use serde_json::Value;
 
 use crate::download_submit::page_url;
@@ -73,10 +74,12 @@ pub struct SubscriptionRuntime {
     pub messenger: Arc<dyn DownloadMessenger>,
     /// 新订阅的自动搜索；为 `None` 时写入搜索队列，见 [`AppState::search_scheduler`]。
     pub new_search: Option<Arc<dyn NewSubscriptionSearch>>,
-    /// 订阅搜索的执行权与结果提示。
+    /// 订阅搜索的消费权与结果提示。
     pub search: SearchShared,
     /// 待确认下载与批量下载；为 `None` 时使用单个下载提交链。
     pub downloads: Option<Arc<dyn SubscriptionDownloads>>,
+    /// 订阅执行准入与匹配轮次锁；刷新（#81）与搜索（#82）必须使用同一份。
+    pub matching: MatchShared,
     /// 响应返回后继续执行的任务；停机时由注入方关闭。
     pub background: BackgroundTasks,
 }
@@ -103,6 +106,7 @@ impl Default for SubscriptionRuntime {
             new_search: None,
             search: SearchShared::default(),
             downloads: None,
+            matching: MatchShared::default(),
             background: BackgroundTasks::default(),
         }
     }

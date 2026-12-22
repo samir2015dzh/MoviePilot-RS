@@ -4,7 +4,6 @@ use std::sync::Arc;
 
 use jiff::tz::TimeZone;
 use mp_auth::service::AuthService;
-use mp_subscribe_queue::admission::ExecutionAdmission;
 use mp_subscribe_search::consumer::{process_monotonic, random_jitter};
 use mp_subscribe_search::{
     LogNotifier, Monotonic, SearchNotifier, SearchScheduler, SubscriptionSearch,
@@ -13,11 +12,9 @@ use mp_subscribe_search::{
 use crate::AppState;
 use crate::response::ApiError;
 
-/// 全进程共用的搜索状态。
+/// 全进程共用的搜索状态；订阅执行准入不在这里，见 [`AppState::subscription_search`]。
 #[derive(Clone)]
 pub struct SearchShared {
-    /// 订阅执行权；资源匹配（#81）必须使用同一份，同一订阅的搜索与匹配才不会同时提交下载。
-    pub admission: ExecutionAdmission,
     /// 队列的消费权，同一时间只有一个消费者。
     pub consumer: Arc<tokio::sync::Mutex<()>>,
     /// 手动搜索的结果提示；系统消息接入之前只写日志。
@@ -35,7 +32,6 @@ impl std::fmt::Debug for SearchShared {
 impl Default for SearchShared {
     fn default() -> Self {
         Self {
-            admission: ExecutionAdmission::default(),
             consumer: Arc::default(),
             notifier: Arc::new(LogNotifier),
             monotonic: process_monotonic(),
@@ -54,6 +50,9 @@ impl AppState {
 
     /// 按当前配置组合的订阅搜索；媒体识别未注入或分类运行时不可用时出错。
     ///
+    /// 执行准入取自 [`crate::subscriptions::SubscriptionRuntime::matching`]，与刷新匹配（#81）共用，同一订阅不会被两边
+    /// 同时处理。
+    ///
     /// # Errors
     ///
     /// 依赖尚未启动或配置无法读取。
@@ -67,7 +66,7 @@ impl AppState {
             search: self.search_chain(service).await?,
             clock: runtime.clock,
             monotonic: runtime.search.monotonic,
-            admission: runtime.search.admission,
+            admission: runtime.matching.admission,
             consumer: runtime.search.consumer,
             notifier: runtime.search.notifier,
             jitter: Arc::new(random_jitter),

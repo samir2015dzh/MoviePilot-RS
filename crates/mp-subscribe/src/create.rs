@@ -9,7 +9,7 @@
 //! 与 Python 的差异：
 //!
 //! - 通知模板（`NotificationTemplates`）属于通知阶段，未移植：通知只有图片、海报、链接与用户（同 #56 的下载通知）。
-//! - 自动搜索经 [`NewSubscriptionSearch`](crate::chain::NewSubscriptionSearch) 端口，由 #82 接入；接入前不入队。
+//! - 自动搜索经 [`NewSubscriptionSearch`](crate::chain::NewSubscriptionSearch) 端口写入搜索队列（#82）。
 
 use mp_download::submission::context::{message_image, poster_image};
 use mp_download::submission::message::{

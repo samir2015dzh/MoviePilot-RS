@@ -38,8 +38,9 @@ use mp_subscribe::lookup::BoxFuture;
 use mp_subscribe_queue::{SearchDeferred, time};
 use serde_json::{Map, Value};
 
-use crate::error::{SearchFailure, SearchOutcome, redact};
+use crate::error::{SearchFailure, SearchOutcome};
 use crate::record::Candidate;
+use mp_subscribe::redact;
 
 /// 一次执行的时间片（秒），用完后在页面边界交还队列。
 pub const SEARCH_SLICE_SECONDS: f64 = 60.0;

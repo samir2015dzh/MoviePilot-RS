@@ -14,6 +14,7 @@ mod site_resources;
 mod site_rss;
 mod subscribe_check;
 mod subscribe_events;
+mod subscribe_refresh;
 mod subscribe_search;
 mod transfer_runtime;
 
@@ -390,6 +391,9 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     // 订阅搜索（#82）：定时检查、新增订阅补搜与持久队列的消费，停机由搜索的停止标志通知。
     subscribe_search::SubscribeSearchJobs::new(state.clone(), Arc::clone(&auth))
         .register(&scheduler);
+    let subscribe_refresh =
+        subscribe_refresh::SubscribeRefreshJob::new(state.clone(), Arc::clone(&auth));
+    subscribe_refresh.register(&scheduler);
     // 其余配置热重载（#85）：下载器、识别与媒体来源、日志、订阅的规则组引用。
     config_reload::ConfigReload {
         state: state.clone(),
@@ -442,6 +446,7 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     site_data.stop();
     mediaserver_job.stop();
     subscribe_check.stop();
+    subscribe_refresh.stop();
     scheduler.stop().await;
     transfer.stop().await;
     if !outbox.stop(OUTBOX_STOP_TIMEOUT).await {

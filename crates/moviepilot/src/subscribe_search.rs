@@ -18,8 +18,8 @@ use mp_runtime::scheduler::{
     CatalogEntry, JobContext, JobFailure, JobFn, JobSchedule, JobSpec, Scheduler,
 };
 use mp_subscribe::metadata::CheckHost;
+use mp_subscribe::redact;
 use mp_subscribe_search::consumer::RESUME_LIMIT;
-use mp_subscribe_search::error::redact;
 use mp_subscribe_search::{SearchRequest, SubscriptionSearch};
 use serde_json::{Map, Value, json};
 
