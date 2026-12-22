@@ -137,6 +137,8 @@ pub struct CatalogEntry {
     pub schedule: Option<JobSchedule>,
     /// 错过触发的宽限；`None` 为不限（默认）。
     pub misfire_grace: Option<SignedDuration>,
+    /// 轮询式计划到点时传给任务的参数，不影响手动启动；上一次仍在运行时静默跳过，不报告重入。
+    pub poll_kwargs: Option<Map<String, Value>>,
 }
 
 impl CatalogEntry {
@@ -147,7 +149,15 @@ impl CatalogEntry {
             spec,
             schedule: Some(schedule),
             misfire_grace: None,
+            poll_kwargs: None,
         }
+    }
+
+    /// 设为轮询式计划，见 [`Self::poll_kwargs`]。
+    #[must_use]
+    pub fn polling(mut self, kwargs: Map<String, Value>) -> Self {
+        self.poll_kwargs = Some(kwargs);
+        self
     }
 
     /// 只登记、不计划的条目。
@@ -157,6 +167,7 @@ impl CatalogEntry {
             spec,
             schedule: None,
             misfire_grace: None,
+            poll_kwargs: None,
         }
     }
 }
@@ -196,6 +207,7 @@ struct ScheduledJob {
     trigger: Trigger,
     next_run_time: Option<Timestamp>,
     misfire_grace: Option<SignedDuration>,
+    poll_kwargs: Option<Map<String, Value>>,
     coalesce: bool,
     max_instances: usize,
 }
@@ -497,7 +509,7 @@ impl Scheduler {
                         &config,
                         &entry.spec,
                         schedule,
-                        entry.misfire_grace,
+                        (entry.misfire_grace, entry.poll_kwargs),
                         now,
                     );
                     state.scheduled.insert(job_id, scheduled);
@@ -540,7 +552,7 @@ impl Scheduler {
         config: &SchedulerConfig,
         spec: &JobSpec,
         schedule: JobSchedule,
-        misfire_grace: Option<SignedDuration>,
+        (misfire_grace, poll_kwargs): (Option<SignedDuration>, Option<Map<String, Value>>),
         now: Timestamp,
     ) -> ScheduledJob {
         let (trigger, next_run_time) = match schedule {
@@ -570,6 +582,7 @@ impl Scheduler {
             trigger,
             next_run_time,
             misfire_grace,
+            poll_kwargs,
             coalesce: true,
             max_instances: 1,
         }
@@ -680,7 +693,9 @@ impl Scheduler {
                 };
                 let runs = if job.coalesce { vec![last] } else { run_times };
                 let running = instances.get(id).copied().unwrap_or(0);
-                if running >= job.max_instances {
+                if running >= job.max_instances && job.poll_kwargs.is_some() {
+                    debug!("定时任务 {id} 仍在运行，合并本次轮询");
+                } else if running >= job.max_instances {
                     warn!(
                         "Execution of job \"{}\" skipped: maximum number of running instances reached ({})",
                         job.describe(&tz),
@@ -721,7 +736,10 @@ impl Scheduler {
                             continue;
                         }
                     }
-                    this.start(&job.target, None).await;
+                    let busy = || lock(&this.inner.state).is_active(&job.target);
+                    if job.poll_kwargs.is_none() || !busy() {
+                        this.start(&job.target, job.poll_kwargs.clone()).await;
+                    }
                 }
                 drop(permit);
                 let mut state = lock(&this.inner.state);
@@ -760,8 +778,8 @@ impl Scheduler {
             state.jobs.insert(job_id.clone(), runtime);
             state.scheduled.shift_remove(&job_id);
             if let Some(schedule) = entry.schedule {
-                let scheduled =
-                    Self::scheduled_job(&config, &entry.spec, schedule, entry.misfire_grace, now);
+                let options = (entry.misfire_grace, entry.poll_kwargs);
+                let scheduled = Self::scheduled_job(&config, &entry.spec, schedule, options, now);
                 state.scheduled.insert(job_id, scheduled);
             }
         }
@@ -1302,7 +1320,8 @@ impl Scheduler {
             runtime.pid = Some(pid.to_owned());
             state.jobs.insert(runtime_id.clone(), runtime);
             let run_at = super::timer::after_seconds(now, delay_seconds);
-            let scheduled = Self::scheduled_job(&config, &spec, JobSchedule::At(run_at), None, now);
+            let scheduled =
+                Self::scheduled_job(&config, &spec, JobSchedule::At(run_at), (None, None), now);
             state.scheduled.insert(runtime_id, scheduled);
         }
         self.inner.wake.notify_one();

@@ -219,6 +219,25 @@ impl SubscriptionMedia for Port {
         }
         Box::pin(async {})
     }
+
+    fn supplement(&self, mut media: MediaInfo) -> BoxFuture<'_, MediaInfo> {
+        self.0.record(json!(["supplement", media.title()]));
+        let names = self.0.field("names");
+        media.set("names", if names.is_null() { json!([]) } else { names });
+        Box::pin(async move { media })
+    }
+
+    fn finalize(&self, media: MediaInfo) -> BoxFuture<'_, MediaInfo> {
+        let selected = &media.classification().unwrap()["effective"];
+        self.0.record(json!([
+            "finalize",
+            media.title(),
+            selected["category_id"],
+            selected["category_path"],
+            selected["source"],
+        ]));
+        Box::pin(async move { media })
+    }
 }
 
 impl IdentityProjector for Port {

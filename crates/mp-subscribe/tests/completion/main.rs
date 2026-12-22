@@ -20,10 +20,9 @@ mod support;
 #[path = "../../../mp-db/tests/support/mod.rs"]
 mod test_db;
 
-use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use chain_support::{Fakes, comparable, compare_tables, configure};
+use chain_support::{Fakes, compare_tables, configure};
 use mp_meta::{MetaInfo, ParseOptions, parse_metainfo};
 use mp_recognize::MediaInfo;
 use mp_subscribe::chain::SubscribeChain;
@@ -39,7 +38,9 @@ use mp_transfer::snapshot::{media_to_dict, meta_to_dict};
 use scenario::{localize, mask, reset, tables};
 use serde_json::{Map, Value, json};
 use sqlx::PgPool;
-use support::{Downloads, SHOW, chain, contract, scope, scope_view, title};
+use support::{
+    Downloads, SHOW, chain, contract, ordered, scope, scope_view, title, with_current_rows,
+};
 use test_db::TestDb;
 
 const CONFIG_KEYS: [&str; 7] = [
@@ -234,101 +235,6 @@ impl Bench<'_> {
             other => panic!("未知操作 {other}"),
         })
     }
-}
-
-/// 期望值换算：把完成事件、Outbox 与历史里的订阅快照换成进度写入后的当前行（见模块说明）。
-fn with_current_rows(scenario: &Value) -> (Vec<Value>, Value) {
-    let mut steps = scenario["steps"].as_array().unwrap().clone();
-    let mut want = scenario["tables"].clone();
-    let mut histories = 0;
-    for step in &mut steps {
-        let mut rows: BTreeMap<i64, Map<String, Value>> = BTreeMap::new();
-        for call in step["calls"].as_array_mut().unwrap() {
-            if call[0] != "event" && call[0] != "completion_check" {
-                continue;
-            }
-            // 发布失败的场景没有事件记录，但也没有进度写入
-            if call[0] == "completion_check" {
-                continue;
-            }
-            let mut payload: Value = serde_json::from_str(call[2].as_str().unwrap()).unwrap();
-            let id = payload["subscribe_id"].as_i64().unwrap();
-            if call[1] == "subscribe.modified" {
-                rows.insert(id, payload["subscribe_info"].as_object().unwrap().clone());
-                continue;
-            }
-            histories += 1;
-            let Some(row) = rows.remove(&id) else {
-                continue;
-            };
-            let info = payload["subscribe_info"].as_object_mut().unwrap();
-            let mut changed = Map::new();
-            for (name, value) in info.iter_mut() {
-                let fresh = row
-                    .get(name)
-                    .filter(|_| !name.starts_with("media_category"));
-                if let Some(fresh) = fresh.filter(|fresh| *fresh != value) {
-                    assert!(
-                        ["lack_episode", "current_priority"].contains(&name.as_str()),
-                        "完成事件多出不同的字段 {name}"
-                    );
-                    *value = fresh.clone();
-                    changed.insert(name.clone(), fresh.clone());
-                }
-            }
-            let idempotency = payload["idempotency_key"].as_str().unwrap().to_owned();
-            call[2] = json!(payload.to_string());
-            patch_row(
-                &mut want["outboxmessage"],
-                "event_key",
-                &idempotency,
-                |name, cell| {
-                    if name == "payload" {
-                        let mut stored: Value =
-                            serde_json::from_str(cell.as_str().unwrap()).unwrap();
-                        let info = stored["subscribe_info"].as_object_mut().unwrap();
-                        info.extend(changed.clone());
-                        *cell = json!(python_text(&stored));
-                    }
-                },
-            );
-            patch_row(
-                &mut want["subscribehistory"],
-                "id",
-                &histories.to_string(),
-                |name, cell| {
-                    if let Some(value) = changed.get(name) {
-                        *cell = json!(value.to_string());
-                    }
-                },
-            );
-        }
-    }
-    (steps, want)
-}
-
-/// JSON 列的存储写法（Python `json.dumps` 默认格式）。
-fn python_text(value: &Value) -> String {
-    mp_core::pyjson::dumps(value, &mp_core::pyjson::DumpOptions::default())
-}
-
-fn patch_row(table: &mut Value, key: &str, id: &str, mut patch: impl FnMut(&str, &mut Value)) {
-    let columns = table["columns"].as_array().unwrap().clone();
-    let position = columns.iter().position(|c| c == key).unwrap();
-    let rows = table["rows"].as_array_mut().unwrap();
-    let row = rows.iter_mut().find(|row| row[position] == id).unwrap();
-    for (name, cell) in columns.iter().zip(row.as_array_mut().unwrap()) {
-        patch(name.as_str().unwrap(), cell);
-    }
-}
-
-/// 事件与通知的载荷保留键顺序，其余参数的键顺序没有意义。
-fn ordered(calls: &Value) -> Vec<String> {
-    let mut calls = calls.clone();
-    for call in calls.as_array_mut().unwrap() {
-        call.sort_all_objects();
-    }
-    comparable(&calls)
 }
 
 async fn begin(pool: &PgPool, fakes: &Arc<Fakes>, downloads: &Downloads, scenario: &Value) {

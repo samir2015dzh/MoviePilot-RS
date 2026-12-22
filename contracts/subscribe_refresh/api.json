@@ -1,0 +1,631 @@
+{
+ "exchanges": [
+  {
+   "calls": [
+    [
+     "start",
+     "subscribe_refresh",
+     {
+      "source": "manual"
+     }
+    ]
+   ],
+   "request": {
+    "method": "GET",
+    "path": "/subscribe/refresh",
+    "user": "admin"
+   },
+   "response": {
+    "json": {
+     "data": null,
+     "message": "",
+     "success": true
+    },
+    "status": 200
+   }
+  },
+  {
+   "calls": [
+    [
+     "start",
+     "subscribe_refresh",
+     {
+      "mtype": "电视剧",
+      "source": "manual"
+     }
+    ]
+   ],
+   "request": {
+    "method": "GET",
+    "path": "/subscribe/refresh",
+    "query": {
+     "type": "电视剧"
+    },
+    "user": "admin"
+   },
+   "response": {
+    "json": {
+     "data": null,
+     "message": "",
+     "success": true
+    },
+    "status": 200
+   }
+  },
+  {
+   "calls": [
+    [
+     "start",
+     "subscribe_refresh",
+     {
+      "mtype": "电影",
+      "source": "manual"
+     }
+    ]
+   ],
+   "request": {
+    "method": "GET",
+    "path": "/subscribe/refresh",
+    "query": {
+     "type": "电影"
+    },
+    "user": "admin"
+   },
+   "response": {
+    "json": {
+     "data": null,
+     "message": "",
+     "success": true
+    },
+    "status": 200
+   }
+  },
+  {
+   "calls": [],
+   "request": {
+    "method": "GET",
+    "path": "/subscribe/refresh",
+    "query": {
+     "type": "tv"
+    },
+    "user": "admin"
+   },
+   "response": {
+    "json": {
+     "data": [
+      {
+       "error_type": "enum",
+       "location": [
+        "query",
+        "type"
+       ],
+       "message": "Input should be '电影', '电视剧', '系列' or '未知'"
+      }
+     ],
+     "message": "请求参数不正确",
+     "success": false
+    },
+    "status": 422
+   }
+  },
+  {
+   "calls": [],
+   "request": {
+    "method": "GET",
+    "path": "/subscribe/refresh",
+    "query": {
+     "type": ""
+    },
+    "user": "admin"
+   },
+   "response": {
+    "json": {
+     "data": [
+      {
+       "error_type": "enum",
+       "location": [
+        "query",
+        "type"
+       ],
+       "message": "Input should be '电影', '电视剧', '系列' or '未知'"
+      }
+     ],
+     "message": "请求参数不正确",
+     "success": false
+    },
+    "status": 422
+   }
+  },
+  {
+   "calls": [
+    [
+     "start",
+     "subscribe_refresh",
+     {
+      "source": "manual"
+     }
+    ]
+   ],
+   "request": {
+    "method": "GET",
+    "path": "/subscribe/refresh",
+    "query": {
+     "scheduled": "true",
+     "source": "automatic"
+    },
+    "user": "admin"
+   },
+   "response": {
+    "json": {
+     "data": null,
+     "message": "",
+     "success": true
+    },
+    "status": 200
+   }
+  },
+  {
+   "calls": [],
+   "request": {
+    "method": "GET",
+    "path": "/subscribe/refresh",
+    "user": "user"
+   },
+   "response": {
+    "json": {
+     "data": null,
+     "message": "订阅不存在",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "calls": [],
+   "request": {
+    "method": "GET",
+    "path": "/subscribe/refresh",
+    "query": {
+     "type": "电视剧"
+    },
+    "user": "user"
+   },
+   "response": {
+    "json": {
+     "data": null,
+     "message": "订阅不存在",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "calls": [],
+   "request": {
+    "method": "GET",
+    "path": "/subscribe/refresh",
+    "query": {
+     "type": "电影"
+    },
+    "user": "user"
+   },
+   "response": {
+    "json": {
+     "data": null,
+     "message": "订阅不存在",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "calls": [],
+   "request": {
+    "method": "GET",
+    "path": "/subscribe/refresh",
+    "query": {
+     "type": "tv"
+    },
+    "user": "user"
+   },
+   "response": {
+    "json": {
+     "data": [
+      {
+       "error_type": "enum",
+       "location": [
+        "query",
+        "type"
+       ],
+       "message": "Input should be '电影', '电视剧', '系列' or '未知'"
+      }
+     ],
+     "message": "请求参数不正确",
+     "success": false
+    },
+    "status": 422
+   }
+  },
+  {
+   "calls": [],
+   "request": {
+    "method": "GET",
+    "path": "/subscribe/refresh",
+    "query": {
+     "type": ""
+    },
+    "user": "user"
+   },
+   "response": {
+    "json": {
+     "data": [
+      {
+       "error_type": "enum",
+       "location": [
+        "query",
+        "type"
+       ],
+       "message": "Input should be '电影', '电视剧', '系列' or '未知'"
+      }
+     ],
+     "message": "请求参数不正确",
+     "success": false
+    },
+    "status": 422
+   }
+  },
+  {
+   "calls": [],
+   "request": {
+    "method": "GET",
+    "path": "/subscribe/refresh",
+    "query": {
+     "scheduled": "true",
+     "source": "automatic"
+    },
+    "user": "user"
+   },
+   "response": {
+    "json": {
+     "data": null,
+     "message": "订阅不存在",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "calls": [
+    [
+     "start",
+     "subscribe_refresh",
+     {
+      "source": "manual"
+     }
+    ]
+   ],
+   "request": {
+    "method": "POST",
+    "path": "/subscribe/refresh",
+    "user": "admin"
+   },
+   "response": {
+    "json": {
+     "data": null,
+     "message": "",
+     "success": true
+    },
+    "status": 200
+   }
+  },
+  {
+   "calls": [
+    [
+     "start",
+     "subscribe_refresh",
+     {
+      "mtype": "电视剧",
+      "source": "manual"
+     }
+    ]
+   ],
+   "request": {
+    "method": "POST",
+    "path": "/subscribe/refresh",
+    "query": {
+     "type": "电视剧"
+    },
+    "user": "admin"
+   },
+   "response": {
+    "json": {
+     "data": null,
+     "message": "",
+     "success": true
+    },
+    "status": 200
+   }
+  },
+  {
+   "calls": [
+    [
+     "start",
+     "subscribe_refresh",
+     {
+      "mtype": "电影",
+      "source": "manual"
+     }
+    ]
+   ],
+   "request": {
+    "method": "POST",
+    "path": "/subscribe/refresh",
+    "query": {
+     "type": "电影"
+    },
+    "user": "admin"
+   },
+   "response": {
+    "json": {
+     "data": null,
+     "message": "",
+     "success": true
+    },
+    "status": 200
+   }
+  },
+  {
+   "calls": [],
+   "request": {
+    "method": "POST",
+    "path": "/subscribe/refresh",
+    "query": {
+     "type": "tv"
+    },
+    "user": "admin"
+   },
+   "response": {
+    "json": {
+     "data": [
+      {
+       "error_type": "enum",
+       "location": [
+        "query",
+        "type"
+       ],
+       "message": "Input should be '电影', '电视剧', '系列' or '未知'"
+      }
+     ],
+     "message": "请求参数不正确",
+     "success": false
+    },
+    "status": 422
+   }
+  },
+  {
+   "calls": [],
+   "request": {
+    "method": "POST",
+    "path": "/subscribe/refresh",
+    "query": {
+     "type": ""
+    },
+    "user": "admin"
+   },
+   "response": {
+    "json": {
+     "data": [
+      {
+       "error_type": "enum",
+       "location": [
+        "query",
+        "type"
+       ],
+       "message": "Input should be '电影', '电视剧', '系列' or '未知'"
+      }
+     ],
+     "message": "请求参数不正确",
+     "success": false
+    },
+    "status": 422
+   }
+  },
+  {
+   "calls": [
+    [
+     "start",
+     "subscribe_refresh",
+     {
+      "source": "manual"
+     }
+    ]
+   ],
+   "request": {
+    "method": "POST",
+    "path": "/subscribe/refresh",
+    "query": {
+     "scheduled": "true",
+     "source": "automatic"
+    },
+    "user": "admin"
+   },
+   "response": {
+    "json": {
+     "data": null,
+     "message": "",
+     "success": true
+    },
+    "status": 200
+   }
+  },
+  {
+   "calls": [],
+   "request": {
+    "method": "POST",
+    "path": "/subscribe/refresh",
+    "user": "user"
+   },
+   "response": {
+    "json": {
+     "data": null,
+     "message": "订阅不存在",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "calls": [],
+   "request": {
+    "method": "POST",
+    "path": "/subscribe/refresh",
+    "query": {
+     "type": "电视剧"
+    },
+    "user": "user"
+   },
+   "response": {
+    "json": {
+     "data": null,
+     "message": "订阅不存在",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "calls": [],
+   "request": {
+    "method": "POST",
+    "path": "/subscribe/refresh",
+    "query": {
+     "type": "电影"
+    },
+    "user": "user"
+   },
+   "response": {
+    "json": {
+     "data": null,
+     "message": "订阅不存在",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "calls": [],
+   "request": {
+    "method": "POST",
+    "path": "/subscribe/refresh",
+    "query": {
+     "type": "tv"
+    },
+    "user": "user"
+   },
+   "response": {
+    "json": {
+     "data": [
+      {
+       "error_type": "enum",
+       "location": [
+        "query",
+        "type"
+       ],
+       "message": "Input should be '电影', '电视剧', '系列' or '未知'"
+      }
+     ],
+     "message": "请求参数不正确",
+     "success": false
+    },
+    "status": 422
+   }
+  },
+  {
+   "calls": [],
+   "request": {
+    "method": "POST",
+    "path": "/subscribe/refresh",
+    "query": {
+     "type": ""
+    },
+    "user": "user"
+   },
+   "response": {
+    "json": {
+     "data": [
+      {
+       "error_type": "enum",
+       "location": [
+        "query",
+        "type"
+       ],
+       "message": "Input should be '电影', '电视剧', '系列' or '未知'"
+      }
+     ],
+     "message": "请求参数不正确",
+     "success": false
+    },
+    "status": 422
+   }
+  },
+  {
+   "calls": [],
+   "request": {
+    "method": "POST",
+    "path": "/subscribe/refresh",
+    "query": {
+     "scheduled": "true",
+     "source": "automatic"
+    },
+    "user": "user"
+   },
+   "response": {
+    "json": {
+     "data": null,
+     "message": "订阅不存在",
+     "success": false
+    },
+    "status": 200
+   }
+  }
+ ],
+ "meta": {
+  "exchanges": 24,
+  "fixed_utc": "2026-12-10T08:00:00+00:00",
+  "generator": "scripts/export_subscribe_refresh_contract.py",
+  "git": {
+   "dirty": false,
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e"
+  },
+  "hostname": "contract-host",
+  "normalization": {
+   "hex": "随机标识按在场景结束时各表中首次出现的次序写成 <hex:n>，不在表里的写成 <hex>"
+  },
+  "packages": {
+   "fastapi": "0.141.1",
+   "pydantic": "2.13.4",
+   "sqlalchemy": "2.0.52"
+  },
+  "python": "3.14.11"
+ },
+ "principals": {
+  "admin": {
+   "id": 1,
+   "is_superuser": true,
+   "name": "admin",
+   "permissions": {}
+  },
+  "other": {
+   "id": 3,
+   "is_superuser": false,
+   "name": "other",
+   "permissions": {}
+  },
+  "user": {
+   "id": 2,
+   "is_superuser": false,
+   "name": "user",
+   "permissions": {}
+  }
+ }
+}

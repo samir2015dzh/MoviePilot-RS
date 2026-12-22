@@ -1,5 +1,5 @@
 //! 新增订阅、Seerr 通知与元数据检查接口的契约回放（工单 #79），以及共用同一套环境的文件明细接口（工单 #80，
-//! 见 `subscribe_files`）。
+//! 见 `subscribe_files`）与刷新接口（工单 #81，`contracts/subscribe_refresh/api.json`）。
 //!
 //! `contracts/subscribe_create/api.json` 由 `scripts/export_subscribe_create_contract.py` 在 Python 版上导出。逐项
 //! 比较状态码、`WWW-Authenticate`、响应体与越过边界的调用（识别、通知、事件、自动搜索与定时任务的启动参数），场景
@@ -112,21 +112,22 @@ async fn publish_policy(state: &AppState, service: &Arc<AuthService>, raw: &Valu
     }
 }
 
-/// 登记只记录启动参数的 `subscribe_tmdb`。
+/// 登记只记录启动参数的 `subscribe_tmdb` 与 `subscribe_refresh`。
 async fn scheduler(settings: &Settings, fakes: &Arc<Fakes>) -> Scheduler {
     let scheduler = Scheduler::new(
         SchedulerConfig::from_settings(settings),
         Arc::new(SystemClock),
         ProgressStore::new(),
     );
-    let fakes = Arc::clone(fakes);
-    let id = "subscribe_tmdb";
-    let func = JobFn::blocking(move |ctx| {
-        fakes.record(json!(["start", id, ctx.kwargs]));
-        Ok(())
-    });
-    let entry = CatalogEntry::unscheduled(JobSpec::new(id, id, func, "test"));
-    scheduler.add_catalog(Arc::new(move |_config| vec![entry.clone()]));
+    for id in ["subscribe_tmdb", "subscribe_refresh"] {
+        let fakes = Arc::clone(fakes);
+        let func = JobFn::blocking(move |ctx| {
+            fakes.record(json!(["start", id, ctx.kwargs]));
+            Ok(())
+        });
+        let entry = CatalogEntry::unscheduled(JobSpec::new(id, id, func, "test"));
+        scheduler.add_catalog(Arc::new(move |_config| vec![entry.clone()]));
+    }
     scheduler.init().await.unwrap();
     scheduler
 }
@@ -346,6 +347,34 @@ async fn subscribe_create_api_matches_python_contract() {
         failures.len(),
         failures.join("\n")
     );
+}
+
+/// 刷新接口的参数、权限与响应；未登录不启动任务，查询参数不能冒充定时触发。
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn subscribe_refresh_api_matches_python_contract() {
+    let path = contract_path("subscribe_refresh/api.json");
+    let refresh: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+    let harness = Harness::new("subscribe_refresh_http", &contract(), true).await;
+    let exchanges = refresh["exchanges"].as_array().unwrap();
+    assert_eq!(exchanges.len(), 24);
+    for exchange in exchanges {
+        let starts = exchange["calls"].as_array().unwrap().len();
+        let (reply, calls) = harness.request(&exchange["request"], starts).await;
+        for part in ["status", "json"] {
+            assert_eq!(
+                reply[part], exchange["response"][part],
+                "{}",
+                exchange["request"]
+            );
+        }
+        assert_eq!(json!(calls), exchange["calls"], "{}", exchange["request"]);
+    }
+    for method in ["GET", "POST"] {
+        let request = json!({"method": method, "path": "/subscribe/refresh"});
+        let (reply, calls) = harness.request(&request, 0).await;
+        assert_eq!(reply["status"], 401, "{reply}");
+        assert!(calls.is_empty());
+    }
 }
 
 /// 收集全部级别的日志与作用域字段。

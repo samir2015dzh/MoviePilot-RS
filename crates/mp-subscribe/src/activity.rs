@@ -112,7 +112,8 @@ impl SubscriptionActivity {
 }
 
 /// Python `uuid4().hex`。
-pub(crate) fn new_hex() -> String {
+#[must_use]
+pub fn new_hex() -> String {
     RandomOccurrence.next_hex()
 }
 

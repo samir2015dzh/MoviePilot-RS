@@ -3,6 +3,8 @@
 //! `contracts/rss/api.json` 由 `scripts/export_rss_contract.py` 在 Python 版上导出；资源包、站点 HTTP 与媒体识别换成与
 //! 导出脚本相同的替身，逐项比较状态码、集合响应头、响应体与下载失败台账。
 //!
+//! 同一套环境另验证订阅刷新（工单 #81）的正式装配。
+//!
 //! 需要环境变量 `MOVIEPILOT_TEST_PG_URL`（见 `crates/mp-db/tests/support`）。
 
 #![allow(clippy::too_many_lines)]
@@ -22,13 +24,18 @@ use axum::http::StatusCode;
 use fakes::{FakeHttp, FakeSites};
 use http_body_util::BodyExt;
 use mp_api::recognize::{BoxFuture, MediaRecognizer, MetaQuery};
+use mp_api::subscriptions::SubscriptionRuntime;
 use mp_api::{AppState, Health};
 use mp_auth::service::AuthService;
 use mp_config::{Environment, PyValue, Settings};
 use mp_meta::{MediaType, MetaInfo, ParseOptions};
 use mp_recognize::MediaInfo;
 use mp_resource::service::SitesApi;
+use mp_runtime::clock::ManualClock;
 use mp_site::throttle::RequestRateLimiter;
+use mp_subscribe::chain::{MediaRequest, SubscriptionMedia};
+use mp_subscribe::metadata::CheckHost;
+use mp_subscribe_refresh::RefreshRequest;
 use serde_json::{Map, Value, json};
 use sqlx::PgPool;
 use support::TestDb;
@@ -46,9 +53,8 @@ fn contract() -> Value {
 struct TempDir(PathBuf);
 
 impl TempDir {
-    fn new() -> Self {
-        let path =
-            std::env::temp_dir().join(format!("mp-api-torrent-cache-{}", std::process::id()));
+    fn new(label: &str) -> Self {
+        let path = std::env::temp_dir().join(format!("mp-api-{label}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&path);
         std::fs::create_dir_all(&path).unwrap();
         Self(path)
@@ -176,14 +182,15 @@ struct Harness {
     http: Arc<FakeHttp>,
     media: Arc<Table>,
     service: Arc<AuthService>,
+    state: AppState,
 }
 
 impl Harness {
-    async fn new(contract: &Value) -> Self {
-        let db = TestDb::create("torrent_cache_http").await;
+    async fn new(label: &str, contract: &Value) -> Self {
+        let db = TestDb::create(label).await;
         let pool = db.pool().await;
         mp_db::prepare_database(&pool).await.unwrap();
-        let sandbox = TempDir::new();
+        let sandbox = TempDir::new(label);
         let root = sandbox.0.display().to_string();
         for dir in ["config", "secrets", "public"] {
             std::fs::create_dir_all(sandbox.0.join(dir)).unwrap();
@@ -225,7 +232,7 @@ impl Harness {
         state.set_site_access(Arc::new(mp_site_access::SiteAccess::new(deps)));
         let media = Arc::new(Table::default());
         state.set_recognizer(Arc::clone(&media) as Arc<dyn MediaRecognizer>);
-        let app = mp_api::router(state);
+        let app = mp_api::router(state.clone());
         let reply = send(
             &app,
             Request::post("/api/v1/login/initialization")
@@ -273,6 +280,7 @@ impl Harness {
             http,
             media,
             service,
+            state,
         }
     }
 
@@ -355,7 +363,7 @@ impl Harness {
 #[tokio::test]
 async fn torrent_cache_api_matches_python_contract() {
     let contract = contract();
-    let harness = Harness::new(&contract).await;
+    let harness = Harness::new("torrent_cache_http", &contract).await;
     let mut failures = Vec::new();
     for scenario in contract["scenarios"].as_array().unwrap() {
         let name = scenario["name"].as_str().unwrap();
@@ -391,5 +399,105 @@ async fn torrent_cache_api_matches_python_contract() {
         "{} 处与 Python 契约不一致：\n{}",
         failures.len(),
         failures.join("\n")
+    );
+}
+
+/// 识别不到任何媒体的订阅识别端口。
+struct NoMedia;
+
+impl SubscriptionMedia for NoMedia {
+    fn parse_options(&self) -> Arc<ParseOptions> {
+        ParseOptions::default_shared()
+    }
+
+    fn recognize<'a>(
+        &'a self,
+        _: Option<&'a mut MetaInfo>,
+        _: MediaRequest<'a>,
+    ) -> BoxFuture<'a, Result<Option<MediaInfo>, String>> {
+        Box::pin(async { Ok(None) })
+    }
+
+    fn recognize_by_meta<'a>(
+        &'a self,
+        _: &'a mut MetaInfo,
+        _: Option<&'a str>,
+        _: Option<&'a str>,
+    ) -> BoxFuture<'a, Result<Option<MediaInfo>, String>> {
+        Box::pin(async { Ok(None) })
+    }
+
+    fn obtain_images<'a>(&'a self, _: &'a mut MediaInfo) -> BoxFuture<'a, ()> {
+        Box::pin(async {})
+    }
+}
+
+struct Host;
+
+impl CheckHost for Host {}
+
+/// 订阅刷新（工单 #81）按正式装配访问站点：排程存在种子缓存目录，重新装配后沿用；候选写入共享缓存；手动刷新不看时间片。
+#[tokio::test]
+async fn subscription_refresh_uses_the_shared_cache_and_schedule() {
+    let contract = contract();
+    let harness = Harness::new("subscribe_refresh_sites", &contract).await;
+    let clock = Arc::new(ManualClock::new("2026-12-10T04:00:00Z".parse().unwrap()));
+    harness.state.set_subscriptions(SubscriptionRuntime {
+        clock: clock.clone(),
+        media: Some(Arc::new(NoMedia)),
+        ..SubscriptionRuntime::default()
+    });
+    let scenarios = contract["scenarios"].as_array().unwrap();
+    let list = scenarios.iter().find(|s| s["name"] == "list").unwrap();
+    harness.prepare(list).await;
+    execute(
+        &harness.pool,
+        "INSERT INTO subscribe (activity_key, name, year, type, media_source, media_id, state) \
+         VALUES ('key-1', '电影一', '2026', '电影', 'themoviedb', '101', 'R')"
+            .to_owned(),
+    )
+    .await;
+    // 每次重新装配，等于重启
+    let refresh = async |scheduled: bool| {
+        let service = harness.state.subscribe_refresh(&harness.service).await;
+        let request = RefreshRequest {
+            scheduled,
+            ..RefreshRequest::default()
+        };
+        service.unwrap().refresh(&request, &Host).await.unwrap();
+        std::mem::take(&mut *harness.http.requests.lock().unwrap()).len()
+    };
+    let activities = || async {
+        sqlx::query_as::<_, (String, String)>(
+            "SELECT status, details::text FROM subscribeactivity ORDER BY id",
+        )
+        .fetch_all(&harness.pool)
+        .await
+        .unwrap()
+    };
+    assert_eq!(refresh(true).await, 0, "新站点先分散，不同时访问");
+    clock.advance(jiff::SignedDuration::from_secs(301));
+    let visited = refresh(true).await;
+    assert!(visited >= 2, "{visited}");
+    let cached = harness
+        .request(&json!({"method": "GET", "path": "/torrent/cache", "user": "admin"}))
+        .await;
+    assert_eq!(cached["json"]["data"]["sites"], 2, "{cached}");
+
+    // 最短间隔内重启不再访问；手动刷新立即访问全部站点
+    clock.advance(jiff::SignedDuration::from_mins(10));
+    assert_eq!(refresh(true).await, 0);
+    // 先完成的站点先匹配，后完成的留到下一次；两轮合计两个站点
+    let recorded = activities().await;
+    let sites = recorded.iter().map(|(_, details)| {
+        let details: Value = serde_json::from_str(details).unwrap();
+        details["sites"].as_array().unwrap().len()
+    });
+    assert_eq!(sites.sum::<usize>(), 2, "{recorded:?}");
+    assert!(refresh(false).await >= 2);
+    let text = format!("{:?}", activities().await);
+    assert!(
+        !text.contains("passkey") && !text.contains("http"),
+        "{text}"
     );
 }
