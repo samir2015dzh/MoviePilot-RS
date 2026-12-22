@@ -277,11 +277,16 @@ impl ConfigReload {
         let deps = client_deps(&self.state, &self.auth)
             .await
             .map_err(|error| error.message)?;
-        messenger
-            .service()
+        let messages = messenger.service();
+        messages
             .reload_channels(Some(deps))
             .await
-            .map_err(|error| error.to_string())
+            .map_err(|error| error.to_string())?;
+        // 接收消息的渠道与菜单随之更新（#88）；启动完成前还没有装配。
+        if let Ok(interaction) = self.state.interaction() {
+            interaction.reload(messages).await;
+        }
+        Ok(())
     }
 
     /// 按当前配置重建识别链，并换掉依赖识别选项的部分。进行中的识别与提交按旧配置完成。

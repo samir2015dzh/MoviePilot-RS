@@ -1,5 +1,6 @@
 //! 通知消息模型（Python `app/schemas/message.py` 的 `Message` 与 `NotificationContent`）。
 
+use mp_notify::cards::{MediaCard, TorrentCard};
 use mp_notify::py;
 use serde_json::{Map, Value, json};
 
@@ -58,6 +59,15 @@ pub enum TextFormat {
     Markdown,
     /// Telegram Rich Message。
     RichMarkdown,
+}
+
+/// 随标题一起发送的候选列表，由各渠道自行排版（`post_medias_message`、`post_torrents_message`）。
+#[derive(Debug, Clone, PartialEq)]
+pub enum Cards {
+    /// 媒体候选。
+    Medias(Vec<MediaCard>),
+    /// 资源候选。
+    Torrents(Vec<TorrentCard>),
 }
 
 /// 一条通知消息；字段含义与默认值同 Python 模型。
@@ -125,6 +135,8 @@ pub struct Message {
     pub save_history: bool,
     /// 路由范围。
     pub scope: Option<RouteScope>,
+    /// 候选列表；只在运行时使用，不写入消息数据。
+    pub cards: Option<Cards>,
 }
 
 impl Default for Message {
@@ -160,6 +172,7 @@ impl Default for Message {
             rich_content: None,
             save_history: true,
             scope: None,
+            cards: None,
         }
     }
 }

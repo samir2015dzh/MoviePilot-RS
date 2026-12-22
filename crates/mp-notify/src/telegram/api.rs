@@ -476,6 +476,17 @@ impl BotApi {
         Ok(py::truthy(&result))
     }
 
+    /// `sendChatAction`。
+    pub async fn send_chat_action(
+        &self,
+        chat_id: &str,
+        action: &str,
+    ) -> Result<bool, TelegramError> {
+        let params = [("chat_id", json!(chat_id)), ("action", json!(action))];
+        let result = self.call_simple("sendChatAction", &params).await?;
+        Ok(py::truthy(&result))
+    }
+
     /// `setMyCommands`。
     pub async fn set_my_commands(&self, commands: Value) -> Result<bool, TelegramError> {
         let result = self

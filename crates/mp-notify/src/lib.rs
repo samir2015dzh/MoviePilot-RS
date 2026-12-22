@@ -46,6 +46,7 @@
 //! - **multipart 边界**：随机生成 32 位十六进制，不占用注入的 `urandom` 序列（以免改变 `ClawBot` 文件键）。
 //! - **企业微信 XML**：roxmltree 会把相邻文本与 CDATA 合并为一个节点，minidom 的 `firstChild.data` 只取第一段；
 //!   正常回调只有单个 CDATA，结果一致。
+//! - **企业微信 XML 的 DTD**：带 DTD 的回调一律按解析失败处理，不展开实体；Python 的标准库解析器会展开内部实体。
 //! - **Telegram HTML 分块**：实体反转义长度只认数字实体与 20 个常用命名实体，其余命名实体按原文长度计
 //!   （Python 用 `html.unescape` 全表）。
 //! - **Telegram Markdown**：`telegramify-markdown` 未迁移，转换经 [`telegram::format::MarkdownRenderer`] 注入；
@@ -66,14 +67,14 @@
 //!
 //! # 延后事项
 //!
-//! - Telegram 长轮询线程、ClawBot 后台轮询循环（退避、连续失败清理登录）：本 crate 只提供单次
+//! - Telegram 与 `ClawBot` 的后台轮询循环在 `mp-message` 的 `receive`（工单 #88），本 crate 只提供单次
 //!   [`telegram::api::BotApi::get_updates`] / [`telegram::client::Telegram::handle_update`] 与
-//!   [`clawbot::bot::WechatClawBot::poll_once`]，循环由宿主任务调度接入。
+//!   [`clawbot::bot::WechatClawBot::poll_once`]。
 //! - 企业微信智能机器人（WebSocket 长连接 `WeChatBot`）的发送；其 JSON 回调解析已实现。
-//! - `telegramify-markdown` 的完整移植、Rich Message、打字状态、编辑接口对外开放。
+//! - `telegramify-markdown` 的完整移植、Rich Message。
 //! - 语音转码（ffmpeg）。豆瓣图片签名与 `APP_DOMAIN` 图片代理由宿主经 [`runtime::NotifyEnv::image_url_mapper`] 注入
 //!   `mp_image::notification::build_wechat_image_url`。
-//! - `ChannelAuthorizationService` 统一授权、消息链转发（[`telegram::client::MessageForwarder`] 注入）与消息回调接口。
+//! - 统一授权见 `mp-authorization`，消息处理链见 `mp-interaction`。
 //!
 //! 通知场景开关、模板、发送时段、渠道管理与 `ClawBot` 登录状态的文件持久化见 `mp-message`（工单 #87）。
 

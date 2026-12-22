@@ -171,14 +171,7 @@ async fn parse_app(
     }
     let plain = plain.unwrap_or_default();
     let xml = std::str::from_utf8(&plain).map_err(|e| e.to_string())?;
-    let doc = roxmltree::Document::parse_with_options(
-        xml,
-        roxmltree::ParsingOptions {
-            allow_dtd: true,
-            ..roxmltree::ParsingOptions::default()
-        },
-    )
-    .map_err(|e| e.to_string())?;
+    let doc = roxmltree::Document::parse(xml).map_err(|e| e.to_string())?;
     let root = doc.root_element();
     let msg_type = tag_text(root, "MsgType")?;
     let event = tag_text(root, "Event")?;
@@ -246,6 +239,13 @@ async fn parse_app(
     msg.images = images;
     msg.audio_refs = audio_refs;
     msg.files = files;
+    // 企业微信重试时不变的标识：消息用 MsgId，事件用发送人、时间与菜单键。
+    msg.delivery_id = match tag_text(root, "MsgId").unwrap_or_default() {
+        Some(id) => Some(id),
+        None => tag_text(root, "CreateTime")
+            .unwrap_or_default()
+            .map(|time| format!("{user}:{time}:{}", msg.text.as_deref().unwrap_or_default())),
+    };
     Ok(Some(msg))
 }
 

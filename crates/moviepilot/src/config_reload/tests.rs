@@ -9,6 +9,7 @@ use mp_runtime::clock::SystemClock;
 use serde_json::json;
 
 use super::*;
+use crate::platform::Platform;
 use crate::test_db::TestDb;
 
 /// 自建的临时配置目录（删除时清理），不读取本机配置。
@@ -400,6 +401,54 @@ async fn notification_channels_and_schedule_reload() {
         .await;
     assert_eq!(messages.queue().held(), 1);
     assert!(messages.stop().await);
+    fixture.bus.stop().await;
+}
+
+/// 渠道配置保存后，接收消息的渠道与命令菜单随之更新：新渠道立即可用，删除的渠道不再拉取（#88）。
+#[tokio::test(flavor = "multi_thread")]
+async fn incoming_channels_follow_the_configuration() {
+    let fixture = Fixture::new("reload_receiver").await;
+    let platform = Platform::start().await;
+    let interaction = mp_api::interaction::compose(
+        &fixture.state,
+        &fixture.auth,
+        fixture.bus.clone(),
+        Arc::new(SystemClock),
+    )
+    .unwrap();
+    let messages = fixture.state.messages().unwrap().clone();
+    interaction.reload(&messages).await;
+    let message = |id: i64| {
+        json!({"update_id": id, "message": {
+            "message_id": id, "text": "/version", "from": {"id": 7}, "chat": {"id": 7, "type": "private"},
+        }})
+    };
+    platform.push_update(message(1));
+    let channels = json!([platform.telegram("chat-admin")]);
+    save(&fixture.auth, NOTIFICATIONS_KEY, &channels).await;
+    fixture.publish(NOTIFICATIONS_KEY, Value::Null).await;
+    let until = std::time::Instant::now() + Duration::from_secs(30);
+    while platform.pending_updates() > 0 {
+        assert!(std::time::Instant::now() < until, "新渠道没有接收消息");
+        tokio::time::sleep(Duration::from_millis(5)).await;
+    }
+    interaction.receiver.in_flight().settle().await;
+    interaction.running.settle().await;
+    assert!(messages.settle(Duration::from_secs(20)).await);
+    assert_eq!(platform.take_targets(), [("telegram", "7".to_owned())]);
+    let calls = platform.take_calls();
+    assert!(
+        calls.iter().any(|(name, _)| name == "setMyCommands"),
+        "{calls:?}"
+    );
+
+    save(&fixture.auth, NOTIFICATIONS_KEY, &json!([])).await;
+    fixture.publish(NOTIFICATIONS_KEY, Value::Null).await;
+    platform.push_update(message(2));
+    tokio::time::sleep(Duration::from_millis(500)).await;
+    assert_eq!(platform.pending_updates(), 1);
+    interaction.receiver.stop().await;
+    assert!(interaction.drain(Duration::from_secs(20)).await);
     fixture.bus.stop().await;
 }
 

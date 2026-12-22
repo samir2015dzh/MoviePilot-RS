@@ -149,6 +149,9 @@ async fn handle_callback(
         .filter(|v| !v.is_null());
     msg.chat_id = Some(chat_id);
     msg.callback_query = query.map(|q| Value::Object(q.clone()));
+    msg.delivery_id = field(query, "id")
+        .filter(|id| py::truthy(id))
+        .map(|id| format!("callback:{}", py::py_str(id)));
     Ok(Some(msg))
 }
 
@@ -209,6 +212,9 @@ async fn handle_text(
     out.userid = Some(user_id);
     out.username = user_name;
     out.text = cleaned;
+    out.delivery_id = message_id
+        .as_ref()
+        .map(|id| format!("{}:{}", py::py_str(&chat_id), py::py_str(id)));
     out.message_id = message_id;
     out.chat_id = py::truthy(&chat_id).then(|| py::py_str(&chat_id));
     out.reply_to_message_id = reply_to;
