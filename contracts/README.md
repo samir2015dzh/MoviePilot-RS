@@ -11,7 +11,7 @@ Rust 版的验收基准：接口、识别与过滤结果、数据库结构都要
 `scripts/export_zhconv_contract.py`、`recognition/` 由本仓 `scripts/export_recognition_contract.py`、`storage/` 由本仓
 `scripts/export_storage_contract.py`、`naming/` 由本仓 `scripts/export_naming_contract.py`、`classification/` 由本仓
 `scripts/export_classification_contract.py`、`scraping/` 由本仓 `scripts/export_scraping_contract.py`、`history/` 由本仓
-`scripts/export_history_contract.py`、`transfer/` 由本仓 `scripts/export_transfer_planning_contract.py`、`transfer_execution/` 由本仓 `scripts/export_transfer_execution_contract.py`、`monitor/` 由本仓 `scripts/export_monitor_contract.py`、`transfer_followup/` 由本仓 `scripts/export_transfer_followup_contract.py`、`transfer_workflow/` 由本仓 `scripts/export_transfer_workflow_contract.py`、`transfer_api/` 由本仓 `scripts/export_transfer_api_contract.py`、`torrent/` 由本仓 `scripts/export_torrent_contract.py`、`download_records/` 由本仓 `scripts/export_download_records_contract.py`、`download_tasks/` 由本仓 `scripts/export_download_tasks_contract.py`、`download_submit/` 由本仓 `scripts/export_download_submit_contract.py`、`download_add/` 由本仓 `scripts/export_download_add_contract.py`、`download_pending/` 由本仓 `scripts/export_download_pending_contract.py`、`download_batch/` 由本仓 `scripts/export_download_batch_contract.py`、`download_transfer/` 由本仓 `scripts/export_download_transfer_contract.py`、`site/` 由本仓 `scripts/export_site_contract.py`、`indexer_spider/` 由本仓 `scripts/export_indexer_spider_contract.py`、`sitebridge/` 由本仓 `scripts/export_sitebridge_contract.py`、`site_resource/` 由本仓 `scripts/export_site_resource_contract.py`、`site_access/` 由本仓 `scripts/export_site_access_contract.py`、`site_api/` 由本仓 `scripts/export_site_api_contract.py`、`cookiecloud/` 由本仓 `scripts/export_cookiecloud_contract.py`、`lxml/` 由本仓 `scripts/export_lxml_contract.py`、`site_userdata/` 由本仓 `scripts/export_site_userdata_contract.py`、`site_data/` 由本仓 `scripts/export_site_data_contract.py` 在 Python 仓环境中运行生成，
+`scripts/export_history_contract.py`、`transfer/` 由本仓 `scripts/export_transfer_planning_contract.py`、`transfer_execution/` 由本仓 `scripts/export_transfer_execution_contract.py`、`monitor/` 由本仓 `scripts/export_monitor_contract.py`、`transfer_followup/` 由本仓 `scripts/export_transfer_followup_contract.py`、`transfer_workflow/` 由本仓 `scripts/export_transfer_workflow_contract.py`、`transfer_api/` 由本仓 `scripts/export_transfer_api_contract.py`、`torrent/` 由本仓 `scripts/export_torrent_contract.py`、`download_records/` 由本仓 `scripts/export_download_records_contract.py`、`download_tasks/` 由本仓 `scripts/export_download_tasks_contract.py`、`download_submit/` 由本仓 `scripts/export_download_submit_contract.py`、`download_add/` 由本仓 `scripts/export_download_add_contract.py`、`download_pending/` 由本仓 `scripts/export_download_pending_contract.py`、`download_batch/` 由本仓 `scripts/export_download_batch_contract.py`、`download_transfer/` 由本仓 `scripts/export_download_transfer_contract.py`、`site/` 由本仓 `scripts/export_site_contract.py`、`indexer_spider/` 由本仓 `scripts/export_indexer_spider_contract.py`、`sitebridge/` 由本仓 `scripts/export_sitebridge_contract.py`、`site_resource/` 由本仓 `scripts/export_site_resource_contract.py`、`site_access/` 由本仓 `scripts/export_site_access_contract.py`、`site_api/` 由本仓 `scripts/export_site_api_contract.py`、`cookiecloud/` 由本仓 `scripts/export_cookiecloud_contract.py`、`lxml/` 由本仓 `scripts/export_lxml_contract.py`、`site_userdata/` 由本仓 `scripts/export_site_userdata_contract.py`、`site_data/` 由本仓 `scripts/export_site_data_contract.py`、`browser/` 由本仓 `scripts/export_browser_contract.py` 在 Python 仓环境中运行生成，
 其余由 Python 仓的 `scripts/rewrite/` 生成。
 Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目录内的 JSON 必须来自同一提交（`scripts/check_contracts.py` 校验）。
 
@@ -115,6 +115,10 @@ Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目
 | `lxml/xpath.json` | XPath 1.0 求值 21 份文档：轴、谓词、函数、比较与错误 | 同上 | 5e9c74d |
 | `site_userdata/{nexus_php,nexus_variants,html_sites,api_sites}.json` | 站点用户数据经真实 `IndexerModule.refresh_userdata` 与各站解析器的录制回放（工单 #68），共 1148 个场景（177、87、258、626，用例在 `scripts/site_userdata_cases/`）：25 种站点模型的身份、流量、分享率、积分、等级、做种翻页、未读消息、字段异常与通用模型回退；记录结果、请求与休眠；页面、响应与凭据均为合成或 Python 仓的脱敏样本 | 本仓 `export_site_userdata_contract.py` | 5e9c74d |
 | `site_data/flows.json` | 真实 `SiteChain` 的用户数据刷新链在 HTTP 替身与一次性库上的 80 个场景（工单 #68）：单站与全部站点刷新、中途停止、未读消息与去重、低分享率预警、站点更新后刷新用户数据、缓存图标、清理站点配置；记录返回值或异常、进度、事件、通知、请求与结束后的表 | 本仓 `export_site_data_contract.py` | 5e9c74d |
+| `browser/login.json` | 浏览器仿真登录（工单 #70）155 项：登录表单、验证码、二步验证与按钮识别 47，挑战与不可用页面 15，错误文案 10，Cookie 拼接 7，登录状态 15，固定时间的 TOTP 14，`CookieHelper` 完整流程 47（登录链接、延迟渲染、记住登录、验证码重试、二次验证、点击回退、失败文案；记录浏览器调用顺序、休眠与日志），由辅助进程的 Python 测试对拍 | 本仓 `export_browser_contract.py` | 5e9c74d |
+| `browser/page.json` | `PlaywrightHelper` 渲染页面与执行登录回调 23 个场景：启动参数、浏览器调用顺序、挑战页等待、读取重试、各步失败与关闭失败；由辅助进程的 Python 测试对拍 | 同上 | 5e9c74d |
+| `browser/network.json` | FlareSolverr 44 个场景（代理与会话模式、失败回退、解出的 Cookie 与 User-Agent）与验证码下载、OCR 识别 10 个场景的请求和结果 | 同上 | 5e9c74d |
+| `browser/api.json` | `GET\|POST /api/v1/site/cookie/{site_id}` 47 次请求：成功与失败文案、权限、校验错误、代理与超时、登录期间站点被删；记录登录参数、库内 Cookie 与 User-Agent、需要补全 RSS 的站点 | 同上 | 5e9c74d |
 | `monitor/units.json` | 目录监控纯规则 180 项：常量 33、默认配置 8、快照对比 19 与轮询间隔 12、快照保存 14（游标、固定游标、保存文本）/读取 15（别名回退、损坏内容）/重置 4、重扫轮次解析 16、默认过滤 26、候选路径 4 组、蓝光路径 11、目录媒体类型 4、下载目录与存储身份 3、优化建议 4、监控模式决策 7 | 本仓 `export_monitor_contract.py` | 4a7a361 |
 | `monitor/dispatcher.json` | `TransferDispatcher` 9 个场景、72 步：去重（TTL 与 LRU 淘汰）、临时文件与扩展名过滤、蓝光原盘折叠与临时文件检查、历史查重闸、整理异常与读取失败登记重试、重试上限放弃与队列上限、配置热更新；替身记录历史查询、整理提交与 `fsproxy` 调用 | 同上 | 4a7a361 |
 | `monitor/poller.json` | `RemotePoller` 5 个场景、29 步：首轮基线、增量新增/修改、首轮部分失败、部分失败固定游标、基线读取失败、连续失败告警与恢复、强制全量扫描与基线合并；记录快照调用参数与保存文本 | 同上 | 4a7a361 |
@@ -612,3 +616,11 @@ python scripts/rewrite/schema_baseline.py compare --admin-url postgresql://postg
 ```
 
 `schema_baseline.py` 只能连一次性实例（会建删临时库）。
+
+浏览器仿真契约（同上；`api.json` 需要一次性 PostgreSQL，不启动真浏览器、不访问网络）：
+
+```bash
+/path/to/MoviePilot/.venv/bin/python scripts/export_browser_contract.py \
+  --python-repo /path/to/MoviePilot --output-dir contracts/browser \
+  --pg-url postgresql://postgres@HOST:5432/postgres --pg-prefix t70
+```

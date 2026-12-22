@@ -1,0 +1,6857 @@
+{
+ "meta": {
+  "generator": "scripts/export_browser_contract.py",
+  "git": {
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {
+   "pydantic": "2.13.4",
+   "fastapi": "0.141.1",
+   "sqlalchemy": "2.0.52"
+  },
+  "hostname": "contract-host",
+  "items": 155
+ },
+ "forms": [
+  {
+   "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+   "fields": [
+    "//input[@name=\"username\"]",
+    "//input[@name=\"password\"]"
+   ],
+   "captcha": [
+    null,
+    null
+   ],
+   "twostep": null,
+   "submit": "//input[@type=\"submit\"]",
+   "login_url": null
+  },
+  {
+   "html": "<html><body></body></html>",
+   "fields": [
+    null,
+    null
+   ],
+   "captcha": [
+    null,
+    null
+   ],
+   "twostep": null,
+   "submit": null,
+   "login_url": null
+  },
+  {
+   "html": "<html><body><p>x</p></body></html>",
+   "fields": [
+    null,
+    null
+   ],
+   "captcha": [
+    null,
+    null
+   ],
+   "twostep": null,
+   "submit": null,
+   "login_url": null
+  },
+  {
+   "html": "<html><body><a href=\"login.php\">登录</a></body></html>",
+   "fields": [
+    null,
+    null
+   ],
+   "captcha": [
+    null,
+    null
+   ],
+   "twostep": null,
+   "submit": null,
+   "login_url": "https://pt.example.org/login.php"
+  },
+  {
+   "html": "<html><body><form action=\"takelogin.php\"><input name=\"txt_email\"><input type=\"password\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+   "fields": [
+    "//input[@name=\"txt_email\"]",
+    "//input[@type=\"password\"]"
+   ],
+   "captcha": [
+    null,
+    null
+   ],
+   "twostep": null,
+   "submit": "//input[@type=\"submit\"]",
+   "login_url": null
+  },
+  {
+   "html": "<html><body><form action=\"takelogin.php\"><input id=\"form_item_username\"><input id=\"form_item_password\" type=\"password\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+   "fields": [
+    "//input[@id=\"form_item_username\"]",
+    "//input[@id=\"form_item_password\"]"
+   ],
+   "captcha": [
+    null,
+    null
+   ],
+   "twostep": null,
+   "submit": "//input[@type=\"submit\"]",
+   "login_url": null
+  },
+  {
+   "html": "<html><body><form action=\"takelogin.php\"><input placeholder=\"请输入用户名\"><input type=\"password\" name=\"password\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+   "fields": [
+    "//input[contains(@placeholder,\"用户名\")]",
+    "//input[@name=\"password\"]"
+   ],
+   "captcha": [
+    null,
+    null
+   ],
+   "twostep": null,
+   "submit": "//input[@type=\"submit\"]",
+   "login_url": null
+  },
+  {
+   "html": "<html><body><form action=\"takelogin.php\"><input placeholder=\"邮箱地址\"><input type=\"password\" name=\"password\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+   "fields": [
+    "//input[contains(@placeholder,\"邮箱\")]",
+    "//input[@name=\"password\"]"
+   ],
+   "captcha": [
+    null,
+    null
+   ],
+   "twostep": null,
+   "submit": "//input[@type=\"submit\"]",
+   "login_url": null
+  },
+  {
+   "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"MyUserField\"><input type=\"password\" name=\"password\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+   "fields": [
+    "//input[not(translate(@type,\"ABCDEFGHIJKLMNOPQRSTUVWXYZ\",\"abcdefghijklmnopqrstuvwxyz\")=\"hidden\") and (contains(translate(@name,\"ABCDEFGHIJKLMNOPQRSTUVWXYZ\",\"abcdefghijklmnopqrstuvwxyz\"),\"user\") or contains(translate(@name,\"ABCDEFGHIJKLMNOPQRSTUVWXYZ\",\"abcdefghijklmnopqrstuvwxyz\"),\"email\") or contains(translate(@id,\"ABCDEFGHIJKLMNOPQRSTUVWXYZ\",\"abcdefghijklmnopqrstuvwxyz\"),\"user\") or contains(translate(@id,\"ABCDEFGHIJKLMNOPQRSTUVWXYZ\",\"abcdefghijklmnopqrstuvwxyz\"),\"email\"))]",
+    "//input[@name=\"password\"]"
+   ],
+   "captcha": [
+    null,
+    null
+   ],
+   "twostep": null,
+   "submit": "//input[@type=\"submit\"]",
+   "login_url": null
+  },
+  {
+   "html": "<html><body><form action=\"takelogin.php\"><input type=\"hidden\" name=\"myuser\"><input type=\"email\" name=\"z\"><input type=\"password\" name=\"password\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+   "fields": [
+    "//form[.//input[translate(@type,\"ABCDEFGHIJKLMNOPQRSTUVWXYZ\",\"abcdefghijklmnopqrstuvwxyz\")=\"password\"]][1]//input[@type=\"email\"][1]",
+    "//input[@name=\"password\"]"
+   ],
+   "captcha": [
+    null,
+    null
+   ],
+   "twostep": null,
+   "submit": "//input[@type=\"submit\"]",
+   "login_url": null
+  },
+  {
+   "html": "<html><body><form action=\"takelogin.php\"><input name=\"z\"><input type=\"password\" name=\"password\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+   "fields": [
+    "//form[.//input[translate(@type,\"ABCDEFGHIJKLMNOPQRSTUVWXYZ\",\"abcdefghijklmnopqrstuvwxyz\")=\"password\"]][1]//input[not(@type) and not(@name=\"password\")][1]",
+    "//input[@name=\"password\"]"
+   ],
+   "captcha": [
+    null,
+    null
+   ],
+   "twostep": null,
+   "submit": "//input[@type=\"submit\"]",
+   "login_url": null
+  },
+  {
+   "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"z\"><input type=\"password\" name=\"password\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+   "fields": [
+    "//form[.//input[translate(@type,\"ABCDEFGHIJKLMNOPQRSTUVWXYZ\",\"abcdefghijklmnopqrstuvwxyz\")=\"password\"]][1]//input[@type=\"text\"][1]",
+    "//input[@name=\"password\"]"
+   ],
+   "captcha": [
+    null,
+    null
+   ],
+   "twostep": null,
+   "submit": "//input[@type=\"submit\"]",
+   "login_url": null
+  },
+  {
+   "html": "<html><body><form action=\"takelogin.php\"><input type=\"password\" name=\"password\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+   "fields": [
+    null,
+    "//input[@name=\"password\"]"
+   ],
+   "captcha": [
+    null,
+    null
+   ],
+   "twostep": null,
+   "submit": "//input[@type=\"submit\"]",
+   "login_url": null
+  },
+  {
+   "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+   "fields": [
+    "//input[@name=\"username\"]",
+    null
+   ],
+   "captcha": [
+    null,
+    null
+   ],
+   "twostep": null,
+   "submit": "//input[@type=\"submit\"]",
+   "login_url": null
+  },
+  {
+   "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"PASSWORD\" name=\"pw\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+   "fields": [
+    "//input[@name=\"username\"]",
+    "//form[.//input[translate(@type,\"ABCDEFGHIJKLMNOPQRSTUVWXYZ\",\"abcdefghijklmnopqrstuvwxyz\")=\"password\"]][1]//input[@type=\"password\"][1]"
+   ],
+   "captcha": [
+    null,
+    null
+   ],
+   "twostep": null,
+   "submit": "//input[@type=\"submit\"]",
+   "login_url": null
+  },
+  {
+   "html": "<html><body><input name=\"username\" type=\"text\"><form><input name=\"q\" type=\"text\"></form><form><input name=\"email\"><input type=\"password\" name=\"pw\"><button type=\"submit\">Go</button></form></body></html>",
+   "fields": [
+    "//form[.//input[translate(@type,\"ABCDEFGHIJKLMNOPQRSTUVWXYZ\",\"abcdefghijklmnopqrstuvwxyz\")=\"password\"]][1]//input[@name=\"email\"][1]",
+    "//input[@type=\"password\"]"
+   ],
+   "captcha": [
+    null,
+    null
+   ],
+   "twostep": null,
+   "submit": "//button[@type=\"submit\"]",
+   "login_url": null
+  },
+  {
+   "html": "<html><body><form><input name=\"username\"><button type=\"submit\">S</button></form><form><input name=\"username\"><input type=\"password\" name=\"password\"></form></body></html>",
+   "fields": [
+    "//form[.//input[translate(@type,\"ABCDEFGHIJKLMNOPQRSTUVWXYZ\",\"abcdefghijklmnopqrstuvwxyz\")=\"password\"]][1]//input[@name=\"username\"][1]",
+    "//input[@name=\"password\"]"
+   ],
+   "captcha": [
+    null,
+    null
+   ],
+   "twostep": null,
+   "submit": "//button[@type=\"submit\"]",
+   "login_url": null
+  },
+  {
+   "html": "<html><body><form><input type=\"password\" name=\"password\"></form><form><input name=\"user_email\"><input type=\"password\" id=\"p2\"></form></body></html>",
+   "fields": [
+    null,
+    "//input[@name=\"password\"]"
+   ],
+   "captcha": [
+    null,
+    null
+   ],
+   "twostep": null,
+   "submit": null,
+   "login_url": null
+  },
+  {
+   "html": "<html><body><input type=\"text\" name=\"z\"><input type=\"password\" name=\"q\"></body></html>",
+   "fields": [
+    "//input[@type='text'][1]",
+    "//input[@type=\"password\"]"
+   ],
+   "captcha": [
+    null,
+    null
+   ],
+   "twostep": null,
+   "submit": null,
+   "login_url": null
+  },
+  {
+   "html": "<html><body><input type=\"email\" name=\"z\"><input type=\"password\"></body></html>",
+   "fields": [
+    "//input[@type='email'][1]",
+    "//input[@type=\"password\"]"
+   ],
+   "captcha": [
+    null,
+    null
+   ],
+   "twostep": null,
+   "submit": null,
+   "login_url": null
+  },
+  {
+   "html": "<html><body><input type=\"text\" name=\"z\"></body></html>",
+   "fields": [
+    "//input[@type='text'][1]",
+    null
+   ],
+   "captcha": [
+    null,
+    null
+   ],
+   "twostep": null,
+   "submit": null,
+   "login_url": null
+  },
+  {
+   "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input name=\"imagestring\"><img alt=\"CAPTCHA\" src=\"image.php?x=1\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+   "fields": [
+    "//input[@name=\"username\"]",
+    "//input[@name=\"password\"]"
+   ],
+   "captcha": [
+    "//input[@name=\"imagestring\"]",
+    "image.php?x=1"
+   ],
+   "twostep": null,
+   "submit": "//input[@type=\"submit\"]",
+   "login_url": null
+  },
+  {
+   "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input name=\"captcha\"><img alt=\"captcha\" src=\"/c.png\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+   "fields": [
+    "//input[@name=\"username\"]",
+    "//input[@name=\"password\"]"
+   ],
+   "captcha": [
+    "//input[@name=\"captcha\"]",
+    "/c.png"
+   ],
+   "twostep": null,
+   "submit": "//input[@type=\"submit\"]",
+   "login_url": null
+  },
+  {
+   "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input name=\"captcha\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+   "fields": [
+    "//input[@name=\"username\"]",
+    "//input[@name=\"password\"]"
+   ],
+   "captcha": [
+    "//input[@name=\"captcha\"]",
+    null
+   ],
+   "twostep": null,
+   "submit": "//input[@type=\"submit\"]",
+   "login_url": null
+  },
+  {
+   "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><img alt=\"captcha\" src=\"/c.png\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+   "fields": [
+    "//input[@name=\"username\"]",
+    "//input[@name=\"password\"]"
+   ],
+   "captcha": [
+    null,
+    null
+   ],
+   "twostep": null,
+   "submit": "//input[@type=\"submit\"]",
+   "login_url": null
+  },
+  {
+   "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input id=\"form_item_captcha\"><img src=\"/api/getCaptcha?1\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+   "fields": [
+    "//input[@name=\"username\"]",
+    "//input[@name=\"password\"]"
+   ],
+   "captcha": [
+    "//input[@id=\"form_item_captcha\"]",
+    "/api/getCaptcha?1"
+   ],
+   "twostep": null,
+   "submit": "//input[@type=\"submit\"]",
+   "login_url": null
+  },
+  {
+   "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input placeholder=\"驗證碼\"><img id=\"LAY-user-get-vercode\" src=\"v\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+   "fields": [
+    "//input[@name=\"username\"]",
+    "//input[@name=\"password\"]"
+   ],
+   "captcha": [
+    "//input[@placeholder=\"驗證碼\"]",
+    "v"
+   ],
+   "twostep": null,
+   "submit": "//input[@type=\"submit\"]",
+   "login_url": null
+  },
+  {
+   "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input name=\"MyVerifyCode\"><img class=\"VerifyImg\" src=\"v2\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+   "fields": [
+    "//input[@name=\"username\"]",
+    "//input[@name=\"password\"]"
+   ],
+   "captcha": [
+    "//input[not(translate(@type,\"ABCDEFGHIJKLMNOPQRSTUVWXYZ\",\"abcdefghijklmnopqrstuvwxyz\")=\"hidden\") and (contains(translate(@name,\"ABCDEFGHIJKLMNOPQRSTUVWXYZ\",\"abcdefghijklmnopqrstuvwxyz\"),\"captcha\") or contains(translate(@name,\"ABCDEFGHIJKLMNOPQRSTUVWXYZ\",\"abcdefghijklmnopqrstuvwxyz\"),\"verify\") or contains(translate(@id,\"ABCDEFGHIJKLMNOPQRSTUVWXYZ\",\"abcdefghijklmnopqrstuvwxyz\"),\"captcha\") or contains(translate(@id,\"ABCDEFGHIJKLMNOPQRSTUVWXYZ\",\"abcdefghijklmnopqrstuvwxyz\"),\"verify\"))]",
+    "v2"
+   ],
+   "twostep": null,
+   "submit": "//input[@type=\"submit\"]",
+   "login_url": null
+  },
+  {
+   "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input placeholder=\"请输入验证码\"><img title=\"Captcha\" src=\"https://other.example/c\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+   "fields": [
+    "//input[@name=\"username\"]",
+    "//input[@name=\"password\"]"
+   ],
+   "captcha": [
+    "//input[contains(@placeholder,\"验证码\")]",
+    "https://other.example/c"
+   ],
+   "twostep": null,
+   "submit": "//input[@type=\"submit\"]",
+   "login_url": null
+  },
+  {
+   "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input type=\"hidden\" name=\"captcha_id\"><img alt=\"captcha\" src=\"/c.png\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+   "fields": [
+    "//input[@name=\"username\"]",
+    "//input[@name=\"password\"]"
+   ],
+   "captcha": [
+    null,
+    null
+   ],
+   "twostep": null,
+   "submit": "//input[@type=\"submit\"]",
+   "login_url": null
+  },
+  {
+   "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input name=\"two_step_code\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+   "fields": [
+    "//input[@name=\"username\"]",
+    "//input[@name=\"password\"]"
+   ],
+   "captcha": [
+    null,
+    null
+   ],
+   "twostep": "//input[@name=\"two_step_code\"]",
+   "submit": "//input[@type=\"submit\"]",
+   "login_url": null
+  },
+  {
+   "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input name=\"2fa_secret\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+   "fields": [
+    "//input[@name=\"username\"]",
+    "//input[@name=\"password\"]"
+   ],
+   "captcha": [
+    null,
+    null
+   ],
+   "twostep": "//input[@name=\"2fa_secret\"]",
+   "submit": "//input[@type=\"submit\"]",
+   "login_url": null
+  },
+  {
+   "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input name=\"otp\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+   "fields": [
+    "//input[@name=\"username\"]",
+    "//input[@name=\"password\"]"
+   ],
+   "captcha": [
+    null,
+    null
+   ],
+   "twostep": "//input[@name=\"otp\"]",
+   "submit": "//input[@type=\"submit\"]",
+   "login_url": null
+  },
+  {
+   "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><button type=\"submit\">x</button></form></body></html>",
+   "fields": [
+    "//input[@name=\"username\"]",
+    "//input[@name=\"password\"]"
+   ],
+   "captcha": [
+    null,
+    null
+   ],
+   "twostep": null,
+   "submit": "//button[@type=\"submit\"]",
+   "login_url": null
+  },
+  {
+   "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><button lay-filter=\"login\">x</button></form></body></html>",
+   "fields": [
+    "//input[@name=\"username\"]",
+    "//input[@name=\"password\"]"
+   ],
+   "captcha": [
+    null,
+    null
+   ],
+   "twostep": null,
+   "submit": "//button[@lay-filter=\"login\"]",
+   "login_url": null
+  },
+  {
+   "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><button lay-filter=\"formLogin\">x</button></form></body></html>",
+   "fields": [
+    "//input[@name=\"username\"]",
+    "//input[@name=\"password\"]"
+   ],
+   "captcha": [
+    null,
+    null
+   ],
+   "twostep": null,
+   "submit": "//button[@lay-filter=\"formLogin\"]",
+   "login_url": null
+  },
+  {
+   "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input type=\"button\" value=\"登录\"></form></body></html>",
+   "fields": [
+    "//input[@name=\"username\"]",
+    "//input[@name=\"password\"]"
+   ],
+   "captcha": [
+    null,
+    null
+   ],
+   "twostep": null,
+   "submit": "//input[@type=\"button\"][@value=\"登录\"]",
+   "login_url": null
+  },
+  {
+   "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input id=\"submit-btn\"></form></body></html>",
+   "fields": [
+    "//input[@name=\"username\"]",
+    "//input[@name=\"password\"]"
+   ],
+   "captcha": [
+    null,
+    null
+   ],
+   "twostep": null,
+   "submit": "//input[@id=\"submit-btn\"]",
+   "login_url": null
+  },
+  {
+   "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><button type=\"button\"> LogIn now </button></form></body></html>",
+   "fields": [
+    "//input[@name=\"username\"]",
+    "//input[@name=\"password\"]"
+   ],
+   "captcha": [
+    null,
+    null
+   ],
+   "twostep": null,
+   "submit": "//button[contains(translate(normalize-space(.),\"ABCDEFGHIJKLMNOPQRSTUVWXYZ\",\"abcdefghijklmnopqrstuvwxyz\"),\"login\")]",
+   "login_url": null
+  },
+  {
+   "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><button type=\"button\">马上 登入</button></form></body></html>",
+   "fields": [
+    "//input[@name=\"username\"]",
+    "//input[@name=\"password\"]"
+   ],
+   "captcha": [
+    null,
+    null
+   ],
+   "twostep": null,
+   "submit": "//button[contains(normalize-space(.),\"登录\") or contains(normalize-space(.),\"登入\") or contains(normalize-space(.),\"提交\")]",
+   "login_url": null
+  },
+  {
+   "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input type=\"button\" value=\"LOGIN\"></form></body></html>",
+   "fields": [
+    "//input[@name=\"username\"]",
+    "//input[@name=\"password\"]"
+   ],
+   "captcha": [
+    null,
+    null
+   ],
+   "twostep": null,
+   "submit": "//input[contains(translate(@value,\"ABCDEFGHIJKLMNOPQRSTUVWXYZ\",\"abcdefghijklmnopqrstuvwxyz\"),\"login\")]",
+   "login_url": null
+  },
+  {
+   "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"></form></body></html>",
+   "fields": [
+    "//input[@name=\"username\"]",
+    "//input[@name=\"password\"]"
+   ],
+   "captcha": [
+    null,
+    null
+   ],
+   "twostep": null,
+   "submit": null,
+   "login_url": null
+  },
+  {
+   "html": "<html><body><a href=\"https://other.example/login\">a</a><a href=\"/account/SignIn?x=1\">b</a></body></html>",
+   "fields": [
+    null,
+    null
+   ],
+   "captcha": [
+    null,
+    null
+   ],
+   "twostep": null,
+   "submit": null,
+   "login_url": "https://pt.example.org/account/SignIn?x=1"
+  },
+  {
+   "html": "<html><body><a href=\"//pt.example.org/login\">a</a></body></html>",
+   "fields": [
+    null,
+    null
+   ],
+   "captcha": [
+    null,
+    null
+   ],
+   "twostep": null,
+   "submit": null,
+   "login_url": "https://pt.example.org/login"
+  },
+  {
+   "html": "<html><body><a href=\"http://pt.example.org/login\">a</a></body></html>",
+   "fields": [
+    null,
+    null
+   ],
+   "captcha": [
+    null,
+    null
+   ],
+   "twostep": null,
+   "submit": null,
+   "login_url": null
+  },
+  {
+   "html": "<html><body><a href=\"javascript:login()\">a</a></body></html>",
+   "fields": [
+    null,
+    null
+   ],
+   "captcha": [
+    null,
+    null
+   ],
+   "twostep": null,
+   "submit": null,
+   "login_url": null
+  },
+  {
+   "html": "<html><body><a href=\"?do=login\">a</a></body></html>",
+   "fields": [
+    null,
+    null
+   ],
+   "captcha": [
+    null,
+    null
+   ],
+   "twostep": null,
+   "submit": null,
+   "login_url": "https://pt.example.org/?do=login"
+  }
+ ],
+ "issues": [
+  {
+   "html": "",
+   "url": "",
+   "result": null
+  },
+  {
+   "html": "<p>ok</p>",
+   "url": "https://pt.example.org/",
+   "result": null
+  },
+  {
+   "html": "<div class='CF-Turnstile'></div>",
+   "url": "https://pt.example.org/",
+   "result": "站点需要完成 Cloudflare/人机验证，无法自动登录，请手动登录后提供 Cookie"
+  },
+  {
+   "html": "<p>x</p>",
+   "url": "https://x.example/cdn-cgi/challenge-platform",
+   "result": "站点需要完成 Cloudflare/人机验证，无法自动登录，请手动登录后提供 Cookie"
+  },
+  {
+   "html": "captcha   verification\ntoken is missing",
+   "url": "https://pt.example.org/",
+   "result": "站点需要完成 Cloudflare/人机验证，无法自动登录，请手动登录后提供 Cookie"
+  },
+  {
+   "html": "<h1>502 Bad\n Gateway</h1>",
+   "url": "https://pt.example.org/",
+   "result": "站点不可用或域名未绑定源站，请先确认站点地址和网络状态"
+  },
+  {
+   "html": "503 Service Unavailable",
+   "url": "https://pt.example.org/",
+   "result": "站点不可用或域名未绑定源站，请先确认站点地址和网络状态"
+  },
+  {
+   "html": "404 Not Found",
+   "url": "https://pt.example.org/",
+   "result": "站点不可用或域名未绑定源站，请先确认站点地址和网络状态"
+  },
+  {
+   "html": "没有找到站点",
+   "url": "https://pt.example.org/",
+   "result": "站点不可用或域名未绑定源站，请先确认站点地址和网络状态"
+  },
+  {
+   "html": "站点不存在",
+   "url": "https://pt.example.org/",
+   "result": "站点不可用或域名未绑定源站，请先确认站点地址和网络状态"
+  },
+  {
+   "html": "域名未绑定",
+   "url": "https://pt.example.org/",
+   "result": "站点不可用或域名未绑定源站，请先确认站点地址和网络状态"
+  },
+  {
+   "html": "Site Not Found cloudflare",
+   "url": "https://pt.example.org/",
+   "result": "站点需要完成 Cloudflare/人机验证，无法自动登录，请手动登录后提供 Cookie"
+  },
+  {
+   "html": "cloudflare",
+   "url": "",
+   "result": "站点需要完成 Cloudflare/人机验证，无法自动登录，请手动登录后提供 Cookie"
+  },
+  {
+   "html": "cf-chl-widget",
+   "url": null,
+   "result": "站点需要完成 Cloudflare/人机验证，无法自动登录，请手动登录后提供 Cookie"
+  },
+  {
+   "html": "无法连接到站点",
+   "url": "https://pt.example.org/",
+   "result": "站点不可用或域名未绑定源站，请先确认站点地址和网络状态"
+  }
+ ],
+ "errors": [
+  {
+   "html": "",
+   "result": ""
+  },
+  {
+   "html": "<html><body></body></html>",
+   "result": ""
+  },
+  {
+   "html": "<html><body><table class=\"main\"><tr><td class=\"text\">用户名或密码 错误 <b>!</b> 请重试</td></tr></table></body></html>",
+   "result": "用户名或密码 错误；请重试"
+  },
+  {
+   "html": "<html><body><div role=\"alert\">密码错误</div><div class=\"Error-Box\">密码错误<span>还剩 3 次</span></div></body></html>",
+   "result": "密码错误；还剩 3 次"
+  },
+  {
+   "html": "<html><body><div class=\"alert alert-danger\">\n a \n b </div></body></html>",
+   "result": "a b"
+  },
+  {
+   "html": "<html><body><p class=\"message\">提示</p></body></html>",
+   "result": "提示"
+  },
+  {
+   "html": "<html><body><p class=\"error\">长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长</p></body></html>",
+   "result": "长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长"
+  },
+  {
+   "html": "<html><body><p>无</p></body></html>",
+   "result": ""
+  },
+  {
+   "html": "plain text",
+   "result": ""
+  },
+  {
+   "html": "<!-- x -->",
+   "result": ""
+  }
+ ],
+ "cookies": [
+  {
+   "cookies": [],
+   "result": ""
+  },
+  {
+   "cookies": [
+    null,
+    "x",
+    1
+   ],
+   "result": ""
+  },
+  {
+   "cookies": [
+    {
+     "name": "a"
+    }
+   ],
+   "result": ""
+  },
+  {
+   "cookies": [
+    {
+     "value": "b"
+    }
+   ],
+   "result": ""
+  },
+  {
+   "cookies": [
+    {
+     "name": "uid",
+     "value": "7"
+    },
+    {
+     "name": "pass",
+     "value": "abc"
+    }
+   ],
+   "result": "uid=7; pass=abc; "
+  },
+  {
+   "cookies": [
+    {
+     "name": "",
+     "value": ""
+    }
+   ],
+   "result": "=; "
+  },
+  {
+   "cookies": [
+    {
+     "name": "n",
+     "value": 5
+    },
+    {
+     "name": "m",
+     "value": null
+    },
+    {
+     "name": "z",
+     "value": "a=b; c"
+    }
+   ],
+   "result": "n=5; z=a=b; c; "
+  }
+ ],
+ "logged_in": [
+  {
+   "html": "",
+   "result": false
+  },
+  {
+   "html": "text",
+   "result": false
+  },
+  {
+   "html": "<html><body></body></html>",
+   "result": false
+  },
+  {
+   "html": "<html><body><a href=\"logout.php\">退出</a></body></html>",
+   "result": true
+  },
+  {
+   "html": "<html><body><a data-url=\"x/logout\">x</a></body></html>",
+   "result": true
+  },
+  {
+   "html": "<html><body><a href=\"mybonus.php\">x</a></body></html>",
+   "result": true
+  },
+  {
+   "html": "<html><body><a onclick=\"logout()\">x</a></body></html>",
+   "result": true
+  },
+  {
+   "html": "<html><body><a href=\"usercp.php\">x</a></body></html>",
+   "result": true
+  },
+  {
+   "html": "<html><body><a lay-on=\"logout\">x</a></body></html>",
+   "result": true
+  },
+  {
+   "html": "<html><body><form action=\"/logout\"></form></body></html>",
+   "result": true
+  },
+  {
+   "html": "<html><body><div class=\"user-info-side\"></div></body></html>",
+   "result": true
+  },
+  {
+   "html": "<html><body><a id=\"myitem\">x</a></body></html>",
+   "result": true
+  },
+  {
+   "html": "<html><body><a href=\"logout.php\">x</a><input type=\"password\"></body></html>",
+   "result": false
+  },
+  {
+   "html": "<html><body><a href=\"index.php\">x</a></body></html>",
+   "result": false
+  },
+  {
+   "html": "<!-- c -->",
+   "result": false
+  }
+ ],
+ "totp": [
+  {
+   "code": null,
+   "now": 1767225600,
+   "result": "",
+   "logs": []
+  },
+  {
+   "code": "",
+   "now": 1767225600,
+   "result": "",
+   "logs": []
+  },
+  {
+   "code": "123456",
+   "now": 1767225600,
+   "result": "123456",
+   "logs": []
+  },
+  {
+   "code": "short",
+   "now": 1767225600,
+   "result": "short",
+   "logs": []
+  },
+  {
+   "code": "123456789012345",
+   "now": 1767225600,
+   "result": "123456789012345",
+   "logs": []
+  },
+  {
+   "code": "JBSWY3DPEHPK3PXP",
+   "now": 1767225600,
+   "result": "260025",
+   "logs": []
+  },
+  {
+   "code": "JBSWY3DPEHPK3PXP",
+   "now": 1767225629,
+   "result": "260025",
+   "logs": []
+  },
+  {
+   "code": "JBSWY3DPEHPK3PXP",
+   "now": 1767225630,
+   "result": "307890",
+   "logs": []
+  },
+  {
+   "code": "JBSWY3DPEHPK3PXP",
+   "now": 59,
+   "result": "996554",
+   "logs": []
+  },
+  {
+   "code": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+   "now": 59,
+   "result": "287082",
+   "logs": []
+  },
+  {
+   "code": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+   "now": 1111111109,
+   "result": "081804",
+   "logs": []
+  },
+  {
+   "code": "not base32 at all!",
+   "now": 1767225600,
+   "result": "",
+   "logs": [
+    [
+     "error",
+     "计算动态验证码失败：Incorrect padding"
+    ]
+   ]
+  },
+  {
+   "code": "jbswy3dpehpk3pxp",
+   "now": 1767225600,
+   "result": "",
+   "logs": [
+    [
+     "error",
+     "计算动态验证码失败：Non-base32 digit found"
+    ]
+   ]
+  },
+  {
+   "code": "JBSWY3DPEHPK3PXPA",
+   "now": 1767225600,
+   "result": "",
+   "logs": [
+    [
+     "error",
+     "计算动态验证码失败：Incorrect padding"
+    ]
+   ]
+  }
+ ],
+ "flows": [
+  {
+   "name": "plain",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": null,
+   "timeout": 30,
+   "captchas": [],
+   "page": {
+    "start": "login",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"logout.php\">退出</a></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     }
+    ]
+   },
+   "result": [
+    "uid=7; pass=abc; ",
+    "Contract-Browser/1.0",
+    ""
+   ],
+   "captcha_requests": [],
+   "calls": [
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_selector",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "fill",
+     "//input[@name=\"username\"]",
+     "member"
+    ],
+    [
+     "fill",
+     "//input[@name=\"password\"]",
+     "synthetic-pass"
+    ],
+    [
+     "query_selector",
+     "//input[@type=\"checkbox\"][contains(@name,\"remember\") or contains(@id,\"remember\")]"
+    ],
+    [
+     "query_selector",
+     "//*[@role=\"checkbox\"][contains(.,\"保持登录\") or contains(.,\"记住我\") or contains(.,\"自动登录\")]"
+    ],
+    [
+     "click",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "wait_for_load_state",
+     "networkidle",
+     {
+      "timeout": 30000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "evaluate",
+     "() => window.navigator.userAgent"
+    ]
+   ],
+   "sleeps": [],
+   "logs": []
+  },
+  {
+   "name": "follow_login_link",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": null,
+   "timeout": 30,
+   "captchas": [],
+   "page": {
+    "start": "home",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"logout.php\">退出</a></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     },
+     "home": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"login.php\">登录</a></body></html>",
+      "title": "x"
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     },
+     {
+      "on": "goto",
+      "match": "login",
+      "to": "login"
+     }
+    ]
+   },
+   "result": [
+    "uid=7; pass=abc; ",
+    "Contract-Browser/1.0",
+    ""
+   ],
+   "captcha_requests": [],
+   "calls": [
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "goto",
+     "https://pt.example.org/login.php",
+     {
+      "wait_until": "domcontentloaded",
+      "timeout": 30000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_selector",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "fill",
+     "//input[@name=\"username\"]",
+     "member"
+    ],
+    [
+     "fill",
+     "//input[@name=\"password\"]",
+     "synthetic-pass"
+    ],
+    [
+     "query_selector",
+     "//input[@type=\"checkbox\"][contains(@name,\"remember\") or contains(@id,\"remember\")]"
+    ],
+    [
+     "query_selector",
+     "//*[@role=\"checkbox\"][contains(.,\"保持登录\") or contains(.,\"记住我\") or contains(.,\"自动登录\")]"
+    ],
+    [
+     "click",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "wait_for_load_state",
+     "networkidle",
+     {
+      "timeout": 30000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "evaluate",
+     "() => window.navigator.userAgent"
+    ]
+   ],
+   "sleeps": [],
+   "logs": []
+  },
+  {
+   "name": "lazy_form",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": null,
+   "timeout": 30,
+   "captchas": [],
+   "page": {
+    "start": "home",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"logout.php\">退出</a></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     },
+     "home": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><div id=app></div></body></html>",
+      "title": "x"
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     },
+     {
+      "on": "wait_for_selector",
+      "match": "password",
+      "to": "login"
+     }
+    ]
+   },
+   "result": [
+    "uid=7; pass=abc; ",
+    "Contract-Browser/1.0",
+    ""
+   ],
+   "captcha_requests": [],
+   "calls": [
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_selector",
+     "xpath=//input[@type='password']",
+     {
+      "timeout": 5000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_selector",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "fill",
+     "//input[@name=\"username\"]",
+     "member"
+    ],
+    [
+     "fill",
+     "//input[@name=\"password\"]",
+     "synthetic-pass"
+    ],
+    [
+     "query_selector",
+     "//input[@type=\"checkbox\"][contains(@name,\"remember\") or contains(@id,\"remember\")]"
+    ],
+    [
+     "query_selector",
+     "//*[@role=\"checkbox\"][contains(.,\"保持登录\") or contains(.,\"记住我\") or contains(.,\"自动登录\")]"
+    ],
+    [
+     "click",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "wait_for_load_state",
+     "networkidle",
+     {
+      "timeout": 30000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "evaluate",
+     "() => window.navigator.userAgent"
+    ]
+   ],
+   "sleeps": [],
+   "logs": []
+  },
+  {
+   "name": "login_link_dead",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": null,
+   "timeout": 30,
+   "captchas": [],
+   "page": {
+    "start": "home",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><p>502 Bad Gateway</p></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"logout.php\">退出</a></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     },
+     "home": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"login.php\">登录</a></body></html>",
+      "title": "x"
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     },
+     {
+      "on": "goto",
+      "match": "login",
+      "to": "login"
+     }
+    ]
+   },
+   "result": [
+    null,
+    null,
+    "站点不可用或域名未绑定源站，请先确认站点地址和网络状态"
+   ],
+   "captcha_requests": [],
+   "calls": [
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "goto",
+     "https://pt.example.org/login.php",
+     {
+      "wait_until": "domcontentloaded",
+      "timeout": 30000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ]
+   ],
+   "sleeps": [],
+   "logs": []
+  },
+  {
+   "name": "login_link_without_form",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": null,
+   "timeout": 30,
+   "captchas": [],
+   "page": {
+    "start": "home",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><p>空</p></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"logout.php\">退出</a></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     },
+     "home": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"login.php\">登录</a></body></html>",
+      "title": "x"
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     },
+     {
+      "on": "goto",
+      "match": "login",
+      "to": "login"
+     }
+    ]
+   },
+   "result": [
+    null,
+    null,
+    "未找到用户名输入框，登录表单字段无法识别"
+   ],
+   "captcha_requests": [],
+   "calls": [
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "goto",
+     "https://pt.example.org/login.php",
+     {
+      "wait_until": "domcontentloaded",
+      "timeout": 30000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_selector",
+     "xpath=//input[@type='password']",
+     {
+      "timeout": 5000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ]
+   ],
+   "sleeps": [],
+   "logs": []
+  },
+  {
+   "name": "login_link_unreachable",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": null,
+   "timeout": null,
+   "captchas": [],
+   "page": {
+    "start": "home",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"logout.php\">退出</a></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     },
+     "home": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"login.php\">登录</a></body></html>",
+      "title": "x"
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     },
+     {
+      "on": "goto",
+      "match": "login",
+      "to": "login"
+     }
+    ],
+    "fails": [
+     {
+      "on": "goto",
+      "error": "net::ERR_FAILED"
+     }
+    ]
+   },
+   "result": [
+    null,
+    null,
+    "打开登录页面失败：net::ERR_FAILED"
+   ],
+   "captcha_requests": [],
+   "calls": [
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "goto",
+     "https://pt.example.org/login.php",
+     {
+      "wait_until": "domcontentloaded",
+      "timeout": 60000
+     }
+    ]
+   ],
+   "sleeps": [],
+   "logs": []
+  },
+  {
+   "name": "no_username",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": null,
+   "timeout": 30,
+   "captchas": [],
+   "page": {
+    "start": "login",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input type=\"password\" name=\"password\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"logout.php\">退出</a></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     }
+    ]
+   },
+   "result": [
+    null,
+    null,
+    "未找到用户名输入框，登录表单字段无法识别"
+   ],
+   "captcha_requests": [],
+   "calls": [
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_selector",
+     "xpath=//input[@type='password']",
+     {
+      "timeout": 5000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ]
+   ],
+   "sleeps": [],
+   "logs": []
+  },
+  {
+   "name": "no_password",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": null,
+   "timeout": 30,
+   "captchas": [],
+   "page": {
+    "start": "login",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><input name=\"username\"></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"logout.php\">退出</a></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     }
+    ]
+   },
+   "result": [
+    null,
+    null,
+    "未找到密码输入框，登录表单字段无法识别"
+   ],
+   "captcha_requests": [],
+   "calls": [
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_selector",
+     "xpath=//input[@type='password']",
+     {
+      "timeout": 5000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ]
+   ],
+   "sleeps": [],
+   "logs": []
+  },
+  {
+   "name": "no_submit",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": null,
+   "timeout": 30,
+   "captchas": [],
+   "page": {
+    "start": "login",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"></form></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"logout.php\">退出</a></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     }
+    ]
+   },
+   "result": [
+    null,
+    null,
+    "未找到登录按钮，请在登录页提供可提交的按钮"
+   ],
+   "captcha_requests": [],
+   "calls": [
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ]
+   ],
+   "sleeps": [],
+   "logs": []
+  },
+  {
+   "name": "captcha_without_image",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": null,
+   "timeout": 30,
+   "captchas": [],
+   "page": {
+    "start": "login",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input name=\"captcha\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"logout.php\">退出</a></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     }
+    ]
+   },
+   "result": [
+    null,
+    null,
+    "检测到验证码输入框，但未找到验证码图片"
+   ],
+   "captcha_requests": [],
+   "calls": [
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ]
+   ],
+   "sleeps": [],
+   "logs": []
+  },
+  {
+   "name": "challenge",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": null,
+   "timeout": 30,
+   "captchas": [],
+   "page": {
+    "start": "login",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><div class=\"cf-turnstile\"></div></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"logout.php\">退出</a></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     }
+    ]
+   },
+   "result": [
+    null,
+    null,
+    "站点需要完成 Cloudflare/人机验证，无法自动登录，请手动登录后提供 Cookie"
+   ],
+   "captcha_requests": [],
+   "calls": [
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ]
+   ],
+   "sleeps": [],
+   "logs": []
+  },
+  {
+   "name": "empty_page",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": null,
+   "timeout": 30,
+   "captchas": [],
+   "page": {
+    "start": "login",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"logout.php\">退出</a></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     }
+    ]
+   },
+   "result": [
+    null,
+    null,
+    "获取源码失败"
+   ],
+   "captcha_requests": [],
+   "calls": [
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ]
+   ],
+   "sleeps": [],
+   "logs": []
+  },
+  {
+   "name": "comment_page",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": null,
+   "timeout": 30,
+   "captchas": [],
+   "page": {
+    "start": "login",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<!-- x -->",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"logout.php\">退出</a></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     }
+    ]
+   },
+   "result": [
+    null,
+    null,
+    "解析网页源码失败"
+   ],
+   "captcha_requests": [],
+   "calls": [
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ]
+   ],
+   "sleeps": [],
+   "logs": []
+  },
+  {
+   "name": "content_recovers",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": null,
+   "timeout": 30,
+   "captchas": [],
+   "page": {
+    "start": "login",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"logout.php\">退出</a></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     }
+    ],
+    "fails": [
+     {
+      "on": "content",
+      "times": 2,
+      "error": "page is navigating"
+     }
+    ]
+   },
+   "result": [
+    "uid=7; pass=abc; ",
+    "Contract-Browser/1.0",
+    ""
+   ],
+   "captcha_requests": [],
+   "calls": [
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_selector",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "fill",
+     "//input[@name=\"username\"]",
+     "member"
+    ],
+    [
+     "fill",
+     "//input[@name=\"password\"]",
+     "synthetic-pass"
+    ],
+    [
+     "query_selector",
+     "//input[@type=\"checkbox\"][contains(@name,\"remember\") or contains(@id,\"remember\")]"
+    ],
+    [
+     "query_selector",
+     "//*[@role=\"checkbox\"][contains(.,\"保持登录\") or contains(.,\"记住我\") or contains(.,\"自动登录\")]"
+    ],
+    [
+     "click",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "wait_for_load_state",
+     "networkidle",
+     {
+      "timeout": 30000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "evaluate",
+     "() => window.navigator.userAgent"
+    ]
+   ],
+   "sleeps": [
+    1.0,
+    1.0
+   ],
+   "logs": [
+    [
+     "warning",
+     "获取页面源码失败：page is navigating，1.0秒后重试 (1/2)"
+    ],
+    [
+     "warning",
+     "获取页面源码失败：page is navigating，1.0秒后重试 (2/2)"
+    ]
+   ]
+  },
+  {
+   "name": "content_never",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": null,
+   "timeout": 30,
+   "captchas": [],
+   "page": {
+    "start": "login",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"logout.php\">退出</a></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     }
+    ],
+    "fails": [
+     {
+      "on": "content",
+      "error": "page is navigating"
+     }
+    ]
+   },
+   "result": [
+    null,
+    null,
+    "获取源码失败"
+   ],
+   "captcha_requests": [],
+   "calls": [
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ]
+   ],
+   "sleeps": [
+    1.0,
+    1.0
+   ],
+   "logs": [
+    [
+     "warning",
+     "获取页面源码失败：page is navigating，1.0秒后重试 (1/2)"
+    ],
+    [
+     "warning",
+     "获取页面源码失败：page is navigating，1.0秒后重试 (2/2)"
+    ],
+    [
+     "error",
+     "获取页面源码失败：page is navigating"
+    ]
+   ]
+  },
+  {
+   "name": "load_state_fails",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": null,
+   "timeout": 30,
+   "captchas": [],
+   "page": {
+    "start": "login",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"logout.php\">退出</a></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     }
+    ],
+    "fails": [
+     {
+      "on": "wait_for_load_state",
+      "match": "domcontentloaded",
+      "error": "slow"
+     }
+    ]
+   },
+   "result": [
+    "uid=7; pass=abc; ",
+    "Contract-Browser/1.0",
+    ""
+   ],
+   "captcha_requests": [],
+   "calls": [
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_selector",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "fill",
+     "//input[@name=\"username\"]",
+     "member"
+    ],
+    [
+     "fill",
+     "//input[@name=\"password\"]",
+     "synthetic-pass"
+    ],
+    [
+     "query_selector",
+     "//input[@type=\"checkbox\"][contains(@name,\"remember\") or contains(@id,\"remember\")]"
+    ],
+    [
+     "query_selector",
+     "//*[@role=\"checkbox\"][contains(.,\"保持登录\") or contains(.,\"记住我\") or contains(.,\"自动登录\")]"
+    ],
+    [
+     "click",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "wait_for_load_state",
+     "networkidle",
+     {
+      "timeout": 30000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "evaluate",
+     "() => window.navigator.userAgent"
+    ]
+   ],
+   "sleeps": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "logs": [
+    [
+     "warning",
+     "等待页面加载完成失败：slow，1.0秒后重试 (1/2)"
+    ],
+    [
+     "warning",
+     "等待页面加载完成失败：slow，1.0秒后重试 (2/2)"
+    ],
+    [
+     "warning",
+     "等待页面加载完成失败：slow，尝试直接获取源码"
+    ],
+    [
+     "warning",
+     "等待页面加载完成失败：slow，1.0秒后重试 (1/2)"
+    ],
+    [
+     "warning",
+     "等待页面加载完成失败：slow，1.0秒后重试 (2/2)"
+    ],
+    [
+     "warning",
+     "等待页面加载完成失败：slow，尝试直接获取源码"
+    ]
+   ]
+  },
+  {
+   "name": "remember_box",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": null,
+   "timeout": 30,
+   "captchas": [],
+   "page": {
+    "start": "login",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input type=\"checkbox\" name=\"remember\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"logout.php\">退出</a></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     }
+    ],
+    "elements": [
+     {
+      "match": "remember"
+     }
+    ]
+   },
+   "result": [
+    "uid=7; pass=abc; ",
+    "Contract-Browser/1.0",
+    ""
+   ],
+   "captcha_requests": [],
+   "calls": [
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_selector",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "fill",
+     "//input[@name=\"username\"]",
+     "member"
+    ],
+    [
+     "fill",
+     "//input[@name=\"password\"]",
+     "synthetic-pass"
+    ],
+    [
+     "query_selector",
+     "//input[@type=\"checkbox\"][contains(@name,\"remember\") or contains(@id,\"remember\")]"
+    ],
+    [
+     "element.click",
+     "//input[@type=\"checkbox\"][contains(@name,\"remember\") or contains(@id,\"remember\")]",
+     {
+      "timeout": 3000
+     }
+    ],
+    [
+     "click",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "wait_for_load_state",
+     "networkidle",
+     {
+      "timeout": 30000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "evaluate",
+     "() => window.navigator.userAgent"
+    ]
+   ],
+   "sleeps": [],
+   "logs": []
+  },
+  {
+   "name": "remember_checked",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": null,
+   "timeout": 30,
+   "captchas": [],
+   "page": {
+    "start": "login",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input type=\"checkbox\" name=\"remember\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"logout.php\">退出</a></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     }
+    ],
+    "elements": [
+     {
+      "match": "remember",
+      "checked": true
+     }
+    ]
+   },
+   "result": [
+    "uid=7; pass=abc; ",
+    "Contract-Browser/1.0",
+    ""
+   ],
+   "captcha_requests": [],
+   "calls": [
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_selector",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "fill",
+     "//input[@name=\"username\"]",
+     "member"
+    ],
+    [
+     "fill",
+     "//input[@name=\"password\"]",
+     "synthetic-pass"
+    ],
+    [
+     "query_selector",
+     "//input[@type=\"checkbox\"][contains(@name,\"remember\") or contains(@id,\"remember\")]"
+    ],
+    [
+     "click",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "wait_for_load_state",
+     "networkidle",
+     {
+      "timeout": 30000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "evaluate",
+     "() => window.navigator.userAgent"
+    ]
+   ],
+   "sleeps": [],
+   "logs": []
+  },
+  {
+   "name": "remember_aria",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": null,
+   "timeout": 30,
+   "captchas": [],
+   "page": {
+    "start": "login",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"logout.php\">退出</a></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     }
+    ],
+    "elements": [
+     {
+      "match": "role=\"checkbox\"",
+      "aria": "false"
+     }
+    ]
+   },
+   "result": [
+    "uid=7; pass=abc; ",
+    "Contract-Browser/1.0",
+    ""
+   ],
+   "captcha_requests": [],
+   "calls": [
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_selector",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "fill",
+     "//input[@name=\"username\"]",
+     "member"
+    ],
+    [
+     "fill",
+     "//input[@name=\"password\"]",
+     "synthetic-pass"
+    ],
+    [
+     "query_selector",
+     "//input[@type=\"checkbox\"][contains(@name,\"remember\") or contains(@id,\"remember\")]"
+    ],
+    [
+     "query_selector",
+     "//*[@role=\"checkbox\"][contains(.,\"保持登录\") or contains(.,\"记住我\") or contains(.,\"自动登录\")]"
+    ],
+    [
+     "element.click",
+     "//*[@role=\"checkbox\"][contains(.,\"保持登录\") or contains(.,\"记住我\") or contains(.,\"自动登录\")]",
+     {
+      "timeout": 3000
+     }
+    ],
+    [
+     "click",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "wait_for_load_state",
+     "networkidle",
+     {
+      "timeout": 30000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "evaluate",
+     "() => window.navigator.userAgent"
+    ]
+   ],
+   "sleeps": [],
+   "logs": []
+  },
+  {
+   "name": "remember_click_fails",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": null,
+   "timeout": 30,
+   "captchas": [],
+   "page": {
+    "start": "login",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input type=\"checkbox\" name=\"remember\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"logout.php\">退出</a></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     }
+    ],
+    "elements": [
+     {
+      "match": "remember"
+     }
+    ],
+    "fails": [
+     {
+      "on": "element.click",
+      "error": "covered"
+     }
+    ]
+   },
+   "result": [
+    "uid=7; pass=abc; ",
+    "Contract-Browser/1.0",
+    ""
+   ],
+   "captcha_requests": [],
+   "calls": [
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_selector",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "fill",
+     "//input[@name=\"username\"]",
+     "member"
+    ],
+    [
+     "fill",
+     "//input[@name=\"password\"]",
+     "synthetic-pass"
+    ],
+    [
+     "query_selector",
+     "//input[@type=\"checkbox\"][contains(@name,\"remember\") or contains(@id,\"remember\")]"
+    ],
+    [
+     "element.click",
+     "//input[@type=\"checkbox\"][contains(@name,\"remember\") or contains(@id,\"remember\")]",
+     {
+      "timeout": 3000
+     }
+    ],
+    [
+     "query_selector",
+     "//*[@role=\"checkbox\"][contains(.,\"保持登录\") or contains(.,\"记住我\") or contains(.,\"自动登录\")]"
+    ],
+    [
+     "click",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "wait_for_load_state",
+     "networkidle",
+     {
+      "timeout": 30000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "evaluate",
+     "() => window.navigator.userAgent"
+    ]
+   ],
+   "sleeps": [],
+   "logs": [
+    [
+     "warning",
+     "勾选记住登录选项失败：covered，尝试下一候选"
+    ]
+   ]
+  },
+  {
+   "name": "captcha_first_try",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": null,
+   "timeout": 30,
+   "captchas": [
+    "AB12"
+   ],
+   "page": {
+    "start": "login",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input name=\"imagestring\"><img alt=\"CAPTCHA\" src=\"image.php?x=1\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"logout.php\">退出</a></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     }
+    ],
+    "elements": [
+     {
+      "match": "imagestring"
+     }
+    ]
+   },
+   "result": [
+    "uid=7; pass=abc; ",
+    "Contract-Browser/1.0",
+    ""
+   ],
+   "captcha_requests": [
+    [
+     "https://pt.example.org/image.php?x=1",
+     "sid=anon; ",
+     "Contract-Browser/1.0"
+    ]
+   ],
+   "calls": [
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_selector",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "fill",
+     "//input[@name=\"username\"]",
+     "member"
+    ],
+    [
+     "fill",
+     "//input[@name=\"password\"]",
+     "synthetic-pass"
+    ],
+    [
+     "query_selector",
+     "//input[@type=\"checkbox\"][contains(@name,\"remember\") or contains(@id,\"remember\")]"
+    ],
+    [
+     "query_selector",
+     "//*[@role=\"checkbox\"][contains(.,\"保持登录\") or contains(.,\"记住我\") or contains(.,\"自动登录\")]"
+    ],
+    [
+     "query_selector",
+     "//input[@name=\"imagestring\"]"
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "evaluate",
+     "() => window.navigator.userAgent"
+    ],
+    [
+     "fill",
+     "//input[@name=\"imagestring\"]",
+     "AB12"
+    ],
+    [
+     "click",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "wait_for_load_state",
+     "networkidle",
+     {
+      "timeout": 30000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "evaluate",
+     "() => window.navigator.userAgent"
+    ]
+   ],
+   "sleeps": [],
+   "logs": [
+    [
+     "info",
+     "验证码已完成识别，第 1/3 次尝试"
+    ]
+   ]
+  },
+  {
+   "name": "captcha_third_try",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": null,
+   "timeout": 30,
+   "captchas": [
+    "",
+    null,
+    "CD34"
+   ],
+   "page": {
+    "start": "login",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input name=\"imagestring\"><img alt=\"CAPTCHA\" src=\"image.php?x=1\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"logout.php\">退出</a></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     }
+    ],
+    "elements": [
+     {
+      "match": "imagestring"
+     }
+    ]
+   },
+   "result": [
+    "uid=7; pass=abc; ",
+    "Contract-Browser/1.0",
+    ""
+   ],
+   "captcha_requests": [
+    [
+     "https://pt.example.org/image.php?x=1",
+     "sid=anon; ",
+     "Contract-Browser/1.0"
+    ],
+    [
+     "https://pt.example.org/image.php?x=1",
+     "sid=anon; ",
+     "Contract-Browser/1.0"
+    ],
+    [
+     "https://pt.example.org/image.php?x=1",
+     "sid=anon; ",
+     "Contract-Browser/1.0"
+    ]
+   ],
+   "calls": [
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_selector",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "fill",
+     "//input[@name=\"username\"]",
+     "member"
+    ],
+    [
+     "fill",
+     "//input[@name=\"password\"]",
+     "synthetic-pass"
+    ],
+    [
+     "query_selector",
+     "//input[@type=\"checkbox\"][contains(@name,\"remember\") or contains(@id,\"remember\")]"
+    ],
+    [
+     "query_selector",
+     "//*[@role=\"checkbox\"][contains(.,\"保持登录\") or contains(.,\"记住我\") or contains(.,\"自动登录\")]"
+    ],
+    [
+     "query_selector",
+     "//input[@name=\"imagestring\"]"
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "evaluate",
+     "() => window.navigator.userAgent"
+    ],
+    [
+     "click",
+     "//img[@alt=\"CAPTCHA\"]"
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "evaluate",
+     "() => window.navigator.userAgent"
+    ],
+    [
+     "click",
+     "//img[@alt=\"CAPTCHA\"]"
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "evaluate",
+     "() => window.navigator.userAgent"
+    ],
+    [
+     "fill",
+     "//input[@name=\"imagestring\"]",
+     "CD34"
+    ],
+    [
+     "click",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "wait_for_load_state",
+     "networkidle",
+     {
+      "timeout": 30000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "evaluate",
+     "() => window.navigator.userAgent"
+    ]
+   ],
+   "sleeps": [
+    0.5,
+    0.5
+   ],
+   "logs": [
+    [
+     "info",
+     "验证码已完成识别，第 3/3 次尝试"
+    ]
+   ]
+  },
+  {
+   "name": "captcha_exhausted",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": null,
+   "timeout": 30,
+   "captchas": [
+    "",
+    "",
+    ""
+   ],
+   "page": {
+    "start": "login",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input name=\"imagestring\"><img alt=\"CAPTCHA\" src=\"image.php?x=1\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"logout.php\">退出</a></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     }
+    ],
+    "elements": [
+     {
+      "match": "imagestring"
+     }
+    ]
+   },
+   "result": [
+    null,
+    null,
+    "验证码识别失败，已尝试 3 次，请手动刷新验证码后重试"
+   ],
+   "captcha_requests": [
+    [
+     "https://pt.example.org/image.php?x=1",
+     "sid=anon; ",
+     "Contract-Browser/1.0"
+    ],
+    [
+     "https://pt.example.org/image.php?x=1",
+     "sid=anon; ",
+     "Contract-Browser/1.0"
+    ],
+    [
+     "https://pt.example.org/image.php?x=1",
+     "sid=anon; ",
+     "Contract-Browser/1.0"
+    ]
+   ],
+   "calls": [
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_selector",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "fill",
+     "//input[@name=\"username\"]",
+     "member"
+    ],
+    [
+     "fill",
+     "//input[@name=\"password\"]",
+     "synthetic-pass"
+    ],
+    [
+     "query_selector",
+     "//input[@type=\"checkbox\"][contains(@name,\"remember\") or contains(@id,\"remember\")]"
+    ],
+    [
+     "query_selector",
+     "//*[@role=\"checkbox\"][contains(.,\"保持登录\") or contains(.,\"记住我\") or contains(.,\"自动登录\")]"
+    ],
+    [
+     "query_selector",
+     "//input[@name=\"imagestring\"]"
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "evaluate",
+     "() => window.navigator.userAgent"
+    ],
+    [
+     "click",
+     "//img[@alt=\"CAPTCHA\"]"
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "evaluate",
+     "() => window.navigator.userAgent"
+    ],
+    [
+     "click",
+     "//img[@alt=\"CAPTCHA\"]"
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "evaluate",
+     "() => window.navigator.userAgent"
+    ]
+   ],
+   "sleeps": [
+    0.5,
+    0.5
+   ],
+   "logs": []
+  },
+  {
+   "name": "captcha_reload",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": null,
+   "timeout": 30,
+   "captchas": [
+    "",
+    "EF56"
+   ],
+   "page": {
+    "start": "login",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input name=\"imagestring\"><img alt=\"CAPTCHA\" src=\"image.php?x=1\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"logout.php\">退出</a></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     }
+    ],
+    "elements": [
+     {
+      "match": "imagestring"
+     }
+    ],
+    "script_click": false,
+    "fails": [
+     {
+      "on": "click",
+      "match": "img",
+      "error": "covered"
+     }
+    ]
+   },
+   "result": [
+    "uid=7; pass=abc; ",
+    "Contract-Browser/1.0",
+    ""
+   ],
+   "captcha_requests": [
+    [
+     "https://pt.example.org/image.php?x=1",
+     "sid=anon; ",
+     "Contract-Browser/1.0"
+    ],
+    [
+     "https://pt.example.org/image.php?x=1",
+     "sid=anon; ",
+     "Contract-Browser/1.0"
+    ]
+   ],
+   "calls": [
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_selector",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "fill",
+     "//input[@name=\"username\"]",
+     "member"
+    ],
+    [
+     "fill",
+     "//input[@name=\"password\"]",
+     "synthetic-pass"
+    ],
+    [
+     "query_selector",
+     "//input[@type=\"checkbox\"][contains(@name,\"remember\") or contains(@id,\"remember\")]"
+    ],
+    [
+     "query_selector",
+     "//*[@role=\"checkbox\"][contains(.,\"保持登录\") or contains(.,\"记住我\") or contains(.,\"自动登录\")]"
+    ],
+    [
+     "query_selector",
+     "//input[@name=\"imagestring\"]"
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "evaluate",
+     "() => window.navigator.userAgent"
+    ],
+    [
+     "click",
+     "//img[@alt=\"CAPTCHA\"]"
+    ],
+    [
+     "click",
+     "//img[@alt=\"CAPTCHA\"]",
+     {
+      "timeout": 3000,
+      "force": true
+     }
+    ],
+    [
+     "query_selector",
+     "//img[@alt=\"CAPTCHA\"]"
+    ],
+    [
+     "evaluate",
+     "(xpath) => { const node = document.evaluate( xpath, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null ).singleNodeValue; if (!node) return false; node.click(); return true; }",
+     "//img[@alt=\"CAPTCHA\"]"
+    ],
+    [
+     "click",
+     "//img[contains(translate(concat(@alt,\" \",@title,\" \",@class,\" \",@src),\"ABCDEFGHIJKLMNOPQRSTUVWXYZ\",\"abcdefghijklmnopqrstuvwxyz\"),\"captcha\")]"
+    ],
+    [
+     "click",
+     "//img[contains(translate(concat(@alt,\" \",@title,\" \",@class,\" \",@src),\"ABCDEFGHIJKLMNOPQRSTUVWXYZ\",\"abcdefghijklmnopqrstuvwxyz\"),\"captcha\")]",
+     {
+      "timeout": 3000,
+      "force": true
+     }
+    ],
+    [
+     "query_selector",
+     "//img[contains(translate(concat(@alt,\" \",@title,\" \",@class,\" \",@src),\"ABCDEFGHIJKLMNOPQRSTUVWXYZ\",\"abcdefghijklmnopqrstuvwxyz\"),\"captcha\")]"
+    ],
+    [
+     "evaluate",
+     "(xpath) => { const node = document.evaluate( xpath, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null ).singleNodeValue; if (!node) return false; node.click(); return true; }",
+     "//img[contains(translate(concat(@alt,\" \",@title,\" \",@class,\" \",@src),\"ABCDEFGHIJKLMNOPQRSTUVWXYZ\",\"abcdefghijklmnopqrstuvwxyz\"),\"captcha\")]"
+    ],
+    [
+     "reload",
+     {
+      "wait_until": "domcontentloaded",
+      "timeout": 10000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "evaluate",
+     "() => window.navigator.userAgent"
+    ],
+    [
+     "fill",
+     "//input[@name=\"imagestring\"]",
+     "EF56"
+    ],
+    [
+     "click",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "wait_for_load_state",
+     "networkidle",
+     {
+      "timeout": 30000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "evaluate",
+     "() => window.navigator.userAgent"
+    ]
+   ],
+   "sleeps": [
+    0.5
+   ],
+   "logs": [
+    [
+     "info",
+     "验证码已完成识别，第 2/3 次尝试"
+    ]
+   ]
+  },
+  {
+   "name": "captcha_hidden",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": null,
+   "timeout": 30,
+   "captchas": [],
+   "page": {
+    "start": "login",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input name=\"imagestring\"><img alt=\"CAPTCHA\" src=\"image.php?x=1\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"logout.php\">退出</a></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     }
+    ],
+    "elements": [
+     {
+      "match": "imagestring",
+      "visible": false
+     }
+    ]
+   },
+   "result": [
+    "uid=7; pass=abc; ",
+    "Contract-Browser/1.0",
+    ""
+   ],
+   "captcha_requests": [],
+   "calls": [
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_selector",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "fill",
+     "//input[@name=\"username\"]",
+     "member"
+    ],
+    [
+     "fill",
+     "//input[@name=\"password\"]",
+     "synthetic-pass"
+    ],
+    [
+     "query_selector",
+     "//input[@type=\"checkbox\"][contains(@name,\"remember\") or contains(@id,\"remember\")]"
+    ],
+    [
+     "query_selector",
+     "//*[@role=\"checkbox\"][contains(.,\"保持登录\") or contains(.,\"记住我\") or contains(.,\"自动登录\")]"
+    ],
+    [
+     "query_selector",
+     "//input[@name=\"imagestring\"]"
+    ],
+    [
+     "click",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "wait_for_load_state",
+     "networkidle",
+     {
+      "timeout": 30000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "evaluate",
+     "() => window.navigator.userAgent"
+    ]
+   ],
+   "sleeps": [],
+   "logs": []
+  },
+  {
+   "name": "captcha_element_missing",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": null,
+   "timeout": 30,
+   "captchas": [
+    "GH78"
+   ],
+   "page": {
+    "start": "login",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input name=\"imagestring\"><img alt=\"CAPTCHA\" src=\"image.php?x=1\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"logout.php\">退出</a></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     }
+    ]
+   },
+   "result": [
+    "uid=7; pass=abc; ",
+    "Contract-Browser/1.0",
+    ""
+   ],
+   "captcha_requests": [
+    [
+     "https://pt.example.org/image.php?x=1",
+     "sid=anon; ",
+     "Contract-Browser/1.0"
+    ]
+   ],
+   "calls": [
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_selector",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "fill",
+     "//input[@name=\"username\"]",
+     "member"
+    ],
+    [
+     "fill",
+     "//input[@name=\"password\"]",
+     "synthetic-pass"
+    ],
+    [
+     "query_selector",
+     "//input[@type=\"checkbox\"][contains(@name,\"remember\") or contains(@id,\"remember\")]"
+    ],
+    [
+     "query_selector",
+     "//*[@role=\"checkbox\"][contains(.,\"保持登录\") or contains(.,\"记住我\") or contains(.,\"自动登录\")]"
+    ],
+    [
+     "query_selector",
+     "//input[@name=\"imagestring\"]"
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "evaluate",
+     "() => window.navigator.userAgent"
+    ],
+    [
+     "fill",
+     "//input[@name=\"imagestring\"]",
+     "GH78"
+    ],
+    [
+     "click",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "wait_for_load_state",
+     "networkidle",
+     {
+      "timeout": 30000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "evaluate",
+     "() => window.navigator.userAgent"
+    ]
+   ],
+   "sleeps": [],
+   "logs": [
+    [
+     "info",
+     "验证码已完成识别，第 1/3 次尝试"
+    ]
+   ]
+  },
+  {
+   "name": "two_step_field",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": "654321",
+   "timeout": 30,
+   "captchas": [],
+   "page": {
+    "start": "login",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input name=\"otp\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"logout.php\">退出</a></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     }
+    ]
+   },
+   "result": [
+    "uid=7; pass=abc; ",
+    "Contract-Browser/1.0",
+    ""
+   ],
+   "captcha_requests": [],
+   "calls": [
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_selector",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "fill",
+     "//input[@name=\"username\"]",
+     "member"
+    ],
+    [
+     "fill",
+     "//input[@name=\"password\"]",
+     "synthetic-pass"
+    ],
+    [
+     "query_selector",
+     "//input[@type=\"checkbox\"][contains(@name,\"remember\") or contains(@id,\"remember\")]"
+    ],
+    [
+     "query_selector",
+     "//*[@role=\"checkbox\"][contains(.,\"保持登录\") or contains(.,\"记住我\") or contains(.,\"自动登录\")]"
+    ],
+    [
+     "fill",
+     "//input[@name=\"otp\"]",
+     "654321"
+    ],
+    [
+     "click",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "wait_for_load_state",
+     "networkidle",
+     {
+      "timeout": 30000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "evaluate",
+     "() => window.navigator.userAgent"
+    ]
+   ],
+   "sleeps": [],
+   "logs": []
+  },
+  {
+   "name": "two_step_secret",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": "JBSWY3DPEHPK3PXP",
+   "timeout": 30,
+   "captchas": [],
+   "page": {
+    "start": "login",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input name=\"two_step_code\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"logout.php\">退出</a></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     }
+    ]
+   },
+   "result": [
+    "uid=7; pass=abc; ",
+    "Contract-Browser/1.0",
+    ""
+   ],
+   "captcha_requests": [],
+   "calls": [
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_selector",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "fill",
+     "//input[@name=\"username\"]",
+     "member"
+    ],
+    [
+     "fill",
+     "//input[@name=\"password\"]",
+     "synthetic-pass"
+    ],
+    [
+     "query_selector",
+     "//input[@type=\"checkbox\"][contains(@name,\"remember\") or contains(@id,\"remember\")]"
+    ],
+    [
+     "query_selector",
+     "//*[@role=\"checkbox\"][contains(.,\"保持登录\") or contains(.,\"记住我\") or contains(.,\"自动登录\")]"
+    ],
+    [
+     "fill",
+     "//input[@name=\"two_step_code\"]",
+     "260025"
+    ],
+    [
+     "click",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "wait_for_load_state",
+     "networkidle",
+     {
+      "timeout": 30000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "evaluate",
+     "() => window.navigator.userAgent"
+    ]
+   ],
+   "sleeps": [],
+   "logs": []
+  },
+  {
+   "name": "two_step_unused",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": "654321",
+   "timeout": 30,
+   "captchas": [],
+   "page": {
+    "start": "login",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"logout.php\">退出</a></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     }
+    ]
+   },
+   "result": [
+    "uid=7; pass=abc; ",
+    "Contract-Browser/1.0",
+    ""
+   ],
+   "captcha_requests": [],
+   "calls": [
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_selector",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "fill",
+     "//input[@name=\"username\"]",
+     "member"
+    ],
+    [
+     "fill",
+     "//input[@name=\"password\"]",
+     "synthetic-pass"
+    ],
+    [
+     "query_selector",
+     "//input[@type=\"checkbox\"][contains(@name,\"remember\") or contains(@id,\"remember\")]"
+    ],
+    [
+     "query_selector",
+     "//*[@role=\"checkbox\"][contains(.,\"保持登录\") or contains(.,\"记住我\") or contains(.,\"自动登录\")]"
+    ],
+    [
+     "click",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "wait_for_load_state",
+     "networkidle",
+     {
+      "timeout": 30000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "evaluate",
+     "() => window.navigator.userAgent"
+    ]
+   ],
+   "sleeps": [],
+   "logs": []
+  },
+  {
+   "name": "two_step_bad_secret",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": "????????????????????",
+   "timeout": 30,
+   "captchas": [],
+   "page": {
+    "start": "login",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input name=\"otp\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"logout.php\">退出</a></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     }
+    ]
+   },
+   "result": [
+    "uid=7; pass=abc; ",
+    "Contract-Browser/1.0",
+    ""
+   ],
+   "captcha_requests": [],
+   "calls": [
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_selector",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "fill",
+     "//input[@name=\"username\"]",
+     "member"
+    ],
+    [
+     "fill",
+     "//input[@name=\"password\"]",
+     "synthetic-pass"
+    ],
+    [
+     "query_selector",
+     "//input[@type=\"checkbox\"][contains(@name,\"remember\") or contains(@id,\"remember\")]"
+    ],
+    [
+     "query_selector",
+     "//*[@role=\"checkbox\"][contains(.,\"保持登录\") or contains(.,\"记住我\") or contains(.,\"自动登录\")]"
+    ],
+    [
+     "click",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "wait_for_load_state",
+     "networkidle",
+     {
+      "timeout": 30000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "evaluate",
+     "() => window.navigator.userAgent"
+    ]
+   ],
+   "sleeps": [],
+   "logs": [
+    [
+     "error",
+     "计算动态验证码失败：Incorrect padding"
+    ]
+   ]
+  },
+  {
+   "name": "verify_page",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": "654321",
+   "timeout": 30,
+   "captchas": [],
+   "page": {
+    "start": "login",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input name=\"otp\"><input name=\"username\"><input type=\"password\" name=\"password\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/verify.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input name=\"otp\"><input type=\"password\" name=\"password\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     },
+     "done": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"logout.php\">退出</a></body></html>",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "from": "after",
+      "to": "done"
+     },
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     }
+    ]
+   },
+   "result": [
+    "uid=7; pass=abc; ",
+    "Contract-Browser/1.0",
+    ""
+   ],
+   "captcha_requests": [],
+   "calls": [
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_selector",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "fill",
+     "//input[@name=\"username\"]",
+     "member"
+    ],
+    [
+     "fill",
+     "//input[@name=\"password\"]",
+     "synthetic-pass"
+    ],
+    [
+     "query_selector",
+     "//input[@type=\"checkbox\"][contains(@name,\"remember\") or contains(@id,\"remember\")]"
+    ],
+    [
+     "query_selector",
+     "//*[@role=\"checkbox\"][contains(.,\"保持登录\") or contains(.,\"记住我\") or contains(.,\"自动登录\")]"
+    ],
+    [
+     "fill",
+     "//input[@name=\"otp\"]",
+     "654321"
+    ],
+    [
+     "click",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "wait_for_load_state",
+     "networkidle",
+     {
+      "timeout": 30000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "fill",
+     "//input[@name=\"otp\"]",
+     "654321"
+    ],
+    [
+     "click",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "wait_for_load_state",
+     "networkidle",
+     {
+      "timeout": 30000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "evaluate",
+     "() => window.navigator.userAgent"
+    ]
+   ],
+   "sleeps": [],
+   "logs": []
+  },
+  {
+   "name": "verify_without_code",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": null,
+   "timeout": 30,
+   "captchas": [],
+   "page": {
+    "start": "login",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input name=\"otp\"><input name=\"username\"><input type=\"password\" name=\"password\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/verify.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input name=\"otp\"><input type=\"password\" name=\"password\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     },
+     "done": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"logout.php\">退出</a></body></html>",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "from": "after",
+      "to": "done"
+     },
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     }
+    ]
+   },
+   "result": [
+    null,
+    null,
+    "站点要求二次验证码，请提供二步验证码或密钥"
+   ],
+   "captcha_requests": [],
+   "calls": [
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_selector",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "fill",
+     "//input[@name=\"username\"]",
+     "member"
+    ],
+    [
+     "fill",
+     "//input[@name=\"password\"]",
+     "synthetic-pass"
+    ],
+    [
+     "query_selector",
+     "//input[@type=\"checkbox\"][contains(@name,\"remember\") or contains(@id,\"remember\")]"
+    ],
+    [
+     "query_selector",
+     "//*[@role=\"checkbox\"][contains(.,\"保持登录\") or contains(.,\"记住我\") or contains(.,\"自动登录\")]"
+    ],
+    [
+     "click",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "wait_for_load_state",
+     "networkidle",
+     {
+      "timeout": 30000
+     }
+    ]
+   ],
+   "sleeps": [],
+   "logs": []
+  },
+  {
+   "name": "verify_fill_fails",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": "654321",
+   "timeout": 30,
+   "captchas": [],
+   "page": {
+    "start": "login",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/verify.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input name=\"otp\"><input type=\"password\" name=\"password\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     },
+     "done": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"logout.php\">退出</a></body></html>",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "from": "after",
+      "to": "done"
+     },
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     }
+    ],
+    "fails": [
+     {
+      "on": "fill",
+      "match": "otp",
+      "error": "detached"
+     }
+    ]
+   },
+   "result": [
+    null,
+    null,
+    "二次验证码输入失败：detached"
+   ],
+   "captcha_requests": [],
+   "calls": [
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_selector",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "fill",
+     "//input[@name=\"username\"]",
+     "member"
+    ],
+    [
+     "fill",
+     "//input[@name=\"password\"]",
+     "synthetic-pass"
+    ],
+    [
+     "query_selector",
+     "//input[@type=\"checkbox\"][contains(@name,\"remember\") or contains(@id,\"remember\")]"
+    ],
+    [
+     "query_selector",
+     "//*[@role=\"checkbox\"][contains(.,\"保持登录\") or contains(.,\"记住我\") or contains(.,\"自动登录\")]"
+    ],
+    [
+     "click",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "wait_for_load_state",
+     "networkidle",
+     {
+      "timeout": 30000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "fill",
+     "//input[@name=\"otp\"]",
+     "654321"
+    ]
+   ],
+   "sleeps": [],
+   "logs": [
+    [
+     "error",
+     "二次验证码输入失败：detached"
+    ]
+   ]
+  },
+  {
+   "name": "verify_page_only",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": "JBSWY3DPEHPK3PXP",
+   "timeout": 30,
+   "captchas": [],
+   "page": {
+    "start": "login",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/verify.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input name=\"otp\"><input type=\"password\" name=\"password\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     },
+     "done": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"logout.php\">退出</a></body></html>",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "from": "after",
+      "to": "done"
+     },
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     }
+    ]
+   },
+   "result": [
+    "uid=7; pass=abc; ",
+    "Contract-Browser/1.0",
+    ""
+   ],
+   "captcha_requests": [],
+   "calls": [
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_selector",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "fill",
+     "//input[@name=\"username\"]",
+     "member"
+    ],
+    [
+     "fill",
+     "//input[@name=\"password\"]",
+     "synthetic-pass"
+    ],
+    [
+     "query_selector",
+     "//input[@type=\"checkbox\"][contains(@name,\"remember\") or contains(@id,\"remember\")]"
+    ],
+    [
+     "query_selector",
+     "//*[@role=\"checkbox\"][contains(.,\"保持登录\") or contains(.,\"记住我\") or contains(.,\"自动登录\")]"
+    ],
+    [
+     "click",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "wait_for_load_state",
+     "networkidle",
+     {
+      "timeout": 30000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "fill",
+     "//input[@name=\"otp\"]",
+     "260025"
+    ],
+    [
+     "click",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "wait_for_load_state",
+     "networkidle",
+     {
+      "timeout": 30000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "evaluate",
+     "() => window.navigator.userAgent"
+    ]
+   ],
+   "sleeps": [],
+   "logs": []
+  },
+  {
+   "name": "click_forced",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": null,
+   "timeout": 30,
+   "captchas": [],
+   "page": {
+    "start": "login",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"logout.php\">退出</a></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     }
+    ],
+    "fails": [
+     {
+      "on": "click",
+      "times": 1,
+      "error": "overlay"
+     }
+    ]
+   },
+   "result": [
+    "uid=7; pass=abc; ",
+    "Contract-Browser/1.0",
+    ""
+   ],
+   "captcha_requests": [],
+   "calls": [
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_selector",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "fill",
+     "//input[@name=\"username\"]",
+     "member"
+    ],
+    [
+     "fill",
+     "//input[@name=\"password\"]",
+     "synthetic-pass"
+    ],
+    [
+     "query_selector",
+     "//input[@type=\"checkbox\"][contains(@name,\"remember\") or contains(@id,\"remember\")]"
+    ],
+    [
+     "query_selector",
+     "//*[@role=\"checkbox\"][contains(.,\"保持登录\") or contains(.,\"记住我\") or contains(.,\"自动登录\")]"
+    ],
+    [
+     "click",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "click",
+     "//input[@type=\"submit\"]",
+     {
+      "timeout": 5000,
+      "force": true
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "networkidle",
+     {
+      "timeout": 30000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "evaluate",
+     "() => window.navigator.userAgent"
+    ]
+   ],
+   "sleeps": [],
+   "logs": []
+  },
+  {
+   "name": "click_element",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": null,
+   "timeout": 30,
+   "captchas": [],
+   "page": {
+    "start": "login",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"logout.php\">退出</a></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     }
+    },
+    "moves": [
+     {
+      "on": "element.click",
+      "to": "after"
+     }
+    ],
+    "elements": [
+     {
+      "match": "submit"
+     }
+    ],
+    "fails": [
+     {
+      "on": "click",
+      "times": 2,
+      "error": "overlay"
+     }
+    ]
+   },
+   "result": [
+    "uid=7; pass=abc; ",
+    "Contract-Browser/1.0",
+    ""
+   ],
+   "captcha_requests": [],
+   "calls": [
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_selector",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "fill",
+     "//input[@name=\"username\"]",
+     "member"
+    ],
+    [
+     "fill",
+     "//input[@name=\"password\"]",
+     "synthetic-pass"
+    ],
+    [
+     "query_selector",
+     "//input[@type=\"checkbox\"][contains(@name,\"remember\") or contains(@id,\"remember\")]"
+    ],
+    [
+     "query_selector",
+     "//*[@role=\"checkbox\"][contains(.,\"保持登录\") or contains(.,\"记住我\") or contains(.,\"自动登录\")]"
+    ],
+    [
+     "click",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "click",
+     "//input[@type=\"submit\"]",
+     {
+      "timeout": 5000,
+      "force": true
+     }
+    ],
+    [
+     "query_selector",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "element.click",
+     "//input[@type=\"submit\"]",
+     {
+      "timeout": 5000,
+      "force": true
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "networkidle",
+     {
+      "timeout": 30000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "evaluate",
+     "() => window.navigator.userAgent"
+    ]
+   ],
+   "sleeps": [],
+   "logs": []
+  },
+  {
+   "name": "click_script",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": null,
+   "timeout": 30,
+   "captchas": [],
+   "page": {
+    "start": "login",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"logout.php\">退出</a></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     }
+    },
+    "moves": [
+     {
+      "on": "evaluate",
+      "match": "document.evaluate",
+      "to": "after"
+     }
+    ],
+    "fails": [
+     {
+      "on": "click",
+      "times": 2,
+      "error": "overlay"
+     }
+    ]
+   },
+   "result": [
+    "uid=7; pass=abc; ",
+    "Contract-Browser/1.0",
+    ""
+   ],
+   "captcha_requests": [],
+   "calls": [
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_selector",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "fill",
+     "//input[@name=\"username\"]",
+     "member"
+    ],
+    [
+     "fill",
+     "//input[@name=\"password\"]",
+     "synthetic-pass"
+    ],
+    [
+     "query_selector",
+     "//input[@type=\"checkbox\"][contains(@name,\"remember\") or contains(@id,\"remember\")]"
+    ],
+    [
+     "query_selector",
+     "//*[@role=\"checkbox\"][contains(.,\"保持登录\") or contains(.,\"记住我\") or contains(.,\"自动登录\")]"
+    ],
+    [
+     "click",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "click",
+     "//input[@type=\"submit\"]",
+     {
+      "timeout": 5000,
+      "force": true
+     }
+    ],
+    [
+     "query_selector",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "evaluate",
+     "(xpath) => { const node = document.evaluate( xpath, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null ).singleNodeValue; if (!node) return false; node.click(); return true; }",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "wait_for_load_state",
+     "networkidle",
+     {
+      "timeout": 30000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "evaluate",
+     "() => window.navigator.userAgent"
+    ]
+   ],
+   "sleeps": [],
+   "logs": []
+  },
+  {
+   "name": "click_never",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": null,
+   "timeout": 30,
+   "captchas": [],
+   "page": {
+    "start": "login",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"logout.php\">退出</a></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     }
+    ],
+    "script_click": false,
+    "fails": [
+     {
+      "on": "click",
+      "error": "overlay"
+     }
+    ]
+   },
+   "result": [
+    null,
+    null,
+    "仿真登录失败：overlay"
+   ],
+   "captcha_requests": [],
+   "calls": [
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_selector",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "fill",
+     "//input[@name=\"username\"]",
+     "member"
+    ],
+    [
+     "fill",
+     "//input[@name=\"password\"]",
+     "synthetic-pass"
+    ],
+    [
+     "query_selector",
+     "//input[@type=\"checkbox\"][contains(@name,\"remember\") or contains(@id,\"remember\")]"
+    ],
+    [
+     "query_selector",
+     "//*[@role=\"checkbox\"][contains(.,\"保持登录\") or contains(.,\"记住我\") or contains(.,\"自动登录\")]"
+    ],
+    [
+     "click",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "click",
+     "//input[@type=\"submit\"]",
+     {
+      "timeout": 5000,
+      "force": true
+     }
+    ],
+    [
+     "query_selector",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "evaluate",
+     "(xpath) => { const node = document.evaluate( xpath, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null ).singleNodeValue; if (!node) return false; node.click(); return true; }",
+     "//input[@type=\"submit\"]"
+    ]
+   ],
+   "sleeps": [],
+   "logs": [
+    [
+     "error",
+     "仿真登录失败：overlay"
+    ]
+   ]
+  },
+  {
+   "name": "fill_fails",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": null,
+   "timeout": 30,
+   "captchas": [],
+   "page": {
+    "start": "login",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"logout.php\">退出</a></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     }
+    ],
+    "fails": [
+     {
+      "on": "fill",
+      "match": "password",
+      "error": "detached"
+     }
+    ]
+   },
+   "result": [
+    null,
+    null,
+    "仿真登录失败：detached"
+   ],
+   "captcha_requests": [],
+   "calls": [
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_selector",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "fill",
+     "//input[@name=\"username\"]",
+     "member"
+    ],
+    [
+     "fill",
+     "//input[@name=\"password\"]",
+     "synthetic-pass"
+    ]
+   ],
+   "sleeps": [],
+   "logs": [
+    [
+     "error",
+     "仿真登录失败：detached"
+    ]
+   ]
+  },
+  {
+   "name": "idle_timeout",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": null,
+   "timeout": 30,
+   "captchas": [],
+   "page": {
+    "start": "login",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"logout.php\">退出</a></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     }
+    ],
+    "fails": [
+     {
+      "on": "wait_for_load_state",
+      "match": "networkidle",
+      "error": "Timeout 30000ms"
+     }
+    ]
+   },
+   "result": [
+    null,
+    null,
+    "仿真登录失败：Timeout 30000ms"
+   ],
+   "captcha_requests": [],
+   "calls": [
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_selector",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "fill",
+     "//input[@name=\"username\"]",
+     "member"
+    ],
+    [
+     "fill",
+     "//input[@name=\"password\"]",
+     "synthetic-pass"
+    ],
+    [
+     "query_selector",
+     "//input[@type=\"checkbox\"][contains(@name,\"remember\") or contains(@id,\"remember\")]"
+    ],
+    [
+     "query_selector",
+     "//*[@role=\"checkbox\"][contains(.,\"保持登录\") or contains(.,\"记住我\") or contains(.,\"自动登录\")]"
+    ],
+    [
+     "click",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "wait_for_load_state",
+     "networkidle",
+     {
+      "timeout": 30000
+     }
+    ]
+   ],
+   "sleeps": [],
+   "logs": [
+    [
+     "error",
+     "仿真登录失败：Timeout 30000ms"
+    ]
+   ]
+  },
+  {
+   "name": "rejected",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": null,
+   "timeout": 30,
+   "captchas": [],
+   "page": {
+    "start": "login",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><div class=\"error\">用户名或密码错误</div><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     }
+    ]
+   },
+   "result": [
+    null,
+    null,
+    "登录失败：用户名或密码错误"
+   ],
+   "captcha_requests": [],
+   "calls": [
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_selector",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "fill",
+     "//input[@name=\"username\"]",
+     "member"
+    ],
+    [
+     "fill",
+     "//input[@name=\"password\"]",
+     "synthetic-pass"
+    ],
+    [
+     "query_selector",
+     "//input[@type=\"checkbox\"][contains(@name,\"remember\") or contains(@id,\"remember\")]"
+    ],
+    [
+     "query_selector",
+     "//*[@role=\"checkbox\"][contains(.,\"保持登录\") or contains(.,\"记住我\") or contains(.,\"自动登录\")]"
+    ],
+    [
+     "click",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "wait_for_load_state",
+     "networkidle",
+     {
+      "timeout": 30000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ]
+   ],
+   "sleeps": [],
+   "logs": []
+  },
+  {
+   "name": "rejected_silently",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": null,
+   "timeout": 30,
+   "captchas": [],
+   "page": {
+    "start": "login",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     }
+    ]
+   },
+   "result": [
+    null,
+    null,
+    "登录失败：页面未提供具体原因"
+   ],
+   "captcha_requests": [],
+   "calls": [
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_selector",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "fill",
+     "//input[@name=\"username\"]",
+     "member"
+    ],
+    [
+     "fill",
+     "//input[@name=\"password\"]",
+     "synthetic-pass"
+    ],
+    [
+     "query_selector",
+     "//input[@type=\"checkbox\"][contains(@name,\"remember\") or contains(@id,\"remember\")]"
+    ],
+    [
+     "query_selector",
+     "//*[@role=\"checkbox\"][contains(.,\"保持登录\") or contains(.,\"记住我\") or contains(.,\"自动登录\")]"
+    ],
+    [
+     "click",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "wait_for_load_state",
+     "networkidle",
+     {
+      "timeout": 30000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ]
+   ],
+   "sleeps": [
+    2,
+    2
+   ],
+   "logs": []
+  },
+  {
+   "name": "challenged_after",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": null,
+   "timeout": 30,
+   "captchas": [],
+   "page": {
+    "start": "login",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body>cloudflare</body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     }
+    ]
+   },
+   "result": [
+    null,
+    null,
+    "站点需要完成 Cloudflare/人机验证，无法自动登录，请手动登录后提供 Cookie"
+   ],
+   "captcha_requests": [],
+   "calls": [
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_selector",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "fill",
+     "//input[@name=\"username\"]",
+     "member"
+    ],
+    [
+     "fill",
+     "//input[@name=\"password\"]",
+     "synthetic-pass"
+    ],
+    [
+     "query_selector",
+     "//input[@type=\"checkbox\"][contains(@name,\"remember\") or contains(@id,\"remember\")]"
+    ],
+    [
+     "query_selector",
+     "//*[@role=\"checkbox\"][contains(.,\"保持登录\") or contains(.,\"记住我\") or contains(.,\"自动登录\")]"
+    ],
+    [
+     "click",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "wait_for_load_state",
+     "networkidle",
+     {
+      "timeout": 30000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ]
+   ],
+   "sleeps": [],
+   "logs": []
+  },
+  {
+   "name": "late_redirect",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": null,
+   "timeout": 30,
+   "captchas": [],
+   "page": {
+    "start": "login",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><p>跳转中</p></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     },
+     "done": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"logout.php\">退出</a></body></html>",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     },
+     {
+      "on": "content",
+      "from": "after",
+      "to": "done"
+     }
+    ]
+   },
+   "result": [
+    "uid=7; pass=abc; ",
+    "Contract-Browser/1.0",
+    ""
+   ],
+   "captcha_requests": [],
+   "calls": [
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_selector",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "fill",
+     "//input[@name=\"username\"]",
+     "member"
+    ],
+    [
+     "fill",
+     "//input[@name=\"password\"]",
+     "synthetic-pass"
+    ],
+    [
+     "query_selector",
+     "//input[@type=\"checkbox\"][contains(@name,\"remember\") or contains(@id,\"remember\")]"
+    ],
+    [
+     "query_selector",
+     "//*[@role=\"checkbox\"][contains(.,\"保持登录\") or contains(.,\"记住我\") or contains(.,\"自动登录\")]"
+    ],
+    [
+     "click",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "wait_for_load_state",
+     "networkidle",
+     {
+      "timeout": 30000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "evaluate",
+     "() => window.navigator.userAgent"
+    ]
+   ],
+   "sleeps": [],
+   "logs": []
+  },
+  {
+   "name": "result_unreadable",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": null,
+   "timeout": 30,
+   "captchas": [],
+   "page": {
+    "start": "login",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/",
+      "html": "",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     }
+    ]
+   },
+   "result": [
+    null,
+    null,
+    "获取登录结果源码失败"
+   ],
+   "captcha_requests": [],
+   "calls": [
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_selector",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "fill",
+     "//input[@name=\"username\"]",
+     "member"
+    ],
+    [
+     "fill",
+     "//input[@name=\"password\"]",
+     "synthetic-pass"
+    ],
+    [
+     "query_selector",
+     "//input[@type=\"checkbox\"][contains(@name,\"remember\") or contains(@id,\"remember\")]"
+    ],
+    [
+     "query_selector",
+     "//*[@role=\"checkbox\"][contains(.,\"保持登录\") or contains(.,\"记住我\") or contains(.,\"自动登录\")]"
+    ],
+    [
+     "click",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "wait_for_load_state",
+     "networkidle",
+     {
+      "timeout": 30000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ]
+   ],
+   "sleeps": [
+    2,
+    2
+   ],
+   "logs": []
+  },
+  {
+   "name": "agent_unreadable",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": null,
+   "timeout": 30,
+   "captchas": [],
+   "page": {
+    "start": "login",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"logout.php\">退出</a></body></html>",
+      "title": "首页",
+      "cookies": [
+       {
+        "name": "uid",
+        "value": "7"
+       },
+       {
+        "name": "pass",
+        "value": "abc"
+       }
+      ]
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     }
+    ],
+    "fails": [
+     {
+      "on": "evaluate",
+      "error": "closed"
+     }
+    ]
+   },
+   "result": [
+    "uid=7; pass=abc; ",
+    "",
+    ""
+   ],
+   "captcha_requests": [],
+   "calls": [
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_selector",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "fill",
+     "//input[@name=\"username\"]",
+     "member"
+    ],
+    [
+     "fill",
+     "//input[@name=\"password\"]",
+     "synthetic-pass"
+    ],
+    [
+     "query_selector",
+     "//input[@type=\"checkbox\"][contains(@name,\"remember\") or contains(@id,\"remember\")]"
+    ],
+    [
+     "query_selector",
+     "//*[@role=\"checkbox\"][contains(.,\"保持登录\") or contains(.,\"记住我\") or contains(.,\"自动登录\")]"
+    ],
+    [
+     "click",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "wait_for_load_state",
+     "networkidle",
+     {
+      "timeout": 30000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "evaluate",
+     "() => window.navigator.userAgent"
+    ]
+   ],
+   "sleeps": [],
+   "logs": []
+  },
+  {
+   "name": "no_cookies",
+   "url": "https://pt.example.org/",
+   "username": "member",
+   "password": "synthetic-pass",
+   "code": null,
+   "timeout": 30,
+   "captchas": [],
+   "page": {
+    "start": "login",
+    "states": {
+     "login": {
+      "url": "https://pt.example.org/login.php",
+      "html": "<html><body><form action=\"takelogin.php\"><input type=\"text\" name=\"username\"><input type=\"password\" name=\"password\"><input type=\"submit\" value=\"Login\"></form></body></html>",
+      "title": "登录",
+      "cookies": [
+       {
+        "name": "sid",
+        "value": "anon"
+       }
+      ]
+     },
+     "after": {
+      "url": "https://pt.example.org/",
+      "html": "<html><body><a href=\"logout.php\">退出</a></body></html>",
+      "cookies": []
+     }
+    },
+    "moves": [
+     {
+      "on": "click",
+      "match": "submit",
+      "to": "after"
+     }
+    ]
+   },
+   "result": [
+    "",
+    "Contract-Browser/1.0",
+    ""
+   ],
+   "captcha_requests": [],
+   "calls": [
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "wait_for_selector",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "fill",
+     "//input[@name=\"username\"]",
+     "member"
+    ],
+    [
+     "fill",
+     "//input[@name=\"password\"]",
+     "synthetic-pass"
+    ],
+    [
+     "query_selector",
+     "//input[@type=\"checkbox\"][contains(@name,\"remember\") or contains(@id,\"remember\")]"
+    ],
+    [
+     "query_selector",
+     "//*[@role=\"checkbox\"][contains(.,\"保持登录\") or contains(.,\"记住我\") or contains(.,\"自动登录\")]"
+    ],
+    [
+     "click",
+     "//input[@type=\"submit\"]"
+    ],
+    [
+     "wait_for_load_state",
+     "networkidle",
+     {
+      "timeout": 30000
+     }
+    ],
+    [
+     "wait_for_load_state",
+     "domcontentloaded",
+     {
+      "timeout": 10000
+     }
+    ],
+    [
+     "content"
+    ],
+    [
+     "evaluate",
+     "() => window.navigator.userAgent"
+    ]
+   ],
+   "sleeps": [],
+   "logs": []
+  }
+ ],
+ "now": 1767225600
+}

@@ -26,6 +26,8 @@ pub enum SiteBody {
     Form(Vec<(String, String)>),
     /// JSON
     Json(Value),
+    /// 原始字节
+    Bytes(Vec<u8>),
 }
 
 /// 一次站点请求（Python `RequestUtils(...)` 的构造参数加请求参数）。
@@ -143,6 +145,7 @@ impl SiteHttp for HttpSite {
                             SiteBody::Empty => Body::Empty,
                             SiteBody::Form(fields) => Body::Form(fields),
                             SiteBody::Json(value) => Body::Json(value),
+                            SiteBody::Bytes(bytes) => Body::Bytes(bytes),
                         },
                         follow_redirects: Some(request.follow_redirects),
                         ..RequestOptions::default()

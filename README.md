@@ -37,7 +37,7 @@ cargo workspace，crate 按分层放在 `crates/`：
 | `mp-site` | 站点仓储与站点管理（工单 #60）：站点键与地址规则（多级例外保留完整主机）、`site`/`siteuserdata`/`siteicon`/`sitestatistic` 四张表的仓储（与 Python 同表同格式，域名准入锁、SQLAlchemy 插入默认值与变更检测）、新增/更新/Cookie/优先级/删除/重置的写入命令与 `SiteUpdated`/`SiteDeleted` 事件、站点请求限流（访问间隔、次数窗口、站点下发冷却），并作为种子下载的站点限流实现；索引定义来自资源包（#63 的 `mp-resource` 注入）；对照 `contracts/site/` 逐例与逐步回放，接口在 `mp-api` 回放 |
 | `mp-resource` | 站点资源服务（工单 #63）：组装闭源资源包辅助进程（`mp-sitebridge`，替身回调读部署配置、#60 的站点表、经 `mp-http` 发请求）、认证等级缓存（接进 `mp-auth` 与新增站点）、用户站点认证（参数规范化、定时任务 `user_auth` 与启动认证、辅助进程重启后重新认证）、资源包更新（清单检查、下载校验、待安装状态，与 Python 同目录同格式；确认安装后先用暂存副本试运行辅助进程自检，通过才替换资源目录并重启辅助进程，失败不替换旧版；定时任务 `system_update_check`）；对照 `contracts/site_resource/` 回放，接口在 `mp-api` 回放 |
 | `mp-lxml` | 与 lxml 结果一致的 HTML 解析与 XPath 1.0 求值（工单 #68）：按 libxml2 的规则处理自动闭合、隐含元素、实体与脚本，供站点用户数据解析器沿用 Python 的定位表达式；对照 `contracts/lxml/` 逐例回放 |
-| `mp-site-access` | 索引器模块与站点访问（工单 #67）：单站搜索与浏览（语言与资源包流控检查、关键词清洗、站点额度、失败分类、访问统计、媒体身份与站点凭据补全）、单页容量与检查点恢复、站点连接测试（逐跳重定向与凭据清除、登录与挑战页判断）、换票与临时下载地址刷新（接到 `mp-torrent` 的端口，错误脱敏）、种子身份与临时地址识别、旧配方换票响应与 NexusPHP 载荷加密；专站爬虫经 `AdapterRegistry` 按解析器名登记：HDWinG 与 API 型站点 ColaPT、FluxTorrent、海胆、HDArea、HDDolby、Milkie、M-Team（工单 #64）、猪猪（Piggo）、Rousi、SunnyPT、TNode、TorrentLeech、Yema（工单 #65），浏览器渲染留 `SiteBrowser` 端口（#70）；站点用户数据（工单 #68）：25 种站点模型的账户、流量、做种与未读消息解析（声明的模型取不到用户时改用三种通用模型），刷新入库、未读消息与低分享率通知（目前写日志）、站点图标缓存、站点更新后的后续处理；对照 `contracts/site_access/`、`contracts/site_api/`、`contracts/site_userdata/`、`contracts/site_data/` 逐例与逐场景回放，接口在 `mp-api` 回放 |
+| `mp-site-access` | 索引器模块与站点访问（工单 #67）：单站搜索与浏览（语言与资源包流控检查、关键词清洗、站点额度、失败分类、访问统计、媒体身份与站点凭据补全）、单页容量与检查点恢复、站点连接测试（逐跳重定向与凭据清除、登录与挑战页判断）、换票与临时下载地址刷新（接到 `mp-torrent` 的端口，错误脱敏）、种子身份与临时地址识别、旧配方换票响应与 NexusPHP 载荷加密；专站爬虫经 `AdapterRegistry` 按解析器名登记：HDWinG 与 API 型站点 ColaPT、FluxTorrent、海胆、HDArea、HDDolby、Milkie、M-Team（工单 #64）、猪猪（Piggo）、Rousi、SunnyPT、TNode、TorrentLeech、Yema（工单 #65），浏览器仿真（工单 #70）：`SiteBrowser` 渲染页面、`SiteLogin` 用账号密码登录取 Cookie，`FlareSolverr` 与验证码识别在本进程，浏览器在 `mp-sitebridge` 的工作进程；站点用户数据（工单 #68）：25 种站点模型的账户、流量、做种与未读消息解析（声明的模型取不到用户时改用三种通用模型），刷新入库、未读消息与低分享率通知（目前写日志）、站点图标缓存、站点更新后的后续处理；对照 `contracts/site_access/`、`contracts/site_api/`、`contracts/site_userdata/`、`contracts/site_data/`、`contracts/browser/` 逐例与逐场景回放，接口在 `mp-api` 回放 |
 | `mp-cookiecloud` | CookieCloud（工单 #66）：CryptoJS 兼容的 AES 解密（错误文案与 Python 一致）、读取本地密文文件或远端服务并按站点域名归组 Cookie、把 Cookie 同步到站点表（连通的站点不动、失效的更新 Cookie、资源包支持的新站点探测登录后新增，直连失败经代理重试，黑名单）、本地服务的密文存取与有上限的 gzip 解压；`/cookiecloud/` 兼容服务在 `mp-api`，定时任务 `cookiecloud` 与配置热重载在 `moviepilot` 装配；对照 `contracts/cookiecloud/` 逐例与逐场景回放，接口在 `mp-api` 回放 |
 | `mp-notify` | 消息渠道客户端：企业微信自建应用（令牌缓存、发送、素材、菜单、WXBizMsgCrypt 回调加解密）、Telegram Bot API（格式化、按钮、分块、429 冷却、更新与回调处理）、微信 ClawBot iLink（报文候选、AES-128-ECB 媒体上传、二维码登录、轮询解析），三渠道入站解析与 SystemConfig `Notifications` 接线；对照 `contracts/notify/` 回放对拍 |
 | `mp-scrape` | 刮削与 NFO：`minidom.toprettyxml` 逐字节一致的 NFO 生成（TMDB 电影/剧集/季/单集、豆瓣、通用刮削器）、TMDB/豆瓣/Fanart 图片清单与补图、模块分派与图片合并、刮削开关（`ScrapingSwitchs`）、图片命名/落盘位置/别名与“同类图片已存在”判断、下载图片的校验与格式规范（JPEG/PNG 原样、WebP 转 PNG、安全的 SVG）、刮削链（文件/目录/原盘/剧集/季/集、元数据刮削事件）与整理批次的刮削事件聚合；对照 `contracts/scraping/` 逐例与逐场景回放 |
@@ -72,6 +72,19 @@ python3 scripts/check_contracts.py
 `cargo test -p mp-db -- --ignored` 另跑一个老库用例，需要 `MOVIEPILOT_TEST_PG_LEGACY_TEMPLATE` 指定停在旧 revision 的 Python 版库作模板（只读复制）。
 
 目前不用 sqlx 的查询宏；以后用到时提交 `cargo sqlx prepare --workspace` 生成的 `.sqlx/`，CI 已设 `SQLX_OFFLINE=true`。
+
+`mp-sitebridge` 的测试用系统 `python3`（或 `MP_SITEBRIDGE_TEST_PYTHON`）运行辅助脚本，浏览器换成替身；解释器没有
+`lxml` 时跳过登录识别对拍并注明，改动 `helper/_browser_login.py` 时请在装有 `lxml` 的环境里跑。
+
+## 浏览器仿真
+
+渲染页面与仿真登录时，由 `SITEBRIDGE_PYTHON`（默认 `python3.14`）为每个任务单独起一个工作进程，结束、超时、取消或主进程
+退出时连同浏览器整棵清理（依赖 Linux `/proc`）。并发、排队与时限取 `CLOAKBROWSER_*` 配置。解释器环境需要：
+
+- `cloakbrowser==0.6.5`（带 `playwright`）、`lxml`；容器内另需 `pyvirtualdisplay` 与系统的 `Xvfb`；
+- Chromium 的系统依赖库；浏览器内核缓存目录由 `CLOAKBROWSER_CACHE_DIR` 指定，应放在持久卷。
+
+缺少时只有用到浏览器的功能返回说明。`BROWSER_EMULATION=flaresolverr` 时先请求 `FLARESOLVERR_URL`，没有结果再用本地浏览器。
 
 ## 数据库接管
 

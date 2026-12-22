@@ -84,6 +84,7 @@ fn record(request: &SiteRequest) -> Value {
             SiteBody::Empty => Value::Null,
             SiteBody::Form(items) => json!({"form": pairs(items)}),
             SiteBody::Json(value) => json!({"json": value}),
+            SiteBody::Bytes(bytes) => json!({"bytes": String::from_utf8_lossy(bytes)}),
         },
         "redirects": request.follow_redirects,
     })

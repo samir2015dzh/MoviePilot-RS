@@ -3,6 +3,7 @@
 //! 子命令 `moviepilot fsworker` 是文件系统操作代理的子进程端（见 `mp-fsworker`），
 //! 只用标准输入输出逐行交换 JSON，不初始化日志与异步运行时。
 
+mod browser;
 mod cookiecloud;
 mod site_data;
 mod site_resources;
@@ -299,6 +300,9 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     if let Some(resources) = &resources {
         state.set_site_resources(resources.clone());
     }
+    // 浏览器仿真（#70）：渲染站点页面与仿真登录。
+    let (browsers, emulation) = browser::assemble(&settings_handle);
+    state.set_browser_emulation(emulation);
 
     // 运行时基础：事件总线、Outbox 恢复与定时服务。Outbox 派发器只认领有处理器的主题：目前登记
     // 整理结果父主题（`transfer.*`，展开事件处理器子投递与失败 webhook）、`webhook.delivery`（#48）
@@ -352,7 +356,14 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
         listener,
         app.into_make_service_with_connect_info::<SocketAddr>(),
     )
-    .with_graceful_shutdown(shutdown_signal())
+    .with_graceful_shutdown({
+        let browsers = browsers.clone();
+        async move {
+            shutdown_signal().await;
+            // 浏览器任务可能要几分钟，立即中断，不拖住在途请求的收尾。
+            browsers.begin_shutdown();
+        }
+    })
     .await?;
     // 先停定时服务（不再产生新任务）与目录监控，再停整理队列，然后等在途 Outbox 主题，最后停事件总线
     // 并关闭连接池。
@@ -364,6 +375,7 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
         info!("Outbox 后台派发未在 {OUTBOX_STOP_TIMEOUT:?} 内结束，剩余消息留待下次启动恢复");
     }
     bus.stop().await;
+    browsers.shutdown().await;
     if let Some(resources) = resources {
         resources.shutdown().await;
     }

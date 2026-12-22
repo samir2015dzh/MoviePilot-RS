@@ -1,0 +1,3056 @@
+{
+ "meta": {
+  "generator": "scripts/export_browser_contract.py",
+  "git": {
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {
+   "pydantic": "2.13.4",
+   "fastapi": "0.141.1",
+   "sqlalchemy": "2.0.52"
+  },
+  "hostname": "contract-host",
+  "items": 47
+ },
+ "principals": {
+  "admin": {
+   "id": 1,
+   "name": "admin",
+   "is_superuser": true,
+   "permissions": {}
+  },
+  "manager": {
+   "id": 2,
+   "name": "manager",
+   "is_superuser": false,
+   "permissions": {
+    "manage": true
+   }
+  },
+  "viewer": {
+   "id": 3,
+   "name": "viewer",
+   "is_superuser": false,
+   "permissions": {
+    "search": true
+   }
+  }
+ },
+ "scenarios": [
+  {
+   "name": "cookie",
+   "seed": [
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (1, '示例站', 'pt.example.org', 'https://pt.example.org/', 1, NULL, 'old', 'old-ua', NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 20, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (2, '代理站', 'proxy.example', 'https://proxy.example/', 2, NULL, NULL, NULL, NULL, NULL, 1, NULL, 0, 0, NULL, NULL, NULL, NULL, 0, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (3, '无超时站', 'slow.example', 'https://slow.example/', 3, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, NULL, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (4, '无地址站', 'empty.example', '', 4, NULL, 'keep', NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (5, '无域名站', NULL, 'https://nodomain.example/', 5, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "SELECT setval(pg_get_serial_sequence('site', 'id'), (SELECT max(id) FROM site))"
+   ],
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "path": "/site/cookie/1",
+      "user": "manager",
+      "query": {
+       "username": "member",
+       "password": "synthetic-pass"
+      },
+      "body": null,
+      "reply": {
+       "result": [
+        "uid=7; ",
+        "Browser/1",
+        ""
+       ]
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": null
+      }
+     },
+     "logins": [
+      {
+       "url": "https://pt.example.org/",
+       "username": "member",
+       "password": "synthetic-pass",
+       "code": null,
+       "proxy": false,
+       "timeout": 20
+      }
+     ],
+     "rss": [
+      "pt.example.org"
+     ],
+     "sites": [
+      {
+       "id": 1,
+       "cookie": "uid=7;",
+       "ua": "Browser/1"
+      },
+      {
+       "id": 2,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 3,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 4,
+       "cookie": "keep",
+       "ua": null
+      },
+      {
+       "id": 5,
+       "cookie": null,
+       "ua": null
+      }
+     ]
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/site/cookie/1",
+      "user": "admin",
+      "query": {
+       "username": "member",
+       "password": "synthetic-pass"
+      },
+      "body": null,
+      "reply": {
+       "result": [
+        "uid=7; ",
+        "Browser/1",
+        ""
+       ]
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": null
+      }
+     },
+     "logins": [
+      {
+       "url": "https://pt.example.org/",
+       "username": "member",
+       "password": "synthetic-pass",
+       "code": null,
+       "proxy": false,
+       "timeout": 20
+      }
+     ],
+     "rss": [
+      "pt.example.org"
+     ],
+     "sites": [
+      {
+       "id": 1,
+       "cookie": "uid=7;",
+       "ua": "Browser/1"
+      },
+      {
+       "id": 2,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 3,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 4,
+       "cookie": "keep",
+       "ua": null
+      },
+      {
+       "id": 5,
+       "cookie": null,
+       "ua": null
+      }
+     ]
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/site/cookie/1",
+      "user": "viewer",
+      "query": {
+       "username": "member",
+       "password": "synthetic-pass"
+      },
+      "body": null,
+      "reply": {
+       "result": [
+        "uid=7; ",
+        "Browser/1",
+        ""
+       ]
+      }
+     },
+     "response": {
+      "status": 403,
+      "json": {
+       "success": false,
+       "message": "用户权限不足",
+       "data": null
+      }
+     },
+     "logins": [],
+     "rss": [],
+     "sites": [
+      {
+       "id": 1,
+       "cookie": "old",
+       "ua": "old-ua"
+      },
+      {
+       "id": 2,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 3,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 4,
+       "cookie": "keep",
+       "ua": null
+      },
+      {
+       "id": 5,
+       "cookie": null,
+       "ua": null
+      }
+     ]
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/site/cookie/2",
+      "user": "manager",
+      "query": {
+       "username": "member",
+       "password": "synthetic-pass"
+      },
+      "body": null,
+      "reply": {
+       "result": [
+        "uid=7; ",
+        "Browser/1",
+        ""
+       ]
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": null
+      }
+     },
+     "logins": [
+      {
+       "url": "https://proxy.example/",
+       "username": "member",
+       "password": "synthetic-pass",
+       "code": null,
+       "proxy": true,
+       "timeout": 60
+      }
+     ],
+     "rss": [
+      "proxy.example"
+     ],
+     "sites": [
+      {
+       "id": 1,
+       "cookie": "old",
+       "ua": "old-ua"
+      },
+      {
+       "id": 2,
+       "cookie": "uid=7;",
+       "ua": "Browser/1"
+      },
+      {
+       "id": 3,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 4,
+       "cookie": "keep",
+       "ua": null
+      },
+      {
+       "id": 5,
+       "cookie": null,
+       "ua": null
+      }
+     ]
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/site/cookie/3",
+      "user": "manager",
+      "query": {
+       "username": "member",
+       "password": "synthetic-pass"
+      },
+      "body": null,
+      "reply": {
+       "result": [
+        "uid=7; ",
+        "Browser/1",
+        ""
+       ]
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": null
+      }
+     },
+     "logins": [
+      {
+       "url": "https://slow.example/",
+       "username": "member",
+       "password": "synthetic-pass",
+       "code": null,
+       "proxy": false,
+       "timeout": 60
+      }
+     ],
+     "rss": [
+      "slow.example"
+     ],
+     "sites": [
+      {
+       "id": 1,
+       "cookie": "old",
+       "ua": "old-ua"
+      },
+      {
+       "id": 2,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 3,
+       "cookie": "uid=7;",
+       "ua": "Browser/1"
+      },
+      {
+       "id": 4,
+       "cookie": "keep",
+       "ua": null
+      },
+      {
+       "id": 5,
+       "cookie": null,
+       "ua": null
+      }
+     ]
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/site/cookie/4",
+      "user": "manager",
+      "query": {
+       "username": "member",
+       "password": "synthetic-pass"
+      },
+      "body": null,
+      "reply": {
+       "result": [
+        "uid=7; ",
+        "Browser/1",
+        ""
+       ]
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": false,
+       "message": "站点配置不完整",
+       "data": null
+      }
+     },
+     "logins": [],
+     "rss": [],
+     "sites": [
+      {
+       "id": 1,
+       "cookie": "old",
+       "ua": "old-ua"
+      },
+      {
+       "id": 2,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 3,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 4,
+       "cookie": "keep",
+       "ua": null
+      },
+      {
+       "id": 5,
+       "cookie": null,
+       "ua": null
+      }
+     ]
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/site/cookie/5",
+      "user": "manager",
+      "query": {
+       "username": "member",
+       "password": "synthetic-pass"
+      },
+      "body": null,
+      "reply": {
+       "result": [
+        "uid=7; ",
+        "Browser/1",
+        ""
+       ]
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": null
+      }
+     },
+     "logins": [
+      {
+       "url": "https://nodomain.example/",
+       "username": "member",
+       "password": "synthetic-pass",
+       "code": null,
+       "proxy": false,
+       "timeout": 15
+      }
+     ],
+     "rss": [],
+     "sites": [
+      {
+       "id": 1,
+       "cookie": "old",
+       "ua": "old-ua"
+      },
+      {
+       "id": 2,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 3,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 4,
+       "cookie": "keep",
+       "ua": null
+      },
+      {
+       "id": 5,
+       "cookie": "uid=7;",
+       "ua": "Browser/1"
+      }
+     ]
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/site/cookie/99",
+      "user": "manager",
+      "query": {
+       "username": "member",
+       "password": "synthetic-pass"
+      },
+      "body": null,
+      "reply": {
+       "result": [
+        "uid=7; ",
+        "Browser/1",
+        ""
+       ]
+      }
+     },
+     "response": {
+      "status": 404,
+      "json": {
+       "success": false,
+       "message": "站点 99 不存在！",
+       "data": null
+      }
+     },
+     "logins": [],
+     "rss": [],
+     "sites": [
+      {
+       "id": 1,
+       "cookie": "old",
+       "ua": "old-ua"
+      },
+      {
+       "id": 2,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 3,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 4,
+       "cookie": "keep",
+       "ua": null
+      },
+      {
+       "id": 5,
+       "cookie": null,
+       "ua": null
+      }
+     ]
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/site/cookie/x",
+      "user": "manager",
+      "query": {
+       "username": "member",
+       "password": "synthetic-pass"
+      },
+      "body": null,
+      "reply": {
+       "result": [
+        "uid=7; ",
+        "Browser/1",
+        ""
+       ]
+      }
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "path",
+          "site_id"
+         ],
+         "message": "Input should be a valid integer, unable to parse string as an integer",
+         "error_type": "int_parsing"
+        }
+       ]
+      }
+     },
+     "logins": [],
+     "rss": [],
+     "sites": [
+      {
+       "id": 1,
+       "cookie": "old",
+       "ua": "old-ua"
+      },
+      {
+       "id": 2,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 3,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 4,
+       "cookie": "keep",
+       "ua": null
+      },
+      {
+       "id": 5,
+       "cookie": null,
+       "ua": null
+      }
+     ]
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/site/cookie/1",
+      "user": "manager",
+      "query": {
+       "username": "member",
+       "password": "synthetic-pass"
+      },
+      "body": null,
+      "reply": {
+       "result": [
+        null,
+        null,
+        "登录失败：密码错误"
+       ]
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": false,
+       "message": "登录失败：密码错误",
+       "data": null
+      }
+     },
+     "logins": [
+      {
+       "url": "https://pt.example.org/",
+       "username": "member",
+       "password": "synthetic-pass",
+       "code": null,
+       "proxy": false,
+       "timeout": 20
+      }
+     ],
+     "rss": [],
+     "sites": [
+      {
+       "id": 1,
+       "cookie": "old",
+       "ua": "old-ua"
+      },
+      {
+       "id": 2,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 3,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 4,
+       "cookie": "keep",
+       "ua": null
+      },
+      {
+       "id": 5,
+       "cookie": null,
+       "ua": null
+      }
+     ]
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/site/cookie/1",
+      "user": "manager",
+      "query": {
+       "username": "member",
+       "password": "synthetic-pass"
+      },
+      "body": null,
+      "reply": {
+       "result": [
+        "",
+        "UA",
+        "说明"
+       ]
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": false,
+       "message": "说明",
+       "data": null
+      }
+     },
+     "logins": [
+      {
+       "url": "https://pt.example.org/",
+       "username": "member",
+       "password": "synthetic-pass",
+       "code": null,
+       "proxy": false,
+       "timeout": 20
+      }
+     ],
+     "rss": [],
+     "sites": [
+      {
+       "id": 1,
+       "cookie": "old",
+       "ua": "old-ua"
+      },
+      {
+       "id": 2,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 3,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 4,
+       "cookie": "keep",
+       "ua": null
+      },
+      {
+       "id": 5,
+       "cookie": null,
+       "ua": null
+      }
+     ]
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/site/cookie/1",
+      "user": "manager",
+      "query": {
+       "username": "member",
+       "password": "synthetic-pass"
+      },
+      "body": null,
+      "reply": {
+       "result": null
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": false,
+       "message": "未知错误",
+       "data": null
+      }
+     },
+     "logins": [
+      {
+       "url": "https://pt.example.org/",
+       "username": "member",
+       "password": "synthetic-pass",
+       "code": null,
+       "proxy": false,
+       "timeout": 20
+      }
+     ],
+     "rss": [],
+     "sites": [
+      {
+       "id": 1,
+       "cookie": "old",
+       "ua": "old-ua"
+      },
+      {
+       "id": 2,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 3,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 4,
+       "cookie": "keep",
+       "ua": null
+      },
+      {
+       "id": 5,
+       "cookie": null,
+       "ua": null
+      }
+     ]
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/site/cookie/1",
+      "user": "manager",
+      "query": {
+       "username": "member",
+       "password": "synthetic-pass"
+      },
+      "body": null,
+      "reply": {
+       "result": [
+        "c=1; ",
+        "",
+        ""
+       ]
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": null
+      }
+     },
+     "logins": [
+      {
+       "url": "https://pt.example.org/",
+       "username": "member",
+       "password": "synthetic-pass",
+       "code": null,
+       "proxy": false,
+       "timeout": 20
+      }
+     ],
+     "rss": [
+      "pt.example.org"
+     ],
+     "sites": [
+      {
+       "id": 1,
+       "cookie": "c=1;",
+       "ua": ""
+      },
+      {
+       "id": 2,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 3,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 4,
+       "cookie": "keep",
+       "ua": null
+      },
+      {
+       "id": 5,
+       "cookie": null,
+       "ua": null
+      }
+     ]
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/site/cookie/1",
+      "user": "manager",
+      "query": {
+       "username": "member",
+       "password": "synthetic-pass"
+      },
+      "body": null,
+      "reply": {
+       "result": [
+        "c=1; ",
+        null,
+        "附言"
+       ]
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "附言",
+       "data": null
+      }
+     },
+     "logins": [
+      {
+       "url": "https://pt.example.org/",
+       "username": "member",
+       "password": "synthetic-pass",
+       "code": null,
+       "proxy": false,
+       "timeout": 20
+      }
+     ],
+     "rss": [
+      "pt.example.org"
+     ],
+     "sites": [
+      {
+       "id": 1,
+       "cookie": "c=1;",
+       "ua": null
+      },
+      {
+       "id": 2,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 3,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 4,
+       "cookie": "keep",
+       "ua": null
+      },
+      {
+       "id": 5,
+       "cookie": null,
+       "ua": null
+      }
+     ]
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/site/cookie/1",
+      "user": "manager",
+      "query": {
+       "username": "member",
+       "password": "synthetic-pass"
+      },
+      "body": null,
+      "reply": {
+       "result": [
+        "uid=7; ",
+        "Browser/1",
+        ""
+       ],
+       "delete": 1
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": false,
+       "message": "站点已删除，Cookie未保存",
+       "data": null
+      }
+     },
+     "logins": [
+      {
+       "url": "https://pt.example.org/",
+       "username": "member",
+       "password": "synthetic-pass",
+       "code": null,
+       "proxy": false,
+       "timeout": 20
+      }
+     ],
+     "rss": [],
+     "sites": [
+      {
+       "id": 2,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 3,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 4,
+       "cookie": "keep",
+       "ua": null
+      },
+      {
+       "id": 5,
+       "cookie": null,
+       "ua": null
+      }
+     ]
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/site/cookie/1",
+      "user": "manager",
+      "query": null,
+      "body": {
+       "username": "member",
+       "password": "synthetic-pass"
+      },
+      "reply": {
+       "result": [
+        "uid=7; ",
+        "Browser/1",
+        ""
+       ]
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": null
+      }
+     },
+     "logins": [
+      {
+       "url": "https://pt.example.org/",
+       "username": "member",
+       "password": "synthetic-pass",
+       "code": null,
+       "proxy": false,
+       "timeout": 20
+      }
+     ],
+     "rss": [
+      "pt.example.org"
+     ],
+     "sites": [
+      {
+       "id": 1,
+       "cookie": "uid=7;",
+       "ua": "Browser/1"
+      },
+      {
+       "id": 2,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 3,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 4,
+       "cookie": "keep",
+       "ua": null
+      },
+      {
+       "id": 5,
+       "cookie": null,
+       "ua": null
+      }
+     ]
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/site/cookie/1",
+      "user": "admin",
+      "query": null,
+      "body": {
+       "username": "member",
+       "password": "synthetic-pass"
+      },
+      "reply": {
+       "result": [
+        "uid=7; ",
+        "Browser/1",
+        ""
+       ]
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": null
+      }
+     },
+     "logins": [
+      {
+       "url": "https://pt.example.org/",
+       "username": "member",
+       "password": "synthetic-pass",
+       "code": null,
+       "proxy": false,
+       "timeout": 20
+      }
+     ],
+     "rss": [
+      "pt.example.org"
+     ],
+     "sites": [
+      {
+       "id": 1,
+       "cookie": "uid=7;",
+       "ua": "Browser/1"
+      },
+      {
+       "id": 2,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 3,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 4,
+       "cookie": "keep",
+       "ua": null
+      },
+      {
+       "id": 5,
+       "cookie": null,
+       "ua": null
+      }
+     ]
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/site/cookie/1",
+      "user": "viewer",
+      "query": null,
+      "body": {
+       "username": "member",
+       "password": "synthetic-pass"
+      },
+      "reply": {
+       "result": [
+        "uid=7; ",
+        "Browser/1",
+        ""
+       ]
+      }
+     },
+     "response": {
+      "status": 403,
+      "json": {
+       "success": false,
+       "message": "用户权限不足",
+       "data": null
+      }
+     },
+     "logins": [],
+     "rss": [],
+     "sites": [
+      {
+       "id": 1,
+       "cookie": "old",
+       "ua": "old-ua"
+      },
+      {
+       "id": 2,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 3,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 4,
+       "cookie": "keep",
+       "ua": null
+      },
+      {
+       "id": 5,
+       "cookie": null,
+       "ua": null
+      }
+     ]
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/site/cookie/2",
+      "user": "manager",
+      "query": null,
+      "body": {
+       "username": "member",
+       "password": "synthetic-pass"
+      },
+      "reply": {
+       "result": [
+        "uid=7; ",
+        "Browser/1",
+        ""
+       ]
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": null
+      }
+     },
+     "logins": [
+      {
+       "url": "https://proxy.example/",
+       "username": "member",
+       "password": "synthetic-pass",
+       "code": null,
+       "proxy": true,
+       "timeout": 60
+      }
+     ],
+     "rss": [
+      "proxy.example"
+     ],
+     "sites": [
+      {
+       "id": 1,
+       "cookie": "old",
+       "ua": "old-ua"
+      },
+      {
+       "id": 2,
+       "cookie": "uid=7;",
+       "ua": "Browser/1"
+      },
+      {
+       "id": 3,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 4,
+       "cookie": "keep",
+       "ua": null
+      },
+      {
+       "id": 5,
+       "cookie": null,
+       "ua": null
+      }
+     ]
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/site/cookie/3",
+      "user": "manager",
+      "query": null,
+      "body": {
+       "username": "member",
+       "password": "synthetic-pass"
+      },
+      "reply": {
+       "result": [
+        "uid=7; ",
+        "Browser/1",
+        ""
+       ]
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": null
+      }
+     },
+     "logins": [
+      {
+       "url": "https://slow.example/",
+       "username": "member",
+       "password": "synthetic-pass",
+       "code": null,
+       "proxy": false,
+       "timeout": 60
+      }
+     ],
+     "rss": [
+      "slow.example"
+     ],
+     "sites": [
+      {
+       "id": 1,
+       "cookie": "old",
+       "ua": "old-ua"
+      },
+      {
+       "id": 2,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 3,
+       "cookie": "uid=7;",
+       "ua": "Browser/1"
+      },
+      {
+       "id": 4,
+       "cookie": "keep",
+       "ua": null
+      },
+      {
+       "id": 5,
+       "cookie": null,
+       "ua": null
+      }
+     ]
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/site/cookie/4",
+      "user": "manager",
+      "query": null,
+      "body": {
+       "username": "member",
+       "password": "synthetic-pass"
+      },
+      "reply": {
+       "result": [
+        "uid=7; ",
+        "Browser/1",
+        ""
+       ]
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": false,
+       "message": "站点配置不完整",
+       "data": null
+      }
+     },
+     "logins": [],
+     "rss": [],
+     "sites": [
+      {
+       "id": 1,
+       "cookie": "old",
+       "ua": "old-ua"
+      },
+      {
+       "id": 2,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 3,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 4,
+       "cookie": "keep",
+       "ua": null
+      },
+      {
+       "id": 5,
+       "cookie": null,
+       "ua": null
+      }
+     ]
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/site/cookie/5",
+      "user": "manager",
+      "query": null,
+      "body": {
+       "username": "member",
+       "password": "synthetic-pass"
+      },
+      "reply": {
+       "result": [
+        "uid=7; ",
+        "Browser/1",
+        ""
+       ]
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": null
+      }
+     },
+     "logins": [
+      {
+       "url": "https://nodomain.example/",
+       "username": "member",
+       "password": "synthetic-pass",
+       "code": null,
+       "proxy": false,
+       "timeout": 15
+      }
+     ],
+     "rss": [],
+     "sites": [
+      {
+       "id": 1,
+       "cookie": "old",
+       "ua": "old-ua"
+      },
+      {
+       "id": 2,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 3,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 4,
+       "cookie": "keep",
+       "ua": null
+      },
+      {
+       "id": 5,
+       "cookie": "uid=7;",
+       "ua": "Browser/1"
+      }
+     ]
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/site/cookie/99",
+      "user": "manager",
+      "query": null,
+      "body": {
+       "username": "member",
+       "password": "synthetic-pass"
+      },
+      "reply": {
+       "result": [
+        "uid=7; ",
+        "Browser/1",
+        ""
+       ]
+      }
+     },
+     "response": {
+      "status": 404,
+      "json": {
+       "success": false,
+       "message": "站点 99 不存在！",
+       "data": null
+      }
+     },
+     "logins": [],
+     "rss": [],
+     "sites": [
+      {
+       "id": 1,
+       "cookie": "old",
+       "ua": "old-ua"
+      },
+      {
+       "id": 2,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 3,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 4,
+       "cookie": "keep",
+       "ua": null
+      },
+      {
+       "id": 5,
+       "cookie": null,
+       "ua": null
+      }
+     ]
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/site/cookie/x",
+      "user": "manager",
+      "query": null,
+      "body": {
+       "username": "member",
+       "password": "synthetic-pass"
+      },
+      "reply": {
+       "result": [
+        "uid=7; ",
+        "Browser/1",
+        ""
+       ]
+      }
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "path",
+          "site_id"
+         ],
+         "message": "Input should be a valid integer, unable to parse string as an integer",
+         "error_type": "int_parsing"
+        }
+       ]
+      }
+     },
+     "logins": [],
+     "rss": [],
+     "sites": [
+      {
+       "id": 1,
+       "cookie": "old",
+       "ua": "old-ua"
+      },
+      {
+       "id": 2,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 3,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 4,
+       "cookie": "keep",
+       "ua": null
+      },
+      {
+       "id": 5,
+       "cookie": null,
+       "ua": null
+      }
+     ]
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/site/cookie/1",
+      "user": "manager",
+      "query": null,
+      "body": {
+       "username": "member",
+       "password": "synthetic-pass"
+      },
+      "reply": {
+       "result": [
+        null,
+        null,
+        "登录失败：密码错误"
+       ]
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": false,
+       "message": "登录失败：密码错误",
+       "data": null
+      }
+     },
+     "logins": [
+      {
+       "url": "https://pt.example.org/",
+       "username": "member",
+       "password": "synthetic-pass",
+       "code": null,
+       "proxy": false,
+       "timeout": 20
+      }
+     ],
+     "rss": [],
+     "sites": [
+      {
+       "id": 1,
+       "cookie": "old",
+       "ua": "old-ua"
+      },
+      {
+       "id": 2,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 3,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 4,
+       "cookie": "keep",
+       "ua": null
+      },
+      {
+       "id": 5,
+       "cookie": null,
+       "ua": null
+      }
+     ]
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/site/cookie/1",
+      "user": "manager",
+      "query": null,
+      "body": {
+       "username": "member",
+       "password": "synthetic-pass"
+      },
+      "reply": {
+       "result": [
+        "",
+        "UA",
+        "说明"
+       ]
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": false,
+       "message": "说明",
+       "data": null
+      }
+     },
+     "logins": [
+      {
+       "url": "https://pt.example.org/",
+       "username": "member",
+       "password": "synthetic-pass",
+       "code": null,
+       "proxy": false,
+       "timeout": 20
+      }
+     ],
+     "rss": [],
+     "sites": [
+      {
+       "id": 1,
+       "cookie": "old",
+       "ua": "old-ua"
+      },
+      {
+       "id": 2,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 3,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 4,
+       "cookie": "keep",
+       "ua": null
+      },
+      {
+       "id": 5,
+       "cookie": null,
+       "ua": null
+      }
+     ]
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/site/cookie/1",
+      "user": "manager",
+      "query": null,
+      "body": {
+       "username": "member",
+       "password": "synthetic-pass"
+      },
+      "reply": {
+       "result": null
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": false,
+       "message": "未知错误",
+       "data": null
+      }
+     },
+     "logins": [
+      {
+       "url": "https://pt.example.org/",
+       "username": "member",
+       "password": "synthetic-pass",
+       "code": null,
+       "proxy": false,
+       "timeout": 20
+      }
+     ],
+     "rss": [],
+     "sites": [
+      {
+       "id": 1,
+       "cookie": "old",
+       "ua": "old-ua"
+      },
+      {
+       "id": 2,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 3,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 4,
+       "cookie": "keep",
+       "ua": null
+      },
+      {
+       "id": 5,
+       "cookie": null,
+       "ua": null
+      }
+     ]
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/site/cookie/1",
+      "user": "manager",
+      "query": null,
+      "body": {
+       "username": "member",
+       "password": "synthetic-pass"
+      },
+      "reply": {
+       "result": [
+        "c=1; ",
+        "",
+        ""
+       ]
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": null
+      }
+     },
+     "logins": [
+      {
+       "url": "https://pt.example.org/",
+       "username": "member",
+       "password": "synthetic-pass",
+       "code": null,
+       "proxy": false,
+       "timeout": 20
+      }
+     ],
+     "rss": [
+      "pt.example.org"
+     ],
+     "sites": [
+      {
+       "id": 1,
+       "cookie": "c=1;",
+       "ua": ""
+      },
+      {
+       "id": 2,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 3,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 4,
+       "cookie": "keep",
+       "ua": null
+      },
+      {
+       "id": 5,
+       "cookie": null,
+       "ua": null
+      }
+     ]
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/site/cookie/1",
+      "user": "manager",
+      "query": null,
+      "body": {
+       "username": "member",
+       "password": "synthetic-pass"
+      },
+      "reply": {
+       "result": [
+        "c=1; ",
+        null,
+        "附言"
+       ]
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "附言",
+       "data": null
+      }
+     },
+     "logins": [
+      {
+       "url": "https://pt.example.org/",
+       "username": "member",
+       "password": "synthetic-pass",
+       "code": null,
+       "proxy": false,
+       "timeout": 20
+      }
+     ],
+     "rss": [
+      "pt.example.org"
+     ],
+     "sites": [
+      {
+       "id": 1,
+       "cookie": "c=1;",
+       "ua": null
+      },
+      {
+       "id": 2,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 3,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 4,
+       "cookie": "keep",
+       "ua": null
+      },
+      {
+       "id": 5,
+       "cookie": null,
+       "ua": null
+      }
+     ]
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/site/cookie/1",
+      "user": "manager",
+      "query": null,
+      "body": {
+       "username": "member",
+       "password": "synthetic-pass"
+      },
+      "reply": {
+       "result": [
+        "uid=7; ",
+        "Browser/1",
+        ""
+       ],
+       "delete": 1
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": false,
+       "message": "站点已删除，Cookie未保存",
+       "data": null
+      }
+     },
+     "logins": [
+      {
+       "url": "https://pt.example.org/",
+       "username": "member",
+       "password": "synthetic-pass",
+       "code": null,
+       "proxy": false,
+       "timeout": 20
+      }
+     ],
+     "rss": [],
+     "sites": [
+      {
+       "id": 2,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 3,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 4,
+       "cookie": "keep",
+       "ua": null
+      },
+      {
+       "id": 5,
+       "cookie": null,
+       "ua": null
+      }
+     ]
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/site/cookie/1",
+      "user": "manager",
+      "query": {},
+      "body": null,
+      "reply": {
+       "result": [
+        "uid=7; ",
+        "Browser/1",
+        ""
+       ]
+      }
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "query",
+          "username"
+         ],
+         "message": "Field required",
+         "error_type": "missing"
+        },
+        {
+         "location": [
+          "query",
+          "password"
+         ],
+         "message": "Field required",
+         "error_type": "missing"
+        }
+       ]
+      }
+     },
+     "logins": [],
+     "rss": [],
+     "sites": [
+      {
+       "id": 1,
+       "cookie": "old",
+       "ua": "old-ua"
+      },
+      {
+       "id": 2,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 3,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 4,
+       "cookie": "keep",
+       "ua": null
+      },
+      {
+       "id": 5,
+       "cookie": null,
+       "ua": null
+      }
+     ]
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/site/cookie/1",
+      "user": "manager",
+      "query": {
+       "username": "member"
+      },
+      "body": null,
+      "reply": {
+       "result": [
+        "uid=7; ",
+        "Browser/1",
+        ""
+       ]
+      }
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "query",
+          "password"
+         ],
+         "message": "Field required",
+         "error_type": "missing"
+        }
+       ]
+      }
+     },
+     "logins": [],
+     "rss": [],
+     "sites": [
+      {
+       "id": 1,
+       "cookie": "old",
+       "ua": "old-ua"
+      },
+      {
+       "id": 2,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 3,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 4,
+       "cookie": "keep",
+       "ua": null
+      },
+      {
+       "id": 5,
+       "cookie": null,
+       "ua": null
+      }
+     ]
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/site/cookie/1",
+      "user": "manager",
+      "query": {
+       "password": "synthetic-pass"
+      },
+      "body": null,
+      "reply": {
+       "result": [
+        "uid=7; ",
+        "Browser/1",
+        ""
+       ]
+      }
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "query",
+          "username"
+         ],
+         "message": "Field required",
+         "error_type": "missing"
+        }
+       ]
+      }
+     },
+     "logins": [],
+     "rss": [],
+     "sites": [
+      {
+       "id": 1,
+       "cookie": "old",
+       "ua": "old-ua"
+      },
+      {
+       "id": 2,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 3,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 4,
+       "cookie": "keep",
+       "ua": null
+      },
+      {
+       "id": 5,
+       "cookie": null,
+       "ua": null
+      }
+     ]
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/site/cookie/1",
+      "user": "manager",
+      "query": {
+       "username": "",
+       "password": "synthetic-pass"
+      },
+      "body": null,
+      "reply": {
+       "result": [
+        "uid=7; ",
+        "Browser/1",
+        ""
+       ]
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": false,
+       "message": "参数错误",
+       "data": null
+      }
+     },
+     "logins": [],
+     "rss": [],
+     "sites": [
+      {
+       "id": 1,
+       "cookie": "old",
+       "ua": "old-ua"
+      },
+      {
+       "id": 2,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 3,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 4,
+       "cookie": "keep",
+       "ua": null
+      },
+      {
+       "id": 5,
+       "cookie": null,
+       "ua": null
+      }
+     ]
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/site/cookie/1",
+      "user": "manager",
+      "query": {
+       "username": "member",
+       "password": ""
+      },
+      "body": null,
+      "reply": {
+       "result": [
+        "uid=7; ",
+        "Browser/1",
+        ""
+       ]
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": false,
+       "message": "参数错误",
+       "data": null
+      }
+     },
+     "logins": [],
+     "rss": [],
+     "sites": [
+      {
+       "id": 1,
+       "cookie": "old",
+       "ua": "old-ua"
+      },
+      {
+       "id": 2,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 3,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 4,
+       "cookie": "keep",
+       "ua": null
+      },
+      {
+       "id": 5,
+       "cookie": null,
+       "ua": null
+      }
+     ]
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/site/cookie/1",
+      "user": "manager",
+      "query": {
+       "username": "member",
+       "password": "synthetic-pass",
+       "code": "123456"
+      },
+      "body": null,
+      "reply": {
+       "result": [
+        "uid=7; ",
+        "Browser/1",
+        ""
+       ]
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": null
+      }
+     },
+     "logins": [
+      {
+       "url": "https://pt.example.org/",
+       "username": "member",
+       "password": "synthetic-pass",
+       "code": "123456",
+       "proxy": false,
+       "timeout": 20
+      }
+     ],
+     "rss": [
+      "pt.example.org"
+     ],
+     "sites": [
+      {
+       "id": 1,
+       "cookie": "uid=7;",
+       "ua": "Browser/1"
+      },
+      {
+       "id": 2,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 3,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 4,
+       "cookie": "keep",
+       "ua": null
+      },
+      {
+       "id": 5,
+       "cookie": null,
+       "ua": null
+      }
+     ]
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/site/cookie/1",
+      "user": "manager",
+      "query": {
+       "username": "member",
+       "password": "synthetic-pass",
+       "code": ""
+      },
+      "body": null,
+      "reply": {
+       "result": [
+        "uid=7; ",
+        "Browser/1",
+        ""
+       ]
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": null
+      }
+     },
+     "logins": [
+      {
+       "url": "https://pt.example.org/",
+       "username": "member",
+       "password": "synthetic-pass",
+       "code": "",
+       "proxy": false,
+       "timeout": 20
+      }
+     ],
+     "rss": [
+      "pt.example.org"
+     ],
+     "sites": [
+      {
+       "id": 1,
+       "cookie": "uid=7;",
+       "ua": "Browser/1"
+      },
+      {
+       "id": 2,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 3,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 4,
+       "cookie": "keep",
+       "ua": null
+      },
+      {
+       "id": 5,
+       "cookie": null,
+       "ua": null
+      }
+     ]
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/site/cookie/1",
+      "user": "manager",
+      "query": null,
+      "body": {},
+      "reply": {
+       "result": [
+        "uid=7; ",
+        "Browser/1",
+        ""
+       ]
+      }
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "body",
+          "username"
+         ],
+         "message": "Field required",
+         "error_type": "missing"
+        },
+        {
+         "location": [
+          "body",
+          "password"
+         ],
+         "message": "Field required",
+         "error_type": "missing"
+        }
+       ]
+      }
+     },
+     "logins": [],
+     "rss": [],
+     "sites": [
+      {
+       "id": 1,
+       "cookie": "old",
+       "ua": "old-ua"
+      },
+      {
+       "id": 2,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 3,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 4,
+       "cookie": "keep",
+       "ua": null
+      },
+      {
+       "id": 5,
+       "cookie": null,
+       "ua": null
+      }
+     ]
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/site/cookie/1",
+      "user": "manager",
+      "query": null,
+      "body": [],
+      "reply": {
+       "result": [
+        "uid=7; ",
+        "Browser/1",
+        ""
+       ]
+      }
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "body"
+         ],
+         "message": "Input should be a valid dictionary or object to extract fields from",
+         "error_type": "model_attributes_type"
+        }
+       ]
+      }
+     },
+     "logins": [],
+     "rss": [],
+     "sites": [
+      {
+       "id": 1,
+       "cookie": "old",
+       "ua": "old-ua"
+      },
+      {
+       "id": 2,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 3,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 4,
+       "cookie": "keep",
+       "ua": null
+      },
+      {
+       "id": 5,
+       "cookie": null,
+       "ua": null
+      }
+     ]
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/site/cookie/1",
+      "user": "manager",
+      "query": null,
+      "body": {
+       "username": "member"
+      },
+      "reply": {
+       "result": [
+        "uid=7; ",
+        "Browser/1",
+        ""
+       ]
+      }
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "body",
+          "password"
+         ],
+         "message": "Field required",
+         "error_type": "missing"
+        }
+       ]
+      }
+     },
+     "logins": [],
+     "rss": [],
+     "sites": [
+      {
+       "id": 1,
+       "cookie": "old",
+       "ua": "old-ua"
+      },
+      {
+       "id": 2,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 3,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 4,
+       "cookie": "keep",
+       "ua": null
+      },
+      {
+       "id": 5,
+       "cookie": null,
+       "ua": null
+      }
+     ]
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/site/cookie/1",
+      "user": "manager",
+      "query": null,
+      "body": {
+       "username": null,
+       "password": 1
+      },
+      "reply": {
+       "result": [
+        "uid=7; ",
+        "Browser/1",
+        ""
+       ]
+      }
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "body",
+          "username"
+         ],
+         "message": "Input should be a valid string",
+         "error_type": "string_type"
+        },
+        {
+         "location": [
+          "body",
+          "password"
+         ],
+         "message": "Input should be a valid string",
+         "error_type": "string_type"
+        }
+       ]
+      }
+     },
+     "logins": [],
+     "rss": [],
+     "sites": [
+      {
+       "id": 1,
+       "cookie": "old",
+       "ua": "old-ua"
+      },
+      {
+       "id": 2,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 3,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 4,
+       "cookie": "keep",
+       "ua": null
+      },
+      {
+       "id": 5,
+       "cookie": null,
+       "ua": null
+      }
+     ]
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/site/cookie/1",
+      "user": "manager",
+      "query": null,
+      "body": {
+       "username": "",
+       "password": "synthetic-pass"
+      },
+      "reply": {
+       "result": [
+        "uid=7; ",
+        "Browser/1",
+        ""
+       ]
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": false,
+       "message": "参数错误",
+       "data": null
+      }
+     },
+     "logins": [],
+     "rss": [],
+     "sites": [
+      {
+       "id": 1,
+       "cookie": "old",
+       "ua": "old-ua"
+      },
+      {
+       "id": 2,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 3,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 4,
+       "cookie": "keep",
+       "ua": null
+      },
+      {
+       "id": 5,
+       "cookie": null,
+       "ua": null
+      }
+     ]
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/site/cookie/1",
+      "user": "manager",
+      "query": null,
+      "body": {
+       "username": "member",
+       "password": ""
+      },
+      "reply": {
+       "result": [
+        "uid=7; ",
+        "Browser/1",
+        ""
+       ]
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": false,
+       "message": "参数错误",
+       "data": null
+      }
+     },
+     "logins": [],
+     "rss": [],
+     "sites": [
+      {
+       "id": 1,
+       "cookie": "old",
+       "ua": "old-ua"
+      },
+      {
+       "id": 2,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 3,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 4,
+       "cookie": "keep",
+       "ua": null
+      },
+      {
+       "id": 5,
+       "cookie": null,
+       "ua": null
+      }
+     ]
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/site/cookie/1",
+      "user": "manager",
+      "query": null,
+      "body": {
+       "username": "member",
+       "password": "synthetic-pass",
+       "code": "123456"
+      },
+      "reply": {
+       "result": [
+        "uid=7; ",
+        "Browser/1",
+        ""
+       ]
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": null
+      }
+     },
+     "logins": [
+      {
+       "url": "https://pt.example.org/",
+       "username": "member",
+       "password": "synthetic-pass",
+       "code": "123456",
+       "proxy": false,
+       "timeout": 20
+      }
+     ],
+     "rss": [
+      "pt.example.org"
+     ],
+     "sites": [
+      {
+       "id": 1,
+       "cookie": "uid=7;",
+       "ua": "Browser/1"
+      },
+      {
+       "id": 2,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 3,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 4,
+       "cookie": "keep",
+       "ua": null
+      },
+      {
+       "id": 5,
+       "cookie": null,
+       "ua": null
+      }
+     ]
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/site/cookie/1",
+      "user": "manager",
+      "query": null,
+      "body": {
+       "username": "member",
+       "password": "synthetic-pass",
+       "code": null
+      },
+      "reply": {
+       "result": [
+        "uid=7; ",
+        "Browser/1",
+        ""
+       ]
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": null
+      }
+     },
+     "logins": [
+      {
+       "url": "https://pt.example.org/",
+       "username": "member",
+       "password": "synthetic-pass",
+       "code": null,
+       "proxy": false,
+       "timeout": 20
+      }
+     ],
+     "rss": [
+      "pt.example.org"
+     ],
+     "sites": [
+      {
+       "id": 1,
+       "cookie": "uid=7;",
+       "ua": "Browser/1"
+      },
+      {
+       "id": 2,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 3,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 4,
+       "cookie": "keep",
+       "ua": null
+      },
+      {
+       "id": 5,
+       "cookie": null,
+       "ua": null
+      }
+     ]
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/site/cookie/1",
+      "user": "manager",
+      "query": null,
+      "body": {
+       "username": "member",
+       "password": "synthetic-pass",
+       "code": 1
+      },
+      "reply": {
+       "result": [
+        "uid=7; ",
+        "Browser/1",
+        ""
+       ]
+      }
+     },
+     "response": {
+      "status": 422,
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "body",
+          "code"
+         ],
+         "message": "Input should be a valid string",
+         "error_type": "string_type"
+        }
+       ]
+      }
+     },
+     "logins": [],
+     "rss": [],
+     "sites": [
+      {
+       "id": 1,
+       "cookie": "old",
+       "ua": "old-ua"
+      },
+      {
+       "id": 2,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 3,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 4,
+       "cookie": "keep",
+       "ua": null
+      },
+      {
+       "id": 5,
+       "cookie": null,
+       "ua": null
+      }
+     ]
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/site/cookie/1",
+      "user": "manager",
+      "query": null,
+      "body": {
+       "username": "member",
+       "password": "synthetic-pass",
+       "extra": 1
+      },
+      "reply": {
+       "result": [
+        "uid=7; ",
+        "Browser/1",
+        ""
+       ]
+      }
+     },
+     "response": {
+      "status": 200,
+      "json": {
+       "success": true,
+       "message": "",
+       "data": null
+      }
+     },
+     "logins": [
+      {
+       "url": "https://pt.example.org/",
+       "username": "member",
+       "password": "synthetic-pass",
+       "code": null,
+       "proxy": false,
+       "timeout": 20
+      }
+     ],
+     "rss": [
+      "pt.example.org"
+     ],
+     "sites": [
+      {
+       "id": 1,
+       "cookie": "uid=7;",
+       "ua": "Browser/1"
+      },
+      {
+       "id": 2,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 3,
+       "cookie": null,
+       "ua": null
+      },
+      {
+       "id": 4,
+       "cookie": "keep",
+       "ua": null
+      },
+      {
+       "id": 5,
+       "cookie": null,
+       "ua": null
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
