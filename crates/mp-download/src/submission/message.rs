@@ -9,8 +9,12 @@ use serde_json::{Map, Value};
 pub const MTYPE_DOWNLOAD: &str = "资源下载";
 /// 消息类型 `MessageType.Manual`。
 pub const MTYPE_MANUAL: &str = "手动处理";
+/// 消息类型 `MessageType.Subscribe`。
+pub const MTYPE_SUBSCRIBE: &str = "订阅";
 /// 内容类型 `ContentType.DownloadAdded`。
 pub const CTYPE_DOWNLOAD_ADDED: &str = "downloadAdded";
+/// 内容类型 `ContentType.SubscribeAdded`。
+pub const CTYPE_SUBSCRIBE_ADDED: &str = "subscribeAdded";
 
 /// 通知消息（`Message`）。只列出下载链会赋值的字段，其余在输出时取模型默认值。
 #[derive(Debug, Clone, Default, PartialEq)]

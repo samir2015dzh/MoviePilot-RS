@@ -9,15 +9,13 @@
 
 use std::sync::Arc;
 
-use axum::extract::{FromRequestParts, Path, Request, State};
+use axum::extract::{FromRequestParts, Request, State};
 use axum::http::request::Parts;
 use axum::http::{HeaderValue, Method, StatusCode, header};
 use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
 use axum::routing::MethodRouter;
-use mp_auth::lax::optional_int;
 use mp_auth::store::UserRecord;
-use serde_json::Value;
 
 use crate::AppState;
 use crate::extract::{
@@ -26,7 +24,7 @@ use crate::extract::{
 };
 use crate::proxy::client_info;
 use crate::query::{Param, Query};
-use crate::response::{ApiError, CollectionMode, ValidationIssue, int_message};
+use crate::response::{ApiError, CollectionMode, ValidationIssue};
 
 /// 鉴权依赖（`FastAPI` `Depends(...)`）。
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -92,8 +90,9 @@ pub struct RouteSpec {
     pub collection: Option<CollectionMode>,
     /// 直接挂在根路径下，不加 `API_V1_STR`（`CookieCloud` 兼容服务）。
     pub root: bool,
-    /// 与查询参数一起校验的整数路径参数：两者都无效时，问题按“路径、查询”的顺序一并返回。
-    pub path_int: Option<&'static str>,
+    /// 与查询参数一起校验的路径参数，按路径里的次序全部声明；都无效时，问题按“路径、查询”的顺序一并返回。
+    /// 为空时由处理函数自行解析。
+    pub path_params: &'static [Param],
     /// 查询参数是禁止多余字段的模型：出现未声明的参数为 422。
     pub closed_query: bool,
 }
@@ -138,7 +137,7 @@ pub fn route(
             query,
             collection: None,
             root: false,
-            path_int: None,
+            path_params: &[],
             closed_query: false,
         },
         handler,
@@ -154,10 +153,10 @@ impl Route {
         self
     }
 
-    /// 声明唯一的路径参数为整数，与查询参数一起校验。
+    /// 声明全部路径参数，与查询参数一起校验；处理函数从 [`Ctx::path`] 取值。
     #[must_use]
-    pub fn path_int(mut self, name: &'static str) -> Self {
-        self.spec.path_int = Some(name);
+    pub fn path_params(mut self, params: &'static [Param]) -> Self {
+        self.spec.path_params = params;
         self
     }
 
@@ -189,6 +188,8 @@ impl Route {
 pub struct Ctx {
     /// 查询参数。
     pub query: Query,
+    /// 路径参数；只含 [`RouteSpec::path_params`] 声明的。
+    pub path: Query,
     /// 当前用户。
     pub user: Option<UserRecord>,
 }
@@ -230,7 +231,9 @@ async fn run_guard(
             None
         }
         Guard::ResourceToken => {
-            ResourceToken::from_request_parts(parts, state).await?;
+            let ResourceToken(payload) = ResourceToken::from_request_parts(parts, state).await?;
+            // 处理函数用 `Extension<TokenPayload>` 取得已核对的身份，不必再查一次用户。
+            parts.extensions.insert(payload);
             None
         }
         Guard::ActiveUser => Some(CurrentActiveUser::from_request_parts(parts, state).await?.0),
@@ -280,35 +283,42 @@ pub async fn guard_layer(
     } else {
         query.validate(spec.query)
     };
+    let (path, mut issues) = if spec.path_params.is_empty() {
+        (Query::default(), Vec::new())
+    } else {
+        let values = path_values(&spec.full_path(state.api_prefix()), parts.uri.path());
+        Query::from_path(spec.path_params, &values)
+    };
     let query = match query {
-        Ok(query) => query,
+        Ok(query) if issues.is_empty() => query,
+        Ok(_) => return ApiError::validation(issues).into_response(),
         Err(mut error) => {
-            if let Some(name) = spec.path_int
-                && let Ok(Path(raw)) = Path::<String>::from_request_parts(&mut parts, &state).await
-                && let Err(issue) = path_int(name, &raw)
-                && let Some(issues) = error.data.as_array_mut()
-            {
-                issues.insert(0, issue.into_json());
+            if let Some(found) = error.data.as_array_mut() {
+                let invalid = issues.drain(..).map(ValidationIssue::into_json);
+                found.splice(0..0, invalid);
             }
             return error.into_response();
         }
     };
-    parts.extensions.insert(Ctx { query, user });
+    parts.extensions.insert(Ctx { query, path, user });
     next.run(Request::from_parts(parts, body)).await
 }
 
-/// 整数路径参数（pydantic 宽松整数）。
-pub(crate) fn path_int(name: &str, raw: &str) -> Result<i64, ValidationIssue> {
-    let failure = match optional_int(Some(&Value::from(raw))) {
-        Ok(Some(value)) => return Ok(value),
-        Ok(None) => "int_parsing",
-        Err(error) => error.0,
-    };
-    Err(ValidationIssue::new(
-        &["path", name],
-        int_message(failure),
-        failure,
-    ))
+/// 模板里各参数对应的路径段，百分号编码按 UTF-8 解开，无效字节换成替换字符（uvicorn 的处理）。
+fn path_values(pattern: &str, path: &str) -> Vec<String> {
+    pattern
+        .split('/')
+        .zip(path.split('/'))
+        .filter(|(name, _)| name.starts_with('{') && name.ends_with('}'))
+        .map(|(_, segment)| {
+            // 表单解码会把加号当作空格，先还原。
+            let segment = segment.replace('+', "%2B");
+            form_urlencoded::parse(format!("={segment}").replace('&', "%26").as_bytes())
+                .map(|(_, value)| value.into_owned())
+                .next()
+                .unwrap_or_default()
+        })
+        .collect()
 }
 
 /// 两个路径模板是否只有参数名不同。
@@ -426,6 +436,15 @@ mod tests {
         assert!(!same_shape("/a/{x}", "/a/b"));
         assert!(!same_shape("/a/{x}", "/a/{*x}"));
         assert!(!same_shape("/a/{x}", "/a/{x}/"));
+    }
+
+    #[test]
+    fn path_parameters_are_decoded_in_order() {
+        assert_eq!(
+            path_values("/a/{x}/b/{y}", "/a/1%2F2/b/%E4%B8%AD+%26%FF"),
+            ["1/2", "中+&\u{fffd}"]
+        );
+        assert_eq!(path_values("/a/{x}", "/a/..%2f..&b=1"), ["../..&b=1"]);
     }
 
     #[test]

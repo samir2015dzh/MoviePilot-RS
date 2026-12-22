@@ -12,6 +12,7 @@ mod search_sites;
 mod site_data;
 mod site_resources;
 mod site_rss;
+mod subscribe_check;
 mod transfer_runtime;
 
 #[cfg(test)]
@@ -378,6 +379,9 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     // 媒体服务器同步（#76）：手动任务与按服务器登记的周期任务。
     let mediaserver_job = mediaserver::MediaServerJob::new(mediaserver, Arc::clone(&auth));
     mediaserver_job.register(&scheduler, &bus);
+    // 订阅元数据检查（#79）：每 6 小时更新标题、图片与总集数，也可由接口手动启动。
+    let subscribe_check = subscribe_check::SubscribeCheckJob::new(state.clone(), Arc::clone(&auth));
+    subscribe_check.register(&scheduler);
     // 其余配置热重载（#85）：下载器、识别与媒体来源、日志、订阅的规则组引用。
     config_reload::ConfigReload {
         state: state.clone(),
@@ -395,6 +399,7 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     let search = mp_api::search::SearchRuntime::default();
     let search_stop = search.stop.clone();
     state.set_search(search);
+    let log_streams = state.subscriptions().stop;
     site_resources::schedule_first_check(resources.as_ref(), auto_update, &scheduler);
     // 本地存储：磁盘操作经 `moviepilot fsworker` 子进程执行（`FS_PROXY_ENABLED` 关闭时直接访问），
     // 配置随设置热更新读取；整理进度写入定时服务的进度存储。
@@ -417,8 +422,9 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
             browsers.begin_shutdown();
             // TMDB 关系查找最长三分钟，同样立即取消，等待中的请求得到 503。
             mapping_tasks.close();
-            // 搜索事件流可能持续几分钟，同样提前结束。
+            // 搜索事件流可能持续几分钟，订阅日志的实时流没有尽头，同样提前结束。
             search_stop.stop();
+            log_streams.stop();
         }
     })
     .await?;
@@ -427,6 +433,7 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     cookiecloud.stop();
     site_data.stop();
     mediaserver_job.stop();
+    subscribe_check.stop();
     scheduler.stop().await;
     transfer.stop().await;
     if !outbox.stop(OUTBOX_STOP_TIMEOUT).await {

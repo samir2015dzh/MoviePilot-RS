@@ -223,8 +223,10 @@ async fn identifiers_apply_to_every_recognition_consumer() {
         name(&submitter.settings().parse_options)
     };
     let cache = fixture.cache();
+    let subscription = fixture.state.chain_media(fixture.chain.clone());
     let old_chain = fixture.chain.current();
     assert_eq!(submit().await, "Foo Show");
+    assert_eq!(name(&subscription.parse_options()), "Foo Show");
 
     save(&fixture.auth, "CustomIdentifiers", &json!(["Foo => Bar"])).await;
     // 与识别无关的键不重建。
@@ -238,6 +240,7 @@ async fn identifiers_apply_to_every_recognition_consumer() {
         "Bar Show"
     );
     assert_eq!(submit().await, "Bar Show");
+    assert_eq!(name(&subscription.parse_options()), "Bar Show");
     // 已经取走的旧链不受影响。
     assert_eq!(name(old_chain.parse_options()), "Foo Show");
     assert!(Arc::ptr_eq(&cache, &fixture.cache()), "识别缓存应沿用");

@@ -130,6 +130,23 @@ fn operation(spec: &RouteSpec) -> &'static Value {
     &openapi()["paths"][full_path(spec)][spec.method.as_str().to_lowercase()]
 }
 
+/// 声明查询参数的操作。不在 `OpenAPI` 中的兼容入口（`include_in_schema=False`）没有参数记录，取同一端点函数的公开
+/// 操作：参数由函数签名决定，两者相同。
+fn documented_operation(spec: &RouteSpec, entry: &Value) -> &'static Value {
+    let shared = routes_json()["routes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|r| r["endpoint"] == entry["endpoint"] && r["in_openapi"] == true);
+    match shared {
+        Some(shared) if entry["in_openapi"] == false => {
+            let method = shared["method"].as_str().unwrap().to_lowercase();
+            &openapi()["paths"][shared["path"].as_str().unwrap()][method]
+        }
+        _ => operation(spec),
+    }
+}
+
 // ---------------------------------------------------------------------------
 // (a) 路由契约
 // ---------------------------------------------------------------------------
@@ -151,6 +168,47 @@ fn enum_members(schema: &Value, members: &[&str]) -> bool {
             &openapi()["components"]["schemas"][name]
         });
     component["enum"] == json!(members) || component["examples"] == json!(members)
+}
+
+/// 参数类型与 openapi 里的约束是否一致。
+fn kind_matches(kind: Kind, schema: &Value) -> bool {
+    match kind {
+        Kind::Int { ge, le } => {
+            schema["type"] == "integer"
+                && schema["minimum"].as_i64() == ge
+                && schema["maximum"].as_i64() == le
+        }
+        Kind::Bool => schema["type"] == "boolean",
+        Kind::Str => {
+            schema["type"] == "string"
+                && schema.get("const").is_none()
+                && schema.get("maxLength").is_none()
+        }
+        Kind::BoundedStr { max_length } => {
+            schema["type"] == "string"
+                && schema["maxLength"].as_u64() == u64::try_from(max_length).ok()
+        }
+        Kind::StrList => schema["type"] == "array" && schema["items"]["type"] == "string",
+        Kind::Literal(allowed) => {
+            allowed.len() == 1 && schema["const"] == allowed[0] || schema["enum"] == json!(allowed)
+        }
+        Kind::Enum { members, .. } | Kind::CheckedEnum { members, .. } => {
+            enum_members(schema, members)
+        }
+        Kind::EnumList { members, .. } => {
+            schema["type"] == "array" && enum_members(&schema["items"], members)
+        }
+        Kind::Trimmed { max_length, .. } => {
+            schema["type"] == "string"
+                && schema["minLength"] == 1
+                && schema["maxLength"].as_u64() == u64::try_from(max_length).ok()
+        }
+        Kind::PositiveInt => {
+            schema["type"] == "integer" && schema["exclusiveMinimum"].as_i64() == Some(0)
+        }
+        Kind::Matched(pattern) => schema["type"] == "string" && schema["pattern"] == pattern.source,
+        Kind::DateTime => schema["type"] == "string" && schema["format"] == "date-time",
+    }
 }
 
 #[test]
@@ -204,16 +262,40 @@ fn registered_routes_match_python_contract() {
         // 响应类型：JSON、SSE（消息流、搜索进度）、二进制（存储文件下载、图片）与纯文本（CookieCloud 服务说明）。
         let kind = entry["response"]["kind"].as_str().unwrap();
         let expected = match spec.path {
-            "/system/message" | "/search/title/stream" | "/search/media/{media_id}/stream" => "sse",
-            "/storage/download" | "/storage/image" => "binary",
+            // 契约按声明的媒体类型归类；订阅日志在 `length=-1` 时是纯文本。
+            "/system/message"
+            | "/search/title/stream"
+            | "/search/media/{media_id}/stream"
+            | "/subscribe/{subscription_id}/logs" => "sse",
+            "/storage/download"
+            | "/storage/image"
+            | "/subscribe/{subscription_id}/logs/download" => "binary",
             "/cookiecloud/" => "text",
             _ => "json",
         };
         if kind != expected {
             problems.push(format!("{id}: 响应类型 {kind}"));
         }
+        // 声明了路径参数的，必须全部声明且约束一致。
+        let path_parameters: Vec<&Value> = operation(spec)["parameters"]
+            .as_array()
+            .map(|p| p.iter().filter(|p| p["in"] == "path").collect())
+            .unwrap_or_default();
+        if !spec.path_params.is_empty() {
+            let same = path_parameters.len() == spec.path_params.len()
+                && spec
+                    .path_params
+                    .iter()
+                    .zip(&path_parameters)
+                    .all(|(param, python)| {
+                        python["name"] == param.name && kind_matches(param.kind, &python["schema"])
+                    });
+            if !same {
+                problems.push(format!("{id}: 路径参数 {path_parameters:?}"));
+            }
+        }
         // 查询参数：名称、顺序、必填、类型与范围。
-        let parameters: Vec<&Value> = operation(spec)["parameters"]
+        let parameters: Vec<&Value> = documented_operation(spec, entry)["parameters"]
             .as_array()
             .map(|p| p.iter().filter(|p| p["in"] == "query").collect())
             .unwrap_or_default();
@@ -234,39 +316,7 @@ fn registered_routes_match_python_contract() {
                 problems.push(format!("{id}: 参数 {} 必填性不一致", param.name));
             }
             let schema = non_null_schema(&python["schema"]);
-            let ok = match param.kind {
-                Kind::Int { ge, le } => {
-                    schema["type"] == "integer"
-                        && schema["minimum"].as_i64() == ge
-                        && schema["maximum"].as_i64() == le
-                }
-                Kind::Bool => schema["type"] == "boolean",
-                Kind::Str => {
-                    schema["type"] == "string"
-                        && schema.get("const").is_none()
-                        && schema.get("maxLength").is_none()
-                }
-                Kind::BoundedStr { max_length } => {
-                    schema["type"] == "string"
-                        && schema["maxLength"].as_u64() == u64::try_from(max_length).ok()
-                }
-                Kind::StrList => schema["type"] == "array" && schema["items"]["type"] == "string",
-                Kind::Literal(allowed) => {
-                    allowed.len() == 1 && schema["const"] == allowed[0]
-                        || schema["enum"] == json!(allowed)
-                }
-                Kind::Enum { members, .. } | Kind::CheckedEnum { members, .. } => {
-                    enum_members(schema, members)
-                }
-                Kind::EnumList { members, .. } => {
-                    schema["type"] == "array" && enum_members(&schema["items"], members)
-                }
-                Kind::Trimmed { max_length, .. } => {
-                    schema["type"] == "string"
-                        && schema["minLength"] == 1
-                        && schema["maxLength"].as_u64() == u64::try_from(max_length).ok()
-                }
-            };
+            let ok = kind_matches(param.kind, schema);
             if !ok {
                 problems.push(format!(
                     "{id}: 参数 {} 类型 {:?} 与 {schema}",
@@ -656,6 +706,8 @@ fn sample_path(spec: &RouteSpec) -> String {
         .replace("{tmdbid}", "100")
         .replace("{episode_group}", "group")
         .replace("{batch_id}", "batch-1")
+        .replace("{subscription_id}", "2")
+        .replace("{event_id}", "event-1")
         .replace("{mtype}", "%E7%94%B5%E8%A7%86%E5%89%A7")
         .replace("{domain}", "example.org")
         .replace("{torrent_hash}", "0123456789abcdef0123456789abcdef")
@@ -800,8 +852,11 @@ async fn responses_match_openapi_and_guards_hold() {
     }
     // 普通用户只能看到全部任务都属于自己订阅的批次；放一个 alice 的批次，两种用户都有非空结果。
     for statement in [
-        "INSERT INTO subscribe (name, type, media_source, media_id, season, username, state) \
-         VALUES ('示例剧二', '电视剧', 'themoviedb', '101', 1, 'alice', 'R')",
+        "INSERT INTO subscribe (name, type, media_source, media_id, season, username, state, \
+         activity_key) VALUES ('示例剧二', '电视剧', 'themoviedb', '101', 1, 'alice', 'R', 'key-2')",
+        "INSERT INTO subscribeactivity (activity_key, event_id, kind, source, status, started_at, \
+         finished_at, counts, details, tracking) VALUES ('key-2', 'event-1', 'search', 'manual', \
+         'empty', '2026-01-01T00:00:00.000+00:00', NULL, '{\"sites\": 1}', '{\"reason\": \"无\"}', '{}')",
         "INSERT INTO subscriptionsearchbatch (batch_id, source, state, priority, total_count, \
          finished_count, failed_count, cancelled_count, skipped_count, cancel_requested, created_at, \
          updated_at) VALUES ('batch-1', 'manual', 'running', 100, 1, 0, 0, 0, 0, 0, \
@@ -816,14 +871,10 @@ async fn responses_match_openapi_and_guards_hold() {
     let mut problems = Vec::new();
     for spec in mp_api::routes::specs() {
         // `GET /site/reset` 是清空站点的兼容入口（有副作用），由 `site_resource_http.rs` 的契约回放覆盖；
-        // 两个搜索事件流用资源令牌，由 `search_http.rs` 覆盖；
+        // 事件流与订阅日志用资源令牌，由 `search_http.rs` 与 `subscribe_activity_http.rs` 覆盖；
         // `GET /site/cookiecloud` 与 `/cookiecloud/` 的响应不走信封或会启动任务，由 `cookiecloud_http.rs` 覆盖。
         if spec.method != Method::GET
-            || spec.path == "/system/message"
-            || matches!(
-                spec.path,
-                "/search/title/stream" | "/search/media/{media_id}/stream"
-            )
+            || spec.guard == Guard::ResourceToken
             || spec.path == "/site/reset"
             || spec.path == "/site/cookiecloud"
             || spec.root

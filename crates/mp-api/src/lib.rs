@@ -67,10 +67,12 @@
 //! | `/torrent/cache*` 5 个接口 | 超管 | 种子缓存的查看、删除、清理、刷新与重新识别（#69，见 [`routes::torrent`]），经 [`AppState::torrents_chain`] 的 `mp-rss` |
 //! | `/cookiecloud/` 5 个操作（不带 `{API_V1_STR}` 前缀） | 本地服务已启用 | 浏览器扩展用的 `CookieCloud` 兼容服务（#66，见 [`routes::servcookie`]），响应不包装 |
 //! | `/subscribe/` 下 13 个接口 | 用户 / API 令牌（`/subscribe/list`） | 订阅与订阅历史的查询、修改、状态、重置与删除（#72，见 [`routes::subscribe`]），经 `mp-subscribe` |
+//! | `POST /subscribe/`、`POST /subscribe/seerr`、`GET\|POST /subscribe/check` | 用户 / `Authorization` 等于 `API_TOKEN` / 超级用户 | 新增订阅、Seerr 通知与元数据检查（#79，见 [`routes::subscribe_create`]），经 `mp-subscribe` |
 //! | `/subscribe/execution/batches*` 3 个接口 | 用户 | 订阅搜索批次的进度与取消（#75，见 [`routes::subscribe_execution`]），经 `mp-subscribe-queue` |
 //! | `POST /system/env`、`/system/setting/{key}`、`/system/settings`，`GET`、`POST /system/identifiers` | 超管 | 保存部署设置、系统配置与识别词（#85，见 [`config_write`]） |
 //! | `GET /rule/builtin` | 用户 | 内置过滤规则 |
 //! | `POST /rule/custom`、`/rule/groups`，`PUT`、`DELETE /rule/custom/{rule_id}`、`/rule/groups/{name:path}`，`PUT /rule/{custom,groups}/reorder` | 超管 | 过滤规则与规则组的新增、修改、改名、删除与排序（#85，见 [`rules_write`]） |
+//! | `/subscribe/{subscription_id}/{activity,logs}*` 4 个接口 | 用户 / 资源令牌（日志） | 单个订阅的业务活动与执行日志（#78，见 [`routes::subscribe_activity`]） |
 //! | 插件 | 见 [`routes::placeholder`] | 子系统未移植，返回“未配置”时的空结果 |
 //!
 //! 写接口有 `/storage` 下的存储实例、存储管理与文件管理（#41）、分类策略的发布与回滚（#43）和 `/history` 的删除、
@@ -152,6 +154,7 @@ pub mod media;
 pub mod media_schema;
 pub mod mediaserver;
 pub mod proxy;
+mod pydatetime;
 pub mod query;
 pub mod recognize;
 pub mod registry;
@@ -162,11 +165,13 @@ pub mod search;
 mod search_stream;
 mod site_notifier;
 pub mod store;
+mod subscription_logs;
 pub mod subscriptions;
 pub mod sysinfo;
 mod torrent_secrets;
 mod torrents;
 pub mod transfer_flow;
+mod zip;
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock, PoisonError, RwLock};

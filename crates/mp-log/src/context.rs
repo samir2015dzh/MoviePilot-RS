@@ -209,19 +209,27 @@ impl Visit for SpanContext {
     }
 }
 
-/// 当前 span 链上最近的关联 ID（HTTP 客户端用它填 `X-Request-ID`）。
-/// 未安装本 crate 的日志层或不在任何带 `correlation_id` 的 span 内时为 `None`。
-#[must_use]
-pub fn current_correlation_id() -> Option<String> {
+/// 在当前 span 链上由内到外查找第一个有值的上下文字段。
+fn find_context<T>(pick: impl Fn(&SpanContext) -> Option<T>) -> Option<T> {
     let span = tracing::Span::current();
     let id = span.id()?;
     tracing::dispatcher::get_default(|dispatch| {
         let registry = dispatch.downcast_ref::<Registry>()?;
         let span = registry.span(&id)?;
-        span.scope().find_map(|s| {
-            s.extensions()
-                .get::<SpanContext>()
-                .and_then(|c| c.correlation_id.clone())
-        })
+        span.scope()
+            .find_map(|s| s.extensions().get::<SpanContext>().and_then(&pick))
     })
+}
+
+/// 当前 span 链上最近的关联 ID（HTTP 客户端用它填 `X-Request-ID`）。
+/// 未安装本 crate 的日志层或不在任何带 `correlation_id` 的 span 内时为 `None`。
+#[must_use]
+pub fn current_correlation_id() -> Option<String> {
+    find_context(|context| context.correlation_id.clone())
+}
+
+/// 当前所在的资源日志作用域；没有时为 `None`（条件同 [`current_correlation_id`]）。
+#[must_use]
+pub fn current_log_scope() -> Option<Arc<LogScope>> {
+    find_context(|context| context.scope.clone())
 }

@@ -376,7 +376,7 @@ pub struct SiteActivity {
     pub attempted: Option<bool>,
 }
 
-/// 订阅活动记录（工单 #78 实现）。
+/// 订阅活动记录，由 `mp-subscribe-queue` 的 `RoundActivity` 实现。
 pub trait SearchActivity: Send + Sync {
     /// 本轮实际计划过的站点。
     fn plan_sites(&self, site_ids: &[i64]);

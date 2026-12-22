@@ -133,7 +133,7 @@ pub fn routes() -> Vec<Route> {
             get(groups),
         )
         .collection(CollectionMode::Optional)
-        .path_int("tmdbid"),
+        .path_params(const { &[Param::int("tmdbid")] }),
         route(Method::GET, "/media/seasons", TOKEN, SEASONS, get(seasons))
             .collection(CollectionMode::Optional),
     ]
@@ -373,13 +373,8 @@ fn module_seasons(method: &str, seasons: Result<Vec<Value>, String>) -> Vec<Valu
 }
 
 /// `GET /media/groups/{tmdbid}`：电视剧详情里的剧集组。
-async fn groups(
-    State(state): State<AppState>,
-    Path(tmdbid): Path<String>,
-    ctx: Ctx,
-) -> Result<Response, ApiError> {
-    let tmdbid = crate::registry::path_int("tmdbid", &tmdbid)
-        .map_err(|issue| ApiError::validation(vec![issue]))?;
+async fn groups(State(state): State<AppState>, ctx: Ctx) -> Result<Response, ApiError> {
+    let tmdbid = ctx.path.int("tmdbid").unwrap_or_default();
     if tmdbid == 0 {
         return Ok(collection(&ctx, Vec::new()));
     }
