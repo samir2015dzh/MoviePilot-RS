@@ -27,7 +27,8 @@ use crate::query::{PAGINATION, Param, Query};
 use crate::registry::{Ctx, Guard, Route, route};
 use crate::response::{self, ApiError, CollectionMode};
 use crate::routes::transfer::{MEDIA_SOURCES, media_source};
-use crate::{search_stream, torrent_cookie};
+use crate::search_stream;
+use crate::torrent_secrets::Sealer;
 
 const INVALID_IDENTITY: &str = "媒体ID格式无效";
 const NO_RESULTS: &str = "未搜索到任何资源";
@@ -185,14 +186,14 @@ fn media_query(query: &Query, media_id: &str) -> Result<Option<MediaQuery>, ApiE
     }))
 }
 
-/// 资源列表：按响应模型裁剪字段，不带站点 Cookie。
-fn models(results: &[Value]) -> Vec<Value> {
+/// 资源列表：按响应模型裁剪字段，去掉站点凭据。
+fn models(sealer: &Sealer, results: &[Value]) -> Vec<Value> {
     results
         .iter()
         .filter_map(Value::as_object)
         .map(|context| {
             let mut model = context_model(context);
-            torrent_cookie::hide_in_context(&mut model);
+            sealer.hide(&mut model);
             Value::Object(model)
         })
         .collect()
@@ -210,7 +211,7 @@ async fn last(State(state): State<AppState>, ctx: Ctx) -> Result<Response, ApiEr
     Ok(response::collection(
         &ctx.query,
         CollectionMode::Optional,
-        models(&results),
+        models(&Sealer::new(&service)?, &results),
         None,
     ))
 }
@@ -231,7 +232,7 @@ async fn last_context(
         .unwrap_or_default();
     let field = |name: &str| context.get(name).cloned().unwrap_or_default();
     let results = match context.get("results") {
-        Some(Value::Array(results)) => models(results),
+        Some(Value::Array(results)) => models(&Sealer::new(&service)?, results),
         _ => Vec::new(),
     };
     let params = match field("params") {
@@ -245,11 +246,11 @@ async fn last_context(
     })))
 }
 
-fn results(query: &Query, mode: CollectionMode, results: &[Value]) -> Response {
+fn results(sealer: &Sealer, query: &Query, mode: CollectionMode, results: &[Value]) -> Response {
     if results.is_empty() {
         response::fail(NO_RESULTS)
     } else {
-        response::collection(query, mode, models(results), None)
+        response::collection(query, mode, models(sealer, results), None)
     }
 }
 
@@ -267,7 +268,12 @@ async fn title(
         .search_title(&query, user.sub)
         .await
         .map_err(|e| ApiError::internal(&e))?;
-    Ok(results(&ctx.query, TITLE_MODE, &found))
+    Ok(results(
+        &Sealer::new(&service)?,
+        &ctx.query,
+        TITLE_MODE,
+        &found,
+    ))
 }
 
 /// `GET /search/media/{media_id}`。
@@ -287,7 +293,12 @@ async fn media(
         .search_media(&query, user.sub)
         .await
         .map_err(|e| ApiError::internal(&e))?;
-    Ok(results(&ctx.query, CollectionMode::Optional, &found))
+    Ok(results(
+        &Sealer::new(&service)?,
+        &ctx.query,
+        CollectionMode::Optional,
+        &found,
+    ))
 }
 
 /// 手动分页请求；没有开启时为 `None`。
@@ -318,6 +329,7 @@ async fn title_stream(
     Ok(search_stream::respond(
         uri.path(),
         timing,
+        Sealer::new(&service)?,
         |events| async move {
             let mut publish = move |event| {
                 let _ = events.send(event);
@@ -350,6 +362,7 @@ async fn media_stream(
     Ok(search_stream::respond(
         uri.path(),
         timing,
+        Sealer::new(&service)?,
         |events| async move {
             let mut publish = move |event| {
                 let _ = events.send(event);

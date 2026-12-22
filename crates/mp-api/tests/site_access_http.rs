@@ -297,7 +297,7 @@ fn mask(value: &mut Value) {
     }
 }
 
-/// 契约中的站点 Cookie 置空：Rust 版不把它发给前端（与 Python 的有意差异，见 `torrent_cookie`）。返回置空的个数。
+/// 契约中的站点 Cookie 置空：Rust 版不把它发给前端（与 Python 的有意差异，见 `torrent_secrets`）。返回置空的个数。
 fn hide_cookies(value: &mut Value) -> usize {
     match value {
         Value::Object(map) => {
