@@ -9,6 +9,7 @@
 mod database;
 
 use std::collections::{BTreeMap, HashMap};
+use std::path::PathBuf;
 use std::sync::{Arc, RwLock};
 
 use axum::Router;
@@ -53,20 +54,37 @@ fn list(value: &Value) -> &[Value] {
     value.as_array().map_or(&[], Vec::as_slice)
 }
 
+/// 本测试自己的目录，用完删除。
+struct TempDir(PathBuf);
+
+impl TempDir {
+    fn new(label: &str) -> Self {
+        Self(std::env::temp_dir().join(format!("mp-api-{label}-{}", std::process::id())))
+    }
+}
+
+impl Drop for TempDir {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
 struct Harness {
     app: Router,
     service: Arc<AuthService>,
     pool: PgPool,
     _db: TestDb,
+    _temp: TempDir,
 }
 
 impl Harness {
     async fn new(label: &str) -> Self {
+        let temp = TempDir::new(label);
         let db = TestDb::create(label).await;
         let pool = db.pool().await;
         mp_db::prepare_database(&pool).await.unwrap();
         let env = Environment::new([
-            ("CONFIG_DIR".to_owned(), "/config".to_owned()),
+            ("CONFIG_DIR".to_owned(), temp.0.display().to_string()),
             ("MOVIEPILOT_SECRETS_DIR".to_owned(), "false".to_owned()),
         ]);
         let settings = Settings::load_with(env, Vec::new()).unwrap();
@@ -81,6 +99,7 @@ impl Harness {
             service,
             pool,
             _db: db,
+            _temp: temp,
         }
     }
 

@@ -1,6 +1,7 @@
 //! 端到端测试共用的装配：完整路由器、真实数据库、契约里的账号与密钥。
 
 use std::fmt::Write as _;
+use std::path::PathBuf;
 use std::sync::{Arc, Mutex, OnceLock, RwLock};
 
 use axum::Router;
@@ -80,22 +81,39 @@ pub struct Reply {
     pub body: Value,
 }
 
+/// 本测试自己的目录，用完删除。
+struct TempDir(PathBuf);
+
+impl TempDir {
+    fn new(label: &str) -> Self {
+        Self(std::env::temp_dir().join(format!("mp-api-{label}-{}", std::process::id())))
+    }
+}
+
+impl Drop for TempDir {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
 pub struct Harness {
     app: Router,
     pub state: AppState,
     pub service: Arc<AuthService>,
     pub pool: PgPool,
     _db: TestDb,
+    _temp: TempDir,
 }
 
 impl Harness {
     pub async fn new(label: &str, settings: &[(&str, PyValue)]) -> Self {
         logs();
+        let temp = TempDir::new(label);
         let db = TestDb::create(label).await;
         let pool = db.pool().await;
         mp_db::prepare_database(&pool).await.unwrap();
         let env = Environment::new([
-            ("CONFIG_DIR".to_owned(), "/config".to_owned()),
+            ("CONFIG_DIR".to_owned(), temp.0.display().to_string()),
             ("MOVIEPILOT_SECRETS_DIR".to_owned(), "false".to_owned()),
         ]);
         let mut values = vec![
@@ -118,6 +136,7 @@ impl Harness {
             service,
             pool,
             _db: db,
+            _temp: temp,
         };
         harness.seed().await;
         harness
