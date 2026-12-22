@@ -22,6 +22,16 @@ pub enum ChannelKind {
 }
 
 impl ChannelKind {
+    /// 渠道配置的 `type`。
+    #[must_use]
+    pub fn as_type(self) -> &'static str {
+        match self {
+            Self::Telegram => "telegram",
+            Self::Wechat => "wechat",
+            Self::WechatClawBot => "wechatclawbot",
+        }
+    }
+
     /// 按渠道配置的 `type` 识别。
     #[must_use]
     pub fn from_type(kind: &str) -> Option<Self> {
@@ -44,7 +54,8 @@ impl ChannelKind {
     }
 
     /// 模块类名与显示名称，用于错误提示。
-    pub(crate) fn module(self) -> (&'static str, &'static str) {
+    #[must_use]
+    pub fn module(self) -> (&'static str, &'static str) {
         match self {
             Self::Telegram => ("TelegramModule", "Telegram"),
             Self::Wechat => ("WechatModule", "企业微信"),

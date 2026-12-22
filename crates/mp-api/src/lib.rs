@@ -51,6 +51,9 @@
 //! | `GET /media/source` | 令牌 | 内置媒体来源（按模块开关过滤） |
 //! | `/media/search`、`/media/{media_id}`、`/media/seasons`、`/media/groups/{tmdbid}`、`/media/group/seasons/{episode_group}` | 令牌 | 媒体、合集与人物搜索，媒体详情，季与剧集组（#77，见 [`routes::media`]），经 [`AppState::media_catalog`] |
 //! | `GET /media/mapping`、`POST /media/mapping/match`、`POST /media/status` | 用户 | TMDB 共享关系的查询与按需查找、批量入库与订阅状态（#77），共享关系经 [`AppState::media_mapping`] |
+//! | `GET /media/recognize`、`/media/recognize2`、`/media/recognize_file`、`/media/recognize_file2` | 令牌 / API 令牌（`*2`） | 按标题或文件路径识别（#90，见 [`routes::media_recognize`]），只解析路径文本，不访问磁盘 |
+//! | `POST /media/scrape/{storage}` | 管理 | 手动刮削（#90）：超级管理员之外只能刮削已配置的目录，停机经 [`AppState::scrape_control`] 中断 |
+//! | `GET /system/ruletest` | 令牌 | 用标题试跑过滤规则组（#90，见 [`routes::rule_test`]） |
 //! | `GET /media/category`、`/media/category/config`、`/media/classification/*` | 见下文 | 二级分类（#43） |
 //! | `GET /storage/catalog`、`/storage/options`、`/storage/directories` | 用户 / 用户 / 管理 | 存储类型目录、实例选项与目录配置 |
 //! | `POST /storage/instances`、`/storage/manage` | 超管 | 原子保存实例名称与顺序；本地存储的保存/重置配置、整理方式与容量 |
@@ -79,6 +82,11 @@
 //! | `GET /system/img/{proxy}`、`/system/cache/image`、`/system/notification-image` | 资源令牌 / 资源令牌 / 签名地址 | 图片代理、图片缓存与通知图片（#91，见 [`routes::image`]），经 [`AppState::images`] 的 `mp-image` |
 //! | `GET`、`POST /message/`；`POST /message/web`；`GET /message/commands`、`POST /message/commands/run` | 接口令牌；用户；超管 | 渠道消息的接收、网页消息与命令（#88，见 [`routes::message`]），经 [`AppState::interaction`] 的 `mp-interaction` |
 //! | `GET`、`POST /webhook/` | 接口令牌 | Emby 回调，发布 `WebhookMessage` 事件（#88，见 [`routes::webhook`]） |
+//! | `GET`、`POST /system/database/backups`，`POST /system/database/backups/{name}/verify`，`DELETE /system/database/backups/{name}` | 超管 | 数据库备份的列出、创建、校验与删除（#94，见 [`routes::database`]），经 [`AppState::database`] 的 `mp-maintenance` |
+//! | `GET /dashboard/processes`、`/dashboard/network[2]` | 超管 / API 令牌（`*2`） | 进程列表与网络流量（#92，见 [`procfs`]） |
+//! | `GET /system/logging`、`/system/logging/download/{name}`、`/system/logs/read` | 超管的资源令牌 / 超管（末尾查询） | 日志的实时流、全文、归档与末尾查询（#92，见 [`routes::operations`]） |
+//! | `GET /system/progress/{process_type}` | 资源令牌 | 处理进度的实时流（#92） |
+//! | `GET /system/restart`、`/system/moduletest/{moduleid}` | 超管 / 令牌 | 请求重启与模块连接测试（#92），可替换依赖见 [`operations`] |
 //! | `GET /message/{history,web}`，`GET`、`DELETE /message/notification` | 令牌 / 超管（清理） | 消息历史与通知中心（#87，见 [`routes::message`]），经 `mp-message` |
 //! | `POST /notification/{config,manage}` | 超管 | 保存通知渠道与渠道管理动作（#87，见 [`routes::message`]） |
 //! | `POST`、`PUT /user/`，`PUT /user/current`，`POST /user/avatar/{user_id}`、`/user/config/{key}`，`DELETE /user/{id,name}/*` | 超管 / 用户（本人资料、头像与个人配置） | 用户管理与自助资料（#86，见 [`routes::user`]），经 `mp-auth` |
@@ -148,6 +156,11 @@
 //! 见 [`routes::image`] 与 [`image`]。地址检查、固定连接地址、大小上限与缓存的差异见 `mp-image`；接口层的差异是括号不
 //! 配对的地址（如 `https://[`）按不允许访问处理，返回 200 与空正文（Python 为 500）。
 //!
+//! # 仪表盘、日志与运行控制（#92）
+//!
+//! 见 [`routes::operations`]、[`procfs`] 与 [`operations`]。重启控制、外部探测、`procfs` 位置与连接名额由
+//! [`AppState::set_operations`] 注入，未注入时不支持重启；时钟与停止标志同订阅日志，取自 [`subscriptions`]。
+//!
 //! # 资源搜索（#74）
 //!
 //! 见 [`routes::search`] 与 [`search`]。站点请求经 [`AppState::site_access`]，识别经已注入的识别链；
@@ -168,10 +181,15 @@ pub mod extract;
 pub mod image;
 pub mod interaction;
 pub mod json;
+mod live;
+pub mod maintenance;
 pub mod media;
 pub mod media_schema;
 pub mod mediaserver;
 pub mod messaging;
+mod module_test;
+pub mod operations;
+pub mod procfs;
 pub mod proxy;
 mod pydatetime;
 pub mod query;
@@ -298,6 +316,8 @@ pub struct AppState {
         Arc<tokio::sync::RwLock<Option<Arc<mp_download::submission::DownloadSubmitter>>>>,
     mediaserver: Arc<tokio::sync::OnceCell<mp_library::MediaServerRuntime>>,
     images: Arc<OnceLock<Arc<mp_image::ImageProxy>>>,
+    /// 数据库备份与数据清理（#94）
+    database: Arc<OnceLock<Arc<maintenance::DatabaseMaintenance>>>,
     event_bus: Arc<OnceLock<mp_runtime::event::EventBus>>,
     site_catalog: Arc<OnceLock<Arc<dyn mp_site::SiteIndexerCatalog>>>,
     site_events: Arc<OnceLock<SiteEventSink>>,
@@ -320,12 +340,16 @@ pub struct AppState {
     media_mapping: PortSlot<dyn mp_recognize::MediaMappingPort>,
     /// TMDB 关系的按需查找
     media_mapping_lookup: PortSlot<mp_recognize::mapping::lookup::MediaMappingLookup>,
+    /// 刮削的目录占用与停机状态
+    scrape_control: mp_scrape::ScrapeControl,
     /// 资源搜索的可替换依赖与跨请求状态
     search: Arc<OnceLock<search::SearchRuntime>>,
     /// 消息服务与各业务的通知端口（#87）
     messenger: Arc<OnceLock<messaging::Messenger>>,
     /// 渠道消息的接收、对话与命令（#88）
     interaction: Arc<OnceLock<interaction::Interaction>>,
+    /// 仪表盘、日志与运行控制的可替换依赖（#92）
+    operations: Arc<OnceLock<operations::OperationsRuntime>>,
     /// 渠道授权服务；关联码的限次状态保存在里面，整个进程共用一个
     channel_authorization: Arc<OnceLock<Arc<mp_authorization::ChannelAuthorization>>>,
     api_prefix: Arc<str>,
@@ -352,6 +376,7 @@ impl AppState {
             download_submitter: Arc::default(),
             mediaserver: Arc::new(tokio::sync::OnceCell::new()),
             images: Arc::new(OnceLock::new()),
+            database: Arc::new(OnceLock::new()),
             event_bus: Arc::new(OnceLock::new()),
             site_catalog: Arc::new(OnceLock::new()),
             site_events: Arc::new(OnceLock::new()),
@@ -366,9 +391,11 @@ impl AppState {
             media_catalog: PortSlot::empty(),
             media_mapping: PortSlot::empty(),
             media_mapping_lookup: PortSlot::empty(),
+            scrape_control: mp_scrape::ScrapeControl::default(),
             search: Arc::new(OnceLock::new()),
             messenger: Arc::default(),
             interaction: Arc::default(),
+            operations: Arc::default(),
             channel_authorization: Arc::new(OnceLock::new()),
             api_prefix: Arc::from(api_prefix.trim_end_matches('/')),
             proxies: Arc::new(proxy::TrustedHosts::from_env()),
@@ -486,6 +513,12 @@ impl AppState {
                 ))
             })
             .clone()
+    }
+
+    /// 全部刮削共用的目录占用与停机状态；停机时调用 [`mp_scrape::ScrapeControl::stop`]。
+    #[must_use]
+    pub fn scrape_control(&self) -> &mp_scrape::ScrapeControl {
+        &self.scrape_control
     }
 
     /// 注入分类运行时（只生效一次）；正式服务注入启动时组合、带跨来源补充的实例。
@@ -766,6 +799,15 @@ impl AppState {
         Arc::clone(images)
     }
 
+    /// 数据库备份与数据清理服务，接口、定时任务与自检（#93）共用一个；尚未创建时按当前配置创建。启动时就要调用
+    /// 一次，连接参数才与应用自己的连接一致。
+    pub fn database(&self, service: &AuthService) -> Arc<maintenance::DatabaseMaintenance> {
+        let database = self
+            .database
+            .get_or_init(|| Arc::new(maintenance::DatabaseMaintenance::new(service)));
+        Arc::clone(database)
+    }
+
     /// 媒体存在性来源（媒体服务器、条目缓存与本地媒体库），缺集计算与存在性接口共用；目录、命名与分类配置取
     /// 当前值，每次查询新建一份。
     pub async fn existence(
@@ -800,6 +842,19 @@ impl AppState {
         let submitter = Arc::new(download_submit::compose(self, service, options).await?);
         *slot = Some(Arc::clone(&submitter));
         Ok(submitter)
+    }
+
+    /// 注入仪表盘、日志与运行控制的依赖（只生效一次）；正式服务注入重启控制。
+    pub fn set_operations(&self, runtime: operations::OperationsRuntime) {
+        let _ = self.operations.set(runtime);
+    }
+
+    /// 仪表盘、日志与运行控制的依赖；未注入时不支持重启，其余取默认值。
+    #[must_use]
+    pub fn operations(&self) -> operations::OperationsRuntime {
+        self.operations
+            .get_or_init(operations::OperationsRuntime::default)
+            .clone()
     }
 
     /// `API_V1_STR`（去掉末尾斜杠）。

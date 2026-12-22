@@ -6,7 +6,7 @@
   },
   "summary": {
     "total": 354,
-    "implemented": 257,
+    "implemented": 276,
     "by_prefix": {
       "/api/v1/auth": [
         2,
@@ -17,7 +17,7 @@
         4
       ],
       "/api/v1/dashboard": [
-        16,
+        19,
         19
       ],
       "/api/v1/douban": [
@@ -45,7 +45,7 @@
         11
       ],
       "/api/v1/media": [
-        19,
+        24,
         24
       ],
       "/api/v1/mediaserver": [
@@ -93,7 +93,7 @@
         31
       ],
       "/api/v1/system": [
-        27,
+        38,
         43
       ],
       "/api/v1/tmdb": [
@@ -162,6 +162,7 @@
     "DELETE /api/v1/subscribe/history/{history_id}",
     "DELETE /api/v1/subscribe/media/{media_id}",
     "DELETE /api/v1/subscribe/{subscribe_id}",
+    "DELETE /api/v1/system/database/backups/{name}",
     "DELETE /api/v1/torrent/cache",
     "DELETE /api/v1/torrent/cache/{domain}/{torrent_hash}",
     "DELETE /api/v1/transfer/queue",
@@ -175,6 +176,9 @@
     "GET /api/v1/dashboard/downloader2",
     "GET /api/v1/dashboard/memory",
     "GET /api/v1/dashboard/memory2",
+    "GET /api/v1/dashboard/network",
+    "GET /api/v1/dashboard/network2",
+    "GET /api/v1/dashboard/processes",
     "GET /api/v1/dashboard/schedule",
     "GET /api/v1/dashboard/schedule/{job_id}/progress",
     "GET /api/v1/dashboard/schedule2",
@@ -203,6 +207,10 @@
     "GET /api/v1/media/group/seasons/{episode_group}",
     "GET /api/v1/media/groups/{tmdbid}",
     "GET /api/v1/media/mapping",
+    "GET /api/v1/media/recognize",
+    "GET /api/v1/media/recognize2",
+    "GET /api/v1/media/recognize_file",
+    "GET /api/v1/media/recognize_file2",
     "GET /api/v1/media/search",
     "GET /api/v1/media/seasons",
     "GET /api/v1/media/source",
@@ -275,17 +283,25 @@
     "GET /api/v1/subscribe/{subscription_id}/logs",
     "GET /api/v1/subscribe/{subscription_id}/logs/download",
     "GET /api/v1/system/cache/image",
+    "GET /api/v1/system/database/backups",
     "GET /api/v1/system/env",
     "GET /api/v1/system/global",
     "GET /api/v1/system/global/user",
     "GET /api/v1/system/identifiers",
     "GET /api/v1/system/img/{proxy}",
+    "GET /api/v1/system/logging",
+    "GET /api/v1/system/logging/download/{name}",
+    "GET /api/v1/system/logs/read",
     "GET /api/v1/system/message",
     "GET /api/v1/system/module-catalog",
     "GET /api/v1/system/module-settings",
     "GET /api/v1/system/modulelist",
+    "GET /api/v1/system/moduletest/{moduleid}",
     "GET /api/v1/system/notification-image",
     "GET /api/v1/system/ping",
+    "GET /api/v1/system/progress/{process_type}",
+    "GET /api/v1/system/restart",
+    "GET /api/v1/system/ruletest",
     "GET /api/v1/system/runscheduler",
     "GET /api/v1/system/runscheduler2",
     "GET /api/v1/system/setting/public/{key}",
@@ -330,6 +346,7 @@
     "POST /api/v1/media/classification/rollback/{revision}",
     "POST /api/v1/media/classification/validate",
     "POST /api/v1/media/mapping/match",
+    "POST /api/v1/media/scrape/{storage}",
     "POST /api/v1/media/status",
     "POST /api/v1/mediaserver/exists_remote",
     "POST /api/v1/mediaserver/notexists",
@@ -372,6 +389,8 @@
     "POST /api/v1/subscribe/search",
     "POST /api/v1/subscribe/search/{subscribe_id}",
     "POST /api/v1/subscribe/seerr",
+    "POST /api/v1/system/database/backups",
+    "POST /api/v1/system/database/backups/{name}/verify",
     "POST /api/v1/system/env",
     "POST /api/v1/system/identifiers",
     "POST /api/v1/system/setting/{key}",

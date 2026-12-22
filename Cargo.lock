@@ -1844,6 +1844,7 @@ dependencies = [
  "mp-http",
  "mp-library",
  "mp-log",
+ "mp-maintenance",
  "mp-mediaserver",
  "mp-message",
  "mp-meta",
@@ -1901,6 +1902,7 @@ dependencies = [
  "mp-interaction",
  "mp-library",
  "mp-log",
+ "mp-maintenance",
  "mp-media",
  "mp-mediaserver",
  "mp-message",
@@ -1928,6 +1930,7 @@ dependencies = [
  "mp-transfer-flow",
  "mp-transfer-followup",
  "mp-transfer-manual",
+ "png",
  "rcgen",
  "regex",
  "ring",
@@ -1935,6 +1938,7 @@ dependencies = [
  "rustls",
  "serde",
  "serde_json",
+ "sha2 0.11.3",
  "sqlx",
  "tokio",
  "tokio-rustls",
@@ -2308,6 +2312,28 @@ dependencies = [
  "markup5ever",
  "serde_json",
  "thiserror",
+]
+
+[[package]]
+name = "mp-maintenance"
+version = "0.1.0"
+dependencies = [
+ "getrandom 0.4.4",
+ "hex",
+ "jiff",
+ "mp-config",
+ "mp-db",
+ "mp-history",
+ "mp-runtime",
+ "mp-subscribe",
+ "regex",
+ "rustix",
+ "serde_json",
+ "sqlx",
+ "thiserror",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
 ]
 
 [[package]]

@@ -57,4 +57,6 @@ pub use fields::{
 };
 pub use load::reject_unsupported_database_type;
 pub use settings::{Settings, UpdateResult};
-pub use value::{PyValue, float_repr, parse_py_float, parse_py_int, py_strip, str_repr};
+pub use value::{
+    PyValue, float_repr, is_py_space, parse_py_float, parse_py_int, py_strip, str_repr,
+};

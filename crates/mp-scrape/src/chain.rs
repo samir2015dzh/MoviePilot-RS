@@ -3,7 +3,7 @@
 //!
 //! 流程与 Python 相同：
 //! - [`ScrapingChain::scrape_metadata`] 校验路径（文件必须是视频）、按路径识别元数据与媒体信息，再按媒体类型
-//!   分派。电影文件写 NFO（`init_folder` 时再写目录图片）；电影目录逐个刮削视频文件（失败即中止），
+//!   分派。电影文件写 NFO（`init_folder` 时再写目录图片）；电影目录逐个刮削视频文件，
 //!   原盘目录只写目录级 NFO；电视剧目录递归刮削视频文件与季目录（`Specials` 等特别篇目录、能识别出季号的
 //!   目录），再按目录名写季或整剧元数据；单集文件按文件名识别集号并重新识别单集信息。
 //! - 每项元数据先查开关（跳过/仅缺失/覆盖），文件已存在且不覆盖时跳过；图片“已存在”包括同目录的同类别名
@@ -11,12 +11,16 @@
 //! - 同一图片地址只下载一次：校验并规范格式（见 [`crate::artwork`]）后写到全部目标，后续目标优先硬链接。
 //! - 写文件都先落到本地临时文件，再经存储上传（本地存储为原子复制）。
 //!
-//! 保存 NFO 失败（上传无结果或临时文件写入失败）对应 Python 的 `OSError`：当前层返回失败与错误消息，
-//! 嵌套的子项失败会中止上层目录的刮削。识别链抛出的异常不在此处理，原样返回给调用方。
+//! 保存 NFO 失败（上传无结果或临时文件写入失败）对应 Python 的 `OSError`：当前项返回失败与错误消息。目录里
+//! 有子项失败（包括识别出错）时继续刮削其余子项与目录自身，最后整体返回失败（Python 在第一个失败处中止）。
+//! 顶层识别抛出的异常不在此处理，原样返回给调用方。
+//!
+//! 同一目录树的刮削依次执行，停机时中断，见 [`crate::control`]；手动刮削的路径范围见 [`crate::scope`]。
 
 use std::collections::{BTreeSet, HashSet};
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, PoisonError, RwLock};
 
 use indexmap::IndexMap;
@@ -27,10 +31,12 @@ use mp_storage::pathutil;
 use serde_json::Value;
 
 use crate::artwork::normalize_artwork;
+use crate::control::{STOPPED_MESSAGE, ScrapeControl, TreeGuard};
 use crate::error::PyError;
-use crate::fetch::{self, ImageFetcher};
+use crate::fetch::{ImageFetcher, TempFile};
 use crate::layout::{self, DirectoryCache, Target};
 use crate::policy::{ScrapingConfig, ScrapingMetadata, ScrapingOption, ScrapingTarget};
+use crate::scope::{ScopedStorage, ScrapeScope};
 use crate::settings::{ScrapeSettings, SettingsProvider};
 use crate::sources::MetadataModules;
 use crate::storage::{BoxFuture, ScrapeStorage};
@@ -96,20 +102,41 @@ impl ScrapeRecognizer for RecognitionChain {
     }
 }
 
-/// 刮削结果（Python `(success, message)`）。
-#[derive(Debug, Clone, PartialEq, Eq)]
+/// 刮削结果（Python `(success, message)`，另附没有完成的部分）。
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct ScrapeOutcome {
     /// 是否成功
     pub success: bool,
     /// 消息
     pub message: String,
+    /// 每个失败项的消息
+    pub failures: Vec<String>,
+    /// 没能下载或保存的图片数；与 Python 相同，不影响 `success`
+    pub failed_images: usize,
+    /// 不在 [`ScrapeRequest::scope`] 内而跳过的目录数（多为指向范围外的符号链接）
+    pub skipped_directories: usize,
 }
 
 impl ScrapeOutcome {
     fn fail(message: impl Into<String>) -> Self {
+        let message = message.into();
         Self {
-            success: false,
-            message: message.into(),
+            failures: vec![message.clone()],
+            message,
+            ..Self::default()
+        }
+    }
+
+    /// 各项失败的汇总：只有一项时就是它的消息。
+    fn failed(failures: Vec<String>) -> Self {
+        let message = match failures.as_slice() {
+            [first, _, ..] => format!("{first}（共 {} 项失败）", failures.len()),
+            _ => failures.concat(),
+        };
+        Self {
+            message,
+            failures,
+            ..Self::default()
         }
     }
 }
@@ -131,6 +158,8 @@ pub struct ScrapeRequest {
     pub overwrite: bool,
     /// 目录是否递归刮削子项（默认真）
     pub recursive: bool,
+    /// 允许读写的目录；缺省时不限制
+    pub scope: Option<ScrapeScope>,
 }
 
 impl ScrapeRequest {
@@ -145,6 +174,7 @@ impl ScrapeRequest {
             parent: None,
             overwrite: false,
             recursive: true,
+            scope: None,
         }
     }
 }
@@ -164,9 +194,10 @@ pub struct MetadataScrapeEvent {
     pub overwrite: bool,
 }
 
-/// 处理器内部的中止原因：`Os` 对应 Python 的 `OSError`（当前层转为失败结果），`Fatal` 原样上抛。
+/// 处理器内部的中止原因：`Os` 对应 Python 的 `OSError`（当前层转为失败结果，每个失败项一条消息），`Fatal`
+/// 原样上抛。
 enum Abort {
-    Os(String),
+    Os(Vec<String>),
     Fatal(PyError),
 }
 
@@ -177,6 +208,38 @@ impl From<PyError> for Abort {
 }
 
 type Flow = Result<(), Abort>;
+
+/// 目录刮削中各子项的失败。
+#[derive(Default)]
+struct Failures(Vec<String>);
+
+impl Failures {
+    /// 记录子项的结果；失败不影响其余子项（Python 遇到第一个失败就放弃整个目录）。
+    fn child(&mut self, item: &FileItem, result: Result<ScrapeOutcome, PyError>) {
+        match result {
+            Ok(outcome) => self.0.extend(outcome.failures),
+            Err(err) => {
+                let path = item.path_os().to_string_lossy();
+                tracing::error!("{path} 刮削出错：{err}");
+                self.0.push(format!("刮削出错：{path}"));
+            }
+        }
+    }
+
+    /// 与目录自身的结果合并。
+    fn finish(mut self, own: Flow) -> Flow {
+        match own {
+            Ok(()) => {}
+            Err(Abort::Os(messages)) => self.0.extend(messages),
+            Err(fatal) => return Err(fatal),
+        }
+        if self.0.is_empty() {
+            Ok(())
+        } else {
+            Err(Abort::Os(self.0))
+        }
+    }
+}
 
 /// 刮削链的依赖。
 #[derive(Clone)]
@@ -202,6 +265,7 @@ pub struct ScrapingChain {
     deps: ScrapeDeps,
     policies: RwLock<ScrapingConfig>,
     lock: tokio::sync::Mutex<()>,
+    control: ScrapeControl,
 }
 
 impl std::fmt::Debug for ScrapingChain {
@@ -214,6 +278,14 @@ impl std::fmt::Debug for ScrapingChain {
 struct Ctx {
     settings: ScrapeSettings,
     policies: ScrapingConfig,
+    storage: Arc<dyn ScrapeStorage>,
+    failed_images: AtomicUsize,
+}
+
+impl Ctx {
+    fn storage(&self) -> &dyn ScrapeStorage {
+        self.storage.as_ref()
+    }
 }
 
 fn path_of(item: &FileItem) -> PathBuf {
@@ -289,7 +361,15 @@ impl ScrapingChain {
             deps,
             policies: RwLock::new(policies),
             lock: tokio::sync::Mutex::new(()),
+            control: ScrapeControl::default(),
         }
+    }
+
+    /// 与其他刮削链共用目录占用与停机状态。
+    #[must_use]
+    pub fn with_control(mut self, control: ScrapeControl) -> Self {
+        self.control = control;
+        self
     }
 
     /// 刮削开关变更（Python `on_config_changed`）。
@@ -308,11 +388,30 @@ impl ScrapingChain {
                 .read()
                 .unwrap_or_else(PoisonError::into_inner)
                 .clone(),
+            storage: Arc::clone(&self.deps.storage),
+            failed_images: AtomicUsize::new(0),
         }
     }
 
-    fn storage(&self) -> &dyn ScrapeStorage {
-        self.deps.storage.as_ref()
+    /// 占用一次刮削会写到的目录树：文件为所在目录，季目录为剧集根目录（季图片写在那里）。
+    async fn lock_tree(&self, ctx: &Ctx, fileitem: &FileItem) -> TreeGuard {
+        let path = path_of(fileitem);
+        let name = pathutil::name(&path).to_string_lossy().into_owned();
+        let use_parent = is_file(fileitem)
+            || ctx.settings.season_zero_names.contains(&name)
+            || self.meta_of_title(&name, None).begin_season.is_some();
+        let root = if use_parent {
+            pathutil::parent(&path)
+        } else {
+            path
+        };
+        let real = tokio::task::spawn_blocking({
+            let root = root.clone();
+            move || pathutil::realpath(&root)
+        })
+        .await
+        .unwrap_or(root);
+        self.control.lock(&real).await
     }
 
     /// `MetaInfoPath(path)`。
@@ -325,21 +424,39 @@ impl ScrapingChain {
         parse_metainfo(title, None, custom_words, &self.deps.parse_options)
     }
 
-    /// 刮削文件或目录。
+    /// 刮削文件或目录。同一目录树的刮削依次执行；停机时中断，返回失败。
     pub async fn scrape_metadata(&self, request: ScrapeRequest) -> Result<ScrapeOutcome, PyError> {
-        let ctx = self.context();
+        self.control
+            .run(self.scrape_request(request))
+            .await
+            .unwrap_or_else(|| Ok(ScrapeOutcome::fail(STOPPED_MESSAGE)))
+    }
+
+    async fn scrape_request(&self, request: ScrapeRequest) -> Result<ScrapeOutcome, PyError> {
+        let mut ctx = self.context();
+        let scoped = request
+            .scope
+            .map(|scope| Arc::new(ScopedStorage::new(Arc::clone(&ctx.storage), scope)));
+        if let Some(scoped) = &scoped {
+            ctx.storage = Arc::clone(scoped) as _;
+        }
+        let _guard = self.lock_tree(&ctx, &request.fileitem).await;
         let mut media = request.mediainfo;
-        self.scrape(
-            &ctx,
-            &request.fileitem,
-            request.meta,
-            media.as_mut(),
-            request.init_folder,
-            request.parent.as_ref(),
-            request.overwrite,
-            request.recursive,
-        )
-        .await
+        let mut outcome = self
+            .scrape(
+                &ctx,
+                &request.fileitem,
+                request.meta,
+                media.as_mut(),
+                request.init_folder,
+                request.parent.as_ref(),
+                request.overwrite,
+                request.recursive,
+            )
+            .await?;
+        outcome.failed_images = ctx.failed_images.load(Ordering::Relaxed);
+        outcome.skipped_directories = scoped.map_or(0, |scoped| scoped.skipped());
+        Ok(outcome)
     }
 
     /// `scrape_metadata` 本体（递归调用共享同一份媒体信息）。
@@ -422,11 +539,13 @@ impl ScrapingChain {
                     Ok(ScrapeOutcome {
                         success: true,
                         message: format!("{file_name} 刮削完成"),
+                        ..ScrapeOutcome::default()
                     })
                 }
-                Err(Abort::Os(message)) => {
-                    tracing::warn!("{} 刮削失败：{message}", path_text(&filepath));
-                    Ok(ScrapeOutcome::fail(message))
+                Err(Abort::Os(failures)) => {
+                    let outcome = ScrapeOutcome::failed(failures);
+                    tracing::warn!("{} 刮削失败：{}", path_text(&filepath), outcome.message);
+                    Ok(outcome)
                 }
                 Err(Abort::Fatal(err)) => Err(err),
             }
@@ -473,12 +592,13 @@ impl ScrapingChain {
             }
             return Ok(());
         }
-        let files = self
+        let files = ctx
             .storage()
             .list_files(fileitem, false)
             .await
             .unwrap_or_default();
         let bluray = contains_bluray_subdirectories(&files);
+        let mut failures = Failures::default();
         if recursive && !bluray {
             for file in &files {
                 if file.kind.as_deref() == Some("dir") || !file.has_path() {
@@ -488,7 +608,7 @@ impl ScrapingChain {
                 if !ctx.settings.is_video_suffix(&suffix.to_string_lossy()) {
                     continue;
                 }
-                let outcome = self
+                let result = self
                     .scrape(
                         ctx,
                         file,
@@ -499,30 +619,34 @@ impl ScrapingChain {
                         overwrite,
                         true,
                     )
-                    .await?;
-                if !outcome.success {
-                    return Err(Abort::Os(outcome.message));
-                }
+                    .await;
+                failures.child(file, result);
             }
         }
-        if init_folder {
-            if bluray {
-                self.scrape_nfo(
-                    ctx,
-                    fileitem,
-                    meta,
-                    media,
-                    ScrapingTarget::Movie,
-                    None,
-                    overwrite,
-                    None,
-                    None,
-                )
-                .await?;
-            }
-            self.scrape_images(
+        let own = if init_folder {
+            self.init_movie_directory(ctx, fileitem, meta, media, bluray, overwrite)
+                .await
+        } else {
+            Ok(())
+        };
+        failures.finish(own)
+    }
+
+    /// 电影目录自身的图片；原盘目录另写目录级 NFO。
+    async fn init_movie_directory(
+        &self,
+        ctx: &Ctx,
+        fileitem: &FileItem,
+        meta: &MetaInfo,
+        media: &mut MediaInfo,
+        bluray: bool,
+        overwrite: bool,
+    ) -> Flow {
+        if bluray {
+            self.scrape_nfo(
                 ctx,
                 fileitem,
+                meta,
                 media,
                 ScrapingTarget::Movie,
                 None,
@@ -530,8 +654,19 @@ impl ScrapingChain {
                 None,
                 None,
             )
-            .await;
+            .await?;
         }
+        self.scrape_images(
+            ctx,
+            fileitem,
+            media,
+            ScrapingTarget::Movie,
+            None,
+            overwrite,
+            None,
+            None,
+        )
+        .await;
         Ok(())
     }
 
@@ -553,8 +688,9 @@ impl ScrapingChain {
                 .handle_episode(ctx, fileitem, &filepath, media, parent, overwrite)
                 .await;
         }
+        let mut failures = Failures::default();
         if recursive {
-            let files = self
+            let files = ctx
                 .storage()
                 .list_files(fileitem, false)
                 .await
@@ -583,7 +719,7 @@ impl ScrapingChain {
                         continue;
                     }
                 }
-                let outcome = self
+                let result = self
                     .scrape(
                         ctx,
                         file,
@@ -594,17 +730,17 @@ impl ScrapingChain {
                         overwrite,
                         true,
                     )
-                    .await?;
-                if !outcome.success {
-                    return Err(Abort::Os(outcome.message));
-                }
+                    .await;
+                failures.child(file, result);
             }
         }
-        if init_folder {
+        let own = if init_folder {
             self.init_tv_directory(ctx, fileitem, &filepath, meta, media, parent, overwrite)
-                .await?;
-        }
-        Ok(())
+                .await
+        } else {
+            Ok(())
+        };
+        failures.finish(own)
     }
 
     async fn handle_episode(
@@ -773,7 +909,7 @@ impl ScrapingChain {
             return Ok(());
         }
         let (base_item, nfo_path) = layout::target_path(
-            self.storage(),
+            ctx.storage(),
             current,
             item_type,
             ScrapingMetadata::Nfo,
@@ -787,7 +923,7 @@ impl ScrapingChain {
         let Some(storage) = base_item.storage.as_deref().filter(|s| !s.is_empty()) else {
             return Ok(());
         };
-        let exists = self
+        let exists = ctx
             .storage()
             .get_file_item(storage, &nfo_path)
             .await
@@ -801,7 +937,7 @@ impl ScrapingChain {
             .metadata_nfo(&ctx.settings, meta.begin_episode, media, season, episode)
             .await;
         if let Some(content) = content.filter(|c| !c.is_empty()) {
-            self.save_file(&base_item, &nfo_path, content.as_bytes())
+            self.save_file(ctx, &base_item, &nfo_path, content.as_bytes())
                 .await
         } else {
             tracing::warn!(
@@ -813,25 +949,27 @@ impl ScrapingChain {
     }
 
     /// `_save_file`：写临时文件后上传；上传无结果时失败（`OSError`）。
-    async fn save_file(&self, item: &FileItem, path: &Path, content: &[u8]) -> Flow {
+    async fn save_file(&self, ctx: &Ctx, item: &FileItem, path: &Path, content: &[u8]) -> Flow {
         if content.is_empty() {
             return Ok(());
         }
         let suffix = pathutil::suffix(pathutil::name(path))
             .to_string_lossy()
             .into_owned();
-        let temp = fetch::write_temp(&self.deps.temp_dir, &suffix, content)
+        let temp = TempFile::write(&self.deps.temp_dir, &suffix, content)
             .await
-            .map_err(|err| Abort::Os(err.to_string()))?;
+            .map_err(|err| Abort::Os(vec![err.to_string()]))?;
         let name = pathutil::name(path);
-        let uploaded = self.storage().upload_file(item, &temp, &name).await;
-        fetch::cleanup(Some(&temp)).await;
+        let uploaded = ctx.storage().upload_file(item, temp.path(), &name).await;
         if let Some(saved) = uploaded {
             tracing::info!("已保存文件：{}", saved.path_os().to_string_lossy());
             Ok(())
         } else {
             tracing::warn!("文件保存失败：{}", path_text(path));
-            Err(Abort::Os(format!("文件保存失败：{}", path_text(path))))
+            Err(Abort::Os(vec![format!(
+                "文件保存失败：{}",
+                path_text(path)
+            )]))
         }
     }
 
@@ -891,7 +1029,7 @@ impl ScrapingChain {
                 continue;
             }
             let targets = layout::target_paths(
-                self.storage(),
+                ctx.storage(),
                 &layout_settings,
                 current,
                 item_type,
@@ -922,7 +1060,7 @@ impl ScrapingChain {
                     continue;
                 }
                 let exists = layout::image_exists_for_type(
-                    self.storage(),
+                    ctx.storage(),
                     &base_item,
                     &image_path,
                     metadata,
@@ -938,17 +1076,19 @@ impl ScrapingChain {
             }
         }
         for (url, targets) in pending {
-            self.download_and_save(&url, &targets).await;
+            let failed = self.download_and_save(ctx, &url, &targets).await;
+            ctx.failed_images.fetch_add(failed, Ordering::Relaxed);
         }
     }
 
-    /// `_download_and_save_image`：下载一次，写到全部目标（同存储的后续目标优先硬链接）；任何失败只记日志。
-    async fn download_and_save(&self, url: &str, targets: &[Target]) {
+    /// `_download_and_save_image`：下载一次，写到全部目标（同存储的后续目标优先硬链接）；任何失败只记日志，
+    /// 返回没能保存的目标数。
+    async fn download_and_save(&self, ctx: &Ctx, url: &str, targets: &[Target]) -> usize {
         let Some((_, first_path)) = targets.first() else {
-            return;
+            return 0;
         };
         if url.is_empty() {
-            return;
+            return targets.len();
         }
         tracing::info!("正在下载图片：{url} ...");
         let suffix = pathutil::suffix(pathutil::name(first_path))
@@ -956,33 +1096,37 @@ impl ScrapingChain {
             .into_owned();
         let downloaded = match self.download_to_temp(url, &suffix).await {
             Ok(Some(downloaded)) => downloaded,
-            Ok(None) => return,
+            Ok(None) => return targets.len(),
             Err(err) => {
                 Self::log_download_error(url, &err);
-                return;
+                return targets.len();
             }
         };
         let (temp, image_suffix) = downloaded;
         let mut source: Option<FileItem> = None;
         let mut saved: BTreeSet<(Option<String>, PathBuf)> = BTreeSet::new();
+        let mut failed = 0;
         for (target_item, target_path) in targets {
             let Some(target_path) = pathutil::with_suffix(target_path, image_suffix) else {
                 Self::log_download_error(
                     url,
                     &PyError::value(format!("{} has an empty name", path_text(target_path))),
                 );
+                failed += 1;
                 break;
             };
             if !saved.insert((target_item.storage.clone(), target_path.clone())) {
                 continue;
             }
             if self
-                .reuse_image(source.as_ref(), target_item, &target_path)
+                .reuse_image(ctx, source.as_ref(), target_item, &target_path)
                 .await
             {
                 continue;
             }
-            let item = self.upload_image(target_item, &target_path, &temp).await;
+            let item = self
+                .upload_image(ctx, target_item, &target_path, temp.path())
+                .await;
             if let Some(item) = item {
                 tracing::info!("已保存图片：{}", item.path_os().to_string_lossy());
                 if source.is_none() {
@@ -990,9 +1134,10 @@ impl ScrapingChain {
                 }
             } else {
                 tracing::warn!("图片保存失败：{}", path_text(&target_path));
+                failed += 1;
             }
         }
-        fetch::cleanup(Some(&temp)).await;
+        failed
     }
 
     fn log_download_error(url: &str, err: &PyError) {
@@ -1008,50 +1153,37 @@ impl ScrapingChain {
         &self,
         url: &str,
         suffix: &str,
-    ) -> Result<Option<(PathBuf, &'static str)>, PyError> {
-        let temp = fetch::temp_path(&self.deps.temp_dir, suffix);
-        let result = async {
-            if !self
-                .deps
-                .fetcher
-                .download(url, &temp)
-                .await
-                .map_err(|message| PyError {
-                    class: "OSError",
-                    message,
-                })?
-            {
-                tracing::info!("{url} 图片下载失败");
-                return Ok(None);
-            }
-            let original = tokio::fs::read(&temp)
+    ) -> Result<Option<(TempFile, &'static str)>, PyError> {
+        let temp = TempFile::reserve(&self.deps.temp_dir, suffix);
+        if !self
+            .deps
+            .fetcher
+            .download(url, temp.path())
+            .await
+            .map_err(|message| PyError {
+                class: "OSError",
+                message,
+            })?
+        {
+            tracing::info!("{url} 图片下载失败");
+            return Ok(None);
+        }
+        let original = tokio::fs::read(temp.path())
+            .await
+            .map_err(|err| PyError::value(err.to_string()))?;
+        let (content, image_suffix) = normalize_artwork(&original)?;
+        if content != original {
+            tokio::fs::write(temp.path(), &content)
                 .await
                 .map_err(|err| PyError::value(err.to_string()))?;
-            let (content, image_suffix) = normalize_artwork(&original)?;
-            if content != original {
-                tokio::fs::write(&temp, &content)
-                    .await
-                    .map_err(|err| PyError::value(err.to_string()))?;
-            }
-            Ok(Some(image_suffix))
         }
-        .await;
-        match result {
-            Ok(Some(image_suffix)) => Ok(Some((temp, image_suffix))),
-            Ok(None) => {
-                fetch::cleanup(Some(&temp)).await;
-                Ok(None)
-            }
-            Err(err) => {
-                fetch::cleanup(Some(&temp)).await;
-                Err(err)
-            }
-        }
+        Ok(Some((temp, image_suffix)))
     }
 
     /// `_reuse_image_file`：同存储时把已保存的图片硬链接到目标。
     async fn reuse_image(
         &self,
+        ctx: &Ctx,
         source: Option<&FileItem>,
         target_item: &FileItem,
         target_path: &Path,
@@ -1062,7 +1194,7 @@ impl ScrapingChain {
         if source.storage != target_item.storage {
             return false;
         }
-        if self.storage().link_file(source, target_path).await {
+        if ctx.storage().link_file(source, target_path).await {
             tracing::info!("已通过硬链接保存图片：{}", path_text(target_path));
             return true;
         }
@@ -1076,6 +1208,7 @@ impl ScrapingChain {
     /// `_upload_downloaded_image`：复制下载文件到新的临时文件后上传。
     async fn upload_image(
         &self,
+        ctx: &Ctx,
         item: &FileItem,
         path: &Path,
         downloaded: &Path,
@@ -1090,7 +1223,7 @@ impl ScrapingChain {
                 return None;
             }
         };
-        let temp = match fetch::write_temp(&self.deps.temp_dir, &suffix, &content).await {
+        let temp = match TempFile::write(&self.deps.temp_dir, &suffix, &content).await {
             Ok(temp) => temp,
             Err(err) => {
                 tracing::warn!("图片上传失败：{} - {err}", path_text(path));
@@ -1098,28 +1231,37 @@ impl ScrapingChain {
             }
         };
         let name = pathutil::name(path);
-        let uploaded = self
-            .storage()
-            .upload_file(item, &temp, OsStr::new(&name))
-            .await;
-        fetch::cleanup(Some(&temp)).await;
-        uploaded
+        ctx.storage()
+            .upload_file(item, temp.path(), OsStr::new(&name))
+            .await
     }
 
     /// 处理元数据刮削事件（Python `scrape_metadata_event`）：同一时间只处理一个事件。
     ///
     /// 文件：刮削该文件（含目录级图片）。目录且带文件清单：原盘目录只刮削根目录；否则先刮削根目录与文件之间的
     /// 各级目录（根目录是季目录的电视剧补上剧集根目录），再逐个刮削清单中的文件。目录无清单：刮削整个目录。
+    /// 停机时中断。
     pub async fn scrape_metadata_event(&self, event: MetadataScrapeEvent) -> Result<(), PyError> {
+        self.control
+            .run(self.handle_event(event))
+            .await
+            .unwrap_or_else(|| {
+                tracing::warn!("{STOPPED_MESSAGE}");
+                Ok(())
+            })
+    }
+
+    async fn handle_event(&self, event: MetadataScrapeEvent) -> Result<(), PyError> {
         let Some(fileitem) = event.fileitem.filter(has_storage_and_path) else {
             return Ok(());
         };
         let _guard = self.lock.lock().await;
         let ctx = self.context();
+        let _tree = self.lock_tree(&ctx, &fileitem).await;
         let storage = fileitem.storage.clone().unwrap_or_default();
         let mut media = event.mediainfo;
         let overwrite = event.overwrite;
-        if self.storage().get_item(&fileitem).await.is_none() {
+        if ctx.storage().get_item(&fileitem).await.is_none() {
             tracing::warn!("文件项不存在：{}", fileitem.path_os().to_string_lossy());
             return Ok(());
         }
@@ -1130,7 +1272,7 @@ impl ScrapingChain {
             }
         }
         if is_file(&fileitem) {
-            let parent = self.storage().get_parent_item(&fileitem).await;
+            let parent = ctx.storage().get_parent_item(&fileitem).await;
             self.scrape(
                 &ctx,
                 &fileitem,
@@ -1159,7 +1301,7 @@ impl ScrapingChain {
             .await?;
             return Ok(());
         }
-        if self.is_bluray_folder(&fileitem).await {
+        if Self::is_bluray_folder(&ctx, &fileitem).await {
             tracing::info!(
                 "检测到BDMV原盘目录，只对根目录进行刮削：{}",
                 fileitem.path_os().to_string_lossy()
@@ -1221,7 +1363,7 @@ impl ScrapingChain {
             (a.components().count(), path_text(a)).cmp(&(b.components().count(), path_text(b)))
         });
         for dir in dirs {
-            let Some(item) = self.storage().get_file_item(storage, &dir).await else {
+            let Some(item) = ctx.storage().get_file_item(storage, &dir).await else {
                 tracing::warn!("无法获取目录项：{}", path_text(&dir));
                 continue;
             };
@@ -1242,7 +1384,7 @@ impl ScrapingChain {
         file_list.sort();
         for sub_file in &file_list {
             let path = PathBuf::from(sub_file);
-            let Some(item) = self.storage().get_file_item(storage, &path).await else {
+            let Some(item) = ctx.storage().get_file_item(storage, &path).await else {
                 tracing::warn!("无法获取文件项：{sub_file}");
                 continue;
             };
@@ -1262,14 +1404,14 @@ impl ScrapingChain {
     }
 
     /// `StorageChain.is_bluray_folder`：目录下有 `BDMV` 或 `CERTIFICATE`。
-    async fn is_bluray_folder(&self, item: &FileItem) -> bool {
+    async fn is_bluray_folder(ctx: &Ctx, item: &FileItem) -> bool {
         if item.kind.as_deref() != Some("dir") || !has_storage_and_path(item) {
             return false;
         }
         let storage = item.storage.as_deref().unwrap_or_default();
         let root = path_of(item);
         for name in ["BDMV", "CERTIFICATE"] {
-            if self
+            if ctx
                 .storage()
                 .get_file_item(storage, &pathutil::join(&root, name))
                 .await

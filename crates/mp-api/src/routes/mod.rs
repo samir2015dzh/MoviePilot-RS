@@ -5,18 +5,22 @@ pub mod authorization;
 pub mod classification;
 pub mod config_write;
 pub mod dashboard;
+pub mod database;
 pub mod download;
 pub mod download_submit;
 pub mod history;
 pub mod image;
 pub mod login;
 pub mod media;
+pub mod media_recognize;
 mod media_status;
 pub mod mediaserver;
 pub mod message;
 pub mod mfa;
+pub mod operations;
 pub mod placeholder;
 pub mod rule;
+pub mod rule_test;
 pub mod rule_write;
 pub mod search;
 pub mod servcookie;
@@ -54,11 +58,15 @@ pub fn all() -> Vec<Route> {
         user::routes(),
         authorization::routes(),
         system::routes(),
+        database::routes(),
+        operations::routes(),
+        rule_test::routes(),
         image::routes(),
         settings::routes(),
         config_write::routes(),
         dashboard::routes(),
         media::routes(),
+        media_recognize::routes(),
         mediaserver::routes(),
         classification::routes(),
         // `/media/{media_id}` 是通配路径，排在其他 `/media/…` 之后，405 与重定向才会先查到固定路径。

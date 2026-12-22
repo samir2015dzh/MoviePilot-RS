@@ -77,7 +77,7 @@ pub(crate) const CUSTOM_RULE_FIELDS: &[&str] = &[
 ];
 pub(crate) const RULE_GROUP_FIELDS: &[&str] = &["name", "rule_string", "media_type", "category"];
 
-async fn load_models(
+pub(crate) async fn load_models(
     state: &AppState,
     key: &str,
     fields: &[&str],

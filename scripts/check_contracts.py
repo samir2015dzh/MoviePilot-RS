@@ -798,6 +798,31 @@ def _check_image() -> list[str]:
     return errors
 
 
+def _check_maintenance() -> list[str]:
+    """maintenance/：三份产物存在，meta.items 与用例数一致，4 个接口都有成功请求。"""
+    base = ROOT / "maintenance"
+    errors: list[str] = []
+    items = {"backup.json": lambda d: sum(len(d.get(k) or []) for k in ("names", "available", "tools"))
+             + sum(len(s.get("steps") or []) for s in d.get("service") or []),
+             "cleanup.json": lambda d: len(d.get("scenarios") or []),
+             "api.json": lambda d: sum(len(s.get("steps") or []) for s in d.get("scenarios") or [])}
+    for name, count in items.items():
+        path = base / name
+        if not path.is_file():
+            errors.append(f"缺少 contracts/maintenance/{name}")
+            continue
+        document = json.loads(path.read_text(encoding="utf-8"))
+        if not count(document) or document.get("meta", {}).get("items") != count(document):
+            errors.append(f"maintenance/{name} 的 meta.items 与用例数不符")
+        if name == "api.json":
+            kinds = {(step["method"], step["path"].endswith("/verify"))
+                     for s in document.get("scenarios") or [] for step in s.get("steps") or []
+                     if step["status"] == 200}
+            if len(kinds) != 4:
+                errors.append(f"maintenance/api.json 应有 4 个接口的成功请求，实际 {len(kinds)}")
+    return errors
+
+
 def _check_mediaserver() -> list[str]:
     """mediaserver/：四份产物存在，meta.items 与用例数一致，同步与接口场景都有录制，8 个接口都有请求。"""
     base = ROOT / "mediaserver"
@@ -1497,6 +1522,37 @@ def _check_media_api() -> list[str]:
     return errors
 
 
+def _check_media_recognize() -> list[str]:
+    """media_recognize/（工单 #90）：三份文件齐全，计数与 meta 一致，场景名唯一，记录完整，外部请求都有对应的应答。"""
+    base = ROOT / "media_recognize"
+    if not base.is_dir():
+        return []
+    errors: list[str] = []
+    for name in ("recognize", "scrape", "ruletest"):
+        path = base / f"{name}.json"
+        if not path.is_file():
+            errors.append(f"contracts/media_recognize 缺少 {name}.json")
+            continue
+        document = json.loads(path.read_text(encoding="utf-8"))
+        meta, scenarios = document.get("meta") or {}, document.get("scenarios") or []
+        entries = [entry for scenario in scenarios for entry in scenario.get("exchanges") or []]
+        if not entries or meta.get("scenarios") != len(scenarios) or meta.get("exchanges") != len(entries):
+            errors.append(f"media_recognize/{name}.json 的 meta 计数与场景不符")
+        names = [scenario.get("name") for scenario in scenarios]
+        if len(set(names)) != len(names):
+            errors.append(f"media_recognize/{name}.json 有重复场景名")
+        fields = {"request", "requests", "response", "module_errors"} | ({"final_tree"} if name == "scrape" else set())
+        if any(not fields <= entry.keys() for entry in entries):
+            errors.append(f"media_recognize/{name}.json 有不完整的记录")
+        if any(request.get("route") is None and not request.get("dropped") for entry in entries for request in entry.get("requests") or []):
+            errors.append(f"media_recognize/{name}.json 有没有应答的外部请求")
+        if any(not (scenario.get("deviation") or {"reason": True}).get("reason") for scenario in scenarios):
+            errors.append(f"media_recognize/{name}.json 的有意差异没有写明理由")
+        if not re.fullmatch(r"(\d)\1{31}", (document.get("environment") or {}).get("fake_key") or ""):
+            errors.append(f"media_recognize/{name}.json 的 environment.fake_key 不是固定假值")
+    return errors
+
+
 def _check_subscribe_execution() -> list[str]:
     """subscribe_execution/（工单 #75）：三份文件齐全，条目数与 meta 一致，场景名唯一，每步与每个请求都有结果和表的快照。"""
     base = ROOT / "subscribe_execution"
@@ -1580,6 +1636,53 @@ def _check_subscribe_activity() -> list[str]:
                     complete = "file" in step or {"request", "response"} <= step.keys()
                 if not complete:
                     errors.append(f"subscribe_activity/{name}.json 的场景 {scenario.get('name')} 有不完整的记录")
+    return errors
+
+
+def _check_system_ops() -> list[str]:
+    """system_ops/（工单 #92）：三份文件齐全，条目数与 meta 一致，名称唯一，每步都有结果；进程信息不含命令行参数，请求地址只有合成密钥。"""
+    base = ROOT / "system_ops"
+    if not base.is_dir():
+        return []
+    errors: list[str] = []
+    documents = {}
+    for name in ("logs", "host", "modules"):
+        path = base / f"{name}.json"
+        if not path.is_file():
+            return [f"contracts/system_ops 缺少 {name}.json"]
+        documents[name] = json.loads(path.read_text(encoding="utf-8"))
+    logs, host, modules = documents["logs"], documents["host"], documents["modules"]
+    counts = {
+        "logs": {"scenarios": len(logs["scenarios"]), "steps": sum(len(item["steps"]) for item in logs["scenarios"])},
+        "host": {"processes": len(host["processes"]), "network": len(host["network"])},
+        "modules": {"scenarios": len(modules["scenarios"])},
+    }
+    for name, expected in counts.items():
+        if any(not count or documents[name]["meta"].get(key) != count for key, count in expected.items()):
+            errors.append(f"system_ops/{name}.json 的 meta 计数与内容不符")
+    for name, items in (
+        ("logs", logs["scenarios"]), ("host", host["processes"]), ("host", host["network"]), ("modules", modules["scenarios"]),
+    ):
+        names = [item.get("name") for item in items]
+        if len(set(names)) != len(names):
+            errors.append(f"system_ops/{name}.json 有重复名称")
+    for scenario in logs["scenarios"]:
+        for step in scenario["steps"]:
+            if "actions" in step:
+                complete = len((step.get("response") or {}).get("segments") or []) == len(step["actions"]) + 1
+            else:
+                complete = "file" in step or "control" in step or {"request", "response"} <= step.keys()
+            if not complete:
+                errors.append(f"system_ops/logs.json 的场景 {scenario['name']} 有不完整的记录")
+    if any("response" not in item for item in (*host["processes"], *host["network"], *modules["scenarios"])):
+        errors.append("system_ops 有没有响应的样例")
+    if any(host["secret"] in json.dumps(item["response"]) for item in host["processes"]):
+        errors.append("system_ops/host.json 的响应含有命令行参数或环境变量")
+    urls = {request["url"] for item in modules["scenarios"] for request in item["requests"]}
+    if urls - {
+        "https://movie.douban.com/", "https://webservice.fanart.tv", "https://api.tmdb.example/3/movie/550?api_key=synthetic-key",
+    }:
+        errors.append("system_ops/modules.json 有预期之外的请求地址")
     return errors
 
 
@@ -2035,7 +2138,9 @@ def main() -> int:
     errors.extend(_check_download_transfer())
     errors.extend(_check_mediaserver())
     errors.extend(_check_image())
+    errors.extend(_check_maintenance())
     errors.extend(_check_config_write())
+    errors.extend(_check_system_ops())
     errors.extend(_check_message())
     errors.extend(_check_interaction())
     errors.extend(_check_user())
@@ -2045,6 +2150,7 @@ def main() -> int:
     errors.extend(_check_subscribe_refresh())
     errors.extend(_check_subscribe_search())
     errors.extend(_check_media_api())
+    errors.extend(_check_media_recognize())
     errors.extend(_check_search_api())
     errors.extend(_check_subscribe_execution())
     errors.extend(_check_subscribe_activity())

@@ -80,8 +80,15 @@ pub struct ProgressHelper {
     key: String,
 }
 
+/// 限制到 0 至 100；越界时写入整数界限，与 Python 的 `max(min(float(value), 100), 0)` 相同。
 fn clamp(value: f64) -> Value {
-    json!(value.clamp(0.0, 100.0))
+    if value > 100.0 {
+        json!(100)
+    } else if value < 0.0 {
+        json!(0)
+    } else {
+        json!(value)
+    }
 }
 
 fn merge_data(current: &mut Map<String, Value>, data: &Map<String, Value>) {
@@ -190,7 +197,7 @@ mod tests {
         data.insert("id".into(), json!("a"));
         progress.update(Some(150.0), Some("运行"), Some(&data));
         let snapshot = progress.get().unwrap();
-        assert_eq!(snapshot["value"], json!(100.0));
+        assert_eq!(snapshot["value"], json!(100));
         assert_eq!(snapshot["data"]["id"], json!("a"));
         progress.end("完成", None, Some(100.0));
         let snapshot = progress.get().unwrap();

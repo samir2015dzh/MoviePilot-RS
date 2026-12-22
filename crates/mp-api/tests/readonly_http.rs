@@ -259,19 +259,22 @@ fn registered_routes_match_python_contract() {
                 spec.collection
             ));
         }
-        // 响应类型：JSON、SSE（消息流、搜索进度）、二进制（存储文件下载、图片）与纯文本（CookieCloud 服务说明）。
+        // 响应类型：JSON、SSE（消息流、搜索与处理进度、日志）、二进制（存储文件下载、图片）与纯文本（CookieCloud 服务说明）。
         let kind = entry["response"]["kind"].as_str().unwrap();
         let expected = match spec.path {
-            // 契约按声明的媒体类型归类；订阅日志在 `length=-1` 时是纯文本。
+            // 契约按声明的媒体类型归类；日志在 `length=-1` 时是纯文本。
             "/system/message"
             | "/search/title/stream"
             | "/search/media/{media_id}/stream"
+            | "/system/logging"
+            | "/system/progress/{process_type}"
             | "/subscribe/{subscription_id}/logs" => "sse",
             "/storage/download"
             | "/storage/image"
             | "/system/img/{proxy}"
             | "/system/cache/image"
             | "/system/notification-image"
+            | "/system/logging/download/{name}"
             | "/subscribe/{subscription_id}/logs/download" => "binary",
             "/cookiecloud/" => "text",
             _ => "json",
@@ -700,7 +703,9 @@ fn sample_path(spec: &RouteSpec) -> String {
         "/site/cookie/{site_id}" => "?username=user&password=pass",
         "/system/runscheduler" | "/system/runscheduler2" => "?jobid=missing-job",
         "/subscribe/media/{media_id}" | "/search/media/{media_id}" => "?media_source=themoviedb",
-        "/media/search" => "?title=x",
+        "/media/search" | "/media/recognize" | "/media/recognize2" => "?title=x",
+        "/media/recognize_file" | "/media/recognize_file2" => "?path=/downloads/x.mkv",
+        "/system/ruletest" => "?title=x&rulegroup_name=x",
         "/media/seasons" => "?media_source=themoviedb&media_id=1",
         "/media/mapping" => "?media_source=douban&media_id=1",
         "/media/{media_id}" => "?media_source=themoviedb&type_name=tv",
@@ -887,11 +892,12 @@ async fn responses_match_openapi_and_guards_hold() {
     let mut problems = Vec::new();
     for spec in mp_api::routes::specs() {
         // `GET /site/reset` 是清空站点的兼容入口（有副作用），由 `site_resource_http.rs` 的契约回放覆盖；
-        // 事件流与订阅日志用资源令牌，由 `search_http.rs` 与 `subscribe_activity_http.rs` 覆盖；
+        // 事件流与订阅日志用资源令牌，由 `search_http.rs`、`subscribe_activity_http.rs` 与
+        // `system_ops_http.rs` 覆盖；
         // `GET /site/cookiecloud` 与 `/cookiecloud/` 的响应不走信封或会启动任务，由 `cookiecloud_http.rs` 覆盖；
         // `GET /system/notification-image` 返回图片且只认签名地址，由 `image_http.rs` 覆盖。
         if spec.method != Method::GET
-            || spec.guard == Guard::ResourceToken
+            || matches!(spec.guard, Guard::ResourceToken | Guard::ResourceSuperuser)
             || spec.path == "/site/reset"
             || spec.path == "/site/cookiecloud"
             || spec.path == "/system/notification-image"

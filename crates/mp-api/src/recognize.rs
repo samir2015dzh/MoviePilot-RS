@@ -50,6 +50,10 @@ pub trait MediaRecognizer: Send + Sync + std::fmt::Debug {
         query: MetaQuery,
     ) -> BoxFuture<'a, Result<Option<MediaInfo>, String>>;
 
+    /// `run_module("clear_cache")` 中 TMDB 与豆瓣的部分：清空接口响应缓存与识别缓存（会写识别缓存文件，在阻塞
+    /// 线程上调用）；默认没有缓存。
+    fn clear_cache(&self) {}
+
     /// `tmdb_episodes`：TMDB 某季（或剧集组某组）的全部集信息；无结果或查询失败时为空。
     fn tmdb_episodes<'a>(
         &'a self,
@@ -146,6 +150,19 @@ impl ChainRecognizer {
 }
 
 impl MediaRecognizer for ChainRecognizer {
+    fn clear_cache(&self) {
+        let chain = self.chain.current();
+        if let Some(tmdb) = chain.tmdb() {
+            tracing::info!("开始清除TMDB缓存 ...");
+            tmdb.api().clear_cache();
+            tmdb.cache().clear();
+            tracing::info!("TMDB缓存清除完成");
+        }
+        if let Some(douban) = chain.douban() {
+            douban.module().clear_cache();
+        }
+    }
+
     fn parse_options(&self) -> Arc<ParseOptions> {
         Arc::clone(self.chain.current().parse_options())
     }

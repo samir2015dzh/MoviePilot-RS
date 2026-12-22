@@ -62,7 +62,7 @@
 //!   （Python 抛 `AttributeError`）；补全地址时不重新编码查询串。
 //! - **`ClawBot` 畸形报文**：`voice`/`mixed` 等字段不是字典时按空处理（Python 抛 `AttributeError` 中断本轮轮询）。
 //! - **配置校验**：`NotificationConf` 只校验字段类型，错误描述为简化格式（非 pydantic 原文）；
-//!   企业微信智能机器人模式（`WECHAT_MODE=bot`）实例跳过并告警。
+//!   企业微信智能机器人模式（`WECHAT_MODE=bot`）的实例记为初始化失败，不参与发送。
 //! - **随机源**：生产随机数取自操作系统（`getrandom`）；企业微信随机前缀为 16 位数字但首位可能为 0。
 //!
 //! # 延后事项

@@ -2,6 +2,7 @@
 //!
 //! 文件只由类别与数值 ID 确定，调用方传不进路径。目录与文件都以不跟随符号链接的方式打开，打开之后再核对是普通
 //! 文件：换成符号链接或管道的日志一律拒绝，检查与读取之间没有可以替换的时机（Python 先检查路径再打开）。
+//! 按文件名读取见 [`crate::LogDirectory`]。
 //!
 //! 全部方法都会阻塞，异步代码应在阻塞线程中调用。
 
@@ -22,7 +23,7 @@ const TAIL_BYTES: u64 = 100 * 1024;
 /// 每次最多读取的字节数。
 const CHUNK_BYTES: u64 = 1024 * 1024;
 /// 归档的文件数上限（Python `_LOG_DOWNLOAD_LIMIT`）。
-const COLLECT_LIMIT: usize = 10;
+pub(crate) const COLLECT_LIMIT: usize = 10;
 
 /// 读取失败。
 #[derive(Debug)]
@@ -50,11 +51,20 @@ impl From<io::Error> for LogReadError {
     }
 }
 
+/// 首次读到文件时返回的行。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Tail {
+    /// 末尾若干行
+    Last(usize),
+    /// 去掉开头若干行
+    Skip(usize),
+}
+
 /// 跟随日志的进度：文件滚动后由文件号识别并从头读起。
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct LogCursor {
-    /// 首次读到文件时返回的末尾行数；读过一次后为空
-    tail: Option<usize>,
+    /// 首次读到文件时返回哪些行；读过一次后为空
+    tail: Option<Tail>,
     /// 文件号与已返回到的位置；文件不存在时为空
     position: Option<(u64, u64)>,
 }
@@ -64,7 +74,21 @@ impl LogCursor {
     #[must_use]
     pub const fn from_tail(length: usize) -> Self {
         Self {
-            tail: Some(length),
+            tail: Some(Tail::Last(length)),
+            position: None,
+        }
+    }
+
+    /// Python 切片 `lines[-length:]`：正数为末尾 `length` 行，负数为去掉开头 `-length` 行；`length` 不为 0。
+    #[must_use]
+    pub fn from_slice(length: i64) -> Self {
+        let count = usize::try_from(length.unsigned_abs()).unwrap_or(usize::MAX);
+        Self {
+            tail: Some(if length < 0 {
+                Tail::Skip(count)
+            } else {
+                Tail::Last(count)
+            }),
             position: None,
         }
     }
@@ -153,40 +177,7 @@ impl ScopedLogReader {
     ///
     /// 见 [`LogReadError`]。
     pub fn follow(&self, cursor: &mut LogCursor) -> Result<Vec<String>, LogReadError> {
-        let Some(mut file) = self.current()? else {
-            cursor.position = None;
-            return Ok(Vec::new());
-        };
-        let metadata = file.metadata()?;
-        let (inode, size) = (metadata.ino(), metadata.len());
-        let start = if cursor.tail.is_some() {
-            size.saturating_sub(TAIL_BYTES)
-        } else {
-            cursor
-                .position
-                .filter(|(known, position)| *known == inode && *position <= size)
-                .map_or(0, |(_, position)| position)
-        };
-        file.seek(SeekFrom::Start(start))?;
-        let mut content = Vec::new();
-        file.take(CHUNK_BYTES).read_to_end(&mut content)?;
-        let end = content
-            .iter()
-            .rposition(|b| *b == b'\n')
-            .map_or(0, |i| i + 1);
-        content.truncate(end);
-        cursor.position = Some((inode, start + end as u64));
-        let tail = cursor.tail.take();
-        let mut complete = content.as_slice();
-        if tail.is_some() && start > 0 {
-            // 从中间开始读，第一行多半不完整。
-            let first = complete.iter().position(|b| *b == b'\n');
-            complete = first.map_or(&[][..], |i| &complete[i + 1..]);
-        }
-        let text = String::from_utf8_lossy(complete);
-        let lines = splitlines(&text);
-        let skipped = tail.map_or(0, |length| lines.len().saturating_sub(length));
-        Ok(lines[skipped..].iter().map(ToString::to_string).collect())
+        follow(self.current()?, cursor)
     }
 
     /// 当前日志与滚动备份，备份按修改时间从新到旧，最多十个；都没有时为空。
@@ -201,7 +192,7 @@ impl ScopedLogReader {
             return Ok(Vec::new());
         };
         let mut names = vec![self.name.clone()];
-        names.extend(self.backups(&directory)?);
+        names.extend(backups(&directory, &self.name)?);
         let mut files = Vec::with_capacity(names.len().min(COLLECT_LIMIT));
         for name in names {
             if files.len() == COLLECT_LIMIT {
@@ -216,34 +207,80 @@ impl ScopedLogReader {
         }
         Ok(files)
     }
+}
 
-    fn backups(&self, directory: &OwnedFd) -> Result<Vec<String>, LogReadError> {
-        let prefix = format!("{}.", self.name);
-        let mut backups = Vec::new();
-        for entry in Dir::read_from(directory).map_err(io::Error::from)? {
-            let entry = entry.map_err(io::Error::from)?;
-            let Ok(name) = entry.file_name().to_str() else {
-                continue;
-            };
-            if !name.starts_with(&prefix) {
-                continue;
-            }
-            let Ok(stat) = statat(directory, name, AtFlags::SYMLINK_NOFOLLOW) else {
-                continue;
-            };
-            let kind = FileType::from_raw_mode(stat.st_mode);
-            if matches!(kind, FileType::RegularFile | FileType::Symlink) {
-                backups.push(((stat.st_mtime, stat.st_mtime_nsec), name.to_owned()));
-            }
-        }
-        // 修改时间相同时按名称，`.1` 比 `.2` 新。
-        backups.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| a.1.cmp(&b.1)));
-        Ok(backups.into_iter().map(|(_, name)| name).collect())
+/// 从已打开的日志读取 `cursor` 之后的完整行，见 [`ScopedLogReader::follow`]。
+pub(crate) fn follow(
+    file: Option<File>,
+    cursor: &mut LogCursor,
+) -> Result<Vec<String>, LogReadError> {
+    let Some(mut file) = file else {
+        cursor.position = None;
+        return Ok(Vec::new());
+    };
+    let metadata = file.metadata()?;
+    let (inode, size) = (metadata.ino(), metadata.len());
+    let start = if cursor.tail.is_some() {
+        size.saturating_sub(TAIL_BYTES)
+    } else {
+        cursor
+            .position
+            .filter(|(known, position)| *known == inode && *position <= size)
+            .map_or(0, |(_, position)| position)
+    };
+    file.seek(SeekFrom::Start(start))?;
+    let mut content = Vec::new();
+    file.take(CHUNK_BYTES).read_to_end(&mut content)?;
+    let end = content
+        .iter()
+        .rposition(|b| *b == b'\n')
+        .map_or(0, |i| i + 1);
+    content.truncate(end);
+    cursor.position = Some((inode, start + end as u64));
+    let tail = cursor.tail.take();
+    let mut complete = content.as_slice();
+    if tail.is_some() && start > 0 {
+        // 从中间开始读，第一行多半不完整。
+        let first = complete.iter().position(|b| *b == b'\n');
+        complete = first.map_or(&[][..], |i| &complete[i + 1..]);
     }
+    let text = String::from_utf8_lossy(complete);
+    let lines = splitlines(&text);
+    let skipped = match tail {
+        Some(Tail::Last(length)) => lines.len().saturating_sub(length),
+        Some(Tail::Skip(count)) => count.min(lines.len()),
+        None => 0,
+    };
+    Ok(lines[skipped..].iter().map(ToString::to_string).collect())
+}
+
+/// 目录下 `name` 的滚动备份 `<name>.*`，按修改时间从新到旧；符号链接也列出，由打开时拒绝。
+pub(crate) fn backups(directory: &OwnedFd, name: &str) -> Result<Vec<String>, LogReadError> {
+    let prefix = format!("{name}.");
+    let mut backups = Vec::new();
+    for entry in Dir::read_from(directory).map_err(io::Error::from)? {
+        let entry = entry.map_err(io::Error::from)?;
+        let Ok(name) = entry.file_name().to_str() else {
+            continue;
+        };
+        if !name.starts_with(&prefix) {
+            continue;
+        }
+        let Ok(stat) = statat(directory, name, AtFlags::SYMLINK_NOFOLLOW) else {
+            continue;
+        };
+        let kind = FileType::from_raw_mode(stat.st_mode);
+        if matches!(kind, FileType::RegularFile | FileType::Symlink) {
+            backups.push(((stat.st_mtime, stat.st_mtime_nsec), name.to_owned()));
+        }
+    }
+    // 修改时间相同时按名称，`.1` 比 `.2` 新。
+    backups.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| a.1.cmp(&b.1)));
+    Ok(backups.into_iter().map(|(_, name)| name).collect())
 }
 
 /// 在目录下打开一项而不跟随符号链接；不存在时为 `None`。
-fn open(
+pub(crate) fn open(
     directory: impl std::os::fd::AsFd,
     name: &str,
     flags: OFlags,
@@ -253,12 +290,14 @@ fn open(
     match openat(directory, name, flags, Mode::empty()) {
         Ok(fd) => Ok(Some(fd)),
         Err(Errno::NOENT) => Ok(None),
-        Err(Errno::LOOP | Errno::NOTDIR | Errno::NXIO) => Err(LogReadError::Refused),
+        Err(Errno::LOOP | Errno::NOTDIR | Errno::NXIO | Errno::NAMETOOLONG) => {
+            Err(LogReadError::Refused)
+        }
         Err(error) => Err(LogReadError::Io(error.into())),
     }
 }
 
-fn open_file(directory: &OwnedFd, name: &str) -> Result<Option<File>, LogReadError> {
+pub(crate) fn open_file(directory: &OwnedFd, name: &str) -> Result<Option<File>, LogReadError> {
     let Some(file) = open(directory, name, OFlags::empty())?.map(File::from) else {
         return Ok(None);
     };

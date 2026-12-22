@@ -37,10 +37,22 @@ pub enum HttpError {
     TooManyRedirects(usize),
     /// 底层传输错误
     #[error("{0}")]
-    Transport(#[from] reqwest::Error),
+    Transport(#[source] reqwest::Error),
     /// 响应正文不是期望的 JSON
     #[error("响应不是有效的 JSON：{0}")]
     Json(#[from] serde_json::Error),
+}
+
+impl From<reqwest::Error> for HttpError {
+    /// 去掉地址里的查询参数、账号与口令：API key 与 passkey 在那里，错误文本会写进日志。
+    fn from(mut error: reqwest::Error) -> Self {
+        if let Some(url) = error.url_mut() {
+            url.set_query(None);
+            let _ = url.set_username("");
+            let _ = url.set_password(None);
+        }
+        Self::Transport(error)
+    }
 }
 
 impl HttpError {

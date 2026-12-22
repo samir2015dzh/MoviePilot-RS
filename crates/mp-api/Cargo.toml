@@ -30,6 +30,7 @@ mp-image = { version = "0.1.0", path = "../mp-image" }
 mp-interaction = { version = "0.1.0", path = "../mp-interaction" }
 mp-library = { version = "0.1.0", path = "../mp-library" }
 mp-log = { version = "0.1.0", path = "../mp-log" }
+mp-maintenance = { version = "0.1.0", path = "../mp-maintenance" }
 mp-media = { version = "0.1.0", path = "../mp-media" }
 mp-mediaserver = { version = "0.1.0", path = "../mp-mediaserver" }
 mp-message = { version = "0.1.0", path = "../mp-message" }
@@ -59,7 +60,7 @@ mp-transfer-flow = { version = "0.1.0", path = "../mp-transfer-flow" }
 mp-transfer-manual = { version = "0.1.0", path = "../mp-transfer-manual" }
 regex = "1.13.2"
 ring = "0.17.14"
-rustix = { version = "1", default-features = false, features = ["fs", "std"] }
+rustix = { version = "1", default-features = false, features = ["fs", "param", "std"] }
 serde = "1.0.229"
 serde_json = { version = "1.0.157", features = ["preserve_order"] }
 sqlx = { version = "0.9.1", default-features = false, features = ["postgres"] }
@@ -73,9 +74,11 @@ workspace = true
 http-body-util = "0.1.5"
 mp-db = { version = "0.1.0", path = "../mp-db" }
 sqlx = { version = "0.9.1", default-features = false, features = ["postgres", "runtime-tokio"] }
+png = "0.18.1"
 rcgen = { version = "0.14.11", default-features = false, features = ["crypto", "pem", "ring"] }
 rustls = { version = "0.23.48", default-features = false, features = ["ring", "std", "tls12"] }
 tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "net", "io-util", "time", "sync", "test-util"] }
+sha2 = "0.11.3"
 tokio-rustls = { version = "0.26.6", default-features = false, features = ["ring", "tls12"] }
 tower = { version = "0.5.3", features = ["util"] }
 tracing-subscriber = { version = "0.3.23", default-features = false, features = ["registry", "std"] }
