@@ -45,7 +45,7 @@ const COLUMNS: [&str; 13] = [
 
 fn placeholder(index: usize) -> String {
     let cast = if matches!(COLUMNS[index], "seasoninfo" | "note") {
-        "::json"
+        "::text::json"
     } else {
         ""
     };
@@ -54,7 +54,17 @@ fn placeholder(index: usize) -> String {
 
 fn update_sql() -> String {
     let assignments: Vec<String> = (2..COLUMNS.len())
-        .map(|i| format!("{} = {}", COLUMNS[i], placeholder(i)))
+        .map(|i| {
+            let (column, value) = (COLUMNS[i], placeholder(i));
+            if column == "note" {
+                // SQLAlchemy 不写没有变化的属性：数据库 NULL 读出为 None，新值也是 None 时保持 NULL。
+                return format!(
+                    "note = CASE WHEN note IS NULL AND ${0} = 'null' THEN NULL ELSE {value} END",
+                    i + 1
+                );
+            }
+            format!("{column} = {value}")
+        })
         .collect();
     format!(
         "UPDATE mediaserveritem SET {} WHERE server = $1 AND item_id = $2",

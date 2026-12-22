@@ -1,0 +1,240 @@
+{
+ "meta": {
+  "generator": "scripts/export_mediaserver_contract.py",
+  "git": {
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {
+   "pydantic": "2.13.4",
+   "fastapi": "0.141.1",
+   "sqlalchemy": "2.0.52"
+  },
+  "hostname": "contract-host",
+  "items": 28
+ },
+ "secret": "contract-resource-secret-key-000000000000",
+ "sign": [
+  {
+   "url": "",
+   "signed": ""
+  },
+  {
+   "url": "http://emby.example:8096/Items/1/Images/Primary",
+   "signed": "http://emby.example:8096/Items/1/Images/Primary#mp_sig=afb8899d7ebca4da45418b3409dbbc4dc23319f54e1f0e9d6ff8968f2150c210&mp_purpose=image-proxy"
+  },
+  {
+   "url": "https://emby.example/Items/1/Images/Primary?tag=a&b=1",
+   "signed": "https://emby.example/Items/1/Images/Primary?tag=a&b=1#mp_sig=86f0c59b9b4f7c0222479fedf1831cb971136cff92dd3ac13ca2c53b74709452&mp_purpose=image-proxy"
+  },
+  {
+   "url": "https://example.org/a#old",
+   "signed": "https://example.org/a#mp_sig=dc83e9e47914a63913010e675de60d1193bfb0a4b39fd120642000e9a94a790c&mp_purpose=image-proxy"
+  },
+  {
+   "url": "https://example.org",
+   "signed": "https://example.org#mp_sig=df5a78b612aae83435afc5dc7ef77b4a1060788864701fdcdcecb7a149005837&mp_purpose=image-proxy"
+  },
+  {
+   "url": "https://example.org/?",
+   "signed": "https://example.org/#mp_sig=4cab61d92f8cd806866c9d73e45451673e3506dd3c400414e4c5ef1ab95b3917&mp_purpose=image-proxy"
+  },
+  {
+   "url": "https://example.org/a;p?q#f",
+   "signed": "https://example.org/a;p?q#mp_sig=4893895ca2c5f99c6deb3e6736977d14c21484c9eb56d39c08010f2fa6123a41&mp_purpose=image-proxy"
+  },
+  {
+   "url": "HTTPS://Example.org/A",
+   "signed": "https://Example.org/A#mp_sig=a448c21c8e8fd2257c165ea1a9e25ff8ac48275c4ecf8f21811a5ddec0041dc6&mp_purpose=image-proxy"
+  },
+  {
+   "url": "http://例子.example/图片.jpg?名=值",
+   "signed": "http://例子.example/图片.jpg?名=值#mp_sig=21c15f6a845dc5ce5be44ff667b982ec3b95dc60f7280d9cc0f0cfd281cafb82&mp_purpose=image-proxy"
+  },
+  {
+   "url": "/relative/a.jpg",
+   "signed": "/relative/a.jpg"
+  },
+  {
+   "url": "ftp://example.org/a",
+   "signed": "ftp://example.org/a"
+  },
+  {
+   "url": "http:///x",
+   "signed": "http:///x"
+  },
+  {
+   "url": "data:image/png;base64,AAAA",
+   "signed": "data:image/png;base64,AAAA"
+  },
+  {
+   "url": "https://u:p@example.org:8443/a b",
+   "signed": "https://u:p@example.org:8443/a b#mp_sig=188c600ffee98e9ffc8bc2c86c2dc987d9b880771dfa9153b558c5e7b423aa24&mp_purpose=image-proxy"
+  },
+  {
+   "url": "https://[::1]:80/a",
+   "signed": "https://[::1]:80/a#mp_sig=fd2ddc52738c209fac74e0026be75bcc5891dc7316ba8f954d8ebd23247d7749&mp_purpose=image-proxy"
+  }
+ ],
+ "types": [
+  {
+   "input": null,
+   "type": "电影"
+  },
+  {
+   "input": "",
+   "type": "电影"
+  },
+  {
+   "input": "Movie",
+   "type": "电影"
+  },
+  {
+   "input": "电影",
+   "type": "电影"
+  },
+  {
+   "input": "电视剧",
+   "type": "电视剧"
+  },
+  {
+   "input": " TV ",
+   "type": "电视剧"
+  },
+  {
+   "input": "Series",
+   "type": "电视剧"
+  },
+  {
+   "input": "SHOW",
+   "type": "电视剧"
+  },
+  {
+   "input": "tvshow",
+   "type": "电影"
+  },
+  {
+   "input": "Video",
+   "type": "电影"
+  }
+ ],
+ "schedules": [
+  {
+   "default": 6,
+   "configs": [
+    {
+     "name": "default",
+     "type": "emby",
+     "enabled": true
+    },
+    {
+     "name": "custom",
+     "type": "emby",
+     "enabled": true,
+     "sync_interval": 12
+    },
+    {
+     "name": "off",
+     "type": "emby",
+     "enabled": true,
+     "sync_interval": 0
+    },
+    {
+     "name": "negative",
+     "type": "emby",
+     "enabled": true,
+     "sync_interval": -1
+    },
+    {
+     "name": "disabled",
+     "type": "emby",
+     "enabled": false,
+     "sync_interval": 3
+    },
+    {
+     "name": "",
+     "type": "emby",
+     "enabled": true
+    },
+    {
+     "name": "无类型",
+     "enabled": true
+    },
+    {
+     "name": "My Plex",
+     "type": "plex",
+     "enabled": true,
+     "sync_interval": 8
+    },
+    {
+     "name": "custom",
+     "type": "emby",
+     "enabled": true,
+     "sync_interval": 3
+    }
+   ],
+   "schedules": [
+    {
+     "id": "mediaserver_sync_37a8eec1ce19",
+     "name": "同步媒体服务器 - default",
+     "server": "default",
+     "interval": 6
+    },
+    {
+     "id": "mediaserver_sync_6cdfd271da63",
+     "name": "同步媒体服务器 - custom",
+     "server": "custom",
+     "interval": 3
+    },
+    {
+     "id": "mediaserver_sync_65a06263b256",
+     "name": "同步媒体服务器 - My Plex",
+     "server": "My Plex",
+     "interval": 8
+    }
+   ],
+   "enabled": [
+    "default",
+    "custom",
+    "off",
+    "negative",
+    "My Plex"
+   ]
+  },
+  {
+   "default": 0,
+   "configs": [
+    {
+     "name": "a",
+     "type": "emby",
+     "enabled": true
+    },
+    {
+     "name": "b",
+     "type": "emby",
+     "enabled": true,
+     "sync_interval": 1
+    }
+   ],
+   "schedules": [
+    {
+     "id": "mediaserver_sync_3e23e8160039",
+     "name": "同步媒体服务器 - b",
+     "server": "b",
+     "interval": 1
+    }
+   ],
+   "enabled": [
+    "a",
+    "b"
+   ]
+  },
+  {
+   "default": 6,
+   "configs": null,
+   "schedules": [],
+   "enabled": []
+  }
+ ]
+}

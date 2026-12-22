@@ -290,6 +290,7 @@ impl LibrarySync {
                 if !self
                     .sync_server(host, name, index, selected, &mut totals)
                     .await?
+                    || host.stopped()
                 {
                     return Ok(());
                 }
