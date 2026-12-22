@@ -176,7 +176,11 @@ fn json_text(value: &Value) -> String {
 fn push_bind(builder: &mut QueryBuilder<Postgres>, kind: Kind, value: &Value) {
     match kind {
         Kind::Text => {
-            builder.push_bind(value.as_str().map(str::to_owned));
+            builder.push_bind(match value {
+                // 站点接口给出的用户 ID 是整数，文本列照样保存
+                Value::Number(number) => Some(number.to_string()),
+                other => other.as_str().map(str::to_owned),
+            });
         }
         Kind::Int => {
             builder.push_bind(match value {

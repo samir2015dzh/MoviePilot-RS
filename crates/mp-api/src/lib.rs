@@ -133,6 +133,7 @@ pub mod recognize;
 pub mod registry;
 pub mod response;
 pub mod routes;
+mod site_notifier;
 pub mod store;
 pub mod sysinfo;
 pub mod transfer_flow;
@@ -450,6 +451,14 @@ impl AppState {
     /// 注入索引器模块与站点访问（只生效一次；契约测试换成替身 HTTP）。
     pub fn set_site_access(&self, access: Arc<mp_site_access::SiteAccess>) {
         let _ = self.site_access.set(access);
+    }
+
+    /// 站点数据刷新：事件发往事件总线，通知写日志。
+    pub fn site_data(&self, service: &Arc<AuthService>) -> mp_site_access::SiteData {
+        mp_site_access::SiteData::new(
+            self.site_access(service),
+            Arc::new(site_notifier::BusNotifier(self.event_bus().cloned())),
+        )
     }
 
     /// 索引器模块与站点访问；未注入时按当前数据库、部署配置与资源包接口组合。

@@ -20,7 +20,6 @@ r"""
 from __future__ import annotations
 
 import argparse
-import copy
 import importlib.util
 import json
 import math
@@ -105,29 +104,18 @@ class MailPage(str):
 
 
 def _install_routes(http: Any) -> dict[str, list[Any]]:
-    """按地址应答；解析器逐次传入 Cookie、代理与超时，以这些参数为准。"""
-    from app.adapters.network.http import cookie_parse  # noqa: PLC0415
-
+    """按地址应答。"""
     routes: dict[str, list[Any]] = {}
     take = type(http).take
 
-    class Client:
-        def __init__(self, client: Any, options: dict[str, Any]) -> None:
-            cookies = options.get("cookies", client._cookies)  # noqa: SLF001
-            self._headers = client._headers  # noqa: SLF001
-            self._cookies = cookie_parse(cookies) if isinstance(cookies, str) else cookies
-            self._proxies = options.get("proxies", client._proxies)  # noqa: SLF001
-            self._timeout = options.get("timeout", client._timeout)  # noqa: SLF001
-
     def routed(client: Any, method: str, url: str, options: dict[str, Any]) -> Any:
-        # 解析器翻页时会改写同一个参数字典，记录请求发出时的内容；查询参数算作地址的一部分
-        options = copy.deepcopy(options)
+        # 查询参数算作地址的一部分
         params = options.get("params")
         replies = routes.get(f"{url}?{urlencode(params)}" if params else url)
         reply = {"status": 404, "headers": access_contract.HTML, "body": "no route"} if not replies else (
             replies.pop(0) if len(replies) > 1 else replies[0])
         http.replies = [reply]
-        return take(http, Client(client, options), method, url, options)
+        return take(http, client, method, url, options)
 
     http.take = routed
     return routes

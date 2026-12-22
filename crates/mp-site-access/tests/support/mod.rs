@@ -219,6 +219,7 @@ pub fn settings(contract: &Value) -> AccessSettings {
         normal_user_agent: text("normal_user_agent").unwrap_or_default(),
         proxy: text("proxy"),
         detect: DetectMode::Performance,
+        site_message: true,
     }
 }
 

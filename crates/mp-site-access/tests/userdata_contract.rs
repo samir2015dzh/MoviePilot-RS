@@ -13,7 +13,7 @@ use std::sync::Arc;
 
 use jiff::tz::TimeZone;
 use mp_site::throttle::RequestRateLimiter;
-use mp_site_access::SiteAccess;
+use mp_site_access::{AccessSettings, SiteAccess};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use support::{Diff, FakeHttp, FakeSites, FakeSleep, access, mask_time, settings};
@@ -34,7 +34,10 @@ async fn replay(diff: &mut Diff, pool: &PgPool, contract: &Value, name: &str, sc
         Arc::clone(&http),
         Arc::<FakeSites>::default(),
         Arc::new(RequestRateLimiter::default()),
-        settings(contract),
+        AccessSettings {
+            site_message: scenario["messages"] == true,
+            ..settings(contract)
+        },
     )
     .into_deps();
     deps.tz = TimeZone::get(contract["timezone"].as_str().unwrap()).unwrap();
@@ -42,7 +45,7 @@ async fn replay(diff: &mut Diff, pool: &PgPool, contract: &Value, name: &str, sc
     let access = SiteAccess::new(deps);
     let want = &scenario["result"];
     let mut got = access
-        .refresh_userdata(&scenario["site"], scenario["messages"] == true)
+        .refresh_userdata(&scenario["site"])
         .await
         .map_or(Value::Null, Value::Object);
     if want["error"] == true {

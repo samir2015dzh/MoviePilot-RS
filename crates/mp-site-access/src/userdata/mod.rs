@@ -294,9 +294,9 @@ async fn attempt<'a>(
 
 impl SiteAccess {
     /// 刷新站点用户数据（`IndexerModule.refresh_userdata`）。没有对应的解析器或解析出错时为 `None`；
-    /// 没有取到用户时返回带 `err_msg` 的数据。`messages` 为是否读取站点消息（`SITE_MESSAGE`）。
-    pub async fn refresh_userdata(&self, site: &Value, messages: bool) -> Option<UserData> {
-        match self.userdata(site, messages).await {
+    /// 没有取到用户时返回带 `err_msg` 的数据。
+    pub async fn refresh_userdata(&self, site: &Value) -> Option<UserData> {
+        match self.userdata(site, self.settings().site_message).await {
             Ok(data) => data,
             Err(error) => {
                 tracing::error!("站点 {} 用户数据解析出错：{error}", site_name(site));
@@ -399,4 +399,20 @@ impl SiteAccess {
         };
         Ok(data)
     }
+}
+
+/// 页面 `<head>` 中声明的第一个图标地址。
+///
+/// # Errors
+///
+/// 页面带编码声明，无法解析。
+pub(crate) fn icon_link(text: &str) -> Result<Option<String>, String> {
+    let page = session::page(text).map_err(|error| error.to_string())?;
+    let Some(page) = page else {
+        return Ok(None);
+    };
+    page.root()
+        .strings(r#"//head/link[contains(@rel, "icon")]/@href"#)
+        .map(|links| links.into_iter().next())
+        .map_err(|error| error.to_string())
 }
