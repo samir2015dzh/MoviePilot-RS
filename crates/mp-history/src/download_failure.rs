@@ -186,7 +186,8 @@ pub async fn delete_by_fingerprints(
     Ok(done.rows_affected())
 }
 
-/// `delete_expired`：按主键顺序删除最多 `limit` 条 `next_retry_at < before_time` 的记录，返回行数。
+/// `delete_expired`：按主键顺序删除最多 `limit` 条 `next_retry_at < before_time` 的记录，返回行数。外层重复条件：
+/// 选中之后又失败一次、冷却时间已推后的记录不删。
 ///
 /// # Errors
 ///
@@ -198,7 +199,7 @@ pub async fn delete_expired(
 ) -> HistoryResult<u64> {
     let done = sqlx::query(
         "DELETE FROM downloadfailure WHERE id IN (SELECT id FROM downloadfailure \
-         WHERE next_retry_at < $1 ORDER BY id LIMIT $2)",
+         WHERE next_retry_at < $1 ORDER BY id LIMIT $2) AND next_retry_at < $1",
     )
     .bind(before_time)
     .bind(limit)

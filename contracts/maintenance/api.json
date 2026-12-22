@@ -1,0 +1,1041 @@
+{
+ "meta": {
+  "generator": "scripts/export_maintenance_contract.py",
+  "git": {
+   "dirty": false,
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e"
+  },
+  "hostname": "contract-host",
+  "items": 45,
+  "normalization": {
+   "created": "新建备份的文件名换成 <created:N>，时间与大小换成占位符"
+  },
+  "packages": {
+   "fastapi": "0.141.1",
+   "pydantic": "2.13.4",
+   "sqlalchemy": "2.0.52"
+  },
+  "python": "3.14.11"
+ },
+ "scenarios": [
+  {
+   "busy": false,
+   "files": [],
+   "name": "创建、校验、列出与删除",
+   "policy": {
+    "DB_BACKUP_MAX_COUNT": 30,
+    "DB_BACKUP_RETENTION_DAYS": 0
+   },
+   "steps": [
+    {
+     "body": {
+      "data": [],
+      "message": "",
+      "success": true
+     },
+     "headers": {
+      "x-result-count": "0",
+      "x-total-count": "0"
+     },
+     "left": null,
+     "method": "GET",
+     "path": "/api/v1/system/database/backups",
+     "status": 200
+    },
+    {
+     "body": {
+      "data": {
+       "created_at": "<time>",
+       "db_type": "postgresql",
+       "name": "<created:1>",
+       "size": "<size>"
+      },
+      "message": "",
+      "success": true
+     },
+     "headers": {},
+     "left": [
+      "<created:1>"
+     ],
+     "method": "POST",
+     "path": "/api/v1/system/database/backups",
+     "status": 200
+    },
+    {
+     "body": {
+      "data": [
+       {
+        "created_at": "<time>",
+        "db_type": "postgresql",
+        "name": "<created:1>",
+        "size": "<size>"
+       }
+      ],
+      "message": "",
+      "success": true
+     },
+     "headers": {
+      "x-result-count": "1",
+      "x-total-count": "1"
+     },
+     "left": [
+      "<created:1>"
+     ],
+     "method": "GET",
+     "path": "/api/v1/system/database/backups",
+     "status": 200
+    },
+    {
+     "body": {
+      "data": {
+       "method": "pg_restore --list",
+       "valid": true
+      },
+      "message": "",
+      "success": true
+     },
+     "headers": {},
+     "left": [
+      "<created:1>"
+     ],
+     "method": "POST",
+     "path": "/api/v1/system/database/backups/{created:1}/verify",
+     "status": 200
+    },
+    {
+     "body": {
+      "data": null,
+      "message": "",
+      "success": true
+     },
+     "headers": {},
+     "left": [],
+     "method": "DELETE",
+     "path": "/api/v1/system/database/backups/{created:1}",
+     "status": 200
+    },
+    {
+     "body": {
+      "data": null,
+      "message": "数据库备份不存在",
+      "success": false
+     },
+     "headers": {},
+     "left": [],
+     "method": "DELETE",
+     "path": "/api/v1/system/database/backups/{created:1}",
+     "status": 404
+    },
+    {
+     "body": {
+      "data": null,
+      "message": "数据库备份不存在",
+      "success": false
+     },
+     "headers": {},
+     "left": [],
+     "method": "POST",
+     "path": "/api/v1/system/database/backups/{created:1}/verify",
+     "status": 404
+    },
+    {
+     "body": {
+      "data": [],
+      "message": "",
+      "success": true
+     },
+     "headers": {
+      "x-result-count": "0",
+      "x-total-count": "0"
+     },
+     "left": [],
+     "method": "GET",
+     "path": "/api/v1/system/database/backups",
+     "status": 200
+    }
+   ]
+  },
+  {
+   "busy": false,
+   "files": [
+    "moviepilot_v1.0.0_postgresql_20261101_030000.dump",
+    "moviepilot_v1.0.0_postgresql_20261102_030000.dump",
+    "moviepilot_v1.0.0_postgresql_20261103_030000.dump",
+    "moviepilot_v1.0.0_postgresql_20261104_030000.dump",
+    "moviepilot_v1.0.0_postgresql_20261105_030000.dump",
+    "moviepilot_v1.0.0_postgresql_20261106_030000.dump",
+    "moviepilot_v1.0.0_postgresql_20261107_030000.dump"
+   ],
+   "name": "列表分页",
+   "policy": {
+    "DB_BACKUP_MAX_COUNT": 30,
+    "DB_BACKUP_RETENTION_DAYS": 0
+   },
+   "steps": [
+    {
+     "body": {
+      "data": [
+       {
+        "created_at": "2026-11-07T03:00:00",
+        "db_type": "postgresql",
+        "name": "moviepilot_v1.0.0_postgresql_20261107_030000.dump",
+        "size": 3
+       },
+       {
+        "created_at": "2026-11-06T03:00:00",
+        "db_type": "postgresql",
+        "name": "moviepilot_v1.0.0_postgresql_20261106_030000.dump",
+        "size": 3
+       },
+       {
+        "created_at": "2026-11-05T03:00:00",
+        "db_type": "postgresql",
+        "name": "moviepilot_v1.0.0_postgresql_20261105_030000.dump",
+        "size": 3
+       },
+       {
+        "created_at": "2026-11-04T03:00:00",
+        "db_type": "postgresql",
+        "name": "moviepilot_v1.0.0_postgresql_20261104_030000.dump",
+        "size": 3
+       },
+       {
+        "created_at": "2026-11-03T03:00:00",
+        "db_type": "postgresql",
+        "name": "moviepilot_v1.0.0_postgresql_20261103_030000.dump",
+        "size": 3
+       },
+       {
+        "created_at": "2026-11-02T03:00:00",
+        "db_type": "postgresql",
+        "name": "moviepilot_v1.0.0_postgresql_20261102_030000.dump",
+        "size": 3
+       },
+       {
+        "created_at": "2026-11-01T03:00:00",
+        "db_type": "postgresql",
+        "name": "moviepilot_v1.0.0_postgresql_20261101_030000.dump",
+        "size": 3
+       }
+      ],
+      "message": "",
+      "success": true
+     },
+     "headers": {
+      "x-result-count": "7",
+      "x-total-count": "7"
+     },
+     "left": [
+      "moviepilot_v1.0.0_postgresql_20261101_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261102_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261103_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261104_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261105_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261106_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261107_030000.dump"
+     ],
+     "method": "GET",
+     "path": "/api/v1/system/database/backups",
+     "status": 200
+    },
+    {
+     "body": {
+      "data": [
+       {
+        "created_at": "2026-11-07T03:00:00",
+        "db_type": "postgresql",
+        "name": "moviepilot_v1.0.0_postgresql_20261107_030000.dump",
+        "size": 3
+       },
+       {
+        "created_at": "2026-11-06T03:00:00",
+        "db_type": "postgresql",
+        "name": "moviepilot_v1.0.0_postgresql_20261106_030000.dump",
+        "size": 3
+       },
+       {
+        "created_at": "2026-11-05T03:00:00",
+        "db_type": "postgresql",
+        "name": "moviepilot_v1.0.0_postgresql_20261105_030000.dump",
+        "size": 3
+       }
+      ],
+      "message": "",
+      "success": true
+     },
+     "headers": {
+      "x-page": "1",
+      "x-page-size": "3",
+      "x-result-count": "3",
+      "x-total-count": "7"
+     },
+     "left": [
+      "moviepilot_v1.0.0_postgresql_20261101_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261102_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261103_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261104_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261105_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261106_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261107_030000.dump"
+     ],
+     "method": "GET",
+     "path": "/api/v1/system/database/backups?page=1&count=3",
+     "status": 200
+    },
+    {
+     "body": {
+      "data": [
+       {
+        "created_at": "2026-11-01T03:00:00",
+        "db_type": "postgresql",
+        "name": "moviepilot_v1.0.0_postgresql_20261101_030000.dump",
+        "size": 3
+       }
+      ],
+      "message": "",
+      "success": true
+     },
+     "headers": {
+      "x-page": "3",
+      "x-page-size": "3",
+      "x-result-count": "1",
+      "x-total-count": "7"
+     },
+     "left": [
+      "moviepilot_v1.0.0_postgresql_20261101_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261102_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261103_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261104_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261105_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261106_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261107_030000.dump"
+     ],
+     "method": "GET",
+     "path": "/api/v1/system/database/backups?page=3&count=3",
+     "status": 200
+    },
+    {
+     "body": {
+      "data": [],
+      "message": "",
+      "success": true
+     },
+     "headers": {
+      "x-page": "9",
+      "x-page-size": "3",
+      "x-result-count": "0",
+      "x-total-count": "7"
+     },
+     "left": [
+      "moviepilot_v1.0.0_postgresql_20261101_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261102_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261103_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261104_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261105_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261106_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261107_030000.dump"
+     ],
+     "method": "GET",
+     "path": "/api/v1/system/database/backups?page=9&count=3",
+     "status": 200
+    },
+    {
+     "body": {
+      "data": [],
+      "message": "",
+      "success": true
+     },
+     "headers": {
+      "x-page": "2",
+      "x-page-size": "50",
+      "x-result-count": "0",
+      "x-total-count": "7"
+     },
+     "left": [
+      "moviepilot_v1.0.0_postgresql_20261101_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261102_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261103_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261104_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261105_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261106_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261107_030000.dump"
+     ],
+     "method": "GET",
+     "path": "/api/v1/system/database/backups?page=2",
+     "status": 200
+    },
+    {
+     "body": {
+      "data": [
+       {
+        "created_at": "2026-11-07T03:00:00",
+        "db_type": "postgresql",
+        "name": "moviepilot_v1.0.0_postgresql_20261107_030000.dump",
+        "size": 3
+       },
+       {
+        "created_at": "2026-11-06T03:00:00",
+        "db_type": "postgresql",
+        "name": "moviepilot_v1.0.0_postgresql_20261106_030000.dump",
+        "size": 3
+       }
+      ],
+      "message": "",
+      "success": true
+     },
+     "headers": {
+      "x-page": "1",
+      "x-page-size": "2",
+      "x-result-count": "2",
+      "x-total-count": "7"
+     },
+     "left": [
+      "moviepilot_v1.0.0_postgresql_20261101_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261102_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261103_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261104_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261105_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261106_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261107_030000.dump"
+     ],
+     "method": "GET",
+     "path": "/api/v1/system/database/backups?count=2",
+     "status": 200
+    },
+    {
+     "body": {
+      "data": [
+       {
+        "error_type": "greater_than_equal",
+        "location": [
+         "query",
+         "page"
+        ],
+        "message": "Input should be greater than or equal to 1"
+       }
+      ],
+      "message": "请求参数不正确",
+      "success": false
+     },
+     "headers": {},
+     "left": [
+      "moviepilot_v1.0.0_postgresql_20261101_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261102_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261103_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261104_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261105_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261106_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261107_030000.dump"
+     ],
+     "method": "GET",
+     "path": "/api/v1/system/database/backups?page=0&count=2",
+     "status": 422
+    },
+    {
+     "body": {
+      "data": [
+       {
+        "error_type": "greater_than_equal",
+        "location": [
+         "query",
+         "count"
+        ],
+        "message": "Input should be greater than or equal to 1"
+       }
+      ],
+      "message": "请求参数不正确",
+      "success": false
+     },
+     "headers": {},
+     "left": [
+      "moviepilot_v1.0.0_postgresql_20261101_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261102_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261103_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261104_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261105_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261106_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261107_030000.dump"
+     ],
+     "method": "GET",
+     "path": "/api/v1/system/database/backups?page=1&count=0",
+     "status": 422
+    },
+    {
+     "body": {
+      "data": [
+       {
+        "error_type": "int_parsing",
+        "location": [
+         "query",
+         "page"
+        ],
+        "message": "Input should be a valid integer, unable to parse string as an integer"
+       }
+      ],
+      "message": "请求参数不正确",
+      "success": false
+     },
+     "headers": {},
+     "left": [
+      "moviepilot_v1.0.0_postgresql_20261101_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261102_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261103_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261104_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261105_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261106_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261107_030000.dump"
+     ],
+     "method": "GET",
+     "path": "/api/v1/system/database/backups?page=x",
+     "status": 422
+    }
+   ]
+  },
+  {
+   "busy": false,
+   "files": [
+    "moviepilot_v1.0.0_postgresql_20261101_030000.dump",
+    "sqlite_20240101_000000.db",
+    "app.env"
+   ],
+   "name": "名称与类型",
+   "policy": {
+    "DB_BACKUP_MAX_COUNT": 30,
+    "DB_BACKUP_RETENTION_DAYS": 0
+   },
+   "steps": [
+    {
+     "body": {
+      "data": {
+       "method": "pg_restore --list",
+       "valid": false
+      },
+      "message": "",
+      "success": true
+     },
+     "headers": {},
+     "left": [
+      "app.env",
+      "moviepilot_v1.0.0_postgresql_20261101_030000.dump",
+      "sqlite_20240101_000000.db"
+     ],
+     "method": "POST",
+     "path": "/api/v1/system/database/backups/moviepilot_v1.0.0_postgresql_20261101_030000.dump/verify",
+     "status": 200
+    },
+    {
+     "body": {
+      "data": {
+       "method": "pg_restore --list",
+       "valid": false
+      },
+      "message": "",
+      "success": true
+     },
+     "headers": {},
+     "left": [
+      "app.env",
+      "moviepilot_v1.0.0_postgresql_20261101_030000.dump",
+      "sqlite_20240101_000000.db"
+     ],
+     "method": "POST",
+     "path": "/api/v1/system/database/backups/%20moviepilot_v1.0.0_postgresql_20261101_030000.dump%20/verify",
+     "status": 200
+    },
+    {
+     "body": {
+      "data": null,
+      "message": "数据库备份文件名无效",
+      "success": false
+     },
+     "headers": {},
+     "left": [
+      "app.env",
+      "moviepilot_v1.0.0_postgresql_20261101_030000.dump",
+      "sqlite_20240101_000000.db"
+     ],
+     "method": "POST",
+     "path": "/api/v1/system/database/backups/sqlite_20240101_000000.db/verify",
+     "status": 400
+    },
+    {
+     "body": {
+      "data": null,
+      "message": "数据库备份文件名无效",
+      "success": false
+     },
+     "headers": {},
+     "left": [
+      "app.env",
+      "moviepilot_v1.0.0_postgresql_20261101_030000.dump",
+      "sqlite_20240101_000000.db"
+     ],
+     "method": "POST",
+     "path": "/api/v1/system/database/backups/app.env/verify",
+     "status": 400
+    },
+    {
+     "body": {
+      "data": null,
+      "message": "数据库备份不存在",
+      "success": false
+     },
+     "headers": {},
+     "left": [
+      "app.env",
+      "moviepilot_v1.0.0_postgresql_20261101_030000.dump",
+      "sqlite_20240101_000000.db"
+     ],
+     "method": "POST",
+     "path": "/api/v1/system/database/backups/moviepilot_v1.0.0_postgresql_20261102_030000.dump/verify",
+     "status": 404
+    },
+    {
+     "body": {
+      "detail": "Not Found"
+     },
+     "headers": {},
+     "left": [
+      "app.env",
+      "moviepilot_v1.0.0_postgresql_20261101_030000.dump",
+      "sqlite_20240101_000000.db"
+     ],
+     "method": "POST",
+     "path": "/api/v1/system/database/backups/..%2Fmoviepilot_v1.0.0_postgresql_20261101_030000.dump/verify",
+     "status": 404
+    },
+    {
+     "body": {
+      "data": {
+       "method": "pg_restore --list",
+       "valid": false
+      },
+      "message": "",
+      "success": true
+     },
+     "headers": {},
+     "left": [
+      "app.env",
+      "moviepilot_v1.0.0_postgresql_20261101_030000.dump",
+      "sqlite_20240101_000000.db"
+     ],
+     "method": "POST",
+     "path": "/api/v1/system/database/backups/moviepilot_v1.0.0_postgresql_20261101_030000.dump%0A/verify",
+     "status": 200
+    },
+    {
+     "body": {
+      "data": null,
+      "message": "数据库备份文件名无效",
+      "success": false
+     },
+     "headers": {},
+     "left": [
+      "app.env",
+      "moviepilot_v1.0.0_postgresql_20261101_030000.dump",
+      "sqlite_20240101_000000.db"
+     ],
+     "method": "DELETE",
+     "path": "/api/v1/system/database/backups/app.env",
+     "status": 400
+    },
+    {
+     "body": {
+      "detail": "Not Found"
+     },
+     "headers": {},
+     "left": [
+      "app.env",
+      "moviepilot_v1.0.0_postgresql_20261101_030000.dump",
+      "sqlite_20240101_000000.db"
+     ],
+     "method": "DELETE",
+     "path": "/api/v1/system/database/backups/..%2Fmoviepilot_v1.0.0_postgresql_20261101_030000.dump",
+     "status": 404
+    },
+    {
+     "body": {
+      "data": null,
+      "message": "数据库备份文件名无效",
+      "success": false
+     },
+     "headers": {},
+     "left": [
+      "app.env",
+      "moviepilot_v1.0.0_postgresql_20261101_030000.dump",
+      "sqlite_20240101_000000.db"
+     ],
+     "method": "DELETE",
+     "path": "/api/v1/system/database/backups/..%5Capp.env",
+     "status": 400
+    },
+    {
+     "body": {
+      "data": null,
+      "message": "数据库备份不存在",
+      "success": false
+     },
+     "headers": {},
+     "left": [
+      "app.env",
+      "moviepilot_v1.0.0_postgresql_20261101_030000.dump",
+      "sqlite_20240101_000000.db"
+     ],
+     "method": "DELETE",
+     "path": "/api/v1/system/database/backups/moviepilot_v1.0.0_postgresql_20261102_030000.dump",
+     "status": 404
+    },
+    {
+     "body": {
+      "data": null,
+      "message": "数据库备份文件名无效",
+      "success": false
+     },
+     "headers": {},
+     "left": [
+      "app.env",
+      "moviepilot_v1.0.0_postgresql_20261101_030000.dump",
+      "sqlite_20240101_000000.db"
+     ],
+     "method": "DELETE",
+     "path": "/api/v1/system/database/backups/%E5%A4%87%E4%BB%BD",
+     "status": 400
+    },
+    {
+     "body": {
+      "data": null,
+      "message": "",
+      "success": true
+     },
+     "headers": {},
+     "left": [
+      "app.env",
+      "moviepilot_v1.0.0_postgresql_20261101_030000.dump"
+     ],
+     "method": "DELETE",
+     "path": "/api/v1/system/database/backups/sqlite_20240101_000000.db",
+     "status": 200
+    },
+    {
+     "body": {
+      "data": [
+       {
+        "created_at": "2026-11-01T03:00:00",
+        "db_type": "postgresql",
+        "name": "moviepilot_v1.0.0_postgresql_20261101_030000.dump",
+        "size": 3
+       }
+      ],
+      "message": "",
+      "success": true
+     },
+     "headers": {
+      "x-result-count": "1",
+      "x-total-count": "1"
+     },
+     "left": [
+      "app.env",
+      "moviepilot_v1.0.0_postgresql_20261101_030000.dump"
+     ],
+     "method": "GET",
+     "path": "/api/v1/system/database/backups",
+     "status": 200
+    },
+    {
+     "body": {
+      "detail": "Method Not Allowed"
+     },
+     "headers": {},
+     "left": [
+      "app.env",
+      "moviepilot_v1.0.0_postgresql_20261101_030000.dump"
+     ],
+     "method": "PUT",
+     "path": "/api/v1/system/database/backups/moviepilot_v1.0.0_postgresql_20261101_030000.dump",
+     "status": 405
+    },
+    {
+     "body": {
+      "detail": "Method Not Allowed"
+     },
+     "headers": {},
+     "left": [
+      "app.env",
+      "moviepilot_v1.0.0_postgresql_20261101_030000.dump"
+     ],
+     "method": "GET",
+     "path": "/api/v1/system/database/backups/moviepilot_v1.0.0_postgresql_20261101_030000.dump",
+     "status": 405
+    },
+    {
+     "body": {
+      "detail": "Method Not Allowed"
+     },
+     "headers": {},
+     "left": [
+      "app.env",
+      "moviepilot_v1.0.0_postgresql_20261101_030000.dump"
+     ],
+     "method": "GET",
+     "path": "/api/v1/system/database/backups/moviepilot_v1.0.0_postgresql_20261101_030000.dump/verify",
+     "status": 405
+    }
+   ]
+  },
+  {
+   "busy": false,
+   "files": [
+    "postgresql_20261322_030000.dump",
+    "moviepilot_v1.0.0_postgresql_20261101_030000.dump"
+   ],
+   "name": "时间无效的文件名使列表失败",
+   "policy": {
+    "DB_BACKUP_MAX_COUNT": 30,
+    "DB_BACKUP_RETENTION_DAYS": 0
+   },
+   "steps": [
+    {
+     "body": {
+      "data": null,
+      "message": "读取数据库备份列表失败，请查看日志",
+      "success": false
+     },
+     "headers": {},
+     "left": [
+      "moviepilot_v1.0.0_postgresql_20261101_030000.dump",
+      "postgresql_20261322_030000.dump"
+     ],
+     "method": "GET",
+     "path": "/api/v1/system/database/backups",
+     "status": 500
+    },
+    {
+     "body": {
+      "data": null,
+      "message": "",
+      "success": true
+     },
+     "headers": {},
+     "left": [
+      "moviepilot_v1.0.0_postgresql_20261101_030000.dump"
+     ],
+     "method": "DELETE",
+     "path": "/api/v1/system/database/backups/postgresql_20261322_030000.dump",
+     "status": 200
+    },
+    {
+     "body": {
+      "data": [
+       {
+        "created_at": "2026-11-01T03:00:00",
+        "db_type": "postgresql",
+        "name": "moviepilot_v1.0.0_postgresql_20261101_030000.dump",
+        "size": 3
+       }
+      ],
+      "message": "",
+      "success": true
+     },
+     "headers": {
+      "x-result-count": "1",
+      "x-total-count": "1"
+     },
+     "left": [
+      "moviepilot_v1.0.0_postgresql_20261101_030000.dump"
+     ],
+     "method": "GET",
+     "path": "/api/v1/system/database/backups",
+     "status": 200
+    }
+   ]
+  },
+  {
+   "busy": false,
+   "files": [
+    "moviepilot_v1.0.0_postgresql_20261101_030000.dump"
+   ],
+   "name": "负数保留策略",
+   "policy": {
+    "DB_BACKUP_MAX_COUNT": -1,
+    "DB_BACKUP_RETENTION_DAYS": 0
+   },
+   "steps": [
+    {
+     "body": {
+      "data": null,
+      "message": "读取数据库备份列表失败，请查看日志",
+      "success": false
+     },
+     "headers": {},
+     "left": [
+      "moviepilot_v1.0.0_postgresql_20261101_030000.dump"
+     ],
+     "method": "GET",
+     "path": "/api/v1/system/database/backups",
+     "status": 500
+    },
+    {
+     "body": {
+      "data": null,
+      "message": "创建数据库备份失败，请查看日志",
+      "success": false
+     },
+     "headers": {},
+     "left": [
+      "moviepilot_v1.0.0_postgresql_20261101_030000.dump"
+     ],
+     "method": "POST",
+     "path": "/api/v1/system/database/backups",
+     "status": 500
+    },
+    {
+     "body": {
+      "data": null,
+      "message": "数据库备份文件名无效",
+      "success": false
+     },
+     "headers": {},
+     "left": [
+      "moviepilot_v1.0.0_postgresql_20261101_030000.dump"
+     ],
+     "method": "POST",
+     "path": "/api/v1/system/database/backups/moviepilot_v1.0.0_postgresql_20261101_030000.dump/verify",
+     "status": 400
+    },
+    {
+     "body": {
+      "data": null,
+      "message": "数据库备份文件名无效",
+      "success": false
+     },
+     "headers": {},
+     "left": [
+      "moviepilot_v1.0.0_postgresql_20261101_030000.dump"
+     ],
+     "method": "DELETE",
+     "path": "/api/v1/system/database/backups/moviepilot_v1.0.0_postgresql_20261101_030000.dump",
+     "status": 400
+    }
+   ]
+  },
+  {
+   "busy": false,
+   "files": [
+    "moviepilot_v1.0.0_postgresql_20261101_030000.dump",
+    "moviepilot_v1.0.0_postgresql_20261102_030000.dump",
+    "moviepilot_v1.0.0_postgresql_20261103_030000.dump",
+    "moviepilot_v1.0.0_postgresql_20261104_030000.dump",
+    "moviepilot_v1.0.0_postgresql_20261105_030000.dump",
+    "moviepilot_v1.0.0_postgresql_20261106_030000.dump",
+    "moviepilot_v1.0.0_postgresql_20261107_030000.dump",
+    "app.env"
+   ],
+   "name": "按份数保留",
+   "policy": {
+    "DB_BACKUP_MAX_COUNT": 3,
+    "DB_BACKUP_RETENTION_DAYS": 0
+   },
+   "steps": [
+    {
+     "body": {
+      "data": {
+       "created_at": "<time>",
+       "db_type": "postgresql",
+       "name": "<created:1>",
+       "size": "<size>"
+      },
+      "message": "",
+      "success": true
+     },
+     "headers": {},
+     "left": [
+      "<created:1>",
+      "app.env",
+      "moviepilot_v1.0.0_postgresql_20261106_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261107_030000.dump"
+     ],
+     "method": "POST",
+     "path": "/api/v1/system/database/backups",
+     "status": 200
+    },
+    {
+     "body": {
+      "data": [
+       {
+        "created_at": "<time>",
+        "db_type": "postgresql",
+        "name": "<created:1>",
+        "size": "<size>"
+       },
+       {
+        "created_at": "2026-11-07T03:00:00",
+        "db_type": "postgresql",
+        "name": "moviepilot_v1.0.0_postgresql_20261107_030000.dump",
+        "size": 3
+       },
+       {
+        "created_at": "2026-11-06T03:00:00",
+        "db_type": "postgresql",
+        "name": "moviepilot_v1.0.0_postgresql_20261106_030000.dump",
+        "size": 3
+       }
+      ],
+      "message": "",
+      "success": true
+     },
+     "headers": {
+      "x-result-count": "3",
+      "x-total-count": "3"
+     },
+     "left": [
+      "<created:1>",
+      "app.env",
+      "moviepilot_v1.0.0_postgresql_20261106_030000.dump",
+      "moviepilot_v1.0.0_postgresql_20261107_030000.dump"
+     ],
+     "method": "GET",
+     "path": "/api/v1/system/database/backups",
+     "status": 200
+    }
+   ]
+  },
+  {
+   "busy": true,
+   "files": [],
+   "name": "另一个备份正在执行",
+   "policy": {
+    "DB_BACKUP_MAX_COUNT": 30,
+    "DB_BACKUP_RETENTION_DAYS": 0
+   },
+   "steps": [
+    {
+     "body": {
+      "data": null,
+      "message": "已有数据库备份任务正在执行",
+      "success": false
+     },
+     "headers": {},
+     "left": null,
+     "method": "POST",
+     "path": "/api/v1/system/database/backups",
+     "status": 409
+    },
+    {
+     "body": {
+      "data": [],
+      "message": "",
+      "success": true
+     },
+     "headers": {
+      "x-result-count": "0",
+      "x-total-count": "0"
+     },
+     "left": null,
+     "method": "GET",
+     "path": "/api/v1/system/database/backups",
+     "status": 200
+    }
+   ]
+  }
+ ]
+}
