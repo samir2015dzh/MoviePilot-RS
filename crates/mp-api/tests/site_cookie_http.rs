@@ -7,6 +7,8 @@
 
 #![allow(clippy::too_many_lines)]
 
+#[path = "../../mp-site-access/tests/support/mod.rs"]
+mod fakes;
 #[path = "../../mp-db/tests/support/mod.rs"]
 mod support;
 
@@ -147,6 +149,8 @@ struct Harness {
     app: Router,
     tokens: Map<String, Value>,
     login: Arc<FakeLogin>,
+    /// 补全 RSS 链接时的站点请求
+    http: Arc<fakes::FakeHttp>,
 }
 
 impl Harness {
@@ -183,6 +187,15 @@ impl Harness {
         let state = AppState::new(Arc::new(Health::default()), "/api/v1");
         state.set_auth(Arc::clone(&service));
         state.set_site_login(Arc::clone(&login_port) as Arc<dyn SiteLogin>);
+        // 登录成功后会补全 RSS 链接：站点请求一律走替身，不访问网络。
+        let http = Arc::new(fakes::FakeHttp::default());
+        state.set_site_access(Arc::new(fakes::access(
+            pool.clone(),
+            Arc::clone(&http),
+            Arc::default(),
+            Arc::default(),
+            fakes::settings(&json!({})),
+        )));
         let app = mp_api::router(state);
         let reply = send(
             &app,
@@ -228,6 +241,7 @@ impl Harness {
             app,
             tokens,
             login: login_port,
+            http,
         }
     }
 
@@ -384,4 +398,35 @@ async fn cookie_is_saved_after_client_disconnects() {
         tokio::time::sleep(std::time::Duration::from_millis(50)).await;
     }
     panic!("断开后没有保存：{}", h.sites().await);
+}
+
+/// 保存新 Cookie 后按站点配方取回 RSS 链接，验证通过才保存；与 `CookieCloud`、站点更新事件共用恢复状态。
+#[tokio::test]
+async fn login_completes_missing_rss_link() {
+    const LINK: &str = "https://pt.example.org/torrentrss.php?passkey=FAKENEW";
+    let contract = contract();
+    let h = Harness::new(&contract).await;
+    let scenario = &contract["scenarios"][0];
+    let exchange = &scenario["exchanges"][0];
+    assert_eq!(exchange["rss"], json!(["pt.example.org"]));
+    h.prepare(scenario, &exchange["request"]["reply"]).await;
+    let reply = |content_type: &str, body: &str| json!({"status": 200, "headers": {"content-type": content_type}, "body": body});
+    *h.http.replies.lock().unwrap() = vec![
+        reply(
+            "text/html; charset=utf-8",
+            &format!(r#"<html><body><a class="faqlink" href="{LINK}">rss</a></body></html>"#),
+        ),
+        reply(
+            "application/rss+xml",
+            "<?xml version='1.0'?><rss version='2.0'><channel><title>T</title></channel></rss>",
+        ),
+    ];
+    let response = send(&h.app, h.request(&exchange["request"])).await;
+    assert_eq!(response.status, StatusCode::OK);
+    let rss: Option<String> = sqlx::query_scalar("SELECT rss FROM site WHERE id = 1")
+        .fetch_one(&h.pool)
+        .await
+        .unwrap();
+    assert_eq!(rss.as_deref(), Some(LINK));
+    assert_eq!(h.http.requests.lock().unwrap().len(), 2);
 }

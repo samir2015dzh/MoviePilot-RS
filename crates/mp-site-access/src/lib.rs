@@ -39,3 +39,4 @@ pub use connection::{SiteBrowser, UnavailableBrowser};
 pub use http::{HttpError, HttpSite, SiteBody, SiteHttp, SiteRequest, SiteResponse};
 pub use module::{AccessDeps, AccessSettings, SearchOutcome, SearchReport, SiteAccess};
 pub use site_data::{RefreshHost, SiteData, SiteMessage, SiteNotifier};
+pub use time::ParsedTime;

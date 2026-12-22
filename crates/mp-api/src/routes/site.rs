@@ -35,8 +35,8 @@
 //!
 //! 用户认证成功后 Python 会重新初始化插件、插件定时任务、命令与插件接口；Rust 版还没有插件（P8b），这一步省略。
 //! 写操作提交后向事件总线发布 `SiteUpdated`/`SiteDeleted`。`SiteUpdated` 的订阅方（缓存图标、刷新
-//! 用户数据、清理站点配置）由 `moviepilot` 登记（#68），补全 RSS 与 `SiteDeleted` 的订阅方（清理订阅与搜索站点
-//! 引用）随后续工单接入。
+//! 用户数据、清理站点配置、补全 RSS）由 `moviepilot` 登记（#68、#69），`SiteDeleted` 的订阅方（清理订阅与搜索
+//! 站点引用）随后续工单接入。
 
 use axum::body::Bytes;
 use axum::extract::{Path, State};
@@ -1127,6 +1127,7 @@ async fn login_and_save(
     })?;
     let service = state.auth()?;
     let login = state.site_login();
+    let state = state.clone();
     let outcome = tokio::spawn(async move {
         let outcome = mp_site_access::cookie::update_cookie(
             service.pool(),
@@ -1144,12 +1145,16 @@ async fn login_and_save(
             }
             Err(_) => {}
         }
+        // 新 Cookie 保存后补全缺失的 RSS 链接（Python `ensure_site_rss`），失败只写日志。
+        if let Ok(Some(domain)) = outcome.as_ref().map(|update| update.rss_domain.as_deref()) {
+            let access = state.site_access(&service);
+            state.rss().recovery.ensure(&access, domain, None).await;
+        }
         outcome
     })
     .await
     .map_err(|e| ApiError::internal(&e))?
     .map_err(|e| site_error(&e))?;
-    // `outcome.rss_domain` 是需要补全 RSS 链接的站点（Python `ensure_site_rss`），由 #69 在上面的任务里接入。
     Ok(response::reply(
         outcome.success,
         &outcome.message,

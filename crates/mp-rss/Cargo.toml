@@ -1,0 +1,38 @@
+[package]
+name = "mp-rss"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+hex = "0.4.3"
+jiff = "1.0.3"
+md-5 = "0.11.0"
+mp-config = { version = "0.1.0", path = "../mp-config" }
+mp-download = { version = "0.1.0", path = "../mp-download" }
+mp-history = { version = "0.1.0", path = "../mp-history" }
+mp-http = { version = "0.1.0", path = "../mp-http" }
+mp-lxml = { version = "0.1.0", path = "../mp-lxml" }
+mp-media = { version = "0.1.0", path = "../mp-media" }
+mp-meta = { version = "0.1.0", path = "../mp-meta" }
+mp-recognize = { version = "0.1.0", path = "../mp-recognize" }
+mp-resource = { version = "0.1.0", path = "../mp-resource" }
+mp-site = { version = "0.1.0", path = "../mp-site" }
+mp-site-access = { version = "0.1.0", path = "../mp-site-access" }
+mp-torrent = { version = "0.1.0", path = "../mp-torrent" }
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
+sha2 = "0.11.3"
+sqlx = { version = "0.9.1", default-features = false, features = ["postgres", "runtime-tokio"] }
+tokio = { version = "1.54.1", features = ["rt", "sync"] }
+tracing = "0.1.44"
+
+[dev-dependencies]
+mp-db = { version = "0.1.0", path = "../mp-db" }
+mp-sitebridge = { version = "0.1.0", path = "../mp-sitebridge" }
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "time", "sync"] }
+
+[lints]
+workspace = true

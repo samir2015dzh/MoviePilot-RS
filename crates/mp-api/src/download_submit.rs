@@ -30,6 +30,11 @@ use crate::routes::transfer::directory_helper;
 static INVALID_TORRENTS: std::sync::LazyLock<mp_torrent::InvalidTorrentCache> =
     std::sync::LazyLock::new(mp_torrent::InvalidTorrentCache::default);
 
+/// 进程内共享的无效种子地址记忆，供种子缓存清理与重新识别使用。
+pub(crate) fn invalid_torrents() -> &'static mp_torrent::InvalidTorrentCache {
+    &INVALID_TORRENTS
+}
+
 /// 以 [`MediaRecognizer`] 实现的提交识别端口。
 #[derive(Debug, Clone)]
 pub struct ApiSubmissionRecognizer {

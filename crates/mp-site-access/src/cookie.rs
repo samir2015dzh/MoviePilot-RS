@@ -17,7 +17,7 @@ pub struct CookieUpdate {
     pub success: bool,
     /// 失败说明；成功时为空
     pub message: String,
-    /// 需要接着补全 RSS 链接的站点域名（Python 在这里调用 `ensure_site_rss`，由工单 #69 接入）
+    /// 需要接着补全 RSS 链接的站点域名（Python 在这里调用 `ensure_site_rss`；由调用方经 `mp-rss` 完成）
     pub rss_domain: Option<String>,
 }
 

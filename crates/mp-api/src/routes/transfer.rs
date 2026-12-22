@@ -36,7 +36,7 @@ pub(crate) const MEDIA_SOURCES: &[&str] =
 const MEDIA_TYPES: &[&str] = &["电影", "电视剧", "系列", "未知"];
 
 /// `MediaSource(value)`：内置来源、别名或合法插件来源标识。
-fn media_source(raw: &str) -> Option<String> {
+pub(crate) fn media_source(raw: &str) -> Option<String> {
     mp_recognize::identity::normalize_source(raw)
 }
 

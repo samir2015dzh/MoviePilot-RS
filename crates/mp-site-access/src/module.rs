@@ -102,6 +102,7 @@ pub struct AccessDeps {
 #[derive(Clone)]
 pub struct SiteAccess {
     pub(crate) deps: AccessDeps,
+    reject_error_status: bool,
 }
 
 impl std::fmt::Debug for SiteAccess {
@@ -295,7 +296,10 @@ impl SiteAccess {
     /// 以部件创建。
     #[must_use]
     pub const fn new(deps: AccessDeps) -> Self {
-        Self { deps }
+        Self {
+            deps,
+            reject_error_status: false,
+        }
     }
 
     /// 取回部件，用于替换其中一部分后重新组合。
@@ -318,6 +322,15 @@ impl SiteAccess {
         self
     }
 
+    /// 状态码不小于 400 的页面按请求失败处理。
+    ///
+    /// Python 的同步抓取路径（种子缓存刷新）因 `requests` 响应的真值规则丢弃这类页面，搜索所走的异步路径照常解析正文。
+    #[must_use]
+    pub const fn rejecting_error_status(mut self) -> Self {
+        self.reject_error_status = true;
+        self
+    }
+
     /// 不使用资源包（资源服务没有启动）。
     #[must_use]
     pub fn without_sites(mut self) -> Self {
@@ -329,6 +342,12 @@ impl SiteAccess {
     #[must_use]
     pub fn http(&self) -> &dyn SiteHttp {
         &*self.deps.http
+    }
+
+    /// 浏览器渲染。
+    #[must_use]
+    pub fn browser(&self) -> &dyn SiteBrowser {
+        &*self.deps.browser
     }
 
     /// 重试前休眠。
@@ -428,7 +447,10 @@ impl SiteAccess {
             })
             .await
             .ok();
-        let html = response.as_ref().map_or_else(String::new, |r| {
+        let usable = response
+            .as_ref()
+            .filter(|r| !self.reject_error_status || r.status < 400);
+        let html = usable.map_or_else(String::new, |r| {
             mp_http::decode::decode_html(&r.content, r.header("content-type"), context.detect)
         });
         let detail = html.is_empty().then(|| {
