@@ -20,7 +20,8 @@
 - ``existence.json``：``media_exists``（宽松与严格）的结果，含本地媒体库目录树。
 - ``api.json``：``/mediaserver`` 8 个接口的请求与响应。
 
-规范化：Emby 端口写成 ``<port>``、关闭端口写成 ``<closed_port>``、临时根目录写成 ``<root>``。本地目录的列举顺序固定为目录
+规范化：Emby 端口写成 ``<port>``、关闭端口写成 ``<closed_port>``、临时根目录写成 ``<root>``；图片签名覆盖了端口，核对后改成
+对占位地址的签名。本地目录的列举顺序固定为目录
 在前、同类按路径字节序（Python 取决于文件系统）。Python 内部异常的文本不属于契约，写成 ``<内部异常>``。重复导出逐字节一致。
 """
 
@@ -455,6 +456,7 @@ class Runtime:
         def finish(record: Any) -> Any:
             service.shutdown()
             service.server_close()
+            record = resign(record, lambda url: emby._normalize(url, port, closed))  # noqa: SLF001
             text = emby._normalize({**record, "exchanges": recorder.exchanges}, port, closed)  # noqa: SLF001
             return json.loads(json.dumps(text, ensure_ascii=False).replace(root, "<root>")) if root else text
 
@@ -472,6 +474,22 @@ class Runtime:
                 "SELECT column_name FROM information_schema.columns WHERE table_name = 'mediaserveritem' ORDER BY ordinal_position")]
             rows = conn.exec_driver_sql(f"SELECT {', '.join(f'{c}::text' for c in cols)} FROM mediaserveritem ORDER BY id")  # noqa: S608
             return [dict(zip(cols, row, strict=True)) for row in rows]
+
+
+def resign(value: Any, port_text: Any) -> Any:
+    """签名覆盖随机端口：先核对真实签名，再对占位后的地址重新签名。"""
+    from app.application.security.url import SecurityUtils  # noqa: PLC0415
+
+    if isinstance(value, dict):
+        return {k: resign(v, port_text) for k, v in value.items()}
+    if isinstance(value, list):
+        return [resign(v, port_text) for v in value]
+    if isinstance(value, str) and "#mp_sig=" in value:
+        url = value.partition("#")[0]
+        if SecurityUtils.sign_url(url) != value:
+            raise SystemExit(f"签名不可复现：{value}")
+        return SecurityUtils.sign_url(port_text(url))
+    return value
 
 
 def make_tree(root: str) -> None:
