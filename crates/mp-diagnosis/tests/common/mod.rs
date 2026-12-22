@@ -8,11 +8,15 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use mp_config::{Environment, PyValue, SettingValues, Settings};
 use serde_json::{Map, Value};
 
+/// 读取契约；`{release}` 换成本机的内核版本（默认浏览器标识里有它）。
 pub fn contract(name: &str) -> Value {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../contracts/diagnosis")
         .join(name);
-    serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap()
+    let release = rustix::system::uname();
+    let release = release.release().to_str().unwrap();
+    let text = std::fs::read_to_string(path).unwrap();
+    serde_json::from_str(&text.replace("{release}", release)).unwrap()
 }
 
 /// 以默认值为底设置若干字段，不读写文件。

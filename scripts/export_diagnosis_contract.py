@@ -24,6 +24,7 @@ import datetime as dt
 import importlib.util
 import json
 import os
+import platform
 import shutil
 import sys
 import tempfile
@@ -583,11 +584,13 @@ def main() -> int:
     transfer.__file__ = os.path.abspath(__file__)  # 子进程运行本脚本
     counts = []
     for name, note in (
-        ("nettest", {"timed": "是否给出耗时，具体数值不比较", "{port}": "本机服务的端口"}),
+        ("nettest", {"timed": "是否给出耗时，具体数值不比较", "{port}": "本机服务的端口", "{release}": "本机的内核版本"}),
         ("doctor", {"{root}": "临时目录", "{port}": "临时端口"}),
     ):
         document = transfer._run_child(name, python_repo)  # noqa: SLF001
         if name == "nettest":
+            # 默认浏览器标识带有导出时所在机器的内核版本。
+            document = json.loads(json.dumps(document).replace(platform.release(), "{release}"))
             size = {key: len(document[key]) for key in ("catalogues", "addresses", "redirects", "runs", "wire")}
         else:
             size = {**{key: len(cases) for key, cases in document["groups"].items()}, "reports": len(document["reports"])}
