@@ -12,7 +12,6 @@ mod support;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use mp_meta::MediaType;
 use mp_site::throttle::RequestRateLimiter;
 use mp_site_access::http::{redirect_keeps_credentials, url_origin_for_log};
 use mp_site_access::module::{classify_failure, clear_search_text, resource_ref};
@@ -22,7 +21,7 @@ use mp_torrent::resource::{
 };
 use serde_json::{Map, Value, json};
 use sqlx::PgPool;
-use support::{FakeHttp, FakeSites, access, mask_time, settings, statistics};
+use support::{Diff, FakeHttp, FakeSites, access, mask_time, search, settings, statistics};
 
 fn contract(name: &str) -> Value {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -33,26 +32,6 @@ fn contract(name: &str) -> Value {
 
 fn text(value: &Value) -> Option<&str> {
     value.as_str()
-}
-
-/// 逐项比较并汇总差异。
-#[derive(Default)]
-struct Diff(Vec<String>);
-
-impl Diff {
-    fn eq(&mut self, label: &str, want: &Value, got: &Value) {
-        if want != got {
-            self.0.push(format!("{label}\n  期望 {want}\n  实际 {got}"));
-        }
-    }
-    fn finish(self) {
-        assert!(
-            self.0.is_empty(),
-            "{} 处与 Python 契约不一致：\n{}",
-            self.0.len(),
-            self.0.join("\n")
-        );
-    }
 }
 
 /// 不访问数据库的站点访问（连接池惰性创建，不会真的连接）。
@@ -195,41 +174,6 @@ fn encrypt_uses_fresh_iv() {
     assert_ne!(first, protocol::encrypt_site_payload("载荷", key).unwrap());
 }
 
-async fn search(access: &SiteAccess, site: &Value, call: &Value) -> Value {
-    let mtype = text(&call["mtype"]).map(|m| match m {
-        "movie" => MediaType::Movie,
-        _ => MediaType::Tv,
-    });
-    let report = access
-        .search_torrents(
-            site,
-            text(&call["keyword"]),
-            mtype,
-            text(&call["cat"]),
-            call["page"].as_i64().unwrap_or(0),
-        )
-        .await;
-    let now = jiff::Timestamp::now();
-    let tz = jiff::tz::TimeZone::system();
-    let torrents: Vec<Value> = report
-        .torrents
-        .iter()
-        .map(|torrent| {
-            let mut fields =
-                mp_download::submission::TorrentInfo::from_dict(torrent).to_dict(now, &tz);
-            fields.shift_remove("freedate_diff");
-            Value::Object(fields)
-        })
-        .collect();
-    json!({
-        "torrents": torrents,
-        "attempted": report.attempted,
-        "outcome": report.outcome.as_str(),
-        "error": report.error.map(|e| mask_time(&e)),
-        "raw_count": report.raw_count,
-    })
-}
-
 async fn refresh(access: &SiteAccess, torrent: &Value) -> Value {
     let field = |name: &str| text(&torrent[name]).map(str::to_owned);
     let mut source = TorrentSource {
@@ -301,7 +245,9 @@ async fn flows_match_python_contract() {
         match kind {
             "search" => {
                 for call in scenario["calls"].as_array().unwrap() {
-                    results.push(search(&access, &scenario["site"], call).await);
+                    let mut result = search(&access, &scenario["site"], call).await;
+                    result.as_object_mut().unwrap().shift_remove("has_more");
+                    results.push(result);
                 }
             }
             "connection" => {

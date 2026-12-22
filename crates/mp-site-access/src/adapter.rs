@@ -15,7 +15,8 @@ use mp_torrent::transport::BoxFuture;
 use serde_json::{Map, Value};
 
 use crate::http::{SiteBody, SiteRequest};
-use crate::module::{SiteAccess, SpiderContext, rate_config};
+use crate::module::{AccessSettings, SiteAccess, SpiderContext, rate_config};
+use crate::spider;
 use crate::value::site_name;
 
 /// 资源包声明的专站解析器名称。
@@ -99,6 +100,10 @@ pub struct AdapterSearch {
     pub torrents: Vec<Map<String, Value>>,
     /// 失败原因（状态码、页面摘要）
     pub error_detail: Option<String>,
+    /// 站点报告的过滤前条数；`None` 表示以种子数量为准
+    pub raw_count: Option<usize>,
+    /// 站点是否明确报告仍有下一页；`None` 表示未知
+    pub has_more: Option<bool>,
 }
 
 /// 搜索执行时的异常（Python 抛出的异常：类型、文本与状态码参与失败分类）。
@@ -117,6 +122,29 @@ pub struct SearchFailure {
     pub timeout: bool,
 }
 
+impl SearchFailure {
+    /// `ValueError`。
+    #[must_use]
+    pub fn value_error(message: impl Into<String>) -> Self {
+        Self {
+            kind: "ValueError".into(),
+            message: message.into(),
+            ..Self::default()
+        }
+    }
+
+    /// `RateLimitExceededException`。
+    #[must_use]
+    pub fn rate_limited(message: impl Into<String>) -> Self {
+        Self {
+            kind: "RateLimitExceededException".into(),
+            message: message.into(),
+            rate_limited: true,
+            ..Self::default()
+        }
+    }
+}
+
 /// 专站爬虫。
 pub trait SiteAdapter: Send + Sync {
     /// 是否自行在每次实际请求前申请站点额度（`manages_request_throttle`）。
@@ -133,7 +161,7 @@ pub trait SiteAdapter: Send + Sync {
     fn search_page_size(&self, keyword: Option<&str>) -> Option<i64>;
 
     /// 专站 User-Agent 规则；`None` 表示沿用通用规则。
-    fn user_agent(&self, _site_ua: Option<&str>) -> Option<String> {
+    fn user_agent(&self, _settings: &AccessSettings, _site_ua: Option<&str>) -> Option<String> {
         None
     }
 
@@ -155,7 +183,12 @@ pub trait SiteAdapter: Send + Sync {
     }
 
     /// 按稳定种子 ID 重建下载地址；`None` 表示没有该能力。
-    fn download_url(&self, _site: &Value, _torrent_id: &str) -> Option<String> {
+    fn download_url(
+        &self,
+        _access: &SiteAccess,
+        _site: &Value,
+        _torrent_id: &str,
+    ) -> Option<String> {
         None
     }
 
@@ -186,7 +219,9 @@ impl std::fmt::Debug for AdapterRegistry {
 
 impl Default for AdapterRegistry {
     fn default() -> Self {
-        Self::empty().with("HDWing", Arc::new(HdWingAdapter))
+        Self::empty()
+            .with("HDWing", Arc::new(HdWingAdapter))
+            .with("Haidan", Arc::new(spider::haidan::Haidan))
     }
 }
 

@@ -9,6 +9,7 @@ use mp_indexer::{DEFAULT_RESULT_NUM, SiteSpider, describe_unusable_response};
 use mp_resource::service::SitesApi;
 use mp_site::throttle::{self, RequestRateLimiter, SiteRateConfig};
 use mp_site::{domain, repository};
+use mp_torrent::helper::Sleeper;
 use mp_torrent::identity::ResourceRef;
 use mp_torrent::resource::resolve_site_user_agent;
 use serde_json::{Map, Value};
@@ -34,6 +35,8 @@ pub struct AccessSettings {
     pub site_user_agent: Option<String>,
     /// 系统默认 User-Agent
     pub user_agent: String,
+    /// 默认浏览器 User-Agent（`NORMAL_USER_AGENT`）
+    pub normal_user_agent: String,
     /// 系统代理地址
     pub proxy: Option<String>,
     /// 页面编码探测方式
@@ -47,6 +50,7 @@ impl AccessSettings {
         Self {
             site_user_agent: settings.site_user_agent.clone(),
             user_agent: settings.user_agent(app_version),
+            normal_user_agent: mp_config::NORMAL_USER_AGENT.to_owned(),
             proxy: mp_http::proxy_from_settings(settings),
             detect: DetectMode::from_performance_flag(settings.encoding_detection_performance_mode),
         }
@@ -87,6 +91,8 @@ pub struct AccessDeps {
     pub tz: TimeZone,
     /// 部署配置
     pub settings: SettingsSource,
+    /// 重试退避
+    pub sleeper: Arc<dyn Sleeper>,
 }
 
 /// 索引器模块与站点访问。克隆共享部件。
@@ -154,6 +160,8 @@ pub struct SearchReport {
     pub error: Option<String>,
     /// 过滤前的种子数量；没有请求时为 `None`
     pub raw_count: Option<usize>,
+    /// 站点是否明确报告仍有下一页；`None` 表示未知
+    pub has_more: Option<bool>,
 }
 
 impl SearchReport {
@@ -164,6 +172,7 @@ impl SearchReport {
             outcome,
             error,
             raw_count: None,
+            has_more: None,
         }
     }
 }
@@ -286,6 +295,12 @@ impl SiteAccess {
         Self { deps }
     }
 
+    /// 取回部件，用于替换其中一部分后重新组合。
+    #[must_use]
+    pub fn into_deps(self) -> AccessDeps {
+        self.deps
+    }
+
     /// 换成另一组专站爬虫。
     #[must_use]
     pub fn with_adapters(mut self, adapters: AdapterRegistry) -> Self {
@@ -311,6 +326,17 @@ impl SiteAccess {
     #[must_use]
     pub fn http(&self) -> &dyn SiteHttp {
         &*self.deps.http
+    }
+
+    /// 重试前休眠。
+    pub async fn sleep(&self, seconds: u64) {
+        self.deps.sleeper.sleep(seconds).await;
+    }
+
+    /// 宿主本地时区。
+    #[must_use]
+    pub const fn tz(&self) -> &TimeZone {
+        &self.deps.tz
     }
 
     /// 当前部署配置。
@@ -432,6 +458,7 @@ impl SiteAccess {
             is_error: outcome.is_error,
             torrents: outcome.torrents,
             error_detail: outcome.error_detail.or(detail),
+            ..AdapterSearch::default()
         })
     }
 
@@ -574,7 +601,8 @@ impl SiteAccess {
                 SearchOutcome::Success
             },
             error: message,
-            raw_count: Some(raw_count),
+            raw_count: Some(search.raw_count.unwrap_or(0).max(raw_count)),
+            has_more: search.has_more,
         }
     }
 
@@ -583,7 +611,7 @@ impl SiteAccess {
         let ua = text(site, "ua");
         let ua = ua.as_deref().map(mp_config::py_strip);
         self.adapter(site)
-            .and_then(|adapter| adapter.user_agent(ua))
+            .and_then(|adapter| adapter.user_agent(&self.settings(), ua))
             .or_else(|| self.settings().site_ua(ua))
     }
 
@@ -652,7 +680,7 @@ impl SiteAccess {
             && let Some((_, identity)) =
                 protocol::torrent_resource_identity(&resource_ref(&torrent))
             && let Some(id) = identity.strip_prefix("id=")
-            && let Some(url) = adapter.download_url(site, id)
+            && let Some(url) = adapter.download_url(self, site, id)
         {
             torrent.insert("enclosure".into(), url.into());
         }

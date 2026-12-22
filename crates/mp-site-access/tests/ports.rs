@@ -10,8 +10,8 @@ use mp_site::throttle::RequestRateLimiter;
 use mp_site_access::http::{RedirectPolicy, open_get};
 use mp_site_access::module::SearchOutcome;
 use mp_site_access::{
-    AdapterRegistry, AdapterSearch, HttpError, HttpSite, SearchArguments, SearchFailure,
-    SiteAccess, SiteAdapter, SiteBody, SiteHttp, SiteRequest, UnavailableBrowser,
+    AccessSettings, AdapterRegistry, AdapterSearch, HttpError, HttpSite, SearchArguments,
+    SearchFailure, SiteAccess, SiteAdapter, SiteBody, SiteHttp, SiteRequest, UnavailableBrowser,
 };
 use mp_torrent::transport::BoxFuture;
 use serde_json::{Map, Value, json};
@@ -38,7 +38,7 @@ impl SiteAdapter for Recorder {
     fn search_page_size(&self, _keyword: Option<&str>) -> Option<i64> {
         None
     }
-    fn user_agent(&self, _site_ua: Option<&str>) -> Option<String> {
+    fn user_agent(&self, _settings: &AccessSettings, _site_ua: Option<&str>) -> Option<String> {
         Some("Adapter/1".into())
     }
     fn search<'a>(
@@ -71,7 +71,12 @@ impl SiteAdapter for Recorder {
         let legacy = site["legacy_cookie_test"] == true;
         Some(Box::pin(async move { Ok((legacy, "专站".to_owned())) }))
     }
-    fn download_url(&self, _site: &Value, torrent_id: &str) -> Option<String> {
+    fn download_url(
+        &self,
+        _access: &SiteAccess,
+        _site: &Value,
+        torrent_id: &str,
+    ) -> Option<String> {
         Some(format!("https://api.example.org/dl/{torrent_id}"))
     }
     fn parse_download_response(
@@ -119,7 +124,7 @@ fn tnode() -> Value {
 #[tokio::test]
 async fn unregistered_parser_is_reported() {
     let http = Arc::default();
-    let access = build(lazy_pool(), AdapterRegistry::default(), &http);
+    let access = build(lazy_pool(), AdapterRegistry::empty(), &http);
     let report = access
         .search_torrents(&tnode(), Some("x"), None, None, 0)
         .await;
