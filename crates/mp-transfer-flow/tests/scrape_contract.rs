@@ -323,7 +323,7 @@ async fn run(world: &World, steps: &[Value], pending: bool) -> (Vec<Value>, usiz
                         if detached {
                             // 与恢复回放的任务相同：不带批次标识。
                             task.transfer_batch_id = None;
-                            assert!(flow.put_to_queue(task).await.unwrap());
+                            assert!(Box::pin(flow.put_to_queue(task)).await.unwrap());
                         } else {
                             builder
                                 .leases()
@@ -409,7 +409,7 @@ async fn batches_and_events_match_python() {
         };
         let steps = scenario["steps"].as_array().unwrap();
         let recovers = steps.iter().any(|step| step["op"] == "lose_leases");
-        let (results, left) = run(&world, steps, !recovers).await;
+        let (results, left) = Box::pin(run(&world, steps, !recovers)).await;
         let expected: Vec<Value> = steps.iter().map(|step| step["result"].clone()).collect();
         assert_json_eq(&json!(results), &json!(expected), &format!("{name} 结果"));
         assert_eq!(left, scenario["left"], "{name} 遗留批次");

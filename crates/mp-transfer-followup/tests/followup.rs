@@ -362,7 +362,9 @@ async fn success_waits_for_the_batch() {
     let timers = Arc::new(ManualLoop::default());
     let expire = || {
         let due = std::mem::take(&mut *timers.0.lock().unwrap());
-        due.into_iter().for_each(|task| task());
+        for task in due {
+            task();
+        }
     };
     let debounce = || Some(Arc::clone(&timers) as Arc<dyn DebounceLoop>);
     let quiet = Duration::from_millis(50);

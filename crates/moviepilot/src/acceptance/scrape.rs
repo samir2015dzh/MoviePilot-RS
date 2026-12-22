@@ -264,7 +264,7 @@ fn downloads_are_scraped_after_transfer() {
         // 用户改过的文件与图片
         let edited: Vec<&String> = first
             .keys()
-            .filter(|name| !name.ends_with(".mkv"))
+            .filter(|name| !name.ends_with(VIDEO1))
             .collect();
         for name in &edited {
             std::fs::write(studio.world.root.join("library").join(name), "用户改过").unwrap();
