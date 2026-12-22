@@ -284,6 +284,26 @@ async fn subscribe_and_manage() {
     assert_eq!(room.app.count("subscribe").await, 0);
     room.say(ADMIN, "退出").await;
 
+    // 从旧配置升级的管理员没有申请时建的内部账号，只有网页账号带绑定标识，订阅记在该账号名下。
+    sqlx::query(
+        "DELETE FROM \"user\" WHERE account_type = 'channel' AND settings ->> 'telegram_userid' = '7'",
+    )
+    .execute(&room.app.pool)
+    .await
+    .unwrap();
+    sqlx::query(
+        "UPDATE \"user\" SET settings = '{\"telegram_userid\": \"7\"}' WHERE name = 'admin'",
+    )
+    .execute(&room.app.pool)
+    .await
+    .unwrap();
+    let list = room.say(ADMIN, "订阅 长夜列车").await;
+    let media = session(&list, "media");
+    let added = room.click(ADMIN, &format!("{media}:select:1")).await;
+    assert!(added.contains("S01 已添加订阅"), "{added}");
+    let owner = room.app.text("SELECT username FROM subscribe").await;
+    assert_eq!(owner.as_deref(), Some("admin"));
+
     for (command, reply) in [
         ("/version", "当前后端版本"),
         ("/restart", "暂不支持"),
