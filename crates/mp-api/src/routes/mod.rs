@@ -7,6 +7,7 @@ pub mod config_write;
 pub mod dashboard;
 pub mod database;
 pub mod diagnosis;
+pub mod douban;
 pub mod download;
 pub mod download_submit;
 pub mod history;
@@ -36,6 +37,7 @@ pub mod subscribe_execution;
 pub mod subscribe_files;
 pub mod subscribe_search;
 pub mod system;
+pub mod tmdb;
 pub mod torrent;
 pub mod transfer;
 pub mod transfer_ai_queue;
@@ -73,6 +75,8 @@ pub fn all() -> Vec<Route> {
         classification::routes(),
         // `/media/{media_id}` 是通配路径，排在其他 `/media/…` 之后，405 与重定向才会先查到固定路径。
         media::detail_routes(),
+        tmdb::routes(),
+        douban::routes(),
         storage::routes(),
         message::routes(),
         webhook::routes(),

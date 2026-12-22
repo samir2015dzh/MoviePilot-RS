@@ -567,7 +567,7 @@ impl DoubanModule {
         };
         let query = PersonWorkQuery {
             page: Page {
-                start: Some((page - 1) * 20),
+                start: Some(page.saturating_sub(1).saturating_mul(20)),
                 count: Some(20),
                 ts: None,
             },

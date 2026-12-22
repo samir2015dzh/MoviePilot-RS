@@ -145,6 +145,8 @@ Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目
 | `media_recognize/recognize.json` | `/media/recognize`、`/media/recognize2`、`/media/recognize_file`、`/media/recognize_file2` 的 15 组场景（59 次请求，工单 #90）：标题、副标题、自定义识别词、写成标题的媒体文件路径、来源选择、识别不到与来源故障，两个第三方接口的 API 令牌校验（登录令牌不认），磁盘上存在与不存在的路径得到同样形式的结果；记录响应、外部请求与模块异常 | 本仓 `export_media_recognize_contract.py` | 5e9c74d |
 | `media_recognize/scrape.json` | `POST /media/scrape/{storage}` 的 20 组场景（43 次请求）：电影、剧集、季与单集，覆盖已有文件与刮削开关，指定来源、标识与剧集组，识别不到、路径不存在、非媒体文件、参数校验与权限；另记录每次请求后的目录树（NFO 全文与图片摘要）。标了 `deviation` 的 2 组 Rust 有意不同 | 同上 | 5e9c74d |
 | `media_recognize/ruletest.json` | `/system/ruletest` 的 7 组场景（69 次请求）：优先级层级、语法与正则错误、体积、做种、发布时间、促销、自定义规则、适用媒体类型与分类、重名规则组、规则组不存在与识别不到 | 同上 | 5e9c74d |
+| `media_details/details.json` | `/tmdb` 的 8 个资料接口与 `/douban` 的 5 个接口的 36 组场景（436 次请求，工单 #89）：季、集、剧集组、相似、推荐、合集、演员、人物、参演作品与豆瓣详情，分页边界与无效类型，查不到、限流、密钥无效、非 JSON、断连、超时、条目不符合模型，参数校验、权限与路由匹配顺序；记录状态码、响应体、数量响应头、外部请求与模块异常。标了 `deviation` 的 2 组 Rust 有意不同 | 本仓 `export_media_details_contract.py` | 5e9c74d |
+| `media_details/cache.json` | `/tmdb/cache` 三个接口的 9 组场景（40 次请求）：识别缓存的统计与明细、含 `/` 与特殊字符的键、清空、不规则的条目、共享识别计数、权限与路由匹配顺序；另记录每次请求后剩下的键 | 同上 | 5e9c74d |
 | `subscribe_create/chain.json` | 真实 `SubscribeChain` 的新增订阅、元数据检查、完成前总集数核对与缺集计算 38 个场景（117 步，工单 #79）：识别与身份回退、跨来源换算、默认参数、二级分类、归属内查重、洗版、总集数推算与回落、媒体库失败、身份冲突；记录每步结果或异常、按次序的边界调用与四张表全部列 | 本仓 `export_subscribe_create_contract.py` | 5e9c74d |
 | `subscribe_create/api.json` | `POST /subscribe/`、`POST /subscribe/seerr`、`GET\|POST /subscribe/check` 9 组场景（83 次请求）：归属与冒充、字段默认值、身份与请求体校验、Seerr 令牌与报文、检查的权限与启动参数；记录状态码、`WWW-Authenticate`、响应体、边界调用与四张表 | 同上 | 5e9c74d |
 | `subscribe_completion/completion.json` | 真实 `SubscribeChain` 的完成判定、现存媒体检查、待确认下载结算、入库进度、站点与规则组引用清理、候选提交及整理侧识别词反查 62 个场景（206 步，工单 #80）：记录每步结果或异常、按次序的边界调用与四张表全部列；带 `deviation` 的 6 个场景是 Rust 版有意不照搬的行为 | 本仓 `export_subscribe_completion_contract.py` | 5e9c74d |
@@ -452,6 +454,11 @@ c67684a 与 00a69a6 之间只加了结构基线脚本、一个清理迁移和 `M
   应答。Rust 回放在 `crates/mp-api/tests/media_recognize_http.rs`，其中另测 Python 没有的授权范围、越界符号链接、断开与停机；WebP 转出的
   PNG 只比较模式、尺寸与像素。`/system/ruletest` 的种子只有标题与副标题，体积、做种与发布时间都按 0 判断，规则写错也只返回“不符合过滤规则！”，
   Rust 照搬。重名的规则组，响应里是第一个的定义，过滤用最后一个，同样照搬。
+- **TMDB 与豆瓣资料接口**（`media_details/`）：真实端点、`TmdbChain`、`DoubanChain` 与 TMDB、豆瓣模块，接线复用媒体查询契约；上游由本机代理
+  应答，素材是仓库里已有的脱敏文件与合成数据；超时场景经一个只接受连接、不应答的本机代理，超时缩短到 0.3 秒，记录连接次数。识别缓存的条目由真实 `TmdbCache.update` 写入。`identifiers_cannot_change_the_target` 记录
+  Python 把豆瓣编号与剧集组编号原样拼进地址后实际请求的路径，Rust 按 `deviation.paths` 请求；`tmdb_timeout` 记录
+  Python 经代理超时后不重试，Rust 重试一次。Rust 回放在
+  `crates/mp-api/tests/media_details_http.rs`，其中另测缓存删除与清空的落盘、并发写入与配置重建，以及日志和响应不含密钥。
 
 ## 重新导出
 
@@ -814,6 +821,13 @@ CookieCloud 契约（同上；`sync.json` 需要一次性 PostgreSQL，不访问
 ```bash
 /path/to/MoviePilot/.venv/bin/python scripts/export_media_recognize_contract.py \
   --python-repo /path/to/MoviePilot --output-dir contracts/media_recognize
+```
+
+TMDB 与豆瓣资料接口（工单 #89，同上；不需要数据库，不访问网络；`--only cache` 只导出其中一份）：
+
+```bash
+/path/to/MoviePilot/.venv/bin/python scripts/export_media_details_contract.py \
+  --python-repo /path/to/MoviePilot --output-dir contracts/media_details
 ```
 
 订阅搜索执行契约（工单 #75，同上；需要一次性 PostgreSQL，不访问网络）：

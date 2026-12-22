@@ -1,4 +1,4 @@
-//! 媒体查询接口的依赖（工单 #77）：来源查询、TMDB 共享关系与订阅身份投影。
+//! 媒体查询接口的依赖（工单 #77、#89）：来源查询、TMDB 共享关系与订阅身份投影。
 
 use std::sync::{Arc, PoisonError, RwLock};
 
@@ -60,6 +60,11 @@ pub trait MediaCatalog: Send + Sync + std::fmt::Debug {
 
     /// `MediaChain.async_obtain_images`：补全图片。
     fn obtain_images<'a>(&'a self, media: &'a mut MediaInfo) -> BoxFuture<'a, ()>;
+
+    /// 识别链：按来源编号查资料与管理 TMDB 识别缓存用；默认没有。
+    fn chain(&self) -> Option<Arc<RecognitionChain>> {
+        None
+    }
 
     /// 刮削用的数据源，与识别链同一份配置；默认不支持刮削。
     fn scrape_sources(&self) -> Option<ScrapeSources> {
@@ -185,6 +190,10 @@ impl MediaCatalog for ChainCatalog {
         })
     }
 
+    fn chain(&self) -> Option<Arc<RecognitionChain>> {
+        Some(Arc::clone(&self.chain))
+    }
+
     fn scrape_sources(&self) -> Option<ScrapeSources> {
         Some(ScrapeSources {
             modules: self.images.clone(),
@@ -239,6 +248,13 @@ pub fn mapping_config(
     })
 }
 
+fn catalog_unavailable() -> ApiError {
+    ApiError::new(
+        axum::http::StatusCode::SERVICE_UNAVAILABLE,
+        "媒体查询服务尚未启动",
+    )
+}
+
 impl AppState {
     /// 注入媒体来源查询（只生效一次）。
     pub fn set_media_catalog(&self, catalog: Arc<dyn MediaCatalog>) {
@@ -252,12 +268,14 @@ impl AppState {
 
     /// 媒体来源查询；未注入时为 503，不自行装配会访问外网的实现。
     pub fn media_catalog(&self) -> Result<Arc<dyn MediaCatalog>, ApiError> {
-        self.media_catalog.get().ok_or_else(|| {
-            ApiError::new(
-                axum::http::StatusCode::SERVICE_UNAVAILABLE,
-                "媒体查询服务尚未启动",
-            )
-        })
+        self.media_catalog.get().ok_or_else(catalog_unavailable)
+    }
+
+    /// 媒体来源查询当前使用的识别链（配置变更后换成新的，每次请求重新取）；没有时为 503。
+    pub(crate) fn media_chain(&self) -> Result<Arc<RecognitionChain>, ApiError> {
+        self.media_catalog()?
+            .chain()
+            .ok_or_else(catalog_unavailable)
     }
 
     /// 注入 TMDB 共享关系端口（只生效一次）。

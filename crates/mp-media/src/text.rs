@@ -206,6 +206,14 @@ pub fn url_quote(text: &str) -> String {
     out
 }
 
+/// 把来自请求或上游的标识编码成地址里的一个路径段（`quote(text, safe="")`）。
+///
+/// 空串与 `.`、`..` 编码后仍会被当作目录跳转，没有对应的资源，返回 `None`，调用方按没有结果处理。
+#[must_use]
+pub fn path_segment(text: &str) -> Option<String> {
+    (!matches!(text, "" | "." | "..")).then(|| url_quote(text).replace('/', "%2F"))
+}
+
 /// Python `str.capitalize()`：首字符大写，其余小写。
 #[must_use]
 pub fn capitalize(value: &str) -> String {
@@ -257,6 +265,14 @@ mod tests {
 
     #[test]
     fn quote_matches_python() {
+        assert_eq!(
+            path_segment("../a?b#c&d%2F中").as_deref(),
+            Some("..%2Fa%3Fb%23c%26d%252F%E4%B8%AD")
+        );
+        assert_eq!(path_segment("26816519").as_deref(), Some("26816519"));
+        for text in ["", ".", ".."] {
+            assert_eq!(path_segment(text), None);
+        }
         assert_eq!(
             url_quote("Tom & Jerry/阿凡达 ~x+y?"),
             "Tom%20%26%20Jerry/%E9%98%BF%E5%87%A1%E8%BE%BE%20~x%2By%3F"

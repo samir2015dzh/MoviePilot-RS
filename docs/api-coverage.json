@@ -6,7 +6,7 @@
   },
   "summary": {
     "total": 354,
-    "implemented": 279,
+    "implemented": 295,
     "by_prefix": {
       "/api/v1/auth": [
         2,
@@ -21,7 +21,7 @@
         19
       ],
       "/api/v1/douban": [
-        0,
+        5,
         5
       ],
       "/api/v1/download": [
@@ -97,7 +97,7 @@
         43
       ],
       "/api/v1/tmdb": [
-        0,
+        11,
         11
       ],
       "/api/v1/torrent": [
@@ -163,6 +163,8 @@
     "DELETE /api/v1/subscribe/media/{media_id}",
     "DELETE /api/v1/subscribe/{subscribe_id}",
     "DELETE /api/v1/system/database/backups/{name}",
+    "DELETE /api/v1/tmdb/cache",
+    "DELETE /api/v1/tmdb/cache/{cache_key:path}",
     "DELETE /api/v1/torrent/cache",
     "DELETE /api/v1/torrent/cache/{domain}/{torrent_hash}",
     "DELETE /api/v1/transfer/queue",
@@ -189,6 +191,11 @@
     "GET /api/v1/dashboard/storage2",
     "GET /api/v1/dashboard/system",
     "GET /api/v1/dashboard/transfer",
+    "GET /api/v1/douban/credits/{doubanid}/{type_name}",
+    "GET /api/v1/douban/person/credits/{person_id}",
+    "GET /api/v1/douban/person/{person_id}",
+    "GET /api/v1/douban/recommend/{doubanid}/{type_name}",
+    "GET /api/v1/douban/{doubanid}",
     "GET /api/v1/download/",
     "GET /api/v1/download/clients",
     "GET /api/v1/download/paths",
@@ -313,6 +320,15 @@
     "GET /api/v1/system/settings/catalog",
     "GET /api/v1/system/settings/describe/{setting_key}",
     "GET /api/v1/system/update/status",
+    "GET /api/v1/tmdb/cache",
+    "GET /api/v1/tmdb/collection/{collection_id}",
+    "GET /api/v1/tmdb/credits/{tmdbid}/{type_name}",
+    "GET /api/v1/tmdb/person/credits/{person_id}",
+    "GET /api/v1/tmdb/person/{person_id}",
+    "GET /api/v1/tmdb/recommend/{tmdbid}/{type_name}",
+    "GET /api/v1/tmdb/seasons/{tmdbid}",
+    "GET /api/v1/tmdb/similar/{tmdbid}/{type_name}",
+    "GET /api/v1/tmdb/{tmdbid}/{season}",
     "GET /api/v1/torrent/cache",
     "GET /api/v1/transfer/ai-queue",
     "GET /api/v1/transfer/name",

@@ -24,7 +24,7 @@ use serde_json::Value;
 use super::error::DoubanError;
 use super::json;
 use crate::cache::{TlruCache, seconds};
-use crate::text::{py_repr, py_str};
+use crate::text::{path_segment, py_repr, py_str};
 
 /// Frodo 签名密钥（Python `_api_secret_key`，客户端公开常量）。
 pub const API_SECRET_KEY: &str = "bf7dddc7c9cfe6f7";
@@ -107,8 +107,16 @@ fn url(name: &str) -> &'static str {
         .map_or("", |(_, path)| path)
 }
 
-fn fill(name: &str, id: &str) -> String {
-    url(name).replacen("%s", id, 1)
+/// 接口路径：`id` 编码为一个路径段填进占位符，没有占位符时接在末尾。会改写路径的 `id`（空串、`.`、`..`）没有
+/// 对应的资源，返回 `None`。
+fn fill(name: &str, id: &str) -> Option<String> {
+    let id = path_segment(id)?;
+    let template = url(name);
+    Some(if template.contains("%s") {
+        template.replacen("%s", &id, 1)
+    } else {
+        format!("{template}{id}")
+    })
 }
 
 /// 查询参数值（Python `Optional[Union[str, int]]`）。`None` 编码为空串（`start=`）。
@@ -771,12 +779,10 @@ impl DoubanApi {
         name: &str,
         id: &str,
     ) -> Result<Option<Shared>, DoubanError> {
-        let path = if url(name).contains("%s") {
-            fill(name, id)
-        } else {
-            format!("{}{id}", url(name))
-        };
-        self.get_shared(&path, &[]).await
+        match fill(name, id) {
+            Some(path) => self.get_shared(&path, &[]).await,
+            None => Ok(None),
+        }
     }
 
     /// 电影详情（`/movie/{id}`，`_ts` 为调用时日期）。
@@ -871,8 +877,11 @@ impl DoubanApi {
     }
 
     async fn paged(&self, name: &str, id: &str, page: &Page) -> Result<Option<Value>, DoubanError> {
+        let Some(path) = fill(name, id) else {
+            return Ok(None);
+        };
         let kwargs = self.page_kwargs(Vec::new(), page);
-        self.get(&fill(name, id), &kwargs).await
+        self.get(&path, &kwargs).await
     }
 
     /// 豆列条目（`/doulist/{id}/items`）。
@@ -950,6 +959,9 @@ impl DoubanApi {
         subject_id: &str,
         query: &PersonWorkQuery,
     ) -> Result<Option<Value>, DoubanError> {
+        let Some(path) = fill("person_work", subject_id) else {
+            return Ok(None);
+        };
         let head = vec![
             (
                 "sortby".to_owned(),
@@ -961,7 +973,7 @@ impl DoubanApi {
             ),
         ];
         let kwargs = self.page_kwargs(head, &query.page);
-        self.get(&fill("person_work", subject_id), &kwargs).await
+        self.get(&path, &kwargs).await
     }
 
     pub(crate) async fn imdbid_shared(
@@ -969,12 +981,12 @@ impl DoubanApi {
         imdbid: &str,
         ts: Option<&str>,
     ) -> Result<Option<Shared>, DoubanError> {
+        let Some(path) = fill("imdbid", imdbid) else {
+            return Ok(None);
+        };
         let ts = ts.map_or_else(|| self.config.load_ts.clone(), str::to_owned);
-        self.post_shared(
-            &fill("imdbid", imdbid),
-            &[("_ts".to_owned(), QueryValue::Str(ts))],
-        )
-        .await
+        self.post_shared(&path, &[("_ts".to_owned(), QueryValue::Str(ts))])
+            .await
     }
 
     /// `IMDb` 标识查询（POST `/movie/imdb/{imdbid}`；`ts` 只参与缓存键，不发送）。
@@ -1017,6 +1029,17 @@ impl QueryValue {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn identifiers_stay_in_one_path_segment() {
+        assert_eq!(fill("movie_detail", "123").as_deref(), Some("/movie/123"));
+        assert_eq!(
+            fill("tv_celebrities", "1/../../x?apiKey=y#z").as_deref(),
+            Some("/tv/1%2F..%2F..%2Fx%3FapiKey%3Dy%23z/celebrities")
+        );
+        assert_eq!(fill("movie_detail", ".."), None);
+        assert_eq!(fill("person_work", ""), None);
+    }
 
     #[test]
     fn known_signature() {

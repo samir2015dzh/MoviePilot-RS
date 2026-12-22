@@ -725,6 +725,11 @@ fn sample_path(spec: &RouteSpec) -> String {
         .replace("{subid}", "1")
         .replace("{media_id}", "100")
         .replace("{tmdbid}", "100")
+        .replace("{doubanid}", "100")
+        .replace("{collection_id}", "100")
+        .replace("{person_id}", "100")
+        .replace("{type_name}", "movie")
+        .replace("{season}", "1")
         .replace("{episode_group}", "group")
         .replace("{batch_id}", "batch-1")
         .replace("{subscription_id}", "2")
@@ -836,6 +841,20 @@ impl MediaCatalog for OneMedia {
 
     fn obtain_images<'a>(&'a self, _media: &'a mut mp_recognize::MediaInfo) -> BoxFuture<'a, ()> {
         Box::pin(async {})
+    }
+
+    /// 没有来源模块的识别链：资料接口都是空结果；有结果时的响应由 `media_details_http.rs` 覆盖。
+    fn chain(&self) -> Option<Arc<mp_recognize::RecognitionChain>> {
+        let env = Environment::new([("CONFIG_DIR", std::env::temp_dir().display().to_string())]);
+        let settings = Settings::load_with(env, Vec::new()).unwrap();
+        let share = mp_recognize::ShareConfig::from_settings(&settings, "v2.0.0");
+        Some(Arc::new(mp_recognize::RecognitionChain::new(
+            None,
+            None,
+            Arc::new(mp_recognize::ShareClient::new(share)),
+            mp_recognize::ChainSettings::from_settings(&settings),
+            mp_meta::ParseOptions::default_shared(),
+        )))
     }
 }
 
@@ -988,7 +1007,11 @@ async fn responses_match_openapi_and_guards_hold() {
         // 没有接入站点资源包时搜索按 Python 回失败信封，失败信封不带分页头；有结果时的响应头由 `search_http.rs` 覆盖。
         let failed_search = matches!(spec.path, "/search/title" | "/search/media/{media_id}")
             && reply.body["success"] == false;
-        if spec.collection.is_some() && !failed_search && reply.header("x-result-count").is_none() {
+        // 没有豆瓣模块时演员阵容为 `null`，不是列表。
+        let no_list = failed_search
+            || (spec.path == "/douban/credits/{doubanid}/{type_name}"
+                && reply.body["data"].is_null());
+        if spec.collection.is_some() && !no_list && reply.header("x-result-count").is_none() {
             problems.push(format!("{id}: 缺少 X-Result-Count"));
         }
     }
