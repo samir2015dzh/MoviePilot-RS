@@ -28,9 +28,19 @@ use crate::recognize::{MediaRecognizer, MetaQuery};
 use crate::response::ApiError;
 
 /// 批量下载的排序与停止标志。资源选择事件只供插件使用，保持缺省的不替换。
-struct ApiBatchHooks {
+pub(crate) struct ApiBatchHooks {
     state: AppState,
     config: PgSearchConfig,
+}
+
+impl ApiBatchHooks {
+    /// 排序读取当前系统配置，搜索停止时批量下载随之停止。
+    pub(crate) fn new(state: &AppState, service: &AuthService) -> Self {
+        Self {
+            state: state.clone(),
+            config: PgSearchConfig(service.pool().clone()),
+        }
+    }
 }
 
 impl BatchHooks for ApiBatchHooks {
@@ -64,10 +74,7 @@ impl SubmitterDownloads {
     /// 组合；排序读取当前系统配置，搜索停止时批量下载随之停止。
     #[must_use]
     pub fn new(state: &AppState, service: &AuthService, submitter: Arc<DownloadSubmitter>) -> Self {
-        let hooks = ApiBatchHooks {
-            state: state.clone(),
-            config: PgSearchConfig(service.pool().clone()),
-        };
+        let hooks = ApiBatchHooks::new(state, service);
         Self {
             batch: SubmitterBatch::new(Arc::clone(&submitter), Arc::new(hooks)),
             submitter,

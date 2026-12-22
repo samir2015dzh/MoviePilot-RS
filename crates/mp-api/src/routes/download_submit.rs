@@ -433,7 +433,7 @@ pub(crate) fn finish(issues: Vec<ValidationIssue>) -> Result<(), ApiError> {
 // 媒体身份
 // ---------------------------------------------------------------------------
 
-fn tmdb_recognize_source(state: &AppState) -> Result<bool, ApiError> {
+pub(crate) fn tmdb_recognize_source(state: &AppState) -> Result<bool, ApiError> {
     let service = state.auth()?;
     let source = service.settings().recognize_source.clone();
     Ok(identity::normalize_source(&source).as_deref() == Some(TMDB))

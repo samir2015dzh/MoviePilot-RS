@@ -505,7 +505,7 @@ fn bind_directory(snapshot: &StorageSnapshot, payload: &mut Map<String, Value>) 
     }
 }
 
-fn truthy(value: Option<&Value>) -> bool {
+pub(crate) fn truthy(value: Option<&Value>) -> bool {
     match value {
         None | Some(Value::Null) => false,
         Some(Value::String(s)) => !s.is_empty(),
@@ -596,6 +596,10 @@ impl TransferFlow {
         &self.leases
     }
 
+    pub(crate) fn pool(&self) -> &PgPool {
+        &self.deps.pool
+    }
+
     /// 作业视图。
     #[must_use]
     pub fn jobs(&self) -> &JobView {
@@ -623,7 +627,7 @@ impl TransferFlow {
         self.deps.env.load().await.map_err(FlowError::Runtime)
     }
 
-    fn policy<'a>(&'a self, env: &FlowEnv) -> RetryPolicy<'a> {
+    pub(crate) fn policy<'a>(&'a self, env: &FlowEnv) -> RetryPolicy<'a> {
         RetryPolicy::new(self.deps.retry_cache, env.max_failed_retries)
     }
 
@@ -1106,7 +1110,7 @@ impl TransferFlow {
     }
 
     /// `_request_durable_transfer_retry`：旧历史返回 `None`。
-    async fn request_durable_retry(
+    pub(crate) async fn request_durable_retry(
         &self,
         history: &TransferHistorySnapshot,
         requested_by: &str,
@@ -1134,7 +1138,7 @@ impl TransferFlow {
     }
 
     /// `_delete_manual_transfer_history`：放弃旧任务、删除旧目标与历史。
-    async fn delete_manual_history(
+    pub(crate) async fn delete_manual_history(
         &self,
         env: &FlowEnv,
         policy: &RetryPolicy<'_>,
@@ -1973,6 +1977,7 @@ impl TransferFlow {
                 .media_source
                 .as_ref()
                 .and(task.task.media_id.clone()),
+            episode_group: None,
         };
         let meta = task.task.meta.as_mut()?;
         let info = self.deps.recognizer.recognize_by_meta(meta, query).await?;

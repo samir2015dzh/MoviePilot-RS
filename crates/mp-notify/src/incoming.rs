@@ -136,6 +136,9 @@ pub struct IncomingMessage {
     pub files: Option<Vec<Attachment>>,
     /// 结构化回调数据
     pub callback_data: Option<String>,
+    /// 平台给出的投递标识，重试时不变；只用于去重，不属于消息数据。
+    #[serde(skip)]
+    pub delivery_id: Option<String>,
 }
 
 impl IncomingMessage {
@@ -160,6 +163,7 @@ impl IncomingMessage {
             audio_refs: None,
             files: None,
             callback_data: None,
+            delivery_id: None,
         }
     }
 

@@ -34,6 +34,23 @@ struct State {
     failing: HashMap<&'static str, usize>,
     /// 各渠道的响应延迟。
     delays: HashMap<&'static str, Duration>,
+    /// Telegram 待拉取的更新；收到更大的位置后删除。
+    updates: Vec<Value>,
+    /// `ClawBot` 待拉取的消息。
+    inbox: Vec<Value>,
+    /// 不发送消息的 Telegram 调用：方法名与参数。
+    calls: Vec<(String, String)>,
+}
+
+impl State {
+    /// 该渠道的这一次请求是否失败。
+    fn fails(&mut self, channel: &'static str) -> bool {
+        self.failing.get_mut(channel).is_some_and(|left| {
+            let fail = *left > 0;
+            *left = left.saturating_sub(1);
+            fail
+        })
+    }
 }
 
 /// 本机替身：一个端口同时扮演三个平台。
@@ -57,7 +74,7 @@ impl Platform {
         Self { base, state }
     }
 
-    /// 该渠道接下来的 `times` 次发送返回失败。
+    /// 该渠道接下来的 `times` 次发送返回失败；`confirm` 是 Telegram 确认更新的请求。
     pub fn fail(&self, channel: &'static str, times: usize) {
         self.state.lock().unwrap().failing.insert(channel, times);
     }
@@ -72,6 +89,26 @@ impl Platform {
         let mut sent = std::mem::take(&mut self.state.lock().unwrap().sent);
         sent.sort_by(|a, b| (a.channel, &a.target, &a.text).cmp(&(b.channel, &b.target, &b.text)));
         sent
+    }
+
+    /// 用户在 Telegram 发来一条更新。
+    pub fn push_update(&self, update: Value) {
+        self.state.lock().unwrap().updates.push(update);
+    }
+
+    /// 用户在 `ClawBot` 发来一条消息。
+    pub fn push_clawbot(&self, message: Value) {
+        self.state.lock().unwrap().inbox.push(message);
+    }
+
+    /// 平台还没有确认的更新数。
+    pub fn pending_updates(&self) -> usize {
+        self.state.lock().unwrap().updates.len()
+    }
+
+    /// 取出不发送消息的 Telegram 调用。
+    pub fn take_calls(&self) -> Vec<(String, String)> {
+        std::mem::take(&mut self.state.lock().unwrap().calls)
     }
 
     /// 已收到的 `(渠道, 接收人)`。
@@ -175,30 +212,79 @@ fn find(value: &Value, name: &str) -> Option<Value> {
     }
 }
 
+/// 内容固定的响应。
+fn canned(path: &str) -> Option<Value> {
+    Some(if path.contains("/getMe") {
+        json!({"ok": true, "result": {"id": 1, "is_bot": true, "username": "bot"}})
+    } else if path.contains("/cgi-bin/gettoken") {
+        json!({"errcode": 0, "access_token": "at", "expires_in": 7200})
+    } else if path.contains("get_bot_qrcode") {
+        json!({"ret": 0, "qrcode": "qr-login-code", "qrcode_img_content": "https://qr.example.invalid/q?code=qr-login-code"})
+    } else if path.contains("get_qrcode_status") {
+        json!({"ret": 0, "status": "wait"})
+    } else {
+        return None;
+    })
+}
+
 async fn serve(mut stream: TcpStream, state: Arc<Mutex<State>>) {
     let mut buffer = Vec::new();
     while let Some((path, body)) = read_request(&mut stream, &mut buffer).await {
-        let (channel, target) = if path.contains("/getMe") {
+        if let Some(reply) = canned(&path) {
+            respond(&mut stream, 200, &reply).await;
+            continue;
+        }
+        let (channel, target) = if path.ends_with("/getUpdates") {
+            let offset = field(&body, "offset").parse::<i64>().ok();
+            let waits = field(&body, "timeout") != "0";
+            let refused = {
+                let mut state = state.lock().unwrap();
+                let confirms = offset.is_some_and(|offset| {
+                    let mut updates = state.updates.iter();
+                    updates.any(|update| update["update_id"].as_i64().unwrap() < offset)
+                });
+                confirms && state.fails("confirm")
+            };
+            if refused {
+                let reply = json!({"ok": false, "error_code": 400, "description": "Bad Request"});
+                respond(&mut stream, 400, &reply).await;
+                continue;
+            }
+            let updates = poll(&state, waits, |state| {
+                if let Some(offset) = offset {
+                    state
+                        .updates
+                        .retain(|update| update["update_id"].as_i64().unwrap() >= offset);
+                }
+                state.updates.clone()
+            })
+            .await;
+            respond(&mut stream, 200, &json!({"ok": true, "result": updates})).await;
+            continue;
+        } else if path.contains("/ilink/bot/getupdates") {
+            let messages = poll(&state, true, |state| std::mem::take(&mut state.inbox)).await;
+            let reply = json!({"ret": 0, "msgs": messages, "get_updates_buf": "buf"});
+            respond(&mut stream, 200, &reply).await;
+            continue;
+        } else if let Some(method) = [
+            "sendChatAction",
+            "answerCallbackQuery",
+            "MyCommands",
+            "/menu/",
+        ]
+        .iter()
+        .find(|method| path.contains(*method))
+        {
+            let body = String::from_utf8_lossy(&body).into_owned();
+            let call = path.rsplit('/').next().unwrap_or(method);
+            let call = call.split('?').next().unwrap_or(call).to_owned();
+            state.lock().unwrap().calls.push((call, body));
             respond(
                 &mut stream,
                 200,
-                &json!({"ok": true, "result": {"id": 1, "is_bot": true, "username": "bot"}}),
+                &json!({"ok": true, "result": true, "errcode": 0}),
             )
             .await;
-            continue;
-        } else if path.contains("/cgi-bin/gettoken") {
-            respond(
-                &mut stream,
-                200,
-                &json!({"errcode": 0, "access_token": "at", "expires_in": 7200}),
-            )
-            .await;
-            continue;
-        } else if path.contains("get_bot_qrcode") {
-            respond(&mut stream, 200, &json!({"ret": 0, "qrcode": "qr-login-code", "qrcode_img_content": "https://qr.example.invalid/q?code=qr-login-code"})).await;
-            continue;
-        } else if path.contains("get_qrcode_status") {
-            respond(&mut stream, 200, &json!({"ret": 0, "status": "wait"})).await;
             continue;
         } else if path.starts_with("/bot") {
             ("telegram", field(&body, "chat_id"))
@@ -218,12 +304,7 @@ async fn serve(mut stream: TcpStream, state: Arc<Mutex<State>>) {
         let (delay, fail) = {
             let mut state = state.lock().unwrap();
             let delay = state.delays.get(channel).copied();
-            let fail = state.failing.get_mut(channel).is_some_and(|left| {
-                let fail = *left > 0;
-                *left = left.saturating_sub(1);
-                fail
-            });
-            (delay, fail)
+            (delay, state.fails(channel))
         };
         if let Some(delay) = delay {
             tokio::time::sleep(delay).await;
@@ -240,6 +321,22 @@ async fn serve(mut stream: TcpStream, state: Arc<Mutex<State>>) {
         let reply = json!({"ok": true, "result": {"message_id": 1, "chat": {"id": 1}}, "errcode": 0, "ret": 0});
         respond(&mut stream, 200, &reply).await;
     }
+}
+
+/// 长轮询：有内容立即返回，否则稍等再给出空结果。
+async fn poll(
+    state: &Mutex<State>,
+    waits: bool,
+    mut take: impl FnMut(&mut State) -> Vec<Value>,
+) -> Vec<Value> {
+    for _ in 0..20 {
+        let items = take(&mut state.lock().unwrap());
+        if !items.is_empty() || !waits {
+            return items;
+        }
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+    Vec::new()
 }
 
 async fn respond(stream: &mut TcpStream, status: u16, body: &Value) {

@@ -22,6 +22,8 @@ pub struct MetaQuery {
     pub media_source: Option<String>,
     /// 来源原生标识（与来源成对传入）。
     pub media_id: Option<String>,
+    /// 剧集组。
+    pub episode_group: Option<String>,
 }
 
 /// 按来源与编号识别的请求参数（`recognize_media(mtype=..., media_source=..., media_id=..., episode_group=...)`）。

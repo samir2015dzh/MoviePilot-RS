@@ -31,6 +31,13 @@ pub const RATE_LIMIT_LOG_INTERVAL_SECONDS: f64 = 60.0;
 /// 两次编辑同一消息的最小间隔。
 pub const EDIT_MIN_INTERVAL_SECONDS: f64 = 2.0;
 
+/// 首次发送输入状态前的等待。
+const TYPING_INITIAL_DELAY: Duration = Duration::from_secs(1);
+/// 输入状态的续发间隔，客户端约 5 至 6 秒后隐藏。
+const TYPING_INTERVAL: Duration = Duration::from_secs(5);
+/// 输入状态的最长持续时间。
+const TYPING_MAX_DURATION: Duration = Duration::from_mins(10);
+
 /// 把收到的更新转交消息链（Python `forward_message_to_host`）。
 pub trait MessageForwarder: Send + Sync {
     /// 转发；成功返回 `true`。
@@ -1085,6 +1092,86 @@ impl Telegram {
         }
     }
 
+    /// `edit_msg`：更新交互消息的标题、正文与按钮；处于冷却或两次编辑间隔不足时不等待，直接返回 `false`。
+    pub async fn edit_msg(
+        &self,
+        chat_id: &str,
+        message_id: i64,
+        title: Option<&str>,
+        text: &str,
+        buttons: Option<&Value>,
+        parse_mode: Option<&str>,
+    ) -> Option<bool> {
+        self.api.as_ref()?;
+        let parse_mode = format::normalize_parse_mode(parse_mode);
+        let title = title.filter(|title| !title.is_empty());
+        let caption = match (format_title(title, parse_mode, self.md()), text) {
+            (Some(title), "") => title,
+            (Some(title), text) => format!("{title}\n{text}"),
+            (None, "") => return Some(false),
+            (None, text) => text.to_owned(),
+        };
+        let (allowed, _) = self.wait_for_rate_limit(chat_id, "编辑", 0.0).await;
+        if !allowed || !self.reserve_edit(chat_id, message_id) {
+            return Some(false);
+        }
+        let edited = self
+            .edit_message(
+                chat_id, message_id, &caption, buttons, None, None, parse_mode,
+            )
+            .await;
+        if edited == Some(true) {
+            let next = self.env.hooks.monotonic() + EDIT_MIN_INTERVAL_SECONDS;
+            self.rate()
+                .edit_next_allowed
+                .insert((chat_id.to_owned(), message_id), next);
+        }
+        edited
+    }
+
+    /// `_reserve_edit`：预留一次编辑，距上次不足最小间隔时为 `false`。
+    fn reserve_edit(&self, chat_id: &str, message_id: i64) -> bool {
+        let now = self.env.hooks.monotonic();
+        let mut state = self.rate();
+        // 间隔已过的记录没有用处，不让它们随消息数增长。
+        state.edit_next_allowed.retain(|_, next| *next > now);
+        let key = (chat_id.to_owned(), message_id);
+        if state.edit_next_allowed.contains_key(&key) {
+            return false;
+        }
+        let next = now + EDIT_MIN_INTERVAL_SECONDS;
+        state.edit_next_allowed.insert(key, next);
+        true
+    }
+
+    /// 输入状态的目标会话：原会话，其次用户最近的会话，最后是用户本身。
+    #[must_use]
+    pub fn typing_target(&self, chat_id: Option<&str>, userid: Option<&str>) -> Option<String> {
+        let userid = userid.filter(|userid| !userid.is_empty());
+        chat_id
+            .filter(|chat| !chat.is_empty())
+            .map(str::to_owned)
+            .or_else(|| self.user_chat_id(userid?))
+            .or_else(|| userid.map(str::to_owned))
+    }
+
+    /// 持续显示“正在输入”，最长十分钟；丢弃 future 即停止。短响应在首次发送前就会结束。
+    pub async fn keep_typing(&self, chat_id: &str) {
+        let Some(api) = self.api.as_ref() else {
+            return;
+        };
+        let typing = async {
+            tokio::time::sleep(TYPING_INITIAL_DELAY).await;
+            loop {
+                if let Err(error) = api.send_chat_action(chat_id, "typing").await {
+                    tracing::debug!(target: "mp_notify", "发送typing状态失败: {error}");
+                }
+                tokio::time::sleep(TYPING_INTERVAL).await;
+            }
+        };
+        let _: Result<(), _> = tokio::time::timeout(TYPING_MAX_DURATION, typing).await;
+    }
+
     /// `__edit_message_text_or_caption`。
     async fn edit_text_or_caption(
         &self,
@@ -1656,6 +1743,26 @@ impl Telegram {
         }
     }
 
+    /// 机器人编号（Token 中冒号之前的公开部分）；没有 Token 时为 `None`。
+    #[must_use]
+    pub fn bot_id(&self) -> Option<&str> {
+        self.token.as_deref()?.split(':').next()
+    }
+
+    /// 拉取一批更新；没有 Token 时为 `None`。
+    pub async fn poll_updates(
+        &self,
+        offset: Option<i64>,
+        timeout: u64,
+    ) -> Option<Result<Vec<Value>, TelegramError>> {
+        let api = self.api.as_ref()?;
+        Some(match api.get_updates(offset, timeout).await {
+            Ok(Value::Array(updates)) => Ok(updates),
+            Ok(_) => Ok(Vec::new()),
+            Err(error) => Err(error),
+        })
+    }
+
     /// `register_commands`：先删除再设置（命令名去掉开头的 `/`）。
     pub async fn register_commands(&self, commands: &JsonMap) -> Result<(), TelegramError> {
         let Some(api) = self.api.as_ref() else {
@@ -1735,8 +1842,18 @@ impl Telegram {
     /// `_handle_update`：回调转交 `_handle_callback_query`；消息先处理 `/start`、`/help`，
     /// 记录用户会话映射，再按群聊规则决定是否转发。
     pub async fn handle_update(&self, update: &Value) -> Result<(), TelegramError> {
+        self.handle_update_with(update, self.deps.forwarder.as_deref())
+            .await
+    }
+
+    /// 同 [`Self::handle_update`]，由调用方给出转发目标。
+    pub async fn handle_update_with(
+        &self,
+        update: &Value,
+        forwarder: Option<&dyn MessageForwarder>,
+    ) -> Result<(), TelegramError> {
         if let Some(call) = update.get("callback_query") {
-            return self.handle_callback_query(call).await;
+            return self.handle_callback_query(call, forwarder).await;
         }
         let Some(message) = update.get("message").filter(|m| py::truthy(m)) else {
             return Ok(());
@@ -1758,11 +1875,7 @@ impl Telegram {
             .ok_or_else(|| TelegramError::Other("KeyError", "'chat'".to_owned()))?;
         self.update_user_chat_mapping(sender.and_then(|s| s.get("id")), Some(chat_id));
         if self.should_process_message(message)
-            && !self
-                .deps
-                .forwarder
-                .as_ref()
-                .is_some_and(|f| f.forward(message.clone()))
+            && !forwarder.is_some_and(|f| f.forward(message.clone()))
         {
             tracing::warn!(target: "mp_notify", "Telegram消息转发失败");
         }
@@ -1801,7 +1914,11 @@ impl Telegram {
         Ok(true)
     }
 
-    async fn handle_callback_query(&self, call: &Value) -> Result<(), TelegramError> {
+    async fn handle_callback_query(
+        &self,
+        call: &Value,
+        forwarder: Option<&dyn MessageForwarder>,
+    ) -> Result<(), TelegramError> {
         let attempt: Result<(), TelegramError> = async {
             let key_error = |k: &str| TelegramError::Other("KeyError", format!("'{k}'"));
             let message = call.get("message").ok_or_else(|| key_error("message"))?;
@@ -1820,7 +1937,7 @@ impl Telegram {
                 "data": call.get("data").cloned().unwrap_or(Value::Null),
             }});
             self.api()?.answer_callback_query(id, None, None).await?;
-            if !self.deps.forwarder.as_ref().is_some_and(|f| f.forward(payload)) {
+            if !forwarder.is_some_and(|f| f.forward(payload)) {
                 tracing::warn!(target: "mp_notify", "Telegram按钮回调转发失败");
             }
             Ok(())

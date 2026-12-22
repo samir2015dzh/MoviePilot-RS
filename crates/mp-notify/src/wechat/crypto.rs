@@ -100,15 +100,11 @@ pub fn pkcs7_encode(text: &[u8]) -> Vec<u8> {
 }
 
 /// `XMLParse.extract`：解析 XML，取根元素的直接子元素 `Encrypt` 的文本。
+///
+/// 回调在验签之前就要解析，带 DTD 的报文按解析失败处理，不展开任何实体。
 #[must_use]
 pub fn extract_encrypt(xml: &str) -> (i32, Option<String>) {
-    let Ok(doc) = roxmltree::Document::parse_with_options(
-        xml,
-        roxmltree::ParsingOptions {
-            allow_dtd: true,
-            ..roxmltree::ParsingOptions::default()
-        },
-    ) else {
+    let Ok(doc) = roxmltree::Document::parse(xml) else {
         return (PARSE_XML_ERROR, None);
     };
     let Some(encrypt) = doc.root_element().children().find(|n| {

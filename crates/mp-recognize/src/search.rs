@@ -85,7 +85,11 @@ pub fn parse_search_keyword(text: &str) -> Result<SearchKeyword, RecognizeError>
 }
 
 /// 搜索用的元数据（`_build_media_search_request`）。
-fn search_meta(title: &str, options: &ParseOptions) -> Result<MetaInfo, RecognizeError> {
+///
+/// # Errors
+///
+/// 搜索词里的季集数字无法换算。
+pub fn search_meta(title: &str, options: &ParseOptions) -> Result<MetaInfo, RecognizeError> {
     let keyword = parse_search_keyword(title)?;
     let content = if keyword.content.is_empty() {
         title

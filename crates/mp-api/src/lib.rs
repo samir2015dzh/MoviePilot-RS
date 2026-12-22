@@ -80,6 +80,8 @@
 //! | `GET\|POST /subscribe/search`、`GET\|POST /subscribe/search/{subscribe_id}` | 用户 | 手动搜索订阅：写入搜索队列并在后台执行（#82，见 [`routes::subscribe_search`]），经 `mp-subscribe-search` |
 //! | `/subscribe/{subscription_id}/{activity,logs}*` 4 个接口 | 用户 / 资源令牌（日志） | 单个订阅的业务活动与执行日志（#78，见 [`routes::subscribe_activity`]） |
 //! | `GET /system/img/{proxy}`、`/system/cache/image`、`/system/notification-image` | 资源令牌 / 资源令牌 / 签名地址 | 图片代理、图片缓存与通知图片（#91，见 [`routes::image`]），经 [`AppState::images`] 的 `mp-image` |
+//! | `GET`、`POST /message/`；`POST /message/web`；`GET /message/commands`、`POST /message/commands/run` | 接口令牌；用户；超管 | 渠道消息的接收、网页消息与命令（#88，见 [`routes::message`]），经 [`AppState::interaction`] 的 `mp-interaction` |
+//! | `GET`、`POST /webhook/` | 接口令牌 | Emby 回调，发布 `WebhookMessage` 事件（#88，见 [`routes::webhook`]） |
 //! | `GET`、`POST /system/database/backups`，`POST /system/database/backups/{name}/verify`，`DELETE /system/database/backups/{name}` | 超管 | 数据库备份的列出、创建、校验与删除（#94，见 [`routes::database`]），经 [`AppState::database`] 的 `mp-maintenance` |
 //! | `GET /dashboard/processes`、`/dashboard/network[2]` | 超管 / API 令牌（`*2`） | 进程列表与网络流量（#92，见 [`procfs`]） |
 //! | `GET /system/logging`、`/system/logging/download/{name}`、`/system/logs/read` | 超管的资源令牌 / 超管（末尾查询） | 日志的实时流、全文、归档与末尾查询（#92，见 [`routes::operations`]） |
@@ -177,6 +179,7 @@ pub mod config_write;
 pub mod download_submit;
 pub mod extract;
 pub mod image;
+pub mod interaction;
 pub mod json;
 mod live;
 pub mod maintenance;
@@ -193,6 +196,7 @@ pub mod query;
 pub mod recognize;
 pub mod registry;
 pub mod response;
+mod restart_notice;
 pub mod routes;
 pub mod rules_write;
 pub mod scraping;
@@ -344,6 +348,8 @@ pub struct AppState {
     search: Arc<OnceLock<search::SearchRuntime>>,
     /// 消息服务与各业务的通知端口（#87）
     messenger: Arc<OnceLock<messaging::Messenger>>,
+    /// 渠道消息的接收、对话与命令（#88）
+    interaction: Arc<OnceLock<interaction::Interaction>>,
     /// 仪表盘、日志与运行控制的可替换依赖（#92）
     operations: Arc<OnceLock<operations::OperationsRuntime>>,
     /// 渠道授权服务；关联码的限次状态保存在里面，整个进程共用一个
@@ -389,8 +395,9 @@ impl AppState {
             media_mapping_lookup: PortSlot::empty(),
             scrape_control: mp_scrape::ScrapeControl::default(),
             search: Arc::new(OnceLock::new()),
-            messenger: Arc::new(OnceLock::new()),
-            operations: Arc::new(OnceLock::new()),
+            messenger: Arc::default(),
+            interaction: Arc::default(),
+            operations: Arc::default(),
             channel_authorization: Arc::new(OnceLock::new()),
             api_prefix: Arc::from(api_prefix.trim_end_matches('/')),
             proxies: Arc::new(proxy::TrustedHosts::from_env()),

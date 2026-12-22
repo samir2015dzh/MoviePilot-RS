@@ -10,12 +10,12 @@
 //! | [`schedule`]、[`queue`] | `MessageQueueManager`、系统配置 `NotificationSendTime` |
 //! | [`channel`] | `app/modules/__init__.py` 的 `_MessageBase` 与三个渠道模块的 `post_message` |
 //! | [`manage`]、[`config`] | `app/api/endpoints/notification.py`、`WechatClawBotModule.channel_manage` |
+//! | [`receive`]、[`typing`] | 各渠道模块的 `message_parser`、轮询线程与处理状态（工单 #88） |
 //! | [`history`] | `app/db/oper/message.py`、`app/db/models/message.py` |
 //! | [`system`] | `MessageHelper`（网页实时消息） |
 //! | [`clawbot_store`] | `FileCache()` 中的 `ClawBot` 登录状态 |
 //!
-//! 接收渠道消息、交互按钮与命令（#88）复用 [`service::MessageService`]：[`service::MessageService::channels`] 给出渠道实例，
-//! [`history`] 与 [`system`] 读写消息记录与实时消息。
+//! 消息收到之后的授权、命令与交互在 `mp-interaction`。
 //!
 //! # 与 Python 不同
 //!
@@ -51,11 +51,13 @@ pub mod literal;
 pub mod manage;
 pub mod message;
 pub mod queue;
+pub mod receive;
 pub mod route;
 pub mod schedule;
 pub mod service;
 pub mod system;
 pub mod template;
+pub mod typing;
 
 pub use message::Message;
 pub use service::{MessageDeps, MessageService};
