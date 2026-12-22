@@ -224,7 +224,9 @@ impl RecognitionChain {
     }
 
     /// 交给分类收口（`_async_finalize_recognition_result`）。
-    pub(crate) async fn finalize(&self, media: Option<MediaInfo>) -> Option<MediaInfo> {
+    ///
+    /// 媒体上已有的人工或订阅指定分类保持不变；未注入分类收口时原样返回。
+    pub async fn finalize(&self, media: Option<MediaInfo>) -> Option<MediaInfo> {
         match (media, &self.finalizer) {
             (Some(media), Some(finalizer)) => Some(finalizer.finalize(media).await),
             (media, _) => media,

@@ -26,6 +26,7 @@ use crate::priority::{
     get_pending_best_version_episodes, is_best_version_complete, is_full_best_version_enabled,
     subscribe_media_key, subscribe_media_keys,
 };
+use crate::round::RoundError;
 
 /// 没有季号的旧电视剧订阅在缺集字典里的键（Python 以 `None` 为键）；条目自身的 `season` 仍为 `None`。
 pub const NO_SEASON: i64 = -1;
@@ -51,6 +52,8 @@ impl MissingError {
         matches!(self, Self::Existence(_) | Self::Unavailable)
     }
 }
+
+impl RoundError for MissingError {}
 
 fn unknown(reason: &str) -> MissingError {
     MissingError::Existence(ExistenceError::Unknown(reason.to_owned()))

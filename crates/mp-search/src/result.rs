@@ -123,7 +123,8 @@ pub(crate) async fn blocking<T: Send + 'static>(
 }
 
 /// 资源覆盖的目标：只与本轮缺集相交，整季资源覆盖该季全部目标。
-fn resource_targets(meta: &MetaInfo, targets: &Targets, media: &MediaInfo) -> Targets {
+#[must_use]
+pub fn resource_targets(meta: &MetaInfo, targets: &Targets, media: &MediaInfo) -> Targets {
     let movie = media.media_type() == Some(MediaType::Movie);
     let seasons = meta.season_list();
     let episodes = meta.episode_list();
@@ -181,6 +182,20 @@ fn build_context(
         match_status: Some("exact".to_owned()),
         match_reason: Some("matched".to_owned()),
         ..DownloadContext::new(meta, media, torrent)
+    }
+}
+
+/// 由保存的识别结果重建命中目标的上下文，不带识别依据。
+#[must_use]
+pub fn restored_context(
+    torrent: TorrentInfo,
+    mut meta: MetaInfo,
+    media: &MediaInfo,
+) -> DownloadContext {
+    meta.media_type = media.media_type().unwrap_or(MediaType::Unknown);
+    DownloadContext {
+        match_reason: None,
+        ..build_context(torrent, meta, "unknown".to_owned(), context_media(media))
     }
 }
 
@@ -834,6 +849,23 @@ impl SearchChain {
         contexts: Vec<DownloadContext>,
         request: ResultRequest<'_>,
     ) -> Result<Vec<DownloadContext>, SearchError> {
+        let mut contexts = self.apply_rules(contexts, request).await?;
+        if let Some(filter) = request.candidate_filter {
+            contexts = filter(contexts);
+        }
+        self.sort_contexts(contexts).await
+    }
+
+    /// 只应用季集范围、附加参数与规则组，不排序，也不调用 [`ResultRequest::candidate_filter`]。
+    ///
+    /// # Errors
+    ///
+    /// 系统配置无法读取。
+    pub async fn apply_rules(
+        &self,
+        contexts: Vec<DownloadContext>,
+        request: ResultRequest<'_>,
+    ) -> Result<Vec<DownloadContext>, SearchError> {
         let seasons = request
             .season_episodes
             .filter(|seasons| !seasons.is_empty());
@@ -866,15 +898,11 @@ impl SearchChain {
             context.torrent = Some(torrent);
         }
         let kept: HashSet<usize> = kept.into_iter().collect();
-        let mut contexts: Vec<DownloadContext> = contexts
+        Ok(contexts
             .into_iter()
             .enumerate()
             .filter(|(at, _)| kept.contains(at))
             .map(|(_, context)| context)
-            .collect();
-        if let Some(filter) = request.candidate_filter {
-            contexts = filter(contexts);
-        }
-        self.sort_contexts(contexts).await
+            .collect())
     }
 }

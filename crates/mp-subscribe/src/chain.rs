@@ -15,13 +15,14 @@
 //! | [`SubscriptionCompletion`] | 待确认下载核对与完成对账 | 接了 `downloads` 的 [`SubscribeChain`] 自身 |
 //! | [`SubscriptionDownloads`] | 待确认下载与批量下载 | `mp-api` 的 `SubmitterDownloads` |
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashMap};
 use std::sync::Arc;
 
 use mp_download::batch::{BatchOptions, BatchOutcome, NoExists};
 use mp_download::existence::ExistenceSource;
 use mp_download::pending::PendingReconciliationResult;
 use mp_download::submission::{DownloadContext, DownloadMessenger, SubscriptionGovernance};
+use mp_history::download_failure::DownloadFailureSnapshot;
 use mp_history::download_pending::DownloadPendingSnapshot;
 use mp_meta::{MediaType, MetaInfo, ParseOptions};
 use mp_recognize::MediaInfo;
@@ -69,6 +70,16 @@ pub trait SubscriptionMedia: Send + Sync {
 
     /// `obtain_images`：补全图片。
     fn obtain_images<'a>(&'a self, media: &'a mut MediaInfo) -> BoxFuture<'a, ()>;
+
+    /// `supplement_media_info`：聚合各来源的别名，供标题匹配使用；默认原样返回。
+    fn supplement(&self, media: MediaInfo) -> BoxFuture<'_, MediaInfo> {
+        Box::pin(async move { media })
+    }
+
+    /// 分类收口（`_finalize_recognition_result`）：保留媒体上已写入的订阅指定分类；默认原样返回。
+    fn finalize(&self, media: MediaInfo) -> BoxFuture<'_, MediaInfo> {
+        Box::pin(async move { media })
+    }
 }
 
 /// 新订阅保存后安排自动搜索（Python `__queue_new_subscription_search`）。
@@ -152,6 +163,17 @@ pub trait SubscriptionDownloads: Send + Sync {
 
     /// 媒体已齐时清理该目标的待确认记录。
     fn clear_pending<'a>(&'a self, media: &'a MediaInfo) -> BoxFuture<'a, ()>;
+
+    /// 候选中仍处于下载冷却的资源，按搜索资源键返回；`source` 与 `downloader` 同批量下载。默认没有冷却记录。
+    fn cooldowns<'a>(
+        &'a self,
+        contexts: &'a [DownloadContext],
+        source: &'a str,
+        downloader: Option<&'a str>,
+    ) -> BoxFuture<'a, HashMap<String, DownloadFailureSnapshot>> {
+        let _ = (contexts, source, downloader);
+        Box::pin(async { HashMap::new() })
+    }
 
     /// 按优先级与缺集批量下载。
     ///

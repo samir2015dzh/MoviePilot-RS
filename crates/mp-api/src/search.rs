@@ -140,15 +140,12 @@ impl AppState {
         self.search.get_or_init(SearchRuntime::default).clone()
     }
 
-    /// 资源搜索，按当前部署配置组合；页摘要与停止标志全进程共用。
+    /// 搜索链，按当前部署配置组合，供资源搜索与订阅搜索使用；停止标志全进程共用。
     ///
     /// # Errors
     ///
     /// 分类运行时不可用。
-    pub async fn search_service(
-        &self,
-        service: &Arc<AuthService>,
-    ) -> Result<SearchService, ApiError> {
+    pub async fn search_chain(&self, service: &Arc<AuthService>) -> Result<SearchChain, ApiError> {
         let runtime = self.search_runtime();
         let sites = runtime
             .sites
@@ -180,7 +177,21 @@ impl AppState {
                 settings,
             )
         };
+        Ok(SearchChain::new(deps))
+    }
+
+    /// 资源搜索，按当前部署配置组合；页摘要全进程共用。
+    ///
+    /// # Errors
+    ///
+    /// 分类运行时不可用。
+    pub async fn search_service(
+        &self,
+        service: &Arc<AuthService>,
+    ) -> Result<SearchService, ApiError> {
+        let chain = self.search_chain(service).await?;
+        let runtime = self.search_runtime();
         let state = SearchState::new(TorrentFileCache::new(service.settings().temp_path()));
-        Ok(SearchService::new(SearchChain::new(deps), state, runtime.pages).with_ids(runtime.ids))
+        Ok(SearchService::new(chain, state, runtime.pages).with_ids(runtime.ids))
     }
 }

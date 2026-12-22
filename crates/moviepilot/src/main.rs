@@ -14,6 +14,7 @@ mod site_resources;
 mod site_rss;
 mod subscribe_check;
 mod subscribe_events;
+mod subscribe_search;
 mod transfer_runtime;
 
 #[cfg(test)]
@@ -386,6 +387,9 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     // 订阅元数据检查（#79）：每 6 小时更新标题、图片与总集数，也可由接口手动启动。
     let subscribe_check = subscribe_check::SubscribeCheckJob::new(state.clone(), Arc::clone(&auth));
     subscribe_check.register(&scheduler);
+    // 订阅搜索（#82）：定时检查、新增订阅补搜与持久队列的消费，停机由搜索的停止标志通知。
+    subscribe_search::SubscribeSearchJobs::new(state.clone(), Arc::clone(&auth))
+        .register(&scheduler);
     // 其余配置热重载（#85）：下载器、识别与媒体来源、日志、订阅的规则组引用。
     config_reload::ConfigReload {
         state: state.clone(),
@@ -397,12 +401,12 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
         mediaserver: mediaserver_job.clone(),
     }
     .register();
-    scheduler.init().await?;
-    state.set_scheduler(scheduler.clone());
-    // 资源搜索：站点访问、识别链、分类策略与搜索进度都取自上面已注入的服务。
+    // 资源搜索：站点访问、识别链、分类策略与搜索进度都取自各自的运行时。
     let search = mp_api::search::SearchRuntime::default();
     let search_stop = search.stop.clone();
     state.set_search(search);
+    scheduler.init().await?;
+    state.set_scheduler(scheduler.clone());
     let log_streams = state.subscriptions().stop;
     site_resources::schedule_first_check(resources.as_ref(), auto_update, &scheduler);
     // 本地存储：磁盘操作经 `moviepilot fsworker` 子进程执行（`FS_PROXY_ENABLED` 关闭时直接访问），
@@ -426,7 +430,7 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
             browsers.begin_shutdown();
             // TMDB 关系查找最长三分钟，同样立即取消，等待中的请求得到 503。
             mapping_tasks.close();
-            // 搜索事件流可能持续几分钟，订阅日志的实时流没有尽头，同样提前结束。
+            // 资源搜索与订阅搜索立即停止，未完成的订阅任务交还队列；搜索事件流可能持续几分钟，订阅日志的实时流没有尽头，同样提前结束。
             search_stop.stop();
             log_streams.stop();
         }

@@ -1855,6 +1855,7 @@ dependencies = [
  "mp-sitebridge",
  "mp-storage",
  "mp-subscribe",
+ "mp-subscribe-search",
  "mp-torrent",
  "mp-transfer",
  "mp-transfer-flow",
@@ -1908,6 +1909,7 @@ dependencies = [
  "mp-storage",
  "mp-subscribe",
  "mp-subscribe-queue",
+ "mp-subscribe-search",
  "mp-torrent",
  "mp-transfer",
  "mp-transfer-exec",
@@ -2611,6 +2613,7 @@ dependencies = [
  "mp-outbox",
  "mp-recognize",
  "mp-runtime",
+ "mp-search",
  "mp-transfer",
  "serde_json",
  "sqlx",
@@ -2639,6 +2642,37 @@ dependencies = [
  "thiserror",
  "tokio",
  "tracing",
+]
+
+[[package]]
+name = "mp-subscribe-search"
+version = "0.1.0"
+dependencies = [
+ "futures-util",
+ "indexmap",
+ "jiff",
+ "mp-core",
+ "mp-db",
+ "mp-download",
+ "mp-filter",
+ "mp-history",
+ "mp-log",
+ "mp-media",
+ "mp-meta",
+ "mp-outbox",
+ "mp-recognize",
+ "mp-runtime",
+ "mp-search",
+ "mp-site-access",
+ "mp-subscribe",
+ "mp-subscribe-queue",
+ "serde_json",
+ "sha2 0.11.3",
+ "sqlx",
+ "thiserror",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
 ]
 
 [[package]]

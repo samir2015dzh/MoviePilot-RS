@@ -44,8 +44,10 @@ pub mod references;
 pub mod repository;
 pub mod round;
 pub mod scope;
+pub mod selection;
 pub mod service;
 mod sql;
+pub mod target;
 pub mod view;
 
 pub use chain::SubscribeChain;

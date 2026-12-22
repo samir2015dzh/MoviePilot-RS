@@ -1,14 +1,17 @@
 //! 订阅完成、候选提交与文件明细用到的下载链、媒体库查询（工单 #80）。
 
+use std::collections::HashMap;
 use std::sync::Arc;
 
 use mp_auth::service::AuthService;
 use mp_config::Settings;
 use mp_download::batch::{
     BatchHooks, BatchOutcome, SubmitterBatch, batch_download as run_batch_download,
+    candidate_cooldowns,
 };
 use mp_download::pending::PendingReconciliationResult;
 use mp_download::submission::{DownloadContext, DownloadSubmitter};
+use mp_history::download_failure::DownloadFailureSnapshot;
 use mp_history::download_pending::DownloadPendingSnapshot;
 use mp_library::LibraryExistence;
 use mp_meta::MetaInfo;
@@ -102,6 +105,20 @@ impl SubscriptionDownloads for SubmitterDownloads {
                 .clear_pending_downloads_for_media(Some(media))
                 .await;
         })
+    }
+
+    fn cooldowns<'a>(
+        &'a self,
+        contexts: &'a [DownloadContext],
+        source: &'a str,
+        downloader: Option<&'a str>,
+    ) -> BoxFuture<'a, HashMap<String, DownloadFailureSnapshot>> {
+        Box::pin(candidate_cooldowns(
+            &self.batch,
+            contexts,
+            Some(source),
+            downloader,
+        ))
     }
 
     fn batch_download<'a>(

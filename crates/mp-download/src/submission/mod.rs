@@ -207,6 +207,12 @@ pub trait SubscriptionGovernance: Send + Sync {
     fn prepare_submission(&self, context: &mut DownloadContext) {
         let _ = context;
     }
+    /// 持有下载器任务锁、即将添加任务前的最后一次核验；返回 `false` 时不提交（默认总是允许）。
+    ///
+    /// 订阅搜索在这里确认任务租约仍然有效、订阅没有被取消、暂停、删除或修改（#82）。
+    fn authorize(&self) -> BoxFuture<'_, bool> {
+        Box::pin(async { true })
+    }
     /// 标记开始产生下载副作用。
     fn mark_started(&self) {}
 }

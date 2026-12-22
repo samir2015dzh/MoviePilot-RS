@@ -27,6 +27,9 @@ pub enum SubscribeError {
     /// 媒体识别或身份转换出错（识别不到媒体不算错误）。
     #[error("媒体识别失败：{0}")]
     Recognize(String),
+    /// 系统配置或过滤规则无法读取、规则无法执行。
+    #[error("{0}")]
+    Config(String),
     /// 待确认下载核对或批量下载的结算失败。
     #[error("{0}")]
     Download(String),

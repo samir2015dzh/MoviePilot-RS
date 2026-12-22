@@ -49,7 +49,7 @@ pub mod queue;
 pub mod session;
 pub mod site;
 pub mod status;
-mod time;
+pub mod time;
 
 pub use budget::{BudgetMetrics, SearchDeferred, SubscriptionSiteBudget};
 pub use error::{QueueError, QueueResult};
