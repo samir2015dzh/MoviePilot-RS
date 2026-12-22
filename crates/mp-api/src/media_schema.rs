@@ -192,6 +192,78 @@ const TMDB_SEASON: &[Field] = &[
     ("vote_average", Kind::Float, Absent::Null),
 ];
 
+/// `TmdbEpisodeCredit` 的字段，另接各自的字段。
+macro_rules! episode_credit {
+    ($($field:expr),+ $(,)?) => {
+        &[
+            ("adult", Kind::Bool, Absent::Null),
+            ("gender", Kind::Int, Absent::Null),
+            ("id", Kind::Int, Absent::Null),
+            ("known_for_department", Kind::Str, Absent::Null),
+            ("name", Kind::Str, Absent::Null),
+            ("original_name", Kind::Str, Absent::Null),
+            ("popularity", Kind::Float, Absent::Null),
+            ("profile_path", Kind::Str, Absent::Null),
+            ("credit_id", Kind::Str, Absent::Null),
+            $($field),+
+        ]
+    };
+}
+
+const EPISODE_CREW: &[Field] = episode_credit![
+    ("department", Kind::Str, Absent::Null),
+    ("job", Kind::Str, Absent::Null),
+];
+
+const EPISODE_GUEST_STAR: &[Field] = episode_credit![
+    ("character", Kind::Str, Absent::Null),
+    ("order", Kind::Int, Absent::Null),
+];
+
+/// `TmdbEpisode`。
+const TMDB_EPISODE: &[Field] = &[
+    ("air_date", Kind::Str, Absent::Null),
+    ("episode_number", Kind::Int, Absent::Null),
+    ("episode_type", Kind::Str, Absent::Null),
+    ("id", Kind::Int, Absent::Null),
+    ("name", Kind::Str, Absent::Null),
+    ("overview", Kind::Str, Absent::Null),
+    ("runtime", Kind::Int, Absent::Null),
+    ("season_number", Kind::Int, Absent::Null),
+    ("still_path", Kind::Str, Absent::Null),
+    ("vote_average", Kind::Float, Absent::Null),
+    ("crew", Kind::List(&Kind::Model(EPISODE_CREW)), EMPTY_LIST),
+    (
+        "guest_stars",
+        Kind::List(&Kind::Model(EPISODE_GUEST_STAR)),
+        EMPTY_LIST,
+    ),
+];
+
+const RECOGNITION_CACHE_ITEM: &[Field] = &[
+    ("key", Kind::Str, Absent::Required),
+    ("tmdb_id", Kind::Int, Absent::Strict(Literal::Zero)),
+    ("title", Kind::Str, Absent::Strict(Literal::Empty)),
+    ("year", Kind::IntOrStr, Absent::Strict(Literal::Empty)),
+    ("media_type", Kind::Str, Absent::Strict(Literal::Empty)),
+    ("poster_path", Kind::Str, Absent::Strict(Literal::Empty)),
+    ("backdrop_path", Kind::Str, Absent::Strict(Literal::Empty)),
+];
+
+/// `TmdbRecognitionCacheData`；各字段都由接口给出。
+const RECOGNITION_CACHE: &[Field] = &[
+    ("count", Kind::Int, Absent::Required),
+    ("recognized", Kind::Int, Absent::Required),
+    ("unrecognized", Kind::Int, Absent::Required),
+    ("shared_recognized", Kind::Int, Absent::Required),
+    ("shared_recognize_enabled", Kind::Bool, Absent::Required),
+    (
+        "data",
+        Kind::List(&Kind::Model(RECOGNITION_CACHE_ITEM)),
+        Absent::Required,
+    ),
+];
+
 const GROUP_NETWORK: &[Field] = &[
     ("id", Kind::Int, Absent::Null),
     ("name", Kind::Str, Absent::Null),
@@ -678,6 +750,24 @@ pub fn tmdb_season(season: &Map<String, Value>) -> SchemaResult<Value> {
         &Value::Object(season.clone()),
         &mut Stats::default(),
     )
+}
+
+/// TMDB 原始单集信息收窄为 `TmdbEpisode`。
+///
+/// # Errors
+///
+/// 不是对象，或字段类型不符。
+pub fn tmdb_episode(episode: &Value) -> SchemaResult<Value> {
+    model(TMDB_EPISODE, episode, &mut Stats::default())
+}
+
+/// TMDB 识别缓存的统计与明细。
+///
+/// # Errors
+///
+/// 字段类型不符。
+pub fn recognition_cache(data: &Value) -> SchemaResult<Value> {
+    model(RECOGNITION_CACHE, data, &mut Stats::default())
 }
 
 /// `MediaSeason` 响应。

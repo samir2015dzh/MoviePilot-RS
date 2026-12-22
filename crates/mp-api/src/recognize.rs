@@ -298,23 +298,16 @@ impl MediaRecognizer for ChainRecognizer {
         episode_group: Option<&'a str>,
     ) -> BoxFuture<'a, Vec<Value>> {
         Box::pin(async move {
-            let chain = self.chain.current();
-            let Some(tmdb) = chain.tmdb() else {
+            let group = episode_group.filter(|group| !group.is_empty());
+            if group.is_none() && tmdbid.is_none() {
                 return Vec::new();
-            };
-            let detail = match (episode_group.filter(|g| !g.is_empty()), tmdbid) {
-                (Some(group), _) => tmdb.api().get_tv_group_detail(group, season).await,
-                (None, Some(tmdbid)) => tmdb.api().get_tv_season_detail(tmdbid, season).await,
-                (None, None) => return Vec::new(),
-            };
-            match detail.get("episodes") {
-                Some(Value::Array(episodes)) => episodes
-                    .iter()
-                    .filter(|episode| episode.is_object())
-                    .cloned()
-                    .collect(),
-                _ => Vec::new(),
             }
+            let chain = self.chain.current();
+            let mut episodes = chain
+                .tmdb_episodes(tmdbid.unwrap_or_default(), season, group)
+                .await;
+            episodes.retain(Value::is_object);
+            episodes
         })
     }
 }

@@ -41,6 +41,7 @@
 //! | `app/domain/projection/tmdb.py`、`douban.py`、`ProjectionBuilder` | [`projection`] |
 //! | `normalize_media_source`、`resolve_media_identity`、`MediaType.to_agent/from_agent` | [`identity`] |
 //! | `MediaSearchOwner.async_search`、`async_search_persons/collections`、`async_tmdb_seasons`、`async_tmdb_group_seasons` | [`search`] |
+//! | `TmdbChain`、`DoubanChain` 的异步资料查询（相似、推荐、合集、演员、人物、参演作品、单集、豆瓣详情） | [`details`] |
 //! | `MediaProjectionOwner.async_convert_media_identity` / `async_match_media_mapping` | [`IdentityConverter`] |
 //! | `MediaMappingClient`（中心服务的共享关系） | [`mapping::client::MediaMappingClient`] |
 //! | `MediaMappingLookup`（详情页按需查找） | [`mapping::lookup::MediaMappingLookup`] |
@@ -68,6 +69,8 @@
 //! - **只实现异步路径**；Python 同步 ABI 不移植。
 //! - **识别缓存持久化**：Python 用 pickle 文件，Rust 写 JSON（`{"version":1,"items":{键:{value, expires_at}}}`），
 //!   两者不互通；切换实现时缓存从空开始（只影响命中率，不影响结果）。
+//! - **识别缓存的保存**：写临时文件再改名，写文件时不占用读写缓存的锁；配置变更换新缓存后，旧缓存不再写文件
+//!   （[`TmdbCache::replaced`]）。Python 的删除、清空与定时保存在锁内直接写原文件。
 //! - **补图**：识别结果收口时 Python 会做图片补全（`obtain_images`），属于后续工单，未移植。二级分类经
 //!   [`MediaFinalizer`] 在 `recognize_media` 与 `recognize_by_meta` 末尾收口（与 Python 相同，按元数据识别时
 //!   会收口两次）；未注入时识别结果不带分类。
@@ -89,6 +92,7 @@
 mod auxiliary;
 pub mod chain;
 pub mod convert;
+pub mod details;
 pub mod douban;
 pub mod error;
 pub mod hooks;
@@ -154,12 +158,8 @@ impl RecognitionChain {
         let current = self.tmdb().map(|tmdb| Arc::clone(tmdb.cache()));
         let cache = match current {
             Some(cache) if *cache.config() == config => cache,
-            current => {
-                if let Some(cache) = current {
-                    cache.save(false);
-                }
-                Arc::new(TmdbCache::new(config))
-            }
+            Some(cache) => cache.replaced(config),
+            None => Arc::new(TmdbCache::new(config)),
         };
         self.with_extensions_of(Self::assemble(settings, app_version, parse_options, cache))
     }

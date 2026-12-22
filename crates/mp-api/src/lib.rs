@@ -51,6 +51,8 @@
 //! | `GET /media/source` | 令牌 | 内置媒体来源（按模块开关过滤） |
 //! | `/media/search`、`/media/{media_id}`、`/media/seasons`、`/media/groups/{tmdbid}`、`/media/group/seasons/{episode_group}` | 令牌 | 媒体、合集与人物搜索，媒体详情，季与剧集组（#77，见 [`routes::media`]），经 [`AppState::media_catalog`] |
 //! | `GET /media/mapping`、`POST /media/mapping/match`、`POST /media/status` | 用户 | TMDB 共享关系的查询与按需查找、批量入库与订阅状态（#77），共享关系经 [`AppState::media_mapping`] |
+//! | `/tmdb/cache*` 3 个接口 | 超管 | TMDB 识别缓存的查看、删除与清空（#89，见 [`routes::tmdb`]） |
+//! | `/tmdb/` 下其余 8 个接口、`/douban/` 下 5 个接口 | 令牌 | 季、集、相似、推荐、合集、演员、人物与豆瓣详情（#89，见 [`routes::tmdb`]、[`routes::douban`]），经 [`AppState::media_catalog`] 的识别链 |
 //! | `GET /media/recognize`、`/media/recognize2`、`/media/recognize_file`、`/media/recognize_file2` | 令牌 / API 令牌（`*2`） | 按标题或文件路径识别（#90，见 [`routes::media_recognize`]），只解析路径文本，不访问磁盘 |
 //! | `POST /media/scrape/{storage}` | 管理 | 手动刮削（#90）：超级管理员之外只能刮削已配置的目录，停机经 [`AppState::scrape_control`] 中断 |
 //! | `GET /system/ruletest` | 令牌 | 用标题试跑过滤规则组（#90，见 [`routes::rule_test`]） |

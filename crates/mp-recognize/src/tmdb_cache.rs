@@ -9,11 +9,15 @@
 //! `{"version": 1, "items": {键: {"value": 值, "expires_at": 秒}}}`，写在 `{CACHE_PATH}/recognize/tmdb.json`
 //! （Python 用 pickle 写 `recognize/tmdb`，两者文件不互通，见 crate 文档“有意差异”）。在 `clear`、`delete`、
 //! [`TmdbCache::save`] 与析构时保存；构造时恢复，剩余存活时间向上取整到秒。
+//!
+//! 写文件不占用读写缓存的锁：先在锁内取出当时的条目，再写临时文件并改名。各次保存排队进行，条目在轮到自己时才取，
+//! 后写的总是较新的内容，删除或清空返回之后不会再有旧内容写回。配置变更换新缓存用 [`TmdbCache::replaced`]：
+//! 旧缓存从此不再写文件，进行中的请求对它的删除与清空转给新缓存。
 
-use std::collections::HashMap;
-use std::path::PathBuf;
+use std::collections::{HashMap, HashSet};
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Mutex, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
 use mp_media::cache::TlruCache;
@@ -81,6 +85,8 @@ pub struct TmdbCache {
     expires_at: Mutex<HashMap<String, f64>>,
     dirty: AtomicBool,
     lock: Mutex<()>,
+    /// 保存文件的顺序锁，同时保护接替自己的新缓存；先取它再取 `lock`，只在可以阻塞的线程上持有。
+    persist: Mutex<Option<Arc<TmdbCache>>>,
 }
 
 fn now_seconds() -> f64 {
@@ -128,6 +134,7 @@ impl TmdbCache {
             expires_at: Mutex::new(HashMap::new()),
             dirty: AtomicBool::new(false),
             lock: Mutex::new(()),
+            persist: Mutex::new(None),
         };
         cache.restore();
         cache
@@ -156,11 +163,25 @@ impl TmdbCache {
         )
     }
 
-    fn guard(&self) -> std::sync::MutexGuard<'_, ()> {
+    /// 按新配置换一个缓存：先保存本缓存的变更，新缓存再从文件恢复；之后本缓存不再写文件。
+    #[must_use]
+    pub fn replaced(&self, config: TmdbCacheConfig) -> Arc<Self> {
+        let mut successor = self.persist();
+        self.write(false);
+        let next = Arc::new(Self::new(config));
+        *successor = Some(Arc::clone(&next));
+        next
+    }
+
+    fn guard(&self) -> MutexGuard<'_, ()> {
         self.lock.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
-    fn expires(&self) -> std::sync::MutexGuard<'_, HashMap<String, f64>> {
+    fn persist(&self) -> MutexGuard<'_, Option<Arc<Self>>> {
+        self.persist.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn expires(&self) -> MutexGuard<'_, HashMap<String, f64>> {
         self.expires_at
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
@@ -319,19 +340,27 @@ impl TmdbCache {
         items
     }
 
-    /// 删除指定条目并立即保存（`delete`），返回删除的值。
+    /// 删除指定条目并立即保存（`delete`），返回删除的值；会写文件，须在可以阻塞的线程上调用。
     pub fn delete(&self, key: &str) -> Map<String, Value> {
-        let _guard = self.guard();
-        match self.cache.get(key).filter(|data| !data.is_empty()) {
-            Some(data) => {
+        let deleted = {
+            let _guard = self.guard();
+            let deleted = self.cache.get(key).filter(|data| !data.is_empty());
+            if deleted.is_some() {
                 self.cache.remove(key);
                 self.expires().remove(key);
                 self.dirty.store(true, Ordering::SeqCst);
-                self.save_locked(true);
-                data
             }
-            None => Map::new(),
+            deleted
+        };
+        let successor = self.persist();
+        if let Some(next) = successor.as_ref() {
+            let forwarded = next.delete(key);
+            return deleted.unwrap_or(forwarded);
         }
+        if deleted.is_some() {
+            self.write(true);
+        }
+        deleted.unwrap_or_default()
     }
 
     /// 修改条目标题并重置存活时间（`modify`）。
@@ -347,70 +376,99 @@ impl TmdbCache {
         }
     }
 
-    /// 清空并立即保存（`clear`）。
+    /// 清空并立即保存（`clear`）；会写文件，须在可以阻塞的线程上调用。
     pub fn clear(&self) {
-        let _guard = self.guard();
-        self.cache.clear();
-        self.expires().clear();
-        self.dirty.store(true, Ordering::SeqCst);
-        self.save_locked(true);
+        {
+            let _guard = self.guard();
+            self.cache.clear();
+            self.expires().clear();
+            self.dirty.store(true, Ordering::SeqCst);
+        }
+        let successor = self.persist();
+        match successor.as_ref() {
+            Some(next) => next.clear(),
+            None => self.write(true),
+        }
     }
 
-    /// 保存持久化数据（`save`）；`force` 为假且无变更时跳过。
+    /// 保存持久化数据（`save`）；`force` 为假且无变更时跳过，已被新缓存接替时不写。
     pub fn save(&self, force: bool) {
-        let _guard = self.guard();
-        self.save_locked(force);
+        let successor = self.persist();
+        if successor.is_none() {
+            self.write(force);
+        }
     }
 
-    fn save_locked(&self, force: bool) {
+    /// 要写入文件的条目；不需要写时为 `None`。取出后视为已保存，写入失败再标记为有变更。
+    fn snapshot(&self, force: bool) -> Option<Vec<PersistedItem>> {
+        let _guard = self.guard();
+        let now = now_seconds();
+        let entries = self.entries();
+        let keys: HashSet<&str> = entries.iter().map(|(key, _)| key.as_str()).collect();
+        let mut expires = self.expires();
+        let before = expires.len();
+        expires.retain(|key, _| keys.contains(key.as_str()));
+        let mut changed = expires.len() != before;
+        let mut items = Vec::new();
+        for (key, value) in entries {
+            if !truthy(value.get("id")) {
+                continue;
+            }
+            let expires_at = *expires.entry(key.clone()).or_insert_with(|| {
+                changed = true;
+                now + self.config.ttl.as_secs_f64()
+            });
+            if expires_at > now {
+                items.push((key, value, expires_at));
+            }
+        }
+        let dirty = self.dirty.swap(false, Ordering::SeqCst);
+        (force || changed || dirty).then_some(items)
+    }
+
+    /// 写文件；调用方持有 `persist`。
+    fn write(&self, force: bool) {
         let Some(path) = &self.config.path else {
             return;
         };
-        let now = now_seconds();
-        let entries = self.entries();
-        let mut items = Map::new();
-        {
-            let mut expires = self.expires();
-            let before = expires.len();
-            expires.retain(|key, _| entries.iter().any(|(k, _)| k == key));
-            if expires.len() != before {
-                self.dirty.store(true, Ordering::SeqCst);
-            }
-            for (key, value) in &entries {
-                if !truthy(value.get("id")) {
-                    continue;
-                }
-                let expires_at = *expires.entry(key.clone()).or_insert_with(|| {
-                    self.dirty.store(true, Ordering::SeqCst);
-                    now + self.config.ttl.as_secs_f64()
-                });
-                if expires_at <= now {
-                    continue;
-                }
-                items.insert(
-                    key.clone(),
-                    json!({"value": value, "expires_at": expires_at}),
-                );
-            }
-        }
-        if !force && !self.dirty.load(Ordering::SeqCst) {
+        let Some(items) = self.snapshot(force) else {
             return;
-        }
+        };
+        let items: Map<String, Value> = items
+            .into_iter()
+            .map(|(key, value, expires_at)| {
+                (key, json!({"value": value, "expires_at": expires_at}))
+            })
+            .collect();
         let payload = json!({"version": PERSISTENCE_VERSION, "items": items});
-        let result = path
-            .parent()
-            .map_or(Ok(()), std::fs::create_dir_all)
-            .and_then(|()| std::fs::write(path, payload.to_string()));
-        match result {
-            Ok(()) => self.dirty.store(false, Ordering::SeqCst),
-            Err(err) => tracing::error!("保存TMDB识别缓存失败：{err}"),
+        if let Err(err) = write_file(path, &payload.to_string()) {
+            self.dirty.store(true, Ordering::SeqCst);
+            tracing::error!("保存TMDB识别缓存失败：{err}");
         }
     }
 }
 
+/// 持久化的一项：键、值与过期时刻。
+type PersistedItem = (String, Map<String, Value>, f64);
+
+/// 写同目录的临时文件再改名，中途失败或退出时原文件不变。
+fn write_file(path: &Path, content: &str) -> std::io::Result<()> {
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent)?;
+    }
+    let mut temporary = path.as_os_str().to_owned();
+    temporary.push(".tmp");
+    let temporary = PathBuf::from(temporary);
+    std::fs::write(&temporary, content)
+        .and_then(|()| std::fs::rename(&temporary, path))
+        .inspect_err(|_| {
+            let _ = std::fs::remove_file(&temporary);
+        })
+}
+
 impl Drop for TmdbCache {
     fn drop(&mut self) {
-        self.save_locked(false);
+        self.save(false);
     }
 }
 
@@ -497,6 +555,137 @@ mod tests {
         restored.clear();
         drop(restored);
         assert!(TmdbCache::new(config(Some(path))).entries().is_empty());
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    /// 沙箱目录与其中的缓存文件。
+    fn sandbox(label: &str) -> (PathBuf, PathBuf) {
+        let dir = std::env::temp_dir().join(format!("mp-tmdb-{label}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let path = dir.join("recognize").join("tmdb.json");
+        (dir, path)
+    }
+
+    fn persisted(path: &Path) -> Vec<String> {
+        let payload: Value = serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
+        let mut keys: Vec<String> = payload["items"]
+            .as_object()
+            .unwrap()
+            .keys()
+            .cloned()
+            .collect();
+        keys.sort();
+        keys
+    }
+
+    #[test]
+    fn deletion_is_persisted_and_not_written_back() {
+        let (dir, path) = sandbox("delete");
+        let cache = TmdbCache::new(config(Some(path.clone())));
+        let (kept, dropped) = (
+            meta("Kept", MediaType::Movie),
+            meta("Gone", MediaType::Movie),
+        );
+        for meta in [&kept, &dropped] {
+            cache.update(meta, Some(&info("电影")));
+        }
+        cache.save(false);
+        assert_eq!(persisted(&path).len(), 2);
+        assert_eq!(cache.delete(&cache.key(&dropped))["id"], json!(550));
+        assert_eq!(persisted(&path), [cache.key(&kept)]);
+        cache.save(false);
+        cache.save(true);
+        assert_eq!(persisted(&path), [cache.key(&kept)]);
+        cache.clear();
+        assert!(persisted(&path).is_empty());
+        drop(cache);
+        assert!(persisted(&path).is_empty());
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    /// 定时保存、识别写入与删除同时进行：每次删除返回时文件里已经没有该条目，之后也不会再出现。
+    #[test]
+    fn concurrent_saves_never_restore_deleted_items() {
+        const ROUNDS: usize = 60;
+        let (dir, path) = sandbox("concurrent");
+        let cache = Arc::new(TmdbCache::new(TmdbCacheConfig {
+            maxsize: 1024,
+            ..config(Some(path.clone()))
+        }));
+        let running = Arc::new(AtomicBool::new(true));
+        std::thread::scope(|scope| {
+            for worker in 0..2 {
+                let (cache, running) = (Arc::clone(&cache), Arc::clone(&running));
+                scope.spawn(move || {
+                    let mut number = 0;
+                    while running.load(Ordering::SeqCst) {
+                        let meta = meta(&format!("w{worker}n{}", number % 200), MediaType::Movie);
+                        cache.update(&meta, Some(&info("电影")));
+                        cache.save(number % 3 == 0);
+                        number += 1;
+                    }
+                });
+            }
+            for round in 0..ROUNDS {
+                let target = meta(&format!("target{round}"), MediaType::Movie);
+                let key = cache.key(&target);
+                cache.update(&target, Some(&info("电影")));
+                cache.save(false);
+                assert!(!cache.delete(&key).is_empty());
+                assert!(!persisted(&path).iter().any(|k| k.contains("target")));
+            }
+            running.store(false, Ordering::SeqCst);
+        });
+        cache.save(true);
+        assert!(!persisted(&path).iter().any(|k| k.contains("target")));
+        cache.clear();
+        assert!(persisted(&path).is_empty());
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    /// 配置变更后旧缓存仍被进行中的识别持有：它的写入、保存与析构都不改文件，删除与清空作用于新缓存。
+    #[test]
+    fn replaced_cache_stops_writing_and_forwards_changes() {
+        let (dir, path) = sandbox("replaced");
+        let old = TmdbCache::new(config(Some(path.clone())));
+        let names = ["A", "B", "C"].map(|name| meta(name, MediaType::Movie));
+        for meta in &names {
+            old.update(meta, Some(&info("电影")));
+        }
+        let new = old.replaced(TmdbCacheConfig {
+            ttl: Duration::from_secs(200),
+            ..config(Some(path.clone()))
+        });
+        assert_eq!(new.entries().len(), 3, "换新前先保存");
+        assert_eq!(old.delete(&old.key(&names[0]))["id"], json!(550));
+        assert_eq!(new.entries().len(), 2);
+        assert_eq!(persisted(&path).len(), 2);
+        assert!(!new.delete(&new.key(&names[1])).is_empty());
+        old.update(&meta("Late", MediaType::Movie), Some(&info("电影")));
+        old.save(true);
+        assert_eq!(persisted(&path), [new.key(&names[2])]);
+        old.clear();
+        assert!(new.entries().is_empty());
+        old.update(&names[0], Some(&info("电影")));
+        drop(old);
+        assert!(persisted(&path).is_empty());
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn failed_write_is_retried_and_keeps_the_old_file() {
+        let (dir, path) = sandbox("failure");
+        let cache = TmdbCache::new(config(Some(path.clone())));
+        cache.update(&meta("A", MediaType::Movie), Some(&info("电影")));
+        cache.save(false);
+        cache.update(&meta("B", MediaType::Movie), Some(&info("电影")));
+        let blocker = path.with_extension("json.tmp");
+        std::fs::create_dir(&blocker).unwrap();
+        cache.save(false);
+        assert_eq!(persisted(&path).len(), 1);
+        std::fs::remove_dir(&blocker).unwrap();
+        cache.save(false);
+        assert_eq!(persisted(&path).len(), 2);
         let _ = std::fs::remove_dir_all(dir);
     }
 }
