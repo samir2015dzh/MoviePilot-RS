@@ -13,8 +13,8 @@
 //! - [`meta`]：订阅元数据与媒体类型归一。
 //!
 //! 端口：身份投影 [`lookup::IdentityProjector`] 由启动流程接入识别链（#77）；执行状态
-//! [`view::ExecutionStatusSource`] 留给 #75。订阅日志以 `tracing` 事件的 `subscribe_id`、`scene` 字段给出作用域，
-//! 按订阅归集由 #78 接上。
+//! [`view::ExecutionStatusSource`] 由 `mp-subscribe-queue` 实现（#75）。订阅日志以 `tracing` 事件的
+//! `subscribe_id`、`scene` 字段给出作用域，按订阅归集由 #78 接上。
 
 pub mod activity;
 pub mod error;

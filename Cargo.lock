@@ -1899,11 +1899,13 @@ dependencies = [
  "mp-rss",
  "mp-runtime",
  "mp-scrape",
+ "mp-search",
  "mp-site",
  "mp-site-access",
  "mp-sitebridge",
  "mp-storage",
  "mp-subscribe",
+ "mp-subscribe-queue",
  "mp-torrent",
  "mp-transfer",
  "mp-transfer-exec",
@@ -2476,6 +2478,7 @@ dependencies = [
 name = "mp-search"
 version = "0.1.0"
 dependencies = [
+ "base64 0.22.1",
  "getrandom 0.4.4",
  "indexmap",
  "jiff",
@@ -2601,6 +2604,27 @@ dependencies = [
  "mp-outbox",
  "mp-recognize",
  "mp-runtime",
+ "serde_json",
+ "sqlx",
+ "thiserror",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
+name = "mp-subscribe-queue"
+version = "0.1.0"
+dependencies = [
+ "jiff",
+ "mp-core",
+ "mp-db",
+ "mp-download",
+ "mp-media",
+ "mp-runtime",
+ "mp-search",
+ "mp-site-access",
+ "mp-subscribe",
+ "mp-torrent",
  "serde_json",
  "sqlx",
  "thiserror",

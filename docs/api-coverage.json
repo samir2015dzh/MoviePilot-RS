@@ -6,7 +6,7 @@
   },
   "summary": {
     "total": 354,
-    "implemented": 192,
+    "implemented": 201,
     "by_prefix": {
       "/api/v1/auth": [
         2,
@@ -77,7 +77,7 @@
         11
       ],
       "/api/v1/search": [
-        0,
+        6,
         6
       ],
       "/api/v1/site": [
@@ -89,7 +89,7 @@
         12
       ],
       "/api/v1/subscribe": [
-        13,
+        16,
         31
       ],
       "/api/v1/system": [
@@ -215,6 +215,12 @@
     "GET /api/v1/plugin/sidebar_nav",
     "GET /api/v1/rule/custom",
     "GET /api/v1/rule/groups",
+    "GET /api/v1/search/last",
+    "GET /api/v1/search/last/context",
+    "GET /api/v1/search/media/{media_id}",
+    "GET /api/v1/search/media/{media_id}/stream",
+    "GET /api/v1/search/title",
+    "GET /api/v1/search/title/stream",
     "GET /api/v1/site/",
     "GET /api/v1/site/agent",
     "GET /api/v1/site/auth",
@@ -239,6 +245,8 @@
     "GET /api/v1/storage/directories",
     "GET /api/v1/storage/options",
     "GET /api/v1/subscribe/",
+    "GET /api/v1/subscribe/execution/batches",
+    "GET /api/v1/subscribe/execution/batches/{batch_id}",
     "GET /api/v1/subscribe/history/{mtype}",
     "GET /api/v1/subscribe/list",
     "GET /api/v1/subscribe/media/{media_id}",
@@ -342,6 +350,7 @@
     "PUT /api/v1/media/classification/policy",
     "PUT /api/v1/site/",
     "PUT /api/v1/subscribe/",
+    "PUT /api/v1/subscribe/execution/batches/{batch_id}/cancel",
     "PUT /api/v1/subscribe/status/{subid}"
   ]
 }

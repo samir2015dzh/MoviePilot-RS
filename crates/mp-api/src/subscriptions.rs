@@ -1,4 +1,4 @@
-//! 订阅用例在接口层的装配（工单 #72）。
+//! 订阅用例在接口层的装配（工单 #72、#75）。
 
 use std::sync::Arc;
 
@@ -8,7 +8,8 @@ use mp_subscribe::SubscriptionService;
 use mp_subscribe::lookup::{IdentityProjector, NoProjection};
 use mp_subscribe::query::SubscriptionQuery;
 use mp_subscribe::service::PublishEvent;
-use mp_subscribe::view::{ExecutionStatusSource, NoExecutionStatus};
+use mp_subscribe::view::ExecutionStatusSource;
+use mp_subscribe_queue::{ExecutionStatus, SearchQueue};
 use serde_json::Value;
 
 use crate::AppState;
@@ -20,8 +21,8 @@ pub struct SubscriptionRuntime {
     pub clock: Arc<dyn Clock>,
     /// 跨来源身份投影；正式服务注入 [`crate::media::ConverterProjector`]，未注入时只按原生身份与标题查找。
     pub projector: Arc<dyn IdentityProjector>,
-    /// 当前执行状态；搜索队列接上（#75）前没有执行记录。
-    pub execution: Arc<dyn ExecutionStatusSource>,
+    /// 订阅列表附带的执行状态；为 `None` 时读取搜索队列的任务表。
+    pub execution: Option<Arc<dyn ExecutionStatusSource>>,
     /// 提交后的事件发布；为 `None` 时发往事件总线。
     pub publish: Option<PublishEvent>,
 }
@@ -38,7 +39,7 @@ impl Default for SubscriptionRuntime {
         Self {
             clock: Arc::new(SystemClock),
             projector: Arc::new(NoProjection),
-            execution: Arc::new(NoExecutionStatus),
+            execution: None,
             publish: None,
         }
     }
@@ -50,7 +51,7 @@ impl AppState {
         let _ = self.subscriptions.set(runtime);
     }
 
-    /// 订阅接口的依赖；未注入时为系统时钟，没有身份投影与执行状态。
+    /// 订阅接口的依赖；未注入时为系统时钟，没有身份投影。
     #[must_use]
     pub fn subscriptions(&self) -> SubscriptionRuntime {
         self.subscriptions
@@ -61,6 +62,26 @@ impl AppState {
     /// 一次请求的订阅查询。
     pub(crate) fn subscription_query(&self, service: &Arc<AuthService>) -> SubscriptionQuery {
         SubscriptionQuery::new(service.pool().clone(), self.subscriptions().projector)
+    }
+
+    /// 搜索批次与执行状态的读取。
+    pub(crate) fn execution_status(service: &Arc<AuthService>) -> ExecutionStatus {
+        ExecutionStatus::new(service.pool().clone())
+    }
+
+    /// 订阅列表附带的执行状态。
+    pub(crate) fn execution_source(
+        &self,
+        service: &Arc<AuthService>,
+    ) -> Arc<dyn ExecutionStatusSource> {
+        self.subscriptions()
+            .execution
+            .unwrap_or_else(|| Arc::new(Self::execution_status(service)))
+    }
+
+    /// 订阅搜索的持久队列。
+    pub(crate) fn search_queue(&self, service: &Arc<AuthService>) -> SearchQueue {
+        SearchQueue::new(service.pool().clone(), self.subscriptions().clock)
     }
 
     /// 订阅写命令：提交后的事件发往事件总线，分类引用按活动策略解析。分类运行时不可用只影响带分类的修改。

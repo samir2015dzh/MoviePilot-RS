@@ -63,9 +63,11 @@
 //! | `POST /download/`、`POST /download/add` | 用户 | 手动添加下载（#56，见 [`routes::download_submit`]），经 [`AppState::download_submitter`] 的 `mp-download` 单个下载提交链 |
 //! | `GET /transfer/ai-queue`、`POST /transfer/ai-queue/{history_id}/{claim,resolve}` | 管理 | 整理失败 AI 队列（#48，见 [`routes::transfer_ai_queue`]），经 `mp-transfer-followup` |
 //! | `/mediaserver/` 下 8 个接口 | 令牌 | 媒体服务器的媒体库、最新入库、继续观看、单集编号与媒体存在性（#76，见 [`routes::mediaserver`]），经 [`AppState::mediaserver`] 与 [`AppState::existence`] 的 `mp-library` |
+//! | `/search/` 下 6 个接口 | 令牌 / 资源令牌（`*/stream`，SSE） | 按标题、按媒体身份的站点资源搜索与上次搜索（#74，见 [`routes::search`]），经 [`AppState::search_service`] 的 `mp-search` |
 //! | `/torrent/cache*` 5 个接口 | 超管 | 种子缓存的查看、删除、清理、刷新与重新识别（#69，见 [`routes::torrent`]），经 [`AppState::torrents_chain`] 的 `mp-rss` |
 //! | `/cookiecloud/` 5 个操作（不带 `{API_V1_STR}` 前缀） | 本地服务已启用 | 浏览器扩展用的 `CookieCloud` 兼容服务（#66，见 [`routes::servcookie`]），响应不包装 |
 //! | `/subscribe/` 下 13 个接口 | 用户 / API 令牌（`/subscribe/list`） | 订阅与订阅历史的查询、修改、状态、重置与删除（#72，见 [`routes::subscribe`]），经 `mp-subscribe` |
+//! | `/subscribe/execution/batches*` 3 个接口 | 用户 | 订阅搜索批次的进度与取消（#75，见 [`routes::subscribe_execution`]），经 `mp-subscribe-queue` |
 //! | 插件 | 见 [`routes::placeholder`] | 子系统未移植，返回“未配置”时的空结果 |
 //!
 //! 写接口有 `/storage` 下的存储实例、存储管理与文件管理（#41）、分类策略的发布与回滚（#43）和 `/history` 的删除、
@@ -126,6 +128,16 @@
 //! 预览）、`POST /transfer/manual/target-path`、`POST /transfer/episode-format/recommend`（管理用户）与完整的
 //! `GET /transfer/queue`（令牌）。手动整理经已注入的整理工作流执行，未注入时返回 500「整理工作流未启用」；
 //! 纯逻辑（集数定位推荐、`anitopy` 移植、回执与模型投影）在 `mp-transfer-manual`。
+//!
+//! # 资源搜索（#74）
+//!
+//! 见 [`routes::search`] 与 [`search`]。站点请求经 [`AppState::site_access`]，识别经已注入的识别链；
+//! 站点预算、搜索活动与插件资源还没有实现，由 [`search::SearchRuntime`] 的缺省值表示没有。两个 `stream`
+//! 接口的响应体持有搜索本身，客户端断开时随响应体一起丢弃，在途站点请求随之取消；服务停止时在途搜索以
+//! 已有结果收尾。
+//!
+//! 与 Python 版的差异（#74）：媒体搜索的完成事件在结果写入缓存之后发出（Python 先发事件，紧接着读
+//! `/search/last` 可能读到旧结果）；其余见 `mp-search`。
 
 pub mod catalog;
 pub mod classification;
@@ -141,6 +153,8 @@ pub mod recognize;
 pub mod registry;
 pub mod response;
 pub mod routes;
+pub mod search;
+mod search_stream;
 mod site_notifier;
 pub mod store;
 pub mod subscriptions;
@@ -259,6 +273,8 @@ pub struct AppState {
     media_mapping: PortSlot<dyn mp_recognize::MediaMappingPort>,
     /// TMDB 关系的按需查找
     media_mapping_lookup: PortSlot<mp_recognize::mapping::lookup::MediaMappingLookup>,
+    /// 资源搜索的可替换依赖与跨请求状态
+    search: Arc<OnceLock<search::SearchRuntime>>,
     api_prefix: Arc<str>,
     proxies: Arc<proxy::TrustedHosts>,
 }
@@ -296,6 +312,7 @@ impl AppState {
             media_catalog: PortSlot::empty(),
             media_mapping: PortSlot::empty(),
             media_mapping_lookup: PortSlot::empty(),
+            search: Arc::new(OnceLock::new()),
             api_prefix: Arc::from(api_prefix.trim_end_matches('/')),
             proxies: Arc::new(proxy::TrustedHosts::from_env()),
         }

@@ -201,10 +201,10 @@ fn registered_routes_match_python_contract() {
                 spec.collection
             ));
         }
-        // 响应类型：JSON、SSE（消息流）、二进制（存储文件下载、图片）与纯文本（CookieCloud 服务说明）。
+        // 响应类型：JSON、SSE（消息流、搜索进度）、二进制（存储文件下载、图片）与纯文本（CookieCloud 服务说明）。
         let kind = entry["response"]["kind"].as_str().unwrap();
         let expected = match spec.path {
-            "/system/message" => "sse",
+            "/system/message" | "/search/title/stream" | "/search/media/{media_id}/stream" => "sse",
             "/storage/download" | "/storage/image" => "binary",
             "/cookiecloud/" => "text",
             _ => "json",
@@ -633,7 +633,7 @@ fn sample_path(spec: &RouteSpec) -> String {
         // 没有接入浏览器仿真：一律回失败说明，不启动浏览器。
         "/site/cookie/{site_id}" => "?username=user&password=pass",
         "/system/runscheduler" | "/system/runscheduler2" => "?jobid=missing-job",
-        "/subscribe/media/{media_id}" => "?media_source=themoviedb",
+        "/subscribe/media/{media_id}" | "/search/media/{media_id}" => "?media_source=themoviedb",
         "/media/search" => "?title=x",
         "/media/seasons" => "?media_source=themoviedb&media_id=1",
         "/media/mapping" => "?media_source=douban&media_id=1",
@@ -655,6 +655,7 @@ fn sample_path(spec: &RouteSpec) -> String {
         .replace("{media_id}", "100")
         .replace("{tmdbid}", "100")
         .replace("{episode_group}", "group")
+        .replace("{batch_id}", "batch-1")
         .replace("{mtype}", "%E7%94%B5%E8%A7%86%E5%89%A7")
         .replace("{domain}", "example.org")
         .replace("{torrent_hash}", "0123456789abcdef0123456789abcdef")
@@ -797,12 +798,32 @@ async fn responses_match_openapi_and_guards_hold() {
         ))
         .await;
     }
+    // 普通用户只能看到全部任务都属于自己订阅的批次；放一个 alice 的批次，两种用户都有非空结果。
+    for statement in [
+        "INSERT INTO subscribe (name, type, media_source, media_id, season, username, state) \
+         VALUES ('示例剧二', '电视剧', 'themoviedb', '101', 1, 'alice', 'R')",
+        "INSERT INTO subscriptionsearchbatch (batch_id, source, state, priority, total_count, \
+         finished_count, failed_count, cancelled_count, skipped_count, cancel_requested, created_at, \
+         updated_at) VALUES ('batch-1', 'manual', 'running', 100, 1, 0, 0, 0, 0, 0, \
+         '2026-01-01T00:00:00+00:00', '2026-01-01T00:00:00+00:00')",
+        "INSERT INTO subscriptionsearchtask (task_id, batch_id, subscription_id, source, priority, \
+         position, state, phase, attempt_count, cancel_requested, created_at, updated_at) \
+         SELECT 'task-1', 'batch-1', id, 'manual', 100, 0, 'running', 'searching', 1, 0, \
+         '2026-01-01T00:00:00+00:00', '2026-01-01T00:00:00+00:00' FROM subscribe WHERE media_id = '101'",
+    ] {
+        h.execute(statement).await;
+    }
     let mut problems = Vec::new();
     for spec in mp_api::routes::specs() {
         // `GET /site/reset` 是清空站点的兼容入口（有副作用），由 `site_resource_http.rs` 的契约回放覆盖；
+        // 两个搜索事件流用资源令牌，由 `search_http.rs` 覆盖；
         // `GET /site/cookiecloud` 与 `/cookiecloud/` 的响应不走信封或会启动任务，由 `cookiecloud_http.rs` 覆盖。
         if spec.method != Method::GET
             || spec.path == "/system/message"
+            || matches!(
+                spec.path,
+                "/search/title/stream" | "/search/media/{media_id}/stream"
+            )
             || spec.path == "/site/reset"
             || spec.path == "/site/cookiecloud"
             || spec.root
@@ -887,7 +908,10 @@ async fn responses_match_openapi_and_guards_hold() {
         let mut errors = Vec::new();
         validate(schema, &reply.body, "$", &mut errors);
         problems.extend(errors.into_iter().map(|e| format!("{id}: {e}")));
-        if spec.collection.is_some() && reply.header("x-result-count").is_none() {
+        // 没有接入站点资源包时搜索按 Python 回失败信封，失败信封不带分页头；有结果时的响应头由 `search_http.rs` 覆盖。
+        let failed_search = matches!(spec.path, "/search/title" | "/search/media/{media_id}")
+            && reply.body["success"] == false;
+        if spec.collection.is_some() && !failed_search && reply.header("x-result-count").is_none() {
             problems.push(format!("{id}: 缺少 X-Result-Count"));
         }
     }

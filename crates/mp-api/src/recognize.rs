@@ -100,6 +100,15 @@ pub trait MediaRecognizer: Send + Sync + std::fmt::Debug {
         let _ = (mtype, media_source, media_id, episode_group);
         Box::pin(async { Ok(None) })
     }
+
+    /// `MediaChain().async_supplement_media_info(mediainfo)`：补充其他来源的别名与标准字段；默认没有补充。
+    fn supplement_media_info<'a>(
+        &'a self,
+        media: &'a MediaInfo,
+    ) -> BoxFuture<'a, Result<Option<MediaInfo>, String>> {
+        let _ = media;
+        Box::pin(async { Ok(None) })
+    }
 }
 
 /// 基于 `mp-recognize` 识别链的实现。
@@ -242,6 +251,13 @@ impl MediaRecognizer for ChainRecognizer {
                 .await
                 .map_err(|e| e.to_string())
         })
+    }
+
+    fn supplement_media_info<'a>(
+        &'a self,
+        media: &'a MediaInfo,
+    ) -> BoxFuture<'a, Result<Option<MediaInfo>, String>> {
+        Box::pin(async move { Ok(Some(self.chain.supplement_media_info(media.clone()).await)) })
     }
 
     fn tmdb_episodes<'a>(

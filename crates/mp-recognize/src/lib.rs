@@ -36,6 +36,7 @@
 //! | `TheMovieDbModule.async_recognize_media` / `async_update_recognize_cache` | [`TmdbRecognizer`] |
 //! | `DoubanModule.async_recognize_media` | [`DoubanRecognizer`] |
 //! | `TmdbCache` | [`TmdbCache`] |
+//! | `MediaAuxiliaryOwner.async_supplement_media_info`、`MediaAuxiliaryProviderMixin` | [`RecognitionChain::supplement_media_info`] |
 //! | `MediaInfo`（`from_dict`、`to_dict`、`title_year`、`detail_link`） | [`MediaInfo`] |
 //! | `app/domain/projection/tmdb.py`、`douban.py`、`ProjectionBuilder` | [`projection`] |
 //! | `normalize_media_source`、`resolve_media_identity`、`MediaType.to_agent/from_agent` | [`identity`] |
@@ -84,6 +85,7 @@
 //! - **搜索词中的年份**只认 ASCII 数字（Python `\d` 还认其他文字的十进制数字）。
 //! - **剧集组**：请求的剧集组为空字符串且元数据也没有剧集组时传 `None`（Python 传 `""`，下游行为相同）。
 
+mod auxiliary;
 pub mod chain;
 pub mod convert;
 pub mod douban;
