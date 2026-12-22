@@ -19,7 +19,7 @@ use serde_json::{Map, Value, json};
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 
 use crate::search::StreamTiming;
-use crate::torrent_cookie;
+use crate::torrent_secrets::Sealer;
 
 /// 单个事件携带的资源上限。
 const MAX_ITEMS: usize = 48;
@@ -182,6 +182,7 @@ impl Batches {
 /// 一条事件流；丢弃时写结束日志。
 struct Stream {
     batches: Option<Batches>,
+    sealer: Sealer,
     /// 已发送带资源的整体替换，完成事件不再重复携带资源
     replaced: bool,
     id: String,
@@ -228,13 +229,13 @@ impl Stream {
         Some(frame)
     }
 
-    /// 发送前的处理：资源不带站点 Cookie，完成事件不重复携带资源。
+    /// 发送前的处理：去掉资源的站点凭据，完成事件不重复携带资源。
     fn prepare(&mut self, mut event: Event) -> Event {
         if let Some(Value::Array(items)) = event.get_mut("items") {
             items
                 .iter_mut()
                 .filter_map(Value::as_object_mut)
-                .for_each(torrent_cookie::hide_in_context);
+                .for_each(|item| self.sealer.hide(item));
         }
         match kind(&event) {
             "replace" if has_items(&event) => self.replaced = true,
@@ -268,6 +269,7 @@ impl Drop for Stream {
 pub(crate) fn respond<F>(
     path: &str,
     timing: StreamTiming,
+    sealer: Sealer,
     search: impl FnOnce(UnboundedSender<Event>) -> F,
 ) -> Response
 where
@@ -286,6 +288,7 @@ where
             ready: VecDeque::new(),
             ended: false,
         }),
+        sealer,
         replaced: false,
         id,
         path: path.to_owned(),
@@ -327,6 +330,10 @@ mod tests {
         serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
     }
 
+    fn sealer() -> Sealer {
+        Sealer::from_secret("test").unwrap()
+    }
+
     /// 按脚本等待并发布事件；`raise` 表示出错。
     async fn play(steps: Vec<Value>, events: UnboundedSender<Event>) -> Result<(), SearchError> {
         for step in steps {
@@ -353,7 +360,8 @@ mod tests {
         for scenario in scenarios {
             let steps = scenario["steps"].as_array().unwrap().clone();
             let started = tokio::time::Instant::now();
-            let mut body = respond("/x", timing, |events| play(steps, events)).into_body();
+            let mut body =
+                respond("/x", timing, sealer(), |events| play(steps, events)).into_body();
             let mut frames = Vec::new();
             while let Some(frame) = body.frame().await {
                 let bytes = frame.unwrap().into_data().unwrap();
@@ -388,13 +396,18 @@ mod tests {
         }
         let dropped = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
         let guard = Guard(std::sync::Arc::clone(&dropped));
-        let mut body = respond("/x", StreamTiming::default(), |events| async move {
-            let _guard = guard;
-            events
-                .send(object(json!({"type": "progress"})))
-                .map_err(|_| SearchError::Sites(String::new()))?;
-            std::future::pending().await
-        })
+        let mut body = respond(
+            "/x",
+            StreamTiming::default(),
+            sealer(),
+            |events| async move {
+                let _guard = guard;
+                events
+                    .send(object(json!({"type": "progress"})))
+                    .map_err(|_| SearchError::Sites(String::new()))?;
+                std::future::pending().await
+            },
+        )
         .into_body();
         let frame = body.frame().await.unwrap().unwrap().into_data().unwrap();
         assert_eq!(&frame[..], b"data: {\"type\": \"progress\"}\n\n");

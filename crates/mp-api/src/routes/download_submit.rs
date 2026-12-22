@@ -31,7 +31,7 @@ use crate::response::{self, ApiError, ValidationIssue, int_message};
 use crate::routes::history::json_object;
 use crate::routes::storage_files::lax_float;
 use crate::routes::transfer::MEDIA_SOURCES;
-use crate::torrent_cookie;
+use crate::torrent_secrets;
 
 /// 登记的路由。
 pub fn routes() -> Vec<Route> {
@@ -500,8 +500,10 @@ async fn download(
     let (Some(media_in), Some(mut torrent_in)) = (media_in, torrent_in) else {
         return Err(ApiError::internal(&"请求体无效"));
     };
-    let user = ctx.user()?;
-    let (user_id, user) = (user.id, user.name.clone());
+    let user = ctx.user()?.name.clone();
+    if let Err(message) = torrent_secrets::restore(&state, &state.auth()?, &mut torrent_in).await {
+        return Ok(response::fail(message));
+    }
     let mut media = MediaInfo::from_dict(&media_in).map_err(|e| ApiError::internal(&e.0))?;
     let mut meta = torrent_meta(&torrent_in, &state)?;
     let mut origin_media = None;
@@ -532,7 +534,6 @@ async fn download(
             origin_media = Some(converted.origin_media);
         }
     }
-    torrent_cookie::restore(&state, &state.auth()?, user_id, &mut torrent_in).await;
     let mut torrent = TorrentInfo::from_dict(&torrent_in);
     // 手动下载始终使用选择的下载器
     torrent.set_site_downloader(downloader.as_deref());
@@ -642,8 +643,10 @@ async fn add(
     let Some(mut torrent_in) = torrent_in else {
         return Err(ApiError::internal(&"请求体无效"));
     };
-    let user = ctx.user()?;
-    let (user_id, user) = (user.id, user.name.clone());
+    let user = ctx.user()?.name.clone();
+    if let Err(message) = torrent_secrets::restore(&state, &state.auth()?, &mut torrent_in).await {
+        return Ok(response::fail(message));
+    }
     // _resolve_add_media
     if media_source.is_none() != media_id.is_none() {
         return Ok(response::fail("媒体来源和媒体 ID 必须同时提供"));
@@ -734,7 +737,6 @@ async fn add(
         }
         _ => None,
     };
-    torrent_cookie::restore(&state, &service, user_id, &mut torrent_in).await;
     let torrent = TorrentInfo::from_dict(&torrent_in);
     let mut context = DownloadContext::new(meta, media, torrent);
     context.origin_media = origin_media;

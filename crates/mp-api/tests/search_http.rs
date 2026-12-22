@@ -563,21 +563,54 @@ fn events(text: &str) -> Vec<Value> {
         .collect()
 }
 
-/// 契约中的站点 Cookie 置空：Rust 版不把它发给前端（与 Python 的有意差异，见 `torrent_cookie`）。返回置空的个数。
-fn hide_cookies(value: &mut Value) -> usize {
-    match value {
-        Value::Object(map) => {
-            let mut hidden = 0;
-            if let Some(cookie) = map.get_mut("site_cookie")
-                && !cookie.is_null()
-            {
-                *cookie = Value::Null;
-                hidden += 1;
+/// 有意与 Python 不同（见 `torrent_secrets`）：站点 Cookie 置空，下载地址换成加密串。
+#[derive(Default)]
+struct Secrets {
+    cookies: usize,
+    /// 加密串与（站点、原始地址）的对应关系
+    sealed: HashMap<String, (Value, String)>,
+    plain: HashMap<(String, String), String>,
+}
+
+impl Secrets {
+    /// 核对加密的下载地址并从两边移除，期望值里的 Cookie 置空；其余字段仍逐一比较。
+    fn settle(&mut self, expected: &mut Value, actual: &mut Value) {
+        match (expected, actual) {
+            (Value::Object(expected), Value::Object(actual)) => {
+                if let Some(cookie) = expected.get_mut("site_cookie")
+                    && !cookie.is_null()
+                {
+                    *cookie = Value::Null;
+                    self.cookies += 1;
+                }
+                if let Some(Value::String(plain)) = expected.get("enclosure")
+                    && !plain.is_empty()
+                {
+                    let sealed = actual["enclosure"]
+                        .as_str()
+                        .expect("缺少下载地址")
+                        .to_owned();
+                    assert!(sealed.starts_with("mp-sealed:"), "没有加密：{sealed}");
+                    let source = (expected["site"].clone(), plain.clone());
+                    let key = (source.0.to_string(), plain.clone());
+                    assert_eq!(*self.plain.entry(key).or_insert(sealed.clone()), sealed);
+                    assert_eq!(*self.sealed.entry(sealed).or_insert(source.clone()), source);
+                    expected.remove("enclosure");
+                    actual.remove("enclosure");
+                }
+                for (name, value) in expected.iter_mut() {
+                    if let Some(actual) = actual.get_mut(name) {
+                        self.settle(value, actual);
+                    }
+                }
             }
-            hidden + map.values_mut().map(hide_cookies).sum::<usize>()
+            (Value::Array(expected), Value::Array(actual)) => {
+                for (expected, actual) in expected.iter_mut().zip(actual) {
+                    self.settle(expected, actual);
+                }
+            }
+            _ => {}
         }
-        Value::Array(items) => items.iter_mut().map(hide_cookies).sum(),
-        _ => 0,
     }
 }
 
@@ -588,7 +621,7 @@ struct Replay<'a> {
     sites: Arc<Sites>,
     sources: HashMap<String, String>,
     diff: &'a mut Diff,
-    hidden: &'a mut usize,
+    secrets: &'a mut Secrets,
 }
 
 impl Replay<'_> {
@@ -599,7 +632,7 @@ impl Replay<'_> {
             *self.sites.fail.lock().unwrap() = step["fail"].as_str().map(str::to_owned);
             self.sites.patch(&step["replies"]);
             let start = self.sites.calls().len();
-            let response = if step["disconnect"] == true {
+            let mut response = if step["disconnect"] == true {
                 self.disconnect(step, request).await
             } else if step["hold"].is_string() {
                 self.hold(step);
@@ -626,7 +659,7 @@ impl Replay<'_> {
             }
             let what = format!("{label} {} {}", step["path"], step["query"]);
             let mut expected = step["response"].clone();
-            *self.hidden += hide_cookies(&mut expected);
+            self.secrets.settle(&mut expected, &mut response);
             self.diff.eq(&what, &expected, &response);
             let calls = self.sites.calls()[start..].to_vec();
             self.diff
@@ -675,7 +708,7 @@ async fn search_api_matches_python_contract() {
     let harness = Harness::new("search_http", &contract).await;
     let mut diff = Diff::default();
     let mut requests = 0;
-    let mut hidden = 0;
+    let mut secrets = Secrets::default();
     for scenario in list(&contract["scenarios"]) {
         let sites = Sites::new(scenario);
         let (app, _) = harness.app(scenario, &sites).await;
@@ -685,7 +718,7 @@ async fn search_api_matches_python_contract() {
             sites,
             sources: HashMap::new(),
             diff: &mut diff,
-            hidden: &mut hidden,
+            secrets: &mut secrets,
         };
         for (at, step) in list(&scenario["steps"]).iter().enumerate() {
             requests += 1 + list(&step["during"]).len();
@@ -696,7 +729,8 @@ async fn search_api_matches_python_contract() {
     }
     assert_eq!(json!(requests), contract["meta"]["items"]["requests"]);
     diff.finish(requests * 2);
-    assert!(hidden > 0, "契约里应有带 Cookie 的资源");
+    assert!(secrets.cookies > 0, "契约里应有带 Cookie 的资源");
+    assert!(secrets.sealed.len() > 1, "契约里应有带下载地址的资源");
 }
 
 fn hold_scenario() -> Value {
@@ -729,7 +763,7 @@ async fn disconnecting_a_manual_page_cancels_its_requests() {
         sites: Arc::clone(&sites),
         sources: HashMap::new(),
         diff: &mut diff,
-        hidden: &mut 0,
+        secrets: &mut Secrets::default(),
     };
     let step = stream_step(true);
     let answer = replay.disconnect(&step, harness.request(&step, None)).await;

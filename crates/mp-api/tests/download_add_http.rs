@@ -805,6 +805,19 @@ impl SitesApi for Definition {
     }
 }
 
+/// 唯一的站点，Cookie 为 `uid=1`。
+async fn seed_site(pool: &PgPool, url: &str) {
+    execute(pool, "TRUNCATE site RESTART IDENTITY").await;
+    sqlx::query(
+        "INSERT INTO site (name, domain, url, cookie, is_active) \
+         VALUES ('站点1', 'other.example', $1, 'uid=1', true)",
+    )
+    .bind(url)
+    .execute(pool)
+    .await
+    .unwrap();
+}
+
 /// 前端拿不到站点 Cookie：缺少时由服务端补上，但只补给确实属于该站点的下载地址。
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn missing_site_cookie_is_restored_only_for_the_site() {
@@ -817,52 +830,32 @@ async fn missing_site_cookie_is_restored_only_for_the_site() {
                "enclosure": enclosure, "site_cookie": cookie})
     };
     let media = json!({"type": "电影", "title": "Star Voyager", "year": "2024"});
-    // 依次为：站点表地址、站点定义地址、是否在服务端搜索结果里、请求自带的 Cookie、站点应收到的 Cookie。
+    // 依次为：站点表地址、站点定义地址、请求自带的 Cookie、站点应收到的 Cookie。
     let own = format!("http://127.0.0.1:{port}/");
     let other = "https://other.example/";
     let cases = [
-        ("地址一致", own.as_str(), None, false, Value::Null, "uid=1"),
-        ("地址不属于站点", other, None, false, Value::Null, ""),
-        ("定义也对不上", other, Some(other), false, Value::Null, ""),
+        ("地址一致", own.as_str(), None, Value::Null, "uid=1"),
+        ("地址不属于站点", other, None, Value::Null, ""),
+        ("定义也对不上", other, Some(other), Value::Null, ""),
         (
             "与站点定义一致",
             other,
             Some(own.as_str()),
-            false,
             Value::Null,
             "uid=1",
         ),
-        ("服务端搜到过", other, None, true, Value::Null, "uid=1"),
-        ("请求自带", other, None, false, json!("mine=1"), "mine=1"),
+        ("请求自带", other, None, json!("mine=1"), "mine=1"),
     ];
     for path in ["/download/", "/download/add"] {
-        for (name, url, definition, searched, cookie, expected) in &cases {
+        for (name, url, definition, cookie, expected) in &cases {
             reset_tables(&harness.pool).await;
-            execute(&harness.pool, "TRUNCATE site RESTART IDENTITY").await;
-            sqlx::query(
-                "INSERT INTO site (name, domain, url, cookie, is_active) \
-                 VALUES ('站点1', 'other.example', $1, 'uid=1', true)",
-            )
-            .bind(*url)
-            .execute(&harness.pool)
-            .await
-            .unwrap();
+            seed_site(&harness.pool, url).await;
             let app = harness
                 .app(json!([]), Arc::new(RecordingSleeper::default()))
                 .await;
             if let Some(definition) = definition {
                 app.state
                     .set_sites_api(Arc::new(Definition((*definition).to_owned())));
-            }
-            if *searched {
-                let service = app.state.auth().unwrap();
-                let search = app.state.search_service(&service).await.unwrap();
-                let context = DownloadContext::new(
-                    MetaInfo::default(),
-                    MediaInfo::default(),
-                    TorrentInfo::from_dict(torrent(json!("uid=1")).as_object().unwrap()),
-                );
-                search.state().save_results(vec![context]).await.unwrap();
             }
             harness.site_cookies.lock().unwrap().clear();
             let body = json!({"media_in": media, "torrent_in": torrent(cookie.clone()),
@@ -880,6 +873,95 @@ async fn missing_site_cookie_is_restored_only_for_the_site() {
                 seen.iter().all(|cookie| cookie == expected),
                 "{path} {name}: {seen:?}"
             );
+        }
+    }
+}
+
+/// 搜索结果里的下载地址是加密串，原样交回即可下载；改动过或换了站点时提示重新搜索，不访问站点。
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn sealed_search_results_can_be_downloaded() {
+    let contract = contract();
+    let harness = Harness::new(&contract).await;
+    // 站点表里的地址与下载地址不同：能补上 Cookie 只因为地址由服务端发出。
+    seed_site(&harness.pool, "https://other.example/").await;
+    for path in ["/download/", "/download/add"] {
+        download_sealed(&harness, path).await;
+    }
+}
+
+/// 以普通用户取得搜索结果，再交给 `path` 下载；每次使用清空了种子缓存的应用。
+async fn download_sealed(harness: &Harness, path: &str) {
+    let app = harness
+        .app(json!([]), Arc::new(RecordingSleeper::default()))
+        .await;
+    let enclosure = format!(
+        "http://127.0.0.1:{}/t/movie.torrent?passkey=top-secret",
+        harness.site_port
+    );
+    let torrent = json!({"site": 1, "site_name": "站点1", "title": "Star.Voyager.2024.1080p",
+                         "enclosure": enclosure, "site_cookie": "uid=1"});
+    let service = app.state.auth().unwrap();
+    let search = app.state.search_service(&service).await.unwrap();
+    let context = DownloadContext::new(
+        MetaInfo::default(),
+        MediaInfo::default(),
+        TorrentInfo::from_dict(torrent.as_object().unwrap()),
+    );
+    search.state().save_results(vec![context]).await.unwrap();
+    let request = json!({"method": "GET", "path": "/search/last", "user": "viewer"});
+    let found = harness.request(&app.router, &request).await;
+    let text = found.to_string();
+    assert!(
+        !text.contains("top-secret") && !text.contains("uid=1"),
+        "{text}"
+    );
+    let results = found["json"]["data"]
+        .as_array()
+        .or_else(|| found["json"].as_array())
+        .unwrap_or_else(|| panic!("{text}"));
+    let torrent = results[0]["torrent_info"].clone();
+    let sealed = torrent["enclosure"].as_str().unwrap().to_owned();
+    assert!(sealed.starts_with("mp-sealed:"), "{sealed}");
+
+    let mut moved = torrent.clone();
+    moved["site"] = json!(2);
+    let mut forged = torrent.clone();
+    forged["enclosure"] = json!(format!("{sealed}AAAA"));
+    for (name, torrent, accepted) in [
+        ("原样交回", &torrent, true),
+        ("换了站点", &moved, false),
+        ("改动内容", &forged, false),
+    ] {
+        reset_tables(&harness.pool).await;
+        harness.site_cookies.lock().unwrap().clear();
+        harness.site_requests.lock().unwrap().clear();
+        let media = json!({"type": "电影", "title": "Star Voyager", "year": "2024"});
+        let body = json!({"media_in": media, "torrent_in": torrent, "allow_unrecognized": true});
+        let request = json!({"method": "POST", "path": path, "user": "admin", "body": body});
+        let reply = harness.request(&app.router, &request).await;
+        let text = reply.to_string();
+        assert!(!text.contains("top-secret"), "{path} {name}: {text}");
+        let requests = harness.site_requests.lock().unwrap().clone();
+        let cookies = harness.site_cookies.lock().unwrap().clone();
+        if accepted {
+            assert!(!requests.is_empty(), "{path} {name}: {text}");
+            assert!(
+                requests
+                    .iter()
+                    .all(|line| line.ends_with("/t/movie.torrent?passkey=top-secret")),
+                "{requests:?}"
+            );
+            assert!(
+                cookies.iter().all(|cookie| cookie == "uid=1"),
+                "{cookies:?}"
+            );
+        } else {
+            assert_eq!(reply["json"]["success"], false, "{path} {name}: {text}");
+            assert_eq!(
+                reply["json"]["message"], "下载地址已失效，请重新搜索后再下载",
+                "{path} {name}"
+            );
+            assert_eq!(requests, Vec::<String>::new(), "{path} {name}");
         }
     }
 }
