@@ -192,7 +192,7 @@ static DAY_WORD: LazyLock<Regex> = LazyLock::new(|| {
     )
 });
 
-fn day_word(text: &str, now: DateTime) -> Option<Option<DateTime>> {
+fn day_word(text: &str, now: DateTime) -> Option<DateTime> {
     let c = DAY_WORD.captures(text)?;
     let days = match c["word"].to_lowercase().as_str() {
         "今天" | "今日" | "today" => 0,
@@ -203,20 +203,15 @@ fn day_word(text: &str, now: DateTime) -> Option<Option<DateTime>> {
     };
     let day = now.checked_add(Span::new().days(days)).ok();
     let Some(time) = c.name("time") else {
-        return Some(day);
+        return day;
     };
     let parts: Vec<i8> = time
         .as_str()
         .split(':')
         .filter_map(|p| p.parse().ok())
         .collect();
-    Some(day.and_then(|day| {
-        day.date()
-            .to_datetime(
-                jiff::civil::Time::new(parts[0], parts[1], *parts.get(2).unwrap_or(&0), 0).ok()?,
-            )
-            .into()
-    }))
+    let time = jiff::civil::Time::new(parts[0], parts[1], *parts.get(2).unwrap_or(&0), 0).ok()?;
+    Some(day?.date().to_datetime(time))
 }
 
 const UNITS: &str = "seconds|second|secs|sec|minutes|minute|mins|min|hours|hour|hrs|hr|days|day|weeks|week|months|month|years|year|秒钟|秒鐘|秒|分钟|分鐘|分|个小时|個小時|小时|小時|時間|时|時|天|日|个星期|個星期|星期|个周|個週|週間|周|週|个月|個月|か月|ヶ月|ヵ月|月|年";
@@ -230,7 +225,7 @@ static RELATIVE: LazyLock<Regex> = LazyLock::new(|| {
 static RELATIVE_PART: LazyLock<Regex> =
     LazyLock::new(|| regex(&format!(r"(?i)(?P<amount>\d+|an?)\s*(?P<unit>{UNITS})")));
 
-fn relative(text: &str, now: DateTime) -> Option<Option<DateTime>> {
+fn relative(text: &str, now: DateTime) -> Option<DateTime> {
     let c = RELATIVE.captures(text)?;
     let suffix = c
         .name("suffix")
@@ -268,18 +263,16 @@ fn relative(text: &str, now: DateTime) -> Option<Option<DateTime>> {
     }
     let sign = if future { 1 } else { -1 };
     let [years, months, weeks, days, hours, minutes, seconds] = totals.map(|v| v * sign);
-    Some(
-        Span::new()
-            .try_years(years)
-            .and_then(|s| s.try_months(months))
-            .and_then(|s| s.try_weeks(weeks))
-            .and_then(|s| s.try_days(days))
-            .and_then(|s| s.try_hours(hours))
-            .and_then(|s| s.try_minutes(minutes))
-            .and_then(|s| s.try_seconds(seconds))
-            .and_then(|span| now.checked_add(span))
-            .ok(),
-    )
+    Span::new()
+        .try_years(years)
+        .and_then(|s| s.try_months(months))
+        .and_then(|s| s.try_weeks(weeks))
+        .and_then(|s| s.try_days(days))
+        .and_then(|s| s.try_hours(hours))
+        .and_then(|s| s.try_minutes(minutes))
+        .and_then(|s| s.try_seconds(seconds))
+        .and_then(|span| now.checked_add(span))
+        .ok()
 }
 
 static CJK_DATE: LazyLock<Regex> =
@@ -288,7 +281,7 @@ static CJK_TIME: LazyLock<Regex> = LazyLock::new(|| {
     regex(r"^(\d{1,2})\s*(?::|时|時|点|點)\s*(\d{1,2})?\s*(?::|分)?\s*(?:(\d{1,2})\s*秒?)?$")
 });
 
-fn cjk(text: &str, now: DateTime) -> Option<Option<DateTime>> {
+fn cjk(text: &str, now: DateTime) -> Option<DateTime> {
     let c = CJK_DATE.captures(text)?;
     let rest = c[4].trim();
     let mut time = [0_i8; 3];
@@ -301,18 +294,16 @@ fn cjk(text: &str, now: DateTime) -> Option<Option<DateTime>> {
     let year = c
         .get(1)
         .map_or(now.year(), |m| m.as_str().parse().unwrap_or(0));
-    Some(
-        DateTime::new(
-            year,
-            c[2].parse().ok()?,
-            c[3].parse().ok()?,
-            time[0],
-            time[1],
-            time[2],
-            0,
-        )
-        .ok(),
+    DateTime::new(
+        year,
+        c[2].parse().ok()?,
+        c[3].parse().ok()?,
+        time[0],
+        time[1],
+        time[2],
+        0,
     )
+    .ok()
 }
 
 /// `normalize_datetime`：常见绝对或相对日期文本统一为标准日期时间文本；空值或无法解析时返回原值。
@@ -349,7 +340,7 @@ pub(crate) fn normalize_datetime(value: Option<&Value>, now: DateTime, tz: &Time
     day_word(&text, now)
         .or_else(|| relative(&text, now))
         .or_else(|| cjk(&text, now))
-        .unwrap_or_else(|| parse_absolute(&text).map(|p| p.civil))
+        .or_else(|| parse_absolute(&text).map(|p| p.civil))
         .map_or(original, |datetime| render(datetime).into())
 }
 

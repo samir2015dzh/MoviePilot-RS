@@ -8,7 +8,7 @@ use mp_torrent::ratelimit::rate_limit_cooldown;
 use serde_json::{Map, Value};
 
 use crate::adapter::{AdapterSearch, SearchFailure};
-use crate::http::{HttpError, SiteRequest, SiteResponse};
+use crate::http::{SiteRequest, SiteResponse};
 use crate::module::SiteAccess;
 use crate::value::{int, text, text_or_empty, truthy};
 
@@ -64,10 +64,7 @@ impl ApiContext {
 
 /// 发送请求；没有响应（包括地址无效）时为 `None`。
 pub(crate) async fn send(access: &SiteAccess, request: SiteRequest) -> Option<SiteResponse> {
-    match access.http().send(request).await {
-        Ok(response) => Some(response),
-        Err(HttpError::NoResponse | HttpError::Invalid) => None,
-    }
+    access.http().send(request).await.ok()
 }
 
 /// 解析 JSON 正文；不是 JSON 时为 `None`。
