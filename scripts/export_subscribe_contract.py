@@ -212,7 +212,7 @@ SUBSCRIBES = [
     subscribe(1, "剧甲", TV, "themoviedb", "100", "admin"),
     subscribe(2, "剧甲", TV, "themoviedb", "100", "user", season=2, state="P", episode_priority={"1": 100, "2": 90}, best_version=1,
               current_priority=90, date="2026-12-01 10:00:00"),
-    subscribe(3, "影乙", MOVIE, "douban", "200", "user", state="N", vote=8.5, keyword="乙", date="2026-12-09 10:00:00"),
+    subscribe(3, "影乙", MOVIE, "douban", "200", "user", state="N", vote=8.5, keyword="乙", date="2026-12-09 23:00:00"),
     subscribe(4, "影乙", MOVIE, "themoviedb", "201", "admin", year=None, state="S"),
     subscribe(5, "旧记录", TV, None, None, None, identity_key=None, note="[3, 4]", year="", state="R", sites=None),
     subscribe(6, "剧甲", TV, "bangumi", "300", "user", episode_group="组一", year="2025"),
@@ -330,7 +330,7 @@ def repository_scenarios() -> list[dict[str, Any]]:
             op("by_source", keyword=None), op("by_source", keyword={"type": TV, "season": 2, "media_source": "themoviedb", "media_id": "100"}),
             op("by_source", keyword={"type": TV, "season": 1, "tmdbid": 100}), op("by_source", keyword={"type": MOVIE, "doubanid": "200"}),
             op("by_source", keyword={"type": MOVIE, "tmdbid": "0", "doubanid": "200", "x": 1}), op("by_source", keyword={"tmdbid": 100}),
-            op("by_source", keyword={"type": TV, "media_source": "themoviedb", "media_id": 100, "season": "1"}),
+            op("by_source", keyword={"type": TV, "media_source": "themoviedb", "media_id": 700, "season": "9"}),
             op("by_source", keyword={"type": TV, "bangumiid": 300, "episode_group": "组一"}),
         ]},
         {"name": "create", "seed": full, "steps": [
@@ -402,6 +402,18 @@ def repository_scenarios() -> list[dict[str, Any]]:
             op("status", id=1, state="P", user=ADMIN), op("status", id=1, state="P", user=ADMIN), op("status", id=1, state="S", user=OTHER),
             op("reset", id=2, user=USER), op("reset", id=2, user=ADMIN), op("reset", id=2, user=OTHER), op("reset", id=99, user=ADMIN), op("reset", id=4, user=ADMIN),
         ]},
+        {"name": "identity_conflict", "seed": [], "steps": [
+            op("add", identity=ident("themoviedb", "900", TV, 1), payload=new_payload(), username="admin", effect="none"),
+            op("add", identity=ident("themoviedb", "900", TV, 2), payload=new_payload(season=2, current_priority=80, note=[1],
+                                                                                     episode_priority={"1": 80}, best_version=1),
+               username="admin", effect="none"),
+            op("update", id=2, payload={"season": 1, "keyword": "x"}, user=ADMIN),
+            op("update", id=2, payload={"season": 2, "keyword": "同身份"}, user=ADMIN),
+            op("update", id=2, payload={"season": 3, "total_episode": 24}, user=ADMIN),
+            op("update", id=2, payload={"media_source": "douban", "media_id": "8", "season": None, "total_episode": None}, user=ADMIN),
+            op("update", id=1, payload={"season": 2}, user=ADMIN),
+            op("update", id=2, payload={"media_source": None, "media_id": None}, user=ADMIN),
+        ]},
         {"name": "delete", "seed": full, "steps": [
             op("delete", id=99, user=ADMIN), op("delete", id=1, user=USER), op("delete", id=5, user=USER), op("delete", id=1, user=ADMIN),
             op("delete", id=2, user=USER, publish="fail"), op("delete", id=2, user=USER), op("delete", id=5, user=ADMIN),
@@ -468,6 +480,15 @@ def _setup(python_repo: str) -> None:
     policy = ClassificationPolicy.model_construct(revision=POLICY["revision"], categories=categories)
     configure_classification_category_resolver(ClassificationCategoryResolver(lambda: policy))
 
+    import importlib  # noqa: PLC0415
+
+    # 先载入会读墙上时钟的模块，再统一替换（函数内的延迟导入否则会绕过替换）。
+    for name in ("application.outbox", "db.adapters.outbox", "db.adapters.subscription", "db.adapters.subscriptionactivity",
+                 "db.oper.subscribe", "db.oper.subscribehistory", "db.oper.subscribeactivity", "db.models.subscribe",
+                 *(f"application.subscription.{m}" for m in ("activity", "complete", "contract", "delete", "identity", "lookup",
+                                                             "mutation", "priority", "query", "write"))):
+        importlib.import_module(f"app.{name}")
+
     real_strftime, real_localtime, real_time = time.strftime, time.localtime, time.time
     fixed = real_localtime(FIXED_EPOCH)
 
@@ -495,7 +516,7 @@ def _setup(python_repo: str) -> None:
             return dt.datetime.fromtimestamp(FIXED_EPOCH, tz)
 
     for name, module in list(sys.modules.items()):
-        if not name.startswith(("app.application.subscription", "app.db.")) or module is None:
+        if not name.startswith(("app.application.subscription", "app.application.outbox", "app.db.")) or module is None:
             continue
         if getattr(module, "time", None) is time:
             module.time = FixedTime()

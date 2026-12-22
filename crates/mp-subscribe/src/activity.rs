@@ -234,6 +234,18 @@ pub async fn save(conn: &mut PgConnection, event: &SubscriptionActivity) -> Subs
     if !has_owner(conn, &event.activity_key).await? {
         return Ok(());
     }
+    let recorded: Option<Option<String>> =
+        sqlx::query_scalar("SELECT activity_key FROM subscribeactivity WHERE event_id = $1")
+            .bind(&event.event_id)
+            .fetch_optional(&mut *conn)
+            .await?;
+    if let Some(owner) = recorded {
+        if owner.as_ref() == Some(&event.activity_key) {
+            overwrite(conn, event).await?;
+        }
+        return Ok(());
+    }
+    // 读取之后可能有另一连接写入同一事件：由唯一约束仲裁，归属相同时覆盖
     write(
         conn,
         event,
@@ -245,12 +257,35 @@ pub async fn save(conn: &mut PgConnection, event: &SubscriptionActivity) -> Subs
     .await
 }
 
+fn object_text(map: &Map<String, Value>) -> String {
+    json_text(&Value::Object(map.clone()))
+}
+
+async fn overwrite(conn: &mut PgConnection, event: &SubscriptionActivity) -> SubscribeResult<()> {
+    sqlx::query(
+        "UPDATE subscribeactivity SET kind = $2, source = $3, status = $4, started_at = $5, \
+         finished_at = $6, counts = $7::json, details = $8::json, tracking = $9::json \
+         WHERE event_id = $1",
+    )
+    .bind(&event.event_id)
+    .bind(&event.kind)
+    .bind(&event.source)
+    .bind(&event.status)
+    .bind(&event.started_at)
+    .bind(&event.finished_at)
+    .bind(object_text(&event.counts))
+    .bind(object_text(&event.details))
+    .bind(object_text(&event.tracking))
+    .execute(conn)
+    .await?;
+    Ok(())
+}
+
 async fn write(
     conn: &mut PgConnection,
     event: &SubscriptionActivity,
     conflict: &str,
 ) -> SubscribeResult<()> {
-    let object = |map: &Map<String, Value>| json_text(&Value::Object(map.clone()));
     let mut builder = QueryBuilder::new(
         "INSERT INTO subscribeactivity (activity_key, event_id, kind, source, status, started_at, \
          finished_at, counts, details, tracking) VALUES (",
@@ -269,7 +304,7 @@ async fn write(
     builder.push_bind(event.finished_at.clone());
     for map in [&event.counts, &event.details, &event.tracking] {
         builder.push(", ");
-        builder.push_bind(object(map));
+        builder.push_bind(object_text(map));
         builder.push("::json");
     }
     builder.push(")");
