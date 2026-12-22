@@ -170,7 +170,8 @@ pub struct Node<'a> {
 
 impl PartialEq for Node<'_> {
     fn eq(&self, other: &Self) -> bool {
-        std::ptr::eq(self.document, other.document) && (self.id, self.attr) == (other.id, other.attr)
+        std::ptr::eq(self.document, other.document)
+            && (self.id, self.attr) == (other.id, other.attr)
     }
 }
 

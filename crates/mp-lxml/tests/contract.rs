@@ -20,7 +20,10 @@ fn load(name: &str) -> Vec<Value> {
 fn dump(document: &Document) -> Value {
     let mut out = Vec::new();
     for node in document.root().select("//node()").expect("表达式合法") {
-        let depth = node.xpath("count(ancestor::*)").expect("表达式合法").number();
+        let depth = node
+            .xpath("count(ancestor::*)")
+            .expect("表达式合法")
+            .number();
         #[allow(clippy::cast_possible_truncation)] // 深度不超过 256
         let depth = depth as i64;
         out.push(if node.is_element() {
@@ -84,17 +87,26 @@ fn html_trees_match_lxml() {
         let html = case["html"].as_str().expect("html 是文本");
         let actual = Document::html(html).as_ref().map_or(Value::Null, dump);
         if actual != case["tree"] {
-            failures.push(format!("{html:?}\n  期望 {}\n  实际 {actual}", case["tree"]));
+            failures.push(format!(
+                "{html:?}\n  期望 {}\n  实际 {actual}",
+                case["tree"]
+            ));
         }
     }
-    assert!(failures.is_empty(), "{} 条不一致：\n{}", failures.len(), failures[..failures.len().min(8)].join("\n"));
+    assert!(
+        failures.is_empty(),
+        "{} 条不一致：\n{}",
+        failures.len(),
+        failures[..failures.len().min(8)].join("\n")
+    );
 }
 
 #[test]
 fn xpath_results_match_lxml() {
     let mut failures = Vec::new();
     for case in load("xpath") {
-        let document = Document::html(case["html"].as_str().expect("html 是文本")).expect("有根元素");
+        let document =
+            Document::html(case["html"].as_str().expect("html 是文本")).expect("有根元素");
         for (expression, expected) in case["results"].as_object().expect("results 是对象") {
             let actual = evaluate(document.root(), expression);
             if actual != *expected {
@@ -102,5 +114,10 @@ fn xpath_results_match_lxml() {
             }
         }
     }
-    assert!(failures.is_empty(), "{} 条不一致：\n{}", failures.len(), failures[..failures.len().min(12)].join("\n"));
+    assert!(
+        failures.is_empty(),
+        "{} 条不一致：\n{}",
+        failures.len(),
+        failures[..failures.len().min(12)].join("\n")
+    );
 }

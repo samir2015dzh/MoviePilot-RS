@@ -86,8 +86,8 @@ enum Token {
 
 /// 长的符号在前，避免被短的截断。
 const SYMBOLS: [&str; 22] = [
-    "//", "::", "..", "!=", "<=", ">=", "(", ")", "[", "]", ".", "@", ",", "/", "|", "+", "-", "=", "<",
-    ">", "*", "$",
+    "//", "::", "..", "!=", "<=", ">=", "(", ")", "[", "]", ".", "@", ",", "/", "|", "+", "-", "=",
+    "<", ">", "*", "$",
 ];
 
 fn is_name_char(ch: char) -> bool {
@@ -285,7 +285,9 @@ impl Parser {
     /// 基本表达式：变量、括号、字面量、数字或函数调用（节点类型测试除外）。
     fn starts_primary(&self) -> bool {
         match self.peek() {
-            Some(Token::Variable(_) | Token::Literal(_) | Token::Number(_) | Token::Symbol("(")) => true,
+            Some(
+                Token::Variable(_) | Token::Literal(_) | Token::Number(_) | Token::Symbol("("),
+            ) => true,
             Some(Token::Name(name)) => {
                 self.is_symbol(1, "(")
                     && !matches!(

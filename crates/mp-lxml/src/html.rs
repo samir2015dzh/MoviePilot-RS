@@ -11,7 +11,10 @@ const START_CLOSE: &[(&str, &[&str])] = &[
     ("address", &["dd", "dl", "dt", "form", "li", "ul"]),
     ("b", &["center", "p", "td", "th"]),
     ("big", &["p"]),
-    ("caption", &["col", "colgroup", "tbody", "tfoot", "thead", "tr"]),
+    (
+        "caption",
+        &["col", "colgroup", "tbody", "tfoot", "thead", "tr"],
+    ),
     ("col", &["col", "colgroup", "tbody", "tfoot", "thead", "tr"]),
     ("colgroup", &["colgroup", "tbody", "tfoot", "thead", "tr"]),
     ("dd", &["dt"]),
@@ -26,18 +29,127 @@ const START_CLOSE: &[(&str, &[&str])] = &[
     ("h4", &["fieldset", "form", "li", "p", "table"]),
     ("h5", &["fieldset", "form", "li", "p", "table"]),
     ("h6", &["fieldset", "form", "li", "p", "table"]),
-    ("head", &["a", "abbr", "acronym", "address", "b", "bdo", "big", "blockquote", "body", "br", "center", "cite", "code", "dd", "dfn", "dir", "div", "dl", "dt", "em", "fieldset", "font", "form", "frameset", "h1", "h2", "h3", "h4", "h5", "h6", "hr", "i", "iframe", "img", "kbd", "li", "listing", "map", "menu", "ol", "p", "pre", "q", "s", "samp", "small", "span", "strike", "strong", "sub", "sup", "table", "tt", "u", "ul", "var", "xmp"]),
+    (
+        "head",
+        &[
+            "a",
+            "abbr",
+            "acronym",
+            "address",
+            "b",
+            "bdo",
+            "big",
+            "blockquote",
+            "body",
+            "br",
+            "center",
+            "cite",
+            "code",
+            "dd",
+            "dfn",
+            "dir",
+            "div",
+            "dl",
+            "dt",
+            "em",
+            "fieldset",
+            "font",
+            "form",
+            "frameset",
+            "h1",
+            "h2",
+            "h3",
+            "h4",
+            "h5",
+            "h6",
+            "hr",
+            "i",
+            "iframe",
+            "img",
+            "kbd",
+            "li",
+            "listing",
+            "map",
+            "menu",
+            "ol",
+            "p",
+            "pre",
+            "q",
+            "s",
+            "samp",
+            "small",
+            "span",
+            "strike",
+            "strong",
+            "sub",
+            "sup",
+            "table",
+            "tt",
+            "u",
+            "ul",
+            "var",
+            "xmp",
+        ],
+    ),
     ("hr", &["form"]),
     ("i", &["center", "p", "td", "th"]),
     ("legend", &["fieldset"]),
     ("li", &["li"]),
     ("link", &["body", "frameset"]),
-    ("listing", &["dd", "dl", "dt", "fieldset", "form", "li", "table", "ul"]),
+    (
+        "listing",
+        &["dd", "dl", "dt", "fieldset", "form", "li", "table", "ul"],
+    ),
     ("menu", &["dd", "dl", "dt", "form", "ul"]),
     ("ol", &["form"]),
     ("option", &["optgroup", "option"]),
-    ("p", &["address", "blockquote", "body", "caption", "center", "col", "colgroup", "dd", "dir", "div", "dl", "dt", "fieldset", "form", "frameset", "h1", "h2", "h3", "h4", "h5", "h6", "head", "hr", "li", "listing", "menu", "ol", "p", "pre", "table", "tbody", "td", "tfoot", "th", "title", "tr", "ul", "xmp"]),
-    ("pre", &["dd", "dl", "dt", "fieldset", "form", "li", "table", "ul"]),
+    (
+        "p",
+        &[
+            "address",
+            "blockquote",
+            "body",
+            "caption",
+            "center",
+            "col",
+            "colgroup",
+            "dd",
+            "dir",
+            "div",
+            "dl",
+            "dt",
+            "fieldset",
+            "form",
+            "frameset",
+            "h1",
+            "h2",
+            "h3",
+            "h4",
+            "h5",
+            "h6",
+            "head",
+            "hr",
+            "li",
+            "listing",
+            "menu",
+            "ol",
+            "p",
+            "pre",
+            "table",
+            "tbody",
+            "td",
+            "tfoot",
+            "th",
+            "title",
+            "tr",
+            "ul",
+            "xmp",
+        ],
+    ),
+    (
+        "pre",
+        &["dd", "dl", "dt", "fieldset", "form", "li", "table", "ul"],
+    ),
     ("s", &["p"]),
     ("script", &["noscript"]),
     ("small", &["p"]),
@@ -54,19 +166,22 @@ const START_CLOSE: &[(&str, &[&str])] = &[
     ("tt", &["p"]),
     ("u", &["p", "td", "th"]),
     ("ul", &["address", "form", "menu", "pre"]),
-    ("xmp", &["dd", "dl", "dt", "fieldset", "form", "li", "table", "ul"]),
+    (
+        "xmp",
+        &["dd", "dl", "dt", "fieldset", "form", "li", "table", "ul"],
+    ),
 ];
 
 /// 没有内容的元素。
 const EMPTY: &[&str] = &[
-    "area", "base", "basefont", "br", "col", "frame", "hr", "img", "input", "isindex", "link", "meta",
-    "param",
+    "area", "base", "basefont", "br", "col", "frame", "hr", "img", "input", "isindex", "link",
+    "meta", "param",
 ];
 
 /// 没写值时取属性名为值的布尔属性。
 const BOOLEAN_ATTRS: &[&str] = &[
-    "checked", "compact", "declare", "defer", "disabled", "ismap", "multiple", "nohref", "noresize",
-    "noshade", "nowrap", "readonly", "selected",
+    "checked", "compact", "declare", "defer", "disabled", "ismap", "multiple", "nohref",
+    "noresize", "noshade", "nowrap", "readonly", "selected",
 ];
 
 /// 解析名称时的缓冲上限（字节），超出部分丢弃。
@@ -75,9 +190,9 @@ const NAME_LIMIT: usize = 100;
 const MAX_DEPTH: usize = 256;
 
 const C1_REMAP: [u32; 32] = [
-    0x20AC, 0x0081, 0x201A, 0x0192, 0x201E, 0x2026, 0x2020, 0x2021, 0x02C6, 0x2030, 0x0160, 0x2039, 0x0152,
-    0x008D, 0x017D, 0x008F, 0x0090, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022, 0x2013, 0x2014, 0x02DC, 0x2122,
-    0x0161, 0x203A, 0x0153, 0x009D, 0x017E, 0x0178,
+    0x20AC, 0x0081, 0x201A, 0x0192, 0x201E, 0x2026, 0x2020, 0x2021, 0x02C6, 0x2030, 0x0160, 0x2039,
+    0x0152, 0x008D, 0x017D, 0x008F, 0x0090, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022, 0x2013, 0x2014,
+    0x02DC, 0x2122, 0x0161, 0x203A, 0x0153, 0x009D, 0x017E, 0x0178,
 ];
 
 /// 元素内容的切分方式。
@@ -316,7 +431,10 @@ impl Parser<'_> {
             }
         } else if !matches!(new, "noframes" | "frame" | "frameset")
             && self.insert < Insert::Body
-            && !self.open.iter().any(|(name, _)| name == "body" || name == "head")
+            && !self
+                .open
+                .iter()
+                .any(|(name, _)| name == "body" || name == "head")
         {
             self.push("body".to_owned(), Vec::new());
         }
@@ -362,7 +480,11 @@ impl Parser<'_> {
                 break;
             }
             self.pos += ch.len_utf8();
-            let ch = if ch == '\0' { '\u{fffd}' } else { ch.to_ascii_lowercase() };
+            let ch = if ch == '\0' {
+                '\u{fffd}'
+            } else {
+                ch.to_ascii_lowercase()
+            };
             if out.len() + ch.len_utf8() <= NAME_LIMIT {
                 out.push(ch);
             }
@@ -396,7 +518,10 @@ impl Parser<'_> {
     fn attributes(&mut self) -> Vec<(Box<str>, String)> {
         let mut attrs: Vec<(Box<str>, String)> = Vec::new();
         self.skip_spaces();
-        while !self.at_end() && self.byte(0) != b'>' && !(self.byte(0) == b'/' && self.byte(1) == b'>') {
+        while !self.at_end()
+            && self.byte(0) != b'>'
+            && !(self.byte(0) == b'/' && self.byte(1) == b'>')
+        {
             if self.byte(0) == b'/' {
                 self.skip(1);
                 self.skip_spaces();
@@ -530,7 +655,10 @@ impl Parser<'_> {
             }
             return Some((length, code_point(code).to_string()));
         }
-        let letters = rest.iter().take_while(|byte| byte.is_ascii_alphanumeric()).count();
+        let letters = rest
+            .iter()
+            .take_while(|byte| byte.is_ascii_alphanumeric())
+            .count();
         let name = std::str::from_utf8(&rest[..letters]).ok()?;
         for end in (1..=letters).rev() {
             let next = rest.get(end).copied().unwrap_or(0);
@@ -573,13 +701,13 @@ impl Parser<'_> {
                 }
             }
             let (length, replacement) = match byte {
-                b'&' if references => match self.reference(at, true) {
-                    Some(reference) => reference,
-                    None => {
+                b'&' if references => {
+                    let Some(reference) = self.reference(at, true) else {
                         at += 1;
                         continue;
-                    }
-                },
+                    };
+                    reference
+                }
                 0 => (1, "\u{fffd}".to_owned()),
                 b'\r' => (1, carriage_return(self.bytes.get(at + 1))),
                 _ => {
@@ -681,13 +809,13 @@ impl Parser<'_> {
                     at += 1;
                     continue;
                 }
-                b'&' if matches!(mode, Mode::Normal | Mode::Rcdata) => match self.reference(at, false) {
-                    Some(reference) => reference,
-                    None => {
+                b'&' if matches!(mode, Mode::Normal | Mode::Rcdata) => {
+                    let Some(reference) = self.reference(at, false) else {
                         at += 1;
                         continue;
-                    }
-                },
+                    };
+                    reference
+                }
                 0 => (1, "\u{fffd}".to_owned()),
                 b'\r' => (1, carriage_return(self.bytes.get(at + 1))),
                 _ => {
@@ -730,7 +858,10 @@ impl Parser<'_> {
         let rest = &rest[usize::from(closing)..];
         let name = self.current().as_bytes();
         let matched = rest.len() > name.len()
-            && rest[..name.len()].iter().zip(name).all(|(a, b)| a | 0x20 == *b)
+            && rest[..name.len()]
+                .iter()
+                .zip(name)
+                .all(|(a, b)| a | 0x20 == *b)
             && (matches!(rest[name.len()], b'>' | b'/') || is_space(rest[name.len()]));
         if !matched {
             return false;
@@ -757,7 +888,11 @@ fn comment_end(rest: &[u8]) -> Option<usize> {
 
 /// `\r\n` 合并为 `\n`，单独的 `\r` 也换成 `\n`。
 fn carriage_return(next: Option<&u8>) -> String {
-    if next == Some(&b'\n') { String::new() } else { "\n".to_owned() }
+    if next == Some(&b'\n') {
+        String::new()
+    } else {
+        "\n".to_owned()
+    }
 }
 
 fn code_point(code: u32) -> char {

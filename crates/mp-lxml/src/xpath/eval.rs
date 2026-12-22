@@ -147,7 +147,11 @@ impl Scope<'_> {
         })
     }
 
-    fn nodes<'a>(&self, expression: &Expr, context: Context<'a>) -> Result<Vec<Node<'a>>, XPathError> {
+    fn nodes<'a>(
+        &self,
+        expression: &Expr,
+        context: Context<'a>,
+    ) -> Result<Vec<Node<'a>>, XPathError> {
         match self.eval(expression, context)? {
             Value::Nodes(nodes) => Ok(nodes),
             _ => Err(XPathError::InvalidType),
@@ -155,7 +159,11 @@ impl Scope<'_> {
     }
 
     /// 谓词：数字按位置比较，其余转布尔。`nodes` 按轴方向排列。
-    fn filter<'a>(&self, nodes: Vec<Node<'a>>, predicate: &Expr) -> Result<Vec<Node<'a>>, XPathError> {
+    fn filter<'a>(
+        &self,
+        nodes: Vec<Node<'a>>,
+        predicate: &Expr,
+    ) -> Result<Vec<Node<'a>>, XPathError> {
         let size = nodes.len();
         let mut kept = Vec::new();
         for (index, node) in nodes.into_iter().enumerate() {
@@ -255,9 +263,11 @@ impl Scope<'_> {
             "last" => Value::Number(count(context.size)),
             "position" => Value::Number(count(context.position)),
             "count" => Value::Number(count(node_set()?.len())),
-            "name" | "local-name" => {
-                Value::Text(node_set()?.first().map_or_else(String::new, |node| node_name(*node)))
-            }
+            "name" | "local-name" => Value::Text(
+                node_set()?
+                    .first()
+                    .map_or_else(String::new, |node| node_name(*node)),
+            ),
             "string" => Value::Text(first.string()),
             "concat" => Value::Text(values.iter().map(Value::string).collect()),
             "starts-with" => Value::Boolean(text(0).starts_with(&text(1))),
@@ -288,7 +298,12 @@ impl Scope<'_> {
             "true" => Value::Boolean(true),
             "false" => Value::Boolean(false),
             "number" => Value::Number(first.number()),
-            "sum" => Value::Number(node_set()?.iter().map(|node| parse_number(&node.string())).sum()),
+            "sum" => Value::Number(
+                node_set()?
+                    .iter()
+                    .map(|node| parse_number(&node.string()))
+                    .sum(),
+            ),
             "floor" => Value::Number(first.number().floor()),
             "ceiling" => Value::Number(first.number().ceil()),
             _ => Value::Number(round(first.number())),
@@ -312,7 +327,11 @@ fn arity(name: &str) -> Option<(usize, usize)> {
 
 /// `round()`：恰好一半时向正无穷取整。
 fn round(value: f64) -> f64 {
-    if value.is_finite() { (value + 0.5).floor() } else { value }
+    if value.is_finite() {
+        (value + 0.5).floor()
+    } else {
+        value
+    }
 }
 
 fn substring(text: &str, start: f64, length: Option<&Value<'_>>) -> String {
@@ -331,10 +350,12 @@ fn substring(text: &str, start: f64, length: Option<&Value<'_>>) -> String {
 fn translate(text: &str, from: &str, to: &str) -> String {
     let to: Vec<char> = to.chars().collect();
     text.chars()
-        .filter_map(|ch| match from.chars().position(|candidate| candidate == ch) {
-            Some(index) => to.get(index).copied(),
-            None => Some(ch),
-        })
+        .filter_map(
+            |ch| match from.chars().position(|candidate| candidate == ch) {
+                Some(index) => to.get(index).copied(),
+                None => Some(ch),
+            },
+        )
         .collect()
 }
 
@@ -397,7 +418,9 @@ fn compare(op: Op, left: &Value<'_>, right: &Value<'_>) -> bool {
             .any(|node| compare(op, other, &Value::Text(node.string()))),
         _ if equality => {
             let equal = match (left, right) {
-                (Value::Boolean(_), _) | (_, Value::Boolean(_)) => left.boolean() == right.boolean(),
+                (Value::Boolean(_), _) | (_, Value::Boolean(_)) => {
+                    left.boolean() == right.boolean()
+                }
                 (Value::Number(_), _) | (_, Value::Number(_)) => {
                     return compare_numbers(op, left.number(), right.number());
                 }
@@ -436,7 +459,9 @@ fn axis_nodes<'a>(node: Node<'a>, axis: Axis) -> Vec<Node<'a>> {
         attr: 0,
     };
     let chain = |first: Option<u32>, next: &dyn Fn(u32) -> Option<u32>| -> Vec<Node<'a>> {
-        std::iter::successors(first, |id| next(*id)).map(at).collect()
+        std::iter::successors(first, |id| next(*id))
+            .map(at)
+            .collect()
     };
     if node.attr > 0 {
         // 属性没有子节点与兄弟，父节点是所属元素。
@@ -460,13 +485,16 @@ fn axis_nodes<'a>(node: Node<'a>, axis: Axis) -> Vec<Node<'a>> {
         Axis::Ancestor => chain(document.parent(node.id), &|id| document.parent(id)),
         Axis::AncestorOrSelf => chain(Some(node.id), &|id| document.parent(id)),
         Axis::Child => document.children(node.id).map(at).collect(),
-        Axis::Descendant => (node.id + 1..document.subtree_end(node.id)).map(at).collect(),
+        Axis::Descendant => (node.id + 1..document.subtree_end(node.id))
+            .map(at)
+            .collect(),
         Axis::DescendantOrSelf => (node.id..document.subtree_end(node.id)).map(at).collect(),
         Axis::Following => (document.subtree_end(node.id)..document.nodes.len_u32())
             .map(at)
             .collect(),
         Axis::Preceding => {
-            let ancestors: Vec<u32> = std::iter::successors(Some(node.id), |id| document.parent(*id)).collect();
+            let ancestors: Vec<u32> =
+                std::iter::successors(Some(node.id), |id| document.parent(*id)).collect();
             (0..node.id)
                 .rev()
                 .filter(|id| !ancestors.contains(id))

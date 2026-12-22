@@ -12,6 +12,7 @@
 //!   `mp-torrent` 的 `SiteProtocol`、`ResourceIdentity`。
 //! - [`indirect`]、[`refresh`]：`mp-torrent` 的换票端口与签名地址刷新端口。
 //! - [`http`]：站点 HTTP 端口与基于 `mp-http` 的实现；逐跳重定向，跨来源时清除凭据。
+//! - [`userdata`]：站点用户数据解析（工单 #68；Python `app/modules/indexer/parser/`）。
 //! - [`page`]：登录状态、挑战页与地址规则。
 
 pub mod adapter;
@@ -24,6 +25,7 @@ pub mod protocol;
 pub mod refresh;
 pub mod spider;
 mod time;
+pub mod userdata;
 mod value;
 
 pub use adapter::{AdapterRegistry, AdapterSearch, SearchArguments, SearchFailure, SiteAdapter};

@@ -1,7 +1,10 @@
-"""
+r"""
 用真实的 lxml 导出 HTML 树形与 XPath 求值的契约，供 mp-lxml 逐条对拍。
 
-用法：python scripts/export_lxml_contract.py [--out contracts/lxml] [--seed 1] [--count 400]
+必须用 Python 仓的虚拟环境运行，``--python-repo`` 只用来记录来源提交（lxml 版本由它的锁文件决定）：
+
+    /path/to/MoviePilot/.venv/bin/python scripts/export_lxml_contract.py \
+        --python-repo /path/to/MoviePilot [--out contracts/lxml] [--seed 1] [--count 400]
 
 样本全部是合成的：固定样本覆盖自动闭合、隐含元素、实体、脚本与注释等规则，随机样本由固定种子生成。
 加大 --count、换 --seed 并写到仓库外的目录，可做大规模比对（测试读环境变量 MP_LXML_CONTRACT）。
@@ -10,6 +13,7 @@
 import argparse
 import json
 import random
+import subprocess
 from pathlib import Path
 
 from lxml import etree
@@ -175,12 +179,22 @@ def main() -> None:
     导出两份契约。
     """
     parser = argparse.ArgumentParser()
+    parser.add_argument("--python-repo", required=True)
     parser.add_argument("--out", type=Path, default=Path(__file__).resolve().parent.parent / "contracts/lxml")
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--count", type=int, default=400)
     args = parser.parse_args()
     rng = random.Random(args.seed)
+
+    def git(*command: str) -> str:
+        """
+        读取 Python 仓的 git 信息。
+        """
+        return subprocess.run(["git", "-C", args.python_repo, *command], check=True, capture_output=True, text=True).stdout.strip()
+
     source = {
+        "generator": "scripts/export_lxml_contract.py",
+        "git": {"sha": git("rev-parse", "HEAD"), "dirty": bool(git("status", "--porcelain"))},
         "source": "lxml.etree.HTML / lxml.etree._Element.xpath",
         "lxml": ".".join(map(str, etree.LXML_VERSION[:3])),
         "libxml2": ".".join(map(str, etree.LIBXML_VERSION)),
