@@ -7,7 +7,7 @@
 //!
 //! 宿主实现 [`ExistenceSource`]：已启用的媒体服务器名称、媒体服务器条目缓存查询（生产实现
 //! [`MediaServerItemCache`] 读 `mediaserveritem` 表）、各媒体服务器模块的 `media_exists`（Emby 与本地媒体库
-//! 检查的分派）、按来源与编号重新识别（剧集组）。
+//! 检查的分派）、按来源与编号重新识别（剧集组）。生产实现见 `mp-library` 的 `LibraryExistence`（#76）。
 //!
 //! # 与 Python 的差异
 //!
@@ -49,8 +49,9 @@ pub enum ExistenceError {
 pub struct ItemQuery {
     /// 媒体服务器名称；`None` 表示不限定。
     pub server: Option<String>,
-    /// 媒体类型文本（`电影`/`电视剧`；没有类型时为空串）。
-    pub mtype: String,
+    /// 媒体类型文本（`电影`/`电视剧`，缺集计算没有类型时为空串）；按身份查询时与条目类型按原值比较，`None` 只匹配
+    /// 没有类型的条目，按标题查询时空值不限定类型。
+    pub mtype: Option<String>,
     /// 标题。
     pub title: Option<String>,
     /// 年份文本。
@@ -149,10 +150,12 @@ fn media_season(media: &MediaInfo) -> Option<i64> {
 fn item_query(media: &MediaInfo, identity: Option<&(String, String)>, tv: bool) -> ItemQuery {
     ItemQuery {
         server: None,
-        mtype: media
-            .media_type()
-            .map(|kind| kind.as_str().to_owned())
-            .unwrap_or_default(),
+        mtype: Some(
+            media
+                .media_type()
+                .map(|kind| kind.as_str().to_owned())
+                .unwrap_or_default(),
+        ),
         title: json_text(media.title()),
         year: json_text(media.year()),
         media_source: identity.map(|(source, _)| source.clone()),
@@ -398,13 +401,24 @@ pub async fn get_no_exists_info(
     Ok((exists_tvs.is_some() && no_exists.is_empty(), no_exists))
 }
 
-/// 媒体服务器条目缓存（Python `MediaServerOper.exists`/`get_item_id`，读 `mediaserveritem` 表）。
+/// 条目缓存命中的条目；编号只在所属服务器内唯一，两者取自同一条记录（Python `MediaServerItemRef`）。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ItemRef {
+    /// 媒体服务器配置名称；旧缓存缺少名称时为空串。
+    pub server: String,
+    /// 条目编号。
+    pub item_id: String,
+}
+
+/// 媒体服务器条目缓存（Python `MediaServerOper.exists`/`get_item_id`/`async_get_item_ref`，读
+/// `mediaserveritem` 表）。
 #[derive(Debug, Clone)]
 pub struct MediaServerItemCache {
     pool: PgPool,
 }
 
 struct ItemRow {
+    server: Option<String>,
     item_id: Option<String>,
     media_source: Option<String>,
     media_id: Option<String>,
@@ -416,11 +430,13 @@ type RawRow = (
     Option<String>,
     Option<String>,
     Option<String>,
+    Option<String>,
 );
 
 impl From<RawRow> for ItemRow {
-    fn from((item_id, media_source, media_id, seasoninfo): RawRow) -> Self {
+    fn from((server, item_id, media_source, media_id, seasoninfo): RawRow) -> Self {
         Self {
+            server,
             item_id,
             media_source,
             media_id,
@@ -456,18 +472,35 @@ fn present(text: Option<&String>) -> Option<&str> {
     text.map(String::as_str).filter(|t| !t.is_empty())
 }
 
-/// 按条件拼出 `mediaserveritem` 查询（全部条件按字符串绑定），`cross_source` 加跨来源回退的来源条件。
+type Condition<'a> = (&'static str, Option<&'a str>);
+
+/// 追加值非空的条件。
+fn extend_present<'a>(conditions: &mut Vec<Condition<'a>>, optional: &[Condition<'a>]) {
+    conditions.extend(
+        optional
+            .iter()
+            .filter(|(_, value)| value.is_some_and(|v| !v.is_empty())),
+    );
+}
+
+/// 按条件拼出 `mediaserveritem` 查询（条件按字符串绑定，`None` 为 `IS NULL`），`cross_source` 加跨来源回退的
+/// 来源条件。
 fn item_statement(
-    conditions: &[(&str, &str)],
+    conditions: &[Condition<'_>],
     cross_source: Option<&str>,
     order: bool,
 ) -> (String, Vec<String>) {
     use std::fmt::Write as _;
     let mut sql =
-        "SELECT item_id, media_source, media_id, seasoninfo::text FROM mediaserveritem WHERE TRUE"
+        "SELECT server, item_id, media_source, media_id, seasoninfo::text FROM mediaserveritem \
+         WHERE TRUE"
             .to_owned();
     let mut binds: Vec<String> = Vec::new();
     for (column, value) in conditions {
+        let Some(value) = value else {
+            let _ = write!(sql, " AND {column} IS NULL");
+            continue;
+        };
         binds.push((*value).to_owned());
         let _ = write!(sql, " AND {column} = ${}", binds.len());
     }
@@ -508,85 +541,71 @@ impl MediaServerItemCache {
         Self { pool }
     }
 
-    /// `get_item_id`：来源身份优先，未命中时按标题与年份跨来源回退；没有身份时按标题查询；带季号时
-    /// 要求条目包含该季。
+    /// `get_item_id`：匹配条目的编号，规则见 [`Self::get_item_ref`]。
     ///
     /// # Errors
     ///
     /// 数据库错误。
     pub async fn get_item_id(&self, query: &ItemQuery) -> Result<Option<String>, sqlx::Error> {
+        Ok(self.get_item_ref(query).await?.map(|item| item.item_id))
+    }
+
+    /// `get_item_ref`：来源身份优先，未命中时按标题与年份跨来源回退；没有身份时按标题查询；带季号时要求条目
+    /// 包含该季。
+    ///
+    /// # Errors
+    ///
+    /// 数据库错误。
+    pub async fn get_item_ref(&self, query: &ItemQuery) -> Result<Option<ItemRef>, sqlx::Error> {
         let mut conn = self.pool.acquire().await?;
-        let server = present(query.server.as_ref());
         let title = present(query.title.as_ref());
         let year = present(query.year.as_ref());
-        let mtype = Some(query.mtype.as_str()).filter(|t| !t.is_empty());
-        let optional = |conditions: &mut Vec<(&'static str, String)>| {
-            if let Some(mtype) = mtype {
-                conditions.push(("item_type", mtype.to_owned()));
-            }
-        };
+        let mtype = ("item_type", query.mtype.as_deref());
+        let server = ("server", present(query.server.as_ref()));
         let item = if let (Some(source), Some(id)) = (
             present(query.media_source.as_ref()),
             present(query.media_id.as_ref()),
         ) {
-            // 精确身份：类型按原值比较（空串时为 `item_type = ''`）。
             let mut conditions = vec![
-                ("media_source", source),
-                ("media_id", id),
-                ("item_type", query.mtype.as_str()),
+                ("media_source", Some(source)),
+                ("media_id", Some(id)),
+                mtype,
             ];
-            if let Some(server) = server {
-                conditions.push(("server", server));
-            }
+            extend_present(&mut conditions, &[server]);
             let exact = fetch_items(&mut conn, item_statement(&conditions, None, false))
                 .await?
                 .into_iter()
                 .next();
-            match (exact, title, year) {
-                (Some(item), _, _) => Some(item),
-                (None, Some(title), Some(year)) => {
-                    // 媒体库只保存一个主来源，非主来源卡片需要标题和年份兜底。
-                    let mut extra: Vec<(&'static str, String)> = Vec::new();
-                    optional(&mut extra);
-                    let mut conditions = vec![("title", title), ("year", year)];
-                    conditions.extend(extra.iter().map(|(c, v)| (*c, v.as_str())));
-                    if let Some(server) = server {
-                        conditions.push(("server", server));
-                    }
-                    let rows =
-                        fetch_items(&mut conn, item_statement(&conditions, Some(source), true))
-                            .await?;
-                    select_cross_source(rows, query.season)
-                }
-                _ => None,
+            if exact.is_none() && title.is_some() && year.is_some() {
+                // 媒体库只保存一个主来源，非主来源卡片需要标题和年份兜底。
+                let mut conditions = vec![("title", title), ("year", year)];
+                extend_present(&mut conditions, &[mtype, server]);
+                let rows =
+                    fetch_items(&mut conn, item_statement(&conditions, Some(source), true)).await?;
+                select_cross_source(rows, query.season)
+            } else {
+                exact
             }
-        } else if let Some(title) = title {
-            let mut extra: Vec<(&'static str, String)> = Vec::new();
-            optional(&mut extra);
-            if let Some(year) = year {
-                extra.push(("year", year.to_owned()));
-            }
+        } else if title.is_some() {
             let mut conditions = vec![("title", title)];
-            conditions.extend(extra.iter().map(|(c, v)| (*c, v.as_str())));
-            if let Some(server) = server {
-                conditions.push(("server", server));
-            }
+            extend_present(&mut conditions, &[mtype, ("year", year), server]);
             fetch_items(&mut conn, item_statement(&conditions, None, false))
                 .await?
                 .into_iter()
                 .next()
         } else {
-            return Ok(None);
+            None
         };
-        let Some(item) = item else {
-            return Ok(None);
-        };
-        if let Some(season) = query.season
-            && !contains_season(&item, season)
-        {
-            return Ok(None);
-        }
-        Ok(Some(item.item_id.unwrap_or_else(|| "None".to_owned())))
+        Ok(item
+            .filter(|item| {
+                query
+                    .season
+                    .is_none_or(|season| contains_season(item, season))
+            })
+            .map(|item| ItemRef {
+                server: item.server.unwrap_or_default(),
+                item_id: item.item_id.unwrap_or_else(|| "None".to_owned()),
+            }))
     }
 }
 

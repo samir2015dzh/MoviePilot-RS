@@ -1840,7 +1840,9 @@ dependencies = [
  "mp-downloader",
  "mp-fsworker",
  "mp-http",
+ "mp-library",
  "mp-log",
+ "mp-mediaserver",
  "mp-meta",
  "mp-monitor",
  "mp-outbox",
@@ -1852,6 +1854,7 @@ dependencies = [
  "mp-site-access",
  "mp-sitebridge",
  "mp-storage",
+ "mp-subscribe",
  "mp-torrent",
  "mp-transfer-flow",
  "mp-transfer-followup",
@@ -1885,6 +1888,8 @@ dependencies = [
  "mp-fsworker",
  "mp-history",
  "mp-http",
+ "mp-library",
+ "mp-mediaserver",
  "mp-meta",
  "mp-naming",
  "mp-outbox",
@@ -1896,6 +1901,7 @@ dependencies = [
  "mp-site-access",
  "mp-sitebridge",
  "mp-storage",
+ "mp-subscribe",
  "mp-torrent",
  "mp-transfer",
  "mp-transfer-exec",
@@ -2158,6 +2164,36 @@ dependencies = [
  "serde_json",
  "thiserror",
  "url",
+]
+
+[[package]]
+name = "mp-library"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "hex",
+ "hmac",
+ "indexmap",
+ "jiff",
+ "mp-config",
+ "mp-db",
+ "mp-download",
+ "mp-downloader",
+ "mp-fsworker",
+ "mp-http",
+ "mp-mediaserver",
+ "mp-meta",
+ "mp-naming",
+ "mp-recognize",
+ "mp-runtime",
+ "mp-storage",
+ "serde",
+ "serde_json",
+ "sha2 0.11.3",
+ "sqlx",
+ "thiserror",
+ "tokio",
+ "tracing",
 ]
 
 [[package]]
@@ -2539,6 +2575,29 @@ dependencies = [
  "ring",
  "rustix",
  "serde_json",
+ "thiserror",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
+name = "mp-subscribe"
+version = "0.1.0"
+dependencies = [
+ "indexmap",
+ "jiff",
+ "mp-classify",
+ "mp-core",
+ "mp-db",
+ "mp-download",
+ "mp-filter",
+ "mp-media",
+ "mp-meta",
+ "mp-outbox",
+ "mp-recognize",
+ "mp-runtime",
+ "serde_json",
+ "sqlx",
  "thiserror",
  "tokio",
  "tracing",

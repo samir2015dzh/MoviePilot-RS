@@ -42,6 +42,7 @@ pub async fn ensure(state: &AppState, auth: &Arc<AuthService>, domain: &str) {
 #[cfg(test)]
 #[path = "../../mp-site-access/tests/support/mod.rs"]
 mod fakes;
+
 #[cfg(test)]
 mod tests {
     use std::sync::RwLock;
@@ -50,7 +51,7 @@ mod tests {
     use serde_json::{Value, json};
 
     use super::*;
-    use crate::support;
+    use crate::test_db;
 
     const LINK: &str = "https://pt.example.org/torrentrss.php?passkey=FAKENEW";
 
@@ -61,7 +62,7 @@ mod tests {
     /// 站点更新事件补全缺失的地址，并保留手工地址；与 `CookieCloud` 同步共用恢复状态。
     #[tokio::test(flavor = "multi_thread")]
     async fn site_updated_completes_missing_rss() {
-        let db = support::TestDb::create("site_rss").await;
+        let db = crate::test_db::TestDb::create("site_rss").await;
         let pool = db.pool().await;
         mp_db::prepare_database(&pool).await.unwrap();
         for (domain, rss) in [

@@ -185,27 +185,28 @@ async fn remove(
 async fn clients(State(state): State<AppState>, ctx: Ctx) -> Result<Response, ApiError> {
     let service = state.auth()?;
     let downloaders = system_config(&service, "Downloaders").await?;
-    let items = downloaders
-        .as_array()
-        .map(|items| {
-            items
-                .iter()
-                .filter(|d| truthy(d.get("enabled")))
-                .map(|d| {
-                    json!({
-                        "name": d.get("name").cloned().unwrap_or(Value::Null),
-                        "type": d.get("type").cloned().unwrap_or(Value::Null),
-                    })
-                })
-                .collect()
-        })
-        .unwrap_or_default();
     Ok(response::collection(
         &ctx.query,
         CollectionMode::Optional,
-        items,
+        enabled_clients(&downloaders),
         None,
     ))
+}
+
+/// 已启用的服务实例的名称与类型（`ServiceClientInfo`）。
+pub(crate) fn enabled_clients(services: &Value) -> Vec<Value> {
+    services
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|d| truthy(d.get("enabled")))
+        .map(|d| {
+            json!({
+                "name": d.get("name").cloned().unwrap_or(Value::Null),
+                "type": d.get("type").cloned().unwrap_or(Value::Null),
+            })
+        })
+        .collect()
 }
 
 /// Python 真值。

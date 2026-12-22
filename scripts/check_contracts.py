@@ -771,6 +771,32 @@ def _check_download_batch() -> list[str]:
     return errors
 
 
+def _check_mediaserver() -> list[str]:
+    """mediaserver/：四份产物存在，meta.items 与用例数一致，同步与接口场景都有录制，8 个接口都有请求。"""
+    base = ROOT / "mediaserver"
+    errors: list[str] = []
+    items = {"units.json": lambda d: sum(len(d.get(k) or []) for k in ("sign", "types", "schedules")),
+             "sync.json": lambda d: sum(len(s.get("runs") or []) for s in d.get("scenarios") or []),
+             "existence.json": lambda d: sum(len(s.get("calls") or []) for s in d.get("scenarios") or []),
+             "api.json": lambda d: sum(len(s.get("replies") or []) for s in d.get("scenarios") or [])}
+    for name, count in items.items():
+        path = base / name
+        if not path.is_file():
+            errors.append(f"缺少 contracts/mediaserver/{name}")
+            continue
+        document = json.loads(path.read_text(encoding="utf-8"))
+        if not count(document) or document.get("meta", {}).get("items") != count(document):
+            errors.append(f"mediaserver/{name} 的 meta.items 与用例数不符")
+        for scenario in document.get("scenarios") or []:
+            if "exchanges" not in scenario:
+                errors.append(f"mediaserver/{name} 中 {scenario.get('name')} 缺少请求录制")
+        if name == "api.json":
+            paths = {r["request"]["path"] for s in document.get("scenarios") or [] for r in s.get("replies") or []}
+            if len(paths) != 8:
+                errors.append(f"mediaserver/api.json 应覆盖 8 个接口，实际 {len(paths)}")
+    return errors
+
+
 def _check_download_pending() -> list[str]:
     """download_pending/：reconcile.json 存在，画像数、调用数与模拟服务请求数与 meta 一致，每次调用都有结果，
     每组场景都有种子行、表、即时投递、模拟服务请求与等待记录，并只用固定测试凭据。"""
@@ -993,6 +1019,43 @@ def _check_torrent() -> list[str]:
         if hosts - {"pt.example", "cdn.example", "cdn2.example"}:
             errors.append(f"torrent/download.json 的场景 {scenario.get('name')} 访问了非模拟站点：{sorted(hosts)}")
             break
+    return errors
+
+
+def _check_subscribe() -> list[str]:
+    """subscribe/（工单 #72）：三份文件齐全，条目数与 meta 一致，场景名唯一，每步与每个请求都有结果和四张表的快照。"""
+    base = ROOT / "subscribe"
+    if not base.is_dir():
+        return []
+    errors: list[str] = []
+    documents = {}
+    for name in ("rules", "repository", "api"):
+        path = base / f"{name}.json"
+        if not path.is_file():
+            return [f"contracts/subscribe 缺少 {name}.json"]
+        documents[name] = json.loads(path.read_text(encoding="utf-8"))
+    rules = documents["rules"]
+    counts = rules.get("meta") or {}
+    references = len(rules.get("references") or []) + len(rules.get("reference_payloads") or [])
+    actual = {"snapshots": len(rules.get("priority") or []), "references": references, "views": len(rules.get("views") or [])}
+    for section, count in actual.items():
+        if not count or counts.get(section) != count:
+            errors.append(f"subscribe/rules.json 的 meta.{section} 与实际条目数不符")
+    tables = {"subscribe", "subscribehistory", "subscribeactivity", "outboxmessage"}
+    for name, key, required in (("repository", "steps", {"result", "events"}), ("api", "exchanges", {"request", "response", "events"})):
+        meta = documents[name].get("meta") or {}
+        scenarios = documents[name].get("scenarios") or []
+        entries = sum(len(scenario.get(key) or []) for scenario in scenarios)
+        if not scenarios or meta.get("scenarios") != len(scenarios) or meta.get(key) != entries:
+            errors.append(f"subscribe/{name}.json 的 meta 计数与场景不符")
+        names = [scenario.get("name") for scenario in scenarios]
+        if len(set(names)) != len(names):
+            errors.append(f"subscribe/{name}.json 有重复场景名")
+        for scenario in scenarios:
+            if set(scenario.get("tables") or {}) != tables or not scenario.get(key):
+                errors.append(f"subscribe/{name}.json 的场景 {scenario.get('name')} 缺少记录或四张表的快照")
+            elif any(not required <= entry.keys() for entry in scenario[key]):
+                errors.append(f"subscribe/{name}.json 的场景 {scenario.get('name')} 有不完整的记录")
     return errors
 
 
@@ -1446,6 +1509,8 @@ def main() -> int:
     errors.extend(_check_download_pending())
     errors.extend(_check_download_batch())
     errors.extend(_check_download_transfer())
+    errors.extend(_check_mediaserver())
+    errors.extend(_check_subscribe())
     errors.extend(_check_coverage())
 
     revision_file = ROOT / "schema" / "baseline.revision"

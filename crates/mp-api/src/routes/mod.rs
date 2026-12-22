@@ -8,6 +8,7 @@ pub mod download_submit;
 pub mod history;
 pub mod login;
 pub mod media;
+pub mod mediaserver;
 pub mod mfa;
 pub mod placeholder;
 pub mod rule;
@@ -16,6 +17,7 @@ pub mod settings;
 pub mod site;
 pub mod storage;
 pub mod storage_files;
+pub mod subscribe;
 pub mod system;
 pub mod torrent;
 pub mod transfer;
@@ -41,6 +43,7 @@ pub fn all() -> Vec<Route> {
         settings::routes(),
         dashboard::routes(),
         media::routes(),
+        mediaserver::routes(),
         classification::routes(),
         storage::routes(),
         rule::routes(),
@@ -53,6 +56,7 @@ pub fn all() -> Vec<Route> {
         download::routes(),
         download_submit::routes(),
         site::routes(),
+        subscribe::routes(),
         servcookie::routes(),
         torrent::routes(),
         placeholder::routes(),

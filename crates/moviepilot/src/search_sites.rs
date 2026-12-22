@@ -29,7 +29,7 @@ mod tests {
     use serde_json::{Value, json};
 
     use super::*;
-    use crate::support;
+    use crate::test_db;
 
     async fn selected(pool: &PgPool) -> Option<Value> {
         let text: Option<String> =
@@ -53,7 +53,7 @@ mod tests {
 
     #[tokio::test(flavor = "multi_thread")]
     async fn site_deleted_updates_search_scope() {
-        let db = support::TestDb::create("search_sites").await;
+        let db = test_db::TestDb::create("search_sites").await;
         let pool = db.pool().await;
         mp_db::prepare_database(&pool).await.unwrap();
         sqlx::query("DELETE FROM systemconfig WHERE key IN ('IndexerSites', 'RssSites')")
