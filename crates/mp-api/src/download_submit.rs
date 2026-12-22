@@ -178,7 +178,9 @@ pub async fn compose(
     .with_proxy(settings.proxy().map(|proxy| proxy.https))
     .with_throttle(Arc::new(mp_site::SiteRequestThrottle::new(
         service.pool().clone(),
-    )));
+    )))
+    .with_protocol(Arc::new(mp_site_access::protocol::IndexerProtocol));
+    let access = state.site_access(service);
     let fetcher = mp_torrent::ResourceFetcher::new(
         helper,
         Arc::new(mp_torrent::resource::PgSiteCredentials::new(
@@ -188,7 +190,10 @@ pub async fn compose(
             site_user_agent: settings.site_user_agent.clone(),
             user_agent: settings.user_agent(crate::catalog::app_version()),
         },
-    );
+    )
+    .with_identity(Arc::new(mp_site_access::protocol::IndexerProtocol))
+    .with_resolver(access.clone())
+    .with_refresher(access);
     let mut media_extensions = settings.rmt_mediaext.clone();
     media_extensions.extend(settings.download_tmpext.iter().cloned());
     media_extensions.extend(settings.rmt_subext.iter().cloned());

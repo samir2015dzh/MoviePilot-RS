@@ -1,0 +1,1256 @@
+{
+ "meta": {
+  "generator": "scripts/export_site_access_contract.py",
+  "git": {
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {
+   "pydantic": "2.13.4",
+   "fastapi": "0.141.1",
+   "sqlalchemy": "2.0.52"
+  },
+  "hostname": "contract-host",
+  "items": 184
+ },
+ "pages": [
+  {
+   "html": "",
+   "logged_in": false,
+   "challenge": false
+  },
+  {
+   "html": "plain",
+   "logged_in": false,
+   "challenge": false
+  },
+  {
+   "html": "<html><head><title>首页</title></head><body><a href=\"logout.php\">退出</a></body></html>",
+   "logged_in": true,
+   "challenge": false
+  },
+  {
+   "html": "<html><body><form><input type=\"password\" name=\"p\"></form><a href=\"logout.php\">x</a></body></html>",
+   "logged_in": false,
+   "challenge": false
+  },
+  {
+   "html": "<html><head><title>Just a moment...</title></head><body>checking</body></html>",
+   "logged_in": false,
+   "challenge": true
+  },
+  {
+   "html": "<a data-url=\"/logout\">退出</a>",
+   "logged_in": true,
+   "challenge": false
+  },
+  {
+   "html": "<a onclick=\"doLogout();logout()\">退出</a>",
+   "logged_in": true,
+   "challenge": false
+  },
+  {
+   "html": "<a lay-on=\"logout\">x</a>",
+   "logged_in": true,
+   "challenge": false
+  },
+  {
+   "html": "<a href=\"mybonus.php\">魔力</a>",
+   "logged_in": true,
+   "challenge": false
+  },
+  {
+   "html": "<a href=\"usercp.php\">面板</a>",
+   "logged_in": true,
+   "challenge": false
+  },
+  {
+   "html": "<form action=\"/logout\" method=\"post\"></form>",
+   "logged_in": true,
+   "challenge": false
+  },
+  {
+   "html": "<div class=\"user-info-side\">u</div>",
+   "logged_in": true,
+   "challenge": false
+  },
+  {
+   "html": "<div class=\"user-info-side extra\">u</div>",
+   "logged_in": false,
+   "challenge": false
+  },
+  {
+   "html": "<a id=\"myitem\">me</a>",
+   "logged_in": true,
+   "challenge": false
+  },
+  {
+   "html": "<a href=\"login.php\">登录</a>",
+   "logged_in": false,
+   "challenge": false
+  },
+  {
+   "html": "<noscript><a href=\"logout.php\">退出</a></noscript>",
+   "logged_in": true,
+   "challenge": false
+  },
+  {
+   "html": "<a href=\"LOGOUT.php\">大写</a>",
+   "logged_in": false,
+   "challenge": false
+  },
+  {
+   "html": "<input type=\"PASSWORD\"><a href=\"logout.php\">x</a>",
+   "logged_in": true,
+   "challenge": false
+  },
+  {
+   "html": "<title>  Just a   moment... </title>",
+   "logged_in": false,
+   "challenge": true
+  },
+  {
+   "html": "<title>DDoS-Guard</title>",
+   "logged_in": false,
+   "challenge": true
+  },
+  {
+   "html": "<title>Attention Required! | Cloudflare</title>",
+   "logged_in": false,
+   "challenge": false
+  },
+  {
+   "html": "<div id=\"cf-challenge-running\"></div>",
+   "logged_in": false,
+   "challenge": true
+  },
+  {
+   "html": "<div class=\"ray_id\">x</div>",
+   "logged_in": false,
+   "challenge": true
+  },
+  {
+   "html": "<div id=\"trk_jschal_js\"></div>",
+   "logged_in": false,
+   "challenge": true
+  },
+  {
+   "html": "<div id=\"turnstile-wrapper\"></div>",
+   "logged_in": false,
+   "challenge": false
+  },
+  {
+   "html": "<div class=\"lds-ring\"></div>",
+   "logged_in": false,
+   "challenge": false
+  },
+  {
+   "html": "<span id=\"cf-spinner-please-wait\"></span>",
+   "logged_in": false,
+   "challenge": false
+  },
+  {
+   "html": "<title>站点首页</title><p>Just a moment...</p>",
+   "logged_in": false,
+   "challenge": false
+  }
+ ],
+ "page_urls": [
+  {
+   "url": "https://pt.example.org/",
+   "path": "",
+   "result": "https://pt.example.org/"
+  },
+  {
+   "url": "https://pt.example.org/",
+   "path": null,
+   "result": "https://pt.example.org/"
+  },
+  {
+   "url": "https://pt.example.org/",
+   "path": "/",
+   "result": "https://pt.example.org/"
+  },
+  {
+   "url": "https://pt.example.org/",
+   "path": "/index.php",
+   "result": "https://pt.example.org/index.php"
+  },
+  {
+   "url": "https://pt.example.org/",
+   "path": "index.php?a=1",
+   "result": "https://pt.example.org/index.php?a=1"
+  },
+  {
+   "url": "https://pt.example.org/",
+   "path": " user/me ",
+   "result": "https://pt.example.org/user/me"
+  },
+  {
+   "url": "https://pt.example.org",
+   "path": "x",
+   "result": "https://pt.example.org/x"
+  },
+  {
+   "url": "https://pt.example.org/sub/",
+   "path": "/x",
+   "result": "https://pt.example.org/sub/x"
+  },
+  {
+   "url": "https://pt.example.org/",
+   "path": "https://other.example/x",
+   "result": "https://other.example/x"
+  },
+  {
+   "url": "https://pt.example.org/",
+   "path": "http://other.example/x",
+   "result": "http://other.example/x"
+  },
+  {
+   "url": "https://pt.example.org/",
+   "path": "//other.example/x",
+   "result": "https://pt.example.org/other.example/x"
+  },
+  {
+   "url": "https://pt.example.org/",
+   "path": "?a=1",
+   "result": "https://pt.example.org/?a=1"
+  }
+ ],
+ "header_values": [
+  {
+   "value": "Mozilla/5.0",
+   "valid": true
+  },
+  {
+   "value": "",
+   "valid": true
+  },
+  {
+   "value": " x",
+   "valid": false
+  },
+  {
+   "value": "x ",
+   "valid": false
+  },
+  {
+   "value": "a\r\nb",
+   "valid": false
+  },
+  {
+   "value": "a\tb",
+   "valid": true
+  },
+  {
+   "value": "浏览器",
+   "valid": false
+  },
+  {
+   "value": "café",
+   "valid": true
+  },
+  {
+   "value": "ab",
+   "valid": false
+  },
+  {
+   "value": "Ā",
+   "valid": false
+  }
+ ],
+ "identities": [
+  {
+   "torrent": {
+    "site": 1,
+    "torrent_id": "39",
+    "enclosure": "https://pt.example.org/download.php?id=40"
+   },
+   "result": [
+    "1",
+    "id=39"
+   ]
+  },
+  {
+   "torrent": {
+    "site": 1,
+    "page_url": "https://pt.example.org/details.php?id=39&hit=1"
+   },
+   "result": [
+    "1",
+    "id=39"
+   ]
+  },
+  {
+   "torrent": {
+    "site": 1,
+    "page_url": "https://pt.example.org/details.php?hit=1",
+    "enclosure": "https://pt.example.org/download.php?id=41&passkey=x"
+   },
+   "result": [
+    "1",
+    "id=41"
+   ]
+  },
+  {
+   "torrent": {
+    "site": 1,
+    "enclosure": "https://pt.example.org/download.php?tid=5"
+   },
+   "result": [
+    "1",
+    "id=5"
+   ]
+  },
+  {
+   "torrent": {
+    "site": 1,
+    "enclosure": "https://pt.example.org/download/77"
+   },
+   "result": null
+  },
+  {
+   "torrent": {
+    "site": 1,
+    "info_hash": "ABCDEF0123456789ABCDEF0123456789ABCDEF01"
+   },
+   "result": [
+    "1",
+    "hash=ABCDEF0123456789ABCDEF0123456789ABCDEF01"
+   ]
+  },
+  {
+   "torrent": {
+    "site": null,
+    "site_name": "站点",
+    "page_url": "https://pt.example.org/details.php?id=3"
+   },
+   "result": [
+    "站点",
+    "id=3"
+   ]
+  },
+  {
+   "torrent": {
+    "site": null,
+    "page_url": "https://pt.example.org/details.php?id=3"
+   },
+   "result": [
+    "pt.example.org",
+    "id=3"
+   ]
+  },
+  {
+   "torrent": {
+    "site": 1
+   },
+   "result": null
+  },
+  {
+   "torrent": {},
+   "result": null
+  },
+  {
+   "torrent": {
+    "site": 2,
+    "page_url": "https://kp.m-team.cc/detail/123456"
+   },
+   "result": [
+    "2",
+    "id=123456"
+   ]
+  },
+  {
+   "torrent": {
+    "site": 2,
+    "page_url": "https://kp.m-team.cc/detail/x"
+   },
+   "result": null
+  },
+  {
+   "torrent": {
+    "site": 3,
+    "page_url": "https://totheglory.im/t/88123/"
+   },
+   "result": [
+    "3",
+    "id=88123"
+   ]
+  },
+  {
+   "torrent": {
+    "site": 3,
+    "enclosure": "https://totheglory.im/dl/88123/1/x"
+   },
+   "result": null
+  },
+  {
+   "torrent": {
+    "site": 4,
+    "page_url": "https://colapt.net/torrents/991"
+   },
+   "result": null
+  },
+  {
+   "torrent": {
+    "site": 5,
+    "enclosure": "magnet:?xt=urn:btih:abc"
+   },
+   "result": null
+  },
+  {
+   "torrent": {
+    "site": 5,
+    "enclosure": "[abc]https://api.example.org/dl"
+   },
+   "result": null
+  },
+  {
+   "torrent": {
+    "site": 5,
+    "page_url": "https://[bad/details.php?id=3"
+   },
+   "result": null
+  },
+  {
+   "torrent": {
+    "site": 6,
+    "torrent_id": 0,
+    "page_url": "https://pt.example.org/t/5"
+   },
+   "result": null
+  }
+ ],
+ "expiring": [
+  {
+   "url": null,
+   "result": false
+  },
+  {
+   "url": "",
+   "result": false
+  },
+  {
+   "url": "https://pt.example.org/download.php?id=1",
+   "result": false
+  },
+  {
+   "url": "https://pt.example.org/download?sign=abc",
+   "result": false
+  },
+  {
+   "url": "https://pt.example.org/download?t=1&sign=abc",
+   "result": true
+  },
+  {
+   "url": "https://pt.example.org/download.php?id=1&passkey=x",
+   "result": false
+  },
+  {
+   "url": "https://pt.example.org/dl?token=abc",
+   "result": false
+  },
+  {
+   "url": "https://pt.example.org/dl?expires=1&signature=x",
+   "result": false
+  },
+  {
+   "url": "https://pt.example.org/dl?sign=",
+   "result": false
+  },
+  {
+   "url": "https://pt.example.org/dl?SIGN=abc",
+   "result": false
+  },
+  {
+   "url": "https://[bad/?sign=x",
+   "result": false
+  },
+  {
+   "url": "magnet:?xt=urn:btih:abc",
+   "result": false
+  },
+  {
+   "url": "[abc]https://api.example.org/dl?sign=1",
+   "result": false
+  },
+  {
+   "url": "https://pt.example.org/dl?credential=x",
+   "result": false
+  },
+  {
+   "url": "https://pt.example.org/dl?tid=1&t=1&sign=x",
+   "result": true
+  }
+ ],
+ "download_responses": [
+  {
+   "params": {},
+   "status": 200,
+   "payload": {
+    "data": "https://x.example/a"
+   },
+   "text": "https://x.example/raw",
+   "result": {
+    "value": "https://x.example/raw"
+   }
+  },
+  {
+   "params": {
+    "result": "data"
+   },
+   "status": 200,
+   "payload": {
+    "data": "https://x.example/a"
+   },
+   "text": null,
+   "result": {
+    "value": "https://x.example/a"
+   }
+  },
+  {
+   "params": {
+    "result": "data.url"
+   },
+   "status": 200,
+   "payload": {
+    "data": {
+     "url": "https://x.example/a"
+    }
+   },
+   "text": null,
+   "result": {
+    "value": "https://x.example/a"
+   }
+  },
+  {
+   "params": {
+    "result": "data.url"
+   },
+   "status": 200,
+   "payload": {
+    "data": null
+   },
+   "text": null,
+   "result": {
+    "value": null
+   }
+  },
+  {
+   "params": {
+    "result": "data.url.x"
+   },
+   "status": 200,
+   "payload": {
+    "data": {
+     "url": "s"
+    }
+   },
+   "text": null,
+   "result": {
+    "value": null
+   }
+  },
+  {
+   "params": {
+    "result": "data"
+   },
+   "status": 500,
+   "payload": {
+    "data": "https://x.example/a"
+   },
+   "text": null,
+   "result": {
+    "value": null
+   }
+  },
+  {
+   "params": {
+    "result": "data"
+   },
+   "status": 200,
+   "payload": null,
+   "text": "text",
+   "result": {
+    "value": null
+   }
+  },
+  {
+   "params": {
+    "result": "data"
+   },
+   "status": null,
+   "payload": null,
+   "text": null,
+   "result": {
+    "value": null
+   }
+  },
+  {
+   "params": {},
+   "status": null,
+   "payload": null,
+   "text": null,
+   "result": {
+    "value": null
+   }
+  },
+  {
+   "params": {},
+   "status": 404,
+   "payload": null,
+   "text": "https://x.example/raw",
+   "result": {
+    "value": null
+   }
+  },
+  {
+   "params": {
+    "result": "data"
+   },
+   "status": 200,
+   "payload": {
+    "data": 5
+   },
+   "text": null,
+   "result": {
+    "value": null
+   }
+  },
+  {
+   "params": {
+    "result": "data"
+   },
+   "status": 200,
+   "payload": {
+    "data": ""
+   },
+   "text": null,
+   "result": {
+    "value": null
+   }
+  },
+  {
+   "params": {
+    "result": "data",
+    "base_url": "https://api.example/v1"
+   },
+   "status": 200,
+   "payload": {
+    "data": "/dl/1?x=2#f"
+   },
+   "text": null,
+   "result": {
+    "value": "/dl/1?x=2#f"
+   }
+  },
+  {
+   "params": {
+    "result": "data",
+    "base_url": "https://api.example/v1"
+   },
+   "status": 200,
+   "payload": {
+    "data": "dl/1"
+   },
+   "text": null,
+   "result": {
+    "value": "dl/1"
+   }
+  },
+  {
+   "params": {
+    "result": "data",
+    "base_url": "https://api.example/v1"
+   },
+   "status": 200,
+   "payload": {
+    "data": "http://inner:81/dl/1?x=2"
+   },
+   "text": null,
+   "result": {
+    "value": "http://inner:81/dl/1?x=2"
+   }
+  },
+  {
+   "params": {
+    "result": "data",
+    "base_url": "nohost"
+   },
+   "status": 200,
+   "payload": {
+    "data": "dl/1"
+   },
+   "text": null,
+   "result": {
+    "value": "dl/1"
+   }
+  },
+  {
+   "params": {
+    "result": "data",
+    "result_path": "/x/{result}"
+   },
+   "status": 200,
+   "payload": {
+    "data": "abc"
+   },
+   "text": null,
+   "result": {
+    "value": "abc"
+   }
+  },
+  {
+   "params": {
+    "result": "0"
+   },
+   "status": 200,
+   "payload": [
+    "https://x.example/a"
+   ],
+   "text": null,
+   "result": {
+    "value": null
+   }
+  }
+ ],
+ "encrypt": [
+  {
+   "data": "",
+   "key": "0123456789abcdef",
+   "result": {
+    "value": "eyJpdiI6ICJBQUVDQXdRRkJnY0lDUW9MREEwT0R3PT0iLCAidmFsdWUiOiAieXRwbENUdmY3ZUpQYmZYYllLNU9HQT09IiwgIm1hYyI6ICIzZjE2MDg2ZDQ0ZDZhOWEyYzQ2YTU4ODBhMzk0ZmZlOTEwOTMzNDc0MjhjN2NjMDVmZjg5M2NhNzc3OTM3YTZiIiwgInRhZyI6ICIifQ=="
+   }
+  },
+  {
+   "data": "载荷",
+   "key": "0123456789abcdef",
+   "result": {
+    "value": "eyJpdiI6ICJBQUVDQXdRRkJnY0lDUW9MREEwT0R3PT0iLCAidmFsdWUiOiAiZ1NyakthaFk3ZkZuUTN4ek4yQk5pZz09IiwgIm1hYyI6ICJkMDE2Y2UxMzg4NzMyNjA0YjBmZTIyNTgyMjI5NGZhYmY0MWYxNzRlN2VhOWQ4MzNhYTA5MGY4ZGNiYmNjOGFhIiwgInRhZyI6ICIifQ=="
+   }
+  },
+  {
+   "data": "{\"a\": 1}",
+   "key": "0123456789abcdef01234567",
+   "result": {
+    "value": "eyJpdiI6ICJBQUVDQXdRRkJnY0lDUW9MREEwT0R3PT0iLCAidmFsdWUiOiAiYit0MG1kQU1Ca2MvYWE3Y3ZsTXRZZz09IiwgIm1hYyI6ICJmNTMwMDMwOWVlYjcyYTg5Njg4YTNiODY3ZDM4NjA4ZmVmMjAyMTMzNzQzODJiNmE5NmM3M2ZjOTQ1MzkzYWViIiwgInRhZyI6ICIifQ=="
+   }
+  },
+  {
+   "data": "xxxxxxxxxxxxxxxx",
+   "key": "0123456789abcdef0123456789abcdef",
+   "result": {
+    "value": "eyJpdiI6ICJBQUVDQXdRRkJnY0lDUW9MREEwT0R3PT0iLCAidmFsdWUiOiAiV0FMeHlLN1BCK2hOT25yMjJJWlE2NkMzb29Ra2t4RlBVTFJiK3dIeGJWTT0iLCAibWFjIjogIjhmOTQzNjhkZjFlNDNkMTIyMzY1MThhYjJkZDZkZDI4MTk3ZmMyZTU0YWZiNWJmYjdlNDk3OGEyNzRiYTNiZjgiLCAidGFnIjogIiJ9"
+   }
+  },
+  {
+   "data": "x",
+   "key": "short",
+   "result": {
+    "error": "ValueError",
+    "message": "Incorrect AES key length (5 bytes)"
+   }
+  }
+ ],
+ "music_only": [
+  {
+   "indexer": {},
+   "result": false
+  },
+  {
+   "indexer": {
+    "media_type": "music"
+   },
+   "result": true
+  },
+  {
+   "indexer": {
+    "media_type": " Music "
+   },
+   "result": true
+  },
+  {
+   "indexer": {
+    "media_type": "movie"
+   },
+   "result": false
+  },
+  {
+   "indexer": {
+    "category": {
+     "music": [
+      1
+     ]
+    }
+   },
+   "result": true
+  },
+  {
+   "indexer": {
+    "category": {
+     "music": [
+      1
+     ],
+     "movie": [
+      1
+     ]
+    }
+   },
+   "result": false
+  },
+  {
+   "indexer": {
+    "category": {
+     "music": [
+      1
+     ],
+     "tv": []
+    }
+   },
+   "result": true
+  },
+  {
+   "indexer": {
+    "category": {
+     "music": []
+    }
+   },
+   "result": false
+  },
+  {
+   "indexer": {
+    "category": [
+     1
+    ]
+   },
+   "result": false
+  },
+  {
+   "indexer": {
+    "media_type": 5
+   },
+   "result": false
+  }
+ ],
+ "keywords": [
+  {
+   "text": "",
+   "result": ""
+  },
+  {
+   "text": "Movie.Name.2026",
+   "result": "Movie Name 2026"
+  },
+  {
+   "text": "The Movie: Part-2 (2026)",
+   "result": "The Movie Part 2 2026"
+  },
+  {
+   "text": "电影，名称！第二部",
+   "result": "电影 名称 第二部"
+  },
+  {
+   "text": "  多  空格\t制表\n换行 ",
+   "result": "多 空格 制表 换行"
+  },
+  {
+   "text": "A&B's [Test]",
+   "result": "A B s Test"
+  },
+  {
+   "text": "a​b",
+   "result": "ab"
+  },
+  {
+   "text": "tt1234567",
+   "result": "tt1234567"
+  },
+  {
+   "text": "C++",
+   "result": "C"
+  },
+  {
+   "text": "50% off",
+   "result": "50% off"
+  },
+  {
+   "text": "a_b",
+   "result": "a b"
+  },
+  {
+   "text": "全角（括号）",
+   "result": "全角 括号"
+  },
+  {
+   "text": "é·ü",
+   "result": "é ü"
+  },
+  {
+   "text": "…",
+   "result": "…"
+  },
+  {
+   "text": "S01E02/S01E03",
+   "result": "S01E02 S01E03"
+  },
+  {
+   "text": "a　b",
+   "result": "a b"
+  },
+  {
+   "text": "【合集】片名~",
+   "result": "合集 片名"
+  }
+ ],
+ "failures": [
+  {
+   "kind": null,
+   "message": null,
+   "status": null,
+   "result": "error"
+  },
+  {
+   "kind": "ValueError",
+   "message": "HTTP 429",
+   "status": null,
+   "result": "rate_limited"
+  },
+  {
+   "kind": "ValueError",
+   "message": "Rate Limit exceeded",
+   "status": null,
+   "result": "rate_limited"
+  },
+  {
+   "kind": "ValueError",
+   "message": "x",
+   "status": 429,
+   "result": "rate_limited"
+  },
+  {
+   "kind": "ValueError",
+   "message": "x",
+   "status": 403,
+   "result": "forbidden"
+  },
+  {
+   "kind": "ValueError",
+   "message": "403 Forbidden",
+   "status": null,
+   "result": "forbidden"
+  },
+  {
+   "kind": "ValueError",
+   "message": "未登录",
+   "status": null,
+   "result": "login_invalid"
+  },
+  {
+   "kind": "ValueError",
+   "message": "登录失效",
+   "status": null,
+   "result": "login_invalid"
+  },
+  {
+   "kind": "ValueError",
+   "message": "Login required",
+   "status": null,
+   "result": "login_invalid"
+  },
+  {
+   "kind": "ValueError",
+   "message": "Cookie expired",
+   "status": null,
+   "result": "login_invalid"
+  },
+  {
+   "kind": "TimeoutError",
+   "message": "",
+   "status": null,
+   "result": "timeout"
+  },
+  {
+   "kind": "ValueError",
+   "message": "请求超时",
+   "status": null,
+   "result": "timeout"
+  },
+  {
+   "kind": "ValueError",
+   "message": "timed out",
+   "status": null,
+   "result": "timeout"
+  },
+  {
+   "kind": "ValueError",
+   "message": "其他",
+   "status": null,
+   "result": "error"
+  },
+  {
+   "kind": "RateLimitExceededException",
+   "message": "稍后",
+   "status": null,
+   "result": "rate_limited"
+  },
+  {
+   "kind": "ValueError",
+   "message": "登录 403",
+   "status": null,
+   "result": "forbidden"
+  }
+ ],
+ "page_sizes": [
+  {
+   "site": {},
+   "keyword": null,
+   "result": 100
+  },
+  {
+   "site": {
+    "result_num": 50
+   },
+   "keyword": null,
+   "result": 50
+  },
+  {
+   "site": {
+    "result_num": "30"
+   },
+   "keyword": "x",
+   "result": 30
+  },
+  {
+   "site": {
+    "result_num": 0
+   },
+   "keyword": null,
+   "result": 100
+  },
+  {
+   "site": {
+    "result_num": -5
+   },
+   "keyword": null,
+   "result": 100
+  },
+  {
+   "site": {
+    "result_num": "bad"
+   },
+   "keyword": null,
+   "result": 100
+  },
+  {
+   "site": {
+    "result_num": null
+   },
+   "keyword": null,
+   "result": 100
+  },
+  {
+   "site": {
+    "result_num": 20.9
+   },
+   "keyword": null,
+   "result": 20
+  },
+  {
+   "site": {
+    "parser": "HDWing",
+    "result_num": 5
+   },
+   "keyword": null,
+   "result": 100
+  },
+  {
+   "site": {
+    "parser": "HDWing"
+   },
+   "keyword": "x",
+   "result": 100
+  },
+  {
+   "site": {
+    "parser": "Unknown",
+    "result_num": 7
+   },
+   "keyword": null,
+   "result": 7
+  }
+ ],
+ "restores": [
+  {
+   "site": {
+    "cookie": "c=1",
+    "ua": " UA/9 ",
+    "proxy": 1,
+    "downloader": "qb"
+   },
+   "record": {
+    "title": "A",
+    "enclosure": "https://pt.example.org/download.php?id=1",
+    "site": 1,
+    "site_cookie": "old"
+   },
+   "allow_missing": false,
+   "result": {
+    "title": "A",
+    "enclosure": "https://pt.example.org/download.php?id=1",
+    "site_cookie": "c=1",
+    "site_ua": "UA/9",
+    "site_proxy": true,
+    "site_downloader": "qb"
+   }
+  },
+  {
+   "site": {},
+   "record": {
+    "title": "A",
+    "enclosure": "https://pt.example.org/download.php?id=1"
+   },
+   "allow_missing": false,
+   "result": {
+    "title": "A",
+    "enclosure": "https://pt.example.org/download.php?id=1",
+    "site_cookie": "",
+    "site_ua": "Contract-Site-UA/1.0",
+    "site_proxy": false,
+    "site_downloader": ""
+   }
+  },
+  {
+   "site": {},
+   "record": {
+    "title": "A"
+   },
+   "allow_missing": false,
+   "result": null
+  },
+  {
+   "site": {},
+   "record": {
+    "title": "A",
+    "enclosure": ""
+   },
+   "allow_missing": true,
+   "result": {
+    "title": "A",
+    "enclosure": "",
+    "site_cookie": "",
+    "site_ua": "Contract-Site-UA/1.0",
+    "site_proxy": false,
+    "site_downloader": ""
+   }
+  },
+  {
+   "site": {
+    "parser": "HDWing",
+    "proxy": 0
+   },
+   "record": {
+    "title": "A",
+    "torrent_id": "3",
+    "site": 1,
+    "enclosure": "x"
+   },
+   "allow_missing": false,
+   "result": {
+    "title": "A",
+    "enclosure": "x",
+    "site_cookie": "",
+    "site_ua": "Contract-Site-UA/1.0",
+    "site_proxy": false,
+    "site_downloader": ""
+   }
+  }
+ ],
+ "origins": [
+  {
+   "url": "https://a.example/x?y=1",
+   "result": "https://a.example"
+  },
+  {
+   "url": "http://u:p@a.example:8080/x",
+   "result": "http://a.example:8080"
+  },
+  {
+   "url": "https://[::1]:8443/",
+   "result": "https://::1:8443"
+  },
+  {
+   "url": "https://[bad/",
+   "result": "（地址无法解析）"
+  },
+  {
+   "url": "x",
+   "result": "://"
+  },
+  {
+   "url": "",
+   "result": "://"
+  },
+  {
+   "url": "https://a.example:99999/",
+   "result": "（地址无法解析）"
+  },
+  {
+   "url": "HTTPS://A.Example/",
+   "result": "https://a.example"
+  }
+ ],
+ "redirects": [
+  {
+   "source": "https://a.example/x",
+   "target": "https://a.example/y",
+   "result": true
+  },
+  {
+   "source": "https://a.example/",
+   "target": "https://a.example:443/",
+   "result": true
+  },
+  {
+   "source": "http://a.example/",
+   "target": "https://a.example/",
+   "result": true
+  },
+  {
+   "source": "http://a.example:80/",
+   "target": "https://a.example:443/",
+   "result": true
+  },
+  {
+   "source": "http://a.example:8080/",
+   "target": "https://a.example/",
+   "result": false
+  },
+  {
+   "source": "http://a.example/",
+   "target": "https://a.example:8443/",
+   "result": false
+  },
+  {
+   "source": "https://a.example/",
+   "target": "http://a.example/",
+   "result": false
+  },
+  {
+   "source": "https://a.example/",
+   "target": "https://b.example/",
+   "result": false
+  },
+  {
+   "source": "http://a.example/",
+   "target": "https://u:p@a.example/",
+   "result": false
+  },
+  {
+   "source": "http://A.example/",
+   "target": "https://a.example/",
+   "result": true
+  }
+ ],
+ "site_user_agent": "Contract-Site-UA/1.0"
+}

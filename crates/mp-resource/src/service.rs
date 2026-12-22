@@ -33,6 +33,10 @@ pub trait SitesApi: Send + Sync + std::fmt::Debug {
     fn indexsites(&self) -> BoxFuture<'_, Result<Value, BridgeError>>;
     /// `get_indexer(domain)`；未认证或不支持时为空对象。
     fn indexer<'a>(&'a self, domain: &'a str) -> BoxFuture<'a, Result<Value, BridgeError>>;
+    /// `get_indexers()`：全部可用站点的索引配置；未认证时为空。
+    fn indexers(&self) -> BoxFuture<'_, Result<Vec<Value>, BridgeError>>;
+    /// `check(domain)`：站点流控检查，返回是否受限及原因。
+    fn check<'a>(&'a self, domain: &'a str) -> BoxFuture<'a, Result<(bool, String), BridgeError>>;
     /// `check_user(site, params)`。
     fn check_user<'a>(
         &'a self,
@@ -53,6 +57,12 @@ impl SitesApi for SiteBridge {
     }
     fn indexer<'a>(&'a self, domain: &'a str) -> BoxFuture<'a, Result<Value, BridgeError>> {
         Box::pin(async move { Ok(self.get_indexer(domain).await?.unwrap_or(Value::Null)) })
+    }
+    fn indexers(&self) -> BoxFuture<'_, Result<Vec<Value>, BridgeError>> {
+        Box::pin(self.get_indexers())
+    }
+    fn check<'a>(&'a self, domain: &'a str) -> BoxFuture<'a, Result<(bool, String), BridgeError>> {
+        Box::pin(SiteBridge::check(self, domain))
     }
     fn check_user<'a>(
         &'a self,
@@ -629,6 +639,12 @@ impl SitesApi for SiteResources {
     }
     fn indexer<'a>(&'a self, domain: &'a str) -> BoxFuture<'a, Result<Value, BridgeError>> {
         Box::pin(SiteResources::indexer(self, domain))
+    }
+    fn indexers(&self) -> BoxFuture<'_, Result<Vec<Value>, BridgeError>> {
+        Box::pin(self.bridge().get_indexers())
+    }
+    fn check<'a>(&'a self, domain: &'a str) -> BoxFuture<'a, Result<(bool, String), BridgeError>> {
+        Box::pin(self.bridge().check(domain))
     }
     fn check_user<'a>(
         &'a self,

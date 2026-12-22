@@ -1,0 +1,4046 @@
+{
+ "meta": {
+  "generator": "scripts/export_site_access_contract.py",
+  "git": {
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {
+   "pydantic": "2.13.4",
+   "fastapi": "0.141.1",
+   "sqlalchemy": "2.0.52"
+  },
+  "hostname": "contract-host",
+  "items": 49
+ },
+ "principals": {
+  "admin": {
+   "id": 1,
+   "name": "admin",
+   "is_superuser": true,
+   "permissions": {}
+  },
+  "manager": {
+   "id": 2,
+   "name": "manager",
+   "is_superuser": false,
+   "permissions": {
+    "manage": true
+   }
+  },
+  "viewer": {
+   "id": 3,
+   "name": "viewer",
+   "is_superuser": false,
+   "permissions": {
+    "search": true
+   }
+  }
+ },
+ "indexers": {
+  "example.org": {
+   "id": 1,
+   "name": "合成站",
+   "domain": "https://pt.example.org/",
+   "encoding": "UTF-8",
+   "public": false,
+   "search": {
+    "paths": [
+     {
+      "path": "torrents.php",
+      "method": "get"
+     }
+    ],
+    "params": {
+     "search": "{keyword}",
+     "search_area": 4
+    }
+   },
+   "category": {
+    "movie": [
+     {
+      "id": 401,
+      "cat": "Movies",
+      "desc": "电影"
+     }
+    ],
+    "tv": [
+     {
+      "id": 402,
+      "cat": "TV",
+      "desc": "剧集"
+     },
+     {
+      "id": 403,
+      "cat": "TV/Anime",
+      "desc": "动漫"
+     }
+    ]
+   },
+   "torrents": {
+    "list": {
+     "selector": "table.torrents > tr:has(\"table.torrentname\")"
+    },
+    "fields": {
+     "title_default": {
+      "selector": "a[href*=\"details.php?id=\"]"
+     },
+     "title_optional": {
+      "optional": true,
+      "selector": "a[title][href*=\"details.php?id=\"]",
+      "attribute": "title"
+     },
+     "title": {
+      "text": "{% if fields['title_optional'] %}{{ fields['title_optional'] }}{% else %}{{ fields['title_default'] }}{% endif %}"
+     },
+     "details": {
+      "selector": "a[href*=\"details.php?id=\"]",
+      "attribute": "href"
+     },
+     "download": {
+      "selector": "a[href*=\"download.php?id=\"]",
+      "attribute": "href"
+     },
+     "imdbid": {
+      "selector": "div.imdb_100 > a",
+      "attribute": "href",
+      "filters": [
+       {
+        "name": "re_search",
+        "args": [
+         "tt\\d+",
+         0
+        ]
+       }
+      ]
+     },
+     "date_elapsed": {
+      "selector": "td:nth-child(4) > span",
+      "optional": true
+     },
+     "date_added": {
+      "selector": "td:nth-child(4) > span",
+      "attribute": "title",
+      "optional": true
+     },
+     "date": {
+      "text": "{% if fields['date_elapsed'] or fields['date_added'] %}{{ fields['date_elapsed'] if fields['date_elapsed'] else fields['date_added'] }}{% else %}now{% endif %}",
+      "filters": [
+       {
+        "name": "dateparse",
+        "args": "%Y-%m-%d %H:%M:%S"
+       }
+      ]
+     },
+     "size": {
+      "selector": "td:nth-child(5)"
+     },
+     "seeders": {
+      "selector": "td:nth-child(6)"
+     },
+     "leechers": {
+      "selector": "td:nth-child(7)"
+     },
+     "grabs": {
+      "selector": "td:nth-child(8)"
+     },
+     "downloadvolumefactor": {
+      "case": {
+       "img.pro_free": 0,
+       "img.pro_free2up": 0,
+       "img.pro_50pct": 0.5,
+       "img.pro_30pct": 0.3,
+       "img.pro_50pctdown2up": 0.5,
+       "*": 1
+      }
+     },
+     "uploadvolumefactor": {
+      "case": {
+       "img.pro_50pctdown2up": 2,
+       "img.pro_free2up": 2,
+       "img.pro_2up": 2,
+       "*": 1
+      }
+     },
+     "free_deadline": {
+      "default_value": "",
+      "selector": "img.pro_free,img.pro_free2up,img.pro_50pct,img.pro_30pct,img.pro_50pctdown2up",
+      "attribute": "onmouseover",
+      "filters": [
+       {
+        "name": "re_search",
+        "args": [
+         "\\d+-\\d+-\\d+ \\d+:\\d+:\\d+",
+         0
+        ]
+       }
+      ]
+     },
+     "freedate": {
+      "selector": "td.embedded > span[title]",
+      "attribute": "title"
+     },
+     "description": {
+      "selector": "table.torrentname > tr > td.embedded",
+      "contents": -1
+     },
+     "labels": {
+      "selector": "table.torrentname > tr > td.embedded > span.tags"
+     },
+     "hr": {
+      "selector": "img.hitandrun"
+     },
+     "category": {
+      "selector": "a[href^=\"?cat=\"]",
+      "attribute": "href",
+      "filters": [
+       {
+        "name": "querystring",
+        "args": "cat"
+       }
+      ]
+     }
+    }
+   },
+   "cookie": "uid=1; pass=x",
+   "ua": "UA/1",
+   "proxy": 0,
+   "pri": 2,
+   "downloader": "qb"
+  },
+  "sample.net": {
+   "id": 3,
+   "name": "站点丙",
+   "domain": "https://www.sample.net/",
+   "encoding": "UTF-8",
+   "public": false,
+   "search": {
+    "paths": [
+     {
+      "path": "torrents.php",
+      "method": "get"
+     }
+    ],
+    "params": {
+     "search": "{keyword}",
+     "search_area": 4
+    }
+   },
+   "category": {
+    "tv": [
+     {
+      "id": 1
+     }
+    ]
+   },
+   "torrents": {
+    "list": {
+     "selector": "table.torrents > tr:has(\"table.torrentname\")"
+    },
+    "fields": {
+     "title_default": {
+      "selector": "a[href*=\"details.php?id=\"]"
+     },
+     "title_optional": {
+      "optional": true,
+      "selector": "a[title][href*=\"details.php?id=\"]",
+      "attribute": "title"
+     },
+     "title": {
+      "text": "{% if fields['title_optional'] %}{{ fields['title_optional'] }}{% else %}{{ fields['title_default'] }}{% endif %}"
+     },
+     "details": {
+      "selector": "a[href*=\"details.php?id=\"]",
+      "attribute": "href"
+     },
+     "download": {
+      "selector": "a[href*=\"download.php?id=\"]",
+      "attribute": "href"
+     },
+     "imdbid": {
+      "selector": "div.imdb_100 > a",
+      "attribute": "href",
+      "filters": [
+       {
+        "name": "re_search",
+        "args": [
+         "tt\\d+",
+         0
+        ]
+       }
+      ]
+     },
+     "date_elapsed": {
+      "selector": "td:nth-child(4) > span",
+      "optional": true
+     },
+     "date_added": {
+      "selector": "td:nth-child(4) > span",
+      "attribute": "title",
+      "optional": true
+     },
+     "date": {
+      "text": "{% if fields['date_elapsed'] or fields['date_added'] %}{{ fields['date_elapsed'] if fields['date_elapsed'] else fields['date_added'] }}{% else %}now{% endif %}",
+      "filters": [
+       {
+        "name": "dateparse",
+        "args": "%Y-%m-%d %H:%M:%S"
+       }
+      ]
+     },
+     "size": {
+      "selector": "td:nth-child(5)"
+     },
+     "seeders": {
+      "selector": "td:nth-child(6)"
+     },
+     "leechers": {
+      "selector": "td:nth-child(7)"
+     },
+     "grabs": {
+      "selector": "td:nth-child(8)"
+     },
+     "downloadvolumefactor": {
+      "case": {
+       "img.pro_free": 0,
+       "img.pro_free2up": 0,
+       "img.pro_50pct": 0.5,
+       "img.pro_30pct": 0.3,
+       "img.pro_50pctdown2up": 0.5,
+       "*": 1
+      }
+     },
+     "uploadvolumefactor": {
+      "case": {
+       "img.pro_50pctdown2up": 2,
+       "img.pro_free2up": 2,
+       "img.pro_2up": 2,
+       "*": 1
+      }
+     },
+     "free_deadline": {
+      "default_value": "",
+      "selector": "img.pro_free,img.pro_free2up,img.pro_50pct,img.pro_30pct,img.pro_50pctdown2up",
+      "attribute": "onmouseover",
+      "filters": [
+       {
+        "name": "re_search",
+        "args": [
+         "\\d+-\\d+-\\d+ \\d+:\\d+:\\d+",
+         0
+        ]
+       }
+      ]
+     },
+     "freedate": {
+      "selector": "td.embedded > span[title]",
+      "attribute": "title"
+     },
+     "description": {
+      "selector": "table.torrentname > tr > td.embedded",
+      "contents": -1
+     },
+     "labels": {
+      "selector": "table.torrentname > tr > td.embedded > span.tags"
+     },
+     "hr": {
+      "selector": "img.hitandrun"
+     },
+     "category": {
+      "selector": "a[href^=\"?cat=\"]",
+      "attribute": "href",
+      "filters": [
+       {
+        "name": "querystring",
+        "args": "cat"
+       }
+      ]
+     }
+    }
+   },
+   "cookie": "uid=1; pass=x",
+   "ua": "UA/1",
+   "proxy": 0,
+   "pri": 2,
+   "downloader": "qb"
+  },
+  "fifth.org": {
+   "id": 5,
+   "name": "站点戊",
+   "domain": "https://fifth.org/",
+   "encoding": "UTF-8",
+   "public": false,
+   "search": {
+    "paths": [
+     {
+      "path": "torrents.php",
+      "method": "get"
+     }
+    ],
+    "params": {
+     "search": "{keyword}",
+     "search_area": 4
+    }
+   },
+   "category": {
+    "music": [
+     {
+      "id": 1
+     }
+    ]
+   },
+   "torrents": {
+    "list": {
+     "selector": "table.torrents > tr:has(\"table.torrentname\")"
+    },
+    "fields": {
+     "title_default": {
+      "selector": "a[href*=\"details.php?id=\"]"
+     },
+     "title_optional": {
+      "optional": true,
+      "selector": "a[title][href*=\"details.php?id=\"]",
+      "attribute": "title"
+     },
+     "title": {
+      "text": "{% if fields['title_optional'] %}{{ fields['title_optional'] }}{% else %}{{ fields['title_default'] }}{% endif %}"
+     },
+     "details": {
+      "selector": "a[href*=\"details.php?id=\"]",
+      "attribute": "href"
+     },
+     "download": {
+      "selector": "a[href*=\"download.php?id=\"]",
+      "attribute": "href"
+     },
+     "imdbid": {
+      "selector": "div.imdb_100 > a",
+      "attribute": "href",
+      "filters": [
+       {
+        "name": "re_search",
+        "args": [
+         "tt\\d+",
+         0
+        ]
+       }
+      ]
+     },
+     "date_elapsed": {
+      "selector": "td:nth-child(4) > span",
+      "optional": true
+     },
+     "date_added": {
+      "selector": "td:nth-child(4) > span",
+      "attribute": "title",
+      "optional": true
+     },
+     "date": {
+      "text": "{% if fields['date_elapsed'] or fields['date_added'] %}{{ fields['date_elapsed'] if fields['date_elapsed'] else fields['date_added'] }}{% else %}now{% endif %}",
+      "filters": [
+       {
+        "name": "dateparse",
+        "args": "%Y-%m-%d %H:%M:%S"
+       }
+      ]
+     },
+     "size": {
+      "selector": "td:nth-child(5)"
+     },
+     "seeders": {
+      "selector": "td:nth-child(6)"
+     },
+     "leechers": {
+      "selector": "td:nth-child(7)"
+     },
+     "grabs": {
+      "selector": "td:nth-child(8)"
+     },
+     "downloadvolumefactor": {
+      "case": {
+       "img.pro_free": 0,
+       "img.pro_free2up": 0,
+       "img.pro_50pct": 0.5,
+       "img.pro_30pct": 0.3,
+       "img.pro_50pctdown2up": 0.5,
+       "*": 1
+      }
+     },
+     "uploadvolumefactor": {
+      "case": {
+       "img.pro_50pctdown2up": 2,
+       "img.pro_free2up": 2,
+       "img.pro_2up": 2,
+       "*": 1
+      }
+     },
+     "free_deadline": {
+      "default_value": "",
+      "selector": "img.pro_free,img.pro_free2up,img.pro_50pct,img.pro_30pct,img.pro_50pctdown2up",
+      "attribute": "onmouseover",
+      "filters": [
+       {
+        "name": "re_search",
+        "args": [
+         "\\d+-\\d+-\\d+ \\d+:\\d+:\\d+",
+         0
+        ]
+       }
+      ]
+     },
+     "freedate": {
+      "selector": "td.embedded > span[title]",
+      "attribute": "title"
+     },
+     "description": {
+      "selector": "table.torrentname > tr > td.embedded",
+      "contents": -1
+     },
+     "labels": {
+      "selector": "table.torrentname > tr > td.embedded > span.tags"
+     },
+     "hr": {
+      "selector": "img.hitandrun"
+     },
+     "category": {
+      "selector": "a[href^=\"?cat=\"]",
+      "attribute": "href",
+      "filters": [
+       {
+        "name": "querystring",
+        "args": "cat"
+       }
+      ]
+     }
+    }
+   },
+   "cookie": "uid=1; pass=x",
+   "ua": "UA/1",
+   "proxy": 0,
+   "pri": 2,
+   "downloader": "qb"
+  },
+  "u2.dmhy.org": {
+   "id": "2",
+   "name": "U2",
+   "domain": "https://u2.dmhy.org/",
+   "encoding": "UTF-8",
+   "public": false,
+   "search": {
+    "paths": [
+     {
+      "path": "torrents.php",
+      "method": "get"
+     }
+    ],
+    "params": {
+     "search": "{keyword}",
+     "search_area": 4
+    }
+   },
+   "category": null,
+   "torrents": {
+    "list": {
+     "selector": "table.torrents > tr:has(\"table.torrentname\")"
+    },
+    "fields": {
+     "title_default": {
+      "selector": "a[href*=\"details.php?id=\"]"
+     },
+     "title_optional": {
+      "optional": true,
+      "selector": "a[title][href*=\"details.php?id=\"]",
+      "attribute": "title"
+     },
+     "title": {
+      "text": "{% if fields['title_optional'] %}{{ fields['title_optional'] }}{% else %}{{ fields['title_default'] }}{% endif %}"
+     },
+     "details": {
+      "selector": "a[href*=\"details.php?id=\"]",
+      "attribute": "href"
+     },
+     "download": {
+      "selector": "a[href*=\"download.php?id=\"]",
+      "attribute": "href"
+     },
+     "imdbid": {
+      "selector": "div.imdb_100 > a",
+      "attribute": "href",
+      "filters": [
+       {
+        "name": "re_search",
+        "args": [
+         "tt\\d+",
+         0
+        ]
+       }
+      ]
+     },
+     "date_elapsed": {
+      "selector": "td:nth-child(4) > span",
+      "optional": true
+     },
+     "date_added": {
+      "selector": "td:nth-child(4) > span",
+      "attribute": "title",
+      "optional": true
+     },
+     "date": {
+      "text": "{% if fields['date_elapsed'] or fields['date_added'] %}{{ fields['date_elapsed'] if fields['date_elapsed'] else fields['date_added'] }}{% else %}now{% endif %}",
+      "filters": [
+       {
+        "name": "dateparse",
+        "args": "%Y-%m-%d %H:%M:%S"
+       }
+      ]
+     },
+     "size": {
+      "selector": "td:nth-child(5)"
+     },
+     "seeders": {
+      "selector": "td:nth-child(6)"
+     },
+     "leechers": {
+      "selector": "td:nth-child(7)"
+     },
+     "grabs": {
+      "selector": "td:nth-child(8)"
+     },
+     "downloadvolumefactor": {
+      "case": {
+       "img.pro_free": 0,
+       "img.pro_free2up": 0,
+       "img.pro_50pct": 0.5,
+       "img.pro_30pct": 0.3,
+       "img.pro_50pctdown2up": 0.5,
+       "*": 1
+      }
+     },
+     "uploadvolumefactor": {
+      "case": {
+       "img.pro_50pctdown2up": 2,
+       "img.pro_free2up": 2,
+       "img.pro_2up": 2,
+       "*": 1
+      }
+     },
+     "free_deadline": {
+      "default_value": "",
+      "selector": "img.pro_free,img.pro_free2up,img.pro_50pct,img.pro_30pct,img.pro_50pctdown2up",
+      "attribute": "onmouseover",
+      "filters": [
+       {
+        "name": "re_search",
+        "args": [
+         "\\d+-\\d+-\\d+ \\d+:\\d+:\\d+",
+         0
+        ]
+       }
+      ]
+     },
+     "freedate": {
+      "selector": "td.embedded > span[title]",
+      "attribute": "title"
+     },
+     "description": {
+      "selector": "table.torrentname > tr > td.embedded",
+      "contents": -1
+     },
+     "labels": {
+      "selector": "table.torrentname > tr > td.embedded > span.tags"
+     },
+     "hr": {
+      "selector": "img.hitandrun"
+     },
+     "category": {
+      "selector": "a[href^=\"?cat=\"]",
+      "attribute": "href",
+      "filters": [
+       {
+        "name": "querystring",
+        "args": "cat"
+       }
+      ]
+     }
+    }
+   },
+   "cookie": "uid=1; pass=x",
+   "ua": "UA/1",
+   "proxy": 0,
+   "pri": 2,
+   "downloader": "qb"
+  },
+  "declared.example": {
+   "id": "bad",
+   "name": "声明",
+   "domain": "https://declared.example/",
+   "encoding": "UTF-8",
+   "public": false,
+   "search": {
+    "paths": [
+     {
+      "path": "torrents.php",
+      "method": "get"
+     }
+    ],
+    "params": {
+     "search": "{keyword}",
+     "search_area": 4
+    }
+   },
+   "category": {
+    "movie": [
+     {
+      "id": 401,
+      "cat": "Movies",
+      "desc": "电影"
+     }
+    ],
+    "tv": [
+     {
+      "id": 402,
+      "cat": "TV",
+      "desc": "剧集"
+     },
+     {
+      "id": 403,
+      "cat": "TV/Anime",
+      "desc": "动漫"
+     }
+    ]
+   },
+   "torrents": {
+    "list": {
+     "selector": "table.torrents > tr:has(\"table.torrentname\")"
+    },
+    "fields": {
+     "title_default": {
+      "selector": "a[href*=\"details.php?id=\"]"
+     },
+     "title_optional": {
+      "optional": true,
+      "selector": "a[title][href*=\"details.php?id=\"]",
+      "attribute": "title"
+     },
+     "title": {
+      "text": "{% if fields['title_optional'] %}{{ fields['title_optional'] }}{% else %}{{ fields['title_default'] }}{% endif %}"
+     },
+     "details": {
+      "selector": "a[href*=\"details.php?id=\"]",
+      "attribute": "href"
+     },
+     "download": {
+      "selector": "a[href*=\"download.php?id=\"]",
+      "attribute": "href"
+     },
+     "imdbid": {
+      "selector": "div.imdb_100 > a",
+      "attribute": "href",
+      "filters": [
+       {
+        "name": "re_search",
+        "args": [
+         "tt\\d+",
+         0
+        ]
+       }
+      ]
+     },
+     "date_elapsed": {
+      "selector": "td:nth-child(4) > span",
+      "optional": true
+     },
+     "date_added": {
+      "selector": "td:nth-child(4) > span",
+      "attribute": "title",
+      "optional": true
+     },
+     "date": {
+      "text": "{% if fields['date_elapsed'] or fields['date_added'] %}{{ fields['date_elapsed'] if fields['date_elapsed'] else fields['date_added'] }}{% else %}now{% endif %}",
+      "filters": [
+       {
+        "name": "dateparse",
+        "args": "%Y-%m-%d %H:%M:%S"
+       }
+      ]
+     },
+     "size": {
+      "selector": "td:nth-child(5)"
+     },
+     "seeders": {
+      "selector": "td:nth-child(6)"
+     },
+     "leechers": {
+      "selector": "td:nth-child(7)"
+     },
+     "grabs": {
+      "selector": "td:nth-child(8)"
+     },
+     "downloadvolumefactor": {
+      "case": {
+       "img.pro_free": 0,
+       "img.pro_free2up": 0,
+       "img.pro_50pct": 0.5,
+       "img.pro_30pct": 0.3,
+       "img.pro_50pctdown2up": 0.5,
+       "*": 1
+      }
+     },
+     "uploadvolumefactor": {
+      "case": {
+       "img.pro_50pctdown2up": 2,
+       "img.pro_free2up": 2,
+       "img.pro_2up": 2,
+       "*": 1
+      }
+     },
+     "free_deadline": {
+      "default_value": "",
+      "selector": "img.pro_free,img.pro_free2up,img.pro_50pct,img.pro_30pct,img.pro_50pctdown2up",
+      "attribute": "onmouseover",
+      "filters": [
+       {
+        "name": "re_search",
+        "args": [
+         "\\d+-\\d+-\\d+ \\d+:\\d+:\\d+",
+         0
+        ]
+       }
+      ]
+     },
+     "freedate": {
+      "selector": "td.embedded > span[title]",
+      "attribute": "title"
+     },
+     "description": {
+      "selector": "table.torrentname > tr > td.embedded",
+      "contents": -1
+     },
+     "labels": {
+      "selector": "table.torrentname > tr > td.embedded > span.tags"
+     },
+     "hr": {
+      "selector": "img.hitandrun"
+     },
+     "category": {
+      "selector": "a[href^=\"?cat=\"]",
+      "attribute": "href",
+      "filters": [
+       {
+        "name": "querystring",
+        "args": "cat"
+       }
+      ]
+     }
+    }
+   },
+   "cookie": "uid=1; pass=x",
+   "ua": "UA/1",
+   "proxy": 0,
+   "pri": 2,
+   "downloader": "qb",
+   "media_type": " Movie "
+  }
+ },
+ "scenarios": [
+  {
+   "name": "agent",
+   "seed": [
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (1, '站点甲', 'example.org', 'https://pt.example.org/', 2, 'https://pt.example.org/rss', 'uid=1; pass=x', 'UA/1', 'k1', 't1', 0, NULL, 0, 0, '{\"tag\": \"\\u7532\", \"n\": [1, 2]}'::json, 60, 10, 3, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (2, 'U2', 'u2.dmhy.org', 'https://u2.dmhy.org/', 1, NULL, 'c2', NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, false, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (3, '站点丙', 'sample.net', 'https://www.sample.net/', NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 1, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', 'qb')",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (4, '无域名', NULL, 'https://nodomain.example.com/', 5, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (5, '站点戊', 'fifth.org', 'https://fifth.org/', 2, NULL, NULL, NULL, NULL, NULL, 1, NULL, 1, 0, NULL, NULL, NULL, NULL, 30, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (6, '声明站', 'declared.example', 'https://declared.example/', 9, NULL, 'c6', NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "SELECT setval(pg_get_serial_sequence('site', 'id'), (SELECT max(id) FROM site))"
+   ],
+   "exchanges": [
+    {
+     "request": {
+      "path": "/site/agent",
+      "user": "admin"
+     },
+     "http": [],
+     "response": {
+      "status": 200,
+      "headers": {
+       "x-total-count": "6",
+       "x-result-count": "6"
+      },
+      "json": {
+       "success": true,
+       "message": "",
+       "data": [
+        {
+         "id": 2,
+         "name": "U2",
+         "domain": "u2.dmhy.org",
+         "url": "https://u2.dmhy.org/",
+         "pri": 1,
+         "is_active": false,
+         "downloader": null,
+         "ua": null,
+         "proxy": 0,
+         "filter": null,
+         "render": 0,
+         "public": 0,
+         "note": null,
+         "limit_interval": null,
+         "limit_count": null,
+         "limit_seconds": null,
+         "timeout": 15,
+         "rss": null,
+         "cookie": "c2",
+         "apikey": null,
+         "token": null
+        },
+        {
+         "id": 1,
+         "name": "站点甲",
+         "domain": "example.org",
+         "url": "https://pt.example.org/",
+         "pri": 2,
+         "is_active": true,
+         "downloader": null,
+         "ua": "UA/1",
+         "proxy": 0,
+         "filter": null,
+         "render": 0,
+         "public": 0,
+         "note": {
+          "tag": "甲",
+          "n": [
+           1,
+           2
+          ]
+         },
+         "limit_interval": 60,
+         "limit_count": 10,
+         "limit_seconds": 3,
+         "timeout": 15,
+         "rss": "https://pt.example.org/rss",
+         "cookie": "uid=1; pass=x",
+         "apikey": "k1",
+         "token": "t1"
+        },
+        {
+         "id": 5,
+         "name": "站点戊",
+         "domain": "fifth.org",
+         "url": "https://fifth.org/",
+         "pri": 2,
+         "is_active": true,
+         "downloader": null,
+         "ua": null,
+         "proxy": 1,
+         "filter": null,
+         "render": 1,
+         "public": 0,
+         "note": null,
+         "limit_interval": null,
+         "limit_count": null,
+         "limit_seconds": null,
+         "timeout": 30,
+         "rss": null,
+         "cookie": null,
+         "apikey": null,
+         "token": null
+        },
+        {
+         "id": 4,
+         "name": "无域名",
+         "domain": null,
+         "url": "https://nodomain.example.com/",
+         "pri": 5,
+         "is_active": true,
+         "downloader": null,
+         "ua": null,
+         "proxy": 0,
+         "filter": null,
+         "render": 0,
+         "public": 0,
+         "note": null,
+         "limit_interval": null,
+         "limit_count": null,
+         "limit_seconds": null,
+         "timeout": 15,
+         "rss": null,
+         "cookie": null,
+         "apikey": null,
+         "token": null
+        },
+        {
+         "id": 6,
+         "name": "声明站",
+         "domain": "declared.example",
+         "url": "https://declared.example/",
+         "pri": 9,
+         "is_active": true,
+         "downloader": null,
+         "ua": null,
+         "proxy": 0,
+         "filter": null,
+         "render": 0,
+         "public": 0,
+         "note": null,
+         "limit_interval": null,
+         "limit_count": null,
+         "limit_seconds": null,
+         "timeout": 15,
+         "rss": null,
+         "cookie": "c6",
+         "apikey": null,
+         "token": null
+        },
+        {
+         "id": 3,
+         "name": "站点丙",
+         "domain": "sample.net",
+         "url": "https://www.sample.net/",
+         "pri": null,
+         "is_active": true,
+         "downloader": "qb",
+         "ua": null,
+         "proxy": 0,
+         "filter": null,
+         "render": 0,
+         "public": 1,
+         "note": null,
+         "limit_interval": null,
+         "limit_count": null,
+         "limit_seconds": null,
+         "timeout": 15,
+         "rss": null,
+         "cookie": null,
+         "apikey": null,
+         "token": null
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "path": "/site/agent",
+      "user": "manager"
+     },
+     "http": [],
+     "response": {
+      "status": 200,
+      "headers": {
+       "x-total-count": "6",
+       "x-result-count": "6"
+      },
+      "json": {
+       "success": true,
+       "message": "",
+       "data": [
+        {
+         "id": 2,
+         "name": "U2",
+         "domain": "u2.dmhy.org",
+         "url": "https://u2.dmhy.org/",
+         "pri": 1,
+         "is_active": false,
+         "downloader": null,
+         "ua": null,
+         "proxy": 0,
+         "filter": null,
+         "render": 0,
+         "public": 0,
+         "note": null,
+         "limit_interval": null,
+         "limit_count": null,
+         "limit_seconds": null,
+         "timeout": 15
+        },
+        {
+         "id": 1,
+         "name": "站点甲",
+         "domain": "example.org",
+         "url": "https://pt.example.org/",
+         "pri": 2,
+         "is_active": true,
+         "downloader": null,
+         "ua": "UA/1",
+         "proxy": 0,
+         "filter": null,
+         "render": 0,
+         "public": 0,
+         "note": {
+          "tag": "甲",
+          "n": [
+           1,
+           2
+          ]
+         },
+         "limit_interval": 60,
+         "limit_count": 10,
+         "limit_seconds": 3,
+         "timeout": 15
+        },
+        {
+         "id": 5,
+         "name": "站点戊",
+         "domain": "fifth.org",
+         "url": "https://fifth.org/",
+         "pri": 2,
+         "is_active": true,
+         "downloader": null,
+         "ua": null,
+         "proxy": 1,
+         "filter": null,
+         "render": 1,
+         "public": 0,
+         "note": null,
+         "limit_interval": null,
+         "limit_count": null,
+         "limit_seconds": null,
+         "timeout": 30
+        },
+        {
+         "id": 4,
+         "name": "无域名",
+         "domain": null,
+         "url": "https://nodomain.example.com/",
+         "pri": 5,
+         "is_active": true,
+         "downloader": null,
+         "ua": null,
+         "proxy": 0,
+         "filter": null,
+         "render": 0,
+         "public": 0,
+         "note": null,
+         "limit_interval": null,
+         "limit_count": null,
+         "limit_seconds": null,
+         "timeout": 15
+        },
+        {
+         "id": 6,
+         "name": "声明站",
+         "domain": "declared.example",
+         "url": "https://declared.example/",
+         "pri": 9,
+         "is_active": true,
+         "downloader": null,
+         "ua": null,
+         "proxy": 0,
+         "filter": null,
+         "render": 0,
+         "public": 0,
+         "note": null,
+         "limit_interval": null,
+         "limit_count": null,
+         "limit_seconds": null,
+         "timeout": 15
+        },
+        {
+         "id": 3,
+         "name": "站点丙",
+         "domain": "sample.net",
+         "url": "https://www.sample.net/",
+         "pri": null,
+         "is_active": true,
+         "downloader": "qb",
+         "ua": null,
+         "proxy": 0,
+         "filter": null,
+         "render": 0,
+         "public": 1,
+         "note": null,
+         "limit_interval": null,
+         "limit_count": null,
+         "limit_seconds": null,
+         "timeout": 15
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "path": "/site/agent",
+      "user": "viewer"
+     },
+     "http": [],
+     "response": {
+      "status": 200,
+      "headers": {
+       "x-total-count": "6",
+       "x-result-count": "6"
+      },
+      "json": {
+       "success": true,
+       "message": "",
+       "data": [
+        {
+         "id": 2,
+         "name": "U2",
+         "domain": "u2.dmhy.org",
+         "url": "https://u2.dmhy.org/",
+         "pri": 1,
+         "is_active": false,
+         "downloader": null,
+         "ua": null,
+         "proxy": 0,
+         "filter": null,
+         "render": 0,
+         "public": 0,
+         "note": null,
+         "limit_interval": null,
+         "limit_count": null,
+         "limit_seconds": null,
+         "timeout": 15
+        },
+        {
+         "id": 1,
+         "name": "站点甲",
+         "domain": "example.org",
+         "url": "https://pt.example.org/",
+         "pri": 2,
+         "is_active": true,
+         "downloader": null,
+         "ua": "UA/1",
+         "proxy": 0,
+         "filter": null,
+         "render": 0,
+         "public": 0,
+         "note": {
+          "tag": "甲",
+          "n": [
+           1,
+           2
+          ]
+         },
+         "limit_interval": 60,
+         "limit_count": 10,
+         "limit_seconds": 3,
+         "timeout": 15
+        },
+        {
+         "id": 5,
+         "name": "站点戊",
+         "domain": "fifth.org",
+         "url": "https://fifth.org/",
+         "pri": 2,
+         "is_active": true,
+         "downloader": null,
+         "ua": null,
+         "proxy": 1,
+         "filter": null,
+         "render": 1,
+         "public": 0,
+         "note": null,
+         "limit_interval": null,
+         "limit_count": null,
+         "limit_seconds": null,
+         "timeout": 30
+        },
+        {
+         "id": 4,
+         "name": "无域名",
+         "domain": null,
+         "url": "https://nodomain.example.com/",
+         "pri": 5,
+         "is_active": true,
+         "downloader": null,
+         "ua": null,
+         "proxy": 0,
+         "filter": null,
+         "render": 0,
+         "public": 0,
+         "note": null,
+         "limit_interval": null,
+         "limit_count": null,
+         "limit_seconds": null,
+         "timeout": 15
+        },
+        {
+         "id": 6,
+         "name": "声明站",
+         "domain": "declared.example",
+         "url": "https://declared.example/",
+         "pri": 9,
+         "is_active": true,
+         "downloader": null,
+         "ua": null,
+         "proxy": 0,
+         "filter": null,
+         "render": 0,
+         "public": 0,
+         "note": null,
+         "limit_interval": null,
+         "limit_count": null,
+         "limit_seconds": null,
+         "timeout": 15
+        },
+        {
+         "id": 3,
+         "name": "站点丙",
+         "domain": "sample.net",
+         "url": "https://www.sample.net/",
+         "pri": null,
+         "is_active": true,
+         "downloader": "qb",
+         "ua": null,
+         "proxy": 0,
+         "filter": null,
+         "render": 0,
+         "public": 1,
+         "note": null,
+         "limit_interval": null,
+         "limit_count": null,
+         "limit_seconds": null,
+         "timeout": 15
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "path": "/site/agent",
+      "user": "admin",
+      "query": {
+       "status": "active"
+      }
+     },
+     "http": [],
+     "response": {
+      "status": 200,
+      "headers": {
+       "x-total-count": "5",
+       "x-result-count": "5"
+      },
+      "json": {
+       "success": true,
+       "message": "",
+       "data": [
+        {
+         "id": 1,
+         "name": "站点甲",
+         "domain": "example.org",
+         "url": "https://pt.example.org/",
+         "pri": 2,
+         "is_active": true,
+         "downloader": null,
+         "ua": "UA/1",
+         "proxy": 0,
+         "filter": null,
+         "render": 0,
+         "public": 0,
+         "note": {
+          "tag": "甲",
+          "n": [
+           1,
+           2
+          ]
+         },
+         "limit_interval": 60,
+         "limit_count": 10,
+         "limit_seconds": 3,
+         "timeout": 15,
+         "rss": "https://pt.example.org/rss",
+         "cookie": "uid=1; pass=x",
+         "apikey": "k1",
+         "token": "t1"
+        },
+        {
+         "id": 5,
+         "name": "站点戊",
+         "domain": "fifth.org",
+         "url": "https://fifth.org/",
+         "pri": 2,
+         "is_active": true,
+         "downloader": null,
+         "ua": null,
+         "proxy": 1,
+         "filter": null,
+         "render": 1,
+         "public": 0,
+         "note": null,
+         "limit_interval": null,
+         "limit_count": null,
+         "limit_seconds": null,
+         "timeout": 30,
+         "rss": null,
+         "cookie": null,
+         "apikey": null,
+         "token": null
+        },
+        {
+         "id": 4,
+         "name": "无域名",
+         "domain": null,
+         "url": "https://nodomain.example.com/",
+         "pri": 5,
+         "is_active": true,
+         "downloader": null,
+         "ua": null,
+         "proxy": 0,
+         "filter": null,
+         "render": 0,
+         "public": 0,
+         "note": null,
+         "limit_interval": null,
+         "limit_count": null,
+         "limit_seconds": null,
+         "timeout": 15,
+         "rss": null,
+         "cookie": null,
+         "apikey": null,
+         "token": null
+        },
+        {
+         "id": 6,
+         "name": "声明站",
+         "domain": "declared.example",
+         "url": "https://declared.example/",
+         "pri": 9,
+         "is_active": true,
+         "downloader": null,
+         "ua": null,
+         "proxy": 0,
+         "filter": null,
+         "render": 0,
+         "public": 0,
+         "note": null,
+         "limit_interval": null,
+         "limit_count": null,
+         "limit_seconds": null,
+         "timeout": 15,
+         "rss": null,
+         "cookie": "c6",
+         "apikey": null,
+         "token": null
+        },
+        {
+         "id": 3,
+         "name": "站点丙",
+         "domain": "sample.net",
+         "url": "https://www.sample.net/",
+         "pri": null,
+         "is_active": true,
+         "downloader": "qb",
+         "ua": null,
+         "proxy": 0,
+         "filter": null,
+         "render": 0,
+         "public": 1,
+         "note": null,
+         "limit_interval": null,
+         "limit_count": null,
+         "limit_seconds": null,
+         "timeout": 15,
+         "rss": null,
+         "cookie": null,
+         "apikey": null,
+         "token": null
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "path": "/site/agent",
+      "user": "admin",
+      "query": {
+       "status": "inactive"
+      }
+     },
+     "http": [],
+     "response": {
+      "status": 200,
+      "headers": {
+       "x-total-count": "1",
+       "x-result-count": "1"
+      },
+      "json": {
+       "success": true,
+       "message": "",
+       "data": [
+        {
+         "id": 2,
+         "name": "U2",
+         "domain": "u2.dmhy.org",
+         "url": "https://u2.dmhy.org/",
+         "pri": 1,
+         "is_active": false,
+         "downloader": null,
+         "ua": null,
+         "proxy": 0,
+         "filter": null,
+         "render": 0,
+         "public": 0,
+         "note": null,
+         "limit_interval": null,
+         "limit_count": null,
+         "limit_seconds": null,
+         "timeout": 15,
+         "rss": null,
+         "cookie": "c2",
+         "apikey": null,
+         "token": null
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "path": "/site/agent",
+      "user": "admin",
+      "query": {
+       "status": "all",
+       "name": "站点"
+      }
+     },
+     "http": [],
+     "response": {
+      "status": 200,
+      "headers": {
+       "x-total-count": "3",
+       "x-result-count": "3"
+      },
+      "json": {
+       "success": true,
+       "message": "",
+       "data": [
+        {
+         "id": 1,
+         "name": "站点甲",
+         "domain": "example.org",
+         "url": "https://pt.example.org/",
+         "pri": 2,
+         "is_active": true,
+         "downloader": null,
+         "ua": "UA/1",
+         "proxy": 0,
+         "filter": null,
+         "render": 0,
+         "public": 0,
+         "note": {
+          "tag": "甲",
+          "n": [
+           1,
+           2
+          ]
+         },
+         "limit_interval": 60,
+         "limit_count": 10,
+         "limit_seconds": 3,
+         "timeout": 15,
+         "rss": "https://pt.example.org/rss",
+         "cookie": "uid=1; pass=x",
+         "apikey": "k1",
+         "token": "t1"
+        },
+        {
+         "id": 5,
+         "name": "站点戊",
+         "domain": "fifth.org",
+         "url": "https://fifth.org/",
+         "pri": 2,
+         "is_active": true,
+         "downloader": null,
+         "ua": null,
+         "proxy": 1,
+         "filter": null,
+         "render": 1,
+         "public": 0,
+         "note": null,
+         "limit_interval": null,
+         "limit_count": null,
+         "limit_seconds": null,
+         "timeout": 30,
+         "rss": null,
+         "cookie": null,
+         "apikey": null,
+         "token": null
+        },
+        {
+         "id": 3,
+         "name": "站点丙",
+         "domain": "sample.net",
+         "url": "https://www.sample.net/",
+         "pri": null,
+         "is_active": true,
+         "downloader": "qb",
+         "ua": null,
+         "proxy": 0,
+         "filter": null,
+         "render": 0,
+         "public": 1,
+         "note": null,
+         "limit_interval": null,
+         "limit_count": null,
+         "limit_seconds": null,
+         "timeout": 15,
+         "rss": null,
+         "cookie": null,
+         "apikey": null,
+         "token": null
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "path": "/site/agent",
+      "user": "admin",
+      "query": {
+       "status": "bad"
+      }
+     },
+     "http": [],
+     "response": {
+      "status": 422,
+      "headers": {},
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "query",
+          "status"
+         ],
+         "message": "Input should be 'active', 'inactive' or 'all'",
+         "error_type": "literal_error"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "path": "/site/agent",
+      "user": "admin",
+      "query": {
+       "name": ""
+      }
+     },
+     "http": [],
+     "response": {
+      "status": 200,
+      "headers": {
+       "x-total-count": "6",
+       "x-result-count": "6"
+      },
+      "json": {
+       "success": true,
+       "message": "",
+       "data": [
+        {
+         "id": 2,
+         "name": "U2",
+         "domain": "u2.dmhy.org",
+         "url": "https://u2.dmhy.org/",
+         "pri": 1,
+         "is_active": false,
+         "downloader": null,
+         "ua": null,
+         "proxy": 0,
+         "filter": null,
+         "render": 0,
+         "public": 0,
+         "note": null,
+         "limit_interval": null,
+         "limit_count": null,
+         "limit_seconds": null,
+         "timeout": 15,
+         "rss": null,
+         "cookie": "c2",
+         "apikey": null,
+         "token": null
+        },
+        {
+         "id": 1,
+         "name": "站点甲",
+         "domain": "example.org",
+         "url": "https://pt.example.org/",
+         "pri": 2,
+         "is_active": true,
+         "downloader": null,
+         "ua": "UA/1",
+         "proxy": 0,
+         "filter": null,
+         "render": 0,
+         "public": 0,
+         "note": {
+          "tag": "甲",
+          "n": [
+           1,
+           2
+          ]
+         },
+         "limit_interval": 60,
+         "limit_count": 10,
+         "limit_seconds": 3,
+         "timeout": 15,
+         "rss": "https://pt.example.org/rss",
+         "cookie": "uid=1; pass=x",
+         "apikey": "k1",
+         "token": "t1"
+        },
+        {
+         "id": 5,
+         "name": "站点戊",
+         "domain": "fifth.org",
+         "url": "https://fifth.org/",
+         "pri": 2,
+         "is_active": true,
+         "downloader": null,
+         "ua": null,
+         "proxy": 1,
+         "filter": null,
+         "render": 1,
+         "public": 0,
+         "note": null,
+         "limit_interval": null,
+         "limit_count": null,
+         "limit_seconds": null,
+         "timeout": 30,
+         "rss": null,
+         "cookie": null,
+         "apikey": null,
+         "token": null
+        },
+        {
+         "id": 4,
+         "name": "无域名",
+         "domain": null,
+         "url": "https://nodomain.example.com/",
+         "pri": 5,
+         "is_active": true,
+         "downloader": null,
+         "ua": null,
+         "proxy": 0,
+         "filter": null,
+         "render": 0,
+         "public": 0,
+         "note": null,
+         "limit_interval": null,
+         "limit_count": null,
+         "limit_seconds": null,
+         "timeout": 15,
+         "rss": null,
+         "cookie": null,
+         "apikey": null,
+         "token": null
+        },
+        {
+         "id": 6,
+         "name": "声明站",
+         "domain": "declared.example",
+         "url": "https://declared.example/",
+         "pri": 9,
+         "is_active": true,
+         "downloader": null,
+         "ua": null,
+         "proxy": 0,
+         "filter": null,
+         "render": 0,
+         "public": 0,
+         "note": null,
+         "limit_interval": null,
+         "limit_count": null,
+         "limit_seconds": null,
+         "timeout": 15,
+         "rss": null,
+         "cookie": "c6",
+         "apikey": null,
+         "token": null
+        },
+        {
+         "id": 3,
+         "name": "站点丙",
+         "domain": "sample.net",
+         "url": "https://www.sample.net/",
+         "pri": null,
+         "is_active": true,
+         "downloader": "qb",
+         "ua": null,
+         "proxy": 0,
+         "filter": null,
+         "render": 0,
+         "public": 1,
+         "note": null,
+         "limit_interval": null,
+         "limit_count": null,
+         "limit_seconds": null,
+         "timeout": 15,
+         "rss": null,
+         "cookie": null,
+         "apikey": null,
+         "token": null
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "path": "/site/agent",
+      "user": "admin",
+      "query": {
+       "page": "1",
+       "count": "2"
+      }
+     },
+     "http": [],
+     "response": {
+      "status": 200,
+      "headers": {
+       "x-total-count": "6",
+       "x-result-count": "2",
+       "x-page": "1",
+       "x-page-size": "2"
+      },
+      "json": {
+       "success": true,
+       "message": "",
+       "data": [
+        {
+         "id": 2,
+         "name": "U2",
+         "domain": "u2.dmhy.org",
+         "url": "https://u2.dmhy.org/",
+         "pri": 1,
+         "is_active": false,
+         "downloader": null,
+         "ua": null,
+         "proxy": 0,
+         "filter": null,
+         "render": 0,
+         "public": 0,
+         "note": null,
+         "limit_interval": null,
+         "limit_count": null,
+         "limit_seconds": null,
+         "timeout": 15,
+         "rss": null,
+         "cookie": "c2",
+         "apikey": null,
+         "token": null
+        },
+        {
+         "id": 1,
+         "name": "站点甲",
+         "domain": "example.org",
+         "url": "https://pt.example.org/",
+         "pri": 2,
+         "is_active": true,
+         "downloader": null,
+         "ua": "UA/1",
+         "proxy": 0,
+         "filter": null,
+         "render": 0,
+         "public": 0,
+         "note": {
+          "tag": "甲",
+          "n": [
+           1,
+           2
+          ]
+         },
+         "limit_interval": 60,
+         "limit_count": 10,
+         "limit_seconds": 3,
+         "timeout": 15,
+         "rss": "https://pt.example.org/rss",
+         "cookie": "uid=1; pass=x",
+         "apikey": "k1",
+         "token": "t1"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "path": "/site/agent",
+      "user": "admin",
+      "query": {
+       "page": "2",
+       "count": "2"
+      }
+     },
+     "http": [],
+     "response": {
+      "status": 200,
+      "headers": {
+       "x-total-count": "6",
+       "x-result-count": "2",
+       "x-page": "2",
+       "x-page-size": "2"
+      },
+      "json": {
+       "success": true,
+       "message": "",
+       "data": [
+        {
+         "id": 5,
+         "name": "站点戊",
+         "domain": "fifth.org",
+         "url": "https://fifth.org/",
+         "pri": 2,
+         "is_active": true,
+         "downloader": null,
+         "ua": null,
+         "proxy": 1,
+         "filter": null,
+         "render": 1,
+         "public": 0,
+         "note": null,
+         "limit_interval": null,
+         "limit_count": null,
+         "limit_seconds": null,
+         "timeout": 30,
+         "rss": null,
+         "cookie": null,
+         "apikey": null,
+         "token": null
+        },
+        {
+         "id": 4,
+         "name": "无域名",
+         "domain": null,
+         "url": "https://nodomain.example.com/",
+         "pri": 5,
+         "is_active": true,
+         "downloader": null,
+         "ua": null,
+         "proxy": 0,
+         "filter": null,
+         "render": 0,
+         "public": 0,
+         "note": null,
+         "limit_interval": null,
+         "limit_count": null,
+         "limit_seconds": null,
+         "timeout": 15,
+         "rss": null,
+         "cookie": null,
+         "apikey": null,
+         "token": null
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "path": "/site/agent",
+      "user": "admin",
+      "query": {
+       "count": "3"
+      }
+     },
+     "http": [],
+     "response": {
+      "status": 200,
+      "headers": {
+       "x-total-count": "6",
+       "x-result-count": "3",
+       "x-page-size": "3"
+      },
+      "json": {
+       "success": true,
+       "message": "",
+       "data": [
+        {
+         "id": 2,
+         "name": "U2",
+         "domain": "u2.dmhy.org",
+         "url": "https://u2.dmhy.org/",
+         "pri": 1,
+         "is_active": false,
+         "downloader": null,
+         "ua": null,
+         "proxy": 0,
+         "filter": null,
+         "render": 0,
+         "public": 0,
+         "note": null,
+         "limit_interval": null,
+         "limit_count": null,
+         "limit_seconds": null,
+         "timeout": 15,
+         "rss": null,
+         "cookie": "c2",
+         "apikey": null,
+         "token": null
+        },
+        {
+         "id": 1,
+         "name": "站点甲",
+         "domain": "example.org",
+         "url": "https://pt.example.org/",
+         "pri": 2,
+         "is_active": true,
+         "downloader": null,
+         "ua": "UA/1",
+         "proxy": 0,
+         "filter": null,
+         "render": 0,
+         "public": 0,
+         "note": {
+          "tag": "甲",
+          "n": [
+           1,
+           2
+          ]
+         },
+         "limit_interval": 60,
+         "limit_count": 10,
+         "limit_seconds": 3,
+         "timeout": 15,
+         "rss": "https://pt.example.org/rss",
+         "cookie": "uid=1; pass=x",
+         "apikey": "k1",
+         "token": "t1"
+        },
+        {
+         "id": 5,
+         "name": "站点戊",
+         "domain": "fifth.org",
+         "url": "https://fifth.org/",
+         "pri": 2,
+         "is_active": true,
+         "downloader": null,
+         "ua": null,
+         "proxy": 1,
+         "filter": null,
+         "render": 1,
+         "public": 0,
+         "note": null,
+         "limit_interval": null,
+         "limit_count": null,
+         "limit_seconds": null,
+         "timeout": 30,
+         "rss": null,
+         "cookie": null,
+         "apikey": null,
+         "token": null
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "path": "/site/agent",
+      "user": "admin",
+      "query": {
+       "page": "0"
+      }
+     },
+     "http": [],
+     "response": {
+      "status": 422,
+      "headers": {},
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "query",
+          "page"
+         ],
+         "message": "Input should be greater than or equal to 1",
+         "error_type": "greater_than_equal"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "path": "/site/agent",
+      "user": "admin",
+      "query": {
+       "name": "u2"
+      }
+     },
+     "http": [],
+     "response": {
+      "status": 200,
+      "headers": {
+       "x-total-count": "1",
+       "x-result-count": "1"
+      },
+      "json": {
+       "success": true,
+       "message": "",
+       "data": [
+        {
+         "id": 2,
+         "name": "U2",
+         "domain": "u2.dmhy.org",
+         "url": "https://u2.dmhy.org/",
+         "pri": 1,
+         "is_active": false,
+         "downloader": null,
+         "ua": null,
+         "proxy": 0,
+         "filter": null,
+         "render": 0,
+         "public": 0,
+         "note": null,
+         "limit_interval": null,
+         "limit_count": null,
+         "limit_seconds": null,
+         "timeout": 15,
+         "rss": null,
+         "cookie": "c2",
+         "apikey": null,
+         "token": null
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "statistics": []
+  },
+  {
+   "name": "media",
+   "seed": [
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (1, '站点甲', 'example.org', 'https://pt.example.org/', 2, 'https://pt.example.org/rss', 'uid=1; pass=x', 'UA/1', 'k1', 't1', 0, NULL, 0, 0, '{\"tag\": \"\\u7532\", \"n\": [1, 2]}'::json, 60, 10, 3, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (2, 'U2', 'u2.dmhy.org', 'https://u2.dmhy.org/', 1, NULL, 'c2', NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, false, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (3, '站点丙', 'sample.net', 'https://www.sample.net/', NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 1, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', 'qb')",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (4, '无域名', NULL, 'https://nodomain.example.com/', 5, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (5, '站点戊', 'fifth.org', 'https://fifth.org/', 2, NULL, NULL, NULL, NULL, NULL, 1, NULL, 1, 0, NULL, NULL, NULL, NULL, 30, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (6, '声明站', 'declared.example', 'https://declared.example/', 9, NULL, 'c6', NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "SELECT setval(pg_get_serial_sequence('site', 'id'), (SELECT max(id) FROM site))"
+   ],
+   "exchanges": [
+    {
+     "request": {
+      "path": "/site/media/movie",
+      "user": "admin"
+     },
+     "http": [],
+     "response": {
+      "status": 200,
+      "headers": {
+       "x-total-count": "2",
+       "x-result-count": "2"
+      },
+      "json": {
+       "success": true,
+       "message": "",
+       "data": [
+        {
+         "id": 1,
+         "name": "站点甲",
+         "domain": "example.org",
+         "url": "https://pt.example.org/",
+         "pri": 2,
+         "rss": "https://pt.example.org/rss",
+         "cookie": "uid=1; pass=x",
+         "ua": "UA/1",
+         "apikey": "k1",
+         "token": "t1",
+         "proxy": 0,
+         "filter": null,
+         "render": 0,
+         "public": 0,
+         "note": {
+          "tag": "甲",
+          "n": [
+           1,
+           2
+          ]
+         },
+         "timeout": 15,
+         "limit_interval": 60,
+         "limit_count": 10,
+         "limit_seconds": 3,
+         "is_active": true,
+         "downloader": null
+        },
+        {
+         "id": 6,
+         "name": "声明站",
+         "domain": "declared.example",
+         "url": "https://declared.example/",
+         "pri": 9,
+         "rss": null,
+         "cookie": "c6",
+         "ua": null,
+         "apikey": null,
+         "token": null,
+         "proxy": 0,
+         "filter": null,
+         "render": 0,
+         "public": 0,
+         "note": null,
+         "timeout": 15,
+         "limit_interval": null,
+         "limit_count": null,
+         "limit_seconds": null,
+         "is_active": true,
+         "downloader": null
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "path": "/site/media/tv",
+      "user": "admin"
+     },
+     "http": [],
+     "response": {
+      "status": 200,
+      "headers": {
+       "x-total-count": "2",
+       "x-result-count": "2"
+      },
+      "json": {
+       "success": true,
+       "message": "",
+       "data": [
+        {
+         "id": 1,
+         "name": "站点甲",
+         "domain": "example.org",
+         "url": "https://pt.example.org/",
+         "pri": 2,
+         "rss": "https://pt.example.org/rss",
+         "cookie": "uid=1; pass=x",
+         "ua": "UA/1",
+         "apikey": "k1",
+         "token": "t1",
+         "proxy": 0,
+         "filter": null,
+         "render": 0,
+         "public": 0,
+         "note": {
+          "tag": "甲",
+          "n": [
+           1,
+           2
+          ]
+         },
+         "timeout": 15,
+         "limit_interval": 60,
+         "limit_count": 10,
+         "limit_seconds": 3,
+         "is_active": true,
+         "downloader": null
+        },
+        {
+         "id": 3,
+         "name": "站点丙",
+         "domain": "sample.net",
+         "url": "https://www.sample.net/",
+         "pri": null,
+         "rss": null,
+         "cookie": null,
+         "ua": null,
+         "apikey": null,
+         "token": null,
+         "proxy": 0,
+         "filter": null,
+         "render": 0,
+         "public": 1,
+         "note": null,
+         "timeout": 15,
+         "limit_interval": null,
+         "limit_count": null,
+         "limit_seconds": null,
+         "is_active": true,
+         "downloader": "qb"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "path": "/site/media/ TV ",
+      "user": "admin"
+     },
+     "http": [],
+     "response": {
+      "status": 200,
+      "headers": {
+       "x-total-count": "2",
+       "x-result-count": "2"
+      },
+      "json": {
+       "success": true,
+       "message": "",
+       "data": [
+        {
+         "id": 1,
+         "name": "站点甲",
+         "domain": "example.org",
+         "url": "https://pt.example.org/",
+         "pri": 2,
+         "rss": "https://pt.example.org/rss",
+         "cookie": "uid=1; pass=x",
+         "ua": "UA/1",
+         "apikey": "k1",
+         "token": "t1",
+         "proxy": 0,
+         "filter": null,
+         "render": 0,
+         "public": 0,
+         "note": {
+          "tag": "甲",
+          "n": [
+           1,
+           2
+          ]
+         },
+         "timeout": 15,
+         "limit_interval": 60,
+         "limit_count": 10,
+         "limit_seconds": 3,
+         "is_active": true,
+         "downloader": null
+        },
+        {
+         "id": 3,
+         "name": "站点丙",
+         "domain": "sample.net",
+         "url": "https://www.sample.net/",
+         "pri": null,
+         "rss": null,
+         "cookie": null,
+         "ua": null,
+         "apikey": null,
+         "token": null,
+         "proxy": 0,
+         "filter": null,
+         "render": 0,
+         "public": 1,
+         "note": null,
+         "timeout": 15,
+         "limit_interval": null,
+         "limit_count": null,
+         "limit_seconds": null,
+         "is_active": true,
+         "downloader": "qb"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "path": "/site/media/电影",
+      "user": "admin"
+     },
+     "http": [],
+     "response": {
+      "status": 200,
+      "headers": {
+       "x-total-count": "2",
+       "x-result-count": "2"
+      },
+      "json": {
+       "success": true,
+       "message": "",
+       "data": [
+        {
+         "id": 1,
+         "name": "站点甲",
+         "domain": "example.org",
+         "url": "https://pt.example.org/",
+         "pri": 2,
+         "rss": "https://pt.example.org/rss",
+         "cookie": "uid=1; pass=x",
+         "ua": "UA/1",
+         "apikey": "k1",
+         "token": "t1",
+         "proxy": 0,
+         "filter": null,
+         "render": 0,
+         "public": 0,
+         "note": {
+          "tag": "甲",
+          "n": [
+           1,
+           2
+          ]
+         },
+         "timeout": 15,
+         "limit_interval": 60,
+         "limit_count": 10,
+         "limit_seconds": 3,
+         "is_active": true,
+         "downloader": null
+        },
+        {
+         "id": 6,
+         "name": "声明站",
+         "domain": "declared.example",
+         "url": "https://declared.example/",
+         "pri": 9,
+         "rss": null,
+         "cookie": "c6",
+         "ua": null,
+         "apikey": null,
+         "token": null,
+         "proxy": 0,
+         "filter": null,
+         "render": 0,
+         "public": 0,
+         "note": null,
+         "timeout": 15,
+         "limit_interval": null,
+         "limit_count": null,
+         "limit_seconds": null,
+         "is_active": true,
+         "downloader": null
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "path": "/site/media/电视剧",
+      "user": "admin"
+     },
+     "http": [],
+     "response": {
+      "status": 200,
+      "headers": {
+       "x-total-count": "2",
+       "x-result-count": "2"
+      },
+      "json": {
+       "success": true,
+       "message": "",
+       "data": [
+        {
+         "id": 1,
+         "name": "站点甲",
+         "domain": "example.org",
+         "url": "https://pt.example.org/",
+         "pri": 2,
+         "rss": "https://pt.example.org/rss",
+         "cookie": "uid=1; pass=x",
+         "ua": "UA/1",
+         "apikey": "k1",
+         "token": "t1",
+         "proxy": 0,
+         "filter": null,
+         "render": 0,
+         "public": 0,
+         "note": {
+          "tag": "甲",
+          "n": [
+           1,
+           2
+          ]
+         },
+         "timeout": 15,
+         "limit_interval": 60,
+         "limit_count": 10,
+         "limit_seconds": 3,
+         "is_active": true,
+         "downloader": null
+        },
+        {
+         "id": 3,
+         "name": "站点丙",
+         "domain": "sample.net",
+         "url": "https://www.sample.net/",
+         "pri": null,
+         "rss": null,
+         "cookie": null,
+         "ua": null,
+         "apikey": null,
+         "token": null,
+         "proxy": 0,
+         "filter": null,
+         "render": 0,
+         "public": 1,
+         "note": null,
+         "timeout": 15,
+         "limit_interval": null,
+         "limit_count": null,
+         "limit_seconds": null,
+         "is_active": true,
+         "downloader": "qb"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "path": "/site/media/音乐",
+      "user": "admin"
+     },
+     "http": [],
+     "response": {
+      "status": 400,
+      "headers": {},
+      "json": {
+       "success": false,
+       "message": "不支持的媒体类型",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "path": "/site/media/music",
+      "user": "admin"
+     },
+     "http": [],
+     "response": {
+      "status": 400,
+      "headers": {},
+      "json": {
+       "success": false,
+       "message": "不支持的媒体类型",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "path": "/site/media/x",
+      "user": "admin"
+     },
+     "http": [],
+     "response": {
+      "status": 400,
+      "headers": {},
+      "json": {
+       "success": false,
+       "message": "不支持的媒体类型",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "path": "/site/media/未知",
+      "user": "admin"
+     },
+     "http": [],
+     "response": {
+      "status": 400,
+      "headers": {},
+      "json": {
+       "success": false,
+       "message": "不支持的媒体类型",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "path": "/site/media/tv",
+      "user": "admin"
+     },
+     "http": [],
+     "response": {
+      "status": 200,
+      "headers": {
+       "x-total-count": "2",
+       "x-result-count": "2"
+      },
+      "json": {
+       "success": true,
+       "message": "",
+       "data": [
+        {
+         "id": 1,
+         "name": "站点甲",
+         "domain": "example.org",
+         "url": "https://pt.example.org/",
+         "pri": 2,
+         "rss": "https://pt.example.org/rss",
+         "cookie": "uid=1; pass=x",
+         "ua": "UA/1",
+         "apikey": "k1",
+         "token": "t1",
+         "proxy": 0,
+         "filter": null,
+         "render": 0,
+         "public": 0,
+         "note": {
+          "tag": "甲",
+          "n": [
+           1,
+           2
+          ]
+         },
+         "timeout": 15,
+         "limit_interval": 60,
+         "limit_count": 10,
+         "limit_seconds": 3,
+         "is_active": true,
+         "downloader": null
+        },
+        {
+         "id": 3,
+         "name": "站点丙",
+         "domain": "sample.net",
+         "url": "https://www.sample.net/",
+         "pri": null,
+         "rss": null,
+         "cookie": null,
+         "ua": null,
+         "apikey": null,
+         "token": null,
+         "proxy": 0,
+         "filter": null,
+         "render": 0,
+         "public": 1,
+         "note": null,
+         "timeout": 15,
+         "limit_interval": null,
+         "limit_count": null,
+         "limit_seconds": null,
+         "is_active": true,
+         "downloader": "qb"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "path": "/site/media/tv",
+      "user": "manager"
+     },
+     "http": [],
+     "response": {
+      "status": 200,
+      "headers": {
+       "x-total-count": "2",
+       "x-result-count": "2"
+      },
+      "json": {
+       "success": true,
+       "message": "",
+       "data": [
+        {
+         "id": 1,
+         "name": "站点甲",
+         "domain": "example.org",
+         "url": "https://pt.example.org/",
+         "pri": 2,
+         "rss": "https://pt.example.org/rss",
+         "cookie": "uid=1; pass=x",
+         "ua": "UA/1",
+         "apikey": "k1",
+         "token": "t1",
+         "proxy": 0,
+         "filter": null,
+         "render": 0,
+         "public": 0,
+         "note": {
+          "tag": "甲",
+          "n": [
+           1,
+           2
+          ]
+         },
+         "timeout": 15,
+         "limit_interval": 60,
+         "limit_count": 10,
+         "limit_seconds": 3,
+         "is_active": true,
+         "downloader": null
+        },
+        {
+         "id": 3,
+         "name": "站点丙",
+         "domain": "sample.net",
+         "url": "https://www.sample.net/",
+         "pri": null,
+         "rss": null,
+         "cookie": null,
+         "ua": null,
+         "apikey": null,
+         "token": null,
+         "proxy": 0,
+         "filter": null,
+         "render": 0,
+         "public": 1,
+         "note": null,
+         "timeout": 15,
+         "limit_interval": null,
+         "limit_count": null,
+         "limit_seconds": null,
+         "is_active": true,
+         "downloader": "qb"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "path": "/site/media/tv",
+      "user": "viewer"
+     },
+     "http": [],
+     "response": {
+      "status": 403,
+      "headers": {},
+      "json": {
+       "success": false,
+       "message": "用户权限不足",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "path": "/site/media/tv",
+      "user": "admin",
+      "query": {
+       "page": "1",
+       "count": "1"
+      }
+     },
+     "http": [],
+     "response": {
+      "status": 200,
+      "headers": {
+       "x-total-count": "2",
+       "x-result-count": "1",
+       "x-page": "1",
+       "x-page-size": "1"
+      },
+      "json": {
+       "success": true,
+       "message": "",
+       "data": [
+        {
+         "id": 1,
+         "name": "站点甲",
+         "domain": "example.org",
+         "url": "https://pt.example.org/",
+         "pri": 2,
+         "rss": "https://pt.example.org/rss",
+         "cookie": "uid=1; pass=x",
+         "ua": "UA/1",
+         "apikey": "k1",
+         "token": "t1",
+         "proxy": 0,
+         "filter": null,
+         "render": 0,
+         "public": 0,
+         "note": {
+          "tag": "甲",
+          "n": [
+           1,
+           2
+          ]
+         },
+         "timeout": 15,
+         "limit_interval": 60,
+         "limit_count": 10,
+         "limit_seconds": 3,
+         "is_active": true,
+         "downloader": null
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "path": "/site/media/tv",
+      "user": "admin",
+      "query": {
+       "page": "9",
+       "count": "1"
+      }
+     },
+     "http": [],
+     "response": {
+      "status": 200,
+      "headers": {
+       "x-total-count": "2",
+       "x-result-count": "0",
+       "x-page": "9",
+       "x-page-size": "1"
+      },
+      "json": {
+       "success": true,
+       "message": "",
+       "data": []
+      }
+     }
+    }
+   ],
+   "statistics": []
+  },
+  {
+   "name": "media_empty",
+   "seed": [
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (1, '站点甲', 'example.org', 'https://pt.example.org/', 2, 'https://pt.example.org/rss', 'uid=1; pass=x', 'UA/1', 'k1', 't1', 0, NULL, 0, 0, '{\"tag\": \"\\u7532\", \"n\": [1, 2]}'::json, 60, 10, 3, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (2, 'U2', 'u2.dmhy.org', 'https://u2.dmhy.org/', 1, NULL, 'c2', NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, false, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (3, '站点丙', 'sample.net', 'https://www.sample.net/', NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 1, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', 'qb')",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (4, '无域名', NULL, 'https://nodomain.example.com/', 5, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (5, '站点戊', 'fifth.org', 'https://fifth.org/', 2, NULL, NULL, NULL, NULL, NULL, 1, NULL, 1, 0, NULL, NULL, NULL, NULL, 30, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (6, '声明站', 'declared.example', 'https://declared.example/', 9, NULL, 'c6', NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "SELECT setval(pg_get_serial_sequence('site', 'id'), (SELECT max(id) FROM site))"
+   ],
+   "indexers": {},
+   "exchanges": [
+    {
+     "request": {
+      "path": "/site/media/tv",
+      "user": "admin"
+     },
+     "http": [],
+     "response": {
+      "status": 200,
+      "headers": {
+       "x-total-count": "0",
+       "x-result-count": "0"
+      },
+      "json": {
+       "success": true,
+       "message": "",
+       "data": []
+      }
+     }
+    }
+   ],
+   "statistics": []
+  },
+  {
+   "name": "test",
+   "seed": [
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (1, '站点甲', 'example.org', 'https://pt.example.org/', 2, 'https://pt.example.org/rss', 'uid=1; pass=x', 'UA/1', 'k1', 't1', 0, NULL, 0, 0, '{\"tag\": \"\\u7532\", \"n\": [1, 2]}'::json, 60, 10, 3, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (2, 'U2', 'u2.dmhy.org', 'https://u2.dmhy.org/', 1, NULL, 'c2', NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, false, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (3, '站点丙', 'sample.net', 'https://www.sample.net/', NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 1, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', 'qb')",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (4, '无域名', NULL, 'https://nodomain.example.com/', 5, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (5, '站点戊', 'fifth.org', 'https://fifth.org/', 2, NULL, NULL, NULL, NULL, NULL, 1, NULL, 1, 0, NULL, NULL, NULL, NULL, 30, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (6, '声明站', 'declared.example', 'https://declared.example/', 9, NULL, 'c6', NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "SELECT setval(pg_get_serial_sequence('site', 'id'), (SELECT max(id) FROM site))"
+   ],
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>首页</title></head><body><a href=\"logout.php\">退出</a></body></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>首页</title></head><body><a href=\"logout.php\">退出</a></body></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>首页</title></head><body><a href=\"logout.php\">退出</a></body></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>首页</title></head><body><a href=\"logout.php\">退出</a></body></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>首页</title></head><body><a href=\"logout.php\">退出</a></body></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>首页</title></head><body><a href=\"logout.php\">退出</a></body></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>首页</title></head><body><a href=\"logout.php\">退出</a></body></html>"
+    }
+   ],
+   "exchanges": [
+    {
+     "request": {
+      "path": "/site/test/1",
+      "user": "manager"
+     },
+     "http": [
+      {
+       "method": "GET",
+       "url": "https://pt.example.org/",
+       "params": [],
+       "headers": {
+        "user-agent": "UA/1"
+       },
+       "cookies": {
+        "uid": "1",
+        "pass": "x"
+       },
+       "proxy": null,
+       "timeout": 15,
+       "body": null,
+       "redirects": false
+      }
+     ],
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": true,
+       "message": "连接成功",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "path": "/site/test/99",
+      "user": "manager"
+     },
+     "http": [],
+     "response": {
+      "status": 404,
+      "headers": {},
+      "json": {
+       "success": false,
+       "message": "站点 99 不存在",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "path": "/site/test/4",
+      "user": "manager"
+     },
+     "http": [],
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": false,
+       "message": "站点域名未配置",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "path": "/site/test/x",
+      "user": "manager"
+     },
+     "http": [],
+     "response": {
+      "status": 422,
+      "headers": {},
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "path",
+          "site_id"
+         ],
+         "message": "Input should be a valid integer, unable to parse string as an integer",
+         "error_type": "int_parsing"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "path": "/site/test/1",
+      "user": "admin"
+     },
+     "http": [
+      {
+       "method": "GET",
+       "url": "https://pt.example.org/",
+       "params": [],
+       "headers": {
+        "user-agent": "UA/1"
+       },
+       "cookies": {
+        "uid": "1",
+        "pass": "x"
+       },
+       "proxy": null,
+       "timeout": 15,
+       "body": null,
+       "redirects": false
+      }
+     ],
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": true,
+       "message": "连接成功",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "path": "/site/test/1",
+      "user": "manager"
+     },
+     "http": [
+      {
+       "method": "GET",
+       "url": "https://pt.example.org/",
+       "params": [],
+       "headers": {
+        "user-agent": "UA/1"
+       },
+       "cookies": {
+        "uid": "1",
+        "pass": "x"
+       },
+       "proxy": null,
+       "timeout": 15,
+       "body": null,
+       "redirects": false
+      }
+     ],
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": true,
+       "message": "连接成功",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "path": "/site/test/1",
+      "user": "viewer"
+     },
+     "http": [
+      {
+       "method": "GET",
+       "url": "https://pt.example.org/",
+       "params": [],
+       "headers": {
+        "user-agent": "UA/1"
+       },
+       "cookies": {
+        "uid": "1",
+        "pass": "x"
+       },
+       "proxy": null,
+       "timeout": 15,
+       "body": null,
+       "redirects": false
+      }
+     ],
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": true,
+       "message": "连接成功",
+       "data": null
+      }
+     }
+    }
+   ],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 4,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "name": "test_failed",
+   "seed": [
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (1, '站点甲', 'example.org', 'https://pt.example.org/', 2, 'https://pt.example.org/rss', 'uid=1; pass=x', 'UA/1', 'k1', 't1', 0, NULL, 0, 0, '{\"tag\": \"\\u7532\", \"n\": [1, 2]}'::json, 60, 10, 3, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (2, 'U2', 'u2.dmhy.org', 'https://u2.dmhy.org/', 1, NULL, 'c2', NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, false, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (3, '站点丙', 'sample.net', 'https://www.sample.net/', NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 1, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', 'qb')",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (4, '无域名', NULL, 'https://nodomain.example.com/', 5, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (5, '站点戊', 'fifth.org', 'https://fifth.org/', 2, NULL, NULL, NULL, NULL, NULL, 1, NULL, 1, 0, NULL, NULL, NULL, NULL, 30, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (6, '声明站', 'declared.example', 'https://declared.example/', 9, NULL, 'c6', NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "SELECT setval(pg_get_serial_sequence('site', 'id'), (SELECT max(id) FROM site))"
+   ],
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><body><form><input type=\"password\" name=\"p\"></form><a href=\"logout.php\">x</a></body></html>"
+    }
+   ],
+   "exchanges": [
+    {
+     "request": {
+      "path": "/site/test/1",
+      "user": "manager"
+     },
+     "http": [
+      {
+       "method": "GET",
+       "url": "https://pt.example.org/",
+       "params": [],
+       "headers": {
+        "user-agent": "UA/1"
+       },
+       "cookies": {
+        "uid": "1",
+        "pass": "x"
+       },
+       "proxy": null,
+       "timeout": 15,
+       "body": null,
+       "redirects": false
+      }
+     ],
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": false,
+       "message": "Cookie已失效！",
+       "data": null
+      }
+     }
+    }
+   ],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "name": "resource",
+   "seed": [
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (1, '站点甲', 'example.org', 'https://pt.example.org/', 2, 'https://pt.example.org/rss', 'uid=1; pass=x', 'UA/1', 'k1', 't1', 0, NULL, 0, 0, '{\"tag\": \"\\u7532\", \"n\": [1, 2]}'::json, 60, 10, 3, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (2, 'U2', 'u2.dmhy.org', 'https://u2.dmhy.org/', 1, NULL, 'c2', NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, false, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (3, '站点丙', 'sample.net', 'https://www.sample.net/', NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 1, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', 'qb')",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (4, '无域名', NULL, 'https://nodomain.example.com/', 5, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (5, '站点戊', 'fifth.org', 'https://fifth.org/', 2, NULL, NULL, NULL, NULL, NULL, 1, NULL, 1, 0, NULL, NULL, NULL, NULL, 30, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (6, '声明站', 'declared.example', 'https://declared.example/', 9, NULL, 'c6', NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "SELECT setval(pg_get_serial_sequence('site', 'id'), (SELECT max(id) FROM site))"
+   ],
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>种子 - 合成站点</title></head><body><table class=\"torrents\" cellspacing=\"0\" cellpadding=\"5\" width=\"100%\"><tr><td class=\"colhead\">类型</td><td class=\"colhead\">标题</td></tr><tr><td class=\"rowfollow nowrap\"><a href=\"?cat=401\"><img class=\"c_movie\" alt=\"分类\" /></a></td><td class=\"rowfollow\" width=\"100%\" align=\"left\"><table class=\"torrentname\" width=\"100%\"><tr><td class=\"embedded\"><a href=\"javascript:void(0)\"><img src=\"pic/cattrans.gif\" /></a></td><td class=\"embedded\"><a href=\"details.php?id=11&amp;hit=1\"><b>Movie.One.2026.1080p</b></a><img class=\"pro_free\" src=\"pic/trans.gif\" alt=\"Free\" onmouseover=\"domTT_activate(this, event, 'content', '<b>免费</b>剩余：<span title=&quot;2026-12-25 10:00:00&quot;>3天</span>')\" /><br />副标题</td><td width=\"80\" class=\"embedded\" align=\"right\"><a href=\"download.php?id=11\"><img class=\"download\" src=\"pic/trans.gif\" alt=\"download\" /></a><div class=\"imdb_100\"><a href=\"https://www.imdb.com/title/tt7654321/\">IMDb</a></div></td></tr></table></td><td class=\"rowfollow\"><a href=\"comment.php?id=1\">0</a></td><td class=\"rowfollow nowrap\"><span title=\"2026-12-01 08:09:10\">20天</span></td><td class=\"rowfollow\">1.5 GB</td><td class=\"rowfollow\" align=\"center\">12</td><td class=\"rowfollow\">3</td><td class=\"rowfollow\">45</td><td class=\"rowfollow\"><i>匿名</i></td></tr><tr><td class=\"rowfollow nowrap\"><a href=\"?cat=401\"><img class=\"c_movie\" alt=\"分类\" /></a></td><td class=\"rowfollow\" width=\"100%\" align=\"left\"><table class=\"torrentname\" width=\"100%\"><tr><td class=\"embedded\"><a href=\"javascript:void(0)\"><img src=\"pic/cattrans.gif\" /></a></td><td class=\"embedded\"><a href=\"details.php?id=12&amp;hit=1\"><b>Show.S01E02.2160p</b></a><img class=\"pro_free\" src=\"pic/trans.gif\" alt=\"Free\" onmouseover=\"domTT_activate(this, event, 'content', '<b>免费</b>剩余：<span title=&quot;2026-12-25 10:00:00&quot;>3天</span>')\" /><br />副标题</td><td width=\"80\" class=\"embedded\" align=\"right\"><a href=\"download.php?id=12\"><img class=\"download\" src=\"pic/trans.gif\" alt=\"download\" /></a><div class=\"imdb_100\"><a href=\"https://www.imdb.com/title/tt7654321/\">IMDb</a></div></td></tr></table></td><td class=\"rowfollow\"><a href=\"comment.php?id=1\">0</a></td><td class=\"rowfollow nowrap\"><span title=\"2026-12-01 08:09:10\">20天</span></td><td class=\"rowfollow\">1.5 GB</td><td class=\"rowfollow\" align=\"center\">12</td><td class=\"rowfollow\">3</td><td class=\"rowfollow\">45</td><td class=\"rowfollow\"><i>匿名</i></td></tr></table></body></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>种子 - 合成站点</title></head><body><table class=\"torrents\" cellspacing=\"0\" cellpadding=\"5\" width=\"100%\"><tr><td class=\"colhead\">类型</td><td class=\"colhead\">标题</td></tr><tr><td class=\"rowfollow nowrap\"><a href=\"?cat=401\"><img class=\"c_movie\" alt=\"分类\" /></a></td><td class=\"rowfollow\" width=\"100%\" align=\"left\"><table class=\"torrentname\" width=\"100%\"><tr><td class=\"embedded\"><a href=\"javascript:void(0)\"><img src=\"pic/cattrans.gif\" /></a></td><td class=\"embedded\"><a href=\"details.php?id=11&amp;hit=1\"><b>Movie.One.2026.1080p</b></a><img class=\"pro_free\" src=\"pic/trans.gif\" alt=\"Free\" onmouseover=\"domTT_activate(this, event, 'content', '<b>免费</b>剩余：<span title=&quot;2026-12-25 10:00:00&quot;>3天</span>')\" /><br />副标题</td><td width=\"80\" class=\"embedded\" align=\"right\"><a href=\"download.php?id=11\"><img class=\"download\" src=\"pic/trans.gif\" alt=\"download\" /></a><div class=\"imdb_100\"><a href=\"https://www.imdb.com/title/tt7654321/\">IMDb</a></div></td></tr></table></td><td class=\"rowfollow\"><a href=\"comment.php?id=1\">0</a></td><td class=\"rowfollow nowrap\"><span title=\"2026-12-01 08:09:10\">20天</span></td><td class=\"rowfollow\">1.5 GB</td><td class=\"rowfollow\" align=\"center\">12</td><td class=\"rowfollow\">3</td><td class=\"rowfollow\">45</td><td class=\"rowfollow\"><i>匿名</i></td></tr><tr><td class=\"rowfollow nowrap\"><a href=\"?cat=401\"><img class=\"c_movie\" alt=\"分类\" /></a></td><td class=\"rowfollow\" width=\"100%\" align=\"left\"><table class=\"torrentname\" width=\"100%\"><tr><td class=\"embedded\"><a href=\"javascript:void(0)\"><img src=\"pic/cattrans.gif\" /></a></td><td class=\"embedded\"><a href=\"details.php?id=12&amp;hit=1\"><b>Show.S01E02.2160p</b></a><img class=\"pro_free\" src=\"pic/trans.gif\" alt=\"Free\" onmouseover=\"domTT_activate(this, event, 'content', '<b>免费</b>剩余：<span title=&quot;2026-12-25 10:00:00&quot;>3天</span>')\" /><br />副标题</td><td width=\"80\" class=\"embedded\" align=\"right\"><a href=\"download.php?id=12\"><img class=\"download\" src=\"pic/trans.gif\" alt=\"download\" /></a><div class=\"imdb_100\"><a href=\"https://www.imdb.com/title/tt7654321/\">IMDb</a></div></td></tr></table></td><td class=\"rowfollow\"><a href=\"comment.php?id=1\">0</a></td><td class=\"rowfollow nowrap\"><span title=\"2026-12-01 08:09:10\">20天</span></td><td class=\"rowfollow\">1.5 GB</td><td class=\"rowfollow\" align=\"center\">12</td><td class=\"rowfollow\">3</td><td class=\"rowfollow\">45</td><td class=\"rowfollow\"><i>匿名</i></td></tr></table></body></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>种子 - 合成站点</title></head><body><table class=\"torrents\" cellspacing=\"0\" cellpadding=\"5\" width=\"100%\"><tr><td class=\"colhead\">类型</td><td class=\"colhead\">标题</td></tr><tr><td class=\"rowfollow nowrap\"><a href=\"?cat=401\"><img class=\"c_movie\" alt=\"分类\" /></a></td><td class=\"rowfollow\" width=\"100%\" align=\"left\"><table class=\"torrentname\" width=\"100%\"><tr><td class=\"embedded\"><a href=\"javascript:void(0)\"><img src=\"pic/cattrans.gif\" /></a></td><td class=\"embedded\"><a href=\"details.php?id=11&amp;hit=1\"><b>Movie.One.2026.1080p</b></a><img class=\"pro_free\" src=\"pic/trans.gif\" alt=\"Free\" onmouseover=\"domTT_activate(this, event, 'content', '<b>免费</b>剩余：<span title=&quot;2026-12-25 10:00:00&quot;>3天</span>')\" /><br />副标题</td><td width=\"80\" class=\"embedded\" align=\"right\"><a href=\"download.php?id=11\"><img class=\"download\" src=\"pic/trans.gif\" alt=\"download\" /></a><div class=\"imdb_100\"><a href=\"https://www.imdb.com/title/tt7654321/\">IMDb</a></div></td></tr></table></td><td class=\"rowfollow\"><a href=\"comment.php?id=1\">0</a></td><td class=\"rowfollow nowrap\"><span title=\"2026-12-01 08:09:10\">20天</span></td><td class=\"rowfollow\">1.5 GB</td><td class=\"rowfollow\" align=\"center\">12</td><td class=\"rowfollow\">3</td><td class=\"rowfollow\">45</td><td class=\"rowfollow\"><i>匿名</i></td></tr><tr><td class=\"rowfollow nowrap\"><a href=\"?cat=401\"><img class=\"c_movie\" alt=\"分类\" /></a></td><td class=\"rowfollow\" width=\"100%\" align=\"left\"><table class=\"torrentname\" width=\"100%\"><tr><td class=\"embedded\"><a href=\"javascript:void(0)\"><img src=\"pic/cattrans.gif\" /></a></td><td class=\"embedded\"><a href=\"details.php?id=12&amp;hit=1\"><b>Show.S01E02.2160p</b></a><img class=\"pro_free\" src=\"pic/trans.gif\" alt=\"Free\" onmouseover=\"domTT_activate(this, event, 'content', '<b>免费</b>剩余：<span title=&quot;2026-12-25 10:00:00&quot;>3天</span>')\" /><br />副标题</td><td width=\"80\" class=\"embedded\" align=\"right\"><a href=\"download.php?id=12\"><img class=\"download\" src=\"pic/trans.gif\" alt=\"download\" /></a><div class=\"imdb_100\"><a href=\"https://www.imdb.com/title/tt7654321/\">IMDb</a></div></td></tr></table></td><td class=\"rowfollow\"><a href=\"comment.php?id=1\">0</a></td><td class=\"rowfollow nowrap\"><span title=\"2026-12-01 08:09:10\">20天</span></td><td class=\"rowfollow\">1.5 GB</td><td class=\"rowfollow\" align=\"center\">12</td><td class=\"rowfollow\">3</td><td class=\"rowfollow\">45</td><td class=\"rowfollow\"><i>匿名</i></td></tr></table></body></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>种子 - 合成站点</title></head><body><table class=\"torrents\" cellspacing=\"0\" cellpadding=\"5\" width=\"100%\"><tr><td class=\"colhead\">类型</td><td class=\"colhead\">标题</td></tr><tr><td class=\"rowfollow nowrap\"><a href=\"?cat=401\"><img class=\"c_movie\" alt=\"分类\" /></a></td><td class=\"rowfollow\" width=\"100%\" align=\"left\"><table class=\"torrentname\" width=\"100%\"><tr><td class=\"embedded\"><a href=\"javascript:void(0)\"><img src=\"pic/cattrans.gif\" /></a></td><td class=\"embedded\"><a href=\"details.php?id=11&amp;hit=1\"><b>Movie.One.2026.1080p</b></a><img class=\"pro_free\" src=\"pic/trans.gif\" alt=\"Free\" onmouseover=\"domTT_activate(this, event, 'content', '<b>免费</b>剩余：<span title=&quot;2026-12-25 10:00:00&quot;>3天</span>')\" /><br />副标题</td><td width=\"80\" class=\"embedded\" align=\"right\"><a href=\"download.php?id=11\"><img class=\"download\" src=\"pic/trans.gif\" alt=\"download\" /></a><div class=\"imdb_100\"><a href=\"https://www.imdb.com/title/tt7654321/\">IMDb</a></div></td></tr></table></td><td class=\"rowfollow\"><a href=\"comment.php?id=1\">0</a></td><td class=\"rowfollow nowrap\"><span title=\"2026-12-01 08:09:10\">20天</span></td><td class=\"rowfollow\">1.5 GB</td><td class=\"rowfollow\" align=\"center\">12</td><td class=\"rowfollow\">3</td><td class=\"rowfollow\">45</td><td class=\"rowfollow\"><i>匿名</i></td></tr><tr><td class=\"rowfollow nowrap\"><a href=\"?cat=401\"><img class=\"c_movie\" alt=\"分类\" /></a></td><td class=\"rowfollow\" width=\"100%\" align=\"left\"><table class=\"torrentname\" width=\"100%\"><tr><td class=\"embedded\"><a href=\"javascript:void(0)\"><img src=\"pic/cattrans.gif\" /></a></td><td class=\"embedded\"><a href=\"details.php?id=12&amp;hit=1\"><b>Show.S01E02.2160p</b></a><img class=\"pro_free\" src=\"pic/trans.gif\" alt=\"Free\" onmouseover=\"domTT_activate(this, event, 'content', '<b>免费</b>剩余：<span title=&quot;2026-12-25 10:00:00&quot;>3天</span>')\" /><br />副标题</td><td width=\"80\" class=\"embedded\" align=\"right\"><a href=\"download.php?id=12\"><img class=\"download\" src=\"pic/trans.gif\" alt=\"download\" /></a><div class=\"imdb_100\"><a href=\"https://www.imdb.com/title/tt7654321/\">IMDb</a></div></td></tr></table></td><td class=\"rowfollow\"><a href=\"comment.php?id=1\">0</a></td><td class=\"rowfollow nowrap\"><span title=\"2026-12-01 08:09:10\">20天</span></td><td class=\"rowfollow\">1.5 GB</td><td class=\"rowfollow\" align=\"center\">12</td><td class=\"rowfollow\">3</td><td class=\"rowfollow\">45</td><td class=\"rowfollow\"><i>匿名</i></td></tr></table></body></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>种子 - 合成站点</title></head><body><table class=\"torrents\" cellspacing=\"0\" cellpadding=\"5\" width=\"100%\"><tr><td class=\"colhead\">类型</td><td class=\"colhead\">标题</td></tr><tr><td class=\"rowfollow nowrap\"><a href=\"?cat=401\"><img class=\"c_movie\" alt=\"分类\" /></a></td><td class=\"rowfollow\" width=\"100%\" align=\"left\"><table class=\"torrentname\" width=\"100%\"><tr><td class=\"embedded\"><a href=\"javascript:void(0)\"><img src=\"pic/cattrans.gif\" /></a></td><td class=\"embedded\"><a href=\"details.php?id=11&amp;hit=1\"><b>Movie.One.2026.1080p</b></a><img class=\"pro_free\" src=\"pic/trans.gif\" alt=\"Free\" onmouseover=\"domTT_activate(this, event, 'content', '<b>免费</b>剩余：<span title=&quot;2026-12-25 10:00:00&quot;>3天</span>')\" /><br />副标题</td><td width=\"80\" class=\"embedded\" align=\"right\"><a href=\"download.php?id=11\"><img class=\"download\" src=\"pic/trans.gif\" alt=\"download\" /></a><div class=\"imdb_100\"><a href=\"https://www.imdb.com/title/tt7654321/\">IMDb</a></div></td></tr></table></td><td class=\"rowfollow\"><a href=\"comment.php?id=1\">0</a></td><td class=\"rowfollow nowrap\"><span title=\"2026-12-01 08:09:10\">20天</span></td><td class=\"rowfollow\">1.5 GB</td><td class=\"rowfollow\" align=\"center\">12</td><td class=\"rowfollow\">3</td><td class=\"rowfollow\">45</td><td class=\"rowfollow\"><i>匿名</i></td></tr><tr><td class=\"rowfollow nowrap\"><a href=\"?cat=401\"><img class=\"c_movie\" alt=\"分类\" /></a></td><td class=\"rowfollow\" width=\"100%\" align=\"left\"><table class=\"torrentname\" width=\"100%\"><tr><td class=\"embedded\"><a href=\"javascript:void(0)\"><img src=\"pic/cattrans.gif\" /></a></td><td class=\"embedded\"><a href=\"details.php?id=12&amp;hit=1\"><b>Show.S01E02.2160p</b></a><img class=\"pro_free\" src=\"pic/trans.gif\" alt=\"Free\" onmouseover=\"domTT_activate(this, event, 'content', '<b>免费</b>剩余：<span title=&quot;2026-12-25 10:00:00&quot;>3天</span>')\" /><br />副标题</td><td width=\"80\" class=\"embedded\" align=\"right\"><a href=\"download.php?id=12\"><img class=\"download\" src=\"pic/trans.gif\" alt=\"download\" /></a><div class=\"imdb_100\"><a href=\"https://www.imdb.com/title/tt7654321/\">IMDb</a></div></td></tr></table></td><td class=\"rowfollow\"><a href=\"comment.php?id=1\">0</a></td><td class=\"rowfollow nowrap\"><span title=\"2026-12-01 08:09:10\">20天</span></td><td class=\"rowfollow\">1.5 GB</td><td class=\"rowfollow\" align=\"center\">12</td><td class=\"rowfollow\">3</td><td class=\"rowfollow\">45</td><td class=\"rowfollow\"><i>匿名</i></td></tr></table></body></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>种子 - 合成站点</title></head><body><table class=\"torrents\" cellspacing=\"0\" cellpadding=\"5\" width=\"100%\"><tr><td class=\"colhead\">类型</td><td class=\"colhead\">标题</td></tr><tr><td class=\"rowfollow nowrap\"><a href=\"?cat=401\"><img class=\"c_movie\" alt=\"分类\" /></a></td><td class=\"rowfollow\" width=\"100%\" align=\"left\"><table class=\"torrentname\" width=\"100%\"><tr><td class=\"embedded\"><a href=\"javascript:void(0)\"><img src=\"pic/cattrans.gif\" /></a></td><td class=\"embedded\"><a href=\"details.php?id=11&amp;hit=1\"><b>Movie.One.2026.1080p</b></a><img class=\"pro_free\" src=\"pic/trans.gif\" alt=\"Free\" onmouseover=\"domTT_activate(this, event, 'content', '<b>免费</b>剩余：<span title=&quot;2026-12-25 10:00:00&quot;>3天</span>')\" /><br />副标题</td><td width=\"80\" class=\"embedded\" align=\"right\"><a href=\"download.php?id=11\"><img class=\"download\" src=\"pic/trans.gif\" alt=\"download\" /></a><div class=\"imdb_100\"><a href=\"https://www.imdb.com/title/tt7654321/\">IMDb</a></div></td></tr></table></td><td class=\"rowfollow\"><a href=\"comment.php?id=1\">0</a></td><td class=\"rowfollow nowrap\"><span title=\"2026-12-01 08:09:10\">20天</span></td><td class=\"rowfollow\">1.5 GB</td><td class=\"rowfollow\" align=\"center\">12</td><td class=\"rowfollow\">3</td><td class=\"rowfollow\">45</td><td class=\"rowfollow\"><i>匿名</i></td></tr><tr><td class=\"rowfollow nowrap\"><a href=\"?cat=401\"><img class=\"c_movie\" alt=\"分类\" /></a></td><td class=\"rowfollow\" width=\"100%\" align=\"left\"><table class=\"torrentname\" width=\"100%\"><tr><td class=\"embedded\"><a href=\"javascript:void(0)\"><img src=\"pic/cattrans.gif\" /></a></td><td class=\"embedded\"><a href=\"details.php?id=12&amp;hit=1\"><b>Show.S01E02.2160p</b></a><img class=\"pro_free\" src=\"pic/trans.gif\" alt=\"Free\" onmouseover=\"domTT_activate(this, event, 'content', '<b>免费</b>剩余：<span title=&quot;2026-12-25 10:00:00&quot;>3天</span>')\" /><br />副标题</td><td width=\"80\" class=\"embedded\" align=\"right\"><a href=\"download.php?id=12\"><img class=\"download\" src=\"pic/trans.gif\" alt=\"download\" /></a><div class=\"imdb_100\"><a href=\"https://www.imdb.com/title/tt7654321/\">IMDb</a></div></td></tr></table></td><td class=\"rowfollow\"><a href=\"comment.php?id=1\">0</a></td><td class=\"rowfollow nowrap\"><span title=\"2026-12-01 08:09:10\">20天</span></td><td class=\"rowfollow\">1.5 GB</td><td class=\"rowfollow\" align=\"center\">12</td><td class=\"rowfollow\">3</td><td class=\"rowfollow\">45</td><td class=\"rowfollow\"><i>匿名</i></td></tr></table></body></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>种子 - 合成站点</title></head><body><table class=\"torrents\" cellspacing=\"0\" cellpadding=\"5\" width=\"100%\"><tr><td class=\"colhead\">类型</td><td class=\"colhead\">标题</td></tr><tr><td class=\"rowfollow nowrap\"><a href=\"?cat=401\"><img class=\"c_movie\" alt=\"分类\" /></a></td><td class=\"rowfollow\" width=\"100%\" align=\"left\"><table class=\"torrentname\" width=\"100%\"><tr><td class=\"embedded\"><a href=\"javascript:void(0)\"><img src=\"pic/cattrans.gif\" /></a></td><td class=\"embedded\"><a href=\"details.php?id=11&amp;hit=1\"><b>Movie.One.2026.1080p</b></a><img class=\"pro_free\" src=\"pic/trans.gif\" alt=\"Free\" onmouseover=\"domTT_activate(this, event, 'content', '<b>免费</b>剩余：<span title=&quot;2026-12-25 10:00:00&quot;>3天</span>')\" /><br />副标题</td><td width=\"80\" class=\"embedded\" align=\"right\"><a href=\"download.php?id=11\"><img class=\"download\" src=\"pic/trans.gif\" alt=\"download\" /></a><div class=\"imdb_100\"><a href=\"https://www.imdb.com/title/tt7654321/\">IMDb</a></div></td></tr></table></td><td class=\"rowfollow\"><a href=\"comment.php?id=1\">0</a></td><td class=\"rowfollow nowrap\"><span title=\"2026-12-01 08:09:10\">20天</span></td><td class=\"rowfollow\">1.5 GB</td><td class=\"rowfollow\" align=\"center\">12</td><td class=\"rowfollow\">3</td><td class=\"rowfollow\">45</td><td class=\"rowfollow\"><i>匿名</i></td></tr><tr><td class=\"rowfollow nowrap\"><a href=\"?cat=401\"><img class=\"c_movie\" alt=\"分类\" /></a></td><td class=\"rowfollow\" width=\"100%\" align=\"left\"><table class=\"torrentname\" width=\"100%\"><tr><td class=\"embedded\"><a href=\"javascript:void(0)\"><img src=\"pic/cattrans.gif\" /></a></td><td class=\"embedded\"><a href=\"details.php?id=12&amp;hit=1\"><b>Show.S01E02.2160p</b></a><img class=\"pro_free\" src=\"pic/trans.gif\" alt=\"Free\" onmouseover=\"domTT_activate(this, event, 'content', '<b>免费</b>剩余：<span title=&quot;2026-12-25 10:00:00&quot;>3天</span>')\" /><br />副标题</td><td width=\"80\" class=\"embedded\" align=\"right\"><a href=\"download.php?id=12\"><img class=\"download\" src=\"pic/trans.gif\" alt=\"download\" /></a><div class=\"imdb_100\"><a href=\"https://www.imdb.com/title/tt7654321/\">IMDb</a></div></td></tr></table></td><td class=\"rowfollow\"><a href=\"comment.php?id=1\">0</a></td><td class=\"rowfollow nowrap\"><span title=\"2026-12-01 08:09:10\">20天</span></td><td class=\"rowfollow\">1.5 GB</td><td class=\"rowfollow\" align=\"center\">12</td><td class=\"rowfollow\">3</td><td class=\"rowfollow\">45</td><td class=\"rowfollow\"><i>匿名</i></td></tr></table></body></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>种子 - 合成站点</title></head><body><table class=\"torrents\" cellspacing=\"0\" cellpadding=\"5\" width=\"100%\"><tr><td class=\"colhead\">类型</td><td class=\"colhead\">标题</td></tr><tr><td class=\"rowfollow nowrap\"><a href=\"?cat=401\"><img class=\"c_movie\" alt=\"分类\" /></a></td><td class=\"rowfollow\" width=\"100%\" align=\"left\"><table class=\"torrentname\" width=\"100%\"><tr><td class=\"embedded\"><a href=\"javascript:void(0)\"><img src=\"pic/cattrans.gif\" /></a></td><td class=\"embedded\"><a href=\"details.php?id=11&amp;hit=1\"><b>Movie.One.2026.1080p</b></a><img class=\"pro_free\" src=\"pic/trans.gif\" alt=\"Free\" onmouseover=\"domTT_activate(this, event, 'content', '<b>免费</b>剩余：<span title=&quot;2026-12-25 10:00:00&quot;>3天</span>')\" /><br />副标题</td><td width=\"80\" class=\"embedded\" align=\"right\"><a href=\"download.php?id=11\"><img class=\"download\" src=\"pic/trans.gif\" alt=\"download\" /></a><div class=\"imdb_100\"><a href=\"https://www.imdb.com/title/tt7654321/\">IMDb</a></div></td></tr></table></td><td class=\"rowfollow\"><a href=\"comment.php?id=1\">0</a></td><td class=\"rowfollow nowrap\"><span title=\"2026-12-01 08:09:10\">20天</span></td><td class=\"rowfollow\">1.5 GB</td><td class=\"rowfollow\" align=\"center\">12</td><td class=\"rowfollow\">3</td><td class=\"rowfollow\">45</td><td class=\"rowfollow\"><i>匿名</i></td></tr><tr><td class=\"rowfollow nowrap\"><a href=\"?cat=401\"><img class=\"c_movie\" alt=\"分类\" /></a></td><td class=\"rowfollow\" width=\"100%\" align=\"left\"><table class=\"torrentname\" width=\"100%\"><tr><td class=\"embedded\"><a href=\"javascript:void(0)\"><img src=\"pic/cattrans.gif\" /></a></td><td class=\"embedded\"><a href=\"details.php?id=12&amp;hit=1\"><b>Show.S01E02.2160p</b></a><img class=\"pro_free\" src=\"pic/trans.gif\" alt=\"Free\" onmouseover=\"domTT_activate(this, event, 'content', '<b>免费</b>剩余：<span title=&quot;2026-12-25 10:00:00&quot;>3天</span>')\" /><br />副标题</td><td width=\"80\" class=\"embedded\" align=\"right\"><a href=\"download.php?id=12\"><img class=\"download\" src=\"pic/trans.gif\" alt=\"download\" /></a><div class=\"imdb_100\"><a href=\"https://www.imdb.com/title/tt7654321/\">IMDb</a></div></td></tr></table></td><td class=\"rowfollow\"><a href=\"comment.php?id=1\">0</a></td><td class=\"rowfollow nowrap\"><span title=\"2026-12-01 08:09:10\">20天</span></td><td class=\"rowfollow\">1.5 GB</td><td class=\"rowfollow\" align=\"center\">12</td><td class=\"rowfollow\">3</td><td class=\"rowfollow\">45</td><td class=\"rowfollow\"><i>匿名</i></td></tr></table></body></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>种子 - 合成站点</title></head><body><table class=\"torrents\" cellspacing=\"0\" cellpadding=\"5\" width=\"100%\"><tr><td class=\"colhead\">类型</td><td class=\"colhead\">标题</td></tr><tr><td class=\"rowfollow nowrap\"><a href=\"?cat=401\"><img class=\"c_movie\" alt=\"分类\" /></a></td><td class=\"rowfollow\" width=\"100%\" align=\"left\"><table class=\"torrentname\" width=\"100%\"><tr><td class=\"embedded\"><a href=\"javascript:void(0)\"><img src=\"pic/cattrans.gif\" /></a></td><td class=\"embedded\"><a href=\"details.php?id=11&amp;hit=1\"><b>Movie.One.2026.1080p</b></a><img class=\"pro_free\" src=\"pic/trans.gif\" alt=\"Free\" onmouseover=\"domTT_activate(this, event, 'content', '<b>免费</b>剩余：<span title=&quot;2026-12-25 10:00:00&quot;>3天</span>')\" /><br />副标题</td><td width=\"80\" class=\"embedded\" align=\"right\"><a href=\"download.php?id=11\"><img class=\"download\" src=\"pic/trans.gif\" alt=\"download\" /></a><div class=\"imdb_100\"><a href=\"https://www.imdb.com/title/tt7654321/\">IMDb</a></div></td></tr></table></td><td class=\"rowfollow\"><a href=\"comment.php?id=1\">0</a></td><td class=\"rowfollow nowrap\"><span title=\"2026-12-01 08:09:10\">20天</span></td><td class=\"rowfollow\">1.5 GB</td><td class=\"rowfollow\" align=\"center\">12</td><td class=\"rowfollow\">3</td><td class=\"rowfollow\">45</td><td class=\"rowfollow\"><i>匿名</i></td></tr><tr><td class=\"rowfollow nowrap\"><a href=\"?cat=401\"><img class=\"c_movie\" alt=\"分类\" /></a></td><td class=\"rowfollow\" width=\"100%\" align=\"left\"><table class=\"torrentname\" width=\"100%\"><tr><td class=\"embedded\"><a href=\"javascript:void(0)\"><img src=\"pic/cattrans.gif\" /></a></td><td class=\"embedded\"><a href=\"details.php?id=12&amp;hit=1\"><b>Show.S01E02.2160p</b></a><img class=\"pro_free\" src=\"pic/trans.gif\" alt=\"Free\" onmouseover=\"domTT_activate(this, event, 'content', '<b>免费</b>剩余：<span title=&quot;2026-12-25 10:00:00&quot;>3天</span>')\" /><br />副标题</td><td width=\"80\" class=\"embedded\" align=\"right\"><a href=\"download.php?id=12\"><img class=\"download\" src=\"pic/trans.gif\" alt=\"download\" /></a><div class=\"imdb_100\"><a href=\"https://www.imdb.com/title/tt7654321/\">IMDb</a></div></td></tr></table></td><td class=\"rowfollow\"><a href=\"comment.php?id=1\">0</a></td><td class=\"rowfollow nowrap\"><span title=\"2026-12-01 08:09:10\">20天</span></td><td class=\"rowfollow\">1.5 GB</td><td class=\"rowfollow\" align=\"center\">12</td><td class=\"rowfollow\">3</td><td class=\"rowfollow\">45</td><td class=\"rowfollow\"><i>匿名</i></td></tr></table></body></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>种子 - 合成站点</title></head><body><table class=\"torrents\" cellspacing=\"0\" cellpadding=\"5\" width=\"100%\"><tr><td class=\"colhead\">类型</td><td class=\"colhead\">标题</td></tr><tr><td class=\"rowfollow nowrap\"><a href=\"?cat=401\"><img class=\"c_movie\" alt=\"分类\" /></a></td><td class=\"rowfollow\" width=\"100%\" align=\"left\"><table class=\"torrentname\" width=\"100%\"><tr><td class=\"embedded\"><a href=\"javascript:void(0)\"><img src=\"pic/cattrans.gif\" /></a></td><td class=\"embedded\"><a href=\"details.php?id=11&amp;hit=1\"><b>Movie.One.2026.1080p</b></a><img class=\"pro_free\" src=\"pic/trans.gif\" alt=\"Free\" onmouseover=\"domTT_activate(this, event, 'content', '<b>免费</b>剩余：<span title=&quot;2026-12-25 10:00:00&quot;>3天</span>')\" /><br />副标题</td><td width=\"80\" class=\"embedded\" align=\"right\"><a href=\"download.php?id=11\"><img class=\"download\" src=\"pic/trans.gif\" alt=\"download\" /></a><div class=\"imdb_100\"><a href=\"https://www.imdb.com/title/tt7654321/\">IMDb</a></div></td></tr></table></td><td class=\"rowfollow\"><a href=\"comment.php?id=1\">0</a></td><td class=\"rowfollow nowrap\"><span title=\"2026-12-01 08:09:10\">20天</span></td><td class=\"rowfollow\">1.5 GB</td><td class=\"rowfollow\" align=\"center\">12</td><td class=\"rowfollow\">3</td><td class=\"rowfollow\">45</td><td class=\"rowfollow\"><i>匿名</i></td></tr><tr><td class=\"rowfollow nowrap\"><a href=\"?cat=401\"><img class=\"c_movie\" alt=\"分类\" /></a></td><td class=\"rowfollow\" width=\"100%\" align=\"left\"><table class=\"torrentname\" width=\"100%\"><tr><td class=\"embedded\"><a href=\"javascript:void(0)\"><img src=\"pic/cattrans.gif\" /></a></td><td class=\"embedded\"><a href=\"details.php?id=12&amp;hit=1\"><b>Show.S01E02.2160p</b></a><img class=\"pro_free\" src=\"pic/trans.gif\" alt=\"Free\" onmouseover=\"domTT_activate(this, event, 'content', '<b>免费</b>剩余：<span title=&quot;2026-12-25 10:00:00&quot;>3天</span>')\" /><br />副标题</td><td width=\"80\" class=\"embedded\" align=\"right\"><a href=\"download.php?id=12\"><img class=\"download\" src=\"pic/trans.gif\" alt=\"download\" /></a><div class=\"imdb_100\"><a href=\"https://www.imdb.com/title/tt7654321/\">IMDb</a></div></td></tr></table></td><td class=\"rowfollow\"><a href=\"comment.php?id=1\">0</a></td><td class=\"rowfollow nowrap\"><span title=\"2026-12-01 08:09:10\">20天</span></td><td class=\"rowfollow\">1.5 GB</td><td class=\"rowfollow\" align=\"center\">12</td><td class=\"rowfollow\">3</td><td class=\"rowfollow\">45</td><td class=\"rowfollow\"><i>匿名</i></td></tr></table></body></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>种子 - 合成站点</title></head><body><table class=\"torrents\" cellspacing=\"0\" cellpadding=\"5\" width=\"100%\"><tr><td class=\"colhead\">类型</td><td class=\"colhead\">标题</td></tr><tr><td class=\"rowfollow nowrap\"><a href=\"?cat=401\"><img class=\"c_movie\" alt=\"分类\" /></a></td><td class=\"rowfollow\" width=\"100%\" align=\"left\"><table class=\"torrentname\" width=\"100%\"><tr><td class=\"embedded\"><a href=\"javascript:void(0)\"><img src=\"pic/cattrans.gif\" /></a></td><td class=\"embedded\"><a href=\"details.php?id=11&amp;hit=1\"><b>Movie.One.2026.1080p</b></a><img class=\"pro_free\" src=\"pic/trans.gif\" alt=\"Free\" onmouseover=\"domTT_activate(this, event, 'content', '<b>免费</b>剩余：<span title=&quot;2026-12-25 10:00:00&quot;>3天</span>')\" /><br />副标题</td><td width=\"80\" class=\"embedded\" align=\"right\"><a href=\"download.php?id=11\"><img class=\"download\" src=\"pic/trans.gif\" alt=\"download\" /></a><div class=\"imdb_100\"><a href=\"https://www.imdb.com/title/tt7654321/\">IMDb</a></div></td></tr></table></td><td class=\"rowfollow\"><a href=\"comment.php?id=1\">0</a></td><td class=\"rowfollow nowrap\"><span title=\"2026-12-01 08:09:10\">20天</span></td><td class=\"rowfollow\">1.5 GB</td><td class=\"rowfollow\" align=\"center\">12</td><td class=\"rowfollow\">3</td><td class=\"rowfollow\">45</td><td class=\"rowfollow\"><i>匿名</i></td></tr><tr><td class=\"rowfollow nowrap\"><a href=\"?cat=401\"><img class=\"c_movie\" alt=\"分类\" /></a></td><td class=\"rowfollow\" width=\"100%\" align=\"left\"><table class=\"torrentname\" width=\"100%\"><tr><td class=\"embedded\"><a href=\"javascript:void(0)\"><img src=\"pic/cattrans.gif\" /></a></td><td class=\"embedded\"><a href=\"details.php?id=12&amp;hit=1\"><b>Show.S01E02.2160p</b></a><img class=\"pro_free\" src=\"pic/trans.gif\" alt=\"Free\" onmouseover=\"domTT_activate(this, event, 'content', '<b>免费</b>剩余：<span title=&quot;2026-12-25 10:00:00&quot;>3天</span>')\" /><br />副标题</td><td width=\"80\" class=\"embedded\" align=\"right\"><a href=\"download.php?id=12\"><img class=\"download\" src=\"pic/trans.gif\" alt=\"download\" /></a><div class=\"imdb_100\"><a href=\"https://www.imdb.com/title/tt7654321/\">IMDb</a></div></td></tr></table></td><td class=\"rowfollow\"><a href=\"comment.php?id=1\">0</a></td><td class=\"rowfollow nowrap\"><span title=\"2026-12-01 08:09:10\">20天</span></td><td class=\"rowfollow\">1.5 GB</td><td class=\"rowfollow\" align=\"center\">12</td><td class=\"rowfollow\">3</td><td class=\"rowfollow\">45</td><td class=\"rowfollow\"><i>匿名</i></td></tr></table></body></html>"
+    }
+   ],
+   "exchanges": [
+    {
+     "request": {
+      "path": "/site/resource/1",
+      "user": "admin"
+     },
+     "http": [
+      {
+       "method": "GET",
+       "url": "https://pt.example.org/torrents.php",
+       "params": [],
+       "headers": {
+        "user-agent": "UA/1"
+       },
+       "cookies": {
+        "uid": "1",
+        "pass": "x"
+       },
+       "proxy": null,
+       "timeout": 15,
+       "body": null,
+       "redirects": true
+      }
+     ],
+     "response": {
+      "status": 200,
+      "headers": {
+       "x-result-count": "2",
+       "x-page": "0"
+      },
+      "json": {
+       "success": true,
+       "message": "",
+       "data": [
+        {
+         "site": 1,
+         "site_name": "合成站",
+         "site_cookie": "uid=1; pass=x",
+         "site_ua": "UA/1",
+         "site_proxy": false,
+         "site_order": 2,
+         "site_downloader": "qb",
+         "title": "Movie.One.2026.1080p",
+         "description": null,
+         "media_source": "imdb",
+         "media_id": "tt7654321",
+         "enclosure": "https://pt.example.org/download.php?id=11",
+         "page_url": "https://pt.example.org/details.php?id=11&hit=1",
+         "size": 1610612736.0,
+         "seeders": 12,
+         "peers": 3,
+         "grabs": 45,
+         "pubdate": "2026-12-01 08:09:10",
+         "date_elapsed": "20天",
+         "freedate": null,
+         "uploadvolumefactor": 1.0,
+         "downloadvolumefactor": 0.0,
+         "hit_and_run": false,
+         "labels": [],
+         "pri_order": 0,
+         "category": "电影",
+         "volume_factor": "免费",
+         "freedate_diff": ""
+        },
+        {
+         "site": 1,
+         "site_name": "合成站",
+         "site_cookie": "uid=1; pass=x",
+         "site_ua": "UA/1",
+         "site_proxy": false,
+         "site_order": 2,
+         "site_downloader": "qb",
+         "title": "Show.S01E02.2160p",
+         "description": null,
+         "media_source": "imdb",
+         "media_id": "tt7654321",
+         "enclosure": "https://pt.example.org/download.php?id=12",
+         "page_url": "https://pt.example.org/details.php?id=12&hit=1",
+         "size": 1610612736.0,
+         "seeders": 12,
+         "peers": 3,
+         "grabs": 45,
+         "pubdate": "2026-12-01 08:09:10",
+         "date_elapsed": "20天",
+         "freedate": null,
+         "uploadvolumefactor": 1.0,
+         "downloadvolumefactor": 0.0,
+         "hit_and_run": false,
+         "labels": [],
+         "pri_order": 0,
+         "category": "电影",
+         "volume_factor": "免费",
+         "freedate_diff": ""
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "path": "/site/resource/1",
+      "user": "admin",
+      "query": {
+       "keyword": "Movie: One",
+       "mtype": "movie",
+       "cat": "401",
+       "page": "2"
+      }
+     },
+     "http": [
+      {
+       "method": "GET",
+       "url": "https://pt.example.org/torrents.php?search_mode=0&search_area=0&page=2&notnewword=1&search=Movie+One&cat401=1",
+       "params": [],
+       "headers": {
+        "user-agent": "UA/1"
+       },
+       "cookies": {
+        "uid": "1",
+        "pass": "x"
+       },
+       "proxy": null,
+       "timeout": 15,
+       "body": null,
+       "redirects": true
+      }
+     ],
+     "response": {
+      "status": 200,
+      "headers": {
+       "x-result-count": "2",
+       "x-page": "2"
+      },
+      "json": {
+       "success": true,
+       "message": "",
+       "data": [
+        {
+         "site": 1,
+         "site_name": "合成站",
+         "site_cookie": "uid=1; pass=x",
+         "site_ua": "UA/1",
+         "site_proxy": false,
+         "site_order": 2,
+         "site_downloader": "qb",
+         "title": "Movie.One.2026.1080p",
+         "description": null,
+         "media_source": "imdb",
+         "media_id": "tt7654321",
+         "enclosure": "https://pt.example.org/download.php?id=11",
+         "page_url": "https://pt.example.org/details.php?id=11&hit=1",
+         "size": 1610612736.0,
+         "seeders": 12,
+         "peers": 3,
+         "grabs": 45,
+         "pubdate": "2026-12-01 08:09:10",
+         "date_elapsed": "20天",
+         "freedate": null,
+         "uploadvolumefactor": 1.0,
+         "downloadvolumefactor": 0.0,
+         "hit_and_run": false,
+         "labels": [],
+         "pri_order": 0,
+         "category": "电影",
+         "volume_factor": "免费",
+         "freedate_diff": ""
+        },
+        {
+         "site": 1,
+         "site_name": "合成站",
+         "site_cookie": "uid=1; pass=x",
+         "site_ua": "UA/1",
+         "site_proxy": false,
+         "site_order": 2,
+         "site_downloader": "qb",
+         "title": "Show.S01E02.2160p",
+         "description": null,
+         "media_source": "imdb",
+         "media_id": "tt7654321",
+         "enclosure": "https://pt.example.org/download.php?id=12",
+         "page_url": "https://pt.example.org/details.php?id=12&hit=1",
+         "size": 1610612736.0,
+         "seeders": 12,
+         "peers": 3,
+         "grabs": 45,
+         "pubdate": "2026-12-01 08:09:10",
+         "date_elapsed": "20天",
+         "freedate": null,
+         "uploadvolumefactor": 1.0,
+         "downloadvolumefactor": 0.0,
+         "hit_and_run": false,
+         "labels": [],
+         "pri_order": 0,
+         "category": "电影",
+         "volume_factor": "免费",
+         "freedate_diff": ""
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "path": "/site/resource/1",
+      "user": "admin",
+      "query": {
+       "mtype": "电视剧",
+       "keyword": ""
+      }
+     },
+     "http": [
+      {
+       "method": "GET",
+       "url": "https://pt.example.org/torrents.php",
+       "params": [],
+       "headers": {
+        "user-agent": "UA/1"
+       },
+       "cookies": {
+        "uid": "1",
+        "pass": "x"
+       },
+       "proxy": null,
+       "timeout": 15,
+       "body": null,
+       "redirects": true
+      }
+     ],
+     "response": {
+      "status": 200,
+      "headers": {
+       "x-result-count": "2",
+       "x-page": "0"
+      },
+      "json": {
+       "success": true,
+       "message": "",
+       "data": [
+        {
+         "site": 1,
+         "site_name": "合成站",
+         "site_cookie": "uid=1; pass=x",
+         "site_ua": "UA/1",
+         "site_proxy": false,
+         "site_order": 2,
+         "site_downloader": "qb",
+         "title": "Movie.One.2026.1080p",
+         "description": null,
+         "media_source": "imdb",
+         "media_id": "tt7654321",
+         "enclosure": "https://pt.example.org/download.php?id=11",
+         "page_url": "https://pt.example.org/details.php?id=11&hit=1",
+         "size": 1610612736.0,
+         "seeders": 12,
+         "peers": 3,
+         "grabs": 45,
+         "pubdate": "2026-12-01 08:09:10",
+         "date_elapsed": "20天",
+         "freedate": null,
+         "uploadvolumefactor": 1.0,
+         "downloadvolumefactor": 0.0,
+         "hit_and_run": false,
+         "labels": [],
+         "pri_order": 0,
+         "category": "电影",
+         "volume_factor": "免费",
+         "freedate_diff": ""
+        },
+        {
+         "site": 1,
+         "site_name": "合成站",
+         "site_cookie": "uid=1; pass=x",
+         "site_ua": "UA/1",
+         "site_proxy": false,
+         "site_order": 2,
+         "site_downloader": "qb",
+         "title": "Show.S01E02.2160p",
+         "description": null,
+         "media_source": "imdb",
+         "media_id": "tt7654321",
+         "enclosure": "https://pt.example.org/download.php?id=12",
+         "page_url": "https://pt.example.org/details.php?id=12&hit=1",
+         "size": 1610612736.0,
+         "seeders": 12,
+         "peers": 3,
+         "grabs": 45,
+         "pubdate": "2026-12-01 08:09:10",
+         "date_elapsed": "20天",
+         "freedate": null,
+         "uploadvolumefactor": 1.0,
+         "downloadvolumefactor": 0.0,
+         "hit_and_run": false,
+         "labels": [],
+         "pri_order": 0,
+         "category": "电影",
+         "volume_factor": "免费",
+         "freedate_diff": ""
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "path": "/site/resource/1",
+      "user": "admin",
+      "query": {
+       "page": "x"
+      }
+     },
+     "http": [],
+     "response": {
+      "status": 422,
+      "headers": {},
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "query",
+          "page"
+         ],
+         "message": "Input should be a valid integer, unable to parse string as an integer",
+         "error_type": "int_parsing"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "path": "/site/resource/99",
+      "user": "admin"
+     },
+     "http": [],
+     "response": {
+      "status": 404,
+      "headers": {},
+      "json": {
+       "success": false,
+       "message": "站点 99 不存在",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "path": "/site/resource/4",
+      "user": "admin"
+     },
+     "http": [],
+     "response": {
+      "status": 400,
+      "headers": {},
+      "json": {
+       "success": false,
+       "message": "站点域名未配置",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "path": "/site/resource/1",
+      "user": "admin",
+      "query": {
+       "page": "-1"
+      }
+     },
+     "http": [
+      {
+       "method": "GET",
+       "url": "https://pt.example.org/torrents.php?page=-1",
+       "params": [],
+       "headers": {
+        "user-agent": "UA/1"
+       },
+       "cookies": {
+        "uid": "1",
+        "pass": "x"
+       },
+       "proxy": null,
+       "timeout": 15,
+       "body": null,
+       "redirects": true
+      }
+     ],
+     "response": {
+      "status": 200,
+      "headers": {
+       "x-result-count": "2",
+       "x-page": "-1"
+      },
+      "json": {
+       "success": true,
+       "message": "",
+       "data": [
+        {
+         "site": 1,
+         "site_name": "合成站",
+         "site_cookie": "uid=1; pass=x",
+         "site_ua": "UA/1",
+         "site_proxy": false,
+         "site_order": 2,
+         "site_downloader": "qb",
+         "title": "Movie.One.2026.1080p",
+         "description": null,
+         "media_source": "imdb",
+         "media_id": "tt7654321",
+         "enclosure": "https://pt.example.org/download.php?id=11",
+         "page_url": "https://pt.example.org/details.php?id=11&hit=1",
+         "size": 1610612736.0,
+         "seeders": 12,
+         "peers": 3,
+         "grabs": 45,
+         "pubdate": "2026-12-01 08:09:10",
+         "date_elapsed": "20天",
+         "freedate": null,
+         "uploadvolumefactor": 1.0,
+         "downloadvolumefactor": 0.0,
+         "hit_and_run": false,
+         "labels": [],
+         "pri_order": 0,
+         "category": "电影",
+         "volume_factor": "免费",
+         "freedate_diff": ""
+        },
+        {
+         "site": 1,
+         "site_name": "合成站",
+         "site_cookie": "uid=1; pass=x",
+         "site_ua": "UA/1",
+         "site_proxy": false,
+         "site_order": 2,
+         "site_downloader": "qb",
+         "title": "Show.S01E02.2160p",
+         "description": null,
+         "media_source": "imdb",
+         "media_id": "tt7654321",
+         "enclosure": "https://pt.example.org/download.php?id=12",
+         "page_url": "https://pt.example.org/details.php?id=12&hit=1",
+         "size": 1610612736.0,
+         "seeders": 12,
+         "peers": 3,
+         "grabs": 45,
+         "pubdate": "2026-12-01 08:09:10",
+         "date_elapsed": "20天",
+         "freedate": null,
+         "uploadvolumefactor": 1.0,
+         "downloadvolumefactor": 0.0,
+         "hit_and_run": false,
+         "labels": [],
+         "pri_order": 0,
+         "category": "电影",
+         "volume_factor": "免费",
+         "freedate_diff": ""
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "path": "/site/resource/1",
+      "user": "admin",
+      "query": {
+       "mtype": "bad"
+      }
+     },
+     "http": [],
+     "response": {
+      "status": 500,
+      "headers": {},
+      "json": {
+       "success": false,
+       "message": "未知错误",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "path": "/site/resource/1",
+      "user": "admin"
+     },
+     "http": [
+      {
+       "method": "GET",
+       "url": "https://pt.example.org/torrents.php",
+       "params": [],
+       "headers": {
+        "user-agent": "UA/1"
+       },
+       "cookies": {
+        "uid": "1",
+        "pass": "x"
+       },
+       "proxy": null,
+       "timeout": 15,
+       "body": null,
+       "redirects": true
+      }
+     ],
+     "response": {
+      "status": 200,
+      "headers": {
+       "x-result-count": "2",
+       "x-page": "0"
+      },
+      "json": {
+       "success": true,
+       "message": "",
+       "data": [
+        {
+         "site": 1,
+         "site_name": "合成站",
+         "site_cookie": "uid=1; pass=x",
+         "site_ua": "UA/1",
+         "site_proxy": false,
+         "site_order": 2,
+         "site_downloader": "qb",
+         "title": "Movie.One.2026.1080p",
+         "description": null,
+         "media_source": "imdb",
+         "media_id": "tt7654321",
+         "enclosure": "https://pt.example.org/download.php?id=11",
+         "page_url": "https://pt.example.org/details.php?id=11&hit=1",
+         "size": 1610612736.0,
+         "seeders": 12,
+         "peers": 3,
+         "grabs": 45,
+         "pubdate": "2026-12-01 08:09:10",
+         "date_elapsed": "20天",
+         "freedate": null,
+         "uploadvolumefactor": 1.0,
+         "downloadvolumefactor": 0.0,
+         "hit_and_run": false,
+         "labels": [],
+         "pri_order": 0,
+         "category": "电影",
+         "volume_factor": "免费",
+         "freedate_diff": ""
+        },
+        {
+         "site": 1,
+         "site_name": "合成站",
+         "site_cookie": "uid=1; pass=x",
+         "site_ua": "UA/1",
+         "site_proxy": false,
+         "site_order": 2,
+         "site_downloader": "qb",
+         "title": "Show.S01E02.2160p",
+         "description": null,
+         "media_source": "imdb",
+         "media_id": "tt7654321",
+         "enclosure": "https://pt.example.org/download.php?id=12",
+         "page_url": "https://pt.example.org/details.php?id=12&hit=1",
+         "size": 1610612736.0,
+         "seeders": 12,
+         "peers": 3,
+         "grabs": 45,
+         "pubdate": "2026-12-01 08:09:10",
+         "date_elapsed": "20天",
+         "freedate": null,
+         "uploadvolumefactor": 1.0,
+         "downloadvolumefactor": 0.0,
+         "hit_and_run": false,
+         "labels": [],
+         "pri_order": 0,
+         "category": "电影",
+         "volume_factor": "免费",
+         "freedate_diff": ""
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "path": "/site/resource/1",
+      "user": "manager"
+     },
+     "http": [
+      {
+       "method": "GET",
+       "url": "https://pt.example.org/torrents.php",
+       "params": [],
+       "headers": {
+        "user-agent": "UA/1"
+       },
+       "cookies": {
+        "uid": "1",
+        "pass": "x"
+       },
+       "proxy": null,
+       "timeout": 15,
+       "body": null,
+       "redirects": true
+      }
+     ],
+     "response": {
+      "status": 200,
+      "headers": {
+       "x-result-count": "2",
+       "x-page": "0"
+      },
+      "json": {
+       "success": true,
+       "message": "",
+       "data": [
+        {
+         "site": 1,
+         "site_name": "合成站",
+         "site_cookie": "uid=1; pass=x",
+         "site_ua": "UA/1",
+         "site_proxy": false,
+         "site_order": 2,
+         "site_downloader": "qb",
+         "title": "Movie.One.2026.1080p",
+         "description": null,
+         "media_source": "imdb",
+         "media_id": "tt7654321",
+         "enclosure": "https://pt.example.org/download.php?id=11",
+         "page_url": "https://pt.example.org/details.php?id=11&hit=1",
+         "size": 1610612736.0,
+         "seeders": 12,
+         "peers": 3,
+         "grabs": 45,
+         "pubdate": "2026-12-01 08:09:10",
+         "date_elapsed": "20天",
+         "freedate": null,
+         "uploadvolumefactor": 1.0,
+         "downloadvolumefactor": 0.0,
+         "hit_and_run": false,
+         "labels": [],
+         "pri_order": 0,
+         "category": "电影",
+         "volume_factor": "免费",
+         "freedate_diff": ""
+        },
+        {
+         "site": 1,
+         "site_name": "合成站",
+         "site_cookie": "uid=1; pass=x",
+         "site_ua": "UA/1",
+         "site_proxy": false,
+         "site_order": 2,
+         "site_downloader": "qb",
+         "title": "Show.S01E02.2160p",
+         "description": null,
+         "media_source": "imdb",
+         "media_id": "tt7654321",
+         "enclosure": "https://pt.example.org/download.php?id=12",
+         "page_url": "https://pt.example.org/details.php?id=12&hit=1",
+         "size": 1610612736.0,
+         "seeders": 12,
+         "peers": 3,
+         "grabs": 45,
+         "pubdate": "2026-12-01 08:09:10",
+         "date_elapsed": "20天",
+         "freedate": null,
+         "uploadvolumefactor": 1.0,
+         "downloadvolumefactor": 0.0,
+         "hit_and_run": false,
+         "labels": [],
+         "pri_order": 0,
+         "category": "电影",
+         "volume_factor": "免费",
+         "freedate_diff": ""
+        }
+       ]
+      }
+     }
+    },
+    {
+     "request": {
+      "path": "/site/resource/1",
+      "user": "viewer"
+     },
+     "http": [],
+     "response": {
+      "status": 403,
+      "headers": {},
+      "json": {
+       "success": false,
+       "message": "用户权限不足",
+       "data": null
+      }
+     }
+    }
+   ],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 6,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "name": "resource_unsupported",
+   "seed": [
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (1, '站点甲', 'example.org', 'https://pt.example.org/', 2, 'https://pt.example.org/rss', 'uid=1; pass=x', 'UA/1', 'k1', 't1', 0, NULL, 0, 0, '{\"tag\": \"\\u7532\", \"n\": [1, 2]}'::json, 60, 10, 3, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (2, 'U2', 'u2.dmhy.org', 'https://u2.dmhy.org/', 1, NULL, 'c2', NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, false, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (3, '站点丙', 'sample.net', 'https://www.sample.net/', NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 1, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', 'qb')",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (4, '无域名', NULL, 'https://nodomain.example.com/', 5, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (5, '站点戊', 'fifth.org', 'https://fifth.org/', 2, NULL, NULL, NULL, NULL, NULL, 1, NULL, 1, 0, NULL, NULL, NULL, NULL, 30, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (6, '声明站', 'declared.example', 'https://declared.example/', 9, NULL, 'c6', NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "SELECT setval(pg_get_serial_sequence('site', 'id'), (SELECT max(id) FROM site))"
+   ],
+   "indexers": {},
+   "exchanges": [
+    {
+     "request": {
+      "path": "/site/resource/1",
+      "user": "admin"
+     },
+     "http": [],
+     "response": {
+      "status": 200,
+      "headers": {
+       "x-result-count": "0",
+       "x-page": "0"
+      },
+      "json": {
+       "success": true,
+       "message": "",
+       "data": []
+      }
+     }
+    }
+   ],
+   "statistics": []
+  },
+  {
+   "name": "resource_failed",
+   "seed": [
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (1, '站点甲', 'example.org', 'https://pt.example.org/', 2, 'https://pt.example.org/rss', 'uid=1; pass=x', 'UA/1', 'k1', 't1', 0, NULL, 0, 0, '{\"tag\": \"\\u7532\", \"n\": [1, 2]}'::json, 60, 10, 3, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (2, 'U2', 'u2.dmhy.org', 'https://u2.dmhy.org/', 1, NULL, 'c2', NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, false, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (3, '站点丙', 'sample.net', 'https://www.sample.net/', NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 1, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', 'qb')",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (4, '无域名', NULL, 'https://nodomain.example.com/', 5, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (5, '站点戊', 'fifth.org', 'https://fifth.org/', 2, NULL, NULL, NULL, NULL, NULL, 1, NULL, 1, 0, NULL, NULL, NULL, NULL, 30, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (6, '声明站', 'declared.example', 'https://declared.example/', 9, NULL, 'c6', NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "SELECT setval(pg_get_serial_sequence('site', 'id'), (SELECT max(id) FROM site))"
+   ],
+   "replies": [
+    {
+     "fail": true
+    }
+   ],
+   "exchanges": [
+    {
+     "request": {
+      "path": "/site/resource/1",
+      "user": "admin"
+     },
+     "http": [
+      {
+       "method": "GET",
+       "url": "https://pt.example.org/torrents.php",
+       "params": [],
+       "headers": {
+        "user-agent": "UA/1"
+       },
+       "cookies": {
+        "uid": "1",
+        "pass": "x"
+       },
+       "proxy": null,
+       "timeout": 15,
+       "body": null,
+       "redirects": true
+      }
+     ],
+     "response": {
+      "status": 200,
+      "headers": {
+       "x-result-count": "0",
+       "x-page": "0"
+      },
+      "json": {
+       "success": true,
+       "message": "",
+       "data": []
+      }
+     }
+    }
+   ],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  }
+ ],
+ "site_user_agent": "Contract-Site-UA/1.0",
+ "user_agent": "MoviePilot/3.3.0 (Linux 6.18.44-fc-v3140; x86_64)",
+ "proxy": "http://proxy.test:3128"
+}

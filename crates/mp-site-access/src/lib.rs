@@ -1,0 +1,29 @@
+//! 索引器模块与站点访问（工单 #67；Python `app/modules/indexer/__init__.py`、`download.py`、`spider/ttg.py`，
+//! `app/startup/composition/site.py`，`app/chain/site.py` 的连接测试与 `app/chain/download/submission.py` 的换票、
+//! 签名地址刷新）。
+//!
+//! - [`module`]：[`SiteAccess`]，单站搜索与浏览（准入检查、站点限流、请求、失败分类、站点统计、结果补全）、
+//!   单页容量、检查点恢复、专站连接检测。
+//! - [`adapter`]：专站爬虫注册表。这里只登记 `HDWing`（通用页面加促销补全）；API 型爬虫由 #64、#65 登记，
+//!   登记前搜索这些站点明确失败，不会误走通用页面解析。
+//! - [`connection`]：站点连接测试（专站检测优先，其余检查网页与登录状态）；浏览器渲染留端口，由 #70 实现。
+//! - [`protocol`]：下载协议规则（路径种子 ID、资源身份、短时签名、换票响应、站点加密载荷），并实现
+//!   `mp-torrent` 的 `SiteProtocol`、`ResourceIdentity`。
+//! - [`indirect`]、[`refresh`]：`mp-torrent` 的换票端口与签名地址刷新端口。
+//! - [`http`]：站点 HTTP 端口与基于 `mp-http` 的实现；逐跳重定向，跨来源时清除凭据。
+//! - [`page`]：登录状态、挑战页与地址规则。
+
+pub mod adapter;
+pub mod connection;
+pub mod http;
+pub mod indirect;
+pub mod module;
+pub mod page;
+pub mod protocol;
+pub mod refresh;
+mod value;
+
+pub use adapter::{AdapterRegistry, AdapterSearch, SearchArguments, SearchFailure, SiteAdapter};
+pub use connection::{SiteBrowser, UnavailableBrowser};
+pub use http::{HttpError, HttpSite, SiteBody, SiteHttp, SiteRequest, SiteResponse};
+pub use module::{AccessDeps, AccessSettings, SearchOutcome, SearchReport, SiteAccess};

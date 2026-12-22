@@ -270,8 +270,8 @@ fn model_object<'a>(
     }
 }
 
-/// `TorrentInfo` 请求模型：校验并返回 `model_dump()`（字段声明顺序）。
-fn torrent_model(
+/// `TorrentInfo` 模型：校验并返回 `model_dump()`（字段声明顺序）；站点资源接口也用它投影响应。
+pub(crate) fn torrent_model(
     object: &Map<String, Value>,
     issues: &mut Vec<ValidationIssue>,
 ) -> Option<Map<String, Value>> {
