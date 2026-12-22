@@ -8,6 +8,7 @@ pub mod download_submit;
 pub mod history;
 pub mod login;
 pub mod media;
+pub mod mediaserver;
 pub mod mfa;
 pub mod placeholder;
 pub mod rule;
@@ -41,6 +42,7 @@ pub fn all() -> Vec<Route> {
         settings::routes(),
         dashboard::routes(),
         media::routes(),
+        mediaserver::routes(),
         classification::routes(),
         storage::routes(),
         rule::routes(),

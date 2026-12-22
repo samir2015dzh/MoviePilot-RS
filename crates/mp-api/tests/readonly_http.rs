@@ -618,6 +618,8 @@ fn sample_path(spec: &RouteSpec) -> String {
         // 没有接入浏览器仿真：一律回失败说明，不启动浏览器。
         "/site/cookie/{site_id}" => "?username=user&password=pass",
         "/system/runscheduler" | "/system/runscheduler2" => "?jobid=missing-job",
+        "/mediaserver/episodes" => "?itemid=1",
+        "/mediaserver/latest" | "/mediaserver/library" | "/mediaserver/playing" => "?server=emby",
         _ => "",
     };
     path.replace("{username}", "alice")
@@ -721,6 +723,14 @@ async fn responses_match_openapi_and_guards_hold() {
                 anonymous.status
             ));
         }
+        // 没有配置媒体服务器时这四个接口按 Python 回 404/502；响应体由 `mediaserver_http.rs` 的契约回放覆盖。
+        let without_server = match spec.path {
+            "/mediaserver/episodes" => Some(StatusCode::NOT_FOUND),
+            "/mediaserver/latest" | "/mediaserver/library" | "/mediaserver/playing" => {
+                Some(StatusCode::BAD_GATEWAY)
+            }
+            _ => None,
+        };
         // 普通用户。
         let user = h.get(&with_token, Some(&h.alice)).await;
         let expected = match spec.guard {
@@ -728,7 +738,7 @@ async fn responses_match_openapi_and_guards_hold() {
             Guard::ApiToken => StatusCode::UNAUTHORIZED,
             // 下载历史按用户权限限定范围：alice 的权限值不是布尔真值，没有搜索或订阅权限。
             _ if spec.path == "/history/download" => StatusCode::FORBIDDEN,
-            _ => StatusCode::OK,
+            _ => without_server.unwrap_or(StatusCode::OK),
         };
         if user.status != expected {
             problems.push(format!(
@@ -752,6 +762,9 @@ async fn responses_match_openapi_and_guards_hold() {
             && reply.status == StatusCode::NOT_FOUND
             && reply.body["message"] == "人工复核任务不存在"
         {
+            continue;
+        }
+        if without_server == Some(reply.status) {
             continue;
         }
         if reply.status != StatusCode::OK {
