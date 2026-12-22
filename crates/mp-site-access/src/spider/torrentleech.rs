@@ -9,7 +9,7 @@ use serde_json::{Map, Value};
 use super::common::{
     self, ApiContext, failed, field, found, invalid_structure, media_label, torrent,
 };
-use super::fields::items;
+use super::fields::{factor, items};
 use crate::adapter::{AdapterSearch, SearchArguments, SearchFailure, SiteAdapter};
 use crate::http::SiteRequest;
 use crate::module::SiteAccess;
@@ -75,8 +75,8 @@ fn parse_item(
         ("seeders", field(item, "seeders")),
         ("peers", field(item, "leechers")),
         ("grabs", field(item, "completed")),
-        ("downloadvolumefactor", field(item, "download_multiplier")),
-        ("uploadvolumefactor", 1.into()),
+        ("downloadvolumefactor", factor(item, "download_multiplier")),
+        ("uploadvolumefactor", 1.0.into()),
         ("page_url", format!("{domain}torrent/{id}").into()),
         ("imdbid", field(item, "imdbID")),
     ]);

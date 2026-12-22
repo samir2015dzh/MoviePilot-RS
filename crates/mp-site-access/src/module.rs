@@ -572,7 +572,12 @@ impl SiteAccess {
             Ok(search) => (search, None),
             Err(error) => {
                 tracing::error!("{name} 搜索出错：{error}");
-                (AdapterSearch::default(), Some(error))
+                let reported = AdapterSearch {
+                    raw_count: error.raw_count,
+                    has_more: error.has_more,
+                    ..AdapterSearch::default()
+                };
+                (reported, Some(error))
             }
         };
         let failed = search.is_error || error.is_some();

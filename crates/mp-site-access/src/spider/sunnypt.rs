@@ -315,7 +315,9 @@ impl SiteAdapter for SunnyPt {
                     .map(|item| parse_item(access, &api, item))
                     .collect::<Result<_, _>>()
                     .map(found),
-                Some(Value::Number(_) | Value::Bool(true)) => Err(invalid_structure()),
+                items @ Some(Value::Number(_) | Value::Bool(_)) if truthy(items) => {
+                    Err(invalid_structure())
+                }
                 _ => Ok(found(Vec::new())),
             }
         })

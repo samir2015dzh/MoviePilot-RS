@@ -1,7 +1,7 @@
 //! 专站爬虫注册表（Python `SPIDER_PARSER_CLASSES` 与各域名、协议绑定表）。
 //!
-//! 每个专站爬虫实现 [`SiteAdapter`]，用资源包声明的解析器名称登记到 [`AdapterRegistry`]。默认登记 `HDWing`；
-//! 其余名称（[`PARSER_NAMES`]）由 #64、#65 实现后登记。未登记时：搜索明确失败，连接测试返回“站点适配器未提供连接
+//! 每个专站爬虫实现 [`SiteAdapter`]，用资源包声明的解析器名称登记到 [`AdapterRegistry`]。默认登记 `HDWing`
+//! 与 [`spider`] 中的 API 型爬虫，覆盖 [`PARSER_NAMES`] 的全部名称。未登记时：搜索明确失败，连接测试返回“站点适配器未提供连接
 //! 检测能力”，换票返回“站点换票响应解析器不可用”。
 
 use std::collections::HashMap;
@@ -120,6 +120,10 @@ pub struct SearchFailure {
     pub rate_limited: bool,
     /// 超时异常
     pub timeout: bool,
+    /// 出错前站点已报告的过滤前条数
+    pub raw_count: Option<usize>,
+    /// 出错前站点已报告的是否仍有下一页
+    pub has_more: Option<bool>,
 }
 
 impl SearchFailure {
@@ -221,7 +225,13 @@ impl Default for AdapterRegistry {
     fn default() -> Self {
         Self::empty()
             .with("HDWing", Arc::new(HdWingAdapter))
+            .with("ColaPT", Arc::new(spider::colapt::ColaPt))
+            .with("FluxTorrent", Arc::new(spider::fluxtorrent::FluxTorrent))
             .with("Haidan", Arc::new(spider::haidan::Haidan))
+            .with("HDArea", Arc::new(spider::hdarea::HdArea))
+            .with("HDDolby", Arc::new(spider::hddolby::HdDolby))
+            .with("Milkie", Arc::new(spider::milkie::Milkie))
+            .with("mTorrent", Arc::new(spider::mtorrent::MTorrent))
             .with("TNodeSpider", Arc::new(spider::tnode::TNode::default()))
             .with("TorrentLeech", Arc::new(spider::torrentleech::TorrentLeech))
             .with("RousiPro", Arc::new(spider::rousi::Rousi))

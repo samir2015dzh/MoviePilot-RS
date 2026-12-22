@@ -162,7 +162,7 @@ def child_cases(payload_: dict[str, Any]) -> dict[str, Any]:
         return torrent and torrent.enclosure
 
     def clear_caches() -> None:
-        """清空爬虫模块里的缓存（``cached`` 装饰的函数与 ``MemoryBackend``）。"""
+        """清空爬虫模块里的缓存（``cached`` 装饰的函数与 ``MemoryBackend`` 的全部区域）。"""
         for name, loaded in list(sys.modules.items()):
             if not name.startswith("app.modules.indexer.spider"):
                 continue
@@ -172,7 +172,7 @@ def child_cases(payload_: dict[str, Any]) -> dict[str, Any]:
                     if callable(clear := getattr(value, "cache_clear", None)):
                         clear()
                     elif type(value).__name__ == "MemoryBackend":
-                        value.clear()
+                        value.clear(region=None)
 
     cases = _load(payload_["case"], CASES)
     scenarios = []

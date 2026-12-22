@@ -4,9 +4,16 @@
 //! 契约为 `contracts/site_api/<名称>.json`，由 `scripts/export_site_api_contract.py` 按
 //! `scripts/site_api_cases/<名称>.py` 的用例从 Python 版导出。
 
+pub mod colapt;
 pub(crate) mod common;
 mod fields;
+pub mod fluxtorrent;
 pub mod haidan;
+pub mod hdarea;
+pub mod hddolby;
+mod keyed;
+pub mod milkie;
+pub mod mtorrent;
 pub mod piggo;
 pub mod rousi;
 pub mod sunnypt;

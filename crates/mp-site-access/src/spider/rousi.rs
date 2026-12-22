@@ -13,7 +13,7 @@ use crate::adapter::{AdapterSearch, SearchArguments, SearchFailure, SiteAdapter}
 use crate::http::SiteRequest;
 use crate::module::SiteAccess;
 use crate::time::{normalize_datetime, now};
-use crate::value::{int_or_zero, py_str, site_name, text_or_empty, truthy};
+use crate::value::{int_or_zero, py_str, site_name, text_or_empty};
 
 const SIZE: i64 = 100;
 const INVALID_KEY: &str = "个人 API Key 已失效或权限不足";

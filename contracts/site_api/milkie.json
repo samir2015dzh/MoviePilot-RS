@@ -1,0 +1,2113 @@
+{
+ "meta": {
+  "generator": "scripts/export_site_api_contract.py",
+  "git": {
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {
+   "pydantic": "2.13.4",
+   "fastapi": "0.141.1",
+   "sqlalchemy": "2.0.52"
+  },
+  "hostname": "contract-host",
+  "items": 23
+ },
+ "scenarios": [
+  {
+   "kind": "search",
+   "name": "browse",
+   "site": {
+    "id": 1,
+    "name": "Milkie",
+    "domain": "https://pt.example.org/",
+    "parser": "Milkie",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "k/e y+1"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"torrents\": [{\"id\": \"abc\", \"releaseName\": \"Movie.One.2026\", \"category\": 1, \"createdAt\": \"2026-01-02T03:04:05.123Z\", \"size\": 1024, \"seeders\": 3, \"leechers\": 1, \"downloaded\": 8, \"externals\": {\"imdb\": \"tt1234567\"}}, {\"id\": \"b\", \"releaseName\": \"Movie.One.2026\", \"category\": 2, \"createdAt\": \"2026-01-02 03:04:05\", \"size\": 1024, \"seeders\": 3, \"leechers\": 1, \"downloaded\": 8, \"externals\": null}, {\"id\": \"c\", \"releaseName\": \"Movie.One.2026\", \"category\": 3, \"createdAt\": \"x\", \"size\": 1024, \"seeders\": 3, \"leechers\": 1, \"downloaded\": 8, \"externals\": {\"imdb\": \"tt1234567\"}}, {\"id\": \"d\", \"releaseName\": \"Movie.One.2026\", \"category\": null, \"createdAt\": null, \"size\": null, \"seeders\": 3, \"leechers\": 1, \"downloaded\": 8, \"externals\": {}}, {\"id\": 5, \"releaseName\": \"Movie.One.2026\", \"category\": 1, \"createdAt\": \"2026-01-02T03:04:05+08:00\", \"size\": 1024, \"seeders\": 3, \"leechers\": 1, \"downloaded\": 8, \"externals\": {\"imdb\": \"tt1234567\"}}]}"
+    }
+   ],
+   "calls": [
+    {
+     "mtype": "movie"
+    }
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "Milkie",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026",
+       "description": "abc",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "https://pt.example.org/api/v1/torrents/abc/torrent?key=k%2Fe%20y%2B1",
+       "page_url": "https://pt.example.org/browse/abc",
+       "size": 1024,
+       "seeders": 3,
+       "peers": 1,
+       "grabs": 8,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "Milkie",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026",
+       "description": "b",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/v1/torrents/b/torrent?key=k%2Fe%20y%2B1",
+       "page_url": "https://pt.example.org/browse/b",
+       "size": 1024,
+       "seeders": 3,
+       "peers": 1,
+       "grabs": 8,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电视剧",
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "Milkie",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026",
+       "description": "c",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "https://pt.example.org/api/v1/torrents/c/torrent?key=k%2Fe%20y%2B1",
+       "page_url": "https://pt.example.org/browse/c",
+       "size": 1024,
+       "seeders": 3,
+       "peers": 1,
+       "grabs": 8,
+       "pubdate": "x",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "Milkie",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026",
+       "description": "d",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/v1/torrents/d/torrent?key=k%2Fe%20y%2B1",
+       "page_url": "https://pt.example.org/browse/d",
+       "size": null,
+       "seeders": 3,
+       "peers": 1,
+       "grabs": 8,
+       "pubdate": "",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "Milkie",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026",
+       "description": 5,
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "https://pt.example.org/api/v1/torrents/5/torrent?key=k%2Fe%20y%2B1",
+       "page_url": "https://pt.example.org/browse/5",
+       "size": 1024,
+       "seeders": 3,
+       "peers": 1,
+       "grabs": 8,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "免费"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 5,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents",
+     "params": [
+      [
+       "pi",
+       "0"
+      ],
+      [
+       "ps",
+       "100"
+      ],
+      [
+       "oby",
+       "created_at"
+      ],
+      [
+       "odir",
+       "desc"
+      ]
+     ],
+     "headers": {
+      "x-milkie-auth": "k/e y+1",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "keyword",
+   "site": {
+    "id": 1,
+    "name": "Milkie",
+    "domain": "https://pt.example.org/",
+    "parser": "Milkie",
+    "cookie": "uid=1; pass=x",
+    "ua": null,
+    "proxy": 1,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "k/e y+1",
+    "timeout": 5
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"torrents\": [{\"id\": \"abc\", \"releaseName\": \"Movie.One.2026\", \"category\": 1, \"createdAt\": \"2026-01-02T03:04:05.123Z\", \"size\": 1024, \"seeders\": 3, \"leechers\": 1, \"downloaded\": 8, \"externals\": {\"imdb\": \"tt1234567\"}}, {\"id\": \"b\", \"releaseName\": \"Movie.One.2026\", \"category\": 2, \"createdAt\": \"2026-01-02 03:04:05\", \"size\": 1024, \"seeders\": 3, \"leechers\": 1, \"downloaded\": 8, \"externals\": null}, {\"id\": \"c\", \"releaseName\": \"Movie.One.2026\", \"category\": 3, \"createdAt\": \"x\", \"size\": 1024, \"seeders\": 3, \"leechers\": 1, \"downloaded\": 8, \"externals\": {\"imdb\": \"tt1234567\"}}, {\"id\": \"d\", \"releaseName\": \"Movie.One.2026\", \"category\": null, \"createdAt\": null, \"size\": null, \"seeders\": 3, \"leechers\": 1, \"downloaded\": 8, \"externals\": {}}, {\"id\": 5, \"releaseName\": \"Movie.One.2026\", \"category\": 1, \"createdAt\": \"2026-01-02T03:04:05+08:00\", \"size\": 1024, \"seeders\": 3, \"leechers\": 1, \"downloaded\": 8, \"externals\": {\"imdb\": \"tt1234567\"}}]}"
+    }
+   ],
+   "calls": [
+    {
+     "keyword": "a b",
+     "page": 2
+    }
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "Milkie",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "Contract-Site-UA/1.0",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026",
+       "description": "abc",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "https://pt.example.org/api/v1/torrents/abc/torrent?key=k%2Fe%20y%2B1",
+       "page_url": "https://pt.example.org/browse/abc",
+       "size": 1024,
+       "seeders": 3,
+       "peers": 1,
+       "grabs": 8,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "Milkie",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "Contract-Site-UA/1.0",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026",
+       "description": "b",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/v1/torrents/b/torrent?key=k%2Fe%20y%2B1",
+       "page_url": "https://pt.example.org/browse/b",
+       "size": 1024,
+       "seeders": 3,
+       "peers": 1,
+       "grabs": 8,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电视剧",
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "Milkie",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "Contract-Site-UA/1.0",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026",
+       "description": "c",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "https://pt.example.org/api/v1/torrents/c/torrent?key=k%2Fe%20y%2B1",
+       "page_url": "https://pt.example.org/browse/c",
+       "size": 1024,
+       "seeders": 3,
+       "peers": 1,
+       "grabs": 8,
+       "pubdate": "x",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "Milkie",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "Contract-Site-UA/1.0",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026",
+       "description": "d",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/v1/torrents/d/torrent?key=k%2Fe%20y%2B1",
+       "page_url": "https://pt.example.org/browse/d",
+       "size": null,
+       "seeders": 3,
+       "peers": 1,
+       "grabs": 8,
+       "pubdate": "",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "Milkie",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "Contract-Site-UA/1.0",
+       "site_proxy": true,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026",
+       "description": 5,
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "https://pt.example.org/api/v1/torrents/5/torrent?key=k%2Fe%20y%2B1",
+       "page_url": "https://pt.example.org/browse/5",
+       "size": 1024,
+       "seeders": 3,
+       "peers": 1,
+       "grabs": 8,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "免费"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 5,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents",
+     "params": [
+      [
+       "pi",
+       "2"
+      ],
+      [
+       "ps",
+       "100"
+      ],
+      [
+       "oby",
+       "created_at"
+      ],
+      [
+       "odir",
+       "desc"
+      ],
+      [
+       "query",
+       "a b"
+      ]
+     ],
+     "headers": {
+      "x-milkie-auth": "k/e y+1",
+      "user-agent": "Contract-Site-UA/1.0"
+     },
+     "cookies": {},
+     "proxy": "http://proxy.test:3128",
+     "timeout": 5,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "movie",
+   "site": {
+    "id": 1,
+    "name": "Milkie",
+    "domain": "https://pt.example.org/",
+    "parser": "Milkie",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "k/e y+1"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"torrents\": [{\"id\": \"abc\", \"releaseName\": \"Movie.One.2026\", \"category\": 1, \"createdAt\": \"2026-01-02T03:04:05.123Z\", \"size\": 1024, \"seeders\": 3, \"leechers\": 1, \"downloaded\": 8, \"externals\": {\"imdb\": \"tt1234567\"}}, {\"id\": \"b\", \"releaseName\": \"Movie.One.2026\", \"category\": 2, \"createdAt\": \"2026-01-02 03:04:05\", \"size\": 1024, \"seeders\": 3, \"leechers\": 1, \"downloaded\": 8, \"externals\": null}, {\"id\": \"c\", \"releaseName\": \"Movie.One.2026\", \"category\": 3, \"createdAt\": \"x\", \"size\": 1024, \"seeders\": 3, \"leechers\": 1, \"downloaded\": 8, \"externals\": {\"imdb\": \"tt1234567\"}}, {\"id\": \"d\", \"releaseName\": \"Movie.One.2026\", \"category\": null, \"createdAt\": null, \"size\": null, \"seeders\": 3, \"leechers\": 1, \"downloaded\": 8, \"externals\": {}}, {\"id\": 5, \"releaseName\": \"Movie.One.2026\", \"category\": 1, \"createdAt\": \"2026-01-02T03:04:05+08:00\", \"size\": 1024, \"seeders\": 3, \"leechers\": 1, \"downloaded\": 8, \"externals\": {\"imdb\": \"tt1234567\"}}]}"
+    }
+   ],
+   "calls": [
+    {
+     "keyword": "x",
+     "mtype": "movie"
+    }
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "Milkie",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026",
+       "description": "abc",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "https://pt.example.org/api/v1/torrents/abc/torrent?key=k%2Fe%20y%2B1",
+       "page_url": "https://pt.example.org/browse/abc",
+       "size": 1024,
+       "seeders": 3,
+       "peers": 1,
+       "grabs": 8,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "Milkie",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026",
+       "description": "b",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/v1/torrents/b/torrent?key=k%2Fe%20y%2B1",
+       "page_url": "https://pt.example.org/browse/b",
+       "size": 1024,
+       "seeders": 3,
+       "peers": 1,
+       "grabs": 8,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电视剧",
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "Milkie",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026",
+       "description": "c",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "https://pt.example.org/api/v1/torrents/c/torrent?key=k%2Fe%20y%2B1",
+       "page_url": "https://pt.example.org/browse/c",
+       "size": 1024,
+       "seeders": 3,
+       "peers": 1,
+       "grabs": 8,
+       "pubdate": "x",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "Milkie",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026",
+       "description": "d",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/v1/torrents/d/torrent?key=k%2Fe%20y%2B1",
+       "page_url": "https://pt.example.org/browse/d",
+       "size": null,
+       "seeders": 3,
+       "peers": 1,
+       "grabs": 8,
+       "pubdate": "",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "Milkie",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026",
+       "description": 5,
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "https://pt.example.org/api/v1/torrents/5/torrent?key=k%2Fe%20y%2B1",
+       "page_url": "https://pt.example.org/browse/5",
+       "size": 1024,
+       "seeders": 3,
+       "peers": 1,
+       "grabs": 8,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "免费"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 5,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents",
+     "params": [
+      [
+       "pi",
+       "0"
+      ],
+      [
+       "ps",
+       "100"
+      ],
+      [
+       "oby",
+       "created_at"
+      ],
+      [
+       "odir",
+       "desc"
+      ],
+      [
+       "query",
+       "x"
+      ],
+      [
+       "categories",
+       "1"
+      ]
+     ],
+     "headers": {
+      "x-milkie-auth": "k/e y+1",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "tv",
+   "site": {
+    "id": 1,
+    "name": "Milkie",
+    "domain": "https://pt.example.org/",
+    "parser": "Milkie",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "k/e y+1"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"torrents\": [{\"id\": \"abc\", \"releaseName\": \"Movie.One.2026\", \"category\": 1, \"createdAt\": \"2026-01-02T03:04:05.123Z\", \"size\": 1024, \"seeders\": 3, \"leechers\": 1, \"downloaded\": 8, \"externals\": {\"imdb\": \"tt1234567\"}}, {\"id\": \"b\", \"releaseName\": \"Movie.One.2026\", \"category\": 2, \"createdAt\": \"2026-01-02 03:04:05\", \"size\": 1024, \"seeders\": 3, \"leechers\": 1, \"downloaded\": 8, \"externals\": null}, {\"id\": \"c\", \"releaseName\": \"Movie.One.2026\", \"category\": 3, \"createdAt\": \"x\", \"size\": 1024, \"seeders\": 3, \"leechers\": 1, \"downloaded\": 8, \"externals\": {\"imdb\": \"tt1234567\"}}, {\"id\": \"d\", \"releaseName\": \"Movie.One.2026\", \"category\": null, \"createdAt\": null, \"size\": null, \"seeders\": 3, \"leechers\": 1, \"downloaded\": 8, \"externals\": {}}, {\"id\": 5, \"releaseName\": \"Movie.One.2026\", \"category\": 1, \"createdAt\": \"2026-01-02T03:04:05+08:00\", \"size\": 1024, \"seeders\": 3, \"leechers\": 1, \"downloaded\": 8, \"externals\": {\"imdb\": \"tt1234567\"}}]}"
+    }
+   ],
+   "calls": [
+    {
+     "keyword": "x",
+     "mtype": "tv",
+     "cat": "9"
+    }
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "Milkie",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026",
+       "description": "abc",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "https://pt.example.org/api/v1/torrents/abc/torrent?key=k%2Fe%20y%2B1",
+       "page_url": "https://pt.example.org/browse/abc",
+       "size": 1024,
+       "seeders": 3,
+       "peers": 1,
+       "grabs": 8,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "Milkie",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026",
+       "description": "b",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/v1/torrents/b/torrent?key=k%2Fe%20y%2B1",
+       "page_url": "https://pt.example.org/browse/b",
+       "size": 1024,
+       "seeders": 3,
+       "peers": 1,
+       "grabs": 8,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电视剧",
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "Milkie",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026",
+       "description": "c",
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "https://pt.example.org/api/v1/torrents/c/torrent?key=k%2Fe%20y%2B1",
+       "page_url": "https://pt.example.org/browse/c",
+       "size": 1024,
+       "seeders": 3,
+       "peers": 1,
+       "grabs": 8,
+       "pubdate": "x",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "Milkie",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026",
+       "description": "d",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "https://pt.example.org/api/v1/torrents/d/torrent?key=k%2Fe%20y%2B1",
+       "page_url": "https://pt.example.org/browse/d",
+       "size": null,
+       "seeders": 3,
+       "peers": 1,
+       "grabs": 8,
+       "pubdate": "",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": null,
+       "volume_factor": "免费"
+      },
+      {
+       "site": 1,
+       "site_name": "Milkie",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026",
+       "description": 5,
+       "media_source": "imdb",
+       "media_id": "tt1234567",
+       "enclosure": "https://pt.example.org/api/v1/torrents/5/torrent?key=k%2Fe%20y%2B1",
+       "page_url": "https://pt.example.org/browse/5",
+       "size": 1024,
+       "seeders": 3,
+       "peers": 1,
+       "grabs": 8,
+       "pubdate": "2026-01-02 03:04:05",
+       "date_elapsed": null,
+       "freedate": null,
+       "uploadvolumefactor": 1.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": false,
+       "labels": [],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "免费"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 5,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents",
+     "params": [
+      [
+       "pi",
+       "0"
+      ],
+      [
+       "ps",
+       "100"
+      ],
+      [
+       "oby",
+       "created_at"
+      ],
+      [
+       "odir",
+       "desc"
+      ],
+      [
+       "query",
+       "x"
+      ],
+      [
+       "categories",
+       "2"
+      ]
+     ],
+     "headers": {
+      "x-milkie-auth": "k/e y+1",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "empty",
+   "site": {
+    "id": 1,
+    "name": "Milkie",
+    "domain": "https://pt.example.org/",
+    "parser": "Milkie",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "k/e y+1"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"torrents\": []}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents",
+     "params": [
+      [
+       "pi",
+       "0"
+      ],
+      [
+       "ps",
+       "100"
+      ],
+      [
+       "oby",
+       "created_at"
+      ],
+      [
+       "odir",
+       "desc"
+      ]
+     ],
+     "headers": {
+      "x-milkie-auth": "k/e y+1",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "null",
+   "site": {
+    "id": 1,
+    "name": "Milkie",
+    "domain": "https://pt.example.org/",
+    "parser": "Milkie",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "k/e y+1"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents",
+     "params": [
+      [
+       "pi",
+       "0"
+      ],
+      [
+       "ps",
+       "100"
+      ],
+      [
+       "oby",
+       "created_at"
+      ],
+      [
+       "odir",
+       "desc"
+      ]
+     ],
+     "headers": {
+      "x-milkie-auth": "k/e y+1",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "no_key",
+   "site": {
+    "id": 1,
+    "name": "Milkie",
+    "domain": "https://pt.example.org/",
+    "parser": "Milkie",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": null
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"torrents\": [{\"id\": \"abc\", \"releaseName\": \"Movie.One.2026\", \"category\": 1, \"createdAt\": \"2026-01-02T03:04:05.123Z\", \"size\": 1024, \"seeders\": 3, \"leechers\": 1, \"downloaded\": 8, \"externals\": {\"imdb\": \"tt1234567\"}}, {\"id\": \"b\", \"releaseName\": \"Movie.One.2026\", \"category\": 2, \"createdAt\": \"2026-01-02 03:04:05\", \"size\": 1024, \"seeders\": 3, \"leechers\": 1, \"downloaded\": 8, \"externals\": null}, {\"id\": \"c\", \"releaseName\": \"Movie.One.2026\", \"category\": 3, \"createdAt\": \"x\", \"size\": 1024, \"seeders\": 3, \"leechers\": 1, \"downloaded\": 8, \"externals\": {\"imdb\": \"tt1234567\"}}, {\"id\": \"d\", \"releaseName\": \"Movie.One.2026\", \"category\": null, \"createdAt\": null, \"size\": null, \"seeders\": 3, \"leechers\": 1, \"downloaded\": 8, \"externals\": {}}, {\"id\": 5, \"releaseName\": \"Movie.One.2026\", \"category\": 1, \"createdAt\": \"2026-01-02T03:04:05+08:00\", \"size\": 1024, \"seeders\": 3, \"leechers\": 1, \"downloaded\": 8, \"externals\": {\"imdb\": \"tt1234567\"}}]}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "http_401",
+   "site": {
+    "id": 1,
+    "name": "Milkie",
+    "domain": "https://pt.example.org/",
+    "parser": "Milkie",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "k/e y+1"
+   },
+   "replies": [
+    {
+     "status": 401,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents",
+     "params": [
+      [
+       "pi",
+       "0"
+      ],
+      [
+       "ps",
+       "100"
+      ],
+      [
+       "oby",
+       "created_at"
+      ],
+      [
+       "odir",
+       "desc"
+      ]
+     ],
+     "headers": {
+      "x-milkie-auth": "k/e y+1",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "http_500",
+   "site": {
+    "id": 1,
+    "name": "Milkie",
+    "domain": "https://pt.example.org/",
+    "parser": "Milkie",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "k/e y+1"
+   },
+   "replies": [
+    {
+     "status": 500,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents",
+     "params": [
+      [
+       "pi",
+       "0"
+      ],
+      [
+       "ps",
+       "100"
+      ],
+      [
+       "oby",
+       "created_at"
+      ],
+      [
+       "odir",
+       "desc"
+      ]
+     ],
+     "headers": {
+      "x-milkie-auth": "k/e y+1",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "no_response",
+   "site": {
+    "id": 1,
+    "name": "Milkie",
+    "domain": "https://pt.example.org/",
+    "parser": "Milkie",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "k/e y+1"
+   },
+   "replies": [
+    {
+     "fail": true
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "站点请求或页面解析失败",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents",
+     "params": [
+      [
+       "pi",
+       "0"
+      ],
+      [
+       "ps",
+       "100"
+      ],
+      [
+       "oby",
+       "created_at"
+      ],
+      [
+       "odir",
+       "desc"
+      ]
+     ],
+     "headers": {
+      "x-milkie-auth": "k/e y+1",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "not_json",
+   "site": {
+    "id": 1,
+    "name": "Milkie",
+    "domain": "https://pt.example.org/",
+    "parser": "Milkie",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "k/e y+1"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "x"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "<内部异常>",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents",
+     "params": [
+      [
+       "pi",
+       "0"
+      ],
+      [
+       "ps",
+       "100"
+      ],
+      [
+       "oby",
+       "created_at"
+      ],
+      [
+       "odir",
+       "desc"
+      ]
+     ],
+     "headers": {
+      "x-milkie-auth": "k/e y+1",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "bad_externals",
+   "site": {
+    "id": 1,
+    "name": "Milkie",
+    "domain": "https://pt.example.org/",
+    "parser": "Milkie",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "k/e y+1"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"torrents\": [{\"id\": \"abc\", \"releaseName\": \"Movie.One.2026\", \"category\": 1, \"createdAt\": \"2026-01-02T03:04:05.123Z\", \"size\": 1024, \"seeders\": 3, \"leechers\": 1, \"downloaded\": 8, \"externals\": \"x\"}]}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "<内部异常>",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents",
+     "params": [
+      [
+       "pi",
+       "0"
+      ],
+      [
+       "ps",
+       "100"
+      ],
+      [
+       "oby",
+       "created_at"
+      ],
+      [
+       "odir",
+       "desc"
+      ]
+     ],
+     "headers": {
+      "x-milkie-auth": "k/e y+1",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "page_size",
+   "name": "page_size",
+   "site": {
+    "id": 1,
+    "name": "Milkie",
+    "domain": "https://pt.example.org/",
+    "parser": "Milkie",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "k/e y+1"
+   },
+   "calls": [
+    {
+     "keyword": null
+    },
+    {
+     "keyword": "x"
+    }
+   ],
+   "results": [
+    100,
+    100
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "ok",
+   "site": {
+    "id": 1,
+    "name": "Milkie",
+    "domain": "https://pt.example.org/",
+    "parser": "Milkie",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "k/e y+1"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"torrents\": []}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      true,
+      "连接成功"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents?ps=1",
+     "params": [],
+     "headers": {
+      "accept": "application/json",
+      "user-agent": "UA/1",
+      "x-milkie-auth": "k/e y+1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "proxy",
+   "site": {
+    "id": 1,
+    "name": "Milkie",
+    "domain": "https://pt.example.org/",
+    "parser": "Milkie",
+    "cookie": "uid=1; pass=x",
+    "ua": null,
+    "proxy": 1,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "k/e y+1"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"torrents\": []}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      true,
+      "连接成功"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents?ps=1",
+     "params": [],
+     "headers": {
+      "accept": "application/json",
+      "user-agent": "Contract-Site-UA/1.0",
+      "x-milkie-auth": "k/e y+1"
+     },
+     "cookies": {},
+     "proxy": "http://proxy.test:3128",
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "invalid",
+   "site": {
+    "id": 1,
+    "name": "Milkie",
+    "domain": "https://pt.example.org/",
+    "parser": "Milkie",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "k/e y+1"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"x\": 1}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      false,
+      "站点返回了无效的种子数据"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents?ps=1",
+     "params": [],
+     "headers": {
+      "accept": "application/json",
+      "user-agent": "UA/1",
+      "x-milkie-auth": "k/e y+1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "list_body",
+   "site": {
+    "id": 1,
+    "name": "Milkie",
+    "domain": "https://pt.example.org/",
+    "parser": "Milkie",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "k/e y+1"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "[]"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      false,
+      "站点返回了无效的种子数据"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents?ps=1",
+     "params": [],
+     "headers": {
+      "accept": "application/json",
+      "user-agent": "UA/1",
+      "x-milkie-auth": "k/e y+1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "http_403",
+   "site": {
+    "id": 1,
+    "name": "Milkie",
+    "domain": "https://pt.example.org/",
+    "parser": "Milkie",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "k/e y+1"
+   },
+   "replies": [
+    {
+     "status": 403,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      false,
+      "API Key 无效或已过期"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents?ps=1",
+     "params": [],
+     "headers": {
+      "accept": "application/json",
+      "user-agent": "UA/1",
+      "x-milkie-auth": "k/e y+1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "http_502",
+   "site": {
+    "id": 1,
+    "name": "Milkie",
+    "domain": "https://pt.example.org/",
+    "parser": "Milkie",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "k/e y+1"
+   },
+   "replies": [
+    {
+     "status": 502,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      false,
+      "错误：502 Bad Gateway"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents?ps=1",
+     "params": [],
+     "headers": {
+      "accept": "application/json",
+      "user-agent": "UA/1",
+      "x-milkie-auth": "k/e y+1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "no_response",
+   "site": {
+    "id": 1,
+    "name": "Milkie",
+    "domain": "https://pt.example.org/",
+    "parser": "Milkie",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "k/e y+1"
+   },
+   "replies": [
+    {
+     "fail": true
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      false,
+      "无法打开网站！"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents?ps=1",
+     "params": [],
+     "headers": {
+      "accept": "application/json",
+      "user-agent": "UA/1",
+      "x-milkie-auth": "k/e y+1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "not_json",
+   "site": {
+    "id": 1,
+    "name": "Milkie",
+    "domain": "https://pt.example.org/",
+    "parser": "Milkie",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "k/e y+1"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "x"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "error": "<内部异常>"
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents?ps=1",
+     "params": [],
+     "headers": {
+      "accept": "application/json",
+      "user-agent": "UA/1",
+      "x-milkie-auth": "k/e y+1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "connection",
+   "name": "no_key",
+   "site": {
+    "id": 1,
+    "name": "Milkie",
+    "domain": "https://pt.example.org/",
+    "parser": "Milkie",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": null
+   },
+   "replies": [
+    {
+     "status": 401,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "value": [
+      false,
+      "API Key 无效或已过期"
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/api/v1/torrents?ps=1",
+     "params": [],
+     "headers": {
+      "accept": "application/json",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sleeps": [],
+   "statistics": []
+  },
+  {
+   "kind": "restore",
+   "name": "restore",
+   "site": {
+    "id": 1,
+    "name": "Milkie",
+    "domain": "https://pt.example.org/",
+    "parser": "Milkie",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "k/e y+1"
+   },
+   "calls": [
+    {
+     "page_url": "https://pt.example.org/browse/abc",
+     "enclosure": "https://pt.example.org/x"
+    }
+   ],
+   "results": [
+    {
+     "value": "https://pt.example.org/x"
+    }
+   ],
+   "requests": [],
+   "sleeps": [],
+   "statistics": []
+  }
+ ],
+ "site_user_agent": "Contract-Site-UA/1.0",
+ "user_agent": "MoviePilot/3.3.0 (Linux 6.18.44-fc-v3140; x86_64)",
+ "normal_user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36",
+ "proxy": "http://proxy.test:3128",
+ "timezone": "Asia/Shanghai"
+}

@@ -12,7 +12,7 @@
    "sqlalchemy": "2.0.52"
   },
   "hostname": "contract-host",
-  "items": 40
+  "items": 42
  },
  "scenarios": [
   {
@@ -2738,6 +2738,185 @@
       "content-type": "application/json"
      },
      "body": "{\"success\": true, \"data\": [{\"id\": 11, \"showName\": \"Movie.One.2026.1080p\", \"shortDesc\": \"副标题\", \"listingTime\": \"2026-01-01T08:00:00.000+00:00\", \"fileSize\": 2147483648, \"seedNum\": 5, \"leechNum\": 2, \"completedNum\": 9, \"categoryId\": 4, \"downloadPromotion\": \"free\", \"uploadPromotion\": \"double_upload\", \"downloadPromotionEndTime\": \"2026-01-03 08:00:00\", \"tagList\": 5, \"hrPunishEnable\": true}]}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "<内部异常>",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://pt.example.org/openApi/torrent/fetchOpenTorrentList.json",
+     "params": [],
+     "headers": {
+      "authorization": "synthetic-yema-key",
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": {
+      "json": {
+       "pageParam": {
+        "current": 1,
+        "pageSize": 40
+       },
+       "sorter": {}
+      }
+     },
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "tag_mapping",
+   "site": {
+    "id": 1,
+    "name": "Yema 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "Yema",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "synthetic-yema-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"success\": true, \"data\": [{\"id\": 11, \"showName\": \"Movie.One.2026.1080p\", \"shortDesc\": \"副标题\", \"listingTime\": \"2026-01-01T08:00:00.000+00:00\", \"fileSize\": 2147483648, \"seedNum\": 5, \"leechNum\": 2, \"completedNum\": 9, \"categoryId\": 4, \"downloadPromotion\": \"free\", \"uploadPromotion\": \"double_upload\", \"downloadPromotionEndTime\": \"2026-01-03 08:00:00\", \"tagList\": {\"2\": 1, \"x\": 2, \"10\": 3}, \"hrPunishEnable\": true}]}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [
+      {
+       "site": 1,
+       "site_name": "Yema 样例",
+       "site_cookie": "uid=1; pass=x",
+       "site_ua": "UA/1",
+       "site_proxy": false,
+       "site_order": 2,
+       "site_downloader": "qb",
+       "title": "Movie.One.2026.1080p",
+       "description": "副标题",
+       "media_source": null,
+       "media_id": null,
+       "enclosure": "[eyJtZXRob2QiOiAicG9zdCIsICJjb29raWUiOiBmYWxzZSwgImhlYWRlciI6IHsiQXV0aG9yaXphdGlvbiI6ICJzeW50aGV0aWMteWVtYS1rZXkiLCAiQWNjZXB0IjogImFwcGxpY2F0aW9uL2pzb24ifSwgInBhcmFtcyI6IHsiaWQiOiAxMX0sICJwcm94eSI6IGZhbHNlLCAic3VjY2VzcyI6ICJzdWNjZXNzIiwgInJlc3VsdCI6ICJkYXRhIiwgInJlc3VsdF9iYXNlX3VybCI6ICJodHRwczovL3B0LmV4YW1wbGUub3JnIiwgInJlc3VsdF9wYXRoIjogImFwaS90b3JyZW50L2Rvd25sb2FkMSIsICJyZXN1bHRfcXVlcnlfcGFyYW0iOiAidG9rZW4ifQ==]https://pt.example.org/openApi/torrent/generateDownloadKey.json",
+       "page_url": "https://pt.example.org/#/torrent/detail/11/",
+       "size": 2147483648,
+       "seeders": 5,
+       "peers": 2,
+       "grabs": 9,
+       "pubdate": "2026-01-01 08:00:00",
+       "date_elapsed": null,
+       "freedate": "2026-01-03 08:00:00",
+       "uploadvolumefactor": 2.0,
+       "downloadvolumefactor": 0.0,
+       "hit_and_run": true,
+       "labels": [
+        "首发",
+        "杜比视界"
+       ],
+       "pri_order": 0,
+       "category": "电影",
+       "volume_factor": "2X免费"
+      }
+     ],
+     "attempted": true,
+     "outcome": "success",
+     "error": null,
+     "raw_count": 1,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://pt.example.org/openApi/torrent/fetchOpenTorrentList.json",
+     "params": [],
+     "headers": {
+      "authorization": "synthetic-yema-key",
+      "content-type": "application/json",
+      "accept": "application/json, text/plain, */*",
+      "user-agent": "UA/1"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": {
+      "json": {
+       "pageParam": {
+        "current": 1,
+        "pageSize": 40
+       },
+       "sorter": {}
+      }
+     },
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "nested_tag",
+   "site": {
+    "id": 1,
+    "name": "Yema 样例",
+    "domain": "https://pt.example.org/",
+    "parser": "Yema",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "synthetic-yema-key"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"success\": true, \"data\": [{\"id\": 11, \"showName\": \"Movie.One.2026.1080p\", \"shortDesc\": \"副标题\", \"listingTime\": \"2026-01-01T08:00:00.000+00:00\", \"fileSize\": 2147483648, \"seedNum\": 5, \"leechNum\": 2, \"completedNum\": 9, \"categoryId\": 4, \"downloadPromotion\": \"free\", \"uploadPromotion\": \"double_upload\", \"downloadPromotionEndTime\": \"2026-01-03 08:00:00\", \"tagList\": [\"1\", [\"2\"]], \"hrPunishEnable\": true}]}"
     }
    ],
    "calls": [

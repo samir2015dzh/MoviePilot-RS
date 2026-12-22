@@ -40,7 +40,7 @@ fn regex(pattern: &str) -> Regex {
     Regex::new(pattern).expect("正则合法")
 }
 
-/// 独立 IMDb 编号或官方作品链接对应的精确搜索字段；不是精确搜索时为空。
+/// 独立 `IMDb` 编号或官方作品链接对应的精确搜索字段；不是精确搜索时为空。
 fn media_search_params(keyword: &str) -> Vec<(&'static str, String)> {
     static IMDB: LazyLock<Regex> = LazyLock::new(|| {
         regex(r"^(?:https?://(?:www\.)?imdb\.com/title/(tt[0-9]+)/?(?:[?#]\S*)?|(tt[0-9]+))$")
@@ -295,15 +295,15 @@ impl Catalog {
         (!ids.is_empty()).then(|| ("category_id", ids.into()))
     }
 
-    /// 作品类型优先，其次为分类与分区；未知或互相冲突时为 `Some(None)`，字段无效时为 `None`。
+    /// 作品类型优先，其次为分类与分区；未知或互相冲突时为未知，字段无效时为 `None`。
     fn torrent_media_type(
         &self,
         item: &Map<String, Value>,
         media: &Map<String, Value>,
-    ) -> Option<Option<MediaType>> {
+    ) -> Option<MediaType> {
         match media.get("tmdb_kind").and_then(Value::as_str) {
-            Some("movie") => return Some(Some(MediaType::Movie)),
-            Some("tv") => return Some(Some(MediaType::Tv)),
+            Some("movie") => return Some(MediaType::Movie),
+            Some("tv") => return Some(MediaType::Tv),
             _ => {}
         }
         let categories = list(item, "category_ids")?;
@@ -319,13 +319,14 @@ impl Catalog {
             );
         }
         Some(match unique(known)[..] {
-            [kind] => Some(kind),
+            [kind] => kind,
             [] => self
                 .sections
                 .iter()
                 .find(|(id, _)| *id == section)
-                .and_then(|(_, kind)| *kind),
-            _ => None,
+                .and_then(|(_, kind)| *kind)
+                .unwrap_or(MediaType::Unknown),
+            _ => MediaType::Unknown,
         })
     }
 
@@ -517,7 +518,7 @@ impl Api {
             ("grabs", count(item, "times_completed")?.into()),
             ("media_source", source),
             ("media_id", media_id),
-            ("category", media_label(mtype).into()),
+            ("category", media_label(Some(mtype)).into()),
             ("labels", catalog.labels(item)?.into()),
         ]))
     }

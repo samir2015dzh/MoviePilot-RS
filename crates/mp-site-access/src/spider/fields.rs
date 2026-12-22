@@ -2,7 +2,7 @@
 
 use serde_json::{Map, Value};
 
-use super::common::invalid_structure;
+use super::common::{field, invalid_structure};
 use crate::adapter::SearchFailure;
 use crate::module::SiteAccess;
 use crate::time::{normalize_datetime, now};
@@ -15,6 +15,12 @@ pub(super) fn items(value: Option<&Value>) -> Result<&[Value], SearchFailure> {
         value if !truthy(value) => Ok(&[]),
         _ => Err(invalid_structure()),
     }
+}
+
+/// 站点原样给出的倍率；整数统一成浮点数，其他类型保留原值。
+pub(super) fn factor(item: &Map<String, Value>, name: &str) -> Value {
+    let value = field(item, name);
+    value.as_f64().map_or(value, Value::from)
 }
 
 /// Python `float(value)`。

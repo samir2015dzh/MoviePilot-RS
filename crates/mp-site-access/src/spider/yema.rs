@@ -51,12 +51,15 @@ fn label(id: &str) -> Option<&'static str> {
 
 fn labels(value: Option<&Value>) -> Result<Value, SearchFailure> {
     Ok(match value {
-        Some(Value::Array(ids)) => ids.iter().filter_map(|id| label(id.as_str()?)).collect(),
-        // Python 逐字符遍历文本。
-        Some(Value::String(ids)) => ids.chars().filter_map(|c| label(&c.to_string())).collect(),
-        value if truthy(value) && !value.is_some_and(Value::is_object) => {
+        // Python 用元素查字典，列表与对象不可哈希，为异常。
+        Some(Value::Array(ids)) if ids.iter().any(|id| id.is_array() || id.is_object()) => {
             return Err(invalid_structure());
         }
+        Some(Value::Array(ids)) => ids.iter().filter_map(|id| label(id.as_str()?)).collect(),
+        // Python 遍历对象的键与文本的字符。
+        Some(Value::Object(ids)) => ids.keys().filter_map(|id| label(id)).collect(),
+        Some(Value::String(ids)) => ids.chars().filter_map(|c| label(&c.to_string())).collect(),
+        value if truthy(value) => return Err(invalid_structure()),
         _ => Value::Array(Vec::new()),
     })
 }

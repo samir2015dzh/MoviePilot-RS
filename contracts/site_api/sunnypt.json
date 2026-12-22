@@ -12,7 +12,7 @@
    "sqlalchemy": "2.0.52"
   },
   "hostname": "contract-host",
-  "items": 47
+  "items": 49
  },
  "scenarios": [
   {
@@ -5413,7 +5413,7 @@
   },
   {
    "kind": "search",
-   "name": "bad_items",
+   "name": "zero_items",
    "site": {
     "id": 1,
     "name": "Sunny 样例",
@@ -5449,7 +5449,7 @@
      "headers": {
       "content-type": "application/json"
      },
-     "body": "{\"code\": 0, \"data\": {\"items\": 5}}"
+     "body": "{\"code\": 0, \"data\": {\"items\": 0}}"
     }
    ],
    "calls": [
@@ -5459,8 +5459,8 @@
     {
      "torrents": [],
      "attempted": true,
-     "outcome": "error",
-     "error": "<内部异常>",
+     "outcome": "success",
+     "error": null,
      "raw_count": 0,
      "has_more": null
     }
@@ -5503,15 +5503,15 @@
    "statistics": [
     {
      "domain": "sunny24.test",
-     "success": 0,
-     "fail": 1,
-     "lst_state": 1
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
     }
    ]
   },
   {
    "kind": "search",
-   "name": "text_items",
+   "name": "false_items",
    "site": {
     "id": 1,
     "name": "Sunny 样例",
@@ -5547,7 +5547,7 @@
      "headers": {
       "content-type": "application/json"
      },
-     "body": "{\"code\": 0, \"data\": {\"items\": \"x\"}}"
+     "body": "{\"code\": 0, \"data\": {\"items\": false}}"
     }
    ],
    "calls": [
@@ -5609,7 +5609,7 @@
   },
   {
    "kind": "search",
-   "name": "list_payload",
+   "name": "bad_items",
    "site": {
     "id": 1,
     "name": "Sunny 样例",
@@ -5645,7 +5645,7 @@
      "headers": {
       "content-type": "application/json"
      },
-     "body": "[1]"
+     "body": "{\"code\": 0, \"data\": {\"items\": 5}}"
     }
    ],
    "calls": [
@@ -5656,7 +5656,7 @@
      "torrents": [],
      "attempted": true,
      "outcome": "error",
-     "error": "站点请求或页面解析失败",
+     "error": "<内部异常>",
      "raw_count": 0,
      "has_more": null
     }
@@ -5707,7 +5707,7 @@
   },
   {
    "kind": "search",
-   "name": "empty_payload",
+   "name": "text_items",
    "site": {
     "id": 1,
     "name": "Sunny 样例",
@@ -5743,7 +5743,7 @@
      "headers": {
       "content-type": "application/json"
      },
-     "body": "[]"
+     "body": "{\"code\": 0, \"data\": {\"items\": \"x\"}}"
     }
    ],
    "calls": [
@@ -5753,8 +5753,8 @@
     {
      "torrents": [],
      "attempted": true,
-     "outcome": "error",
-     "error": "站点请求或页面解析失败",
+     "outcome": "success",
+     "error": null,
      "raw_count": 0,
      "has_more": null
     }
@@ -5797,15 +5797,15 @@
    "statistics": [
     {
      "domain": "sunny27.test",
-     "success": 0,
-     "fail": 1,
-     "lst_state": 1
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
     }
    ]
   },
   {
    "kind": "search",
-   "name": "not_json",
+   "name": "list_payload",
    "site": {
     "id": 1,
     "name": "Sunny 样例",
@@ -5839,9 +5839,9 @@
     {
      "status": 200,
      "headers": {
-      "content-type": "text/html; charset=utf-8"
+      "content-type": "application/json"
      },
-     "body": "<p>x</p>"
+     "body": "[1]"
     }
    ],
    "calls": [
@@ -5903,7 +5903,7 @@
   },
   {
    "kind": "search",
-   "name": "http_403",
+   "name": "empty_payload",
    "site": {
     "id": 1,
     "name": "Sunny 样例",
@@ -5935,11 +5935,11 @@
    },
    "replies": [
     {
-     "status": 403,
+     "status": 200,
      "headers": {
       "content-type": "application/json"
      },
-     "body": "{}"
+     "body": "[]"
     }
    ],
    "calls": [
@@ -6001,7 +6001,7 @@
   },
   {
    "kind": "search",
-   "name": "no_response",
+   "name": "not_json",
    "site": {
     "id": 1,
     "name": "Sunny 样例",
@@ -6033,7 +6033,11 @@
    },
    "replies": [
     {
-     "fail": true
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<p>x</p>"
     }
    ],
    "calls": [
@@ -6095,7 +6099,7 @@
   },
   {
    "kind": "search",
-   "name": "bad_size",
+   "name": "http_403",
    "site": {
     "id": 1,
     "name": "Sunny 样例",
@@ -6127,11 +6131,11 @@
    },
    "replies": [
     {
-     "status": 200,
+     "status": 403,
      "headers": {
       "content-type": "application/json"
      },
-     "body": "{\"code\": 0, \"data\": {\"items\": [{\"id\": 11, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"1.5\", \"seeders\": 5, \"leechers\": \"2\", \"completed\": 9, \"media_type\": \"movie\", \"imdb_id\": \"tt7654321\", \"details_url\": \"https://sunny.test/torrents/11\", \"tags\": [\"国语\", \"中字\"], \"hit_and_run\": true, \"promotion\": {\"is_active\": true, \"down_multiplier\": 0, \"up_multiplier\": 2, \"until\": \"2026-01-03 08:00:00\"}}]}}"
+     "body": "{}"
     }
    ],
    "calls": [
@@ -6142,7 +6146,7 @@
      "torrents": [],
      "attempted": true,
      "outcome": "error",
-     "error": "invalid literal for int() with base 10: '1.5'",
+     "error": "站点请求或页面解析失败",
      "raw_count": 0,
      "has_more": null
     }
@@ -6193,7 +6197,7 @@
   },
   {
    "kind": "search",
-   "name": "bad_promotion",
+   "name": "no_response",
    "site": {
     "id": 1,
     "name": "Sunny 样例",
@@ -6225,11 +6229,7 @@
    },
    "replies": [
     {
-     "status": 200,
-     "headers": {
-      "content-type": "application/json"
-     },
-     "body": "{\"code\": 0, \"data\": {\"items\": [{\"id\": 11, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"completed\": 9, \"media_type\": \"movie\", \"imdb_id\": \"tt7654321\", \"details_url\": \"https://sunny.test/torrents/11\", \"tags\": [\"国语\", \"中字\"], \"hit_and_run\": true, \"promotion\": [1]}]}}"
+     "fail": true
     }
    ],
    "calls": [
@@ -6240,7 +6240,7 @@
      "torrents": [],
      "attempted": true,
      "outcome": "error",
-     "error": "<内部异常>",
+     "error": "站点请求或页面解析失败",
      "raw_count": 0,
      "has_more": null
     }
@@ -6291,11 +6291,207 @@
   },
   {
    "kind": "search",
-   "name": "bad_factor",
+   "name": "bad_size",
    "site": {
     "id": 1,
     "name": "Sunny 样例",
     "domain": "https://sunny33.test/",
+    "parser": "SunnyPT",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "synthetic-sunny-key",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      402,
+      {
+       "name": "x"
+      },
+      null
+     ],
+     "tv": [
+      {
+       "id": "501"
+      }
+     ]
+    }
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"data\": {\"items\": [{\"id\": 11, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"1.5\", \"seeders\": 5, \"leechers\": \"2\", \"completed\": 9, \"media_type\": \"movie\", \"imdb_id\": \"tt7654321\", \"details_url\": \"https://sunny.test/torrents/11\", \"tags\": [\"国语\", \"中字\"], \"hit_and_run\": true, \"promotion\": {\"is_active\": true, \"down_multiplier\": 0, \"up_multiplier\": 2, \"until\": \"2026-01-03 08:00:00\"}}]}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "invalid literal for int() with base 10: '1.5'",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://api.sunny33.test/api/v1/mp/torrents",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "page_size",
+       "100"
+      ],
+      [
+       "sort",
+       "created_at"
+      ],
+      [
+       "order",
+       "desc"
+      ]
+     ],
+     "headers": {
+      "accept": "application/json",
+      "user-agent": "UA/1",
+      "x-api-key": "synthetic-sunny-key"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "sunny33.test",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "bad_promotion",
+   "site": {
+    "id": 1,
+    "name": "Sunny 样例",
+    "domain": "https://sunny34.test/",
+    "parser": "SunnyPT",
+    "cookie": "uid=1; pass=x",
+    "ua": "UA/1",
+    "proxy": 0,
+    "pri": 2,
+    "downloader": "qb",
+    "apikey": "synthetic-sunny-key",
+    "category": {
+     "movie": [
+      {
+       "id": 401
+      },
+      402,
+      {
+       "name": "x"
+      },
+      null
+     ],
+     "tv": [
+      {
+       "id": "501"
+      }
+     ]
+    }
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"data\": {\"items\": [{\"id\": 11, \"title\": \"Movie.One.2026.1080p\", \"subtitle\": \"副标题\", \"created_at\": \"2026-01-01T08:00:00Z\", \"size\": \"2147483648\", \"seeders\": 5, \"leechers\": \"2\", \"completed\": 9, \"media_type\": \"movie\", \"imdb_id\": \"tt7654321\", \"details_url\": \"https://sunny.test/torrents/11\", \"tags\": [\"国语\", \"中字\"], \"hit_and_run\": true, \"promotion\": [1]}]}}"
+    }
+   ],
+   "calls": [
+    {}
+   ],
+   "results": [
+    {
+     "torrents": [],
+     "attempted": true,
+     "outcome": "error",
+     "error": "<内部异常>",
+     "raw_count": 0,
+     "has_more": null
+    }
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://api.sunny34.test/api/v1/mp/torrents",
+     "params": [
+      [
+       "page",
+       "1"
+      ],
+      [
+       "page_size",
+       "100"
+      ],
+      [
+       "sort",
+       "created_at"
+      ],
+      [
+       "order",
+       "desc"
+      ]
+     ],
+     "headers": {
+      "accept": "application/json",
+      "user-agent": "UA/1",
+      "x-api-key": "synthetic-sunny-key"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sleeps": [],
+   "statistics": [
+    {
+     "domain": "sunny34.test",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "kind": "search",
+   "name": "bad_factor",
+   "site": {
+    "id": 1,
+    "name": "Sunny 样例",
+    "domain": "https://sunny35.test/",
     "parser": "SunnyPT",
     "cookie": "uid=1; pass=x",
     "ua": "UA/1",
@@ -6346,7 +6542,7 @@
    "requests": [
     {
      "method": "GET",
-     "url": "https://api.sunny33.test/api/v1/mp/torrents",
+     "url": "https://api.sunny35.test/api/v1/mp/torrents",
      "params": [
       [
        "page",
@@ -6380,7 +6576,7 @@
    "sleeps": [],
    "statistics": [
     {
-     "domain": "sunny33.test",
+     "domain": "sunny35.test",
      "success": 0,
      "fail": 1,
      "lst_state": 1
@@ -6393,7 +6589,7 @@
    "site": {
     "id": 1,
     "name": "Sunny 样例",
-    "domain": "https://sunny34.test/",
+    "domain": "https://sunny36.test/",
     "parser": "SunnyPT",
     "cookie": "uid=1; pass=x",
     "ua": "UA/1",
@@ -6441,7 +6637,7 @@
    "site": {
     "id": 1,
     "name": "Sunny 样例",
-    "domain": "https://sunny35.test/",
+    "domain": "https://sunny37.test/",
     "parser": "SunnyPT",
     "cookie": "uid=1; pass=x",
     "ua": null,
@@ -6491,7 +6687,7 @@
    "requests": [
     {
      "method": "GET",
-     "url": "https://api.sunny35.test/api/v1/mp/profile",
+     "url": "https://api.sunny37.test/api/v1/mp/profile",
      "params": [],
      "headers": {
       "accept": "application/json",
@@ -6514,7 +6710,7 @@
    "site": {
     "id": 1,
     "name": "Sunny 样例",
-    "domain": "https://sunny36.test/",
+    "domain": "https://sunny38.test/",
     "parser": "SunnyPT",
     "cookie": "uid=1; pass=x",
     "ua": "UA/1",
@@ -6563,7 +6759,7 @@
    "requests": [
     {
      "method": "GET",
-     "url": "https://api.sunny36.test/api/v1/mp/profile",
+     "url": "https://api.sunny38.test/api/v1/mp/profile",
      "params": [],
      "headers": {
       "accept": "application/json",
@@ -6658,7 +6854,7 @@
    "site": {
     "id": 1,
     "name": "Sunny 样例",
-    "domain": "https://sunny38.test/",
+    "domain": "https://sunny40.test/",
     "parser": "SunnyPT",
     "cookie": "uid=1; pass=x",
     "ua": "UA/1",
@@ -6707,7 +6903,7 @@
    "requests": [
     {
      "method": "GET",
-     "url": "https://api.sunny38.test/api/v1/mp/profile",
+     "url": "https://api.sunny40.test/api/v1/mp/profile",
      "params": [],
      "headers": {
       "accept": "application/json",
@@ -6730,7 +6926,7 @@
    "site": {
     "id": 1,
     "name": "Sunny 样例",
-    "domain": "https://sunny39.test/",
+    "domain": "https://sunny41.test/",
     "parser": "SunnyPT",
     "cookie": "uid=1; pass=x",
     "ua": "UA/1",
@@ -6779,7 +6975,7 @@
    "requests": [
     {
      "method": "GET",
-     "url": "https://api.sunny39.test/api/v1/mp/profile",
+     "url": "https://api.sunny41.test/api/v1/mp/profile",
      "params": [],
      "headers": {
       "accept": "application/json",
@@ -6801,7 +6997,7 @@
    "site": {
     "id": 1,
     "name": "Sunny 样例",
-    "domain": "https://sunny40.test/",
+    "domain": "https://sunny42.test/",
     "parser": "SunnyPT",
     "cookie": "uid=1; pass=x",
     "ua": "UA/1",
@@ -6850,7 +7046,7 @@
    "requests": [
     {
      "method": "GET",
-     "url": "https://api.sunny40.test/api/v1/mp/profile",
+     "url": "https://api.sunny42.test/api/v1/mp/profile",
      "params": [],
      "headers": {
       "accept": "application/json",
@@ -6873,7 +7069,7 @@
    "site": {
     "id": 1,
     "name": "Sunny 样例",
-    "domain": "https://sunny41.test/",
+    "domain": "https://sunny43.test/",
     "parser": "SunnyPT",
     "cookie": "uid=1; pass=x",
     "ua": "UA/1",
@@ -6922,7 +7118,7 @@
    "requests": [
     {
      "method": "GET",
-     "url": "https://api.sunny41.test/api/v1/mp/profile",
+     "url": "https://api.sunny43.test/api/v1/mp/profile",
      "params": [],
      "headers": {
       "accept": "application/json",
@@ -6945,7 +7141,7 @@
    "site": {
     "id": 1,
     "name": "Sunny 样例",
-    "domain": "https://sunny42.test/",
+    "domain": "https://sunny44.test/",
     "parser": "SunnyPT",
     "cookie": "uid=1; pass=x",
     "ua": "UA/1",
@@ -6994,7 +7190,7 @@
    "requests": [
     {
      "method": "GET",
-     "url": "https://api.sunny42.test/api/v1/mp/profile",
+     "url": "https://api.sunny44.test/api/v1/mp/profile",
      "params": [],
      "headers": {
       "accept": "application/json",
@@ -7017,7 +7213,7 @@
    "site": {
     "id": 1,
     "name": "Sunny 样例",
-    "domain": "https://sunny43.test/",
+    "domain": "https://sunny45.test/",
     "parser": "SunnyPT",
     "cookie": "uid=1; pass=x",
     "ua": "UA/1",
@@ -7066,7 +7262,7 @@
    "requests": [
     {
      "method": "GET",
-     "url": "https://api.sunny43.test/api/v1/mp/profile",
+     "url": "https://api.sunny45.test/api/v1/mp/profile",
      "params": [],
      "headers": {
       "accept": "application/json",
@@ -7089,7 +7285,7 @@
    "site": {
     "id": 1,
     "name": "Sunny 样例",
-    "domain": "https://sunny44.test/",
+    "domain": "https://sunny46.test/",
     "parser": "SunnyPT",
     "cookie": "uid=1; pass=x",
     "ua": "UA/1",
@@ -7138,7 +7334,7 @@
    "requests": [
     {
      "method": "GET",
-     "url": "https://api.sunny44.test/api/v1/mp/profile",
+     "url": "https://api.sunny46.test/api/v1/mp/profile",
      "params": [],
      "headers": {
       "accept": "application/json",
@@ -7161,7 +7357,7 @@
    "site": {
     "id": 1,
     "name": "Sunny 样例",
-    "domain": "https://sunny45.test/",
+    "domain": "https://sunny47.test/",
     "parser": "SunnyPT",
     "cookie": "uid=1; pass=x",
     "ua": "UA/1",
@@ -7210,7 +7406,7 @@
    "requests": [
     {
      "method": "GET",
-     "url": "https://api.sunny45.test/api/v1/mp/profile",
+     "url": "https://api.sunny47.test/api/v1/mp/profile",
      "params": [],
      "headers": {
       "accept": "application/json",
@@ -7233,7 +7429,7 @@
    "site": {
     "id": 1,
     "name": "Sunny 样例",
-    "domain": "https://sunny46.test/",
+    "domain": "https://sunny48.test/",
     "parser": "SunnyPT",
     "cookie": "uid=1; pass=x",
     "ua": "UA/1",
@@ -7278,7 +7474,7 @@
    "requests": [
     {
      "method": "GET",
-     "url": "https://api.sunny46.test/api/v1/mp/profile",
+     "url": "https://api.sunny48.test/api/v1/mp/profile",
      "params": [],
      "headers": {
       "accept": "application/json",
@@ -7301,7 +7497,7 @@
    "site": {
     "id": 1,
     "name": "Sunny 样例",
-    "domain": "https://sunny47.test/",
+    "domain": "https://sunny49.test/",
     "parser": "SunnyPT",
     "cookie": "uid=1; pass=x",
     "ua": "UA/1",

@@ -122,6 +122,7 @@ async fn units_match_python_contract() {
             status: case["status"].as_u64().map(|s| u16::try_from(s).unwrap()),
             rate_limited: kind == "RateLimitExceededException",
             timeout: kind == "TimeoutError",
+            ..SearchFailure::default()
         });
         let got = classify_failure(error.as_ref()).as_str();
         diff.eq(&format!("failure {case}"), &case["result"], &json!(got));

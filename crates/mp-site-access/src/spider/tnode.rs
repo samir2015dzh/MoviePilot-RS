@@ -9,7 +9,7 @@ use regex::Regex;
 use serde_json::{Map, Value, json};
 
 use super::common::{self, ApiContext, failed, field, found, invalid_structure, torrent};
-use super::fields::items;
+use super::fields::{factor, items};
 use crate::adapter::{AdapterSearch, SearchArguments, SearchFailure, SiteAdapter};
 use crate::http::{SiteBody, SiteRequest, SiteResponse};
 use crate::module::SiteAccess;
@@ -110,8 +110,8 @@ fn parse_item(access: &SiteAccess, domain: &str, item: &Map<String, Value>) -> M
         ("seeders", field(item, "seeding")),
         ("peers", field(item, "leeching")),
         ("grabs", field(item, "complete")),
-        ("downloadvolumefactor", field(item, "downloadRate")),
-        ("uploadvolumefactor", field(item, "uploadRate")),
+        ("downloadvolumefactor", factor(item, "downloadRate")),
+        ("uploadvolumefactor", factor(item, "uploadRate")),
         ("page_url", format!("{domain}torrent/info/{id}").into()),
         ("imdbid", field(item, "imdb")),
     ])
