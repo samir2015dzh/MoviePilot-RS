@@ -64,6 +64,7 @@
 //! | `/torrent/cache*` 5 个接口 | 超管 | 种子缓存的查看、删除、清理、刷新与重新识别（#69，见 [`routes::torrent`]），经 [`AppState::torrents_chain`] 的 `mp-rss` |
 //! | `/cookiecloud/` 5 个操作（不带 `{API_V1_STR}` 前缀） | 本地服务已启用 | 浏览器扩展用的 `CookieCloud` 兼容服务（#66，见 [`routes::servcookie`]），响应不包装 |
 //! | `/subscribe/` 下 13 个接口 | 用户 / API 令牌（`/subscribe/list`） | 订阅与订阅历史的查询、修改、状态、重置与删除（#72，见 [`routes::subscribe`]），经 `mp-subscribe` |
+//! | `/subscribe/execution/batches*` 3 个接口 | 用户 | 订阅搜索批次的进度与取消（#75，见 [`routes::subscribe_execution`]），经 `mp-subscribe-queue` |
 //! | 插件 | 见 [`routes::placeholder`] | 子系统未移植，返回“未配置”时的空结果 |
 //!
 //! 写接口有 `/storage` 下的存储实例、存储管理与文件管理（#41）、分类策略的发布与回滚（#43）和 `/history` 的删除、
