@@ -2,15 +2,18 @@
 
 use std::fs::File;
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Arc, Mutex, PoisonError, RwLock};
 
 use jiff::civil::DateTime;
 use jiff::tz::TimeZone;
 use jiff::{Span, Timestamp};
 use mp_config::Settings;
+use sqlx::PgPool;
 
 use super::BackupError;
 use super::files::{BackupFiles, BackupName};
+use super::postgres::{Connection, PostgresBackup, server_major};
+use super::process::SystemTools;
 use crate::{BoxFuture, StopSignal};
 
 /// 一次操作使用的目录与保留策略快照。
@@ -70,6 +73,18 @@ pub struct BackupArtifact {
     pub size: u64,
     /// 所属目标。
     pub target: String,
+}
+
+impl BackupArtifact {
+    /// Python `created_at.isoformat()`：微秒为零时省略。
+    #[must_use]
+    pub fn created_at_text(&self) -> String {
+        let base = self.created_at.strftime("%Y-%m-%dT%H:%M:%S");
+        match self.created_at.subsec_nanosecond() / 1000 {
+            0 => base.to_string(),
+            micros => format!("{base}.{micros:06}"),
+        }
+    }
 }
 
 /// 内容校验结果。
@@ -173,6 +188,38 @@ impl DatabaseBackupService {
         }
     }
 
+    /// 按部署配置组合正式服务。连接参数在创建时取一次，与已建好的连接池指向同一个库（修改连接设置需重启）；目录与
+    /// 保留策略每次操作重新读取。
+    #[must_use]
+    pub fn from_settings(
+        settings: &Arc<RwLock<Settings>>,
+        pool: PgPool,
+        version: &str,
+        stop: StopSignal,
+    ) -> Self {
+        let read = |settings: &RwLock<Settings>| {
+            settings
+                .read()
+                .unwrap_or_else(PoisonError::into_inner)
+                .clone()
+        };
+        let backend = PostgresBackup::new(
+            Connection::from_settings(&read(settings)),
+            server_major(pool),
+            Arc::new(SystemTools::new(stop.clone())),
+        );
+        let settings = Arc::clone(settings);
+        Self::new(
+            Arc::new(backend),
+            Arc::new(move || BackupPolicy::from_settings(&read(&settings))),
+            ServiceOptions {
+                version: Some(version.to_owned()),
+                stop,
+                ..ServiceOptions::default()
+            },
+        )
+    }
+
     /// 停止信号。
     #[must_use]
     pub fn stop_signal(&self) -> &StopSignal {
@@ -198,6 +245,11 @@ impl DatabaseBackupService {
             });
         }
         result
+    }
+
+    /// 等在途的备份结束（停机收尾用，先发出停止信号）。
+    pub async fn idle(&self) {
+        drop(self.running.lock().await);
     }
 
     async fn create_locked(&self) -> Result<BackupArtifact, BackupError> {

@@ -77,6 +77,7 @@
 //! | `GET\|POST /subscribe/search`、`GET\|POST /subscribe/search/{subscribe_id}` | 用户 | 手动搜索订阅：写入搜索队列并在后台执行（#82，见 [`routes::subscribe_search`]），经 `mp-subscribe-search` |
 //! | `/subscribe/{subscription_id}/{activity,logs}*` 4 个接口 | 用户 / 资源令牌（日志） | 单个订阅的业务活动与执行日志（#78，见 [`routes::subscribe_activity`]） |
 //! | `GET /system/img/{proxy}`、`/system/cache/image`、`/system/notification-image` | 资源令牌 / 资源令牌 / 签名地址 | 图片代理、图片缓存与通知图片（#91，见 [`routes::image`]），经 [`AppState::images`] 的 `mp-image` |
+//! | `GET`、`POST /system/database/backups`，`POST /system/database/backups/{name}/verify`，`DELETE /system/database/backups/{name}` | 超管 | 数据库备份的列出、创建、校验与删除（#94，见 [`routes::database`]），经 [`AppState::database`] 的 `mp-maintenance` |
 //! | `GET /message/{history,web}`，`GET`、`DELETE /message/notification` | 令牌 / 超管（清理） | 消息历史与通知中心（#87，见 [`routes::message`]），经 `mp-message` |
 //! | `POST /notification/{config,manage}` | 超管 | 保存通知渠道与渠道管理动作（#87，见 [`routes::message`]） |
 //! | `POST`、`PUT /user/`，`PUT /user/current`，`POST /user/avatar/{user_id}`、`/user/config/{key}`，`DELETE /user/{id,name}/*` | 超管 / 用户（本人资料、头像与个人配置） | 用户管理与自助资料（#86，见 [`routes::user`]），经 `mp-auth` |
@@ -165,6 +166,7 @@ pub mod download_submit;
 pub mod extract;
 pub mod image;
 pub mod json;
+pub mod maintenance;
 pub mod media;
 pub mod media_schema;
 pub mod mediaserver;
@@ -295,6 +297,8 @@ pub struct AppState {
         Arc<tokio::sync::RwLock<Option<Arc<mp_download::submission::DownloadSubmitter>>>>,
     mediaserver: Arc<tokio::sync::OnceCell<mp_library::MediaServerRuntime>>,
     images: Arc<OnceLock<Arc<mp_image::ImageProxy>>>,
+    /// 数据库备份与数据清理（#94）
+    database: Arc<OnceLock<Arc<maintenance::DatabaseMaintenance>>>,
     event_bus: Arc<OnceLock<mp_runtime::event::EventBus>>,
     site_catalog: Arc<OnceLock<Arc<dyn mp_site::SiteIndexerCatalog>>>,
     site_events: Arc<OnceLock<SiteEventSink>>,
@@ -347,6 +351,7 @@ impl AppState {
             download_submitter: Arc::default(),
             mediaserver: Arc::new(tokio::sync::OnceCell::new()),
             images: Arc::new(OnceLock::new()),
+            database: Arc::new(OnceLock::new()),
             event_bus: Arc::new(OnceLock::new()),
             site_catalog: Arc::new(OnceLock::new()),
             site_events: Arc::new(OnceLock::new()),
@@ -758,6 +763,15 @@ impl AppState {
             Arc::new(mp_image::ImageProxy::new(&cache))
         });
         Arc::clone(images)
+    }
+
+    /// 数据库备份与数据清理服务，接口、定时任务与自检（#93）共用一个；尚未创建时按当前配置创建。启动时就要调用
+    /// 一次，连接参数才与应用自己的连接一致。
+    pub fn database(&self, service: &AuthService) -> Arc<maintenance::DatabaseMaintenance> {
+        let database = self
+            .database
+            .get_or_init(|| Arc::new(maintenance::DatabaseMaintenance::new(service)));
+        Arc::clone(database)
     }
 
     /// 媒体存在性来源（媒体服务器、条目缓存与本地媒体库），缺集计算与存在性接口共用；目录、命名与分类配置取

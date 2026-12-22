@@ -590,9 +590,10 @@ def child_api(payload: dict[str, Any]) -> dict[str, Any]:  # noqa: PLR0915
     import re  # noqa: PLC0415
     from types import SimpleNamespace  # noqa: PLC0415
 
-    from fastapi import FastAPI, HTTPException  # noqa: PLC0415
+    from fastapi import FastAPI  # noqa: PLC0415
     from fastapi.exceptions import RequestValidationError  # noqa: PLC0415
     from fastapi.testclient import TestClient  # noqa: PLC0415
+    from starlette.exceptions import HTTPException  # noqa: PLC0415
 
     from app import factory as app_factory  # noqa: PLC0415
     from app.api.dependencies import auth as auth_deps  # noqa: PLC0415
@@ -605,9 +606,8 @@ def child_api(payload: dict[str, Any]) -> dict[str, Any]:  # noqa: PLR0915
 
     configure_runtime_setting_provider(lambda key, *default: getattr(settings, key, *default))
     app = FastAPI()
+    # 与正式应用相同：登记 Starlette 的异常类，路由层的 404、405 也走统一包装。
     app.add_exception_handler(HTTPException, app_factory.localized_http_exception_handler)
-    app.add_exception_handler(app_factory.StarletteHTTPException if hasattr(app_factory, "StarletteHTTPException") else HTTPException,
-                              app_factory.localized_http_exception_handler)
     app.add_exception_handler(RequestValidationError, app_factory.localized_validation_exception_handler)
     app.add_exception_handler(Exception, app_factory.localized_unhandled_exception_handler)
     app.router.route_class = ResponseAPIRoute

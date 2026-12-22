@@ -251,6 +251,11 @@ impl DataCleanupService {
         })
     }
 
+    /// 等在途的清理结束（停机收尾用，先发出停止信号）。
+    pub async fn idle(&self) {
+        drop(self.running.lock().await);
+    }
+
     fn interrupted(total: u64) -> CleanupError {
         tracing::info!("系统正在停止，数据表清理中断，本次已删除 {total} 条记录");
         CleanupError::Stopped
