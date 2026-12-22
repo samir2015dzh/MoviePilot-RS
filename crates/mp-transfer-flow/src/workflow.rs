@@ -40,6 +40,7 @@ use crate::format::{EpisodeFormat, FormatParser};
 use crate::jobs::{JobId, JobTaskRef, JobView};
 use crate::meta::{CandidatePlanner, InheritedMeta};
 use crate::recognizer::{BoxFuture, FlowRecognizer, IdQuery, MetaQuery};
+use crate::scrape::{Batches, ScrapeSink};
 use crate::submission::{
     ExecutionReceipt, PreviewSource, ReceiptState, SubmissionCollector, WorkflowResult,
     build_preview_item,
@@ -135,6 +136,8 @@ pub struct FlowTask {
     pub download_history: Option<DownloadHistoryRow>,
     /// 批次标识。
     pub transfer_batch_id: Option<String>,
+    /// 元数据由持久快照恢复（启动回放的任务）。
+    pub meta_restored: bool,
     /// 终态是否已原子结算。
     pub terminal_settled: bool,
 }
@@ -308,6 +311,8 @@ pub struct FlowDeps {
     /// 结算后的后续动作（生产为 #48 的 AI 接管与通知聚合；前台手动整理的成功结算不调用，见
     /// `ForegroundManual`）。
     pub followup: Option<Arc<dyn TransferFollowup>>,
+    /// 刮削事件的发送端（生产为事件总线上的 `metadata.scrape`）；为空时不发出事件。
+    pub scrape: Option<ScrapeSink>,
     /// 契约测试接缝：设置时 [`TransferFlow::put_to_queue`] 不准入、不入队，把任务交给探针并以其返回值作为
     /// 是否接收（Python 契约以记录器替换 `put_to_queue`）。生产装配保持 `None`。
     pub queue_probe: Option<QueueProbe>,
@@ -316,7 +321,7 @@ pub struct FlowDeps {
 /// 前台手动整理（`manual` 且非后台）的结算后续动作：成功结算不做后续动作，失败照常处理。
 ///
 /// Python `notify_successful_transfer` 对 `task.manual and not task.background` 保持静默；Rust 版成功结算的
-/// 后续动作目前只有成功通知（刮削批次尚未接入；下载器联动不走此钩子，在执行收口时直接调用），因此整体跳过。
+/// 后续动作只有成功通知（刮削与下载器联动不走此钩子，在执行收口时直接调用），因此整体跳过。
 struct ForegroundManual<'a>(&'a dyn TransferFollowup);
 
 impl TransferFollowup for ForegroundManual<'_> {
@@ -436,6 +441,8 @@ pub struct TransferFlow {
     pub(crate) jobs: JobView,
     /// 各作业已成功整理的目标文件（`_success_target_files`），作业结束时取走。
     target_files: std::sync::Mutex<HashMap<JobId, Vec<String>>>,
+    /// 未结束的整理批次（`_scrape_batches`）。
+    pub(crate) batches: Batches,
     pub(crate) stopped: AtomicBool,
     pub(crate) queue: crate::queue::QueueState,
     pub(crate) downloader: crate::downloader::DownloaderState,
@@ -576,6 +583,7 @@ impl TransferFlow {
             execution,
             jobs: JobView::new(),
             target_files: std::sync::Mutex::default(),
+            batches: Batches::new(),
             stopped: AtomicBool::new(false),
             queue: crate::queue::QueueState::default(),
             downloader: crate::downloader::DownloaderState::default(),
@@ -858,15 +866,23 @@ impl TransferFlow {
             policy: &policy,
             continue_callback,
         };
-        let built = self
-            .build_tasks(&mut conn, &context, items, &mut submission)
+        // 目录监控逐文件调用，没有完整的批次边界，结束后仍需静默窗口等待同组的后续文件。
+        let single = fileitem.kind.as_deref() == Some("file") && !request.manual;
+        self.batches.open(&batch_id, single);
+        let mut built = BuiltTasks::default();
+        let result = self
+            .build_tasks(&mut conn, &context, items, &mut submission, &mut built)
             .await;
         drop(conn);
-        let built = match built {
-            Ok(built) => built,
+        if result.is_err() {
+            self.cancel_unexecuted(&built.tasks);
+        }
+        self.close_batch(&batch_id);
+        match result {
+            Ok(()) => {}
             Err(FlowError::Interrupted) => return Ok(cancelled(submission)),
             Err(error) => return Err(error),
-        };
+        }
         let BuiltTasks {
             tasks,
             mut all_success,
@@ -1028,6 +1044,18 @@ struct BuiltTasks {
     errors: Vec<String>,
     skipped_history_count: usize,
     skipped_torrents: BTreeSet<(String, String)>,
+}
+
+impl Default for BuiltTasks {
+    fn default() -> Self {
+        Self {
+            tasks: Vec::new(),
+            all_success: true,
+            errors: Vec::new(),
+            skipped_history_count: 0,
+            skipped_torrents: BTreeSet::new(),
+        }
+    }
 }
 
 fn is_successful_move(history: &TransferHistorySnapshot) -> bool {
@@ -1204,6 +1232,7 @@ impl TransferFlow {
     }
 
     /// `_build_transfer_tasks`：历史去重、下载历史与元数据、构建任务并准入（后台）或登记作业视图（同步）。
+    /// 出错或取消时 `built` 保留已登记的任务，由调用方撤销。
     #[allow(clippy::too_many_lines)]
     async fn build_tasks(
         &self,
@@ -1211,22 +1240,15 @@ impl TransferFlow {
         ctx: &BuildContext<'_>,
         items: Vec<Candidate>,
         submission: &mut SubmissionCollector,
-    ) -> FlowResult<BuiltTasks> {
+        built: &mut BuiltTasks,
+    ) -> FlowResult<()> {
         let request = ctx.request;
-        let mut built = BuiltTasks {
-            tasks: Vec::new(),
-            all_success: true,
-            errors: Vec::new(),
-            skipped_history_count: 0,
-            skipped_torrents: BTreeSet::new(),
-        };
         let explicit_identity = request.media_source.is_some() || request.media_id.is_some();
         let mut cleanup_assigned = false;
         for (item, bluray) in items {
             let interrupted = self.stopped.load(std::sync::atomic::Ordering::SeqCst)
                 || ctx.continue_callback.is_some_and(|callback| !callback());
             if interrupted {
-                self.cancel_unexecuted(&built.tasks);
                 return Err(FlowError::Interrupted);
             }
             let file_path = path_text(&item).unwrap_or_default();
@@ -1426,6 +1448,7 @@ impl TransferFlow {
                 task,
                 download_history,
                 transfer_batch_id: Some(ctx.batch_id.to_owned()),
+                meta_restored: false,
                 terminal_settled: false,
             };
             let queued = if ctx.background {
@@ -1456,6 +1479,7 @@ impl TransferFlow {
                 let mut flow_task = flow_task;
                 let queued = self.put_to_jobview(&mut flow_task);
                 if queued {
+                    self.register_batch_task(&flow_task);
                     built.tasks.push(flow_task);
                 } else {
                     tracing::debug!("{file_name} 已在整理列表中，跳过");
@@ -1491,7 +1515,7 @@ impl TransferFlow {
                 ));
             }
         }
-        Ok(built)
+        Ok(())
     }
 
     /// `__put_to_jobview`：固定存储身份；手动整理先清掉已退出执行的旧终态视图。
@@ -1507,6 +1531,7 @@ impl TransferFlow {
         for task in tasks {
             self.jobs.fail_unfinished_task(&task.task.fileitem);
             self.jobs.try_remove_job(&task.job_ref());
+            self.finish_batch_task(task);
         }
     }
 
@@ -1735,6 +1760,8 @@ impl TransferFlow {
             self.jobs.fail_unfinished_task(&task.task.fileitem);
             self.jobs.try_remove_job(&task.job_ref());
         }
+        // 没有取得租约时还没进入 `perform_transfer`，批次任务在这里结束。
+        self.finish_batch_task(task);
         (false, message)
     }
 
@@ -1835,6 +1862,7 @@ impl TransferFlow {
             fault: None,
             effects: self.deps.effects.as_deref(),
             followup,
+            transfer_batch_id: task.transfer_batch_id.as_deref(),
         };
         let outcome = executor.execute(&task_id, &token).await;
         let info = outcome.settled.as_ref().map(|s| s.transferinfo.clone());
@@ -1842,13 +1870,20 @@ impl TransferFlow {
             task.terminal_settled = true;
             if settled.transferinfo.success {
                 self.jobs.finish_task(&task.job_ref());
+                self.record_scrape_target(task, &settled.transferinfo).await;
             } else {
                 self.jobs.fail_task(&task.job_ref());
             }
-            let job = self.job_summary(task, &settled.transferinfo);
-            // 前台手动整理的结果由页面直接给出，不发通知（`task.background or not task.manual`）。
-            if let (Some(job), None, Some(followup)) = (job, &foreground, &self.deps.followup) {
-                followup.job_finished(settled, job).await;
+            if let Some(job) = self.job_summary(task, &settled.transferinfo) {
+                let files = job.target_files.clone();
+                // 前台手动整理的结果由页面直接给出，不发通知（`task.background or not task.manual`）。
+                if let (None, Some(followup)) = (&foreground, &self.deps.followup) {
+                    followup.job_finished(settled, job).await;
+                }
+                if task.transfer_batch_id.is_none() {
+                    self.send_job_scrape(task, &settled.transferinfo, &files)
+                        .await;
+                }
             }
             if !task.preview() {
                 self.downloader_settled(
@@ -1957,6 +1992,7 @@ impl TransferFlow {
     async fn perform_transfer(&self, env: &FlowEnv, task: &mut FlowTask) -> FlowResult<Performed> {
         let result = self.perform_inner(env, task).await;
         self.jobs.try_remove_job(&task.job_ref());
+        self.finish_batch_task(task);
         result
     }
 

@@ -619,6 +619,33 @@ def _check_transfer_workflow() -> list[str]:
     return errors
 
 
+def _check_transfer_scrape() -> list[str]:
+    """transfer_scrape/：场景数与三类动作的计数和 meta 一致，每个场景都有整理历史且没有遗留的批次。"""
+    path = ROOT / "transfer_scrape" / "transfer_scrape.json"
+    if not path.parent.is_dir():
+        return []
+    if not path.is_file():
+        return ["缺少 contracts/transfer_scrape/transfer_scrape.json"]
+    errors: list[str] = []
+    document = json.loads(path.read_text(encoding="utf-8"))
+    meta = document.get("meta") or {}
+    scenarios = document.get("scenarios") or []
+    if not scenarios or meta.get("scenarios") != len(scenarios):
+        errors.append("transfer_scrape.json 的 meta.scenarios 与场景数不符")
+    events = [event for scenario in scenarios for step in scenario.get("steps") or [] for event in step["events"]]
+    for kind in ("notify", "release", "scrape"):
+        count = sum(event.get("op") == kind for event in events)
+        if not count or meta.get(kind) != count:
+            errors.append(f"transfer_scrape.json 的 meta.{kind} 与记录数不符")
+    fields = {"fileitem", "file_list", "meta", "mediainfo", "overwrite"}
+    if any(set(event["payload"]) != fields for event in events if event.get("op") == "scrape"):
+        errors.append("transfer_scrape.json 有字段不符的刮削事件载荷")
+    for scenario in scenarios:
+        if not scenario.get("steps") or "histories" not in scenario or scenario.get("left") != 0:
+            errors.append(f"transfer_scrape.json 中 {scenario.get('name')} 缺少步骤、整理历史，或留有未结束的批次")
+    return errors
+
+
 def _check_transfer_api() -> list[str]:
     """transfer_api/：三份文件齐全，样例数、场景数、请求数与入队任务数与 meta 一致，每个请求都有响应、入队与识别记录。"""
     errors: list[str] = []
@@ -2132,6 +2159,7 @@ def main() -> int:
     errors.extend(_check_monitor())
     errors.extend(_check_transfer_followup())
     errors.extend(_check_transfer_workflow())
+    errors.extend(_check_transfer_scrape())
     errors.extend(_check_transfer_api())
     errors.extend(_check_download_tasks())
     errors.extend(_check_download_submit())

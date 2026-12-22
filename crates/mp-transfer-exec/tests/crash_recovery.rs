@@ -64,6 +64,7 @@ async fn execute(pool: &PgPool, fault: Option<FaultHook>) -> TaskOutcome {
         fault,
         effects: None,
         followup: None,
+        transfer_batch_id: None,
     };
     executor.execute(TASK_ID, LEASE).await
 }

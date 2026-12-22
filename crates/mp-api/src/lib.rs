@@ -199,6 +199,7 @@ pub mod response;
 mod restart_notice;
 pub mod routes;
 pub mod rules_write;
+pub mod scraping;
 pub mod search;
 mod search_stream;
 mod site_notifier;

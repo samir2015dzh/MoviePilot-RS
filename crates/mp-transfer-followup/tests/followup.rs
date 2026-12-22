@@ -19,6 +19,7 @@ use mp_transfer_exec::executor::{JobSummary, SettledTask, TransferFollowup};
 use mp_transfer_exec::model::SettlementResult;
 use mp_transfer_exec::plan::PlanView;
 use mp_transfer_exec::transferinfo::{TransferInfo, fileitem_from_json};
+use mp_transfer_followup::aggregator::{DebounceLoop, LoopTask, TimerHandle};
 use mp_transfer_followup::aiqueue::EnqueueResult;
 use mp_transfer_followup::error::AiQueueResult;
 use mp_transfer_followup::execution::{ExecutionSnapshot, ReplanOutcome, TransferExecutionPort};
@@ -57,6 +58,7 @@ fn settled(case: &Value, already_settled: bool, retry_count: i64) -> SettledTask
         overwrite_declined: case["overwrite_declined"].as_bool().unwrap(),
         retry_count,
         auto_paused: false,
+        transfer_batch_id: None,
     }
 }
 
@@ -147,6 +149,10 @@ struct Harness {
 }
 
 fn harness(pool: &PgPool, aggregation: bool) -> Harness {
+    looped(pool, aggregation, None)
+}
+
+fn looped(pool: &PgPool, aggregation: bool, debounce: Option<Arc<dyn DebounceLoop>>) -> Harness {
     let queue = Arc::new(RecordingQueue::default());
     let messenger = Arc::new(RecordingMessenger::default());
     let settings = FollowupSettings {
@@ -162,7 +168,7 @@ fn harness(pool: &PgPool, aggregation: bool) -> Harness {
         Some(Arc::clone(&queue) as Arc<dyn AiQueueEnqueue>),
         Arc::clone(&messenger) as Arc<dyn TransferMessenger>,
         Arc::new(move || settings.clone()),
-        None,
+        debounce,
     );
     Harness {
         followup,
@@ -319,6 +325,104 @@ async fn success_is_aggregated_only_when_enabled() {
     quiet.followup.close();
     tokio::time::sleep(Duration::from_millis(50)).await;
     assert!(quiet.messenger.successes.lock().unwrap().is_empty());
+}
+
+/// 记录静默窗口任务、由测试决定何时到期的事件循环。
+#[derive(Default)]
+struct ManualLoop(Arc<Mutex<Vec<LoopTask>>>);
+
+struct ManualTimer;
+
+impl TimerHandle for ManualTimer {
+    fn cancel(&self) {}
+}
+
+impl DebounceLoop for ManualLoop {
+    fn call_soon(&self, task: LoopTask) -> Result<(), String> {
+        task();
+        Ok(())
+    }
+
+    fn call_later(&self, _: Duration, task: LoopTask) -> Result<Box<dyn TimerHandle>, String> {
+        self.0.lock().unwrap().push(task);
+        Ok(Box::new(ManualTimer))
+    }
+}
+
+/// 批次内的成功通知等到批次释放才发出一条汇总；需要静默窗口的批次释放后仍等窗口；没有批次的只走静默窗口。
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn success_waits_for_the_batch() {
+    let (_db, pool) = database().await;
+    let task = |file: &str, batch: Option<&str>| {
+        let mut task = settled(&case("movie_copy"), false, 0);
+        task.transferinfo.file_list_new = Some(vec![format!("/library/{file}")]);
+        task.transfer_batch_id = batch.map(str::to_owned);
+        task
+    };
+    let timers = Arc::new(ManualLoop::default());
+    let expire = || {
+        let due = std::mem::take(&mut *timers.0.lock().unwrap());
+        for task in due {
+            task();
+        }
+    };
+    let debounce = || Some(Arc::clone(&timers) as Arc<dyn DebounceLoop>);
+    let quiet = Duration::from_millis(50);
+
+    // 目录批次：任务结束时没有定时器，释放时立即汇总发出，且只发一次。
+    let h = looped(&pool, true, debounce());
+    h.followup
+        .settled("task-47", &task("a.mkv", Some("batch-1")))
+        .await;
+    h.followup
+        .settled("task-47", &task("b.mkv", Some("batch-1")))
+        .await;
+    tokio::time::sleep(quiet).await;
+    assert!(timers.0.lock().unwrap().is_empty());
+    assert!(h.messenger.successes.lock().unwrap().is_empty());
+    h.followup.release_batch("other", false);
+    tokio::time::sleep(quiet).await;
+    assert!(h.messenger.successes.lock().unwrap().is_empty());
+    h.followup.release_batch("batch-1", false);
+    let messenger = Arc::clone(&h.messenger);
+    wait_for(move || !messenger.successes.lock().unwrap().is_empty()).await;
+    h.followup.release_batch("batch-1", false);
+    expire();
+    tokio::time::sleep(quiet).await;
+    let sent = h.messenger.successes.lock().unwrap().clone();
+    assert_eq!(sent.len(), 1);
+    assert_eq!(sent[0].message.file_count, 2);
+
+    // 目录监控逐文件调用的批次：释放后进入静默窗口，窗口内的下一个文件并入同一条。
+    let h = looped(&pool, true, debounce());
+    h.followup
+        .settled("task-47", &task("a.mkv", Some("batch-1")))
+        .await;
+    h.followup.release_batch("batch-1", true);
+    tokio::time::sleep(quiet).await;
+    assert_eq!(timers.0.lock().unwrap().len(), 1);
+    assert!(h.messenger.successes.lock().unwrap().is_empty());
+    h.followup
+        .settled("task-47", &task("b.mkv", Some("batch-2")))
+        .await;
+    expire();
+    tokio::time::sleep(quiet).await;
+    assert!(h.messenger.successes.lock().unwrap().is_empty());
+    h.followup.release_batch("batch-2", true);
+    expire();
+    let messenger = Arc::clone(&h.messenger);
+    wait_for(move || !messenger.successes.lock().unwrap().is_empty()).await;
+    let sent = h.messenger.successes.lock().unwrap().clone();
+    assert_eq!(sent.len(), 1);
+    assert_eq!(sent[0].message.file_count, 2);
+
+    // 恢复回放的任务没有批次：只等静默窗口。
+    let h = looped(&pool, true, debounce());
+    h.followup.settled("task-47", &task("a.mkv", None)).await;
+    assert_eq!(timers.0.lock().unwrap().len(), 1);
+    expire();
+    let messenger = Arc::clone(&h.messenger);
+    wait_for(move || !messenger.successes.lock().unwrap().is_empty()).await;
 }
 
 /// 关闭聚合时按作业汇总发送一次；开启聚合或目录关闭通知时不发送。

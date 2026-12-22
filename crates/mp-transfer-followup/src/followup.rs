@@ -296,12 +296,17 @@ impl TransferResultFollowup {
             return;
         };
         let callback = self.success_callback();
+        // 批次内的任务等批次结束后再发，没有批次的（恢复回放）走静默窗口。
+        let batch = settled.transfer_batch_id.as_deref();
         let scheduled = self.inner.successes.schedule(
             &group_key,
             entry.clone(),
             &callback,
-            self.inner.debounce_loop.as_ref(),
-            None,
+            self.inner
+                .debounce_loop
+                .as_ref()
+                .filter(|_| batch.is_none()),
+            batch,
         );
         if let Err(error) = scheduled {
             tracing::error!("加入整理成功通知聚合缓冲失败，将立即发送：{error}");
@@ -502,6 +507,15 @@ impl TransferFollowup for TransferResultFollowup {
         job: JobSummary,
     ) -> std::pin::Pin<Box<dyn Future<Output = ()> + Send + 'a>> {
         Box::pin(self.job_done(settled, job))
+    }
+
+    fn release_batch(&self, batch_id: &str, notification_debounce: bool) {
+        let debounce_loop = self
+            .inner
+            .debounce_loop
+            .as_ref()
+            .filter(|_| notification_debounce);
+        self.inner.successes.release_batch(batch_id, debounce_loop);
     }
 }
 
