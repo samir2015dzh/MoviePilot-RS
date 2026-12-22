@@ -9,6 +9,7 @@
 //! - [`layout`]：图片类型识别、文件名规范化、目标路径、季图片写到剧集根目录、别名与“同类图片已存在”。
 //! - [`artwork`]：下载图片的校验与格式规范（JPEG/PNG 原样、WebP 转 PNG、安全的 SVG 保留）。
 //! - [`chain`]：[`ScrapingChain`]：文件/目录刮削与整理后的元数据刮削事件处理。
+//! - [`control`] / [`scope`]：同一目录树排队与停机中断；手动刮削的路径范围。
 //! - [`batch`]：整理批次的刮削事件聚合（`ScrapeBatchMixin`）。
 //! - [`storage`] / [`fetch`] / [`settings`]：存储、图片下载与运行配置端口及默认实现。
 //!
@@ -23,6 +24,9 @@
 //!   PNG 只检查块结构与 CRC，不解析辅助块内容；非 UTF-8 编码的 SVG 视为无效图片；极少数 Pillow 抛出
 //!   `ValueError` 以外异常的畸形图片在这里统一按无效图片处理。
 //! - 临时文件名格式不同（Python `NamedTemporaryFile` 的随机名），权限同为 `0o666 & ~umask`。
+//! - 目录里有子项失败时继续刮削其余子项，最后返回失败；Python 在第一个失败处中止整个目录。
+//! - 给出 [`ScrapeScope`] 时不跟随指向范围外的符号链接，也不写入范围外的目录；Python 不检查。
+//! - 有重叠的目录树依次刮削，停机时中断；Python 只串行事件入口。
 //! - 全部 I/O 为异步；事件处理用异步互斥串行（Python 用线程锁）。
 //! - `NfoReader`（插件 SDK 读取 NFO）不移植；`SCRAP_FOLLOW_TMDB` 随整理链（#47）移植；批次聚合只产出事件
 //!   载荷，投递与成功通知聚合的释放由整理链接入。
@@ -30,12 +34,14 @@
 pub mod artwork;
 pub mod batch;
 pub mod chain;
+pub mod control;
 pub mod error;
 pub mod fetch;
 pub mod layout;
 pub mod nfo;
 pub mod policy;
 pub mod pyval;
+pub mod scope;
 pub mod settings;
 pub mod sources;
 pub mod storage;
@@ -45,11 +51,13 @@ pub use batch::{BatchOutcome, BatchTask, ScrapeBatches, ScrapeEventPayload};
 pub use chain::{
     MetadataScrapeEvent, ScrapeDeps, ScrapeOutcome, ScrapeRecognizer, ScrapeRequest, ScrapingChain,
 };
+pub use control::ScrapeControl;
 pub use error::PyError;
 pub use fetch::{HttpImageFetcher, ImageFetcher};
 pub use policy::{
     ScrapingConfig, ScrapingMetadata, ScrapingOption, ScrapingPolicy, ScrapingTarget,
 };
+pub use scope::ScrapeScope;
 pub use settings::{ScrapeSettings, SettingsProvider};
 pub use sources::{MetadataModules, TmdbApiSource, TmdbScraper};
 pub use storage::{LocalScrapeStorage, ScrapeStorage};

@@ -13,7 +13,7 @@ use axum::http::Method;
 use axum::response::Response;
 use axum::routing::get;
 use mp_auth::service::AuthService;
-use mp_meta::{MediaType, MetaInfo};
+use mp_meta::{MediaType, MetaInfo, ParseOptions};
 use mp_naming::{
     CategoryResolver, DeviceTopology, DirQuery, DirectoryConf, DirectoryHelper, Namer,
     NamingSettings, NoRenameHooks, RenameError, pypath,
@@ -185,27 +185,42 @@ fn preview_metainfo(
     custom_words: Option<&str>,
     naming: &Naming,
 ) -> (MetaInfo, Option<String>) {
-    let words: Option<Vec<String>> = custom_words
-        .filter(|w| !w.is_empty())
-        .map(|w| w.split('\n').map(str::to_owned).collect());
     let has_path_sep = (title.contains('/') || title.contains('\\')) && !title.contains("://");
     let title_path = pypath::normalize(&title.replace('\\', "/"));
     let src_path = has_path_sep.then(|| title_path.clone());
-    let options = naming.recognizer.parse_options();
     let suffix = pypath::suffix(&title_path).to_lowercase();
     let is_media = naming
         .settings
         .media_extensions
         .iter()
         .any(|ext| ext.to_lowercase() == suffix);
-    let meta = if has_path_sep && is_media {
-        let mut meta = mp_meta::parse_metainfo_path(&title_path, words.as_deref(), &options);
-        title.clone_into(&mut meta.title);
-        meta
-    } else {
-        mp_meta::parse_metainfo(title, subtitle, words.as_deref(), &options)
-    };
+    let meta = title_metainfo(
+        title,
+        (has_path_sep && is_media).then_some(title_path.as_str()),
+        subtitle,
+        custom_words,
+        &naming.recognizer.parse_options(),
+    );
     (meta, src_path)
+}
+
+/// 标题是媒体文件路径（`path`）时按路径解析并保留原标题，否则按标题与副标题解析；`custom_words` 每行一条。
+pub(crate) fn title_metainfo(
+    title: &str,
+    path: Option<&str>,
+    subtitle: Option<&str>,
+    custom_words: Option<&str>,
+    options: &ParseOptions,
+) -> MetaInfo {
+    let words: Option<Vec<String>> = custom_words
+        .filter(|w| !w.is_empty())
+        .map(|w| w.split('\n').map(str::to_owned).collect());
+    let Some(path) = path else {
+        return mp_meta::parse_metainfo(title, subtitle, words.as_deref(), options);
+    };
+    let mut meta = mp_meta::parse_metainfo_path(path, words.as_deref(), options);
+    title.clone_into(&mut meta.title);
+    meta
 }
 
 /// `_resolve_preview_target_dir`：重命名路径里的媒体根目录，没有时按父目录层级推导。

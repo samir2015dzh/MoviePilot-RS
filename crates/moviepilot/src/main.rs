@@ -434,6 +434,7 @@ async fn run() -> Result<restart::Exit, Box<dyn std::error::Error>> {
     // 资源搜索：站点访问、识别链、分类策略与搜索进度都取自各自的运行时。
     let search = mp_api::search::SearchRuntime::default();
     let search_stop = search.stop.clone();
+    let scrapes = state.scrape_control().clone();
     state.set_search(search);
     scheduler.init().await?;
     state.set_scheduler(scheduler.clone());
@@ -481,6 +482,8 @@ async fn run() -> Result<restart::Exit, Box<dyn std::error::Error>> {
             mapping_tasks.close();
             // 资源搜索与订阅搜索立即停止，未完成的订阅任务交还队列；搜索事件流可能持续几分钟，日志与进度的实时流没有尽头，同样提前结束。
             search_stop.stop();
+            // 刮削一个目录可能要下载很多图片，立即中断；写到一半的文件不会留在媒体库里。
+            scrapes.stop();
             live_streams.stop();
         }
     });

@@ -1474,6 +1474,37 @@ def _check_media_api() -> list[str]:
     return errors
 
 
+def _check_media_recognize() -> list[str]:
+    """media_recognize/（工单 #90）：三份文件齐全，计数与 meta 一致，场景名唯一，记录完整，外部请求都有对应的应答。"""
+    base = ROOT / "media_recognize"
+    if not base.is_dir():
+        return []
+    errors: list[str] = []
+    for name in ("recognize", "scrape", "ruletest"):
+        path = base / f"{name}.json"
+        if not path.is_file():
+            errors.append(f"contracts/media_recognize 缺少 {name}.json")
+            continue
+        document = json.loads(path.read_text(encoding="utf-8"))
+        meta, scenarios = document.get("meta") or {}, document.get("scenarios") or []
+        entries = [entry for scenario in scenarios for entry in scenario.get("exchanges") or []]
+        if not entries or meta.get("scenarios") != len(scenarios) or meta.get("exchanges") != len(entries):
+            errors.append(f"media_recognize/{name}.json 的 meta 计数与场景不符")
+        names = [scenario.get("name") for scenario in scenarios]
+        if len(set(names)) != len(names):
+            errors.append(f"media_recognize/{name}.json 有重复场景名")
+        fields = {"request", "requests", "response", "module_errors"} | ({"final_tree"} if name == "scrape" else set())
+        if any(not fields <= entry.keys() for entry in entries):
+            errors.append(f"media_recognize/{name}.json 有不完整的记录")
+        if any(request.get("route") is None and not request.get("dropped") for entry in entries for request in entry.get("requests") or []):
+            errors.append(f"media_recognize/{name}.json 有没有应答的外部请求")
+        if any(not (scenario.get("deviation") or {"reason": True}).get("reason") for scenario in scenarios):
+            errors.append(f"media_recognize/{name}.json 的有意差异没有写明理由")
+        if not re.fullmatch(r"(\d)\1{31}", (document.get("environment") or {}).get("fake_key") or ""):
+            errors.append(f"media_recognize/{name}.json 的 environment.fake_key 不是固定假值")
+    return errors
+
+
 def _check_subscribe_execution() -> list[str]:
     """subscribe_execution/（工单 #75）：三份文件齐全，条目数与 meta 一致，场景名唯一，每步与每个请求都有结果和表的快照。"""
     base = ROOT / "subscribe_execution"
@@ -2070,6 +2101,7 @@ def main() -> int:
     errors.extend(_check_subscribe_refresh())
     errors.extend(_check_subscribe_search())
     errors.extend(_check_media_api())
+    errors.extend(_check_media_recognize())
     errors.extend(_check_search_api())
     errors.extend(_check_subscribe_execution())
     errors.extend(_check_subscribe_activity())
