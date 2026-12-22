@@ -23,6 +23,7 @@ use mp_subscribe::service::PublishEvent;
 use mp_subscribe::view::ExecutionStatusSource;
 use mp_subscribe::{SubscribeChain, SubscriptionService};
 use mp_subscribe_queue::{ExecutionStatus, SearchQueue};
+use mp_subscribe_refresh::MatchShared;
 use serde_json::Value;
 
 use crate::download_submit::page_url;
@@ -74,6 +75,8 @@ pub struct SubscriptionRuntime {
     pub new_search: Arc<dyn NewSubscriptionSearch>,
     /// 待确认下载与批量下载；为 `None` 时使用单个下载提交链。
     pub downloads: Option<Arc<dyn SubscriptionDownloads>>,
+    /// 订阅执行准入与匹配轮次锁；刷新（#81）与搜索（#82）必须使用同一份。
+    pub matching: MatchShared,
     /// 响应返回后继续执行的任务；停机时由注入方关闭。
     pub background: BackgroundTasks,
 }
@@ -99,6 +102,7 @@ impl Default for SubscriptionRuntime {
             messenger: Arc::new(LogMessenger),
             new_search: Arc::new(NoAutomaticSearch),
             downloads: None,
+            matching: MatchShared::default(),
             background: BackgroundTasks::default(),
         }
     }
@@ -164,6 +168,17 @@ impl SubscriptionMedia for ChainMedia {
             if let Some(catalog) = self.catalog.get() {
                 catalog.obtain_images(media).await;
             }
+        })
+    }
+
+    fn supplement(&self, media: MediaInfo) -> BoxFuture<'_, MediaInfo> {
+        Box::pin(async move { self.chain.current().supplement_media_info(media).await })
+    }
+
+    fn finalize(&self, media: MediaInfo) -> BoxFuture<'_, MediaInfo> {
+        Box::pin(async move {
+            let finalized = self.chain.current().finalize(Some(media.clone())).await;
+            finalized.unwrap_or(media)
         })
     }
 }

@@ -340,6 +340,31 @@ pub struct SiteFact {
     pub seconds: Option<f64>,
 }
 
+impl SiteFact {
+    /// Python 事实字典的 JSON 形式，没有的计数不写出。
+    #[must_use]
+    pub fn to_value(&self) -> Map<String, Value> {
+        let mut fact = Map::new();
+        fact.insert("id".into(), self.id.clone());
+        fact.insert("name".into(), self.name.clone());
+        fact.insert("status".into(), self.status.into());
+        fact.insert("attempted".into(), self.attempted.into());
+        fact.insert("retry_after".into(), self.retry_after.into());
+        for (name, count) in [
+            ("candidates", self.candidates),
+            ("new_candidates", self.new_candidates),
+        ] {
+            if let Some(count) = count {
+                fact.insert(name.into(), count.into());
+            }
+        }
+        if let Some(seconds) = self.seconds {
+            fact.insert("seconds".into(), seconds.into());
+        }
+        fact
+    }
+}
+
 /// 单个站点的刷新结果。
 #[derive(Debug, Clone, PartialEq)]
 pub struct SiteRefresh {
@@ -897,8 +922,13 @@ impl TorrentsChain {
         Ok(results)
     }
 
-    /// `refresh_indexers`：刷新入口共享的有效站点范围。
-    async fn refresh_indexers(&self, sites: &[i64]) -> Result<Vec<Value>, String> {
+    /// `refresh_indexers`：刷新入口共享的有效站点范围；`sites` 为空时使用系统配置 `RssSites`，仍为空则为全部站点，
+    /// 纯音乐站点不参与。
+    ///
+    /// # Errors
+    ///
+    /// 系统配置或站点目录无法读取。
+    pub async fn refresh_indexers(&self, sites: &[i64]) -> Result<Vec<Value>, String> {
         let selected: Vec<Value> = if sites.is_empty() {
             let text: Option<Option<String>> = sqlx::query_scalar(
                 "SELECT value::text FROM systemconfig WHERE key = 'RssSites' ORDER BY id LIMIT 1",

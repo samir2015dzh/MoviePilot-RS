@@ -1257,6 +1257,51 @@ def _check_subscribe_completion() -> list[str]:
     return errors
 
 
+def _check_subscribe_refresh() -> list[str]:
+    """subscribe_refresh/（工单 #81）：四份文件齐全，条目数与 meta 一致，场景名唯一，记录完整，有意差异都写明原因。"""
+    base = ROOT / "subscribe_refresh"
+    if not base.is_dir():
+        return []
+    errors: list[str] = []
+    documents = {}
+    for name in ("schedule", "rules", "match", "api"):
+        path = base / f"{name}.json"
+        if not path.is_file():
+            return [f"contracts/subscribe_refresh 缺少 {name}.json"]
+        documents[name] = json.loads(path.read_text(encoding="utf-8"))
+    schedule, rules, match, api = (documents[name] for name in ("schedule", "rules", "match", "api"))
+    steps = [step for run in schedule.get("runs") or [] for step in run.get("steps") or []]
+    scenarios = match.get("scenarios") or []
+    kinds = ("routes", "selections", "reparse", "same_media", "sites", "params")
+    counts = {
+        "schedule": {"slots": len(schedule.get("slots") or []), "restored": len(schedule.get("restored") or []), "steps": len(steps)},
+        "rules": {"cases": sum(len(rules.get(kind) or []) for kind in kinds)},
+        "match": {"scenarios": len(scenarios), "steps": sum(len(scenario.get("steps") or []) for scenario in scenarios)},
+        "api": {"exchanges": len(api.get("exchanges") or [])},
+    }
+    for name, expected in counts.items():
+        meta = documents[name].get("meta") or {}
+        if not all(expected.values()) or any(meta.get(key) != count for key, count in expected.items()):
+            errors.append(f"subscribe_refresh/{name}.json 的 meta 计数与记录不符")
+    if any(not {"op", "result", "snapshot", "next_due"} <= step.keys() for step in steps):
+        errors.append("subscribe_refresh/schedule.json 有不完整的记录")
+    if any(not {"request", "response", "calls"} <= exchange.keys() for exchange in api.get("exchanges") or []):
+        errors.append("subscribe_refresh/api.json 有不完整的记录")
+    names = [scenario.get("name") for scenario in scenarios]
+    if len(set(names)) != len(names):
+        errors.append("subscribe_refresh/match.json 有重复场景名")
+    tables = {"subscribe", "subscribehistory", "subscribeactivity", "outboxmessage"}
+    for scenario in scenarios:
+        name = scenario.get("name")
+        if not scenario.get("steps") or any(not {"op", "args", "error", "calls"} <= step.keys() for step in scenario["steps"]):
+            errors.append(f"subscribe_refresh/match.json 的场景 {name} 有不完整的记录")
+        if set(scenario.get("tables") or {}) != tables:
+            errors.append(f"subscribe_refresh/match.json 的场景 {name} 缺少四张表的快照")
+        if "deviation" in scenario and not scenario["deviation"]:
+            errors.append(f"subscribe_refresh/match.json 的场景 {name} 没有写明差异")
+    return errors
+
+
 def _check_media_api() -> list[str]:
     """media_api/（工单 #77）：五份文件齐全，计数与 meta 一致，场景名唯一，记录完整，外部请求都有对应的应答。"""
     base = ROOT / "media_api"
@@ -1844,6 +1889,7 @@ def main() -> int:
     errors.extend(_check_subscribe())
     errors.extend(_check_subscribe_create())
     errors.extend(_check_subscribe_completion())
+    errors.extend(_check_subscribe_refresh())
     errors.extend(_check_media_api())
     errors.extend(_check_search_api())
     errors.extend(_check_subscribe_execution())

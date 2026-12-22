@@ -1858,6 +1858,7 @@ dependencies = [
  "mp-sitebridge",
  "mp-storage",
  "mp-subscribe",
+ "mp-subscribe-refresh",
  "mp-torrent",
  "mp-transfer",
  "mp-transfer-flow",
@@ -1914,6 +1915,7 @@ dependencies = [
  "mp-storage",
  "mp-subscribe",
  "mp-subscribe-queue",
+ "mp-subscribe-refresh",
  "mp-torrent",
  "mp-transfer",
  "mp-transfer-exec",
@@ -2667,6 +2669,8 @@ dependencies = [
  "mp-outbox",
  "mp-recognize",
  "mp-runtime",
+ "mp-search",
+ "mp-site",
  "mp-transfer",
  "serde_json",
  "sqlx",
@@ -2695,6 +2699,36 @@ dependencies = [
  "thiserror",
  "tokio",
  "tracing",
+]
+
+[[package]]
+name = "mp-subscribe-refresh"
+version = "0.1.0"
+dependencies = [
+ "indexmap",
+ "jiff",
+ "mp-classify",
+ "mp-core",
+ "mp-db",
+ "mp-download",
+ "mp-history",
+ "mp-log",
+ "mp-media",
+ "mp-meta",
+ "mp-outbox",
+ "mp-recognize",
+ "mp-rss",
+ "mp-runtime",
+ "mp-site",
+ "mp-subscribe",
+ "mp-subscribe-queue",
+ "mp-torrent",
+ "mp-transfer",
+ "serde_json",
+ "sqlx",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
 ]
 
 [[package]]

@@ -153,8 +153,9 @@ pub fn candidate_contract_changed(
         || prepared.filter_groups != current.filter_groups
 }
 
-/// 种子是否覆盖仍需洗版的剧集；没有集号按合集处理。
-fn covers_pending_episodes(meta: &MetaInfo, subscribe: &SubscriptionSnapshot) -> bool {
+/// 种子是否覆盖仍需洗版的剧集；没有集号按合集处理（Python `_is_episode_range_covered`）。
+#[must_use]
+pub fn covers_pending_episodes(meta: &MetaInfo, subscribe: &SubscriptionSnapshot) -> bool {
     let episodes = meta.episode_list();
     let pending = get_pending_best_version_episodes(subscribe, None, None);
     episodes.is_empty()

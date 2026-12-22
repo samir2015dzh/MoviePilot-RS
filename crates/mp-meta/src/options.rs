@@ -12,7 +12,9 @@ use crate::regex::Regex;
 use crate::release_group::{build_release_groups_pattern, compile_release_group_regex};
 use crate::streaming::StreamingPlatforms;
 use crate::variant::PreparedVariantRules;
-use crate::words::{PreparedWords, normalize_global_custom_words, resolve_custom_words};
+use crate::words::{
+    PreparedWords, WordsMatcher, normalize_global_custom_words, resolve_custom_words,
+};
 
 /// 默认媒体、字幕与音频文件扩展名列表（对应 Python `RMT_MEDIAEXT + RMT_SUBEXT + RMT_AUDIOEXT`）。
 pub const DEFAULT_MEDIA_EXTS: &[&str] = &[
@@ -112,6 +114,12 @@ impl Default for ParseOptions {
 }
 
 impl ParseOptions {
+    /// 与本选项使用同一份全局识别词的匹配器（Python `WordsMatcher()`）。
+    #[must_use]
+    pub fn words_matcher(&self) -> WordsMatcher {
+        WordsMatcher::with_global_words(self.global_custom_words.clone())
+    }
+
     /// 返回默认内置配置对应的共享解析选项（带内置扩展名、制作组与流媒体平台）。
     #[must_use]
     pub fn default_shared() -> Arc<Self> {

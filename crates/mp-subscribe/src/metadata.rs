@@ -50,8 +50,10 @@ impl CheckHost for SilentHost {}
 type FactKey = (String, String, String, Option<i64>, Option<String>);
 
 /// 单轮新鲜媒体事实（Python `FreshFactLease`）：合并相同媒体的识别，包括识别不到的结果。
+///
+/// 只在一轮检查、搜索或匹配内使用，不跨轮保存。
 #[derive(Debug, Default)]
-struct FreshFacts(HashMap<FactKey, Option<MediaInfo>>);
+pub struct FreshFacts(HashMap<FactKey, Option<MediaInfo>>);
 
 /// 身份或类型缺失的订阅不与其他订阅共用识别结果。
 fn fact_key(subscribe: &SubscriptionSnapshot) -> Option<FactKey> {
@@ -252,8 +254,12 @@ impl SubscribeChain {
         Ok(Some(updated))
     }
 
-    /// 本轮的新鲜识别结果。
-    async fn fresh_media(
+    /// 本轮的新鲜识别结果；识别不到时为 `None`。
+    ///
+    /// # Errors
+    ///
+    /// 识别链出错；错误不会记入 `facts`，下一条相同目标的订阅会重新识别。
+    pub async fn fresh_media(
         &self,
         subscribe: &SubscriptionSnapshot,
         meta: &mut MetaInfo,

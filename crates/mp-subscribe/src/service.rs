@@ -313,6 +313,11 @@ impl SubscriptionService {
         &self.pool
     }
 
+    /// 当前活动的二级分类策略；没有时为 `None`。
+    pub(crate) fn active_policy(&self) -> Option<Policy> {
+        (self.policy)()
+    }
+
     /// 直接发布事件（提交后的编排用，不经 Outbox 认领）。
     pub(crate) fn publish_event(
         &self,
