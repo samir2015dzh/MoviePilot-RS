@@ -45,6 +45,82 @@ impl MarkdownRenderer for EscapeMarkdown {
     }
 }
 
+/// 通知用到的 Markdown 子集：反斜杠转义、`**粗体**` 与 `[文字](地址)`，其余字符按字面转义。
+///
+/// 发送时标题先单独转换、包上 `**`，再与正文一起转换一次，已有的转义必须保持不变。斜体、代码、列表与 HTML 标签按
+/// 字面显示（Python 会转换它们）。
+#[derive(Debug, Clone, Copy, Default)]
+pub struct NoticeMarkdown;
+
+impl NoticeMarkdown {
+    /// 一行开头的 `**…**`：返回内容与总长度。
+    fn bold(text: &str) -> Option<(&str, usize)> {
+        let inner = text.strip_prefix("**")?;
+        let mut escaped = false;
+        for (index, c) in inner.char_indices() {
+            if c == '\n' {
+                return None;
+            }
+            if !escaped && c == '*' && inner[index..].starts_with("**") {
+                let content = &inner[..index];
+                let valid = !content.is_empty() && content.trim() == content;
+                return valid.then_some((content, index + 4));
+            }
+            escaped = c == '\\' && !escaped;
+        }
+        None
+    }
+
+    /// `[文字](http 地址)`：返回文字、地址与总长度；地址里的括号要成对。
+    fn link(text: &str) -> Option<(&str, &str, usize)> {
+        let (label, rest) = text.strip_prefix('[')?.split_once("](")?;
+        let http = rest.starts_with("http://") || rest.starts_with("https://");
+        if !http || label.is_empty() || label.contains(['[', ']', '\n']) {
+            return None;
+        }
+        let mut depth = 0_usize;
+        for (index, c) in rest.char_indices() {
+            match c {
+                '(' => depth += 1,
+                ')' if depth == 0 => {
+                    return Some((label, &rest[..index], label.len() + index + 4));
+                }
+                ')' => depth -= 1,
+                c if c.is_whitespace() => return None,
+                _ => {}
+            }
+        }
+        None
+    }
+}
+
+impl MarkdownRenderer for NoticeMarkdown {
+    fn standardize(&self, text: &str) -> String {
+        let mut out = String::with_capacity(text.len());
+        let mut rest = text;
+        while let Some(c) = rest.chars().next() {
+            let next = rest[c.len_utf8()..].chars().next();
+            if c == '\\'
+                && let Some(next) = next.filter(char::is_ascii_punctuation)
+            {
+                out.push_str(&EscapeMarkdown.standardize(next.encode_utf8(&mut [0; 4])));
+                rest = &rest[2..];
+            } else if let Some((content, length)) = Self::bold(rest) {
+                let _ = write!(out, "*{}*", self.standardize(content));
+                rest = &rest[length..];
+            } else if let Some((label, url, length)) = Self::link(rest) {
+                let url = url.replace('\\', "\\\\").replace(')', "\\)");
+                let _ = write!(out, "[{}]({url})", self.standardize(label));
+                rest = &rest[length..];
+            } else {
+                out.push_str(&EscapeMarkdown.standardize(c.encode_utf8(&mut [0; 4])));
+                rest = &rest[c.len_utf8()..];
+            }
+        }
+        out
+    }
+}
+
 /// `_normalize_parse_mode`：`None` 为 MarkdownV2，空白为纯文本，别名不区分大小写，未知值回落 `MarkdownV2`。
 #[must_use]
 pub fn normalize_parse_mode(parse_mode: Option<&str>) -> &'static str {

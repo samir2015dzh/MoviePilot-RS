@@ -21,7 +21,9 @@ pub async fn assemble(
     bus: &EventBus,
     clock: &Arc<dyn Clock>,
 ) -> Result<Messenger, Box<dyn std::error::Error>> {
-    let messages = compose(auth, Some(bus.clone()), Arc::clone(clock));
+    let messages = compose(state, auth, Some(bus.clone()), Arc::clone(clock))
+        .await
+        .map_err(|error| error.message)?;
     messages.start().await?;
     state.set_messages(auth, messages);
     state

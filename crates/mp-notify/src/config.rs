@@ -9,7 +9,7 @@ use std::sync::Arc;
 use serde_json::Value;
 
 use crate::clawbot::bot::{StateStore, WechatClawBot};
-use crate::py::{self, JsonMap};
+use crate::py::JsonMap;
 use crate::runtime::NotifyEnv;
 use crate::telegram::client::{Telegram, TelegramDeps};
 use crate::wechat::app::WeChat;
@@ -38,66 +38,40 @@ fn opt_string(map: &JsonMap, key: &str) -> Result<Option<String>, String> {
     match map.get(key) {
         None | Some(Value::Null) => Ok(None),
         Some(Value::String(s)) => Ok(Some(s.clone())),
-        Some(other) => Err(format!(
-            "{key}: Input should be a valid string [input_value={}]",
-            py::py_repr(other)
-        )),
+        Some(_) => Err(format!("{key}: Input should be a valid string")),
     }
 }
 
 impl NotificationConf {
-    /// 按 `NotificationConf(**conf)` 的字段类型校验一条配置。
+    /// 按 `NotificationConf(**conf)` 的字段类型校验一条配置；错误提示不带提交的值（可能是渠道凭据）。
     pub fn from_map(map: &JsonMap, env: &NotifyEnv) -> Result<Self, String> {
         let id = match map.get("id") {
             None => env.hooks.uuid4(),
             Some(Value::String(s)) => s.clone(),
-            Some(other) => {
-                return Err(format!(
-                    "id: Input should be a valid string [input_value={}]",
-                    py::py_repr(other)
-                ));
-            }
+            Some(_) => return Err("id: Input should be a valid string".to_owned()),
         };
         let config = match map.get("config") {
             None => Some(JsonMap::new()),
             Some(Value::Null) => None,
             Some(Value::Object(m)) => Some(m.clone()),
-            Some(other) => {
-                return Err(format!(
-                    "config: Input should be a valid dictionary [input_value={}]",
-                    py::py_repr(other)
-                ));
-            }
+            Some(_) => return Err("config: Input should be a valid dictionary".to_owned()),
         };
         let switchs = match map.get("switchs") {
             None | Some(Value::Null) => Vec::new(),
             Some(Value::Array(items)) => items
                 .iter()
                 .map(|v| {
-                    v.as_str().map(str::to_owned).ok_or_else(|| {
-                        format!(
-                            "switchs: Input should be a valid string [input_value={}]",
-                            py::py_repr(v)
-                        )
-                    })
+                    v.as_str()
+                        .map(str::to_owned)
+                        .ok_or_else(|| "switchs: Input should be a valid string".to_owned())
                 })
                 .collect::<Result<_, _>>()?,
-            Some(other) => {
-                return Err(format!(
-                    "switchs: Input should be a valid list [input_value={}]",
-                    py::py_repr(other)
-                ));
-            }
+            Some(_) => return Err("switchs: Input should be a valid list".to_owned()),
         };
         let enabled = match map.get("enabled") {
             None | Some(Value::Null) => false,
             Some(Value::Bool(b)) => *b,
-            Some(other) => {
-                return Err(format!(
-                    "enabled: Input should be a valid boolean [input_value={}]",
-                    py::py_repr(other)
-                ));
-            }
+            Some(_) => return Err("enabled: Input should be a valid boolean".to_owned()),
         };
         Ok(Self {
             id,
@@ -119,15 +93,13 @@ pub fn parse_notification_configs(value: &Value, env: &NotifyEnv) -> Vec<Notific
     let mut configs = Vec::new();
     for item in items {
         let Value::Object(map) = item else {
-            tracing::warn!(target: "mp_notify", "{NOTIFICATIONS_KEY} 配置格式不正确，已跳过：{}", py::py_str(item));
+            tracing::warn!(target: "mp_notify", "{NOTIFICATIONS_KEY} 配置格式不正确，已跳过");
             continue;
         };
         match NotificationConf::from_map(map, env) {
             Ok(conf) => configs.push(conf),
             Err(err) => {
-                let name = map
-                    .get("name")
-                    .map_or_else(|| "None".to_owned(), py::py_str);
+                let name = map.get("name").and_then(Value::as_str).unwrap_or("None");
                 tracing::error!(target: "mp_notify", "{NOTIFICATIONS_KEY} 配置 {name} 校验失败，已跳过：{err}");
             }
         }

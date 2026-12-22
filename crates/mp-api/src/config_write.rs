@@ -26,7 +26,7 @@
 //! | `ASYNC_FILE_QUEUE_SIZE` | 日志写队列只建一次，其余日志设置立即生效 |
 //!
 //! `AUTO_UPDATE_RESOURCE` 打开后立即登记周期检查，但“启动一分钟后的首次检查”只在启动时安排。`CONFIG_DIR`、
-//! `MOVIEPILOT_SECRETS_DIR`、`FORWARDED_ALLOW_IPS` 只能由环境变量设置。对应功能还没有移植的设置（插件、通知、订阅定时
+//! `MOVIEPILOT_SECRETS_DIR`、`FORWARDED_ALLOW_IPS` 只能由环境变量设置。对应功能还没有移植的设置（插件、订阅定时
 //! 任务、数据清理、数据库备份、智能体等）可以保存，由各自的工单接入。
 
 use std::collections::BTreeSet;
@@ -126,20 +126,6 @@ impl AppState {
     async fn recover_modules(&self, key: &str) -> Result<(), ApiError> {
         self.send_config_changed(BTreeSet::from([key.to_owned()]), Value::Null, "recover")
             .await
-    }
-
-    /// 系统配置提交之后：值有变化时发布变更，没有变化时只让异常的模块重试。
-    pub(crate) async fn config_saved(
-        &self,
-        key: &str,
-        changed: bool,
-        value: &Value,
-    ) -> Result<(), ApiError> {
-        if changed {
-            self.publish_config_changed([key], value.clone()).await
-        } else {
-            self.recover_modules(key).await
-        }
     }
 
     async fn send_config_changed(

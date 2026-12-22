@@ -4,7 +4,6 @@
 //! [`CleanupMessenger`]、站点数据的 [`SiteNotifier`]），由 [`Messenger`] 统一实现：补全链接、图片与模板变量后交给
 //! [`MessageService`]。没有注入消息服务时各端口只写日志。
 
-use std::path::Path;
 use std::sync::{Arc, PoisonError, RwLock};
 
 use jiff::tz::TimeZone;
@@ -19,10 +18,10 @@ use mp_message::service::{MessageDeps, clawbot_store, system_hostname};
 use mp_message::system::{Level, SystemMessage};
 use mp_message::{Message, MessageService, RenderContext};
 use mp_notify::config::ClientDeps;
-use mp_notify::image::DirectImageFetcher;
-use mp_notify::runtime::NotifyEnv;
+use mp_notify::image::{DirectImageFetcher, ImageFetcher};
+use mp_notify::runtime::{ImageUrlMapper, NotifyEnv};
 use mp_notify::telegram::client::TelegramDeps;
-use mp_notify::telegram::format::EscapeMarkdown;
+use mp_notify::telegram::format::NoticeMarkdown;
 use mp_runtime::clock::Clock;
 use mp_runtime::event::{BoxFuture, EventBus};
 use mp_site_access::SiteMessage;
@@ -36,53 +35,87 @@ use serde_json::{Map, Value};
 use crate::AppState;
 use crate::catalog;
 use crate::download_submit::page_url;
+use crate::response::ApiError;
 
 /// 渠道客户端读取的部署设置，任一变更都要重建渠道。
 pub const CLIENT_SETTINGS: &[&str] = &["PROXY_HOST", "APP_DOMAIN", "PROJECT_NAME"];
 
+/// 通知图片的下载方式，三个渠道下载海报、原图与附图都经它。
+///
+/// 目前直接连接来源地址；图片代理（#91）合并后在这里换成会检查地址并带缓存的实现。
+///
+/// # Errors
+///
+/// 读取媒体服务器配置失败。
+#[allow(clippy::unused_async)] // 换成图片代理后要等媒体服务器配置
+async fn image_fetcher(
+    _state: &AppState,
+    service: &Arc<AuthService>,
+) -> Result<Arc<dyn ImageFetcher>, ApiError> {
+    Ok(Arc::new(DirectImageFetcher {
+        proxy: service.settings().proxy().map(|proxy| proxy.https),
+        trust_env: true,
+    }))
+}
+
+/// 企业微信图文消息的图片地址改写。
+///
+/// 目前原样使用；图片代理（#91）合并后在这里换成本站的签名地址，设置在每次改写时读取当前值。
+fn wechat_image_urls(_settings: &Arc<RwLock<Settings>>) -> ImageUrlMapper {
+    Arc::new(str::to_owned)
+}
+
 /// 按当前部署设置组合渠道客户端的依赖。
 ///
-/// 图片直接从来源地址下载；经本站代理的图片地址（[`NotifyEnv::image_url_mapper`]）与图片缓存由图片代理（#91）接入。
-#[must_use]
-pub fn client_deps(settings: &Settings, temp: &Path) -> ClientDeps {
-    let proxy = settings.proxy().map(|proxy| proxy.https);
-    let env = NotifyEnv {
-        proxy: proxy.clone(),
-        user_agent: settings.user_agent(catalog::app_version()),
-        app_domain: Some(settings.app_domain.clone()).filter(|domain| !domain.is_empty()),
-        ..NotifyEnv::default()
-    };
-    ClientDeps {
+/// # Errors
+///
+/// 读取媒体服务器配置失败。
+pub async fn client_deps(
+    state: &AppState,
+    service: &Arc<AuthService>,
+) -> Result<ClientDeps, ApiError> {
+    let images = image_fetcher(state, service).await?;
+    let settings = service.settings().clone();
+    Ok(ClientDeps {
         telegram: TelegramDeps {
-            images: Arc::new(DirectImageFetcher {
-                proxy,
-                trust_env: env.trust_env,
-            }),
-            markdown: Arc::new(EscapeMarkdown),
+            images: Arc::clone(&images),
+            markdown: Arc::new(NoticeMarkdown),
             forwarder: None,
         },
-        env,
-        clawbot_store: clawbot_store(temp),
-    }
+        env: NotifyEnv {
+            proxy: settings.proxy().map(|proxy| proxy.https),
+            user_agent: settings.user_agent(catalog::app_version()),
+            app_domain: Some(settings.app_domain.clone()).filter(|domain| !domain.is_empty()),
+            image_url_mapper: wechat_image_urls(service.settings_handle()),
+            images: Some(images),
+            ..NotifyEnv::default()
+        },
+        clawbot_store: clawbot_store(&settings.temp_path()),
+    })
 }
 
 /// 创建消息服务；渠道、发送时段与发送队列在 [`MessageService::start`] 时载入。
-#[must_use]
-pub fn compose(
-    service: &AuthService,
+///
+/// # Errors
+///
+/// 读取媒体服务器配置失败。
+pub async fn compose(
+    state: &AppState,
+    service: &Arc<AuthService>,
     bus: Option<EventBus>,
     clock: Arc<dyn Clock>,
-) -> MessageService {
-    let settings = service.settings();
-    MessageService::new(MessageDeps {
+) -> Result<MessageService, ApiError> {
+    let clients = client_deps(state, service).await?;
+    let superuser = service.settings().superuser.clone();
+    Ok(MessageService::new(MessageDeps {
         pool: service.pool().clone(),
         clock,
         tz: TimeZone::system(),
-        superuser: settings.superuser.clone(),
+        superuser,
         bus,
         hostname: system_hostname(),
-        clients: client_deps(&settings, &settings.temp_path()),
-    })
+        clients,
+    }))
 }
 
 /// 各业务通知端口的统一实现。
@@ -326,11 +359,11 @@ impl AppState {
     }
 
     /// 消息服务；尚未注入时为 503。
-    pub fn messages(&self) -> Result<&MessageService, crate::response::ApiError> {
+    pub fn messages(&self) -> Result<&MessageService, ApiError> {
         self.messenger
             .get()
             .map(Messenger::service)
-            .ok_or_else(crate::response::ApiError::not_ready)
+            .ok_or_else(ApiError::not_ready)
     }
 
     /// 下载与订阅的通知端口；尚未注入消息服务时只写日志。

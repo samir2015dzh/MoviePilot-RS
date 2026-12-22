@@ -32,6 +32,9 @@ const UPDATE_CHECK_INTERVAL_SECONDS: i64 = 6 * 3600;
 /// 启动后首次检查资源更新的延迟（Python `next_run_time=now + 1 分钟`）。
 const FIRST_UPDATE_CHECK_DELAY: Duration = Duration::from_mins(1);
 
+/// 等待消息服务就绪的上限（单位 0.1 秒）。
+const MESSENGER_WAIT_TENTHS: u32 = 300;
+
 /// 站点页地址（Python `MP_DOMAIN("#/site")`；`APP_DOMAIN` 为空时为空）。
 fn site_link(app_domain: &str) -> String {
     if app_domain.is_empty() {
@@ -83,6 +86,13 @@ impl AuthContext for Context {
 
     fn publish(&self, message: AuthMessage) -> BoxFuture<'_, ()> {
         Box::pin(async move {
+            // 启动认证与消息服务的装配同时进行，先等后者就绪。
+            for _ in 0..MESSENGER_WAIT_TENTHS {
+                if self.state.messenger().is_some() {
+                    break;
+                }
+                tokio::time::sleep(Duration::from_millis(100)).await;
+            }
             let Some(messenger) = self.state.messenger() else {
                 info!("用户认证消息：{message:?}");
                 return;
@@ -93,6 +103,10 @@ impl AuthContext for Context {
                         level: None,
                         ..SystemMessage::system(&title, &message, Level::Info)
                     });
+                }
+                AuthMessage::Warning { title, message } => {
+                    let message = SystemMessage::system(&title, &message, Level::Warning);
+                    messenger.service().system().put(message);
                 }
                 AuthMessage::Notify { title, text, link } => {
                     let link = Some(link).filter(|link| !link.is_empty());

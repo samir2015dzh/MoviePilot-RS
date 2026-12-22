@@ -57,7 +57,7 @@ pub fn normalize(items: Vec<ConfigItem>, validate: bool) -> Result<Vec<Value>, S
         if name.is_empty() {
             return Err("通知渠道名称不能为空".into());
         }
-        if !names.insert(name.to_lowercase()) {
+        if !names.insert(name.to_uppercase().to_lowercase()) {
             return Err(format!("通知渠道名称重复：{name}"));
         }
         let legacy = legacy_keys(item.get("type").and_then(Value::as_str).unwrap_or_default());
@@ -112,33 +112,37 @@ pub fn previous_items(saved: &Value) -> Vec<ConfigItem> {
         .collect()
 }
 
-/// 渠道配置里的凭据字段：令牌、密钥与 Webhook 地址，以及带账号、密码或查询参数的地址。
-fn is_secret(key: &str, value: &str) -> bool {
+/// 名称表明是凭据的字段：令牌、密钥与 Webhook 地址。
+fn is_secret_key(key: &str) -> bool {
     const MARKS: [&str; 6] = ["TOKEN", "SECRET", "AESKEY", "PASSWORD", "WEBHOOK", "COOKIE"];
     let key = key.to_ascii_uppercase();
-    let address = value.split_once("://").is_some_and(|(_, rest)| {
-        let host = rest.split(['/', '?', '#']).next().unwrap_or_default();
-        host.contains('@') || rest.contains('?')
-    });
-    address || MARKS.iter().any(|mark| key.contains(mark)) || key.ends_with("KEY")
+    MARKS.iter().any(|mark| key.contains(mark)) || key.ends_with("KEY")
 }
 
-/// 对外返回的渠道配置：凭据替换为 `***`。
+/// 带账号、密码或查询参数的地址，其中可能有凭据。
+fn is_secret_url(value: &str) -> bool {
+    value.split_once("://").is_some_and(|(_, rest)| {
+        let host = rest.split(['/', '?', '#']).next().unwrap_or_default();
+        host.contains('@') || rest.contains('?')
+    })
+}
+
+/// 对外返回的渠道配置：凭据替换为 `***`，不论值是文本、数字还是列表。
 #[must_use]
 pub fn redacted(items: &[Value]) -> Value {
     fn mask(value: &mut Value) {
         match value {
             Value::Object(map) => {
                 for (key, value) in map.iter_mut() {
-                    match value {
-                        Value::String(text) if !text.is_empty() && is_secret(key, text) => {
-                            REDACTED.clone_into(text);
-                        }
-                        other => mask(other),
+                    if is_secret_key(key) && py::truthy(value) {
+                        *value = json!(REDACTED);
+                    } else {
+                        mask(value);
                     }
                 }
             }
             Value::Array(items) => items.iter_mut().for_each(mask),
+            Value::String(text) if is_secret_url(text) => REDACTED.clone_into(text),
             _ => {}
         }
     }
@@ -153,20 +157,62 @@ pub fn redacted(items: &[Value]) -> Value {
 
 /// 把请求中仍是占位值的凭据还原为同一身份已保存的值：页面可以原样提交脱敏后的配置，不会把 `***` 存成令牌。
 pub fn restore_redacted(items: &mut [Value], previous: &[Value]) {
+    fn restore(value: &mut Value, saved: &Value) {
+        match value {
+            Value::String(text) if text == REDACTED => value.clone_from(saved),
+            Value::Object(map) => {
+                for (key, value) in map.iter_mut() {
+                    if let Some(saved) = saved.get(key) {
+                        restore(value, saved);
+                    }
+                }
+            }
+            Value::Array(items) => {
+                for (index, value) in items.iter_mut().enumerate() {
+                    if let Some(saved) = saved.get(index) {
+                        restore(value, saved);
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
     for item in items {
         let saved = previous
             .iter()
-            .find(|saved| saved["id"] == item["id"] && saved["type"] == item["type"])
-            .and_then(|saved| saved["config"].as_object());
-        let (Some(saved), Some(config)) = (saved, item["config"].as_object_mut()) else {
-            continue;
-        };
-        for (key, value) in config.iter_mut() {
-            if value.as_str() == Some(REDACTED)
-                && let Some(original) = saved.get(key)
-            {
-                value.clone_from(original);
-            }
+            .find(|saved| saved["id"] == item["id"] && saved["type"] == item["type"]);
+        if let Some(saved) = saved {
+            restore(&mut item["config"], &saved["config"]);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn credentials_are_masked_and_restored() {
+        let saved = json!([{"id": "1", "type": "wechat", "config": {
+            "WECHAT_APP_SECRET": 123, "WECHAT_TOKEN": "t", "WECHAT_ENCODING_AESKEY": ["k"], "WECHAT_CORPID": "corp", "EMPTY_TOKEN": "",
+            "WECHAT_PROXY": "https://u:p@proxy.example.invalid", "LIST": [{"HOOK": "https://hook.example.invalid/?key=1"}, "x"],
+        }}]);
+        let saved = saved.as_array().unwrap();
+        let masked = redacted(saved);
+        assert_eq!(
+            masked[0]["config"],
+            json!({
+                "WECHAT_APP_SECRET": "***", "WECHAT_TOKEN": "***", "WECHAT_ENCODING_AESKEY": "***", "WECHAT_CORPID": "corp", "EMPTY_TOKEN": "",
+                "WECHAT_PROXY": "***", "LIST": [{"HOOK": "***"}, "x"],
+            })
+        );
+        let mut submitted = masked.as_array().unwrap().clone();
+        restore_redacted(&mut submitted, saved);
+        assert_eq!(submitted, *saved);
+        // 换了身份或类型时不还原，凭据不会跟着跑到别的渠道。
+        let mut other = masked.as_array().unwrap().clone();
+        other[0]["type"] = json!("telegram");
+        restore_redacted(&mut other, saved);
+        assert_eq!(other[0]["config"]["WECHAT_TOKEN"], "***");
     }
 }

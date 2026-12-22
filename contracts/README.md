@@ -170,6 +170,8 @@ Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目
 | `notify/wechatclawbot/parse.json` | 3 个入站解析场景（17 步）：去重、管理员命令、附件规整 | 同上 | 4a7a361 |
 | `config_write/api.json` | 系统设置、识别词与过滤规则的写入接口（工单 #85）：真实 FastAPI 应用在一次性 PostgreSQL 与临时 `app.env` 上的 28 个场景、266 个请求（14 个接口，含权限与请求体校验），逐请求记录状态码、响应体、发布的 `ConfigChanged`、`app.env` 全文、`systemconfig`、订阅的规则组引用与订阅活动 | `export_config_write_contract.py` | 5e9c74d |
 | `config_write/schema.json`、`values.json` | 写入时按类型校验的 26 个系统配置键的结构，及真实校验器在 170 个取值上的结果（规范化后的值或错误文本） | 同上 | 5e9c74d |
+| `message/units.json` | 消息通知（工单 #87）：真实的模板渲染 49 例（默认模板、自定义、坏模板与原始对象）、发送时段 23 组配置（跨午夜、坏数据）、按开关路由 224 例、通知开关 9 组、三个渠道的筛选与发送目标 94 例、Telegram 正文转换 17 例、网页实时消息 4 组；渠道客户端是记录器，时钟固定 | `export_message_contract.py` | 5e9c74d |
+| `message/api.json` | 消息历史、通知中心与渠道管理的 6 个接口（工单 #87）：一次性 PostgreSQL 上的 20 个场景、101 个请求（权限、分页、可见范围、清理时间的新旧格式、渠道配置的规整与校验、改名后登录缓存的迁移、管理动作的错误路径），逐请求记录响应、`ConfigChanged`、系统配置与登录缓存；联网的管理动作不在契约里，由 Rust 测试用本机替身验证 | 同上 | 5e9c74d |
 | `emby/scenarios.json`、`module.json` | Emby 媒体服务器：真实 `app/modules/emby` 驱动本地模拟 Emby。客户端 30 个场景（初始化与用户解析、管理员回退、重连、服务器 ID 回退路径、配置缺失、不可达主机、API 密钥错误、用户认证、媒体库与同步库过滤、电影搜索、条目详情与投影、剧集季集的「查询失败」与「未找到」两类结果、缓存 ID 失效重搜、媒体库条目分页与递归、继续观看与最近入库、远程与外网图片、刷新、15 种 Webhook 报文与 6 种异常报文、自定义请求），模块 7 个场景（按 `MediaServers` 初始化与初始化错误、`media_exists`、统计、`mediaserver_*`、Webhook 路由、`test`、`scheduler_job`、用户认证与拦截）；共 417 次请求的请求/应答原文与 296 步结果；固定测试凭据 API 密钥 `emby-test-api-key-0000` | 本仓 `export_emby_contract.py` | 4a7a361 |
 | `emby/units.json` | `format_emby_item`（30）、`from_provider_ids`（15）、`is_compatible`（10）、`emby_episode_numbers`（14）、`emby_query_params`（7）、`emby_latest_watch_state`（10）、`standardize_base_url`（7）、`MediaServerConf` 校验（17） | 同上 | 4a7a361 |
 | `torrent/rules.json` | 种子获取与解析纯规则（工单 #53）：17 个种子样本的 `get_fileinfo_from_torrent_content`、`download_hashes`（v1/v2/混合、截断、尾随垃圾、HTML、磁力）与 `is_magnet_link`，磁力文本哈希 8、`resource_identity` 12、`is_expiring_download_url` 8、`rate_limit_cooldown` 14、`torrent_rate_limit_error` 11、首次下载确认页识别与表单解析 14、`resolve_site_user_agent` 8、`_credential_origin` 14、换票缓存键 `_indirect_torrent_cache_key` 5；`app/domain/torrent.py` 的 `episode_selection_for_context` 8、`select_torrent_files` 12、`select_episode_files` 5、`ConfirmedSelection` 读取 16 与记录 5、`decide_existing_task` 14、`confirmed_target_files` 6 | 本仓 `export_torrent_contract.py` | 4a7a361 |
@@ -739,6 +741,14 @@ CookieCloud 契约（同上；`sync.json` 需要一次性 PostgreSQL，不访问
 /path/to/MoviePilot/.venv/bin/python scripts/export_config_write_contract.py \
   --python-repo /path/to/MoviePilot --output-dir contracts/config_write \
   --pg-url postgresql://postgres@HOST:5432/postgres --pg-prefix t85
+```
+
+消息通知（工单 #87，同上，需要一次性 PostgreSQL；渠道客户端是记录器，不连接任何消息平台）：
+
+```bash
+/path/to/MoviePilot/.venv/bin/python scripts/export_message_contract.py \
+  --python-repo /path/to/MoviePilot --output-dir contracts/message \
+  --pg-url postgresql://postgres@HOST:5432/postgres --pg-prefix t87
 ```
 
 `docs/api-coverage.json`（Rust 版已实现接口清单）不在本目录：它由 `crates/mp-api/tests/readonly_http.rs`

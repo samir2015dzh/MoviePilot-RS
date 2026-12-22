@@ -13,7 +13,7 @@
 //!
 //! 与 Python 版的差异：识别结果不做图片补全（`obtain_images`）与 TMDB 辅助信息补充
 //! （`supplement_tmdb_info`），见 `mp-recognize` 的说明；扩展名规则（工作流与结果事件主题判定）取组合时的
-//! 部署配置；通知里的整理历史页地址（Python `settings.MP_DOMAIN("#/history")`）为空，`MP_DOMAIN` 尚未移植。
+//! 部署配置。
 
 use std::sync::{Arc, PoisonError};
 

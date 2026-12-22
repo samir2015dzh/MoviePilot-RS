@@ -129,11 +129,13 @@ impl SystemMessages {
     pub fn put(&self, message: SystemMessage) {
         let instant = self.clock.now();
         let now = instant.to_zoned_datetime(self.tz.clone());
-        let mut title = message.title.filter(|title| !title.is_empty());
+        let mut title = message.title;
         let role = match message.role {
             Role::System => "system",
             Role::Plugin => {
-                title.get_or_insert_with(|| "插件通知".into());
+                title = title
+                    .filter(|title| !title.is_empty())
+                    .or_else(|| Some("插件通知".into()));
                 "plugin"
             }
         };

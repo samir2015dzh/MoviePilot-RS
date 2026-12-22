@@ -274,8 +274,9 @@ impl ConfigReload {
     /// 重建通知渠道；正在发送的通知用旧的渠道发完。
     async fn reload_notifications(&self, messenger: &Messenger) -> Result<(), String> {
         info!("通知渠道配置变更，重载 通知渠道...");
-        let settings = self.auth.settings().clone();
-        let deps = client_deps(&settings, &settings.temp_path());
+        let deps = client_deps(&self.state, &self.auth)
+            .await
+            .map_err(|error| error.message)?;
         messenger
             .service()
             .reload_channels(Some(deps))

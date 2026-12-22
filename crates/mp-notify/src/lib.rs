@@ -49,10 +49,12 @@
 //! - **Telegram HTML 分块**：实体反转义长度只认数字实体与 20 个常用命名实体，其余命名实体按原文长度计
 //!   （Python 用 `html.unescape` 全表）。
 //! - **Telegram Markdown**：`telegramify-markdown` 未迁移，转换经 [`telegram::format::MarkdownRenderer`] 注入；
-//!   默认 [`telegram::format::EscapeMarkdown`] 只转义 `MarkdownV2` 特殊字符，长 Markdown 按 4096 字符切分。
+//!   默认 [`telegram::format::EscapeMarkdown`] 只转义 `MarkdownV2` 特殊字符，长 Markdown 按 4096 字符切分；
+//!   正式服务用 [`telegram::format::NoticeMarkdown`]，另外支持粗体、链接与已有的转义，其余写法按字面显示。
 //!   测试用契约中的 `standardize` 对照表。
 //! - **Rich Message**：`send_msg(rich_message=…)` 直接按纯文本降级路径发送（Python 先尝试 Rich Message 再降级）。
 //! - **海报下载**：[`image::ImageFetcher`] 由宿主注入；自带的 [`image::DirectImageFetcher`] 没有 Python `ImageHelper` 的缓存与豆瓣签名。
+//! - **远程图片**：注入 [`runtime::NotifyEnv::images`] 后，原图与 `ClawBot` 附图都经它下载，由它检查地址；没有注入时与 Python 一样直接连接。
 //! - **话题 ID**：`TELEGRAM_TOPIC_ID` 只接受 ASCII 数字（Python `str.isdigit()` 也接受其他 Unicode 数字）。
 //! - **`ClawBot` MIME**：只用 Python `mimetypes` 内置表（198 项），不读系统 `/etc/mime.types`。
 //! - **`ClawBot` 相对图片地址**：未配置 `APP_DOMAIN`（[`runtime::NotifyEnv::app_domain`]）时视为加载失败
@@ -70,9 +72,9 @@
 //! - 企业微信智能机器人（WebSocket 长连接 `WeChatBot`）的发送；其 JSON 回调解析已实现。
 //! - `telegramify-markdown` 的完整移植、Rich Message、打字状态、编辑接口对外开放。
 //! - 语音转码（ffmpeg）、豆瓣图片签名与 `APP_DOMAIN` 图片代理（[`runtime::NotifyEnv::image_url_mapper`] 可注入）。
-//! - 通知场景开关（`NotificationSwitchs`）路由、`ChannelAuthorizationService` 统一授权、消息链转发（[`telegram::client::MessageForwarder`] 注入）。
-//! - `ClawBot` 登录状态的文件持久化（实现 [`clawbot::bot::StateStore`]；自带 [`clawbot::bot::MemoryStateStore`] 只在内存）。
-//! - 业务端点（消息回调接口、渠道管理接口）。
+//! - `ChannelAuthorizationService` 统一授权、消息链转发（[`telegram::client::MessageForwarder`] 注入）与消息回调接口。
+//!
+//! 通知场景开关、模板、发送时段、渠道管理与 `ClawBot` 登录状态的文件持久化见 `mp-message`（工单 #87）。
 
 pub mod admin;
 pub mod cards;

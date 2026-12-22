@@ -2,7 +2,7 @@
 //! `_build_transfer_tasks`、`_execute_transfer_tasks`，`execution.py` 的 `__handle_transfer`/`__perform_transfer`/
 //! `__handle_transfer_execution_error`，以及 `records.py` 的手动整理历史判定）。
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashMap};
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 
@@ -22,7 +22,7 @@ use mp_transfer::model::TransferAdmission;
 use mp_transfer::planner::{LocalSources, PlanningContext, TransferPlanner, build_planning_input};
 use mp_transfer::task::TransferTask;
 use mp_transfer_exec::executor::{
-    FAILURE_MESSAGE, MANUAL_REVIEW_MESSAGE, SettledTask, TaskExecutor, TransferFollowup,
+    FAILURE_MESSAGE, JobSummary, MANUAL_REVIEW_MESSAGE, SettledTask, TaskExecutor, TransferFollowup,
 };
 use mp_transfer_exec::handler::{DestinationCleanup, HandlerEnv};
 use mp_transfer_exec::repository::ExecutionRepository;
@@ -37,7 +37,7 @@ use crate::candidates::{
 use crate::error::{FlowError, FlowResult};
 use crate::files::{SharedRules, display_name, file_key, media_year_conflict, path_text, posix};
 use crate::format::{EpisodeFormat, FormatParser};
-use crate::jobs::{JobTaskRef, JobView};
+use crate::jobs::{JobId, JobTaskRef, JobView};
 use crate::meta::{CandidatePlanner, InheritedMeta};
 use crate::recognizer::{BoxFuture, FlowRecognizer, IdQuery, MetaQuery};
 use crate::submission::{
@@ -434,6 +434,8 @@ pub struct TransferFlow {
     pub(crate) leases: TransferLeases,
     pub(crate) execution: ExecutionRepository,
     pub(crate) jobs: JobView,
+    /// 各作业已成功整理的目标文件（`_success_target_files`），作业结束时取走。
+    target_files: std::sync::Mutex<HashMap<JobId, Vec<String>>>,
     pub(crate) stopped: AtomicBool,
     pub(crate) queue: crate::queue::QueueState,
     pub(crate) downloader: crate::downloader::DownloaderState,
@@ -573,6 +575,7 @@ impl TransferFlow {
             leases,
             execution,
             jobs: JobView::new(),
+            target_files: std::sync::Mutex::default(),
             stopped: AtomicBool::new(false),
             queue: crate::queue::QueueState::default(),
             downloader: crate::downloader::DownloaderState::default(),
@@ -1621,7 +1624,7 @@ impl TransferFlow {
                     .await?;
             }
             self.jobs.start_execution(&task.task.fileitem);
-            self.handle_transfer(env, task).await
+            Box::pin(self.handle_transfer(env, task)).await
         }
         .await;
         let (status, message, info) = match result {
@@ -1834,6 +1837,11 @@ impl TransferFlow {
             } else {
                 self.jobs.fail_task(&task.job_ref());
             }
+            let job = self.job_summary(task, &settled.transferinfo);
+            // 前台手动整理的结果由页面直接给出，不发通知（`task.background or not task.manual`）。
+            if let (Some(job), None, Some(followup)) = (job, &foreground, &self.deps.followup) {
+                followup.job_finished(settled, job).await;
+            }
             if !task.preview() {
                 self.downloader_settled(
                     env,
@@ -1851,6 +1859,38 @@ impl TransferFlow {
             status: outcome.status,
             message: outcome.message,
             info,
+        })
+    }
+
+    /// 登记本次成功整理的目标文件；任务所属作业全部到达终态时返回作业汇总。
+    ///
+    /// 没有大小的源文件（目录）按 0 计，汇总为 0 时由通知方改用整理结果累计的字节数；Python 会统计本地源目录，
+    /// 移动整理后同样为 0。
+    fn job_summary(&self, task: &FlowTask, info: &TransferInfo) -> Option<JobSummary> {
+        let job = task.job_ref();
+        let id = crate::jobs::job_id(&job);
+        let files = info.file_list_new.clone().unwrap_or_default();
+        let mut pending = self
+            .target_files
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if info.success && !files.is_empty() {
+            pending.entry(id.clone()).or_default().extend(files.clone());
+        }
+        let season = job.meta?.begin_season;
+        if !self.jobs.is_finished(&job) {
+            return None;
+        }
+        let mut target_files = pending.remove(&id).unwrap_or(files);
+        drop(pending);
+        let mut seen = std::collections::HashSet::new();
+        target_files.retain(|file| seen.insert(file.clone()));
+        let done = self.jobs.success_tasks(job.media, season);
+        Some(JobSummary {
+            count: done.len(),
+            size: done.iter().filter_map(|task| task.fileitem.size).sum(),
+            episodes: self.jobs.season_episodes(job.media, season),
+            target_files,
         })
     }
 

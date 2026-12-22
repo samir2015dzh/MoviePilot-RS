@@ -6,7 +6,7 @@
   },
   "summary": {
     "total": 354,
-    "implemented": 223,
+    "implemented": 229,
     "by_prefix": {
       "/api/v1/auth": [
         2,
@@ -53,7 +53,7 @@
         8
       ],
       "/api/v1/message": [
-        0,
+        4,
         9
       ],
       "/api/v1/mfa": [
@@ -61,7 +61,7 @@
         9
       ],
       "/api/v1/notification": [
-        0,
+        2,
         2
       ],
       "/api/v1/openapi.json": [
@@ -155,6 +155,7 @@
     "DELETE /api/v1/history/download",
     "DELETE /api/v1/history/transfer",
     "DELETE /api/v1/history/transfer/all",
+    "DELETE /api/v1/message/notification",
     "DELETE /api/v1/rule/custom/{rule_id}",
     "DELETE /api/v1/rule/groups/{name:path}",
     "DELETE /api/v1/site/{site_id}",
@@ -209,6 +210,9 @@
     "GET /api/v1/mediaserver/latest",
     "GET /api/v1/mediaserver/library",
     "GET /api/v1/mediaserver/playing",
+    "GET /api/v1/message/history",
+    "GET /api/v1/message/notification",
+    "GET /api/v1/message/web",
     "GET /api/v1/mfa/passkey/list",
     "GET /api/v1/plugin/",
     "GET /api/v1/plugin/dashboard/meta",
@@ -322,6 +326,8 @@
     "POST /api/v1/mfa/passkey/delete",
     "POST /api/v1/mfa/passkey/register/finish",
     "POST /api/v1/mfa/passkey/register/start",
+    "POST /api/v1/notification/config",
+    "POST /api/v1/notification/manage",
     "POST /api/v1/rule/custom",
     "POST /api/v1/rule/groups",
     "POST /api/v1/site/",

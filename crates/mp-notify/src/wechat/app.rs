@@ -544,6 +544,9 @@ impl WeChat {
     }
 
     async fn download_native_image(&self, url: &str) -> Option<Vec<u8>> {
+        if let Some(images) = &self.env.images {
+            return images.fetch_image(url).await;
+        }
         let result = http::get_capped(
             &self.transport(),
             url,

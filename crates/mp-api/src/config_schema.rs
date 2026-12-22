@@ -102,6 +102,13 @@ pub(crate) fn setting_body(
         Err(mut issues) => {
             for issue in &mut issues {
                 issue.location.insert(0, json!("body"));
+                // FastAPI 解析请求体时，非对象项的提示与直接校验模型不同。
+                if issue.error_type == "model_type" {
+                    issue.error_type = "model_attributes_type";
+                    issue.message =
+                        "Input should be a valid dictionary or object to extract fields from"
+                            .into();
+                }
             }
             Err(ApiError::validation(issues))
         }

@@ -72,16 +72,20 @@ impl ChannelKind {
     }
 }
 
-fn stripped(map: &Map<String, Value>, key: &str) -> Option<String> {
+/// 去掉首尾空白后非空的配置文本，原样返回。
+fn text_of(map: &Map<String, Value>, key: &str) -> Option<String> {
     let value = map.get(key).filter(|value| truthy(Some(value)))?;
     let text = py_str(value);
-    let text = py::strip(&text);
-    (!text.is_empty()).then(|| text.to_owned())
+    (!py::strip(&text).is_empty()).then_some(text)
 }
 
-/// 消息在本渠道的个人目标。
+/// 消息在本渠道的个人目标；Telegram 的标识原样使用，另外两个渠道去掉首尾空白。
 fn personal_target(message: &Message, kind: ChannelKind) -> Option<String> {
-    stripped(message.targets.as_ref()?, kind.target_key())
+    let target = text_of(message.targets.as_ref()?, kind.target_key())?;
+    Some(match kind {
+        ChannelKind::Telegram => target,
+        _ => py::strip(&target).to_owned(),
+    })
 }
 
 /// `check_message`：渠道实例是否处理这条消息。
@@ -103,7 +107,7 @@ pub fn accepts(message: &Message, kind: ChannelKind, conf: &NotificationConf) ->
     let has_default = || {
         let usable = kind != ChannelKind::Wechat
             || config.and_then(|config| config.get("WECHAT_MODE")) == Some(&Value::from("bot"));
-        usable && config.is_some_and(|config| stripped(config, kind.admin_default_key()).is_some())
+        usable && config.is_some_and(|config| text_of(config, kind.admin_default_key()).is_some())
     };
     match message.scope {
         Some(RouteScope::User) if !has_target => return false,
@@ -334,5 +338,102 @@ impl Channel {
         if !confirmed {
             tracing::warn!("{} 通知发送未确认：{}", self.kind.module().1, self.name());
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::*;
+
+    fn string(value: &Value) -> Option<String> {
+        value.as_str().map(str::to_owned)
+    }
+
+    /// 与 Python 有意不同的用例：Python 把消息发到渠道默认目标，这里不发送。
+    ///
+    /// 消息带了用户目标却没有本渠道的标识，说明它是给某个人的；企业微信应用把空目标当作全体成员，也没有默认会话；有类型却
+    /// 没有路由范围的消息不会由服务产生（`typed_plain`），万一出现也不使用默认目标。
+    const NOT_SENT: &[&str] = &[
+        "telegram_typed_plain",
+        "wechat_admin_default",
+        "wechat_untyped_scoped",
+        "wechat_typed_plain",
+        "wechat_typed_targets_other",
+        "wechatclawbot_typed_plain",
+        "wechatclawbot_typed_targets_other",
+    ];
+
+    /// `contracts/message/units.json` 的渠道用例：是否处理、发给谁、拆成几条。
+    #[test]
+    fn channels_match_python() {
+        let path = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../contracts/message/units.json"
+        );
+        let doc: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+        let cases = doc["channels"].as_array().unwrap();
+        assert_eq!(cases.len(), doc["meta"]["channels"]);
+        let mut different = Vec::new();
+        for case in cases {
+            let name = case["name"].as_str().unwrap();
+            let kind = ChannelKind::from_type(case["type"].as_str().unwrap()).unwrap();
+            let mut conf = case["conf"].as_object().unwrap().clone();
+            conf.insert("name".into(), json!("实例"));
+            let conf = NotificationConf::from_map(&conf, &mp_notify::runtime::NotifyEnv::default())
+                .unwrap();
+            let mut message = Message::from_map(case["message"].as_object().unwrap()).unwrap();
+            message.scope = match case["message"]["scope"].as_str() {
+                Some("admin") => Some(RouteScope::Admin),
+                Some("user") => Some(RouteScope::User),
+                Some("all") => Some(RouteScope::All),
+                _ => None,
+            };
+            let accepted = accepts(&message, kind, &conf);
+            let target = resolve_target(&message, kind);
+            let mut calls = Vec::new();
+            if accepted && target != Target::Missing {
+                let userid = match &target {
+                    Target::User(userid) => Some(userid.clone()),
+                    _ => None,
+                };
+                for part in parts(&message) {
+                    calls.push((
+                        userid.clone(),
+                        part.title,
+                        part.text,
+                        part.image,
+                        part.link,
+                        part.file_path,
+                    ));
+                }
+            }
+            let expected: Vec<_> = case["calls"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|call| {
+                    let field = |name: &str| string(&call[name]);
+                    // 发送文件时没有链接参数，图片以“文件”方法发送时也没有单独的图片参数。
+                    (
+                        field("userid"),
+                        field("title"),
+                        field("text"),
+                        field("image"),
+                        field("link"),
+                        field("file_path"),
+                    )
+                })
+                .collect();
+            if NOT_SENT.contains(&name) {
+                assert!(calls.is_empty() && !expected.is_empty(), "{name}");
+                different.push(name);
+                continue;
+            }
+            assert_eq!(accepted, case["accepted"].as_bool().unwrap(), "{name}");
+            assert_eq!(calls, expected, "{name}");
+        }
+        assert_eq!(different.len(), NOT_SENT.len());
     }
 }

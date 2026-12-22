@@ -659,31 +659,32 @@ async fn update_install(
 async fn message(State(state): State<AppState>) -> Response {
     let queue = state.messenger().map(|m| m.service().system().clone());
     let stop = state.subscriptions().stop;
-    let stream = futures_util::stream::unfold((queue, stop, true), |(queue, stop, first)| async move {
-        if !first {
-            for _ in 0..30 {
-                if stop.is_stopped() {
-                    return None;
+    let stream =
+        futures_util::stream::unfold((queue, stop, true), |(queue, stop, first)| async move {
+            if !first {
+                for _ in 0..30 {
+                    if stop.is_stopped() {
+                        return None;
+                    }
+                    tokio::time::sleep(Duration::from_millis(100)).await;
                 }
-                tokio::time::sleep(Duration::from_millis(100)).await;
             }
-        }
-        let messages = queue
-            .as_ref()
-            .map(SystemMessages::drain)
-            .unwrap_or_default();
-        let text = if messages.is_empty() {
-            "data: \n\n".to_owned()
-        } else {
-            messages.iter().fold(String::new(), |out, message| {
-                out + "data: " + message + "\n\n"
-            })
-        };
-        Some((
-            Ok::<_, std::convert::Infallible>(text),
-            (queue, stop, false),
-        ))
-    });
+            let messages = queue
+                .as_ref()
+                .map(SystemMessages::drain)
+                .unwrap_or_default();
+            let text = if messages.is_empty() {
+                "data: \n\n".to_owned()
+            } else {
+                messages.iter().fold(String::new(), |out, message| {
+                    out + "data: " + message + "\n\n"
+                })
+            };
+            Some((
+                Ok::<_, std::convert::Infallible>(text),
+                (queue, stop, false),
+            ))
+        });
     let mut response = Response::new(Body::from_stream(stream));
     *response.status_mut() = StatusCode::OK;
     response.headers_mut().insert(

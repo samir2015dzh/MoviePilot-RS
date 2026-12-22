@@ -23,9 +23,10 @@ impl SiteNotifier for BusNotifier {
 
     fn post_message(&self, message: SiteMessage) -> mp_runtime::event::BoxFuture<'_, ()> {
         Box::pin(async move {
-            match &self.messenger {
-                Some(messenger) => messenger.post_site(message).await,
-                None => tracing::info!("【{SITE_MESSAGE_TYPE}】{}", message.title),
+            if let Some(messenger) = &self.messenger {
+                messenger.post_site(message).await;
+            } else {
+                tracing::info!("【{SITE_MESSAGE_TYPE}】{}", message.title);
             }
         })
     }

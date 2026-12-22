@@ -170,7 +170,7 @@ fn media_id(media: Option<&MediaInfo>, season: Option<i64>) -> JobId {
     )
 }
 
-fn job_id(task: &JobTaskRef<'_>) -> JobId {
+pub(crate) fn job_id(task: &JobTaskRef<'_>) -> JobId {
     if task.media.is_some() {
         return media_id(task.media, task.meta.and_then(|m| m.begin_season));
     }
@@ -634,6 +634,13 @@ impl JobView {
                     .collect()
             })
             .unwrap_or_default()
+    }
+
+    /// `season_episodes`：媒体作业的集数清单。
+    pub fn season_episodes(&self, media: Option<&MediaInfo>, season: Option<i64>) -> Vec<i64> {
+        let id = media_id(media, season);
+        let episodes = self.lock().season_episodes.get(&id).cloned();
+        episodes.unwrap_or_default()
     }
 
     /// `total`。

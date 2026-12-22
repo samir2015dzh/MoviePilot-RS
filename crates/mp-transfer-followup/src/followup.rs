@@ -5,8 +5,8 @@
 //!
 //! [`TransferResultFollowup`] 实现 `mp-transfer-exec` 的 [`TransferFollowup`]：失败结算先按
 //! [`maybe_take_over_failed_transfer`] 尝试自动加入 AI 队列（只处理本次新提交的结算），再按配置逐条发送
-//! 或按媒体聚合失败通知；成功结算在开启成功通知聚合时登记到聚合器。消息渠道与成功通知模板由宿主经
-//! [`TransferMessenger`] 接入。
+//! 或按媒体聚合失败通知；成功结算在开启成功通知聚合时登记到聚合器，关闭时
+//! 由整理工作流在作业全部结束后触发一次汇总通知。通知经 [`TransferMessenger`] 交给消息服务。
 
 use std::future::Future;
 use std::sync::Arc;
@@ -16,7 +16,7 @@ use mp_history::retry::clamp_max_failed_retries;
 use mp_meta::MediaType;
 use mp_runtime::event::BoxFuture;
 use mp_storage::FileItem;
-use mp_transfer_exec::executor::{SettledTask, TransferFollowup};
+use mp_transfer_exec::executor::{JobSummary, SettledTask, TransferFollowup};
 use mp_transfer_exec::transferinfo::item_json;
 use serde_json::{Map, Value};
 use sqlx::PgPool;
@@ -31,7 +31,7 @@ use crate::notifications::{
     AiQueueEnqueue, FailureMessage, FileRef, GroupTask, MediaIdentity, SuccessMessage,
     TakeoverRequest, TransferSuccessNotification, build_failed_transfer_buttons,
     build_failure_message, build_transfer_failure_group_key, build_transfer_success_group_key,
-    maybe_take_over_failed_transfer, merge_success_notifications,
+    format_ranges, maybe_take_over_failed_transfer, merge_success_notifications,
 };
 use crate::results::{RestoredTask, planning_option};
 
@@ -309,6 +309,63 @@ impl TransferResultFollowup {
         }
     }
 
+    /// 关闭成功通知聚合时，作业全部结束后发送一次汇总通知（`__default_callback` 的 `__notify`）。
+    async fn job_done(&self, settled: &SettledTask, job: JobSummary) {
+        let info = &settled.transferinfo;
+        if info.need_notify != Some(true) || (self.inner.settings)().success_aggregation {
+            return;
+        }
+        let restored = match RestoredTask::restore(&settled.plan) {
+            Ok(restored) => restored,
+            Err(error) => {
+                tracing::error!("整理成功通知无法恢复冻结计划：{error}");
+                return;
+            }
+        };
+        let (Some(meta), Some(media)) = (restored.meta.as_ref(), restored.mediainfo.as_ref())
+        else {
+            return;
+        };
+        let file_count = job.count.max(1);
+        let total_size = [Some(job.size), info.total_size, settled.fileitem.size]
+            .into_iter()
+            .flatten()
+            .find(|size| *size != 0)
+            .unwrap_or_default();
+        let season_episode = (media.media_type() == Some(MediaType::Tv)).then(|| {
+            if job.episodes.is_empty() {
+                meta.season()
+            } else {
+                format!("{} {}", meta.season(), format_ranges(&job.episodes))
+            }
+        });
+        let mut transferinfo = info.to_json();
+        if let Value::Object(map) = &mut transferinfo {
+            map.insert(
+                "file_list_new".into(),
+                Value::from(job.target_files.clone()),
+            );
+            map.insert("file_count".into(), Value::from(file_count));
+            map.insert("total_size".into(), Value::from(total_size));
+        }
+        let episodes_info = restored.episodes_info.iter().cloned().map(Value::Object);
+        let delivery = SuccessDelivery {
+            message: SuccessMessage {
+                file_list_new: job.target_files,
+                file_count,
+                total_size,
+                season_episode,
+                episodes_info: Some(Value::Array(episodes_info.collect())),
+                username: option_text(&planning_option(&settled.plan, "username")),
+                buttons: None,
+            },
+            meta: restored.meta_dict().unwrap_or_default(),
+            mediainfo: mp_transfer::snapshot::media_to_dict(media),
+            transferinfo,
+        };
+        self.inner.messenger.post_success(delivery).await;
+    }
+
     /// 聚合器回调在定时器或关闭路径上同步触发，发送在运行时上异步完成。
     fn spawn(&self, task: impl Future<Output = ()> + Send + 'static) -> Result<(), String> {
         let handle = tokio::runtime::Handle::try_current()
@@ -437,6 +494,14 @@ impl TransferFollowup for TransferResultFollowup {
                 self.failed(task_id, settled, &restored).await;
             }
         })
+    }
+
+    fn job_finished<'a>(
+        &'a self,
+        settled: &'a SettledTask,
+        job: JobSummary,
+    ) -> std::pin::Pin<Box<dyn Future<Output = ()> + Send + 'a>> {
+        Box::pin(self.job_done(settled, job))
     }
 }
 

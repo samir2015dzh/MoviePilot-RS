@@ -31,7 +31,6 @@ use crate::registry::{Ctx, Guard, Route, route};
 use crate::response::{self, ApiError, CollectionMode, Fields, ValidationIssue};
 use crate::routes::history::content_type;
 use crate::routes::settings::redact_secret_value;
-use crate::store::update_system_config;
 
 /// 端点默认的页码与条数。
 const PAGE: i64 = 1;
@@ -44,11 +43,9 @@ pub fn routes() -> Vec<Route> {
         Param::int_range("count", Some(1), None),
     ];
     const SCOPES: &[&str] = &["all", "system", "media"];
-    const SCOPE: &[Param] = &[Param::enumeration(
-        "scope",
-        SCOPES,
-        |scope| SCOPES.contains(&scope).then(|| scope.to_owned()),
-    )];
+    const SCOPE: &[Param] = &[Param::enumeration("scope", SCOPES, |scope| {
+        SCOPES.contains(&scope).then(|| scope.to_owned())
+    })];
     const MODE: CollectionMode = CollectionMode::Plain {
         page: Some(PAGE),
         count: Some(COUNT),
@@ -204,17 +201,30 @@ async fn notifications(
 async fn clear(State(state): State<AppState>, ctx: Ctx) -> Result<Response, ApiError> {
     let now = state.messages()?.clock().now().as_millisecond();
     let scope = ctx.query.str("scope").unwrap_or("all").to_owned();
-    let service = state.auth()?;
-    let value = update_system_config(service.pool(), CLEAR_BEFORE_KEY, |current| {
-        let mut value: Map<String, Value> = clear_before(current)
-            .into_iter()
-            .map(|(name, time)| (name.to_owned(), json!(time)))
-            .collect();
-        value.insert(scope, json!(now));
-        Ok::<_, std::convert::Infallible>(Value::Object(value))
+    let value = detached(async move {
+        let written = write_system_config(&*state.auth()?, CLEAR_BEFORE_KEY, |current| {
+            let mut value: Map<String, Value> = clear_before(current)
+                .into_iter()
+                .map(|(name, time)| (name.to_owned(), json!(time)))
+                .collect();
+            value.insert(scope, json!(now));
+            Ok(Value::Object(value))
+        })
+        .await
+        .map_err(|error| match error {
+            WriteError::Internal(error) => error,
+            WriteError::Invalid(message)
+            | WriteError::Corrupt(message)
+            | WriteError::Conflict(message) => ApiError::internal(&message),
+        })?;
+        if written.changed {
+            state
+                .publish_config_changed([CLEAR_BEFORE_KEY], written.value.clone())
+                .await?;
+        }
+        Ok(written.value)
     })
     .await?;
-    let Ok(value) = value;
     Ok(response::ok(json!({ "clear_before": value })))
 }
 
@@ -297,14 +307,15 @@ async fn save(state: AppState, items: Vec<config::ConfigItem>) -> Result<Saved, 
             let current = current.clone();
             tokio::task::spawn_blocking(move || service.reconcile_channels(&previous, &current))
                 .await
-                .map(|result| py_truthy(&result["success"]))
-                .unwrap_or(false)
+                .is_ok_and(|result| py_truthy(&result["success"]))
         }
         None => true,
     };
-    state
-        .config_saved(NOTIFICATIONS_KEY, written.changed, &written.value)
-        .await?;
+    if written.changed {
+        state
+            .publish_config_changed([NOTIFICATIONS_KEY], written.value)
+            .await?;
+    }
     let message = if reconciled {
         "通知配置保存成功"
     } else {

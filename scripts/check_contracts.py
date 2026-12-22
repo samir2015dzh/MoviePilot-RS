@@ -845,6 +845,43 @@ def _check_config_write() -> list[str]:
     return errors
 
 
+_MESSAGE_ROUTES = (
+    ("GET", "/message/history"),
+    ("GET", "/message/web"),
+    ("GET", "/message/notification"),
+    ("DELETE", "/message/notification"),
+    ("POST", "/notification/config"),
+    ("POST", "/notification/manage"),
+)
+
+
+def _check_message() -> list[str]:
+    """message/：两份产物存在且计数一致，6 个接口都有正常响应与权限、校验错误的记录。"""
+    documents = {}
+    for name in ("units", "api"):
+        path = ROOT / "message" / f"{name}.json"
+        if not path.is_file():
+            return [f"缺少 contracts/message/{name}.json"]
+        documents[name] = json.loads(path.read_text(encoding="utf-8"))
+    errors: list[str] = []
+    units, api = documents["units"], documents["api"]
+    for section in ("renders", "schedules", "routes", "switches", "channels", "markdown", "systems"):
+        if not units.get(section) or units["meta"].get(section) != len(units[section]):
+            errors.append(f"message/units.json 的 {section} 计数不符")
+    exchanges = [e for s in api.get("scenarios") or [] for e in s.get("exchanges") or []]
+    if api["meta"].get("scenarios") != len(api.get("scenarios") or []) or api["meta"].get("exchanges") != len(exchanges):
+        errors.append("message/api.json 的场景或请求数不符")
+    fields = {"request", "status", "json", "events", "config", "states"}
+    if any(not fields <= set(exchange) for exchange in exchanges):
+        errors.append("message/api.json 有请求缺少响应、事件或保存结果")
+    seen = {(e["request"]["method"], e["request"]["path"], e.get("status")) for e in exchanges}
+    for method, path in _MESSAGE_ROUTES:
+        expected = (200, 422) if method == "GET" else (200, 403, 422)
+        if any((method, path, status) not in seen for status in expected):
+            errors.append(f"message/api.json 没有完整覆盖 {method} {path}")
+    return errors
+
+
 def _check_search_api() -> list[str]:
     """search_api/：四份产物存在，meta.items 与用例数一致，6 个接口都有请求，每步都有响应与调用记录。"""
     errors: list[str] = []
@@ -1745,6 +1782,7 @@ def main() -> int:
     errors.extend(_check_download_transfer())
     errors.extend(_check_mediaserver())
     errors.extend(_check_config_write())
+    errors.extend(_check_message())
     errors.extend(_check_subscribe())
     errors.extend(_check_subscribe_create())
     errors.extend(_check_media_api())

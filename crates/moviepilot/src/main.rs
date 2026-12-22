@@ -413,10 +413,8 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     let storage = Arc::new(local_storage(&settings_handle, scheduler.progress_store())?);
     state.set_storage(storage.clone());
     // 整理队列、待处理整理恢复与目录监控（含配置热重载）。
-    let transfer = transfer_runtime::TransferRuntime::start(
-        &state, &auth, &storage, &bus, &messenger,
-    )
-    .await?;
+    let transfer =
+        transfer_runtime::TransferRuntime::start(&state, &auth, &storage, &bus, &messenger).await?;
     health.mark_ready();
 
     // 带上直连地址：登录限流按客户端地址计数。
