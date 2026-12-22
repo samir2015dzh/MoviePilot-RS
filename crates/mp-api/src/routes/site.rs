@@ -32,8 +32,8 @@
 //! `auth_level`（站点资源服务缓存的等级，未认证为 1）。
 //!
 //! 用户认证成功后 Python 会重新初始化插件、插件定时任务、命令与插件接口；Rust 版还没有插件（P8b），这一步省略。
-//! 写操作提交后向事件总线发布 `SiteUpdated`/`SiteDeleted`。`SiteUpdated` 的订阅方（补全 RSS、缓存图标、
-//! 刷新用户数据、清理站点配置）与 `SiteDeleted` 的订阅方（清理订阅与搜索站点引用）随后续工单接入。
+//! 写操作提交后向事件总线发布 `SiteUpdated`/`SiteDeleted`。`SiteUpdated` 的订阅方中补全 RSS 已由启动流程登记
+//! （#69），缓存图标、刷新用户数据、清理站点配置与 `SiteDeleted` 的订阅方（清理订阅与搜索站点引用）随后续工单接入。
 
 use axum::body::Bytes;
 use axum::extract::{Path, State};

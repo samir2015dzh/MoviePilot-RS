@@ -30,3 +30,4 @@ pub use adapter::{AdapterRegistry, AdapterSearch, SearchArguments, SearchFailure
 pub use connection::{SiteBrowser, UnavailableBrowser};
 pub use http::{HttpError, HttpSite, SiteBody, SiteHttp, SiteRequest, SiteResponse};
 pub use module::{AccessDeps, AccessSettings, SearchOutcome, SearchReport, SiteAccess};
+pub use time::ParsedTime;

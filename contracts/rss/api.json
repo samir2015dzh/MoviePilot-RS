@@ -1,0 +1,5046 @@
+{
+ "meta": {
+  "generator": "scripts/export_rss_contract.py",
+  "git": {
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {
+   "pydantic": "2.13.4",
+   "fastapi": "0.141.1",
+   "sqlalchemy": "2.0.52"
+  },
+  "hostname": "contract-host",
+  "items": 60
+ },
+ "timezone": "Asia/Shanghai",
+ "principals": {
+  "admin": {
+   "id": 1,
+   "name": "admin",
+   "is_superuser": true,
+   "permissions": {}
+  },
+  "manager": {
+   "id": 2,
+   "name": "manager",
+   "is_superuser": false,
+   "permissions": {
+    "manage": true
+   }
+  },
+  "viewer": {
+   "id": 3,
+   "name": "viewer",
+   "is_superuser": false,
+   "permissions": {
+    "search": true
+   }
+  }
+ },
+ "scenarios": [
+  {
+   "name": "guards",
+   "seed": [],
+   "media": {
+    "Movie One": {
+     "type": "电影",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "title": "电影一",
+     "year": "2026",
+     "poster_path": "https://img.test/t/p/original/p1.jpg",
+     "backdrop_path": "https://img.test/t/p/original/b1.jpg",
+     "genres": [
+      {
+       "id": 1,
+       "name": "剧情"
+      }
+     ],
+     "actors": [
+      {
+       "name": "甲"
+      }
+     ],
+     "overview": "简介"
+    },
+    "Show": {
+     "type": "电视剧",
+     "media_source": "douban",
+     "media_id": "202",
+     "title": "剧集",
+     "year": "2025",
+     "seasons": {
+      "1": [
+       1,
+       2
+      ]
+     },
+     "names": [
+      "Show"
+     ]
+    },
+    "Partial": {
+     "type": "电影",
+     "title": "无身份",
+     "year": "2024"
+    },
+    "themoviedb:303": {
+     "type": "电影",
+     "media_source": "themoviedb",
+     "media_id": "303",
+     "title": "指定电影",
+     "year": "1999"
+    }
+   },
+   "indexer_list": [
+    {
+     "id": 1,
+     "name": "合成站",
+     "domain": "https://pt.example.org/",
+     "encoding": "UTF-8",
+     "public": false,
+     "search": {
+      "paths": [
+       {
+        "path": "torrents.php",
+        "method": "get"
+       }
+      ],
+      "params": {
+       "search": "{keyword}",
+       "search_area": 4
+      }
+     },
+     "category": {
+      "movie": [
+       {
+        "id": 401,
+        "cat": "Movies",
+        "desc": "电影"
+       }
+      ],
+      "tv": [
+       {
+        "id": 402,
+        "cat": "TV",
+        "desc": "剧集"
+       },
+       {
+        "id": 403,
+        "cat": "TV/Anime",
+        "desc": "动漫"
+       }
+      ]
+     },
+     "torrents": {
+      "list": {
+       "selector": "table.torrents > tr:has(\"table.torrentname\")"
+      },
+      "fields": {
+       "title_default": {
+        "selector": "a[href*=\"details.php?id=\"]"
+       },
+       "title_optional": {
+        "optional": true,
+        "selector": "a[title][href*=\"details.php?id=\"]",
+        "attribute": "title"
+       },
+       "title": {
+        "text": "{% if fields['title_optional'] %}{{ fields['title_optional'] }}{% else %}{{ fields['title_default'] }}{% endif %}"
+       },
+       "details": {
+        "selector": "a[href*=\"details.php?id=\"]",
+        "attribute": "href"
+       },
+       "download": {
+        "selector": "a[href*=\"download.php?id=\"]",
+        "attribute": "href"
+       },
+       "imdbid": {
+        "selector": "div.imdb_100 > a",
+        "attribute": "href",
+        "filters": [
+         {
+          "name": "re_search",
+          "args": [
+           "tt\\d+",
+           0
+          ]
+         }
+        ]
+       },
+       "date_elapsed": {
+        "selector": "td:nth-child(4) > span",
+        "optional": true
+       },
+       "date_added": {
+        "selector": "td:nth-child(4) > span",
+        "attribute": "title",
+        "optional": true
+       },
+       "date": {
+        "text": "{% if fields['date_elapsed'] or fields['date_added'] %}{{ fields['date_elapsed'] if fields['date_elapsed'] else fields['date_added'] }}{% else %}now{% endif %}",
+        "filters": [
+         {
+          "name": "dateparse",
+          "args": "%Y-%m-%d %H:%M:%S"
+         }
+        ]
+       },
+       "size": {
+        "selector": "td:nth-child(5)"
+       },
+       "seeders": {
+        "selector": "td:nth-child(6)"
+       },
+       "leechers": {
+        "selector": "td:nth-child(7)"
+       },
+       "grabs": {
+        "selector": "td:nth-child(8)"
+       },
+       "downloadvolumefactor": {
+        "case": {
+         "img.pro_free": 0,
+         "img.pro_free2up": 0,
+         "img.pro_50pct": 0.5,
+         "img.pro_30pct": 0.3,
+         "img.pro_50pctdown2up": 0.5,
+         "*": 1
+        }
+       },
+       "uploadvolumefactor": {
+        "case": {
+         "img.pro_50pctdown2up": 2,
+         "img.pro_free2up": 2,
+         "img.pro_2up": 2,
+         "*": 1
+        }
+       },
+       "free_deadline": {
+        "default_value": "",
+        "selector": "img.pro_free,img.pro_free2up,img.pro_50pct,img.pro_30pct,img.pro_50pctdown2up",
+        "attribute": "onmouseover",
+        "filters": [
+         {
+          "name": "re_search",
+          "args": [
+           "\\d+-\\d+-\\d+ \\d+:\\d+:\\d+",
+           0
+          ]
+         }
+        ]
+       },
+       "freedate": {
+        "selector": "td.embedded > span[title]",
+        "attribute": "title"
+       },
+       "description": {
+        "selector": "span.sub"
+       },
+       "labels": {
+        "selector": "table.torrentname > tr > td.embedded > span.tags"
+       },
+       "hr": {
+        "selector": "img.hitandrun"
+       },
+       "category": {
+        "selector": "a[href^=\"?cat=\"]",
+        "attribute": "href",
+        "filters": [
+         {
+          "name": "querystring",
+          "args": "cat"
+         }
+        ]
+       }
+      }
+     },
+     "cookie": "uid=1; pass=x",
+     "ua": "UA/1",
+     "proxy": 0,
+     "pri": 2,
+     "downloader": "qb"
+    },
+    {
+     "id": 2,
+     "name": "第二站",
+     "domain": "https://pt.second.test/",
+     "encoding": "UTF-8",
+     "public": false,
+     "search": {
+      "paths": [
+       {
+        "path": "torrents.php",
+        "method": "get"
+       }
+      ],
+      "params": {
+       "search": "{keyword}",
+       "search_area": 4
+      }
+     },
+     "category": {
+      "movie": [
+       {
+        "id": 401,
+        "cat": "Movies",
+        "desc": "电影"
+       }
+      ],
+      "tv": [
+       {
+        "id": 402,
+        "cat": "TV",
+        "desc": "剧集"
+       },
+       {
+        "id": 403,
+        "cat": "TV/Anime",
+        "desc": "动漫"
+       }
+      ]
+     },
+     "torrents": {
+      "list": {
+       "selector": "table.torrents > tr:has(\"table.torrentname\")"
+      },
+      "fields": {
+       "title_default": {
+        "selector": "a[href*=\"details.php?id=\"]"
+       },
+       "title_optional": {
+        "optional": true,
+        "selector": "a[title][href*=\"details.php?id=\"]",
+        "attribute": "title"
+       },
+       "title": {
+        "text": "{% if fields['title_optional'] %}{{ fields['title_optional'] }}{% else %}{{ fields['title_default'] }}{% endif %}"
+       },
+       "details": {
+        "selector": "a[href*=\"details.php?id=\"]",
+        "attribute": "href"
+       },
+       "download": {
+        "selector": "a[href*=\"download.php?id=\"]",
+        "attribute": "href"
+       },
+       "imdbid": {
+        "selector": "div.imdb_100 > a",
+        "attribute": "href",
+        "filters": [
+         {
+          "name": "re_search",
+          "args": [
+           "tt\\d+",
+           0
+          ]
+         }
+        ]
+       },
+       "date_elapsed": {
+        "selector": "td:nth-child(4) > span",
+        "optional": true
+       },
+       "date_added": {
+        "selector": "td:nth-child(4) > span",
+        "attribute": "title",
+        "optional": true
+       },
+       "date": {
+        "text": "{% if fields['date_elapsed'] or fields['date_added'] %}{{ fields['date_elapsed'] if fields['date_elapsed'] else fields['date_added'] }}{% else %}now{% endif %}",
+        "filters": [
+         {
+          "name": "dateparse",
+          "args": "%Y-%m-%d %H:%M:%S"
+         }
+        ]
+       },
+       "size": {
+        "selector": "td:nth-child(5)"
+       },
+       "seeders": {
+        "selector": "td:nth-child(6)"
+       },
+       "leechers": {
+        "selector": "td:nth-child(7)"
+       },
+       "grabs": {
+        "selector": "td:nth-child(8)"
+       },
+       "downloadvolumefactor": {
+        "case": {
+         "img.pro_free": 0,
+         "img.pro_free2up": 0,
+         "img.pro_50pct": 0.5,
+         "img.pro_30pct": 0.3,
+         "img.pro_50pctdown2up": 0.5,
+         "*": 1
+        }
+       },
+       "uploadvolumefactor": {
+        "case": {
+         "img.pro_50pctdown2up": 2,
+         "img.pro_free2up": 2,
+         "img.pro_2up": 2,
+         "*": 1
+        }
+       },
+       "free_deadline": {
+        "default_value": "",
+        "selector": "img.pro_free,img.pro_free2up,img.pro_50pct,img.pro_30pct,img.pro_50pctdown2up",
+        "attribute": "onmouseover",
+        "filters": [
+         {
+          "name": "re_search",
+          "args": [
+           "\\d+-\\d+-\\d+ \\d+:\\d+:\\d+",
+           0
+          ]
+         }
+        ]
+       },
+       "freedate": {
+        "selector": "td.embedded > span[title]",
+        "attribute": "title"
+       },
+       "description": {
+        "selector": "span.sub"
+       },
+       "labels": {
+        "selector": "table.torrentname > tr > td.embedded > span.tags"
+       },
+       "hr": {
+        "selector": "img.hitandrun"
+       },
+       "category": {
+        "selector": "a[href^=\"?cat=\"]",
+        "attribute": "href",
+        "filters": [
+         {
+          "name": "querystring",
+          "args": "cat"
+         }
+        ]
+       }
+      }
+     },
+     "cookie": "uid=1; pass=x",
+     "ua": "UA/1",
+     "proxy": 0,
+     "pri": 2,
+     "downloader": "qb"
+    }
+   ],
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>种子 - 合成站点</title></head><body><table class=\"torrents\" cellspacing=\"0\" cellpadding=\"5\" width=\"100%\"><tr><td class=\"colhead\">类型</td><td class=\"colhead\">标题</td></tr><tr><td class=\"rowfollow nowrap\"><a href=\"?cat=401\"><img class=\"c_movie\" alt=\"分类\" /></a></td><td class=\"rowfollow\" width=\"100%\" align=\"left\"><table class=\"torrentname\" width=\"100%\"><tr><td class=\"embedded\"><a href=\"javascript:void(0)\"><img src=\"pic/cattrans.gif\" /></a></td><td class=\"embedded\"><a href=\"details.php?id=11&amp;hit=1\"><b>Movie.One.2026.1080p</b></a><br /><span class=\"sub\">副标题</span></td><td width=\"80\" class=\"embedded\" align=\"right\"><a href=\"download.php?id=11\"><img class=\"download\" src=\"pic/trans.gif\" alt=\"download\" /></a></td></tr></table></td><td class=\"rowfollow\"><a href=\"comment.php?id=1\">0</a></td><td class=\"rowfollow nowrap\"><span title=\"2026-12-01 08:09:10\">20天</span></td><td class=\"rowfollow\">1.5 GB</td><td class=\"rowfollow\" align=\"center\">12</td><td class=\"rowfollow\">3</td><td class=\"rowfollow\">45</td><td class=\"rowfollow\"><i>匿名</i></td></tr><tr><td class=\"rowfollow nowrap\"><a href=\"?cat=401\"><img class=\"c_movie\" alt=\"分类\" /></a></td><td class=\"rowfollow\" width=\"100%\" align=\"left\"><table class=\"torrentname\" width=\"100%\"><tr><td class=\"embedded\"><a href=\"javascript:void(0)\"><img src=\"pic/cattrans.gif\" /></a></td><td class=\"embedded\"><a href=\"details.php?id=12&amp;hit=1\"><b>Show.S01E02.2160p</b></a><br /><span class=\"sub\">副标题</span></td><td width=\"80\" class=\"embedded\" align=\"right\"><a href=\"download.php?id=12\"><img class=\"download\" src=\"pic/trans.gif\" alt=\"download\" /></a></td></tr></table></td><td class=\"rowfollow\"><a href=\"comment.php?id=1\">0</a></td><td class=\"rowfollow nowrap\"><span title=\"2026-12-01 08:09:10\">20天</span></td><td class=\"rowfollow\">1.5 GB</td><td class=\"rowfollow\" align=\"center\">12</td><td class=\"rowfollow\">3</td><td class=\"rowfollow\">45</td><td class=\"rowfollow\"><i>匿名</i></td></tr><tr><td class=\"rowfollow nowrap\"><a href=\"?cat=401\"><img class=\"c_movie\" alt=\"分类\" /></a></td><td class=\"rowfollow\" width=\"100%\" align=\"left\"><table class=\"torrentname\" width=\"100%\"><tr><td class=\"embedded\"><a href=\"javascript:void(0)\"><img src=\"pic/cattrans.gif\" /></a></td><td class=\"embedded\"><a href=\"details.php?id=13&amp;hit=1\"><b>Unknown.Thing.2026</b></a><br /><span class=\"sub\">副标题</span></td><td width=\"80\" class=\"embedded\" align=\"right\"><a href=\"download.php?id=13\"><img class=\"download\" src=\"pic/trans.gif\" alt=\"download\" /></a></td></tr></table></td><td class=\"rowfollow\"><a href=\"comment.php?id=1\">0</a></td><td class=\"rowfollow nowrap\"><span title=\"2026-12-01 08:09:10\">20天</span></td><td class=\"rowfollow\">1.5 GB</td><td class=\"rowfollow\" align=\"center\">12</td><td class=\"rowfollow\">3</td><td class=\"rowfollow\">45</td><td class=\"rowfollow\"><i>匿名</i></td></tr></table></body></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>种子 - 合成站点</title></head><body><table class=\"torrents\" cellspacing=\"0\" cellpadding=\"5\" width=\"100%\"><tr><td class=\"colhead\">类型</td><td class=\"colhead\">标题</td></tr></table></body></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>种子 - 合成站点</title></head><body><table class=\"torrents\" cellspacing=\"0\" cellpadding=\"5\" width=\"100%\"><tr><td class=\"colhead\">类型</td><td class=\"colhead\">标题</td></tr><tr><td class=\"rowfollow nowrap\"><a href=\"?cat=401\"><img class=\"c_movie\" alt=\"分类\" /></a></td><td class=\"rowfollow\" width=\"100%\" align=\"left\"><table class=\"torrentname\" width=\"100%\"><tr><td class=\"embedded\"><a href=\"javascript:void(0)\"><img src=\"pic/cattrans.gif\" /></a></td><td class=\"embedded\"><a href=\"details.php?id=31&amp;hit=1\"><b>Movie.One.2026.WEB-DL</b></a><br /><span class=\"sub\">很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题</span></td><td width=\"80\" class=\"embedded\" align=\"right\"><a href=\"download.php?id=31\"><img class=\"download\" src=\"pic/trans.gif\" alt=\"download\" /></a></td></tr></table></td><td class=\"rowfollow\"><a href=\"comment.php?id=1\">0</a></td><td class=\"rowfollow nowrap\"><span title=\"2026-12-01 08:09:10\">20天</span></td><td class=\"rowfollow\">1.5 GB</td><td class=\"rowfollow\" align=\"center\">12</td><td class=\"rowfollow\">3</td><td class=\"rowfollow\">45</td><td class=\"rowfollow\"><i>匿名</i></td></tr></table></body></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>种子 - 合成站点</title></head><body><table class=\"torrents\" cellspacing=\"0\" cellpadding=\"5\" width=\"100%\"><tr><td class=\"colhead\">类型</td><td class=\"colhead\">标题</td></tr></table></body></html>"
+    }
+   ],
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "path": "/torrent/cache",
+      "user": "manager",
+      "query": {}
+     },
+     "response": {
+      "status": 403,
+      "headers": {},
+      "json": {
+       "success": false,
+       "message": "用户权限不足",
+       "data": null
+      }
+     },
+     "failures": []
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/torrent/cache",
+      "user": "viewer",
+      "query": {}
+     },
+     "response": {
+      "status": 403,
+      "headers": {},
+      "json": {
+       "success": false,
+       "message": "用户权限不足",
+       "data": null
+      }
+     },
+     "failures": []
+    },
+    {
+     "request": {
+      "method": "DELETE",
+      "path": "/torrent/cache",
+      "user": "manager",
+      "query": {}
+     },
+     "response": {
+      "status": 403,
+      "headers": {},
+      "json": {
+       "success": false,
+       "message": "用户权限不足",
+       "data": null
+      }
+     },
+     "failures": []
+    },
+    {
+     "request": {
+      "method": "DELETE",
+      "path": "/torrent/cache",
+      "user": "viewer",
+      "query": {}
+     },
+     "response": {
+      "status": 403,
+      "headers": {},
+      "json": {
+       "success": false,
+       "message": "用户权限不足",
+       "data": null
+      }
+     },
+     "failures": []
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/torrent/cache/refresh",
+      "user": "manager",
+      "query": {}
+     },
+     "response": {
+      "status": 403,
+      "headers": {},
+      "json": {
+       "success": false,
+       "message": "用户权限不足",
+       "data": null
+      }
+     },
+     "failures": []
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/torrent/cache/refresh",
+      "user": "viewer",
+      "query": {}
+     },
+     "response": {
+      "status": 403,
+      "headers": {},
+      "json": {
+       "success": false,
+       "message": "用户权限不足",
+       "data": null
+      }
+     },
+     "failures": []
+    },
+    {
+     "request": {
+      "method": "DELETE",
+      "path": "/torrent/cache/example.org/x",
+      "user": "manager",
+      "query": {}
+     },
+     "response": {
+      "status": 403,
+      "headers": {},
+      "json": {
+       "success": false,
+       "message": "用户权限不足",
+       "data": null
+      }
+     },
+     "failures": []
+    },
+    {
+     "request": {
+      "method": "DELETE",
+      "path": "/torrent/cache/example.org/x",
+      "user": "viewer",
+      "query": {}
+     },
+     "response": {
+      "status": 403,
+      "headers": {},
+      "json": {
+       "success": false,
+       "message": "用户权限不足",
+       "data": null
+      }
+     },
+     "failures": []
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/torrent/cache/reidentify/example.org/x",
+      "user": "manager",
+      "query": {}
+     },
+     "response": {
+      "status": 403,
+      "headers": {},
+      "json": {
+       "success": false,
+       "message": "用户权限不足",
+       "data": null
+      }
+     },
+     "failures": []
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/torrent/cache/reidentify/example.org/x",
+      "user": "viewer",
+      "query": {}
+     },
+     "response": {
+      "status": 403,
+      "headers": {},
+      "json": {
+       "success": false,
+       "message": "用户权限不足",
+       "data": null
+      }
+     },
+     "failures": []
+    }
+   ]
+  },
+  {
+   "name": "empty",
+   "seed": [],
+   "media": {
+    "Movie One": {
+     "type": "电影",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "title": "电影一",
+     "year": "2026",
+     "poster_path": "https://img.test/t/p/original/p1.jpg",
+     "backdrop_path": "https://img.test/t/p/original/b1.jpg",
+     "genres": [
+      {
+       "id": 1,
+       "name": "剧情"
+      }
+     ],
+     "actors": [
+      {
+       "name": "甲"
+      }
+     ],
+     "overview": "简介"
+    },
+    "Show": {
+     "type": "电视剧",
+     "media_source": "douban",
+     "media_id": "202",
+     "title": "剧集",
+     "year": "2025",
+     "seasons": {
+      "1": [
+       1,
+       2
+      ]
+     },
+     "names": [
+      "Show"
+     ]
+    },
+    "Partial": {
+     "type": "电影",
+     "title": "无身份",
+     "year": "2024"
+    },
+    "themoviedb:303": {
+     "type": "电影",
+     "media_source": "themoviedb",
+     "media_id": "303",
+     "title": "指定电影",
+     "year": "1999"
+    }
+   },
+   "indexer_list": [
+    {
+     "id": 1,
+     "name": "合成站",
+     "domain": "https://pt.example.org/",
+     "encoding": "UTF-8",
+     "public": false,
+     "search": {
+      "paths": [
+       {
+        "path": "torrents.php",
+        "method": "get"
+       }
+      ],
+      "params": {
+       "search": "{keyword}",
+       "search_area": 4
+      }
+     },
+     "category": {
+      "movie": [
+       {
+        "id": 401,
+        "cat": "Movies",
+        "desc": "电影"
+       }
+      ],
+      "tv": [
+       {
+        "id": 402,
+        "cat": "TV",
+        "desc": "剧集"
+       },
+       {
+        "id": 403,
+        "cat": "TV/Anime",
+        "desc": "动漫"
+       }
+      ]
+     },
+     "torrents": {
+      "list": {
+       "selector": "table.torrents > tr:has(\"table.torrentname\")"
+      },
+      "fields": {
+       "title_default": {
+        "selector": "a[href*=\"details.php?id=\"]"
+       },
+       "title_optional": {
+        "optional": true,
+        "selector": "a[title][href*=\"details.php?id=\"]",
+        "attribute": "title"
+       },
+       "title": {
+        "text": "{% if fields['title_optional'] %}{{ fields['title_optional'] }}{% else %}{{ fields['title_default'] }}{% endif %}"
+       },
+       "details": {
+        "selector": "a[href*=\"details.php?id=\"]",
+        "attribute": "href"
+       },
+       "download": {
+        "selector": "a[href*=\"download.php?id=\"]",
+        "attribute": "href"
+       },
+       "imdbid": {
+        "selector": "div.imdb_100 > a",
+        "attribute": "href",
+        "filters": [
+         {
+          "name": "re_search",
+          "args": [
+           "tt\\d+",
+           0
+          ]
+         }
+        ]
+       },
+       "date_elapsed": {
+        "selector": "td:nth-child(4) > span",
+        "optional": true
+       },
+       "date_added": {
+        "selector": "td:nth-child(4) > span",
+        "attribute": "title",
+        "optional": true
+       },
+       "date": {
+        "text": "{% if fields['date_elapsed'] or fields['date_added'] %}{{ fields['date_elapsed'] if fields['date_elapsed'] else fields['date_added'] }}{% else %}now{% endif %}",
+        "filters": [
+         {
+          "name": "dateparse",
+          "args": "%Y-%m-%d %H:%M:%S"
+         }
+        ]
+       },
+       "size": {
+        "selector": "td:nth-child(5)"
+       },
+       "seeders": {
+        "selector": "td:nth-child(6)"
+       },
+       "leechers": {
+        "selector": "td:nth-child(7)"
+       },
+       "grabs": {
+        "selector": "td:nth-child(8)"
+       },
+       "downloadvolumefactor": {
+        "case": {
+         "img.pro_free": 0,
+         "img.pro_free2up": 0,
+         "img.pro_50pct": 0.5,
+         "img.pro_30pct": 0.3,
+         "img.pro_50pctdown2up": 0.5,
+         "*": 1
+        }
+       },
+       "uploadvolumefactor": {
+        "case": {
+         "img.pro_50pctdown2up": 2,
+         "img.pro_free2up": 2,
+         "img.pro_2up": 2,
+         "*": 1
+        }
+       },
+       "free_deadline": {
+        "default_value": "",
+        "selector": "img.pro_free,img.pro_free2up,img.pro_50pct,img.pro_30pct,img.pro_50pctdown2up",
+        "attribute": "onmouseover",
+        "filters": [
+         {
+          "name": "re_search",
+          "args": [
+           "\\d+-\\d+-\\d+ \\d+:\\d+:\\d+",
+           0
+          ]
+         }
+        ]
+       },
+       "freedate": {
+        "selector": "td.embedded > span[title]",
+        "attribute": "title"
+       },
+       "description": {
+        "selector": "span.sub"
+       },
+       "labels": {
+        "selector": "table.torrentname > tr > td.embedded > span.tags"
+       },
+       "hr": {
+        "selector": "img.hitandrun"
+       },
+       "category": {
+        "selector": "a[href^=\"?cat=\"]",
+        "attribute": "href",
+        "filters": [
+         {
+          "name": "querystring",
+          "args": "cat"
+         }
+        ]
+       }
+      }
+     },
+     "cookie": "uid=1; pass=x",
+     "ua": "UA/1",
+     "proxy": 0,
+     "pri": 2,
+     "downloader": "qb"
+    },
+    {
+     "id": 2,
+     "name": "第二站",
+     "domain": "https://pt.second.test/",
+     "encoding": "UTF-8",
+     "public": false,
+     "search": {
+      "paths": [
+       {
+        "path": "torrents.php",
+        "method": "get"
+       }
+      ],
+      "params": {
+       "search": "{keyword}",
+       "search_area": 4
+      }
+     },
+     "category": {
+      "movie": [
+       {
+        "id": 401,
+        "cat": "Movies",
+        "desc": "电影"
+       }
+      ],
+      "tv": [
+       {
+        "id": 402,
+        "cat": "TV",
+        "desc": "剧集"
+       },
+       {
+        "id": 403,
+        "cat": "TV/Anime",
+        "desc": "动漫"
+       }
+      ]
+     },
+     "torrents": {
+      "list": {
+       "selector": "table.torrents > tr:has(\"table.torrentname\")"
+      },
+      "fields": {
+       "title_default": {
+        "selector": "a[href*=\"details.php?id=\"]"
+       },
+       "title_optional": {
+        "optional": true,
+        "selector": "a[title][href*=\"details.php?id=\"]",
+        "attribute": "title"
+       },
+       "title": {
+        "text": "{% if fields['title_optional'] %}{{ fields['title_optional'] }}{% else %}{{ fields['title_default'] }}{% endif %}"
+       },
+       "details": {
+        "selector": "a[href*=\"details.php?id=\"]",
+        "attribute": "href"
+       },
+       "download": {
+        "selector": "a[href*=\"download.php?id=\"]",
+        "attribute": "href"
+       },
+       "imdbid": {
+        "selector": "div.imdb_100 > a",
+        "attribute": "href",
+        "filters": [
+         {
+          "name": "re_search",
+          "args": [
+           "tt\\d+",
+           0
+          ]
+         }
+        ]
+       },
+       "date_elapsed": {
+        "selector": "td:nth-child(4) > span",
+        "optional": true
+       },
+       "date_added": {
+        "selector": "td:nth-child(4) > span",
+        "attribute": "title",
+        "optional": true
+       },
+       "date": {
+        "text": "{% if fields['date_elapsed'] or fields['date_added'] %}{{ fields['date_elapsed'] if fields['date_elapsed'] else fields['date_added'] }}{% else %}now{% endif %}",
+        "filters": [
+         {
+          "name": "dateparse",
+          "args": "%Y-%m-%d %H:%M:%S"
+         }
+        ]
+       },
+       "size": {
+        "selector": "td:nth-child(5)"
+       },
+       "seeders": {
+        "selector": "td:nth-child(6)"
+       },
+       "leechers": {
+        "selector": "td:nth-child(7)"
+       },
+       "grabs": {
+        "selector": "td:nth-child(8)"
+       },
+       "downloadvolumefactor": {
+        "case": {
+         "img.pro_free": 0,
+         "img.pro_free2up": 0,
+         "img.pro_50pct": 0.5,
+         "img.pro_30pct": 0.3,
+         "img.pro_50pctdown2up": 0.5,
+         "*": 1
+        }
+       },
+       "uploadvolumefactor": {
+        "case": {
+         "img.pro_50pctdown2up": 2,
+         "img.pro_free2up": 2,
+         "img.pro_2up": 2,
+         "*": 1
+        }
+       },
+       "free_deadline": {
+        "default_value": "",
+        "selector": "img.pro_free,img.pro_free2up,img.pro_50pct,img.pro_30pct,img.pro_50pctdown2up",
+        "attribute": "onmouseover",
+        "filters": [
+         {
+          "name": "re_search",
+          "args": [
+           "\\d+-\\d+-\\d+ \\d+:\\d+:\\d+",
+           0
+          ]
+         }
+        ]
+       },
+       "freedate": {
+        "selector": "td.embedded > span[title]",
+        "attribute": "title"
+       },
+       "description": {
+        "selector": "span.sub"
+       },
+       "labels": {
+        "selector": "table.torrentname > tr > td.embedded > span.tags"
+       },
+       "hr": {
+        "selector": "img.hitandrun"
+       },
+       "category": {
+        "selector": "a[href^=\"?cat=\"]",
+        "attribute": "href",
+        "filters": [
+         {
+          "name": "querystring",
+          "args": "cat"
+         }
+        ]
+       }
+      }
+     },
+     "cookie": "uid=1; pass=x",
+     "ua": "UA/1",
+     "proxy": 0,
+     "pri": 2,
+     "downloader": "qb"
+    }
+   ],
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>种子 - 合成站点</title></head><body><table class=\"torrents\" cellspacing=\"0\" cellpadding=\"5\" width=\"100%\"><tr><td class=\"colhead\">类型</td><td class=\"colhead\">标题</td></tr><tr><td class=\"rowfollow nowrap\"><a href=\"?cat=401\"><img class=\"c_movie\" alt=\"分类\" /></a></td><td class=\"rowfollow\" width=\"100%\" align=\"left\"><table class=\"torrentname\" width=\"100%\"><tr><td class=\"embedded\"><a href=\"javascript:void(0)\"><img src=\"pic/cattrans.gif\" /></a></td><td class=\"embedded\"><a href=\"details.php?id=11&amp;hit=1\"><b>Movie.One.2026.1080p</b></a><br /><span class=\"sub\">副标题</span></td><td width=\"80\" class=\"embedded\" align=\"right\"><a href=\"download.php?id=11\"><img class=\"download\" src=\"pic/trans.gif\" alt=\"download\" /></a></td></tr></table></td><td class=\"rowfollow\"><a href=\"comment.php?id=1\">0</a></td><td class=\"rowfollow nowrap\"><span title=\"2026-12-01 08:09:10\">20天</span></td><td class=\"rowfollow\">1.5 GB</td><td class=\"rowfollow\" align=\"center\">12</td><td class=\"rowfollow\">3</td><td class=\"rowfollow\">45</td><td class=\"rowfollow\"><i>匿名</i></td></tr><tr><td class=\"rowfollow nowrap\"><a href=\"?cat=401\"><img class=\"c_movie\" alt=\"分类\" /></a></td><td class=\"rowfollow\" width=\"100%\" align=\"left\"><table class=\"torrentname\" width=\"100%\"><tr><td class=\"embedded\"><a href=\"javascript:void(0)\"><img src=\"pic/cattrans.gif\" /></a></td><td class=\"embedded\"><a href=\"details.php?id=12&amp;hit=1\"><b>Show.S01E02.2160p</b></a><br /><span class=\"sub\">副标题</span></td><td width=\"80\" class=\"embedded\" align=\"right\"><a href=\"download.php?id=12\"><img class=\"download\" src=\"pic/trans.gif\" alt=\"download\" /></a></td></tr></table></td><td class=\"rowfollow\"><a href=\"comment.php?id=1\">0</a></td><td class=\"rowfollow nowrap\"><span title=\"2026-12-01 08:09:10\">20天</span></td><td class=\"rowfollow\">1.5 GB</td><td class=\"rowfollow\" align=\"center\">12</td><td class=\"rowfollow\">3</td><td class=\"rowfollow\">45</td><td class=\"rowfollow\"><i>匿名</i></td></tr><tr><td class=\"rowfollow nowrap\"><a href=\"?cat=401\"><img class=\"c_movie\" alt=\"分类\" /></a></td><td class=\"rowfollow\" width=\"100%\" align=\"left\"><table class=\"torrentname\" width=\"100%\"><tr><td class=\"embedded\"><a href=\"javascript:void(0)\"><img src=\"pic/cattrans.gif\" /></a></td><td class=\"embedded\"><a href=\"details.php?id=13&amp;hit=1\"><b>Unknown.Thing.2026</b></a><br /><span class=\"sub\">副标题</span></td><td width=\"80\" class=\"embedded\" align=\"right\"><a href=\"download.php?id=13\"><img class=\"download\" src=\"pic/trans.gif\" alt=\"download\" /></a></td></tr></table></td><td class=\"rowfollow\"><a href=\"comment.php?id=1\">0</a></td><td class=\"rowfollow nowrap\"><span title=\"2026-12-01 08:09:10\">20天</span></td><td class=\"rowfollow\">1.5 GB</td><td class=\"rowfollow\" align=\"center\">12</td><td class=\"rowfollow\">3</td><td class=\"rowfollow\">45</td><td class=\"rowfollow\"><i>匿名</i></td></tr></table></body></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>种子 - 合成站点</title></head><body><table class=\"torrents\" cellspacing=\"0\" cellpadding=\"5\" width=\"100%\"><tr><td class=\"colhead\">类型</td><td class=\"colhead\">标题</td></tr></table></body></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>种子 - 合成站点</title></head><body><table class=\"torrents\" cellspacing=\"0\" cellpadding=\"5\" width=\"100%\"><tr><td class=\"colhead\">类型</td><td class=\"colhead\">标题</td></tr><tr><td class=\"rowfollow nowrap\"><a href=\"?cat=401\"><img class=\"c_movie\" alt=\"分类\" /></a></td><td class=\"rowfollow\" width=\"100%\" align=\"left\"><table class=\"torrentname\" width=\"100%\"><tr><td class=\"embedded\"><a href=\"javascript:void(0)\"><img src=\"pic/cattrans.gif\" /></a></td><td class=\"embedded\"><a href=\"details.php?id=31&amp;hit=1\"><b>Movie.One.2026.WEB-DL</b></a><br /><span class=\"sub\">很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题</span></td><td width=\"80\" class=\"embedded\" align=\"right\"><a href=\"download.php?id=31\"><img class=\"download\" src=\"pic/trans.gif\" alt=\"download\" /></a></td></tr></table></td><td class=\"rowfollow\"><a href=\"comment.php?id=1\">0</a></td><td class=\"rowfollow nowrap\"><span title=\"2026-12-01 08:09:10\">20天</span></td><td class=\"rowfollow\">1.5 GB</td><td class=\"rowfollow\" align=\"center\">12</td><td class=\"rowfollow\">3</td><td class=\"rowfollow\">45</td><td class=\"rowfollow\"><i>匿名</i></td></tr></table></body></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>种子 - 合成站点</title></head><body><table class=\"torrents\" cellspacing=\"0\" cellpadding=\"5\" width=\"100%\"><tr><td class=\"colhead\">类型</td><td class=\"colhead\">标题</td></tr></table></body></html>"
+    }
+   ],
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "path": "/torrent/cache",
+      "user": "admin",
+      "query": {}
+     },
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": true,
+       "message": "",
+       "data": {
+        "count": 0,
+        "sites": 0,
+        "data": [],
+        "total": 0,
+        "site_names": []
+       }
+      }
+     },
+     "failures": []
+    },
+    {
+     "request": {
+      "method": "DELETE",
+      "path": "/torrent/cache/example.org/x",
+      "user": "admin",
+      "query": {}
+     },
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": false,
+       "message": "站点 example.org 缓存不存在",
+       "data": null
+      }
+     },
+     "failures": []
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/torrent/cache/reidentify/example.org/x",
+      "user": "admin",
+      "query": {}
+     },
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": false,
+       "message": "站点 example.org 缓存不存在",
+       "data": null
+      }
+     },
+     "failures": []
+    },
+    {
+     "request": {
+      "method": "DELETE",
+      "path": "/torrent/cache",
+      "user": "admin",
+      "query": {}
+     },
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": true,
+       "message": "种子缓存清理完成",
+       "data": null
+      }
+     },
+     "failures": []
+    }
+   ]
+  },
+  {
+   "name": "list",
+   "seed": [],
+   "media": {
+    "Movie One": {
+     "type": "电影",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "title": "电影一",
+     "year": "2026",
+     "poster_path": "https://img.test/t/p/original/p1.jpg",
+     "backdrop_path": "https://img.test/t/p/original/b1.jpg",
+     "genres": [
+      {
+       "id": 1,
+       "name": "剧情"
+      }
+     ],
+     "actors": [
+      {
+       "name": "甲"
+      }
+     ],
+     "overview": "简介"
+    },
+    "Show": {
+     "type": "电视剧",
+     "media_source": "douban",
+     "media_id": "202",
+     "title": "剧集",
+     "year": "2025",
+     "seasons": {
+      "1": [
+       1,
+       2
+      ]
+     },
+     "names": [
+      "Show"
+     ]
+    },
+    "Partial": {
+     "type": "电影",
+     "title": "无身份",
+     "year": "2024"
+    },
+    "themoviedb:303": {
+     "type": "电影",
+     "media_source": "themoviedb",
+     "media_id": "303",
+     "title": "指定电影",
+     "year": "1999"
+    }
+   },
+   "indexer_list": [
+    {
+     "id": 1,
+     "name": "合成站",
+     "domain": "https://pt.example.org/",
+     "encoding": "UTF-8",
+     "public": false,
+     "search": {
+      "paths": [
+       {
+        "path": "torrents.php",
+        "method": "get"
+       }
+      ],
+      "params": {
+       "search": "{keyword}",
+       "search_area": 4
+      }
+     },
+     "category": {
+      "movie": [
+       {
+        "id": 401,
+        "cat": "Movies",
+        "desc": "电影"
+       }
+      ],
+      "tv": [
+       {
+        "id": 402,
+        "cat": "TV",
+        "desc": "剧集"
+       },
+       {
+        "id": 403,
+        "cat": "TV/Anime",
+        "desc": "动漫"
+       }
+      ]
+     },
+     "torrents": {
+      "list": {
+       "selector": "table.torrents > tr:has(\"table.torrentname\")"
+      },
+      "fields": {
+       "title_default": {
+        "selector": "a[href*=\"details.php?id=\"]"
+       },
+       "title_optional": {
+        "optional": true,
+        "selector": "a[title][href*=\"details.php?id=\"]",
+        "attribute": "title"
+       },
+       "title": {
+        "text": "{% if fields['title_optional'] %}{{ fields['title_optional'] }}{% else %}{{ fields['title_default'] }}{% endif %}"
+       },
+       "details": {
+        "selector": "a[href*=\"details.php?id=\"]",
+        "attribute": "href"
+       },
+       "download": {
+        "selector": "a[href*=\"download.php?id=\"]",
+        "attribute": "href"
+       },
+       "imdbid": {
+        "selector": "div.imdb_100 > a",
+        "attribute": "href",
+        "filters": [
+         {
+          "name": "re_search",
+          "args": [
+           "tt\\d+",
+           0
+          ]
+         }
+        ]
+       },
+       "date_elapsed": {
+        "selector": "td:nth-child(4) > span",
+        "optional": true
+       },
+       "date_added": {
+        "selector": "td:nth-child(4) > span",
+        "attribute": "title",
+        "optional": true
+       },
+       "date": {
+        "text": "{% if fields['date_elapsed'] or fields['date_added'] %}{{ fields['date_elapsed'] if fields['date_elapsed'] else fields['date_added'] }}{% else %}now{% endif %}",
+        "filters": [
+         {
+          "name": "dateparse",
+          "args": "%Y-%m-%d %H:%M:%S"
+         }
+        ]
+       },
+       "size": {
+        "selector": "td:nth-child(5)"
+       },
+       "seeders": {
+        "selector": "td:nth-child(6)"
+       },
+       "leechers": {
+        "selector": "td:nth-child(7)"
+       },
+       "grabs": {
+        "selector": "td:nth-child(8)"
+       },
+       "downloadvolumefactor": {
+        "case": {
+         "img.pro_free": 0,
+         "img.pro_free2up": 0,
+         "img.pro_50pct": 0.5,
+         "img.pro_30pct": 0.3,
+         "img.pro_50pctdown2up": 0.5,
+         "*": 1
+        }
+       },
+       "uploadvolumefactor": {
+        "case": {
+         "img.pro_50pctdown2up": 2,
+         "img.pro_free2up": 2,
+         "img.pro_2up": 2,
+         "*": 1
+        }
+       },
+       "free_deadline": {
+        "default_value": "",
+        "selector": "img.pro_free,img.pro_free2up,img.pro_50pct,img.pro_30pct,img.pro_50pctdown2up",
+        "attribute": "onmouseover",
+        "filters": [
+         {
+          "name": "re_search",
+          "args": [
+           "\\d+-\\d+-\\d+ \\d+:\\d+:\\d+",
+           0
+          ]
+         }
+        ]
+       },
+       "freedate": {
+        "selector": "td.embedded > span[title]",
+        "attribute": "title"
+       },
+       "description": {
+        "selector": "span.sub"
+       },
+       "labels": {
+        "selector": "table.torrentname > tr > td.embedded > span.tags"
+       },
+       "hr": {
+        "selector": "img.hitandrun"
+       },
+       "category": {
+        "selector": "a[href^=\"?cat=\"]",
+        "attribute": "href",
+        "filters": [
+         {
+          "name": "querystring",
+          "args": "cat"
+         }
+        ]
+       }
+      }
+     },
+     "cookie": "uid=1; pass=x",
+     "ua": "UA/1",
+     "proxy": 0,
+     "pri": 2,
+     "downloader": "qb"
+    },
+    {
+     "id": 2,
+     "name": "第二站",
+     "domain": "https://pt.second.test/",
+     "encoding": "UTF-8",
+     "public": false,
+     "search": {
+      "paths": [
+       {
+        "path": "torrents.php",
+        "method": "get"
+       }
+      ],
+      "params": {
+       "search": "{keyword}",
+       "search_area": 4
+      }
+     },
+     "category": {
+      "movie": [
+       {
+        "id": 401,
+        "cat": "Movies",
+        "desc": "电影"
+       }
+      ],
+      "tv": [
+       {
+        "id": 402,
+        "cat": "TV",
+        "desc": "剧集"
+       },
+       {
+        "id": 403,
+        "cat": "TV/Anime",
+        "desc": "动漫"
+       }
+      ]
+     },
+     "torrents": {
+      "list": {
+       "selector": "table.torrents > tr:has(\"table.torrentname\")"
+      },
+      "fields": {
+       "title_default": {
+        "selector": "a[href*=\"details.php?id=\"]"
+       },
+       "title_optional": {
+        "optional": true,
+        "selector": "a[title][href*=\"details.php?id=\"]",
+        "attribute": "title"
+       },
+       "title": {
+        "text": "{% if fields['title_optional'] %}{{ fields['title_optional'] }}{% else %}{{ fields['title_default'] }}{% endif %}"
+       },
+       "details": {
+        "selector": "a[href*=\"details.php?id=\"]",
+        "attribute": "href"
+       },
+       "download": {
+        "selector": "a[href*=\"download.php?id=\"]",
+        "attribute": "href"
+       },
+       "imdbid": {
+        "selector": "div.imdb_100 > a",
+        "attribute": "href",
+        "filters": [
+         {
+          "name": "re_search",
+          "args": [
+           "tt\\d+",
+           0
+          ]
+         }
+        ]
+       },
+       "date_elapsed": {
+        "selector": "td:nth-child(4) > span",
+        "optional": true
+       },
+       "date_added": {
+        "selector": "td:nth-child(4) > span",
+        "attribute": "title",
+        "optional": true
+       },
+       "date": {
+        "text": "{% if fields['date_elapsed'] or fields['date_added'] %}{{ fields['date_elapsed'] if fields['date_elapsed'] else fields['date_added'] }}{% else %}now{% endif %}",
+        "filters": [
+         {
+          "name": "dateparse",
+          "args": "%Y-%m-%d %H:%M:%S"
+         }
+        ]
+       },
+       "size": {
+        "selector": "td:nth-child(5)"
+       },
+       "seeders": {
+        "selector": "td:nth-child(6)"
+       },
+       "leechers": {
+        "selector": "td:nth-child(7)"
+       },
+       "grabs": {
+        "selector": "td:nth-child(8)"
+       },
+       "downloadvolumefactor": {
+        "case": {
+         "img.pro_free": 0,
+         "img.pro_free2up": 0,
+         "img.pro_50pct": 0.5,
+         "img.pro_30pct": 0.3,
+         "img.pro_50pctdown2up": 0.5,
+         "*": 1
+        }
+       },
+       "uploadvolumefactor": {
+        "case": {
+         "img.pro_50pctdown2up": 2,
+         "img.pro_free2up": 2,
+         "img.pro_2up": 2,
+         "*": 1
+        }
+       },
+       "free_deadline": {
+        "default_value": "",
+        "selector": "img.pro_free,img.pro_free2up,img.pro_50pct,img.pro_30pct,img.pro_50pctdown2up",
+        "attribute": "onmouseover",
+        "filters": [
+         {
+          "name": "re_search",
+          "args": [
+           "\\d+-\\d+-\\d+ \\d+:\\d+:\\d+",
+           0
+          ]
+         }
+        ]
+       },
+       "freedate": {
+        "selector": "td.embedded > span[title]",
+        "attribute": "title"
+       },
+       "description": {
+        "selector": "span.sub"
+       },
+       "labels": {
+        "selector": "table.torrentname > tr > td.embedded > span.tags"
+       },
+       "hr": {
+        "selector": "img.hitandrun"
+       },
+       "category": {
+        "selector": "a[href^=\"?cat=\"]",
+        "attribute": "href",
+        "filters": [
+         {
+          "name": "querystring",
+          "args": "cat"
+         }
+        ]
+       }
+      }
+     },
+     "cookie": "uid=1; pass=x",
+     "ua": "UA/1",
+     "proxy": 0,
+     "pri": 2,
+     "downloader": "qb"
+    }
+   ],
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>种子 - 合成站点</title></head><body><table class=\"torrents\" cellspacing=\"0\" cellpadding=\"5\" width=\"100%\"><tr><td class=\"colhead\">类型</td><td class=\"colhead\">标题</td></tr><tr><td class=\"rowfollow nowrap\"><a href=\"?cat=401\"><img class=\"c_movie\" alt=\"分类\" /></a></td><td class=\"rowfollow\" width=\"100%\" align=\"left\"><table class=\"torrentname\" width=\"100%\"><tr><td class=\"embedded\"><a href=\"javascript:void(0)\"><img src=\"pic/cattrans.gif\" /></a></td><td class=\"embedded\"><a href=\"details.php?id=11&amp;hit=1\"><b>Movie.One.2026.1080p</b></a><br /><span class=\"sub\">副标题</span></td><td width=\"80\" class=\"embedded\" align=\"right\"><a href=\"download.php?id=11\"><img class=\"download\" src=\"pic/trans.gif\" alt=\"download\" /></a></td></tr></table></td><td class=\"rowfollow\"><a href=\"comment.php?id=1\">0</a></td><td class=\"rowfollow nowrap\"><span title=\"2026-12-01 08:09:10\">20天</span></td><td class=\"rowfollow\">1.5 GB</td><td class=\"rowfollow\" align=\"center\">12</td><td class=\"rowfollow\">3</td><td class=\"rowfollow\">45</td><td class=\"rowfollow\"><i>匿名</i></td></tr><tr><td class=\"rowfollow nowrap\"><a href=\"?cat=401\"><img class=\"c_movie\" alt=\"分类\" /></a></td><td class=\"rowfollow\" width=\"100%\" align=\"left\"><table class=\"torrentname\" width=\"100%\"><tr><td class=\"embedded\"><a href=\"javascript:void(0)\"><img src=\"pic/cattrans.gif\" /></a></td><td class=\"embedded\"><a href=\"details.php?id=12&amp;hit=1\"><b>Show.S01E02.2160p</b></a><br /><span class=\"sub\">副标题</span></td><td width=\"80\" class=\"embedded\" align=\"right\"><a href=\"download.php?id=12\"><img class=\"download\" src=\"pic/trans.gif\" alt=\"download\" /></a></td></tr></table></td><td class=\"rowfollow\"><a href=\"comment.php?id=1\">0</a></td><td class=\"rowfollow nowrap\"><span title=\"2026-12-01 08:09:10\">20天</span></td><td class=\"rowfollow\">1.5 GB</td><td class=\"rowfollow\" align=\"center\">12</td><td class=\"rowfollow\">3</td><td class=\"rowfollow\">45</td><td class=\"rowfollow\"><i>匿名</i></td></tr><tr><td class=\"rowfollow nowrap\"><a href=\"?cat=401\"><img class=\"c_movie\" alt=\"分类\" /></a></td><td class=\"rowfollow\" width=\"100%\" align=\"left\"><table class=\"torrentname\" width=\"100%\"><tr><td class=\"embedded\"><a href=\"javascript:void(0)\"><img src=\"pic/cattrans.gif\" /></a></td><td class=\"embedded\"><a href=\"details.php?id=13&amp;hit=1\"><b>Unknown.Thing.2026</b></a><br /><span class=\"sub\">副标题</span></td><td width=\"80\" class=\"embedded\" align=\"right\"><a href=\"download.php?id=13\"><img class=\"download\" src=\"pic/trans.gif\" alt=\"download\" /></a></td></tr></table></td><td class=\"rowfollow\"><a href=\"comment.php?id=1\">0</a></td><td class=\"rowfollow nowrap\"><span title=\"2026-12-01 08:09:10\">20天</span></td><td class=\"rowfollow\">1.5 GB</td><td class=\"rowfollow\" align=\"center\">12</td><td class=\"rowfollow\">3</td><td class=\"rowfollow\">45</td><td class=\"rowfollow\"><i>匿名</i></td></tr></table></body></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>种子 - 合成站点</title></head><body><table class=\"torrents\" cellspacing=\"0\" cellpadding=\"5\" width=\"100%\"><tr><td class=\"colhead\">类型</td><td class=\"colhead\">标题</td></tr></table></body></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>种子 - 合成站点</title></head><body><table class=\"torrents\" cellspacing=\"0\" cellpadding=\"5\" width=\"100%\"><tr><td class=\"colhead\">类型</td><td class=\"colhead\">标题</td></tr><tr><td class=\"rowfollow nowrap\"><a href=\"?cat=401\"><img class=\"c_movie\" alt=\"分类\" /></a></td><td class=\"rowfollow\" width=\"100%\" align=\"left\"><table class=\"torrentname\" width=\"100%\"><tr><td class=\"embedded\"><a href=\"javascript:void(0)\"><img src=\"pic/cattrans.gif\" /></a></td><td class=\"embedded\"><a href=\"details.php?id=31&amp;hit=1\"><b>Movie.One.2026.WEB-DL</b></a><br /><span class=\"sub\">很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题</span></td><td width=\"80\" class=\"embedded\" align=\"right\"><a href=\"download.php?id=31\"><img class=\"download\" src=\"pic/trans.gif\" alt=\"download\" /></a></td></tr></table></td><td class=\"rowfollow\"><a href=\"comment.php?id=1\">0</a></td><td class=\"rowfollow nowrap\"><span title=\"2026-12-01 08:09:10\">20天</span></td><td class=\"rowfollow\">1.5 GB</td><td class=\"rowfollow\" align=\"center\">12</td><td class=\"rowfollow\">3</td><td class=\"rowfollow\">45</td><td class=\"rowfollow\"><i>匿名</i></td></tr></table></body></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>种子 - 合成站点</title></head><body><table class=\"torrents\" cellspacing=\"0\" cellpadding=\"5\" width=\"100%\"><tr><td class=\"colhead\">类型</td><td class=\"colhead\">标题</td></tr></table></body></html>"
+    }
+   ],
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "path": "/torrent/cache/refresh",
+      "user": "admin",
+      "query": {}
+     },
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": true,
+       "message": "缓存刷新完成，共刷新 2 个站点，4 个种子",
+       "data": null
+      }
+     },
+     "failures": []
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/torrent/cache",
+      "user": "admin",
+      "query": {}
+     },
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": true,
+       "message": "",
+       "data": {
+        "count": 4,
+        "sites": 2,
+        "data": [
+         {
+          "hash": "cc0ba005c6cfc1aa9196245817ec0a42",
+          "domain": "example.org",
+          "title": "Movie.One.2026.1080p",
+          "description": "副标题",
+          "size": 1610612736,
+          "pubdate": "2026-12-01 08:09:10",
+          "site_name": "合成站",
+          "media_name": "电影一",
+          "media_year": "2026",
+          "media_type": "电影",
+          "media_source": "themoviedb",
+          "media_id": "101",
+          "season_episode": "",
+          "resource_term": "1080p",
+          "enclosure": "https://pt.example.org/download.php?id=11",
+          "page_url": "https://pt.example.org/details.php?id=11&hit=1",
+          "poster_path": "https://img.test/t/p/w500/p1.jpg",
+          "backdrop_path": "https://img.test/t/p/w500/b1.jpg"
+         },
+         {
+          "hash": "32952062dca6bc9e3370b0cb95812f31",
+          "domain": "example.org",
+          "title": "Show.S01E02.2160p",
+          "description": "副标题",
+          "size": 1610612736,
+          "pubdate": "2026-12-01 08:09:10",
+          "site_name": "合成站",
+          "media_name": "剧集",
+          "media_year": "2025",
+          "media_type": "电视剧",
+          "media_source": "douban",
+          "media_id": "202",
+          "season_episode": "S01 E02",
+          "resource_term": "2160p",
+          "enclosure": "https://pt.example.org/download.php?id=12",
+          "page_url": "https://pt.example.org/details.php?id=12&hit=1",
+          "poster_path": "",
+          "backdrop_path": ""
+         },
+         {
+          "hash": "ef5ad591caee54d67ea71f9ee03f63c3",
+          "domain": "example.org",
+          "title": "Unknown.Thing.2026",
+          "description": "副标题",
+          "size": 1610612736,
+          "pubdate": "2026-12-01 08:09:10",
+          "site_name": "合成站",
+          "media_name": null,
+          "media_year": null,
+          "media_type": null,
+          "media_source": null,
+          "media_id": null,
+          "season_episode": "",
+          "resource_term": "",
+          "enclosure": "https://pt.example.org/download.php?id=13",
+          "page_url": "https://pt.example.org/details.php?id=13&hit=1",
+          "poster_path": "",
+          "backdrop_path": ""
+         },
+         {
+          "hash": "5109d86c71e504229b39844f3a6859f4",
+          "domain": "second.test",
+          "title": "Movie.One.2026.WEB-DL",
+          "description": "很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题",
+          "size": 1610612736,
+          "pubdate": "2026-12-01 08:09:10",
+          "site_name": "第二站",
+          "media_name": "电影一",
+          "media_year": "2026",
+          "media_type": "电影",
+          "media_source": "themoviedb",
+          "media_id": "101",
+          "season_episode": "",
+          "resource_term": "WEB-DL",
+          "enclosure": "https://pt.second.test/download.php?id=31",
+          "page_url": "https://pt.second.test/details.php?id=31&hit=1",
+          "poster_path": "https://img.test/t/p/w500/p1.jpg",
+          "backdrop_path": "https://img.test/t/p/w500/b1.jpg"
+         }
+        ],
+        "total": 4,
+        "site_names": [
+         "合成站",
+         "第二站"
+        ]
+       }
+      }
+     },
+     "failures": []
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/torrent/cache",
+      "user": "admin",
+      "query": {
+       "page": "1",
+       "count": "2"
+      }
+     },
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": true,
+       "message": "",
+       "data": {
+        "count": 4,
+        "sites": 2,
+        "data": [
+         {
+          "hash": "cc0ba005c6cfc1aa9196245817ec0a42",
+          "domain": "example.org",
+          "title": "Movie.One.2026.1080p",
+          "description": "副标题",
+          "size": 1610612736,
+          "pubdate": "2026-12-01 08:09:10",
+          "site_name": "合成站",
+          "media_name": "电影一",
+          "media_year": "2026",
+          "media_type": "电影",
+          "media_source": "themoviedb",
+          "media_id": "101",
+          "season_episode": "",
+          "resource_term": "1080p",
+          "enclosure": "https://pt.example.org/download.php?id=11",
+          "page_url": "https://pt.example.org/details.php?id=11&hit=1",
+          "poster_path": "https://img.test/t/p/w500/p1.jpg",
+          "backdrop_path": "https://img.test/t/p/w500/b1.jpg"
+         },
+         {
+          "hash": "32952062dca6bc9e3370b0cb95812f31",
+          "domain": "example.org",
+          "title": "Show.S01E02.2160p",
+          "description": "副标题",
+          "size": 1610612736,
+          "pubdate": "2026-12-01 08:09:10",
+          "site_name": "合成站",
+          "media_name": "剧集",
+          "media_year": "2025",
+          "media_type": "电视剧",
+          "media_source": "douban",
+          "media_id": "202",
+          "season_episode": "S01 E02",
+          "resource_term": "2160p",
+          "enclosure": "https://pt.example.org/download.php?id=12",
+          "page_url": "https://pt.example.org/details.php?id=12&hit=1",
+          "poster_path": "",
+          "backdrop_path": ""
+         }
+        ],
+        "total": 4,
+        "site_names": [
+         "合成站",
+         "第二站"
+        ]
+       }
+      }
+     },
+     "failures": []
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/torrent/cache",
+      "user": "admin",
+      "query": {
+       "page": "2",
+       "count": "2"
+      }
+     },
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": true,
+       "message": "",
+       "data": {
+        "count": 4,
+        "sites": 2,
+        "data": [
+         {
+          "hash": "ef5ad591caee54d67ea71f9ee03f63c3",
+          "domain": "example.org",
+          "title": "Unknown.Thing.2026",
+          "description": "副标题",
+          "size": 1610612736,
+          "pubdate": "2026-12-01 08:09:10",
+          "site_name": "合成站",
+          "media_name": null,
+          "media_year": null,
+          "media_type": null,
+          "media_source": null,
+          "media_id": null,
+          "season_episode": "",
+          "resource_term": "",
+          "enclosure": "https://pt.example.org/download.php?id=13",
+          "page_url": "https://pt.example.org/details.php?id=13&hit=1",
+          "poster_path": "",
+          "backdrop_path": ""
+         },
+         {
+          "hash": "5109d86c71e504229b39844f3a6859f4",
+          "domain": "second.test",
+          "title": "Movie.One.2026.WEB-DL",
+          "description": "很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题",
+          "size": 1610612736,
+          "pubdate": "2026-12-01 08:09:10",
+          "site_name": "第二站",
+          "media_name": "电影一",
+          "media_year": "2026",
+          "media_type": "电影",
+          "media_source": "themoviedb",
+          "media_id": "101",
+          "season_episode": "",
+          "resource_term": "WEB-DL",
+          "enclosure": "https://pt.second.test/download.php?id=31",
+          "page_url": "https://pt.second.test/details.php?id=31&hit=1",
+          "poster_path": "https://img.test/t/p/w500/p1.jpg",
+          "backdrop_path": "https://img.test/t/p/w500/b1.jpg"
+         }
+        ],
+        "total": 4,
+        "site_names": [
+         "合成站",
+         "第二站"
+        ]
+       }
+      }
+     },
+     "failures": []
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/torrent/cache",
+      "user": "admin",
+      "query": {
+       "count": "1"
+      }
+     },
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": true,
+       "message": "",
+       "data": {
+        "count": 4,
+        "sites": 2,
+        "data": [
+         {
+          "hash": "cc0ba005c6cfc1aa9196245817ec0a42",
+          "domain": "example.org",
+          "title": "Movie.One.2026.1080p",
+          "description": "副标题",
+          "size": 1610612736,
+          "pubdate": "2026-12-01 08:09:10",
+          "site_name": "合成站",
+          "media_name": "电影一",
+          "media_year": "2026",
+          "media_type": "电影",
+          "media_source": "themoviedb",
+          "media_id": "101",
+          "season_episode": "",
+          "resource_term": "1080p",
+          "enclosure": "https://pt.example.org/download.php?id=11",
+          "page_url": "https://pt.example.org/details.php?id=11&hit=1",
+          "poster_path": "https://img.test/t/p/w500/p1.jpg",
+          "backdrop_path": "https://img.test/t/p/w500/b1.jpg"
+         }
+        ],
+        "total": 4,
+        "site_names": [
+         "合成站",
+         "第二站"
+        ]
+       }
+      }
+     },
+     "failures": []
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/torrent/cache",
+      "user": "admin",
+      "query": {
+       "page": "9",
+       "count": "5"
+      }
+     },
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": true,
+       "message": "",
+       "data": {
+        "count": 4,
+        "sites": 2,
+        "data": [],
+        "total": 4,
+        "site_names": [
+         "合成站",
+         "第二站"
+        ]
+       }
+      }
+     },
+     "failures": []
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/torrent/cache",
+      "user": "admin",
+      "query": {
+       "title": "movie.ONE"
+      }
+     },
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": true,
+       "message": "",
+       "data": {
+        "count": 4,
+        "sites": 2,
+        "data": [
+         {
+          "hash": "cc0ba005c6cfc1aa9196245817ec0a42",
+          "domain": "example.org",
+          "title": "Movie.One.2026.1080p",
+          "description": "副标题",
+          "size": 1610612736,
+          "pubdate": "2026-12-01 08:09:10",
+          "site_name": "合成站",
+          "media_name": "电影一",
+          "media_year": "2026",
+          "media_type": "电影",
+          "media_source": "themoviedb",
+          "media_id": "101",
+          "season_episode": "",
+          "resource_term": "1080p",
+          "enclosure": "https://pt.example.org/download.php?id=11",
+          "page_url": "https://pt.example.org/details.php?id=11&hit=1",
+          "poster_path": "https://img.test/t/p/w500/p1.jpg",
+          "backdrop_path": "https://img.test/t/p/w500/b1.jpg"
+         },
+         {
+          "hash": "5109d86c71e504229b39844f3a6859f4",
+          "domain": "second.test",
+          "title": "Movie.One.2026.WEB-DL",
+          "description": "很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题",
+          "size": 1610612736,
+          "pubdate": "2026-12-01 08:09:10",
+          "site_name": "第二站",
+          "media_name": "电影一",
+          "media_year": "2026",
+          "media_type": "电影",
+          "media_source": "themoviedb",
+          "media_id": "101",
+          "season_episode": "",
+          "resource_term": "WEB-DL",
+          "enclosure": "https://pt.second.test/download.php?id=31",
+          "page_url": "https://pt.second.test/details.php?id=31&hit=1",
+          "poster_path": "https://img.test/t/p/w500/p1.jpg",
+          "backdrop_path": "https://img.test/t/p/w500/b1.jpg"
+         }
+        ],
+        "total": 2,
+        "site_names": [
+         "合成站",
+         "第二站"
+        ]
+       }
+      }
+     },
+     "failures": []
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/torrent/cache",
+      "user": "admin",
+      "query": {
+       "title": ""
+      }
+     },
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": true,
+       "message": "",
+       "data": {
+        "count": 4,
+        "sites": 2,
+        "data": [
+         {
+          "hash": "cc0ba005c6cfc1aa9196245817ec0a42",
+          "domain": "example.org",
+          "title": "Movie.One.2026.1080p",
+          "description": "副标题",
+          "size": 1610612736,
+          "pubdate": "2026-12-01 08:09:10",
+          "site_name": "合成站",
+          "media_name": "电影一",
+          "media_year": "2026",
+          "media_type": "电影",
+          "media_source": "themoviedb",
+          "media_id": "101",
+          "season_episode": "",
+          "resource_term": "1080p",
+          "enclosure": "https://pt.example.org/download.php?id=11",
+          "page_url": "https://pt.example.org/details.php?id=11&hit=1",
+          "poster_path": "https://img.test/t/p/w500/p1.jpg",
+          "backdrop_path": "https://img.test/t/p/w500/b1.jpg"
+         },
+         {
+          "hash": "32952062dca6bc9e3370b0cb95812f31",
+          "domain": "example.org",
+          "title": "Show.S01E02.2160p",
+          "description": "副标题",
+          "size": 1610612736,
+          "pubdate": "2026-12-01 08:09:10",
+          "site_name": "合成站",
+          "media_name": "剧集",
+          "media_year": "2025",
+          "media_type": "电视剧",
+          "media_source": "douban",
+          "media_id": "202",
+          "season_episode": "S01 E02",
+          "resource_term": "2160p",
+          "enclosure": "https://pt.example.org/download.php?id=12",
+          "page_url": "https://pt.example.org/details.php?id=12&hit=1",
+          "poster_path": "",
+          "backdrop_path": ""
+         },
+         {
+          "hash": "ef5ad591caee54d67ea71f9ee03f63c3",
+          "domain": "example.org",
+          "title": "Unknown.Thing.2026",
+          "description": "副标题",
+          "size": 1610612736,
+          "pubdate": "2026-12-01 08:09:10",
+          "site_name": "合成站",
+          "media_name": null,
+          "media_year": null,
+          "media_type": null,
+          "media_source": null,
+          "media_id": null,
+          "season_episode": "",
+          "resource_term": "",
+          "enclosure": "https://pt.example.org/download.php?id=13",
+          "page_url": "https://pt.example.org/details.php?id=13&hit=1",
+          "poster_path": "",
+          "backdrop_path": ""
+         },
+         {
+          "hash": "5109d86c71e504229b39844f3a6859f4",
+          "domain": "second.test",
+          "title": "Movie.One.2026.WEB-DL",
+          "description": "很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题",
+          "size": 1610612736,
+          "pubdate": "2026-12-01 08:09:10",
+          "site_name": "第二站",
+          "media_name": "电影一",
+          "media_year": "2026",
+          "media_type": "电影",
+          "media_source": "themoviedb",
+          "media_id": "101",
+          "season_episode": "",
+          "resource_term": "WEB-DL",
+          "enclosure": "https://pt.second.test/download.php?id=31",
+          "page_url": "https://pt.second.test/details.php?id=31&hit=1",
+          "poster_path": "https://img.test/t/p/w500/p1.jpg",
+          "backdrop_path": "https://img.test/t/p/w500/b1.jpg"
+         }
+        ],
+        "total": 4,
+        "site_names": [
+         "合成站",
+         "第二站"
+        ]
+       }
+      }
+     },
+     "failures": []
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/torrent/cache",
+      "user": "admin",
+      "query": {
+       "site": "第二站"
+      }
+     },
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": true,
+       "message": "",
+       "data": {
+        "count": 4,
+        "sites": 2,
+        "data": [
+         {
+          "hash": "5109d86c71e504229b39844f3a6859f4",
+          "domain": "second.test",
+          "title": "Movie.One.2026.WEB-DL",
+          "description": "很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题",
+          "size": 1610612736,
+          "pubdate": "2026-12-01 08:09:10",
+          "site_name": "第二站",
+          "media_name": "电影一",
+          "media_year": "2026",
+          "media_type": "电影",
+          "media_source": "themoviedb",
+          "media_id": "101",
+          "season_episode": "",
+          "resource_term": "WEB-DL",
+          "enclosure": "https://pt.second.test/download.php?id=31",
+          "page_url": "https://pt.second.test/details.php?id=31&hit=1",
+          "poster_path": "https://img.test/t/p/w500/p1.jpg",
+          "backdrop_path": "https://img.test/t/p/w500/b1.jpg"
+         }
+        ],
+        "total": 1,
+        "site_names": [
+         "合成站",
+         "第二站"
+        ]
+       }
+      }
+     },
+     "failures": []
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/torrent/cache",
+      "user": "admin",
+      "query": {
+       "site": "第二"
+      }
+     },
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": true,
+       "message": "",
+       "data": {
+        "count": 4,
+        "sites": 2,
+        "data": [],
+        "total": 0,
+        "site_names": [
+         "合成站",
+         "第二站"
+        ]
+       }
+      }
+     },
+     "failures": []
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/torrent/cache",
+      "user": "admin",
+      "query": {
+       "site": "第二站",
+       "title": "show"
+      }
+     },
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": true,
+       "message": "",
+       "data": {
+        "count": 4,
+        "sites": 2,
+        "data": [],
+        "total": 0,
+        "site_names": [
+         "合成站",
+         "第二站"
+        ]
+       }
+      }
+     },
+     "failures": []
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/torrent/cache",
+      "user": "admin",
+      "query": {
+       "brief": "true"
+      }
+     },
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": true,
+       "message": "",
+       "data": {
+        "count": 4,
+        "sites": 2,
+        "data": [
+         {
+          "hash": "cc0ba005c6cfc1aa9196245817ec0a42",
+          "domain": "example.org",
+          "title": "Movie.One.2026.1080p",
+          "description": "副标题",
+          "size": 1610612736,
+          "pubdate": "2026-12-01 08:09:10",
+          "site_name": "合成站",
+          "media_name": "电影一",
+          "media_year": "2026",
+          "media_type": "电影",
+          "media_source": "themoviedb",
+          "media_id": "101",
+          "season_episode": "",
+          "resource_term": "1080p",
+          "enclosure": "https://pt.example.org/download.php?id=11",
+          "page_url": "https://pt.example.org/details.php?id=11&hit=1",
+          "poster_path": "https://img.test/t/p/w500/p1.jpg",
+          "backdrop_path": "https://img.test/t/p/w500/b1.jpg"
+         },
+         {
+          "hash": "32952062dca6bc9e3370b0cb95812f31",
+          "domain": "example.org",
+          "title": "Show.S01E02.2160p",
+          "description": "副标题",
+          "size": 1610612736,
+          "pubdate": "2026-12-01 08:09:10",
+          "site_name": "合成站",
+          "media_name": "剧集",
+          "media_year": "2025",
+          "media_type": "电视剧",
+          "media_source": "douban",
+          "media_id": "202",
+          "season_episode": "S01 E02",
+          "resource_term": "2160p",
+          "enclosure": "https://pt.example.org/download.php?id=12",
+          "page_url": "https://pt.example.org/details.php?id=12&hit=1",
+          "poster_path": "",
+          "backdrop_path": ""
+         },
+         {
+          "hash": "ef5ad591caee54d67ea71f9ee03f63c3",
+          "domain": "example.org",
+          "title": "Unknown.Thing.2026",
+          "description": "副标题",
+          "size": 1610612736,
+          "pubdate": "2026-12-01 08:09:10",
+          "site_name": "合成站",
+          "media_name": null,
+          "media_year": null,
+          "media_type": null,
+          "media_source": null,
+          "media_id": null,
+          "season_episode": "",
+          "resource_term": "",
+          "enclosure": "https://pt.example.org/download.php?id=13",
+          "page_url": "https://pt.example.org/details.php?id=13&hit=1",
+          "poster_path": "",
+          "backdrop_path": ""
+         },
+         {
+          "hash": "5109d86c71e504229b39844f3a6859f4",
+          "domain": "second.test",
+          "title": "Movie.One.2026.WEB-DL",
+          "description": "很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长",
+          "size": 1610612736,
+          "pubdate": "2026-12-01 08:09:10",
+          "site_name": "第二站",
+          "media_name": "电影一",
+          "media_year": "2026",
+          "media_type": "电影",
+          "media_source": "themoviedb",
+          "media_id": "101",
+          "season_episode": "",
+          "resource_term": "WEB-DL",
+          "enclosure": "https://pt.second.test/download.php?id=31",
+          "page_url": "https://pt.second.test/details.php?id=31&hit=1",
+          "poster_path": "https://img.test/t/p/w500/p1.jpg",
+          "backdrop_path": "https://img.test/t/p/w500/b1.jpg"
+         }
+        ],
+        "total": 4,
+        "site_names": [
+         "合成站",
+         "第二站"
+        ]
+       }
+      }
+     },
+     "failures": []
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/torrent/cache",
+      "user": "admin",
+      "query": {
+       "brief": "x"
+      }
+     },
+     "response": {
+      "status": 422,
+      "headers": {},
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "query",
+          "brief"
+         ],
+         "message": "Input should be a valid boolean, unable to interpret input",
+         "error_type": "bool_parsing"
+        }
+       ]
+      }
+     },
+     "failures": []
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/torrent/cache",
+      "user": "admin",
+      "query": {
+       "page": "0"
+      }
+     },
+     "response": {
+      "status": 422,
+      "headers": {},
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "query",
+          "page"
+         ],
+         "message": "Input should be greater than or equal to 1",
+         "error_type": "greater_than_equal"
+        }
+       ]
+      }
+     },
+     "failures": []
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/torrent/cache",
+      "user": "admin",
+      "query": {
+       "page": "x"
+      }
+     },
+     "response": {
+      "status": 422,
+      "headers": {},
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "query",
+          "page"
+         ],
+         "message": "Input should be a valid integer, unable to parse string as an integer",
+         "error_type": "int_parsing"
+        }
+       ]
+      }
+     },
+     "failures": []
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/torrent/cache",
+      "user": "admin",
+      "query": {
+       "count": "0"
+      }
+     },
+     "response": {
+      "status": 422,
+      "headers": {},
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "query",
+          "count"
+         ],
+         "message": "Input should be greater than or equal to 1",
+         "error_type": "greater_than_equal"
+        }
+       ]
+      }
+     },
+     "failures": []
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/torrent/cache",
+      "user": "admin",
+      "query": {
+       "title": "movie",
+       "page": "2",
+       "count": "1"
+      }
+     },
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": true,
+       "message": "",
+       "data": {
+        "count": 4,
+        "sites": 2,
+        "data": [
+         {
+          "hash": "5109d86c71e504229b39844f3a6859f4",
+          "domain": "second.test",
+          "title": "Movie.One.2026.WEB-DL",
+          "description": "很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题",
+          "size": 1610612736,
+          "pubdate": "2026-12-01 08:09:10",
+          "site_name": "第二站",
+          "media_name": "电影一",
+          "media_year": "2026",
+          "media_type": "电影",
+          "media_source": "themoviedb",
+          "media_id": "101",
+          "season_episode": "",
+          "resource_term": "WEB-DL",
+          "enclosure": "https://pt.second.test/download.php?id=31",
+          "page_url": "https://pt.second.test/details.php?id=31&hit=1",
+          "poster_path": "https://img.test/t/p/w500/p1.jpg",
+          "backdrop_path": "https://img.test/t/p/w500/b1.jpg"
+         }
+        ],
+        "total": 2,
+        "site_names": [
+         "合成站",
+         "第二站"
+        ]
+       }
+      }
+     },
+     "failures": []
+    }
+   ]
+  },
+  {
+   "name": "delete",
+   "seed": [],
+   "media": {
+    "Movie One": {
+     "type": "电影",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "title": "电影一",
+     "year": "2026",
+     "poster_path": "https://img.test/t/p/original/p1.jpg",
+     "backdrop_path": "https://img.test/t/p/original/b1.jpg",
+     "genres": [
+      {
+       "id": 1,
+       "name": "剧情"
+      }
+     ],
+     "actors": [
+      {
+       "name": "甲"
+      }
+     ],
+     "overview": "简介"
+    },
+    "Show": {
+     "type": "电视剧",
+     "media_source": "douban",
+     "media_id": "202",
+     "title": "剧集",
+     "year": "2025",
+     "seasons": {
+      "1": [
+       1,
+       2
+      ]
+     },
+     "names": [
+      "Show"
+     ]
+    },
+    "Partial": {
+     "type": "电影",
+     "title": "无身份",
+     "year": "2024"
+    },
+    "themoviedb:303": {
+     "type": "电影",
+     "media_source": "themoviedb",
+     "media_id": "303",
+     "title": "指定电影",
+     "year": "1999"
+    }
+   },
+   "indexer_list": [
+    {
+     "id": 1,
+     "name": "合成站",
+     "domain": "https://pt.example.org/",
+     "encoding": "UTF-8",
+     "public": false,
+     "search": {
+      "paths": [
+       {
+        "path": "torrents.php",
+        "method": "get"
+       }
+      ],
+      "params": {
+       "search": "{keyword}",
+       "search_area": 4
+      }
+     },
+     "category": {
+      "movie": [
+       {
+        "id": 401,
+        "cat": "Movies",
+        "desc": "电影"
+       }
+      ],
+      "tv": [
+       {
+        "id": 402,
+        "cat": "TV",
+        "desc": "剧集"
+       },
+       {
+        "id": 403,
+        "cat": "TV/Anime",
+        "desc": "动漫"
+       }
+      ]
+     },
+     "torrents": {
+      "list": {
+       "selector": "table.torrents > tr:has(\"table.torrentname\")"
+      },
+      "fields": {
+       "title_default": {
+        "selector": "a[href*=\"details.php?id=\"]"
+       },
+       "title_optional": {
+        "optional": true,
+        "selector": "a[title][href*=\"details.php?id=\"]",
+        "attribute": "title"
+       },
+       "title": {
+        "text": "{% if fields['title_optional'] %}{{ fields['title_optional'] }}{% else %}{{ fields['title_default'] }}{% endif %}"
+       },
+       "details": {
+        "selector": "a[href*=\"details.php?id=\"]",
+        "attribute": "href"
+       },
+       "download": {
+        "selector": "a[href*=\"download.php?id=\"]",
+        "attribute": "href"
+       },
+       "imdbid": {
+        "selector": "div.imdb_100 > a",
+        "attribute": "href",
+        "filters": [
+         {
+          "name": "re_search",
+          "args": [
+           "tt\\d+",
+           0
+          ]
+         }
+        ]
+       },
+       "date_elapsed": {
+        "selector": "td:nth-child(4) > span",
+        "optional": true
+       },
+       "date_added": {
+        "selector": "td:nth-child(4) > span",
+        "attribute": "title",
+        "optional": true
+       },
+       "date": {
+        "text": "{% if fields['date_elapsed'] or fields['date_added'] %}{{ fields['date_elapsed'] if fields['date_elapsed'] else fields['date_added'] }}{% else %}now{% endif %}",
+        "filters": [
+         {
+          "name": "dateparse",
+          "args": "%Y-%m-%d %H:%M:%S"
+         }
+        ]
+       },
+       "size": {
+        "selector": "td:nth-child(5)"
+       },
+       "seeders": {
+        "selector": "td:nth-child(6)"
+       },
+       "leechers": {
+        "selector": "td:nth-child(7)"
+       },
+       "grabs": {
+        "selector": "td:nth-child(8)"
+       },
+       "downloadvolumefactor": {
+        "case": {
+         "img.pro_free": 0,
+         "img.pro_free2up": 0,
+         "img.pro_50pct": 0.5,
+         "img.pro_30pct": 0.3,
+         "img.pro_50pctdown2up": 0.5,
+         "*": 1
+        }
+       },
+       "uploadvolumefactor": {
+        "case": {
+         "img.pro_50pctdown2up": 2,
+         "img.pro_free2up": 2,
+         "img.pro_2up": 2,
+         "*": 1
+        }
+       },
+       "free_deadline": {
+        "default_value": "",
+        "selector": "img.pro_free,img.pro_free2up,img.pro_50pct,img.pro_30pct,img.pro_50pctdown2up",
+        "attribute": "onmouseover",
+        "filters": [
+         {
+          "name": "re_search",
+          "args": [
+           "\\d+-\\d+-\\d+ \\d+:\\d+:\\d+",
+           0
+          ]
+         }
+        ]
+       },
+       "freedate": {
+        "selector": "td.embedded > span[title]",
+        "attribute": "title"
+       },
+       "description": {
+        "selector": "span.sub"
+       },
+       "labels": {
+        "selector": "table.torrentname > tr > td.embedded > span.tags"
+       },
+       "hr": {
+        "selector": "img.hitandrun"
+       },
+       "category": {
+        "selector": "a[href^=\"?cat=\"]",
+        "attribute": "href",
+        "filters": [
+         {
+          "name": "querystring",
+          "args": "cat"
+         }
+        ]
+       }
+      }
+     },
+     "cookie": "uid=1; pass=x",
+     "ua": "UA/1",
+     "proxy": 0,
+     "pri": 2,
+     "downloader": "qb"
+    },
+    {
+     "id": 2,
+     "name": "第二站",
+     "domain": "https://pt.second.test/",
+     "encoding": "UTF-8",
+     "public": false,
+     "search": {
+      "paths": [
+       {
+        "path": "torrents.php",
+        "method": "get"
+       }
+      ],
+      "params": {
+       "search": "{keyword}",
+       "search_area": 4
+      }
+     },
+     "category": {
+      "movie": [
+       {
+        "id": 401,
+        "cat": "Movies",
+        "desc": "电影"
+       }
+      ],
+      "tv": [
+       {
+        "id": 402,
+        "cat": "TV",
+        "desc": "剧集"
+       },
+       {
+        "id": 403,
+        "cat": "TV/Anime",
+        "desc": "动漫"
+       }
+      ]
+     },
+     "torrents": {
+      "list": {
+       "selector": "table.torrents > tr:has(\"table.torrentname\")"
+      },
+      "fields": {
+       "title_default": {
+        "selector": "a[href*=\"details.php?id=\"]"
+       },
+       "title_optional": {
+        "optional": true,
+        "selector": "a[title][href*=\"details.php?id=\"]",
+        "attribute": "title"
+       },
+       "title": {
+        "text": "{% if fields['title_optional'] %}{{ fields['title_optional'] }}{% else %}{{ fields['title_default'] }}{% endif %}"
+       },
+       "details": {
+        "selector": "a[href*=\"details.php?id=\"]",
+        "attribute": "href"
+       },
+       "download": {
+        "selector": "a[href*=\"download.php?id=\"]",
+        "attribute": "href"
+       },
+       "imdbid": {
+        "selector": "div.imdb_100 > a",
+        "attribute": "href",
+        "filters": [
+         {
+          "name": "re_search",
+          "args": [
+           "tt\\d+",
+           0
+          ]
+         }
+        ]
+       },
+       "date_elapsed": {
+        "selector": "td:nth-child(4) > span",
+        "optional": true
+       },
+       "date_added": {
+        "selector": "td:nth-child(4) > span",
+        "attribute": "title",
+        "optional": true
+       },
+       "date": {
+        "text": "{% if fields['date_elapsed'] or fields['date_added'] %}{{ fields['date_elapsed'] if fields['date_elapsed'] else fields['date_added'] }}{% else %}now{% endif %}",
+        "filters": [
+         {
+          "name": "dateparse",
+          "args": "%Y-%m-%d %H:%M:%S"
+         }
+        ]
+       },
+       "size": {
+        "selector": "td:nth-child(5)"
+       },
+       "seeders": {
+        "selector": "td:nth-child(6)"
+       },
+       "leechers": {
+        "selector": "td:nth-child(7)"
+       },
+       "grabs": {
+        "selector": "td:nth-child(8)"
+       },
+       "downloadvolumefactor": {
+        "case": {
+         "img.pro_free": 0,
+         "img.pro_free2up": 0,
+         "img.pro_50pct": 0.5,
+         "img.pro_30pct": 0.3,
+         "img.pro_50pctdown2up": 0.5,
+         "*": 1
+        }
+       },
+       "uploadvolumefactor": {
+        "case": {
+         "img.pro_50pctdown2up": 2,
+         "img.pro_free2up": 2,
+         "img.pro_2up": 2,
+         "*": 1
+        }
+       },
+       "free_deadline": {
+        "default_value": "",
+        "selector": "img.pro_free,img.pro_free2up,img.pro_50pct,img.pro_30pct,img.pro_50pctdown2up",
+        "attribute": "onmouseover",
+        "filters": [
+         {
+          "name": "re_search",
+          "args": [
+           "\\d+-\\d+-\\d+ \\d+:\\d+:\\d+",
+           0
+          ]
+         }
+        ]
+       },
+       "freedate": {
+        "selector": "td.embedded > span[title]",
+        "attribute": "title"
+       },
+       "description": {
+        "selector": "span.sub"
+       },
+       "labels": {
+        "selector": "table.torrentname > tr > td.embedded > span.tags"
+       },
+       "hr": {
+        "selector": "img.hitandrun"
+       },
+       "category": {
+        "selector": "a[href^=\"?cat=\"]",
+        "attribute": "href",
+        "filters": [
+         {
+          "name": "querystring",
+          "args": "cat"
+         }
+        ]
+       }
+      }
+     },
+     "cookie": "uid=1; pass=x",
+     "ua": "UA/1",
+     "proxy": 0,
+     "pri": 2,
+     "downloader": "qb"
+    }
+   ],
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>种子 - 合成站点</title></head><body><table class=\"torrents\" cellspacing=\"0\" cellpadding=\"5\" width=\"100%\"><tr><td class=\"colhead\">类型</td><td class=\"colhead\">标题</td></tr><tr><td class=\"rowfollow nowrap\"><a href=\"?cat=401\"><img class=\"c_movie\" alt=\"分类\" /></a></td><td class=\"rowfollow\" width=\"100%\" align=\"left\"><table class=\"torrentname\" width=\"100%\"><tr><td class=\"embedded\"><a href=\"javascript:void(0)\"><img src=\"pic/cattrans.gif\" /></a></td><td class=\"embedded\"><a href=\"details.php?id=11&amp;hit=1\"><b>Movie.One.2026.1080p</b></a><br /><span class=\"sub\">副标题</span></td><td width=\"80\" class=\"embedded\" align=\"right\"><a href=\"download.php?id=11\"><img class=\"download\" src=\"pic/trans.gif\" alt=\"download\" /></a></td></tr></table></td><td class=\"rowfollow\"><a href=\"comment.php?id=1\">0</a></td><td class=\"rowfollow nowrap\"><span title=\"2026-12-01 08:09:10\">20天</span></td><td class=\"rowfollow\">1.5 GB</td><td class=\"rowfollow\" align=\"center\">12</td><td class=\"rowfollow\">3</td><td class=\"rowfollow\">45</td><td class=\"rowfollow\"><i>匿名</i></td></tr><tr><td class=\"rowfollow nowrap\"><a href=\"?cat=401\"><img class=\"c_movie\" alt=\"分类\" /></a></td><td class=\"rowfollow\" width=\"100%\" align=\"left\"><table class=\"torrentname\" width=\"100%\"><tr><td class=\"embedded\"><a href=\"javascript:void(0)\"><img src=\"pic/cattrans.gif\" /></a></td><td class=\"embedded\"><a href=\"details.php?id=12&amp;hit=1\"><b>Show.S01E02.2160p</b></a><br /><span class=\"sub\">副标题</span></td><td width=\"80\" class=\"embedded\" align=\"right\"><a href=\"download.php?id=12\"><img class=\"download\" src=\"pic/trans.gif\" alt=\"download\" /></a></td></tr></table></td><td class=\"rowfollow\"><a href=\"comment.php?id=1\">0</a></td><td class=\"rowfollow nowrap\"><span title=\"2026-12-01 08:09:10\">20天</span></td><td class=\"rowfollow\">1.5 GB</td><td class=\"rowfollow\" align=\"center\">12</td><td class=\"rowfollow\">3</td><td class=\"rowfollow\">45</td><td class=\"rowfollow\"><i>匿名</i></td></tr><tr><td class=\"rowfollow nowrap\"><a href=\"?cat=401\"><img class=\"c_movie\" alt=\"分类\" /></a></td><td class=\"rowfollow\" width=\"100%\" align=\"left\"><table class=\"torrentname\" width=\"100%\"><tr><td class=\"embedded\"><a href=\"javascript:void(0)\"><img src=\"pic/cattrans.gif\" /></a></td><td class=\"embedded\"><a href=\"details.php?id=13&amp;hit=1\"><b>Unknown.Thing.2026</b></a><br /><span class=\"sub\">副标题</span></td><td width=\"80\" class=\"embedded\" align=\"right\"><a href=\"download.php?id=13\"><img class=\"download\" src=\"pic/trans.gif\" alt=\"download\" /></a></td></tr></table></td><td class=\"rowfollow\"><a href=\"comment.php?id=1\">0</a></td><td class=\"rowfollow nowrap\"><span title=\"2026-12-01 08:09:10\">20天</span></td><td class=\"rowfollow\">1.5 GB</td><td class=\"rowfollow\" align=\"center\">12</td><td class=\"rowfollow\">3</td><td class=\"rowfollow\">45</td><td class=\"rowfollow\"><i>匿名</i></td></tr></table></body></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>种子 - 合成站点</title></head><body><table class=\"torrents\" cellspacing=\"0\" cellpadding=\"5\" width=\"100%\"><tr><td class=\"colhead\">类型</td><td class=\"colhead\">标题</td></tr></table></body></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>种子 - 合成站点</title></head><body><table class=\"torrents\" cellspacing=\"0\" cellpadding=\"5\" width=\"100%\"><tr><td class=\"colhead\">类型</td><td class=\"colhead\">标题</td></tr><tr><td class=\"rowfollow nowrap\"><a href=\"?cat=401\"><img class=\"c_movie\" alt=\"分类\" /></a></td><td class=\"rowfollow\" width=\"100%\" align=\"left\"><table class=\"torrentname\" width=\"100%\"><tr><td class=\"embedded\"><a href=\"javascript:void(0)\"><img src=\"pic/cattrans.gif\" /></a></td><td class=\"embedded\"><a href=\"details.php?id=31&amp;hit=1\"><b>Movie.One.2026.WEB-DL</b></a><br /><span class=\"sub\">很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题</span></td><td width=\"80\" class=\"embedded\" align=\"right\"><a href=\"download.php?id=31\"><img class=\"download\" src=\"pic/trans.gif\" alt=\"download\" /></a></td></tr></table></td><td class=\"rowfollow\"><a href=\"comment.php?id=1\">0</a></td><td class=\"rowfollow nowrap\"><span title=\"2026-12-01 08:09:10\">20天</span></td><td class=\"rowfollow\">1.5 GB</td><td class=\"rowfollow\" align=\"center\">12</td><td class=\"rowfollow\">3</td><td class=\"rowfollow\">45</td><td class=\"rowfollow\"><i>匿名</i></td></tr></table></body></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>种子 - 合成站点</title></head><body><table class=\"torrents\" cellspacing=\"0\" cellpadding=\"5\" width=\"100%\"><tr><td class=\"colhead\">类型</td><td class=\"colhead\">标题</td></tr></table></body></html>"
+    }
+   ],
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "path": "/torrent/cache/refresh",
+      "user": "admin",
+      "query": {}
+     },
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": true,
+       "message": "缓存刷新完成，共刷新 2 个站点，4 个种子",
+       "data": null
+      }
+     },
+     "failures": []
+    },
+    {
+     "request": {
+      "method": "DELETE",
+      "path": "/torrent/cache/missing.test/cc0ba005c6cfc1aa9196245817ec0a42",
+      "user": "admin",
+      "query": {}
+     },
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": false,
+       "message": "站点 missing.test 缓存不存在",
+       "data": null
+      }
+     },
+     "failures": []
+    },
+    {
+     "request": {
+      "method": "DELETE",
+      "path": "/torrent/cache/example.org/nope",
+      "user": "admin",
+      "query": {}
+     },
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": false,
+       "message": "未找到指定的种子",
+       "data": null
+      }
+     },
+     "failures": []
+    },
+    {
+     "request": {
+      "method": "DELETE",
+      "path": "/torrent/cache/example.org/cc0ba005c6cfc1aa9196245817ec0a42",
+      "user": "admin",
+      "query": {}
+     },
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": true,
+       "message": "种子删除成功",
+       "data": null
+      }
+     },
+     "failures": []
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/torrent/cache",
+      "user": "admin",
+      "query": {}
+     },
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": true,
+       "message": "",
+       "data": {
+        "count": 3,
+        "sites": 2,
+        "data": [
+         {
+          "hash": "32952062dca6bc9e3370b0cb95812f31",
+          "domain": "example.org",
+          "title": "Show.S01E02.2160p",
+          "description": "副标题",
+          "size": 1610612736,
+          "pubdate": "2026-12-01 08:09:10",
+          "site_name": "合成站",
+          "media_name": "剧集",
+          "media_year": "2025",
+          "media_type": "电视剧",
+          "media_source": "douban",
+          "media_id": "202",
+          "season_episode": "S01 E02",
+          "resource_term": "2160p",
+          "enclosure": "https://pt.example.org/download.php?id=12",
+          "page_url": "https://pt.example.org/details.php?id=12&hit=1",
+          "poster_path": "",
+          "backdrop_path": ""
+         },
+         {
+          "hash": "ef5ad591caee54d67ea71f9ee03f63c3",
+          "domain": "example.org",
+          "title": "Unknown.Thing.2026",
+          "description": "副标题",
+          "size": 1610612736,
+          "pubdate": "2026-12-01 08:09:10",
+          "site_name": "合成站",
+          "media_name": null,
+          "media_year": null,
+          "media_type": null,
+          "media_source": null,
+          "media_id": null,
+          "season_episode": "",
+          "resource_term": "",
+          "enclosure": "https://pt.example.org/download.php?id=13",
+          "page_url": "https://pt.example.org/details.php?id=13&hit=1",
+          "poster_path": "",
+          "backdrop_path": ""
+         },
+         {
+          "hash": "5109d86c71e504229b39844f3a6859f4",
+          "domain": "second.test",
+          "title": "Movie.One.2026.WEB-DL",
+          "description": "很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题",
+          "size": 1610612736,
+          "pubdate": "2026-12-01 08:09:10",
+          "site_name": "第二站",
+          "media_name": "电影一",
+          "media_year": "2026",
+          "media_type": "电影",
+          "media_source": "themoviedb",
+          "media_id": "101",
+          "season_episode": "",
+          "resource_term": "WEB-DL",
+          "enclosure": "https://pt.second.test/download.php?id=31",
+          "page_url": "https://pt.second.test/details.php?id=31&hit=1",
+          "poster_path": "https://img.test/t/p/w500/p1.jpg",
+          "backdrop_path": "https://img.test/t/p/w500/b1.jpg"
+         }
+        ],
+        "total": 3,
+        "site_names": [
+         "合成站",
+         "第二站"
+        ]
+       }
+      }
+     },
+     "failures": []
+    },
+    {
+     "request": {
+      "method": "DELETE",
+      "path": "/torrent/cache/example.org/cc0ba005c6cfc1aa9196245817ec0a42",
+      "user": "admin",
+      "query": {}
+     },
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": false,
+       "message": "未找到指定的种子",
+       "data": null
+      }
+     },
+     "failures": []
+    },
+    {
+     "request": {
+      "method": "DELETE",
+      "path": "/torrent/cache",
+      "user": "admin",
+      "query": {}
+     },
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": true,
+       "message": "种子缓存清理完成",
+       "data": null
+      }
+     },
+     "failures": []
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/torrent/cache",
+      "user": "admin",
+      "query": {}
+     },
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": true,
+       "message": "",
+       "data": {
+        "count": 0,
+        "sites": 0,
+        "data": [],
+        "total": 0,
+        "site_names": []
+       }
+      }
+     },
+     "failures": []
+    }
+   ]
+  },
+  {
+   "name": "reidentify",
+   "seed": [],
+   "media": {
+    "Movie One": {
+     "type": "电影",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "title": "电影一",
+     "year": "2026",
+     "poster_path": "https://img.test/t/p/original/p1.jpg",
+     "backdrop_path": "https://img.test/t/p/original/b1.jpg",
+     "genres": [
+      {
+       "id": 1,
+       "name": "剧情"
+      }
+     ],
+     "actors": [
+      {
+       "name": "甲"
+      }
+     ],
+     "overview": "简介"
+    },
+    "Show": {
+     "type": "电视剧",
+     "media_source": "douban",
+     "media_id": "202",
+     "title": "剧集",
+     "year": "2025",
+     "seasons": {
+      "1": [
+       1,
+       2
+      ]
+     },
+     "names": [
+      "Show"
+     ]
+    },
+    "Partial": {
+     "type": "电影",
+     "title": "无身份",
+     "year": "2024"
+    },
+    "themoviedb:303": {
+     "type": "电影",
+     "media_source": "themoviedb",
+     "media_id": "303",
+     "title": "指定电影",
+     "year": "1999"
+    }
+   },
+   "indexer_list": [
+    {
+     "id": 1,
+     "name": "合成站",
+     "domain": "https://pt.example.org/",
+     "encoding": "UTF-8",
+     "public": false,
+     "search": {
+      "paths": [
+       {
+        "path": "torrents.php",
+        "method": "get"
+       }
+      ],
+      "params": {
+       "search": "{keyword}",
+       "search_area": 4
+      }
+     },
+     "category": {
+      "movie": [
+       {
+        "id": 401,
+        "cat": "Movies",
+        "desc": "电影"
+       }
+      ],
+      "tv": [
+       {
+        "id": 402,
+        "cat": "TV",
+        "desc": "剧集"
+       },
+       {
+        "id": 403,
+        "cat": "TV/Anime",
+        "desc": "动漫"
+       }
+      ]
+     },
+     "torrents": {
+      "list": {
+       "selector": "table.torrents > tr:has(\"table.torrentname\")"
+      },
+      "fields": {
+       "title_default": {
+        "selector": "a[href*=\"details.php?id=\"]"
+       },
+       "title_optional": {
+        "optional": true,
+        "selector": "a[title][href*=\"details.php?id=\"]",
+        "attribute": "title"
+       },
+       "title": {
+        "text": "{% if fields['title_optional'] %}{{ fields['title_optional'] }}{% else %}{{ fields['title_default'] }}{% endif %}"
+       },
+       "details": {
+        "selector": "a[href*=\"details.php?id=\"]",
+        "attribute": "href"
+       },
+       "download": {
+        "selector": "a[href*=\"download.php?id=\"]",
+        "attribute": "href"
+       },
+       "imdbid": {
+        "selector": "div.imdb_100 > a",
+        "attribute": "href",
+        "filters": [
+         {
+          "name": "re_search",
+          "args": [
+           "tt\\d+",
+           0
+          ]
+         }
+        ]
+       },
+       "date_elapsed": {
+        "selector": "td:nth-child(4) > span",
+        "optional": true
+       },
+       "date_added": {
+        "selector": "td:nth-child(4) > span",
+        "attribute": "title",
+        "optional": true
+       },
+       "date": {
+        "text": "{% if fields['date_elapsed'] or fields['date_added'] %}{{ fields['date_elapsed'] if fields['date_elapsed'] else fields['date_added'] }}{% else %}now{% endif %}",
+        "filters": [
+         {
+          "name": "dateparse",
+          "args": "%Y-%m-%d %H:%M:%S"
+         }
+        ]
+       },
+       "size": {
+        "selector": "td:nth-child(5)"
+       },
+       "seeders": {
+        "selector": "td:nth-child(6)"
+       },
+       "leechers": {
+        "selector": "td:nth-child(7)"
+       },
+       "grabs": {
+        "selector": "td:nth-child(8)"
+       },
+       "downloadvolumefactor": {
+        "case": {
+         "img.pro_free": 0,
+         "img.pro_free2up": 0,
+         "img.pro_50pct": 0.5,
+         "img.pro_30pct": 0.3,
+         "img.pro_50pctdown2up": 0.5,
+         "*": 1
+        }
+       },
+       "uploadvolumefactor": {
+        "case": {
+         "img.pro_50pctdown2up": 2,
+         "img.pro_free2up": 2,
+         "img.pro_2up": 2,
+         "*": 1
+        }
+       },
+       "free_deadline": {
+        "default_value": "",
+        "selector": "img.pro_free,img.pro_free2up,img.pro_50pct,img.pro_30pct,img.pro_50pctdown2up",
+        "attribute": "onmouseover",
+        "filters": [
+         {
+          "name": "re_search",
+          "args": [
+           "\\d+-\\d+-\\d+ \\d+:\\d+:\\d+",
+           0
+          ]
+         }
+        ]
+       },
+       "freedate": {
+        "selector": "td.embedded > span[title]",
+        "attribute": "title"
+       },
+       "description": {
+        "selector": "span.sub"
+       },
+       "labels": {
+        "selector": "table.torrentname > tr > td.embedded > span.tags"
+       },
+       "hr": {
+        "selector": "img.hitandrun"
+       },
+       "category": {
+        "selector": "a[href^=\"?cat=\"]",
+        "attribute": "href",
+        "filters": [
+         {
+          "name": "querystring",
+          "args": "cat"
+         }
+        ]
+       }
+      }
+     },
+     "cookie": "uid=1; pass=x",
+     "ua": "UA/1",
+     "proxy": 0,
+     "pri": 2,
+     "downloader": "qb"
+    },
+    {
+     "id": 2,
+     "name": "第二站",
+     "domain": "https://pt.second.test/",
+     "encoding": "UTF-8",
+     "public": false,
+     "search": {
+      "paths": [
+       {
+        "path": "torrents.php",
+        "method": "get"
+       }
+      ],
+      "params": {
+       "search": "{keyword}",
+       "search_area": 4
+      }
+     },
+     "category": {
+      "movie": [
+       {
+        "id": 401,
+        "cat": "Movies",
+        "desc": "电影"
+       }
+      ],
+      "tv": [
+       {
+        "id": 402,
+        "cat": "TV",
+        "desc": "剧集"
+       },
+       {
+        "id": 403,
+        "cat": "TV/Anime",
+        "desc": "动漫"
+       }
+      ]
+     },
+     "torrents": {
+      "list": {
+       "selector": "table.torrents > tr:has(\"table.torrentname\")"
+      },
+      "fields": {
+       "title_default": {
+        "selector": "a[href*=\"details.php?id=\"]"
+       },
+       "title_optional": {
+        "optional": true,
+        "selector": "a[title][href*=\"details.php?id=\"]",
+        "attribute": "title"
+       },
+       "title": {
+        "text": "{% if fields['title_optional'] %}{{ fields['title_optional'] }}{% else %}{{ fields['title_default'] }}{% endif %}"
+       },
+       "details": {
+        "selector": "a[href*=\"details.php?id=\"]",
+        "attribute": "href"
+       },
+       "download": {
+        "selector": "a[href*=\"download.php?id=\"]",
+        "attribute": "href"
+       },
+       "imdbid": {
+        "selector": "div.imdb_100 > a",
+        "attribute": "href",
+        "filters": [
+         {
+          "name": "re_search",
+          "args": [
+           "tt\\d+",
+           0
+          ]
+         }
+        ]
+       },
+       "date_elapsed": {
+        "selector": "td:nth-child(4) > span",
+        "optional": true
+       },
+       "date_added": {
+        "selector": "td:nth-child(4) > span",
+        "attribute": "title",
+        "optional": true
+       },
+       "date": {
+        "text": "{% if fields['date_elapsed'] or fields['date_added'] %}{{ fields['date_elapsed'] if fields['date_elapsed'] else fields['date_added'] }}{% else %}now{% endif %}",
+        "filters": [
+         {
+          "name": "dateparse",
+          "args": "%Y-%m-%d %H:%M:%S"
+         }
+        ]
+       },
+       "size": {
+        "selector": "td:nth-child(5)"
+       },
+       "seeders": {
+        "selector": "td:nth-child(6)"
+       },
+       "leechers": {
+        "selector": "td:nth-child(7)"
+       },
+       "grabs": {
+        "selector": "td:nth-child(8)"
+       },
+       "downloadvolumefactor": {
+        "case": {
+         "img.pro_free": 0,
+         "img.pro_free2up": 0,
+         "img.pro_50pct": 0.5,
+         "img.pro_30pct": 0.3,
+         "img.pro_50pctdown2up": 0.5,
+         "*": 1
+        }
+       },
+       "uploadvolumefactor": {
+        "case": {
+         "img.pro_50pctdown2up": 2,
+         "img.pro_free2up": 2,
+         "img.pro_2up": 2,
+         "*": 1
+        }
+       },
+       "free_deadline": {
+        "default_value": "",
+        "selector": "img.pro_free,img.pro_free2up,img.pro_50pct,img.pro_30pct,img.pro_50pctdown2up",
+        "attribute": "onmouseover",
+        "filters": [
+         {
+          "name": "re_search",
+          "args": [
+           "\\d+-\\d+-\\d+ \\d+:\\d+:\\d+",
+           0
+          ]
+         }
+        ]
+       },
+       "freedate": {
+        "selector": "td.embedded > span[title]",
+        "attribute": "title"
+       },
+       "description": {
+        "selector": "span.sub"
+       },
+       "labels": {
+        "selector": "table.torrentname > tr > td.embedded > span.tags"
+       },
+       "hr": {
+        "selector": "img.hitandrun"
+       },
+       "category": {
+        "selector": "a[href^=\"?cat=\"]",
+        "attribute": "href",
+        "filters": [
+         {
+          "name": "querystring",
+          "args": "cat"
+         }
+        ]
+       }
+      }
+     },
+     "cookie": "uid=1; pass=x",
+     "ua": "UA/1",
+     "proxy": 0,
+     "pri": 2,
+     "downloader": "qb"
+    }
+   ],
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>种子 - 合成站点</title></head><body><table class=\"torrents\" cellspacing=\"0\" cellpadding=\"5\" width=\"100%\"><tr><td class=\"colhead\">类型</td><td class=\"colhead\">标题</td></tr><tr><td class=\"rowfollow nowrap\"><a href=\"?cat=401\"><img class=\"c_movie\" alt=\"分类\" /></a></td><td class=\"rowfollow\" width=\"100%\" align=\"left\"><table class=\"torrentname\" width=\"100%\"><tr><td class=\"embedded\"><a href=\"javascript:void(0)\"><img src=\"pic/cattrans.gif\" /></a></td><td class=\"embedded\"><a href=\"details.php?id=11&amp;hit=1\"><b>Movie.One.2026.1080p</b></a><br /><span class=\"sub\">副标题</span></td><td width=\"80\" class=\"embedded\" align=\"right\"><a href=\"download.php?id=11\"><img class=\"download\" src=\"pic/trans.gif\" alt=\"download\" /></a></td></tr></table></td><td class=\"rowfollow\"><a href=\"comment.php?id=1\">0</a></td><td class=\"rowfollow nowrap\"><span title=\"2026-12-01 08:09:10\">20天</span></td><td class=\"rowfollow\">1.5 GB</td><td class=\"rowfollow\" align=\"center\">12</td><td class=\"rowfollow\">3</td><td class=\"rowfollow\">45</td><td class=\"rowfollow\"><i>匿名</i></td></tr><tr><td class=\"rowfollow nowrap\"><a href=\"?cat=401\"><img class=\"c_movie\" alt=\"分类\" /></a></td><td class=\"rowfollow\" width=\"100%\" align=\"left\"><table class=\"torrentname\" width=\"100%\"><tr><td class=\"embedded\"><a href=\"javascript:void(0)\"><img src=\"pic/cattrans.gif\" /></a></td><td class=\"embedded\"><a href=\"details.php?id=12&amp;hit=1\"><b>Show.S01E02.2160p</b></a><br /><span class=\"sub\">副标题</span></td><td width=\"80\" class=\"embedded\" align=\"right\"><a href=\"download.php?id=12\"><img class=\"download\" src=\"pic/trans.gif\" alt=\"download\" /></a></td></tr></table></td><td class=\"rowfollow\"><a href=\"comment.php?id=1\">0</a></td><td class=\"rowfollow nowrap\"><span title=\"2026-12-01 08:09:10\">20天</span></td><td class=\"rowfollow\">1.5 GB</td><td class=\"rowfollow\" align=\"center\">12</td><td class=\"rowfollow\">3</td><td class=\"rowfollow\">45</td><td class=\"rowfollow\"><i>匿名</i></td></tr><tr><td class=\"rowfollow nowrap\"><a href=\"?cat=401\"><img class=\"c_movie\" alt=\"分类\" /></a></td><td class=\"rowfollow\" width=\"100%\" align=\"left\"><table class=\"torrentname\" width=\"100%\"><tr><td class=\"embedded\"><a href=\"javascript:void(0)\"><img src=\"pic/cattrans.gif\" /></a></td><td class=\"embedded\"><a href=\"details.php?id=13&amp;hit=1\"><b>Unknown.Thing.2026</b></a><br /><span class=\"sub\">副标题</span></td><td width=\"80\" class=\"embedded\" align=\"right\"><a href=\"download.php?id=13\"><img class=\"download\" src=\"pic/trans.gif\" alt=\"download\" /></a></td></tr></table></td><td class=\"rowfollow\"><a href=\"comment.php?id=1\">0</a></td><td class=\"rowfollow nowrap\"><span title=\"2026-12-01 08:09:10\">20天</span></td><td class=\"rowfollow\">1.5 GB</td><td class=\"rowfollow\" align=\"center\">12</td><td class=\"rowfollow\">3</td><td class=\"rowfollow\">45</td><td class=\"rowfollow\"><i>匿名</i></td></tr></table></body></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>种子 - 合成站点</title></head><body><table class=\"torrents\" cellspacing=\"0\" cellpadding=\"5\" width=\"100%\"><tr><td class=\"colhead\">类型</td><td class=\"colhead\">标题</td></tr></table></body></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>种子 - 合成站点</title></head><body><table class=\"torrents\" cellspacing=\"0\" cellpadding=\"5\" width=\"100%\"><tr><td class=\"colhead\">类型</td><td class=\"colhead\">标题</td></tr><tr><td class=\"rowfollow nowrap\"><a href=\"?cat=401\"><img class=\"c_movie\" alt=\"分类\" /></a></td><td class=\"rowfollow\" width=\"100%\" align=\"left\"><table class=\"torrentname\" width=\"100%\"><tr><td class=\"embedded\"><a href=\"javascript:void(0)\"><img src=\"pic/cattrans.gif\" /></a></td><td class=\"embedded\"><a href=\"details.php?id=31&amp;hit=1\"><b>Movie.One.2026.WEB-DL</b></a><br /><span class=\"sub\">很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题</span></td><td width=\"80\" class=\"embedded\" align=\"right\"><a href=\"download.php?id=31\"><img class=\"download\" src=\"pic/trans.gif\" alt=\"download\" /></a></td></tr></table></td><td class=\"rowfollow\"><a href=\"comment.php?id=1\">0</a></td><td class=\"rowfollow nowrap\"><span title=\"2026-12-01 08:09:10\">20天</span></td><td class=\"rowfollow\">1.5 GB</td><td class=\"rowfollow\" align=\"center\">12</td><td class=\"rowfollow\">3</td><td class=\"rowfollow\">45</td><td class=\"rowfollow\"><i>匿名</i></td></tr></table></body></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>种子 - 合成站点</title></head><body><table class=\"torrents\" cellspacing=\"0\" cellpadding=\"5\" width=\"100%\"><tr><td class=\"colhead\">类型</td><td class=\"colhead\">标题</td></tr></table></body></html>"
+    }
+   ],
+   "failures": true,
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "path": "/torrent/cache/refresh",
+      "user": "admin",
+      "query": {}
+     },
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": true,
+       "message": "缓存刷新完成，共刷新 2 个站点，4 个种子",
+       "data": null
+      }
+     },
+     "then": [
+      "INSERT INTO downloadfailure (fingerprint) VALUES ('c78ccba281cecdc87c865470b811550021054ac6bcddf8d3cf2b0d1fa9c64b32')",
+      "INSERT INTO downloadfailure (fingerprint) VALUES ('d46972097d256fe4ab2930ab7ca4bd7eb904534d727b31666134f690c47cf1bd')"
+     ],
+     "failures": [
+      "c78ccba281cecdc87c865470b811550021054ac6bcddf8d3cf2b0d1fa9c64b32",
+      "d46972097d256fe4ab2930ab7ca4bd7eb904534d727b31666134f690c47cf1bd"
+     ]
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/torrent/cache/reidentify/missing.test/cc0ba005c6cfc1aa9196245817ec0a42",
+      "user": "admin",
+      "query": {}
+     },
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": false,
+       "message": "站点 missing.test 缓存不存在",
+       "data": null
+      }
+     },
+     "failures": [
+      "c78ccba281cecdc87c865470b811550021054ac6bcddf8d3cf2b0d1fa9c64b32",
+      "d46972097d256fe4ab2930ab7ca4bd7eb904534d727b31666134f690c47cf1bd"
+     ]
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/torrent/cache/reidentify/example.org/nope",
+      "user": "admin",
+      "query": {}
+     },
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": false,
+       "message": "未找到指定的种子",
+       "data": null
+      }
+     },
+     "failures": [
+      "c78ccba281cecdc87c865470b811550021054ac6bcddf8d3cf2b0d1fa9c64b32",
+      "d46972097d256fe4ab2930ab7ca4bd7eb904534d727b31666134f690c47cf1bd"
+     ]
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/torrent/cache/reidentify/example.org/cc0ba005c6cfc1aa9196245817ec0a42",
+      "user": "admin",
+      "query": {
+       "media_source": "themoviedb"
+      }
+     },
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": false,
+       "message": "媒体来源和媒体 ID 必须同时提供",
+       "data": null
+      }
+     },
+     "failures": [
+      "c78ccba281cecdc87c865470b811550021054ac6bcddf8d3cf2b0d1fa9c64b32",
+      "d46972097d256fe4ab2930ab7ca4bd7eb904534d727b31666134f690c47cf1bd"
+     ]
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/torrent/cache/reidentify/example.org/cc0ba005c6cfc1aa9196245817ec0a42",
+      "user": "admin",
+      "query": {
+       "media_id": "303"
+      }
+     },
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": false,
+       "message": "媒体来源和媒体 ID 必须同时提供",
+       "data": null
+      }
+     },
+     "failures": [
+      "c78ccba281cecdc87c865470b811550021054ac6bcddf8d3cf2b0d1fa9c64b32",
+      "d46972097d256fe4ab2930ab7ca4bd7eb904534d727b31666134f690c47cf1bd"
+     ]
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/torrent/cache/reidentify/example.org/cc0ba005c6cfc1aa9196245817ec0a42",
+      "user": "admin",
+      "query": {
+       "media_source": "",
+       "media_id": "303"
+      }
+     },
+     "response": {
+      "status": 422,
+      "headers": {},
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "query",
+          "media_source"
+         ],
+         "message": "Input should be 'themoviedb', 'douban', 'bangumi', 'anilist', 'imdb' or 'tvdb'",
+         "error_type": "enum"
+        }
+       ]
+      }
+     },
+     "failures": [
+      "c78ccba281cecdc87c865470b811550021054ac6bcddf8d3cf2b0d1fa9c64b32",
+      "d46972097d256fe4ab2930ab7ca4bd7eb904534d727b31666134f690c47cf1bd"
+     ]
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/torrent/cache/reidentify/example.org/cc0ba005c6cfc1aa9196245817ec0a42",
+      "user": "admin",
+      "query": {
+       "media_source": "bad",
+       "media_id": "1"
+      }
+     },
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": true,
+       "message": "重新识别完成",
+       "data": {
+        "media_name": null,
+        "media_year": null,
+        "media_type": "",
+        "media_source": null,
+        "media_id": null
+       }
+      }
+     },
+     "failures": [
+      "c78ccba281cecdc87c865470b811550021054ac6bcddf8d3cf2b0d1fa9c64b32",
+      "d46972097d256fe4ab2930ab7ca4bd7eb904534d727b31666134f690c47cf1bd"
+     ]
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/torrent/cache/reidentify/example.org/ef5ad591caee54d67ea71f9ee03f63c3",
+      "user": "admin",
+      "query": {
+       "media_source": "themoviedb",
+       "media_id": "404"
+      }
+     },
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": true,
+       "message": "重新识别完成",
+       "data": {
+        "media_name": null,
+        "media_year": null,
+        "media_type": "",
+        "media_source": null,
+        "media_id": null
+       }
+      }
+     },
+     "failures": [
+      "c78ccba281cecdc87c865470b811550021054ac6bcddf8d3cf2b0d1fa9c64b32",
+      "d46972097d256fe4ab2930ab7ca4bd7eb904534d727b31666134f690c47cf1bd"
+     ]
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/torrent/cache/reidentify/example.org/ef5ad591caee54d67ea71f9ee03f63c3",
+      "user": "admin",
+      "query": {}
+     },
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": true,
+       "message": "重新识别完成",
+       "data": {
+        "media_name": null,
+        "media_year": null,
+        "media_type": "",
+        "media_source": null,
+        "media_id": null
+       }
+      }
+     },
+     "failures": [
+      "c78ccba281cecdc87c865470b811550021054ac6bcddf8d3cf2b0d1fa9c64b32",
+      "d46972097d256fe4ab2930ab7ca4bd7eb904534d727b31666134f690c47cf1bd"
+     ]
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/torrent/cache",
+      "user": "admin",
+      "query": {}
+     },
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": true,
+       "message": "",
+       "data": {
+        "count": 4,
+        "sites": 2,
+        "data": [
+         {
+          "hash": "cc0ba005c6cfc1aa9196245817ec0a42",
+          "domain": "example.org",
+          "title": "Movie.One.2026.1080p",
+          "description": "副标题",
+          "size": 1610612736,
+          "pubdate": "2026-12-01 08:09:10",
+          "site_name": "合成站",
+          "media_name": null,
+          "media_year": null,
+          "media_type": null,
+          "media_source": null,
+          "media_id": null,
+          "season_episode": "",
+          "resource_term": "1080p",
+          "enclosure": "https://pt.example.org/download.php?id=11",
+          "page_url": "https://pt.example.org/details.php?id=11&hit=1",
+          "poster_path": "",
+          "backdrop_path": ""
+         },
+         {
+          "hash": "32952062dca6bc9e3370b0cb95812f31",
+          "domain": "example.org",
+          "title": "Show.S01E02.2160p",
+          "description": "副标题",
+          "size": 1610612736,
+          "pubdate": "2026-12-01 08:09:10",
+          "site_name": "合成站",
+          "media_name": "剧集",
+          "media_year": "2025",
+          "media_type": "电视剧",
+          "media_source": "douban",
+          "media_id": "202",
+          "season_episode": "S01 E02",
+          "resource_term": "2160p",
+          "enclosure": "https://pt.example.org/download.php?id=12",
+          "page_url": "https://pt.example.org/details.php?id=12&hit=1",
+          "poster_path": "",
+          "backdrop_path": ""
+         },
+         {
+          "hash": "ef5ad591caee54d67ea71f9ee03f63c3",
+          "domain": "example.org",
+          "title": "Unknown.Thing.2026",
+          "description": "副标题",
+          "size": 1610612736,
+          "pubdate": "2026-12-01 08:09:10",
+          "site_name": "合成站",
+          "media_name": null,
+          "media_year": null,
+          "media_type": null,
+          "media_source": null,
+          "media_id": null,
+          "season_episode": "",
+          "resource_term": "",
+          "enclosure": "https://pt.example.org/download.php?id=13",
+          "page_url": "https://pt.example.org/details.php?id=13&hit=1",
+          "poster_path": "",
+          "backdrop_path": ""
+         },
+         {
+          "hash": "5109d86c71e504229b39844f3a6859f4",
+          "domain": "second.test",
+          "title": "Movie.One.2026.WEB-DL",
+          "description": "很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题",
+          "size": 1610612736,
+          "pubdate": "2026-12-01 08:09:10",
+          "site_name": "第二站",
+          "media_name": "电影一",
+          "media_year": "2026",
+          "media_type": "电影",
+          "media_source": "themoviedb",
+          "media_id": "101",
+          "season_episode": "",
+          "resource_term": "WEB-DL",
+          "enclosure": "https://pt.second.test/download.php?id=31",
+          "page_url": "https://pt.second.test/details.php?id=31&hit=1",
+          "poster_path": "https://img.test/t/p/w500/p1.jpg",
+          "backdrop_path": "https://img.test/t/p/w500/b1.jpg"
+         }
+        ],
+        "total": 4,
+        "site_names": [
+         "合成站",
+         "第二站"
+        ]
+       }
+      }
+     },
+     "failures": [
+      "c78ccba281cecdc87c865470b811550021054ac6bcddf8d3cf2b0d1fa9c64b32",
+      "d46972097d256fe4ab2930ab7ca4bd7eb904534d727b31666134f690c47cf1bd"
+     ]
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/torrent/cache/reidentify/example.org/cc0ba005c6cfc1aa9196245817ec0a42",
+      "user": "admin",
+      "query": {
+       "media_source": "themoviedb",
+       "media_id": "303"
+      }
+     },
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": true,
+       "message": "重新识别完成",
+       "data": {
+        "media_name": "指定电影",
+        "media_year": "1999",
+        "media_type": "电影",
+        "media_source": "themoviedb",
+        "media_id": "303"
+       }
+      }
+     },
+     "failures": [
+      "c78ccba281cecdc87c865470b811550021054ac6bcddf8d3cf2b0d1fa9c64b32",
+      "d46972097d256fe4ab2930ab7ca4bd7eb904534d727b31666134f690c47cf1bd"
+     ]
+    },
+    {
+     "request": {
+      "method": "POST",
+      "path": "/torrent/cache/reidentify/example.org/32952062dca6bc9e3370b0cb95812f31",
+      "user": "admin",
+      "query": {}
+     },
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": true,
+       "message": "重新识别完成",
+       "data": {
+        "media_name": "剧集",
+        "media_year": "2025",
+        "media_type": "电视剧",
+        "media_source": "douban",
+        "media_id": "202"
+       }
+      }
+     },
+     "failures": [
+      "c78ccba281cecdc87c865470b811550021054ac6bcddf8d3cf2b0d1fa9c64b32"
+     ]
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/torrent/cache",
+      "user": "admin",
+      "query": {}
+     },
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": true,
+       "message": "",
+       "data": {
+        "count": 4,
+        "sites": 2,
+        "data": [
+         {
+          "hash": "cc0ba005c6cfc1aa9196245817ec0a42",
+          "domain": "example.org",
+          "title": "Movie.One.2026.1080p",
+          "description": "副标题",
+          "size": 1610612736,
+          "pubdate": "2026-12-01 08:09:10",
+          "site_name": "合成站",
+          "media_name": "指定电影",
+          "media_year": "1999",
+          "media_type": "电影",
+          "media_source": "themoviedb",
+          "media_id": "303",
+          "season_episode": "",
+          "resource_term": "1080p",
+          "enclosure": "https://pt.example.org/download.php?id=11",
+          "page_url": "https://pt.example.org/details.php?id=11&hit=1",
+          "poster_path": "",
+          "backdrop_path": ""
+         },
+         {
+          "hash": "32952062dca6bc9e3370b0cb95812f31",
+          "domain": "example.org",
+          "title": "Show.S01E02.2160p",
+          "description": "副标题",
+          "size": 1610612736,
+          "pubdate": "2026-12-01 08:09:10",
+          "site_name": "合成站",
+          "media_name": "剧集",
+          "media_year": "2025",
+          "media_type": "电视剧",
+          "media_source": "douban",
+          "media_id": "202",
+          "season_episode": "S01 E02",
+          "resource_term": "2160p",
+          "enclosure": "https://pt.example.org/download.php?id=12",
+          "page_url": "https://pt.example.org/details.php?id=12&hit=1",
+          "poster_path": "",
+          "backdrop_path": ""
+         },
+         {
+          "hash": "ef5ad591caee54d67ea71f9ee03f63c3",
+          "domain": "example.org",
+          "title": "Unknown.Thing.2026",
+          "description": "副标题",
+          "size": 1610612736,
+          "pubdate": "2026-12-01 08:09:10",
+          "site_name": "合成站",
+          "media_name": null,
+          "media_year": null,
+          "media_type": null,
+          "media_source": null,
+          "media_id": null,
+          "season_episode": "",
+          "resource_term": "",
+          "enclosure": "https://pt.example.org/download.php?id=13",
+          "page_url": "https://pt.example.org/details.php?id=13&hit=1",
+          "poster_path": "",
+          "backdrop_path": ""
+         },
+         {
+          "hash": "5109d86c71e504229b39844f3a6859f4",
+          "domain": "second.test",
+          "title": "Movie.One.2026.WEB-DL",
+          "description": "很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题",
+          "size": 1610612736,
+          "pubdate": "2026-12-01 08:09:10",
+          "site_name": "第二站",
+          "media_name": "电影一",
+          "media_year": "2026",
+          "media_type": "电影",
+          "media_source": "themoviedb",
+          "media_id": "101",
+          "season_episode": "",
+          "resource_term": "WEB-DL",
+          "enclosure": "https://pt.second.test/download.php?id=31",
+          "page_url": "https://pt.second.test/details.php?id=31&hit=1",
+          "poster_path": "https://img.test/t/p/w500/p1.jpg",
+          "backdrop_path": "https://img.test/t/p/w500/b1.jpg"
+         }
+        ],
+        "total": 4,
+        "site_names": [
+         "合成站",
+         "第二站"
+        ]
+       }
+      }
+     },
+     "failures": [
+      "c78ccba281cecdc87c865470b811550021054ac6bcddf8d3cf2b0d1fa9c64b32"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rss_mode",
+   "seed": [],
+   "media": {
+    "Movie One": {
+     "type": "电影",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "title": "电影一",
+     "year": "2026",
+     "poster_path": "https://img.test/t/p/original/p1.jpg",
+     "backdrop_path": "https://img.test/t/p/original/b1.jpg",
+     "genres": [
+      {
+       "id": 1,
+       "name": "剧情"
+      }
+     ],
+     "actors": [
+      {
+       "name": "甲"
+      }
+     ],
+     "overview": "简介"
+    },
+    "Show": {
+     "type": "电视剧",
+     "media_source": "douban",
+     "media_id": "202",
+     "title": "剧集",
+     "year": "2025",
+     "seasons": {
+      "1": [
+       1,
+       2
+      ]
+     },
+     "names": [
+      "Show"
+     ]
+    },
+    "Partial": {
+     "type": "电影",
+     "title": "无身份",
+     "year": "2024"
+    },
+    "themoviedb:303": {
+     "type": "电影",
+     "media_source": "themoviedb",
+     "media_id": "303",
+     "title": "指定电影",
+     "year": "1999"
+    }
+   },
+   "indexer_list": [
+    {
+     "id": 1,
+     "name": "合成站",
+     "domain": "https://pt.example.org/",
+     "encoding": "UTF-8",
+     "public": false,
+     "search": {
+      "paths": [
+       {
+        "path": "torrents.php",
+        "method": "get"
+       }
+      ],
+      "params": {
+       "search": "{keyword}",
+       "search_area": 4
+      }
+     },
+     "category": {
+      "movie": [
+       {
+        "id": 401,
+        "cat": "Movies",
+        "desc": "电影"
+       }
+      ],
+      "tv": [
+       {
+        "id": 402,
+        "cat": "TV",
+        "desc": "剧集"
+       },
+       {
+        "id": 403,
+        "cat": "TV/Anime",
+        "desc": "动漫"
+       }
+      ]
+     },
+     "torrents": {
+      "list": {
+       "selector": "table.torrents > tr:has(\"table.torrentname\")"
+      },
+      "fields": {
+       "title_default": {
+        "selector": "a[href*=\"details.php?id=\"]"
+       },
+       "title_optional": {
+        "optional": true,
+        "selector": "a[title][href*=\"details.php?id=\"]",
+        "attribute": "title"
+       },
+       "title": {
+        "text": "{% if fields['title_optional'] %}{{ fields['title_optional'] }}{% else %}{{ fields['title_default'] }}{% endif %}"
+       },
+       "details": {
+        "selector": "a[href*=\"details.php?id=\"]",
+        "attribute": "href"
+       },
+       "download": {
+        "selector": "a[href*=\"download.php?id=\"]",
+        "attribute": "href"
+       },
+       "imdbid": {
+        "selector": "div.imdb_100 > a",
+        "attribute": "href",
+        "filters": [
+         {
+          "name": "re_search",
+          "args": [
+           "tt\\d+",
+           0
+          ]
+         }
+        ]
+       },
+       "date_elapsed": {
+        "selector": "td:nth-child(4) > span",
+        "optional": true
+       },
+       "date_added": {
+        "selector": "td:nth-child(4) > span",
+        "attribute": "title",
+        "optional": true
+       },
+       "date": {
+        "text": "{% if fields['date_elapsed'] or fields['date_added'] %}{{ fields['date_elapsed'] if fields['date_elapsed'] else fields['date_added'] }}{% else %}now{% endif %}",
+        "filters": [
+         {
+          "name": "dateparse",
+          "args": "%Y-%m-%d %H:%M:%S"
+         }
+        ]
+       },
+       "size": {
+        "selector": "td:nth-child(5)"
+       },
+       "seeders": {
+        "selector": "td:nth-child(6)"
+       },
+       "leechers": {
+        "selector": "td:nth-child(7)"
+       },
+       "grabs": {
+        "selector": "td:nth-child(8)"
+       },
+       "downloadvolumefactor": {
+        "case": {
+         "img.pro_free": 0,
+         "img.pro_free2up": 0,
+         "img.pro_50pct": 0.5,
+         "img.pro_30pct": 0.3,
+         "img.pro_50pctdown2up": 0.5,
+         "*": 1
+        }
+       },
+       "uploadvolumefactor": {
+        "case": {
+         "img.pro_50pctdown2up": 2,
+         "img.pro_free2up": 2,
+         "img.pro_2up": 2,
+         "*": 1
+        }
+       },
+       "free_deadline": {
+        "default_value": "",
+        "selector": "img.pro_free,img.pro_free2up,img.pro_50pct,img.pro_30pct,img.pro_50pctdown2up",
+        "attribute": "onmouseover",
+        "filters": [
+         {
+          "name": "re_search",
+          "args": [
+           "\\d+-\\d+-\\d+ \\d+:\\d+:\\d+",
+           0
+          ]
+         }
+        ]
+       },
+       "freedate": {
+        "selector": "td.embedded > span[title]",
+        "attribute": "title"
+       },
+       "description": {
+        "selector": "span.sub"
+       },
+       "labels": {
+        "selector": "table.torrentname > tr > td.embedded > span.tags"
+       },
+       "hr": {
+        "selector": "img.hitandrun"
+       },
+       "category": {
+        "selector": "a[href^=\"?cat=\"]",
+        "attribute": "href",
+        "filters": [
+         {
+          "name": "querystring",
+          "args": "cat"
+         }
+        ]
+       }
+      }
+     },
+     "cookie": "uid=1; pass=x",
+     "ua": "UA/1",
+     "proxy": 0,
+     "pri": 2,
+     "downloader": "qb",
+     "url": "https://pt.example.org/",
+     "rss": "https://pt.example.org/torrentrss.php?rows=10&passkey=FAKEOLD"
+    }
+   ],
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/rss+xml; charset=utf-8"
+     },
+     "body": "<?xml version='1.0' encoding='utf-8'?><rss version='2.0'><channel><title>T</title><item><title>Movie.One.2026.1080p</title><link>https://pt.example.org/details.php?id=1</link><enclosure url='https://pt.example.org/download.php?id=1&amp;passkey=k' length='1000'/><pubDate>Thu, 01 Jan 2026 08:00:00 +0800</pubDate></item><item><title>Show.S01E02.2160p</title><link>https://pt.example.org/details.php?id=2</link><enclosure url='https://pt.example.org/download.php?id=2&amp;passkey=k' length='2000'/><pubDate>Thu, 02 Jan 2026 08:00:00 +0800</pubDate></item></channel></rss>"
+    }
+   ],
+   "mode": "rss",
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "path": "/torrent/cache/refresh",
+      "user": "admin",
+      "query": {}
+     },
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": true,
+       "message": "缓存刷新完成，共刷新 1 个站点，2 个种子",
+       "data": null
+      }
+     },
+     "failures": []
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/torrent/cache",
+      "user": "admin",
+      "query": {}
+     },
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": true,
+       "message": "",
+       "data": {
+        "count": 2,
+        "sites": 1,
+        "data": [
+         {
+          "hash": "7eab55e0c021b4395c2ba1ed19049131",
+          "domain": "example.org",
+          "title": "Movie.One.2026.1080p",
+          "description": null,
+          "size": 1000,
+          "pubdate": "2026-01-01 08:00:00",
+          "site_name": "合成站",
+          "media_name": "电影一",
+          "media_year": "2026",
+          "media_type": "电影",
+          "media_source": "themoviedb",
+          "media_id": "101",
+          "season_episode": "",
+          "resource_term": "1080p",
+          "enclosure": "https://pt.example.org/download.php?id=1&passkey=k",
+          "page_url": "https://pt.example.org/details.php?id=1",
+          "poster_path": "https://img.test/t/p/w500/p1.jpg",
+          "backdrop_path": "https://img.test/t/p/w500/b1.jpg"
+         },
+         {
+          "hash": "071edd9f65709d6dec5453c92e9e586f",
+          "domain": "example.org",
+          "title": "Show.S01E02.2160p",
+          "description": null,
+          "size": 2000,
+          "pubdate": null,
+          "site_name": "合成站",
+          "media_name": "剧集",
+          "media_year": "2025",
+          "media_type": "电视剧",
+          "media_source": "douban",
+          "media_id": "202",
+          "season_episode": "S01 E02",
+          "resource_term": "2160p",
+          "enclosure": "https://pt.example.org/download.php?id=2&passkey=k",
+          "page_url": "https://pt.example.org/details.php?id=2",
+          "poster_path": "",
+          "backdrop_path": ""
+         }
+        ],
+        "total": 2,
+        "site_names": [
+         "合成站"
+        ]
+       }
+      }
+     },
+     "failures": []
+    },
+    {
+     "request": {
+      "method": "DELETE",
+      "path": "/torrent/cache/example.org/7eab55e0c021b4395c2ba1ed19049131",
+      "user": "admin",
+      "query": {}
+     },
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": true,
+       "message": "种子删除成功",
+       "data": null
+      }
+     },
+     "failures": []
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/torrent/cache",
+      "user": "admin",
+      "query": {}
+     },
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": true,
+       "message": "",
+       "data": {
+        "count": 1,
+        "sites": 1,
+        "data": [
+         {
+          "hash": "071edd9f65709d6dec5453c92e9e586f",
+          "domain": "example.org",
+          "title": "Show.S01E02.2160p",
+          "description": null,
+          "size": 2000,
+          "pubdate": null,
+          "site_name": "合成站",
+          "media_name": "剧集",
+          "media_year": "2025",
+          "media_type": "电视剧",
+          "media_source": "douban",
+          "media_id": "202",
+          "season_episode": "S01 E02",
+          "resource_term": "2160p",
+          "enclosure": "https://pt.example.org/download.php?id=2&passkey=k",
+          "page_url": "https://pt.example.org/details.php?id=2",
+          "poster_path": "",
+          "backdrop_path": ""
+         }
+        ],
+        "total": 1,
+        "site_names": [
+         "合成站"
+        ]
+       }
+      }
+     },
+     "failures": []
+    }
+   ]
+  },
+  {
+   "name": "refresh_failed",
+   "seed": [],
+   "media": {
+    "Movie One": {
+     "type": "电影",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "title": "电影一",
+     "year": "2026",
+     "poster_path": "https://img.test/t/p/original/p1.jpg",
+     "backdrop_path": "https://img.test/t/p/original/b1.jpg",
+     "genres": [
+      {
+       "id": 1,
+       "name": "剧情"
+      }
+     ],
+     "actors": [
+      {
+       "name": "甲"
+      }
+     ],
+     "overview": "简介"
+    },
+    "Show": {
+     "type": "电视剧",
+     "media_source": "douban",
+     "media_id": "202",
+     "title": "剧集",
+     "year": "2025",
+     "seasons": {
+      "1": [
+       1,
+       2
+      ]
+     },
+     "names": [
+      "Show"
+     ]
+    },
+    "Partial": {
+     "type": "电影",
+     "title": "无身份",
+     "year": "2024"
+    },
+    "themoviedb:303": {
+     "type": "电影",
+     "media_source": "themoviedb",
+     "media_id": "303",
+     "title": "指定电影",
+     "year": "1999"
+    }
+   },
+   "indexer_list": [
+    {
+     "id": 1,
+     "name": "合成站",
+     "domain": "https://pt.example.org/",
+     "encoding": "UTF-8",
+     "public": false,
+     "search": {
+      "paths": [
+       {
+        "path": "torrents.php",
+        "method": "get"
+       }
+      ],
+      "params": {
+       "search": "{keyword}",
+       "search_area": 4
+      }
+     },
+     "category": {
+      "movie": [
+       {
+        "id": 401,
+        "cat": "Movies",
+        "desc": "电影"
+       }
+      ],
+      "tv": [
+       {
+        "id": 402,
+        "cat": "TV",
+        "desc": "剧集"
+       },
+       {
+        "id": 403,
+        "cat": "TV/Anime",
+        "desc": "动漫"
+       }
+      ]
+     },
+     "torrents": {
+      "list": {
+       "selector": "table.torrents > tr:has(\"table.torrentname\")"
+      },
+      "fields": {
+       "title_default": {
+        "selector": "a[href*=\"details.php?id=\"]"
+       },
+       "title_optional": {
+        "optional": true,
+        "selector": "a[title][href*=\"details.php?id=\"]",
+        "attribute": "title"
+       },
+       "title": {
+        "text": "{% if fields['title_optional'] %}{{ fields['title_optional'] }}{% else %}{{ fields['title_default'] }}{% endif %}"
+       },
+       "details": {
+        "selector": "a[href*=\"details.php?id=\"]",
+        "attribute": "href"
+       },
+       "download": {
+        "selector": "a[href*=\"download.php?id=\"]",
+        "attribute": "href"
+       },
+       "imdbid": {
+        "selector": "div.imdb_100 > a",
+        "attribute": "href",
+        "filters": [
+         {
+          "name": "re_search",
+          "args": [
+           "tt\\d+",
+           0
+          ]
+         }
+        ]
+       },
+       "date_elapsed": {
+        "selector": "td:nth-child(4) > span",
+        "optional": true
+       },
+       "date_added": {
+        "selector": "td:nth-child(4) > span",
+        "attribute": "title",
+        "optional": true
+       },
+       "date": {
+        "text": "{% if fields['date_elapsed'] or fields['date_added'] %}{{ fields['date_elapsed'] if fields['date_elapsed'] else fields['date_added'] }}{% else %}now{% endif %}",
+        "filters": [
+         {
+          "name": "dateparse",
+          "args": "%Y-%m-%d %H:%M:%S"
+         }
+        ]
+       },
+       "size": {
+        "selector": "td:nth-child(5)"
+       },
+       "seeders": {
+        "selector": "td:nth-child(6)"
+       },
+       "leechers": {
+        "selector": "td:nth-child(7)"
+       },
+       "grabs": {
+        "selector": "td:nth-child(8)"
+       },
+       "downloadvolumefactor": {
+        "case": {
+         "img.pro_free": 0,
+         "img.pro_free2up": 0,
+         "img.pro_50pct": 0.5,
+         "img.pro_30pct": 0.3,
+         "img.pro_50pctdown2up": 0.5,
+         "*": 1
+        }
+       },
+       "uploadvolumefactor": {
+        "case": {
+         "img.pro_50pctdown2up": 2,
+         "img.pro_free2up": 2,
+         "img.pro_2up": 2,
+         "*": 1
+        }
+       },
+       "free_deadline": {
+        "default_value": "",
+        "selector": "img.pro_free,img.pro_free2up,img.pro_50pct,img.pro_30pct,img.pro_50pctdown2up",
+        "attribute": "onmouseover",
+        "filters": [
+         {
+          "name": "re_search",
+          "args": [
+           "\\d+-\\d+-\\d+ \\d+:\\d+:\\d+",
+           0
+          ]
+         }
+        ]
+       },
+       "freedate": {
+        "selector": "td.embedded > span[title]",
+        "attribute": "title"
+       },
+       "description": {
+        "selector": "span.sub"
+       },
+       "labels": {
+        "selector": "table.torrentname > tr > td.embedded > span.tags"
+       },
+       "hr": {
+        "selector": "img.hitandrun"
+       },
+       "category": {
+        "selector": "a[href^=\"?cat=\"]",
+        "attribute": "href",
+        "filters": [
+         {
+          "name": "querystring",
+          "args": "cat"
+         }
+        ]
+       }
+      }
+     },
+     "cookie": "uid=1; pass=x",
+     "ua": "UA/1",
+     "proxy": 0,
+     "pri": 2,
+     "downloader": "qb"
+    },
+    {
+     "id": 2,
+     "name": "第二站",
+     "domain": "https://pt.second.test/",
+     "encoding": "UTF-8",
+     "public": false,
+     "search": {
+      "paths": [
+       {
+        "path": "torrents.php",
+        "method": "get"
+       }
+      ],
+      "params": {
+       "search": "{keyword}",
+       "search_area": 4
+      }
+     },
+     "category": {
+      "movie": [
+       {
+        "id": 401,
+        "cat": "Movies",
+        "desc": "电影"
+       }
+      ],
+      "tv": [
+       {
+        "id": 402,
+        "cat": "TV",
+        "desc": "剧集"
+       },
+       {
+        "id": 403,
+        "cat": "TV/Anime",
+        "desc": "动漫"
+       }
+      ]
+     },
+     "torrents": {
+      "list": {
+       "selector": "table.torrents > tr:has(\"table.torrentname\")"
+      },
+      "fields": {
+       "title_default": {
+        "selector": "a[href*=\"details.php?id=\"]"
+       },
+       "title_optional": {
+        "optional": true,
+        "selector": "a[title][href*=\"details.php?id=\"]",
+        "attribute": "title"
+       },
+       "title": {
+        "text": "{% if fields['title_optional'] %}{{ fields['title_optional'] }}{% else %}{{ fields['title_default'] }}{% endif %}"
+       },
+       "details": {
+        "selector": "a[href*=\"details.php?id=\"]",
+        "attribute": "href"
+       },
+       "download": {
+        "selector": "a[href*=\"download.php?id=\"]",
+        "attribute": "href"
+       },
+       "imdbid": {
+        "selector": "div.imdb_100 > a",
+        "attribute": "href",
+        "filters": [
+         {
+          "name": "re_search",
+          "args": [
+           "tt\\d+",
+           0
+          ]
+         }
+        ]
+       },
+       "date_elapsed": {
+        "selector": "td:nth-child(4) > span",
+        "optional": true
+       },
+       "date_added": {
+        "selector": "td:nth-child(4) > span",
+        "attribute": "title",
+        "optional": true
+       },
+       "date": {
+        "text": "{% if fields['date_elapsed'] or fields['date_added'] %}{{ fields['date_elapsed'] if fields['date_elapsed'] else fields['date_added'] }}{% else %}now{% endif %}",
+        "filters": [
+         {
+          "name": "dateparse",
+          "args": "%Y-%m-%d %H:%M:%S"
+         }
+        ]
+       },
+       "size": {
+        "selector": "td:nth-child(5)"
+       },
+       "seeders": {
+        "selector": "td:nth-child(6)"
+       },
+       "leechers": {
+        "selector": "td:nth-child(7)"
+       },
+       "grabs": {
+        "selector": "td:nth-child(8)"
+       },
+       "downloadvolumefactor": {
+        "case": {
+         "img.pro_free": 0,
+         "img.pro_free2up": 0,
+         "img.pro_50pct": 0.5,
+         "img.pro_30pct": 0.3,
+         "img.pro_50pctdown2up": 0.5,
+         "*": 1
+        }
+       },
+       "uploadvolumefactor": {
+        "case": {
+         "img.pro_50pctdown2up": 2,
+         "img.pro_free2up": 2,
+         "img.pro_2up": 2,
+         "*": 1
+        }
+       },
+       "free_deadline": {
+        "default_value": "",
+        "selector": "img.pro_free,img.pro_free2up,img.pro_50pct,img.pro_30pct,img.pro_50pctdown2up",
+        "attribute": "onmouseover",
+        "filters": [
+         {
+          "name": "re_search",
+          "args": [
+           "\\d+-\\d+-\\d+ \\d+:\\d+:\\d+",
+           0
+          ]
+         }
+        ]
+       },
+       "freedate": {
+        "selector": "td.embedded > span[title]",
+        "attribute": "title"
+       },
+       "description": {
+        "selector": "span.sub"
+       },
+       "labels": {
+        "selector": "table.torrentname > tr > td.embedded > span.tags"
+       },
+       "hr": {
+        "selector": "img.hitandrun"
+       },
+       "category": {
+        "selector": "a[href^=\"?cat=\"]",
+        "attribute": "href",
+        "filters": [
+         {
+          "name": "querystring",
+          "args": "cat"
+         }
+        ]
+       }
+      }
+     },
+     "cookie": "uid=1; pass=x",
+     "ua": "UA/1",
+     "proxy": 0,
+     "pri": 2,
+     "downloader": "qb"
+    }
+   ],
+   "replies": [],
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "path": "/torrent/cache/refresh",
+      "user": "admin",
+      "query": {}
+     },
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": true,
+       "message": "缓存刷新完成，共刷新 2 个站点，0 个种子",
+       "data": null
+      }
+     },
+     "failures": []
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/torrent/cache",
+      "user": "admin",
+      "query": {}
+     },
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": true,
+       "message": "",
+       "data": {
+        "count": 0,
+        "sites": 2,
+        "data": [],
+        "total": 0,
+        "site_names": []
+       }
+      }
+     },
+     "failures": []
+    }
+   ]
+  },
+  {
+   "name": "refresh_no_sites",
+   "seed": [],
+   "media": {
+    "Movie One": {
+     "type": "电影",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "title": "电影一",
+     "year": "2026",
+     "poster_path": "https://img.test/t/p/original/p1.jpg",
+     "backdrop_path": "https://img.test/t/p/original/b1.jpg",
+     "genres": [
+      {
+       "id": 1,
+       "name": "剧情"
+      }
+     ],
+     "actors": [
+      {
+       "name": "甲"
+      }
+     ],
+     "overview": "简介"
+    },
+    "Show": {
+     "type": "电视剧",
+     "media_source": "douban",
+     "media_id": "202",
+     "title": "剧集",
+     "year": "2025",
+     "seasons": {
+      "1": [
+       1,
+       2
+      ]
+     },
+     "names": [
+      "Show"
+     ]
+    },
+    "Partial": {
+     "type": "电影",
+     "title": "无身份",
+     "year": "2024"
+    },
+    "themoviedb:303": {
+     "type": "电影",
+     "media_source": "themoviedb",
+     "media_id": "303",
+     "title": "指定电影",
+     "year": "1999"
+    }
+   },
+   "indexer_list": [],
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>种子 - 合成站点</title></head><body><table class=\"torrents\" cellspacing=\"0\" cellpadding=\"5\" width=\"100%\"><tr><td class=\"colhead\">类型</td><td class=\"colhead\">标题</td></tr><tr><td class=\"rowfollow nowrap\"><a href=\"?cat=401\"><img class=\"c_movie\" alt=\"分类\" /></a></td><td class=\"rowfollow\" width=\"100%\" align=\"left\"><table class=\"torrentname\" width=\"100%\"><tr><td class=\"embedded\"><a href=\"javascript:void(0)\"><img src=\"pic/cattrans.gif\" /></a></td><td class=\"embedded\"><a href=\"details.php?id=11&amp;hit=1\"><b>Movie.One.2026.1080p</b></a><br /><span class=\"sub\">副标题</span></td><td width=\"80\" class=\"embedded\" align=\"right\"><a href=\"download.php?id=11\"><img class=\"download\" src=\"pic/trans.gif\" alt=\"download\" /></a></td></tr></table></td><td class=\"rowfollow\"><a href=\"comment.php?id=1\">0</a></td><td class=\"rowfollow nowrap\"><span title=\"2026-12-01 08:09:10\">20天</span></td><td class=\"rowfollow\">1.5 GB</td><td class=\"rowfollow\" align=\"center\">12</td><td class=\"rowfollow\">3</td><td class=\"rowfollow\">45</td><td class=\"rowfollow\"><i>匿名</i></td></tr><tr><td class=\"rowfollow nowrap\"><a href=\"?cat=401\"><img class=\"c_movie\" alt=\"分类\" /></a></td><td class=\"rowfollow\" width=\"100%\" align=\"left\"><table class=\"torrentname\" width=\"100%\"><tr><td class=\"embedded\"><a href=\"javascript:void(0)\"><img src=\"pic/cattrans.gif\" /></a></td><td class=\"embedded\"><a href=\"details.php?id=12&amp;hit=1\"><b>Show.S01E02.2160p</b></a><br /><span class=\"sub\">副标题</span></td><td width=\"80\" class=\"embedded\" align=\"right\"><a href=\"download.php?id=12\"><img class=\"download\" src=\"pic/trans.gif\" alt=\"download\" /></a></td></tr></table></td><td class=\"rowfollow\"><a href=\"comment.php?id=1\">0</a></td><td class=\"rowfollow nowrap\"><span title=\"2026-12-01 08:09:10\">20天</span></td><td class=\"rowfollow\">1.5 GB</td><td class=\"rowfollow\" align=\"center\">12</td><td class=\"rowfollow\">3</td><td class=\"rowfollow\">45</td><td class=\"rowfollow\"><i>匿名</i></td></tr><tr><td class=\"rowfollow nowrap\"><a href=\"?cat=401\"><img class=\"c_movie\" alt=\"分类\" /></a></td><td class=\"rowfollow\" width=\"100%\" align=\"left\"><table class=\"torrentname\" width=\"100%\"><tr><td class=\"embedded\"><a href=\"javascript:void(0)\"><img src=\"pic/cattrans.gif\" /></a></td><td class=\"embedded\"><a href=\"details.php?id=13&amp;hit=1\"><b>Unknown.Thing.2026</b></a><br /><span class=\"sub\">副标题</span></td><td width=\"80\" class=\"embedded\" align=\"right\"><a href=\"download.php?id=13\"><img class=\"download\" src=\"pic/trans.gif\" alt=\"download\" /></a></td></tr></table></td><td class=\"rowfollow\"><a href=\"comment.php?id=1\">0</a></td><td class=\"rowfollow nowrap\"><span title=\"2026-12-01 08:09:10\">20天</span></td><td class=\"rowfollow\">1.5 GB</td><td class=\"rowfollow\" align=\"center\">12</td><td class=\"rowfollow\">3</td><td class=\"rowfollow\">45</td><td class=\"rowfollow\"><i>匿名</i></td></tr></table></body></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>种子 - 合成站点</title></head><body><table class=\"torrents\" cellspacing=\"0\" cellpadding=\"5\" width=\"100%\"><tr><td class=\"colhead\">类型</td><td class=\"colhead\">标题</td></tr></table></body></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>种子 - 合成站点</title></head><body><table class=\"torrents\" cellspacing=\"0\" cellpadding=\"5\" width=\"100%\"><tr><td class=\"colhead\">类型</td><td class=\"colhead\">标题</td></tr><tr><td class=\"rowfollow nowrap\"><a href=\"?cat=401\"><img class=\"c_movie\" alt=\"分类\" /></a></td><td class=\"rowfollow\" width=\"100%\" align=\"left\"><table class=\"torrentname\" width=\"100%\"><tr><td class=\"embedded\"><a href=\"javascript:void(0)\"><img src=\"pic/cattrans.gif\" /></a></td><td class=\"embedded\"><a href=\"details.php?id=31&amp;hit=1\"><b>Movie.One.2026.WEB-DL</b></a><br /><span class=\"sub\">很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题很长的副标题</span></td><td width=\"80\" class=\"embedded\" align=\"right\"><a href=\"download.php?id=31\"><img class=\"download\" src=\"pic/trans.gif\" alt=\"download\" /></a></td></tr></table></td><td class=\"rowfollow\"><a href=\"comment.php?id=1\">0</a></td><td class=\"rowfollow nowrap\"><span title=\"2026-12-01 08:09:10\">20天</span></td><td class=\"rowfollow\">1.5 GB</td><td class=\"rowfollow\" align=\"center\">12</td><td class=\"rowfollow\">3</td><td class=\"rowfollow\">45</td><td class=\"rowfollow\"><i>匿名</i></td></tr></table></body></html>"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>种子 - 合成站点</title></head><body><table class=\"torrents\" cellspacing=\"0\" cellpadding=\"5\" width=\"100%\"><tr><td class=\"colhead\">类型</td><td class=\"colhead\">标题</td></tr></table></body></html>"
+    }
+   ],
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "path": "/torrent/cache/refresh",
+      "user": "admin",
+      "query": {}
+     },
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": true,
+       "message": "缓存刷新完成，共刷新 0 个站点，0 个种子",
+       "data": null
+      }
+     },
+     "failures": []
+    },
+    {
+     "request": {
+      "method": "GET",
+      "path": "/torrent/cache",
+      "user": "admin",
+      "query": {}
+     },
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": true,
+       "message": "",
+       "data": {
+        "count": 0,
+        "sites": 0,
+        "data": [],
+        "total": 0,
+        "site_names": []
+       }
+      }
+     },
+     "failures": []
+    }
+   ]
+  }
+ ],
+ "site_user_agent": "Contract-Site-UA/1.0",
+ "user_agent": "MoviePilot/3.3.0 (Linux 6.18.44-fc-v3140; x86_64)",
+ "proxy": "http://proxy.test:3128"
+}

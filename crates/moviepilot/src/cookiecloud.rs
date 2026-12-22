@@ -3,7 +3,7 @@
 //! 任务始终登记，可以手动启动；凭据与来源完整且间隔有效时才有计划，启动 5 分钟后执行第一次。相关配置变更时重建
 //! 定时任务，避免没有配置时定时报错。
 //!
-//! 同步结果的系统消息写日志（系统消息队列尚未移植）；补全站点 RSS 地址留给 #69。
+//! 同步结果的系统消息写日志（系统消息队列尚未移植）；同步后经 [`crate::site_rss`] 补全站点 RSS 地址。
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, PoisonError};
@@ -48,6 +48,8 @@ pub struct CookieCloudJob {
 
 /// 一次执行的宿主：任务进度、事件总线与停止标志。
 struct Host {
+    state: AppState,
+    auth: Arc<AuthService>,
     ctx: JobContext,
     bus: EventBus,
     stopping: Arc<AtomicBool>,
@@ -77,8 +79,8 @@ impl SyncHost for Host {
         }
     }
 
-    fn ensure_site_rss<'a>(&'a self, _domain: &'a str) -> BoxFuture<'a, ()> {
-        Box::pin(async {})
+    fn ensure_site_rss<'a>(&'a self, domain: &'a str) -> BoxFuture<'a, ()> {
+        Box::pin(crate::site_rss::ensure(&self.state, &self.auth, domain))
     }
 }
 
@@ -121,6 +123,8 @@ impl CookieCloudJob {
             }),
         );
         let host = Host {
+            state: self.state.clone(),
+            auth: Arc::clone(&self.auth),
             ctx,
             bus: self.bus.clone(),
             stopping: Arc::clone(&self.stopping),

@@ -626,6 +626,8 @@ fn sample_path(spec: &RouteSpec) -> String {
         .replace("{site_id}", "1")
         .replace("{site_url}", "example.org")
         .replace("{media_type}", "movie")
+        .replace("{domain}", "example.org")
+        .replace("{torrent_hash}", "0123456789abcdef0123456789abcdef")
         + query
 }
 

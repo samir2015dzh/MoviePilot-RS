@@ -17,6 +17,7 @@ pub mod site;
 pub mod storage;
 pub mod storage_files;
 pub mod system;
+pub mod torrent;
 pub mod transfer;
 pub mod transfer_ai_queue;
 pub mod transfer_manual;
@@ -53,6 +54,7 @@ pub fn all() -> Vec<Route> {
         download_submit::routes(),
         site::routes(),
         servcookie::routes(),
+        torrent::routes(),
         placeholder::routes(),
     ]
     .into_iter()

@@ -1839,6 +1839,7 @@ dependencies = [
  "mp-download",
  "mp-downloader",
  "mp-fsworker",
+ "mp-http",
  "mp-log",
  "mp-meta",
  "mp-monitor",
@@ -1846,8 +1847,11 @@ dependencies = [
  "mp-recognize",
  "mp-resource",
  "mp-runtime",
+ "mp-site",
+ "mp-site-access",
  "mp-sitebridge",
  "mp-storage",
+ "mp-torrent",
  "mp-transfer-flow",
  "mp-transfer-followup",
  "rustix",
@@ -1885,6 +1889,7 @@ dependencies = [
  "mp-outbox",
  "mp-recognize",
  "mp-resource",
+ "mp-rss",
  "mp-runtime",
  "mp-site",
  "mp-site-access",
@@ -2167,6 +2172,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "mp-lxml"
+version = "0.1.0"
+dependencies = [
+ "markup5ever",
+ "serde_json",
+ "thiserror",
+]
+
+[[package]]
 name = "mp-media"
 version = "0.1.0"
 dependencies = [
@@ -2334,6 +2348,34 @@ dependencies = [
  "mp-sitebridge",
  "regex",
  "reqwest",
+ "serde_json",
+ "sha2 0.11.3",
+ "sqlx",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
+name = "mp-rss"
+version = "0.1.0"
+dependencies = [
+ "hex",
+ "jiff",
+ "md-5",
+ "mp-config",
+ "mp-db",
+ "mp-download",
+ "mp-history",
+ "mp-http",
+ "mp-lxml",
+ "mp-media",
+ "mp-meta",
+ "mp-recognize",
+ "mp-resource",
+ "mp-site",
+ "mp-site-access",
+ "mp-sitebridge",
+ "mp-torrent",
  "serde_json",
  "sha2 0.11.3",
  "sqlx",

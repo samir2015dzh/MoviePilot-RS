@@ -56,7 +56,7 @@ pub(crate) fn format_timestamp(value: Option<&Value>, tz: &TimeZone) -> Value {
 
 /// 一次绝对时间解析的结果：原文写明的本地时刻与时区。
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) struct ParsedTime {
+pub struct ParsedTime {
     /// 原文中的日期与时刻
     pub civil: DateTime,
     /// 原文中的时区；没有写明时为 `None`
@@ -64,8 +64,15 @@ pub(crate) struct ParsedTime {
 }
 
 impl ParsedTime {
+    /// 解析写明日期的绝对时间（`dateutil.parser.parse` 的常用写法）；写法不认识时为 `None`。
+    #[must_use]
+    pub fn parse(text: &str) -> Option<Self> {
+        parse_absolute(text)
+    }
+
     /// 换算到宿主时区的标准文本；没有时区时视为已是本地时刻。
-    pub(crate) fn to_local(self, tz: &TimeZone) -> Option<String> {
+    #[must_use]
+    pub fn to_local(self, tz: &TimeZone) -> Option<String> {
         match self.offset {
             Some(offset) => offset
                 .to_timestamp(self.civil)

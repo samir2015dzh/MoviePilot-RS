@@ -60,6 +60,7 @@
 //! | `/download/` 等 8 个接口 | 见 [`routes::download`] | 下载任务管理（#52），经 [`AppState::downloader`] 的 `mp-download` 下载器运行时 |
 //! | `POST /download/`、`POST /download/add` | 用户 | 手动添加下载（#56，见 [`routes::download_submit`]），经 [`AppState::download_submitter`] 的 `mp-download` 单个下载提交链 |
 //! | `GET /transfer/ai-queue`、`POST /transfer/ai-queue/{history_id}/{claim,resolve}` | 管理 | 整理失败 AI 队列（#48，见 [`routes::transfer_ai_queue`]），经 `mp-transfer-followup` |
+//! | `/torrent/cache*` 5 个接口 | 超管 | 种子缓存的查看、删除、清理、刷新与重新识别（#69，见 [`routes::torrent`]），经 [`AppState::torrents_chain`] 的 `mp-rss` |
 //! | `/cookiecloud/` 5 个操作（不带 `{API_V1_STR}` 前缀） | 本地服务已启用 | 浏览器扩展用的 `CookieCloud` 兼容服务（#66，见 [`routes::servcookie`]），响应不包装 |
 //! | 插件、订阅、站点与整理队列 | 见 [`routes::placeholder`] | 子系统未移植，返回“未配置”时的空结果 |
 //!
@@ -135,6 +136,7 @@ pub mod response;
 pub mod routes;
 pub mod store;
 pub mod sysinfo;
+mod torrents;
 pub mod transfer_flow;
 
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -204,6 +206,7 @@ pub struct AppState {
     site_access: Arc<OnceLock<Arc<mp_site_access::SiteAccess>>>,
     /// 专站爬虫；全进程一份，爬虫内的令牌与结果缓存才能跨请求复用
     site_adapters: mp_site_access::AdapterRegistry,
+    rss: mp_rss::RssRuntime,
     api_prefix: Arc<str>,
     proxies: Arc<proxy::TrustedHosts>,
 }
@@ -233,6 +236,7 @@ impl AppState {
             site_resources: Arc::new(OnceLock::new()),
             site_access: Arc::new(OnceLock::new()),
             site_adapters: mp_site_access::AdapterRegistry::default(),
+            rss: mp_rss::RssRuntime::default(),
             api_prefix: Arc::from(api_prefix.trim_end_matches('/')),
             proxies: Arc::new(proxy::TrustedHosts::from_env()),
         }
@@ -478,6 +482,17 @@ impl AppState {
                 }),
             },
         ))
+    }
+
+    /// 站点 RSS 恢复与种子缓存的全进程共用状态。
+    #[must_use]
+    pub fn rss(&self) -> &mp_rss::RssRuntime {
+        &self.rss
+    }
+
+    /// 种子刷新与缓存服务，按当前部署配置组合。
+    pub fn torrents_chain(&self, service: &Arc<AuthService>) -> mp_rss::TorrentsChain {
+        torrents::compose(self, service)
     }
 
     /// 另外接收站点写操作提交后的事件（只生效一次；契约测试用来核对事件）。
