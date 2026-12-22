@@ -12,7 +12,6 @@ use mp_subscribe::view::{ExecutionStatusSource, NoExecutionStatus};
 use serde_json::Value;
 
 use crate::AppState;
-use crate::response::ApiError;
 
 /// 订阅接口的可替换依赖。
 #[derive(Clone)]
@@ -64,12 +63,12 @@ impl AppState {
         SubscriptionQuery::new(service.pool().clone(), self.subscriptions().projector)
     }
 
-    /// 订阅写命令：提交后的事件发往事件总线，分类引用按活动策略解析。
+    /// 订阅写命令：提交后的事件发往事件总线，分类引用按活动策略解析。分类运行时不可用只影响带分类的修改。
     pub(crate) async fn subscription_service(
         &self,
         service: &Arc<AuthService>,
-    ) -> Result<SubscriptionService, ApiError> {
-        let classification = self.classification(service).await?;
+    ) -> SubscriptionService {
+        let classification = self.classification(service).await.ok();
         let runtime = self.subscriptions();
         let publish = runtime.publish.unwrap_or_else(|| {
             let bus = self.event_bus().cloned();
@@ -80,11 +79,11 @@ impl AppState {
                 Ok(())
             })
         });
-        Ok(SubscriptionService::new(
+        SubscriptionService::new(
             service.pool().clone(),
             runtime.clock,
             publish,
-            Arc::new(move || classification.runtime.active().ok()),
-        ))
+            Arc::new(move || classification.as_ref()?.runtime.active().ok()),
+        )
     }
 }

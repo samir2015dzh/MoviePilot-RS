@@ -996,6 +996,43 @@ def _check_torrent() -> list[str]:
     return errors
 
 
+def _check_subscribe() -> list[str]:
+    """subscribe/（工单 #72）：三份文件齐全，条目数与 meta 一致，场景名唯一，每步与每个请求都有结果和四张表的快照。"""
+    base = ROOT / "subscribe"
+    if not base.is_dir():
+        return []
+    errors: list[str] = []
+    documents = {}
+    for name in ("rules", "repository", "api"):
+        path = base / f"{name}.json"
+        if not path.is_file():
+            return [f"contracts/subscribe 缺少 {name}.json"]
+        documents[name] = json.loads(path.read_text(encoding="utf-8"))
+    rules = documents["rules"]
+    counts = rules.get("meta") or {}
+    references = len(rules.get("references") or []) + len(rules.get("reference_payloads") or [])
+    actual = {"snapshots": len(rules.get("priority") or []), "references": references, "views": len(rules.get("views") or [])}
+    for section, count in actual.items():
+        if not count or counts.get(section) != count:
+            errors.append(f"subscribe/rules.json 的 meta.{section} 与实际条目数不符")
+    tables = {"subscribe", "subscribehistory", "subscribeactivity", "outboxmessage"}
+    for name, key, required in (("repository", "steps", {"result", "events"}), ("api", "exchanges", {"request", "response", "events"})):
+        meta = documents[name].get("meta") or {}
+        scenarios = documents[name].get("scenarios") or []
+        entries = sum(len(scenario.get(key) or []) for scenario in scenarios)
+        if not scenarios or meta.get("scenarios") != len(scenarios) or meta.get(key) != entries:
+            errors.append(f"subscribe/{name}.json 的 meta 计数与场景不符")
+        names = [scenario.get("name") for scenario in scenarios]
+        if len(set(names)) != len(names):
+            errors.append(f"subscribe/{name}.json 有重复场景名")
+        for scenario in scenarios:
+            if set(scenario.get("tables") or {}) != tables or not scenario.get(key):
+                errors.append(f"subscribe/{name}.json 的场景 {scenario.get('name')} 缺少记录或四张表的快照")
+            elif any(not required <= entry.keys() for entry in scenario[key]):
+                errors.append(f"subscribe/{name}.json 的场景 {scenario.get('name')} 有不完整的记录")
+    return errors
+
+
 def _check_media() -> list[str]:
     """tmdb/、fanart/：场景数与 meta.count 一致，每个调用都有结果，引用的素材都已收录，录制里只有假密钥。"""
     errors: list[str] = []
@@ -1446,6 +1483,7 @@ def main() -> int:
     errors.extend(_check_download_pending())
     errors.extend(_check_download_batch())
     errors.extend(_check_download_transfer())
+    errors.extend(_check_subscribe())
     errors.extend(_check_coverage())
 
     revision_file = ROOT / "schema" / "baseline.revision"

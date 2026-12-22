@@ -28,8 +28,10 @@ use mp_api::{AppState, Health};
 use mp_auth::service::AuthService;
 use mp_classify::model::Category;
 use mp_config::{Environment, PyValue, Settings};
+use mp_runtime::event::{EventBus, EventHandler, EventType};
 use mp_subscribe::SubscriptionIdentity;
 use mp_subscribe::lookup::{BoxFuture, IdentityProjector, ProjectedIdentity};
+use mp_subscribe::service::PublishEvent;
 use mp_subscribe::view::ExecutionStatusSource;
 use scenario::{FixedClock, localize, mask, reset, tables};
 use serde_json::{Map, Value, json};
@@ -50,8 +52,9 @@ fn contract() -> Value {
 struct TempDir(PathBuf);
 
 impl TempDir {
-    fn new() -> Self {
-        let path = std::env::temp_dir().join(format!("mp-api-subscribe-{}", std::process::id()));
+    fn new(label: &str) -> Self {
+        let name = format!("mp-api-subscribe-{label}-{}", std::process::id());
+        let path = std::env::temp_dir().join(name);
         let _ = std::fs::remove_dir_all(&path);
         std::fs::create_dir_all(&path).unwrap();
         Self(path)
@@ -181,11 +184,12 @@ struct Harness {
 }
 
 impl Harness {
-    async fn new(contract: &Value) -> Self {
-        let db = TestDb::create("subscribe_http").await;
+    /// `bus` 为 `None` 时用契约里的替身，否则是正式服务的缺省装配，事件发往总线。
+    async fn new(label: &str, contract: &Value, bus: Option<EventBus>) -> Self {
+        let db = TestDb::create(label).await;
         let pool = db.pool().await;
         mp_db::prepare_database(&pool).await.unwrap();
-        let sandbox = TempDir::new();
+        let sandbox = TempDir::new(label);
         let root = sandbox.0.display().to_string();
         for dir in ["config", "secrets", "public"] {
             std::fs::create_dir_all(sandbox.0.join(dir)).unwrap();
@@ -215,18 +219,22 @@ impl Harness {
         let table = |name: &str| contract[name].as_object().unwrap().clone();
         let events = Arc::new(Mutex::new(Vec::new()));
         let sink = Arc::clone(&events);
-        state.set_subscriptions(SubscriptionRuntime {
-            clock: Arc::new(FixedClock),
-            projector: Arc::new(TableProjector(table("projections"))),
-            execution: Arc::new(TableStatuses(table("execution_statuses"))),
-            publish: Some(Arc::new(move |kind, payload| {
-                let data = Value::Object(payload.clone());
-                sink.lock()
-                    .unwrap()
-                    .push(json!({"event": kind.value(), "data": data}));
-                Ok(())
-            })),
+        let publish: PublishEvent = Arc::new(move |kind, payload| {
+            let data = Value::Object(payload.clone());
+            sink.lock()
+                .unwrap()
+                .push(json!({"event": kind.value(), "data": data}));
+            Ok(())
         });
+        match bus {
+            Some(bus) => state.set_event_bus(bus),
+            None => state.set_subscriptions(SubscriptionRuntime {
+                clock: Arc::new(FixedClock),
+                projector: Arc::new(TableProjector(table("projections"))),
+                execution: Arc::new(TableStatuses(table("execution_statuses"))),
+                publish: Some(publish),
+            }),
+        }
         publish_policy(&state, &service, &contract["policy"]).await;
         let app = mp_api::router(state);
         let reply = send(
@@ -320,7 +328,7 @@ impl Harness {
 #[tokio::test]
 async fn subscribe_api_matches_python_contract() {
     let contract = contract();
-    let harness = Harness::new(&contract).await;
+    let harness = Harness::new("subscribe_http", &contract, None).await;
     let mut failures = Vec::new();
     for scenario in contract["scenarios"].as_array().unwrap() {
         let name = scenario["name"].as_str().unwrap();
@@ -340,19 +348,24 @@ async fn subscribe_api_matches_python_contract() {
                     "{name}#{index} {request}\n  期望 {want}\n  实际 {got}"
                 ));
             }
-            let expected = exchange["events"].as_array().unwrap();
-            let same = expected.len() == events.len()
-                && expected.iter().zip(&events).all(|(want, got)| {
-                    // 契约里的载荷是保留键顺序的 JSON 文本，按文本比较
-                    let data: Value = serde_json::from_str(want["data"].as_str().unwrap()).unwrap();
-                    want["event"] == got["event"]
-                        && localize(&data).to_string() == masked(&got["data"]).to_string()
-                });
-            if !same {
+            // 契约里的载荷是保留键顺序的 JSON 文本，两边都序列化成文本比较
+            let line = |event: &Value, data: &Value| format!("{} {data}", event["event"]);
+            let expected: Vec<String> = exchange["events"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|e| {
+                    let data = serde_json::from_str(e["data"].as_str().unwrap()).unwrap();
+                    line(e, &localize(&data))
+                })
+                .collect();
+            let published: Vec<String> = events
+                .iter()
+                .map(|e| line(e, &masked(&e["data"])))
+                .collect();
+            if expected != published {
                 failures.push(format!(
-                    "{name}#{index} {request} 事件\n  期望 {}\n  实际 {}",
-                    exchange["events"],
-                    masked(&Value::Array(events))
+                    "{name}#{index} {request} 事件\n  期望 {expected:?}\n  实际 {published:?}"
                 ));
             }
         }
@@ -381,4 +394,47 @@ async fn subscribe_api_matches_python_contract() {
         failures.len(),
         failures.join("\n")
     );
+}
+
+/// 正式服务的缺省装配：没有执行状态与身份投影，提交后的事件经事件总线送达监听者。
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn default_runtime_publishes_through_the_event_bus() {
+    let contract = contract();
+    let bus = EventBus::new();
+    let (sender, mut received) = tokio::sync::mpsc::unbounded_channel();
+    for kind in [EventType::SubscribeModified, EventType::SubscribeDeleted] {
+        let sender = sender.clone();
+        let handler = EventHandler::blocking(format!("test.{}", kind.value()), move |event| {
+            let _ = sender.send((kind.value(), event.event_data.clone()));
+            Ok(())
+        });
+        bus.add_listener(kind, handler, None);
+    }
+    bus.start();
+    let harness = Harness::new("subscribe_http_bus", &contract, Some(bus)).await;
+    let scenarios = contract["scenarios"].as_array().unwrap();
+    let list = scenarios.iter().find(|s| s["name"] == "list").unwrap();
+    reset(&harness.pool, list).await;
+
+    let request =
+        |method: &str, path: &str| json!({"method": method, "path": path, "user": "admin"});
+    let (reply, _) = harness.request(&request("GET", "/subscribe/")).await;
+    let items = reply["json"]["data"].as_array().unwrap();
+    assert_eq!(items.len(), 7);
+    assert!(items.iter().all(|item| item["execution_status"].is_null()));
+
+    for (method, path, topic) in [
+        ("POST", "/subscribe/reset/1", "subscribe.modified"),
+        ("DELETE", "/subscribe/1", "subscribe.deleted"),
+    ] {
+        let (reply, _) = harness.request(&request(method, path)).await;
+        assert_eq!(reply["json"]["success"], true, "{reply}");
+        let wait = std::time::Duration::from_secs(10);
+        let (kind, data) = tokio::time::timeout(wait, received.recv())
+            .await
+            .unwrap_or_else(|_| panic!("没有收到 {topic}"))
+            .unwrap();
+        assert_eq!(kind, topic);
+        assert_eq!(data["subscribe_id"], 1, "{data}");
+    }
 }

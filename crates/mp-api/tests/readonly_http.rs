@@ -618,6 +618,7 @@ fn sample_path(spec: &RouteSpec) -> String {
         // 没有接入浏览器仿真：一律回失败说明，不启动浏览器。
         "/site/cookie/{site_id}" => "?username=user&password=pass",
         "/system/runscheduler" | "/system/runscheduler2" => "?jobid=missing-job",
+        "/subscribe/media/{media_id}" => "?media_source=themoviedb",
         _ => "",
     };
     path.replace("{username}", "alice")
@@ -628,6 +629,10 @@ fn sample_path(spec: &RouteSpec) -> String {
         .replace("{site_id}", "1")
         .replace("{site_url}", "example.org")
         .replace("{media_type}", "movie")
+        .replace("{subscribe_id}", "1")
+        .replace("{subid}", "1")
+        .replace("{media_id}", "100")
+        .replace("{mtype}", "%E7%94%B5%E8%A7%86%E5%89%A7")
         .replace("{domain}", "example.org")
         .replace("{torrent_hash}", "0123456789abcdef0123456789abcdef")
         + query
@@ -690,6 +695,18 @@ async fn responses_match_openapi_and_guards_hold() {
          VALUES ('示例站点', 'example.org', 'https://example.org/', 1, 0, true)",
     )
     .await;
+    // 合成订阅与订阅历史，让响应模型校验覆盖到非空结果。
+    for (table, column, value) in [
+        ("subscribe", "state", "R"),
+        ("subscribehistory", "year", "2024"),
+    ] {
+        h.execute(&format!(
+            "INSERT INTO {table} (name, type, media_source, media_id, season, total_episode, \
+             username, date, sites, {column}) VALUES ('示例剧', '电视剧', 'themoviedb', '100', 1, \
+             12, 'admin', '2026-01-01 00:00:00', '[1]', '{value}')"
+        ))
+        .await;
+    }
     let mut problems = Vec::new();
     for spec in mp_api::routes::specs() {
         // `GET /site/reset` 是清空站点的兼容入口（有副作用），由 `site_resource_http.rs` 的契约回放覆盖；

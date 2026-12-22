@@ -366,7 +366,7 @@ async fn read_by_media(
             .map_err(|e| internal(&e))?;
         found = accessible(projected, &actor);
     }
-    let name = title.as_ref().map(|meta| meta.name().to_owned());
+    let name = title.as_ref().map(|meta| meta.name().clone());
     if let (None, Some(kind), Some(name)) = (&found, video, name.filter(|n| !n.is_empty())) {
         let mut titled = query
             .list_by_video_metadata(&name, text("year"), kind, season)
@@ -713,7 +713,7 @@ async fn update_subscribe(
     };
     let outcome = state
         .subscription_service(&state.auth()?)
-        .await?
+        .await
         .update(subscribe_id, &actor, "update", |current| {
             submitted.changes(current)
         })
@@ -747,7 +747,7 @@ async fn update_status(
     }
     let change = state
         .subscription_service(&state.auth()?)
-        .await?
+        .await
         .update_status(subscribe_id, status, &actor(&ctx)?)
         .await
         .map_err(|e| internal(&e))?;
@@ -763,7 +763,7 @@ async fn reset_subscribe(
     let subscribe_id = path_int("subid", &raw)?;
     let change = state
         .subscription_service(&state.auth()?)
-        .await?
+        .await
         .reset(subscribe_id, &actor(&ctx)?)
         .await
         .map_err(|e| internal(&e))?;
@@ -783,7 +783,7 @@ async fn delete_subscribe(
     let subscribe_id = path_int("subscribe_id", &raw)?;
     let status = state
         .subscription_service(&state.auth()?)
-        .await?
+        .await
         .delete(subscribe_id, &actor(&ctx)?)
         .await
         .map_err(|e| internal(&e))?;
@@ -799,7 +799,7 @@ async fn delete_by_media(
     let source = ctx.query.str("media_source").unwrap_or_default();
     state
         .subscription_service(&state.auth()?)
-        .await?
+        .await
         .delete_by_identity(source, &media_id, ctx.query.int("season"), &actor(&ctx)?)
         .await
         .map_err(|e| internal(&e))?;
@@ -815,7 +815,7 @@ async fn delete_history(
     let history_id = path_int("history_id", &raw)?;
     let status = state
         .subscription_service(&state.auth()?)
-        .await?
+        .await
         .delete_history(history_id, &actor(&ctx)?)
         .await
         .map_err(|e| internal(&e))?;
