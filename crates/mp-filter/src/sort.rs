@@ -6,6 +6,7 @@
 //! - `TorrentHelper.match_season_episodes`（按季子集与单季集号交集校验匹配关系）
 
 use std::collections::{HashMap, HashSet};
+use std::fmt::Display;
 use std::hash::BuildHasher;
 
 use mp_meta::{MediaType, MetaInfo};
@@ -59,11 +60,12 @@ pub struct SortContext<T = String> {
 ///
 /// 标题按 Unicode 标量字符数右补空格至 200 位（不截断超长标题），
 /// 各项数值字段按固定宽度左补 `'0'`，末段附加季数（3 位）与集数（无集数为 `"9999"`，否则 4 位）。
+/// `site_uploads` 按 `Display` 写入，调用方可以给出与 Python `str(upload)` 相同的写法。
 #[must_use]
-pub fn torrent_sort_key<T, S: BuildHasher>(
+pub fn torrent_sort_key<T, V: Display, S: BuildHasher>(
     context: &SortContext<T>,
     priority_rule: Option<&[String]>,
-    site_uploads: &HashMap<String, i64, S>,
+    site_uploads: &HashMap<String, V, S>,
 ) -> String {
     let default_meta = MetaInfo::default();
     let default_torrent = TorrentSnapshot::default();
@@ -80,9 +82,9 @@ pub fn torrent_sort_key<T, S: BuildHasher>(
     let upload_value = torrent
         .site_name
         .as_deref()
-        .and_then(|name| site_uploads.get(name).copied())
-        .unwrap_or(0);
-    let site_upload = rjust_chars(&upload_value.to_string(), 30, '0');
+        .and_then(|name| site_uploads.get(name))
+        .map_or_else(|| "0".to_string(), V::to_string);
+    let site_upload = rjust_chars(&upload_value, 30, '0');
     let torrent_order = rjust_chars(&torrent.pri_order.to_string(), 3, '0');
     let torrent_seeders = rjust_chars(&torrent.seeders.to_string(), 10, '0');
 
@@ -118,10 +120,10 @@ pub fn torrent_sort_key<T, S: BuildHasher>(
 ///
 /// 当两条记录排序键完全相同时，保留原输入相对顺序。
 #[must_use]
-pub fn sort_torrents<T: Clone, S: BuildHasher>(
+pub fn sort_torrents<T: Clone, V: Display, S: BuildHasher>(
     torrents: &[SortContext<T>],
     priority_rule: Option<&[String]>,
-    site_uploads: &HashMap<String, i64, S>,
+    site_uploads: &HashMap<String, V, S>,
 ) -> Vec<SortContext<T>> {
     if torrents.is_empty() {
         return Vec::new();
@@ -141,10 +143,10 @@ pub fn sort_torrents<T: Clone, S: BuildHasher>(
 /// - 缺少 `meta_info` 或 `media_info` 的条目会被跳过；
 /// - 电视剧控重键为 `"{title_year}{season_episode}"`，电影及其他类型为 `title_year`。
 #[must_use]
-pub fn sort_group_torrents<T: Clone, S: BuildHasher>(
+pub fn sort_group_torrents<T: Clone, V: Display, S: BuildHasher>(
     torrents: &[SortContext<T>],
     priority_rule: Option<&[String]>,
-    site_uploads: &HashMap<String, i64, S>,
+    site_uploads: &HashMap<String, V, S>,
 ) -> Vec<SortContext<T>> {
     if torrents.is_empty() {
         return Vec::new();

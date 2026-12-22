@@ -11,7 +11,7 @@ Rust 版的验收基准：接口、识别与过滤结果、数据库结构都要
 `scripts/export_zhconv_contract.py`、`recognition/` 由本仓 `scripts/export_recognition_contract.py`、`storage/` 由本仓
 `scripts/export_storage_contract.py`、`naming/` 由本仓 `scripts/export_naming_contract.py`、`classification/` 由本仓
 `scripts/export_classification_contract.py`、`scraping/` 由本仓 `scripts/export_scraping_contract.py`、`history/` 由本仓
-`scripts/export_history_contract.py`、`transfer/` 由本仓 `scripts/export_transfer_planning_contract.py`、`transfer_execution/` 由本仓 `scripts/export_transfer_execution_contract.py`、`monitor/` 由本仓 `scripts/export_monitor_contract.py`、`transfer_followup/` 由本仓 `scripts/export_transfer_followup_contract.py`、`transfer_workflow/` 由本仓 `scripts/export_transfer_workflow_contract.py`、`transfer_api/` 由本仓 `scripts/export_transfer_api_contract.py`、`torrent/` 由本仓 `scripts/export_torrent_contract.py`、`download_records/` 由本仓 `scripts/export_download_records_contract.py`、`download_tasks/` 由本仓 `scripts/export_download_tasks_contract.py`、`download_submit/` 由本仓 `scripts/export_download_submit_contract.py`、`download_add/` 由本仓 `scripts/export_download_add_contract.py`、`download_pending/` 由本仓 `scripts/export_download_pending_contract.py`、`download_batch/` 由本仓 `scripts/export_download_batch_contract.py`、`download_transfer/` 由本仓 `scripts/export_download_transfer_contract.py`、`site/` 由本仓 `scripts/export_site_contract.py`、`indexer_spider/` 由本仓 `scripts/export_indexer_spider_contract.py`、`sitebridge/` 由本仓 `scripts/export_sitebridge_contract.py`、`site_resource/` 由本仓 `scripts/export_site_resource_contract.py`、`site_access/` 由本仓 `scripts/export_site_access_contract.py`、`site_api/` 由本仓 `scripts/export_site_api_contract.py`、`cookiecloud/` 由本仓 `scripts/export_cookiecloud_contract.py`、`lxml/` 由本仓 `scripts/export_lxml_contract.py`、`site_userdata/` 由本仓 `scripts/export_site_userdata_contract.py`、`site_data/` 由本仓 `scripts/export_site_data_contract.py`、`browser/` 由本仓 `scripts/export_browser_contract.py`、`rss/` 由本仓 `scripts/export_rss_contract.py`、`mediaserver/` 由本仓 `scripts/export_mediaserver_contract.py`、`subscribe/` 由本仓 `scripts/export_subscribe_contract.py` 在 Python 仓环境中运行生成，
+`scripts/export_history_contract.py`、`transfer/` 由本仓 `scripts/export_transfer_planning_contract.py`、`transfer_execution/` 由本仓 `scripts/export_transfer_execution_contract.py`、`monitor/` 由本仓 `scripts/export_monitor_contract.py`、`transfer_followup/` 由本仓 `scripts/export_transfer_followup_contract.py`、`transfer_workflow/` 由本仓 `scripts/export_transfer_workflow_contract.py`、`transfer_api/` 由本仓 `scripts/export_transfer_api_contract.py`、`torrent/` 由本仓 `scripts/export_torrent_contract.py`、`download_records/` 由本仓 `scripts/export_download_records_contract.py`、`download_tasks/` 由本仓 `scripts/export_download_tasks_contract.py`、`download_submit/` 由本仓 `scripts/export_download_submit_contract.py`、`download_add/` 由本仓 `scripts/export_download_add_contract.py`、`download_pending/` 由本仓 `scripts/export_download_pending_contract.py`、`download_batch/` 由本仓 `scripts/export_download_batch_contract.py`、`download_transfer/` 由本仓 `scripts/export_download_transfer_contract.py`、`site/` 由本仓 `scripts/export_site_contract.py`、`indexer_spider/` 由本仓 `scripts/export_indexer_spider_contract.py`、`sitebridge/` 由本仓 `scripts/export_sitebridge_contract.py`、`site_resource/` 由本仓 `scripts/export_site_resource_contract.py`、`site_access/` 由本仓 `scripts/export_site_access_contract.py`、`site_api/` 由本仓 `scripts/export_site_api_contract.py`、`cookiecloud/` 由本仓 `scripts/export_cookiecloud_contract.py`、`lxml/` 由本仓 `scripts/export_lxml_contract.py`、`site_userdata/` 由本仓 `scripts/export_site_userdata_contract.py`、`site_data/` 由本仓 `scripts/export_site_data_contract.py`、`browser/` 由本仓 `scripts/export_browser_contract.py`、`rss/` 由本仓 `scripts/export_rss_contract.py`、`mediaserver/` 由本仓 `scripts/export_mediaserver_contract.py`、`subscribe/` 由本仓 `scripts/export_subscribe_contract.py`、`search/` 由本仓 `scripts/export_search_contract.py` 在 Python 仓环境中运行生成，
 其余由 Python 仓的 `scripts/rewrite/` 生成。
 Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目录内的 JSON 必须来自同一提交（`scripts/check_contracts.py` 校验）。
 
@@ -130,6 +130,8 @@ Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目
 | `subscribe/rules.json` | 订阅的纯规则（工单 #72）：洗版优先级、按集优先级与缺集计算 181 个快照（逐函数求值）、分类引用解析 329 项、公开视图 44 项、定时搜索到期 120 项、媒体类型 12 项、唯一身份键 24 项与事件键 | 本仓 `export_subscribe_contract.py` | 5e9c74d |
 | `subscribe/repository.json` | 真实订阅、历史、活动仓储与写命令在一次性库上的 11 个场景（222 步）：查询与分页、公开查询与跨来源身份查找、活动覆盖与清理、新增、修改、身份冲突、删除、按身份删除、完成；记录每步结果或异常、发布的事件（保留键顺序）与四张表（含 `outboxmessage`）全部列 | 同上 | 5e9c74d |
 | `subscribe/api.json` | `/api/v1/subscribe/` 下 13 个接口 18 组场景（267 次请求）：访问范围、分页、按媒体的三级查找、请求体校验、字段保护、总集数与分类处理、状态、重置、删除、订阅历史；记录状态码、集合响应头、响应体、事件与四张表 | 同上 | 5e9c74d |
+| `search/rules.json` | 多站点搜索的纯规则（工单 #73）：分页收集器 100 组随机步骤、集号写法 8、标题匹配 1890（14 个媒体、45 个资源、3 种季集范围）、是否需要消歧 630、同名作品判别 1764、关键词 70、缺集范围与目标 126、站点关键词 135、站点选择 6、限流退避 144、跳过提示 9、页码 6、删除站点 35、规则组选择与过滤 128；媒体与资源均为合成 | 本仓 `export_search_contract.py` | 5e9c74d |
+| `search/flows.json` | 真实 `SearchChain` 在站点、识别、配置、预算与活动替身上的 70 个场景：完整搜索 53（换词、翻页、插件资源、过滤、消歧、预算失败与推迟、进度事件）、逐页识别 7、逐页来源 10；记录结果、统计、进度与调用顺序，并发固定为 1（并发、取消与失败隔离由 Rust 测试覆盖）。Python 的 `meta_info` 省略从未赋值的字段并带内部标记 `_subtitle_flag`，Rust 固定输出全部字段，对拍忽略该标记，只允许多出空值（null、false、0、空串、空列表） | 同上 | 5e9c74d |
 | `monitor/units.json` | 目录监控纯规则 180 项：常量 33、默认配置 8、快照对比 19 与轮询间隔 12、快照保存 14（游标、固定游标、保存文本）/读取 15（别名回退、损坏内容）/重置 4、重扫轮次解析 16、默认过滤 26、候选路径 4 组、蓝光路径 11、目录媒体类型 4、下载目录与存储身份 3、优化建议 4、监控模式决策 7 | 本仓 `export_monitor_contract.py` | 4a7a361 |
 | `monitor/dispatcher.json` | `TransferDispatcher` 9 个场景、72 步：去重（TTL 与 LRU 淘汰）、临时文件与扩展名过滤、蓝光原盘折叠与临时文件检查、历史查重闸、整理异常与读取失败登记重试、重试上限放弃与队列上限、配置热更新；替身记录历史查询、整理提交与 `fsproxy` 调用 | 同上 | 4a7a361 |
 | `monitor/poller.json` | `RemotePoller` 5 个场景、29 步：首轮基线、增量新增/修改、首轮部分失败、部分失败固定游标、基线读取失败、连续失败告警与恢复、强制全量扫描与基线合并；记录快照调用参数与保存文本 | 同上 | 4a7a361 |
@@ -634,6 +636,13 @@ CookieCloud 契约（同上；`sync.json` 需要一次性 PostgreSQL，不访问
 /path/to/MoviePilot/.venv/bin/python scripts/export_subscribe_contract.py \
   --python-repo /path/to/MoviePilot --output-dir contracts/subscribe \
   --pg-url postgresql://postgres@HOST:5432/postgres --pg-prefix t72
+```
+
+多站点搜索（工单 #73，同上，不需要 PostgreSQL，不访问网络）：
+
+```bash
+/path/to/MoviePilot/.venv/bin/python scripts/export_search_contract.py \
+  --python-repo /path/to/MoviePilot --output-dir contracts/search
 ```
 
 `docs/api-coverage.json`（Rust 版已实现接口清单）不在本目录：它由 `crates/mp-api/tests/readonly_http.rs`

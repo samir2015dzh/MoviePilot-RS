@@ -399,6 +399,12 @@ impl SiteAccess {
         throttle::defer_site_request(&self.deps.limiter, site, reason);
     }
 
+    /// 站点远端冷却的剩余秒数；没有冷却时为 0。
+    #[must_use]
+    pub fn site_cooldown(&self, site: &Value) -> f64 {
+        throttle::site_request_cooldown(&self.deps.limiter, &rate_config(site))
+    }
+
     fn adapter(&self, site: &Value) -> Option<&Arc<dyn SiteAdapter>> {
         self.deps
             .adapters
