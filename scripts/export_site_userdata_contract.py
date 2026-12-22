@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import math
 import os
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -174,6 +175,15 @@ def child_cases(payload_: dict[str, Any]) -> dict[str, Any]:
             "timezone": transfer.TIMEZONE}
 
 
+def _finite(value: Any) -> Any:
+    """JSON 没有无穷与非数，统一写成 null。"""
+    if isinstance(value, float) and not math.isfinite(value):
+        return None
+    if isinstance(value, dict):
+        return {key: _finite(item) for key, item in value.items()}
+    return [_finite(item) for item in value] if isinstance(value, (list, tuple)) else value
+
+
 def main() -> int:
     names = sorted(p.stem for p in CASES.glob("*.py"))
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[1])
@@ -190,7 +200,7 @@ def main() -> int:
         payload_.setdefault("python_repo", python_repo)
         result = child_cases(payload_)
         sys.stdout = sys.__stdout__
-        print(json.dumps(result, ensure_ascii=True, default=str))
+        print(json.dumps(_finite(result), ensure_ascii=True, default=str, allow_nan=False))
         return 0
     if not args.output_dir or not args.pg_url:
         parser.error("需要 --output-dir 与 --pg-url")

@@ -7,11 +7,23 @@
 //! 与 Python 的有意差异：
 //!
 //! - 站点在响应里新设的 Cookie 不带到后续请求，每次请求都只带站点配置的 Cookie。
-//! - 做种或消息列表的下一页指回已读过的页面时停止翻页，Python 会一直请求下去。
+//! - 做种或消息列表的下一页指回已读过的页面、或按页码翻页时内容与上一页相同，就停止翻页；Python 会一直请求下去。
+//! - 极速之星与知行的页面 Python 用 `html.parser` 解析，这里同样按 lxml 的规则；只在标签没有正常闭合时有差别。
+//! - 分享率、积分等文本写成 `inf`、`nan` 时结果为 null，Python 会得到无法写进 JSON 的数值。
+//! - 正文只有空白或注释的响应当作空页面，Python 会因人机验证检查报错而放弃整个站点。
 
+mod bitpt;
+mod discuz;
+mod file_list;
+mod gazelle;
+mod ipt;
 mod nexus;
 mod session;
+mod small_horse;
 mod text;
+mod torrent_leech;
+mod unit3d;
+mod zhixing;
 
 use std::collections::HashSet;
 
@@ -124,7 +136,7 @@ async fn run<P: SiteParser + ?Sized>(p: &mut P, s: &mut Session<'_>) -> Step {
     } else {
         p.base_info(s, &index)?;
     }
-    drop(index);
+    s.index = index;
     let detail = s.pages.detail.clone();
     if let Some(path) = detail.target() {
         if s.pages.detail_requires_userid && !s.has_userid() {
@@ -220,12 +232,21 @@ async fn read_seeding<P: SiteParser + ?Sized>(p: &mut P, s: &mut Session<'_>) ->
 /// 按模型名称创建解析器。
 fn parser(schema: &str) -> Option<Box<dyn SiteParser>> {
     Some(match schema {
+        "Bitpt" => Box::new(bitpt::Bitpt::default()),
+        "DiscuzX" => Box::new(discuz::Discuz),
+        "FileList" => Box::new(file_list::FileList),
+        "Gazelle" => Box::new(gazelle::Gazelle),
+        "IPTorrents" => Box::new(ipt::Ipt),
         "NexusPhp" => Box::new(nexus::NexusPhp),
         "NexusProject" => Box::new(nexus::NexusProject),
         "NexusHhanclub" => Box::new(nexus::NexusHhanclub),
         "NexusAudiences" => Box::new(nexus::NexusAudiences::default()),
         "NexusRabbit" => Box::new(nexus::NexusRabbit),
+        "Small Horse" => Box::new(small_horse::SmallHorse),
         "StarSpace" => Box::new(nexus::StarSpace::default()),
+        "TorrentLeech" => Box::new(torrent_leech::TorrentLeech),
+        "Unit3d" => Box::new(unit3d::Unit3d),
+        "Zhixing" => Box::new(zhixing::Zhixing::default()),
         _ => return None,
     })
 }

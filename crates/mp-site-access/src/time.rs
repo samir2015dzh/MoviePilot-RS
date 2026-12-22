@@ -1,7 +1,8 @@
 //! 站点接口返回的时间文本（Python `app/foundation/temporal.py`）。
 //!
 //! 绝对格式交给 Python 的 dateutil 解析，这里支持站点接口实际会返回的写法：`YYYY-MM-DD`（分隔符也可以是 `/`、`.`）
-//! 加可选时间与时区、紧凑写法 `YYYYMMDD[THHMMSS]`、RFC 2822 与英文月份日期；其他写法按无法解析处理，保留原文。
+//! 加可选时间与时区、紧凑写法 `YYYYMMDD[THHMMSS]`、RFC 2822 与英文月份日期（可带星期、序数后缀与上下午）；其他写法按
+//! 无法解析处理，保留原文。
 
 use std::fmt::Write as _;
 use std::sync::LazyLock;
@@ -81,7 +82,9 @@ impl ParsedTime {
     }
 }
 
-const TIME: &str = r"(?P<h>\d{1,2}):(?P<mi>\d{2})(?::(?P<s>\d{2})(?:[.,]\d+)?)?";
+const TIME: &str =
+    r"(?P<h>\d{1,2}):(?P<mi>\d{2})(?::(?P<s>\d{2})(?:[.,]\d+)?)?(?:\s*(?P<half>[AaPp][Mm]))?";
+const DAY: &str = r"(?P<d>\d{1,2})(?:st|nd|rd|th)?";
 const ZONE: &str = r"(?:\s*(?P<z>[Zz]|UTC|GMT|[+-]\d{2}:?(?:\d{2})?))?";
 
 static NUMERIC: LazyLock<Regex> = LazyLock::new(|| {
@@ -96,12 +99,12 @@ static COMPACT: LazyLock<Regex> = LazyLock::new(|| {
 });
 static DAY_MONTH: LazyLock<Regex> = LazyLock::new(|| {
     regex(&format!(
-        r"^(?:[A-Za-z]{{3,9}},?\s+)?(?P<d>\d{{1,2}})\s+(?P<mon>[A-Za-z]{{3,9}})\.?,?\s+(?P<y>\d{{4}})(?:,?\s+{TIME}{ZONE})?$"
+        r"^(?:[A-Za-z]{{3,9}},?\s+)?{DAY}[-\s]+(?P<mon>[A-Za-z]{{3,9}})\.?,?[-\s]+(?P<y>\d{{4}})(?:,?\s+{TIME}{ZONE})?$"
     ))
 });
 static MONTH_DAY: LazyLock<Regex> = LazyLock::new(|| {
     regex(&format!(
-        r"^(?P<mon>[A-Za-z]{{3,9}})\.?\s+(?P<d>\d{{1,2}}),?\s+(?P<y>\d{{4}})(?:,?\s+{TIME}{ZONE})?$"
+        r"^(?:[A-Za-z]{{6,9}},?\s+)?(?P<mon>[A-Za-z]{{3,9}})\.?\s+{DAY},?\s+(?P<y>\d{{4}})(?:,?\s+{TIME}{ZONE})?$"
     ))
 });
 
@@ -159,11 +162,16 @@ pub(crate) fn parse_absolute(text: &str) -> Option<ParsedTime> {
         Some(name) => month_number(name)?,
         None => small("m")?,
     };
+    let hour = match (small("h")?, part("half")) {
+        (hour, None) => hour,
+        (13.., Some(_)) => return None,
+        (hour, Some(half)) => hour % 12 + if half.starts_with(['p', 'P']) { 12 } else { 0 },
+    };
     let civil = DateTime::new(
         part("y")?.parse().ok()?,
         month,
         small("d")?,
-        small("h")?,
+        hour,
         small("mi")?,
         small("s")?,
         0,

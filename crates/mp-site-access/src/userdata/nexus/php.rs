@@ -8,8 +8,8 @@ use serde_json::Value;
 
 use super::super::session::{Page, ParseError, Session, Step, UnreadMessage, page};
 use super::super::text::{
-    capture, first_text, parse_float, parse_int, parse_size, prepare, re, share_ratio, squeeze,
-    strip,
+    capture, download_pattern, first_text, pair_rows, parse_float, parse_int, parse_size, prepare,
+    ratio_pattern, re, share_ratio, squeeze, strip, upload_pattern,
 };
 use super::Nexus;
 use crate::value::truthy;
@@ -193,18 +193,9 @@ pub(super) fn traffic_info(s: &mut Session<'_>, html: &str) -> Step {
             .or_else(|| capture(pattern, &html))
             .unwrap_or_default()
     };
-    s.user.upload = parse_size(&pick(
-        "上传量",
-        re!(r#"(?i)[^总]上[传傳]量?[:：_<>/a-zA-Z\-="'\s#;]+([\d,.\s]+[KMGTPI]*B)"#),
-    ));
-    s.user.download = parse_size(&pick(
-        "下载量",
-        re!(r#"(?i)[^总子影力]下[载載]量?[:：_<>/a-zA-Z\-="'\s#;]+([\d,.\s]+[KMGTPI]*B)"#),
-    ));
-    let ratio = pick(
-        "分享率",
-        re!(r#"分享率[:：_<>/a-zA-Z\-="'\s#;]+([\d,.\s]+)"#),
-    );
+    s.user.upload = parse_size(&pick("上传量", upload_pattern()));
+    s.user.download = parse_size(&pick("下载量", download_pattern()));
+    let ratio = pick("分享率", ratio_pattern());
     s.user.ratio = Some(if ratio.is_empty() {
         share_ratio(s.user.upload, s.user.download)
     } else {
@@ -429,15 +420,8 @@ pub(super) fn seeding_info(
             s.name
         );
     }
-    add_seeding(s, rows);
+    s.add_seeding(rows);
     next_page(s, root)
-}
-
-/// 累加一页做种统计。
-fn add_seeding(s: &mut Session<'_>, rows: Vec<[i64; 2]>) {
-    s.user.seeding += i64::try_from(rows.len()).unwrap_or(i64::MAX);
-    s.user.seeding_size += rows.iter().map(|row| row[1]).sum::<i64>();
-    s.user.seeding_info.extend(rows);
 }
 
 /// 第 4、5 列为体积与做种人数的数据行；体积无效的是表头。
@@ -470,20 +454,7 @@ fn table_rows(root: Node<'_>, site: Option<Special>) -> Step<Vec<[i64; 2]>> {
     if seeders.is_empty() {
         seeders = root.select(&format!("{}//text()", cell(seeders_column)))?;
     }
-    if seeders.is_empty() {
-        return Ok(Vec::new());
-    }
-    sizes
-        .iter()
-        .enumerate()
-        .map(|(i, size)| {
-            let seeders = seeders.get(i).ok_or_else(ParseError::structure)?;
-            Ok([
-                parse_int(&seeders.string()),
-                parse_size(strip(&size.string())),
-            ])
-        })
-        .collect()
+    pair_rows(&sizes, &seeders)
 }
 
 /// 表头中某一列的序号；没有标记时为 `None`。

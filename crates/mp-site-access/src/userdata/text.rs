@@ -2,7 +2,7 @@
 
 use mp_lxml::Node;
 
-use super::session::Step;
+use super::session::{ParseError, Step};
 
 /// 编译一次的正则。
 macro_rules! re {
@@ -38,6 +38,11 @@ pub(crate) fn float(value: &str) -> Option<f64> {
         return None;
     }
     plain.parse().ok()
+}
+
+/// Python `float(text)`，无法解析时报错。
+pub(crate) fn need_float(value: &str) -> Step<f64> {
+    float(value).ok_or_else(ParseError::structure)
 }
 
 /// 浮点数转整数，超出范围时取边界。
@@ -88,6 +93,39 @@ pub(crate) fn parse_size(value: &str) -> i64 {
     to_int((size * 1024_f64.powi(power)).round_ties_even())
 }
 
+/// 按列取出的体积与做种人数逐行配对；任一列为空时没有数据，人数列比体积列短时为结构错误。
+pub(crate) fn pair_rows(sizes: &[Node<'_>], seeders: &[Node<'_>]) -> Step<Vec<[i64; 2]>> {
+    if seeders.is_empty() {
+        return Ok(Vec::new());
+    }
+    sizes
+        .iter()
+        .enumerate()
+        .map(|(i, size)| {
+            let seeders = seeders.get(i).ok_or_else(ParseError::structure)?;
+            Ok([
+                parse_int(&seeders.string()),
+                parse_size(strip(&size.string())),
+            ])
+        })
+        .collect()
+}
+
+/// 网页文字中的上传量。
+pub(crate) fn upload_pattern() -> &'static regex::Regex {
+    re!(r#"(?i)[^总]上[传傳]量?[:：_<>/a-zA-Z\-="'\s#;]+([\d,.\s]+[KMGTPI]*B)"#)
+}
+
+/// 网页文字中的下载量。
+pub(crate) fn download_pattern() -> &'static regex::Regex {
+    re!(r#"(?i)[^总子影力]下[载載]量?[:：_<>/a-zA-Z\-="'\s#;]+([\d,.\s]+[KMGTPI]*B)"#)
+}
+
+/// 网页文字中的分享率。
+pub(crate) fn ratio_pattern() -> &'static regex::Regex {
+    re!(r#"分享率[:：_<>/a-zA-Z\-="'\s#;]+([\d,.\s]+)"#)
+}
+
 /// Python `round(value, digits)`。
 pub(crate) fn round(value: f64, digits: usize) -> f64 {
     format!("{value:.digits$}").parse().unwrap_or(value)
@@ -118,6 +156,26 @@ pub(crate) fn first_text(node: Node<'_>, xpath: &str) -> Step<Option<String>> {
         .select(xpath)?
         .first()
         .map(|n| strip(&n.string()).to_owned()))
+}
+
+/// 首个匹配节点的字符串值（不去空白）；没有时按结构错误处理（Python 直接取 `[0]`）。
+pub(crate) fn need_text(node: Node<'_>, xpath: &str) -> Step<String> {
+    nth_text(node, xpath, 0)
+}
+
+/// 第 `index` 个匹配节点的字符串值；没有时按结构错误处理。
+pub(crate) fn nth_text(node: Node<'_>, xpath: &str, index: usize) -> Step<String> {
+    node.select(xpath)?
+        .get(index)
+        .map(|n| n.string())
+        .ok_or_else(ParseError::structure)
+}
+
+/// `text.split(separator)[1]`。
+pub(crate) fn after(text: &str, separator: char) -> Step<&str> {
+    text.split(separator)
+        .nth(1)
+        .ok_or_else(ParseError::structure)
 }
 
 /// `contains(concat(" ", normalize-space(@class), " "), " name ")` 的表达式。

@@ -99,18 +99,18 @@ impl SiteHttp for FakeHttp {
     fn send(&self, request: SiteRequest) -> BoxFuture<'_, Result<SiteResponse, HttpError>> {
         self.requests.lock().unwrap().push(record(&request));
         let mut routes = self.routes.lock().unwrap();
-        let reply = if !routes.is_empty() {
-            match routes.get_mut(&request.url).and_then(Value::as_array_mut) {
-                Some(replies) if replies.len() > 1 => replies.remove(0),
-                Some(replies) => replies[0].clone(),
-                None => json!({"status": 404, "headers": {}, "body": "no route"}),
-            }
-        } else {
+        let reply = if routes.is_empty() {
             let mut replies = self.replies.lock().unwrap();
             if replies.is_empty() {
                 json!({"status": 599, "headers": {}, "body": "no route"})
             } else {
                 replies.remove(0)
+            }
+        } else {
+            match routes.get_mut(&request.url).and_then(Value::as_array_mut) {
+                Some(replies) if replies.len() > 1 => replies.remove(0),
+                Some(replies) => replies[0].clone(),
+                None => json!({"status": 404, "headers": {}, "body": "no route"}),
             }
         };
         drop(routes);

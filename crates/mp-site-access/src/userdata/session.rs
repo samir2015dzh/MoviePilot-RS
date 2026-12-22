@@ -268,6 +268,13 @@ impl<'a> Session<'a> {
         normalize_datetime(Some(&value.into()), now, self.access.tz())
     }
 
+    /// 累加一页做种统计。
+    pub(crate) fn add_seeding(&mut self, rows: Vec<[i64; 2]>) {
+        self.user.seeding += i64::try_from(rows.len()).unwrap_or(i64::MAX);
+        self.user.seeding_size += rows.iter().map(|row| row[1]).sum::<i64>();
+        self.user.seeding_info.extend(rows);
+    }
+
     /// 默认的登录判断；未登录时写入失败原因。
     pub(crate) fn check_login(&mut self, html: &str) -> bool {
         let logged_in = is_logged_in(html);
