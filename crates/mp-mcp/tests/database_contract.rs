@@ -119,7 +119,10 @@ async fn queries_cannot_write() {
         "SELECT change()",
         "SELECT nextval('sample_id_seq')",
         "SELECT setval('sample_id_seq', 99)",
-        "WITH a AS (MERGE INTO sample s USING sample t ON false WHEN NOT MATCHED THEN DO NOTHING RETURNING 1) SELECT 1",
+        // 17 起可以写在 WITH 里，由只读事务挡住；更早的版本是语法错误。
+        "WITH a AS (MERGE INTO sample s USING sample t ON false WHEN NOT MATCHED THEN INSERT (name) VALUES ('x') RETURNING 1) SELECT 1",
+        "WITH a AS (MERGE INTO sample s USING sample t ON s.id = t.id WHEN MATCHED THEN UPDATE SET name = 'x' RETURNING 1) SELECT 1",
+        "WITH a AS (MERGE INTO sample s USING sample t ON s.id = t.id WHEN MATCHED THEN DELETE RETURNING 1) SELECT 1",
         "SELECT set_config('transaction_read_only', 'off', false), change()",
         "SELECT set_config('default_transaction_read_only', 'off', false), change()",
         "SELECT lo_creat(-1)",
