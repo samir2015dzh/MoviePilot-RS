@@ -1,0 +1,38 @@
+//! 订阅仓储与规则（Python `app/application/subscription/`、`app/db/oper/subscribe*.py` 与
+//! `app/db/adapters/subscription*.py`）。
+//!
+//! - [`model`]：活动订阅与订阅历史快照、写入字段白名单、媒体身份；
+//! - [`repository`] / [`history`] / [`activity`]：`subscribe`、`subscribehistory`、`subscribeactivity`
+//!   三张表的仓储，函数接收调用方连接，事务边界由调用方决定；
+//! - [`service`]：新增、修改、状态、重置、删除、按媒体身份删除、完成与历史删除等写命令；业务写入、
+//!   活动与 Outbox 意图在同一事务提交，提交后按稳定事件键投递；
+//! - [`lookup`]：以共同 TMDB 身份确认跨来源订阅；
+//! - [`query`] / [`view`]：公开视图、列表与定位查询、定时搜索到期判断；
+//! - [`priority`]：洗版优先级、按集优先级与缺集计算规则；
+//! - [`outbox`]：订阅各主题的 Outbox 处理器；
+//! - [`meta`]：订阅元数据与媒体类型归一。
+//!
+//! 留给后续工单的端口：执行状态 [`view::ExecutionStatusSource`]（#75），身份投影
+//! [`lookup::IdentityProjector`]（#79）；订阅日志以 `tracing` 事件的 `subscribe_id`、`scene` 字段给出作用域，
+//! 按订阅归集由 #78 接上。
+
+pub mod activity;
+pub mod error;
+pub mod history;
+pub mod lookup;
+pub mod meta;
+pub mod model;
+pub mod outbox;
+pub mod priority;
+pub mod query;
+pub mod repository;
+pub mod service;
+mod sql;
+pub mod view;
+
+pub use error::{SubscribeError, SubscribeResult};
+pub use model::{
+    SubscriptionHistoryPatch, SubscriptionHistorySnapshot, SubscriptionIdentity, SubscriptionPatch,
+    SubscriptionSnapshot,
+};
+pub use service::{SubscriptionActor, SubscriptionService};

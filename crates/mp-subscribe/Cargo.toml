@@ -1,0 +1,32 @@
+[package]
+name = "mp-subscribe"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+indexmap = "2.14.2"
+jiff = "1.0.3"
+mp-classify = { version = "0.1.0", path = "../mp-classify" }
+mp-core = { version = "0.1.0", path = "../mp-core" }
+mp-download = { version = "0.1.0", path = "../mp-download" }
+mp-filter = { version = "0.1.0", path = "../mp-filter" }
+mp-media = { version = "0.1.0", path = "../mp-media" }
+mp-meta = { version = "0.1.0", path = "../mp-meta" }
+mp-outbox = { version = "0.1.0", path = "../mp-outbox" }
+mp-recognize = { version = "0.1.0", path = "../mp-recognize" }
+mp-runtime = { version = "0.1.0", path = "../mp-runtime" }
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
+sqlx = { version = "0.9.1", default-features = false, features = ["postgres", "runtime-tokio"] }
+thiserror = "2.0.21"
+tracing = "0.1.44"
+
+[dev-dependencies]
+mp-db = { version = "0.1.0", path = "../mp-db" }
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "time", "sync"] }
+
+[lints]
+workspace = true
