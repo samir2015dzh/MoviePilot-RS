@@ -177,11 +177,11 @@ impl Harness {
         let notices = Arc::new(Mutex::new(Vec::new()));
         let bus = EventBus::new();
         let recorded = Arc::clone(&notices);
-        let recorder = EventHandler::blocking("test.notice.recorder", move |event| {
+        let listener = EventHandler::blocking("test.notice.recorder", move |event| {
             recorded.lock().unwrap().push(event.event_data.clone());
             Ok(())
         });
-        bus.add_listener(EventType::NoticeMessage, recorder, None);
+        bus.add_listener(EventType::NoticeMessage, listener, None);
         bus.start();
         let start = Timestamp::from_second(1_772_716_029).unwrap();
         let clock = Arc::new(ManualClock::new(start));
@@ -623,8 +623,7 @@ async fn section(
                     .entry(hashed.to_owned())
                     .or_insert_with(|| {
                         let same = password.is_some_and(|plain| verify_password(plain, hashed));
-                        same.then(|| password.unwrap().to_owned())
-                            .unwrap_or_else(|| "?".to_owned())
+                        if same { password.unwrap() } else { "?" }.to_owned()
                     })
                     .clone()
             });
@@ -987,7 +986,7 @@ async fn resource_cookie_and_streams_follow_the_password() {
     assert!(stream.frame().await.unwrap().is_ok());
     h.ok(json!({"user": 1, "method": "PUT", "path": "/user/current", "body": {"password": NEW_PASSWORD}}))
         .await;
-    let ended = tokio::time::timeout(Duration::from_secs(60), stream.frame())
+    let ended = tokio::time::timeout(Duration::from_mins(1), stream.frame())
         .await
         .expect("改密码后消息流应当结束");
     assert!(ended.is_none());
@@ -1079,6 +1078,7 @@ async fn avatars_are_checked_by_content() {
 /// 响应、日志与事件里没有密码、哈希、OTP 密钥与关联码；关联码只在生成它的响应里出现一次。
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn secrets_are_never_exposed() {
+    use std::fmt::Write as _;
     const OTP: &str = "OTPSECRETSYNTHETIC";
     const TYPED: &str = "Typed-secret-1";
     let h = Harness::seeded("user_secret").await;
@@ -1110,12 +1110,12 @@ async fn secrets_are_never_exposed() {
         .bind("Telegram", "机器人A", "42", "小明", &code)
         .await
         .unwrap();
-    replies.push_str(&format!("{member:?}"));
+    let _ = write!(replies, "{member:?}");
     let reused = service
         .bind("Telegram", "机器人A", "42", "小明", &code)
         .await
         .unwrap_err();
-    replies.push_str(&format!("{reused:?} {reused}"));
+    let _ = write!(replies, "{reused:?} {reused}");
     let approve = json!({"status": "approved"});
     requests.push(json!({"user": 1, "method": "PUT", "path": format!("/authorization/{}", member.id), "body": approve}));
     requests.push(json!({"user": 1, "method": "GET", "path": "/authorization/"}));
@@ -1123,7 +1123,7 @@ async fn secrets_are_never_exposed() {
         replies.push_str(&h.send(request).await.1.to_string());
     }
     let principal = service.principal(&member.id, None).await.unwrap();
-    replies.push_str(&format!("{principal:?} {:?}", h.user(3).await));
+    let _ = write!(replies, "{principal:?} {:?}", h.user(3).await);
     let notices = json!(h.take_notices(1).await).to_string();
     assert!(notices.contains("已授权"), "{notices}");
     let stored = json!(h.rows("SELECT * FROM channelbinding").await).to_string();

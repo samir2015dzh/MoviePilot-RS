@@ -225,9 +225,8 @@ pub fn find_channel<'a>(
         .filter(|conf| channel_name(conf.kind.as_deref()) == Some(member.channel.as_str()))
 }
 
-fn parse_config(text: Option<Option<String>>) -> Value {
-    text.flatten()
-        .and_then(|text| serde_json::from_str(&text).ok())
+fn parse_config(text: Option<&str>) -> Value {
+    text.and_then(|text| serde_json::from_str(text).ok())
         .unwrap_or(Value::Null)
 }
 
@@ -285,7 +284,7 @@ impl ChannelAuthorization {
                 .bind(NOTIFICATIONS_KEY)
                 .fetch_optional(conn)
                 .await?;
-        Ok(parse_config(text))
+        Ok(parse_config(text.flatten().as_deref()))
     }
 
     /// 当前的通知渠道。
@@ -316,8 +315,8 @@ impl ChannelAuthorization {
         sender_id: &str,
     ) -> Outcome<Option<Member>> {
         let mut conn = self.pool.acquire().await?;
-        let conf = locate(&Self::config(&mut conn).await?, channel, source)?;
-        Ok(find(&mut conn, &conf.id, sender_id).await?)
+        let instance = locate(&Self::config(&mut conn).await?, channel, source)?;
+        Ok(find(&mut conn, &instance.id, sender_id).await?)
     }
 
     /// 会话记忆的归属键：按实例与发送者隔离。
@@ -332,8 +331,8 @@ impl ChannelAuthorization {
         sender_id: &str,
     ) -> Outcome<String> {
         let mut conn = self.pool.acquire().await?;
-        let conf = locate(&Self::config(&mut conn).await?, channel, source)?;
-        Ok(format!("channel:{}:{sender_id}", conf.id))
+        let instance = locate(&Self::config(&mut conn).await?, channel, source)?;
+        Ok(format!("channel:{}:{sender_id}", instance.id))
     }
 
     /// 私聊回执的投递目标：渠道、当前实例名称与发送者编号；渠道停用、删除或改了类型时为 `None`。
@@ -377,7 +376,7 @@ impl ChannelAuthorization {
                 .bind(NOTIFICATIONS_KEY)
                 .fetch_optional(&mut *tx)
                 .await?;
-        let conf = locate(&parse_config(text), channel, source)?;
+        let conf = locate(&parse_config(text.flatten().as_deref()), channel, source)?;
         if let Some(existing) = find(&mut tx, &conf.id, sender_id).await? {
             return Ok(existing);
         }
