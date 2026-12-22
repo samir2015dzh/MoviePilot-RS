@@ -32,6 +32,16 @@ impl BackgroundTasks {
         true
     }
 
+    /// 是否没有在途任务（已停止时为 `true`）。
+    #[must_use]
+    pub fn is_idle(&self) -> bool {
+        let mut guard = self.tasks.lock().unwrap_or_else(PoisonError::into_inner);
+        guard.as_mut().is_none_or(|tasks| {
+            while tasks.try_join_next().is_some() {}
+            tasks.is_empty()
+        })
+    }
+
     /// 停止接受新任务并取消在途任务，不等待。
     pub fn close(&self) {
         let tasks = self

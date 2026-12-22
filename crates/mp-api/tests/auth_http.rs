@@ -207,11 +207,11 @@ fn now() -> f64 {
     token::unix_now()
 }
 
-/// 取当前窗口的 OTP 验证码。服务端只接受当前 30 秒窗口，窗口剩余不足 3 秒时先等到下一窗口，
-/// 避免验证码在发出请求前过期（CI 较慢时会跨窗口）。
+/// 取当前窗口的 OTP 验证码。服务端只接受当前 30 秒窗口，且登录先校验口令再校验验证码：口令校验空闲时要
+/// 1 秒多，机器忙时要 4 到 5 秒，期间跨窗口就会得到 401。窗口剩余不足 15 秒时先等到下一窗口。
 async fn fresh_otp_code(secret: &str) -> String {
     let remaining = 30.0 - now().rem_euclid(30.0);
-    if remaining < 3.0 {
+    if remaining < 15.0 {
         tokio::time::sleep(std::time::Duration::from_secs_f64(remaining + 0.1)).await;
     }
     #[allow(clippy::cast_possible_truncation)]
