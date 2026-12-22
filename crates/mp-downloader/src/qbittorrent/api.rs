@@ -799,6 +799,49 @@ impl QbApi {
         self.hashes_command(name, hashes).await
     }
 
+    /// `torrents_reannounce`（Web API 2.0.2 起）。
+    pub async fn torrents_reannounce(&self, hashes: &Value) -> Result<(), ApiError> {
+        let data = vec![encode::field("hashes", &encode::list2string(hashes, "|"))];
+        self.none(Call::post("torrents", "reannounce", data).since("2.0.2"))
+            .await
+    }
+
+    /// `torrents_top_priority`：移到队首；没有开启任务队列时为 409。
+    pub async fn torrents_top_priority(&self, hashes: &Value) -> Result<(), ApiError> {
+        self.hashes_command("topPrio", hashes).await
+    }
+
+    /// `torrents_increase_priority`：上移一位。
+    pub async fn torrents_increase_priority(&self, hashes: &Value) -> Result<(), ApiError> {
+        self.hashes_command("increasePrio", hashes).await
+    }
+
+    /// `torrents_decrease_priority`：下移一位。
+    pub async fn torrents_decrease_priority(&self, hashes: &Value) -> Result<(), ApiError> {
+        self.hashes_command("decreasePrio", hashes).await
+    }
+
+    /// `torrents_bottom_priority`：移到队尾。
+    pub async fn torrents_bottom_priority(&self, hashes: &Value) -> Result<(), ApiError> {
+        self.hashes_command("bottomPrio", hashes).await
+    }
+
+    /// `sync_torrent_peers`：任务当前连接的节点（完整数据，`rid` 固定为 0）。
+    pub async fn sync_torrent_peers(
+        &self,
+        torrent_hash: &str,
+    ) -> Result<Map<String, Value>, ApiError> {
+        self.dict(Call::post(
+            "sync",
+            "torrentPeers",
+            vec![
+                encode::text("hash", torrent_hash),
+                encode::field("rid", &Value::from(0)),
+            ],
+        ))
+        .await
+    }
+
     /// `torrents_recheck`。
     pub async fn torrents_recheck(&self, hashes: &Value) -> Result<(), ApiError> {
         self.hashes_command("recheck", hashes).await

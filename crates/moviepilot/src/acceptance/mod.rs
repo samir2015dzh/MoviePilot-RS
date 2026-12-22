@@ -7,6 +7,7 @@ mod chat;
 mod crash;
 mod exclusion;
 mod flow;
+mod mcp;
 mod periphery;
 mod scrape;
 mod stand;

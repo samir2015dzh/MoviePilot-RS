@@ -6,29 +6,29 @@
 | 项目 | 接口 |
 |---|---|
 | Python 全部 | 354 |
-| 已实现 | 299 |
+| 已实现 | 310 |
 | 所有者裁定不移植：GitHub 授权登录 | 9 |
 | 所有者裁定不移植：版本列表 | 1 |
 | 所有者裁定不移植：插件市场 | 17 |
-| 工单 #95：MCP | 11 |
 | P8b 工单 #98：内置插件框架与接口 | 17 |
 
 ## 核对内容
 
 | 核对项 | 范围 | 测试 |
 |---|---|---|
-| 方法、路径、鉴权依赖、集合与分页、响应类型、路径参数、查询参数 | 全部 297 个登记的接口 | `readonly_http.rs` |
-| 没有凭据与凭据无效时的响应 | 282 个与 280 个接口 | `parity_http.rs` |
-| 改坏的参数与请求体的校验结果（位置、文案、类型、次序） | 200 个接口的 2451 条请求 | `parity_http.rs` |
-| 200 响应：回放 Python 录制的契约 | 230 个 | 各模块的测试 |
+| 方法、路径、鉴权依赖、集合与分页、响应类型、路径参数、查询参数 | 全部 308 个登记的接口 | `readonly_http.rs` |
+| 没有凭据与凭据无效时的响应 | 293 个与 291 个接口 | `parity_http.rs` |
+| 改坏的参数与请求体的校验结果（位置、文案、类型、次序） | 206 个接口的 2491 条请求 | `parity_http.rs` |
+| 200 响应：回放 Python 录制的契约 | 239 个 | 各模块的测试 |
 | 200 响应：按 Python 的响应模型校验 | 50 个 | `readonly_http.rs` |
-| 200 响应：下表单独列出 | 19 个 | 见下表 |
+| 200 响应：下表单独列出 | 21 个 | 见下表 |
 | 接口文档 | 只列已实现的接口，描述与 Python 相同 | `api_docs_http.rs` |
 
 单独核对 200 响应的接口：
 
 | 接口 | 测试 |
 |---|---|
+| `DELETE /api/v1/mcp` | `mcp_http.rs` |
 | `DELETE /api/v1/transfer/queue` | `transfer_queue_http.rs` |
 | `GET /api/v1/system/message` | `message_http.rs` |
 | `GET /api/v1/system/progress/{process_type}` | `system_ops_http.rs` |
@@ -37,6 +37,7 @@
 | `POST /api/v1/auth/exchange` | `auth_http.rs` |
 | `POST /api/v1/login/access-token` | `readonly_http.rs` |
 | `POST /api/v1/login/initialization` | `auth_http.rs` |
+| `POST /api/v1/mcp` | `mcp_http.rs` |
 | `POST /api/v1/mfa/otp/disable` | `readonly_http.rs` |
 | `POST /api/v1/mfa/otp/generate` | `readonly_http.rs` |
 | `POST /api/v1/mfa/otp/verify` | `readonly_http.rs` |
@@ -92,22 +93,6 @@
 - `GET /api/v1/plugin/statistic`
 - `DELETE /api/v1/plugin/{plugin_id}`
 - `POST /api/v1/system/setting/PLUGIN_MARKET/sync-wiki`
-
-### 工单 #95：MCP（11）
-
-同属 P8，合并后重新生成本清单。
-
-- `DELETE /api/v1/mcp`
-- `POST /api/v1/mcp`
-- `GET /api/v1/mcp/keys`
-- `POST /api/v1/mcp/keys`
-- `GET /api/v1/mcp/keys/users/{user_id}`
-- `DELETE /api/v1/mcp/keys/users/{user_id}/{key_id}`
-- `DELETE /api/v1/mcp/keys/{key_id}`
-- `GET /api/v1/mcp/tools`
-- `POST /api/v1/mcp/tools/call`
-- `GET /api/v1/mcp/tools/{tool_name}`
-- `GET /api/v1/mcp/tools/{tool_name}/schema`
 
 ### P8b 工单 #98：内置插件框架与接口（17）
 
@@ -171,9 +156,11 @@ P8 其他工单，各条的理由与用例见 `contracts/README.md` 对应目录
 | #92 日志与重启 | 日志目录不跟随符号链接；实时流定期重查权限并限制连接数；重启由外层拉起 |
 | #93 网络测试与自检 | 不检查 Python 依赖与插件市场；`GITHUB_TOKEN` 不发给第三方；`--fix` 真正写入令牌 |
 | #94 备份与清理 | 不跟随符号链接；跨进程加锁；`pg_dump` 版本低于服务端时先报错 |
+| #95 MCP | 数据库工具的只读与凭据保护由数据库事务保证；确认令牌用过就一直作废；`show_secrets` 的各种写法都要确认；受限的管理员密钥能正常使用；审计日志不写参数 |
 
 ## 照搬的 Python 行为
 
+- MCP 数据库工具（默认关闭，只给 `API_TOKEN` 与不受限的管理员密钥）只把 `systemconfig` 当作凭据表，查询 `site` 的 Cookie、`user` 与 `mcpkey` 的摘要不用确认。
 - 删除一条 TMDB 识别缓存不清接口响应的缓存。TMDB 刚补上资料时，马上重新识别仍可能得到旧结果，要再执行「清理缓存」。
 
 ## 没有核对结果的样例

@@ -2062,6 +2062,58 @@ def _check_download_records() -> list[str]:
     return errors
 
 
+def _check_mcp() -> list[str]:
+    """mcp/：产物齐全且计数一致，密钥管理与 MCP 的接口都有记录，操作目录与业务输入合同、随程序提供的资源对得上。"""
+    documents = {}
+    for name in ("keys_schema", "keys", "catalog", "api_schema", "core", "protocol", "database", "services", "resources"):
+        path = ROOT / "mcp" / f"{name}.json"
+        if not path.is_file():
+            return [f"缺少 contracts/mcp/{name}.json"]
+        documents[name] = json.loads(path.read_text(encoding="utf-8"))
+    errors: list[str] = []
+    protocol, services, resources = documents["protocol"], documents["services"], documents["resources"]
+    counts = {
+        "keys_schema": {"requests": documents["keys_schema"]["requests"]},
+        "keys": {"requests": [step for scene in documents["keys"]["scenarios"]
+                              for step in scene["steps"] if "http" in step],
+                 "scenarios": documents["keys"]["scenarios"]},
+        "catalog": {"operations": documents["catalog"]["operations"], "tools": documents["catalog"]["tools"]},
+        "protocol": {"rpc": [step for group in protocol["groups"] for step in group["steps"]],
+                     "rest": [step for group in protocol["rest"] for step in group["steps"]]},
+        "database": {"lexical": documents["database"]["lexical"], "steps": documents["database"]["steps"]},
+        "services": {"downloader": services["downloader"], "mediaserver": services["mediaserver"]},
+        "resources": {"resources": resources["resources"], "reads": resources["reads"]},
+    }
+    for name, parts in counts.items():
+        for part, items in parts.items():
+            if not items or documents[name]["meta"].get(part) != len(items):
+                errors.append(f"mcp/{name}.json 的 {part} 计数不符")
+    operations = {item["operation_id"] for item in documents["catalog"]["operations"]}
+    branches = {branch["properties"]["operation_id"]["const"] for branch in documents["api_schema"]["schema"]["oneOf"]}
+    if operations != branches:
+        errors.append(f"mcp/ 的操作目录与输入合同不一致：{sorted(operations ^ branches)}")
+    seen = {(step["request"]["method"], step["request"]["path"].split("?")[0])
+            for group in protocol["rest"] for step in group["steps"] if step["result"]["status"] in (200, 204)}
+    for method, pattern in _MCP_ROUTES:
+        if not any(method == found and re.fullmatch(pattern, path) for found, path in seen):
+            errors.append(f"mcp/protocol.json 没有 {method} {pattern} 的成功请求")
+    served = ROOT.parent / "crates/mp-mcp/resources"
+    files = {f"moviepilot://{path.relative_to(served).as_posix()}": path.stat().st_size
+             for path in served.rglob("*") if path.is_file()}
+    if files != {item["uri"]: item["size"] for item in resources["resources"]}:
+        errors.append("mcp/resources.json 与 crates/mp-mcp/resources 的文件不一致")
+    return errors
+
+
+_MCP_ROUTES = (
+    ("DELETE", r"/mcp"),
+    ("GET", r"/mcp/tools"),
+    ("POST", r"/mcp/tools/call"),
+    ("GET", r"/mcp/tools/[^/]+"),
+    ("GET", r"/mcp/tools/[^/]+/schema"),
+)
+
+
 def main() -> int:
     errors: list[str] = []
     shas: dict[str, set[str]] = {}
@@ -2283,6 +2335,7 @@ def main() -> int:
     errors.extend(_check_api_docs())
     errors.extend(_check_message())
     errors.extend(_check_interaction())
+    errors.extend(_check_mcp())
     errors.extend(_check_user())
     errors.extend(_check_subscribe())
     errors.extend(_check_subscribe_create())

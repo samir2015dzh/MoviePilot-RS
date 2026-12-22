@@ -421,6 +421,7 @@ const REMAINING: &[Remaining] = &[
 
 /// 200 响应没有契约回放、也不在 `readonly_http.rs` 的 GET 校验范围内的接口，以及核对它们的测试文件。
 const CHECKED_BY_TEST: &[(&str, &str)] = &[
+    ("DELETE /api/v1/mcp", "mcp_http.rs"),
     ("DELETE /api/v1/transfer/queue", "transfer_queue_http.rs"),
     ("GET /api/v1/system/message", "message_http.rs"),
     (
@@ -432,6 +433,7 @@ const CHECKED_BY_TEST: &[(&str, &str)] = &[
     ("POST /api/v1/auth/exchange", "auth_http.rs"),
     ("POST /api/v1/login/access-token", "readonly_http.rs"),
     ("POST /api/v1/login/initialization", "auth_http.rs"),
+    ("POST /api/v1/mcp", "mcp_http.rs"),
     ("POST /api/v1/mfa/otp/disable", "readonly_http.rs"),
     ("POST /api/v1/mfa/otp/generate", "readonly_http.rs"),
     ("POST /api/v1/mfa/otp/verify", "readonly_http.rs"),

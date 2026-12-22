@@ -1,0 +1,1559 @@
+{
+ "meta": {
+  "generator": "scripts/export_mcp_contract.py",
+  "git": {
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {
+   "pydantic": "2.13.4",
+   "fastapi": "0.141.1",
+   "sqlalchemy": "2.0.52"
+  },
+  "hostname": "contract-host",
+  "lexical": 63,
+  "steps": 53
+ },
+ "seeds": [
+  "CREATE TABLE systemconfig (id serial PRIMARY KEY, key varchar NOT NULL, value text)",
+  "INSERT INTO systemconfig (key, value) VALUES ('Downloaders', 'secret-marker'), ('Other', 'secret-marker')",
+  "CREATE TABLE sample (id serial PRIMARY KEY, name varchar(20) NOT NULL DEFAULT 'x', note text, flag boolean, size bigint, score double precision, ratio real, price numeric(10, 2), data json, extra jsonb, at timestamp, zoned timestamptz, day date, clock time, tags text[], counts integer[][], ref uuid)",
+  "INSERT INTO sample (name, note, flag, size, score, ratio, price, data, extra, at, day, clock, tags, counts, ref) VALUES ('甲', '行\n二', true, 9007199254740993, 1, 0.5, 1.50, '{\"b\": [1, 2.0], \"a\": null}', '{\"b\":1,\"a\":\"值\"}', '2026-01-02 03:04:05', '2026-01-02', '03:04:05.25', ARRAY['x', 'a,\"b', NULL], '{{1,2},{3,NULL}}', '00000000-0000-4000-8000-000000000001'), ('乙', NULL, false, NULL, 1e300, NULL, NULL, NULL, NULL, '2026-01-02 03:04:05.5', NULL, NULL, '{}', NULL, NULL)",
+  "CREATE VIEW sample_view AS SELECT id, name FROM sample"
+ ],
+ "lexical": [
+  {
+   "sql": "SELECT 1",
+   "normalized": "SELECT 1",
+   "supported": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "limited": "SELECT 1\nLIMIT 100"
+  },
+  {
+   "sql": " select 1 ; ",
+   "normalized": "select 1 ",
+   "supported": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "limited": "select 1 \nLIMIT 100"
+  },
+  {
+   "sql": "SELECT 1; -- 尾注",
+   "normalized": "SELECT 1 -- 尾注",
+   "supported": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "limited": "SELECT 1 -- 尾注\nLIMIT 100"
+  },
+  {
+   "sql": "SELECT 1;;",
+   "normalized": "SELECT 1;;",
+   "supported": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "limited": "SELECT 1;;\nLIMIT 100"
+  },
+  {
+   "sql": "SELECT 1; SELECT 2",
+   "normalized": "SELECT 1; SELECT 2",
+   "supported": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "limited": "SELECT 1; SELECT 2\nLIMIT 100"
+  },
+  {
+   "sql": "SELECT ';'",
+   "normalized": "SELECT ';'",
+   "supported": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "limited": "SELECT ';'\nLIMIT 100"
+  },
+  {
+   "sql": "SELECT 'it''s; ok'",
+   "normalized": "SELECT 'it''s; ok'",
+   "supported": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "limited": "SELECT 'it''s; ok'\nLIMIT 100"
+  },
+  {
+   "sql": "SELECT E'a\\';b'",
+   "normalized": "SELECT E'a\\';b'",
+   "supported": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "limited": "SELECT E'a\\';b'\nLIMIT 100"
+  },
+  {
+   "sql": "SELECT E'a\\'; DROP TABLE x; --'",
+   "normalized": "SELECT E'a\\'; DROP TABLE x; --'",
+   "supported": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "limited": "SELECT E'a\\'; DROP TABLE x; --'\nLIMIT 100"
+  },
+  {
+   "sql": "SELECT type'a\\'; SELECT 2 --'",
+   "normalized": "SELECT type'a\\'; SELECT 2 --'",
+   "supported": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "limited": "SELECT type'a\\'; SELECT 2 --'\nLIMIT 100"
+  },
+  {
+   "sql": "SELECT $$;$$",
+   "normalized": "SELECT $$;$$",
+   "supported": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "limited": "SELECT $$;$$\nLIMIT 100"
+  },
+  {
+   "sql": "SELECT $tag$ ; $tag$ ;",
+   "normalized": "SELECT $tag$ ; $tag$ ",
+   "supported": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "limited": "SELECT $tag$ ; $tag$ \nLIMIT 100"
+  },
+  {
+   "sql": "SELECT $1",
+   "normalized": "SELECT $1",
+   "supported": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "limited": "SELECT $1\nLIMIT 100"
+  },
+  {
+   "sql": "SELECT $1$;$1$",
+   "normalized": "SELECT $1$;$1$",
+   "supported": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "limited": "SELECT $1$;$1$\nLIMIT 100"
+  },
+  {
+   "sql": "SELECT $a",
+   "normalized": "SELECT $a",
+   "supported": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "limited": "SELECT $a\nLIMIT 100"
+  },
+  {
+   "sql": "SELECT $$ 未闭合",
+   "normalized": "SELECT $$ 未闭合",
+   "supported": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "limited": "SELECT $$ 未闭合"
+  },
+  {
+   "sql": "SELECT 'x",
+   "normalized": "SELECT 'x",
+   "supported": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "limited": "SELECT 'x"
+  },
+  {
+   "sql": "SELECT \"x",
+   "normalized": "SELECT \"x",
+   "supported": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "limited": "SELECT \"x"
+  },
+  {
+   "sql": "SELECT /* 注释 ; */ 1",
+   "normalized": "SELECT /* 注释 ; */ 1",
+   "supported": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "limited": "SELECT /* 注释 ; */ 1\nLIMIT 100"
+  },
+  {
+   "sql": "SELECT /* 嵌套 /* ; */ ; */ 1",
+   "normalized": "SELECT /* 嵌套 /* ; */ ; */ 1",
+   "supported": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "limited": "SELECT /* 嵌套 /* ; */ ; */ 1\nLIMIT 100"
+  },
+  {
+   "sql": "SELECT /* 未闭合",
+   "normalized": "SELECT /* 未闭合",
+   "supported": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "limited": "SELECT /* 未闭合"
+  },
+  {
+   "sql": "-- 只有注释",
+   "normalized": "-- 只有注释",
+   "supported": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "limited": "-- 只有注释"
+  },
+  {
+   "sql": "/* */",
+   "normalized": "/* */",
+   "supported": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "limited": "/* */"
+  },
+  {
+   "sql": "",
+   "normalized": "",
+   "supported": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "limited": ""
+  },
+  {
+   "sql": "   ",
+   "normalized": "",
+   "supported": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "limited": ""
+  },
+  {
+   "sql": ";",
+   "normalized": "",
+   "supported": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "limited": ""
+  },
+  {
+   "sql": ";;",
+   "normalized": ";;",
+   "supported": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "limited": ";;"
+  },
+  {
+   "sql": "-- 注\nSELECT 1",
+   "normalized": "-- 注\nSELECT 1",
+   "supported": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "limited": "-- 注\nSELECT 1\nLIMIT 100"
+  },
+  {
+   "sql": "WITH a AS (SELECT 1) SELECT * FROM a",
+   "normalized": "WITH a AS (SELECT 1) SELECT * FROM a",
+   "supported": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "limited": "WITH a AS (SELECT 1) SELECT * FROM a"
+  },
+  {
+   "sql": "WITH a AS (DELETE FROM x RETURNING *) SELECT * FROM a",
+   "normalized": "WITH a AS (DELETE FROM x RETURNING *) SELECT * FROM a",
+   "supported": [
+    false,
+    false,
+    true,
+    true
+   ],
+   "limited": "WITH a AS (DELETE FROM x RETURNING *) SELECT * FROM a"
+  },
+  {
+   "sql": "EXPLAIN SELECT 1",
+   "normalized": "EXPLAIN SELECT 1",
+   "supported": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "limited": "EXPLAIN SELECT 1"
+  },
+  {
+   "sql": "EXPLAIN ANALYZE DELETE FROM x",
+   "normalized": "EXPLAIN ANALYZE DELETE FROM x",
+   "supported": [
+    false,
+    false,
+    true,
+    true
+   ],
+   "limited": "EXPLAIN ANALYZE DELETE FROM x"
+  },
+  {
+   "sql": "SELECT 'delete'",
+   "normalized": "SELECT 'delete'",
+   "supported": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "limited": "SELECT 'delete'\nLIMIT 100"
+  },
+  {
+   "sql": "SELECT \"delete\" FROM x",
+   "normalized": "SELECT \"delete\" FROM x",
+   "supported": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "limited": "SELECT \"delete\" FROM x\nLIMIT 100"
+  },
+  {
+   "sql": "SELECT updated FROM x",
+   "normalized": "SELECT updated FROM x",
+   "supported": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "limited": "SELECT updated FROM x\nLIMIT 100"
+  },
+  {
+   "sql": "SELECT replace(a, 'b', 'c') FROM x",
+   "normalized": "SELECT replace(a, 'b', 'c') FROM x",
+   "supported": [
+    false,
+    false,
+    true,
+    true
+   ],
+   "limited": "SELECT replace(a, 'b', 'c') FROM x\nLIMIT 100"
+  },
+  {
+   "sql": "INSERT INTO x VALUES (1)",
+   "normalized": "INSERT INTO x VALUES (1)",
+   "supported": [
+    false,
+    false,
+    true,
+    true
+   ],
+   "limited": "INSERT INTO x VALUES (1)"
+  },
+  {
+   "sql": "update x set a = 1",
+   "normalized": "update x set a = 1",
+   "supported": [
+    false,
+    false,
+    true,
+    true
+   ],
+   "limited": "update x set a = 1"
+  },
+  {
+   "sql": "DROP TABLE x",
+   "normalized": "DROP TABLE x",
+   "supported": [
+    false,
+    false,
+    true,
+    true
+   ],
+   "limited": "DROP TABLE x"
+  },
+  {
+   "sql": "VACUUM",
+   "normalized": "VACUUM",
+   "supported": [
+    false,
+    false,
+    true,
+    true
+   ],
+   "limited": "VACUUM"
+  },
+  {
+   "sql": "VALUES (1)",
+   "normalized": "VALUES (1)",
+   "supported": [
+    false,
+    false,
+    true,
+    true
+   ],
+   "limited": "VALUES (1)"
+  },
+  {
+   "sql": "TABLE x",
+   "normalized": "TABLE x",
+   "supported": [
+    false,
+    false,
+    true,
+    true
+   ],
+   "limited": "TABLE x"
+  },
+  {
+   "sql": "SHOW all",
+   "normalized": "SHOW all",
+   "supported": [
+    false,
+    false,
+    true,
+    true
+   ],
+   "limited": "SHOW all"
+  },
+  {
+   "sql": "SELECT * FROM systemconfig",
+   "normalized": "SELECT * FROM systemconfig",
+   "supported": [
+    false,
+    true,
+    false,
+    true
+   ],
+   "limited": "SELECT * FROM systemconfig\nLIMIT 100"
+  },
+  {
+   "sql": "SELECT * FROM \"systemconfig\"",
+   "normalized": "SELECT * FROM \"systemconfig\"",
+   "supported": [
+    false,
+    true,
+    false,
+    true
+   ],
+   "limited": "SELECT * FROM \"systemconfig\"\nLIMIT 100"
+  },
+  {
+   "sql": "SELECT * FROM public.SystemConfig",
+   "normalized": "SELECT * FROM public.SystemConfig",
+   "supported": [
+    false,
+    true,
+    false,
+    true
+   ],
+   "limited": "SELECT * FROM public.SystemConfig\nLIMIT 100"
+  },
+  {
+   "sql": "SELECT * FROM `systemconfig`",
+   "normalized": "SELECT * FROM `systemconfig`",
+   "supported": [
+    false,
+    true,
+    false,
+    true
+   ],
+   "limited": "SELECT * FROM `systemconfig`\nLIMIT 100"
+  },
+  {
+   "sql": "SELECT 'systemconfig'",
+   "normalized": "SELECT 'systemconfig'",
+   "supported": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "limited": "SELECT 'systemconfig'\nLIMIT 100"
+  },
+  {
+   "sql": "SELECT 1 -- systemconfig",
+   "normalized": "SELECT 1 -- systemconfig",
+   "supported": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "limited": "SELECT 1 -- systemconfig\nLIMIT 100"
+  },
+  {
+   "sql": "SELECT * FROM systemconfig_old",
+   "normalized": "SELECT * FROM systemconfig_old",
+   "supported": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "limited": "SELECT * FROM systemconfig_old\nLIMIT 100"
+  },
+  {
+   "sql": "SELECT * FROM x LIMIT 5",
+   "normalized": "SELECT * FROM x LIMIT 5",
+   "supported": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "limited": "SELECT * FROM x LIMIT 5"
+  },
+  {
+   "sql": "SELECT * FROM x limit  5",
+   "normalized": "SELECT * FROM x limit  5",
+   "supported": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "limited": "SELECT * FROM x limit  5"
+  },
+  {
+   "sql": "SELECT * FROM x LIMIT ALL",
+   "normalized": "SELECT * FROM x LIMIT ALL",
+   "supported": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "limited": "SELECT * FROM x LIMIT ALL\nLIMIT 100"
+  },
+  {
+   "sql": "SELECT * FROM x -- LIMIT 5",
+   "normalized": "SELECT * FROM x -- LIMIT 5",
+   "supported": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "limited": "SELECT * FROM x -- LIMIT 5\nLIMIT 100"
+  },
+  {
+   "sql": "SELECT 'limit 5' FROM x",
+   "normalized": "SELECT 'limit 5' FROM x",
+   "supported": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "limited": "SELECT 'limit 5' FROM x\nLIMIT 100"
+  },
+  {
+   "sql": "(SELECT 1)",
+   "normalized": "(SELECT 1)",
+   "supported": [
+    false,
+    false,
+    true,
+    true
+   ],
+   "limited": "(SELECT 1)"
+  },
+  {
+   "sql": "SELECT(1)",
+   "normalized": "SELECT(1)",
+   "supported": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "limited": "SELECT(1)\nLIMIT 100"
+  },
+  {
+   "sql": "SELECTED",
+   "normalized": "SELECTED",
+   "supported": [
+    false,
+    false,
+    true,
+    true
+   ],
+   "limited": "SELECTED\nLIMIT 100"
+  },
+  {
+   "sql": "select　1",
+   "normalized": "select　1",
+   "supported": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "limited": "select　1\nLIMIT 100"
+  },
+  {
+   "sql": "　SELECT 1　;",
+   "normalized": "SELECT 1　",
+   "supported": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "limited": "SELECT 1　\nLIMIT 100"
+  },
+  {
+   "sql": "SELECT ARRAY[1;2]",
+   "normalized": "SELECT ARRAY[1;2]",
+   "supported": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "limited": "SELECT ARRAY[1;2]\nLIMIT 100"
+  },
+  {
+   "sql": "SELECT a[1] FROM x",
+   "normalized": "SELECT a[1] FROM x",
+   "supported": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "limited": "SELECT a[1] FROM x\nLIMIT 100"
+  },
+  {
+   "sql": "SELECT * FROM x FETCH FIRST 5 ROWS ONLY",
+   "normalized": "SELECT * FROM x FETCH FIRST 5 ROWS ONLY",
+   "supported": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "limited": "SELECT * FROM x FETCH FIRST 5 ROWS ONLY\nLIMIT 100"
+  }
+ ],
+ "steps": [
+  {
+   "tables": {},
+   "result": {
+    "tables": [
+     "sample",
+     "systemconfig"
+    ]
+   }
+  },
+  {
+   "schema": {
+    "table": "sample"
+   },
+   "result": {
+    "table": "sample",
+    "columns": [
+     {
+      "name": "id",
+      "type": "INTEGER",
+      "nullable": false,
+      "default": "nextval('sample_id_seq'::regclass)",
+      "primary_key": false
+     },
+     {
+      "name": "name",
+      "type": "VARCHAR(20)",
+      "nullable": false,
+      "default": "'x'::character varying",
+      "primary_key": false
+     },
+     {
+      "name": "note",
+      "type": "TEXT",
+      "nullable": true,
+      "default": null,
+      "primary_key": false
+     },
+     {
+      "name": "flag",
+      "type": "BOOLEAN",
+      "nullable": true,
+      "default": null,
+      "primary_key": false
+     },
+     {
+      "name": "size",
+      "type": "BIGINT",
+      "nullable": true,
+      "default": null,
+      "primary_key": false
+     },
+     {
+      "name": "score",
+      "type": "DOUBLE PRECISION",
+      "nullable": true,
+      "default": null,
+      "primary_key": false
+     },
+     {
+      "name": "ratio",
+      "type": "REAL",
+      "nullable": true,
+      "default": null,
+      "primary_key": false
+     },
+     {
+      "name": "price",
+      "type": "NUMERIC(10, 2)",
+      "nullable": true,
+      "default": null,
+      "primary_key": false
+     },
+     {
+      "name": "data",
+      "type": "JSON",
+      "nullable": true,
+      "default": null,
+      "primary_key": false
+     },
+     {
+      "name": "extra",
+      "type": "JSONB",
+      "nullable": true,
+      "default": null,
+      "primary_key": false
+     },
+     {
+      "name": "at",
+      "type": "TIMESTAMP",
+      "nullable": true,
+      "default": null,
+      "primary_key": false
+     },
+     {
+      "name": "zoned",
+      "type": "TIMESTAMP",
+      "nullable": true,
+      "default": null,
+      "primary_key": false
+     },
+     {
+      "name": "day",
+      "type": "DATE",
+      "nullable": true,
+      "default": null,
+      "primary_key": false
+     },
+     {
+      "name": "clock",
+      "type": "TIME",
+      "nullable": true,
+      "default": null,
+      "primary_key": false
+     },
+     {
+      "name": "tags",
+      "type": "ARRAY",
+      "nullable": true,
+      "default": null,
+      "primary_key": false
+     },
+     {
+      "name": "counts",
+      "type": "ARRAY",
+      "nullable": true,
+      "default": null,
+      "primary_key": false
+     },
+     {
+      "name": "ref",
+      "type": "UUID",
+      "nullable": true,
+      "default": null,
+      "primary_key": false
+     }
+    ]
+   }
+  },
+  {
+   "schema": {
+    "table": "sample_view"
+   },
+   "result": {
+    "table": "sample_view",
+    "columns": [
+     {
+      "name": "id",
+      "type": "INTEGER",
+      "nullable": true,
+      "default": null,
+      "primary_key": false
+     },
+     {
+      "name": "name",
+      "type": "VARCHAR(20)",
+      "nullable": true,
+      "default": null,
+      "primary_key": false
+     }
+    ]
+   }
+  },
+  {
+   "schema": {
+    "table": "systemconfig"
+   },
+   "result": {
+    "table": "systemconfig",
+    "columns": [
+     {
+      "name": "id",
+      "type": "INTEGER",
+      "nullable": false,
+      "default": "nextval('systemconfig_id_seq'::regclass)",
+      "primary_key": false
+     },
+     {
+      "name": "key",
+      "type": "VARCHAR",
+      "nullable": false,
+      "default": null,
+      "primary_key": false
+     },
+     {
+      "name": "value",
+      "type": "TEXT",
+      "nullable": true,
+      "default": null,
+      "primary_key": false
+     }
+    ]
+   }
+  },
+  {
+   "schema": {
+    "table": "missing"
+   },
+   "result": {
+    "success": false,
+    "error": "database_operation_failed",
+    "message": "<调用栈> NoSuchTableError"
+   }
+  },
+  {
+   "query": {
+    "sql": "SELECT * FROM sample ORDER BY id"
+   },
+   "result": {
+    "rows": [
+     {
+      "id": 1,
+      "name": "甲",
+      "note": "行\n二",
+      "flag": true,
+      "size": 9007199254740993,
+      "score": 1.0,
+      "ratio": 0.5,
+      "price": "1.50",
+      "data": {
+       "b": [
+        1,
+        2.0
+       ],
+       "a": null
+      },
+      "extra": {
+       "a": "值",
+       "b": 1
+      },
+      "at": "2026-01-02 03:04:05",
+      "zoned": null,
+      "day": "2026-01-02",
+      "clock": "03:04:05.250000",
+      "tags": [
+       "x",
+       "a,\"b",
+       null
+      ],
+      "counts": [
+       [
+        1,
+        2
+       ],
+       [
+        3,
+        null
+       ]
+      ],
+      "ref": "00000000-0000-4000-8000-000000000001"
+     },
+     {
+      "id": 2,
+      "name": "乙",
+      "note": null,
+      "flag": false,
+      "size": null,
+      "score": 1e+300,
+      "ratio": null,
+      "price": null,
+      "data": null,
+      "extra": null,
+      "at": "2026-01-02 03:04:05.500000",
+      "zoned": null,
+      "day": null,
+      "clock": null,
+      "tags": [],
+      "counts": null,
+      "ref": null
+     }
+    ],
+    "row_count": 2
+   }
+  },
+  {
+   "query": {
+    "sql": "SELECT id FROM sample ORDER BY id",
+    "limit": 1
+   },
+   "result": {
+    "rows": [
+     {
+      "id": 1
+     }
+    ],
+    "row_count": 1
+   }
+  },
+  {
+   "query": {
+    "sql": "SELECT id FROM sample ORDER BY id LIMIT 2",
+    "limit": 1
+   },
+   "result": {
+    "rows": [
+     {
+      "id": 1
+     },
+     {
+      "id": 2
+     }
+    ],
+    "row_count": 2
+   }
+  },
+  {
+   "query": {
+    "sql": "SELECT id FROM sample WHERE false"
+   },
+   "result": {
+    "rows": [],
+    "row_count": 0
+   }
+  },
+  {
+   "query": {
+    "sql": "SELECT 1 AS a, 2 AS a"
+   },
+   "result": {
+    "rows": [
+     {
+      "a": 2
+     }
+    ],
+    "row_count": 1
+   }
+  },
+  {
+   "query": {
+    "sql": "SELECT 1, 2"
+   },
+   "result": {
+    "rows": [
+     {
+      "?column?": 2
+     }
+    ],
+    "row_count": 1
+   }
+  },
+  {
+   "query": {
+    "sql": "SELECT 1, 'x'"
+   },
+   "result": {
+    "rows": [
+     {
+      "?column?": "x"
+     }
+    ],
+    "row_count": 1
+   }
+  },
+  {
+   "query": {
+    "sql": "SELECT count(*) FROM sample;"
+   },
+   "result": {
+    "rows": [
+     {
+      "count": 2
+     }
+    ],
+    "row_count": 1
+   }
+  },
+  {
+   "query": {
+    "sql": "WITH a AS (SELECT generate_series(1, 3) AS n) SELECT n FROM a",
+    "limit": 1
+   },
+   "result": {
+    "rows": [
+     {
+      "n": 1
+     },
+     {
+      "n": 2
+     },
+     {
+      "n": 3
+     }
+    ],
+    "row_count": 3
+   }
+  },
+  {
+   "query": {
+    "sql": "SELECT now() IS NOT NULL AS ok"
+   },
+   "result": {
+    "rows": [
+     {
+      "ok": true
+     }
+    ],
+    "row_count": 1
+   }
+  },
+  {
+   "query": {
+    "sql": "SELECT NULL AS empty"
+   },
+   "result": {
+    "rows": [
+     {
+      "empty": null
+     }
+    ],
+    "row_count": 1
+   }
+  },
+  {
+   "query": {
+    "sql": "SELECT 1.5 AS a, 1e0::float8 AS b, 2::numeric AS c, '1'::text AS d, 'x'::name AS e, 1::oid AS f"
+   },
+   "result": {
+    "rows": [
+     {
+      "a": "1.5",
+      "b": 1.0,
+      "c": "2",
+      "d": "1",
+      "e": "x",
+      "f": 1
+     }
+    ],
+    "row_count": 1
+   }
+  },
+  {
+   "query": {
+    "sql": "SELECT TIMESTAMPTZ '2026-01-02 03:04:05.5+00' AT TIME ZONE 'UTC' AS a, DATE '2026-01-02' AS b, TIME '03:04:05' AS c"
+   },
+   "result": {
+    "rows": [
+     {
+      "a": "2026-01-02 03:04:05.500000",
+      "b": "2026-01-02",
+      "c": "03:04:05"
+     }
+    ],
+    "row_count": 1
+   }
+  },
+  {
+   "query": {
+    "sql": "SELECT ARRAY[1.5, 2.0]::float8[] AS a, ARRAY[true, NULL] AS b, ARRAY['x'] AS c"
+   },
+   "result": {
+    "rows": [
+     {
+      "a": [
+       1.5,
+       2.0
+      ],
+      "b": [
+       true,
+       null
+      ],
+      "c": [
+       "x"
+      ]
+     }
+    ],
+    "row_count": 1
+   }
+  },
+  {
+   "query": {
+    "sql": "SELECT '[1, {\"a\": 1.0}]'::json AS a, '\"x\"'::jsonb AS b"
+   },
+   "result": {
+    "rows": [
+     {
+      "a": [
+       1,
+       {
+        "a": 1.0
+       }
+      ],
+      "b": "x"
+     }
+    ],
+    "row_count": 1
+   }
+  },
+  {
+   "query": {
+    "sql": "SELECT row_to_json(s) AS a FROM (SELECT 1 AS x, '值' AS y) s"
+   },
+   "result": {
+    "rows": [
+     {
+      "a": {
+       "x": 1,
+       "y": "值"
+      }
+     }
+    ],
+    "row_count": 1
+   }
+  },
+  {
+   "query": {
+    "sql": "SELECT * FROM missing"
+   },
+   "result": {
+    "success": false,
+    "error": "database_operation_failed",
+    "message": "Error: (psycopg.errors.UndefinedTable) relation \"missing\" does not exist"
+   }
+  },
+  {
+   "query": {
+    "sql": "SELECT missing FROM sample"
+   },
+   "result": {
+    "success": false,
+    "error": "database_operation_failed",
+    "message": "Error: (psycopg.errors.UndefinedColumn) column \"missing\" does not exist"
+   }
+  },
+  {
+   "query": {
+    "sql": "SELEC 1"
+   },
+   "result": {
+    "success": false,
+    "error": "database_operation_failed",
+    "message": "Error: write statements require --write"
+   }
+  },
+  {
+   "query": {
+    "sql": "SELECT 1 +"
+   },
+   "result": {
+    "success": false,
+    "error": "database_operation_failed",
+    "message": "Error: (psycopg.errors.SyntaxError) syntax error at or near \"LIMIT\""
+   }
+  },
+  {
+   "query": {
+    "sql": "SELECT 1/0"
+   },
+   "result": {
+    "success": false,
+    "error": "database_operation_failed",
+    "message": "Error: (psycopg.errors.DivisionByZero) division by zero"
+   }
+  },
+  {
+   "query": {
+    "sql": "SELECT 1; SELECT 2"
+   },
+   "result": {
+    "success": false,
+    "error": "database_operation_failed",
+    "message": "Error: write statements require --write"
+   }
+  },
+  {
+   "query": {
+    "sql": "; "
+   },
+   "result": {
+    "success": false,
+    "error": "database_operation_failed",
+    "message": "Error: SQL is empty"
+   }
+  },
+  {
+   "query": {
+    "sql": "SELECT * FROM systemconfig"
+   },
+   "result": {
+    "success": false,
+    "error": "database_operation_failed",
+    "message": "Error: statements referencing systemconfig require --show-secrets"
+   }
+  },
+  {
+   "query": {
+    "sql": "SELECT key FROM systemconfig ORDER BY id",
+    "show_secrets": true
+   },
+   "result": {
+    "rows": [
+     {
+      "key": "Downloaders"
+     },
+     {
+      "key": "Other"
+     }
+    ],
+    "row_count": 2
+   }
+  },
+  {
+   "query": {
+    "sql": "DELETE FROM sample"
+   },
+   "result": {
+    "success": false,
+    "error": "database_operation_failed",
+    "message": "Error: write statements require --write"
+   }
+  },
+  {
+   "query": {
+    "sql": "DELETE FROM sample WHERE id = 99",
+    "write": true
+   },
+   "result": {
+    "row_count": 0
+   }
+  },
+  {
+   "write": {
+    "sql": "INSERT INTO sample (name) VALUES ('丙'), ('丁')"
+   },
+   "result": {
+    "row_count": 2
+   }
+  },
+  {
+   "write": {
+    "sql": "UPDATE sample SET note = 'n' WHERE id > 1"
+   },
+   "result": {
+    "row_count": 3
+   }
+  },
+  {
+   "write": {
+    "sql": "UPDATE sample SET note = 'n' WHERE id > 1 RETURNING id"
+   },
+   "result": {
+    "rows": [
+     {
+      "id": 2
+     },
+     {
+      "id": 3
+     },
+     {
+      "id": 4
+     }
+    ],
+    "row_count": 3
+   }
+  },
+  {
+   "write": {
+    "sql": "UPDATE sample SET note = 'n' WHERE false RETURNING id"
+   },
+   "result": {
+    "rows": [],
+    "row_count": 0
+   }
+  },
+  {
+   "write": {
+    "sql": "DELETE FROM sample WHERE id = 99"
+   },
+   "result": {
+    "row_count": 0
+   }
+  },
+  {
+   "write": {
+    "sql": "CREATE TABLE extra (id integer)"
+   },
+   "result": {
+    "row_count": -1
+   }
+  },
+  {
+   "write": {
+    "sql": "ALTER TABLE extra ADD COLUMN b text"
+   },
+   "result": {
+    "row_count": -1
+   }
+  },
+  {
+   "write": {
+    "sql": "CREATE TABLE copied AS SELECT id FROM sample"
+   },
+   "result": {
+    "row_count": 4
+   }
+  },
+  {
+   "write": {
+    "sql": "DROP TABLE copied"
+   },
+   "result": {
+    "row_count": -1
+   }
+  },
+  {
+   "write": {
+    "sql": "TRUNCATE extra"
+   },
+   "result": {
+    "row_count": -1
+   }
+  },
+  {
+   "write": {
+    "sql": "SELECT count(*) FROM extra"
+   },
+   "result": {
+    "rows": [
+     {
+      "count": 0
+     }
+    ],
+    "row_count": 1
+   }
+  },
+  {
+   "write": {
+    "sql": "VACUUM extra"
+   },
+   "result": {
+    "success": false,
+    "error": "database_operation_failed",
+    "message": "Error: (psycopg.errors.ActiveSqlTransaction) VACUUM cannot run inside a transaction block"
+   }
+  },
+  {
+   "write": {
+    "sql": "INSERT INTO extra VALUES (1); INSERT INTO extra VALUES (2)"
+   },
+   "result": {
+    "success": false,
+    "error": "database_operation_failed",
+    "message": "Error: write statements require --write"
+   }
+  },
+  {
+   "write": {
+    "sql": "INSERT INTO sample (id, name) VALUES (1, 'x')"
+   },
+   "result": {
+    "success": false,
+    "error": "database_operation_failed",
+    "message": "Error: (psycopg.errors.UniqueViolation) duplicate key value violates unique constraint \"sample_pkey\""
+   }
+  },
+  {
+   "write": {
+    "sql": "DELETE FROM systemconfig WHERE key = 'Other'"
+   },
+   "result": {
+    "success": false,
+    "error": "database_operation_failed",
+    "message": "Error: statements referencing systemconfig require --show-secrets"
+   }
+  },
+  {
+   "write": {
+    "sql": "DELETE FROM systemconfig WHERE key = 'Other'",
+    "show_secrets": true
+   },
+   "result": {
+    "row_count": 1
+   }
+  },
+  {
+   "write": {
+    "sql": "COMMENT ON TABLE extra IS 'x'"
+   },
+   "result": {
+    "row_count": -1
+   }
+  },
+  {
+   "write": {
+    "sql": "SET search_path TO public"
+   },
+   "result": {
+    "row_count": -1
+   }
+  },
+  {
+   "query": {
+    "sql": "SELECT id, name, note FROM sample ORDER BY id"
+   },
+   "result": {
+    "rows": [
+     {
+      "id": 1,
+      "name": "甲",
+      "note": "行\n二"
+     },
+     {
+      "id": 2,
+      "name": "乙",
+      "note": "n"
+     },
+     {
+      "id": 3,
+      "name": "丙",
+      "note": "n"
+     },
+     {
+      "id": 4,
+      "name": "丁",
+      "note": "n"
+     }
+    ],
+    "row_count": 4
+   }
+  },
+  {
+   "query": {
+    "sql": "SELECT id, b FROM extra"
+   },
+   "result": {
+    "rows": [],
+    "row_count": 0
+   }
+  },
+  {
+   "tables": {},
+   "result": {
+    "tables": [
+     "extra",
+     "sample",
+     "systemconfig"
+    ]
+   }
+  }
+ ]
+}

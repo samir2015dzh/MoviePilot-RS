@@ -14,6 +14,8 @@ pub mod download_submit;
 pub mod history;
 pub mod image;
 pub mod login;
+pub mod mcp;
+pub mod mcpkey;
 pub mod media;
 pub mod media_recognize;
 mod media_status;
@@ -62,6 +64,8 @@ pub fn all() -> Vec<Route> {
         mfa::routes(),
         user::routes(),
         authorization::routes(),
+        mcpkey::routes(),
+        mcp::routes(),
         system::routes(),
         database::routes(),
         operations::routes(),

@@ -5,6 +5,7 @@
 //! 订阅与下载归在一个不能登录的内部账号名下；用网页账号生成的一次性关联码证明双方身份后，归属并入该网页账号。
 //!
 //! - [`rules`]：渠道、能力与操作清单；
+//! - [`web`]：网页用户的操作权限；
 //! - [`ChannelAuthorization`]：登记、审批、关联与权限判断。权限每次都从数据库读取当前的渠道配置、成员与账号，
 //!   停用渠道、撤销授权、停用或降权关联账号后立即生效，没有缓存。
 //!
@@ -19,7 +20,7 @@
 //! | [`ChannelAuthorization::is_admin`] | 发送者是否本渠道的管理员 |
 //! | [`ChannelAuthorization::find`]、[`ChannelAuthorization::delivery`]、[`ChannelAuthorization::memory_owner`] | 查成员、回执的投递目标、会话记忆的归属键 |
 //!
-//! 网页用户的操作权限（`WEB_OPERATION_REQUIREMENTS`、`authorize_web_operation`）只有智能体使用，不在本 crate。
+//! 网页用户按权限可以执行的业务操作见 [`authorize_web_operation`]，由 MCP 接口（工单 #95）对个人密钥使用。
 //!
 //! # 与 Python 版的有意差异
 //!
@@ -30,6 +31,9 @@
 
 pub mod rules;
 mod service;
+pub mod web;
+
+pub use web::authorize_web_operation;
 
 pub use service::{
     AuthorizationError, BINDING_SECONDS, BindingCode, ChannelAuthorization, Member, MemberChange,

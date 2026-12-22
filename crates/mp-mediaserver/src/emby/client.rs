@@ -1005,6 +1005,23 @@ impl Emby {
         false
     }
 
+    /// 正在进行的播放会话（MCP 的 `playback.sessions`，工单 #95）；配置不完整或请求失败时为空列表。
+    ///
+    /// # Errors
+    ///
+    /// 响应不是 JSON 时抛出解析错误。
+    pub async fn get_sessions(&self) -> PyResult<Value> {
+        let Some((host, apikey)) = self.configured() else {
+            return Ok(Value::Array(Vec::new()));
+        };
+        let url = format!("{host}emby/Sessions");
+        let res = self.get(url, Self::api_params(apikey)).await;
+        match res.filter(|r| ok(Some(r))) {
+            Some(res) => res_json(&res),
+            None => Ok(Value::Array(Vec::new())),
+        }
+    }
+
     /// `refresh_root_library`：请求刷新整个媒体库（不等待扫描完成）。
     pub async fn refresh_root_library(&self) -> bool {
         let Some((host, apikey)) = self.configured() else {

@@ -208,6 +208,7 @@ fn kind_matches(kind: Kind, schema: &Value) -> bool {
         }
         Kind::Matched(pattern) => schema["type"] == "string" && schema["pattern"] == pattern.source,
         Kind::DateTime => schema["type"] == "string" && schema["format"] == "date-time",
+        Kind::Uuid => schema["type"] == "string" && schema["format"] == "uuid",
     }
 }
 
@@ -278,6 +279,7 @@ fn registered_routes_match_python_contract() {
             | "/system/logging/download/{name}"
             | "/subscribe/{subscription_id}/logs/download" => "binary",
             "/cookiecloud/" => "text",
+            "/mcp" if spec.method == Method::DELETE => "empty",
             "/docs" | "/docs/oauth2-redirect" | "/redoc" => "html",
             _ => "json",
         };
@@ -640,7 +642,7 @@ impl Harness {
             "INSERT INTO \"user\" (name, account_type, email, hashed_password, is_active, is_superuser, \
              is_otp, permissions, settings, notification_identity) \
              SELECT 'alice', 'local', NULL, hashed_password, true, false, false, \
-             '{\"zzz\": 1, \"subscribe\": \"yes\", \"search\": 1}', NULL, 'alice-identity' \
+             '{\"zzz\": 1, \"subscribe\": \"yes\", \"search\": 1}', NULL, 'a11ce000000000000000000000000001' \
              FROM \"user\" WHERE name = 'admin'",
         )
         .execute(&pool)
@@ -716,11 +718,13 @@ fn sample_path(spec: &RouteSpec) -> String {
         _ => "",
     };
     path.replace("{username}", "alice")
+        .replace("{tool_name}", "moviepilot_api_read")
         .replace("{key}", key)
         .replace("{job_id}", "missing-job")
         .replace("{setting_key}", "scrap-source")
         .replace("{task_id}", "missing-task")
         .replace("{site_id}", "1")
+        .replace("{user_id}", "1")
         .replace("{site_url}", "example.org")
         .replace("{media_type}", "movie")
         .replace("{subscribe_id}", "1")
@@ -958,10 +962,13 @@ async fn responses_match_openapi_and_guards_hold() {
         // 普通用户。
         let user = h.get(&with_token, Some(&h.alice)).await;
         let expected = match spec.guard {
-            Guard::Superuser | Guard::Administrator | Guard::ManageUser | Guard::DownloadViewer => {
-                StatusCode::FORBIDDEN
-            }
-            Guard::ApiToken => StatusCode::UNAUTHORIZED,
+            Guard::Superuser
+            | Guard::Administrator
+            | Guard::LocalSuperuser
+            | Guard::ManageUser
+            | Guard::DownloadViewer => StatusCode::FORBIDDEN,
+            // 网页登录令牌不能访问 MCP。
+            Guard::ApiToken | Guard::Mcp => StatusCode::UNAUTHORIZED,
             // 下载历史按用户权限限定范围：alice 的权限值不是布尔真值，没有搜索或订阅权限。
             _ if spec.path == "/history/download" => StatusCode::FORBIDDEN,
             _ => without_server.unwrap_or(StatusCode::OK),
@@ -975,11 +982,13 @@ async fn responses_match_openapi_and_guards_hold() {
         if expected == StatusCode::FORBIDDEN && user.body["message"] != "用户权限不足" {
             problems.push(format!("{id}: 403 文案 {:?}", user.body));
         }
-        // 管理员（`API_TOKEN` 接口用 `?token=`）。
+        // 管理员（`API_TOKEN` 接口用 `?token=`，MCP 用 `?apikey=`）。
         let reply = if spec.guard == Guard::ApiToken {
             let separator = if path.contains('?') { '&' } else { '?' };
             h.get(&format!("{path}{separator}token={API_KEY}"), None)
                 .await
+        } else if spec.guard == Guard::Mcp {
+            h.get(&format!("{path}?apikey={API_KEY}"), None).await
         } else {
             h.get(&with_token, Some(&h.admin)).await
         };

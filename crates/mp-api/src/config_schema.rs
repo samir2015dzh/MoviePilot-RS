@@ -32,6 +32,15 @@ fn user_document() -> &'static Value {
     })
 }
 
+/// 个人 MCP 密钥（工单 #95）的请求体模型。
+fn mcp_document() -> &'static Value {
+    static DATA: OnceLock<Value> = OnceLock::new();
+    DATA.get_or_init(|| {
+        serde_json::from_str(include_str!("../../../contracts/mcp/keys_schema.json"))
+            .expect("contracts/mcp/keys_schema.json 不是合法 JSON")
+    })
+}
+
 /// 媒体信息与外部整理登记说明（工单 #96）的模型。
 fn media_document() -> &'static Value {
     static DATA: OnceLock<Value> = OnceLock::new();
@@ -100,10 +109,15 @@ pub(crate) fn submodel(
     value: &Value,
     location: &[Value],
 ) -> Result<Option<Map<String, Value>>, Vec<ValidationIssue>> {
-    let node = [document(), user_document(), media_document()]
-        .into_iter()
-        .find_map(|document| document["requests"].get(model))
-        .unwrap_or(&Value::Null);
+    let node = [
+        document(),
+        user_document(),
+        media_document(),
+        mcp_document(),
+    ]
+    .into_iter()
+    .find_map(|document| document["requests"].get(model))
+    .unwrap_or(&Value::Null);
     match check(node, value) {
         Ok(Some(Value::Object(fields))) => Ok(Some(fields)),
         Ok(_) => Ok(None),
@@ -422,6 +436,18 @@ impl Checker {
         let Value::Array(items) = value else {
             return self.fail("Input should be a valid list", "list_type");
         };
+        if let Some(limit) = node["max_length"].as_u64()
+            && items.len() as u64 > limit
+        {
+            return self.fail(
+                format!(
+                    "List should have at most {limit} item{} after validation, not {}",
+                    if limit == 1 { "" } else { "s" },
+                    items.len()
+                ),
+                "too_long",
+            );
+        }
         let checked: Vec<Option<Value>> = items
             .iter()
             .enumerate()
@@ -697,6 +723,15 @@ fn before(hook: &str, value: &Value) -> Value {
 
 /// 校验后的自定义检查与派生字段。
 fn after(hook: &str, value: Value) -> Result<Value, &'static str> {
+    // `McpApiKeyCreateRequest._normalize_name`；分类的去重与排序在 `mp_auth::mcpkeys` 里做。
+    if hook == "mcp_key_name" {
+        let name = mp_config::py_strip(value.as_str().unwrap_or_default());
+        return if name.is_empty() {
+            Err("密钥名称不能为空")
+        } else {
+            Ok(json!(name))
+        };
+    }
     let Value::Object(mut object) = value else {
         return Ok(value);
     };

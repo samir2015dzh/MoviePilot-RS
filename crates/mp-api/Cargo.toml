@@ -32,6 +32,7 @@ mp-interaction = { version = "0.1.0", path = "../mp-interaction" }
 mp-library = { version = "0.1.0", path = "../mp-library" }
 mp-log = { version = "0.1.0", path = "../mp-log" }
 mp-maintenance = { version = "0.1.0", path = "../mp-maintenance" }
+mp-mcp = { version = "0.1.0", path = "../mp-mcp" }
 mp-media = { version = "0.1.0", path = "../mp-media" }
 mp-mediaserver = { version = "0.1.0", path = "../mp-mediaserver" }
 mp-message = { version = "0.1.0", path = "../mp-message" }
@@ -66,6 +67,7 @@ serde = "1.0.229"
 serde_json = { version = "1.0.157", features = ["preserve_order"] }
 sqlx = { version = "0.9.1", default-features = false, features = ["postgres"] }
 tokio = { version = "1.54.1", features = ["fs", "io-util", "rt", "sync", "time"] }
+tower = { version = "0.5.3", default-features = false, features = ["util"] }
 tracing = "0.1.44"
 
 [lints]
@@ -81,5 +83,4 @@ rustls = { version = "0.23.48", default-features = false, features = ["ring", "s
 tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "net", "io-util", "time", "sync", "test-util"] }
 sha2 = "0.11.3"
 tokio-rustls = { version = "0.26.6", default-features = false, features = ["ring", "tls12"] }
-tower = { version = "0.5.3", features = ["util"] }
 tracing-subscriber = { version = "0.3.23", default-features = false, features = ["registry", "std"] }

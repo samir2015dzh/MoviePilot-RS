@@ -214,6 +214,26 @@ fn api_token(parts: &Parts) -> Option<String> {
 // verify_token 及用户依赖
 // ---------------------------------------------------------------------------
 
+/// 进程内调用（MCP）在鉴权之后收窄的身份：个人密钥的只读与分类约束。由 [`crate::mcp`] 放进请求扩展，外部请求无法携带；
+/// 只会去掉账号原有的权限。
+#[derive(Debug, Clone)]
+pub(crate) struct NarrowedIdentity {
+    /// 是否仍具备超级管理员能力。
+    pub is_superuser: bool,
+    /// 有效网页权限。
+    pub permissions: Map<String, Value>,
+}
+
+impl NarrowedIdentity {
+    /// 收窄账号记录；请求没有带收窄身份时不变。
+    pub fn apply(parts: &Parts, user: &mut UserRecord) {
+        if let Some(narrowed) = parts.extensions.get::<Self>() {
+            user.is_superuser &= narrowed.is_superuser;
+            user.permissions = Some(Value::Object(narrowed.permissions.clone()));
+        }
+    }
+}
+
 /// Python `verify_token`：按 JWT、API Key、API Token 的顺序认证，返回令牌载荷。
 ///
 /// JWT 认证成功后签发或刷新资源令牌 Cookie；固定 API 凭据返回当前超级管理员身份。
@@ -236,7 +256,7 @@ where
         }
         let app = AppState::from_ref(state);
         let service = app.auth()?;
-        let payload = if let Some(token) = bearer_token(&parts.headers) {
+        let mut payload = if let Some(token) = bearer_token(&parts.headers) {
             let payload = service.verify_jwt(&token).await?;
             let existing = request_cookie(&parts.headers, &service.cookie_name());
             let client = client_info(app.trusted_proxies(), &parts.extensions, &parts.headers);
@@ -257,6 +277,11 @@ where
         } else {
             return Err(ApiError::unauthorized("Not authenticated"));
         };
+        if let Some(narrowed) = parts.extensions.get::<NarrowedIdentity>()
+            && !narrowed.is_superuser
+        {
+            payload.super_user = Some(false);
+        }
         parts.extensions.insert(CachedPayload(payload.clone()));
         Ok(Self(payload))
     }
@@ -286,7 +311,8 @@ where
             Some(sub) => store::user_by_id(service.pool(), sub).await?,
             None => None,
         };
-        let user = user.ok_or_else(|| ApiError::unauthorized("用户不存在"))?;
+        let mut user = user.ok_or_else(|| ApiError::unauthorized("用户不存在"))?;
+        NarrowedIdentity::apply(parts, &mut user);
         parts.extensions.insert(CachedUser(user.clone()));
         Ok(Self(user))
     }
@@ -516,7 +542,8 @@ impl McpPrincipal {
     }
 }
 
-fn with_cache_headers(mut error: ApiError) -> ApiError {
+/// 给个人密钥相关的错误附上禁止缓存的响应头。
+pub(crate) fn with_cache_headers(mut error: ApiError) -> ApiError {
     for (name, value) in MCP_KEY_CACHE_HEADERS {
         if let Ok(name) = HeaderName::from_bytes(name.to_ascii_lowercase().as_bytes()) {
             error.headers.push((name, value.to_owned()));

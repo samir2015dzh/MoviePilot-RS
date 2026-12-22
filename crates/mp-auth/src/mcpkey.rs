@@ -3,7 +3,7 @@
 //!
 //! 密钥格式 `mpm_<uuid>.<43 位 base64url>`，库里只存整串的 SHA-256 十六进制摘要；
 //! 归属用户以 `notification_identity`（32 位小写十六进制）绑定，账号停用或身份重置后密钥随之失效。
-//! 密钥的创建、列出、吊销接口不在本模块（#28 之后）。
+//! 密钥的创建、列出与吊销见 [`crate::mcpkeys`]。
 
 use std::collections::{HashMap, VecDeque};
 use std::sync::Mutex;
@@ -16,6 +16,8 @@ use crate::permissions::{WEB_PERMISSION_CATEGORIES, normalize_web_permissions};
 
 /// 个人密钥前缀。
 pub const MCP_API_KEY_PREFIX: &str = "mpm_";
+/// 操作白名单最多的条目数。
+pub const MCP_API_KEY_OPERATIONS_LIMIT: usize = 200;
 /// `last_used_at` 最短刷新间隔（秒）。
 pub const MCP_API_KEY_LAST_USED_TOUCH_INTERVAL: f64 = 60.0;
 /// 单把密钥滑动窗口内的请求上限。
@@ -119,31 +121,32 @@ fn valid_operation(candidate: &str) -> bool {
     chars.all(word) && segments.all(|s| !s.is_empty() && s.chars().all(word))
 }
 
-/// 归一化数据库里保存的操作白名单（Python `_stored_operations`）：格式非法时收紧为 `invalid.*`。
-#[must_use]
-pub fn stored_operations(raw: Option<&str>) -> Option<Vec<String>> {
-    let raw = raw?;
-    let mut selected: Vec<String> = Vec::new();
-    for item in raw.split(',') {
-        let candidate = item.trim().to_lowercase();
+/// 归一化操作白名单（Python `normalize_mcp_key_operations`）：去空白、转小写、去重、排序；没有条目时为 `None`，格式非法或
+/// 超过 [`MCP_API_KEY_OPERATIONS_LIMIT`] 项时返回提示。
+pub fn normalize_operations(raw: Option<&[String]>) -> Result<Option<Vec<String>>, String> {
+    let mut selected = std::collections::BTreeSet::new();
+    for item in raw.unwrap_or_default() {
+        let candidate = mp_config::py_strip(item).to_lowercase();
         if candidate.is_empty() {
             continue;
         }
         if !valid_operation(&candidate) {
-            return (!raw.trim().is_empty()).then(|| vec!["invalid.*".to_owned()]);
+            let shown: String = candidate.chars().take(64).collect();
+            return Err(format!("操作白名单条目格式无效：{shown}"));
         }
-        if !selected.contains(&candidate) {
-            selected.push(candidate);
-        }
+        selected.insert(candidate);
     }
-    if selected.is_empty() {
-        return None;
+    if selected.len() > MCP_API_KEY_OPERATIONS_LIMIT {
+        return Err(format!("操作白名单最多 {MCP_API_KEY_OPERATIONS_LIMIT} 项"));
     }
-    if selected.len() > 200 {
-        return Some(vec!["invalid.*".to_owned()]);
-    }
-    selected.sort();
-    Some(selected)
+    Ok((!selected.is_empty()).then(|| selected.into_iter().collect()))
+}
+
+/// 归一化数据库里保存的操作白名单（Python `_stored_operations`）：格式非法时收紧为 `invalid.*`。
+#[must_use]
+pub fn stored_operations(raw: Option<&str>) -> Option<Vec<String>> {
+    let items: Vec<String> = raw?.split(',').map(str::to_owned).collect();
+    normalize_operations(Some(&items)).unwrap_or_else(|_| Some(vec!["invalid.*".to_owned()]))
 }
 
 /// 操作白名单是否放行（`None`/空表示不限制；`xxx.*` 前缀匹配）。
