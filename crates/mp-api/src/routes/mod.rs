@@ -6,6 +6,7 @@ pub mod classification;
 pub mod config_write;
 pub mod dashboard;
 pub mod database;
+pub mod diagnosis;
 pub mod download;
 pub mod download_submit;
 pub mod history;
@@ -60,6 +61,7 @@ pub fn all() -> Vec<Route> {
         system::routes(),
         database::routes(),
         operations::routes(),
+        diagnosis::routes(),
         rule_test::routes(),
         image::routes(),
         settings::routes(),

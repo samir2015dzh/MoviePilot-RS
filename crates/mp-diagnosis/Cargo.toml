@@ -1,0 +1,38 @@
+[package]
+name = "mp-diagnosis"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+description = "网络连通性测试与系统自检"
+
+[dependencies]
+base64 = "0.22.1"
+getrandom = "0.4.4"
+jiff = "1.0.3"
+mp-config = { version = "0.1.0", path = "../mp-config" }
+mp-core = { version = "0.1.0", path = "../mp-core" }
+mp-http = { version = "0.1.0", path = "../mp-http" }
+mp-image = { version = "0.1.0", path = "../mp-image" }
+mp-log = { version = "0.1.0", path = "../mp-log" }
+mp-maintenance = { version = "0.1.0", path = "../mp-maintenance" }
+mp-resource = { version = "0.1.0", path = "../mp-resource" }
+mp-torrent = { version = "0.1.0", path = "../mp-torrent" }
+regex = "1.13.2"
+rustix = { version = "1", default-features = false, features = ["fs", "std", "system"] }
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
+sha1 = "0.11.0"
+tokio = { version = "1.54.1", features = ["net", "rt", "sync", "time"] }
+tracing = "0.1.44"
+
+[dev-dependencies]
+rcgen = { version = "0.14.11", default-features = false, features = ["crypto", "pem", "ring"] }
+rustls = { version = "0.23.48", default-features = false, features = ["ring", "std", "tls12"] }
+tokio = { version = "1.54.1", features = ["io-util", "macros", "net", "rt-multi-thread", "sync", "time"] }
+tokio-rustls = { version = "0.26.6", default-features = false, features = ["ring", "tls12"] }
+tracing-subscriber = { version = "0.3.23", default-features = false, features = ["registry", "std"] }
+
+[lints]
+workspace = true

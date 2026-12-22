@@ -9,7 +9,7 @@ use std::sync::Arc;
 
 use mp_auth::service::AuthService;
 use mp_maintenance::StopSignal;
-use mp_maintenance::backup::DatabaseBackupService;
+use mp_maintenance::backup::{DatabaseBackupService, SystemTools};
 use mp_maintenance::cleanup::{CleanupError, CleanupPolicy, DataCleanupService, Progress};
 use mp_media::FanartClient;
 use serde_json::Value;
@@ -19,7 +19,7 @@ use crate::AppState;
 /// 数据库备份与数据清理服务。
 pub struct DatabaseMaintenance {
     /// 备份。
-    pub backup: DatabaseBackupService,
+    pub backup: Arc<DatabaseBackupService>,
     cleanup: DataCleanupService,
     stop: StopSignal,
 }
@@ -37,12 +37,12 @@ impl DatabaseMaintenance {
     pub fn new(service: &AuthService) -> Self {
         let stop = StopSignal::default();
         Self {
-            backup: DatabaseBackupService::from_settings(
+            backup: Arc::new(DatabaseBackupService::from_settings(
                 service.settings_handle(),
                 service.pool().clone(),
                 crate::catalog::app_version(),
                 stop.clone(),
-            ),
+            )),
             cleanup: DataCleanupService::new(service.pool().clone(), stop.clone()),
             stop,
         }
@@ -62,6 +62,12 @@ impl DatabaseMaintenance {
         self.cleanup
             .execute(&policy, jiff::Timestamp::now(), None, progress)
             .await
+    }
+
+    /// 外部命令的执行器，停止后结束在途的命令。
+    #[must_use]
+    pub fn tools(&self) -> SystemTools {
+        SystemTools::new(self.stop.clone())
     }
 
     /// 系统正在停止：结束在途的 `pg_dump`、`pg_restore`，清理在当前批次后结束，之后不再开始新的备份与清理。

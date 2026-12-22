@@ -86,6 +86,7 @@
 //! | `GET /dashboard/processes`、`/dashboard/network[2]` | 超管 / API 令牌（`*2`） | 进程列表与网络流量（#92，见 [`procfs`]） |
 //! | `GET /system/logging`、`/system/logging/download/{name}`、`/system/logs/read` | 超管的资源令牌 / 超管（末尾查询） | 日志的实时流、全文、归档与末尾查询（#92，见 [`routes::operations`]） |
 //! | `GET /system/progress/{process_type}` | 资源令牌 | 处理进度的实时流（#92） |
+//! | `GET /system/nettest`、`/system/nettest/targets`、`/system/doctor` | 令牌 / 令牌 / 超管 | 网络连通性测试与系统自检（#93，见 [`routes::diagnosis`]），由 `mp-diagnosis` 实现 |
 //! | `GET /system/restart`、`/system/moduletest/{moduleid}` | 超管 / 令牌 | 请求重启与模块连接测试（#92），可替换依赖见 [`operations`] |
 //! | `GET /message/{history,web}`，`GET`、`DELETE /message/notification` | 令牌 / 超管（清理） | 消息历史与通知中心（#87，见 [`routes::message`]），经 `mp-message` |
 //! | `POST /notification/{config,manage}` | 超管 | 保存通知渠道与渠道管理动作（#87，见 [`routes::message`]） |
@@ -161,6 +162,11 @@
 //! 见 [`routes::operations`]、[`procfs`] 与 [`operations`]。重启控制、外部探测、`procfs` 位置与连接名额由
 //! [`AppState::set_operations`] 注入，未注入时不支持重启；时钟与停止标志同订阅日志，取自 [`subscriptions`]。
 //!
+//! # 网络测试与系统自检（#93）
+//!
+//! 见 [`routes::diagnosis`] 与 `mp-diagnosis`。网络传输在 [`operations::OperationsRuntime::network_test`]；自检由
+//! [`AppState::doctor`] 按当前服务组合一份，只读取已经装配的模块，不会为了检查而装配或访问外部服务。
+//!
 //! # 资源搜索（#74）
 //!
 //! 见 [`routes::search`] 与 [`search`]。站点请求经 [`AppState::site_access`]，识别经已注入的识别链；
@@ -176,6 +182,7 @@ pub mod catalog;
 pub mod classification;
 mod config_schema;
 pub mod config_write;
+mod diagnosis;
 pub mod download_submit;
 pub mod extract;
 pub mod image;
@@ -352,6 +359,8 @@ pub struct AppState {
     interaction: Arc<OnceLock<interaction::Interaction>>,
     /// 仪表盘、日志与运行控制的可替换依赖（#92）
     operations: Arc<OnceLock<operations::OperationsRuntime>>,
+    /// 系统自检；同一时刻只进行一次，整个进程共用一个（#93）
+    doctor: Arc<OnceLock<mp_diagnosis::doctor::Doctor>>,
     /// 渠道授权服务；关联码的限次状态保存在里面，整个进程共用一个
     channel_authorization: Arc<OnceLock<Arc<mp_authorization::ChannelAuthorization>>>,
     api_prefix: Arc<str>,
@@ -398,6 +407,7 @@ impl AppState {
             messenger: Arc::default(),
             interaction: Arc::default(),
             operations: Arc::default(),
+            doctor: Arc::default(),
             channel_authorization: Arc::new(OnceLock::new()),
             api_prefix: Arc::from(api_prefix.trim_end_matches('/')),
             proxies: Arc::new(proxy::TrustedHosts::from_env()),
@@ -857,6 +867,18 @@ impl AppState {
         self.operations
             .get_or_init(operations::OperationsRuntime::default)
             .clone()
+    }
+
+    /// 注入系统自检（只生效一次；测试换掉时限与目录）。
+    pub fn set_doctor(&self, doctor: mp_diagnosis::doctor::Doctor) {
+        let _ = self.doctor.set(doctor);
+    }
+
+    /// 系统自检；尚未注入时按当前服务组合。
+    #[must_use]
+    pub fn doctor(&self, service: &Arc<AuthService>) -> &mp_diagnosis::doctor::Doctor {
+        self.doctor
+            .get_or_init(|| mp_diagnosis::doctor::Doctor::new(self.doctor_ports(service)))
     }
 
     /// `API_V1_STR`（去掉末尾斜杠）。

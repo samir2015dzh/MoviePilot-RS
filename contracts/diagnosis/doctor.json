@@ -1,0 +1,3750 @@
+{
+ "checks": [
+  "_check_runtime_paths",
+  "_check_config",
+  "_check_process_topology",
+  "_check_processes_and_ports",
+  "_check_dependencies",
+  "_check_database",
+  "_check_frontend_assets",
+  "_check_runtime_modules",
+  "_check_logs",
+  "_check_docker",
+  "_check_safe_mode"
+ ],
+ "environment": [
+  "config_path",
+  "is_docker",
+  "log_path",
+  "pid",
+  "platform",
+  "python",
+  "python_version",
+  "root_path",
+  "runtime",
+  "safe_mode",
+  "temp_path"
+ ],
+ "failed_check": [
+  {
+   "affects_report_status": true,
+   "detail": "_check_logs: 示例",
+   "fixable": false,
+   "fixed": false,
+   "id": "doctor.check_failed.check_logs",
+   "recommendation": "请把该 doctor 报告附加到反馈 Issue，便于修复诊断器本身。",
+   "severity": "error",
+   "status": "failed",
+   "title": "诊断检查自身执行失败"
+  }
+ ],
+ "groups": {
+  "backups": [
+   {
+    "files": {},
+    "findings": [
+     {
+      "affects_report_status": false,
+      "context": {
+       "backups": [],
+       "db_type": "postgresql"
+      },
+      "detail": "当前数据库类型为 postgresql，备份目录中没有正式备份文件。",
+      "fixable": false,
+      "fixed": false,
+      "id": "database.backup_recovery",
+      "recommendation": "可执行 `moviepilot database backup` 创建一次可校验备份。",
+      "severity": "info",
+      "status": "skipped",
+      "title": "未找到受管数据库备份"
+     }
+    ],
+    "name": "目录不存在"
+   },
+   {
+    "files": {
+     "backup/postgresql_20261220_010101.sql": "valid",
+     "backup/readme.txt": "valid"
+    },
+    "findings": [
+     {
+      "affects_report_status": false,
+      "context": {
+       "backups": [],
+       "db_type": "postgresql"
+      },
+      "detail": "当前数据库类型为 postgresql，备份目录中没有正式备份文件。",
+      "fixable": false,
+      "fixed": false,
+      "id": "database.backup_recovery",
+      "recommendation": "可执行 `moviepilot database backup` 创建一次可校验备份。",
+      "severity": "info",
+      "status": "skipped",
+      "title": "未找到受管数据库备份"
+     }
+    ],
+    "name": "无关文件"
+   },
+   {
+    "files": {
+     "backup/sqlite_20261220_010101.db": "valid",
+     "backup/sqlite_20261221_010101.db": "valid"
+    },
+    "findings": [
+     {
+      "affects_report_status": false,
+      "context": {
+       "backups": [],
+       "db_type": "postgresql",
+       "mismatched": [
+        "sqlite_20261221_010101.db",
+        "sqlite_20261220_010101.db"
+       ]
+      },
+      "detail": "当前数据库类型为 postgresql，仅找到其他类型备份：sqlite_20261221_010101.db, sqlite_20261220_010101.db。",
+      "fixable": false,
+      "fixed": false,
+      "id": "database.backup_recovery",
+      "recommendation": "其他类型备份无法还原到 PostgreSQL，请执行 `moviepilot database backup` 创建当前类型备份。",
+      "severity": "warn",
+      "status": "degraded",
+      "title": "没有匹配当前数据库类型的备份"
+     }
+    ],
+    "name": "只有旧类型"
+   },
+   {
+    "files": {
+     "backup/moviepilot_postgresql_20261220_010101.dump": "valid",
+     "backup/moviepilot_v3.0.0_postgresql_20261221_010101.dump": "broken",
+     "backup/postgresql_20261219_010101.dump": "valid",
+     "backup/sqlite_20261218_010101.db": "valid"
+    },
+    "findings": [
+     {
+      "affects_report_status": true,
+      "context": {
+       "backups": [
+        {
+         "db_type": "postgresql",
+         "detail": "pg_restore 退出码 1",
+         "method": "pg_restore --list",
+         "name": "moviepilot_v3.0.0_postgresql_20261221_010101.dump",
+         "size": 6,
+         "valid": false
+        },
+        {
+         "db_type": "postgresql",
+         "detail": null,
+         "method": "pg_restore --list",
+         "name": "moviepilot_postgresql_20261220_010101.dump",
+         "size": 5,
+         "valid": true
+        },
+        {
+         "db_type": "postgresql",
+         "detail": null,
+         "method": "pg_restore --list",
+         "name": "postgresql_20261219_010101.dump",
+         "size": 5,
+         "valid": true
+        }
+       ],
+       "db_type": "postgresql",
+       "mismatched": [
+        "sqlite_20261218_010101.db"
+       ],
+       "restore_command": "moviepilot database restore moviepilot_postgresql_20261220_010101.dump --confirm"
+      },
+      "detail": "已校验 3 个 postgresql 备份，其中 2 个可用。",
+      "fixable": false,
+      "fixed": false,
+      "id": "database.backup_recovery",
+      "recommendation": "需要恢复时先停止 MoviePilot，再执行 `moviepilot database restore moviepilot_postgresql_20261220_010101.dump --confirm`。",
+      "severity": "info",
+      "status": "ok",
+      "title": "存在可还原的数据库备份"
+     }
+    ],
+    "name": "可用与损坏"
+   },
+   {
+    "files": {
+     "backup/postgresql_20261220_010101.dump": "broken",
+     "backup/postgresql_20261221_010101.dump": "broken"
+    },
+    "findings": [
+     {
+      "affects_report_status": false,
+      "context": {
+       "backups": [
+        {
+         "db_type": "postgresql",
+         "detail": "pg_restore 退出码 1",
+         "method": "pg_restore --list",
+         "name": "postgresql_20261221_010101.dump",
+         "size": 6,
+         "valid": false
+        },
+        {
+         "db_type": "postgresql",
+         "detail": "pg_restore 退出码 1",
+         "method": "pg_restore --list",
+         "name": "postgresql_20261220_010101.dump",
+         "size": 6,
+         "valid": false
+        }
+       ],
+       "db_type": "postgresql",
+       "mismatched": []
+      },
+      "detail": "已检查 2 个 postgresql 备份，没有可直接还原的文件。校验结果：postgresql_20261221_010101.dump: pg_restore 退出码 1; postgresql_20261220_010101.dump: pg_restore 退出码 1",
+      "fixable": false,
+      "fixed": false,
+      "id": "database.backup_recovery",
+      "recommendation": "根据校验详情处理备份文件或 PostgreSQL client，再重新运行 doctor。",
+      "severity": "error",
+      "status": "failed",
+      "title": "数据库备份均未通过校验"
+     }
+    ],
+    "name": "全部损坏"
+   },
+   {
+    "files": {
+     "backup/postgresql_20261221_010101.dump": "unavailable"
+    },
+    "findings": [
+     {
+      "affects_report_status": false,
+      "context": {
+       "backups": [
+        {
+         "db_type": "postgresql",
+         "detail": "未找到 pg_restore，请安装 PostgreSQL client 并加入 PATH",
+         "method": "unavailable",
+         "name": "postgresql_20261221_010101.dump",
+         "size": null,
+         "valid": false
+        }
+       ],
+       "db_type": "postgresql",
+       "mismatched": []
+      },
+      "detail": "已检查 1 个 postgresql 备份，没有可直接还原的文件。校验结果：postgresql_20261221_010101.dump: 未找到 pg_restore，请安装 PostgreSQL client 并加入 PATH",
+      "fixable": false,
+      "fixed": false,
+      "id": "database.backup_recovery",
+      "recommendation": "根据校验详情处理备份文件或 PostgreSQL client，再重新运行 doctor。",
+      "severity": "error",
+      "status": "failed",
+      "title": "数据库备份均未通过校验"
+     }
+    ],
+    "name": "没有客户端"
+   },
+   {
+    "files": {
+     "backup/postgresql_20261220_010101.dump": "valid",
+     "backup/postgresql_20261221_010101.dump": "unavailable"
+    },
+    "findings": [
+     {
+      "affects_report_status": true,
+      "context": {
+       "backups": [
+        {
+         "db_type": "postgresql",
+         "detail": "未找到 pg_restore，请安装 PostgreSQL client 并加入 PATH",
+         "method": "unavailable",
+         "name": "postgresql_20261221_010101.dump",
+         "size": null,
+         "valid": false
+        },
+        {
+         "db_type": "postgresql",
+         "detail": null,
+         "method": "pg_restore --list",
+         "name": "postgresql_20261220_010101.dump",
+         "size": 5,
+         "valid": true
+        }
+       ],
+       "db_type": "postgresql",
+       "mismatched": [],
+       "restore_command": "moviepilot database restore postgresql_20261220_010101.dump --confirm"
+      },
+      "detail": "已校验 2 个 postgresql 备份，其中 1 个可用。",
+      "fixable": false,
+      "fixed": false,
+      "id": "database.backup_recovery",
+      "recommendation": "需要恢复时先停止 MoviePilot，再执行 `moviepilot database restore postgresql_20261220_010101.dump --confirm`。",
+      "severity": "info",
+      "status": "ok",
+      "title": "存在可还原的数据库备份"
+     }
+    ],
+    "name": "最新的无法校验"
+   }
+  ],
+  "config": [
+   {
+    "findings": [
+     {
+      "affects_report_status": true,
+      "detail": "API_TOKEN 长度满足本地工具和后端鉴权要求，报告不会输出 token 原文。",
+      "fixable": false,
+      "fixed": false,
+      "id": "config.api_token",
+      "recommendation": "无需处理。",
+      "severity": "info",
+      "status": "ok",
+      "title": "API_TOKEN 已配置"
+     },
+     {
+      "affects_report_status": true,
+      "detail": "后端端口 PORT=3001；前端端口 NGINX_PORT=3000。",
+      "fixable": false,
+      "fixed": false,
+      "id": "config.ports",
+      "recommendation": "无需处理。",
+      "severity": "info",
+      "status": "ok",
+      "title": "前后端端口配置不同"
+     }
+    ],
+    "name": "默认端口",
+    "settings": {}
+   },
+   {
+    "findings": [
+     {
+      "affects_report_status": true,
+      "detail": "API_TOKEN 长度满足本地工具和后端鉴权要求，报告不会输出 token 原文。",
+      "fixable": false,
+      "fixed": false,
+      "id": "config.api_token",
+      "recommendation": "无需处理。",
+      "severity": "info",
+      "status": "ok",
+      "title": "API_TOKEN 已配置"
+     },
+     {
+      "affects_report_status": true,
+      "detail": "PORT 与 NGINX_PORT 都设置为 3000。",
+      "fixable": false,
+      "fixed": false,
+      "id": "config.port_same",
+      "recommendation": "将 PORT 或 NGINX_PORT 调整为不同端口后重启服务。",
+      "severity": "error",
+      "status": "failed",
+      "title": "前后端端口冲突"
+     }
+    ],
+    "name": "端口冲突",
+    "settings": {
+     "NGINX_PORT": 3000,
+     "PORT": 3000
+    }
+   },
+   {
+    "findings": [
+     {
+      "affects_report_status": true,
+      "detail": "API_TOKEN 未设置或长度小于 16 个字符，后端鉴权和本地工具调用可能不可用。",
+      "fixable": true,
+      "fixed": false,
+      "id": "config.api_token_invalid",
+      "recommendation": "执行 `moviepilot doctor --fix` 自动生成安全 token，或使用 `moviepilot config set API_TOKEN <token>` 手动设置。",
+      "severity": "error",
+      "status": "failed",
+      "title": "API_TOKEN 不可用"
+     },
+     {
+      "affects_report_status": true,
+      "detail": "后端端口 PORT=3001；前端端口 NGINX_PORT=3000。",
+      "fixable": false,
+      "fixed": false,
+      "id": "config.ports",
+      "recommendation": "无需处理。",
+      "severity": "info",
+      "status": "ok",
+      "title": "前后端端口配置不同"
+     }
+    ],
+    "name": "令牌为空",
+    "settings": {
+     "API_TOKEN": ""
+    }
+   },
+   {
+    "findings": [
+     {
+      "affects_report_status": true,
+      "detail": "API_TOKEN 未设置或长度小于 16 个字符，后端鉴权和本地工具调用可能不可用。",
+      "fixable": true,
+      "fixed": false,
+      "id": "config.api_token_invalid",
+      "recommendation": "执行 `moviepilot doctor --fix` 自动生成安全 token，或使用 `moviepilot config set API_TOKEN <token>` 手动设置。",
+      "severity": "error",
+      "status": "failed",
+      "title": "API_TOKEN 不可用"
+     },
+     {
+      "affects_report_status": true,
+      "detail": "后端端口 PORT=3001；前端端口 NGINX_PORT=3000。",
+      "fixable": false,
+      "fixed": false,
+      "id": "config.ports",
+      "recommendation": "无需处理。",
+      "severity": "info",
+      "status": "ok",
+      "title": "前后端端口配置不同"
+     }
+    ],
+    "name": "令牌只有空白",
+    "settings": {
+     "API_TOKEN": "   "
+    }
+   },
+   {
+    "findings": [
+     {
+      "affects_report_status": true,
+      "detail": "API_TOKEN 未设置或长度小于 16 个字符，后端鉴权和本地工具调用可能不可用。",
+      "fixable": true,
+      "fixed": false,
+      "id": "config.api_token_invalid",
+      "recommendation": "执行 `moviepilot doctor --fix` 自动生成安全 token，或使用 `moviepilot config set API_TOKEN <token>` 手动设置。",
+      "severity": "error",
+      "status": "failed",
+      "title": "API_TOKEN 不可用"
+     },
+     {
+      "affects_report_status": true,
+      "detail": "后端端口 PORT=3001；前端端口 NGINX_PORT=3000。",
+      "fixable": false,
+      "fixed": false,
+      "id": "config.ports",
+      "recommendation": "无需处理。",
+      "severity": "info",
+      "status": "ok",
+      "title": "前后端端口配置不同"
+     }
+    ],
+    "name": "令牌过短",
+    "settings": {
+     "API_TOKEN": "aaaaaaaaaaaaaaa"
+    }
+   },
+   {
+    "findings": [
+     {
+      "affects_report_status": true,
+      "detail": "API_TOKEN 长度满足本地工具和后端鉴权要求，报告不会输出 token 原文。",
+      "fixable": false,
+      "fixed": false,
+      "id": "config.api_token",
+      "recommendation": "无需处理。",
+      "severity": "info",
+      "status": "ok",
+      "title": "API_TOKEN 已配置"
+     },
+     {
+      "affects_report_status": true,
+      "detail": "后端端口 PORT=3001；前端端口 NGINX_PORT=3000。",
+      "fixable": false,
+      "fixed": false,
+      "id": "config.ports",
+      "recommendation": "无需处理。",
+      "severity": "info",
+      "status": "ok",
+      "title": "前后端端口配置不同"
+     }
+    ],
+    "name": "令牌恰好够长",
+    "settings": {
+     "API_TOKEN": "aaaaaaaaaaaaaaaa"
+    }
+   },
+   {
+    "findings": [
+     {
+      "affects_report_status": true,
+      "detail": "API_TOKEN 未设置或长度小于 16 个字符，后端鉴权和本地工具调用可能不可用。 配置项 'API_TOKEN' 的值无效，已替换为安全值",
+      "fixable": true,
+      "fixed": true,
+      "id": "config.api_token_invalid",
+      "recommendation": "执行 `moviepilot doctor --fix` 自动生成安全 token，或使用 `moviepilot config set API_TOKEN <token>` 手动设置。",
+      "severity": "info",
+      "status": "fixed",
+      "title": "API_TOKEN 不可用"
+     },
+     {
+      "affects_report_status": true,
+      "detail": "后端端口 PORT=3001；前端端口 NGINX_PORT=3000。",
+      "fixable": false,
+      "fixed": false,
+      "id": "config.ports",
+      "recommendation": "无需处理。",
+      "severity": "info",
+      "status": "ok",
+      "title": "前后端端口配置不同"
+     }
+    ],
+    "fix": true,
+    "generated": false,
+    "name": "令牌为空并修复",
+    "settings": {
+     "API_TOKEN": ""
+    },
+    "written": false
+   },
+   {
+    "findings": [
+     {
+      "affects_report_status": true,
+      "detail": "API_TOKEN 未设置或长度小于 16 个字符，后端鉴权和本地工具调用可能不可用。 配置项 'API_TOKEN' 的值无效，已替换为安全值",
+      "fixable": true,
+      "fixed": true,
+      "id": "config.api_token_invalid",
+      "recommendation": "执行 `moviepilot doctor --fix` 自动生成安全 token，或使用 `moviepilot config set API_TOKEN <token>` 手动设置。",
+      "severity": "info",
+      "status": "fixed",
+      "title": "API_TOKEN 不可用"
+     },
+     {
+      "affects_report_status": true,
+      "detail": "后端端口 PORT=3001；前端端口 NGINX_PORT=3000。",
+      "fixable": false,
+      "fixed": false,
+      "id": "config.ports",
+      "recommendation": "无需处理。",
+      "severity": "info",
+      "status": "ok",
+      "title": "前后端端口配置不同"
+     }
+    ],
+    "fix": true,
+    "generated": true,
+    "name": "令牌过短并修复",
+    "settings": {
+     "API_TOKEN": "short"
+    },
+    "written": true
+   },
+   {
+    "env": {
+     "API_TOKEN": ""
+    },
+    "findings": [
+     {
+      "affects_report_status": true,
+      "detail": "API_TOKEN 未设置或长度小于 16 个字符，后端鉴权和本地工具调用可能不可用。",
+      "fixable": false,
+      "fixed": false,
+      "id": "config.api_token_invalid",
+      "recommendation": "执行 `moviepilot doctor --fix` 自动生成安全 token，或使用 `moviepilot config set API_TOKEN <token>` 手动设置。",
+      "severity": "error",
+      "status": "failed",
+      "title": "API_TOKEN 不可用"
+     },
+     {
+      "affects_report_status": true,
+      "detail": "后端端口 PORT=3001；前端端口 NGINX_PORT=3000。",
+      "fixable": false,
+      "fixed": false,
+      "id": "config.ports",
+      "recommendation": "无需处理。",
+      "severity": "info",
+      "status": "ok",
+      "title": "前后端端口配置不同"
+     }
+    ],
+    "fix": true,
+    "generated": false,
+    "name": "令牌由环境变量提供",
+    "settings": {
+     "API_TOKEN": ""
+    },
+    "written": false
+   },
+   {
+    "findings": [
+     {
+      "affects_report_status": true,
+      "detail": "API_TOKEN 长度满足本地工具和后端鉴权要求，报告不会输出 token 原文。",
+      "fixable": false,
+      "fixed": false,
+      "id": "config.api_token",
+      "recommendation": "无需处理。",
+      "severity": "info",
+      "status": "ok",
+      "title": "API_TOKEN 已配置"
+     },
+     {
+      "affects_report_status": true,
+      "detail": "后端端口 PORT=3001；前端端口 NGINX_PORT=3000。",
+      "fixable": false,
+      "fixed": false,
+      "id": "config.ports",
+      "recommendation": "无需处理。",
+      "severity": "info",
+      "status": "ok",
+      "title": "前后端端口配置不同"
+     }
+    ],
+    "name": "代理 'http://127.0.0.1:7890'",
+    "settings": {
+     "PROXY_HOST": "http://127.0.0.1:7890"
+    }
+   },
+   {
+    "findings": [
+     {
+      "affects_report_status": true,
+      "detail": "API_TOKEN 长度满足本地工具和后端鉴权要求，报告不会输出 token 原文。",
+      "fixable": false,
+      "fixed": false,
+      "id": "config.api_token",
+      "recommendation": "无需处理。",
+      "severity": "info",
+      "status": "ok",
+      "title": "API_TOKEN 已配置"
+     },
+     {
+      "affects_report_status": true,
+      "detail": "后端端口 PORT=3001；前端端口 NGINX_PORT=3000。",
+      "fixable": false,
+      "fixed": false,
+      "id": "config.ports",
+      "recommendation": "无需处理。",
+      "severity": "info",
+      "status": "ok",
+      "title": "前后端端口配置不同"
+     }
+    ],
+    "name": "代理 'HTTPS://proxy.example.test'",
+    "settings": {
+     "PROXY_HOST": "HTTPS://proxy.example.test"
+    }
+   },
+   {
+    "findings": [
+     {
+      "affects_report_status": true,
+      "detail": "API_TOKEN 长度满足本地工具和后端鉴权要求，报告不会输出 token 原文。",
+      "fixable": false,
+      "fixed": false,
+      "id": "config.api_token",
+      "recommendation": "无需处理。",
+      "severity": "info",
+      "status": "ok",
+      "title": "API_TOKEN 已配置"
+     },
+     {
+      "affects_report_status": true,
+      "detail": "后端端口 PORT=3001；前端端口 NGINX_PORT=3000。",
+      "fixable": false,
+      "fixed": false,
+      "id": "config.ports",
+      "recommendation": "无需处理。",
+      "severity": "info",
+      "status": "ok",
+      "title": "前后端端口配置不同"
+     }
+    ],
+    "name": "代理 'socks5://a:1'",
+    "settings": {
+     "PROXY_HOST": "socks5://a:1"
+    }
+   },
+   {
+    "findings": [
+     {
+      "affects_report_status": true,
+      "detail": "API_TOKEN 长度满足本地工具和后端鉴权要求，报告不会输出 token 原文。",
+      "fixable": false,
+      "fixed": false,
+      "id": "config.api_token",
+      "recommendation": "无需处理。",
+      "severity": "info",
+      "status": "ok",
+      "title": "API_TOKEN 已配置"
+     },
+     {
+      "affects_report_status": true,
+      "detail": "后端端口 PORT=3001；前端端口 NGINX_PORT=3000。",
+      "fixable": false,
+      "fixed": false,
+      "id": "config.ports",
+      "recommendation": "无需处理。",
+      "severity": "info",
+      "status": "ok",
+      "title": "前后端端口配置不同"
+     }
+    ],
+    "name": "代理 'Socks5h://a:1'",
+    "settings": {
+     "PROXY_HOST": "Socks5h://a:1"
+    }
+   },
+   {
+    "findings": [
+     {
+      "affects_report_status": true,
+      "detail": "API_TOKEN 长度满足本地工具和后端鉴权要求，报告不会输出 token 原文。",
+      "fixable": false,
+      "fixed": false,
+      "id": "config.api_token",
+      "recommendation": "无需处理。",
+      "severity": "info",
+      "status": "ok",
+      "title": "API_TOKEN 已配置"
+     },
+     {
+      "affects_report_status": true,
+      "detail": "后端端口 PORT=3001；前端端口 NGINX_PORT=3000。",
+      "fixable": false,
+      "fixed": false,
+      "id": "config.ports",
+      "recommendation": "无需处理。",
+      "severity": "info",
+      "status": "ok",
+      "title": "前后端端口配置不同"
+     },
+     {
+      "affects_report_status": true,
+      "detail": "PROXY_HOST=socks4://a:1 未包含 http:// 或 https:// 或 socks5:// 或 socks5h:// 前缀。",
+      "fixable": false,
+      "fixed": false,
+      "id": "config.proxy_format",
+      "recommendation": "如果外部访问异常，请把 PROXY_HOST 调整为完整 URL。",
+      "severity": "warn",
+      "status": "degraded",
+      "title": "代理地址格式可能不完整"
+     }
+    ],
+    "name": "代理 'socks4://a:1'",
+    "settings": {
+     "PROXY_HOST": "socks4://a:1"
+    }
+   },
+   {
+    "findings": [
+     {
+      "affects_report_status": true,
+      "detail": "API_TOKEN 长度满足本地工具和后端鉴权要求，报告不会输出 token 原文。",
+      "fixable": false,
+      "fixed": false,
+      "id": "config.api_token",
+      "recommendation": "无需处理。",
+      "severity": "info",
+      "status": "ok",
+      "title": "API_TOKEN 已配置"
+     },
+     {
+      "affects_report_status": true,
+      "detail": "后端端口 PORT=3001；前端端口 NGINX_PORT=3000。",
+      "fixable": false,
+      "fixed": false,
+      "id": "config.ports",
+      "recommendation": "无需处理。",
+      "severity": "info",
+      "status": "ok",
+      "title": "前后端端口配置不同"
+     },
+     {
+      "affects_report_status": true,
+      "detail": "PROXY_HOST=proxy.example.test:7890 未包含 http:// 或 https:// 或 socks5:// 或 socks5h:// 前缀。",
+      "fixable": false,
+      "fixed": false,
+      "id": "config.proxy_format",
+      "recommendation": "如果外部访问异常，请把 PROXY_HOST 调整为完整 URL。",
+      "severity": "warn",
+      "status": "degraded",
+      "title": "代理地址格式可能不完整"
+     }
+    ],
+    "name": "代理 'proxy.example.test:7890'",
+    "settings": {
+     "PROXY_HOST": "proxy.example.test:7890"
+    }
+   },
+   {
+    "findings": [
+     {
+      "affects_report_status": true,
+      "detail": "API_TOKEN 长度满足本地工具和后端鉴权要求，报告不会输出 token 原文。",
+      "fixable": false,
+      "fixed": false,
+      "id": "config.api_token",
+      "recommendation": "无需处理。",
+      "severity": "info",
+      "status": "ok",
+      "title": "API_TOKEN 已配置"
+     },
+     {
+      "affects_report_status": true,
+      "detail": "后端端口 PORT=3001；前端端口 NGINX_PORT=3000。",
+      "fixable": false,
+      "fixed": false,
+      "id": "config.ports",
+      "recommendation": "无需处理。",
+      "severity": "info",
+      "status": "ok",
+      "title": "前后端端口配置不同"
+     }
+    ],
+    "name": "代理 '  '",
+    "settings": {
+     "PROXY_HOST": "  "
+    }
+   },
+   {
+    "findings": [
+     {
+      "affects_report_status": true,
+      "detail": "API_TOKEN 长度满足本地工具和后端鉴权要求，报告不会输出 token 原文。",
+      "fixable": false,
+      "fixed": false,
+      "id": "config.api_token",
+      "recommendation": "无需处理。",
+      "severity": "info",
+      "status": "ok",
+      "title": "API_TOKEN 已配置"
+     },
+     {
+      "affects_report_status": true,
+      "detail": "后端端口 PORT=3001；前端端口 NGINX_PORT=3000。",
+      "fixable": false,
+      "fixed": false,
+      "id": "config.ports",
+      "recommendation": "无需处理。",
+      "severity": "info",
+      "status": "ok",
+      "title": "前后端端口配置不同"
+     },
+     {
+      "affects_report_status": true,
+      "detail": "PROXY_HOST=proxy.example.test 未包含 http:// 或 https:// 或 socks5:// 或 socks5h:// 前缀。",
+      "fixable": false,
+      "fixed": false,
+      "id": "config.proxy_format",
+      "recommendation": "如果外部访问异常，请把 PROXY_HOST 调整为完整 URL。",
+      "severity": "warn",
+      "status": "degraded",
+      "title": "代理地址格式可能不完整"
+     }
+    ],
+    "name": "代理 ' proxy.example.test '",
+    "settings": {
+     "PROXY_HOST": " proxy.example.test "
+    }
+   },
+   {
+    "findings": [
+     {
+      "affects_report_status": true,
+      "detail": "API_TOKEN 长度满足本地工具和后端鉴权要求，报告不会输出 token 原文。",
+      "fixable": false,
+      "fixed": false,
+      "id": "config.api_token",
+      "recommendation": "无需处理。",
+      "severity": "info",
+      "status": "ok",
+      "title": "API_TOKEN 已配置"
+     },
+     {
+      "affects_report_status": true,
+      "detail": "后端端口 PORT=3001；前端端口 NGINX_PORT=3000。",
+      "fixable": false,
+      "fixed": false,
+      "id": "config.ports",
+      "recommendation": "无需处理。",
+      "severity": "info",
+      "status": "ok",
+      "title": "前后端端口配置不同"
+     },
+     {
+      "affects_report_status": true,
+      "detail": "PROXY_HOST=http:/a 未包含 http:// 或 https:// 或 socks5:// 或 socks5h:// 前缀。",
+      "fixable": false,
+      "fixed": false,
+      "id": "config.proxy_format",
+      "recommendation": "如果外部访问异常，请把 PROXY_HOST 调整为完整 URL。",
+      "severity": "warn",
+      "status": "degraded",
+      "title": "代理地址格式可能不完整"
+     }
+    ],
+    "name": "代理 'http:/a'",
+    "settings": {
+     "PROXY_HOST": "http:/a"
+    }
+   }
+  ],
+  "database": [
+   {
+    "findings": [
+     {
+      "affects_report_status": true,
+      "detail": "默认离线模式不主动连接 PostgreSQL；可使用 `moviepilot doctor --deep` 做 TCP 连通性探测。",
+      "fixable": false,
+      "fixed": false,
+      "id": "database.postgresql_config",
+      "recommendation": "如启动日志提示数据库连接失败，请检查 PostgreSQL 服务、网络和账号权限。",
+      "severity": "info",
+      "status": "skipped",
+      "title": "PostgreSQL 配置已具备基本字段"
+     }
+    ],
+    "name": "离线",
+    "settings": {}
+   },
+   {
+    "findings": [
+     {
+      "affects_report_status": true,
+      "context": {
+       "missing": [
+        "DB_POSTGRESQL_HOST",
+        "DB_POSTGRESQL_USERNAME"
+       ]
+      },
+      "detail": "缺少配置：DB_POSTGRESQL_HOST, DB_POSTGRESQL_USERNAME。",
+      "fixable": false,
+      "fixed": false,
+      "id": "database.postgresql_config_incomplete",
+      "recommendation": "补齐 PostgreSQL 主机、库名和用户名后重启。",
+      "severity": "error",
+      "status": "failed",
+      "title": "PostgreSQL 配置不完整"
+     }
+    ],
+    "name": "缺少配置",
+    "settings": {
+     "DB_POSTGRESQL_HOST": " ",
+     "DB_POSTGRESQL_USERNAME": ""
+    }
+   },
+   {
+    "deep": true,
+    "findings": [
+     {
+      "affects_report_status": true,
+      "context": {
+       "missing": [
+        "DB_POSTGRESQL_DATABASE"
+       ]
+      },
+      "detail": "缺少配置：DB_POSTGRESQL_DATABASE。",
+      "fixable": false,
+      "fixed": false,
+      "id": "database.postgresql_config_incomplete",
+      "recommendation": "补齐 PostgreSQL 主机、库名和用户名后重启。",
+      "severity": "error",
+      "status": "failed",
+      "title": "PostgreSQL 配置不完整"
+     }
+    ],
+    "name": "缺少库名",
+    "settings": {
+     "DB_POSTGRESQL_DATABASE": ""
+    }
+   },
+   {
+    "deep": true,
+    "findings": [
+     {
+      "affects_report_status": true,
+      "detail": "当前使用 Unix Socket 或未配置 TCP 端口，doctor 不直接打开数据库连接。",
+      "fixable": false,
+      "fixed": false,
+      "id": "database.postgresql_deep_skipped",
+      "recommendation": "如需验证账号权限，请使用 PostgreSQL 客户端在宿主环境单独测试。",
+      "severity": "info",
+      "status": "skipped",
+      "title": "PostgreSQL 深度探测已跳过"
+     }
+    ],
+    "name": "套接字",
+    "settings": {
+     "DB_POSTGRESQL_HOST": "/run/postgresql"
+    }
+   },
+   {
+    "deep": true,
+    "findings": [
+     {
+      "affects_report_status": true,
+      "detail": "127.0.0.1:{port}",
+      "fixable": false,
+      "fixed": false,
+      "id": "database.postgresql_tcp",
+      "recommendation": "不可连接时请检查数据库服务、容器网络、端口映射和防火墙。",
+      "severity": "info",
+      "status": "ok",
+      "title": "PostgreSQL TCP 端口可连接"
+     }
+    ],
+    "listen": true,
+    "name": "端口可连接",
+    "settings": {
+     "DB_POSTGRESQL_HOST": "127.0.0.1"
+    }
+   },
+   {
+    "deep": true,
+    "findings": [
+     {
+      "affects_report_status": true,
+      "detail": "localhost:{port}",
+      "fixable": false,
+      "fixed": false,
+      "id": "database.postgresql_tcp",
+      "recommendation": "不可连接时请检查数据库服务、容器网络、端口映射和防火墙。",
+      "severity": "info",
+      "status": "ok",
+      "title": "PostgreSQL TCP 端口可连接"
+     }
+    ],
+    "listen": true,
+    "name": "监听地址换成回环",
+    "settings": {
+     "DB_POSTGRESQL_HOST": "localhost"
+    }
+   },
+   {
+    "deep": true,
+    "findings": [
+     {
+      "affects_report_status": true,
+      "detail": "127.0.0.1:{port} [Errno 111] Connection refused",
+      "fixable": false,
+      "fixed": false,
+      "id": "database.postgresql_tcp",
+      "recommendation": "不可连接时请检查数据库服务、容器网络、端口映射和防火墙。",
+      "severity": "error",
+      "status": "failed",
+      "title": "PostgreSQL TCP 端口不可连接"
+     }
+    ],
+    "listen": false,
+    "name": "端口不可连接",
+    "settings": {
+     "DB_POSTGRESQL_HOST": "127.0.0.1"
+    }
+   }
+  ],
+  "docker": [
+   {
+    "docker": true,
+    "files": {},
+    "findings": [
+     {
+      "affects_report_status": true,
+      "detail": "/config 不存在；{root}/opt/venv/bin/python3 不存在；/usr/local/bin/moviepilot 不存在",
+      "fixable": false,
+      "fixed": false,
+      "id": "docker.runtime_incomplete",
+      "recommendation": "重新构建镜像，或使用 `python -m app.cli doctor` 作为临时入口。",
+      "severity": "error",
+      "status": "failed",
+      "title": "Docker 诊断入口不完整"
+     }
+    ],
+    "name": "容器缺少入口"
+   },
+   {
+    "docker": true,
+    "files": {
+     "config/x": ""
+    },
+    "findings": [
+     {
+      "affects_report_status": true,
+      "detail": "{root}/opt/venv/bin/python3 不存在；/usr/local/bin/moviepilot 不存在",
+      "fixable": false,
+      "fixed": false,
+      "id": "docker.runtime_incomplete",
+      "recommendation": "重新构建镜像，或使用 `python -m app.cli doctor` 作为临时入口。",
+      "severity": "error",
+      "status": "failed",
+      "title": "Docker 诊断入口不完整"
+     }
+    ],
+    "name": "容器缺少命令"
+   }
+  ],
+  "frontend": [
+   {
+    "files": {},
+    "findings": [
+     {
+      "affects_report_status": true,
+      "context": {
+       "frontend_dir": "/public",
+       "missing": [
+        "/public/version.txt",
+        "/public/index.html"
+       ]
+      },
+      "detail": "缺少文件：/public/version.txt, /public/index.html。",
+      "fixable": false,
+      "fixed": false,
+      "id": "frontend.assets_missing",
+      "recommendation": "本地环境需把前端发布包放回 public 目录；Docker 环境建议重新拉取或重建镜像。",
+      "severity": "error",
+      "status": "failed",
+      "title": "前端资源缺失"
+     }
+    ],
+    "name": "目录不存在"
+   },
+   {
+    "files": {
+     "app/public/service.js": "",
+     "app/public/version.txt": "v3.0.0\n"
+    },
+    "findings": [
+     {
+      "affects_report_status": true,
+      "context": {
+       "frontend_dir": "{root}/app/public",
+       "version": "v3.0.0"
+      },
+      "detail": "前端目录：{root}/app/public；版本：v3.0.0。",
+      "fixable": false,
+      "fixed": false,
+      "id": "frontend.assets",
+      "recommendation": "无需处理。",
+      "severity": "info",
+      "status": "ok",
+      "title": "前端资源存在"
+     }
+    ],
+    "name": "容器目录"
+   },
+   {
+    "files": {
+     "app/public/index.html": "",
+     "app/public/version.txt": " v3.0.0 "
+    },
+    "findings": [
+     {
+      "affects_report_status": true,
+      "context": {
+       "frontend_dir": "{root}/app/public",
+       "version": "v3.0.0"
+      },
+      "detail": "前端目录：{root}/app/public；版本：v3.0.0。",
+      "fixable": false,
+      "fixed": false,
+      "id": "frontend.assets",
+      "recommendation": "无需处理。",
+      "severity": "info",
+      "status": "ok",
+      "title": "前端资源存在"
+     }
+    ],
+    "name": "静态页面"
+   },
+   {
+    "files": {
+     "app/public/index.html": ""
+    },
+    "findings": [
+     {
+      "affects_report_status": true,
+      "context": {
+       "frontend_dir": "{root}/app/public",
+       "missing": [
+        "{root}/app/public/version.txt"
+       ]
+      },
+      "detail": "缺少文件：{root}/app/public/version.txt。",
+      "fixable": false,
+      "fixed": false,
+      "id": "frontend.assets_missing",
+      "recommendation": "本地环境需把前端发布包放回 public 目录；Docker 环境建议重新拉取或重建镜像。",
+      "severity": "error",
+      "status": "failed",
+      "title": "前端资源缺失"
+     }
+    ],
+    "name": "缺少版本"
+   },
+   {
+    "files": {
+     "app/public/version.txt": "v1"
+    },
+    "findings": [
+     {
+      "affects_report_status": true,
+      "context": {
+       "frontend_dir": "{root}/app/public",
+       "missing": [
+        "{root}/app/public/index.html"
+       ]
+      },
+      "detail": "缺少文件：{root}/app/public/index.html。",
+      "fixable": false,
+      "fixed": false,
+      "id": "frontend.assets_missing",
+      "recommendation": "本地环境需把前端发布包放回 public 目录；Docker 环境建议重新拉取或重建镜像。",
+      "severity": "error",
+      "status": "failed",
+      "title": "前端资源缺失"
+     }
+    ],
+    "name": "缺少入口"
+   },
+   {
+    "files": {
+     "app/public/index.html": "",
+     "app/public/version.txt": ""
+    },
+    "findings": [
+     {
+      "affects_report_status": true,
+      "context": {
+       "frontend_dir": "{root}/app/public",
+       "version": ""
+      },
+      "detail": "前端目录：{root}/app/public；版本：unknown。",
+      "fixable": false,
+      "fixed": false,
+      "id": "frontend.assets",
+      "recommendation": "无需处理。",
+      "severity": "info",
+      "status": "ok",
+      "title": "前端资源存在"
+     }
+    ],
+    "name": "版本为空"
+   },
+   {
+    "files": {
+     "app/web/index.html": "",
+     "app/web/version.txt": "v2"
+    },
+    "findings": [
+     {
+      "affects_report_status": true,
+      "context": {
+       "frontend_dir": "{root}/app/web",
+       "version": "v2"
+      },
+      "detail": "前端目录：{root}/app/web；版本：v2。",
+      "fixable": false,
+      "fixed": false,
+      "id": "frontend.assets",
+      "recommendation": "无需处理。",
+      "severity": "info",
+      "status": "ok",
+      "title": "前端资源存在"
+     }
+    ],
+    "name": "相对目录",
+    "settings": {
+     "FRONTEND_PATH": "web"
+    }
+   },
+   {
+    "files": {
+     "other/index.html": "",
+     "other/version.txt": "v2"
+    },
+    "findings": [
+     {
+      "affects_report_status": true,
+      "context": {
+       "frontend_dir": "{root}/other",
+       "version": "v2"
+      },
+      "detail": "前端目录：{root}/other；版本：v2。",
+      "fixable": false,
+      "fixed": false,
+      "id": "frontend.assets",
+      "recommendation": "无需处理。",
+      "severity": "info",
+      "status": "ok",
+      "title": "前端资源存在"
+     }
+    ],
+    "name": "绝对目录",
+    "settings": {
+     "FRONTEND_PATH": "{root}/other"
+    }
+   },
+   {
+    "files": {
+     "app/public/x": "",
+     "other/index.html": "",
+     "other/version.txt": "v2"
+    },
+    "findings": [
+     {
+      "affects_report_status": true,
+      "context": {
+       "frontend_dir": "{root}/app/public",
+       "missing": [
+        "{root}/app/public/version.txt",
+        "{root}/app/public/index.html"
+       ]
+      },
+      "detail": "缺少文件：{root}/app/public/version.txt, {root}/app/public/index.html。",
+      "fixable": false,
+      "fixed": false,
+      "id": "frontend.assets_missing",
+      "recommendation": "本地环境需把前端发布包放回 public 目录；Docker 环境建议重新拉取或重建镜像。",
+      "severity": "error",
+      "status": "failed",
+      "title": "前端资源缺失"
+     }
+    ],
+    "name": "固定目录优先",
+    "settings": {
+     "FRONTEND_PATH": "{root}/other"
+    }
+   }
+  ],
+  "logs": [
+   {
+    "files": {},
+    "findings": [
+     {
+      "affects_report_status": true,
+      "detail": "{root}/logs 下没有可读取的 MoviePilot 日志。",
+      "fixable": false,
+      "fixed": false,
+      "id": "logs.none",
+      "recommendation": "如果服务尚未启动过可忽略；否则请确认 CONFIG_DIR 和日志目录权限。",
+      "severity": "warn",
+      "status": "degraded",
+      "title": "未找到运行日志"
+     }
+    ],
+    "name": "没有日志"
+   },
+   {
+    "files": {
+     "logs/moviepilot.log": ""
+    },
+    "findings": [
+     {
+      "affects_report_status": true,
+      "detail": "已扫描 {root}/logs 下最近 24 小时的主日志、启动日志和插件日志；插件扩展告警不参与核心健康状态。",
+      "fixable": false,
+      "fixed": false,
+      "id": "logs.recent",
+      "recommendation": "如果问题仍存在，请结合具体操作时间扩大日志范围排查。",
+      "severity": "info",
+      "status": "ok",
+      "title": "最近日志未发现明显错误关键词"
+     }
+    ],
+    "name": "空日志"
+   },
+   {
+    "files": {
+     "logs/moviepilot.log": "【INFO】2026-12-22 07:00:00,123 a.py - 正常\n",
+     "logs/plugins/demo.log": "【INFO】2026-12-22 07:00:00,123 demo - 正常\n"
+    },
+    "findings": [
+     {
+      "affects_report_status": true,
+      "detail": "已扫描 {root}/logs 下最近 24 小时的主日志、启动日志和插件日志；插件扩展告警不参与核心健康状态。",
+      "fixable": false,
+      "fixed": false,
+      "id": "logs.recent",
+      "recommendation": "如果问题仍存在，请结合具体操作时间扩大日志范围排查。",
+      "severity": "info",
+      "status": "ok",
+      "title": "最近日志未发现明显错误关键词"
+     }
+    ],
+    "name": "没有错误"
+   },
+   {
+    "files": {
+     "logs/moviepilot.log": "【ERROR】2026-12-22 07:00:00,123 db.py - 数据库更新失败\n【ERROR】2026-12-22 07:00:00,123 a.py - boom Exception: x\n【INFO】2026-12-22 07:00:00,123 a.py - 正常\n"
+    },
+    "findings": [
+     {
+      "affects_report_status": true,
+      "context": {
+       "component": "core",
+       "log_file": "{root}/logs/moviepilot.log",
+       "log_files": [
+        "{root}/logs/moviepilot.log"
+       ],
+       "lookback_hours": 24,
+       "matches": 2,
+       "unique_matches": 2
+      },
+      "detail": "[moviepilot.log] 【ERROR】2026-12-22 07:00:00,123 db.py - 数据库更新失败\n[moviepilot.log] 【ERROR】2026-12-22 07:00:00,123 a.py - boom Exception: x",
+      "fixable": false,
+      "fixed": false,
+      "id": "logs.moviepilot.recent_errors",
+      "recommendation": "结合前后的启动日志定位异常；必要时执行 `moviepilot doctor --json` 交给 Agent 或 Issue 流程。",
+      "severity": "warn",
+      "status": "degraded",
+      "title": "最近日志存在错误线索"
+     }
+    ],
+    "name": "核心错误"
+   },
+   {
+    "files": {
+     "logs/moviepilot.log": "【INFO】2026-12-22 07:00:00,123 a.py - traceback\n【INFO】2026-12-22 07:00:00,123 a.py - Traceback (most recent call last):\n【INFO】2026-12-22 07:00:00,123 a.py - an error\n【INFO】2026-12-22 07:00:00,123 a.py - errors\n【INFO】2026-12-22 07:00:00,123 a.py - error_code\n【INFO】2026-12-22 07:00:00,123 a.py - CRITICAL!\n【INFO】2026-12-22 07:00:00,123 a.py - myException\n【INFO】2026-12-22 07:00:00,123 a.py - exception:\n【INFO】2026-12-22 07:00:00,123 a.py - 加载插件 x 出错\n【INFO】2026-12-22 07:00:00,123 a.py - 加载插件出错\n【INFO】2026-12-22 07:00:00,123 a.py - 错误\n【INFO】2026-12-22 07:00:00,123 a.py - 数据库更新失败\n"
+    },
+    "findings": [
+     {
+      "affects_report_status": true,
+      "context": {
+       "component": "core",
+       "log_file": "{root}/logs/moviepilot.log",
+       "log_files": [
+        "{root}/logs/moviepilot.log"
+       ],
+       "lookback_hours": 24,
+       "matches": 6,
+       "unique_matches": 6
+      },
+      "detail": "[moviepilot.log] 【INFO】2026-12-22 07:00:00,123 a.py - traceback\n[moviepilot.log] 【INFO】2026-12-22 07:00:00,123 a.py - Traceback (most recent call last):\n[moviepilot.log] 【INFO】2026-12-22 07:00:00,123 a.py - an error\n[moviepilot.log] 【INFO】2026-12-22 07:00:00,123 a.py - CRITICAL!\n[moviepilot.log] 【INFO】2026-12-22 07:00:00,123 a.py - exception:\n[moviepilot.log] 【INFO】2026-12-22 07:00:00,123 a.py - 数据库更新失败",
+      "fixable": false,
+      "fixed": false,
+      "id": "logs.moviepilot.recent_errors",
+      "recommendation": "结合前后的启动日志定位异常；必要时执行 `moviepilot doctor --json` 交给 Agent 或 Issue 流程。",
+      "severity": "warn",
+      "status": "degraded",
+      "title": "最近日志存在错误线索"
+     },
+     {
+      "affects_report_status": false,
+      "context": {
+       "component": "plugin",
+       "log_file": "{root}/logs/moviepilot.log",
+       "log_files": [
+        "{root}/logs/moviepilot.log"
+       ],
+       "lookback_hours": 24,
+       "matches": 1,
+       "unique_matches": 1
+      },
+      "detail": "[moviepilot.log] 【INFO】2026-12-22 07:00:00,123 a.py - 加载插件 x 出错",
+      "fixable": false,
+      "fixed": false,
+      "id": "logs.moviepilot.plugin_errors",
+      "recommendation": "可使用安全模式启动后检查插件配置。",
+      "severity": "warn",
+      "status": "degraded",
+      "title": "最近日志存在插件异常"
+     }
+    ],
+    "name": "各种关键词"
+   },
+   {
+    "files": {
+     "logs/moviepilot.log": "【INFO】2026-12-22 07:00:00,123 a.py - 正常\n",
+     "logs/plugins/demo.log": "【ERROR】2026-12-22 07:00:00,123 demo - 失败 error\n",
+     "logs/plugins/sub/other.log": "【ERROR】2026-12-22 07:00:00,123 other - error two\n"
+    },
+    "findings": [
+     {
+      "affects_report_status": false,
+      "context": {
+       "component": "plugin",
+       "log_file": "{root}/logs/plugins/demo.log",
+       "log_files": [
+        "{root}/logs/plugins/demo.log",
+        "{root}/logs/plugins/sub/other.log"
+       ],
+       "lookback_hours": 24,
+       "matches": 2,
+       "unique_matches": 2
+      },
+      "detail": "[demo.log] 【ERROR】2026-12-22 07:00:00,123 demo - 失败 error\n[other.log] 【ERROR】2026-12-22 07:00:00,123 other - error two",
+      "fixable": false,
+      "fixed": false,
+      "id": "logs.demo.recent_errors",
+      "recommendation": "可使用安全模式启动后检查插件配置。",
+      "severity": "warn",
+      "status": "degraded",
+      "title": "最近日志存在插件异常"
+     },
+     {
+      "affects_report_status": true,
+      "detail": "已扫描 {root}/logs 下最近 24 小时的主日志、启动日志和插件日志；插件扩展告警不参与核心健康状态。",
+      "fixable": false,
+      "fixed": false,
+      "id": "logs.recent",
+      "recommendation": "如果问题仍存在，请结合具体操作时间扩大日志范围排查。",
+      "severity": "info",
+      "status": "ok",
+      "title": "最近日志未发现明显错误关键词"
+     }
+    ],
+    "name": "插件日志"
+   },
+   {
+    "files": {
+     "logs/moviepilot.log": "【ERROR】2026-12-22 07:00:00,123 plugin.py - 加载插件 Demo 出错\nTraceback (most recent call last):\n  File \"x\"\nValueError: error\n【INFO】2026-12-22 07:00:00,123 a.py - 正常\n"
+    },
+    "findings": [
+     {
+      "affects_report_status": false,
+      "context": {
+       "component": "plugin",
+       "log_file": "{root}/logs/moviepilot.log",
+       "log_files": [
+        "{root}/logs/moviepilot.log"
+       ],
+       "lookback_hours": 24,
+       "matches": 3,
+       "unique_matches": 3
+      },
+      "detail": "[moviepilot.log] 【ERROR】2026-12-22 07:00:00,123 plugin.py - 加载插件 Demo 出错\n[moviepilot.log] Traceback (most recent call last):\n[moviepilot.log] ValueError: error",
+      "fixable": false,
+      "fixed": false,
+      "id": "logs.moviepilot.recent_errors",
+      "recommendation": "可使用安全模式启动后检查插件配置。",
+      "severity": "warn",
+      "status": "degraded",
+      "title": "最近日志存在插件异常"
+     },
+     {
+      "affects_report_status": true,
+      "detail": "已扫描 {root}/logs 下最近 24 小时的主日志、启动日志和插件日志；插件扩展告警不参与核心健康状态。",
+      "fixable": false,
+      "fixed": false,
+      "id": "logs.recent",
+      "recommendation": "如果问题仍存在，请结合具体操作时间扩大日志范围排查。",
+      "severity": "info",
+      "status": "ok",
+      "title": "最近日志未发现明显错误关键词"
+     }
+    ],
+    "name": "主日志里的插件错误"
+   },
+   {
+    "files": {
+     "logs/moviepilot.log": "【ERROR】2026-12-22 07:00:00,123 plugin.py - 加载插件 Demo 出错\n【ERROR】2026-12-22 07:00:00,123 a.py - 核心 error\n【ERROR】2026-12-22 07:00:00,123 b.py - 插件 Demo 失败 error\n"
+    },
+    "findings": [
+     {
+      "affects_report_status": true,
+      "context": {
+       "component": "core",
+       "log_file": "{root}/logs/moviepilot.log",
+       "log_files": [
+        "{root}/logs/moviepilot.log"
+       ],
+       "lookback_hours": 24,
+       "matches": 1,
+       "unique_matches": 1
+      },
+      "detail": "[moviepilot.log] 【ERROR】2026-12-22 07:00:00,123 a.py - 核心 error",
+      "fixable": false,
+      "fixed": false,
+      "id": "logs.moviepilot.recent_errors",
+      "recommendation": "结合前后的启动日志定位异常；必要时执行 `moviepilot doctor --json` 交给 Agent 或 Issue 流程。",
+      "severity": "warn",
+      "status": "degraded",
+      "title": "最近日志存在错误线索"
+     },
+     {
+      "affects_report_status": false,
+      "context": {
+       "component": "plugin",
+       "log_file": "{root}/logs/moviepilot.log",
+       "log_files": [
+        "{root}/logs/moviepilot.log"
+       ],
+       "lookback_hours": 24,
+       "matches": 2,
+       "unique_matches": 2
+      },
+      "detail": "[moviepilot.log] 【ERROR】2026-12-22 07:00:00,123 plugin.py - 加载插件 Demo 出错\n[moviepilot.log] 【ERROR】2026-12-22 07:00:00,123 b.py - 插件 Demo 失败 error",
+      "fixable": false,
+      "fixed": false,
+      "id": "logs.moviepilot.plugin_errors",
+      "recommendation": "可使用安全模式启动后检查插件配置。",
+      "severity": "warn",
+      "status": "degraded",
+      "title": "最近日志存在插件异常"
+     }
+    ],
+    "name": "核心与插件混合"
+   },
+   {
+    "files": {
+     "logs/moviepilot.stdout.log": "【ERROR】2026-12-22 07:00:00,123 a.py - [demo] error 一\n【ERROR】2026-12-22 07:00:00,123 a.py - [Demo] error 二\n【ERROR】2026-12-22 07:00:00,123 a.py - [core] error 三\n",
+     "logs/plugins/demo.log": ""
+    },
+    "findings": [
+     {
+      "affects_report_status": true,
+      "context": {
+       "component": "core",
+       "log_file": "{root}/logs/moviepilot.stdout.log",
+       "log_files": [
+        "{root}/logs/moviepilot.stdout.log"
+       ],
+       "lookback_hours": 24,
+       "matches": 1,
+       "unique_matches": 1
+      },
+      "detail": "[moviepilot.stdout.log] 【ERROR】2026-12-22 07:00:00,123 a.py - [core] error 三",
+      "fixable": false,
+      "fixed": false,
+      "id": "logs.moviepilot.stdout.recent_errors",
+      "recommendation": "结合前后的启动日志定位异常；必要时执行 `moviepilot doctor --json` 交给 Agent 或 Issue 流程。",
+      "severity": "warn",
+      "status": "degraded",
+      "title": "最近日志存在错误线索"
+     },
+     {
+      "affects_report_status": false,
+      "context": {
+       "component": "plugin",
+       "log_file": "{root}/logs/moviepilot.stdout.log",
+       "log_files": [
+        "{root}/logs/moviepilot.stdout.log"
+       ],
+       "lookback_hours": 24,
+       "matches": 2,
+       "unique_matches": 2
+      },
+      "detail": "[moviepilot.stdout.log] 【ERROR】2026-12-22 07:00:00,123 a.py - [demo] error 一\n[moviepilot.stdout.log] 【ERROR】2026-12-22 07:00:00,123 a.py - [Demo] error 二",
+      "fixable": false,
+      "fixed": false,
+      "id": "logs.moviepilot.stdout.plugin_errors",
+      "recommendation": "可使用安全模式启动后检查插件配置。",
+      "severity": "warn",
+      "status": "degraded",
+      "title": "最近日志存在插件异常"
+     }
+    ],
+    "name": "控制台里的插件记录器"
+   },
+   {
+    "files": {
+     "logs/moviepilot.frontend.stdout.log": "【ERROR】2026-12-22 07:00:00,123 a.py - 同一个 error\n【ERROR】2026-12-22 07:00:00,123 b.py - 另一个 error\n",
+     "logs/moviepilot.log": "【ERROR】2026-12-22 07:00:00,123 a.py - 同一个 error\n",
+     "logs/moviepilot.stdout.log": "【ERROR】2026-12-22 07:00:00,123 a.py - 同一个 error\n"
+    },
+    "findings": [
+     {
+      "affects_report_status": true,
+      "context": {
+       "component": "core",
+       "log_file": "{root}/logs/moviepilot.log",
+       "log_files": [
+        "{root}/logs/moviepilot.log",
+        "{root}/logs/moviepilot.stdout.log",
+        "{root}/logs/moviepilot.frontend.stdout.log"
+       ],
+       "lookback_hours": 24,
+       "matches": 4,
+       "unique_matches": 2
+      },
+      "detail": "[moviepilot.log, moviepilot.stdout.log, moviepilot.frontend.stdout.log] 【ERROR】2026-12-22 07:00:00,123 a.py - 同一个 error\n[moviepilot.frontend.stdout.log] 【ERROR】2026-12-22 07:00:00,123 b.py - 另一个 error",
+      "fixable": false,
+      "fixed": false,
+      "id": "logs.moviepilot.recent_errors",
+      "recommendation": "结合前后的启动日志定位异常；必要时执行 `moviepilot doctor --json` 交给 Agent 或 Issue 流程。",
+      "severity": "warn",
+      "status": "degraded",
+      "title": "最近日志存在错误线索"
+     }
+    ],
+    "name": "镜像去重"
+   },
+   {
+    "files": {
+     "logs/moviepilot.log": "【ERROR】2026-12-22 05:00:00,123 a.py - 同一个 error\n【ERROR】2026-12-22 06:00:00,123 a.py - 同一个 error\n【ERROR】2026-12-22 07:00:00,123 a.py - 同一个 error\n"
+    },
+    "findings": [
+     {
+      "affects_report_status": true,
+      "context": {
+       "component": "core",
+       "log_file": "{root}/logs/moviepilot.log",
+       "log_files": [
+        "{root}/logs/moviepilot.log"
+       ],
+       "lookback_hours": 24,
+       "matches": 3,
+       "unique_matches": 1
+      },
+      "detail": "[moviepilot.log] 【ERROR】2026-12-22 05:00:00,123 a.py - 同一个 error",
+      "fixable": false,
+      "fixed": false,
+      "id": "logs.moviepilot.recent_errors",
+      "recommendation": "结合前后的启动日志定位异常；必要时执行 `moviepilot doctor --json` 交给 Agent 或 Issue 流程。",
+      "severity": "warn",
+      "status": "degraded",
+      "title": "最近日志存在错误线索"
+     }
+    ],
+    "name": "同一错误不同时间"
+   },
+   {
+    "files": {
+     "logs/moviepilot.log": "【ERROR】2026-12-21 07:00:00,123 a.py - 旧 error\nTraceback 续行\n【ERROR】2026-12-22 07:00:00,123 a.py - 新 error\n"
+    },
+    "findings": [
+     {
+      "affects_report_status": true,
+      "context": {
+       "component": "core",
+       "log_file": "{root}/logs/moviepilot.log",
+       "log_files": [
+        "{root}/logs/moviepilot.log"
+       ],
+       "lookback_hours": 24,
+       "matches": 1,
+       "unique_matches": 1
+      },
+      "detail": "[moviepilot.log] 【ERROR】2026-12-22 07:00:00,123 a.py - 新 error",
+      "fixable": false,
+      "fixed": false,
+      "id": "logs.moviepilot.recent_errors",
+      "recommendation": "结合前后的启动日志定位异常；必要时执行 `moviepilot doctor --json` 交给 Agent 或 Issue 流程。",
+      "severity": "warn",
+      "status": "degraded",
+      "title": "最近日志存在错误线索"
+     }
+    ],
+    "name": "超出时间范围"
+   },
+   {
+    "files": {
+     "logs/moviepilot.log": "【ERROR】2026-12-21 08:00:00,123 a.py - 边界 error\n【ERROR】2026-12-21 07:59:56,123 a.py - 之前 error\n"
+    },
+    "findings": [
+     {
+      "affects_report_status": true,
+      "context": {
+       "component": "core",
+       "log_file": "{root}/logs/moviepilot.log",
+       "log_files": [
+        "{root}/logs/moviepilot.log"
+       ],
+       "lookback_hours": 24,
+       "matches": 1,
+       "unique_matches": 1
+      },
+      "detail": "[moviepilot.log] 【ERROR】2026-12-21 08:00:00,123 a.py - 边界 error",
+      "fixable": false,
+      "fixed": false,
+      "id": "logs.moviepilot.recent_errors",
+      "recommendation": "结合前后的启动日志定位异常；必要时执行 `moviepilot doctor --json` 交给 Agent 或 Issue 流程。",
+      "severity": "warn",
+      "status": "degraded",
+      "title": "最近日志存在错误线索"
+     }
+    ],
+    "name": "恰好二十四小时"
+   },
+   {
+    "files": {
+     "logs/moviepilot.log": "【ERROR】2026-12-22 13:00:00,123 a.py - 未来 error\n"
+    },
+    "findings": [
+     {
+      "affects_report_status": true,
+      "context": {
+       "component": "core",
+       "log_file": "{root}/logs/moviepilot.log",
+       "log_files": [
+        "{root}/logs/moviepilot.log"
+       ],
+       "lookback_hours": 24,
+       "matches": 1,
+       "unique_matches": 1
+      },
+      "detail": "[moviepilot.log] 【ERROR】2026-12-22 13:00:00,123 a.py - 未来 error",
+      "fixable": false,
+      "fixed": false,
+      "id": "logs.moviepilot.recent_errors",
+      "recommendation": "结合前后的启动日志定位异常；必要时执行 `moviepilot doctor --json` 交给 Agent 或 Issue 流程。",
+      "severity": "warn",
+      "status": "degraded",
+      "title": "最近日志存在错误线索"
+     }
+    ],
+    "name": "未来时间"
+   },
+   {
+    "files": {
+     "logs/moviepilot.log": "启动 error 一\n启动 error 二\n"
+    },
+    "findings": [
+     {
+      "affects_report_status": true,
+      "context": {
+       "component": "core",
+       "log_file": "{root}/logs/moviepilot.log",
+       "log_files": [
+        "{root}/logs/moviepilot.log"
+       ],
+       "lookback_hours": 24,
+       "matches": 2,
+       "unique_matches": 2
+      },
+      "detail": "[moviepilot.log] 启动 error 一\n[moviepilot.log] 启动 error 二",
+      "fixable": false,
+      "fixed": false,
+      "id": "logs.moviepilot.recent_errors",
+      "recommendation": "结合前后的启动日志定位异常；必要时执行 `moviepilot doctor --json` 交给 Agent 或 Issue 流程。",
+      "severity": "warn",
+      "status": "degraded",
+      "title": "最近日志存在错误线索"
+     }
+    ],
+    "name": "没有时间戳"
+   },
+   {
+    "files": {
+     "logs/moviepilot.log": "【ERROR】2026-13-45 99:00:00 error\n"
+    },
+    "findings": [
+     {
+      "affects_report_status": true,
+      "context": {
+       "component": "core",
+       "log_file": "{root}/logs/moviepilot.log",
+       "log_files": [
+        "{root}/logs/moviepilot.log"
+       ],
+       "lookback_hours": 24,
+       "matches": 1,
+       "unique_matches": 1
+      },
+      "detail": "[moviepilot.log] 【ERROR】2026-13-45 99:00:00 error",
+      "fixable": false,
+      "fixed": false,
+      "id": "logs.moviepilot.recent_errors",
+      "recommendation": "结合前后的启动日志定位异常；必要时执行 `moviepilot doctor --json` 交给 Agent 或 Issue 流程。",
+      "severity": "warn",
+      "status": "degraded",
+      "title": "最近日志存在错误线索"
+     }
+    ],
+    "name": "时间戳无效"
+   },
+   {
+    "files": {
+     "logs/moviepilot.log": "【ERROR】2026-12-22 07:00:00,123 a.py - error 第 0 条\n【ERROR】2026-12-22 07:00:00,123 a.py - error 第 1 条\n【ERROR】2026-12-22 07:00:00,123 a.py - error 第 2 条\n【ERROR】2026-12-22 07:00:00,123 a.py - error 第 3 条\n【ERROR】2026-12-22 07:00:00,123 a.py - error 第 4 条\n【ERROR】2026-12-22 07:00:00,123 a.py - error 第 5 条\n【ERROR】2026-12-22 07:00:00,123 a.py - error 第 6 条\n【ERROR】2026-12-22 07:00:00,123 a.py - error 第 7 条\n【ERROR】2026-12-22 07:00:00,123 a.py - error 第 8 条\n【ERROR】2026-12-22 07:00:00,123 a.py - error 第 9 条\n【ERROR】2026-12-22 07:00:00,123 a.py - error 第 10 条\n【ERROR】2026-12-22 07:00:00,123 a.py - error 第 11 条\n【ERROR】2026-12-22 07:00:00,123 a.py - error 第 12 条\n【ERROR】2026-12-22 07:00:00,123 a.py - error 第 13 条\n【ERROR】2026-12-22 07:00:00,123 a.py - error 第 14 条\n【ERROR】2026-12-22 07:00:00,123 a.py - error 第 15 条\n【ERROR】2026-12-22 07:00:00,123 a.py - error 第 16 条\n【ERROR】2026-12-22 07:00:00,123 a.py - error 第 17 条\n【ERROR】2026-12-22 07:00:00,123 a.py - error 第 18 条\n【ERROR】2026-12-22 07:00:00,123 a.py - error 第 19 条\n"
+    },
+    "findings": [
+     {
+      "affects_report_status": true,
+      "context": {
+       "component": "core",
+       "log_file": "{root}/logs/moviepilot.log",
+       "log_files": [
+        "{root}/logs/moviepilot.log"
+       ],
+       "lookback_hours": 24,
+       "matches": 12,
+       "unique_matches": 12
+      },
+      "detail": "[moviepilot.log] 【ERROR】2026-12-22 07:00:00,123 a.py - error 第 8 条\n[moviepilot.log] 【ERROR】2026-12-22 07:00:00,123 a.py - error 第 9 条\n[moviepilot.log] 【ERROR】2026-12-22 07:00:00,123 a.py - error 第 10 条\n[moviepilot.log] 【ERROR】2026-12-22 07:00:00,123 a.py - error 第 11 条\n[moviepilot.log] 【ERROR】2026-12-22 07:00:00,123 a.py - error 第 12 条\n[moviepilot.log] 【ERROR】2026-12-22 07:00:00,123 a.py - error 第 13 条\n[moviepilot.log] 【ERROR】2026-12-22 07:00:00,123 a.py - error 第 14 条\n[moviepilot.log] 【ERROR】2026-12-22 07:00:00,123 a.py - error 第 15 条\n[moviepilot.log] 【ERROR】2026-12-22 07:00:00,123 a.py - error 第 16 条\n[moviepilot.log] 【ERROR】2026-12-22 07:00:00,123 a.py - error 第 17 条\n[moviepilot.log] 【ERROR】2026-12-22 07:00:00,123 a.py - error 第 18 条\n[moviepilot.log] 【ERROR】2026-12-22 07:00:00,123 a.py - error 第 19 条",
+      "fixable": false,
+      "fixed": false,
+      "id": "logs.moviepilot.recent_errors",
+      "recommendation": "结合前后的启动日志定位异常；必要时执行 `moviepilot doctor --json` 交给 Agent 或 Issue 流程。",
+      "severity": "warn",
+      "status": "degraded",
+      "title": "最近日志存在错误线索"
+     }
+    ],
+    "name": "超过十二条"
+   },
+   {
+    "files": {
+     "logs/moviepilot.log": "【ERROR】2026-12-22 07:00:00,123 a.py - 太早的 error\n【INFO】2026-12-22 07:00:00,123 a.py - 第 0 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 1 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 2 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 3 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 4 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 5 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 6 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 7 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 8 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 9 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 10 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 11 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 12 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 13 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 14 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 15 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 16 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 17 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 18 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 19 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 20 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 21 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 22 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 23 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 24 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 25 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 26 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 27 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 28 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 29 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 30 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 31 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 32 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 33 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 34 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 35 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 36 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 37 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 38 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 39 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 40 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 41 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 42 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 43 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 44 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 45 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 46 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 47 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 48 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 49 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 50 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 51 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 52 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 53 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 54 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 55 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 56 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 57 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 58 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 59 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 60 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 61 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 62 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 63 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 64 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 65 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 66 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 67 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 68 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 69 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 70 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 71 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 72 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 73 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 74 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 75 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 76 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 77 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 78 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 79 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 80 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 81 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 82 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 83 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 84 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 85 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 86 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 87 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 88 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 89 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 90 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 91 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 92 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 93 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 94 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 95 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 96 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 97 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 98 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 99 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 100 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 101 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 102 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 103 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 104 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 105 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 106 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 107 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 108 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 109 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 110 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 111 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 112 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 113 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 114 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 115 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 116 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 117 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 118 行\n【INFO】2026-12-22 07:00:00,123 a.py - 第 119 行\n"
+    },
+    "findings": [
+     {
+      "affects_report_status": true,
+      "detail": "已扫描 {root}/logs 下最近 24 小时的主日志、启动日志和插件日志；插件扩展告警不参与核心健康状态。",
+      "fixable": false,
+      "fixed": false,
+      "id": "logs.recent",
+      "recommendation": "如果问题仍存在，请结合具体操作时间扩大日志范围排查。",
+      "severity": "info",
+      "status": "ok",
+      "title": "最近日志未发现明显错误关键词"
+     }
+    ],
+    "name": "只看末尾一百二十行"
+   },
+   {
+    "files": {
+     "logs/moviepilot.log": "",
+     "logs/plugins/p00.log": "【ERROR】2026-12-22 07:00:00,123 p00 - 独有 error a\n",
+     "logs/plugins/p01.log": "【ERROR】2026-12-22 07:00:00,123 p01 - 独有 error b\n",
+     "logs/plugins/p02.log": "【ERROR】2026-12-22 07:00:00,123 p02 - 独有 error c\n",
+     "logs/plugins/p03.log": "【ERROR】2026-12-22 07:00:00,123 p03 - 独有 error d\n",
+     "logs/plugins/p04.log": "【ERROR】2026-12-22 07:00:00,123 p04 - 独有 error e\n",
+     "logs/plugins/p05.log": "【ERROR】2026-12-22 07:00:00,123 p05 - 独有 error f\n",
+     "logs/plugins/p06.log": "【ERROR】2026-12-22 07:00:00,123 p06 - 独有 error g\n",
+     "logs/plugins/p07.log": "【ERROR】2026-12-22 07:00:00,123 p07 - 独有 error h\n",
+     "logs/plugins/p08.log": "【ERROR】2026-12-22 07:00:00,123 p08 - 独有 error i\n",
+     "logs/plugins/p09.log": "【ERROR】2026-12-22 07:00:00,123 p09 - 独有 error j\n",
+     "logs/plugins/p10.log": "【ERROR】2026-12-22 07:00:00,123 p10 - 独有 error k\n",
+     "logs/plugins/p11.log": "【ERROR】2026-12-22 07:00:00,123 p11 - 独有 error l\n",
+     "logs/plugins/p12.log": "【ERROR】2026-12-22 07:00:00,123 p12 - 独有 error m\n",
+     "logs/plugins/p13.log": "【ERROR】2026-12-22 07:00:00,123 p13 - 独有 error n\n",
+     "logs/plugins/p14.log": "【ERROR】2026-12-22 07:00:00,123 p14 - 独有 error o\n",
+     "logs/plugins/p15.log": "【ERROR】2026-12-22 07:00:00,123 p15 - 独有 error p\n",
+     "logs/plugins/p16.log": "【ERROR】2026-12-22 07:00:00,123 p16 - 独有 error q\n",
+     "logs/plugins/p17.log": "【ERROR】2026-12-22 07:00:00,123 p17 - 独有 error r\n",
+     "logs/plugins/p18.log": "【ERROR】2026-12-22 07:00:00,123 p18 - 独有 error s\n",
+     "logs/plugins/p19.log": "【ERROR】2026-12-22 07:00:00,123 p19 - 独有 error t\n",
+     "logs/plugins/p20.log": "【ERROR】2026-12-22 07:00:00,123 p20 - 独有 error u\n",
+     "logs/plugins/p21.log": "【ERROR】2026-12-22 07:00:00,123 p21 - 独有 error v\n",
+     "logs/plugins/p22.log": "【ERROR】2026-12-22 07:00:00,123 p22 - 独有 error w\n"
+    },
+    "findings": [
+     {
+      "affects_report_status": false,
+      "context": {
+       "component": "plugin",
+       "log_file": "{root}/logs/plugins/p00.log",
+       "log_files": [
+        "{root}/logs/plugins/p00.log",
+        "{root}/logs/plugins/p01.log",
+        "{root}/logs/plugins/p02.log",
+        "{root}/logs/plugins/p03.log",
+        "{root}/logs/plugins/p04.log",
+        "{root}/logs/plugins/p05.log",
+        "{root}/logs/plugins/p06.log",
+        "{root}/logs/plugins/p07.log",
+        "{root}/logs/plugins/p08.log",
+        "{root}/logs/plugins/p09.log",
+        "{root}/logs/plugins/p10.log",
+        "{root}/logs/plugins/p11.log",
+        "{root}/logs/plugins/p12.log",
+        "{root}/logs/plugins/p13.log",
+        "{root}/logs/plugins/p14.log",
+        "{root}/logs/plugins/p15.log",
+        "{root}/logs/plugins/p16.log",
+        "{root}/logs/plugins/p17.log",
+        "{root}/logs/plugins/p18.log",
+        "{root}/logs/plugins/p19.log"
+       ],
+       "lookback_hours": 24,
+       "matches": 20,
+       "unique_matches": 12
+      },
+      "detail": "[p08.log] 【ERROR】2026-12-22 07:00:00,123 p08 - 独有 error i\n[p09.log] 【ERROR】2026-12-22 07:00:00,123 p09 - 独有 error j\n[p10.log] 【ERROR】2026-12-22 07:00:00,123 p10 - 独有 error k\n[p11.log] 【ERROR】2026-12-22 07:00:00,123 p11 - 独有 error l\n[p12.log] 【ERROR】2026-12-22 07:00:00,123 p12 - 独有 error m\n[p13.log] 【ERROR】2026-12-22 07:00:00,123 p13 - 独有 error n\n[p14.log] 【ERROR】2026-12-22 07:00:00,123 p14 - 独有 error o\n[p15.log] 【ERROR】2026-12-22 07:00:00,123 p15 - 独有 error p\n[p16.log] 【ERROR】2026-12-22 07:00:00,123 p16 - 独有 error q\n[p17.log] 【ERROR】2026-12-22 07:00:00,123 p17 - 独有 error r\n[p18.log] 【ERROR】2026-12-22 07:00:00,123 p18 - 独有 error s\n[p19.log] 【ERROR】2026-12-22 07:00:00,123 p19 - 独有 error t",
+      "fixable": false,
+      "fixed": false,
+      "id": "logs.p00.recent_errors",
+      "recommendation": "可使用安全模式启动后检查插件配置。",
+      "severity": "warn",
+      "status": "degraded",
+      "title": "最近日志存在插件异常"
+     },
+     {
+      "affects_report_status": true,
+      "detail": "已扫描 {root}/logs 下最近 24 小时的主日志、启动日志和插件日志；插件扩展告警不参与核心健康状态。",
+      "fixable": false,
+      "fixed": false,
+      "id": "logs.recent",
+      "recommendation": "如果问题仍存在，请结合具体操作时间扩大日志范围排查。",
+      "severity": "info",
+      "status": "ok",
+      "title": "最近日志未发现明显错误关键词"
+     }
+    ],
+    "name": "超过二十份插件日志"
+   },
+   {
+    "files": {
+     "logs/moviepilot.log": "【ERROR】2026-12-22 07:00:00,123 a.py - error https://u.example.test/rss?passkey=synthetic-passkey&id=3\n【ERROR】2026-12-22 07:00:00,123 a.py - error https://user:synthetic-pw@host.example.test/x\n【ERROR】2026-12-22 07:00:00,123 a.py - error token=synthetic-token&x=1\n【ERROR】2026-12-22 07:00:00,123 a.py - error API-TOKEN: synthetic-token\n【ERROR】2026-12-22 07:00:00,123 a.py - error password = synthetic-password 后文\n【ERROR】2026-12-22 07:00:00,123 a.py - error Cookie: session=synthetic-session\n【ERROR】2026-12-22 07:00:00,123 a.py - error ghp_a1a1a1a1a1a1a1a1a1a1a1a1\n【ERROR】2026-12-22 07:00:00,123 a.py - error github_pat_a_1a_1a_1a_1a_1a_1a_1a_1a_1\n【ERROR】2026-12-22 07:00:00,123 a.py - error sign=synthetic-sign\n【ERROR】2026-12-22 07:00:00,123 a.py - error ?sign=synthetic-sign\n【ERROR】2026-12-22 07:00:00,123 a.py - error postgresql://mp:synthetic-pw@db:5432/mp\n【ERROR】2026-12-22 07:00:00,123 a.py - error 没有凭据\n"
+    },
+    "findings": [
+     {
+      "affects_report_status": true,
+      "context": {
+       "component": "core",
+       "log_file": "{root}/logs/moviepilot.log",
+       "log_files": [
+        "{root}/logs/moviepilot.log"
+       ],
+       "lookback_hours": 24,
+       "matches": 12,
+       "unique_matches": 11
+      },
+      "detail": "[moviepilot.log] 【ERROR】2026-12-22 07:00:00,123 a.py - error https://u.example.test/rss?passkey=<REDACTED>&id=3\n[moviepilot.log] 【ERROR】2026-12-22 07:00:00,123 a.py - error https://user:<REDACTED>@host.example.test/x\n[moviepilot.log] 【ERROR】2026-12-22 07:00:00,123 a.py - error token=<REDACTED>&x=1\n[moviepilot.log] 【ERROR】2026-12-22 07:00:00,123 a.py - error API-TOKEN: <REDACTED>\n[moviepilot.log] 【ERROR】2026-12-22 07:00:00,123 a.py - error password = <REDACTED> 后文\n[moviepilot.log] 【ERROR】2026-12-22 07:00:00,123 a.py - error Cookie: <REDACTED>\n[moviepilot.log] 【ERROR】2026-12-22 07:00:00,123 a.py - error <REDACTED>\n[moviepilot.log] 【ERROR】2026-12-22 07:00:00,123 a.py - error sign=synthetic-sign\n[moviepilot.log] 【ERROR】2026-12-22 07:00:00,123 a.py - error ?sign=<REDACTED>\n[moviepilot.log] 【ERROR】2026-12-22 07:00:00,123 a.py - error postgresql://mp:<REDACTED>@db:5432/mp\n[moviepilot.log] 【ERROR】2026-12-22 07:00:00,123 a.py - error 没有凭据",
+      "fixable": false,
+      "fixed": false,
+      "id": "logs.moviepilot.recent_errors",
+      "recommendation": "结合前后的启动日志定位异常；必要时执行 `moviepilot doctor --json` 交给 Agent 或 Issue 流程。",
+      "severity": "warn",
+      "status": "degraded",
+      "title": "最近日志存在错误线索"
+     }
+    ],
+    "name": "遮盖凭据"
+   },
+   {
+    "files": {
+     "logs/moviepilot.frontend.stdout.log": "npm error something\n"
+    },
+    "findings": [
+     {
+      "affects_report_status": true,
+      "context": {
+       "component": "core",
+       "log_file": "{root}/logs/moviepilot.frontend.stdout.log",
+       "log_files": [
+        "{root}/logs/moviepilot.frontend.stdout.log"
+       ],
+       "lookback_hours": 24,
+       "matches": 1,
+       "unique_matches": 1
+      },
+      "detail": "[moviepilot.frontend.stdout.log] npm error something",
+      "fixable": false,
+      "fixed": false,
+      "id": "logs.moviepilot.frontend.stdout.recent_errors",
+      "recommendation": "结合前后的启动日志定位异常；必要时执行 `moviepilot doctor --json` 交给 Agent 或 Issue 流程。",
+      "severity": "warn",
+      "status": "degraded",
+      "title": "最近日志存在错误线索"
+     }
+    ],
+    "name": "只有前端日志"
+   },
+   {
+    "files": {
+     "logs/moviepilot.log": "【ERROR】2026-12-22 07:00:00,123 a.py - [demo] error\n",
+     "logs/plugins/readme.txt": "error"
+    },
+    "findings": [
+     {
+      "affects_report_status": true,
+      "context": {
+       "component": "core",
+       "log_file": "{root}/logs/moviepilot.log",
+       "log_files": [
+        "{root}/logs/moviepilot.log"
+       ],
+       "lookback_hours": 24,
+       "matches": 1,
+       "unique_matches": 1
+      },
+      "detail": "[moviepilot.log] 【ERROR】2026-12-22 07:00:00,123 a.py - [demo] error",
+      "fixable": false,
+      "fixed": false,
+      "id": "logs.moviepilot.recent_errors",
+      "recommendation": "结合前后的启动日志定位异常；必要时执行 `moviepilot doctor --json` 交给 Agent 或 Issue 流程。",
+      "severity": "warn",
+      "status": "degraded",
+      "title": "最近日志存在错误线索"
+     }
+    ],
+    "name": "插件目录里没有日志"
+   },
+   {
+    "files": {
+     "logs/moviepilot.log": "\n  \n【ERROR】2026-12-22 07:00:00,123 a.py -   error   \n\n"
+    },
+    "findings": [
+     {
+      "affects_report_status": true,
+      "context": {
+       "component": "core",
+       "log_file": "{root}/logs/moviepilot.log",
+       "log_files": [
+        "{root}/logs/moviepilot.log"
+       ],
+       "lookback_hours": 24,
+       "matches": 1,
+       "unique_matches": 1
+      },
+      "detail": "[moviepilot.log] 【ERROR】2026-12-22 07:00:00,123 a.py -   error   ",
+      "fixable": false,
+      "fixed": false,
+      "id": "logs.moviepilot.recent_errors",
+      "recommendation": "结合前后的启动日志定位异常；必要时执行 `moviepilot doctor --json` 交给 Agent 或 Issue 流程。",
+      "severity": "warn",
+      "status": "degraded",
+      "title": "最近日志存在错误线索"
+     }
+    ],
+    "name": "空行与空白"
+   }
+  ],
+  "modules": [
+   {
+    "findings": [],
+    "issues": null,
+    "name": "没有运行时"
+   },
+   {
+    "findings": [
+     {
+      "affects_report_status": true,
+      "detail": "已启用的宿主模块均处于运行态且无实例初始化错误。",
+      "fixable": false,
+      "fixed": false,
+      "id": "modules.runtime_healthy",
+      "recommendation": "无需处理。",
+      "severity": "info",
+      "status": "ok",
+      "title": "运行中宿主模块状态正常"
+     }
+    ],
+    "issues": [],
+    "name": "全部正常"
+   },
+   {
+    "findings": [
+     {
+      "affects_report_status": true,
+      "context": {
+       "issues": [
+        {
+         "error": "qb-1：认证失败；qb-2：超时",
+         "id": "QbittorrentModule",
+         "init_errors": {
+          "qb-1": "认证失败",
+          "qb-2": "超时"
+         },
+         "lifecycle": "degraded",
+         "name": "Qbittorrent",
+         "type": "downloader"
+        }
+       ]
+      },
+      "detail": "Qbittorrent (QbittorrentModule)：qb-1：认证失败；qb-2：超时",
+      "fixable": false,
+      "fixed": false,
+      "id": "modules.runtime_unhealthy",
+      "recommendation": "检查对应模块配置并在设置页重新保存以触发恢复，必要时结合运行日志排查初始化失败原因。",
+      "severity": "warn",
+      "status": "degraded",
+      "title": "运行中宿主模块状态异常"
+     }
+    ],
+    "issues": [
+     {
+      "error": "qb-1：认证失败；qb-2：超时",
+      "id": "QbittorrentModule",
+      "init_errors": {
+       "qb-1": "认证失败",
+       "qb-2": "超时"
+      },
+      "lifecycle": "degraded",
+      "name": "Qbittorrent",
+      "type": "downloader"
+     }
+    ],
+    "name": "部分实例不可用"
+   },
+   {
+    "findings": [
+     {
+      "affects_report_status": true,
+      "context": {
+       "issues": [
+        {
+         "error": "未命名：地址无效",
+         "id": "EmbyModule",
+         "init_errors": {
+          "": "地址无效"
+         },
+         "lifecycle": "degraded",
+         "name": "Emby",
+         "type": "mediaserver"
+        }
+       ]
+      },
+      "detail": "Emby (EmbyModule)：未命名：地址无效",
+      "fixable": false,
+      "fixed": false,
+      "id": "modules.runtime_unhealthy",
+      "recommendation": "检查对应模块配置并在设置页重新保存以触发恢复，必要时结合运行日志排查初始化失败原因。",
+      "severity": "warn",
+      "status": "degraded",
+      "title": "运行中宿主模块状态异常"
+     }
+    ],
+    "issues": [
+     {
+      "error": "未命名：地址无效",
+      "id": "EmbyModule",
+      "init_errors": {
+       "": "地址无效"
+      },
+      "lifecycle": "degraded",
+      "name": "Emby",
+      "type": "mediaserver"
+     }
+    ],
+    "name": "没有名称的实例"
+   },
+   {
+    "findings": [
+     {
+      "affects_report_status": true,
+      "context": {
+       "issues": [
+        {
+         "error": "甲：超时",
+         "id": "EmbyModule",
+         "init_errors": {
+          "甲": "超时"
+         },
+         "lifecycle": "degraded",
+         "name": "Emby",
+         "type": "mediaserver"
+        },
+        {
+         "error": null,
+         "id": "TelegramModule",
+         "init_errors": {},
+         "lifecycle": "failed",
+         "name": "Telegram",
+         "type": "notification"
+        }
+       ]
+      },
+      "detail": "Emby (EmbyModule)：甲：超时\nTelegram (TelegramModule)：failed",
+      "fixable": false,
+      "fixed": false,
+      "id": "modules.runtime_unhealthy",
+      "recommendation": "检查对应模块配置并在设置页重新保存以触发恢复，必要时结合运行日志排查初始化失败原因。",
+      "severity": "error",
+      "status": "failed",
+      "title": "运行中宿主模块状态异常"
+     }
+    ],
+    "issues": [
+     {
+      "error": "甲：超时",
+      "id": "EmbyModule",
+      "init_errors": {
+       "甲": "超时"
+      },
+      "lifecycle": "degraded",
+      "name": "Emby",
+      "type": "mediaserver"
+     },
+     {
+      "error": null,
+      "id": "TelegramModule",
+      "init_errors": {},
+      "lifecycle": "failed",
+      "name": "Telegram",
+      "type": "notification"
+     }
+    ],
+    "name": "整个模块不可用"
+   }
+  ],
+  "ports": [
+   {
+    "files": {
+     "proc/7/cmdline": "",
+     "proc/7/environ": "TOKEN=synthetic-argument-secret\u0000",
+     "proc/7/stat": "7 (nginx) S 1 7 7 0 -1 4194560 0 0 0 0 0 0 0 0 0 0 0 0 0 1000000 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n",
+     "proc/7/statm": "4 1 10 1 0 1 0\n",
+     "proc/net/tcp": "sl local_address rem_address st tx_queue rx_queue tr tm->when retrnsmt uid timeout inode\n",
+     "proc/net/tcp6": "sl local_address rem_address st tx_queue rx_queue tr tm->when retrnsmt uid timeout inode\n",
+     "proc/net/udp": "sl local_address rem_address st tx_queue rx_queue tr tm->when retrnsmt uid timeout inode\n",
+     "proc/net/udp6": "sl local_address rem_address st tx_queue rx_queue tr tm->when retrnsmt uid timeout inode\n",
+     "proc/stat": "cpu 1 2 3 4\nbtime 1796000000\nprocesses 1\n"
+    },
+    "findings": [
+     {
+      "affects_report_status": true,
+      "context": {
+       "port": 3001
+      },
+      "detail": "本机未检测到进程监听端口 3001。",
+      "fixable": false,
+      "fixed": false,
+      "id": "port.backend_not_listening",
+      "recommendation": "如果服务应当正在运行，请查看启动日志；如果尚未启动，可忽略。",
+      "severity": "warn",
+      "status": "degraded",
+      "title": "backend 端口未监听"
+     },
+     {
+      "affects_report_status": true,
+      "context": {
+       "port": 3000
+      },
+      "detail": "本机未检测到进程监听端口 3000。",
+      "fixable": false,
+      "fixed": false,
+      "id": "port.frontend_not_listening",
+      "recommendation": "如果服务应当正在运行，请查看启动日志；如果尚未启动，可忽略。",
+      "severity": "warn",
+      "status": "degraded",
+      "title": "frontend 端口未监听"
+     }
+    ],
+    "links": {},
+    "listeners": [],
+    "name": "都没有监听",
+    "processes": [
+     [
+      7,
+      "nginx",
+      ""
+     ]
+    ]
+   },
+   {
+    "files": {
+     "proc/7/cmdline": "",
+     "proc/7/environ": "TOKEN=synthetic-argument-secret\u0000",
+     "proc/7/stat": "7 (nginx) S 1 7 7 0 -1 4194560 0 0 0 0 0 0 0 0 0 0 0 0 0 1000000 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n",
+     "proc/7/statm": "4 1 10 1 0 1 0\n",
+     "proc/net/tcp": "sl local_address rem_address st tx_queue rx_queue tr tm->when retrnsmt uid timeout inode\n0: 00000000:0BB8 00000000:0000 01 00000000:00000000 00:00000000 00000000 0 0 11 1 0 100 0 0 10 0\n",
+     "proc/net/tcp6": "sl local_address rem_address st tx_queue rx_queue tr tm->when retrnsmt uid timeout inode\n",
+     "proc/net/udp": "sl local_address rem_address st tx_queue rx_queue tr tm->when retrnsmt uid timeout inode\n",
+     "proc/net/udp6": "sl local_address rem_address st tx_queue rx_queue tr tm->when retrnsmt uid timeout inode\n",
+     "proc/stat": "cpu 1 2 3 4\nbtime 1796000000\nprocesses 1\n"
+    },
+    "findings": [
+     {
+      "affects_report_status": true,
+      "context": {
+       "port": 3001
+      },
+      "detail": "本机未检测到进程监听端口 3001。",
+      "fixable": false,
+      "fixed": false,
+      "id": "port.backend_not_listening",
+      "recommendation": "如果服务应当正在运行，请查看启动日志；如果尚未启动，可忽略。",
+      "severity": "warn",
+      "status": "degraded",
+      "title": "backend 端口未监听"
+     },
+     {
+      "affects_report_status": true,
+      "context": {
+       "port": 3000
+      },
+      "detail": "本机未检测到进程监听端口 3000。",
+      "fixable": false,
+      "fixed": false,
+      "id": "port.frontend_not_listening",
+      "recommendation": "如果服务应当正在运行，请查看启动日志；如果尚未启动，可忽略。",
+      "severity": "warn",
+      "status": "degraded",
+      "title": "frontend 端口未监听"
+     }
+    ],
+    "links": {
+     "proc/7/fd/11": "socket:[11]"
+    },
+    "listeners": [
+     {
+      "inode": 11,
+      "owners": [
+       7
+      ],
+      "port": 3000,
+      "state": "01",
+      "v6": false
+     }
+    ],
+    "name": "只有已建立的连接",
+    "processes": [
+     [
+      7,
+      "nginx",
+      ""
+     ]
+    ]
+   },
+   {
+    "files": {
+     "proc/7/cmdline": "",
+     "proc/7/environ": "TOKEN=synthetic-argument-secret\u0000",
+     "proc/7/stat": "7 (nginx) S 1 7 7 0 -1 4194560 0 0 0 0 0 0 0 0 0 0 0 0 0 1000000 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n",
+     "proc/7/statm": "4 1 10 1 0 1 0\n",
+     "proc/net/tcp": "sl local_address rem_address st tx_queue rx_queue tr tm->when retrnsmt uid timeout inode\n0: 00000000:0BB8 00000000:0000 0A 00000000:00000000 00:00000000 00000000 0 0 11 1 0 100 0 0 10 0\n",
+     "proc/net/tcp6": "sl local_address rem_address st tx_queue rx_queue tr tm->when retrnsmt uid timeout inode\n",
+     "proc/net/udp": "sl local_address rem_address st tx_queue rx_queue tr tm->when retrnsmt uid timeout inode\n",
+     "proc/net/udp6": "sl local_address rem_address st tx_queue rx_queue tr tm->when retrnsmt uid timeout inode\n",
+     "proc/stat": "cpu 1 2 3 4\nbtime 1796000000\nprocesses 1\n"
+    },
+    "findings": [
+     {
+      "affects_report_status": true,
+      "context": {
+       "port": 3001
+      },
+      "detail": "本机未检测到进程监听端口 3001。",
+      "fixable": false,
+      "fixed": false,
+      "id": "port.backend_not_listening",
+      "recommendation": "如果服务应当正在运行，请查看启动日志；如果尚未启动，可忽略。",
+      "severity": "warn",
+      "status": "degraded",
+      "title": "backend 端口未监听"
+     },
+     {
+      "affects_report_status": true,
+      "context": {
+       "pids": [
+        7
+       ],
+       "port": 3000
+      },
+      "detail": "端口 3000 监听进程：PID 7 (nginx)",
+      "fixable": false,
+      "fixed": false,
+      "id": "port.frontend_listening_unmanaged",
+      "recommendation": "如果这是 Docker 或非 CLI 管理启动方式，可忽略 runtime 文件缺失。",
+      "severity": "info",
+      "status": "ok",
+      "title": "frontend 端口由 MoviePilot 相关进程监听"
+     }
+    ],
+    "links": {
+     "proc/7/fd/11": "socket:[11]"
+    },
+    "listeners": [
+     {
+      "inode": 11,
+      "owners": [
+       7
+      ],
+      "port": 3000,
+      "state": "0A",
+      "v6": false
+     }
+    ],
+    "name": "Nginx 监听前端",
+    "processes": [
+     [
+      7,
+      "nginx",
+      ""
+     ]
+    ]
+   },
+   {
+    "files": {
+     "proc/7/cmdline": "",
+     "proc/7/environ": "TOKEN=synthetic-argument-secret\u0000",
+     "proc/7/stat": "7 (node) S 1 7 7 0 -1 4194560 0 0 0 0 0 0 0 0 0 0 0 0 0 1000000 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n",
+     "proc/7/statm": "4 1 10 1 0 1 0\n",
+     "proc/net/tcp": "sl local_address rem_address st tx_queue rx_queue tr tm->when retrnsmt uid timeout inode\n",
+     "proc/net/tcp6": "sl local_address rem_address st tx_queue rx_queue tr tm->when retrnsmt uid timeout inode\n0: 00000000000000000000000000000000:0BB8 00000000000000000000000000000000:0000 0A 00000000:00000000 00:00000000 00000000 0 0 11 1 0 100 0 0 10 0\n",
+     "proc/net/udp": "sl local_address rem_address st tx_queue rx_queue tr tm->when retrnsmt uid timeout inode\n",
+     "proc/net/udp6": "sl local_address rem_address st tx_queue rx_queue tr tm->when retrnsmt uid timeout inode\n",
+     "proc/stat": "cpu 1 2 3 4\nbtime 1796000000\nprocesses 1\n"
+    },
+    "findings": [
+     {
+      "affects_report_status": true,
+      "context": {
+       "port": 3001
+      },
+      "detail": "本机未检测到进程监听端口 3001。",
+      "fixable": false,
+      "fixed": false,
+      "id": "port.backend_not_listening",
+      "recommendation": "如果服务应当正在运行，请查看启动日志；如果尚未启动，可忽略。",
+      "severity": "warn",
+      "status": "degraded",
+      "title": "backend 端口未监听"
+     },
+     {
+      "affects_report_status": true,
+      "context": {
+       "pids": [
+        7
+       ],
+       "port": 3000
+      },
+      "detail": "端口 3000 监听进程：PID 7 (node)",
+      "fixable": false,
+      "fixed": false,
+      "id": "port.frontend_listening_unmanaged",
+      "recommendation": "如果这是 Docker 或非 CLI 管理启动方式，可忽略 runtime 文件缺失。",
+      "severity": "info",
+      "status": "ok",
+      "title": "frontend 端口由 MoviePilot 相关进程监听"
+     }
+    ],
+    "links": {
+     "proc/7/fd/11": "socket:[11]"
+    },
+    "listeners": [
+     {
+      "inode": 11,
+      "owners": [
+       7
+      ],
+      "port": 3000,
+      "state": "0A",
+      "v6": true
+     }
+    ],
+    "name": "Node 监听前端",
+    "processes": [
+     [
+      7,
+      "node",
+      ""
+     ]
+    ]
+   },
+   {
+    "files": {
+     "proc/7/cmdline": "nginx\u0000-g\u0000password=synthetic-pw\u0000",
+     "proc/7/environ": "TOKEN=synthetic-argument-secret\u0000",
+     "proc/7/stat": "7 (nginx) S 1 7 7 0 -1 4194560 0 0 0 0 0 0 0 0 0 0 0 0 0 1000000 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n",
+     "proc/7/statm": "4 1 10 1 0 1 0\n",
+     "proc/net/tcp": "sl local_address rem_address st tx_queue rx_queue tr tm->when retrnsmt uid timeout inode\n0: 00000000:0BB8 00000000:0000 0A 00000000:00000000 00:00000000 00000000 0 0 11 1 0 100 0 0 10 0\n",
+     "proc/net/tcp6": "sl local_address rem_address st tx_queue rx_queue tr tm->when retrnsmt uid timeout inode\n",
+     "proc/net/udp": "sl local_address rem_address st tx_queue rx_queue tr tm->when retrnsmt uid timeout inode\n",
+     "proc/net/udp6": "sl local_address rem_address st tx_queue rx_queue tr tm->when retrnsmt uid timeout inode\n",
+     "proc/stat": "cpu 1 2 3 4\nbtime 1796000000\nprocesses 1\n"
+    },
+    "findings": [
+     {
+      "affects_report_status": true,
+      "context": {
+       "port": 3001
+      },
+      "detail": "本机未检测到进程监听端口 3001。",
+      "fixable": false,
+      "fixed": false,
+      "id": "port.backend_not_listening",
+      "recommendation": "如果服务应当正在运行，请查看启动日志；如果尚未启动，可忽略。",
+      "severity": "warn",
+      "status": "degraded",
+      "title": "backend 端口未监听"
+     },
+     {
+      "affects_report_status": true,
+      "context": {
+       "pids": [
+        7
+       ],
+       "port": 3000
+      },
+      "detail": "端口 3000 监听进程：PID 7 (nginx) nginx -g password=synthetic-pw",
+      "fixable": false,
+      "fixed": false,
+      "id": "port.frontend_listening_unmanaged",
+      "recommendation": "如果这是 Docker 或非 CLI 管理启动方式，可忽略 runtime 文件缺失。",
+      "severity": "info",
+      "status": "ok",
+      "title": "frontend 端口由 MoviePilot 相关进程监听"
+     }
+    ],
+    "links": {
+     "proc/7/fd/11": "socket:[11]"
+    },
+    "listeners": [
+     {
+      "inode": 11,
+      "owners": [
+       7
+      ],
+      "port": 3000,
+      "state": "0A",
+      "v6": false
+     }
+    ],
+    "name": "命令行带参数",
+    "processes": [
+     [
+      7,
+      "nginx",
+      "nginx\u0000-g\u0000password=synthetic-pw\u0000"
+     ]
+    ]
+   },
+   {
+    "files": {
+     "proc/7/cmdline": "",
+     "proc/7/environ": "TOKEN=synthetic-argument-secret\u0000",
+     "proc/7/stat": "7 (sshd) S 1 7 7 0 -1 4194560 0 0 0 0 0 0 0 0 0 0 0 0 0 1000000 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n",
+     "proc/7/statm": "4 1 10 1 0 1 0\n",
+     "proc/8/cmdline": "",
+     "proc/8/environ": "TOKEN=synthetic-argument-secret\u0000",
+     "proc/8/stat": "8 (other (x)) S 1 8 8 0 -1 4194560 0 0 0 0 0 0 0 0 0 0 0 0 0 1000000 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n",
+     "proc/8/statm": "4 1 10 1 0 1 0\n",
+     "proc/net/tcp": "sl local_address rem_address st tx_queue rx_queue tr tm->when retrnsmt uid timeout inode\n0: 00000000:0BB8 00000000:0000 0A 00000000:00000000 00:00000000 00000000 0 0 11 1 0 100 0 0 10 0\n",
+     "proc/net/tcp6": "sl local_address rem_address st tx_queue rx_queue tr tm->when retrnsmt uid timeout inode\n",
+     "proc/net/udp": "sl local_address rem_address st tx_queue rx_queue tr tm->when retrnsmt uid timeout inode\n",
+     "proc/net/udp6": "sl local_address rem_address st tx_queue rx_queue tr tm->when retrnsmt uid timeout inode\n",
+     "proc/stat": "cpu 1 2 3 4\nbtime 1796000000\nprocesses 1\n"
+    },
+    "findings": [
+     {
+      "affects_report_status": true,
+      "context": {
+       "port": 3001
+      },
+      "detail": "本机未检测到进程监听端口 3001。",
+      "fixable": false,
+      "fixed": false,
+      "id": "port.backend_not_listening",
+      "recommendation": "如果服务应当正在运行，请查看启动日志；如果尚未启动，可忽略。",
+      "severity": "warn",
+      "status": "degraded",
+      "title": "backend 端口未监听"
+     },
+     {
+      "affects_report_status": true,
+      "context": {
+       "pids": [
+        7
+       ],
+       "port": 3000
+      },
+      "detail": "端口 3000 当前监听进程：PID 7 (sshd)",
+      "fixable": false,
+      "fixed": false,
+      "id": "port.frontend_occupied",
+      "recommendation": "停止占用进程，或修改 MoviePilot 的端口配置后重启。",
+      "severity": "error",
+      "status": "failed",
+      "title": "frontend 端口被其他进程占用"
+     }
+    ],
+    "links": {
+     "proc/7/fd/11": "socket:[11]"
+    },
+    "listeners": [
+     {
+      "inode": 11,
+      "owners": [
+       7
+      ],
+      "port": 3000,
+      "state": "0A",
+      "v6": false
+     }
+    ],
+    "name": "前端被占用",
+    "processes": [
+     [
+      7,
+      "sshd",
+      ""
+     ],
+     [
+      8,
+      "other (x)",
+      ""
+     ]
+    ]
+   },
+   {
+    "files": {
+     "proc/9/cmdline": "",
+     "proc/9/environ": "TOKEN=synthetic-argument-secret\u0000",
+     "proc/9/stat": "9 (postgres) S 1 9 9 0 -1 4194560 0 0 0 0 0 0 0 0 0 0 0 0 0 1000000 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n",
+     "proc/9/statm": "4 1 10 1 0 1 0\n",
+     "proc/net/tcp": "sl local_address rem_address st tx_queue rx_queue tr tm->when retrnsmt uid timeout inode\n0: 00000000:0BB9 00000000:0000 0A 00000000:00000000 00:00000000 00000000 0 0 12 1 0 100 0 0 10 0\n",
+     "proc/net/tcp6": "sl local_address rem_address st tx_queue rx_queue tr tm->when retrnsmt uid timeout inode\n",
+     "proc/net/udp": "sl local_address rem_address st tx_queue rx_queue tr tm->when retrnsmt uid timeout inode\n",
+     "proc/net/udp6": "sl local_address rem_address st tx_queue rx_queue tr tm->when retrnsmt uid timeout inode\n",
+     "proc/stat": "cpu 1 2 3 4\nbtime 1796000000\nprocesses 1\n"
+    },
+    "findings": [
+     {
+      "affects_report_status": true,
+      "context": {
+       "pids": [
+        9
+       ],
+       "port": 3001
+      },
+      "detail": "端口 3001 当前监听进程：PID 9 (postgres)",
+      "fixable": false,
+      "fixed": false,
+      "id": "port.backend_occupied",
+      "recommendation": "停止占用进程，或修改 MoviePilot 的端口配置后重启。",
+      "severity": "error",
+      "status": "failed",
+      "title": "backend 端口被其他进程占用"
+     },
+     {
+      "affects_report_status": true,
+      "context": {
+       "port": 3000
+      },
+      "detail": "本机未检测到进程监听端口 3000。",
+      "fixable": false,
+      "fixed": false,
+      "id": "port.frontend_not_listening",
+      "recommendation": "如果服务应当正在运行，请查看启动日志；如果尚未启动，可忽略。",
+      "severity": "warn",
+      "status": "degraded",
+      "title": "frontend 端口未监听"
+     }
+    ],
+    "links": {
+     "proc/9/fd/12": "socket:[12]"
+    },
+    "listeners": [
+     {
+      "inode": 12,
+      "owners": [
+       9
+      ],
+      "port": 3001,
+      "state": "0A",
+      "v6": false
+     }
+    ],
+    "name": "后端被占用",
+    "processes": [
+     [
+      9,
+      "postgres",
+      ""
+     ]
+    ]
+   },
+   {
+    "files": {
+     "proc/9/cmdline": "",
+     "proc/9/environ": "TOKEN=synthetic-argument-secret\u0000",
+     "proc/9/stat": "9 (postgres) S 1 9 9 0 -1 4194560 0 0 0 0 0 0 0 0 0 0 0 0 0 1000000 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n",
+     "proc/9/statm": "4 1 10 1 0 1 0\n",
+     "proc/net/tcp": "sl local_address rem_address st tx_queue rx_queue tr tm->when retrnsmt uid timeout inode\n0: 00000000:0BB9 00000000:0000 0A 00000000:00000000 00:00000000 00000000 0 0 12 1 0 100 0 0 10 0\n",
+     "proc/net/tcp6": "sl local_address rem_address st tx_queue rx_queue tr tm->when retrnsmt uid timeout inode\n",
+     "proc/net/udp": "sl local_address rem_address st tx_queue rx_queue tr tm->when retrnsmt uid timeout inode\n",
+     "proc/net/udp6": "sl local_address rem_address st tx_queue rx_queue tr tm->when retrnsmt uid timeout inode\n",
+     "proc/stat": "cpu 1 2 3 4\nbtime 1796000000\nprocesses 1\n"
+    },
+    "findings": [
+     {
+      "affects_report_status": true,
+      "context": {
+       "port": 3001
+      },
+      "detail": "本机未检测到进程监听端口 3001。",
+      "fixable": false,
+      "fixed": false,
+      "id": "port.backend_not_listening",
+      "recommendation": "如果服务应当正在运行，请查看启动日志；如果尚未启动，可忽略。",
+      "severity": "warn",
+      "status": "degraded",
+      "title": "backend 端口未监听"
+     },
+     {
+      "affects_report_status": true,
+      "context": {
+       "port": 3000
+      },
+      "detail": "本机未检测到进程监听端口 3000。",
+      "fixable": false,
+      "fixed": false,
+      "id": "port.frontend_not_listening",
+      "recommendation": "如果服务应当正在运行，请查看启动日志；如果尚未启动，可忽略。",
+      "severity": "warn",
+      "status": "degraded",
+      "title": "frontend 端口未监听"
+     }
+    ],
+    "links": {},
+    "listeners": [
+     {
+      "inode": 12,
+      "owners": [],
+      "port": 3001,
+      "state": "0A",
+      "v6": false
+     }
+    ],
+    "name": "看不到属主",
+    "processes": [
+     [
+      9,
+      "postgres",
+      ""
+     ]
+    ]
+   },
+   {
+    "files": {
+     "proc/9/cmdline": "",
+     "proc/9/environ": "TOKEN=synthetic-argument-secret\u0000",
+     "proc/9/stat": "9 (python3) S 1 9 9 0 -1 4194560 0 0 0 0 0 0 0 0 0 0 0 0 0 1000000 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n",
+     "proc/9/statm": "4 1 10 1 0 1 0\n",
+     "proc/net/tcp": "sl local_address rem_address st tx_queue rx_queue tr tm->when retrnsmt uid timeout inode\n0: 00000000:0BB9 00000000:0000 0A 00000000:00000000 00:00000000 00000000 0 0 12 1 0 100 0 0 10 0\n",
+     "proc/net/tcp6": "sl local_address rem_address st tx_queue rx_queue tr tm->when retrnsmt uid timeout inode\n",
+     "proc/net/udp": "sl local_address rem_address st tx_queue rx_queue tr tm->when retrnsmt uid timeout inode\n",
+     "proc/net/udp6": "sl local_address rem_address st tx_queue rx_queue tr tm->when retrnsmt uid timeout inode\n",
+     "proc/stat": "cpu 1 2 3 4\nbtime 1796000000\nprocesses 1\n"
+    },
+    "findings": [
+     {
+      "affects_report_status": true,
+      "context": {
+       "backend_version": "v3.1.0",
+       "pids": [
+        9
+       ],
+       "port": 3001
+      },
+      "detail": "端口 3001 健康接口响应正常；监听进程：PID 9 (python3)",
+      "fixable": false,
+      "fixed": false,
+      "id": "port.backend_listening_unmanaged",
+      "recommendation": "Docker 或非 CLI 管理启动方式下，后端端口被当前服务监听属于正常状态。",
+      "severity": "info",
+      "status": "ok",
+      "title": "backend 端口由 MoviePilot 后端监听"
+     },
+     {
+      "affects_report_status": true,
+      "context": {
+       "port": 3000
+      },
+      "detail": "本机未检测到进程监听端口 3000。",
+      "fixable": false,
+      "fixed": false,
+      "id": "port.frontend_not_listening",
+      "recommendation": "如果服务应当正在运行，请查看启动日志；如果尚未启动，可忽略。",
+      "severity": "warn",
+      "status": "degraded",
+      "title": "frontend 端口未监听"
+     }
+    ],
+    "health": {
+     "data": {
+      "BACKEND_VERSION": "v3.1.0"
+     },
+     "success": true
+    },
+    "links": {
+     "proc/9/fd/12": "socket:[12]"
+    },
+    "listeners": [
+     {
+      "inode": 12,
+      "owners": [
+       9
+      ],
+      "port": 3001,
+      "state": "0A",
+      "v6": false
+     }
+    ],
+    "name": "健康接口确认",
+    "processes": [
+     [
+      9,
+      "python3",
+      ""
+     ]
+    ]
+   },
+   {
+    "files": {
+     "proc/9/cmdline": "",
+     "proc/9/environ": "TOKEN=synthetic-argument-secret\u0000",
+     "proc/9/stat": "9 (python3) S 1 9 9 0 -1 4194560 0 0 0 0 0 0 0 0 0 0 0 0 0 1000000 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n",
+     "proc/9/statm": "4 1 10 1 0 1 0\n",
+     "proc/net/tcp": "sl local_address rem_address st tx_queue rx_queue tr tm->when retrnsmt uid timeout inode\n0: 00000000:0BB9 00000000:0000 0A 00000000:00000000 00:00000000 00000000 0 0 12 1 0 100 0 0 10 0\n",
+     "proc/net/tcp6": "sl local_address rem_address st tx_queue rx_queue tr tm->when retrnsmt uid timeout inode\n",
+     "proc/net/udp": "sl local_address rem_address st tx_queue rx_queue tr tm->when retrnsmt uid timeout inode\n",
+     "proc/net/udp6": "sl local_address rem_address st tx_queue rx_queue tr tm->when retrnsmt uid timeout inode\n",
+     "proc/stat": "cpu 1 2 3 4\nbtime 1796000000\nprocesses 1\n"
+    },
+    "findings": [
+     {
+      "affects_report_status": true,
+      "context": {
+       "pids": [
+        9
+       ],
+       "port": 3001
+      },
+      "detail": "端口 3001 当前监听进程：PID 9 (python3)",
+      "fixable": false,
+      "fixed": false,
+      "id": "port.backend_occupied",
+      "recommendation": "停止占用进程，或修改 MoviePilot 的端口配置后重启。",
+      "severity": "error",
+      "status": "failed",
+      "title": "backend 端口被其他进程占用"
+     },
+     {
+      "affects_report_status": true,
+      "context": {
+       "port": 3000
+      },
+      "detail": "本机未检测到进程监听端口 3000。",
+      "fixable": false,
+      "fixed": false,
+      "id": "port.frontend_not_listening",
+      "recommendation": "如果服务应当正在运行，请查看启动日志；如果尚未启动，可忽略。",
+      "severity": "warn",
+      "status": "degraded",
+      "title": "frontend 端口未监听"
+     }
+    ],
+    "health": {
+     "data": {},
+     "success": true
+    },
+    "links": {
+     "proc/9/fd/12": "socket:[12]"
+    },
+    "listeners": [
+     {
+      "inode": 12,
+      "owners": [
+       9
+      ],
+      "port": 3001,
+      "state": "0A",
+      "v6": false
+     }
+    ],
+    "name": "健康接口没有版本",
+    "processes": [
+     [
+      9,
+      "python3",
+      ""
+     ]
+    ]
+   },
+   {
+    "files": {
+     "proc/9/cmdline": "",
+     "proc/9/environ": "TOKEN=synthetic-argument-secret\u0000",
+     "proc/9/stat": "9 (python3) S 1 9 9 0 -1 4194560 0 0 0 0 0 0 0 0 0 0 0 0 0 1000000 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n",
+     "proc/9/statm": "4 1 10 1 0 1 0\n",
+     "proc/net/tcp": "sl local_address rem_address st tx_queue rx_queue tr tm->when retrnsmt uid timeout inode\n0: 00000000:0BB9 00000000:0000 0A 00000000:00000000 00:00000000 00000000 0 0 12 1 0 100 0 0 10 0\n",
+     "proc/net/tcp6": "sl local_address rem_address st tx_queue rx_queue tr tm->when retrnsmt uid timeout inode\n",
+     "proc/net/udp": "sl local_address rem_address st tx_queue rx_queue tr tm->when retrnsmt uid timeout inode\n",
+     "proc/net/udp6": "sl local_address rem_address st tx_queue rx_queue tr tm->when retrnsmt uid timeout inode\n",
+     "proc/stat": "cpu 1 2 3 4\nbtime 1796000000\nprocesses 1\n"
+    },
+    "findings": [
+     {
+      "affects_report_status": true,
+      "context": {
+       "pids": [
+        9
+       ],
+       "port": 3001
+      },
+      "detail": "端口 3001 当前监听进程：PID 9 (python3)",
+      "fixable": false,
+      "fixed": false,
+      "id": "port.backend_occupied",
+      "recommendation": "停止占用进程，或修改 MoviePilot 的端口配置后重启。",
+      "severity": "error",
+      "status": "failed",
+      "title": "backend 端口被其他进程占用"
+     },
+     {
+      "affects_report_status": true,
+      "context": {
+       "port": 3000
+      },
+      "detail": "本机未检测到进程监听端口 3000。",
+      "fixable": false,
+      "fixed": false,
+      "id": "port.frontend_not_listening",
+      "recommendation": "如果服务应当正在运行，请查看启动日志；如果尚未启动，可忽略。",
+      "severity": "warn",
+      "status": "degraded",
+      "title": "frontend 端口未监听"
+     }
+    ],
+    "health": {
+     "data": {
+      "BACKEND_VERSION": "v3.1.0"
+     },
+     "success": false
+    },
+    "links": {
+     "proc/9/fd/12": "socket:[12]"
+    },
+    "listeners": [
+     {
+      "inode": 12,
+      "owners": [
+       9
+      ],
+      "port": 3001,
+      "state": "0A",
+      "v6": false
+     }
+    ],
+    "name": "健康接口失败",
+    "processes": [
+     [
+      9,
+      "python3",
+      ""
+     ]
+    ]
+   },
+   {
+    "files": {
+     "proc/9/cmdline": "",
+     "proc/9/environ": "TOKEN=synthetic-argument-secret\u0000",
+     "proc/9/stat": "9 (python3) S 1 9 9 0 -1 4194560 0 0 0 0 0 0 0 0 0 0 0 0 0 1000000 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n",
+     "proc/9/statm": "4 1 10 1 0 1 0\n",
+     "proc/net/tcp": "sl local_address rem_address st tx_queue rx_queue tr tm->when retrnsmt uid timeout inode\n0: 00000000:0BB9 00000000:0000 0A 00000000:00000000 00:00000000 00000000 0 0 12 1 0 100 0 0 10 0\n",
+     "proc/net/tcp6": "sl local_address rem_address st tx_queue rx_queue tr tm->when retrnsmt uid timeout inode\n",
+     "proc/net/udp": "sl local_address rem_address st tx_queue rx_queue tr tm->when retrnsmt uid timeout inode\n",
+     "proc/net/udp6": "sl local_address rem_address st tx_queue rx_queue tr tm->when retrnsmt uid timeout inode\n",
+     "proc/stat": "cpu 1 2 3 4\nbtime 1796000000\nprocesses 1\n"
+    },
+    "findings": [
+     {
+      "affects_report_status": true,
+      "context": {
+       "pids": [
+        9
+       ],
+       "port": 3001
+      },
+      "detail": "端口 3001 当前监听进程：PID 9 (python3)",
+      "fixable": false,
+      "fixed": false,
+      "id": "port.backend_occupied",
+      "recommendation": "停止占用进程，或修改 MoviePilot 的端口配置后重启。",
+      "severity": "error",
+      "status": "failed",
+      "title": "backend 端口被其他进程占用"
+     },
+     {
+      "affects_report_status": true,
+      "context": {
+       "port": 3000
+      },
+      "detail": "本机未检测到进程监听端口 3000。",
+      "fixable": false,
+      "fixed": false,
+      "id": "port.frontend_not_listening",
+      "recommendation": "如果服务应当正在运行，请查看启动日志；如果尚未启动，可忽略。",
+      "severity": "warn",
+      "status": "degraded",
+      "title": "frontend 端口未监听"
+     }
+    ],
+    "health": [
+     1
+    ],
+    "links": {
+     "proc/9/fd/12": "socket:[12]"
+    },
+    "listeners": [
+     {
+      "inode": 12,
+      "owners": [
+       9
+      ],
+      "port": 3001,
+      "state": "0A",
+      "v6": false
+     }
+    ],
+    "name": "健康接口不是对象",
+    "processes": [
+     [
+      9,
+      "python3",
+      ""
+     ]
+    ]
+   }
+  ]
+ },
+ "meta": {
+  "backups": 7,
+  "config": 18,
+  "database": 7,
+  "docker": 2,
+  "frontend": 9,
+  "generator": "scripts/export_diagnosis_contract.py",
+  "git": {
+   "dirty": false,
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e"
+  },
+  "hostname": "contract-host",
+  "logs": 23,
+  "modules": 5,
+  "normalization": {
+   "{port}": "临时端口",
+   "{root}": "临时目录"
+  },
+  "packages": {
+   "fastapi": "0.141.1",
+   "pydantic": "2.13.4",
+   "sqlalchemy": "2.0.52"
+  },
+  "ports": 12,
+  "python": "3.14.11",
+  "reports": 8
+ },
+ "now": "2026-12-22T08:00:00",
+ "reports": [
+  {
+   "exit_code": 0,
+   "findings": [],
+   "json": {
+    "environment": {
+     "config_path": "/config",
+     "platform": "Linux",
+     "runtime": "Docker"
+    },
+    "findings": [],
+    "generated_at": "2026-12-22T08:00:00",
+    "schema_version": 1,
+    "status": "healthy",
+    "summary": {
+     "advisory": 0,
+     "error": 0,
+     "fixed": 0,
+     "info": 0,
+     "total": 0,
+     "warn": 0
+    },
+    "version": "v3.0.0"
+   },
+   "text": "MoviePilot Doctor\n\n状态: healthy\n版本: v3.0.0\n生成时间: 2026-12-22T08:00:00\n运行环境: Docker\n配置目录: /config\n\n\n汇总: total=0 error=0 warn=0 advisory=0 fixed=0"
+  },
+  {
+   "exit_code": 0,
+   "findings": [
+    {
+     "context": {
+      "n": 1,
+      "名": [
+       "x"
+      ]
+     },
+     "detail": "说明",
+     "id": "a.ok",
+     "recommendation": "无需处理。",
+     "severity": "info",
+     "status": "ok",
+     "title": "甲"
+    }
+   ],
+   "json": {
+    "environment": {
+     "config_path": "/config",
+     "platform": "Linux",
+     "runtime": "Docker"
+    },
+    "findings": [
+     {
+      "affects_report_status": true,
+      "context": {
+       "n": 1,
+       "名": [
+        "x"
+       ]
+      },
+      "detail": "说明",
+      "fixable": false,
+      "fixed": false,
+      "id": "a.ok",
+      "recommendation": "无需处理。",
+      "severity": "info",
+      "status": "ok",
+      "title": "甲"
+     }
+    ],
+    "generated_at": "2026-12-22T08:00:00",
+    "schema_version": 1,
+    "status": "healthy",
+    "summary": {
+     "advisory": 0,
+     "error": 0,
+     "fixed": 0,
+     "info": 1,
+     "total": 1,
+     "warn": 0
+    },
+    "version": "v3.0.0"
+   },
+   "text": "MoviePilot Doctor\n\n状态: healthy\n版本: v3.0.0\n生成时间: 2026-12-22T08:00:00\n运行环境: Docker\n配置目录: /config\n\n[INFO] 甲\nID: a.ok\n原因: 说明\n建议: 无需处理。\n\n\n汇总: total=1 error=0 warn=0 advisory=0 fixed=0"
+  },
+  {
+   "exit_code": 0,
+   "findings": [
+    {
+     "context": {
+      "n": 1,
+      "名": [
+       "x"
+      ]
+     },
+     "detail": "说明",
+     "id": "a.ok",
+     "recommendation": "无需处理。",
+     "severity": "info",
+     "status": "ok",
+     "title": "甲"
+    },
+    {
+     "detail": "",
+     "id": "a.skipped",
+     "recommendation": "",
+     "severity": "info",
+     "status": "skipped",
+     "title": "乙"
+    },
+    {
+     "detail": "x",
+     "fixable": true,
+     "fixed": true,
+     "id": "d.fixed",
+     "recommendation": "y",
+     "severity": "info",
+     "status": "fixed",
+     "title": "戊"
+    }
+   ],
+   "json": {
+    "environment": {
+     "config_path": "/config",
+     "platform": "Linux",
+     "runtime": "Docker"
+    },
+    "findings": [
+     {
+      "affects_report_status": true,
+      "context": {
+       "n": 1,
+       "名": [
+        "x"
+       ]
+      },
+      "detail": "说明",
+      "fixable": false,
+      "fixed": false,
+      "id": "a.ok",
+      "recommendation": "无需处理。",
+      "severity": "info",
+      "status": "ok",
+      "title": "甲"
+     },
+     {
+      "affects_report_status": true,
+      "detail": "",
+      "fixable": false,
+      "fixed": false,
+      "id": "a.skipped",
+      "recommendation": "",
+      "severity": "info",
+      "status": "skipped",
+      "title": "乙"
+     },
+     {
+      "affects_report_status": true,
+      "detail": "x",
+      "fixable": true,
+      "fixed": true,
+      "id": "d.fixed",
+      "recommendation": "y",
+      "severity": "info",
+      "status": "fixed",
+      "title": "戊"
+     }
+    ],
+    "generated_at": "2026-12-22T08:00:00",
+    "schema_version": 1,
+    "status": "healthy",
+    "summary": {
+     "advisory": 0,
+     "error": 0,
+     "fixed": 1,
+     "info": 3,
+     "total": 3,
+     "warn": 0
+    },
+    "version": "v3.0.0"
+   },
+   "text": "MoviePilot Doctor\n\n状态: healthy\n版本: v3.0.0\n生成时间: 2026-12-22T08:00:00\n运行环境: Docker\n配置目录: /config\n\n[INFO] 甲\nID: a.ok\n原因: 说明\n建议: 无需处理。\n\n[INFO] 乙\nID: a.skipped\n\n[FIXED] 戊\nID: d.fixed\n原因: x\n建议: y\n\n\n汇总: total=3 error=0 warn=0 advisory=0 fixed=1"
+  },
+  {
+   "exit_code": 0,
+   "findings": [
+    {
+     "detail": "多行\n说明",
+     "id": "b.warn",
+     "recommendation": "处理",
+     "severity": "warn",
+     "status": "degraded",
+     "title": "丙"
+    },
+    {
+     "context": {
+      "n": 1,
+      "名": [
+       "x"
+      ]
+     },
+     "detail": "说明",
+     "id": "a.ok",
+     "recommendation": "无需处理。",
+     "severity": "info",
+     "status": "ok",
+     "title": "甲"
+    }
+   ],
+   "json": {
+    "environment": {
+     "config_path": "/config",
+     "platform": "Linux",
+     "runtime": "Docker"
+    },
+    "findings": [
+     {
+      "affects_report_status": true,
+      "detail": "多行\n说明",
+      "fixable": false,
+      "fixed": false,
+      "id": "b.warn",
+      "recommendation": "处理",
+      "severity": "warn",
+      "status": "degraded",
+      "title": "丙"
+     },
+     {
+      "affects_report_status": true,
+      "context": {
+       "n": 1,
+       "名": [
+        "x"
+       ]
+      },
+      "detail": "说明",
+      "fixable": false,
+      "fixed": false,
+      "id": "a.ok",
+      "recommendation": "无需处理。",
+      "severity": "info",
+      "status": "ok",
+      "title": "甲"
+     }
+    ],
+    "generated_at": "2026-12-22T08:00:00",
+    "schema_version": 1,
+    "status": "degraded",
+    "summary": {
+     "advisory": 0,
+     "error": 0,
+     "fixed": 0,
+     "info": 1,
+     "total": 2,
+     "warn": 1
+    },
+    "version": "v3.0.0"
+   },
+   "text": "MoviePilot Doctor\n\n状态: degraded\n版本: v3.0.0\n生成时间: 2026-12-22T08:00:00\n运行环境: Docker\n配置目录: /config\n\n[WARN] 丙\nID: b.warn\n原因: 多行\n说明\n建议: 处理\n\n[INFO] 甲\nID: a.ok\n原因: 说明\n建议: 无需处理。\n\n\n汇总: total=2 error=0 warn=1 advisory=0 fixed=0"
+  },
+  {
+   "exit_code": 0,
+   "findings": [
+    {
+     "affects_report_status": false,
+     "detail": "x",
+     "id": "c.advisory",
+     "recommendation": "y",
+     "severity": "error",
+     "status": "failed",
+     "title": "丁"
+    }
+   ],
+   "json": {
+    "environment": {
+     "config_path": "/config",
+     "platform": "Linux",
+     "runtime": "Docker"
+    },
+    "findings": [
+     {
+      "affects_report_status": false,
+      "detail": "x",
+      "fixable": false,
+      "fixed": false,
+      "id": "c.advisory",
+      "recommendation": "y",
+      "severity": "error",
+      "status": "failed",
+      "title": "丁"
+     }
+    ],
+    "generated_at": "2026-12-22T08:00:00",
+    "schema_version": 1,
+    "status": "healthy",
+    "summary": {
+     "advisory": 1,
+     "error": 1,
+     "fixed": 0,
+     "info": 0,
+     "total": 1,
+     "warn": 0
+    },
+    "version": "v3.0.0"
+   },
+   "text": "MoviePilot Doctor\n\n状态: healthy\n版本: v3.0.0\n生成时间: 2026-12-22T08:00:00\n运行环境: Docker\n配置目录: /config\n\n[ERROR/ADVISORY] 丁\nID: c.advisory\n原因: x\n建议: y\n\n\n汇总: total=1 error=1 warn=0 advisory=1 fixed=0"
+  },
+  {
+   "exit_code": 0,
+   "findings": [
+    {
+     "affects_report_status": false,
+     "detail": "x",
+     "id": "c.advisory",
+     "recommendation": "y",
+     "severity": "error",
+     "status": "failed",
+     "title": "丁"
+    },
+    {
+     "detail": "多行\n说明",
+     "id": "b.warn",
+     "recommendation": "处理",
+     "severity": "warn",
+     "status": "degraded",
+     "title": "丙"
+    }
+   ],
+   "json": {
+    "environment": {
+     "config_path": "/config",
+     "platform": "Linux",
+     "runtime": "Docker"
+    },
+    "findings": [
+     {
+      "affects_report_status": false,
+      "detail": "x",
+      "fixable": false,
+      "fixed": false,
+      "id": "c.advisory",
+      "recommendation": "y",
+      "severity": "error",
+      "status": "failed",
+      "title": "丁"
+     },
+     {
+      "affects_report_status": true,
+      "detail": "多行\n说明",
+      "fixable": false,
+      "fixed": false,
+      "id": "b.warn",
+      "recommendation": "处理",
+      "severity": "warn",
+      "status": "degraded",
+      "title": "丙"
+     }
+    ],
+    "generated_at": "2026-12-22T08:00:00",
+    "schema_version": 1,
+    "status": "degraded",
+    "summary": {
+     "advisory": 1,
+     "error": 1,
+     "fixed": 0,
+     "info": 0,
+     "total": 2,
+     "warn": 1
+    },
+    "version": "v3.0.0"
+   },
+   "text": "MoviePilot Doctor\n\n状态: degraded\n版本: v3.0.0\n生成时间: 2026-12-22T08:00:00\n运行环境: Docker\n配置目录: /config\n\n[ERROR/ADVISORY] 丁\nID: c.advisory\n原因: x\n建议: y\n\n[WARN] 丙\nID: b.warn\n原因: 多行\n说明\n建议: 处理\n\n\n汇总: total=2 error=1 warn=1 advisory=1 fixed=0"
+  },
+  {
+   "exit_code": 0,
+   "findings": [
+    {
+     "affects_report_status": false,
+     "detail": "x",
+     "fixable": true,
+     "fixed": true,
+     "id": "d.error",
+     "recommendation": "y",
+     "severity": "error",
+     "status": "fixed",
+     "title": "己"
+    },
+    {
+     "context": {
+      "n": 1,
+      "名": [
+       "x"
+      ]
+     },
+     "detail": "说明",
+     "id": "a.ok",
+     "recommendation": "无需处理。",
+     "severity": "info",
+     "status": "ok",
+     "title": "甲"
+    }
+   ],
+   "json": {
+    "environment": {
+     "config_path": "/config",
+     "platform": "Linux",
+     "runtime": "Docker"
+    },
+    "findings": [
+     {
+      "affects_report_status": false,
+      "detail": "x",
+      "fixable": true,
+      "fixed": true,
+      "id": "d.error",
+      "recommendation": "y",
+      "severity": "error",
+      "status": "fixed",
+      "title": "己"
+     },
+     {
+      "affects_report_status": true,
+      "context": {
+       "n": 1,
+       "名": [
+        "x"
+       ]
+      },
+      "detail": "说明",
+      "fixable": false,
+      "fixed": false,
+      "id": "a.ok",
+      "recommendation": "无需处理。",
+      "severity": "info",
+      "status": "ok",
+      "title": "甲"
+     }
+    ],
+    "generated_at": "2026-12-22T08:00:00",
+    "schema_version": 1,
+    "status": "healthy",
+    "summary": {
+     "advisory": 0,
+     "error": 1,
+     "fixed": 1,
+     "info": 1,
+     "total": 2,
+     "warn": 0
+    },
+    "version": "v3.0.0"
+   },
+   "text": "MoviePilot Doctor\n\n状态: healthy\n版本: v3.0.0\n生成时间: 2026-12-22T08:00:00\n运行环境: Docker\n配置目录: /config\n\n[FIXED] 己\nID: d.error\n原因: x\n建议: y\n\n[INFO] 甲\nID: a.ok\n原因: 说明\n建议: 无需处理。\n\n\n汇总: total=2 error=1 warn=0 advisory=0 fixed=1"
+  },
+  {
+   "exit_code": 2,
+   "findings": [
+    {
+     "context": {
+      "n": 1,
+      "名": [
+       "x"
+      ]
+     },
+     "detail": "说明",
+     "id": "a.ok",
+     "recommendation": "无需处理。",
+     "severity": "info",
+     "status": "ok",
+     "title": "甲"
+    },
+    {
+     "detail": "",
+     "id": "a.skipped",
+     "recommendation": "",
+     "severity": "info",
+     "status": "skipped",
+     "title": "乙"
+    },
+    {
+     "detail": "多行\n说明",
+     "id": "b.warn",
+     "recommendation": "处理",
+     "severity": "warn",
+     "status": "degraded",
+     "title": "丙"
+    },
+    {
+     "affects_report_status": false,
+     "detail": "x",
+     "id": "c.advisory",
+     "recommendation": "y",
+     "severity": "error",
+     "status": "failed",
+     "title": "丁"
+    },
+    {
+     "detail": "x",
+     "fixable": true,
+     "fixed": true,
+     "id": "d.fixed",
+     "recommendation": "y",
+     "severity": "info",
+     "status": "fixed",
+     "title": "戊"
+    },
+    {
+     "affects_report_status": false,
+     "detail": "x",
+     "fixable": true,
+     "fixed": true,
+     "id": "d.error",
+     "recommendation": "y",
+     "severity": "error",
+     "status": "fixed",
+     "title": "己"
+    },
+    {
+     "detail": "x",
+     "fixable": true,
+     "id": "e.error",
+     "recommendation": "y",
+     "severity": "error",
+     "status": "failed",
+     "title": "庚"
+    }
+   ],
+   "json": {
+    "environment": {
+     "config_path": "/config",
+     "platform": "Linux",
+     "runtime": "Docker"
+    },
+    "findings": [
+     {
+      "affects_report_status": true,
+      "context": {
+       "n": 1,
+       "名": [
+        "x"
+       ]
+      },
+      "detail": "说明",
+      "fixable": false,
+      "fixed": false,
+      "id": "a.ok",
+      "recommendation": "无需处理。",
+      "severity": "info",
+      "status": "ok",
+      "title": "甲"
+     },
+     {
+      "affects_report_status": true,
+      "detail": "",
+      "fixable": false,
+      "fixed": false,
+      "id": "a.skipped",
+      "recommendation": "",
+      "severity": "info",
+      "status": "skipped",
+      "title": "乙"
+     },
+     {
+      "affects_report_status": true,
+      "detail": "多行\n说明",
+      "fixable": false,
+      "fixed": false,
+      "id": "b.warn",
+      "recommendation": "处理",
+      "severity": "warn",
+      "status": "degraded",
+      "title": "丙"
+     },
+     {
+      "affects_report_status": false,
+      "detail": "x",
+      "fixable": false,
+      "fixed": false,
+      "id": "c.advisory",
+      "recommendation": "y",
+      "severity": "error",
+      "status": "failed",
+      "title": "丁"
+     },
+     {
+      "affects_report_status": true,
+      "detail": "x",
+      "fixable": true,
+      "fixed": true,
+      "id": "d.fixed",
+      "recommendation": "y",
+      "severity": "info",
+      "status": "fixed",
+      "title": "戊"
+     },
+     {
+      "affects_report_status": false,
+      "detail": "x",
+      "fixable": true,
+      "fixed": true,
+      "id": "d.error",
+      "recommendation": "y",
+      "severity": "error",
+      "status": "fixed",
+      "title": "己"
+     },
+     {
+      "affects_report_status": true,
+      "detail": "x",
+      "fixable": true,
+      "fixed": false,
+      "id": "e.error",
+      "recommendation": "y",
+      "severity": "error",
+      "status": "failed",
+      "title": "庚"
+     }
+    ],
+    "generated_at": "2026-12-22T08:00:00",
+    "schema_version": 1,
+    "status": "failed",
+    "summary": {
+     "advisory": 1,
+     "error": 3,
+     "fixed": 2,
+     "info": 3,
+     "total": 7,
+     "warn": 1
+    },
+    "version": "v3.0.0"
+   },
+   "text": "MoviePilot Doctor\n\n状态: failed\n版本: v3.0.0\n生成时间: 2026-12-22T08:00:00\n运行环境: Docker\n配置目录: /config\n\n[INFO] 甲\nID: a.ok\n原因: 说明\n建议: 无需处理。\n\n[INFO] 乙\nID: a.skipped\n\n[WARN] 丙\nID: b.warn\n原因: 多行\n说明\n建议: 处理\n\n[ERROR/ADVISORY] 丁\nID: c.advisory\n原因: x\n建议: y\n\n[FIXED] 戊\nID: d.fixed\n原因: x\n建议: y\n\n[FIXED] 己\nID: d.error\n原因: x\n建议: y\n\n[ERROR] 庚\nID: e.error\n原因: x\n建议: y\n\n\n汇总: total=7 error=3 warn=1 advisory=1 fixed=2"
+  }
+ ],
+ "settings": {
+  "API_TOKEN": "synthetic-api-token-93",
+  "DB_POSTGRESQL_DATABASE": "moviepilot",
+  "DB_POSTGRESQL_HOST": "localhost",
+  "DB_POSTGRESQL_PORT": "5432",
+  "DB_POSTGRESQL_USERNAME": "moviepilot",
+  "FRONTEND_PATH": "/public",
+  "NGINX_PORT": 3000,
+  "PORT": 3001,
+  "PROXY_HOST": null
+ }
+}
