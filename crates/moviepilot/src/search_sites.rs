@@ -23,16 +23,13 @@ pub fn register(pool: &PgPool, bus: &EventBus) {
 }
 
 #[cfg(test)]
-#[path = "../../mp-db/tests/support/mod.rs"]
-mod support;
-
-#[cfg(test)]
 mod tests {
     use std::time::Duration;
 
     use serde_json::{Value, json};
 
     use super::*;
+    use crate::support;
 
     async fn selected(pool: &PgPool) -> Option<Value> {
         let text: Option<String> =

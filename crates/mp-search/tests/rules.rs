@@ -121,7 +121,7 @@ fn accept(collection: &mut SearchCollection, step: &Value) -> Value {
             collection.observe(&evidence);
             Value::Null
         }
-        Err(error) => json!(error.to_string()),
+        Err(error) => json!(error),
     }
 }
 

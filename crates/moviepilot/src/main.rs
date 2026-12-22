@@ -9,6 +9,9 @@ mod search_sites;
 mod site_data;
 mod site_resources;
 mod site_rss;
+#[cfg(test)]
+#[path = "../../mp-db/tests/support/mod.rs"]
+mod support;
 mod transfer_runtime;
 
 use std::ffi::OsStr;

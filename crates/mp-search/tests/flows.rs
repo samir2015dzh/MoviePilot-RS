@@ -3,9 +3,10 @@
 mod support;
 
 use indexmap::IndexMap;
-use mp_download::submission::DownloadContext;
+use mp_download::submission::{DownloadContext, TorrentInfo};
 use mp_search::SearchSources;
 use mp_search::matching::SeasonEpisodes;
+use mp_search::ports::WaitReason;
 use mp_search::result::{DisambiguationCache, ResultRequest};
 use serde_json::{Value, json};
 use support::{
@@ -63,7 +64,7 @@ async fn searches() {
             let deferrals: Vec<Value> = chain
                 .take_budget_deferrals()
                 .into_iter()
-                .map(|d| json!([d.site_id, d.retry_at, d.wait_reason.map(|r| r.as_str())]))
+                .map(|d| json!([d.site_id, d.retry_at, d.wait_reason.map(WaitReason::as_str)]))
                 .collect();
             eq("deferrals", &json!(deferrals));
             let failures = chain.take_budget_failures(!outcome.contexts.is_empty());
@@ -181,12 +182,12 @@ async fn sources() {
                 .unwrap();
             let seen = &page.observation;
             steps.push(json!({
-                "titles": page.torrents.iter().map(|t| t.title()).collect::<Vec<_>>(),
+                "titles": page.torrents.iter().map(TorrentInfo::title).collect::<Vec<_>>(),
                 "observation": {
                     "attempted": seen.attempted, "outcome": seen.outcome.as_str(), "error": seen.error,
                     "raw_count": seen.raw_count, "has_more": seen.has_more,
                 },
-                "retry_at": page.retry_at, "wait_reason": page.wait_reason.map(|r| r.as_str()),
+                "retry_at": page.retry_at, "wait_reason": page.wait_reason.map(WaitReason::as_str),
                 "unavailable": page.unavailable.map(|e| e.to_string()),
             }));
         }
