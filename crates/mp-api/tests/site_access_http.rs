@@ -1,5 +1,5 @@
 //! 工单 #67 的站点接口契约回放：`GET /site/agent`、`/site/media/{media_type}`、`/site/test/{site_id}`、
-//! `/site/resource/{site_id}`。
+//! `/site/resource/{site_id}`，以及工单 #68 的 `POST /site/userdata/{site_id}`。
 //!
 //! `contracts/site_access/api.json` 由 `scripts/export_site_access_contract.py` 在 Python 版上导出；资源包、站点 HTTP
 //! 与浏览器换成与导出脚本相同的替身，逐项比较状态码、集合响应头、响应体、发出的站点请求与站点访问统计。
@@ -213,10 +213,9 @@ impl Harness {
     }
 
     async fn prepare(&self, contract: &Value, scenario: &Value) {
-        execute(&self.pool, "TRUNCATE site RESTART IDENTITY".to_owned()).await;
         execute(
             &self.pool,
-            "TRUNCATE sitestatistic RESTART IDENTITY".to_owned(),
+            "TRUNCATE site, sitestatistic, siteuserdata RESTART IDENTITY".to_owned(),
         )
         .await;
         for statement in scenario["seed"].as_array().unwrap() {
@@ -258,7 +257,9 @@ impl Harness {
         let user = request["user"].as_str().unwrap();
         let reply = send(
             &self.app,
-            Request::get(uri)
+            Request::builder()
+                .method(request["method"].as_str().unwrap_or("GET"))
+                .uri(uri)
                 .header("authorization", self.tokens[user].as_str().unwrap())
                 .body(Body::empty())
                 .unwrap(),
@@ -275,7 +276,7 @@ impl Harness {
     }
 }
 
-/// `freedate_diff` 随当前时间变化，不比较取值。
+/// `freedate_diff` 与用户数据的日期随当前时间变化，不比较取值。
 fn mask(value: &mut Value) {
     match value {
         Value::Object(map) => {
@@ -283,6 +284,11 @@ fn mask(value: &mut Value) {
                 && !diff.is_null()
             {
                 *diff = json!("<时间差>");
+            }
+            if let Some(day) = map.get_mut("updated_day")
+                && day.is_string()
+            {
+                *day = json!("<当天>");
             }
             map.values_mut().for_each(mask);
         }

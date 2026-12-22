@@ -4,6 +4,7 @@
 //! 只用标准输入输出逐行交换 JSON，不初始化日志与异步运行时。
 
 mod cookiecloud;
+mod site_data;
 mod site_resources;
 mod transfer_runtime;
 
@@ -332,6 +333,9 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     let cookiecloud =
         cookiecloud::CookieCloudJob::new(state.clone(), Arc::clone(&auth), bus.clone());
     cookiecloud.register(&scheduler);
+    // 站点数据（#68）：定时刷新全部站点，站点更新后刷新它的用户数据、缓存图标并清理站点配置。
+    let site_data = site_data::SiteDataJob::new(state.clone(), Arc::clone(&auth));
+    site_data.register(&scheduler, &bus);
     scheduler.init().await?;
     state.set_scheduler(scheduler.clone());
     site_resources::schedule_first_check(resources.as_ref(), auto_update, &scheduler);
@@ -353,6 +357,7 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     // 先停定时服务（不再产生新任务）与目录监控，再停整理队列，然后等在途 Outbox 主题，最后停事件总线
     // 并关闭连接池。
     cookiecloud.stop();
+    site_data.stop();
     scheduler.stop().await;
     transfer.stop().await;
     if !outbox.stop(OUTBOX_STOP_TIMEOUT).await {

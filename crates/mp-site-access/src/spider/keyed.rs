@@ -14,10 +14,10 @@ use crate::module::{SiteAccess, rate_config};
 use crate::value::{int, text_or_empty, truthy};
 
 /// API 拒绝或响应无效的说明（Python `ValueError`）。
-pub(super) type Checked<T> = Result<T, String>;
+pub(crate) type Checked<T> = Result<T, String>;
 
 /// 由站点配置得到的 API 访问上下文。
-pub(super) struct KeyedSite {
+pub(crate) struct KeyedSite {
     pub name: String,
     /// 网页根地址，不带末尾斜杠
     pub site_url: String,
@@ -29,7 +29,7 @@ pub(super) struct KeyedSite {
 }
 
 impl KeyedSite {
-    pub(super) fn new(access: &SiteAccess, site: &Value, name: &str, site_url: &str) -> Self {
+    pub(crate) fn new(access: &SiteAccess, site: &Value, name: &str, site_url: &str) -> Self {
         let text = |key: &str| text_or_empty(site.get(key));
         let site_url = common::base_url(site, "domain", site_url);
         Self {
@@ -45,7 +45,7 @@ impl KeyedSite {
     }
 
     /// 申请额度后请求 API；没有响应时为 `None`。
-    pub(super) async fn get(
+    pub(crate) async fn get(
         &self,
         access: &SiteAccess,
         path: &str,
@@ -65,7 +65,7 @@ impl KeyedSite {
     }
 
     /// 把搜索响应的检查结果换成搜索结果：限流抛给调用方并让站点冷却，其余写进失败说明。
-    pub(super) fn settle(
+    pub(crate) fn settle(
         &self,
         access: &SiteAccess,
         result: Checked<AdapterSearch>,
@@ -82,13 +82,13 @@ impl KeyedSite {
     }
 
     /// 没有填写密钥的搜索结果。
-    pub(super) fn missing_key(&self, hint: &str) -> AdapterSearch {
+    pub(crate) fn missing_key(&self, hint: &str) -> AdapterSearch {
         tracing::warn!("{} {hint}", self.name);
         failed_with(hint)
     }
 
     /// 连接检测的结论。
-    pub(super) fn verdict(
+    pub(crate) fn verdict(
         &self,
         access: &SiteAccess,
         result: Checked<(bool, String)>,
@@ -101,7 +101,7 @@ impl KeyedSite {
 }
 
 /// 整数 ID、计数与字节数：只认十进制整数或其文本。
-pub(super) fn integer(value: Option<&Value>, minimum: i64, error: &str) -> Checked<i64> {
+pub(crate) fn integer(value: Option<&Value>, minimum: i64, error: &str) -> Checked<i64> {
     static PATTERN: LazyLock<Regex> =
         LazyLock::new(|| Regex::new(r"^(?:0|[1-9][0-9]*)$").expect("正则合法"));
     let valid = match value {
@@ -115,7 +115,7 @@ pub(super) fn integer(value: Option<&Value>, minimum: i64, error: &str) -> Check
 }
 
 /// `integer(value or 0)`。
-pub(super) fn integer_or_zero(value: Option<&Value>, error: &str) -> Checked<i64> {
+pub(crate) fn integer_or_zero(value: Option<&Value>, error: &str) -> Checked<i64> {
     if truthy(value) {
         integer(value, 0, error)
     } else {
@@ -124,12 +124,12 @@ pub(super) fn integer_or_zero(value: Option<&Value>, error: &str) -> Checked<i64
 }
 
 /// 换票配方请求头里的密钥。
-pub(super) fn recipe_key(params: &Map<String, Value>) -> String {
+pub(crate) fn recipe_key(params: &Map<String, Value>) -> String {
     text_or_empty(params.get("header").and_then(|h| h.get("X-API-Key")))
 }
 
 /// 外部媒体身份：优先 `IMDb`，其次豆瓣。
-pub(super) fn media_identity(
+pub(crate) fn media_identity(
     item: &Map<String, Value>,
     imdb: &Regex,
 ) -> Option<(&'static str, String)> {

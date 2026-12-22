@@ -27,6 +27,7 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import base64
 import importlib.util
 import json
@@ -396,7 +397,22 @@ def api_scenarios() -> list[dict[str, Any]]:
                 req("/site/resource/99", "admin"), req("/site/resource/4", "admin"), req("/site/resource/1", "admin", page="-1"),
                 req("/site/resource/1", "admin", mtype="bad")]
     resource += [req("/site/resource/1", user) for user in PRINCIPALS]
+    sunny = {"schema": "SunnyPT", "url": BASE, "apikey": "synthetic-key", "api_url": "https://api.example.org/mp"}
+    profile = {"id": 42, "username": "tester", "level": "Power", "registered_at": "2020-01-02 03:04:05", "uploaded": 2048,
+               "downloaded": 1024, "ratio": 2, "bonus": 1.5, "seeding_count": 3, "unread_messages": 0}
+    refresh = {"example.org": nexus(**sunny)}
+    done = [reply({"code": 0, "data": profile}), reply({"code": 0, "data": {"unread_count": 0, "items": []}})]
+    post = lambda path, user="manager": {**req(path, user), "method": "POST"}  # noqa: E731
+    userdata = [post("/site/userdata/1", user) for user in PRINCIPALS] + [post(f"/site/userdata/{sid}") for sid in (99, 4, "x")]
     return [
+        {"name": "userdata", "seed": seed, "indexers": refresh, "replies": done * 2, "requests": userdata},
+        {"name": "userdata_failed", "seed": seed, "indexers": refresh, "replies": [reply({"code": 1, "msg": "密钥无效"}), {"fail": True}],
+         "requests": [post("/site/userdata/1")] * 2},
+        {"name": "userdata_no_message", "seed": seed, "indexers": {"example.org": nexus(url=BASE, public=True)}, "replies": [html("x")] * 9,
+         "requests": [post("/site/userdata/1")]},
+        {"name": "userdata_no_parser", "seed": seed, "indexers": {"example.org": nexus(url=BASE, schema="None", public=True)},
+         "requests": [post("/site/userdata/1")]},
+        {"name": "userdata_unsupported", "seed": seed, "indexers": {}, "requests": [post("/site/userdata/1")]},
         {"name": "agent", "seed": seed, "requests": agent}, {"name": "media", "seed": seed, "requests": media},
         {"name": "media_empty", "seed": seed, "indexers": {}, "requests": [req("/site/media/tv", "admin")]},
         {"name": "test", "seed": seed, "replies": [ok] * len(test), "requests": test},
@@ -517,15 +533,23 @@ class FakeHttp:
                    if v and not (str(k).lower() == "content-type" and v == default_type)}
         pairs = lambda value: [[str(k), str(v)] for k, item in (value or {}).items() if item is not None  # noqa: E731
                                for v in (item if isinstance(item, list) else [item])]
+        # 用户数据解析器逐次传入 Cookie、代理与超时，优先于客户端的默认值
+        option = lambda name: options.get(name, getattr(client, f"_{name}"))  # noqa: E731
+        cookies = option("cookies")
+        if isinstance(cookies, str):
+            from app.adapters.network.http import cookie_parse  # noqa: PLC0415
+
+            cookies = cookie_parse(cookies)
         body: Any = None
         if options.get("json") is not None:
-            body = {"json": options["json"]}
+            # 解析器翻页时改写同一个字典，记录请求发出时的内容
+            body = {"json": copy.deepcopy(options["json"])}
         elif options.get("data"):
             body = {"form": pairs(options["data"])}
         self.requests.append({
             "method": method.upper(), "url": url, "params": pairs(options.get("params")), "headers": headers,
-            "cookies": dict(client._cookies or {}), "proxy": self._proxy(client._proxies),  # noqa: SLF001
-            "timeout": client._timeout, "body": body, "redirects": options.get("follow_redirects", options.get("allow_redirects", True))})  # noqa: SLF001
+            "cookies": dict(cookies or {}), "proxy": self._proxy(option("proxies")), "timeout": option("timeout"),
+            "body": body, "redirects": options.get("follow_redirects", options.get("allow_redirects", True))})
         spec = self.replies.pop(0) if self.replies else {"status": 599, "headers": HTML, "body": "no route"}
         if spec.get("invalid"):
             raise ValueError("地址无效")
@@ -690,6 +714,13 @@ def _mask_time(value: Any) -> Any:
     return json.loads(re.sub(r"约 \d\d:\d\d 后", "约 <HH:MM> 后", json.dumps(value, ensure_ascii=False, default=str)))
 
 
+def _mask_day(body: Any) -> Any:
+    """用户数据的日期随导出时间变化。"""
+    if isinstance(body, dict) and isinstance(body.get("data"), dict) and body["data"].get("updated_day"):
+        body["data"]["updated_day"] = "<当天>"
+    return body
+
+
 def child_flows(payload_: dict[str, Any]) -> dict[str, Any]:
     runtime = Runtime(payload_)
     from app.application.site.observation import capture_site_search_observation  # noqa: PLC0415
@@ -779,6 +810,9 @@ def child_api(payload_: dict[str, Any]) -> dict[str, Any]:
     app.dependency_overrides[site_deps.get_site_query_service] = query_service
     app.dependency_overrides[site_deps.get_site_sync_query_service] = lambda: runtime.query_service
     client = TestClient(app, raise_server_exceptions=False)
+    runtime.module.init_module()
+    runtime.site_chain.eventmanager = SimpleNamespace(send_event=lambda *_args: None)
+    runtime.site_chain.post_message = lambda *_args: None
     scenarios = []
     for scenario in api_scenarios():
         runtime.reset(scenario)
@@ -787,12 +821,12 @@ def child_api(payload_: dict[str, Any]) -> dict[str, Any]:
         exchanges = []
         for request in scenario["requests"]:
             runtime.http.requests = []
-            response = client.get("/api/v1" + request["path"], params=request.get("query"),
+            response = client.request(request.get("method", "GET"), "/api/v1" + request["path"], params=request.get("query"),
                                   headers={"x-contract-user": request["user"]})
             headers = {h: response.headers[h] for h in ("x-total-count", "x-result-count", "x-page", "x-page-size")
                        if h in response.headers}
             exchanges.append({"request": request, "http": runtime.http.requests,
-                              "response": {"status": response.status_code, "headers": headers, "json": response.json()}})
+                              "response": {"status": response.status_code, "headers": headers, "json": _mask_day(response.json())}})
         scenarios.append({**{k: v for k, v in scenario.items() if k != "requests"}, "exchanges": exchanges,
                           "statistics": runtime.statistics()})
     runtime.engine.dispose()

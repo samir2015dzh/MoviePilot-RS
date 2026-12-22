@@ -37,6 +37,8 @@ impl Sleeper for FakeSleep {
 #[derive(Debug, Default)]
 pub struct FakeHttp {
     pub replies: Mutex<Vec<Value>>,
+    /// 按地址应答（优先于 `replies`）；每个地址按到达顺序取，最后一项重复使用，没有登记的地址返回 404
+    pub routes: Mutex<Map<String, Value>>,
     pub requests: Mutex<Vec<Value>>,
 }
 
@@ -96,14 +98,32 @@ fn unhex(text: &str) -> Vec<u8> {
 impl SiteHttp for FakeHttp {
     fn send(&self, request: SiteRequest) -> BoxFuture<'_, Result<SiteResponse, HttpError>> {
         self.requests.lock().unwrap().push(record(&request));
-        let reply = {
+        let mut routes = self.routes.lock().unwrap();
+        let reply = if routes.is_empty() {
             let mut replies = self.replies.lock().unwrap();
             if replies.is_empty() {
                 json!({"status": 599, "headers": {}, "body": "no route"})
             } else {
                 replies.remove(0)
             }
+        } else {
+            let query: Vec<String> = request
+                .params
+                .iter()
+                .map(|(k, v)| format!("{k}={v}"))
+                .collect();
+            let url = if query.is_empty() {
+                request.url.clone()
+            } else {
+                format!("{}?{}", request.url, query.join("&"))
+            };
+            match routes.get_mut(&url).and_then(Value::as_array_mut) {
+                Some(replies) if replies.len() > 1 => replies.remove(0),
+                Some(replies) => replies[0].clone(),
+                None => json!({"status": 404, "headers": {}, "body": "no route"}),
+            }
         };
+        drop(routes);
         Box::pin(async move {
             if reply["fail"] == true {
                 return Err(HttpError::NoResponse);
@@ -199,6 +219,7 @@ pub fn settings(contract: &Value) -> AccessSettings {
         normal_user_agent: text("normal_user_agent").unwrap_or_default(),
         proxy: text("proxy"),
         detect: DetectMode::Performance,
+        site_message: true,
     }
 }
 

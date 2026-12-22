@@ -22,12 +22,12 @@ const RETRIES: [u64; 2] = [3, 6];
 #[derive(Debug, Clone, Copy, Default)]
 pub struct FluxTorrent;
 
-struct FluxSite {
-    name: String,
-    url: String,
-    token: String,
-    context: ApiContext,
-    rate: SiteRateConfig,
+pub(crate) struct FluxSite {
+    pub name: String,
+    pub url: String,
+    pub token: String,
+    pub context: ApiContext,
+    pub rate: SiteRateConfig,
 }
 
 fn or_default(text: String, default: &str) -> String {
@@ -66,7 +66,7 @@ fn user_agent(settings: &AccessSettings, ua: Option<&str>) -> String {
 }
 
 impl FluxSite {
-    fn new(access: &SiteAccess, site: &Value) -> Self {
+    pub(crate) fn new(access: &SiteAccess, site: &Value) -> Self {
         let url = site_base_url(site);
         let mut context = ApiContext::new(access, site, 30);
         context.ua = user_agent(&access.settings(), text(site, "ua").as_deref());
@@ -83,7 +83,7 @@ impl FluxSite {
     }
 
     /// 每次请求都申请额度；503 最多再试两次。
-    async fn get(
+    pub(crate) async fn get(
         &self,
         access: &SiteAccess,
         path: &str,
@@ -93,7 +93,7 @@ impl FluxSite {
         loop {
             access.wait_for_site(&self.rate).await?;
             let mut request = self.context.request(
-                format!("{}{PREFIX}{path}", self.url),
+                format!("{}{path}", self.url),
                 &[
                     ("Authorization", &format!("Token {}", self.token)),
                     ("Accept", "application/json"),
@@ -186,7 +186,8 @@ impl FluxSite {
     }
 }
 
-fn is_zero(code: Option<&Value>) -> bool {
+/// Python `value == 0`。
+pub(crate) fn is_zero(code: Option<&Value>) -> bool {
     match code {
         Some(Value::Bool(flag)) => !flag,
         Some(code) => code.as_f64() == Some(0.0),
@@ -276,7 +277,7 @@ impl SiteAdapter for FluxTorrent {
                 params.push(("keyword".to_owned(), keyword.clone()));
             }
             let response = site
-                .get(access, "/torrents.json", &params)
+                .get(access, &format!("{PREFIX}/torrents.json"), &params)
                 .await
                 .map_err(SearchFailure::rate_limited)?;
             let Some(data) = site.data(response.as_ref()) else {
@@ -306,7 +307,9 @@ impl SiteAdapter for FluxTorrent {
             if site.token.is_empty() {
                 return Ok((false, "未配置开放 API Token（fxo_ 开头）".to_owned()));
             }
-            let response = site.get(access, "/user.json", &[]).await?;
+            let response = site
+                .get(access, &format!("{PREFIX}/user.json"), &[])
+                .await?;
             Ok(check_user(response.as_ref()))
         }))
     }

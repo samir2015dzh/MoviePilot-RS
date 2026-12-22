@@ -12,7 +12,7 @@
    "sqlalchemy": "2.0.52"
   },
   "hostname": "contract-host",
-  "items": 49
+  "items": 60
  },
  "principals": {
   "admin": {
@@ -844,6 +844,1346 @@
   }
  },
  "scenarios": [
+  {
+   "name": "userdata",
+   "seed": [
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (1, '站点甲', 'example.org', 'https://pt.example.org/', 2, 'https://pt.example.org/rss', 'uid=1; pass=x', 'UA/1', 'k1', 't1', 0, NULL, 0, 0, '{\"tag\": \"\\u7532\", \"n\": [1, 2]}'::json, 60, 10, 3, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (2, 'U2', 'u2.dmhy.org', 'https://u2.dmhy.org/', 1, NULL, 'c2', NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, false, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (3, '站点丙', 'sample.net', 'https://www.sample.net/', NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 1, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', 'qb')",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (4, '无域名', NULL, 'https://nodomain.example.com/', 5, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (5, '站点戊', 'fifth.org', 'https://fifth.org/', 2, NULL, NULL, NULL, NULL, NULL, 1, NULL, 1, 0, NULL, NULL, NULL, NULL, 30, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (6, '声明站', 'declared.example', 'https://declared.example/', 9, NULL, 'c6', NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "SELECT setval(pg_get_serial_sequence('site', 'id'), (SELECT max(id) FROM site))"
+   ],
+   "indexers": {
+    "example.org": {
+     "id": 1,
+     "name": "合成站",
+     "domain": "https://pt.example.org/",
+     "encoding": "UTF-8",
+     "public": false,
+     "search": {
+      "paths": [
+       {
+        "path": "torrents.php",
+        "method": "get"
+       }
+      ],
+      "params": {
+       "search": "{keyword}",
+       "search_area": 4
+      }
+     },
+     "category": {
+      "movie": [
+       {
+        "id": 401,
+        "cat": "Movies",
+        "desc": "电影"
+       }
+      ],
+      "tv": [
+       {
+        "id": 402,
+        "cat": "TV",
+        "desc": "剧集"
+       },
+       {
+        "id": 403,
+        "cat": "TV/Anime",
+        "desc": "动漫"
+       }
+      ]
+     },
+     "torrents": {
+      "list": {
+       "selector": "table.torrents > tr:has(\"table.torrentname\")"
+      },
+      "fields": {
+       "title_default": {
+        "selector": "a[href*=\"details.php?id=\"]"
+       },
+       "title_optional": {
+        "optional": true,
+        "selector": "a[title][href*=\"details.php?id=\"]",
+        "attribute": "title"
+       },
+       "title": {
+        "text": "{% if fields['title_optional'] %}{{ fields['title_optional'] }}{% else %}{{ fields['title_default'] }}{% endif %}"
+       },
+       "details": {
+        "selector": "a[href*=\"details.php?id=\"]",
+        "attribute": "href"
+       },
+       "download": {
+        "selector": "a[href*=\"download.php?id=\"]",
+        "attribute": "href"
+       },
+       "imdbid": {
+        "selector": "div.imdb_100 > a",
+        "attribute": "href",
+        "filters": [
+         {
+          "name": "re_search",
+          "args": [
+           "tt\\d+",
+           0
+          ]
+         }
+        ]
+       },
+       "date_elapsed": {
+        "selector": "td:nth-child(4) > span",
+        "optional": true
+       },
+       "date_added": {
+        "selector": "td:nth-child(4) > span",
+        "attribute": "title",
+        "optional": true
+       },
+       "date": {
+        "text": "{% if fields['date_elapsed'] or fields['date_added'] %}{{ fields['date_elapsed'] if fields['date_elapsed'] else fields['date_added'] }}{% else %}now{% endif %}",
+        "filters": [
+         {
+          "name": "dateparse",
+          "args": "%Y-%m-%d %H:%M:%S"
+         }
+        ]
+       },
+       "size": {
+        "selector": "td:nth-child(5)"
+       },
+       "seeders": {
+        "selector": "td:nth-child(6)"
+       },
+       "leechers": {
+        "selector": "td:nth-child(7)"
+       },
+       "grabs": {
+        "selector": "td:nth-child(8)"
+       },
+       "downloadvolumefactor": {
+        "case": {
+         "img.pro_free": 0,
+         "img.pro_free2up": 0,
+         "img.pro_50pct": 0.5,
+         "img.pro_30pct": 0.3,
+         "img.pro_50pctdown2up": 0.5,
+         "*": 1
+        }
+       },
+       "uploadvolumefactor": {
+        "case": {
+         "img.pro_50pctdown2up": 2,
+         "img.pro_free2up": 2,
+         "img.pro_2up": 2,
+         "*": 1
+        }
+       },
+       "free_deadline": {
+        "default_value": "",
+        "selector": "img.pro_free,img.pro_free2up,img.pro_50pct,img.pro_30pct,img.pro_50pctdown2up",
+        "attribute": "onmouseover",
+        "filters": [
+         {
+          "name": "re_search",
+          "args": [
+           "\\d+-\\d+-\\d+ \\d+:\\d+:\\d+",
+           0
+          ]
+         }
+        ]
+       },
+       "freedate": {
+        "selector": "td.embedded > span[title]",
+        "attribute": "title"
+       },
+       "description": {
+        "selector": "table.torrentname > tr > td.embedded",
+        "contents": -1
+       },
+       "labels": {
+        "selector": "table.torrentname > tr > td.embedded > span.tags"
+       },
+       "hr": {
+        "selector": "img.hitandrun"
+       },
+       "category": {
+        "selector": "a[href^=\"?cat=\"]",
+        "attribute": "href",
+        "filters": [
+         {
+          "name": "querystring",
+          "args": "cat"
+         }
+        ]
+       }
+      }
+     },
+     "cookie": "uid=1; pass=x",
+     "ua": "UA/1",
+     "proxy": 0,
+     "pri": 2,
+     "downloader": "qb",
+     "schema": "SunnyPT",
+     "url": "https://pt.example.org/",
+     "apikey": "synthetic-key",
+     "api_url": "https://api.example.org/mp"
+    }
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"data\": {\"id\": 42, \"username\": \"tester\", \"level\": \"Power\", \"registered_at\": \"2020-01-02 03:04:05\", \"uploaded\": 2048, \"downloaded\": 1024, \"ratio\": 2, \"bonus\": 1.5, \"seeding_count\": 3, \"unread_messages\": 0}}"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"data\": {\"unread_count\": 0, \"items\": []}}"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"data\": {\"id\": 42, \"username\": \"tester\", \"level\": \"Power\", \"registered_at\": \"2020-01-02 03:04:05\", \"uploaded\": 2048, \"downloaded\": 1024, \"ratio\": 2, \"bonus\": 1.5, \"seeding_count\": 3, \"unread_messages\": 0}}"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 0, \"data\": {\"unread_count\": 0, \"items\": []}}"
+    }
+   ],
+   "exchanges": [
+    {
+     "request": {
+      "path": "/site/userdata/1",
+      "user": "admin",
+      "method": "POST"
+     },
+     "http": [
+      {
+       "method": "GET",
+       "url": "https://api.example.org/mp/profile",
+       "params": [],
+       "headers": {
+        "accept": "application/json",
+        "user-agent": "UA/1",
+        "x-api-key": "synthetic-key"
+       },
+       "cookies": {},
+       "proxy": null,
+       "timeout": 60,
+       "body": null,
+       "redirects": true
+      },
+      {
+       "method": "GET",
+       "url": "https://api.example.org/mp/messages?unread_only=true&page=1&page_size=100",
+       "params": [],
+       "headers": {
+        "accept": "application/json",
+        "user-agent": "UA/1",
+        "x-api-key": "synthetic-key"
+       },
+       "cookies": {},
+       "proxy": null,
+       "timeout": 60,
+       "body": null,
+       "redirects": true
+      }
+     ],
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": true,
+       "message": "",
+       "data": {
+        "domain": "example.org",
+        "name": null,
+        "username": "tester",
+        "userid": 42,
+        "user_level": "Power",
+        "join_at": "2020-01-02 03:04:05",
+        "bonus": 1.5,
+        "upload": 2048,
+        "download": 1024,
+        "ratio": 2.0,
+        "seeding": 3,
+        "leeching": 0,
+        "seeding_size": 0,
+        "leeching_size": 0,
+        "seeding_info": [],
+        "message_unread": 0,
+        "message_unread_contents": [],
+        "err_msg": null,
+        "updated_day": "<当天>",
+        "updated_time": null
+       }
+      }
+     }
+    },
+    {
+     "request": {
+      "path": "/site/userdata/1",
+      "user": "manager",
+      "method": "POST"
+     },
+     "http": [
+      {
+       "method": "GET",
+       "url": "https://api.example.org/mp/profile",
+       "params": [],
+       "headers": {
+        "accept": "application/json",
+        "user-agent": "UA/1",
+        "x-api-key": "synthetic-key"
+       },
+       "cookies": {},
+       "proxy": null,
+       "timeout": 60,
+       "body": null,
+       "redirects": true
+      },
+      {
+       "method": "GET",
+       "url": "https://api.example.org/mp/messages?unread_only=true&page=1&page_size=100",
+       "params": [],
+       "headers": {
+        "accept": "application/json",
+        "user-agent": "UA/1",
+        "x-api-key": "synthetic-key"
+       },
+       "cookies": {},
+       "proxy": null,
+       "timeout": 60,
+       "body": null,
+       "redirects": true
+      }
+     ],
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": true,
+       "message": "",
+       "data": {
+        "domain": "example.org",
+        "name": null,
+        "username": "tester",
+        "userid": 42,
+        "user_level": "Power",
+        "join_at": "2020-01-02 03:04:05",
+        "bonus": 1.5,
+        "upload": 2048,
+        "download": 1024,
+        "ratio": 2.0,
+        "seeding": 3,
+        "leeching": 0,
+        "seeding_size": 0,
+        "leeching_size": 0,
+        "seeding_info": [],
+        "message_unread": 0,
+        "message_unread_contents": [],
+        "err_msg": null,
+        "updated_day": "<当天>",
+        "updated_time": null
+       }
+      }
+     }
+    },
+    {
+     "request": {
+      "path": "/site/userdata/1",
+      "user": "viewer",
+      "method": "POST"
+     },
+     "http": [],
+     "response": {
+      "status": 403,
+      "headers": {},
+      "json": {
+       "success": false,
+       "message": "用户权限不足",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "path": "/site/userdata/99",
+      "user": "manager",
+      "method": "POST"
+     },
+     "http": [],
+     "response": {
+      "status": 404,
+      "headers": {},
+      "json": {
+       "success": false,
+       "message": "站点 99 不存在",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "path": "/site/userdata/4",
+      "user": "manager",
+      "method": "POST"
+     },
+     "http": [],
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": false,
+       "message": "站点域名未配置",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "path": "/site/userdata/x",
+      "user": "manager",
+      "method": "POST"
+     },
+     "http": [],
+     "response": {
+      "status": 422,
+      "headers": {},
+      "json": {
+       "success": false,
+       "message": "请求参数不正确",
+       "data": [
+        {
+         "location": [
+          "path",
+          "site_id"
+         ],
+         "message": "Input should be a valid integer, unable to parse string as an integer",
+         "error_type": "int_parsing"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "statistics": []
+  },
+  {
+   "name": "userdata_failed",
+   "seed": [
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (1, '站点甲', 'example.org', 'https://pt.example.org/', 2, 'https://pt.example.org/rss', 'uid=1; pass=x', 'UA/1', 'k1', 't1', 0, NULL, 0, 0, '{\"tag\": \"\\u7532\", \"n\": [1, 2]}'::json, 60, 10, 3, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (2, 'U2', 'u2.dmhy.org', 'https://u2.dmhy.org/', 1, NULL, 'c2', NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, false, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (3, '站点丙', 'sample.net', 'https://www.sample.net/', NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 1, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', 'qb')",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (4, '无域名', NULL, 'https://nodomain.example.com/', 5, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (5, '站点戊', 'fifth.org', 'https://fifth.org/', 2, NULL, NULL, NULL, NULL, NULL, 1, NULL, 1, 0, NULL, NULL, NULL, NULL, 30, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (6, '声明站', 'declared.example', 'https://declared.example/', 9, NULL, 'c6', NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "SELECT setval(pg_get_serial_sequence('site', 'id'), (SELECT max(id) FROM site))"
+   ],
+   "indexers": {
+    "example.org": {
+     "id": 1,
+     "name": "合成站",
+     "domain": "https://pt.example.org/",
+     "encoding": "UTF-8",
+     "public": false,
+     "search": {
+      "paths": [
+       {
+        "path": "torrents.php",
+        "method": "get"
+       }
+      ],
+      "params": {
+       "search": "{keyword}",
+       "search_area": 4
+      }
+     },
+     "category": {
+      "movie": [
+       {
+        "id": 401,
+        "cat": "Movies",
+        "desc": "电影"
+       }
+      ],
+      "tv": [
+       {
+        "id": 402,
+        "cat": "TV",
+        "desc": "剧集"
+       },
+       {
+        "id": 403,
+        "cat": "TV/Anime",
+        "desc": "动漫"
+       }
+      ]
+     },
+     "torrents": {
+      "list": {
+       "selector": "table.torrents > tr:has(\"table.torrentname\")"
+      },
+      "fields": {
+       "title_default": {
+        "selector": "a[href*=\"details.php?id=\"]"
+       },
+       "title_optional": {
+        "optional": true,
+        "selector": "a[title][href*=\"details.php?id=\"]",
+        "attribute": "title"
+       },
+       "title": {
+        "text": "{% if fields['title_optional'] %}{{ fields['title_optional'] }}{% else %}{{ fields['title_default'] }}{% endif %}"
+       },
+       "details": {
+        "selector": "a[href*=\"details.php?id=\"]",
+        "attribute": "href"
+       },
+       "download": {
+        "selector": "a[href*=\"download.php?id=\"]",
+        "attribute": "href"
+       },
+       "imdbid": {
+        "selector": "div.imdb_100 > a",
+        "attribute": "href",
+        "filters": [
+         {
+          "name": "re_search",
+          "args": [
+           "tt\\d+",
+           0
+          ]
+         }
+        ]
+       },
+       "date_elapsed": {
+        "selector": "td:nth-child(4) > span",
+        "optional": true
+       },
+       "date_added": {
+        "selector": "td:nth-child(4) > span",
+        "attribute": "title",
+        "optional": true
+       },
+       "date": {
+        "text": "{% if fields['date_elapsed'] or fields['date_added'] %}{{ fields['date_elapsed'] if fields['date_elapsed'] else fields['date_added'] }}{% else %}now{% endif %}",
+        "filters": [
+         {
+          "name": "dateparse",
+          "args": "%Y-%m-%d %H:%M:%S"
+         }
+        ]
+       },
+       "size": {
+        "selector": "td:nth-child(5)"
+       },
+       "seeders": {
+        "selector": "td:nth-child(6)"
+       },
+       "leechers": {
+        "selector": "td:nth-child(7)"
+       },
+       "grabs": {
+        "selector": "td:nth-child(8)"
+       },
+       "downloadvolumefactor": {
+        "case": {
+         "img.pro_free": 0,
+         "img.pro_free2up": 0,
+         "img.pro_50pct": 0.5,
+         "img.pro_30pct": 0.3,
+         "img.pro_50pctdown2up": 0.5,
+         "*": 1
+        }
+       },
+       "uploadvolumefactor": {
+        "case": {
+         "img.pro_50pctdown2up": 2,
+         "img.pro_free2up": 2,
+         "img.pro_2up": 2,
+         "*": 1
+        }
+       },
+       "free_deadline": {
+        "default_value": "",
+        "selector": "img.pro_free,img.pro_free2up,img.pro_50pct,img.pro_30pct,img.pro_50pctdown2up",
+        "attribute": "onmouseover",
+        "filters": [
+         {
+          "name": "re_search",
+          "args": [
+           "\\d+-\\d+-\\d+ \\d+:\\d+:\\d+",
+           0
+          ]
+         }
+        ]
+       },
+       "freedate": {
+        "selector": "td.embedded > span[title]",
+        "attribute": "title"
+       },
+       "description": {
+        "selector": "table.torrentname > tr > td.embedded",
+        "contents": -1
+       },
+       "labels": {
+        "selector": "table.torrentname > tr > td.embedded > span.tags"
+       },
+       "hr": {
+        "selector": "img.hitandrun"
+       },
+       "category": {
+        "selector": "a[href^=\"?cat=\"]",
+        "attribute": "href",
+        "filters": [
+         {
+          "name": "querystring",
+          "args": "cat"
+         }
+        ]
+       }
+      }
+     },
+     "cookie": "uid=1; pass=x",
+     "ua": "UA/1",
+     "proxy": 0,
+     "pri": 2,
+     "downloader": "qb",
+     "schema": "SunnyPT",
+     "url": "https://pt.example.org/",
+     "apikey": "synthetic-key",
+     "api_url": "https://api.example.org/mp"
+    }
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"code\": 1, \"msg\": \"密钥无效\"}"
+    },
+    {
+     "fail": true
+    }
+   ],
+   "exchanges": [
+    {
+     "request": {
+      "path": "/site/userdata/1",
+      "user": "manager",
+      "method": "POST"
+     },
+     "http": [
+      {
+       "method": "GET",
+       "url": "https://api.example.org/mp/profile",
+       "params": [],
+       "headers": {
+        "accept": "application/json",
+        "user-agent": "UA/1",
+        "x-api-key": "synthetic-key"
+       },
+       "cookies": {},
+       "proxy": null,
+       "timeout": 60,
+       "body": null,
+       "redirects": true
+      },
+      {
+       "method": "GET",
+       "url": "https://api.example.org/mp/messages?unread_only=true&page=1&page_size=100",
+       "params": [],
+       "headers": {
+        "accept": "application/json",
+        "user-agent": "UA/1",
+        "x-api-key": "synthetic-key"
+       },
+       "cookies": {},
+       "proxy": null,
+       "timeout": 60,
+       "body": null,
+       "redirects": true
+      },
+      {
+       "method": "GET",
+       "url": "https://pt.example.org/",
+       "params": [],
+       "headers": {
+        "user-agent": "UA/1"
+       },
+       "cookies": {
+        "uid": "1",
+        "pass": "x"
+       },
+       "proxy": null,
+       "timeout": 60,
+       "body": null,
+       "redirects": true
+      },
+      {
+       "method": "GET",
+       "url": "https://pt.example.org/",
+       "params": [],
+       "headers": {
+        "user-agent": "UA/1"
+       },
+       "cookies": {
+        "uid": "1",
+        "pass": "x"
+       },
+       "proxy": null,
+       "timeout": 60,
+       "body": null,
+       "redirects": true
+      },
+      {
+       "method": "GET",
+       "url": "https://pt.example.org/",
+       "params": [],
+       "headers": {
+        "user-agent": "UA/1"
+       },
+       "cookies": {
+        "uid": "1",
+        "pass": "x"
+       },
+       "proxy": null,
+       "timeout": 60,
+       "body": null,
+       "redirects": true
+      }
+     ],
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": false,
+       "message": "获取未读消息失败，未收到 API 响应",
+       "data": null
+      }
+     }
+    },
+    {
+     "request": {
+      "path": "/site/userdata/1",
+      "user": "manager",
+      "method": "POST"
+     },
+     "http": [
+      {
+       "method": "GET",
+       "url": "https://api.example.org/mp/profile",
+       "params": [],
+       "headers": {
+        "accept": "application/json",
+        "user-agent": "UA/1",
+        "x-api-key": "synthetic-key"
+       },
+       "cookies": {},
+       "proxy": null,
+       "timeout": 60,
+       "body": null,
+       "redirects": true
+      },
+      {
+       "method": "GET",
+       "url": "https://api.example.org/mp/messages?unread_only=true&page=1&page_size=100",
+       "params": [],
+       "headers": {
+        "accept": "application/json",
+        "user-agent": "UA/1",
+        "x-api-key": "synthetic-key"
+       },
+       "cookies": {},
+       "proxy": null,
+       "timeout": 60,
+       "body": null,
+       "redirects": true
+      },
+      {
+       "method": "GET",
+       "url": "https://pt.example.org/",
+       "params": [],
+       "headers": {
+        "user-agent": "UA/1"
+       },
+       "cookies": {
+        "uid": "1",
+        "pass": "x"
+       },
+       "proxy": null,
+       "timeout": 60,
+       "body": null,
+       "redirects": true
+      },
+      {
+       "method": "GET",
+       "url": "https://pt.example.org/",
+       "params": [],
+       "headers": {
+        "user-agent": "UA/1"
+       },
+       "cookies": {
+        "uid": "1",
+        "pass": "x"
+       },
+       "proxy": null,
+       "timeout": 60,
+       "body": null,
+       "redirects": true
+      },
+      {
+       "method": "GET",
+       "url": "https://pt.example.org/",
+       "params": [],
+       "headers": {
+        "user-agent": "UA/1"
+       },
+       "cookies": {
+        "uid": "1",
+        "pass": "x"
+       },
+       "proxy": null,
+       "timeout": 60,
+       "body": null,
+       "redirects": true
+      }
+     ],
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": false,
+       "message": "获取未读消息失败，未收到 API 响应",
+       "data": null
+      }
+     }
+    }
+   ],
+   "statistics": []
+  },
+  {
+   "name": "userdata_no_message",
+   "seed": [
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (1, '站点甲', 'example.org', 'https://pt.example.org/', 2, 'https://pt.example.org/rss', 'uid=1; pass=x', 'UA/1', 'k1', 't1', 0, NULL, 0, 0, '{\"tag\": \"\\u7532\", \"n\": [1, 2]}'::json, 60, 10, 3, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (2, 'U2', 'u2.dmhy.org', 'https://u2.dmhy.org/', 1, NULL, 'c2', NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, false, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (3, '站点丙', 'sample.net', 'https://www.sample.net/', NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 1, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', 'qb')",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (4, '无域名', NULL, 'https://nodomain.example.com/', 5, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (5, '站点戊', 'fifth.org', 'https://fifth.org/', 2, NULL, NULL, NULL, NULL, NULL, 1, NULL, 1, 0, NULL, NULL, NULL, NULL, 30, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (6, '声明站', 'declared.example', 'https://declared.example/', 9, NULL, 'c6', NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "SELECT setval(pg_get_serial_sequence('site', 'id'), (SELECT max(id) FROM site))"
+   ],
+   "indexers": {
+    "example.org": {
+     "id": 1,
+     "name": "合成站",
+     "domain": "https://pt.example.org/",
+     "encoding": "UTF-8",
+     "public": true,
+     "search": {
+      "paths": [
+       {
+        "path": "torrents.php",
+        "method": "get"
+       }
+      ],
+      "params": {
+       "search": "{keyword}",
+       "search_area": 4
+      }
+     },
+     "category": {
+      "movie": [
+       {
+        "id": 401,
+        "cat": "Movies",
+        "desc": "电影"
+       }
+      ],
+      "tv": [
+       {
+        "id": 402,
+        "cat": "TV",
+        "desc": "剧集"
+       },
+       {
+        "id": 403,
+        "cat": "TV/Anime",
+        "desc": "动漫"
+       }
+      ]
+     },
+     "torrents": {
+      "list": {
+       "selector": "table.torrents > tr:has(\"table.torrentname\")"
+      },
+      "fields": {
+       "title_default": {
+        "selector": "a[href*=\"details.php?id=\"]"
+       },
+       "title_optional": {
+        "optional": true,
+        "selector": "a[title][href*=\"details.php?id=\"]",
+        "attribute": "title"
+       },
+       "title": {
+        "text": "{% if fields['title_optional'] %}{{ fields['title_optional'] }}{% else %}{{ fields['title_default'] }}{% endif %}"
+       },
+       "details": {
+        "selector": "a[href*=\"details.php?id=\"]",
+        "attribute": "href"
+       },
+       "download": {
+        "selector": "a[href*=\"download.php?id=\"]",
+        "attribute": "href"
+       },
+       "imdbid": {
+        "selector": "div.imdb_100 > a",
+        "attribute": "href",
+        "filters": [
+         {
+          "name": "re_search",
+          "args": [
+           "tt\\d+",
+           0
+          ]
+         }
+        ]
+       },
+       "date_elapsed": {
+        "selector": "td:nth-child(4) > span",
+        "optional": true
+       },
+       "date_added": {
+        "selector": "td:nth-child(4) > span",
+        "attribute": "title",
+        "optional": true
+       },
+       "date": {
+        "text": "{% if fields['date_elapsed'] or fields['date_added'] %}{{ fields['date_elapsed'] if fields['date_elapsed'] else fields['date_added'] }}{% else %}now{% endif %}",
+        "filters": [
+         {
+          "name": "dateparse",
+          "args": "%Y-%m-%d %H:%M:%S"
+         }
+        ]
+       },
+       "size": {
+        "selector": "td:nth-child(5)"
+       },
+       "seeders": {
+        "selector": "td:nth-child(6)"
+       },
+       "leechers": {
+        "selector": "td:nth-child(7)"
+       },
+       "grabs": {
+        "selector": "td:nth-child(8)"
+       },
+       "downloadvolumefactor": {
+        "case": {
+         "img.pro_free": 0,
+         "img.pro_free2up": 0,
+         "img.pro_50pct": 0.5,
+         "img.pro_30pct": 0.3,
+         "img.pro_50pctdown2up": 0.5,
+         "*": 1
+        }
+       },
+       "uploadvolumefactor": {
+        "case": {
+         "img.pro_50pctdown2up": 2,
+         "img.pro_free2up": 2,
+         "img.pro_2up": 2,
+         "*": 1
+        }
+       },
+       "free_deadline": {
+        "default_value": "",
+        "selector": "img.pro_free,img.pro_free2up,img.pro_50pct,img.pro_30pct,img.pro_50pctdown2up",
+        "attribute": "onmouseover",
+        "filters": [
+         {
+          "name": "re_search",
+          "args": [
+           "\\d+-\\d+-\\d+ \\d+:\\d+:\\d+",
+           0
+          ]
+         }
+        ]
+       },
+       "freedate": {
+        "selector": "td.embedded > span[title]",
+        "attribute": "title"
+       },
+       "description": {
+        "selector": "table.torrentname > tr > td.embedded",
+        "contents": -1
+       },
+       "labels": {
+        "selector": "table.torrentname > tr > td.embedded > span.tags"
+       },
+       "hr": {
+        "selector": "img.hitandrun"
+       },
+       "category": {
+        "selector": "a[href^=\"?cat=\"]",
+        "attribute": "href",
+        "filters": [
+         {
+          "name": "querystring",
+          "args": "cat"
+         }
+        ]
+       }
+      }
+     },
+     "cookie": "uid=1; pass=x",
+     "ua": "UA/1",
+     "proxy": 0,
+     "pri": 2,
+     "downloader": "qb",
+     "url": "https://pt.example.org/"
+    }
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "x"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "x"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "x"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "x"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "x"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "x"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "x"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "x"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "x"
+    }
+   ],
+   "exchanges": [
+    {
+     "request": {
+      "path": "/site/userdata/1",
+      "user": "manager",
+      "method": "POST"
+     },
+     "http": [],
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": false,
+       "message": "未获取到站点用户数据，请检查 Cookie 是否有效！",
+       "data": null
+      }
+     }
+    }
+   ],
+   "statistics": []
+  },
+  {
+   "name": "userdata_no_parser",
+   "seed": [
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (1, '站点甲', 'example.org', 'https://pt.example.org/', 2, 'https://pt.example.org/rss', 'uid=1; pass=x', 'UA/1', 'k1', 't1', 0, NULL, 0, 0, '{\"tag\": \"\\u7532\", \"n\": [1, 2]}'::json, 60, 10, 3, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (2, 'U2', 'u2.dmhy.org', 'https://u2.dmhy.org/', 1, NULL, 'c2', NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, false, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (3, '站点丙', 'sample.net', 'https://www.sample.net/', NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 1, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', 'qb')",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (4, '无域名', NULL, 'https://nodomain.example.com/', 5, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (5, '站点戊', 'fifth.org', 'https://fifth.org/', 2, NULL, NULL, NULL, NULL, NULL, 1, NULL, 1, 0, NULL, NULL, NULL, NULL, 30, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (6, '声明站', 'declared.example', 'https://declared.example/', 9, NULL, 'c6', NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "SELECT setval(pg_get_serial_sequence('site', 'id'), (SELECT max(id) FROM site))"
+   ],
+   "indexers": {
+    "example.org": {
+     "id": 1,
+     "name": "合成站",
+     "domain": "https://pt.example.org/",
+     "encoding": "UTF-8",
+     "public": true,
+     "search": {
+      "paths": [
+       {
+        "path": "torrents.php",
+        "method": "get"
+       }
+      ],
+      "params": {
+       "search": "{keyword}",
+       "search_area": 4
+      }
+     },
+     "category": {
+      "movie": [
+       {
+        "id": 401,
+        "cat": "Movies",
+        "desc": "电影"
+       }
+      ],
+      "tv": [
+       {
+        "id": 402,
+        "cat": "TV",
+        "desc": "剧集"
+       },
+       {
+        "id": 403,
+        "cat": "TV/Anime",
+        "desc": "动漫"
+       }
+      ]
+     },
+     "torrents": {
+      "list": {
+       "selector": "table.torrents > tr:has(\"table.torrentname\")"
+      },
+      "fields": {
+       "title_default": {
+        "selector": "a[href*=\"details.php?id=\"]"
+       },
+       "title_optional": {
+        "optional": true,
+        "selector": "a[title][href*=\"details.php?id=\"]",
+        "attribute": "title"
+       },
+       "title": {
+        "text": "{% if fields['title_optional'] %}{{ fields['title_optional'] }}{% else %}{{ fields['title_default'] }}{% endif %}"
+       },
+       "details": {
+        "selector": "a[href*=\"details.php?id=\"]",
+        "attribute": "href"
+       },
+       "download": {
+        "selector": "a[href*=\"download.php?id=\"]",
+        "attribute": "href"
+       },
+       "imdbid": {
+        "selector": "div.imdb_100 > a",
+        "attribute": "href",
+        "filters": [
+         {
+          "name": "re_search",
+          "args": [
+           "tt\\d+",
+           0
+          ]
+         }
+        ]
+       },
+       "date_elapsed": {
+        "selector": "td:nth-child(4) > span",
+        "optional": true
+       },
+       "date_added": {
+        "selector": "td:nth-child(4) > span",
+        "attribute": "title",
+        "optional": true
+       },
+       "date": {
+        "text": "{% if fields['date_elapsed'] or fields['date_added'] %}{{ fields['date_elapsed'] if fields['date_elapsed'] else fields['date_added'] }}{% else %}now{% endif %}",
+        "filters": [
+         {
+          "name": "dateparse",
+          "args": "%Y-%m-%d %H:%M:%S"
+         }
+        ]
+       },
+       "size": {
+        "selector": "td:nth-child(5)"
+       },
+       "seeders": {
+        "selector": "td:nth-child(6)"
+       },
+       "leechers": {
+        "selector": "td:nth-child(7)"
+       },
+       "grabs": {
+        "selector": "td:nth-child(8)"
+       },
+       "downloadvolumefactor": {
+        "case": {
+         "img.pro_free": 0,
+         "img.pro_free2up": 0,
+         "img.pro_50pct": 0.5,
+         "img.pro_30pct": 0.3,
+         "img.pro_50pctdown2up": 0.5,
+         "*": 1
+        }
+       },
+       "uploadvolumefactor": {
+        "case": {
+         "img.pro_50pctdown2up": 2,
+         "img.pro_free2up": 2,
+         "img.pro_2up": 2,
+         "*": 1
+        }
+       },
+       "free_deadline": {
+        "default_value": "",
+        "selector": "img.pro_free,img.pro_free2up,img.pro_50pct,img.pro_30pct,img.pro_50pctdown2up",
+        "attribute": "onmouseover",
+        "filters": [
+         {
+          "name": "re_search",
+          "args": [
+           "\\d+-\\d+-\\d+ \\d+:\\d+:\\d+",
+           0
+          ]
+         }
+        ]
+       },
+       "freedate": {
+        "selector": "td.embedded > span[title]",
+        "attribute": "title"
+       },
+       "description": {
+        "selector": "table.torrentname > tr > td.embedded",
+        "contents": -1
+       },
+       "labels": {
+        "selector": "table.torrentname > tr > td.embedded > span.tags"
+       },
+       "hr": {
+        "selector": "img.hitandrun"
+       },
+       "category": {
+        "selector": "a[href^=\"?cat=\"]",
+        "attribute": "href",
+        "filters": [
+         {
+          "name": "querystring",
+          "args": "cat"
+         }
+        ]
+       }
+      }
+     },
+     "cookie": "uid=1; pass=x",
+     "ua": "UA/1",
+     "proxy": 0,
+     "pri": 2,
+     "downloader": "qb",
+     "url": "https://pt.example.org/",
+     "schema": "None"
+    }
+   },
+   "exchanges": [
+    {
+     "request": {
+      "path": "/site/userdata/1",
+      "user": "manager",
+      "method": "POST"
+     },
+     "http": [],
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": false,
+       "message": "未获取到站点用户数据，请检查 Cookie 是否有效！",
+       "data": null
+      }
+     }
+    }
+   ],
+   "statistics": []
+  },
+  {
+   "name": "userdata_unsupported",
+   "seed": [
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (1, '站点甲', 'example.org', 'https://pt.example.org/', 2, 'https://pt.example.org/rss', 'uid=1; pass=x', 'UA/1', 'k1', 't1', 0, NULL, 0, 0, '{\"tag\": \"\\u7532\", \"n\": [1, 2]}'::json, 60, 10, 3, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (2, 'U2', 'u2.dmhy.org', 'https://u2.dmhy.org/', 1, NULL, 'c2', NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, false, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (3, '站点丙', 'sample.net', 'https://www.sample.net/', NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 1, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', 'qb')",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (4, '无域名', NULL, 'https://nodomain.example.com/', 5, NULL, NULL, NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (5, '站点戊', 'fifth.org', 'https://fifth.org/', 2, NULL, NULL, NULL, NULL, NULL, 1, NULL, 1, 0, NULL, NULL, NULL, NULL, 30, true, '2026-12-01 10:00:00', NULL)",
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (6, '声明站', 'declared.example', 'https://declared.example/', 9, NULL, 'c6', NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "SELECT setval(pg_get_serial_sequence('site', 'id'), (SELECT max(id) FROM site))"
+   ],
+   "indexers": {},
+   "exchanges": [
+    {
+     "request": {
+      "path": "/site/userdata/1",
+      "user": "manager",
+      "method": "POST"
+     },
+     "http": [],
+     "response": {
+      "status": 200,
+      "headers": {},
+      "json": {
+       "success": false,
+       "message": "站点不支持索引或未通过用户认证！",
+       "data": null
+      }
+     }
+    }
+   ],
+   "statistics": []
+  },
   {
    "name": "agent",
    "seed": [
