@@ -4,7 +4,7 @@
 //! `contracts/site_resource/api.json` 由 `scripts/export_site_resource_contract.py` 在 Python 版上导出：资源包换成
 //! 合成的 `SitesHelper` 替身（认证站点、站点目录、索引定义都来自契约，不含任何真实站点定义）。这里给 Rust 版注入
 //! 同样的替身，逐项比较状态码、集合响应头、响应体、`check_user` 的调用、站点事件与写入的系统配置，场景结束后比较
-//! 站点表。Python 重置站点后触发的 `cookiecloud` 任务在 Rust 版要等 #66 才登记，这里不比较。
+//! 站点表。重置站点后触发的 `cookiecloud` 任务由 `cookiecloud_http.rs` 比较。
 //!
 //! 需要环境变量 `MOVIEPILOT_TEST_PG_URL`（见 `crates/mp-db/tests/support`）。
 

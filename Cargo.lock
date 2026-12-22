@@ -1833,6 +1833,7 @@ dependencies = [
  "mp-auth",
  "mp-classify",
  "mp-config",
+ "mp-cookiecloud",
  "mp-core",
  "mp-db",
  "mp-download",
@@ -1862,6 +1863,7 @@ version = "0.1.0"
 dependencies = [
  "axum",
  "base64 0.22.1",
+ "flate2",
  "form_urlencoded",
  "futures-util",
  "http-body-util",
@@ -1869,6 +1871,7 @@ dependencies = [
  "mp-auth",
  "mp-classify",
  "mp-config",
+ "mp-cookiecloud",
  "mp-core",
  "mp-db",
  "mp-download",
@@ -1958,6 +1961,35 @@ dependencies = [
  "indexmap",
  "serde_json",
  "thiserror",
+ "tracing",
+]
+
+[[package]]
+name = "mp-cookiecloud"
+version = "0.1.0"
+dependencies = [
+ "aes",
+ "cbc",
+ "flate2",
+ "hex",
+ "jiff",
+ "md-5",
+ "mp-config",
+ "mp-core",
+ "mp-db",
+ "mp-download",
+ "mp-http",
+ "mp-indexer",
+ "mp-media",
+ "mp-meta",
+ "mp-resource",
+ "mp-site",
+ "mp-site-access",
+ "mp-sitebridge",
+ "mp-torrent",
+ "serde_json",
+ "sqlx",
+ "tokio",
  "tracing",
 ]
 

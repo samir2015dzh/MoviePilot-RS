@@ -1,0 +1,6397 @@
+{
+ "meta": {
+  "generator": "scripts/export_cookiecloud_contract.py",
+  "git": {
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {
+   "pydantic": "2.13.4",
+   "fastapi": "0.141.1",
+   "sqlalchemy": "2.0.52"
+  },
+  "hostname": "contract-host",
+  "items": 45
+ },
+ "scenarios": [
+  {
+   "name": "下载失败（手动）",
+   "manual": true,
+   "stop_after": null,
+   "seed": [],
+   "indexers": {
+    "example.org": {
+     "id": "样例站",
+     "name": "样例站",
+     "domain": "https://pt.example.org/",
+     "public": false
+    },
+    "example.net": {
+     "id": "第二站",
+     "name": "第二站",
+     "domain": "https://pt.example.net/",
+     "public": false,
+     "ua": "Indexer-UA/2.0",
+     "login_path": "/index.php"
+    },
+    "example.com": {
+     "id": "公开站",
+     "name": "公开站",
+     "domain": "https://public.example.com/",
+     "public": true
+    }
+   },
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false,
+    "COOKIECLOUD_BLACKLIST": null,
+    "PROXY_HOST": null
+   },
+   "replies": [
+    {
+     "fail": true
+    }
+   ],
+   "result": {
+    "value": [
+     false,
+     "CookieCloud请求失败，请检查服务器地址、用户KEY及加密密码是否正确"
+    ]
+   },
+   "progress": [
+    {
+     "value": 0.0,
+     "text": "开始下载 CookieCloud 数据 ...",
+     "data": null
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud同步失败：CookieCloud请求失败，请检查服务器地址、用户KEY及加密密码是否正确",
+     "data": null
+    }
+   ],
+   "messages": [
+    {
+     "message": "CookieCloud请求失败，请检查服务器地址、用户KEY及加密密码是否正确",
+     "title": "CookieCloud同步失败",
+     "role": "system",
+     "level": "error"
+    }
+   ],
+   "events": [],
+   "rss": [],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sites": [],
+   "statistics": []
+  },
+  {
+   "name": "下载失败（定时）",
+   "manual": false,
+   "stop_after": null,
+   "seed": [],
+   "indexers": {
+    "example.org": {
+     "id": "样例站",
+     "name": "样例站",
+     "domain": "https://pt.example.org/",
+     "public": false
+    },
+    "example.net": {
+     "id": "第二站",
+     "name": "第二站",
+     "domain": "https://pt.example.net/",
+     "public": false,
+     "ua": "Indexer-UA/2.0",
+     "login_path": "/index.php"
+    },
+    "example.com": {
+     "id": "公开站",
+     "name": "公开站",
+     "domain": "https://public.example.com/",
+     "public": true
+    }
+   },
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false,
+    "COOKIECLOUD_BLACKLIST": null,
+    "PROXY_HOST": null
+   },
+   "replies": [
+    {
+     "fail": true
+    }
+   ],
+   "result": {
+    "value": [
+     false,
+     "CookieCloud请求失败，请检查服务器地址、用户KEY及加密密码是否正确"
+    ]
+   },
+   "progress": [
+    {
+     "value": 0.0,
+     "text": "开始下载 CookieCloud 数据 ...",
+     "data": null
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud同步失败：CookieCloud请求失败，请检查服务器地址、用户KEY及加密密码是否正确",
+     "data": null
+    }
+   ],
+   "messages": [],
+   "events": [],
+   "rss": [],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sites": [],
+   "statistics": []
+  },
+  {
+   "name": "没有 Cookie",
+   "manual": true,
+   "stop_after": null,
+   "seed": [],
+   "indexers": {
+    "example.org": {
+     "id": "样例站",
+     "name": "样例站",
+     "domain": "https://pt.example.org/",
+     "public": false
+    },
+    "example.net": {
+     "id": "第二站",
+     "name": "第二站",
+     "domain": "https://pt.example.net/",
+     "public": false,
+     "ua": "Indexer-UA/2.0",
+     "login_path": "/index.php"
+    },
+    "example.com": {
+     "id": "公开站",
+     "name": "公开站",
+     "domain": "https://public.example.com/",
+     "public": true
+    }
+   },
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false,
+    "COOKIECLOUD_BLACKLIST": null,
+    "PROXY_HOST": null
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnUjmzhGTlVImoJKTOWUcbW1\"}"
+    }
+   ],
+   "result": {
+    "value": [
+     false,
+     ""
+    ]
+   },
+   "progress": [
+    {
+     "value": 0.0,
+     "text": "开始下载 CookieCloud 数据 ...",
+     "data": null
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud同步失败：",
+     "data": null
+    }
+   ],
+   "messages": [
+    {
+     "message": "",
+     "title": "CookieCloud同步失败",
+     "role": "system",
+     "level": "error"
+    }
+   ],
+   "events": [],
+   "rss": [],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sites": [],
+   "statistics": []
+  },
+  {
+   "name": "数据结构异常",
+   "manual": true,
+   "stop_after": null,
+   "seed": [],
+   "indexers": {
+    "example.org": {
+     "id": "样例站",
+     "name": "样例站",
+     "domain": "https://pt.example.org/",
+     "public": false
+    },
+    "example.net": {
+     "id": "第二站",
+     "name": "第二站",
+     "domain": "https://pt.example.net/",
+     "public": false,
+     "ua": "Indexer-UA/2.0",
+     "login_path": "/index.php"
+    },
+    "example.com": {
+     "id": "公开站",
+     "name": "公开站",
+     "domain": "https://public.example.com/",
+     "public": true
+    }
+   },
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false,
+    "COOKIECLOUD_BLACKLIST": null,
+    "PROXY_HOST": null
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVv+l4zWlHGelmOvMuZEKP/hMQqvLBOaswAci27CJnh/Me3YnyKdk8pjtDGaxOY37o=\"}"
+    }
+   ],
+   "result": {
+    "error": "KeyError",
+    "message": "'name'"
+   },
+   "progress": [
+    {
+     "value": 0.0,
+     "text": "开始下载 CookieCloud 数据 ...",
+     "data": null
+    }
+   ],
+   "messages": [],
+   "events": [],
+   "rss": [],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sites": [],
+   "statistics": []
+  },
+  {
+   "name": "新增站点（手动）",
+   "manual": true,
+   "stop_after": null,
+   "seed": [],
+   "indexers": {
+    "example.org": {
+     "id": "样例站",
+     "name": "样例站",
+     "domain": "https://pt.example.org/",
+     "public": false
+    },
+    "example.net": {
+     "id": "第二站",
+     "name": "第二站",
+     "domain": "https://pt.example.net/",
+     "public": false,
+     "ua": "Indexer-UA/2.0",
+     "login_path": "/index.php"
+    },
+    "example.com": {
+     "id": "公开站",
+     "name": "公开站",
+     "domain": "https://public.example.com/",
+     "public": true
+    }
+   },
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false,
+    "COOKIECLOUD_BLACKLIST": null,
+    "PROXY_HOST": null
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVfW0TrnWokhMihZnabbF/57TM/fY46c3Y8VOLtVjn4mtIwIVMwOvj5A0AC0Kz+B1I6gZwCyIsLLGYoxvXISAkTMlxbDmZBU83KNjQ2hypLA2vUzRe279DqjXcLe9oqw+I=\"}"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>首页</title></head><body><a href=\"logout.php\">退出</a></body></html>"
+    }
+   ],
+   "result": {
+    "value": [
+     true,
+     "更新了0个站点，新增了1个站点"
+    ]
+   },
+   "progress": [
+    {
+     "value": 0.0,
+     "text": "开始下载 CookieCloud 数据 ...",
+     "data": null
+    },
+    {
+     "value": 0.0,
+     "text": "正在同步 CookieCloud 站点（1/1）example.org ...",
+     "data": {
+      "total": 1,
+      "finished": 0,
+      "current": "example.org"
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud 站点（1/1）同步完成",
+     "data": {
+      "total": 1,
+      "finished": 1
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud同步成功：更新了0个站点，新增了1个站点",
+     "data": null
+    }
+   ],
+   "messages": [
+    {
+     "message": "更新了0个站点，新增了1个站点",
+     "title": "CookieCloud同步成功",
+     "role": "system",
+     "level": "success"
+    }
+   ],
+   "events": [
+    {
+     "event": "site.updated",
+     "data": {
+      "domain": "example.org"
+     }
+    }
+   ],
+   "rss": [
+    "example.org"
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "Contract-Site-UA/1.0"
+     },
+     "cookies": {
+      "uid": "0"
+     },
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sites": [
+    {
+     "id": "1",
+     "name": "样例站",
+     "domain": "example.org",
+     "url": "https://pt.example.org/",
+     "pri": "1",
+     "rss": null,
+     "cookie": "uid=0",
+     "ua": null,
+     "apikey": null,
+     "token": null,
+     "proxy": "0",
+     "filter": null,
+     "render": null,
+     "public": "0",
+     "note": null,
+     "limit_interval": "0",
+     "limit_count": "0",
+     "limit_seconds": "0",
+     "timeout": "15",
+     "is_active": "true",
+     "lst_mod_date": "<import-time>",
+     "downloader": null
+    }
+   ],
+   "statistics": []
+  },
+  {
+   "name": "新增站点（定时）",
+   "manual": false,
+   "stop_after": null,
+   "seed": [],
+   "indexers": {
+    "example.org": {
+     "id": "样例站",
+     "name": "样例站",
+     "domain": "https://pt.example.org/",
+     "public": false
+    },
+    "example.net": {
+     "id": "第二站",
+     "name": "第二站",
+     "domain": "https://pt.example.net/",
+     "public": false,
+     "ua": "Indexer-UA/2.0",
+     "login_path": "/index.php"
+    },
+    "example.com": {
+     "id": "公开站",
+     "name": "公开站",
+     "domain": "https://public.example.com/",
+     "public": true
+    }
+   },
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false,
+    "COOKIECLOUD_BLACKLIST": null,
+    "PROXY_HOST": null
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVfW0TrnWokhMihZnabbF/57TM/fY46c3Y8VOLtVjn4mtIwIVMwOvj5A0AC0Kz+B1I6gZwCyIsLLGYoxvXISAkTMlxbDmZBU83KNjQ2hypLA2vUzRe279DqjXcLe9oqw+I=\"}"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>首页</title></head><body><a href=\"logout.php\">退出</a></body></html>"
+    }
+   ],
+   "result": {
+    "value": [
+     true,
+     "更新了0个站点，新增了1个站点"
+    ]
+   },
+   "progress": [
+    {
+     "value": 0.0,
+     "text": "开始下载 CookieCloud 数据 ...",
+     "data": null
+    },
+    {
+     "value": 0.0,
+     "text": "正在同步 CookieCloud 站点（1/1）example.org ...",
+     "data": {
+      "total": 1,
+      "finished": 0,
+      "current": "example.org"
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud 站点（1/1）同步完成",
+     "data": {
+      "total": 1,
+      "finished": 1
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud同步成功：更新了0个站点，新增了1个站点",
+     "data": null
+    }
+   ],
+   "messages": [],
+   "events": [
+    {
+     "event": "site.updated",
+     "data": {
+      "domain": "example.org"
+     }
+    }
+   ],
+   "rss": [
+    "example.org"
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "Contract-Site-UA/1.0"
+     },
+     "cookies": {
+      "uid": "0"
+     },
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sites": [
+    {
+     "id": "1",
+     "name": "样例站",
+     "domain": "example.org",
+     "url": "https://pt.example.org/",
+     "pri": "1",
+     "rss": null,
+     "cookie": "uid=0",
+     "ua": null,
+     "apikey": null,
+     "token": null,
+     "proxy": "0",
+     "filter": null,
+     "render": null,
+     "public": "0",
+     "note": null,
+     "limit_interval": "0",
+     "limit_count": "0",
+     "limit_seconds": "0",
+     "timeout": "15",
+     "is_active": "true",
+     "lst_mod_date": "<import-time>",
+     "downloader": null
+    }
+   ],
+   "statistics": []
+  },
+  {
+   "name": "新增：索引 UA 与登录页",
+   "manual": true,
+   "stop_after": null,
+   "seed": [],
+   "indexers": {
+    "example.org": {
+     "id": "样例站",
+     "name": "样例站",
+     "domain": "https://pt.example.org/",
+     "public": false
+    },
+    "example.net": {
+     "id": "第二站",
+     "name": "第二站",
+     "domain": "https://pt.example.net/",
+     "public": false,
+     "ua": "Indexer-UA/2.0",
+     "login_path": "/index.php"
+    },
+    "example.com": {
+     "id": "公开站",
+     "name": "公开站",
+     "domain": "https://public.example.com/",
+     "public": true
+    }
+   },
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false,
+    "COOKIECLOUD_BLACKLIST": null,
+    "PROXY_HOST": null
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVfW0TrnWokhMihZnabbF/5+pNLcOp3Km0aN4f/lDFOSKm+NjpjgyOWh1BXJQ/9fLQN1xhmNENJr5fMrGmAKxTR+8WFntwFR2V9T2fu0Ttcsi0/awQ1VbtS92at8NlaKCE=\"}"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>首页</title></head><body><a href=\"logout.php\">退出</a></body></html>"
+    }
+   ],
+   "result": {
+    "value": [
+     true,
+     "更新了0个站点，新增了1个站点"
+    ]
+   },
+   "progress": [
+    {
+     "value": 0.0,
+     "text": "开始下载 CookieCloud 数据 ...",
+     "data": null
+    },
+    {
+     "value": 0.0,
+     "text": "正在同步 CookieCloud 站点（1/1）example.net ...",
+     "data": {
+      "total": 1,
+      "finished": 0,
+      "current": "example.net"
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud 站点（1/1）同步完成",
+     "data": {
+      "total": 1,
+      "finished": 1
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud同步成功：更新了0个站点，新增了1个站点",
+     "data": null
+    }
+   ],
+   "messages": [
+    {
+     "message": "更新了0个站点，新增了1个站点",
+     "title": "CookieCloud同步成功",
+     "role": "system",
+     "level": "success"
+    }
+   ],
+   "events": [
+    {
+     "event": "site.updated",
+     "data": {
+      "domain": "example.net"
+     }
+    }
+   ],
+   "rss": [
+    "example.net"
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.net/index.php",
+     "params": [],
+     "headers": {
+      "user-agent": "Indexer-UA/2.0"
+     },
+     "cookies": {
+      "uid": "0"
+     },
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sites": [
+    {
+     "id": "1",
+     "name": "第二站",
+     "domain": "example.net",
+     "url": "https://pt.example.net/",
+     "pri": "1",
+     "rss": null,
+     "cookie": "uid=0",
+     "ua": null,
+     "apikey": null,
+     "token": null,
+     "proxy": "0",
+     "filter": null,
+     "render": null,
+     "public": "0",
+     "note": null,
+     "limit_interval": "0",
+     "limit_count": "0",
+     "limit_seconds": "0",
+     "timeout": "15",
+     "is_active": "true",
+     "lst_mod_date": "<import-time>",
+     "downloader": null
+    }
+   ],
+   "statistics": []
+  },
+  {
+   "name": "新增：公开站点不要求登录",
+   "manual": true,
+   "stop_after": null,
+   "seed": [],
+   "indexers": {
+    "example.org": {
+     "id": "样例站",
+     "name": "样例站",
+     "domain": "https://pt.example.org/",
+     "public": false
+    },
+    "example.net": {
+     "id": "第二站",
+     "name": "第二站",
+     "domain": "https://pt.example.net/",
+     "public": false,
+     "ua": "Indexer-UA/2.0",
+     "login_path": "/index.php"
+    },
+    "example.com": {
+     "id": "公开站",
+     "name": "公开站",
+     "domain": "https://public.example.com/",
+     "public": true
+    }
+   },
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false,
+    "COOKIECLOUD_BLACKLIST": null,
+    "PROXY_HOST": null
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVfW0TrnWokhMihZnabbF/5610uDinQ1GnZN/fgeqDxT5t59AsYSIK9VbT2zuJe4T+9YEjSc31ZJkZCnCM3WKxOVMSPqijhvgk2AakmWCjx2hfxBJrAOcVRrJAxelzup8g=\"}"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html>welcome</html>"
+    }
+   ],
+   "result": {
+    "value": [
+     true,
+     "更新了0个站点，新增了1个站点"
+    ]
+   },
+   "progress": [
+    {
+     "value": 0.0,
+     "text": "开始下载 CookieCloud 数据 ...",
+     "data": null
+    },
+    {
+     "value": 0.0,
+     "text": "正在同步 CookieCloud 站点（1/1）example.com ...",
+     "data": {
+      "total": 1,
+      "finished": 0,
+      "current": "example.com"
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud 站点（1/1）同步完成",
+     "data": {
+      "total": 1,
+      "finished": 1
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud同步成功：更新了0个站点，新增了1个站点",
+     "data": null
+    }
+   ],
+   "messages": [
+    {
+     "message": "更新了0个站点，新增了1个站点",
+     "title": "CookieCloud同步成功",
+     "role": "system",
+     "level": "success"
+    }
+   ],
+   "events": [
+    {
+     "event": "site.updated",
+     "data": {
+      "domain": "example.com"
+     }
+    }
+   ],
+   "rss": [
+    "example.com"
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "GET",
+     "url": "https://public.example.com/",
+     "params": [],
+     "headers": {
+      "user-agent": "Contract-Site-UA/1.0"
+     },
+     "cookies": {
+      "uid": "0"
+     },
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sites": [
+    {
+     "id": "1",
+     "name": "公开站",
+     "domain": "example.com",
+     "url": "https://public.example.com/",
+     "pri": "1",
+     "rss": null,
+     "cookie": "uid=0",
+     "ua": null,
+     "apikey": null,
+     "token": null,
+     "proxy": "0",
+     "filter": null,
+     "render": null,
+     "public": "1",
+     "note": null,
+     "limit_interval": "0",
+     "limit_count": "0",
+     "limit_seconds": "0",
+     "timeout": "15",
+     "is_active": "true",
+     "lst_mod_date": "<import-time>",
+     "downloader": null
+    }
+   ],
+   "statistics": []
+  },
+  {
+   "name": "新增：未登录",
+   "manual": true,
+   "stop_after": null,
+   "seed": [],
+   "indexers": {
+    "example.org": {
+     "id": "样例站",
+     "name": "样例站",
+     "domain": "https://pt.example.org/",
+     "public": false
+    },
+    "example.net": {
+     "id": "第二站",
+     "name": "第二站",
+     "domain": "https://pt.example.net/",
+     "public": false,
+     "ua": "Indexer-UA/2.0",
+     "login_path": "/index.php"
+    },
+    "example.com": {
+     "id": "公开站",
+     "name": "公开站",
+     "domain": "https://public.example.com/",
+     "public": true
+    }
+   },
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false,
+    "COOKIECLOUD_BLACKLIST": null,
+    "PROXY_HOST": null
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVfW0TrnWokhMihZnabbF/57TM/fY46c3Y8VOLtVjn4mtIwIVMwOvj5A0AC0Kz+B1I6gZwCyIsLLGYoxvXISAkTMlxbDmZBU83KNjQ2hypLA2vUzRe279DqjXcLe9oqw+I=\"}"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><body><form><input type=\"password\" name=\"p\"></form><a href=\"logout.php\">x</a></body></html>"
+    }
+   ],
+   "result": {
+    "value": [
+     true,
+     "更新了0个站点，新增了0个站点，1个站点添加失败，下次同步时将重试，也可以手动添加"
+    ]
+   },
+   "progress": [
+    {
+     "value": 0.0,
+     "text": "开始下载 CookieCloud 数据 ...",
+     "data": null
+    },
+    {
+     "value": 0.0,
+     "text": "正在同步 CookieCloud 站点（1/1）example.org ...",
+     "data": {
+      "total": 1,
+      "finished": 0,
+      "current": "example.org"
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud同步成功：更新了0个站点，新增了0个站点，1个站点添加失败，下次同步时将重试，也可以手动添加",
+     "data": null
+    }
+   ],
+   "messages": [
+    {
+     "message": "更新了0个站点，新增了0个站点，1个站点添加失败，下次同步时将重试，也可以手动添加",
+     "title": "CookieCloud同步成功",
+     "role": "system",
+     "level": "success"
+    }
+   ],
+   "events": [],
+   "rss": [],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "Contract-Site-UA/1.0"
+     },
+     "cookies": {
+      "uid": "0"
+     },
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sites": [],
+   "statistics": []
+  },
+  {
+   "name": "新增：状态码 500",
+   "manual": true,
+   "stop_after": null,
+   "seed": [],
+   "indexers": {
+    "example.org": {
+     "id": "样例站",
+     "name": "样例站",
+     "domain": "https://pt.example.org/",
+     "public": false
+    },
+    "example.net": {
+     "id": "第二站",
+     "name": "第二站",
+     "domain": "https://pt.example.net/",
+     "public": false,
+     "ua": "Indexer-UA/2.0",
+     "login_path": "/index.php"
+    },
+    "example.com": {
+     "id": "公开站",
+     "name": "公开站",
+     "domain": "https://public.example.com/",
+     "public": true
+    }
+   },
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false,
+    "COOKIECLOUD_BLACKLIST": null,
+    "PROXY_HOST": null
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVfW0TrnWokhMihZnabbF/57TM/fY46c3Y8VOLtVjn4mtIwIVMwOvj5A0AC0Kz+B1I6gZwCyIsLLGYoxvXISAkTMlxbDmZBU83KNjQ2hypLA2vUzRe279DqjXcLe9oqw+I=\"}"
+    },
+    {
+     "status": 500,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>首页</title></head><body><a href=\"logout.php\">退出</a></body></html>"
+    }
+   ],
+   "result": {
+    "value": [
+     true,
+     "更新了0个站点，新增了1个站点"
+    ]
+   },
+   "progress": [
+    {
+     "value": 0.0,
+     "text": "开始下载 CookieCloud 数据 ...",
+     "data": null
+    },
+    {
+     "value": 0.0,
+     "text": "正在同步 CookieCloud 站点（1/1）example.org ...",
+     "data": {
+      "total": 1,
+      "finished": 0,
+      "current": "example.org"
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud 站点（1/1）同步完成",
+     "data": {
+      "total": 1,
+      "finished": 1
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud同步成功：更新了0个站点，新增了1个站点",
+     "data": null
+    }
+   ],
+   "messages": [
+    {
+     "message": "更新了0个站点，新增了1个站点",
+     "title": "CookieCloud同步成功",
+     "role": "system",
+     "level": "success"
+    }
+   ],
+   "events": [
+    {
+     "event": "site.updated",
+     "data": {
+      "domain": "example.org"
+     }
+    }
+   ],
+   "rss": [
+    "example.org"
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "Contract-Site-UA/1.0"
+     },
+     "cookies": {
+      "uid": "0"
+     },
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sites": [
+    {
+     "id": "1",
+     "name": "样例站",
+     "domain": "example.org",
+     "url": "https://pt.example.org/",
+     "pri": "1",
+     "rss": null,
+     "cookie": "uid=0",
+     "ua": null,
+     "apikey": null,
+     "token": null,
+     "proxy": "0",
+     "filter": null,
+     "render": null,
+     "public": "0",
+     "note": null,
+     "limit_interval": "0",
+     "limit_count": "0",
+     "limit_seconds": "0",
+     "timeout": "15",
+     "is_active": "true",
+     "lst_mod_date": "<import-time>",
+     "downloader": null
+    }
+   ],
+   "statistics": []
+  },
+  {
+   "name": "新增：状态码 403",
+   "manual": true,
+   "stop_after": null,
+   "seed": [],
+   "indexers": {
+    "example.org": {
+     "id": "样例站",
+     "name": "样例站",
+     "domain": "https://pt.example.org/",
+     "public": false
+    },
+    "example.net": {
+     "id": "第二站",
+     "name": "第二站",
+     "domain": "https://pt.example.net/",
+     "public": false,
+     "ua": "Indexer-UA/2.0",
+     "login_path": "/index.php"
+    },
+    "example.com": {
+     "id": "公开站",
+     "name": "公开站",
+     "domain": "https://public.example.com/",
+     "public": true
+    }
+   },
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false,
+    "COOKIECLOUD_BLACKLIST": null,
+    "PROXY_HOST": null
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVfW0TrnWokhMihZnabbF/57TM/fY46c3Y8VOLtVjn4mtIwIVMwOvj5A0AC0Kz+B1I6gZwCyIsLLGYoxvXISAkTMlxbDmZBU83KNjQ2hypLA2vUzRe279DqjXcLe9oqw+I=\"}"
+    },
+    {
+     "status": 403,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>首页</title></head><body><a href=\"logout.php\">退出</a></body></html>"
+    }
+   ],
+   "result": {
+    "value": [
+     true,
+     "更新了0个站点，新增了1个站点"
+    ]
+   },
+   "progress": [
+    {
+     "value": 0.0,
+     "text": "开始下载 CookieCloud 数据 ...",
+     "data": null
+    },
+    {
+     "value": 0.0,
+     "text": "正在同步 CookieCloud 站点（1/1）example.org ...",
+     "data": {
+      "total": 1,
+      "finished": 0,
+      "current": "example.org"
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud 站点（1/1）同步完成",
+     "data": {
+      "total": 1,
+      "finished": 1
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud同步成功：更新了0个站点，新增了1个站点",
+     "data": null
+    }
+   ],
+   "messages": [
+    {
+     "message": "更新了0个站点，新增了1个站点",
+     "title": "CookieCloud同步成功",
+     "role": "system",
+     "level": "success"
+    }
+   ],
+   "events": [
+    {
+     "event": "site.updated",
+     "data": {
+      "domain": "example.org"
+     }
+    }
+   ],
+   "rss": [
+    "example.org"
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "Contract-Site-UA/1.0"
+     },
+     "cookies": {
+      "uid": "0"
+     },
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sites": [
+    {
+     "id": "1",
+     "name": "样例站",
+     "domain": "example.org",
+     "url": "https://pt.example.org/",
+     "pri": "1",
+     "rss": null,
+     "cookie": "uid=0",
+     "ua": null,
+     "apikey": null,
+     "token": null,
+     "proxy": "0",
+     "filter": null,
+     "render": null,
+     "public": "0",
+     "note": null,
+     "limit_interval": "0",
+     "limit_count": "0",
+     "limit_seconds": "0",
+     "timeout": "15",
+     "is_active": "true",
+     "lst_mod_date": "<import-time>",
+     "downloader": null
+    }
+   ],
+   "statistics": []
+  },
+  {
+   "name": "新增：状态码 404",
+   "manual": true,
+   "stop_after": null,
+   "seed": [],
+   "indexers": {
+    "example.org": {
+     "id": "样例站",
+     "name": "样例站",
+     "domain": "https://pt.example.org/",
+     "public": false
+    },
+    "example.net": {
+     "id": "第二站",
+     "name": "第二站",
+     "domain": "https://pt.example.net/",
+     "public": false,
+     "ua": "Indexer-UA/2.0",
+     "login_path": "/index.php"
+    },
+    "example.com": {
+     "id": "公开站",
+     "name": "公开站",
+     "domain": "https://public.example.com/",
+     "public": true
+    }
+   },
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false,
+    "COOKIECLOUD_BLACKLIST": null,
+    "PROXY_HOST": null
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVfW0TrnWokhMihZnabbF/57TM/fY46c3Y8VOLtVjn4mtIwIVMwOvj5A0AC0Kz+B1I6gZwCyIsLLGYoxvXISAkTMlxbDmZBU83KNjQ2hypLA2vUzRe279DqjXcLe9oqw+I=\"}"
+    },
+    {
+     "status": 404,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>首页</title></head><body><a href=\"logout.php\">退出</a></body></html>"
+    }
+   ],
+   "result": {
+    "value": [
+     true,
+     "更新了0个站点，新增了0个站点，1个站点添加失败，下次同步时将重试，也可以手动添加"
+    ]
+   },
+   "progress": [
+    {
+     "value": 0.0,
+     "text": "开始下载 CookieCloud 数据 ...",
+     "data": null
+    },
+    {
+     "value": 0.0,
+     "text": "正在同步 CookieCloud 站点（1/1）example.org ...",
+     "data": {
+      "total": 1,
+      "finished": 0,
+      "current": "example.org"
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud同步成功：更新了0个站点，新增了0个站点，1个站点添加失败，下次同步时将重试，也可以手动添加",
+     "data": null
+    }
+   ],
+   "messages": [
+    {
+     "message": "更新了0个站点，新增了0个站点，1个站点添加失败，下次同步时将重试，也可以手动添加",
+     "title": "CookieCloud同步成功",
+     "role": "system",
+     "level": "success"
+    }
+   ],
+   "events": [],
+   "rss": [],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "Contract-Site-UA/1.0"
+     },
+     "cookies": {
+      "uid": "0"
+     },
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sites": [],
+   "statistics": []
+  },
+  {
+   "name": "新增：状态码 503",
+   "manual": true,
+   "stop_after": null,
+   "seed": [],
+   "indexers": {
+    "example.org": {
+     "id": "样例站",
+     "name": "样例站",
+     "domain": "https://pt.example.org/",
+     "public": false
+    },
+    "example.net": {
+     "id": "第二站",
+     "name": "第二站",
+     "domain": "https://pt.example.net/",
+     "public": false,
+     "ua": "Indexer-UA/2.0",
+     "login_path": "/index.php"
+    },
+    "example.com": {
+     "id": "公开站",
+     "name": "公开站",
+     "domain": "https://public.example.com/",
+     "public": true
+    }
+   },
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false,
+    "COOKIECLOUD_BLACKLIST": null,
+    "PROXY_HOST": null
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVfW0TrnWokhMihZnabbF/57TM/fY46c3Y8VOLtVjn4mtIwIVMwOvj5A0AC0Kz+B1I6gZwCyIsLLGYoxvXISAkTMlxbDmZBU83KNjQ2hypLA2vUzRe279DqjXcLe9oqw+I=\"}"
+    },
+    {
+     "status": 503,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>首页</title></head><body><a href=\"logout.php\">退出</a></body></html>"
+    }
+   ],
+   "result": {
+    "value": [
+     true,
+     "更新了0个站点，新增了0个站点，1个站点添加失败，下次同步时将重试，也可以手动添加"
+    ]
+   },
+   "progress": [
+    {
+     "value": 0.0,
+     "text": "开始下载 CookieCloud 数据 ...",
+     "data": null
+    },
+    {
+     "value": 0.0,
+     "text": "正在同步 CookieCloud 站点（1/1）example.org ...",
+     "data": {
+      "total": 1,
+      "finished": 0,
+      "current": "example.org"
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud同步成功：更新了0个站点，新增了0个站点，1个站点添加失败，下次同步时将重试，也可以手动添加",
+     "data": null
+    }
+   ],
+   "messages": [
+    {
+     "message": "更新了0个站点，新增了0个站点，1个站点添加失败，下次同步时将重试，也可以手动添加",
+     "title": "CookieCloud同步成功",
+     "role": "system",
+     "level": "success"
+    }
+   ],
+   "events": [],
+   "rss": [],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "Contract-Site-UA/1.0"
+     },
+     "cookies": {
+      "uid": "0"
+     },
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sites": [],
+   "statistics": []
+  },
+  {
+   "name": "新增：没有响应且没有代理",
+   "manual": true,
+   "stop_after": null,
+   "seed": [],
+   "indexers": {
+    "example.org": {
+     "id": "样例站",
+     "name": "样例站",
+     "domain": "https://pt.example.org/",
+     "public": false
+    },
+    "example.net": {
+     "id": "第二站",
+     "name": "第二站",
+     "domain": "https://pt.example.net/",
+     "public": false,
+     "ua": "Indexer-UA/2.0",
+     "login_path": "/index.php"
+    },
+    "example.com": {
+     "id": "公开站",
+     "name": "公开站",
+     "domain": "https://public.example.com/",
+     "public": true
+    }
+   },
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false,
+    "COOKIECLOUD_BLACKLIST": null,
+    "PROXY_HOST": null
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVfW0TrnWokhMihZnabbF/57TM/fY46c3Y8VOLtVjn4mtIwIVMwOvj5A0AC0Kz+B1I6gZwCyIsLLGYoxvXISAkTMlxbDmZBU83KNjQ2hypLA2vUzRe279DqjXcLe9oqw+I=\"}"
+    },
+    {
+     "fail": true
+    }
+   ],
+   "result": {
+    "value": [
+     true,
+     "更新了0个站点，新增了0个站点，1个站点添加失败，下次同步时将重试，也可以手动添加"
+    ]
+   },
+   "progress": [
+    {
+     "value": 0.0,
+     "text": "开始下载 CookieCloud 数据 ...",
+     "data": null
+    },
+    {
+     "value": 0.0,
+     "text": "正在同步 CookieCloud 站点（1/1）example.org ...",
+     "data": {
+      "total": 1,
+      "finished": 0,
+      "current": "example.org"
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud同步成功：更新了0个站点，新增了0个站点，1个站点添加失败，下次同步时将重试，也可以手动添加",
+     "data": null
+    }
+   ],
+   "messages": [
+    {
+     "message": "更新了0个站点，新增了0个站点，1个站点添加失败，下次同步时将重试，也可以手动添加",
+     "title": "CookieCloud同步成功",
+     "role": "system",
+     "level": "success"
+    }
+   ],
+   "events": [],
+   "rss": [],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "Contract-Site-UA/1.0"
+     },
+     "cookies": {
+      "uid": "0"
+     },
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sites": [],
+   "statistics": []
+  },
+  {
+   "name": "新增：经代理重试成功",
+   "manual": true,
+   "stop_after": null,
+   "seed": [],
+   "indexers": {
+    "example.org": {
+     "id": "样例站",
+     "name": "样例站",
+     "domain": "https://pt.example.org/",
+     "public": false
+    },
+    "example.net": {
+     "id": "第二站",
+     "name": "第二站",
+     "domain": "https://pt.example.net/",
+     "public": false,
+     "ua": "Indexer-UA/2.0",
+     "login_path": "/index.php"
+    },
+    "example.com": {
+     "id": "公开站",
+     "name": "公开站",
+     "domain": "https://public.example.com/",
+     "public": true
+    }
+   },
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false,
+    "COOKIECLOUD_BLACKLIST": null,
+    "PROXY_HOST": "http://proxy.test:3128"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVfW0TrnWokhMihZnabbF/57TM/fY46c3Y8VOLtVjn4mtIwIVMwOvj5A0AC0Kz+B1I6gZwCyIsLLGYoxvXISAkTMlxbDmZBU83KNjQ2hypLA2vUzRe279DqjXcLe9oqw+I=\"}"
+    },
+    {
+     "fail": true
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>首页</title></head><body><a href=\"logout.php\">退出</a></body></html>"
+    }
+   ],
+   "result": {
+    "value": [
+     true,
+     "更新了0个站点，新增了1个站点"
+    ]
+   },
+   "progress": [
+    {
+     "value": 0.0,
+     "text": "开始下载 CookieCloud 数据 ...",
+     "data": null
+    },
+    {
+     "value": 0.0,
+     "text": "正在同步 CookieCloud 站点（1/1）example.org ...",
+     "data": {
+      "total": 1,
+      "finished": 0,
+      "current": "example.org"
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud 站点（1/1）同步完成",
+     "data": {
+      "total": 1,
+      "finished": 1
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud同步成功：更新了0个站点，新增了1个站点",
+     "data": null
+    }
+   ],
+   "messages": [
+    {
+     "message": "更新了0个站点，新增了1个站点",
+     "title": "CookieCloud同步成功",
+     "role": "system",
+     "level": "success"
+    }
+   ],
+   "events": [
+    {
+     "event": "site.updated",
+     "data": {
+      "domain": "example.org"
+     }
+    }
+   ],
+   "rss": [
+    "example.org"
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "Contract-Site-UA/1.0"
+     },
+     "cookies": {
+      "uid": "0"
+     },
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": false
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "Contract-Site-UA/1.0"
+     },
+     "cookies": {
+      "uid": "0"
+     },
+     "proxy": "http://proxy.test:3128",
+     "timeout": 20,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sites": [
+    {
+     "id": "1",
+     "name": "样例站",
+     "domain": "example.org",
+     "url": "https://pt.example.org/",
+     "pri": "1",
+     "rss": null,
+     "cookie": "uid=0",
+     "ua": null,
+     "apikey": null,
+     "token": null,
+     "proxy": "1",
+     "filter": null,
+     "render": null,
+     "public": "0",
+     "note": null,
+     "limit_interval": "0",
+     "limit_count": "0",
+     "limit_seconds": "0",
+     "timeout": "15",
+     "is_active": "true",
+     "lst_mod_date": "<import-time>",
+     "downloader": null
+    }
+   ],
+   "statistics": []
+  },
+  {
+   "name": "新增：代理也失败",
+   "manual": true,
+   "stop_after": null,
+   "seed": [],
+   "indexers": {
+    "example.org": {
+     "id": "样例站",
+     "name": "样例站",
+     "domain": "https://pt.example.org/",
+     "public": false
+    },
+    "example.net": {
+     "id": "第二站",
+     "name": "第二站",
+     "domain": "https://pt.example.net/",
+     "public": false,
+     "ua": "Indexer-UA/2.0",
+     "login_path": "/index.php"
+    },
+    "example.com": {
+     "id": "公开站",
+     "name": "公开站",
+     "domain": "https://public.example.com/",
+     "public": true
+    }
+   },
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false,
+    "COOKIECLOUD_BLACKLIST": null,
+    "PROXY_HOST": "http://proxy.test:3128"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVfW0TrnWokhMihZnabbF/57TM/fY46c3Y8VOLtVjn4mtIwIVMwOvj5A0AC0Kz+B1I6gZwCyIsLLGYoxvXISAkTMlxbDmZBU83KNjQ2hypLA2vUzRe279DqjXcLe9oqw+I=\"}"
+    },
+    {
+     "fail": true
+    },
+    {
+     "fail": true
+    }
+   ],
+   "result": {
+    "value": [
+     true,
+     "更新了0个站点，新增了0个站点，1个站点添加失败，下次同步时将重试，也可以手动添加"
+    ]
+   },
+   "progress": [
+    {
+     "value": 0.0,
+     "text": "开始下载 CookieCloud 数据 ...",
+     "data": null
+    },
+    {
+     "value": 0.0,
+     "text": "正在同步 CookieCloud 站点（1/1）example.org ...",
+     "data": {
+      "total": 1,
+      "finished": 0,
+      "current": "example.org"
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud同步成功：更新了0个站点，新增了0个站点，1个站点添加失败，下次同步时将重试，也可以手动添加",
+     "data": null
+    }
+   ],
+   "messages": [
+    {
+     "message": "更新了0个站点，新增了0个站点，1个站点添加失败，下次同步时将重试，也可以手动添加",
+     "title": "CookieCloud同步成功",
+     "role": "system",
+     "level": "success"
+    }
+   ],
+   "events": [],
+   "rss": [],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "Contract-Site-UA/1.0"
+     },
+     "cookies": {
+      "uid": "0"
+     },
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": false
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "Contract-Site-UA/1.0"
+     },
+     "cookies": {
+      "uid": "0"
+     },
+     "proxy": "http://proxy.test:3128",
+     "timeout": 20,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sites": [],
+   "statistics": []
+  },
+  {
+   "name": "新增：有代理但直连成功",
+   "manual": true,
+   "stop_after": null,
+   "seed": [],
+   "indexers": {
+    "example.org": {
+     "id": "样例站",
+     "name": "样例站",
+     "domain": "https://pt.example.org/",
+     "public": false
+    },
+    "example.net": {
+     "id": "第二站",
+     "name": "第二站",
+     "domain": "https://pt.example.net/",
+     "public": false,
+     "ua": "Indexer-UA/2.0",
+     "login_path": "/index.php"
+    },
+    "example.com": {
+     "id": "公开站",
+     "name": "公开站",
+     "domain": "https://public.example.com/",
+     "public": true
+    }
+   },
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false,
+    "COOKIECLOUD_BLACKLIST": null,
+    "PROXY_HOST": "http://proxy.test:3128"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVfW0TrnWokhMihZnabbF/57TM/fY46c3Y8VOLtVjn4mtIwIVMwOvj5A0AC0Kz+B1I6gZwCyIsLLGYoxvXISAkTMlxbDmZBU83KNjQ2hypLA2vUzRe279DqjXcLe9oqw+I=\"}"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>首页</title></head><body><a href=\"logout.php\">退出</a></body></html>"
+    }
+   ],
+   "result": {
+    "value": [
+     true,
+     "更新了0个站点，新增了1个站点"
+    ]
+   },
+   "progress": [
+    {
+     "value": 0.0,
+     "text": "开始下载 CookieCloud 数据 ...",
+     "data": null
+    },
+    {
+     "value": 0.0,
+     "text": "正在同步 CookieCloud 站点（1/1）example.org ...",
+     "data": {
+      "total": 1,
+      "finished": 0,
+      "current": "example.org"
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud 站点（1/1）同步完成",
+     "data": {
+      "total": 1,
+      "finished": 1
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud同步成功：更新了0个站点，新增了1个站点",
+     "data": null
+    }
+   ],
+   "messages": [
+    {
+     "message": "更新了0个站点，新增了1个站点",
+     "title": "CookieCloud同步成功",
+     "role": "system",
+     "level": "success"
+    }
+   ],
+   "events": [
+    {
+     "event": "site.updated",
+     "data": {
+      "domain": "example.org"
+     }
+    }
+   ],
+   "rss": [
+    "example.org"
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "Contract-Site-UA/1.0"
+     },
+     "cookies": {
+      "uid": "0"
+     },
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sites": [
+    {
+     "id": "1",
+     "name": "样例站",
+     "domain": "example.org",
+     "url": "https://pt.example.org/",
+     "pri": "1",
+     "rss": null,
+     "cookie": "uid=0",
+     "ua": null,
+     "apikey": null,
+     "token": null,
+     "proxy": "0",
+     "filter": null,
+     "render": null,
+     "public": "0",
+     "note": null,
+     "limit_interval": "0",
+     "limit_count": "0",
+     "limit_seconds": "0",
+     "timeout": "15",
+     "is_active": "true",
+     "lst_mod_date": "<import-time>",
+     "downloader": null
+    }
+   ],
+   "statistics": []
+  },
+  {
+   "name": "新增：重定向后登录",
+   "manual": true,
+   "stop_after": null,
+   "seed": [],
+   "indexers": {
+    "example.org": {
+     "id": "样例站",
+     "name": "样例站",
+     "domain": "https://pt.example.org/",
+     "public": false
+    },
+    "example.net": {
+     "id": "第二站",
+     "name": "第二站",
+     "domain": "https://pt.example.net/",
+     "public": false,
+     "ua": "Indexer-UA/2.0",
+     "login_path": "/index.php"
+    },
+    "example.com": {
+     "id": "公开站",
+     "name": "公开站",
+     "domain": "https://public.example.com/",
+     "public": true
+    }
+   },
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false,
+    "COOKIECLOUD_BLACKLIST": null,
+    "PROXY_HOST": null
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVfW0TrnWokhMihZnabbF/57TM/fY46c3Y8VOLtVjn4mtIwIVMwOvj5A0AC0Kz+B1I6gZwCyIsLLGYoxvXISAkTMlxbDmZBU83KNjQ2hypLA2vUzRe279DqjXcLe9oqw+I=\"}"
+    },
+    {
+     "status": 302,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "location": "https://pt.example.org/index.php"
+     },
+     "body": ""
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>首页</title></head><body><a href=\"logout.php\">退出</a></body></html>"
+    }
+   ],
+   "result": {
+    "value": [
+     true,
+     "更新了0个站点，新增了1个站点"
+    ]
+   },
+   "progress": [
+    {
+     "value": 0.0,
+     "text": "开始下载 CookieCloud 数据 ...",
+     "data": null
+    },
+    {
+     "value": 0.0,
+     "text": "正在同步 CookieCloud 站点（1/1）example.org ...",
+     "data": {
+      "total": 1,
+      "finished": 0,
+      "current": "example.org"
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud 站点（1/1）同步完成",
+     "data": {
+      "total": 1,
+      "finished": 1
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud同步成功：更新了0个站点，新增了1个站点",
+     "data": null
+    }
+   ],
+   "messages": [
+    {
+     "message": "更新了0个站点，新增了1个站点",
+     "title": "CookieCloud同步成功",
+     "role": "system",
+     "level": "success"
+    }
+   ],
+   "events": [
+    {
+     "event": "site.updated",
+     "data": {
+      "domain": "example.org"
+     }
+    }
+   ],
+   "rss": [
+    "example.org"
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "Contract-Site-UA/1.0"
+     },
+     "cookies": {
+      "uid": "0"
+     },
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": false
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/index.php",
+     "params": [],
+     "headers": {
+      "user-agent": "Contract-Site-UA/1.0"
+     },
+     "cookies": {
+      "uid": "0"
+     },
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sites": [
+    {
+     "id": "1",
+     "name": "样例站",
+     "domain": "example.org",
+     "url": "https://pt.example.org/",
+     "pri": "1",
+     "rss": null,
+     "cookie": "uid=0",
+     "ua": null,
+     "apikey": null,
+     "token": null,
+     "proxy": "0",
+     "filter": null,
+     "render": null,
+     "public": "0",
+     "note": null,
+     "limit_interval": "0",
+     "limit_count": "0",
+     "limit_seconds": "0",
+     "timeout": "15",
+     "is_active": "true",
+     "lst_mod_date": "<import-time>",
+     "downloader": null
+    }
+   ],
+   "statistics": []
+  },
+  {
+   "name": "新增：重定向环路",
+   "manual": true,
+   "stop_after": null,
+   "seed": [],
+   "indexers": {
+    "example.org": {
+     "id": "样例站",
+     "name": "样例站",
+     "domain": "https://pt.example.org/",
+     "public": false
+    },
+    "example.net": {
+     "id": "第二站",
+     "name": "第二站",
+     "domain": "https://pt.example.net/",
+     "public": false,
+     "ua": "Indexer-UA/2.0",
+     "login_path": "/index.php"
+    },
+    "example.com": {
+     "id": "公开站",
+     "name": "公开站",
+     "domain": "https://public.example.com/",
+     "public": true
+    }
+   },
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false,
+    "COOKIECLOUD_BLACKLIST": null,
+    "PROXY_HOST": "http://proxy.test:3128"
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVfW0TrnWokhMihZnabbF/57TM/fY46c3Y8VOLtVjn4mtIwIVMwOvj5A0AC0Kz+B1I6gZwCyIsLLGYoxvXISAkTMlxbDmZBU83KNjQ2hypLA2vUzRe279DqjXcLe9oqw+I=\"}"
+    },
+    {
+     "status": 302,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "location": "https://pt.example.org/"
+     },
+     "body": ""
+    }
+   ],
+   "result": {
+    "value": [
+     true,
+     "更新了0个站点，新增了0个站点，1个站点添加失败，下次同步时将重试，也可以手动添加"
+    ]
+   },
+   "progress": [
+    {
+     "value": 0.0,
+     "text": "开始下载 CookieCloud 数据 ...",
+     "data": null
+    },
+    {
+     "value": 0.0,
+     "text": "正在同步 CookieCloud 站点（1/1）example.org ...",
+     "data": {
+      "total": 1,
+      "finished": 0,
+      "current": "example.org"
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud同步成功：更新了0个站点，新增了0个站点，1个站点添加失败，下次同步时将重试，也可以手动添加",
+     "data": null
+    }
+   ],
+   "messages": [
+    {
+     "message": "更新了0个站点，新增了0个站点，1个站点添加失败，下次同步时将重试，也可以手动添加",
+     "title": "CookieCloud同步成功",
+     "role": "system",
+     "level": "success"
+    }
+   ],
+   "events": [],
+   "rss": [],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "Contract-Site-UA/1.0"
+     },
+     "cookies": {
+      "uid": "0"
+     },
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": false
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "Contract-Site-UA/1.0"
+     },
+     "cookies": {
+      "uid": "0"
+     },
+     "proxy": "http://proxy.test:3128",
+     "timeout": 20,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sites": [],
+   "statistics": []
+  },
+  {
+   "name": "新增：地址无效",
+   "manual": true,
+   "stop_after": null,
+   "seed": [],
+   "indexers": {
+    "example.org": {
+     "id": "样例站",
+     "name": "样例站",
+     "domain": "https://pt.example.org/",
+     "public": false
+    },
+    "example.net": {
+     "id": "第二站",
+     "name": "第二站",
+     "domain": "https://pt.example.net/",
+     "public": false,
+     "ua": "Indexer-UA/2.0",
+     "login_path": "/index.php"
+    },
+    "example.com": {
+     "id": "公开站",
+     "name": "公开站",
+     "domain": "https://public.example.com/",
+     "public": true
+    }
+   },
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false,
+    "COOKIECLOUD_BLACKLIST": null,
+    "PROXY_HOST": null
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVfW0TrnWokhMihZnabbF/57TM/fY46c3Y8VOLtVjn4mtIwIVMwOvj5A0AC0Kz+B1I6gZwCyIsLLGYoxvXISAkTMlxbDmZBU83KNjQ2hypLA2vUzRe279DqjXcLe9oqw+I=\"}"
+    },
+    {
+     "invalid": true
+    }
+   ],
+   "result": {
+    "value": [
+     true,
+     "更新了0个站点，新增了0个站点，1个站点添加失败，下次同步时将重试，也可以手动添加"
+    ]
+   },
+   "progress": [
+    {
+     "value": 0.0,
+     "text": "开始下载 CookieCloud 数据 ...",
+     "data": null
+    },
+    {
+     "value": 0.0,
+     "text": "正在同步 CookieCloud 站点（1/1）example.org ...",
+     "data": {
+      "total": 1,
+      "finished": 0,
+      "current": "example.org"
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud同步成功：更新了0个站点，新增了0个站点，1个站点添加失败，下次同步时将重试，也可以手动添加",
+     "data": null
+    }
+   ],
+   "messages": [
+    {
+     "message": "更新了0个站点，新增了0个站点，1个站点添加失败，下次同步时将重试，也可以手动添加",
+     "title": "CookieCloud同步成功",
+     "role": "system",
+     "level": "success"
+    }
+   ],
+   "events": [],
+   "rss": [],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "Contract-Site-UA/1.0"
+     },
+     "cookies": {
+      "uid": "0"
+     },
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sites": [],
+   "statistics": []
+  },
+  {
+   "name": "不支持的域名",
+   "manual": true,
+   "stop_after": null,
+   "seed": [],
+   "indexers": {
+    "example.org": {
+     "id": "样例站",
+     "name": "样例站",
+     "domain": "https://pt.example.org/",
+     "public": false
+    },
+    "example.net": {
+     "id": "第二站",
+     "name": "第二站",
+     "domain": "https://pt.example.net/",
+     "public": false,
+     "ua": "Indexer-UA/2.0",
+     "login_path": "/index.php"
+    },
+    "example.com": {
+     "id": "公开站",
+     "name": "公开站",
+     "domain": "https://public.example.com/",
+     "public": true
+    }
+   },
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false,
+    "COOKIECLOUD_BLACKLIST": null,
+    "PROXY_HOST": null
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVfW0TrnWokhMihZnabbF/5qs2nT/2o+B8fQos3PzGDImGw443MFNbwOgXMziIhcGeEvvO43dRiOEZNk+OJ5eV6IeyqwJNpGe5x1V9vIlp5j0d17gHv5kdzyRgzgB0jY2U=\"}"
+    }
+   ],
+   "result": {
+    "value": [
+     true,
+     "更新了0个站点，新增了0个站点"
+    ]
+   },
+   "progress": [
+    {
+     "value": 0.0,
+     "text": "开始下载 CookieCloud 数据 ...",
+     "data": null
+    },
+    {
+     "value": 0.0,
+     "text": "正在同步 CookieCloud 站点（1/1）example.edu ...",
+     "data": {
+      "total": 1,
+      "finished": 0,
+      "current": "example.edu"
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud 站点（1/1）同步完成",
+     "data": {
+      "total": 1,
+      "finished": 1
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud同步成功：更新了0个站点，新增了0个站点",
+     "data": null
+    }
+   ],
+   "messages": [
+    {
+     "message": "更新了0个站点，新增了0个站点",
+     "title": "CookieCloud同步成功",
+     "role": "system",
+     "level": "success"
+    }
+   ],
+   "events": [],
+   "rss": [],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sites": [],
+   "statistics": []
+  },
+  {
+   "name": "空的索引定义",
+   "manual": true,
+   "stop_after": null,
+   "seed": [],
+   "indexers": {
+    "example.org": {}
+   },
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false,
+    "COOKIECLOUD_BLACKLIST": null,
+    "PROXY_HOST": null
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVfW0TrnWokhMihZnabbF/57TM/fY46c3Y8VOLtVjn4mtIwIVMwOvj5A0AC0Kz+B1I6gZwCyIsLLGYoxvXISAkTMlxbDmZBU83KNjQ2hypLA2vUzRe279DqjXcLe9oqw+I=\"}"
+    }
+   ],
+   "result": {
+    "value": [
+     true,
+     "更新了0个站点，新增了0个站点"
+    ]
+   },
+   "progress": [
+    {
+     "value": 0.0,
+     "text": "开始下载 CookieCloud 数据 ...",
+     "data": null
+    },
+    {
+     "value": 0.0,
+     "text": "正在同步 CookieCloud 站点（1/1）example.org ...",
+     "data": {
+      "total": 1,
+      "finished": 0,
+      "current": "example.org"
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud 站点（1/1）同步完成",
+     "data": {
+      "total": 1,
+      "finished": 1
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud同步成功：更新了0个站点，新增了0个站点",
+     "data": null
+    }
+   ],
+   "messages": [
+    {
+     "message": "更新了0个站点，新增了0个站点",
+     "title": "CookieCloud同步成功",
+     "role": "system",
+     "level": "success"
+    }
+   ],
+   "events": [],
+   "rss": [],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sites": [],
+   "statistics": []
+  },
+  {
+   "name": "扩展域名地址",
+   "manual": true,
+   "stop_after": null,
+   "seed": [],
+   "indexers": {
+    "example.info": {
+     "id": "扩展站",
+     "name": "扩展站",
+     "domain": "https://main.example.org/",
+     "public": false,
+     "ext_domains": [
+      null,
+      "https://other.example.net/",
+      "https://alt.example.info/"
+     ]
+    }
+   },
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false,
+    "COOKIECLOUD_BLACKLIST": null,
+    "PROXY_HOST": null
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVfW0TrnWokhMihZnabbF/5wjKiwnoHsr0TOwEMrkUICi6jHrxgZX1k00nK3nGymkBDBVBLyYTikclfnSeIK1yZ3F58hutz6Na6WlSbzudskQD9YA7GCfyfriGM1JYLyjQ=\"}"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>首页</title></head><body><a href=\"logout.php\">退出</a></body></html>"
+    }
+   ],
+   "result": {
+    "value": [
+     true,
+     "更新了0个站点，新增了1个站点"
+    ]
+   },
+   "progress": [
+    {
+     "value": 0.0,
+     "text": "开始下载 CookieCloud 数据 ...",
+     "data": null
+    },
+    {
+     "value": 0.0,
+     "text": "正在同步 CookieCloud 站点（1/1）example.info ...",
+     "data": {
+      "total": 1,
+      "finished": 0,
+      "current": "example.info"
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud 站点（1/1）同步完成",
+     "data": {
+      "total": 1,
+      "finished": 1
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud同步成功：更新了0个站点，新增了1个站点",
+     "data": null
+    }
+   ],
+   "messages": [
+    {
+     "message": "更新了0个站点，新增了1个站点",
+     "title": "CookieCloud同步成功",
+     "role": "system",
+     "level": "success"
+    }
+   ],
+   "events": [
+    {
+     "event": "site.updated",
+     "data": {
+      "domain": "example.info"
+     }
+    }
+   ],
+   "rss": [
+    "example.info"
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "GET",
+     "url": "https://alt.example.info/",
+     "params": [],
+     "headers": {
+      "user-agent": "Contract-Site-UA/1.0"
+     },
+     "cookies": {
+      "uid": "0"
+     },
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sites": [
+    {
+     "id": "1",
+     "name": "扩展站",
+     "domain": "example.info",
+     "url": "https://alt.example.info/",
+     "pri": "1",
+     "rss": null,
+     "cookie": "uid=0",
+     "ua": null,
+     "apikey": null,
+     "token": null,
+     "proxy": "0",
+     "filter": null,
+     "render": null,
+     "public": "0",
+     "note": null,
+     "limit_interval": "0",
+     "limit_count": "0",
+     "limit_seconds": "0",
+     "timeout": "15",
+     "is_active": "true",
+     "lst_mod_date": "<import-time>",
+     "downloader": null
+    }
+   ],
+   "statistics": []
+  },
+  {
+   "name": "地址都不对应时用域名本身",
+   "manual": true,
+   "stop_after": null,
+   "seed": [],
+   "indexers": {
+    "example.info": {
+     "id": "扩展站",
+     "name": "扩展站",
+     "domain": "https://main.example.org/",
+     "public": false,
+     "ext_domains": "https://alt.example.info/"
+    }
+   },
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false,
+    "COOKIECLOUD_BLACKLIST": null,
+    "PROXY_HOST": null
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVfW0TrnWokhMihZnabbF/5wjKiwnoHsr0TOwEMrkUICi6jHrxgZX1k00nK3nGymkBDBVBLyYTikclfnSeIK1yZ3F58hutz6Na6WlSbzudskQD9YA7GCfyfriGM1JYLyjQ=\"}"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>首页</title></head><body><a href=\"logout.php\">退出</a></body></html>"
+    }
+   ],
+   "result": {
+    "value": [
+     true,
+     "更新了0个站点，新增了1个站点"
+    ]
+   },
+   "progress": [
+    {
+     "value": 0.0,
+     "text": "开始下载 CookieCloud 数据 ...",
+     "data": null
+    },
+    {
+     "value": 0.0,
+     "text": "正在同步 CookieCloud 站点（1/1）example.info ...",
+     "data": {
+      "total": 1,
+      "finished": 0,
+      "current": "example.info"
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud 站点（1/1）同步完成",
+     "data": {
+      "total": 1,
+      "finished": 1
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud同步成功：更新了0个站点，新增了1个站点",
+     "data": null
+    }
+   ],
+   "messages": [
+    {
+     "message": "更新了0个站点，新增了1个站点",
+     "title": "CookieCloud同步成功",
+     "role": "system",
+     "level": "success"
+    }
+   ],
+   "events": [
+    {
+     "event": "site.updated",
+     "data": {
+      "domain": "example.info"
+     }
+    }
+   ],
+   "rss": [
+    "example.info"
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "GET",
+     "url": "example.info",
+     "params": [],
+     "headers": {
+      "user-agent": "Contract-Site-UA/1.0"
+     },
+     "cookies": {
+      "uid": "0"
+     },
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sites": [
+    {
+     "id": "1",
+     "name": "扩展站",
+     "domain": "example.info",
+     "url": "example.info",
+     "pri": "1",
+     "rss": null,
+     "cookie": "uid=0",
+     "ua": null,
+     "apikey": null,
+     "token": null,
+     "proxy": "0",
+     "filter": null,
+     "render": null,
+     "public": "0",
+     "note": null,
+     "limit_interval": "0",
+     "limit_count": "0",
+     "limit_seconds": "0",
+     "timeout": "15",
+     "is_active": "true",
+     "lst_mod_date": "<import-time>",
+     "downloader": null
+    }
+   ],
+   "statistics": []
+  },
+  {
+   "name": "索引没有地址",
+   "manual": true,
+   "stop_after": null,
+   "seed": [],
+   "indexers": {
+    "example.info": {
+     "name": "无地址"
+    }
+   },
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false,
+    "COOKIECLOUD_BLACKLIST": null,
+    "PROXY_HOST": null
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVfW0TrnWokhMihZnabbF/5wjKiwnoHsr0TOwEMrkUICi6jHrxgZX1k00nK3nGymkBDBVBLyYTikclfnSeIK1yZ3F58hutz6Na6WlSbzudskQD9YA7GCfyfriGM1JYLyjQ=\"}"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>首页</title></head><body><a href=\"logout.php\">退出</a></body></html>"
+    }
+   ],
+   "result": {
+    "value": [
+     true,
+     "更新了0个站点，新增了1个站点"
+    ]
+   },
+   "progress": [
+    {
+     "value": 0.0,
+     "text": "开始下载 CookieCloud 数据 ...",
+     "data": null
+    },
+    {
+     "value": 0.0,
+     "text": "正在同步 CookieCloud 站点（1/1）example.info ...",
+     "data": {
+      "total": 1,
+      "finished": 0,
+      "current": "example.info"
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud 站点（1/1）同步完成",
+     "data": {
+      "total": 1,
+      "finished": 1
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud同步成功：更新了0个站点，新增了1个站点",
+     "data": null
+    }
+   ],
+   "messages": [
+    {
+     "message": "更新了0个站点，新增了1个站点",
+     "title": "CookieCloud同步成功",
+     "role": "system",
+     "level": "success"
+    }
+   ],
+   "events": [
+    {
+     "event": "site.updated",
+     "data": {
+      "domain": "example.info"
+     }
+    }
+   ],
+   "rss": [
+    "example.info"
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "GET",
+     "url": "example.info",
+     "params": [],
+     "headers": {
+      "user-agent": "Contract-Site-UA/1.0"
+     },
+     "cookies": {
+      "uid": "0"
+     },
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sites": [
+    {
+     "id": "1",
+     "name": "无地址",
+     "domain": "example.info",
+     "url": "example.info",
+     "pri": "1",
+     "rss": null,
+     "cookie": "uid=0",
+     "ua": null,
+     "apikey": null,
+     "token": null,
+     "proxy": "0",
+     "filter": null,
+     "render": null,
+     "public": "0",
+     "note": null,
+     "limit_interval": "0",
+     "limit_count": "0",
+     "limit_seconds": "0",
+     "timeout": "15",
+     "is_active": "true",
+     "lst_mod_date": "<import-time>",
+     "downloader": null
+    }
+   ],
+   "statistics": []
+  },
+  {
+   "name": "黑名单：命中",
+   "manual": true,
+   "stop_after": null,
+   "seed": [],
+   "indexers": {
+    "example.org": {
+     "id": "样例站",
+     "name": "样例站",
+     "domain": "https://pt.example.org/",
+     "public": false
+    },
+    "example.net": {
+     "id": "第二站",
+     "name": "第二站",
+     "domain": "https://pt.example.net/",
+     "public": false,
+     "ua": "Indexer-UA/2.0",
+     "login_path": "/index.php"
+    },
+    "example.com": {
+     "id": "公开站",
+     "name": "公开站",
+     "domain": "https://public.example.com/",
+     "public": true
+    }
+   },
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false,
+    "COOKIECLOUD_BLACKLIST": "example.org",
+    "PROXY_HOST": null
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVfW0TrnWokhMihZnabbF/57TM/fY46c3Y8VOLtVjn4mtIwIVMwOvj5A0AC0Kz+B1I6gZwCyIsLLGYoxvXISAkTMlxbDmZBU83KNjQ2hypLA2vUzRe279DqjXcLe9oqw+I=\"}"
+    }
+   ],
+   "result": {
+    "value": [
+     true,
+     "更新了0个站点，新增了0个站点"
+    ]
+   },
+   "progress": [
+    {
+     "value": 0.0,
+     "text": "开始下载 CookieCloud 数据 ...",
+     "data": null
+    },
+    {
+     "value": 0.0,
+     "text": "正在同步 CookieCloud 站点（1/1）example.org ...",
+     "data": {
+      "total": 1,
+      "finished": 0,
+      "current": "example.org"
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud同步成功：更新了0个站点，新增了0个站点",
+     "data": null
+    }
+   ],
+   "messages": [
+    {
+     "message": "更新了0个站点，新增了0个站点",
+     "title": "CookieCloud同步成功",
+     "role": "system",
+     "level": "success"
+    }
+   ],
+   "events": [],
+   "rss": [],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sites": [],
+   "statistics": []
+  },
+  {
+   "name": "黑名单：子域命中",
+   "manual": true,
+   "stop_after": null,
+   "seed": [],
+   "indexers": {
+    "example.org": {
+     "id": "样例站",
+     "name": "样例站",
+     "domain": "https://pt.example.org/",
+     "public": false
+    },
+    "example.net": {
+     "id": "第二站",
+     "name": "第二站",
+     "domain": "https://pt.example.net/",
+     "public": false,
+     "ua": "Indexer-UA/2.0",
+     "login_path": "/index.php"
+    },
+    "example.com": {
+     "id": "公开站",
+     "name": "公开站",
+     "domain": "https://public.example.com/",
+     "public": true
+    }
+   },
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false,
+    "COOKIECLOUD_BLACKLIST": "x.test,www.example.org",
+    "PROXY_HOST": null
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVfW0TrnWokhMihZnabbF/57TM/fY46c3Y8VOLtVjn4mtIwIVMwOvj5A0AC0Kz+B1I6gZwCyIsLLGYoxvXISAkTMlxbDmZBU83KNjQ2hypLA2vUzRe279DqjXcLe9oqw+I=\"}"
+    }
+   ],
+   "result": {
+    "value": [
+     true,
+     "更新了0个站点，新增了0个站点"
+    ]
+   },
+   "progress": [
+    {
+     "value": 0.0,
+     "text": "开始下载 CookieCloud 数据 ...",
+     "data": null
+    },
+    {
+     "value": 0.0,
+     "text": "正在同步 CookieCloud 站点（1/1）example.org ...",
+     "data": {
+      "total": 1,
+      "finished": 0,
+      "current": "example.org"
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud同步成功：更新了0个站点，新增了0个站点",
+     "data": null
+    }
+   ],
+   "messages": [
+    {
+     "message": "更新了0个站点，新增了0个站点",
+     "title": "CookieCloud同步成功",
+     "role": "system",
+     "level": "success"
+    }
+   ],
+   "events": [],
+   "rss": [],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sites": [],
+   "statistics": []
+  },
+  {
+   "name": "黑名单：完整地址命中",
+   "manual": true,
+   "stop_after": null,
+   "seed": [],
+   "indexers": {
+    "example.org": {
+     "id": "样例站",
+     "name": "样例站",
+     "domain": "https://pt.example.org/",
+     "public": false
+    },
+    "example.net": {
+     "id": "第二站",
+     "name": "第二站",
+     "domain": "https://pt.example.net/",
+     "public": false,
+     "ua": "Indexer-UA/2.0",
+     "login_path": "/index.php"
+    },
+    "example.com": {
+     "id": "公开站",
+     "name": "公开站",
+     "domain": "https://public.example.com/",
+     "public": true
+    }
+   },
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false,
+    "COOKIECLOUD_BLACKLIST": "https://pt.example.org/",
+    "PROXY_HOST": null
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVfW0TrnWokhMihZnabbF/57TM/fY46c3Y8VOLtVjn4mtIwIVMwOvj5A0AC0Kz+B1I6gZwCyIsLLGYoxvXISAkTMlxbDmZBU83KNjQ2hypLA2vUzRe279DqjXcLe9oqw+I=\"}"
+    }
+   ],
+   "result": {
+    "value": [
+     true,
+     "更新了0个站点，新增了0个站点"
+    ]
+   },
+   "progress": [
+    {
+     "value": 0.0,
+     "text": "开始下载 CookieCloud 数据 ...",
+     "data": null
+    },
+    {
+     "value": 0.0,
+     "text": "正在同步 CookieCloud 站点（1/1）example.org ...",
+     "data": {
+      "total": 1,
+      "finished": 0,
+      "current": "example.org"
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud同步成功：更新了0个站点，新增了0个站点",
+     "data": null
+    }
+   ],
+   "messages": [
+    {
+     "message": "更新了0个站点，新增了0个站点",
+     "title": "CookieCloud同步成功",
+     "role": "system",
+     "level": "success"
+    }
+   ],
+   "events": [],
+   "rss": [],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sites": [],
+   "statistics": []
+  },
+  {
+   "name": "黑名单：带空格不命中",
+   "manual": true,
+   "stop_after": null,
+   "seed": [],
+   "indexers": {
+    "example.org": {
+     "id": "样例站",
+     "name": "样例站",
+     "domain": "https://pt.example.org/",
+     "public": false
+    },
+    "example.net": {
+     "id": "第二站",
+     "name": "第二站",
+     "domain": "https://pt.example.net/",
+     "public": false,
+     "ua": "Indexer-UA/2.0",
+     "login_path": "/index.php"
+    },
+    "example.com": {
+     "id": "公开站",
+     "name": "公开站",
+     "domain": "https://public.example.com/",
+     "public": true
+    }
+   },
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false,
+    "COOKIECLOUD_BLACKLIST": "x.test, example.org",
+    "PROXY_HOST": null
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVfW0TrnWokhMihZnabbF/57TM/fY46c3Y8VOLtVjn4mtIwIVMwOvj5A0AC0Kz+B1I6gZwCyIsLLGYoxvXISAkTMlxbDmZBU83KNjQ2hypLA2vUzRe279DqjXcLe9oqw+I=\"}"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>首页</title></head><body><a href=\"logout.php\">退出</a></body></html>"
+    }
+   ],
+   "result": {
+    "value": [
+     true,
+     "更新了0个站点，新增了1个站点"
+    ]
+   },
+   "progress": [
+    {
+     "value": 0.0,
+     "text": "开始下载 CookieCloud 数据 ...",
+     "data": null
+    },
+    {
+     "value": 0.0,
+     "text": "正在同步 CookieCloud 站点（1/1）example.org ...",
+     "data": {
+      "total": 1,
+      "finished": 0,
+      "current": "example.org"
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud 站点（1/1）同步完成",
+     "data": {
+      "total": 1,
+      "finished": 1
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud同步成功：更新了0个站点，新增了1个站点",
+     "data": null
+    }
+   ],
+   "messages": [
+    {
+     "message": "更新了0个站点，新增了1个站点",
+     "title": "CookieCloud同步成功",
+     "role": "system",
+     "level": "success"
+    }
+   ],
+   "events": [
+    {
+     "event": "site.updated",
+     "data": {
+      "domain": "example.org"
+     }
+    }
+   ],
+   "rss": [
+    "example.org"
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "Contract-Site-UA/1.0"
+     },
+     "cookies": {
+      "uid": "0"
+     },
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sites": [
+    {
+     "id": "1",
+     "name": "样例站",
+     "domain": "example.org",
+     "url": "https://pt.example.org/",
+     "pri": "1",
+     "rss": null,
+     "cookie": "uid=0",
+     "ua": null,
+     "apikey": null,
+     "token": null,
+     "proxy": "0",
+     "filter": null,
+     "render": null,
+     "public": "0",
+     "note": null,
+     "limit_interval": "0",
+     "limit_count": "0",
+     "limit_seconds": "0",
+     "timeout": "15",
+     "is_active": "true",
+     "lst_mod_date": "<import-time>",
+     "downloader": null
+    }
+   ],
+   "statistics": []
+  },
+  {
+   "name": "黑名单：未命中",
+   "manual": true,
+   "stop_after": null,
+   "seed": [],
+   "indexers": {
+    "example.org": {
+     "id": "样例站",
+     "name": "样例站",
+     "domain": "https://pt.example.org/",
+     "public": false
+    },
+    "example.net": {
+     "id": "第二站",
+     "name": "第二站",
+     "domain": "https://pt.example.net/",
+     "public": false,
+     "ua": "Indexer-UA/2.0",
+     "login_path": "/index.php"
+    },
+    "example.com": {
+     "id": "公开站",
+     "name": "公开站",
+     "domain": "https://public.example.com/",
+     "public": true
+    }
+   },
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false,
+    "COOKIECLOUD_BLACKLIST": "example.net",
+    "PROXY_HOST": null
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVfW0TrnWokhMihZnabbF/57TM/fY46c3Y8VOLtVjn4mtIwIVMwOvj5A0AC0Kz+B1I6gZwCyIsLLGYoxvXISAkTMlxbDmZBU83KNjQ2hypLA2vUzRe279DqjXcLe9oqw+I=\"}"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>首页</title></head><body><a href=\"logout.php\">退出</a></body></html>"
+    }
+   ],
+   "result": {
+    "value": [
+     true,
+     "更新了0个站点，新增了1个站点"
+    ]
+   },
+   "progress": [
+    {
+     "value": 0.0,
+     "text": "开始下载 CookieCloud 数据 ...",
+     "data": null
+    },
+    {
+     "value": 0.0,
+     "text": "正在同步 CookieCloud 站点（1/1）example.org ...",
+     "data": {
+      "total": 1,
+      "finished": 0,
+      "current": "example.org"
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud 站点（1/1）同步完成",
+     "data": {
+      "total": 1,
+      "finished": 1
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud同步成功：更新了0个站点，新增了1个站点",
+     "data": null
+    }
+   ],
+   "messages": [
+    {
+     "message": "更新了0个站点，新增了1个站点",
+     "title": "CookieCloud同步成功",
+     "role": "system",
+     "level": "success"
+    }
+   ],
+   "events": [
+    {
+     "event": "site.updated",
+     "data": {
+      "domain": "example.org"
+     }
+    }
+   ],
+   "rss": [
+    "example.org"
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "Contract-Site-UA/1.0"
+     },
+     "cookies": {
+      "uid": "0"
+     },
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sites": [
+    {
+     "id": "1",
+     "name": "样例站",
+     "domain": "example.org",
+     "url": "https://pt.example.org/",
+     "pri": "1",
+     "rss": null,
+     "cookie": "uid=0",
+     "ua": null,
+     "apikey": null,
+     "token": null,
+     "proxy": "0",
+     "filter": null,
+     "render": null,
+     "public": "0",
+     "note": null,
+     "limit_interval": "0",
+     "limit_count": "0",
+     "limit_seconds": "0",
+     "timeout": "15",
+     "is_active": "true",
+     "lst_mod_date": "<import-time>",
+     "downloader": null
+    }
+   ],
+   "statistics": []
+  },
+  {
+   "name": "黑名单：空配置",
+   "manual": true,
+   "stop_after": null,
+   "seed": [],
+   "indexers": {
+    "example.org": {
+     "id": "样例站",
+     "name": "样例站",
+     "domain": "https://pt.example.org/",
+     "public": false
+    },
+    "example.net": {
+     "id": "第二站",
+     "name": "第二站",
+     "domain": "https://pt.example.net/",
+     "public": false,
+     "ua": "Indexer-UA/2.0",
+     "login_path": "/index.php"
+    },
+    "example.com": {
+     "id": "公开站",
+     "name": "公开站",
+     "domain": "https://public.example.com/",
+     "public": true
+    }
+   },
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false,
+    "COOKIECLOUD_BLACKLIST": "",
+    "PROXY_HOST": null
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVfW0TrnWokhMihZnabbF/57TM/fY46c3Y8VOLtVjn4mtIwIVMwOvj5A0AC0Kz+B1I6gZwCyIsLLGYoxvXISAkTMlxbDmZBU83KNjQ2hypLA2vUzRe279DqjXcLe9oqw+I=\"}"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>首页</title></head><body><a href=\"logout.php\">退出</a></body></html>"
+    }
+   ],
+   "result": {
+    "value": [
+     true,
+     "更新了0个站点，新增了1个站点"
+    ]
+   },
+   "progress": [
+    {
+     "value": 0.0,
+     "text": "开始下载 CookieCloud 数据 ...",
+     "data": null
+    },
+    {
+     "value": 0.0,
+     "text": "正在同步 CookieCloud 站点（1/1）example.org ...",
+     "data": {
+      "total": 1,
+      "finished": 0,
+      "current": "example.org"
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud 站点（1/1）同步完成",
+     "data": {
+      "total": 1,
+      "finished": 1
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud同步成功：更新了0个站点，新增了1个站点",
+     "data": null
+    }
+   ],
+   "messages": [
+    {
+     "message": "更新了0个站点，新增了1个站点",
+     "title": "CookieCloud同步成功",
+     "role": "system",
+     "level": "success"
+    }
+   ],
+   "events": [
+    {
+     "event": "site.updated",
+     "data": {
+      "domain": "example.org"
+     }
+    }
+   ],
+   "rss": [
+    "example.org"
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "Contract-Site-UA/1.0"
+     },
+     "cookies": {
+      "uid": "0"
+     },
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sites": [
+    {
+     "id": "1",
+     "name": "样例站",
+     "domain": "example.org",
+     "url": "https://pt.example.org/",
+     "pri": "1",
+     "rss": null,
+     "cookie": "uid=0",
+     "ua": null,
+     "apikey": null,
+     "token": null,
+     "proxy": "0",
+     "filter": null,
+     "render": null,
+     "public": "0",
+     "note": null,
+     "limit_interval": "0",
+     "limit_count": "0",
+     "limit_seconds": "0",
+     "timeout": "15",
+     "is_active": "true",
+     "lst_mod_date": "<import-time>",
+     "downloader": null
+    }
+   ],
+   "statistics": []
+  },
+  {
+   "name": "黑名单不影响已有站点",
+   "manual": true,
+   "stop_after": null,
+   "seed": [
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (1, '样例站', 'example.org', 'https://pt.example.org/', 1, NULL, 'old=1', NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "SELECT setval(pg_get_serial_sequence('site', 'id'), (SELECT max(id) FROM site))"
+   ],
+   "indexers": {
+    "example.org": {
+     "id": "样例站",
+     "name": "样例站",
+     "domain": "https://pt.example.org/",
+     "public": false
+    },
+    "example.net": {
+     "id": "第二站",
+     "name": "第二站",
+     "domain": "https://pt.example.net/",
+     "public": false,
+     "ua": "Indexer-UA/2.0",
+     "login_path": "/index.php"
+    },
+    "example.com": {
+     "id": "公开站",
+     "name": "公开站",
+     "domain": "https://public.example.com/",
+     "public": true
+    }
+   },
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false,
+    "COOKIECLOUD_BLACKLIST": "example.org",
+    "PROXY_HOST": null
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVfW0TrnWokhMihZnabbF/57TM/fY46c3Y8VOLtVjn4mtIwIVMwOvj5A0AC0Kz+B1I6gZwCyIsLLGYoxvXISAkTMlxbDmZBU83KNjQ2hypLA2vUzRe279DqjXcLe9oqw+I=\"}"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><body><form><input type=\"password\" name=\"p\"></form><a href=\"logout.php\">x</a></body></html>"
+    }
+   ],
+   "result": {
+    "value": [
+     true,
+     "更新了1个站点，新增了0个站点"
+    ]
+   },
+   "progress": [
+    {
+     "value": 0.0,
+     "text": "开始下载 CookieCloud 数据 ...",
+     "data": null
+    },
+    {
+     "value": 0.0,
+     "text": "正在同步 CookieCloud 站点（1/1）example.org ...",
+     "data": {
+      "total": 1,
+      "finished": 0,
+      "current": "example.org"
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud 站点（1/1）同步完成",
+     "data": {
+      "total": 1,
+      "finished": 1
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud同步成功：更新了1个站点，新增了0个站点",
+     "data": null
+    }
+   ],
+   "messages": [
+    {
+     "message": "更新了1个站点，新增了0个站点",
+     "title": "CookieCloud同步成功",
+     "role": "system",
+     "level": "success"
+    }
+   ],
+   "events": [
+    {
+     "event": "site.updated",
+     "data": {
+      "domain": "example.org"
+     }
+    }
+   ],
+   "rss": [
+    "example.org"
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "Contract-Site-UA/1.0"
+     },
+     "cookies": {
+      "old": "1"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sites": [
+    {
+     "id": "1",
+     "name": "样例站",
+     "domain": "example.org",
+     "url": "https://pt.example.org/",
+     "pri": "1",
+     "rss": null,
+     "cookie": "uid=0",
+     "ua": null,
+     "apikey": null,
+     "token": null,
+     "proxy": "0",
+     "filter": null,
+     "render": "0",
+     "public": "0",
+     "note": null,
+     "limit_interval": null,
+     "limit_count": null,
+     "limit_seconds": null,
+     "timeout": "15",
+     "is_active": "true",
+     "lst_mod_date": "2026-12-01 10:00:00",
+     "downloader": null
+    }
+   ],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "name": "已有站点连通",
+   "manual": true,
+   "stop_after": null,
+   "seed": [
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (1, '样例站', 'example.org', 'https://pt.example.org/', 1, 'https://pt.example.org/rss', 'old=1', NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "SELECT setval(pg_get_serial_sequence('site', 'id'), (SELECT max(id) FROM site))"
+   ],
+   "indexers": {
+    "example.org": {
+     "id": "样例站",
+     "name": "样例站",
+     "domain": "https://pt.example.org/",
+     "public": false
+    },
+    "example.net": {
+     "id": "第二站",
+     "name": "第二站",
+     "domain": "https://pt.example.net/",
+     "public": false,
+     "ua": "Indexer-UA/2.0",
+     "login_path": "/index.php"
+    },
+    "example.com": {
+     "id": "公开站",
+     "name": "公开站",
+     "domain": "https://public.example.com/",
+     "public": true
+    }
+   },
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false,
+    "COOKIECLOUD_BLACKLIST": null,
+    "PROXY_HOST": null
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVfW0TrnWokhMihZnabbF/57TM/fY46c3Y8VOLtVjn4mtIwIVMwOvj5A0AC0Kz+B1I6gZwCyIsLLGYoxvXISAkTMlxbDmZBU83KNjQ2hypLA2vUzRe279DqjXcLe9oqw+I=\"}"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>首页</title></head><body><a href=\"logout.php\">退出</a></body></html>"
+    }
+   ],
+   "result": {
+    "value": [
+     true,
+     "更新了0个站点，新增了0个站点"
+    ]
+   },
+   "progress": [
+    {
+     "value": 0.0,
+     "text": "开始下载 CookieCloud 数据 ...",
+     "data": null
+    },
+    {
+     "value": 0.0,
+     "text": "正在同步 CookieCloud 站点（1/1）example.org ...",
+     "data": {
+      "total": 1,
+      "finished": 0,
+      "current": "example.org"
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud同步成功：更新了0个站点，新增了0个站点",
+     "data": null
+    }
+   ],
+   "messages": [
+    {
+     "message": "更新了0个站点，新增了0个站点",
+     "title": "CookieCloud同步成功",
+     "role": "system",
+     "level": "success"
+    }
+   ],
+   "events": [],
+   "rss": [],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "Contract-Site-UA/1.0"
+     },
+     "cookies": {
+      "old": "1"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sites": [
+    {
+     "id": "1",
+     "name": "样例站",
+     "domain": "example.org",
+     "url": "https://pt.example.org/",
+     "pri": "1",
+     "rss": "https://pt.example.org/rss",
+     "cookie": "old=1",
+     "ua": null,
+     "apikey": null,
+     "token": null,
+     "proxy": "0",
+     "filter": null,
+     "render": "0",
+     "public": "0",
+     "note": null,
+     "limit_interval": null,
+     "limit_count": null,
+     "limit_seconds": null,
+     "timeout": "15",
+     "is_active": "true",
+     "lst_mod_date": "2026-12-01 10:00:00",
+     "downloader": null
+    }
+   ],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "name": "已有站点连通：没有 RSS",
+   "manual": true,
+   "stop_after": null,
+   "seed": [
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (1, '样例站', 'example.org', 'https://pt.example.org/', 1, NULL, 'old=1', NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "SELECT setval(pg_get_serial_sequence('site', 'id'), (SELECT max(id) FROM site))"
+   ],
+   "indexers": {
+    "example.org": {
+     "id": "样例站",
+     "name": "样例站",
+     "domain": "https://pt.example.org/",
+     "public": false
+    },
+    "example.net": {
+     "id": "第二站",
+     "name": "第二站",
+     "domain": "https://pt.example.net/",
+     "public": false,
+     "ua": "Indexer-UA/2.0",
+     "login_path": "/index.php"
+    },
+    "example.com": {
+     "id": "公开站",
+     "name": "公开站",
+     "domain": "https://public.example.com/",
+     "public": true
+    }
+   },
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false,
+    "COOKIECLOUD_BLACKLIST": null,
+    "PROXY_HOST": null
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVfW0TrnWokhMihZnabbF/57TM/fY46c3Y8VOLtVjn4mtIwIVMwOvj5A0AC0Kz+B1I6gZwCyIsLLGYoxvXISAkTMlxbDmZBU83KNjQ2hypLA2vUzRe279DqjXcLe9oqw+I=\"}"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>首页</title></head><body><a href=\"logout.php\">退出</a></body></html>"
+    }
+   ],
+   "result": {
+    "value": [
+     true,
+     "更新了0个站点，新增了0个站点"
+    ]
+   },
+   "progress": [
+    {
+     "value": 0.0,
+     "text": "开始下载 CookieCloud 数据 ...",
+     "data": null
+    },
+    {
+     "value": 0.0,
+     "text": "正在同步 CookieCloud 站点（1/1）example.org ...",
+     "data": {
+      "total": 1,
+      "finished": 0,
+      "current": "example.org"
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud同步成功：更新了0个站点，新增了0个站点",
+     "data": null
+    }
+   ],
+   "messages": [
+    {
+     "message": "更新了0个站点，新增了0个站点",
+     "title": "CookieCloud同步成功",
+     "role": "system",
+     "level": "success"
+    }
+   ],
+   "events": [],
+   "rss": [
+    "example.org"
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "Contract-Site-UA/1.0"
+     },
+     "cookies": {
+      "old": "1"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sites": [
+    {
+     "id": "1",
+     "name": "样例站",
+     "domain": "example.org",
+     "url": "https://pt.example.org/",
+     "pri": "1",
+     "rss": null,
+     "cookie": "old=1",
+     "ua": null,
+     "apikey": null,
+     "token": null,
+     "proxy": "0",
+     "filter": null,
+     "render": "0",
+     "public": "0",
+     "note": null,
+     "limit_interval": null,
+     "limit_count": null,
+     "limit_seconds": null,
+     "timeout": "15",
+     "is_active": "true",
+     "lst_mod_date": "2026-12-01 10:00:00",
+     "downloader": null
+    }
+   ],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "name": "已有站点连通：RSS 为空白",
+   "manual": true,
+   "stop_after": null,
+   "seed": [
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (1, '样例站', 'example.org', 'https://pt.example.org/', 1, '  ', 'old=1', NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "SELECT setval(pg_get_serial_sequence('site', 'id'), (SELECT max(id) FROM site))"
+   ],
+   "indexers": {
+    "example.org": {
+     "id": "样例站",
+     "name": "样例站",
+     "domain": "https://pt.example.org/",
+     "public": false
+    },
+    "example.net": {
+     "id": "第二站",
+     "name": "第二站",
+     "domain": "https://pt.example.net/",
+     "public": false,
+     "ua": "Indexer-UA/2.0",
+     "login_path": "/index.php"
+    },
+    "example.com": {
+     "id": "公开站",
+     "name": "公开站",
+     "domain": "https://public.example.com/",
+     "public": true
+    }
+   },
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false,
+    "COOKIECLOUD_BLACKLIST": null,
+    "PROXY_HOST": null
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVfW0TrnWokhMihZnabbF/57TM/fY46c3Y8VOLtVjn4mtIwIVMwOvj5A0AC0Kz+B1I6gZwCyIsLLGYoxvXISAkTMlxbDmZBU83KNjQ2hypLA2vUzRe279DqjXcLe9oqw+I=\"}"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>首页</title></head><body><a href=\"logout.php\">退出</a></body></html>"
+    }
+   ],
+   "result": {
+    "value": [
+     true,
+     "更新了0个站点，新增了0个站点"
+    ]
+   },
+   "progress": [
+    {
+     "value": 0.0,
+     "text": "开始下载 CookieCloud 数据 ...",
+     "data": null
+    },
+    {
+     "value": 0.0,
+     "text": "正在同步 CookieCloud 站点（1/1）example.org ...",
+     "data": {
+      "total": 1,
+      "finished": 0,
+      "current": "example.org"
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud同步成功：更新了0个站点，新增了0个站点",
+     "data": null
+    }
+   ],
+   "messages": [
+    {
+     "message": "更新了0个站点，新增了0个站点",
+     "title": "CookieCloud同步成功",
+     "role": "system",
+     "level": "success"
+    }
+   ],
+   "events": [],
+   "rss": [
+    "example.org"
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "Contract-Site-UA/1.0"
+     },
+     "cookies": {
+      "old": "1"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sites": [
+    {
+     "id": "1",
+     "name": "样例站",
+     "domain": "example.org",
+     "url": "https://pt.example.org/",
+     "pri": "1",
+     "rss": "  ",
+     "cookie": "old=1",
+     "ua": null,
+     "apikey": null,
+     "token": null,
+     "proxy": "0",
+     "filter": null,
+     "render": "0",
+     "public": "0",
+     "note": null,
+     "limit_interval": null,
+     "limit_count": null,
+     "limit_seconds": null,
+     "timeout": "15",
+     "is_active": "true",
+     "lst_mod_date": "2026-12-01 10:00:00",
+     "downloader": null
+    }
+   ],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "name": "已有公开站点连通：没有 RSS",
+   "manual": true,
+   "stop_after": null,
+   "seed": [
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (1, '样例站', 'example.org', 'https://pt.example.org/', 1, NULL, 'old=1', NULL, NULL, NULL, 0, NULL, 0, 1, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "SELECT setval(pg_get_serial_sequence('site', 'id'), (SELECT max(id) FROM site))"
+   ],
+   "indexers": {
+    "example.org": {
+     "id": "样例站",
+     "name": "样例站",
+     "domain": "https://pt.example.org/",
+     "public": false
+    },
+    "example.net": {
+     "id": "第二站",
+     "name": "第二站",
+     "domain": "https://pt.example.net/",
+     "public": false,
+     "ua": "Indexer-UA/2.0",
+     "login_path": "/index.php"
+    },
+    "example.com": {
+     "id": "公开站",
+     "name": "公开站",
+     "domain": "https://public.example.com/",
+     "public": true
+    }
+   },
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false,
+    "COOKIECLOUD_BLACKLIST": null,
+    "PROXY_HOST": null
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVfW0TrnWokhMihZnabbF/57TM/fY46c3Y8VOLtVjn4mtIwIVMwOvj5A0AC0Kz+B1I6gZwCyIsLLGYoxvXISAkTMlxbDmZBU83KNjQ2hypLA2vUzRe279DqjXcLe9oqw+I=\"}"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>首页</title></head><body><a href=\"logout.php\">退出</a></body></html>"
+    }
+   ],
+   "result": {
+    "value": [
+     true,
+     "更新了0个站点，新增了0个站点"
+    ]
+   },
+   "progress": [
+    {
+     "value": 0.0,
+     "text": "开始下载 CookieCloud 数据 ...",
+     "data": null
+    },
+    {
+     "value": 0.0,
+     "text": "正在同步 CookieCloud 站点（1/1）example.org ...",
+     "data": {
+      "total": 1,
+      "finished": 0,
+      "current": "example.org"
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud同步成功：更新了0个站点，新增了0个站点",
+     "data": null
+    }
+   ],
+   "messages": [
+    {
+     "message": "更新了0个站点，新增了0个站点",
+     "title": "CookieCloud同步成功",
+     "role": "system",
+     "level": "success"
+    }
+   ],
+   "events": [],
+   "rss": [],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "Contract-Site-UA/1.0"
+     },
+     "cookies": {
+      "old": "1"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sites": [
+    {
+     "id": "1",
+     "name": "样例站",
+     "domain": "example.org",
+     "url": "https://pt.example.org/",
+     "pri": "1",
+     "rss": null,
+     "cookie": "old=1",
+     "ua": null,
+     "apikey": null,
+     "token": null,
+     "proxy": "0",
+     "filter": null,
+     "render": "0",
+     "public": "1",
+     "note": null,
+     "limit_interval": null,
+     "limit_count": null,
+     "limit_seconds": null,
+     "timeout": "15",
+     "is_active": "true",
+     "lst_mod_date": "2026-12-01 10:00:00",
+     "downloader": null
+    }
+   ],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 1,
+     "fail": 0,
+     "lst_state": 0
+    }
+   ]
+  },
+  {
+   "name": "已有站点失效：更新 Cookie",
+   "manual": true,
+   "stop_after": null,
+   "seed": [
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (1, '样例站', 'example.org', 'https://pt.example.org/', 1, NULL, 'old=1', NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "SELECT setval(pg_get_serial_sequence('site', 'id'), (SELECT max(id) FROM site))"
+   ],
+   "indexers": {
+    "example.org": {
+     "id": "样例站",
+     "name": "样例站",
+     "domain": "https://pt.example.org/",
+     "public": false
+    },
+    "example.net": {
+     "id": "第二站",
+     "name": "第二站",
+     "domain": "https://pt.example.net/",
+     "public": false,
+     "ua": "Indexer-UA/2.0",
+     "login_path": "/index.php"
+    },
+    "example.com": {
+     "id": "公开站",
+     "name": "公开站",
+     "domain": "https://public.example.com/",
+     "public": true
+    }
+   },
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false,
+    "COOKIECLOUD_BLACKLIST": null,
+    "PROXY_HOST": null
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVfW0TrnWokhMihZnabbF/57TM/fY46c3Y8VOLtVjn4mtIwIVMwOvj5A0AC0Kz+B1I6gZwCyIsLLGYoxvXISAkTMlxbDmZBU83KNjQ2hypLA2vUzRe279DqjXcLe9oqw+I=\"}"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><body><form><input type=\"password\" name=\"p\"></form><a href=\"logout.php\">x</a></body></html>"
+    }
+   ],
+   "result": {
+    "value": [
+     true,
+     "更新了1个站点，新增了0个站点"
+    ]
+   },
+   "progress": [
+    {
+     "value": 0.0,
+     "text": "开始下载 CookieCloud 数据 ...",
+     "data": null
+    },
+    {
+     "value": 0.0,
+     "text": "正在同步 CookieCloud 站点（1/1）example.org ...",
+     "data": {
+      "total": 1,
+      "finished": 0,
+      "current": "example.org"
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud 站点（1/1）同步完成",
+     "data": {
+      "total": 1,
+      "finished": 1
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud同步成功：更新了1个站点，新增了0个站点",
+     "data": null
+    }
+   ],
+   "messages": [
+    {
+     "message": "更新了1个站点，新增了0个站点",
+     "title": "CookieCloud同步成功",
+     "role": "system",
+     "level": "success"
+    }
+   ],
+   "events": [
+    {
+     "event": "site.updated",
+     "data": {
+      "domain": "example.org"
+     }
+    }
+   ],
+   "rss": [
+    "example.org"
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "Contract-Site-UA/1.0"
+     },
+     "cookies": {
+      "old": "1"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sites": [
+    {
+     "id": "1",
+     "name": "样例站",
+     "domain": "example.org",
+     "url": "https://pt.example.org/",
+     "pri": "1",
+     "rss": null,
+     "cookie": "uid=0",
+     "ua": null,
+     "apikey": null,
+     "token": null,
+     "proxy": "0",
+     "filter": null,
+     "render": "0",
+     "public": "0",
+     "note": null,
+     "limit_interval": null,
+     "limit_count": null,
+     "limit_seconds": null,
+     "timeout": "15",
+     "is_active": "true",
+     "lst_mod_date": "2026-12-01 10:00:00",
+     "downloader": null
+    }
+   ],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "name": "已有站点没有响应：更新 Cookie",
+   "manual": true,
+   "stop_after": null,
+   "seed": [
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (1, '样例站', 'example.org', 'https://pt.example.org/', 1, NULL, 'old=1', 'Site-UA/1.0', NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "SELECT setval(pg_get_serial_sequence('site', 'id'), (SELECT max(id) FROM site))"
+   ],
+   "indexers": {
+    "example.org": {
+     "id": "样例站",
+     "name": "样例站",
+     "domain": "https://pt.example.org/",
+     "public": false
+    },
+    "example.net": {
+     "id": "第二站",
+     "name": "第二站",
+     "domain": "https://pt.example.net/",
+     "public": false,
+     "ua": "Indexer-UA/2.0",
+     "login_path": "/index.php"
+    },
+    "example.com": {
+     "id": "公开站",
+     "name": "公开站",
+     "domain": "https://public.example.com/",
+     "public": true
+    }
+   },
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false,
+    "COOKIECLOUD_BLACKLIST": null,
+    "PROXY_HOST": null
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVfW0TrnWokhMihZnabbF/57TM/fY46c3Y8VOLtVjn4mtIwIVMwOvj5A0AC0Kz+B1I6gZwCyIsLLGYoxvXISAkTMlxbDmZBU83KNjQ2hypLA2vUzRe279DqjXcLe9oqw+I=\"}"
+    },
+    {
+     "fail": true
+    }
+   ],
+   "result": {
+    "value": [
+     true,
+     "更新了1个站点，新增了0个站点"
+    ]
+   },
+   "progress": [
+    {
+     "value": 0.0,
+     "text": "开始下载 CookieCloud 数据 ...",
+     "data": null
+    },
+    {
+     "value": 0.0,
+     "text": "正在同步 CookieCloud 站点（1/1）example.org ...",
+     "data": {
+      "total": 1,
+      "finished": 0,
+      "current": "example.org"
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud 站点（1/1）同步完成",
+     "data": {
+      "total": 1,
+      "finished": 1
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud同步成功：更新了1个站点，新增了0个站点",
+     "data": null
+    }
+   ],
+   "messages": [
+    {
+     "message": "更新了1个站点，新增了0个站点",
+     "title": "CookieCloud同步成功",
+     "role": "system",
+     "level": "success"
+    }
+   ],
+   "events": [
+    {
+     "event": "site.updated",
+     "data": {
+      "domain": "example.org"
+     }
+    }
+   ],
+   "rss": [
+    "example.org"
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "Site-UA/1.0"
+     },
+     "cookies": {
+      "old": "1"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sites": [
+    {
+     "id": "1",
+     "name": "样例站",
+     "domain": "example.org",
+     "url": "https://pt.example.org/",
+     "pri": "1",
+     "rss": null,
+     "cookie": "uid=0",
+     "ua": "Site-UA/1.0",
+     "apikey": null,
+     "token": null,
+     "proxy": "0",
+     "filter": null,
+     "render": "0",
+     "public": "0",
+     "note": null,
+     "limit_interval": null,
+     "limit_count": null,
+     "limit_seconds": null,
+     "timeout": "15",
+     "is_active": "true",
+     "lst_mod_date": "2026-12-01 10:00:00",
+     "downloader": null
+    }
+   ],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "name": "已有站点失效：没有索引定义",
+   "manual": true,
+   "stop_after": null,
+   "seed": [
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (1, '样例站', 'example.org', 'https://pt.example.org/', 1, NULL, 'old=1', NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "SELECT setval(pg_get_serial_sequence('site', 'id'), (SELECT max(id) FROM site))"
+   ],
+   "indexers": {},
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false,
+    "COOKIECLOUD_BLACKLIST": null,
+    "PROXY_HOST": null
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVfW0TrnWokhMihZnabbF/57TM/fY46c3Y8VOLtVjn4mtIwIVMwOvj5A0AC0Kz+B1I6gZwCyIsLLGYoxvXISAkTMlxbDmZBU83KNjQ2hypLA2vUzRe279DqjXcLe9oqw+I=\"}"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><body><form><input type=\"password\" name=\"p\"></form><a href=\"logout.php\">x</a></body></html>"
+    }
+   ],
+   "result": {
+    "value": [
+     true,
+     "更新了1个站点，新增了0个站点"
+    ]
+   },
+   "progress": [
+    {
+     "value": 0.0,
+     "text": "开始下载 CookieCloud 数据 ...",
+     "data": null
+    },
+    {
+     "value": 0.0,
+     "text": "正在同步 CookieCloud 站点（1/1）example.org ...",
+     "data": {
+      "total": 1,
+      "finished": 0,
+      "current": "example.org"
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud 站点（1/1）同步完成",
+     "data": {
+      "total": 1,
+      "finished": 1
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud同步成功：更新了1个站点，新增了0个站点",
+     "data": null
+    }
+   ],
+   "messages": [
+    {
+     "message": "更新了1个站点，新增了0个站点",
+     "title": "CookieCloud同步成功",
+     "role": "system",
+     "level": "success"
+    }
+   ],
+   "events": [],
+   "rss": [
+    "example.org"
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "Contract-Site-UA/1.0"
+     },
+     "cookies": {
+      "old": "1"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sites": [
+    {
+     "id": "1",
+     "name": "样例站",
+     "domain": "example.org",
+     "url": "https://pt.example.org/",
+     "pri": "1",
+     "rss": null,
+     "cookie": "uid=0",
+     "ua": null,
+     "apikey": null,
+     "token": null,
+     "proxy": "0",
+     "filter": null,
+     "render": "0",
+     "public": "0",
+     "note": null,
+     "limit_interval": null,
+     "limit_count": null,
+     "limit_seconds": null,
+     "timeout": "15",
+     "is_active": "true",
+     "lst_mod_date": "2026-12-01 10:00:00",
+     "downloader": null
+    }
+   ],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "name": "已停用站点：再次新增冲突",
+   "manual": true,
+   "stop_after": null,
+   "seed": [
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (1, '样例站', 'example.org', 'https://pt.example.org/', 1, NULL, 'old=1', NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, false, '2026-12-01 10:00:00', NULL)",
+    "SELECT setval(pg_get_serial_sequence('site', 'id'), (SELECT max(id) FROM site))"
+   ],
+   "indexers": {
+    "example.org": {
+     "id": "样例站",
+     "name": "样例站",
+     "domain": "https://pt.example.org/",
+     "public": false
+    },
+    "example.net": {
+     "id": "第二站",
+     "name": "第二站",
+     "domain": "https://pt.example.net/",
+     "public": false,
+     "ua": "Indexer-UA/2.0",
+     "login_path": "/index.php"
+    },
+    "example.com": {
+     "id": "公开站",
+     "name": "公开站",
+     "domain": "https://public.example.com/",
+     "public": true
+    }
+   },
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false,
+    "COOKIECLOUD_BLACKLIST": null,
+    "PROXY_HOST": null
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVfW0TrnWokhMihZnabbF/57TM/fY46c3Y8VOLtVjn4mtIwIVMwOvj5A0AC0Kz+B1I6gZwCyIsLLGYoxvXISAkTMlxbDmZBU83KNjQ2hypLA2vUzRe279DqjXcLe9oqw+I=\"}"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>首页</title></head><body><a href=\"logout.php\">退出</a></body></html>"
+    }
+   ],
+   "result": {
+    "value": [
+     true,
+     "更新了0个站点，新增了0个站点，1个站点添加失败，下次同步时将重试，也可以手动添加"
+    ]
+   },
+   "progress": [
+    {
+     "value": 0.0,
+     "text": "开始下载 CookieCloud 数据 ...",
+     "data": null
+    },
+    {
+     "value": 0.0,
+     "text": "正在同步 CookieCloud 站点（1/1）example.org ...",
+     "data": {
+      "total": 1,
+      "finished": 0,
+      "current": "example.org"
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud同步成功：更新了0个站点，新增了0个站点，1个站点添加失败，下次同步时将重试，也可以手动添加",
+     "data": null
+    }
+   ],
+   "messages": [
+    {
+     "message": "更新了0个站点，新增了0个站点，1个站点添加失败，下次同步时将重试，也可以手动添加",
+     "title": "CookieCloud同步成功",
+     "role": "system",
+     "level": "success"
+    }
+   ],
+   "events": [],
+   "rss": [],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "Contract-Site-UA/1.0"
+     },
+     "cookies": {
+      "uid": "0"
+     },
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sites": [
+    {
+     "id": "1",
+     "name": "样例站",
+     "domain": "example.org",
+     "url": "https://pt.example.org/",
+     "pri": "1",
+     "rss": null,
+     "cookie": "old=1",
+     "ua": null,
+     "apikey": null,
+     "token": null,
+     "proxy": "0",
+     "filter": null,
+     "render": "0",
+     "public": "0",
+     "note": null,
+     "limit_interval": null,
+     "limit_count": null,
+     "limit_seconds": null,
+     "timeout": "15",
+     "is_active": "false",
+     "lst_mod_date": "2026-12-01 10:00:00",
+     "downloader": null
+    }
+   ],
+   "statistics": []
+  },
+  {
+   "name": "已停用站点：没有索引定义",
+   "manual": true,
+   "stop_after": null,
+   "seed": [
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (1, '样例站', 'example.org', 'https://pt.example.org/', 1, NULL, 'old=1', NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, false, '2026-12-01 10:00:00', NULL)",
+    "SELECT setval(pg_get_serial_sequence('site', 'id'), (SELECT max(id) FROM site))"
+   ],
+   "indexers": {},
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false,
+    "COOKIECLOUD_BLACKLIST": null,
+    "PROXY_HOST": null
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVfW0TrnWokhMihZnabbF/57TM/fY46c3Y8VOLtVjn4mtIwIVMwOvj5A0AC0Kz+B1I6gZwCyIsLLGYoxvXISAkTMlxbDmZBU83KNjQ2hypLA2vUzRe279DqjXcLe9oqw+I=\"}"
+    }
+   ],
+   "result": {
+    "value": [
+     true,
+     "更新了0个站点，新增了0个站点"
+    ]
+   },
+   "progress": [
+    {
+     "value": 0.0,
+     "text": "开始下载 CookieCloud 数据 ...",
+     "data": null
+    },
+    {
+     "value": 0.0,
+     "text": "正在同步 CookieCloud 站点（1/1）example.org ...",
+     "data": {
+      "total": 1,
+      "finished": 0,
+      "current": "example.org"
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud 站点（1/1）同步完成",
+     "data": {
+      "total": 1,
+      "finished": 1
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud同步成功：更新了0个站点，新增了0个站点",
+     "data": null
+    }
+   ],
+   "messages": [
+    {
+     "message": "更新了0个站点，新增了0个站点",
+     "title": "CookieCloud同步成功",
+     "role": "system",
+     "level": "success"
+    }
+   ],
+   "events": [],
+   "rss": [],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sites": [
+    {
+     "id": "1",
+     "name": "样例站",
+     "domain": "example.org",
+     "url": "https://pt.example.org/",
+     "pri": "1",
+     "rss": null,
+     "cookie": "old=1",
+     "ua": null,
+     "apikey": null,
+     "token": null,
+     "proxy": "0",
+     "filter": null,
+     "render": "0",
+     "public": "0",
+     "note": null,
+     "limit_interval": null,
+     "limit_count": null,
+     "limit_seconds": null,
+     "timeout": "15",
+     "is_active": "false",
+     "lst_mod_date": "2026-12-01 10:00:00",
+     "downloader": null
+    }
+   ],
+   "statistics": []
+  },
+  {
+   "name": "多个域名",
+   "manual": true,
+   "stop_after": null,
+   "seed": [
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (1, '样例站', 'example.org', 'https://pt.example.org/', 1, NULL, 'old=1', NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "SELECT setval(pg_get_serial_sequence('site', 'id'), (SELECT max(id) FROM site))"
+   ],
+   "indexers": {
+    "example.org": {
+     "id": "样例站",
+     "name": "样例站",
+     "domain": "https://pt.example.org/",
+     "public": false
+    },
+    "example.net": {
+     "id": "第二站",
+     "name": "第二站",
+     "domain": "https://pt.example.net/",
+     "public": false,
+     "ua": "Indexer-UA/2.0",
+     "login_path": "/index.php"
+    },
+    "example.com": {
+     "id": "公开站",
+     "name": "公开站",
+     "domain": "https://public.example.com/",
+     "public": true
+    }
+   },
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false,
+    "COOKIECLOUD_BLACKLIST": null,
+    "PROXY_HOST": null
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVfW0TrnWokhMihZnabbF/57TM/fY46c3Y8VOLtVjn4mtIwIVMwOvj5A0AC0Kz+B1I6gZwCyIsLLGYoxvXISAkTsPXJ+Q0xLmUSxqw/jUfG2Wsy7+vW0xbg4KyLFYfVt4TK4cYOfQZPCf5SvhK+hK1AT2q9JcIve1JgSeWKGKCJ693GPZok2ExF2T+NCP8lEXeTfTF/yCDPLiJpNONzHpLdFpqL4FEVgIPKTQ1vD3C2dTq5EQiL3P0gZmFBBN3SmrvzZR3haVeTZElb+38qR3bhRk5MNdDCTicBlQdG54yDFAQ2BsyWg5XeKIiJoKQ5kDeJRZtwZeOlG8LaD6JqINcyHn8eDDYNQ5aHh+OAUnrgk1DuAQJbYSQMcZjpMM+Yi5yL6j1NL564x66WKxykOzDt1yiqgO+RhtBdEg467WMb/UpjYFxSue61Z3DPSBG1Fw4=\"}"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><body><form><input type=\"password\" name=\"p\"></form><a href=\"logout.php\">x</a></body></html>"
+    },
+    {
+     "status": 502,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": ""
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>首页</title></head><body><a href=\"logout.php\">退出</a></body></html>"
+    }
+   ],
+   "result": {
+    "value": [
+     true,
+     "更新了1个站点，新增了1个站点，1个站点添加失败，下次同步时将重试，也可以手动添加"
+    ]
+   },
+   "progress": [
+    {
+     "value": 0.0,
+     "text": "开始下载 CookieCloud 数据 ...",
+     "data": null
+    },
+    {
+     "value": 0.0,
+     "text": "正在同步 CookieCloud 站点（1/4）example.org ...",
+     "data": {
+      "total": 4,
+      "finished": 0,
+      "current": "example.org"
+     }
+    },
+    {
+     "value": 25.0,
+     "text": "CookieCloud 站点（1/4）同步完成",
+     "data": {
+      "total": 4,
+      "finished": 1
+     }
+    },
+    {
+     "value": 25.0,
+     "text": "正在同步 CookieCloud 站点（2/4）example.edu ...",
+     "data": {
+      "total": 4,
+      "finished": 1,
+      "current": "example.edu"
+     }
+    },
+    {
+     "value": 50.0,
+     "text": "CookieCloud 站点（2/4）同步完成",
+     "data": {
+      "total": 4,
+      "finished": 2
+     }
+    },
+    {
+     "value": 50.0,
+     "text": "正在同步 CookieCloud 站点（3/4）example.net ...",
+     "data": {
+      "total": 4,
+      "finished": 2,
+      "current": "example.net"
+     }
+    },
+    {
+     "value": 75.0,
+     "text": "正在同步 CookieCloud 站点（4/4）example.com ...",
+     "data": {
+      "total": 4,
+      "finished": 3,
+      "current": "example.com"
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud 站点（4/4）同步完成",
+     "data": {
+      "total": 4,
+      "finished": 4
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud同步成功：更新了1个站点，新增了1个站点，1个站点添加失败，下次同步时将重试，也可以手动添加",
+     "data": null
+    }
+   ],
+   "messages": [
+    {
+     "message": "更新了1个站点，新增了1个站点，1个站点添加失败，下次同步时将重试，也可以手动添加",
+     "title": "CookieCloud同步成功",
+     "role": "system",
+     "level": "success"
+    }
+   ],
+   "events": [
+    {
+     "event": "site.updated",
+     "data": {
+      "domain": "example.org"
+     }
+    },
+    {
+     "event": "site.updated",
+     "data": {
+      "domain": "example.com"
+     }
+    }
+   ],
+   "rss": [
+    "example.org",
+    "example.com"
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "Contract-Site-UA/1.0"
+     },
+     "cookies": {
+      "old": "1"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.net/index.php",
+     "params": [],
+     "headers": {
+      "user-agent": "Indexer-UA/2.0"
+     },
+     "cookies": {
+      "uid": "2"
+     },
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": false
+    },
+    {
+     "method": "GET",
+     "url": "https://public.example.com/",
+     "params": [],
+     "headers": {
+      "user-agent": "Contract-Site-UA/1.0"
+     },
+     "cookies": {
+      "uid": "3"
+     },
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sites": [
+    {
+     "id": "1",
+     "name": "样例站",
+     "domain": "example.org",
+     "url": "https://pt.example.org/",
+     "pri": "1",
+     "rss": null,
+     "cookie": "uid=0",
+     "ua": null,
+     "apikey": null,
+     "token": null,
+     "proxy": "0",
+     "filter": null,
+     "render": "0",
+     "public": "0",
+     "note": null,
+     "limit_interval": null,
+     "limit_count": null,
+     "limit_seconds": null,
+     "timeout": "15",
+     "is_active": "true",
+     "lst_mod_date": "2026-12-01 10:00:00",
+     "downloader": null
+    },
+    {
+     "id": "2",
+     "name": "公开站",
+     "domain": "example.com",
+     "url": "https://public.example.com/",
+     "pri": "1",
+     "rss": null,
+     "cookie": "uid=3",
+     "ua": null,
+     "apikey": null,
+     "token": null,
+     "proxy": "0",
+     "filter": null,
+     "render": null,
+     "public": "1",
+     "note": null,
+     "limit_interval": "0",
+     "limit_count": "0",
+     "limit_seconds": "0",
+     "timeout": "15",
+     "is_active": "true",
+     "lst_mod_date": "<import-time>",
+     "downloader": null
+    }
+   ],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  },
+  {
+   "name": "同名站点与重复域名",
+   "manual": true,
+   "stop_after": null,
+   "seed": [],
+   "indexers": {
+    "example.org": {
+     "id": "样例站",
+     "name": "样例站",
+     "domain": "https://pt.example.org/",
+     "public": false
+    },
+    "example.net": {
+     "id": "第二站",
+     "name": "第二站",
+     "domain": "https://pt.example.net/",
+     "public": false,
+     "ua": "Indexer-UA/2.0",
+     "login_path": "/index.php"
+    },
+    "example.com": {
+     "id": "公开站",
+     "name": "公开站",
+     "domain": "https://public.example.com/",
+     "public": true
+    }
+   },
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false,
+    "COOKIECLOUD_BLACKLIST": null,
+    "PROXY_HOST": null
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVfW0TrnWokhMihZnabbF/57TM/fY46c3Y8VOLtVjn4mtIwIVMwOvj5A0AC0Kz+B1I6gZwCyIsLLGYoxvXISAkTsPXJ+Q0xLmUSxqw/jUfG2Wsy7+vW0xbg4KyLFYfVt4QkgZjAfJA99SrCuPyeJsSWTTZ3JGwJse5IlmCpOqqzL/a8+/9pNI8ivQrvx1n7D0wf0peO6MnGtENLaS4o1KjFId3WNVNLFw3EALw2KWeTlcG63GAqLpeEL1iRHAf7o3u67aOwhNesUErRealOBa0siQ6EZm3VWgoQl3Aq/VsTsxQokNK4lKnh7F8yhLg7Y305rNdYHCZa+XAEtPzt/kIE\"}"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><head><title>首页</title></head><body><a href=\"logout.php\">退出</a></body></html>"
+    }
+   ],
+   "result": {
+    "value": [
+     true,
+     "更新了0个站点，新增了1个站点"
+    ]
+   },
+   "progress": [
+    {
+     "value": 0.0,
+     "text": "开始下载 CookieCloud 数据 ...",
+     "data": null
+    },
+    {
+     "value": 0.0,
+     "text": "正在同步 CookieCloud 站点（1/1）example.org ...",
+     "data": {
+      "total": 1,
+      "finished": 0,
+      "current": "example.org"
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud 站点（1/1）同步完成",
+     "data": {
+      "total": 1,
+      "finished": 1
+     }
+    },
+    {
+     "value": 100.0,
+     "text": "CookieCloud同步成功：更新了0个站点，新增了1个站点",
+     "data": null
+    }
+   ],
+   "messages": [
+    {
+     "message": "更新了0个站点，新增了1个站点",
+     "title": "CookieCloud同步成功",
+     "role": "system",
+     "level": "success"
+    }
+   ],
+   "events": [
+    {
+     "event": "site.updated",
+     "data": {
+      "domain": "example.org"
+     }
+    }
+   ],
+   "rss": [
+    "example.org"
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "Contract-Site-UA/1.0"
+     },
+     "cookies": {
+      "uid": "2"
+     },
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sites": [
+    {
+     "id": "1",
+     "name": "样例站",
+     "domain": "example.org",
+     "url": "https://pt.example.org/",
+     "pri": "1",
+     "rss": null,
+     "cookie": "uid=0;uid=1;uid=2",
+     "ua": null,
+     "apikey": null,
+     "token": null,
+     "proxy": "0",
+     "filter": null,
+     "render": null,
+     "public": "0",
+     "note": null,
+     "limit_interval": "0",
+     "limit_count": "0",
+     "limit_seconds": "0",
+     "timeout": "15",
+     "is_active": "true",
+     "lst_mod_date": "<import-time>",
+     "downloader": null
+    }
+   ],
+   "statistics": []
+  },
+  {
+   "name": "开始前停止",
+   "manual": true,
+   "stop_after": 0,
+   "seed": [],
+   "indexers": {
+    "example.org": {
+     "id": "样例站",
+     "name": "样例站",
+     "domain": "https://pt.example.org/",
+     "public": false
+    },
+    "example.net": {
+     "id": "第二站",
+     "name": "第二站",
+     "domain": "https://pt.example.net/",
+     "public": false,
+     "ua": "Indexer-UA/2.0",
+     "login_path": "/index.php"
+    },
+    "example.com": {
+     "id": "公开站",
+     "name": "公开站",
+     "domain": "https://public.example.com/",
+     "public": true
+    }
+   },
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false,
+    "COOKIECLOUD_BLACKLIST": null,
+    "PROXY_HOST": null
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVfW0TrnWokhMihZnabbF/57TM/fY46c3Y8VOLtVjn4mtIwIVMwOvj5A0AC0Kz+B1I6gZwCyIsLLGYoxvXISAkTsPXJ+Q0xLmUSxqw/jUfG2Wsy7+vW0xbg4KyLFYfVt4TK4cYOfQZPCf5SvhK+hK1AT2q9JcIve1JgSeWKGKCJ693GPZok2ExF2T+NCP8lEXeTfTF/yCDPLiJpNONzHpLdFpqL4FEVgIPKTQ1vD3C2dTq5EQiL3P0gZmFBBN3SmrvzZR3haVeTZElb+38qR3bhRk5MNdDCTicBlQdG54yDFAQ2BsyWg5XeKIiJoKQ5kDeJRZtwZeOlG8LaD6JqINcyHn8eDDYNQ5aHh+OAUnrgk1DuAQJbYSQMcZjpMM+Yi5yL6j1NL564x66WKxykOzDt1yiqgO+RhtBdEg467WMb/UpjYFxSue61Z3DPSBG1Fw4=\"}"
+    }
+   ],
+   "result": {
+    "value": [
+     false,
+     "系统正在停止，同步被中断"
+    ]
+   },
+   "progress": [
+    {
+     "value": 0.0,
+     "text": "开始下载 CookieCloud 数据 ...",
+     "data": null
+    }
+   ],
+   "messages": [],
+   "events": [],
+   "rss": [],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ],
+   "sites": [],
+   "statistics": []
+  },
+  {
+   "name": "处理一个后停止",
+   "manual": true,
+   "stop_after": 1,
+   "seed": [
+    "INSERT INTO site (id, name, domain, url, pri, rss, cookie, ua, apikey, token, proxy, filter, render, public, note, limit_interval, limit_count, limit_seconds, timeout, is_active, lst_mod_date, downloader) OVERRIDING SYSTEM VALUE VALUES (1, '样例站', 'example.org', 'https://pt.example.org/', 1, NULL, 'old=1', NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, 15, true, '2026-12-01 10:00:00', NULL)",
+    "SELECT setval(pg_get_serial_sequence('site', 'id'), (SELECT max(id) FROM site))"
+   ],
+   "indexers": {
+    "example.org": {
+     "id": "样例站",
+     "name": "样例站",
+     "domain": "https://pt.example.org/",
+     "public": false
+    },
+    "example.net": {
+     "id": "第二站",
+     "name": "第二站",
+     "domain": "https://pt.example.net/",
+     "public": false,
+     "ua": "Indexer-UA/2.0",
+     "login_path": "/index.php"
+    },
+    "example.com": {
+     "id": "公开站",
+     "name": "公开站",
+     "domain": "https://public.example.com/",
+     "public": true
+    }
+   },
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false,
+    "COOKIECLOUD_BLACKLIST": null,
+    "PROXY_HOST": null
+   },
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVfW0TrnWokhMihZnabbF/57TM/fY46c3Y8VOLtVjn4mtIwIVMwOvj5A0AC0Kz+B1I6gZwCyIsLLGYoxvXISAkTsPXJ+Q0xLmUSxqw/jUfG2Wsy7+vW0xbg4KyLFYfVt4TK4cYOfQZPCf5SvhK+hK1AT2q9JcIve1JgSeWKGKCJ693GPZok2ExF2T+NCP8lEXeTfTF/yCDPLiJpNONzHpLdFpqL4FEVgIPKTQ1vD3C2dTq5EQiL3P0gZmFBBN3SmrvzZR3haVeTZElb+38qR3bhRk5MNdDCTicBlQdG54yDFAQ2BsyWg5XeKIiJoKQ5kDeJRZtwZeOlG8LaD6JqINcyHn8eDDYNQ5aHh+OAUnrgk1DuAQJbYSQMcZjpMM+Yi5yL6j1NL564x66WKxykOzDt1yiqgO+RhtBdEg467WMb/UpjYFxSue61Z3DPSBG1Fw4=\"}"
+    },
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html><body><form><input type=\"password\" name=\"p\"></form><a href=\"logout.php\">x</a></body></html>"
+    }
+   ],
+   "result": {
+    "value": [
+     false,
+     "系统正在停止，同步被中断"
+    ]
+   },
+   "progress": [
+    {
+     "value": 0.0,
+     "text": "开始下载 CookieCloud 数据 ...",
+     "data": null
+    },
+    {
+     "value": 0.0,
+     "text": "正在同步 CookieCloud 站点（1/4）example.org ...",
+     "data": {
+      "total": 4,
+      "finished": 0,
+      "current": "example.org"
+     }
+    },
+    {
+     "value": 25.0,
+     "text": "CookieCloud 站点（1/4）同步完成",
+     "data": {
+      "total": 4,
+      "finished": 1
+     }
+    }
+   ],
+   "messages": [],
+   "events": [
+    {
+     "event": "site.updated",
+     "data": {
+      "domain": "example.org"
+     }
+    }
+   ],
+   "rss": [
+    "example.org"
+   ],
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    },
+    {
+     "method": "GET",
+     "url": "https://pt.example.org/",
+     "params": [],
+     "headers": {
+      "user-agent": "Contract-Site-UA/1.0"
+     },
+     "cookies": {
+      "old": "1"
+     },
+     "proxy": null,
+     "timeout": 15,
+     "body": null,
+     "redirects": false
+    }
+   ],
+   "sites": [
+    {
+     "id": "1",
+     "name": "样例站",
+     "domain": "example.org",
+     "url": "https://pt.example.org/",
+     "pri": "1",
+     "rss": null,
+     "cookie": "uid=0",
+     "ua": null,
+     "apikey": null,
+     "token": null,
+     "proxy": "0",
+     "filter": null,
+     "render": "0",
+     "public": "0",
+     "note": null,
+     "limit_interval": null,
+     "limit_count": null,
+     "limit_seconds": null,
+     "timeout": "15",
+     "is_active": "true",
+     "lst_mod_date": "2026-12-01 10:00:00",
+     "downloader": null
+    }
+   ],
+   "statistics": [
+    {
+     "domain": "example.org",
+     "success": 0,
+     "fail": 1,
+     "lst_state": 1
+    }
+   ]
+  }
+ ],
+ "site_user_agent": "Contract-Site-UA/1.0",
+ "user_agent": "MoviePilot/3.3.0 (Linux 6.18.44-fc-v3140; x86_64)"
+}

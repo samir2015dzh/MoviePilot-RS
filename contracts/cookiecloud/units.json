@@ -1,0 +1,4057 @@
+{
+ "meta": {
+  "generator": "scripts/export_cookiecloud_contract.py",
+  "git": {
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {
+   "pydantic": "2.13.4",
+   "fastapi": "0.141.1",
+   "sqlalchemy": "2.0.52"
+  },
+  "hostname": "contract-host",
+  "items": 133
+ },
+ "decrypt": [
+  {
+   "name": "正常",
+   "encrypted": "U2FsdGVkX18BAgMEBQYHCM/TjAVxxsSyOxNnMUt7clI=",
+   "passphrase": "12b902a09ec00024",
+   "result": {
+    "value": "7b2261223a20317d"
+   }
+  },
+  {
+   "name": "空明文",
+   "encrypted": "U2FsdGVkX18BAgMEBQYHCBk3sekndItcBGEs9zBWYfE=",
+   "passphrase": "12b902a09ec00024",
+   "result": {
+    "value": ""
+   }
+  },
+  {
+   "name": "整块明文",
+   "encrypted": "U2FsdGVkX18BAgMEBQYHCIDNGnMM1od/J08yKBU1eRFxDFMlxo/kPaVjPqesR9G+",
+   "passphrase": "12b902a09ec00024",
+   "result": {
+    "value": "30313233343536373839616263646566"
+   }
+  },
+  {
+   "name": "中文",
+   "encrypted": "U2FsdGVkX18BAgMEBQYHCK2i+FtLKZtIBhFUdoCGe2w=",
+   "passphrase": "12b902a09ec00024",
+   "result": {
+    "value": "e9ad94e58a9be580bc"
+   }
+  },
+  {
+   "name": "换行与空格被忽略",
+   "encrypted": "U2FsdGVkX18BAgMEBQYH\r\n CM/TjAVxxsSyOxNnMUt7clI=",
+   "passphrase": "12b902a09ec00024",
+   "result": {
+    "value": "7b2261223a20317d"
+   }
+  },
+  {
+   "name": "非字母表字符被忽略",
+   "encrypted": "*U2FsdGVkX-_18BAgMEBQYHCM/TjAVxxsSyOxNnMUt7clI=",
+   "passphrase": "12b902a09ec00024",
+   "result": {
+    "value": "7b2261223a20317d"
+   }
+  },
+  {
+   "name": "非 ASCII 字符被忽略",
+   "encrypted": "U2FsdGVk中X18BAgMEBQYHCM/TjAVxxsSyOxNnMUt7clI=",
+   "passphrase": "12b902a09ec00024",
+   "result": {
+    "value": "7b2261223a20317d"
+   }
+  },
+  {
+   "name": "空串",
+   "encrypted": "",
+   "passphrase": "12b902a09ec00024",
+   "result": {
+    "error": "AssertionError",
+    "message": "Invalid encrypted data format"
+   }
+  },
+  {
+   "name": "一个字符",
+   "encrypted": "A",
+   "passphrase": "12b902a09ec00024",
+   "result": {
+    "error": "Error",
+    "message": "Invalid base64-encoded string: number of data characters (1) cannot be 1 more than a multiple of 4"
+   }
+  },
+  {
+   "name": "五个字符",
+   "encrypted": "AAAAA",
+   "passphrase": "12b902a09ec00024",
+   "result": {
+    "error": "Error",
+    "message": "Invalid base64-encoded string: number of data characters (5) cannot be 1 more than a multiple of 4"
+   }
+  },
+  {
+   "name": "两个字符",
+   "encrypted": "AA",
+   "passphrase": "12b902a09ec00024",
+   "result": {
+    "error": "Error",
+    "message": "Incorrect padding"
+   }
+  },
+  {
+   "name": "三个字符",
+   "encrypted": "AAA",
+   "passphrase": "12b902a09ec00024",
+   "result": {
+    "error": "Error",
+    "message": "Incorrect padding"
+   }
+  },
+  {
+   "name": "补一个等号",
+   "encrypted": "AA=",
+   "passphrase": "12b902a09ec00024",
+   "result": {
+    "error": "Error",
+    "message": "Incorrect padding"
+   }
+  },
+  {
+   "name": "补两个等号",
+   "encrypted": "AA==",
+   "passphrase": "12b902a09ec00024",
+   "result": {
+    "error": "AssertionError",
+    "message": "Invalid encrypted data format"
+   }
+  },
+  {
+   "name": "提前结束",
+   "encrypted": "AA==U2FsdGVkX18BAgMEBQYHCM/TjAVxxsSyOxNnMUt7clI=",
+   "passphrase": "12b902a09ec00024",
+   "result": {
+    "error": "Error",
+    "message": "Invalid base64-encoded string: number of data characters (45) cannot be 1 more than a multiple of 4"
+   }
+  },
+  {
+   "name": "等号在开头",
+   "encrypted": "=U2FsdGVkX18BAgMEBQYHCM/TjAVxxsSyOxNnMUt7clI=",
+   "passphrase": "12b902a09ec00024",
+   "result": {
+    "value": "7b2261223a20317d"
+   }
+  },
+  {
+   "name": "等号后继续",
+   "encrypted": "AAA=AAAA",
+   "passphrase": "12b902a09ec00024",
+   "result": {
+    "error": "Error",
+    "message": "Incorrect padding"
+   }
+  },
+  {
+   "name": "等号在单字符后",
+   "encrypted": "A=AAA",
+   "passphrase": "12b902a09ec00024",
+   "result": {
+    "error": "AssertionError",
+    "message": "Invalid encrypted data format"
+   }
+  },
+  {
+   "name": "等号打断",
+   "encrypted": "U2FsdG=VkX18BAgMEBQYHCM/TjAVxxsSyOxNnMUt7clI=",
+   "passphrase": "12b902a09ec00024",
+   "result": {
+    "value": "7b2261223a20317d"
+   }
+  },
+  {
+   "name": "无前缀",
+   "encrypted": "cGxhaW4gdGV4dCBoZXJl",
+   "passphrase": "12b902a09ec00024",
+   "result": {
+    "error": "AssertionError",
+    "message": "Invalid encrypted data format"
+   }
+  },
+  {
+   "name": "只有前缀",
+   "encrypted": "U2FsdGVkX18=",
+   "passphrase": "12b902a09ec00024",
+   "result": {
+    "error": "AssertionError",
+    "message": "0"
+   }
+  },
+  {
+   "name": "盐不足",
+   "encrypted": "U2FsdGVkX18xMjM0",
+   "passphrase": "12b902a09ec00024",
+   "result": {
+    "error": "AssertionError",
+    "message": "4"
+   }
+  },
+  {
+   "name": "没有密文",
+   "encrypted": "U2FsdGVkX18BAgMEBQYHCA==",
+   "passphrase": "12b902a09ec00024",
+   "result": {
+    "error": "IndexError",
+    "message": "index out of range"
+   }
+  },
+  {
+   "name": "密文不满块",
+   "encrypted": "U2FsdGVkX18BAgMEBQYHCM/TjAVxxsSyOxNnMUt7cg==",
+   "passphrase": "12b902a09ec00024",
+   "result": {
+    "error": "ValueError",
+    "message": "Data must be padded to 16 byte boundary in CBC mode"
+   }
+  },
+  {
+   "name": "填充为零",
+   "encrypted": "U2FsdGVkX18BAgMEBQYHCDc3IuNzmkeNxlcef3zWXE0=",
+   "passphrase": "12b902a09ec00024",
+   "result": {
+    "value": ""
+   }
+  },
+  {
+   "name": "填充过长",
+   "encrypted": "U2FsdGVkX18BAgMEBQYHCFrQAj0NxB+DfArIpP0O2tA=",
+   "passphrase": "12b902a09ec00024",
+   "result": {
+    "value": ""
+   }
+  },
+  {
+   "name": "填充不一致",
+   "encrypted": "U2FsdGVkX18BAgMEBQYHCPGpsrQsgGxGqu0lQMWQnl0=",
+   "passphrase": "12b902a09ec00024",
+   "result": {
+    "value": "3031323334353637383961626364"
+   }
+  },
+  {
+   "name": "填充等于全长",
+   "encrypted": "U2FsdGVkX18BAgMEBQYHCHcWRMXLupqzXYUwuND+3II=",
+   "passphrase": "12b902a09ec00024",
+   "result": {
+    "value": ""
+   }
+  },
+  {
+   "name": "密码错误",
+   "encrypted": "U2FsdGVkX18BAgMEBQYHCM/TjAVxxsSyOxNnMUt7clI=",
+   "passphrase": "0000000000000000",
+   "result": {
+    "value": ""
+   }
+  },
+  {
+   "name": "空口令",
+   "encrypted": "U2FsdGVkX18BAgMEBQYHCN1225HdGX1lIv9WIZG93GQ=",
+   "passphrase": "",
+   "result": {
+    "value": "78"
+   }
+  }
+ ],
+ "downloads": [
+  {
+   "name": "没有服务地址",
+   "config": {
+    "COOKIECLOUD_HOST": "",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnX8Wpeh4IQgsBdJOMJVGx3aKni77AspJ85TgOfFfanHhrSuNtT60YS6T1tt64Z2V21qn/5icMdqM5GzkcJ1F39SywgMNwUl10vOPMixyf0B6jPDKrh6rK8aLg0Lf6noUq47T5gP+EPY5gMY4FDa5GJgwdyvu5kHVluIXLuTHrGfHr2en19v4pf+EZUxwUgQ470DDUfwsFFAu/WQY/4CnZi7\"}"
+    }
+   ],
+   "result": {
+    "cookies": null,
+    "message": "CookieCloud参数不正确"
+   },
+   "requests": []
+  },
+  {
+   "name": "地址为 None",
+   "config": {
+    "COOKIECLOUD_HOST": null,
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnX8Wpeh4IQgsBdJOMJVGx3aKni77AspJ85TgOfFfanHhrSuNtT60YS6T1tt64Z2V21qn/5icMdqM5GzkcJ1F39SywgMNwUl10vOPMixyf0B6jPDKrh6rK8aLg0Lf6noUq47T5gP+EPY5gMY4FDa5GJgwdyvu5kHVluIXLuTHrGfHr2en19v4pf+EZUxwUgQ470DDUfwsFFAu/WQY/4CnZi7\"}"
+    }
+   ],
+   "result": {
+    "cookies": null,
+    "message": "CookieCloud参数不正确"
+   },
+   "requests": []
+  },
+  {
+   "name": "没有 KEY",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": null,
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnX8Wpeh4IQgsBdJOMJVGx3aKni77AspJ85TgOfFfanHhrSuNtT60YS6T1tt64Z2V21qn/5icMdqM5GzkcJ1F39SywgMNwUl10vOPMixyf0B6jPDKrh6rK8aLg0Lf6noUq47T5gP+EPY5gMY4FDa5GJgwdyvu5kHVluIXLuTHrGfHr2en19v4pf+EZUxwUgQ470DDUfwsFFAu/WQY/4CnZi7\"}"
+    }
+   ],
+   "result": {
+    "cookies": null,
+    "message": "CookieCloud参数不正确"
+   },
+   "requests": []
+  },
+  {
+   "name": "KEY 为空白",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "  ",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnX8Wpeh4IQgsBdJOMJVGx3aKni77AspJ85TgOfFfanHhrSuNtT60YS6T1tt64Z2V21qn/5icMdqM5GzkcJ1F39SywgMNwUl10vOPMixyf0B6jPDKrh6rK8aLg0Lf6noUq47T5gP+EPY5gMY4FDa5GJgwdyvu5kHVluIXLuTHrGfHr2en19v4pf+EZUxwUgQ470DDUfwsFFAu/WQY/4CnZi7\"}"
+    }
+   ],
+   "result": {
+    "cookies": null,
+    "message": "CookieCloud参数不正确"
+   },
+   "requests": []
+  },
+  {
+   "name": "没有密码",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": null,
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnX8Wpeh4IQgsBdJOMJVGx3aKni77AspJ85TgOfFfanHhrSuNtT60YS6T1tt64Z2V21qn/5icMdqM5GzkcJ1F39SywgMNwUl10vOPMixyf0B6jPDKrh6rK8aLg0Lf6noUq47T5gP+EPY5gMY4FDa5GJgwdyvu5kHVluIXLuTHrGfHr2en19v4pf+EZUxwUgQ470DDUfwsFFAu/WQY/4CnZi7\"}"
+    }
+   ],
+   "result": {
+    "cookies": null,
+    "message": "CookieCloud参数不正确"
+   },
+   "requests": []
+  },
+  {
+   "name": "密码为空白",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": " \t",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnX8Wpeh4IQgsBdJOMJVGx3aKni77AspJ85TgOfFfanHhrSuNtT60YS6T1tt64Z2V21qn/5icMdqM5GzkcJ1F39SywgMNwUl10vOPMixyf0B6jPDKrh6rK8aLg0Lf6noUq47T5gP+EPY5gMY4FDa5GJgwdyvu5kHVluIXLuTHrGfHr2en19v4pf+EZUxwUgQ470DDUfwsFFAu/WQY/4CnZi7\"}"
+    }
+   ],
+   "result": {
+    "cookies": null,
+    "message": "CookieCloud参数不正确"
+   },
+   "requests": []
+  },
+  {
+   "name": "正常",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnX8Wpeh4IQgsBdJOMJVGx3aKni77AspJ85TgOfFfanHhrSuNtT60YS6T1tt64Z2V21qn/5icMdqM5GzkcJ1F39SywgMNwUl10vOPMixyf0B6jPDKrh6rK8aLg0Lf6noUq47T5gP+EPY5gMY4FDa5GJgwdyvu5kHVluIXLuTHrGfHr2en19v4pf+EZUxwUgQ470DDUfwsFFAu/WQY/4CnZi7\"}"
+    }
+   ],
+   "result": {
+    "cookies": [
+     [
+      "example.org",
+      "uid=1;pass=x=y"
+     ]
+    ],
+    "message": ""
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "KEY 与密码去空白",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": " contractuser ",
+    "COOKIECLOUD_PASSWORD": "contract-pass\n",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnX8Wpeh4IQgsBdJOMJVGx3aKni77AspJ85TgOfFfanHhrSuNtT60YS6T1tt64Z2V21qn/5icMdqM5GzkcJ1F39SywgMNwUl10vOPMixyf0B6jPDKrh6rK8aLg0Lf6noUq47T5gP+EPY5gMY4FDa5GJgwdyvu5kHVluIXLuTHrGfHr2en19v4pf+EZUxwUgQ470DDUfwsFFAu/WQY/4CnZi7\"}"
+    }
+   ],
+   "result": {
+    "cookies": [
+     [
+      "example.org",
+      "uid=1;pass=x=y"
+     ]
+    ],
+    "message": ""
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "地址带路径",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org/sub/dir",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnX8Wpeh4IQgsBdJOMJVGx3aKni77AspJ85TgOfFfanHhrSuNtT60YS6T1tt64Z2V21qn/5icMdqM5GzkcJ1F39SywgMNwUl10vOPMixyf0B6jPDKrh6rK8aLg0Lf6noUq47T5gP+EPY5gMY4FDa5GJgwdyvu5kHVluIXLuTHrGfHr2en19v4pf+EZUxwUgQ470DDUfwsFFAu/WQY/4CnZi7\"}"
+    }
+   ],
+   "result": {
+    "cookies": [
+     [
+      "example.org",
+      "uid=1;pass=x=y"
+     ]
+    ],
+    "message": ""
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/sub/dir/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "地址没有协议",
+   "config": {
+    "COOKIECLOUD_HOST": "cc.example.org:8088",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnX8Wpeh4IQgsBdJOMJVGx3aKni77AspJ85TgOfFfanHhrSuNtT60YS6T1tt64Z2V21qn/5icMdqM5GzkcJ1F39SywgMNwUl10vOPMixyf0B6jPDKrh6rK8aLg0Lf6noUq47T5gP+EPY5gMY4FDa5GJgwdyvu5kHVluIXLuTHrGfHr2en19v4pf+EZUxwUgQ470DDUfwsFFAu/WQY/4CnZi7\"}"
+    }
+   ],
+   "result": {
+    "cookies": [
+     [
+      "example.org",
+      "uid=1;pass=x=y"
+     ]
+    ],
+    "message": ""
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "http://cc.example.org:8088/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "地址带查询",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org/a?x=1",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnX8Wpeh4IQgsBdJOMJVGx3aKni77AspJ85TgOfFfanHhrSuNtT60YS6T1tt64Z2V21qn/5icMdqM5GzkcJ1F39SywgMNwUl10vOPMixyf0B6jPDKrh6rK8aLg0Lf6noUq47T5gP+EPY5gMY4FDa5GJgwdyvu5kHVluIXLuTHrGfHr2en19v4pf+EZUxwUgQ470DDUfwsFFAu/WQY/4CnZi7\"}"
+    }
+   ],
+   "result": {
+    "cookies": [
+     [
+      "example.org",
+      "uid=1;pass=x=y"
+     ]
+    ],
+    "message": ""
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "没有响应",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "fail": true
+    }
+   ],
+   "result": {
+    "cookies": null,
+    "message": "CookieCloud请求失败，请检查服务器地址、用户KEY及加密密码是否正确"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "状态码 400",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 400,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"x\"}"
+    }
+   ],
+   "result": {
+    "cookies": null,
+    "message": "CookieCloud请求失败，请检查服务器地址、用户KEY及加密密码是否正确"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "状态码 404",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 404,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"x\"}"
+    }
+   ],
+   "result": {
+    "cookies": null,
+    "message": "CookieCloud请求失败，请检查服务器地址、用户KEY及加密密码是否正确"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "状态码 500",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 500,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"x\"}"
+    }
+   ],
+   "result": {
+    "cookies": null,
+    "message": "CookieCloud请求失败，请检查服务器地址、用户KEY及加密密码是否正确"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "状态码 204",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 204,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"x\"}"
+    }
+   ],
+   "result": {
+    "cookies": null,
+    "message": "远程同步CookieCloud失败，错误码：204"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "状态码 302",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 302,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"x\"}"
+    }
+   ],
+   "result": {
+    "cookies": null,
+    "message": "远程同步CookieCloud失败，错误码：302"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "载荷：空对象",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{}"
+    }
+   ],
+   "result": {
+    "cookies": [],
+    "message": "未从https://cc.example.org/下载到cookie数据"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "载荷：空列表",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "[]"
+    }
+   ],
+   "result": {
+    "cookies": [],
+    "message": "未从https://cc.example.org/下载到cookie数据"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "载荷：null",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "null"
+    }
+   ],
+   "result": {
+    "cookies": [],
+    "message": "未从https://cc.example.org/下载到cookie数据"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "载荷：零",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "0"
+    }
+   ],
+   "result": {
+    "cookies": [],
+    "message": "未从https://cc.example.org/下载到cookie数据"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "载荷：空串",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "\"\""
+    }
+   ],
+   "result": {
+    "cookies": [],
+    "message": "未从https://cc.example.org/下载到cookie数据"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "载荷：没有密文",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"a\": 1}"
+    }
+   ],
+   "result": {
+    "cookies": [],
+    "message": "未获取到cookie密文"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "载荷：密文为空",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"\"}"
+    }
+   ],
+   "result": {
+    "cookies": [],
+    "message": "未获取到cookie密文"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "载荷：密文为 null",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": null}"
+    }
+   ],
+   "result": {
+    "cookies": [],
+    "message": "未获取到cookie密文"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "载荷：密文是数字",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": 5}"
+    }
+   ],
+   "result": {
+    "cookies": [],
+    "message": "cookie解密失败：argument should be a bytes-like object or ASCII string, not 'int'"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "载荷：密文是列表",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": [\"x\"]}"
+    }
+   ],
+   "result": {
+    "cookies": [],
+    "message": "cookie解密失败：argument should be a bytes-like object or ASCII string, not 'list'"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "载荷：密文是 true",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": true}"
+    }
+   ],
+   "result": {
+    "cookies": [],
+    "message": "cookie解密失败：argument should be a bytes-like object or ASCII string, not 'bool'"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "载荷：列表载荷",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "[1]"
+    }
+   ],
+   "result": {
+    "error": "AttributeError",
+    "message": "'list' object has no attribute 'get'"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "载荷：字符串载荷",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "\"abc\""
+    }
+   ],
+   "result": {
+    "error": "AttributeError",
+    "message": "'str' object has no attribute 'get'"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "载荷：数字载荷",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "1.5"
+    }
+   ],
+   "result": {
+    "error": "AttributeError",
+    "message": "'float' object has no attribute 'get'"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "载荷：密文损坏",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"not base64 !\"}"
+    }
+   ],
+   "result": {
+    "cookies": [],
+    "message": "cookie解密失败：Invalid base64-encoded string: number of data characters (9) cannot be 1 more than a multiple of 4"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "载荷：其他密码加密",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCOstb1b7G/+a2RdWddoNpErHPOHhAvPKF4Es9wmW/+EA\"}"
+    }
+   ],
+   "result": {
+    "cookies": [],
+    "message": "cookie解密失败：Expecting value: line 1 column 1 (char 0)"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "正文：空正文",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": ""
+    }
+   ],
+   "result": {
+    "cookies": [],
+    "message": "从https://cc.example.org/下载cookie数据错误：Expecting value: line 1 column 1 (char 0)"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "正文：网页",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "<html></html>"
+    }
+   ],
+   "result": {
+    "cookies": [],
+    "message": "从https://cc.example.org/下载cookie数据错误：Expecting value: line 1 column 1 (char 0)"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "正文：截断",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "{\"encrypted\": \"a"
+    }
+   ],
+   "result": {
+    "cookies": [],
+    "message": "从https://cc.example.org/下载cookie数据错误：Unterminated string starting at: line 1 column 15 (char 14)"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "正文：多余内容",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "{} x"
+    }
+   ],
+   "result": {
+    "cookies": [],
+    "message": "从https://cc.example.org/下载cookie数据错误：Extra data: line 1 column 4 (char 3)"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "正文：缺少逗号",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8"
+     },
+     "body": "{\"a\": 1 \"b\"}"
+    }
+   ],
+   "result": {
+    "cookies": [],
+    "message": "从https://cc.example.org/下载cookie数据错误：Expecting ',' delimiter: line 1 column 9 (char 8)"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "正文带 BOM",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body_hex": "efbbbf7b7d"
+    }
+   ],
+   "result": {
+    "cookies": [],
+    "message": "从https://cc.example.org/下载cookie数据错误：Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "明文：空",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCBk3sekndItcBGEs9zBWYfE=\"}"
+    }
+   ],
+   "result": {
+    "cookies": [],
+    "message": "cookie解密失败：Expecting value: line 1 column 1 (char 0)"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "明文：null",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCMoUVpVsue1r7DU5CD5/wCI=\"}"
+    }
+   ],
+   "result": {
+    "cookies": [],
+    "message": "cookie解密为空"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "明文：false",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKuXoNSCQd9XfnJ7k7FhawI=\"}"
+    }
+   ],
+   "result": {
+    "cookies": [],
+    "message": "cookie解密为空"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "明文：零",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCCtlkudk8SkGRfr4hGR4GaY=\"}"
+    }
+   ],
+   "result": {
+    "cookies": [],
+    "message": "cookie解密为空"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "明文：空对象",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCCfJzYW9Sm5RrN1xWQXU2N8=\"}"
+    }
+   ],
+   "result": {
+    "cookies": [],
+    "message": "cookie解密为空"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "明文：空列表",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCBfsbgd8XQotq+FeGhQi8DU=\"}"
+    }
+   ],
+   "result": {
+    "cookies": [],
+    "message": "cookie解密为空"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "明文：空串",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCAN/ULSHM6hueWz3unEOlDA=\"}"
+    }
+   ],
+   "result": {
+    "cookies": [],
+    "message": "cookie解密为空"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "明文：非空列表",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCJt9fgmp32gqIPlvbwfPN8E=\"}"
+    }
+   ],
+   "result": {
+    "error": "AttributeError",
+    "message": "'list' object has no attribute 'get'"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "明文：数字",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCPvA5c6RhhmFKcgK2uhWWeU=\"}"
+    }
+   ],
+   "result": {
+    "error": "AttributeError",
+    "message": "'int' object has no attribute 'get'"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "明文：字符串",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCG9B3MXAfA3ZzWu6aHT8fJM=\"}"
+    }
+   ],
+   "result": {
+    "error": "AttributeError",
+    "message": "'str' object has no attribute 'get'"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "明文：不是 JSON",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCAG4L+yIifw2IXcQZExGGYI=\"}"
+    }
+   ],
+   "result": {
+    "cookies": [],
+    "message": "cookie解密失败：Expecting value: line 1 column 1 (char 0)"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "明文：单引号",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCMARXN5fR2HbJrCHE/UtNxg=\"}"
+    }
+   ],
+   "result": {
+    "cookies": [],
+    "message": "cookie解密失败：Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "明文：非 UTF-8",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCFO2CgXF3xXnWI/TRiE911w=\"}"
+    }
+   ],
+   "result": {
+    "cookies": [],
+    "message": "cookie解密失败：'utf-8' codec can't decode byte 0xff in position 0: invalid start byte"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "明文：UTF-8 截断",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCMabVVgKF932mRBwjJZefEQ=\"}"
+    }
+   ],
+   "result": {
+    "cookies": [],
+    "message": "cookie解密失败：'utf-8' codec can't decode bytes in position 0-1: unexpected end of data"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "明文：中间坏字节",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCIh0sCxu6uSUzzAS3qmpgoM=\"}"
+    }
+   ],
+   "result": {
+    "cookies": [],
+    "message": "cookie解密失败：'utf-8' codec can't decode byte 0xc3 in position 7: invalid continuation byte"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "明文：BOM",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCDCKfBEcV8mUQurhjQyngXc=\"}"
+    }
+   ],
+   "result": {
+    "cookies": [],
+    "message": "cookie解密失败：Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "明文：控制字符",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCEDUz+KncOU/ufRfcrGjmuw=\"}"
+    }
+   ],
+   "result": {
+    "cookies": [],
+    "message": "cookie解密失败：Invalid control character at: line 1 column 3 (char 2)"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "明文：多余内容",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCJi0wUu7hcZHsbTJyT/CP+k=\"}"
+    }
+   ],
+   "result": {
+    "cookies": [],
+    "message": "cookie解密失败：Extra data: line 1 column 4 (char 3)"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "明文：列表末尾逗号",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCNFMPtvdpH7h5fdkVlDMIoE=\"}"
+    }
+   ],
+   "result": {
+    "cookies": [],
+    "message": "cookie解密失败：Illegal trailing comma before end of array: line 1 column 3 (char 2)"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "没有 cookie_data 时用整个对象",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCP94/Ud2JKN2GHWVIvffqCVpQuCzs3plZq5jqg9Mtjhzq5Yjw9NZNrZ87MFUvPsr1UooUK7UCLNYG8Hnkhvpcfu2Hg2C2TMINCfUbxVMdC4y7zkuI80P49K+KoScktloLg==\"}"
+    }
+   ],
+   "result": {
+    "cookies": [
+     [
+      "example.org",
+      "uid=1"
+     ]
+    ],
+    "message": ""
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "cookie_data 为空时用整个对象",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnUd97rKh1WIQZJLKomYJJszCiVrS9unTF9ncZd9820Fba0zedzuX1ELVzPF0fru2ZkM65OvNoyoVChAN0WhJIqeU9a2IupH1HVQIPeyVq4xDnuhZH/K/uey9doPmbbxDjs=\"}"
+    }
+   ],
+   "result": {
+    "cookies": [
+     [
+      "example.org",
+      "uid=1"
+     ]
+    ],
+    "message": ""
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "cookie_data 为 null 时遍历到 null",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnXuGRG/OcMKNhXu9N3MsyTkb5XxLu0+Hn6lk3aNQGQjdZfy9yBlHltIrbvws3umqHd8trOJlAwES+L4MRO7CIKmdwbEROjbrVi3sqTpbJ7/VG33zFg+ZCRWG/LfT57E3yg=\"}"
+    }
+   ],
+   "result": {
+    "error": "TypeError",
+    "message": "'NoneType' object is not iterable"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "cookie_data 是列表",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnXyLYTfD4VWdbvln8rECBvUtdED9pL5rnDDPCalwJ17JHg5MvCDIq52AjNC+bzh5bvdb0FJAhUABsTTe0V2w3u+ZrbIcuIuu4JsoQUVVEZ1zg==\"}"
+    }
+   ],
+   "result": {
+    "error": "AttributeError",
+    "message": "'list' object has no attribute 'items'"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "cookie_data 是字符串",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVl4HkAXVDkxEwReFo6Jthp\"}"
+    }
+   ],
+   "result": {
+    "error": "AttributeError",
+    "message": "'str' object has no attribute 'items'"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "没有 Cookie",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVm45FXiVNr7J3nGZmU53UC\"}"
+    }
+   ],
+   "result": {
+    "cookies": [],
+    "message": ""
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "子域归组并保持顺序",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVv+l4zWlHGelmOvMuZEKP/VfKjrxnkM3xNq8iZ7Yd0gAO/ylbKRLJsP09MQY+CvV+L4X9BZZpEIswOE8vuFztONSzQNnfXibH4zQsTRITvJ1FLECLFts6qgoY8TvsMcPKyu+SHwFIfRq5U3C1fHeX9eiEDspsit4k4THFUbr6clg3g0aw3ikzW9y1ZuG5g77RaJ5AHufJ5qdDCWlN5ptbiu1ereGfJRS/TkvOJ2Xz6fdiLbU92KvKT3dX63bJyLVxigrpdQy0PGs6cD8+S/PyzDIMJ9ecdJyb/QgG2ycsP99rbwrVPqzKNWI9s/+pDaM+xRbGdU1U3vv38y+nMD9exFSDRJfB7dEaucLuNuu5eD/3watnf6LuR7a3n79Mic1ixuE4zDryf7kiVGUSzbtQJN7pYFO+23s/S4q//9q6Afw==\"}"
+    }
+   ],
+   "result": {
+    "cookies": [
+     [
+      "www.pt.example.org",
+      "uid=1"
+     ],
+     [
+      "example.net",
+      "x=2"
+     ],
+     [
+      "example.org",
+      "pass=3"
+     ],
+     [
+      "tracker.pt.example.org",
+      "t=4"
+     ]
+    ],
+    "message": ""
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "只有 Cloudflare 的域名不返回",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVv+l4zWlHGelmOvMuZEKP/D9phLzfR9Z8b/W9ZUpHL7kGh8sOiC73tBGFGrtg+pLnjUdFHHGt24PDVpeY0IwG7ycQeFKjkeJq+iQyf1QQNua72EEA6Q0i2MGEHs2eVj4n/r2aZvNNxM7SLSbCniwYnpk4homlgNX5sOoOwUGUhd8q2NCxcPi5ecIznbt3LtYKNzK0bNlKM5bwcJxj3+ZWznk3lkEV6Prrw3sI+32VKifFACtYw8Q+fRnCFamCxWQ+LoxKY1ZhAyAUyxnXW53WOXeorRfa3gS3PvsBzfu2uEsc9DSO8u4Y13nn4M7d0kjH693EdTQ02pqCPAA2q8u1n\"}"
+    }
+   ],
+   "result": {
+    "cookies": [
+     [
+      "example.net",
+      "uid=1"
+     ]
+    ],
+    "message": ""
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "全部只有 Cloudflare",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVv+l4zWlHGelmOvMuZEKP/D9phLzfR9Z8b/W9ZUpHL7kGh8sOiC73tBGFGrtg+pLnjUdFHHGt24PDVpeY0IwG7ycQeFKjkeJq+iQyf1QQNuX1SxNxTGPMj67iTo0MJF5c=\"}"
+    }
+   ],
+   "result": {
+    "cookies": [],
+    "message": ""
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "Cloudflare 与其他并存",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVv+l4zWlHGelmOvMuZEKP/D9phLzfR9Z8b/W9ZUpHL7kGh8sOiC73tBGFGrtg+pLnjUdFHHGt24PDVpeY0IwG7ycQeFKjkeJq+iQyf1QQNua72EEA6Q0i2MGEHs2eVj4n/r2aZvNNxM7SLSbCniwYnpk4homlgNX5sOoOwUGUhd0NPc/jyL0aulnLgf4A+exL/urtRUERA5KHyGb82/9ev7HCBYYio5xReowXAylaBHw==\"}"
+    }
+   ],
+   "result": {
+    "cookies": [
+     [
+      "example.org",
+      "cf_clearance=1;uid=2"
+     ]
+    ],
+    "message": ""
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "跳过扩展标记",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVv+l4zWlHGelmOvMuZEKP/D9phLzfR9Z8b/W9ZUpHL7rkpvqjVf2Fj3skMnFj1OQKAaYuR/0Q3wR8aLCKnOKL+2Iffe/rMWIRtJdKkBRnQzfgsa4ezkYG49HxfAM2LA5+MGdlRweGrQcN6n9UdTO8GbOxZNPvWU9+oMZcgk3CCgPii4ZbRVXxKlIfMWJNqJAqicTRN5VnUkkwFXCn7kbPhSfL7Jnnq0tq999uKUknajU522f0Q861hVhuGB3hfjkHjioU41qpfLBzGXo0JYUz20nAWzsBCrVNBrM4BGsdM0Wmm91rnSkTPSMiKpE/rkC2iUn1Z1c8ZtBvrbsji/wLimmRBPTDxW46f6kR2Rrul4NdH1p0y/8lbhG++2lwiJQ4oJWk5BJxA3st0/6woI6bO\"}"
+    }
+   ],
+   "result": {
+    "cookies": [
+     [
+      "example.org",
+      "uid=1"
+     ]
+    ],
+    "message": ""
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "只有扩展标记",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVv+l4zWlHGelmOvMuZEKP/D9phLzfR9Z8b/W9ZUpHL7rkpvqjVf2Fj3skMnFj1OQKAaYuR/0Q3wR8aLCKnOKL+2Iffe/rMWIRtJdKkBRnQzfgsa4ezkYG49HxfAM2LA5+FOg681M89qm0ZrUztdMiwgzAvmqx5R4eu9+MuyOaIig==\"}"
+    }
+   ],
+   "result": {
+    "cookies": [
+     [
+      "example.org",
+      ""
+     ]
+    ],
+    "message": ""
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "名称与值的各种类型",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVv+l4zWlHGelmOvMuZEKP/D9phLzfR9Z8b/W9ZUpHL7vgWJARLNn438EbsBkuvXzWKnpfN1HudK4oNgRCr3UxVUv0+7QPX/22MlDT4+msPHs/xiPeKcCyDKKzBO1VWUR6MXttesyLrQhVgMPG34REUE68nFidJKdHkblFzH62Cjgjdmu2VgT5+EXn7FajQlzzmRGOje1KeJ3RUj9kWrNZ5BN3ErqmHuOEaJh8/ayPQUybmJJptus9m67QOAX/DnVFA3zoW39KZFdKRi95DfUM2H3qBplxh+XWCtYBxW3b6nm+qS9K2j6YRsNLbVmW/qpsbF5s4p5ulY/VRYK90JpQu9m9YwUn2t/c97BHDm7hQNZM/kW5nDuaPDCJDE3SIwhIrrA2QmzUWzCjHG0pA6whhybmUN70qa/WzNX8a0vDyBZAEFphG9Y9Ik9HmkAFAs+rWTbasEgSw48sR9Q2+5w354i9Avz5L21C9gacg3r287KC+voa7C5gERaHWO8TwPDBIjQUu8p2vmR289IC1HGYv07yP7hCwoOUmkVntezsOwnp7sseIXANmfUWqci5VBESMsB7EYjw/HYAmOEnyzN0UGWNbdOdGnpvnkM/xZhV8rVHHM0fJKTEZKIuaJxp/n2/0ZL8fCI1JAJVCMEC+j+Pg2JmU5VT/rn2hT1aM/b2GtBVZR2bEkCVNB5tDhO5BjHhlPaWDJUuSm9rqwo/pWpFpUg1nJtoMvEvN2WXH8A6YrzwUa0eWEWwG/plxBpZjMW+XPJ2bTHpWw6b8/vOvn3RqPJUMqf79d73lN6FpapfXjZiqWojzVP4f87TWxbtQ4g4QJ/pyXZLGJO9VjVuzppXEM8it+2ypOc1Uqop9t8MdUQ==\"}"
+    }
+   ],
+   "result": {
+    "cookies": [
+     [
+      "example.org",
+      "a=;b=None;c=5;d=1.5;e=True;f=1e+20;名=值"
+     ]
+    ],
+    "message": ""
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "没有值",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVv+l4zWlHGelmOvMuZEKP/hMQqvLBOaswAci27CJnh/P3exsKaW27h0sKroXnMX6HXUyflBN6cVk7HeDbXXUHV\"}"
+    }
+   ],
+   "result": {
+    "cookies": [
+     [
+      "example.org",
+      "x=None"
+     ]
+    ],
+    "message": ""
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "后面的 Cookie 没有名称",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVv+l4zWlHGelmOvMuZEKP/D9phLzfR9Z8b/W9ZUpHL7sI7RtSxtXkKD8mB1xineyvckuOd9tb/M/YX+YnQ58BhmKyprl7+E7bUiNKAnH1uJbqS6LPRWrNqSfku2bhv0Ml1uW6le/mwjS2eoXmkSr4ubx5pZse6qsVDmtlzoJhuJw==\"}"
+    }
+   ],
+   "result": {
+    "cookies": [
+     [
+      "example.org",
+      "uid=v"
+     ]
+    ],
+    "message": ""
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "没有名称",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVv+l4zWlHGelmOvMuZEKP/hMQqvLBOaswAci27CJnh/Ng9ZMYzlULJC7tZMeYMqaufwBN4iDyoLVnljRhrO/D/\"}"
+    }
+   ],
+   "result": {
+    "error": "KeyError",
+    "message": "'name'"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "没有域名",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVv+l4zWlHGelmOvMuZEKP/4xelTikuEYH3RbbVa+lSwcl4Q2QczBPUeLUXpkoAxEviFB8xbgrW3HL1UGzCkOAK4xWSUx5jG/zAnAKVoKAB59UGdxlhnvtjdcyL5UZiO7sbT91TDeGLBN8FpoY6sEtl4lMd3xu6b8/s+ALagbjbdErk8RHavwseroh1ZtPbja4QtNxBGbr21sNNK7USJKOl\"}"
+    }
+   ],
+   "result": {
+    "cookies": [
+     [
+      "",
+      "uid=1;b=2;c=3"
+     ]
+    ],
+    "message": ""
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "域名是数字",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVv+l4zWlHGelmOvMuZEKP//Sos2/Lzp2FM76Xs707oRbd9REJn4/1yfsqH+XcoVSDgC4uxeltVnIwJy+vU0YAZNKWeR/GOkJmE3tLuaQ6ehw==\"}"
+    }
+   ],
+   "result": {
+    "error": "AttributeError",
+    "message": "'int' object has no attribute 'startswith'"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "域名是列表",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVv+l4zWlHGelmOvMuZEKP/BgJEeAgMjFWOTRpJgGVxB56jjZlW0ccEpDt0EtI1P/1n6dg8mbRQTE8/5enlvVz0LbiKT7kYw+2+FHl9Mb9/LA==\"}"
+    }
+   ],
+   "result": {
+    "error": "AttributeError",
+    "message": "'list' object has no attribute 'startswith'"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "域名是true",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVv+l4zWlHGelmOvMuZEKP/20OAN8/8NxRGM4WQd/pR4fC+mVwQnv8sP6rKG01pXFlFIS7je8hlfX4XNtFdUkZwATXpELUZa3nPrT/ZpbCaoQ==\"}"
+    }
+   ],
+   "result": {
+    "error": "AttributeError",
+    "message": "'bool' object has no attribute 'startswith'"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "域名是零",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVv+l4zWlHGelmOvMuZEKP/Yf7/k+j8lgnVklpz6cX4284pfqI63KF8xyXcfLEtYXzu2f8etM5cJdRbJOgtHd2o3FWV75QVsaBxuoClXFV3qQ==\"}"
+    }
+   ],
+   "result": {
+    "cookies": [
+     [
+      "",
+      "uid=1"
+     ]
+    ],
+    "message": ""
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "域名：带端口",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVv+l4zWlHGelmOvMuZEKP/hMQqvLBOaswAci27CJnh/L2oF6AwdPsHX0dTsRQyaL07AkIfQ12mlyFnpEbFye7WY78nLD6YTI4YTEQ9cmQKLswbQA1p75YUszMY6H8iEa8=\"}"
+    }
+   ],
+   "result": {
+    "cookies": [
+     [
+      "example.org:8080",
+      "uid=1"
+     ]
+    ],
+    "message": ""
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "域名：IP",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVv+l4zWlHGelmOvMuZEKP/j6d8keRHUGu0usHfddMHtu+g4IGxQGh3zRnUXUo19arPD/HZk7yxhDqEuqWJNBSUNx6TFYj294yZifWN7VsFRA==\"}"
+    }
+   ],
+   "result": {
+    "cookies": [
+     [
+      "192.0.2.7",
+      "uid=1"
+     ]
+    ],
+    "message": ""
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "域名：单段",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVv+l4zWlHGelmOvMuZEKP/yajp9jcq1lUR/s0mzMra2SAhC9OdLKr3i6uFHK/x1UP0Gnntbj4Uo7Z6R+8a1vZSmyYn+Sv6hensB8MPyAYjJg==\"}"
+    }
+   ],
+   "result": {
+    "cookies": [
+     [
+      "localhost",
+      "uid=1"
+     ]
+    ],
+    "message": ""
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "域名：二级后缀",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVv+l4zWlHGelmOvMuZEKP/exW3jn6oDN+EiR3D7LioAoFwSC9dsI5f2xH9+qrxo226EDEVfrPwWVKf/JlnpUpRtjXa/+AbXl66nyyF+K60jdKcyc8zN6nPLCVyAwonaCM=\"}"
+    }
+   ],
+   "result": {
+    "cookies": [
+     [
+      "www.example.com.cn",
+      "uid=1"
+     ]
+    ],
+    "message": ""
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "域名：大写",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVv+l4zWlHGelmOvMuZEKP/8DijEuourskX9NYzn5vvP9Ht5j56JnXib0+aqk5qmAAKbkeb/9Rt1ttZia8XrC4oXAZiHPKHCMvLtG96lwLAkUp2MZ4C1TIuAy9XBcDZzz0=\"}"
+    }
+   ],
+   "result": {
+    "cookies": [
+     [
+      "Example.ORG",
+      "uid=1"
+     ]
+    ],
+    "message": ""
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "域名：完整地址",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVv+l4zWlHGelmOvMuZEKP/dIABuFTseg/NQIUzGszc+u7BNvevlcxgQmwszcWzyfMSAT9ROfrjINgX4ypADvRl4962L9EKK2cpkCRKMQFLVqp//Jv4EzcxPz3y2h/XY88=\"}"
+    }
+   ],
+   "result": {
+    "cookies": [
+     [
+      "example.org",
+      "uid=1"
+     ]
+    ],
+    "message": ""
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "域名：坏方括号",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVv+l4zWlHGelmOvMuZEKP/6gWxjBM7Cqi4/3Qw8+fZPzl67AzG5ClJJvk8Sqe8ttz/gCYI1YvZClImGEHlK9VkRT15TEHTuLfDxWM5wuihWQ==\"}"
+    }
+   ],
+   "result": {
+    "error": "ValueError",
+    "message": "Invalid IPv6 URL"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "Cookie 列表是null",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnWG2GTqn1X3nlg8qQeN3Poi\"}"
+    }
+   ],
+   "result": {
+    "error": "TypeError",
+    "message": "'NoneType' object is not iterable"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "Cookie 列表是数字",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVwHQtOVLZQwOsROluNCI2U\"}"
+    }
+   ],
+   "result": {
+    "error": "TypeError",
+    "message": "'int' object is not iterable"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "Cookie 列表是空串",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnUtBKqp21oUJzuzoG+suG6m\"}"
+    }
+   ],
+   "result": {
+    "cookies": [],
+    "message": ""
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "Cookie 列表是字符串",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnWWxWoxrdsOgvyg257ZgrH1\"}"
+    }
+   ],
+   "result": {
+    "error": "AttributeError",
+    "message": "'str' object has no attribute 'get'"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "Cookie 列表是空对象",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnWw4U93R52lba817/4Q34hX\"}"
+    }
+   ],
+   "result": {
+    "cookies": [],
+    "message": ""
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "Cookie 列表是对象",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnUNZ31hcadNZfd+oD+F56//WlYXhBGqUVdMfubOTvsVnw==\"}"
+    }
+   ],
+   "result": {
+    "error": "AttributeError",
+    "message": "'str' object has no attribute 'get'"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "Cookie 列表是列表里有字符串",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnWkcbmYOGCxUXaCkxf5MNWR\"}"
+    }
+   ],
+   "result": {
+    "error": "AttributeError",
+    "message": "'str' object has no attribute 'get'"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "Cookie 列表是列表里有 null",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": false
+   },
+   "files": {},
+   "replies": [
+    {
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnVdBTQg52H4lXxlUDn3z6qy\"}"
+    }
+   ],
+   "result": {
+    "error": "AttributeError",
+    "message": "'NoneType' object has no attribute 'get'"
+   },
+   "requests": [
+    {
+     "method": "GET",
+     "url": "https://cc.example.org/get/contractuser",
+     "params": [],
+     "headers": {
+      "content-type": "application/json"
+     },
+     "cookies": {},
+     "proxy": null,
+     "timeout": 20,
+     "body": null,
+     "redirects": true
+    }
+   ]
+  },
+  {
+   "name": "本地：正常",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": true
+   },
+   "files": {
+    "contractuser.json": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnX8Wpeh4IQgsBdJOMJVGx3aKni77AspJ85TgOfFfanHhrSuNtT60YS6T1tt64Z2V21qn/5icMdqM5GzkcJ1F39Su2J49sitRs6hxqq8xJhvQApmdlOtWOA5qcuWVlwHrbg=\"}"
+   },
+   "replies": [],
+   "result": {
+    "cookies": [
+     [
+      "example.org",
+      "uid=1"
+     ]
+    ],
+    "message": ""
+   },
+   "requests": []
+  },
+  {
+   "name": "本地：优先于远端且不需要地址",
+   "config": {
+    "COOKIECLOUD_HOST": "",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": true
+   },
+   "files": {
+    "contractuser.json": "{\"encrypted\": \"U2FsdGVkX18BAgMEBQYHCKj0xAJJZ53kgY8M6Z1QLnX8Wpeh4IQgsBdJOMJVGx3aKni77AspJ85TgOfFfanHhrSuNtT60YS6T1tt64Z2V21qn/5icMdqM5GzkcJ1F39Su2J49sitRs6hxqq8xJhvQApmdlOtWOA5qcuWVlwHrbg=\"}"
+   },
+   "replies": [],
+   "result": {
+    "cookies": [
+     [
+      "example.org",
+      "uid=1"
+     ]
+    ],
+    "message": ""
+   },
+   "requests": []
+  },
+  {
+   "name": "本地：没有文件",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": true
+   },
+   "files": {},
+   "replies": [],
+   "result": {
+    "cookies": [],
+    "message": "未从本地CookieCloud服务加载到cookie数据，请检查服务器设置、用户KEY及加密密码是否正确"
+   },
+   "requests": []
+  },
+  {
+   "name": "本地：空对象",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": true
+   },
+   "files": {
+    "contractuser.json": "{}"
+   },
+   "replies": [],
+   "result": {
+    "cookies": [],
+    "message": "未从本地CookieCloud服务加载到cookie数据，请检查服务器设置、用户KEY及加密密码是否正确"
+   },
+   "requests": []
+  },
+  {
+   "name": "本地：列表",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": true
+   },
+   "files": {
+    "contractuser.json": "[1]"
+   },
+   "replies": [],
+   "result": {
+    "cookies": [],
+    "message": "未从本地CookieCloud服务加载到cookie数据，请检查服务器设置、用户KEY及加密密码是否正确"
+   },
+   "requests": []
+  },
+  {
+   "name": "本地：null",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": true
+   },
+   "files": {
+    "contractuser.json": "null"
+   },
+   "replies": [],
+   "result": {
+    "cookies": [],
+    "message": "未从本地CookieCloud服务加载到cookie数据，请检查服务器设置、用户KEY及加密密码是否正确"
+   },
+   "requests": []
+  },
+  {
+   "name": "本地：空文件",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": true
+   },
+   "files": {
+    "contractuser.json": ""
+   },
+   "replies": [],
+   "result": {
+    "error": "JSONDecodeError",
+    "message": "Expecting value: line 1 column 1 (char 0)"
+   },
+   "requests": []
+  },
+  {
+   "name": "本地：坏 JSON",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": true
+   },
+   "files": {
+    "contractuser.json": "{"
+   },
+   "replies": [],
+   "result": {
+    "error": "JSONDecodeError",
+    "message": "Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
+   },
+   "requests": []
+  },
+  {
+   "name": "本地：没有密文",
+   "config": {
+    "COOKIECLOUD_HOST": "https://cc.example.org",
+    "COOKIECLOUD_KEY": "contractuser",
+    "COOKIECLOUD_PASSWORD": "contract-pass",
+    "COOKIECLOUD_ENABLE_LOCAL": true
+   },
+   "files": {
+    "contractuser.json": "{\"a\": 1}"
+   },
+   "replies": [],
+   "result": {
+    "cookies": [],
+    "message": "未获取到cookie密文"
+   },
+   "requests": []
+  }
+ ]
+}
