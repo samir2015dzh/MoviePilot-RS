@@ -33,7 +33,7 @@ use mp_transfer::replan::TransferReplan;
 use serde_json::{Map, Value, json};
 use sqlx::PgPool;
 
-use crate::extract::TokenAuth;
+use crate::extract::{NarrowedIdentity, TokenAuth};
 use crate::query::{Param, expected_values};
 use crate::registry::{Ctx, Guard, Route, route};
 use crate::response::{self, ApiError, CollectionMode, Fields, ValidationIssue, int_message};
@@ -890,9 +890,10 @@ async fn download_username(
         let user = mp_auth::store::user_by_id(service.pool(), sub)
             .await
             .map_err(|e| ApiError::internal(&e))?;
-        let Some(user) = user.filter(|u| u.is_active) else {
+        let Some(mut user) = user.filter(|u| u.is_active) else {
             return Err(ApiError::unauthorized("用户未激活"));
         };
+        NarrowedIdentity::apply(parts, &mut user);
         let perms = user.permissions.as_ref();
         if user.is_superuser
             || has_web_permission(false, perms, "manage", Some("manage.downloading"))

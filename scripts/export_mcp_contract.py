@@ -23,7 +23,7 @@ from typing import Any
 SCRIPTS = Path(__file__).resolve().parent
 CASES = SCRIPTS / "mcp_cases"
 GENERATOR = "scripts/export_mcp_contract.py"
-PARTS = ("keys_schema", "keys", "catalog", "core")
+PARTS = ("keys_schema", "keys", "catalog", "core", "protocol", "database", "services", "resources")
 
 
 def load(name: str, folder: Path = SCRIPTS) -> Any:

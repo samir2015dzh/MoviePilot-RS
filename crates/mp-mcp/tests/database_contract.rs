@@ -1,0 +1,248 @@
+//! `database_operation` 与 Python 版 `mp-db.py` 对拍，并验证只读与凭据保护由数据库会话保证。
+//!
+//! 需要 `MOVIEPILOT_TEST_PG_URL`，只用自建自删的一次性库。
+
+#[path = "../../mp-db/tests/support/mod.rs"]
+mod support;
+
+use std::path::Path;
+
+use mp_mcp::database::{DatabaseCall, run, sql};
+use serde_json::{Value, json};
+use sqlx::{AssertSqlSafe, PgPool};
+use support::TestDb;
+
+fn contract() -> Value {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../contracts/mcp/database.json");
+    serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
+}
+
+fn text(value: &Value) -> &str {
+    value.as_str().unwrap()
+}
+
+async fn execute(pool: &PgPool, sql: &str) {
+    sqlx::raw_sql(AssertSqlSafe(sql.to_owned()))
+        .execute(pool)
+        .await
+        .unwrap_or_else(|e| panic!("{e}\n{sql}"));
+}
+
+async fn seeded(label: &str) -> (TestDb, PgPool) {
+    let db = TestDb::create(label).await;
+    let pool = db.pool().await;
+    for statement in contract()["seeds"].as_array().unwrap() {
+        execute(&pool, text(statement)).await;
+    }
+    (db, pool)
+}
+
+async fn call(pool: &PgPool, action: &str, arguments: Value) -> Value {
+    let parsed = DatabaseCall::parse(action, arguments.as_object().unwrap()).unwrap();
+    run(&pool.connect_options(), parsed).await
+}
+
+async fn query(pool: &PgPool, sql: &str) -> Value {
+    call(pool, "query", json!({"sql": sql})).await
+}
+
+/// Python 在 `mp-db.py` 之外不会执行到的写法，这里额外拒绝；其余判断逐条一致。
+#[test]
+fn lexical_checks_match_python() {
+    for case in contract()["lexical"].as_array().unwrap() {
+        let normalized = sql::normalize(text(&case["sql"]));
+        assert_eq!(normalized, text(&case["normalized"]), "{case}");
+        assert_eq!(
+            sql::append_limit(&normalized, Some(100)),
+            text(&case["limited"])
+        );
+        let mut supported = Vec::new();
+        for write in [false, true] {
+            for show_secrets in [false, true] {
+                supported.push(sql::check(&normalized, write, show_secrets).is_ok());
+            }
+        }
+        assert_eq!(json!(supported), case["supported"], "{case}");
+    }
+}
+
+#[tokio::test]
+async fn results_match_python() {
+    let (_db, pool) = seeded("mcp_db").await;
+    for step in contract()["steps"].as_array().unwrap() {
+        let (action, options) = step.as_object().unwrap().iter().next().unwrap();
+        let options = match action.as_str() {
+            "schema" => json!({"table_name": options["table"]}),
+            _ => options.clone(),
+        };
+        let actual = call(&pool, action, options).await;
+        let expected = &step["result"];
+        if expected["success"] != false {
+            assert_eq!(actual, *expected, "{step}");
+            assert_eq!(actual.to_string(), expected.to_string(), "键的次序 {step}");
+            continue;
+        }
+        assert_eq!(actual["error"], expected["error"], "{step}");
+        let (actual, expected) = (text(&actual["message"]), text(&expected["message"]));
+        // Python 版带有驱动的异常类名；读到内容之后的错误只给出错误码。
+        let wanted = match expected.rsplit_once("(psycopg.") {
+            _ if expected.starts_with("<调用栈>") => {
+                "Error: table not found: missing".to_owned()
+            }
+            Some((_, error)) if error.contains("DivisionByZero") => {
+                "Error: statement failed (SQLSTATE 22012)".to_owned()
+            }
+            Some((_, error)) if error.contains("UniqueViolation") => {
+                "Error: statement failed (SQLSTATE 23505)".to_owned()
+            }
+            Some((_, error)) if error.contains("ActiveSqlTransaction") => {
+                "Error: statement failed (SQLSTATE 25001)".to_owned()
+            }
+            Some((_, error)) => format!("Error: {}", error.split_once(") ").unwrap().1),
+            None => expected.to_owned(),
+        };
+        assert_eq!(actual, wanted, "{step}");
+    }
+}
+
+/// 词法检查放行的写法，也由只读事务挡住。
+#[tokio::test]
+async fn queries_cannot_write() {
+    let (_db, pool) = seeded("mcp_db_ro").await;
+    execute(
+        &pool,
+        "CREATE FUNCTION change() RETURNS integer LANGUAGE sql AS 'DELETE FROM sample; SELECT 1'",
+    )
+    .await;
+    for sql in [
+        "SELECT * INTO stolen FROM sample",
+        "SELECT change()",
+        "SELECT nextval('sample_id_seq')",
+        "SELECT setval('sample_id_seq', 99)",
+        "WITH a AS (MERGE INTO sample s USING sample t ON false WHEN NOT MATCHED THEN DO NOTHING RETURNING 1) SELECT 1",
+        "SELECT set_config('transaction_read_only', 'off', false), change()",
+        "SELECT set_config('default_transaction_read_only', 'off', false), change()",
+        "SELECT lo_creat(-1)",
+        "SELECT id FROM sample FOR UPDATE",
+        "EXPLAIN ANALYZE SELECT change()",
+    ] {
+        let result = query(&pool, sql).await;
+        assert_eq!(result["success"], false, "{sql} {result}");
+    }
+    let count: i64 = sqlx::query_scalar("SELECT count(*) FROM sample")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert_eq!(count, 2);
+    let tables = call(&pool, "tables", json!({})).await;
+    assert_eq!(tables, json!({"tables": ["sample", "systemconfig"]}));
+}
+
+/// 读服务器文件、控制服务器与执行文本语句的函数一律拒绝，换大小写或带引号也一样。
+#[tokio::test]
+async fn queries_cannot_reach_outside_the_database() {
+    let (_db, pool) = seeded("mcp_db_deny").await;
+    for sql in [
+        "SELECT pg_read_file('/etc/hostname')",
+        "SELECT PG_READ_BINARY_FILE('/etc/hostname')",
+        "SELECT \"pg_read_file\"('/etc/hostname')",
+        "SELECT U&\"pg_r\\0065ad_file\"('/etc/hostname')",
+        "SELECT pg_ls_dir('/')",
+        "SELECT lo_import('/etc/hostname')",
+        "SELECT pg_terminate_backend(1)",
+        "SELECT pg_reload_conf()",
+        "SELECT query_to_xml('SELECT 1', true, false, '')",
+        "SELECT * FROM ts_stat('SELECT 1')",
+        "SELECT * FROM dblink('x', 'y') AS t(a int)",
+    ] {
+        let result = query(&pool, sql).await;
+        let message = text(&result["message"]);
+        assert!(
+            message.contains("not allowed"),
+            "应当在连接数据库之前拒绝：{sql} {result}"
+        );
+    }
+}
+
+/// 绕开语句文本访问凭据表：视图、转义的标识符、统计信息、附属存储、函数。
+#[tokio::test]
+async fn secrets_need_an_explicit_flag() {
+    let (_db, pool) = seeded("mcp_db_secret").await;
+    for statement in [
+        "CREATE VIEW config_view AS SELECT * FROM systemconfig",
+        "CREATE FUNCTION config_values() RETURNS SETOF text LANGUAGE sql STABLE AS 'SELECT value FROM systemconfig'",
+        "INSERT INTO systemconfig (key, value) SELECT 'k' || n, 'secret-marker' FROM generate_series(1, 200) n",
+        "INSERT INTO systemconfig (key, value) SELECT 'big', string_agg(md5(n::text), 'secret-marker') FROM generate_series(1, 2000) n",
+        "ANALYZE",
+    ] {
+        execute(&pool, statement).await;
+    }
+    let toast: String = sqlx::query_scalar(
+        "SELECT reltoastrelid::regclass::text FROM pg_class WHERE relname = 'systemconfig'",
+    )
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    let hidden = [
+        "SELECT * FROM config_view".to_owned(),
+        "SELECT * FROM config_values()".to_owned(),
+        "SELECT value::integer FROM config_view".to_owned(),
+        "SELECT config_values()::integer".to_owned(),
+        "SELECT * FROM pg_stats WHERE attname = 'value'".to_owned(),
+        "SELECT * FROM pg_statistic".to_owned(),
+        format!("SELECT * FROM {toast}"),
+        "SELECT * FROM U&\"syst\\0065mconfig\"".to_owned(),
+        "EXPLAIN ANALYZE SELECT * FROM config_view".to_owned(),
+    ];
+    for sql in &hidden {
+        let result = query(&pool, sql).await;
+        assert_eq!(result["success"], false, "{sql} {result}");
+        assert!(!result.to_string().contains("secret-marker"), "{result}");
+    }
+    // 写入模式同样检查：过程代码不能确认，直接拒绝；经视图写入在提交前撤销。
+    for sql in [
+        "INSERT INTO sample (note) SELECT value FROM config_view",
+        "UPDATE config_view SET value = 'x'",
+        "INSERT INTO sample (note) SELECT value FROM U&\"syst\\0065mconfig\"",
+        "DO $$ BEGIN EXECUTE 'DELETE FROM system' || 'config'; END $$",
+        "CREATE FUNCTION f() RETURNS text LANGUAGE sql AS $$ SELECT value FROM systemconfig LIMIT 1 $$",
+        "CREATE TABLE copied AS SELECT * FROM config_view",
+    ] {
+        let result = call(&pool, "write", json!({"sql": sql})).await;
+        assert_eq!(result["success"], false, "{sql} {result}");
+    }
+    let changed: i64 = sqlx::query_scalar(
+        "SELECT (SELECT count(*) FROM sample) + (SELECT count(*) FROM systemconfig WHERE value = 'x')",
+    )
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(changed, 2);
+    // 普通查询不会被统计信息误伤；显式允许后可以读取。
+    let result = query(&pool, "SELECT count(*) FROM sample WHERE name = '甲'").await;
+    assert_eq!(result["rows"], json!([{"count": 1}]));
+    let arguments = json!({"sql": "SELECT count(*) AS n FROM config_view", "show_secrets": true});
+    let result = call(&pool, "query", arguments).await;
+    assert_eq!(result["rows"], json!([{"n": 203}]));
+}
+
+#[tokio::test]
+async fn results_and_files_are_bounded() {
+    let (_db, pool) = seeded("mcp_db_limit").await;
+    let result = query(
+        &pool,
+        "WITH a AS (SELECT repeat('x', 100000) AS t FROM generate_series(1, 100)) SELECT t FROM a",
+    )
+    .await;
+    assert_eq!(result["message"], "Error: result is too large");
+    let file = std::env::temp_dir().join(format!("mp95-{}.sql", std::process::id()));
+    std::fs::write(&file, "SELECT 1 AS a;\n").unwrap();
+    let path = file.display().to_string();
+    let result = call(&pool, "query", json!({"file": path})).await;
+    std::fs::remove_file(&file).unwrap();
+    assert_eq!(result["rows"], json!([{"a": 1}]));
+    for path in [path.as_str(), "/dev/zero", "/"] {
+        let result = call(&pool, "query", json!({"file": path})).await;
+        assert_eq!(result["message"], "Error: cannot read SQL file", "{path}");
+    }
+}

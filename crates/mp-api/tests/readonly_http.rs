@@ -278,6 +278,7 @@ fn registered_routes_match_python_contract() {
             | "/system/logging/download/{name}"
             | "/subscribe/{subscription_id}/logs/download" => "binary",
             "/cookiecloud/" => "text",
+            "/mcp" if spec.method == Method::DELETE => "empty",
             _ => "json",
         };
         if kind != expected {
@@ -715,6 +716,7 @@ fn sample_path(spec: &RouteSpec) -> String {
         _ => "",
     };
     path.replace("{username}", "alice")
+        .replace("{tool_name}", "moviepilot_api_read")
         .replace("{key}", key)
         .replace("{job_id}", "missing-job")
         .replace("{setting_key}", "scrap-source")
@@ -942,7 +944,8 @@ async fn responses_match_openapi_and_guards_hold() {
             | Guard::LocalSuperuser
             | Guard::ManageUser
             | Guard::DownloadViewer => StatusCode::FORBIDDEN,
-            Guard::ApiToken => StatusCode::UNAUTHORIZED,
+            // 网页登录令牌不能访问 MCP。
+            Guard::ApiToken | Guard::Mcp => StatusCode::UNAUTHORIZED,
             // 下载历史按用户权限限定范围：alice 的权限值不是布尔真值，没有搜索或订阅权限。
             _ if spec.path == "/history/download" => StatusCode::FORBIDDEN,
             _ => without_server.unwrap_or(StatusCode::OK),
@@ -956,11 +959,13 @@ async fn responses_match_openapi_and_guards_hold() {
         if expected == StatusCode::FORBIDDEN && user.body["message"] != "用户权限不足" {
             problems.push(format!("{id}: 403 文案 {:?}", user.body));
         }
-        // 管理员（`API_TOKEN` 接口用 `?token=`）。
+        // 管理员（`API_TOKEN` 接口用 `?token=`，MCP 用 `?apikey=`）。
         let reply = if spec.guard == Guard::ApiToken {
             let separator = if path.contains('?') { '&' } else { '?' };
             h.get(&format!("{path}{separator}token={API_KEY}"), None)
                 .await
+        } else if spec.guard == Guard::Mcp {
+            h.get(&format!("{path}?apikey={API_KEY}"), None).await
         } else {
             h.get(&with_token, Some(&h.admin)).await
         };

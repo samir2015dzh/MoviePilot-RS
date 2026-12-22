@@ -9,6 +9,7 @@ use serde_json::{Map, Value, json};
 
 use crate::catalog::{self, Tier, ToolSpec};
 use crate::confirm::{self, ConfirmationGate};
+use crate::database::DatabaseCall;
 use crate::host::{Host, Notice, ServiceResult, ToolFailure};
 use crate::input::{self, Field, Kind, TEXT};
 use crate::knowledge::{self, Knowledge};
@@ -203,7 +204,7 @@ fn service_reason(tool: &str, arguments: &Map<String, Value>) -> Option<String> 
         arguments
             .get("arguments")
             .and_then(|inner| inner.get(name))
-            .is_some_and(lax::py_truthy)
+            .is_some_and(|value| value == true)
     };
     let mut effect = catalog::actions(tool)
         .iter()
@@ -267,6 +268,7 @@ fn audit(principal: &Principal, tool: &str, arguments: &Map<String, Value>, outc
     // 只记录目录里的标识，避免把误填的内容写进日志。
     let operation = Tier::of_tool(tool)
         .and_then(|_| arguments.get("operation_id"))
+        .filter(|id| lax::py_truthy(id))
         .map_or("-", |id| {
             id.as_str()
                 .and_then(catalog::find)
@@ -472,7 +474,12 @@ impl Server {
         let secret = tool == DATABASE || gateway::is_secret(arguments);
         tracing::debug!(
             "MCP工具策略: tool={tool}, input={}",
-            input_summary(arguments)
+            // SQL 语句里可能写着凭据，脱敏规则认不出来。
+            if tool == DATABASE {
+                "{\"protected_input\": \"***\"}".to_owned()
+            } else {
+                input_summary(arguments)
+            }
         );
         let started = Instant::now();
         let limit = Duration::from_secs(TOOL_TIMEOUT_SECONDS);
@@ -550,7 +557,7 @@ impl Server {
             }
             DOWNLOADER => host.downloader(selected("client"), action, inner).await,
             MEDIASERVER => host.mediaserver(selected("server"), action, inner).await,
-            DATABASE => host.database(action, inner).await,
+            DATABASE => host.database(DatabaseCall::parse(action, inner)?).await,
             _ => Err(ToolFailure::value(format!("工具 '{tool}' 未找到"))),
         };
         Ok(py::dumps_indent(&service?))

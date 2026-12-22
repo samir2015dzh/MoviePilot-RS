@@ -7,6 +7,7 @@ use std::time::Duration;
 use mp_auth::store::UserRecord;
 use serde_json::{Map, Value};
 
+use crate::database::DatabaseCall;
 use crate::knowledge::{KnowledgeConfig, KnowledgeReply};
 
 /// 动态分发的异步结果。
@@ -130,10 +131,6 @@ pub trait Host: Send + Sync {
         action: &'a str,
         arguments: &'a Map<String, Value>,
     ) -> BoxFuture<'a, ServiceResult>;
-    /// 执行 `database_operation`
-    fn database<'a>(
-        &'a self,
-        action: &'a str,
-        arguments: &'a Map<String, Value>,
-    ) -> BoxFuture<'a, ServiceResult>;
+    /// 执行 `database_operation`；参数已校验
+    fn database(&self, call: DatabaseCall) -> BoxFuture<'_, ServiceResult>;
 }

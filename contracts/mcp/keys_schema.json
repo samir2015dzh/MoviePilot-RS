@@ -12,7 +12,7 @@
    "sqlalchemy": "2.0.52"
   },
   "python": "3.14.11",
-  "requests": 1
+  "requests": 2
  },
  "requests": {
   "McpApiKeyCreateRequest": {
@@ -87,6 +87,38 @@
         "t": "list"
        },
        "t": "nullable"
+      }
+     }
+    ],
+    "kind": "model",
+    "t": "fields"
+   },
+   "t": "model"
+  },
+  "ToolCallRequest": {
+   "attributes": false,
+   "extra": "ignore",
+   "name": "ToolCallRequest",
+   "s": {
+    "fields": [
+     {
+      "n": "tool_name",
+      "req": true,
+      "s": {
+       "t": "str"
+      }
+     },
+     {
+      "n": "arguments",
+      "req": false,
+      "s": {
+       "k": {
+        "t": "str"
+       },
+       "t": "dict",
+       "v": {
+        "t": "any"
+       }
       }
      }
     ],

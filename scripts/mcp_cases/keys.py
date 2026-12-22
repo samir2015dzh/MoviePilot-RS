@@ -5,9 +5,10 @@
 
 import json
 import re
+from pathlib import Path
 from typing import Any
 
-from mcp_export import load
+from mcp_export import load, write_ordered
 
 NEEDS_DATABASE = True
 NOW = 1772716029.0
@@ -227,6 +228,12 @@ def export(payload: dict[str, Any]) -> dict[str, Any]:  # noqa: C901, PLR0915
             previous = current
         out.append({"name": name, "steps": done})
     return {"users": USERS, "scenarios": out}
+
+
+def write(folder: Path, meta: dict[str, Any], document: dict[str, Any]) -> bool:
+    """请求体的字段顺序决定错误的次序，不能排序。"""
+    write_ordered(folder / "keys.json", {"meta": meta, **document})
+    return True
 
 
 def summary(document: dict[str, Any]) -> dict[str, Any]:

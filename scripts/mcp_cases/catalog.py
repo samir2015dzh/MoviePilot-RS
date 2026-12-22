@@ -1,6 +1,6 @@
 """操作目录与工具目录：编译进 Rust 程序的数据（``catalog.json``、``api_schema.json``）。
 
-``api_schema.json`` 原样取自 Python 仓由业务 OpenAPI 生成的 ``api_mcp_schema.json``；其余取自策略登记表、工具类与服务动作合同。
+``api_schema.json`` 的 ``schema`` 原样取自 Python 仓由业务 OpenAPI 生成的 ``api_mcp_schema.json``；其余取自策略登记表、工具类与服务动作合同。
 Rust 按 ``crates/mp-mcp/src/catalog.rs`` 的名单去掉或隐藏操作，名单本身由测试核对。
 """
 
@@ -52,7 +52,7 @@ def export(payload: dict[str, Any]) -> dict[str, Any]:
 
 
 def write(folder: Path, meta: dict[str, Any], document: dict[str, Any]) -> bool:
-    write_ordered(folder / "api_schema.json", document.pop("api_schema"))
+    write_ordered(folder / "api_schema.json", {"meta": meta, "schema": document.pop("api_schema")})
     write_ordered(folder / "catalog.json", {"meta": meta, **document})
     return True
 

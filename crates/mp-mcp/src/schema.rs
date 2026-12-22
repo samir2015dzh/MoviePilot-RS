@@ -11,9 +11,12 @@ use crate::confirm;
 
 /// 完整合同，已除去不开放的操作和只被它们引用的类型定义。
 static API_SCHEMA: LazyLock<Map<String, Value>> = LazyLock::new(|| {
-    let mut schema: Map<String, Value> =
+    let mut document: Value =
         serde_json::from_str(include_str!("../../../contracts/mcp/api_schema.json"))
             .expect("输入合同是导出脚本生成的合法 JSON");
+    let Value::Object(mut schema) = document["schema"].take() else {
+        unreachable!("输入合同是一个对象")
+    };
     if let Some(Value::Array(branches)) = schema.get_mut("oneOf") {
         branches.retain(|branch| branch_id(branch).is_some_and(catalog::is_available));
     }

@@ -8,7 +8,7 @@
 #[path = "../../mp-db/tests/support/mod.rs"]
 mod database;
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::sync::{Arc, RwLock};
 
 use axum::Router;
@@ -19,7 +19,7 @@ use database::TestDb;
 use http_body_util::BodyExt;
 use mp_api::{AppState, Health};
 use mp_auth::service::AuthService;
-use mp_auth::token::unix_now;
+use mp_auth::token::{create_access_token, unix_now};
 use mp_config::{Environment, Settings};
 use serde_json::{Value, json};
 use sqlx::{AssertSqlSafe, PgPool};
@@ -110,11 +110,11 @@ impl Harness {
 
     async fn token(&self, id: i64) -> String {
         let user = mp_auth::store::user_by_id(&self.pool, id).await.unwrap();
-        let (body, _) = self
+        // 直接签发：渠道成员不能网页登录，但契约也核对他们带着令牌时的回应。
+        let claims = self
             .service
-            .token_response(&user.expect("账号不存在"))
-            .unwrap();
-        text(&body["access_token"]).to_owned()
+            .token_claims(&user.expect("账号不存在"), self.service.auth_level());
+        create_access_token(&self.service.token_config(), &claims, unix_now()).unwrap()
     }
 
     async fn request(&self, request: Request<Body>) -> (StatusCode, HeaderMap, Value) {
@@ -161,13 +161,14 @@ impl Harness {
 /// 契约里的占位符与本次运行实际取值的对应。
 #[derive(Default)]
 struct Names {
-    keys: Vec<String>,
+    /// 契约编号（被拒绝的创建也占号）对应的密钥编号。
+    keys: BTreeMap<String, String>,
     digests: HashMap<String, String>,
 }
 
 impl Names {
     /// 记下新创建的密钥。
-    fn learn(&mut self, body: &Value) {
+    fn learn(&mut self, expected: &Value, body: &Value) {
         let Some(secret) = body["data"]["secret"].as_str() else {
             return;
         };
@@ -179,9 +180,12 @@ impl Names {
             format!("mpm_{}...", &id[..8]),
             "展示前缀"
         );
-        assert!(!self.keys.contains(&id));
-        self.keys.push(id);
-        let number = self.keys.len();
+        assert!(self.keys.values().all(|known| *known != id));
+        let number = text(&expected["data"]["key_id"]);
+        let number = number
+            .trim_matches(|c: char| !c.is_ascii_digit())
+            .to_owned();
+        self.keys.insert(number.clone(), id);
         self.digests.insert(
             format!("<digest-{number}>"),
             mp_auth::mcpkey::secret_digest(secret),
@@ -190,9 +194,9 @@ impl Names {
 
     fn resolve(&self, path: &str) -> String {
         let mut path = path.to_owned();
-        for (index, key) in self.keys.iter().enumerate() {
-            path = path.replace(&format!("{{key:{}}}", index + 1), key);
-            path = path.replace(&format!("{{KEY:{}}}", index + 1), &key.to_uppercase());
+        for (number, key) in &self.keys {
+            path = path.replace(&format!("{{key:{number}}}"), key);
+            path = path.replace(&format!("{{KEY:{number}}}"), &key.to_uppercase());
         }
         path.replace("{key:1}", "00000000-0000-4000-8000-000000000001")
     }
@@ -205,7 +209,7 @@ impl Names {
             .strip_prefix("<key-")
             .and_then(|rest| rest.strip_suffix('>'))
         {
-            return self.keys.get(number.parse::<usize>().unwrap() - 1) == Some(&actual.to_owned());
+            return self.keys.get(number).is_some_and(|known| known == actual);
         }
         if let Some(digest) = self.digests.get(expected) {
             return digest == actual;
@@ -285,8 +289,8 @@ async fn key_management_matches_python() {
         harness.reset(list(&contract["users"])).await;
         let mut names = Names::default();
         let mut rows = json!([]);
-        // 停用账号在 Rust 侧签不出能通过核对的令牌，`verify_token` 就已经 401，文案不同。
-        let disabled = 4;
+        // 导出时跳过了令牌核对；停用账号与渠道成员实际在核对令牌时就是 401，两版相同。
+        let refused = [4, 5];
         for (index, step) in list(&scenario["steps"]).iter().enumerate() {
             let at = format!("{} #{index}", text(&scenario["name"]));
             let now = unix_now();
@@ -303,16 +307,16 @@ async fn key_management_matches_python() {
                     .await;
                 let expected = &step["result"];
                 let at = format!("{at} {given}");
-                assert_eq!(status.as_u16(), expected["status"], "{at} {body}");
-                if user == disabled {
-                    assert_eq!(status, StatusCode::UNAUTHORIZED);
-                    continue;
-                }
-                names.learn(&body);
-                names.compare(&expected["json"], &body, now, &at);
-                for name in HEADERS {
-                    let actual = headers.get(name).map(|value| value.to_str().unwrap());
-                    assert_eq!(expected["headers"][name].as_str(), actual, "{at} {name}");
+                if refused.contains(&user) {
+                    assert_eq!(status, StatusCode::UNAUTHORIZED, "{at} {body}");
+                } else {
+                    assert_eq!(status.as_u16(), expected["status"], "{at} {body}");
+                    names.learn(&expected["json"], &body);
+                    names.compare(&expected["json"], &body, now, &at);
+                    for name in HEADERS {
+                        let actual = headers.get(name).map(|value| value.to_str().unwrap());
+                        assert_eq!(expected["headers"][name].as_str(), actual, "{at} {name}");
+                    }
                 }
             } else if let Some(sql) = step.get("sql") {
                 harness.execute(text(sql)).await;

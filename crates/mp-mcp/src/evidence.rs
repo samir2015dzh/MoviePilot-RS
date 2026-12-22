@@ -64,11 +64,13 @@ fn timestamp(text: &str) -> Option<String> {
     static PATTERN: LazyLock<Regex> = LazyLock::new(|| {
         Regex::new(concat!(
             r"^(\d{4})-(\d{2})-(\d{2})",
-            r"(?:[Tt _](\d{2}):(\d{2})(?::(\d{2})(?:[.,](\d{1,6})\d*)?)?([Zz]|[+-]\d{2}:?\d{2})?)?$",
+            r"[Tt _](\d{2}):(\d{2})(?::(\d{2})(?:[.,](\d{1,6})\d*)?)?([Zz]|[+-]\d{2}:?\d{2})?$",
         ))
         .expect("固定的正则")
     });
-    let found = PATTERN.captures(text)?;
+    let found = PATTERN
+        .captures(text)
+        .filter(|_| !text.starts_with("0000"))?;
     let part = |index: usize| found.get(index).map_or("0", |part| part.as_str());
     let number = |index: usize| part(index).parse::<i8>().ok();
     jiff::civil::Date::new(part(1).parse().ok()?, number(2)?, number(3)?).ok()?;
@@ -181,7 +183,7 @@ fn length(item: &Value) -> usize {
 pub(crate) fn validate(body: &Value, request: &Value) -> Option<Map<String, Value>> {
     let mut reply = Checker::new(body)?;
     reply
-        .required("protocol_version", |value| value == &Value::from(1))?
+        .required("protocol_version", |value| value == 1 || value == true)?
         .required("request_id", hex32)?
         .nullable("corpus_revision", |value| integer(value, 0, i64::MAX))?
         .required("status", |value| {

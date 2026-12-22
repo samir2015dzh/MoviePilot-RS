@@ -20,7 +20,7 @@ use mp_auth::store::UserRecord;
 use crate::AppState;
 use crate::extract::{
     ApiTokenAuth, CurrentActiveManageUser, CurrentActiveSuperuser, CurrentActiveUser,
-    CurrentDownloadViewer, ResourceToken, TokenAuth,
+    CurrentDownloadViewer, McpAccess, ResourceToken, TokenAuth,
 };
 use crate::proxy::client_info;
 use crate::query::{Param, Query};
@@ -53,6 +53,8 @@ pub enum Guard {
     ManageUser,
     /// `get_current_download_viewer`。
     DownloadViewer,
+    /// `verify_mcp_access`：全局 API 密钥或个人 MCP 密钥；处理函数用 `Extension<McpPrincipal>` 取得主体。
+    Mcp,
     /// `verify_server_enabled`：本地 `CookieCloud` 服务已启用。
     CookieCloud,
     /// `verify_server_enabled` 与 `verify_update_auth`：另外核对可选的共享认证头。
@@ -93,6 +95,7 @@ impl Guard {
             ],
             Self::ManageUser => &[USER[0], USER[1], USER[2], "get_current_active_manage_user"],
             Self::DownloadViewer => &[USER[0], USER[1], USER[2], "get_current_download_viewer"],
+            Self::Mcp => &["verify_mcp_access"],
             Self::CookieCloud => &["verify_server_enabled"],
             Self::CookieCloudUpdate => &["verify_server_enabled", "verify_update_auth"],
         }
@@ -309,6 +312,11 @@ async fn run_guard(
                 .await?
                 .0,
         ),
+        Guard::Mcp => {
+            let McpAccess(principal) = McpAccess::from_request_parts(parts, state).await?;
+            parts.extensions.insert(principal);
+            None
+        }
         Guard::CookieCloud | Guard::CookieCloudUpdate => {
             crate::routes::servcookie::verify(
                 state,

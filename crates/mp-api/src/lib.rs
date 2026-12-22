@@ -91,6 +91,8 @@
 //! | `POST /notification/{config,manage}` | 超管 | 保存通知渠道与渠道管理动作（#87，见 [`routes::message`]） |
 //! | `POST`、`PUT /user/`，`PUT /user/current`，`POST /user/avatar/{user_id}`、`/user/config/{key}`，`DELETE /user/{id,name}/*` | 超管 / 用户（本人资料、头像与个人配置） | 用户管理与自助资料（#86，见 [`routes::user`]），经 `mp-auth` |
 //! | `POST /authorization/binding`；`GET`、`POST /authorization/`，`PUT /authorization/{member_id}` | 用户；网页登录的超管 | 渠道成员的关联码与审批（#86，见 [`routes::authorization`]），经 [`AppState::channel_authorization`] 的 `mp-authorization` |
+//! | `GET`、`POST /mcp/keys`，`DELETE /mcp/keys/{key_id}`；`GET /mcp/keys/users/{user_id}`，`DELETE /mcp/keys/users/{user_id}/{key_id}` | 网页登录的用户；网页登录的超管 | 个人 MCP 密钥的创建、查看、吊销与审计（#95，见 [`routes::mcpkey`]） |
+//! | `POST`、`DELETE /mcp`，`GET /mcp/tools`、`/mcp/tools/{tool_name}`、`/mcp/tools/{tool_name}/schema`，`POST /mcp/tools/call` | `API_TOKEN` 或个人 MCP 密钥 | 外部智能体的 MCP 服务（#95，见 [`routes::mcp`] 与 [`mcp`]），经 `mp-mcp` |
 //! | 插件 | 见 [`routes::placeholder`] | 子系统未移植，返回“未配置”时的空结果 |
 //!
 //! 写接口有 `/storage` 下的存储实例、存储管理与文件管理（#41）、分类策略的发布与回滚（#43）和 `/history` 的删除、
@@ -183,6 +185,7 @@ pub mod interaction;
 pub mod json;
 mod live;
 pub mod maintenance;
+pub mod mcp;
 pub mod media;
 pub mod media_schema;
 pub mod mediaserver;
@@ -355,6 +358,8 @@ pub struct AppState {
     operations: Arc<OnceLock<operations::OperationsRuntime>>,
     /// 渠道授权服务；关联码的限次状态保存在里面，整个进程共用一个
     channel_authorization: Arc<OnceLock<Arc<mp_authorization::ChannelAuthorization>>>,
+    /// MCP 的确认令牌与资料引用（#95）
+    mcp: Arc<mp_mcp::Server>,
     api_prefix: Arc<str>,
     proxies: Arc<proxy::TrustedHosts>,
 }
@@ -400,6 +405,7 @@ impl AppState {
             interaction: Arc::default(),
             operations: Arc::default(),
             channel_authorization: Arc::new(OnceLock::new()),
+            mcp: Arc::default(),
             api_prefix: Arc::from(api_prefix.trim_end_matches('/')),
             proxies: Arc::new(proxy::TrustedHosts::from_env()),
         }
@@ -860,6 +866,12 @@ impl AppState {
             .clone()
     }
 
+    /// MCP 服务，全进程共用一份。
+    #[must_use]
+    pub fn mcp(&self) -> &mp_mcp::Server {
+        &self.mcp
+    }
+
     /// `API_V1_STR`（去掉末尾斜杠）。
     #[must_use]
     pub fn api_prefix(&self) -> &str {
@@ -939,10 +951,14 @@ pub fn router(state: AppState) -> Router {
         }
         app = app.route(&path, handler);
     }
-    app.fallback(registry::fallback)
+    let app = app
+        .fallback(registry::fallback)
         .method_not_allowed_fallback(registry::method_not_allowed)
         .layer(axum::middleware::from_fn(extract::response_header_layer))
-        .with_state(state)
+        .with_state(state);
+    // MCP 用不带这个扩展的同一份路由器执行业务接口，不能再进入 `/mcp`。
+    let inner = mcp::InProcessRouter(app.clone());
+    app.layer(axum::Extension(inner))
 }
 
 /// 与 Python 版 `liveness` 一致：不访问外部依赖，固定返回 alive。
