@@ -594,3 +594,22 @@ async fn secrets_and_arguments_stay_out_of_logs_and_results() {
         assert!(!line.contains(marker), "{line}");
     }
 }
+
+/// 来源写在路径里的操作与后来补上接口的操作，都能走到处理函数。
+#[tokio::test]
+async fn operations_added_later_reach_their_routes() {
+    if !enabled() {
+        return;
+    }
+    let harness = Harness::new("mcp_routes", &[]).await;
+    let calls = [
+        json!({"operation_id": "media.person.credits", "path_params": {"source": "tmdb", "person_id": 1}}),
+        json!({"operation_id": "media.person.credits", "path_params": {"source": "douban", "person_id": 1}}),
+        json!({"operation_id": "media.cache.get"}),
+        json!({"operation_id": "system.network.targets"}),
+    ];
+    for arguments in calls {
+        let result = harness.read("integration", arguments.clone()).await;
+        assert_ne!(result["status_code"], 404, "{arguments} {result}");
+    }
+}

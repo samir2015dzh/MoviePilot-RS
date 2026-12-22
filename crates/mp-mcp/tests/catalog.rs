@@ -55,12 +55,27 @@ fn listed_names_exist_and_do_not_overlap() {
 fn every_open_operation_has_a_route() {
     let implemented = implemented();
     for operation in catalog::operations() {
-        let route = template(&format!("{} {}", operation.method, operation.path));
-        assert!(
-            implemented.contains(&route),
-            "{} 没有对应接口：{route}",
-            operation.id
-        );
+        // 来源写在路径里的操作，每个可选来源都要有接口。
+        let paths = if operation.id == "media.person.credits" {
+            let branch = schema::branch(&operation.id).unwrap();
+            let sources = &branch["properties"]["path_params"]["properties"]["source"]["enum"];
+            let sources = sources.as_array().unwrap();
+            assert_eq!(sources, &["douban", "tmdb"]);
+            sources
+                .iter()
+                .map(|source| operation.path.replace("{source}", source.as_str().unwrap()))
+                .collect()
+        } else {
+            vec![operation.path.clone()]
+        };
+        for path in paths {
+            let route = template(&format!("{} {path}", operation.method));
+            assert!(
+                implemented.contains(&route),
+                "{} 没有对应接口：{route}",
+                operation.id
+            );
+        }
     }
 }
 
