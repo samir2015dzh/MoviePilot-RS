@@ -1,6 +1,6 @@
 //! 以共同的 TMDB 身份确认跨来源订阅（Python `app/application/subscription/lookup.py`）。
 //!
-//! 只读取快照和注入的身份投影能力（[`IdentityProjector`]，由工单 #79 接入识别链的 `convert_media_identity`），
+//! 只读取快照和注入的身份投影能力（[`IdentityProjector`]，由启动流程接入 `mp_recognize::IdentityConverter`），
 //! 不修改旧订阅，也不把标题相似视为身份等价。
 
 use std::collections::HashMap;

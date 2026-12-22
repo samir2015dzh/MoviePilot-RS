@@ -1,0 +1,3685 @@
+{
+ "constants": {
+  "cache_limit": 4096,
+  "failure_ttl": 30,
+  "inflight_limit": 8,
+  "negative_ttl": 600,
+  "positive_ttl": 3600,
+  "query_timeout": 0.8,
+  "report_timeout": 0.5
+ },
+ "meta": {
+  "generator": "scripts/export_media_api_contract.py",
+  "git": {
+   "dirty": false,
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e"
+  },
+  "hostname": "contract-host",
+  "packages": {
+   "fastapi": "0.141.1",
+   "pydantic": "2.13.4",
+   "sqlalchemy": "2.0.52"
+  },
+  "python": "3.14.11",
+  "scenarios": 19,
+  "steps": 164
+ },
+ "scenarios": [
+  {
+   "name": "parameters",
+   "replies": [
+    {
+     "json": {
+      "code": 0,
+      "data": {
+       "item": null
+      }
+     },
+     "status": 200
+    }
+   ],
+   "steps": [
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": null,
+      "type": null
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900"
+      }
+     ],
+     "result": null
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": null,
+      "type": "movie"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=movie"
+      }
+     ],
+     "result": null
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "a b&c=中/文",
+      "media_source": "bangumi",
+      "season": 0,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=bangumi&media_id=a+b%26c%3D%E4%B8%AD%2F%E6%96%87&type=tv&season=0"
+      }
+     ],
+     "result": null
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "tt1",
+      "media_source": "imdb",
+      "season": 5,
+      "type": null
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=imdb&media_id=tt1&season=5"
+      }
+     ],
+     "result": null
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "Aa",
+      "media_source": "plugin-x",
+      "season": 10000,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=plugin-x&media_id=Aa&type=tv&season=10000"
+      }
+     ],
+     "result": null
+    }
+   ]
+  },
+  {
+   "name": "positive_cache",
+   "replies": [
+    {
+     "json": {
+      "code": 0,
+      "data": {
+       "item": {
+        "media_id": "900",
+        "media_source": "douban",
+        "season": 2,
+        "tmdb_id": 500,
+        "tmdb_season": 3,
+        "tmdb_type": "tv",
+        "type": "tv"
+       }
+      },
+      "message": "ok"
+     },
+     "status": 200
+    }
+   ],
+   "steps": [
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "tmdb_id": 500,
+      "tmdb_season": 3,
+      "tmdb_type": "tv",
+      "type": "tv"
+     }
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [],
+     "result": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "tmdb_id": 500,
+      "tmdb_season": 3,
+      "tmdb_type": "tv",
+      "type": "tv"
+     }
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": null,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv"
+      }
+     ],
+     "result": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "tmdb_id": 500,
+      "tmdb_season": 3,
+      "tmdb_type": "tv",
+      "type": "tv"
+     }
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 3599
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [],
+     "result": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "tmdb_id": 500,
+      "tmdb_season": 3,
+      "tmdb_type": "tv",
+      "type": "tv"
+     }
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 1
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "tmdb_id": 500,
+      "tmdb_season": 3,
+      "tmdb_type": "tv",
+      "type": "tv"
+     }
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 3601
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "tmdb_id": 500,
+      "tmdb_season": 3,
+      "tmdb_type": "tv",
+      "type": "tv"
+     }
+    }
+   ]
+  },
+  {
+   "name": "negative_cache",
+   "replies": [
+    {
+     "json": {
+      "code": 0,
+      "data": {
+       "item": null
+      }
+     },
+     "status": 200
+    }
+   ],
+   "steps": [
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": null
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [],
+     "result": null
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 599
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [],
+     "result": null
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 1
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": null
+    }
+   ]
+  },
+  {
+   "name": "failure_cooldown",
+   "replies": [
+    {
+     "json": {
+      "code": 0,
+      "data": {
+       "item": null
+      }
+     },
+     "status": 503
+    },
+    {
+     "json": {
+      "code": 0,
+      "data": {
+       "item": {
+        "media_id": "900",
+        "media_source": "douban",
+        "season": 2,
+        "tmdb_id": 500,
+        "tmdb_season": 3,
+        "tmdb_type": "tv",
+        "type": "tv"
+       }
+      },
+      "message": "ok"
+     },
+     "status": 200
+    }
+   ],
+   "steps": [
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": null
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [],
+     "result": null
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "1",
+      "media_source": "bangumi",
+      "season": null,
+      "type": "tv"
+     },
+     "requests": [],
+     "result": null
+    },
+    {
+     "mapping": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "tmdb_id": 500,
+      "tmdb_season": 3,
+      "tmdb_type": "tv",
+      "type": "tv"
+     },
+     "op": "share",
+     "requests": [],
+     "result": null
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "2",
+      "media_source": "bangumi",
+      "season": null,
+      "type": null
+     },
+     "requests": [],
+     "result": null
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 29
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "1",
+      "media_source": "bangumi",
+      "season": null,
+      "type": "tv"
+     },
+     "requests": [],
+     "result": null
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 1
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "1",
+      "media_source": "bangumi",
+      "season": null,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=bangumi&media_id=1&type=tv"
+      }
+     ],
+     "result": null
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [],
+     "result": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "tmdb_id": 500,
+      "tmdb_season": 3,
+      "tmdb_type": "tv",
+      "type": "tv"
+     }
+    }
+   ]
+  },
+  {
+   "name": "failure_cached_for_cooldown",
+   "replies": [
+    {
+     "json": {
+      "code": 0,
+      "data": {
+       "item": null
+      }
+     },
+     "status": 503
+    },
+    {
+     "json": {
+      "code": 0,
+      "data": {
+       "item": {
+        "media_id": "900",
+        "media_source": "douban",
+        "season": 2,
+        "tmdb_id": 500,
+        "tmdb_season": 3,
+        "tmdb_type": "tv",
+        "type": "tv"
+       }
+      },
+      "message": "ok"
+     },
+     "status": 200
+    }
+   ],
+   "steps": [
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": null
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 30
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "tmdb_id": 500,
+      "tmdb_season": 3,
+      "tmdb_type": "tv",
+      "type": "tv"
+     }
+    }
+   ]
+  },
+  {
+   "name": "timeout",
+   "replies": [
+    {
+     "delay_ms": 1500,
+     "json": {
+      "code": 0,
+      "data": {
+       "item": {
+        "media_id": "900",
+        "media_source": "douban",
+        "season": 2,
+        "tmdb_id": 500,
+        "tmdb_season": 3,
+        "tmdb_type": "tv",
+        "type": "tv"
+       }
+      },
+      "message": "ok"
+     },
+     "status": 200
+    },
+    {
+     "json": {
+      "code": 0,
+      "data": {
+       "item": {
+        "media_id": "900",
+        "media_source": "douban",
+        "season": 2,
+        "tmdb_id": 500,
+        "tmdb_season": 3,
+        "tmdb_type": "tv",
+        "type": "tv"
+       }
+      },
+      "message": "ok"
+     },
+     "status": 200
+    }
+   ],
+   "steps": [
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": null
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [],
+     "result": null
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 30
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "tmdb_id": 500,
+      "tmdb_season": 3,
+      "tmdb_type": "tv",
+      "type": "tv"
+     }
+    }
+   ]
+  },
+  {
+   "name": "invalid_responses",
+   "replies": [
+    {
+     "json": {
+      "code": 1,
+      "data": {
+       "item": null
+      }
+     },
+     "status": 200
+    },
+    {
+     "json": {
+      "data": {
+       "item": null
+      }
+     },
+     "status": 200
+    },
+    {
+     "json": {
+      "code": 0
+     },
+     "status": 200
+    },
+    {
+     "json": {
+      "code": 0,
+      "data": null
+     },
+     "status": 200
+    },
+    {
+     "json": {
+      "code": 0,
+      "data": []
+     },
+     "status": 200
+    },
+    {
+     "json": [],
+     "status": 200
+    },
+    {
+     "json": null,
+     "status": 200
+    },
+    {
+     "status": 200,
+     "text": "不是 JSON"
+    },
+    {
+     "status": 200,
+     "text": ""
+    },
+    {
+     "json": {
+      "code": "0",
+      "data": {}
+     },
+     "status": 200
+    },
+    {
+     "json": {
+      "code": 0,
+      "data": {
+       "item": null
+      }
+     },
+     "status": 201
+    },
+    {
+     "json": {
+      "code": 0,
+      "data": {
+       "item": null
+      }
+     },
+     "status": 404
+    },
+    {
+     "json": {
+      "code": 0,
+      "data": {
+       "item": null
+      }
+     },
+     "status": 500
+    },
+    {
+     "headers": {
+      "Retry-After": "1"
+     },
+     "json": {
+      "code": 0,
+      "data": {
+       "item": null
+      }
+     },
+     "status": 429
+    },
+    {
+     "headers": {
+      "Location": "/elsewhere"
+     },
+     "json": {
+      "code": 0,
+      "data": {
+       "item": null
+      }
+     },
+     "status": 302
+    },
+    {
+     "json": {
+      "code": 0,
+      "data": {
+       "item": {
+        "media_id": "900",
+        "media_source": "themoviedb",
+        "season": 2,
+        "tmdb_id": 500,
+        "tmdb_season": null,
+        "tmdb_type": "tv",
+        "type": "tv"
+       }
+      },
+      "message": "ok"
+     },
+     "status": 200
+    },
+    {
+     "json": {
+      "code": 0,
+      "data": {
+       "item": {
+        "media_id": "900",
+        "media_source": "douban",
+        "season": 2,
+        "tmdb_id": 0,
+        "tmdb_type": "tv",
+        "type": "tv"
+       }
+      },
+      "message": "ok"
+     },
+     "status": 200
+    },
+    {
+     "json": {
+      "code": 0,
+      "data": {
+       "item": {
+        "media_id": "900",
+        "media_source": "douban",
+        "season": 2,
+        "tmdb_id": 2147483648,
+        "tmdb_type": "tv",
+        "type": "tv"
+       }
+      },
+      "message": "ok"
+     },
+     "status": 200
+    },
+    {
+     "json": {
+      "code": 0,
+      "data": {
+       "item": {
+        "media_id": "900",
+        "media_source": "douban",
+        "season": 2,
+        "tmdb_type": "tv",
+        "type": "tv"
+       }
+      },
+      "message": "ok"
+     },
+     "status": 200
+    },
+    {
+     "json": {
+      "code": 0,
+      "data": {
+       "item": {
+        "media_id": "900",
+        "media_source": "douban",
+        "season": 2,
+        "tmdb_id": 1,
+        "tmdb_season": 1,
+        "tmdb_type": "movie",
+        "type": "tv"
+       }
+      },
+      "message": "ok"
+     },
+     "status": 200
+    },
+    {
+     "json": {
+      "code": 0,
+      "data": {
+       "item": {
+        "media_id": "900",
+        "media_source": "douban",
+        "season": 2,
+        "tmdb_id": 1,
+        "tmdb_season": null,
+        "tmdb_type": "movie",
+        "type": "movie"
+       }
+      },
+      "message": "ok"
+     },
+     "status": 200
+    },
+    {
+     "json": {
+      "code": 0,
+      "data": {
+       "item": {
+        "extra": 1,
+        "media_id": "900",
+        "media_source": "douban",
+        "season": 2,
+        "tmdb_id": 500,
+        "tmdb_season": null,
+        "tmdb_type": "tv",
+        "type": "tv"
+       }
+      },
+      "message": "ok"
+     },
+     "status": 200
+    },
+    {
+     "json": {
+      "code": 0,
+      "data": {
+       "item": {
+        "media_id": "900",
+        "media_source": "douban",
+        "season": 10001,
+        "tmdb_id": 500,
+        "tmdb_season": null,
+        "tmdb_type": "tv",
+        "type": "tv"
+       }
+      },
+      "message": "ok"
+     },
+     "status": 200
+    },
+    {
+     "json": {
+      "code": 0,
+      "data": {
+       "item": []
+      }
+     },
+     "status": 200
+    },
+    {
+     "json": {
+      "code": 0,
+      "data": {
+       "item": "x"
+      }
+     },
+     "status": 200
+    },
+    {
+     "drop": true
+    }
+   ],
+   "steps": [
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": null
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 31
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": null
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 31
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": null
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 31
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": null
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 31
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": null
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 31
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": null
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 31
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": null
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 31
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": null
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 31
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": null
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 31
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": null
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 31
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": null
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 31
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": null
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 31
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": null
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 31
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": null
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 31
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      },
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/elsewhere",
+       "query": ""
+      }
+     ],
+     "result": null
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 31
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": null
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 31
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": null
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 31
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": null
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 31
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": null
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 31
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": null
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 31
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": null
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 31
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": null
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 31
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": null
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 31
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": null
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 31
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      },
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": null
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 31
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      },
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": null
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 31
+    }
+   ]
+  },
+  {
+   "name": "accepted_responses",
+   "replies": [
+    {
+     "json": {
+      "code": false,
+      "data": {}
+     },
+     "status": 200
+    },
+    {
+     "json": {
+      "code": 0.0,
+      "data": {
+       "item": null
+      }
+     },
+     "status": 200
+    },
+    {
+     "json": {
+      "code": 0,
+      "data": {
+       "item": {
+        "media_id": " 900 ",
+        "media_source": " Douban ",
+        "season": 2,
+        "tmdb_id": 500,
+        "tmdb_season": null,
+        "tmdb_type": "tv",
+        "type": "tv"
+       }
+      },
+      "message": "ok"
+     },
+     "status": 200
+    },
+    {
+     "json": {
+      "code": 0,
+      "data": {
+       "item": {
+        "media_id": "900",
+        "media_source": "douban",
+        "season": "2",
+        "tmdb_id": "500",
+        "tmdb_season": "3",
+        "tmdb_type": "tv",
+        "type": "tv"
+       }
+      },
+      "message": "ok"
+     },
+     "status": 200
+    },
+    {
+     "json": {
+      "code": 0,
+      "data": {
+       "item": {
+        "media_id": "900",
+        "media_source": "douban",
+        "season": null,
+        "tmdb_id": 500,
+        "tmdb_season": 0,
+        "tmdb_type": "tv",
+        "type": "tv"
+       }
+      },
+      "message": "ok"
+     },
+     "status": 200
+    },
+    {
+     "json": {
+      "code": 0,
+      "data": {
+       "item": {
+        "media_id": "900",
+        "media_source": "douban",
+        "tmdb_id": 500.0,
+        "tmdb_type": "tv",
+        "type": "tv"
+       }
+      }
+     },
+     "status": 200
+    },
+    {
+     "json": {
+      "code": 0,
+      "data": {
+       "item": {
+        "media_id": "900",
+        "media_source": "douban",
+        "season": 2,
+        "tmdb_id": 600,
+        "tmdb_season": null,
+        "tmdb_type": "movie",
+        "type": "tv"
+       }
+      },
+      "message": "ok"
+     },
+     "status": 200
+    }
+   ],
+   "steps": [
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": null
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 3601
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": null
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 3601
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "tmdb_id": 500,
+      "tmdb_season": null,
+      "tmdb_type": "tv",
+      "type": "tv"
+     }
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 3601
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "tmdb_id": 500,
+      "tmdb_season": 3,
+      "tmdb_type": "tv",
+      "type": "tv"
+     }
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 3601
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": null,
+      "tmdb_id": 500,
+      "tmdb_season": 0,
+      "tmdb_type": "tv",
+      "type": "tv"
+     }
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 3601
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": null,
+      "tmdb_id": 500,
+      "tmdb_season": null,
+      "tmdb_type": "tv",
+      "type": "tv"
+     }
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 3601
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "tmdb_id": 600,
+      "tmdb_season": null,
+      "tmdb_type": "movie",
+      "type": "tv"
+     }
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 3601
+    }
+   ]
+  },
+  {
+   "name": "mismatched_responses",
+   "replies": [
+    {
+     "json": {
+      "code": 0,
+      "data": {
+       "item": {
+        "media_id": "900",
+        "media_source": "bangumi",
+        "season": 2,
+        "tmdb_id": 500,
+        "tmdb_season": null,
+        "tmdb_type": "tv",
+        "type": "tv"
+       }
+      },
+      "message": "ok"
+     },
+     "status": 200
+    },
+    {
+     "json": {
+      "code": 0,
+      "data": {
+       "item": {
+        "media_id": "901",
+        "media_source": "douban",
+        "season": 2,
+        "tmdb_id": 500,
+        "tmdb_season": null,
+        "tmdb_type": "tv",
+        "type": "tv"
+       }
+      },
+      "message": "ok"
+     },
+     "status": 200
+    },
+    {
+     "json": {
+      "code": 0,
+      "data": {
+       "item": {
+        "media_id": "900",
+        "media_source": "douban",
+        "season": null,
+        "tmdb_id": 500,
+        "tmdb_season": null,
+        "tmdb_type": "tv",
+        "type": "movie"
+       }
+      },
+      "message": "ok"
+     },
+     "status": 200
+    },
+    {
+     "json": {
+      "code": 0,
+      "data": {
+       "item": {
+        "media_id": "900",
+        "media_source": "douban",
+        "season": 3,
+        "tmdb_id": 500,
+        "tmdb_season": null,
+        "tmdb_type": "tv",
+        "type": "tv"
+       }
+      },
+      "message": "ok"
+     },
+     "status": 200
+    }
+   ],
+   "steps": [
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": null
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 601
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": null
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 601
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": null
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 601
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": null
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 601
+    }
+   ]
+  },
+  {
+   "name": "untyped_query",
+   "replies": [
+    {
+     "json": {
+      "code": 0,
+      "data": {
+       "item": {
+        "media_id": "900",
+        "media_source": "douban",
+        "season": 2,
+        "tmdb_id": 500,
+        "tmdb_season": 3,
+        "tmdb_type": "tv",
+        "type": "tv"
+       }
+      },
+      "message": "ok"
+     },
+     "status": 200
+    },
+    {
+     "json": {
+      "code": 0,
+      "data": {
+       "item": {
+        "media_id": "900",
+        "media_source": "douban",
+        "season": null,
+        "tmdb_id": 600,
+        "tmdb_season": null,
+        "tmdb_type": "movie",
+        "type": "movie"
+       }
+      },
+      "message": "ok"
+     },
+     "status": 200
+    }
+   ],
+   "steps": [
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": null,
+      "type": null
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900"
+      }
+     ],
+     "result": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "tmdb_id": 500,
+      "tmdb_season": 3,
+      "tmdb_type": "tv",
+      "type": "tv"
+     }
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": null
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&season=2"
+      }
+     ],
+     "result": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": null,
+      "tmdb_id": 600,
+      "tmdb_season": null,
+      "tmdb_type": "movie",
+      "type": "movie"
+     }
+    }
+   ]
+  },
+  {
+   "name": "share_confirmed",
+   "replies": [
+    {
+     "json": {
+      "code": 0,
+      "data": {
+       "item": {
+        "media_id": "900",
+        "media_source": "douban",
+        "season": 2,
+        "tmdb_id": 500,
+        "tmdb_season": 3,
+        "tmdb_type": "tv",
+        "type": "tv"
+       }
+      },
+      "message": "ok"
+     },
+     "status": 200
+    }
+   ],
+   "steps": [
+    {
+     "mapping": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "tmdb_id": 500,
+      "tmdb_season": 3,
+      "tmdb_type": "tv",
+      "type": "tv"
+     },
+     "op": "share",
+     "requests": [
+      {
+       "body": {
+        "media_id": "900",
+        "media_source": "douban",
+        "season": 2,
+        "tmdb_id": 500,
+        "tmdb_season": 3,
+        "tmdb_type": "tv",
+        "type": "tv"
+       },
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "POST",
+       "path": "/recognize/mapping",
+       "query": ""
+      }
+     ],
+     "result": null
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [],
+     "result": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "tmdb_id": 500,
+      "tmdb_season": 3,
+      "tmdb_type": "tv",
+      "type": "tv"
+     }
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": null,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv"
+      }
+     ],
+     "result": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "tmdb_id": 500,
+      "tmdb_season": 3,
+      "tmdb_type": "tv",
+      "type": "tv"
+     }
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 3601
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "tmdb_id": 500,
+      "tmdb_season": 3,
+      "tmdb_type": "tv",
+      "type": "tv"
+     }
+    }
+   ]
+  },
+  {
+   "name": "share_overridden",
+   "replies": [
+    {
+     "json": {
+      "code": 0,
+      "data": {
+       "item": {
+        "media_id": "900",
+        "media_source": "douban",
+        "season": 2,
+        "tmdb_id": 777,
+        "tmdb_season": 1,
+        "tmdb_type": "tv",
+        "type": "tv"
+       }
+      },
+      "message": "ok"
+     },
+     "status": 200
+    }
+   ],
+   "steps": [
+    {
+     "mapping": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "tmdb_id": 500,
+      "tmdb_season": 3,
+      "tmdb_type": "tv",
+      "type": "tv"
+     },
+     "op": "share",
+     "requests": [
+      {
+       "body": {
+        "media_id": "900",
+        "media_source": "douban",
+        "season": 2,
+        "tmdb_id": 500,
+        "tmdb_season": 3,
+        "tmdb_type": "tv",
+        "type": "tv"
+       },
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "POST",
+       "path": "/recognize/mapping",
+       "query": ""
+      }
+     ],
+     "result": null
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [],
+     "result": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "tmdb_id": 777,
+      "tmdb_season": 1,
+      "tmdb_type": "tv",
+      "type": "tv"
+     }
+    }
+   ]
+  },
+  {
+   "name": "share_rejected",
+   "replies": [
+    {
+     "json": {
+      "code": 0,
+      "data": {
+       "item": null
+      }
+     },
+     "status": 200
+    }
+   ],
+   "steps": [
+    {
+     "mapping": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "tmdb_id": 500,
+      "tmdb_season": 3,
+      "tmdb_type": "tv",
+      "type": "tv"
+     },
+     "op": "share",
+     "requests": [
+      {
+       "body": {
+        "media_id": "900",
+        "media_source": "douban",
+        "season": 2,
+        "tmdb_id": 500,
+        "tmdb_season": 3,
+        "tmdb_type": "tv",
+        "type": "tv"
+       },
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "POST",
+       "path": "/recognize/mapping",
+       "query": ""
+      }
+     ],
+     "result": null
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [],
+     "result": null
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 601
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": null
+    }
+   ]
+  },
+  {
+   "name": "share_failed_keeps_local",
+   "replies": [
+    {
+     "json": {
+      "code": 0,
+      "data": {
+       "item": null
+      }
+     },
+     "status": 500
+    },
+    {
+     "json": {
+      "code": 0,
+      "data": {
+       "item": null
+      }
+     },
+     "status": 200
+    }
+   ],
+   "steps": [
+    {
+     "mapping": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "tmdb_id": 500,
+      "tmdb_season": 3,
+      "tmdb_type": "tv",
+      "type": "tv"
+     },
+     "op": "share",
+     "requests": [
+      {
+       "body": {
+        "media_id": "900",
+        "media_source": "douban",
+        "season": 2,
+        "tmdb_id": 500,
+        "tmdb_season": 3,
+        "tmdb_type": "tv",
+        "type": "tv"
+       },
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "POST",
+       "path": "/recognize/mapping",
+       "query": ""
+      }
+     ],
+     "result": null
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [],
+     "result": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "tmdb_id": 500,
+      "tmdb_season": 3,
+      "tmdb_type": "tv",
+      "type": "tv"
+     }
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 3599
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [],
+     "result": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "tmdb_id": 500,
+      "tmdb_season": 3,
+      "tmdb_type": "tv",
+      "type": "tv"
+     }
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 1
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": null
+    }
+   ]
+  },
+  {
+   "name": "share_invalid_reply_keeps_local",
+   "replies": [
+    {
+     "json": {
+      "code": 1
+     },
+     "status": 200
+    },
+    {
+     "json": {
+      "code": 0,
+      "data": {
+       "item": null
+      }
+     },
+     "status": 200
+    }
+   ],
+   "steps": [
+    {
+     "mapping": {
+      "media_id": "tt1",
+      "media_source": "imdb",
+      "season": null,
+      "tmdb_id": 550,
+      "tmdb_season": null,
+      "tmdb_type": "movie",
+      "type": "movie"
+     },
+     "op": "share",
+     "requests": [
+      {
+       "body": {
+        "media_id": "tt1",
+        "media_source": "imdb",
+        "season": null,
+        "tmdb_id": 550,
+        "tmdb_season": null,
+        "tmdb_type": "movie",
+        "type": "movie"
+       },
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "POST",
+       "path": "/recognize/mapping",
+       "query": ""
+      }
+     ],
+     "result": null
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "tt1",
+      "media_source": "imdb",
+      "season": null,
+      "type": "movie"
+     },
+     "requests": [],
+     "result": {
+      "media_id": "tt1",
+      "media_source": "imdb",
+      "season": null,
+      "tmdb_id": 550,
+      "tmdb_season": null,
+      "tmdb_type": "movie",
+      "type": "movie"
+     }
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 31
+    },
+    {
+     "mapping": {
+      "media_id": "tt1",
+      "media_source": "imdb",
+      "season": null,
+      "tmdb_id": 551,
+      "tmdb_season": null,
+      "tmdb_type": "movie",
+      "type": "movie"
+     },
+     "op": "share",
+     "requests": [
+      {
+       "body": {
+        "media_id": "tt1",
+        "media_source": "imdb",
+        "season": null,
+        "tmdb_id": 551,
+        "tmdb_season": null,
+        "tmdb_type": "movie",
+        "type": "movie"
+       },
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "POST",
+       "path": "/recognize/mapping",
+       "query": ""
+      }
+     ],
+     "result": null
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "tt1",
+      "media_source": "imdb",
+      "season": null,
+      "type": "movie"
+     },
+     "requests": [],
+     "result": null
+    }
+   ]
+  },
+  {
+   "name": "share_redirect",
+   "replies": [
+    {
+     "headers": {
+      "Location": "/elsewhere"
+     },
+     "json": {
+      "code": 0,
+      "data": {
+       "item": null
+      }
+     },
+     "status": 302
+    },
+    {
+     "json": {
+      "code": 0,
+      "data": {
+       "item": null
+      }
+     },
+     "status": 200
+    }
+   ],
+   "steps": [
+    {
+     "mapping": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "tmdb_id": 500,
+      "tmdb_season": 3,
+      "tmdb_type": "tv",
+      "type": "tv"
+     },
+     "op": "share",
+     "requests": [
+      {
+       "body": {
+        "media_id": "900",
+        "media_source": "douban",
+        "season": 2,
+        "tmdb_id": 500,
+        "tmdb_season": 3,
+        "tmdb_type": "tv",
+        "type": "tv"
+       },
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "POST",
+       "path": "/recognize/mapping",
+       "query": ""
+      }
+     ],
+     "result": null
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [],
+     "result": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "tmdb_id": 500,
+      "tmdb_season": 3,
+      "tmdb_type": "tv",
+      "type": "tv"
+     }
+    }
+   ]
+  },
+  {
+   "name": "share_timeout",
+   "replies": [
+    {
+     "delay_ms": 900,
+     "json": {
+      "code": 0,
+      "data": {
+       "item": {
+        "media_id": "900",
+        "media_source": "douban",
+        "season": 2,
+        "tmdb_id": 500,
+        "tmdb_season": 3,
+        "tmdb_type": "tv",
+        "type": "tv"
+       }
+      },
+      "message": "ok"
+     },
+     "status": 200
+    },
+    {
+     "json": {
+      "code": 0,
+      "data": {
+       "item": {
+        "media_id": "900",
+        "media_source": "douban",
+        "season": 2,
+        "tmdb_id": 500,
+        "tmdb_season": 3,
+        "tmdb_type": "tv",
+        "type": "tv"
+       }
+      },
+      "message": "ok"
+     },
+     "status": 200
+    }
+   ],
+   "steps": [
+    {
+     "mapping": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "tmdb_id": 500,
+      "tmdb_season": 3,
+      "tmdb_type": "tv",
+      "type": "tv"
+     },
+     "op": "share",
+     "requests": [
+      {
+       "body": {
+        "media_id": "900",
+        "media_source": "douban",
+        "season": 2,
+        "tmdb_id": 500,
+        "tmdb_season": 3,
+        "tmdb_type": "tv",
+        "type": "tv"
+       },
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "POST",
+       "path": "/recognize/mapping",
+       "query": ""
+      }
+     ],
+     "result": null
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [],
+     "result": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "tmdb_id": 500,
+      "tmdb_season": 3,
+      "tmdb_type": "tv",
+      "type": "tv"
+     }
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "1",
+      "media_source": "bangumi",
+      "season": null,
+      "type": null
+     },
+     "requests": [],
+     "result": null
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 30
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "1",
+      "media_source": "bangumi",
+      "season": null,
+      "type": null
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=bangumi&media_id=1"
+      }
+     ],
+     "result": null
+    }
+   ]
+  },
+  {
+   "name": "switches",
+   "replies": [
+    {
+     "json": {
+      "code": 0,
+      "data": {
+       "item": {
+        "media_id": "900",
+        "media_source": "douban",
+        "season": 2,
+        "tmdb_id": 500,
+        "tmdb_season": 3,
+        "tmdb_type": "tv",
+        "type": "tv"
+       }
+      },
+      "message": "ok"
+     },
+     "status": 200
+    }
+   ],
+   "steps": [
+    {
+     "op": "configure",
+     "requests": [],
+     "result": null,
+     "settings": {
+      "MEDIA_RECOGNIZE_SHARE": false
+     }
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [],
+     "result": null
+    },
+    {
+     "mapping": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "tmdb_id": 500,
+      "tmdb_season": 3,
+      "tmdb_type": "tv",
+      "type": "tv"
+     },
+     "op": "share",
+     "requests": [],
+     "result": null
+    },
+    {
+     "op": "configure",
+     "requests": [],
+     "result": null,
+     "settings": {
+      "MEDIA_RECOGNIZE_SHARE": true,
+      "host": ""
+     }
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [],
+     "result": null
+    },
+    {
+     "mapping": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "tmdb_id": 500,
+      "tmdb_season": 3,
+      "tmdb_type": "tv",
+      "type": "tv"
+     },
+     "op": "share",
+     "requests": [],
+     "result": null
+    },
+    {
+     "op": "configure",
+     "requests": [],
+     "result": null,
+     "settings": {
+      "host": "  "
+     }
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [],
+     "result": null
+    },
+    {
+     "op": "configure",
+     "requests": [],
+     "result": null,
+     "settings": {
+      "host": "{server}//"
+     }
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "tmdb_id": 500,
+      "tmdb_season": 3,
+      "tmdb_type": "tv",
+      "type": "tv"
+     }
+    },
+    {
+     "op": "configure",
+     "requests": [],
+     "result": null,
+     "settings": {
+      "MEDIA_RECOGNIZE_SHARE": false
+     }
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [],
+     "result": null
+    },
+    {
+     "op": "configure",
+     "requests": [],
+     "result": null,
+     "settings": {
+      "MEDIA_RECOGNIZE_SHARE": true,
+      "host": " {server} "
+     }
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [],
+     "result": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "tmdb_id": 500,
+      "tmdb_season": 3,
+      "tmdb_type": "tv",
+      "type": "tv"
+     }
+    },
+    {
+     "op": "configure",
+     "requests": [],
+     "result": null,
+     "settings": {
+      "host": "{server}/base/"
+     }
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/base/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "tmdb_id": 500,
+      "tmdb_season": 3,
+      "tmdb_type": "tv",
+      "type": "tv"
+     }
+    }
+   ]
+  },
+  {
+   "name": "refused",
+   "replies": [
+    {
+     "json": {
+      "code": 0,
+      "data": {
+       "item": {
+        "media_id": "900",
+        "media_source": "douban",
+        "season": 2,
+        "tmdb_id": 500,
+        "tmdb_season": 3,
+        "tmdb_type": "tv",
+        "type": "tv"
+       }
+      },
+      "message": "ok"
+     },
+     "status": 200
+    }
+   ],
+   "steps": [
+    {
+     "op": "configure",
+     "requests": [],
+     "result": null,
+     "settings": {
+      "host": "http://127.0.0.1:1"
+     }
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [],
+     "result": null
+    },
+    {
+     "op": "configure",
+     "requests": [],
+     "result": null,
+     "settings": {
+      "host": "{server}"
+     }
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "1",
+      "media_source": "bangumi",
+      "season": null,
+      "type": null
+     },
+     "requests": [],
+     "result": null
+    },
+    {
+     "op": "advance",
+     "requests": [],
+     "result": null,
+     "seconds": 30
+    },
+    {
+     "op": "query",
+     "query": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "type": "tv"
+     },
+     "requests": [
+      {
+       "body": null,
+       "headers": {
+        "accept": "*/*",
+        "content-type": "application/json",
+        "user-agent": "<httpx-default>"
+       },
+       "method": "GET",
+       "path": "/recognize/mapping",
+       "query": "media_source=douban&media_id=900&type=tv&season=2"
+      }
+     ],
+     "result": {
+      "media_id": "900",
+      "media_source": "douban",
+      "season": 2,
+      "tmdb_id": 500,
+      "tmdb_season": 3,
+      "tmdb_type": "tv",
+      "type": "tv"
+     }
+    }
+   ]
+  }
+ ]
+}

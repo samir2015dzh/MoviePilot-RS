@@ -94,6 +94,8 @@ pub struct RouteSpec {
     pub root: bool,
     /// 与查询参数一起校验的整数路径参数：两者都无效时，问题按“路径、查询”的顺序一并返回。
     pub path_int: Option<&'static str>,
+    /// 查询参数是禁止多余字段的模型：出现未声明的参数为 422。
+    pub closed_query: bool,
 }
 
 impl RouteSpec {
@@ -114,6 +116,9 @@ pub struct Route {
     pub spec: RouteSpec,
     /// 处理函数。
     pub handler: MethodRouter<AppState>,
+    /// 通配路径还要挂载到的固定路径：那里只登记了其他方法。Starlette 遇到方法不符会继续匹配后面的路由，
+    /// axum 选中固定路径后不再看通配路径。
+    pub also_at: &'static [&'static str],
 }
 
 /// 构造路由声明的简写。
@@ -134,8 +139,10 @@ pub fn route(
             collection: None,
             root: false,
             path_int: None,
+            closed_query: false,
         },
         handler,
+        also_at: &[],
     }
 }
 
@@ -151,6 +158,20 @@ impl Route {
     #[must_use]
     pub fn path_int(mut self, name: &'static str) -> Self {
         self.spec.path_int = Some(name);
+        self
+    }
+
+    /// 通配路径同时接住只登记了其他方法的固定路径，见 [`Route::also_at`]。
+    #[must_use]
+    pub fn also_at(mut self, paths: &'static [&'static str]) -> Self {
+        self.also_at = paths;
+        self
+    }
+
+    /// 不接受未声明的查询参数。
+    #[must_use]
+    pub fn closed_query(mut self) -> Self {
+        self.spec.closed_query = true;
         self
     }
 
@@ -253,7 +274,13 @@ pub async fn guard_layer(
         Ok(user) => user,
         Err(error) => return error.into_response(),
     };
-    let query = match Query::from_query_string(parts.uri.query()).validate(spec.query) {
+    let query = Query::from_query_string(parts.uri.query());
+    let query = if spec.closed_query {
+        query.validate_model(spec.query)
+    } else {
+        query.validate(spec.query)
+    };
+    let query = match query {
         Ok(query) => query,
         Err(mut error) => {
             if let Some(name) = spec.path_int
