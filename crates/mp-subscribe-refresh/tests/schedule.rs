@@ -3,7 +3,7 @@
 //! `contracts/subscribe_refresh/schedule.json` 由 `scripts/export_subscribe_refresh_contract.py` 在 Python 版
 //! `RefreshPolicy` 与 `RefreshSchedule` 上导出，时刻与计数按数值相等比较。
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use jiff::Timestamp;
 use jiff::tz::TimeZone;
@@ -56,7 +56,11 @@ fn daily_slots_match_python() {
     let seed = contract["seed"].as_str().unwrap();
     for case in contract["slots"].as_array().unwrap() {
         let mut policy = policy(&case["tz"]);
-        let count = |name: &str| case["policy"][name].as_u64().map(|n| u32::try_from(n).unwrap());
+        let count = |name: &str| {
+            case["policy"][name]
+                .as_u64()
+                .map(|n| u32::try_from(n).unwrap())
+        };
         policy.daily_count = count("daily_count").unwrap_or(policy.daily_count);
         policy.night_count = count("night_count").unwrap_or(policy.night_count);
         let day = case["day"].as_str().unwrap().parse().unwrap();
@@ -69,21 +73,31 @@ fn daily_slots_match_python() {
 fn damaged_snapshots_restore_like_python() {
     let contract = contract();
     for case in contract["restored"].as_array().unwrap() {
-        let schedule = RefreshSchedule::new(policy(&json!("Asia/Shanghai")), Some(&case["snapshot"]));
+        let schedule =
+            RefreshSchedule::new(policy(&json!("Asia/Shanghai")), Some(&case["snapshot"]));
         let restored = Value::Object(schedule.snapshot());
-        assert_eq!(plain(&restored), plain(&case["restored"]), "{}", case["snapshot"]);
+        assert_eq!(
+            plain(&restored),
+            plain(&case["restored"]),
+            "{}",
+            case["snapshot"]
+        );
         assert_eq!(json!(schedule.next_due()), case["next_due"]);
     }
     // 没有快照、旧版或整体损坏时重建，各自生成新的随机盐
-    let seeds: BTreeSet<String> = [None, Some(json!({"version": 2, "seed": "old"})), Some(json!([1]))]
-        .iter()
-        .map(|raw| {
-            let schedule = RefreshSchedule::new(policy(&json!("UTC")), raw.as_ref());
-            let snapshot = schedule.snapshot();
-            assert_eq!(snapshot["sites"], json!({}));
-            snapshot["seed"].as_str().unwrap().to_owned()
-        })
-        .collect();
+    let seeds: BTreeSet<String> = [
+        None,
+        Some(json!({"version": 2, "seed": "old"})),
+        Some(json!([1])),
+    ]
+    .iter()
+    .map(|raw| {
+        let schedule = RefreshSchedule::new(policy(&json!("UTC")), raw.as_ref());
+        let snapshot = schedule.snapshot();
+        assert_eq!(snapshot["sites"], json!({}));
+        snapshot["seed"].as_str().unwrap().to_owned()
+    })
+    .collect();
     assert_eq!(seeds.len(), 3);
     assert!(seeds.iter().all(|seed| seed.len() == 32));
 }
@@ -140,21 +154,21 @@ fn schedules_match_python() {
     assert!(steps > 900);
 }
 
-/// 每分钟检查一次，连续多日（含夏令时切换）：正常站点每天不超过 36 次、间隔不短于 20 分钟；一直失败的站点按冷却减少
+/// 每两分钟检查一次，连续多日（含夏令时切换）：正常站点每天不超过 36 次、间隔不短于 20 分钟；一直失败的站点按冷却减少
 /// 访问且不影响其他站点。每隔几小时重启一次，结果相同。
 #[test]
 fn daily_budget_holds_across_days_and_restarts() {
     for (tz, start) in [
         ("Asia/Shanghai", "2026-12-10T00:00:00Z"),
-        ("America/New_York", "2026-03-06T12:00:00Z"),
-        ("America/New_York", "2026-10-30T12:00:00Z"),
+        ("America/New_York", "2026-03-07T12:00:00Z"),
+        ("America/New_York", "2026-10-31T11:00:00Z"),
     ] {
         let mut schedule = RefreshSchedule::new(policy(&json!(tz)), None);
         let start: Timestamp = start.parse().unwrap();
         let mut visits: [Vec<i64>; 2] = [Vec::new(), Vec::new()];
-        for minute in 0..5 * 24 * 60 {
+        for minute in (0..3 * 24 * 60).step_by(2) {
             let now = start + jiff::SignedDuration::from_mins(minute);
-            if minute % 191 == 0 {
+            if minute % 190 == 0 {
                 let saved = Value::Object(schedule.snapshot());
                 schedule = RefreshSchedule::new(policy(&json!(tz)), Some(&saved));
             }
@@ -166,12 +180,30 @@ fn daily_budget_holds_across_days_and_restarts() {
             }
         }
         let [healthy, failing] = visits;
-        assert!((36 * 4..=36 * 5 + 1).contains(&healthy.len()), "{tz} {}", healthy.len());
-        assert!((20..=12 * 5 + 6).contains(&failing.len()), "{tz} {}", failing.len());
+        // 按当地 7 点起的排程日计数，首日多一次新站点的首次检查
+        let zone = TimeZone::get(tz).unwrap();
+        let mut days: BTreeMap<_, usize> = BTreeMap::new();
+        for second in &healthy {
+            let at = Timestamp::from_second(*second).unwrap();
+            let local = zone.to_datetime(at) - jiff::Span::new().hours(7);
+            *days.entry(local.date()).or_default() += 1;
+        }
+        let counts: Vec<_> = days.into_values().collect();
+        assert!((35..=37).contains(&counts[0]), "{tz} {counts:?}");
+        assert_eq!(counts[1], 36, "{tz} {counts:?}");
+        assert!((35..=36).contains(&counts[2]), "{tz} {counts:?}");
+        assert!(
+            (20..=12 * 3 + 6).contains(&failing.len()),
+            "{tz} {}",
+            failing.len()
+        );
         for visits in [&healthy, &failing] {
             assert!(visits.windows(2).all(|pair| pair[1] - pair[0] >= 1200));
         }
-        assert!(healthy.windows(2).all(|pair| pair[1] - pair[0] <= 4 * 3600), "{tz}");
+        assert!(
+            healthy.windows(2).all(|pair| pair[1] - pair[0] <= 4 * 3600),
+            "{tz}"
+        );
     }
 }
 
@@ -190,7 +222,10 @@ fn reserved_sites_wait_after_a_crash() {
     assert_eq!(schedule.due(&sites, now), [2]);
     #[allow(clippy::cast_possible_truncation)]
     let wait = jiff::SignedDuration::from_secs(MIN_INTERVAL as i64);
-    assert_eq!(schedule.due(&sites, now + wait - jiff::SignedDuration::from_secs(1)), [2]);
+    assert_eq!(
+        schedule.due(&sites, now + wait - jiff::SignedDuration::from_secs(1)),
+        [2]
+    );
     assert!(schedule.due(&sites, now + wait).contains(&1));
     // 时间片没有被消耗，健康事实也不变
     let state = schedule.state(1).unwrap();

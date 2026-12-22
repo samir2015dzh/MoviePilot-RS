@@ -1,4 +1,4 @@
-//! 站点抓取与排程快照的端口，以及日志用的错误脱敏。
+//! 站点抓取与排程快照的端口。
 
 use mp_rss::torrents::{CacheKind, SiteRefresh, TorrentsChain};
 use mp_subscribe::candidates::CandidateGroups;
@@ -89,43 +89,5 @@ impl ScheduleStore for TorrentFileCache {
     fn save(&self, snapshot: &Value) -> Result<(), String> {
         self.set(SCHEDULE_KEY, snapshot.to_string().as_bytes())
             .map_err(|error| format!("订阅刷新排程保存失败：{error}"))
-    }
-}
-
-/// 日志用的错误文本：地址整体隐去，其中可能带有 passkey、RSS 密钥或下载链接。
-#[must_use]
-pub fn redact(error: &str) -> String {
-    let secret = |text: &str| text.contains("://") || text.contains("magnet:");
-    let boundary = |c: char| c.is_whitespace() || "\"'<>（）()，。；".contains(c);
-    let mut out = String::with_capacity(error.len());
-    let mut rest = error;
-    while !rest.is_empty() {
-        let end = rest.find(boundary).unwrap_or(rest.len());
-        let (word, tail) = rest.split_at(end);
-        out.push_str(if secret(word) { "<地址>" } else { word });
-        let step = tail.chars().next().map_or(0, char::len_utf8);
-        out.push_str(&tail[..step]);
-        rest = &tail[step..];
-    }
-    out
-}
-
-#[cfg(test)]
-mod tests {
-    use super::redact;
-
-    #[test]
-    fn addresses_never_reach_the_log() {
-        let error = "error sending request for url (https://pt.example/rss?passkey=k&uid=1)：超时";
-        assert_eq!(
-            redact(error),
-            "error sending request for url (<地址>)：超时"
-        );
-        assert_eq!(redact("magnet:?xt=urn:btih:abc 无效"), "<地址> 无效");
-        assert_eq!(
-            redact("数据库错误：pool timed out"),
-            "数据库错误：pool timed out"
-        );
-        assert_eq!(redact("失败：https://a/b?k=1"), "<地址>");
     }
 }

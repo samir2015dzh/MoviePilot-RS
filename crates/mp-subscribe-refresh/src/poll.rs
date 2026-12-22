@@ -13,11 +13,12 @@ use jiff::Timestamp;
 use mp_rss::torrents::{CacheKind, SiteFact};
 use mp_runtime::clock::{Clock, truncate_micros};
 use mp_subscribe::metadata::CheckHost;
+use mp_subscribe::redact;
 use serde_json::{Map, Value, json};
 use tokio::task::{Id, JoinSet};
 use tokio::time::Instant;
 
-use crate::ports::{RefreshSites, ScheduleStore, redact};
+use crate::ports::{RefreshSites, ScheduleStore};
 use crate::round::{MatchBatch, MatchRound};
 use crate::schedule::{RefreshPolicy, RefreshSchedule, SiteResult};
 

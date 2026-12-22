@@ -54,7 +54,7 @@ mod sql;
 pub mod view;
 
 pub use chain::SubscribeChain;
-pub use error::{SubscribeError, SubscribeResult};
+pub use error::{SubscribeError, SubscribeResult, redact};
 pub use model::{
     SubscriptionHistoryPatch, SubscriptionHistorySnapshot, SubscriptionIdentity, SubscriptionPatch,
     SubscriptionSnapshot,

@@ -13,10 +13,11 @@ use mp_rss::torrents::CacheKind;
 use mp_runtime::clock::Clock;
 use mp_subscribe::candidates::CandidateGroups;
 use mp_subscribe::metadata::CheckHost;
+use mp_subscribe::redact;
 use serde_json::{Map, Value, json};
 
 use crate::poll::RefreshPoll;
-use crate::ports::{RefreshSites, ScheduleStore, redact};
+use crate::ports::{RefreshSites, ScheduleStore};
 use crate::round::{MatchBatch, MatchRound};
 use crate::schedule::RefreshPolicy;
 

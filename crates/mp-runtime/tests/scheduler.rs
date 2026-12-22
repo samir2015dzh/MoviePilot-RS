@@ -436,3 +436,70 @@ async fn reload_keeps_snapshot_and_bumps_generation() {
     assert_eq!(after.value, Some(0.0));
     scheduler.stop().await;
 }
+
+/// 轮询式计划：到点时带自己的参数，手动启动不带；上一次仍在运行时合并本次，不改动它的进度。
+#[tokio::test(flavor = "multi_thread")]
+async fn polling_jobs_pass_their_arguments_and_merge_overlaps() {
+    let (release_tx, release_rx) = std::sync::mpsc::channel::<()>();
+    let release_rx = Arc::new(std::sync::Mutex::new(release_rx));
+    let seen = Arc::new(std::sync::Mutex::new(Vec::new()));
+    let job_seen = Arc::clone(&seen);
+    let (scheduler, clock) = setup(move || {
+        let (seen, rx) = (Arc::clone(&job_seen), Arc::clone(&release_rx));
+        let func = JobFn::blocking(move |ctx| {
+            seen.lock().unwrap().push(Value::Object(ctx.kwargs));
+            let _ = rx.lock().unwrap().recv();
+            Ok(())
+        });
+        let schedule = JobSchedule::Interval {
+            every: SignedDuration::from_mins(1),
+            run_now: false,
+        };
+        let kwargs = Map::from_iter([("scheduled".to_owned(), json!(true))]);
+        let spec = JobSpec::new("poll", "轮询", func, "test");
+        vec![CatalogEntry::scheduled(spec, schedule).polling(kwargs)]
+    });
+    scheduler.init().await.unwrap();
+    let count = || seen.lock().unwrap().len();
+    let finished = || {
+        let progress = scheduler.get_progress("poll");
+        progress.is_some_and(|p| p.status.as_deref() == Some("success"))
+    };
+    clock.advance(SignedDuration::from_mins(1));
+    scheduler.process_due();
+    wait_until(|| count() == 1).await;
+    // 仍在运行：到点被合并
+    for _ in 0..3 {
+        clock.advance(SignedDuration::from_mins(1));
+        scheduler.process_due();
+    }
+    tokio::time::sleep(Duration::from_millis(50)).await;
+    assert_eq!(count(), 1);
+    let progress = scheduler.get_progress("poll").unwrap();
+    assert_eq!(progress.status.as_deref(), Some("running"));
+    release_tx.send(()).unwrap();
+    wait_until(finished).await;
+
+    // 手动启动不带轮询参数；它运行期间到点同样合并
+    let manual = {
+        let scheduler = scheduler.clone();
+        tokio::spawn(async move { scheduler.start("poll", None).await })
+    };
+    wait_until(|| count() == 2).await;
+    clock.advance(SignedDuration::from_mins(1));
+    scheduler.process_due();
+    tokio::time::sleep(Duration::from_millis(50)).await;
+    assert_eq!(count(), 2);
+    release_tx.send(()).unwrap();
+    assert!(manual.await.unwrap());
+
+    release_tx.send(()).unwrap();
+    clock.advance(SignedDuration::from_mins(1));
+    scheduler.process_due();
+    wait_until(|| count() == 3).await;
+    assert_eq!(
+        json!(*seen.lock().unwrap()),
+        json!([{"scheduled": true}, {}, {"scheduled": true}])
+    );
+    scheduler.stop().await;
+}

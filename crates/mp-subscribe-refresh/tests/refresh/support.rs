@@ -8,8 +8,8 @@ use jiff::Timestamp;
 use jiff::tz::TimeZone;
 use mp_download::batch::BatchOutcome;
 use mp_download::pending::PendingReconciliationResult;
-use mp_download::submission::context::TorrentInfo;
 use mp_download::submission::DownloadContext;
+use mp_download::submission::context::TorrentInfo;
 use mp_history::download_pending::DownloadPendingSnapshot;
 use mp_meta::{ParseOptions, parse_metainfo};
 use mp_recognize::MediaInfo;
@@ -113,7 +113,10 @@ impl SubscriptionDownloads for Observed {
             let (source, id) = media.identity().unwrap();
             json!([
                 torrent.title(),
-                torrent.get("pri_order").and_then(Value::as_i64).unwrap_or(0),
+                torrent
+                    .get("pri_order")
+                    .and_then(Value::as_i64)
+                    .unwrap_or(0),
                 context.match_source,
                 context.candidate_recognized,
                 context.media_info_is_target,

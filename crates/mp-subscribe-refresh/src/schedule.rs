@@ -216,7 +216,7 @@ impl RefreshSchedule {
             states: sites
                 .into_iter()
                 .flatten()
-                .filter_map(|(id, raw)| Some((id.parse().ok()?, SiteState::restore(raw)?)))
+                .filter_map(|(id, raw)| Some((id.trim().parse().ok()?, SiteState::restore(raw)?)))
                 .collect(),
         }
     }

@@ -13,6 +13,7 @@ use sqlx::PgPool;
 use tracing_subscriber::layer::SubscriberExt as _;
 
 use crate::chain_support::Port;
+use crate::polling::NOON;
 use crate::support::{LEAK, Stage, Visit, contract, groups};
 
 /// 一条第 1 季缺 4 集的订阅。
@@ -85,7 +86,10 @@ impl ExistenceSource for Interfering {
         raise_on_query_failure: bool,
     ) -> BoxFuture<'a, Result<Option<ExistingMedia>, MediaServerQueryError>> {
         Box::pin(async move {
-            sqlx::query(self.statement).execute(&self.pool).await.unwrap();
+            sqlx::query(self.statement)
+                .execute(&self.pool)
+                .await
+                .unwrap();
             self.port
                 .media_exists(media, itemid, server, raise_on_query_failure)
                 .await
@@ -122,7 +126,9 @@ async fn changes_during_the_match_stop_the_download() {
             pool: stage.pool.clone(),
             statement,
         }));
-        Box::pin(round.run(batch(&contract), &stage.host())).await.unwrap();
+        Box::pin(round.run(batch(&contract), &stage.host()))
+            .await
+            .unwrap();
         let calls = stage.fakes.take();
         assert_eq!(submissions(&calls), 0, "{statement} {calls:?}");
         let written = "SELECT (SELECT count(*) FROM subscribehistory) + \
@@ -182,7 +188,11 @@ async fn unknown_missing_episodes_never_download() {
     let run = || Box::pin(stage.service.round.run(batch(&contract), &Silent));
     run().await.unwrap();
     let calls = stage.fakes.take();
-    assert!(calls.iter().all(|c| c[0] != "batch" && c[0] != "completion_check"));
+    assert!(
+        calls
+            .iter()
+            .all(|c| c[0] != "batch" && c[0] != "completion_check")
+    );
     let unchanged = "SELECT count(*) FROM subscribe WHERE lack_episode = 4 AND state = 'R'";
     assert_eq!(count(&stage.pool, unchanged).await, 1);
     let failed = "SELECT count(*) FROM subscribeactivity WHERE status = 'failed'";
@@ -214,25 +224,40 @@ async fn resources_are_submitted_once() {
     let round = &stage.service.round;
 
     // 搜索（#82）正在处理同一条订阅
-    let lease = round.shared.admission.try_acquire(1, "search", 60.0).unwrap();
-    Box::pin(round.run(batch(&contract), &Silent)).await.unwrap();
+    let lease = round
+        .shared
+        .admission
+        .try_acquire(1, "search", 60.0)
+        .unwrap();
+    Box::pin(round.run(batch(&contract), &Silent))
+        .await
+        .unwrap();
     assert_eq!(submissions(&stage.fakes.take()), 0);
     assert!(lease.release());
 
     // 两轮同时开始，第二轮等第一轮结束后按新的缺集判断
+    let other = round.clone();
     let (first, second) = tokio::join!(
         Box::pin(round.run(batch(&contract), &Silent)),
-        Box::pin(round.clone().run(batch(&contract), &Silent)),
+        Box::pin(other.run(batch(&contract), &Silent)),
     );
     first.unwrap();
     second.unwrap();
     let calls = stage.fakes.take();
     assert_eq!(submissions(&calls), 1, "{calls:?}");
 
-    Box::pin(round.run(batch(&contract), &Silent)).await.unwrap();
+    Box::pin(round.run(batch(&contract), &Silent))
+        .await
+        .unwrap();
     assert_eq!(submissions(&stage.fakes.take()), 0);
     // 准入全部归还
-    assert!(round.shared.admission.try_acquire(1, "search", 60.0).is_some());
+    assert!(
+        round
+            .shared
+            .admission
+            .try_acquire(1, "search", 60.0)
+            .is_some()
+    );
 }
 
 /// 被停机打断的一轮：在途订阅不再提交，后面的订阅不处理，准入全部归还。
@@ -242,7 +267,8 @@ async fn stopping_submits_nothing_more() {
     let stage = Stage::new("refresh_stop", &contract).await;
     stage.begin(&scenario()).await;
     let host = stage.host();
-    host.stopped.store(true, std::sync::atomic::Ordering::SeqCst);
+    host.stopped
+        .store(true, std::sync::atomic::Ordering::SeqCst);
     let round = &stage.service.round;
     Box::pin(round.run(batch(&contract), &host)).await.unwrap();
     assert_eq!(submissions(&stage.fakes.take()), 0);
@@ -253,10 +279,15 @@ async fn stopping_submits_nothing_more() {
         ..stage.host()
     };
     let request = RefreshRequest::default();
-    Box::pin(stage.service.refresh(&request, &host)).await.unwrap();
+    Box::pin(stage.service.refresh(&request, &host))
+        .await
+        .unwrap();
     let calls = stage.fakes.take();
     assert_eq!(submissions(&calls), 0);
-    assert_eq!(count(&stage.pool, "SELECT count(*) FROM subscribeactivity").await, 0);
+    assert_eq!(
+        count(&stage.pool, "SELECT count(*) FROM subscribeactivity").await,
+        0
+    );
 }
 
 /// 日志写进对应订阅的文件；日志、活动与返回的错误都不含站点 Cookie、passkey 与下载地址。
@@ -285,19 +316,28 @@ async fn logs_are_scoped_and_free_of_secrets() {
     {
         let _guard = tracing::subscriber::set_default(tracing_subscriber::registry().with(layer));
         let request = RefreshRequest::default();
-        Box::pin(stage.service.refresh(&request, &Silent)).await.unwrap();
+        Box::pin(stage.service.refresh(&request, &Silent))
+            .await
+            .unwrap();
         case["resources"]["1"] = json!("error");
         stage.fakes.begin(&case);
-        let error = Box::pin(stage.service.refresh(&request, &Silent)).await.unwrap_err();
+        let error = Box::pin(stage.service.refresh(&request, &Silent))
+            .await
+            .unwrap_err();
         assert!(!error.contains("SECRETKEY"), "{error}");
         assert!(LEAK.contains("SECRETKEY"));
 
         // 按时间片的自动刷新，出错与恐慌
         stage.sites.set(1, Visit::Panic);
-        let request = RefreshRequest { scheduled: true, ..request };
-        for seconds in [0, 301] {
-            stage.clock.advance(seconds);
-            Box::pin(stage.service.refresh(&request, &Silent)).await.unwrap();
+        let request = RefreshRequest {
+            scheduled: true,
+            ..request
+        };
+        for now in [NOON, NOON + 301.0] {
+            stage.clock.set(now);
+            Box::pin(stage.service.refresh(&request, &Silent))
+                .await
+                .unwrap();
         }
         assert_eq!(stage.sites.visited().len(), 6);
     }
@@ -306,7 +346,11 @@ async fn logs_are_scoped_and_free_of_secrets() {
     let shared = std::fs::read_to_string(dir.join("moviepilot.log")).unwrap_or_default();
     handle.shutdown();
     let _ = std::fs::remove_dir_all(&dir);
-    for text in ["开始 RSS 资源检查：剧甲", "本轮新增下载 1 个", "本轮 RSS 检查结束：completed"] {
+    for text in [
+        "开始 RSS 资源检查：剧甲",
+        "本轮新增下载 1 个",
+        "本轮 RSS 检查结束：completed",
+    ] {
         assert!(scoped.contains(text), "{text}\n{scoped}");
         assert!(!shared.contains(text), "{text}\n{shared}");
     }
@@ -318,7 +362,14 @@ async fn logs_are_scoped_and_free_of_secrets() {
             .await
             .unwrap();
     assert!(!activities.is_empty());
-    let saved = stage.store.saved.lock().unwrap().clone().unwrap().to_string();
+    let saved = stage
+        .store
+        .saved
+        .lock()
+        .unwrap()
+        .clone()
+        .unwrap()
+        .to_string();
     for text in [&scoped, &shared, &saved, &activities.join("\n")] {
         assert!(!text.contains("SECRETKEY"), "{text}");
     }

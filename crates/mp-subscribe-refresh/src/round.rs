@@ -13,12 +13,10 @@ use mp_subscribe::metadata::{CheckHost, FreshFacts};
 use mp_subscribe::missing::MissingError;
 use mp_subscribe::round::ActivityService;
 use mp_subscribe::scope::subscription_log_scope;
-use mp_subscribe::{SubscribeChain, SubscribeResult, SubscriptionSnapshot};
+use mp_subscribe::{SubscribeChain, SubscribeResult, SubscriptionSnapshot, redact};
 use mp_subscribe_queue::admission::{ExecutionAdmission, ExecutionLease};
 use mp_subscribe_queue::observability::{MatchSummary, RoundOutcome};
 use serde_json::{Value, json};
-
-use crate::ports::redact;
 
 /// 单条订阅的执行时限，也是等待上一轮匹配的上限。
 const EXECUTION_TTL: Duration = Duration::from_hours(2);
@@ -345,16 +343,14 @@ impl MatchRound {
                     None => return Ok(MatchOutcome::Completed),
                 }
             };
-            let outcome = self
-                .chain
-                .match_subscription(MatchRequest {
-                    subscribe,
-                    index,
-                    facts,
-                    run: &run,
-                    stopped: &stopped,
-                })
-                .await?;
+            let matching = self.chain.match_subscription(MatchRequest {
+                subscribe,
+                index,
+                facts,
+                run: &run,
+                stopped: &stopped,
+            });
+            let outcome = Box::pin(matching).await?;
             if outcome == MatchOutcome::Skipped {
                 run.set_status("cancelled");
             }

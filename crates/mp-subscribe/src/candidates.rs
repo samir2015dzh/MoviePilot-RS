@@ -6,7 +6,7 @@
 
 use std::collections::{BTreeSet, HashMap};
 
-use mp_download::submission::DownloadContext;
+use mp_download::submission::{DownloadContext, TorrentInfo};
 use mp_meta::{MediaType, MetaInfo};
 use mp_recognize::identity::{resolve_explicit, resolve_meta};
 
@@ -173,7 +173,7 @@ impl CandidateIndex {
         };
         let accept = |position: &usize| {
             let (domain, context) = &self.ordered[*position];
-            let site = context.torrent.as_ref().and_then(|torrent| torrent.site());
+            let site = context.torrent.as_ref().and_then(TorrentInfo::site);
             (domains.is_empty() || domains.contains(domain))
                 && (site_ids.is_empty() || site.is_some_and(|site| site_ids.contains(&site)))
                 && (has_words

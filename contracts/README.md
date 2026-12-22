@@ -139,6 +139,10 @@ Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目
 | `subscribe_create/api.json` | `POST /subscribe/`、`POST /subscribe/seerr`、`GET\|POST /subscribe/check` 9 组场景（83 次请求）：归属与冒充、字段默认值、身份与请求体校验、Seerr 令牌与报文、检查的权限与启动参数；记录状态码、`WWW-Authenticate`、响应体、边界调用与四张表 | 同上 | 5e9c74d |
 | `subscribe_completion/completion.json` | 真实 `SubscribeChain` 的完成判定、现存媒体检查、待确认下载结算、入库进度、站点与规则组引用清理、候选提交及整理侧识别词反查 62 个场景（206 步，工单 #80）：记录每步结果或异常、按次序的边界调用与四张表全部列；带 `deviation` 的 6 个场景是 Rust 版有意不照搬的行为 | 本仓 `export_subscribe_completion_contract.py` | 5e9c74d |
 | `subscribe_completion/files.json` | `GET /subscribe/files/{subscribe_id}` 7 组场景（41 次请求）：访问范围、无效订阅、分集与剧集组、下载记录、媒体库文件、媒体服务器条目与识别失败的回退；记录状态码、响应体与对外查询 | 同上 | 5e9c74d |
+| `subscribe_refresh/schedule.json` | 站点每日时间片 22 组（多个时区，含夏令时切换日）、损坏快照的恢复 7 组与站点排程 916 步（工单 #81）：到期与合并、成功与失败的冷却、延后、匹配间隔、跨日与重启；记录每步结果、快照与下一次到期 | 本仓 `export_subscribe_refresh_contract.py` | 5e9c74d |
+| `subscribe_refresh/rules.json` | 订阅刷新的纯规则 222 项：候选路由 36、识别前的裁剪 10、是否按订阅识别词重算 80、媒体身份复核 64、站点范围 20、附加过滤参数 12 | 同上 | 5e9c74d |
+| `subscribe_refresh/match.json` | 真实 `SubscribeChain` 的共享候选匹配与刷新 42 个场景（55 步）：身份复核、识别词、洗版、过滤、站点范围、待确认下载、准入冲突、停止、手动、站点订阅模式与按时间片的自动刷新；记录是否出错、按次序的边界调用（含进度）、排程快照与四张表全部列；带 `deviation` 的 3 个场景是 Rust 版有意不照搬的行为 | 同上 | 5e9c74d |
+| `subscribe_refresh/api.json` | `GET\|POST /subscribe/refresh` 24 次请求：媒体类型校验、权限与定时任务的启动参数 | 同上 | 5e9c74d |
 | `subscribe_execution/rules.json` | 订阅搜索执行的纯规则 331 项（工单 #75）：站点退避时长 72、等待汇总与文案 42、进程内执行准入 19 步、检查点的公开资源地址 38、候选白名单 9 与载荷读写 4（格式 2、3）、任务状态投影 138、批次进度投影 9 | 本仓 `export_subscribe_execution_contract.py` | 5e9c74d |
 | `subscribe_execution/repository.json` | 真实搜索队列、检查点、站点租约与站点预算在一次性库上的 35 个场景（426 步，时钟可推进）：入队合并、提权与延后、认领次序、租约到期与旧令牌、交还、推迟、取消、批次汇总、检查点版本与接管、过期清理、请求间隔、失败冷却与恢复、流控推迟；记录每步结果与四张表的全部列（只列有变化的表） | 同上 | 5e9c74d |
 | `subscribe_execution/api.json` | `/api/v1/subscribe/execution/batches` 3 个接口与订阅列表附带执行状态的 5 组场景（61 次请求）：三种用户的可见范围、数量上下限与非法值、最近批次窗口、不存在与已结束的取消；记录状态码、集合响应头、响应体与四张表 | 同上 | 5e9c74d |
@@ -710,6 +714,14 @@ CookieCloud 契约（同上；`sync.json` 需要一次性 PostgreSQL，不访问
 /path/to/MoviePilot/.venv/bin/python scripts/export_subscribe_completion_contract.py \
   --python-repo /path/to/MoviePilot --output-dir contracts/subscribe_completion \
   --pg-url postgresql://postgres@HOST:5432/postgres --pg-prefix t80
+```
+
+订阅刷新契约（工单 #81，同上；需要一次性 PostgreSQL，不访问网络）：
+
+```bash
+/path/to/MoviePilot/.venv/bin/python scripts/export_subscribe_refresh_contract.py \
+  --python-repo /path/to/MoviePilot --output-dir contracts/subscribe_refresh \
+  --pg-url postgresql://postgres@HOST:5432/postgres --pg-prefix t81
 ```
 
 媒体查询接口（工单 #77，同上；`status.json` 需要一次性 PostgreSQL，不访问网络；`--only query` 只导出其中一份）：

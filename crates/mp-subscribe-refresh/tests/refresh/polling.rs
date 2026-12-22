@@ -11,13 +11,12 @@ use serde_json::{Value, json};
 
 use crate::support::{Stage, Visit, contract};
 
-const NOON: f64 = 1_796_875_200.0;
+/// 上海正午。
+pub const NOON: f64 = 1_796_875_200.0;
 
 /// 三个站点都已到期，没有资源；一条不缺站点限制的订阅。
 fn scenario() -> Value {
-    let fact = |id: i64| {
-        json!({"fact": {"id": id, "name": "站", "status": "success", "attempted": true, "retry_after": 60.0}, "candidates": []})
-    };
+    let fact = |id: i64| json!({"fact": {"id": id, "name": "站", "status": "success", "attempted": true, "retry_after": 60.0}, "candidates": []});
     let due = json!({"slot": 0, "next_due": NOON - 60.0, "failures": 0, "last_attempt": 0, "last_success": 0});
     json!({
         "seed": ["DELETE FROM site", "DELETE FROM systemconfig",
@@ -82,7 +81,10 @@ async fn a_hanging_site_does_not_block_the_others() {
     let (result, stopped_at) = tokio::join!(run, watch);
     result.unwrap();
     let waited = stopped_at.elapsed();
-    assert!(waited >= STOP_GRACE.checked_sub(Duration::from_secs(1)).unwrap(), "{waited:?}");
+    assert!(
+        waited >= STOP_GRACE.checked_sub(Duration::from_secs(1)).unwrap(),
+        "{waited:?}"
+    );
     assert!(waited < STOP_GRACE + Duration::from_secs(20), "{waited:?}");
 
     // 重启：恢复正常的站点在预留的间隔内不再访问
@@ -90,10 +92,14 @@ async fn a_hanging_site_does_not_block_the_others() {
     stage.sites.set(1, Visit::Answer);
     stage.clock.advance(1199);
     let request = scheduled();
-    Box::pin(stage.service.refresh(&request, &stage.host())).await.unwrap();
+    Box::pin(stage.service.refresh(&request, &stage.host()))
+        .await
+        .unwrap();
     assert!(!stage.sites.visited().contains(&1));
     stage.clock.advance(1);
-    Box::pin(stage.service.refresh(&request, &stage.host())).await.unwrap();
+    Box::pin(stage.service.refresh(&request, &stage.host()))
+        .await
+        .unwrap();
     assert!(stage.sites.visited().contains(&1));
 }
 
@@ -118,9 +124,14 @@ async fn a_crash_keeps_the_minimum_interval() {
     for site in [1, 2, 3] {
         stage.sites.set(site, Visit::Answer);
     }
-    Box::pin(stage.service.refresh(&scheduled(), &stage.host())).await.unwrap();
+    Box::pin(stage.service.refresh(&scheduled(), &stage.host()))
+        .await
+        .unwrap();
     let again = stage.sites.visited();
-    assert!(again.iter().all(|id| !first.contains(id)), "{first:?} {again:?}");
+    assert!(
+        again.iter().all(|id| !first.contains(id)),
+        "{first:?} {again:?}"
+    );
     assert_eq!(again.len(), 1);
 }
 
@@ -134,7 +145,9 @@ async fn failing_sites_cool_down_alone() {
     stage.sites.set(2, Visit::Panic);
     // 每次调用都从保存的快照重建排程，等于每分钟重启一次
     for _ in 0..12 * 60 {
-        Box::pin(stage.service.refresh(&scheduled(), &stage.host())).await.unwrap();
+        Box::pin(stage.service.refresh(&scheduled(), &stage.host()))
+            .await
+            .unwrap();
         stage.clock.advance(60);
     }
     let visits = stage.sites.take();
@@ -175,7 +188,9 @@ fn schedules_are_kept_next_to_the_torrent_cache() {
     let snapshot = json!({"version": 1, "seed": "s", "sites": {"1": {"slot": 1.5}}});
     ScheduleStore::save(&cache, &snapshot).unwrap();
     assert_eq!(ScheduleStore::load(&cache).unwrap(), Some(snapshot));
-    cache.set("__subscribe_refresh_schedule__", b"\x80\x04 broken").unwrap();
+    cache
+        .set("__subscribe_refresh_schedule__", b"\x80\x04 broken")
+        .unwrap();
     assert_eq!(ScheduleStore::load(&cache).unwrap(), None);
     let _ = std::fs::remove_dir_all(&dir);
 }

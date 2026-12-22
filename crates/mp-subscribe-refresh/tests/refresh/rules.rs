@@ -82,7 +82,9 @@ fn custom_words_and_identities_match_python() {
     let contract = contract("rules.json");
     let words = |value: &Value| -> Vec<String> {
         let words = value.as_array().unwrap().iter();
-        words.map(|word| word.as_str().unwrap().to_owned()).collect()
+        words
+            .map(|word| word.as_str().unwrap().to_owned())
+            .collect()
     };
     for case in contract["reparse"].as_array().unwrap() {
         let options = ParseOptions::from_input(ParseOptionsInput {
@@ -101,7 +103,11 @@ fn custom_words_and_identities_match_python() {
     let media = |spec: &Value| MediaInfo::from_dict(spec.as_object().unwrap()).unwrap();
     let torrent = TorrentInfo::from_dict(json!({"title": "样例"}).as_object().unwrap());
     for case in contract["same_media"].as_array().unwrap() {
-        let same = same_media(&media(&case["target"]), &media(&case["candidate"]), &torrent);
+        let same = same_media(
+            &media(&case["target"]),
+            &media(&case["candidate"]),
+            &torrent,
+        );
         assert_eq!(json!(same), case["same"], "{case}");
     }
 }
@@ -123,7 +129,11 @@ fn sites_and_parameters_match_python() {
             ..SubscribeDefaults::default()
         };
         let params = defaults.filter_params(&snapshot(&case["subscribe"]));
-        let want = |name: &str| case["params"][name].as_str().filter(|text| !text.is_empty());
+        let want = |name: &str| {
+            case["params"][name]
+                .as_str()
+                .filter(|text| !text.is_empty())
+        };
         for (name, got) in [
             ("include", &params.include),
             ("exclude", &params.exclude),

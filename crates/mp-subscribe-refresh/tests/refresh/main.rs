@@ -25,6 +25,8 @@ mod support;
 #[path = "../../../mp-db/tests/support/mod.rs"]
 mod test_db;
 
+use std::collections::HashMap;
+
 use mp_rss::torrents::CacheKind;
 use mp_subscribe_refresh::{MatchBatch, RefreshRequest};
 use serde_json::{Value, json};
@@ -91,6 +93,59 @@ fn same(want: &Value, got: &Value) -> bool {
     }
 }
 
+/// 去掉 Python 重复发布的进度事件：同一订阅上一次 `subscribe.modified` 之后没有变化，Python 仍拿本轮开始时的旧快照再写
+/// 一次进度并再发一次事件；Rust 按当前行比较，没有变化就不写。返回去掉的个数。
+fn without_repeats(steps: &mut Vec<Value>, tables: &mut Value) -> usize {
+    let mut last: HashMap<i64, Value> = HashMap::new();
+    let mut repeated = Vec::new();
+    for step in steps.iter_mut() {
+        let calls = step["calls"].as_array_mut().unwrap();
+        calls.retain(|call| {
+            if call[0] != "event" || call[1] != "subscribe.modified" {
+                return true;
+            }
+            let payload: Value = serde_json::from_str(call[2].as_str().unwrap()).unwrap();
+            let id = payload["subscribe_id"].as_i64().unwrap();
+            let previous = last.insert(id, payload["subscribe_info"].clone());
+            let repeats = payload["scene"] == "progress"
+                && previous.as_ref() == Some(&payload["subscribe_info"]);
+            if repeats {
+                let key = payload["idempotency_key"].as_str().unwrap().to_owned();
+                repeated.push(key);
+            }
+            !repeats
+        });
+    }
+    let rows = tables["outboxmessage"]["rows"].as_array_mut().unwrap();
+    rows.retain(|row| !repeated.iter().any(|key| row[1] == key.as_str()));
+    for (index, row) in rows.iter_mut().enumerate() {
+        row[0] = json!((index + 1).to_string());
+    }
+    // 随机标识的编号按出现次序，前移去掉的那些
+    let mut text = json!([steps, tables]).to_string();
+    for key in repeated.iter().rev() {
+        let start = key.find("<hex:").unwrap() + 5;
+        let removed: usize = key[start..].split_once('>').unwrap().0.parse().unwrap();
+        let mut next = removed + 1;
+        while text.contains(&format!("<hex:{next}>")) {
+            text = text.replace(&format!("<hex:{next}>"), &format!("<hex:{}>", next - 1));
+            next += 1;
+        }
+    }
+    let mut both: Vec<Value> = serde_json::from_str(&text).unwrap();
+    *tables = both.pop().unwrap();
+    *steps = serde_json::from_value(both.pop().unwrap()).unwrap();
+    repeated.len()
+}
+
+/// Python 在取得轮次锁前后各报告一次「正在整理订阅资源」，连续两次内容相同，只保留一次。
+fn progress_once(mut calls: Vec<Value>) -> Vec<Value> {
+    calls.dedup_by(|next, call| {
+        next == call && call[0] == "progress" && call[2] == "正在整理订阅资源 ..."
+    });
+    calls
+}
+
 /// 站点访问与其余调用。
 fn split(calls: &Value) -> [Value; 2] {
     let calls = calls.as_array().unwrap().iter().cloned();
@@ -104,12 +159,13 @@ async fn rounds_match_python_contract() {
     let stage = Stage::new("subscribe_refresh", &contract).await;
     let mut failures = Vec::new();
     let scenarios = contract["scenarios"].as_array().unwrap().iter();
-    let mut replayed = 0;
+    let (mut replayed, mut repeats) = (0, 0);
     for scenario in scenarios.filter(|s| s["deviation"].is_null()) {
         let name = scenario["name"].as_str().unwrap();
         replayed += 1;
         stage.begin(scenario).await;
-        let (steps, want_tables) = with_current_rows(scenario);
+        let (mut steps, mut want_tables) = with_current_rows(scenario);
+        repeats += without_repeats(&mut steps, &mut want_tables);
         let mut actual = Vec::new();
         for step in &steps {
             let failed = execute(&stage, step, &contract["media"]).await;
@@ -132,7 +188,8 @@ async fn rounds_match_python_contract() {
             if !step["schedule"].is_null() && !same(&step["schedule"], &masked(&saved)) {
                 failures.push(format!("{at}\n  期望 {}\n  实际 {saved}", step["schedule"]));
             }
-            let want = split(&localize(&step["calls"]));
+            let want = progress_once(step["calls"].as_array().unwrap().clone());
+            let want = split(&localize(&json!(want)));
             let got = split(&masked(&calls));
             for (want, got) in want.iter().zip(&got) {
                 let (want, got) = (ordered(want), ordered(got));
@@ -151,6 +208,7 @@ async fn rounds_match_python_contract() {
         }
         compare_tables(name, &localize(&want_tables), &masked(&rows), &mut failures);
     }
+    assert_eq!(repeats, 2, "Python 重复发布的进度事件");
     assert!(replayed > 35, "只回放了 {replayed} 个场景");
     assert!(
         failures.is_empty(),

@@ -564,7 +564,7 @@ def child_rules(payload_: dict[str, Any]) -> dict[str, Any]:  # noqa: C901
     from app.chain.subscribe import match as match_module  # noqa: PLC0415
     from app.domain.context import TorrentInfo  # noqa: PLC0415
     from app.domain.meta.words import WordsMatcher  # noqa: PLC0415
-    from app.domain.metainfo import MetaInfo  # noqa: PLC0415
+    from app.domain.metainfo import MetaInfo, clear_rust_parse_options_cache  # noqa: PLC0415
 
     titles = ["剧甲 S01E01", "剧甲 S02E01", "剧甲 S01-S03", "剧甲 E05", "剧甲 2024 1080p", "电影甲 2024 2160p", "Unknown", "剧甲 {[tmdbid=100;type=tv;s=1]} S01E01",
               "剧甲 {[tmdbid=300;type=tv]} S01E02", "电影甲 {[tmdbid=200;type=movie]} 2024", "剧甲 {[tmdbid=100;type=movie]} 2024"]
@@ -603,6 +603,7 @@ def child_rules(payload_: dict[str, Any]) -> dict[str, Any]:  # noqa: C901
     reparse = []
     for shared in ([], harness_words):
         configure_custom_words_provider(lambda shared=shared: shared)
+        clear_rust_parse_options_cache()  # 与配置变更时相同
         matcher = WordsMatcher()
         for title, subtitle in (("某剧 S01E01", None), ("全局 S01E01", None), ("剧甲 第3集", "某剧 说明"), ("剧甲 屏蔽词 S01E01", "全局"), ("无关 S01E01", "")):
             torrent = TorrentInfo(title=title, description=subtitle)
@@ -612,6 +613,7 @@ def child_rules(payload_: dict[str, Any]) -> dict[str, Any]:  # noqa: C901
                 reparse.append({"shared": shared, "title": title, "subtitle": subtitle, "words": lines,
                                 "org_string": meta.org_string, "reparse": match_module._should_reparse_torrent_meta(matcher, torrent, meta, lines)})  # noqa: SLF001
     configure_custom_words_provider(lambda: [])
+    clear_rust_parse_options_cache()
 
     medias = [MEDIA[key] for key in (SHOW, FILM, OTHER, "themoviedb:300", "douban:35")] + [
         {"title": "剧甲", "type": TV}, {"title": "剧甲", "type": MOVIE, "media_source": "themoviedb", "media_id": "100"}, {"title": "剧甲", "type": "未知"}]

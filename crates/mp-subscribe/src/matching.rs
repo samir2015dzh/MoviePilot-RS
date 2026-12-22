@@ -25,7 +25,7 @@ use serde_json::{Value, json};
 use crate::candidates::{CandidateGroups, CandidateIndex, media_identity};
 use crate::chain::{SubscribeChain, shown};
 use crate::completion::CompletionCheck;
-use crate::error::{SubscribeError, SubscribeResult};
+use crate::error::{SubscribeError, SubscribeResult, redact};
 use crate::meta::build_subscribe_meta;
 use crate::metadata::{FreshFacts, flag, same_target};
 use crate::missing::{MissingError, NO_SEASON};
@@ -325,7 +325,7 @@ impl SubscribeChain {
         }
         let found = self.media.recognize_by_meta(meta, None, None).await;
         let found = found.unwrap_or_else(|error| {
-            tracing::warn!("种子 {title} 媒体识别出错：{error}");
+            tracing::warn!("种子 {title} 媒体识别出错：{}", redact(&error));
             None
         });
         if let Some(media) = found {
@@ -523,14 +523,14 @@ impl SubscribeChain {
             return Ok(MatchOutcome::Completed);
         }
         tracing::debug!("{title} 匹配完成，共匹配到{}个资源", contexts.len());
-        self.submit_matched(
+        Box::pin(self.submit_matched(
             &subscribe,
             &target,
             no_exists,
             &key,
             contexts,
             &Observer { run, stopped },
-        )
+        ))
         .await?;
         Ok(MatchOutcome::Completed)
     }
