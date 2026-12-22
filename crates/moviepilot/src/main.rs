@@ -369,6 +369,10 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     mediaserver_job.register(&scheduler, &bus);
     scheduler.init().await?;
     state.set_scheduler(scheduler.clone());
+    // 资源搜索：站点访问、识别链、分类策略与搜索进度都取自上面已注入的服务。
+    let search = mp_api::search::SearchRuntime::default();
+    let search_stop = search.stop.clone();
+    state.set_search(search);
     site_resources::schedule_first_check(resources.as_ref(), auto_update, &scheduler);
     // 本地存储：磁盘操作经 `moviepilot fsworker` 子进程执行（`FS_PROXY_ENABLED` 关闭时直接访问），
     // 配置随设置热更新读取；整理进度写入定时服务的进度存储。
@@ -389,6 +393,8 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
             shutdown_signal().await;
             // 浏览器任务可能要几分钟，立即中断，不拖住在途请求的收尾。
             browsers.begin_shutdown();
+            // 搜索事件流可能持续几分钟，同样提前结束。
+            search_stop.stop();
         }
     })
     .await?;
