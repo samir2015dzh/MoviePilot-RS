@@ -5,26 +5,23 @@
 //! 每次调用的结果（`MediaInfo.to_dict()` 与调用后元数据的关键字段，或穿出的异常）、被隔离的模块异常、
 //! 插件事件、共享命中计数、豆瓣重试等待与场景结束时的 TMDB 识别缓存条目。
 
+#[path = "support/chain.rs"]
+mod chain_support;
 mod support;
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
 
-use mp_media::douban::api::{DoubanApi, DoubanCache, DoubanConfig};
-use mp_media::douban::{DoubanModule, SourceSettings};
-use mp_media::tmdb::client::{ResponseCache, TmdbClient, TmdbConfig};
-use mp_media::{TmdbApi, ZhconvConverter};
+use chain_support::{ChainEnv, load_settings};
 use mp_meta::{
     MediaType, MetaInfo, ParseOptions, ParseOptionsInput, parse_metainfo, parse_metainfo_path,
 };
 use mp_recognize::hooks::{BoxFuture, SHARE_COUNT_KEY};
 use mp_recognize::{
-    ChainEvent, ChainFlavor, ChainSettings, DoubanRecognizer, MediaInfo, MetaRequest,
-    ModuleFailure, ProjectionContext, RecognitionChain, RecognitionHooks, RecognizeRequest,
-    ShareClient, ShareConfig, ShareHitCounter, TmdbCache, TmdbCacheConfig, TmdbRecognizer,
+    ChainEvent, ChainFlavor, MediaInfo, MetaRequest, ModuleFailure, RecognitionChain,
+    RecognitionHooks, RecognizeRequest, ShareHitCounter, TmdbCache, TmdbCacheConfig,
 };
 use serde_json::{Map, Value, json};
 use support::MockProxy;
@@ -114,31 +111,6 @@ impl ShareHitCounter for Recorder {
     }
 }
 
-/// 场景设置 → 部署配置（基线 + 覆盖；配置目录放在临时目录）。
-fn load_settings(
-    config_dir: &Path,
-    values: &Map<String, Value>,
-    fake_key: &str,
-    proxy: &str,
-) -> mp_config::Settings {
-    let mut vars = vec![
-        ("CONFIG_DIR".to_owned(), config_dir.display().to_string()),
-        ("TMDB_API_KEY".to_owned(), fake_key.to_owned()),
-        ("PROXY_HOST".to_owned(), proxy.to_owned()),
-    ];
-    for (key, value) in values {
-        let text = match value {
-            Value::String(text) if text.is_empty() => continue,
-            Value::String(text) => text.clone(),
-            Value::Bool(flag) => if *flag { "true" } else { "false" }.to_owned(),
-            other => other.to_string(),
-        };
-        vars.push((key.clone(), text));
-    }
-    mp_config::Settings::load_with(mp_config::Environment::new(vars), Vec::new())
-        .expect("配置可以加载")
-}
-
 struct Harness {
     proxy: MockProxy,
     meta: Value,
@@ -179,65 +151,16 @@ impl Harness {
             global_custom_words: strings(scenario.get("custom_words")).unwrap_or_default(),
             ..ParseOptionsInput::default()
         });
-        let projection = ProjectionContext::new(&settings, Arc::clone(&parse_options));
-
-        let tmdb_config = TmdbConfig {
-            proxy: Some(self.proxy.url()),
-            user_agent: constants["normal_user_agent"].as_str().unwrap().to_owned(),
-            retry_backoff: Duration::from_millis(20),
-            ..TmdbConfig::from_settings(&settings, None)
-        };
-        let response_cache = Arc::new(ResponseCache::from_settings(&settings));
-        let api = TmdbApi::new(
-            TmdbClient::new(tmdb_config, response_cache),
-            Arc::new(ZhconvConverter),
-        );
-        let cache = Arc::new(TmdbCache::new(TmdbCacheConfig {
-            path: None,
-            ..TmdbCacheConfig::from_settings(&settings)
-        }));
-        let tmdb = TmdbRecognizer::new(
-            api,
-            Arc::clone(&cache),
-            settings.recognize_source.clone(),
-            projection.clone(),
-        );
-
-        let ua_counter = Arc::new(AtomicUsize::new(0));
-        let call_ts = meta["call_ts"].as_str().unwrap().to_owned();
-        let douban_config = DoubanConfig {
-            api_key: fake_key.to_owned(),
-            api_key2: meta["fake_api_key2"].as_str().unwrap().to_owned(),
-            proxy: Some(self.proxy.url()),
-            call_ts: Arc::new(move || call_ts.clone()),
-            load_ts: meta["load_ts"].as_str().unwrap().to_owned(),
-            pick_user_agent: Arc::new(move |len| ua_counter.fetch_add(1, Ordering::SeqCst) % len),
-            ..DoubanConfig::default()
-        };
-        let sleeps = Arc::new(Mutex::new(Vec::new()));
-        let sleep_log = Arc::clone(&sleeps);
-        let douban_module = DoubanModule::new(DoubanApi::new(
-            douban_config,
-            Arc::new(DoubanCache::new(256, Duration::from_hours(24))),
-        ))
-        .with_converter(Arc::new(ZhconvConverter))
-        .with_parse_options(Arc::clone(&parse_options))
-        .with_sleeper(Arc::new(move |secs| {
-            sleep_log.lock().unwrap().push(secs);
-            Box::pin(async {})
-        }));
-        douban_module.set_sources(SourceSettings::from_settings(&settings));
-        let douban = DoubanRecognizer::new(douban_module, projection);
-
-        let share = Arc::new(ShareClient::new(ShareConfig {
-            user_agent: constants["user_agent"].as_str().unwrap().to_owned(),
-            user_uid: Some(meta["fake_user_uid"].as_str().unwrap().to_owned()),
-            ..ShareConfig::from_settings(&settings, "v2.0.0")
-        }));
-        assert_eq!(
-            share.config().proxy.as_deref(),
-            Some(self.proxy.url().as_str())
-        );
+        let parts = ChainEnv {
+            proxy: &self.proxy,
+            fake_key,
+            fake_key2: meta["fake_api_key2"].as_str().unwrap(),
+            load_ts: meta["load_ts"].as_str().unwrap(),
+            call_ts: meta["call_ts"].as_str().unwrap(),
+            user_agent: constants["user_agent"].as_str().unwrap(),
+            user_uid: meta["fake_user_uid"].as_str().unwrap(),
+        }
+        .build(&settings, &parse_options);
 
         let recorder = Arc::new(Recorder {
             script: scenario
@@ -247,21 +170,15 @@ impl Harness {
                 .unwrap_or_default(),
             ..Recorder::default()
         });
-        let chain = RecognitionChain::new(
-            Some(tmdb),
-            Some(douban),
-            share,
-            ChainSettings::from_settings(&settings),
-            Arc::clone(&parse_options),
-        )
-        .with_hooks(recorder.clone())
-        .with_counter(recorder.clone());
         Scenario {
-            chain,
+            chain: parts
+                .chain
+                .with_hooks(recorder.clone())
+                .with_counter(recorder.clone()),
             recorder,
-            sleeps,
+            sleeps: parts.sleeps,
             parse_options,
-            cache,
+            cache: parts.cache,
         }
     }
 }

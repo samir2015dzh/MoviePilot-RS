@@ -400,7 +400,9 @@ impl RecognitionChain {
             match tmdb.recognize_media(meta.as_deref_mut(), args).await {
                 Ok(Some(media)) => return Some(media),
                 Ok(None) => {}
-                Err(error) => self.module_failure("TheMovieDbModule", error),
+                Err(error) => {
+                    self.module_failure("TheMovieDbModule", "async_recognize_media", error);
+                }
             }
         }
         if let Some(douban) = &self.douban {
@@ -410,16 +412,22 @@ impl RecognitionChain {
             {
                 Ok(Some(media)) => return Some(media),
                 Ok(None) => {}
-                Err(error) => self.module_failure("DoubanModule", error),
+                Err(error) => self.module_failure("DoubanModule", "async_recognize_media", error),
             }
         }
         None
     }
 
-    fn module_failure(&self, module: &'static str, error: ModuleError) {
+    /// 模块异常的隔离：交给钩子记录，调用方按没有结果继续。
+    pub(crate) fn module_failure(
+        &self,
+        module: &'static str,
+        method: &'static str,
+        error: ModuleError,
+    ) {
         self.hooks.module_error(&ModuleFailure {
             module,
-            method: "async_recognize_media",
+            method,
             error,
         });
     }

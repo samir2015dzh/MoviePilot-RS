@@ -735,7 +735,12 @@ pub fn router(state: AppState) -> Router {
     // axum 要求形状相同的路径用同一组参数名（如 `/subscribe/history/{mtype}` 与 `…/{history_id}`），
     // 统一按首个登记的写法挂载；处理函数按位置取路径参数，不受名称影响。
     let mut mounted: Vec<String> = Vec::new();
-    for registry::Route { spec, handler } in routes::all() {
+    for registry::Route {
+        spec,
+        handler,
+        also_at,
+    } in routes::all()
+    {
         let declared = spec.full_path(&prefix);
         let path = mounted
             .iter()
@@ -749,7 +754,11 @@ pub fn router(state: AppState) -> Router {
             (state.clone(), Arc::new(spec)),
             registry::guard_layer,
         );
-        app = app.route(&path, handler.route_layer(layer));
+        let handler = handler.route_layer(layer);
+        for path in also_at {
+            app = app.route(&format!("{prefix}{path}"), handler.clone());
+        }
+        app = app.route(&path, handler);
     }
     app.fallback(registry::fallback)
         .method_not_allowed_fallback(registry::method_not_allowed)

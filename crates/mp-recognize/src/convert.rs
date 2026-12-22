@@ -14,6 +14,7 @@ use regex::Regex;
 use serde_json::Value;
 
 use crate::chain::RecognitionChain;
+use crate::error::ModuleError;
 use crate::identity::{DOUBAN, resolve_explicit, type_from_agent};
 use crate::mapping::{MappingKind, MediaMapping, MediaMappingPort, MediaMappingQuery, lax_int};
 
@@ -177,6 +178,18 @@ impl IdentityConverter {
         Some(result)
     }
 
+    /// 模块的一次详情查询；异常按没有结果处理，空对象也是没有结果。
+    fn isolated(
+        &self,
+        module: &'static str,
+        method: &'static str,
+        result: Result<Option<Record>, impl Into<ModuleError>>,
+    ) -> Option<Record> {
+        self.chain
+            .isolated(module, method, result)
+            .filter(|record| !record.is_empty())
+    }
+
     async fn tmdb_info(&self, tmdb_id: i64, media_type: MediaType) -> Option<Record> {
         let info = self
             .chain
@@ -184,7 +197,7 @@ impl IdentityConverter {
             .api()
             .get_info(Some(media_type), tmdb_id, false)
             .await;
-        logged("TheMovieDbModule", "async_tmdb_info", info)
+        self.isolated("TheMovieDbModule", "async_tmdb_info", info)
     }
 
     async fn imdb_to_tmdb(&self, plan: &Plan) -> Option<Record> {
@@ -205,7 +218,7 @@ impl IdentityConverter {
             .module()
             .douban_info(&plan.media_id, plan.media_type, true)
             .await;
-        let info = logged("DoubanModule", "async_douban_info", info)?;
+        let info = self.isolated("DoubanModule", "async_douban_info", info)?;
         let title = optional_text(info.get("title"))?;
         let options = self.chain.parse_options();
         let meta = parse_metainfo(&title, None, None, options);
@@ -269,7 +282,7 @@ impl IdentityConverter {
             ..MatchRequest::new(name, media_type)
         };
         let info = api.match_media(&request).await;
-        let info = logged("TheMovieDbModule", "async_match_tmdbinfo", info)?;
+        let info = self.isolated("TheMovieDbModule", "async_match_tmdbinfo", info)?;
         if !truthy(info.get("genres"))
             && let Some(media_type) = info
                 .get("media_type")
@@ -280,20 +293,5 @@ impl IdentityConverter {
             return self.tmdb_info(tmdb_id, media_type).await;
         }
         Some(info)
-    }
-}
-
-/// 模块异常记日志后视为没有结果（Python `async_run_module` 的隔离）；空对象也是没有结果。
-fn logged<E: std::fmt::Display>(
-    module: &str,
-    method: &str,
-    result: Result<Option<Record>, E>,
-) -> Option<Record> {
-    match result {
-        Ok(record) => record.filter(|record| !record.is_empty()),
-        Err(error) => {
-            tracing::error!("运行模块 {module}.{method} 出错：{error}");
-            None
-        }
     }
 }

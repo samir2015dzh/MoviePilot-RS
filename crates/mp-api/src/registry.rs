@@ -116,6 +116,9 @@ pub struct Route {
     pub spec: RouteSpec,
     /// 处理函数。
     pub handler: MethodRouter<AppState>,
+    /// 通配路径还要挂载到的固定路径：那里只登记了其他方法。Starlette 遇到方法不符会继续匹配后面的路由，
+    /// axum 选中固定路径后不再看通配路径。
+    pub also_at: &'static [&'static str],
 }
 
 /// 构造路由声明的简写。
@@ -139,6 +142,7 @@ pub fn route(
             closed_query: false,
         },
         handler,
+        also_at: &[],
     }
 }
 
@@ -154,6 +158,13 @@ impl Route {
     #[must_use]
     pub fn path_int(mut self, name: &'static str) -> Self {
         self.spec.path_int = Some(name);
+        self
+    }
+
+    /// 通配路径同时接住只登记了其他方法的固定路径，见 [`Route::also_at`]。
+    #[must_use]
+    pub fn also_at(mut self, paths: &'static [&'static str]) -> Self {
+        self.also_at = paths;
         self
     }
 

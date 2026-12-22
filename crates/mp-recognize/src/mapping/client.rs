@@ -175,6 +175,8 @@ async fn send(
             Method::GET,
             RequestOptions {
                 params: query_params(query),
+                // Python 构造客户端时关闭了重定向，但 `get_res` 的缺省参数又打开了它。
+                follow_redirects: Some(true),
                 ..RequestOptions::default()
             },
         ),

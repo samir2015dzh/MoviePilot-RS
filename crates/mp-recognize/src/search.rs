@@ -148,18 +148,6 @@ pub struct PersonGroup {
     pub persons: Vec<Record>,
 }
 
-fn log_module_error(module: &str, method: &str, error: &ModuleError) {
-    tracing::error!("运行模块 {module}.{method} 出错：{error}");
-}
-
-/// 合并一个模块的结果；出错时只记日志。
-fn merge<T>(out: &mut Vec<T>, module: &str, method: &str, result: Result<Vec<T>, ModuleError>) {
-    match result {
-        Ok(items) => out.extend(items),
-        Err(error) => log_module_error(module, method, &error),
-    }
-}
-
 /// 发布或首播日期，两者都没有时排在最后。
 fn release_date(item: &Record) -> String {
     ["release_date", "first_air_date"]
@@ -170,6 +158,19 @@ fn release_date(item: &Record) -> String {
 }
 
 impl RecognitionChain {
+    /// 一个模块的结果；出错时记录并视为没有结果。
+    pub(crate) fn isolated<T: Default>(
+        &self,
+        module: &'static str,
+        method: &'static str,
+        result: Result<T, impl Into<ModuleError>>,
+    ) -> T {
+        result.unwrap_or_else(|error| {
+            self.module_failure(module, method, error.into());
+            T::default()
+        })
+    }
+
     /// 按标题搜索影视（`async_search`）。
     ///
     /// # Errors
@@ -184,20 +185,18 @@ impl RecognitionChain {
         tracing::info!("开始搜索媒体信息：{}", meta.name());
         let mut medias = Vec::new();
         if sources.enabled(TMDB) {
-            merge(
-                &mut medias,
+            medias.extend(self.isolated(
                 "TheMovieDbModule",
                 "async_search_medias",
                 self.search_tmdb_medias(&meta).await,
-            );
+            ));
         }
         if sources.enabled(DOUBAN) {
-            merge(
-                &mut medias,
+            medias.extend(self.isolated(
                 "DoubanModule",
                 "async_search_medias",
                 self.search_douban_medias(&meta).await,
-            );
+            ));
         }
         if medias.is_empty() {
             tracing::warn!("{} 没有找到对应的媒体信息！", meta.name());
@@ -269,25 +268,17 @@ impl RecognitionChain {
             && let Some(tmdb) = self.tmdb()
         {
             let found = tmdb.api().search_persons(name).await;
-            let mut persons = Vec::new();
-            let found = found.map_err(ModuleError::from).map(|items| {
-                items
-                    .into_iter()
-                    .filter_map(|item| match item {
-                        Value::Object(mut person) => {
-                            person.insert("source".to_owned(), Value::from(TMDB));
-                            Some(person)
-                        }
-                        _ => None,
-                    })
-                    .collect()
-            });
-            merge(
-                &mut persons,
-                "TheMovieDbModule",
-                "async_search_persons",
-                found,
-            );
+            let persons = self
+                .isolated("TheMovieDbModule", "async_search_persons", found)
+                .into_iter()
+                .filter_map(|item| match item {
+                    Value::Object(mut person) => {
+                        person.insert("source".to_owned(), Value::from(TMDB));
+                        Some(person)
+                    }
+                    _ => None,
+                })
+                .collect();
             groups.push(PersonGroup {
                 module: "TheMovieDbModule",
                 persons,
@@ -300,15 +291,9 @@ impl RecognitionChain {
                 .module()
                 .search_persons(name, Some(&[MediaSource::Douban]))
                 .await;
-            let mut persons = Vec::new();
-            merge(
-                &mut persons,
-                "DoubanModule",
-                "async_search_persons",
-                found
-                    .map(Option::unwrap_or_default)
-                    .map_err(ModuleError::from),
-            );
+            let persons = self
+                .isolated("DoubanModule", "async_search_persons", found)
+                .unwrap_or_default();
             groups.push(PersonGroup {
                 module: "DoubanModule",
                 persons,
@@ -329,20 +314,11 @@ impl RecognitionChain {
         else {
             return Vec::new();
         };
-        match tmdb.api().search_collections(name).await {
-            Ok(items) => items
-                .iter()
-                .map(|info| MediaInfo::from_tmdb(info, tmdb.projection()))
-                .collect(),
-            Err(error) => {
-                log_module_error(
-                    "TheMovieDbModule",
-                    "async_search_collections",
-                    &ModuleError::from(error),
-                );
-                Vec::new()
-            }
-        }
+        let found = tmdb.api().search_collections(name).await;
+        self.isolated("TheMovieDbModule", "async_search_collections", found)
+            .iter()
+            .map(|info| MediaInfo::from_tmdb(info, tmdb.projection()))
+            .collect()
     }
 
     /// TMDB 剧集的季列表（`async_tmdb_seasons`）；没有季号的条目跳过，查不到时为空。
@@ -350,21 +326,13 @@ impl RecognitionChain {
         let Some(tmdb) = self.tmdb() else {
             return Vec::new();
         };
-        let info = match tmdb
+        let info = tmdb
             .api()
             .get_info(Some(MediaType::Tv), tmdb_id, false)
-            .await
-        {
-            Ok(info) => info.unwrap_or_default(),
-            Err(error) => {
-                log_module_error(
-                    "TheMovieDbModule",
-                    "async_tmdb_seasons",
-                    &ModuleError::from(error),
-                );
-                return Vec::new();
-            }
-        };
+            .await;
+        let info = self
+            .isolated("TheMovieDbModule", "async_tmdb_seasons", info)
+            .unwrap_or_default();
         let seasons = info.get("seasons").and_then(Value::as_array);
         seasons
             .into_iter()

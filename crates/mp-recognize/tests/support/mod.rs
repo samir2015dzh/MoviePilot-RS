@@ -392,6 +392,35 @@ fn percent_decode(text: &str) -> String {
     String::from_utf8_lossy(&out).into_owned()
 }
 
+/// 只留下与传输无关的字段，用于请求头已由其他契约覆盖的比较。
+pub fn briefs(log: &[Value]) -> Vec<Value> {
+    log.iter()
+        .map(|entry| {
+            if entry.get("dropped").is_some() {
+                return entry.clone();
+            }
+            let fields = ["connect", "method", "path", "query", "route", "response"];
+            Value::Object(
+                fields
+                    .iter()
+                    .map(|key| {
+                        let value = entry.get(*key).cloned().unwrap_or(Value::Null);
+                        ((*key).to_owned(), value)
+                    })
+                    .collect(),
+            )
+        })
+        .collect()
+}
+
+/// 并发请求的先后不确定，按内容排序后比较。
+pub fn sort_briefs(requests: &mut [Value]) {
+    requests.sort_by_cached_key(|entry| {
+        ["connect", "method", "path", "query", "response"]
+            .map(|key| entry.get(key).map(Value::to_string).unwrap_or_default())
+    });
+}
+
 async fn read_head<S: AsyncRead + Unpin>(
     stream: &mut S,
 ) -> std::io::Result<Option<(String, Vec<u8>)>> {

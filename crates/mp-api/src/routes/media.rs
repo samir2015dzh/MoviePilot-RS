@@ -145,13 +145,16 @@ pub fn detail_routes() -> Vec<Route> {
         Param::enumeration("media_source", MEDIA_SOURCES, media_source).required(),
         Param::required_str("type_name"),
     ];
-    vec![route(
-        Method::GET,
-        "/media/{media_id}",
-        Guard::Token,
-        DETAIL,
-        get(detail),
-    )]
+    vec![
+        route(
+            Method::GET,
+            "/media/{media_id}",
+            Guard::Token,
+            DETAIL,
+            get(detail),
+        )
+        .also_at(&["/media/status"]),
+    ]
 }
 
 fn collection(ctx: &Ctx, items: Vec<Value>) -> Response {
@@ -298,9 +301,11 @@ async fn search_persons(
 /// `GET /media/{media_id}`：识别不到时返回空的媒体信息。
 async fn detail(
     State(state): State<AppState>,
-    Path(media_id): Path<String>,
+    media_id: Option<Path<String>>,
     ctx: Ctx,
 ) -> Result<Response, ApiError> {
+    // 挂在固定路径 `/media/status` 上时没有路径参数。
+    let media_id = media_id.map_or_else(|| "status".to_owned(), |Path(media_id)| media_id);
     let type_name = ctx.query.str("type_name").unwrap_or_default();
     let kind = identity::type_from_agent(type_name)
         .or_else(|| MediaType::from_zh(type_name))

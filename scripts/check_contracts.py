@@ -1059,6 +1059,50 @@ def _check_subscribe() -> list[str]:
     return errors
 
 
+def _check_media_api() -> list[str]:
+    """media_api/（工单 #77）：五份文件齐全，计数与 meta 一致，场景名唯一，记录完整，外部请求都有对应的应答。"""
+    base = ROOT / "media_api"
+    if not base.is_dir():
+        return []
+    errors: list[str] = []
+    documents = {}
+    for name in ("query", "status", "mapping", "convert", "client"):
+        path = base / f"{name}.json"
+        if not path.is_file():
+            return [f"contracts/media_api 缺少 {name}.json"]
+        documents[name] = json.loads(path.read_text(encoding="utf-8"))
+    entries = {name: documents[name].get("exchanges") or [] for name in ("status", "mapping")}
+    for name, key in (("query", "exchanges"), ("convert", "calls"), ("client", "steps")):
+        meta = documents[name].get("meta") or {}
+        scenarios = documents[name].get("scenarios") or []
+        entries[name] = [entry for scenario in scenarios for entry in scenario.get(key) or []]
+        if not scenarios or meta.get("scenarios") != len(scenarios) or meta.get(key) != len(entries[name]):
+            errors.append(f"media_api/{name}.json 的 meta 计数与场景不符")
+        names = [scenario.get("name") for scenario in scenarios]
+        if len(set(names)) != len(names):
+            errors.append(f"media_api/{name}.json 有重复场景名")
+    required = {
+        "query": {"request", "requests", "response", "module_errors"},
+        "status": {"request", "response", "port"},
+        "mapping": {"request", "response", "port", "matches"},
+        "convert": {"op", "result", "requests", "port", "module_errors"},
+        "client": {"op"},
+    }
+    for name, fields in required.items():
+        if any(not fields <= entry.keys() for entry in entries[name]):
+            errors.append(f"media_api/{name}.json 有不完整的记录")
+    for name in ("status", "mapping"):
+        if not entries[name] or (documents[name].get("meta") or {}).get("exchanges") != len(entries[name]):
+            errors.append(f"media_api/{name}.json 的 meta.exchanges 与实际条目数不符")
+    for name in ("query", "convert"):
+        if any(request.get("route") is None and not request.get("dropped") for entry in entries[name] for request in entry.get("requests") or []):
+            errors.append(f"media_api/{name}.json 有没有应答的外部请求")
+        environment = documents[name].get("environment") or {}
+        if not re.fullmatch(r"(\d)\1{31}", environment.get("fake_key") or ""):
+            errors.append(f"media_api/{name}.json 的 environment.fake_key 不是固定假值")
+    return errors
+
+
 def _check_media() -> list[str]:
     """tmdb/、fanart/：场景数与 meta.count 一致，每个调用都有结果，引用的素材都已收录，录制里只有假密钥。"""
     errors: list[str] = []
@@ -1511,6 +1555,7 @@ def main() -> int:
     errors.extend(_check_download_transfer())
     errors.extend(_check_mediaserver())
     errors.extend(_check_subscribe())
+    errors.extend(_check_media_api())
     errors.extend(_check_coverage())
 
     revision_file = ROOT / "schema" / "baseline.revision"
