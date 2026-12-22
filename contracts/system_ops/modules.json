@@ -1,0 +1,2052 @@
+{
+ "meta": {
+  "generator": "scripts/export_system_ops_contract.py",
+  "git": {
+   "dirty": false,
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e"
+  },
+  "hostname": "contract-host",
+  "normalization": {
+   "{error}": "实例初始化失败的原因",
+   "{root}": "临时目录"
+  },
+  "packages": {
+   "fastapi": "0.141.1",
+   "pydantic": "2.13.4",
+   "sqlalchemy": "2.0.52"
+  },
+  "python": "3.14.11",
+  "scenarios": 86
+ },
+ "scenarios": [
+  {
+   "module": "DoubanModule",
+   "name": "DoubanModule 响应 200",
+   "requests": [
+    {
+     "proxies": null,
+     "ua": null,
+     "url": "https://movie.douban.com/"
+    }
+   ],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "",
+     "success": true
+    },
+    "status": 200
+   },
+   "status": 200
+  },
+  {
+   "module": "DoubanModule",
+   "name": "DoubanModule 响应 204",
+   "requests": [
+    {
+     "proxies": null,
+     "ua": null,
+     "url": "https://movie.douban.com/"
+    }
+   ],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "",
+     "success": true
+    },
+    "status": 200
+   },
+   "status": 204
+  },
+  {
+   "module": "DoubanModule",
+   "name": "DoubanModule 响应 302",
+   "requests": [
+    {
+     "proxies": null,
+     "ua": null,
+     "url": "https://movie.douban.com/"
+    }
+   ],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "",
+     "success": true
+    },
+    "status": 200
+   },
+   "status": 302
+  },
+  {
+   "module": "DoubanModule",
+   "name": "DoubanModule 响应 401",
+   "requests": [
+    {
+     "proxies": null,
+     "ua": null,
+     "url": "https://movie.douban.com/"
+    }
+   ],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "",
+     "success": true
+    },
+    "status": 200
+   },
+   "status": 401
+  },
+  {
+   "module": "DoubanModule",
+   "name": "DoubanModule 响应 404",
+   "requests": [
+    {
+     "proxies": null,
+     "ua": null,
+     "url": "https://movie.douban.com/"
+    }
+   ],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "",
+     "success": true
+    },
+    "status": 200
+   },
+   "status": 404
+  },
+  {
+   "module": "DoubanModule",
+   "name": "DoubanModule 响应 500",
+   "requests": [
+    {
+     "proxies": null,
+     "ua": null,
+     "url": "https://movie.douban.com/"
+    }
+   ],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "",
+     "success": true
+    },
+    "status": 200
+   },
+   "status": 500
+  },
+  {
+   "module": "DoubanModule",
+   "name": "DoubanModule 响应 None",
+   "requests": [
+    {
+     "proxies": null,
+     "ua": null,
+     "url": "https://movie.douban.com/"
+    }
+   ],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "豆瓣网络连接失败",
+     "success": false
+    },
+    "status": 200
+   },
+   "status": null
+  },
+  {
+   "module": "FanartModule",
+   "name": "FanartModule 响应 200",
+   "requests": [
+    {
+     "proxies": null,
+     "ua": null,
+     "url": "https://webservice.fanart.tv"
+    }
+   ],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "",
+     "success": true
+    },
+    "status": 200
+   },
+   "status": 200
+  },
+  {
+   "module": "FanartModule",
+   "name": "FanartModule 响应 204",
+   "requests": [
+    {
+     "proxies": null,
+     "ua": null,
+     "url": "https://webservice.fanart.tv"
+    }
+   ],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "无法连接fanart，错误码：204",
+     "success": false
+    },
+    "status": 200
+   },
+   "status": 204
+  },
+  {
+   "module": "FanartModule",
+   "name": "FanartModule 响应 302",
+   "requests": [
+    {
+     "proxies": null,
+     "ua": null,
+     "url": "https://webservice.fanart.tv"
+    }
+   ],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "无法连接fanart，错误码：302",
+     "success": false
+    },
+    "status": 200
+   },
+   "status": 302
+  },
+  {
+   "module": "FanartModule",
+   "name": "FanartModule 响应 401",
+   "requests": [
+    {
+     "proxies": null,
+     "ua": null,
+     "url": "https://webservice.fanart.tv"
+    }
+   ],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "fanart网络连接失败",
+     "success": false
+    },
+    "status": 200
+   },
+   "status": 401
+  },
+  {
+   "module": "FanartModule",
+   "name": "FanartModule 响应 404",
+   "requests": [
+    {
+     "proxies": null,
+     "ua": null,
+     "url": "https://webservice.fanart.tv"
+    }
+   ],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "fanart网络连接失败",
+     "success": false
+    },
+    "status": 200
+   },
+   "status": 404
+  },
+  {
+   "module": "FanartModule",
+   "name": "FanartModule 响应 500",
+   "requests": [
+    {
+     "proxies": null,
+     "ua": null,
+     "url": "https://webservice.fanart.tv"
+    }
+   ],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "fanart网络连接失败",
+     "success": false
+    },
+    "status": 200
+   },
+   "status": 500
+  },
+  {
+   "module": "FanartModule",
+   "name": "FanartModule 响应 None",
+   "requests": [
+    {
+     "proxies": null,
+     "ua": null,
+     "url": "https://webservice.fanart.tv"
+    }
+   ],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "fanart网络连接失败",
+     "success": false
+    },
+    "status": 200
+   },
+   "status": null
+  },
+  {
+   "module": "TheMovieDbModule",
+   "name": "TheMovieDbModule 响应 200",
+   "requests": [
+    {
+     "proxies": null,
+     "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36",
+     "url": "https://api.tmdb.example/3/movie/550?api_key=synthetic-key"
+    }
+   ],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "",
+     "success": true
+    },
+    "status": 200
+   },
+   "status": 200
+  },
+  {
+   "module": "TheMovieDbModule",
+   "name": "TheMovieDbModule 响应 204",
+   "requests": [
+    {
+     "proxies": null,
+     "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36",
+     "url": "https://api.tmdb.example/3/movie/550?api_key=synthetic-key"
+    }
+   ],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "无法连接 api.tmdb.example，错误码：204",
+     "success": false
+    },
+    "status": 200
+   },
+   "status": 204
+  },
+  {
+   "module": "TheMovieDbModule",
+   "name": "TheMovieDbModule 响应 302",
+   "requests": [
+    {
+     "proxies": null,
+     "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36",
+     "url": "https://api.tmdb.example/3/movie/550?api_key=synthetic-key"
+    }
+   ],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "无法连接 api.tmdb.example，错误码：302",
+     "success": false
+    },
+    "status": 200
+   },
+   "status": 302
+  },
+  {
+   "module": "TheMovieDbModule",
+   "name": "TheMovieDbModule 响应 401",
+   "requests": [
+    {
+     "proxies": null,
+     "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36",
+     "url": "https://api.tmdb.example/3/movie/550?api_key=synthetic-key"
+    }
+   ],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "api.tmdb.example 网络连接失败",
+     "success": false
+    },
+    "status": 200
+   },
+   "status": 401
+  },
+  {
+   "module": "TheMovieDbModule",
+   "name": "TheMovieDbModule 响应 404",
+   "requests": [
+    {
+     "proxies": null,
+     "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36",
+     "url": "https://api.tmdb.example/3/movie/550?api_key=synthetic-key"
+    }
+   ],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "api.tmdb.example 网络连接失败",
+     "success": false
+    },
+    "status": 200
+   },
+   "status": 404
+  },
+  {
+   "module": "TheMovieDbModule",
+   "name": "TheMovieDbModule 响应 500",
+   "requests": [
+    {
+     "proxies": null,
+     "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36",
+     "url": "https://api.tmdb.example/3/movie/550?api_key=synthetic-key"
+    }
+   ],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "api.tmdb.example 网络连接失败",
+     "success": false
+    },
+    "status": 200
+   },
+   "status": 500
+  },
+  {
+   "module": "TheMovieDbModule",
+   "name": "TheMovieDbModule 响应 None",
+   "requests": [
+    {
+     "proxies": null,
+     "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36",
+     "url": "https://api.tmdb.example/3/movie/550?api_key=synthetic-key"
+    }
+   ],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "api.tmdb.example 网络连接失败",
+     "success": false
+    },
+    "status": 200
+   },
+   "status": null
+  },
+  {
+   "directories": [],
+   "module": "FileManagerModule",
+   "name": "未设置目录",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "未设置任何目录",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "directories": [
+    {
+     "download_path": "{root}/download",
+     "library_path": "{root}/library",
+     "library_storage": "local",
+     "name": "目录",
+     "storage": "local",
+     "transfer_type": "link"
+    }
+   ],
+   "module": "FileManagerModule",
+   "name": "目录可用",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "",
+     "success": true
+    },
+    "status": 200
+   }
+  },
+  {
+   "directories": [
+    {
+     "download_path": "",
+     "library_path": "{root}/library",
+     "library_storage": "local",
+     "name": "目录",
+     "storage": "local",
+     "transfer_type": "link"
+    }
+   ],
+   "module": "FileManagerModule",
+   "name": "目录：下载目录未设置",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "目录 的下载目录未设置",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "directories": [
+    {
+     "download_path": null,
+     "library_path": "{root}/library",
+     "library_storage": "local",
+     "name": "目录",
+     "storage": "local",
+     "transfer_type": "link"
+    }
+   ],
+   "module": "FileManagerModule",
+   "name": "目录：下载目录为空值",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "目录 的下载目录未设置",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "directories": [
+    {
+     "download_path": null,
+     "library_path": "{root}/library",
+     "library_storage": "local",
+     "name": null,
+     "storage": "local",
+     "transfer_type": "link"
+    }
+   ],
+   "module": "FileManagerModule",
+   "name": "目录：名称为空值",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "None 的下载目录未设置",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "directories": [
+    {
+     "download_path": "{root}/missing",
+     "library_path": "{root}/library",
+     "library_storage": "local",
+     "name": "目录",
+     "storage": "local",
+     "transfer_type": "link"
+    }
+   ],
+   "module": "FileManagerModule",
+   "name": "目录：下载目录不存在",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "目录 的下载目录 {root}/missing 不存在",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "directories": [
+    {
+     "download_path": "{root}/download",
+     "library_path": null,
+     "library_storage": "local",
+     "name": "目录",
+     "storage": "local",
+     "transfer_type": ""
+    }
+   ],
+   "module": "FileManagerModule",
+   "name": "目录：不整理时不看媒体库",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "",
+     "success": true
+    },
+    "status": 200
+   }
+  },
+  {
+   "directories": [
+    {
+     "download_path": "{root}/download",
+     "library_path": "",
+     "library_storage": "local",
+     "name": "目录",
+     "storage": "local",
+     "transfer_type": "link"
+    }
+   ],
+   "module": "FileManagerModule",
+   "name": "目录：媒体库目录未设置",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "目录 的媒体库目录未设置",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "directories": [
+    {
+     "download_path": "{root}/download",
+     "library_path": "{root}/missing",
+     "library_storage": "local",
+     "name": "目录",
+     "storage": "local",
+     "transfer_type": "link"
+    }
+   ],
+   "module": "FileManagerModule",
+   "name": "目录：媒体库目录不存在",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "目录 的媒体库目录 {root}/missing 不存在",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "directories": [
+    {
+     "download_path": "{root}/download",
+     "library_path": "/proc",
+     "library_storage": "local",
+     "name": "目录",
+     "storage": "local",
+     "transfer_type": "link"
+    }
+   ],
+   "module": "FileManagerModule",
+   "name": "目录：硬链接跨盘",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "目录 的下载目录 {root}/download 与媒体库目录 /proc 不在同一磁盘，无法硬链接",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "directories": [
+    {
+     "download_path": "{root}/download",
+     "library_path": "/proc",
+     "library_storage": "local",
+     "name": "目录",
+     "storage": "local",
+     "transfer_type": "reflink"
+    }
+   ],
+   "module": "FileManagerModule",
+   "name": "目录：引用链接跨盘",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "目录 的下载目录 {root}/download 与媒体库目录 /proc 不在同一磁盘，无法引用链接",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "directories": [
+    {
+     "download_path": "{root}/download",
+     "library_path": "/proc",
+     "library_storage": "local",
+     "name": "目录",
+     "storage": "local",
+     "transfer_type": "copy"
+    }
+   ],
+   "module": "FileManagerModule",
+   "name": "目录：复制可以跨盘",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "",
+     "success": true
+    },
+    "status": 200
+   }
+  },
+  {
+   "directories": [
+    {
+     "download_path": "{root}/download",
+     "library_path": "{root}/library",
+     "library_storage": "local",
+     "name": "目录",
+     "storage": "local",
+     "transfer_type": "move"
+    }
+   ],
+   "module": "FileManagerModule",
+   "name": "目录：移动",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "",
+     "success": true
+    },
+    "status": 200
+   }
+  },
+  {
+   "directories": [
+    {
+     "download_path": "{root}/download",
+     "library_path": "{root}/library",
+     "library_storage": "local",
+     "name": "目录",
+     "storage": "local",
+     "transfer_type": "softlink"
+    }
+   ],
+   "module": "FileManagerModule",
+   "name": "目录：软链接",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "",
+     "success": true
+    },
+    "status": 200
+   }
+  },
+  {
+   "directories": [
+    {
+     "download_path": "{root}/download",
+     "library_path": "{root}/library",
+     "library_storage": "local",
+     "name": "目录",
+     "storage": "local",
+     "transfer_type": "rclone_copy"
+    }
+   ],
+   "module": "FileManagerModule",
+   "name": "目录：不支持的整理方式",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "目录 的存储不支持 rclone_copy 整理方式",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "directories": [
+    {
+     "download_path": "{root}/download",
+     "library_path": "{root}/library",
+     "library_storage": "local",
+     "name": "目录",
+     "storage": "alipan",
+     "transfer_type": "copy"
+    }
+   ],
+   "module": "FileManagerModule",
+   "name": "目录：没有实现的存储",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "",
+     "success": true
+    },
+    "status": 200
+   }
+  },
+  {
+   "directories": [
+    {
+     "download_path": "{root}/download",
+     "library_path": "{root}/library",
+     "library_storage": "local",
+     "name": "目录",
+     "storage": null,
+     "transfer_type": "link"
+    }
+   ],
+   "module": "FileManagerModule",
+   "name": "目录：没有设置存储",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "",
+     "success": true
+    },
+    "status": 200
+   }
+  },
+  {
+   "directories": [
+    {
+     "download_path": "{root}/download",
+     "library_path": "{root}/library",
+     "library_storage": "local",
+     "name": "目录",
+     "storage": "st-local",
+     "transfer_type": "link"
+    }
+   ],
+   "module": "FileManagerModule",
+   "name": "目录：存储实例",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "",
+     "success": true
+    },
+    "status": 200
+   }
+  },
+  {
+   "directories": [
+    {
+     "download_path": "{root}/download",
+     "library_path": "{root}/library",
+     "library_storage": "local",
+     "name": "目录",
+     "storage": "st-local",
+     "transfer_type": "bogus"
+    }
+   ],
+   "module": "FileManagerModule",
+   "name": "目录：存储实例不支持的整理方式",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "目录 的存储不支持 bogus 整理方式",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "directories": [
+    {
+     "download_path": "{root}/download",
+     "library_path": "{root}/library",
+     "library_storage": "local",
+     "name": "目录",
+     "storage": "storage_deleted",
+     "transfer_type": "bogus"
+    }
+   ],
+   "module": "FileManagerModule",
+   "name": "目录：已删除的实例",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "",
+     "success": true
+    },
+    "status": 200
+   }
+  },
+  {
+   "directories": [
+    {
+     "download_path": "{root}/download",
+     "library_path": "/x",
+     "library_storage": "alipan",
+     "name": "目录",
+     "storage": "local",
+     "transfer_type": "link"
+    }
+   ],
+   "module": "FileManagerModule",
+   "name": "目录：远端媒体库",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "",
+     "success": true
+    },
+    "status": 200
+   }
+  },
+  {
+   "directories": [
+    {
+     "download_path": "/x",
+     "library_path": "{root}/library",
+     "library_storage": "local",
+     "name": "目录",
+     "storage": "alipan",
+     "transfer_type": "link"
+    }
+   ],
+   "module": "FileManagerModule",
+   "name": "目录：远端下载目录",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "",
+     "success": true
+    },
+    "status": 200
+   }
+  },
+  {
+   "directories": [
+    {
+     "download_path": "{root}/download",
+     "library_path": "{root}/library",
+     "library_storage": "local",
+     "name": "目录",
+     "storage": "local",
+     "transfer_type": "link"
+    },
+    {
+     "download_path": "{root}/missing",
+     "library_path": "{root}/library",
+     "library_storage": "local",
+     "name": "乙",
+     "storage": "local",
+     "transfer_type": "link"
+    },
+    {
+     "download_path": "{root}/download",
+     "library_path": "",
+     "library_storage": "local",
+     "name": "丙",
+     "storage": "local",
+     "transfer_type": "link"
+    }
+   ],
+   "module": "FileManagerModule",
+   "name": "首个问题",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "乙 的下载目录 {root}/missing 不存在",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "instances": [
+    {
+     "name": "甲",
+     "state": "up"
+    },
+    {
+     "name": "乙",
+     "state": "up"
+    }
+   ],
+   "module": "EmbyModule",
+   "name": "EmbyModule：全部可用",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "",
+     "success": true
+    },
+    "status": 200
+   }
+  },
+  {
+   "instances": [
+    {
+     "name": "甲",
+     "state": "up"
+    },
+    {
+     "name": "乙",
+     "state": "down"
+    },
+    {
+     "name": "丙",
+     "state": "down"
+    }
+   ],
+   "module": "EmbyModule",
+   "name": "EmbyModule：其中一个不可用",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "无法连接Emby服务器：乙",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "instances": [
+    {
+     "name": "甲",
+     "state": "down"
+    },
+    {
+     "name": "乙",
+     "state": "broken"
+    }
+   ],
+   "module": "EmbyModule",
+   "name": "EmbyModule：其中一个初始化失败",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "初始化Emby服务器失败：乙（{error}）",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "instances": [
+    {
+     "name": "甲",
+     "state": "up"
+    },
+    {
+     "name": "",
+     "state": "broken"
+    }
+   ],
+   "module": "EmbyModule",
+   "name": "EmbyModule：初始化失败的没有名称",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "初始化Emby服务器失败：未命名（{error}）",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "instances": [
+    {
+     "name": "乙",
+     "state": "broken"
+    }
+   ],
+   "module": "EmbyModule",
+   "name": "EmbyModule：全部初始化失败",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "模块初始化或重载失败：{error}",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "instances": [],
+   "module": "EmbyModule",
+   "name": "EmbyModule：没有实例",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "instances": [
+    {
+     "name": "甲",
+     "state": "up"
+    },
+    {
+     "name": "乙",
+     "state": "up"
+    }
+   ],
+   "module": "QbittorrentModule",
+   "name": "QbittorrentModule：全部可用",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "",
+     "success": true
+    },
+    "status": 200
+   }
+  },
+  {
+   "instances": [
+    {
+     "name": "甲",
+     "state": "up"
+    },
+    {
+     "name": "乙",
+     "state": "down"
+    },
+    {
+     "name": "丙",
+     "state": "down"
+    }
+   ],
+   "module": "QbittorrentModule",
+   "name": "QbittorrentModule：其中一个不可用",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "无法连接Qbittorrent下载器：乙",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "instances": [
+    {
+     "name": "甲",
+     "state": "down"
+    },
+    {
+     "name": "乙",
+     "state": "broken"
+    }
+   ],
+   "module": "QbittorrentModule",
+   "name": "QbittorrentModule：其中一个初始化失败",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "初始化Qbittorrent下载器失败：乙（{error}）",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "instances": [
+    {
+     "name": "甲",
+     "state": "up"
+    },
+    {
+     "name": "",
+     "state": "broken"
+    }
+   ],
+   "module": "QbittorrentModule",
+   "name": "QbittorrentModule：初始化失败的没有名称",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "初始化Qbittorrent下载器失败：未命名（{error}）",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "instances": [
+    {
+     "name": "乙",
+     "state": "broken"
+    }
+   ],
+   "module": "QbittorrentModule",
+   "name": "QbittorrentModule：全部初始化失败",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "模块初始化或重载失败：{error}",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "instances": [],
+   "module": "QbittorrentModule",
+   "name": "QbittorrentModule：没有实例",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "instances": [
+    {
+     "name": "甲",
+     "state": "up"
+    },
+    {
+     "name": "乙",
+     "state": "up"
+    }
+   ],
+   "module": "TelegramModule",
+   "name": "TelegramModule：全部可用",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "",
+     "success": true
+    },
+    "status": 200
+   }
+  },
+  {
+   "instances": [
+    {
+     "name": "甲",
+     "state": "up"
+    },
+    {
+     "name": "乙",
+     "state": "down"
+    },
+    {
+     "name": "丙",
+     "state": "down"
+    }
+   ],
+   "module": "TelegramModule",
+   "name": "TelegramModule：其中一个不可用",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "Telegram 乙 未就绪",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "instances": [
+    {
+     "name": "甲",
+     "state": "down"
+    },
+    {
+     "name": "乙",
+     "state": "broken"
+    }
+   ],
+   "module": "TelegramModule",
+   "name": "TelegramModule：其中一个初始化失败",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "初始化Telegram 乙 失败：{error}",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "instances": [
+    {
+     "name": "甲",
+     "state": "up"
+    },
+    {
+     "name": "",
+     "state": "broken"
+    }
+   ],
+   "module": "TelegramModule",
+   "name": "TelegramModule：初始化失败的没有名称",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "初始化Telegram 未命名 失败：{error}",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "instances": [
+    {
+     "name": "乙",
+     "state": "broken"
+    }
+   ],
+   "module": "TelegramModule",
+   "name": "TelegramModule：全部初始化失败",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "模块初始化或重载失败：{error}",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "instances": [],
+   "module": "TelegramModule",
+   "name": "TelegramModule：没有实例",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "instances": [
+    {
+     "name": "甲",
+     "state": "up"
+    },
+    {
+     "name": "乙",
+     "state": "up"
+    }
+   ],
+   "module": "WechatModule",
+   "name": "WechatModule：全部可用",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "",
+     "success": true
+    },
+    "status": 200
+   }
+  },
+  {
+   "instances": [
+    {
+     "name": "甲",
+     "state": "up"
+    },
+    {
+     "name": "乙",
+     "state": "down"
+    },
+    {
+     "name": "丙",
+     "state": "down"
+    }
+   ],
+   "module": "WechatModule",
+   "name": "WechatModule：其中一个不可用",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "企业微信 乙 未就绪",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "instances": [
+    {
+     "name": "甲",
+     "state": "down"
+    },
+    {
+     "name": "乙",
+     "state": "broken"
+    }
+   ],
+   "module": "WechatModule",
+   "name": "WechatModule：其中一个初始化失败",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "初始化企业微信 乙 失败：{error}",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "instances": [
+    {
+     "name": "甲",
+     "state": "up"
+    },
+    {
+     "name": "",
+     "state": "broken"
+    }
+   ],
+   "module": "WechatModule",
+   "name": "WechatModule：初始化失败的没有名称",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "初始化企业微信 未命名 失败：{error}",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "instances": [
+    {
+     "name": "乙",
+     "state": "broken"
+    }
+   ],
+   "module": "WechatModule",
+   "name": "WechatModule：全部初始化失败",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "模块初始化或重载失败：{error}",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "instances": [],
+   "module": "WechatModule",
+   "name": "WechatModule：没有实例",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "instances": [
+    {
+     "name": "甲",
+     "state": "up"
+    },
+    {
+     "name": "乙",
+     "state": "up"
+    }
+   ],
+   "module": "WechatClawBotModule",
+   "name": "WechatClawBotModule：全部可用",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "",
+     "success": true
+    },
+    "status": 200
+   }
+  },
+  {
+   "instances": [
+    {
+     "name": "甲",
+     "state": "up"
+    },
+    {
+     "name": "乙",
+     "state": "down"
+    },
+    {
+     "name": "丙",
+     "state": "down"
+    }
+   ],
+   "module": "WechatClawBotModule",
+   "name": "WechatClawBotModule：其中一个不可用",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "微信 ClawBot 乙 未就绪：未登录，请先扫码完成绑定",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "instances": [
+    {
+     "name": "甲",
+     "state": "down"
+    },
+    {
+     "name": "乙",
+     "state": "broken"
+    }
+   ],
+   "module": "WechatClawBotModule",
+   "name": "WechatClawBotModule：其中一个初始化失败",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "初始化微信 ClawBot 乙 失败：{error}",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "instances": [
+    {
+     "name": "甲",
+     "state": "up"
+    },
+    {
+     "name": "",
+     "state": "broken"
+    }
+   ],
+   "module": "WechatClawBotModule",
+   "name": "WechatClawBotModule：初始化失败的没有名称",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "初始化微信 ClawBot 未命名 失败：{error}",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "instances": [
+    {
+     "name": "乙",
+     "state": "broken"
+    }
+   ],
+   "module": "WechatClawBotModule",
+   "name": "WechatClawBotModule：全部初始化失败",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "模块初始化或重载失败：{error}",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "instances": [],
+   "module": "WechatClawBotModule",
+   "name": "WechatClawBotModule：没有实例",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "instances": [
+    {
+     "name": "甲",
+     "state": "raising"
+    }
+   ],
+   "module": "WechatModule",
+   "name": "企业微信取令牌重试用尽",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "未知错误",
+     "success": false
+    },
+    "status": 500
+   }
+  },
+  {
+   "module": "FilterModule",
+   "name": "过滤",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "模块无需探测",
+     "success": true
+    },
+    "status": 200
+   }
+  },
+  {
+   "indexers": 1,
+   "module": "IndexerModule",
+   "name": "有站点",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "",
+     "success": true
+    },
+    "status": 200
+   }
+  },
+  {
+   "indexers": 0,
+   "module": "IndexerModule",
+   "name": "没有站点",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "未配置站点或未通过用户认证",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "module": "PostgreSQLModule",
+   "name": "数据库可用",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "",
+     "success": true
+    },
+    "status": 200
+   }
+  },
+  {
+   "disabled": true,
+   "module": "FanartModule",
+   "name": "关闭的模块",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "module": "PlexModule",
+   "name": "不移植或未知：PlexModule",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "module": "JellyfinModule",
+   "name": "不移植或未知：JellyfinModule",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "module": "TransmissionModule",
+   "name": "不移植或未知：TransmissionModule",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "module": "SlackModule",
+   "name": "不移植或未知：SlackModule",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "module": "missing",
+   "name": "不移植或未知：missing",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "",
+     "success": false
+    },
+    "status": 200
+   }
+  },
+  {
+   "module": "filtermodule",
+   "name": "不移植或未知：filtermodule",
+   "requests": [],
+   "response": {
+    "headers": {
+     "content-type": "application/json"
+    },
+    "json": {
+     "data": null,
+     "message": "",
+     "success": false
+    },
+    "status": 200
+   }
+  }
+ ],
+ "settings": {
+  "PROXY": null,
+  "TMDB_API_DOMAIN": "api.tmdb.example",
+  "TMDB_API_KEY": "synthetic-key"
+ }
+}

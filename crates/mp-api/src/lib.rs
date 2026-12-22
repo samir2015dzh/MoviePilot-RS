@@ -77,6 +77,10 @@
 //! | `GET\|POST /subscribe/search`、`GET\|POST /subscribe/search/{subscribe_id}` | 用户 | 手动搜索订阅：写入搜索队列并在后台执行（#82，见 [`routes::subscribe_search`]），经 `mp-subscribe-search` |
 //! | `/subscribe/{subscription_id}/{activity,logs}*` 4 个接口 | 用户 / 资源令牌（日志） | 单个订阅的业务活动与执行日志（#78，见 [`routes::subscribe_activity`]） |
 //! | `GET /system/img/{proxy}`、`/system/cache/image`、`/system/notification-image` | 资源令牌 / 资源令牌 / 签名地址 | 图片代理、图片缓存与通知图片（#91，见 [`routes::image`]），经 [`AppState::images`] 的 `mp-image` |
+//! | `GET /dashboard/processes`、`/dashboard/network[2]` | 超管 / API 令牌（`*2`） | 进程列表与网络流量（#92，见 [`procfs`]） |
+//! | `GET /system/logging`、`/system/logging/download/{name}`、`/system/logs/read` | 超管的资源令牌 / 超管（末尾查询） | 日志的实时流、全文、归档与末尾查询（#92，见 [`routes::operations`]） |
+//! | `GET /system/progress/{process_type}` | 资源令牌 | 处理进度的实时流（#92） |
+//! | `GET /system/restart`、`/system/moduletest/{moduleid}` | 超管 / 令牌 | 请求重启与模块连接测试（#92），可替换依赖见 [`operations`] |
 //! | `GET /message/{history,web}`，`GET`、`DELETE /message/notification` | 令牌 / 超管（清理） | 消息历史与通知中心（#87，见 [`routes::message`]），经 `mp-message` |
 //! | `POST /notification/{config,manage}` | 超管 | 保存通知渠道与渠道管理动作（#87，见 [`routes::message`]） |
 //! | `POST`、`PUT /user/`，`PUT /user/current`，`POST /user/avatar/{user_id}`、`/user/config/{key}`，`DELETE /user/{id,name}/*` | 超管 / 用户（本人资料、头像与个人配置） | 用户管理与自助资料（#86，见 [`routes::user`]），经 `mp-auth` |
@@ -146,6 +150,11 @@
 //! 见 [`routes::image`] 与 [`image`]。地址检查、固定连接地址、大小上限与缓存的差异见 `mp-image`；接口层的差异是括号不
 //! 配对的地址（如 `https://[`）按不允许访问处理，返回 200 与空正文（Python 为 500）。
 //!
+//! # 仪表盘、日志与运行控制（#92）
+//!
+//! 见 [`routes::operations`]、[`procfs`] 与 [`operations`]。重启控制、外部探测、`procfs` 位置与连接名额由
+//! [`AppState::set_operations`] 注入，未注入时不支持重启；时钟与停止标志同订阅日志，取自 [`subscriptions`]。
+//!
 //! # 资源搜索（#74）
 //!
 //! 见 [`routes::search`] 与 [`search`]。站点请求经 [`AppState::site_access`]，识别经已注入的识别链；
@@ -165,10 +174,14 @@ pub mod download_submit;
 pub mod extract;
 pub mod image;
 pub mod json;
+mod live;
 pub mod media;
 pub mod media_schema;
 pub mod mediaserver;
 pub mod messaging;
+mod module_test;
+pub mod operations;
+pub mod procfs;
 pub mod proxy;
 mod pydatetime;
 pub mod query;
@@ -321,6 +334,8 @@ pub struct AppState {
     search: Arc<OnceLock<search::SearchRuntime>>,
     /// 消息服务与各业务的通知端口（#87）
     messenger: Arc<OnceLock<messaging::Messenger>>,
+    /// 仪表盘、日志与运行控制的可替换依赖（#92）
+    operations: Arc<OnceLock<operations::OperationsRuntime>>,
     /// 渠道授权服务；关联码的限次状态保存在里面，整个进程共用一个
     channel_authorization: Arc<OnceLock<Arc<mp_authorization::ChannelAuthorization>>>,
     api_prefix: Arc<str>,
@@ -363,6 +378,7 @@ impl AppState {
             media_mapping_lookup: PortSlot::empty(),
             search: Arc::new(OnceLock::new()),
             messenger: Arc::new(OnceLock::new()),
+            operations: Arc::new(OnceLock::new()),
             channel_authorization: Arc::new(OnceLock::new()),
             api_prefix: Arc::from(api_prefix.trim_end_matches('/')),
             proxies: Arc::new(proxy::TrustedHosts::from_env()),
@@ -794,6 +810,19 @@ impl AppState {
         let submitter = Arc::new(download_submit::compose(self, service, options).await?);
         *slot = Some(Arc::clone(&submitter));
         Ok(submitter)
+    }
+
+    /// 注入仪表盘、日志与运行控制的依赖（只生效一次）；正式服务注入重启控制。
+    pub fn set_operations(&self, runtime: operations::OperationsRuntime) {
+        let _ = self.operations.set(runtime);
+    }
+
+    /// 仪表盘、日志与运行控制的依赖；未注入时不支持重启，其余取默认值。
+    #[must_use]
+    pub fn operations(&self) -> operations::OperationsRuntime {
+        self.operations
+            .get_or_init(operations::OperationsRuntime::default)
+            .clone()
     }
 
     /// `API_V1_STR`（去掉末尾斜杠）。

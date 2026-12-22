@@ -14,7 +14,6 @@
 //! 与 Python 的差异：换算到 UTC 后超出公元 1 至 9999 年的筛选时间返回 422（Python 为 500）。
 
 use std::io;
-use std::time::Instant;
 
 use axum::Extension;
 use axum::extract::State;
@@ -36,8 +35,8 @@ use crate::extract::request_cookie;
 use crate::query::{Param, Pattern};
 use crate::registry::{Ctx, Guard, Route, route};
 use crate::response::{self, ApiError};
-use crate::subscription_logs::{LogStream, authorize};
-use crate::zip;
+use crate::subscription_logs::{SubscriptionFeed, authorize};
+use crate::{live, zip};
 
 const DEFAULT_ACTIVITY_LIMIT: i64 = 30;
 const DEFAULT_LOG_LENGTH: i64 = 100;
@@ -261,7 +260,7 @@ async fn blocking<T: Send + 'static>(
     }
 }
 
-fn no_store(mut response: Response, content_type: &'static str) -> Response {
+pub(crate) fn no_store(mut response: Response, content_type: &'static str) -> Response {
     let headers = response.headers_mut();
     headers.insert(header::CONTENT_TYPE, HeaderValue::from_static(content_type));
     headers.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
@@ -287,19 +286,16 @@ async fn read_logs(
         return Ok(no_store(response, "text/plain; charset=utf-8"));
     }
     let runtime = state.subscriptions();
-    let stream = LogStream {
+    let feed = SubscriptionFeed {
         token: request_cookie(&headers, &service.cookie_name()),
         state,
         service,
         subscription_id,
         reader,
         cursor: LogCursor::from_tail(usize::try_from(length).unwrap_or_default().max(1)),
-        timing: runtime.logs,
-        stop: runtime.stop,
-        checked: Instant::now(),
-        started: false,
     };
-    let mut response = no_store(stream.into_response(), "text/event-stream; charset=utf-8");
+    let body = live::body(feed, runtime.logs, runtime.stop, None);
+    let mut response = no_store(Response::new(body), "text/event-stream; charset=utf-8");
     response
         .headers_mut()
         .insert("x-accel-buffering", HeaderValue::from_static("no"));

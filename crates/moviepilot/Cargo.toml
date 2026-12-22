@@ -41,7 +41,7 @@ mp-transfer-flow = { version = "0.1.0", path = "../mp-transfer-flow" }
 mp-transfer-followup = { version = "0.1.0", path = "../mp-transfer-followup" }
 serde_json = { version = "1.0.157", features = ["preserve_order"] }
 sqlx = { version = "0.9.1", default-features = false, features = ["postgres", "runtime-tokio"] }
-tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "net", "signal", "time"] }
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "net", "signal", "sync", "time"] }
 tracing = "0.1.44"
 
 [dev-dependencies]
@@ -54,6 +54,7 @@ mp-torrent = { version = "0.1.0", path = "../mp-torrent" }
 mp-transfer = { version = "0.1.0", path = "../mp-transfer" }
 rustix = { version = "1", default-features = false, features = ["fs", "process", "std"] }
 serde_json = { version = "1.0.157", features = ["preserve_order"] }
+tokio = { version = "1.54.1", features = ["test-util"] }
 
 [lints]
 workspace = true

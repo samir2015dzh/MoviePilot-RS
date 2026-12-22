@@ -15,6 +15,7 @@ mod media_status;
 pub mod mediaserver;
 pub mod message;
 pub mod mfa;
+pub mod operations;
 pub mod placeholder;
 pub mod rule;
 pub mod rule_write;
@@ -53,6 +54,7 @@ pub fn all() -> Vec<Route> {
         user::routes(),
         authorization::routes(),
         system::routes(),
+        operations::routes(),
         image::routes(),
         settings::routes(),
         config_write::routes(),

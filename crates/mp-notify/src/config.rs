@@ -127,6 +127,26 @@ pub struct NotifyInstance {
     pub client: NotifyClient,
 }
 
+/// 没有建成的渠道。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct InitFailure {
+    /// 渠道类型
+    pub kind: String,
+    /// 配置名称
+    pub name: Option<String>,
+    /// 原因
+    pub error: String,
+}
+
+/// [`build_clients`] 的结果。
+#[derive(Debug, Default)]
+pub struct BuiltClients {
+    /// 建成的渠道
+    pub instances: Vec<NotifyInstance>,
+    /// 没有建成的渠道（Python `get_init_errors`）
+    pub failures: Vec<InitFailure>,
+}
+
 /// 创建客户端所需的宿主依赖。
 #[derive(Clone)]
 pub struct ClientDeps {
@@ -146,59 +166,59 @@ impl std::fmt::Debug for ClientDeps {
     }
 }
 
-fn service_error(service: &str, conf: &NotificationConf, err: &str) {
-    let name = conf
-        .name
-        .as_deref()
-        .filter(|n| !n.is_empty())
-        .unwrap_or("<未命名>");
-    tracing::error!(target: "mp_notify", "初始化 {service} 服务实例 {name} 失败：{err}");
+async fn build_client(
+    kind: &str,
+    conf: &NotificationConf,
+    deps: &ClientDeps,
+) -> Result<NotifyClient, String> {
+    let config = conf
+        .config
+        .as_ref()
+        .ok_or("'NoneType' object is not a mapping")?;
+    Ok(match kind {
+        "wechat" => {
+            if config.get("WECHAT_MODE").and_then(Value::as_str) == Some("bot") {
+                return Err("智能机器人模式尚未支持".to_owned());
+            }
+            let client = WeChat::new(config, deps.env.clone()).await;
+            NotifyClient::Wechat(Box::new(client.map_err(|e| e.to_string())?))
+        }
+        "telegram" => NotifyClient::Telegram(Box::new(
+            Telegram::new(config, deps.env.clone(), deps.telegram.clone()).await,
+        )),
+        _ => NotifyClient::WechatClawBot(Box::new(WechatClawBot::new(
+            config,
+            conf.name.as_deref(),
+            Some(&conf.id),
+            deps.env.clone(),
+            deps.clawbot_store.clone(),
+        ))),
+    })
 }
 
-/// 各渠道 `init_service`：只创建启用且类型匹配的实例；企业微信智能机器人模式（WebSocket）尚未迁移，跳过并告警。
-pub async fn build_clients(configs: &[NotificationConf], deps: &ClientDeps) -> Vec<NotifyInstance> {
-    let mut out = Vec::new();
+/// 各渠道 `init_service`：只创建启用且类型匹配的实例；企业微信智能机器人模式（WebSocket）尚未迁移，记为没有建成。
+pub async fn build_clients(configs: &[NotificationConf], deps: &ClientDeps) -> BuiltClients {
+    let mut out = BuiltClients::default();
     for conf in configs.iter().filter(|c| c.enabled) {
-        let Some(kind) = conf.kind.as_deref() else {
+        let Some(kind @ ("wechat" | "telegram" | "wechatclawbot")) = conf.kind.as_deref() else {
             continue;
         };
-        if !matches!(kind, "wechat" | "telegram" | "wechatclawbot") {
-            continue;
-        }
-        let Some(config) = conf.config.as_ref() else {
-            service_error(kind, conf, "'NoneType' object is not a mapping");
-            continue;
-        };
-        let client = match kind {
-            "wechat" => {
-                if config.get("WECHAT_MODE").and_then(Value::as_str) == Some("bot") {
-                    let name = conf.name.as_deref().unwrap_or("<未命名>");
-                    tracing::warn!(target: "mp_notify", "企业微信智能机器人模式尚未支持，已跳过实例 {name}");
-                    continue;
-                }
-                match WeChat::new(config, deps.env.clone()).await {
-                    Ok(c) => NotifyClient::Wechat(Box::new(c)),
-                    Err(e) => {
-                        service_error(kind, conf, &e.to_string());
-                        continue;
-                    }
-                }
+        match build_client(kind, conf, deps).await {
+            Ok(client) => out.instances.push(NotifyInstance {
+                conf: conf.clone(),
+                client,
+            }),
+            Err(error) => {
+                let name = conf.name.as_deref().filter(|n| !n.is_empty());
+                let name = name.unwrap_or("<未命名>");
+                tracing::error!(target: "mp_notify", "初始化 {kind} 服务实例 {name} 失败：{error}");
+                out.failures.push(InitFailure {
+                    kind: kind.to_owned(),
+                    name: conf.name.clone(),
+                    error,
+                });
             }
-            "telegram" => NotifyClient::Telegram(Box::new(
-                Telegram::new(config, deps.env.clone(), deps.telegram.clone()).await,
-            )),
-            _ => NotifyClient::WechatClawBot(Box::new(WechatClawBot::new(
-                config,
-                conf.name.as_deref(),
-                Some(&conf.id),
-                deps.env.clone(),
-                deps.clawbot_store.clone(),
-            ))),
-        };
-        out.push(NotifyInstance {
-            conf: conf.clone(),
-            client,
-        });
+        }
     }
     out
 }
@@ -251,7 +271,18 @@ mod tests {
             },
             clawbot_store: Arc::new(crate::clawbot::bot::MemoryStateStore::default()),
         };
-        let instances = build_clients(&confs, &deps).await;
+        let BuiltClients {
+            instances,
+            failures,
+        } = build_clients(&confs, &deps).await;
+        let failures: Vec<_> = failures
+            .iter()
+            .map(|f| (f.kind.as_str(), f.name.as_deref()))
+            .collect();
+        assert_eq!(
+            failures,
+            [("wechat", Some("wxbot")), ("telegram", Some("null"))]
+        );
         let names: Vec<_> = instances
             .iter()
             .map(|i| i.conf.name.clone().unwrap_or_default())

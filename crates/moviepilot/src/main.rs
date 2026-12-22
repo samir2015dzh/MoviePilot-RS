@@ -9,6 +9,7 @@ mod cookiecloud;
 mod media_query;
 mod mediaserver;
 mod messages;
+mod restart;
 mod search_sites;
 mod site_data;
 mod site_resources;
@@ -255,7 +256,7 @@ fn main() -> ExitCode {
         }
     };
     match runtime.block_on(run()) {
-        Ok(()) => ExitCode::SUCCESS,
+        Ok(exit) => exit.code(),
         Err(e) => {
             error!("{e}");
             ExitCode::FAILURE
@@ -264,7 +265,7 @@ fn main() -> ExitCode {
 }
 
 #[allow(clippy::too_many_lines)] // 组合根：按启动顺序逐项组装
-async fn run() -> Result<(), Box<dyn std::error::Error>> {
+async fn run() -> Result<restart::Exit, Box<dyn std::error::Error>> {
     // 与 Python 版相同：环境变量、app.env、secrets 目录，并在加载时检查遗留的 DB_TYPE。
     let settings = mp_config::Settings::load()?;
     mp_log::apply_settings(&settings);
@@ -426,7 +427,15 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     state.set_search(search);
     scheduler.init().await?;
     state.set_scheduler(scheduler.clone());
-    let log_streams = state.subscriptions().stop;
+    // 日志与进度的实时流共用的停止标志。
+    let live_streams = state.subscriptions().stop;
+    let restart = Arc::new(restart::ManagedRestart::new(|name| {
+        std::env::var(name).ok()
+    }));
+    state.set_operations(mp_api::operations::OperationsRuntime {
+        restart: Arc::clone(&restart) as _,
+        ..mp_api::operations::OperationsRuntime::default()
+    });
     site_resources::schedule_first_check(resources.as_ref(), auto_update, &scheduler);
     // 本地存储：磁盘操作经 `moviepilot fsworker` 子进程执行（`FS_PROXY_ENABLED` 关闭时直接访问），
     // 配置随设置热更新读取；整理进度写入定时服务的进度存储。
@@ -438,24 +447,31 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     health.mark_ready();
 
     // 带上直连地址：登录限流按客户端地址计数。
-    axum::serve(
+    let draining = Arc::new(tokio::sync::watch::Sender::new(false));
+    let server = axum::serve(
         listener,
         app.into_make_service_with_connect_info::<SocketAddr>(),
     )
     .with_graceful_shutdown({
         let browsers = browsers.clone();
+        let restart = Arc::clone(&restart);
+        let draining = Arc::clone(&draining);
         async move {
-            shutdown_signal().await;
+            tokio::select! {
+                () = shutdown_signal() => {}
+                () = restart.requested() => {}
+            }
+            draining.send_replace(true);
             // 浏览器任务可能要几分钟，立即中断，不拖住在途请求的收尾。
             browsers.begin_shutdown();
             // TMDB 关系查找最长三分钟，同样立即取消，等待中的请求得到 503。
             mapping_tasks.close();
-            // 资源搜索与订阅搜索立即停止，未完成的订阅任务交还队列；搜索事件流可能持续几分钟，订阅日志的实时流没有尽头，同样提前结束。
+            // 资源搜索与订阅搜索立即停止，未完成的订阅任务交还队列；搜索事件流可能持续几分钟，日志与进度的实时流没有尽头，同样提前结束。
             search_stop.stop();
-            log_streams.stop();
+            live_streams.stop();
         }
-    })
-    .await?;
+    });
+    restart::serve(server.into_future(), draining, restart::DRAIN_TIMEOUT).await?;
     // 先停定时服务（不再产生新任务）与目录监控，再停整理队列，然后等在途 Outbox 主题，再发完在途通知，最后停
     // 事件总线并关闭连接池。
     cookiecloud.stop();
@@ -477,7 +493,7 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     }
     storage.fs().close().await;
     db.close().await;
-    Ok(())
+    Ok(restart.exit())
 }
 
 /// 建立经文件系统隔离进程访问磁盘的本地存储。
