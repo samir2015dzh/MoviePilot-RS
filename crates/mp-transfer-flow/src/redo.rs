@@ -78,6 +78,10 @@ impl TransferFlow {
         let title = mp_media::text::py_str(&media.title_year());
         tracing::info!("{} 识别为：{title}", name.display());
 
+        // 有意差异：Python 先删旧目标再看源文件数据，数据缺失时文件已删、整理没做，还回报成功。
+        let Some(source) = present(history.row.src_fileitem.as_ref()).and_then(file_item) else {
+            return failed("源文件历史数据无效");
+        };
         let task = history.row.transfer_task_id.as_deref();
         if task.is_some_and(|task| !task.is_empty()) {
             let (deleted, message) = self
@@ -92,12 +96,6 @@ impl TransferFlow {
             };
             self.storage().delete(&dest).await;
         }
-        let Some(source) = present(history.row.src_fileitem.as_ref()) else {
-            return Ok((true, String::new()));
-        };
-        let Some(source) = file_item(source) else {
-            return failed("源文件历史数据无效");
-        };
         let (media_source, media_id) = identity
             .map(|identity| (identity.source, identity.media_id))
             .unzip();

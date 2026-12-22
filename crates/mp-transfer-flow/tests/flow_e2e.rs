@@ -477,6 +477,35 @@ async fn redo_replaces_the_previous_result() {
     let library = vec!["<root>/library/电影/Movie (2026)/Movie (2026) - 1080p.mkv"];
     assert_eq!(library_files(&root), library);
 
+    // 源文件数据缺失或损坏时无法重新整理，不能先删掉媒体库里的文件。
+    let saved: Value = sqlx::query_scalar("SELECT src_fileitem FROM transferhistory")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    for broken in [None, Some(json!({})), Some(json!({"path": 1}))] {
+        sqlx::query("UPDATE transferhistory SET src_fileitem = $1")
+            .bind(&broken)
+            .execute(&pool)
+            .await
+            .unwrap();
+        let refused = flow
+            .redo(last().await, Some(identity("560")))
+            .await
+            .unwrap();
+        assert_eq!(
+            refused,
+            (false, "源文件历史数据无效".to_owned()),
+            "{broken:?}"
+        );
+        assert_eq!(library_files(&root), library, "{broken:?}");
+        assert_eq!(count(&pool, total).await, 1);
+    }
+    sqlx::query("UPDATE transferhistory SET src_fileitem = $1")
+        .bind(saved)
+        .execute(&pool)
+        .await
+        .unwrap();
+
     // 带持久任务的历史只登记重试；任务已不存在时说明无法重试。
     sqlx::query("UPDATE transferhistory SET transfer_task_id = 'gone'")
         .execute(&pool)
