@@ -1,0 +1,620 @@
+{
+ "callbacks": [
+  {
+   "data": "media:abc:select:1",
+   "result": [
+    "abc",
+    "select",
+    1
+   ]
+  },
+  {
+   "data": "media:abc:select",
+   "result": [
+    "abc",
+    "select",
+    null
+   ]
+  },
+  {
+   "data": "media:abc",
+   "result": null
+  },
+  {
+   "data": "media:",
+   "result": null
+  },
+  {
+   "data": "media::select:1",
+   "result": [
+    "",
+    "select",
+    1
+   ]
+  },
+  {
+   "data": "media:abc:select:x",
+   "result": [
+    "abc",
+    "select",
+    null
+   ]
+  },
+  {
+   "data": "media:abc:select:1:2",
+   "result": [
+    "abc",
+    "select",
+    1
+   ]
+  },
+  {
+   "data": "media:abc:download:００1",
+   "result": [
+    "abc",
+    "download",
+    1
+   ]
+  },
+  {
+   "data": "select_1",
+   "result": [
+    null,
+    "select",
+    1
+   ]
+  },
+  {
+   "data": "download_0",
+   "result": [
+    null,
+    "download",
+    0
+   ]
+  },
+  {
+   "data": "select_",
+   "result": null
+  },
+  {
+   "data": "select_a",
+   "result": null
+  },
+  {
+   "data": "xselect_1",
+   "result": null
+  },
+  {
+   "data": "select_1x",
+   "result": null
+  },
+  {
+   "data": "page_p",
+   "result": [
+    null,
+    "page-prev",
+    null
+   ]
+  },
+  {
+   "data": "page_n",
+   "result": [
+    null,
+    "page-next",
+    null
+   ]
+  },
+  {
+   "data": "page_x",
+   "result": null
+  },
+  {
+   "data": "download_12",
+   "result": [
+    null,
+    "download",
+    12
+   ]
+  },
+  {
+   "data": "download-dir_1",
+   "result": null
+  },
+  {
+   "data": "",
+   "result": null
+  },
+  {
+   "data": "media:a:download-dir:3",
+   "result": [
+    "a",
+    "download-dir",
+    3
+   ]
+  },
+  {
+   "data": "media:a::1",
+   "result": [
+    "a",
+    "",
+    1
+   ]
+  }
+ ],
+ "commands": [
+  {
+   "category": "其他",
+   "command": "/redo",
+   "description": "手动整理",
+   "pid": null,
+   "type": ""
+  },
+  {
+   "category": "站点",
+   "command": "/cookiecloud",
+   "description": "同步站点",
+   "pid": null,
+   "type": "scheduler"
+  },
+  {
+   "category": "站点",
+   "command": "/sites",
+   "description": "管理站点",
+   "pid": null,
+   "type": ""
+  },
+  {
+   "category": "管理",
+   "command": "/clear_cache",
+   "description": "清理缓存",
+   "pid": null,
+   "type": ""
+  },
+  {
+   "category": "管理",
+   "command": "/downloading",
+   "description": "正在下载",
+   "pid": null,
+   "type": ""
+  },
+  {
+   "category": "管理",
+   "command": "/mediaserver_sync",
+   "description": "同步媒体服务器",
+   "pid": null,
+   "type": "scheduler"
+  },
+  {
+   "category": "管理",
+   "command": "/restart",
+   "description": "重启系统",
+   "pid": null,
+   "type": ""
+  },
+  {
+   "category": "管理",
+   "command": "/transfer",
+   "description": "下载文件整理",
+   "pid": null,
+   "type": "scheduler"
+  },
+  {
+   "category": "管理",
+   "command": "/version",
+   "description": "当前版本",
+   "pid": null,
+   "type": ""
+  },
+  {
+   "category": "订阅",
+   "command": "/subscribes",
+   "description": "管理订阅",
+   "pid": null,
+   "type": ""
+  }
+ ],
+ "menu": {
+  "/clear_cache": {
+   "category": "管理",
+   "description": "清理缓存",
+   "type": "preset"
+  },
+  "/cookiecloud": {
+   "category": "站点",
+   "description": "同步站点",
+   "type": "preset"
+  },
+  "/downloading": {
+   "category": "管理",
+   "description": "正在下载",
+   "type": "preset"
+  },
+  "/mediaserver_sync": {
+   "category": "管理",
+   "description": "同步媒体服务器",
+   "type": "preset"
+  },
+  "/redo": {
+   "category": null,
+   "description": "手动整理",
+   "type": "preset"
+  },
+  "/restart": {
+   "category": "管理",
+   "description": "重启系统",
+   "type": "preset"
+  },
+  "/sites": {
+   "category": "站点",
+   "description": "管理站点",
+   "type": "preset"
+  },
+  "/subscribes": {
+   "category": "订阅",
+   "description": "管理订阅",
+   "type": "preset"
+  },
+  "/transfer": {
+   "category": "管理",
+   "description": "下载文件整理",
+   "type": "preset"
+  },
+  "/version": {
+   "category": "管理",
+   "description": "当前版本",
+   "type": "preset"
+  }
+ },
+ "meta": {
+  "callbacks": 22,
+  "count": 67,
+  "generator": "scripts/export_interaction_contract.py",
+  "git": {
+   "dirty": false,
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e"
+  },
+  "hostname": "contract-host",
+  "packages": {
+   "pydantic": "2.13.4",
+   "sqlalchemy": "2.0.52"
+  },
+  "python": "3.14.11"
+ },
+ "titles": [
+  {
+   "link": false,
+   "text": "",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": " ",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "海上钢琴师",
+   "title": true
+  },
+  {
+   "link": false,
+   "text": "The Legend of 1900",
+   "title": true
+  },
+  {
+   "link": true,
+   "text": "The.Matrix.1999",
+   "title": true
+  },
+  {
+   "link": false,
+   "text": "权力的游戏 第八季",
+   "title": true
+  },
+  {
+   "link": false,
+   "text": "示例剧 S01E02",
+   "title": true
+  },
+  {
+   "link": true,
+   "text": "S01E02",
+   "title": false
+  },
+  {
+   "link": true,
+   "text": "2020",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "第3季",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "第 十二 集",
+   "title": false
+  },
+  {
+   "link": true,
+   "text": "a",
+   "title": false
+  },
+  {
+   "link": true,
+   "text": "ab",
+   "title": true
+  },
+  {
+   "link": false,
+   "text": "啊",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "你好",
+   "title": true
+  },
+  {
+   "link": false,
+   "text": "继续",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "继续看",
+   "title": true
+  },
+  {
+   "link": false,
+   "text": "#话题",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "请问有什么",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "请帮我",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "请你",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "请回答1988",
+   "title": true
+  },
+  {
+   "link": false,
+   "text": "是什么？",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "what?",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "帮我找",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "推荐电影",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "可以吗",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "想看电影",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "你好，世界",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "a,b",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "a;b",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "a；b",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "hi!",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "嗨！",
+   "title": false
+  },
+  {
+   "link": true,
+   "text": "https://e.example/a",
+   "title": false
+  },
+  {
+   "link": true,
+   "text": "ftp://x",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "magnet:?xt=urn:btih:abc",
+   "title": false
+  },
+  {
+   "link": true,
+   "text": "e.example",
+   "title": true
+  },
+  {
+   "link": true,
+   "text": "192.168.1.1",
+   "title": false
+  },
+  {
+   "link": true,
+   "text": "localhost",
+   "title": true
+  },
+  {
+   "link": false,
+   "text": "one two three four five six seven eight nine ten",
+   "title": true
+  },
+  {
+   "link": false,
+   "text": "a b c d e f g h i j k",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "一二三四五六七八九十",
+   "title": true
+  },
+  {
+   "link": false,
+   "text": "一二三四五六七八九十一",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "一二三四五 six seven eight nine ten",
+   "title": true
+  },
+  {
+   "link": true,
+   "text": "...",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "《电影》",
+   "title": true
+  },
+  {
+   "link": false,
+   "text": "『剧』",
+   "title": true
+  },
+  {
+   "link": true,
+   "text": "10086",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "电影 2020",
+   "title": true
+  },
+  {
+   "link": true,
+   "text": "e.example\n",
+   "title": true
+  },
+  {
+   "link": true,
+   "text": "domain.c",
+   "title": true
+  },
+  {
+   "link": false,
+   "text": "a_b",
+   "title": true
+  },
+  {
+   "link": false,
+   "text": "Ｓ０１",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "鬼灭之刃 无限列车篇",
+   "title": true
+  },
+  {
+   "link": false,
+   "text": "ＡＢ",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "éé",
+   "title": false
+  },
+  {
+   "link": true,
+   "text": "1a",
+   "title": true
+  },
+  {
+   "link": true,
+   "text": "S1",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "  多  空格  ",
+   "title": true
+  },
+  {
+   "link": true,
+   "text": "wss://x",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "WS://x",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "搜一下",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "怎么办",
+   "title": false
+  },
+  {
+   "link": true,
+   "text": "x-y",
+   "title": true
+  },
+  {
+   "link": false,
+   "text": "第一季第二集",
+   "title": false
+  },
+  {
+   "link": false,
+   "text": "2020年",
+   "title": false
+  }
+ ]
+}
