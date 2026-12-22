@@ -256,10 +256,11 @@ async fn buttons_only_work_for_the_owner_of_the_session() {
 
 #[tokio::test]
 async fn unavailable_features_and_failures_are_reported() {
-    let world = json!({"plugins": false, "broken": true});
+    let world = json!({
+        "plugins": false, "broken": true, "cannot_restart": "当前运行环境不支持重启操作！",
+    });
     let stage = Stage::new(&scene("Telegram", &admin(), &world));
     let steps = [
-        text("/clear_cache"),
         text("/restart"),
         json!({"callback": "[PLUGIN]demo|x"}),
         text("/downloading"),
@@ -269,17 +270,25 @@ async fn unavailable_features_and_failures_are_reported() {
     let failed = "操作失败，请稍后重试";
     assert_eq!(
         titles,
-        [
-            "暂不支持清理缓存",
-            "暂不支持重启系统",
-            "暂不支持插件操作",
-            failed
-        ]
+        ["当前运行环境不支持重启操作！", "暂不支持插件操作", failed]
     );
     assert_eq!(
-        outputs[3][1]["alert"],
+        outputs[2][1]["alert"],
         json!(["执行命令 /downloading 出错", "下载器连接失败"])
     );
+
+    // 请求重启时才发现不能重启。
+    let world = json!({"refused": "进程管理器没有响应"});
+    let stage = Stage::new(&scene("Telegram", &admin(), &world));
+    let outputs = talk(&stage, &[text("/restart")]).await;
+    let posts: Vec<&Value> = outputs[0]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|item| item.get("post"))
+        .map(|post| &post["title"])
+        .collect();
+    assert_eq!(posts, ["系统正在重启，请耐心等候！", "进程管理器没有响应"]);
 }
 
 #[tokio::test]

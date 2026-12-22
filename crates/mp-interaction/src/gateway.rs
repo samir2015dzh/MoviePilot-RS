@@ -1,5 +1,7 @@
 //! 交互使用的消息能力（Python `MessageGateway` 与处理状态）。
 
+use std::time::Duration;
+
 use mp_message::system::{Level, SystemMessage};
 use mp_message::typing::Typing;
 use mp_message::{Message, MessageService, RenderContext};
@@ -7,10 +9,16 @@ use mp_runtime::event::BoxFuture;
 
 use crate::context::{ChatChannel, Context};
 
+/// [`Gateway::flush`] 等待渠道的上限。
+const FLUSH_TIMEOUT: Duration = Duration::from_secs(10);
+
 /// 发送、更新与记录消息。
 pub trait Gateway: Send + Sync {
     /// 发送一条消息；失败只记日志。
     fn post(&self, message: Message) -> BoxFuture<'_, ()>;
+
+    /// 等已发送的消息交给渠道，最多等几秒。
+    fn flush(&self) -> BoxFuture<'_, ()>;
 
     /// 更新 [`Message::original_message_id`] 指向的消息；没有更新成功时返回 `false`，由调用方改发新消息。
     fn edit<'a>(&'a self, context: &'a Context, message: &'a Message) -> BoxFuture<'a, bool>;
@@ -28,6 +36,14 @@ pub trait Gateway: Send + Sync {
 impl Gateway for MessageService {
     fn post(&self, message: Message) -> BoxFuture<'_, ()> {
         Box::pin(self.post_message(message, RenderContext::default()))
+    }
+
+    fn flush(&self) -> BoxFuture<'_, ()> {
+        Box::pin(async move {
+            if !self.settle(FLUSH_TIMEOUT).await {
+                tracing::warn!("消息未在 {FLUSH_TIMEOUT:?} 内全部发出");
+            }
+        })
     }
 
     fn edit<'a>(&'a self, context: &'a Context, message: &'a Message) -> BoxFuture<'a, bool> {

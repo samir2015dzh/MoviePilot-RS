@@ -38,7 +38,9 @@ const TELEGRAM_RETRY_BASE: Duration = Duration::from_secs(3);
 /// Telegram 拉取失败后的最长等待。
 const TELEGRAM_RETRY_MAX: Duration = Duration::from_mins(1);
 /// 停止时向 Telegram 确认进度的上限。
-const TELEGRAM_CONFIRM_TIMEOUT: Duration = Duration::from_secs(3);
+const TELEGRAM_CONFIRM_TIMEOUT: Duration = Duration::from_secs(5);
+/// 向 Telegram 确认进度失败后的等待。
+const TELEGRAM_CONFIRM_RETRY: Duration = Duration::from_millis(200);
 /// `ClawBot` 拉取失败后的等待秒数。
 const CLAWBOT_BACKOFF: [u64; 5] = [1, 2, 5, 10, 30];
 /// `ClawBot` 连续失败多少次后清除登录。
@@ -428,8 +430,17 @@ impl Receiver {
         }
         // 平台在收到更大的位置之前会重发这批更新，下次启动就会再执行一次。
         if let Some(offset) = self.offset(&key) {
-            let confirm = client.poll_updates(Some(offset), 0);
-            let _ = tokio::time::timeout(TELEGRAM_CONFIRM_TIMEOUT, confirm).await;
+            let confirm = async {
+                while let Some(Err(_)) = client.poll_updates(Some(offset), 0).await {
+                    tokio::time::sleep(TELEGRAM_CONFIRM_RETRY).await;
+                }
+            };
+            if tokio::time::timeout(TELEGRAM_CONFIRM_TIMEOUT, confirm)
+                .await
+                .is_err()
+            {
+                tracing::warn!("渠道 {name} 没有确认已处理的消息，下次启动可能会再处理一次");
+            }
         }
     }
 

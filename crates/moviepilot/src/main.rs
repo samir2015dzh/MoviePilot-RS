@@ -466,6 +466,7 @@ async fn run() -> Result<restart::Exit, Box<dyn std::error::Error>> {
             .map_err(|error| error.message)?;
     health.mark_ready();
     interaction.reload(messenger.service()).await;
+    interaction.announce_restart(&state, &auth);
 
     // 带上直连地址：登录限流按客户端地址计数。
     let draining = Arc::new(tokio::sync::watch::Sender::new(false));

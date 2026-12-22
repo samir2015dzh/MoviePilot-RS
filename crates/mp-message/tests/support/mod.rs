@@ -42,6 +42,17 @@ struct State {
     calls: Vec<(String, String)>,
 }
 
+impl State {
+    /// 该渠道的这一次请求是否失败。
+    fn fails(&mut self, channel: &'static str) -> bool {
+        self.failing.get_mut(channel).is_some_and(|left| {
+            let fail = *left > 0;
+            *left = left.saturating_sub(1);
+            fail
+        })
+    }
+}
+
 /// 本机替身：一个端口同时扮演三个平台。
 #[derive(Clone)]
 pub struct Platform {
@@ -63,7 +74,7 @@ impl Platform {
         Self { base, state }
     }
 
-    /// 该渠道接下来的 `times` 次发送返回失败。
+    /// 该渠道接下来的 `times` 次发送返回失败；`confirm` 是 Telegram 确认更新的请求。
     pub fn fail(&self, channel: &'static str, times: usize) {
         self.state.lock().unwrap().failing.insert(channel, times);
     }
@@ -226,6 +237,19 @@ async fn serve(mut stream: TcpStream, state: Arc<Mutex<State>>) {
         let (channel, target) = if path.ends_with("/getUpdates") {
             let offset = field(&body, "offset").parse::<i64>().ok();
             let waits = field(&body, "timeout") != "0";
+            let refused = {
+                let mut state = state.lock().unwrap();
+                let confirms = offset.is_some_and(|offset| {
+                    let mut updates = state.updates.iter();
+                    updates.any(|update| update["update_id"].as_i64().unwrap() < offset)
+                });
+                confirms && state.fails("confirm")
+            };
+            if refused {
+                let reply = json!({"ok": false, "error_code": 400, "description": "Bad Request"});
+                respond(&mut stream, 400, &reply).await;
+                continue;
+            }
             let updates = poll(&state, waits, |state| {
                 if let Some(offset) = offset {
                     state
@@ -280,12 +304,7 @@ async fn serve(mut stream: TcpStream, state: Arc<Mutex<State>>) {
         let (delay, fail) = {
             let mut state = state.lock().unwrap();
             let delay = state.delays.get(channel).copied();
-            let fail = state.failing.get_mut(channel).is_some_and(|left| {
-                let fail = *left > 0;
-                *left = left.saturating_sub(1);
-                fail
-            });
-            (delay, fail)
+            (delay, state.fails(channel))
         };
         if let Some(delay) = delay {
             tokio::time::sleep(delay).await;

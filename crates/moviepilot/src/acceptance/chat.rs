@@ -2,6 +2,7 @@
 
 use super::*;
 use crate::platform::Platform;
+use crate::restart::Exit;
 
 const ADMIN: i64 = 7;
 const MEMBER: i64 = 8;
@@ -306,8 +307,7 @@ async fn subscribe_and_manage() {
 
     for (command, reply) in [
         ("/version", "当前后端版本"),
-        ("/restart", "暂不支持"),
-        ("/clear_cache", "暂不支持"),
+        ("/clear_cache", "缓存清理完成！"),
         ("/redo 999", "整理记录不存在"),
     ] {
         let text = room.say(ADMIN, command).await;
@@ -365,6 +365,52 @@ async fn stop_finishes_started_work() {
     room.close().await;
 }
 
+/// 聊天里重启：先回复再停机，平台不会重发这条命令，下次启动只通知一次重启完成。
+async fn restart_from_chat() {
+    let room = Room::open("acceptance_chat_restart").await;
+    let denied = room.say(MEMBER, "/restart").await;
+    assert!(denied.contains("需要管理员授权"), "{denied}");
+    assert_eq!(room.app.restart.exit(), Exit::Stopped);
+
+    // 收到命令后确认位置的前两次请求失败，停机时要重试到成功。
+    room.chat.platform.fail("confirm", 2);
+    room.chat
+        .platform
+        .push_update(json!({"update_id": 9000, "message": {
+            "message_id": 9000, "text": "/restart", "chat": {"id": ADMIN, "type": "private"},
+            "from": {"id": ADMIN, "username": "user7"},
+        }}));
+    tokio::time::timeout(PATIENCE, room.app.restart.requested())
+        .await
+        .unwrap();
+    let replies = |sent: Vec<crate::platform::Sent>| {
+        let sent = sent
+            .into_iter()
+            .map(|sent| (sent.target, decoded(&sent.text)));
+        to(&sent.collect(), ADMIN)
+    };
+    let sent = replies(room.chat.platform.take());
+    assert!(sent.contains("系统正在重启，请耐心等候！"), "{sent}");
+    assert_eq!(room.chat.platform.pending_updates(), 1);
+    room.app.stop().await;
+    assert_eq!(room.app.restart.exit(), Exit::Restart);
+    assert_eq!(room.chat.platform.pending_updates(), 0);
+    assert_eq!(replies(room.chat.platform.take()), "");
+
+    for expected in [1, 0] {
+        let app = room.world.boot(start()).await;
+        app.interaction.running.settle().await;
+        // 再走一次收发，确认没有重新执行的命令。
+        let sent = room.chat.say(&app, ADMIN, "/version").await;
+        let sent = to(&sent, ADMIN);
+        assert_eq!(sent.matches("系统已重启完成！").count(), expected, "{sent}");
+        assert_eq!(sent.matches("当前后端版本").count(), expected + 1, "{sent}");
+        assert!(!sent.contains("系统正在重启"), "{sent}");
+        app.stop().await;
+        assert_eq!(app.restart.exit(), Exit::Stopped);
+    }
+}
+
 #[test]
 fn chat_searches_and_downloads() {
     accept(search_and_download());
@@ -373,6 +419,11 @@ fn chat_searches_and_downloads() {
 #[test]
 fn chat_subscribes_and_manages() {
     accept(subscribe_and_manage());
+}
+
+#[test]
+fn chat_restarts_once() {
+    accept(restart_from_chat());
 }
 
 #[test]

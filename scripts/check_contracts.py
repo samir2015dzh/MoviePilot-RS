@@ -972,6 +972,9 @@ def _check_interaction() -> list[str]:
         errors.append("interaction/titles.json 的条目数不符")
     if not titles.get("commands") or not titles.get("menu"):
         errors.append("interaction/titles.json 缺少命令清单或菜单")
+    markers = (titles.get("restart") or {}).get("markers") or []
+    if not markers or any(len(case["posts"][0]) != 1 or case["posts"][1] for case in markers):
+        errors.append("interaction/titles.json 的重启记录缺失，或没有只通知一次")
     exchanges = api.get("exchanges") or []
     if api["meta"].get("count") != len(exchanges):
         errors.append("interaction/api.json 的请求数不符")

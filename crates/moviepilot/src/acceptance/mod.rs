@@ -16,6 +16,7 @@ use std::time::Duration;
 use jiff::{SignedDuration, Timestamp};
 use mp_api::interaction::Interaction;
 use mp_api::media::MediaCatalog;
+use mp_api::operations::OperationsRuntime;
 use mp_api::recognize::{BoxFuture, MediaRecognizer, MetaQuery};
 use mp_api::search::SearchRuntime;
 use mp_api::subscriptions::SubscriptionRuntime;
@@ -37,6 +38,7 @@ use serde_json::{Map, Value, json};
 use sqlx::postgres::{PgConnectOptions, PgPool, PgPoolOptions};
 use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
 
+use crate::restart::ManagedRestart;
 use crate::site_fakes::FakeSites;
 use crate::subscribe_refresh::SubscribeRefreshJob;
 use crate::subscribe_search::SubscribeSearchJobs;
@@ -327,6 +329,26 @@ async fn connect(options: PgConnectOptions) -> PgPool {
         .unwrap()
 }
 
+/// 开始接收消息与命令；重启只记录请求。
+async fn interact(
+    state: &AppState,
+    auth: &Arc<AuthService>,
+    bus: &EventBus,
+    clock: Arc<dyn Clock>,
+) -> (Interaction, Arc<ManagedRestart>) {
+    let restart = Arc::new(ManagedRestart::new(|name| {
+        (name == "MOVIEPILOT_RESTART_MANAGED").then(|| "1".to_owned())
+    }));
+    state.set_operations(OperationsRuntime {
+        restart: Arc::clone(&restart) as _,
+        ..OperationsRuntime::default()
+    });
+    let interaction = mp_api::interaction::compose(state, auth, bus.clone(), clock).unwrap();
+    interaction.reload(state.messages().unwrap()).await;
+    interaction.announce_restart(state, auth);
+    (interaction, restart)
+}
+
 /// 一个进程里的服务，装配次序同 `main.rs`。
 struct App {
     state: AppState,
@@ -336,6 +358,7 @@ struct App {
     transfer: TransferRuntime,
     bus: EventBus,
     interaction: Interaction,
+    restart: Arc<ManagedRestart>,
     port: u16,
 }
 
@@ -429,9 +452,7 @@ impl App {
             .await
             .unwrap();
 
-        let interaction =
-            mp_api::interaction::compose(&state, &auth, bus.clone(), clock.clone()).unwrap();
-        interaction.reload(messenger.service()).await;
+        let (interaction, restart) = interact(&state, &auth, &bus, clock.clone()).await;
 
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let port = listener.local_addr().unwrap().port();
@@ -446,6 +467,7 @@ impl App {
             transfer,
             bus,
             interaction,
+            restart,
             port,
         }
     }

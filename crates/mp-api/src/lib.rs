@@ -196,6 +196,7 @@ pub mod query;
 pub mod recognize;
 pub mod registry;
 pub mod response;
+mod restart_notice;
 pub mod routes;
 pub mod rules_write;
 pub mod search;

@@ -18,7 +18,9 @@ use mp_download::submission::{
 };
 use mp_download::{NoExistsOptions, get_no_exists_info};
 use mp_interaction::chain::{ChainParts, Incoming, MessageChain};
-use mp_interaction::commands::{CommandActions, CommandParts, Commands, DownloadingTask};
+use mp_interaction::commands::{
+    CommandActions, CommandParts, Commands, DownloadingTask, RestartNotice,
+};
 use mp_interaction::context::{ChatChannel, Context};
 use mp_interaction::list::ListInteraction;
 use mp_interaction::media::{
@@ -47,7 +49,9 @@ use sqlx::{PgPool, Postgres};
 use crate::AppState;
 use crate::catalog;
 use crate::download_submit::{ApiSubmissionRecognizer, page_url};
+use crate::operations::RESTART_UNSUPPORTED;
 use crate::response::ApiError;
+use crate::restart_notice;
 use crate::routes::download::{classified_directories, save_location};
 use crate::routes::download_submit::tmdb_recognize_source;
 use crate::routes::site::save_login;
@@ -561,6 +565,42 @@ impl CommandActions for ApiActions {
         self.page("#/downloading")
     }
 
+    fn clear_cache(&self) -> BoxFuture<'_, Outcome<()>> {
+        Box::pin(crate::maintenance::clear_cache(&self.state, &self.service))
+    }
+
+    fn can_restart(&self) -> Outcome<()> {
+        if self.state.operations().restart.can_restart() {
+            Ok(())
+        } else {
+            Err(RESTART_UNSUPPORTED.to_owned())
+        }
+    }
+
+    fn restart(&self, notice: Option<RestartNotice>) -> BoxFuture<'_, Outcome<()>> {
+        Box::pin(async move {
+            let path = restart_notice::path(&self.service.settings().temp_path());
+            // 记不下来只影响完成后的通知，不影响重启。
+            if let Some(notice) = &notice
+                && let Err(error) = restart_notice::save(&path, notice)
+            {
+                tracing::error!("保存重启记录失败：{error}");
+            }
+            let (accepted, reason) = self.state.operations().restart.restart();
+            if accepted {
+                return Ok(());
+            }
+            if let Err(error) = restart_notice::clear(&path) {
+                tracing::error!("删除重启记录失败：{error}");
+            }
+            Err(if reason.is_empty() {
+                RESTART_UNSUPPORTED.to_owned()
+            } else {
+                reason
+            })
+        })
+    }
+
     fn versions(&self) -> (String, String) {
         (
             catalog::app_version().to_owned(),
@@ -632,6 +672,26 @@ impl Interaction {
             messages
                 .register_commands(&mp_interaction::commands::menu())
                 .await;
+        });
+    }
+
+    /// 上次是在聊天里重启的：在后台通知当时的用户重启已完成，只通知一次。
+    pub fn announce_restart(&self, state: &AppState, service: &Arc<AuthService>) {
+        let actions = ApiActions {
+            state: state.clone(),
+            service: Arc::clone(service),
+        };
+        self.running.spawn(async move {
+            let path = restart_notice::path(&actions.service.settings().temp_path());
+            let notice = tokio::task::spawn_blocking(move || restart_notice::take(&path)).await;
+            let Ok(Some(notice)) = notice else {
+                return;
+            };
+            if let Ok(messages) = actions.state.messages() {
+                let message = notice.finished(&actions.versions());
+                let context = mp_message::RenderContext::default();
+                messages.post_message(message, context).await;
+            }
         });
     }
 

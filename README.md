@@ -104,7 +104,7 @@ python3 scripts/check_contracts.py
 ## 重启
 
 `GET /system/restart` 不自己拉起新进程：主程序走与停止相同的停机流程，然后以退出码 75 退出，由外层重新启动。只在确认外层会这样做时
-受理，否则返回“当前运行环境不支持重启操作！”：
+受理，否则返回“当前运行环境不支持重启操作！”（聊天命令 `/restart` 用同一套判断，不受理时把原因回复给用户）：
 
 | 部署方式 | 要求 |
 |---|---|
@@ -112,7 +112,7 @@ python3 scripts/check_contracts.py
 | supervisord（如现有 Python 镜像的布局） | 程序的 `autorestart` 为 `true` 或 `unexpected`（75 不在 `exitcodes` 里）；自动识别，不用设置变量 |
 | systemd | `Restart=on-failure` 或 `always`，并设置 `MOVIEPILOT_RESTART_MANAGED=true` |
 
-没有重启策略时不要设置该变量，否则点重启之后服务不会回来。停机可能需要一分多钟，外层的停止时限（如 `stop_grace_period`、`stopwaitsecs`）
+没有重启策略时不要设置该变量，否则点重启之后服务不会回来。停机最长可能接近两分钟，外层的停止时限（如 `stop_grace_period`、`stopwaitsecs`）
 应留足。
 
 ## 数据库接管

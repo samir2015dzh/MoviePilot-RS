@@ -247,15 +247,20 @@ def command_scenes() -> list[dict[str, Any]]:
     taps = [tap("transfer_retry_7"), tap("transfer_regenerate_7"), tap("transfer_ai_queue_7"), tap("transfer_ai_retry_7")]
     return [
         *everywhere("定时服务", "/cookiecloud", "/mediaserver_sync x", "/transfer"), *everywhere("正在下载", "/downloading", downloads=tasks), scene("没有下载任务", "/downloading"),
+        *everywhere("清理缓存与重启", "/clear_cache", "/restart", "/restart x"), scene("成员不能清理缓存与重启", "/clear_cache", "/restart", member=member()),
         scene("重新整理", *redo), scene("重新整理失败", *redo[3:6], redo=[False, "源目录不存在：\n /a  b"]), scene("重新整理失败：没有原因", "/redo 7", redo=[False, ""]),
         scene("整理失败按钮", *taps, queue=[True, "整理失败已进入 AI 队列"]), scene("整理失败按钮：有说明", *taps[:2], redo=[True, "已重新  排队"]),
         scene("整理失败按钮：失败", *taps, redo=[False, "未识别到媒体信息"], queue=[False, "整理历史不存在"]), scene("整理失败按钮：没有原因", *taps[:1], redo=[False, ""]),
         scene("AI 队列不可用", taps[2]),
         {**scene("接口触发", *({"command": text} for text in (
-            "/cookiecloud", "sites", " /subscribes  ", "", "  ", "/nope", "nope x", "/downloading", "/redo 1", "/sites 禁用 1")), sites=SITES, subs=SUBS), "member": None},
+            "/cookiecloud", "sites", " /subscribes  ", "", "  ", "/nope", "nope x", "/downloading", "/redo 1", "/sites 禁用 1", "/clear_cache", "/restart")), sites=SITES, subs=SUBS), "member": None},
     ]
 
 
+RESTART_MARKERS: list[dict[str, Any]] = [
+    {"channel": "Telegram", "userid": 5000000000, "source": "电报"}, {"channel": "Telegram", "userid": 7, "source": None}, {"channel": "Telegram", "userid": 1001, "source": "a"},
+    {"channel": "Telegram", "userid": 100000, "source": "长" * 100}, {"channel": "微信", "userid": "艾丽丝", "source": "企微"}, {"channel": "微信ClawBot", "userid": "wxid@im", "source": "机器人"},
+    {"channel": "Web", "userid": 1, "source": "web"}, {"channel": "Telegram", "userid": -1001234567890, "source": "电报"}, {"channel": "Telegram", "userid": -5, "source": "电报"}]
 TITLES = [
     "", " ", "海上钢琴师", "The Legend of 1900", "The.Matrix.1999", "权力的游戏 第八季", "示例剧 S01E02", "S01E02", "2020", "第3季", "第 十二 集", "a", "ab", "啊", "你好", "继续", "继续看", "#话题",
     "请问有什么", "请帮我", "请你", "请回答1988", "是什么？", "what?", "帮我找", "推荐电影", "可以吗", "想看电影", "你好，世界", "a,b", "a;b", "a；b", "hi!", "嗨！", "https://e.example/a", "ftp://x",
@@ -301,6 +306,7 @@ def child_dialogs(payload: dict[str, Any]) -> dict[str, Any]:  # noqa: C901, PLR
     from app.chain import base as base_module  # noqa: PLC0415
     from app.chain import interaction as media_module  # noqa: PLC0415
     from app.chain import message as message_module  # noqa: PLC0415
+    from app.chain import system as system_module  # noqa: PLC0415
     from app.chain.base import ChainBase  # noqa: PLC0415
     from app.chain.transfer import retry as retry_module  # noqa: PLC0415
     from app.chain.transfer.facade import TransferChain  # noqa: PLC0415
@@ -308,6 +314,7 @@ def child_dialogs(payload: dict[str, Any]) -> dict[str, Any]:  # noqa: C901, PLR
     from app.domain.context import Context, MediaInfo, TorrentInfo  # noqa: PLC0415
     from app.domain.metainfo import MetaInfo  # noqa: PLC0415
     from app.foundation import url as url_tools  # noqa: PLC0415
+    from app.runtime.cache import DEFAULT_CACHE_REGION  # noqa: PLC0415
     from app.schemas.media import build_media_key, resolve_media_identity  # noqa: PLC0415
     from app.schemas.mediaserver import NotExistMediaInfo  # noqa: PLC0415
     from app.schemas.system import TransferDirectoryConf  # noqa: PLC0415
@@ -533,7 +540,26 @@ def child_dialogs(payload: dict[str, Any]) -> dict[str, Any]:  # noqa: C901, PLR
     download_chain.__init__ = init_chain  # type: ignore[method-assign]
     download_chain.post_message = post  # type: ignore[method-assign]
     download_chain.list_torrents = lambda self, status: [SimpleNamespace(**raw) for raw in world.get("downloads", [])]  # noqa: ARG005
-    command_module.SystemChain.__init__ = init_chain  # type: ignore[method-assign]
+    system_chain = command_module.SystemChain
+    files: dict[str, bytes] = {}
+    file_cache = SimpleNamespace(set=files.__setitem__, get=files.get, delete=files.pop)
+
+    def init_system(self: Any, *_args: Any, **_kwargs: Any) -> None:
+        init_chain(self)
+        self.filecache = file_cache
+
+    system_chain.__init__ = init_system  # type: ignore[method-assign]
+    system_chain.post_message = post  # type: ignore[method-assign]
+    system_chain.clear_cache = lambda self: call("clear_cache")  # type: ignore[method-assign]  # noqa: ARG005
+    system_chain.backup_plugins = staticmethod(lambda: None)  # type: ignore[method-assign]
+    system_chain._SystemChain__get_version_message = lambda self: "<版本>"  # type: ignore[attr-defined]  # noqa: SLF001, ARG005
+
+    def restart() -> tuple[bool, str]:
+        call("restart", marker=system_chain().load_cache(system_chain._restart_file))  # noqa: SLF001
+        files.clear()
+        return True, ""
+
+    system_module.SystemHelper = SimpleNamespace(restart=restart)  # type: ignore[assignment,misc]
     command_module.SystemChain.version = lambda self, channel, userid, source=None: log.add("call", {"name": "version"})  # noqa: ARG005
     scheduler = SimpleNamespace(start=lambda job_id: call("job", id=job_id))
     command_module.get_scheduler = lambda: scheduler
@@ -630,6 +656,18 @@ def child_dialogs(payload: dict[str, Any]) -> dict[str, Any]:  # noqa: C901, PLR
         return {**case, "userid": userid, "source": SOURCES[case["channel"]], "resolved_dirs": dirs,
                 "resolved_domains": {str(raw["id"]): raw["domain"] or site_domain(raw["url"]) for raw in world.get("sites", [])}, "steps": steps}
 
+    def restarted(marker: dict[str, Any]) -> dict[str, Any]:
+        """重启标记的文件内容，以及下一次启动、再下一次启动发出的消息。"""
+        chain = system_chain()
+        chain.save_cache(marker, system_chain._restart_file)  # noqa: SLF001
+        content = files[system_chain._restart_file]  # noqa: SLF001
+        log.take()
+        posts = []
+        for _ in range(2):
+            chain.restart_finish()
+            posts.append([item["post"] for item in log.take()])
+        return {"marker": marker, "file": content.hex(), "posts": posts}
+
     cases = [run(case) for case in (*authorization_scenes(), *media_scenes(), *list_scenes(), *command_scenes())]
     names = [case["name"] for case in cases]
     assert len(names) == len(set(names)), [name for name in names if names.count(name) > 1]
@@ -637,6 +675,7 @@ def child_dialogs(payload: dict[str, Any]) -> dict[str, Any]:  # noqa: C901, PLR
     assert MediaType.TV
     return {"dialogs": cases, "titles": [{"text": text, "title": title_rules.is_media_title_like(text), "link": bool(url_tools.is_link(text))} for text in TITLES],
             "callbacks": [{"data": data, "result": parse(data)} for data in CALLBACKS], "commands": commands_module.build_command_items(),
+            "restart": {"path": f"{DEFAULT_CACHE_REGION}/{system_chain._restart_file}", "markers": [restarted(marker) for marker in RESTART_MARKERS]},  # noqa: SLF001
             "menu": command._Command__trigger_register_commands_event()[1] if hasattr(command, "_Command__trigger_register_commands_event") else None}  # noqa: SLF001
 
 

@@ -193,8 +193,8 @@ Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目
 | `system_ops/modules.json` | `/system/moduletest/{moduleid}` 的 86 例：豆瓣、Fanart、TMDB 的各种状态码，目录与存储检查，五类服务的可用、不可用、初始化失败与没有实例，未启用、不移植与未知模块 | 同上 | 5e9c74d |
 | `message/units.json` | 消息通知（工单 #87）：真实的模板渲染 49 例（默认模板、自定义、坏模板与原始对象）、发送时段 23 组配置（跨午夜、坏数据）、按开关路由 224 例、通知开关 9 组、三个渠道的筛选与发送目标 94 例、Telegram 正文转换 17 例、网页实时消息 4 组；渠道客户端是记录器，时钟固定 | `export_message_contract.py` | 5e9c74d |
 | `message/api.json` | 消息历史、通知中心与渠道管理的 6 个接口（工单 #87）：一次性 PostgreSQL 上的 20 个场景、101 个请求（权限、分页、可见范围、清理时间的新旧格式、渠道配置的规整与校验、改名后登录缓存的迁移、管理动作的错误路径），逐请求记录响应、`ConfigChanged`、系统配置与登录缓存；联网的管理动作不在契约里，由 Rust 测试用本机替身验证 | 同上 | 5e9c74d |
-| `interaction/dialogs.json` | 聊天交互（工单 #88）：真实的消息链、媒体交互、`/sites` 与 `/subscribes`、整理交互和命令在四个渠道（Telegram、企业微信、微信 `ClawBot`、网页）上的 147 组对话、691 步（申请与关联码、权限、搜索订阅下载、按钮与翻页、会话过期与他人的会话、命令），逐步记录发出的消息、业务动作与事件；业务动作、授权与消息出口是记录器 | `export_interaction_contract.py` | 5e9c74d |
-| `interaction/titles.json` | 片名判断 67 条、按钮回调数据解析 22 条、命令清单与渠道菜单 | 同上 | 5e9c74d |
+| `interaction/dialogs.json` | 聊天交互（工单 #88）：真实的消息链、媒体交互、`/sites` 与 `/subscribes`、整理交互和命令在四个渠道（Telegram、企业微信、微信 `ClawBot`、网页）上的 152 组对话、707 步（申请与关联码、权限、搜索订阅下载、按钮与翻页、会话过期与他人的会话、命令），逐步记录发出的消息、业务动作与事件；业务动作、授权与消息出口是记录器 | `export_interaction_contract.py` | 5e9c74d |
+| `interaction/titles.json` | 片名判断 67 条、按钮回调数据解析 22 条、命令清单与渠道菜单；重启记录的位置与文件内容（十六进制），以及之后两次启动各自发出的通知 | 同上 | 5e9c74d |
 | `interaction/api.json` | `/message/`、`/message/web`、`/message/commands`、`/message/commands/run` 与 `/webhook/` 的 7 个接口、60 个请求（工单 #88）：企业微信回调地址校验、令牌与权限、网页消息的文本与图片、命令执行与校验错误、媒体服务器回调的表单与参数；消息链与回调链是记录器，记录交给它们的内容 | 同上 | 5e9c74d |
 | `user/schema.json` | 用户管理与渠道授权（工单 #86）：5 个请求体模型的 JSON Schema，渠道成员的能力清单、支持的渠道、需要能力的操作与公开操作 | `export_user_contract.py` | 5e9c74d |
 | `user/api.json` | 用户写接口 7 个与 `/authorization` 4 个（工单 #86）：一次性 PostgreSQL 上的 14 个场景、161 个请求与 115 次授权服务调用（权限、请求校验、最后一个超级管理员、头像、个人配置、申请、审批、关联码、渠道停用与账号变更的影响），逐步记录响应或错误、私发的消息与各数据表的变化；时钟固定，密码哈希与关联码不写入 | 同上 | 5e9c74d |
@@ -339,7 +339,7 @@ c67684a 与 00a69a6 之间只加了结构基线脚本、一个清理迁移和 `M
   （同文件另有有状态模拟服务上的端到端用例：下载完成 → 定时整理 → 已整理标签/删种，含杀进程后恢复）。
 - **聊天交互**（`interaction/`）：不需要数据库，时钟固定。随机的会话编号换成 `<id>`，步骤里的 `{id}` 是最近一次输出里的编号；业务动作（搜索、下载、订阅、
   站点、整理）与授权按契约内 `world` 应答并记录。`api.json` 只比对接口行为：`calls` 里的 `process`、`web`、`webhook` 是交给两条链的内容，Rust 的
-  网页消息由 `routes/message.rs` 的单元测试比对，Emby 回调由 `crates/mp-api/tests/interaction_http.rs` 用本机替身验证；损坏的 multipart 表单
+  网页消息由 `routes/message.rs` 的单元测试比对，重启记录由 `restart_notice.rs` 的单元测试逐字节比对，Emby 回调由 `crates/mp-api/tests/interaction_http.rs` 用本机替身验证；损坏的 multipart 表单
   Python 为 500，Rust 为 400。Rust 回放在 `crates/mp-interaction/tests/dialogs.rs` 与 `crates/mp-api/tests/interaction_http.rs`；有意的差异见
   `crates/mp-interaction/src/lib.rs`，由各自的测试断言。渠道的验签、去重、停止与重载在 `crates/mp-message/tests/receive.rs`。
 - **订阅仓储与规则**（`subscribe/`）：`repository.json` 与 `api.json` 在一次性 PostgreSQL（`--pg-url`，库名带 `--pg-prefix`）上生成，墙上时钟固定为

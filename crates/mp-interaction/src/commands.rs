@@ -28,9 +28,9 @@ enum Run {
     Subscribes,
     Downloading,
     Redo,
+    ClearCache,
+    Restart,
     Version,
-    /// 还没有实现。
-    Unsupported,
 }
 
 struct Preset {
@@ -54,7 +54,7 @@ const fn preset(
     }
 }
 
-/// 内置命令，顺序同 Python。清理缓存由 #94、重启由 #92 实现。
+/// 内置命令，顺序同 Python。
 static PRESETS: [Preset; 10] = [
     preset(
         "/cookiecloud",
@@ -78,8 +78,8 @@ static PRESETS: [Preset; 10] = [
         Some("管理"),
     ),
     preset("/redo", Run::Redo, "手动整理", None),
-    preset("/clear_cache", Run::Unsupported, "清理缓存", Some("管理")),
-    preset("/restart", Run::Unsupported, "重启系统", Some("管理")),
+    preset("/clear_cache", Run::ClearCache, "清理缓存", Some("管理")),
+    preset("/restart", Run::Restart, "重启系统", Some("管理")),
     preset("/version", Run::Version, "当前版本", Some("管理")),
 ];
 
@@ -145,8 +145,46 @@ pub struct DownloadingTask {
     pub progress: f64,
 }
 
+/// 重启完成后要通知的人。
+#[derive(Debug, Clone, PartialEq)]
+pub struct RestartNotice {
+    /// 渠道取值。
+    pub channel: String,
+    /// 来源配置名称。
+    pub source: Option<String>,
+    /// 用户标识，保留原来的类型。
+    pub userid: Value,
+}
+
+impl RestartNotice {
+    /// 重启完成的消息（`SystemChain.restart_finish`）；`versions` 是后端与前端版本。
+    #[must_use]
+    pub fn finished(self, versions: &(String, String)) -> Message {
+        let context = Context {
+            channel: ChatChannel::from_value(&self.channel),
+            source: self.source,
+            userid: self.userid,
+            username: None,
+            message_id: Value::Null,
+            chat_id: None,
+        };
+        context.reply(format!("系统已重启完成！\n{}", version_text(versions)))
+    }
+}
+
+/// `/version` 的内容。
+fn version_text((server, front): &(String, String)) -> String {
+    format!("当前后端版本：{server}\n当前前端版本：{front}")
+}
+
 /// 命令用到的系统能力。
 pub trait CommandActions: Send + Sync {
+    /// 清理可以重新获取的缓存。
+    fn clear_cache(&self) -> BoxFuture<'_, Result<(), String>>;
+    /// 当前部署能否重启；不能时返回给用户看的原因。
+    fn can_restart(&self) -> Result<(), String>;
+    /// 记下完成后要通知的人并请求重启，立即返回；没有受理时返回原因，也不留下记录。
+    fn restart(&self, notice: Option<RestartNotice>) -> BoxFuture<'_, Result<(), String>>;
     /// 启动定时服务，执行结束后返回；没有登记或正在运行时直接返回（同 Python）。
     fn run_job(&self, id: &'static str) -> BoxFuture<'_, ()>;
     /// 正在下载的任务。
@@ -391,16 +429,41 @@ impl Commands {
             Run::Downloading => self.downloading(context).await?,
             Run::Redo => self.transfer().redo(context, args).await,
             Run::Version => {
-                let (server, front) = self.parts.actions.versions();
-                let title = format!("当前后端版本：{server}\n当前前端版本：{front}");
+                let title = version_text(&self.parts.actions.versions());
                 gateway.post(context.reply(title)).await;
             }
-            Run::Unsupported => {
-                let title = format!("暂不支持{}", preset.description);
-                gateway.post(context.reply(title)).await;
+            Run::ClearCache => {
+                self.parts.actions.clear_cache().await?;
+                gateway.post(context.reply("缓存清理完成！")).await;
+            }
+            Run::Restart => {
+                if let Err(reason) = self.restart(context, known).await {
+                    tracing::warn!("没有重启：{reason}");
+                    if known {
+                        gateway.post(context.reply(reason)).await;
+                    }
+                }
             }
         }
         Ok(())
+    }
+
+    /// `SystemChain.restart`：先把回复发出去，再请求重启；不能重启时返回原因。
+    async fn restart(&self, context: &Context, known: bool) -> Result<(), String> {
+        let (gateway, actions) = (&self.parts.gateway, &self.parts.actions);
+        actions.can_restart()?;
+        let channel = context.channel.filter(|_| known);
+        let notice = channel.map(|channel| RestartNotice {
+            channel: channel.value().to_owned(),
+            source: context.source.clone(),
+            userid: context.userid.clone(),
+        });
+        if notice.is_some() {
+            let title = "系统正在重启，请耐心等候！";
+            gateway.post(context.reply(title)).await;
+            gateway.flush().await;
+        }
+        actions.restart(notice).await
     }
 
     /// `remote_downloading`。

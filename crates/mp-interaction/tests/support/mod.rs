@@ -12,7 +12,9 @@ use mp_download::submission::identity::ConvertedIdentity;
 use mp_download::submission::{DownloadContext, TorrentInfo};
 use mp_interaction::access::{Access, Outcome};
 use mp_interaction::chain::{ChainParts, Incoming, MessageChain, PluginInput};
-use mp_interaction::commands::{CommandActions, CommandParts, Commands, DownloadingTask};
+use mp_interaction::commands::{
+    CommandActions, CommandParts, Commands, DownloadingTask, RestartNotice,
+};
 use mp_interaction::context::{ChatChannel, Context};
 use mp_interaction::gateway::Gateway;
 use mp_interaction::list::ListInteraction;
@@ -190,6 +192,10 @@ impl Gateway for World {
         if !version {
             self.push("post", dump(&message));
         }
+        Box::pin(async {})
+    }
+
+    fn flush(&self) -> BoxFuture<'_, ()> {
         Box::pin(async {})
     }
 
@@ -665,6 +671,27 @@ impl CommandActions for World {
 
     fn downloading_url(&self) -> Option<String> {
         Some("http://mp/#/downloading".into())
+    }
+
+    fn clear_cache(&self) -> BoxFuture<'_, Failure<()>> {
+        self.call("clear_cache", json!({}));
+        Box::pin(async { Ok(()) })
+    }
+
+    fn can_restart(&self) -> Failure<()> {
+        match self.data["world"]["cannot_restart"].as_str() {
+            Some(reason) => Err(reason.to_owned()),
+            None => Ok(()),
+        }
+    }
+
+    fn restart(&self, notice: Option<RestartNotice>) -> BoxFuture<'_, Failure<()>> {
+        let marker = notice.map(|notice| {
+            json!({"channel": notice.channel, "userid": notice.userid, "source": notice.source})
+        });
+        self.call("restart", json!({"marker": marker}));
+        let refused = self.data["world"]["refused"].as_str().map(str::to_owned);
+        Box::pin(async { refused.map_or(Ok(()), Err) })
     }
 
     fn versions(&self) -> (String, String) {
