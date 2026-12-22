@@ -1,0 +1,554 @@
+{
+ "channels": {
+  "telegram": "Telegram",
+  "wechat": "微信",
+  "wechatclawbot": "微信ClawBot"
+ },
+ "meta": {
+  "generator": "scripts/export_user_contract.py",
+  "git": {
+   "dirty": false,
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e"
+  },
+  "hostname": "contract-host",
+  "packages": {
+   "fastapi": "0.141.1",
+   "pydantic": "2.13.4",
+   "sqlalchemy": "2.0.52"
+  },
+  "python": "3.14.11",
+  "requests": 5
+ },
+ "operation_scopes": {
+  "download.add": "download",
+  "download.clients": "download",
+  "download.history.list": "download",
+  "download.paths": "download",
+  "download.tasks.active": "download",
+  "media.recognize": "search",
+  "search.torrents": "search",
+  "subscription.add": "subscribe",
+  "subscription.delete": "subscribe",
+  "subscription.delete_by_media": "subscribe",
+  "subscription.execution.cancel": "subscribe",
+  "subscription.execution.get": "subscribe",
+  "subscription.execution.list": "subscribe",
+  "subscription.files": "subscribe",
+  "subscription.find": "subscribe",
+  "subscription.get": "subscribe",
+  "subscription.history": "subscribe",
+  "subscription.list": "subscribe",
+  "subscription.reset": "subscribe",
+  "subscription.search": "subscribe",
+  "subscription.status.update": "subscribe",
+  "subscription.update": "subscribe"
+ },
+ "public_operations": [
+  "media.detail",
+  "media.episode_group.seasons",
+  "media.episode_groups",
+  "media.episode_schedule",
+  "media.person.credits",
+  "media.person.search",
+  "media.search",
+  "media.seasons",
+  "plugin.statistics"
+ ],
+ "requests": {
+  "ChannelMemberCreate": {
+   "attributes": false,
+   "extra": "ignore",
+   "name": "ChannelMemberCreate",
+   "s": {
+    "fields": [
+     {
+      "n": "status",
+      "req": true,
+      "s": {
+       "t": "literal",
+       "v": [
+        "approved",
+        "rejected",
+        "disabled"
+       ]
+      }
+     },
+     {
+      "n": "role",
+      "req": false,
+      "s": {
+       "t": "literal",
+       "v": [
+        "member",
+        "admin"
+       ]
+      }
+     },
+     {
+      "n": "scopes",
+      "req": false,
+      "s": {
+       "s": {
+        "t": "literal",
+        "v": [
+         "search",
+         "subscribe",
+         "download",
+         "schedule"
+        ]
+       },
+       "t": "list"
+      }
+     },
+     {
+      "n": "notification_id",
+      "req": true,
+      "s": {
+       "max_length": 128,
+       "min_length": 1,
+       "t": "str"
+      }
+     },
+     {
+      "n": "sender_id",
+      "req": true,
+      "s": {
+       "max_length": 256,
+       "min_length": 1,
+       "t": "str"
+      }
+     },
+     {
+      "n": "display_name",
+      "req": false,
+      "s": {
+       "max_length": 256,
+       "t": "str"
+      }
+     }
+    ],
+    "kind": "model",
+    "t": "fields"
+   },
+   "t": "model"
+  },
+  "ChannelMemberUpdate": {
+   "attributes": false,
+   "extra": "ignore",
+   "name": "ChannelMemberUpdate",
+   "s": {
+    "fields": [
+     {
+      "n": "status",
+      "req": true,
+      "s": {
+       "t": "literal",
+       "v": [
+        "approved",
+        "rejected",
+        "disabled"
+       ]
+      }
+     },
+     {
+      "n": "role",
+      "req": false,
+      "s": {
+       "t": "literal",
+       "v": [
+        "member",
+        "admin"
+       ]
+      }
+     },
+     {
+      "n": "scopes",
+      "req": false,
+      "s": {
+       "s": {
+        "t": "literal",
+        "v": [
+         "search",
+         "subscribe",
+         "download",
+         "schedule"
+        ]
+       },
+       "t": "list"
+      }
+     }
+    ],
+    "kind": "model",
+    "t": "fields"
+   },
+   "t": "model"
+  },
+  "CurrentUserUpdate": {
+   "attributes": false,
+   "extra": "forbid",
+   "name": "CurrentUserUpdate",
+   "s": {
+    "fields": [
+     {
+      "n": "email",
+      "req": false,
+      "s": {
+       "s": {
+        "t": "str"
+       },
+       "t": "nullable"
+      }
+     },
+     {
+      "n": "avatar",
+      "req": false,
+      "s": {
+       "s": {
+        "t": "str"
+       },
+       "t": "nullable"
+      }
+     },
+     {
+      "n": "settings",
+      "req": false,
+      "s": {
+       "s": {
+        "k": {
+         "t": "str"
+        },
+        "t": "dict",
+        "v": {
+         "t": "any"
+        }
+       },
+       "t": "nullable"
+      }
+     },
+     {
+      "n": "password",
+      "req": false,
+      "s": {
+       "s": {
+        "t": "str"
+       },
+       "t": "nullable"
+      }
+     }
+    ],
+    "kind": "model",
+    "t": "fields"
+   },
+   "t": "model"
+  },
+  "UserCreate": {
+   "attributes": true,
+   "extra": "ignore",
+   "name": "UserCreate",
+   "s": {
+    "fields": [
+     {
+      "n": "name",
+      "req": true,
+      "s": {
+       "t": "str"
+      }
+     },
+     {
+      "n": "email",
+      "req": false,
+      "s": {
+       "s": {
+        "t": "str"
+       },
+       "t": "nullable"
+      }
+     },
+     {
+      "n": "is_active",
+      "req": false,
+      "s": {
+       "s": {
+        "t": "bool"
+       },
+       "t": "nullable"
+      }
+     },
+     {
+      "n": "is_superuser",
+      "req": false,
+      "s": {
+       "t": "bool"
+      }
+     },
+     {
+      "n": "avatar",
+      "req": false,
+      "s": {
+       "s": {
+        "t": "str"
+       },
+       "t": "nullable"
+      }
+     },
+     {
+      "n": "is_otp",
+      "req": false,
+      "s": {
+       "s": {
+        "t": "bool"
+       },
+       "t": "nullable"
+      }
+     },
+     {
+      "n": "permissions",
+      "req": false,
+      "s": {
+       "s": {
+        "extra": "ignore",
+        "fields": [
+         {
+          "n": "search",
+          "req": false,
+          "s": {
+           "t": "bool"
+          }
+         },
+         {
+          "n": "subscribe",
+          "req": false,
+          "s": {
+           "t": "bool"
+          }
+         },
+         {
+          "n": "manage",
+          "req": false,
+          "s": {
+           "t": "bool"
+          }
+         },
+         {
+          "n": "admin",
+          "req": false,
+          "s": {
+           "t": "bool"
+          }
+         },
+         {
+          "n": "features",
+          "req": false,
+          "s": {
+           "k": {
+            "t": "str"
+           },
+           "t": "dict",
+           "v": {
+            "t": "bool"
+           }
+          }
+         }
+        ],
+        "kind": "typed_dict",
+        "name": "UserPermissions",
+        "t": "fields"
+       },
+       "t": "nullable"
+      }
+     },
+     {
+      "n": "settings",
+      "req": false,
+      "s": {
+       "s": {
+        "k": {
+         "t": "str"
+        },
+        "t": "dict",
+        "v": {
+         "t": "any"
+        }
+       },
+       "t": "nullable"
+      }
+     },
+     {
+      "n": "password",
+      "req": false,
+      "s": {
+       "s": {
+        "t": "str"
+       },
+       "t": "nullable"
+      }
+     }
+    ],
+    "kind": "model",
+    "t": "fields"
+   },
+   "t": "model"
+  },
+  "UserUpdate": {
+   "attributes": true,
+   "extra": "ignore",
+   "name": "UserUpdate",
+   "s": {
+    "fields": [
+     {
+      "n": "name",
+      "req": true,
+      "s": {
+       "t": "str"
+      }
+     },
+     {
+      "n": "email",
+      "req": false,
+      "s": {
+       "s": {
+        "t": "str"
+       },
+       "t": "nullable"
+      }
+     },
+     {
+      "n": "is_active",
+      "req": false,
+      "s": {
+       "s": {
+        "t": "bool"
+       },
+       "t": "nullable"
+      }
+     },
+     {
+      "n": "is_superuser",
+      "req": false,
+      "s": {
+       "t": "bool"
+      }
+     },
+     {
+      "n": "avatar",
+      "req": false,
+      "s": {
+       "s": {
+        "t": "str"
+       },
+       "t": "nullable"
+      }
+     },
+     {
+      "n": "is_otp",
+      "req": false,
+      "s": {
+       "s": {
+        "t": "bool"
+       },
+       "t": "nullable"
+      }
+     },
+     {
+      "n": "permissions",
+      "req": false,
+      "s": {
+       "s": {
+        "extra": "ignore",
+        "fields": [
+         {
+          "n": "search",
+          "req": false,
+          "s": {
+           "t": "bool"
+          }
+         },
+         {
+          "n": "subscribe",
+          "req": false,
+          "s": {
+           "t": "bool"
+          }
+         },
+         {
+          "n": "manage",
+          "req": false,
+          "s": {
+           "t": "bool"
+          }
+         },
+         {
+          "n": "admin",
+          "req": false,
+          "s": {
+           "t": "bool"
+          }
+         },
+         {
+          "n": "features",
+          "req": false,
+          "s": {
+           "k": {
+            "t": "str"
+           },
+           "t": "dict",
+           "v": {
+            "t": "bool"
+           }
+          }
+         }
+        ],
+        "kind": "typed_dict",
+        "name": "UserPermissions",
+        "t": "fields"
+       },
+       "t": "nullable"
+      }
+     },
+     {
+      "n": "settings",
+      "req": false,
+      "s": {
+       "s": {
+        "k": {
+         "t": "str"
+        },
+        "t": "dict",
+        "v": {
+         "t": "any"
+        }
+       },
+       "t": "nullable"
+      }
+     },
+     {
+      "n": "id",
+      "req": true,
+      "s": {
+       "t": "int"
+      }
+     },
+     {
+      "n": "password",
+      "req": false,
+      "s": {
+       "s": {
+        "t": "str"
+       },
+       "t": "nullable"
+      }
+     }
+    ],
+    "kind": "model",
+    "t": "fields"
+   },
+   "t": "model"
+  }
+ },
+ "scopes": [
+  "search",
+  "subscribe",
+  "download",
+  "schedule"
+ ]
+}

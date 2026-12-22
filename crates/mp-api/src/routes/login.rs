@@ -204,7 +204,7 @@ pub(crate) fn token_with_cookie(
     secure: bool,
 ) -> Result<Response, ApiError> {
     let (body, level) = service.token_response(user)?;
-    let payload = AuthService::login_payload(user, level);
+    let payload = service.login_payload(user, level);
     let existing = request_cookie(headers, &service.cookie_name());
     let mut response = response::raw(&body);
     if let Some(cookie) = service.resource_cookie(existing.as_deref(), &payload, secure)

@@ -5,6 +5,8 @@
 //!   level, purpose`，渠道声明随后。JSON 与 Python `json.dumps` 一样转义非 ASCII 字符，同一时刻
 //!   签发的令牌与 Python 版逐字节一致。
 //! - `exp`/`iat` 取 `floor(now + 有效期)` 与 `floor(now)`（`PyJWT` 把 `datetime` 转成整数秒）。
+//! - 本版签发的令牌另带 `credential` 声明（[`credential_fingerprint`]），校验身份时与当前账号比对，改密码后旧令牌
+//!   立即失效；Python 版没有这个声明。
 //! - 认证令牌用 `SECRET_KEY`，资源令牌（`purpose = "resource"`）用 `RESOURCE_SECRET_KEY`，
 //!   默认有效期分别为 `ACCESS_TOKEN_EXPIRE_MINUTES` 分钟与 `RESOURCE_ACCESS_TOKEN_EXPIRE_SECONDS` 秒。
 
@@ -119,6 +121,8 @@ pub struct TokenClaims {
     pub agent_method: Option<String>,
     /// 固定路径。
     pub agent_path: Option<String>,
+    /// 账号凭据指纹；为空时不写入（与 Python 版逐字节一致）。
+    pub credential: Option<String>,
 }
 
 impl TokenClaims {
@@ -138,8 +142,22 @@ impl TokenClaims {
             agent_operation: None,
             agent_method: None,
             agent_path: None,
+            credential: None,
         }
     }
+}
+
+/// 账号凭据指纹：改密码、删除后重建同编号账号都会变化，不泄露密码哈希。
+#[must_use]
+pub fn credential_fingerprint(
+    secret_key: &str,
+    user_id: i64,
+    identity: &str,
+    hashed_password: Option<&str>,
+) -> String {
+    let key = hmac::Key::new(hmac::HMAC_SHA256, secret_key.as_bytes());
+    let text = serde_json::json!(["credential", user_id, identity, hashed_password]).to_string();
+    URL_SAFE_NO_PAD.encode(&hmac::sign(&key, text.as_bytes()).as_ref()[..16])
 }
 
 /// 签发失败（参数非法，对应 Python 的 `ValueError`）。
@@ -218,6 +236,9 @@ pub fn create_access_token(
         push_field(&mut payload, "agent_method", method);
         push_field(&mut payload, "agent_path", path);
     }
+    if let Some(credential) = &claims.credential {
+        push_field(&mut payload, "credential", credential);
+    }
     payload.push('}');
 
     let signing_input = format!("{HEADER_B64}.{}", URL_SAFE_NO_PAD.encode(payload));
@@ -261,6 +282,9 @@ pub struct TokenPayload {
     pub agent_method: Option<String>,
     /// 固定路径。
     pub agent_path: Option<String>,
+    /// 账号凭据指纹（Python 版的载荷没有这一项）。
+    #[serde(skip)]
+    pub credential: Option<String>,
 }
 
 impl TokenPayload {
@@ -278,6 +302,7 @@ impl TokenPayload {
             agent_operation: lax::optional_str(claims.get("agent_operation"))?,
             agent_method: lax::optional_str(claims.get("agent_method"))?,
             agent_path: lax::optional_str(claims.get("agent_path"))?,
+            credential: lax::optional_str(claims.get("credential"))?,
         })
     }
 }

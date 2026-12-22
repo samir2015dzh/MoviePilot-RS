@@ -7,18 +7,20 @@
 //! - `/system/update/{status,check,download,install}`：站点资源包的更新状态、立即检查（可刷新已下载未安装的旧包）、
 //!   后台下载与确认安装（工单 #63，见 `mp-resource`）；站点资源服务未启动（没有配置辅助进程的解释器）时，
 //!   状态只回显自动更新开关、`updates` 为空，下载与安装提示“当前运行环境不支持升级操作！”；
-//! - `/system/message`：系统消息 SSE（Rust 版暂无消息来源，只发心跳）。
+//! - `/system/message`：系统消息 SSE，账号失效后结束。
 
+use std::sync::Arc;
 use std::time::Duration;
 
 use axum::body::Body;
 use axum::body::Bytes;
-use axum::extract::{Path, State};
+use axum::extract::{Extension, Path, State};
 use axum::http::HeaderMap;
 use axum::http::{HeaderValue, Method, StatusCode, header};
 use axum::response::Response;
 use axum::routing::{get, post};
 use mp_auth::service::AuthService;
+use mp_auth::token::TokenPayload;
 use mp_config::{FIELDS, Settings};
 use mp_message::system::SystemMessages;
 use serde_json::{Map, Value, json};
@@ -656,17 +658,27 @@ async fn update_install(
 /// `GET /system/message`：SSE，每 3 秒推送一次积压的实时消息，没有时发空心跳；服务停止时结束。
 ///
 /// 每条消息只推给先取到它的连接（与 Python 共用一个队列相同）。
-async fn message(State(state): State<AppState>) -> Response {
+/// 每次推送前重新核对登录身份：账号停用、降权或改密码后，已打开的连接也随之结束。
+async fn message(
+    State(state): State<AppState>,
+    Extension(user): Extension<TokenPayload>,
+) -> Result<Response, ApiError> {
+    let service = state.auth()?;
     let queue = state.messenger().map(|m| m.service().system().clone());
     let stop = state.subscriptions().stop;
-    let stream =
-        futures_util::stream::unfold((queue, stop, true), |(queue, stop, first)| async move {
+    let stream = futures_util::stream::unfold(true, move |first| {
+        let (service, user) = (Arc::clone(&service), user.clone());
+        let (queue, stop) = (queue.clone(), stop.clone());
+        async move {
             if !first {
                 for _ in 0..30 {
                     if stop.is_stopped() {
                         return None;
                     }
                     tokio::time::sleep(Duration::from_millis(100)).await;
+                }
+                if service.validate_token_identity(&user).await.is_err() {
+                    return None;
                 }
             }
             let messages = queue
@@ -680,18 +692,16 @@ async fn message(State(state): State<AppState>) -> Response {
                     out + "data: " + message + "\n\n"
                 })
             };
-            Some((
-                Ok::<_, std::convert::Infallible>(text),
-                (queue, stop, false),
-            ))
-        });
+            Some((Ok::<_, std::convert::Infallible>(text), false))
+        }
+    });
     let mut response = Response::new(Body::from_stream(stream));
     *response.status_mut() = StatusCode::OK;
     response.headers_mut().insert(
         header::CONTENT_TYPE,
         HeaderValue::from_static("text/event-stream; charset=utf-8"),
     );
-    response
+    Ok(response)
 }
 
 #[cfg(test)]
