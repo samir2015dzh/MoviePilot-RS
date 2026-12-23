@@ -111,7 +111,8 @@ async fn built_in_plugin() {
     let listed = app.plugin("GET", "?state=installed", &token, &none).await;
     assert_eq!(listed["data"], json!([]));
     let listed = app.plugin("GET", "?state=market", &token, &none).await;
-    assert_eq!(listed["data"][0]["id"], "Sample");
+    let mut cards = listed["data"].as_array().unwrap().iter();
+    assert!(cards.any(|card| card["id"] == "Sample"), "{listed}");
     assert!(!app.has_job("Sample_Tidy"));
     assert_eq!(app.count("plugininstance").await, 0);
     app.stop().await;
@@ -170,6 +171,7 @@ async fn identifiers() {
     const URL_PATH: &str = "/words/main/TV.txt";
     let world = World::new("acceptance_identifiers").await;
     let proxy = MockProxy::start(Map::new()).await;
+    proxy.record_extra_headers(&["authorization"]);
     let publish = |lines: &str| {
         let words = json!({"host": "raw.githubusercontent.com", "path": URL_PATH,
                            "responses": [{"status": 200, "text": lines}]});
@@ -213,7 +215,9 @@ async fn identifiers() {
     proxy.take();
     app.run(job).await;
     let sent = proxy.take().0;
-    assert_eq!(sent[0]["path"], URL_PATH);
+    let mut words = sent.iter().filter(|request| request["path"] == URL_PATH);
+    let headers = &words.next().unwrap()["headers"];
+    assert_eq!(headers["authorization"], "Bearer github-token-0000");
     assert_eq!(
         named("%E5%85%B1%E4%BA%AB%E6%97%A7%E5%90%8D").await,
         "共享新名"
@@ -229,9 +233,11 @@ async fn identifiers() {
                 let mut new = old.as_array().unwrap().clone();
                 new.push(json!(format!("手写旧{number} => 手写新{number}")));
                 let body = json!({"identifiers": new, "expected_identifiers": old});
-                let done = app.http("POST", "/system/identifiers", &token, &body.to_string());
-                if done.await["success"] == true {
-                    break;
+                let body = body.to_string();
+                let done = app.exchange("POST", "/system/identifiers", &token, &body);
+                match done.await {
+                    (200, _) => break,
+                    (status, reply) => assert_eq!(status, 409, "{reply}"),
                 }
             }
         }
@@ -245,7 +251,8 @@ async fn identifiers() {
     let subscribed = async {
         for number in 0..5 {
             let body = json!({"id": id, "custom_words": format!("订阅旧名 => 订阅新名{number}")});
-            let done = app.http("PUT", "/subscribe/", &token, &body.to_string());
+            let body = body.to_string();
+            let done = app.http("PUT", "/subscribe/", &token, &body);
             assert_eq!(done.await["success"], true);
         }
     };
