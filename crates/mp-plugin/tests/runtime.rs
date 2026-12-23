@@ -337,6 +337,14 @@ async fn a_crashing_plugin_does_not_affect_others() {
         Status::LoadFailed
     );
 
+    // 保存新配置时再加载一次：仍然有误的说明原因，改对了就开始运行。
+    let failed = h.configure(json!({"init": "panic", "x": 1})).await;
+    assert!(matches!(failed, Err(ChangeError::Refused(_))), "{failed:?}");
+    assert_eq!(h.jobs(), ["Other_Work"]);
+    h.configure(json!({"x": 1})).await.expect("配置");
+    assert_eq!(h.jobs(), ["Other_Work", "Probe_Work"]);
+    assert_eq!(h.runtime.summary()["failed_count"], 0);
+
     h.runtime.reset("Probe").await.expect("重置");
     assert_eq!(h.jobs(), ["Other_Work", "Probe_Work"]);
     h.configure(json!({"mode": "panic"})).await.expect("配置");

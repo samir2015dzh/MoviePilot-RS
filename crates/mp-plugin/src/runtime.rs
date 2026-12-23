@@ -492,7 +492,7 @@ impl PluginRuntime {
         .await
     }
 
-    /// 保存业务配置，并按新配置重新构造正在运行的插件。
+    /// 保存业务配置，并按新配置重新构造正在运行的插件；启用了却没能加载的（多半是原来的配置有误）再加载一次。
     pub async fn update_config(
         &self,
         id: &str,
@@ -515,6 +515,13 @@ impl PluginRuntime {
                     .save_config(&id, registration.manifest.id, &config)
                     .await?;
                 let Some(running) = this.running(&id) else {
+                    if let Some(target) = this.target(&id).await?
+                        && this.launch(&target, &lease).await == Status::LoadFailed
+                    {
+                        return Err(ChangeError::Refused(
+                            "配置已保存，但插件仍然没能加载，请查看插件日志".into(),
+                        ));
+                    }
                     return Ok(());
                 };
                 lease.step(&id, "init_plugin");

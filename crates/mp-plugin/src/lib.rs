@@ -25,7 +25,8 @@
 //! 2. 定义一个结构体，放 [`PluginContext`]、解析好的配置和业务依赖；实现 [`Plugin`] 的 `enabled`、`form`，再实现登记过的
 //!    `page`、`dashboard`、`services`、`run_service`、`on_event`、`call_api`。保存配置会构造新对象，配置直接放字段里，不加锁。
 //! 3. 写构造函数 `async fn create(依赖, ctx, config) -> PluginResult<Arc<dyn Plugin>>`，对应 `init_plugin`。这里只解析配置、
-//!    读数据，不联网。配置写错时返回错误：已经在运行的保持原样，错误文字给用户看，不能带凭据。
+//!    读数据，不联网。Python 版能接受的旧配置都要能构造：写错的单项（如 cron 表达式）记日志并跳过；返回错误会让插件在启动时
+//!    加载失败，连设置页都打不开，只用于确实没法构造的情况。错误文字给用户看，不能带凭据。
 //! 4. “立即运行一次”：在构造函数里用 [`PluginContext::later`] 排一个延迟任务，再用 [`PluginContext::save_config`] 把开关写回
 //!    `false`。
 //! 5. 旧数据不用迁移：[`PluginContext::config`]、[`PluginContext::data`] 读的就是 Python 写下的内容，注意 Python 可能存了字符串
@@ -81,6 +82,7 @@
 //!
 //! - 保存配置时先构造新对象再替换；构造失败时原来的继续运行，接口说明原因。Python 会留下初始化到一半的插件并回 500。
 //! - 初始化最多 2 分钟；停用时等在途任务 5 秒，再取消；释放资源最多 10 秒。Python 没有上限。
+//! - 启用了却加载失败的插件，保存新配置时再加载一次；Python 要手动重载。
 //! - 认证等级变化时只加载或停下受影响的插件，Python 重新加载全部。
 //!
 //! 其他：
