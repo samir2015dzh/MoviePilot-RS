@@ -118,6 +118,8 @@ pub fn routes() -> Vec<Value> {
 pub struct Studio {
     pub world: World,
     pub tmdb: MockProxy,
+    /// 启动时的时钟
+    pub at: Timestamp,
     events: Arc<Mutex<Vec<Value>>>,
     /// 整理后是否应当刮削
     scraping: bool,
@@ -149,13 +151,14 @@ impl Studio {
         Self {
             world,
             tmdb,
+            at: start(),
             events: Arc::default(),
             scraping,
         }
     }
 
     pub async fn boot(&self) -> App {
-        let app = self.world.boot_without_catalog(start()).await;
+        let app = self.world.boot_without_catalog(self.at).await;
         let settings = Arc::new(app.state.auth().unwrap().settings().clone());
         let chain = RecognitionChain::from_settings(
             &settings,

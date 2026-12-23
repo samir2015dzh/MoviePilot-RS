@@ -19,12 +19,11 @@ use mp_download::DownloaderRuntime;
 use mp_library::MediaServerRuntime;
 use mp_message::system::SystemMessage;
 use mp_message::{Message, MessageService, RenderContext};
-use mp_outbox::HandlerRegistry;
 use mp_plugin::runtime::{PluginRuntime, RuntimeParts};
 use mp_plugin::{Host, PluginStore, Registration};
 use mp_recognize::ChainHandle;
 use mp_resource::SiteResources;
-use mp_runtime::event::{BoxFuture, EventBus, EventType};
+use mp_runtime::event::{BoxFuture, EventBus};
 use mp_runtime::scheduler::{Scheduler, SchedulerConfig};
 use tokio::sync::watch;
 
@@ -84,15 +83,6 @@ impl Host for AppHost {
         let page = format!("#/plugins?tab=installed&id={instance_id}");
         mp_api::download_submit::page_url(&self.auth.settings().app_domain, &page)
     }
-}
-
-/// 登记插件的整理完成事件的派发：这种事件只经 Outbox 逐处理器投递，不像添加订阅、添加下载那样提交后直接上总线。
-/// 停用的插件跳过，还没加载的稍后重试。
-pub fn outbox(registry: HandlerRegistry, bus: &EventBus) -> HandlerRegistry {
-    let ids = mp_plugin_episodegroup::MANIFEST.handler_ids(EventType::TransferComplete);
-    ids.iter().fold(registry, |registry, id| {
-        crate::subscribe_events::transfer_outbox(registry, bus, id)
-    })
 }
 
 /// 创建插件运行时并接到定时服务与接口，在定时服务初始化之前调用；插件由 [`start`] 加载。`level` 是站点认证等级，

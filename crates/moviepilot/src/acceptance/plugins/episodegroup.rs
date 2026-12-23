@@ -55,7 +55,9 @@ async fn dispatch(app: &App, query: &str) {
 /// 按 Python 留下的配置加载；只入库一集时对不上、不写；两集齐了自动改写 Emby 并换图；数据页按钮调用的接口
 /// 再执行一次时没有变化，不重复写；忽略后数据删除。
 async fn episode_group() {
-    let studio = Studio::new("acceptance_episode_group", false).await;
+    let mut studio = Studio::new("acceptance_episode_group", false).await;
+    // 整理按系统时间记录事件，一天以前的不派发给插件；从现在开始，不论在哪天执行都一样。
+    studio.at = jiff::Timestamp::now();
     studio.tmdb.configure(&group_routes(), None);
     let world = &studio.world;
     let pool = connect(world.db.options()).await;

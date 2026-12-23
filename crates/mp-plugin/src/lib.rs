@@ -59,7 +59,7 @@
 //!
 //! `AutoSignIn` 还发布 `PluginAction`（[`PluginContext::emit`]），并读另一个插件的配置（[`PluginContext::config_of`]），`DownloaderHelper` 读 #99 的配置。广播事件按登记次序交给
 //! 启用的插件，一个失败不影响其他插件；经 Outbox 投递的（下载、整理、订阅）失败后重试，插件要能重复处理同一事件。
-//! 整理完成的事件只经 Outbox 投递，订阅它的插件要在 `moviepilot` 的 `plugins::outbox` 里登记派发。
+//! 子投递按登记信息自动派发，不用另外登记，规则见 `moviepilot` 的 `event_delivery`。
 //!
 //! 没有接的，9 个插件都不用：
 //!

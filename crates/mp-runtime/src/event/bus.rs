@@ -732,7 +732,18 @@ impl EventBus {
         self.trigger_broadcast(Event::new(event_type, data, priority));
     }
 
-    fn trigger_broadcast(&self, event: Event) {
+    /// 同 [`Self::post`]；总线正在停止、没有收下时返回假。
+    #[must_use]
+    pub fn try_post(
+        &self,
+        event_type: EventType,
+        data: Option<Value>,
+        priority: Option<i64>,
+    ) -> bool {
+        self.trigger_broadcast(Event::new(event_type, data, priority))
+    }
+
+    fn trigger_broadcast(&self, event: Event) -> bool {
         debug!("Triggering broadcast event: {event}");
         if event.event_type == EventKind::Broadcast(EventType::SystemError)
             && is_handling_system_error()
@@ -742,7 +753,7 @@ impl EventBus {
                 .get("error")
                 .map_or_else(|| "None".into(), py_str);
             warn!("SystemError 处理期间再次产生系统错误，仅记录日志并停止递归广播：{error}");
-            return;
+            return false;
         }
         {
             let mut lifecycle = lock(&self.inner.lifecycle);
@@ -754,7 +765,7 @@ impl EventBus {
                     "事件处理处于 {} 状态，拒绝广播事件 {}",
                     lifecycle.state, event.event_type
                 );
-                return;
+                return false;
             }
             lifecycle.seq += 1;
             let seq = lifecycle.seq;
@@ -766,6 +777,7 @@ impl EventBus {
             });
         }
         self.inner.wake.notify_one();
+        true
     }
 
     /// 同步等待指定或全部广播处理器完成，失败返回错误（Python `send_event_strict`）。

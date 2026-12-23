@@ -241,11 +241,11 @@ impl AppState {
         let runtime = self.subscriptions();
         let publish = runtime.publish.unwrap_or_else(|| {
             let bus = self.event_bus().cloned();
-            Arc::new(move |kind, payload| {
-                if let Some(bus) = &bus {
-                    bus.post(kind, Some(Value::Object(payload.clone())), None);
+            Arc::new(move |kind, payload| match &bus {
+                Some(bus) if !bus.try_post(kind, Some(Value::Object(payload.clone())), None) => {
+                    Err("事件总线已经停下".to_owned())
                 }
-                Ok(())
+                _ => Ok(()),
             })
         });
         SubscriptionService::new(

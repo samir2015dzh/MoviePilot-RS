@@ -10,12 +10,10 @@ use std::sync::Arc;
 
 use mp_api::AppState;
 use mp_auth::service::AuthService;
-use mp_outbox::{
-    ClaimedOutboxMessage, EVENT_HANDLER_TOPIC_PREFIX, HandlerFailure, HandlerRegistry, handler,
-    sha256_hex,
-};
+use mp_outbox::{ClaimedOutboxMessage, HandlerRegistry, handler};
 use mp_runtime::event::{EventBus, EventHandler, EventType, HandlerError};
-use serde_json::Value;
+
+use crate::event_delivery;
 
 const CLASS: &str = "app.chain.subscribe.SubscribeChain";
 const REMOVE_SITE: &str = "app.chain.subscribe.SubscribeChain.remove_site";
@@ -76,44 +74,14 @@ fn register_transfer_complete(state: &AppState, auth: &Arc<AuthService>, bus: &E
 
 /// 登记整理完成事件中本处理器子投递的派发。
 pub fn outbox(registry: HandlerRegistry, bus: &EventBus) -> HandlerRegistry {
-    transfer_outbox(registry, bus, TRANSFER)
-}
-
-/// 登记整理完成事件中一个处理器的子投递的派发（Python `dispatch_event_handler`）；内置插件也用它。处理器还没登记时
-/// 稍后重试，处理器停用时跳过。
-pub fn transfer_outbox(
-    registry: HandlerRegistry,
-    bus: &EventBus,
-    handler_id: &str,
-) -> HandlerRegistry {
-    let digest = sha256_hex(handler_id.as_bytes());
-    let (bus, id): (_, Arc<str>) = (bus.clone(), handler_id.into());
+    let bus = bus.clone();
     registry.with_topic(
-        format!("{EVENT_HANDLER_TOPIC_PREFIX}{digest}"),
+        event_delivery::topic(TRANSFER),
         handler(move |message: ClaimedOutboxMessage| {
-            let (bus, id) = (bus.clone(), Arc::clone(&id));
-            async move { dispatch(&bus, &id, &message).await }
+            let bus = bus.clone();
+            async move { event_delivery::dispatch(&bus, &message).await }
         }),
     )
-}
-
-async fn dispatch(
-    bus: &EventBus,
-    handler_id: &str,
-    message: &ClaimedOutboxMessage,
-) -> Result<(), HandlerFailure> {
-    let kind = message.payload.get("event_type").and_then(Value::as_str);
-    if kind != Some(EventType::TransferComplete.value()) {
-        return Err(HandlerFailure::Error(format!(
-            "未登记的持久事件：{}",
-            kind.unwrap_or_default()
-        )));
-    }
-    let payload = message.payload.get("event_payload").cloned();
-    bus.send_event_strict(EventType::TransferComplete, payload, None, Some(handler_id))
-        .await
-        .map(|_| ())
-        .map_err(|error| HandlerFailure::Error(error.to_string()))
 }
 
 #[cfg(test)]
@@ -128,7 +96,7 @@ mod tests {
     use mp_recognize::MediaInfo;
     use mp_runtime::clock::{Clock, SystemClock};
     use mp_transfer::snapshot::{media_to_dict, meta_to_dict};
-    use serde_json::json;
+    use serde_json::{Value, json};
     use sqlx::PgPool;
 
     use super::*;
@@ -175,7 +143,7 @@ mod tests {
         let messenger = crate::messages::assemble(&state, &auth, &bus, &clock)
             .await
             .unwrap();
-        let handlers = crate::outbox_handlers(&pool, &bus, &settings, &clock, &messenger);
+        let handlers = crate::outbox_handlers(&state, &pool, &bus, &settings, &clock, &messenger);
         let dispatcher = OutboxDispatcher::new(OutboxStore::new(pool.clone()), handlers, clock);
         Host {
             _db: db,

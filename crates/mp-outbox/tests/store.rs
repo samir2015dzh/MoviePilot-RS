@@ -22,7 +22,7 @@ use mp_core::pyjson;
 use mp_outbox::{
     ClaimFilter, ClaimedOutboxMessage, CredentialCleanup, DeliverOutcome, HandlerFailure,
     HandlerRegistry, OutboxDispatcher, OutboxError, OutboxIntent, OutboxRecovery, OutboxStore,
-    deliver_outbox_effect, event_handler_intents, handler, stage,
+    ReadyCheck, TopicSource, deliver_outbox_effect, event_handler_intents, handler, stage,
 };
 use mp_runtime::clock::{Clock, ManualClock};
 use mp_runtime::event::EventType;
@@ -765,4 +765,87 @@ async fn dispatch_job_clears_completed_rows() {
         .unwrap();
     recovery.tick().await.unwrap();
     assert!(!rows(&pool).await.to_string().contains(SECRET));
+}
+
+/// 随时变化的主题：不在名单里的留在表里、不消耗次数，出现之后再派发；没有准备好的那一轮什么也不做。
+#[tokio::test]
+async fn changing_topics_wait_until_they_appear() {
+    let (_db, pool) = prepared("outbox_source").await;
+    let now: Timestamp = "2026-12-22T00:00:00Z".parse().unwrap();
+    stage_with_status(&pool, "wait", "pending", now).await;
+    let before = rows(&pool).await;
+    let topics: Vec<String> = sqlx::query_scalar("SELECT DISTINCT topic FROM outboxmessage")
+        .fetch_all(&pool)
+        .await
+        .unwrap();
+    let known = Arc::new(Mutex::new(Vec::new()));
+    let source: TopicSource = {
+        let known = Arc::clone(&known);
+        Arc::new(move || known.lock().unwrap().clone())
+    };
+    let registry = HandlerRegistry::new()
+        .with_source(source, handler(|_: ClaimedOutboxMessage| async { Ok(()) }));
+    let clock: Arc<dyn Clock> = Arc::new(ManualClock::new(now));
+    let dispatcher = OutboxDispatcher::new(OutboxStore::new(pool.clone()), registry, clock);
+    let recovery = OutboxRecovery::new(dispatcher);
+    let round = async |ready: bool| {
+        let check: ReadyCheck = Arc::new(move || Box::pin(async move { ready }));
+        let done = recovery.tick_when(&check).await.unwrap();
+        while !recovery.active_topics().is_empty() {
+            tokio::time::sleep(std::time::Duration::from_millis(2)).await;
+        }
+        done
+    };
+    assert!(round(true).await);
+    assert_eq!(rows(&pool).await, before);
+    *known.lock().unwrap() = topics;
+    assert!(!round(false).await);
+    assert_eq!(rows(&pool).await, before);
+    assert!(round(true).await);
+    let left: i64 =
+        sqlx::query_scalar("SELECT count(*) FROM outboxmessage WHERE status <> 'completed'")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!(left, 0);
+}
+
+/// 事件的入库时间：子投递按父事件算，父事件已被清理时按自己算，写坏的为空。
+#[tokio::test]
+async fn deliveries_are_as_old_as_their_event() {
+    let (_db, pool) = prepared("outbox_age").await;
+    let store = OutboxStore::new(pool.clone());
+    let at = |text: &str| -> Timestamp { text.parse().unwrap() };
+    let (old, new) = (at("2026-12-20T00:00:00Z"), at("2026-12-22T00:00:00Z"));
+    let payload = |value: Value| value.as_object().unwrap().clone();
+    let parent = OutboxIntent::new("parent", "subscribe.modified", payload(json!({})));
+    let child = OutboxIntent::new(
+        "child",
+        "event.handler.x",
+        payload(json!({"event_key": "parent"})),
+    );
+    let mut conn = pool.acquire().await.unwrap();
+    stage(&mut conn, &parent, old).await.unwrap();
+    stage(&mut conn, &child, new).await.unwrap();
+    let id: i32 = sqlx::query_scalar("SELECT id FROM outboxmessage WHERE event_key = 'child'")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    let message = store
+        .claim_by_event_key("child", new, new)
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(message.message_id, i64::from(id));
+    assert_eq!(store.staged_at(&message).await.unwrap(), Some(old));
+    for (change, wanted) in [
+        (
+            "DELETE FROM outboxmessage WHERE event_key = 'parent'",
+            Some(new),
+        ),
+        ("UPDATE outboxmessage SET created_at = '昨天'", None),
+    ] {
+        sqlx::query(change).execute(&pool).await.unwrap();
+        assert_eq!(store.staged_at(&message).await.unwrap(), wanted, "{change}");
+    }
 }

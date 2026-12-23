@@ -21,6 +21,7 @@ use crate::plugin::{Plugin, PluginError, PluginResult};
 use crate::scope::{TaskScope, lock, plugin_span};
 use crate::store::{InstanceRow, PluginStore, is_valid_id};
 
+mod delivery;
 mod wiring;
 
 /// 构造插件（含读取数据、准备计划）的上限；Python 没有上限。
@@ -143,6 +144,10 @@ struct Inner {
     jobs: Mutex<HashMap<String, Vec<String>>>,
     /// 已登记事件监听的实例。
     listening: Mutex<HashSet<String>>,
+    /// 尝试加载过的实例与它们的登记信息；分身的标识不在登记表里。
+    known: Mutex<HashMap<String, &'static Manifest>>,
+    /// 启动时的加载做完了。
+    loaded: watch::Sender<bool>,
     /// 命令清单变化后的回调（重新登记渠道菜单）。
     on_commands: Mutex<Option<Arc<dyn Fn() + Send + Sync>>>,
 }
@@ -212,6 +217,8 @@ impl PluginRuntime {
                 scheduler: OnceLock::new(),
                 jobs: Mutex::default(),
                 listening: Mutex::default(),
+                known: Mutex::default(),
+                loaded: watch::Sender::new(false),
                 on_commands: Mutex::default(),
             }),
         }
@@ -341,7 +348,7 @@ impl PluginRuntime {
                 }
                 Err(cause) => error!("读取插件清单失败，没有加载插件：{cause}"),
             }
-            // 留给停用插件的事件子投递直接跳过；等级不够的插件稍后可能加载，它们继续等待。
+            // 留给停用插件的事件子投递直接跳过；等级不够的插件稍后可能加载，它们继续等待（见 `delivery`）。
             for registration in &self.inner.registrations {
                 let id = registration.manifest.id;
                 if self.status(id) != Some(Status::BlockedByPolicy) {
@@ -352,6 +359,8 @@ impl PluginRuntime {
         let mut state = lock(&self.inner.state);
         state.settling = false;
         state.generation += 1;
+        drop(state);
+        self.inner.loaded.send_replace(true);
     }
 
     /// 站点认证等级变化后：加载已经够级的插件，停下不再够级的。
@@ -611,6 +620,7 @@ impl PluginRuntime {
         if self.running(id).is_some() {
             return Status::Active;
         }
+        lock(&self.inner.known).insert(id.clone(), manifest);
         self.set_status(id, Status::Ready);
         if !self.allowed(manifest) {
             info!("插件 {id} 需要更高的站点认证等级，没有加载");
@@ -730,5 +740,10 @@ fn upgrade(runtime: &Weak<Inner>) -> Option<PluginRuntime> {
 
 /// 事件处理器的类标识，写法同 Python（模块为 `app.plugins.<小写标识>`）。
 fn class_id(id: &str) -> String {
-    Manifest::class_id(id)
+    format!("app.plugins.{}.{id}", id.to_lowercase())
+}
+
+/// 处理器标识：类标识加 Python 方法名，按实例区分（分身与本体不同）。
+fn handler_id(id: &str, method: &str) -> String {
+    format!("{}.{method}", class_id(id))
 }

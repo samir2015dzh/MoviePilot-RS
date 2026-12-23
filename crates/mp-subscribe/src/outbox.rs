@@ -1,7 +1,7 @@
 //! 订阅六主题的 Outbox 处理器（Python `app/startup/composition/outbox.py`）。
 //!
 //! - `subscribe.added`、`subscribe.modified`、`subscribe.deleted`、`subscribe.complete`：按当时启用的广播
-//!   处理器冻结逐处理器子投递（`event.handler.*`，派发随插件与事件系统登记）；
+//!   处理器冻结逐处理器子投递（`event.handler.*`，由主程序的 `event_delivery` 派发）；
 //! - `subscribe.added.notification`、`subscribe.complete.notification`：恢复提交前渲染的通知快照并经消息端口发送。
 
 use std::sync::Arc;

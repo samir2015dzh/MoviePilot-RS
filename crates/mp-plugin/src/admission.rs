@@ -111,19 +111,25 @@ impl Admission {
     pub(crate) async fn seal(&self, timeout: Duration) -> bool {
         lock(&self.state).sealed = true;
         self.released.notify_waiters();
-        tokio::time::timeout(timeout, async {
-            loop {
-                let released = self.released.notified();
-                tokio::pin!(released);
-                released.as_mut().enable();
-                if lock(&self.state).holder.is_none() {
-                    return;
-                }
-                released.await;
+        tokio::time::timeout(timeout, self.idle()).await.is_ok()
+    }
+
+    /// 有没有正在做的变更。
+    pub(crate) fn busy(&self) -> bool {
+        lock(&self.state).holder.is_some()
+    }
+
+    /// 等到没有正在做的变更。
+    pub(crate) async fn idle(&self) {
+        loop {
+            let released = self.released.notified();
+            tokio::pin!(released);
+            released.as_mut().enable();
+            if lock(&self.state).holder.is_none() {
+                return;
             }
-        })
-        .await
-        .is_ok()
+            released.await;
+        }
     }
 
     /// 正在执行的变更，形状同 Python `PluginLifecycleActivity`。

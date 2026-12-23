@@ -210,6 +210,23 @@ impl OutboxStore {
         Ok(changed > 0)
     }
 
+    /// 这条消息所属的事件最早什么时候入库：子投递按父事件算，父事件已被清理时按自己算。时间写坏时为空。
+    pub async fn staged_at(
+        &self,
+        message: &ClaimedOutboxMessage,
+    ) -> Result<Option<Timestamp>, OutboxError> {
+        let parent = message.payload.get("event_key").and_then(Value::as_str);
+        let rows: Vec<String> = sqlx::query_scalar(
+            "SELECT created_at FROM outboxmessage WHERE id = $1 OR event_key = $2",
+        )
+        .bind(id32(message.message_id))
+        .bind(parent)
+        .fetch_all(&self.pool)
+        .await?;
+        let times: Result<Vec<Timestamp>, _> = rows.iter().map(|text| text.parse()).collect();
+        Ok(times.ok().and_then(|times| times.into_iter().min()))
+    }
+
     /// 当前拥有者标记完成，并在同一事务里去掉载荷里的凭据。
     pub async fn complete(
         &self,

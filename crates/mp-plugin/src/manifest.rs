@@ -68,23 +68,6 @@ impl Manifest {
     }
 }
 
-impl Manifest {
-    /// 事件总线与 Outbox 用的处理类标识，同 Python 的模块路径加类名。
-    pub(crate) fn class_id(id: &str) -> String {
-        format!("app.plugins.{}.{id}", id.to_lowercase())
-    }
-
-    /// 处理 `event` 的处理器标识。
-    #[must_use]
-    pub fn handler_ids(&self, event: EventType) -> Vec<String> {
-        let class = Self::class_id(self.id);
-        let wanted = self.events.iter().filter(|entry| entry.event == event);
-        wanted
-            .map(|entry| format!("{class}.{}", entry.method))
-            .collect()
-    }
-}
-
 /// 订阅一种广播事件。
 #[derive(Debug, Clone, Copy)]
 pub struct Subscription {
