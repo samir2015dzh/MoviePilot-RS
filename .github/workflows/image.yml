@@ -1,0 +1,236 @@
+# Docker 镜像：只有在 main 上手动运行时才登录并推送 <DOCKER_USERNAME>/moviepilot-rs；PR 上与其他分支上只构建和自检，
+# 不登录，也不读取 Docker Hub 密钥。镜像名与标签由 docker/image-ref.sh 限定。说明见 docs/image.md。
+name: Image
+
+on:
+  workflow_dispatch:
+    inputs:
+      frontend_version:
+        description: 前端版本（前端仓 Release 的标签）
+        default: v3.3.1
+        required: true
+  pull_request:
+    branches: [main]
+    paths:
+      - docker/**
+      - .dockerignore
+      - .github/workflows/image.yml
+      - Cargo.lock
+      - rust-toolchain.toml
+      - crates/moviepilot/src/main.rs
+      - crates/moviepilot/src/restart.rs
+      - crates/moviepilot/src/signals.rs
+      - crates/mp-sitebridge/helper/**
+
+permissions:
+  contents: read
+
+concurrency:
+  # 正在推送的不取消，免得只推了一半
+  group: image-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  FRONTEND_REPO: samir2015dzh/MoviePilot-Frontend
+  FRONTEND_VERSION: ${{ inputs.frontend_version || 'v3.3.1' }}
+  # PR 自检时前端仓还没有对应的 Release，就从这个提交编译前端；推送的镜像只用 Release。
+  FRONTEND_REF: 5444d49d98808def640c7d09d91e65295264f169
+
+jobs:
+  image:
+    name: image (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    # 没有缓存时要完整编译 release 版的主程序
+    timeout-minutes: 90
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          # 用原生的 arm64 运行器，不经 QEMU 编译
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    env:
+      PUBLISH: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: 提示不推送
+        if: github.event_name == 'workflow_dispatch' && env.PUBLISH != 'true'
+        run: echo "::notice::不在 main 分支上运行，只构建和自检，不推送"
+
+      # 先核对，免得编译完才发现没有设置
+      - name: 核对镜像名与密钥
+        if: env.PUBLISH == 'true'
+        env:
+          DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+          DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
+        run: |
+          if [ -z "$DOCKER_USERNAME" ] || [ -z "$DOCKER_PASSWORD" ]; then
+            echo "::error::没有设置 Docker Hub 密钥：请在本仓库 Settings → Secrets and variables → Actions 里添加 DOCKER_USERNAME 与 DOCKER_PASSWORD（用访问令牌）"
+            exit 1
+          fi
+          bash docker/image-ref.sh "$DOCKER_USERNAME" "$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -1)" "$GITHUB_SHA" > /dev/null
+
+      - name: 检查脚本
+        run: |
+          shellcheck -x docker/*.sh docker/control/*.sh docker/moviepilot docker/tests/*.sh
+          bash docker/tests/control.sh
+
+      - name: 查找前端 Release
+        id: frontend
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          digest=$(gh api "repos/$FRONTEND_REPO/releases/tags/$FRONTEND_VERSION" \
+            --jq '.assets[] | select(.name == "dist.zip") | .digest' 2> /dev/null || true)
+          if [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "sha256=${digest#sha256:}" >> "$GITHUB_OUTPUT"
+          elif [ "$PUBLISH" = true ]; then
+            echo "::error::$FRONTEND_REPO 没有 $FRONTEND_VERSION 的 Release，或其中没有 dist.zip：请先在前端仓运行 Build Moviepilot-Frontend v3"
+            exit 1
+          else
+            echo "::notice::前端仓没有 $FRONTEND_VERSION 的 Release，改为编译提交 $FRONTEND_REF"
+            echo "source=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.frontend.outputs.source == 'true'
+        with:
+          repository: ${{ env.FRONTEND_REPO }}
+          ref: ${{ env.FRONTEND_REF }}
+          path: .frontend
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.frontend.outputs.source == 'true'
+        with:
+          node-version: '24'
+
+      - name: 编译前端
+        if: steps.frontend.outputs.source == 'true'
+        working-directory: .frontend
+        run: |
+          npx --yes yarn@1.22.22 --frozen-lockfile
+          npx --yes yarn@1.22.22 build
+
+      - name: 构建参数
+        id: args
+        env:
+          FRONTEND_SOURCE: ${{ steps.frontend.outputs.source }}
+          FRONTEND_SHA256: ${{ steps.frontend.outputs.sha256 }}
+        run: |
+          {
+            echo 'args<<END'
+            echo "FRONTEND_REPO=$FRONTEND_REPO"
+            echo "FRONTEND_VERSION=$FRONTEND_VERSION"
+            echo "FRONTEND_SHA256=$FRONTEND_SHA256"
+            echo "SYSTEM_REFRESH=$(date -u +%G-%V)"
+            echo END
+            if [ "$FRONTEND_SOURCE" = true ]; then
+              echo 'contexts=frontend=.frontend/dist'
+            fi
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: 构建
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: docker/Dockerfile
+          build-args: ${{ steps.args.outputs.args }}
+          build-contexts: ${{ steps.args.outputs.contexts }}
+          labels: org.opencontainers.image.revision=${{ github.sha }}
+          provenance: false
+          load: true
+          tags: moviepilot-rs:selftest
+          cache-from: type=gha,scope=image-${{ matrix.arch }}
+          cache-to: type=gha,scope=image-${{ matrix.arch }},mode=max
+
+      - name: 自检
+        timeout-minutes: 20
+        run: docker/selftest.sh moviepilot-rs:selftest
+
+      - name: 登录 Docker Hub
+        if: env.PUBLISH == 'true'
+        env:
+          DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+          DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
+        run: printf '%s' "$DOCKER_PASSWORD" | docker login --username "$DOCKER_USERNAME" --password-stdin
+
+      # 同一个构建器、同样的参数：各层都来自上面自检过的构建，只是换成按摘要推送，不带标签
+      - name: 按摘要推送
+        id: push
+        if: env.PUBLISH == 'true'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: docker/Dockerfile
+          build-args: ${{ steps.args.outputs.args }}
+          build-contexts: ${{ steps.args.outputs.contexts }}
+          labels: org.opencontainers.image.revision=${{ github.sha }}
+          provenance: false
+          outputs: type=image,name=${{ secrets.DOCKER_USERNAME }}/moviepilot-rs,push-by-digest=true,name-canonical=true,push=true
+
+      - name: 记下摘要
+        if: env.PUBLISH == 'true'
+        env:
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: |
+          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
+          mkdir -p digests
+          printf '%s\n' "$DIGEST" > "digests/${{ matrix.arch }}"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: env.PUBLISH == 'true'
+        with:
+          name: digest-${{ matrix.arch }}
+          path: digests/
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: 退出登录
+        if: always() && env.PUBLISH == 'true'
+        run: docker logout
+
+  publish:
+    name: publish
+    # 两个架构都自检通过才打标签
+    needs: image
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: digest-*
+          path: digests
+          merge-multiple: true
+      - name: 合并架构并打标签
+        env:
+          DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+          DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
+        run: |
+          set -euo pipefail
+          trap 'docker logout > /dev/null' EXIT
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -1)
+          mapfile -t refs < <(bash docker/image-ref.sh "$DOCKER_USERNAME" "$version" "$GITHUB_SHA")
+          [ "${#refs[@]}" -eq 2 ]
+          options=()
+          for ref in "${refs[@]}"; do
+            bash docker/image-ref.sh --check "$ref"
+            options+=(--tag "$ref")
+          done
+          sources=()
+          for arch in amd64 arm64; do
+            sources+=("$DOCKER_USERNAME/moviepilot-rs@$(cat "digests/$arch")")
+          done
+          printf '%s' "$DOCKER_PASSWORD" | docker login --username "$DOCKER_USERNAME" --password-stdin
+          docker buildx imagetools create "${options[@]}" "${sources[@]}"
+          echo "已推送标签：${refs[*]#*:}" >> "$GITHUB_STEP_SUMMARY"

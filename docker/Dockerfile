@@ -76,7 +76,7 @@ RUN set -eu; \
 FROM base AS venv
 COPY docker/requirements.txt /requirements.txt
 RUN python3 -m venv --without-pip /opt/venv \
-    && pip install --python /opt/venv/bin/python3 --disable-pip-version-check --no-cache-dir --no-deps \
+    && pip --python /opt/venv/bin/python3 install --disable-pip-version-check --no-cache-dir --no-deps \
         --require-hashes --only-binary :all: -r /requirements.txt
 
 
