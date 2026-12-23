@@ -158,6 +158,56 @@ class LoginContractTest(unittest.TestCase):
                 self.assertEqual(case["logs"], logs)
 
 
+@unittest.skipUnless(HAVE_LXML, "测试解释器没有 lxml，跳过登录识别对拍")
+class LoginSafetyTest(unittest.TestCase):
+    """
+    与 Python 版不同的两处：只提交一次，以及不把账号填到别的主机上。
+    """
+
+    FORM = '<form><input name="username"><input name="password" type="password"><input type="submit" value="登录"></form>'
+    AFTER = '<a href="logout.php">退出</a>'
+
+    def _run(self, page: dict[str, Any], **options: Any) -> tuple[Any, list[Any]]:
+        states = {"start": {"url": "https://www.pt.example.org/login.php", "html": self.FORM},
+                  "after": {"url": "https://pt.example.org/", "html": self.AFTER, "cookies": [{"name": "uid", "value": "1"}]}}
+        context = ScenarioContext({"states": states, **page})
+        clock = FakeClock(0)
+        result = login.SiteLogin(lambda *_: "", lambda *_: None, clock.sleep).run(
+            context.page, url="https://pt.example.org/", username="member", password="synthetic", **options)
+        return result, context.calls
+
+    @staticmethod
+    def _clicks(calls: list[Any]) -> int:
+        return sum(call[0] in ("click", "element.click") or (call[0] == "evaluate" and len(call) > 2) for call in calls)
+
+    def test_submitted_form_is_not_clicked_again(self) -> None:
+        late = {"fails": [{"on": "click", "times": 1, "error": "等待跳转超时"}]}
+        result, calls = self._run({**late, "sends": [{"on": "click"}], "moves": [{"on": "wait_for_load_state", "match": "networkidle", "to": "after"}]})
+        self.assertEqual("uid=1; ", result[0])
+        self.assertEqual(1, self._clicks(calls))
+        # 请求没有发出去，说明没有点到，换一种方式再点。
+        result, calls = self._run({**late, "moves": [{"on": "click", "to": "after"}]})
+        self.assertEqual("uid=1; ", result[0])
+        self.assertEqual(2, self._clicks(calls))
+
+    def test_other_requests_do_not_count(self) -> None:
+        result, calls = self._run({"fails": [{"on": "click", "times": 1, "error": "被遮挡"}], "sends": [{"on": "click", "method": "GET"}],
+                                   "moves": [{"on": "click", "to": "after"}]})
+        self.assertEqual("uid=1; ", result[0])
+        self.assertEqual(2, self._clicks(calls))
+
+    def test_credentials_stay_on_the_site(self) -> None:
+        away = {"states": {"start": {"url": "https://other.example/login.php", "html": self.FORM}, "after": {"html": self.AFTER}}}
+        result, calls = self._run(away, same_host=True)
+        self.assertEqual((None, None, "登录页面不在站点自己的地址上，没有填写账号"), result)
+        self.assertEqual([], [call for call in calls if call[0] in ("fill", "click")])
+        moves = {"moves": [{"on": "click", "to": "after"}]}
+        for page, options in ((moves, {"same_host": True}), ({**away, **moves}, {})):
+            result, calls = self._run(page, **options)
+            self.assertEqual("", result[2])
+            self.assertEqual(2, sum(call[0] == "fill" for call in calls))
+
+
 class PageContractTest(unittest.TestCase):
     """
     ``contracts/browser/page.json``：整个任务的启动参数、浏览器调用顺序、结果与日志。

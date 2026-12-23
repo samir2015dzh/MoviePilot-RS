@@ -315,6 +315,7 @@ class Job:
                 password=params["password"],
                 two_step_code=params.get("two_step_code"),
                 timeout=timeout,
+                same_host=bool(params.get("same_host")),
                 on_secret=self._secrets.add_cookie,
             )
             self._finish({"cookie": cookie, "ua": ua, "message": self._secrets.clean(message)})

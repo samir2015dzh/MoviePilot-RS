@@ -262,9 +262,19 @@ pub enum RedirectPolicy {
 /// 逐跳跟随重定向的 GET；重定向无效、出现环路或超过上限时记录来源地址的告警并返回 `None`，与请求失败一致。
 pub async fn open_get(
     http: &dyn SiteHttp,
-    mut request: SiteRequest,
+    request: SiteRequest,
     policy: RedirectPolicy,
 ) -> Option<SiteResponse> {
+    let landed = open_get_at(http, request, policy).await;
+    landed.map(|(response, _)| response)
+}
+
+/// 同 [`open_get`]，另外给出最后停在哪个地址。
+pub async fn open_get_at(
+    http: &dyn SiteHttp,
+    mut request: SiteRequest,
+    policy: RedirectPolicy,
+) -> Option<(SiteResponse, String)> {
     request.post = false;
     request.follow_redirects = false;
     let mut seen = HashSet::new();
@@ -283,31 +293,64 @@ pub async fn open_get(
             }
         };
         if !matches!(response.status, 301 | 302 | 303 | 307 | 308) {
-            return Some(response);
+            return Some((response, request.url));
         }
-        let destination = match redirect_destination(&request.url, response.header("location")) {
-            Ok(destination) => destination,
-            Err(reason) => {
-                failure = reason;
-                break;
-            }
-        };
-        let keep = match policy {
-            RedirectPolicy::Page => redirect_keeps_credentials(&request.url, &destination),
-            RedirectPolicy::Download => same_origin(&request.url, &destination),
-        };
-        if !keep {
-            request.cookie = None;
-            request.referer = None;
-            request.headers.retain(|(name, _)| {
+        if let Err(reason) = follow(&mut request, &response, policy) {
+            failure = reason;
+            break;
+        }
+    }
+    tracing::warn!("{failure}：{}", url_origin_for_log(&request.url));
+    None
+}
+
+/// 把请求改到跳转目标；凭据按策略保留或清除。
+fn follow(
+    request: &mut SiteRequest,
+    response: &SiteResponse,
+    policy: RedirectPolicy,
+) -> Result<(), &'static str> {
+    let destination = redirect_destination(&request.url, response.header("location"))?;
+    let keep = match policy {
+        RedirectPolicy::Page => redirect_keeps_credentials(&request.url, &destination),
+        RedirectPolicy::Download => same_origin(&request.url, &destination),
+    };
+    if !keep {
+        request.cookie = None;
+        request.referer = None;
+        for headers in [&mut request.headers, &mut request.extra_headers] {
+            headers.retain(|(name, _)| {
                 !CREDENTIAL_HEADERS
                     .iter()
                     .any(|credential| name.eq_ignore_ascii_case(credential))
             });
         }
-        request.params.clear();
-        request.url = destination;
     }
-    tracing::warn!("{failure}：{}", url_origin_for_log(&request.url));
-    None
+    request.params.clear();
+    request.url = destination;
+    Ok(())
+}
+
+/// 只发送一次的 POST。站点用 301、302、303 应答时接着按 [`open_get`] 的规则取结果页；307 与 308 要求把表单再发一遍，这里不发，
+/// 原样返回这个应答。
+pub async fn open_post(
+    http: &dyn SiteHttp,
+    mut request: SiteRequest,
+    policy: RedirectPolicy,
+) -> Option<SiteResponse> {
+    request.post = true;
+    request.follow_redirects = false;
+    let response = http.send(request.clone()).await.ok()?;
+    if !matches!(response.status, 301..=303) {
+        return Some(response);
+    }
+    if let Err(reason) = follow(&mut request, &response, policy) {
+        tracing::warn!("{reason}：{}", url_origin_for_log(&request.url));
+        return None;
+    }
+    request.body = SiteBody::Empty;
+    for headers in [&mut request.headers, &mut request.extra_headers] {
+        headers.retain(|(name, _)| !name.eq_ignore_ascii_case("content-type"));
+    }
+    open_get(http, request, policy).await
 }

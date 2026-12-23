@@ -1126,7 +1126,7 @@ async fn login_and_save(
             error
         }
     })?;
-    let outcome = save_login(state, site, credentials).await?;
+    let outcome = save_login(state, site, credentials, false).await?;
     Ok(response::reply(
         outcome.success,
         &outcome.message,
@@ -1134,11 +1134,12 @@ async fn login_and_save(
     ))
 }
 
-/// 用账号登录一个站点并保存 Cookie，成功后补全 RSS 链接。
+/// 用账号登录一个站点并保存 Cookie，成功后补全 RSS 链接。`same_host` 见 [`mp_site_access::LoginRequest::same_host`]。
 pub(crate) async fn save_login(
     state: &AppState,
     site: SiteRecord,
     credentials: BrowserCredentials,
+    same_host: bool,
 ) -> Result<mp_site_access::cookie::CookieUpdate, ApiError> {
     let service = state.auth()?;
     let login = state.site_login();
@@ -1149,6 +1150,7 @@ pub(crate) async fn save_login(
             login.as_ref(),
             &site,
             credentials,
+            same_host,
         )
         .await;
         match &outcome {

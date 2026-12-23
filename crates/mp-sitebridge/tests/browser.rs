@@ -89,6 +89,7 @@ impl Fixture {
             timeout: 30,
             humanize: true,
             human_preset: directory.display().to_string(),
+            same_host: false,
         }
     }
 

@@ -217,6 +217,15 @@ impl<'a> Node<'a> {
         }
     }
 
+    /// 全部属性，按书写次序（`element.attrib.items()`）。
+    pub fn attributes(self) -> impl Iterator<Item = (&'a str, &'a str)> {
+        let attrs = match self.data() {
+            Data::Element { attrs, .. } if self.attr == 0 => attrs.as_slice(),
+            _ => &[],
+        };
+        attrs.iter().map(|(name, value)| (&**name, value.as_str()))
+    }
+
     /// 子元素与注释个数（`len(element)`）。
     #[must_use]
     pub fn child_count(self) -> usize {

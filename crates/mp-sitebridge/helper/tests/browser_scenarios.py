@@ -7,6 +7,7 @@
 - ``states``：``{名称: {"url", "html", "title", "cookies"}}``，``start`` 为初始状态；
 - ``moves``：``[{"on": 调用名, "match": 首个参数包含的文本, "to": 状态}]``，依次取第一条匹配；
 - ``fails``：``[{"on", "match", "times": 次数（缺省为一直）, "error": 异常文本}]``，先于 ``moves`` 判断；
+- ``sends``：``[{"on", "match", "method"}]``，命中的调用发出一次请求（通知 ``on("request")`` 的监听），先于 ``fails`` 判断；
 - ``elements``：``[{"match", "visible", "checked", "aria", "fails": 点击失败}]``，``query_selector`` 命中时返回。
 """
 
@@ -35,6 +36,18 @@ class ScenarioElement:
 
     def click(self, **kwargs: Any) -> None:
         self._page.act("element.click", self._selector, **kwargs)
+
+
+class ScenarioRequest:
+    """
+    页面发出的请求。
+    """
+
+    def __init__(self, method: str) -> None:
+        self.method = method
+
+    def is_navigation_request(self) -> bool:
+        return False
 
 
 class ScenarioContext:
@@ -67,6 +80,7 @@ class ScenarioPage:
         self.context = context
         self._spec = context.spec
         self._name = self._spec.get("start", "start")
+        self._listeners: list[Any] = []
 
     @property
     def state(self) -> dict[str, Any]:
@@ -85,6 +99,10 @@ class ScenarioPage:
         def matches(rule: dict[str, Any]) -> bool:
             return rule["on"] == call and rule.get("match", "") in (str(args[0]) if args else "")
 
+        for rule in self._spec.get("sends", []):
+            if matches(rule):
+                for listener in list(self._listeners):
+                    listener(ScenarioRequest(rule.get("method", "POST")))
         for rule in self._spec.get("fails", []):
             if matches(rule) and rule.get("times", 1) > 0:
                 if "times" in rule:
@@ -94,6 +112,12 @@ class ScenarioPage:
             if matches(rule) and rule.get("from", self._name) == self._name:
                 self._name = rule["to"]
                 return
+
+    def on(self, _event: str, listener: Any) -> None:
+        self._listeners.append(listener)
+
+    def remove_listener(self, _event: str, listener: Any) -> None:
+        self._listeners.remove(listener)
 
     def set_extra_http_headers(self, headers: dict[str, str]) -> None:
         self.act("headers", headers)

@@ -537,7 +537,7 @@ impl SiteAccess {
     }
 
     /// 站点访问统计；写入失败只记日志，不影响搜索结果。
-    pub(crate) async fn record_statistic(&self, domain: &str, success: bool, seconds: i64) {
+    pub async fn record_statistic(&self, domain: &str, success: bool, seconds: i64) {
         let now = jiff::Timestamp::now()
             .to_zoned_datetime(self.deps.tz.clone())
             .strftime("%Y-%m-%d %H:%M:%S")

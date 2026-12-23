@@ -107,6 +107,8 @@ pub struct LoginRequest {
     pub proxy: bool,
     /// 超时秒数
     pub timeout: u64,
+    /// 登录页不在站点自己的主机上时不填写账号（自动登录用；手动更新时由所有者自己把关，同 Python）
+    pub same_host: bool,
 }
 
 impl std::fmt::Debug for LoginRequest {
@@ -359,6 +361,7 @@ impl EmulatedBrowser {
             timeout,
             humanize: settings.humanize,
             human_preset: settings.human_preset.clone(),
+            same_host: false,
         }
     }
 
@@ -396,6 +399,7 @@ impl EmulatedBrowser {
         let timeout = positive(request.timeout);
         let proxy = settings.proxy.clone().filter(|_| request.proxy);
         let mut page = Self::page(&settings, request.url, proxy, timeout);
+        page.same_host = request.same_host;
         if let Some(solution) = self
             .solve(&settings, &page.url, None, page.proxy.clone(), timeout)
             .await

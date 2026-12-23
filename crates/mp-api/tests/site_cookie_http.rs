@@ -332,6 +332,7 @@ impl Harness {
             self.login.as_ref(),
             &site,
             credentials,
+            false,
         )
         .await
         .unwrap();

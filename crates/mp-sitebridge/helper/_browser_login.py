@@ -5,7 +5,9 @@
 ``SiteUtils.is_logged_in``，字段规则、步骤与文案逐条一致（``contracts/browser/login.json`` 对拍）。差别：
 
 - 验证码图片下载与 OCR 由 ``captcha`` 回调交给 Rust 主进程；
-- 日志由 ``log`` 回调写出，调用方负责去掉凭据。
+- 日志由 ``log`` 回调写出，调用方负责去掉凭据；
+- 登录表单只提交一次：点击报错但页面已经把请求发出去时，不再换别的方式点击（Python 版会再点，等于重复提交密码）；
+- ``same_host``：登录页不在站点自己的主机上时不填写账号，只有自动登录打开。
 
 需要 ``lxml``；只在浏览器工作进程内使用（``browser_worker.py``）。
 """
@@ -346,9 +348,10 @@ class CookieLoginFormMixin:
             return ""
 
     @staticmethod
-    def _click_with_fallback(page: Any, selector: str, timeout: int = 5000) -> None:
+    def _click_with_fallback(page: Any, selector: str, timeout: int = 5000,
+                             sent: Callable[[], bool] = lambda: False) -> None:
         """
-        依次尝试普通、强制、元素和 XPath JavaScript 点击。
+        依次尝试普通、强制、元素和 XPath JavaScript 点击；``sent`` 为真说明前一次点击已经生效，不再点。
         """
         first_error: Optional[Exception] = None
         try:
@@ -356,11 +359,15 @@ class CookieLoginFormMixin:
             return
         except Exception as error:
             first_error = error
+        if sent():
+            return
         try:
             page.click(selector, timeout=timeout, force=True)
             return
         except Exception:
             pass
+        if sent():
+            return
         try:
             element = page.query_selector(selector)
             if element is not None and hasattr(element, "click"):
@@ -368,6 +375,8 @@ class CookieLoginFormMixin:
                 return
         except Exception:
             pass
+        if sent():
+            return
         try:
             clicked = page.evaluate(
                 """
@@ -386,6 +395,8 @@ class CookieLoginFormMixin:
                 return
         except Exception:
             pass
+        if sent():
+            return
         raise first_error or RuntimeError("无法点击页面元素")
 
     @classmethod
@@ -475,6 +486,30 @@ class SiteLogin(CookieLoginFormMixin):
                 values.append(f"{name}={value}")
         return "; ".join(values) + ("; " if values else "")
 
+    def _submit(self, page: Any, selector: str) -> None:
+        """
+        提交表单。点击可能在请求发出之后才报错（例如等待跳转超时），发出过提交或页面跳转就算已经提交。
+        """
+        seen: list[bool] = []
+
+        def watch(request: Any) -> None:
+            if request.method == "POST" or request.is_navigation_request():
+                seen.append(True)
+
+        page.on("request", watch)
+        try:
+            self._click_with_fallback(page, selector, sent=lambda: bool(seen))
+        finally:
+            page.remove_listener("request", watch)
+
+    @staticmethod
+    def _same_host(first: str, second: str) -> bool:
+        """
+        两个地址是不是同一台主机，忽略大小写与开头的 ``www.``。
+        """
+        hosts = [(urlparse(url).hostname or "").rstrip(".").lower().removeprefix("www.") for url in (first, second)]
+        return bool(hosts[0]) and hosts[0] == hosts[1]
+
     @staticmethod
     def _find_login_page_url(html: etree._Element, current_url: str) -> Optional[str]:
         """
@@ -502,6 +537,7 @@ class SiteLogin(CookieLoginFormMixin):
             password: str,
             two_step_code: Optional[str] = None,
             timeout: Optional[int] = None,
+            same_host: bool = False,
             on_secret: Callable[[str], None] = lambda _value: None) -> CookieResult:
         """
         在已打开登录地址的页面内完成登录。
@@ -512,6 +548,7 @@ class SiteLogin(CookieLoginFormMixin):
         :param password: 密码
         :param two_step_code: 二步验证码或密钥
         :param timeout: 打开登录页的时限（秒）
+        :param same_host: 登录页必须在 ``url`` 的主机上才填写账号
         :param on_secret: 登记运行中产生的验证码与会话 Cookie，供日志脱敏
         :return: Cookie、User-Agent 与错误说明组成的三元组
         """
@@ -559,6 +596,9 @@ class SiteLogin(CookieLoginFormMixin):
             return None, None, "未找到用户名输入框，登录表单字段无法识别"
         if not password_xpath:
             return None, None, "未找到密码输入框，登录表单字段无法识别"
+
+        if same_host and not self._same_host(getattr(page, "url", "") or url, url):
+            return None, None, "登录页面不在站点自己的地址上，没有填写账号"
 
         otp_code = two_step_value(two_step_code, self._log)
         on_secret(otp_code)
@@ -620,7 +660,7 @@ class SiteLogin(CookieLoginFormMixin):
                         return None, None, f"验证码识别失败，已尝试 {self._MAX_CAPTCHA_ATTEMPTS} 次，请手动刷新验证码后重试"
                     page.fill(captcha_xpath, captcha)
 
-            self._click_with_fallback(page, submit_xpath)
+            self._submit(page, submit_xpath)
             page.wait_for_load_state("networkidle", timeout=30 * 1000)
         except Exception as error:
             self._log("error", f"仿真登录失败：{str(error)}")
@@ -638,7 +678,7 @@ class SiteLogin(CookieLoginFormMixin):
                     verify_code = two_step_value(two_step_code, self._log)
                     on_secret(verify_code)
                     page.fill(verify_xpath, verify_code)
-                    self._click_with_fallback(page, submit_xpath)
+                    self._submit(page, submit_xpath)
                     page.wait_for_load_state("networkidle", timeout=30 * 1000)
                 except Exception as error:
                     self._log("error", f"二次验证码输入失败：{str(error)}")
