@@ -9,7 +9,7 @@
 ## 开始之前
 
 - **在哪做**：运行正式 MoviePilot 的那台机器，用 root。要有 `docker compose` 命令（第 2 代；只有 `docker-compose` 的停下问所有者）。
-- **要多久**：停用约「待定稿」分钟（合成数据上不到 1 分钟，另加人看检查结果的时间）；之后观察「待定稿」天。
+- **要多久**：停用约「待定稿」分钟（合成数据上约 9 秒，另加人看检查结果的时间）；之后观察「待定稿」天。
 - **谁拍板**：所有者。**先问所有者**的四件事：停旧版、起新版、回退、清理旧镜像与备份。其余步骤不符合预期时，停下并把输出发给所有者。
 - **所有者要在场**：切换后的真实项目只有所有者能确认（第 6 步）。
 - 换了窗口或断线后，重新运行第 1 步 1.1 的第一个命令框。
@@ -23,7 +23,7 @@
 4. 不把口令、Cookie、Token、`SECRET_KEY` 和 `secret/`、`backup/` 目录的内容发到对话、截图或日志里。
 5. 切换与观察期间，不在前端仓库 `MoviePilot-Frontend` 运行发布：会覆盖 v3.3.1，旧版镜像按版本号下载它，到时退不回去。
 6. 还原数据库之前先停 MoviePilot。
-7. 不用 `beta` 标签：用演练时用过的同一个「版本号-提交短号」标签。
+7. 不用 `beta` 标签：用演练时用过的同一个标签 `0.1.0-38f1d77`。
 
 8. 对 compose 只用本文写的命令。不带服务名的 `up`、`down`、`restart`、`pull` 会动到数据库等别的服务；`docker compose config` 不加参数会把口令全部显示出来。
 
@@ -50,7 +50,7 @@
 ```bash
 PROD_APP=moviepilot-v3
 W=/volume1/docker/mpcutover
-NEW_IMAGE='<Docker Hub 用户名>/moviepilot-rs:<版本标签>'
+NEW_IMAGE='<Docker Hub 用户名>/moviepilot-rs:0.1.0-38f1d77'
 . "$W/tools/cutover.sh"
 ```
 
@@ -96,11 +96,23 @@ Docker Compose version v5.8.1
 
 ### 1.3 准备目录、镜像与变量文件（只做一次）
 
+下载新版镜像，核对摘要：
+
+```bash
+docker pull -q "$NEW_IMAGE"
+docker image inspect -f '{{range .RepoDigests}}{{println .}}{{end}}' "$NEW_IMAGE" | grep -F 'sha256:3edf6210f142538377153111111a94b2d5db2f4576643b64c07c751f7aa6cdb1' || echo "停：镜像摘要对不上"
+```
+
+- **通过**：列出一行以 `@sha256:3edf6210…6cdb1` 结尾的，就是所有者给的那个镜像。
+- 「停：镜像摘要对不上」：下载失败、标签写错，或标签被重新推送过。停下问所有者，不要用这个镜像。
+- 下载时说 `denied`、`unauthorized`、`not found`：先核对用户名和标签；仓库是私有的，就请所有者自己在这台机器上用 root 运行 `docker login`，口令由所有者输入，不要告诉执行者。
+
+然后：
+
 ```bash
 mkdir -p "$W/secret" "$W/work" "$W/backup" "$W/report" && chmod 700 "$W" "$W/secret" "$W/backup"
 PROD_CONFIG=$(docker inspect -f '{{range .Mounts}}{{if eq .Destination "/config"}}{{.Source}}{{end}}{{end}}' "$PROD_APP")
 PROD_NET=$(docker inspect -f '{{.HostConfig.NetworkMode}}' "$PROD_APP")
-docker pull -q "$NEW_IMAGE"
 docker tag "$(docker inspect -f '{{.Image}}' "$PROD_APP")" "$OLD_IMAGE"
 (umask 077
 docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$PROD_APP" > "$W/secret/prod.env"
@@ -174,7 +186,7 @@ compose 给的变量（只列名字）：DB_POSTGRESQL_PORT NOTE PGID PROXY_HOST
 逐项打勾，有一项不行就不切换：
 
 - [ ] 演练两遍都通过，所有者确认过结果，本文已定稿。
-- [ ] 新版镜像标签与演练时相同。
+- [ ] 新版镜像的标签与演练时相同，1.3 核对过摘要。
 - [ ] 数据库结构版本正好是 `29ece6065139`。
 - [ ] `app.env` 或容器变量里固定了 `SECRET_KEY`。没有就生成一个（`openssl rand -hex 32`）由所有者写进 `app.env`；不固定的话每次重启都要重新登录。
 - [ ] 数据库服务端主版本是 16 或 18：新版镜像里带着这两个版本的客户端，备份与还原要用同主版本的。
@@ -250,7 +262,6 @@ SQL
 compose_same
 [ "$(docker inspect -f '{{.Image}}' "$PROD_APP")" = "$(docker image inspect -f '{{.Id}}' "$OLD_IMAGE")" ] && echo "旧镜像的标签对得上"
 cp -p "$C_FILE" "$W/backup/compose.yml"
-[ ! -f "$C_DIR/.env" ] || cp -p "$C_DIR/.env" "$W/backup/compose.env"
 others > "$W/work/others-before.txt"; cat "$W/work/others-before.txt"
 mounts > "$W/work/mounts-before.txt"
 sed -n 's/^\([A-Za-z_][A-Za-z0-9_]*\)=.*/\1/p' "$W/secret/own.env" | sort > "$W/work/names-before.txt"; cat "$W/work/names-before.txt"
@@ -436,13 +447,13 @@ df -h "$PROD_CONFIG" | tail -1
 
 ```bash
 others > "$W/work/others-before.txt"
-docker image inspect -f '旧镜像还在：{{.Id}}' "$OLD_IMAGE"
+docker image inspect -f '旧镜像还在：{{.Id}}' "$OLD_IMAGE" || echo "停：旧镜像不在了，先装回来"
 cp -p "$C_FILE" "$W/backup/compose-rs.yml"
 compose_next "$OLD_IMAGE"
 ```
 
 - **通过**：旧镜像还在；`<` 是新镜像，`>` 是 `moviepilot-python:before-rs`，只有 `image` 这一处不同。
-- 旧镜像不在了：`docker load -i "$W/backup/old-image.tar"` 装回来。
+- 旧镜像不在了：先用 `docker load -i "$W/backup/old-image.tar"` 装回来，再重跑这一框。没有它，下面的 `up` 会去网上找这个标签，找不到就起不来。
 
 停新版，改 compose 文件，起旧版：
 
@@ -486,7 +497,13 @@ prod-qb	<某个镜像>	Up 12 minutes
 
 切换后新增的订阅、历史、设置**全部没有了**，但已经下载、整理的文件还在。只在甲不行时用。
 
-先停 MoviePilot（不管现在是哪一版），再还原。现在的库和配置只改名，不删：
+先确认旧镜像还在：
+
+```bash
+docker image inspect -f '旧镜像还在：{{.Id}}' "$OLD_IMAGE" || echo "停：旧镜像不在了，先装回来"
+```
+
+再停 MoviePilot（不管现在是哪一版），还原数据库。现在的库和配置只改名，不删：
 
 ```bash
 docker stop -t 180 "$PROD_APP"
@@ -520,13 +537,11 @@ others | diff "$W/work/others-before.txt" - && echo "别的容器没有动"
 docker ps --format '{{.Names}}\t{{.Image}}\t{{.Status}}'
 ```
 
-预期输出（两段合在一起）：
+预期输出（后两框合在一起）：
 
 ```text
 moviepilot-v3
 与切换前完全相同
-
-
 25c25
 <     image: <用户名>/moviepilot-rs:0.1.0-38f1d77
 ---
@@ -562,6 +577,8 @@ prod-qb	<某个镜像>	Up 13 minutes
 
 | 内容 | 状态 |
 |---|---|
-| 第 1 步到第 5 步、第 7 步、回退甲与乙 | 在本机用 compose 搭的合成正式环境（PostgreSQL、下载器替身和 MoviePilot 在同一个 compose 文件里）从头跑过两遍，只换了 1.1 里的三个变量。@@TIME@@ |
+| 第 1 步到第 5 步、第 7 步、回退甲与乙 | 在本机用 compose 搭的合成正式环境（PostgreSQL、下载器替身和 MoviePilot 在同一个 compose 文件里）2026-12-23 从头跑过三遍，只换了 1.1 里的变量；compose 文件的写法三遍各不相同（`pull_policy: always`、另外指定变量文件、主文件加 override）。每次停用约 9 秒，数据库容器都没有动 |
+| 正式推送的 `0.1.0-38f1d77` 镜像 | 没有拉取过。上面用的是按同一提交在本机构建、标签相同的镜像，摘要不同；核对摘要的命令用本机镜像的摘要试过 |
+| 旧镜像被清理后用 `docker load` 装回来，再回退 | 跑过一次 |
 | 1.4 里各种「停」的处理、`docker compose` 比 v5.8.1 旧的版本 | 「停」的判断试过；处理办法与旧版本没有跑过 |
 | 第 6 步的全部项目 | 演练证明不了，由所有者当场确认 |

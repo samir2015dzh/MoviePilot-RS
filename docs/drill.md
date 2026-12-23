@@ -16,7 +16,7 @@
 
 | 东西 | 从哪来 |
 |---|---|
-| 新版镜像名与标签 | 所有者给。必须是「版本号-提交短号」形式的标签（如 `0.1.0-abcdef0`），不用会变的 `beta`；**正式切换要用同一个标签** |
+| 新版镜像名与标签 | 所有者给。标签是 `0.1.0-38f1d77`，Docker Hub 用户名由所有者给。不用会变的 `beta`；**正式切换要用同一个标签** |
 | 演练脚本 | 本仓库的 `docker/drill/` 目录，所有者给 |
 | 能联网的宿主机 | 要下载新版镜像（压缩后约 330 MB）与一次性 PostgreSQL 镜像 |
 | 所有者在场一次 | 第 6 步用原来的账号从浏览器登录 |
@@ -45,7 +45,7 @@ docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Ports}}'
 ```bash
 PROD_APP=moviepilot-v3
 D=/volume1/docker/mpdrill
-NEW_IMAGE='<Docker Hub 用户名>/moviepilot-rs:<版本标签>'
+NEW_IMAGE='<Docker Hub 用户名>/moviepilot-rs:0.1.0-38f1d77'
 ```
 
 其余信息自动查出来，写进 `$D/drill.env`：
@@ -74,7 +74,7 @@ cat "$D/drill.env"
 ```text
 D='/volume1/docker/mpdrill'
 PROD_APP='moviepilot-v3'
-NEW_IMAGE='<Docker Hub 用户名>/moviepilot-rs:0.1.0-abcdef0'
+NEW_IMAGE='<Docker Hub 用户名>/moviepilot-rs:0.1.0-38f1d77'
 PROD_CONFIG='/volume1/docker/moviepilot/config'
 PROD_NET='prodnet'
 RUN_AS='1000:1000'
@@ -184,7 +184,22 @@ mkdir -p "$D/tools" && ls "$D/tools"
 mkdir -p "$D/secret" "$D/seed" "$D/work" "$D/report" "$D/logs"
 chmod 700 "$D/secret" "$D/seed" "$D/logs"
 echo r1 > "$D/work/round"
+```
+
+下载新版镜像，核对摘要：
+
+```bash
 docker pull -q "$NEW_IMAGE"
+docker image inspect -f '{{range .RepoDigests}}{{println .}}{{end}}' "$NEW_IMAGE" | grep -F 'sha256:3edf6210f142538377153111111a94b2d5db2f4576643b64c07c751f7aa6cdb1' || echo "停：镜像摘要对不上"
+```
+
+- **通过**：列出一行以 `@sha256:3edf6210…6cdb1` 结尾的，就是所有者给的那个镜像。
+- 「停：镜像摘要对不上」：下载失败、标签写错，或标签被重新推送过。停下问所有者，不要用这个镜像。
+- 下载时说 `denied`、`unauthorized`、`not found`：先核对用户名和标签；仓库是私有的，就请所有者自己在这台机器上用 root 运行 `docker login`，口令由所有者输入，不要告诉执行者。
+
+记下两个镜像的编号：
+
+```bash
 docker image inspect -f '新版镜像编号：{{.Id}}' "$NEW_IMAGE" | tee "$D/report/images.txt"
 docker tag "$(docker inspect -f '{{.Image}}' "$PROD_APP")" "$OLD_IMAGE"
 docker image inspect -f '旧版镜像编号：{{.Id}}' "$OLD_IMAGE" | tee -a "$D/report/images.txt"
