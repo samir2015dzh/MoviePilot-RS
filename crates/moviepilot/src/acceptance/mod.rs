@@ -243,6 +243,7 @@ fn indexer(stand: &Stand) -> Value {
     let list = scenarios.iter().find(|s| s["name"] == "list").unwrap();
     let mut indexer = list["indexer_list"][0].clone();
     indexer["domain"] = json!(format!("{}/", stand.url()));
+    indexer["url"] = indexer["domain"].clone();
     indexer["cookie"] = json!(COOKIE);
     indexer["schema"] = json!("HDArea");
     indexer["apikey"] = json!(SITE_KEY);

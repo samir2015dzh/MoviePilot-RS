@@ -11,14 +11,17 @@ async fn site_statistic() {
     let config = json!({
         "enabled": true, "onlyonce": true, "dashboard_type": "all", "notify_type": "inc", "cron": "5 1 * * *",
     });
+    // 正式环境里站点表的域名也是这样算出来的。
+    let domain = mp_site::domain::site_domain(Some(&world.stand.url())).unwrap();
     // 前几天的读数；从两天前开始，数据库与程序的时区不同时也不会是今天。
     sqlx::raw_sql(sqlx::AssertSqlSafe(format!(
         "INSERT INTO systemconfig (key, value) VALUES ('UserInstalledPlugins', '[\"SiteStatistic\"]'); \
          INSERT INTO plugininstance (instance_id, source_plugin_id, is_default_target, is_enabled, config_data, \
          created_at, updated_at) VALUES ('SiteStatistic', 'SiteStatistic', false, true, '{config}', \
          '2026-01-01T00:00:00+00:00', '2026-01-01T00:00:00+00:00'); \
+         UPDATE site SET domain = '{domain}'; \
          INSERT INTO siteuserdata (domain, name, upload, download, updated_day, updated_time) \
-         SELECT '127.0.0.1', '合成站', 4294967296, 1073741824, \
+         SELECT '{domain}', '合成站', 4294967296, 1073741824, \
          to_char(now() - make_interval(days => back), 'YYYY-MM-DD'), '08:00:00' FROM generate_series(2, 4) back"
     )))
     .execute(&pool)
@@ -44,13 +47,13 @@ async fn site_statistic() {
         app.exchange("GET", &path, "", "").await
     };
     let key = "apikey=test-api-key-0123456789";
-    let (status, done) = refresh(&format!("domain=127.0.0.1&{key}")).await;
+    let (status, done) = refresh(&format!("domain={domain}&{key}")).await;
     assert_eq!((status, &done["success"]), (200, &json!(true)), "{done}");
     assert_eq!(done["data"]["upload"], 5_368_709_120_i64);
     let (status, unknown) = refresh(&format!("domain=unknown.example&{key}")).await;
     assert_eq!(status, 200);
     assert_eq!(unknown["message"], "站点 unknown.example 不存在");
-    let (status, refused) = refresh("domain=127.0.0.1&apikey=wrong").await;
+    let (status, refused) = refresh(&format!("domain={domain}&apikey=wrong")).await;
     assert_eq!(status, 401, "{refused}");
 
     // 再刷新一次，内容没有变化，不重复通知。
