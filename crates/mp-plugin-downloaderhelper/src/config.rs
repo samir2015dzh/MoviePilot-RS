@@ -9,7 +9,7 @@ use crate::fields::Field;
 use crate::sites::is_valid_domain;
 use crate::torrent::split_tags;
 
-/// “[系统默认]”下载器的取值。
+/// 表示系统默认下载器的取值。
 pub const DEFAULT_DOWNLOADER: &str = "__default__";
 /// 默认的站点标签前缀。
 pub const DEFAULT_TAG_PREFIX: &str = "站点/";
