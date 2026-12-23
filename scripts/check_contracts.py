@@ -2255,6 +2255,63 @@ def _check_plugin_identifiers() -> list[str]:
     return errors
 
 
+def _check_site_statistic() -> list[str]:
+    """site_statistic/（工单 #104）：场景与步数同 meta 一致，每一步都有结果，写明插件来源，站点与密钥都是合成的。"""
+    path = ROOT / "site_statistic" / "scenarios.json"
+    if not path.is_file():
+        return ["缺少 contracts/site_statistic/scenarios.json"]
+    text = path.read_text(encoding="utf-8")
+    document = json.loads(text)
+    errors: list[str] = []
+    meta, scenarios = document["meta"], document["scenarios"]
+    steps = [step for scene in scenarios for step in scene["steps"]]
+    if not scenarios or meta.get("scenarios") != len(scenarios) or meta.get("steps") != len(steps):
+        errors.append("site_statistic/scenarios.json 的 meta 计数与内容不符")
+    if len({scene["name"] for scene in scenarios}) != len(scenarios):
+        errors.append("site_statistic/scenarios.json 有重复名称")
+    if any("result" not in step for step in steps):
+        errors.append("site_statistic/scenarios.json 有没有结果的步骤")
+    if not re.fullmatch("[0-9a-f]{40}", (meta.get("plugin") or {}).get("sha", "")):
+        errors.append("site_statistic/scenarios.json 没有写明插件的来源提交")
+    if not document["api_token"].startswith("contract-") or text.count(document["api_token"]) != 1:
+        errors.append("site_statistic/scenarios.json 的接口密钥不是合成值，或出现在结果里")
+    domains = [item["domain"] for scene in scenarios for item in [*scene["sites"], *scene["rows"]]]
+    if any(not domain.endswith(".example") for domain in domains):
+        errors.append("site_statistic/scenarios.json 含有合成值以外的站点")
+    return errors
+
+
+def _check_subscribe_group() -> list[str]:
+    """subscribe_group/（工单 #100）：计数同 meta 一致，八个字段都有写入的样例，两种事件都有不写的样例，只有合成域名。"""
+    documents = {}
+    for name in ("scenarios.json", "config.json"):
+        path = ROOT / "subscribe_group" / name
+        if not path.is_file():
+            return [f"缺少 contracts/subscribe_group/{name}"]
+        documents[name] = json.loads(path.read_text(encoding="utf-8"))
+    errors: list[str] = []
+    document = documents["scenarios.json"]
+    scenarios = document["scenarios"]
+    steps = [step for scene in scenarios for step in scene["steps"]]
+    if document["meta"].get("scenarios") != len(scenarios) or document["meta"].get("steps") != len(steps):
+        errors.append("subscribe_group/scenarios.json 的 meta 计数与内容不符")
+    if len({scene["name"] for scene in scenarios}) != len(scenarios):
+        errors.append("subscribe_group/scenarios.json 有重复名称")
+    written = {field for step in steps for item in step["history"] for field in json.loads(item["content"])}
+    for field in ("include", "exclude", "sites", "filter_groups", "resolution", "quality", "effect", "save_path"):
+        if field not in written:
+            errors.append(f"subscribe_group/scenarios.json 没有写入 {field} 的样例")
+    for event in ("SubscribeAdded", "DownloadAdded"):
+        if not any(step["event"] == event and not step["history"] for step in steps):
+            errors.append(f"subscribe_group/scenarios.json 没有 {event} 不写入的样例")
+    if any(not site["domain"].endswith(".example") for site in document["sites"]):
+        errors.append("subscribe_group/scenarios.json 含有合成值以外的站点域名")
+    for key in ("attributes", "configs", "texts", "pages", "form"):
+        if not documents["config.json"].get(key):
+            errors.append(f"subscribe_group/config.json 没有 {key}")
+    return errors
+
+
 _PLUGIN_ROUTES = (
     ("GET", ""), ("GET", "installed"), ("GET", "runtime"), ("GET", "sidebar_nav"), ("GET", "remotes"), ("GET", "dashboard/meta"),
     ("GET", "[A-Z][a-z]+"), ("PUT", "[A-Z][a-z]+"), ("GET", "form/[^/]+"), ("GET", "page/[^/]+"), ("GET", "dashboard/[A-Z][^/]+"),
@@ -2500,6 +2557,8 @@ def main() -> int:
     errors.extend(_check_download_tag())
     errors.extend(_check_downloader_helper())
     errors.extend(_check_plugin_identifiers())
+    errors.extend(_check_site_statistic())
+    errors.extend(_check_subscribe_group())
     errors.extend(_check_user())
     errors.extend(_check_subscribe())
     errors.extend(_check_subscribe_create())

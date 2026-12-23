@@ -8,7 +8,7 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
 use axum::extract::State;
-use axum::http::{StatusCode, Uri, header};
+use axum::http::{HeaderMap, StatusCode, Uri, header};
 use axum::response::{IntoResponse, Response};
 use serde_json::{Value, json};
 use tokio::sync::Semaphore;
@@ -392,8 +392,26 @@ impl Stand {
         })
     }
 
-    fn respond(&self, uri: &Uri, cookie: Option<&str>, body: &[u8]) -> Response {
+    /// 站点的用户资料接口，密钥放在请求头里。
+    fn profile(key: Option<&str>) -> Response {
+        if key != Some(crate::acceptance::SITE_KEY) {
+            return StatusCode::UNAUTHORIZED.into_response();
+        }
+        let user = json!({
+            "id": 42, "username": "tester", "class_name": "Power User", "enabled": true,
+            "added": "2020-01-02 03:04:05", "uploaded": 5_368_709_120_i64, "downloaded": 1_073_741_824,
+            "share_ratio": 5.0, "seedbonus": 12.5, "seeding_count": 2, "seeding_size": 2_147_483_648_i64,
+        });
+        axum::Json(json!({"success": true, "code": 0, "data": user})).into_response()
+    }
+
+    fn respond(&self, uri: &Uri, headers: &HeaderMap, body: &[u8]) -> Response {
+        let text = |name| headers.get(name).and_then(|value| value.to_str().ok());
+        let cookie = text("cookie");
         let path = uri.path();
+        if path == "/api/v1/user/profile" {
+            return Self::profile(text("x-api-key"));
+        }
         if let Some(found) = self.emby(path) {
             return axum::Json(found).into_response();
         }
@@ -451,11 +469,10 @@ impl Stand {
 async fn respond(
     State(stand): State<Stand>,
     uri: Uri,
-    headers: axum::http::HeaderMap,
+    headers: HeaderMap,
     body: axum::body::Bytes,
 ) -> Response {
-    let cookie = headers.get(header::COOKIE);
-    let response = stand.respond(&uri, cookie.and_then(|value| value.to_str().ok()), &body);
+    let response = stand.respond(&uri, &headers, &body);
     let gate = stand.inner.lock().unwrap().gates.get(uri.path()).cloned();
     if let Some(gate) = gate {
         gate.arrived.add_permits(1);

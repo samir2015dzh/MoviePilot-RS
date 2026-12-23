@@ -1856,6 +1856,8 @@ dependencies = [
  "mp-plugin-downloaderhelper",
  "mp-plugin-downloadtag",
  "mp-plugin-identifiers",
+ "mp-plugin-sitestatistic",
+ "mp-plugin-subscribegroup",
  "mp-precheck",
  "mp-recognize",
  "mp-resource",
@@ -2652,6 +2654,66 @@ dependencies = [
  "serde_json",
  "sqlx",
  "tokio",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
+name = "mp-plugin-sitestatistic"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "form_urlencoded",
+ "hex",
+ "http-body-util",
+ "jiff",
+ "mp-api",
+ "mp-auth",
+ "mp-config",
+ "mp-core",
+ "mp-db",
+ "mp-message",
+ "mp-plugin",
+ "mp-runtime",
+ "mp-site",
+ "serde_json",
+ "sha2 0.11.3",
+ "sqlx",
+ "tokio",
+ "tower",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
+name = "mp-plugin-subscribegroup"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "jiff",
+ "mp-classify",
+ "mp-config",
+ "mp-core",
+ "mp-db",
+ "mp-download",
+ "mp-filter",
+ "mp-history",
+ "mp-media",
+ "mp-message",
+ "mp-meta",
+ "mp-plugin",
+ "mp-recognize",
+ "mp-runtime",
+ "mp-search",
+ "mp-site",
+ "mp-subscribe",
+ "rcgen",
+ "regex",
+ "rustls",
+ "serde_json",
+ "sqlx",
+ "tokio",
+ "tokio-rustls",
  "tracing",
  "tracing-subscriber",
 ]
