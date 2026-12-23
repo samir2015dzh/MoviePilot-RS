@@ -1,0 +1,38 @@
+[package]
+name = "mp-plugin-sitestatistic"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+description = "内置插件：站点数据统计（SiteStatistic）"
+
+[dependencies]
+hex = "0.4.3"
+jiff = "1.0.3"
+mp-core = { version = "0.1.0", path = "../mp-core" }
+mp-message = { version = "0.1.0", path = "../mp-message" }
+mp-plugin = { version = "0.1.0", path = "../mp-plugin" }
+mp-runtime = { version = "0.1.0", path = "../mp-runtime" }
+mp-site = { version = "0.1.0", path = "../mp-site" }
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
+sha2 = "0.11.3"
+sqlx = { version = "0.9.1", default-features = false, features = ["postgres"] }
+tokio = { version = "1.54.1", features = ["macros", "sync"] }
+tracing = "0.1.44"
+
+[dev-dependencies]
+axum = "0.8.9"
+form_urlencoded = "1.2.3"
+http-body-util = "0.1.5"
+mp-api = { version = "0.1.0", path = "../mp-api" }
+mp-auth = { version = "0.1.0", path = "../mp-auth" }
+mp-config = { version = "0.1.0", path = "../mp-config" }
+mp-db = { version = "0.1.0", path = "../mp-db" }
+sqlx = { version = "0.9.1", default-features = false, features = ["postgres", "runtime-tokio"] }
+tokio = { version = "1.54.1", features = ["macros", "rt-multi-thread", "sync", "time"] }
+tower = { version = "0.5.3", default-features = false, features = ["util"] }
+
+[lints]
+workspace = true
