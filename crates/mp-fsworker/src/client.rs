@@ -515,6 +515,8 @@ impl FsProxy {
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
+            // 单独成组：终端 Ctrl+C 或发给整组的停止信号不能打断正在移动的文件，由主进程收尾时关闭。
+            .process_group(0)
             .kill_on_drop(true)
             .spawn()
             .map_err(|e| FsError::Protocol(format!("文件系统代理进程启动失败：{e}")))?;

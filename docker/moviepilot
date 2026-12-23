@@ -1,0 +1,11 @@
+#!/bin/sh
+# 容器里的 moviepilot 命令：以 root 调用时切换到 PUID、PGID 指定的用户，
+# 免得在配置目录里留下 root 的文件，precheck 的目录权限检查也才准。
+if [ $# -eq 0 ]; then
+    echo "服务由容器入口启动。可用的子命令：precheck、doctor、database" >&2
+    exit 2
+fi
+if [ "$(id -u)" = 0 ] && [ "${PUID:-0}:${PGID:-0}" != 0:0 ]; then
+    exec setpriv --reuid="${PUID:-0}" --regid="${PGID:-0}" --clear-groups /app/moviepilot "$@"
+fi
+exec /app/moviepilot "$@"

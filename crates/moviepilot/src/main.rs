@@ -19,6 +19,7 @@ mod plugins;
 mod precheck_cli;
 mod restart;
 mod search_sites;
+mod signals;
 mod site_data;
 mod site_resources;
 mod site_rss;
@@ -59,6 +60,8 @@ use tracing::{error, info};
 
 /// 停止时等待在途 Outbox 主题结束的上限（Python `stop_outbox_recovery(timeout=10.0)`）。
 const OUTBOX_STOP_TIMEOUT: Duration = Duration::from_secs(10);
+/// 收尾结束后等待仍占着线程的任务（例如没能及时停下的文件复制）的上限；它们留待下次启动恢复，不能让进程一直不退出。
+const RUNTIME_STOP_TIMEOUT: Duration = Duration::from_secs(10);
 /// 停止时等待在途消息与命令处理完的上限。
 const INTERACTION_STOP_TIMEOUT: Duration = Duration::from_secs(30);
 /// 公共定时服务（`scheduler_job`）的执行间隔：10 分钟（Python `minutes=10`）。
@@ -277,7 +280,9 @@ fn main() -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
-    match runtime.block_on(run()) {
+    let result = runtime.block_on(run());
+    runtime.shutdown_timeout(RUNTIME_STOP_TIMEOUT);
+    match result {
         Ok(exit) => exit.code(),
         Err(e) => {
             error!("{e}");
@@ -288,6 +293,8 @@ fn main() -> ExitCode {
 
 #[allow(clippy::too_many_lines)] // 组合根：按启动顺序逐项组装
 async fn run() -> Result<restart::Exit, Box<dyn std::error::Error>> {
+    // 最先登记停止信号：启动到一半收到的也走正常退出。
+    let mut signals = signals::StopSignals::install()?;
     // 与 Python 版相同：环境变量、app.env、secrets 目录，并在加载时检查遗留的 DB_TYPE。
     let settings = mp_config::Settings::load()?;
     mp_log::apply_settings(&settings);
@@ -304,8 +311,18 @@ async fn run() -> Result<restart::Exit, Box<dyn std::error::Error>> {
         settings.config_path().display()
     );
     // 数据库：连接并从 Python 版接管结构版本（或全新安装），完成后才就绪；失败则退出。
-    let db = mp_db::connect(&settings).await?;
-    mp_db::prepare_database(&db).await?;
+    let prepared = async {
+        let db = mp_db::connect(&settings).await?;
+        mp_db::prepare_database(&db).await?;
+        Ok::<_, mp_db::DbError>(db)
+    };
+    let db = tokio::select! {
+        db = prepared => db?,
+        name = signals.received() => {
+            info!("数据库还没有就绪，收到 {name}，放弃启动");
+            return Ok(restart::Exit::Stopped);
+        }
+    };
     let scheduler_config = SchedulerConfig::from_settings(&settings);
     // 媒体识别（整理命名接口与递归重命名用）：识别选项取系统配置（自定义识别词、制作组、自定义占位符、
     // 内容变体）与部署配置的媒体扩展名，变更时由 `config_reload` 重建识别链；共享识别命中计数写系统配置。
@@ -515,9 +532,10 @@ async fn run() -> Result<restart::Exit, Box<dyn std::error::Error>> {
         let receiver = interaction.receiver.clone();
         async move {
             tokio::select! {
-                () = shutdown_signal() => {}
+                name = signals.received() => info!("收到 {name}，开始停机"),
                 () = restart.requested() => {}
             }
+            signals.report_repeats();
             // 备份可能要几十分钟：立即结束 pg_dump 并清掉临时文件；清理在当前批次后结束。
             database.stop();
             draining.send_replace(true);
@@ -563,6 +581,7 @@ async fn run() -> Result<restart::Exit, Box<dyn std::error::Error>> {
     }
     storage.fs().close().await;
     db.close().await;
+    info!("停机完成");
     Ok(restart.exit())
 }
 
@@ -592,10 +611,6 @@ fn local_storage(
         progress.clone(),
         mp_storage::TransferStops::new(),
     ))
-}
-
-async fn shutdown_signal() {
-    let _ = tokio::signal::ctrl_c().await;
 }
 
 #[cfg(test)]
