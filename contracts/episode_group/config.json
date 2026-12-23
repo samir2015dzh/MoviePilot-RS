@@ -1,0 +1,2396 @@
+{
+ "meta": {
+  "generator": "scripts/export_episode_group_contract.py",
+  "git": {
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {
+   "pydantic": "2.13.4",
+   "fastapi": "0.141.1",
+   "sqlalchemy": "2.0.52"
+  },
+  "hostname": "contract-host",
+  "plugin": {
+   "repo": "jxxghp/MoviePilot-Plugins",
+   "sha": "234c794bb95e9f07ec3094792b936eb786bf9af2",
+   "path": "plugins.v3/episodegroupmeta",
+   "version": "3.2.5"
+  }
+ },
+ "attributes": {
+  "plugin_name": "TMDB剧集组刮削",
+  "plugin_desc": "从TMDB剧集组刮削季集的实际顺序。",
+  "plugin_icon": "Element_A.png",
+  "plugin_version": "3.2.5",
+  "plugin_author": "叮叮当",
+  "author_url": "https://github.com/cikezhu",
+  "plugin_order": 29,
+  "auth_level": 1
+ },
+ "apis": [
+  {
+   "path": "/delete_media_database",
+   "methods": [
+    "GET"
+   ],
+   "auth": "bear"
+  },
+  {
+   "path": "/start_rt",
+   "methods": [
+    "GET"
+   ],
+   "auth": "bear"
+  }
+ ],
+ "configs": [
+  {
+   "name": "没有配置",
+   "config": {},
+   "max_wait": 600.0,
+   "values": {
+    "enabled": false,
+    "notify": true,
+    "autorun": true,
+    "ignorelock": false,
+    "delay": 0,
+    "allowlist": [],
+    "local_image_mode": "off",
+    "local_image_storage": "local",
+    "local_image_overwrite": false,
+    "local_image_mappings": []
+   }
+  },
+  {
+   "name": "默认值",
+   "config": {
+    "enabled": false,
+    "notify": true,
+    "autorun": true,
+    "ignorelock": false,
+    "allowlist": "",
+    "delay": 120,
+    "debounce_max": 10,
+    "local_image_mode": "off",
+    "local_image_storage": "local",
+    "local_image_overwrite": false,
+    "local_image_mapping": ""
+   },
+   "max_wait": 600.0,
+   "values": {
+    "enabled": false,
+    "notify": true,
+    "autorun": true,
+    "ignorelock": false,
+    "delay": 120,
+    "allowlist": [],
+    "local_image_mode": "off",
+    "local_image_storage": "local",
+    "local_image_overwrite": false,
+    "local_image_mappings": []
+   }
+  },
+  {
+   "name": "只有启用",
+   "config": {
+    "enabled": true
+   },
+   "max_wait": 600.0,
+   "values": {
+    "enabled": true,
+    "notify": true,
+    "autorun": true,
+    "ignorelock": null,
+    "delay": 120,
+    "allowlist": [],
+    "local_image_mode": "off",
+    "local_image_storage": "local",
+    "local_image_overwrite": false,
+    "local_image_mappings": []
+   }
+  },
+  {
+   "name": "旧版配置",
+   "config": {
+    "enabled": true,
+    "autorun": true,
+    "ignorelock": true,
+    "notify": true,
+    "delay": "300",
+    "allowlist": "甲,乙",
+    "mediaservers": [
+     "家里"
+    ]
+   },
+   "max_wait": 600.0,
+   "values": {
+    "enabled": true,
+    "notify": true,
+    "autorun": true,
+    "ignorelock": true,
+    "delay": 300,
+    "allowlist": [
+     "甲",
+     "乙"
+    ],
+    "local_image_mode": "off",
+    "local_image_storage": "local",
+    "local_image_overwrite": false,
+    "local_image_mappings": []
+   }
+  },
+  {
+   "name": "数字是文字",
+   "config": {
+    "enabled": 1,
+    "notify": 0,
+    "autorun": "",
+    "delay": " 30.9 ",
+    "debounce_max": "15"
+   },
+   "max_wait": 900.0,
+   "values": {
+    "enabled": 1,
+    "notify": 0,
+    "autorun": "",
+    "ignorelock": null,
+    "delay": 30,
+    "allowlist": [],
+    "local_image_mode": "off",
+    "local_image_storage": "local",
+    "local_image_overwrite": false,
+    "local_image_mappings": []
+   }
+  },
+  {
+   "name": "数字写错",
+   "config": {
+    "enabled": true,
+    "delay": "两分钟",
+    "debounce_max": "10.5"
+   },
+   "max_wait": 600.0,
+   "values": {
+    "enabled": true,
+    "notify": true,
+    "autorun": true,
+    "ignorelock": null,
+    "delay": 120,
+    "allowlist": [],
+    "local_image_mode": "off",
+    "local_image_storage": "local",
+    "local_image_overwrite": false,
+    "local_image_mappings": []
+   }
+  },
+  {
+   "name": "负数",
+   "config": {
+    "enabled": true,
+    "delay": -5,
+    "debounce_max": -3
+   },
+   "max_wait": 60.0,
+   "values": {
+    "enabled": true,
+    "notify": true,
+    "autorun": true,
+    "ignorelock": null,
+    "delay": 0,
+    "allowlist": [],
+    "local_image_mode": "off",
+    "local_image_storage": "local",
+    "local_image_overwrite": false,
+    "local_image_mappings": []
+   }
+  },
+  {
+   "name": "清空",
+   "config": {
+    "enabled": true,
+    "delay": "",
+    "debounce_max": "",
+    "allowlist": null,
+    "local_image_mode": "",
+    "local_image_storage": "",
+    "local_image_mapping": null
+   },
+   "max_wait": 600.0,
+   "values": {
+    "enabled": true,
+    "notify": true,
+    "autorun": true,
+    "ignorelock": null,
+    "delay": 120,
+    "allowlist": [
+     "None"
+    ],
+    "local_image_mode": "off",
+    "local_image_storage": "local",
+    "local_image_overwrite": false,
+    "local_image_mappings": []
+   }
+  },
+  {
+   "name": "填空值",
+   "config": {
+    "enabled": null,
+    "notify": null,
+    "autorun": null,
+    "delay": null,
+    "debounce_max": null
+   },
+   "max_wait": 600.0,
+   "values": {
+    "enabled": null,
+    "notify": null,
+    "autorun": null,
+    "ignorelock": null,
+    "delay": 120,
+    "allowlist": [],
+    "local_image_mode": "off",
+    "local_image_storage": "local",
+    "local_image_overwrite": false,
+    "local_image_mappings": []
+   }
+  },
+  {
+   "name": "延迟比窗口长",
+   "config": {
+    "enabled": true,
+    "delay": 900,
+    "debounce_max": 5
+   },
+   "max_wait": 1800.0,
+   "values": {
+    "enabled": true,
+    "notify": true,
+    "autorun": true,
+    "ignorelock": null,
+    "delay": 900,
+    "allowlist": [],
+    "local_image_mode": "off",
+    "local_image_storage": "local",
+    "local_image_overwrite": false,
+    "local_image_mappings": []
+   }
+  },
+  {
+   "name": "白名单",
+   "config": {
+    "enabled": true,
+    "allowlist": " 甲 ,,乙,甲, 丙 丁"
+   },
+   "max_wait": 600.0,
+   "values": {
+    "enabled": true,
+    "notify": true,
+    "autorun": true,
+    "ignorelock": null,
+    "delay": 120,
+    "allowlist": [
+     "甲",
+     "乙",
+     "丙 丁"
+    ],
+    "local_image_mode": "off",
+    "local_image_storage": "local",
+    "local_image_overwrite": false,
+    "local_image_mappings": []
+   }
+  },
+  {
+   "name": "映射",
+   "config": {
+    "enabled": true,
+    "local_image_mode": "auto",
+    "local_image_storage": "rclone",
+    "local_image_overwrite": "1",
+    "local_image_mapping": " /media = /data/ \n坏的\n=/x\n/y=\n/media/links=/links\r\n/media=/data\n/a=/b=c\n"
+   },
+   "max_wait": 600.0,
+   "values": {
+    "enabled": true,
+    "notify": true,
+    "autorun": true,
+    "ignorelock": null,
+    "delay": 120,
+    "allowlist": [],
+    "local_image_mode": "auto",
+    "local_image_storage": "rclone",
+    "local_image_overwrite": true,
+    "local_image_mappings": [
+     [
+      "/media/links",
+      "/links"
+     ],
+     [
+      "/media",
+      "/data"
+     ],
+     [
+      "/a",
+      "/b=c"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "不认识的图片方式",
+   "config": {
+    "enabled": true,
+    "local_image_mode": "remote"
+   },
+   "max_wait": 600.0,
+   "values": {
+    "enabled": true,
+    "notify": true,
+    "autorun": true,
+    "ignorelock": null,
+    "delay": 120,
+    "allowlist": [],
+    "local_image_mode": "remote",
+    "local_image_storage": "local",
+    "local_image_overwrite": false,
+    "local_image_mappings": []
+   }
+  }
+ ],
+ "migrations": [
+  {
+   "name": "新格式",
+   "before": {
+    "key": "tmdb:101",
+    "value": {
+     "episode_groups": [
+      {
+       "id": "g1",
+       "name": "甲",
+       "type": 1,
+       "description": "",
+       "group_count": 1,
+       "episode_count": 3,
+       "network": null
+      },
+      {
+       "id": "g2",
+       "name": "乙",
+       "type": 1,
+       "description": "",
+       "group_count": 1,
+       "episode_count": 3,
+       "network": null
+      }
+     ],
+     "mediainfo_dict": {
+      "type": "电视剧",
+      "title": "合成剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "101",
+      "detail_link": "https://www.themoviedb.org/tv/101"
+     }
+    }
+   },
+   "after": {
+    "tmdb:101": {
+     "episode_groups": [
+      {
+       "id": "g1",
+       "name": "甲",
+       "type": 1,
+       "description": "",
+       "group_count": 1,
+       "episode_count": 3,
+       "network": null
+      },
+      {
+       "id": "g2",
+       "name": "乙",
+       "type": 1,
+       "description": "",
+       "group_count": 1,
+       "episode_count": 3,
+       "network": null
+      }
+     ],
+     "mediainfo_dict": {
+      "type": "电视剧",
+      "title": "合成剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "101",
+      "detail_link": "https://www.themoviedb.org/tv/101"
+     }
+    }
+   }
+  },
+  {
+   "name": "编号做键",
+   "before": {
+    "key": "101",
+    "value": {
+     "episode_groups": [
+      {
+       "id": "g1",
+       "name": "甲",
+       "type": 1,
+       "description": "",
+       "group_count": 1,
+       "episode_count": 3,
+       "network": null
+      }
+     ],
+     "mediainfo_dict": {
+      "title": "合成剧",
+      "type": "电视剧",
+      "tmdb_id": 101,
+      "imdb_id": "tt1",
+      "tvdb_slug": "x"
+     }
+    }
+   },
+   "after": {
+    "tmdb:101": {
+     "episode_groups": [
+      {
+       "id": "g1",
+       "name": "甲",
+       "type": 1,
+       "description": "",
+       "group_count": 1,
+       "episode_count": 3,
+       "network": null
+      }
+     ],
+     "mediainfo_dict": {
+      "title": "合成剧",
+      "type": "电视剧",
+      "media_source": "themoviedb",
+      "media_id": "101"
+     }
+    }
+   }
+  },
+  {
+   "name": "键里才有编号",
+   "before": {
+    "key": "101",
+    "value": {
+     "episode_groups": [],
+     "mediainfo_dict": {
+      "title": "合成剧"
+     }
+    }
+   },
+   "after": {
+    "tmdb:101": {
+     "episode_groups": [],
+     "mediainfo_dict": {
+      "title": "合成剧",
+      "media_source": "themoviedb",
+      "media_id": "101"
+     }
+    }
+   }
+  },
+  {
+   "name": "带来源的键",
+   "before": {
+    "key": "themoviedb:101",
+    "value": {
+     "episode_groups": [],
+     "mediainfo_dict": {
+      "title": "合成剧"
+     }
+    }
+   },
+   "after": {
+    "tmdb:101": {
+     "episode_groups": [],
+     "mediainfo_dict": {
+      "title": "合成剧",
+      "media_source": "themoviedb",
+      "media_id": "101"
+     }
+    }
+   }
+  },
+  {
+   "name": "多余的编号",
+   "before": {
+    "key": "tmdb:101",
+    "value": {
+     "episode_groups": [],
+     "mediainfo_dict": {
+      "title": "合成剧",
+      "media_source": "tmdb",
+      "media_id": 101,
+      "tmdb_id": 101
+     }
+    }
+   },
+   "after": {
+    "tmdb:101": {
+     "episode_groups": [],
+     "mediainfo_dict": {
+      "title": "合成剧",
+      "media_source": "themoviedb",
+      "media_id": "101"
+     }
+    }
+   }
+  },
+  {
+   "name": "别的来源",
+   "before": {
+    "key": "douban:5",
+    "value": {
+     "episode_groups": [],
+     "mediainfo_dict": {
+      "title": "合成剧",
+      "media_source": "douban",
+      "media_id": "5"
+     }
+    }
+   },
+   "after": {
+    "douban:5": {
+     "episode_groups": [],
+     "mediainfo_dict": {
+      "title": "合成剧",
+      "media_source": "douban",
+      "media_id": "5"
+     }
+    }
+   }
+  },
+  {
+   "name": "没有媒体信息",
+   "before": {
+    "key": "x",
+    "value": {
+     "other": 1
+    }
+   },
+   "after": {
+    "x": {
+     "other": 1
+    }
+   }
+  },
+  {
+   "name": "不是对象",
+   "before": {
+    "key": "y",
+    "value": [
+     1,
+     2
+    ]
+   },
+   "after": {
+    "y": [
+     1,
+     2
+    ]
+   }
+  }
+ ],
+ "pages": [
+  {
+   "name": "没有数据",
+   "data": {},
+   "page": [
+    {
+     "component": "div",
+     "text": "暂无待处理数据",
+     "props": {
+      "class": "text-center"
+     }
+    }
+   ]
+  },
+  {
+   "name": "一部",
+   "data": {
+    "tmdb:101": {
+     "episode_groups": [
+      {
+       "id": "g1",
+       "name": "甲",
+       "type": 1,
+       "description": "",
+       "group_count": 1,
+       "episode_count": 3,
+       "network": null
+      },
+      {
+       "id": "g2",
+       "name": "乙",
+       "type": 1,
+       "description": "",
+       "group_count": 1,
+       "episode_count": 3,
+       "network": null
+      }
+     ],
+     "mediainfo_dict": {
+      "type": "电视剧",
+      "title": "合成剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "101",
+      "detail_link": "https://www.themoviedb.org/tv/101",
+      "backdrop_path": "https://image.example/b.jpg",
+      "poster_path": "https://image.example/p.jpg"
+     }
+    }
+   },
+   "page": [
+    {
+     "component": "VRow",
+     "props": {
+      "class": "mb-3"
+     },
+     "content": [
+      {
+       "component": "VCol",
+       "props": {
+        "cols": 12
+       },
+       "content": [
+        {
+         "component": "VAlert",
+         "props": {
+          "type": "info",
+          "variant": "tonal",
+          "text": "注意：1. 点击名字可跳转tmdb剧集组页面。2. 选择剧集组时后台已经开始执行，请通过日志查看进度，不要重复执行。"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "component": "div",
+     "props": {
+      "class": "grid gap-6 grid-info-card"
+     },
+     "content": [
+      {
+       "component": "VCard",
+       "content": [
+        {
+         "component": "VImg",
+         "props": {
+          "src": "https://image.example/b.jpg",
+          "height": "120px",
+          "cover": true
+         }
+        },
+        {
+         "component": "VCardTitle",
+         "content": [
+          {
+           "component": "a",
+           "props": {
+            "href": "https://www.themoviedb.org/tv/101/episode_groups",
+            "target": "_blank"
+           },
+           "text": "合成剧"
+          }
+         ]
+        },
+        {
+         "component": "VCardSubtitle",
+         "content": [
+          {
+           "component": "a",
+           "props": {
+            "href": "https://www.themoviedb.org/tv/101/episode_groups",
+            "target": "_blank"
+           },
+           "text": "2024 | 共2个剧集组"
+          }
+         ]
+        },
+        {
+         "component": "VCardActions",
+         "props": {
+          "style": "min-height:64px;"
+         },
+         "content": [
+          {
+           "component": "VBtn",
+           "props": {
+            "class": "ms-2",
+            "size": "small",
+            "rounded": "xl",
+            "elevation": "20",
+            "append-icon": "mdi-chevron-right"
+           },
+           "text": "选择剧集组",
+           "content": [
+            {
+             "component": "VMenu",
+             "props": {
+              "activator": "parent"
+             },
+             "content": [
+              {
+               "component": "VList",
+               "content": [
+                {
+                 "component": "VListItem",
+                 "props": {
+                  ":key": "1",
+                  ":value": "1"
+                 },
+                 "events": {
+                  "click": {
+                   "api": "plugin/EpisodeGroupMeta/start_rt",
+                   "method": "get",
+                   "params": {
+                    "media_source": "themoviedb",
+                    "media_id": "101",
+                    "group_id": "g1"
+                   }
+                  }
+                 },
+                 "content": [
+                  {
+                   "component": "VListItemTitle",
+                   "text": "甲"
+                  },
+                  {
+                   "component": "VListItemSubtitle",
+                   "text": "1组, 3集"
+                  }
+                 ]
+                },
+                {
+                 "component": "VListItem",
+                 "props": {
+                  ":key": "2",
+                  ":value": "2"
+                 },
+                 "events": {
+                  "click": {
+                   "api": "plugin/EpisodeGroupMeta/start_rt",
+                   "method": "get",
+                   "params": {
+                    "media_source": "themoviedb",
+                    "media_id": "101",
+                    "group_id": "g2"
+                   }
+                  }
+                 },
+                 "content": [
+                  {
+                   "component": "VListItemTitle",
+                   "text": "乙"
+                  },
+                  {
+                   "component": "VListItemSubtitle",
+                   "text": "1组, 3集"
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "component": "VBtn",
+           "props": {
+            "class": "ms-2",
+            "size": "small",
+            "elevation": "20",
+            "rounded": "xl"
+           },
+           "text": "忽略",
+           "events": {
+            "click": {
+             "api": "plugin/EpisodeGroupMeta/delete_media_database",
+             "method": "get",
+             "params": {
+              "media_source": "themoviedb",
+              "media_id": "101"
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "没有背景图",
+   "data": {
+    "tmdb:101": {
+     "episode_groups": [
+      {
+       "id": "g1",
+       "name": "甲",
+       "type": 1,
+       "description": "",
+       "group_count": 1,
+       "episode_count": 3,
+       "network": null
+      },
+      {
+       "id": "g2",
+       "name": "乙",
+       "type": 1,
+       "description": "",
+       "group_count": 1,
+       "episode_count": 3,
+       "network": null
+      }
+     ],
+     "mediainfo_dict": {
+      "type": "电视剧",
+      "title": "合成剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "101",
+      "detail_link": "https://www.themoviedb.org/tv/101",
+      "poster_path": "https://image.example/p.jpg"
+     }
+    }
+   },
+   "page": [
+    {
+     "component": "VRow",
+     "props": {
+      "class": "mb-3"
+     },
+     "content": [
+      {
+       "component": "VCol",
+       "props": {
+        "cols": 12
+       },
+       "content": [
+        {
+         "component": "VAlert",
+         "props": {
+          "type": "info",
+          "variant": "tonal",
+          "text": "注意：1. 点击名字可跳转tmdb剧集组页面。2. 选择剧集组时后台已经开始执行，请通过日志查看进度，不要重复执行。"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "component": "div",
+     "props": {
+      "class": "grid gap-6 grid-info-card"
+     },
+     "content": [
+      {
+       "component": "VCard",
+       "content": [
+        {
+         "component": "VImg",
+         "props": {
+          "src": "https://image.example/p.jpg",
+          "height": "120px",
+          "cover": true
+         }
+        },
+        {
+         "component": "VCardTitle",
+         "content": [
+          {
+           "component": "a",
+           "props": {
+            "href": "https://www.themoviedb.org/tv/101/episode_groups",
+            "target": "_blank"
+           },
+           "text": "合成剧"
+          }
+         ]
+        },
+        {
+         "component": "VCardSubtitle",
+         "content": [
+          {
+           "component": "a",
+           "props": {
+            "href": "https://www.themoviedb.org/tv/101/episode_groups",
+            "target": "_blank"
+           },
+           "text": "2024 | 共2个剧集组"
+          }
+         ]
+        },
+        {
+         "component": "VCardActions",
+         "props": {
+          "style": "min-height:64px;"
+         },
+         "content": [
+          {
+           "component": "VBtn",
+           "props": {
+            "class": "ms-2",
+            "size": "small",
+            "rounded": "xl",
+            "elevation": "20",
+            "append-icon": "mdi-chevron-right"
+           },
+           "text": "选择剧集组",
+           "content": [
+            {
+             "component": "VMenu",
+             "props": {
+              "activator": "parent"
+             },
+             "content": [
+              {
+               "component": "VList",
+               "content": [
+                {
+                 "component": "VListItem",
+                 "props": {
+                  ":key": "1",
+                  ":value": "1"
+                 },
+                 "events": {
+                  "click": {
+                   "api": "plugin/EpisodeGroupMeta/start_rt",
+                   "method": "get",
+                   "params": {
+                    "media_source": "themoviedb",
+                    "media_id": "101",
+                    "group_id": "g1"
+                   }
+                  }
+                 },
+                 "content": [
+                  {
+                   "component": "VListItemTitle",
+                   "text": "甲"
+                  },
+                  {
+                   "component": "VListItemSubtitle",
+                   "text": "1组, 3集"
+                  }
+                 ]
+                },
+                {
+                 "component": "VListItem",
+                 "props": {
+                  ":key": "2",
+                  ":value": "2"
+                 },
+                 "events": {
+                  "click": {
+                   "api": "plugin/EpisodeGroupMeta/start_rt",
+                   "method": "get",
+                   "params": {
+                    "media_source": "themoviedb",
+                    "media_id": "101",
+                    "group_id": "g2"
+                   }
+                  }
+                 },
+                 "content": [
+                  {
+                   "component": "VListItemTitle",
+                   "text": "乙"
+                  },
+                  {
+                   "component": "VListItemSubtitle",
+                   "text": "1组, 3集"
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "component": "VBtn",
+           "props": {
+            "class": "ms-2",
+            "size": "small",
+            "elevation": "20",
+            "rounded": "xl"
+           },
+           "text": "忽略",
+           "events": {
+            "click": {
+             "api": "plugin/EpisodeGroupMeta/delete_media_database",
+             "method": "get",
+             "params": {
+              "media_source": "themoviedb",
+              "media_id": "101"
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "没有图与年份",
+   "data": {
+    "tmdb:101": {
+     "episode_groups": [
+      {
+       "id": "g1",
+       "name": "甲",
+       "type": 1,
+       "description": "",
+       "group_count": 1,
+       "episode_count": 3,
+       "network": null
+      },
+      {
+       "id": "g2",
+       "name": "乙",
+       "type": 1,
+       "description": "",
+       "group_count": 1,
+       "episode_count": 3,
+       "network": null
+      }
+     ],
+     "mediainfo_dict": {
+      "type": "电视剧",
+      "title": "合成剧",
+      "year": null,
+      "media_source": "themoviedb",
+      "media_id": "101",
+      "detail_link": "https://www.themoviedb.org/tv/101"
+     }
+    }
+   },
+   "page": [
+    {
+     "component": "VRow",
+     "props": {
+      "class": "mb-3"
+     },
+     "content": [
+      {
+       "component": "VCol",
+       "props": {
+        "cols": 12
+       },
+       "content": [
+        {
+         "component": "VAlert",
+         "props": {
+          "type": "info",
+          "variant": "tonal",
+          "text": "注意：1. 点击名字可跳转tmdb剧集组页面。2. 选择剧集组时后台已经开始执行，请通过日志查看进度，不要重复执行。"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "component": "div",
+     "props": {
+      "class": "grid gap-6 grid-info-card"
+     },
+     "content": [
+      {
+       "component": "VCard",
+       "content": [
+        {
+         "component": "VImg",
+         "props": {
+          "src": null,
+          "height": "120px",
+          "cover": true
+         }
+        },
+        {
+         "component": "VCardTitle",
+         "content": [
+          {
+           "component": "a",
+           "props": {
+            "href": "https://www.themoviedb.org/tv/101/episode_groups",
+            "target": "_blank"
+           },
+           "text": "合成剧"
+          }
+         ]
+        },
+        {
+         "component": "VCardSubtitle",
+         "content": [
+          {
+           "component": "a",
+           "props": {
+            "href": "https://www.themoviedb.org/tv/101/episode_groups",
+            "target": "_blank"
+           },
+           "text": "None | 共2个剧集组"
+          }
+         ]
+        },
+        {
+         "component": "VCardActions",
+         "props": {
+          "style": "min-height:64px;"
+         },
+         "content": [
+          {
+           "component": "VBtn",
+           "props": {
+            "class": "ms-2",
+            "size": "small",
+            "rounded": "xl",
+            "elevation": "20",
+            "append-icon": "mdi-chevron-right"
+           },
+           "text": "选择剧集组",
+           "content": [
+            {
+             "component": "VMenu",
+             "props": {
+              "activator": "parent"
+             },
+             "content": [
+              {
+               "component": "VList",
+               "content": [
+                {
+                 "component": "VListItem",
+                 "props": {
+                  ":key": "1",
+                  ":value": "1"
+                 },
+                 "events": {
+                  "click": {
+                   "api": "plugin/EpisodeGroupMeta/start_rt",
+                   "method": "get",
+                   "params": {
+                    "media_source": "themoviedb",
+                    "media_id": "101",
+                    "group_id": "g1"
+                   }
+                  }
+                 },
+                 "content": [
+                  {
+                   "component": "VListItemTitle",
+                   "text": "甲"
+                  },
+                  {
+                   "component": "VListItemSubtitle",
+                   "text": "1组, 3集"
+                  }
+                 ]
+                },
+                {
+                 "component": "VListItem",
+                 "props": {
+                  ":key": "2",
+                  ":value": "2"
+                 },
+                 "events": {
+                  "click": {
+                   "api": "plugin/EpisodeGroupMeta/start_rt",
+                   "method": "get",
+                   "params": {
+                    "media_source": "themoviedb",
+                    "media_id": "101",
+                    "group_id": "g2"
+                   }
+                  }
+                 },
+                 "content": [
+                  {
+                   "component": "VListItemTitle",
+                   "text": "乙"
+                  },
+                  {
+                   "component": "VListItemSubtitle",
+                   "text": "1组, 3集"
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "component": "VBtn",
+           "props": {
+            "class": "ms-2",
+            "size": "small",
+            "elevation": "20",
+            "rounded": "xl"
+           },
+           "text": "忽略",
+           "events": {
+            "click": {
+             "api": "plugin/EpisodeGroupMeta/delete_media_database",
+             "method": "get",
+             "params": {
+              "media_source": "themoviedb",
+              "media_id": "101"
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "没有剧集组",
+   "data": {
+    "tmdb:101": {
+     "episode_groups": [],
+     "mediainfo_dict": {
+      "type": "电视剧",
+      "title": "合成剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "101",
+      "detail_link": "https://www.themoviedb.org/tv/101"
+     }
+    }
+   },
+   "page": [
+    {
+     "component": "VRow",
+     "props": {
+      "class": "mb-3"
+     },
+     "content": [
+      {
+       "component": "VCol",
+       "props": {
+        "cols": 12
+       },
+       "content": [
+        {
+         "component": "VAlert",
+         "props": {
+          "type": "info",
+          "variant": "tonal",
+          "text": "注意：1. 点击名字可跳转tmdb剧集组页面。2. 选择剧集组时后台已经开始执行，请通过日志查看进度，不要重复执行。"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "component": "div",
+     "props": {
+      "class": "grid gap-6 grid-info-card"
+     },
+     "content": [
+      {
+       "component": "VCard",
+       "content": [
+        {
+         "component": "VImg",
+         "props": {
+          "src": null,
+          "height": "120px",
+          "cover": true
+         }
+        },
+        {
+         "component": "VCardTitle",
+         "content": [
+          {
+           "component": "a",
+           "props": {
+            "href": "https://www.themoviedb.org/tv/101/episode_groups",
+            "target": "_blank"
+           },
+           "text": "合成剧"
+          }
+         ]
+        },
+        {
+         "component": "VCardSubtitle",
+         "content": [
+          {
+           "component": "a",
+           "props": {
+            "href": "https://www.themoviedb.org/tv/101/episode_groups",
+            "target": "_blank"
+           },
+           "text": "2024 | 共0个剧集组"
+          }
+         ]
+        },
+        {
+         "component": "VCardActions",
+         "props": {
+          "style": "min-height:64px;"
+         },
+         "content": [
+          {
+           "component": "VBtn",
+           "props": {
+            "class": "ms-2",
+            "size": "small",
+            "rounded": "xl",
+            "elevation": "20",
+            "append-icon": "mdi-chevron-right"
+           },
+           "text": "选择剧集组",
+           "content": [
+            {
+             "component": "VMenu",
+             "props": {
+              "activator": "parent"
+             },
+             "content": [
+              {
+               "component": "VList",
+               "content": []
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "component": "VBtn",
+           "props": {
+            "class": "ms-2",
+            "size": "small",
+            "elevation": "20",
+            "rounded": "xl"
+           },
+           "text": "忽略",
+           "events": {
+            "click": {
+             "api": "plugin/EpisodeGroupMeta/delete_media_database",
+             "method": "get",
+             "params": {
+              "media_source": "themoviedb",
+              "media_id": "101"
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "两部与一条坏的",
+   "data": {
+    "tmdb:101": {
+     "episode_groups": [
+      {
+       "id": "g1",
+       "name": "甲",
+       "type": 1,
+       "description": "",
+       "group_count": 1,
+       "episode_count": 3,
+       "network": null
+      },
+      {
+       "id": "g2",
+       "name": "乙",
+       "type": 1,
+       "description": "",
+       "group_count": 1,
+       "episode_count": 3,
+       "network": null
+      }
+     ],
+     "mediainfo_dict": {
+      "type": "电视剧",
+      "title": "合成剧",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "101",
+      "detail_link": "https://www.themoviedb.org/tv/101"
+     }
+    },
+    "tmdb:5": {
+     "other": 1
+    },
+    "tmdb:102": {
+     "episode_groups": [
+      {
+       "id": "g1",
+       "name": "甲",
+       "type": 1,
+       "description": "",
+       "group_count": 1,
+       "episode_count": 3,
+       "network": null
+      },
+      {
+       "id": "g2",
+       "name": "乙",
+       "type": 1,
+       "description": "",
+       "group_count": 1,
+       "episode_count": 3,
+       "network": null
+      }
+     ],
+     "mediainfo_dict": {
+      "type": "电视剧",
+      "title": "另一部",
+      "year": "2024",
+      "media_source": "themoviedb",
+      "media_id": "102",
+      "detail_link": "https://www.themoviedb.org/tv/101"
+     }
+    }
+   },
+   "page": [
+    {
+     "component": "VRow",
+     "props": {
+      "class": "mb-3"
+     },
+     "content": [
+      {
+       "component": "VCol",
+       "props": {
+        "cols": 12
+       },
+       "content": [
+        {
+         "component": "VAlert",
+         "props": {
+          "type": "info",
+          "variant": "tonal",
+          "text": "注意：1. 点击名字可跳转tmdb剧集组页面。2. 选择剧集组时后台已经开始执行，请通过日志查看进度，不要重复执行。"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "component": "div",
+     "props": {
+      "class": "grid gap-6 grid-info-card"
+     },
+     "content": [
+      {
+       "component": "VCard",
+       "content": [
+        {
+         "component": "VImg",
+         "props": {
+          "src": null,
+          "height": "120px",
+          "cover": true
+         }
+        },
+        {
+         "component": "VCardTitle",
+         "content": [
+          {
+           "component": "a",
+           "props": {
+            "href": "https://www.themoviedb.org/tv/101/episode_groups",
+            "target": "_blank"
+           },
+           "text": "合成剧"
+          }
+         ]
+        },
+        {
+         "component": "VCardSubtitle",
+         "content": [
+          {
+           "component": "a",
+           "props": {
+            "href": "https://www.themoviedb.org/tv/101/episode_groups",
+            "target": "_blank"
+           },
+           "text": "2024 | 共2个剧集组"
+          }
+         ]
+        },
+        {
+         "component": "VCardActions",
+         "props": {
+          "style": "min-height:64px;"
+         },
+         "content": [
+          {
+           "component": "VBtn",
+           "props": {
+            "class": "ms-2",
+            "size": "small",
+            "rounded": "xl",
+            "elevation": "20",
+            "append-icon": "mdi-chevron-right"
+           },
+           "text": "选择剧集组",
+           "content": [
+            {
+             "component": "VMenu",
+             "props": {
+              "activator": "parent"
+             },
+             "content": [
+              {
+               "component": "VList",
+               "content": [
+                {
+                 "component": "VListItem",
+                 "props": {
+                  ":key": "1",
+                  ":value": "1"
+                 },
+                 "events": {
+                  "click": {
+                   "api": "plugin/EpisodeGroupMeta/start_rt",
+                   "method": "get",
+                   "params": {
+                    "media_source": "themoviedb",
+                    "media_id": "101",
+                    "group_id": "g1"
+                   }
+                  }
+                 },
+                 "content": [
+                  {
+                   "component": "VListItemTitle",
+                   "text": "甲"
+                  },
+                  {
+                   "component": "VListItemSubtitle",
+                   "text": "1组, 3集"
+                  }
+                 ]
+                },
+                {
+                 "component": "VListItem",
+                 "props": {
+                  ":key": "2",
+                  ":value": "2"
+                 },
+                 "events": {
+                  "click": {
+                   "api": "plugin/EpisodeGroupMeta/start_rt",
+                   "method": "get",
+                   "params": {
+                    "media_source": "themoviedb",
+                    "media_id": "101",
+                    "group_id": "g2"
+                   }
+                  }
+                 },
+                 "content": [
+                  {
+                   "component": "VListItemTitle",
+                   "text": "乙"
+                  },
+                  {
+                   "component": "VListItemSubtitle",
+                   "text": "1组, 3集"
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "component": "VBtn",
+           "props": {
+            "class": "ms-2",
+            "size": "small",
+            "elevation": "20",
+            "rounded": "xl"
+           },
+           "text": "忽略",
+           "events": {
+            "click": {
+             "api": "plugin/EpisodeGroupMeta/delete_media_database",
+             "method": "get",
+             "params": {
+              "media_source": "themoviedb",
+              "media_id": "101"
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "component": "VCard",
+       "content": [
+        {
+         "component": "VImg",
+         "props": {
+          "src": null,
+          "height": "120px",
+          "cover": true
+         }
+        },
+        {
+         "component": "VCardTitle",
+         "content": [
+          {
+           "component": "a",
+           "props": {
+            "href": "https://www.themoviedb.org/tv/101/episode_groups",
+            "target": "_blank"
+           },
+           "text": "另一部"
+          }
+         ]
+        },
+        {
+         "component": "VCardSubtitle",
+         "content": [
+          {
+           "component": "a",
+           "props": {
+            "href": "https://www.themoviedb.org/tv/101/episode_groups",
+            "target": "_blank"
+           },
+           "text": "2024 | 共2个剧集组"
+          }
+         ]
+        },
+        {
+         "component": "VCardActions",
+         "props": {
+          "style": "min-height:64px;"
+         },
+         "content": [
+          {
+           "component": "VBtn",
+           "props": {
+            "class": "ms-2",
+            "size": "small",
+            "rounded": "xl",
+            "elevation": "20",
+            "append-icon": "mdi-chevron-right"
+           },
+           "text": "选择剧集组",
+           "content": [
+            {
+             "component": "VMenu",
+             "props": {
+              "activator": "parent"
+             },
+             "content": [
+              {
+               "component": "VList",
+               "content": [
+                {
+                 "component": "VListItem",
+                 "props": {
+                  ":key": "1",
+                  ":value": "1"
+                 },
+                 "events": {
+                  "click": {
+                   "api": "plugin/EpisodeGroupMeta/start_rt",
+                   "method": "get",
+                   "params": {
+                    "media_source": "themoviedb",
+                    "media_id": "102",
+                    "group_id": "g1"
+                   }
+                  }
+                 },
+                 "content": [
+                  {
+                   "component": "VListItemTitle",
+                   "text": "甲"
+                  },
+                  {
+                   "component": "VListItemSubtitle",
+                   "text": "1组, 3集"
+                  }
+                 ]
+                },
+                {
+                 "component": "VListItem",
+                 "props": {
+                  ":key": "2",
+                  ":value": "2"
+                 },
+                 "events": {
+                  "click": {
+                   "api": "plugin/EpisodeGroupMeta/start_rt",
+                   "method": "get",
+                   "params": {
+                    "media_source": "themoviedb",
+                    "media_id": "102",
+                    "group_id": "g2"
+                   }
+                  }
+                 },
+                 "content": [
+                  {
+                   "component": "VListItemTitle",
+                   "text": "乙"
+                  },
+                  {
+                   "component": "VListItemSubtitle",
+                   "text": "1组, 3集"
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "component": "VBtn",
+           "props": {
+            "class": "ms-2",
+            "size": "small",
+            "elevation": "20",
+            "rounded": "xl"
+           },
+           "text": "忽略",
+           "events": {
+            "click": {
+             "api": "plugin/EpisodeGroupMeta/delete_media_database",
+             "method": "get",
+             "params": {
+              "media_source": "themoviedb",
+              "media_id": "102"
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "debounce": [
+  {
+   "name": "合并",
+   "actions": [
+    [
+     "submit",
+     0,
+     1
+    ],
+    [
+     "due",
+     119
+    ],
+    [
+     "submit",
+     100,
+     2
+    ],
+    [
+     "due",
+     120
+    ],
+    [
+     "due",
+     219
+    ],
+    [
+     "due",
+     220
+    ],
+    [
+     "finish",
+     230
+    ],
+    [
+     "due",
+     999
+    ]
+   ],
+   "results": [
+    true,
+    null,
+    false,
+    null,
+    null,
+    2,
+    false,
+    null
+   ]
+  },
+  {
+   "name": "到上限",
+   "actions": [
+    [
+     "submit",
+     0,
+     0
+    ],
+    [
+     "submit",
+     60,
+     1
+    ],
+    [
+     "submit",
+     120,
+     2
+    ],
+    [
+     "submit",
+     180,
+     3
+    ],
+    [
+     "submit",
+     240,
+     4
+    ],
+    [
+     "submit",
+     300,
+     5
+    ],
+    [
+     "submit",
+     360,
+     6
+    ],
+    [
+     "submit",
+     420,
+     7
+    ],
+    [
+     "submit",
+     480,
+     8
+    ],
+    [
+     "submit",
+     540,
+     9
+    ],
+    [
+     "due",
+     599
+    ],
+    [
+     "due",
+     600
+    ],
+    [
+     "finish",
+     601
+    ]
+   ],
+   "results": [
+    true,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    null,
+    9,
+    false
+   ]
+  },
+  {
+   "name": "执行中又来",
+   "actions": [
+    [
+     "submit",
+     0,
+     1
+    ],
+    [
+     "due",
+     120
+    ],
+    [
+     "submit",
+     130,
+     2
+    ],
+    [
+     "due",
+     500
+    ],
+    [
+     "finish",
+     600
+    ],
+    [
+     "due",
+     719
+    ],
+    [
+     "due",
+     720
+    ],
+    [
+     "finish",
+     730
+    ]
+   ],
+   "results": [
+    true,
+    1,
+    false,
+    null,
+    true,
+    null,
+    2,
+    false
+   ]
+  },
+  {
+   "name": "执行完再来",
+   "actions": [
+    [
+     "submit",
+     0,
+     1
+    ],
+    [
+     "due",
+     120
+    ],
+    [
+     "finish",
+     130
+    ],
+    [
+     "submit",
+     140,
+     2
+    ],
+    [
+     "due",
+     259
+    ],
+    [
+     "due",
+     260
+    ]
+   ],
+   "results": [
+    true,
+    1,
+    false,
+    true,
+    null,
+    2
+   ]
+  },
+  {
+   "name": "丢弃",
+   "actions": [
+    [
+     "submit",
+     0,
+     1
+    ],
+    [
+     "discard",
+     1
+    ],
+    [
+     "due",
+     500
+    ],
+    [
+     "submit",
+     600,
+     2
+    ],
+    [
+     "due",
+     720
+    ]
+   ],
+   "results": [
+    true,
+    null,
+    null,
+    true,
+    2
+   ]
+  }
+ ],
+ "form": {
+  "conf": [
+   {
+    "component": "VForm",
+    "content": [
+     {
+      "component": "VRow",
+      "content": [
+       {
+        "component": "VCol",
+        "props": {
+         "cols": 12,
+         "md": 3
+        },
+        "content": [
+         {
+          "component": "VSwitch",
+          "props": {
+           "model": "enabled",
+           "label": "启用插件"
+          }
+         }
+        ]
+       },
+       {
+        "component": "VCol",
+        "props": {
+         "cols": 12,
+         "md": 3
+        },
+        "content": [
+         {
+          "component": "VCheckboxBtn",
+          "props": {
+           "model": "autorun",
+           "label": "季集匹配时自动刮削"
+          }
+         }
+        ]
+       },
+       {
+        "component": "VCol",
+        "props": {
+         "cols": 12,
+         "md": 3
+        },
+        "content": [
+         {
+          "component": "VCheckboxBtn",
+          "props": {
+           "model": "ignorelock",
+           "label": "锁定的剧集也刮削"
+          }
+         }
+        ]
+       },
+       {
+        "component": "VCol",
+        "props": {
+         "cols": 12,
+         "md": 3
+        },
+        "content": [
+         {
+          "component": "VCheckboxBtn",
+          "props": {
+           "model": "notify",
+           "label": "开启通知"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "component": "VRow",
+      "content": [
+       {
+        "component": "VCol",
+        "props": {
+         "cols": 12,
+         "md": 6
+        },
+        "content": [
+         {
+          "component": "VTextField",
+          "props": {
+           "model": "delay",
+           "label": "入库延迟时间（秒）",
+           "placeholder": "120"
+          }
+         }
+        ]
+       },
+       {
+        "component": "VCol",
+        "props": {
+         "cols": 12,
+         "md": 6
+        },
+        "content": [
+         {
+          "component": "VTextField",
+          "props": {
+           "model": "debounce_max",
+           "label": "合并窗口上限（分钟）",
+           "placeholder": "10"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "component": "VRow",
+      "content": [
+       {
+        "component": "VCol",
+        "props": {
+         "cols": 12
+        },
+        "content": [
+         {
+          "component": "VTextarea",
+          "props": {
+           "model": "allowlist",
+           "label": "刮削白名单",
+           "rows": 6,
+           "placeholder": "使用,分隔电视剧名称"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "component": "VRow",
+      "content": [
+       {
+        "component": "VCol",
+        "props": {
+         "cols": 12
+        },
+        "content": [
+         {
+          "component": "VAlert",
+          "props": {
+           "type": "info",
+           "variant": "tonal",
+           "text": "注意：刮削白名单(留空)则全部刮削. 否则仅刮削白名单."
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "component": "VRow",
+      "content": [
+       {
+        "component": "VCol",
+        "props": {
+         "cols": 12
+        },
+        "content": [
+         {
+          "component": "VAlert",
+          "props": {
+           "type": "info",
+           "variant": "tonal",
+           "text": "注意：如需刮削已经入库的项目, 可通过mp重新整理单集即可."
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "component": "VRow",
+      "content": [
+       {
+        "component": "VCol",
+        "props": {
+         "cols": 12,
+         "md": 4
+        },
+        "content": [
+         {
+          "component": "VSelect",
+          "props": {
+           "model": "local_image_mode",
+           "label": "分集图落盘方式",
+           "items": [
+            {
+             "title": "仅媒体服务器写入（默认）",
+             "value": "off"
+            },
+            {
+             "title": "优先写入媒体目录，失败时回退",
+             "value": "auto"
+            },
+            {
+             "title": "只写入媒体目录",
+             "value": "local_only"
+            }
+           ]
+          }
+         }
+        ]
+       },
+       {
+        "component": "VCol",
+        "props": {
+         "cols": 12,
+         "md": 4
+        },
+        "content": [
+         {
+          "component": "VTextField",
+          "props": {
+           "model": "local_image_storage",
+           "label": "落盘存储标识",
+           "placeholder": "local"
+          }
+         }
+        ]
+       },
+       {
+        "component": "VCol",
+        "props": {
+         "cols": 12,
+         "md": 4
+        },
+        "content": [
+         {
+          "component": "VCheckboxBtn",
+          "props": {
+           "model": "local_image_overwrite",
+           "label": "覆盖已有分集图"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "component": "VRow",
+      "content": [
+       {
+        "component": "VCol",
+        "props": {
+         "cols": 12
+        },
+        "content": [
+         {
+          "component": "VTextarea",
+          "props": {
+           "model": "local_image_mapping",
+           "label": "分集图落盘路径映射",
+           "rows": 3,
+           "placeholder": "/data/media=/media"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "component": "VRow",
+      "content": [
+       {
+        "component": "VCol",
+        "props": {
+         "cols": 12
+        },
+        "content": [
+         {
+          "component": "VAlert",
+          "props": {
+           "type": "info",
+           "variant": "tonal",
+           "text": "注意：分集图按 MoviePilot 命名（视频文件名.jpg）写入媒体目录；媒体服务器与 MoviePilot 挂载路径不一致时，每行配置一条「媒体服务器前缀=MoviePilot前缀」。"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "component": "VRow",
+      "content": [
+       {
+        "component": "VCol",
+        "props": {
+         "cols": 12
+        },
+        "content": [
+         {
+          "component": "VAlert",
+          "props": {
+           "type": "info",
+           "variant": "tonal",
+           "text": "「落盘存储标识」填 MoviePilot「存储」配置里的类型标识（local、rclone、alist、alipan、u115 等），不是存储项的显示名称，留空按 local 处理。「覆盖已有分集图」关闭时，媒体目录已存在同名图片就跳过不覆盖。「优先写入媒体目录，失败时回退」只有在本地写入不成功时才会向媒体服务器发写图指令，本地写入成功（包括同名图已存在被跳过）就不再惊动媒体服务器；「只写入媒体目录」写入失败也不回退，该集图片保持原样。与视频文件同名的 .jpg 就是媒体服务器读取的条目主图，带 -thumb 后缀的同名图片属于另一个图位，插件只提示不删除。"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "model": {
+   "enabled": false,
+   "notify": true,
+   "autorun": true,
+   "ignorelock": false,
+   "allowlist": "",
+   "delay": 120,
+   "debounce_max": 10,
+   "local_image_mode": "off",
+   "local_image_storage": "local",
+   "local_image_overwrite": false,
+   "local_image_mapping": ""
+  }
+ }
+}

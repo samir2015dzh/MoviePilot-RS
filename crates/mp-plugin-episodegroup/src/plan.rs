@@ -85,22 +85,19 @@ impl Library {
         };
         let last = last.or_else(|| recorded("IndexNumberEnd"));
         let episodes = self.seasons.entry(season).or_default();
-        match last.filter(|last| *last != number) {
-            Some(last) => {
-                let end = if (number..number + LONGEST_FILE).contains(&last) {
-                    last
-                } else {
-                    number
-                };
-                for number in number..=end {
-                    episodes.entry(number).or_insert(Slot::Merged);
-                }
+        if let Some(last) = last.filter(|last| *last != number) {
+            let end = if (number..number + LONGEST_FILE).contains(&last) {
+                last
+            } else {
+                number
+            };
+            for number in number..=end {
+                episodes.entry(number).or_insert(Slot::Merged);
             }
-            None => {
-                let slot = episodes.entry(number).or_insert(Slot::Merged);
-                if *slot == Slot::Merged {
-                    *slot = Slot::Item(id);
-                }
+        } else {
+            let slot = episodes.entry(number).or_insert(Slot::Merged);
+            if *slot == Slot::Merged {
+                *slot = Slot::Item(id);
             }
         }
     }

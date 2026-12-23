@@ -60,7 +60,7 @@ fn alert(text: &str) -> Value {
 #[must_use]
 pub fn form() -> Form {
     let switch = component("VSwitch", &json!({"model": "enabled", "label": "启用插件"}));
-    let modes = component(
+    let image_mode = component(
         "VSelect",
         &json!({
             "model": "local_image_mode",
@@ -95,7 +95,7 @@ pub fn form() -> Form {
         alert("注意：刮削白名单(留空)则全部刮削. 否则仅刮削白名单."),
         alert("注意：如需刮削已经入库的项目, 可通过mp重新整理单集即可."),
         row(&[
-            col(Some(4), &modes),
+            col(Some(4), &image_mode),
             col(
                 Some(4),
                 &text_field("local_image_storage", "落盘存储标识", "local"),

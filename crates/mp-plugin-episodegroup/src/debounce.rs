@@ -115,8 +115,9 @@ impl<T: Clone> Debounce<T> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use serde_json::Value;
 
-    const DELAY: Duration = Duration::from_secs(120);
+    const DELAY: Duration = Duration::from_mins(2);
     const MAX: Duration = Duration::from_mins(10);
 
     fn at(start: Instant, seconds: u64) -> Instant {
@@ -167,5 +168,38 @@ mod tests {
         debounce.submit("a", 3, at(start, 930));
         debounce.discard("a");
         assert_eq!(debounce.due("a", at(start, 9999)), Due::Nothing);
+    }
+
+    /// 与原插件逐步对拍：`contracts/episode_group/config.json` 的 `debounce`。
+    #[tokio::test]
+    async fn traces_match_python() {
+        let path = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../contracts/episode_group/config.json"
+        );
+        let text = std::fs::read_to_string(path).unwrap();
+        let document: Value = serde_json::from_str(&text).unwrap();
+        let start = Instant::now();
+        for trace in document["debounce"].as_array().unwrap() {
+            let mut debounce = Debounce::new(DELAY, MAX);
+            let actions = trace["actions"].as_array().unwrap();
+            for (at_step, action) in actions.iter().enumerate() {
+                let now = at(start, action[1].as_u64().unwrap());
+                let result = match action[0].as_str().unwrap() {
+                    "submit" => debounce.submit("a", action[2].clone(), now).into(),
+                    "finish" => debounce.finish("a", now).into(),
+                    "due" => match debounce.due("a", now) {
+                        Due::Run(payload) => payload,
+                        Due::Wait(_) | Due::Nothing => Value::Null,
+                    },
+                    _ => {
+                        debounce.discard("a");
+                        Value::Null
+                    }
+                };
+                let place = format!("{} 第 {at_step} 步", trace["name"]);
+                assert_eq!(result, trace["results"][at_step], "{place}");
+            }
+        }
     }
 }
