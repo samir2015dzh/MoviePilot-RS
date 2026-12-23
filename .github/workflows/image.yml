@@ -4,11 +4,6 @@ name: Image
 
 on:
   workflow_dispatch:
-    inputs:
-      frontend_version:
-        description: 前端版本（前端仓 Release 的标签）
-        default: v3.3.1
-        required: true
   pull_request:
     branches: [main]
     paths:
@@ -31,10 +26,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  FRONTEND_REPO: samir2015dzh/MoviePilot-Frontend
-  FRONTEND_VERSION: ${{ inputs.frontend_version || 'v3.3.1' }}
-  # PR 自检时前端仓还没有对应的 Release，就从这个提交编译前端；推送的镜像只用 Release。
-  FRONTEND_REF: 5444d49d98808def640c7d09d91e65295264f169
+  # 镜像里的前端从前端仓的这个提交编译；换前端时改这里
+  FRONTEND_REF: d4a6bd58d94c935867d98611a2de14f390df1d6a
 
 jobs:
   image:
@@ -80,60 +73,27 @@ jobs:
           shellcheck -x docker/*.sh docker/control/*.sh docker/moviepilot docker/tests/*.sh
           bash docker/tests/control.sh
 
-      - name: 查找前端 Release
-        id: frontend
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          digest=$(gh api "repos/$FRONTEND_REPO/releases/tags/$FRONTEND_VERSION" \
-            --jq '.assets[] | select(.name == "dist.zip") | .digest' 2> /dev/null || true)
-          if [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then
-            echo "sha256=${digest#sha256:}" >> "$GITHUB_OUTPUT"
-          elif [ "$PUBLISH" = true ]; then
-            echo "::error::$FRONTEND_REPO 没有 $FRONTEND_VERSION 的 Release，或其中没有 dist.zip：请先在前端仓运行 Build Moviepilot-Frontend v3"
-            exit 1
-          else
-            echo "::notice::前端仓没有 $FRONTEND_VERSION 的 Release，改为编译提交 $FRONTEND_REF"
-            echo "source=true" >> "$GITHUB_OUTPUT"
-          fi
-
+      # 不用前端仓的 Release：Python 版镜像按版本号下载它，两边不能互相影响
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: steps.frontend.outputs.source == 'true'
         with:
-          repository: ${{ env.FRONTEND_REPO }}
+          repository: samir2015dzh/MoviePilot-Frontend
           ref: ${{ env.FRONTEND_REF }}
           path: .frontend
           persist-credentials: false
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        if: steps.frontend.outputs.source == 'true'
         with:
           node-version: '24'
 
       - name: 编译前端
-        if: steps.frontend.outputs.source == 'true'
         working-directory: .frontend
         run: |
           npx --yes yarn@1.22.22 --frozen-lockfile
           npx --yes yarn@1.22.22 build
+          jq -r '"v" + .version' package.json > dist/version.txt
 
-      - name: 构建参数
-        id: args
-        env:
-          FRONTEND_SOURCE: ${{ steps.frontend.outputs.source }}
-          FRONTEND_SHA256: ${{ steps.frontend.outputs.sha256 }}
-        run: |
-          {
-            echo 'args<<END'
-            echo "FRONTEND_REPO=$FRONTEND_REPO"
-            echo "FRONTEND_VERSION=$FRONTEND_VERSION"
-            echo "FRONTEND_SHA256=$FRONTEND_SHA256"
-            echo "SYSTEM_REFRESH=$(date -u +%G-%V)"
-            echo END
-            if [ "$FRONTEND_SOURCE" = true ]; then
-              echo 'contexts=frontend=.frontend/dist'
-            fi
-          } >> "$GITHUB_OUTPUT"
+      - name: 系统软件包的刷新标记
+        run: echo "SYSTEM_REFRESH=$(date -u +%G-%V)" >> "$GITHUB_ENV"
 
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
@@ -142,8 +102,8 @@ jobs:
         with:
           context: .
           file: docker/Dockerfile
-          build-args: ${{ steps.args.outputs.args }}
-          build-contexts: ${{ steps.args.outputs.contexts }}
+          build-args: SYSTEM_REFRESH=${{ env.SYSTEM_REFRESH }}
+          build-contexts: frontend=.frontend/dist
           labels: org.opencontainers.image.revision=${{ github.sha }}
           provenance: false
           load: true
@@ -170,8 +130,8 @@ jobs:
         with:
           context: .
           file: docker/Dockerfile
-          build-args: ${{ steps.args.outputs.args }}
-          build-contexts: ${{ steps.args.outputs.contexts }}
+          build-args: SYSTEM_REFRESH=${{ env.SYSTEM_REFRESH }}
+          build-contexts: frontend=.frontend/dist
           labels: org.opencontainers.image.revision=${{ github.sha }}
           provenance: false
           outputs: type=image,name=${{ secrets.DOCKER_USERNAME }}/moviepilot-rs,push-by-digest=true,name-canonical=true,push=true
