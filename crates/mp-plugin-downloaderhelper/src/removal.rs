@@ -1,7 +1,7 @@
 //! 自动删种。删除条件与修正见 crate 说明；这里是唯一会删任务的地方（[`Remover::remove`]）。
 
 use std::collections::{HashMap, HashSet};
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 use std::sync::{Mutex, PoisonError};
 
 use jiff::{SignedDuration, Timestamp};
@@ -150,7 +150,8 @@ pub(crate) struct Remover<'a> {
 
 /// 名称是不是源文件路径里的某一级。
 fn named_in(name: &str, src: &Path) -> bool {
-    src.components().any(|part| part.as_os_str() == name)
+    src.components()
+        .any(|part| matches!(part, Component::Normal(part) if part == name))
 }
 
 impl Remover<'_> {

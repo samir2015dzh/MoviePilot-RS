@@ -113,6 +113,7 @@ use std::sync::{Arc, PoisonError};
 use std::time::Duration;
 
 use jiff::Timestamp;
+use jiff::tz::TimeZone;
 use mp_plugin::{
     Dashboard, DashboardMeta, Form, Manifest, Plugin, PluginContext, PluginResult, Registration,
     Service, ServiceTrigger, Subscription,
@@ -275,6 +276,7 @@ async fn create(
             let delay = inner.shared.delay;
             inner.ctx.later("立即运行一次", delay, async move {
                 again.round().await;
+                info!("立即运行一次完成");
                 Ok(())
             });
         } else {
@@ -355,11 +357,12 @@ impl Inner {
 }
 
 /// 定时服务；没有填写或写错 cron 时没有。
-fn service(config: &Config, ctx: &PluginContext) -> Option<Service> {
+#[must_use]
+pub fn service(config: &Config, tz: TimeZone) -> Option<Service> {
     if config.cron.is_empty() {
         return None;
     }
-    match CronTrigger::from_crontab(&config.cron, ctx.timezone()) {
+    match CronTrigger::from_crontab(&config.cron, tz) {
         Ok(cron) => Some(Service {
             id: SERVICE.to_owned(),
             name: format!("{}定时服务", MANIFEST.name),
@@ -394,13 +397,18 @@ impl Plugin for DownloaderHelper {
     fn dashboard<'a>(&'a self, key: &'a str) -> BoxFuture<'a, PluginResult<Option<Dashboard>>> {
         Box::pin(async move {
             let inner = &self.0;
+            if !self.enabled() {
+                return Ok(None);
+            }
             let tz = inner.ctx.timezone();
             Ok(dashboard::show(&inner.shared, &inner.config, &inner.spaces, &tz, key).await)
         })
     }
 
     fn services(&self) -> Vec<Service> {
-        service(&self.0.config, &self.0.ctx).into_iter().collect()
+        service(&self.0.config, self.0.ctx.timezone())
+            .into_iter()
+            .collect()
     }
 
     fn run_service<'a>(&'a self, _: &'a str) -> BoxFuture<'a, PluginResult<()>> {
@@ -439,6 +447,7 @@ impl Plugin for DownloaderHelper {
                 .ctx
                 .later("处理删除事件", inner.shared.delay, async move {
                     again.wait_and_run(&job).await;
+                    info!("删除事件处理完成");
                     Ok(())
                 });
             Ok(())
