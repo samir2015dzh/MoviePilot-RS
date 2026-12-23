@@ -29,7 +29,7 @@ import time
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Callable, Iterator, Optional
-from urllib.parse import quote, quote_plus
+from urllib.parse import quote, quote_plus, urlsplit
 
 HELPER_DIR = Path(__file__).resolve().parent
 # -I 模式不把脚本目录放进 sys.path，协议与登录模块要显式加入。
@@ -42,6 +42,19 @@ import _sitebridge_rpc as rpc  # noqa: E402
 #: 挑战页与加载中页面的标题片段。
 CHALLENGE_TITLES = ("just a moment", "请稍候", "loading")
 _PLAIN = (str, bytes, int, float, bool, list, tuple, dict, type(None))
+
+
+def site_cookies(header: Any, url: str) -> list[dict[str, str]]:
+    """
+    把 Cookie 请求头拆成只属于 ``url`` 所在主机的浏览器 Cookie；同名时后者有效，没有名称的条目忽略。
+    """
+    parts = urlsplit(url)
+    if not header or not parts.hostname:
+        return []
+    pairs = (item.partition("=") for item in str(header).split(";"))
+    values = {name.strip(): value.strip() for name, mark, value in pairs if mark and name.strip()}
+    host = parts.netloc.rpartition("@")[2]
+    return [{"name": name, "value": value, "url": f"{parts.scheme}://{host}/"} for name, value in values.items()]
 
 
 class BrowserUnavailable(Exception):
@@ -252,6 +265,29 @@ class Job:
     def _finish(self, result: Any) -> None:
         self._connection.notify("browser.result", {"value": result})
 
+    def _set_cookies(self, page: Any) -> None:
+        """
+        把站点 Cookie 存进浏览器，只发给目标主机。
+
+        Python 版设成整页请求头，页面引用的外部图片、脚本主机也会收到。浏览器不接受的条目跳过，不影响其余条目。
+        """
+        cookies = site_cookies(self._params.get("cookies"), self._params["url"])
+        if not cookies:
+            return
+        try:
+            page.context.add_cookies(cookies)
+            return
+        except Exception:  # noqa: BLE001
+            pass
+        skipped = 0
+        for cookie in cookies:
+            try:
+                page.context.add_cookies([cookie])
+            except Exception:  # noqa: BLE001
+                skipped += 1
+        if skipped:
+            self.log("warning", f"浏览器不接受 {skipped} 个站点 Cookie，已跳过")
+
     def _render(self) -> None:
         """
         ``PlaywrightHelper.get_page_source`` 的浏览器部分。
@@ -259,8 +295,7 @@ class Job:
         timeout = self._params["timeout"]
 
         def read(page: Any) -> None:
-            if self._params.get("cookies"):
-                page.set_extra_http_headers({"cookie": self._params["cookies"]})
+            self._set_cookies(page)
             page.goto(self._params["url"], wait_until="load", timeout=timeout * 1000)
             # 部分挑战页会持续轮询，无法进入 networkidle；加载后按标题判断是否仍需等待。
             deadline = time.monotonic() + timeout
@@ -299,8 +334,7 @@ class Job:
         timeout = params["timeout"]
 
         def login(page: Any) -> None:
-            if params.get("cookies"):
-                page.set_extra_http_headers({"cookie": params["cookies"]})
+            self._set_cookies(page)
             page.goto(params["url"], wait_until="domcontentloaded", timeout=timeout * 1000)
             try:
                 # 登录页的统计与长连接请求可能持续存在，不应阻断已就绪表单的处理。

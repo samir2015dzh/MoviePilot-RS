@@ -1,8 +1,8 @@
 # syntax=docker/dockerfile:1.20
 # MoviePilot-RS 镜像。取舍理由、变量与用法见 docs/image.md。
 #
-# 可以用 --build-context 换掉的阶段：frontend（本地构建的前端，目录内容即站点根目录）、
-# backend（已编译的主程序，文件名 moviepilot）。
+# 前端必须用 --build-context frontend=<dist 目录> 提供（目录内容即站点根目录）。主程序默认在这里编译，也可以用
+# --build-context backend=<目录> 换成已编译的（文件名 moviepilot）。
 
 ARG PYTHON_IMAGE=python:3.14.7-slim-trixie@sha256:51dafde81dbdb6ebde285137a295cf18a47ca95234fe388a343719cb97305b3d
 ARG RUST_IMAGE=rust:1.97.0-slim-trixie@sha256:686a437ead83701e8f871e66e838c3ec55f46b5fc235b025756396ac823bdc51
@@ -44,16 +44,9 @@ COPY --from=rust-build /src/target/release/moviepilot /moviepilot
 FROM base AS fetch
 COPY docker/fetch.py /fetch.py
 
-# 前端取自 fork 仓的 Release。
-FROM fetch AS frontend-release
-ARG FRONTEND_REPO=samir2015dzh/MoviePilot-Frontend
-ARG FRONTEND_VERSION=v3.3.1
-ARG FRONTEND_SHA256=""
-RUN python3 /fetch.py --unzip "https://github.com/${FRONTEND_REPO}/releases/download/${FRONTEND_VERSION}/dist.zip" \
-        /public "${FRONTEND_SHA256}"
-
-FROM scratch AS frontend
-COPY --from=frontend-release /public /
+# 只在没有提供前端时才会执行到这里。不去取前端仓的 Release：那是 Python 版镜像用的，带着这里没有的插件市场。
+FROM base AS frontend
+RUN echo "没有提供前端：请加上 --build-context frontend=<编译好的 dist 目录>，见 docs/image.md" >&2; exit 1
 
 # 站点资源包按固定提交下载；进镜像，不进 git 仓。运行后由主程序自己更新。
 FROM fetch AS resources

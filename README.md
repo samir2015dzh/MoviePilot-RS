@@ -113,7 +113,8 @@ python3 scripts/check_contracts.py
 - `cloakbrowser==0.6.5`（带 `playwright`）、`lxml`；容器内另需 `pyvirtualdisplay` 与系统的 `Xvfb`；
 - Chromium 的系统依赖库；浏览器内核缓存目录由 `CLOAKBROWSER_CACHE_DIR` 指定，应放在持久卷。
 
-缺少时只有用到浏览器的功能返回说明。`BROWSER_EMULATION=flaresolverr` 时先请求 `FLARESOLVERR_URL`，没有结果再用本地浏览器。
+缺少时只有用到浏览器的功能返回说明。站点 Cookie 只发给目标主机，页面引用的外部图片、脚本主机收不到（Python 版会一起发出去）。
+`BROWSER_EMULATION=flaresolverr` 时先请求 `FLARESOLVERR_URL`，没有结果再用本地浏览器。
 
 ## 重启
 

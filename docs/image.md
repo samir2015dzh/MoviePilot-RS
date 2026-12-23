@@ -191,16 +191,14 @@ docker exec <容器> moviepilot database list
 - PR 改到镜像相关文件时，两个架构各在原生机器上构建并自检。不登录，不读 Docker Hub 密钥。
 - 在 `main` 上手动运行时，自检通过后推送。需要仓库密钥 `DOCKER_USERNAME`、`DOCKER_PASSWORD`（用 Docker Hub 访问令牌，权限选读写）；没有设置会在
   开头报错。在别的分支上手动运行只构建，不推送。
-- 前端取 `samir2015dzh/MoviePilot-Frontend` 对应版本 Release 里的 `dist.zip`，按 GitHub 给出的 SHA256 校验。没有 Release 时，PR 改为现场编译固定提交的
-  前端，发布则报错停止。
+- 前端从 `samir2015dzh/MoviePilot-Frontend` 的固定提交现场编译，换前端时改工作流里的 `FRONTEND_REF`。不用前端仓的 Release：Python 版镜像按版本号
+  下载它，带着这里没有的插件市场；正式切换前也不要重新发布它。
 
 本机构建：
 
 ```bash
-docker buildx build -f docker/Dockerfile -t moviepilot-rs:local \
-  --build-arg FRONTEND_VERSION=<版本> --build-arg FRONTEND_SHA256=<校验值> .
-# 或者用自己编译的前端
-docker buildx build -f docker/Dockerfile -t moviepilot-rs:local --build-context frontend=<dist 目录> .
+# 先在前端仓里 yarn --frozen-lockfile && yarn build
+docker buildx build -f docker/Dockerfile -t moviepilot-rs:local --build-context frontend=<前端仓>/dist .
 docker/selftest.sh moviepilot-rs:local
 ```
 
