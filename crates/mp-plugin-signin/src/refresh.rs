@@ -9,9 +9,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use mp_message::Message;
 use mp_message::message::MTYPE_SITE;
-use mp_plugin::{
-    Form, Manifest, Plugin, PluginContext, PluginResult, Registration, Subscription,
-};
+use mp_plugin::{Form, Manifest, Plugin, PluginContext, PluginResult, Registration, Subscription};
 use mp_runtime::event::{BoxFuture, Event, EventType};
 use mp_site::{SiteRecord, repository};
 use mp_site_access::SiteAccess;
@@ -21,8 +19,8 @@ use tracing::{error, info, warn};
 use crate::evidence::{has_login_evidence, has_login_form, is_challenge_page};
 use crate::web::{Site, Visit};
 use crate::{Shared, flag};
-use accounts::{Accounts, Found};
 pub(crate) use accounts::host_of;
+use accounts::{Accounts, Found};
 pub(crate) use guard::Guard;
 use guard::{LIMIT, Refusal};
 
@@ -96,7 +94,10 @@ async fn forget_changed(shared: &Shared, accounts: &Accounts) -> PluginResult<()
             if let Some(site) = shared.site(id).await?
                 && !before.same_for(accounts, &site.url)
             {
-                info!("站点 {} 的账号配置已修改，重新开始计算自动登录次数", site.name);
+                info!(
+                    "站点 {} 的账号配置已修改，重新开始计算自动登录次数",
+                    site.name
+                );
                 changed.push(id);
             }
         }

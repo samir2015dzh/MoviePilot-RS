@@ -52,14 +52,8 @@ pub(crate) enum Visit {
     Status(u16),
     /// 浏览器仿真不能用。
     NoBrowser(String),
-    /// 页面；`away` 为真说明被带到了别的主机上。空页面也在这里。
+    /// 页面；`away` 为真说明途中被带到了别的地址，Cookie 没有带过去。空页面也在这里。
     Page { html: String, away: bool },
-}
-
-/// 地址里的主机名是否相同，忽略大小写与 `www.`。
-pub(crate) fn same_host(first: &str, second: &str) -> bool {
-    let first = crate::refresh::host_of(first);
-    !first.is_empty() && first == crate::refresh::host_of(second)
 }
 
 impl Site {
@@ -124,7 +118,7 @@ impl Site {
         }
         let request = self.request(access, url, self.timeout.unwrap_or(PAGE_TIMEOUT));
         let landed = open_get_at(access.http(), request, RedirectPolicy::Page).await;
-        let Some((response, landed)) = landed else {
+        let Some((response, away)) = landed else {
             return Visit::Unreachable;
         };
         if is_challenge_page(&response.text) {
@@ -134,7 +128,7 @@ impl Site {
         } else {
             Visit::Page {
                 html: response.text,
-                away: !same_host(&landed, url),
+                away,
             }
         }
     }
@@ -160,7 +154,7 @@ impl Site {
             .collect();
         let landed = open_get_at(access.http(), request, RedirectPolicy::Page).await;
         match landed {
-            Some((page, landed)) if page.status == 200 && same_host(&landed, url) => {
+            Some((page, false)) if page.status == 200 => {
                 let kind = page.header("content-type");
                 decode_html(&page.content, kind, access.settings().detect)
             }
@@ -190,7 +184,10 @@ impl Site {
             .filter_map(|key| self.raw[*key].as_str())
             .map(mp_config::py_strip)
             .collect();
-        let values = self.cookie.split(';').filter_map(|item| item.split_once('='));
+        let values = self
+            .cookie
+            .split(';')
+            .filter_map(|item| item.split_once('='));
         secrets.extend(values.map(|(_, value)| mp_config::py_strip(value)));
         secrets.retain(|secret| secret.len() >= SHORTEST_SECRET);
         secrets.sort_by_key(|secret| std::cmp::Reverse(secret.len()));

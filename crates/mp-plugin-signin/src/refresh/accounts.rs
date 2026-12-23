@@ -133,9 +133,8 @@ impl Accounts {
             }) => Found::None(format!("站点配置第 {line} 行有误：{reason}")),
             None => {
                 let host = host_of(site_url);
-                let parent = |a: &&Account| {
-                    a.host.contains('.') && host.ends_with(&format!(".{}", a.host))
-                };
+                let parent =
+                    |a: &&Account| a.host.contains('.') && host.ends_with(&format!(".{}", a.host));
                 Found::None(match self.0.iter().find(parent) {
                     Some(near) => format!(
                         "站点配置里没有 {host}；第 {} 行写的是上级域名 {}，要用在这个站点请写成 {host}",
@@ -232,7 +231,10 @@ mod tests {
         let config = "example.org|first|pw\npt.example.org|second|pw";
         assert_eq!(user(config, url).as_deref(), Some("first"));
         // 第一行写得有歧义时不往后找，免得用错账号。
-        assert_eq!(user("example.org|a|b|c|d\nexample.org|second|pw", url), None);
+        assert_eq!(
+            user("example.org|a|b|c|d\nexample.org|second|pw", url),
+            None
+        );
     }
 
     #[test]

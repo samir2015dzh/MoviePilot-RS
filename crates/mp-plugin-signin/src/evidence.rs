@@ -61,7 +61,10 @@ pattern!(
         r"(?:[（(]连续\d+天[，,]今日获得\d+魔力值[）)])?)$"
     )
 );
-pattern!(DONE_BARE, r"^(?:(?:已签到|已簽到|已经签到|已經簽到)[！!。.]?)$");
+pattern!(
+    DONE_BARE,
+    r"^(?:(?:已签到|已簽到|已经签到|已經簽到)[！!。.]?)$"
+);
 pattern!(
     REWARD,
     concat!(
@@ -77,10 +80,7 @@ pattern!(
         r"You have already attended \d+ days, Continuous \d+ days, this time you will get \d+ bonus\."
     )
 );
-pattern!(
-    ACTION_PREFIX,
-    r"^(?:模拟登录|登录|签到)失败\s*[，,:：]?\s*"
-);
+pattern!(ACTION_PREFIX, r"^(?:模拟登录|登录|签到)失败\s*[，,:：]?\s*");
 pattern!(PIXELS, r"\d+px");
 pattern!(NUMBERED, r"#\d+");
 

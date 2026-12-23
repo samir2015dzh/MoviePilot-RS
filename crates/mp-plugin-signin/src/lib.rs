@@ -2,6 +2,7 @@
 
 mod evidence;
 mod refresh;
+mod signin;
 mod web;
 
 use std::collections::HashMap;
@@ -57,6 +58,10 @@ struct Shared {
     known: refresh::Known,
     /// 正在自动登录的站点。
     logins: Locks,
+    /// 正在签到的站点；接口与定时任务互相排队。
+    visits: Locks,
+    /// 一次只执行一轮。
+    rounds: tokio::sync::Mutex<()>,
 }
 
 impl Shared {
@@ -76,8 +81,13 @@ pub fn registrations(pool: PgPool, host: Arc<dyn SigninHost>) -> Vec<Registratio
         host,
         known: refresh::Known::default(),
         logins: Locks::default(),
+        visits: Locks::default(),
+        rounds: tokio::sync::Mutex::default(),
     });
-    vec![refresh::registration(shared)]
+    vec![
+        signin::registration(Arc::clone(&shared)),
+        refresh::registration(shared),
+    ]
 }
 
 /// 配置里的开关，按 Python 的真值判断。

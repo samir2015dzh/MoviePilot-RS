@@ -269,16 +269,17 @@ pub async fn open_get(
     landed.map(|(response, _)| response)
 }
 
-/// 同 [`open_get`]，另外给出最后停在哪个地址。
+/// 同 [`open_get`]，另外说明途中有没有离开站点自己的地址：离开过为 `true`，这时最后的应答是没有带凭据请求来的。
 pub async fn open_get_at(
     http: &dyn SiteHttp,
     mut request: SiteRequest,
     policy: RedirectPolicy,
-) -> Option<(SiteResponse, String)> {
+) -> Option<(SiteResponse, bool)> {
     request.post = false;
     request.follow_redirects = false;
     let mut seen = HashSet::new();
     let mut failure = "站点请求重定向次数超过上限";
+    let mut away = false;
     for _ in 0..MAX_HOPS {
         if !seen.insert(request.url.clone()) {
             failure = "站点请求重定向出现环路";
@@ -293,23 +294,26 @@ pub async fn open_get_at(
             }
         };
         if !matches!(response.status, 301 | 302 | 303 | 307 | 308) {
-            return Some((response, request.url));
+            return Some((response, away));
         }
-        if let Err(reason) = follow(&mut request, &response, policy) {
-            failure = reason;
-            break;
+        match follow(&mut request, &response, policy) {
+            Ok(kept) => away |= !kept,
+            Err(reason) => {
+                failure = reason;
+                break;
+            }
         }
     }
     tracing::warn!("{failure}：{}", url_origin_for_log(&request.url));
     None
 }
 
-/// 把请求改到跳转目标；凭据按策略保留或清除。
+/// 把请求改到跳转目标；凭据按策略保留或清除，返回是否保留。
 fn follow(
     request: &mut SiteRequest,
     response: &SiteResponse,
     policy: RedirectPolicy,
-) -> Result<(), &'static str> {
+) -> Result<bool, &'static str> {
     let destination = redirect_destination(&request.url, response.header("location"))?;
     let keep = match policy {
         RedirectPolicy::Page => redirect_keeps_credentials(&request.url, &destination),
@@ -328,7 +332,7 @@ fn follow(
     }
     request.params.clear();
     request.url = destination;
-    Ok(())
+    Ok(keep)
 }
 
 /// 只发送一次的 POST。站点用 301、302、303 应答时接着按 [`open_get`] 的规则取结果页；307 与 308 要求把表单再发一遍，这里不发，
