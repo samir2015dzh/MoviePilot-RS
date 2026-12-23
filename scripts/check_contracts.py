@@ -2190,6 +2190,42 @@ def _check_download_tag() -> list[str]:
     return errors
 
 
+def _check_downloader_helper() -> list[str]:
+    """downloader_helper/（工单 #102）：计数同 meta 一致，每种请求与触发方式都有样例，写明插件来源，只有合成的 passkey 与路径。"""
+    documents = {}
+    for name in ("scenarios.json", "config.json"):
+        path = ROOT / "downloader_helper" / name
+        if not path.is_file():
+            return [f"缺少 contracts/downloader_helper/{name}"]
+        text = path.read_text(encoding="utf-8")
+        documents[name] = json.loads(text)
+        if set(re.findall(r"passkey=([^\"&]*)", text)) - {"contract-passkey"} or "contract-password" in text:
+            return [f"downloader_helper/{name} 含有不该有的凭据"]
+    errors: list[str] = []
+    document = documents["scenarios.json"]
+    meta, scenarios = document["meta"], document["scenarios"]
+    steps = [step for scene in scenarios for step in scene["steps"]]
+    writes = [item for step in steps for item in step["writes"]]
+    if [meta.get(key) for key in ("scenarios", "steps", "writes")] != [len(scenarios), len(steps), len(writes)]:
+        errors.append("downloader_helper/scenarios.json 的 meta 计数与内容不符")
+    if len({scene["name"] for scene in scenarios}) != len(scenarios):
+        errors.append("downloader_helper/scenarios.json 有重复名称")
+    if {item["path"] for item in writes} != {"addTags", "removeTags", "start", "delete"}:
+        errors.append("downloader_helper/scenarios.json 的请求种类不全")
+    if {step["kind"] for step in steps} != {"service", "once", "added", "source", "deleted", "wait"}:
+        errors.append("downloader_helper/scenarios.json 的触发方式不全")
+    paths = [item[key] for scene in scenarios for client in scene["clients"] for item in client["torrents"] for key in ("save_path", "content_path")]
+    if any(not path.startswith("{root}/") for path in paths):
+        errors.append("downloader_helper/scenarios.json 含有临时目录以外的路径")
+    document = documents["config.json"]
+    for key in ("attributes", "configs", "mappings", "form", "form_without_downloaders", "dashboards"):
+        if not document.get(key):
+            errors.append(f"downloader_helper/config.json 没有 {key}")
+    if not re.fullmatch("[0-9a-f]{40}", document["meta"].get("plugin", {}).get("sha", "")):
+        errors.append("downloader_helper/config.json 没有写明插件的来源提交")
+    return errors
+
+
 def _check_plugin_identifiers() -> list[str]:
     """plugin_identifiers/（工单 #101）：场景与步数同 meta 一致，每一步都有结果，写明插件来源，地址与令牌都是合成的。"""
     path = ROOT / "plugin_identifiers" / "scenarios.json"
@@ -2462,6 +2498,7 @@ def main() -> int:
     errors.extend(_check_mcp())
     errors.extend(_check_plugin())
     errors.extend(_check_download_tag())
+    errors.extend(_check_downloader_helper())
     errors.extend(_check_plugin_identifiers())
     errors.extend(_check_user())
     errors.extend(_check_subscribe())

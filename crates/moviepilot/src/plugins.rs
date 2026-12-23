@@ -2,6 +2,7 @@
 //!
 //! 新增内置插件时在 `plugins/` 里加一个文件，再在 [`registrations`] 里加一行，步骤见 `mp-plugin` 的说明。
 
+mod downloaderhelper;
 mod downloadtag;
 mod identifiers;
 
@@ -35,6 +36,7 @@ pub struct Runtimes<'a> {
 pub fn registrations(runtimes: &Runtimes<'_>) -> Vec<Registration> {
     [
         vec![downloadtag::registration(runtimes)],
+        vec![downloaderhelper::registration(runtimes)],
         identifiers::registrations(runtimes),
     ]
     .into_iter()

@@ -21,11 +21,11 @@ async fn harness(label: &str, torrents: Vec<Value>, config: &Value, files: &[&st
 
 /// 每一项只改一处的任务；第一个是没有改过的，应当被删除，其余都应当留着。
 fn variants(base: &Value, changes: &[Value]) -> Vec<Value> {
-    let changed = changes
+    let rest = changes
         .iter()
         .zip(2..)
         .map(|(change, index)| with(with(base.clone(), &json!({"hash": hash(index)})), change));
-    [base.clone()].into_iter().chain(changed).collect()
+    [base.clone()].into_iter().chain(rest).collect()
 }
 
 /// 与触发方式无关的条件，每一项都使任务不能删。

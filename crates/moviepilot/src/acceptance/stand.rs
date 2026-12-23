@@ -62,6 +62,8 @@ struct Inner {
     hide_new: bool,
     /// 每次添加请求的种子
     added: Vec<String>,
+    /// 是否有删除请求要求连数据一起删
+    erased: bool,
     /// 访问过的站点地址（路径与参数）
     visits: Vec<String>,
     gates: HashMap<&'static str, Arc<Gate>>,
@@ -318,6 +320,31 @@ impl Stand {
         self.inner.lock().unwrap().tasks.len()
     }
 
+    /// 各任务的哈希。
+    pub fn hashes(&self) -> Vec<String> {
+        let inner = self.inner.lock().unwrap();
+        inner.tasks.iter().map(|task| task.hash.clone()).collect()
+    }
+
+    /// 照第一个任务再加一个；给出目录时把数据复制过去，否则与它共用数据。
+    pub fn duplicate(&self, hash: &str, dir: Option<&std::path::Path>) {
+        let mut inner = self.inner.lock().unwrap();
+        let mut task = inner.tasks[0].clone();
+        hash.clone_into(&mut task.hash);
+        if let Some(dir) = dir {
+            std::fs::create_dir_all(dir).unwrap();
+            let from = std::path::Path::new(&task.save_path).join(&task.name);
+            std::fs::copy(from, dir.join(&task.name)).unwrap();
+            task.save_path = dir.display().to_string();
+        }
+        inner.tasks.push(task);
+    }
+
+    /// 有没有要求过连数据一起删。
+    pub fn erased(&self) -> bool {
+        self.inner.lock().unwrap().erased
+    }
+
     /// 取走访问过的站点地址。
     pub fn visits(&self) -> Vec<String> {
         std::mem::take(&mut self.inner.lock().unwrap().visits)
@@ -403,6 +430,12 @@ impl Stand {
             "/api/v2/torrents/files" => axum::Json(inner.files(&args)).into_response(),
             "/api/v2/torrents/addTags" => {
                 inner.tag(&args, true);
+                "".into_response()
+            }
+            "/api/v2/torrents/delete" => {
+                let gone = |task: &Task| args["hashes"].split('|').any(|hash| hash == task.hash);
+                inner.tasks.retain(|task| !gone(task));
+                inner.erased |= args["deleteFiles"].eq_ignore_ascii_case("true");
                 "".into_response()
             }
             "/api/v2/torrents/removeTags" => {

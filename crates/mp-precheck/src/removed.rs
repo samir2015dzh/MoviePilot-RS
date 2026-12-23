@@ -36,13 +36,13 @@ const MEDIA_SOURCES: [&str; 4] = ["bangumi", "anilist", "imdb", "tvdb"];
 /// 已经做成内置功能的插件，切换后直接可用。
 const BUILTIN_PLUGINS: &[&str] = &[
     "DownloadSiteTag",   // #99
+    "DownloaderHelper",  // #102
     "RemoteIdentifiers", // #101
     "USyncIdentifiers",  // #101
 ];
 /// 计划做成内置功能的插件（#99 到 #105）。做好以后移到 [`BUILTIN_PLUGINS`]。
 const PLANNED_PLUGINS: &[&str] = &[
     "AutoSignIn",
-    "DownloaderHelper",
     "EpisodeGroupMeta",
     "SiteRefresh",
     "SiteStatistic",
