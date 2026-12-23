@@ -420,6 +420,8 @@ pub fn capture_logs() -> (Logs, tracing::subscriber::DefaultGuard) {
     use tracing_subscriber::layer::SubscriberExt as _;
     let logs = Logs::default();
     let subscriber = tracing_subscriber::registry().with(logs.clone());
+    // 进程级日志层：否则并行用例的线程先走到日志点时，`tracing` 会把它缓存成关闭，这里就收不到
+    let _ = tracing::subscriber::set_global_default(tracing_subscriber::registry());
     let guard = tracing::subscriber::set_default(subscriber);
     (logs, guard)
 }
