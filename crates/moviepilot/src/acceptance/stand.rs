@@ -54,6 +54,15 @@ impl Gate {
     }
 }
 
+/// 站点怎样认登录。
+#[derive(Default)]
+struct SiteLogin {
+    /// 已经不认 Cookie
+    expired: bool,
+    /// 没有 API，只能靠 Cookie 登录
+    cookie_only: bool,
+}
+
 #[derive(Default)]
 struct Inner {
     posts: Vec<Post>,
@@ -66,10 +75,7 @@ struct Inner {
     erased: bool,
     /// 访问过的站点地址（路径与参数）
     visits: Vec<String>,
-    /// 站点已经不认 Cookie
-    expired: bool,
-    /// 站点没有 API，只能靠 Cookie 登录
-    cookie_only: bool,
+    login: SiteLogin,
     gates: HashMap<&'static str, Arc<Gate>>,
     /// 改写过的 Emby 分集
     edited: BTreeMap<String, Value>,
@@ -450,16 +456,16 @@ impl Stand {
 
     /// 站点没有 API；在启动进程之前调用。
     pub fn without_api(&self) {
-        self.inner.lock().unwrap().cookie_only = true;
+        self.inner.lock().unwrap().login.cookie_only = true;
     }
 
     pub fn has_api(&self) -> bool {
-        !self.inner.lock().unwrap().cookie_only
+        !self.inner.lock().unwrap().login.cookie_only
     }
 
     /// 站点不再认 Cookie，签到页与首页都要求登录。
     pub fn expire(&self) {
-        self.inner.lock().unwrap().expired = true;
+        self.inner.lock().unwrap().login.expired = true;
     }
 
     /// 站点的用户资料接口，密钥放在请求头里。
@@ -511,7 +517,7 @@ impl Stand {
                 (kind, post.content.clone()).into_response()
             }
             "/" | "/attendance.php" if cookie.is_some() => {
-                let expired = inner.expired || cookie != Some(crate::acceptance::COOKIE);
+                let expired = inner.login.expired || cookie != Some(crate::acceptance::COOKIE);
                 axum::response::Html(if expired {
                     "<form action=\"takelogin.php\"><input type=\"password\" name=\"password\"></form>"
                 } else {
