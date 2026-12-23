@@ -334,3 +334,32 @@ fn runtime_directories_are_created() {
     }
     assert!(!s.cache_path().exists());
 }
+
+#[test]
+fn read_only_loading_leaves_the_directory_alone() {
+    let sb = Sandbox::new();
+    let env_file = sb.root.join("config/app.env");
+    // 数字写错会被改成默认值并写回，普通加载改文件，只读加载不改。
+    fs::write(&env_file, "PORT=abc\nSECRET_KEY=synthetic-secret-key\n").unwrap();
+    let before = fs::read(&env_file).unwrap();
+    let names = |dir: &std::path::Path| {
+        let mut names: Vec<_> = fs::read_dir(dir)
+            .unwrap()
+            .map(|entry| entry.unwrap().file_name())
+            .collect();
+        names.sort();
+        names
+    };
+    let read_only = Settings::load_read_only(sb.env(&[])).unwrap();
+    assert_eq!(fs::read(&env_file).unwrap(), before);
+    assert_eq!(names(&sb.root.join("config")), ["app.env"]);
+    let normal = Settings::load_with(sb.env(&[]), Vec::new()).unwrap();
+    assert_ne!(
+        fs::read(&env_file).unwrap(),
+        before,
+        "普通加载应写回修正后的值"
+    );
+    assert!(names(&sb.root.join("config")).len() > 1);
+    assert_eq!(read_only.get("PORT"), normal.get("PORT"));
+    assert_eq!(read_only.get("SECRET_KEY"), normal.get("SECRET_KEY"));
+}

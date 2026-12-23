@@ -56,7 +56,9 @@ fn field(value: &Value, name: &str) -> String {
     }
 }
 
-fn custom_rules(value: &Value) -> HashMap<String, RuleSpec> {
+/// 由保存的自定义规则得到规则编号与匹配条件；编号为空的规则不会生效。
+#[must_use]
+pub fn custom_rule(rule: &Value) -> (String, RuleSpec) {
     let list = |text: String| {
         if text.is_empty() {
             Vec::new()
@@ -64,22 +66,24 @@ fn custom_rules(value: &Value) -> HashMap<String, RuleSpec> {
             vec![text]
         }
     };
+    let text = |name: &str| Some(field(rule, name)).filter(|text| !text.is_empty());
+    let spec = RuleSpec {
+        includes: list(field(rule, "include")),
+        excludes: list(field(rule, "exclude")),
+        size_range: text("size_range"),
+        seeders: text("seeders").and_then(|text| py_strip(&text).parse().ok()),
+        publish_time: text("publish_time"),
+        ..RuleSpec::default()
+    };
+    (field(rule, "id"), spec)
+}
+
+fn custom_rules(value: &Value) -> HashMap<String, RuleSpec> {
     value
         .as_array()
         .into_iter()
         .flatten()
-        .map(|rule| {
-            let text = |name: &str| Some(field(rule, name)).filter(|text| !text.is_empty());
-            let spec = RuleSpec {
-                includes: list(field(rule, "include")),
-                excludes: list(field(rule, "exclude")),
-                size_range: text("size_range"),
-                seeders: text("seeders").and_then(|text| py_strip(&text).parse().ok()),
-                publish_time: text("publish_time"),
-                ..RuleSpec::default()
-            };
-            (field(rule, "id"), spec)
-        })
+        .map(custom_rule)
         .filter(|(id, _)| !id.is_empty())
         .collect()
 }
@@ -264,6 +268,23 @@ impl RuleSet {
             .filter_map(|group| {
                 let error = describe_rule_string_error(&group.rule_string, &ids)?;
                 Some((group.name.clone(), error))
+            })
+            .collect()
+    }
+
+    /// 按保存顺序检查全部规则组的规则内容，不看是否适用于某个媒体；第二项为 `None` 表示没有问题。
+    ///
+    /// 没有规则内容的规则组不参与过滤，也没有问题可报。
+    #[must_use]
+    pub fn check_groups(&self) -> Vec<(String, Option<RuleStringValidationError>)> {
+        let ids = self.matcher.rule_ids();
+        self.groups
+            .iter()
+            .map(|group| {
+                let error = (!py_strip(&group.rule_string).is_empty())
+                    .then(|| describe_rule_string_error(&group.rule_string, &ids))
+                    .flatten();
+                (group.name.clone(), error)
             })
             .collect()
     }

@@ -850,6 +850,74 @@ fn collect_required(
 }
 
 /// 解析单条自定义识别词格式。
+/// 一条识别词拆出的各部分，供切换前检查逐条试编译（工单 #109）。
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct CustomWordParts {
+    /// 识别时要编译的正则：用途与正则原文。
+    pub patterns: Vec<(&'static str, String)>,
+    /// 替换文本。
+    pub replacement: Option<String>,
+    /// 集数偏移表达式。
+    pub offset: Option<String>,
+}
+
+/// 按识别时的规则拆开一条识别词。
+///
+/// 空行、`#` 开头的注释与 `@global` 为 `Ok(None)`；同时含四种分隔符却不符合复合格式的为 `Err`，识别时会被忽略。
+///
+/// # Errors
+///
+/// 复合识别词格式不正确。
+pub fn custom_word_parts(word: &str) -> Result<Option<CustomWordParts>, &'static str> {
+    if word.starts_with('#') || word.trim().is_empty() || is_global_custom_words_token(word) {
+        return Ok(None);
+    }
+    let kind = parse_custom_word(word).ok_or("复合识别词格式不正确")?;
+    let mut parts = CustomWordParts::default();
+    let locators = |parts: &mut CustomWordParts, front: String, back: String| {
+        let span = (!front.is_empty() && !back.is_empty()).then(|| span_pattern(&front, &back));
+        for (name, pattern) in [("前定位词", front), ("后定位词", back)] {
+            if !pattern.is_empty() {
+                parts.patterns.push((name, pattern));
+            }
+        }
+        parts
+            .patterns
+            .extend(span.map(|span| ("前后定位词合成的区间", span)));
+    };
+    match kind {
+        WordRuleKind::Block { pattern } => parts.patterns.push(("屏蔽词", pattern)),
+        WordRuleKind::Replace {
+            pattern,
+            replacement,
+        } => {
+            parts.patterns.push(("被替换词", pattern));
+            parts.replacement = Some(replacement);
+        }
+        WordRuleKind::Offset {
+            front,
+            back,
+            offset,
+        } => {
+            locators(&mut parts, front, back);
+            parts.offset = Some(offset);
+        }
+        WordRuleKind::ReplaceAndOffset {
+            pattern,
+            replacement,
+            front,
+            back,
+            offset,
+        } => {
+            parts.patterns.push(("被替换词", pattern));
+            parts.replacement = Some(replacement);
+            locators(&mut parts, front, back);
+            parts.offset = Some(offset);
+        }
+    }
+    Ok(Some(parts))
+}
+
 fn parse_custom_word(word: &str) -> Option<WordRuleKind> {
     if word.contains(" => ")
         && word.contains(" && ")
@@ -1304,9 +1372,34 @@ fn python_mod(a: i64, b: i64) -> Option<i64> {
 #[cfg(test)]
 mod tests {
     use super::{
-        LiteralPrefilter, PreparedWords, WordsMatcher, calculate_episode_offset, literal_prefilter,
-        resolve_custom_words,
+        LiteralPrefilter, PreparedWords, WordsMatcher, calculate_episode_offset, custom_word_parts,
+        literal_prefilter, resolve_custom_words,
     };
+
+    #[test]
+    fn listed_patterns_are_the_ones_compiled_for_matching() {
+        for word in [
+            "屏蔽",
+            "旧 => 新",
+            "第 <> 集 >> EP+1",
+            " <> 集 >> EP+1",
+            "第 <>  >> EP+1",
+            "旧 => 新 && 第 <> 集 >> EP-1",
+            "旧 => 新 &&  <> 集 >> EP-1",
+        ] {
+            let parts = custom_word_parts(word).unwrap().unwrap();
+            let mut listed: Vec<String> = parts.patterns.into_iter().map(|(_, p)| p).collect();
+            let prepared = PreparedWords::new(&[word.to_string()]);
+            let mut compiled: Vec<String> = prepared.regexes.keys().cloned().collect();
+            listed.sort();
+            compiled.sort();
+            assert_eq!(listed, compiled, "{word}");
+        }
+        for word in ["", "  ", "# 注释", "@global", " @Global "] {
+            assert_eq!(custom_word_parts(word), Ok(None), "{word}");
+        }
+        assert!(custom_word_parts("a >> b <> c && d => e").is_err());
+    }
 
     #[test]
     fn resolves_global_token_once_and_ignores_recursion() {

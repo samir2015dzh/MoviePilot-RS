@@ -183,6 +183,13 @@ pub fn build_release_groups_pattern(custom_groups: Option<&[String]>) -> String 
     format!("{builtin}|{}", filtered.join("|"))
 }
 
+/// 编译制作组匹配正则，不经缓存；任一条自定义制作组写错都会让整条（含内置表）失效。
+pub fn try_compile_release_group_regex(groups: &str) -> fancy_regex::Result<Regex> {
+    Regex::new(&format!(
+        r"(?i)([-@\[￡【&])((?:{groups}))($|[@.\s\]\[】&])"
+    ))
+}
+
 /// 编译制作组匹配正则，带进程内有界缓存。
 #[must_use]
 pub fn compile_release_group_regex(groups: &str) -> Option<Regex> {
@@ -197,8 +204,7 @@ pub fn compile_release_group_regex(groups: &str) -> Option<Regex> {
             return cached;
         }
     }
-    let pattern = format!(r"(?i)([-@\[￡【&])((?:{groups}))($|[@.\s\]\[】&])");
-    let compiled = Regex::new(&pattern).ok();
+    let compiled = try_compile_release_group_regex(groups).ok();
     let mut cache = RELEASE_GROUP_REGEX_CACHE
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner);

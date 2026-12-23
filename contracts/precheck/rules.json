@@ -1,0 +1,3731 @@
+{
+ "meta": {
+  "generator": "scripts/export_precheck_contract.py",
+  "git": {
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {
+   "regex": "2026.5.9",
+   "jinja2": "3.1.6"
+  },
+  "words": 144,
+  "filters": 118,
+  "naming": 40,
+  "notices": 15
+ },
+ "titles": [
+  "[Group][片名][12][1080p]",
+  "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+  "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+  "foo fooo foe name.HDR.end",
+  "tab\there 　宽 空格 Ⅷ １２",
+  "bcde ]x[ a]b abc] 3-1 a~b"
+ ],
+ "media": {
+  "movie": {
+   "meta": {
+    "title": "The.Legend.of.1900.1998.1080p.BluRay.x264-CHD.mkv"
+   },
+   "media": {
+    "type": "电影",
+    "title": "海上钢琴师",
+    "en_title": "The Legend of 1900",
+    "year": "1998",
+    "tmdb_id": 10376,
+    "vote_average": 8.5
+   }
+  },
+  "tv": {
+   "meta": {
+    "title": "Breaking.Bad.S01E02.2008.1080p.WEB-DL.H264-GRP.mkv"
+   },
+   "media": {
+    "type": "电视剧",
+    "title": "绝命毒师",
+    "en_title": "Breaking Bad",
+    "year": "2008",
+    "tmdb_id": 1396,
+    "season": 1
+   }
+  }
+ },
+ "words": [
+  {
+   "name": "block",
+   "word": "1080p",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "comment_line",
+   "word": "# 1080p",
+   "ignored": true
+  },
+  {
+   "name": "replace",
+   "word": "Show => 节目",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "节目.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "replace_empty",
+   "word": "Show => ",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    ".Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "replace_group",
+   "word": "(片)(名) => \\2\\1",
+   "errored": false,
+   "results": [
+    "[Group][名片][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "名片 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "replace_named_group",
+   "word": "(?P<n>\\d+)集 => \\g<n>话",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12话 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "replace_numbered_group",
+   "word": "(\\d+)集 => \\g<1>话",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12话 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "replace_missing_group",
+   "word": "片名 => \\1",
+   "errored": true,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "replace_missing_group_name",
+   "word": "(片)名 => \\g<x>",
+   "errored": true,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "replace_unknown_escape",
+   "word": "片名 => \\d",
+   "errored": true,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "replace_newline_escape",
+   "word": "片名 => a\\\\b",
+   "errored": false,
+   "results": [
+    "[Group][a\\b][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "a\\b 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "replace_dollar",
+   "word": "片名 => $1",
+   "errored": false,
+   "results": [
+    "[Group][$1][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "$1 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "offset_between",
+   "word": "第 <> 集 >> EP+1",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第13集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "offset_front_only",
+   "word": "S\\d+E <>  >> EP+1",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E03.2161p.WEB-DL.H266-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "offset_back_only",
+   "word": " <> 集 >> EP-1",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第11集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "offset_multiply",
+   "word": "第 <> 集 >> EP*2-1",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第23集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "offset_implicit",
+   "word": "第 <> 集 >> 2EP",
+   "errored": true,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "offset_text",
+   "word": "第 <> 集 >> 加一",
+   "errored": true,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "offset_power",
+   "word": "第 <> 集 >> EP**2",
+   "errored": true,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "offset_lower",
+   "word": "第 <> 集 >> ep+1",
+   "errored": true,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "offset_bad_front",
+   "word": "(第 <> 集 >> EP+1",
+   "errored": true,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "offset_flag",
+   "word": "(?i)第 <> 集 >> EP+1",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第13集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "combined",
+   "word": "片名 => 新名 && 第 <> 集 >> EP+1",
+   "errored": false,
+   "results": [
+    "[Group][新名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "新名 第13集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "combined_disordered",
+   "word": "第 <> 集 >> EP+1 && 片名 => 新名",
+   "errored": true,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "combined_bad_pattern",
+   "word": "(片名 => 新名 && 第 <> 集 >> EP+1",
+   "errored": true,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "double_arrow",
+   "word": "片 => 新 => 旧",
+   "errored": false,
+   "results": [
+    "[Group][新名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "新名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_plain",
+   "word": "WEB-DL",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p..H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_alternation",
+   "word": "1080p|2160p",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][]",
+    "Show.Name.S01E02..WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_char_class",
+   "word": "[abc]\\]",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [ab x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ b ab 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_digits",
+   "word": "S\\d{2}E\\d{2}",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name..2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_word_boundary",
+   "word": "\\bHDR\\b",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name..end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_lookbehind",
+   "word": "(?<=S01)E02",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_lookbehind_neg",
+   "word": "(?<!S01)E\\d+",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_lookahead",
+   "word": "Show(?=\\.Name)",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    ".Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_backreference",
+   "word": "(.)\\1",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} abcd ab",
+    "f fo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_named_group",
+   "word": "(?P<name>\\d+)集",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_named_backreference",
+   "word": "(?P<c>o)(?P=c)",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "f fo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_lazy",
+   "word": "\\[.*?\\]",
+   "errored": false,
+   "results": [
+    "",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b>  x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]xb abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_possessive",
+   "word": "fo++",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "  e name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_atomic",
+   "word": "(?>fo+)e?",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "   name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_comment",
+   "word": "foo(?#注释)o",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo  foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_scoped_flag",
+   "word": "(?i:show)",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    ".Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_leading_flag",
+   "word": "(?i)show",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    ".Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_inner_flag",
+   "word": "Show(?i)\\.name",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    ".S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_ascii_flag",
+   "word": "(?a)\\d+",
+   "errored": false,
+   "results": [
+    "[Group][片名][][p]",
+    "Show.Name.SE.p.WEB-DL.H-GRP",
+    "片名 第集 a<b> [abc] x{} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] - a~b"
+   ]
+  },
+  {
+   "name": "pattern_locale_flag",
+   "word": "(?L)abc",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b ] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_verbose_flag",
+   "word": "(?x) show \\. name",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_class_bracket",
+   "word": "[[【]片名",
+   "errored": false,
+   "results": [
+    "[Group]][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_class_bracket_closed",
+   "word": "[[ab]c]",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [a x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b a 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_class_escaped_bracket",
+   "word": "[\\[【]片名",
+   "errored": false,
+   "results": [
+    "[Group]][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_class_leading_close",
+   "word": "[]a]b",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [c] x{2} &&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "t\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a c] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_class_and",
+   "word": "[a&&b]",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Nme.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 <> [c] x{2} cd --",
+    "foo fooo foe nme.HDR.end",
+    "t\there 　宽 空格 Ⅷ １２",
+    "cde ]x[ ] c] 3-1 ~"
+   ]
+  },
+  {
+   "name": "pattern_class_dash_dash",
+   "word": "[a--b]",
+   "errored": true,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_class_tilde",
+   "word": "[a~~b]",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Nme.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 <> [c] x{2} &&cd --",
+    "foo fooo foe nme.HDR.end",
+    "t\there 　宽 空格 Ⅷ １２",
+    "cde ]x[ ] c] 3-1 "
+   ]
+  },
+  {
+   "name": "pattern_class_posix",
+   "word": "[[:alpha:]]+",
+   "errored": false,
+   "results": [
+    "[][][12][1080]",
+    "..0102.2160.-.265-",
+    " 12 <> [] {2} && --",
+    "   ..",
+    "\t 　   １２",
+    " ][ ] ] 3-1 ~"
+   ]
+  },
+  {
+   "name": "pattern_class_range_end_dash",
+   "word": "[a-]+",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Nme.S01E02.2160p.WEBDL.H265GRP",
+    "片名 第12集 <b> [bc] x{2} b&&cd b",
+    "foo fooo foe nme.HDR.end",
+    "tb\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ ]b bc] 31 ~b"
+   ]
+  },
+  {
+   "name": "pattern_class_negated",
+   "word": "[^\\[\\]]+",
+   "errored": false,
+   "results": [
+    "[][][][]",
+    "",
+    "[]",
+    "",
+    "",
+    "][]]"
+   ]
+  },
+  {
+   "name": "pattern_class_shorthand_dash",
+   "word": "[\\w-]+",
+   "errored": false,
+   "results": [
+    "[][][][]",
+    ".....",
+    "  <> [] {} && ",
+    "   ..",
+    "\t 　   ",
+    " ][ ] ]  ~"
+   ]
+  },
+  {
+   "name": "pattern_class_empty_negated",
+   "word": "[^]]b",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a> [c] x{2} &&cd a-",
+    "foo fooo foe name.HDR.end",
+    "t\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b c] 3-1 a"
+   ]
+  },
+  {
+   "name": "pattern_brace_literal",
+   "word": "x{2}",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_brace_text",
+   "word": "x\\{2\\}",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc]  ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_brace_word",
+   "word": "x{a}",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_brace_open",
+   "word": "x{",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] 2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_brace_comma_max",
+   "word": "fo{,2}",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    " o e name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_brace_min",
+   "word": "fo{2,}",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "  foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_fuzzy",
+   "word": "(?:foe){e<=1}",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    " o name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_end_z",
+   "word": "GRP\\Z",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_end_small_z",
+   "word": "GRP\\z",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_start_a",
+   "word": "\\A\\[Group",
+   "errored": false,
+   "results": [
+    "][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_end_dollar",
+   "word": "GRP$",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_word_start",
+   "word": "\\mfoo",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    " o foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_word_end",
+   "word": "foo\\M",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    " fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_angle_escape",
+   "word": "a\\<b\\>",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集  [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_horizontal_space",
+   "word": "\\hhere",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_hex_escape",
+   "word": "\\x41|\\x61b",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [c] x{2} &&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "t\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b c] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_unicode_escape",
+   "word": "\\u7247\\u540d",
+   "errored": false,
+   "results": [
+    "[Group][][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    " 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_long_unicode_escape",
+   "word": "\\U00007247",
+   "errored": false,
+   "results": [
+    "[Group][名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_octal_escape",
+   "word": "\\101|\\141b",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [c] x{2} &&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "t\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b c] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_null_escape",
+   "word": "\\0",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_named_char",
+   "word": "\\N{LATIN SMALL LETTER A}b",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [c] x{2} &&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "t\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b c] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_unicode_property",
+   "word": "\\p{Han}+",
+   "errored": false,
+   "results": [
+    "[Group][][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    " 12 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　  Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_unicode_property_is",
+   "word": "\\p{IsHan}+",
+   "errored": false,
+   "results": [
+    "[Group][][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    " 12 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　  Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_unicode_property_script",
+   "word": "\\p{Script=Han}+",
+   "errored": false,
+   "results": [
+    "[Group][][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    " 12 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　  Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_not_property",
+   "word": "\\P{Han}+",
+   "errored": false,
+   "results": [
+    "片名",
+    "",
+    "片名第集",
+    "",
+    "宽空格",
+    ""
+   ]
+  },
+  {
+   "name": "pattern_chinese_range",
+   "word": "[\\u4e00-\\u9fff]+",
+   "errored": false,
+   "results": [
+    "[Group][][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    " 12 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　  Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_chinese_range_literal",
+   "word": "[一-龥]+",
+   "errored": false,
+   "results": [
+    "[Group][][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    " 12 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　  Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_escaped_chinese",
+   "word": "\\片名",
+   "errored": false,
+   "results": [
+    "[Group][][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    " 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_escaped_fullwidth",
+   "word": "\\　宽",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there  空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_escaped_punct",
+   "word": "\\-|\\/|\\:|\\!|\\#|\\@|\\%|\\_",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEBDL.H265GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd ab",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 31 a~b"
+   ]
+  },
+  {
+   "name": "pattern_escaped_space",
+   "word": "foo\\ fooo",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    " foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_escaped_letter",
+   "word": "\\q",
+   "errored": true,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_escaped_letter_y",
+   "word": "\\y",
+   "errored": true,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_bell_escape",
+   "word": "\\a|\\f|\\v|\\e",
+   "errored": true,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_keep_out",
+   "word": "S01\\KE02",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_grapheme",
+   "word": "\\X",
+   "errored": false,
+   "results": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "name": "pattern_any_newline",
+   "word": "\\R",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_variable_lookbehind",
+   "word": "(?<=fo+)e",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo fo name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_variable_lookbehind_alt",
+   "word": "(?<=S01|Name\\.)S?\\w",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.102.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_conditional",
+   "word": "(\\[)?片名(?(1)\\]|x)",
+   "errored": false,
+   "results": [
+    "[Group][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_recursion",
+   "word": "\\[(?:[^\\[\\]]|(?R))*\\]",
+   "errored": false,
+   "results": [
+    "",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b>  x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]xb abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_subroutine",
+   "word": "(\\d)(?1)",
+   "errored": false,
+   "results": [
+    "[Group][片名][][p]",
+    "Show.Name.SE.p.WEB-DL.H5-GRP",
+    "片名 第集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ ",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_branch_reset",
+   "word": "(?|(a)|(b))",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Nme.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 <> [c] x{2} &&cd --",
+    "foo fooo foe nme.HDR.end",
+    "t\there 　宽 空格 Ⅷ １２",
+    "cde ]x[ ] c] 3-1 ~"
+   ]
+  },
+  {
+   "name": "pattern_duplicate_names",
+   "word": "(?P<x>a)|(?P<x>b)",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Nme.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 <> [c] x{2} &&cd --",
+    "foo fooo foe nme.HDR.end",
+    "t\there 　宽 空格 Ⅷ １２",
+    "cde ]x[ ] c] 3-1 ~"
+   ]
+  },
+  {
+   "name": "pattern_dotnet_named_group",
+   "word": "(?<name>\\d+)集",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_unclosed_group",
+   "word": "(abc",
+   "errored": true,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_unopened_group",
+   "word": "abc)",
+   "errored": true,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_unclosed_class",
+   "word": "[abc",
+   "errored": true,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_nothing_to_repeat",
+   "word": "*abc",
+   "errored": true,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_multiple_repeat",
+   "word": "a**",
+   "errored": true,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_double_star_glob",
+   "word": "**WEB",
+   "errored": true,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_plus_plus",
+   "word": "C++",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_question_repeat",
+   "word": "o{2}?",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "f fo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_repeat_of_repeat",
+   "word": "(?:o{2}){2}",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_empty_group",
+   "word": "()a",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Nme.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 <b> [bc] x{2} b&&cd --b",
+    "foo fooo foe nme.HDR.end",
+    "tb\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ ]b bc] 3-1 ~b"
+   ]
+  },
+  {
+   "name": "pattern_empty_alternative",
+   "word": "abc|",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b ] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_digit_shorthand_fullwidth",
+   "word": "\\d+",
+   "errored": false,
+   "results": [
+    "[Group][片名][][p]",
+    "Show.Name.SE.p.WEB-DL.H-GRP",
+    "片名 第集 a<b> [abc] x{} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ ",
+    "bcde ]x[ a]b abc] - a~b"
+   ]
+  },
+  {
+   "name": "pattern_word_shorthand",
+   "word": "\\w+",
+   "errored": false,
+   "results": [
+    "[][][][]",
+    "....-.-",
+    "  <> [] {} && --",
+    "   ..",
+    "\t 　   ",
+    " ][ ] ] - ~"
+   ]
+  },
+  {
+   "name": "pattern_space_shorthand",
+   "word": "\\s+",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名第12集a<b>[abc]x{2}ab&&cda--b",
+    "foofooofoename.HDR.end",
+    "tabhere宽空格Ⅷ１２",
+    "bcde]x[a]babc]3-1a~b"
+   ]
+  },
+  {
+   "name": "pattern_not_space",
+   "word": "\\S+",
+   "errored": false,
+   "results": [
+    "",
+    "",
+    "      ",
+    "   ",
+    "\t 　   ",
+    "     "
+   ]
+  },
+  {
+   "name": "pattern_dot",
+   "word": "a.b",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 > [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[  abc] 3-1 "
+   ]
+  },
+  {
+   "name": "pattern_invalid_backreference",
+   "word": "(a)\\2",
+   "errored": true,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_forward_reference",
+   "word": "(?:\\2x|(a)(b))+",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [c] x{2} &&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "t\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b c] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_literal_ampersand",
+   "word": "ab&&cd",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2}  a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_literal_double_dash",
+   "word": "a--b",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd ",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_literal_tilde",
+   "word": "a~b",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 "
+   ]
+  },
+  {
+   "name": "pattern_unescaped_close_bracket",
+   "word": "a]b",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[  abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_unescaped_close_brace",
+   "word": "x\\{2}",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc]  ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_range_reversed",
+   "word": "[z-a]",
+   "errored": true,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_range_from_shorthand",
+   "word": "[\\d-x]+",
+   "errored": false,
+   "results": [
+    "[Group][片名][][p]",
+    "Show.Name.SE.p.WEBDL.HGRP",
+    "片名 第集 a<b> [abc] {} ab&&cd ab",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ ",
+    "bcde ][ a]b abc]  a~b"
+   ]
+  },
+  {
+   "name": "pattern_repeat_reversed",
+   "word": "o{3,1}",
+   "errored": true,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_repeat_huge",
+   "word": "(?:o{1000}){1000}",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_unknown_property",
+   "word": "\\p{Nope}",
+   "errored": true,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_unicode_flag",
+   "word": "(?u)名",
+   "errored": false,
+   "results": [
+    "[Group][片][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_dotall_flag",
+   "word": "(?s)a.b",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 > [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[  abc] 3-1 "
+   ]
+  },
+  {
+   "name": "pattern_multiline_flag",
+   "word": "(?m)^\\[",
+   "errored": false,
+   "results": [
+    "Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_unknown_flag",
+   "word": "(?Q)a",
+   "errored": true,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_unclosed_flag",
+   "word": "(?i",
+   "errored": true,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_class_backspace",
+   "word": "[\\b]x",
+   "errored": false,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_class_open_bracket_first",
+   "word": "[[]片",
+   "errored": false,
+   "results": [
+    "[Group]名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_class_open_bracket_escaped_close",
+   "word": "[\\[\\]]+",
+   "errored": false,
+   "results": [
+    "Group片名121080p",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> abc x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde x ab abc 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_bad_hex_escape",
+   "word": "\\xZZ",
+   "errored": true,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_fuzzy_plain",
+   "word": "(?:foe){e}",
+   "errored": false,
+   "results": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "name": "pattern_fuzzy_counted",
+   "word": "(?:foe){1<=s<=2}",
+   "errored": false,
+   "results": [
+    "[Gp][片名][12][1080p]",
+    "S.N.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    " o foe n.HDnd",
+    "tabre 　宽 空格 Ⅷ １２",
+    "b ]x[ a]b abc] 3-1 a~b"
+   ]
+  },
+  {
+   "name": "pattern_trailing_backslash",
+   "word": "abc\\",
+   "errored": true,
+   "results": [
+    "[Group][片名][12][1080p]",
+    "Show.Name.S01E02.2160p.WEB-DL.H265-GRP",
+    "片名 第12集 a<b> [abc] x{2} ab&&cd a--b",
+    "foo fooo foe name.HDR.end",
+    "tab\there 　宽 空格 Ⅷ １２",
+    "bcde ]x[ a]b abc] 3-1 a~b"
+   ]
+  }
+ ],
+ "filters": [
+  {
+   "name": "plain",
+   "pattern": "WEB-DL",
+   "errored": false,
+   "results": [
+    false,
+    true,
+    false,
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "alternation",
+   "pattern": "1080p|2160p",
+   "errored": false,
+   "results": [
+    true,
+    true,
+    false,
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "char_class",
+   "pattern": "[abc]\\]",
+   "errored": false,
+   "results": [
+    false,
+    false,
+    true,
+    false,
+    false,
+    true
+   ]
+  },
+  {
+   "name": "digits",
+   "pattern": "S\\d{2}E\\d{2}",
+   "errored": false,
+   "results": [
+    false,
+    true,
+    false,
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "word_boundary",
+   "pattern": "\\bHDR\\b",
+   "errored": false,
+   "results": [
+    false,
+    false,
+    false,
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "lookbehind",
+   "pattern": "(?<=S01)E02",
+   "errored": false,
+   "results": [
+    false,
+    true,
+    false,
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "lookbehind_neg",
+   "pattern": "(?<!S01)E\\d+",
+   "errored": false,
+   "results": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "lookahead",
+   "pattern": "Show(?=\\.Name)",
+   "errored": false,
+   "results": [
+    false,
+    true,
+    false,
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "backreference",
+   "pattern": "(.)\\1",
+   "errored": false,
+   "results": [
+    false,
+    false,
+    true,
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "named_group",
+   "pattern": "(?P<name>\\d+)集",
+   "errored": false,
+   "results": [
+    false,
+    false,
+    true,
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "named_backreference",
+   "pattern": "(?P<c>o)(?P=c)",
+   "errored": false,
+   "results": [
+    false,
+    false,
+    false,
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "lazy",
+   "pattern": "\\[.*?\\]",
+   "errored": false,
+   "results": [
+    true,
+    false,
+    true,
+    false,
+    false,
+    true
+   ]
+  },
+  {
+   "name": "possessive",
+   "pattern": "fo++",
+   "errored": false,
+   "results": [
+    false,
+    false,
+    false,
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "atomic",
+   "pattern": "(?>fo+)e?",
+   "errored": false,
+   "results": [
+    false,
+    false,
+    false,
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "comment",
+   "pattern": "foo(?#注释)o",
+   "errored": false,
+   "results": [
+    false,
+    false,
+    false,
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "scoped_flag",
+   "pattern": "(?i:show)",
+   "errored": false,
+   "results": [
+    false,
+    true,
+    false,
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "leading_flag",
+   "pattern": "(?i)show",
+   "errored": false,
+   "results": [
+    false,
+    true,
+    false,
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "inner_flag",
+   "pattern": "Show(?i)\\.name",
+   "errored": true,
+   "results": []
+  },
+  {
+   "name": "ascii_flag",
+   "pattern": "(?a)\\d+",
+   "errored": false,
+   "results": [
+    true,
+    true,
+    true,
+    false,
+    false,
+    true
+   ]
+  },
+  {
+   "name": "locale_flag",
+   "pattern": "(?L)abc",
+   "errored": true,
+   "results": []
+  },
+  {
+   "name": "verbose_flag",
+   "pattern": "(?x) show \\. name",
+   "errored": false,
+   "results": [
+    false,
+    true,
+    false,
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "class_bracket",
+   "pattern": "[[【]片名",
+   "errored": false,
+   "results": [
+    true,
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "class_bracket_closed",
+   "pattern": "[[ab]c]",
+   "errored": false,
+   "results": [
+    false,
+    false,
+    true,
+    false,
+    false,
+    true
+   ]
+  },
+  {
+   "name": "class_escaped_bracket",
+   "pattern": "[\\[【]片名",
+   "errored": false,
+   "results": [
+    true,
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "class_leading_close",
+   "pattern": "[]a]b",
+   "errored": false,
+   "results": [
+    false,
+    false,
+    true,
+    false,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "class_and",
+   "pattern": "[a&&b]",
+   "errored": false,
+   "results": [
+    false,
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "class_dash_dash",
+   "pattern": "[a--b]",
+   "errored": true,
+   "results": []
+  },
+  {
+   "name": "class_tilde",
+   "pattern": "[a~~b]",
+   "errored": false,
+   "results": [
+    false,
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "class_posix",
+   "pattern": "[[:alpha:]]+",
+   "errored": false,
+   "results": [
+    true,
+    false,
+    false,
+    false,
+    false,
+    true
+   ]
+  },
+  {
+   "name": "class_range_end_dash",
+   "pattern": "[a-]+",
+   "errored": false,
+   "results": [
+    false,
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "class_negated",
+   "pattern": "[^\\[\\]]+",
+   "errored": false,
+   "results": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "class_shorthand_dash",
+   "pattern": "[\\w-]+",
+   "errored": false,
+   "results": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "class_empty_negated",
+   "pattern": "[^]]b",
+   "errored": false,
+   "results": [
+    false,
+    true,
+    true,
+    false,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "brace_literal",
+   "pattern": "x{2}",
+   "errored": false,
+   "results": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "brace_text",
+   "pattern": "x\\{2\\}",
+   "errored": false,
+   "results": [
+    false,
+    false,
+    true,
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "brace_word",
+   "pattern": "x{a}",
+   "errored": false,
+   "results": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "brace_open",
+   "pattern": "x{",
+   "errored": false,
+   "results": [
+    false,
+    false,
+    true,
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "brace_comma_max",
+   "pattern": "fo{,2}",
+   "errored": false,
+   "results": [
+    false,
+    false,
+    false,
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "brace_min",
+   "pattern": "fo{2,}",
+   "errored": false,
+   "results": [
+    false,
+    false,
+    false,
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "fuzzy",
+   "pattern": "(?:foe){e<=1}",
+   "errored": false,
+   "results": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "end_z",
+   "pattern": "GRP\\Z",
+   "errored": false,
+   "results": [
+    false,
+    true,
+    false,
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "end_small_z",
+   "pattern": "GRP\\z",
+   "errored": false,
+   "results": [
+    false,
+    true,
+    false,
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "start_a",
+   "pattern": "\\A\\[Group",
+   "errored": false,
+   "results": [
+    true,
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "end_dollar",
+   "pattern": "GRP$",
+   "errored": false,
+   "results": [
+    false,
+    true,
+    false,
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "word_start",
+   "pattern": "\\mfoo",
+   "errored": true,
+   "results": []
+  },
+  {
+   "name": "word_end",
+   "pattern": "foo\\M",
+   "errored": true,
+   "results": []
+  },
+  {
+   "name": "angle_escape",
+   "pattern": "a\\<b\\>",
+   "errored": false,
+   "results": [
+    false,
+    false,
+    true,
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "horizontal_space",
+   "pattern": "\\hhere",
+   "errored": true,
+   "results": []
+  },
+  {
+   "name": "hex_escape",
+   "pattern": "\\x41|\\x61b",
+   "errored": false,
+   "results": [
+    false,
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "unicode_escape",
+   "pattern": "\\u7247\\u540d",
+   "errored": false,
+   "results": [
+    true,
+    false,
+    true,
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "long_unicode_escape",
+   "pattern": "\\U00007247",
+   "errored": false,
+   "results": [
+    true,
+    false,
+    true,
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "octal_escape",
+   "pattern": "\\101|\\141b",
+   "errored": false,
+   "results": [
+    false,
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "null_escape",
+   "pattern": "\\0",
+   "errored": false,
+   "results": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "named_char",
+   "pattern": "\\N{LATIN SMALL LETTER A}b",
+   "errored": false,
+   "results": [
+    false,
+    false,
+    true,
+    false,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "unicode_property",
+   "pattern": "\\p{Han}+",
+   "errored": true,
+   "results": []
+  },
+  {
+   "name": "unicode_property_is",
+   "pattern": "\\p{IsHan}+",
+   "errored": true,
+   "results": []
+  },
+  {
+   "name": "unicode_property_script",
+   "pattern": "\\p{Script=Han}+",
+   "errored": true,
+   "results": []
+  },
+  {
+   "name": "not_property",
+   "pattern": "\\P{Han}+",
+   "errored": true,
+   "results": []
+  },
+  {
+   "name": "chinese_range",
+   "pattern": "[\\u4e00-\\u9fff]+",
+   "errored": false,
+   "results": [
+    true,
+    false,
+    true,
+    false,
+    true,
+    false
+   ]
+  },
+  {
+   "name": "chinese_range_literal",
+   "pattern": "[一-龥]+",
+   "errored": false,
+   "results": [
+    true,
+    false,
+    true,
+    false,
+    true,
+    false
+   ]
+  },
+  {
+   "name": "escaped_chinese",
+   "pattern": "\\片名",
+   "errored": false,
+   "results": [
+    true,
+    false,
+    true,
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "escaped_fullwidth",
+   "pattern": "\\　宽",
+   "errored": false,
+   "results": [
+    false,
+    false,
+    false,
+    false,
+    true,
+    false
+   ]
+  },
+  {
+   "name": "escaped_punct",
+   "pattern": "\\-|\\/|\\:|\\!|\\#|\\@|\\%|\\_",
+   "errored": false,
+   "results": [
+    false,
+    true,
+    true,
+    false,
+    false,
+    true
+   ]
+  },
+  {
+   "name": "escaped_space",
+   "pattern": "foo\\ fooo",
+   "errored": false,
+   "results": [
+    false,
+    false,
+    false,
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "escaped_letter",
+   "pattern": "\\q",
+   "errored": true,
+   "results": []
+  },
+  {
+   "name": "escaped_letter_y",
+   "pattern": "\\y",
+   "errored": true,
+   "results": []
+  },
+  {
+   "name": "bell_escape",
+   "pattern": "\\a|\\f|\\v|\\e",
+   "errored": true,
+   "results": []
+  },
+  {
+   "name": "keep_out",
+   "pattern": "S01\\KE02",
+   "errored": true,
+   "results": []
+  },
+  {
+   "name": "grapheme",
+   "pattern": "\\X",
+   "errored": true,
+   "results": []
+  },
+  {
+   "name": "any_newline",
+   "pattern": "\\R",
+   "errored": true,
+   "results": []
+  },
+  {
+   "name": "variable_lookbehind",
+   "pattern": "(?<=fo+)e",
+   "errored": true,
+   "results": []
+  },
+  {
+   "name": "variable_lookbehind_alt",
+   "pattern": "(?<=S01|Name\\.)S?\\w",
+   "errored": true,
+   "results": []
+  },
+  {
+   "name": "conditional",
+   "pattern": "(\\[)?片名(?(1)\\]|x)",
+   "errored": false,
+   "results": [
+    true,
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "recursion",
+   "pattern": "\\[(?:[^\\[\\]]|(?R))*\\]",
+   "errored": true,
+   "results": []
+  },
+  {
+   "name": "subroutine",
+   "pattern": "(\\d)(?1)",
+   "errored": true,
+   "results": []
+  },
+  {
+   "name": "branch_reset",
+   "pattern": "(?|(a)|(b))",
+   "errored": true,
+   "results": []
+  },
+  {
+   "name": "duplicate_names",
+   "pattern": "(?P<x>a)|(?P<x>b)",
+   "errored": true,
+   "results": []
+  },
+  {
+   "name": "dotnet_named_group",
+   "pattern": "(?<name>\\d+)集",
+   "errored": true,
+   "results": []
+  },
+  {
+   "name": "unclosed_group",
+   "pattern": "(abc",
+   "errored": true,
+   "results": []
+  },
+  {
+   "name": "unopened_group",
+   "pattern": "abc)",
+   "errored": true,
+   "results": []
+  },
+  {
+   "name": "unclosed_class",
+   "pattern": "[abc",
+   "errored": true,
+   "results": []
+  },
+  {
+   "name": "nothing_to_repeat",
+   "pattern": "*abc",
+   "errored": true,
+   "results": []
+  },
+  {
+   "name": "multiple_repeat",
+   "pattern": "a**",
+   "errored": true,
+   "results": []
+  },
+  {
+   "name": "double_star_glob",
+   "pattern": "**WEB",
+   "errored": true,
+   "results": []
+  },
+  {
+   "name": "plus_plus",
+   "pattern": "C++",
+   "errored": false,
+   "results": [
+    false,
+    false,
+    true,
+    false,
+    false,
+    true
+   ]
+  },
+  {
+   "name": "question_repeat",
+   "pattern": "o{2}?",
+   "errored": false,
+   "results": [
+    false,
+    false,
+    false,
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "repeat_of_repeat",
+   "pattern": "(?:o{2}){2}",
+   "errored": false,
+   "results": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "empty_group",
+   "pattern": "()a",
+   "errored": false,
+   "results": [
+    false,
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "empty_alternative",
+   "pattern": "abc|",
+   "errored": false,
+   "results": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "digit_shorthand_fullwidth",
+   "pattern": "\\d+",
+   "errored": false,
+   "results": [
+    true,
+    true,
+    true,
+    false,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "word_shorthand",
+   "pattern": "\\w+",
+   "errored": false,
+   "results": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "space_shorthand",
+   "pattern": "\\s+",
+   "errored": false,
+   "results": [
+    false,
+    false,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "not_space",
+   "pattern": "\\S+",
+   "errored": false,
+   "results": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "dot",
+   "pattern": "a.b",
+   "errored": false,
+   "results": [
+    false,
+    false,
+    true,
+    false,
+    false,
+    true
+   ]
+  },
+  {
+   "name": "invalid_backreference",
+   "pattern": "(a)\\2",
+   "errored": true,
+   "results": []
+  },
+  {
+   "name": "forward_reference",
+   "pattern": "(?:\\2x|(a)(b))+",
+   "errored": true,
+   "results": []
+  },
+  {
+   "name": "literal_ampersand",
+   "pattern": "ab&&cd",
+   "errored": false,
+   "results": [
+    false,
+    false,
+    true,
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "literal_double_dash",
+   "pattern": "a--b",
+   "errored": false,
+   "results": [
+    false,
+    false,
+    true,
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "literal_tilde",
+   "pattern": "a~b",
+   "errored": false,
+   "results": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    true
+   ]
+  },
+  {
+   "name": "unescaped_close_bracket",
+   "pattern": "a]b",
+   "errored": false,
+   "results": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    true
+   ]
+  },
+  {
+   "name": "unescaped_close_brace",
+   "pattern": "x\\{2}",
+   "errored": false,
+   "results": [
+    false,
+    false,
+    true,
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "range_reversed",
+   "pattern": "[z-a]",
+   "errored": true,
+   "results": []
+  },
+  {
+   "name": "range_from_shorthand",
+   "pattern": "[\\d-x]+",
+   "errored": true,
+   "results": []
+  },
+  {
+   "name": "repeat_reversed",
+   "pattern": "o{3,1}",
+   "errored": true,
+   "results": []
+  },
+  {
+   "name": "repeat_huge",
+   "pattern": "(?:o{1000}){1000}",
+   "errored": false,
+   "results": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "unknown_property",
+   "pattern": "\\p{Nope}",
+   "errored": true,
+   "results": []
+  },
+  {
+   "name": "unicode_flag",
+   "pattern": "(?u)名",
+   "errored": false,
+   "results": [
+    true,
+    false,
+    true,
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "dotall_flag",
+   "pattern": "(?s)a.b",
+   "errored": false,
+   "results": [
+    false,
+    false,
+    true,
+    false,
+    false,
+    true
+   ]
+  },
+  {
+   "name": "multiline_flag",
+   "pattern": "(?m)^\\[",
+   "errored": false,
+   "results": [
+    true,
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "unknown_flag",
+   "pattern": "(?Q)a",
+   "errored": true,
+   "results": []
+  },
+  {
+   "name": "unclosed_flag",
+   "pattern": "(?i",
+   "errored": true,
+   "results": []
+  },
+  {
+   "name": "class_backspace",
+   "pattern": "[\\b]x",
+   "errored": false,
+   "results": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "class_open_bracket_first",
+   "pattern": "[[]片",
+   "errored": false,
+   "results": [
+    true,
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "class_open_bracket_escaped_close",
+   "pattern": "[\\[\\]]+",
+   "errored": false,
+   "results": [
+    true,
+    false,
+    true,
+    false,
+    false,
+    true
+   ]
+  },
+  {
+   "name": "bad_hex_escape",
+   "pattern": "\\xZZ",
+   "errored": true,
+   "results": []
+  },
+  {
+   "name": "fuzzy_plain",
+   "pattern": "(?:foe){e}",
+   "errored": false,
+   "results": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "fuzzy_counted",
+   "pattern": "(?:foe){1<=s<=2}",
+   "errored": false,
+   "results": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "trailing_backslash",
+   "pattern": "abc\\",
+   "errored": true,
+   "results": []
+  }
+ ],
+ "naming": [
+  {
+   "name": "movie_default",
+   "template": "{{title}}{% if year %} ({{year}}){% endif %}/{{title}}{% if year %} ({{year}}){% endif %}{% if part %}-{{part}}{% endif %}{% if videoFormat %} - {{videoFormat}}{% endif %}{{fileExt}}",
+   "results": {
+    "movie": "海上钢琴师 (1998)/海上钢琴师 (1998) - 1080p.mkv",
+    "tv": "绝命毒师 (2008)/绝命毒师 (2008) - 1080p.mkv"
+   }
+  },
+  {
+   "name": "tv_default",
+   "template": "{{title}}{% if year %} ({{year}}){% endif %}/Season {{season}}/{{title}} - {{season_episode}}{% if part %}-{{part}}{% endif %}{% if episode %} - 第 {{episode}} 集{% endif %}{{fileExt}}",
+   "results": {
+    "movie": "海上钢琴师 (1998)/Season /海上钢琴师 - .mkv",
+    "tv": "绝命毒师 (2008)/Season 1/绝命毒师 - S01E02 - 第 2 集.mkv"
+   }
+  },
+  {
+   "name": "percent_operator",
+   "template": "S{{ '%02d' % season|int }}",
+   "results": {
+    "movie": {
+     "error": "UndefinedError"
+    },
+    "tv": "S01"
+   }
+  },
+  {
+   "name": "percent_operator_paren",
+   "template": "S{{ \"%02d\" % (season|int) }}E{{ episode }}",
+   "results": {
+    "movie": {
+     "error": "UndefinedError"
+    },
+    "tv": "S01E2"
+   }
+  },
+  {
+   "name": "percent_operator_tuple",
+   "template": "{{ '%s-%s' % (title, year) }}",
+   "results": {
+    "movie": "海上钢琴师-1998",
+    "tv": "绝命毒师-2008"
+   }
+  },
+  {
+   "name": "percent_operator_hidden",
+   "template": "{{ title }}{% if part %}{{ '%s' % part }}{% endif %}",
+   "results": {
+    "movie": "海上钢琴师",
+    "tv": "绝命毒师"
+   }
+  },
+  {
+   "name": "percent_modulo",
+   "template": "{{ title }}{{ (year|int) % 100 }}",
+   "results": {
+    "movie": "海上钢琴师98",
+    "tv": "绝命毒师8"
+   }
+  },
+  {
+   "name": "percent_in_text",
+   "template": "{{ title }} 100% {{ '%' }}",
+   "results": {
+    "movie": "海上钢琴师 100% %",
+    "tv": "绝命毒师 100% %"
+   }
+  },
+  {
+   "name": "format_filter",
+   "template": "S{{ '%02d' | format(season | int(0)) }}",
+   "results": {
+    "movie": {
+     "error": "UndefinedError"
+    },
+    "tv": "S01"
+   }
+  },
+  {
+   "name": "zfill",
+   "template": "{{ title }} S{{ (season | string).zfill(2) }}",
+   "results": {
+    "movie": "海上钢琴师 S00",
+    "tv": "绝命毒师 S01"
+   }
+  },
+  {
+   "name": "first_letter",
+   "template": "{{ title[:1] }}/{{ title }}",
+   "results": {
+    "movie": "海/海上钢琴师",
+    "tv": "绝/绝命毒师"
+   }
+  },
+  {
+   "name": "slice_missing",
+   "template": "{{ title }}{{ part[:2] }}",
+   "results": {
+    "movie": {
+     "error": "UndefinedError"
+    },
+    "tv": {
+     "error": "UndefinedError"
+    }
+   }
+  },
+  {
+   "name": "slice_guarded",
+   "template": "{{ title }}{% if part %}{{ part[:2] }}{% endif %}",
+   "results": {
+    "movie": "海上钢琴师",
+    "tv": "绝命毒师"
+   }
+  },
+  {
+   "name": "tilde",
+   "template": "{{ title ~ ' (' ~ year ~ ')' }}",
+   "results": {
+    "movie": "海上钢琴师 (1998)",
+    "tv": "绝命毒师 (2008)"
+   }
+  },
+  {
+   "name": "tilde_missing",
+   "template": "{{ title ~ part }}",
+   "results": {
+    "movie": "海上钢琴师",
+    "tv": "绝命毒师"
+   }
+  },
+  {
+   "name": "tilde_none",
+   "template": "{{ title ~ none }}",
+   "results": {
+    "movie": "海上钢琴师None",
+    "tv": "绝命毒师None"
+   }
+  },
+  {
+   "name": "tilde_true",
+   "template": "{{ title ~ (year == '2008') }}",
+   "results": {
+    "movie": "海上钢琴师False",
+    "tv": "绝命毒师True"
+   }
+  },
+  {
+   "name": "tilde_comparison",
+   "template": "{{ (season == '1') ~ title }}",
+   "results": {
+    "movie": "False海上钢琴师",
+    "tv": "True绝命毒师"
+   }
+  },
+  {
+   "name": "unknown_filter",
+   "template": "{{ title | pinyin }}",
+   "results": {
+    "movie": {
+     "error": "TemplateAssertionError"
+    },
+    "tv": {
+     "error": "TemplateAssertionError"
+    }
+   }
+  },
+  {
+   "name": "unknown_filter_hidden",
+   "template": "{{ title }}{% if part %}{{ part | pinyin }}{% endif %}",
+   "results": {
+    "movie": "海上钢琴师",
+    "tv": "绝命毒师"
+   }
+  },
+  {
+   "name": "syntax_error",
+   "template": "{{ title }}{% if year %}({{ year }})",
+   "results": {
+    "movie": {
+     "error": "TemplateSyntaxError"
+    },
+    "tv": {
+     "error": "TemplateSyntaxError"
+    }
+   }
+  },
+  {
+   "name": "unclosed",
+   "template": "{{ title ",
+   "results": {
+    "movie": {
+     "error": "TemplateSyntaxError"
+    },
+    "tv": {
+     "error": "TemplateSyntaxError"
+    }
+   }
+  },
+  {
+   "name": "attribute_of_missing",
+   "template": "{{ title }}{{ part.name }}",
+   "results": {
+    "movie": {
+     "error": "UndefinedError"
+    },
+    "tv": {
+     "error": "UndefinedError"
+    }
+   }
+  },
+  {
+   "name": "raw_object",
+   "template": "{{ title }} {{ __meta__.resource_pix }}",
+   "results": {
+    "movie": "海上钢琴师 1080p",
+    "tv": "绝命毒师 1080p"
+   }
+  },
+  {
+   "name": "raw_method",
+   "template": "{{ title }} {{ title.isdigit() }}",
+   "results": {
+    "movie": "海上钢琴师 False",
+    "tv": "绝命毒师 False"
+   }
+  },
+  {
+   "name": "regex_method",
+   "template": "{{ title }} {{ title.encode('utf-8') }}",
+   "results": {
+    "movie": "海上钢琴师 b'\\xe6\\xb5\\xb7\\xe4\\xb8\\x8a\\xe9\\x92\\xa2\\xe7\\x90\\xb4\\xe5\\xb8\\x88'",
+    "tv": "绝命毒师 b'\\xe7\\xbb\\x9d\\xe5\\x91\\xbd\\xe6\\xaf\\x92\\xe5\\xb8\\x88'"
+   }
+  },
+  {
+   "name": "macro",
+   "template": "{% macro pad(v) %}{{ '%02d' | format(v|int) }}{% endmacro %}{{ title }} {{ pad(year) }}",
+   "results": {
+    "movie": "海上钢琴师 1998",
+    "tv": "绝命毒师 2008"
+   }
+  },
+  {
+   "name": "set_namespace",
+   "template": "{% set ns = namespace(x=1) %}{% set ns.x = 2 %}{{ title }}{{ ns.x }}",
+   "results": {
+    "movie": "海上钢琴师2",
+    "tv": "绝命毒师2"
+   }
+  },
+  {
+   "name": "loop_controls",
+   "template": "{% for c in title %}{% if loop.first %}{{ c }}{% break %}{% endif %}{% endfor %}",
+   "results": {
+    "movie": {
+     "error": "TemplateSyntaxError"
+    },
+    "tv": {
+     "error": "TemplateSyntaxError"
+    }
+   }
+  },
+  {
+   "name": "loop_index",
+   "template": "{% for c in title %}{{ loop.index0 }}{{ c }}{% endfor %}",
+   "results": {
+    "movie": "0海1上2钢3琴4师",
+    "tv": "0绝1命2毒3师"
+   }
+  },
+  {
+   "name": "filter_block",
+   "template": "{% filter upper %}{{ title }}{% endfilter %}",
+   "results": {
+    "movie": "海上钢琴师",
+    "tv": "绝命毒师"
+   }
+  },
+  {
+   "name": "test_defined",
+   "template": "{{ title }}{% if part is defined %}-{{ part }}{% endif %}",
+   "results": {
+    "movie": "海上钢琴师",
+    "tv": "绝命毒师"
+   }
+  },
+  {
+   "name": "wordcount",
+   "template": "{{ title | wordcount }}",
+   "results": {
+    "movie": "1",
+    "tv": "1"
+   }
+  },
+  {
+   "name": "center",
+   "template": "{{ title | center(20) }}",
+   "results": {
+    "movie": "       海上钢琴师        ",
+    "tv": "        绝命毒师        "
+   }
+  },
+  {
+   "name": "replace_filter",
+   "template": "{{ title | replace(':', '：') }}",
+   "results": {
+    "movie": "海上钢琴师",
+    "tv": "绝命毒师"
+   }
+  },
+  {
+   "name": "regex_replace",
+   "template": "{{ title | regex_replace('a', 'b') }}",
+   "results": {
+    "movie": {
+     "error": "TemplateAssertionError"
+    },
+    "tv": {
+     "error": "TemplateAssertionError"
+    }
+   }
+  },
+  {
+   "name": "list_format",
+   "template": "{{ '{0:02d}'.format(season|int(0)) }}",
+   "results": {
+    "movie": {
+     "error": "UndefinedError"
+    },
+    "tv": "01"
+   }
+  },
+  {
+   "name": "format_float_spec",
+   "template": "{{ '{:>5}'.format(title) }}",
+   "results": {
+    "movie": "海上钢琴师",
+    "tv": " 绝命毒师"
+   }
+  },
+  {
+   "name": "power",
+   "template": "{{ title }}{{ 2 ** 3 }}",
+   "results": {
+    "movie": "海上钢琴师8",
+    "tv": "绝命毒师8"
+   }
+  },
+  {
+   "name": "include",
+   "template": "{% include 'x' %}",
+   "results": {
+    "movie": {
+     "error": "TypeError"
+    },
+    "tv": {
+     "error": "TypeError"
+    }
+   }
+  }
+ ],
+ "notices": [
+  {
+   "name": "default",
+   "template": "{'title': '{{ title_year }}', 'text': '类型：{{ type }}{% if category %}，类别：{{ category }}{% endif %}'}",
+   "results": {
+    "movie": {
+     "title": "海上钢琴师 (1998)",
+     "text": "类型：电影"
+    },
+    "tv": {
+     "title": "绝命毒师 (2008)",
+     "text": "类型：电视剧"
+    }
+   }
+  },
+  {
+   "name": "percent_operator",
+   "template": "{'title': '{{ title }}', 'text': 'S{{ \"%02d\" % 1 }}'}",
+   "results": {
+    "movie": {
+     "title": "海上钢琴师",
+     "text": "S01"
+    },
+    "tv": {
+     "title": "绝命毒师",
+     "text": "S01"
+    }
+   }
+  },
+  {
+   "name": "joined_strings",
+   "template": "{'title': '{{ title }}'\n  '{% if season_fmt %} {{ season_fmt }}{% endif %}'}",
+   "results": {
+    "movie": {
+     "title": "海上钢琴师"
+    },
+    "tv": {
+     "title": "绝命毒师 S01"
+    }
+   }
+  },
+  {
+   "name": "raw_string",
+   "template": "{'title': r'{{ title }}\\d'}",
+   "results": {
+    "movie": {
+     "title": "海上钢琴师\\d"
+    },
+    "tv": {
+     "title": "绝命毒师\\d"
+    }
+   }
+  },
+  {
+   "name": "function_call",
+   "template": "{'title': str('{{ title }}')}",
+   "results": {
+    "movie": {
+     "error": "ValueError"
+    },
+    "tv": {
+     "error": "ValueError"
+    }
+   }
+  },
+  {
+   "name": "not_a_dict",
+   "template": "['{{ title }}']",
+   "results": {
+    "movie": {
+     "error": "ValueError"
+    },
+    "tv": {
+     "error": "ValueError"
+    }
+   }
+  },
+  {
+   "name": "plain_text",
+   "template": "{{ title }}",
+   "results": {
+    "movie": {
+     "error": "ValueError"
+    },
+    "tv": {
+     "error": "ValueError"
+    }
+   }
+  },
+  {
+   "name": "json_text",
+   "template": "{\"title\": \"{{ title }}\", \"text\": null}",
+   "results": {
+    "movie": {
+     "error": "ValueError"
+    },
+    "tv": {
+     "error": "ValueError"
+    }
+   }
+  },
+  {
+   "name": "json_true",
+   "template": "{\"title\": \"{{ title }}\", \"disable_web_page_preview\": true}",
+   "results": {
+    "movie": {
+     "error": "ValueError"
+    },
+    "tv": {
+     "error": "ValueError"
+    }
+   }
+  },
+  {
+   "name": "syntax_error",
+   "template": "{'title': '{{ title '}",
+   "results": {
+    "movie": {
+     "error": "ValueError"
+    },
+    "tv": {
+     "error": "ValueError"
+    }
+   }
+  },
+  {
+   "name": "unclosed_dict",
+   "template": "{'title': '{{ title }}'",
+   "results": {
+    "movie": {
+     "error": "ValueError"
+    },
+    "tv": {
+     "error": "ValueError"
+    }
+   }
+  },
+  {
+   "name": "triple_quoted",
+   "template": "{'title': '''{{ title }}\n第二行'''}",
+   "results": {
+    "movie": {
+     "title": "海上钢琴师\n第二行"
+    },
+    "tv": {
+     "title": "绝命毒师\n第二行"
+    }
+   }
+  },
+  {
+   "name": "bytes_literal",
+   "template": "{'title': b'abc'}",
+   "results": {
+    "movie": {
+     "error": "ValueError"
+    },
+    "tv": {
+     "error": "ValueError"
+    }
+   }
+  },
+  {
+   "name": "set_literal",
+   "template": "{'title'}",
+   "results": {
+    "movie": {
+     "error": "ValueError"
+    },
+    "tv": {
+     "error": "ValueError"
+    }
+   }
+  },
+  {
+   "name": "string_plus",
+   "template": "{'title': '{{ title }}' + 'x'}",
+   "results": {
+    "movie": {
+     "error": "ValueError"
+    },
+    "tv": {
+     "error": "ValueError"
+    }
+   }
+  }
+ ]
+}
