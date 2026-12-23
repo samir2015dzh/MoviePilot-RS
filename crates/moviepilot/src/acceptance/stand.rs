@@ -8,7 +8,7 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
 use axum::extract::State;
-use axum::http::{StatusCode, Uri, header};
+use axum::http::{HeaderMap, StatusCode, Uri, header};
 use axum::response::{IntoResponse, Response};
 use serde_json::{Value, json};
 use tokio::sync::Semaphore;
@@ -62,6 +62,8 @@ struct Inner {
     hide_new: bool,
     /// 每次添加请求的种子
     added: Vec<String>,
+    /// 是否有删除请求要求连数据一起删
+    erased: bool,
     /// 访问过的站点地址（路径与参数）
     visits: Vec<String>,
     gates: HashMap<&'static str, Arc<Gate>>,
@@ -322,6 +324,31 @@ impl Stand {
         self.inner.lock().unwrap().tasks.len()
     }
 
+    /// 各任务的哈希。
+    pub fn hashes(&self) -> Vec<String> {
+        let inner = self.inner.lock().unwrap();
+        inner.tasks.iter().map(|task| task.hash.clone()).collect()
+    }
+
+    /// 照第一个任务再加一个；给出目录时把数据复制过去，否则与它共用数据。
+    pub fn duplicate(&self, hash: &str, dir: Option<&std::path::Path>) {
+        let mut inner = self.inner.lock().unwrap();
+        let mut task = inner.tasks[0].clone();
+        hash.clone_into(&mut task.hash);
+        if let Some(dir) = dir {
+            std::fs::create_dir_all(dir).unwrap();
+            let from = std::path::Path::new(&task.save_path).join(&task.name);
+            std::fs::copy(from, dir.join(&task.name)).unwrap();
+            task.save_path = dir.display().to_string();
+        }
+        inner.tasks.push(task);
+    }
+
+    /// 有没有要求过连数据一起删。
+    pub fn erased(&self) -> bool {
+        self.inner.lock().unwrap().erased
+    }
+
     /// 取走访问过的站点地址。
     pub fn visits(&self) -> Vec<String> {
         std::mem::take(&mut self.inner.lock().unwrap().visits)
@@ -417,8 +444,26 @@ impl Stand {
         })
     }
 
-    fn respond(&self, uri: &Uri, cookie: Option<&str>, body: &[u8]) -> Response {
+    /// 站点的用户资料接口，密钥放在请求头里。
+    fn profile(key: Option<&str>) -> Response {
+        if key != Some(crate::acceptance::SITE_KEY) {
+            return StatusCode::UNAUTHORIZED.into_response();
+        }
+        let user = json!({
+            "id": 42, "username": "tester", "class_name": "Power User", "enabled": true,
+            "added": "2020-01-02 03:04:05", "uploaded": 5_368_709_120_i64, "downloaded": 1_073_741_824,
+            "share_ratio": 5.0, "seedbonus": 12.5, "seeding_count": 2, "seeding_size": 2_147_483_648_i64,
+        });
+        axum::Json(json!({"success": true, "code": 0, "data": user})).into_response()
+    }
+
+    fn respond(&self, uri: &Uri, headers: &HeaderMap, body: &[u8]) -> Response {
+        let text = |name| headers.get(name).and_then(|value| value.to_str().ok());
+        let cookie = text("cookie");
         let path = uri.path();
+        if path == "/api/v1/user/profile" {
+            return Self::profile(text("x-api-key"));
+        }
         if let Some(found) = self.emby(path) {
             return axum::Json(found).into_response();
         }
@@ -460,6 +505,12 @@ impl Stand {
                 inner.tag(&args, true);
                 "".into_response()
             }
+            "/api/v2/torrents/delete" => {
+                let gone = |task: &Task| args["hashes"].split('|').any(|hash| hash == task.hash);
+                inner.tasks.retain(|task| !gone(task));
+                inner.erased |= args["deleteFiles"].eq_ignore_ascii_case("true");
+                "".into_response()
+            }
             "/api/v2/torrents/removeTags" => {
                 inner.tag(&args, false);
                 "".into_response()
@@ -473,11 +524,10 @@ impl Stand {
 async fn respond(
     State(stand): State<Stand>,
     uri: Uri,
-    headers: axum::http::HeaderMap,
+    headers: HeaderMap,
     body: axum::body::Bytes,
 ) -> Response {
-    let cookie = headers.get(header::COOKIE);
-    let response = stand.respond(&uri, cookie.and_then(|value| value.to_str().ok()), &body);
+    let response = stand.respond(&uri, &headers, &body);
     let gate = stand.inner.lock().unwrap().gates.get(uri.path()).cloned();
     if let Some(gate) = gate {
         gate.arrived.add_permits(1);

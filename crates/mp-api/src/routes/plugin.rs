@@ -4,7 +4,6 @@
 //! 插件编译进程序，见 `mp-plugin`；安装、市场、来源与评分等接口不移植。配置、表单、数据页与插件数据可能含站点
 //! Cookie、账号密码和令牌，与 Python 一样只给超级管理员，响应与日志以外的地方不再出现。
 
-use axum::Json;
 use axum::body::{Body, Bytes};
 use axum::extract::{FromRequestParts, Path, Request, State};
 use axum::http::{HeaderMap, HeaderValue, Method, StatusCode, Uri, header};
@@ -17,7 +16,7 @@ use mp_plugin::runtime::{ChangeError, Status};
 use mp_plugin::view::{self, ViewError};
 use mp_plugin::{Api, ApiAuth, ApiReply, ApiRequest, PluginRuntime};
 use mp_storage::mime;
-use serde_json::{Value, json};
+use serde_json::Value;
 use sha2::{Digest, Sha256};
 
 use crate::AppState;
@@ -564,7 +563,7 @@ pub(crate) async fn dispatch(state: &AppState, request: Request) -> Result<Respo
             success,
             message,
             data,
-        }) => Json(json!({"success": success, "message": message, "data": data})).into_response(),
+        }) => response::reply(success, &message, data),
         Ok(ApiReply::Missing(name)) => {
             let issue = ValidationIssue::new(&["query", name], "Field required", "missing");
             ApiError::validation(vec![issue]).into_response()

@@ -3,9 +3,11 @@
 //!
 //! 在正式登记表前面另外登记一个只在测试里存在的；正式插件的用例各在 `plugins/` 下的一个文件里。
 
+mod downloaderhelper;
 mod downloadtag;
 mod episodegroup;
 mod identifiers;
+mod sitestatistic;
 mod subscribegroup;
 
 use mp_download::DownloaderRuntime;

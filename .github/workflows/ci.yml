@@ -44,7 +44,8 @@ jobs:
   test:
     name: test
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # 编译约 8 分钟，测试约 12 分钟，随测试程序增加；留出余量，卡住时仍会停下。
+    timeout-minutes: 40
     # 数据库测试只用一次性 PostgreSQL；与 Python 仓一致用 18，和 runner 自带客户端同一大版本。
     services:
       postgres:

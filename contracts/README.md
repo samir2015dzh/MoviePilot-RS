@@ -218,9 +218,12 @@ Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目
 | `plugin/scenarios.json` | 内置插件（工单 #98）：Python 真实的插件运行时、事件总线、命令与调度器加载 4 个合成插件，一次性 PostgreSQL 上的 15 个场景、221 步（22 个接口、插件自带接口、事件、定时任务、命令、认证等级变化），逐步记录响应与运行中的实例、定时任务、命令、通知、系统消息和数据表的变化 | `export_plugin_contract.py` | 5e9c74d |
 | `download_tag/scenarios.json` | 下载任务分类与标签（工单 #99）：真实的 `DownloadSiteTag` 插件（jxxghp/MoviePilot-Plugins 234c794，3.3.1 版）接到有状态的模拟 qBittorrent，32 个场景逐步记录发出的 162 个请求、识别调用和最后的任务、标签、分类、配置与数据 | `export_download_tag_contract.py` | 5e9c74d |
 | `download_tag/config.json` | 同一插件的登记信息、13 组配置的解析结果与定时服务、17 段 Tracker 映射、识别缓存键与配置表单 | `export_download_tag_contract.py` | 5e9c74d |
+| `downloader_helper/scenarios.json` | 下载器助手（工单 #102）：真实的 `DownloaderHelper` 插件（hotlcc/MoviePilot-Plugins-Third 62f573e，4.0.9 版）接到有状态的模拟 qBittorrent 与临时目录里的数据文件，42 个场景、54 步，逐步记录 79 个修改任务的请求与通知，以及最后的任务、数据文件与配置 | `export_downloader_helper_contract.py` | 5e9c74d |
+| `downloader_helper/config.json` | 同一插件的登记信息、13 组配置的启用状态、定时服务与写回结果、14 段 Tracker 映射、配置表单，6 组仪表盘 | `export_downloader_helper_contract.py` | 5e9c74d |
 | `episode_group/scenarios.json` | TMDB 剧集组刮削（工单 #103）：真实的 `EpisodeGroupMeta` 插件（jxxghp/MoviePilot-Plugins 234c794，3.2.5 版）与真实的 Emby 客户端接到有状态的模拟 Emby，79 个场景、93 步，逐步记录对 Emby 的请求与内容、下载的图片、分集条目、媒体目录里的文件、插件数据、通知、系统消息与接口应答 | `export_episode_group_contract.py` | 5e9c74d |
 | `episode_group/config.json` | 同一插件的登记信息、自带接口、13 组配置的解析结果、8 种旧数据的迁移、6 种数据的数据页、5 段去抖过程与配置表单 | 同上 | 5e9c74d |
 | `plugin_identifiers/scenarios.json` | 识别词同步两件插件（工单 #101）：Python 真实的插件运行时加载原 `RemoteIdentifiers` 2.4.1 与 `USyncIdentifiers` 1.0.0，31 个场景、100 步（定时更新、立即运行、下载失败、订阅事件、改配置，以及 15 个原插件会出错的场景），逐步记录全局识别词、插件数据、配置与收到的请求；另有登记信息与表单 | `export_plugin_identifiers_contract.py` | 5e9c74d |
+| `site_statistic/scenarios.json` | 站点数据统计（工单 #104）：Python 真实的插件运行时加载原 `SiteStatistic` 1.9.7（jxxghp/MoviePilot-Plugins 234c794），读一次性 PostgreSQL 里的 `siteuserdata`，30 个场景、149 步（零值、缺项、停用与删除的站点、跨零点、只有一天、往前找读数、疑似舍入的 PB 读数、单位边界、重复事件、旧配置、单站刷新接口，以及 6 个原插件结果不对的场景），逐步记录数据页、仪表盘、通知、接口应答、插件数据与配置；另有登记信息与表单 | `export_site_statistic_contract.py` | 5e9c74d |
 | `subscribe_group/scenarios.json` | 订阅规则自动填充（工单 #100）：真实的 `SubscribeGroup` 插件（thsrite/MoviePilot-Plugins becff73，3.0.0 版）在一次性 PostgreSQL 上的 49 个场景、54 步，逐步记录事件之后的订阅字段、操作历史、已处理标记与识别调用；下载事件的识别信息由真实 `MetaInfo` 得出 | `export_subscribe_group_contract.py` | 5e9c74d |
 | `subscribe_group/config.json` | 同一插件的登记信息、13 组配置的解析结果与清理开关、55 段识别文字到规则的换算、4 种历史的数据页与配置表单 | 同上 | 5e9c74d |
 | `emby/scenarios.json`、`module.json` | Emby 媒体服务器：真实 `app/modules/emby` 驱动本地模拟 Emby。客户端 30 个场景（初始化与用户解析、管理员回退、重连、服务器 ID 回退路径、配置缺失、不可达主机、API 密钥错误、用户认证、媒体库与同步库过滤、电影搜索、条目详情与投影、剧集季集的「查询失败」与「未找到」两类结果、缓存 ID 失效重搜、媒体库条目分页与递归、继续观看与最近入库、远程与外网图片、刷新、15 种 Webhook 报文与 6 种异常报文、自定义请求），模块 7 个场景（按 `MediaServers` 初始化与初始化错误、`media_exists`、统计、`mediaserver_*`、Webhook 路由、`test`、`scheduler_job`、用户认证与拦截）；共 417 次请求的请求/应答原文与 296 步结果；固定测试凭据 API 密钥 `emby-test-api-key-0000` | 本仓 `export_emby_contract.py` | 4a7a361 |
@@ -432,6 +435,10 @@ c67684a 与 00a69a6 之间只加了结构基线脚本、一个清理迁移和 `M
   `fail` 让某个接口前几次返回错误；步骤的 `kind` 为 `event`（下载添加）、`service`（定时服务）、`once`（立即运行一次）、`remove`（任务被删）或 `restart`（下载器重启）。
   登录、版本查询不记录；同一请求里的多个标签按字典序排列。`foreign` 是原插件会删、而它们并不属于本插件的标签，Rust 不删。Rust 回放在 `crates/mp-plugin-downloadtag/tests/contract.rs`，
   有意的差异逐条写在 `DIFFERENCES`、`FINAL_DIFFERENCES` 与 `expected` 里，理由另见该 crate 的 `src/lib.rs`；每一处删标签、改分类的条件另由 `tests/safety.rs` 验证。
+- **下载器助手**（`downloader_helper/`）：需要一次性 PostgreSQL 和插件仓的检出，不访问网络。仓内不含插件源码，只有它对合成数据的反应。`files` 是开始时的数据文件，`{root}` 是
+  临时目录；步骤的 `kind` 为 `service`（定时服务）、`once`（立即运行一次）、`added`、`source`、`deleted`（下载添加、源文件删除、下载任务删除事件，`remove` 是事件之前删掉的文件）或
+  `wait`（只推进 Rust 的时钟）。`writes` 只记修改任务的请求，要求删除数据时模拟下载器会真的删掉临时目录里的文件。Transmission 的客户端只是为了能导入插件的空替身。
+  Rust 回放在 `crates/mp-plugin-downloaderhelper/tests/contract.rs`，有意的差异逐步写在 `DIFFERENCES` 里，多数是修正原插件的误删；每个删除条件另由 `tests/safety.rs` 从正反两面验证。
 - **TMDB 剧集组刮削**（`episode_group/`）：需要一次性 PostgreSQL 和插件仓的检出，不访问网络。仓内不含插件源码，只有它对合成数据的反应。每个场景写明 Emby 的条目、分集总数比给出的多几集（`hidden`）、
   哪些请求返回错误（`faults`）、剧集组、插件配置与数据、媒体目录里的文件；`groups` 为空值、`seasons` 里没有这个编号表示 TMDB 查询失败。步骤是整理完成事件、接口调用或所有者改条目（`edit`）。
   模拟 Emby 收到改写后只留提交的字段，另有几项由它自己维护（导出脚本的 `OWNED`），这是对真实 Emby 的假设；图片都是 1×1 的 JPEG，写成注释里的名称，临时目录写成 `ROOT`。连接时的查询不记录。
@@ -441,6 +448,10 @@ c67684a 与 00a69a6 之间只加了结构基线脚本、一个清理迁移和 `M
   远程文件由本机的替身代理应答，地址都是合成的；“3 秒后运行一次”在配置保存后立即执行，重试的等待只记秒数（`waits`）。每个场景写明开始时的识别词、配置、数据、订阅与
   远程文件，每一步记录全局识别词、插件数据、已保存的配置与收到的请求。名字里带“修正”的场景里，原插件会误删、误改手写内容或写入不是识别词的东西，Rust 的结果不同，
   逐条写在 `crates/mp-plugin-identifiers/tests/identifiers/contract.rs` 的 `corrected`、`corrected_data` 与 `requests` 里（后者另有一处：令牌不发给 GitHub 以外的地址），其余必须一致。
+- **站点数据统计**（`site_statistic/`）：需要一次性 PostgreSQL 与插件仓的本地副本，不访问外网。插件源码由真实的插件运行时加载，不放进本仓；来源提交写在 `meta.plugin`。
+  插件看到的当前时刻是场景里写明的钟面时间（`now` 与 `clock` 步骤），与导出的日期无关；`refreshable` 是单站刷新的结果，空值表示没有取到数据；“3 秒后运行一次”在配置保存后立即执行，
+  只记全部刷新的次数（`refreshed`）。“各种情形”三个场景的读数由固定种子生成。接口步骤的 `user` 表示密钥放在哪里：地址里、请求头里、两处都放、写错或不放。
+  名字里带“修正”的场景里原插件的结果不对，Rust 的结果逐条写在 `crates/mp-plugin-sitestatistic/tests/sitestatistic/contract.rs` 的 `check` 里，其余必须完全一致。
 - **订阅规则自动填充**（`subscribe_group/`）：需要一次性 PostgreSQL 和插件仓的检出，不访问网络。仓内不含插件源码，只有它对合成数据的反应。每个场景写明订阅、下载历史、系统配置、插件配置与数据，
   `categories` 是识别替身按媒体标识给出的二级分类；历史时间检查格式后写成 `TIME`。Rust 回放在 `crates/mp-plugin-subscribegroup/tests/contract.rs`，有意的差异逐条写在 `DIFFERENCES`，
   理由另见该 crate 的 `src/lib.rs`；填与不填的每个条件、重复投递与并发修改另由 `tests/safety.rs` 验证。
@@ -1010,6 +1021,14 @@ MCP（工单 #95，同上，需要一次性 PostgreSQL；不连接任何外部�
   --pg-url postgresql://postgres@HOST:5432/postgres
 ```
 
+下载器助手（工单 #102，同上；另需插件仓 hotlcc/MoviePilot-Plugins-Third 的检出）：
+
+```bash
+/path/to/MoviePilot/.venv/bin/python scripts/export_downloader_helper_contract.py \
+  --python-repo /path/to/MoviePilot --plugin-repo /path/to/MoviePilot-Plugins-Third --output-dir contracts/downloader_helper \
+  --pg-url postgresql://postgres@HOST:5432/postgres
+```
+
 TMDB 剧集组刮削（工单 #103，同上；另需插件仓 jxxghp/MoviePilot-Plugins 的检出）：
 
 ```bash
@@ -1024,6 +1043,14 @@ TMDB 剧集组刮削（工单 #103，同上；另需插件仓 jxxghp/MoviePilot-
 /path/to/MoviePilot/.venv/bin/python scripts/export_plugin_identifiers_contract.py \
   --python-repo /path/to/MoviePilot --output-dir contracts/plugin_identifiers \
   --remote-repo /path/to/jxxghp/MoviePilot-Plugins --usync-repo /path/to/wikrin/MoviePilot-Plugins \
+  --pg-url postgresql://postgres@HOST:5432/postgres
+```
+
+站点数据统计（工单 #104，同上，另需插件仓的本地副本，只读）：
+
+```bash
+/path/to/MoviePilot/.venv/bin/python scripts/export_site_statistic_contract.py \
+  --python-repo /path/to/MoviePilot --plugin-repo /path/to/jxxghp/MoviePilot-Plugins --output-dir contracts/site_statistic \
   --pg-url postgresql://postgres@HOST:5432/postgres
 ```
 
