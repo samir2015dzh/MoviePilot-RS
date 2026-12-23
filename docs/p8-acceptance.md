@@ -157,7 +157,7 @@ P8 其他工单，各条的理由与用例见 `contracts/README.md` 对应目录
 | #93 网络测试与自检 | 不检查 Python 依赖与插件市场；`GITHUB_TOKEN` 不发给第三方；`--fix` 真正写入令牌 |
 | #94 备份与清理 | 不跟随符号链接；跨进程加锁；`pg_dump` 版本低于服务端时先报错 |
 | #95 MCP | 数据库工具的只读与凭据保护由数据库事务保证；确认令牌用过就一直作废；`show_secrets` 的各种写法都要确认；受限的管理员密钥能正常使用；审计日志不写参数 |
-| #114 凭据 | 数据库工具读写 15 张存有凭据的表都要 `show_secrets=true` 并确认（名单见 `crates/mp-mcp/src/database/sql.rs`，Python 只管 `systemconfig`）；`COPY` 一律不允许；下载事件处理完成后去掉记录里的站点 Cookie、下载地址与种子内容，以前完成的记录启动后分批补清，待投递与死信的不动 |
+| #114 凭据 | 数据库工具读写 15 张存有凭据的表都要 `show_secrets=true` 并确认（名单见 `crates/mp-mcp/src/database/sql.rs`，Python 只管 `systemconfig`）；`COPY` 一律不允许；下载事件处理完成后去掉记录里的站点 Cookie、下载地址与种子内容，以前完成的记录启动后分批补清，待投递与死信的不动；添加下载失败的日志写站点与种子名称，不写下载地址与磁力链接原文 |
 
 ## 照搬的 Python 行为
 

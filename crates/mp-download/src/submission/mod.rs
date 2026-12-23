@@ -24,6 +24,8 @@
 //! - 待确认记录写库失败时只记错误日志，不使用 Python 的进程内兜底缓存（核对见 [`crate::pending`]，同样不用）。
 //! - 结算事务失败时返回错误（Python 抛出异常，接口返回 500）；提交后立即投递 `download.added` 的错误只记日志
 //!   （Python 抛出 `PostCommitEffectError`）。
+//! - 添加失败的日志写站点与种子名称，不写下载地址；失败原因里的磁力链接在日志里只留开头。两者都可能带有 passkey，
+//!   Python 原样写出。
 
 pub mod chain;
 pub mod context;
