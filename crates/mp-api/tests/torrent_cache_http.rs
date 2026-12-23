@@ -35,7 +35,8 @@ use mp_runtime::clock::ManualClock;
 use mp_site::throttle::RequestRateLimiter;
 use mp_subscribe::chain::{MediaRequest, SubscriptionMedia};
 use mp_subscribe::metadata::CheckHost;
-use mp_subscribe_refresh::RefreshRequest;
+use mp_subscribe_refresh::{RefreshRequest, ScheduleStore as _};
+use mp_torrent::TorrentFileCache;
 use serde_json::{Map, Value, json};
 use sqlx::PgPool;
 use support::TestDb;
@@ -457,6 +458,10 @@ async fn subscription_refresh_uses_the_shared_cache_and_schedule() {
             .to_owned(),
     )
     .await;
+    // 固定排程的种子：随机的种子偶尔把某个站点排在第 0 秒，第一次就到期
+    let temp = harness.service.settings().temp_path();
+    let schedule = json!({"version": 1, "seed": "fixed-seed"});
+    TorrentFileCache::new(temp).save(&schedule).unwrap();
     // 每次重新装配，等于重启
     let refresh = async |scheduled: bool| {
         let service = harness.state.subscribe_refresh(&harness.service).await;
