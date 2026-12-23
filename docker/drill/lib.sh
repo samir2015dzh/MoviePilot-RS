@@ -15,6 +15,8 @@ die() {
     return 1
 }
 
+quiet() { "$@" > /dev/null; }
+
 now() { date +%s; }
 
 # timed <名称> <命令…>：运行命令并把秒数记到 report/times.txt
@@ -94,15 +96,14 @@ wait_ready() {
     die "10 分钟没有就绪，看 docker logs $APP"
 }
 
-# run_app <只读则写 :ro> <镜像> <docker run 的参数…>：固定用演练网络、副本的变量、副本的配置与空的媒体目录
+# run_app <镜像> <docker run 的参数…>：固定用演练网络、副本的变量、副本的配置与空的媒体目录
 run_app() {
     isolated || die "隔离确认没有通过，或网络重建过。先做第 4 步" || return 1
-    run_mode=$1
-    run_image=$2
-    shift 2
-    set -- "$@" -v "$R/config:/config$run_mode"
+    run_image=$1
+    shift
+    set -- "$@" -v "$R/config:/config"
     while IFS= read -r path; do
-        set -- "$@" -v "$R/mnt$path:$path$run_mode"
+        set -- "$@" -v "$R/mnt$path:$path"
     done < "$D/work/mounts.txt"
     # shellcheck disable=SC2086 # RUN_COMMAND 为空时不能留下空参数
     docker run --name "$APP" --network "$NET" --dns 127.0.0.1 --env-file "$D/secret/app.env" "$@" "$run_image" $RUN_COMMAND
@@ -110,7 +111,7 @@ run_app() {
 
 launch() {
     RUN_COMMAND=''
-    run_app '' "$1" -d --restart no --stop-timeout 180 > /dev/null && wait_ready
+    run_app "$1" -d --restart no --stop-timeout 180 > /dev/null && wait_ready
 }
 
 # start_app old|new：在副本上启动旧版或新版，等到就绪
@@ -124,16 +125,16 @@ start_app() {
 
 # 停止主容器，日志存到 logs/，再删掉容器（数据都在 $R 里）
 stop_app() {
-    timed "停止" docker stop -t 180 "$APP" || return 1
+    timed "停止" quiet docker stop -t 180 "$APP" || return 1
     echo "容器退出码 $(docker inspect -f '{{.State.ExitCode}}' "$APP")"
     docker logs "$APP" > "$D/logs/$ROUND-$(date +%H%M%S).log" 2>&1
     docker rm "$APP" > /dev/null
 }
 
-# 切换前检查：只读挂载，不启动服务，用完即删
+# 切换前检查：不启动服务、不写任何东西，用完即删。不用只读挂载，否则「目录」一项会把每个目录都报成不能写
 precheck() {
     RUN_COMMAND=precheck
-    run_app :ro "$NEW_IMAGE" --rm > "$D/report/$ROUND-precheck.txt" 2>&1
+    run_app "$NEW_IMAGE" --rm > "$D/report/$ROUND-precheck.txt" 2>&1
     precheck_code=$?
     cat "$D/report/$ROUND-precheck.txt"
     echo "退出码 $precheck_code"

@@ -369,25 +369,254 @@ sleep 60
 memory "新版"
 ```
 
+### 6.5 从浏览器看一眼（请所有者来做）
+
+演练网络不能映射端口，所以另起一个只做转发的小容器 `mpdrill-web`：它一头接演练网络，一头接宿主机，只把请求转给副本的页面。
+副本里的程序只能连到它的 3000 端口，而那个端口只会转回副本自己，出不去。
+
+```bash
+docker network create mpdrill-out
+docker run -d --name mpdrill-web --network mpdrill-out -p "$WEB_ADDR:$WEB_PORT:3000" --sysctl net.ipv4.ip_forward=0 \
+    -v "$D/tools/web.conf:/etc/nginx/web.conf:ro" --entrypoint nginx "$NEW_IMAGE" -g 'daemon off;' -c /etc/nginx/web.conf
+docker network connect "$NET" mpdrill-web
+sleep 2
+curl -s -o /dev/null -w '页面返回 %{http_code}\n' "http://$WEB_ADDR:$WEB_PORT/"
+tool inside
+```
+
+- **通过**：「页面返回 200」，并且再次出现「隔离确认通过」。没有通过就 `docker rm -f mpdrill-web`，跳过本小节，后面照常做。
+- 在宿主机上打开 `http://127.0.0.1:13000`。从别的电脑看，先在那台电脑上运行 `ssh -L 13000:127.0.0.1:13000 <用户>@<宿主机>`，再打开同一个地址。
+- **一定用浏览器的无痕窗口**：同一个主机名下不同端口共用 Cookie，用普通窗口会把正式页面的登录顶掉。
+- 所有者用**原来的账号和口令**登录，看仪表盘、订阅、整理历史、站点、设置几页，内容应与正式的一致。海报由你的浏览器直接去外网取，能显示不代表副本连得出去。
+- 口令由所有者自己在浏览器里输入，不要告诉执行者。
+
 ## 第 7 步　在新版上做几项会写库的操作
 
 ```bash
 tool write
 tool verify
+memory "新版写入后"
 ```
+
+预期输出：
+
+@@OUT:write@@
+
+- **通过**：`verify` 全部是「通过」。
+- 出现「停：」：记下是哪一项、返回了什么，发给所有者；不要重复运行 `tool write`（用户已经建过，会报错）。
 
 ## 第 8 步　重启与停止
 
+先像在页面上点「重启」一样重启，再整个停掉、重新启动：
+
+```bash
+tool restart
+sleep 3
+timed "网页重启到就绪" wait_ready
+tool verify
+timed "停止" quiet docker stop -t 180 "$APP"
+docker inspect -f '停止时的退出码 {{.State.ExitCode}}' "$APP"
+docker start "$APP" > /dev/null
+timed "再次启动到就绪" wait_ready
+tool verify | grep -c 通过
+```
+
+预期输出：
+
+@@OUT:restart@@
+
+- **通过**：退出码 0；每次重启后 `verify` 仍全部通过。
+
 ## 第 9 步　换回旧版
 
-## 第 10 步　再切到新版
+先停新版，再起旧版，数据库不还原：
+
+```bash
+stop_app
+snap 3-new-stopped
+start_app old
+tool verify
+pages 4-back
+compare pages 1-old 4-back
+```
+
+预期输出：
+
+@@OUT:back@@
+
+- **通过**：
+  - 旧版正常启动；`verify` 全部通过，说明新版写的用户、设置、站点、识别词、历史、订阅、备份，旧版都读得出，新建的用户在旧版里能登录；
+  - `compare` 只列出第 7 步改过的几项（用户、最近的整理历史、整理历史总数、订阅、识别词）。
+- 起了 `mpdrill-web` 的话，请所有者刷新页面，用原来的账号再登录一次旧版。
+- 起不来或读不出：停下，把 `docker logs "$APP" 2>&1 | tail -50` 看过、确认没有口令之后发给所有者。
+
+## 第 10 步　再切到新版，然后演练「还原到切换前」
+
+```bash
+stop_app
+start_app new
+tool verify
+pages 5-again
+compare pages 4-back 5-again
+stop_app
+```
+
+- **通过**：`verify` 全部通过；`compare` 是「两次完全相同」。
+
+最后演练另一种退回：数据库与配置都回到切换前的样子。原来的库不删，只改名留着。
+
+```bash
+DB=$(sed -n 's/^PGDATABASE=//p' "$D/secret/copy-db.env")
+copydb psql -Xq -v ON_ERROR_STOP=1 -v db="$DB" -v kept="${DB}_rs" -d postgres << 'SQL'
+ALTER DATABASE :"db" RENAME TO :"kept";
+CREATE DATABASE :"db";
+SQL
+timed "还原到切换前" copydb pg_restore --exit-on-error --no-owner --no-acl -d "$DB" < "$R/before/db.dump"
+mv "$R/config" "$R/config-rs"
+cp -a "$R/before/config" "$R/config"
+snap 6-restored
+compare db 1-old 6-restored
+start_app old
+pages 6-restored
+compare pages 1-old 6-restored
+stop_app
+```
+
+预期输出：
+
+@@OUT:again@@
+
+- **通过**：两次 `compare` 都是「两次完全相同」。
 
 ## 第 11 步　从头再来一遍
 
+副本库、配置都从第 3.1 步取的种子重新还原，放在新的子目录 `r2` 里；第一遍的留着不删。
+
+```bash
+docker rm -f -v "$APP" "$PG" 2> /dev/null
+echo r2 > "$D/work/round"
+. "$D/drill.env"
+echo "第二遍的目录：$R"
+```
+
+然后从 **3.3** 起，把 3.3、第 4 步到第 10 步按原样再做一遍。6.5 里的 `mpdrill-web` 已经在运行，第二遍跳过建立它的命令框，直接刷新页面。
+
 ## 第 12 步　填结果，回传
+
+```bash
+grep -h '' "$D/report/images.txt" "$D/report/times.txt" "$D/report/memory.txt"
+ls "$D/report"
+grep -rnEi 'cookie=|passkey|token=|password|secret_key=' "$D/report" | cut -c1-160
+```
+
+最后一条是帮你找口令的，应当什么都不列出；列出了就把那几行删掉再回传。
+
+把 `report/` 里的文件和下面这张表发给所有者。**只发 `report/`，不发 `secret/`、`seed/`、`logs/`、`r1/`、`r2/`。**
+
+回传前自己看一遍：`*-precheck.txt` 有订阅名称、规则片段、目录和数据库地址，`*-doctor.txt` 有日志片段与内网地址，可能带隐私；
+`*-db-*.txt`、`*-pages-*.txt` 只有条数和摘要。
+
+| 项目 | 第一遍 | 第二遍 |
+|---|---|---|
+| 宿主机系统、CPU 架构、内存、Docker 版本 | | – |
+| 旧版镜像与标签 | | – |
+| 新版镜像标签与编号 | | – |
+| 怎样启动的（compose、run、群晖、Unraid） | | – |
+| PostgreSQL 版本、数据库大小、整理历史条数 | | – |
+| 隔离确认（通过／加了防火墙规则后通过） | | |
+| 导出正式库（秒） | | – |
+| 旧版启动到就绪（秒）、停止（秒）、退出码 | | |
+| 备份副本库（秒）、备份大小 | | |
+| `precheck` 退出码、「需处理」几条、「请人工看一眼」几条 | | |
+| 新版启动到就绪（秒） | | |
+| 停机到可用：停旧版＋备份＋`precheck`＋起新版（秒） | | |
+| 切换后除 `_sqlx_migrations` 外有变化的表 | | |
+| `doctor` 的汇总行 | | |
+| 所有者用原账号从浏览器登录新版 | | |
+| 写库操作 `verify`：新版 | | |
+| 网页重启到就绪（秒）、停止（秒）、退出码 | | |
+| 换回旧版：启动（秒）、`verify` | | |
+| 所有者用原账号从浏览器登录旧版 | | |
+| 再切到新版：`verify` | | |
+| 还原到切换前（秒）、`compare` | | |
+| 内存：旧版 / 新版（主程序、辅助进程） | | |
+| 不符合预期的地方 | | |
+
+合成数据跑出来的结果（@@MACHINE@@），供对照：
+
+@@RESULT@@
 
 ## 第 13 步　收尾（**先问所有者**）
 
+所有者看过结果、说可以清理之后再做。先看清要删的是什么：
+
+```bash
+cp -r "$D/report" "$(dirname "$D")/mpdrill-report"
+docker ps -a --filter name='^mpdrill-' --format '{{.Names}}\t{{.Image}}\t{{.Status}}'
+docker network ls --filter name='^mpdrill-' --format '{{.Name}}'
+ls "$D"
+```
+
+- **通过**：容器只有 `mpdrill-app`、`mpdrill-pg`、`mpdrill-web` 之中的几个；网络只有 `mpdrill-net`、`mpdrill-out`；目录里是
+  `drill.env  logs  r1  r2  report  secret  seed  tools  work`。有别的就停下。
+
+再删。只写死名字，不用通配符：
+
+```bash
+docker rm -f -v mpdrill-app mpdrill-web mpdrill-pg
+docker network rm mpdrill-net mpdrill-out
+docker rmi mpdrill-old:drill
+docker ps --format '{{.Names}}\t{{.Status}}'
+```
+
+- 「No such container」不要紧。`docker rmi` 只去掉演练加的标签，正式容器用的镜像还在；最后一条应当看到正式的容器照常在运行。
+- 第 4 步加过防火墙规则的：`iptables -D INPUT -i mpdrill0 -j DROP`。
+
+最后删演练目录。里面有正式库的完整副本和口令，**不要留着**，也不要拷到别处。先看一眼路径，确认以 `/mpdrill` 结尾：
+
+```sh
+echo "$D"
+rm -r /volume1/docker/mpdrill
+```
+
+第二行的路径**照着第一行的输出亲手填**，不要写成变量：变量是空的时候会删错地方。不放心就在文件管理器里删这个目录。
+新版镜像留着，正式切换还要用。
+
 ## 断网时哪些报错正常
 
+副本连不出去，日志里一定有很多报错。
+
+正常，不用管：
+
+| 日志里的样子 | 原因 |
+|---|---|
+| `qbittorrent 登录失败`、`Users 未获取到返回数据`、`System/Info 未获取到返回数据` | 连不到下载器、Emby |
+| `Telegram API … 请求失败`、`消息拉取失败，将自动重试`、`发送文本消息失败`、`通知发送未确认` | 连不到消息渠道 |
+| `用户未认证，无法使用站点功能`、`用户认证失败` | 站点认证要联网 |
+| `无法连接TheMovieDb`、`未识别到媒体信息` | 连不到 TMDB |
+| `插件仓库未取得任何索引`、`CloakBrowser 浏览器内核安装失败`、`检查站点资源更新失败` | 旧版启动时要下载这些 |
+| `待整理文件已不存在，注销登记` | 媒体目录是空的；只改副本库 |
+| `Network is unreachable`、`Temporary failure in name resolution`、`error sending request` | 断网的原话 |
+| 第 8 步停止要多等几秒 | 正在重试发消息 |
+
+不正常，要停下：
+
+| 样子 | 说明 |
+|---|---|
+| 下载器、Emby、Telegram 显示**连接成功**，手机收到了消息 | 隔离失效：马上 `docker stop mpdrill-app` |
+| `数据库版本`、`alembic`、`migrat` 有关的报错，`relation … does not exist`、`column … does not exist` | 数据库结构对不上 |
+| `password authentication failed`、连不上 `mpdrill-pg` | 副本库没起来，或变量文件不对 |
+| `Permission denied`、`Read-only file system`、`No space left on device` | 目录权限或磁盘 |
+| `panicked at`、容器自己退出、反复重启 | 程序出错 |
+
 ## 演练证明不了的
+
+副本连不出去，下面这些留给正式切换（#112，见 [`cutover.md`](cutover.md)），由所有者当场确认：
+
+- 真实的站点认证；在用站点的搜索、下载、签到，是否要重新登录；
+- qBittorrent 的连接、下载、完成后的整理（硬链接、权限、剩余空间）；
+- 消息的收与发；
+- Emby 的媒体库、图片与播放链接；
+- TMDB 识别与刮削，浏览器内核的下载；
+- HTTPS 证书；旧版从插件市场装的插件；
+- 真实负载下长时间运行的内存。
