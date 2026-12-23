@@ -26,7 +26,7 @@ fn make_fs() -> FsProxy {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn interrupted_copies_are_cleaned_up_through_the_worker() {
-    let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("partials-proxy");
+    let root = std::env::temp_dir().join(format!("mp-partials-proxy-{}", std::process::id()));
     partials::orphans_are_removed_and_running_copies_kept(&root, &make_fs).await;
 }
 

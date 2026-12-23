@@ -24,6 +24,8 @@ COOKIE = "uid=1; pass=cookie-000000"
 SITE_PASSWORD = "site-password-000000"
 #: 放着 `chrome` 的目录，代替要从外网下载的浏览器内核；不写时跳过站点自动更新的登录
 BROWSER = os.environ.get("ACCEPTANCE_BROWSER")
+#: 浏览器不读 `SSL_CERT_FILE`，用企业策略信任替身的 CA
+POLICY = "/etc/opt/chrome_for_testing/policies/managed/acceptance.json"
 TELEGRAM_TOKEN = "123456:telegram-token-synthetic"
 SECRETS = [PASSWORD, API_KEY, DB_PASSWORD, "cookie-000000", SITE_PASSWORD, "passkey-000000", "telegram-token-synthetic",
            "emby-test-api-key-0000", "qb-test-password"]
@@ -76,6 +78,10 @@ def request(address, method, path, body=None, headers=None, timeout=60):
         return Reply(reply.status, dict(reply.getheaders()), reply.read())
     finally:
         connection.close()
+
+
+def resource_cookie(reply):
+    return next((value for key, value in reply.headers.items() if key.lower() == "set-cookie"), "").split(";")[0]
 
 
 class Stack:
@@ -154,6 +160,9 @@ class Stack:
         openssl("req", "-x509", *new, "-subj", "/CN=acceptance", "-CA", "ca.pem", "-CAkey", "ca-key.pem", "-keyout", "key.pem",
                 "-out", "cert.pem", "-addext", f"subjectAltName={','.join(f'DNS:{alias}' for alias in ALIASES)}",
                 "-addext", "basicConstraints=critical,CA:FALSE")
+        lines = (self.work / "tls/ca.pem").read_text().splitlines()
+        policy = {"CACertificates": ["".join(line for line in lines if not line.startswith("---"))]}
+        (self.work / "tls/policy.json").write_text(json.dumps(policy))
 
     def _own(self):
         for path in (self.media, self.site, self.work / "tls"):
@@ -172,7 +181,7 @@ class Stack:
 
     def app_mounts(self, mode=""):
         return ["-v", f"{self.config}:/config{mode}", "-v", f"{self.media}:/media", "-v", f"{self.site}:/app/app/application/site",
-                "-v", f"{self.work}/tls/ca.pem:/tls/ca.pem:ro", *(["-v", f"{BROWSER}:/browser:ro"] if BROWSER else [])]
+                "-v", f"{self.work}/tls/ca.pem:/tls/ca.pem:ro", *(["-v", f"{BROWSER}:/browser:ro", "-v", f"{self.work}/tls/policy.json:{POLICY}:ro"] if BROWSER else [])]
 
     def create(self, image=None):
         """建立并启动主容器；换镜像时先删掉原来的容器。返回从启动到就绪的秒数。"""
@@ -251,7 +260,11 @@ class Stack:
             headers["Authorization"] = f"Bearer {token}"
             headers.setdefault("Cookie", self.cookie or "")
         prefix = "" if path.startswith(("/api", "/health", "/cookiecloud", "//")) else "/api/v1"
-        return request(self.address, method, prefix + path, body, headers, timeout)
+        reply = request(self.address, method, prefix + path, body, headers, timeout)
+        # 快到期时应答里会换一个新的，与浏览器一样记下来
+        if token == self.token:
+            self.cookie = resource_cookie(reply) or self.cookie
+        return reply
 
     def get(self, path, **options):
         return self.http("GET", path, **options).data
@@ -273,7 +286,7 @@ class Stack:
             raise Failed(f"登录返回 {reply.status}：{reply.text[:300]}")
         self.level = reply.json()["level"]
         # 图片、日志与实时消息这些由浏览器直接打开的地址，凭登录时给的 Cookie 访问
-        self.cookie = next((value for key, value in reply.headers.items() if key.lower() == "set-cookie"), "").split(";")[0]
+        self.cookie = resource_cookie(reply)
         return reply.json()["access_token"]
 
     def sql(self, statement, database=None):

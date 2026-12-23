@@ -1,6 +1,6 @@
 // 用真实前端做主要操作：点按钮、填表单、保存，再重新打开看还在不在。
 //
-//   node docker/acceptance/operate.mjs <地址> <输出目录> <用户名:口令> [--initialize | --plugins | 只做名字里含这段文字的操作]
+//   node docker/acceptance/operate.mjs <地址> <输出目录> <用户名:口令> [--initialize | --plugins] [只做名字里含这段文字的操作]
 //
 // 假定主流程跑过（第 1 集与电影在库里，站点上有第 2 集）；会改数据，用一次性环境。`--initialize` 改为在全新的环境里
 // 经页面建立管理员并登录；`--plugins` 改为看已经启用的插件的数据页、
@@ -8,7 +8,9 @@
 import { mkdirSync } from 'node:fs'
 import { DESKTOP, open, summary } from './browser.mjs'
 
-const [address, output, identity, option] = process.argv.slice(2)
+const [address, output, identity, ...rest] = process.argv.slice(2)
+const option = rest.find(part => part.startsWith('--'))
+const only = rest.find(part => !part.startsWith('--'))
 const [username, password] = identity.split(':')
 mkdirSync(output, { recursive: true })
 const site = await open(address)
@@ -40,7 +42,11 @@ async function api(path) {
 }
 
 function equal(what, expected, actual) {
-  if (JSON.stringify(expected) !== JSON.stringify(actual)) throw new Error(`${what}：应为 ${JSON.stringify(expected)}，实为 ${JSON.stringify(actual)}`)
+  if (expected && typeof expected === 'object') {
+    const keys = [...new Set([...Object.keys(expected), ...Object.keys(actual ?? {})])]
+    // 下划线开头的是界面自己的状态（停在哪个标签页）
+    for (const key of keys.filter(key => !key.startsWith('_'))) equal(`${what} ${key}`, expected[key], actual?.[key])
+  } else if (expected !== actual) throw new Error(`${what}：应为 ${JSON.stringify(expected)}，实为 ${JSON.stringify(actual)}`)
 }
 
 async function until(what, found, seconds = 30) {
@@ -53,7 +59,7 @@ async function until(what, found, seconds = 30) {
 
 /** 名字里没有指定的文字时跳过。 */
 async function step(name, work) {
-  if (option && !option.startsWith('--') && !name.includes(option)) return
+  if (only && !name.includes(only)) return
   where = name
   try {
     await work()
@@ -91,6 +97,8 @@ if (option === '--initialize') {
     // 挂件默认不显示，在仪表盘设置里打开
     await page.locator('.v-fab button:visible, button.v-fab:visible').last().click()
     await settle()
+    await page.locator('.compact-fab-stack button').first().click()
+    await settle()
     for (const { name } of metas) {
       const choice = dialog().getByText(name, { exact: true }).first()
       await choice.scrollIntoViewIfNeeded()
@@ -111,7 +119,8 @@ if (option === '--initialize') {
         await go('/plugins')
         await card(name).click()
         await settle()
-        if (!(await text()).includes('站')) throw new Error(`数据页没有内容：${(await text()).slice(0, 200)}`)
+        const shown = (await text()).replace(name, '').trim()
+        if (shown.length < 8) throw new Error(`数据页没有内容：${shown}`)
       })
     await step(`${name}：打开设置，保存后不变`, async () => {
       const before = await api(`/plugin/${id}`)
@@ -168,7 +177,9 @@ if (option === '--initialize') {
   await step('站点：编辑超时时间，保存后重开仍在，Cookie 不变', async () => {
     const edit = async () => {
       await go('/site')
-      await page.locator('.site-card').filter({ hasText: '甲站' }).first().getByLabel('更多').click()
+      const card = page.locator('.site-card').filter({ hasText: '甲站' }).first()
+      await card.hover()
+      await card.getByLabel('更多').click()
       await settle()
       await dialog().getByText('编辑站点').first().click()
       await settle()

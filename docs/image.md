@@ -202,6 +202,8 @@ docker buildx build -f docker/Dockerfile -t moviepilot-rs:local --build-context 
 docker/selftest.sh moviepilot-rs:local
 ```
 
+全流程的验收见 [`p9-acceptance.md`](p9-acceptance.md)，其中的主流程在工作流的自检之后也会跑。
+
 `docker/selftest.sh` 在访问不到外网的一次性网络里，用空的配置目录和一次性 PostgreSQL 18 核对启动、登录、备份、网页重启、被杀后拉起、停止时不丢在途
 请求、数据保留和错误提示，最后打印内存与大小。`docker/tests/control.sh` 测试各个脚本，不需要 Docker。
 

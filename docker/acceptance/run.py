@@ -26,7 +26,8 @@ def short(stack, report):
     flow.secrets(stack, report)
 
 
-SCENARIOS = {"short": short, "subscription": subscription.run, "plugins": plugins.run, "crash": crash.run, "lifecycle": lifecycle.run, "browser": browser.run}
+SCENARIOS = {"short": short, "subscription": subscription.run, "plugins": plugins.run, "crash": crash.run, "lifecycle": lifecycle.run,
+             "browser": browser.run, "plugins-browser": lambda stack, report: plugins.run(stack, report, browser)}
 
 
 def main():
@@ -43,10 +44,7 @@ def main():
         (browser if "browser" in names[1:] else flow).initialize(stack, report)
         flow.configure(stack, report)
         for name in names[1:] or ["short"]:
-            if name == "plugins" and "browser" in names:
-                plugins.run(stack, report, browser)
-            else:
-                SCENARIOS[name](stack, report)
+            SCENARIOS[name](stack, report)
 
     return main_guard(stack, report, work)
 

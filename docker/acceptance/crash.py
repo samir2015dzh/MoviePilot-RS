@@ -148,6 +148,10 @@ def delivering(stack, report, how, accepted):
         "name": name, "year": "2024", "type": "电视剧", "season": 1, "media_source": "themoviedb",
         "media_id": str(7300 + 2 * ENDS.index(how) + accepted), "best_version": 0}))
     stack.wait("开始投递", lambda: any(stack.stand("wait-gate", path=path, seconds=0.2)["arrived"] for path in SEND), 90, 0.2)
+
+    def sent():
+        return [row for row in stack.stand("state")["sent"] if name in row["text"] and "订阅" in row["text"]]
+
     waiting = stack.sql("SELECT topic, status FROM outboxmessage WHERE status <> 'completed'")
     end(stack, report, how)
     for path in SEND:
@@ -155,18 +159,19 @@ def delivering(stack, report, how, accepted):
     thread.join(30)
     report.note(f"停下时未完成的后台消息：{waiting}")
 
-    def sent():
-        return [row for row in stack.stand("state")["sent"] if name in row["text"] and "订阅" in row["text"]]
-
+    before = len(sent())
     again(stack, report)
     try:
-        stack.wait("消息送到", sent, 200, 1)
+        stack.wait("消息送到", lambda: len(sent()) > (before if accepted else 0), 200, 1)
     except Failed:
         pass
     stack.wait("后台消息投递完", lambda: stack.value("SELECT count(*) FROM outboxmessage WHERE status <> 'completed'") == "0", 200, 1)
     if accepted:
-        report.note(f"渠道共收到 {len(sent())} 次（对方收下后没有得到答复，重发属于至少一次投递）")
-        report.check("消息没有丢", len(sent()) in (1, 2), sent())
+        # 停机等在途请求的 60 秒里，渠道的代码会在读超时后自己重试，与 Python 版相同
+        time.sleep(35)
+        report.note(f"渠道在停下前收到 {before} 次，重新启动后又收到 {len(sent()) - before} 次")
+        report.check("停下前已经收下", before >= 1, sent())
+        report.equal("没有得到答复，重新启动后补发一次，不再多发", 1, len(sent()) - before)
     else:
         report.equal("消息送到且只有一次", 1, len(sent()))
     for (subid,) in stack.sql(f"SELECT id FROM subscribe WHERE name = '{name}'"):

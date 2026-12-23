@@ -20,6 +20,6 @@ async fn interrupted_copies_are_cleaned_up() {
             }),
         )
     };
-    let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("partials-direct");
+    let root = std::env::temp_dir().join(format!("mp-partials-{}", std::process::id()));
     partials::orphans_are_removed_and_running_copies_kept(&root, &make_fs).await;
 }

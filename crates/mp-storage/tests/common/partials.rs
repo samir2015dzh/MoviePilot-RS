@@ -10,7 +10,7 @@ use mp_runtime::progress::ProgressStore;
 use mp_storage::{LocalHooks, LocalSettings, LocalStorage, TransferStops};
 use rustix::fs::{CWD, FileType, Mode, mknodat};
 
-const PATIENCE: Duration = Duration::from_secs(60);
+const PATIENCE: Duration = Duration::from_mins(1);
 
 fn storage(fs: FsProxy, ahead: f64) -> LocalStorage {
     LocalStorage::new(

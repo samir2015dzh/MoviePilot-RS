@@ -286,6 +286,8 @@ class World:
             return handler.text("2.9.3")
         if method == "app/preferences":
             return handler.json({"save_path": "/media/downloads", "queueing_enabled": False})
+        if method == "sync/maindata":
+            return handler.json({"rid": 1, "full_update": True, "server_state": {"free_space_on_disk": 100 << 30}})
         if method == "transfer/info":
             return handler.json({"connection_status": "connected", "dht_nodes": 0, "dl_info_data": 1 << 30,
                                  "dl_info_speed": 1 << 20, "dl_rate_limit": 0, "up_info_data": 1 << 30,

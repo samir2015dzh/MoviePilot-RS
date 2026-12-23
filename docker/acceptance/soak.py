@@ -134,14 +134,14 @@ class Load:
         while not self.stopping.wait(3):
             path = often[turn % len(often)] if turn % 3 else pages[turn // 3 % len(pages)]
             turn += 1
+            if turn % 400 == 0:
+                stack.token = self.attempt("登录", stack.login) or stack.token
             if path == "/system/message":
                 self.attempt("实时消息", lambda: self.stream(path))
                 continue
             reply = self.attempt(path, lambda: stack.http("GET", path))
             if reply is not None and reply.status >= 400:
                 self.attempt(path, lambda: (_ for _ in ()).throw(Failed(f"{reply.status} {reply.text[:200]}")))
-            if turn % 400 == 0:
-                stack.token = self.attempt("登录", stack.login) or stack.token
 
     def stream(self, path):
         """接上实时消息读几秒后断开，看断开后会不会留下连接。"""
@@ -177,7 +177,7 @@ def main():
         summary(sys.argv[-1])
         return 0
     image, hours, target = sys.argv[1], float(sys.argv[2]), Path(sys.argv[3])
-    stack = Stack(image, subnet="11.111.0.0/24", keep="--keep" in sys.argv)
+    stack = Stack(image, subnet=os.environ.get("ACCEPTANCE_SUBNET", "11.111.0.0/24"), keep="--keep" in sys.argv)
     report = Report()
 
     def work():
