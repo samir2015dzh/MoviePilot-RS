@@ -386,7 +386,8 @@ test_files() {
     contains "构建用的 Rust 与固定工具链一致" "rust:${toolchain}-slim-trixie@sha256:" "$(cat "${HERE}/Dockerfile")"
     contains "构建时不换工具链" "RUSTUP_TOOLCHAIN=${toolchain}" "$(cat "${HERE}/Dockerfile")"
     check "内置插件用到的图标都进镜像" \
-        "$(sed -n 's/^    icon: "\([^/"]*\)\.png",$/\1/p' "${ROOT}"/crates/mp-plugin-*/src/*.rs | LC_ALL=C sort | tr '\n' ' ')" \
+        "$(sed -n -e 's/^    icon: "\([^/"]*\)\.png",$/\1/p' -e 's/^        card("\([a-z]*\)", .*/\1/p' "${ROOT}"/crates/mp-plugin-*/src/*.rs |
+            LC_ALL=C sort | tr '\n' ' ')" \
         "$(sed -n 's/^    for file in \(Chrome_A .*\); do.*/\1/p' "${HERE}/Dockerfile" | tr ' ' '\n' | LC_ALL=C sort | tr '\n' ' ')"
     check "requirements.txt 每个包都有哈希" "$(grep -c == "${HERE}/requirements.txt")" \
         "$(grep -A1 == "${HERE}/requirements.txt" | grep -c -- '--hash=sha256:')"

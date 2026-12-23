@@ -25,6 +25,7 @@ from urllib.parse import parse_qs, quote, unquote, urlsplit
 import catalogue
 
 COOKIE = "uid=1; pass=cookie-000000"
+SITE_PASSWORD = "site-password-000000"
 PASSKEY = "passkey-000000"
 TELEGRAM_TOKEN = "123456:telegram-token-synthetic"
 EMBY_KEY = "emby-test-api-key-0000"
@@ -270,7 +271,10 @@ class World:
                 self.tasks[args["hash"]]["priority"][int(index)] = int(args["priority"])
             return handler.text("")
         if method == "torrents/trackers":
-            return handler.json([{"url": "https://pt-one.test/announce/4", "status": 2, "tier": 0, "msg": "",
+            # 私有种子：前三条固定来源都是“已禁用”（状态 0）
+            public = [{"url": f"** [{kind}] **", "status": 0, "tier": -1, "msg": "This torrent is private", "num_peers": 0, "num_seeds": 0,
+                       "num_leeches": 0, "num_downloaded": 0} for kind in ("DHT", "PeX", "LSD")]
+            return handler.json([*public, {"url": "https://pt-one.test/announce/4", "status": 2, "tier": 0, "msg": "",
                                   "num_peers": 1, "num_seeds": 1, "num_leeches": 0, "num_downloaded": 1}])
         if method in ("torrents/setLocation", "torrents/recheck", "torrents/setForceStart", "torrents/addTrackers",
                       "torrents/setUploadLimit", "torrents/setDownloadLimit", "torrents/setShareLimits",
@@ -440,12 +444,14 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
-    def send(self, status, body, kind="text/plain; charset=utf-8", headers=None):
+    def send(self, status, body, kind="text/plain; charset=utf-8", headers=None, cookies=()):
         self.send_response(status)
         self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(body)))
         for name, value in (headers or {}).items():
             self.send_header(name, value)
+        for cookie in cookies:
+            self.send_header("Set-Cookie", f"{cookie}; path=/")
         self.end_headers()
         if self.command != "HEAD":
             self.wfile.write(body)
@@ -594,9 +600,12 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, post["content"], "application/x-bittorrent",
                              {"Content-Disposition": f"attachment; filename*=UTF-8''{name}"})
         pairs = {pair.strip() for pair in self.headers.get("Cookie", "").split(";")}
+        if path == "/takelogin.php" and form.get("username") == "tester" and form.get("password") == SITE_PASSWORD:
+            return self.send(302, b"", "text/html", {"Location": "/index.php"}, cookies=COOKIE.split("; "))
         if not set(COOKIE.split("; ")) <= pairs:
             return self.html('<html><title>登录</title><form action="takelogin.php" method="post">'
-                             '<input type="text" name="username"><input type="password" name="password"></form></html>')
+                             '<input type="text" name="username"><input type="password" name="password">'
+                             '<input type="submit" value="登录"></form></html>')
         if path == "/torrents.php":
             return self.html(world.list_page(host, args))
         if path == "/details.php":

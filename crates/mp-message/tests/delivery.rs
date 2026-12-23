@@ -593,20 +593,22 @@ async fn queue_wakes_up_when_the_window_opens() {
     assert!(queue.stop(Duration::from_secs(1)).await);
 }
 
-/// 渠道要等到放行才答复。
-#[derive(Default)]
-struct Slow(tokio::sync::Notify);
-
-impl Sender for Slow {
-    fn send(&self, _message: Message) -> BoxFuture<'_, ()> {
-        Box::pin(self.0.notified())
-    }
+/// 发完有持久记录的通知时，渠道已经收到了。
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn settled_messages_have_reached_the_channel() {
+    let h = Harness::new("settled", switch("admin")).await;
+    h.platform.delay("telegram", Duration::from_secs(1));
+    h.messages
+        .post_message_settled(message(None), RenderContext::default())
+        .await;
+    let sent = h.platform.take_targets();
+    assert!(sent.contains(&("telegram", "chat-admin".to_owned())));
+    h.messages.stop().await;
 }
 
-/// 有持久记录的通知（订阅新增、订阅完成）要等渠道处理完才算发出：调用方随后把记录标为完成，提前返回的话进程这时被杀，
-/// 通知就丢了。时段外的、没有任务在发的不等。
-#[tokio::test(start_paused = true)]
-async fn tracked_messages_wait_for_the_channel() {
+/// 有持久记录的通知（订阅新增、订阅完成）只在时段外排队：别的由调用方当场发，不排在卡住的消息后面。
+#[test]
+fn admitted_messages_are_left_to_the_caller() {
     let clock = Arc::new(ManualClock::new("2026-03-05T13:00:00Z".parse().unwrap()));
     let schedule = Schedule::parse(&json!([{"start": "22:30", "end": "07:15"}]));
     let queue = MessageQueue::new(Arc::clone(&clock) as _, TimeZone::UTC, schedule);
@@ -614,16 +616,10 @@ async fn tracked_messages_wait_for_the_channel() {
         message: Message::default(),
         immediately,
     };
-    assert!(queue.submit_tracked(delivery(true)).is_none(), "还没有启动");
-    let sender = Arc::new(Slow::default());
-    queue.start(Arc::clone(&sender) as _);
-    sender.0.notify_one();
-    queue.settle().await;
-
-    assert!(queue.submit_tracked(delivery(false)).is_none(), "时段外");
-    let mut receipt = queue.submit_tracked(delivery(true)).unwrap();
-    let early = tokio::time::timeout(Duration::from_secs(600), &mut receipt).await;
-    assert!(early.is_err(), "渠道还没有答复");
-    sender.0.notify_one();
-    receipt.await.unwrap();
+    assert!(queue.admit(delivery(true)).is_some());
+    assert_eq!(queue.held(), 0);
+    assert!(queue.admit(delivery(false)).is_none(), "时段外");
+    assert_eq!(queue.held(), 1);
+    clock.set("2026-03-05T22:30:00Z".parse().unwrap());
+    assert!(queue.admit(delivery(false)).is_some());
 }

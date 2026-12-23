@@ -11,8 +11,10 @@ import sys
 
 sys.dont_write_bytecode = True
 
+import browser  # noqa: E402
 import crash  # noqa: E402
 import flow  # noqa: E402
+import lifecycle  # noqa: E402
 import plugins  # noqa: E402
 import subscription  # noqa: E402
 from stack import Report, Stack, main_guard  # noqa: E402
@@ -24,7 +26,7 @@ def short(stack, report):
     flow.secrets(stack, report)
 
 
-SCENARIOS = {"short": short, "subscription": subscription.run, "plugins": plugins.run, "crash": crash.run}
+SCENARIOS = {"short": short, "subscription": subscription.run, "plugins": plugins.run, "crash": crash.run, "lifecycle": lifecycle.run, "browser": browser.run}
 
 
 def main():
@@ -38,10 +40,13 @@ def main():
     def work():
         stack.prepare()
         report.note(f"从启动到就绪 {stack.create()} 秒")
-        flow.initialize(stack, report)
+        (browser if "browser" in names[1:] else flow).initialize(stack, report)
         flow.configure(stack, report)
         for name in names[1:] or ["short"]:
-            SCENARIOS[name](stack, report)
+            if name == "plugins" and "browser" in names:
+                plugins.run(stack, report, browser)
+            else:
+                SCENARIOS[name](stack, report)
 
     return main_guard(stack, report, work)
 

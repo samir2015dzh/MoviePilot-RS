@@ -75,7 +75,7 @@ FROM fetch AS icons
 ARG PLUGINS_REF=234c794bb95e9f07ec3094792b936eb786bf9af2
 RUN set -eu; \
     base="https://raw.githubusercontent.com/jxxghp/MoviePilot-Plugins/${PLUGINS_REF}/icons"; \
-    for file in Chrome_A Element_A Youtube-dl_B signin statistic teamwork words; do \
+    for file in Chrome_A Element_A Youtube-dl_B database download seed signin statistic teamwork upload words; do \
         python3 /fetch.py "${base}/${file}.png" "/icons/${file}.png"; \
     done
 

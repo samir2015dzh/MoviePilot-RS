@@ -2,6 +2,9 @@
 //! 鉴权依赖、查询参数与集合语义（[`RouteSpec`]），由同一个中间件按 `FastAPI` 的顺序执行：
 //! 先鉴权（401/403），再校验查询参数（422），最后进入处理函数。
 //!
+//! 写操作的处理函数在独立任务里执行：客户端提前断开（关掉页面、切到别的页）时也会做完，与 Python 相同；否则请求停在
+//! 哪一步，哪一步之后的就都没有了，例如种子已经交给下载器、下载记录却没有保存。
+//!
 //! 登记表同时用于：
 //! - 契约测试逐条比对 `contracts/openapi/routes.json`（方法、路径、查询参数、鉴权依赖）；
 //! - 未匹配路径的 Starlette 行为：`redirect_slashes`（补/删末尾斜杠后能匹配则 307）、404 与
@@ -16,6 +19,7 @@ use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
 use axum::routing::MethodRouter;
 use mp_auth::store::UserRecord;
+use tracing::Instrument as _;
 
 use crate::AppState;
 use crate::extract::{
@@ -137,7 +141,22 @@ impl RouteSpec {
             format!("{prefix}{}", self.path)
         }
     }
+
+    /// 是否写操作：`GET` 以外的方法，与少数用 `GET` 改数据的旧接口。
+    fn writes(&self) -> bool {
+        self.method != Method::GET || WRITING_READS.contains(&self.path)
+    }
 }
+
+/// 用 `GET` 改数据的接口。只触发后台任务的不在内，它们一步就完成。
+const WRITING_READS: &[&str] = &[
+    "/download/start/{hashString}",
+    "/download/stop/{hashString}",
+    "/history/empty/transfer",
+    "/plugin/reset/{plugin_id}",
+    "/site/reset",
+    "/subscribe/reset/{subid}",
+];
 
 /// 一条登记的路由。
 pub struct Route {
@@ -373,7 +392,14 @@ pub async fn guard_layer(
         }
     };
     parts.extensions.insert(Ctx { query, path, user });
-    next.run(Request::from_parts(parts, body)).await
+    let handled = next.run(Request::from_parts(parts, body));
+    if !spec.writes() {
+        return handled.await;
+    }
+    match tokio::spawn(handled.instrument(tracing::Span::current())).await {
+        Ok(response) => response,
+        Err(error) => ApiError::internal(&error).into_response(),
+    }
 }
 
 /// 模板里各参数对应的路径段，百分号编码按 UTF-8 解开，无效字节换成替换字符（uvicorn 的处理）。

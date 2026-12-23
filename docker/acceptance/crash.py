@@ -139,15 +139,20 @@ def delivering(stack, report, how, accepted):
     report.section(f"消息投递中 docker {how}（渠道{'已经收下，答复没送到' if accepted else '还没有收到'}）")
     name, english = f"{WORDS[how][0]}消息{'后' if accepted else '前'}录", f"{WORDS[how][1]} Notice {'After' if accepted else 'Before'}"
     show(stack, 7300 + 2 * ENDS.index(how) + accepted, english, name)
+    # 前面场景的通知先发完，停住的才是这一条
+    stack.wait("前面的消息投递完", lambda: stack.value("SELECT count(*) FROM outboxmessage WHERE status <> 'completed'") == "0", 200, 1)
     for path in SEND:
         stack.stand("gate", path=path, after=accepted)
-    stack.post("/subscribe/", {"name": name, "year": "2024", "type": "电视剧", "season": 1, "media_source": "themoviedb",
-                               "media_id": str(7300 + 2 * ENDS.index(how) + accepted), "best_version": 0})
+    # 订阅的通知当场发送，渠道不答复时请求也不返回
+    thread, _ = background(lambda: stack.http("POST", "/subscribe/", {
+        "name": name, "year": "2024", "type": "电视剧", "season": 1, "media_source": "themoviedb",
+        "media_id": str(7300 + 2 * ENDS.index(how) + accepted), "best_version": 0}))
     stack.wait("开始投递", lambda: any(stack.stand("wait-gate", path=path, seconds=0.2)["arrived"] for path in SEND), 90, 0.2)
     waiting = stack.sql("SELECT topic, status FROM outboxmessage WHERE status <> 'completed'")
     end(stack, report, how)
     for path in SEND:
         stack.stand("open", path=path, drop=not accepted)
+    thread.join(30)
     report.note(f"停下时未完成的后台消息：{waiting}")
 
     def sent():
