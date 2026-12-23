@@ -1,7 +1,7 @@
 //! 业务操作与工具目录。
 //!
 //! 数据由 `scripts/export_mcp_contract.py` 从 Python 版的策略登记表、工具类与服务动作合同导出，编译进程序
-//! （`contracts/mcp/{catalog,api_schema}.json`）。Rust 版没有对应接口的操作按下面的名单去掉或隐藏：既不出现在工具的输入
+//! （`contracts/mcp/{catalog,api_schema}.json`）。Rust 版没有对应接口的操作按下面的名单去掉：既不出现在工具的输入
 //! 合同里，也不能调用（按未知操作处理）。
 
 use std::collections::HashMap;
@@ -28,20 +28,6 @@ pub const REMOVED: [&str; 17] = [
     "plugin.default_target.set",
     "plugin.default_target.clear",
     "plugin.instance.purge",
-];
-
-/// 等内置插件接口移植后再开放的操作：接口由 #98 提供，插件的智能体能力由 #103 接入，届时从名单里删去。
-pub const HIDDEN_UNTIL_PLUGINS: [&str; 10] = [
-    "plugin.capabilities",
-    "plugin.config.get",
-    "plugin.config.update",
-    "plugin.reload",
-    "plugin.data",
-    "plugin.reset",
-    "plugin.loglevel.get",
-    "plugin.loglevel.set",
-    "plugin.loglevel.clear",
-    "plugin.instance.set_enabled",
 ];
 
 /// 业务操作的级别，对应三个网关工具。
@@ -136,7 +122,7 @@ struct Catalog {
 /// 操作是否对外开放。
 #[must_use]
 pub fn is_available(operation_id: &str) -> bool {
-    !REMOVED.contains(&operation_id) && !HIDDEN_UNTIL_PLUGINS.contains(&operation_id)
+    !REMOVED.contains(&operation_id)
 }
 
 fn text(value: &Value, key: &str) -> String {

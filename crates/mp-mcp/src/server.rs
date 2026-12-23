@@ -474,8 +474,8 @@ impl Server {
         let secret = tool == DATABASE || gateway::is_secret(arguments);
         tracing::debug!(
             "MCP工具策略: tool={tool}, input={}",
-            // SQL 语句里可能写着凭据，脱敏规则认不出来。
-            if tool == DATABASE {
+            // SQL 语句与插件配置里可能写着凭据，脱敏规则认不出来。
+            if secret {
                 "{\"protected_input\": \"***\"}".to_owned()
             } else {
                 input_summary(arguments)

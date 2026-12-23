@@ -89,13 +89,19 @@ pub fn confirmation_reason(tier: Tier, arguments: &Map<String, Value>) -> Option
     })
 }
 
-/// 结果是否含有明文密钥，不能写进日志。
+/// 参数或结果是否含有明文密钥，不能写进日志。
+///
+/// 插件的配置与数据由插件自己定义，站点账号密码可能整行写在一个文本框里，按字段名脱敏认不出来；Python 会把脱敏后的
+/// 摘要写进日志，这里整个不写。
 #[must_use]
 pub fn is_secret(arguments: &Map<String, Value>) -> bool {
-    arguments
-        .get("operation_id")
-        .and_then(Value::as_str)
-        .is_some_and(|id| reveals_settings(id, arguments))
+    let id = arguments.get("operation_id").and_then(Value::as_str);
+    id.is_some_and(|id| {
+        matches!(
+            id,
+            "plugin.config.get" | "plugin.config.update" | "plugin.data"
+        ) || reveals_settings(id, arguments)
+    })
 }
 
 fn invalid(operation_id: &str, error: &arguments::ArgumentError) -> String {

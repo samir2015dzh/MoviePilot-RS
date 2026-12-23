@@ -86,10 +86,7 @@ fn every_generated_file_is_compiled_in() {
 fn documents_cover_exactly_the_open_operations() {
     let mut documented = BTreeSet::new();
     for (name, text) in texts() {
-        for closed in catalog::REMOVED
-            .iter()
-            .chain(&catalog::HIDDEN_UNTIL_PLUGINS)
-        {
+        for closed in catalog::REMOVED {
             let mentioned = text.match_indices(closed).any(|(at, _)| {
                 let rest = &text[at + closed.len()..];
                 !rest.starts_with(|next: char| next.is_ascii_alphanumeric() || "._".contains(next))

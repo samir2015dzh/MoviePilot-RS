@@ -394,12 +394,7 @@ fn forbidden_calls() -> Vec<(&'static str, &'static str, Value)> {
             dangerous,
             json!({"operation_id": "database.backups.delete", "path_params": {"name": "a"}}),
         ),
-        // 暂未开放与不移植的操作。
-        (
-            "admin_key",
-            read,
-            json!({"operation_id": "plugin.config.get", "path_params": {"plugin_id": "x"}}),
-        ),
+        // 不移植的操作。
         (
             "integration",
             dangerous,

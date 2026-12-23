@@ -78,6 +78,12 @@ Server 使用独立 SQL 表长期保存关系，不属于识别缓存清理范�
 
 **最短调用路径：**配置连接与密钥 → `initialize` → `notifications/initialized` → `tools/list` → `tools/call`。已有 MCP 客户端通常会自动完成初始化和工具发现，只需配置下表中的连接信息。
 
+### 插件静态资源
+
+`GET /api/v1/plugin/file/{plugin_id}/{filepath}` 继续校验资源访问权限，返回私有浏览器缓存和 `ETag`；条件请求命中时返回无响应体的 `304`。`v` 参数与当前插件版本
+一致时允许长期缓存，其他资源每次重新校验，更新后不复用旧文件内容。插件资源仍不进入
+前端 Service Worker 的通用脚本缓存。
+
 ### 媒体服务器图片缩略
 
 `GET /api/v1/system/img/{proxy}` 可选 `maxWidth`（1 至 2048 像素）与 `quality`（0 至 100）。
@@ -86,7 +92,7 @@ Server 使用独立 SQL 表长期保存关系，不属于识别缓存清理范�
 子路径及原有更小的尺寸保持有效。原图和各个缩略版本使用不同的磁盘缓存键。
 未传参数或其它图片协议仍按原图获取，不承诺任意外站都支持上游缩略。
 
-图片使用浏览器 HTTP 缓存；Service Worker 不对这些资源强制 `no-store`，
+图片与插件静态文件使用浏览器 HTTP 缓存；Service Worker 不对这些资源强制 `no-store`，
 也不把它们写入按 URL 共享的 Cache Storage。图片代理响应使用私有缓存，按资源 Cookie
 和 Authorization 区分缓存变体；切换身份后重新校验访问。其它业务 API
 继续按 `no-store` 读取。
@@ -102,6 +108,22 @@ Server 使用独立 SQL 表长期保存关系，不属于识别缓存清理范�
 `data` 中按季号和集号映射的已入库单集媒体服务器 ID。季号 `0` 表示特别篇；缺集不会返回。
 可选 `server` 参数精确绑定条目所属服务器，避免不同服务器复用条目 ID 时选错内容。
 宿主只告知 Emby 中已有哪些剧集，不提供跳转到 Emby 播放的地址。
+
+### 插件生命周期忙碌与超时
+
+`plugin.runtime.status`（`GET /api/v1/plugin/runtime`）的可选 `active_operation` 返回当前
+`operation`、`plugin_id`、`hook`、`elapsed_seconds` 与 `hook_elapsed_seconds`；空值表示没有
+持有者。有在途变更或钩子时 `ready=false`，准备态数量仍由 `pending_count` 独立表达。
+同一时刻只做一个插件变更，忙时在副作用前明确拒绝。初始化最多两分钟，超时按加载失败处理。
+遇到执行结果未知时先只读检查此摘要及插件实际状态，不能仅凭超时重复提交变更。
+
+### 插件配置替换防护
+
+`plugin.config.update` 和 `PUT /api/v1/plugin/{plugin_id}` 替换整份配置，不是增量修改。
+提交前应读取当前配置模型，保留不打算删除的字段；遗漏字段仍会被删除。
+已有非空配置时，REST 入口拒绝用空对象覆盖；原本没有配置项的插件仍可保存空表单。
+MCP 网关要求更新对象非空，且拒绝把 `***` 等宿主脱敏占位或被局部遮蔽的凭据写回。
+若当前上下文只剩脱敏值，请通过插件配置界面修改，不要把占位当作原值。
 
 ### 订阅下载的提交来源
 
@@ -445,7 +467,7 @@ curl -sS "$MP_MCP_URL/tools/moviepilot_api_read/schema" \
 
 | 任务 | 主要入口 | 选择依据 |
 | --- | --- | --- |
-| 媒体搜索、识别、订阅、站点资源搜索、下载、整理、历史、站点、配置、调度、诊断 | `moviepilot_api_read` / `moviepilot_api_write` / `moviepilot_api_dangerous` | MoviePilot 自身业务流程的首选入口，按操作所属级别选择工具 |
+| 媒体搜索、识别、订阅、站点资源搜索、下载、整理、历史、站点、插件、配置、调度、诊断 | `moviepilot_api_read` / `moviepilot_api_write` / `moviepilot_api_dangerous` | MoviePilot 自身业务流程的首选入口，按操作所属级别选择工具 |
 | 下载器任务、文件选择、队列、标签、限速、Tracker、校验 | `downloader_operation` | 直接操作已配置下载器的原生能力 |
 | 媒体库浏览、播放会话、近期入库、扫描和元数据刷新 | `mediaserver_operation` | 直接操作已配置媒体服务器的原生能力 |
 | 数据库表、实时字段、SQL 统计与明确授权的数据修复 | `database_operation` | 默认隐藏，需管理员开启 `MCP_DATABASE_TOOL_ENABLE`；业务 API 无法满足时使用 |
@@ -624,7 +646,8 @@ Emby 的目录、条目、搜索、季集和活动查询支持内层可选 `quer
 
 - `system.doctor`（`GET /api/v1/system/doctor`）返回运行环境、依赖与配置自检的 `environment`、`summary`
   和 `findings`，不包含密钥原文。
-- `system.log.read`（`GET /api/v1/system/logs/read`）按 `logfile`（相对日志目录，如 `moviepilot.log`）、`tail`（默认 200，最大 1000）、`level`（如 `ERROR,WARNING`）与 `keyword` 读取结构化日志记录。
+- `system.log.read`（`GET /api/v1/system/logs/read`）按 `logfile`（相对日志目录，如 `moviepilot.log`、
+  `plugins/<插件>.log`）、`tail`（默认 200，最大 1000）、`level`（如 `ERROR,WARNING`）与 `keyword` 读取结构化日志记录。
   日志可能包含路径与媒体信息，按敏感读取处理，不要外发原文。
 
 ### 4.6 中心知识工具
@@ -645,9 +668,12 @@ Emby 的目录、条目、搜索、季集和活动查询支持内层可选 `quer
 | 搜索并下载站点资源 | `search.torrents` 或 `search.title` → 从结果选择种子上下文 → `download.add` → 查询下载任务；下载和整理状态另行核验 |
 | 搜索已有订阅 | 读取订阅 → `subscription.search` → 按返回批次标识调用 `subscription.execution.get`；不要把触发搜索当成下载完成 |
 | 修改系统设置 | `config.system.list` 发现精确键 → `config.system.describe` 读取合同、当前值与 `revision` → `config.system.update` → 重新读取核验 |
+| 操作插件能力 | `plugin.installed` / `plugin.capabilities` → 明确插件实例 → 对应业务 operation → 查询结果 |
+
 补充规则：
 
 - 设置更新优先回传 `expected_revision`。发生冲突时重新读取并比较，不直接覆盖；`generic_write_allowed=false` 时使用返回的专用操作。
+- 插件存在分身时，显式选择目标实例。遇到停用目标或插件门禁拒绝时，按错误处理，不猜测另一个实例。
 - 参数省略、空字符串与 `null` 的含义由具体操作决定。例如更新订阅时，省略字段通常保留原值，允许清空的字段可使用空值；不要把整份读取结果不加筛选地回写。
 - 传统消息会话按渠道、配置接入源与原始用户 ID 隔离，停止、清除、状态和确认操作使用同一范围。
 - 订阅身份包含用户名、媒体类型、来源、媒体 ID、季号和剧集组。同编号的电影与电视剧可分别订阅；按来源定位时保留剧集组。同用户并发创建同一目标会复用真实订阅 ID。
