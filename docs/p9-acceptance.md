@@ -171,6 +171,7 @@ docker stop -t 180 moviepilot && docker rm moviepilot
 
 - 真实的站点、下载器、Emby 与通知渠道，真实的站点认证，CloakBrowser 的内核与它的下载。
 - 企业微信与微信 ClawBot 渠道、豆瓣、其他媒体服务器与下载器；它们只有进程内测试。
-- arm64 的镜像。HTTPS（`ENABLE_SSL`）下的页面。
+- arm64：镜像自检与主流程在 CI 的 arm64 机器上通过，其余场景没有在 arm64 上跑。
+- HTTPS（`ENABLE_SSL`）下的页面。
 - 几十万行的大库、几千个文件的整理、网络盘。
 - Python 版镜像在被接管过的库上重新启动；与 Python 版的内存对比（没有实测数字，不写）。

@@ -69,7 +69,9 @@ impl TransferFlow {
             .unwrap_or_else(std::sync::PoisonError::into_inner)
     }
 
-    /// `_enqueue_transfer_task`：送入通道并登记常驻任务与排队租约。
+    /// `_enqueue_transfer_task`：登记常驻任务与排队租约后送入通道。
+    ///
+    /// 登记在先、处理完才撤销：worker 可能立刻取走任务，恢复扫描随后核对时仍要认得它，否则会释放正在用的租约。
     fn enqueue(&self, task: FlowTask) -> FlowResult<()> {
         let key = resident_key(&task.task);
         let lease = lease_of(&task.task);
@@ -77,14 +79,14 @@ impl TransferFlow {
         let Some(sender) = sender else {
             return Err(FlowError::Runtime("整理队列尚未启动".into()));
         };
-        sender
-            .send(task)
-            .map_err(|_| FlowError::Runtime("整理队列已关闭".into()))?;
         Self::lock(&self.queue.resident).insert(key, lease.clone());
         if let (Some(task_id), Some(token)) = lease {
             self.leases.mark_queued(&task_id, &token);
         }
-        Ok(())
+        sender.send(task).map_err(|refused| {
+            self.finish_queue_item(&refused.0.task);
+            FlowError::Runtime("整理队列已关闭".into())
+        })
     }
 
     /// `_finish_queue_item`：只移除当前队列项的登记。
@@ -263,9 +265,6 @@ impl TransferFlow {
 
     /// 处理一个队列项（`__start_transfer` 的循环体）。
     async fn process(&self, mut task: FlowTask) {
-        if let (Some(task_id), Some(token)) = lease_of(&task.task) {
-            self.leases.unmark_queued(&task_id, &token);
-        }
         if let Err(error) = self
             .leases
             .claim_for_execution(&mut task.task, None, |t| build_planning_input(t, None))
