@@ -127,7 +127,7 @@ test_validation() {
 
 test_nginx() {
     NGINX_PORT=4000 PORT=4001 NGINX_CLIENT_MAX_BODY_SIZE=1g ENABLE_SSL=false SSL_NGINX_PORT=8443
-    CONFIG_DIR=/config SSL_DOMAIN='*.example.org'
+    CONFIG_DIR=/config SSL_DOMAIN='*.example.org' IPV6_TABLE=/dev/null
     render_nginx_config "${HERE}/nginx.template.conf" "${WORK}/nginx.conf"
     local text
     text="$(< "${WORK}/nginx.conf")"
@@ -142,6 +142,11 @@ test_nginx() {
     text="$(< "${WORK}/nginx.conf")"
     contains "HTTPS 端口" "listen 8443 ssl;" "${text}"
     contains "HTTPS 域名" "server_name *.example.org;" "${text}"
+    contains "监听 IPv6" "listen [::]:8443 ssl;" "${text}"
+    IPV6_TABLE="${WORK}/no-ipv6"
+    render_nginx_config "${HERE}/nginx.template.conf" "${WORK}/nginx.conf"
+    lacks "没有 IPv6 时不监听" "[::]" "$(< "${WORK}/nginx.conf")"
+    contains "没有 IPv6 时照常监听 IPv4" "listen 8443 ssl;" "$(< "${WORK}/nginx.conf")"
     contains "证书位置" 'ssl_certificate "/config/certs/latest/fullchain.pem";' "${text}"
 }
 

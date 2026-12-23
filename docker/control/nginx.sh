@@ -35,5 +35,9 @@ render_nginx_config() {
     text="${text//'${PORT}'/"${PORT}"}"
     text="${text//'${NGINX_CLIENT_MAX_BODY_SIZE}'/"${NGINX_CLIENT_MAX_BODY_SIZE}"}"
     text="${text//'${HTTPS_SERVER_CONF}'/"${https}"}"
+    # 内核关闭了 IPv6 时，监听 [::] 会让 nginx 起不来（Python 版镜像有这个问题）。
+    if [ ! -e "${IPV6_TABLE:-/proc/net/if_inet6}" ]; then
+        text="$(grep -vE '^[[:space:]]*listen \[::\]:' <<< "${text}")"
+    fi
     printf '%s\n' "${text}" > "$2"
 }

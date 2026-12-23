@@ -71,7 +71,12 @@ wait_healthy() {
     return 1
 }
 
-backend_pid() { in_app sh -c 'for d in /proc/[0-9]*; do [ "$(readlink $d/exe)" = /app/moviepilot ] && tr "\0" " " < $d/cmdline | grep -qx "/app/moviepilot " && echo "${d#/proc/}"; done'; }
+# 主程序的进程号：命令行只有程序本身，没有子命令。
+backend_pid() {
+    in_app sh -c 'for d in /proc/[0-9]*; do
+        [ "$(tr "\0" "|" < "$d/cmdline")" = "/app/moviepilot|" ] && echo "${d#/proc/}"
+    done 2> /dev/null'
+}
 
 login() {
     request -X POST http://127.0.0.1:3000/api/v1/login/access-token \
@@ -109,7 +114,7 @@ docker run --rm --network none --entrypoint bash "${IMAGE}" -c '
     test -e /usr/share/zoneinfo/Asia/Shanghai
     test -z "$(find / -xdev -name "*.git" -prune -print 2>/dev/null)"' ||
     fail "镜像内容"
-if [ "$(docker run --rm --network none "${IMAGE}" precheck --help | head -c 20 | wc -c)" -gt 0 ]; then
+if docker run --rm --network none "${IMAGE}" precheck --help > /dev/null; then
     pass "docker run … precheck 可用"
 else
     fail "docker run … precheck"
@@ -170,12 +175,39 @@ wait_healthy "重启后恢复"
 expect "容器没有重建" "${STARTED}" "$(docker inspect -f '{{.State.StartedAt}}' "${NAME}")"
 
 echo "== 主程序被杀"
-in_app kill -KILL "${RESTARTED}"
+in_app sh -c "kill -KILL ${RESTARTED}" || fail "没有杀掉主程序"
 sleep 1
 wait_healthy "自动拉起"
+[ "$(backend_pid)" != "${RESTARTED}" ] && pass "主程序已换新进程" || fail "主程序没有被杀掉"
 
 echo "== 停止与再次启动"
+# 停止时有一个只传了一半的登录请求，4 秒后才传完，应当做完并得到令牌。直接连主程序：经 nginx 的请求要收完才会转过去。
+docker exec -d "${NAME}" /opt/venv/bin/python3 -c '
+import socket, sys, time
+from urllib.parse import urlencode
+
+body = urlencode({"username": sys.argv[1], "password": sys.argv[2]}).encode()
+head = (
+    "POST /api/v1/login/access-token HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n"
+    f"Content-Type: application/x-www-form-urlencoded\r\nContent-Length: {len(body)}\r\n\r\n"
+).encode()
+with socket.create_connection(("127.0.0.1", 3001), timeout=60) as connection:
+    connection.sendall(head + body[:5])
+    open("/config/started", "w").close()
+    time.sleep(4)
+    connection.sendall(body[5:])
+    answer = b""
+    while chunk := connection.recv(65536):
+        answer += chunk
+open("/config/inflight", "wb").write(answer)
+' "${USERNAME}" "${PASSWORD}"
+for _ in $(seq 100); do
+    [ -e "${WORK}/config/started" ] && break
+    sleep 0.1
+done
 stop_app "docker stop"
+[ "${STOP_SECONDS}" -ge 3 ] && pass "等了在途请求" || fail "没有等在途请求"
+includes "在途请求做完" "access_token" "$(cat "${WORK}/config/inflight" 2>&1)"
 docker start "${NAME}" > /dev/null
 wait_healthy "再次启动"
 [ -n "$(token)" ] && pass "重启后原来的账号仍可登录" || fail "重启后原来的账号不能登录"
@@ -185,7 +217,9 @@ for secret in "${PASSWORD}" "${API_KEY}" selftest-db; do
 done
 sleep 20
 echo "空闲内存（启动约 20 秒后，仅供参考）：$(docker stats --no-stream --format '{{.MemUsage}}' "${NAME}")"
-in_app sh -c 'for d in /proc/[0-9]*; do awk -v n="$(tr "\0" " " < $d/cmdline 2>/dev/null | cut -c1-60)" "/^VmRSS/{print \"  \" \$2 \" kB  \" n}" $d/status 2>/dev/null; done' | sort -rn
+in_app sh -c 'for d in /proc/[0-9]*; do
+    awk -v n="$(tr "\0" " " < "$d/cmdline" | cut -c1-60)" "/^VmRSS/{print \"  \" \$2 \" kB  \" n}" "$d/status"
+done 2> /dev/null' | sort -rn
 stop_app "再次停止"
 
 echo "== 错误提示"

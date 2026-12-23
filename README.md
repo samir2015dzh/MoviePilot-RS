@@ -117,12 +117,15 @@ python3 scripts/check_contracts.py
 
 | 部署方式 | 要求 |
 |---|---|
+| 镜像 `moviepilot-rs`（[`docs/image.md`](docs/image.md)） | 无需设置：入口脚本在同一个容器里重新启动主程序，不依赖重启策略 |
 | Docker，主程序是容器的主进程 | 重启策略为 `unless-stopped`、`always` 或 `on-failure`，并设置环境变量 `MOVIEPILOT_RESTART_MANAGED=true` |
 | supervisord（如现有 Python 镜像的布局） | 程序的 `autorestart` 为 `true` 或 `unexpected`（75 不在 `exitcodes` 里）；自动识别，不用设置变量 |
 | systemd | `Restart=on-failure` 或 `always`，并设置 `MOVIEPILOT_RESTART_MANAGED=true` |
 
 没有重启策略时不要设置该变量，否则点重启之后服务不会回来。停机最长可能接近两分钟，外层的停止时限（如 `stop_grace_period`、`stopwaitsecs`）
 应留足。
+
+SIGTERM 与 SIGINT 走同一套停机流程，正常停止时退出码为 0。停机期间再次收到信号只记日志，不会缩短等待。
 
 ## 数据库接管
 
