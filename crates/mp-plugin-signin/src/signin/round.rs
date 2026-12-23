@@ -75,9 +75,7 @@ pub(super) type Results = IndexMap<String, SiteResult>;
 /// 站点资源里的非公开站点；失败时不知道有哪些站点，这一轮不执行。
 pub(super) async fn sites(access: &SiteAccess) -> PluginResult<Vec<Site>> {
     let unavailable = |cause: String| PluginError(format!("站点资源不可用：{cause}"));
-    let sites = access
-        .sites()
-        .map_err(|cause| unavailable(cause.to_string()))?;
+    let sites = access.sites().map_err(|cause| unavailable(cause.clone()))?;
     let sites = sites.indexers().await;
     let sites = sites.map_err(|cause| unavailable(cause.to_string()))?;
     let sites = sites

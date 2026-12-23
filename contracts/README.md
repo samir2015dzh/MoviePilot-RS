@@ -219,6 +219,7 @@ Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目
 | `download_tag/scenarios.json` | 下载任务分类与标签（工单 #99）：真实的 `DownloadSiteTag` 插件（jxxghp/MoviePilot-Plugins 234c794，3.3.1 版）接到有状态的模拟 qBittorrent，32 个场景逐步记录发出的 162 个请求、识别调用和最后的任务、标签、分类、配置与数据 | `export_download_tag_contract.py` | 5e9c74d |
 | `download_tag/config.json` | 同一插件的登记信息、13 组配置的解析结果与定时服务、17 段 Tracker 映射、识别缓存键与配置表单 | `export_download_tag_contract.py` | 5e9c74d |
 | `plugin_identifiers/scenarios.json` | 识别词同步两件插件（工单 #101）：Python 真实的插件运行时加载原 `RemoteIdentifiers` 2.4.1 与 `USyncIdentifiers` 1.0.0，31 个场景、100 步（定时更新、立即运行、下载失败、订阅事件、改配置，以及 15 个原插件会出错的场景），逐步记录全局识别词、插件数据、配置与收到的请求；另有登记信息与表单 | `export_plugin_identifiers_contract.py` | 5e9c74d |
+| `signin/scenarios.json` | 站点自动签到与站点自动更新（工单 #105）：Python 真实的插件运行时加载官方 `AutoSignIn` 3.0.20 与 `SiteRefresh` 1.2（jxxghp/MoviePilot-Plugins 234c794），91 个场景、140 步（通用签到、六个专用签到、登录组、API 检测、浏览器仿真、历史接续、重试、时段、命令、接口、删除站点、自动登录），另有页面判断、失败归类与周期写法的样例；`old` 是所有者现用的 `AutoSignIn` 2.6.1（thsrite/MoviePilot-Plugins becff73）：它留下的配置、当天历史与按日明细，以及它读回 3.0.20 写下的配置与数据 |
 | `site_statistic/scenarios.json` | 站点数据统计（工单 #104）：Python 真实的插件运行时加载原 `SiteStatistic` 1.9.7（jxxghp/MoviePilot-Plugins 234c794），读一次性 PostgreSQL 里的 `siteuserdata`，30 个场景、149 步（零值、缺项、停用与删除的站点、跨零点、只有一天、往前找读数、疑似舍入的 PB 读数、单位边界、重复事件、旧配置、单站刷新接口，以及 6 个原插件结果不对的场景），逐步记录数据页、仪表盘、通知、接口应答、插件数据与配置；另有登记信息与表单 | `export_site_statistic_contract.py` | 5e9c74d |
 | `subscribe_group/scenarios.json` | 订阅规则自动填充（工单 #100）：真实的 `SubscribeGroup` 插件（thsrite/MoviePilot-Plugins becff73，3.0.0 版）在一次性 PostgreSQL 上的 49 个场景、54 步，逐步记录事件之后的订阅字段、操作历史、已处理标记与识别调用；下载事件的识别信息由真实 `MetaInfo` 得出 | `export_subscribe_group_contract.py` | 5e9c74d |
 | `subscribe_group/config.json` | 同一插件的登记信息、13 组配置的解析结果与清理开关、55 段识别文字到规则的换算、4 种历史的数据页与配置表单 | 同上 | 5e9c74d |
@@ -435,6 +436,10 @@ c67684a 与 00a69a6 之间只加了结构基线脚本、一个清理迁移和 `M
   远程文件由本机的替身代理应答，地址都是合成的；“3 秒后运行一次”在配置保存后立即执行，重试的等待只记秒数（`waits`）。每个场景写明开始时的识别词、配置、数据、订阅与
   远程文件，每一步记录全局识别词、插件数据、已保存的配置与收到的请求。名字里带“修正”的场景里，原插件会误删、误改手写内容或写入不是识别词的东西，Rust 的结果不同，
   逐条写在 `crates/mp-plugin-identifiers/tests/identifiers/contract.rs` 的 `corrected`、`corrected_data` 与 `requests` 里（后者另有一处：令牌不发给 GitHub 以外的地址），其余必须一致。
+- **站点自动签到与自动更新**（`signin/`）：需要一次性 PostgreSQL 与两个插件仓的本地副本，不访问外网。HTTP、浏览器、验证码识别与登录都是替身，页面是自己合成的；时刻与随机数由场景给出
+  （`now`、`random`）。`web` 的键是方法与地址，值依次给出，最后一个一直沿用；请求记下方法、地址、Cookie、UA、来源页、超时与表单，验证码图片与识别合记为 `CAPTCHA`。依次用三个进程：真实的 2.6.1
+  跑出所有者的库，3.0.20 接着它跑，2.6.1 再读 3.0.20 写下的。数据页的样式文字不记。名字里带“修正”的场景里原插件的结果不对，Rust 的结果逐条写在
+  `crates/mp-plugin-signin/tests/signin/contract.rs` 的 `check` 里；其余必须一致，只有通知的字段与页脚按宿主的排版换算（`expected`），自动登录多出的复核请求在 `login.rs` 里核对。
 - **站点数据统计**（`site_statistic/`）：需要一次性 PostgreSQL 与插件仓的本地副本，不访问外网。插件源码由真实的插件运行时加载，不放进本仓；来源提交写在 `meta.plugin`。
   插件看到的当前时刻是场景里写明的钟面时间（`now` 与 `clock` 步骤），与导出的日期无关；`refreshable` 是单站刷新的结果，空值表示没有取到数据；“3 秒后运行一次”在配置保存后立即执行，
   只记全部刷新的次数（`refreshed`）。“各种情形”三个场景的读数由固定种子生成。接口步骤的 `user` 表示密钥放在哪里：地址里、请求头里、两处都放、写错或不放。
@@ -1014,6 +1019,15 @@ MCP（工单 #95，同上，需要一次性 PostgreSQL；不连接任何外部�
 /path/to/MoviePilot/.venv/bin/python scripts/export_plugin_identifiers_contract.py \
   --python-repo /path/to/MoviePilot --output-dir contracts/plugin_identifiers \
   --remote-repo /path/to/jxxghp/MoviePilot-Plugins --usync-repo /path/to/wikrin/MoviePilot-Plugins \
+  --pg-url postgresql://postgres@HOST:5432/postgres
+```
+
+站点自动签到与自动更新（工单 #105，同上，另需两个插件仓的本地副本，只读）：
+
+```bash
+/path/to/MoviePilot/.venv/bin/python scripts/export_signin_contract.py \
+  --python-repo /path/to/MoviePilot --plugin-repo /path/to/jxxghp/MoviePilot-Plugins \
+  --old-repo /path/to/thsrite/MoviePilot-Plugins --output-dir contracts/signin \
   --pg-url postgresql://postgres@HOST:5432/postgres
 ```
 

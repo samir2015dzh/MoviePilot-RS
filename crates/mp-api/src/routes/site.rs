@@ -1134,6 +1134,15 @@ async fn login_and_save(
     ))
 }
 
+/// 去掉文字里的账号；太短的值不替换，免得把普通文字换掉。
+fn without<'a>(text: &str, typed: impl Iterator<Item = &'a String>) -> String {
+    typed
+        .filter(|value| value.chars().count() >= 3)
+        .fold(text.to_owned(), |text, value| {
+            text.replace(value.as_str(), "[已隐藏]")
+        })
+}
+
 /// 用账号登录一个站点并保存 Cookie，成功后补全 RSS 链接。`same_host` 见 [`mp_site_access::LoginRequest::same_host`]。
 pub(crate) async fn save_login(
     state: &AppState,
@@ -1144,6 +1153,12 @@ pub(crate) async fn save_login(
     let service = state.auth()?;
     let login = state.site_login();
     let state = state.clone();
+    // 站点给出的失败原因里可能带着刚填写的账号，不能写进日志。
+    let typed = [
+        Some(credentials.username.clone()),
+        Some(credentials.password.clone()),
+        credentials.two_step_code.clone(),
+    ];
     tokio::spawn(async move {
         let outcome = mp_site_access::cookie::update_cookie(
             service.pool(),
@@ -1158,7 +1173,8 @@ pub(crate) async fn save_login(
                 tracing::info!("站点【{}】Cookie&UA更新成功", site.name);
             }
             Ok(update) => {
-                tracing::error!("站点【{}】Cookie&UA更新失败：{}", site.name, update.message);
+                let reason = without(&update.message, typed.iter().flatten());
+                tracing::error!("站点【{}】Cookie&UA更新失败：{reason}", site.name);
             }
             Err(_) => {}
         }
@@ -1581,6 +1597,19 @@ async fn reset_sites(State(state): State<AppState>) -> Result<Response, ApiError
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn typed_accounts_stay_out_of_reasons() {
+        let typed = ["member-a", "pw-secret", "ab"].map(str::to_owned);
+        let clean = |text: &str| without(text, typed.iter());
+        assert_eq!(
+            clean("用户 member-a 的密码 pw-secret 不对"),
+            "用户 [已隐藏] 的密码 [已隐藏] 不对"
+        );
+        // 两个字的用户名不替换，免得把普通文字换掉。
+        assert_eq!(clean("Cannot open tab"), "Cannot open tab");
+        assert_eq!(clean("网络连接失败"), "网络连接失败");
+    }
 
     #[test]
     fn rss_site_ids() {

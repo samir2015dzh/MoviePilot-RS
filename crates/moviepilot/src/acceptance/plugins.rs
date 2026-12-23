@@ -5,6 +5,7 @@
 
 mod downloadtag;
 mod identifiers;
+mod signin;
 mod sitestatistic;
 mod subscribegroup;
 

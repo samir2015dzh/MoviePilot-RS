@@ -396,7 +396,7 @@ impl Page<'_> {
                 }, "text": today.label},
             ]}),
         ];
-        cells.extend(days.iter().map(|day| dot(meta(on(records, *day)), *day)));
+        cells.extend(days.iter().map(|day| dot(&meta(on(records, *day)), *day)));
         json!({"component": "tr", "content": cells})
     }
 }
@@ -407,7 +407,7 @@ fn on(records: &[Record], day: Date) -> &str {
     record.map_or("", |record| &record.status)
 }
 
-fn dot(meta: Meta, day: Date) -> Value {
+fn dot(meta: &Meta, day: Date) -> Value {
     let level = match meta.level {
         Level::Error => "error",
         Level::Warning => "warning",

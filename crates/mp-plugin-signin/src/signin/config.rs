@@ -62,6 +62,7 @@ pub(super) async fn table_sites(pool: &PgPool) -> PluginResult<Vec<(Value, Strin
 
 /// 插件配置。
 #[derive(Debug, Clone)]
+#[expect(clippy::struct_excessive_bools, reason = "与表单上的开关一一对应")]
 pub(super) struct Config {
     /// 原样的配置；读取按下面的字段，写回时在它上面改。
     raw: Map<String, Value>,

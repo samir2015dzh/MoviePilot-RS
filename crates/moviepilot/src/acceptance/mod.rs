@@ -247,7 +247,9 @@ fn indexer(stand: &Stand) -> Value {
     indexer["domain"] = json!(format!("{}/", stand.url()));
     indexer["url"] = indexer["domain"].clone();
     indexer["cookie"] = json!(COOKIE);
-    indexer["schema"] = json!("HDArea");
+    if stand.has_api() {
+        indexer["schema"] = json!("HDArea");
+    }
     indexer["apikey"] = json!(SITE_KEY);
     indexer["is_active"] = json!(true);
     indexer

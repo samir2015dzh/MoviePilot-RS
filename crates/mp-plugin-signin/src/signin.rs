@@ -224,9 +224,7 @@ impl Inner {
         }
         let access = self.shared.host.access();
         let unavailable = |cause: String| PluginError(format!("站点资源不可用：{cause}"));
-        let sites = access
-            .sites()
-            .map_err(|cause| unavailable(cause.to_string()))?;
+        let sites = access.sites().map_err(|cause| unavailable(cause.clone()))?;
         let site = sites.indexer(&domain).await;
         let site = site.map_err(|cause| unavailable(cause.to_string()))?;
         if site.as_object().is_none_or(Map::is_empty) {
