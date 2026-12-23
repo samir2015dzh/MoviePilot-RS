@@ -24,9 +24,7 @@ const HEADERS: [&str; 10] = [
 
 /// 设置页的表单与默认值。
 pub fn form() -> Form {
-    let column = |md: i64, control: Value| {
-        json!({"component": "VCol", "props": {"cols": 12, "md": md}, "content": [control]})
-    };
+    let column = |md: i64, control: Value| json!({"component": "VCol", "props": {"cols": 12, "md": md}, "content": [control]});
     let switch = |model: &str, label: &str| {
         let props = json!({"model": model, "label": label});
         column(4, json!({"component": "VSwitch", "props": props}))
@@ -41,7 +39,11 @@ pub fn form() -> Form {
         ("汇总数据", "total"),
         ("所有数据", "all"),
     ];
-    let sent = [("不发送", ""), ("今日增量数据", "inc"), ("累计全量数据", "all")];
+    let sent = [
+        ("不发送", ""),
+        ("今日增量数据", "inc"),
+        ("累计全量数据", "all"),
+    ];
     Form {
         conf: vec![json!({"component": "VForm", "content": [
             {"component": "VRow", "content": [

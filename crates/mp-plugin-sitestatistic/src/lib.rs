@@ -192,8 +192,15 @@ async fn create(
 impl SiteStatistic {
     /// 全部站点刷新后发通知；内容与当天上一次相同的不再发。
     async fn send(&self) -> PluginResult<()> {
-        debug!("收到站点数据刷新事件，开始计算 {} 数据通知 ...", self.notify);
-        let now = self.shared.host.now().to_zoned_datetime(self.ctx.timezone());
+        debug!(
+            "收到站点数据刷新事件，开始计算 {} 数据通知 ...",
+            self.notify
+        );
+        let now = self
+            .shared
+            .host
+            .now()
+            .to_zoned_datetime(self.ctx.timezone());
         let today = now.strftime("%Y-%m-%d").to_string();
         let snapshot = snapshot::load(&self.shared.pool).await?;
         let increment = self.notify == "inc";

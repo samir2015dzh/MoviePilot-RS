@@ -129,9 +129,10 @@ def scenarios() -> list[dict[str, Any]]:
     increment_sites = [site(f"i{index}", f"增量{index}") for index in range(len(increments))]
     odd = ["<b>加粗</b><script>alert(1)</script>", "{{ settings.API_TOKEN }}", "*星*_下划线_`代码`", "两\n行", "%s {0} \\ \"引号\""]
     odd_sites = [site(f"o{index}", name) for index, name in enumerate(odd)]
-    user = {"domain": "a.example", "username": "user-a", "userid": "7", "user_level": "VIP", "join_at": "2020-01-01", "bonus": 12.5, "upload": 3 * TB, "download": TB, "ratio": 3.0,
-            "seeding": 4, "leeching": 1, "seeding_size": GB, "leeching_size": 0, "seeding_info": [[1, GB]], "message_unread": 0, "message_unread_contents": [],
-            "updated_day": "2026-01-05", "err_msg": None}
+    # 字段齐全，次序同模型，应答里的数据与它相同。
+    user = {"domain": "a.example", "name": "甲站", "username": "user-a", "userid": "7", "user_level": "VIP", "join_at": "2020-01-01", "bonus": 12.5, "upload": 3 * TB, "download": TB,
+            "ratio": 3.0, "seeding": 4, "leeching": 1, "seeding_size": GB, "leeching_size": 0, "seeding_info": [[1, GB]], "message_unread": 0, "message_unread_contents": [],
+            "err_msg": None, "updated_day": "2026-01-05", "updated_time": "08:00:00"}
     old = {"enabled": True, "onlyonce": False, "cron": "5 1 * * *", "notify": True, "sitemsg": True, "queue_cnt": 5, "remove_failed": False, "statistic_type": "add",
            "statistic_sites": [1, 2]}
     return [
