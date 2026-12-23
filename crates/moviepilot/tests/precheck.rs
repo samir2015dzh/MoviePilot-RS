@@ -443,7 +443,8 @@ async fn fill_with_problems(db: &TestDb, media: &str) {
         &mut conn,
         "Storages",
         &json!([
-        {"name": "网盘", "type": "alist", "config": {"password": secret(12)}}]),
+        {"name": "网盘", "type": "alist", "config": {"password": secret(12)}},
+            {"name": "没配置过", "type": "rclone", "config": {}}]),
     )
     .await;
     save(
@@ -647,7 +648,7 @@ async fn every_problem_is_listed_without_any_secret() {
     assert_contains(
         &action("rules"),
         &[
-            "自定义规则「甲」的包含",
+            "自定义规则「甲」的包含条件",
             "大小范围",
             "发布时间",
             "最少做种人数",
@@ -684,6 +685,7 @@ async fn every_problem_is_listed_without_any_secret() {
         &texts(&report, "removed", "info"),
         &[
             "类型 vocechat）在 Rust 版里不可用（没有启用）",
+            "类型 rclone）在 Rust 版里不可用（没有启用）",
             "bangumi",
             "redis",
         ],
@@ -786,11 +788,14 @@ fn sqlite_and_broken_settings_stop_early() {
     assert_eq!(items.len(), 9);
     assert!(items[1..].iter().all(|item| item["status"] == "unknown"));
 
-    site.set("DB_TYPE", "").set("PORT", &secret(70));
+    site.set("DB_TYPE", "").set("DB_CONNECT_ARGS", &secret(70));
     let output = site.run(&[]);
     assert_no_secret(&output);
     assert_eq!(output.code, 2);
-    assert_contains(&output.text, &["PORT 的值不符合要求"]);
+    assert_contains(
+        &output.text,
+        &["DB_CONNECT_ARGS 的值不是正确的 JSON（写在环境变量里）"],
+    );
     assert_eq!(site.snapshot(), files);
 }
 

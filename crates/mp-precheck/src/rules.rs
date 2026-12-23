@@ -11,7 +11,7 @@ use crate::dialect::Engine;
 use crate::reader::{Reader, describe, system_configs};
 use crate::redact::Redactor;
 use crate::report::{Finding, Item};
-use crate::words::{add, regex_findings, subscription, wrong_shape};
+use crate::words::{regex_findings, subscription, wrong_shape};
 
 pub const ITEM: (&str, &str) = ("rules", "过滤规则");
 
@@ -45,17 +45,22 @@ pub fn check_rule_pattern(pattern: &str) -> Vec<Finding> {
 
 fn custom_rules(item: &mut Item, redactor: &Redactor, rules: &Value) -> usize {
     let rules = rules.as_array().map(Vec::as_slice).unwrap_or_default();
-    for (index, rule) in rules.iter().enumerate() {
+    for rule in rules {
         let (id, spec) = custom_rule(rule);
         if id.is_empty() {
             continue;
         }
         let name = rule["name"].as_str().unwrap_or(&id);
-        let label = |field: &str| format!("自定义规则{}的{field}，在", redactor.snippet(name));
         for (field, patterns) in [("包含", &spec.includes), ("排除", &spec.excludes)] {
             for pattern in patterns {
-                let found = check_rule_pattern(pattern);
-                add(item, redactor, &label(field), index, pattern, found);
+                for found in check_rule_pattern(pattern) {
+                    let (name, shown) = (redactor.snippet(name), redactor.snippet(pattern));
+                    item.push(
+                        found.level,
+                        format!("自定义规则{name}的{field}条件{shown}：{}", found.text),
+                        found.advice.unwrap_or_default(),
+                    );
+                }
             }
         }
         let mut wrong = |field: &str, value: &str, reason: &str, advice: &str| {

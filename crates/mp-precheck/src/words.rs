@@ -119,7 +119,7 @@ fn custom_words(item: &mut Item, redactor: &Redactor, label: &str, words: &[Stri
 }
 
 /// 把一条规则的问题记进结果，带上出处、第几条与片段。
-pub(crate) fn add(
+fn add(
     item: &mut Item,
     redactor: &Redactor,
     label: &str,

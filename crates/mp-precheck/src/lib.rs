@@ -168,6 +168,19 @@ pub async fn run(env: Environment) -> Report {
 mod tests {
     use super::*;
 
+    #[test]
+    fn setting_errors_name_the_setting_but_not_its_value() {
+        let error = |field| mp_config::FieldError {
+            field,
+            message: "收到 SECRET".to_owned(),
+        };
+        let errors = vec![error("API_TOKEN"), error("API_TOKEN")];
+        assert_eq!(
+            describe(&ConfigError::Validation { errors }),
+            "API_TOKEN 的值不符合要求"
+        );
+    }
+
     #[tokio::test]
     async fn a_crash_only_affects_its_own_item() {
         let crashed = guarded(words::ITEM, async { panic!("内容 SECRET") }).await;

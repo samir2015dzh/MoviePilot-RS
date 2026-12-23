@@ -3,7 +3,7 @@
 use std::collections::BTreeSet;
 
 use mp_config::{Environment, dotenv};
-use serde_json::Value;
+use serde_json::{Map, Value};
 use sqlx::PgConnection;
 
 use crate::reader::{Reader, describe, system_configs};
@@ -56,13 +56,15 @@ fn services(item: &mut Item, redactor: &Redactor, value: &Value, index: usize) {
     let (_, label, kept, rule) = SERVICES[index];
     for entry in value.as_array().into_iter().flatten() {
         let kind = text(entry, "type");
-        if kind.is_empty() || kept.contains(&kind.to_lowercase().as_str()) {
+        if kind.is_empty() || kept.contains(&kind) {
             continue;
         }
-        // 存储没有启用开关，保存着就算在用。
-        let enabled = entry
-            .get("enabled")
-            .is_none_or(|v| v.as_bool() == Some(true));
+        // 存储没有启用开关，填过连接设置就算在用；很早的版本会自动带上一批空的条目。
+        let empty = |value: &Value| value.is_null() || value.as_object().is_some_and(Map::is_empty);
+        let enabled = match entry.get("enabled") {
+            Some(enabled) => !matches!(enabled, Value::Null | Value::Bool(false)),
+            None => !empty(&entry["config"]),
+        };
         let level = if enabled { Level::Action } else { Level::Info };
         let state = if enabled { "" } else { "（没有启用）" };
         item.push(
