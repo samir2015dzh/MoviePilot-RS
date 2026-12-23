@@ -476,13 +476,18 @@ async fn run() -> Result<restart::Exit, Box<dyn std::error::Error>> {
     let scrapes = state.scrape_control().clone();
     state.set_search(search);
     // 内置插件（#98）：定时任务随定时服务一起登记，插件在各项业务就绪后加载。
+    let level = || {
+        resources
+            .as_ref()
+            .map(mp_resource::SiteResources::level_changes)
+    };
     let plugins = plugins::assemble(
         &state,
         &auth,
         &bus,
         messenger.service(),
         &scheduler,
-        resources.as_ref(),
+        level(),
         builtin,
     );
     scheduler.init().await?;
@@ -511,12 +516,7 @@ async fn run() -> Result<restart::Exit, Box<dyn std::error::Error>> {
     health.mark_ready();
     interaction.reload(messenger.service()).await;
     interaction.announce_restart(&state, &auth);
-    plugins::start(
-        &plugins,
-        &interaction,
-        messenger.service(),
-        resources.as_ref(),
-    );
+    plugins::start(&plugins, &interaction, messenger.service(), level());
 
     // 带上直连地址：登录限流按客户端地址计数。
     let draining = Arc::new(tokio::sync::watch::Sender::new(false));

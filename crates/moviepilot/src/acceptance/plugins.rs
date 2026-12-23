@@ -3,8 +3,11 @@
 //!
 //! 在正式登记表前面另外登记一个只在测试里存在的；正式插件的用例各在 `plugins/` 下的一个文件里。
 
+mod downloaderhelper;
 mod downloadtag;
 mod identifiers;
+mod sitestatistic;
+mod subscribegroup;
 
 use mp_download::DownloaderRuntime;
 use mp_message::Message;
@@ -12,6 +15,7 @@ use mp_plugin::{
     Form, Manifest, Plugin, PluginContext, PluginResult, Registration, Service, ServiceTrigger,
     Subscription,
 };
+use mp_recognize::ChainHandle;
 use mp_runtime::event::{Event, EventType};
 
 use super::*;
@@ -48,6 +52,13 @@ pub fn registrations(
         chain,
         resources: None,
     }));
+    for item in &mut all {
+        // 验收不接站点资源，认证等级只有 1；等级不够时不加载由 `mp-plugin` 的测试验证。
+        item.manifest = Box::leak(Box::new(Manifest {
+            auth_level: 1,
+            ..*item.manifest
+        }));
+    }
     all
 }
 
