@@ -16,7 +16,7 @@
 
 | 东西 | 从哪来 |
 |---|---|
-| 新版镜像名与标签 | 所有者给。必须是「版本号-提交短号」形式的标签（如 `0.1.0-abcdef0`），不用会变的 `beta`；**正式切换要用同一个标签** |
+| 新版镜像名与标签 | 所有者给。标签是 `0.1.0-38f1d77`，Docker Hub 用户名由所有者给。不用会变的 `beta`；**正式切换要用同一个标签** |
 | 演练脚本 | 本仓库的 `docker/drill/` 目录，所有者给 |
 | 能联网的宿主机 | 要下载新版镜像（压缩后约 330 MB）与一次性 PostgreSQL 镜像 |
 | 所有者在场一次 | 第 6 步用原来的账号从浏览器登录 |
@@ -45,7 +45,7 @@ docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Ports}}'
 ```bash
 PROD_APP=moviepilot-v3
 D=/volume1/docker/mpdrill
-NEW_IMAGE='<Docker Hub 用户名>/moviepilot-rs:<版本标签>'
+NEW_IMAGE='<Docker Hub 用户名>/moviepilot-rs:0.1.0-38f1d77'
 ```
 
 其余信息自动查出来，写进 `$D/drill.env`：
@@ -74,7 +74,7 @@ cat "$D/drill.env"
 ```text
 D='/volume1/docker/mpdrill'
 PROD_APP='moviepilot-v3'
-NEW_IMAGE='<Docker Hub 用户名>/moviepilot-rs:0.1.0-abcdef0'
+NEW_IMAGE='<Docker Hub 用户名>/moviepilot-rs:0.1.0-38f1d77'
 PROD_CONFIG='/volume1/docker/moviepilot/config'
 PROD_NET='prodnet'
 RUN_AS='1000:1000'
@@ -101,7 +101,6 @@ echo "旧版镜像编号：$(docker inspect -f '{{.Image}}' "$PROD_APP")"
 echo "端口：$(docker port "$PROD_APP" | tr '\n' ' ')"
 echo "重启策略：$(docker inspect -f '{{.HostConfig.RestartPolicy.Name}}' "$PROD_APP")"
 echo "停止时限：$(docker inspect -f '{{.Config.StopTimeout}}' "$PROD_APP")"
-echo "compose 文件（空的就不是 compose 启动的）：$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project.config_files"}}' "$PROD_APP")"
 echo "挂载："; docker inspect -f '{{range .Mounts}}{{println "  " .Source "->" .Destination}}{{end}}' "$PROD_APP"
 echo "Docker：$(docker version -f '{{.Server.Version}}')，$(uname -m)"
 ```
@@ -114,13 +113,58 @@ echo "Docker：$(docker version -f '{{.Server.Version}}')，$(uname -m)"
 端口：3000/tcp -> 0.0.0.0:13300
 重启策略：unless-stopped
 停止时限：<nil>
-compose 文件（空的就不是 compose 启动的）：
 挂载：
    /volume1/My Media -> /media
    /volume1/docker/moviepilot/config -> /config
    /var/run/docker.sock -> /var/run/docker.sock
 Docker：29.10.1，x86_64
 ```
+
+正式切换要改 compose 文件，这里先把它查清（只读，不改）：
+
+```bash
+label() { docker inspect -f "{{index .Config.Labels \"com.docker.compose.$1\"}}" "$PROD_APP"; }
+C_SERVICE=$(label service)
+C_FILES=$(label project.config_files)
+echo "compose 项目：$(label project)　MoviePilot 的服务名：$C_SERVICE　目录：$(label project.working_dir)"
+echo "compose 文件：$C_FILES"
+ls -l "$C_FILES"
+docker compose version
+echo "同一个项目里的服务："
+docker ps -a --filter "label=com.docker.compose.project=$(label project)" --format '  {{.Label "com.docker.compose.service"}}  {{.Image}}'
+echo "与切换有关的几种设置（行号与内容）："
+grep -nE '^ *(image|build|pull_policy|user|secrets|entrypoint|command|stop_grace_period|restart|env_file|extends) *:' "$C_FILES" \
+    | sed -E 's/((command|entrypoint) *:).*/\1 （可能有口令，不显示）/'
+echo "自动更新或管理容器的工具："
+docker ps --format '{{.Names}}  {{.Image}}' | grep -iE 'watchtower|ouroboros|diun|wud|whats-up|dockcheck|portainer|dockge|komodo|1panel' || echo "没有发现"
+```
+
+预期输出：
+
+```text
+compose 项目：stack　MoviePilot 的服务名：moviepilot　目录：/volume1/docker/stack
+compose 文件：/volume1/docker/stack/mp-stack.yaml
+-rw-r--r-- 1 root root 1247 Dec 23 22:54 /volume1/docker/stack/mp-stack.yaml
+Docker Compose version v5.8.1
+同一个项目里的服务：
+moviepilot  <用户名>/moviepilot-v3:v3.3.0
+postgres  postgres:18
+qbittorrent  <某个镜像>
+与切换有关的几种设置（行号与内容）：
+4:    image: postgres:18
+6:    restart: always
+19:    image: <某个镜像>
+21:    command: （可能有口令，不显示）
+25:    image: <用户名>/moviepilot-v3:${MP_TAG}   # 主程序
+26:    pull_policy: always
+27:    restart: unless-stopped
+33:    env_file: moviepilot.env
+自动更新或管理容器的工具：
+没有发现
+```
+
+- 把这一框的输出回传给所有者，发之前看一遍，里面不该有口令。**不要**运行不加参数的 `docker compose config`，它会显示全部口令。
+- 项目名是空的、`ls` 说文件不存在、文件有多个（逗号隔开）：不影响演练，照样往下做，但要告诉所有者，正式切换前必须弄清。
 
 - **通过**：`PROD_CONFIG`、`PROD_NET`、`RUN_AS` 都有值；`PROD_CONFIG` 目录里看得到 `app.env`（`ls "$PROD_CONFIG"`）。
 - **停下问所有者**：挂载里有 `/run/secrets`（口令放在 Docker Secrets 里，本文没有覆盖）；没有 `/config` 这个挂载。
@@ -133,14 +177,29 @@ Docker：29.10.1，x86_64
 mkdir -p "$D/tools" && ls "$D/tools"
 ```
 
-应当看到 `directories.sql  drill.py  lib.sh  snapshot.sql  targets.sql  web.conf`。然后：
+应当看到 `compose.py  cutover.sh  directories.sql  drill.py  lib.sh  snapshot.sql  targets.sql  web.conf`（前两个是正式切换用的）。然后：
 
 ```bash
 . "$D/drill.env"
 mkdir -p "$D/secret" "$D/seed" "$D/work" "$D/report" "$D/logs"
 chmod 700 "$D/secret" "$D/seed" "$D/logs"
 echo r1 > "$D/work/round"
+```
+
+下载新版镜像，核对摘要：
+
+```bash
 docker pull -q "$NEW_IMAGE"
+docker image inspect -f '{{range .RepoDigests}}{{println .}}{{end}}' "$NEW_IMAGE" | grep -F 'sha256:3edf6210f142538377153111111a94b2d5db2f4576643b64c07c751f7aa6cdb1' || echo "停：镜像摘要对不上"
+```
+
+- **通过**：列出一行以 `@sha256:3edf6210…6cdb1` 结尾的，就是所有者给的那个镜像。
+- 「停：镜像摘要对不上」：下载失败、标签写错，或标签被重新推送过。停下问所有者，不要用这个镜像。
+- 下载时说 `denied`、`unauthorized`、`not found`：先核对用户名和标签；仓库是私有的，就请所有者自己在这台机器上用 root 运行 `docker login`，口令由所有者输入，不要告诉执行者。
+
+记下两个镜像的编号：
+
+```bash
 docker image inspect -f '新版镜像编号：{{.Id}}' "$NEW_IMAGE" | tee "$D/report/images.txt"
 docker tag "$(docker inspect -f '{{.Image}}' "$PROD_APP")" "$OLD_IMAGE"
 docker image inspect -f '旧版镜像编号：{{.Id}}' "$OLD_IMAGE" | tee -a "$D/report/images.txt"
@@ -735,7 +794,9 @@ grep -rnEi 'cookie=|passkey=|token=|password|secret_key=' "$D/report" | cut -c1-
 | 宿主机系统、CPU 架构、内存、Docker 版本 | | – |
 | 旧版镜像与标签 | | – |
 | 新版镜像标签与编号 | | – |
-| 怎样启动的（compose、run、群晖、Unraid） | | – |
+| compose 项目名、文件路径、MoviePilot 的服务名 | | – |
+| compose 文件里除 MoviePilot 外还有哪些服务（数据库在不在里面） | | – |
+| MoviePilot 有没有写 `pull_policy`、`user:`、`build:`；有没有自动更新工具 | | – |
 | PostgreSQL 版本、数据库大小、整理历史条数 | | – |
 | 隔离确认（通过／加了防火墙规则后通过） | | |
 | 导出正式库（秒） | | – |
