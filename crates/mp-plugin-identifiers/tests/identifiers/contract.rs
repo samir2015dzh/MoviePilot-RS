@@ -204,7 +204,7 @@ async fn replay(plugin: &str, wanted_scenes: usize) {
                 }
             });
             let once = step["config"]["onlyonce"] == true;
-            if once && reached.await.is_err() || !once {
+            if !(once && reached.await.is_ok()) {
                 assert_eq!(
                     observe(&world, plugin).await,
                     wanted,
