@@ -1,0 +1,5872 @@
+{
+ "meta": {
+  "generator": "scripts/export_download_tag_contract.py",
+  "git": {
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {
+   "pydantic": "2.13.4",
+   "fastapi": "0.141.1",
+   "sqlalchemy": "2.0.52"
+  },
+  "hostname": "contract-host",
+  "plugin": {
+   "repo": "jxxghp/MoviePilot-Plugins",
+   "sha": "234c794bb95e9f07ec3094792b936eb786bf9af2",
+   "path": "plugins.v3/downloadsitetag",
+   "version": "3.3.1"
+  },
+  "scenarios": 32,
+  "requests": 162
+ },
+ "sites": [
+  {
+   "domain": "alpha.example",
+   "name": "甲站"
+  },
+  {
+   "domain": "beta.example",
+   "name": "乙站"
+  },
+  {
+   "domain": "gamma.example",
+   "name": "丙站新名"
+  },
+  {
+   "domain": "ptchdbits.co",
+   "name": "映射站"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "事件：分类不存在时新建",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "Movie.2020.1080p",
+       "size": 1001,
+       "added_on": 1700000001,
+       "tags": "MOVIEPILOT",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      }
+     ],
+     "tags": [],
+     "categories": []
+    }
+   ],
+   "config": {
+    "enabled": true,
+    "enabled_tag": true,
+    "downloaders": [
+     "下载器一"
+    ],
+    "tracker_mappings_str": "",
+    "interval": "计划任务",
+    "enabled_media_tag": true,
+    "enabled_category": true
+   },
+   "history": [],
+   "media": {
+    "recognize": {},
+    "genres": {}
+   },
+   "data": {},
+   "foreign": [],
+   "steps": [
+    {
+     "step": {
+      "kind": "event",
+      "data": {
+       "hash": "0000000000000000000000000000000000000001",
+       "downloader": "下载器一",
+       "context": {
+        "torrent_info": {
+         "site_name": "甲站"
+        },
+        "media_info": {
+         "title": "合成电影",
+         "type": "电影",
+         "genre_ids": []
+        }
+       }
+      }
+     },
+     "requests": [
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/info",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000001"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/addTags",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000001",
+        "tags": "合成电影,甲站"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/setCategory",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000001",
+        "category": "电影"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/createCategory",
+       "form": {
+        "category": "电影"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/setCategory",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000001",
+        "category": "电影"
+       }
+      }
+     ],
+     "calls": []
+    }
+   ],
+   "init": {
+    "requests": [],
+    "calls": []
+   },
+   "final": {
+    "config": {
+     "enabled": true,
+     "enabled_tag": true,
+     "downloaders": [
+      "下载器一"
+     ],
+     "tracker_mappings_str": "",
+     "interval": "计划任务",
+     "enabled_media_tag": true,
+     "enabled_category": true
+    },
+    "data": {},
+    "clients": {
+     "下载器一": {
+      "torrents": [
+       {
+        "hash": "0000000000000000000000000000000000000001",
+        "tags": "MOVIEPILOT, 合成电影, 甲站",
+        "category": "电影"
+       }
+      ],
+      "tags": [
+       "MOVIEPILOT",
+       "合成电影",
+       "甲站"
+      ],
+      "categories": [
+       "电影"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "name": "事件：带前缀的标签",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "Movie.2020.1080p",
+       "size": 1001,
+       "added_on": 1700000001,
+       "tags": "MOVIEPILOT, 手工",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      }
+     ],
+     "tags": [],
+     "categories": [
+      "影片"
+     ]
+    }
+   ],
+   "config": {
+    "enabled": true,
+    "enabled_tag": true,
+    "downloaders": [
+     "下载器一"
+    ],
+    "tracker_mappings_str": "",
+    "interval": "计划任务",
+    "enabled_media_tag": true,
+    "enabled_category": true,
+    "site_prefix": "站点-",
+    "media_prefix": "剧名-",
+    "category_movie": "影片"
+   },
+   "history": [],
+   "media": {
+    "recognize": {},
+    "genres": {}
+   },
+   "data": {},
+   "foreign": [],
+   "steps": [
+    {
+     "step": {
+      "kind": "event",
+      "data": {
+       "hash": "0000000000000000000000000000000000000001",
+       "downloader": "下载器一",
+       "context": {
+        "torrent_info": {
+         "site_name": "甲站"
+        },
+        "media_info": {
+         "title": "合成电影",
+         "type": "电影",
+         "genre_ids": []
+        }
+       }
+      }
+     },
+     "requests": [
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/info",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000001"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/addTags",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000001",
+        "tags": "剧名-合成电影,站点-甲站"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/setCategory",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000001",
+        "category": "影片"
+       }
+      }
+     ],
+     "calls": []
+    }
+   ],
+   "init": {
+    "requests": [],
+    "calls": []
+   },
+   "final": {
+    "config": {
+     "enabled": true,
+     "enabled_tag": true,
+     "downloaders": [
+      "下载器一"
+     ],
+     "tracker_mappings_str": "",
+     "interval": "计划任务",
+     "enabled_media_tag": true,
+     "enabled_category": true,
+     "site_prefix": "站点-",
+     "media_prefix": "剧名-",
+     "category_movie": "影片"
+    },
+    "data": {},
+    "clients": {
+     "下载器一": {
+      "torrents": [
+       {
+        "hash": "0000000000000000000000000000000000000001",
+        "tags": "MOVIEPILOT, 剧名-合成电影, 手工, 站点-甲站",
+        "category": "影片"
+       }
+      ],
+      "tags": [
+       "MOVIEPILOT",
+       "剧名-合成电影",
+       "手工",
+       "站点-甲站"
+      ],
+      "categories": [
+       "影片"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "name": "事件：剧集与动漫",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "Show.S01",
+       "size": 1001,
+       "added_on": 1700000001,
+       "tags": "",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "name": "Anime.S01",
+       "size": 1002,
+       "added_on": 1700000002,
+       "tags": "",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      }
+     ],
+     "tags": [],
+     "categories": [
+      "电视",
+      "动漫"
+     ]
+    }
+   ],
+   "config": {
+    "enabled": true,
+    "enabled_tag": true,
+    "downloaders": [
+     "下载器一"
+    ],
+    "tracker_mappings_str": "",
+    "interval": "计划任务",
+    "enabled_media_tag": true,
+    "enabled_category": true
+   },
+   "history": [],
+   "media": {
+    "recognize": {},
+    "genres": {}
+   },
+   "data": {},
+   "foreign": [],
+   "steps": [
+    {
+     "step": {
+      "kind": "event",
+      "data": {
+       "hash": "0000000000000000000000000000000000000001",
+       "downloader": "下载器一",
+       "context": {
+        "torrent_info": {
+         "site_name": "甲站"
+        },
+        "media_info": {
+         "title": "合成剧集",
+         "type": "电视剧",
+         "genre_ids": [
+          18
+         ]
+        }
+       }
+      }
+     },
+     "requests": [
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/info",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000001"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/addTags",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000001",
+        "tags": "合成剧集,甲站"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/setCategory",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000001",
+        "category": "电视"
+       }
+      }
+     ],
+     "calls": []
+    },
+    {
+     "step": {
+      "kind": "event",
+      "data": {
+       "hash": "0000000000000000000000000000000000000002",
+       "downloader": "下载器一",
+       "context": {
+        "torrent_info": {
+         "site_name": "甲站"
+        },
+        "media_info": {
+         "title": "合成动漫",
+         "type": "电视剧",
+         "genre_ids": [
+          16,
+          18
+         ]
+        }
+       }
+      }
+     },
+     "requests": [
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/info",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000002"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/addTags",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000002",
+        "tags": "合成动漫,甲站"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/setCategory",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000002",
+        "category": "动漫"
+       }
+      }
+     ],
+     "calls": []
+    }
+   ],
+   "init": {
+    "requests": [],
+    "calls": []
+   },
+   "final": {
+    "config": {
+     "enabled": true,
+     "enabled_tag": true,
+     "downloaders": [
+      "下载器一"
+     ],
+     "tracker_mappings_str": "",
+     "interval": "计划任务",
+     "enabled_media_tag": true,
+     "enabled_category": true
+    },
+    "data": {},
+    "clients": {
+     "下载器一": {
+      "torrents": [
+       {
+        "hash": "0000000000000000000000000000000000000001",
+        "tags": "合成剧集, 甲站",
+        "category": "电视"
+       },
+       {
+        "hash": "0000000000000000000000000000000000000002",
+        "tags": "合成动漫, 甲站",
+        "category": "动漫"
+       }
+      ],
+      "tags": [
+       "合成剧集",
+       "合成动漫",
+       "甲站"
+      ],
+      "categories": [
+       "电视",
+       "动漫"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "name": "事件：任务不存在",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "Movie.2020.1080p",
+       "size": 1001,
+       "added_on": 1700000001,
+       "tags": "",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      }
+     ],
+     "tags": [],
+     "categories": []
+    }
+   ],
+   "config": {
+    "enabled": true,
+    "enabled_tag": true,
+    "downloaders": [
+     "下载器一"
+    ],
+    "tracker_mappings_str": "",
+    "interval": "计划任务",
+    "enabled_media_tag": true,
+    "enabled_category": true
+   },
+   "history": [],
+   "media": {
+    "recognize": {},
+    "genres": {}
+   },
+   "data": {},
+   "foreign": [],
+   "steps": [
+    {
+     "step": {
+      "kind": "event",
+      "data": {
+       "hash": "0000000000000000000000000000000000000009",
+       "downloader": "下载器一",
+       "context": {
+        "torrent_info": {
+         "site_name": "甲站"
+        },
+        "media_info": {
+         "title": "合成电影",
+         "type": "电影",
+         "genre_ids": []
+        }
+       }
+      }
+     },
+     "requests": [
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/info",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000009"
+       }
+      }
+     ],
+     "calls": []
+    }
+   ],
+   "init": {
+    "requests": [],
+    "calls": []
+   },
+   "final": {
+    "config": {
+     "enabled": true,
+     "enabled_tag": true,
+     "downloaders": [
+      "下载器一"
+     ],
+     "tracker_mappings_str": "",
+     "interval": "计划任务",
+     "enabled_media_tag": true,
+     "enabled_category": true
+    },
+    "data": {},
+    "clients": {
+     "下载器一": {
+      "torrents": [
+       {
+        "hash": "0000000000000000000000000000000000000001",
+        "tags": "",
+        "category": ""
+       }
+      ],
+      "tags": [],
+      "categories": []
+     }
+    }
+   }
+  },
+  {
+   "name": "事件：信息不全",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "Movie.2020.1080p",
+       "size": 1001,
+       "added_on": 1700000001,
+       "tags": "",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      }
+     ],
+     "tags": [],
+     "categories": []
+    }
+   ],
+   "config": {
+    "enabled": true,
+    "enabled_tag": true,
+    "downloaders": [
+     "下载器一"
+    ],
+    "tracker_mappings_str": "",
+    "interval": "计划任务",
+    "enabled_media_tag": true,
+    "enabled_category": true
+   },
+   "history": [],
+   "media": {
+    "recognize": {},
+    "genres": {}
+   },
+   "data": {},
+   "foreign": [],
+   "steps": [
+    {
+     "step": {
+      "kind": "event",
+      "data": {
+       "hash": null,
+       "downloader": "下载器一",
+       "context": {
+        "torrent_info": {
+         "site_name": "甲站"
+        },
+        "media_info": {
+         "title": "合成电影",
+         "type": "电影",
+         "genre_ids": []
+        }
+       }
+      }
+     },
+     "requests": [],
+     "calls": []
+    },
+    {
+     "step": {
+      "kind": "event",
+      "data": {
+       "hash": "0000000000000000000000000000000000000001",
+       "downloader": null,
+       "context": {
+        "torrent_info": {
+         "site_name": "甲站"
+        },
+        "media_info": {
+         "title": "合成电影",
+         "type": "电影",
+         "genre_ids": []
+        }
+       }
+      }
+     },
+     "requests": [],
+     "calls": []
+    },
+    {
+     "step": {
+      "kind": "event",
+      "data": {
+       "hash": "0000000000000000000000000000000000000001",
+       "downloader": "下载器一",
+       "context": {
+        "torrent_info": {
+         "site_name": null
+        },
+        "media_info": {
+         "title": null,
+         "type": null,
+         "genre_ids": []
+        }
+       }
+      }
+     },
+     "requests": [],
+     "calls": []
+    }
+   ],
+   "init": {
+    "requests": [],
+    "calls": []
+   },
+   "final": {
+    "config": {
+     "enabled": true,
+     "enabled_tag": true,
+     "downloaders": [
+      "下载器一"
+     ],
+     "tracker_mappings_str": "",
+     "interval": "计划任务",
+     "enabled_media_tag": true,
+     "enabled_category": true
+    },
+    "data": {},
+    "clients": {
+     "下载器一": {
+      "torrents": [
+       {
+        "hash": "0000000000000000000000000000000000000001",
+        "tags": "",
+        "category": ""
+       }
+      ],
+      "tags": [],
+      "categories": []
+     }
+    }
+   }
+  },
+  {
+   "name": "事件：没有选择的下载器",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "Movie.2020.1080p",
+       "size": 1001,
+       "added_on": 1700000001,
+       "tags": "",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      }
+     ],
+     "tags": [],
+     "categories": []
+    },
+    {
+     "name": "下载器二",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "name": "Movie.2021.1080p",
+       "size": 1002,
+       "added_on": 1700000002,
+       "tags": "",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      }
+     ],
+     "tags": [],
+     "categories": []
+    }
+   ],
+   "config": {
+    "enabled": true,
+    "enabled_tag": true,
+    "downloaders": [
+     "下载器一"
+    ],
+    "tracker_mappings_str": "",
+    "interval": "计划任务"
+   },
+   "history": [],
+   "media": {
+    "recognize": {},
+    "genres": {}
+   },
+   "data": {},
+   "foreign": [],
+   "steps": [
+    {
+     "step": {
+      "kind": "event",
+      "data": {
+       "hash": "0000000000000000000000000000000000000002",
+       "downloader": "下载器二",
+       "context": {
+        "torrent_info": {
+         "site_name": "甲站"
+        },
+        "media_info": {
+         "title": "合成电影",
+         "type": "电影",
+         "genre_ids": []
+        }
+       }
+      }
+     },
+     "requests": [],
+     "calls": []
+    },
+    {
+     "step": {
+      "kind": "event",
+      "data": {
+       "hash": "0000000000000000000000000000000000000001",
+       "downloader": "下载器一",
+       "context": {
+        "torrent_info": {
+         "site_name": "甲站"
+        },
+        "media_info": {
+         "title": "合成电影",
+         "type": "电影",
+         "genre_ids": []
+        }
+       }
+      }
+     },
+     "requests": [
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/info",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000001"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/addTags",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000001",
+        "tags": "甲站"
+       }
+      }
+     ],
+     "calls": []
+    }
+   ],
+   "init": {
+    "requests": [],
+    "calls": []
+   },
+   "final": {
+    "config": {
+     "enabled": true,
+     "enabled_tag": true,
+     "downloaders": [
+      "下载器一"
+     ],
+     "tracker_mappings_str": "",
+     "interval": "计划任务"
+    },
+    "data": {},
+    "clients": {
+     "下载器一": {
+      "torrents": [
+       {
+        "hash": "0000000000000000000000000000000000000001",
+        "tags": "甲站",
+        "category": ""
+       }
+      ],
+      "tags": [
+       "甲站"
+      ],
+      "categories": []
+     },
+     "下载器二": {
+      "torrents": [
+       {
+        "hash": "0000000000000000000000000000000000000002",
+        "tags": "",
+        "category": ""
+       }
+      ],
+      "tags": [],
+      "categories": []
+     }
+    }
+   }
+  },
+  {
+   "name": "事件：开关全关",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "Movie.2020.1080p",
+       "size": 1001,
+       "added_on": 1700000001,
+       "tags": "",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      }
+     ],
+     "tags": [],
+     "categories": []
+    }
+   ],
+   "config": {
+    "enabled": true,
+    "enabled_tag": false,
+    "downloaders": [
+     "下载器一"
+    ],
+    "tracker_mappings_str": "",
+    "interval": "计划任务"
+   },
+   "history": [],
+   "media": {
+    "recognize": {},
+    "genres": {}
+   },
+   "data": {},
+   "foreign": [],
+   "steps": [
+    {
+     "step": {
+      "kind": "event",
+      "data": {
+       "hash": "0000000000000000000000000000000000000001",
+       "downloader": "下载器一",
+       "context": {
+        "torrent_info": {
+         "site_name": "甲站"
+        },
+        "media_info": {
+         "title": "合成电影",
+         "type": "电影",
+         "genre_ids": []
+        }
+       }
+      }
+     },
+     "requests": [],
+     "calls": []
+    }
+   ],
+   "init": {
+    "requests": [],
+    "calls": []
+   },
+   "final": {
+    "config": {
+     "enabled": true,
+     "enabled_tag": false,
+     "downloaders": [
+      "下载器一"
+     ],
+     "tracker_mappings_str": "",
+     "interval": "计划任务"
+    },
+    "data": {},
+    "clients": {
+     "下载器一": {
+      "torrents": [
+       {
+        "hash": "0000000000000000000000000000000000000001",
+        "tags": "",
+        "category": ""
+       }
+      ],
+      "tags": [],
+      "categories": []
+     }
+    }
+   }
+  },
+  {
+   "name": "事件：已有分类",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "Movie.2020.1080p",
+       "size": 1001,
+       "added_on": 1700000001,
+       "tags": "",
+       "category": "手工分类",
+       "auto_tmm": true,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      }
+     ],
+     "tags": [],
+     "categories": [
+      "手工分类",
+      "电影"
+     ]
+    }
+   ],
+   "config": {
+    "enabled": true,
+    "enabled_tag": true,
+    "downloaders": [
+     "下载器一"
+    ],
+    "tracker_mappings_str": "",
+    "interval": "计划任务",
+    "enabled_media_tag": true,
+    "enabled_category": true
+   },
+   "history": [],
+   "media": {
+    "recognize": {},
+    "genres": {}
+   },
+   "data": {},
+   "foreign": [],
+   "steps": [
+    {
+     "step": {
+      "kind": "event",
+      "data": {
+       "hash": "0000000000000000000000000000000000000001",
+       "downloader": "下载器一",
+       "context": {
+        "torrent_info": {
+         "site_name": "甲站"
+        },
+        "media_info": {
+         "title": "合成电影",
+         "type": "电影",
+         "genre_ids": []
+        }
+       }
+      }
+     },
+     "requests": [
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/info",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000001"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/addTags",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000001",
+        "tags": "合成电影,甲站"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/setCategory",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000001",
+        "category": "电影"
+       }
+      }
+     ],
+     "calls": []
+    }
+   ],
+   "init": {
+    "requests": [],
+    "calls": []
+   },
+   "final": {
+    "config": {
+     "enabled": true,
+     "enabled_tag": true,
+     "downloaders": [
+      "下载器一"
+     ],
+     "tracker_mappings_str": "",
+     "interval": "计划任务",
+     "enabled_media_tag": true,
+     "enabled_category": true
+    },
+    "data": {},
+    "clients": {
+     "下载器一": {
+      "torrents": [
+       {
+        "hash": "0000000000000000000000000000000000000001",
+        "tags": "合成电影, 甲站",
+        "category": "电影"
+       }
+      ],
+      "tags": [
+       "合成电影",
+       "甲站"
+      ],
+      "categories": [
+       "手工分类",
+       "电影"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "name": "事件：重复投递",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "Movie.2020.1080p",
+       "size": 1001,
+       "added_on": 1700000001,
+       "tags": "",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      }
+     ],
+     "tags": [],
+     "categories": [
+      "电影"
+     ]
+    }
+   ],
+   "config": {
+    "enabled": true,
+    "enabled_tag": true,
+    "downloaders": [
+     "下载器一"
+    ],
+    "tracker_mappings_str": "",
+    "interval": "计划任务",
+    "enabled_media_tag": true,
+    "enabled_category": true
+   },
+   "history": [],
+   "media": {
+    "recognize": {},
+    "genres": {}
+   },
+   "data": {},
+   "foreign": [],
+   "steps": [
+    {
+     "step": {
+      "kind": "event",
+      "data": {
+       "hash": "0000000000000000000000000000000000000001",
+       "downloader": "下载器一",
+       "context": {
+        "torrent_info": {
+         "site_name": "甲站"
+        },
+        "media_info": {
+         "title": "合成电影",
+         "type": "电影",
+         "genre_ids": []
+        }
+       }
+      }
+     },
+     "requests": [
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/info",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000001"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/addTags",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000001",
+        "tags": "合成电影,甲站"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/setCategory",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000001",
+        "category": "电影"
+       }
+      }
+     ],
+     "calls": []
+    },
+    {
+     "step": {
+      "kind": "event",
+      "data": {
+       "hash": "0000000000000000000000000000000000000001",
+       "downloader": "下载器一",
+       "context": {
+        "torrent_info": {
+         "site_name": "甲站"
+        },
+        "media_info": {
+         "title": "合成电影",
+         "type": "电影",
+         "genre_ids": []
+        }
+       }
+      }
+     },
+     "requests": [
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/info",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000001"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/addTags",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000001",
+        "tags": "合成电影,甲站"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/setCategory",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000001",
+        "category": "电影"
+       }
+      }
+     ],
+     "calls": []
+    }
+   ],
+   "init": {
+    "requests": [],
+    "calls": []
+   },
+   "final": {
+    "config": {
+     "enabled": true,
+     "enabled_tag": true,
+     "downloaders": [
+      "下载器一"
+     ],
+     "tracker_mappings_str": "",
+     "interval": "计划任务",
+     "enabled_media_tag": true,
+     "enabled_category": true
+    },
+    "data": {},
+    "clients": {
+     "下载器一": {
+      "torrents": [
+       {
+        "hash": "0000000000000000000000000000000000000001",
+        "tags": "合成电影, 甲站",
+        "category": "电影"
+       }
+      ],
+      "tags": [
+       "合成电影",
+       "甲站"
+      ],
+      "categories": [
+       "电影"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "name": "事件：系列类型",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "Movies.2020.1080p",
+       "size": 1001,
+       "added_on": 1700000001,
+       "tags": "",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      }
+     ],
+     "tags": [],
+     "categories": [
+      "电视"
+     ]
+    }
+   ],
+   "config": {
+    "enabled": true,
+    "enabled_tag": true,
+    "downloaders": [
+     "下载器一"
+    ],
+    "tracker_mappings_str": "",
+    "interval": "计划任务",
+    "enabled_media_tag": true,
+    "enabled_category": true
+   },
+   "history": [],
+   "media": {
+    "recognize": {},
+    "genres": {}
+   },
+   "data": {},
+   "foreign": [],
+   "steps": [
+    {
+     "step": {
+      "kind": "event",
+      "data": {
+       "hash": "0000000000000000000000000000000000000001",
+       "downloader": "下载器一",
+       "context": {
+        "torrent_info": {
+         "site_name": "甲站"
+        },
+        "media_info": {
+         "title": "合成电影",
+         "type": "系列",
+         "genre_ids": []
+        }
+       }
+      }
+     },
+     "requests": [
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/info",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000001"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/addTags",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000001",
+        "tags": "合成电影,甲站"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/setCategory",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000001",
+        "category": "电视"
+       }
+      }
+     ],
+     "calls": []
+    }
+   ],
+   "init": {
+    "requests": [],
+    "calls": []
+   },
+   "final": {
+    "config": {
+     "enabled": true,
+     "enabled_tag": true,
+     "downloaders": [
+      "下载器一"
+     ],
+     "tracker_mappings_str": "",
+     "interval": "计划任务",
+     "enabled_media_tag": true,
+     "enabled_category": true
+    },
+    "data": {},
+    "clients": {
+     "下载器一": {
+      "torrents": [
+       {
+        "hash": "0000000000000000000000000000000000000001",
+        "tags": "合成电影, 甲站",
+        "category": "电视"
+       }
+      ],
+      "tags": [
+       "合成电影",
+       "甲站"
+      ],
+      "categories": [
+       "电视"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "name": "补全：多下载器",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "name": "Movie.Two",
+       "size": 1002,
+       "added_on": 1700000002,
+       "tags": "MOVIEPILOT",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      },
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "Show.One",
+       "size": 1001,
+       "added_on": 1700000001,
+       "tags": "已整理, 手工",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      }
+     ],
+     "tags": [],
+     "categories": [
+      "电影",
+      "电视"
+     ]
+    },
+    {
+     "name": "下载器二",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000003",
+       "name": "Movie.Three",
+       "size": 1003,
+       "added_on": 1700000003,
+       "tags": "",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      }
+     ],
+     "tags": [],
+     "categories": []
+    },
+    {
+     "name": "下载器三",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000004",
+       "name": "Movie.Four",
+       "size": 1004,
+       "added_on": 1700000004,
+       "tags": "",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      }
+     ],
+     "tags": [],
+     "categories": []
+    },
+    {
+     "name": "没连上",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000005",
+       "name": "Movie.Five",
+       "size": 1005,
+       "added_on": 1700000005,
+       "tags": "",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      }
+     ],
+     "tags": [],
+     "categories": [],
+     "connected": false
+    }
+   ],
+   "config": {
+    "enabled": true,
+    "enabled_tag": true,
+    "downloaders": [
+     "下载器二",
+     "下载器一",
+     "没连上",
+     "没有的"
+    ],
+    "tracker_mappings_str": "",
+    "interval": "计划任务",
+    "enabled_media_tag": true,
+    "enabled_category": true
+   },
+   "history": [
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "剧集一",
+     "torrent_site": "甲站",
+     "media_source": "themoviedb",
+     "media_id": "201",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    },
+    {
+     "path": "/downloads",
+     "type": "电影",
+     "title": "电影二",
+     "torrent_site": "甲站",
+     "media_source": "themoviedb",
+     "media_id": "102",
+     "download_hash": "0000000000000000000000000000000000000002",
+     "date": "2026-01-01 00:00:00"
+    },
+    {
+     "path": "/downloads",
+     "type": "电影",
+     "title": "电影三",
+     "torrent_site": "乙站",
+     "media_source": "themoviedb",
+     "media_id": "103",
+     "download_hash": "0000000000000000000000000000000000000003",
+     "date": "2026-01-01 00:00:00"
+    },
+    {
+     "path": "/downloads",
+     "type": "电影",
+     "title": "电影四",
+     "torrent_site": "甲站",
+     "media_source": "themoviedb",
+     "media_id": "104",
+     "download_hash": "0000000000000000000000000000000000000004",
+     "date": "2026-01-01 00:00:00"
+    },
+    {
+     "path": "/downloads",
+     "type": "电影",
+     "title": "电影五",
+     "torrent_site": "甲站",
+     "media_source": "themoviedb",
+     "media_id": "105",
+     "download_hash": "0000000000000000000000000000000000000005",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "media": {
+    "recognize": {},
+    "genres": {
+     "201": [
+      18
+     ]
+    }
+   },
+   "data": {},
+   "foreign": [],
+   "steps": [
+    {
+     "step": {
+      "kind": "service",
+      "id": "DownloadSiteTag"
+     },
+     "requests": [
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/info",
+       "form": {}
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/addTags",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000001",
+        "tags": "剧集一,甲站"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/setCategory",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000001",
+        "category": "电视"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/addTags",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000002",
+        "tags": "甲站,电影二"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/setCategory",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000002",
+        "category": "电影"
+       }
+      },
+      {
+       "client": "下载器二",
+       "method": "POST",
+       "path": "torrents/info",
+       "form": {}
+      },
+      {
+       "client": "下载器二",
+       "method": "POST",
+       "path": "torrents/addTags",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000003",
+        "tags": "乙站,电影三"
+       }
+      },
+      {
+       "client": "下载器二",
+       "method": "POST",
+       "path": "torrents/setCategory",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000003",
+        "category": "电影"
+       }
+      },
+      {
+       "client": "下载器二",
+       "method": "POST",
+       "path": "torrents/createCategory",
+       "form": {
+        "category": "电影"
+       }
+      },
+      {
+       "client": "下载器二",
+       "method": "POST",
+       "path": "torrents/setCategory",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000003",
+        "category": "电影"
+       }
+      }
+     ],
+     "calls": [
+      {
+       "genres": [
+        "201",
+        "MediaType.TV"
+       ]
+      }
+     ]
+    },
+    {
+     "step": {
+      "kind": "service",
+      "id": "DownloadSiteTag"
+     },
+     "requests": [
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/info",
+       "form": {}
+      },
+      {
+       "client": "下载器二",
+       "method": "POST",
+       "path": "torrents/info",
+       "form": {}
+      }
+     ],
+     "calls": []
+    }
+   ],
+   "init": {
+    "requests": [],
+    "calls": []
+   },
+   "final": {
+    "config": {
+     "enabled": true,
+     "enabled_tag": true,
+     "downloaders": [
+      "下载器二",
+      "下载器一",
+      "没连上",
+      "没有的"
+     ],
+     "tracker_mappings_str": "",
+     "interval": "计划任务",
+     "enabled_media_tag": true,
+     "enabled_category": true
+    },
+    "data": {},
+    "clients": {
+     "下载器一": {
+      "torrents": [
+       {
+        "hash": "0000000000000000000000000000000000000002",
+        "tags": "MOVIEPILOT, 甲站, 电影二",
+        "category": "电影"
+       },
+       {
+        "hash": "0000000000000000000000000000000000000001",
+        "tags": "剧集一, 已整理, 手工, 甲站",
+        "category": "电视"
+       }
+      ],
+      "tags": [
+       "MOVIEPILOT",
+       "剧集一",
+       "已整理",
+       "手工",
+       "甲站",
+       "电影二"
+      ],
+      "categories": [
+       "电影",
+       "电视"
+      ]
+     },
+     "下载器二": {
+      "torrents": [
+       {
+        "hash": "0000000000000000000000000000000000000003",
+        "tags": "乙站, 电影三",
+        "category": "电影"
+       }
+      ],
+      "tags": [
+       "乙站",
+       "电影三"
+      ],
+      "categories": [
+       "电影"
+      ]
+     },
+     "下载器三": {
+      "torrents": [
+       {
+        "hash": "0000000000000000000000000000000000000004",
+        "tags": "",
+        "category": ""
+       }
+      ],
+      "tags": [],
+      "categories": []
+     },
+     "没连上": {
+      "torrents": [
+       {
+        "hash": "0000000000000000000000000000000000000005",
+        "tags": "",
+        "category": ""
+       }
+      ],
+      "tags": [],
+      "categories": []
+     }
+    }
+   }
+  },
+  {
+   "name": "补全：不碰别人的标签",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "Movie.One",
+       "size": 1001,
+       "added_on": 1700000001,
+       "tags": "刷流-甲站, H&R, MOVIEPILOT, 已整理",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "name": "Movie.Two",
+       "size": 1002,
+       "added_on": 1700000002,
+       "tags": "站点/甲站, BT",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      },
+      {
+       "hash": "0000000000000000000000000000000000000003",
+       "name": "Movie.Three",
+       "size": 1003,
+       "added_on": 1700000003,
+       "tags": "甲站, 我的收藏",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      },
+      {
+       "hash": "0000000000000000000000000000000000000004",
+       "name": "Movie.Four",
+       "size": 1004,
+       "added_on": 1700000004,
+       "tags": "JackettIndexers",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      }
+     ],
+     "tags": [],
+     "categories": []
+    }
+   ],
+   "config": {
+    "enabled": true,
+    "enabled_tag": true,
+    "downloaders": [
+     "下载器一"
+    ],
+    "tracker_mappings_str": "",
+    "interval": "计划任务",
+    "enabled_media_tag": true
+   },
+   "history": [
+    {
+     "path": "/downloads",
+     "type": "电影",
+     "title": "电影1",
+     "torrent_site": "甲站",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    },
+    {
+     "path": "/downloads",
+     "type": "电影",
+     "title": "电影2",
+     "torrent_site": "甲站",
+     "media_source": "themoviedb",
+     "media_id": "102",
+     "download_hash": "0000000000000000000000000000000000000002",
+     "date": "2026-01-01 00:00:00"
+    },
+    {
+     "path": "/downloads",
+     "type": "电影",
+     "title": "电影3",
+     "torrent_site": "甲站",
+     "media_source": "themoviedb",
+     "media_id": "103",
+     "download_hash": "0000000000000000000000000000000000000003",
+     "date": "2026-01-01 00:00:00"
+    },
+    {
+     "path": "/downloads",
+     "type": "电影",
+     "title": "电影4",
+     "torrent_site": "甲站",
+     "media_source": "themoviedb",
+     "media_id": "104",
+     "download_hash": "0000000000000000000000000000000000000004",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "media": {
+    "recognize": {},
+    "genres": {}
+   },
+   "data": {},
+   "foreign": [],
+   "steps": [
+    {
+     "step": {
+      "kind": "service",
+      "id": "DownloadSiteTag"
+     },
+     "requests": [
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/info",
+       "form": {}
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/addTags",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000001",
+        "tags": "甲站,电影1"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/addTags",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000002",
+        "tags": "甲站,电影2"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/addTags",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000003",
+        "tags": "电影3"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/addTags",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000004",
+        "tags": "电影4"
+       }
+      }
+     ],
+     "calls": []
+    }
+   ],
+   "init": {
+    "requests": [],
+    "calls": []
+   },
+   "final": {
+    "config": {
+     "enabled": true,
+     "enabled_tag": true,
+     "downloaders": [
+      "下载器一"
+     ],
+     "tracker_mappings_str": "",
+     "interval": "计划任务",
+     "enabled_media_tag": true
+    },
+    "data": {},
+    "clients": {
+     "下载器一": {
+      "torrents": [
+       {
+        "hash": "0000000000000000000000000000000000000001",
+        "tags": "H&R, MOVIEPILOT, 刷流-甲站, 已整理, 甲站, 电影1",
+        "category": ""
+       },
+       {
+        "hash": "0000000000000000000000000000000000000002",
+        "tags": "BT, 甲站, 电影2, 站点/甲站",
+        "category": ""
+       },
+       {
+        "hash": "0000000000000000000000000000000000000003",
+        "tags": "我的收藏, 甲站, 电影3",
+        "category": ""
+       },
+       {
+        "hash": "0000000000000000000000000000000000000004",
+        "tags": "JackettIndexers, 电影4",
+        "category": ""
+       }
+      ],
+      "tags": [
+       "BT",
+       "H&R",
+       "JackettIndexers",
+       "MOVIEPILOT",
+       "刷流-甲站",
+       "已整理",
+       "我的收藏",
+       "甲站",
+       "电影1",
+       "电影2",
+       "电影3",
+       "电影4",
+       "站点/甲站"
+      ],
+      "categories": []
+     }
+    }
+   }
+  },
+  {
+   "name": "补全：换成带前缀的标签",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "Movie.One",
+       "size": 1001,
+       "added_on": 1700000001,
+       "tags": "甲站, 电影一, 我的甲站, 手工",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "name": "Movie.Two",
+       "size": 1002,
+       "added_on": 1700000002,
+       "tags": "站点-甲站, 电影二",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      },
+      {
+       "hash": "0000000000000000000000000000000000000003",
+       "name": "Movie.Three",
+       "size": 1003,
+       "added_on": 1700000003,
+       "tags": "站点-乙站, 甲站",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      }
+     ],
+     "tags": [],
+     "categories": []
+    }
+   ],
+   "config": {
+    "enabled": true,
+    "enabled_tag": true,
+    "downloaders": [
+     "下载器一"
+    ],
+    "tracker_mappings_str": "",
+    "interval": "计划任务",
+    "enabled_media_tag": true,
+    "site_prefix": "站点-",
+    "media_prefix": "剧名-"
+   },
+   "history": [
+    {
+     "path": "/downloads",
+     "type": "电影",
+     "title": "电影一",
+     "torrent_site": "甲站",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    },
+    {
+     "path": "/downloads",
+     "type": "电影",
+     "title": "电影二",
+     "torrent_site": "甲站",
+     "media_source": "themoviedb",
+     "media_id": "102",
+     "download_hash": "0000000000000000000000000000000000000002",
+     "date": "2026-01-01 00:00:00"
+    },
+    {
+     "path": "/downloads",
+     "type": "电影",
+     "title": "电影三",
+     "torrent_site": "甲站",
+     "media_source": "themoviedb",
+     "media_id": "103",
+     "download_hash": "0000000000000000000000000000000000000003",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "media": {
+    "recognize": {},
+    "genres": {}
+   },
+   "data": {},
+   "foreign": [],
+   "steps": [
+    {
+     "step": {
+      "kind": "service",
+      "id": "DownloadSiteTag"
+     },
+     "requests": [
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/info",
+       "form": {}
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/removeTags",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000001",
+        "tags": "甲站,电影一"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/addTags",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000001",
+        "tags": "剧名-电影一,站点-甲站"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/removeTags",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000002",
+        "tags": "电影二"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/addTags",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000002",
+        "tags": "剧名-电影二"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/addTags",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000003",
+        "tags": "剧名-电影三"
+       }
+      }
+     ],
+     "calls": []
+    },
+    {
+     "step": {
+      "kind": "service",
+      "id": "DownloadSiteTag"
+     },
+     "requests": [
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/info",
+       "form": {}
+      }
+     ],
+     "calls": []
+    }
+   ],
+   "init": {
+    "requests": [],
+    "calls": []
+   },
+   "final": {
+    "config": {
+     "enabled": true,
+     "enabled_tag": true,
+     "downloaders": [
+      "下载器一"
+     ],
+     "tracker_mappings_str": "",
+     "interval": "计划任务",
+     "enabled_media_tag": true,
+     "site_prefix": "站点-",
+     "media_prefix": "剧名-"
+    },
+    "data": {},
+    "clients": {
+     "下载器一": {
+      "torrents": [
+       {
+        "hash": "0000000000000000000000000000000000000001",
+        "tags": "剧名-电影一, 我的甲站, 手工, 站点-甲站",
+        "category": ""
+       },
+       {
+        "hash": "0000000000000000000000000000000000000002",
+        "tags": "剧名-电影二, 站点-甲站",
+        "category": ""
+       },
+       {
+        "hash": "0000000000000000000000000000000000000003",
+        "tags": "剧名-电影三, 甲站, 站点-乙站",
+        "category": ""
+       }
+      ],
+      "tags": [
+       "剧名-电影一",
+       "剧名-电影三",
+       "剧名-电影二",
+       "我的甲站",
+       "手工",
+       "甲站",
+       "电影一",
+       "电影二",
+       "站点-乙站",
+       "站点-甲站"
+      ],
+      "categories": []
+     }
+    }
+   }
+  },
+  {
+   "name": "补全：开关关着的旧标签",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "Movie.One",
+       "size": 1001,
+       "added_on": 1700000001,
+       "tags": "甲站, 电影一",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      }
+     ],
+     "tags": [],
+     "categories": []
+    }
+   ],
+   "config": {
+    "enabled": true,
+    "enabled_tag": true,
+    "downloaders": [
+     "下载器一"
+    ],
+    "tracker_mappings_str": "",
+    "interval": "计划任务",
+    "enabled_media_tag": false,
+    "site_prefix": "站点-",
+    "media_prefix": "剧名-"
+   },
+   "history": [
+    {
+     "path": "/downloads",
+     "type": "电影",
+     "title": "电影一",
+     "torrent_site": "甲站",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "media": {
+    "recognize": {},
+    "genres": {}
+   },
+   "data": {},
+   "foreign": [],
+   "steps": [
+    {
+     "step": {
+      "kind": "service",
+      "id": "DownloadSiteTag"
+     },
+     "requests": [
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/info",
+       "form": {}
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/removeTags",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000001",
+        "tags": "甲站,电影一"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/addTags",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000001",
+        "tags": "站点-甲站"
+       }
+      }
+     ],
+     "calls": []
+    }
+   ],
+   "init": {
+    "requests": [],
+    "calls": []
+   },
+   "final": {
+    "config": {
+     "enabled": true,
+     "enabled_tag": true,
+     "downloaders": [
+      "下载器一"
+     ],
+     "tracker_mappings_str": "",
+     "interval": "计划任务",
+     "enabled_media_tag": false,
+     "site_prefix": "站点-",
+     "media_prefix": "剧名-"
+    },
+    "data": {},
+    "clients": {
+     "下载器一": {
+      "torrents": [
+       {
+        "hash": "0000000000000000000000000000000000000001",
+        "tags": "站点-甲站",
+        "category": ""
+       }
+      ],
+      "tags": [
+       "甲站",
+       "电影一",
+       "站点-甲站"
+      ],
+      "categories": []
+     }
+    }
+   }
+  },
+  {
+   "name": "补全：站点改名",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "Movie.One",
+       "size": 1001,
+       "added_on": 1700000001,
+       "tags": "丙站旧名",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "name": "Movie.Two",
+       "size": 1002,
+       "added_on": 1700000002,
+       "tags": "丙站旧名",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": [
+        {
+         "url": "https://tracker.gamma.example/announce?passkey=contract-passkey",
+         "tier": 0,
+         "status": 2,
+         "msg": ""
+        }
+       ]
+      }
+     ],
+     "tags": [],
+     "categories": []
+    }
+   ],
+   "config": {
+    "enabled": true,
+    "enabled_tag": true,
+    "downloaders": [
+     "下载器一"
+    ],
+    "tracker_mappings_str": "",
+    "interval": "计划任务"
+   },
+   "history": [
+    {
+     "path": "/downloads",
+     "type": "电影",
+     "title": "电影一",
+     "torrent_site": "丙站旧名",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "media": {
+    "recognize": {},
+    "genres": {}
+   },
+   "data": {},
+   "foreign": [],
+   "steps": [
+    {
+     "step": {
+      "kind": "service",
+      "id": "DownloadSiteTag"
+     },
+     "requests": [
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/info",
+       "form": {}
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/trackers",
+       "form": {
+        "hash": "0000000000000000000000000000000000000002"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/addTags",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000002",
+        "tags": "丙站新名"
+       }
+      }
+     ],
+     "calls": []
+    }
+   ],
+   "init": {
+    "requests": [],
+    "calls": []
+   },
+   "final": {
+    "config": {
+     "enabled": true,
+     "enabled_tag": true,
+     "downloaders": [
+      "下载器一"
+     ],
+     "tracker_mappings_str": "",
+     "interval": "计划任务"
+    },
+    "data": {},
+    "clients": {
+     "下载器一": {
+      "torrents": [
+       {
+        "hash": "0000000000000000000000000000000000000001",
+        "tags": "丙站旧名",
+        "category": ""
+       },
+       {
+        "hash": "0000000000000000000000000000000000000002",
+        "tags": "丙站新名, 丙站旧名",
+        "category": ""
+       }
+      ],
+      "tags": [
+       "丙站新名",
+       "丙站旧名"
+      ],
+      "categories": []
+     }
+    }
+   }
+  },
+  {
+   "name": "补全：辅种",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "Movie.One",
+       "size": 5000,
+       "added_on": 1700000001,
+       "tags": "",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "name": "Movie.One",
+       "size": 5000,
+       "added_on": 1700000002,
+       "tags": "",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "tier": -1,
+         "status": 2,
+         "msg": ""
+        },
+        {
+         "url": "https://tracker.beta.example/announce?passkey=contract-passkey",
+         "tier": 0,
+         "status": 2,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000003",
+       "name": "Movie.One",
+       "size": 5001,
+       "added_on": 1700000003,
+       "tags": "",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": [
+        {
+         "url": "https://tracker.beta.example/announce?passkey=contract-passkey",
+         "tier": 0,
+         "status": 2,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000004",
+       "name": "Movie.One",
+       "size": 5000,
+       "added_on": 1,
+       "tags": "",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": [
+        {
+         "url": "https://t.chdbits.xyz/announce?passkey=contract-passkey",
+         "tier": 0,
+         "status": 2,
+         "msg": ""
+        }
+       ]
+      }
+     ],
+     "tags": [],
+     "categories": [
+      "电影"
+     ]
+    },
+    {
+     "name": "下载器二",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000005",
+       "name": "Movie.One",
+       "size": 5000,
+       "added_on": 1700000005,
+       "tags": "",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": [
+        {
+         "url": "https://tracker.none.example/announce?passkey=contract-passkey",
+         "tier": 0,
+         "status": 2,
+         "msg": ""
+        },
+        {
+         "url": "https://alpha.example/announce?passkey=contract-passkey",
+         "tier": 1,
+         "status": 2,
+         "msg": ""
+        }
+       ]
+      }
+     ],
+     "tags": [],
+     "categories": []
+    }
+   ],
+   "config": {
+    "enabled": true,
+    "enabled_tag": true,
+    "downloaders": [
+     "下载器一",
+     "下载器二"
+    ],
+    "tracker_mappings_str": "",
+    "interval": "计划任务",
+    "enabled_media_tag": true,
+    "enabled_category": true,
+    "category_movie": "电影"
+   },
+   "history": [
+    {
+     "path": "/downloads",
+     "type": "电影",
+     "title": "电影一",
+     "torrent_site": "甲站",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "media": {
+    "recognize": {},
+    "genres": {}
+   },
+   "data": {},
+   "foreign": [],
+   "steps": [
+    {
+     "step": {
+      "kind": "service",
+      "id": "DownloadSiteTag"
+     },
+     "requests": [
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/info",
+       "form": {}
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/trackers",
+       "form": {
+        "hash": "0000000000000000000000000000000000000004"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/addTags",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000004",
+        "tags": "映射站"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/addTags",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000001",
+        "tags": "甲站,电影一"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/setCategory",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000001",
+        "category": "电影"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/trackers",
+       "form": {
+        "hash": "0000000000000000000000000000000000000002"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/addTags",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000002",
+        "tags": "乙站,电影一"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/setCategory",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000002",
+        "category": "电影"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/trackers",
+       "form": {
+        "hash": "0000000000000000000000000000000000000003"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/addTags",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000003",
+        "tags": "乙站"
+       }
+      },
+      {
+       "client": "下载器二",
+       "method": "POST",
+       "path": "torrents/info",
+       "form": {}
+      },
+      {
+       "client": "下载器二",
+       "method": "POST",
+       "path": "torrents/trackers",
+       "form": {
+        "hash": "0000000000000000000000000000000000000005"
+       }
+      },
+      {
+       "client": "下载器二",
+       "method": "POST",
+       "path": "torrents/addTags",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000005",
+        "tags": "甲站,电影一"
+       }
+      },
+      {
+       "client": "下载器二",
+       "method": "POST",
+       "path": "torrents/setCategory",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000005",
+        "category": "电影"
+       }
+      },
+      {
+       "client": "下载器二",
+       "method": "POST",
+       "path": "torrents/createCategory",
+       "form": {
+        "category": "电影"
+       }
+      },
+      {
+       "client": "下载器二",
+       "method": "POST",
+       "path": "torrents/setCategory",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000005",
+        "category": "电影"
+       }
+      }
+     ],
+     "calls": []
+    }
+   ],
+   "init": {
+    "requests": [],
+    "calls": []
+   },
+   "final": {
+    "config": {
+     "enabled": true,
+     "enabled_tag": true,
+     "downloaders": [
+      "下载器一",
+      "下载器二"
+     ],
+     "tracker_mappings_str": "",
+     "interval": "计划任务",
+     "enabled_media_tag": true,
+     "enabled_category": true,
+     "category_movie": "电影"
+    },
+    "data": {},
+    "clients": {
+     "下载器一": {
+      "torrents": [
+       {
+        "hash": "0000000000000000000000000000000000000001",
+        "tags": "甲站, 电影一",
+        "category": "电影"
+       },
+       {
+        "hash": "0000000000000000000000000000000000000002",
+        "tags": "乙站, 电影一",
+        "category": "电影"
+       },
+       {
+        "hash": "0000000000000000000000000000000000000003",
+        "tags": "乙站",
+        "category": ""
+       },
+       {
+        "hash": "0000000000000000000000000000000000000004",
+        "tags": "映射站",
+        "category": ""
+       }
+      ],
+      "tags": [
+       "乙站",
+       "映射站",
+       "甲站",
+       "电影一"
+      ],
+      "categories": [
+       "电影"
+      ]
+     },
+     "下载器二": {
+      "torrents": [
+       {
+        "hash": "0000000000000000000000000000000000000005",
+        "tags": "甲站, 电影一",
+        "category": "电影"
+       }
+      ],
+      "tags": [
+       "甲站",
+       "电影一"
+      ],
+      "categories": [
+       "电影"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "name": "补全：无法识别的任务",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "Unknown.One",
+       "size": 1001,
+       "added_on": 1700000001,
+       "tags": "",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "name": "Unknown.Two",
+       "size": 1002,
+       "added_on": 1700000002,
+       "tags": "",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": [
+        {
+         "url": "https://tracker.none.example/announce?passkey=contract-passkey",
+         "tier": 0,
+         "status": 2,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000003",
+       "name": "",
+       "size": 1003,
+       "added_on": 1700000003,
+       "tags": "",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": [
+        {
+         "url": "https://tracker.alpha.example/announce?passkey=contract-passkey",
+         "tier": 0,
+         "status": 2,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000004",
+       "name": "Zero",
+       "size": 0,
+       "added_on": 1700000004,
+       "tags": "",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": [
+        {
+         "url": "** [DHT] **",
+         "tier": -1,
+         "status": 2,
+         "msg": ""
+        },
+        {
+         "url": "https://mapped.example:8443/announce?passkey=contract-passkey",
+         "tier": 0,
+         "status": 2,
+         "msg": ""
+        }
+       ]
+      }
+     ],
+     "tags": [],
+     "categories": []
+    }
+   ],
+   "config": {
+    "enabled": true,
+    "enabled_tag": true,
+    "downloaders": [
+     "下载器一"
+    ],
+    "tracker_mappings_str": "mapped.example -> beta.example\n# 注释\nchdbits.xyz -> alpha.example",
+    "interval": "计划任务",
+    "enabled_media_tag": true,
+    "enabled_category": true
+   },
+   "history": [],
+   "media": {
+    "recognize": {},
+    "genres": {}
+   },
+   "data": {},
+   "foreign": [],
+   "steps": [
+    {
+     "step": {
+      "kind": "service",
+      "id": "DownloadSiteTag"
+     },
+     "requests": [
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/info",
+       "form": {}
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/trackers",
+       "form": {
+        "hash": "0000000000000000000000000000000000000001"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/trackers",
+       "form": {
+        "hash": "0000000000000000000000000000000000000002"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/trackers",
+       "form": {
+        "hash": "0000000000000000000000000000000000000003"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/addTags",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000003",
+        "tags": "甲站"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/trackers",
+       "form": {
+        "hash": "0000000000000000000000000000000000000004"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/addTags",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000004",
+        "tags": "乙站"
+       }
+      }
+     ],
+     "calls": []
+    }
+   ],
+   "init": {
+    "requests": [],
+    "calls": []
+   },
+   "final": {
+    "config": {
+     "enabled": true,
+     "enabled_tag": true,
+     "downloaders": [
+      "下载器一"
+     ],
+     "tracker_mappings_str": "mapped.example -> beta.example\n# 注释\nchdbits.xyz -> alpha.example",
+     "interval": "计划任务",
+     "enabled_media_tag": true,
+     "enabled_category": true
+    },
+    "data": {},
+    "clients": {
+     "下载器一": {
+      "torrents": [
+       {
+        "hash": "0000000000000000000000000000000000000001",
+        "tags": "",
+        "category": ""
+       },
+       {
+        "hash": "0000000000000000000000000000000000000002",
+        "tags": "",
+        "category": ""
+       },
+       {
+        "hash": "0000000000000000000000000000000000000003",
+        "tags": "甲站",
+        "category": ""
+       },
+       {
+        "hash": "0000000000000000000000000000000000000004",
+        "tags": "乙站",
+        "category": ""
+       }
+      ],
+      "tags": [
+       "乙站",
+       "甲站"
+      ],
+      "categories": []
+     }
+    }
+   }
+  },
+  {
+   "name": "补全：只有映射规则",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "Movie.One",
+       "size": 1001,
+       "added_on": 1700000001,
+       "tags": "",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": [
+        {
+         "url": "https://pt.chdbits.xyz/announce?passkey=contract-passkey",
+         "tier": 0,
+         "status": 2,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "name": "Movie.Two",
+       "size": 1002,
+       "added_on": 1700000002,
+       "tags": "",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": [
+        {
+         "url": "https://tracker.cinefiles.info/announce?passkey=contract-passkey",
+         "tier": 0,
+         "status": 2,
+         "msg": ""
+        }
+       ]
+      }
+     ],
+     "tags": [],
+     "categories": []
+    }
+   ],
+   "config": {
+    "enabled": true,
+    "enabled_tag": true,
+    "downloaders": [
+     "下载器一"
+    ],
+    "tracker_mappings_str": "chdbits.xyz -> alpha.example",
+    "interval": "计划任务"
+   },
+   "history": [],
+   "media": {
+    "recognize": {},
+    "genres": {}
+   },
+   "data": {},
+   "foreign": [],
+   "steps": [
+    {
+     "step": {
+      "kind": "service",
+      "id": "DownloadSiteTag"
+     },
+     "requests": [
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/info",
+       "form": {}
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/trackers",
+       "form": {
+        "hash": "0000000000000000000000000000000000000001"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/addTags",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000001",
+        "tags": "甲站"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/trackers",
+       "form": {
+        "hash": "0000000000000000000000000000000000000002"
+       }
+      }
+     ],
+     "calls": []
+    }
+   ],
+   "init": {
+    "requests": [],
+    "calls": []
+   },
+   "final": {
+    "config": {
+     "enabled": true,
+     "enabled_tag": true,
+     "downloaders": [
+      "下载器一"
+     ],
+     "tracker_mappings_str": "chdbits.xyz -> alpha.example",
+     "interval": "计划任务"
+    },
+    "data": {},
+    "clients": {
+     "下载器一": {
+      "torrents": [
+       {
+        "hash": "0000000000000000000000000000000000000001",
+        "tags": "甲站",
+        "category": ""
+       },
+       {
+        "hash": "0000000000000000000000000000000000000002",
+        "tags": "",
+        "category": ""
+       }
+      ],
+      "tags": [
+       "甲站"
+      ],
+      "categories": []
+     }
+    }
+   }
+  },
+  {
+   "name": "补全：识别剧名",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "Night.Train.S01.2021.1080p.WEB-DL",
+       "size": 1001,
+       "added_on": 1700000001,
+       "tags": "",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "name": "Night.Train.S01.2021.2160p.WEB-DL",
+       "size": 1002,
+       "added_on": 1700000002,
+       "tags": "夜车",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      },
+      {
+       "hash": "0000000000000000000000000000000000000003",
+       "name": "Lost.Film.1999.1080p.BluRay",
+       "size": 1003,
+       "added_on": 1700000003,
+       "tags": "",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      },
+      {
+       "hash": "0000000000000000000000000000000000000004",
+       "name": "Broken.Film.2001.1080p.BluRay",
+       "size": 1004,
+       "added_on": 1700000004,
+       "tags": "",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      },
+      {
+       "hash": "0000000000000000000000000000000000000005",
+       "name": "Cached.Film.2002.1080p.BluRay",
+       "size": 1005,
+       "added_on": 1700000005,
+       "tags": "",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      },
+      {
+       "hash": "0000000000000000000000000000000000000006",
+       "name": "Movie.Six",
+       "size": 1006,
+       "added_on": 1700000006,
+       "tags": "",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      }
+     ],
+     "tags": [],
+     "categories": []
+    }
+   ],
+   "config": {
+    "enabled": true,
+    "enabled_tag": true,
+    "downloaders": [
+     "下载器一"
+    ],
+    "tracker_mappings_str": "",
+    "interval": "计划任务",
+    "enabled_media_tag": true,
+    "enabled_media_recognize": true
+   },
+   "history": [
+    {
+     "path": "/downloads",
+     "type": "电影",
+     "title": "电影六",
+     "torrent_site": "甲站",
+     "media_source": "themoviedb",
+     "media_id": "106",
+     "download_hash": "0000000000000000000000000000000000000006",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "media": {
+    "recognize": {
+     "Night Train": {
+      "title": "长夜列车",
+      "names": [
+       "夜车",
+       "Night Train"
+      ]
+     },
+     "Lost Film": null,
+     "Broken Film": "error"
+    },
+    "genres": {}
+   },
+   "data": {
+    "MediaTitleCacheV2": {
+     "[\"Cached Film\", \"2002\", \"MediaType.UNKNOWN\"]": {
+      "title": "缓存电影",
+      "names": []
+     }
+    }
+   },
+   "foreign": [],
+   "steps": [
+    {
+     "step": {
+      "kind": "service",
+      "id": "DownloadSiteTag"
+     },
+     "requests": [
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/info",
+       "form": {}
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/trackers",
+       "form": {
+        "hash": "0000000000000000000000000000000000000001"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/addTags",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000001",
+        "tags": "长夜列车"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/trackers",
+       "form": {
+        "hash": "0000000000000000000000000000000000000002"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/trackers",
+       "form": {
+        "hash": "0000000000000000000000000000000000000003"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/trackers",
+       "form": {
+        "hash": "0000000000000000000000000000000000000004"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/trackers",
+       "form": {
+        "hash": "0000000000000000000000000000000000000005"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/addTags",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000005",
+        "tags": "缓存电影"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/addTags",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000006",
+        "tags": "甲站,电影六"
+       }
+      }
+     ],
+     "calls": [
+      {
+       "recognize": [
+        "Night Train",
+        "2021",
+        "MediaType.TV"
+       ]
+      },
+      {
+       "recognize": [
+        "Lost Film",
+        "1999",
+        "MediaType.UNKNOWN"
+       ]
+      },
+      {
+       "recognize": [
+        "Broken Film",
+        "2001",
+        "MediaType.UNKNOWN"
+       ]
+      }
+     ]
+    },
+    {
+     "step": {
+      "kind": "service",
+      "id": "DownloadSiteTag"
+     },
+     "requests": [
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/info",
+       "form": {}
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/trackers",
+       "form": {
+        "hash": "0000000000000000000000000000000000000001"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/trackers",
+       "form": {
+        "hash": "0000000000000000000000000000000000000002"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/trackers",
+       "form": {
+        "hash": "0000000000000000000000000000000000000003"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/trackers",
+       "form": {
+        "hash": "0000000000000000000000000000000000000004"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/trackers",
+       "form": {
+        "hash": "0000000000000000000000000000000000000005"
+       }
+      }
+     ],
+     "calls": [
+      {
+       "recognize": [
+        "Broken Film",
+        "2001",
+        "MediaType.UNKNOWN"
+       ]
+      }
+     ]
+    }
+   ],
+   "init": {
+    "requests": [],
+    "calls": []
+   },
+   "final": {
+    "config": {
+     "enabled": true,
+     "enabled_tag": true,
+     "downloaders": [
+      "下载器一"
+     ],
+     "tracker_mappings_str": "",
+     "interval": "计划任务",
+     "enabled_media_tag": true,
+     "enabled_media_recognize": true
+    },
+    "data": {
+     "MediaTitleCacheV2": {
+      "[\"Cached Film\", \"2002\", \"MediaType.UNKNOWN\"]": {
+       "title": "缓存电影",
+       "names": []
+      },
+      "[\"Night Train\", \"2021\", \"MediaType.TV\"]": {
+       "title": "长夜列车",
+       "names": [
+        "夜车",
+        "Night Train"
+       ]
+      },
+      "[\"Lost Film\", \"1999\", \"MediaType.UNKNOWN\"]": {}
+     }
+    },
+    "clients": {
+     "下载器一": {
+      "torrents": [
+       {
+        "hash": "0000000000000000000000000000000000000001",
+        "tags": "长夜列车",
+        "category": ""
+       },
+       {
+        "hash": "0000000000000000000000000000000000000002",
+        "tags": "夜车",
+        "category": ""
+       },
+       {
+        "hash": "0000000000000000000000000000000000000003",
+        "tags": "",
+        "category": ""
+       },
+       {
+        "hash": "0000000000000000000000000000000000000004",
+        "tags": "",
+        "category": ""
+       },
+       {
+        "hash": "0000000000000000000000000000000000000005",
+        "tags": "缓存电影",
+        "category": ""
+       },
+       {
+        "hash": "0000000000000000000000000000000000000006",
+        "tags": "甲站, 电影六",
+        "category": ""
+       }
+      ],
+      "tags": [
+       "夜车",
+       "甲站",
+       "电影六",
+       "缓存电影",
+       "长夜列车"
+      ],
+      "categories": []
+     }
+    }
+   }
+  },
+  {
+   "name": "补全：识别剧名带前缀",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "Night.Train.S01.2021.1080p.WEB-DL",
+       "size": 1001,
+       "added_on": 1700000001,
+       "tags": "夜车",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "name": "Night.Train.S01.2021.2160p.WEB-DL",
+       "size": 1002,
+       "added_on": 1700000002,
+       "tags": "剧名-Night Train",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      }
+     ],
+     "tags": [],
+     "categories": []
+    }
+   ],
+   "config": {
+    "enabled": true,
+    "enabled_tag": true,
+    "downloaders": [
+     "下载器一"
+    ],
+    "tracker_mappings_str": "",
+    "interval": "计划任务",
+    "enabled_media_tag": true,
+    "enabled_media_recognize": true,
+    "media_prefix": "剧名-"
+   },
+   "history": [],
+   "media": {
+    "recognize": {
+     "Night Train": {
+      "title": "长夜列车",
+      "names": [
+       "夜车",
+       "Night Train"
+      ]
+     }
+    },
+    "genres": {}
+   },
+   "data": {},
+   "foreign": [],
+   "steps": [
+    {
+     "step": {
+      "kind": "service",
+      "id": "DownloadSiteTag"
+     },
+     "requests": [
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/info",
+       "form": {}
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/trackers",
+       "form": {
+        "hash": "0000000000000000000000000000000000000001"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/removeTags",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000001",
+        "tags": "夜车"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/addTags",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000001",
+        "tags": "剧名-夜车"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/trackers",
+       "form": {
+        "hash": "0000000000000000000000000000000000000002"
+       }
+      }
+     ],
+     "calls": [
+      {
+       "recognize": [
+        "Night Train",
+        "2021",
+        "MediaType.TV"
+       ]
+      }
+     ]
+    }
+   ],
+   "init": {
+    "requests": [],
+    "calls": []
+   },
+   "final": {
+    "config": {
+     "enabled": true,
+     "enabled_tag": true,
+     "downloaders": [
+      "下载器一"
+     ],
+     "tracker_mappings_str": "",
+     "interval": "计划任务",
+     "enabled_media_tag": true,
+     "enabled_media_recognize": true,
+     "media_prefix": "剧名-"
+    },
+    "data": {
+     "MediaTitleCacheV2": {
+      "[\"Night Train\", \"2021\", \"MediaType.TV\"]": {
+       "title": "长夜列车",
+       "names": [
+        "夜车",
+        "Night Train"
+       ]
+      }
+     }
+    },
+    "clients": {
+     "下载器一": {
+      "torrents": [
+       {
+        "hash": "0000000000000000000000000000000000000001",
+        "tags": "剧名-夜车",
+        "category": ""
+       },
+       {
+        "hash": "0000000000000000000000000000000000000002",
+        "tags": "剧名-Night Train",
+        "category": ""
+       }
+      ],
+      "tags": [
+       "剧名-Night Train",
+       "剧名-夜车",
+       "夜车"
+      ],
+      "categories": []
+     }
+    }
+   }
+  },
+  {
+   "name": "补全：分类",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "One",
+       "size": 1001,
+       "added_on": 1700000001,
+       "tags": "",
+       "category": "",
+       "auto_tmm": true,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "name": "Two",
+       "size": 1002,
+       "added_on": 1700000002,
+       "tags": "",
+       "category": "手工分类",
+       "auto_tmm": true,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      },
+      {
+       "hash": "0000000000000000000000000000000000000003",
+       "name": "Three",
+       "size": 1003,
+       "added_on": 1700000003,
+       "tags": "",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      },
+      {
+       "hash": "0000000000000000000000000000000000000004",
+       "name": "Four",
+       "size": 1004,
+       "added_on": 1700000004,
+       "tags": "",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      },
+      {
+       "hash": "0000000000000000000000000000000000000005",
+       "name": "Five",
+       "size": 1005,
+       "added_on": 1700000005,
+       "tags": "",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      },
+      {
+       "hash": "0000000000000000000000000000000000000006",
+       "name": "Six",
+       "size": 1006,
+       "added_on": 1700000006,
+       "tags": "",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      }
+     ],
+     "tags": [],
+     "categories": [
+      "手工分类",
+      "电视"
+     ]
+    }
+   ],
+   "config": {
+    "enabled": true,
+    "enabled_tag": false,
+    "downloaders": [
+     "下载器一"
+    ],
+    "tracker_mappings_str": "",
+    "interval": "计划任务",
+    "enabled_category": true
+   },
+   "history": [
+    {
+     "path": "/downloads",
+     "type": "电影",
+     "title": "一",
+     "torrent_site": "甲站",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    },
+    {
+     "path": "/downloads",
+     "type": "电影",
+     "title": "二",
+     "torrent_site": "甲站",
+     "media_source": "themoviedb",
+     "media_id": "102",
+     "download_hash": "0000000000000000000000000000000000000002",
+     "date": "2026-01-01 00:00:00"
+    },
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "三",
+     "torrent_site": "甲站",
+     "media_source": "themoviedb",
+     "media_id": "203",
+     "download_hash": "0000000000000000000000000000000000000003",
+     "date": "2026-01-01 00:00:00"
+    },
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "四",
+     "torrent_site": "甲站",
+     "media_source": "themoviedb",
+     "media_id": "204",
+     "download_hash": "0000000000000000000000000000000000000004",
+     "date": "2026-01-01 00:00:00"
+    },
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "五",
+     "torrent_site": "甲站",
+     "media_source": "douban",
+     "media_id": "205",
+     "download_hash": "0000000000000000000000000000000000000005",
+     "date": "2026-01-01 00:00:00"
+    },
+    {
+     "path": "/downloads",
+     "type": "电视剧",
+     "title": "六",
+     "torrent_site": "甲站",
+     "media_source": null,
+     "media_id": null,
+     "download_hash": "0000000000000000000000000000000000000006",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "media": {
+    "recognize": {},
+    "genres": {
+     "203": [
+      16
+     ],
+     "204": null
+    }
+   },
+   "data": {},
+   "foreign": [],
+   "steps": [
+    {
+     "step": {
+      "kind": "service",
+      "id": "DownloadSiteTag"
+     },
+     "requests": [
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/info",
+       "form": {}
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/setCategory",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000001",
+        "category": "电影"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/createCategory",
+       "form": {
+        "category": "电影"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/setCategory",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000001",
+        "category": "电影"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/setCategory",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000003",
+        "category": "动漫"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/createCategory",
+       "form": {
+        "category": "动漫"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/setCategory",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000003",
+        "category": "动漫"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/setCategory",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000004",
+        "category": "电视"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/setCategory",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000005",
+        "category": "电视"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/setCategory",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000006",
+        "category": "电视"
+       }
+      }
+     ],
+     "calls": [
+      {
+       "genres": [
+        "203",
+        "MediaType.TV"
+       ]
+      },
+      {
+       "genres": [
+        "204",
+        "MediaType.TV"
+       ]
+      }
+     ]
+    },
+    {
+     "step": {
+      "kind": "service",
+      "id": "DownloadSiteTag"
+     },
+     "requests": [
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/info",
+       "form": {}
+      }
+     ],
+     "calls": []
+    }
+   ],
+   "init": {
+    "requests": [],
+    "calls": []
+   },
+   "final": {
+    "config": {
+     "enabled": true,
+     "enabled_tag": false,
+     "downloaders": [
+      "下载器一"
+     ],
+     "tracker_mappings_str": "",
+     "interval": "计划任务",
+     "enabled_category": true
+    },
+    "data": {},
+    "clients": {
+     "下载器一": {
+      "torrents": [
+       {
+        "hash": "0000000000000000000000000000000000000001",
+        "tags": "",
+        "category": "电影"
+       },
+       {
+        "hash": "0000000000000000000000000000000000000002",
+        "tags": "",
+        "category": "手工分类"
+       },
+       {
+        "hash": "0000000000000000000000000000000000000003",
+        "tags": "",
+        "category": "动漫"
+       },
+       {
+        "hash": "0000000000000000000000000000000000000004",
+        "tags": "",
+        "category": "电视"
+       },
+       {
+        "hash": "0000000000000000000000000000000000000005",
+        "tags": "",
+        "category": "电视"
+       },
+       {
+        "hash": "0000000000000000000000000000000000000006",
+        "tags": "",
+        "category": "电视"
+       }
+      ],
+      "tags": [],
+      "categories": [
+       "手工分类",
+       "电视",
+       "电影",
+       "动漫"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "name": "补全：系列与未知类型",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "One",
+       "size": 1001,
+       "added_on": 1700000001,
+       "tags": "",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "name": "Two",
+       "size": 1002,
+       "added_on": 1700000002,
+       "tags": "",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      }
+     ],
+     "tags": [],
+     "categories": [
+      "电视"
+     ]
+    }
+   ],
+   "config": {
+    "enabled": true,
+    "enabled_tag": false,
+    "downloaders": [
+     "下载器一"
+    ],
+    "tracker_mappings_str": "",
+    "interval": "计划任务",
+    "enabled_category": true
+   },
+   "history": [
+    {
+     "path": "/downloads",
+     "type": "系列",
+     "title": "一",
+     "torrent_site": "甲站",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    },
+    {
+     "path": "/downloads",
+     "type": "未知",
+     "title": "二",
+     "torrent_site": "甲站",
+     "media_source": "themoviedb",
+     "media_id": "102",
+     "download_hash": "0000000000000000000000000000000000000002",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "media": {
+    "recognize": {},
+    "genres": {}
+   },
+   "data": {},
+   "foreign": [],
+   "steps": [
+    {
+     "step": {
+      "kind": "service",
+      "id": "DownloadSiteTag"
+     },
+     "requests": [
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/info",
+       "form": {}
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/setCategory",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000001",
+        "category": "电视"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/setCategory",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000002",
+        "category": "电视"
+       }
+      }
+     ],
+     "calls": []
+    }
+   ],
+   "init": {
+    "requests": [],
+    "calls": []
+   },
+   "final": {
+    "config": {
+     "enabled": true,
+     "enabled_tag": false,
+     "downloaders": [
+      "下载器一"
+     ],
+     "tracker_mappings_str": "",
+     "interval": "计划任务",
+     "enabled_category": true
+    },
+    "data": {},
+    "clients": {
+     "下载器一": {
+      "torrents": [
+       {
+        "hash": "0000000000000000000000000000000000000001",
+        "tags": "",
+        "category": "电视"
+       },
+       {
+        "hash": "0000000000000000000000000000000000000002",
+        "tags": "",
+        "category": "电视"
+       }
+      ],
+      "tags": [],
+      "categories": [
+       "电视"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "name": "补全：查询任务失败",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "One",
+       "size": 1001,
+       "added_on": 1700000001,
+       "tags": "",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      }
+     ],
+     "tags": [],
+     "categories": [],
+     "fail": [
+      {
+       "path": "torrents/info",
+       "times": 2,
+       "status": 500
+      }
+     ]
+    },
+    {
+     "name": "下载器二",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "name": "Two",
+       "size": 1002,
+       "added_on": 1700000002,
+       "tags": "",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      }
+     ],
+     "tags": [],
+     "categories": []
+    }
+   ],
+   "config": {
+    "enabled": true,
+    "enabled_tag": true,
+    "downloaders": [
+     "下载器一",
+     "下载器二"
+    ],
+    "tracker_mappings_str": "",
+    "interval": "计划任务"
+   },
+   "history": [
+    {
+     "path": "/downloads",
+     "type": "电影",
+     "title": "一",
+     "torrent_site": "甲站",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    },
+    {
+     "path": "/downloads",
+     "type": "电影",
+     "title": "二",
+     "torrent_site": "甲站",
+     "media_source": "themoviedb",
+     "media_id": "102",
+     "download_hash": "0000000000000000000000000000000000000002",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "media": {
+    "recognize": {},
+    "genres": {}
+   },
+   "data": {},
+   "foreign": [],
+   "steps": [
+    {
+     "step": {
+      "kind": "service",
+      "id": "DownloadSiteTag"
+     },
+     "requests": [
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/info",
+       "form": {}
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/info",
+       "form": {}
+      },
+      {
+       "client": "下载器二",
+       "method": "POST",
+       "path": "torrents/info",
+       "form": {}
+      },
+      {
+       "client": "下载器二",
+       "method": "POST",
+       "path": "torrents/addTags",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000002",
+        "tags": "甲站"
+       }
+      }
+     ],
+     "calls": []
+    }
+   ],
+   "init": {
+    "requests": [],
+    "calls": []
+   },
+   "final": {
+    "config": {
+     "enabled": true,
+     "enabled_tag": true,
+     "downloaders": [
+      "下载器一",
+      "下载器二"
+     ],
+     "tracker_mappings_str": "",
+     "interval": "计划任务"
+    },
+    "data": {},
+    "clients": {
+     "下载器一": {
+      "torrents": [
+       {
+        "hash": "0000000000000000000000000000000000000001",
+        "tags": "",
+        "category": ""
+       }
+      ],
+      "tags": [],
+      "categories": []
+     },
+     "下载器二": {
+      "torrents": [
+       {
+        "hash": "0000000000000000000000000000000000000002",
+        "tags": "甲站",
+        "category": ""
+       }
+      ],
+      "tags": [
+       "甲站"
+      ],
+      "categories": []
+     }
+    }
+   }
+  },
+  {
+   "name": "补全：单个任务失败",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "One",
+       "size": 1001,
+       "added_on": 1700000001,
+       "tags": "",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "name": "Two",
+       "size": 1002,
+       "added_on": 1700000002,
+       "tags": "",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": [
+        {
+         "url": "https://alpha.example/announce?passkey=contract-passkey",
+         "tier": 0,
+         "status": 2,
+         "msg": ""
+        }
+       ]
+      },
+      {
+       "hash": "0000000000000000000000000000000000000003",
+       "name": "Three",
+       "size": 1003,
+       "added_on": 1700000003,
+       "tags": "",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      }
+     ],
+     "tags": [],
+     "categories": [],
+     "fail": [
+      {
+       "path": "torrents/addTags",
+       "times": 1,
+       "status": 409
+      },
+      {
+       "path": "torrents/trackers",
+       "times": 1,
+       "status": 404
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enabled": true,
+    "enabled_tag": true,
+    "downloaders": [
+     "下载器一"
+    ],
+    "tracker_mappings_str": "",
+    "interval": "计划任务"
+   },
+   "history": [
+    {
+     "path": "/downloads",
+     "type": "电影",
+     "title": "一",
+     "torrent_site": "甲站",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    },
+    {
+     "path": "/downloads",
+     "type": "电影",
+     "title": "三",
+     "torrent_site": "甲站",
+     "media_source": "themoviedb",
+     "media_id": "103",
+     "download_hash": "0000000000000000000000000000000000000003",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "media": {
+    "recognize": {},
+    "genres": {}
+   },
+   "data": {},
+   "foreign": [],
+   "steps": [
+    {
+     "step": {
+      "kind": "service",
+      "id": "DownloadSiteTag"
+     },
+     "requests": [
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/info",
+       "form": {}
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/addTags",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000001",
+        "tags": "甲站"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/trackers",
+       "form": {
+        "hash": "0000000000000000000000000000000000000002"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/addTags",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000003",
+        "tags": "甲站"
+       }
+      }
+     ],
+     "calls": []
+    }
+   ],
+   "init": {
+    "requests": [],
+    "calls": []
+   },
+   "final": {
+    "config": {
+     "enabled": true,
+     "enabled_tag": true,
+     "downloaders": [
+      "下载器一"
+     ],
+     "tracker_mappings_str": "",
+     "interval": "计划任务"
+    },
+    "data": {},
+    "clients": {
+     "下载器一": {
+      "torrents": [
+       {
+        "hash": "0000000000000000000000000000000000000001",
+        "tags": "",
+        "category": ""
+       },
+       {
+        "hash": "0000000000000000000000000000000000000002",
+        "tags": "",
+        "category": ""
+       },
+       {
+        "hash": "0000000000000000000000000000000000000003",
+        "tags": "甲站",
+        "category": ""
+       }
+      ],
+      "tags": [
+       "甲站"
+      ],
+      "categories": []
+     }
+    }
+   }
+  },
+  {
+   "name": "补全：没有任务",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [],
+     "tags": [
+      "甲站"
+     ],
+     "categories": []
+    }
+   ],
+   "config": {
+    "enabled": true,
+    "enabled_tag": true,
+    "downloaders": [
+     "下载器一"
+    ],
+    "tracker_mappings_str": "",
+    "interval": "计划任务",
+    "enabled_del_tags": true
+   },
+   "history": [],
+   "media": {
+    "recognize": {},
+    "genres": {}
+   },
+   "data": {},
+   "foreign": [],
+   "steps": [
+    {
+     "step": {
+      "kind": "service",
+      "id": "DownloadSiteTag"
+     },
+     "requests": [
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/info",
+       "form": {}
+      }
+     ],
+     "calls": []
+    }
+   ],
+   "init": {
+    "requests": [
+     {
+      "client": "下载器一",
+      "method": "POST",
+      "path": "sync/maindata",
+      "form": {
+       "rid": "0"
+      }
+     }
+    ],
+    "calls": []
+   },
+   "final": {
+    "config": {
+     "enabled": true,
+     "enabled_tag": true,
+     "downloaders": [
+      "下载器一"
+     ],
+     "tracker_mappings_str": "",
+     "interval": "计划任务",
+     "enabled_del_tags": true
+    },
+    "data": {},
+    "clients": {
+     "下载器一": {
+      "torrents": [],
+      "tags": [
+       "甲站"
+      ],
+      "categories": []
+     }
+    }
+   }
+  },
+  {
+   "name": "清理：补全之后",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "One",
+       "size": 1001,
+       "added_on": 1700000001,
+       "tags": "甲站, 一",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      }
+     ],
+     "tags": [
+      "乙站",
+      "二",
+      "手工",
+      "MOVIEPILOT",
+      "已整理",
+      "刷流-甲站",
+      "站点/乙站",
+      "别的站"
+     ],
+     "categories": []
+    }
+   ],
+   "config": {
+    "enabled": true,
+    "enabled_tag": true,
+    "downloaders": [
+     "下载器一"
+    ],
+    "tracker_mappings_str": "",
+    "interval": "计划任务",
+    "enabled_media_tag": true,
+    "enabled_del_tags": true
+   },
+   "history": [
+    {
+     "path": "/downloads",
+     "type": "电影",
+     "title": "一",
+     "torrent_site": "甲站",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    },
+    {
+     "path": "/downloads",
+     "type": "电影",
+     "title": "二",
+     "torrent_site": "甲站",
+     "media_source": "themoviedb",
+     "media_id": "102",
+     "download_hash": "0000000000000000000000000000000000000002",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "media": {
+    "recognize": {},
+    "genres": {}
+   },
+   "data": {},
+   "foreign": [
+    "手工",
+    "MOVIEPILOT",
+    "已整理",
+    "刷流-甲站",
+    "站点/乙站",
+    "别的站"
+   ],
+   "steps": [
+    {
+     "step": {
+      "kind": "service",
+      "id": "DownloadSiteTag"
+     },
+     "requests": [
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/info",
+       "form": {}
+      },
+      {
+       "client": "下载器一",
+       "method": "GET",
+       "path": "torrents/tags",
+       "form": {}
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/info",
+       "form": {}
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/deleteTags",
+       "form": {
+        "tags": "MOVIEPILOT,乙站,二,别的站,刷流-甲站,已整理,手工,站点/乙站"
+       }
+      }
+     ],
+     "calls": []
+    }
+   ],
+   "init": {
+    "requests": [
+     {
+      "client": "下载器一",
+      "method": "POST",
+      "path": "sync/maindata",
+      "form": {
+       "rid": "0"
+      }
+     }
+    ],
+    "calls": []
+   },
+   "final": {
+    "config": {
+     "enabled": true,
+     "enabled_tag": true,
+     "downloaders": [
+      "下载器一"
+     ],
+     "tracker_mappings_str": "",
+     "interval": "计划任务",
+     "enabled_media_tag": true,
+     "enabled_del_tags": true
+    },
+    "data": {},
+    "clients": {
+     "下载器一": {
+      "torrents": [
+       {
+        "hash": "0000000000000000000000000000000000000001",
+        "tags": "甲站, 一",
+        "category": ""
+       }
+      ],
+      "tags": [
+       "一",
+       "甲站"
+      ],
+      "categories": []
+     }
+    }
+   }
+  },
+  {
+   "name": "清理：任务删除之后",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "One",
+       "size": 1001,
+       "added_on": 1700000001,
+       "tags": "站点-甲站",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      },
+      {
+       "hash": "0000000000000000000000000000000000000002",
+       "name": "Two",
+       "size": 1002,
+       "added_on": 1700000002,
+       "tags": "站点-乙站, 手工",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      },
+      {
+       "hash": "0000000000000000000000000000000000000003",
+       "name": "Three",
+       "size": 1003,
+       "added_on": 1700000003,
+       "tags": "站点-旧站",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      }
+     ],
+     "tags": [],
+     "categories": []
+    },
+    {
+     "name": "下载器二",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000004",
+       "name": "Four",
+       "size": 1004,
+       "added_on": 1700000004,
+       "tags": "站点-甲站",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      }
+     ],
+     "tags": [],
+     "categories": []
+    }
+   ],
+   "config": {
+    "enabled": true,
+    "enabled_tag": true,
+    "downloaders": [
+     "下载器一",
+     "下载器二"
+    ],
+    "tracker_mappings_str": "",
+    "interval": "计划任务",
+    "enabled_del_tags": true,
+    "site_prefix": "站点-"
+   },
+   "history": [
+    {
+     "path": "/downloads",
+     "type": "电影",
+     "title": "三",
+     "torrent_site": "旧站",
+     "media_source": "themoviedb",
+     "media_id": "103",
+     "download_hash": "0000000000000000000000000000000000000003",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "media": {
+    "recognize": {},
+    "genres": {}
+   },
+   "data": {},
+   "foreign": [
+    "手工"
+   ],
+   "steps": [
+    {
+     "step": {
+      "kind": "service",
+      "id": "DeleteUnusedTags"
+     },
+     "requests": [
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "sync/maindata",
+       "form": {
+        "rid": "1"
+       }
+      },
+      {
+       "client": "下载器二",
+       "method": "POST",
+       "path": "sync/maindata",
+       "form": {
+        "rid": "1"
+       }
+      }
+     ],
+     "calls": []
+    },
+    {
+     "step": {
+      "kind": "remove",
+      "client": "下载器一",
+      "index": 2
+     },
+     "requests": [],
+     "calls": []
+    },
+    {
+     "step": {
+      "kind": "service",
+      "id": "DeleteUnusedTags"
+     },
+     "requests": [
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "sync/maindata",
+       "form": {
+        "rid": "2"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "GET",
+       "path": "torrents/tags",
+       "form": {}
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/info",
+       "form": {}
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/deleteTags",
+       "form": {
+        "tags": "手工,站点-乙站"
+       }
+      },
+      {
+       "client": "下载器二",
+       "method": "POST",
+       "path": "sync/maindata",
+       "form": {
+        "rid": "2"
+       }
+      }
+     ],
+     "calls": []
+    },
+    {
+     "step": {
+      "kind": "restart",
+      "client": "下载器一"
+     },
+     "requests": [],
+     "calls": []
+    },
+    {
+     "step": {
+      "kind": "remove",
+      "client": "下载器一",
+      "index": 3
+     },
+     "requests": [],
+     "calls": []
+    },
+    {
+     "step": {
+      "kind": "service",
+      "id": "DeleteUnusedTags"
+     },
+     "requests": [
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "sync/maindata",
+       "form": {
+        "rid": "3"
+       }
+      },
+      {
+       "client": "下载器二",
+       "method": "POST",
+       "path": "sync/maindata",
+       "form": {
+        "rid": "3"
+       }
+      }
+     ],
+     "calls": []
+    },
+    {
+     "step": {
+      "kind": "service",
+      "id": "DeleteUnusedTags"
+     },
+     "requests": [
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "sync/maindata",
+       "form": {
+        "rid": "1"
+       }
+      },
+      {
+       "client": "下载器二",
+       "method": "POST",
+       "path": "sync/maindata",
+       "form": {
+        "rid": "4"
+       }
+      }
+     ],
+     "calls": []
+    }
+   ],
+   "init": {
+    "requests": [
+     {
+      "client": "下载器一",
+      "method": "POST",
+      "path": "sync/maindata",
+      "form": {
+       "rid": "0"
+      }
+     },
+     {
+      "client": "下载器二",
+      "method": "POST",
+      "path": "sync/maindata",
+      "form": {
+       "rid": "0"
+      }
+     }
+    ],
+    "calls": []
+   },
+   "final": {
+    "config": {
+     "enabled": true,
+     "enabled_tag": true,
+     "downloaders": [
+      "下载器一",
+      "下载器二"
+     ],
+     "tracker_mappings_str": "",
+     "interval": "计划任务",
+     "enabled_del_tags": true,
+     "site_prefix": "站点-"
+    },
+    "data": {},
+    "clients": {
+     "下载器一": {
+      "torrents": [
+       {
+        "hash": "0000000000000000000000000000000000000001",
+        "tags": "站点-甲站",
+        "category": ""
+       }
+      ],
+      "tags": [
+       "站点-旧站",
+       "站点-甲站"
+      ],
+      "categories": []
+     },
+     "下载器二": {
+      "torrents": [
+       {
+        "hash": "0000000000000000000000000000000000000004",
+        "tags": "站点-甲站",
+        "category": ""
+       }
+      ],
+      "tags": [
+       "站点-甲站"
+      ],
+      "categories": []
+     }
+    }
+   }
+  },
+  {
+   "name": "清理：都不是本插件的",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "One",
+       "size": 1001,
+       "added_on": 1700000001,
+       "tags": "",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      }
+     ],
+     "tags": [
+      "手工",
+      "电影二"
+     ],
+     "categories": []
+    }
+   ],
+   "config": {
+    "enabled": true,
+    "enabled_tag": false,
+    "downloaders": [
+     "下载器一"
+    ],
+    "tracker_mappings_str": "",
+    "interval": "计划任务",
+    "enabled_media_tag": false,
+    "enabled_del_tags": true
+   },
+   "history": [
+    {
+     "path": "/downloads",
+     "type": "电影",
+     "title": "电影二",
+     "torrent_site": "甲站",
+     "media_source": "themoviedb",
+     "media_id": "102",
+     "download_hash": "0000000000000000000000000000000000000002",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "media": {
+    "recognize": {},
+    "genres": {}
+   },
+   "data": {},
+   "foreign": [
+    "手工",
+    "电影二"
+   ],
+   "steps": [
+    {
+     "step": {
+      "kind": "remove",
+      "client": "下载器一",
+      "index": 9
+     },
+     "requests": [],
+     "calls": []
+    },
+    {
+     "step": {
+      "kind": "service",
+      "id": "DeleteUnusedTags"
+     },
+     "requests": [
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "sync/maindata",
+       "form": {
+        "rid": "1"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "GET",
+       "path": "torrents/tags",
+       "form": {}
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/info",
+       "form": {}
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/deleteTags",
+       "form": {
+        "tags": "手工,电影二"
+       }
+      }
+     ],
+     "calls": []
+    }
+   ],
+   "init": {
+    "requests": [
+     {
+      "client": "下载器一",
+      "method": "POST",
+      "path": "sync/maindata",
+      "form": {
+       "rid": "0"
+      }
+     }
+    ],
+    "calls": []
+   },
+   "final": {
+    "config": {
+     "enabled": true,
+     "enabled_tag": false,
+     "downloaders": [
+      "下载器一"
+     ],
+     "tracker_mappings_str": "",
+     "interval": "计划任务",
+     "enabled_media_tag": false,
+     "enabled_del_tags": true
+    },
+    "data": {},
+    "clients": {
+     "下载器一": {
+      "torrents": [
+       {
+        "hash": "0000000000000000000000000000000000000001",
+        "tags": "",
+        "category": ""
+       }
+      ],
+      "tags": [],
+      "categories": []
+     }
+    }
+   }
+  },
+  {
+   "name": "清理：标签都在用",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "One",
+       "size": 1001,
+       "added_on": 1700000001,
+       "tags": "甲站, 手工",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      }
+     ],
+     "tags": [],
+     "categories": []
+    }
+   ],
+   "config": {
+    "enabled": true,
+    "enabled_tag": true,
+    "downloaders": [
+     "下载器一"
+    ],
+    "tracker_mappings_str": "",
+    "interval": "计划任务",
+    "enabled_del_tags": true
+   },
+   "history": [
+    {
+     "path": "/downloads",
+     "type": "电影",
+     "title": "一",
+     "torrent_site": "甲站",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "media": {
+    "recognize": {},
+    "genres": {}
+   },
+   "data": {},
+   "foreign": [],
+   "steps": [
+    {
+     "step": {
+      "kind": "service",
+      "id": "DownloadSiteTag"
+     },
+     "requests": [
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/info",
+       "form": {}
+      },
+      {
+       "client": "下载器一",
+       "method": "GET",
+       "path": "torrents/tags",
+       "form": {}
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/info",
+       "form": {}
+      }
+     ],
+     "calls": []
+    }
+   ],
+   "init": {
+    "requests": [
+     {
+      "client": "下载器一",
+      "method": "POST",
+      "path": "sync/maindata",
+      "form": {
+       "rid": "0"
+      }
+     }
+    ],
+    "calls": []
+   },
+   "final": {
+    "config": {
+     "enabled": true,
+     "enabled_tag": true,
+     "downloaders": [
+      "下载器一"
+     ],
+     "tracker_mappings_str": "",
+     "interval": "计划任务",
+     "enabled_del_tags": true
+    },
+    "data": {},
+    "clients": {
+     "下载器一": {
+      "torrents": [
+       {
+        "hash": "0000000000000000000000000000000000000001",
+        "tags": "甲站, 手工",
+        "category": ""
+       }
+      ],
+      "tags": [
+       "手工",
+       "甲站"
+      ],
+      "categories": []
+     }
+    }
+   }
+  },
+  {
+   "name": "停用时立即运行一次",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "One",
+       "size": 1001,
+       "added_on": 1700000001,
+       "tags": "",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      }
+     ],
+     "tags": [],
+     "categories": []
+    }
+   ],
+   "config": {
+    "enabled": false,
+    "enabled_tag": true,
+    "downloaders": [
+     "下载器一"
+    ],
+    "tracker_mappings_str": "",
+    "interval": "计划任务",
+    "onlyonce": true
+   },
+   "history": [
+    {
+     "path": "/downloads",
+     "type": "电影",
+     "title": "一",
+     "torrent_site": "甲站",
+     "media_source": "themoviedb",
+     "media_id": "101",
+     "download_hash": "0000000000000000000000000000000000000001",
+     "date": "2026-01-01 00:00:00"
+    }
+   ],
+   "media": {
+    "recognize": {},
+    "genres": {}
+   },
+   "data": {},
+   "foreign": [],
+   "steps": [
+    {
+     "step": {
+      "kind": "once"
+     },
+     "requests": [
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/info",
+       "form": {}
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/addTags",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000001",
+        "tags": "甲站"
+       }
+      }
+     ],
+     "calls": []
+    }
+   ],
+   "init": {
+    "requests": [],
+    "calls": []
+   },
+   "final": {
+    "config": {
+     "enabled": false,
+     "enabled_tag": true,
+     "downloaders": [
+      "下载器一"
+     ],
+     "tracker_mappings_str": "",
+     "interval": "计划任务",
+     "onlyonce": false
+    },
+    "data": {},
+    "clients": {
+     "下载器一": {
+      "torrents": [
+       {
+        "hash": "0000000000000000000000000000000000000001",
+        "tags": "甲站",
+        "category": ""
+       }
+      ],
+      "tags": [
+       "甲站"
+      ],
+      "categories": []
+     }
+    }
+   }
+  },
+  {
+   "name": "旧版配置",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "One",
+       "size": 1001,
+       "added_on": 1700000001,
+       "tags": "",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": [
+        {
+         "url": "https://t.chdbits.xyz/announce?passkey=contract-passkey",
+         "tier": 0,
+         "status": 2,
+         "msg": ""
+        }
+       ]
+      }
+     ],
+     "tags": [],
+     "categories": []
+    }
+   ],
+   "config": {
+    "enabled": true,
+    "onlyonce": false,
+    "interval": "固定间隔",
+    "interval_cron": "",
+    "interval_time": "3",
+    "interval_unit": "小时",
+    "enabled_media_tag": false,
+    "enabled_tag": true,
+    "enabled_category": false,
+    "category_movie": "",
+    "category_tv": null,
+    "category_anime": "动漫",
+    "downloaders": [
+     "下载器一"
+    ]
+   },
+   "history": [],
+   "media": {
+    "recognize": {},
+    "genres": {}
+   },
+   "data": {},
+   "foreign": [],
+   "steps": [
+    {
+     "step": {
+      "kind": "service",
+      "id": "DownloadSiteTag"
+     },
+     "requests": [
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/info",
+       "form": {}
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/trackers",
+       "form": {
+        "hash": "0000000000000000000000000000000000000001"
+       }
+      },
+      {
+       "client": "下载器一",
+       "method": "POST",
+       "path": "torrents/addTags",
+       "form": {
+        "hashes": "0000000000000000000000000000000000000001",
+        "tags": "映射站"
+       }
+      }
+     ],
+     "calls": []
+    }
+   ],
+   "init": {
+    "requests": [],
+    "calls": []
+   },
+   "final": {
+    "config": {
+     "enabled": true,
+     "onlyonce": false,
+     "interval": "固定间隔",
+     "interval_cron": "",
+     "interval_time": "3",
+     "interval_unit": "小时",
+     "enabled_media_tag": false,
+     "enabled_tag": true,
+     "enabled_category": false,
+     "category_movie": "",
+     "category_tv": null,
+     "category_anime": "动漫",
+     "downloaders": [
+      "下载器一"
+     ],
+     "tracker_mappings_str": "chdbits.xyz -> ptchdbits.co\nagsvpt.trackers.work -> agsvpt.com\ntracker.cinefiles.info -> audiences.me\n# 格式说明：tracker域名 -> 映射域名\n# 使用 -> 作为分隔符\n# 每行一个映射规则，空行和以#开头的行会被忽略\n# 站点管理中必须存在对应的域名才能生效"
+    },
+    "data": {},
+    "clients": {
+     "下载器一": {
+      "torrents": [
+       {
+        "hash": "0000000000000000000000000000000000000001",
+        "tags": "映射站",
+        "category": ""
+       }
+      ],
+      "tags": [
+       "映射站"
+      ],
+      "categories": []
+     }
+    }
+   }
+  },
+  {
+   "name": "没有选择下载器",
+   "clients": [
+    {
+     "name": "下载器一",
+     "torrents": [
+      {
+       "hash": "0000000000000000000000000000000000000001",
+       "name": "One",
+       "size": 1001,
+       "added_on": 1700000001,
+       "tags": "",
+       "category": "",
+       "auto_tmm": false,
+       "state": "stalledUP",
+       "progress": 1,
+       "trackers": []
+      }
+     ],
+     "tags": [],
+     "categories": []
+    }
+   ],
+   "config": {
+    "enabled": true,
+    "enabled_tag": true,
+    "downloaders": [],
+    "tracker_mappings_str": "",
+    "interval": "计划任务"
+   },
+   "history": [],
+   "media": {
+    "recognize": {},
+    "genres": {}
+   },
+   "data": {},
+   "foreign": [],
+   "steps": [
+    {
+     "step": {
+      "kind": "service",
+      "id": "DownloadSiteTag"
+     },
+     "requests": [],
+     "calls": []
+    },
+    {
+     "step": {
+      "kind": "event",
+      "data": {
+       "hash": "0000000000000000000000000000000000000001",
+       "downloader": "下载器一",
+       "context": {
+        "torrent_info": {
+         "site_name": "甲站"
+        },
+        "media_info": {
+         "title": "合成电影",
+         "type": "电影",
+         "genre_ids": []
+        }
+       }
+      }
+     },
+     "requests": [],
+     "calls": []
+    }
+   ],
+   "init": {
+    "requests": [],
+    "calls": []
+   },
+   "final": {
+    "config": {
+     "enabled": true,
+     "enabled_tag": true,
+     "downloaders": [],
+     "tracker_mappings_str": "",
+     "interval": "计划任务"
+    },
+    "data": {},
+    "clients": {
+     "下载器一": {
+      "torrents": [
+       {
+        "hash": "0000000000000000000000000000000000000001",
+        "tags": "",
+        "category": ""
+       }
+      ],
+      "tags": [],
+      "categories": []
+     }
+    }
+   }
+  }
+ ]
+}

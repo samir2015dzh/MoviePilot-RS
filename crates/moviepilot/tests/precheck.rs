@@ -464,7 +464,12 @@ async fn fill_with_problems(db: &TestDb, media: &str) {
     save(
         &mut conn,
         "UserInstalledPlugins",
-        &json!(["AutoSignIn", "SomePlugin", "AIRecognizerEnhancer"]),
+        &json!([
+            "AutoSignIn",
+            "SomePlugin",
+            "AIRecognizerEnhancer",
+            "DownloadSiteTag"
+        ]),
     )
     .await;
     save(
@@ -690,6 +695,7 @@ async fn every_problem_is_listed_without_any_secret() {
             "类型 rclone）在 Rust 版里不可用（没有启用）",
             "bangumi",
             "redis",
+            "切换后沿用原来的配置和数据，不用处理：DownloadSiteTag",
         ],
     );
 }

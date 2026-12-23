@@ -33,10 +33,13 @@ const SERVICES: [(&str, &str, &[&str], &str); 4] = [
 /// 已经去掉的元数据来源（#20）。
 const MEDIA_SOURCES: [&str; 4] = ["bangumi", "anilist", "imdb", "tvdb"];
 
-/// 计划做成内置功能的插件（#99 到 #105）。这几张单合并后把对应的条目去掉，或改成直接说明可用。
-const PLANNED_PLUGINS: [&str; 9] = [
+/// 已经做成内置功能的插件，配置与数据接着用。
+const BUILT_IN_PLUGINS: &[&str] = &[
+    "DownloadSiteTag", // #99
+];
+/// 计划做成内置功能的插件（#99 到 #105）。做好一个就移到 [`BUILT_IN_PLUGINS`]。
+const PLANNED_PLUGINS: &[&str] = &[
     "AutoSignIn",
-    "DownloadSiteTag",
     "DownloaderHelper",
     "EpisodeGroupMeta",
     "RemoteIdentifiers",
@@ -109,8 +112,10 @@ fn plugins(item: &mut Item, installed: &BTreeSet<String>) {
             .join("、")
     };
     let known = |ids: &[&str], id: &String| ids.contains(&id.as_str());
+    let (built_in, rest): (Vec<_>, Vec<_>) =
+        installed.iter().partition(|id| known(BUILT_IN_PLUGINS, id));
     let (planned, rest): (Vec<_>, Vec<_>) =
-        installed.iter().partition(|id| known(&PLANNED_PLUGINS, id));
+        rest.into_iter().partition(|id| known(PLANNED_PLUGINS, id));
     let (later, gone): (Vec<_>, Vec<_>) =
         rest.into_iter().partition(|id| known(&LATER_PLUGINS, id));
     if !gone.is_empty() {
@@ -139,6 +144,12 @@ fn plugins(item: &mut Item, installed: &BTreeSet<String>) {
             ),
             "对照所用版本的发布说明确认；没有做好的切换后暂时不可用",
         );
+    }
+    if !built_in.is_empty() {
+        item.info(format!(
+            "这些插件已经是 Rust 版的内置功能，切换后沿用原来的配置和数据，不用处理：{}",
+            list(built_in)
+        ));
     }
 }
 

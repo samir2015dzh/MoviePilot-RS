@@ -8,18 +8,73 @@ use jiff::tz::TimeZone;
 use mp_api::AppState;
 use mp_api::interaction::Interaction;
 use mp_auth::service::AuthService;
+use mp_download::DownloaderRuntime;
+use mp_downloader::parse_downloader_configs;
+use mp_downloader::qbittorrent::Qbittorrent;
 use mp_message::system::SystemMessage;
 use mp_message::{Message, MessageService, RenderContext};
 use mp_plugin::runtime::{PluginRuntime, RuntimeParts};
 use mp_plugin::{Host, PluginStore, Registration};
+use mp_plugin_downloadtag::host::{ChainMedia, Downloaders, HostSettings, ResourceSites};
+use mp_recognize::ChainHandle;
 use mp_resource::SiteResources;
 use mp_runtime::event::{BoxFuture, EventBus};
 use mp_runtime::scheduler::{Scheduler, SchedulerConfig};
 use tokio::sync::watch;
 
 /// 编译进程序的插件；次序即 Python 里同一事件的处理次序。
-pub fn registrations() -> Vec<Registration> {
-    Vec::new()
+pub fn registrations(
+    auth: &Arc<AuthService>,
+    downloader: &DownloaderRuntime,
+    chain: &ChainHandle,
+    resources: Option<&SiteResources>,
+) -> Vec<Registration> {
+    vec![download_tag(auth, downloader, chain, resources)]
+}
+
+/// 下载任务分类与标签（#99）。
+fn download_tag(
+    auth: &Arc<AuthService>,
+    downloader: &DownloaderRuntime,
+    chain: &ChainHandle,
+    resources: Option<&SiteResources>,
+) -> Registration {
+    let settings = Arc::clone(auth);
+    mp_plugin_downloadtag::registration(mp_plugin_downloadtag::Deps {
+        pool: auth.pool().clone(),
+        downloaders: Arc::new(Qbittorrents(downloader.clone())),
+        sites: Arc::new(ResourceSites(
+            resources.map(|resources| Arc::new(resources.clone()) as _),
+        )),
+        media: Arc::new(ChainMedia(chain.clone())),
+        settings: Arc::new(move || {
+            let settings = settings.settings();
+            HostSettings {
+                anime_genres: settings.anime_genreids.clone(),
+                torrent_tag: settings.torrent_tag.clone(),
+            }
+        }),
+    })
+}
+
+/// 已配置的 qBittorrent 下载器。
+struct Qbittorrents(DownloaderRuntime);
+
+impl Downloaders for Qbittorrents {
+    fn names(&self) -> Vec<String> {
+        parse_downloader_configs(&self.0.downloaders_config())
+            .into_iter()
+            .filter(|config| config.is_enabled() && config.kind.as_deref() == Some("qbittorrent"))
+            .filter_map(|config| config.name)
+            .collect()
+    }
+
+    fn instances(&self) -> Vec<(String, Arc<Qbittorrent>)> {
+        let instances = self.0.qbittorrent().get_instances().into_iter();
+        instances
+            .filter_map(|(name, client)| Some((name?, client)))
+            .collect()
+    }
 }
 
 /// 插件用到的宿主能力。
