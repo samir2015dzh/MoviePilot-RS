@@ -37,6 +37,7 @@ const MEDIA_SOURCES: [&str; 4] = ["bangumi", "anilist", "imdb", "tvdb"];
 const BUILTIN_PLUGINS: &[&str] = &[
     "DownloadSiteTag",   // #99
     "RemoteIdentifiers", // #101
+    "SiteStatistic",     // #104
     "SubscribeGroup",    // #100
     "USyncIdentifiers",  // #101
 ];
@@ -46,7 +47,6 @@ const PLANNED_PLUGINS: &[&str] = &[
     "DownloaderHelper",
     "EpisodeGroupMeta",
     "SiteRefresh",
-    "SiteStatistic",
 ];
 /// 切换稳定后才做的插件（#107）。
 const LATER_PLUGINS: [&str; 1] = ["AIRecognizerEnhancer"];

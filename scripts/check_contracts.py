@@ -2219,6 +2219,32 @@ def _check_plugin_identifiers() -> list[str]:
     return errors
 
 
+def _check_site_statistic() -> list[str]:
+    """site_statistic/（工单 #104）：场景与步数同 meta 一致，每一步都有结果，写明插件来源，站点与密钥都是合成的。"""
+    path = ROOT / "site_statistic" / "scenarios.json"
+    if not path.is_file():
+        return ["缺少 contracts/site_statistic/scenarios.json"]
+    text = path.read_text(encoding="utf-8")
+    document = json.loads(text)
+    errors: list[str] = []
+    meta, scenarios = document["meta"], document["scenarios"]
+    steps = [step for scene in scenarios for step in scene["steps"]]
+    if not scenarios or meta.get("scenarios") != len(scenarios) or meta.get("steps") != len(steps):
+        errors.append("site_statistic/scenarios.json 的 meta 计数与内容不符")
+    if len({scene["name"] for scene in scenarios}) != len(scenarios):
+        errors.append("site_statistic/scenarios.json 有重复名称")
+    if any("result" not in step for step in steps):
+        errors.append("site_statistic/scenarios.json 有没有结果的步骤")
+    if not re.fullmatch("[0-9a-f]{40}", (meta.get("plugin") or {}).get("sha", "")):
+        errors.append("site_statistic/scenarios.json 没有写明插件的来源提交")
+    if not document["api_token"].startswith("contract-") or text.count(document["api_token"]) != 1:
+        errors.append("site_statistic/scenarios.json 的接口密钥不是合成值，或出现在结果里")
+    domains = [item["domain"] for scene in scenarios for item in [*scene["sites"], *scene["rows"]]]
+    if any(not domain.endswith(".example") for domain in domains):
+        errors.append("site_statistic/scenarios.json 含有合成值以外的站点")
+    return errors
+
+
 def _check_subscribe_group() -> list[str]:
     """subscribe_group/（工单 #100）：计数同 meta 一致，八个字段都有写入的样例，两种事件都有不写的样例，只有合成域名。"""
     documents = {}
@@ -2494,6 +2520,7 @@ def main() -> int:
     errors.extend(_check_plugin())
     errors.extend(_check_download_tag())
     errors.extend(_check_plugin_identifiers())
+    errors.extend(_check_site_statistic())
     errors.extend(_check_subscribe_group())
     errors.extend(_check_user())
     errors.extend(_check_subscribe())

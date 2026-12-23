@@ -5,6 +5,7 @@
 
 mod downloadtag;
 mod identifiers;
+mod sitestatistic;
 mod subscribegroup;
 
 use mp_download::DownloaderRuntime;

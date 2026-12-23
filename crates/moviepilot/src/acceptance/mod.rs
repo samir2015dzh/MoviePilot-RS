@@ -49,6 +49,7 @@ use crate::cookiecloud::CookieCloudJob;
 use crate::maintenance::MaintenanceJobs;
 use crate::mediaserver::MediaServerJob;
 use crate::restart::ManagedRestart;
+use crate::site_data::SiteDataJob;
 use crate::site_fakes::FakeSites;
 use crate::subscribe_refresh::SubscribeRefreshJob;
 use crate::subscribe_search::SubscribeSearchJobs;
@@ -63,6 +64,8 @@ const CATEGORY: &str = "国产剧";
 /// 合成的站点密钥与 Cookie，任何对外内容里都不应出现。
 pub const PASSKEY: &str = "passkey-000000";
 pub const COOKIE: &str = "uid=1; pass=cookie-000000";
+/// 站点用户数据接口的密钥。
+pub const SITE_KEY: &str = "site-key-000000";
 /// 两集的种子名。
 const FIRST: &str = "Night.Train.S01E01.2023.1080p.WEB-DL-GRP1";
 const SECOND: &str = "Night.Train.S01E02.2023.1080p.WEB-DL-GRP1";
@@ -242,7 +245,11 @@ fn indexer(stand: &Stand) -> Value {
     let list = scenarios.iter().find(|s| s["name"] == "list").unwrap();
     let mut indexer = list["indexer_list"][0].clone();
     indexer["domain"] = json!(format!("{}/", stand.url()));
+    indexer["url"] = indexer["domain"].clone();
     indexer["cookie"] = json!(COOKIE);
+    indexer["schema"] = json!("HDArea");
+    indexer["apikey"] = json!(SITE_KEY);
+    indexer["is_active"] = json!(true);
     indexer
 }
 
@@ -470,6 +477,7 @@ fn register_jobs(
     SubscribeSearchJobs::new(state.clone(), Arc::clone(auth)).register(scheduler);
     SubscribeRefreshJob::new(state.clone(), Arc::clone(auth)).register(scheduler);
     MaintenanceJobs::new(state.clone(), Arc::clone(auth)).register(scheduler);
+    SiteDataJob::new(state.clone(), Arc::clone(auth)).register(scheduler, bus);
 }
 
 /// 在随机端口上提供接口，返回端口。
@@ -553,13 +561,15 @@ impl App {
             mediaserver: MediaServerJob::new(mediaserver, Arc::clone(&auth)),
         }
         .register();
+        // 内置插件需要的最高等级。
+        let level = tokio::sync::watch::channel(2).1;
         let plugins = crate::plugins::assemble(
             &state,
             &auth,
             &bus,
             messenger.service(),
             &scheduler,
-            None,
+            Some(level.clone()),
             builtin,
         );
         scheduler.init().await.unwrap();
@@ -574,7 +584,7 @@ impl App {
 
         let (interaction, restart) = interact(&state, &auth, &bus, clock.clone()).await;
 
-        crate::plugins::start(&plugins, &interaction, messenger.service(), None);
+        crate::plugins::start(&plugins, &interaction, messenger.service(), Some(level));
 
         let port = serve(&state).await;
         Self {
