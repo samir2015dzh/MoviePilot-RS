@@ -361,6 +361,18 @@ impl MessageService {
     ///
     /// 失败只记日志，不影响触发通知的业务。
     pub async fn post_message(&self, message: Message, context: RenderContext) {
+        self.post(message, context, false).await;
+    }
+
+    /// 发送有持久记录的通知：同 [`Self::post_message`]，但可以立即发送的不经队列，发完再返回。
+    ///
+    /// 调用方返回后就把记录标为完成。只入队的话，还排在内存里的通知在进程被强行结束时就丢了；Python 也是当场发完才标记。
+    /// 渠道报错只记日志，不重发，与 Python 相同。
+    pub async fn post_message_settled(&self, message: Message, context: RenderContext) {
+        self.post(message, context, true).await;
+    }
+
+    async fn post(&self, message: Message, context: RenderContext, settled: bool) {
         let message = self.render(message, context).await;
         if message.save_history
             && let Err(error) = history::add(&self.inner.pool, &message, &self.local_time()).await
@@ -374,7 +386,11 @@ impl MessageService {
                     if item.message.cards.is_none() {
                         self.announce(&item.message);
                     }
-                    self.inner.queue.submit(item);
+                    if !settled {
+                        self.inner.queue.submit(item);
+                    } else if let Some(message) = self.inner.queue.admit(item) {
+                        self.dispatch(message).await;
+                    }
                 }
             }
             Err(error) => tracing::error!("通知未发送：{error}"),

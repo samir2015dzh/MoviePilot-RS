@@ -211,7 +211,16 @@ fn restore(snapshot: &Map<String, Value>) -> Result<Message, String> {
 
 impl DownloadMessenger for Messenger {
     fn post_message(&self, message: NotificationMessage) -> BoxFuture<'_, ()> {
-        Box::pin(async move { self.post_snapshot(&message.model_dump()).await })
+        Box::pin(async move {
+            match restore(&message.model_dump()) {
+                Ok(message) => {
+                    self.messages
+                        .post_message(message, RenderContext::default())
+                        .await;
+                }
+                Err(error) => tracing::error!("{error}"),
+            }
+        })
     }
 
     fn snapshot(
@@ -244,7 +253,7 @@ impl DownloadMessenger for Messenger {
             match restore(snapshot) {
                 Ok(message) => {
                     self.messages
-                        .post_message(message, RenderContext::default())
+                        .post_message_settled(message, RenderContext::default())
                         .await;
                 }
                 Err(error) => tracing::error!("{error}"),

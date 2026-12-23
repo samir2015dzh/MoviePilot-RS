@@ -23,6 +23,7 @@ mod common;
 
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, RwLock};
+use std::time::Duration;
 
 use axum::Router;
 use axum::body::Body;
@@ -827,6 +828,69 @@ async fn download_add_api_matches_python_contract() {
         failures.len(),
         failures.join("\n")
     );
+}
+
+/// 点了下载马上离开页面：任务已经交给下载器，下载记录也要照常保存（Python 不因客户端断开而中断处理）。
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn download_is_recorded_after_client_disconnects() {
+    let contract = contract();
+    let harness = Harness::new(&contract).await;
+    let scenario = contract["profiles"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .flat_map(|profile| profile["scenarios"].as_array().unwrap())
+        .find(|scenario| {
+            scenario["exchanges"].as_array().unwrap().len() == 1
+                && scenario["exchanges"][0]["response"]["json"]["success"] == true
+                && scenario["tables"]["downloadhistory"]
+                    .as_array()
+                    .is_some_and(|rows| rows.len() == 1)
+        })
+        .unwrap();
+    let server = MockServer::start(scenario["qbittorrent"].as_array().unwrap()).await;
+    let downloaders = denormalize(
+        &server.substitute(&contract["downloaders"]),
+        &harness.root,
+        harness.site_port,
+    );
+    reset_tables(&harness.pool).await;
+    let app = harness
+        .app(downloaders, Arc::new(RecordingSleeper::default()))
+        .await;
+
+    // 让写下载记录停住，在这时断开
+    let mut lock = harness.pool.begin().await.unwrap();
+    sqlx::query("LOCK TABLE downloadhistory IN SHARE MODE")
+        .execute(&mut *lock)
+        .await
+        .unwrap();
+    let blocked = async {
+        let waiting = "SELECT count(*) FROM pg_locks WHERE relation = 'downloadhistory'::regclass AND NOT granted";
+        while sqlx::query_scalar::<_, i64>(waiting)
+            .fetch_one(&mut *lock)
+            .await
+            .unwrap()
+            == 0
+        {
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+    };
+    tokio::select! {
+        reply = harness.request(&app.router, &scenario["exchanges"][0]["request"]) => panic!("没有停住：{reply}"),
+        () = blocked => {}
+        () = tokio::time::sleep(Duration::from_secs(30)) => panic!("没有走到写下载记录"),
+    }
+    lock.rollback().await.unwrap();
+
+    for _ in 0..200 {
+        let tables = tables(&harness.pool).await;
+        if tables["downloadhistory"].as_array().unwrap().len() == 1 {
+            return;
+        }
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+    panic!("断开后没有保存下载记录");
 }
 
 /// 只有 `indexer` 有意义的资源包接口：站点定义的地址与站点表不同。

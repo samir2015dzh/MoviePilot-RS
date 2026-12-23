@@ -2,8 +2,8 @@
 //!
 //! - CPU、内存、系统摘要、本地存储空间：读本机（见 [`crate::sysinfo`]）；
 //! - 后台服务列表与进度：读 [`mp_runtime::scheduler::Scheduler`]（`AppState` 注入）；
-//! - 媒体统计：本月新增（`*_month`）取自整理历史（`mp-history`，#45）；媒体服务器尚未移植，总量与
-//!   Python 版没有媒体服务器时一样为 0；
+//! - 媒体统计：总量是各媒体服务器（或 `name` 指定的一台）的电影、剧集、分集与用户数之和，没有媒体服务器时为 0；
+//!   本月新增（`*_month`）取自整理历史（`mp-history`，#45）；
 //! - 整理趋势（`/dashboard/transfer`）：近 N 天每天成功整理的数量，取自整理历史（#45）；
 //! - 进程列表与网络流量（#92）：只读 `/proc`，见 [`crate::procfs`]；网络流量间隔一秒采样两次；
 //! - 下载器（#52）：各下载器的实时速率与累计量之和，加本地下载目录的剩余空间（按文件系统去重，
@@ -15,6 +15,7 @@ use axum::extract::{Path, State};
 use axum::http::Method;
 use axum::response::Response;
 use axum::routing::get;
+use mp_mediaserver::Statistic;
 use serde_json::{Value, json};
 
 use crate::query::{PAGINATION, Param};
@@ -140,20 +141,31 @@ fn host_routes() -> [Route; 3] {
     ]
 }
 
-/// `GET /dashboard/statistic`：媒体服务器尚未移植，总量为空统计；本月新增取整理历史
-/// （`monthly_media_statistics`）。
-async fn statistic(State(state): State<AppState>) -> Result<Response, ApiError> {
+/// `GET /dashboard/statistic`：总量取各媒体服务器之和，本月新增取整理历史（`monthly_media_statistics`）。
+async fn statistic(State(state): State<AppState>, ctx: Ctx) -> Result<Response, ApiError> {
     let service = state.auth()?;
+    let runtime = state.mediaserver(&service).await?;
+    // 没有启用的媒体服务器，或没有 `name` 指定的那一台，都是缺省的空统计
+    let total = runtime
+        .module()
+        .media_statistic(ctx.query.str("name"))
+        .await
+        .filter(|items| !items.is_empty())
+        .unwrap_or_else(|| vec![Statistic::default()]);
+    let sum =
+        |field: fn(&Statistic) -> Option<i64>| -> i64 { total.iter().filter_map(field).sum() };
+    let has_episodes = total.iter().any(|item| item.episode_count.is_some());
+    // 先问媒体服务器再借数据库连接：对方迟迟不答时不占着连接
     let clock = state.history().clock;
     let mut conn = service.pool().acquire().await?;
     let monthly = mp_history::query::monthly_media_statistics(&mut conn, &clock)
         .await
         .map_err(|e| ApiError::internal(&e))?;
     Ok(response::ok(json!({
-        "movie_count": 0,
-        "tv_count": 0,
-        "episode_count": 0,
-        "user_count": 0,
+        "movie_count": sum(|item| item.movie_count),
+        "tv_count": sum(|item| item.tv_count),
+        "episode_count": has_episodes.then(|| sum(|item| item.episode_count)),
+        "user_count": sum(|item| item.user_count),
         "movie_count_month": monthly.movies,
         "tv_count_month": monthly.tv_shows,
         "episode_count_month": monthly.episodes,

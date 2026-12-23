@@ -264,6 +264,24 @@ async fn run_step(
     }
 }
 
+/// 目录树里的全部中间文件。
+fn partials(directory: &Path) -> Vec<PathBuf> {
+    let mut found = Vec::new();
+    for entry in fs::read_dir(directory).into_iter().flatten().flatten() {
+        let path = entry.path();
+        if entry.file_type().is_ok_and(|kind| kind.is_dir()) {
+            found.extend(partials(&path));
+        } else if path
+            .as_os_str()
+            .as_encoded_bytes()
+            .ends_with(b".mp-partial")
+        {
+            found.push(path);
+        }
+    }
+    found
+}
+
 /// 回放全部场景；`mode` 为 `proxy` 或 `direct`，`make_fs` 为每个场景创建文件系统代理。
 pub async fn replay(contract: &Value, mode: &str, temp_base: &Path, make_fs: &dyn Fn() -> FsProxy) {
     // 与导出脚本的子进程相同（新建文件的权限）。
@@ -320,6 +338,12 @@ pub async fn replay(contract: &Value, mode: &str, temp_base: &Path, make_fs: &dy
         )
         .with_hooks(hooks);
 
+        // 有意不同：Python 只清理超过 24 小时的残留，这里还清理没有进程在写的，所以不到 24 小时的那些由测试占着
+        let _writing: Vec<fs::File> = partials(&root)
+            .iter()
+            .filter_map(|path| fs::File::options().write(true).open(path).ok())
+            .inspect(|file| file.try_lock().unwrap())
+            .collect();
         let expected = scenario["results"][mode].as_array().unwrap();
         for (step_index, step) in scenario["steps"].as_array().unwrap().iter().enumerate() {
             let actual = run_step(

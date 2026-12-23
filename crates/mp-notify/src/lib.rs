@@ -53,7 +53,8 @@
 //!   默认 [`telegram::format::EscapeMarkdown`] 只转义 `MarkdownV2` 特殊字符，长 Markdown 按 4096 字符切分；
 //!   正式服务用 [`telegram::format::NoticeMarkdown`]，另外支持粗体、链接与已有的转义，其余写法按字面显示。
 //!   测试用契约中的 `standardize` 对照表。
-//! - **Rich Message**：`send_msg(rich_message=…)` 直接按纯文本降级路径发送（Python 先尝试 Rich Message 再降级）。
+//! - **Rich Message**：`send_msg(rich_message=…)` 直接按纯文本降级路径发送（Python 先尝试 Rich Message 再降级）；
+//!   通知的结构化正文由 `mp-message` 改用普通消息排版。
 //! - **海报下载**：[`image::ImageFetcher`] 由宿主注入，生产用 [`image::ProxyImageFetcher`]（经 `mp-image` 检查地址并缓存）。
 //! - **远程图片**：注入 [`runtime::NotifyEnv::images`] 后，原图与 `ClawBot` 附图都经它下载，由它检查地址；没有注入时与 Python 一样直接连接。
 //! - **话题 ID**：`TELEGRAM_TOPIC_ID` 只接受 ASCII 数字（Python `str.isdigit()` 也接受其他 Unicode 数字）。

@@ -63,6 +63,15 @@ RUN set -eu; \
         python3 /fetch.py "${base}/${file}" "/resources/${file}"; \
     done
 
+# 内置插件的图标：接口给的是文件名，前端到 /plugin_icon/ 下取。文件名与各插件声明的一致由 docker/tests/control.sh 核对。
+FROM fetch AS icons
+ARG PLUGINS_REF=234c794bb95e9f07ec3094792b936eb786bf9af2
+RUN set -eu; \
+    base="https://raw.githubusercontent.com/jxxghp/MoviePilot-Plugins/${PLUGINS_REF}/icons"; \
+    for file in Chrome_A Element_A Youtube-dl_B database download seed signin statistic teamwork upload words; do \
+        python3 /fetch.py "${base}/${file}.png" "/icons/${file}.png"; \
+    done
+
 
 # ---------------------------------------------------------------- 辅助进程的 Python 环境
 
@@ -77,7 +86,9 @@ RUN python3 -m venv --without-pip /opt/venv \
 
 FROM base AS final
 
+# MALLOC_ARENA_MAX：glibc 默认按核数 × 8 开分配区，后台线程轮流撑大各个分配区，用完的内存长期不归还。可在 compose 中覆盖。
 ENV LANG=C.UTF-8 \
+    MALLOC_ARENA_MAX=2 \
     TZ=Asia/Shanghai \
     HOME=/moviepilot \
     CONFIG_DIR=/config \
@@ -125,6 +136,7 @@ COPY docker/moviepilot /usr/local/bin/moviepilot
 # 资源目录沿用 Python 版的位置：主程序默认在自己所在目录的 app/application/site 下找。
 COPY --from=resources /resources /app/app/application/site
 COPY --from=frontend / /public
+COPY --from=icons /icons /public/plugin_icon
 COPY --from=backend /moviepilot /app/moviepilot
 RUN test -s /public/index.html && /app/moviepilot precheck --help > /dev/null
 

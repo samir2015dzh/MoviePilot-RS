@@ -119,6 +119,7 @@ docker exec <容器> moviepilot database list
 | `BROWSER_EMULATION`、`CLOAKBROWSER_*` | 同 Python 版 | 由主程序和 cloakbrowser 读取 |
 | `MOVIEPILOT_FORCE_CHOWN` | `false` | 设为 `true` 重启一次，连同浏览器内核目录一起修正所有者。不再处理 `/app` 与 `/public`：它们归 root，运行用户不需要写 |
 | `START_NOGOSU` | `false` | 主程序保持 root 运行 |
+| `MALLOC_ARENA_MAX` | `2` | glibc 的内存分配区数量，新增。glibc 默认按核数 × 8，后台线程会轮流撑大各个分配区，用完的内存长期不归还 |
 | `MOVIEPILOT_SECRETS_DIR` | `/run/secrets` | Docker Secrets，由主程序读取；入口用到的变量（端口、证书等）不从这里读，与 Python 版相同 |
 
 ### 忽略
@@ -165,7 +166,7 @@ docker exec <容器> moviepilot database list
 | CloakBrowser 内核 | 不进镜像 | 同 Python 版，下载到配置目录 |
 | 站点资源包 | 保留，约 5 MB | 构建时按固定提交从 `jxxghp/MoviePilot-Resources` 下载，不进 git 仓；运行后由主程序更新。重建容器会回到镜像自带的版本，再自动更新 |
 | ffmpeg、ffprobe、`libchromaprint-tools` | 去掉 | Rust 版没有用到：不提取音轨和指纹，通知里的语音转码也没有移植；以后移植时再装 |
-| jemalloc | 去掉 | 是为 Python 的内存占用加的；Rust 版是否需要由 #110 的内存观察决定 |
+| jemalloc | 去掉 | 限制 glibc 的分配区（`MALLOC_ARENA_MAX`）就够了，对比见 [`p9-acceptance.md`](p9-acceptance.md)「连续运行」 |
 | git、gh、ripgrep、jq、nano、less、lsof、rsync、openssh-client、sshpass、netcat、iproute2、wget、procps、busybox | 去掉 | 给插件、AI 助手和人工排查用，主程序不调用 |
 | unar、unzip | 去掉 | 主程序不调用外部解压程序 |
 | fuse3 | 去掉 | 挂载网盘用，Rust 版只支持本地存储 |
@@ -197,10 +198,14 @@ docker exec <容器> moviepilot database list
 本机构建：
 
 ```bash
-# 先在前端仓里 yarn --frozen-lockfile && yarn build
+# 先在前端仓里编译，并写上版本号（少了它 doctor 会报前端资源缺失）
+yarn --frozen-lockfile && yarn build && jq -r '"v" + .version' package.json > dist/version.txt
+# 再在本仓库里构建
 docker buildx build -f docker/Dockerfile -t moviepilot-rs:local --build-context frontend=<前端仓>/dist .
 docker/selftest.sh moviepilot-rs:local
 ```
+
+全流程的验收见 [`p9-acceptance.md`](p9-acceptance.md)，其中的主流程在工作流的自检之后也会跑。
 
 `docker/selftest.sh` 在访问不到外网的一次性网络里，用空的配置目录和一次性 PostgreSQL 18 核对启动、登录、备份、网页重启、被杀后拉起、停止时不丢在途
 请求、数据保留和错误提示，最后打印内存与大小。`docker/tests/control.sh` 测试各个脚本，不需要 Docker。

@@ -11,6 +11,7 @@ mod common;
 mod support;
 
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, RwLock};
 
 use axum::Router;
@@ -51,7 +52,11 @@ struct TempDir(PathBuf);
 
 impl TempDir {
     fn new() -> Self {
-        let path = std::env::temp_dir().join(format!("mp-api-mediaserver-{}", std::process::id()));
+        let path = {
+            static NEXT: AtomicUsize = AtomicUsize::new(0);
+            let index = NEXT.fetch_add(1, Ordering::Relaxed);
+            std::env::temp_dir().join(format!("mp-api-mediaserver-{}-{index}", std::process::id()))
+        };
         let _ = std::fs::remove_dir_all(&path);
         std::fs::create_dir_all(&path).unwrap();
         Self(path)
@@ -366,6 +371,62 @@ async fn mediaserver_api_matches_python_contract() {
         "{} 处与 Python 契约不一致：\n{}",
         failures.len(),
         failures.join("\n")
+    );
+}
+
+/// 仪表盘的媒体总量是各台媒体服务器之和；`name` 只算那一台，没有这一台时为 0（Python `DashboardQueryService.statistic`）。
+#[tokio::test(flavor = "multi_thread")]
+async fn dashboard_statistic_sums_media_servers() {
+    async fn emby(counts: Value, users: i64) -> String {
+        let app = Router::new()
+            .route(
+                "/emby/Items/Counts",
+                axum::routing::get(move || async move { axum::Json(counts) }),
+            )
+            .route(
+                "/emby/Users/Query",
+                axum::routing::get(move || async move {
+                    axum::Json(json!({"TotalRecordCount": users}))
+                }),
+            );
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let address = listener.local_addr().unwrap();
+        tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+        format!("http://{address}")
+    }
+    let contract = contract();
+    let harness = Harness::new(&contract).await;
+    let ask = async |query: Value| {
+        let reply = harness
+            .request(
+                &json!({"method": "GET", "path": "/dashboard/statistic", "query": query, "user": "admin"}),
+            )
+            .await;
+        assert_eq!(reply["status"], 200, "{reply}");
+        let data = &reply["json"]["data"];
+        ["movie_count", "tv_count", "episode_count", "user_count"].map(|key| data[key].clone())
+    };
+    assert_eq!(ask(json!({})).await, [0, 0, 0, 0].map(|n| json!(n)));
+
+    let first = emby(
+        json!({"MovieCount": 3, "SeriesCount": 2, "EpisodeCount": 40}),
+        5,
+    )
+    .await;
+    let second = emby(json!({"MovieCount": 10, "SeriesCount": 1}), 1).await;
+    let server = |name: &str, host: &str| json!({"name": name, "type": "emby", "enabled": true, "config": {"host": host, "apikey": "test-key"}});
+    harness
+        .runtime
+        .reload(json!([server("家里", &first), server("别处", &second)]))
+        .await;
+    assert_eq!(ask(json!({})).await, [13, 3, 40, 6].map(|n| json!(n)));
+    assert_eq!(
+        ask(json!({"name": "别处"})).await,
+        [10, 1, 0, 1].map(|n| json!(n))
+    );
+    assert_eq!(
+        ask(json!({"name": "没有这一台"})).await,
+        [0, 0, 0, 0].map(|n| json!(n))
     );
 }
 

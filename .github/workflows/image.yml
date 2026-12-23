@@ -27,7 +27,7 @@ concurrency:
 
 env:
   # 镜像里的前端从前端仓的这个提交编译；换前端时改这里
-  FRONTEND_REF: d4a6bd58d94c935867d98611a2de14f390df1d6a
+  FRONTEND_REF: cac869a5062c579450fd662fcacfeb107a33a9cd
 
 jobs:
   image:
@@ -114,6 +114,11 @@ jobs:
       - name: 自检
         timeout-minutes: 20
         run: docker/selftest.sh moviepilot-rs:selftest
+
+      # 对着替身走一遍：建管理员 → 搜索下载 → 整理入库 → 通知。其余场景在本机跑，见 docs/p9-acceptance.md
+      - name: 主流程
+        timeout-minutes: 10
+        run: sudo python3 docker/acceptance/run.py moviepilot-rs:selftest short
 
       - name: 登录 Docker Hub
         if: env.PUBLISH == 'true'

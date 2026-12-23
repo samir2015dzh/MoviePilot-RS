@@ -385,6 +385,8 @@ fn op_copy(payload: &PyValue, emit: &mut dyn FnMut(&PyValue)) -> OpResult {
         }
     };
     let mut writer = File::create(path_of(&dst))?;
+    // 写的时候一直占着锁，进程没了锁就没了：清理残留的一方据此分清还在写的与被打断的。不支持锁的文件系统上照常复制
+    let _ = writer.try_lock();
     let chunk = usize::try_from(chunk.max(1)).unwrap_or(DEFAULT_CHUNK_SIZE);
     let mut buffer = vec![0u8; chunk.min(64 * 1024 * 1024)];
     let mut copied: u64 = 0;

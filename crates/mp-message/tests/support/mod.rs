@@ -185,7 +185,7 @@ async fn read_request(stream: &mut TcpStream, buffer: &mut Vec<u8>) -> Option<(S
 }
 
 /// 表单或 JSON 正文里的字段。
-fn field(body: &[u8], name: &str) -> String {
+pub fn field(body: &[u8], name: &str) -> String {
     if let Ok(value) = serde_json::from_slice::<Value>(body) {
         return match find(&value, name) {
             Some(Value::String(text)) => text,

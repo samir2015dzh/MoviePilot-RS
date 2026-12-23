@@ -198,17 +198,23 @@ pub struct Channel {
     pub instance: Arc<NotifyInstance>,
 }
 
-/// Telegram 的富文本正文，附上详情入口。
-fn telegram_rich(message: &Message) -> Option<String> {
+/// 结构化正文按普通消息排版；没有结构化正文时为 `None`。
+///
+/// Python 用 Telegram 的 Rich Message 发送它。这里还没有实现 Rich Message，按它的语法排版只能当纯文本发出，用户会看到
+/// `##` 与 `&#45;` 这样的原文，所以改用普通消息支持的粗体与分段。
+fn telegram_structured(message: &Message) -> Option<Message> {
     let text = message
-        .channel_text(TextFormat::RichMarkdown)
-        .filter(|text| !text.is_empty());
-    let Some(text) = text else {
-        return message.rich_message.clone();
-    };
-    Some(match filled(message.link.as_deref()) {
-        Some(link) => format!("{text}\n\n[查看详情](<{}>)", py::quote(link, ":/?#&=%")),
-        None => text,
+        .channel_text(TextFormat::Markdown)
+        .filter(|text| !text.is_empty())?;
+    let title = message.rich_content.as_ref()?["title"].as_str();
+    Some(Message {
+        title: filled(title).map(str::to_owned),
+        text: Some(text),
+        image: None,
+        parse_mode: None,
+        rich_content: None,
+        rich_message: None,
+        ..message.clone()
     })
 }
 
@@ -296,6 +302,8 @@ impl Channel {
                         .send_file(path, userid, title, text, name, chat, mode, None, private)
                         .await
                 } else {
+                    let structured = telegram_structured(message);
+                    let message = structured.as_ref().unwrap_or(message);
                     let interactive =
                         message.buttons.as_ref().is_some_and(py::truthy) || message.force_reply;
                     let request = SendMsg {
@@ -311,7 +319,7 @@ impl Channel {
                         original_chat_id: message.original_chat_id.clone(),
                         disable_web_page_preview: message.disable_web_page_preview,
                         parse_mode: message.parse_mode.clone(),
-                        rich_message: telegram_rich(message),
+                        rich_message: message.rich_message.clone(),
                         private_delivery: message.private_delivery,
                         wait_for_rate_limit: true,
                     };

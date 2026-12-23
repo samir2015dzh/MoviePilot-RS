@@ -3,6 +3,8 @@
 //! 一个后台任务按次序发送：立即发送的消息（自带接收人，或正处于发送时段）先发，时段外的消息留在内存里，到了时段再逐条
 //! 发送，每条之前都重新核对时段。触发通知的业务只负责入队，不等待渠道。
 //!
+//! 有持久记录的通知（订阅新增、订阅完成）例外：可以立即发送的不入队，由调用方发完再把记录标为完成，见 [`MessageQueue::admit`]。
+//!
 //! 停止时先把已决定立即发送的消息发完（限时），时段外的消息随进程结束丢弃并在日志里写明数量，这一点同 Python。
 
 use std::collections::VecDeque;
@@ -119,19 +121,31 @@ impl MessageQueue {
     /// 放入一次投递；停止之后的投递不再接收。
     pub fn submit(&self, delivery: Delivery) {
         let mut state = self.state();
-        if state.stopping {
-            drop(state);
-            tracing::warn!("消息队列已停止，通知未发送");
-            return;
-        }
-        if delivery.immediately || self.allowed(&state) {
-            state.ready.push_back(delivery.message);
-        } else {
-            state.held.push_back(delivery.message);
-            tracing::info!("消息已加入队列，当前队列长度：{}", state.held.len());
+        if let Some(message) = self.sort(&mut state, delivery) {
+            state.ready.push_back(message);
         }
         drop(state);
         self.inner.changed.notify_one();
+    }
+
+    /// 可以立即发送的交还调用方去发，时段外的留在队列里；停止之后的投递不再接收。
+    #[must_use]
+    pub fn admit(&self, delivery: Delivery) -> Option<Message> {
+        self.sort(&mut self.state(), delivery)
+    }
+
+    /// 给出可以立即发送的消息，时段外的放进队列。
+    fn sort(&self, state: &mut State, delivery: Delivery) -> Option<Message> {
+        if state.stopping {
+            tracing::warn!("消息队列已停止，通知未发送");
+            return None;
+        }
+        if delivery.immediately || self.allowed(state) {
+            return Some(delivery.message);
+        }
+        state.held.push_back(delivery.message);
+        tracing::info!("消息已加入队列，当前队列长度：{}", state.held.len());
+        None
     }
 
     /// 时段外排队的消息数。

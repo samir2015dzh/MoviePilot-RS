@@ -661,7 +661,11 @@ async fn direct_copy(
     let info = tokio::fs::metadata(src).await.map_err(to_err)?;
     let total = info.size();
     let mut reader = tokio::fs::File::open(src).await.map_err(to_err)?;
-    let mut writer = tokio::fs::File::create(dst).await.map_err(to_err)?;
+    let file = tokio::fs::File::create(dst).await.map_err(to_err)?;
+    // 与辅助进程里的复制一样占着锁，见 `worker`
+    let file = file.into_std().await;
+    let _ = file.try_lock();
+    let mut writer = tokio::fs::File::from_std(file);
     let chunk =
         usize::try_from(chunk_size.filter(|c| *c > 0).unwrap_or(1024 * 1024)).unwrap_or(1 << 20);
     let mut buffer = vec![0u8; chunk.min(64 * 1024 * 1024)];

@@ -160,6 +160,9 @@ case "${STATUS}" in 0 | 1) pass "precheck 查完（退出码 ${STATUS}）" ;; *)
 python3 -c 'import json, sys; json.load(open(sys.argv[1]))' "${WORK}/precheck.json" || fail "precheck --json 的输出不是 JSON"
 expect "precheck 不改配置目录" "${CHECKED}" "$(find "${WORK}/config" -type f -printf '%P %s %T@\n' 2> /dev/null | grep -v '^logs/' | sort)"
 in_app moviepilot database backup > "${WORK}/backup" 2>&1 && pass "PostgreSQL 18 备份" || fail "备份：$(cat "${WORK}/backup")"
+in_app moviepilot doctor > "${WORK}/doctor" 2>&1
+expect "doctor 没有报错误" "" "$(grep -F '[ERROR]' "${WORK}/doctor")"
+expect "doctor 知道可以网页重启" 1 "$(grep -c '内建重启：已声明' "${WORK}/doctor")"
 expect "exec 进去的命令也用运行用户" "" "$(in_app find /config -path /config/media -prune -o ! -uid "${RUN_UID}" -print)"
 
 echo "== 网页重启"

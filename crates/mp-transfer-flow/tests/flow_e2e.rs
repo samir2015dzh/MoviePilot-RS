@@ -8,6 +8,7 @@ mod common;
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 
 use common::{TempDir, build_sized_tree, clock, fresh_db, local_storage, media_from_spec};
@@ -27,6 +28,7 @@ use mp_transfer_flow::workflow::{
 };
 use serde_json::{Value, json};
 use sqlx::PgPool;
+use tokio::sync::{Notify, Semaphore};
 
 const MB: u64 = 1024 * 1024;
 
@@ -134,17 +136,27 @@ fn settings(config_dir: &Path) -> mp_config::Settings {
 }
 
 fn flow(pool: &PgPool, root: &str, config_dir: &Path, owner: &str) -> Arc<TransferFlow> {
-    let env = Arc::new(Env {
+    let env = Env {
         root: root.to_owned(),
         settings: settings(config_dir),
-    });
+    };
+    let rules = env.rules();
+    flow_with(pool, owner, rules, Arc::new(env))
+}
+
+fn flow_with(
+    pool: &PgPool,
+    owner: &str,
+    rules: FileRules,
+    env: Arc<dyn FlowEnvSource>,
+) -> Arc<TransferFlow> {
     let (_manual, history_clock) = clock();
     Arc::new(TransferFlow::new(FlowDeps {
         pool: pool.clone(),
         clock: history_clock,
         owner_id: owner.into(),
         storage: local_storage(),
-        rules: env.rules().into(),
+        rules: rules.into(),
         recognizer: Arc::new(MovieRecognizer),
         env,
         retry_cache: Box::leak(Box::new(FailedRetryCache::new())),
@@ -153,6 +165,27 @@ fn flow(pool: &PgPool, root: &str, config_dir: &Path, owner: &str) -> Arc<Transf
         scrape: None,
         queue_probe: None,
     }))
+}
+
+/// 第二次读配置起停住，直到放行：第一次是整理入口，第二次是取走任务的队列 worker。
+struct WorkerGate {
+    env: Env,
+    loads: AtomicUsize,
+    arrived: Notify,
+    open: Semaphore,
+}
+
+impl FlowEnvSource for WorkerGate {
+    fn load(&self) -> BoxFuture<'_, Result<FlowEnv, String>> {
+        Box::pin(async {
+            if self.loads.fetch_add(1, Ordering::SeqCst) > 0 {
+                self.arrived.notify_one();
+                self.open.acquire().await.unwrap().forget();
+                self.open.add_permits(1);
+            }
+            self.env.load().await
+        })
+    }
 }
 
 fn library_files(root: &str) -> Vec<String> {
@@ -337,6 +370,62 @@ async fn restart_replays_pending_into_queue() {
         library_files(&root),
         vec!["<root>/library/电影/Replay (2024)/Replay (2024) - 1080p.mkv"]
     );
+    assert_eq!(
+        count(&pool, "SELECT count(*) FROM transferhistory WHERE status").await,
+        1
+    );
+}
+
+/// 没有识别信息的旧登记经整理入口重新入队。worker 取走任务后，恢复扫描才核对它有没有入队：
+/// 这时仍要算已入队，否则刚开始的整理会被释放租约，每轮扫描都重来、永远做不完。
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn replayed_task_keeps_its_lease_after_a_worker_takes_it() {
+    let temp = TempDir::new("mp-transfer-flow-taken-");
+    let root = temp.root();
+    build_sized_tree(&temp.0, &tree(), 1_767_225_600.0);
+    std::fs::create_dir_all(temp.0.join("config")).unwrap();
+    let (_db, pool) = fresh_db("t110_taken").await;
+    let previous = flow(&pool, &root, &temp.0.join("config"), "owner-old");
+    let item = local_storage()
+        .get_item(&temp.0.join("downloads/Replay.2024.1080p.mkv"))
+        .await
+        .unwrap()
+        .unwrap();
+    let mut task = TransferTask::new(item);
+    task.background = Some(true);
+    task.manual = Some(false);
+    let admission = previous
+        .leases()
+        .admit_transfer(&mut task, None, |t| build_planning_input(t, None))
+        .await
+        .unwrap();
+    previous.leases().release_task(&task, None).await;
+    drop(previous);
+
+    let env = Env {
+        root: root.clone(),
+        settings: settings(&temp.0.join("config")),
+    };
+    let rules = env.rules();
+    let gate = Arc::new(WorkerGate {
+        env,
+        loads: AtomicUsize::new(0),
+        arrived: Notify::new(),
+        open: Semaphore::new(0),
+    });
+    let current = flow_with(&pool, "owner-new", rules, gate.clone());
+    current.start(1);
+    let arrived = tokio::time::timeout(Duration::from_mins(1), gate.arrived.notified()).await;
+    let enqueued = current
+        .leases()
+        .owned_token(&admission.task_id)
+        .is_some_and(|token| current.leases().is_enqueued(&admission.task_id, &token));
+    gate.open.add_permits(1);
+    let settled = wait_until_settled(&pool, 1).await;
+    current.close().await;
+    arrived.unwrap();
+    assert!(enqueued, "取走后不再算已入队");
+    settled.unwrap();
     assert_eq!(
         count(&pool, "SELECT count(*) FROM transferhistory WHERE status").await,
         1

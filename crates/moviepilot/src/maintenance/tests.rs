@@ -254,3 +254,33 @@ async fn jobs_back_up_and_clean_the_database() {
     harness.scheduler.stop().await;
     pool.close().await;
 }
+
+#[tokio::test]
+async fn expired_temp_files_are_removed_but_logins_and_packages_stay() {
+    let root = std::env::temp_dir().join(format!("mp-clear-temp-{}", std::process::id()));
+    let create = |name: &str, days: u64| {
+        let path = root.join(name);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        let age = std::time::Duration::from_secs(days * 86_400 + 60);
+        std::fs::File::create(path)
+            .unwrap()
+            .set_modified(std::time::SystemTime::now() - age)
+            .unwrap();
+    };
+    create("torrents/old", 4);
+    create("torrents/recent", 3);
+    create("copy/DEFAULT/old", 30);
+    create("DEFAULT/login", 30);
+    create("site-resource-update/state.json", 30);
+    super::clear_temp(root.clone(), 3).await;
+    let left = |name: &str| root.join(name).exists();
+    let kept = [
+        left("torrents/old"),
+        left("torrents/recent"),
+        left("copy"),
+        left("DEFAULT/login"),
+        left("site-resource-update/state.json"),
+    ];
+    std::fs::remove_dir_all(&root).unwrap();
+    assert_eq!(kept, [false, true, false, true, true]);
+}

@@ -3,6 +3,7 @@
 //!
 //! 任务随配置热重载重建（见 [`crate::cookiecloud`] 的 `CONFIG_WATCH`）；备份目录与保留策略每次执行时读取。
 
+use std::path::PathBuf;
 use std::sync::Arc;
 
 use jiff::Timestamp;
@@ -16,10 +17,29 @@ use mp_runtime::scheduler::{
     CatalogEntry, JobContext, JobFailure, JobFn, JobRecoveryPolicy, JobSchedule, JobSpec,
     Scheduler, SchedulerConfig,
 };
-use tracing::error;
+use tracing::{error, info, warn};
 
 /// 数据表清理的执行时刻：每天 3:30。
 const CLEANUP_AT: [(&str, &str); 2] = [("hour", "3"), ("minute", "30")];
+
+/// 临时目录里不按天清理的：微信 `ClawBot` 的登录状态等文件缓存，以及下载好待安装的站点资源包。
+const KEPT_TEMP: [&str; 2] = ["DEFAULT", "site-resource-update"];
+
+/// 清理临时目录里超过 `TEMP_FILE_DAYS` 天的文件与空目录（Python `clear_temp`，那边在停机时做）。
+///
+/// 与 Python 不同，[`KEPT_TEMP`] 保留：登录状态只在收发消息时更新，按天删掉就得重新扫码。
+pub async fn clear_temp(dir: PathBuf, days: i64) {
+    let cleared = tokio::task::spawn_blocking(move || {
+        mp_image::cache::remove_expired_files(&dir, days, &KEPT_TEMP)
+    })
+    .await
+    .unwrap_or_else(|error| Err(error.into()));
+    match cleared {
+        Ok(0) => {}
+        Ok(removed) => info!("已清理 {removed} 个过期的临时文件"),
+        Err(error) => warn!("临时文件清理失败：{error}"),
+    }
+}
 
 /// 数据库维护任务。
 #[derive(Clone)]
