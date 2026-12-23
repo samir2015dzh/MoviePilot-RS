@@ -557,7 +557,7 @@ impl App {
             messenger.service(),
             &scheduler,
             None,
-            plugins::registrations(),
+            plugins::registrations(&state),
         );
         scheduler.init().await.unwrap();
         state.set_scheduler(scheduler.clone());

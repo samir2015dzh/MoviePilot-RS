@@ -459,7 +459,7 @@ async fn run() -> Result<restart::Exit, Box<dyn std::error::Error>> {
         messenger.service(),
         &scheduler,
         resources.as_ref(),
-        plugins::registrations(),
+        plugins::registrations(&state),
     );
     scheduler.init().await?;
     state.set_scheduler(scheduler.clone());

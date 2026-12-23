@@ -7,7 +7,7 @@ use jiff::tz::TimeZone;
 use mp_core::pyjson;
 use serde_json::{Map, Value};
 use sqlx::postgres::PgRow;
-use sqlx::{PgConnection, PgPool, Row};
+use sqlx::{PgConnection, PgExecutor, PgPool, Row};
 
 const INSTALLED: &str = "UserInstalledPlugins";
 
@@ -326,12 +326,21 @@ impl PluginStore {
 
     /// 一项插件数据；不存在或为 `null` 时返回 `None`。
     pub async fn data(&self, id: &str, key: &str) -> Result<Option<Value>, sqlx::Error> {
+        Self::data_in(&self.pool, id, key).await
+    }
+
+    /// 同 [`Self::data`]，在调用方的事务里读。
+    pub async fn data_in(
+        db: impl PgExecutor<'_>,
+        id: &str,
+        key: &str,
+    ) -> Result<Option<Value>, sqlx::Error> {
         let text: Option<Option<String>> = sqlx::query_scalar(
             "SELECT value::text FROM plugindata WHERE plugin_id = $1 AND key = $2",
         )
         .bind(id)
         .bind(key)
-        .fetch_optional(&self.pool)
+        .fetch_optional(db)
         .await?;
         Ok(match parse(text.flatten().as_deref()) {
             Value::Null => None,
@@ -355,6 +364,16 @@ impl PluginStore {
 
     /// 保存一项插件数据。
     pub async fn save_data(&self, id: &str, key: &str, value: &Value) -> Result<(), sqlx::Error> {
+        Self::save_data_in(&self.pool, id, key, value).await
+    }
+
+    /// 同 [`Self::save_data`]，写在调用方的事务里。
+    pub async fn save_data_in(
+        db: impl PgExecutor<'_>,
+        id: &str,
+        key: &str,
+        value: &Value,
+    ) -> Result<(), sqlx::Error> {
         sqlx::query(
             "INSERT INTO plugindata (plugin_id, key, value) VALUES ($1, $2, CAST($3 AS json)) \
              ON CONFLICT (plugin_id, key) DO UPDATE SET value = excluded.value",
@@ -362,7 +381,7 @@ impl PluginStore {
         .bind(id)
         .bind(key)
         .bind(pyjson::dumps_default(value))
-        .execute(&self.pool)
+        .execute(db)
         .await?;
         Ok(())
     }

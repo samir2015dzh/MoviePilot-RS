@@ -39,6 +39,7 @@ use mp_config::{PyValue, Settings, py_strip};
 use mp_runtime::event::EventType;
 use serde_json::{Map, Value, json};
 use std::sync::Arc;
+use tracing::Instrument as _;
 
 use crate::AppState;
 use crate::json::{py_eq, setting_revision};
@@ -379,6 +380,52 @@ pub(crate) struct Written {
     pub(crate) previous: Value,
     pub(crate) value: Value,
     pub(crate) changed: bool,
+}
+
+impl AppState {
+    /// 内置插件改写一项系统配置（工单 #101）：在事务里锁定后由 `edit` 按当前值算出新值，`edit` 可以在同一个事务里读写
+    /// 别的表；返回 `None` 或原值时配置不变，事务照常提交。提交后发布 `ConfigChanged` 并等处理器完成。
+    ///
+    /// 只用于没有专门规范化规则的键。调用方中途取消时照样做完，不会出现已经保存却没有生效的情况。
+    ///
+    /// # Errors
+    ///
+    /// `edit` 返回错误、读写数据库失败（都没有改动），或已保存但有处理器失败。
+    pub async fn edit_system_config<F>(&self, key: &'static str, edit: F) -> Result<(), String>
+    where
+        F: for<'c> FnOnce(
+                &'c mut sqlx::PgConnection,
+                Value,
+            )
+                -> mp_runtime::event::BoxFuture<'c, Result<Option<Value>, String>>
+            + Send
+            + 'static,
+    {
+        let state = self.clone();
+        let work = async move {
+            let service = state.auth().map_err(|error| error.message)?;
+            let text = |error: sqlx::Error| error.to_string();
+            let mut tx = ConfigTx::begin(service.pool()).await.map_err(text)?;
+            let current = tx.lock(key).await.map_err(text)?;
+            let value = edit(tx.connection(), current.value.clone()).await?;
+            let value = value.filter(|value| *value != current.value);
+            if let Some(value) = &value {
+                tx.set(key, value).await.map_err(text)?;
+            }
+            tx.commit().await.map_err(text)?;
+            match value {
+                Some(value) => state
+                    .publish_config_changed([key], value)
+                    .await
+                    .map_err(|error| error.message),
+                None => Ok(()),
+            }
+        };
+        // 日志仍归到发起的插件。
+        tokio::spawn(work.instrument(tracing::Span::current()))
+            .await
+            .map_err(|_| "改写配置时发生内部错误".to_owned())?
+    }
 }
 
 /// 事务内改写一项系统配置（Python `set_with_normalized_value`）：`next` 由当前值算出候选值，存储与目录配置再按
