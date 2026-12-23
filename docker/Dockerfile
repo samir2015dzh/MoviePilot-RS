@@ -86,7 +86,9 @@ RUN python3 -m venv --without-pip /opt/venv \
 
 FROM base AS final
 
+# MALLOC_ARENA_MAX：glibc 默认按核数 × 8 开分配区，后台线程轮流撑大各个分配区，用完的内存长期不归还。可在 compose 中覆盖。
 ENV LANG=C.UTF-8 \
+    MALLOC_ARENA_MAX=2 \
     TZ=Asia/Shanghai \
     HOME=/moviepilot \
     CONFIG_DIR=/config \

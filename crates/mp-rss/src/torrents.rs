@@ -19,6 +19,7 @@ use mp_site_access::protocol::{is_music_only_indexer, torrent_resource_identity}
 use mp_torrent::pyurl::normalize_http_url;
 use mp_torrent::transport::BoxFuture;
 use mp_torrent::{InvalidTorrentCache, TorrentFileCache};
+use serde::de::{Deserialize, Deserializer, Error as _, MapAccess, Visitor};
 use serde_json::{Map, Value, json};
 
 use crate::feed::RssItem;
@@ -191,27 +192,65 @@ impl TorrentSnapshot {
         self.0.iter().map(|(_, contexts)| contexts.len()).sum()
     }
 
+    /// 逐条写出：整份搭成 JSON 树要占用文件大小十几倍的内存，每次刷新都会来一遍。
     fn encode(&self) -> Result<Vec<u8>, serde_json::Error> {
-        let mut out = Map::new();
-        for (domain, contexts) in &self.0 {
-            let items = contexts.iter().map(encode).collect::<Result<_, _>>()?;
-            out.insert(domain.clone(), Value::Array(items));
+        let mut out = vec![b'{'];
+        for (index, (domain, contexts)) in self.0.iter().enumerate() {
+            if index > 0 {
+                out.push(b',');
+            }
+            serde_json::to_writer(&mut out, domain)?;
+            out.extend_from_slice(b":[");
+            for (index, context) in contexts.iter().enumerate() {
+                if index > 0 {
+                    out.push(b',');
+                }
+                serde_json::to_writer(&mut out, &encode(context)?)?;
+            }
+            out.push(b']');
         }
-        serde_json::to_vec(&out)
+        out.push(b'}');
+        Ok(out)
     }
 
     fn decode(content: &[u8]) -> Result<Self, String> {
-        let sites: Map<String, Value> =
-            serde_json::from_slice(content).map_err(|e| e.to_string())?;
-        let mut out = Self::default();
-        for (domain, contexts) in sites {
-            let Value::Array(contexts) = contexts else {
-                return Err(format!("站点 {domain} 的缓存不是列表"));
-            };
-            let contexts = contexts.iter().map(decode).collect::<Result<_, _>>()?;
-            out.0.push((domain, contexts));
+        serde_json::from_slice::<Sites>(content)
+            .map(|sites| Self(sites.0))
+            .map_err(|e| e.to_string())
+    }
+}
+
+/// 缓存文件的内容，逐条转换，理由同 [`TorrentSnapshot::encode`]。
+struct Sites(Vec<(String, Vec<DownloadContext>)>);
+
+impl<'de> Deserialize<'de> for Sites {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        struct Entries;
+        impl<'de> Visitor<'de> for Entries {
+            type Value = Sites;
+
+            fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                f.write_str("按站点分组的种子缓存")
+            }
+
+            fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<Sites, A::Error> {
+                let mut out = Vec::new();
+                while let Some((domain, entries)) = map.next_entry::<String, Vec<Entry>>()? {
+                    out.push((domain, entries.into_iter().map(|entry| entry.0).collect()));
+                }
+                Ok(Sites(out))
+            }
         }
-        Ok(out)
+        deserializer.deserialize_map(Entries)
+    }
+}
+
+struct Entry(DownloadContext);
+
+impl<'de> Deserialize<'de> for Entry {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let value = Value::deserialize(deserializer)?;
+        decode(&value).map(Self).map_err(D::Error::custom)
     }
 }
 
@@ -1095,4 +1134,66 @@ async fn blocking<T: Send + 'static>(
     tokio::task::spawn_blocking(work)
         .await
         .map_err(|e| e.to_string())?
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn context(title: &str) -> DownloadContext {
+        DownloadContext {
+            meta: Some(parse_metainfo(title, None, None, &ParseOptions::default())),
+            torrent: Some(TorrentInfo::from_dict(
+                json!({"title": title, "description": "说明 \"引号\"", "seeders": 3})
+                    .as_object()
+                    .unwrap(),
+            )),
+            resource_source: "spider".to_owned(),
+            ..DownloadContext::default()
+        }
+    }
+
+    /// 文件内容要与整份转换时一样，升级前后的缓存可以互相读。
+    #[test]
+    fn cache_content_is_the_plain_json_of_all_sites() {
+        let snapshot = TorrentSnapshot(vec![
+            (
+                "甲.example".to_owned(),
+                vec![context("Alpha.S01E01.1080p"), context("Beta.2024.2160p")],
+            ),
+            ("empty.example".to_owned(), Vec::new()),
+            ("b.example".to_owned(), vec![context("Gamma.S02E03.720p")]),
+        ]);
+        let whole: Map<String, Value> = snapshot
+            .0
+            .iter()
+            .map(|(domain, contexts)| {
+                let items = contexts.iter().map(|c| encode(c).unwrap()).collect();
+                (domain.clone(), Value::Array(items))
+            })
+            .collect();
+        let content = snapshot.encode().unwrap();
+        assert_eq!(content, serde_json::to_vec(&whole).unwrap());
+        let read = TorrentSnapshot::decode(&content).unwrap();
+        assert_eq!(read.encode().unwrap(), content);
+        assert_eq!(
+            read.0
+                .iter()
+                .map(|(d, c)| (d.as_str(), c.len()))
+                .collect::<Vec<_>>(),
+            [("甲.example", 2), ("empty.example", 0), ("b.example", 1)]
+        );
+        assert_eq!(TorrentSnapshot::default().encode().unwrap(), b"{}");
+        for broken in [
+            "[]",
+            "{\"a\": 1}",
+            "{\"a\": [",
+            "{\"a\": [{\"meta_info\": 5}]}",
+        ] {
+            assert!(
+                TorrentSnapshot::decode(broken.as_bytes()).is_err(),
+                "{broken}"
+            );
+        }
+    }
 }

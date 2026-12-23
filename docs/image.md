@@ -119,6 +119,7 @@ docker exec <容器> moviepilot database list
 | `BROWSER_EMULATION`、`CLOAKBROWSER_*` | 同 Python 版 | 由主程序和 cloakbrowser 读取 |
 | `MOVIEPILOT_FORCE_CHOWN` | `false` | 设为 `true` 重启一次，连同浏览器内核目录一起修正所有者。不再处理 `/app` 与 `/public`：它们归 root，运行用户不需要写 |
 | `START_NOGOSU` | `false` | 主程序保持 root 运行 |
+| `MALLOC_ARENA_MAX` | `2` | glibc 的内存分配区数量，新增。glibc 默认按核数 × 8，后台线程会轮流撑大各个分配区，用完的内存长期不归还 |
 | `MOVIEPILOT_SECRETS_DIR` | `/run/secrets` | Docker Secrets，由主程序读取；入口用到的变量（端口、证书等）不从这里读，与 Python 版相同 |
 
 ### 忽略
@@ -165,7 +166,7 @@ docker exec <容器> moviepilot database list
 | CloakBrowser 内核 | 不进镜像 | 同 Python 版，下载到配置目录 |
 | 站点资源包 | 保留，约 5 MB | 构建时按固定提交从 `jxxghp/MoviePilot-Resources` 下载，不进 git 仓；运行后由主程序更新。重建容器会回到镜像自带的版本，再自动更新 |
 | ffmpeg、ffprobe、`libchromaprint-tools` | 去掉 | Rust 版没有用到：不提取音轨和指纹，通知里的语音转码也没有移植；以后移植时再装 |
-| jemalloc | 去掉 | 是为 Python 的内存占用加的；Rust 版是否需要由 #110 的内存观察决定 |
+| jemalloc | 去掉 | 限制 glibc 的分配区（`MALLOC_ARENA_MAX`）就够了，对比见 [`p9-acceptance.md`](p9-acceptance.md)「连续运行」 |
 | git、gh、ripgrep、jq、nano、less、lsof、rsync、openssh-client、sshpass、netcat、iproute2、wget、procps、busybox | 去掉 | 给插件、AI 助手和人工排查用，主程序不调用 |
 | unar、unzip | 去掉 | 主程序不调用外部解压程序 |
 | fuse3 | 去掉 | 挂载网盘用，Rust 版只支持本地存储 |

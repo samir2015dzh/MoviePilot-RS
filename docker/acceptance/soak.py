@@ -47,7 +47,8 @@ def processes(root):
         path = Path("/proc") / str(pid)
         try:
             status = dict(line.split(":", 1) for line in (path / "status").read_text().splitlines() if ":" in line)
-            row = total.setdefault(status["Name"].strip(), {"count": 0, "rss": 0, "anon": 0, "fds": 0, "threads": 0})
+            name = status["Name"].strip() + (" fsworker" if b"fsworker" in (path / "cmdline").read_bytes() else "")
+            row = total.setdefault(name, {"count": 0, "rss": 0, "anon": 0, "fds": 0, "threads": 0})
             row["count"] += 1
             row["rss"] += int(status.get("VmRSS", "0").split()[0])
             row["anon"] += int(status.get("RssAnon", "0").split()[0])
@@ -164,9 +165,9 @@ def summary(path):
     rows = [row for row in rows if "processes" in row]
     marks = [rows[0], *(min(rows, key=lambda row: abs(row["minutes"] - minute)) for minute in range(30, int(rows[-1]["minutes"]), 30)), rows[-1]]
     names = sorted({name for row in rows for name in row["processes"]}, key=lambda name: -rows[-1]["processes"].get(name, {}).get("rss", 0))
-    print("分钟 | " + " | ".join(f"{name} 内存/句柄" for name in names) + " | 容器内存 | 数据库连接 | 数据库 | 日志 | 临时 | 轮次 | 请求 | 出错")
+    print("分钟 | " + " | ".join(f"{name} 内存/匿名/句柄" for name in names) + " | 容器内存 | 数据库连接 | 数据库 | 日志 | 临时 | 轮次 | 请求 | 出错")
     for row in marks:
-        cells = [f"{row['processes'].get(name, {}).get('rss', 0) / 1024:.0f}M/{row['processes'].get(name, {}).get('fds', 0)}" for name in names]
+        cells = [f"{row['processes'].get(name, {}).get('rss', 0) / 1024:.0f}M/{row['processes'].get(name, {}).get('anon', 0) / 1024:.0f}M/{row['processes'].get(name, {}).get('fds', 0)}" for name in names]
         print(f"{row['minutes']:.0f} | " + " | ".join(cells) + f" | {(row['cgroup'] or 0) / (1 << 20):.0f}M | {row['connections']} | "
               f"{row['database'] / (1 << 20):.1f}M | {row['logs'][0] / (1 << 20):.1f}M | {row['temp'][0] / (1 << 20):.1f}M/{row['temp'][1]} | {row['rounds']} | {row['requests']} | {row['errors']}")
     print("表行数：", "；".join(f"{name} {rows[0]['rows'].get(name, 0)}→{count}" for name, count in rows[-1]["rows"].items()))
