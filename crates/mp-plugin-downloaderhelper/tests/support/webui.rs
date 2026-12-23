@@ -56,7 +56,8 @@ fn tags_of(torrent: &Value) -> Vec<String> {
 pub fn erase(root: &Path, path: &Path) {
     assert!(
         path.starts_with(root) && path != root,
-        "{path:?} 不在临时目录里"
+        "{} 不在临时目录里",
+        path.display()
     );
     if path.is_dir() {
         std::fs::remove_dir_all(path).expect("删除目录");
@@ -82,7 +83,7 @@ impl Qb {
         self.seen.iter().filter(|seen| *seen == path).count()
     }
 
-    fn answer(&mut self, path: &str, form: &Map<String, Value>) -> (u16, Value) {
+    fn run_hook(&mut self, path: &str) {
         let mut due = None;
         for (index, (known, skip, _)) in self.before.iter_mut().enumerate() {
             if known == path && *skip > 0 {
@@ -95,6 +96,10 @@ impl Qb {
             let (_, _, hook) = self.before.remove(index);
             hook(self);
         }
+    }
+
+    fn answer(&mut self, path: &str, form: &Map<String, Value>) -> (u16, Value) {
+        self.run_hook(path);
         self.seen.push(path.to_owned());
         if let Some((_, skip, times)) = self.fail.iter_mut().find(|(known, ..)| known == path) {
             if *skip > 0 {
