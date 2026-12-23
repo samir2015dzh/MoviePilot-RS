@@ -101,7 +101,6 @@ echo "旧版镜像编号：$(docker inspect -f '{{.Image}}' "$PROD_APP")"
 echo "端口：$(docker port "$PROD_APP" | tr '\n' ' ')"
 echo "重启策略：$(docker inspect -f '{{.HostConfig.RestartPolicy.Name}}' "$PROD_APP")"
 echo "停止时限：$(docker inspect -f '{{.Config.StopTimeout}}' "$PROD_APP")"
-echo "compose 文件（空的就不是 compose 启动的）：$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project.config_files"}}' "$PROD_APP")"
 echo "挂载："; docker inspect -f '{{range .Mounts}}{{println "  " .Source "->" .Destination}}{{end}}' "$PROD_APP"
 echo "Docker：$(docker version -f '{{.Server.Version}}')，$(uname -m)"
 ```
@@ -114,13 +113,38 @@ echo "Docker：$(docker version -f '{{.Server.Version}}')，$(uname -m)"
 端口：3000/tcp -> 0.0.0.0:13300
 重启策略：unless-stopped
 停止时限：<nil>
-compose 文件（空的就不是 compose 启动的）：
 挂载：
    /volume1/My Media -> /media
    /volume1/docker/moviepilot/config -> /config
    /var/run/docker.sock -> /var/run/docker.sock
 Docker：29.10.1，x86_64
 ```
+
+正式切换要改 compose 文件，这里先把它查清（只读，不改）：
+
+```bash
+label() { docker inspect -f "{{index .Config.Labels \"com.docker.compose.$1\"}}" "$PROD_APP"; }
+C_SERVICE=$(label service)
+C_FILES=$(label project.config_files)
+echo "compose 项目：$(label project)　MoviePilot 的服务名：$C_SERVICE　目录：$(label project.working_dir)"
+echo "compose 文件：$C_FILES"
+ls -l "$C_FILES"
+docker compose version
+echo "同一个项目里的服务："
+docker ps -a --filter "label=com.docker.compose.project=$(label project)" --format '  {{.Label "com.docker.compose.service"}}  {{.Image}}'
+echo "与切换有关的几种设置（行号与内容）："
+grep -nE '^ *(image|build|pull_policy|user|secrets|entrypoint|command|stop_grace_period|restart|env_file|extends) *:' "$C_FILES" \
+    | sed -E 's/((command|entrypoint) *:).*/\1 （可能有口令，不显示）/'
+echo "自动更新或管理容器的工具："
+docker ps --format '{{.Names}}  {{.Image}}' | grep -iE 'watchtower|ouroboros|diun|wud|whats-up|dockcheck|portainer|dockge|komodo|1panel' || echo "没有发现"
+```
+
+预期输出：
+
+@@OUTD@@
+
+- 把这一框的输出回传给所有者，发之前看一遍，里面不该有口令。**不要**运行不加参数的 `docker compose config`，它会显示全部口令。
+- 项目名是空的、`ls` 说文件不存在、文件有多个（逗号隔开）：不影响演练，照样往下做，但要告诉所有者，正式切换前必须弄清。
 
 - **通过**：`PROD_CONFIG`、`PROD_NET`、`RUN_AS` 都有值；`PROD_CONFIG` 目录里看得到 `app.env`（`ls "$PROD_CONFIG"`）。
 - **停下问所有者**：挂载里有 `/run/secrets`（口令放在 Docker Secrets 里，本文没有覆盖）；没有 `/config` 这个挂载。
@@ -133,7 +157,7 @@ Docker：29.10.1，x86_64
 mkdir -p "$D/tools" && ls "$D/tools"
 ```
 
-应当看到 `directories.sql  drill.py  lib.sh  snapshot.sql  targets.sql  web.conf`。然后：
+应当看到 `compose.py  cutover.sh  directories.sql  drill.py  lib.sh  snapshot.sql  targets.sql  web.conf`（前两个是正式切换用的）。然后：
 
 ```bash
 . "$D/drill.env"
@@ -735,7 +759,9 @@ grep -rnEi 'cookie=|passkey=|token=|password|secret_key=' "$D/report" | cut -c1-
 | 宿主机系统、CPU 架构、内存、Docker 版本 | | – |
 | 旧版镜像与标签 | | – |
 | 新版镜像标签与编号 | | – |
-| 怎样启动的（compose、run、群晖、Unraid） | | – |
+| compose 项目名、文件路径、MoviePilot 的服务名 | | – |
+| compose 文件里除 MoviePilot 外还有哪些服务（数据库在不在里面） | | – |
+| MoviePilot 有没有写 `pull_policy`、`user:`、`build:`；有没有自动更新工具 | | – |
 | PostgreSQL 版本、数据库大小、整理历史条数 | | – |
 | 隔离确认（通过／加了防火墙规则后通过） | | |
 | 导出正式库（秒） | | – |
