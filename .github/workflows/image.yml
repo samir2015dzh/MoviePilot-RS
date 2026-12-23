@@ -75,6 +75,7 @@ jobs:
           bash docker/image-ref.sh "$DOCKER_USERNAME" "$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -1)" "$GITHUB_SHA" > /dev/null
 
       - name: 检查脚本
+        if: matrix.arch == 'amd64'
         run: |
           shellcheck -x docker/*.sh docker/control/*.sh docker/moviepilot docker/tests/*.sh
           bash docker/tests/control.sh

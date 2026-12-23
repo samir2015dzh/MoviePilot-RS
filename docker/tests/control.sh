@@ -172,6 +172,7 @@ while [ $# -gt 0 ]; do
 done
 ACME
     chmod +x "${CONFIG_DIR}/acme.sh/acme.sh"
+    # shellcheck disable=SC2317,SC2329
     schedule_renewal() { :; }
     rejects "自动签发缺服务商" prepare_cert
     DNS_PROVIDER=dns_cf

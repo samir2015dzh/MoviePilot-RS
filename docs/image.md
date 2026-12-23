@@ -164,7 +164,7 @@ docker exec <容器> moviepilot database list
 | Chromium 系统库、字体、Xvfb | 保留，约 340 MB | 浏览器仿真；清单由锁定的 Playwright 版本给出，其中 LLVM 与 Mesa 约 170 MB、字体约 90 MB |
 | CloakBrowser 内核 | 不进镜像 | 同 Python 版，下载到配置目录 |
 | 站点资源包 | 保留，约 5 MB | 构建时按固定提交从 `jxxghp/MoviePilot-Resources` 下载，不进 git 仓；运行后由主程序更新。重建容器会回到镜像自带的版本，再自动更新 |
-| ffmpeg、ffprobe、`libchromaprint-tools` | 去掉 | Rust 版没有用到：不提取音轨和指纹 |
+| ffmpeg、ffprobe、`libchromaprint-tools` | 去掉 | Rust 版没有用到：不提取音轨和指纹，通知里的语音转码也没有移植；以后移植时再装 |
 | jemalloc | 去掉 | 是为 Python 的内存占用加的；Rust 版是否需要由 #110 的内存观察决定 |
 | git、gh、ripgrep、jq、nano、less、lsof、rsync、openssh-client、sshpass、netcat、iproute2、wget、procps、busybox | 去掉 | 给插件、AI 助手和人工排查用，主程序不调用 |
 | unar、unzip | 去掉 | 主程序不调用外部解压程序 |

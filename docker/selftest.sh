@@ -5,7 +5,7 @@
 #
 # 网络是 --internal 的，容器访问不到外网：不会连接任何站点、下载器，也不下载浏览器内核。结束时删掉自己建的容器、网络和
 # 目录。账号与口令都是合成值。
-# shellcheck disable=SC2015,SC2016,SC2329
+# shellcheck disable=SC2015,SC2016,SC2317,SC2329
 set -uo pipefail
 
 IMAGE="${1:?用法：selftest.sh <镜像> [PostgreSQL 镜像]}"
