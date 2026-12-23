@@ -47,6 +47,17 @@ async fn cookies_stay_on_the_sites_own_host() {
     assert_eq!(told(&stayed), ["【甲站】签到成功"]);
     assert!(cookies(&stayed).iter().all(|(_, sent)| *sent), "{stayed}");
 
+    // 站点地址写的是 http，站点自己升到 https：同一个主机，照常。
+    let mut upgraded = scene.clone();
+    upgraded["sites"][0]["url"] = json!("http://alpha.example/");
+    world.seed(&upgraded).await;
+    world
+        .sites
+        .set_web(&json!({"GET http://alpha.example/attendance.php": go(&first[4..]), first: page}));
+    let result = run(&world, &upgraded).await;
+    assert_eq!(told(&result), ["【甲站】签到成功"]);
+    assert!(cookies(&result).iter().all(|(_, sent)| *sent), "{result}");
+
     for elsewhere in [
         "https://elsewhere.example/",
         "https://sub.alpha.example/",
