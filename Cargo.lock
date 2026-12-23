@@ -2636,12 +2636,18 @@ dependencies = [
 name = "mp-plugin-signin"
 version = "0.1.0"
 dependencies = [
+ "axum",
  "fancy-regex",
+ "form_urlencoded",
  "futures-util",
+ "http-body-util",
  "indexmap",
  "jiff",
+ "mp-api",
+ "mp-auth",
  "mp-config",
  "mp-core",
+ "mp-db",
  "mp-http",
  "mp-lxml",
  "mp-message",
@@ -2657,7 +2663,9 @@ dependencies = [
  "serde_json",
  "sqlx",
  "tokio",
+ "tower",
  "tracing",
+ "tracing-subscriber",
 ]
 
 [[package]]

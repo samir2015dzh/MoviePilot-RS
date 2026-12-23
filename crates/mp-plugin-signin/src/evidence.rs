@@ -379,3 +379,41 @@ pub(crate) fn shows(source: &str, marks: &[&str], mark_wins: bool) -> bool {
     });
     found && (mark_wins || !NEGATIVE.is_match(&text))
 }
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::*;
+    use crate::tests::contract;
+
+    #[test]
+    fn pages_are_judged_like_the_original() {
+        for sample in contract()["pages"].as_array().unwrap() {
+            let html = sample["html"].as_str().unwrap();
+            let judged = json!({
+                "name": sample["name"],
+                "html": html,
+                "is_challenge_page": is_challenge_page(html),
+                "has_login_form": has_login_form(html),
+                "has_login_evidence": has_login_evidence(html),
+                "has_signin_evidence": has_signin_evidence(html),
+            });
+            assert_eq!(&judged, sample);
+        }
+    }
+
+    #[test]
+    fn marks_are_found_like_the_original() {
+        for sample in contract()["marks"].as_array().unwrap() {
+            let marks = sample["marks"].as_array().unwrap().iter();
+            let marks: Vec<&str> = marks.map(|mark| mark.as_str().unwrap()).collect();
+            let html = sample["html"].as_str().unwrap();
+            assert_eq!(
+                json!(shows(html, &marks, false)),
+                sample["found"],
+                "{sample}"
+            );
+        }
+    }
+}

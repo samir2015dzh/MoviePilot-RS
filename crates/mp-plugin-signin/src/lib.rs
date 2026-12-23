@@ -103,3 +103,17 @@ async fn finish<T: Send + 'static>(
     let done = tokio::spawn(work.in_current_span()).await;
     done.map_err(|_| PluginError::new("内部错误"))?
 }
+
+#[cfg(test)]
+mod tests {
+    use serde_json::Value;
+
+    /// 从原插件导出的契约，来源见 `tests/signin/contract.rs`。
+    pub(crate) fn contract() -> Value {
+        let path = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../contracts/signin/scenarios.json"
+        );
+        serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
+    }
+}

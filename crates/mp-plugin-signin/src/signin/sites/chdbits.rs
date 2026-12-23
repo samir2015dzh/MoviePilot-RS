@@ -6,6 +6,7 @@ use super::{
     ALREADY, EXPIRED, NO_REPLY, NOT_ACCEPTED, NOT_CONFIRMED, Outcome, SIGNED, Visitor, first,
 };
 use crate::evidence::shows;
+use crate::web::Site;
 
 const PAGE: &str = "https://ptchdbits.co/bakatest.php";
 const DONE: [&str; 1] = ["今天已经签过到了"];
@@ -47,8 +48,12 @@ pub(super) async fn sign(visitor: &Visitor<'_>) -> Outcome {
         return Err(NOT_ACCEPTED.to_owned());
     };
     if shows(&reply.text, &[r"\d+点魔力值"], false) {
-        // 奖励数字也会出现在答题说明里，回读一次看站点是不是显示已签到。
-        let checked = visitor.site.source(visitor.access, PAGE, false).await;
+        // 奖励数字也会出现在答题说明里，不用浏览器、按缺省超时回读一次，看站点是不是显示已签到。
+        let site = Site {
+            timeout: None,
+            ..visitor.site.clone()
+        };
+        let checked = site.source(visitor.access, PAGE, false).await;
         return if shows(&checked, &DONE, false) {
             Ok(SIGNED)
         } else {

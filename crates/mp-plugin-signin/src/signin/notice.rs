@@ -242,3 +242,17 @@ pub(super) fn plain(
     lines.extend(listed.map(|result| format!("【{}】{}", result.name, result.message)));
     lines.join("\n")
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::tests::contract;
+
+    #[test]
+    fn failures_match_the_original() {
+        for sample in contract()["failures"].as_array().unwrap() {
+            let message = sample["message"].as_str().unwrap();
+            assert_eq!(json!(failure(message)), sample["category"], "{message}");
+        }
+    }
+}
