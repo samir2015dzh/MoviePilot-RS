@@ -1853,6 +1853,7 @@ dependencies = [
  "mp-notify",
  "mp-outbox",
  "mp-plugin",
+ "mp-plugin-downloadtag",
  "mp-plugin-identifiers",
  "mp-precheck",
  "mp-recognize",
@@ -2572,6 +2573,35 @@ dependencies = [
  "sqlx",
  "thiserror",
  "tokio",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
+name = "mp-plugin-downloadtag"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "jiff",
+ "mp-config",
+ "mp-core",
+ "mp-db",
+ "mp-downloader",
+ "mp-history",
+ "mp-media",
+ "mp-message",
+ "mp-meta",
+ "mp-plugin",
+ "mp-recognize",
+ "mp-resource",
+ "mp-runtime",
+ "mp-site",
+ "rcgen",
+ "rustls",
+ "serde_json",
+ "sqlx",
+ "tokio",
+ "tokio-rustls",
  "tracing",
  "tracing-subscriber",
 ]

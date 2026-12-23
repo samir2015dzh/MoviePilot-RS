@@ -540,6 +540,7 @@ impl App {
             shared.clone(),
         ));
         register_jobs(&state, &auth, &bus, &outbox, &scheduler);
+        let builtin = plugins::registrations(&state, &auth, &downloader, &chain);
         ConfigReload {
             state: state.clone(),
             auth: Arc::clone(&auth),
@@ -557,7 +558,7 @@ impl App {
             messenger.service(),
             &scheduler,
             None,
-            plugins::registrations(&state),
+            builtin,
         );
         scheduler.init().await.unwrap();
         state.set_scheduler(scheduler.clone());

@@ -1,55 +1,45 @@
 //! 内置插件的装配（工单 #98）：登记表、宿主能力，以及随站点认证等级加载或停下插件。
 //!
-//! 新增内置插件时在 [`registrations`] 里加一行，步骤见 `mp-plugin` 的说明。
+//! 新增内置插件时在 `plugins/` 里加一个文件，再在 [`registrations`] 里加一行，步骤见 `mp-plugin` 的说明。
+
+mod downloadtag;
+mod identifiers;
 
 use std::sync::Arc;
-use std::time::Duration;
 
 use jiff::tz::TimeZone;
 use mp_api::AppState;
 use mp_api::interaction::Interaction;
 use mp_auth::service::AuthService;
+use mp_download::DownloaderRuntime;
 use mp_message::system::SystemMessage;
 use mp_message::{Message, MessageService, RenderContext};
 use mp_plugin::runtime::{PluginRuntime, RuntimeParts};
-use mp_plugin::{Host, PluginError, PluginResult, PluginStore, Registration};
-use mp_plugin_identifiers::{Edit, IdentifierHost, Network};
+use mp_plugin::{Host, PluginStore, Registration};
+use mp_recognize::ChainHandle;
 use mp_resource::SiteResources;
 use mp_runtime::event::{BoxFuture, EventBus};
 use mp_runtime::scheduler::{Scheduler, SchedulerConfig};
 use tokio::sync::watch;
 
-/// 编译进程序的插件；次序即 Python 里同一事件的处理次序。
-pub fn registrations(state: &AppState) -> Vec<Registration> {
-    // 识别词同步两件（#101）。
-    let identifiers: Arc<dyn IdentifierHost> = Arc::new(Identifiers(state.clone()));
-    mp_plugin_identifiers::registrations(&identifiers)
+/// 内置插件要用到的运行时。
+pub struct Runtimes<'a> {
+    pub state: &'a AppState,
+    pub auth: &'a Arc<AuthService>,
+    pub downloader: &'a DownloaderRuntime,
+    pub chain: &'a ChainHandle,
+    pub resources: Option<&'a SiteResources>,
 }
 
-/// 识别词插件的宿主能力：经设置接口同一条写入与刷新通道改写全局识别词。
-struct Identifiers(AppState);
-
-impl IdentifierHost for Identifiers {
-    fn edit(&self, edit: Edit) -> BoxFuture<'_, PluginResult<()>> {
-        Box::pin(async move {
-            self.0
-                .edit_system_config("CustomIdentifiers", |db, current| {
-                    Box::pin(async move { edit(db, current).await.map_err(|error| error.0) })
-                })
-                .await
-                .map_err(PluginError)
-        })
-    }
-
-    fn network(&self) -> Network {
-        let settings = self.0.auth().map(|auth| auth.settings().clone()).ok();
-        Network {
-            proxy: settings.as_ref().and_then(mp_http::proxy_from_settings),
-            github_headers: settings.map_or_else(Vec::new, |settings| settings.github_headers()),
-            timeout: Duration::from_secs(15),
-            retry_delay: Duration::from_secs(5),
-        }
-    }
+/// 编译进程序的插件；次序即 Python 里同一事件的处理次序。每个插件怎样接到业务写在各自的文件里。
+pub fn registrations(runtimes: &Runtimes<'_>) -> Vec<Registration> {
+    [
+        vec![downloadtag::registration(runtimes)],
+        identifiers::registrations(runtimes),
+    ]
+    .into_iter()
+    .flatten()
+    .collect()
 }
 
 /// 插件用到的宿主能力。
