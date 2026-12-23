@@ -980,7 +980,7 @@ impl Emby {
             .await;
         match res {
             Some(res) if ok(Some(&res)) && res.status().as_u16() != 404 => {
-                tracing::info!("影片图片链接:{}", res.url());
+                tracing::info!("影片图片链接:{}", crate::http::loggable(res.url().as_str()));
                 Some(res.url().to_string())
             }
             _ => {
