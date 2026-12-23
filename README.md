@@ -93,6 +93,7 @@ python3 scripts/check_contracts.py
 没有更新时 `mp-api` 的测试报错。
 
 真实镜像的全流程验收在 `docker/acceptance/`，运行方法与结果见 [`docs/p9-acceptance.md`](docs/p9-acceptance.md)。
+用生产库副本演练的步骤见 [`docs/drill.md`](docs/drill.md)（脚本在 `docker/drill/`），正式切换的草稿见 [`docs/cutover.md`](docs/cutover.md)。
 
 `mp-api` 的认证、只读、存储、整理命名与二级分类接口测试、`mp-outbox` 的存储测试与 `mp-db` 一样需要数据库。
 

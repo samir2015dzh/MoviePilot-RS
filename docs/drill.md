@@ -26,7 +26,7 @@
 1. 不停止、不重启、不修改正式的 MoviePilot、数据库、下载器、Emby。
 2. 对正式库只运行本文写好的 `pg_dump` 和查询。
 3. 不删除任何备份。第 13 步之前什么都不删；第 13 步只删演练自己建的、名字带 `mpdrill` 的东西。
-4. 不把口令、Cookie、Token 和 `secret/`、`seed/`、`logs/` 目录里的任何内容发到对话、截图里。
+4. 不把口令、Cookie、Token 和 `secret/`、`seed/`、`logs/`、`r1/`、`r2/` 目录里的任何内容发到对话、截图里。
 5. 第 4 步的隔离确认没有通过之前，不启动任何一版 MoviePilot。
 6. 不把演练的容器接到别的网络（第 6 步的页面代理除外），不挂载真实的媒体目录、下载目录和 `docker.sock`。
 7. 不让两个版本同时连同一个库。
@@ -292,8 +292,8 @@ r1	还原副本库	3 秒	退出码 0
 已记录 report/r1-db-0-seed.txt
 库版本 29ece6065139
 表 alembic_version 1 b5789ee4857c
-表 downloadfiles 1 …
-副本库大小：69 MB
+表 channelauthorization 0 -
+副本库大小：70 MB
 174M	/volume1/docker/mpdrill/r1/pg
 ```
 
@@ -350,7 +350,7 @@ docker network inspect -f 'internal={{.Internal}} 容器：{{range .Containers}}
 internal=true 容器：mpdrill-pg
 ```
 
-（实测时外网用的是另外两个地址，形式相同。）
+（合成数据实测时，外网换成了另外两个地址，形式相同。）
 
 - **通过**：最后出现「隔离确认通过」和「可以继续」；目标清单里看得到正式库、每一个启用的下载器和媒体服务器；`internal=true`，容器只有 `mpdrill-pg`。
 - 「代理」和个别外网地址在对照里不通没有关系；正式库、下载器、媒体服务器必须通。
@@ -379,7 +379,7 @@ proddb psql -XAtc "SELECT '正式库的连接来自：' || string_agg(DISTINCT c
 预期输出：
 
 ```text
-r1	启动旧版到就绪	22 秒	退出码 0
+r1	启动旧版到就绪	24 秒	退出码 0
 副本库的连接来自：172.31.250.3
 旧版容器的地址：172.31.250.3
 正式库的连接来自：10.77.0.4
@@ -408,17 +408,17 @@ compare db 0-seed 1-old
 …
 整理历史总数 60061
 失败的整理总数 6006
-r1 旧版：281.3MiB / 15.71GiB
+r1 旧版：283.4MiB / 15.71GiB
   284 MB  MoviePilot
   33 MB  /usr/bin/python3 /usr/bin/supervisord -n -c /etc/supervisor/
   …
-r1	停止	3 秒	退出码 0
+r1	停止	5 秒	退出码 0
 容器退出码 0
 已记录 report/r1-db-1-old.txt
-12c12
-< 表 message 62 ad5c4621050c
+11c11
+< 表 message 64 ef33e59ab56e
 ---
-> 表 message 63 d17f913703e3
+> 表 message 65 6b10705955d8
 ```
 
 每行是「名称 条数 摘要」；摘要相同，内容就相同。用户比正式的多一个，是临时管理员。
@@ -487,14 +487,14 @@ compare pages 1-old 2-new
 预期输出：
 
 ```text
-r1	启动新版到就绪	2 秒	退出码 0
+r1	启动新版到就绪	1 秒	退出码 0
 已记录 report/r1-db-2-new.txt
 1a2
-> 表 _sqlx_migrations 1 c1861eb9edc5
-12c13
-< 表 message 63 d17f913703e3
+> 表 _sqlx_migrations 1 a46a4c31800e
+11c12
+< 表 message 65 6b10705955d8
 ---
-> 表 message 64 52ee22bfa021
+> 表 message 66 c7c567d5f9b2
 用户 3 301901df405a
 …
 整理历史总数 60061
@@ -520,7 +520,7 @@ memory "新版"
 
 ```text
 汇总: total=14 error=0 warn=2 advisory=2 fixed=0
-r1 新版：61.6MiB / 15.71GiB
+r1 新版：61.51MiB / 15.71GiB
   58 MB  /opt/venv/bin/python3 -I /config/temp/sitebridge/sitebridge_
   55 MB  /app/moviepilot
   9 MB  nginx: master process /usr/sbin/nginx -g daemon off;
@@ -577,7 +577,7 @@ memory "新版写入后"
 通过  订阅仍是暂停
 通过  备份校验
 通过  新用户能登录
-r1 新版写入后：63.48MiB / 15.71GiB
+r1 新版写入后：63.19MiB / 15.71GiB
 ```
 
 - **通过**：`verify` 全部是「通过」。
@@ -635,7 +635,7 @@ compare pages 1-old 4-back
 r1	停止	0 秒	退出码 0
 容器退出码 0
 已记录 report/r1-db-3-new-stopped.txt
-r1	启动旧版到就绪	23 秒	退出码 0
+r1	启动旧版到就绪	25 秒	退出码 0
 通过  识别词
 …（8 项都通过）
 1c1
@@ -693,7 +693,7 @@ stop_app
 r1	还原到切换前	3 秒	退出码 0
 已记录 report/r1-db-6-restored.txt
 两次完全相同
-r1	启动旧版到就绪	23 秒	退出码 0
+r1	启动旧版到就绪	26 秒	退出码 0
 …
 两次完全相同
 r1	停止	4 秒	退出码 0
@@ -760,18 +760,18 @@ grep -rnEi 'cookie=|passkey=|token=|password|secret_key=' "$D/report" | cut -c1-
 
 | 项目 | 第一遍 | 第二遍 |
 |---|---|---|
-| 旧版启动到就绪、停止 | 22 秒、3 秒 | 25 秒、4 秒 |
-| 备份副本库 | 不到 1 秒，2.2 MB | 1 秒，2.2 MB |
+| 旧版启动到就绪、停止 | 24 秒、5 秒 | 25 秒、4 秒 |
+| 备份副本库 | 1 秒，2.2 MB | 相同 |
 | `precheck` | 退出码 1，2 处需处理（合成数据故意留的） | 相同 |
-| 新版启动到就绪 | 2 秒 | 1 秒 |
-| 停旧版＋备份＋`precheck`＋起新版 | 约 6 秒 | 约 7 秒 |
+| 新版启动到就绪 | 1 秒 | 2 秒 |
+| 停旧版＋备份＋`precheck`＋起新版 | 约 8 秒 | 约 8 秒 |
 | 除 `_sqlx_migrations` 外有变化的表 | `message` 多一条（断网时的认证提示） | 相同 |
 | `doctor` | `error=0 warn=2` | 相同 |
 | 写库操作：新版、换回旧版、再切到新版 | 各 8 项全部通过 | 相同 |
-| 换回旧版启动 | 23 秒 | 25 秒 |
-| 还原到切换前 | 3 秒，与切换前完全相同 | 4 秒，相同 |
-| 内存：旧版 | 281 MB | 282 MB |
-| 内存：新版（主程序、辅助进程） | 62 MB（55、58） | 62 MB（56、58） |
+| 换回旧版启动 | 25 秒 | 26 秒 |
+| 还原到切换前 | 3 秒，与切换前完全相同 | 相同 |
+| 内存：旧版 | 283 MB | 284 MB |
+| 内存：新版（主程序约 56，辅助进程约 58，两者有共用的部分） | 62 MB | 63 MB |
 
 旧版用的是按 5e9c74d 构建的真实镜像。跑的机器没有 IPv6，旧版的 nginx 因此起不来，只为这一点去掉了它监听 IPv6 的一行；一般的机器不用改。
 
