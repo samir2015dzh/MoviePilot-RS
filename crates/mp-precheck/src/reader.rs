@@ -64,14 +64,11 @@ async fn open(options: &PgConnectOptions) -> Result<PgConnection, sqlx::Error> {
 impl Reader {
     /// 按部署配置连接；失败不报错，之后每项检查各自得到原因。
     pub async fn connect(settings: &Settings) -> Self {
-        let options = match mp_db::connect_options(settings) {
-            Ok(options) => options,
-            Err(_) => {
-                return Self(Err(
-                    "数据库连接设置写错了，请检查 app.env 里 DB_POSTGRESQL_ 开头的几项与 DB_CONNECT_ARGS"
-                        .into(),
-                ));
-            }
+        let Ok(options) = mp_db::connect_options(settings) else {
+            return Self(Err(
+                "数据库连接设置写错了，请检查 app.env 里 DB_POSTGRESQL_ 开头的几项与 DB_CONNECT_ARGS"
+                    .into(),
+            ));
         };
         Self::open(&options).await
     }

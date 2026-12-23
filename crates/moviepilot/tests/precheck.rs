@@ -410,6 +410,7 @@ async fn a_role_that_can_only_read_is_enough() {
 }
 
 /// 在库的每个角落放上带标记的密钥，再让尽量多的检查报出问题。
+#[allow(clippy::too_many_lines)] // 逐项列出数据
 async fn fill_with_problems(db: &TestDb, media: &str) {
     let mut conn = db.connect().await;
     let passkey = format!("https://site.example/rss?passkey={}", secret(1));
@@ -584,6 +585,7 @@ fn assert_no_secret(output: &Output) {
 }
 
 #[tokio::test]
+#[allow(clippy::too_many_lines)] // 逐项列出预期
 async fn every_problem_is_listed_without_any_secret() {
     let role = Role::create().await;
     let db = python_database("pcproblem").await;

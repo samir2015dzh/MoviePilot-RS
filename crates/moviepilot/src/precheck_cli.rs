@@ -100,8 +100,6 @@ fn render(report: &Report, json: bool) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-
     #[test]
     fn options_are_parsed_strictly() {
         let parse = |args: &[&str]| {

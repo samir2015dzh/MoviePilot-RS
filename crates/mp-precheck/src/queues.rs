@@ -18,11 +18,20 @@ async fn counts(conn: &mut PgConnection, sql: &'static str) -> Result<Counts, sq
     sqlx::query_as(sql).fetch_all(conn).await
 }
 
-/// 一种状态的说明与处理办法；`None` 表示已经结束，不影响切换。
-type Meaning = Option<(&'static str, &'static str)>;
+/// 一种状态的说明与处理办法。
+type Open = (&'static str, &'static str);
+/// 某个状态没排空时的说明；`None` 表示已经结束，不影响切换。
+type Meaning = Option<Open>;
 
-fn transfer(state: &str) -> Meaning {
-    Some(match state {
+/// 一个队列：查询按状态分组计数。
+struct Queue {
+    name: &'static str,
+    sql: &'static str,
+    meaning: fn(&str) -> Meaning,
+}
+
+fn transfer(state: &str) -> Open {
+    match state {
         "not_started" => ("还没开始整理", WAIT),
         "running" | "settling" => ("正在整理", WAIT),
         "retry_wait" => ("失败后等着重试", WAIT),
@@ -38,7 +47,7 @@ fn transfer(state: &str) -> Meaning {
             "检查工具不认识的状态",
             "先不要切换，把这个状态的名称反馈给维护者",
         ),
-    })
+    }
 }
 
 fn search(state: &str) -> Meaning {
@@ -69,36 +78,37 @@ fn outbox(state: &str) -> Meaning {
     }
 }
 
-/// 名称、查询与状态说明；查询按状态分组计数。
-const QUEUES: [(&str, &str, fn(&str) -> Meaning); 4] = [
-    (
-        "整理",
-        "SELECT execution_state::text, count(*) FROM public.transferpending GROUP BY 1 ORDER BY 1",
-        transfer,
-    ),
-    (
-        "下载确认",
-        "SELECT 'pending', count(*) FROM public.downloadpending HAVING count(*) > 0",
-        |_| {
+const QUEUES: [Queue; 4] = [
+    Queue {
+        name: "整理",
+        sql: "SELECT execution_state::text, count(*) FROM public.transferpending GROUP BY 1 ORDER BY 1",
+        // 成功的记录会随结算删除，表里有的都没结束。
+        meaning: |state| Some(transfer(state)),
+    },
+    Queue {
+        name: "下载确认",
+        sql: "SELECT 'pending', count(*) FROM public.downloadpending HAVING count(*) > 0",
+        meaning: |_| {
             Some((
                 "已经提交给下载器，等着确认",
                 "等 Python 版确认完（超过期限的会自动清理），停掉 Python 版后再检查一次",
             ))
         },
-    ),
-    (
-        "订阅搜索",
-        "SELECT state::text, count(*) FROM public.subscriptionsearchtask GROUP BY 1 ORDER BY 1",
-        search,
-    ),
-    (
-        "后台消息",
-        "SELECT status::text, count(*) FROM public.outboxmessage GROUP BY 1 ORDER BY 1",
-        outbox,
-    ),
+    },
+    Queue {
+        name: "订阅搜索",
+        sql: "SELECT state::text, count(*) FROM public.subscriptionsearchtask GROUP BY 1 ORDER BY 1",
+        meaning: search,
+    },
+    Queue {
+        name: "后台消息",
+        sql: "SELECT status::text, count(*) FROM public.outboxmessage GROUP BY 1 ORDER BY 1",
+        meaning: outbox,
+    },
 ];
 
-fn record(item: &mut Item, queue: &str, counts: &Counts, meaning: fn(&str) -> Meaning) -> i64 {
+/// 记下一个队列的结果，返回没排空的条数。
+fn record(item: &mut Item, Queue { name, meaning, .. }: &Queue, counts: &Counts) -> i64 {
     let mut open = 0;
     let mut finished = 0;
     for (state, count) in counts {
@@ -107,7 +117,7 @@ fn record(item: &mut Item, queue: &str, counts: &Counts, meaning: fn(&str) -> Me
             Some((text, advice)) => {
                 open += count;
                 item.action(
-                    format!("{queue}队列有 {count} 条{text}（状态 {state}）"),
+                    format!("{name}队列有 {count} 条{text}（状态 {state}）"),
                     advice,
                 );
             }
@@ -119,7 +129,7 @@ fn record(item: &mut Item, queue: &str, counts: &Counts, meaning: fn(&str) -> Me
         } else {
             String::new()
         };
-        item.info(format!("{queue}队列已排空{rest}"));
+        item.info(format!("{name}队列已排空{rest}"));
     }
     open
 }
@@ -127,22 +137,23 @@ fn record(item: &mut Item, queue: &str, counts: &Counts, meaning: fn(&str) -> Me
 pub async fn check(reader: &mut Reader) -> Item {
     let mut item = Item::new(ITEM.0, ITEM.1);
     let mut checked = Vec::new();
-    for (queue, sql, meaning) in QUEUES {
+    for queue in &QUEUES {
+        let name = queue.name;
         // 每个队列各用一个事务：一张表读不了时不影响另外几张。
         let result = match reader.begin().await {
             Err(reason) => Err(reason),
             Ok(mut tx) => {
-                let result = counts(&mut tx, sql).await.map_err(|e| describe(&e));
+                let result = counts(&mut tx, queue.sql).await.map_err(|e| describe(&e));
                 let _ = tx.rollback().await;
                 result
             }
         };
         match result {
             Ok(counts) => {
-                let open = record(&mut item, queue, &counts, meaning);
-                checked.push(format!("{queue} {open} 条未完成"));
+                let open = record(&mut item, queue, &counts);
+                checked.push(format!("{name} {open} 条未完成"));
             }
-            Err(reason) => item.unknown(format!("{queue}队列没能查到：{reason}"), ""),
+            Err(reason) => item.unknown(format!("{name}队列没能查到：{reason}"), ""),
         }
     }
     item.summary = checked.join("，");
