@@ -45,7 +45,17 @@ moviepilot precheck
 moviepilot precheck
 ```
 
-容器用 `PUID`、`PGID` 指定了用户时，要用那个用户运行，例如 `docker exec -u <PUID>:<PGID> <容器名> moviepilot precheck`。
+用镜像时，先停掉 Python 版的容器，再起一个用完即删的容器，不启动服务，配置目录只读挂载：
+
+```bash
+docker run --rm --network <数据库所在的网络> --env-file <与正式容器同样的变量> \
+  -v <配置目录>:/config:ro -v <媒体目录>:/media:ro \
+  <Docker Hub 用户名>/moviepilot-rs:beta precheck
+```
+
+- 媒体目录、下载目录要挂到与正式容器相同的位置，否则「目录与磁盘空间」查不到。
+- 会自动换成 `PUID`、`PGID` 指定的用户，不要另写 `--user`。已经在运行的容器里用 `docker exec <容器名> moviepilot precheck`，同样会换。
+- 镜像的其他说明见 [`image.md`](image.md)。
 
 数据库用户只要能读取全部表就够，不需要写权限。可以为检查单独建一个只读用户。
 
@@ -163,7 +173,7 @@ moviepilot precheck
 | 其他下载器 | qBittorrent |
 | 网盘与远程存储，以及放在上面的目录设置 | 本地存储 |
 | Bangumi、AniList 等元数据来源的订阅 | TheMovieDb、豆瓣 |
-| 插件市场和安装的插件 | 已经内置的（`AutoSignIn`、`DownloadSiteTag`、`DownloaderHelper`、`RemoteIdentifiers`、`SiteRefresh`、`SiteStatistic`、`SubscribeGroup`、`USyncIdentifiers`）切换后可用，设置与数据直接沿用；计划做成内置功能的几个会单独列出，要对照所用版本的发布说明确认 |
+| 插件市场和安装的插件 | 已经内置的（`AutoSignIn`、`DownloadSiteTag`、`DownloaderHelper`、`EpisodeGroupMeta`、`RemoteIdentifiers`、`SiteRefresh`、`SiteStatistic`、`SubscribeGroup`、`USyncIdentifiers`）切换后可用，设置与数据直接沿用 |
 | GitHub 授权登录 | 在 `app.env` 里填 `GITHUB_TOKEN` |
 
 列出来的功能切换后不能用。换成保留的，或在 Python 版里停用、删除。

@@ -20,7 +20,7 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 
 use crate::AppState;
-use crate::extract::{ApiKeyAuth, TokenAuth};
+use crate::extract::{ApiKeyAuth, CurrentActiveSuperuser, TokenAuth};
 use crate::pydatetime;
 use crate::query::{PAGINATION, Param};
 use crate::registry::{Ctx, Guard, Route, decode_path, route};
@@ -546,6 +546,9 @@ pub(crate) async fn dispatch(state: &AppState, request: Request) -> Result<Respo
             .await
             .err(),
         ApiAuth::Bearer => TokenAuth::from_request_parts(&mut parts, state).await.err(),
+        ApiAuth::Superuser => CurrentActiveSuperuser::from_request_parts(&mut parts, state)
+            .await
+            .err(),
     };
     if let Some(error) = refused {
         return Ok(error.into_response());

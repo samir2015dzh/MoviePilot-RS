@@ -66,10 +66,12 @@ mod webhook;
 pub use credentials::CredentialCleanup;
 pub use dispatcher::{
     DeliverOutcome, EffectResult, FailureObserver, HandlerFailure, HandlerRegistry,
-    OutboxDispatcher, OutboxHandler, deliver_outbox_effect, handler, retry_delay_seconds,
+    OutboxDispatcher, OutboxHandler, TopicSource, deliver_outbox_effect, handler,
+    retry_delay_seconds,
 };
 pub use fanout::{event_handler_intent, event_handler_intents, sha256_hex};
 pub use model::*;
+pub use recovery::ReadyCheck;
 pub use recovery::{
     OUTBOX_DISPATCH_INTERVAL_SECONDS, OUTBOX_DISPATCH_JOB_ID, OUTBOX_DISPATCH_JOB_NAME,
     OUTBOX_DISPATCH_LIMIT, OutboxRecovery,

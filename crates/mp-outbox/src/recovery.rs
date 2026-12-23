@@ -5,6 +5,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
 use jiff::SignedDuration;
+use mp_runtime::event::BoxFuture;
 use mp_runtime::scheduler::{
     CatalogEntry, JobFailure, JobFn, JobRecoveryPolicy, JobSchedule, JobSpec,
 };
@@ -23,6 +24,9 @@ pub const OUTBOX_DISPATCH_JOB_NAME: &str = "重试未完成的后台处理";
 pub const OUTBOX_DISPATCH_INTERVAL_SECONDS: i64 = 30;
 /// 每轮最多接收的主题数，也是每个主题最多连续处理的条数。
 pub const OUTBOX_DISPATCH_LIMIT: usize = 20;
+
+/// 现在可以派发吗；可以等一小会儿再回答。
+pub type ReadyCheck = Arc<dyn Fn() -> BoxFuture<'static, bool> + Send + Sync>;
 
 #[derive(Default)]
 struct State {
@@ -203,13 +207,29 @@ impl OutboxRecovery {
         dispatched.map(|_| ())
     }
 
-    /// 调度目录条目：每 30 秒执行一次、启动时立即执行（Python `outbox_dispatch` 任务）。
+    /// 先等 `ready` 再做一轮；它返回假时这一轮什么也不派发，返回假。父事件只展开一次，处理器还没有登记齐就展开会漏掉它们。
+    ///
+    /// # Errors
+    ///
+    /// 同 [`Self::tick`]。
+    pub async fn tick_when(&self, ready: &ReadyCheck) -> Result<bool, OutboxError> {
+        if !ready().await {
+            tracing::debug!("插件正在加载或变更，这一轮不派发");
+            return Ok(false);
+        }
+        self.tick().await.map(|()| true)
+    }
+
+    /// 调度目录条目：每 30 秒执行一次、启动时立即执行（Python `outbox_dispatch` 任务），每一轮先等 `ready`。
     #[must_use]
-    pub fn catalog_entry(&self) -> CatalogEntry {
+    pub fn catalog_entry(&self, ready: ReadyCheck) -> CatalogEntry {
         let recovery = self.clone();
         let func = JobFn::asynchronous(move |_ctx| {
-            let recovery = recovery.clone();
-            async move { recovery.tick().await.map_err(JobFailure::error) }
+            let (recovery, ready) = (recovery.clone(), Arc::clone(&ready));
+            async move {
+                let done = recovery.tick_when(&ready).await;
+                done.map(|_| ()).map_err(JobFailure::error)
+            }
         });
         CatalogEntry::scheduled(
             JobSpec::new(

@@ -1,0 +1,14 @@
+# 只放行构建镜像用到的文件，其余（target、.git、文档、脚本）不进构建上下文。
+*
+!Cargo.toml
+!Cargo.lock
+!crates
+!contracts
+!docker
+
+# 只在测试里用到
+crates/*/tests
+docker/tests
+docker/selftest.sh
+**/__pycache__
+**/*.pyc

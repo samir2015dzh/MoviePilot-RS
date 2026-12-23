@@ -10,12 +10,10 @@ use std::sync::Arc;
 
 use mp_api::AppState;
 use mp_auth::service::AuthService;
-use mp_outbox::{
-    ClaimedOutboxMessage, EVENT_HANDLER_TOPIC_PREFIX, HandlerFailure, HandlerRegistry, handler,
-    sha256_hex,
-};
+use mp_outbox::{ClaimedOutboxMessage, HandlerRegistry, handler};
 use mp_runtime::event::{EventBus, EventHandler, EventType, HandlerError};
-use serde_json::Value;
+
+use crate::event_delivery;
 
 const CLASS: &str = "app.chain.subscribe.SubscribeChain";
 const REMOVE_SITE: &str = "app.chain.subscribe.SubscribeChain.remove_site";
@@ -74,35 +72,16 @@ fn register_transfer_complete(state: &AppState, auth: &Arc<AuthService>, bus: &E
     bus.add_listener(EventType::TransferComplete, listener, None);
 }
 
-/// 登记整理完成事件中本处理器子投递的派发（Python `dispatch_event_handler`）。
+/// 登记整理完成事件中本处理器子投递的派发。
 pub fn outbox(registry: HandlerRegistry, bus: &EventBus) -> HandlerRegistry {
-    let topic = format!(
-        "{EVENT_HANDLER_TOPIC_PREFIX}{}",
-        sha256_hex(TRANSFER.as_bytes())
-    );
     let bus = bus.clone();
     registry.with_topic(
-        topic,
+        event_delivery::topic(TRANSFER),
         handler(move |message: ClaimedOutboxMessage| {
             let bus = bus.clone();
-            async move { dispatch(&bus, &message).await }
+            async move { event_delivery::dispatch(&bus, &message).await }
         }),
     )
-}
-
-async fn dispatch(bus: &EventBus, message: &ClaimedOutboxMessage) -> Result<(), HandlerFailure> {
-    let kind = message.payload.get("event_type").and_then(Value::as_str);
-    if kind != Some(EventType::TransferComplete.value()) {
-        return Err(HandlerFailure::Error(format!(
-            "未登记的持久事件：{}",
-            kind.unwrap_or_default()
-        )));
-    }
-    let payload = message.payload.get("event_payload").cloned();
-    bus.send_event_strict(EventType::TransferComplete, payload, None, Some(TRANSFER))
-        .await
-        .map(|_| ())
-        .map_err(|error| HandlerFailure::Error(error.to_string()))
 }
 
 #[cfg(test)]
@@ -117,7 +96,7 @@ mod tests {
     use mp_recognize::MediaInfo;
     use mp_runtime::clock::{Clock, SystemClock};
     use mp_transfer::snapshot::{media_to_dict, meta_to_dict};
-    use serde_json::json;
+    use serde_json::{Value, json};
     use sqlx::PgPool;
 
     use super::*;
@@ -164,7 +143,7 @@ mod tests {
         let messenger = crate::messages::assemble(&state, &auth, &bus, &clock)
             .await
             .unwrap();
-        let handlers = crate::outbox_handlers(&pool, &bus, &settings, &clock, &messenger);
+        let handlers = crate::outbox_handlers(&state, &pool, &bus, &settings, &clock, &messenger);
         let dispatcher = OutboxDispatcher::new(OutboxStore::new(pool.clone()), handlers, clock);
         Host {
             _db: db,
@@ -244,7 +223,7 @@ mod tests {
              VALUES ('剧甲', '2024', '电视剧', 'themoviedb', '100', 1, 'R', 4, 3, '[1]')",
         )
         .await;
-        // 插件等其他处理器的子投递没有登记派发，应留在表中
+        // 没有登记派发的处理器，子投递应留在表中
         let idle = EventHandler::blocking("plugin.other", |_| Ok(()));
         host.bus
             .add_listener(EventType::TransferComplete, idle, None);

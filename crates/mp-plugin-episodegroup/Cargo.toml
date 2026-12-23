@@ -1,0 +1,40 @@
+[package]
+name = "mp-plugin-episodegroup"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+mp-config = { version = "0.1.0", path = "../mp-config" }
+mp-downloader = { version = "0.1.0", path = "../mp-downloader" }
+mp-http = { version = "0.1.0", path = "../mp-http" }
+mp-mediaserver = { version = "0.1.0", path = "../mp-mediaserver" }
+mp-message = { version = "0.1.0", path = "../mp-message" }
+mp-meta = { version = "0.1.0", path = "../mp-meta" }
+mp-plugin = { version = "0.1.0", path = "../mp-plugin" }
+mp-recognize = { version = "0.1.0", path = "../mp-recognize" }
+mp-runtime = { version = "0.1.0", path = "../mp-runtime" }
+mp-scrape = { version = "0.1.0", path = "../mp-scrape" }
+mp-storage = { version = "0.1.0", path = "../mp-storage" }
+regex = "1.13.2"
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
+tokio = { version = "1.54.1", features = ["sync", "time"] }
+tracing = "0.1.44"
+
+[dev-dependencies]
+axum = "0.8.9"
+jiff = "1.0.3"
+mp-db = { version = "0.1.0", path = "../mp-db" }
+mp-fsworker = { version = "0.1.0", path = "../mp-fsworker" }
+sqlx = { version = "0.9.1", default-features = false, features = ["postgres", "runtime-tokio"] }
+rcgen = { version = "0.14.11", default-features = false, features = ["crypto", "pem", "ring"] }
+rustls = { version = "0.23.48", default-features = false, features = ["ring", "std", "tls12"] }
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "net", "io-util", "sync", "time", "test-util"] }
+tokio-rustls = { version = "0.26.6", default-features = false, features = ["ring", "tls12"] }
+tracing-subscriber = { version = "0.3.23", default-features = false, features = ["registry", "std"] }
+
+[lints]
+workspace = true

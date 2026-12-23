@@ -240,7 +240,9 @@ mod tests {
             let keys = json!({"key": ["SUBSCRIBE_SEARCH", "SUBSCRIBE_SEARCH_INTERVAL"]});
             bus.post(EventType::ConfigChanged, Some(keys), None);
             for _ in 0..1000 {
-                if next("subscribe_search").is_some() == enabled {
+                // 重建先清空再装上，清空的一瞬间两个任务都不在；后看另一个，它在就说明已经装好
+                let rebuilt = next("subscribe_search").is_some() == enabled;
+                if rebuilt && next("new_subscribe_search").is_some() {
                     return;
                 }
                 tokio::time::sleep(Duration::from_millis(10)).await;

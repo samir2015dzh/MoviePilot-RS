@@ -4,6 +4,7 @@
 
 mod downloaderhelper;
 mod downloadtag;
+mod episodegroup;
 mod identifiers;
 mod signin;
 mod sitestatistic;
@@ -16,6 +17,7 @@ use mp_api::AppState;
 use mp_api::interaction::Interaction;
 use mp_auth::service::AuthService;
 use mp_download::DownloaderRuntime;
+use mp_library::MediaServerRuntime;
 use mp_message::system::SystemMessage;
 use mp_message::{Message, MessageService, RenderContext};
 use mp_plugin::runtime::{PluginRuntime, RuntimeParts};
@@ -31,6 +33,7 @@ pub struct Runtimes<'a> {
     pub state: &'a AppState,
     pub auth: &'a Arc<AuthService>,
     pub downloader: &'a DownloaderRuntime,
+    pub mediaserver: &'a MediaServerRuntime,
     pub chain: &'a ChainHandle,
     pub resources: Option<&'a SiteResources>,
 }
@@ -40,6 +43,7 @@ pub fn registrations(runtimes: &Runtimes<'_>) -> Vec<Registration> {
     [
         vec![downloadtag::registration(runtimes)],
         vec![downloaderhelper::registration(runtimes)],
+        vec![episodegroup::registration(runtimes)],
         identifiers::registrations(runtimes),
         signin::registrations(runtimes),
         vec![sitestatistic::registration(runtimes)],

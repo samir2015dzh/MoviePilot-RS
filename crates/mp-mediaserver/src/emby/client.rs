@@ -267,8 +267,13 @@ impl Emby {
     }
 
     /// 地址与密钥都已配置时返回二者。
-    fn configured(&self) -> Option<(&str, &str)> {
+    pub(super) fn configured(&self) -> Option<(&str, &str)> {
         Some((self.host.as_deref()?, self.apikey.as_deref()?))
+    }
+
+    /// 是否读取代理环境变量。
+    pub(super) fn trust_env(&self) -> bool {
+        self.deps.trust_env
     }
 
     fn request(&self, mut request: Request) -> Request {
@@ -975,7 +980,7 @@ impl Emby {
             .await;
         match res {
             Some(res) if ok(Some(&res)) && res.status().as_u16() != 404 => {
-                tracing::info!("影片图片链接:{}", res.url());
+                tracing::info!("影片图片链接:{}", crate::http::loggable(res.url().as_str()));
                 Some(res.url().to_string())
             }
             _ => {

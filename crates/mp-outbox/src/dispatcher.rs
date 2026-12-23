@@ -55,11 +55,15 @@ where
     Arc::new(move |message| Box::pin(func(message)))
 }
 
-/// 主题到处理器的登记表：精确主题优先，其次按前缀匹配（Python `handlers` + `fallback_handler`）。
+/// 当前可以派发的主题，每次认领前取一次。
+pub type TopicSource = Arc<dyn Fn() -> Vec<String> + Send + Sync>;
+
+/// 主题到处理器的登记表：精确主题优先，其次按前缀匹配（Python `handlers` + `fallback_handler`），最后是随时变化的主题。
 #[derive(Clone, Default)]
 pub struct HandlerRegistry {
     exact: HashMap<String, OutboxHandler>,
     prefixes: Vec<(String, OutboxHandler)>,
+    sources: Vec<(TopicSource, OutboxHandler)>,
 }
 
 impl fmt::Debug for HandlerRegistry {
@@ -91,27 +95,41 @@ impl HandlerRegistry {
         self
     }
 
+    /// 登记一组随时变化的主题；不在其中的留在表里，等它出现。
+    #[must_use]
+    pub fn with_source(mut self, topics: TopicSource, handler: OutboxHandler) -> Self {
+        self.sources.push((topics, handler));
+        self
+    }
+
     /// 查找主题的处理器。
     #[must_use]
     pub fn get(&self, topic: &str) -> Option<&OutboxHandler> {
-        self.exact.get(topic).or_else(|| {
-            self.prefixes
-                .iter()
-                .find(|(prefix, _)| topic.starts_with(prefix.as_str()))
-                .map(|(_, h)| h)
-        })
+        let prefix = || {
+            let mut prefixes = self.prefixes.iter();
+            prefixes.find(|(prefix, _)| topic.starts_with(prefix.as_str()))
+        };
+        let source = || {
+            let mut sources = self.sources.iter();
+            sources.find(|(topics, _)| topics().iter().any(|known| known == topic))
+        };
+        self.exact
+            .get(topic)
+            .or_else(|| prefix().map(|(_, handler)| handler))
+            .or_else(|| source().map(|(_, handler)| handler))
     }
 
     /// 是否没有任何处理器。
     #[must_use]
     pub fn is_empty(&self) -> bool {
-        self.exact.is_empty() && self.prefixes.is_empty()
+        self.exact.is_empty() && self.prefixes.is_empty() && self.sources.is_empty()
     }
 
     /// 有处理器的主题集合（认领过滤条件）。
     #[must_use]
     pub fn handled(&self) -> HandledTopics {
         let mut exact: Vec<String> = self.exact.keys().cloned().collect();
+        exact.extend(self.sources.iter().flat_map(|(topics, _)| topics()));
         exact.sort();
         HandledTopics {
             exact,

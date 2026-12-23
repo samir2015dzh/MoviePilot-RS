@@ -71,6 +71,10 @@ struct Inner {
     /// 站点没有 API，只能靠 Cookie 登录
     cookie_only: bool,
     gates: HashMap<&'static str, Arc<Gate>>,
+    /// 改写过的 Emby 分集
+    edited: BTreeMap<String, Value>,
+    /// Emby 收到的写入：路径与内容
+    edits: Vec<(String, Value)>,
 }
 
 /// 替身服务。
@@ -372,7 +376,53 @@ impl Stand {
         found
     }
 
+    /// Emby 收到的写入，取走。
+    pub fn edits(&self) -> Vec<(String, Value)> {
+        std::mem::take(&mut self.inner.lock().unwrap().edits)
+    }
+
+    /// Emby 里的一集，改写过的是改写后的样子。
+    fn episode_item(&self, id: &str) -> Option<Value> {
+        let number: i64 = id.strip_prefix('e')?.parse().ok()?;
+        self.episodes().contains(&number).then(|| {
+            let edited = self.inner.lock().unwrap().edited.get(id).cloned();
+            edited.unwrap_or_else(|| {
+                json!({
+                    "Id": id, "Type": "Episode", "Name": format!("第 {number} 集"), "Overview": "旧简介", "ParentIndexNumber": 1,
+                    "IndexNumber": number, "EndDate": "2023-05-02", "LockData": false, "LockedFields": [], "ImageTags": {"Primary": "scraped"},
+                })
+            })
+        })
+    }
+
+    /// 改写条目与上传主图。
+    fn edit(&self, path: &str, body: &[u8]) -> Option<StatusCode> {
+        let target = path.strip_prefix("/emby/Items/")?;
+        let (id, is_image) = match target.strip_suffix("/Images/Primary") {
+            Some(id) => (id, true),
+            None => (target, false),
+        };
+        let old = self.episode_item(id)?;
+        let mut inner = self.inner.lock().unwrap();
+        let (new, sent) = if is_image {
+            let mut item = old;
+            item["ImageTags"]["Primary"] = json!(format!("uploaded-{}", inner.edits.len()));
+            (item, Value::Null)
+        } else {
+            let mut item: Value = serde_json::from_slice(body).unwrap();
+            let sent = item.clone();
+            item["ImageTags"] = old["ImageTags"].clone();
+            (item, sent)
+        };
+        inner.edited.insert(id.to_owned(), new);
+        inner.edits.push((target.to_owned(), sent));
+        Some(StatusCode::NO_CONTENT)
+    }
+
     fn emby(&self, path: &str) -> Option<Value> {
+        if let Some(id) = path.strip_prefix("/emby/Users/user-1/Items/e") {
+            return self.episode_item(&format!("e{id}"));
+        }
         let episodes = self.episodes();
         let series = json!({
             "Id": "2001", "Name": TITLE, "ProductionYear": YEAR, "Type": "Series",
@@ -383,14 +433,16 @@ impl Stand {
             "/System/Info" => json!({"Id": "server-1"}),
             "/Users" => json!([admin]),
             "/emby/Library/SelectableMediaFolders" => json!([]),
-            "/emby/Items" if episodes.is_empty() => json!({"Items": []}),
-            "/emby/Items" | "/emby/Users/user-1/Items" => json!({"Items": [series]}),
+            "/emby/Items" if episodes.is_empty() => json!({"Items": [], "TotalRecordCount": 0}),
+            "/emby/Items" | "/emby/Users/user-1/Items" => {
+                json!({"Items": [series], "TotalRecordCount": 1})
+            }
             "/emby/Users/user-1/Items/2001" => series,
             "/emby/Shows/2001/Episodes" => {
                 let items = episodes.iter().map(|number| {
                     json!({"Id": format!("e{number}"), "ParentIndexNumber": 1, "IndexNumber": number})
                 });
-                json!({"Items": items.collect::<Vec<_>>()})
+                json!({"Items": items.collect::<Vec<_>>(), "TotalRecordCount": episodes.len()})
             }
             _ => return None,
         })
@@ -432,6 +484,9 @@ impl Stand {
         }
         if let Some(found) = self.emby(path) {
             return axum::Json(found).into_response();
+        }
+        if let Some(status) = self.edit(path, body) {
+            return status.into_response();
         }
         let query = fields(uri.query().unwrap_or_default());
         let mut inner = self.inner.lock().unwrap();

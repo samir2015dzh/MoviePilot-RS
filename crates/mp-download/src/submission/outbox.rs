@@ -1,7 +1,7 @@
 //! 下载三主题的 Outbox 处理器（Python `app/startup/composition/outbox.py` 的 `download.added` 展开、
 //! `dispatch_download_notification` 与 `dispatch_download_module`）。
 //!
-//! - `download.added`：按当时启用的广播处理器冻结逐处理器子投递（`event.handler.*`，派发随插件与事件系统登记）；
+//! - `download.added`：按当时启用的广播处理器冻结逐处理器子投递（`event.handler.*`，由主程序的 `event_delivery` 派发）；
 //! - `download.added.notification`：恢复已渲染的下载通知并经消息端口发送；
 //! - `download.added.module`：校验并恢复下载后处理快照（`restore_download_processing`）；Python 已没有模块实现
 //!   `download_added`，处理即完成，用于认领 Python 版留下的这类消息。
@@ -14,22 +14,13 @@ use mp_outbox::{
     HandlerFailure, HandlerRegistry, OutboxStore, event_handler_intents, handler,
 };
 use mp_runtime::clock::{Clock, truncate_micros};
-use mp_runtime::event::{EventBus, EventType};
+use mp_runtime::event::EventType;
 use serde_json::{Map, Value};
 
 use super::DownloadMessenger;
 
 /// 已启用广播处理器的来源。
 pub type HandlerIds = Arc<dyn Fn(EventType) -> Result<Vec<String>, String> + Send + Sync>;
-
-/// 由事件总线读取已启用的广播处理器。
-#[must_use]
-pub fn bus_handler_ids(bus: EventBus) -> HandlerIds {
-    Arc::new(move |event_type| {
-        bus.broadcast_handler_ids(event_type)
-            .map_err(|e| e.to_string())
-    })
-}
 
 /// 下载三主题处理器。
 #[derive(Clone)]

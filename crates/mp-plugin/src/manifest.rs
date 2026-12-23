@@ -108,6 +108,8 @@ pub enum ApiAuth {
     ApiKey,
     /// 登录令牌（Python `"auth": "bear"`）。
     Bearer,
+    /// 超级管理员的登录令牌，或等同超级管理员的 API 密钥。Python 没有这一档，会改写数据的接口用它，不让普通用户调用。
+    Superuser,
 }
 
 /// 编译进程序的静态资源。

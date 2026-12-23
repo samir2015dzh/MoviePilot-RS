@@ -52,13 +52,14 @@
 //! | #101 | `RemoteIdentifiers` | | 一个，cron | | 有 | | | | `SyncedIdentifiers`（原插件不存） | |
 //! | #101 | `USyncIdentifiers` | `SubscribeAdded`、`SubscribeDeleted`、`SubscribeComplete`、`SubscribeModified` | | | 有 | | | | `FullIdentifiers`、`HandwrittenIdentifiers`（原插件没有后者） | |
 //! | #102 | `DownloaderHelper` | `DownloadAdded`、`DownloadFileDeleted`、`DownloadDeleted` | 一个，cron | | 有 | | 多个 | | | 有，另有系统消息 |
-//! | #103 | `EpisodeGroupMeta` | `TransferComplete` | | | | 有 | | 两个，登录令牌 | 按媒体存取、遍历 | 有，另有系统消息 |
+//! | #103 | `EpisodeGroupMeta` | `TransferComplete` | | | 有 | 有 | | 两个，超级管理员（原插件是登录令牌） | 按媒体存取、遍历 | 有，另有系统消息 |
 //! | #104 | `SiteStatistic` | `SiteRefreshed` | | | 有 | 有 | 一个 | 一个，API 密钥 | `last_notify` | 有 |
 //! | #105 | `AutoSignIn` | `PluginAction`、`SiteDeleted` | 间隔、cron 或随机时刻 | `/site_signin` | 有 | 有 | | 一个，API 密钥 | 签到与登录的历史、`random_schedule` | 有 |
 //! | #105 | `SiteRefresh` | `PluginAction` | | | | | | | `login_guard`（原插件不存） | 有 |
 //!
 //! `AutoSignIn` 还发布 `PluginAction`（[`PluginContext::emit`]），并读另一个插件的配置（[`PluginContext::config_of`]），`DownloaderHelper` 读 #99 的配置。广播事件按登记次序交给
 //! 启用的插件，一个失败不影响其他插件；经 Outbox 投递的（下载、整理、订阅）失败后重试，插件要能重复处理同一事件。
+//! 子投递按登记信息自动派发，不用另外登记，规则见 `moviepilot` 的 `event_delivery`。
 //!
 //! 没有接的，9 个插件都不用：
 //!
