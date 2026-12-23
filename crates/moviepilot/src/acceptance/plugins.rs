@@ -3,6 +3,7 @@
 //!
 //! 触发点用一个只在测试里存在的插件验证；正式登记的插件按 `main.rs` 的装配接到下载器、站点与识别。
 
+use mp_download::DownloaderRuntime;
 use mp_message::Message;
 use mp_plugin::{
     Form, Manifest, Plugin, PluginContext, PluginResult, Registration, Service, ServiceTrigger,
@@ -23,14 +24,20 @@ static SAMPLE: Manifest = Manifest {
     ..Manifest::new("Sample", "验收插件", "1.0")
 };
 
-pub fn registrations() -> Vec<Registration> {
+/// 测试用的插件加上正式登记的。
+pub fn registrations(
+    auth: &Arc<AuthService>,
+    downloader: &DownloaderRuntime,
+    chain: &ChainHandle,
+) -> Vec<Registration> {
     let create = async |ctx, config: Map<String, Value>| {
         let enabled = config.get("enabled") == Some(&Value::Bool(true));
         PluginResult::Ok(Arc::new(Sample { ctx, enabled }) as Arc<dyn Plugin>)
     };
-    vec![Registration::new(&SAMPLE, move |ctx, config| {
-        create(ctx, config)
-    })]
+    let sample = Registration::new(&SAMPLE, create);
+    let mut all = vec![sample];
+    all.extend(crate::plugins::registrations(auth, downloader, chain, None));
+    all
 }
 
 struct Sample {

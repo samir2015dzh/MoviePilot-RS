@@ -540,13 +540,7 @@ impl App {
             shared.clone(),
         ));
         register_jobs(&state, &auth, &bus, &outbox, &scheduler);
-        let mut builtin = plugins::registrations();
-        builtin.extend(crate::plugins::registrations(
-            &auth,
-            &downloader,
-            &chain,
-            None,
-        ));
+        let builtin = plugins::registrations(&auth, &downloader, &chain);
         ConfigReload {
             state: state.clone(),
             auth: Arc::clone(&auth),
