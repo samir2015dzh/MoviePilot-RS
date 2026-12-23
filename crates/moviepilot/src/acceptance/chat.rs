@@ -52,6 +52,9 @@ impl Chat {
         app.interaction.receiver.in_flight().settle().await;
         assert!(app.bus.drain(None, false).await);
         app.interaction.running.settle().await;
+        // 定时补发可能抢先认领了刚写下的通知，这时由它发送，也要等它发完。
+        let sent = "SELECT NOT EXISTS (SELECT 1 FROM outboxmessage WHERE status = 'processing')";
+        app.wait("补发的通知", sent).await;
         assert!(app.state.messages().unwrap().settle(PATIENCE).await);
         let sent = self.platform.take().into_iter();
         sent.map(|sent| (sent.target, decoded(&sent.text)))

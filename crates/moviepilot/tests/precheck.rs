@@ -470,7 +470,8 @@ async fn fill_with_problems(db: &TestDb, media: &str) {
             "AIRecognizerEnhancer",
             "DownloadSiteTag",
             "USyncIdentifiers",
-            "RemoteIdentifiers"
+            "RemoteIdentifiers",
+            "SubscribeGroup"
         ]),
     )
     .await;
@@ -697,7 +698,7 @@ async fn every_problem_is_listed_without_any_secret() {
             "类型 rclone）在 Rust 版里不可用（没有启用）",
             "bangumi",
             "redis",
-            "切换后可用，设置与数据直接沿用：DownloadSiteTag、RemoteIdentifiers、USyncIdentifiers",
+            "切换后可用，设置与数据直接沿用：DownloadSiteTag、RemoteIdentifiers、SubscribeGroup、USyncIdentifiers",
         ],
     );
 }

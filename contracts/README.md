@@ -219,6 +219,8 @@ Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目
 | `download_tag/scenarios.json` | 下载任务分类与标签（工单 #99）：真实的 `DownloadSiteTag` 插件（jxxghp/MoviePilot-Plugins 234c794，3.3.1 版）接到有状态的模拟 qBittorrent，32 个场景逐步记录发出的 162 个请求、识别调用和最后的任务、标签、分类、配置与数据 | `export_download_tag_contract.py` | 5e9c74d |
 | `download_tag/config.json` | 同一插件的登记信息、13 组配置的解析结果与定时服务、17 段 Tracker 映射、识别缓存键与配置表单 | `export_download_tag_contract.py` | 5e9c74d |
 | `plugin_identifiers/scenarios.json` | 识别词同步两件插件（工单 #101）：Python 真实的插件运行时加载原 `RemoteIdentifiers` 2.4.1 与 `USyncIdentifiers` 1.0.0，31 个场景、100 步（定时更新、立即运行、下载失败、订阅事件、改配置，以及 15 个原插件会出错的场景），逐步记录全局识别词、插件数据、配置与收到的请求；另有登记信息与表单 | `export_plugin_identifiers_contract.py` | 5e9c74d |
+| `subscribe_group/scenarios.json` | 订阅规则自动填充（工单 #100）：真实的 `SubscribeGroup` 插件（thsrite/MoviePilot-Plugins becff73，3.0.0 版）在一次性 PostgreSQL 上的 49 个场景、54 步，逐步记录事件之后的订阅字段、操作历史、已处理标记与识别调用；下载事件的识别信息由真实 `MetaInfo` 得出 | `export_subscribe_group_contract.py` | 5e9c74d |
+| `subscribe_group/config.json` | 同一插件的登记信息、13 组配置的解析结果与清理开关、55 段识别文字到规则的换算、4 种历史的数据页与配置表单 | 同上 | 5e9c74d |
 | `emby/scenarios.json`、`module.json` | Emby 媒体服务器：真实 `app/modules/emby` 驱动本地模拟 Emby。客户端 30 个场景（初始化与用户解析、管理员回退、重连、服务器 ID 回退路径、配置缺失、不可达主机、API 密钥错误、用户认证、媒体库与同步库过滤、电影搜索、条目详情与投影、剧集季集的「查询失败」与「未找到」两类结果、缓存 ID 失效重搜、媒体库条目分页与递归、继续观看与最近入库、远程与外网图片、刷新、15 种 Webhook 报文与 6 种异常报文、自定义请求），模块 7 个场景（按 `MediaServers` 初始化与初始化错误、`media_exists`、统计、`mediaserver_*`、Webhook 路由、`test`、`scheduler_job`、用户认证与拦截）；共 417 次请求的请求/应答原文与 296 步结果；固定测试凭据 API 密钥 `emby-test-api-key-0000` | 本仓 `export_emby_contract.py` | 4a7a361 |
 | `emby/units.json` | `format_emby_item`（30）、`from_provider_ids`（15）、`is_compatible`（10）、`emby_episode_numbers`（14）、`emby_query_params`（7）、`emby_latest_watch_state`（10）、`standardize_base_url`（7）、`MediaServerConf` 校验（17） | 同上 | 4a7a361 |
 | `torrent/rules.json` | 种子获取与解析纯规则（工单 #53）：17 个种子样本的 `get_fileinfo_from_torrent_content`、`download_hashes`（v1/v2/混合、截断、尾随垃圾、HTML、磁力）与 `is_magnet_link`，磁力文本哈希 8、`resource_identity` 12、`is_expiring_download_url` 8、`rate_limit_cooldown` 14、`torrent_rate_limit_error` 11、首次下载确认页识别与表单解析 14、`resolve_site_user_agent` 8、`_credential_origin` 14、换票缓存键 `_indirect_torrent_cache_key` 5；`app/domain/torrent.py` 的 `episode_selection_for_context` 8、`select_torrent_files` 12、`select_episode_files` 5、`ConfirmedSelection` 读取 16 与记录 5、`decide_existing_task` 14、`confirmed_target_files` 6 | 本仓 `export_torrent_contract.py` | 4a7a361 |
@@ -432,6 +434,9 @@ c67684a 与 00a69a6 之间只加了结构基线脚本、一个清理迁移和 `M
   远程文件由本机的替身代理应答，地址都是合成的；“3 秒后运行一次”在配置保存后立即执行，重试的等待只记秒数（`waits`）。每个场景写明开始时的识别词、配置、数据、订阅与
   远程文件，每一步记录全局识别词、插件数据、已保存的配置与收到的请求。名字里带“修正”的场景里，原插件会误删、误改手写内容或写入不是识别词的东西，Rust 的结果不同，
   逐条写在 `crates/mp-plugin-identifiers/tests/identifiers/contract.rs` 的 `corrected`、`corrected_data` 与 `requests` 里（后者另有一处：令牌不发给 GitHub 以外的地址），其余必须一致。
+- **订阅规则自动填充**（`subscribe_group/`）：需要一次性 PostgreSQL 和插件仓的检出，不访问网络。仓内不含插件源码，只有它对合成数据的反应。每个场景写明订阅、下载历史、系统配置、插件配置与数据，
+  `categories` 是识别替身按媒体标识给出的二级分类；历史时间检查格式后写成 `TIME`。Rust 回放在 `crates/mp-plugin-subscribegroup/tests/contract.rs`，有意的差异逐条写在 `DIFFERENCES`，
+  理由另见该 crate 的 `src/lib.rs`；填与不填的每个条件、重复投递与并发修改另由 `tests/safety.rs` 验证。
 - **切换前检查**（`precheck/`）：不需要数据库，不访问外网。`errored` 表示 Python 编译或替换时报错，`ignored` 表示这一行被当作注释跳过；`results` 是各标题的结果，
   渲染失败时为 `{"error": 异常类型}`。回放不是要求两边结果相同，而是要求检查工具说对：结果不同必须提示，Rust 不能用必须「需处理」。`crates/mp-precheck/tests/contract.rs`
   的 `CAUTIOUS`、`HIDDEN`、`ONLY_RUST` 逐条列出例外与理由。只读、不带密钥与各项结论的测试在 `crates/moviepilot/tests/precheck.rs`，直接运行程序。
@@ -1004,6 +1009,14 @@ MCP（工单 #95，同上，需要一次性 PostgreSQL；不连接任何外部�
 /path/to/MoviePilot/.venv/bin/python scripts/export_plugin_identifiers_contract.py \
   --python-repo /path/to/MoviePilot --output-dir contracts/plugin_identifiers \
   --remote-repo /path/to/jxxghp/MoviePilot-Plugins --usync-repo /path/to/wikrin/MoviePilot-Plugins \
+  --pg-url postgresql://postgres@HOST:5432/postgres
+```
+
+订阅规则自动填充（工单 #100，同上；另需插件仓 thsrite/MoviePilot-Plugins 的检出）：
+
+```bash
+/path/to/MoviePilot/.venv/bin/python scripts/export_subscribe_group_contract.py \
+  --python-repo /path/to/MoviePilot --plugin-repo /path/to/moviepilot-plugins --output-dir contracts/subscribe_group \
   --pg-url postgresql://postgres@HOST:5432/postgres
 ```
 
