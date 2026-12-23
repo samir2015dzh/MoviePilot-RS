@@ -508,6 +508,8 @@ async fn launch(inner: &Inner) -> Result<Running, String> {
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::piped())
+        // 单独成组：发给整组的停止信号只由主进程处理，收尾期间辅助进程仍然可用。
+        .process_group(0)
         .kill_on_drop(true)
         .spawn();
     let mut child = match spawned {

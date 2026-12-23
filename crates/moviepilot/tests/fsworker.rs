@@ -306,3 +306,33 @@ async fn unresponsive_worker_times_out_and_is_replaced() {
     ));
     fs_proxy.close().await;
 }
+
+/// 代理进程单独成组：终端 Ctrl+C 或发给主进程整组的停止信号打断不了正在移动的文件。
+#[tokio::test]
+async fn worker_leads_its_own_process_group() {
+    // 同时运行的其他测试也会启动 fsworker，用单独的路径认出这里启动的。
+    let temp = TempRoot::new("group");
+    let program = temp.0.join("moviepilot");
+    std::os::unix::fs::symlink(BIN, &program).unwrap();
+    let program = program.to_str().unwrap();
+    let fs_proxy = proxy(program, &["fsworker"], 30.0);
+    assert!(fs_proxy.ping().await.unwrap());
+    let expected = format!("{program}\0fsworker\0");
+    let mut found = 0;
+    for entry in fs::read_dir("/proc").unwrap() {
+        let path = entry.unwrap().path();
+        let command = fs::read(path.join("cmdline")).unwrap_or_default();
+        let stat = fs::read_to_string(path.join("stat")).unwrap_or_default();
+        // 右括号之后依次是状态、父进程号、进程组号
+        let Some((_, rest)) = stat.rsplit_once(") ") else {
+            continue;
+        };
+        let fields: Vec<&str> = rest.split(' ').collect();
+        if command == expected.as_bytes() {
+            assert_eq!(path.file_name().unwrap().to_str(), Some(fields[2]));
+            found += 1;
+        }
+    }
+    assert_eq!(found, 1, "应当正好有一个代理进程");
+    fs_proxy.close().await;
+}
