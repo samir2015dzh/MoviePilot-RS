@@ -1853,6 +1853,7 @@ dependencies = [
  "mp-notify",
  "mp-outbox",
  "mp-plugin",
+ "mp-plugin-subscribegroup",
  "mp-precheck",
  "mp-recognize",
  "mp-resource",
@@ -2571,6 +2572,39 @@ dependencies = [
  "sqlx",
  "thiserror",
  "tokio",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
+name = "mp-plugin-subscribegroup"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "jiff",
+ "mp-classify",
+ "mp-config",
+ "mp-core",
+ "mp-db",
+ "mp-download",
+ "mp-filter",
+ "mp-history",
+ "mp-media",
+ "mp-message",
+ "mp-meta",
+ "mp-plugin",
+ "mp-recognize",
+ "mp-runtime",
+ "mp-search",
+ "mp-site",
+ "mp-subscribe",
+ "rcgen",
+ "regex",
+ "rustls",
+ "serde_json",
+ "sqlx",
+ "tokio",
+ "tokio-rustls",
  "tracing",
  "tracing-subscriber",
 ]

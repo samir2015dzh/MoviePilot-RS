@@ -58,6 +58,8 @@ use stand::Stand;
 
 pub const TITLE: &str = "长夜列车";
 pub const YEAR: &str = "2023";
+/// 识别出的二级分类。
+const CATEGORY: &str = "国产剧";
 /// 合成的站点密钥与 Cookie，任何对外内容里都不应出现。
 pub const PASSKEY: &str = "passkey-000000";
 pub const COOKIE: &str = "uid=1; pass=cookie-000000";
@@ -95,7 +97,7 @@ fn show() -> MediaInfo {
     let fields = json!({
         "type": "电视剧", "title": TITLE, "year": YEAR, "media_source": "themoviedb",
         "media_id": "202", "tmdb_id": 202, "en_title": "Night Train",
-        "names": ["Night Train"], "season_years": {"1": YEAR}, "seasons": {"1": [1, 2]},
+        "names": ["Night Train"], "category": CATEGORY, "season_years": {"1": YEAR}, "seasons": {"1": [1, 2]},
     });
     MediaInfo::from_dict(fields.as_object().unwrap()).unwrap()
 }
@@ -540,6 +542,7 @@ impl App {
             shared.clone(),
         ));
         register_jobs(&state, &auth, &bus, &outbox, &scheduler);
+        let builtin = plugins::registrations(&auth, &chain);
         ConfigReload {
             state: state.clone(),
             auth: Arc::clone(&auth),
@@ -557,7 +560,7 @@ impl App {
             messenger.service(),
             &scheduler,
             None,
-            plugins::registrations(),
+            builtin,
         );
         scheduler.init().await.unwrap();
         state.set_scheduler(scheduler.clone());

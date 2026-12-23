@@ -12,14 +12,24 @@ use mp_message::system::SystemMessage;
 use mp_message::{Message, MessageService, RenderContext};
 use mp_plugin::runtime::{PluginRuntime, RuntimeParts};
 use mp_plugin::{Host, PluginStore, Registration};
+use mp_plugin_subscribegroup::host::ChainCategories;
+use mp_recognize::ChainHandle;
 use mp_resource::SiteResources;
 use mp_runtime::event::{BoxFuture, EventBus};
 use mp_runtime::scheduler::{Scheduler, SchedulerConfig};
 use tokio::sync::watch;
 
 /// 编译进程序的插件；次序即 Python 里同一事件的处理次序。
-pub fn registrations() -> Vec<Registration> {
-    Vec::new()
+pub fn registrations(auth: &Arc<AuthService>, chain: &ChainHandle) -> Vec<Registration> {
+    vec![subscribe_group(auth, chain)]
+}
+
+/// 订阅规则自动填充（#100）。
+fn subscribe_group(auth: &Arc<AuthService>, chain: &ChainHandle) -> Registration {
+    mp_plugin_subscribegroup::registration(mp_plugin_subscribegroup::Deps {
+        pool: auth.pool().clone(),
+        categories: Arc::new(ChainCategories(chain.clone())),
+    })
 }
 
 /// 插件用到的宿主能力。

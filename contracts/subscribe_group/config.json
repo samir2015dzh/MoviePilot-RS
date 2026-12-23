@@ -1,0 +1,1608 @@
+{
+ "meta": {
+  "generator": "scripts/export_subscribe_group_contract.py",
+  "git": {
+   "sha": "5e9c74d8ff63d9676ea8e0464e102e04f6f07e7e",
+   "dirty": false
+  },
+  "python": "3.14.11",
+  "packages": {
+   "pydantic": "2.13.4",
+   "fastapi": "0.141.1",
+   "sqlalchemy": "2.0.52"
+  },
+  "hostname": "contract-host",
+  "plugin": {
+   "repo": "thsrite/MoviePilot-Plugins",
+   "sha": "becff730f4ceb4f5140c5344f4d86a25690ead10",
+   "path": "plugins.v3/subscribegroup",
+   "version": "3.0.0"
+  }
+ },
+ "attributes": {
+  "plugin_name": "订阅规则自动填充",
+  "plugin_desc": "电视剧下载后自动添加官组等信息到订阅；添加订阅后根据二级分类名称自定义订阅规则。",
+  "plugin_icon": "teamwork.png",
+  "plugin_version": "3.0.0",
+  "plugin_author": "thsrite",
+  "author_url": "https://github.com/thsrite",
+  "plugin_order": 26,
+  "auth_level": 2
+ },
+ "configs": [
+  {
+   "name": "没有配置",
+   "config": {},
+   "state": false,
+   "rules": {},
+   "kept": [
+    "history",
+    "history_handle"
+   ],
+   "saved": {}
+  },
+  {
+   "name": "全部写法",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "state": true,
+   "rules": {
+    "日番": {
+     "resolution": "1080p",
+     "quality": "WEB-DL",
+     "effect": "HDR",
+     "include": ".*(CR.*简繁|简繁英)",
+     "exclude": "预告",
+     "savepath": "/媒体/{name}",
+     "sites": [
+      1,
+      2
+     ],
+     "filter_groups": [
+      "组二",
+      "组一"
+     ]
+    },
+    "动漫": {
+     "resolution": "1080p",
+     "quality": "WEB-DL",
+     "effect": "HDR",
+     "include": ".*(CR.*简繁|简繁英)",
+     "exclude": "预告",
+     "savepath": "/媒体/{name}",
+     "sites": [
+      1,
+      2
+     ],
+     "filter_groups": [
+      "组二",
+      "组一"
+     ]
+    },
+    "电影分类": {
+     "resolution": null,
+     "quality": "Remux",
+     "effect": null,
+     "include": null,
+     "exclude": null,
+     "savepath": "/电影",
+     "sites": [],
+     "filter_groups": []
+    },
+    "只有质量": {
+     "resolution": null,
+     "quality": "BluRay",
+     "effect": null,
+     "include": null,
+     "exclude": null,
+     "savepath": null,
+     "sites": [],
+     "filter_groups": []
+    }
+   },
+   "kept": [
+    "history",
+    "history_handle"
+   ],
+   "saved": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   }
+  },
+  {
+   "name": "属性名大小写与空格",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": " Category : 甲 # INCLUDE : a:b # SavePath:/x "
+   },
+   "state": true,
+   "rules": {
+    "甲": {
+     "resolution": null,
+     "quality": null,
+     "effect": null,
+     "include": "a:b",
+     "exclude": null,
+     "savepath": "/x",
+     "sites": [],
+     "filter_groups": []
+    }
+   },
+   "kept": [
+    "history",
+    "history_handle"
+   ],
+   "saved": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": " Category : 甲 # INCLUDE : a:b # SavePath:/x "
+   }
+  },
+  {
+   "name": "多行与空行",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:甲#quality:1\n\ncategory:乙#quality:2\n"
+   },
+   "state": true,
+   "rules": {
+    "甲": {
+     "resolution": null,
+     "quality": "1",
+     "effect": null,
+     "include": null,
+     "exclude": null,
+     "savepath": null,
+     "sites": [],
+     "filter_groups": []
+    },
+    "乙": {
+     "resolution": null,
+     "quality": "2",
+     "effect": null,
+     "include": null,
+     "exclude": null,
+     "savepath": null,
+     "sites": [],
+     "filter_groups": []
+    }
+   },
+   "kept": [
+    "history",
+    "history_handle"
+   ],
+   "saved": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:甲#quality:1\n\ncategory:乙#quality:2\n"
+   }
+  },
+  {
+   "name": "后写的覆盖先写的",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:甲#quality:1#quality:3\ncategory:甲#include:2"
+   },
+   "state": true,
+   "rules": {
+    "甲": {
+     "resolution": null,
+     "quality": null,
+     "effect": null,
+     "include": "2",
+     "exclude": null,
+     "savepath": null,
+     "sites": [],
+     "filter_groups": []
+    }
+   },
+   "kept": [
+    "history",
+    "history_handle"
+   ],
+   "saved": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:甲#quality:1#quality:3\ncategory:甲#include:2"
+   }
+  },
+  {
+   "name": "没有分类的行",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "quality:1\ncategory:#quality:2\ncategory:甲#quality:3"
+   },
+   "state": true,
+   "rules": {
+    "甲": {
+     "resolution": null,
+     "quality": "3",
+     "effect": null,
+     "include": null,
+     "exclude": null,
+     "savepath": null,
+     "sites": [],
+     "filter_groups": []
+    }
+   },
+   "kept": [
+    "history",
+    "history_handle"
+   ],
+   "saved": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "quality:1\ncategory:#quality:2\ncategory:甲#quality:3"
+   }
+  },
+  {
+   "name": "不认识的属性",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:甲#写错:1#没有冒号#quality:2"
+   },
+   "state": true,
+   "rules": {
+    "甲": {
+     "resolution": null,
+     "quality": "2",
+     "effect": null,
+     "include": null,
+     "exclude": null,
+     "savepath": null,
+     "sites": [],
+     "filter_groups": []
+    }
+   },
+   "kept": [
+    "history",
+    "history_handle"
+   ],
+   "saved": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:甲#写错:1#没有冒号#quality:2"
+   }
+  },
+  {
+   "name": "站点分几段写",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:甲#sites:观众#sites:红叶PT"
+   },
+   "state": true,
+   "rules": {
+    "甲": {
+     "resolution": null,
+     "quality": null,
+     "effect": null,
+     "include": null,
+     "exclude": null,
+     "savepath": null,
+     "sites": [
+      1,
+      2
+     ],
+     "filter_groups": []
+    }
+   },
+   "kept": [
+    "history",
+    "history_handle"
+   ],
+   "saved": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:甲#sites:观众#sites:红叶PT"
+   }
+  },
+  {
+   "name": "站点不存在",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:甲#sites:停用站,没有的站"
+   },
+   "state": true,
+   "rules": {
+    "甲": {
+     "resolution": null,
+     "quality": null,
+     "effect": null,
+     "include": null,
+     "exclude": null,
+     "savepath": null,
+     "sites": [],
+     "filter_groups": []
+    }
+   },
+   "kept": [
+    "history",
+    "history_handle"
+   ],
+   "saved": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:甲#sites:停用站,没有的站"
+   }
+  },
+  {
+   "name": "开关是文字",
+   "config": {
+    "enabled": "1",
+    "category": "",
+    "clear": "false",
+    "update_details": null,
+    "update_confs": null
+   },
+   "state": true,
+   "rules": {},
+   "kept": [
+    "history_handle"
+   ],
+   "saved": {
+    "enabled": true,
+    "category": false,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [],
+    "update_confs": ""
+   }
+  },
+  {
+   "name": "清理两种记录",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": true,
+    "clear_handle": true,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "state": true,
+   "rules": {
+    "日番": {
+     "resolution": "1080p",
+     "quality": "WEB-DL",
+     "effect": "HDR",
+     "include": ".*(CR.*简繁|简繁英)",
+     "exclude": "预告",
+     "savepath": "/媒体/{name}",
+     "sites": [
+      1,
+      2
+     ],
+     "filter_groups": [
+      "组二",
+      "组一"
+     ]
+    },
+    "动漫": {
+     "resolution": "1080p",
+     "quality": "WEB-DL",
+     "effect": "HDR",
+     "include": ".*(CR.*简繁|简繁英)",
+     "exclude": "预告",
+     "savepath": "/媒体/{name}",
+     "sites": [
+      1,
+      2
+     ],
+     "filter_groups": [
+      "组二",
+      "组一"
+     ]
+    },
+    "电影分类": {
+     "resolution": null,
+     "quality": "Remux",
+     "effect": null,
+     "include": null,
+     "exclude": null,
+     "savepath": "/电影",
+     "sites": [],
+     "filter_groups": []
+    },
+    "只有质量": {
+     "resolution": null,
+     "quality": "BluRay",
+     "effect": null,
+     "include": null,
+     "exclude": null,
+     "savepath": null,
+     "sites": [],
+     "filter_groups": []
+    }
+   },
+   "kept": [],
+   "saved": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   }
+  },
+  {
+   "name": "只清理历史",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": true,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "state": true,
+   "rules": {
+    "日番": {
+     "resolution": "1080p",
+     "quality": "WEB-DL",
+     "effect": "HDR",
+     "include": ".*(CR.*简繁|简繁英)",
+     "exclude": "预告",
+     "savepath": "/媒体/{name}",
+     "sites": [
+      1,
+      2
+     ],
+     "filter_groups": [
+      "组二",
+      "组一"
+     ]
+    },
+    "动漫": {
+     "resolution": "1080p",
+     "quality": "WEB-DL",
+     "effect": "HDR",
+     "include": ".*(CR.*简繁|简繁英)",
+     "exclude": "预告",
+     "savepath": "/媒体/{name}",
+     "sites": [
+      1,
+      2
+     ],
+     "filter_groups": [
+      "组二",
+      "组一"
+     ]
+    },
+    "电影分类": {
+     "resolution": null,
+     "quality": "Remux",
+     "effect": null,
+     "include": null,
+     "exclude": null,
+     "savepath": "/电影",
+     "sites": [],
+     "filter_groups": []
+    },
+    "只有质量": {
+     "resolution": null,
+     "quality": "BluRay",
+     "effect": null,
+     "include": null,
+     "exclude": null,
+     "savepath": null,
+     "sites": [],
+     "filter_groups": []
+    }
+   },
+   "kept": [
+    "history_handle"
+   ],
+   "saved": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   }
+  },
+  {
+   "name": "只清理已处理",
+   "config": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": true,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   },
+   "state": true,
+   "rules": {
+    "日番": {
+     "resolution": "1080p",
+     "quality": "WEB-DL",
+     "effect": "HDR",
+     "include": ".*(CR.*简繁|简繁英)",
+     "exclude": "预告",
+     "savepath": "/媒体/{name}",
+     "sites": [
+      1,
+      2
+     ],
+     "filter_groups": [
+      "组二",
+      "组一"
+     ]
+    },
+    "动漫": {
+     "resolution": "1080p",
+     "quality": "WEB-DL",
+     "effect": "HDR",
+     "include": ".*(CR.*简繁|简繁英)",
+     "exclude": "预告",
+     "savepath": "/媒体/{name}",
+     "sites": [
+      1,
+      2
+     ],
+     "filter_groups": [
+      "组二",
+      "组一"
+     ]
+    },
+    "电影分类": {
+     "resolution": null,
+     "quality": "Remux",
+     "effect": null,
+     "include": null,
+     "exclude": null,
+     "savepath": "/电影",
+     "sites": [],
+     "filter_groups": []
+    },
+    "只有质量": {
+     "resolution": null,
+     "quality": "BluRay",
+     "effect": null,
+     "include": null,
+     "exclude": null,
+     "savepath": null,
+     "sites": [],
+     "filter_groups": []
+    }
+   },
+   "kept": [
+    "history"
+   ],
+   "saved": {
+    "enabled": true,
+    "category": true,
+    "clear": false,
+    "clear_handle": false,
+    "update_details": [
+     "资源质量",
+     "分辨率",
+     "特效",
+     "制作组",
+     "站点"
+    ],
+    "update_confs": "category:日番,动漫#include:.*(CR.*简繁|简繁英)#exclude:预告#sites:观众, 红叶pt ,停用站#filter_groups:组二,组一#resolution:1080p#quality:WEB-DL#effect:HDR#savepath:/媒体/{name}\ncategory:电影分类#quality:Remux#savepath:/电影\ncategory:只有质量#quality:BluRay"
+   }
+  }
+ ],
+ "texts": [
+  {
+   "field": "resolution",
+   "text": "1080p",
+   "result": "1080[pi]|x1080"
+  },
+  {
+   "field": "resolution",
+   "text": "1080P",
+   "result": "1080[pi]|x1080"
+  },
+  {
+   "field": "resolution",
+   "text": "1080i",
+   "result": "1080[pi]|x1080"
+  },
+  {
+   "field": "resolution",
+   "text": "x1080",
+   "result": "1080[pi]|x1080"
+  },
+  {
+   "field": "resolution",
+   "text": "4K",
+   "result": "4K|2160p|x2160"
+  },
+  {
+   "field": "resolution",
+   "text": "4k",
+   "result": "4K|2160p|x2160"
+  },
+  {
+   "field": "resolution",
+   "text": "2160p",
+   "result": "4K|2160p|x2160"
+  },
+  {
+   "field": "resolution",
+   "text": "x2160",
+   "result": "4K|2160p|x2160"
+  },
+  {
+   "field": "resolution",
+   "text": "720p",
+   "result": "720[pi]|x720"
+  },
+  {
+   "field": "resolution",
+   "text": "720i",
+   "result": "720[pi]|x720"
+  },
+  {
+   "field": "resolution",
+   "text": "480p",
+   "result": "480p"
+  },
+  {
+   "field": "resolution",
+   "text": "UHD 4K",
+   "result": "UHD 4K"
+  },
+  {
+   "field": "resolution",
+   "text": "8K",
+   "result": "8K"
+  },
+  {
+   "field": "quality",
+   "text": "BluRay",
+   "result": "Blu-?Ray"
+  },
+  {
+   "field": "quality",
+   "text": "Blu-ray",
+   "result": "Blu-?Ray"
+  },
+  {
+   "field": "quality",
+   "text": "bluray",
+   "result": "Blu-?Ray"
+  },
+  {
+   "field": "quality",
+   "text": "Blu-Ray AVC",
+   "result": "Blu-?Ray.+VC-?1|Blu-?Ray.+AVC|UHD.+blu-?ray.+HEVC|MiniBD"
+  },
+  {
+   "field": "quality",
+   "text": "BluRay 1080p VC-1",
+   "result": "Blu-?Ray.+VC-?1|Blu-?Ray.+AVC|UHD.+blu-?ray.+HEVC|MiniBD"
+  },
+  {
+   "field": "quality",
+   "text": "UHD BluRay HEVC",
+   "result": "Blu-?Ray.+VC-?1|Blu-?Ray.+AVC|UHD.+blu-?ray.+HEVC|MiniBD"
+  },
+  {
+   "field": "quality",
+   "text": "UHD BluRay",
+   "result": "UHD|UltraHD"
+  },
+  {
+   "field": "quality",
+   "text": "UHD BluRay REMUX",
+   "result": "UHD|UltraHD"
+  },
+  {
+   "field": "quality",
+   "text": "BluRay REMUX",
+   "result": "Blu-?Ray"
+  },
+  {
+   "field": "quality",
+   "text": "REMUX",
+   "result": "Remux"
+  },
+  {
+   "field": "quality",
+   "text": "Remux",
+   "result": "Remux"
+  },
+  {
+   "field": "quality",
+   "text": "UHD",
+   "result": "UHD|UltraHD"
+  },
+  {
+   "field": "quality",
+   "text": "UltraHD",
+   "result": "UHD|UltraHD"
+  },
+  {
+   "field": "quality",
+   "text": "WEB-DL",
+   "result": "WEB-?DL|WEB-?RIP"
+  },
+  {
+   "field": "quality",
+   "text": "WEBDL",
+   "result": "WEB-?DL|WEB-?RIP"
+  },
+  {
+   "field": "quality",
+   "text": "WEBRip",
+   "result": "WEB-?DL|WEB-?RIP"
+  },
+  {
+   "field": "quality",
+   "text": "WEB",
+   "result": "WEB"
+  },
+  {
+   "field": "quality",
+   "text": "HDTV",
+   "result": "HDTV"
+  },
+  {
+   "field": "quality",
+   "text": "H.265",
+   "result": "[Hx].?265|HEVC"
+  },
+  {
+   "field": "quality",
+   "text": "x265",
+   "result": "[Hx].?265|HEVC"
+  },
+  {
+   "field": "quality",
+   "text": "HEVC",
+   "result": "[Hx].?265|HEVC"
+  },
+  {
+   "field": "quality",
+   "text": "H264",
+   "result": "[Hx].?264|AVC"
+  },
+  {
+   "field": "quality",
+   "text": "AVC",
+   "result": "[Hx].?264|AVC"
+  },
+  {
+   "field": "quality",
+   "text": "MiniBD",
+   "result": "Blu-?Ray.+VC-?1|Blu-?Ray.+AVC|UHD.+blu-?ray.+HEVC|MiniBD"
+  },
+  {
+   "field": "quality",
+   "text": "DVDRip",
+   "result": "DVDRip"
+  },
+  {
+   "field": "effect",
+   "text": "DV",
+   "result": "DV"
+  },
+  {
+   "field": "effect",
+   "text": ".DV.",
+   "result": "Dolby[\\s.]+Vision|DOVI|[\\s.]+DV[\\s.]+"
+  },
+  {
+   "field": "effect",
+   "text": "DOVI",
+   "result": "Dolby[\\s.]+Vision|DOVI|[\\s.]+DV[\\s.]+"
+  },
+  {
+   "field": "effect",
+   "text": "Dolby Vision",
+   "result": "Dolby Vision"
+  },
+  {
+   "field": "effect",
+   "text": "Dolby.Vision",
+   "result": "Dolby[\\s.]+Vision|DOVI|[\\s.]+DV[\\s.]+"
+  },
+  {
+   "field": "effect",
+   "text": "HDR",
+   "result": "HDR"
+  },
+  {
+   "field": "effect",
+   "text": ".HDR.",
+   "result": "[\\s.]+HDR[\\s.]+|HDR10|HDR10\\+"
+  },
+  {
+   "field": "effect",
+   "text": "HDR10",
+   "result": "[\\s.]+HDR[\\s.]+|HDR10|HDR10\\+"
+  },
+  {
+   "field": "effect",
+   "text": "HDR10+",
+   "result": "[\\s.]+HDR[\\s.]+|HDR10|HDR10\\+"
+  },
+  {
+   "field": "effect",
+   "text": "HDR DV",
+   "result": "HDR DV"
+  },
+  {
+   "field": "effect",
+   "text": "SDR",
+   "result": "SDR"
+  },
+  {
+   "field": "effect",
+   "text": ".SDR.",
+   "result": "[\\s.]+SDR[\\s.]+"
+  },
+  {
+   "field": "effect",
+   "text": "Atmos",
+   "result": "Dolby[\\s.]*\\+?Atmos|Atmos"
+  },
+  {
+   "field": "effect",
+   "text": "Dolby Atmos",
+   "result": "Dolby Atmos"
+  },
+  {
+   "field": "effect",
+   "text": "Dolby.Atmos",
+   "result": "Dolby.Atmos"
+  },
+  {
+   "field": "effect",
+   "text": "3D",
+   "result": "3D"
+  },
+  {
+   "field": "effect",
+   "text": "sDVs",
+   "result": "Dolby[\\s.]+Vision|DOVI|[\\s.]+DV[\\s.]+"
+  }
+ ],
+ "pages": [
+  {
+   "name": "没有历史",
+   "history": null,
+   "page": [
+    {
+     "component": "div",
+     "text": "暂无数据",
+     "props": {
+      "class": "text-center"
+     }
+    }
+   ]
+  },
+  {
+   "name": "空列表",
+   "history": [],
+   "page": [
+    {
+     "component": "div",
+     "text": "暂无数据",
+     "props": {
+      "class": "text-center"
+     }
+    }
+   ]
+  },
+  {
+   "name": "单独一条",
+   "history": {
+    "time": "2026-01-01 00:00:00",
+    "name": "甲",
+    "type": "种子下载自定义配置",
+    "content": "{\"quality\": \"WEB-?DL|WEB-?RIP\"}"
+   },
+   "page": [
+    {
+     "component": "VRow",
+     "content": [
+      {
+       "component": "VCol",
+       "props": {
+        "cols": 12
+       },
+       "content": [
+        {
+         "component": "VTable",
+         "props": {
+          "hover": true
+         },
+         "content": [
+          {
+           "component": "thead",
+           "content": [
+            {
+             "component": "th",
+             "props": {
+              "class": "text-start ps-4"
+             },
+             "text": "执行时间"
+            },
+            {
+             "component": "th",
+             "props": {
+              "class": "text-start ps-4"
+             },
+             "text": "订阅名称"
+            },
+            {
+             "component": "th",
+             "props": {
+              "class": "text-start ps-4"
+             },
+             "text": "更新类型"
+            },
+            {
+             "component": "th",
+             "props": {
+              "class": "text-start ps-4"
+             },
+             "text": "更新内容"
+            }
+           ]
+          },
+          {
+           "component": "tbody",
+           "content": [
+            {
+             "component": "tr",
+             "props": {
+              "class": "text-sm"
+             },
+             "content": [
+              {
+               "component": "td",
+               "props": {
+                "class": "whitespace-nowrap break-keep text-high-emphasis"
+               },
+               "text": "2026-01-01 00:00:00"
+              },
+              {
+               "component": "td",
+               "text": "甲"
+              },
+              {
+               "component": "td",
+               "text": "种子下载自定义配置"
+              },
+              {
+               "component": "td",
+               "text": "{\"quality\": \"WEB-?DL|WEB-?RIP\"}"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "按时间倒序",
+   "history": [
+    {
+     "time": "2026-01-01 00:00:00",
+     "name": "甲",
+     "type": "二级分类自定义配置 日番",
+     "content": "{\"include\": \"\\u7b80\\u7e41\", \"effect\": \"[\\\\s.]+HDR[\\\\s.]+|HDR10|HDR10\\\\+\"}"
+    },
+    {
+     "time": "2026-01-03 00:00:00",
+     "name": "乙",
+     "type": "种子下载自定义配置",
+     "content": "{}"
+    },
+    {
+     "time": "2026-01-02 00:00:00",
+     "name": "丙",
+     "type": "种子下载自定义配置",
+     "content": ""
+    },
+    {
+     "time": "2026-01-03 00:00:00",
+     "name": "丁",
+     "type": "种子下载自定义配置",
+     "content": "{\"sites\": [1]}"
+    }
+   ],
+   "page": [
+    {
+     "component": "VRow",
+     "content": [
+      {
+       "component": "VCol",
+       "props": {
+        "cols": 12
+       },
+       "content": [
+        {
+         "component": "VTable",
+         "props": {
+          "hover": true
+         },
+         "content": [
+          {
+           "component": "thead",
+           "content": [
+            {
+             "component": "th",
+             "props": {
+              "class": "text-start ps-4"
+             },
+             "text": "执行时间"
+            },
+            {
+             "component": "th",
+             "props": {
+              "class": "text-start ps-4"
+             },
+             "text": "订阅名称"
+            },
+            {
+             "component": "th",
+             "props": {
+              "class": "text-start ps-4"
+             },
+             "text": "更新类型"
+            },
+            {
+             "component": "th",
+             "props": {
+              "class": "text-start ps-4"
+             },
+             "text": "更新内容"
+            }
+           ]
+          },
+          {
+           "component": "tbody",
+           "content": [
+            {
+             "component": "tr",
+             "props": {
+              "class": "text-sm"
+             },
+             "content": [
+              {
+               "component": "td",
+               "props": {
+                "class": "whitespace-nowrap break-keep text-high-emphasis"
+               },
+               "text": "2026-01-03 00:00:00"
+              },
+              {
+               "component": "td",
+               "text": "乙"
+              },
+              {
+               "component": "td",
+               "text": "种子下载自定义配置"
+              },
+              {
+               "component": "td",
+               "text": "{}"
+              }
+             ]
+            },
+            {
+             "component": "tr",
+             "props": {
+              "class": "text-sm"
+             },
+             "content": [
+              {
+               "component": "td",
+               "props": {
+                "class": "whitespace-nowrap break-keep text-high-emphasis"
+               },
+               "text": "2026-01-03 00:00:00"
+              },
+              {
+               "component": "td",
+               "text": "丁"
+              },
+              {
+               "component": "td",
+               "text": "种子下载自定义配置"
+              },
+              {
+               "component": "td",
+               "text": "{\"sites\": [1]}"
+              }
+             ]
+            },
+            {
+             "component": "tr",
+             "props": {
+              "class": "text-sm"
+             },
+             "content": [
+              {
+               "component": "td",
+               "props": {
+                "class": "whitespace-nowrap break-keep text-high-emphasis"
+               },
+               "text": "2026-01-02 00:00:00"
+              },
+              {
+               "component": "td",
+               "text": "丙"
+              },
+              {
+               "component": "td",
+               "text": "种子下载自定义配置"
+              },
+              {
+               "component": "td",
+               "text": ""
+              }
+             ]
+            },
+            {
+             "component": "tr",
+             "props": {
+              "class": "text-sm"
+             },
+             "content": [
+              {
+               "component": "td",
+               "props": {
+                "class": "whitespace-nowrap break-keep text-high-emphasis"
+               },
+               "text": "2026-01-01 00:00:00"
+              },
+              {
+               "component": "td",
+               "text": "甲"
+              },
+              {
+               "component": "td",
+               "text": "二级分类自定义配置 日番"
+              },
+              {
+               "component": "td",
+               "text": "{\"include\": \"简繁\", \"effect\": \"[\\s.]+HDR[\\s.]+|HDR10|HDR10\\+\"}"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "form": {
+  "conf": [
+   {
+    "component": "VForm",
+    "content": [
+     {
+      "component": "VRow",
+      "content": [
+       {
+        "component": "VCol",
+        "props": {
+         "cols": 12,
+         "md": 3
+        },
+        "content": [
+         {
+          "component": "VSwitch",
+          "props": {
+           "model": "enabled",
+           "label": "种子下载自定义填充"
+          }
+         }
+        ]
+       },
+       {
+        "component": "VCol",
+        "props": {
+         "cols": 12,
+         "md": 3
+        },
+        "content": [
+         {
+          "component": "VSwitch",
+          "props": {
+           "model": "category",
+           "label": "二级分类自定义填充"
+          }
+         }
+        ]
+       },
+       {
+        "component": "VCol",
+        "props": {
+         "cols": 12,
+         "md": 3
+        },
+        "content": [
+         {
+          "component": "VSwitch",
+          "props": {
+           "model": "clear",
+           "label": "清理历史记录"
+          }
+         }
+        ]
+       },
+       {
+        "component": "VCol",
+        "props": {
+         "cols": 12,
+         "md": 3
+        },
+        "content": [
+         {
+          "component": "VSwitch",
+          "props": {
+           "model": "clear_handle",
+           "label": "清理已处理记录"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "component": "VRow",
+      "content": [
+       {
+        "component": "VCol",
+        "props": {
+         "cols": 12
+        },
+        "content": [
+         {
+          "component": "VSelect",
+          "props": {
+           "multiple": true,
+           "chips": true,
+           "model": "update_details",
+           "label": "种子下载填充内容",
+           "items": [
+            {
+             "title": "资源质量",
+             "value": "资源质量"
+            },
+            {
+             "title": "分辨率",
+             "value": "分辨率"
+            },
+            {
+             "title": "特效",
+             "value": "特效"
+            },
+            {
+             "title": "制作组",
+             "value": "制作组"
+            },
+            {
+             "title": "站点",
+             "value": "站点"
+            }
+           ]
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "component": "VRow",
+      "content": [
+       {
+        "component": "VCol",
+        "props": {
+         "cols": 12
+        },
+        "content": [
+         {
+          "component": "VTextarea",
+          "props": {
+           "model": "update_confs",
+           "label": "二级分类自定义填充",
+           "rows": 3,
+           "placeholder": "category:日番#include:.*(CR.*简繁|简繁英).RLWeb|ADWeb.#sites:观众,红叶PT\ncategory:港台剧,日韩剧#include:国粤"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "component": "VRow",
+      "content": [
+       {
+        "component": "VCol",
+        "props": {
+         "cols": 12
+        },
+        "content": [
+         {
+          "component": "VAlert",
+          "props": {
+           "type": "error",
+           "variant": "tonal",
+           "text": "种子下载自定义填充：需要下载种子才会填充订阅属性，且不会覆盖原有属性！"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "component": "VRow",
+      "content": [
+       {
+        "component": "VCol",
+        "props": {
+         "cols": 12
+        },
+        "content": [
+         {
+          "component": "VAlert",
+          "props": {
+           "type": "info",
+           "variant": "tonal",
+           "text": "电视剧订阅未配置包含关键词、订阅站点等配置时，订阅或搜索下载后，将下载种子的制作组、站点等信息填充到订阅信息中，以保证后续订阅资源的统一性。（订阅新出的电视剧效果更佳。）"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "component": "VRow",
+      "content": [
+       {
+        "component": "VCol",
+        "props": {
+         "cols": 12
+        },
+        "content": [
+         {
+          "component": "VAlert",
+          "props": {
+           "type": "error",
+           "variant": "tonal",
+           "text": "二级分类自定义填充：添加订阅才会填充订阅属性，会强制覆盖！用于根据二级分类自定义订阅规则，具体属性明细请查看电视剧订阅设置页面。"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "component": "VRow",
+      "content": [
+       {
+        "component": "VCol",
+        "props": {
+         "cols": 12
+        },
+        "content": [
+         {
+          "component": "VAlert",
+          "props": {
+           "type": "info",
+           "variant": "tonal",
+           "text": "category:二级分类名称（多个分类名称逗号拼接）,resolution:分辨率,quality:质量,effect:特效,include:包含关键词,exclude:排除关键词,sites:站点名称（多个站点用逗号拼接）,filter_groups:优先级规则组（多个规则组名称用逗号拼接）,savepath:保存路径/{name}（{name}为当前订阅的名称和年份）。category必填，多组属性用#分割。例如category:动漫#resolution:1080p（添加的动漫订阅，指定分辨率为1080p）。"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "model": {
+   "enabled": false,
+   "category": false,
+   "clear": false,
+   "clear_handle": false,
+   "update_details": [],
+   "update_confs": ""
+  }
+ }
+}

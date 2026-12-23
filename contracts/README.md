@@ -216,6 +216,8 @@ Python 侧行为有意变化时重新导出并在 PR 里说明差异。同一目
 | `mcp/services.json` | 下载器与媒体服务器工具（工单 #95）：真实脚本 `mp-downloader.py`、`mp-mediaserver.py` 对本地模拟服务的 122 与 81 个用例，含请求与应答原文；只有合成的地址与凭据 | 同上 | 5e9c74d |
 | `mcp/resources.json` | 只读资源（工单 #95）：Python 的列出与读取规则对着 `crates/mp-mcp/resources` 运行，31 个条目与 86 个地址（含路径穿越、编码与大小写变体）；资源本身由 `export_mcp_resources.py` 生成，删改逐条列在 `scripts/mcp_cases/resource_edits.py` | 同上 | 5e9c74d |
 | `plugin/scenarios.json` | 内置插件（工单 #98）：Python 真实的插件运行时、事件总线、命令与调度器加载 4 个合成插件，一次性 PostgreSQL 上的 15 个场景、221 步（22 个接口、插件自带接口、事件、定时任务、命令、认证等级变化），逐步记录响应与运行中的实例、定时任务、命令、通知、系统消息和数据表的变化 | `export_plugin_contract.py` | 5e9c74d |
+| `subscribe_group/scenarios.json` | 订阅规则自动填充（工单 #100）：真实的 `SubscribeGroup` 插件（thsrite/MoviePilot-Plugins becff73，3.0.0 版）在一次性 PostgreSQL 上的 49 个场景、54 步，逐步记录事件之后的订阅字段、操作历史、已处理标记与识别调用；下载事件的识别信息由真实 `MetaInfo` 得出 | `export_subscribe_group_contract.py` | 5e9c74d |
+| `subscribe_group/config.json` | 同一插件的登记信息、13 组配置的解析结果与清理开关、55 段识别文字到规则的换算、4 种历史的数据页与配置表单 | 同上 | 5e9c74d |
 | `emby/scenarios.json`、`module.json` | Emby 媒体服务器：真实 `app/modules/emby` 驱动本地模拟 Emby。客户端 30 个场景（初始化与用户解析、管理员回退、重连、服务器 ID 回退路径、配置缺失、不可达主机、API 密钥错误、用户认证、媒体库与同步库过滤、电影搜索、条目详情与投影、剧集季集的「查询失败」与「未找到」两类结果、缓存 ID 失效重搜、媒体库条目分页与递归、继续观看与最近入库、远程与外网图片、刷新、15 种 Webhook 报文与 6 种异常报文、自定义请求），模块 7 个场景（按 `MediaServers` 初始化与初始化错误、`media_exists`、统计、`mediaserver_*`、Webhook 路由、`test`、`scheduler_job`、用户认证与拦截）；共 417 次请求的请求/应答原文与 296 步结果；固定测试凭据 API 密钥 `emby-test-api-key-0000` | 本仓 `export_emby_contract.py` | 4a7a361 |
 | `emby/units.json` | `format_emby_item`（30）、`from_provider_ids`（15）、`is_compatible`（10）、`emby_episode_numbers`（14）、`emby_query_params`（7）、`emby_latest_watch_state`（10）、`standardize_base_url`（7）、`MediaServerConf` 校验（17） | 同上 | 4a7a361 |
 | `torrent/rules.json` | 种子获取与解析纯规则（工单 #53）：17 个种子样本的 `get_fileinfo_from_torrent_content`、`download_hashes`（v1/v2/混合、截断、尾随垃圾、HTML、磁力）与 `is_magnet_link`，磁力文本哈希 8、`resource_identity` 12、`is_expiring_download_url` 8、`rate_limit_cooldown` 14、`torrent_rate_limit_error` 11、首次下载确认页识别与表单解析 14、`resolve_site_user_agent` 8、`_credential_origin` 14、换票缓存键 `_indirect_torrent_cache_key` 5；`app/domain/torrent.py` 的 `episode_selection_for_context` 8、`select_torrent_files` 12、`select_episode_files` 5、`ConfirmedSelection` 读取 16 与记录 5、`decide_existing_task` 14、`confirmed_target_files` 6 | 本仓 `export_torrent_contract.py` | 4a7a361 |
@@ -421,6 +423,9 @@ c67684a 与 00a69a6 之间只加了结构基线脚本、一个清理迁移和 `M
   全部触发点，`Beta` 每个方法都出错，`Gamma` 按配置初始化失败，`Delta` 需要更高的认证等级；Rust 的等价替身在 `crates/mp-plugin/tests/support/doubles.rs`。
   Rust 回放在 `crates/mp-api/tests/plugin_contract.rs`，有意的差异逐条写在 `expected_state`、`expected_card` 与 `expected_result` 里，理由另见 `crates/mp-plugin/src/lib.rs`。
   `%252e%252e` 的样例不在契约里：测试客户端会多解码一次，由 Rust 的测试直接验证。
+- **订阅规则自动填充**（`subscribe_group/`）：需要一次性 PostgreSQL 和插件仓的检出，不访问网络。仓内不含插件源码，只有它对合成数据的反应。每个场景写明订阅、下载历史、系统配置、插件配置与数据，
+  `categories` 是识别替身按媒体标识给出的二级分类；历史时间检查格式后写成 `TIME`。Rust 回放在 `crates/mp-plugin-subscribegroup/tests/contract.rs`，有意的差异逐条写在 `DIFFERENCES`，
+  理由另见该 crate 的 `src/lib.rs`；填与不填的每个条件、重复投递与并发修改另由 `tests/safety.rs` 验证。
 - **切换前检查**（`precheck/`）：不需要数据库，不访问外网。`errored` 表示 Python 编译或替换时报错，`ignored` 表示这一行被当作注释跳过；`results` 是各标题的结果，
   渲染失败时为 `{"error": 异常类型}`。回放不是要求两边结果相同，而是要求检查工具说对：结果不同必须提示，Rust 不能用必须「需处理」。`crates/mp-precheck/tests/contract.rs`
   的 `CAUTIOUS`、`HIDDEN`、`ONLY_RUST` 逐条列出例外与理由。只读、不带密钥与各项结论的测试在 `crates/moviepilot/tests/precheck.rs`，直接运行程序。
@@ -976,6 +981,14 @@ MCP（工单 #95，同上，需要一次性 PostgreSQL；不连接任何外部�
 ```bash
 /path/to/MoviePilot/.venv/bin/python scripts/export_plugin_contract.py \
   --python-repo /path/to/MoviePilot --output-dir contracts/plugin \
+  --pg-url postgresql://postgres@HOST:5432/postgres
+```
+
+订阅规则自动填充（工单 #100，同上；另需插件仓 thsrite/MoviePilot-Plugins 的检出）：
+
+```bash
+/path/to/MoviePilot/.venv/bin/python scripts/export_subscribe_group_contract.py \
+  --python-repo /path/to/MoviePilot --plugin-repo /path/to/moviepilot-plugins --output-dir contracts/subscribe_group \
   --pg-url postgresql://postgres@HOST:5432/postgres
 ```
 
