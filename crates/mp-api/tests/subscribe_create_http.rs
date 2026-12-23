@@ -424,6 +424,8 @@ async fn seerr_authorization_is_strict_and_credentials_stay_out_of_logs() {
     harness.begin(&json!({})).await;
     let captured = Captured::default();
     let subscriber = tracing_subscriber::registry().with(captured.clone());
+    // 进程级日志层：否则并行用例的线程先走到日志点时，`tracing` 会把它缓存成关闭，这里就收不到
+    let _ = tracing::subscriber::set_global_default(tracing_subscriber::registry());
     let _guard = tracing::subscriber::set_default(subscriber);
 
     let wrong = "wrong-token-9876543210";
