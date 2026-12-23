@@ -202,7 +202,7 @@ async fn render_passes_arguments_and_cleans_up() {
                 "user_agent": "challenge",
                 "humanize": true,
             }]),
-            json!(["page", "headers", {"cookie": "uid=1"}]),
+            json!(["context", "add_cookies", [{"name": "uid", "value": "1", "url": "https://pt.example.org/"}]]),
             json!(["page", "goto", "https://pt.example.org/index.php", {"wait_until": "load", "timeout": 30000}]),
             json!(["page", "close"]),
             json!(["context", "close"]),

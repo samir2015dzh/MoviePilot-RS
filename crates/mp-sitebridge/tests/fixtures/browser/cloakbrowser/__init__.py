@@ -51,9 +51,6 @@ class Page:
     def _record(self, *call: Any) -> None:
         self.context.record("page", *call)
 
-    def set_extra_http_headers(self, headers: dict[str, str]) -> None:
-        self._record("headers", headers)
-
     def on(self, _event: str, _listener: Any) -> None:
         return None
 
@@ -119,6 +116,9 @@ class Context:
 
     def new_page(self) -> Page:
         return Page(self)
+
+    def add_cookies(self, cookies: list[dict[str, str]]) -> None:
+        self.record("context", "add_cookies", cookies)
 
     def cookies(self) -> list[dict[str, str]]:
         return [{"name": "uid", "value": "1001"}, {"name": "pass", "value": "session-token"}]
